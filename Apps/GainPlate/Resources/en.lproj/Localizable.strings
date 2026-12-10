@@ -5405,12 +5405,12 @@
 "gp294.empty" = "Your meals will show up here. Anything you have logged once, you can log again with one tap.";
 "gp294.noMatch" = "No earlier meal matches your search.";
 /* GP-0295: Progress redrawn */
-"gp295.journey.title" = "Way to your goal weight";
-"gp295.journey.percent" = "%d %%";
+"gp295.journey.title" = "Road to your goal weight";
+"gp295.journey.percent" = "%d%%";
 "gp295.journey.start" = "Start";
 "gp295.journey.now" = "Now";
 "gp295.journey.goal" = "Goal";
-"gp295.journey.change" = "Since the start: %@";
+"gp295.journey.change" = "Since you started: %@";
 "gp295.kcal.title" = "Daily calories: target and actual";
 "gp295.kcal.average" = "Average %1$@ kcal on days with entries, %2$d of %3$d days on target";
 "gp295.kcal.a11y" = "%1$@: %2$@ of %3$@ kcal";
@@ -5421,7 +5421,7 @@
 "gp295.kcalPerDay" = "%@ kcal a day";
 "gp295.balance.surplus" = "About %@ kcal a day above what you burn";
 "gp295.balance.deficit" = "About %@ kcal a day below what you burn";
-"gp295.balance.note" = "Burned is estimated from your entries and weigh-ins, not measured.";
+"gp295.balance.note" = "Calories burned are estimated from your entries and weigh-ins, not measured.";
 /* GP-0296: Profile reordered */
 "gp296.group.goals" = "Your plan";
 "gp296.group.me" = "You and the app";
@@ -5441,12 +5441,12 @@
 "gp300.range.eaten" = "%@ kcal";
 "gp300.range.band" = "Target range %1$@–%2$@ kcal";
 "gp300.range.need" = "Daily need %@ kcal";
-"gp300.range.below" = "%@ kcal to go to the target range";
+"gp300.range.below" = "%@ kcal to reach your target range";
 "gp300.range.inside" = "In the target range";
 "gp300.range.above" = "%@ kcal above the target range";
 "gp300.range.surplus" = "%@ kcal above your daily need";
 "gp300.range.deficit" = "%@ kcal below your daily need";
-"gp300.range.floor" = "The lower limit is raised to the minimum amount of calories. The app does not recommend less.";
+"gp300.range.floor" = "The lower limit is set to the minimum calorie level. The app doesn't recommend going lower.";
 "gp300.macros.title" = "Nutrients";
 "gp300.macros.note" = "For guidance only";
 "gp300.macros.value" = "%1$d g · guide value %2$d g";
@@ -5460,7 +5460,7 @@
 "gp300.goal.offsets" = "Limits: %1$@ to %2$@ kcal from your daily need";
 "gp300.goal.suggestion" = "App suggestion: %1$@ to %2$@ kcal";
 "gp300.goal.useSuggestion" = "Use suggestion";
-"gp300.goal.warning" = "The app does not recommend a range this far from your daily need, also for health reasons. You can still set it; the minimum amount of calories still applies.";
+"gp300.goal.warning" = "The app doesn't recommend a target range this far from your daily need, partly for health reasons. You can still set it; the minimum calorie level still applies.";
 "gp300.goal.lower" = "Lower limit";
 "gp300.goal.upper" = "Upper limit";
 "gp300.goal.change" = "Change goal";
@@ -5469,9 +5469,9 @@
 "gp300.meals.fits" = "Helps you get there today";
 "gp300.meals.logged" = "%1$@ logged. %2$@ kcal to go.";
 "gp300.progress.goal" = "Goal and target range";
-"gp300.progress.below" = "Avg %@ kcal: below the target range";
-"gp300.progress.inside" = "Avg %@ kcal: in the target range";
-"gp300.progress.above" = "Avg %@ kcal: above the target range";
+"gp300.progress.below" = "Average %@ kcal: below your target range";
+"gp300.progress.inside" = "Average %@ kcal: in your target range";
+"gp300.progress.above" = "Average %@ kcal: above your target range";
 "gp300.progress.daysIn" = "%1$d of %2$d days with entries in the target range";
 "gp300.progress.closer" = "Closer to the target range than the week before.";
 "gp300.progress.day.a11y" = "%1$@: %2$@ kcal, %3$@";
@@ -5486,7 +5486,7 @@
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Days in target range (week)";
 "gp300.numbers.daysValue" = "%1$d of %2$d";
-"gp300.numbers.change" = "Change since the start";
+"gp300.numbers.change" = "Change since you started";
 /* GP-0301: hard lower limit, running day */
 "gp301.goal.locked" = "It does not go lower: below this, it would be too few calories for your body. The limit protects you and cannot be moved.";
 "gp301.goal.warning" = "The app does not recommend this much above your daily need, also for health reasons. You can still set it.";
@@ -5496,17 +5496,17 @@
 "gp302.goal" = "Goal";
 "gp302.weight" = "Weight";
 "gp302.activity" = "Daily activity";
-"gp302.footer" = "GainPlate calculates the same way as after the questions at the start. The weight here only counts for the calculation, it is not a weigh-in. Your start date and your own settings stay.";
+"gp302.footer" = "GainPlate uses the same calculation as when you first answered the questions. The weight here only counts for the calculation; it is not a weigh-in. Your start date and your own settings stay the same.";
 "gp302.result" = "Your goal would look like this";
 "gp302.target" = "Daily target";
-"gp302.loseBlocked" = "Losing weight is not possible here right now, so GainPlate calculates with maintaining.";
+"gp302.loseBlocked" = "Losing weight isn't available here right now, so GainPlate uses Maintain instead.";
 "gp302.weightRange" = "Please enter a weight between %1$@ and %2$@.";
 "gp302.save" = "Use new goal";
-"gp302.saved" = "Done. Earlier days keep their old target range, and the weekly check starts again.";
-"gp302.bmr" = "Resting energy";
+"gp302.saved" = "Saved. Earlier days keep their old target range, and the weekly check starts over.";
+"gp302.bmr" = "Basal metabolic rate";
 "gp302.before" = "Before: daily target %1$@ kcal, target range %2$@ to %3$@ kcal";
 "gp302.how" = "How it is calculated";
-"gp302.how.text" = "Resting energy by Mifflin-St Jeor: 10 × weight (%1$@) + 6.25 × height (%2$@) − 5 × age (%3$d) %4$@ = %5$@ kcal. Daily need = resting energy × %6$@ for your daily activity = %7$@ kcal. The target range sits around this need. The calculation is an estimate; your weight over the weeks shows whether it fits.";
+"gp302.how.text" = "BMR (Mifflin-St Jeor): 10 × weight (%1$@) + 6.25 × height (%2$@) − 5 × age (%3$d) %4$@ = %5$@ kcal. Daily need = BMR × %6$@ for your daily activity = %7$@ kcal. The target range sits around your daily need. The calculation is an estimate; your weight over the weeks shows whether it fits.";
 /* GP-0304: plan card in profile */
 "gp304.title" = "Your plan";
 /* GP-0305: lower note, reminder, profile order */
@@ -5516,7 +5516,7 @@
 "gp309.intro.title" = "New: your target range";
 "gp309.intro.text" = "Instead of a single number, GainPlate now shows a target range around your daily need. Anything inside it fits your goal, and your daily target sits within it. Today only counts once it's over. You can view and adjust your target range in your profile under “Goal and target range”.";
 "gp309.intro.ok" = "Got it";
-"gp309.report.inRange" = "In your target range on %d of %d days with entries.";
+"gp309.report.inRange" = "In your target range on %1$d of %2$d days with entries.";
 /* GP-0313: accessibility */
 "gp313.ax.activity" = "%1$@, %2$d minutes";
 "gp313.saved.announce" = "New goal saved.";
@@ -5558,13 +5558,13 @@
 "gp323.section.data" = "Your data";
 "gp323.section.help" = "Help and legal";
 /* GP-0324: preview rank 1 */
-"gp324.section" = "Rank 1 of the selection";
+"gp324.section" = "Rank 1 pick";
 "gp324.home" = "Today: rank 1";
 "gp324.meals" = "Meals";
 "gp324.profile" = "Profile";
 "gp324.progress" = "Progress: weight strip";
 "gp324.strip.title" = "Weight";
-"gp324.strip.change" = "%@ since the start";
+"gp324.strip.change" = "%@ since you started";
 "gp324.strip.left" = "%@ to go to your goal";
 "gp324.strip.start" = "Start %@";
 "gp324.strip.goal" = "Goal %@";
@@ -5583,13 +5583,13 @@
 "gp329.banner.title" = "Still open today";
 "gp329.banner.note" = "The bar under each meal shows how much of the rest it covers.";
 /* GP-0330/0331: balance card forms E and F */
-"gp330.title" = "Where you are today";
+"gp330.title" = "Where you stand today";
 "gp330.zone.under" = "below";
 "gp330.zone.in" = "on target";
 "gp330.zone.over" = "above";
 "gp330.toGo" = "Another %1$@ to %2$@ kcal puts you on target today.";
 "gp330.balance.e" = "Form E (rank 3: zones)";
-"gp331.title" = "Balance today";
+"gp331.title" = "Today's balance";
 "gp331.open" = "to go";
 "gp331.over" = "above";
 "gp331.balance.f" = "Form F (rank 4: equation)";

@@ -5460,7 +5460,7 @@
 "gp300.goal.offsets" = "Grenzen: %1$@ bis %2$@ kcal zum Tagesbedarf";
 "gp300.goal.suggestion" = "Vorschlag der App: %1$@ bis %2$@ kcal";
 "gp300.goal.useSuggestion" = "Vorschlag übernehmen";
-"gp300.goal.warning" = "So weit vom Tagesbedarf weg empfiehlt die App den Bereich nicht, auch aus gesundheitlichen Gründen. Du kannst ihn trotzdem so einstellen; die Mindestmenge an Kalorien gilt weiter.";
+"gp300.goal.warning" = "So weit vom Tagesbedarf weg empfiehlt die App den Sollbereich nicht, auch aus gesundheitlichen Gründen. Du kannst ihn trotzdem so einstellen; die Mindestmenge an Kalorien gilt weiter.";
 "gp300.goal.lower" = "Untere Grenze";
 "gp300.goal.upper" = "Obere Grenze";
 "gp300.goal.change" = "Ziel ändern";
@@ -5506,7 +5506,7 @@
 "gp302.bmr" = "Grundumsatz";
 "gp302.before" = "Bisher: Tagesziel %1$@ kcal, Sollbereich %2$@ bis %3$@ kcal";
 "gp302.how" = "So wird gerechnet";
-"gp302.how.text" = "Grundumsatz nach Mifflin-St Jeor: 10 × Gewicht (%1$@) + 6,25 × Größe (%2$@) − 5 × Alter (%3$d) %4$@ = %5$@ kcal. Tagesbedarf = Grundumsatz × %6$@ für deinen Alltag = %7$@ kcal. Der Sollbereich liegt um diesen Bedarf. Die Rechnung ist eine Schätzung; dein Gewicht über die Wochen zeigt, ob sie passt.";
+"gp302.how.text" = "Grundumsatz nach Mifflin-St Jeor: 10 × Gewicht (%1$@) + 6,25 × Größe (%2$@) − 5 × Alter (%3$d) %4$@ = %5$@ kcal. Tagesbedarf = Grundumsatz × %6$@ für deinen Alltag = %7$@ kcal. Der Sollbereich liegt um deinen Tagesbedarf. Die Rechnung ist eine Schätzung; dein Gewicht über die Wochen zeigt, ob sie passt.";
 /* GP-0304: Plan-Karte im Profil */
 "gp304.title" = "Dein Plan";
 /* GP-0305: Hinweis nach unten, Erinnerung, Profil-Reihenfolge */
@@ -5516,7 +5516,7 @@
 "gp309.intro.title" = "Neu: dein Sollbereich";
 "gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Sollbereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag zählt erst, wenn er vorbei ist. Den Sollbereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
 "gp309.intro.ok" = "Verstanden";
-"gp309.report.inRange" = "Im Sollbereich an %d von %d Tagen mit Einträgen.";
+"gp309.report.inRange" = "Im Sollbereich an %1$d von %2$d Tagen mit Einträgen.";
 /* GP-0313: Bedienhilfen */
 "gp313.ax.activity" = "%1$@, %2$d Minuten";
 "gp313.saved.announce" = "Neues Ziel übernommen.";

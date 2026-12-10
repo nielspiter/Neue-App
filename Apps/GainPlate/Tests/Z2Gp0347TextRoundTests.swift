@@ -152,4 +152,35 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
             XCTAssertFalse(words(value).contains("fiber"), key)
         }
     }
+
+    // MARK: Bündel C: Englisch-Feinschliff, Platzhalter
+
+    /// Mehrere Platzhalter immer mit Nummer, damit eine andere Satzstellung nicht die Zahlen vertauscht.
+    func testReportInRangeUsesPositionalSpecifiers() throws {
+        for lang in ["de", "en"] {
+            let value = try text("gp309.report.inRange", lang)
+            XCTAssertTrue(value.contains("%1$d") && value.contains("%2$d"), lang)
+            let filled = String(format: value, 3, 5)
+            XCTAssertTrue(filled.contains("3") && filled.contains("5"), lang)
+            XCTAssertLessThan(try XCTUnwrap(filled.range(of: "3")).lowerBound, try XCTUnwrap(filled.range(of: "5")).lowerBound,
+                              lang)
+        }
+    }
+
+    /// Englisch ohne Leerzeichen vor dem Prozentzeichen, Deutsch mit; kein „Avg“ und kein „Since the start“ mehr.
+    func testEnglishPolish() throws {
+        XCTAssertEqual(String(format: try text("gp295.journey.percent", "en"), 40), "40%")
+        XCTAssertEqual(String(format: try text("gp295.journey.percent", "de"), 40), "40 %")
+        let en = try table("en")
+        for key in ["gp295.kcal.average", "gp295.balance.intake", "gp300.progress.below", "gp300.progress.inside",
+                    "gp300.progress.above", "gp295.journey.change", "gp300.numbers.change", "gp324.strip.change",
+                    "gp302.loseBlocked", "gp295.balance.note"] {
+            let value = en[key] ?? ""
+            XCTAssertFalse(value.isEmpty, key)
+            XCTAssertFalse(words(value).contains("avg"), key)
+            XCTAssertFalse(value.contains("since the start") || value.contains("Since the start"), key)
+            XCTAssertFalse(value.contains("calculates with"), key)
+        }
+        XCTAssertEqual(en["gp331.title"], en["gp291.scale.title"], "„Bilanz heute“ einheitlich")
+    }
 }
