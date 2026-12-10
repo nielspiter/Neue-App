@@ -144,6 +144,7 @@ struct AssignmentSheet: View {
                 } footer: {
                     Text(T("assign.boersen.now", plan.boersen.map { Boerse.find($0).name }.joined(separator: ", ")))
                         .foregroundStyle(Color.quietText)
+                        .fixedSize(horizontal: false, vertical: true)  // Lauf 48524352531: als abgeschnitten gemeldet
                 }
                 if plan.mode == .allOnAll {
                     Section {

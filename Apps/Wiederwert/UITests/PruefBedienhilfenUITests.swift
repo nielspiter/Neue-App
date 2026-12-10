@@ -214,6 +214,10 @@ final class PruefBedienhilfenUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 2.0)
         var found = 0
         var fresh: [String] = []  // WW-0188: neue echte Befunde, an denen der Test scheitert
+        // Lauf 48524352531: Apples Prüfung lief einmal nicht fertig (Fehler −56). Dann einmal neu prüfen, sonst rot.
+        var auditTry = 0
+        while true {
+        do {
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
             // WW-0211: Auf den Seiten hinter `-newFlow` jeden Befund mit Art und Element festhalten (zum Finden der Stelle).
@@ -266,6 +270,19 @@ final class PruefBedienhilfenUITests: XCTestCase {
             }
             if issue.compactDescription == "Contrast failed" { fresh.append("Kontrast \(element.prefix(60))") }
             return true  // erst sammeln (siehe Kopf), nicht abbrechen
+        }
+        break
+        } catch let error as NSError where error.code == -56 && auditTry == 0 {
+            // „Audit failed to complete in time“: einmal 3 s warten und dieselbe Seite neu prüfen.
+            auditTry += 1
+            found = 0
+            fresh = []
+            Thread.sleep(forTimeInterval: 3.0)
+        } catch {
+            // Nichts übergehen: zweites Scheitern (oder ein anderer Fehler) bleibt rot, mit eigener Zeile.
+            XCTFail("Prüfung nicht gelaufen (\(screen), \(look.rawValue)): \(error.localizedDescription)")
+            throw error
+        }
         }
         // Zweite Messung: Kontrast über bewegtem Hintergrund (Kamera-Vorschau, Einblendung) schwankt von Lauf zu Lauf
         // (Lauf 48299924469: 0 „Contrast failed“, Lauf 48304213155 auf gleichem Stand: 4). Scheitern nur, wenn ein Befund
