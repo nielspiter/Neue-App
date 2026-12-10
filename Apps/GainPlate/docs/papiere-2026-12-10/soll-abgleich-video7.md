@@ -85,3 +85,5 @@ Vorab, gilt für die ganze Tabelle:
 - Mac-Lauf für die Vorschau-Zweige (von der Rechteprüfung abgelehnt, nicht umgangen).
 
 Stand: 10.12.2026, geprüft am Code
+
+> Nachtrag 10.12.2026 Nachmittag: siehe `teil4/soll-abgleich-nachtrag.md` (Stand nach Bündel 8 bis 11, Liste „hängt nur am Inhaber“).
