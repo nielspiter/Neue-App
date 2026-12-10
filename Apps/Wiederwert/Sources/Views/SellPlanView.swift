@@ -32,7 +32,7 @@ struct SellPlanView: View {
     @State private var dropApplied = false
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
-    private var previewWatch = PreviewWatch()
+    private let previewWatch = PreviewWatch()
 
     var body: some View {
         let _ = previewWatch.signature

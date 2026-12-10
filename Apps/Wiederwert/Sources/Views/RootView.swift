@@ -55,7 +55,7 @@ struct RootView: View {
     @State private var stackGeneration = 0
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
-    private var previewWatch = PreviewWatch()
+    private let previewWatch = PreviewWatch()
 
     var body: some View {
         let _ = previewWatch.signature
