@@ -304,3 +304,4 @@
 - 2026-12-10T12:12Z Konto 1 Dauerlauf Wiederwert: WW-0272 fertig (Nachtrag Soll-Abgleich), WW-0274 gebaut, WW-0275–0279 angelegt.
 - 10.12. 12:15 UTC: Zugang 1 lebt. Wächter gestartet, keine neuen Einträge der zweiten Seite, nur zurückgehaltene PRs. WW-Lauf N+O+0265 läuft; GainPlate Bündel 7–8 gebaut, 9 in Arbeit, Läufe warten auf den Inhaber.
 - 2026-12-10T12:14Z Konto 1 Dauerlauf Wiederwert: WW-0268–0270, 0271, 0274 gebaut, Vorprüfung läuft; WW-0273 vorbereitet (kein PR).
+- 2026-12-10T12:18Z Konto 1 Dauerlauf Wiederwert: WW-0273 Kategorie-Merker, vier Tests geklärt; WW-0271 Nachprüfung behoben; warte auf Lauf 48541571477.
