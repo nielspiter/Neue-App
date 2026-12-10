@@ -37,10 +37,11 @@ struct Z2MacroSplitBar: View {
     let fat: Double
     let isEstimate: Bool
     @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = 10
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        let segments = Z2ResultHead.segments(protein: protein, carbs: carbs, fat: fat)
+        let segments = Z2ResultHead.segments(protein: protein, carbs: carbs, fat: fat).filter { $0.share > 0 }
         VStack(alignment: .leading, spacing: style.spacing.s) {
             GeometryReader { geo in
                 HStack(spacing: 2) {
@@ -58,26 +59,43 @@ struct Z2MacroSplitBar: View {
             }
             .frame(height: min(barHeight, 16))
             .accessibilityHidden(true)
-            legend
-                .font(.subheadline)
-                .foregroundColor(style.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
+            Group {
+                if typeSize.isAccessibilitySize {
+                    // Größte Schrift: je Nährwert eine Zeile, damit Punkt, Name und Wert nicht auseinanderbrechen.
+                    VStack(alignment: .leading, spacing: style.spacing.xs) {
+                        item(.protein, protein, T("macro.protein"))
+                        item(.carbs, carbs, T("macro.carbs"))
+                        item(.fat, fat, T("macro.fat"))
+                    }
+                } else {
+                    item(.protein, protein, T("macro.protein")) + Text(verbatim: "   ")
+                        + item(.carbs, carbs, T("macro.carbs")) + Text(verbatim: "   ")
+                        + item(.fat, fat, T("macro.fat"))
+                }
+            }
+            .font(.subheadline)
+            .foregroundColor(style.primaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Z2ResultMacros.spoken(protein: protein, carbs: carbs, fat: fat))
+        .accessibilityLabel(spoken)
     }
 
-    private var legend: Text {
-        item(.protein, protein, T("macro.protein")) + Text("   ")
-            + item(.carbs, carbs, T("macro.carbs")) + Text("   ")
-            + item(.fat, fat, T("macro.fat"))
+    private func value(_ grams: Double) -> String {
+        isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g"
+    }
+
+    /// Vorlesetext mit denselben Werten wie die Zeile (feste Werte exakt, Schätzungen gerundet).
+    private var spoken: String {
+        [(T("macro.protein"), protein), (T("macro.carbs"), carbs), (T("macro.fat"), fat)]
+            .map { $0.0 + " " + value($0.1) }
+            .joined(separator: ", ")
     }
 
     private func item(_ macro: SurfaceMacro, _ grams: Double, _ title: String) -> Text {
-        let value: String = isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g"
-        return Text(Image(systemName: "circle.fill")).foregroundColor(style.accent(for: macro).color)
-            + Text(" \(title) ") + Text(value).bold()
+        Text(Image(systemName: "circle.fill")).foregroundColor(style.accent(for: macro).color)
+            + Text(verbatim: "\u{00A0}\(title)\u{00A0}") + Text(verbatim: value(grams)).bold()
     }
 }
 

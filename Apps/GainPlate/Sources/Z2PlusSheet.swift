@@ -50,9 +50,17 @@ enum Z2PlusSheet {
     static func showsRecent(_ names: [String]) -> Bool { !names.isEmpty }
 
     /// GP-0340 (Vorschau): Foto als Hauptknopf oben, wenn er angeboten wird; die übrigen Wege als Zeilen darunter.
-    static func mainChoice(from tiles: [NewEntryChoice]) -> NewEntryChoice? { tiles.first { $0 == .photo } }
+    /// Nur wenn eine Foto-Schätzung jetzt startet (`PremiumGate.estimateStart == .allowed`): Gratis-Wege stehen nie
+    /// hinter einem Kaufhinweis (Regel aus `Z2MiddleCamera`). Sonst ist Foto eine Zeile am Ende, Suchen zuerst.
+    static func mainChoice(from tiles: [NewEntryChoice], photoAllowed: Bool = true) -> NewEntryChoice? {
+        photoAllowed ? tiles.first { $0 == .photo } : nil
+    }
 
-    static func listRows(from tiles: [NewEntryChoice]) -> [NewEntryChoice] { tiles.filter { $0 != .photo } }
+    static func listRows(from tiles: [NewEntryChoice], photoAllowed: Bool = true) -> [NewEntryChoice] {
+        if photoAllowed { return tiles.filter { $0 != .photo } }
+        let free: [NewEntryChoice] = [.search, .barcode, .saved].filter { tiles.contains($0) }
+        return free + tiles.filter { !free.contains($0) }
+    }
 
     /// Namen in einer Zeile, getrennt durch „ · “.
     static func recentLine(_ names: [String]) -> String { names.joined(separator: " · ") }
@@ -64,6 +72,8 @@ struct Z2PlusSheetContent: View {
     let recentNames: [String]
     let onPick: (NewEntryChoice) -> Void
     let onRecent: () -> Void
+    /// GP-0340: Foto-Schätzung startet jetzt ohne Kauf- oder Tagesgrenzen-Hinweis.
+    var photoAllowed: Bool = true
 
     @Environment(\.dynamicTypeSize) private var typeSize
     /// GP-0340: Vorschau „Eintragen-Blatt mit Hauptknopf“.
@@ -83,7 +93,7 @@ struct Z2PlusSheetContent: View {
     private var listBody: some View {
         let tiles = Z2PlusSheet.tiles(from: choices)
         return VStack(alignment: .leading, spacing: style.spacing.m) {
-            if let main = Z2PlusSheet.mainChoice(from: tiles) {
+            if let main = Z2PlusSheet.mainChoice(from: tiles, photoAllowed: photoAllowed) {
                 Button { onPick(main) } label: {
                     Label(T(Stage2Wording.key(main.titleKey)), systemImage: main.systemImage)
                 }
@@ -91,7 +101,8 @@ struct Z2PlusSheetContent: View {
                 .accessibilityHint(T(Stage2Wording.key(main.detailKey)))
             }
             VStack(spacing: 0) {
-                ForEach(Array(Z2PlusSheet.listRows(from: tiles).enumerated()), id: \.element) { index, choice in
+                ForEach(Array((Z2PlusSheet.listRows(from: tiles, photoAllowed: photoAllowed)
+                               + Z2PlusSheet.rows(from: choices)).enumerated()), id: \.element) { index, choice in
                     if index > 0 { Divider() }
                     Button { onPick(choice) } label: {
                         HStack(spacing: style.spacing.m) {
@@ -127,28 +138,29 @@ struct Z2PlusSheetContent: View {
             }
             .surfaceCard()
             if Z2PlusSheet.showsRecent(recentNames) {
-                VStack(alignment: .leading, spacing: style.spacing.s) {
-                    Text(T("s2.np45.recent.title"))
-                        .font(.headline)
-                        .foregroundColor(style.primaryText.color)
-                        .accessibilityAddTraits(.isHeader)
-                    VStack(spacing: 0) {
+                // Ein Knopf für die ganze Liste (öffnet die Suche mit „Zuletzt“), damit kein Name wie „direkt eintragen“ wirkt.
+                Button(action: onRecent) {
+                    VStack(alignment: .leading, spacing: style.spacing.s) {
+                        Text(T("s2.np45.recent.title"))
+                            .font(.headline)
+                            .foregroundColor(style.primaryText.color)
                         ForEach(Array(recentNames.enumerated()), id: \.offset) { index, name in
                             if index > 0 { Divider() }
-                            Button(action: onRecent) {
-                                Text(name)
-                                    .font(.body)
-                                    .foregroundColor(style.primaryText.color)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint(T("s2.np45.recent.hint"))
+                            Text(name)
+                                .font(.body)
+                                .foregroundColor(style.primaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
                     .surfaceCard()
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("s2.np45.recent.title") + ": " + Z2PlusSheet.recentLine(recentNames))
+                .accessibilityHint(T("s2.np45.recent.hint"))
+                .accessibilityAddTraits(.isButton)
             }
         }
     }

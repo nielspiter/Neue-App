@@ -141,5 +141,8 @@ final class Z2Gp0339ResultHeadTests: XCTestCase {
         let noPhoto = tiles.filter { $0 != .photo }
         XCTAssertNil(Z2PlusSheet.mainChoice(from: noPhoto), "ohne Foto-Weg kein Hauptknopf")
         XCTAssertEqual(Z2PlusSheet.listRows(from: noPhoto), [.barcode, .search, .saved])
+        // Foto braucht Kauf oder die Tagesgrenze ist erreicht: kein Hauptknopf, Gratis-Wege zuerst, Foto am Ende.
+        XCTAssertNil(Z2PlusSheet.mainChoice(from: tiles, photoAllowed: false))
+        XCTAssertEqual(Z2PlusSheet.listRows(from: tiles, photoAllowed: false), [.search, .barcode, .saved, .photo])
     }
 }

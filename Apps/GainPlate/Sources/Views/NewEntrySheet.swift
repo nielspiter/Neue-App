@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotoCore
 
 /// Blatt „Eintragen“ der neuen Oberfläche (Paket P5): fünf große Wege. Das Blatt meldet nur die Wahl und schließt sich;
 /// `RootView` öffnet danach den vorhandenen Ablauf (erst nach dem Schließen, damit kein zweites Blatt verloren geht).
@@ -11,6 +12,8 @@ struct NewEntrySheet: View {
     let onPick: (NewEntryChoice) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// GP-0340: Foto als Hauptknopf nur, wenn die Schätzung ohne Kauf- oder Grenzen-Hinweis startet.
+    @Environment(CoreServices.self) private var core
     /// Paket P11: „Strichcode“ öffnet den eigenen Ablauf direkt aus diesem Blatt (ein Weg, kein zweites Blatt „Hinzufügen“).
     @State private var showBarcode = false
     /// Paket P10: „Suchen“ öffnet das eigene Suchen-Blatt (nur bei neuer Oberfläche), sonst wie bisher `QuickAddView`.
@@ -29,7 +32,8 @@ struct NewEntrySheet: View {
                 if Z2PlusSheet.isOn() {
                     Z2PlusSheetContent(choices: choices, recentNames: z2RecentNames,
                                        onPick: { pick($0) },
-                                       onRecent: { pick(.search) })
+                                       onRecent: { pick(.search) },
+                                       photoAllowed: PremiumGate.estimateStart(core) == .allowed)
                 } else {
                 VStack(spacing: style.spacing.s) {
                     ForEach(choices) { choice in

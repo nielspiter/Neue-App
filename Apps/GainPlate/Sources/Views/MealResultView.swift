@@ -618,7 +618,7 @@ struct MealResultView: View {
                 Text(rangeLine)
                     .font(GPText.caption.font)
                     .foregroundStyle(hintColor)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(ownHead ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.

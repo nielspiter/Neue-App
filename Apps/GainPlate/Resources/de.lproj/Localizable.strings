@@ -5626,6 +5626,6 @@
 "gp337.screens.footer" = "„Fünf Messstreifen“ ersetzt auf Fortschritt die Gewichtsstrecke; ist beides an, gelten die Messstreifen. „Weniger Ringe“ zeigt die kleinen Nährwert-Ringe als Balken und die Wochenleiste mit Balken, wenn dort „Bisher“ gewählt ist.";
 "gp337.balance.footer" = "Die Bilanz-Formen A bis F zeigt „Heute“, solange der Sollbereich aus ist. Mit Sollbereich steht dort die Sollbereich-Karte.";
 "gp338.toggle" = "Weniger Ringe (Balken)";
-"gp339.toggle" = "Eigener Ergebnis-Kopf (Foto, Suche, Strichcode)";
+"gp339.toggle" = "Eigener Ergebnis-Kopf (Foto, Suche, Strichcode, Tagebuch)";
 "gp339.score.line" = "Gesundheitswert %1$@. %2$@";
 "gp340.toggle" = "Eintragen: Foto als Hauptknopf";
