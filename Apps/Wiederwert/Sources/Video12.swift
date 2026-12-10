@@ -112,7 +112,7 @@ struct MarketStateRow: Identifiable, Equatable {
 enum MarketStates {
     /// Alle angebotenen Börsen in der Reihenfolge der Auswahl (zuerst die des Landes).
     static func rows(offered: [Boerse.ID], chosen: [Boerse.ID], ebay: EbayConnect.State) -> [MarketStateRow] {
-        offered.map { id in
+        offered.map { id -> MarketStateRow in
             let isChosen = chosen.contains(id)
             let state: MarketStateRow.State
             if !isChosen {
