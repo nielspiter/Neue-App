@@ -21,6 +21,21 @@ Modelle: alle 13 Arten (`BackupArchive.collect`, :705-726), Fortschrittsfotos al
 
 Zeichen: ✅ ja · ❌ nein · ⚠️ = falsch, siehe „Fehlt“.
 
+## Nachtrag 10.12.2026 (Stand `claude/gp-0350-verlauf`, GP-0350 und GP-0350c)
+
+Die Tabellen unten zeigen den Stand **vor** GP-0344. Seitdem kommen die Sollbereich-Werte mit der Sicherung
+(`Z2TargetRange.userKeys` → `BackupSettings.extraKeys`, `Sources/Backup.swift` ab Zeile 675). Darum gilt jetzt:
+
+| Schlüssel | Inhalt | Löschen | Sicherung | Warum |
+|---|---|---|---|---|
+| gp.rangeBrakeTarget | kcal-Ziel der Schutz-Bremse | ✅ | **✅ ja, ist in der Sicherung** | Gehört zum gesicherten Plan. Die Zeile in Abschnitt 6 mit „❌“ war der alte Stand und ist berichtigt. |
+| gp.z2.dayTargets | Tagesziel je vergangenem Tag (bei Sollbereich an und aus), dazu je Tag: ob die Schutz-Bremse das Ziel angehoben hatte, und seit GP-0350c auch Eiweiß, Kohlenhydrate und Fett des Tages | ✅ | **✅ ja** | Ein vergangener Tag wird an SEINEM Ziel gemessen. Die Bremse je Tag muss mit: sie folgt aus Ziel und Untergrenze. Ohne sie würde ein eingelesener Tag, an dem die Bremse das Ziel angehoben hatte, fälschlich als „über“ gewertet. Ältere Einträge ohne Nährwerte werden weiter gelesen; dann gilt für die Nährwerte der heutige Plan. |
+| gp.z2.protectionDays | Liste der Tage (mit Datum), an denen der Schutzfall galt | ✅ | **❌ nein** | Empfindlich: ein Verlauf „an diesen Tagen galt der Schutz“. Bleibt nur auf diesem iPhone. Folge: nach dem Einlesen auf einem anderen iPhone zählen frühere Schutztage dort wieder wie andere Tage. |
+| gain.z2.protectionDays | alter Name derselben Liste (bis GP-0349) | ✅ | **❌ nein** (ausdrücklich ausgenommen, `BackupSettings.excludedKeys`) | Wird beim ersten Lesen in den neuen Namen übernommen und gelöscht; auch beim Einlesen einer alten Sicherung nie übernommen. |
+
+Kurz: Die Bremse (heute und je Tag) und das Tagesziel je Tag sind in der Sicherung. Nicht in der Sicherung ist nur die
+Liste der Schutztage mit Datum. Ein Test prüft das (`Tests/BackupTests.swift`, `testBrakeAndDayTargetsComeAlongProtectionDaysStay`).
+
 ## 1. SwiftData (ein Speicher, `GainPlateApp.swift:68`, `.modelContainer(for: GainPlateStore.modelTypes)`)
 
 | Art | Def. | Inhalt | Löschen | Sicherung |
@@ -167,7 +182,7 @@ Keine Ablage, nur Namen: `gain.lunch`, `gain.dinner`, `gain.weight`, `gain.p5.we
 | **gp131.portion.mode** | Views/Z2SearchExtrasViews.swift:11 | dort | Stückzahl-Art (Bruch/Dezimal) | ❌ ⚠️ | ❌ ⚠️ |
 | **gp.recalcReferenceKg** | Z2TargetRange.swift:354 | Z2Recalculate.swift:208 | Gewicht der letzten Neu-Berechnung (Gesundheitswert) | ❌ ⚠️ | ❌ ⚠️ |
 | **gp.recalcReferenceDate** | Z2TargetRange.swift:377 | Z2Recalculate.swift:209 | Datum dazu | ❌ ⚠️ | ❌ ⚠️ |
-| **gp.rangeBrakeTarget** | Z2TargetRange.swift:538 | :541 (über Views/P9ProtectionViews.swift:67, Views/LoseViews.swift:67, `noteWeeklyResult`); gelöscht :545 / Z2Recalculate.swift:212 | kcal-Ziel der Schutz-Bremse | ❌ ⚠️ | ❌ ⚠️ |
+| **gp.rangeBrakeTarget** | Z2TargetRange.swift:538 | :541 (über Views/P9ProtectionViews.swift:67, Views/LoseViews.swift:67, `noteWeeklyResult`); gelöscht :545 / Z2Recalculate.swift:212 | kcal-Ziel der Schutz-Bremse | ✅ seit GP-0344 | ✅ seit GP-0344 (siehe Nachtrag oben; die beiden ⚠️ von damals gelten nicht mehr) |
 | **gp.rangeTargetSynced** | Z2TargetRange.swift:463 | Views/NewTodayView.swift:48 | einmalige Angleichung erledigt | ❌ ⚠️ | ❌ ⚠️ |
 | **gp.rangeTargetSyncNote** | Z2TargetRange.swift:477 | Views/NewTodayView.swift:50 | Meldung „angepasst“ steht an | ❌ ⚠️ | ❌ |
 | **gp.rangeHistory** | Z2Recalculate.swift:222 | :257 (`Z2RangeHistory.record`, aufgerufen :214) | Sollbereich mit Datum (bis 200) | ❌ ⚠️ | ❌ ⚠️ |
