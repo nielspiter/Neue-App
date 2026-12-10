@@ -293,3 +293,4 @@
 - 10.12.2026 10:54 UTC: O (WW-0261–0264) gebaut und geprüft (549e93fe3). Warteschlange: Lauf M läuft, dann N0, N, O auf Go.
 - 10.12. 11:00 UTC: Zugang 1 lebt. WW-Lauf M läuft (48524352531). Danach N0 allein, dann N+O. GainPlate: Papier Teil 3 abgelegt; Prüfläufe warten weiter auf das Ja des Inhabers.
 - 2026-12-10T11:00Z Konto 1 Dauerlauf Wiederwert: N0 Nachträge (Prüf-Wiederholung −56, zwei Fußtexte umbrechbar) 0fe9f4736; N/O neu aufgesetzt; warte auf M Versuch 2 und Go.
+- 10.12. 11:15 UTC: Zugang 1 lebt. Wächter gestartet, keine neuen Einträge in an-ersten-zugang.md, nur zurückgehaltene PRs offen. WW-Lauf M: Versuch 1 rot (Apples Bedienhilfen-Prüfung lief nicht fertig, Umgebung), eine unveränderte Wiederholung läuft. GainPlate baut ohne Mac weiter (Paket 1 Video, Räder, Texte); Läufe warten auf das Ja des Inhabers.
