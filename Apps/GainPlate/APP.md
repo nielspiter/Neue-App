@@ -230,3 +230,8 @@ STORE.md). Dort: Sollbereich zeigen, Aussehen (`gp.look`: Bisher ab Werk, Tiefgr
 Plan-Karte und neue Reihenfolge, Bilanz-Karte Form A/B/C, Kalender-Jahresansicht. Stufe 2 wird überall über
 `SurfaceStyle.isStage2` geprüft, nie über den Vergleich mit einem Aussehen. „Ziel neu berechnen“ in zwei Schritten (GP-0315).
 
+**Vorschau Platz 1 und Profil-Fassungen (GP-0321 bis GP-0327):** In der Vorschau-Seite unter „Platz 1 der Auswahl“: Heute
+(`gp.preview.home`), Mahlzeiten (`gp.preview.meals`), Profil als Auswahl Bisher / Platz 1 / Platz 2
+(`gp.preview.profileVariant`), Fortschritt Gewichtsstrecke (`gp.preview.weightStrip`); alle ab Werk aus. Zeilen mit zwei
+Texten brechen bei größter Schrift um (`Z2TwoPart`), Sollbänder haben eine Kante (GP-0325/0326).
+
