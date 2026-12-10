@@ -65,7 +65,8 @@ struct NewProgressView: View {
                     }
                     let strips: Bool = measureStripsOn(data)
                     if strips {
-                        // GP-0336 (Vorschau „Fünf Messstreifen“): eine Karte statt Wegkarte, Veränderungen, Bilanz und BMI.
+                        // GP-0336 (Vorschau „Fünf Messstreifen“): eine Karte statt Wegkarte, Bilanz und BMI-Karte
+                        // (Veränderungen nach Zeitraum bleiben, weil die Streifen nur „seit dem Start“ zeigen).
                         measureStripsCard(data)
                     }
                     if data.showsWeightNumbers {
@@ -82,7 +83,7 @@ struct NewProgressView: View {
                         }
                         weightCard(data)
                         let changes = data.changes()
-                        if !strips, !changes.isEmpty { changesCard(changes) }
+                        if !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
                         if !energy.isEmpty {
                             // GP-0324: Leisten um die Mitte gehören zum Aussehen „Tiefgrün und Salbei“ (GP-0297).
@@ -367,7 +368,8 @@ struct NewProgressView: View {
         _ = previewMeasureStrips
         guard Z2PreviewFlags.measureStrips(), data.showsWeightNumbers else { return false }
         return Z2MeasureStripsCard.hasContent(journey: stripJourney(data), averageEaten: stripAverage(data),
-                                              balance: stripBalance(data), bmi: data.bmi)
+                                              balance: stripBalance(data), bmi: data.bmi,
+                            onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
     }
 
     private func stripJourney(_ data: NewProgressSummary) -> Z2ProgressBoard.Journey? {

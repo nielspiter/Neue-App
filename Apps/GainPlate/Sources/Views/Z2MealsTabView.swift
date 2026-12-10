@@ -72,8 +72,8 @@ struct Z2MealsTabView: View {
                 }
                 if mealsRank3 && !shownRecent.isEmpty {
                     timeTabs
-                    if !shownRecent.isEmpty && Z2MealsTab.inKind(shownRecent, kind: timeTab).isEmpty {
-                        Text(T("gp335.emptyTab"))
+                    if Z2MealsTab.inKind(shownRecent, kind: timeTab).isEmpty {
+                        Text(query.isEmpty ? T("gp335.emptyTab") : T("gp294.noMatch"))
                             .font(.footnote)
                             .foregroundColor(style.secondaryText.color)
                             .fixedSize(horizontal: false, vertical: true)

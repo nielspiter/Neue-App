@@ -9,7 +9,11 @@ struct Z2MeasureStripsCard: View {
     let target: Double?
     let balance: Z2ProgressBoard.Balance?
     let bmi: Double?
-    @ScaledMetric(relativeTo: .body) private var track: CGFloat = 8
+    /// Weg zur Seite „Was der BMI sagt“ wie auf der BMI-Karte (nur wo dort erlaubt).
+    var onExplainBmi: (() -> Void)? = nil
+    @ScaledMetric(relativeTo: .body) private var scaledTrack: CGFloat = 8
+    /// Bei größter Schrift begrenzt, damit die Marke Band und Strich nicht verdeckt.
+    private var track: CGFloat { min(scaledTrack, 14) }
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     /// Mindestens ein Streifen hat Werte.
@@ -39,12 +43,22 @@ struct Z2MeasureStripsCard: View {
             }
             if let balance {
                 strip(title: T("gp336.spent.title"), value: kcalText(balance.expenditure),
-                      scale: Z2MeasureStrips.spent(balance), caption: Z2ProgressBoard.balanceText(balance))
+                      scale: Z2MeasureStrips.spent(balance),
+                      caption: Z2ProgressBoard.balanceText(balance) + "\n" + T("gp295.balance.note"))
             }
             if let bmi, let scale = Z2MeasureStrips.bmi(bmi) {
                 let names: [String] = ["ns.bmi.band0", "ns.bmi.band1", "ns.bmi.band2", "ns.bmi.band3"]
                 strip(title: T("ns.bmi.title"), value: bmi.formatted(.number.precision(.fractionLength(1))), scale: scale,
-                      caption: T(names[NewProgressSummary.bmiBand(bmi)]))
+                      caption: T(names[NewProgressSummary.bmiBand(bmi)]) + "\n" + T("ns.bmi.note"))
+                if let onExplainBmi {
+                    Button(action: onExplainBmi) {
+                        Text(T("z2.bmi.link"))
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(style.primaryText.color)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -75,8 +89,7 @@ struct Z2MeasureStripsCard: View {
                     .font(.system(.title3, design: style.numberDesign).weight(.bold))
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .modifier(Z2NumberLine(minScale: 0.6))
             }
             GeometryReader { geo in
                 let width: CGFloat = geo.size.width
@@ -84,7 +97,7 @@ struct Z2MeasureStripsCard: View {
                     Capsule().fill(style.cardBorder.color).frame(height: track)
                     if let band = scale.band {
                         Rectangle()
-                            .fill(style.balanceGood.color.opacity(0.35))
+                            .fill(style.kcalAccent.color.opacity(0.3))
                             .frame(width: max(width * (band.upperBound - band.lowerBound), 2), height: track)
                             .offset(x: width * band.lowerBound)
                     }

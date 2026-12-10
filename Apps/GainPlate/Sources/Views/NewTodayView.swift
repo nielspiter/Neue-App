@@ -594,8 +594,8 @@ struct NewTodayView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// GP-0334 (Vorschau „Woche als Kapseln“, Kalender Platz 4): hohe Kapsel mit Kürzel, Zahl und Haken an Tagen mit
-    /// Einträgen. Der Haken heißt nur „eingetragen“, nie „erreicht“; darum auch im Schutzfall ohne Wertung.
+    /// GP-0334 (Vorschau „Woche als Kapseln“, Kalender Platz 4): hohe Kapsel mit Kürzel, Zahl und Punkt an Tagen mit
+    /// Einträgen. Der Punkt heißt nur „eingetragen“, nie „erreicht“; darum auch im Schutzfall ohne Wertung.
     private func weekCapsule(_ d: Date, has: Bool, selected: Bool, today: Bool) -> some View {
         let fg: Color = selected ? style.primaryButtonText.color : style.primaryText.color
         return VStack(spacing: style.spacing.xs) {
@@ -610,9 +610,10 @@ struct NewTodayView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundColor(fg)
-            Image(systemName: "checkmark")
-                .font(.caption2.weight(.bold))
-                .foregroundColor(selected ? fg : style.kcalAccent.color)
+            // Punkt wie in der bisherigen Leiste (nur „eingetragen“); kein Haken, der nach „geschafft“ aussieht.
+            Circle()
+                .fill(selected ? fg : style.kcalAccent.color)
+                .frame(width: 6, height: 6)
                 .opacity(has ? 1 : 0)
                 .accessibilityHidden(true)
         }
