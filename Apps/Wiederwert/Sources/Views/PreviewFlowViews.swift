@@ -275,7 +275,7 @@ struct AfterEditCard: View {
             BoerseDrafts.applying(BoerseDrafts.proposal(for: item, boerse: Boerse.find(id), setup: BoerseSetup.load(),
                                                         preferences: BoersePreferences.load(for: id), showPrice: showPrice,
                                                         confirmed: item.confirmedFacts),
-                                  draft: item.draft(on: id))
+                                  draft: item.draft(on: id), boerse: Boerse.find(id))  // WW-0220: wie die Einstell-Hilfe
         }
         VStack(alignment: .leading, spacing: 12) {
             Text(T("after.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)

@@ -42,6 +42,7 @@ final class WW0220FullFormTests: XCTestCase {
         else { throw XCTSkip("Quelltext nicht lesbar") }
         XCTAssertTrue(views.contains("BoerseDrafts.applying(base, draft: draft, boerse: Boerse.find(id))"))
         XCTAssertTrue(views.contains("if editAll {"))
+        XCTAssertTrue(views.contains("draft: item.draft(on: id), boerse: Boerse.find(id))"), "Nach dem Übergeben rechnet wie die Einstell-Hilfe")
         XCTAssertFalse(other.contains("currency: \"EUR\")"), "Einnahmen neu in der Währung der Sachen")
     }
 }
