@@ -119,7 +119,12 @@ struct AdReviewView: View {
     @State private var editText = ""
     /// WW-0220: Änderung für alle Börsen dieser Sache übernehmen (je Börse als eigener Wert dieser Anzeige).
     @State private var editAll = false
+    /// WW-0231: Postleitzahl als feste Angabe der Börse merken (dann fragt keine weitere Anzeige dieser Börse danach).
+    @State private var rememberAsDefault = true
     @State private var tick = 0
+
+    /// WW-0230: alle Börsen mit Anzeige dieser Sache (Ziel von „Für alle Börsen übernehmen“, auch im Durchlauf).
+    private var editTargets: [Boerse.ID] { Boerse.ID.allCases.filter { item.draft(on: $0) != nil } }
 
     /// WW-0220: Felder, deren Wert aus den festen Angaben (je Börse oder gemeinsam) kommt.
     static let fromPreferences: Set<BoerseField> = [.shipping, .parcelSize, .location, .priceKind]
@@ -176,6 +181,7 @@ struct AdReviewView: View {
                         Button {
                             editText = step.value
                             editAll = false
+                            rememberAsDefault = true
                             editing = step.field
                         } label: {
                             Label(T("ads.edit"), systemImage: "pencil")
@@ -193,9 +199,15 @@ struct AdReviewView: View {
                             Text(field == .price ? T("ads.price.yours") : BoerseAssistant.fieldName(field))
                                 .textRole(.note).foregroundStyle(Color.quietText)
                             Text(T("ads.missing")).fixedSize(horizontal: false, vertical: true)
+                            // WW-0231: Auch ohne Preis die grobe Orientierung zeigen (sonst fehlt sie gerade dort).
+                            if field == .price, showPrice, let orientation = Selling.orientationRangeText(of: item) {
+                                Text(orientation).textRole(.note).foregroundStyle(Color.quietText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             Button {
                                 editText = ""
                                 editAll = false
+                                rememberAsDefault = true
                                 editing = field
                             } label: {
                                 Label(T("ads.fill"), systemImage: "plus")
@@ -228,9 +240,15 @@ struct AdReviewView: View {
             NavigationStack {
                 Form {
                     TextField(BoerseAssistant.fieldName(field), text: $editText, axis: .vertical).lineLimit(1...8)
-                    if boersen.count > 1 {
+                    // WW-0230: auch beim Prüfen der Reihe nach (dort ist nur eine Börse sichtbar) alle Anzeigen der Sache.
+                    if editTargets.count > 1 {
                         Toggle(isOn: $editAll) {
                             Text(T("ads.editAll")).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if field == .location {
+                        Toggle(isOn: $rememberAsDefault) {
+                            Text(T("ads.rememberZip")).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -239,18 +257,26 @@ struct AdReviewView: View {
                     ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { editing = nil } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(T("prefs.save")) {
-                            let updated = BoerseDrafts.overriding(draft, field: field, value: editText, proposal: base)
-                            item.setDraft(updated, on: id, now: .now)
-                            if editAll {
-                                // WW-0220: dieselbe Änderung in den Anzeigen der anderen Börsen (nur wo das Formular das Feld hat).
-                                // Nur vorhandene Anzeigen (keine neuen anlegen) und kein Titel, wo die Börse ihn selbst setzt.
-                                for other in boersen where other != id && item.draft(on: other) != nil
-                                    && Boerse.find(other).fields.contains(field)
-                                    && !(field == .title && Boerse.find(other).setsTitleItself) {
-                                    let changed = BoerseDrafts.overriding(item.draft(on: other), field: field, value: editText,
-                                                                          proposal: proposal(other))
-                                    item.setDraft(changed, on: other, now: .now)
+                            // WW-0220: dieselbe Änderung in den Anzeigen der anderen Börsen (nur wo das Formular das Feld hat).
+                            // Nur vorhandene Anzeigen (keine neuen anlegen) und kein Titel, wo die Börse ihn selbst setzt.
+                            let others: [Boerse.ID] = editAll ? editTargets.filter { other in
+                                other != id && Boerse.find(other).fields.contains(field)
+                                    && !(field == .title && Boerse.find(other).setsTitleItself)
+                            } : []
+                            for target in [id] + others {
+                                // WW-0231: Postleitzahl als feste Angabe der Börse; der Vorschlag nimmt sie dann selbst auf
+                                // („Aus deinen festen Angaben“), ein eigener Wert in der Anzeige entfällt.
+                                // Leere oder ziffernlose Eingabe löscht nie die feste Postleitzahl der Börse.
+                                if field == .location, rememberAsDefault, !BoerseSetup.cleanZip(editText).isEmpty {
+                                    var prefs = BoersePreferences.load(for: target)
+                                    prefs.zip = editText
+                                    BoersePreferences.save(prefs, for: target)
                                 }
+                                let value = field == .location && rememberAsDefault && !BoerseSetup.cleanZip(editText).isEmpty
+                                    ? BoerseSetup.cleanZip(editText) : editText
+                                let changed = BoerseDrafts.overriding(item.draft(on: target), field: field, value: value,
+                                                                      proposal: proposal(target))
+                                item.setDraft(changed, on: target, now: .now)
                             }
                             try? context.save()
                             editing = nil
@@ -275,12 +301,15 @@ struct AfterEditCard: View {
     @Environment(\.modelContext) private var context
 
     var body: some View {
-        let rows = AfterEditList.rows(for: item, boersen: BoerseSetup.load().chosen, photos: item.photoFingerprint) { id in
+        // WW-0232: nur Börsen mit Anzeige (vorher alle gewählten, mit „Übergeben“ am Prüfen vorbei).
+        let rows = AfterEditList.rows(for: item, boersen: [], photos: item.photoFingerprint) { id in
             BoerseDrafts.applying(BoerseDrafts.proposal(for: item, boerse: Boerse.find(id), setup: BoerseSetup.load(),
                                                         preferences: BoersePreferences.load(for: id), showPrice: showPrice,
                                                         confirmed: item.confirmedFacts),
                                   draft: item.draft(on: id), boerse: Boerse.find(id))  // WW-0220: wie die Einstell-Hilfe
         }
+        // WW-0232: Ohne Anzeige bei einer Börse keine leere Karte.
+        if !rows.isEmpty {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("after.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)
             ForEach(rows) { row in
@@ -326,6 +355,7 @@ struct AfterEditCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+        }
     }
 
     /// WW-0228: Stände, bei denen nach einem Verkauf woanders noch eine Anzeige stehen kann.

@@ -141,6 +141,21 @@ extension ClosetItem {
 
     func listing(on id: Boerse.ID) -> BoerseListing? { listings.first { $0.boerse == id } }
 
+    /// WW-0233: Verkauf zurückgenommen: Börsen, die nach dem Verkauf als „dort gelöscht“ vermerkt wurden und eine Anzeige je
+    /// Börse haben, sind wieder „vorbereitet“ (neu übergeben); sonst stünde dort weiter „gelöscht“, als wäre die Sache verkauft.
+    /// Nimmt sie auch aus der Löschliste des Verkaufsblatts.
+    func reopenRemovedAfterUnsell(now: Date) {
+        var list = listings
+        for listing in list where listing.status == .removed && (listing.draft != nil || listing.handedOverValues != nil) {
+            list = BoerseListings.setting(list, listing.boerse, status: .prepared, now: now)
+            if let platform = ListingPlatform(rawValue: listing.boerse.rawValue),
+               SoldElsewhere.platforms(removedPlatformsRaw).contains(platform) {
+                removedPlatformsRaw = SoldElsewhere.toggled(removedPlatformsRaw, platform)
+            }
+        }
+        listings = list
+    }
+
     /// WW-0228: Nach dem Verkauf woanders: Anzeige bei dieser Börse gelöscht (vom Nutzer bestätigt).
     func recordRemoved(_ id: Boerse.ID, now: Date) {
         listings = BoerseListings.setting(listings, id, status: .removed, now: now)

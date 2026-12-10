@@ -712,6 +712,8 @@ struct SellPlanView: View {
         if previous < .sold {
             item.soldPrice = 0
             item.soldAt = nil
+            // WW-0233 (nur neuer Ablauf): „dort gelöscht“ nach dem Verkauf gilt nicht mehr; wieder übergeben.
+            if SoldElsewhere.includesHandedOver { item.reopenRemovedAfterUnsell(now: .now) }
         }
         if previous < .listed { item.listedAt = nil }
     }
