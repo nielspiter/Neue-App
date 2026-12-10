@@ -73,6 +73,25 @@ enum Z2PreviewFlags {
     static let skipPhotoIntroKey = "gp.preview.skipPhotoIntro"
     static func skipPhotoIntro(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: skipPhotoIntroKey) }
 
+    /// GP-0351 (Bündel 10, Soll-Abgleich Video 7): drei Vorschau-Punkte, ab Werk aus. Sie wirken nur in der neuen
+    /// Oberfläche mit Stufe 2; Feld 2 und Fortschritt nur ohne Sollbereich (mit Sollbereich gibt es beides schon).
+    /// Feld 2 „Nährwerte“ (nur zur Orientierung) auf „Heute“ auch ohne Sollbereich, getrennt von der Bilanz.
+    static let macroFieldKey = "gp.preview.macroField"
+    /// Mahlzeiten: Abschnitt „Zuletzt gegessen“ zwischen „Passt noch in deinen Tag“ und den Tageszeiten.
+    static let mealsRecentKey = "gp.preview.mealsRecent"
+    /// Fortschritt: Ziel mit Tagesziel oben und „Alle Zahlen“ am Ende auch ohne Sollbereich.
+    static let progressGoalKey = "gp.preview.progressGoal"
+
+    static func macroField(defaults: UserDefaults = .standard) -> Bool {
+        Z2Balance.isOn(defaults: defaults) && !Z2TargetRange.isOn(defaults: defaults) && defaults.bool(forKey: macroFieldKey)
+    }
+    static func mealsRecent(defaults: UserDefaults = .standard) -> Bool {
+        Z2MealsTab.isOn(defaults: defaults) && defaults.bool(forKey: mealsRecentKey)
+    }
+    static func progressGoal(defaults: UserDefaults = .standard) -> Bool {
+        Z2Balance.isOn(defaults: defaults) && !Z2TargetRange.isOn(defaults: defaults) && defaults.bool(forKey: progressGoalKey)
+    }
+
     /// Kapsel „Noch x“ (Platz 1): unter dem Bereich bis zur unteren Grenze, im Bereich bis zur oberen; darüber keine.
     static func capsuleKcal(eaten: Double, in range: Z2TargetRange.Range) -> Double? {
         if eaten < range.low { return range.low - eaten }

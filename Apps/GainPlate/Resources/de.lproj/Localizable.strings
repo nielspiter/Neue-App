@@ -5619,3 +5619,19 @@
 "gp349.day.inTarget" = "Im Tagesziel";
 "gp349.day.over" = "Über dem Tagesziel";
 "gp349.report.inTarget" = "Im Tagesziel an %1$d von %2$d gezählten Tagen.";
+
+/* GP-0351 (Bündel 10, Soll-Abgleich Video 7): Vorschau-Punkte und Ziel ohne Sollbereich */
+"gp351.section" = "Soll-Abgleich Video 7";
+"gp351.footer" = "Ab Werk aus. „Nährwerte als eigenes Feld“ und „Ziel und Zahlen“ wirken nur, solange „Sollbereich zeigen“ aus ist. Mit Sollbereich gibt es beides schon.";
+"gp351.macroField" = "Heute: Nährwerte als eigenes Feld";
+"gp351.mealsRecent" = "Mahlzeiten: „Zuletzt gegessen“";
+"gp351.progressGoal" = "Fortschritt: Ziel und Zahlen ohne Sollbereich";
+"gp351.goal.title" = "Ziel und Tagesziel";
+"gp351.goal.target" = "Tagesziel %@ kcal";
+"gp351.goal.under" = "Ø %@ kcal: unter dem Tagesziel";
+"gp351.goal.inside" = "Ø %@ kcal: im Tagesziel";
+"gp351.goal.over" = "Ø %@ kcal: über dem Tagesziel";
+"gp351.goal.daysIn" = "%1$d von %2$d gezählten Tagen im Tagesziel";
+"gp351.goal.closer" = "Näher am Tagesziel als in der Woche davor.";
+"gp351.numbers.target" = "Dein Tagesziel";
+"gp351.numbers.daysIn" = "Tage im Tagesziel (Woche)";

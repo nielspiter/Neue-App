@@ -33,6 +33,9 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
     @AppStorage(Z2PreviewFlags.weekBarsKey) private var weekBars = false
     @AppStorage(Z2PreviewFlags.skipPhotoIntroKey) private var skipPhotoIntro = false
+    @AppStorage(Z2PreviewFlags.macroFieldKey) private var macroField = false
+    @AppStorage(Z2PreviewFlags.mealsRecentKey) private var mealsRecent = false
+    @AppStorage(Z2PreviewFlags.progressGoalKey) private var progressGoal = false
 
     var body: some View {
         Form {
@@ -67,6 +70,16 @@ struct Z2PreviewPage: View {
                 Toggle(T("gp345.skipPhotoIntro"), isOn: $skipPhotoIntro)
             } header: {
                 Text(T("gp324.section"))
+            }
+            // GP-0351 (Bündel 10, Soll-Abgleich Video 7): Nährwerte-Feld, „Zuletzt gegessen“, Ziel ohne Sollbereich.
+            Section {
+                Toggle(T("gp351.macroField"), isOn: $macroField)
+                Toggle(T("gp351.mealsRecent"), isOn: $mealsRecent)
+                Toggle(T("gp351.progressGoal"), isOn: $progressGoal)
+            } header: {
+                Text(T("gp351.section"))
+            } footer: {
+                Text(T("gp351.footer"))
             }
             Section(T("gp317.profile")) {
                 Toggle(T("gp317.planCard"), isOn: $planCard)

@@ -5619,3 +5619,19 @@
 "gp349.day.inTarget" = "On target";
 "gp349.day.over" = "Above your daily target";
 "gp349.report.inTarget" = "On target on %1$d of %2$d counted days.";
+
+/* GP-0351 (bundle 10, target check video 7): preview items and goal without target range */
+"gp351.section" = "Target check video 7";
+"gp351.footer" = "Off by default. “Nutrients as their own panel” and “Goal and numbers” only work while “Show target range” is off. With the target range, both are already there.";
+"gp351.macroField" = "Today: nutrients as their own panel";
+"gp351.mealsRecent" = "Meals: “Recently eaten”";
+"gp351.progressGoal" = "Progress: goal and numbers without target range";
+"gp351.goal.title" = "Goal and daily target";
+"gp351.goal.target" = "Daily target %@ kcal";
+"gp351.goal.under" = "Average %@ kcal: below your daily target";
+"gp351.goal.inside" = "Average %@ kcal: on target";
+"gp351.goal.over" = "Average %@ kcal: above your daily target";
+"gp351.goal.daysIn" = "%1$d of %2$d counted days on target";
+"gp351.goal.closer" = "Closer to your daily target than the week before.";
+"gp351.numbers.target" = "Your daily target";
+"gp351.numbers.daysIn" = "Days on target (week)";
