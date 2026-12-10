@@ -5549,3 +5549,23 @@
 "gp318.look.current" = "Current";
 "gp318.look.deep" = "Deep green and sage";
 "gp318.look.oat" = "Oat and fir";
+/* GP-0321: preview screens after rank 1 */
+"gp321.capsule" = "%@ kcal left";
+"gp321.editRange" = "Change target range";
+"gp321.mealShare" = "Covers %d%% of what is left today";
+/* GP-0323: preview profile rank 1 */
+"gp323.section.about" = "About you";
+"gp323.section.app" = "You and the app";
+"gp323.section.data" = "Your data";
+"gp323.section.help" = "Help and legal";
+/* GP-0324: preview rank 1 */
+"gp324.section" = "Rank 1 of the selection";
+"gp324.home" = "Today: rank 1";
+"gp324.meals" = "Meals: rank 1";
+"gp324.profile" = "Profile: rank 1";
+"gp324.progress" = "Progress: weight strip";
+"gp324.strip.title" = "Weight";
+"gp324.strip.change" = "%@ since the start";
+"gp324.strip.left" = "%@ left to your goal";
+"gp324.strip.start" = "Start %@";
+"gp324.strip.goal" = "Goal %@";

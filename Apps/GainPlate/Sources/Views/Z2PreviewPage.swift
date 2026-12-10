@@ -27,6 +27,10 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2ProfileFlat.switchKey) private var flatProfile = false
     @AppStorage(Z2Balance.variantKey) private var balanceVariant = Z2Balance.Variant.a.rawValue
     @AppStorage(Z2CalendarZoom.yearKey) private var calendarYear = false
+    @AppStorage(Z2PreviewFlags.homeKey) private var home = false
+    @AppStorage(Z2PreviewFlags.mealsKey) private var meals = false
+    @AppStorage(Z2PreviewFlags.profileGroupsKey) private var profileGroups = false
+    @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
 
     var body: some View {
         Form {
@@ -39,6 +43,15 @@ struct Z2PreviewPage: View {
                 }
             } footer: {
                 Text(T("gp317.footer"))
+            }
+            // GP-0321 bis GP-0324: Bildschirme nach Platz 1 der Auswahl.
+            Section {
+                Toggle(T("gp324.home"), isOn: $home)
+                Toggle(T("gp324.meals"), isOn: $meals)
+                Toggle(T("gp324.profile"), isOn: $profileGroups)
+                Toggle(T("gp324.progress"), isOn: $weightStrip)
+            } header: {
+                Text(T("gp324.section"))
             }
             Section(T("gp317.profile")) {
                 Toggle(T("gp317.planCard"), isOn: $planCard)

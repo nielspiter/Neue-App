@@ -15,6 +15,8 @@ struct Z2RangeCard: View {
     /// GP-0314: Tagesziel des Plans. Liegt es zum Schutz über dem Bereich (Schutz-Bremse) und bleibt der Tag darunter,
     /// heißt „darüber“ hier kein Tadel, sondern ein ruhiger Hinweis.
     var targetKcal: Double? = nil
+    /// GP-0321 (Vorschau „Startseite Platz 1“): Kapsel „Noch x“ im Kopf der Karte.
+    var showsCapsule: Bool = false
     var onOpenDay: (() -> Void)? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 14
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -30,6 +32,17 @@ struct Z2RangeCard: View {
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
+                if showsCapsule, let rest = Z2PreviewFlags.capsuleKcal(eaten: eaten, in: range) {
+                    Text(Z2Units.relabel(T("gp321.capsule", number(rest))))
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryTextOnTint.color)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, style.spacing.s)
+                        .padding(.vertical, style.spacing.xs)
+                        .background(Capsule().fill(style.cardBorder.color))
+                }
                 Spacer(minLength: style.spacing.s)
                 Text(Z2Units.relabel(T("gp300.range.eaten", number(eaten, approx: hasEstimates))))
                     .font(.system(.title3, design: style.numberDesign).weight(.bold))

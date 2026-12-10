@@ -14,6 +14,7 @@ struct Z2MealsTabView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var query = ""
     @State private var confirmation: String?
+    @AppStorage(Z2PreviewFlags.mealsKey) private var previewMeals = false
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var gate: GateState {
@@ -56,7 +57,7 @@ struct Z2MealsTabView: View {
                     if !fitting.isEmpty {
                         sectionTitle(T("gp300.meals.fits"))
                         ForEach(fitting) { meal in
-                            row(name: meal.name, detail: meal.kcalText, count: nil) {
+                            row(name: meal.name, detail: meal.kcalText, count: nil, kcal: meal.kcal) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
                                 confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -67,7 +68,7 @@ struct Z2MealsTabView: View {
                 if !shownFavorites.isEmpty {
                     sectionTitle(T("gp294.saved"))
                     ForEach(shownFavorites) { favorite in
-                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil) {
+                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal) {
                             let before: Double? = room
                             EntryService(context: context).logMeal(favorite.booking())
                             confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
@@ -80,7 +81,7 @@ struct Z2MealsTabView: View {
                         sectionTitle(T(group.kind.titleKey))
                         ForEach(group.meals) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                                count: Z2MealsTab.count(of: meal.name, in: meals)) {
+                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
                                 confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -116,7 +117,8 @@ struct Z2MealsTabView: View {
             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
-    private func row(name: String, detail: String?, count: Int?, log: @escaping () -> Void) -> some View {
+    private func row(name: String, detail: String?, count: Int?, kcal: Double? = nil,
+                     log: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: style.spacing.s) {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
@@ -128,6 +130,18 @@ struct Z2MealsTabView: View {
                     Text(parts.joined(separator: " · "))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
+                }
+                // GP-0321 (Vorschau „Mahlzeiten Platz 1“): wie viel vom heute noch freien Rest diese Mahlzeit deckt.
+                if previewMeals, let kcal, let share = Z2PreviewFlags.mealShare(kcal: kcal, room: room) {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(style.cardBorder.color)
+                            Capsule().fill(style.balanceGood.color).frame(width: max(geo.size.width * share, 2))
+                        }
+                    }
+                    .frame(height: 6)
+                    .accessibilityElement()
+                    .accessibilityLabel(T("gp321.mealShare", Int((share * 100).rounded())))
                 }
             }
             Spacer(minLength: style.spacing.s)

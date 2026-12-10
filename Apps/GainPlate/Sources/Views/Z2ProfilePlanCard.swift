@@ -28,7 +28,9 @@ enum Z2ProfileFlat {
     static let switchKey = "gp.profileFlat"
 
     static func isOn(defaults: UserDefaults = .standard) -> Bool {
-        Z2ProfileOrder.isOn(defaults: defaults) && defaults.bool(forKey: switchKey)
+        // GP-0323: „Profil Platz 1“ in der Vorschau bringt die neue Reihenfolge mit.
+        Z2ProfileOrder.isOn(defaults: defaults)
+            && (defaults.bool(forKey: switchKey) || Z2PreviewFlags.profileGroups(defaults: defaults))
     }
 
     static let order: [NewProfileRows.Row] = [.goals, .angaben, .reminders, .health, .settings, .subscription, .data,
@@ -42,6 +44,25 @@ enum Z2ProfileFlat {
             out.insert(.help, at: 0)
         }
         return out
+    }
+
+    /// GP-0323 (Vorschau „Profil Platz 1“): Gruppentitel „Über dich“, „Du und die App“, „Deine Daten“,
+    /// „Hilfe und Rechtliches“.
+    static func sectionKey(_ row: NewProfileRows.Row) -> String {
+        switch row {
+        case .angaben, .goals: return "gp323.section.about"
+        case .reminders, .health, .settings, .subscription: return "gp323.section.app"
+        case .data, .deleteAll: return "gp323.section.data"
+        case .help, .legal: return "gp323.section.help"
+        }
+    }
+
+    /// Titel vor einer Zeile, wenn mit ihr eine neue Gruppe beginnt (auch im Schutzfall, wenn Hilfe vorne steht).
+    static func titleKey(before row: NewProfileRows.Row, in rows: [NewProfileRows.Row]) -> String? {
+        guard let index = rows.firstIndex(of: row) else { return nil }
+        let key: String = sectionKey(row)
+        if index == 0 { return key }
+        return sectionKey(rows[index - 1]) == key ? nil : key
     }
 
     /// „Alles löschen“ abgesetzt ganz unten.
