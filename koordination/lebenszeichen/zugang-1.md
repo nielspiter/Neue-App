@@ -254,3 +254,4 @@
 - 2026-12-10 05:15 UTC Zugang 1 (Koordination): Wiederwert baut (Bündel B wird vorgeprüft, Lauf auf Go erteilt). GainPlate steht still und wartet auf die Entscheidung des Inhabers zum Prüflauf (Sperre durch die Automatik, nicht umgangen). Wächter angestoßen. Keine neuen Einträge in an-ersten-zugang.md. Offene Anträge: nur zurückgehaltene, 222 und 125.
 - 2026-12-10T05:41Z · Dauerlauf Wiederwert: PR 598 eingefädelt; Bündel B grün (48477946709), PR 599; Restkontingent nicht ablesbar
 - 2026-12-10 05:45 UTC Zugang 1 (Koordination): Wiederwert Bündel B grün (48477946709), PR 599 eingefädelt (e4wcma 8c7a2643, mit Fix zu WW-0215); Go für Bündel C. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
+- 2026-12-10T06:10Z · Dauerlauf Wiederwert: PR 599 eingefädelt; Bündel C grün (48482004240), PR 600; D bereit; Restkontingent nicht ablesbar
