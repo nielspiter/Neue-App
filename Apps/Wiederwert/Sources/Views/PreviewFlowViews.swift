@@ -314,7 +314,11 @@ struct AfterEditCard: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.modelContext) private var context
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         // WW-0232: nur Börsen mit Anzeige (vorher alle gewählten, mit „Übergeben“ am Prüfen vorbei).
         let rows = AfterEditList.rows(for: item, boersen: [], photos: item.photoFingerprint) { id in
             BoerseDrafts.applying(BoerseDrafts.proposal(for: item, boerse: Boerse.find(id), setup: BoerseSetup.load(),

@@ -224,7 +224,11 @@ struct BoerseAssistantView: View {
         return BoerseAssistant.steps(for: boerse, facts: facts)
     }
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         let style = SurfaceStyle.current
         let plan = self.plan
         let steps = self.steps

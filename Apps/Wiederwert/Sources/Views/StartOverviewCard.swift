@@ -12,7 +12,6 @@ struct StartOverviewCard: View {
     let onStep: (FlowStep) -> Void
     /// WW-0223: „Aus der Mediathek wählen“ (Fotos sortieren) beim ersten Schritt, auch wenn noch nichts im Bestand ist.
     var onLibrary: (() -> Void)? = nil
-    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var current: FlowStep? { FlowSteps.current(counts) }
