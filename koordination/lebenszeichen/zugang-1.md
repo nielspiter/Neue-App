@@ -274,3 +274,4 @@
 - 2026-12-10 07:52 UTC Zugang 1 (Koordination): Wiederwert F+G+H grün (48495604503), PR 605 eingefädelt (e4wcma 6c384504); Go für einen Lauf I+J; danach Text-Runde. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
 - 10.12.2026 07:49 UTC: I+J auf 6c384504 gesetzt (69de01a09), Gesamtprüfung läuft. WW-0232 Messstand ergänzt, am Gerät ansehen.
 - 10.12.2026 07:52 UTC: Lauf I+J 48499426971 gestartet 07:52 UTC auf 69de01a09 (Gesamtprüfung ohne Befund). Store-Abgleich abgelegt. Textrunde (K) läuft.
+- 10.12.2026 07:58 UTC: K (WW-0249) und L (WW-0250–0251) gebaut, Prüfungen folgen. Entwurf Scharfschalten um 4.9 ergänzt. Lauf I+J 48499426971 läuft.
