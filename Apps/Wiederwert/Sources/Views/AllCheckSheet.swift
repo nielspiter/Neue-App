@@ -14,6 +14,9 @@ struct AllCheckSheet: View {
 
     @State private var position = 0
     @State private var chosen: Set<String> = []
+    /// WW-0276: Antwort auf „Funktion“ (drei Antworten statt Haken) und eigener Text zum Mangel.
+    @State private var functionAnswer: FunctionAnswer?
+    @State private var functionFlaw = ""
     @State private var checked = 0
 
     private var current: ClosetItem? { queue.indices.contains(position) ? queue[position] : nil }
@@ -29,24 +32,32 @@ struct AllCheckSheet: View {
                             Text(Selling.safeTitle(of: item)).textRole(.bodyStrong).fixedSize(horizontal: false, vertical: true)
                         }
                         ForEach(AllCheck.openFacts(of: item)) { fact in
-                            Toggle(isOn: Binding(get: { chosen.contains(fact.id) },
-                                                 set: { on in if on { chosen.insert(fact.id) } else { chosen.remove(fact.id) } })) {
+                            if fact.id == Selling.functionFactID {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(fact.label).textRole(.note).foregroundStyle(Color.quietText)
-                                    Text(fact.value).textRole(.body).fixedSize(horizontal: false, vertical: true)
-                                    if fact.isUnsure {
-                                        Text(T("allcheck.unsure")).textRole(.note).foregroundStyle(Color.openText)
-                                    }
-                                    // WW-0276: Was aus dem Vorschlag entfernt wurde, steht sichtbar bei der Angabe „Funktion“.
-                                    if fact.id == Selling.functionFactID, let analysis = item.analysis,
+                                        .accessibilityAddTraits(.isHeader)
+                                    FunctionAnswerPicker(answer: $functionAnswer, flaw: $functionFlaw)
+                                    // Was aus dem Vorschlag entfernt wurde, steht sichtbar bei der Angabe „Funktion“.
+                                    if let analysis = item.analysis,
                                        let note = Selling.functionRemovalNote(analysis, confirmed: item.confirmedFacts) {
                                         Text(note).textRole(.note).foregroundStyle(Color.quietText)
                                             .multilineTextAlignment(.leading)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
+                            } else {
+                                Toggle(isOn: Binding(get: { chosen.contains(fact.id) },
+                                                     set: { on in if on { chosen.insert(fact.id) } else { chosen.remove(fact.id) } })) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(fact.label).textRole(.note).foregroundStyle(Color.quietText)
+                                        Text(fact.value).textRole(.body).fixedSize(horizontal: false, vertical: true)
+                                        if fact.isUnsure {
+                                            Text(T("allcheck.unsure")).textRole(.note).foregroundStyle(Color.openText)
+                                        }
+                                    }
+                                }
+                                .frame(minHeight: PremiumMetrics.tapTarget)
                             }
-                            .frame(minHeight: PremiumMetrics.tapTarget)
                         }
                         Text(T("allcheck.note")).textRole(.note).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -69,13 +80,13 @@ struct AllCheckSheet: View {
                         Button(T("allcheck.skip")) { next() }
                             .buttonStyle(SurfaceSecondaryButtonStyle())
                         Button(T("allcheck.confirm")) {
-                            AllCheck.confirm(chosen, on: item)
+                            AllCheck.confirm(chosen, function: functionAnswer, flaw: functionFlaw, on: item)
                             try? context.save()
                             checked += 1
                             next()
                         }
                         .buttonStyle(SurfacePrimaryButtonStyle())
-                        .disabled(chosen.isEmpty)
+                        .disabled(chosen.isEmpty && functionAnswer == nil)
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity)
@@ -88,6 +99,8 @@ struct AllCheckSheet: View {
 
     private func prepare() {
         chosen = current.map { AllCheck.preselected(AllCheck.openFacts(of: $0)) } ?? []
+        functionAnswer = nil
+        functionFlaw = ""
     }
 
     private func next() {

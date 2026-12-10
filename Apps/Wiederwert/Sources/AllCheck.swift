@@ -5,11 +5,12 @@ import Foundation
 /// vorausgewählt, unsichere nur mit eigenem Tipp (wie der Sammel-Knopf `Selling.bulkConfirm`). Keine zweite Wahrheit:
 /// bestätigt wird in `ClosetItem.confirmedFacts`. Reine Regeln ohne Oberfläche.
 enum AllCheck {
-    /// Angaben dieses Teils, die noch offen sind (Hinweise ohne Wert zählen nicht).
+    /// Angaben dieses Teils, die noch offen sind (Hinweise ohne Wert zählen nicht). WW-0276: „Funktion“ ist mit jeder
+    /// der drei Antworten erledigt (`Selling.isAnswered`), nicht nur mit „funktioniert“.
     static func openFacts(of item: ClosetItem) -> [CheckedFact] {
         guard let analysis = item.analysis else { return [] }
         let done = item.confirmedFacts
-        return Selling.factsToConfirm(analysis).filter { !$0.isInfo && !done.contains($0.id) }
+        return Selling.factsToConfirm(analysis).filter { !$0.isInfo && !Selling.isAnswered($0.id, confirmed: done) }
     }
 
     /// Reihenfolge: nicht verkaufte Teile mit offenen Angaben, älteste zuerst.
@@ -22,9 +23,12 @@ enum AllCheck {
         Set(facts.filter { !$0.isUnsure }.map(\.id))
     }
 
-    /// Gewählte Angaben am Teil bestätigen.
-    static func confirm(_ ids: Set<String>, on item: ClosetItem) {
-        item.confirmedFacts = item.confirmedFacts.union(ids)
+    /// Gewählte Angaben am Teil bestätigen; WW-0276: dazu die gewählte Antwort auf „Funktion“ (`nil` = keine), bei
+    /// „funktioniert nicht / Mangel“ mit eigenem Text.
+    static func confirm(_ ids: Set<String>, function: FunctionAnswer? = nil, flaw: String = "", on item: ClosetItem) {
+        var facts = item.confirmedFacts.union(ids)
+        if let function { facts = Selling.answeringFunction(function, flaw: flaw, in: facts) }
+        item.confirmedFacts = facts
     }
 
     /// Gibt es überhaupt etwas zu prüfen? Ab zwei Teilen lohnt der Durchlauf (Kaskade).

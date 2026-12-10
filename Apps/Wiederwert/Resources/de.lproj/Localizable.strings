@@ -1467,6 +1467,12 @@
 "listing.f.safety.helmet" = "Ob der Helm nie einen Sturz hatte, kann ich nicht bestätigen. Prüfzeichen und Herstelldatum stehen im Helm.";
 "check.function" = "Funktion";
 "check.function.value" = "Selbst ausprobiert: funktioniert";
-"check.function.hint" = "Nur antippen, wenn du es selbst ausprobiert hast. Sonst steht „Funktion nicht geprüft“ im Inserat.";
+"check.function.hint" = "Wähle „funktioniert“ nur, wenn du es selbst ausprobiert hast. Ohne Antwort steht „Funktion nicht geprüft“ im Inserat.";
 "check.function.removed" = "Aus dem Vorschlag entfernt: %@. Bestätige die Funktion, wenn du sie geprüft hast.";
 "check.function.quote" = "„%@“";
+"listing.f.functionBroken" = "Funktioniert nicht oder hat einen Mangel";
+"check.function.flaw.prompt" = "Was geht nicht? Zum Beispiel: Fernbedienung fehlt";
+"check.function.flaw.label" = "Mangel";
+"check.function.answer.notTested" = "Nicht geprüft";
+"check.function.answer.broken" = "Funktioniert nicht / Mangel";
+"check.function.answer.works" = "Funktioniert (selbst geprüft)";

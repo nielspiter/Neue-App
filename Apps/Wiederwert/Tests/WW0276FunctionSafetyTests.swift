@@ -213,6 +213,20 @@ final class WW0276FunctionSafetyTests: XCTestCase {
         XCTAssertEqual(Selling.removingFunctionClaims(fromTitle: "Radio funktioniert nicht"), "Radio funktioniert nicht")
         XCTAssertEqual(Selling.removingFunctionClaims(fromTitle: "Lampe nicht getestet"), "Lampe nicht getestet")
         XCTAssertEqual(Selling.removingFunctionClaims(fromTitle: "Radio voll funktionsfähig"), "Radio")
+        // Nachprüfung WW-0276: nur eine reine Behauptung am Ende fällt weg; sonst bleibt der Titel ganz.
+        let titles: [(String, String)] = [
+            ("Toaster funktioniert", "Toaster"), ("Toaster funktioniert gut", "Toaster"),
+            ("Kamera working condition", "Kamera"), ("Lampe in working condition", "Lampe"),
+            ("Laptop 100% funktionsfähig", "Laptop"), ("Radio, voll funktionsfähig", "Radio"),
+            ("Radio funktioniert bis auf UKW", "Radio funktioniert bis auf UKW"),
+            ("Kopfhörer works with minor glitches", "Kopfhörer works with minor glitches"),
+            ("Tested Sony radio", "Tested Sony radio")
+        ]
+        for (title, expected) in titles {
+            XCTAssertEqual(Selling.removingFunctionClaims(fromTitle: title), expected, title)
+        }
+        XCTAssertEqual(Selling.functionClaimSnippets(inTitle: "Kamera working condition"), ["working condition"])
+        XCTAssertEqual(Selling.functionClaimSnippets(inTitle: "Radio funktioniert bis auf UKW"), [])
         let radio = try item(category: "Radio", title: "Radio funktioniert nicht", description: "Altes Radio. Privatverkauf.")
         XCTAssertEqual(text(radio).title, "Radio funktioniert nicht")
     }
@@ -321,11 +335,28 @@ final class WW0276FunctionSafetyTests: XCTestCase {
         ("Funktioniert seit gestern nicht mehr.", "Funktioniert seit gestern nicht mehr."),
         ("Getestet und funktioniert nicht.", "Getestet und funktioniert nicht."),
         ("Funktioniert, aber nur mit Netzteil.", "Funktioniert, aber nur mit Netzteil."),
-        ("Funktioniert einwandfrei, nur leichte Gebrauchsspuren.", "Nur leichte Gebrauchsspuren."),
+        // Geändert (Nachprüfung WW-0276, Bruchstück-Regel): „nur“ direkt nach der entfernten Behauptung kann sich auf die
+        // Funktion beziehen, also bleibt der ganze Satz (früher „Nur leichte Gebrauchsspuren.“).
+        ("Funktioniert einwandfrei, nur leichte Gebrauchsspuren.", "Funktioniert einwandfrei, nur leichte Gebrauchsspuren."),
         ("Funktioniert tadellos, aber Gehäuse zerkratzt.", "Gehäuse zerkratzt."),
         ("Gehäuse zerkratzt, aber funktioniert einwandfrei.", "Gehäuse zerkratzt."),
         ("Funktioniert, aber der Timer klemmt.", "Der Timer klemmt."),
-        ("Laptop funktioniert, Akku nicht getestet.", "Akku nicht getestet."),
+        // Geändert: „Laptop funktioniert“ ist keine reine Behauptung (Hauptwort), der Satz bleibt ganz; „Funktion nicht
+        // geprüft“ steht trotzdem im Inserat (früher „Akku nicht getestet.“).
+        ("Laptop funktioniert, Akku nicht getestet.", "Laptop funktioniert, Akku nicht getestet."),
+        ("Funktioniert - Kabel fehlt.", "Kabel fehlt."),
+        ("Funktioniert (Kabel fehlt).", "Funktioniert (Kabel fehlt)."),
+        ("Funktioniert einwandfrei und hat einen Riss im Gehäuse.", "Funktioniert einwandfrei und hat einen Riss im Gehäuse."),
+        ("Funktioniert bis auf die Fernbedienung.", "Funktioniert bis auf die Fernbedienung."),
+        ("Funktioniert mit kleinen Aussetzern.", "Funktioniert mit kleinen Aussetzern."),
+        ("Funktioniert gut / Akku schwach.", "Akku schwach."),
+        ("Funktioniert ab und zu.", "Funktioniert ab und zu."),
+        ("Funktioniert meistens.", "Funktioniert meistens."),
+        ("Funktioniert gut, wenn man es warm laufen lässt.", "Funktioniert gut, wenn man es warm laufen lässt."),
+        ("Funktioniert, außer Bluetooth.", "Funktioniert, außer Bluetooth."),
+        ("Wenn man es warm laufen lässt, funktioniert es gut.", "Wenn man es warm laufen lässt, funktioniert es gut."),
+        ("Es funktioniert einwandfrei.", ""),
+        ("Alles funktioniert, 100% getestet.", ""),
         // Englisch
         ("Works.", ""),
         ("Does not work.", "Does not work."),
@@ -336,10 +367,35 @@ final class WW0276FunctionSafetyTests: XCTestCase {
         ("Works, but only on battery.", "Works, but only on battery."),
         ("Only used twice, works perfectly.", "Only used twice."),
         ("Works great, no scratches.", "No scratches."),
-        ("Works great no scratches.", "")
+        // Geändert: „no scratches“ steht im selben Satzteil und darf nicht mit wegfallen (früher leer).
+        ("Works great no scratches.", "Works great no scratches."),
+        ("Works and has a crack.", "Works and has a crack."),
+        ("Works except the remote.", "Works except the remote."),
+        ("Works fine apart from a dead pixel.", "Works fine apart from a dead pixel."),
+        ("Works with minor glitches.", "Works with minor glitches."),
+        ("Works without remote.", "Works without remote."),
+        ("Works mostly.", "Works mostly."),
+        ("Works fine, except the remote.", "Works fine, except the remote."),
+        ("It's working, if you warm it up.", "It's working, if you warm it up."),
+        ("Works fine - screen cracked.", "Screen cracked."),
+        ("Works great / battery weak.", "Battery weak."),
+        ("Everything works perfectly.", "")
+    ]
+
+    /// Satzteile ohne Satzzeichen und klein geschrieben (so nur direkt am Satz geprüft: die Beschreibung schreibt den
+    /// Satzanfang ohnehin groß).
+    private let fragmentTable: [(input: String, expected: String)] = [
+        ("works except the remote", "works except the remote"),
+        ("works fine", ""),
+        ("Funktioniert, außer Bluetooth", "Funktioniert, außer Bluetooth")
     ]
 
     func testClaimTable() throws {
+        for (input, expected) in fragmentTable {
+            let result = Selling.removingFunctionClaims(fromSentence: input)
+            XCTAssertEqual(result.text, expected, input)
+            XCTAssertEqual(result.removed.isEmpty, expected == input, input)
+        }
         for (input, expected) in claimTable {
             let result = Selling.removingFunctionClaims(fromSentence: input)
             XCTAssertEqual(result.text, expected, input)
@@ -435,5 +491,128 @@ final class WW0276FunctionSafetyTests: XCTestCase {
                        [.helmet])
         XCTAssertEqual(Selling.safetyNotes(try item(category: "Kindersitz", title: "Kindersitz fürs Rad", description: "")), [])
         XCTAssertEqual(Selling.safetyNotes(try item(category: "Helm", title: "Toy helmet", description: "")), [])
+    }
+
+    // MARK: WW-0276 Drei Antworten auf „Funktion“
+
+    private func closet(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> ClosetItem {
+        let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+        item.confirmedFacts = confirmed
+        return item
+    }
+
+    private func toasterWithClaims() throws -> ResaleAnalysis {
+        try item(category: "Toaster", title: "Toaster",
+                 description: "Toaster in Weiß. Funktioniert einwandfrei. Funktioniert bis auf die Krümelschublade. Privatverkauf.",
+                 listingTitle: "Toaster voll funktionsfähig")
+    }
+
+    private func isOpen(_ analysis: ResaleAnalysis, _ confirmed: Set<String>) -> Bool {
+        AllCheck.openFacts(of: closet(analysis, confirmed: confirmed)).contains { $0.id == Selling.functionFactID }
+    }
+
+    func testAnswerStorageRoundTrip() throws {
+        let flaw = "Taste klemmt, Timer läuft zu schnell; 100% ehrlich"
+        let answered = Selling.answeringFunction(.broken, flaw: flaw, in: ["kind", Selling.functionFactID])
+        XCTAssertEqual(Selling.functionAnswer(answered), .broken)
+        XCTAssertEqual(Selling.functionFlaw(answered), flaw)
+        XCTAssertTrue(answered.contains("kind"))
+        XCTAssertFalse(answered.contains(Selling.functionFactID), "nur eine Antwort")
+        // Gespeichert mit Komma getrennt (`confirmedFactsRaw`): der Text darf es nicht zerlegen.
+        let stored = closet(try demo(), confirmed: answered)
+        XCTAssertFalse(stored.confirmedFactsRaw.contains("Taste klemmt,"), stored.confirmedFactsRaw)
+        XCTAssertEqual(stored.confirmedFacts, answered)
+        XCTAssertEqual(Selling.functionFlaw(stored.confirmedFacts), flaw)
+        // Antwort wechseln oder zurücknehmen entfernt den alten Text.
+        XCTAssertEqual(Selling.answeringFunction(.notTested, in: answered), ["kind", Selling.functionNotTestedID])
+        XCTAssertEqual(Selling.answeringFunction(nil, in: answered), ["kind"])
+        XCTAssertNil(Selling.functionAnswer([]))
+        XCTAssertEqual(Selling.functionAnswer([Selling.functionFactID]), .works, "ältere Bestätigung gilt weiter")
+    }
+
+    func testUnansweredFunction() throws {
+        let toaster = try toasterWithClaims()
+        let listing = text(toaster, confirmed: ["kind", "condition"])
+        XCTAssertEqual(listing.title, "Toaster")
+        XCTAssertFalse(listing.text.contains("Funktioniert einwandfrei."), listing.text)
+        XCTAssertTrue(listing.text.contains("Funktioniert bis auf die Krümelschublade."), "Einschränkung bleibt")
+        XCTAssertTrue(listing.text.contains(untested), listing.text)
+        XCTAssertTrue(isOpen(toaster, ["kind", "condition"]), "unbeantwortet bleibt im Durchlauf")
+    }
+
+    func testAnswerWorks() throws {
+        let toaster = try toasterWithClaims()
+        let confirmed = Selling.answeringFunction(.works, in: ["kind", "condition"])
+        let listing = text(toaster, confirmed: confirmed)
+        XCTAssertEqual(listing.title, "Toaster voll funktionsfähig")
+        XCTAssertTrue(listing.text.contains("Funktioniert einwandfrei."), listing.text)
+        XCTAssertFalse(listing.text.contains(untested), listing.text)
+        XCTAssertFalse(isOpen(toaster, confirmed))
+    }
+
+    func testAnswerBrokenWithOwnFlaw() throws {
+        let toaster = try toasterWithClaims()
+        let confirmed = Selling.answeringFunction(.broken, flaw: "  Timer klemmt ", in: ["kind", "condition"])
+        let listing = text(toaster, confirmed: confirmed)
+        XCTAssertEqual(listing.title, "Toaster")
+        XCTAssertFalse(listing.text.contains("Funktioniert einwandfrei."), listing.text)
+        XCTAssertTrue(listing.text.contains("Funktioniert bis auf die Krümelschublade."), listing.text)
+        XCTAssertTrue(listing.text.contains(T("listing.f.flaws", "Timer klemmt")), listing.text)
+        XCTAssertFalse(listing.text.contains(untested), listing.text)
+        XCTAssertFalse(listing.text.contains(T("listing.f.functionBroken")), listing.text)
+        XCTAssertFalse(isOpen(toaster, confirmed))
+        // Nach eigener Textänderung fehlt der Mangel nicht, und er steht nicht doppelt.
+        XCTAssertEqual(Selling.ensuringFunctionSafety(in: "Mein Toaster.", analysis: toaster, confirmed: confirmed),
+                       "Mein Toaster.\n" + T("listing.f.flaws", "Timer klemmt"))
+        XCTAssertEqual(Selling.ensuringFunctionSafety(in: listing.text, analysis: toaster, confirmed: confirmed), listing.text)
+        // Mit den Mängeln der Auswertung in einer Zeile.
+        var scratched = toaster
+        scratched.condition.flaws = ["Kratzer am Deckel"]
+        let both = text(scratched, confirmed: confirmed).text
+        XCTAssertTrue(both.contains(T("listing.f.flaws", "Kratzer am Deckel, Timer klemmt")), both)
+        // Ohne eigenen Text: feste Zeile statt „Funktion nicht geprüft“.
+        let bare = Selling.answeringFunction(.broken, in: ["kind", "condition"])
+        let bareText = text(toaster, confirmed: bare).text
+        XCTAssertTrue(bareText.contains(T("listing.f.functionBroken")), bareText)
+        XCTAssertFalse(bareText.contains(untested), bareText)
+        XCTAssertFalse(isOpen(toaster, bare))
+    }
+
+    func testAnswerNotTested() throws {
+        let toaster = try toasterWithClaims()
+        let confirmed = Selling.answeringFunction(.notTested, in: ["kind", "condition"])
+        let listing = text(toaster, confirmed: confirmed)
+        XCTAssertEqual(listing.title, "Toaster")
+        XCTAssertFalse(listing.text.contains("Funktioniert einwandfrei."), listing.text)
+        XCTAssertTrue(listing.text.contains("Funktioniert bis auf die Krümelschublade."), listing.text)
+        XCTAssertTrue(listing.text.contains(untested), listing.text)
+        XCTAssertFalse(isOpen(toaster, confirmed))
+        // Angabe des Verkäufers: die Zeile kommt auch zu eigenem Text mit „funktioniert“.
+        XCTAssertEqual(Selling.ensuringFunctionSafety(in: "Funktioniert gut.", analysis: toaster, confirmed: confirmed),
+                       "Funktioniert gut.\n" + untested)
+    }
+
+    func testAllCheckConfirmsFunctionAnswer() throws {
+        let toaster = try toasterWithClaims()
+        let item = closet(toaster, confirmed: [])
+        AllCheck.confirm(["kind"], function: .broken, flaw: "Kabel fehlt", on: item)
+        XCTAssertEqual(Selling.functionAnswer(item.confirmedFacts), .broken)
+        XCTAssertEqual(Selling.functionFlaw(item.confirmedFacts), "Kabel fehlt")
+        XCTAssertTrue(item.confirmedFacts.contains("kind"))
+        XCTAssertFalse(AllCheck.openFacts(of: item).contains { $0.id == Selling.functionFactID })
+        // Ohne Antwort bleibt die Angabe offen.
+        let other = closet(toaster, confirmed: [])
+        AllCheck.confirm(["kind"], on: other)
+        XCTAssertTrue(AllCheck.openFacts(of: other).contains { $0.id == Selling.functionFactID })
+    }
+
+    /// Die Sicherung trägt die Antwort samt Text ohne Änderung (sie kopiert `confirmedFactsRaw` wörtlich).
+    func testAnswerSurvivesBackupField() throws {
+        let toaster = try toasterWithClaims()
+        let item = closet(toaster, confirmed: Selling.answeringFunction(.broken, flaw: "Kabel fehlt, Taste lose", in: ["kind"]))
+        let copy = ClosetItem(restoringID: UUID())
+        copy.confirmedFactsRaw = item.confirmedFactsRaw
+        XCTAssertEqual(Selling.functionAnswer(copy.confirmedFacts), .broken)
+        XCTAssertEqual(Selling.functionFlaw(copy.confirmedFacts), "Kabel fehlt, Taste lose")
     }
 }

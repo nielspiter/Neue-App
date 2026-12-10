@@ -364,7 +364,12 @@ extension Selling {
         // DA-Z2-0012: Maße nur, wenn der Verkäufer sie eingetragen hat (Belegregel: nie geschätzt).
         if let dimensionsLine, !dimensionsLine.isEmpty { lines.append(dimensionsLine) }
         lines.append(T("listing.f.condition", analysis.condition.title))
-        let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+        var flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+        // WW-0276: Eigener Mangel zur Funktion („funktioniert nicht / Mangel“) steht wie die anderen Mängel in der Zeile.
+        if let functionFlaw = functionFlawText(analysis, confirmed: confirmed),
+           !flaws.contains(where: { $0.lowercased() == functionFlaw.lowercased() }) {
+            flaws.append(functionFlaw)
+        }
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
         // WW-0276: „Funktion nicht geprüft“ bei Geräten ohne Bestätigung, fester Sicherheitshinweis bei Kindersitz und Helm.
         lines.append(contentsOf: functionSafetyLines(analysis, confirmed: confirmed))
@@ -1403,7 +1408,7 @@ extension Selling {
         let backing = Selling.backing(analysis, confirmed: confirmed)
         // WW-0276: „voll funktionsfähig“ im Titel der KI nur, wenn der Verkäufer die Funktion eines Geräts bestätigt hat.
         let source = title ?? analysis.item.title
-        let checked = checksFunction && needsFunctionNote(analysis, confirmed: confirmed)
+        let checked = checksFunction && checksFunctionClaims(analysis, confirmed: confirmed)
             ? removingFunctionClaims(fromTitle: source) : source
         return safeTitle(checked, brand: analysis.item.brand, size: analysis.item.size, backing: backing,
                          protected: protectedWords(analysis, backing: backing, confirmed: confirmed),
@@ -1454,7 +1459,7 @@ extension Selling {
         }
         // WW-0276: „funktioniert“ bei einem Gerät nur mit Bestätigung des Verkäufers. Es entfällt nur der behauptende
         // Satzteil; Mängel, Verneinungen und Einschränkungen im selben Satz bleiben. Ohne Gerät bleibt jeder Satz, wie er ist.
-        let checksFunction = needsFunctionNote(analysis, confirmed: confirmed)
+        let checksFunction = checksFunctionClaims(analysis, confirmed: confirmed)
         let kept = sentences.compactMap { sentence -> String? in
             if !backing.brand, brand.count >= 2, removing(brand, from: sentence) != sentence { return nil }
             let checked = checksFunction ? removingFunctionClaims(fromSentence: sentence).text : sentence

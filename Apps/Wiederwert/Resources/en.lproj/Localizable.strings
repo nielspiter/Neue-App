@@ -1467,6 +1467,12 @@
 "listing.f.safety.helmet" = "I cannot confirm that the helmet has never had a fall. The safety label and production date are inside the helmet.";
 "check.function" = "Function";
 "check.function.value" = "Tried it myself: it works";
-"check.function.hint" = "Only tap if you have tried it yourself. Otherwise the listing says “Function not tested”.";
+"check.function.hint" = "Only choose “works” if you have tried it yourself. Without an answer the listing says “Function not tested”.";
 "check.function.removed" = "Removed from the suggestion: %@. Confirm the function once you have tested it.";
 "check.function.quote" = "“%@”";
+"listing.f.functionBroken" = "Does not work or has a defect";
+"check.function.flaw.prompt" = "What does not work? For example: remote missing";
+"check.function.flaw.label" = "Defect";
+"check.function.answer.notTested" = "Not tested";
+"check.function.answer.broken" = "Does not work / defect";
+"check.function.answer.works" = "Works (tested myself)";

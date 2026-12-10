@@ -4,11 +4,15 @@ import Foundation
 ///
 /// 1. Elektro- und Elektronikgeräte: „funktioniert“, „voll funktionsfähig“, „works“ usw. steht nur im Text, wenn der
 ///    Verkäufer die Funktion selbst bestätigt hat (Angabe "function" in `confirmed`, wie Material oder Marke). Sonst
-///    entfällt der behauptende Satzteil im Text der KI („Funktioniert tadellos, aber Gehäuse zerkratzt.“ → „Gehäuse
-///    zerkratzt.“), die Zeile „Funktion nicht geprüft“ steht im Text, und bei der Angabe „Funktion“ steht, was entfernt
-///    wurde (`functionRemovalNote`). Eigener Text des Verkäufers (Titel, Beschreibung) wird nie geändert, nur ergänzt.
+///    entfällt im Text der KI ein Satzteil, der NUR behauptet („Funktioniert tadellos, aber Gehäuse zerkratzt.“ →
+///    „Gehäuse zerkratzt.“), die Zeile „Funktion nicht geprüft“ steht im Text, und bei der Angabe „Funktion“ steht, was
+///    entfernt wurde (`functionRemovalNote`). Eigener Text des Verkäufers (Titel, Beschreibung) wird nie geändert, nur ergänzt.
 ///    Ehrliche Aussagen bleiben: verneint („funktioniert nicht“, „not tested“) oder eingeschränkt („nur auf Stufe 1“,
-///    „Funktioniert, aber der Timer klemmt“).
+///    „Funktioniert, aber der Timer klemmt“). Steht im selben Satzteil noch etwas anderes (Mangel, Einschränkung,
+///    Bedingung: „Funktioniert bis auf die Fernbedienung“, „Works with minor glitches“), bleibt der Satzteil ganz stehen:
+///    Kein Fall nimmt einen Mangel oder eine Einschränkung weg oder dreht die Aussage um.
+///    Die Angabe „Funktion“ hat drei Antworten (`FunctionAnswer`): funktioniert (selbst geprüft), funktioniert nicht /
+///    Mangel (mit eigenem Text als Mangelzeile) und nicht geprüft.
 /// 2. Kindersitze fürs Auto und Helme: immer ein fester, kurzer Sicherheitshinweis (kein Versprechen, nur was der
 ///    Verkäufer nicht bestätigen kann und was der Käufer selbst prüfen sollte).
 ///
@@ -78,9 +82,89 @@ struct SafetyWordRule {
     }
 }
 
+/// Antwort des Verkäufers auf die Angabe „Funktion“ eines Geräts. Gespeichert wie jede Bestätigung in `confirmed`
+/// (am Teil `ClosetItem.confirmedFacts`), also nur lokal und ohne neues Datenfeld; die Sicherung nimmt sie mit.
+enum FunctionAnswer: String, CaseIterable, Identifiable {
+    /// Selbst ausprobiert: funktioniert (Kennung "function", wie bisher).
+    case works
+    /// Funktioniert nicht oder hat einen Mangel; der eigene Text steht als Mangel im Inserat.
+    case broken
+    /// Bewusst nicht geprüft: „Funktion nicht geprüft“ steht als Angabe des Verkäufers im Inserat.
+    case notTested
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .works: return T("check.function.answer.works")
+        case .broken: return T("check.function.answer.broken")
+        case .notTested: return T("check.function.answer.notTested")
+        }
+    }
+}
+
 extension Selling {
     /// Kennung der Bestätigung „Funktion selbst getestet“ (in `confirmed` bzw. `ClosetItem.confirmedFacts`).
     static let functionFactID = "function"
+    /// Kennung der Antwort „funktioniert nicht / Mangel“.
+    static let functionBrokenID = "function.broken"
+    /// Kennung der Antwort „nicht geprüft“.
+    static let functionNotTestedID = "function.notTested"
+    /// Eigener Text zum Mangel: „function.flaw.“ und der Text, prozentkodiert (ohne Komma, denn `confirmedFactsRaw`
+    /// trennt mit Komma).
+    static let functionFlawPrefix = "function.flaw."
+    /// Längster eigener Text zum Mangel.
+    static let functionFlawLimit = 200
+
+    // MARK: Antwort auf die Angabe „Funktion“
+
+    /// Gewählte Antwort; `nil` = unbeantwortet. Mehrere (ältere oder fremde Daten): „funktioniert“ zählt nur allein vor den anderen.
+    static func functionAnswer(_ confirmed: Set<String>) -> FunctionAnswer? {
+        if confirmed.contains(functionFactID) { return .works }
+        if confirmed.contains(functionBrokenID) { return .broken }
+        if confirmed.contains(functionNotTestedID) { return .notTested }
+        return nil
+    }
+
+    /// Eigener Text zum Mangel, wie eingetippt (leer ohne Antwort „funktioniert nicht / Mangel“).
+    static func functionFlaw(_ confirmed: Set<String>) -> String {
+        guard functionAnswer(confirmed) == .broken,
+              let stored = confirmed.first(where: { $0.hasPrefix(functionFlawPrefix) }) else { return "" }
+        return String(stored.dropFirst(functionFlawPrefix.count)).removingPercentEncoding ?? ""
+    }
+
+    /// Angaben mit genau einer Antwort auf „Funktion“ (`nil` nimmt die Antwort zurück). Andere Angaben bleiben.
+    static func answeringFunction(_ answer: FunctionAnswer?, flaw: String = "", in confirmed: Set<String>) -> Set<String> {
+        var result = confirmed.filter {
+            $0 != functionFactID && $0 != functionBrokenID && $0 != functionNotTestedID && !$0.hasPrefix(functionFlawPrefix)
+        }
+        guard let answer else { return result }
+        switch answer {
+        case .works:
+            result.insert(functionFactID)
+        case .notTested:
+            result.insert(functionNotTestedID)
+        case .broken:
+            result.insert(functionBrokenID)
+            let text = String(flaw.prefix(functionFlawLimit))
+            if !text.isEmpty, let encoded = text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) {
+                result.insert(functionFlawPrefix + encoded)
+            }
+        }
+        return result
+    }
+
+    /// Ist die Angabe beantwortet? Bei „Funktion“ zählt jede der drei Antworten, sonst der Haken.
+    static func isAnswered(_ factID: String, confirmed: Set<String>) -> Bool {
+        factID == functionFactID ? functionAnswer(confirmed) != nil : confirmed.contains(factID)
+    }
+
+    /// Eigener Mangel zur Funktion, aufgeräumt; `nil` ohne Gerät, ohne diese Antwort oder ohne Text.
+    static func functionFlawText(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> String? {
+        guard isElectrical(analysis) else { return nil }
+        let text = functionFlaw(confirmed).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return text.isEmpty ? nil : text
+    }
 
     // MARK: Wortlisten
 
@@ -188,9 +272,17 @@ extension Selling {
         return notes
     }
 
-    /// Gerät, dessen Funktion der Verkäufer nicht selbst bestätigt hat: Behauptungen entfallen, „Funktion nicht geprüft“ kommt dazu.
+    /// Gerät, dessen Funktion der Verkäufer nicht selbst bestätigt hat (unbeantwortet, „nicht geprüft“ oder „funktioniert
+    /// nicht / Mangel“): reine Behauptungen der KI entfallen.
+    static func checksFunctionClaims(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> Bool {
+        functionAnswer(confirmed) != .works && isElectrical(analysis)
+    }
+
+    /// Gerät ohne Antwort oder mit der Antwort „nicht geprüft“: Die Zeile „Funktion nicht geprüft“ steht im Inserat.
+    /// Bei „funktioniert nicht / Mangel“ steht statt ihrer der Mangel.
     static func needsFunctionNote(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> Bool {
-        !confirmed.contains(functionFactID) && isElectrical(analysis)
+        let answer = functionAnswer(confirmed)
+        return (answer == nil || answer == .notTested) && isElectrical(analysis)
     }
 
     // MARK: Behauptungen (Ausdrücke einmal übersetzt)
@@ -204,12 +296,30 @@ extension Selling {
         + "|works|working|worked|functional|functioning|fully\\s+operational|operational|tested"
         + "|runs\\s+(perfectly|fine|well|great))(?![\\p{L}])")
 
-    /// Im Titel mit Verstärker davor und danach („voll funktionsfähig“, „fully working“, „funktioniert einwandfrei“),
-    /// damit nichts Halbes stehen bleibt.
-    private static let titleClaimRegex = try? NSRegularExpression(pattern:
-        "(?i)(?<![\\p{L}])((voll|fully|100\\s*%)\\s+)?(funktionier\\p{L}*|funktionsfähig\\p{L}*|funktionstüchtig\\p{L}*"
-        + "|getestet|functional|functioning|working|works|tested)"
-        + "(\\s+(einwandfrei|tadellos|perfekt|super|top|gut|perfectly|fine|well|great))?(?![\\p{L}])")
+    /// Wörter einer reinen Behauptung: Funktionswörter, Verstärker und Füllwörter („Voll funktionsfähig und getestet“,
+    /// „In working condition“, „Alles funktioniert, 100% getestet“). Ein Satzteil fällt nur weg, wenn er aus nichts
+    /// anderem besteht; jedes andere Wort (Hauptwort, „bis auf“, „mit“, „ohne“, „meistens“, „except“, ein Mangel …)
+    /// hält ihn ganz im Text.
+    private static let pureClaimWords: Set<String> = [
+        "funktion", "voll", "tadellos", "super", "gut", "bestens", "perfekt", "top", "problemlos", "läuft", "getestet", "ist",
+        "sehr", "alles", "und", "es", "in", "ordnung", "ok", "okay", "zustand", "gegeben",
+        "works", "working", "worked", "functional", "functioning", "fully", "operational", "perfectly", "perfect", "fine",
+        "great", "well", "tested", "runs", "condition", "order", "good", "excellent", "flawless", "flawlessly", "and", "is",
+        "it", "it's", "its", "everything", "all", "very", "100", "aber", "but", "jedoch", "however", "allerdings"
+    ]
+    private static let pureClaimPrefixes: [String] = [
+        "funktionier", "funktionsfähig", "funktionstüchtig", "funktionsbereit", "einwandfrei"
+    ]
+
+    /// Bedingung oder Ausnahme am Anfang eines Satzteils („wenn man es warm laufen lässt“, „außer Bluetooth“, „except
+    /// the remote“): Fiele die Behauptung davor weg, bliebe ein Bruchstück. Dann bleibt der ganze Satz.
+    private static let conditionalWords: Set<String> = [
+        "wenn", "sofern", "solange", "falls", "außer", "ausser", "bis", "ohne", "except", "apart", "unless", "if", "without",
+        "when", "provided"
+    ]
+    /// Direkt nach einer entfernten Behauptung zusätzlich „nur“/„only“ („Funktioniert einwandfrei, nur leichte
+    /// Gebrauchsspuren“ bleibt ganz: „nur“ kann sich auf die Funktion beziehen).
+    private static let fragmentWords: Set<String> = conditionalWords.union(["nur", "only"])
 
     /// Wörter, die ein Funktionswort verneinen, wenn sie höchstens zwei Wörter davor stehen
     /// („nicht getestet“, „isn't working“, „not fully functional“, „no longer works“).
@@ -241,6 +351,9 @@ extension Selling {
 
     /// Trennzeichen zwischen Satzteilen.
     private static let clauseSeparators: Set<Character> = [",", ";", ":", "–", "—"]
+    /// Trennen nur mit Leerraum auf beiden Seiten („Funktioniert - Kabel fehlt“, „Funktioniert gut / Akku schwach“),
+    /// nicht in „E-Mail“ oder „1/2“.
+    private static let spacedSeparators: Set<Character> = ["-", "/"]
 
     /// Satzende: Punkt, Ausrufe- und Fragezeichen, Auslassung.
     private static let sentenceEnd: Set<Character> = [".", "!", "?", "…"]
@@ -265,6 +378,22 @@ extension Selling {
         plainWords(text).contains { limitingWords.contains($0) }
     }
 
+    private static func isPureClaimWord(_ word: String) -> Bool {
+        pureClaimWords.contains(word) || pureClaimPrefixes.contains { word.hasPrefix($0) }
+    }
+
+    /// Besteht der Satzteil nur aus Wörtern einer reinen Behauptung?
+    private static func isPureClaim(_ text: String) -> Bool {
+        plainWords(text).allSatisfy(isPureClaimWord)
+    }
+
+    /// Erstes Wort eines Satzteils ohne Bindewort davor („aber außer Bluetooth“ → „außer“).
+    private static func leadingWord(_ text: String) -> String? {
+        var words = plainWords(text)
+        if let first = words.first, connectiveWords.contains(first) { words.removeFirst() }
+        return words.first
+    }
+
     /// Ein Satzteil und das Trennzeichen samt Leerraum, das ihm folgt. Alle Teile hintereinander ergeben den Text
     /// Zeichen für Zeichen.
     struct FunctionClause: Equatable {
@@ -272,14 +401,17 @@ extension Selling {
         var separator: String
     }
 
-    /// Satzteile eines Satzes: getrennt an Komma, Semikolon, Doppelpunkt, Gedankenstrich und vor „aber“/„but“.
+    /// Satzteile eines Satzes: getrennt an Komma, Semikolon, Doppelpunkt, Gedankenstrich, „ - “, „ / “ und vor „aber“/„but“.
     static func functionClauses(_ text: String) -> [FunctionClause] {
         var raw: [FunctionClause] = []
         var current = ""
         var separator = ""
         var inSeparator = false
-        for char in text {
-            if clauseSeparators.contains(char) {
+        let chars = Array(text)
+        for (index, char) in chars.enumerated() {
+            let spaced = spacedSeparators.contains(char) && index > 0 && index + 1 < chars.count
+                && chars[index - 1].isWhitespace && chars[index + 1].isWhitespace
+            if clauseSeparators.contains(char) || spaced {
                 if !inSeparator {
                     var moved = ""
                     while let last = current.last, last.isWhitespace {
@@ -349,11 +481,17 @@ extension Selling {
     /// Behauptet dieser Satzteil die Funktion? Nur, wenn ein Funktionswort unverneint dasteht, keines verneint ist
     /// („Getestet und funktioniert nicht“ ist ein Mangel), keine Einschränkung darin steht und der nächste Satzteil
     /// die Aussage nicht einschränkt.
-    private static func isClaimClause(_ clause: String, next: String?) -> Bool {
+    private static func assertsFunction(_ clause: String, next: String?) -> Bool {
         let found = claims(in: clause)
         guard found.contains(false), !found.contains(true), !hasLimitation(clause) else { return false }
         if let next, limitsPrevious(next) { return false }
         return true
+    }
+
+    /// Darf dieser Satzteil wegfallen? Nur eine reine Behauptung: „Funktioniert einwandfrei“, „Works great“, „In working
+    /// condition“. Nicht „Funktioniert bis auf die Fernbedienung“, „Works with minor glitches“, „Laptop funktioniert“.
+    private static func isRemovableClaim(_ clause: String, next: String?) -> Bool {
+        assertsFunction(clause, next: next) && isPureClaim(clause)
     }
 
     /// Satzteil ohne Bindewort am Anfang und ohne Leerraum („aber Gehäuse zerkratzt“ → „Gehäuse zerkratzt“).
@@ -364,9 +502,12 @@ extension Selling {
         return String(trimmed.dropFirst(first.count)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Ein Satz der KI ohne die Satzteile, die bei einem Gerät ohne Bestätigung die Funktion behaupten. Alles andere
-    /// bleibt: Mängel, Verneinungen („funktioniert nicht“), Einschränkungen („nur mit Netzteil“) und ehrliche Aussagen
-    /// („Funktion nicht geprüft“, „untested“). Ohne Behauptung kommt der Satz Zeichen für Zeichen unverändert zurück.
+    /// Ein Satz der KI ohne die Satzteile, die bei einem Gerät ohne Bestätigung NUR die Funktion behaupten. Alles andere
+    /// bleibt: Mängel, Verneinungen („funktioniert nicht“), Einschränkungen („nur mit Netzteil“), ehrliche Aussagen
+    /// („Funktion nicht geprüft“, „untested“) und jeder Satzteil, in dem neben der Behauptung noch etwas steht
+    /// („Funktioniert bis auf die Fernbedienung“, „Works and has a crack“). Bliebe nach dem Entfernen ein Bruchstück mit
+    /// Bedingung oder Ausnahme („Wenn man es warm laufen lässt“, „Außer Bluetooth“), bleibt der ganze Satz.
+    /// Ohne entfernten Teil kommt der Satz Zeichen für Zeichen unverändert zurück.
     /// „Funktioniert tadellos, aber Gehäuse zerkratzt.“ → „Gehäuse zerkratzt.“; „Funktioniert einwandfrei.“ → leer.
     /// `removed`: die entfernten Satzteile, wie sie dastanden (für den Hinweis bei der Angabe „Funktion“).
     static func removingFunctionClaims(fromSentence sentence: String) -> (text: String, removed: [String]) {
@@ -377,12 +518,26 @@ extension Selling {
             body.removeLast()
         }
         let clauses = functionClauses(body)
+        let removable: [Bool] = clauses.indices.map { index in
+            isRemovableClaim(clauses[index].text, next: index + 1 < clauses.count ? clauses[index + 1].text : nil)
+        }
+        guard removable.contains(true) else { return (sentence, []) }
+        // Kein Bruchstück: Bedingung oder Ausnahme in einem bleibenden Teil, oder „nur“/„only“ direkt nach dem entfernten.
+        for index in clauses.indices {
+            if removable[index] {
+                if index + 1 < clauses.count, !removable[index + 1],
+                   let lead = leadingWord(clauses[index + 1].text), fragmentWords.contains(lead) {
+                    return (sentence, [])
+                }
+            } else if let lead = leadingWord(clauses[index].text), conditionalWords.contains(lead) {
+                return (sentence, [])
+            }
+        }
         var kept: [FunctionClause] = []
         var removed: [String] = []
         var firstRemoved = false
         for (index, clause) in clauses.enumerated() {
-            let next = index + 1 < clauses.count ? clauses[index + 1].text : nil
-            if isClaimClause(clause.text, next: next) {
+            if removable[index] {
                 let shown = droppingLeadingConnective(clause.text)
                 if !shown.isEmpty { removed.append(shown) }
                 if index == 0 { firstRemoved = true }
@@ -392,7 +547,6 @@ extension Selling {
                 kept.append(clause)
             }
         }
-        guard !removed.isEmpty else { return (sentence, []) }
         var text = kept.map { $0.text + $0.separator }.joined()
         if firstRemoved {
             text = droppingLeadingConnective(text)
@@ -403,36 +557,70 @@ extension Selling {
         return (text + tail.trimmingCharacters(in: .whitespacesAndNewlines), removed)
     }
 
-    /// Behauptet der Text (Satz für Satz, Satzteil für Satzteil), dass das Gerät funktioniert?
+    /// Behauptet der Text (Satz für Satz, Satzteil für Satzteil), dass das Gerät funktioniert? Auch dann, wenn der
+    /// Satzteil wegen weiterer Wörter stehen bleibt („Funktioniert einwandfrei und hat keine Kratzer“).
     static func claimsFunction(_ text: String) -> Bool {
-        text.split(whereSeparator: { ".!?\n".contains($0) }).contains {
-            !removingFunctionClaims(fromSentence: String($0)).removed.isEmpty
+        text.split(whereSeparator: { ".!?\n".contains($0) }).contains { piece in
+            let clauses = functionClauses(String(piece))
+            return clauses.indices.contains { index in
+                assertsFunction(clauses[index].text, next: index + 1 < clauses.count ? clauses[index + 1].text : nil)
+            }
         }
     }
 
-    /// Ein Satz der Beschreibung behauptet für ein Gerät ohne Bestätigung die Funktion (mindestens ein Satzteil fällt weg).
+    /// Fällt für ein Gerät ohne Bestätigung in diesem Satz der Beschreibung mindestens ein Satzteil weg?
     static func dropsFunctionClaim(_ sentence: String, analysis: ResaleAnalysis, confirmed: Set<String>) -> Bool {
-        claimsFunction(sentence) && needsFunctionNote(analysis, confirmed: confirmed)
+        checksFunctionClaims(analysis, confirmed: confirmed)
+            && !removingFunctionClaims(fromSentence: sentence).removed.isEmpty
     }
 
-    /// Titel ohne Funktions-Behauptung („Toaster voll funktionsfähig“ → „Toaster“). Verneinte oder eingeschränkte
-    /// Aussagen („Radio funktioniert nicht“, „Lampe nicht getestet“) bleiben unangetastet. Aufgeräumt wird in `safeTitle`.
+    /// Satzteil eines Titels, der mit einer reinen Behauptung endet: was davor bleibt und die Behauptung selbst
+    /// („Kamera working condition“ → „Kamera“ und „working condition“). `nil`, wenn am Ende etwas anderes steht
+    /// („Radio funktioniert bis auf UKW“).
+    private static func titleClaimTail(_ clause: String) -> (kept: String, removed: String)? {
+        func isWordCharacter(_ char: Character) -> Bool { char.isLetter || char.isNumber || char == "'" || char == "’" }
+        var position = clause.endIndex
+        var cut: String.Index?
+        while position > clause.startIndex {
+            var wordEnd = position
+            while wordEnd > clause.startIndex, !isWordCharacter(clause[clause.index(before: wordEnd)]) {
+                wordEnd = clause.index(before: wordEnd)
+            }
+            guard wordEnd > clause.startIndex else { break }
+            var wordStart = wordEnd
+            while wordStart > clause.startIndex, isWordCharacter(clause[clause.index(before: wordStart)]) {
+                wordStart = clause.index(before: wordStart)
+            }
+            let word = clause[wordStart..<wordEnd].lowercased().replacingOccurrences(of: "’", with: "'")
+            guard isPureClaimWord(word) else { break }
+            cut = wordStart
+            position = wordStart
+        }
+        guard let cut else { return nil }
+        let removed = String(clause[cut...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard claims(in: removed).contains(false) else { return nil }
+        var kept = String(clause[..<cut])
+        let trailing: Set<Character> = [" ", "\t", "\n", "-", "–", "—", "/", ",", ":", ";", "("]
+        while let last = kept.last, trailing.contains(last) { kept.removeLast() }
+        return (kept, removed)
+    }
+
+    /// Titel ohne Funktions-Behauptung, nur wenn sie rein ist und am Ende steht („Toaster voll funktionsfähig“ →
+    /// „Toaster“, „Kamera working condition“ → „Kamera“). Verneinte, eingeschränkte oder gemischte Aussagen („Radio
+    /// funktioniert nicht“, „Lampe nicht getestet“, „Radio funktioniert bis auf UKW“) bleiben unangetastet.
+    /// Aufgeräumt wird in `safeTitle`.
     static func removingFunctionClaims(fromTitle title: String) -> String {
-        guard let regex = titleClaimRegex else { return title }
         let clauses = functionClauses(title)
         var kept: [FunctionClause] = []
         var changed = false
         for (index, clause) in clauses.enumerated() {
             let next = index + 1 < clauses.count ? clauses[index + 1].text : nil
-            guard isClaimClause(clause.text, next: next) else {
+            guard assertsFunction(clause.text, next: next), let cut = titleClaimTail(clause.text) else {
                 kept.append(clause)
                 continue
             }
             changed = true
-            let ns = clause.text as NSString
-            let stripped = regex.stringByReplacingMatches(in: clause.text, range: NSRange(location: 0, length: ns.length),
-                                                          withTemplate: " ")
-                .split(separator: " ").joined(separator: " ")
+            let stripped = cut.kept.split(separator: " ").joined(separator: " ")
             if stripped.contains(where: { $0.isLetter || $0.isNumber }) {
                 kept.append(FunctionClause(text: stripped, separator: clause.separator))
             } else if !kept.isEmpty {
@@ -445,16 +633,12 @@ extension Selling {
 
     /// Die Behauptungen, die `removingFunctionClaims(fromTitle:)` aus einem Titel nimmt („voll funktionsfähig“).
     static func functionClaimSnippets(inTitle title: String) -> [String] {
-        guard let regex = titleClaimRegex else { return [] }
         let clauses = functionClauses(title)
         var snippets: [String] = []
         for (index, clause) in clauses.enumerated() {
             let next = index + 1 < clauses.count ? clauses[index + 1].text : nil
-            guard isClaimClause(clause.text, next: next) else { continue }
-            let ns = clause.text as NSString
-            for match in regex.matches(in: clause.text, range: NSRange(location: 0, length: ns.length)) {
-                snippets.append(ns.substring(with: match.range).trimmingCharacters(in: .whitespacesAndNewlines))
-            }
+            guard assertsFunction(clause.text, next: next), let cut = titleClaimTail(clause.text) else { continue }
+            snippets.append(cut.removed)
         }
         return snippets
     }
@@ -469,7 +653,7 @@ extension Selling {
         let plain = tag.replacingOccurrences(of: "#", with: "").lowercased()
         if honestTagParts.contains(where: { plain.contains($0) }) { return false }
         let claim = plain.hasPrefix("funktion") || claimsFunction(plain)
-        return claim && needsFunctionNote(analysis, confirmed: confirmed)
+        return claim && checksFunctionClaims(analysis, confirmed: confirmed)
     }
 
     // MARK: Hinweis bei der Angabe „Funktion“ (nichts verschwindet still)
@@ -477,7 +661,7 @@ extension Selling {
     /// Was die App aus dem Vorschlag der KI (Beschreibung, Titel, Suchwörter, auch die Fassungen je Börse) entfernt,
     /// solange die Funktion nicht bestätigt ist; wörtlich, ohne Doppelte, höchstens drei. Leer, wenn nichts entfernt wird.
     static func removedFunctionClaims(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> [String] {
-        guard needsFunctionNote(analysis, confirmed: confirmed) else { return [] }
+        guard checksFunctionClaims(analysis, confirmed: confirmed) else { return [] }
         let listingTitle = analysis.listing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         var titles = [listingTitle.isEmpty ? analysis.item.title : listingTitle]
         var texts = [analysis.listing.description]
@@ -526,29 +710,43 @@ extension Selling {
     }
     // MARK: Zeilen im Inserat
 
-    /// Zeilen für die Angaben-Liste: „Funktion nicht geprüft“ (nur Geräte ohne Bestätigung), dann die Sicherheitshinweise.
+    /// Zeilen für die Angaben-Liste: „Funktion nicht geprüft“ (Geräte ohne Antwort oder mit „nicht geprüft“), bei
+    /// „funktioniert nicht / Mangel“ ohne eigenen Text „Funktioniert nicht oder hat einen Mangel“ (mit Text steht der Mangel
+    /// in der Zeile „Mängel“, `functionFlawText`), dann die Sicherheitshinweise.
     static func functionSafetyLines(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> [String] {
         var lines: [String] = []
         if needsFunctionNote(analysis, confirmed: confirmed) { lines.append(T("listing.f.functionUntested")) }
+        if isElectrical(analysis), functionAnswer(confirmed) == .broken, functionFlawText(analysis, confirmed: confirmed) == nil {
+            lines.append(T("listing.f.functionBroken"))
+        }
         lines.append(contentsOf: safetyNotes(analysis).map(\.line))
         return lines
     }
 
     /// Wie `ensuringFlaws`: Auch nach eigenen Textänderungen fehlen die Zeilen nicht. Fehlt eine, wird sie angehängt;
     /// kein Satz des Textes wird entfernt oder geändert (eigener Text des Verkäufers bleibt Zeichen für Zeichen).
-    /// „Funktion nicht geprüft“ nur, wenn der Text selbst keine Funktion behauptet (eigene Aussage des Verkäufers;
-    /// sonst stünde beides widersprüchlich da). Ohne Gerät, Kindersitz oder Helm bleibt der Text unverändert.
+    /// „Funktion nicht geprüft“ ohne Antwort nur, wenn der Text selbst keine Funktion behauptet (eigene Aussage des
+    /// Verkäufers; sonst stünde beides widersprüchlich da); mit der Antwort „nicht geprüft“ immer. Der eigene Mangel zur
+    /// Funktion („funktioniert nicht / Mangel“) kommt als Zeile „Mängel: …“ dazu, wenn er im Text fehlt.
+    /// Ohne Gerät, Kindersitz oder Helm bleibt der Text unverändert.
     static func ensuringFunctionSafety(in text: String, analysis: ResaleAnalysis?, confirmed: Set<String>) -> String {
         guard let analysis else { return text }
         var result = text
+        let answered = functionAnswer(confirmed) == .notTested
         for line in functionSafetyLines(analysis, confirmed: confirmed) where !result.contains(line) {
-            if line == T("listing.f.functionUntested"), claimsFunction(result) { continue }
+            if line == T("listing.f.functionUntested"), !answered, claimsFunction(result) { continue }
+            result = result.isEmpty ? line : result + "\n" + line
+        }
+        if let flaw = functionFlawText(analysis, confirmed: confirmed), functionAnswer(confirmed) == .broken,
+           !result.lowercased().contains(flaw.lowercased()) {
+            let line = T("listing.f.flaws", flaw)
             result = result.isEmpty ? line : result + "\n" + line
         }
         return result
     }
 
-    /// Angabe zum Bestätigen: „Funktion: selbst getestet“. Unsicher, also nie über den Sammel-Knopf, nur einzeln angetippt.
+    /// Angabe zum Beantworten: „Funktion“ mit drei Antworten (`FunctionAnswer`). Unsicher, also nie über den Sammel-Knopf,
+    /// nur einzeln gewählt.
     static func functionFact(_ analysis: ResaleAnalysis) -> CheckedFact? {
         guard isElectrical(analysis) else { return nil }
         return CheckedFact(id: functionFactID, label: T("check.function"), value: T("check.function.value"),

@@ -291,7 +291,11 @@ struct FactsCheckSection: View {
                 }
             }
             ForEach(visible) { fact in
-                toggleRow(fact)
+                if fact.id == Selling.functionFactID {
+                    functionRow(fact)
+                } else {
+                    toggleRow(fact)
+                }
             }
             if !proofs.isEmpty {
                 DisclosureGroup(isExpanded: $proofsOpen) {
@@ -357,6 +361,30 @@ struct FactsCheckSection: View {
             }
             Text(T("check.body.short")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// WW-0276: Angabe „Funktion“ mit drei Antworten statt eines Hakens; darunter, was aus dem Vorschlag entfernt wurde.
+    private func functionRow(_ fact: CheckedFact) -> some View {
+        let removalNote = Selling.functionRemovalNote(analysis, confirmed: confirmed)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(fact.label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .accessibilityAddTraits(.isHeader)
+            if let hint = fact.hint {
+                Text(hint).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            FunctionAnswerPicker(
+                answer: Binding(get: { Selling.functionAnswer(confirmed) },
+                                set: { confirmed = Selling.answeringFunction($0, flaw: Selling.functionFlaw(confirmed), in: confirmed) }),
+                flaw: Binding(get: { Selling.functionFlaw(confirmed) },
+                              set: { confirmed = Selling.answeringFunction(.broken, flaw: $0, in: confirmed) }))
+            if let note = removalNote {
+                Text(note).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
