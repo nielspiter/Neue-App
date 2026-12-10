@@ -313,12 +313,24 @@ final class Z2Gp0355bMealsSearchTests: XCTestCase {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let foods = BasicFoods.decode(try Data(contentsOf: root.appendingPathComponent("Resources/BasicFoods.json")))
         let table = try XCTUnwrap(USDATables.decode(try Data(contentsOf: root.appendingPathComponent("Resources/Ingredients.json"))))
+        // GP-0355 USDA: Ei mit den Stück-Maßen aus BasicFoods.json zuerst; das bisherige Maß „Stück 50 g“ aus
+        // Ingredients.json steht nicht doppelt da (gleiches Gewicht wie „1 Stück, groß“).
         let egg = try XCTUnwrap(foods.first { $0.id == "egg" })
-        XCTAssertEqual(Z2Measures.forProduct(egg.product(language: "de"), foods: foods, portions: table.portions),
-                       [.init(unit: .piece, grams: 50)])
+        let eggMeasures = Z2Measures.forProduct(egg.product(language: "de"), foods: foods, portions: table.portions,
+                                                language: "de")
+        XCTAssertEqual(eggMeasures.first, Z2Measures.Measure(unit: .piece, grams: 50, title: "1 Stück, groß"))
+        XCTAssertEqual(eggMeasures.filter { $0.grams == 50 }.count, 1)
+        // Rührei: jetzt mit den USDA-Maßen (EL, Stück, Tasse), Gramm genau aus der Liste.
         let scrambled = try XCTUnwrap(foods.first { $0.id == "eggscrambled" })
-        XCTAssertEqual(Z2Measures.forProduct(scrambled.product(language: "de"), foods: foods, portions: table.portions), [],
-                       "Rührei: nur Gramm, bis USDA-Maße dafür in der Liste stehen")
+        XCTAssertEqual(Z2Measures.forProduct(scrambled.product(language: "de"), foods: foods, portions: table.portions,
+                                             language: "de"),
+                       [.init(unit: .tablespoon, grams: 13.7, title: "1 EL"),
+                        .init(unit: .piece, grams: 61, title: "1 Stück, groß"),
+                        .init(unit: .cup, grams: 220, title: "1 Tasse")])
+        // Wasser hat in BasicFoods.json kein Maß: das bisher belegte aus Ingredients.json bleibt.
+        let water = try XCTUnwrap(foods.first { $0.id == "water" })
+        XCTAssertEqual(Z2Measures.forProduct(water.product(language: "de"), foods: foods, portions: table.portions,
+                                             language: "de"), [.init(unit: .cup, grams: 237)])
     }
 
     func testSheetOrderAmountMeasuresThenNutrientsAndNoUsdaSource() throws {

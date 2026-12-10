@@ -5713,6 +5713,11 @@
 "gp355b.measure.less" = "Half less";
 "gp355b.measure.more" = "Half more";
 "gp355b.measure.chip" = "%1$@ (%2$@)";
+"gp355d.measure.more" = "More measures";
+"gp355d.measure.open" = "expanded";
+"gp355d.measure.closed" = "collapsed";
+"gp355d.measure.a11y.g" = "%1$@, %2$@ grams";
+"gp355d.measure.a11y.ml" = "%1$@, %2$@ millilitres";
 "gp355b.amount.placeholder" = "Amount";
 "gp355b.amount.title" = "Amount";
 "gp355b.amount.first" = "Choose the amount first. Then you see the nutrition values.";

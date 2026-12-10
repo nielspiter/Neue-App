@@ -66,7 +66,61 @@ enum Z2Measures {
     struct Measure: Equatable, Identifiable {
         let unit: HouseholdUnit
         let grams: Double
-        var id: String { unit.rawValue }
+        /// GP-0355 USDA: Name eines Maßes aus `BasicFoods.json` mit Menge, genau wie in der Liste („1 EL“, „1 Stück,
+        /// groß“, englisch „1 tbsp“); nil bei den übrigen Maßen (Name dann aus `unit`).
+        var title: String? = nil
+        var id: String { title.map { "usda|\($0)|\(grams)" } ?? unit.rawValue }
+    }
+
+    /// GP-0355 USDA: so viele Maße stehen sofort da, der Rest unter „Weitere Maße“.
+    static let visibleCount: Int = 5
+
+    /// GP-0355 USDA: Reihenfolge der Maße aus `BasicFoods.json` nach dem Wort vor dem ersten Komma; Unbekanntes dahinter.
+    static let usdaOrder: [String] = ["EL", "TL", "Stück", "Scheibe", "Tasse", "Glas"]
+
+    /// Wort vor dem ersten Komma eines USDA-Maßes („Stück, groß“ → „Stück“).
+    static func category(_ label: String) -> String {
+        let head: Substring = label.split(separator: ",", maxSplits: 1, omittingEmptySubsequences: false).first ?? Substring(label)
+        return head.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Einheit eines USDA-Maßes für die Anzahl-Zeile; Stück und Scheibe zählen als Stück.
+    static func unit(forLabel label: String) -> HouseholdUnit {
+        switch category(label) {
+        case "EL": return .tablespoon
+        case "TL": return .teaspoon
+        case "Tasse": return .cup
+        case "Glas": return .glass
+        default: return .piece
+        }
+    }
+
+    /// Menge vor dem Namen eines USDA-Maßes („1“, „0,5“; englisch „0.5“), höchstens zwei Nachkommastellen wie in der Liste.
+    static func amountText(_ amount: Double, language: String) -> String {
+        amount.formatted(.number.precision(.fractionLength(0...2)).grouping(.never)
+            .locale(Locale(identifier: language == "en" ? "en_US" : "de_DE")))
+    }
+
+    /// GP-0355 USDA: die Maße eines Grundlebensmittels aus `BasicFoods.json` (food_portion), Name und Gramm genau aus der
+    /// Liste, sortiert EL, TL, Stück, Scheibe, Tasse; innerhalb einer Art in der Reihenfolge der Liste. Ohne Feld: keine.
+    static func usda(_ food: BasicFood?, language: String) -> [Measure] {
+        guard let portions = food?.portions else { return [] }
+        let valid: [(offset: Int, element: BasicFood.Portion)] = portions.enumerated()
+            .filter { $0.element.grams > 0 && $0.element.grams.isFinite && $0.element.amount > 0 }
+            .map { (offset: $0.offset, element: $0.element) }
+        func rank(_ portion: BasicFood.Portion) -> Int {
+            usdaOrder.firstIndex(of: category(portion.label)) ?? usdaOrder.count
+        }
+        let sorted = valid.sorted { a, b in
+            let ra = rank(a.element), rb = rank(b.element)
+            return ra != rb ? ra < rb : a.offset < b.offset
+        }
+        return sorted.map { item -> Measure in
+            let portion = item.element
+            let name: String = language == "en" ? portion.en : portion.label
+            return Measure(unit: unit(forLabel: portion.label), grams: portion.grams,
+                           title: amountText(portion.amount, language: language) + " " + name)
+        }
     }
 
     /// Reihenfolge wie im Video: EL, Tasse, Stück, TL, Glas; dahinter die Portion laut Packung.
@@ -97,11 +151,17 @@ enum Z2Measures {
     }
 
     /// Maße für ein Produkt der Suche: Grundlebensmittel über die FDC-Nummer, sonst die Portion laut Packung.
+    /// GP-0355 USDA: zuerst die Maße aus `BasicFoods.json` (`usda`), dahinter die bisher belegten aus `Ingredients.json`,
+    /// soweit dasselbe Gewicht nicht schon als USDA-Maß dasteht (Ei 50 g = „1 Stück, groß“).
     static func forProduct(_ product: FoodProduct, foods: [BasicFood] = BasicFoods.all,
-                           portions: [USDATables.Portion] = USDATables.file?.portions ?? []) -> [Measure] {
+                           portions: [USDATables.Portion] = USDATables.file?.portions ?? [],
+                           language: String = BasicFoods.appLanguage) -> [Measure] {
         if product.isBasicFood {
             let food: BasicFood? = foods.first { BasicFoods.idPrefix + $0.id == product.id }
-            return documented(fdcId: food?.fdcId, portions: portions)
+            let labeled: [Measure] = usda(food, language: language)
+            let older: [Measure] = documented(fdcId: food?.fdcId, portions: portions)
+                .filter { measure in !labeled.contains { $0.grams == measure.grams } }
+            return labeled + older
         }
         if let serving = product.servingGrams, serving > 0, serving.isFinite {
             return [Measure(unit: .serving, grams: serving)]

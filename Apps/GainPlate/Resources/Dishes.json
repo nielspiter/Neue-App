@@ -62,6 +62,39 @@
    "fat": 40.8
   },
   {
+   "id": "skyrbowl",
+   "slot": "breakfast",
+   "de": "Skyr mit Hafer, Beeren und Nüssen",
+   "en": "Skyr with oats, berries and nuts",
+   "ingredients": [
+    {
+     "id": "greekyogurt0",
+     "grams": 250.0
+    },
+    {
+     "id": "oats",
+     "grams": 60.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    },
+    {
+     "id": "honey",
+     "grams": 20.0
+    },
+    {
+     "id": "mixednuts",
+     "grams": 30.0
+    }
+   ],
+   "grams": 460.0,
+   "kcal": 684.8,
+   "protein": 39.3,
+   "carbs": 81.3,
+   "fat": 25.0
+  },
+  {
    "id": "chickenrice",
    "slot": "lunch",
    "de": "Hähnchen mit Reis und Brokkoli",
@@ -119,6 +152,35 @@
    "protein": 53.0,
    "carbs": 101.8,
    "fat": 22.8
+  },
+  {
+   "id": "beanwrap",
+   "slot": "lunch",
+   "de": "Bohnen-Wraps mit Käse und Reis",
+   "en": "Bean wraps with cheese and rice",
+   "ingredients": [
+    {
+     "id": "flourtortilla",
+     "grams": 120.0
+    },
+    {
+     "id": "kidneybeanscanned",
+     "grams": 150.0
+    },
+    {
+     "id": "gouda",
+     "grams": 40.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 60.0
+    }
+   ],
+   "grams": 370.0,
+   "kcal": 903.8,
+   "protein": 35.8,
+   "carbs": 140.3,
+   "fat": 22.2
   },
   {
    "id": "salmonpotato",
@@ -237,6 +299,31 @@
    "fat": 31.8
   },
   {
+   "id": "yoghurtnuts",
+   "slot": "snack",
+   "de": "Joghurt mit Nüssen und Honig",
+   "en": "Yoghurt with nuts and honey",
+   "ingredients": [
+    {
+     "id": "yogurtwhole",
+     "grams": 250.0
+    },
+    {
+     "id": "mixednuts",
+     "grams": 40.0
+    },
+    {
+     "id": "honey",
+     "grams": 20.0
+    }
+   ],
+   "grams": 310.0,
+   "kcal": 456.1,
+   "protein": 16.6,
+   "carbs": 37.2,
+   "fat": 29.4
+  },
+  {
    "id": "cheesebread",
    "slot": "snack",
    "de": "Käsebrot",
@@ -325,6 +412,39 @@
    "fat": 32.9
   },
   {
+   "id": "quarkbowl",
+   "slot": "breakfast",
+   "de": "Quark mit Banane, Haferflocken und Nüssen",
+   "en": "Quark with banana, oats and nuts",
+   "ingredients": [
+    {
+     "id": "cottagecheesedry",
+     "grams": 250.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    },
+    {
+     "id": "oats",
+     "grams": 40.0
+    },
+    {
+     "id": "mixednuts",
+     "grams": 20.0
+    },
+    {
+     "id": "honey",
+     "grams": 15.0
+    }
+   ],
+   "grams": 445.0,
+   "kcal": 605.4,
+   "protein": 36.3,
+   "carbs": 88.0,
+   "fat": 14.4
+  },
+  {
    "id": "avocadotoast",
    "slot": "breakfast",
    "de": "Avocado-Brot mit Spiegelei",
@@ -385,6 +505,64 @@
    "protein": 37.9,
    "carbs": 142.4,
    "fat": 18.7
+  },
+  {
+   "id": "cheesespaetzle",
+   "slot": "lunch",
+   "de": "Käsespätzle",
+   "en": "Cheese spaetzle",
+   "ingredients": [
+    {
+     "id": "eggnoodlesdry",
+     "grams": 125.0
+    },
+    {
+     "id": "gouda",
+     "grams": 70.0
+    },
+    {
+     "id": "butter",
+     "grams": 15.0
+    }
+   ],
+   "grams": 210.0,
+   "kcal": 836.8,
+   "protein": 35.3,
+   "carbs": 90.7,
+   "fat": 36.8
+  },
+  {
+   "id": "chiliconcarne",
+   "slot": "lunch",
+   "de": "Chili con Carne mit Reis",
+   "en": "Chili con carne with rice",
+   "ingredients": [
+    {
+     "id": "beefground10",
+     "grams": 150.0
+    },
+    {
+     "id": "kidneybeanscanned",
+     "grams": 150.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 70.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 530.0,
+   "kcal": 829.9,
+   "protein": 48.8,
+   "carbs": 96.2,
+   "fat": 27.6
   },
   {
    "id": "tunapasta",
@@ -552,6 +730,105 @@
    "fat": 50.6
   },
   {
+   "id": "ricepudding",
+   "slot": "snack",
+   "de": "Milchreis mit Butter und Honig",
+   "en": "Rice pudding with butter and honey",
+   "ingredients": [
+    {
+     "id": "puddingrice",
+     "grams": 70.0
+    },
+    {
+     "id": "milkwhole",
+     "grams": 350.0
+    },
+    {
+     "id": "honey",
+     "grams": 20.0
+    },
+    {
+     "id": "butter",
+     "grams": 10.0
+    }
+   ],
+   "grams": 450.0,
+   "kcal": 596.6,
+   "protein": 15.5,
+   "carbs": 88.7,
+   "fat": 19.7
+  },
+  {
+   "id": "cocoashake",
+   "slot": "snack",
+   "de": "Kakao-Bananen-Shake",
+   "en": "Cocoa banana shake",
+   "ingredients": [
+    {
+     "id": "milkwhole",
+     "grams": 300.0
+    },
+    {
+     "id": "greekyogurt0",
+     "grams": 150.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    },
+    {
+     "id": "cocoa",
+     "grams": 10.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 20.0
+    },
+    {
+     "id": "honey",
+     "grams": 15.0
+    }
+   ],
+   "grams": 615.0,
+   "kcal": 587.3,
+   "protein": 31.9,
+   "carbs": 70.2,
+   "fat": 24.5
+  },
+  {
+   "id": "smoothie",
+   "slot": "snack",
+   "de": "Joghurt-Smoothie mit Beeren und Hafer",
+   "en": "Yoghurt smoothie with berries and oats",
+   "ingredients": [
+    {
+     "id": "yogurtwhole",
+     "grams": 250.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 125.0
+    },
+    {
+     "id": "oats",
+     "grams": 40.0
+    },
+    {
+     "id": "mixednuts",
+     "grams": 20.0
+    },
+    {
+     "id": "honey",
+     "grams": 20.0
+    }
+   ],
+   "grams": 455.0,
+   "kcal": 526.3,
+   "protein": 18.9,
+   "carbs": 69.4,
+   "fat": 21.7
+  },
+  {
    "id": "tunabread",
    "slot": "snack",
    "de": "Thunfischbrot mit Frischkäse",
@@ -575,6 +852,64 @@
    "protein": 35.3,
    "carbs": 44.9,
    "fat": 17.9
+  },
+  {
+   "id": "muesli",
+   "slot": "breakfast",
+   "de": "Müsli mit Apfel und Nüssen",
+   "en": "Muesli with apple and nuts",
+   "ingredients": [
+    {
+     "id": "oats",
+     "grams": 80.0
+    },
+    {
+     "id": "milkwhole",
+     "grams": 300.0
+    },
+    {
+     "id": "apple",
+     "grams": 150.0
+    },
+    {
+     "id": "mixednuts",
+     "grams": 20.0
+    },
+    {
+     "id": "honey",
+     "grams": 15.0
+    }
+   ],
+   "grams": 565.0,
+   "kcal": 731.2,
+   "protein": 24.3,
+   "carbs": 106.1,
+   "fat": 25.8
+  },
+  {
+   "id": "rolljam",
+   "slot": "breakfast",
+   "de": "Brötchen mit Quark und Marmelade",
+   "en": "Bread rolls with quark and jam",
+   "ingredients": [
+    {
+     "id": "roll",
+     "grams": 120.0
+    },
+    {
+     "id": "cottagecheesedry",
+     "grams": 150.0
+    },
+    {
+     "id": "jam",
+     "grams": 40.0
+    }
+   ],
+   "grams": 310.0,
+   "kcal": 570.8,
+   "protein": 27.5,
+   "carbs": 100.9,
+   "fat": 5.7
   },
   {
    "id": "hamegg",
@@ -700,6 +1035,64 @@
    "protein": 22.1,
    "carbs": 72.6,
    "fat": 42.3
+  },
+  {
+   "id": "friedrice",
+   "slot": "lunch",
+   "de": "Gebratener Reis mit Ei und Erbsen",
+   "en": "Fried rice with egg and peas",
+   "ingredients": [
+    {
+     "id": "riceraw",
+     "grams": 100.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "peasfrozen",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    }
+   ],
+   "grams": 375.0,
+   "kcal": 770.4,
+   "protein": 28.8,
+   "carbs": 101.2,
+   "fat": 26.8
+  },
+  {
+   "id": "pestochicken",
+   "slot": "lunch",
+   "de": "Pesto-Nudeln mit Hähnchen",
+   "en": "Pesto pasta with chicken",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 125.0
+    },
+    {
+     "id": "chickenbreast",
+     "grams": 120.0
+    },
+    {
+     "id": "pesto",
+     "grams": 50.0
+    },
+    {
+     "id": "gouda",
+     "grams": 15.0
+    }
+   ],
+   "grams": 310.0,
+   "kcal": 870.2,
+   "protein": 51.9,
+   "carbs": 98.8,
+   "fat": 27.9
   },
   {
    "id": "meatballs",
@@ -832,6 +1225,39 @@
    "fat": 27.2
   },
   {
+   "id": "chickenwrap",
+   "slot": "dinner",
+   "de": "Hähnchen-Wraps mit Joghurtsoße",
+   "en": "Chicken wraps with yoghurt sauce",
+   "ingredients": [
+    {
+     "id": "flourtortilla",
+     "grams": 120.0
+    },
+    {
+     "id": "chickenbreast",
+     "grams": 150.0
+    },
+    {
+     "id": "yogurtwhole",
+     "grams": 50.0
+    },
+    {
+     "id": "gouda",
+     "grams": 30.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 360.0,
+   "kcal": 762.1,
+   "protein": 52.6,
+   "carbs": 62.2,
+   "fat": 32.8
+  },
+  {
    "id": "gnocchitomato",
    "slot": "dinner",
    "de": "Bratkartoffeln mit Tomatensoße und Mozzarella",
@@ -911,6 +1337,27 @@
    "fat": 21.3
   },
   {
+   "id": "trailmix",
+   "slot": "snack",
+   "de": "Nüsse mit Rosinen",
+   "en": "Nuts and raisins",
+   "ingredients": [
+    {
+     "id": "mixednuts",
+     "grams": 50.0
+    },
+    {
+     "id": "raisins",
+     "grams": 40.0
+    }
+   ],
+   "grams": 90.0,
+   "kcal": 423.1,
+   "protein": 11.1,
+   "carbs": 42.9,
+   "fat": 26.8
+  },
+  {
    "id": "hamroll",
    "slot": "snack",
    "de": "Schinkenbrötchen",
@@ -934,6 +1381,60 @@
    "protein": 21.9,
    "carbs": 65.4,
    "fat": 18.6
+  },
+  {
+   "id": "berryquark",
+   "slot": "snack",
+   "de": "Quark mit Beeren und Honig",
+   "en": "Quark with berries and honey",
+   "ingredients": [
+    {
+     "id": "cottagecheesedry",
+     "grams": 200.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    },
+    {
+     "id": "honey",
+     "grams": 15.0
+    }
+   ],
+   "grams": 315.0,
+   "kcal": 221.6,
+   "protein": 21.3,
+   "carbs": 33.5,
+   "fat": 0.9
+  },
+  {
+   "id": "eggwrap",
+   "slot": "snack",
+   "de": "Rührei-Wrap mit Käse",
+   "en": "Scrambled egg wrap with cheese",
+   "ingredients": [
+    {
+     "id": "flourtortilla",
+     "grams": 60.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "gouda",
+     "grams": 20.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 195.0,
+   "kcal": 450.9,
+   "protein": 23.6,
+   "carbs": 30.8,
+   "fat": 25.5
   },
   {
    "id": "milletbowl",
@@ -998,6 +1499,68 @@
    "fat": 33.2
   },
   {
+   "id": "soyyoghurtbowl",
+   "slot": "breakfast",
+   "de": "Hirseflocken mit Sojadrink, Beeren und Nüssen",
+   "en": "Millet flakes with soy drink, berries and nuts",
+   "ingredients": [
+    {
+     "id": "soymilk",
+     "grams": 250.0
+    },
+    {
+     "id": "milletdry",
+     "grams": 60.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    },
+    {
+     "id": "mixednuts",
+     "grams": 30.0
+    },
+    {
+     "id": "raisins",
+     "grams": 30.0
+    }
+   ],
+   "grams": 470.0,
+   "kcal": 613.1,
+   "protein": 21.4,
+   "carbs": 86.1,
+   "fat": 22.9
+  },
+  {
+   "id": "ricepuddingsoy",
+   "slot": "breakfast",
+   "de": "Milchreis mit Sojadrink und Beeren",
+   "en": "Rice pudding with soy drink and berries",
+   "ingredients": [
+    {
+     "id": "puddingrice",
+     "grams": 90.0
+    },
+    {
+     "id": "soymilk",
+     "grams": 400.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    },
+    {
+     "id": "jam",
+     "grams": 30.0
+    }
+   ],
+   "grams": 620.0,
+   "kcal": 569.6,
+   "protein": 18.3,
+   "carbs": 106.5,
+   "fat": 7.2
+  },
+  {
    "id": "lentilcurry",
    "slot": "lunch",
    "de": "Rotes Linsen-Curry mit Reis",
@@ -1029,6 +1592,76 @@
    "protein": 36.6,
    "carbs": 149.8,
    "fat": 33.5
+  },
+  {
+   "id": "tofuricebowl",
+   "slot": "lunch",
+   "de": "Reis-Schüssel mit gebratenem Tofu",
+   "en": "Rice bowl with fried tofu",
+   "ingredients": [
+    {
+     "id": "tofufirm",
+     "grams": 200.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 110.0
+    },
+    {
+     "id": "peasfrozen",
+     "grams": 100.0
+    },
+    {
+     "id": "carrot",
+     "grams": 80.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    }
+   ],
+   "grams": 505.0,
+   "kcal": 931.9,
+   "protein": 48.3,
+   "carbs": 114.9,
+   "fat": 33.7
+  },
+  {
+   "id": "beanchili",
+   "slot": "lunch",
+   "de": "Bohnen-Chili mit Reis und Avocado",
+   "en": "Bean chili with rice and avocado",
+   "ingredients": [
+    {
+     "id": "kidneybeanscanned",
+     "grams": 250.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 100.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    },
+    {
+     "id": "avocado",
+     "grams": 60.0
+    }
+   ],
+   "grams": 675.0,
+   "kcal": 965.6,
+   "protein": 31.1,
+   "carbs": 152.8,
+   "fat": 28.0
   },
   {
    "id": "peanutrice",
@@ -1124,6 +1757,101 @@
    "protein": 44.7,
    "carbs": 94.4,
    "fat": 39.7
+  },
+  {
+   "id": "lentilshepherd",
+   "slot": "dinner",
+   "de": "Linsen-Kartoffel-Auflauf",
+   "en": "Lentil and potato bake",
+   "ingredients": [
+    {
+     "id": "lentilsdry",
+     "grams": 90.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 350.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    },
+    {
+     "id": "peasfrozen",
+     "grams": 80.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 20.0
+    }
+   ],
+   "grams": 640.0,
+   "kcal": 865.7,
+   "protein": 34.2,
+   "carbs": 138.8,
+   "fat": 21.9
+  },
+  {
+   "id": "beanavocadorice",
+   "slot": "dinner",
+   "de": "Reis mit Bohnen, Avocado und Paprika",
+   "en": "Rice with beans, avocado and pepper",
+   "ingredients": [
+    {
+     "id": "kidneybeanscanned",
+     "grams": 200.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 100.0
+    },
+    {
+     "id": "avocado",
+     "grams": 100.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 80.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 490.0,
+   "kcal": 882.2,
+   "protein": 25.9,
+   "carbs": 136.3,
+   "fat": 27.8
+  },
+  {
+   "id": "soyshake",
+   "slot": "snack",
+   "de": "Schoko-Bananen-Shake mit Sojadrink",
+   "en": "Chocolate banana shake with soy drink",
+   "ingredients": [
+    {
+     "id": "soymilk",
+     "grams": 400.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 30.0
+    },
+    {
+     "id": "cocoa",
+     "grams": 10.0
+    }
+   ],
+   "grams": 560.0,
+   "kcal": 441.0,
+   "protein": 21.5,
+   "carbs": 46.6,
+   "fat": 23.6
   },
   {
    "id": "hummusveg",
@@ -1416,6 +2144,43 @@
    "fat": 17.3
   },
   {
+   "id": "leanchickenpan",
+   "slot": "dinner",
+   "de": "Hähnchen-Gemüse-Pfanne mit Reis",
+   "en": "Chicken and vegetable pan with rice",
+   "ingredients": [
+    {
+     "id": "chickenbreast",
+     "grams": 150.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 60.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 150.0
+    },
+    {
+     "id": "peasfrozen",
+     "grams": 100.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 615.0,
+   "kcal": 595.2,
+   "protein": 46.5,
+   "carbs": 78.6,
+   "fat": 10.6
+  },
+  {
    "id": "leanchickpea",
    "slot": "dinner",
    "de": "Kichererbsen-Tomaten-Topf mit Tofu und Spinat",
@@ -1447,6 +2212,64 @@
    "protein": 38.5,
    "carbs": 85.2,
    "fat": 14.3
+  },
+  {
+   "id": "leanquark",
+   "slot": "snack",
+   "de": "Magerquark mit Apfel und Haferflocken",
+   "en": "Low-fat quark with apple and oats",
+   "ingredients": [
+    {
+     "id": "cottagecheesedry",
+     "grams": 250.0
+    },
+    {
+     "id": "apple",
+     "grams": 150.0
+    },
+    {
+     "id": "oats",
+     "grams": 30.0
+    }
+   ],
+   "grams": 430.0,
+   "kcal": 371.7,
+   "protein": 30.2,
+   "carbs": 57.8,
+   "fat": 3.0
+  },
+  {
+   "id": "leanwrap",
+   "slot": "snack",
+   "de": "Hähnchen-Wrap mit Paprika und Skyr-Dip",
+   "en": "Chicken wrap with peppers and skyr dip",
+   "ingredients": [
+    {
+     "id": "flourtortilla",
+     "grams": 64.0
+    },
+    {
+     "id": "chickenbreast",
+     "grams": 80.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "tomato",
+     "grams": 100.0
+    },
+    {
+     "id": "greekyogurt0",
+     "grams": 50.0
+    }
+   ],
+   "grams": 394.0,
+   "kcal": 366.6,
+   "protein": 30.0,
+   "carbs": 43.4,
+   "fat": 8.4
   },
   {
    "id": "leansoyoat",
@@ -1528,6 +2351,39 @@
    "fat": 9.9
   },
   {
+   "id": "leanturkeybread",
+   "slot": "breakfast",
+   "de": "Brot mit Putenbrust, Gemüse und Apfel",
+   "en": "Bread with turkey breast, vegetables and apple",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 90.0
+    },
+    {
+     "id": "turkeybreastraw",
+     "grams": 70.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 100.0
+    },
+    {
+     "id": "tomato",
+     "grams": 100.0
+    },
+    {
+     "id": "apple",
+     "grams": 120.0
+    }
+   ],
+   "grams": 480.0,
+   "kcal": 402.0,
+   "protein": 29.7,
+   "carbs": 62.6,
+   "fat": 4.7
+  },
+  {
    "id": "leanomelette",
    "slot": "breakfast",
    "de": "Omelett mit Pilzen und Spinat, dazu Brot",
@@ -1559,6 +2415,31 @@
    "protein": 28.5,
    "carbs": 37.6,
    "fat": 16.6
+  },
+  {
+   "id": "leanquarkbanana",
+   "slot": "breakfast",
+   "de": "Magerquark mit Banane und Haferflocken",
+   "en": "Low-fat quark with banana and oats",
+   "ingredients": [
+    {
+     "id": "cottagecheesedry",
+     "grams": 200.0
+    },
+    {
+     "id": "banana",
+     "grams": 100.0
+    },
+    {
+     "id": "oats",
+     "grams": 45.0
+    }
+   ],
+   "grams": 345.0,
+   "kcal": 403.6,
+   "protein": 27.6,
+   "carbs": 66.7,
+   "fat": 3.8
   },
   {
    "id": "leantofuscramble",
@@ -1621,6 +2502,113 @@
    "protein": 28.0,
    "carbs": 45.5,
    "fat": 12.2
+  },
+  {
+   "id": "leaneggwrap",
+   "slot": "breakfast",
+   "de": "Frühstücks-Wrap mit Ei, Pute und Spinat",
+   "en": "Breakfast wrap with egg, turkey and spinach",
+   "ingredients": [
+    {
+     "id": "flourtortilla",
+     "grams": 64.0
+    },
+    {
+     "id": "egg",
+     "grams": 55.0
+    },
+    {
+     "id": "turkeybreastraw",
+     "grams": 40.0
+    },
+    {
+     "id": "tomato",
+     "grams": 80.0
+    },
+    {
+     "id": "spinach",
+     "grams": 80.0
+    },
+    {
+     "id": "cottagecheese",
+     "grams": 50.0
+    }
+   ],
+   "grams": 369.0,
+   "kcal": 396.1,
+   "protein": 30.1,
+   "carbs": 39.7,
+   "fat": 13.3
+  },
+  {
+   "id": "leanturkeypasta",
+   "slot": "lunch",
+   "de": "Nudeln mit Putenstreifen in Tomatensoße",
+   "en": "Pasta with turkey strips in tomato sauce",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 80.0
+    },
+    {
+     "id": "turkeybreastraw",
+     "grams": 120.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 200.0
+    },
+    {
+     "id": "zucchini",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 555.0,
+   "kcal": 551.3,
+   "protein": 43.0,
+   "carbs": 75.1,
+   "fat": 9.1
+  },
+  {
+   "id": "leanbeanchili",
+   "slot": "lunch",
+   "de": "Chili ohne Fleisch mit Bohnen, Linsen und Reis",
+   "en": "Meat-free chili with beans, lentils and rice",
+   "ingredients": [
+    {
+     "id": "kidneybeanscanned",
+     "grams": 200.0
+    },
+    {
+     "id": "lentilsdry",
+     "grams": 30.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 200.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 150.0
+    },
+    {
+     "id": "onion",
+     "grams": 50.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 30.0
+    }
+   ],
+   "grams": 660.0,
+   "kcal": 570.1,
+   "protein": 30.0,
+   "carbs": 110.3,
+   "fat": 3.8
   },
   {
    "id": "leancodpotato",
@@ -1693,6 +2681,39 @@
    "fat": 13.1
   },
   {
+   "id": "leanchickenwraps",
+   "slot": "lunch",
+   "de": "Zwei Hähnchen-Wraps mit Joghurtsoße",
+   "en": "Two chicken wraps with yoghurt sauce",
+   "ingredients": [
+    {
+     "id": "flourtortilla",
+     "grams": 128.0
+    },
+    {
+     "id": "chickenbreast",
+     "grams": 100.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 100.0
+    },
+    {
+     "id": "yogurtwhole",
+     "grams": 50.0
+    }
+   ],
+   "grams": 478.0,
+   "kcal": 571.7,
+   "protein": 36.2,
+   "carbs": 75.1,
+   "fat": 14.3
+  },
+  {
    "id": "leanpotatosalad",
    "slot": "lunch",
    "de": "Kartoffelsalat mit Ei und Joghurt-Soße",
@@ -1761,6 +2782,76 @@
    "protein": 35.7,
    "carbs": 75.7,
    "fat": 19.3
+  },
+  {
+   "id": "leanturkeycurry",
+   "slot": "lunch",
+   "de": "Puten-Curry mit Gemüse und Reis",
+   "en": "Turkey curry with vegetables and rice",
+   "ingredients": [
+    {
+     "id": "turkeybreastraw",
+     "grams": 130.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 70.0
+    },
+    {
+     "id": "zucchini",
+     "grams": 150.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "yogurtwhole",
+     "grams": 80.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 535.0,
+   "kcal": 548.2,
+   "protein": 41.4,
+   "carbs": 70.5,
+   "fat": 10.8
+  },
+  {
+   "id": "leanturkeypan",
+   "slot": "dinner",
+   "de": "Putenpfanne mit Kartoffeln und Zucchini",
+   "en": "Turkey pan with potatoes and courgette",
+   "ingredients": [
+    {
+     "id": "turkeybreastraw",
+     "grams": 150.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 320.0
+    },
+    {
+     "id": "zucchini",
+     "grams": 200.0
+    },
+    {
+     "id": "onion",
+     "grams": 50.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 8.0
+    }
+   ],
+   "grams": 728.0,
+   "kcal": 542.1,
+   "protein": 44.9,
+   "carbs": 67.0,
+   "fat": 11.2
   },
   {
    "id": "leanmushroompasta",
@@ -2174,275 +3265,74 @@
    "protein": 34.2,
    "carbs": 73.2,
    "fat": 14.3
-  }
- ],
- "omitted": [
-  {
-   "id": "skyrbowl",
-   "missing": [
-    "nuts"
-   ]
-  },
-  {
-   "id": "beanwrap",
-   "missing": [
-    "beans",
-    "wraps"
-   ]
-  },
-  {
-   "id": "yoghurtnuts",
-   "missing": [
-    "nuts"
-   ]
-  },
-  {
-   "id": "quarkbowl",
-   "missing": [
-    "nuts",
-    "quark"
-   ]
-  },
-  {
-   "id": "cheesespaetzle",
-   "missing": [
-    "spaetzle"
-   ]
-  },
-  {
-   "id": "chiliconcarne",
-   "missing": [
-    "beans"
-   ]
-  },
-  {
-   "id": "ricepudding",
-   "missing": [
-    "puddingrice"
-   ]
-  },
-  {
-   "id": "cocoashake",
-   "missing": [
-    "cocoa"
-   ]
-  },
-  {
-   "id": "smoothie",
-   "missing": [
-    "nuts"
-   ]
-  },
-  {
-   "id": "muesli",
-   "missing": [
-    "nuts"
-   ]
-  },
-  {
-   "id": "rolljam",
-   "missing": [
-    "quark"
-   ]
-  },
-  {
-   "id": "friedrice",
-   "missing": [
-    "peas"
-   ]
-  },
-  {
-   "id": "pestochicken",
-   "missing": [
-    "pesto"
-   ]
-  },
-  {
-   "id": "chickenwrap",
-   "missing": [
-    "wraps"
-   ]
-  },
-  {
-   "id": "trailmix",
-   "missing": [
-    "nuts"
-   ]
-  },
-  {
-   "id": "berryquark",
-   "missing": [
-    "quark"
-   ]
-  },
-  {
-   "id": "eggwrap",
-   "missing": [
-    "wraps"
-   ]
-  },
-  {
-   "id": "soyyoghurtbowl",
-   "missing": [
-    "nuts"
-   ]
-  },
-  {
-   "id": "ricepuddingsoy",
-   "missing": [
-    "puddingrice"
-   ]
-  },
-  {
-   "id": "tofuricebowl",
-   "missing": [
-    "peas"
-   ]
-  },
-  {
-   "id": "beanchili",
-   "missing": [
-    "beans"
-   ]
-  },
-  {
-   "id": "lentilshepherd",
-   "missing": [
-    "peas"
-   ]
-  },
-  {
-   "id": "beanavocadorice",
-   "missing": [
-    "beans"
-   ]
-  },
-  {
-   "id": "soyshake",
-   "missing": [
-    "cocoa"
-   ]
-  },
-  {
-   "id": "leanchickenpan",
-   "missing": [
-    "peas"
-   ]
-  },
-  {
-   "id": "leanquark",
-   "missing": [
-    "quark"
-   ]
-  },
-  {
-   "id": "leanwrap",
-   "missing": [
-    "wraps"
-   ]
-  },
-  {
-   "id": "leanturkeybread",
-   "missing": [
-    "turkey"
-   ]
-  },
-  {
-   "id": "leanquarkbanana",
-   "missing": [
-    "quark"
-   ]
-  },
-  {
-   "id": "leaneggwrap",
-   "missing": [
-    "turkey",
-    "wraps"
-   ]
-  },
-  {
-   "id": "leanturkeypasta",
-   "missing": [
-    "turkey"
-   ]
-  },
-  {
-   "id": "leanbeanchili",
-   "missing": [
-    "beans"
-   ]
-  },
-  {
-   "id": "leanchickenwraps",
-   "missing": [
-    "wraps"
-   ]
-  },
-  {
-   "id": "leanturkeycurry",
-   "missing": [
-    "turkey"
-   ]
-  },
-  {
-   "id": "leanturkeypan",
-   "missing": [
-    "turkey"
-   ]
   },
   {
    "id": "leanbeansalad",
-   "missing": [
-    "beans"
-   ]
+   "slot": "snack",
+   "de": "Bohnensalat mit Paprika, dazu Brot",
+   "en": "Bean salad with pepper, with bread",
+   "ingredients": [
+    {
+     "id": "kidneybeanscanned",
+     "grams": 200.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "onion",
+     "grams": 30.0
+    },
+    {
+     "id": "tomato",
+     "grams": 100.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 45.0
+    }
+   ],
+   "grams": 475.0,
+   "kcal": 417.4,
+   "protein": 23.8,
+   "carbs": 74.9,
+   "fat": 4.3
   },
   {
    "id": "leanturkeysandwich",
-   "missing": [
-    "turkey"
-   ]
+   "slot": "snack",
+   "de": "Putenbrust-Brot mit Tomate und Gurke",
+   "en": "Turkey breast sandwich with tomato and cucumber",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 85.0
+    },
+    {
+     "id": "turkeybreastraw",
+     "grams": 80.0
+    },
+    {
+     "id": "cottagecheese",
+     "grams": 40.0
+    },
+    {
+     "id": "tomato",
+     "grams": 100.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 100.0
+    }
+   ],
+   "grams": 405.0,
+   "kcal": 377.6,
+   "protein": 35.5,
+   "carbs": 45.2,
+   "fat": 6.2
   }
  ],
- "missingBasicFoods": [
-  {
-   "ingredient": "beans",
-   "usda": "Beans, kidney, red, mature seeds, canned, drained solids"
-  },
-  {
-   "ingredient": "cocoa",
-   "usda": "Cocoa, dry powder, unsweetened"
-  },
-  {
-   "ingredient": "nuts",
-   "usda": "Nuts, mixed nuts, dry roasted, with peanuts, without salt added"
-  },
-  {
-   "ingredient": "peas",
-   "usda": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)"
-  },
-  {
-   "ingredient": "pesto",
-   "usda": "Sauce, pesto, ready-to-serve, refrigerated"
-  },
-  {
-   "ingredient": "puddingrice",
-   "usda": "Rice, white, short-grain, enriched, uncooked"
-  },
-  {
-   "ingredient": "quark",
-   "usda": "Cheese, cottage, nonfat, uncreamed, dry, large or small curd"
-  },
-  {
-   "ingredient": "spaetzle",
-   "usda": "Noodles, egg, dry, enriched"
-  },
-  {
-   "ingredient": "turkey",
-   "usda": "Turkey, whole, breast, meat only, raw"
-  },
-  {
-   "ingredient": "wraps",
-   "usda": "Tortillas, ready-to-bake or -fry, flour, shelf stable"
-  }
- ]
+ "omitted": [],
+ "missingBasicFoods": []
 }

@@ -5713,6 +5713,11 @@
 "gp355b.measure.less" = "Ein halbes weniger";
 "gp355b.measure.more" = "Ein halbes mehr";
 "gp355b.measure.chip" = "%1$@ (%2$@)";
+"gp355d.measure.more" = "Weitere Maße";
+"gp355d.measure.open" = "aufgeklappt";
+"gp355d.measure.closed" = "zugeklappt";
+"gp355d.measure.a11y.g" = "%1$@, %2$@ Gramm";
+"gp355d.measure.a11y.ml" = "%1$@, %2$@ Milliliter";
 "gp355b.amount.placeholder" = "Menge";
 "gp355b.amount.title" = "Menge";
 "gp355b.amount.first" = "Wähle zuerst die Menge. Danach siehst du die Nährwerte.";

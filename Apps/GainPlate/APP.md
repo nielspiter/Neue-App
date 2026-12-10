@@ -308,29 +308,23 @@ Neu ab Werk (Stufe 2 von Video 10):
   Quelle der Gerichte: die Wochenplan-Gerichte (`PlanDish.all` 76, `PlanDish.leanMore` 32, zusammen 108). Jede Zutat wird
   über die FDC-Nummer genau einem Eintrag in `Resources/BasicFoods.json` zugeordnet; Werte nur aus BasicFoods (USDA
   FoodData Central, SR Legacy 2018-04), Mengen aus dem Rezept der App, eine Portion = das ganze Rezept, Menge beim
-  Eintragen änderbar (Portions-Bestätigung wie bei eigenen Gerichten). 71 Gerichte drin, 37 weggelassen, weil eine Zutat in
-  BasicFoods fehlt (keine Schätzung). Ein Hinweis einmal unter der Liste: „Mengen: unser Rezept, Werte: USDA.“ Leichtere
+  Eintragen änderbar (Portions-Bestätigung wie bei eigenen Gerichten). Alle 108 Gerichte drin, keines weggelassen (seit dem
+  USDA-Lauf 48668235115 mit den 10 fehlenden Grundlebensmitteln; fehlt künftig eine Zutat, bleibt das Gericht weg, keine
+  Schätzung). Ein Hinweis einmal unter der Liste: „Mengen: unser Rezept, Werte: USDA.“ Leichtere
   Gerichte stehen ohne Kennzeichnung wie alle anderen in der Liste (kein Angebot zum Abnehmen). Ohne Netz, kein Suchwort
   verlässt das iPhone für die Gerichte.
 - Lebensmittel-Blatt der Suche (G20–G24): Menge ganz oben, leer bis zur Wahl (keine 100 g vorgegeben, „Eintragen“ erst mit
-  Menge); darunter nur belegte Haushaltsmaße (USDA food_portion aus `Ingredients.json` mit gleicher FDC-Nummer, bei
-  Strichcode-Produkten die Portion laut Packung) mit Anzahl in halben Schritten; darunter kcal, Eiweiß, Kohlenhydrate,
+  Menge); darunter nur belegte Haushaltsmaße mit Anzahl in halben Schritten: bei Grundlebensmitteln die USDA-Maße aus
+  `BasicFoods.json` (Feld `portions`, Name und Gramm genau aus der Liste, z. B. „1 EL (13,5 g)“, sortiert EL, TL, Stück,
+  Scheibe, Tasse, fünf sofort, der Rest unter „Weitere Maße“), dahinter die älteren aus `Ingredients.json` mit gleicher
+  FDC-Nummer, soweit nicht dasselbe Gewicht schon dasteht; bei Strichcode-Produkten die Portion laut Packung; darunter kcal, Eiweiß, Kohlenhydrate,
   Fett. Die USDA-Quelle steht nicht mehr auf dem Blatt, sondern im Profil unter Rechtliches → „Quellen und Methoden“
   (Einträge „Lebensmittel ohne Netz“ und „Gerichte in der Suche“). Packungswerte nennen weiter Open Food Facts (Lizenz).
 
-Für später (F18): Grundlebensmittel, die in `BasicFoods.json` fehlen (dieselbe USDA-Zeile wie in `Ingredients.json`);
-mit ihnen kämen die 37 weggelassenen Gerichte dazu (z. B. Käsespätzle, Chili con Carne, Milchreis, Quark-Schalen,
-Wraps):
-- `beans`: Beans, kidney, red, mature seeds, canned, drained solids (FDC 174285)
-- `cocoa`: Cocoa, dry powder, unsweetened (FDC 169593)
-- `nuts`: Nuts, mixed nuts, dry roasted, with peanuts, without salt added (FDC 170585)
-- `peas`: Peas, green, frozen, unprepared (FDC 170016)
-- `pesto`: Sauce, pesto, ready-to-serve, refrigerated (FDC 171579)
-- `puddingrice`: Rice, white, short-grain, enriched, uncooked (FDC 168881)
-- `quark`: Cheese, cottage, nonfat, uncreamed, dry, large or small curd (FDC 172181)
-- `spaetzle`: Noodles, egg, dry, enriched (FDC 169731)
-- `turkey`: Turkey, whole, breast, meat only, raw (FDC 171098)
-- `wraps`: Tortillas, ready-to-bake or -fry, flour, shelf stable (FDC 167535)
+Erledigt (F18, USDA-Lauf 48668235115): die 10 fehlenden Grundlebensmittel (`beans` → `kidneybeanscanned`, `cocoa` →
+`cocoa`, `nuts` → `mixednuts`, `peas` → `peasfrozen`, `pesto` → `pesto`, `puddingrice` → `puddingrice`, `quark` →
+`cottagecheesedry`, `spaetzle` → `eggnoodlesdry`, `turkey` → `turkeybreastraw`, `wraps` → `flourtortilla`, jeweils dieselbe
+FDC-Nummer wie in `Ingredients.json`) stehen in `BasicFoods.json` (475 Einträge); alle 108 Gerichte sind in `Dishes.json`.
 
 Neu ab Werk (Stufe 3 von Video 10):
 - Fortschritt (H25–H29), nur Testversion (neue Oberfläche, Stufe 2): 1) „Dein Ziel“: groß, was noch fehlt („Noch … kg
@@ -359,6 +353,7 @@ Neu ab Werk (Stufe 3 von Video 10):
   DE/EN. Unverändert: Bundle-Kennung, Produkt-Kennungen, App-Gruppe, Ordner- und Zielnamen, Dateiendung
   `.gainplate-backup`, Kennung des Dateityps, URL-Schema `gainplate://`, Kennungen der Widgets, Store-Texte.
 
-Ebenso für später (G22): belegte Haushaltsmaße gibt es bisher nur für Ei (Stück 50 g), Olivenöl (EL 13,5 g), Vollmilch
-(EL 15 g, Tasse 244 g) und Wasser (Tasse 237 g). Für weitere Lebensmittel (z. B. Rührei) braucht es einen USDA-Lauf mit
-food_portion (`tools/basic_foods.py`); bis dahin nur die Gramm-Eingabe.
+Ebenso (G22, gleicher Lauf): belegte Haushaltsmaße aus food_portion.csv für 353 von 475 Grundlebensmitteln (606 Maße:
+Tasse 347, Stück 125, EL 73, Scheibe 41, TL 20; weggelassen u. a. oz, fl oz, NLEA serving, fillet). Rührei
+(`eggscrambled`): 1 EL 13,7 g, 1 Stück (groß) 61 g, 1 Tasse 220 g. Für später: Lebensmittel ohne belegtes Maß (z. B.
+Wachtelei, Wasser nur mit der Tasse aus `Ingredients.json`) zeigen weiter nur die Gramm-Eingabe.
