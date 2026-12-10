@@ -59,7 +59,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         for line in newFlowFindings.prefix(12) { print("QA-A11Y-NEUFLOW " + String(line.prefix(200))) }
         for line in newFlowAll.filter({ !$0.hasPrefix("Text clipped") }).prefix(14) { print("QA-A11Y-NEUFLOW-ALLE " + String(line.prefix(200))) }
         for line in noElement.prefix(4) { print("QA-A11Y-OHNE " + String(line.prefix(400))) }
-        for line in contrastFrames.prefix(4) { print("QA-A11Y-RAHMEN " + String(line.prefix(200))) }
+        for line in contrastFrames.prefix(6) { print("QA-A11Y-RAHMEN " + String(line.prefix(200))) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
@@ -128,6 +128,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
             if profileTab.waitForExistence(timeout: 10) { profileTab.tap() } else { try tap("Profil") }
             XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 10), "Profil nicht offen")
             try audit("Profil-Börsen", look)
+            try contrastAfterSwipe("Profil-Börsen", look)
             try tap("Kleinanzeigen")
             XCTAssertTrue(app.navigationBars["Kleinanzeigen"].waitForExistence(timeout: 10), "Börsen-Seite nicht offen")
             try audit("Börsen-Angaben", look)
@@ -171,6 +172,32 @@ final class PruefBedienhilfenUITests: XCTestCase {
     }
 
     /// Prüft die sichtbare Seite und merkt jeden Befund als Zeile; nichts wird übergangen, nichts bricht ab.
+    /// Messhilfe (Wiederwert-Strang 10.12.): Lage von Element, Fenster und unterer Leiste als Zeile.
+    private func frameNote(_ snap: any XCUIElementSnapshot) -> String {
+        let window = (try? app.windows.firstMatch.snapshot())?.frame.height ?? 0
+        let bar = (try? app.tabBars.firstMatch.snapshot()).map { "Leiste y=\(Int($0.frame.minY))+\(Int($0.frame.height))" }
+            ?? "keine Leiste"
+        return "„\(snap.label.prefix(30))“ y=\(Int(snap.frame.minY))+\(Int(snap.frame.height)) Fenster=\(Int(window)) \(bar)"
+    }
+
+    /// Messhilfe: einmal hochwischen und nur den Kontrast neu prüfen. Liest und protokolliert, lässt den Test nie scheitern.
+    private func contrastAfterSwipe(_ screen: String, _ look: Look) throws {
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 2.0)
+        var count = 0
+        try app.performAccessibilityAudit(for: [.contrast]) { issue in
+            count += 1
+            if Self.contrastFrames.count < 6 {
+                let note = issue.element.flatMap { try? $0.snapshot() }.map { self.frameNote($0) } ?? "ohne Element"
+                Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): " + note)
+            }
+            return true  // nur protokollieren
+        }
+        if count == 0 { Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): kein Kontrastbefund") }
+        app.swipeDown()  // zurück, damit der nächste Schritt die Seite wie vorher findet
+        Thread.sleep(forTimeInterval: 1.0)
+    }
+
     private func audit(_ screen: String, _ look: Look) throws {
         // WW-0185: erst prüfen, wenn die Seite steht. Seitenwechsel blenden mit Durchsichtigkeit ein; mitten darin misst die
         // Prüfung jeden Text halbdurchsichtig und meldet Kontrast auch bei Schwarz auf Weiß (Lauf 48269663713).
@@ -197,8 +224,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
             // ob es an der eigenen unteren Leiste (Kamera-Kreis) liegt. Nur Protokoll, ändert keine Prüfung.
             if issue.auditType == .contrast, let el = issue.element, Self.contrastFrames.count < 4,
                let snap = try? el.snapshot() {
-                let window = (try? self.app.windows.firstMatch.snapshot())?.frame.height ?? 0
-                Self.contrastFrames.append("\(screen), \(look.rawValue): „\(snap.label.prefix(30))“ y=\(Int(snap.frame.minY))+\(Int(snap.frame.height)) Fenster=\(Int(window))")
+                Self.contrastFrames.append("\(screen), \(look.rawValue): " + self.frameNote(snap))
             }
             // WW-0189: Ohne Element (z. B. Tippfläche im Profil) steht Apples Beschreibung dabei, damit die Stelle erkennbar ist.
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element: \(issue.detailedDescription.prefix(70))"

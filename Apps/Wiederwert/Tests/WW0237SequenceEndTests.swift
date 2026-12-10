@@ -27,7 +27,10 @@ final class WW0237SequenceEndTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/RootView.swift")
         guard let root = try? String(contentsOf: url, encoding: .utf8) else { throw XCTSkip("Quelltext nicht lesbar") }
-        XCTAssertTrue(root.contains("skipStackReopen = true"), "an der Grenze in der Folge kein zweites Blatt")
+        XCTAssertTrue(root.contains(".sheet(item: $rootSheet)"), "ein Blatt-Zustand für Grenze und Liste")
+        XCTAssertFalse(root.contains(".sheet(isPresented: $showPhotoStack)"), "kein zweites Blatt für die Liste")
+        XCTAssertTrue(root.contains("if capReached == nil { rootSheet = .photoStack }"), "die Grenze hat Vorrang")
+        XCTAssertTrue(root.contains("photoSequence = pendingCap != nil ? nil"), "an der Grenze endet die Folge")
         XCTAssertTrue(root.contains("presetImages: scanPreset"), "weiter über den Ablauf des Kerns")
     }
 }
