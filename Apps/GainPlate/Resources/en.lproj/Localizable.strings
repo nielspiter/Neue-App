@@ -5609,3 +5609,4 @@
 "gp343.sync.title" = "Daily target matched to your target range";
 "gp343.sync.text" = "Your daily target now sits within your target range, and your pace matches it. You can change both in your profile at any time.";
 "gp343.sync.ok" = "Got it";
+"gp343.word.notRated" = "not counted";

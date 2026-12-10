@@ -409,20 +409,27 @@ extension Z2TargetRange {
     static func current(plan: GainPlan?, latest: (kg: Double, date: Date)?, protection: Bool,
                         defaults: UserDefaults = .standard) -> Range? {
         guard let plan else { return nil }
-        let kg: Double = effectiveKg(latest: latest, reference: reference(defaults: defaults), startKg: plan.startWeight)
+        let kg: Double = effectiveKg(latest: latest, reference: reference(for: plan, defaults: defaults), startKg: plan.startWeight)
         return current(plan: plan, latestKg: kg, protection: protection, defaults: defaults)
     }
 
     /// Gewicht für den Bereich zum Plan (für Seiten, die den Bedarf selbst rechnen).
     static func effectiveKg(plan: GainPlan?, latest: (kg: Double, date: Date)?, defaults: UserDefaults = .standard) -> Double {
-        effectiveKg(latest: latest, reference: reference(defaults: defaults), startKg: plan?.startWeight ?? 0)
+        effectiveKg(latest: latest, reference: reference(for: plan, defaults: defaults), startKg: plan?.startWeight ?? 0)
+    }
+
+    /// Rechen-Gewicht nur für den Plan, zu dem es gehört: älter als der Starttag des Plans (neuer Fragebogen) zählt nicht.
+    static func reference(for plan: GainPlan?, defaults: UserDefaults = .standard) -> (kg: Double, date: Date)? {
+        guard let ref = reference(defaults: defaults) else { return nil }
+        if let plan, ref.date < plan.startDate { return nil }
+        return ref
     }
 
     /// Erinnerung an „Ziel neu berechnen“: nur mit einer Wiegung, die NEUER ist als die letzte Neu-Berechnung (sonst würde
     /// eine alte Wiegung gleich nach dem Speichern mit dem neuen Rechen-Gewicht verglichen).
     static func reminderDue(plan: GainPlan?, latest: (kg: Double, date: Date)?, defaults: UserDefaults = .standard) -> Bool {
         guard reminderOn(defaults: defaults), let latest,
-              countsForReminder(latest: latest, reference: reference(defaults: defaults)) else { return false }
+              countsForReminder(latest: latest, reference: reference(for: plan, defaults: defaults)) else { return false }
         return needsRecalculation(latestKg: latest.kg, referenceKg: referenceKg(plan: plan, defaults: defaults))
     }
 
@@ -492,11 +499,11 @@ extension Z2TargetRange {
             if kcal >= range.low && kcal <= range.high { allowed.append(pace) }
             step += GoalLimits.paceStep
         }
-        guard let low = allowed.first, let high = allowed.last else {
-            let keep: Double = GoalLimits.clamp(plan.weeklyGainKg, to: base)
-            return keep...keep
-        }
-        return low...high
+        // Prüfbefund 10.12.: das jetzige Tempo bleibt immer wählbar (sonst würde der Schieber nach einer Schutz-Bremse
+        // über dem Bereich das Ziel still zurück in den Bereich drücken und das Tempo ändern).
+        let keep: Double = GoalLimits.clamp(plan.weeklyGainKg, to: base)
+        guard let low = allowed.first, let high = allowed.last else { return keep...keep }
+        return min(low, keep)...max(high, keep)
     }
 
     /// Lässt sich der Schieber bewegen (mehr als ein Tempo)?

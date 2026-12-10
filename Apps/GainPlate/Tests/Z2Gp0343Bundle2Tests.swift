@@ -325,4 +325,28 @@ final class Z2Gp0343Bundle2Tests: XCTestCase {
         XCTAssertTrue(progress.contains("rated: ratedWeek(data, range: range)"))
         XCTAssertTrue(progress.contains("incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)"))
     }
+
+    // MARK: Prüfbefunde 10.12.
+
+    func testCurrentPaceStaysSelectableAboveTheRange() {
+        let plan = gainPlan()
+        // Tagesziel nach einer Schutz-Bremse über dem Bereich: das jetzige Tempo bleibt wählbar, nichts wird still gesenkt.
+        let below = Z2TargetRange.Range(goal: .gain, need: 2_600, low: 2_700, high: plan.kcalTarget - 200, raisedByFloor: false)
+        let limits = Z2TargetRange.paceRange(plan: plan, within: below)
+        XCTAssertTrue(limits.contains(GoalLimits.clamp(plan.weeklyGainKg, to: GoalLimits.paceRange(plan: plan))))
+    }
+
+    func testOldReferenceDoesNotCountForANewPlan() {
+        let suite = "gp343b-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        var plan = gainPlan()
+        plan.startDate = Date(timeIntervalSince1970: 2_000_000_000)
+        d.set(80.0, forKey: Z2TargetRange.referenceKgKey)
+        d.set(1_900_000_000.0, forKey: Z2TargetRange.referenceDateKey)
+        XCTAssertNil(Z2TargetRange.reference(for: plan, defaults: d), "Rechen-Gewicht vor dem neuen Plan zählt nicht")
+        XCTAssertEqual(Z2TargetRange.effectiveKg(plan: plan, latest: nil, defaults: d), plan.startWeight)
+        d.set(2_100_000_000.0, forKey: Z2TargetRange.referenceDateKey)
+        XCTAssertEqual(Z2TargetRange.effectiveKg(plan: plan, latest: nil, defaults: d), 80)
+    }
 }

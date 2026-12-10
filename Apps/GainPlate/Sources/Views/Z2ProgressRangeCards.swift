@@ -152,7 +152,7 @@ struct Z2KcalBandWeekCard: View {
         case .below: return T("gp300.word.below")
         case .inside: return T("gp300.word.inside")
         case .above: return T("gp300.word.above")
-        case .none: return ""
+        case .none: return T("gp343.word.notRated")
         }
     }
 }
