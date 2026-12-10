@@ -43,7 +43,8 @@ struct PreviewPageSection: View {
             NavigationLink {
                 PreviewPageView()
             } label: {
-                ProfileToggleLabel(title: T("labs.title"), note: T("labs.row.note"))
+                // Nur der Titel (Lauf 48440780300: zweizeiliger Zweittext als abgeschnitten gemeldet); Erklärung auf der Seite.
+                Text(T("labs.title"))
             }
             .profileRow()
         }

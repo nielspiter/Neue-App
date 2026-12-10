@@ -1270,7 +1270,6 @@
 "prefs.saved" = "Gespeichert";
 "prefs.revert" = "Wieder wie für alle Börsen";
 "labs.title" = "Vorschau";
-"labs.row.note" = "Nur in Test-Fassungen";
 "labs.lead" = "Diese Seite gibt es nur in Test-Fassungen. Was du hier einschaltest, ist noch nicht fertig und kann sich ändern. Ausschalten stellt alles wieder her; deine Daten bleiben.";
 "labs.newFlow" = "Neuer Ablauf (Start, Börsen im Profil, Zuordnung)";
 "labs.newFlow.note" = "Startseite mit Zahlen und Schritten, „Deine Börsen“ im Profil mit festen Angaben je Börse, und „Börsen wählen“ für alle Sachen auf einmal.";
