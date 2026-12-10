@@ -72,6 +72,11 @@ struct Z2PreviewPage: View {
             }
         }
         .navigationTitle(T("gp317.title"))
+        // GP-0327: ein früher gesetzter Schalter „Profil: Platz 1“ erscheint in der Auswahl richtig.
+        .onAppear {
+            let shown: Z2PreviewFlags.ProfileVariant = Z2PreviewFlags.profileVariant()
+            if profileVariant != shown.rawValue { profileVariant = shown.rawValue }
+        }
         .navigationBarTitleDisplayMode(.inline)
     }
 }
