@@ -196,7 +196,7 @@ final class Z2Gp0348KjTests: XCTestCase {
         "Sources/Views/Z2BalanceCard.swift", "Sources/Views/Z2GoalRangeView.swift", "Sources/Views/Z2ProfilePlanCard.swift",
         "Sources/Views/Z2RangeViews.swift", "Sources/Views/Z2ProgressCards.swift", "Sources/Views/Z2ProgressRangeCards.swift",
         "Sources/Views/NewProgressView.swift", "Sources/Views/Z2RecalculateView.swift", "Sources/Views/Z2MealsTabView.swift",
-        "Sources/Views/NewDaySheet.swift", "Sources/Views/NewTodayView.swift",
+        "Sources/Views/NewDaySheet.swift", "Sources/Views/NewTodayView.swift", "Sources/Views/Z2MeasureStripsCard.swift",
     ]
     /// Hilfen, die schon umgerechnete Energie liefern (`number`, `signed`, `signedEnergy` rufen `Z2Balance.energy`).
     private static let convertedMarkers = ["energy(", "energyNumber(", "signed(", "signedEnergy(", "number("]

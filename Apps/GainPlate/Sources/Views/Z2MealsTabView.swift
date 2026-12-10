@@ -122,8 +122,8 @@ struct Z2MealsTabView: View {
                 }
                 if !shownRecent.isEmpty {
                     // GP-0300: frühere Mahlzeiten nach Tageszeit (Verbund mit „Passt noch in deinen Tag“).
-                    // GP-0335: in Platz 3 nur die Gruppe des gewählten Reiters.
-                    ForEach(Z2MealsTab.byTimeOfDay(byTimeSource(lastEaten)).filter { !mealsRank3 || $0.kind == timeTab }) { group in
+                    // GP-0335: in Platz 3 nur die Gruppe des gewählten Reiters (`byTimeSource`).
+                    ForEach(Z2MealsTab.byTimeOfDay(byTimeSource(lastEaten))) { group in
                         sectionTitle(T(group.kind.titleKey))
                         ForEach(group.meals) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
@@ -161,7 +161,13 @@ struct Z2MealsTabView: View {
     /// GP-0351: Die Tageszeiten zeigen die übrigen Gerichte, damit keins zweimal direkt untereinander steht.
     /// GP-0352 (Bündel 11, Punkt 9): mit dem Vorschau-Schalter (ohne Suche) auch ohne die Gerichte unter „Passt noch in
     /// deinen Tag“ (vorher standen sie dort und noch einmal in ihrer Tageszeit). Ohne Schalter wie bisher.
+    /// GP-0354: in Platz 3 (Reiter nach Tageszeit) nur die Gerichte des gewählten Reiters.
     private func byTimeSource(_ lastEaten: [Meal]) -> [Meal] {
+        let source: [Meal] = timeOfDaySource(lastEaten)
+        return mealsRank3 ? Z2MealsTab.inKind(source, kind: timeTab) : source
+    }
+
+    private func timeOfDaySource(_ lastEaten: [Meal]) -> [Meal] {
         if previewRecent, query.trimmingCharacters(in: .whitespaces).isEmpty {
             let fitting: [Meal] = room.map { Z2MealsTab.fitting(fittingSource, room: $0) } ?? []
             return Z2MealsRecent.timeOfDaySource(shownRecent, lastEaten: lastEaten, fitting: fitting)
