@@ -5463,7 +5463,6 @@
 "gp300.goal.warning" = "The app does not recommend a range this far from your daily need, also for health reasons. You can still set it; the minimum amount of calories still applies.";
 "gp300.goal.lower" = "Lower limit";
 "gp300.goal.upper" = "Upper limit";
-"gp300.goal.handle.value" = "%d kcal from your need";
 "gp300.goal.change" = "Change goal";
 "gp300.goal.more" = "Daily amounts and nutrients";
 "gp300.meals.room" = "%@ kcal left today";
@@ -5514,3 +5513,95 @@
 /* GP-0305: lower note, reminder, profile order */
 "gp305.lowNote" = "This is below what professional societies recommend without medical supervision.";
 "gp305.reminder" = "Your weight has changed by more than 3% since the last calculation. Recalculate your goal so that your need and range fit.";
+/* GP-0309: target range intro, day sheet */
+"gp309.intro.title" = "New: your target range";
+"gp309.intro.text" = "Instead of a single number, GainPlate now shows a range around your daily need. Anything inside it fits your goal, and your daily target sits within it. The current day is only rated once it is over. You can view and adjust the range in your profile under “Goal and target range”.";
+"gp309.intro.ok" = "Got it";
+"gp309.report.inRange" = "In your target range on %d of %d days with entries.";
+/* GP-0313: accessibility */
+"gp313.ax.activity" = "%1$@, %2$d minutes";
+"gp313.saved.announce" = "New goal saved.";
+"gp313.handle.value" = "%@ kcal from your need";
+/* GP-0314 */
+"gp314.range.raised" = "Your daily target is above the range right now for your protection. That is intended.";
+/* GP-0315: recalculate goal in two steps */
+"gp315.step1" = "Step 1 of 2 · Your details";
+"gp315.step2" = "Step 2 of 2 · Your result";
+"gp315.calculate" = "Calculate";
+"gp315.back" = "Back to your details";
+"gp315.badge.recommended" = "Recommended";
+"gp315.badge.atLimit" = "At the limit";
+/* GP-0317: preview (test builds only) */
+"gp317.title" = "Preview";
+"gp317.targetRange" = "Show target range";
+"gp317.look" = "Look";
+"gp317.footer" = "Test builds only; works with the new surface and stage 2. Protection, the lower limit and the locked weight loss always apply.";
+"gp317.profile" = "Profile";
+"gp317.planCard" = "Profile: plan card";
+"gp317.flat" = "Profile: new order";
+"gp317.today" = "Today";
+"gp317.balance" = "Balance card";
+"gp317.balance.a" = "Form A";
+"gp317.balance.b" = "Form B";
+"gp317.balance.c" = "Form C";
+"gp317.year" = "Calendar: year view";
+/* GP-0318: looks to choose from */
+"gp318.look.current" = "Current";
+"gp318.look.deep" = "Deep green and sage";
+"gp318.look.oat" = "Oat and fir";
+/* GP-0321: preview screens after rank 1 */
+"gp321.capsule" = "%@ kcal left";
+"gp321.editRange" = "Change target range";
+"gp321.mealShare" = "Covers %d%% of what is left today";
+/* GP-0323: preview profile rank 1 */
+"gp323.section.about" = "About you";
+"gp323.section.app" = "You and the app";
+"gp323.section.data" = "Your data";
+"gp323.section.help" = "Help and legal";
+/* GP-0324: preview rank 1 */
+"gp324.section" = "Rank 1 of the selection";
+"gp324.home" = "Today: rank 1";
+"gp324.meals" = "Meals";
+"gp324.profile" = "Profile";
+"gp324.progress" = "Progress: weight strip";
+"gp324.strip.title" = "Weight";
+"gp324.strip.change" = "%@ since the start";
+"gp324.strip.left" = "%@ left to your goal";
+"gp324.strip.start" = "Start %@";
+"gp324.strip.goal" = "Goal %@";
+/* GP-0327: profile variants */
+"gp327.profile.rank1" = "Rank 1 (with group titles)";
+"gp327.profile.rank2" = "Rank 2 (three groups)";
+/* GP-0328: balance card form D "one day bar" */
+"gp328.open" = "Still open";
+"gp328.over" = "Above the target";
+"gp328.eaten" = "%@ kcal eaten";
+"gp328.goal" = "Target %@ kcal";
+"gp328.balance.d" = "Form D (rank 2: one day bar)";
+/* GP-0329: meals variants */
+"gp329.meals.rank1" = "Rank 1 (bar per meal)";
+"gp329.meals.rank2" = "Rank 2 (what fits the rest)";
+"gp329.banner.title" = "Still open today";
+"gp329.banner.note" = "The bar under each meal shows how much of the rest it covers.";
+/* GP-0330/0331: balance card forms E and F */
+"gp330.title" = "Where you are today";
+"gp330.zone.under" = "below";
+"gp330.zone.in" = "on target";
+"gp330.zone.over" = "above";
+"gp330.toGo" = "With %1$@ to %2$@ kcal more you are on target today.";
+"gp330.balance.e" = "Form E (rank 3: zones)";
+"gp331.title" = "Balance today";
+"gp331.open" = "open";
+"gp331.over" = "above";
+"gp331.balance.f" = "Form F (rank 4: equation)";
+/* GP-0332: profile rank 3 */
+"gp332.profile.rank3" = "Rank 3 (frequent first)";
+"gp332.section.often" = "Used often";
+"gp332.section.rare" = "Used rarely";
+"gp332.section.legal" = "Legal and delete";
+/* GP-0333: week bars, profile variants 4 and 5 */
+"gp333.weekBars" = "Today: week strip with bars";
+"gp333.profile.rank4" = "Help near the top";
+"gp333.profile.rank5" = "Only two groups";
+"gp333.section.plan" = "You and your plan";
+"gp333.section.data" = "Data and help";

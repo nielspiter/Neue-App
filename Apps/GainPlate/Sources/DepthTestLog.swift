@@ -42,6 +42,8 @@ struct DepthTestMotif: Codable, Identifiable, Equatable {
 enum DepthTestLog {
     /// Nur in der Test-Fassung (TestFlight oder Entwicklung), nie in der App-Store-Fassung.
     static var isAvailable: Bool {
+        // GP-0320: zweite Sperre (Konstante im Quelltext), vor der Einreichung aus.
+        guard TestFeatures.inThisBuild else { return false }
         #if DEBUG
         return true
         #else

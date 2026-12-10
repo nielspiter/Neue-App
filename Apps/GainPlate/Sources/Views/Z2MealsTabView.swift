@@ -14,6 +14,11 @@ struct Z2MealsTabView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var query = ""
     @State private var confirmation: String?
+    @AppStorage(Z2PreviewFlags.mealsKey) private var previewMealsOld = false
+    @AppStorage(Z2PreviewFlags.mealsVariantKey) private var previewMealsVariant = ""
+    /// Balken je Mahlzeit (Platz 1 und 2); die @AppStorage-Werte lösen das Neuzeichnen aus.
+    private var previewMeals: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.meals() }
+    private var mealsRank2: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.mealsVariant() == .rank2 }
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var gate: GateState {
@@ -48,15 +53,21 @@ struct Z2MealsTabView: View {
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 if let room {
-                    Label(Z2Units.relabel(T("gp300.meals.room", Z2Balance.energy(room))), systemImage: "gauge.with.needle")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(style.primaryText.color)
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    if mealsRank2 {
+                        // GP-0329 (Vorschau „Mahlzeiten Platz 2“): großes Band „Heute noch offen“.
+                        roomBanner(room)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    } else {
+                        Label(Z2Units.relabel(T("gp300.meals.room", Z2Balance.energy(room))), systemImage: "gauge.with.needle")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(style.primaryText.color)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
                     let fitting: [Meal] = Z2MealsTab.fitting(shownRecent, room: room)
                     if !fitting.isEmpty {
                         sectionTitle(T("gp300.meals.fits"))
                         ForEach(fitting) { meal in
-                            row(name: meal.name, detail: meal.kcalText, count: nil) {
+                            row(name: meal.name, detail: meal.kcalText, count: nil, kcal: meal.kcal) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
                                 confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -67,7 +78,7 @@ struct Z2MealsTabView: View {
                 if !shownFavorites.isEmpty {
                     sectionTitle(T("gp294.saved"))
                     ForEach(shownFavorites) { favorite in
-                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil) {
+                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal) {
                             let before: Double? = room
                             EntryService(context: context).logMeal(favorite.booking())
                             confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
@@ -80,7 +91,7 @@ struct Z2MealsTabView: View {
                         sectionTitle(T(group.kind.titleKey))
                         ForEach(group.meals) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                                count: Z2MealsTab.count(of: meal.name, in: meals)) {
+                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
                                 confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -116,7 +127,8 @@ struct Z2MealsTabView: View {
             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
-    private func row(name: String, detail: String?, count: Int?, log: @escaping () -> Void) -> some View {
+    private func row(name: String, detail: String?, count: Int?, kcal: Double? = nil,
+                     log: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: style.spacing.s) {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
@@ -128,6 +140,18 @@ struct Z2MealsTabView: View {
                     Text(parts.joined(separator: " · "))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
+                }
+                // GP-0321 (Vorschau „Mahlzeiten Platz 1“): wie viel vom heute noch freien Rest diese Mahlzeit deckt.
+                if previewMeals, let kcal, let share = Z2PreviewFlags.mealShare(kcal: kcal, room: room) {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(style.cardBorder.color)
+                            Capsule().fill(style.balanceGood.color).frame(width: max(geo.size.width * share, 2))
+                        }
+                    }
+                    .frame(height: 6)
+                    .accessibilityElement()
+                    .accessibilityLabel(T("gp321.mealShare", Int((share * 100).rounded())))
                 }
             }
             Spacer(minLength: style.spacing.s)
@@ -146,12 +170,40 @@ struct Z2MealsTabView: View {
         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
+    /// GP-0329: Band „Heute noch offen“ mit großer Zahl und kurzer Erklärung des Balkens.
+    private func roomBanner(_ room: Double) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("gp329.banner.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                Text(Z2Balance.energy(room))
+                    .font(.system(.largeTitle, design: style.numberDesign).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(Z2Units.relabel(T("gp291.unit")))
+                    .font(.headline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Text(T("gp329.banner.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
     /// Bestätigung mit dem neuen Rest (vorher frei minus diese Mahlzeit), unabhängig davon, wann die Liste nachlädt.
     private func confirm(_ name: String, kcal: Double, roomBefore: Double?) {
         Haptics.success()
-        Z2Motion.change {
-            confirmation = roomBefore.map { Z2Units.relabel(T("gp300.meals.logged", name, Z2Balance.energy(max($0 - kcal, 0)))) }
-                ?? T("gp294.logged", name)
-        }
+        let text: String = roomBefore.map { Z2Units.relabel(T("gp300.meals.logged", name, Z2Balance.energy(max($0 - kcal, 0)))) }
+            ?? T("gp294.logged", name)
+        Z2Motion.change { confirmation = text }
+        // GP-0313: VoiceOver sagt die Bestätigung an (sonst nur ein Ruckeln, doppeltes Eintragen möglich).
+        UIAccessibility.post(notification: .announcement, argument: text)
     }
 }

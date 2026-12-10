@@ -13,7 +13,7 @@ enum Z2PlanSentence {
     /// Satz nur in Stufe 2 und auf der neuen Oberfläche. Stufe 2 wie überall über `SurfaceStyle.current(defaults:)`
     /// (kennt den Ab-Werk-Wert der TestFlight-Fassung, D202), nie über `bool(forKey:)`.
     static func isShown(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == SurfaceStyle.stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Art des Satzes. Schutzfall zuerst: dort nie eine Richtung. Ohne Plan: `nil`.

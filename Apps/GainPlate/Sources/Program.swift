@@ -167,9 +167,12 @@ extension GainPlan {
     /// Manuell: alles vom Nutzer, je Wochentag.
     /// Dazu ein eingeschalteter Übertrag nicht gegessener kcal vom Vortag (Paket P4, `Rollover`): nur oben drauf,
     /// höchstens 200 kcal, in die Kohlenhydrate; nie im Schutzfall und nie beim Abnehmen.
-    func targets(on date: Date, calendar: Calendar = .current) -> DayMacros {
-        var day: DayMacros = baseTargets(on: date, calendar: calendar)
-        let rollover: Double = Rollover.extra(on: date, plan: self, calendar: calendar)
+    /// `rangeOn` (GP-0314, `gp.targetRangeOn`): mit Sollbereich kommen Trainingstag-Zuschlag, Wochenbudget und Übertrag
+    /// nicht auf das Ziel (Niels: Bewegung wird nur zusätzlich erfasst und verschiebt Bedarf und Bereich nicht); das
+    /// Tagesziel bleibt so im Bereich. Ohne Schalter unverändert.
+    func targets(on date: Date, calendar: Calendar = .current, rangeOn: Bool = Z2TargetRange.isOn()) -> DayMacros {
+        var day: DayMacros = baseTargets(on: date, calendar: calendar, rangeOn: rangeOn)
+        let rollover: Double = rangeOn ? 0 : Rollover.extra(on: date, plan: self, calendar: calendar)
         guard rollover > 0 else { return day }
         day.kcal = Rollover.applied(base: day.kcal, extra: rollover)
         day.carbs = max(day.carbs + (rollover / 4).rounded(), 0)
@@ -177,11 +180,12 @@ extension GainPlan {
     }
 
     /// Tagesziele ohne Übertrag vom Vortag (Grundlage für den Übertrag selbst, damit er nie weiterzählt).
-    func baseTargets(on date: Date, calendar: Calendar = .current) -> DayMacros {
+    func baseTargets(on date: Date, calendar: Calendar = .current, rangeOn: Bool = Z2TargetRange.isOn()) -> DayMacros {
         switch activeStyle(on: date, calendar: calendar) {
         case .guided:
             // Eigene Wochenverteilung (Summe der Woche bleibt gleich) plus Trainingstag-Zuschlag oben drauf.
-            let extra: Double = trainingExtra(on: date, calendar: calendar) + budgetShift(on: date, calendar: calendar)
+            let extra: Double = rangeOn ? 0
+                : trainingExtra(on: date, calendar: calendar) + budgetShift(on: date, calendar: calendar)
             let base: Double = kcalTarget
             let protein: Double = proteinTarget
             let carbs: Double = carbsTarget
@@ -190,7 +194,8 @@ extension GainPlan {
         case .cooperative:
             let day = dayTarget(weekday: calendar.component(.weekday, from: date))
             let base: Double = kcalTarget
-            let extra: Double = trainingExtra(on: date, calendar: calendar) + budgetShift(on: date, calendar: calendar)
+            let extra: Double = rangeOn ? 0
+                : trainingExtra(on: date, calendar: calendar) + budgetShift(on: date, calendar: calendar)
             return ProgramRules.macros(kcal: base + extra,
                                        proteinPerKg: day.proteinPerKg, carbShare: day.carbShare, weightKg: referenceWeightKg)
         case .manual:

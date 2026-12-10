@@ -14,7 +14,9 @@ import Foundation
 /// Bilanz (dort bleibt die ruhige Karte ohne Zahlen).
 enum Z2Balance {
     enum Variant: String, CaseIterable {
-        case a, b, c
+        /// a „Alles auf einen Blick“, b „Zwei Seiten“, c „Waage“, d „Ein Tagesbalken“ (GP-0328, Platz 2 der Auswahl),
+        /// e „Zonen um den Tagesbedarf“ (GP-0330, Platz 3), f „Bilanz als Rechenzeile“ (GP-0331, Platz 4).
+        case a, b, c, d, e, f
     }
 
     /// Test-Schalter (Einstellungen für Tests und Bildschirmfotos, z. B. `-gp.balanceVariant b`).
@@ -118,6 +120,31 @@ enum Z2Balance {
                       activities: activities, isBudget: summary.isBudget, hasEstimates: summary.hasEstimates)
     }
 
+    /// GP-0330: Zone „im Ziel“ in kcal nach derselben Regel wie `state` (95 % bis 115 % bzw. 105 % des Solls).
+    static func targetZone(_ values: Values) -> (low: Double, high: Double)? {
+        guard values.goal > 0 else { return nil }
+        let upper: Double = values.isBudget ? NewDayScore.budgetFullUntil : NewDayScore.gainFullUntil
+        return (values.goal * NewDayStatus.reachedShare, values.goal * upper)
+    }
+
+    /// GP-0330: noch bis in die Zone (von/bis); nil, wenn schon drin oder darüber.
+    static func toZone(_ values: Values) -> (low: Double, high: Double)? {
+        guard let zone = targetZone(values), values.eaten < zone.low else { return nil }
+        return (zone.low - values.eaten, zone.high - values.eaten)
+    }
+
+    /// GP-0328: kcal-Anteile der drei Nährwerte am Tagesziel (4/4/9 kcal je g), zusammen höchstens 1.
+    static func macroShares(_ values: Values) -> [(SurfaceMacro, Double)] {
+        guard values.goal > 0 else { return [] }
+        let raw: [(SurfaceMacro, Double)] = [(.protein, values.protein * 4), (.carbs, values.carbs * 4), (.fat, values.fat * 9)]
+        var left: Double = 1
+        return raw.map { macro, kcal in
+            let share: Double = min(max(kcal / values.goal, 0), left)
+            left -= share
+            return (macro, share)
+        }
+    }
+
     /// Energie als Zahl in der gewählten Einheit (kcal oder kJ, `Z2Units`).
     static func energy(_ kcal: Double) -> String { Z2Units.energyNumber(kcal) }
 
@@ -137,10 +164,25 @@ enum Z2Balance {
     static func accessibilityText(_ values: Values) -> String {
         var parts: [String] = [
             T("gp291.ax.goal", energy(values.goal)),
-            T("gp291.ax.eaten", energy(values.eaten))
+            // GP-0313: „ca.“ auch beim Vorlesen, wenn Schätzungen dabei sind.
+            T("gp291.ax.eaten", values.hasEstimates ? T("gp291.approx", energy(values.eaten)) : energy(values.eaten))
         ]
+        // GP-0313: Nährwerte werden mit vorgelesen (sie stehen sichtbar in jeder Fassung der Karte).
+        let macros: [(key: String, eaten: Double, goal: Double?)] = [
+            ("gp291.macro.protein", values.protein, values.proteinGoal),
+            ("gp291.macro.carbs", values.carbs, values.carbsGoal),
+            ("gp291.macro.fat", values.fat, values.fatGoal),
+        ]
+        for macro in macros {
+            let amount: String = macro.goal.map { T("gp291.gramsOf", Int(macro.eaten.rounded()), Int($0.rounded())) }
+                ?? T("gp291.grams", Int(macro.eaten.rounded()))
+            parts.append(T(macro.key) + " " + amount)
+        }
         if let burned = values.burned { parts.append(T("gp291.ax.burned", energy(burned))) }
         if let steps = values.steps { parts.append(T("gp291.ax.steps", steps)) }
+        for activity in values.activities {
+            parts.append(T("gp313.ax.activity", activity.title, activity.minutes))
+        }
         parts.append(deltaText(values))
         return Z2Units.relabel(parts.joined(separator: ", "))
     }

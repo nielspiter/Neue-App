@@ -20,6 +20,9 @@ struct Z2BalanceCard: View {
             case .a: overview
             case .b: twoPages
             case .c: scale
+            case .d: dayBar
+            case .e: zones
+            case .f: equation
             }
         }
         .accessibilityElement(children: .combine)
@@ -32,7 +35,8 @@ struct Z2BalanceCard: View {
 
     private var overview: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
-            HStack(alignment: .top, spacing: style.spacing.s) {
+            // GP-0313: bei sehr großer Schrift untereinander statt abgeschnitten.
+            Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
                 column(T("gp291.goal"), number(values.goal), symbol: "target")
                 column(T("gp291.eaten"), number(values.eaten, approx: values.hasEstimates), symbol: "fork.knife")
                 column(T("gp291.burned"), values.burned.map { number($0) } ?? "–", symbol: "flame")
@@ -79,6 +83,7 @@ struct Z2BalanceCard: View {
     private var intakePage: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
             Text(T("gp291.page.intake")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                 Text(number(values.eaten, approx: values.hasEstimates))
                     .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
@@ -96,6 +101,7 @@ struct Z2BalanceCard: View {
     private var burnPage: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
             Text(T("gp291.page.burn")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: style.spacing.s) {
                 column(T("gp291.burned"), values.burned.map { number($0) } ?? "–", symbol: "flame")
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
@@ -113,6 +119,174 @@ struct Z2BalanceCard: View {
         }
     }
 
+    // MARK: D „Ein Tagesbalken“ (GP-0328, Platz 2 der Startseite, Satz B)
+
+    /// Große Zahl „noch offen“ (bzw. „über dem Ziel“), ein Balken aus den drei Nährwerten (kcal-Anteile am Ziel),
+    /// darunter gegessen und Ziel, die Nährwerte und die Bewegung. Lage immer mit Wort (`deltaLabel`), nicht nur Farbe.
+    private var dayBar: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T(values.delta >= 0 ? "gp328.open" : "gp328.over"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                deltaLabel
+            }
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                Text(number(abs(values.delta), approx: values.hasEstimates))
+                    .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
+                    .foregroundColor(style.primaryText.color)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(Z2Units.relabel(T("gp291.unit")))
+                    .font(.headline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            segmentBar
+            Z2TwoPart(minGap: style.spacing.s) {
+                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten))))
+            } trailing: {
+                Text(Z2Units.relabel(T("gp328.goal", number(values.goal))))
+            }
+            .font(.caption)
+            .foregroundColor(style.secondaryText.color)
+            macroBars
+            activityLine
+        }
+        .surfaceCard()
+    }
+
+    /// Ein Balken: Eiweiß, Kohlenhydrate und Fett als kcal-Anteile am Tagesziel, in ihren Farben; Rest grau.
+    private var segmentBar: some View {
+        let shares: [(SurfaceMacro, Double)] = Z2Balance.macroShares(values)
+        return GeometryReader { geo in
+            HStack(spacing: 0) {
+                ForEach(shares, id: \.0) { item in
+                    Rectangle()
+                        .fill(style.accent(for: item.0).color)
+                        .frame(width: geo.size.width * item.1)
+                }
+                Spacer(minLength: 0)
+            }
+            .background(style.cardBorder.color)
+            .clipShape(Capsule())
+        }
+        .frame(height: barHeight * 1.4)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: E „Zonen um den Tagesbedarf“ (GP-0330, Platz 3 der Startseite)
+
+    /// Leiste mit drei Zonen (darunter, im Ziel, darüber) und einer Marke für „jetzt“; darunter in Worten, wie viel noch
+    /// bis in die Zone fehlt. Zonen mit Wort beschriftet, nicht nur Farbe.
+    private var zones: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T("gp330.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten, approx: values.hasEstimates))))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundColor(style.secondaryText.color)
+            }
+            zoneBar
+            HStack {
+                Text(T("gp330.zone.under"))
+                Spacer(minLength: style.spacing.xs)
+                Text(T("gp330.zone.in")).fontWeight(.semibold)
+                Spacer(minLength: style.spacing.xs)
+                Text(T("gp330.zone.over"))
+            }
+            .font(.caption)
+            .foregroundColor(style.secondaryText.color)
+            Text(zoneSentence)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            macroBars
+        }
+        .surfaceCard()
+    }
+
+    private var zoneSentence: String {
+        if let toGo = Z2Balance.toZone(values) {
+            return Z2Units.relabel(T("gp330.toGo", number(toGo.low), number(toGo.high)))
+        }
+        return Z2Balance.deltaText(values)
+    }
+
+    /// Strecke von 0 bis 150 % des Solls; die Zone „im Ziel“ hervorgehoben (mit Kante), Marke beim Gegessenen.
+    private var zoneBar: some View {
+        let top: Double = max(values.goal * 1.5, values.eaten, 1)
+        let zone = Z2Balance.targetZone(values) ?? (low: 0, high: 0)
+        return GeometryReader { geo in
+            let w: CGFloat = geo.size.width
+            let x: (Double) -> CGFloat = { CGFloat(min(max($0 / top, 0), 1)) * w }
+            ZStack(alignment: .leading) {
+                Capsule().fill(style.cardBorder.color)
+                Rectangle()
+                    .fill(style.balanceGood.color.opacity(0.35))
+                    .frame(width: max(x(zone.high) - x(zone.low), 2))
+                    .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
+                    .offset(x: x(zone.low))
+                Rectangle()
+                    .fill(style.primaryText.color)
+                    .frame(width: 3)
+                    .offset(x: max(x(values.eaten) - 1.5, 0))
+            }
+        }
+        .frame(height: barHeight * 1.6)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: F „Bilanz als Rechenzeile“ (GP-0331, Platz 4 der Startseite)
+
+    /// Ziel − gegessen = offen als eine Rechenzeile, darunter der Nährwert-Balken, die Nährwerte und die Bewegung.
+    private var equation: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T("gp331.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                deltaLabel
+            }
+            Z2XxlStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+                equationPart(number(values.goal), T("gp291.goal"))
+                Text("\u{2212}").font(.title3).foregroundColor(style.secondaryText.color)
+                equationPart(number(values.eaten, approx: values.hasEstimates), T("gp291.eaten"))
+                Text("=").font(.title3).foregroundColor(style.secondaryText.color)
+                equationPart(number(abs(values.delta)), T(values.delta >= 0 ? "gp331.open" : "gp331.over"), strong: true)
+            }
+            segmentBar
+            macroBars
+            activityLine
+        }
+        .surfaceCard()
+    }
+
+    private func equationPart(_ value: String, _ label: String, strong: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.system(.title2, design: style.numberDesign).weight(strong ? .bold : .regular))
+                .monospacedDigit()
+                .foregroundColor(strong ? style.primaryButtonFill.color : style.primaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(style.secondaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+    }
+
     // MARK: C „Waage“
 
     private var scale: some View {
@@ -121,6 +295,7 @@ struct Z2BalanceCard: View {
                 Text(T("gp291.scale.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: style.spacing.s)
                 deltaLabel
             }
@@ -136,9 +311,9 @@ struct Z2BalanceCard: View {
     /// Leiste von 0 bis 150 % des Solls; der Strich markiert das Soll.
     private func scaleRow(_ title: String, value: Double, approx: Bool, color: Color, missing: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(missing ? "–" : Z2Units.relabel(T("gp291.kcalOf", number(value, approx: approx), number(values.goal))))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(style.primaryText.color)

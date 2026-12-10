@@ -12,7 +12,7 @@ enum Z2PlanFacts {
 
     /// Nur Stufe 2 auf der neuen Oberfläche. Stufe 2 wie überall über `SurfaceStyle.current(defaults:)`, nie roh.
     static func isShown(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == SurfaceStyle.stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Schlüssel des Ziels; dieselben Wörter wie im Fragebogen.

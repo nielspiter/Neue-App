@@ -200,7 +200,7 @@ enum Z2ProfileOrder {
 /// Stufe 2 kommt aus `SurfaceStyle.current(defaults:)`, nicht aus dem rohen Schalter. Stufe 1 bleibt ohne diese Zeile.
 enum NewProfileRingsLink {
     static func isShown(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == .stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 }
 
@@ -214,6 +214,8 @@ struct NewProfileView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
     @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = SurfaceStyle.stage2Default
+    @AppStorage(Z2PreviewFlags.profileGroupsKey) private var previewGroups = false
+    @AppStorage(Z2PreviewFlags.profileVariantKey) private var previewProfile = ""
     @State private var opened: NewProfileRows.Row?
     /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
     @State private var settingsTarget: SettingsRoute?
@@ -246,6 +248,17 @@ struct NewProfileView: View {
                     // Nur Test-Fassung: zurück zu Fassung 1 (`TestSurfaceSwitch`).
                     if DepthTestLog.isAvailable && !NewSurface.released {
                         TestSurfaceSwitch().surfaceCard()
+                    }
+                    // GP-0317: Vorschau der vorbereiteten Schalter, nur Test-Fassungen (nie App Store).
+                    if Z2Preview.isShown {
+                        NavigationLink {
+                            Z2PreviewPage()
+                        } label: {
+                            Label(T("gp317.title"), systemImage: "eye")
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .surfaceCard()
                     }
                     // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
                     Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,
@@ -308,7 +321,7 @@ struct NewProfileView: View {
             flatContent
         } else {
             // GP-0304: Plan-Karte oben (Vorschlag, hinter Schalter).
-            if Z2ProfilePlanCard.isOn() {
+            if Z2ProfilePlanCard.isOn(), !gate.numberFree {
                 Z2ProfilePlanCardView(protection: gate.protection)
             }
             groupedContent(groups)
@@ -318,11 +331,31 @@ struct NewProfileView: View {
     @ViewBuilder
     private var flatContent: some View {
         let visible: [NewProfileRows.Row] = NewProfileRows.rows(gate: gate)
-        let cardShown: Bool = Z2TargetRange.isOn()
+        let cardShown: Bool = Z2TargetRange.isOn() && !gate.numberFree
         if cardShown {
             Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
         }
-        ForEach(Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection)) { row in
+        // GP-0327: Profil-Fassung der Vorschau (die @AppStorage-Werte oben lösen das Neuzeichnen aus).
+        let variant: Z2PreviewFlags.ProfileVariant = previewProfile.isEmpty && !previewGroups
+            ? .standard : Z2PreviewFlags.profileVariant()
+        let flatRows: [NewProfileRows.Row] = Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection,
+                                                                variant: variant)
+        ForEach(flatRows) { row in
+            // GP-0327 (Vorschau „Profil Platz 2“): drei Gruppen ohne Titel, getrennt durch Abstand.
+            if variant == .rank2, Z2ProfileFlat.startsRank2Group(row, in: flatRows) {
+                Color.clear.frame(height: style.spacing.m).accessibilityHidden(true)
+            }
+            // GP-0323 / GP-0332 (Vorschau „Profil Platz 1“ und „Platz 3“): Gruppentitel.
+            if let key = Z2ProfileFlat.previewTitleKey(variant: variant, before: row, in: flatRows) {
+                Text(T(key))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(style.secondaryText.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, style.spacing.xs)
+                    .padding(.top, style.spacing.s)
+                    .accessibilityAddTraits(.isHeader)
+            }
             if row == .data { dataCard }
             rowCard(row)
             // Zusatzkarten bleiben bei ihrer Zeile (nichts fällt weg).
@@ -534,7 +567,8 @@ struct NewProfileView: View {
 
     private func destinationView(_ row: NewProfileRows.Row) -> some View {
         // GP-0300: eigener Ziel-Bildschirm mit Sollbereich (nur mit Schalter, bis Niels die Grenzen bestätigt).
-        if row == .goals, Z2TargetRange.isOn() {
+        // GP-0310 (D227): im Schutzfall und bei „wenige Zahlen“ der bisherige ruhige Weg, keine Bedarfs- und Bereichszahlen.
+        if row == .goals, Z2TargetRange.isOn(), !gate.numberFree {
             return AnyView(Z2GoalRangeView())
         }
         return AnyView(destinationBody(row))

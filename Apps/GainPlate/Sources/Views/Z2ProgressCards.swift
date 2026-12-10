@@ -15,6 +15,7 @@ struct Z2WeightJourneyCard: View {
                 Text(T("gp295.journey.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: style.spacing.s)
                 Text(T("gp295.journey.percent", Int((journey.progress * 100).rounded())))
                     .font(.headline)
@@ -77,6 +78,7 @@ struct Z2BmiScaleCard: View {
                     Text(T("ns.bmi.title"))
                         .font(.headline)
                         .foregroundColor(style.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: style.spacing.s)
                     Text(bmi.formatted(.number.precision(.fractionLength(1))))
                         .font(.title2.weight(.bold))
@@ -155,6 +157,7 @@ struct Z2KcalWeekCard: View {
             Text(T("gp295.kcal.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             if let average = Z2ProgressBoard.averageEaten(week) {
                 Text(Z2Units.relabel(T("gp295.kcal.average", Z2Balance.energy(average),
                                        Z2ProgressBoard.daysInTarget(rows), rows.filter(\.hasEntries).count)))
@@ -180,7 +183,8 @@ struct Z2KcalWeekCard: View {
 
     private func dayRow(_ row: Z2ProgressBoard.DayRow) -> some View {
         let name: String = row.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(row.date)
-        let value: String = row.hasEntries ? Z2Balance.energy(row.eaten) : "–"
+        // GP-0313: Zeichen neben der Zahl, damit „im Ziel“ und „darüber“ nicht nur an der Farbe hängen.
+        let value: String = row.hasEntries ? Z2Balance.energy(row.eaten) + " " + Z2Signs.sign(row.state) : "–"
         return HStack(spacing: style.spacing.s) {
             Text(name)
                 .font(.caption.weight(row.isToday ? .bold : .regular))
@@ -226,6 +230,7 @@ struct Z2EnergyBalanceCard: View {
             Text(T("gp295.balance.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             bar(T("gp295.balance.intake"), value: balance.intake, share: balance.intake / top, color: style.kcalAccent.color)
             bar(T("gp295.balance.spent"), value: balance.expenditure, share: balance.expenditure / top,
                 color: style.fatAccent.color)
@@ -245,9 +250,9 @@ struct Z2EnergyBalanceCard: View {
 
     private func bar(_ title: String, value: Double, share: Double, color: Color) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(Z2Units.relabel(T("gp295.kcalPerDay", Z2Balance.energy(value))))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
@@ -264,3 +269,112 @@ struct Z2EnergyBalanceCard: View {
         }
     }
 }
+
+/// GP-0297/GP-0324: „Änderungen im Energieverbrauch“ als Leisten um eine Mittellinie (gehört zum Aussehen „Tiefgrün und
+/// Salbei“). Mehr Verbrauch nach rechts, weniger nach links; die Zahl steht mit Vorzeichen daneben (nicht nur Farbe).
+struct Z2EnergyChangesCard: View {
+    let changes: [(days: Int, kcal: Double)]
+    @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        let top: Double = max(changes.map { abs($0.kcal) }.max() ?? 1, 1)
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("ns.energy.title"))
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(changes.enumerated()), id: \.offset) { _, item in
+                HStack(spacing: style.spacing.s) {
+                    Text(T("ns.changes.days", item.days))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
+                    GeometryReader { geo in
+                        let half: CGFloat = geo.size.width / 2
+                        let length: CGFloat = half * CGFloat(min(abs(item.kcal) / top, 1))
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(style.cardBorder.color)
+                            Capsule()
+                                .fill(item.kcal >= 0 ? style.balanceGood.color : style.kcalAccent.color)
+                                .frame(width: max(length, 2))
+                                .offset(x: item.kcal >= 0 ? half : half - length)
+                            Rectangle()
+                                .fill(style.primaryText.color)
+                                .frame(width: 2, height: track + style.spacing.xs)
+                                .offset(x: half - 1)
+                        }
+                    }
+                    .frame(height: track)
+                    .frame(maxWidth: .infinity)
+                    .layoutPriority(2)
+                    Text(NewProgressSummary.energyText(item.kcal))
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundColor(style.primaryText.color)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+                        .layoutPriority(1)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(NewProgressSummary.energyA11yLine(period: T("ns.changes.days", item.days), kcal: item.kcal))
+            }
+            Text(T("ns.energy.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+}
+
+/// GP-0324 (Vorschau „Fortschritt: Gewichtsstrecke“, Satz B): große aktuelle Zahl, Veränderung seit dem Start, was bis zum
+/// Ziel fehlt, darunter die Strecke Start → jetzt → Ziel. Gleiche Daten wie `Z2WeightJourneyCard`.
+struct Z2WeightStripCard: View {
+    let journey: Z2ProgressBoard.Journey
+    @ScaledMetric(relativeTo: .body) private var track: CGFloat = 8
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("gp324.strip.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+                .accessibilityAddTraits(.isHeader)
+            Text(Units.massText(journey.currentKg))
+                .font(.system(.largeTitle, design: style.numberDesign).weight(.bold))
+                .monospacedDigit()
+                .foregroundColor(style.primaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(T("gp324.strip.change", Units.massText(journey.changeKg, signed: true)))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("gp324.strip.left", Units.massText(abs(journey.leftKg))))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(style.cardBorder.color)
+                    Capsule().fill(style.balanceGood.color).frame(width: max(track, geo.size.width * journey.progress))
+                }
+            }
+            .frame(height: track)
+            .accessibilityHidden(true)
+            HStack {
+                Text(T("gp324.strip.start", Units.massText(journey.startKg)))
+                Spacer(minLength: style.spacing.s)
+                Text(T("gp324.strip.goal", Units.massText(journey.goalKg)))
+            }
+            .font(.caption)
+            .foregroundColor(style.secondaryText.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+}
+

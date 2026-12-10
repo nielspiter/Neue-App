@@ -74,12 +74,15 @@ enum WeeklyDigest {
         var budget: Bool
         /// Veränderung des Gewichtstrends über die Woche (nil ohne genug Wiegungen).
         var trendChangeKg: Double?
+        /// GP-0309: mit Sollbereich die Tage im Bereich (von `loggedDays`) statt „Ziel erreicht“; nil ohne Sollbereich.
+        var daysInRange: Int? = nil
     }
 
     /// Zusammenfassung der Woche `from` ..< `to`. Tage ohne Eintrag zählen nicht (nie 0 kcal).
     /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen ebenfalls nicht.
     static func summary(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, from: Date, to: Date,
-                        incompleteDays: Set<String> = [], calendar: Calendar = .current) -> Summary {
+                        incompleteDays: Set<String> = [], range: Z2TargetRange.Range? = nil,
+                        calendar: Calendar = .current) -> Summary {
         let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
         let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
         let byDay: [Date: [Meal]] = grouped.filter { !incompleteDays.contains(DayCompleteness.dayKey($0.key, calendar: calendar)) }
@@ -88,9 +91,11 @@ enum WeeklyDigest {
         var inTarget: Int = 0
         var withTarget: Int = 0
         var estimates: Bool = false
+        var inRange: Int = 0
         for (day, list) in byDay {
             let total: Double = list.totals.kcal
             kcal += total
+            if let range, Z2TargetRange.position(eaten: total, in: range) == .inside { inRange += 1 }
             estimates = estimates || list.hasEstimates
             guard let plan else { continue }
             let target: Double = plan.kcalTarget(on: day, calendar: calendar)
@@ -108,7 +113,8 @@ enum WeeklyDigest {
             change = ((last.kg - before.kg) * 10).rounded() / 10
         }
         return Summary(loggedDays: logged, averageKcal: logged > 0 ? kcal / Double(logged) : 0, hasEstimates: estimates,
-                       daysInTarget: inTarget, daysWithTarget: withTarget, budget: budget, trendChangeKg: change)
+                       daysInTarget: inTarget, daysWithTarget: withTarget, budget: budget, trendChangeKg: change,
+                       daysInRange: range == nil ? nil : inRange)
     }
 
     /// Text der Mitteilung. Zahlenarm und Schutzfall: ein ruhiger Satz ohne Zahl, ohne Gewicht, ohne „im Ziel“.
@@ -118,7 +124,9 @@ enum WeeklyDigest {
         let avg: Double = s.averageKcal.insightStep(50)
         let avgText: String = s.hasEstimates ? "≈ " + Units.energyText(avg) : Units.energyText(avg)
         var parts: [String] = [T("p5.report.average", avgText, s.loggedDays)]
-        if s.daysWithTarget > 0 {
+        if let inRange = s.daysInRange {
+            parts.append(T("gp309.report.inRange", inRange, s.loggedDays))
+        } else if s.daysWithTarget > 0 {
             parts.append(s.budget ? T("p5.report.near", s.daysInTarget, s.daysWithTarget)
                                   : T("p5.report.reached", s.daysInTarget, s.daysWithTarget))
         }
@@ -140,9 +148,14 @@ enum WeeklyDigest {
                                   pausedUntil: ReminderTimes.pausedUntil(defaults)) else { return }
         let range = reportRange(fire: fire)
         let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load(defaults: defaults))
+        let state: GateState = GateState.current(plan: plan, defaults: defaults, now: now)
+        // GP-0309: mit Sollbereich zählt der Bericht Tage im Bereich (dieselbe Quelle wie „Heute“).
+        let latestKg: Double? = weights.max(by: { $0.date < $1.date })?.kg
+        let target: Z2TargetRange.Range? = Z2TargetRange.isOn(defaults: defaults)
+            ? Z2TargetRange.current(plan: plan, latestKg: latestKg, protection: state.protection, defaults: defaults) : nil
         let s: Summary = summary(meals: meals, weights: weights, plan: plan, from: range.from, to: range.to,
-                                 incompleteDays: incomplete)
-        let text: String = body(s, state: GateState.current(plan: plan, defaults: defaults, now: now))
+                                 incompleteDays: incomplete, range: target)
+        let text: String = body(s, state: state)
         let title: String = T("p5.report.title")
         Task {
             guard await Reminders.isAuthorized() else { return }

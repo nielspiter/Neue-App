@@ -346,3 +346,46 @@ extension Z2TargetRange {
     }
 }
 
+// MARK: GP-0312 (Koordinator 9.12., Vorschlag b, an `gp.targetRangeOn`): Tagesziel aus dem Sollbereich
+
+extension Z2TargetRange {
+    /// Überschuss beim Zunehmen = Mitte des Vorschlags für „Zunehmen“ (Recherche: +5 % … +15 % → +10 % des Bedarfs),
+    /// auf 10 kcal gerundet. Eine Stelle; die Zahlen kommen aus `presets`.
+    static func planSurplus(needKcal: Double, preset: Preset = preset()) -> Double {
+        let s: Offsets = suggestion(for: .gain, needKcal: needKcal, preset: preset)
+        return ((s.lower + s.upper) / 2 / 10).rounded() * 10
+    }
+
+    /// Wochen-Abgleich mit Sollbereich: das neue Tagesziel bleibt im Bereich (nie unter der unteren, nie über der oberen
+    /// Grenze). Die Schutz-Bremse (Gewicht fällt) darf weiter über den Bereich anheben.
+    static func clampedTarget(_ target: Double, in range: Range, braking: Bool) -> Double {
+        let lower: Double = max(target, range.low)
+        return braking ? lower : min(lower, range.high)
+    }
+
+    /// Einmalige Angleichung beim ersten Sollbereich: liegt das Grundziel eines geführten Aufbau-Plans außerhalb des
+    /// Bereichs, rückt es in dessen Mitte (Kohlenhydrate folgen). Manuell, gesperrt, Schutzfall: nichts. `nil` = nichts
+    /// zu tun.
+    static let syncedKey = "gp.rangeTargetSynced"
+
+    static func synced(plan: GainPlan, range: Range, protection: Bool) -> GainPlan? {
+        guard !protection, plan.style != .manual, !plan.isGoalLocked, plan.currentPhase == .gain else { return nil }
+        guard plan.kcalTarget < range.low || plan.kcalTarget > range.high else { return nil }
+        var next: GainPlan = plan
+        next.kcalTarget = (((range.low + range.high) / 2) / 10).rounded() * 10
+        next.carbsTarget = GoalModes.carbs(kcal: next.kcalTarget, plan: plan)
+        return next
+    }
+}
+
+// MARK: GP-0314: Schutz-Bremse über dem Bereich neutral zeigen
+
+extension Z2TargetRange {
+    /// Das Tagesziel liegt zum Schutz über dem Bereich (Bremse im Wochen-Abgleich), und der Tag liegt über dem Bereich,
+    /// aber nicht über diesem Ziel: kein „über dem Sollbereich“ als Tadel.
+    static func raisedForSafety(eaten: Double, target: Double?, in range: Range) -> Bool {
+        guard let target, target > range.high else { return false }
+        return eaten > range.high && eaten <= target
+    }
+}
+

@@ -66,13 +66,24 @@ struct NewProgressView: View {
                         if Z2ProgressBoard.isOn(), let journey = Z2ProgressBoard.journey(
                             startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
                             progress: data.goalProgress) {
-                            Z2WeightJourneyCard(journey: journey)
+                            // GP-0324: Vorschau „Gewichtsstrecke“ (Satz B) statt der bisherigen Wegkarte.
+                            if Z2PreviewFlags.weightStrip() {
+                                Z2WeightStripCard(journey: journey)
+                            } else {
+                                Z2WeightJourneyCard(journey: journey)
+                            }
                         }
                         weightCard(data)
                         let changes = data.changes()
                         if !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
-                        if !energy.isEmpty { energyCard(energy).id("energy") }
+                        if !energy.isEmpty {
+                            // GP-0324: Leisten um die Mitte gehören zum Aussehen „Tiefgrün und Salbei“ (GP-0297).
+                            Group {
+                                if Z2Look.current() == .deepGreen { Z2EnergyChangesCard(changes: energy) } else { energyCard(energy) }
+                            }
+                            .id("energy")
+                        }
                         // GP-0295: Energiebilanz Ø zugeführt gegen geschätzten Verbrauch.
                         if Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
                             averageIntake: Z2ProgressBoard.averageEaten(data.week), expenditure: currentExpenditure()) {

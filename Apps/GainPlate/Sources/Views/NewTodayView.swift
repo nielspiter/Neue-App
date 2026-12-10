@@ -33,11 +33,19 @@ struct NewTodayView: View {
     @State private var selectedDay: Date?
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
     @State private var showsDaySheet = false
+    /// GP-0321: „Sollbereich ändern“ an der Karte (Vorschau „Startseite Platz 1“).
+    @State private var showsGoalRange = false
+    @AppStorage(Z2PreviewFlags.homeKey) private var previewHome = false
+    @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBars = false
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
     @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
     @State private var calendarAnchor: Date = .now
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
+    /// GP-0309: einmaliger Hinweis, wenn der Sollbereich die bisherige Karte ersetzt (kein Sprung ohne Erklärung).
+    @AppStorage(Z2RangeIntro.seenKey) private var rangeIntroSeen = false
+    /// GP-0312: Tagesziel einmal in den Sollbereich rücken (nur geführter Aufbau, nie im Schutzfall).
+    @AppStorage(Z2TargetRange.syncedKey) private var rangeTargetSynced = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -221,6 +229,7 @@ struct NewTodayView: View {
             .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
             .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
             .navigationDestination(item: $editMeal) { meal in MealDetailView(meal: meal) }
+            .navigationDestination(isPresented: $showsGoalRange) { Z2GoalRangeView() }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
             }
@@ -230,7 +239,8 @@ struct NewTodayView: View {
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary, plan: planStore.plan,
                             micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
-                                ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil)
+                                ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil,
+                            range: targetRange)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -268,13 +278,37 @@ struct NewTodayView: View {
         if let range = targetRange {
             // Feld 1: Kalorien gegen den Sollbereich; Feld 2: Nährwerte nur zur Orientierung.
             VStack(spacing: style.spacing.s) {
+                if !rangeIntroSeen {
+                    Z2RangeIntroCard { Z2Motion.change { rangeIntroSeen = true } }
+                }
                 Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
-                            isRunningDay: isToday && Z2TargetRange.neutralToday()) { showsDaySheet = true }
+                            isRunningDay: isToday && Z2TargetRange.neutralToday(),
+                            targetKcal: summary.targets.kcal, showsCapsule: previewHome) { showsDaySheet = true }
+                if previewHome {
+                    Button {
+                        showsGoalRange = true
+                    } label: {
+                        Label(T("gp321.editRange"), systemImage: "slider.horizontal.3")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(style.primaryText.color)
+                }
                 Z2MacroInfoCard(summary: summary)
             }
+            .onAppear { syncTarget(range) }
         } else {
             balanceOnlyCard
         }
+    }
+
+    private func syncTarget(_ range: Z2TargetRange.Range) {
+        guard !rangeTargetSynced, isToday, let plan = planStore.plan else { return }
+        rangeTargetSynced = true
+        guard let next = Z2TargetRange.synced(plan: plan, range: range, protection: gate.protection) else { return }
+        planStore.pendingReason = .kcal
+        planStore.plan = next
     }
 
     private var balanceOnlyCard: some View {
@@ -418,8 +452,7 @@ struct NewTodayView: View {
             if !typeSize.isAccessibilitySize { Z2HeaderMark() }
             if calendarOn { calendarToggle }
             Spacer(minLength: style.spacing.s)
-            if Z2StreakSwitch.shows(streakAllowed: Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate),
-                                    hidden: streakHidden) {
+            if !previewHome, showsStreak {
                 Z2StreakChip(dates: visibleMeals.map(\.date))
             }
         }
@@ -450,8 +483,24 @@ struct NewTodayView: View {
         .accessibilityHint(T("gp298.calendar.hint"))
     }
 
+    /// Serie sichtbar (Schutz und eigener Schalter wie bisher).
+    private var showsStreak: Bool {
+        Z2StreakSwitch.shows(streakAllowed: Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate),
+                             hidden: streakHidden)
+    }
+
     /// Kurze Datumszeile unter der Wochenleiste („Heute, Mittwoch, 9. Dezember“).
+    /// GP-0321 (Vorschau „Startseite Platz 1“): Serie rechts neben der Datumszeile statt in der Kopfzeile.
     private var dayLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+            dayLineText
+            if previewHome, showsStreak {
+                Z2StreakChip(dates: visibleMeals.map(\.date))
+            }
+        }
+    }
+
+    private var dayLineText: some View {
         Text(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                      : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
             .font(.title3.weight(.bold))
@@ -539,7 +588,8 @@ struct NewTodayView: View {
                     Circle()
                         .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
                     // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
-                    if let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                    if !previewWeekBars,
+                       let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
                         if ring.showsTrack {
                             Circle()
                                 .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
@@ -559,9 +609,20 @@ struct NewTodayView: View {
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                 }
                 .frame(width: 36, height: 36)
-                Circle()
-                    .fill(has ? style.kcalAccent.color : Color.clear)
-                    .frame(width: 6, height: 6)
+                // GP-0333 (Vorschau „Wochenleiste mit Balken“): kleiner Balken je Tag statt Ring um die Zahl.
+                if previewWeekBars,
+                   let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
+                        Capsule().fill(style.kcalAccent.color).frame(width: 24 * (ring.fill ?? 0))
+                    }
+                    .frame(width: 24, height: 5)
+                    .accessibilityHidden(true)
+                } else {
+                    Circle()
+                        .fill(has ? style.kcalAccent.color : Color.clear)
+                        .frame(width: 6, height: 6)
+                }
             }
             // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
             .frame(maxWidth: .infinity, minHeight: 44)

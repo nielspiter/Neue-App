@@ -94,7 +94,8 @@ struct Z2CalendarPanel: View {
             }
             .accessibilityLabel(T("gp181.prev"))
             Spacer(minLength: 0)
-            if inline, zoom != .week {
+            // GP-0313: ohne Jahresansicht ist die Überschrift kein (toter) Knopf, sondern eine Überschrift.
+            if inline, zoom != .week, Z2CalendarZoom.yearOn() || zoom == .year {
                 // GP-0298: Überschrift antippen wechselt Monat ↔ Jahr (Jahr nur mit Schalter), wie im iPhone-Kalender.
                 Button {
                     Z2Motion.change { zoom = Z2CalendarZoom.headerTapped(zoom, yearOn: Z2CalendarZoom.yearOn()) }
@@ -110,6 +111,7 @@ struct Z2CalendarPanel: View {
                 Text(title)
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 0)
             Button { move(1) } label: {
@@ -276,12 +278,16 @@ struct Z2CalendarPanel: View {
                 Text(d.formatted(.dateTime.day()))
                     .font(.subheadline.weight(isSelected ? .bold : .regular))
                     .monospacedDigit()
+                    // GP-0313: zweistellige Tage brechen bei größter Schrift nicht um.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(selectable ? style.primaryText.color : style.secondaryText.color)
                 Circle()
                     .fill(has ? style.kcalAccent.color : Color.clear)
                     .frame(width: 5, height: 5)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .background(isSelected ? style.cardBorder.color : Color.clear, in: Capsule())
             .contentShape(Rectangle())
         }

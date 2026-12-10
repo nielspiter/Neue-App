@@ -5,7 +5,7 @@ import SwiftUI
 /// als Werte, damit ein Test sie prüfen kann. Gilt nur, wenn Stufe 2 aktiv ist; sonst bleibt alles wie bisher.
 enum Z2PhotoContrast {
     /// Stufe 2 aktiv (gleiche Regel wie `SurfaceStyle.current`, inklusive Ab-Werk-Wert der TestFlight-Fassung).
-    static var isStage2: Bool { SurfaceStyle.current == SurfaceStyle.stage2 }
+    static var isStage2: Bool { SurfaceStyle.isStage2() }
 
     /// Farben im Foto-Ergebnis: Zahl am stärksten (Haupttext), Kopfzeile und Erklärtext im dunkleren Nebentext-Grau.
     static func figureColor(_ style: SurfaceStyle) -> SurfaceColor { style.primaryText }

@@ -9,6 +9,9 @@ struct NewDaySheet: View {
     var plan: GainPlan? = nil
     /// GP-0189 (F7, Variante A): Ballaststoffe und Zucker hier statt auf „Heute“; nil = keine Zeilen (bisher).
     var micros: [NewTodayMicros.Value]? = nil
+    /// GP-0309: mit Sollbereich zeigt das Blatt die Lage zum Bereich statt der Tagesnote (95/115/105) und die Nährwerte
+    /// nur zur Orientierung, damit es der Karte auf „Heute“ nicht widerspricht.
+    var range: Z2TargetRange.Range? = nil
     @Environment(\.dismiss) private var dismiss
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -20,8 +23,12 @@ struct NewDaySheet: View {
                     if showsScore {
                         NewDayScoreCard(score: NewDayScore.score(summary: summary, hasPlan: plan != nil))
                     }
-                    row(T("macro.kcal"), eaten: shownKcal, target: summary.targets.kcal, unit: "kcal",
-                        color: style.kcalAccent.color)
+                    if let range {
+                        rangeRow(range)
+                    } else {
+                        row(T("macro.kcal"), eaten: shownKcal, target: summary.targets.kcal, unit: "kcal",
+                            color: style.kcalAccent.color)
+                    }
                     ForEach(style.macroOrder, id: \.self) { macro in
                         if let target = summary.targetAmount(macro) {
                             row(title(macro), eaten: summary.eatenAmount(macro), target: target, unit: "g",
@@ -66,7 +73,29 @@ struct NewDaySheet: View {
     }
 
     private var showsScore: Bool {
-        NewDayScore.isShown(stage2: NewDayScore.isStage2(), gate: GateState.current(plan: plan))
+        range == nil && NewDayScore.isShown(stage2: NewDayScore.isStage2(), gate: GateState.current(plan: plan))
+    }
+
+    /// GP-0309: Kalorien gegen den Sollbereich (Wort und Zeichen, nicht nur Farbe).
+    private func rangeRow(_ range: Z2TargetRange.Range) -> some View {
+        let position: Z2TargetRange.Position = Z2TargetRange.position(eaten: summary.eaten.kcal, in: range)
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Z2TwoPart(minGap: 0) {
+                Text(T("macro.kcal")).font(.headline).foregroundColor(style.primaryText.color)
+            } trailing: {
+                Text(Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(shownKcal))))
+                    .font(.subheadline).monospacedDigit()
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+                .font(.caption)
+                .foregroundColor(style.secondaryText.color)
+            Label(T(Z2DaySheetRange.wordKey(position)), systemImage: Z2DaySheetRange.symbol(position))
+                .font(.caption)
+                .foregroundColor(style.primaryText.color)
+        }
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
     }
 
     private var shownKcal: Double {
@@ -102,18 +131,37 @@ struct NewDaySheet: View {
             .accessibilityHidden(true)
             HStack(spacing: style.spacing.xs) {
                 // D220 (Stufe 2): Haken statt Farbe; der Text sagt es schon, darum für Vorlesen ausgeblendet.
-                if let symbol = NewDayStatus.symbol(reached: reached, stage2: NewDayStatus.isStage2()) {
+                if range == nil, let symbol = NewDayStatus.symbol(reached: reached, stage2: NewDayStatus.isStage2()) {
                     Image(systemName: symbol)
                         .font(.caption)
                         .foregroundColor(style.primaryText.color)
                         .accessibilityHidden(true)
                 }
-                Text(reached ? T("ns.day.reached") : T("ns.day.open"))
+                Text(range != nil ? T("gp300.macros.note") : (reached ? T("ns.day.reached") : T("ns.day.open")))
                     .font(.caption)
                     .foregroundColor(style.secondaryText.color)
             }
         }
         .surfaceCard()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// GP-0309: Wort und Zeichen für die Lage zum Sollbereich im Tagesblatt (−, ✓, +; nie nur Farbe).
+enum Z2DaySheetRange {
+    static func wordKey(_ position: Z2TargetRange.Position) -> String {
+        switch position {
+        case .below: return "gp300.word.below"
+        case .inside: return "gp300.word.inside"
+        case .above: return "gp300.word.above"
+        }
+    }
+
+    static func symbol(_ position: Z2TargetRange.Position) -> String {
+        switch position {
+        case .below: return "minus.circle"
+        case .inside: return "checkmark.circle"
+        case .above: return "plus.circle"
+        }
     }
 }

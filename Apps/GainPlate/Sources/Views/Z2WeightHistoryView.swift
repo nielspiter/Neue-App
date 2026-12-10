@@ -74,17 +74,41 @@ struct Z2WeightHistoryView: View {
 
     @ViewBuilder private func chart(_ model: Z2WeightHistory.Model) -> some View {
         let domain: ClosedRange<Double> = model.yDomain() ?? 0...1
+        // GP-0324: Zum Aussehen „Tiefgrün und Salbei“ (GP-0297) gehört die eigene Kurvenform: Trend als Fläche mit Kante,
+        // Wiegungen als Rauten. Sonst unverändert Punkte und Linie.
+        let deep: Bool = Z2Look.current() == .deepGreen
         Chart {
-            ForEach(model.points) { point in
-                PointMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
-                    .foregroundStyle(style.secondaryText.color.opacity(0.5))
-                    .symbolSize(16)
-            }
-            ForEach(model.trend) { point in
-                LineMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
-                    .foregroundStyle(style.kcalAccent.color)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                    .interpolationMethod(.monotone)
+            if deep {
+                ForEach(model.trend) { point in
+                    AreaMark(x: .value("Tag", point.date), yStart: .value("kg", domain.lowerBound),
+                             yEnd: .value("kg", Units.displayMass(point.kg)))
+                        .foregroundStyle(style.primaryButtonFill.color.opacity(0.18))
+                        .interpolationMethod(.monotone)
+                }
+                ForEach(model.trend) { point in
+                    LineMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
+                        .foregroundStyle(style.primaryButtonFill.color)
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .interpolationMethod(.monotone)
+                }
+                ForEach(model.points) { point in
+                    PointMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
+                        .foregroundStyle(style.primaryText.color)
+                        .symbol(.diamond)
+                        .symbolSize(24)
+                }
+            } else {
+                ForEach(model.points) { point in
+                    PointMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
+                        .foregroundStyle(style.secondaryText.color.opacity(0.5))
+                        .symbolSize(16)
+                }
+                ForEach(model.trend) { point in
+                    LineMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
+                        .foregroundStyle(style.kcalAccent.color)
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .interpolationMethod(.monotone)
+                }
             }
             if let goal = model.goalKg {
                 RuleMark(y: .value("Ziel", Units.displayMass(goal)))

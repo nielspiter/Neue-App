@@ -12,6 +12,11 @@ struct Z2RangeCard: View {
     let hasEstimates: Bool
     /// GP-0301: laufender Tag, „zu wenig“ noch nicht werten (Schalter `Z2TargetRange.neutralToday`).
     var isRunningDay: Bool = false
+    /// GP-0314: Tagesziel des Plans. Liegt es zum Schutz über dem Bereich (Schutz-Bremse) und bleibt der Tag darunter,
+    /// heißt „darüber“ hier kein Tadel, sondern ein ruhiger Hinweis.
+    var targetKcal: Double? = nil
+    /// GP-0321 (Vorschau „Startseite Platz 1“): Kapsel „Noch x“ im Kopf der Karte.
+    var showsCapsule: Bool = false
     var onOpenDay: (() -> Void)? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 14
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -26,6 +31,18 @@ struct Z2RangeCard: View {
                 Text(T("gp300.range.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+                if showsCapsule, let rest = Z2PreviewFlags.capsuleKcal(eaten: eaten, in: range) {
+                    Text(Z2Units.relabel(T("gp321.capsule", number(rest))))
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryTextOnTint.color)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, style.spacing.s)
+                        .padding(.vertical, style.spacing.xs)
+                        .background(Capsule().fill(style.cardBorder.color))
+                }
                 Spacer(minLength: style.spacing.s)
                 Text(Z2Units.relabel(T("gp300.range.eaten", number(eaten, approx: hasEstimates))))
                     .font(.system(.title3, design: style.numberDesign).weight(.bold))
@@ -33,9 +50,9 @@ struct Z2RangeCard: View {
                     .foregroundColor(style.primaryText.color)
             }
             bar
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(Z2Units.relabel(T("gp300.range.band", number(range.low), number(range.high))))
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(Z2Units.relabel(T("gp300.range.need", number(range.need))))
             }
             .font(.caption)
@@ -73,6 +90,8 @@ struct Z2RangeCard: View {
                 Rectangle()
                     .fill(style.balanceGood.color.opacity(0.35))
                     .frame(width: max(x(range.high) - x(range.low), 2))
+                    // GP-0326: Kante in voller Farbe, damit das Band auch gegen die Karte erkennbar ist (Fläche allein 1,98:1).
+                    .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
                     .offset(x: x(range.low))
                 // Zugeführt
                 Capsule()
@@ -92,19 +111,26 @@ struct Z2RangeCard: View {
     /// Unter dem Bereich an einem laufenden Tag: neutral „unterwegs“ statt Wertung.
     private var onTheWay: Bool { isRunningDay && position == .below }
 
+    /// GP-0314: über dem Bereich, aber im angehobenen Schutz-Ziel.
+    private var raisedForSafety: Bool {
+        Z2TargetRange.raisedForSafety(eaten: eaten, target: targetKcal, in: range)
+    }
+
     private var statusText: String {
         if onTheWay, let toGo = Z2TargetRange.stillToGo(eaten: eaten, in: range) {
             return Z2Units.relabel(T("gp301.range.onTheWay", number(toGo.low), number(toGo.high)))
         }
+        if raisedForSafety { return T("gp314.range.raised") }
         switch position {
-        case .below: return Z2Units.relabel(T("gp300.range.below", number(range.low - eaten, approx: hasEstimates)))
+        case .below: return Z2Units.relabel(T("gp300.range.below", number(range.low - eaten)))
         case .inside: return T("gp300.range.inside")
-        case .above: return Z2Units.relabel(T("gp300.range.above", number(eaten - range.high, approx: hasEstimates)))
+        case .above: return Z2Units.relabel(T("gp300.range.above", number(eaten - range.high)))
         }
     }
 
     private var statusSymbol: String {
         if onTheWay { return "figure.walk" }
+        if raisedForSafety { return "shield" }
         switch position {
         case .below: return "arrow.down.right"
         case .inside: return "checkmark"
@@ -113,7 +139,7 @@ struct Z2RangeCard: View {
     }
 
     private var statusColor: Color {
-        if onTheWay { return style.secondaryText.color }
+        if onTheWay || raisedForSafety { return style.secondaryText.color }
         switch position {
         case .below: return style.kcalAccent.color
         case .inside: return style.balanceGood.color
@@ -123,10 +149,11 @@ struct Z2RangeCard: View {
 
     private var differenceText: String {
         let diff: Double = Z2TargetRange.difference(eaten: eaten, in: range)
-        return diff >= 0 ? T("gp300.range.surplus", number(diff, approx: hasEstimates))
-                         : T("gp300.range.deficit", number(-diff, approx: hasEstimates))
+        return diff >= 0 ? T("gp300.range.surplus", number(diff))
+                         : T("gp300.range.deficit", number(-diff))
     }
 
+    /// „ca.“ nur an der großen Zahl „gegessen“ (höchstens einmal je Bildschirm, `NewSurfaceWording`).
     private func number(_ value: Double, approx: Bool = false) -> String {
         let text: String = Z2Balance.energy(value)
         return approx ? T("gp291.approx", text) : text
@@ -145,6 +172,7 @@ struct Z2MacroInfoCard: View {
                 Text(T("gp300.macros.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: style.spacing.s)
                 Text(T("gp300.macros.note"))
                     .font(.caption)
@@ -172,9 +200,9 @@ struct Z2MacroInfoCard: View {
         let guide: Double? = summary.targetAmount(macro)
         let share: Double = (guide ?? 0) > 0 ? min(max(eaten / (guide ?? 1), 0), 1) : 0
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(title(macro)).font(.subheadline).foregroundColor(style.primaryText.color)
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(guide.map { T("gp300.macros.value", Int(eaten.rounded()), Int($0.rounded())) }
                      ?? T("gp291.grams", Int(eaten.rounded())))
                     .font(.subheadline)
@@ -190,5 +218,31 @@ struct Z2MacroInfoCard: View {
             .frame(height: track)
             .accessibilityHidden(true)
         }
+    }
+}
+
+/// GP-0309: einmaliger Hinweis beim ersten Sollbereich (Schlüssel `gp.rangeIntroSeen`).
+enum Z2RangeIntro {
+    static let seenKey = "gp.rangeIntroSeen"
+}
+
+struct Z2RangeIntroCard: View {
+    var onDismiss: () -> Void
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Label(T("gp309.intro.title"), systemImage: "sparkles")
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+            Text(T("gp309.intro.text"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("gp309.intro.ok"), action: onDismiss)
+                .buttonStyle(SurfaceSecondaryButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
     }
 }

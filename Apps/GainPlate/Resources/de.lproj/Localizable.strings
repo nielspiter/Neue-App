@@ -5463,7 +5463,6 @@
 "gp300.goal.warning" = "So weit vom Tagesbedarf weg empfiehlt die App den Bereich nicht, auch aus gesundheitlichen Gründen. Du kannst ihn trotzdem so einstellen; die Mindestmenge an Kalorien gilt weiter.";
 "gp300.goal.lower" = "Untere Grenze";
 "gp300.goal.upper" = "Obere Grenze";
-"gp300.goal.handle.value" = "%d kcal zum Bedarf";
 "gp300.goal.change" = "Ziel ändern";
 "gp300.goal.more" = "Tagesmengen und Nährwerte";
 "gp300.meals.room" = "Heute noch %@ kcal frei";
@@ -5514,3 +5513,95 @@
 /* GP-0305: Hinweis nach unten, Erinnerung, Profil-Reihenfolge */
 "gp305.lowNote" = "Das liegt unter dem, was Fachgesellschaften ohne ärztliche Begleitung empfehlen.";
 "gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Bedarf und Bereich passen.";
+/* GP-0309: Hinweis Sollbereich, Tagesblatt */
+"gp309.intro.title" = "Neu: dein Sollbereich";
+"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Bereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag wird erst gewertet, wenn er vorbei ist. Den Bereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
+"gp309.intro.ok" = "Verstanden";
+"gp309.report.inRange" = "Im Sollbereich an %d von %d Tagen mit Einträgen.";
+/* GP-0313: Bedienhilfen */
+"gp313.ax.activity" = "%1$@, %2$d Minuten";
+"gp313.saved.announce" = "Neues Ziel übernommen.";
+"gp313.handle.value" = "%@ kcal zum Bedarf";
+/* GP-0314 */
+"gp314.range.raised" = "Dein Tagesziel liegt zum Schutz gerade über dem Bereich. Das ist so gewollt.";
+/* GP-0315: Ziel neu berechnen in zwei Schritten */
+"gp315.step1" = "Schritt 1 von 2 · Deine Angaben";
+"gp315.step2" = "Schritt 2 von 2 · Dein Ergebnis";
+"gp315.calculate" = "Berechnen";
+"gp315.back" = "Zurück zu den Angaben";
+"gp315.badge.recommended" = "Empfohlen";
+"gp315.badge.atLimit" = "An der Grenze";
+/* GP-0317: Vorschau (nur Test-Fassungen) */
+"gp317.title" = "Vorschau";
+"gp317.targetRange" = "Sollbereich zeigen";
+"gp317.look" = "Aussehen";
+"gp317.footer" = "Nur in Test-Fassungen; wirkt mit neuer Oberfläche und Stufe 2. Schutz, Untergrenze und gesperrtes Abnehmen gelten immer.";
+"gp317.profile" = "Profil";
+"gp317.planCard" = "Profil: Plan-Karte";
+"gp317.flat" = "Profil: neue Reihenfolge";
+"gp317.today" = "Heute";
+"gp317.balance" = "Bilanz-Karte";
+"gp317.balance.a" = "Form A";
+"gp317.balance.b" = "Form B";
+"gp317.balance.c" = "Form C";
+"gp317.year" = "Kalender: Jahresansicht";
+/* GP-0318: Aussehen zur Wahl */
+"gp318.look.current" = "Bisher";
+"gp318.look.deep" = "Tiefgrün und Salbei";
+"gp318.look.oat" = "Hafer und Tanne";
+/* GP-0321: Vorschau Bildschirme nach Platz 1 */
+"gp321.capsule" = "Noch %@ kcal";
+"gp321.editRange" = "Sollbereich ändern";
+"gp321.mealShare" = "Deckt %d %% von dem, was heute noch frei ist";
+/* GP-0323: Vorschau Profil Platz 1 */
+"gp323.section.about" = "Über dich";
+"gp323.section.app" = "Du und die App";
+"gp323.section.data" = "Deine Daten";
+"gp323.section.help" = "Hilfe und Rechtliches";
+/* GP-0324: Vorschau Platz 1 */
+"gp324.section" = "Platz 1 der Auswahl";
+"gp324.home" = "Heute: Platz 1";
+"gp324.meals" = "Mahlzeiten";
+"gp324.profile" = "Profil";
+"gp324.progress" = "Fortschritt: Gewichtsstrecke";
+"gp324.strip.title" = "Gewicht";
+"gp324.strip.change" = "%@ seit dem Start";
+"gp324.strip.left" = "noch %@ bis zum Ziel";
+"gp324.strip.start" = "Start %@";
+"gp324.strip.goal" = "Ziel %@";
+/* GP-0327: Profil-Fassungen */
+"gp327.profile.rank1" = "Platz 1 (mit Gruppentiteln)";
+"gp327.profile.rank2" = "Platz 2 (drei Gruppen)";
+/* GP-0328: Bilanz-Karte Form D „Ein Tagesbalken“ */
+"gp328.open" = "Noch offen";
+"gp328.over" = "Über dem Ziel";
+"gp328.eaten" = "%@ kcal gegessen";
+"gp328.goal" = "Ziel %@ kcal";
+"gp328.balance.d" = "Form D (Platz 2: ein Tagesbalken)";
+/* GP-0329: Mahlzeiten-Fassungen */
+"gp329.meals.rank1" = "Platz 1 (Balken je Mahlzeit)";
+"gp329.meals.rank2" = "Platz 2 (was passt in den Rest)";
+"gp329.banner.title" = "Heute noch offen";
+"gp329.banner.note" = "Der Balken unter jeder Mahlzeit zeigt, wie viel vom Rest sie deckt.";
+/* GP-0330/0331: Bilanz-Karte Formen E und F */
+"gp330.title" = "Wo du heute stehst";
+"gp330.zone.under" = "darunter";
+"gp330.zone.in" = "im Ziel";
+"gp330.zone.over" = "darüber";
+"gp330.toGo" = "Mit weiteren %1$@ bis %2$@ kcal liegst du heute im Ziel.";
+"gp330.balance.e" = "Form E (Platz 3: Zonen)";
+"gp331.title" = "Bilanz heute";
+"gp331.open" = "offen";
+"gp331.over" = "darüber";
+"gp331.balance.f" = "Form F (Platz 4: Rechenzeile)";
+/* GP-0332: Profil Platz 3 */
+"gp332.profile.rank3" = "Platz 3 (Häufiges zuerst)";
+"gp332.section.often" = "Oft gebraucht";
+"gp332.section.rare" = "Selten gebraucht";
+"gp332.section.legal" = "Rechtliches und Löschen";
+/* GP-0333: Wochen-Balken, Profil-Fassungen 4 und 5 */
+"gp333.weekBars" = "Heute: Wochenleiste mit Balken";
+"gp333.profile.rank4" = "Hilfe weit oben";
+"gp333.profile.rank5" = "Nur zwei Gruppen";
+"gp333.section.plan" = "Du und dein Plan";
+"gp333.section.data" = "Daten und Hilfe";

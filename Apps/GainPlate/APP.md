@@ -220,6 +220,25 @@ alles wie Halten aus. Code `Sources/RecompGoal.swift`, Tests `RecompGoalTests`. 
 Schalter (UserDefaults): `gp.targetRangeOn` Sollbereich statt Prozentregel (ab Werk aus); `gp.rangePreset` Vorschlags-Satz
 (`research` ab Werk, Entscheidung Niels; `owner` = frühere Beispielzahlen); `gp.rangeNeutralToday` laufender Tag ohne Wertung
 (an); `gp.rangeLowNote` Hinweis nach unten vor der harten Grenze (an); `gp.recalcReminder` Erinnerung bei 3 % Gewicht (aus);
-`gp.profilePlanCard` Plan-Karte im Profil (aus); `gp.profileFlat` Profil-Reihenfolge der Zweitmeinung (aus). Harte Untergrenze:
+`gp.profilePlanCard` Plan-Karte im Profil (aus); `gp.profileFlat` Profil-Reihenfolge der Zweitmeinung (aus); `gp.calendarYear` Jahresansicht im Kalender (aus). Harte Untergrenze:
 `KcalFloor` (1.200/1.500/1.350 kcal) und nie mehr als 1.000 unter Bedarf; kein Abnehm-Bereich unter BMI 18,5. Rechnung nur über
 `GainPlan.make` (`Z2Recalculate`); Bereich mit Datum in `gp.rangeHistory`. Nichts davon wird gesendet.
+
+**Vorschau und Aussehen (GP-0317 bis GP-0320, 9.12.2026):** Profil › „Vorschau“ nur in Test-Fassungen (Konstante
+`TestFeatures.inThisBuild` UND Beleg „sandboxReceipt“ oder Debug; vor jeder Einreichung die Konstante auf `false`, siehe
+STORE.md). Dort: Sollbereich zeigen, Aussehen (`gp.look`: Bisher ab Werk, Tiefgrün und Salbei, Hafer und Tanne), Profil
+Plan-Karte und neue Reihenfolge, Bilanz-Karte Form A/B/C, Kalender-Jahresansicht. Stufe 2 wird überall über
+`SurfaceStyle.isStage2` geprüft, nie über den Vergleich mit einem Aussehen. „Ziel neu berechnen“ in zwei Schritten (GP-0315).
+
+**Vorschau Platz 1 und Profil-Fassungen (GP-0321 bis GP-0327):** In der Vorschau-Seite unter „Platz 1 der Auswahl“: Heute
+(`gp.preview.home`), Mahlzeiten (`gp.preview.meals`), Profil als Auswahl Bisher / Platz 1 / Platz 2
+(`gp.preview.profileVariant`), Fortschritt Gewichtsstrecke (`gp.preview.weightStrip`); alle ab Werk aus. Zeilen mit zwei
+Texten brechen bei größter Schrift um (`Z2TwoPart`), Sollbänder haben eine Kante (GP-0325/0326).
+
+**Platz 2 als Vorschau (GP-0328/0329):** Bilanz-Karte Form D „Ein Tagesbalken“ (`gp.balanceVariant` = d) und
+Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2 (`gp.preview.mealsVariant`); ab Werk Form A bzw. „Bisher“.
+
+
+**Platz 3 und 4 als Vorschau (GP-0330–0333):** Bilanz-Karte Form E „Zielzone“ und Form F „Rechnung“
+(`gp.balanceVariant` = e/f), Profil mit allen fünf Reihenfolgen (`gp.preview.profileVariant`), Wochenleiste mit
+Balken statt Ringen (`gp.preview.weekBars`); alles ab Werk aus, Schutz unverändert.

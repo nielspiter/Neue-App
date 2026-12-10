@@ -585,17 +585,17 @@ struct MealResultView: View {
     /// ein Drittel). Keine Spanne, keine Stufe.
     /// D119: auf der neuen Oberfläche dunkleres Grau (Kontrast über 4,5:1), sonst das System-Grau.
     private var hintColor: Color {
-        if Z2PhotoContrast.isStage2 { return Z2PhotoContrast.hintColor(SurfaceStyle.stage2).color }
+        if Z2PhotoContrast.isStage2 { return Z2PhotoContrast.hintColor(SurfaceStyle.current).color }
         return NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : Color.secondary
     }
 
     /// GP-0031 (D203): in Stufe 2 Kopfzeile, Zahl und Erklärtext mit den geprüften Farben (mind. 4,5:1), sonst wie bisher.
     private var headerColor: Color {
-        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.headerColor(SurfaceStyle.stage2).color : hintColor
+        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.headerColor(SurfaceStyle.current).color : hintColor
     }
 
     private var figureColor: Color {
-        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.figureColor(SurfaceStyle.stage2).color : Color.primary
+        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.figureColor(SurfaceStyle.current).color : Color.primary
     }
 
     private var approxNumbers: some View {
@@ -697,7 +697,17 @@ struct MealResultView: View {
         }
     }
 
+    @ViewBuilder
     private var macroChips: some View {
+        // GP-0319 (D27): in Stufe 2 die Nährwerte wie im Kopf der Mahlzeit-Ansicht (neue Oberfläche).
+        if Z2PhotoContrast.isStage2 {
+            Z2ResultMacros(protein: scaled.protein, carbs: scaled.carbs, fat: scaled.fat)
+        } else {
+            legacyMacroChips
+        }
+    }
+
+    private var legacyMacroChips: some View {
         HStack(spacing: GPSpace.tight) {
             // Eiweiß in der Nährwertzeile statt als zweite große Zahl (Gegenlesen Aufgaben-2, 4); alle mit „ca.“.
             // Feste Nährwert-Farben als Punkt (GPNutrient), Wert neutral.
