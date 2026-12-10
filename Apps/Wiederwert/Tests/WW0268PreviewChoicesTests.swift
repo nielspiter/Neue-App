@@ -155,7 +155,7 @@ final class WW0268PreviewChoicesTests: XCTestCase {
         XCTAssertTrue(de.contains("\"labs.ring.monthCompare\" = \"Monatsvergleich statt Ring\";"))
         XCTAssertTrue(en.contains("\"earn.compare.last\" = \"Last month: %@\";"))
         for key in ["labs.choice.asNow", "labs.ring", "labs.ring.note", "labs.ring.noRing", "labs.photoChange", "labs.photoChange.note",
-                    "labs.photoChange.noticeAfterPhotoChange", "photos.changed.reanalyze", "labs.recommend", "labs.recommend.note",
+                    "labs.photoChange.noticeAfterPhotoChange", "photos.changed.again", "labs.recommend", "labs.recommend.note",
                     "labs.recommend.showRecommendation", "earn.compare.this", "earn.compare.up", "earn.compare.up.percent",
                     "earn.compare.down", "earn.compare.down.percent", "earn.compare.same", "earn.compare.none"] {
             XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")

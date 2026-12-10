@@ -56,7 +56,7 @@ struct ItemPhotosCard: View {
                 // WW-0269: Hinweis nach dem Fotowechsel (nur Vorschau). Ehrlich: Neu auswerten geht hier nicht.
                 if photosChangedFor == item.id, PhotoChangeReanalyze.isOn {
                     Label {
-                        Text(T("photos.changed.reanalyze")).fixedSize(horizontal: false, vertical: true)
+                        Text(T("photos.changed.again")).fixedSize(horizontal: false, vertical: true)
                     } icon: {
                         Image(systemName: "arrow.triangle.2.circlepath")
                     }

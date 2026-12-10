@@ -1457,7 +1457,7 @@
 "labs.photoChange" = "Nach dem Fotowechsel";
 "labs.photoChange.noticeAfterPhotoChange" = "Hinweis zum neu Auswerten zeigen";
 "labs.photoChange.note" = "Nach dem Hinzufügen oder Entfernen von Fotos an einer Sache erscheint ein Hinweis. Neu auswerten kann die App eine gespeicherte Sache noch nicht: Das geht heute nur während der Auswertung, mit deren Fotos.";
-"photos.changed.reanalyze" = "Fotos geändert. Titel, Text und Preis-Orientierung stammen noch aus der ersten Auswertung. Prüfe selbst, ob sie zu den neuen Fotos passen. Neu auswerten lassen kann die App eine gespeicherte Sache noch nicht.";
+"photos.changed.again" = "Fotos geändert. Titel, Text und Preis-Orientierung stammen noch aus der ersten Auswertung. Prüfe selbst, ob sie zu den neuen Fotos passen. Neu auswerten lassen kann die App eine gespeicherte Sache noch nicht.";
 "labs.recommend" = "Empfohlener Preis";
 "labs.recommend.showRecommendation" = "Empfehlung zeigen";
 "labs.recommend.note" = "Zeigt die grobe Orientierung als Empfehlung beim Preis. Dein eigener Preis wird nie automatisch gesetzt oder geändert.";
