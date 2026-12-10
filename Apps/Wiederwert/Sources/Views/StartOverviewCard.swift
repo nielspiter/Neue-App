@@ -12,6 +12,8 @@ struct StartOverviewCard: View {
     let onStep: (FlowStep) -> Void
     /// WW-0223: „Aus der Mediathek wählen“ (Fotos sortieren) beim ersten Schritt, auch wenn noch nichts im Bestand ist.
     var onLibrary: (() -> Void)? = nil
+    /// WW-0246: Zeile „Ohne Auswertung: N“ führt zur Liste dieser Sachen.
+    var onWithoutAnalysis: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var current: FlowStep? { FlowSteps.current(counts) }
@@ -46,6 +48,12 @@ struct StartOverviewCard: View {
                 Text(T("flow.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)
                 Text(current.map { T("flow.progress", $0.rawValue, FlowStep.allCases.count) } ?? T("flow.done"))
                     .textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+            }
+            // WW-0246: Sachen ohne brauchbare Auswertung stehen in keinem Schritt; eine Zeile führt zu ihnen (nur mit N > 0).
+            if counts.withoutAnalysis > 0, let onWithoutAnalysis {
+                TextButton(T("flow.withoutAnalysis", counts.withoutAnalysis), systemImage: "exclamationmark.circle") {
+                    onWithoutAnalysis()
+                }
             }
             // WW-0241: Alles erledigt: der nächste Schritt ist die nächste Sache (vorher stand dort kein Knopf).
             if current == nil {

@@ -1371,3 +1371,8 @@
 "boerse.assist.lead.noPhoto" = "This item has no photo. The first tap copies a field and opens %@; choose photos there yourself. Then come back to Wiederwert: the next field is ready.";
 "prefs.reverted" = "Reset: same as for all marketplaces again";
 "handover.queue.finished" = "Handing over done";
+/* WW-0246: items without evaluation */
+"flow.withoutAnalysis" = "Without evaluation: %d";
+"withoutAnalysis.title" = "Without evaluation";
+"withoutAnalysis.lead" = "These items have no usable evaluation, so they are in no step. Open an item to look at it or delete it, or photograph it again.";
+"withoutAnalysis.scan" = "Photograph again";

@@ -1371,3 +1371,8 @@
 "boerse.assist.lead.noPhoto" = "Zu dieser Sache gibt es kein Foto. Der erste Tipper kopiert ein Feld und öffnet %@; Fotos wählst du dort selbst aus. Dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
 "prefs.reverted" = "Zurückgesetzt: gilt wieder wie für alle Börsen";
 "handover.queue.finished" = "Übergeben fertig";
+/* WW-0246: Sachen ohne Auswertung */
+"flow.withoutAnalysis" = "Ohne Auswertung: %d";
+"withoutAnalysis.title" = "Ohne Auswertung";
+"withoutAnalysis.lead" = "Für diese Sachen gibt es keine brauchbare Auswertung, darum stehen sie in keinem Schritt. Öffne eine Sache, um sie anzusehen oder zu löschen, oder fotografiere sie neu.";
+"withoutAnalysis.scan" = "Neu fotografieren";

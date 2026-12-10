@@ -141,6 +141,20 @@ extension ClosetItem {
 
     func listing(on id: Boerse.ID) -> BoerseListing? { listings.first { $0.boerse == id } }
 
+    /// WW-0247 (Altdaten vor WW-0240): Vorbereitete Anzeigen ohne Anzeige je Börse bekommen eine leere, damit sie in
+    /// „Anzeigen prüfen“ stehen und gezählt werden. Löscht nichts; ein zweiter Aufruf ändert nichts. Gibt die Zahl zurück.
+    @discardableResult
+    func repairMissingDrafts() -> Int {
+        var list = listings
+        var repaired = 0
+        for index in list.indices where list[index].status == .prepared && list[index].draft == nil {
+            list[index].draft = BoerseDraft()
+            repaired += 1
+        }
+        if repaired > 0 { listings = list }
+        return repaired
+    }
+
     /// WW-0233: Verkauf zurückgenommen: Börsen, die nach dem Verkauf als „dort gelöscht“ vermerkt wurden und eine Anzeige je
     /// Börse haben, sind wieder „vorbereitet“ (neu übergeben); sonst stünde dort weiter „gelöscht“, als wäre die Sache verkauft.
     /// Nimmt sie auch aus der Löschliste des Verkaufsblatts.
