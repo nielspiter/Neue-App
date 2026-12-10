@@ -269,4 +269,6 @@
 - 10.12.2026 07:24 UTC: Lauf F+G+H 48494747809 rot (eigener Fehler, Bündel H: privates var previewWatch machte Initialisierer privat; Bau schlug fehl). Behoben in ce815123e, kein Neustart ohne Go. Lehre: Nachbesserungen nach der Prüfung gegen alle Aufrufer lesen, auch kleine.
 - 10.12.2026 07:26 UTC: Zweiter Lauf F+G+H 48495604503 gestartet 07:26 UTC auf ce815123e nach gezielter Prüfung ohne Befund. I geprüft, ohne Befund.
 - 2026-12-10 07:35 UTC Zugang 1 (Koordination): Kern Profil-Reihenfolge grün (48495155515), PR 604 eingefädelt (e4wcma c6e91b8b). Wiederwert F+G+H: erster Lauf rot (eigener Baufehler, behoben), zweiter läuft (48495604503); I wartet. Lehren 10.12. eingetragen. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
+- 10.12.2026 07:34 UTC: Bündel J (WW-0248, Reihenfolge im Profil) gebaut (4ace13937), Vorprüfung läuft. Lauf F+G+H 48495604503 läuft.
+- 10.12.2026 07:48 UTC: F+G+H grün (Lauf 48495604503), PR 605. Rundgang 17,1 s / 3,9 s. Messhilfe: keine Kontrast-Stelle an der unteren Leiste; eBay-Befund nicht mehr da, „ohne Element“ bei xxl bleibt. I und J geprüft, warten.
 - 2026-12-10 07:52 UTC Zugang 1 (Koordination): Wiederwert F+G+H grün (48495604503), PR 605 eingefädelt (e4wcma 6c384504); Go für einen Lauf I+J; danach Text-Runde. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
