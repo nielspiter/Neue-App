@@ -221,3 +221,10 @@ Braucht das Ja des Inhabers:
 - Zweite Sperre für Test-Seiten: `TestFeatures.inThisBuild` (an); vor einer Einreichung auf aus stellen, steht in `Apps/GainPlate/STORE.md` unter „Offen vor dem Einreichen“.
 - Nächster Schritt: Platz 1 der Bildschirme Startseite, Mahlzeiten, Profil (mit Kern-Commit fd2130c1) und Fortschritt als eigene Vorschau-Punkte, ab Werk aus, damit der Inhaber am Gerät vergleichen kann.
 - In der TestFlight-Fassung von 22:19 UTC (Lauf 48416879764) ist davon noch nichts; die nächste Fassung kommt mit dem Tageslauf des Sammelzweigs.
+
+### Vierter Beweislauf, Einfädeln und TestFlight (10.12., 00:27 UTC)
+
+- Lauf 48437832710 auf `claude/gp-0321-vorschau`, Kopf a7e44ab3 (GP-0321 bis GP-0324 plus Kern-Commit `CoreSettingsLayout`, fd2130c1 unverändert): grün im ersten Versuch. Doppellauf 48439644089 (PR-Ereignis) vom Strang sofort abgebrochen. PR 591 eingefädelt, rszyxa = d0ea14bc (Inhalt gleich Lauf-Kopf, geprüft).
+- Kern-Tests waren in diesem Lauf übersprungen (App-Zweig baut nur die eigene App). Der Kern-Quelltext ist über den GainPlate-Bau übersetzt; `CoreSettingsLayoutTests` ist auf dem Mac noch nicht gelaufen. Von der Koordination gegen den Quelltext gelesen (vier Fälle, stimmig). Mac-Beweis offen bis zum nächsten Kern-Lauf.
+- Ab Werk sichtbar: nichts Neues. In Test-Fassungen auf der Seite „Vorschau“ neu: Abschnitt „Platz 1 der Auswahl“ mit Startseite (Kapsel „Noch x kcal“, „Sollbereich ändern“, Serie neben dem Datum), Mahlzeiten (Balken je Mahlzeit), Profil (neue Reihenfolge mit vier Gruppen), Fortschritt (Gewichtsstrecke); beim Aussehen „Tiefgrün und Salbei“ zusätzlich Gewichtskurve als Fläche und Energie-Leisten.
+- Der Inhaber schrieb um etwa 00:20 UTC „lade die version in testdrive bitte“ (verstanden als TestFlight). TestFlight-Lauf 48439781847 (App GainPlate) direkt auf rszyxa d0ea14bc gestartet, steht hinter dem Wiederwert-Lauf 48438312753 an. Der Sammelzweig hebc7k ist dafür nicht angefasst worden (Stand dort weiter 310f9c77 mit rszyxa 67eb1f8e). Kein Einreichen zur Prüfung.
