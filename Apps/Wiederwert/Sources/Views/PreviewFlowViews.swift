@@ -462,7 +462,7 @@ struct HandOverQueueSheet: View {
                                 Text(progress).textRole(.note).foregroundStyle(Color.quietText)
                                 Button {
                                     if let next = AdQueue.next(after: position, total: queue.count) { position = next } else {
-                                        Announce.sayAfterTransition(T("handover.queue.finished"))  // WW-0244
+                                        Announce.sayAfterTransition(AdQueue.handOverEnd(queue: queue, items: items))  // WW-0244/0254
                                         dismiss()
                                     }
                                 } label: {

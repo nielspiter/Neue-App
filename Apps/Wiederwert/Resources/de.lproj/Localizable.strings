@@ -450,7 +450,7 @@
 "photoStack.undo" = "Rückgängig";
 "photoStack.restored" = "Die Sache ist wieder in der Liste.";
 /* WW-0139 */
-"photoStack.full" = "Die Liste ist voll. Nicht mehr hineingepasst: %d (die zuletzt sortierten Sachen). Werte erst einige aus und wähle dann die übrigen Fotos.";
+"photoStack.full" = "Die Liste ist voll. Nicht mehr hineingepasst: %d (zuletzt sortiert). Werte erst einige aus und wähle dann die übrigen Fotos.";
 /* WW-0150 */
 "photoStack.fullNow" = "Die Liste ist voll (höchstens %1$d Sachen oder %2$d Fotos). Werte erst einige aus, dann kannst du weitere Fotos wählen.";
 /* WW-0124 */
@@ -1361,7 +1361,7 @@
 "photoStack.seq.finished" = "Fertig. Ausgewertet: %d";
 "photoStack.seq.stopped" = "Die Reihe hat angehalten: Die letzte Sache wurde nicht ausgewertet (z. B. kein Netz oder abgebrochen). Noch in der Liste: %d";
 "photoStack.seq.cap" = "Die Reihe hat angehalten: Für heute ist die Grenze erreicht. Noch in der Liste: %d";
-"photoStack.all.left" = "Heute noch möglich: %d. Danach hält die Reihe an, der Rest bleibt in der Liste.";
+"photoStack.all.left" = "Noch möglich: %d. Danach hält die Reihe an, der Rest bleibt in der Liste.";
 /* WW-0240–0242: nächste Schritte auf leeren und fertigen Seiten */
 "ads.queue.handOverCount" = "Geprüfte Anzeigen übergeben (%d)";
 "ads.queue.noneChecked" = "In dieser Runde wurde keine Anzeige bestätigt. Übergeben geht erst nach dem Prüfen.";
@@ -1399,3 +1399,9 @@
 "howto.honest" = "Wiederwert stellt nichts selbst bei einer Börse ein und sieht nicht, was dort passiert. Was du bei der Börse tust, trägst du bei der Sache ein.";
 /* WW-0251: ein Eintrag „Deine Börsen“ */
 "profile.boersen.choose" = "Börsen wählen und gemeinsame Angaben";
+/* WW-0252–0254: erste fünf Minuten */
+"photoStack.seq.free" = "Die Reihe hat angehalten: Die freien Auswertungen sind aufgebraucht. Noch in der Liste: %d";
+"handover.queue.finishedNone" = "Nichts übergeben. Die Anzeigen warten weiter.";
+"handover.queue.finishedSome" = "Übergeben: %1$d von %2$d";
+"result.putAway.done" = "Abgelegt.";
+"assign.done" = "Anzeigen vorbereitet: %d";

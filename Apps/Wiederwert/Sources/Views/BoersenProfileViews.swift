@@ -5,7 +5,11 @@ import PhotoCore
 /// Ehrlicher Zustand aus `BoerseProfileRows` („Verbunden“ nur bei echter eBay-Verbindung, sonst „Übergabe von Hand“);
 /// Tipp führt zu den festen Angaben dieser Börse (`BoersePrefsView`).
 struct BoersenProfileSection: View {
+    /// WW-0254: nach „Börsen wählen“ sofort die neue Liste (ohne eigene Angabe zeichnete SwiftUI den Abschnitt nicht neu).
+    @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
+
     var body: some View {
+        let _ = chosenRaw
         let state = EbayConnect.state(config: EbayConnect.Config.fromBundle(), token: EbayTokenStore().load(),
                                       exchangeAvailable: EbayProxyExchange().isAvailable, now: .now)
         Section {

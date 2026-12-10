@@ -1,0 +1,58 @@
+import XCTest
+@testable import Wiederwert
+
+/// WW-0252–0254 (erste fünf Minuten, Koordination 10.12. 08:24): Börsen aus dem Fragebogen, Mediathek aus der Kamera,
+/// ehrliches „geschafft“. Alles nur im neuen Ablauf.
+final class WW0252FirstMinutesTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_796_644_800)
+
+    func testBoersenAusDemFragebogen() {
+        XCTAssertEqual(BoerseSetup.fresh(country: .de, answered: ["vinted"]).chosen, [.vinted])
+        XCTAssertEqual(BoerseSetup.fresh(country: .de, answered: ["none"]).chosen, BoerseSetup.fresh(country: .de).chosen,
+                       "„keine“: Vorauswahl des Landes")
+        XCTAssertEqual(BoerseSetup.fresh(country: .de, answered: []).chosen, [.kleinanzeigen, .vinted, .ebay], "übersprungen")
+        XCTAssertEqual(BoerseSetup.fresh(country: .at, answered: ["kleinanzeigen", "vinted"]).chosen, [.vinted],
+                       "nur Börsen des Landes")
+        XCTAssertEqual(BoerseSetup.fresh(country: .ch, answered: ["kleinanzeigen"]).chosen, BoerseSetup.fresh(country: .ch).chosen)
+        let name = "WW0252-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        XCTAssertEqual(BoerseSetup.answeredMarkets(defaults: defaults, newFlow: false), [], "ab Werk unverändert")
+    }
+
+    private func item() throws -> ClosetItem {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
+        return ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+    }
+
+    func testUebergebenNurWennWirklichUebergeben() throws {
+        let a = try item(), b = try item()
+        a.setDraft(BoerseDraft(), on: .vinted, now: now)
+        b.setDraft(BoerseDraft(), on: .vinted, now: now)
+        let queue = [BoardCell(itemID: a.id, boerse: .vinted), BoardCell(itemID: b.id, boerse: .vinted)]
+        XCTAssertEqual(AdQueue.handOverEnd(queue: queue, items: [a, b]), T("handover.queue.finishedNone"))
+        a.recordHandedOver(.vinted, now: now)
+        XCTAssertEqual(AdQueue.handOverEnd(queue: queue, items: [a, b]), T("handover.queue.finishedSome", 1, 2))
+        b.recordHandedOver(.vinted, now: now)
+        XCTAssertEqual(AdQueue.handOverEnd(queue: queue, items: [a, b]), T("handover.queue.finished"))
+    }
+
+    func testTexteUndQuelltext() throws {
+        XCTAssertNotEqual(PhotoSequence.End.freeUsed(remaining: 2).text, PhotoSequence.End.stopped(remaining: 2).text,
+                          "an der Gratis-Grenze der echte Grund")
+        for key in ["photoStack.seq.free", "handover.queue.finishedNone", "handover.queue.finishedSome", "result.putAway.done",
+                    "assign.done"] {
+            XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
+        }
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        guard let root = try? String(contentsOf: app.appendingPathComponent("Sources/Views/RootView.swift"), encoding: .utf8),
+              let result = try? String(contentsOf: app.appendingPathComponent("Sources/Views/ItemResultView.swift"), encoding: .utf8)
+        else { throw XCTSkip("Quelltext nicht lesbar") }
+        XCTAssertTrue(root.contains("guard NewFlow.isOn, scanPreset.isEmpty else { return base }"), "Mediathek nur im neuen Ablauf")
+        XCTAssertTrue(root.contains("if pendingCap == nil, !photoStack.isEmpty || sequenceEnd != nil {"), "Ende der Reihe sichtbar")
+        XCTAssertTrue(root.contains(": core.gate.freeScansLeft + core.gate.paidScansLeft"), "auch ohne Abo vorher sagen")
+        XCTAssertEqual(result.components(separatedBy: "if NewFlow.isOn { Announce.sayAfterTransition(T(\"result.putAway.done\")) }")
+            .count - 1, 2, "„Abgelegt“ an beiden Ablegen-Knöpfen, nur im neuen Ablauf")
+    }
+}

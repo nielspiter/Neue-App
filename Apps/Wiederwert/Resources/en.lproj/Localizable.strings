@@ -1219,7 +1219,7 @@
 "profile.boerse.off" = "Off";
 "flow.title" = "What comes next";
 "flow.progress" = "Step %1$d of %2$d";
-"flow.done" = "All handed over. Sold? Mark it on the item; Wiederwert can’t see it by itself.";
+"flow.done" = "All handed over. Sold? Mark it on the item; Wiederwert can't see it by itself.";
 "flow.numbers.source" = "Numbers and values from your own entries";
 "flow.stand.prepared" = "Prepared";
 "flow.stand.handedOver" = "Handed over";
@@ -1361,7 +1361,7 @@
 "photoStack.seq.finished" = "Done. Analysed: %d";
 "photoStack.seq.stopped" = "The sequence stopped: the last item was not evaluated (e.g. no network or cancelled). Still in the list: %d";
 "photoStack.seq.cap" = "The sequence stopped: today's limit has been reached. Still in the list: %d";
-"photoStack.all.left" = "Left for today: %d. After that the sequence stops and the rest stays in the list.";
+"photoStack.all.left" = "Still possible: %d. After that the sequence stops and the rest stays in the list.";
 /* WW-0240–0242: next steps on empty and finished pages */
 "ads.queue.handOverCount" = "Hand over checked listings (%d)";
 "ads.queue.noneChecked" = "No listing was confirmed in this round. Handing over works only after checking.";
@@ -1396,6 +1396,12 @@
 "flow.step.check.explain" = "Look at the title, text and price for each marketplace and confirm them.";
 "flow.step.handOver.explain" = "You post the listing yourself: Wiederwert copies the fields and opens the marketplace.";
 "howto.title" = "How Wiederwert works";
-"howto.honest" = "Wiederwert doesn’t post anything on a marketplace itself and can’t see what happens there. What you do on the marketplace, you note on the item.";
+"howto.honest" = "Wiederwert doesn't post anything on a marketplace itself and can't see what happens there. What you do on the marketplace, you note on the item.";
 /* WW-0251: one entry “Your marketplaces” */
 "profile.boersen.choose" = "Choose marketplaces and shared details";
+/* WW-0252–0254: first five minutes */
+"photoStack.seq.free" = "The sequence stopped: the free analyses are used up. Still in the list: %d";
+"handover.queue.finishedNone" = "Nothing handed over. The listings are still waiting.";
+"handover.queue.finishedSome" = "Handed over: %1$d of %2$d";
+"result.putAway.done" = "Put away.";
+"assign.done" = "Listings prepared: %d";

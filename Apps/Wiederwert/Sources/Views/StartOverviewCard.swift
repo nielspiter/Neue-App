@@ -196,8 +196,9 @@ struct AssignmentSheet: View {
                     let nothingNew = plan.adCount == 0
                     Button {
                         if !nothingNew {
-                            plan.confirm(on: items, now: .now)
+                            let created = plan.confirm(on: items, now: .now)
                             try? context.save()
+                            Announce.sayAfterTransition(T("assign.done", created))  // WW-0254: „geschafft“ hörbar
                         }
                         dismiss()
                     } label: {

@@ -188,6 +188,7 @@ struct ItemResultView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             saveOnly()
+                            if NewFlow.isOn { Announce.sayAfterTransition(T("result.putAway.done")) }  // WW-0254
                             (onPutAway ?? onRetake)()
                         } label: {
                             Label(T(ResultHead.putAwayShortKey), systemImage: "tray.and.arrow.down")
@@ -702,6 +703,7 @@ struct ItemResultView: View {
         if !handedOver {
             Button {
                 saveOnly()
+                if NewFlow.isOn { Announce.sayAfterTransition(T("result.putAway.done")) }  // WW-0254
                 (onPutAway ?? onRetake)()
             } label: {
                 Label(T("result.next"), systemImage: "camera")

@@ -33,12 +33,15 @@ struct PhotoSequence: Equatable {
         case stopped(remaining: Int)
         /// Grenze für heute erreicht; `remaining` bleiben in der Liste.
         case capReached(remaining: Int)
+        /// WW-0254: Die freien Auswertungen sind aufgebraucht (Bezahlseite geschlossen); `remaining` bleiben in der Liste.
+        case freeUsed(remaining: Int)
 
         var text: String {
             switch self {
             case .finished(let total): return T("photoStack.seq.finished", total)
             case .stopped(let remaining): return T("photoStack.seq.stopped", remaining)
             case .capReached(let remaining): return T("photoStack.seq.cap", remaining)
+            case .freeUsed(let remaining): return T("photoStack.seq.free", remaining)
             }
         }
     }

@@ -33,6 +33,18 @@ enum AdQueue {
         return { item, id in item.adIsChecked(boerse: Boerse.find(id), setup: setup, showPrice: showPrice) }
     }
 
+    /// WW-0254: Satz am Ende des Durchlaufs „Übergeben“, nur so viel „geschafft“, wie wirklich übergeben wurde
+    /// (eine Anzeige zählt, sobald sie nicht mehr „vorbereitet“ ist).
+    static func handOverEnd(queue: [BoardCell], items: [ClosetItem]) -> String {
+        let done = queue.filter { cell in
+            guard let item = items.first(where: { $0.id == cell.itemID }), let listing = item.listing(on: cell.boerse) else { return false }
+            return listing.status != .prepared && listing.status != .removed
+        }.count
+        if done == 0 { return T("handover.queue.finishedNone") }
+        if done == queue.count { return T("handover.queue.finished") }
+        return T("handover.queue.finishedSome", done, queue.count)
+    }
+
     /// Nach einem Schritt: nächste Stelle oder `nil` am Ende.
     static func next(after position: Int, total: Int) -> Int? { position + 1 < total ? position + 1 : nil }
 }
