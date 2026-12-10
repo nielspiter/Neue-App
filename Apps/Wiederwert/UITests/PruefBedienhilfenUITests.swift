@@ -128,7 +128,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
             if profileTab.waitForExistence(timeout: 10) { profileTab.tap() } else { try tap("Profil") }
             XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 10), "Profil nicht offen")
             try audit("Profil-Börsen", look)
-            try contrastAfterSwipe("Profil-Börsen", look)
+            contrastAfterSwipe("Profil-Börsen", look)
             try tap("Kleinanzeigen")
             XCTAssertTrue(app.navigationBars["Kleinanzeigen"].waitForExistence(timeout: 10), "Börsen-Seite nicht offen")
             try audit("Börsen-Angaben", look)
@@ -181,17 +181,22 @@ final class PruefBedienhilfenUITests: XCTestCase {
     }
 
     /// Messhilfe: einmal hochwischen und nur den Kontrast neu prüfen. Liest und protokolliert, lässt den Test nie scheitern.
-    private func contrastAfterSwipe(_ screen: String, _ look: Look) throws {
+    private func contrastAfterSwipe(_ screen: String, _ look: Look) {
         app.swipeUp()
         Thread.sleep(forTimeInterval: 2.0)
         var count = 0
-        try app.performAccessibilityAudit(for: [.contrast]) { issue in
-            count += 1
-            if Self.contrastFrames.count < 6 {
-                let note = issue.element.flatMap { try? $0.snapshot() }.map { self.frameNote($0) } ?? "ohne Element"
-                Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): " + note)
+        do {
+            try app.performAccessibilityAudit(for: [.contrast]) { issue in
+                count += 1
+                if Self.contrastFrames.count < 6 {
+                    let note = issue.element.flatMap { try? $0.snapshot() }.map { self.frameNote($0) } ?? "ohne Element"
+                    Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): " + note)
+                }
+                return true  // nur protokollieren
             }
-            return true  // nur protokollieren
+        } catch {
+            Self.contrastFrames.append("\(screen) nach Hochwischen: Prüfung nicht gelaufen (\(error))")
+            count = -1
         }
         if count == 0 { Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): kein Kontrastbefund") }
         app.swipeDown()  // zurück, damit der nächste Schritt die Seite wie vorher findet
@@ -222,7 +227,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
             }
             // Messhilfe Kontrast „Deine Börsen“ (Wiederwert-Strang 10.12.): Lage des gemeldeten Elements zum Fenster, um zu sehen,
             // ob es an der eigenen unteren Leiste (Kamera-Kreis) liegt. Nur Protokoll, ändert keine Prüfung.
-            if issue.auditType == .contrast, let el = issue.element, Self.contrastFrames.count < 4,
+            // Nur „Deine Börsen“: sonst füllen die früheren Prüfungen (Dunkel, Größte Schrift, Hell) die Plätze.
+            if issue.auditType == .contrast, screen == "Profil-Börsen", let el = issue.element, Self.contrastFrames.count < 3,
                let snap = try? el.snapshot() {
                 Self.contrastFrames.append("\(screen), \(look.rawValue): " + self.frameNote(snap))
             }

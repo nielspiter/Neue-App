@@ -343,7 +343,7 @@ struct RootView: View {
         }
         // WW-0237: In der Folge endet sie mit „Grenze erreicht“ (beim letzten Teil mit „Fertig“). Gezeigt wird die
         // Grenze erst, wenn die Kamera zu ist, und die Liste öffnet dann nicht (ein Blatt-Zustand, `showPendingCap`).
-        if photoSequence != nil, !photoStack.isEmpty { sequenceEnd = .capReached(remaining: photoStack.count) }
+        if photoSequence != nil, !scanPreset.isEmpty, !photoStack.isEmpty { sequenceEnd = .capReached(remaining: photoStack.count) }
         pendingCap = start
         close()
     }
