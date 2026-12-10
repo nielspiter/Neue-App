@@ -3,6 +3,16 @@ import XCTest
 
 /// WW-0116: Kategorie je Börse. Eigener Pfad zuerst; sonst Vorschlag der KI, gekennzeichnet, nie still übernommen.
 final class WW0116CategorySuggestionTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        PlatformCategory.checkedForTests = true  // WW-0273: Pfad-Regeln wie nach der Prüfung
+    }
+
+    override func tearDown() {
+        PlatformCategory.checkedForTests = false
+        super.tearDown()
+    }
+
     private func demo() throws -> ResaleAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
         return try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))

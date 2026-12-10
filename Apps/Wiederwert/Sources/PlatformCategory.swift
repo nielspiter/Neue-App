@@ -326,6 +326,17 @@ enum PlatformCategory {
 
     /// Zeile für den Übergabetext („Kategorie: Damen > Kleidung > Jeans“). `nil` ohne Pfad: dann keine Zeile, nie geraten.
     static func listingLine(_ analysis: ResaleAnalysis, confirmed: Set<String>, platform: ListingPlatform) -> String? {
-        path(analysis, confirmed: confirmed, platform: platform).map { T("listing.f.category", $0) }
+        guard showsPaths else { return nil }  // WW-0273
+        return path(analysis, confirmed: confirmed, platform: platform).map { T("listing.f.category", $0) }
     }
+
+    // MARK: Freigabe der Pfade (WW-0273)
+
+    /// WW-0273 (Koordination 10.12.): Die Pfade sind ungeprüft (siehe Zuordnungstabelle). Bis URL und Datum der echten
+    /// Prüfung oben eingetragen sind, steht kein Kategorie-Vorschlag im Übergabetext und keiner als eigener Pfad im
+    /// Einstell-Assistenten, auch nach der Freigabe der neuen Oberfläche. Erst mit eingetragener Prüfung auf `true` setzen.
+    static let pathsChecked = false
+    /// Nur für Tests der Pfad-Regeln: Pfade wie geprüft behandeln (Tests setzen es in `setUp` und in `tearDown` zurück).
+    static var checkedForTests = false
+    static var showsPaths: Bool { pathsChecked || checkedForTests }
 }

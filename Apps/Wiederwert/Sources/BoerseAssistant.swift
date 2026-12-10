@@ -285,7 +285,8 @@ enum BoerseCategory {
     static func path(_ analysis: ResaleAnalysis, confirmed: Set<String>, platform: ListingPlatform?,
                      surfaceOn: Bool) -> (path: String, fromAI: Bool)? {
         guard let platform else { return nil }
-        if let own = PlatformCategory.path(analysis, confirmed: confirmed, platform: platform) { return (own, false) }
+        // WW-0273: eigener Pfad erst, wenn die Pfade geprüft sind (`PlatformCategory.showsPaths`).
+        if PlatformCategory.showsPaths, let own = PlatformCategory.path(analysis, confirmed: confirmed, platform: platform) { return (own, false) }
         // Wo Wiederwert einen eigenen Pfad kennt (Kleinanzeigen, Vinted), heißt „kein Pfad“ bewusst „bitte wählen“ (WW-0011).
         guard surfaceOn, !PlatformCategory.supports(platform), let suggestion = ListingVariants.variant(of: analysis, for: platform)?.category?
             .trimmingCharacters(in: .whitespacesAndNewlines), !suggestion.isEmpty else { return nil }

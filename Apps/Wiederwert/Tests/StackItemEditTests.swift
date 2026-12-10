@@ -4,6 +4,16 @@ import PhotoCore
 
 /// WW-0041: Teil aus dem Stapel nachträglich ändern (Titel, Preisart; Preis und Kategorie gab es schon), ohne neue Auswertung.
 final class StackItemEditTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        PlatformCategory.checkedForTests = true  // WW-0273: Pfad-Regeln wie nach der Prüfung
+    }
+
+    override func tearDown() {
+        PlatformCategory.checkedForTests = false
+        super.tearDown()
+    }
+
     private func demo() throws -> ResaleAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
         return try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))

@@ -5,6 +5,16 @@ import PhotoCore
 /// Paket WW-0011: Kategoriepfad je Teil für Kleinanzeigen und Vinted (nahe Fassung, hinter `NewSurface`).
 /// Zuordnung aus `item.category` und `item.audience`; unbekannt heißt „bitte wählen“, nie geraten.
 final class PlatformCategoryTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        PlatformCategory.checkedForTests = true  // WW-0273: Pfad-Regeln wie nach der Prüfung
+    }
+
+    override func tearDown() {
+        PlatformCategory.checkedForTests = false
+        super.tearDown()
+    }
+
     private func demo() throws -> ResaleAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
         return try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
