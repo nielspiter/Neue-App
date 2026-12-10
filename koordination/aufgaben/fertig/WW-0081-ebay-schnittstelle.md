@@ -13,3 +13,13 @@
 Angelegt von Zugang 1 am 07.12.2026 17:01 UTC. Eigener Zweig `claude/zugang2-ww-0081`, PR nach `claude/project-thread-e4wcma`.
 
 **Nachtrag 7.12. ~23:35 UTC (Konto 1 Dauerlauf Wiederwert):** Vorarbeit ohne Oberfläche und ohne Vermittler als WW-0093 abgespalten (Anfragen bauen, Zustands-Tabelle, Ablauf mit Attrappe). WW-0081 nutzt sie.
+
+## Vormerker vor dem Einschalten der eBay-Verbindung (10.12.2026, WW-0250, Koordination 08:24)
+
+Diese Texte stimmen nur, solange die eBay-Verbindung aus ist, und müssen beim Einschalten angepasst oder an einen Schalter
+gebunden werden:
+- `howto.honest` („Wiederwert stellt nichts selbst bei einer Börse ein …“)
+- `flow.step.handOver.explain` („Du stellst die Anzeige selbst ein …“)
+- `profile.independent` und `profile.boerse.manual.note`, gegenlesen
+Außerdem: `BoerseSafety.connectingAvailable` ist der Schalter für die Seite „Verbinden mit Börsen“ (WW-0249). Er gilt für das
+Fenster in der App (WW-0083), nicht für eBay.

@@ -11,3 +11,13 @@
 | Ergebnis | PR 349 (https://github.com/nielspiter/Neue-App/pull/349), Zweig claude/konto1-ww-0100, Opus. Lauf 47976418555 grün, 624 Tests (`EbayPublisherTests` mit Attrappen). Echtbetrieb ungeprüft bis eBay-Schlüssel/Sandbox; ohne Schlüssel unsichtbar. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~01:25 UTC (vereinbart mit dem Koordinator).
+
+## Vormerker vor dem Einschalten der eBay-Verbindung (10.12.2026, WW-0250, Koordination 08:24)
+
+Diese Texte stimmen nur, solange die eBay-Verbindung aus ist, und müssen beim Einschalten angepasst oder an einen Schalter
+gebunden werden:
+- `howto.honest` („Wiederwert stellt nichts selbst bei einer Börse ein …“)
+- `flow.step.handOver.explain` („Du stellst die Anzeige selbst ein …“)
+- `profile.independent` und `profile.boerse.manual.note`, gegenlesen
+Außerdem: `BoerseSafety.connectingAvailable` ist der Schalter für die Seite „Verbinden mit Börsen“ (WW-0249). Er gilt für das
+Fenster in der App (WW-0083), nicht für eBay.
