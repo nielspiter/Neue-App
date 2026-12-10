@@ -16,7 +16,8 @@ final class WW0211PreviewPageTests: XCTestCase {
     }
 
     func testPunkteAbWerkAusUndBenannt() {
-        XCTAssertEqual(PreviewPage.items.map(\.defaultsKey), [NewFlow.defaultsKey])
+        XCTAssertEqual(PreviewPage.items.first?.defaultsKey, NewFlow.defaultsKey)
+        XCTAssertEqual(Set(PreviewPage.items.map(\.defaultsKey)).count, PreviewPage.items.count, "keine doppelten Schlüssel")
         for item in PreviewPage.items {
             XCTAssertNotEqual(T(item.titleKey), item.titleKey)
             XCTAssertNotEqual(T(item.noteKey), item.noteKey)

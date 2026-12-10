@@ -23,6 +23,8 @@ struct StackView: View {
     /// WW-0210: gewählte, noch nicht ausgewertete Fotos aus „Fotos sortieren“ (für die Schrittliste der Startseite).
     var pendingPhotos = 0
     @State private var showAssignment = false
+    /// WW-0212 (Vorschau „Anzeige je Börse“): Liste der vorbereiteten Anzeigen.
+    @State private var showAdReview = false
 
     init(onScan: @escaping () -> Void, failureNotice: QuietNotice? = nil,
          onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onPhotoStack: (() -> Void)? = nil,
@@ -109,7 +111,8 @@ struct StackView: View {
         case .photos: onScan()
         case .collect: if let onPhotoStack { onPhotoStack() } else { onScan() }
         case .assign: showAssignment = true
-        case .check, .handOver: showBoard = true
+        case .check: if PreviewFlag.ads.isOn { showAdReview = true } else { showBoard = true }
+        case .handOver: showBoard = true
         }
     }
 
@@ -205,6 +208,10 @@ struct StackView: View {
             // WW-0210: Zuordnung „Welche Sache auf welche Börse?“ (nur mit `NewFlow`).
             .sheet(isPresented: $showAssignment) {
                 AssignmentSheet(items: BoerseBoard.eligible(items), boersen: BoerseSetup.load().chosen)
+            }
+            // WW-0212: „Anzeige je Börse prüfen und ändern“ (nur Vorschau).
+            .sheet(isPresented: $showAdReview) {
+                AdReviewListSheet(items: items)
             }
             // WW-0092: „Alle prüfen“.
             .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
@@ -664,6 +671,8 @@ struct StackItemView: View {
                 }
                 // WW-0088: Fotos des Teils, mit Galerie-Mehrfachwahl bis 10.
                 if NewSurface.isOn { ItemPhotosCard(item: item) }
+                // WW-0212: „Nach dem Übergeben“ je Börse (nur Vorschau).
+                if PreviewFlag.after.isOn { AfterEditCard(item: item) }
                 if NewSurface.isOn, let shareNotice {
                     QuietNoticeCard(notice: shareNotice, surfaced: true) { action in
                         if action == .openSettings { ShareFailure.openSettings() } else { self.shareNotice = nil }

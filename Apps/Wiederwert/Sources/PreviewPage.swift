@@ -21,6 +21,9 @@ enum PreviewPage {
     /// Punkte der Vorschau; weitere kommen dazu, sobald ihre Ansichten stehen.
     static let items: [Item] = [
         Item(id: "newFlow", defaultsKey: NewFlow.defaultsKey, titleKey: "labs.newFlow", noteKey: "labs.newFlow.note"),
+        Item(id: "ads", defaultsKey: PreviewFlag.ads.rawValue, titleKey: "labs.ads", noteKey: "labs.ads.note"),
+        Item(id: "after", defaultsKey: PreviewFlag.after.rawValue, titleKey: "labs.after", noteKey: "labs.after.note"),
+        Item(id: "earnings", defaultsKey: PreviewFlag.earnings.rawValue, titleKey: "labs.earnings", noteKey: "labs.earnings.note"),
     ]
 
     static var isAvailable: Bool { isAvailable(receipt: Bundle.main.appStoreReceiptURL) }
@@ -33,4 +36,19 @@ enum PreviewPage {
         return receipt?.lastPathComponent == "sandboxReceipt"
         #endif
     }
+}
+
+/// WW-0212: weitere Vorschau-Punkte (ab Werk aus, nur mit der neuen Oberfläche). Eingeschaltet über die Seite „Vorschau“
+/// oder Startargument `-<Schlüssel> YES`.
+enum PreviewFlag: String, CaseIterable {
+    /// „Anzeige je Börse prüfen und ändern“.
+    case ads = "newAds"
+    /// „Nach dem Übergeben“ (Liste je Börse an der Sache).
+    case after = "newAfter"
+    /// „Einnahmen neu“ (Rechnung ohne Sparziel; der Ring bleibt).
+    case earnings = "newEarnings"
+
+    var isOn: Bool { enabled(defaults: .standard, surfaceOn: NewSurface.isOn) }
+
+    func enabled(defaults: UserDefaults, surfaceOn: Bool) -> Bool { surfaceOn && defaults.bool(forKey: rawValue) }
 }
