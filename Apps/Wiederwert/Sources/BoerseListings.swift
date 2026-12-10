@@ -146,7 +146,7 @@ extension ClosetItem {
     /// Nimmt sie auch aus der Löschliste des Verkaufsblatts.
     func reopenRemovedAfterUnsell(now: Date) {
         var list = listings
-        for listing in list where listing.status == .removed && listing.draft != nil {
+        for listing in list where listing.status == .removed && (listing.draft != nil || listing.handedOverValues != nil) {
             list = BoerseListings.setting(list, listing.boerse, status: .prepared, now: now)
             if let platform = ListingPlatform(rawValue: listing.boerse.rawValue),
                SoldElsewhere.platforms(removedPlatformsRaw).contains(platform) {

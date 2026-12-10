@@ -181,6 +181,7 @@ struct AdReviewView: View {
                         Button {
                             editText = step.value
                             editAll = false
+                            rememberAsDefault = true
                             editing = step.field
                         } label: {
                             Label(T("ads.edit"), systemImage: "pencil")
@@ -206,6 +207,7 @@ struct AdReviewView: View {
                             Button {
                                 editText = ""
                                 editAll = false
+                                rememberAsDefault = true
                                 editing = field
                             } label: {
                                 Label(T("ads.fill"), systemImage: "plus")
@@ -264,12 +266,15 @@ struct AdReviewView: View {
                             for target in [id] + others {
                                 // WW-0231: Postleitzahl als feste Angabe der Börse; der Vorschlag nimmt sie dann selbst auf
                                 // („Aus deinen festen Angaben“), ein eigener Wert in der Anzeige entfällt.
-                                if field == .location, rememberAsDefault {
+                                // Leere oder ziffernlose Eingabe löscht nie die feste Postleitzahl der Börse.
+                                if field == .location, rememberAsDefault, !BoerseSetup.cleanZip(editText).isEmpty {
                                     var prefs = BoersePreferences.load(for: target)
                                     prefs.zip = editText
                                     BoersePreferences.save(prefs, for: target)
                                 }
-                                let changed = BoerseDrafts.overriding(item.draft(on: target), field: field, value: editText,
+                                let value = field == .location && rememberAsDefault && !BoerseSetup.cleanZip(editText).isEmpty
+                                    ? BoerseSetup.cleanZip(editText) : editText
+                                let changed = BoerseDrafts.overriding(item.draft(on: target), field: field, value: value,
                                                                       proposal: proposal(target))
                                 item.setDraft(changed, on: target, now: .now)
                             }
@@ -303,6 +308,8 @@ struct AfterEditCard: View {
                                                         confirmed: item.confirmedFacts),
                                   draft: item.draft(on: id), boerse: Boerse.find(id))  // WW-0220: wie die Einstell-Hilfe
         }
+        // WW-0232: Ohne Anzeige bei einer Börse keine leere Karte.
+        if !rows.isEmpty {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("after.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)
             ForEach(rows) { row in
@@ -348,6 +355,7 @@ struct AfterEditCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+        }
     }
 
     /// WW-0228: Stände, bei denen nach einem Verkauf woanders noch eine Anzeige stehen kann.
