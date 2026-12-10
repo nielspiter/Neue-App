@@ -274,7 +274,7 @@ struct AfterEditCard: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
 
     var body: some View {
-        let rows = AfterEditList.rows(for: item, boersen: BoerseSetup.load().chosen) { id in
+        let rows = AfterEditList.rows(for: item, boersen: BoerseSetup.load().chosen, photos: item.photoFingerprint) { id in
             BoerseDrafts.applying(BoerseDrafts.proposal(for: item, boerse: Boerse.find(id), setup: BoerseSetup.load(),
                                                         preferences: BoersePreferences.load(for: id), showPrice: showPrice,
                                                         confirmed: item.confirmedFacts),

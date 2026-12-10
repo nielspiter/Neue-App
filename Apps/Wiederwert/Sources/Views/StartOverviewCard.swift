@@ -10,6 +10,8 @@ struct StartOverviewCard: View {
     let currency: String
     let showValues: Bool
     let onStep: (FlowStep) -> Void
+    /// WW-0223: „Aus der Mediathek wählen“ (Fotos sortieren) beim ersten Schritt, auch wenn noch nichts im Bestand ist.
+    var onLibrary: (() -> Void)? = nil
     @Environment(\.theme) private var theme
 
     private var current: FlowStep? { FlowSteps.current(counts) }
@@ -70,6 +72,9 @@ struct StartOverviewCard: View {
                     Text(StartNumbers.action(step)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
+                if step == .photos, let onLibrary {
+                    TextButton(T("flow.step.photos.library"), systemImage: "photo.on.rectangle") { onLibrary() }
+                }
             } else if step == .handOver, counts.toHandOver > 0, PreviewFlag.ads.isOn {
                 // WW-0218: Geprüfte Anzeigen lassen sich übergeben, auch wenn noch andere zu prüfen sind.
                 TextButton(StartNumbers.action(step), systemImage: "arrow.right") { onStep(step) }

@@ -1264,8 +1264,8 @@
 "prefs.negotiable.yes" = "Negotiable";
 "prefs.negotiable.no" = "Fixed price";
 "prefs.signature" = "Fixed sentence at the end";
-"prefs.shared.note" = "Currently the same as for all marketplaces. Once you save, these details apply only to this marketplace.";
-"prefs.custom.note" = "Own details for this marketplace only.";
+"prefs.shared.note" = "Currently the same as for all marketplaces. What you change and save here applies only to this marketplace; everything else keeps following the shared details.";
+"prefs.custom.note" = "Changed details apply only to this marketplace; the rest follow the shared details.";
 "prefs.save" = "Save";
 "prefs.saved" = "Saved";
 "prefs.revert" = "Same as for all marketplaces again";
@@ -1330,3 +1330,16 @@
 "ads.fill.a11y" = "Fill in %@";
 "ads.editAll" = "Apply to all marketplaces of this item";
 "assist.existing" = "Open your existing ad on %@ and change only these fields there. Do not create a new ad.";
+"flow.step.photos.library" = "Choose from library";
+"assist.photosChanged" = "Since you handed it over to %@, only the photos have changed. Replace them in your existing ad there; you find the new photos in the item.";
+/* WW-0226: evaluate all one after another (new flow) */
+"photoStack.all" = "Evaluate all one after another (%d)";
+"photoStack.all.confirm" = "%1$d items – %2$d evaluations";
+"photoStack.all.note" = "Each item is evaluated on its own and counts as usual. You can continue later at any time; what is not evaluated yet stays in the list.";
+"photoStack.all.start" = "Start";
+"photoStack.seq.progress" = "Next: item %1$d of %2$d";
+"photoStack.seq.next" = "Continue now";
+"photoStack.seq.later" = "Continue later";
+"assist.photosSwapped" = "Photos replaced";
+"assist.photosSwapped.done" = "Noted: the new photos are handed over.";
+"assist.photosToo" = "The photos are new too: replace them there as well.";

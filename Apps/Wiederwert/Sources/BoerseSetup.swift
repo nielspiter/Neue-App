@@ -98,7 +98,7 @@ struct BoerseSetup: Equatable {
     /// Die Versandart gehört zum Profil und bleibt wie bisher.
     static func reset(defaults: UserDefaults = .standard) {
         for key in [doneKey, chosenKey, zipKey, negotiableKey, PricePreference.key, handoversKey, handedItemsKey, BoerseDirect.lastKey,
-                    BoersePreferences.key] { defaults.removeObject(forKey: key) }
+                    BoersePreferences.key, BoersePreferences.ownKey] { defaults.removeObject(forKey: key) }
     }
 
     // MARK: Regeln
