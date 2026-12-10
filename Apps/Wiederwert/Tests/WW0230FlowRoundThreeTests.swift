@@ -37,7 +37,8 @@ final class WW0230FlowRoundThreeTests: XCTestCase {
               let sell = try? String(contentsOf: app.appendingPathComponent("Sources/Views/SellPlanView.swift"), encoding: .utf8)
         else { throw XCTSkip("Quelltext nicht lesbar") }
         XCTAssertTrue(views.contains("if editTargets.count > 1 {"), "„für alle Börsen“ auch im Durchlauf")
-        XCTAssertTrue(views.contains("if field == .location, rememberAsDefault {"))
+        XCTAssertTrue(views.contains("if field == .location, rememberAsDefault, !BoerseSetup.cleanZip(editText).isEmpty {"),
+                      "leere Eingabe löscht nie die feste PLZ")
         XCTAssertTrue(views.contains("AfterEditList.rows(for: item, boersen: [], photos: item.photoFingerprint)"),
                       "nur Börsen mit Anzeige")
         XCTAssertTrue(views.contains("if field == .price, showPrice, let orientation = Selling.orientationRangeText(of: item) {"))
