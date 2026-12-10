@@ -60,7 +60,9 @@ struct AdReviewView: View {
 
     var body: some View {
         let _ = tick
-        let id = selected ?? start.flatMap { boersen.contains($0) ? $0 : nil } ?? boersen.first ?? .kleinanzeigen
+        let available: [Boerse.ID] = boersen
+        let preset: Boerse.ID? = start.flatMap { (wanted: Boerse.ID) -> Boerse.ID? in available.contains(wanted) ? wanted : nil }
+        let id: Boerse.ID = selected ?? preset ?? available.first ?? Boerse.ID.kleinanzeigen
         let base = proposal(id)
         let draft = item.draft(on: id)
         let shown = BoerseDrafts.applying(base, draft: draft)
