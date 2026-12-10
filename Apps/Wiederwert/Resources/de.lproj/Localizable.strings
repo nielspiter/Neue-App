@@ -1406,3 +1406,5 @@
 "result.putAway.done" = "Abgelegt.";
 "assign.done" = "Anzeigen vorbereitet: %d";
 "camera.sortSeveral" = "Mehrere Fotos sortieren";
+/* WW-0256: Ehrlichkeit ab Werk */
+"sold.soldOn.suggested" = "Vorschlag – bitte prüfen, wo du verkauft hast.";

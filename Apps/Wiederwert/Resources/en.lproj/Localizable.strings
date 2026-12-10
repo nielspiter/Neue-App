@@ -1406,3 +1406,5 @@
 "result.putAway.done" = "Put away.";
 "assign.done" = "Listings prepared: %d";
 "camera.sortSeveral" = "Sort several photos";
+/* WW-0256: honesty by default */
+"sold.soldOn.suggested" = "Suggestion – please check where you sold it.";

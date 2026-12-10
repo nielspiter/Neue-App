@@ -741,6 +741,13 @@ extension Selling {
 
     /// WW-0256 (Ehrlichkeit, ab Werk): Die Erinnerung „hat noch keinen Käufer“ absagen, sobald sie nicht mehr stimmt
     /// (verkauft, gelöscht, nicht mehr online). Vorher kam sie auch nach dem Verkauf.
+    /// WW-0256: Betrag zum Bearbeiten, ohne Rundung (12,50 bleibt 12,50; ganze Beträge ohne Nachkommastellen).
+    static func editablePrice(_ value: Double, locale: Locale = .current) -> String {
+        if value == value.rounded() { return String(Int(value)) }
+        let text = String(format: "%.2f", value)
+        return (locale.decimalSeparator ?? ".") == "," ? text.replacingOccurrences(of: ".", with: ",") : text
+    }
+
     static func cancelStaleReminder(for itemID: UUID, cancel: ([String]) -> Void = { Reminders.cancel($0) }) {
         cancel([staleReminderID(for: itemID)])
     }

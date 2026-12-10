@@ -16,6 +16,9 @@ enum SoldElsewhere {
     }
 
     /// Plattform, auf der verkauft wurde: die gewählte, sonst der Marktplatz des Teils.
+    /// WW-0256: Kommt die Vorbelegung nicht aus einer früheren Angabe des Nutzers, ist sie nur ein Vorschlag.
+    static func isSuggestion(_ item: ClosetItem) -> Bool { ListingPlatform(rawValue: item.soldPlatformRaw) == nil }
+
     static func soldPlatform(_ item: ClosetItem) -> ListingPlatform {
         ListingPlatform(rawValue: item.soldPlatformRaw) ?? ListingPlatform(rawValue: item.marketplace) ?? .vinted
     }
