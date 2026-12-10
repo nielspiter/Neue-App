@@ -22,6 +22,8 @@ struct StackView: View {
     var onPhotoStack: (() -> Void)? = nil
     /// WW-0210: gewählte, noch nicht ausgewertete Fotos aus „Fotos sortieren“ (für die Schrittliste der Startseite).
     var pendingPhotos = 0
+    /// WW-0263 (N2, nur mit `PreviewFlag.earnings`): Kachel „Verkauft“ öffnet den Reiter „Einnahmen“ (`nil` = nicht antippbar).
+    var onEarnings: (() -> Void)? = nil
     /// WW-0241: EIN Blatt-Zustand für die Schritte „Börsen wählen“, „Anzeigen prüfen“ (WW-0212) und „Übergeben“ (WW-0214).
     /// Der Wechsel von einem Schritt zum nächsten setzt nur den Zustand um, ohne Warten.
     @State private var flowSheet: FlowSheet?
@@ -45,8 +47,9 @@ struct StackView: View {
 
     init(onScan: @escaping () -> Void, failureNotice: QuietNotice? = nil,
          onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onPhotoStack: (() -> Void)? = nil,
-         reloadToken: Int = 0, pendingPhotos: Int = 0) {
+         reloadToken: Int = 0, pendingPhotos: Int = 0, onEarnings: (() -> Void)? = nil) {
         self.pendingPhotos = pendingPhotos
+        self.onEarnings = onEarnings
         self.onScan = onScan
         self.failureNotice = failureNotice
         self.onFailureNotice = onFailureNotice
@@ -159,7 +162,10 @@ struct StackView: View {
                                           counts: flowCounts,
                                           currency: cache.current.confirmedCurrency, showValues: showPrice,
                                           onStep: startStep, onLibrary: onPhotoStack,
-                                          onWithoutAnalysis: { flowSheet = .withoutAnalysis })
+                                          onWithoutAnalysis: { flowSheet = .withoutAnalysis },
+                                          // WW-0261/0263 (nur Vorschau „Einnahmen neu“): Erlös immer zeigen, Kachel antippbar.
+                                          soldValueAlways: PreviewFlag.earnings.isOn,
+                                          onSold: PreviewFlag.earnings.isOn ? onEarnings : nil)
                     } else {
                         hero
                     }

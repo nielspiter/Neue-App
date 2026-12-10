@@ -209,7 +209,17 @@ struct SellPlanView: View {
         case .priced: listingStep(analysis)
         case .listed: waitingStep(analysis)
         case .sold: shippingStep
-        case .done: doneCard(analysis)
+        case .done:
+            doneCard(analysis)
+            // WW-0263 (N4, nur Vorschau „Einnahmen neu“): offene Löschbitten bleiben sichtbar, bis alle abgehakt sind, und es
+            // gibt einen Weg weiter (vorher endete der Fahrplan hier ohne Knopf).
+            if PreviewFlag.earnings.isOn {
+                if SoldElsewhere.openCount(of: item) > 0 { removeElsewhereCard }
+                Button { dismiss() } label: {
+                    Label(T("done.next"), systemImage: "arrow.uturn.backward")
+                }
+                .planSecondaryButton()
+            }
         }
     }
 

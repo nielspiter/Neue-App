@@ -14,6 +14,10 @@ struct StartOverviewCard: View {
     var onLibrary: (() -> Void)? = nil
     /// WW-0246: Zeile „Ohne Auswertung: N“ führt zur Liste dieser Sachen.
     var onWithoutAnalysis: (() -> Void)? = nil
+    /// WW-0261 (Q3, nur mit `PreviewFlag.earnings`): Wert bei „Verkauft“ unabhängig von der Preis-Orientierung.
+    var soldValueAlways = false
+    /// WW-0263 (N2, nur mit `PreviewFlag.earnings`): Kachel „Verkauft“ führt zu den Einnahmen (`nil` = nicht antippbar).
+    var onSold: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var current: FlowStep? { FlowSteps.current(counts) }
@@ -28,7 +32,14 @@ struct StartOverviewCard: View {
             LazyVGrid(columns: typeSize.isAccessibilitySize
                       ? [GridItem(.flexible(), alignment: .topLeading)]
                       : [GridItem(.adaptive(minimum: 140), spacing: 12, alignment: .topLeading)], alignment: .leading, spacing: 12) {
-                ForEach(StartNumbers.tiles(overview, currency: currency, showValues: showValues)) { tile in
+                ForEach(StartNumbers.tiles(overview, currency: currency, showValues: showValues, soldValueAlways: soldValueAlways)) { tile in
+                    if tile.id == "sold", let onSold {
+                        // WW-0263 (N2): ganze Kachel ist die Tippfläche, mit Pfeil und Wort, nicht nur Farbe.
+                        Button(action: onSold) {
+                            tileContent(tile)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: tile.count).textRole(.figure)
                         Text(tile.label).textRole(.note).foregroundStyle(Color.quietText)
@@ -39,6 +50,7 @@ struct StartOverviewCard: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
+                    }
                 }
             }
             Text(T("flow.numbers.source")).textRole(.note).foregroundStyle(Color.quietText)
@@ -66,6 +78,23 @@ struct StartOverviewCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+    }
+
+    /// WW-0263: Inhalt der antippbaren Kachel „Verkauft“ (gleiche Zeilen wie die übrigen Kacheln, dazu „Zu den Einnahmen“).
+    private func tileContent(_ tile: StartNumbers.Tile) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: tile.count).textRole(.figure)
+            Text(tile.label).textRole(.note).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+            if let value = tile.value {
+                Text(verbatim: value).textRole(.bodyStrong).fixedSize(horizontal: false, vertical: true)
+            }
+            Label(T("flow.stand.sold.open"), systemImage: "arrow.right")
+                .textRole(.note).foregroundStyle(SurfaceStyle.current.accentText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder

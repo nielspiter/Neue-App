@@ -1279,7 +1279,7 @@
 "labs.after" = "After handing over";
 "labs.after.note" = "In each item: status per marketplace and what changed since you handed it over.";
 "labs.earnings" = "New earnings";
-"labs.earnings.note" = "Below the ring: revenue per marketplace with where the figure came from. The ring stays.";
+"labs.earnings.note" = "One figure per value, amounts with cents, revenue per marketplace and your sales in numbers. Without a goal the summary is at the top. The ring stays if you have a goal.";
 "ads.title" = "Check listings";
 "ads.none" = "No prepared listing yet. First choose marketplaces for your items.";
 "ads.boerse" = "Marketplace";
@@ -1427,3 +1427,18 @@
 "sold.remove.openPage" = "Open the %@ page";
 /* WW-0258 (coordination): purchase price for several pieces */
 "purchase.forAll" = "For all %d pieces together";
+
+// WW-0261 to WW-0264 (bundle O "Earnings: one number, one way", preview "New earnings" only)
+"earn3.mixedCurrency" = "Your amounts are in different currencies (%@). The totals here only add them up, without converting.";
+"earn3.sell" = "Record a sale";
+"earn3.sell.lead" = "You marked these items as online. Tap the one you sold.";
+"earn3.sell.none" = "No item is marked as online right now.";
+"earn3.title" = "Your sales in numbers";
+"earn3.byMonth" = "Per month";
+"earn3.byBoerse" = "Per marketplace";
+"earn3.line" = "%1$@: %2$d sold, %3$@ in total";
+"earn3.gap.title" = "Time between your entries \"online\" and \"sold\"";
+"earn3.gap" = "Days on average: %1$d (sales counted: %2$d)";
+"earn3.note" = "Only from your own entries in Wiederwert. The days count from your entry \"online\" to your entry \"sold\", not how long the listing was up on the marketplace. Fees and shipping are not deducted.";
+"flow.stand.sold.open" = "Go to earnings";
+"done.next" = "Done, go back";

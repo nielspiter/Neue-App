@@ -68,7 +68,9 @@ struct RootView: View {
                         failureNotice = nil
                         if action == .scan { openScan() }
                     }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil, reloadToken: stackGeneration,
-                              pendingPhotos: photoStack.count)
+                              pendingPhotos: photoStack.count,
+                              // WW-0263 (N2, nur Vorschau „Einnahmen neu“): Kachel „Verkauft“ öffnet die Einnahmen.
+                              onEarnings: PreviewFlag.earnings.isOn ? { tab = "earnings" } : nil)
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
                     BargainView(onCheck: { openScan(bargain: true) })
