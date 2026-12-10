@@ -70,3 +70,11 @@ Das ist die Wunschliste, an der „fertig“ gemessen wird: Ein Punkt ist fertig
 - Bau offline, in einem Bündel, ohne Mac-Lauf. Diesmal ändert sich die Werks-Ansicht der Testversion selbst, nicht nur Vorschau-Wahlen.
 - `claude/gp-0354-angleich` (Kapseln, weniger Ringe, Eintragen-Blatt, Messstreifen, Reiter nach Tageszeit, ein „Zunehmen“): nur übernehmen, was diesem Video nicht widerspricht; der Rest geht ins Archiv.
 - Danach genau ein Sammellauf (mit dem Ja des Inhabers) und eine Testversion.
+
+## Nachtrag 10.12.2026, 23:31 UTC: Stand nach dem Bau
+- `claude/gp-0355-video10` = b7579f2c3 (auf rszyxa 399afc86): A bis I gebaut, eine unabhängige Prüfung, kernimport 754/0, quellwaechter_gp 288/0, check_strings OK, 0 Läufe. Enthält USDA-Abruf (Lauf 48668235115, Linux): 475 Grundlebensmittel, 353 mit belegten Haushaltsmaßen, 108 eingebaute Gerichte, 0 Abweichungen.
+- Teilweise: Fortschrittsfotos nur als „Foto zur Wiegung“; Kalender-Fehler am Gerät noch zu bestätigen.
+- Anzeigename „Kalorama“ gilt auch für die App-Store-Fassung; vor jedem Einreichen Namensfrage beim Inhaber klären. Kennungen, Produkt-IDs, App-Gruppe, gainplate:// bleiben.
+- Entscheidungen der Koordination: Grundkalorien = Tagesziel zum Start; „Weitere Einstellungen“ nur mit wirksamen Punkten; Training-Zeilen und verbrannte kcal aus Apple Health ins Archiv; Haushaltsmaße nur aus USDA-Portionsangaben.
+- Fragen an den Inhaber beim Ansehen der Testversion: Monat bleibt offen bis „OK“?; „Heute“ schließt den Monat?; über dem Ziel „Über dem Tagesziel + Betrag“?; nur Datum als Überschrift?; eigene Lebensmittel unter „Lebensmittel“?; Name im Store.
+- Nächster Schritt: ein Sammellauf und Testversion, erst nach dem Ja des Inhabers.
