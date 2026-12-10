@@ -20,7 +20,8 @@ enum Z2PhotoRange {
     /// Leer (nil), wenn der Schalter aus ist oder keine brauchbare Spanne da ist.
     static func line(low: Double, high: Double, enabled: Bool) -> String? {
         guard enabled, let b = bounds(low: low, high: high) else { return nil }
-        let range = T("z2.range.line", Double(b.low).whole, Double(b.high).whole)
+        // GP-0348b: beide Zahlen einmal in die gewählte Einheit (vorher wurde mit kJ nur die zweite umgerechnet).
+        let range = Z2Units.sentence("z2.range.line", Z2Units.energyNumber(Double(b.low)), Z2Units.energyNumber(Double(b.high)))
         return T("z2.range.joined", range, T("z2.range.origin"))
     }
 }

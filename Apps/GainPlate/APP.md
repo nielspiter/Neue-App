@@ -231,7 +231,7 @@ Plan-Karte und neue Reihenfolge, Bilanz-Karte Form A/B/C, Kalender-Jahresansicht
 `SurfaceStyle.isStage2` geprüft, nie über den Vergleich mit einem Aussehen. „Ziel neu berechnen“ in zwei Schritten (GP-0315).
 
 **Vorschau Platz 1 und Profil-Fassungen (GP-0321 bis GP-0327):** In der Vorschau-Seite unter „Platz 1 der Auswahl“: Heute
-(`gp.preview.home`), Mahlzeiten (`gp.preview.meals`), Profil als Auswahl Bisher / Platz 1 / Platz 2
+(`gp.preview.homeVariant`: Bisher / Platz 1 / Platz 1 mit Woche ganz oben; altes `gp.preview.home` wird als Platz 1 gelesen), Mahlzeiten (`gp.preview.meals`), Profil als Auswahl Bisher / Platz 1 / Platz 2
 (`gp.preview.profileVariant`), Fortschritt Gewichtsstrecke (`gp.preview.weightStrip`); alle ab Werk aus. Zeilen mit zwei
 Texten brechen bei größter Schrift um (`Z2TwoPart`), Sollbänder haben eine Kante (GP-0325/0326).
 

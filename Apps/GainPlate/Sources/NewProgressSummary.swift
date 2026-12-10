@@ -20,8 +20,10 @@ struct NewProgressSummary: Equatable {
         let name: String = day.isToday ? T("gp213.week.today", weekday) : weekday
         guard day.hasEntries else { return T("ns.week.dayA11y.none", name) }
         if let energy, energy != .kcal {
-            return Z2Units.relabel(T("ns.week.dayA11y", name, Z2Units.energyNumber(day.eaten, unit: energy),
-                                     Z2Units.energyNumber(day.target, unit: energy)), unit: energy)
+            // GP-0348: Zahlen schon in `energy`, darum `Z2Units.sentence` statt `T()` (sonst bei kJ zweimal umgerechnet).
+            return Z2Units.sentence("ns.week.dayA11y", arguments: [name, Z2Units.energyNumber(day.eaten, unit: energy),
+                                                                   Z2Units.energyNumber(day.target, unit: energy)],
+                                    unit: energy)
         }
         return T("ns.week.dayA11y", name,
                  Int(day.eaten.rounded()).formatted(), Int(day.target.rounded()).formatted())
@@ -45,7 +47,11 @@ struct NewProgressSummary: Equatable {
         var protein: Double = 0
         var carbs: Double = 0
         var fat: Double = 0
+        /// GP-0350: der Tag enthält Schätzungen (dann gilt die gerundete „ca.“-Zahl, `shownEaten`).
+        var hasEstimates: Bool = false
         var id: Date { date }
+        /// GP-0350: die Zahl, die Anzeige UND Zählung werten (`Z2OneCount.shownKcal`).
+        var shownEaten: Double { Z2OneCount.shownKcal(eaten, hasEstimates: hasEstimates) }
     }
 
     /// Gewichtszahlen, Kurve und Zielmonat dürfen angezeigt werden (nicht im Schutzfall, nicht zahlenarm).
@@ -192,7 +198,7 @@ struct NewProgressSummary: Equatable {
                      checkSettings: WeeklyCheckSettings = WeeklyCheckSettings(),
                      expenditure: ExpenditureSettings = ExpenditureSettings(),
                      weeklyHandled: Double = 0, incompleteDays: Set<String> = [],
-                     weeksBack: Int = 0,
+                     weeksBack: Int = 0, dayTargets: Z2DayTargets.Book? = nil,
                      now: Date = .now, calendar: Calendar = .current) -> NewProgressSummary {
         let weightNumbers: Bool = ProtectionGate.showsNumbers(.progressTrend, gate)
         let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -215,11 +221,17 @@ struct NewProgressSummary: Equatable {
         let bars: [DayBar] = (0..<7).reversed().compactMap { back -> DayBar? in
             guard let day = calendar.date(byAdding: .day, value: -back, to: end) else { return nil }
             let dayMeals: [Meal] = meals.on(day, calendar: calendar)
-            let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+            var targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+            // GP-0350: mit Verlauf (neue Zählung) gilt für vergangene Tage ihr damaliges Tagesziel.
+            if let dayTargets, let plan {
+                targets.kcal = Z2DayTargets.target(on: day, plan: plan, book: dayTargets, rangeOn: Z2TargetRange.isOn(),
+                                                   today: now, calendar: calendar)
+            }
             let totals: Nutrients = dayMeals.totals
             return DayBar(date: day, eaten: totals.kcal, target: targets.kcal,
                           hasEntries: !dayMeals.isEmpty, isToday: back == 0 && shift == 0,
-                          protein: totals.protein, carbs: totals.carbs, fat: totals.fat)
+                          protein: totals.protein, carbs: totals.carbs, fat: totals.fat,
+                          hasEstimates: dayMeals.hasEstimates)
         }
 
         // Serie: nie im Schutzfall und nie in der Pause (wie auf der alten Seite).

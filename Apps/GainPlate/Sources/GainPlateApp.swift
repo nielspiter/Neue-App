@@ -31,6 +31,8 @@ struct GainPlateApp: App {
                     NewQuestionnaire.applyHealthChoice(answers)
                     // GP-0116: „Ja“ bei „Verbrannte Kalorien zum Tagesziel?“ schaltet das Lesen der aktiven Energie ein.
                     Z2Activity.applyAnswer(answers)
+                    // GP-0345: Wer den ersten Plan bekommt, kannte die alte Regel nie: Karte „Neu: dein Sollbereich“ gilt als gesehen.
+                    Z2StartDone.applyRangeIntro(hadPlan: planStore.plan != nil)
                     // Paket P8 (Nr. 43): Trainingsart und Eiweiß-Vorliebe verfeinern den Plan.
                     planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
                 },

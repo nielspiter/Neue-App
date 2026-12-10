@@ -8,15 +8,15 @@ final class Z2Gp0301HardLimitTests: XCTestCase {
     private let range = Z2TargetRange.Range(goal: .gain, need: 2_500, low: 2_800, high: 3_300, raisedByFloor: false)
 
     func testHardLowerIsZeroUnderProtection() {
-        XCTAssertEqual(Z2TargetRange.hardLowerOffset(needKcal: 2_500, floorKcal: 1_500, protection: true), 0)
+        XCTAssertEqual(Z2TargetRange.hardLowerOffset(goal: .lose, needKcal: 2_500, floorKcal: 1_500, protection: true), 0)
     }
 
     func testHardLowerUsesDeficitOrFloor() {
-        XCTAssertEqual(Z2TargetRange.hardLowerOffset(needKcal: 3_000, floorKcal: 1_500, protection: false), -1_000,
+        XCTAssertEqual(Z2TargetRange.hardLowerOffset(goal: .lose, needKcal: 3_000, floorKcal: 1_500, protection: false), -1_000,
                        "höchstens 1.000 unter dem Bedarf")
-        XCTAssertEqual(Z2TargetRange.hardLowerOffset(needKcal: 2_000, floorKcal: 1_500, protection: false), -500,
+        XCTAssertEqual(Z2TargetRange.hardLowerOffset(goal: .lose, needKcal: 2_000, floorKcal: 1_500, protection: false), -500,
                        "nie unter die Mindestmenge")
-        XCTAssertEqual(Z2TargetRange.hardLowerOffset(needKcal: 1_400, floorKcal: 1_500, protection: false), 0,
+        XCTAssertEqual(Z2TargetRange.hardLowerOffset(goal: .lose, needKcal: 1_400, floorKcal: 1_500, protection: false), 0,
                        "Bedarf unter der Mindestmenge: nie unter den Bedarf")
     }
 

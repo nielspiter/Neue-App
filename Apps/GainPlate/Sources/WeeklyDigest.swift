@@ -76,13 +76,26 @@ enum WeeklyDigest {
         var trendChangeKg: Double?
         /// GP-0309: mit Sollbereich die Tage im Bereich (von `loggedDays`) statt „Ziel erreicht“; nil ohne Sollbereich.
         var daysInRange: Int? = nil
+        /// GP-0349: gewertete Tage (Nenner) der neuen Zählung, wie `Z2ProgressBoard.ratedWeek`/`targetWeek`; nil = alte
+        /// Zählung (Nenner `loggedDays` bzw. `daysWithTarget`).
+        var daysRated: Int? = nil
+        /// GP-0349: Sollbereich aus (neue Oberfläche, Stufe 2): Tage „im Tagesziel“ nach `Z2Balance.state`; nil = alte Regel.
+        var daysInTargetZone: Int? = nil
     }
 
     /// Zusammenfassung der Woche `from` ..< `to`. Tage ohne Eintrag zählen nicht (nie 0 kcal).
     /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen ebenfalls nicht.
+    /// GP-0349: `range` (Sollbereich an) zählt über `Z2ProgressBoard.ratedWeek`, `zone` (Sollbereich aus, neue Oberfläche
+    /// mit Stufe 2) über `Z2ProgressBoard.targetWeek`; beides dieselbe Zählung wie Fortschritt. Ohne beides die alte Regel.
+    /// GP-0350: `dayTargets` (neue Zählung) = Tagesziel je Tag, wie es an dem Tag galt (`Z2DayTargets`); nil = Plan.
+    /// GP-0350c (R3): `shownRounding` (Stufe 2: Wochenbericht der neuen Zählung, Wochenrückblick) = der Schnitt rechnet
+    /// mit der gezeigten Zahl je Tag (`Z2OneCount.shownKcal`, wie `Z2ProgressBoard.shownByDay`/`averageEaten` auf
+    /// „Fortschritt“); dieselben Tage geben an beiden Stellen dieselbe Zahl. false = bisher (alte Oberfläche, Stufe 1).
     static func summary(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, from: Date, to: Date,
                         incompleteDays: Set<String> = [], range: Z2TargetRange.Range? = nil,
-                        calendar: Calendar = .current) -> Summary {
+                        history: [Z2RangeHistory.Entry] = [], zone: Bool = false,
+                        dayTargets: Z2DayTargets.Book? = nil, rangeOn: Bool = Z2TargetRange.isOn(),
+                        shownRounding: Bool = false, calendar: Calendar = .current) -> Summary {
         let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
         let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
         let byDay: [Date: [Meal]] = grouped.filter { !incompleteDays.contains(DayCompleteness.dayKey($0.key, calendar: calendar)) }
@@ -91,11 +104,17 @@ enum WeeklyDigest {
         var inTarget: Int = 0
         var withTarget: Int = 0
         var estimates: Bool = false
-        var inRange: Int = 0
+        var bars: [NewProgressSummary.DayBar] = []
         for (day, list) in byDay {
             let total: Double = list.totals.kcal
-            kcal += total
-            if let range, Z2TargetRange.position(eaten: total, in: range) == .inside { inRange += 1 }
+            kcal += shownRounding ? Z2OneCount.shownKcal(total, hasEstimates: list.hasEstimates) : total
+            let dayTarget: Double? = plan.map { (plan: GainPlan) -> Double in
+                guard let dayTargets else { return plan.kcalTarget(on: day, calendar: calendar) }
+                return Z2DayTargets.target(on: day, plan: plan, book: dayTargets, rangeOn: rangeOn, today: to,
+                                           calendar: calendar)
+            }
+            bars.append(NewProgressSummary.DayBar(date: day, eaten: total, target: dayTarget ?? 0,
+                                                  hasEntries: true, isToday: false, hasEstimates: list.hasEstimates))
             estimates = estimates || list.hasEstimates
             guard let plan else { continue }
             let target: Double = plan.kcalTarget(on: day, calendar: calendar)
@@ -105,16 +124,36 @@ enum WeeklyDigest {
                                        : list.kcalSpan.low >= target
             if reached { inTarget += 1 }
         }
+        bars.sort { $0.date < $1.date }
+        // GP-0343 (H5) / GP-0349: dieselbe Zählung wie Fortschritt (Tage vor einer Neu-Berechnung mit dem damaligen
+        // Bereich, Tagesziel über dem Bereich neutral). Die Woche liegt ganz vor `to`, es gibt keinen laufenden Tag.
+        var inRange: Int? = nil
+        var inZone: Int? = nil
+        var rated: Int? = nil
+        // GP-0352 (Bündel 11, Punkt 2): in der neuen Zählung zählen Schnitt und Tage dieselben Tage wie „Fortschritt“
+        // (`Z2OneCount.counted`); Tage, die nicht gezählt werden, fließen auch nicht in den Schnitt.
+        let countMode: Z2OneCount.Mode? = range != nil ? .range : (zone ? .target : nil)
+        var countedAverage: Double? = nil
+        if let countMode, let counted = Z2OneCount.counted(bars, mode: countMode, range: range, history: history,
+                                                           isBudget: Z2OneCount.isBudget(plan), neutralToday: false,
+                                                           today: to, calendar: calendar) {
+            if countMode == .range { inRange = counted.inside } else { inZone = counted.inside }
+            rated = counted.rated
+            countedAverage = counted.average
+            // GP-0353 (Bündel 12): „≈“ nur, wenn ein GEZÄHLTER Tag Schätzungen enthält (wie der Schnitt).
+            estimates = counted.hasEstimates
+        }
         let logged: Int = byDay.count
+        let average: Double = countMode != nil ? (countedAverage ?? 0) : (logged > 0 ? kcal / Double(logged) : 0)
         let trend = WeightTrend.smooth(weights.filter { $0.date < to })
         var change: Double?
         if let last = trend.last, last.date >= from,
            let before = trend.last(where: { $0.date < from }) {
             change = ((last.kg - before.kg) * 10).rounded() / 10
         }
-        return Summary(loggedDays: logged, averageKcal: logged > 0 ? kcal / Double(logged) : 0, hasEstimates: estimates,
+        return Summary(loggedDays: logged, averageKcal: average, hasEstimates: estimates,
                        daysInTarget: inTarget, daysWithTarget: withTarget, budget: budget, trendChangeKg: change,
-                       daysInRange: range == nil ? nil : inRange)
+                       daysInRange: inRange, daysRated: rated, daysInTargetZone: inZone)
     }
 
     /// Text der Mitteilung. Zahlenarm und Schutzfall: ein ruhiger Satz ohne Zahl, ohne Gewicht, ohne „im Ziel“.
@@ -123,9 +162,23 @@ enum WeeklyDigest {
         guard s.loggedDays > 0 else { return T("p5.report.empty") }
         let avg: Double = s.averageKcal.insightStep(50)
         let avgText: String = s.hasEstimates ? "≈ " + Units.energyText(avg) : Units.energyText(avg)
-        var parts: [String] = [T("p5.report.average", avgText, s.loggedDays)]
+        var parts: [String] = []
+        if let counted = s.daysRated {
+            // GP-0352: neue Zählung: Schnitt der gezählten Tage, wie „Fortschritt“; ohne gezählten Tag kein Schnitt.
+            if counted > 0 {
+                let shown: String = (s.hasEstimates ? "≈ " : "") + Z2Balance.energy(avg)
+                parts.append(Z2Units.sentence("gp352.report.average", shown, counted))
+            }
+        } else {
+            parts.append(T("p5.report.average", avgText, s.loggedDays))
+        }
         if let inRange = s.daysInRange {
-            parts.append(T("gp309.report.inRange", inRange, s.loggedDays))
+            // GP-0349: Nenner = gewertete Tage (wie „Fortschritt“), sonst wie bisher die Tage mit Einträgen.
+            let rated: Int = s.daysRated ?? s.loggedDays
+            if rated > 0 { parts.append(T("gp309.report.inRange", inRange, rated)) }
+        } else if let inZone = s.daysInTargetZone {
+            // GP-0349: Sollbereich aus (neue Oberfläche, Stufe 2): ein Satz „im Tagesziel“ statt „erreicht“/„nah am Ziel“.
+            if let rated = s.daysRated, rated > 0 { parts.append(T("gp349.report.inTarget", inZone, rated)) }
         } else if s.daysWithTarget > 0 {
             parts.append(s.budget ? T("p5.report.near", s.daysInTarget, s.daysWithTarget)
                                   : T("p5.report.reached", s.daysInTarget, s.daysWithTarget))
@@ -133,6 +186,7 @@ enum WeeklyDigest {
         if let change = s.trendChangeKg {
             parts.append(T("p5.report.trend", Units.massText(change, signed: true)))
         }
+        if parts.isEmpty { return T("gp352.report.noneCounted") }
         return parts.joined(separator: " ")
     }
 
@@ -149,12 +203,21 @@ enum WeeklyDigest {
         let range = reportRange(fire: fire)
         let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load(defaults: defaults))
         let state: GateState = GateState.current(plan: plan, defaults: defaults, now: now)
+        // GP-0349: eine Zählung je Schalterstellung (neue Oberfläche, Stufe 2); Stufe 1 wie bisher.
+        let mode: Z2OneCount.Mode? = Z2OneCount.mode(defaults: defaults)
+        Z2OneCount.noteProtectionDay(protection: state.protection, now: now, defaults: defaults)
         // GP-0309: mit Sollbereich zählt der Bericht Tage im Bereich (dieselbe Quelle wie „Heute“).
-        let latestKg: Double? = weights.max(by: { $0.date < $1.date })?.kg
-        let target: Z2TargetRange.Range? = Z2TargetRange.isOn(defaults: defaults)
-            ? Z2TargetRange.current(plan: plan, latestKg: latestKg, protection: state.protection, defaults: defaults) : nil
+        // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht.
+        let latest: (kg: Double, date: Date)? = weights.max(by: { $0.date < $1.date }).map { (kg: $0.kg, date: $0.date) }
+        let target: Z2TargetRange.Range? = mode == .range
+            ? Z2TargetRange.current(plan: plan, latest: latest, protection: state.protection, defaults: defaults) : nil
+        // GP-0349: in der neuen Zählung zählen Schutztage nie (wie unvollständige Tage).
+        let excluded: Set<String> = mode == nil ? incomplete : incomplete.union(Z2OneCount.protectionDays(defaults: defaults))
         let s: Summary = summary(meals: meals, weights: weights, plan: plan, from: range.from, to: range.to,
-                                 incompleteDays: incomplete, range: target)
+                                 incompleteDays: excluded, range: target,
+                                 history: Z2RangeHistory.load(defaults: defaults), zone: mode == .target,
+                                 dayTargets: mode == nil ? nil : Z2DayTargets.load(defaults: defaults),
+                                 rangeOn: Z2TargetRange.isOn(defaults: defaults), shownRounding: mode != nil)
         let text: String = body(s, state: state)
         let title: String = T("p5.report.title")
         Task {

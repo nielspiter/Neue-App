@@ -46,9 +46,11 @@ enum Z2Plate {
     static func spoken(eatenKcal: Double, targetKcal: Double, slices: [Slice]) -> String {
         func whole(_ v: Double) -> Int { v.isFinite ? Int(max(v, 0).rounded()) : 0 }
         let target: Double = max(targetKcal.isFinite ? targetKcal : 0, 1)
-        let parts: [String] = slices.map { "\(T($0.kind.titleKey)) \(whole($0.fraction * target))" }
+        // GP-0348b: jede Zahl einmal in die gewählte Einheit (kcal/kJ), Satz ohne zweite Umrechnung (`Z2Units.sentence`).
+        func energy(_ v: Double) -> String { Z2Units.energyNumber(Double(whole(v))) }
+        let parts: [String] = slices.map { "\(T($0.kind.titleKey)) \(energy($0.fraction * target))" }
         let list: String = parts.isEmpty ? T("s2.plate.empty") : parts.joined(separator: ", ")
-        return T("s2.plate.a11y", String(whole(eatenKcal)), String(whole(targetKcal)), list)
+        return Z2Units.sentence("s2.plate.a11y", energy(eatenKcal), energy(targetKcal), list)
     }
 }
 

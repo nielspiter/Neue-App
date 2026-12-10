@@ -35,8 +35,15 @@ struct NewTodayView: View {
     @State private var showsDaySheet = false
     /// GP-0321: „Sollbereich ändern“ an der Karte (Vorschau „Startseite Platz 1“).
     @State private var showsGoalRange = false
-    @AppStorage(Z2PreviewFlags.homeKey) private var previewHome = false
+    @AppStorage(Z2PreviewFlags.homeKey) private var previewHomeOld = false
+    /// GP-0353: Heute-Auswahl der Vorschau (Bisher / Platz 1 / Woche ganz oben); die Werte lösen das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.homeVariantKey) private var previewHomeVariant = ""
+    private var previewHome: Bool { _ = (previewHomeOld, previewHomeVariant); return Z2PreviewFlags.home() }
+    private var weekOnTop: Bool { _ = (previewHomeOld, previewHomeVariant); return Z2PreviewFlags.weekOnTop() }
     @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBars = false
+    /// GP-0351 (Vorschau): Nährwerte als eigenes Feld 2 auch ohne Sollbereich; der Wert löst das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.macroFieldKey) private var previewMacroField = false
+    private var macroFieldShown: Bool { _ = previewMacroField; return Z2PreviewFlags.macroField() }
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
     @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
     @State private var calendarAnchor: Date = .now
@@ -46,6 +53,8 @@ struct NewTodayView: View {
     @AppStorage(Z2RangeIntro.seenKey) private var rangeIntroSeen = false
     /// GP-0312: Tagesziel einmal in den Sollbereich rücken (nur geführter Aufbau, nie im Schutzfall).
     @AppStorage(Z2TargetRange.syncedKey) private var rangeTargetSynced = false
+    /// GP-0343 (H3): Meldung nach der Angleichung, bis sie bestätigt ist.
+    @AppStorage(Z2TargetRange.syncNoteKey) private var rangeSyncNote = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -66,7 +75,27 @@ struct NewTodayView: View {
     private var todayMeals: [Meal] { visibleMeals.on(day) }
     /// GP-0116: bei „Ja“ wächst das Kalorienziel um die verbrannten Kalorien aus Apple Health (begrenzt, nie im Schutzfall).
     private var summary: NewTodaySummary {
-        NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate))
+        NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate),
+                             kcalTarget: pastDayTarget, dayMacros: pastDayMacros)
+    }
+    /// GP-0350: ein vergangener Tag zeigt sein damaliges Tagesziel (`Z2DayTargets`), wie Ringe und Zählung; heute, spätere
+    /// Tage, Stufe 1 und alte Oberfläche wie bisher (`nil`).
+    private var pastDayTarget: Double? {
+        guard Z2OneCount.mode() != nil, let plan = planStore.plan,
+              Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: .now) else { return nil }
+        return Z2DayTargets.target(on: day, plan: plan, book: Z2DayTargets.load(), rangeOn: Z2TargetRange.isOn())
+    }
+    /// GP-0350c (R4): die Nährwert-Ziele eines vergangenen Tages, wie sie an dem Tag galten (`Z2DayTargets.macros`);
+    /// dieselbe Regel wie `pastDayTarget`. nil = heutiger Plan (auch für Tage, die ohne Nährwerte festgehalten sind).
+    private var pastDayMacros: Z2DayTargets.Macros? {
+        guard Z2OneCount.mode() != nil, planStore.plan != nil,
+              Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: .now) else { return nil }
+        return Z2DayTargets.macros(on: day, book: Z2DayTargets.load(), rangeOn: Z2TargetRange.isOn())
+    }
+    /// GP-0350: Schutz-Bremse des gezeigten Tages; für vergangene Tage nur, was festgehalten ist.
+    private var dayBraked: Bool {
+        guard Z2OneCount.mode() != nil else { return Z2TargetRange.brakeRaised(plan: planStore.plan) }
+        return Z2DayTargets.braked(on: day, plan: planStore.plan, book: Z2DayTargets.load())
     }
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
@@ -78,14 +107,22 @@ struct NewTodayView: View {
         NavigationStack {
             List {
                 if Z2TodayHead.isOn() {
-                    // GP-0298 (Rückmeldung Niels 9.12., Teil 1): oben Wortmarke mit Kalender-Symbol, darunter zuerst die
-                    // Wochenleiste (Tag wählen, für den man einträgt), dann eine kurze Datumszeile und die Foto-Karten.
+                    // GP-0298 (Rückmeldung Niels 9.12., Teil 1): Kopf, darunter die Wochenleiste (Tag wählen, für den man
+                    // einträgt), dann die Foto-Karten.
+                    // GP-0346 (Video „Mein Film 7“, Paket 1): eine Kopfzeile mit „Heute“ und Datum links, Kalender-Symbol und
+                    // GainPlate-Zeichen rechts; die eigene Datumszeile unter der Leiste entfällt.
+                    // GP-0353 (Vorschau „Platz 1, Woche ganz oben“): dieselbe Wochenleiste (bzw. der aufgeklappte Kalender)
+                    // über der Kopfzeile; Vorlese-Reihenfolge folgt der Anzeige, weil jede Zeile ihr eigener Listeneintrag ist.
+                    if weekOnTop {
+                        calendarRow
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
                     topBar
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                    calendarRow
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                    dayLine
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    if !weekOnTop {
+                        calendarRow
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
                     if Z2CardBook.isOn() { pendingCards }
                 } else {
                     headerWithStreak
@@ -232,6 +269,8 @@ struct NewTodayView: View {
             .navigationDestination(isPresented: $showsGoalRange) { Z2GoalRangeView() }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
+                // GP-0349: Schutztage merken, damit sie später in keiner Zählung auftauchen.
+                Z2OneCount.noteProtectionDay(protection: gate.protection)
             }
             .sheet(item: $mealAdd) { target in
                 QuickAddView(day: target.day, slotID: target.slotID)
@@ -240,6 +279,8 @@ struct NewTodayView: View {
                 NewDaySheet(summary: summary, plan: planStore.plan,
                             micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
                                 ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil,
+                            dayBraked: dayBraked,
+                            isRunningDay: isToday && Z2TargetRange.neutralToday(),
                             range: targetRange)
                     .presentationDetents([.medium, .large])
             }
@@ -271,7 +312,9 @@ struct NewTodayView: View {
         guard Z2TargetRange.isOn() else { return nil }
         // GP-0302: ein Tag vor der letzten Neu-Berechnung behält den Bereich, der damals galt.
         if let past = Z2RangeHistory.pastRange(on: day, in: Z2RangeHistory.load()) { return past }
-        return Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: gate.protection)
+        // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht („Ziel neu berechnen“).
+        return Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first),
+                                     protection: gate.protection)
     }
 
     @ViewBuilder private var balanceCard: some View {
@@ -281,9 +324,15 @@ struct NewTodayView: View {
                 if !rangeIntroSeen {
                     Z2RangeIntroCard { Z2Motion.change { rangeIntroSeen = true } }
                 }
+                // GP-0343 (H3): einmalige, ruhige Meldung, wenn das Tagesziel in den Bereich gerückt wurde.
+                if rangeSyncNote {
+                    Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
+                }
                 Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
                             isRunningDay: isToday && Z2TargetRange.neutralToday(),
-                            targetKcal: summary.targets.kcal, showsCapsule: previewHome) { showsDaySheet = true }
+                            targetKcal: summary.targets.kcal,
+                            targetBraked: dayBraked,
+                            showsCapsule: previewHome) { showsDaySheet = true }
                 if previewHome {
                     Button {
                         showsGoalRange = true
@@ -304,19 +353,34 @@ struct NewTodayView: View {
     }
 
     private func syncTarget(_ range: Z2TargetRange.Range) {
-        guard !rangeTargetSynced, isToday, let plan = planStore.plan else { return }
+        // GP-0344: Entscheidung in `Z2TargetRange.syncStep` (testbar). Ein aus der Sicherung wiederhergestellter Merker
+        // verhindert eine zweite Änderung des wiederhergestellten Tagesziels.
+        guard let step = Z2TargetRange.syncStep(plan: planStore.plan, range: range, protection: gate.protection,
+                                                alreadySynced: rangeTargetSynced, isToday: isToday) else { return }
         rangeTargetSynced = true
-        guard let next = Z2TargetRange.synced(plan: plan, range: range, protection: gate.protection) else { return }
+        guard let next = step.plan else { return }
         planStore.pendingReason = .kcal
         planStore.plan = next
+        // GP-0343 (H3): nie still; Tempo ist in `synced` schon passend gesetzt. Die Karte steht in `balanceCard`, aus der
+        // diese Angleichung aufgerufen wird (`step.showsNote`).
+        rangeSyncNote = true
     }
 
     private var balanceOnlyCard: some View {
-        Z2BalanceCard(values: balanceValues, variant: Z2Balance.variant()) { showsDaySheet = true }
-            .task(id: HealthMerge.dayKey(day)) {
-                guard balanceReadsHealth else { return }
-                await Z2ActivityStore.shared.load(day: day)
+        // GP-0351 (Vorschau „Nährwerte als eigenes Feld“): Feld 1 Bilanz ohne Nährwerte, darunter Feld 2 nur zur
+        // Orientierung (dieselbe Karte wie mit Sollbereich). Ohne Schalter wie bisher.
+        let separate: Bool = macroFieldShown
+        return VStack(spacing: style.spacing.s) {
+            Z2BalanceCard(values: balanceValues, variant: Z2Balance.variant(), onOpenDay: { showsDaySheet = true },
+                          showsMacros: !separate)
+            if separate {
+                Z2MacroInfoCard(summary: summary)
             }
+        }
+        .task(id: HealthMerge.dayKey(day)) {
+            guard balanceReadsHealth else { return }
+            await Z2ActivityStore.shared.load(day: day)
+        }
     }
 
     private var mealUndoRow: some View {
@@ -382,6 +446,7 @@ struct NewTodayView: View {
 
     // MARK: Kopf
 
+    /// Alter Kopf (GP-0293): gilt nur ohne `Z2TodayHead`; mit dem neuen Kopf steht alles in `topBar`.
     private var header: some View {
         HStack(alignment: .top, spacing: style.spacing.s) {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
@@ -446,14 +511,21 @@ struct NewTodayView: View {
         }
     }
 
-    /// Ganz oben: Wortmarke, daneben das Kalender-Symbol (klappt den Monat auf und wieder zu), rechts die Serie.
+    /// GP-0346 (Paket 1): eine Kopfzeile. Links „Heute, Mittwoch, 9. Dezember“ als Überschrift (daneben die Serie),
+    /// rechts das Kalender-Symbol (klappt den Monat auf und wieder zu) und das GainPlate-Zeichen. Bei größter Schrift
+    /// steht der Titel über dem Kalender-Symbol und darf umbrechen; das Zeichen (nur Schmuck) bleibt dann weg.
     private var topBar: some View {
-        HStack(alignment: .center, spacing: style.spacing.xs) {
-            if !typeSize.isAccessibilitySize { Z2HeaderMark() }
-            if calendarOn { calendarToggle }
-            Spacer(minLength: style.spacing.s)
-            if !previewHome, showsStreak {
-                Z2StreakChip(dates: visibleMeals.map(\.date))
+        Z2TwoPart(alignment: .center, spacing: style.spacing.xs, minGap: style.spacing.s) {
+            titleWithStreak
+                .layoutPriority(1)
+        } trailing: {
+            HStack(alignment: .center, spacing: style.spacing.xs) {
+                if calendarOn { calendarToggle }
+                // Prüfbefund 10.12.: ab großer Schrift ist für das Zeichen kein Platz neben Titel und Kalender.
+                if !typeSize.isAccessibilitySize, typeSize <= .large {
+                    Z2HeaderMark()
+                        .accessibilityHidden(true)
+                }
             }
         }
         .onAppear {
@@ -489,25 +561,34 @@ struct NewTodayView: View {
                              hidden: streakHidden)
     }
 
-    /// Kurze Datumszeile unter der Wochenleiste („Heute, Mittwoch, 9. Dezember“).
-    /// GP-0321 (Vorschau „Startseite Platz 1“): Serie rechts neben der Datumszeile statt in der Kopfzeile.
-    private var dayLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+    /// Titel der Kopfzeile mit der Serie gleich daneben (GP-0321: so auch in der Vorschau „Startseite Platz 1“).
+    /// Bei größter Schrift steht die Serie unter dem Titel.
+    private var titleWithStreak: some View {
+        Z2XxlStack(alignment: .center, spacing: style.spacing.s) {
             dayLineText
-            if previewHome, showsStreak {
+            if showsStreak {
                 Z2StreakChip(dates: visibleMeals.map(\.date))
             }
         }
     }
 
+    /// Titel wie im Entwurf Platz 1: kurz „Heute“ (bzw. der Wochentag), darunter klein das Datum; so passt die Zeile
+    /// neben Kalender-Knopf und Zeichen (Prüfbefund 10.12.: der lange Satz brach sonst in drei Zeilen um).
     private var dayLineText: some View {
-        Text(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                     : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-            .font(.title3.weight(.bold))
-            .foregroundColor(style.primaryText.color)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(day.formatted(.dateTime.weekday(.abbreviated).day().month(.wide)))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                                    : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+        .accessibilityAddTraits(.isHeader)
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.
@@ -546,10 +627,10 @@ struct NewTodayView: View {
         // D241: Punkt und Ring aller sieben Tage in einem Durchgang über die Einträge.
         // GP-0181: In Stufe 2 folgt die Leiste dem gewählten Tag (blättern per Wischen oder Kalender).
         let days: [Date] = NewTodayWeek.stripDays(containing: calendarOn ? day : .now, stage2: isStage2)
-        let info = NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals)
+        let info: [Z2OneCount.RingMark] = stripMarks(days)
         return HStack(spacing: style.spacing.xs) {
             ForEach(Array(days.enumerated()), id: \.element) { index, d in
-                weekDay(d, has: info[index].has, progress: info[index].progress)
+                weekDay(d, mark: info[index])
             }
         }
         .frame(maxWidth: .infinity)
@@ -568,11 +649,39 @@ struct NewTodayView: View {
         }
     }
 
-    private func weekDay(_ d: Date, has: Bool, progress: Double) -> some View {
+    /// GP-0349: Ringe nach derselben Zählung wie Fortschritt und Wochenbericht (neue Oberfläche, Stufe 2): voll in der
+    /// Akzentfarbe nur „im Sollbereich“ bzw. „im Tagesziel“; darüber, Ziel über dem Bereich oder nicht gewertet grau.
+    /// Stufe 1 und ohne Bereich wie bisher (Anteil am Tagesziel).
+    private func stripMarks(_ days: [Date]) -> [Z2OneCount.RingMark] {
+        let plain: () -> [Z2OneCount.RingMark] = {
+            NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals).map {
+                Z2OneCount.RingMark(has: $0.has, progress: $0.progress, neutral: false, countedIn: false)
+            }
+        }
+        guard let mode = Z2OneCount.mode() else { return plain() }
+        let range: Z2TargetRange.Range? = mode == .range
+            ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first),
+                                    protection: gate.protection)
+            : nil
+        if mode == .range, range == nil { return plain() }
+        // GP-0350: vergangene Tage gegen ihr damaliges Tagesziel (`Z2DayTargets`, einmal je Inhalt geladen).
+        return Z2OneCount.ringMarks(Z2OneCount.bars(for: days, meals: meals, plan: planStore.plan,
+                                                    dayTargets: Z2DayTargets.load()), mode: mode, range: range,
+                                    history: Z2RangeHistory.load(), excluded: Z2OneCount.excludedDays(),
+                                    isBudget: Z2OneCount.isBudget(planStore.plan))
+    }
+
+    private func weekDay(_ d: Date, mark: Z2OneCount.RingMark) -> some View {
+        let has: Bool = mark.has
+        let progress: Double = mark.progress
         let selected: Bool = Calendar.current.isDate(d, inSameDayAs: day)
         let today: Bool = Calendar.current.isDateInToday(d)
         let name: String = d.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        let label: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
+        let base: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
+        // GP-0349: der Begriff der gültigen Zählung auch beim Vorlesen (nur Tage, die so zählen; nie im Schutzfall).
+        let label: String = mark.countedIn && showsNumbers
+            ? base + ", " + T(Z2OneCount.mode() == .range ? "gp300.word.inside" : "gp330.zone.in") : base
+        let ringColor: Color = mark.neutral ? style.secondaryText.color : style.kcalAccent.color
         return Button {
             selectedDay = today ? nil : d
         } label: {
@@ -598,7 +707,7 @@ struct NewTodayView: View {
                         if let fill = ring.fill {
                             Circle()
                                 .trim(from: 0, to: fill)
-                                .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .stroke(ringColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                                 .padding(1.5)
                         }
@@ -614,7 +723,7 @@ struct NewTodayView: View {
                    let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
                     ZStack(alignment: .leading) {
                         Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
-                        Capsule().fill(style.kcalAccent.color).frame(width: 24 * (ring.fill ?? 0))
+                        Capsule().fill(ringColor).frame(width: 24 * (ring.fill ?? 0))
                     }
                     .frame(width: 24, height: 5)
                     .accessibilityHidden(true)

@@ -30,8 +30,14 @@ struct Z2GoalRangeView: View {
         guard let plan = planStore.plan else { return 0 }
         return GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
     }
-    private var suggestion: Z2TargetRange.Offsets { Z2TargetRange.suggestion(for: goal, needKcal: needKcal) }
-    private var currentKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? 0 }
+    /// Vorschlag mit der Grenze des Ziels (GP-0342: Niels' Beispielsatz Halten −300 wird −200).
+    private var suggestion: Z2TargetRange.Offsets {
+        Z2TargetRange.goalLimited(Z2TargetRange.suggestion(for: goal, needKcal: needKcal), goal: goal)
+    }
+    /// GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht („Ziel neu berechnen“), sonst das Startgewicht.
+    private var currentKg: Double {
+        Z2TargetRange.effectiveKg(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first))
+    }
     private var range: Z2TargetRange.Range? {
         guard let plan = planStore.plan else { return nil }
         return Z2TargetRange.range(plan: plan, currentKg: currentKg, custom: offsets, protection: protection)
@@ -39,7 +45,8 @@ struct Z2GoalRangeView: View {
     /// GP-0301: harte untere Grenze (Niels: zu wenig darf man nicht einstellen können).
     private var hardLower: Double {
         guard let plan = planStore.plan, let range else { return -Z2TargetRange.maxOffset }
-        return Z2TargetRange.hardLowerOffset(needKcal: range.need, floorKcal: KcalFloor.kcal(plan: plan, currentKg: currentKg),
+        return Z2TargetRange.hardLowerOffset(goal: range.goal, needKcal: range.need,
+                                             floorKcal: KcalFloor.kcal(plan: plan, currentKg: currentKg),
                                              protection: protection)
     }
 
@@ -47,9 +54,8 @@ struct Z2GoalRangeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 // GP-0305: Erinnerung, wenn sich das Gewicht um mehr als 3 % geändert hat (Schalter, ab Werk aus).
-                if Z2TargetRange.reminderOn(),
-                   Z2TargetRange.needsRecalculation(latestKg: weights.first?.kg,
-                                                    referenceKg: Z2TargetRange.referenceKg(plan: planStore.plan)) {
+                // GP-0343 (H2): nur eine Wiegung nach der letzten Neu-Berechnung zählt.
+                if Z2TargetRange.reminderDue(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first)) {
                     note(T("gp305.reminder"), symbol: "arrow.clockwise")
                 }
                 goalPicker
@@ -138,7 +144,7 @@ struct Z2GoalRangeView: View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(T("gp300.goal.need")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            Text(Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
+            Text(Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need)))
                 .font(.system(.title2, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -155,7 +161,7 @@ struct Z2GoalRangeView: View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.goal.range")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+            Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -166,11 +172,11 @@ struct Z2GoalRangeView: View {
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(Z2Units.relabel(T("gp300.goal.offsets", signed(offsets.lower), signed(offsets.upper))))
+            Text(Z2Units.sentence("gp300.goal.offsets", signed(offsets.lower), signed(offsets.upper)))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
             HStack {
-                Text(Z2Units.relabel(T("gp300.goal.suggestion", signed(suggestion.lower), signed(suggestion.upper))))
+                Text(Z2Units.sentence("gp300.goal.suggestion", signed(suggestion.lower), signed(suggestion.upper)))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -305,7 +311,7 @@ struct Z2RangeHandles: View {
             .accessibilityElement()
             .accessibilityLabel(title)
             // GP-0313: Einheit richtig umgerechnet (kJ), mit Vorzeichen.
-            .accessibilityValue(Z2Units.relabel(T("gp313.handle.value", signedEnergy(value))))
+            .accessibilityValue(Z2Units.sentence("gp313.handle.value", signedEnergy(value)))
     }
 
     private func signedEnergy(_ value: Double) -> String {

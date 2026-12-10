@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCore
 
-/// DA-Z2-0016 (Cal-AI-Gleichstand, YouTube-Recherche PR 265, G1): Gesundheitswert 1 bis 10 je Mahlzeit, eigene Regel
+/// DA-Z2-0016 (Marktvergleich, YouTube-Recherche PR 265, G1): Gesundheitswert 1 bis 10 je Mahlzeit, eigene Regel
 /// aus den Nährwerten, die der Eintrag schon hat. Keine neue Abfrage, nichts wird gespeichert oder gesendet.
 ///
 /// Regel (in einem Satz): Start bei 5; ein höherer Eiweiß-Anteil an der Energie hebt um bis zu 3, ein niedriger

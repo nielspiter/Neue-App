@@ -10,7 +10,7 @@ struct Z2EntryAmountSection: View {
     /// Menge beim Öffnen des Details (Bezug für „Portion“ bei Einträgen in g oder ml).
     let gramsAtOpen: Double?
 
-    @AppStorage("gp131.entry.unit") private var unitRaw = Z2EntryAmount.Unit.portion.rawValue
+    @AppStorage(Z2EntryAmount.unitStorageKey) private var unitRaw = Z2EntryAmount.Unit.portion.rawValue
     @State private var field: Double?
     @FocusState private var focused: Bool
 

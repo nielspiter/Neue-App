@@ -41,6 +41,10 @@ struct RootView: View {
     /// Bezahlmodell 30.11.2026 (`PremiumGate`): ohne Test und Premium die Erklärung statt der Kamera; mit Premium
     /// nach 5 (Test) oder 8 (Abo) Schätzungen am Tag ein neutraler Satz.
     @State private var premiumInfo: PremiumFeature?
+    /// GP-0345 (K1): Blatt, das beim Teststart offen war; nach dem Schließen öffnet die Foto-Schätzung die Kamera.
+    @State private var trialStartFeature: PremiumFeature?
+    /// GP-0345: Abzeichen, das während Kamera oder Ergebnis-Seite frei wurde; erscheint erst nach dem Schließen.
+    @State private var heldBadge: Badge?
     @State private var showDailyCap = false
     /// „Zum Teller“ im Foto-Ergebnis: danach das Blatt „Eintragen“ mit dem offenen Teller.
     @State private var showPlateAdd = false
@@ -125,6 +129,7 @@ struct RootView: View {
             tab = NewSurface.resolvedTab(requested, on: NewSurface.isOn)
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
+            releaseHeldBadge()
             // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
             if let choice = cameraRowChoice {
                 // GP-0245: Weg aus der Reihe unter dem Auslöser (Strichcode, Suchen, Gemerkte).
@@ -177,7 +182,7 @@ struct RootView: View {
             }
         }
         // P4: fertige Hintergrund-Auswertung direkt auf der Ergebnis-Seite öffnen (keine zweite Auswertung).
-        .fullScreenCover(item: $resumeScan) { pending in
+        .fullScreenCover(item: $resumeScan, onDismiss: { releaseHeldBadge() }) { pending in
             ScanFlowView<MealAnalysis, MealResultView>(
                 config: rescuingConfig,
                 resuming: pending,
@@ -287,8 +292,26 @@ struct RootView: View {
                             onManual: { showQuickAdd = true },
                             onPurchase: { core.isPaywallPresented = true })
         }
-        .sheet(item: $premiumInfo) { feature in
+        .sheet(item: $premiumInfo, onDismiss: {
+            // GP-0345 (K1): nach dem Teststart aus dem Blatt der Foto-Schätzung gleich zur Kamera (ohne „Schließen“ und Mitte).
+            let feature: PremiumFeature? = trialStartFeature
+            trialStartFeature = nil
+            if Z2TrialStart.opensCamera(after: feature, start: PremiumGate.estimateStart(core)) { openScan() }
+        }) { feature in
             PremiumExplainSheet(feature: feature, onManual: { openLog(.manual) }, onWay: { way in openLog(way) })
+        }
+        // GP-0345: Test gestartet (oder gekauft), während ein Premium-Blatt offen ist: Die Bezahlseite schließt sich selbst
+        // (Kern), das Blatt zeigt kurz die Bestätigung und schließt sich dann auch (`PremiumExplainSheet`). Hier nur merken,
+        // welches Blatt offen war, damit nach dem Schließen die Kamera aufgeht.
+        .onChange(of: core.purchases.hasAccess) { _, has in
+            guard Z2TrialStart.closesSheet(hasAccess: has, open: premiumInfo) else { return }
+            trialStartFeature = premiumInfo
+        }
+        // GP-0345: ein neues Abzeichen (z. B. „Erstes Foto“) nicht unter der Vollbild-Seite ablaufen lassen.
+        .onChange(of: badges.justUnlocked) { _, badge in
+            guard let badge, Z2FirstMeal.holdsBadge(coverOpen: showScan || resumeScan != nil) else { return }
+            heldBadge = badge
+            badges.justUnlocked = nil
         }
         .sheet(isPresented: $showDailyCap) {
             DailyCapSheet(onWay: { way in openLog(way) })
@@ -419,6 +442,13 @@ struct RootView: View {
         case .weight:
             if NewSurface.isOn { showNewWeight = true } else { showWeightFromAction = true }
         }
+    }
+
+    /// GP-0345: zurückgehaltenes Abzeichen zeigen, sobald Kamera oder Ergebnis-Seite zu ist.
+    private func releaseHeldBadge() {
+        guard let badge = heldBadge else { return }
+        heldBadge = nil
+        badges.justUnlocked = badge
     }
 
     /// Weg ohne KI (Tagesgrenze, kein Zugang): „Eintragen“ gleich am passenden Reiter.

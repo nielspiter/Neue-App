@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// GP-0143 (D297): eine gemeinsame Karte für die leeren Zustände der Stufe 2 (D248) im Cal-AI-nahen Stil nach GP-0121:
+/// GP-0143 (D297): eine gemeinsame Karte für die leeren Zustände der Stufe 2 (D248) im Stil von GP-0121:
 /// weiße Karte mit Schatten statt Rand, ein Kapsel-Knopf, Farben und Maße nur aus `SurfaceStyle`. Sie ändert weder Sätze
 /// noch Knöpfe noch Wege; sie ersetzt nur das Aussehen (Today leer, Verlauf leer).
 enum Z2EmptyStateCardSpec {

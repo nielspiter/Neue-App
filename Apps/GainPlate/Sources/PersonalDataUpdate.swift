@@ -11,6 +11,29 @@ enum PersonalDataUpdate {
     static let minimumAge = 18
     /// Bereich der Größe wie im Fragebogen (`NewQuestionnaire`, Frage „height“).
     static let heightRange: ClosedRange<Double> = 140...220
+    /// GP-0346b: ältestes Geburtsjahr im Rad (wie bisher 100 Jahre zurück).
+    static let oldestAge = 100
+
+    /// GP-0346b: Geburtsjahre, die das Rad anbietet (aufsteigend). Nur Jahre, die `AgeGate.isOldEnough` mit
+    /// `minimumAge` bestehen; wer im laufenden Jahr 18 wird, ist dabei (Selbstauskunft wie im Fragebogen).
+    /// Die Prüfung beim Speichern (`rejection`) bleibt als zweites Schloss.
+    static func allowedBirthYears(now: Date = .now) -> [Int] {
+        let year: Int = Calendar.current.component(.year, from: now)
+        return ((year - oldestAge)...year).filter { AgeGate.isOldEnough(birthYear: $0, minimumAge: minimumAge, now: now) }
+    }
+
+    /// GP-0346b: gespeichertes Jahr in den Bereich des Rads holen (sonst stünde das Rad auf keinem Eintrag).
+    static func clampedBirthYear(_ year: Int, now: Date = .now) -> Int {
+        let allowed: [Int] = allowedBirthYears(now: now)
+        guard let oldest = allowed.first, let youngest = allowed.last else { return year }
+        return min(max(year, oldest), youngest)
+    }
+
+    /// GP-0346b: gespeichertes Jahr ergibt weniger als das Mindestalter (normal unmöglich). Die Seite sagt es dann,
+    /// statt das Jahr still zu verschieben.
+    static func isTooYoung(_ year: Int, now: Date = .now) -> Bool {
+        !AgeGate.isOldEnough(birthYear: year, minimumAge: minimumAge, now: now)
+    }
 
     struct Input: Equatable {
         var sex: GainPlan.Sex
@@ -67,6 +90,8 @@ enum PersonalDataUpdate {
         var forPlan: OnboardingAnswers = answers
         forPlan["weight"] = String(weight)
         forPlan["goal"] = old.goalFocus == RecompGoal.raw ? RecompGoal.raw : old.goal.rawValue
+        // GP-0342: ohne Freigabe rechnet „Angaben ändern“ nie einen Abnehm-Plan neu.
+        if forPlan["goal"] == GainPlan.Goal.lose.rawValue, !LoseRules.offered { forPlan["goal"] = GainPlan.Goal.maintain.rawValue }
         forPlan["target"] = String(old.targetWeight)
         if forPlan["edHistory"] == nil, old.edCaution { forPlan["edHistory"] = "skip" }
         if let experience = old.trainingExperience { forPlan["trainingExperience"] = experience }

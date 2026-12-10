@@ -117,19 +117,25 @@ struct Z2StartPaceView: View {
     let plan: GainPlan
     let onDone: (GainPlan) -> Void
     @State private var pace: Double
+    /// GP-0343 (H3): Sollbereich (nur mit Schalter); der Schieber bietet dann nur Tempi, deren Tagesziel darin bleibt.
+    private let kcalRange: Z2TargetRange.Range?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     init(plan: GainPlan, onDone: @escaping (GainPlan) -> Void) {
         self.plan = plan
         self.onDone = onDone
-        _pace = State(initialValue: Z2StartPace.initialPace(plan: plan))
+        let kcalRange: Z2TargetRange.Range? = Z2StartPace.targetRange(plan: plan)
+        self.kcalRange = kcalRange
+        _pace = State(initialValue: Z2StartPace.initialPace(plan: plan, targetRange: kcalRange))
     }
 
     var body: some View {
-        let range: ClosedRange<Double> = Z2StartPace.range(plan: plan)
+        let range: ClosedRange<Double> = Z2StartPace.range(plan: plan, targetRange: kcalRange)
         let recommended: ClosedRange<Double> = GoalLimits.recommendedPace(plan: plan)
-        let preview: GoalChange.Preview = Z2StartPace.preview(plan: plan, pace: pace)
+        let preview: GoalChange.Preview = Z2StartPace.preview(plan: plan, pace: pace, targetRange: kcalRange)
+        // Nur ein Tempo möglich: der Schieber steht still (nie ein Schieber ohne Spannweite).
+        let movable: Bool = Z2TargetRange.sliderMovable(range)
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.l) {
                 Text(T(plan.isLosing ? "z2s.pace.title.lose" : "z2s.pace.title"))
@@ -155,9 +161,10 @@ struct Z2StartPaceView: View {
                     }
                     // Der Schieber sagt Wert und Einheit selbst an; die Zahl nicht doppelt vorlesen.
                     .accessibilityHidden(true)
-                    PaceTrack(value: $pace, range: range, recommended: recommended,
+                    PaceTrack(value: $pace, range: movable ? range : Z2StartPace.range(plan: plan), recommended: recommended,
                               hint: Z2Voice.paceHint(recommended: recommended))
                         .frame(minHeight: 44)
+                        .disabled(!movable)
                     Z2TwoPart(minGap: style.spacing.s) {
                         Text(T("z2s.pace.slower"))
                     } trailing: {
@@ -189,7 +196,7 @@ struct Z2StartPaceView: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button(T("z2s.continue")) {
-                onDone(Z2StartPace.apply(plan: plan, pace: pace))
+                onDone(Z2StartPace.apply(plan: plan, pace: pace, targetRange: kcalRange))
             }
             .buttonStyle(SurfacePrimaryButtonStyle())
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)

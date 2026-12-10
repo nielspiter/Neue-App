@@ -33,7 +33,7 @@ struct WeightLogView: View {
             if shown.isEmpty {
                 let stage2: Bool = SurfaceStyle.isStage2()
                 if stage2 {
-                    // GP-0143 (D297): Stufe 2 als Karte im Cal-AI-Stil; Satz und Knopf wie in D248.
+                    // GP-0143 (D297): Stufe 2 als Karte mit Schatten und Kapsel-Knopf; Satz und Knopf wie in D248.
                     let showsButton: Bool = Z2EmptyStates.historyShowsButton(gate: GateState.current(plan: planStore.plan))
                     Z2EmptyStateCard(symbol: "scalemass", sentence: T(Z2EmptyStates.historyKey(stage2: true)),
                                      buttonTitle: showsButton ? T("weight.add") : nil, buttonSymbol: "scalemass",

@@ -102,6 +102,7 @@ struct SurfaceStyle: Equatable {
     /// `Z2TargetRange.Level`: dunkelgrün, grün, hellgrün, neutral, gelb, orange, dunkelorange, rot. Nur Flächen; die Lage steht
     /// zusätzlich als Zeichen im Feld (Farbe allein reicht nicht). Hell mit dunkler, dunkel mit heller Schrift (`primaryText`),
     /// Kontrast in jeder Stufe mindestens 5,2:1.
+    /// Farbfolge ist eine Entscheidung des Inhabers (9.12.); ein Wechsel zu Grautönen wäre seine Wahl (Vorschlag GP-0347).
     var levelColors: [SurfaceColor] = [
         SurfaceColor(light: 0x5DB874, dark: 0x1F5C35),
         SurfaceColor(light: 0x8ACB93, dark: 0x2B7A45),
@@ -167,7 +168,7 @@ struct SurfaceStyle: Equatable {
         macroOrder: [.protein, .carbs, .fat]
     )
 
-    /// Stufe 2 (GP-0121, Entscheidung Niels 6.12.2026 „Cal AI zu 100 %“, gilt vor D191/D204/D274): Aussehen wieder wie
+    /// Stufe 2 (GP-0121, Entscheidung Niels 6.12.2026, gilt vor D191/D204/D274): Aussehen wieder wie
     /// Stufe 1 (helle Fläche, weiße runde Karten mit Schatten, schwarzer Kapsel-Knopf, Nährwert-Farben wie Stufe 1).
     /// Die Funktionen hinter Stufe 2 bleiben; aus Stufe 2 bleiben nur kleine Verbesserungen:
     /// - gerundete Zahlen (`numberDesign .rounded`), dadurch bleibt `stage2 != stage1` (Schalter-Vergleiche greifen weiter);
@@ -280,6 +281,9 @@ struct SurfaceStyle: Equatable {
     /// besser, auf keinen Fall schlechter“). Ab Werk AUS, bis Vorher-Nachher-Bilder belegen, dass Stufe 2 nicht schlechter
     /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
     static let stage2DefaultsKey = "surfaceStage2"
+    /// GP-0344: Schlüssel, die „Alle Daten löschen“ zurücksetzt (Werkszustand; ohne Wert gilt `stage2Default`).
+    /// Hier, damit keine andere Datei den Schlüssel roh nennt (D237).
+    static var deleteAllKeys: [String] { [stage2DefaultsKey] }
 
     /// D202 (6.12.2026): Blindvergleich D193 ergab Stufe 2 in 12 von 14 Bildpaaren besser, 2 gleich, keins schlechter.
     /// Darum in der TestFlight-Fassung ab Werk an (wie die neue Oberfläche); App Store, Tests und Bilder: aus.

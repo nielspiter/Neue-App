@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Wisch-Karten unter der Wochenleiste (D22, Leitbild Cal AI): 1 Kalorien + Makros, 2 Ballaststoffe/Zucker/Natrium,
+/// Wisch-Karten unter der Wochenleiste (D22): 1 Kalorien + Makros, 2 Ballaststoffe/Zucker/Natrium,
 /// 3 Wasser. Punkte darunter zeigen die Seite. Karte 3 nur, wenn der Schutz Wasser zeigt.
 /// GP-0116: In Stufe 2 mit Apple Health stehen auf Karte 3 oben „Schritte“ und „Verbrannt“ (`Z2ActivityCards`), Wasser darunter.
 struct NewTodayPages<First: View>: View {

@@ -8,7 +8,7 @@ struct Z2PortionCountRow: View {
     let serving: Double
     let unitSymbol: String
 
-    @AppStorage("gp131.portion.mode") private var modeRaw = Z2SearchExtras.CountMode.fraction.rawValue
+    @AppStorage(Z2SearchExtras.modeStorageKey) private var modeRaw = Z2SearchExtras.CountMode.fraction.rawValue
     @State private var decimalField: Double?
     @FocusState private var decimalFocused: Bool
     private var style: SurfaceStyle { SurfaceStyle.current }

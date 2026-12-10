@@ -18,14 +18,17 @@ struct Z2RecalculateView: View {
     /// GP-0315: zwei Schritte wie von Niels beschrieben: erst die Angaben, dann „Berechnen“ und das Ergebnis.
     @State private var showsResult = false
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var thisYear: Int { Calendar.current.component(.year, from: .now) }
-    private var years: [Int] { Array(((thisYear - 100)...(thisYear - PersonalDataUpdate.minimumAge)).reversed()) }
+    /// GP-0346b: dieselbe Liste wie unter „Angaben“ (`PersonalDataUpdate.allowedBirthYears`).
+    private var years: [Int] { Array(PersonalDataUpdate.allowedBirthYears().reversed()) }
+    /// GP-0346b: gespeichertes Geburtsjahr war zu jung (normal unmöglich) und wurde ins Rad geholt; die Seite sagt es.
+    @State private var ageClamped = false
 
     private var protection: Bool {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers).protection
     }
     private var oldRange: Z2TargetRange.Range? {
-        Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: protection)
+        // GP-0343 (H2): derselbe Bereich, den Heute bis jetzt gezeigt hat.
+        Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first), protection: protection)
     }
     private var preview: Z2Recalculate.Preview? {
         guard let input, let plan = planStore.plan else { return nil }
@@ -34,7 +37,7 @@ struct Z2RecalculateView: View {
     }
     private func hardLower(_ preview: Z2Recalculate.Preview) -> Double {
         guard let plan = preview.plan, let range = preview.range, let input else { return -Z2TargetRange.maxOffset }
-        return Z2TargetRange.hardLowerOffset(needKcal: range.need,
+        return Z2TargetRange.hardLowerOffset(goal: range.goal, needKcal: range.need,
                                              floorKcal: KcalFloor.kcal(plan: plan, currentKg: input.weightKg),
                                              protection: protection || plan.lowBMI || plan.edCaution)
     }
@@ -48,7 +51,7 @@ struct Z2RecalculateView: View {
                         resultCard(preview)
                         Button(T("gp302.save")) { save() }
                             .buttonStyle(SurfacePrimaryButtonStyle())
-                            .disabled(preview.plan == nil || saved)
+                            .disabled(preview.plan == nil || preview.loseBlocked || saved)
                         if saved {
                             Label(T("gp302.saved"), systemImage: "checkmark.circle")
                                 .font(.subheadline)
@@ -60,6 +63,12 @@ struct Z2RecalculateView: View {
                     } else {
                         stepLine(T("gp315.step1"))
                         formCard(binding)
+                        if ageClamped {
+                            Text(T("pd1.underAge"))
+                                .font(.footnote)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if let preview, preview.rejection != nil { resultCard(preview) }
                         Button(T("gp315.calculate")) { Z2Motion.change { showsResult = true } }
                             .buttonStyle(SurfacePrimaryButtonStyle())
@@ -74,7 +83,13 @@ struct Z2RecalculateView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard input == nil, let plan = planStore.plan else { return }
-            input = Z2Recalculate.current(plan: plan, answers: OnboardingStore.load(), latestKg: weights.first?.kg)
+            var start: Z2Recalculate.Input = Z2Recalculate.current(plan: plan, answers: OnboardingStore.load(),
+                                                                   latestKg: Z2TargetRange.effectiveKg(plan: plan,
+                                                                                                       latest: Z2TargetRange.weighing(weights.first)))
+            // GP-0346b: Rad steht immer auf einem erlaubten Jahr; ein zu junges gespeichertes Jahr wird gemeldet.
+            ageClamped = PersonalDataUpdate.isTooYoung(start.birthYear)
+            start.birthYear = PersonalDataUpdate.clampedBirthYear(start.birthYear)
+            input = start
         }
     }
 
@@ -90,7 +105,10 @@ struct Z2RecalculateView: View {
     private func formCard(_ value: Binding<Z2Recalculate.Input>) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
             Picker(T("gp302.goal"), selection: value.goal) {
-                Text(T("gp300.goal.lose")).tag(Z2TargetRange.Goal.lose)
+                // GP-0342: „Abnehmen“ nur, wenn es freigegeben ist (keine Wahl, die still etwas anderes speichert).
+                if LoseRules.offered {
+                    Text(T("gp300.goal.lose")).tag(Z2TargetRange.Goal.lose)
+                }
                 Text(T("gp300.goal.hold")).tag(Z2TargetRange.Goal.hold)
                 Text(T("gp300.goal.gain")).tag(Z2TargetRange.Goal.gain)
             }
@@ -106,6 +124,7 @@ struct Z2RecalculateView: View {
                     Text(String(year)).tag(year)
                 }
             }
+            .onChange(of: value.wrappedValue.birthYear) { _, _ in ageClamped = false }
             Stepper(value: value.heightCm, in: PersonalDataUpdate.heightRange, step: 1) {
                 row(T("pd1.height"), Units.lengthText(value.wrappedValue.heightCm))
             }
@@ -144,7 +163,7 @@ struct Z2RecalculateView: View {
     @ViewBuilder
     private func resultCard(_ preview: Z2Recalculate.Preview) -> some View {
         if let rejection = preview.rejection {
-            Text(T(rejectionKey(rejection)))
+            Text(rejectionText(rejection))
                 .font(.subheadline)
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -155,7 +174,8 @@ struct Z2RecalculateView: View {
                 let shown = Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need)
                 let badge: Z2Recalculate.Badge? = Z2Recalculate.badge(
                     offsets: ownOffsets ? offsets : shown,
-                    suggestion: Z2TargetRange.suggestion(for: range.goal, needKcal: range.need),
+                    suggestion: Z2TargetRange.goalLimited(Z2TargetRange.suggestion(for: range.goal, needKcal: range.need),
+                                                          goal: range.goal),
                     hardLower: hardLower(preview),
                     upperWarning: ownOffsets && Z2TargetRange.needsUpperWarning(offsets, needKcal: range.need))
                 HStack(alignment: .firstTextBaseline) {
@@ -172,25 +192,25 @@ struct Z2RecalculateView: View {
                             .background(style.cardBorder.color, in: Capsule())
                     }
                 }
-                resultLine(T("gp302.bmr"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal))))
-                resultLine(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
-                resultLine(T("gp302.target"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget))))
+                resultLine(T("gp302.bmr"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal)))
+                resultLine(T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need)))
+                resultLine(T("gp302.target"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget)))
                 resultLine(T("gp300.goal.range"),
-                           Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+                           Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 Z2RangeHandles(offsets: Binding(
                     get: { ownOffsets ? offsets : Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need) },
                     set: { offsets = $0 }
                 ), hardLower: hardLower(preview)) { ownOffsets = true }
                 // GP-0315: Hinweis an der harten Untergrenze gehört zum Ergebnis.
-                if Z2Recalculate.atHardLower(ownOffsets ? offsets : shown, hardLower: hardLower(preview)) {
+                if badge != .recommended, Z2Recalculate.atHardLower(ownOffsets ? offsets : shown, hardLower: hardLower(preview)) {
                     Label(T("gp301.goal.locked"), systemImage: "lock")
                         .font(.footnote)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let before = planStore.plan, let oldRange {
-                    Text(Z2Units.relabel(T("gp302.before", Z2Balance.energy(before.kcalTarget),
-                                           Z2Balance.energy(oldRange.low), Z2Balance.energy(oldRange.high))))
+                    Text(Z2Units.sentence("gp302.before", Z2Balance.energy(before.kcalTarget),
+                                          Z2Balance.energy(oldRange.low), Z2Balance.energy(oldRange.high)))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -255,15 +275,20 @@ struct Z2RecalculateView: View {
         let term: Int = Z2Recalculate.sexTerm(plan.sex)
         let sign: String = term < 0 ? "\u{2212} \(abs(term))" : "+ \(term)"
         let factor: String = plan.activityFactor.formatted(.number.precision(.fractionLength(2)))
-        return T("gp302.how.text", kg, cm, plan.age, sign, Z2Balance.energy(preview.bmrKcal), factor,
-                 Z2Balance.energy(preview.needKcal))
+        // GP-0348: Energie-Zahlen schon in der gewählten Einheit, darum `Z2Units.sentence` statt `T()`.
+        return Z2Units.sentence("gp302.how.text", kg, cm, plan.age, sign, Z2Balance.energy(preview.bmrKcal), factor,
+                                Z2Balance.energy(preview.needKcal))
     }
 
-    private func rejectionKey(_ rejection: Z2Recalculate.Rejection) -> String {
+    /// GP-0347 (Text-Runde, Bündel A): die Gewichtsgrenzen kommen aus `Z2Recalculate.weightRange` und stehen in der
+    /// gewählten Einheit (kg oder lb), nicht mehr fest „35 und 180 kg“ im Text.
+    private func rejectionText(_ rejection: Z2Recalculate.Rejection) -> String {
         switch rejection {
-        case .underAge: return "pd1.underAge"
-        case .heightOutOfRange: return "pd1.heightRange"
-        case .weightOutOfRange: return "gp302.weightRange"
+        case .underAge: return T("pd1.underAge")
+        case .heightOutOfRange: return T("pd1.heightRange")
+        case .weightOutOfRange:
+            return T("gp302.weightRange", Units.massText(Z2Recalculate.weightRange.lowerBound),
+                     Units.massText(Z2Recalculate.weightRange.upperBound))
         }
     }
 
