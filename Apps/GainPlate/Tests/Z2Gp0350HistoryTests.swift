@@ -318,6 +318,29 @@ final class Z2Gp0350HistoryTests: XCTestCase {
         XCTAssertFalse(try source("Sources/Views/Z2ProgressRangeCards.swift").contains("day.eaten"))
     }
 
+    // MARK: 3. Wochenrückblick ohne Schutztage
+
+    /// Drei Tage mit Einträgen, einer davon ein Schutztag: der Rückblick zählt zwei Tage und rechnet den Schnitt ohne ihn,
+    /// wie Fortschritt und Wochenbericht.
+    func testWeekReviewSkipsProtectionDays() throws {
+        let defaults = suite(rangeOn: false)
+        let list = meals([-4: 2_000, -3: 3_000, -2: 4_000])
+        Z2OneCount.noteProtectionDay(protection: true, now: noon(-2), defaults: defaults, calendar: cal)
+        let protection: Set<String> = Z2OneCount.protectionDays(defaults: defaults)
+        XCTAssertEqual(protection, [key(-2)])
+        let plain = WeekReview.content(meals: list, weights: [], plan: nil, state: .normal, now: now, calendar: cal)
+        XCTAssertEqual(plain.loggedDays, 3)
+        let review = WeekReview.content(meals: list, weights: [], plan: nil, state: .normal, protectionDays: protection,
+                                        now: now, calendar: cal)
+        XCTAssertEqual(review.loggedDays, 2)
+        XCTAssertEqual(review.averageKcal, 2_500, accuracy: 0.1)
+        let digest = WeeklyDigest.summary(meals: list, weights: [], plan: nil, from: day(-7), to: today,
+                                          incompleteDays: protection, calendar: cal)
+        XCTAssertEqual(review.loggedDays, digest.loggedDays, "dieselbe Zahl wie der Wochenbericht")
+        XCTAssertTrue(try source("Sources/Views/NewProgressView.swift")
+            .contains("protectionDays: Z2OneCount.protectionDays(), now: .now))"), "Karte auf „Fortschritt“")
+    }
+
     func testDayTargetsWiring() throws {
         XCTAssertTrue(Z2TargetRange.userKeys.contains(Z2DayTargets.storageKey))
         XCTAssertTrue(BackupSettings.includes(Z2DayTargets.storageKey), "kommt mit der Sicherung (gehört zum Plan)")

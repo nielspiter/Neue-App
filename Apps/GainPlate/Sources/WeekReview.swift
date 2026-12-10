@@ -36,15 +36,18 @@ enum WeekReview {
         }
     }
 
+    /// GP-0350 (Bündel 9, Punkt 3): Schutztage (`Z2OneCount.protectionDays`) zählen hier so wenig wie in Fortschritt und
+    /// Wochenbericht, ebenso unvollständige Tage.
     static func content(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, state: GateState,
-                        incompleteDays: Set<String> = [], now: Date, calendar: Calendar = .current) -> Content {
+                        incompleteDays: Set<String> = [], protectionDays: Set<String> = [], now: Date,
+                        calendar: Calendar = .current) -> Content {
         if state.numberFree {
             return Content(showsNumbers: false, loggedDays: 0, averageKcal: 0, hasEstimates: false,
                            weightChangeKg: nil, sentence: T("p5.report.neutral"))
         }
         let r = range(now: now, calendar: calendar)
         let s = WeeklyDigest.summary(meals: meals, weights: weights, plan: plan, from: r.from, to: r.to,
-                                     incompleteDays: incompleteDays, calendar: calendar)
+                                     incompleteDays: incompleteDays.union(protectionDays), calendar: calendar)
         return Content(showsNumbers: s.loggedDays > 0, loggedDays: s.loggedDays, averageKcal: s.averageKcal,
                        hasEstimates: s.hasEstimates, weightChangeKg: s.trendChangeKg,
                        sentence: sentence(loggedDays: s.loggedDays))

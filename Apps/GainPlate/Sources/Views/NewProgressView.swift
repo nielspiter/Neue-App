@@ -166,7 +166,8 @@ struct NewProgressView: View {
                     if WeekReview.isAvailable(), WeekReview.shows(now: .now) || ScreenshotSupport.showsWeekReviewAnyDay {
                         WeekReviewCard(content: WeekReview.content(
                             meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: planStore.plan,
-                            state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
+                            state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
+                            protectionDays: Z2OneCount.protectionDays(), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
                     // GP-0183 (Masterplan Nr. 1, E15): Zähler bis zum ersten Wochen-Abgleich, nur Stufe 2.
