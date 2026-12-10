@@ -21,6 +21,11 @@ final class WW0227UpdateAndSoldTests: XCTestCase {
         XCTAssertTrue(SoldElsewhere.prefill(of: thing, soldOn: soldOn, includeHandedOver: true).map(\.rawValue).contains("vinted"))
         XCTAssertFalse(SoldElsewhere.prefill(of: thing, soldOn: soldOn, includeHandedOver: false).map(\.rawValue).contains("vinted"),
                        "ohne neuen Ablauf wie bisher")
+        // Verkaufs-Börse im Blatt umgestellt (vorher Vinted, jetzt eBay): Vinted war nur übergeben und muss wieder dazu.
+        let vinted = try XCTUnwrap(ListingPlatform(rawValue: "vinted"))
+        let switched = SoldElsewhere.switched(online: [], from: vinted, to: soldOn,
+                                              listed: SoldElsewhere.listedPlatforms(of: thing) + SoldElsewhere.handedOverPlatforms(of: thing))
+        XCTAssertEqual(switched, [vinted], "nur übergebene Börse geht beim Umschalten nicht verloren")
         XCTAssertTrue(AfterEditCard.mustDelete(thing.stand(on: .vinted).kind))
         thing.recordRemoved(.vinted, now: now)
         XCTAssertEqual(thing.stand(on: .vinted).kind, .removed)
