@@ -288,3 +288,4 @@
 - 10.12.2026 10:14 UTC: K+L grün (48511502089 Versuch 2), PR 608. M wartet (7589dd950).
 - 2026-12-10 10:17 UTC Zugang 1 (Koordination): Wiederwert K+L grün in der Wiederholung (48511502089), PR 608 eingefädelt (e4wcma b42f5ac4); Go für Lauf M. GainPlate: sechs Zweige startbereit, Lauf gesperrt bis zur Antwort des Inhabers. Wächter angestoßen.
 - 10.12.2026 10:20 UTC: Sechste Runde „Verkauft und danach“ abgelegt. Gesamtprüfung M läuft.
+- 10.12.2026 10:26 UTC: N0 (WW-0256) gebaut und geprüft (ee6ad14da). Lauf M 48524352531 läuft.
