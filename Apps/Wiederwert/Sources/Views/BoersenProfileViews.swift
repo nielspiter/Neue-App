@@ -20,7 +20,10 @@ struct BoersenProfileSection: View {
         } header: {
             Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)
         } footer: {
-            Text(T("profile.boerse.manual.note"))
+            // WW-0211: eigener Zweittext statt Grau des Systems; Lauf 48433041071 meldete auf dieser Seite bei größter Schrift
+            // „Contrast failed“ ohne Element. Nachgerechnet (hell, Seitengrund F2F2F7): Systemgrau 3,3:1, eigener Zweittext
+            // 5,1:1 (dunkel 8,2:1). Zustand unter dem Namen 5,7:1 auf der Zeile, Abschnittskopf 5,1:1: beide schon ausreichend.
+            Text(T("profile.boerse.manual.note")).foregroundStyle(Color.quietText)
         }
     }
 }
@@ -47,13 +50,18 @@ struct BoersePrefsView: View {
     var body: some View {
         let name = Boerse.find(boerse).name
         Form {
+            // WW-0211: Der erklärende Satz als eigene Zeile, nicht als Abschnitts-Kopf: dort wurde er abgeschnitten
+            // (Lauf 48433041071, hell und größte Schrift).
+            Section {
+                Text(T("prefs.title.note", name)).fixedSize(horizontal: false, vertical: true)
+            }
             Section {
                 Picker(T("profile.shipping"), selection: $value.shippingRaw) {
                     ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.navigationLink)
                 field(T("prefs.carrier"), prompt: T("prefs.carrier.prompt"), text: $value.carrier)
-                field(T("prefs.zip"), prompt: "", text: $value.zip)
+                field(T("prefs.zip"), prompt: T("prefs.zip.prompt"), text: $value.zip)
                     .keyboardType(.numberPad)
                 Picker(T("prefs.negotiable"), selection: negotiable) {
                     Text(T("prefs.negotiable.unset")).tag(0)
@@ -61,11 +69,9 @@ struct BoersePrefsView: View {
                     Text(T("prefs.negotiable.no")).tag(2)
                 }
                 .pickerStyle(.navigationLink)
-                field(T("prefs.signature"), prompt: "", text: $value.signature, multiline: true)
-            } header: {
-                Text(T("prefs.title.note", name)).fixedSize(horizontal: false, vertical: true)
+                field(T("prefs.signature"), prompt: T("prefs.signature.prompt"), text: $value.signature, multiline: true)
             } footer: {
-                Text(custom ? T("prefs.custom.note") : T("prefs.shared.note"))
+                Text(custom ? T("prefs.custom.note") : T("prefs.shared.note")).foregroundStyle(Color.quietText)
             }
             Section {
                 Button(saved ? T("prefs.saved") : T("prefs.save")) {
@@ -89,13 +95,16 @@ struct BoersePrefsView: View {
         .onChange(of: value) { _, _ in saved = false }
     }
 
+    // WW-0211 (Lauf 48440780300: Element ohne Beschreibung): jedes Feld mit Namen für VoiceOver und sichtbarem Platzhalter.
     private func field(_ label: String, prompt: String, text: Binding<String>, multiline: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).textRole(.note).foregroundStyle(Color.quietText)
             if multiline {
                 TextField(label, text: text, prompt: Text(prompt), axis: .vertical).lineLimit(1...4)
+                    .accessibilityLabel(Text(label))
             } else {
                 TextField(label, text: text, prompt: Text(prompt))
+                    .accessibilityLabel(Text(label))
             }
         }
         .accessibilityElement(children: .contain)

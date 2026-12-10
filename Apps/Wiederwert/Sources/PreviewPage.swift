@@ -1,0 +1,54 @@
+import Foundation
+
+/// WW-0211 (Wiederwert-Strang 10.12.; Lehre 9.12. in docs/LEHREN.md auf cznay1): Seite „Vorschau“ im Profil, auf der der
+/// Inhaber in einer Test-Fassung neue, noch ausgeschaltete Teile selbst einschalten kann. Zwei Sperren, weil der Belegname
+/// allein nicht sicher vor Apples Prüfern schützt:
+/// 1. `allowedInSource` – Konstante im Quelltext. **Vor jeder Einreichung auf `false`** (Zeile in `STORE.md`,
+///    „Vor dem Einfügen prüfen“; Test `WW0211PreviewPageTests` erinnert daran).
+/// 2. Nur in Test-Fassungen: TestFlight-Beleg `sandboxReceipt` (bzw. Debug-Bau).
+/// Jeder Punkt ist ab Werk aus; die Seite schaltet nur gespeicherte Werte (z. B. `NewFlow.defaultsKey`).
+enum PreviewPage {
+    static let allowedInSource = true
+
+    struct Item: Identifiable, Equatable {
+        let id: String
+        /// Gespeicherter Schalter (UserDefaults).
+        let defaultsKey: String
+        let titleKey: String
+        let noteKey: String
+    }
+
+    /// Punkte der Vorschau; weitere kommen dazu, sobald ihre Ansichten stehen.
+    static let items: [Item] = [
+        Item(id: "newFlow", defaultsKey: NewFlow.defaultsKey, titleKey: "labs.newFlow", noteKey: "labs.newFlow.note"),
+        Item(id: "ads", defaultsKey: PreviewFlag.ads.rawValue, titleKey: "labs.ads", noteKey: "labs.ads.note"),
+        Item(id: "after", defaultsKey: PreviewFlag.after.rawValue, titleKey: "labs.after", noteKey: "labs.after.note"),
+        Item(id: "earnings", defaultsKey: PreviewFlag.earnings.rawValue, titleKey: "labs.earnings", noteKey: "labs.earnings.note"),
+    ]
+
+    static var isAvailable: Bool { isAvailable(receipt: Bundle.main.appStoreReceiptURL) }
+
+    static func isAvailable(receipt: URL?, allowed: Bool = PreviewPage.allowedInSource) -> Bool {
+        guard allowed else { return false }
+        #if DEBUG
+        return true
+        #else
+        return receipt?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
+}
+
+/// WW-0212: weitere Vorschau-Punkte (ab Werk aus, nur mit der neuen Oberfläche). Eingeschaltet über die Seite „Vorschau“
+/// oder Startargument `-<Schlüssel> YES`.
+enum PreviewFlag: String, CaseIterable {
+    /// „Anzeige je Börse prüfen und ändern“.
+    case ads = "newAds"
+    /// „Nach dem Übergeben“ (Liste je Börse an der Sache).
+    case after = "newAfter"
+    /// „Einnahmen neu“ (Rechnung ohne Sparziel; der Ring bleibt).
+    case earnings = "newEarnings"
+
+    var isOn: Bool { enabled(defaults: .standard, surfaceOn: NewSurface.isOn) }
+
+    func enabled(defaults: UserDefaults, surfaceOn: Bool) -> Bool { surfaceOn && defaults.bool(forKey: rawValue) }
+}

@@ -87,6 +87,10 @@ struct EarningsView: View {
                     if NewSurface.isOn, summary.soldCount > 0 {
                         EarningsPeriodCard(period: $period, result: Selling.periodEarnings(items, period: period))
                     }
+                    // WW-0212: „Einnahmen neu“ (nur Vorschau), unter dem Ring.
+                    if PreviewFlag.earnings.isOn, summary.soldCount > 0 {
+                        EarningsLedgerCard(ledger: EarningsLedger.make(items), currency: "EUR")
+                    }
                     let week = NewSurface.isOn ? digestCache.current.week : Selling.week(items)
                     PlanCard(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -268,6 +272,8 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).
                 if NewFlow.isOn { BoersenProfileSection() }
+                // WW-0211: Vorschau neuer Teile, nur in Test-Fassungen und nur mit der Konstante im Quelltext.
+                if PreviewPage.isAvailable { PreviewPageSection() }
                 Section {
                     // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
                     Toggle(isOn: $showPrice) {

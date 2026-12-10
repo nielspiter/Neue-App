@@ -398,6 +398,7 @@ Abos (verlängern sich automatisch, eine Gruppe, zwei Produkte, kein Wochenabo, 
 Die App prüft keine Echtheit; bei oft gefälschten Marken zeigt sie stattdessen eine Prüfliste.
 
 ### Vor dem Einfügen prüfen
+- **Vor Einreichung: Vorschau aus.** `Sources/PreviewPage.swift`: `allowedInSource = false` setzen (die Seite „Vorschau“ im Profil gibt es sonst in Test-Fassungen; der Belegname allein schützt nicht sicher vor Apples Prüfern, Lehre 9.12.). Ausgeschaltete Punkte (z. B. `NewFlow`) bleiben dann für alle aus.
 - Die Preise in eckigen Klammern durch die Beträge aus App Store Connect ersetzen (bisherige Annahme 30,99 € und 4,99 €;
   Vorschlag vom 3.12.2026: 39,99 € und 4,49 €, Entscheidung im Fragebogen).
 - Die Grenzen (25 am Tag, 150 im Monat, Test 10 und 30) sind vorläufig. Ändert der Inhaber sie, hier, im Store-Text und in
