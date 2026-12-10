@@ -1014,13 +1014,6 @@ struct MealDetailView: View {
                     }
                 }
             }
-            // DA-Z2-0016: Gesundheitswert je Mahlzeit (nur Stufe 2; nie im Schutzfall, nie zahlenarm, nicht für Tages-Summen).
-            if Z2MealScore.isAvailable(.entryValues, gate: GateState.current(plan: planStore.plan)),
-               let input = Z2MealScore.input(meal), let result = Z2MealScore.score(input) {
-                Section {
-                    Z2MealScoreCard(result: result, inForm: true)
-                }
-            }
             Section {
                 Label(meal.originText, systemImage: meal.originSymbol)
                 // GP-0235 (A13): KI-Dienst wie im Foto-Ergebnis.

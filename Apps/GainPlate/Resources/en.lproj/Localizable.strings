@@ -4832,26 +4832,6 @@
 "ns.day.score.ex.missing" = "If a goal is missing, only the other values count. No entries, no number.";
 "ns.day.score.ex.morning" = "The number rises during the day. A low number in the morning is normal.";
 "ns.day.score.ex.note" = "The score is only an overview. It says nothing about your health.";
-"z2.mealscore.title" = "Health score";
-"z2.mealscore.value" = "%d of 10";
-"z2.mealscore.a11y" = "Health score %d of 10";
-"z2.mealscore.basis.macros" = "Roughly estimated from protein, carbs and fat.";
-"z2.mealscore.basis.details" = "Roughly estimated from protein, fat and the other known nutrients.";
-"z2.mealscore.how" = "How the score works";
-"z2.mealscore.how.hint" = "Opens a short explanation.";
-"z2.mealscore.ex.title" = "The health score";
-"z2.mealscore.ex.what" = "A number from 1 to 10 per meal. It is a rough guide, not a verdict.";
-"z2.mealscore.ex.start" = "Every meal starts at 5.";
-"z2.mealscore.ex.protein" = "More protein relative to calories raises it by up to 3.";
-"z2.mealscore.ex.fat" = "A small share of fat raises it by 1, a very large share lowers it by 1.";
-"z2.mealscore.ex.fiber" = "If fiber is known: plenty raises it by up to 2, very little lowers it by 1.";
-"z2.mealscore.ex.sugar" = "If sugar is known: a high share lowers it by up to 2.";
-"z2.mealscore.ex.satfat" = "If saturated fat is known: a high share lowers it by 1.";
-"z2.mealscore.ex.amount" = "The amount does not count. Eating less does not improve the score.";
-"z2.mealscore.ex.photo" = "For photo estimates the app only knows protein, carbs and fat.";
-"z2.mealscore.ex.missing" = "If values are missing or the meal is very small, no number is shown.";
-"z2.mealscore.ex.note" = "Only a rough overview of the mix. It does not replace medical advice.";
-"z2.mealscore.done" = "Done";
 "ns.search.more" = "Show %d more results";
 "ns.week.dayA11y" = "%@, %@ of %@ kcal";
 "ns.week.dayA11y.none" = "%@, nothing logged";
@@ -5152,9 +5132,6 @@
 "ns.help3.photoPrivacy.title" = "Photos and privacy";
 "ns.help3.photoPrivacy.where" = "Progress: progress photos; Photo: estimate a meal";
 "ns.help3.photoPrivacy.body" = "GainPlate stores a reduced copy of each progress photo in its app folder on this iPhone and does not send it for analysis; it only passes these copies on when you start “Share” or a backup, and if your iPhone’s iCloud or computer backup is on, the copies are included like other app data. A meal photo is sent only if you agreed to estimates and start one: the photo (at most 1280 pixels, without location and camera data) or your text, plus rounded open daily values, anything you add yourself, language and region, a fixed app key and a random device ID, sent through our intermediary to the AI service. GainPlate does not add your weight, age or goal by itself, and your iPhone keeps the result for up to 14 days so the same photo is not sent again. You delete a progress photo with “Delete photo” and all of them with “Delete all data” in Profile; shared images, backup files and the original in the Photos app stay.";
-"ns.help3.mealScore.title" = "How is the health score made?";
-"ns.help3.mealScore.where" = "Result after the photo; “Today” › tap an entry › “How the score works”";
-"ns.help3.mealScore.body" = "The health score is a number from 1 to 10 per meal and only a rough guide, not a verdict. It starts at 5 and depends on the share of protein and fat in the calories and, where known, on fibre, sugar and saturated fat. The amount does not count: eating less does not make the score better. For photo estimates the app only knows protein, carbs and fat, so the score is even rougher there; it does not replace medical advice.";
 
 // D107 (GP-0007): export shows up front what the file contains
 "gp7.preview" = "Diary table contains: %@. The complete table can also include daily targets, expenditure, body fat, body measurements and other nutrients. A file only leaves your iPhone when you share it.";

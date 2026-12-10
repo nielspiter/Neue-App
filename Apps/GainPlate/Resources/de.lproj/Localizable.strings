@@ -4832,26 +4832,6 @@
 "ns.day.score.ex.missing" = "Fehlt ein Ziel, zählen nur die übrigen Werte. Ohne Einträge gibt es keine Zahl.";
 "ns.day.score.ex.morning" = "Über den Tag steigt die Zahl. Am Morgen ist sie niedrig, das ist normal.";
 "ns.day.score.ex.note" = "Die Wertung ist nur ein Überblick. Sie sagt nichts über deine Gesundheit.";
-"z2.mealscore.title" = "Gesundheitswert";
-"z2.mealscore.value" = "%d von 10";
-"z2.mealscore.a11y" = "Gesundheitswert %d von 10";
-"z2.mealscore.basis.macros" = "Grob geschätzt aus Eiweiß, Kohlenhydraten und Fett.";
-"z2.mealscore.basis.details" = "Grob geschätzt aus Eiweiß, Fett und den bekannten weiteren Nährwerten.";
-"z2.mealscore.how" = "So entsteht der Wert";
-"z2.mealscore.how.hint" = "Öffnet eine kurze Erklärung.";
-"z2.mealscore.ex.title" = "Der Gesundheitswert";
-"z2.mealscore.ex.what" = "Eine Zahl von 1 bis 10 je Mahlzeit. Sie ist eine grobe Orientierung, kein Urteil.";
-"z2.mealscore.ex.start" = "Jede Mahlzeit beginnt bei 5.";
-"z2.mealscore.ex.protein" = "Mehr Eiweiß im Verhältnis zu den Kalorien hebt den Wert um bis zu 3.";
-"z2.mealscore.ex.fat" = "Ein kleiner Fett-Anteil hebt ihn um 1, ein sehr großer senkt ihn um 1.";
-"z2.mealscore.ex.fiber" = "Sind Ballaststoffe bekannt: viele heben ihn um bis zu 2, sehr wenige senken ihn um 1.";
-"z2.mealscore.ex.sugar" = "Ist Zucker bekannt: ein hoher Anteil senkt ihn um bis zu 2.";
-"z2.mealscore.ex.satfat" = "Sind gesättigte Fette bekannt: ein hoher Anteil senkt ihn um 1.";
-"z2.mealscore.ex.amount" = "Die Menge zählt nicht. Weniger essen macht den Wert nicht besser.";
-"z2.mealscore.ex.photo" = "Bei Foto-Schätzungen kennt die App nur Eiweiß, Kohlenhydrate und Fett.";
-"z2.mealscore.ex.missing" = "Fehlen Werte oder ist die Mahlzeit sehr klein, steht dort keine Zahl.";
-"z2.mealscore.ex.note" = "Nur ein grober Überblick über die Zusammensetzung. Ersetzt keine ärztliche Beratung.";
-"z2.mealscore.done" = "Fertig";
 "ns.search.more" = "%d weitere Treffer zeigen";
 "ns.week.dayA11y" = "%@, %@ von %@ kcal";
 "ns.week.dayA11y.none" = "%@, nichts eingetragen";
@@ -5152,9 +5132,6 @@
 "ns.help3.photoPrivacy.title" = "Fotos und Datenschutz";
 "ns.help3.photoPrivacy.where" = "Fortschritt: Fortschrittsfotos; Foto: Essen schätzen";
 "ns.help3.photoPrivacy.body" = "Fortschrittsfotos liegen als verkleinerte Kopie im App-Ordner auf diesem iPhone und werden nicht zur Auswertung gesendet; GainPlate gibt sie nur weiter, wenn du „Teilen“ oder eine Sicherung auslöst, und ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie darin wie andere App-Daten enthalten. Ein Essensfoto geht nur hinaus, wenn du der Schätzung zugestimmt hast und eine startest: das Foto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text, dazu gerundete offene Tageswerte, Angaben, die du selbst dazuschreibst, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung, über unseren Vermittler an den KI-Dienst. Gewicht, Alter und Ziel schickt GainPlate nicht selbst mit, und das Ergebnis merkt sich dein iPhone bis zu 14 Tage, damit dasselbe Foto nicht noch einmal gesendet wird. Ein Fortschrittsfoto löschst du mit „Foto löschen“, alle mit „Alle Daten löschen“ im Profil; geteilte Bilder, Sicherungsdateien und das Original in der Fotos-App bleiben bestehen.";
-"ns.help3.mealScore.title" = "Wie entsteht der Gesundheitswert?";
-"ns.help3.mealScore.where" = "Ergebnis nach dem Foto; „Heute“ › Eintrag antippen › „So entsteht der Wert“";
-"ns.help3.mealScore.body" = "Der Gesundheitswert ist eine Zahl von 1 bis 10 je Mahlzeit und nur eine grobe Orientierung, kein Urteil. Er beginnt bei 5 und richtet sich nach dem Anteil von Eiweiß und Fett an den Kalorien, wenn bekannt auch nach Ballaststoffen, Zucker und gesättigten Fetten. Die Menge zählt nicht: Weniger essen macht den Wert nicht besser. Bei Foto-Schätzungen kennt die App nur Eiweiß, Kohlenhydrate und Fett, darum ist der Wert dort noch gröber; eine ärztliche Beratung ersetzt er nicht.";
 
 // D107 (GP-0007): Export zeigt vorab, was in der Datei steht
 "gp7.preview" = "Tagebuch-Tabelle enthält: %@. Die komplette Tabelle kann zusätzlich Tagesziele, Verbrauch, Körperfett, Körpermaße und weitere Nährwerte enthalten. Eine Datei verlässt dein iPhone erst, wenn du sie teilst.";
