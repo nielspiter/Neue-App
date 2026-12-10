@@ -584,7 +584,8 @@ struct StackView: View {
             if items.isEmpty {
                 Button(action: onScan) {
                     // WW-0049: neue Oberfläche „Teil fotografieren“, alte wie bisher.
-                    Label(NewSurface.isOn ? T("stack.scan.first.new") : T("stack.scan.first"), systemImage: "camera")
+                    // WW-0271: bei größter Schrift Wort für Wort statt „fotografieren“ mitten im Wort zu brechen.
+                    WholeWordLabel(title: NewSurface.isOn ? T("stack.scan.first.new") : T("stack.scan.first"), systemImage: "camera")
                 }
                 .buttonStyle(.secondary)
                 Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)

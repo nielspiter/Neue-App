@@ -42,6 +42,10 @@ final class PruefBedienhilfenUITests: XCTestCase {
     /// dieser Texte hat eine Zeilengrenze oder einen Zuschnitt, alle nutzen Systemschrift und dürfen in die Höhe wachsen;
     /// gemeldet werden sie in allen Aussehen, auch einzeilig mit 20 pt Höhe. Sie gelten als Prüf-Irrtum, bis ein Gerät
     /// etwas anderes zeigt. Jede neue freie Meldung lässt den Test scheitern.
+    /// WW-0271 (Lauf log256): Die gemeldeten Höhen sind genau die natürlichen Zeilenhöhen (z. B. 20 = eine Zeile, 42 = zwei
+    /// Zeilen Grundschrift, 81 = zwei Zeilen Titel). Ausnahmen: „Klassischer Aran-Pullover“ ist wirklich auf 6 Zeilen
+    /// gekürzt (gewollt, mit „Mehr zeigen“); „Teil fotografieren“ bei größter Schrift brach mitten im Wort (behoben mit
+    /// `WholeWordLabel`, der Eintrag bleibt für hell und dunkel).
     static let knownClipped: [String] = [
         "Fotografiere ein Teil, Wiederwert schreibt", "Teil fotografieren", "Lindholm Strick", "Klassischer Aran-Pullover",
         "Bei Kleinanzeigen einstellen", "Der erste Tipper legt", "Den Titel schlägt die App", "Preis kopieren und",
