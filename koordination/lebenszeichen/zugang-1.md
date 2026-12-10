@@ -267,3 +267,4 @@
 - 10.12.2026 07:20 UTC: Lauf F+G+H 48494747809 gestartet 07:20 UTC auf 679e8335c (Stapel auf f7a94aa3, Gesamtprüfung: vier kleine Befunde behoben, einer mit Grund). Entwurf Scharfschalten abgelegt.
 - 10.12.2026 07:23 UTC: Bündel I (WW-0246–0247) gebaut (2e89fa315), Vorprüfung läuft. Drittes Paket entfällt: alle „teilweise“-Punkte im Soll-Abgleich warten auf Entscheidung, Schlüssel oder Formular-Fotos. Lauf F+G+H 48494747809 läuft.
 - 10.12.2026 07:24 UTC: Lauf F+G+H 48494747809 rot (eigener Fehler, Bündel H: privates var previewWatch machte Initialisierer privat; Bau schlug fehl). Behoben in ce815123e, kein Neustart ohne Go. Lehre: Nachbesserungen nach der Prüfung gegen alle Aufrufer lesen, auch kleine.
+- 10.12.2026 07:26 UTC: Zweiter Lauf F+G+H 48495604503 gestartet 07:26 UTC auf ce815123e nach gezielter Prüfung ohne Befund. I geprüft, ohne Befund.
