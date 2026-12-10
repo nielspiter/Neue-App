@@ -175,7 +175,9 @@ final class PruefBedienhilfenUITests: XCTestCase {
     /// Messhilfe (Wiederwert-Strang 10.12.): Lage von Element, Fenster und unterer Leiste als Zeile.
     private func frameNote(_ snap: any XCUIElementSnapshot) -> String {
         let window = (try? app.windows.firstMatch.snapshot())?.frame.height ?? 0
+        // Die eigene untere Leiste (TabShell) ist keine System-Leiste; ihre Lage zeigt der Knopf „Profil“ darin.
         let bar = (try? app.tabBars.firstMatch.snapshot()).map { "Leiste y=\(Int($0.frame.minY))+\(Int($0.frame.height))" }
+            ?? (try? app.buttons["Profil"].firstMatch.snapshot()).map { "Profil-Knopf y=\(Int($0.frame.minY))+\(Int($0.frame.height))" }
             ?? "keine Leiste"
         return "„\(snap.label.prefix(30))“ y=\(Int(snap.frame.minY))+\(Int(snap.frame.height)) Fenster=\(Int(window)) \(bar)"
     }
