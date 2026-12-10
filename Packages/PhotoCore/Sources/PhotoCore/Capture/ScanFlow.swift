@@ -759,6 +759,14 @@ struct FailureView: View {
     let close: () -> Void
 
     var body: some View {
+        // Passt alles auf den Bildschirm, sieht die Seite aus wie bisher; sonst (z. B. größte Schrift) scrollt sie.
+        FitsOrScrolls {
+            content
+        }
+        .screenBackground()
+    }
+
+    private var content: some View {
         VStack(spacing: 20) {
             Spacer()
             Image(uiImage: image)
@@ -791,7 +799,22 @@ struct FailureView: View {
             Button(L("common.close"), action: close).font(.subheadline).foregroundStyle(.secondary)
         }
         .padding(28)
-        .screenBackground()
+    }
+}
+
+/// Zeigt den Inhalt wie bisher, solange er in die Höhe passt. Passt er nicht (größte Schrift, kleines iPhone), steht
+/// derselbe Inhalt in einer Scroll-Fläche: Die Abstandhalter schrumpfen dann auf ihr Mindestmaß, nichts wird
+/// abgeschnitten, alle Knöpfe bleiben erreichbar.
+struct FitsOrScrolls<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView(.vertical) {
+                content
+            }
+        }
     }
 }
 
@@ -813,6 +836,22 @@ struct PhotoProblemView: View {
     let close: () -> Void
 
     var body: some View {
+        // Wie die Fehlerseite: unverändert, solange alles passt, sonst scrollbar.
+        FitsOrScrolls {
+            content
+        }
+        .screenBackground()
+        .onAppear {
+            // VoiceOver sagt beim Erscheinen den sichtbaren Hinweis an (Überschrift und Tipp, dieselben Texte).
+            guard UIAccessibility.isVoiceOverRunning else { return }
+            let text = Self.announcement(title: title, message: message)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                UIAccessibility.post(notification: .screenChanged, argument: text)
+            }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 20) {
             Spacer()
             Image(uiImage: image)
@@ -845,15 +884,6 @@ struct PhotoProblemView: View {
             Button(L("common.close"), action: close).font(.subheadline).foregroundStyle(.secondary)
         }
         .padding(28)
-        .screenBackground()
-        .onAppear {
-            // VoiceOver sagt beim Erscheinen den sichtbaren Hinweis an (Überschrift und Tipp, dieselben Texte).
-            guard UIAccessibility.isVoiceOverRunning else { return }
-            let text = Self.announcement(title: title, message: message)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                UIAccessibility.post(notification: .screenChanged, argument: text)
-            }
-        }
     }
 
     /// Was VoiceOver beim Erscheinen ansagt: die sichtbare Überschrift und der sichtbare Hinweis, sonst nichts.
