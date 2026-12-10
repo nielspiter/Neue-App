@@ -773,3 +773,13 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Dieselben Fragen stehen seit dem Morgen im Chat; der Inhaber hat seit 10.12. 00:20 UTC nicht geantwortet. Abgaben werden ab jetzt bei jeder stündlichen Wächter-Runde mitgelesen.
 - Standard-Zweig: claude/project-thread-hebc7k. Termine: 14.12. Geschäftsadresse-Karte (in 4 Tagen), 15.12. Gewerbe-Anleitung; beides noch offen.
 - Stand Apps: Wiederwert e4wcma `1ba9642d` (Bündel M und N0 heute eingefügt, N+O+0265 im Lauf 48541571477); GainPlate rszyxa `ded02378`, neun Bündel ohne Lauf gebaut, Läufe warten auf das Ja des Inhabers.
+
+## 2026-12-10 Große Überplanung (17:37 UTC, „Apps · Koordination · Teil 1“)
+- Lage: Fragebogen ohne neue Abgabe (8 Abgaben, letzte runde-10 vom 4.12.). Inhaber hat um ca. 13:05 UTC die vielen Prüfläufe gerügt („keine Prüfläufe mehr, ohne abzugleichen, weswegen“, „keine endlosen Tätigkeiten ohne Sinn und Verstand“). Beide Bau-Stränge stehen seitdem gewollt still und warten auf zwei Antworten (Wiederwert-Testversion laden; ein GainPlate-Sammellauf mit Testversion).
+- Messung (Auftrag der großen Runde): 10.12. bis 17:40 UTC 28 Mac-Läufe durch Push, 636 Minuten, im Mittel 23 Minuten; 8 rot. Wiederwert: 17 Läufe, 3 durch eigene, vorher findbare Fehler verloren (fehlender Import; zwei Quelltext-Wächter). PR-Läufe brechen sofort ab (0 Minuten), Fotoläufe gab es heute keine.
+- Größter Zeitfresser: Läufe ohne Zweck für den Inhaber und Läufe, die an eigenen Fehlern scheitern. Gegenmaßnahmen (umgesetzt): ein Lauf je App und Testversion plus höchstens ein Reparaturlauf, nur mit Ja; zwei Vorab-Werkzeuge ohne Mac (`kernimport.py`, `quellwaechter.py`); Regel im Handbuch Teil E.
+- Synergie: beide Werkzeuge gelten für jede App (GainPlate vor seinem einen Lauf ebenfalls: kernimport 0 gemeldet, quellwaechter noch laufen lassen).
+- Kosten/Verbrauch: Kontrollrunde von stündlich auf 5-mal täglich (8:13 bis 20:13 Wien, nachts keine); Schleifen-Runde 13:21 abgeschaltet und in die Überplanung gelegt; Runden schieben keine Stränge mehr an. Der Tagesbericht und der Tageslauf 11.12. gehören der Sammelzweig-Sitzung, Bitte um Anpassung ist dorthin gegangen (von hier nicht änderbar). Dieser Chat läuft auf Fable (vom Inhaber umgestellt); die Modell-Regel sieht für laufende Pflege Opus vor, Hinweis an den Inhaber.
+- Zusammenspiel: Den Inhaber hat heute gekostet, dass er Zweck und Ertrag der Läufe nicht kannte. Ab jetzt je Lauf zwei Sätze (wofür, was gebracht).
+- Zurückgestellt: WW-0276 (selbst abgeleitet, vier Prüfrunden); GP Bündel 13/14 und Menüleisten-Papier nicht begonnen.
+- Eigene offene Punkte unverändert: Geschäftsadresse-Karte bis 14.12., Gewerbe-Anleitung bis 15.12.

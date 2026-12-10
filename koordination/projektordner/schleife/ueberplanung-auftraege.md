@@ -13,3 +13,4 @@
 ## 10.12.2026 (große Runde)
 - Mac-Engpass 9.12. (sechs Abbrüche): messen, wie viele Mac-Minuten je Paket anfallen (Nachweis + PR-Lauf + Fotos); prüfen, ob PR-Lauf entfallen kann, wenn ein grüner Nachweis auf gleichem Stand vorliegt, und ob Fotoläufe gebündelt seltener reichen. Option Mac des Inhabers (Gerätesitzung) nur bei Bedarf; zurzeit ist kein Ordner freigegeben.
 - (erledigt 9.12. 18:55 UTC) Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ ist kein Cal-AI-Original, siehe RUNDEN.md 9.12.
+- (erledigt 10.12. 17:50 UTC) Messung Mac-Läufe am 10.12.: 28 CI-Läufe durch Push (636 Min., im Mittel 23 Min.; 18 grün, 8 rot, 2 abgebrochen), 4 TestFlight (40 Min.), PR-Läufe 4, alle sofort abgebrochen (0 Min.; entfällt also schon). Fotoläufe heute keine. Folge: Regel „ein Lauf je Testversion“ (Handbuch Teil E, Fallen Mac-Rechner), zwei Vorab-Werkzeuge. Mac des Inhabers: kein Bedarf.

@@ -227,6 +227,15 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   heißt. Vor jedem Mac-Lauf neue Tests ohne Mac auf Übersetzungsfallen durchsehen (Eigenschaft `name` oder `run` in
   einer XCTestCase-Klasse verdeckt XCTestCase; kostete am 9.12. einen ganzen Mac-Platz).
   Ein „[fotos]“-Commit mit nur Text-Änderungen startet keine Fotos.
+  Seit 10.12.2026 (Vorgabe des Inhabers, Wortlaut in `docs/LEHREN.md`): kein Mac-Lauf ohne benannten Zweck. Ein Lauf
+  hat genau einen Zweck, eine neue Testversion für den Inhaber: Fertiges sammeln, ein Lauf, Testversion; höchstens ein
+  Reparaturlauf, falls rot; jeder weitere nur mit seinem Ja. Zu jedem Lauf bekommt er zwei Sätze: wofür, was er
+  gebracht hat. Vor jedem Lauf Pflicht ohne Mac: `koordination/zugang1/kernimport.py <ref> <App>` (fehlender
+  `import PhotoCore`) und `koordination/zugang1/quellwaechter.py <ref> <App>` (Tests, die nur Quelltext lesen); Start
+  erst bei 0 Treffern. Kennzahl: Läufe, die durch eigene Fehler rot wurden; Ziel 0 (10.12.: 3 von 17 bei Wiederwert,
+  28 Mac-Läufe mit zusammen etwa 636 Minuten an einem Tag). Ende der Arbeit je App: die Wunschliste des Inhabers aus
+  seinen Videos; ein Punkt ist fertig, wenn er ihn auf dem iPhone gesehen und gutgeheißen hat. Keine selbst
+  abgeleiteten Pakete, Papiere oder mehrfachen Prüfrunden darüber hinaus.
 - **Fallen:** Ein einzelnes leeres Bildschirmfoto erst gezielt wiederholen, nicht den Code umbauen (59d5793b). Bei
   einem roten Test erst prüfen, ob die Erwartung stimmt: Ein Helfer schrieb einen falschen Test, der Code war richtig
   (277e07b1, behoben ffe246a1). Plausibilitäts-Grenzen aus echten Daten ableiten, nicht schätzen (Schmalz hat 902 kcal
