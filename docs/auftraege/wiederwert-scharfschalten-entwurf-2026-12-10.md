@@ -75,6 +75,8 @@ vorhandenen Felder.
 | 4.8 | Vorschau-Seite vor Einreichung aus (`allowedInSource = false`)? | Pflicht, keine Wahl |
 | 4.9 | Überall „Sache“ (EN „item“) statt „Teil“/„Artikel“, auch auf Kamera, Bezahlseite und Begrüßung des alten Wegs? Im neuen Ablauf ist es seit WW-0249 schon „Sache“ | Ja, zusammen mit A–E (Koordination 10.12.) |
 | 4.10 | Vormerker, keine Frage: `howto.honest` und `flow.step.handOver.explain` sagen „Wiederwert stellt nichts selbst ein“. Das stimmt nur, solange die eBay-Verbindung aus ist. Vor deren Einschalten anpassen (steht auch in WW-0081 und WW-0100) | beim Einschalten von eBay |
+| 4.11 | Preis in der Anzeige, wenn er nur von der App vorgewählt ist (Orientierung, nicht bestätigt): mitnehmen (wäre ein empfohlener Preis, zusammen mit B6) oder wie heute „Fehlt“? Ein selbst eingegebener oder bestätigter Preis geht schon heute in jede Anzeige (Test WW0252) | Inhaber; bis dahin „Fehlt“ |
+| 4.12 | Fragebogen für den neuen Ablauf: Mit A–E ab Werk braucht er eine eigene Fassung. Seiten „Erfahrung“ und „Monatsziel“ helfen der ersten Anzeige nicht; das Monatsziel setzt das Sparziel (hängt an E5). Die Antwort „Wo verkaufst du schon?“ wählt im neuen Ablauf die Börsen vor (WW-0252) | Inhaber, zusammen mit E5 |
 
 ## 6. Reihenfolge, wenn Ja
 
