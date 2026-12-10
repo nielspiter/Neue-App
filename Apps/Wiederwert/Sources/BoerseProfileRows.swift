@@ -61,8 +61,11 @@ enum BoerseProfileRows {
     }
 
     static func rows(defaults: UserDefaults = .standard, ebay: EbayConnect.State) -> [BoerseProfileRow] {
-        rows(chosen: BoerseSetup.load(defaults: defaults).chosen, ebay: ebay, allOff: BoerseSafety.isAllOff(defaults: defaults),
-             isEnabled: { BoerseSafety.isEnabled($0, defaults: defaults) },
-             isCustom: { BoersePreferences.isCustom($0, defaults: defaults) })
+        // WW-0249 (A2): Ohne Verbinden (`BoerseSafety.connectingAvailable`) wirken die Schalter nicht, darum kein „Aus“.
+        let switches = BoerseSafety.connectingAvailable
+        return rows(chosen: BoerseSetup.load(defaults: defaults).chosen, ebay: ebay,
+                    allOff: switches && BoerseSafety.isAllOff(defaults: defaults),
+                    isEnabled: { !switches || BoerseSafety.isEnabled($0, defaults: defaults) },
+                    isCustom: { BoersePreferences.isCustom($0, defaults: defaults) })
     }
 }

@@ -50,6 +50,8 @@ struct PreviewPageView: View {
 private struct PreviewToggle: View {
     let item: PreviewPage.Item
     @AppStorage private var on: Bool
+    /// WW-0249 (A8): „Neuer Ablauf“ an → „Anzeige je Börse“ an und gesperrt.
+    @AppStorage(NewFlow.defaultsKey) private var newFlowOn = false
 
     init(item: PreviewPage.Item) {
         self.item = item
@@ -57,8 +59,16 @@ private struct PreviewToggle: View {
     }
 
     var body: some View {
-        Toggle(isOn: $on) {
-            Text(T(item.titleKey)).fixedSize(horizontal: false, vertical: true)
+        if item.defaultsKey == PreviewFlag.ads.rawValue, newFlowOn {
+            Toggle(isOn: .constant(true)) {
+                Text(T(item.titleKey)).fixedSize(horizontal: false, vertical: true)
+            }
+            .disabled(true)
+            Text(T("labs.ads.coupled")).fixedSize(horizontal: false, vertical: true)
+        } else {
+            Toggle(isOn: $on) {
+                Text(T(item.titleKey)).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

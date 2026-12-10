@@ -389,7 +389,7 @@
 "share.openFailed.title" = "%@ ließ sich nicht öffnen";
 "share.openFailed.body" = "Weder die App noch die Webseite von %1$@ ging auf. Öffne %1$@ selbst und stell das Inserat dort ein.";
 "earn.noSalesYet" = "Noch kein Verkauf eingetragen. Sobald du ein Teil als verkauft markierst, stehen hier deine Einnahmen.";
-"photoStack.unreadable" = "Die Fotos von Artikel %d lassen sich nicht mehr lesen. Entferne ihn und wähle die Fotos noch einmal aus der Galerie.";
+"photoStack.unreadable" = "Die Fotos von Sache %d lassen sich nicht mehr lesen. Entferne sie und wähle die Fotos noch einmal aus der Mediathek.";
 "share.photoDenied.title" = "Wiederwert darf keine Fotos sichern";
 "share.photoDenied.body" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
 "share.photoDenied.action" = "Einstellungen öffnen";
@@ -426,15 +426,15 @@
 /* WW-0111 */
 "photoStack.menu" = "Fotos sortieren";
 "photoStack.title" = "Fotos sortieren";
-"photoStack.lead" = "Wähle bis zu %d Fotos aus der Galerie. Wiederwert sortiert sie zu Artikeln: Fotos, die kurz hintereinander entstanden sind und sich ähneln, gehören zusammen.";
+"photoStack.lead" = "Wähle bis zu %d Fotos aus der Mediathek. Wiederwert sortiert sie zu Sachen: Fotos, die kurz hintereinander entstanden sind und sich ähneln, gehören zusammen.";
 "photoStack.pick" = "Fotos wählen";
 "photoStack.pickAgain" = "Weitere Fotos hinzufügen";
 "photoStack.sorting" = "Fotos werden sortiert …";
 "photoStack.failed" = "Nicht geladen: %d. Liegen die Fotos in iCloud, hilft eine Verbindung zum Internet.";
-"photoStack.privacy" = "Das Sortieren geschieht auf diesem iPhone. Erst beim Auswerten gehen die Fotos eines Artikels wie bei jedem Foto an den KI-Dienst.";
-"photoStack.found" = "%d Artikel gefunden";
-"photoStack.note" = "In die Auswertung gehen die ersten %d Fotos eines Artikels. Langes Drücken: zusammenlegen, trennen oder entfernen. Ein Artikel bleibt in der Liste, bis seine Auswertung geklappt hat.";
-"photoStack.item" = "Artikel %1$d · %2$d Fotos";
+"photoStack.privacy" = "Das Sortieren geschieht auf diesem iPhone. Erst beim Auswerten gehen die Fotos einer Sache wie bei jedem Foto an den KI-Dienst.";
+"photoStack.found" = "Gefundene Sachen: %d";
+"photoStack.note" = "In die Auswertung gehen die ersten %d Fotos einer Sache. Langes Drücken: zusammenlegen, trennen oder entfernen. Eine Sache bleibt in der Liste, bis ihre Auswertung geklappt hat.";
+"photoStack.item" = "Sache %1$d · Fotos: %2$d";
 "photoStack.check" = "Bitte prüfen";
 "photoStack.analyze" = "Auswerten";
 "photoStack.merge" = "Mit dem nächsten zusammenlegen";
@@ -446,16 +446,16 @@
 "photoStack.mergeShort" = "Zusammenlegen";
 "photoStack.removeShort" = "Entfernen";
 /* WW-0140 */
-"photoStack.removed" = "Artikel %d entfernt.";
+"photoStack.removed" = "Sache %d entfernt.";
 "photoStack.undo" = "Rückgängig";
-"photoStack.restored" = "Artikel ist wieder in der Liste.";
+"photoStack.restored" = "Die Sache ist wieder in der Liste.";
 /* WW-0139 */
-"photoStack.full" = "Die Liste ist voll: %d Artikel passten nicht mehr hinein, das sind die zuletzt sortierten. Werte erst einige aus und wähle dann die übrigen Fotos.";
+"photoStack.full" = "Die Liste ist voll. Nicht mehr hineingepasst: %d Sachen, die zuletzt sortierten. Werte erst einige aus und wähle dann die übrigen Fotos.";
 /* WW-0150 */
-"photoStack.fullNow" = "Die Liste ist voll (höchstens %1$d Artikel oder %2$d Fotos). Werte erst einige aus, dann kannst du weitere Fotos wählen.";
+"photoStack.fullNow" = "Die Liste ist voll (höchstens %1$d Sachen oder %2$d Fotos). Werte erst einige aus, dann kannst du weitere Fotos wählen.";
 /* WW-0124 */
-"photoStack.summary" = "%d Artikel gefunden.";
-"photoStack.summary.failed" = "%1$d Artikel gefunden, %2$d Fotos nicht geladen.";
+"photoStack.summary" = "Gefundene Sachen: %d.";
+"photoStack.summary.failed" = "Gefundene Sachen: %1$d. Nicht geladene Fotos: %2$d.";
 "board.next" = "Weiter zum nächsten";
 "board.finish" = "Fertig";
 "board.done" = "Alle Inserate sind vorbereitet.";
@@ -1208,10 +1208,10 @@
 "listing.f.carrier" = "Versand mit %@";
 "after.action.handOver" = "Übergeben";
 "after.action.apply" = "Änderung übernehmen";
-"after.action.update" = "Bei %@ aktualisieren";
-"after.detail.unknown" = "Was bei der Börse steht, ist unbekannt (vor dem Merken übergeben).";
-"after.detail.unchanged" = "Seit der Übergabe unverändert.";
-"after.detail.changed" = "Geändert seit der Übergabe: %@";
+"after.action.update" = "Bei %@ selbst ändern";
+"after.detail.unknown" = "Wiederwert weiß nicht, was bei der Börse steht: Du hast diese Anzeige übergeben, bevor Wiederwert sich das merken konnte.";
+"after.detail.unchanged" = "Seit dem Übergeben unverändert.";
+"after.detail.changed" = "Seit dem Übergeben geändert: %@";
 "queue.check.progress" = "Anzeige %1$d von %2$d";
 "profile.boerse.connected" = "Verbunden";
 "profile.boerse.connectable" = "Nicht verbunden";
@@ -1230,7 +1230,7 @@
 "flow.step.photos.detail" = "Mit der Kamera oder aus der Mediathek";
 "flow.step.photos.action" = "Fotografieren";
 "flow.step.collect.title" = "Sachen sammeln";
-"flow.step.collect.pending" = "Ausgewählte Fotos: %d";
+"flow.step.collect.pending" = "Noch auszuwerten: %d";
 "flow.step.collect.count" = "Gesammelt: %d";
 "flow.step.collect.action" = "Fotos sortieren";
 "flow.step.assign.title" = "Börsen wählen";
@@ -1247,14 +1247,14 @@
 "flow.step.handOver.action" = "Übergeben";
 "assign.title" = "Börsen wählen";
 "assign.mode" = "Wie zuordnen?";
-"assign.mode.all" = "Alle auf alle Börsen";
+"assign.mode.all" = "Alle Sachen auf alle Börsen";
 "assign.mode.single" = "Einzeln wählen";
 "assign.all.summary" = "Sachen: %1$d, Börsen: %2$d. Wo eine Sache schon steht, kommt sie nicht noch einmal hin.";
 "assign.incomplete" = "Ohne Börse: %d. Wähle für jede Sache mindestens eine Börse.";
-"assign.ok" = "OK, Anzeigen vorbereiten (%d)";
-"assign.ok.hint" = "Du prüfst jede Anzeige, bevor etwas übergeben wird.";
+"assign.ok" = "Anzeigen vorbereiten (%d)";
+"assign.ok.hint" = "Du prüfst jede Anzeige, bevor du sie selbst bei der Börse einstellst.";
 "profile.boersen.section" = "Deine Börsen";
-"profile.boerse.manual.note" = "Übergabe von Hand: Wiederwert bereitet die Anzeige vor, einstellen tust du bei der Börse.";
+"profile.boerse.manual.note" = "Bei „Übergabe von Hand“ bereitet Wiederwert die Anzeige vor; einstellen tust du sie selbst bei der Börse.";
 "prefs.title.note" = "Was hier steht, setzt Wiederwert in jede Anzeige für %@ ein.";
 "prefs.carrier" = "Versanddienst";
 "prefs.carrier.prompt" = "z. B. DHL";
@@ -1268,7 +1268,7 @@
 "prefs.custom.note" = "Geänderte Angaben gelten nur für diese Börse; die übrigen folgen den gemeinsamen Angaben.";
 "prefs.save" = "Speichern";
 "prefs.saved" = "Gespeichert";
-"prefs.revert" = "Wieder wie für alle Börsen";
+"prefs.revert" = "Gemeinsame Angaben verwenden";
 "labs.title" = "Vorschau";
 "labs.lead" = "Diese Seite gibt es nur in Test-Fassungen. Was du hier einschaltest, ist noch nicht fertig und kann sich ändern. Ausschalten stellt alles wieder her; deine Daten bleiben.";
 "labs.newFlow" = "Neuer Ablauf (Start, Börsen im Profil, Zuordnung)";
@@ -1290,7 +1290,7 @@
 "ads.edit" = "Ändern";
 "ads.edit.a11y" = "%@ ändern";
 "ads.confirm" = "Anzeige bestätigen";
-"ads.confirm.note" = "Merkt sich die gezeigten Werte als geprüft. Änderst du später etwas, zeigt Wiederwert das an.";
+"ads.confirm.note" = "Wiederwert merkt sich diese Angaben als geprüft. Änderst du später etwas, siehst du es hier.";
 "after.title" = "Nach dem Übergeben";
 "after.note" = "Wiederwert sieht nur, was du hier eingibst oder bestätigst. Was du direkt bei der Börse änderst, sieht Wiederwert nicht.";
 "earn2.title" = "Erlös je Börse";
@@ -1314,7 +1314,7 @@
 "handover.queue.title" = "Übergeben";
 "handover.queue.none" = "Keine geprüfte Anzeige wartet. Prüfe zuerst deine Anzeigen beim Schritt „Anzeigen prüfen“.";
 "labs.area" = "Name des Bereichs";
-"labs.area.note" = "Zum Lesen in der App: Vorschläge aus den Entwürfen. Gilt überall nach einem Neustart der App. Ab Werk bleibt der bisherige Name.";
+"labs.area.note" = "Namensvorschläge zum Ausprobieren. Gilt überall nach einem Neustart der App. Ab Werk bleibt der bisherige Name.";
 /* WW-0217–0219: Ablauf ohne Hängenbleiben (Vorschau) */
 "ads.queue.start" = "Der Reihe nach prüfen (%d)";
 "ads.queue.skip" = "Diese überspringen";
@@ -1328,20 +1328,20 @@
 "ads.missing" = "Fehlt – bitte eintragen";
 "ads.fill" = "Eintragen";
 "ads.fill.a11y" = "%@ eintragen";
-"ads.editAll" = "Für alle Börsen dieser Sache übernehmen";
+"ads.editAll" = "Für diese Sache auf allen Börsen übernehmen";
 "assist.existing" = "Öffne deine bestehende Anzeige bei %@ und ändere dort nur diese Felder. Lege keine neue Anzeige an.";
 "flow.step.photos.library" = "Aus der Mediathek wählen";
 "assist.photosChanged" = "Seit dem Übergeben an %@ haben sich nur die Fotos geändert. Tausche sie in deiner bestehenden Anzeige dort aus; die neuen Fotos findest du in der Sache.";
 /* WW-0226: alle der Reihe nach auswerten (neuer Ablauf) */
 "photoStack.all" = "Alle der Reihe nach auswerten (%d)";
-"photoStack.all.confirm" = "%1$d Sachen – %2$d Auswertungen";
-"photoStack.all.note" = "Jede Sache wird einzeln ausgewertet und zählt wie sonst auch. Du kannst jederzeit später weitermachen; was noch nicht ausgewertet ist, bleibt in der Liste.";
+"photoStack.all.confirm" = "Sachen: %1$d – Auswertungen: %2$d";
+"photoStack.all.note" = "Jede Sache wird einzeln ausgewertet und zählt wie jede einzelne Auswertung zu deiner Grenze. Du kannst jederzeit später weitermachen; was noch nicht ausgewertet ist, bleibt in der Liste.";
 "photoStack.all.start" = "Starten";
 "photoStack.seq.progress" = "Weiter mit Sache %1$d von %2$d";
 "photoStack.seq.next" = "Jetzt weiter";
 "photoStack.seq.later" = "Später weitermachen";
 "assist.photosSwapped" = "Fotos ausgetauscht";
-"assist.photosSwapped.done" = "Gemerkt: Die neuen Fotos sind übergeben.";
+"assist.photosSwapped.done" = "Gemerkt: Die neuen Fotos sind bei der Börse.";
 "assist.photosToo" = "Auch die Fotos sind neu: Tausche sie dort ebenfalls aus.";
 /* WW-0227/0228: Änderung bei der Börse, nach Verkauf löschen (Vorschau) */
 "assist.updated" = "Bei %@ geändert";
@@ -1349,8 +1349,8 @@
 "after.sold.delete" = "Verkauft: Lösche die Anzeige bei %@, sonst kann jemand die Sache dort noch kaufen.";
 "after.sold.deleted" = "Dort gelöscht";
 "after.sold.deleted.done" = "Gemerkt: Anzeige bei %@ gelöscht.";
-"assist.removedOnly" = "Seit dem Übergeben an %1$@ ist weggefallen: %2$@. Lösche das dort in deiner Anzeige.";
-"after.sold.deleteMaybe" = "Verkauft: Falls nicht bei %@ verkauft, lösche die Anzeige dort, sonst kann jemand die Sache noch kaufen.";
+"assist.removedOnly" = "Seit dem Übergeben an %1$@ ist weggefallen: %2$@. Lösche das auch in deiner Anzeige dort.";
+"after.sold.deleteMaybe" = "Verkauft. Wenn nicht über %@: Lösche die Anzeige dort, sonst kann sie noch jemand kaufen.";
 "ads.rememberZip" = "Als feste Angabe für diese Börse merken";
 /* WW-0234–0236: Ablauf ohne Umweg (Vorschau) */
 "assist.check.changed" = "Die Anzeige für %@ hat sich seit dem Prüfen geändert. Prüfe sie noch einmal, dann hilft dir Wiederwert beim Einstellen.";
@@ -1363,14 +1363,14 @@
 "photoStack.seq.cap" = "Die Reihe hat angehalten: Für heute ist die Grenze erreicht. Noch in der Liste: %d";
 "photoStack.all.left" = "Heute noch möglich: %d. Danach hält die Reihe an, der Rest bleibt in der Liste.";
 /* WW-0240–0242: nächste Schritte auf leeren und fertigen Seiten */
-"ads.queue.handOverCount" = "Geprüfte übergeben (%d)";
+"ads.queue.handOverCount" = "Geprüfte Anzeigen übergeben (%d)";
 "ads.queue.noneChecked" = "In dieser Runde wurde keine Anzeige bestätigt. Übergeben geht erst nach dem Prüfen.";
 "ads.queue.back" = "Zurück zur Liste";
 "flow.done.next" = "Nächste Sache fotografieren";
 /* WW-0243–0245: Sache ohne Foto, Ansagen */
 "boerse.assist.lead.noPhoto" = "Zu dieser Sache gibt es kein Foto. Der erste Tipper kopiert ein Feld und öffnet %@; Fotos wählst du dort selbst aus. Dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
-"prefs.reverted" = "Zurückgesetzt: gilt wieder wie für alle Börsen";
-"handover.queue.finished" = "Übergeben fertig";
+"prefs.reverted" = "Zurückgesetzt: Die gemeinsamen Angaben gelten wieder.";
+"handover.queue.finished" = "Alles übergeben";
 /* WW-0246: Sachen ohne Auswertung */
 "flow.withoutAnalysis" = "Ohne Auswertung: %d";
 "withoutAnalysis.title" = "Ohne Auswertung";
@@ -1381,5 +1381,8 @@
 "labs.profileOrder.standard" = "Wie bisher";
 "labs.profileOrder.dailyFirst" = "Börsen, Datenschutz, Hilfe, dann Abo und Rechtliches";
 "labs.profileOrder.aboAfterBoersen" = "Börsen, Abo, Datenschutz und Rechtliches, Hilfe";
-"labs.profileOrder.note" = "Das Video legt nur fest: Börsen zuerst. Darum zwei Vorschläge zum Vergleichen. Datenschutz und Rechtliches bleiben immer sichtbar, nie unter „Weiteres“. Ab Werk bleibt das Profil wie bisher.";
+"labs.profileOrder.note" = "Fest steht nur: Börsen zuerst. Darum zwei Vorschläge zum Vergleichen. Datenschutz und Rechtliches bleiben immer sichtbar, nie unter „Weiteres“. Ab Werk bleibt das Profil wie bisher.";
 "profile.group.privacyLegal" = "Datenschutz und Rechtliches";
+"earn2.fastest.oneDay" = "Schnellster Verkauf: nach einem Tag";
+/* WW-0249: Kopplung der Vorschau-Schalter */
+"labs.ads.coupled" = "Gehört zum neuen Ablauf und ist mit ihm eingeschaltet.";

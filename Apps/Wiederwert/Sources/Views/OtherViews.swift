@@ -307,12 +307,15 @@ struct ProfileScreen: View {
                         }
                         .profileRow()
                         // WW-0084: Sicherheitsrahmen für das Verbinden (Notschalter, Ausschalter, Zustimmung, Tagesgrenze).
-                        NavigationLink {
-                            BoerseSafetyView()
-                        } label: {
-                            ProfileToggleLabel(title: T("safety.title"), note: T("safety.profile.note"))
+                        // WW-0249 (A1): nur, wenn es ein Verbinden gibt; sonst versprächen die Texte ein Fenster, das fehlt.
+                        if BoerseSafety.connectingAvailable {
+                            NavigationLink {
+                                BoerseSafetyView()
+                            } label: {
+                                ProfileToggleLabel(title: T("safety.title"), note: T("safety.profile.note"))
+                            }
+                            .profileRow()
                         }
-                        .profileRow()
                         // WW-0094: fester Satz am Ende jedes Inserats.
                         SignatureSettingRow()
                             .profileRow()
