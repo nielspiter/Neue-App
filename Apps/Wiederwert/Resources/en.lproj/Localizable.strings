@@ -1367,3 +1367,7 @@
 "ads.queue.noneChecked" = "No ad was confirmed in this round. Handing over works only after checking.";
 "ads.queue.back" = "Back to the list";
 "flow.done.next" = "Photograph the next thing";
+/* WW-0243–0245: item without photo, announcements */
+"boerse.assist.lead.noPhoto" = "This item has no photo. The first tap copies a field and opens %@; choose photos there yourself. Then come back to Wiederwert: the next field is ready.";
+"prefs.reverted" = "Reset: same as for all marketplaces again";
+"handover.queue.finished" = "Handing over done";

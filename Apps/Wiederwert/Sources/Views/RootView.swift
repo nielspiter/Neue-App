@@ -54,7 +54,11 @@ struct RootView: View {
     /// WW-0192: erhöht nach „Sicherung einlesen“; Stapel und Einnahmen stellen damit nur ihre Abfrage neu (kein Neuaufbau).
     @State private var stackGeneration = 0
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {

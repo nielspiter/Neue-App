@@ -239,7 +239,8 @@ struct BoerseAssistantView: View {
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(T("boerse.assist.lead", boerse.name))
+                // WW-0243: Ohne Foto nichts von der Mediathek versprechen; sagen, dass die Fotos bei der Börse gewählt werden.
+                Text(item.boersePhotos().isEmpty ? T("boerse.assist.lead.noPhoto", boerse.name) : T("boerse.assist.lead", boerse.name))
                     .textRole(.note)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)

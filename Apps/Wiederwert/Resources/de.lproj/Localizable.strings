@@ -1367,3 +1367,7 @@
 "ads.queue.noneChecked" = "In dieser Runde wurde keine Anzeige bestätigt. Übergeben geht erst nach dem Prüfen.";
 "ads.queue.back" = "Zurück zur Liste";
 "flow.done.next" = "Nächste Sache fotografieren";
+/* WW-0243–0245: Sache ohne Foto, Ansagen */
+"boerse.assist.lead.noPhoto" = "Zu dieser Sache gibt es kein Foto. Der erste Tipper kopiert ein Feld und öffnet %@; Fotos wählst du dort selbst aus. Dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
+"prefs.reverted" = "Zurückgesetzt: gilt wieder wie für alle Börsen";
+"handover.queue.finished" = "Übergeben fertig";

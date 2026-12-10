@@ -141,7 +141,11 @@ struct StackView: View {
         }
     }
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         // WW-0032: einmal je Neuzeichnen die gemerkten Werte auffrischen; nur geänderte Teile werden neu gerechnet.
         let _ = newSurface ? cache.refresh(items, showPrice: showPrice) : nil
         NavigationStack {
@@ -684,7 +688,11 @@ struct StackItemView: View {
         stateOwner = item.id
     }
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {

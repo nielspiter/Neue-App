@@ -87,6 +87,7 @@ struct BoersePrefsView: View {
                         value = BoersePreferences.load(for: boerse)
                         custom = false
                         saved = false
+                        Announce.say(T("prefs.reverted"))  // WW-0244
                     }
                 }
             }

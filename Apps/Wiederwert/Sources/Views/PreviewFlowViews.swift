@@ -457,7 +457,10 @@ struct HandOverQueueSheet: View {
                             VStack(spacing: 4) {
                                 Text(progress).textRole(.note).foregroundStyle(Color.quietText)
                                 Button {
-                                    if let next = AdQueue.next(after: position, total: queue.count) { position = next } else { dismiss() }
+                                    if let next = AdQueue.next(after: position, total: queue.count) { position = next } else {
+                                        Announce.sayAfterTransition(T("handover.queue.finished"))  // WW-0244
+                                        dismiss()
+                                    }
                                 } label: {
                                     Text(position + 1 < queue.count ? T("board.next") : T("board.finish"))
                                 }

@@ -31,7 +31,11 @@ struct SellPlanView: View {
     @State private var dropPrice: Double?
     @State private var dropApplied = false
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         ZStack {
             if let analysis = item.analysis {
                 ScrollView {
