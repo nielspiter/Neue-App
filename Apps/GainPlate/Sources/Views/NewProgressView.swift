@@ -368,8 +368,7 @@ struct NewProgressView: View {
         _ = previewMeasureStrips
         guard Z2PreviewFlags.measureStrips(), data.showsWeightNumbers else { return false }
         return Z2MeasureStripsCard.hasContent(journey: stripJourney(data), averageEaten: stripAverage(data),
-                                              balance: stripBalance(data), bmi: data.bmi,
-                            onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
+                                              balance: stripBalance(data), bmi: data.bmi)
     }
 
     private func stripJourney(_ data: NewProgressSummary) -> Z2ProgressBoard.Journey? {
@@ -390,7 +389,8 @@ struct NewProgressView: View {
         Z2MeasureStripsCard(journey: stripJourney(data), averageEaten: stripAverage(data),
                             range: data.showsWeekNumbers ? targetRange : nil,
                             target: data.showsWeekNumbers ? planStore.plan?.kcalTarget(on: .now) : nil,
-                            balance: stripBalance(data), bmi: data.bmi)
+                            balance: stripBalance(data), bmi: data.bmi,
+                            onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
     }
 
     // MARK: GP-0300 Sollbereich
