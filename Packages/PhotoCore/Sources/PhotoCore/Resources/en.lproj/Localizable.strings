@@ -253,6 +253,8 @@
 "redact.bar" = "Black bar";
 "redact.bar.hint" = "Double tap removes the bar";
 "onboarding.skip" = "Skip";
+"onboarding.birthYear.choose" = "Please choose";
+"onboarding.birthYear.hint" = "Choose a year of birth first to continue.";
 "onboarding.multiple" = "Choose several";
 "settings.help" = "Help";
 "settings.restartIntro" = "Restart the introduction";
