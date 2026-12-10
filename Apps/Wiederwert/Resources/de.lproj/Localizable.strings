@@ -1332,3 +1332,14 @@
 "assist.existing" = "Öffne deine bestehende Anzeige bei %@ und ändere dort nur diese Felder. Lege keine neue Anzeige an.";
 "flow.step.photos.library" = "Aus der Mediathek wählen";
 "assist.photosChanged" = "Seit dem Übergeben an %@ haben sich nur die Fotos geändert. Tausche sie in deiner bestehenden Anzeige dort aus; die neuen Fotos findest du in der Sache.";
+/* WW-0226: alle der Reihe nach auswerten (neuer Ablauf) */
+"photoStack.all" = "Alle der Reihe nach auswerten (%d)";
+"photoStack.all.confirm" = "%1$d Sachen – %2$d Auswertungen";
+"photoStack.all.note" = "Jede Sache wird einzeln ausgewertet und zählt wie sonst auch. Du kannst jederzeit später weitermachen; was noch nicht ausgewertet ist, bleibt in der Liste.";
+"photoStack.all.start" = "Starten";
+"photoStack.seq.progress" = "Weiter mit Sache %1$d von %2$d";
+"photoStack.seq.next" = "Jetzt weiter";
+"photoStack.seq.later" = "Später weitermachen";
+"assist.photosSwapped" = "Fotos ausgetauscht";
+"assist.photosSwapped.done" = "Gemerkt: Die neuen Fotos sind übergeben.";
+"assist.photosToo" = "Auch die Fotos sind neu: Tausche sie dort ebenfalls aus.";

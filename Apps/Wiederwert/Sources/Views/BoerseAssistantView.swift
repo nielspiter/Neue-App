@@ -121,6 +121,15 @@ struct BoerseAssistantView: View {
 
     private var owner: String { boerse.clipboardOwner(itemID: item.id) }
 
+    /// WW-0225: Nur die Fotos waren neu und sind bei der Börse ausgetauscht: aktuellen Stand als übergeben merken.
+    private func recordPhotosSwapped() {
+        var snapshot = BoerseChanges.snapshot(item.helperPlan(boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice).steps)
+        snapshot[BoerseChanges.photosKey] = item.photoFingerprint
+        item.recordHandedOver(boerse.id, now: .now, values: snapshot)
+        try? context.save()
+        Announce.say(T("assist.photosSwapped.done"))
+    }
+
     /// WW-0213: Die Anzeige hat sich seit dem Prüfen geändert (oder ist noch nie geprüft): nichts kopieren, erst prüfen.
     private func needsCheckCard(_ changed: [BoerseField], style: SurfaceStyle) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -213,15 +222,25 @@ struct BoerseAssistantView: View {
                         .textRole(.bodyStrong)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
+                    // WW-0225: Fotos auch neu: sagen, sonst gälten sie nach dem Übergeben stillschweigend als erledigt.
+                    if item.photosChangedSinceHandover(on: boerse.id) {
+                        Text(T("assist.photosToo"))
+                            .textRole(.note)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if let mustCheck {
                     needsCheckCard(mustCheck, style: style)
                 } else if steps.isEmpty, onlyChanges, plan != nil, item.photosChangedSinceHandover(on: boerse.id) {
-                    // WW-0225: nur die Fotos sind neu.
+                    // WW-0225: nur die Fotos sind neu. Mit „Fotos ausgetauscht“ merkt sich die App den neuen Stand (sonst bliebe
+                    // „geändert: Fotos“ für immer stehen).
                     Text(T("assist.photosChanged", boerse.name))
                         .textRole(.body)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
+                    Button(T("assist.photosSwapped")) { recordPhotosSwapped() }
+                        .buttonStyle(SurfacePrimaryButtonStyle())
                 } else if steps.isEmpty, onlyChanges, plan != nil {
                     Text(T("assist.noChanges", boerse.name))
                         .textRole(.body)
@@ -320,7 +339,7 @@ struct BoerseAssistantView: View {
         let more = extraPhotos
         // WW-0197: übergebene Feldwerte merken (für „Änderung übernehmen“). WW-0225: Bei „nur Geändertes“ trotzdem alle
         // aktuellen Werte merken (sonst gälten danach alle übrigen Felder als geändert), dazu der Fingerabdruck der Fotos.
-        let full: [BoerseStep] = onlyChanges
+        let full: [BoerseStep] = onlyChanges && plan != nil
             ? item.helperPlan(boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice).steps : steps
         var snapshot = BoerseChanges.snapshot(full.isEmpty ? steps : full)
         snapshot[BoerseChanges.photosKey] = item.photoFingerprint

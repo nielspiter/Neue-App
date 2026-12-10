@@ -12,8 +12,14 @@ struct PhotoStackSheet: View {
     /// WW-0165/0170: Artikel, dessen Fotos sich nicht lesen ließen. Der Hinweis nennt seine Nummer und verschwindet,
     /// sobald der Artikel nicht mehr in der Liste steht (z. B. nach „Entfernen“).
     var unreadable: UUID? = nil
+    /// WW-0226: laufende Folge „Alle der Reihe nach auswerten“ (nur im neuen Ablauf).
+    var sequence: PhotoSequence? = nil
+    var onAnalyzeAll: (() -> Void)? = nil
+    var onSequenceNext: () -> Void = {}
+    var onSequenceStop: () -> Void = {}
     /// Auswertung eines Artikels starten (öffnet den normalen Ablauf mit diesen Fotos).
     let onAnalyze: (PhotoStack.Entry) -> Void
+    @State private var confirmAll = false
 
     @State private var picked: [PhotosPickerItem] = []
     @State private var sorting = false
@@ -26,6 +32,32 @@ struct PhotoStackSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                // WW-0226: Folge läuft: Stand und „Später weitermachen“; ohne VoiceOver geht es nach kurzer Pause weiter.
+                if let sequence {
+                    Section {
+                        Text(T("photoStack.seq.progress", sequence.next, sequence.total)).textRole(.bodyStrong)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("photoStack.seq.next")) { onSequenceNext() }
+                        Button(T("photoStack.seq.later")) { onSequenceStop() }
+                    }
+                    .task(id: sequence) {
+                        Announce.sayAfterTransition(T("photoStack.seq.progress", sequence.next, sequence.total))
+                        guard PhotoSequence.autoContinues(voiceOver: UIAccessibility.isVoiceOverRunning) else { return }
+                        try? await Task.sleep(nanoseconds: UInt64(PhotoSequence.pause * 1_000_000_000))
+                        if !Task.isCancelled, self.sequence == sequence { onSequenceNext() }
+                    }
+                } else if let onAnalyzeAll, entries.count > 1 {
+                    Section {
+                        Button(T("photoStack.all", entries.count)) { confirmAll = true }
+                            .confirmationDialog(T("photoStack.all.confirm", entries.count, entries.count), isPresented: $confirmAll,
+                                                titleVisibility: .visible) {
+                                Button(T("photoStack.all.start")) { onAnalyzeAll() }
+                                Button(T("common.cancel"), role: .cancel) {}
+                            } message: {
+                                Text(T("photoStack.all.note"))
+                            }
+                    }
+                }
                 Section {
                     Text(T("photoStack.lead", PhotoStack.maxPhotos)).textRole(.body)
                         .fixedSize(horizontal: false, vertical: true)

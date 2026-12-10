@@ -19,6 +19,9 @@ struct RootView: View {
     @State private var scanPreset: [UIImage] = []
     /// WW-0117: Eintrag des Fotostapels, der gerade ausgewertet wird; verlässt die Warteschlange erst mit brauchbarem Ergebnis.
     @State private var activePhotoEntry: UUID?
+    /// WW-0226: „Alle der Reihe nach auswerten“ (nur im neuen Ablauf): Stand der Folge und der zuletzt gestartete Artikel.
+    @State private var photoSequence: PhotoSequence?
+    @State private var sequenceEntry: UUID?
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
     /// WW-0165: Hinweis im Blatt „Fotos sortieren“ (z. B. Fotos eines Artikels nicht lesbar).
@@ -134,6 +137,11 @@ struct RootView: View {
             // WW-0111: Nach der Auswertung eines Artikels aus dem Fotostapel geht es mit den übrigen weiter.
             if !open, !scanPreset.isEmpty {
                 scanPreset = []
+                // WW-0226: In der Folge zählt ein Artikel als erledigt, wenn er die Liste verlassen hat (brauchbares
+                // Ergebnis). Sonst (Abbruch, Fehler) endet die Folge; der Rest bleibt in der Liste.
+                photoSequence = PhotoSequence.after(photoSequence, finished: sequenceEntry.map { id in
+                    !photoStack.contains { $0.id == id } } ?? false, remaining: photoStack.count)
+                sequenceEntry = nil
                 // WW-0117: Ohne brauchbares Ergebnis (Fehler, Abbruch) bleibt der Artikel an seiner Stelle.
                 activePhotoEntry = nil
                 if !photoStack.isEmpty {
@@ -143,26 +151,12 @@ struct RootView: View {
         }
         .onChange(of: showPhotoStack) { _, open in if !open { photoStackUnreadable = nil } }  // WW-0166
         .sheet(isPresented: $showPhotoStack) {
-            PhotoStackSheet(entries: $photoStack, unreadable: photoStackUnreadable) { entry in
-                let images = PhotoStack.scanImages(entry)
-                // WW-0165: Fotos nicht lesbar: Blatt bleibt offen, ein Satz sagt warum (statt stillem Schließen).
-                guard !images.isEmpty else {
-                    photoStackUnreadable = entry.id
-                    if let text = PhotoStack.unreadableNotice(entry.id, in: photoStack) { Announce.say(text) }
-                    return
-                }
-                photoStackUnreadable = nil
-                showPhotoStack = false
-                // Zwei Blätter gleichzeitig gehen verloren: erst schließen, dann den Ablauf öffnen.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    // An der fairen Grenze bleibt der Artikel in der Warteschlange; `openScan` zeigt den ruhigen Satz.
-                    if FairCap.start(core) == .allowed {
-                        activePhotoEntry = entry.id
-                        scanPreset = images
-                    }
-                    openScan()
-                }
-            }
+            PhotoStackSheet(entries: $photoStack, unreadable: photoStackUnreadable,
+                            sequence: photoSequence,
+                            onAnalyzeAll: NewFlow.isOn ? { startSequence() } : nil,
+                            onSequenceNext: { if let next = photoStack.first { startEntry(next) } else { photoSequence = nil } },
+                            onSequenceStop: { photoSequence = nil },
+                            onAnalyze: { entry in startEntry(entry) })
         }
         // WW-0117: Warteschlange bleibt nach Beenden der App erhalten (nur auf diesem iPhone).
         // WW-0128: Laden und Speichern im Hintergrund, Speichern entprellt (nie Stocken beim Bearbeiten der Liste).
@@ -237,6 +231,40 @@ struct RootView: View {
             // Die Ablehnungsseite sagt sich seit Kern-PR 532 selbst an (`FailureAnnounce` liefert dort nichts).
             if let text = FailureAnnounce.text(reason: info.reason) { Announce.sayAfterTransition(text) }
         }
+    }
+
+    /// Auswertung eines Artikels aus „Fotos sortieren“ starten (über den normalen Ablauf des Kerns).
+    private func startEntry(_ entry: PhotoStack.Entry) {
+        let images = PhotoStack.scanImages(entry)
+        // WW-0165: Fotos nicht lesbar: Blatt bleibt offen, ein Satz sagt warum (statt stillem Schließen).
+        guard !images.isEmpty else {
+            photoStackUnreadable = entry.id
+            photoSequence = nil
+            if let text = PhotoStack.unreadableNotice(entry.id, in: photoStack) { Announce.say(text) }
+            return
+        }
+        photoStackUnreadable = nil
+        showPhotoStack = false
+        // Zwei Blätter gleichzeitig gehen verloren: erst schließen, dann den Ablauf öffnen.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            // An der fairen Grenze bleibt der Artikel in der Warteschlange; `openScan` zeigt den ruhigen Satz.
+            // WW-0226: Tagesgrenze oder Kaufhinweis beenden die Folge sauber.
+            if FairCap.start(core) == .allowed {
+                activePhotoEntry = entry.id
+                sequenceEntry = photoSequence == nil ? nil : entry.id
+                scanPreset = images
+            } else {
+                photoSequence = nil
+            }
+            openScan()
+        }
+    }
+
+    /// WW-0226: Folge über alle Artikel der Liste starten (nach der Rückfrage „12 Fotos – 12 Auswertungen“ im Blatt).
+    private func startSequence() {
+        guard let first = photoStack.first else { return }
+        photoSequence = PhotoSequence(done: 0, total: photoStack.count)
+        startEntry(first)
     }
 
     /// WW-0019: Ausweg auf der Fehlerseite des Kerns, zurück zum Stapel.
