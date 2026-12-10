@@ -308,3 +308,4 @@
 - 10.12. 12:40 UTC: Zugang 1 lebt. WW N+O+0265 eingefügt (PR 611, e4wcma e0a9fa60); Go für 0267+0268–0270+0274+0271. Sechs Karten für den Inhaber im Fragebogen.
 - 2026-12-10T12:36Z Konto 1 Dauerlauf Wiederwert: N+O+0265 eingefügt (#611); Lauf 48547056803 (0267–0271, 0274) läuft; WW-0273 nachgezogen; WW-0276 Nachbesserung; WW-0280 angelegt.
 - 10.12. 12:50 UTC: Zugang 1 lebt. WW-Lauf 48547056803 rot (eigener Fehler: fehlender Import in einer Testdatei), Korrektur beauftragt, neues Prüfwerkzeug kernimport.py. GainPlate Bündel 9–10 gebaut, 11 in Arbeit.
+- 2026-12-10T12:48Z Konto 1 Dauerlauf Wiederwert: Lauf 48549091556 (0267–0271, 0274, mit Import-Korrektur) läuft; WW-0276 umgebaut (98651afaa), dritte Prüfung.
