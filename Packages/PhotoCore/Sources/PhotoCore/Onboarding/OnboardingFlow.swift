@@ -143,6 +143,8 @@ public struct OnboardingFlow: View {
                 }
                 .buttonStyle(.primary)
                 .disabled(question.needsAnswer && answers[question.id] == nil)
+                // Gesperrt beim Geburtsjahr: VoiceOver sagt, warum.
+                .accessibilityHint(isBirthYear(question) && answers[question.id] == nil ? L("onboarding.birthYear.hint") : "")
             }
             if question.isSkippable, question.needsAnswer, !isBirthYear(question), answers[question.id] == nil {
                 Button(L("onboarding.skip")) { next(from: question.id) }
@@ -205,6 +207,8 @@ public struct OnboardingFlow: View {
     private func next(from id: String) {
         guard let question = current, question.id == id else { return }
         Haptics.tap()
+        // Ohne gewähltes Geburtsjahr geht es nie weiter (der Knopf ist dann ohnehin gesperrt).
+        if case .birthYear = question.kind, answers.int(question.id) == nil { return }
         if case .birthYear = question.kind, let minimumAge, let year = answers.int(question.id),
            !AgeGate.isOldEnough(birthYear: year, minimumAge: minimumAge) {
             withAnimation { blockedByAge = true }
@@ -314,20 +318,20 @@ struct QuestionPage: View {
                 }
             }
         case .birthYear:
-            let thisYear = Calendar.current.component(.year, from: .now)
-            Picker("", selection: Binding(
-                get: { answers.int(question.id) ?? thisYear - 25 },
-                set: { answers[question.id] = String($0) }
+            // Kein vorbelegtes Jahr: Oben steht „Bitte wählen“ ohne Wert, und erst ein gewähltes Jahr zählt als Antwort.
+            // So führt „Weiter“ ohne Eingabe nie an der Altersgrenze vorbei (Schutz). Eine schon gespeicherte Antwort
+            // bleibt gewählt.
+            Picker(question.title, selection: Binding<Int?>(
+                get: { answers.int(question.id) },
+                set: { answers[question.id] = BirthYearChoice.answer(for: $0) }
             )) {
-                ForEach((thisYear - 90...thisYear - 10).reversed(), id: \.self) { year in
-                    Text(String(year)).tag(year)
+                Text(L("onboarding.birthYear.choose")).tag(Int?.none)
+                ForEach(BirthYearChoice.years(), id: \.self) { year in
+                    Text(String(year)).tag(Int?.some(year))
                 }
             }
             .pickerStyle(.wheel)
             .frame(maxWidth: .infinity)
-            .onAppear {
-                if answers[question.id] == nil { answers[question.id] = String(thisYear - 25) }
-            }
         }
     }
 }
@@ -601,5 +605,19 @@ struct ShowcaseContent: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+}
+
+/// Auswahl des Geburtsjahrs im Fragebogen (Altersgrenze). Reine Regeln, damit sie ohne Oberfläche testbar sind.
+enum BirthYearChoice {
+    /// Wählbare Jahre, neuestes zuerst (wie bisher: vor 10 bis vor 90 Jahren).
+    static func years(now: Date = .now, calendar: Calendar = .current) -> [Int] {
+        let thisYear = calendar.component(.year, from: now)
+        return Array((thisYear - 90...thisYear - 10).reversed())
+    }
+
+    /// Gespeicherte Antwort zu einer Auswahl: „Bitte wählen“ (`nil`) ist keine Antwort.
+    static func answer(for year: Int?) -> String? {
+        year.map(String.init)
     }
 }
