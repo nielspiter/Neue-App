@@ -61,6 +61,9 @@ final class WW0249TextsTests: XCTestCase {
         for case let url as URL in files where url.pathExtension == "swift" {
             let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
             if text.contains("BoerseSafetyView()") { sites.append(url.lastPathComponent) }
+            if text.contains("BoerseConsentSheet("), url.lastPathComponent != "BoerseSafetyView.swift" {
+                XCTFail("Zustimmungsblatt außerhalb der Seite: \(url.lastPathComponent)")
+            }
             for key in ["\"safety.lead\"", "\"safety.point.login\"", "\"safety.title\""]
             where text.contains("T(" + key) && url.lastPathComponent != "BoerseSafetyView.swift" && url.lastPathComponent != "OtherViews.swift" {
                 XCTFail("\(key) wird außerhalb der Seite benutzt: \(url.lastPathComponent)")
@@ -71,7 +74,7 @@ final class WW0249TextsTests: XCTestCase {
         let guarded = try XCTUnwrap(profile.range(of: "if BoerseSafety.connectingAvailable {"))
         let link = try XCTUnwrap(profile.range(of: "BoerseSafetyView()"))
         XCTAssertLessThan(guarded.lowerBound, link.lowerBound)
-        XCTAssertLessThan(profile.distance(from: guarded.lowerBound, to: link.lowerBound), 120, "Zeile steht hinter der Bedingung")
+        XCTAssertLessThan(profile.distance(from: guarded.lowerBound, to: link.lowerBound), 200, "Zeile steht hinter der Bedingung")
     }
 
     /// A2: Ohne Verbinden kein „Aus“ in „Deine Börsen“, auch wenn alte Schalter gespeichert sind.

@@ -59,7 +59,7 @@ private struct PreviewToggle: View {
     }
 
     var body: some View {
-        if item.defaultsKey == PreviewFlag.ads.rawValue, newFlowOn {
+        if item.defaultsKey == PreviewFlag.ads.rawValue, newFlowOn, NewSurface.isOn {
             Toggle(isOn: .constant(true)) {
                 Text(T(item.titleKey)).fixedSize(horizontal: false, vertical: true)
             }
