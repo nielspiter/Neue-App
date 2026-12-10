@@ -28,6 +28,7 @@ final class WW0217FlowNoDeadEndTests: XCTestCase {
         let plan = BoerseAssignment.make(items: things, boersen: [.vinted, .ebay])
         XCTAssertEqual(plan.adCount, 2, "nur die zwei neuen der zweiten Sache")
         XCTAssertEqual(plan.confirm(on: things, now: now), 2)
+        XCTAssertEqual(BoerseAssignment.make(items: things, boersen: [.vinted, .ebay]).adCount, 0, "danach nichts Neues: Knopf „Fertig“")
     }
 
     func testZaehlungMitPruefRegel() throws {
@@ -61,6 +62,8 @@ final class WW0217FlowNoDeadEndTests: XCTestCase {
         XCTAssertTrue(views.contains("AdQueue.make(.check"))
         XCTAssertTrue(views.contains("if only, let start { return [start] }"))
         XCTAssertTrue(card.contains("step == .handOver, counts.toHandOver > 0, PreviewFlag.ads.isOn"))
+        XCTAssertTrue(card.contains("Text(nothingNew ? T(\"common.done\") : T(\"assign.ok\", plan.adCount))"), "bei 0 neuen: „Fertig“")
+        XCTAssertNotEqual(T("common.done"), "common.done")
         for key in ["ads.queue.start", "ads.queue.skip", "ads.queue.done", "ads.queue.allChecked", "ads.queue.handOver", "ads.confirm.next"] {
             XCTAssertNotEqual(T(key), key, key)
         }
