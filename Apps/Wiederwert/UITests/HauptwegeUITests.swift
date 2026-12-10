@@ -297,7 +297,10 @@ final class HauptwegeUITests: XCTestCase {
 
         // Andere Börse: ein Tipp zurück zur Karte mit allen gewählten Börsen.
         var other: [String] = []
-        try tapButton("Andere Börse wählen", taps: &other)
+        // Lauf 48511502089: Nach der Rückkehr fügt die Einstell-Hilfe Karten ein (Foto-Hinweis, „App im App Store laden“).
+        // Erst auf sie warten und darauf, dass der Knopf ruhig steht; vorher konnte der Tipp neben den Knopf gehen.
+        _ = app.buttons["App im App Store laden"].firstMatch.waitForExistence(timeout: 10)
+        try tapSettled(button(startingWith: "Andere Börse wählen"), taps: &other)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Vinted", "offen"))
                         .firstMatch.waitForExistence(timeout: 10), "Karte mit den anderen Börsen nicht erreicht. \(visibleButtons())")
         report("AndereBoerse", other, limit: 1)
@@ -384,6 +387,23 @@ final class HauptwegeUITests: XCTestCase {
         let target = try scrollTo(button(startingWith: prefix))
         let label = target.label
         target.tap()
+        taps.append(label)
+    }
+
+    /// Tippt erst, wenn der Rahmen des Knopfes in zwei Messungen (0,5 s Abstand) gleich ist. Nur `snapshot()` (abfangbar),
+    /// kein `isHittable` und kein Wischen: für Knöpfe oben auf der Seite, die eingefügte Karten verschieben können.
+    private func tapSettled(_ element: XCUIElement, taps: inout [String]) throws {
+        XCTAssertTrue(element.waitForExistence(timeout: 15), "Nicht gefunden: \(element). \(visibleButtons())")
+        var last = (try? element.snapshot())?.frame
+        let until = Date().addingTimeInterval(8)
+        while Date() < until {
+            Thread.sleep(forTimeInterval: 0.5)
+            let now = (try? element.snapshot())?.frame
+            if let now, now == last, !now.isEmpty { break }
+            last = now
+        }
+        let label = element.label
+        element.tap()
         taps.append(label)
     }
 
