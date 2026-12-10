@@ -286,6 +286,7 @@ struct ProfileScreen: View {
                 if NewFlow.isOn {
                     Section {
                         NavigationLink { HowItWorksView() } label: { Text(T("howto.title")) }
+                            .profileRow()
                     }
                 }
                 // WW-0211: Vorschau neuer Teile, nur in Test-Fassungen und nur mit der Konstante im Quelltext.

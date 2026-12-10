@@ -83,8 +83,11 @@ struct StartOverviewCard: View {
                         Text(StartNumbers.explanation(step)).textRole(.note).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(StartNumbers.detail(step, counts: counts)).textRole(.note).foregroundStyle(Color.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Bei „Fotos machen“ sagt der Erklärsatz dasselbe wie die Zeile darunter: dann nur einmal.
+                    if !(isCurrent && step == .photos) {
+                        Text(StartNumbers.detail(step, counts: counts)).textRole(.note).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if isCurrent {
                         // WW-0244: helle Akzent-Textfarbe der Oberfläche (fester Akzent auf dunkler Karte nur etwa 2,8:1).
                         Text(T("flow.step.now")).textRole(.note).foregroundStyle(SurfaceStyle.current.accentText.color)
