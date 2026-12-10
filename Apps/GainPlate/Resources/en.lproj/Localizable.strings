@@ -5412,7 +5412,7 @@
 "gp295.journey.goal" = "Goal";
 "gp295.journey.change" = "Since you started: %@";
 "gp295.kcal.title" = "Daily calories: target and actual";
-"gp295.kcal.average" = "Average %1$@ kcal on days with entries, %2$d of %3$d days on target";
+"gp295.kcal.average" = "Average %1$@ kcal on counted days, %2$d of %3$d counted days on target";
 "gp295.kcal.a11y" = "%1$@: %2$@ of %3$@ kcal";
 "gp295.kcal.a11y.none" = "%@: nothing logged";
 "gp295.balance.title" = "Energy balance";
@@ -5472,7 +5472,7 @@
 "gp300.progress.below" = "Average %@ kcal: below your target range";
 "gp300.progress.inside" = "Average %@ kcal: in your target range";
 "gp300.progress.above" = "Average %@ kcal: above your target range";
-"gp300.progress.daysIn" = "%1$d of %2$d days with entries in the target range";
+"gp300.progress.daysIn" = "%1$d of %2$d counted days in the target range";
 "gp300.progress.closer" = "Closer to the target range than the week before.";
 "gp300.progress.day.a11y" = "%1$@: %2$@ kcal, %3$@";
 "gp300.word.below" = "below the target range";

@@ -15,12 +15,20 @@ struct NewTodaySummary: Equatable {
 
     /// `extraKcal`: GP-0116, verbrannte Kalorien aus Apple Health zum Kalorienziel (schon begrenzt, `Z2Activity.goalBonus`).
     /// `kcalTarget`: GP-0350, Tagesziel eines vergangenen Tages, wie es an dem Tag galt (`Z2DayTargets`); nil = Plan.
+    /// `dayMacros`: GP-0350c (R4), Nährwert-Ziele eines vergangenen Tages, wie sie an dem Tag galten
+    /// (`Z2DayTargets.macros`); nil = Plan. Nur mit Plan (ohne Plan gibt es keine Ziele für Kohlenhydrate und Fett).
     static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current,
-                     extraKcal: Double = 0, kcalTarget: Double? = nil) -> NewTodaySummary {
+                     extraKcal: Double = 0, kcalTarget: Double? = nil,
+                     dayMacros: Z2DayTargets.Macros? = nil) -> NewTodaySummary {
         let dayMeals: [Meal] = meals.on(day, calendar: calendar)
         let totals: Nutrients = dayMeals.totals
         var targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
         if let kcalTarget, kcalTarget > 0, kcalTarget.isFinite { targets.kcal = kcalTarget }
+        if plan != nil, let dayMacros, [dayMacros.protein, dayMacros.carbs, dayMacros.fat].allSatisfy(\.isFinite) {
+            targets.protein = max(dayMacros.protein, 0)
+            targets.carbs = max(dayMacros.carbs, 0)
+            targets.fat = max(dayMacros.fat, 0)
+        }
         if extraKcal > 0, extraKcal.isFinite { targets.kcal += extraKcal }
         let estimates: Bool = dayMeals.hasEstimates
         let span = dayMeals.kcalSpan

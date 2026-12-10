@@ -5412,7 +5412,7 @@
 "gp295.journey.goal" = "Ziel";
 "gp295.journey.change" = "Seit dem Start: %@";
 "gp295.kcal.title" = "Tageskalorien: Soll und Ist";
-"gp295.kcal.average" = "Ø %1$@ kcal an Tagen mit Einträgen, %2$d von %3$d Tagen im Tagesziel";
+"gp295.kcal.average" = "Ø %1$@ kcal an gezählten Tagen, %2$d von %3$d gezählten Tagen im Tagesziel";
 "gp295.kcal.a11y" = "%1$@: %2$@ von %3$@ kcal";
 "gp295.kcal.a11y.none" = "%@: nichts eingetragen";
 "gp295.balance.title" = "Energiebilanz";
@@ -5472,7 +5472,7 @@
 "gp300.progress.below" = "Ø %@ kcal: unter dem Sollbereich";
 "gp300.progress.inside" = "Ø %@ kcal: im Sollbereich";
 "gp300.progress.above" = "Ø %@ kcal: über dem Sollbereich";
-"gp300.progress.daysIn" = "%1$d von %2$d Tagen mit Einträgen im Sollbereich";
+"gp300.progress.daysIn" = "%1$d von %2$d gezählten Tagen im Sollbereich";
 "gp300.progress.closer" = "Näher am Sollbereich als in der Woche davor.";
 "gp300.progress.day.a11y" = "%1$@: %2$@ kcal, %3$@";
 "gp300.word.below" = "unter dem Sollbereich";

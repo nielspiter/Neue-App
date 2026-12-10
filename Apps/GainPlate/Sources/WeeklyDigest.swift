@@ -88,11 +88,14 @@ enum WeeklyDigest {
     /// GP-0349: `range` (Sollbereich an) zählt über `Z2ProgressBoard.ratedWeek`, `zone` (Sollbereich aus, neue Oberfläche
     /// mit Stufe 2) über `Z2ProgressBoard.targetWeek`; beides dieselbe Zählung wie Fortschritt. Ohne beides die alte Regel.
     /// GP-0350: `dayTargets` (neue Zählung) = Tagesziel je Tag, wie es an dem Tag galt (`Z2DayTargets`); nil = Plan.
+    /// GP-0350c (R3): `shownRounding` (Stufe 2: Wochenbericht der neuen Zählung, Wochenrückblick) = der Schnitt rechnet
+    /// mit der gezeigten Zahl je Tag (`Z2OneCount.shownKcal`, wie `Z2ProgressBoard.shownByDay`/`averageEaten` auf
+    /// „Fortschritt“); dieselben Tage geben an beiden Stellen dieselbe Zahl. false = bisher (alte Oberfläche, Stufe 1).
     static func summary(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, from: Date, to: Date,
                         incompleteDays: Set<String> = [], range: Z2TargetRange.Range? = nil,
                         history: [Z2RangeHistory.Entry] = [], zone: Bool = false,
                         dayTargets: Z2DayTargets.Book? = nil, rangeOn: Bool = Z2TargetRange.isOn(),
-                        calendar: Calendar = .current) -> Summary {
+                        shownRounding: Bool = false, calendar: Calendar = .current) -> Summary {
         let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
         let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
         let byDay: [Date: [Meal]] = grouped.filter { !incompleteDays.contains(DayCompleteness.dayKey($0.key, calendar: calendar)) }
@@ -104,7 +107,7 @@ enum WeeklyDigest {
         var bars: [NewProgressSummary.DayBar] = []
         for (day, list) in byDay {
             let total: Double = list.totals.kcal
-            kcal += total
+            kcal += shownRounding ? Z2OneCount.shownKcal(total, hasEstimates: list.hasEstimates) : total
             let dayTarget: Double? = plan.map { (plan: GainPlan) -> Double in
                 guard let dayTargets else { return plan.kcalTarget(on: day, calendar: calendar) }
                 return Z2DayTargets.target(on: day, plan: plan, book: dayTargets, rangeOn: rangeOn, today: to,
@@ -201,7 +204,7 @@ enum WeeklyDigest {
                                  incompleteDays: excluded, range: target,
                                  history: Z2RangeHistory.load(defaults: defaults), zone: mode == .target,
                                  dayTargets: mode == nil ? nil : Z2DayTargets.load(defaults: defaults),
-                                 rangeOn: Z2TargetRange.isOn(defaults: defaults))
+                                 rangeOn: Z2TargetRange.isOn(defaults: defaults), shownRounding: mode != nil)
         let text: String = body(s, state: state)
         let title: String = T("p5.report.title")
         Task {
