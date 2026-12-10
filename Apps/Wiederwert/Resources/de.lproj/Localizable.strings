@@ -411,7 +411,7 @@
 "listing.f.shipping.both" = "Versand oder Abholung möglich";
 "profile.shipping" = "Versandart im Inserat";
 "profile.boersen" = "Börsen und Angaben";
-"profile.boersen.none" = "Noch nicht eingerichtet. Wiederwert fragt einmal beim dritten Weitergeben; bis dahin gelten die üblichen Börsen deines Landes.";
+"profile.boersen.none" = "Noch nicht eingerichtet. Bis dahin gelten die üblichen Börsen deines Landes; wählen kannst du sie hier jederzeit.";
 /* WW-0082: Häkchen-Tafel */
 "board.menu" = "Bei mehreren Börsen einstellen";
 "board.pick.title" = "Teile wählen";
@@ -1286,7 +1286,7 @@
 "ads.checked" = "Anzeige geprüft";
 "ads.unchecked" = "Noch nicht geprüft";
 "ads.price.yours" = "Dein Preis";
-"ads.own" = "Von dir geändert";
+"ads.own" = "Nur für diese Anzeige geändert";
 "ads.edit" = "Ändern";
 "ads.edit.a11y" = "%@ ändern";
 "ads.confirm" = "Anzeige bestätigen";
@@ -1322,3 +1322,11 @@
 "ads.queue.allChecked" = "Alle Anzeigen sind geprüft.";
 "ads.queue.handOver" = "Jetzt übergeben";
 "ads.confirm.next" = "Bestätigen und weiter";
+/* WW-0220: volles Formular je Börse (Vorschau) */
+"ads.fromPrefs" = "Aus deinen festen Angaben";
+"ads.missing.header" = "Fehlt noch";
+"ads.missing" = "Fehlt – bitte eintragen";
+"ads.fill" = "Eintragen";
+"ads.fill.a11y" = "%@ eintragen";
+"ads.editAll" = "Für alle Börsen dieser Sache übernehmen";
+"assist.existing" = "Öffne deine bestehende Anzeige bei %@ und ändere dort nur diese Felder. Lege keine neue Anzeige an.";

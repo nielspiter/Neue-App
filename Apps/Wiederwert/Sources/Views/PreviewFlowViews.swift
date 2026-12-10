@@ -117,7 +117,12 @@ struct AdReviewView: View {
     @State private var selected: Boerse.ID?
     @State private var editing: BoerseField?
     @State private var editText = ""
+    /// WW-0220: Änderung für alle Börsen dieser Sache übernehmen (je Börse als eigener Wert dieser Anzeige).
+    @State private var editAll = false
     @State private var tick = 0
+
+    /// WW-0220: Felder, deren Wert aus den festen Angaben (je Börse oder gemeinsam) kommt.
+    static let fromPreferences: Set<BoerseField> = [.shipping, .parcelSize, .location, .priceKind]
 
     /// WW-0218: nur Börsen, für die es eine Anzeige gibt (vorher auch alle gewählten; „Bestätigen“ legte dort ungewollt neue an).
     private var boersen: [Boerse.ID] {
@@ -138,8 +143,9 @@ struct AdReviewView: View {
         let id: Boerse.ID = selected ?? preset ?? available.first ?? Boerse.ID.kleinanzeigen
         let base = proposal(id)
         let draft = item.draft(on: id)
-        let shown = BoerseDrafts.applying(base, draft: draft)
+        let shown = BoerseDrafts.applying(base, draft: draft, boerse: Boerse.find(id))
         let checked = BoerseDrafts.isChecked(shown, draft: draft)
+        let missing = BoerseDrafts.missing(shown, boerse: Boerse.find(id))
         List {
             Section {
                 Picker(T("ads.boerse"), selection: Binding(get: { id }, set: { selected = $0 })) {
@@ -161,9 +167,15 @@ struct AdReviewView: View {
                         }
                         if draft?.overrides[step.field.rawValue] != nil {
                             Text(T("ads.own")).textRole(.note).foregroundStyle(Color.quietText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else if AdReviewView.fromPreferences.contains(step.field) {
+                            // WW-0220: feste Angaben je Börse sind die eine Quelle; hier ändert man nur diese Anzeige.
+                            Text(T("ads.fromPrefs")).textRole(.note).foregroundStyle(Color.quietText)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Button {
                             editText = step.value
+                            editAll = false
                             editing = step.field
                         } label: {
                             Label(T("ads.edit"), systemImage: "pencil")
@@ -171,6 +183,29 @@ struct AdReviewView: View {
                         .accessibilityLabel(T("ads.edit.a11y", BoerseAssistant.fieldName(step.field)))
                     }
                     .padding(.vertical, 4)
+                }
+            }
+            // WW-0220: Felder des Formulars, die noch fehlen (z. B. Preis, Postleitzahl): hier eintragen statt zurück zur Sache.
+            if !missing.isEmpty {
+                Section {
+                    ForEach(missing, id: \.self) { field in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(field == .price ? T("ads.price.yours") : BoerseAssistant.fieldName(field))
+                                .textRole(.note).foregroundStyle(Color.quietText)
+                            Text(T("ads.missing")).fixedSize(horizontal: false, vertical: true)
+                            Button {
+                                editText = ""
+                                editAll = false
+                                editing = field
+                            } label: {
+                                Label(T("ads.fill"), systemImage: "plus")
+                            }
+                            .accessibilityLabel(T("ads.fill.a11y", BoerseAssistant.fieldName(field)))
+                        }
+                        .padding(.vertical, 4)
+                    }
+                } header: {
+                    Text(T("ads.missing.header")).foregroundStyle(Color.quietText)
                 }
             }
             Section {
@@ -193,6 +228,11 @@ struct AdReviewView: View {
             NavigationStack {
                 Form {
                     TextField(BoerseAssistant.fieldName(field), text: $editText, axis: .vertical).lineLimit(1...8)
+                    if boersen.count > 1 {
+                        Toggle(isOn: $editAll) {
+                            Text(T("ads.editAll")).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
                 .navigationTitle(BoerseAssistant.fieldName(field))
                 .toolbar {
@@ -201,6 +241,14 @@ struct AdReviewView: View {
                         Button(T("prefs.save")) {
                             let updated = BoerseDrafts.overriding(draft, field: field, value: editText, proposal: base)
                             item.setDraft(updated, on: id, now: .now)
+                            if editAll {
+                                // WW-0220: dieselbe Änderung in den Anzeigen der anderen Börsen (nur wo das Formular das Feld hat).
+                                for other in boersen where other != id && Boerse.find(other).fields.contains(field) {
+                                    let changed = BoerseDrafts.overriding(item.draft(on: other), field: field, value: editText,
+                                                                          proposal: proposal(other))
+                                    item.setDraft(changed, on: other, now: .now)
+                                }
+                            }
                             try? context.save()
                             editing = nil
                             tick += 1
