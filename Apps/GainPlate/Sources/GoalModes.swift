@@ -432,6 +432,16 @@ enum GoalModes {
         return endDefining(plan)
     }
 
+    /// GP-0342: Ohne Freigabe kein Abnehmen, auch nicht aus einem früher gespeicherten Plan (Lücke über „Ziel neu
+    /// berechnen“ bis 10.12.2026): Ein Abnehm-Plan wird zu Halten (Tagesziel zurück zum Erhalt wie bei `endLosing`), das
+    /// Ziel „lose“ wird „maintain“. Mit Freigabe bleibt alles, wie es ist.
+    static func leavingLoseIfNotReleased(_ plan: GainPlan?, released: Bool = LoseRules.offered) -> GainPlan? {
+        guard let plan, !released, plan.isLosing || plan.goal == .lose else { return plan }
+        var p: GainPlan = endLosing(plan)
+        if p.goal == .lose { p.goal = .maintain }
+        return p
+    }
+
     /// Ruhige Meldung, wenn ein Definieren nur wegen des Schalters endete (`SafetyNotice.Reason.defineOff`). Endete es
     /// wegen eines Schutzfalls oder des BMI, bleibt es bei den bisherigen Wegen (beim Laden still, sonst `defineEnded`).
     static func defineOffNotice(old: GainPlan?, new: GainPlan?, released: Bool = LoseRules.offered) -> SafetyNotice.Reason? {

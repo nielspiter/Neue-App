@@ -30,7 +30,10 @@ struct Z2GoalRangeView: View {
         guard let plan = planStore.plan else { return 0 }
         return GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
     }
-    private var suggestion: Z2TargetRange.Offsets { Z2TargetRange.suggestion(for: goal, needKcal: needKcal) }
+    /// Vorschlag mit der Grenze des Ziels (GP-0342: Niels' Beispielsatz Halten −300 wird −200).
+    private var suggestion: Z2TargetRange.Offsets {
+        Z2TargetRange.goalLimited(Z2TargetRange.suggestion(for: goal, needKcal: needKcal), goal: goal)
+    }
     private var currentKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? 0 }
     private var range: Z2TargetRange.Range? {
         guard let plan = planStore.plan else { return nil }

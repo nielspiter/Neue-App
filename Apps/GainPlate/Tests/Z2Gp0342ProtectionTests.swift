@@ -9,7 +9,7 @@ import PhotoCore
 final class Z2Gp0342ProtectionTests: XCTestCase {
     private var year: Int { Calendar.current.component(.year, from: .now) }
 
-    /// BMI 70/1,8² ≈ 21,6: ohne Sperre wäre Abnehmen nach `LoseRules.allowed` möglich (genau der Fall aus H1).
+    /// BMI 75/1,8² ≈ 23,1: ohne Sperre wäre Abnehmen nach `LoseRules.allowed` möglich (genau der Fall aus H1).
     private func answers(goal: String = "muscle") -> OnboardingAnswers {
         OnboardingAnswers(values: [
             "goal": goal, "sex": "male", "birthYear": String(year - 30), "height": "180",
@@ -117,5 +117,41 @@ final class Z2Gp0342ProtectionTests: XCTestCase {
                                                      floorKcal: 1_500, protection: false))
         XCTAssertGreaterThanOrEqual(Z2TargetRange.clampedTarget(1_800, in: hold, braking: false), 2_300)
         XCTAssertGreaterThanOrEqual(Z2TargetRange.clampedTarget(1_800, in: hold, braking: true), 2_300)
+    }
+
+    // MARK: Prüfbefunde A–C
+
+    func testOldLosePlanBecomesHoldOnLoad() throws {
+        var old = plan(answers())
+        old.goal = .lose
+        old.currentPhase = .lose
+        old.weeklyGainKg = 0.4
+        let loaded = try XCTUnwrap(GoalModes.leavingLoseIfNotReleased(old, released: false))
+        XCTAssertFalse(loaded.isLosing)
+        XCTAssertEqual(loaded.goal, .maintain)
+        XCTAssertGreaterThanOrEqual(loaded.kcalTarget, old.kcalTarget, "Tagesziel nie niedriger als vorher")
+        XCTAssertEqual(GoalModes.leavingLoseIfNotReleased(old, released: true), old, "mit Freigabe unverändert")
+        let gain = plan(answers())
+        XCTAssertEqual(GoalModes.leavingLoseIfNotReleased(gain, released: false), gain, "Aufbau-Pläne unberührt")
+    }
+
+    func testRecalculationEndsARunningLosePhase() throws {
+        var old = plan(answers(goal: "maintain"))
+        old.currentPhase = .lose
+        var input = Z2Recalculate.current(plan: old, answers: answers(goal: "maintain"), latestKg: nil)
+        input.goal = .hold
+        let preview = Z2Recalculate.preview(input, plan: old, answers: answers(goal: "maintain"), protection: false,
+                                            loseOffered: false)
+        XCTAssertEqual(preview.plan?.isLosing, false)
+    }
+
+    func testDefaultHoldStaysRecommended() {
+        let suggestion = Z2TargetRange.goalLimited(Z2TargetRange.suggestion(for: .hold, needKcal: 2_500, preset: .owner),
+                                                   goal: .hold)
+        XCTAssertEqual(suggestion, .init(lower: -200, upper: 300))
+        XCTAssertEqual(Z2Recalculate.badge(offsets: .init(lower: -200, upper: 200), suggestion: .init(lower: -200, upper: 200),
+                                           hardLower: -200, upperWarning: false), .recommended)
+        XCTAssertEqual(Z2Recalculate.badge(offsets: .init(lower: -200, upper: 100), suggestion: .init(lower: -200, upper: 200),
+                                           hardLower: -200, upperWarning: false), .atLimit)
     }
 }

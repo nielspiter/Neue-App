@@ -111,7 +111,9 @@ enum Z2Recalculate {
         let forPlan: OnboardingAnswers = answers(for: input, old: old, stored: stored, loseOffered: loseOffered)
         let made: GainPlan = P8Questionnaire.adjust(
             GainPlan.make(from: NewQuestionnaire.planAnswers(forPlan), now: old.startDate), answers: forPlan)
-        let plan: GainPlan = merged(made, into: old, weightKg: input.weightKg, now: now)
+        // GP-0342: auch eine laufende Abnehm-Phase aus einem älteren Plan bleibt ohne Freigabe nicht stehen.
+        let plan: GainPlan = GoalModes.leavingLoseIfNotReleased(merged(made, into: old, weightKg: input.weightKg, now: now),
+                                                                released: loseOffered) ?? made
         let guarded: (plan: GainPlan, reason: SafetyNotice.Reason?) =
             TargetWeightGuard.changingHeight(plan, to: plan.heightCm, currentKg: input.weightKg)
         let next: GainPlan = guarded.plan
@@ -170,9 +172,14 @@ enum Z2Recalculate {
     /// „An der Grenze“ an der harten Untergrenze oder mit Hinweis nach oben; „Empfohlen“ beim Vorschlag; sonst keine.
     static func badge(offsets: Z2TargetRange.Offsets, suggestion: Z2TargetRange.Offsets, hardLower: Double,
                       upperWarning: Bool) -> Badge? {
-        if upperWarning || atHardLower(offsets, hardLower: hardLower) { return .atLimit }
-        if abs(offsets.lower - suggestion.lower) <= 10, abs(offsets.upper - suggestion.upper) <= 10 { return .recommended }
-        return nil
+        if upperWarning { return .atLimit }
+        // GP-0342: Der Vorschlag bleibt „Empfohlen“, auch wenn er an der Grenze des Ziels liegt (Halten −200).
+        if matchesSuggestion(offsets, suggestion) { return .recommended }
+        return atHardLower(offsets, hardLower: hardLower) ? .atLimit : nil
+    }
+
+    static func matchesSuggestion(_ offsets: Z2TargetRange.Offsets, _ suggestion: Z2TargetRange.Offsets) -> Bool {
+        abs(offsets.lower - suggestion.lower) <= 10 && abs(offsets.upper - suggestion.upper) <= 10
     }
 
     /// Fester Teil der Formel je Geschlecht (wie in `GainPlan.bmr`; nur für die Erklärung).

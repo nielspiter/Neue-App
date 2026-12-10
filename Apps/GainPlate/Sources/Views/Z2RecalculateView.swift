@@ -158,7 +158,8 @@ struct Z2RecalculateView: View {
                 let shown = Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need)
                 let badge: Z2Recalculate.Badge? = Z2Recalculate.badge(
                     offsets: ownOffsets ? offsets : shown,
-                    suggestion: Z2TargetRange.suggestion(for: range.goal, needKcal: range.need),
+                    suggestion: Z2TargetRange.goalLimited(Z2TargetRange.suggestion(for: range.goal, needKcal: range.need),
+                                                          goal: range.goal),
                     hardLower: hardLower(preview),
                     upperWarning: ownOffsets && Z2TargetRange.needsUpperWarning(offsets, needKcal: range.need))
                 HStack(alignment: .firstTextBaseline) {
@@ -185,7 +186,7 @@ struct Z2RecalculateView: View {
                     set: { offsets = $0 }
                 ), hardLower: hardLower(preview)) { ownOffsets = true }
                 // GP-0315: Hinweis an der harten Untergrenze gehört zum Ergebnis.
-                if Z2Recalculate.atHardLower(ownOffsets ? offsets : shown, hardLower: hardLower(preview)) {
+                if badge != .recommended, Z2Recalculate.atHardLower(ownOffsets ? offsets : shown, hardLower: hardLower(preview)) {
                     Label(T("gp301.goal.locked"), systemImage: "lock")
                         .font(.footnote)
                         .foregroundColor(style.primaryText.color)

@@ -67,6 +67,8 @@ enum PersonalDataUpdate {
         var forPlan: OnboardingAnswers = answers
         forPlan["weight"] = String(weight)
         forPlan["goal"] = old.goalFocus == RecompGoal.raw ? RecompGoal.raw : old.goal.rawValue
+        // GP-0342: ohne Freigabe rechnet „Angaben ändern“ nie einen Abnehm-Plan neu.
+        if forPlan["goal"] == GainPlan.Goal.lose.rawValue, !LoseRules.offered { forPlan["goal"] = GainPlan.Goal.maintain.rawValue }
         forPlan["target"] = String(old.targetWeight)
         if forPlan["edHistory"] == nil, old.edCaution { forPlan["edHistory"] = "skip" }
         if let experience = old.trainingExperience { forPlan["trainingExperience"] = experience }
