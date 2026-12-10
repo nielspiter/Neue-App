@@ -1264,8 +1264,8 @@
 "prefs.negotiable.yes" = "Verhandlungsbasis";
 "prefs.negotiable.no" = "Festpreis";
 "prefs.signature" = "Fester Satz am Ende";
-"prefs.shared.note" = "Gilt gerade wie für alle Börsen. Sobald du speicherst, gelten diese Angaben nur für diese Börse.";
-"prefs.custom.note" = "Eigene Angaben nur für diese Börse.";
+"prefs.shared.note" = "Gilt gerade wie für alle Börsen. Was du hier änderst und speicherst, gilt nur für diese Börse; alles andere folgt weiter den gemeinsamen Angaben.";
+"prefs.custom.note" = "Geänderte Angaben gelten nur für diese Börse; die übrigen folgen den gemeinsamen Angaben.";
 "prefs.save" = "Speichern";
 "prefs.saved" = "Gespeichert";
 "prefs.revert" = "Wieder wie für alle Börsen";
@@ -1330,3 +1330,5 @@
 "ads.fill.a11y" = "%@ eintragen";
 "ads.editAll" = "Für alle Börsen dieser Sache übernehmen";
 "assist.existing" = "Öffne deine bestehende Anzeige bei %@ und ändere dort nur diese Felder. Lege keine neue Anzeige an.";
+"flow.step.photos.library" = "Aus der Mediathek wählen";
+"assist.photosChanged" = "Seit dem Übergeben an %@ haben sich nur die Fotos geändert. Tausche sie in deiner bestehenden Anzeige dort aus; die neuen Fotos findest du in der Sache.";

@@ -60,7 +60,7 @@ extension ClosetItem {
                                              showPrice: showPrice, confirmed: confirmedFacts, newSurface: newSurface)
         let draft = self.draft(on: boerse.id)
         let shown = BoerseDrafts.applying(proposal, draft: draft, boerse: boerse)
-        let knowledge = onlyChanges ? handoverKnowledge(shown, on: boerse.id) : nil
+        let knowledge = onlyChanges ? handoverKnowledge(shown, on: boerse.id, photos: photoFingerprint) : nil
         return BoerseHelperPlan.make(proposal: proposal, draft: draft, onlyChanges: knowledge, boerse: boerse)
     }
 }

@@ -216,6 +216,12 @@ struct BoerseAssistantView: View {
                 }
                 if let mustCheck {
                     needsCheckCard(mustCheck, style: style)
+                } else if steps.isEmpty, onlyChanges, plan != nil, item.photosChangedSinceHandover(on: boerse.id) {
+                    // WW-0225: nur die Fotos sind neu.
+                    Text(T("assist.photosChanged", boerse.name))
+                        .textRole(.body)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else if steps.isEmpty, onlyChanges, plan != nil {
                     Text(T("assist.noChanges", boerse.name))
                         .textRole(.body)
@@ -312,8 +318,12 @@ struct BoerseAssistantView: View {
         let item = self.item
         let boerse = self.boerse
         let more = extraPhotos
-        // WW-0197: übergebene Feldwerte merken (für „Änderung übernehmen“).
-        let snapshot = BoerseChanges.snapshot(steps)
+        // WW-0197: übergebene Feldwerte merken (für „Änderung übernehmen“). WW-0225: Bei „nur Geändertes“ trotzdem alle
+        // aktuellen Werte merken (sonst gälten danach alle übrigen Felder als geändert), dazu der Fingerabdruck der Fotos.
+        let full: [BoerseStep] = onlyChanges
+            ? item.helperPlan(boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice).steps : steps
+        var snapshot = BoerseChanges.snapshot(full.isEmpty ? steps : full)
+        snapshot[BoerseChanges.photosKey] = item.photoFingerprint
         Task { @MainActor in
             // WW-0073: Fotos vorbereiten, bevor die Börse das erste Mal öffnet. Hinweis nur bei Zugriff verweigert oder Fehler.
             let outcome = await BoersePhotoHook.prepare(item: item, more: more)

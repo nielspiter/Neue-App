@@ -41,7 +41,7 @@ struct AfterEditRow: Equatable, Identifiable {
 
 enum AfterEditList {
     /// Zeilen je gewählter bzw. schon genutzter Börse. `steps` liefert die aktuellen Felder je Börse (mit eigenen Werten).
-    static func rows(for item: ClosetItem, boersen: [Boerse.ID], ebayConnected: Bool = false,
+    static func rows(for item: ClosetItem, boersen: [Boerse.ID], ebayConnected: Bool = false, photos: String? = nil,
                      steps: (Boerse.ID) -> [BoerseStep]) -> [AfterEditRow] {
         let used = Boerse.ID.allCases.filter { id in boersen.contains(id) || item.listing(on: id) != nil }
         return used.compactMap { id -> AfterEditRow? in
@@ -49,7 +49,7 @@ enum AfterEditList {
             let stand = item.stand(on: id)
             if stand.kind == .removed { return nil }
             let current = steps(id)
-            let knowledge = item.handoverKnowledge(current, on: id)
+            let knowledge = item.handoverKnowledge(current, on: id, photos: photos)
             let detail: String
             let action: AfterEditRow.Action
             var fields: [BoerseField] = []

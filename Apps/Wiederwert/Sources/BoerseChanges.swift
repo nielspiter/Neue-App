@@ -18,10 +18,20 @@ enum BoerseChanges {
     }
 
     /// Felder, die bei der Übergabe dabei waren und jetzt fehlen (z. B. Preis entfernt): bei der Börse von Hand löschen.
+    /// Fotos zählen hier nicht (sie stehen nur als Fingerabdruck in der Übergabe, WW-0225).
     static func removed(_ steps: [BoerseStep], since snapshot: [String: String]?) -> [BoerseField] {
         guard let snapshot else { return [] }
         let now = Set(steps.map { $0.field.rawValue })
-        return BoerseField.allCases.filter { snapshot[$0.rawValue] != nil && !now.contains($0.rawValue) }
+        return BoerseField.allCases.filter { $0 != .photos && snapshot[$0.rawValue] != nil && !now.contains($0.rawValue) }
+    }
+
+    /// WW-0225: Fingerabdruck der Fotos in der gemerkten Übergabe (nur Größen, kein Bildinhalt; bleibt auf dem Gerät).
+    static let photosKey = BoerseField.photos.rawValue
+
+    /// WW-0225: Fotos seit der Übergabe geändert? Ohne gemerkten Fingerabdruck (ältere Übergabe) unbekannt = nein.
+    static func photosChanged(since snapshot: [String: String]?, now fingerprint: String?) -> Bool {
+        guard let before = snapshot?[photosKey], let fingerprint else { return false }
+        return before != fingerprint
     }
 }
 
@@ -37,10 +47,11 @@ enum HandoverKnowledge: Equatable {
     /// Geänderte bzw. neue und entfernte Felder seit der Übergabe.
     case changed(changed: [BoerseField], removed: [BoerseField])
 
-    static func of(_ listing: BoerseListing?, steps: [BoerseStep]) -> HandoverKnowledge {
+    static func of(_ listing: BoerseListing?, steps: [BoerseStep], photos: String? = nil) -> HandoverKnowledge {
         guard let listing, [.handedOver, .listed].contains(listing.status) else { return .notHandedOver }
         guard let snapshot = listing.handedOverValues else { return .unknown }
-        let changed = BoerseChanges.changed(steps, since: snapshot)
+        var changed = BoerseChanges.changed(steps, since: snapshot)
+        if BoerseChanges.photosChanged(since: snapshot, now: photos) { changed.insert(.photos, at: 0) }
         let removed = BoerseChanges.removed(steps, since: snapshot)
         return changed.isEmpty && removed.isEmpty ? .unchanged : .changed(changed: changed, removed: removed)
     }
@@ -48,8 +59,19 @@ enum HandoverKnowledge: Equatable {
 
 extension ClosetItem {
     /// WW-0202: Wissen über den Stand bei dieser Börse (für „Änderung übernehmen“ und die Liste je Börse).
-    func handoverKnowledge(_ steps: [BoerseStep], on id: Boerse.ID) -> HandoverKnowledge {
-        HandoverKnowledge.of(listing(on: id), steps: steps)
+    func handoverKnowledge(_ steps: [BoerseStep], on id: Boerse.ID, photos: String? = nil) -> HandoverKnowledge {
+        HandoverKnowledge.of(listing(on: id), steps: steps, photos: photos)
+    }
+
+    /// WW-0225: Fingerabdruck der Übergabe-Fotos (Zahl und Größe; ändert sich, wenn Fotos dazukommen, wegfallen oder
+    /// ersetzt werden). Nur zum Vergleichen auf dem Gerät.
+    var photoFingerprint: String {
+        "\(handoverPhoto?.count ?? 0)-\(scanPhotosData?.count ?? 0)"
+    }
+
+    /// WW-0225: Fotos seit der letzten Übergabe an diese Börse geändert?
+    func photosChangedSinceHandover(on id: Boerse.ID) -> Bool {
+        BoerseChanges.photosChanged(since: listing(on: id)?.handedOverValues, now: photoFingerprint)
     }
 
     /// WW-0197: geänderte Felder seit der letzten Übergabe an diese Börse.

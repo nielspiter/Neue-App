@@ -77,7 +77,7 @@ struct BoersePrefsView: View {
                 Button(saved ? T("prefs.saved") : T("prefs.save")) {
                     BoersePreferences.save(value, for: boerse)
                     value = BoersePreferences.load(for: boerse)
-                    custom = true
+                    custom = BoersePreferences.isCustom(boerse)  // WW-0224: nichts abweichend = wieder gemeinsam
                     saved = true
                     Announce.say(T("prefs.saved"))
                 }

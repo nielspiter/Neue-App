@@ -139,7 +139,7 @@ struct StackView: View {
                         StartOverviewCard(overview: StandOverview.make(items),
                                           counts: flowCounts,
                                           currency: cache.current.confirmedCurrency, showValues: showPrice,
-                                          onStep: startStep)
+                                          onStep: startStep, onLibrary: onPhotoStack)
                     } else {
                         hero
                     }
@@ -180,10 +180,11 @@ struct StackView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    if items.isEmpty, newSurface {
-                        // WW-0019: erster Start ohne Teile, mit dem ersten Schritt als Knopf.
+                    if items.isEmpty, newSurface, !NewFlow.isOn {
+                        // WW-0019: erster Start ohne Teile, mit dem ersten Schritt als Knopf. WW-0223: Im neuen Ablauf zeigt die
+                        // Schrittliste den ersten Schritt schon (vorher zwei Karten mit zwei Kamera-Knöpfen).
                         QuietNoticeCard(notice: .firstStart(), announces: false, onAction: { _ in onScan() })
-                    } else if items.isEmpty {
+                    } else if items.isEmpty, !newSurface {
                         Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(T("stack.empty.title")).font(theme.font(.body, weight: .semibold))
