@@ -259,7 +259,7 @@ final class Z2Gp0343Bundle2Tests: XCTestCase {
         let card = try source("Sources/Views/Z2RangeViews.swift")
         XCTAssertTrue(card.contains("braked: targetBraked"))
         XCTAssertTrue(card.contains("T(\"gp343.range.targetAbove\")"))
-        XCTAssertTrue(try source("Sources/Views/NewTodayView.swift").contains("targetBraked: Z2TargetRange.brakeRaised(plan: planStore.plan)"))
+        XCTAssertTrue(try source("Sources/Views/NewTodayView.swift").contains("targetBraked: dayBraked"))
     }
 
     // MARK: H5: eine Zählung

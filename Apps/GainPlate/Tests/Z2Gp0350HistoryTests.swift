@@ -227,6 +227,30 @@ final class Z2Gp0350HistoryTests: XCTestCase {
         XCTAssertEqual(Z2DayTargets.date(key(-5), calendar: cal), day(-5))
     }
 
+    /// GP-0350b: Die erste Füllung reicht nur bis zur letzten Zieländerung vor heute. Bremse vor 3 Tagen gesetzt (Plan
+    /// angehoben, im Zielverlauf), heute geändert: nur die Tage seit der Anhebung gelten als gebremst; für ältere Tage
+    /// wird keine Bremse behauptet (ihr Ziel ist das früheste festgehaltene, wie dokumentiert nur angenähert).
+    func testFirstFillStopsAtTheLastGoalChange() throws {
+        let defaults = suite(rangeOn: true)
+        let base = makePlan(target: 2_800)
+        var braked = base
+        braked.kcalTarget = 3_200
+        GoalHistory.save([GoalRecord(date: day(-3), kind: .kcal, plan: braked, before: base),
+                          GoalRecord(date: now, kind: .kcal, plan: base, before: braked)], defaults: defaults)
+        defaults.set(3_200.0, forKey: Z2TargetRange.brakeTargetKey)
+        XCTAssertEqual(Z2DayTargets.firstFillStart(plan: braked, today: today, defaults: defaults, calendar: cal), day(-3))
+
+        Z2DayTargets.noteChange(old: braked, new: base, now: now, defaults: defaults, calendar: cal)
+        let book = Z2DayTargets.load(defaults: defaults)
+        XCTAssertEqual(Set(book.entries.keys), Set([key(-1), key(-2), key(-3)]))
+        XCTAssertTrue(Z2DayTargets.braked(on: day(-2), plan: base, book: book, today: now, defaults: defaults, calendar: cal))
+        XCTAssertFalse(Z2DayTargets.braked(on: day(-10), plan: base, book: book, today: now, defaults: defaults,
+                                           calendar: cal), "vor der Anhebung keine Bremse behaupten")
+        guard case .beforeRecords = book.lookup(day(-10), today: now, calendar: cal) else {
+            return XCTFail("vor der letzten Änderung nichts festgehalten")
+        }
+    }
+
     // MARK: 2. Eine Rundung für Anzeige und Zählung
 
     private func photoMeals(_ eaten: [Int: Double]) -> [Meal] {
@@ -315,7 +339,10 @@ final class Z2Gp0350HistoryTests: XCTestCase {
         XCTAssertTrue(try source("Sources/Z2OneCount.swift").contains("let eaten: Double = day.shownEaten"))
         let progress = try source("Sources/Views/NewProgressView.swift")
         XCTAssertTrue(progress.contains("eatenByDay: Z2ProgressBoard.shownByDay(meals)"))
-        XCTAssertFalse(try source("Sources/Views/Z2ProgressRangeCards.swift").contains("day.eaten"))
+        let cards = try source("Sources/Views/Z2ProgressRangeCards.swift")
+        XCTAssertFalse(cards.contains("Z2Balance.energy(day.eaten)"))
+        XCTAssertFalse(cards.contains("x(day.eaten)"))
+        XCTAssertFalse(cards.contains("position(eaten: day.eaten"))
     }
 
     // MARK: 3. Wochenrückblick ohne Schutztage

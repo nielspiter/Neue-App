@@ -152,9 +152,16 @@ enum Z2DayTargets {
                        calendar: Calendar = .current) {
         var entries: [String: Entry] = load(defaults: defaults).entries
         let today: Date = calendar.startOfDay(for: now)
+        // GP-0350b: Erste Füllung (Verlauf leer, z. B. erste Änderung nach dem Update). Der bisherige Plan galt nur seit
+        // seiner letzten Änderung vor heute (`GoalHistory`, heutige Einträge sind diese Änderung) bzw. seit Planstart;
+        // ältere Tage bleiben frei. Setzen und Löschen der Bremse ändern immer auch den Plan (P9, Neu berechnen), darum
+        // galt in diesem Zeitraum dieselbe Bremse wie bisher; davor wird keine behauptet.
+        let firstFill: Bool = entries.isEmpty
+        let earliest: Date? = firstFill ? firstFillStart(plan: plan, today: today, defaults: defaults, calendar: calendar) : nil
         var changed: Bool = false
         for back in 1...window {
             guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { continue }
+            if let earliest, day < earliest { break }
             let key: String = DayCompleteness.dayKey(day, calendar: calendar)
             guard entries[key] == nil else { continue }
             entries[key] = Entry(off: plan.targets(on: day, calendar: calendar, rangeOn: false).kcal,
@@ -167,6 +174,18 @@ enum Z2DayTargets {
             for key in entries.keys.sorted().prefix(entries.count - maxDays) { entries.removeValue(forKey: key) }
         }
         if let data = try? JSONEncoder().encode(entries) { defaults.set(data, forKey: storageKey) }
+    }
+
+    /// Erster Tag, an dem `plan` sicher galt: letzte Zieländerung vor heute oder Planstart, der spätere von beiden.
+    static func firstFillStart(plan: GainPlan, today: Date, defaults: UserDefaults = .standard,
+                               calendar: Calendar = .current) -> Date {
+        let start: Date = calendar.startOfDay(for: plan.startDate)
+        let lastChange: Date? = GoalHistory.load(defaults: defaults)
+            .map { calendar.startOfDay(for: $0.date) }
+            .filter { $0 < today }
+            .max()
+        guard let lastChange else { return start }
+        return max(start, lastChange)
     }
 
     /// Tagesbeginn aus einem Schlüssel „JJJJ-MM-TT“.
