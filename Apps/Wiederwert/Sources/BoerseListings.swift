@@ -141,13 +141,13 @@ extension ClosetItem {
 
     func listing(on id: Boerse.ID) -> BoerseListing? { listings.first { $0.boerse == id } }
 
-    /// WW-0085: Häkchen „eingestellt“ (WW-0071) auch als Anzeige festhalten, mit Zeitpunkt. Die bisherigen Felder bleiben
-    /// unverändert in Gebrauch; die Anzeigen kommen nur dazu.
     /// WW-0228: Nach dem Verkauf woanders: Anzeige bei dieser Börse gelöscht (vom Nutzer bestätigt).
     func recordRemoved(_ id: Boerse.ID, now: Date) {
         listings = BoerseListings.setting(listings, id, status: .removed, now: now)
     }
 
+    /// WW-0085: Häkchen „eingestellt“ (WW-0071) auch als Anzeige festhalten, mit Zeitpunkt. Die bisherigen Felder bleiben
+    /// unverändert in Gebrauch; die Anzeigen kommen nur dazu.
     func recordListed(_ id: Boerse.ID, listed: Bool, now: Date) {
         if listed {
             listings = BoerseListings.setting(listings, id, status: .listed, now: now)
