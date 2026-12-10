@@ -95,9 +95,13 @@ struct StackView: View {
     }
     /// Abschnitte der Liste; „Inserat fertig“ ist geteilt: erst die Teile, die noch auf eine Angabe bei der Plattform warten (W-13).
     private var sections: [StackSection] {
-        newSurface ? stageFilter.apply(cache.current.sections(query: search, onlyIDs: seasonOnlyIDs))
-            : Selling.stackSections(filtered, showPrice: showPrice)
+        guard newSurface else { return Selling.stackSections(filtered, showPrice: showPrice) }
+        let all = cache.current.sections(query: search, onlyIDs: seasonOnlyIDs)
+        // WW-0277 (Video 10.12., B6): „Angaben prüfen“ und „bei der Plattform ergänzen“ als ein Abschnitt (Archiv holt sie zurück).
+        return stageFilter.apply(mergesSections ? Video12Overview.merged(all) : all)
     }
+    /// WW-0277 (Video 10.12., B4/B6): neue Einteilung der vier Kacheln (nur neue Oberfläche, Archiv `checkSections` aus).
+    private var mergesSections: Bool { Video12Overview.merges() }
     /// Nur mit angetipptem Saison-Hinweis: Kennungen der passenden Teile.
     private var seasonOnlyIDs: Set<UUID>? {
         guard seasonOnly, let hint = seasonHint else { return nil }
@@ -176,7 +180,8 @@ struct StackView: View {
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, announces: false, onAction: onFailureNotice) }
                     if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
                     // WW-0094: einmal nach dem festen Satz am Ende jedes Inserats fragen (ab dem 3. übergebenen Teil).
-                    if signatureAsk, ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {
+                    // WW-0277 (Video 10.12., B5): auf der Übersicht im Archiv; der feste Satz bleibt im Profil.
+                    if signatureAsk, !Video12Archive.hides(.signatureCard), ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {
                         SignatureCard { signatureAsk = false }
                     }
                     // WW-0113: mehrere Ladenhüter: Vorschlag, die Preise auf einmal anzupassen (Kaskade „Preise bewegen“).
@@ -240,7 +245,8 @@ struct StackView: View {
             }
             .screenBackground()
             // WW-0193 (Inhaber, Video 9.12.): oben steht „Wiederwert“ als Kopfzeile; der Name des Bereichs („Stapel“) ist offen.
-            .navigationTitle(newSurface ? T("brand.name") : T("stack.title"))
+            // WW-0277 (Video 10.12., A1): Name aus einer Stelle (`AppName`).
+            .navigationTitle(newSurface ? AppName.display : T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
             // WW-0082: Häkchen-Tafel.
             .sheet(isPresented: $showBoard) {
@@ -302,7 +308,8 @@ struct StackView: View {
                         ?? items.first { Selling.awaitsPlatform($0, showPrice: showPrice) }
                 }
             }
-            .searchable(text: $search, prompt: T("stack.search"))
+            // WW-0277 (Video 10.12., B3): „Teil suchen“ in der neuen Oberfläche (gesucht wird weiter auch in der Marke).
+            .searchable(text: $search, prompt: newSurface ? T("ww277.search") : T("stack.search"))
             .confirmationDialog(T("plan.delete.confirm"), isPresented: Binding(get: { deleteCandidate != nil }, set: { if !$0 { deleteCandidate = nil } }),
                                 titleVisibility: .visible) {
                 Button(T("plan.delete"), role: .destructive) {
@@ -316,6 +323,14 @@ struct StackView: View {
                 }
             }
             .toolbar {
+                // WW-0277 (Video 10.12., A1): Name links (Titel), Platz für das Logo rechts (Platzhalter, nur Bild).
+                if newSurface {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Image(systemName: AppName.logoSymbol)
+                            .foregroundStyle(theme.accent)
+                            .accessibilityHidden(true)
+                    }
+                }
                 // Design-Prüfung Punkt 9, Astra 4: kein Symbol ohne Wort. Das Menü heißt sichtbar „Mehr“.
                 if !items.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -525,7 +540,9 @@ struct StackView: View {
             }
             if !items.isEmpty, newSurface {
                 // WW-0079: Zahlen sind die Filter (Zahlen aus dem gemerkten Überblick, `StackDigest`).
-                StackCountFilters(counts: StackFilter.counts(in: cache.current), selection: stageFilter) { stageFilter = $0 }
+                // WW-0277 (Video 10.12., B4): „Angebot prüfen und einstellen“, „Übergeben“, „Online“, „Verkauft“.
+                StackCountFilters(counts: StackFilter.counts(in: cache.current, merged: mergesSections), selection: stageFilter,
+                                  merged: mergesSections) { stageFilter = $0 }
             } else if !items.isEmpty {
                 // Bei sehr großer Schrift untereinander, sonst brechen die Wörter mitten im Wort um (Bild 16d, 4.12.).
                 let large = stackTypeSize.isAccessibilitySize
@@ -546,7 +563,8 @@ struct StackView: View {
                 }
             }
             // W-13: eigener Zustand, bleibt offen, bis der Verkäufer „Ist online“ bestätigt (Messlatte Nr. 37).
-            if atPlatform > 0 {
+            // WW-0277 (Video 10.12., B6): Diese Teile stehen jetzt unter „Angebot prüfen und einstellen“ (Zeile im Archiv).
+            if atPlatform > 0, !mergesSections {
                 Text(atPlatform == 1 ? T("stack.atPlatform.one") : T("stack.atPlatform.many", atPlatform))
                     .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -578,6 +596,19 @@ struct StackView: View {
                 Label(capHint, systemImage: "camera")
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            // WW-0277 (Video 10.12., B7): „Angebot einstellen +“ führt direkt zum Fotografieren (neue Oberfläche, sobald es
+            // Teile gibt; ohne Teile steht dort schon „Teil fotografieren“ mit derselben Wirkung).
+            if newSurface, !items.isEmpty {
+                Button(action: onScan) {
+                    HStack(spacing: 8) {
+                        Text(T("ww277.create"))
+                        Image(systemName: "plus").accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.primary)
+                .accessibilityHint(T("ww277.create.hint"))
             }
             // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
             // Er ist neutral (Leitfaden Fragen 2 und 14): Die eine Akzent-Taste der Ansicht bleibt die Kamera in der Menüleiste.

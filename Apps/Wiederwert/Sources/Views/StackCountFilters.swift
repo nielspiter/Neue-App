@@ -9,6 +9,9 @@ struct StackCountFilters: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let counts: [StackFilter: Int]
     let selection: StackFilter
+    /// WW-0277 (Video 10.12.): erste Kachel „Angebot prüfen und einstellen“ (`Video12Overview`). Steht vor `onSelect`,
+    /// damit der nachgestellte Block weiter `onSelect` füllt.
+    var merged = false
     let onSelect: (StackFilter) -> Void
 
     var body: some View {
@@ -40,7 +43,7 @@ struct StackCountFilters: View {
                 Text("\(count)")
                     .textRole(.figure)
                     .foregroundStyle(filter == .toCheck && count > 0 ? Color.openText : Color.primary)
-                Text(filter.label)
+                Text(filter.tileLabel(merged: merged))
                     .textRole(.note)
                     .foregroundStyle(ToneContrast.labelOnFilter(selected: selected))
                     .multilineTextAlignment(.leading)
@@ -56,7 +59,7 @@ struct StackCountFilters: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(filter.accessibilityLabel(count: count))
+        .accessibilityLabel(filter.accessibilityLabel(count: count, merged: merged))
         .accessibilityHint(T(selected ? "stack.filter.hint.again" : "stack.filter.hint"))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }

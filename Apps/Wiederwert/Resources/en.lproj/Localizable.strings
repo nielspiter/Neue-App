@@ -1462,3 +1462,27 @@
 "labs.recommend.showRecommendation" = "Show recommendation";
 "labs.recommend.note" = "Shows the rough guide as a recommendation next to the price. Your own price is never set or changed automatically.";
 "price.recommended" = "Recommended: about %@, from the rough guide";
+
+/* WW-0277 (video 10 Dec): overview, profile, archive */
+"ww277.search" = "Search items";
+"ww277.tile.prepare" = "Check and list";
+"ww277.create" = "Create listing";
+"ww277.create.hint" = "Opens the camera for a new item.";
+"ww277.market.handOver" = "Hand-over to the app";
+"ww277.market.notChosen" = "Not selected";
+"ww277.market.hint" = "On means: you sell here.";
+"ww277.market.note" = "“Hand-over to the app”: Wiederwert fills in the listing and opens the marketplace app. You send it off there yourself. Wiederwert never asks for your marketplace password.";
+"ww277.shipMode" = "Shipping method";
+"ww277.priceKind" = "Fixed price or negotiable";
+"ww277.archive.title" = "Archive";
+"ww277.archive.lead" = "This is what was taken out of the view. Switching it on brings it back; your data stays. Test builds only.";
+"ww277.archive.signatureCard" = "“Fixed sentence” card on the overview";
+"ww277.archive.signatureCard.note" = "The question “A fixed sentence at the end of every listing?” on the overview. The fixed sentence itself always stays in the profile.";
+"ww277.archive.checkSections" = "Sections “Check details” and “complete on the platform”";
+"ww277.archive.checkSections.note" = "The previous list sections, the line about them at the top and the counting in which these items were under “Handed over”.";
+"ww277.archive.earningsTab" = "“Earnings” tab";
+"ww277.archive.earningsTab.note" = "The “Earnings” tab in the bar at the bottom.";
+"ww277.archive.setupOnce" = "“Asked once instead of every time”";
+"ww277.archive.setupOnce.note" = "The heading and the postcode in “Marketplaces and details”. The postcode per marketplace stays under “Your marketplaces”.";
+"ww277.archive.profileShipping" = "Shipping method as its own profile row";
+"ww277.archive.profileShipping.note" = "“Shipping in listing” as its own row in the profile again instead of a sub-item of “Shipping”.";

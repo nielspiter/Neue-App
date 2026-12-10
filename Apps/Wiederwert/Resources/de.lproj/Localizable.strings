@@ -1462,3 +1462,27 @@
 "labs.recommend.showRecommendation" = "Empfehlung zeigen";
 "labs.recommend.note" = "Zeigt die grobe Orientierung als Empfehlung beim Preis. Dein eigener Preis wird nie automatisch gesetzt oder geändert.";
 "price.recommended" = "Empfohlen: etwa %@, aus der Orientierung";
+
+/* WW-0277 (Video 10.12.): Übersicht, Profil, Archiv */
+"ww277.search" = "Teil suchen";
+"ww277.tile.prepare" = "Angebot prüfen und einstellen";
+"ww277.create" = "Angebot einstellen";
+"ww277.create.hint" = "Öffnet die Kamera für ein neues Teil.";
+"ww277.market.handOver" = "Übergabe an die App";
+"ww277.market.notChosen" = "Nicht ausgewählt";
+"ww277.market.hint" = "Eingeschaltet heißt: Hier verkaufst du.";
+"ww277.market.note" = "„Übergabe an die App“: Wiederwert füllt die Anzeige aus und öffnet die App der Börse. Abschicken tust du sie dort selbst. Wiederwert fragt nie nach deinem Passwort einer Börse.";
+"ww277.shipMode" = "Versandart";
+"ww277.priceKind" = "Festpreis oder VB";
+"ww277.archive.title" = "Archiv";
+"ww277.archive.lead" = "Hier liegt, was aus der Ansicht genommen wurde. Einschalten holt es zurück; deine Daten bleiben. Nur in Test-Fassungen.";
+"ww277.archive.signatureCard" = "Karte „Fester Satz“ auf der Übersicht";
+"ww277.archive.signatureCard.note" = "Die Frage „Ein fester Satz am Ende jedes Inserats?“ auf der Übersicht. Im Profil bleibt der feste Satz immer.";
+"ww277.archive.checkSections" = "Abschnitte „Angaben prüfen“ und „bei der Plattform ergänzen“";
+"ww277.archive.checkSections.note" = "Die bisherigen Abschnitte der Liste, die Zeile dazu oben und die Zählung, bei der diese Teile unter „Übergeben“ standen.";
+"ww277.archive.earningsTab" = "Reiter „Einnahmen“";
+"ww277.archive.earningsTab.note" = "Der Reiter „Einnahmen“ in der Leiste unten.";
+"ww277.archive.setupOnce" = "„Einmal fragen statt jedes Mal“";
+"ww277.archive.setupOnce.note" = "Die Überschrift und die Postleitzahl in „Börsen und Angaben“. Die Postleitzahl je Börse bleibt unter „Deine Börsen“.";
+"ww277.archive.profileShipping" = "Versandart als eigene Zeile im Profil";
+"ww277.archive.profileShipping.note" = "„Versandart im Inserat“ wieder als eigene Zeile im Profil statt als Unterpunkt von „Versand“.";
