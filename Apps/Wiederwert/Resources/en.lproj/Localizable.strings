@@ -1270,7 +1270,7 @@
 "prefs.saved" = "Saved";
 "prefs.revert" = "Same as for all marketplaces again";
 "labs.title" = "Preview";
-"labs.row.note" = "Test versions only: try new things before they come for everyone.";
+"labs.row.note" = "Test versions only";
 "labs.lead" = "This page exists only in test versions. What you switch on here is not finished and may change. Switching off restores everything; your data stays.";
 "labs.newFlow" = "New flow (start, marketplaces in profile, assignment)";
 "labs.newFlow.note" = "Start page with numbers and steps, “Your marketplaces” in the profile with fixed details per marketplace, and “Choose marketplaces” for all items at once.";
