@@ -116,8 +116,15 @@ enum AreaName {
     }
 
     /// Platzhalter im Text ersetzen; Texte ohne `{` bleiben unberührt (schnell).
-    static func apply(_ text: String, language: String = AreaName.language, choice: String? = AreaName.choice) -> String {
-        guard text.contains("{"), let forms = forms(language, choice: choice) else { return text }
+    static func apply(_ text: String, language: String = AreaName.language) -> String {
+        // Gewählten Namen erst lesen, wenn der Text überhaupt einen Platzhalter hat (T() läuft sehr oft).
+        guard text.contains("{") else { return text }
+        return apply(text, language: language, choice: AreaName.choice)
+    }
+
+    /// Wie oben, mit ausdrücklich gewähltem Kandidaten (`nil` = ab Werk); für Tests.
+    static func apply(_ text: String, language: String, choice: String?) -> String {
+        guard text.contains("{"), let forms = AreaName.forms(language, choice: choice) else { return text }
         var result = text
         for (token, words) in forms where result.contains(token) {
             result = result.replacingOccurrences(of: token, with: words)
