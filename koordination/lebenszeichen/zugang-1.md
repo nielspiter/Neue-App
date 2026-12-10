@@ -318,3 +318,4 @@
 - 2026-12-10 20:13 UTC: Inhaber: Ja zu GainPlate (ein Sammellauf, Testversion). GO an GainPlate erteilt; Apple-Kurzprüfung für fremde Tester nicht freigegeben. Wiederwert wartet.
 - 2026-12-10 20:35 UTC: GP-Sammellauf 48637542315 grün (1. Versuch); PR 612 eingemischt, rszyxa 399afc86 = geprüfter Stand; TestFlight GainPlate gestartet (48641284828). Hinweis an Tageslauf in STATUS.md.
 - 2026-12-10 20:46 UTC: GainPlate-Testversion 138 hochgeladen (TestFlight-Lauf 48641284828 grün, von rszyxa 399afc86). Angleich für den nächsten Sammellauf: claude/gp-0354-angleich feb0490e3 (ohne Lauf). Inhaber benachrichtigt; Apple-Kurzprüfung für fremde Tester weiter nur mit eigenem Ja.
+- 2026-12-10 22:55 UTC: Video „Mein Film 10“ des Inhabers (GainPlate, 31 Min.) ausgewertet; Soll in docs/auftraege/gainplate-soll-video-2026-12-10.md (37 Punkte). Auftrag an GainPlate: offline bauen, kein Lauf.
