@@ -314,3 +314,4 @@
 - 2026-12-10 13:25 UTC: WW-Lauf 48549091556 rot (2 Quelltext-Wächter, eigener Fehler); kein neuer Lauf; Korrektur und Vorab-Werkzeug offline beauftragt; Lehre eingetragen. e4wcma bleibt e0a9fa60 (grün geprüft).
 - 2026-12-10 15:14 UTC: Runde. Beide Bau-Stränge warten auf den Inhaber (kein Lauf, kein Anschieben); WW-Korrektur offline fertig (claude/konto1-ww-0271 = 3a903a202, quellwaechter 0, kernimport 0); keine neue Abgabe im Fragebogen, keine neuen Einträge an Zugang 1.
 - 2026-12-10 17:50 UTC: Große Überplanung: Messung 28 Mac-Läufe/636 Min., Regel ins Handbuch, Runden gestrafft (5× täglich, Schleife in Überplanung), Sammelzweig um Anpassung von Tagesbericht/Tageslauf gebeten.
+- 2026-12-10 19:14 UTC: Runde. Gewollter Halt hält (seit 18:00 UTC kein Lauf außer Wächter); keine neue Abgabe im Fragebogen, keine neuen Einträge an Zugang 1; drei Fragen beim Inhaber offen.
