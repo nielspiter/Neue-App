@@ -261,3 +261,10 @@ Zurückgestellt bis zur Entscheidung des Inhabers: eigene KI-Texte für willhabe
 - Die zwei „abgeschnitten“-Meldungen an Fußtexten bleiben trotz `fixedSize` im Protokoll: Messfehler der Prüfung, nicht weiter daran bauen; Sichtprüfung am Gerät (Zugang 2).
 - Go erteilt für N+O+WW-0265 zusammen (Kopf ba8a5fe57 vor dem Umsetzen). WW-0265 (ab Werk): „Alle Daten löschen“ entfernt alle geplanten und zugestellten Mitteilungen, außer der vom Kern versprochenen Erinnerung vor Ende der Gratis-Testzeit (`core.trial`). Wiederherstellen aus der Sicherung plant bewusst keine Erinnerungen neu.
 - Offen angelegt: WW-0266 (Kachel „Inseratspreise“ zählt verschiedene Währungen zusammen; hängt an der Inhaber-Frage zu weiteren Börsen/CHF).
+
+### Nachtrag 10.12., 12:15 UTC: nächste Pakete nach N+O
+
+- Lauf 48541571477 (N+O+WW-0265 auf 64e7c787f) läuft.
+- Gebaut, ohne Lauf: WW-0267 (277e88eed; Übersicht und Zeilen zeigen im neuen Ablauf eigene Preise und Erlöse auch ohne Preis-Orientierung), WW-0268–0270 (1eb9c9158; Vorschau-Wahlen: Ring wie jetzt/kein Ring/Monatsvergleich, „Empfohlen: etwa X–Y €, aus der Orientierung“, „neu auswerten“ nur als ehrlicher Hinweis, weil ein echtes Neu-Auswerten gespeicherter Sachen den Kern bräuchte), WW-0274 (958ac4f54; ab Werk: „Die Auswertung schätzt … etwa %d Tage“ statt „Solche Teile brauchen meist …“, Messlatte Nr. 38).
+- In Arbeit: WW-0271 (große Schrift, echte Abschneidungen), WW-0273 (Scharfschalten Stufe A als fertiger Zweig, kein PR). WW-0272: Abgleich mit SOLL.md und Messlatte 3.1 im Soll-Abgleich nachgetragen; Pakete WW-0274–0279 angelegt.
+- Nächster Lauf (Vorschlag angenommen): 0267 + 0268–0270 + 0271 + 0274.
