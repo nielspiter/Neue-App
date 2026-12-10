@@ -128,7 +128,8 @@ struct NewProgressView: View {
                             // GP-0343 (H5): Leisten je Tag mit derselben Wertung; der Kalender mit denselben Regeln.
                             Z2KcalBandWeekCard(week: data.week, range: range, rated: ratedWeek(data, range: range))
                             Z2MonthLevelsCard(days: Z2ProgressBoard.monthDays(
-                                month: .now, eatenByDay: Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }),
+                                // GP-0350: dieselbe gerundete Zahl je Tag wie Karte und Woche.
+                                month: .now, eatenByDay: Z2ProgressBoard.shownByDay(meals),
                                 range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
                                 history: Z2RangeHistory.load(),
                                 // GP-0349: Tag mit Tagesziel über dem Bereich neutral wie die Karte, Schutztage nie.
@@ -405,7 +406,7 @@ struct NewProgressView: View {
 
     /// Schnitt der Tage mit Einträgen in den sieben Tagen vor dieser Woche (GP-0343: ohne unvollständige Tage).
     private func lastWeekAverage(calendar: Calendar = .current) -> Double? {
-        let byDay = Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }, calendar: calendar)
+        let byDay = Z2ProgressBoard.shownByDay(meals, calendar: calendar)
         // GP-0349: Schutztage zählen auch hier nicht.
         let incomplete: Set<String> = Z2OneCount.excludedDays()
         let today: Date = calendar.startOfDay(for: .now)

@@ -111,7 +111,8 @@ enum Z2Balance {
         } else {
             burned = exerciseKcal > 0 ? exerciseKcal : nil
         }
-        let eaten: Double = summary.hasEstimates ? ApproxDisplay.kcal(summary.eaten.kcal) : summary.eaten.kcal
+        // GP-0350: dieselbe Rundung wie die Zählung (`Z2OneCount.shownKcal`).
+        let eaten: Double = Z2OneCount.shownKcal(summary.eaten.kcal, hasEstimates: summary.hasEstimates)
         return Values(goal: summary.targets.kcal, eaten: eaten,
                       protein: summary.eaten.protein, carbs: summary.eaten.carbs, fat: summary.eaten.fat,
                       proteinGoal: summary.targetAmount(.protein), carbsGoal: summary.targetAmount(.carbs),

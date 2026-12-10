@@ -47,7 +47,11 @@ struct NewProgressSummary: Equatable {
         var protein: Double = 0
         var carbs: Double = 0
         var fat: Double = 0
+        /// GP-0350: der Tag enthält Schätzungen (dann gilt die gerundete „ca.“-Zahl, `shownEaten`).
+        var hasEstimates: Bool = false
         var id: Date { date }
+        /// GP-0350: die Zahl, die Anzeige UND Zählung werten (`Z2OneCount.shownKcal`).
+        var shownEaten: Double { Z2OneCount.shownKcal(eaten, hasEstimates: hasEstimates) }
     }
 
     /// Gewichtszahlen, Kurve und Zielmonat dürfen angezeigt werden (nicht im Schutzfall, nicht zahlenarm).
@@ -226,7 +230,8 @@ struct NewProgressSummary: Equatable {
             let totals: Nutrients = dayMeals.totals
             return DayBar(date: day, eaten: totals.kcal, target: targets.kcal,
                           hasEntries: !dayMeals.isEmpty, isToday: back == 0 && shift == 0,
-                          protein: totals.protein, carbs: totals.carbs, fat: totals.fat)
+                          protein: totals.protein, carbs: totals.carbs, fat: totals.fat,
+                          hasEstimates: dayMeals.hasEstimates)
         }
 
         // Serie: nie im Schutzfall und nie in der Pause (wie auf der alten Seite).

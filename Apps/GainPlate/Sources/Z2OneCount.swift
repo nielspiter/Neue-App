@@ -25,6 +25,14 @@ enum Z2OneCount {
         return Z2TargetRange.isOn(defaults: defaults) ? .range : .target
     }
 
+    /// GP-0350 (Bündel 9, Punkt 2): EINE Rundung für Anzeige und Zählung. Mit Schätzungen am Tag gilt die gezeigte
+    /// „ca.“-Zahl (`ApproxDisplay.kcal`: ab 300 kcal auf 50, darunter auf 25), sonst die eingetragene Zahl. Karte „Heute“
+    /// (`Z2Balance.values`, `NewTodaySummary`), Tagesblatt, Ringe, Wochenkarten, Monat, Wochenbericht und Abzeichen
+    /// werten genau diese Zahl; ein Tag an einer Grenze steht darum überall auf derselben Seite.
+    static func shownKcal(_ kcal: Double, hasEstimates: Bool) -> Double {
+        hasEstimates ? ApproxDisplay.kcal(kcal) : kcal
+    }
+
     /// Budget-Ziel (Halten, Körperumbau, Definieren, Abnehmen): Obergrenze 105 % statt 115 % (wie `NewTodaySummary`).
     static func isBudget(_ plan: GainPlan?) -> Bool {
         (plan?.currentPhase ?? .gain) != .gain || RecompGoal.isActive(plan)
@@ -84,7 +92,8 @@ enum Z2OneCount {
                                                                      today: today, calendar: calendar)
                                              } ?? 0,
                                              hasEntries: !dayMeals.isEmpty,
-                                             isToday: calendar.isDate(start, inSameDayAs: today))
+                                             isToday: calendar.isDate(start, inSameDayAs: today),
+                                             hasEstimates: dayMeals.hasEstimates)
         }
     }
 
@@ -131,7 +140,7 @@ enum Z2OneCount {
                           history: [Z2RangeHistory.Entry] = [], excluded: Set<String> = [], isBudget: Bool,
                           today: Date = .now, calendar: Calendar = .current) -> [RingMark] {
         func plain(_ day: NewProgressSummary.DayBar) -> Double {
-            day.target > 0 ? min(max(day.eaten / day.target, 0), 1) : 0
+            day.target > 0 ? min(max(day.shownEaten / day.target, 0), 1) : 0
         }
         func share(_ eaten: Double, of limit: Double) -> Double {
             limit > 0 ? min(max(eaten / limit, 0), 1) : 0
@@ -152,7 +161,7 @@ enum Z2OneCount {
                 guard bar.hasEntries else { return RingMark(has: false, progress: 0, neutral: false, countedIn: false) }
                 switch day.position {
                 case .inside: return RingMark(has: true, progress: 1, neutral: false, countedIn: true)
-                case .below: return RingMark(has: true, progress: share(bar.eaten, of: day.range.low), neutral: false,
+                case .below: return RingMark(has: true, progress: share(bar.shownEaten, of: day.range.low), neutral: false,
                                              countedIn: false)
                 case .above: return RingMark(has: true, progress: 1, neutral: true, countedIn: false)
                 case .none: return RingMark(has: true, progress: plain(bar), neutral: true, countedIn: false)
@@ -167,7 +176,7 @@ enum Z2OneCount {
                 guard bar.hasEntries else { return RingMark(has: false, progress: 0, neutral: false, countedIn: false) }
                 switch day.state {
                 case .inTarget: return RingMark(has: true, progress: 1, neutral: false, countedIn: true)
-                case .under: return RingMark(has: true, progress: share(bar.eaten, of: bar.target * NewDayStatus.reachedShare),
+                case .under: return RingMark(has: true, progress: share(bar.shownEaten, of: bar.target * NewDayStatus.reachedShare),
                                              neutral: false, countedIn: false)
                 case .over: return RingMark(has: true, progress: 1, neutral: true, countedIn: false)
                 case .none: return RingMark(has: true, progress: plain(bar), neutral: true, countedIn: false)
@@ -230,10 +239,12 @@ extension Z2ProgressBoard {
     static func targetWeek(_ week: [NewProgressSummary.DayBar], isBudget: Bool, incomplete: Set<String> = [],
                            neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> TargetWeek {
         TargetWeek(days: week.map { (day: NewProgressSummary.DayBar) -> TargetDay in
-            let rated: Bool = day.hasEntries && day.eaten > 0 && day.target > 0
+            // GP-0350: dieselbe gerundete Zahl wie die Anzeige (`Z2OneCount.shownKcal`).
+            let eaten: Double = day.shownEaten
+            let rated: Bool = day.hasEntries && eaten > 0 && day.target > 0
                 && isRated(day.date, today: today, neutralToday: neutralToday, incomplete: incomplete, calendar: calendar)
-            return TargetDay(date: day.date, eaten: day.eaten, target: day.target, hasEntries: day.hasEntries,
-                             state: rated ? Z2Balance.state(eaten: day.eaten, goal: day.target, isBudget: isBudget) : nil)
+            return TargetDay(date: day.date, eaten: eaten, target: day.target, hasEntries: day.hasEntries,
+                             state: rated ? Z2Balance.state(eaten: eaten, goal: day.target, isBudget: isBudget) : nil)
         })
     }
 }

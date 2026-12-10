@@ -26,7 +26,8 @@ struct NewTodaySummary: Equatable {
         let span = dayMeals.kcalSpan
         // Rest aus der angezeigten Gegessen-Zahl (Prüfer 5.12.2026): Ziel minus „ca. gegessen“ ergibt genau den Rest,
         // die Rechnung geht im Kopf auf. Gegessen ist bei Schätzungen gerundet wie überall (`ApproxDisplay`).
-        let shownEaten: Double = estimates ? ApproxDisplay.kcal(totals.kcal) : totals.kcal
+        // GP-0350: dieselbe Rundung wie die Zählung (`Z2OneCount.shownKcal`).
+        let shownEaten: Double = Z2OneCount.shownKcal(totals.kcal, hasEstimates: estimates)
         let left: RemainingValue = RemainingValue.make(value: shownEaten, target: targets.kcal, low: span.low,
                                                        high: span.high, step: 1)
         let budget: Bool = (plan?.currentPhase ?? .gain) != .gain || RecompGoal.isActive(plan)

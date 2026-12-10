@@ -79,7 +79,7 @@ struct Z2KcalBandWeekCard: View {
     var rated: Z2ProgressBoard.RatedWeek? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var scaleMax: Double { max(range.high * 1.25, week.map(\.eaten).max() ?? 0, 1) }
+    private var scaleMax: Double { max(range.high * 1.25, week.map(\.shownEaten).max() ?? 0, 1) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
@@ -95,7 +95,7 @@ struct Z2KcalBandWeekCard: View {
 
     private func position(_ index: Int, _ day: NewProgressSummary.DayBar) -> Z2TargetRange.Position? {
         if let rated, rated.days.indices.contains(index) { return rated.days[index].position }
-        return day.hasEntries ? Z2TargetRange.position(eaten: day.eaten, in: range) : nil
+        return day.hasEntries ? Z2TargetRange.position(eaten: day.shownEaten, in: range) : nil
     }
 
     private func row(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
@@ -118,7 +118,7 @@ struct Z2KcalBandWeekCard: View {
                         .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
                         .offset(x: x(range.low))
                     if day.hasEntries {
-                        Capsule().fill(color(position)).frame(width: max(x(day.eaten), 2), height: track / 2)
+                        Capsule().fill(color(position)).frame(width: max(x(day.shownEaten), 2), height: track / 2)
                     }
                 }
             }
@@ -126,7 +126,7 @@ struct Z2KcalBandWeekCard: View {
             .frame(maxWidth: .infinity)
             .layoutPriority(2)
             // GP-0313: Zeichen neben der Zahl (−/✓/+), nicht nur Farbe.
-            Text(day.hasEntries ? (Z2Balance.energy(day.eaten) + " " + Z2Signs.sign(position))
+            Text(day.hasEntries ? (Z2Balance.energy(day.shownEaten) + " " + Z2Signs.sign(position))
                                     .trimmingCharacters(in: .whitespaces) : "–")
                 .font(.caption)
                 .monospacedDigit()
@@ -136,7 +136,7 @@ struct Z2KcalBandWeekCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.hasEntries
-            ? Z2Units.sentence("gp300.progress.day.a11y", name, Z2Balance.energy(day.eaten), positionWord(position))
+            ? Z2Units.sentence("gp300.progress.day.a11y", name, Z2Balance.energy(day.shownEaten), positionWord(position))
             : T("gp295.kcal.a11y.none", name))
     }
 

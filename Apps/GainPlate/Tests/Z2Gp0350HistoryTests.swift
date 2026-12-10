@@ -227,6 +227,97 @@ final class Z2Gp0350HistoryTests: XCTestCase {
         XCTAssertEqual(Z2DayTargets.date(key(-5), calendar: cal), day(-5))
     }
 
+    // MARK: 2. Eine Rundung für Anzeige und Zählung
+
+    private func photoMeals(_ eaten: [Int: Double]) -> [Meal] {
+        eaten.map { Meal(date: noon($0.key), name: "Foto", kcal: $0.value, protein: 100, origin: .photo) }
+    }
+
+    /// Wie die Karte „Heute“ die Zahl eines Tages wertet (`Z2Balance.values` aus `NewTodaySummary`).
+    private func cardEaten(_ list: [Meal], plan: GainPlan, offset: Int) -> Double {
+        let summary = NewTodaySummary.make(plan: plan, meals: list, day: day(offset), calendar: cal)
+        return Z2Balance.values(summary: summary, exercises: [], healthBurned: nil, steps: nil, showsKcal: false).eaten
+    }
+
+    func testOneRoundingFunction() {
+        XCTAssertEqual(Z2OneCount.shownKcal(2_626, hasEstimates: true), 2_650)
+        XCTAssertEqual(Z2OneCount.shownKcal(2_626, hasEstimates: false), 2_626)
+        XCTAssertEqual(Z2OneCount.shownKcal(2_626, hasEstimates: true), ApproxDisplay.kcal(2_626))
+        let bar = NewProgressSummary.DayBar(date: today, eaten: 2_878, target: 3_000, hasEntries: true, isToday: false,
+                                            hasEstimates: true)
+        XCTAssertEqual(bar.shownEaten, 2_900)
+    }
+
+    /// Sollbereich 2.630–2.880, Tage mit Schätzungen genau an den Grenzen: 2.626 kcal (gezeigt „ca. 2.650“) liegt in der
+    /// Anzeige im Bereich und zählt darum auch so; 2.878 kcal (gezeigt „ca. 2.900“) liegt in der Anzeige darüber und zählt
+    /// so. Ohne Schätzung bleiben die eingetragenen Zahlen (2.626 darunter, 2.878 darin).
+    func testRangeLimitsWithEstimatesCountLikeTheyShow() throws {
+        let defaults = suite(rangeOn: true)
+        let plan = makePlan(target: 2_800)
+        let range = Z2TargetRange.Range(goal: .gain, need: 2_500, low: 2_630, high: 2_880, raisedByFloor: false)
+        let list = photoMeals([-4: 2_626, -3: 2_878]) + meals([-2: 2_626, -1: 2_878])
+        let week = bars(list, plan: plan, defaults: defaults, rangeOn: true)
+        let rated = Z2ProgressBoard.ratedWeek(week, range: range, neutralToday: true, today: now, calendar: cal)
+        let expected: [Int: Z2TargetRange.Position] = [-4: .inside, -3: .above, -2: .below, -1: .inside]
+        for (offset, position) in expected {
+            let index = try XCTUnwrap(week.firstIndex { cal.isDate($0.date, inSameDayAs: day(offset)) })
+            XCTAssertEqual(rated.days[index].position, position, "Zählung Tag \(offset)")
+            let shown: Double = cardEaten(list, plan: plan, offset: offset)
+            XCTAssertEqual(Z2TargetRange.position(eaten: shown, in: range), position, "Karte Tag \(offset)")
+            XCTAssertEqual(rated.days[index].eaten, shown, "dieselbe Zahl Tag \(offset)")
+            XCTAssertEqual(Z2OneCount.rangeVerdict(eaten: shown, range: range, target: 2_800, braked: false,
+                                                   isRunningDay: false) == .inside, position == .inside)
+        }
+        XCTAssertEqual(rated.inside, 2)
+        let rings = Z2OneCount.ringMarks(week, mode: .range, range: range, isBudget: false, today: now, calendar: cal)
+        XCTAssertEqual(rings.filter(\.countedIn).count, 2)
+        let month = Z2ProgressBoard.monthDays(month: today, eatenByDay: Z2ProgressBoard.shownByDay(list, calendar: cal),
+                                              range: range, today: now, neutralToday: true, calendar: cal)
+        for (offset, position) in expected where cal.isDate(day(offset), equalTo: today, toGranularity: .month) {
+            XCTAssertEqual(month.first { cal.isDate($0.date, inSameDayAs: day(offset)) }?.position, position, "Monat \(offset)")
+        }
+        let digest = WeeklyDigest.summary(meals: list, weights: [], plan: plan, from: day(-7), to: today, range: range,
+                                          dayTargets: .empty, rangeOn: true, calendar: cal)
+        XCTAssertEqual(digest.daysInRange, 2)
+    }
+
+    /// Schalter aus, Ziel 3.000 (im Tagesziel ab 2.850 bis 3.450): 2.830 kcal geschätzt (gezeigt „ca. 2.850“) und 3.470 kcal
+    /// geschätzt (gezeigt „ca. 3.450“) liegen in der Anzeige im Tagesziel und zählen so; eingetragen ohne Schätzung nicht.
+    @MainActor
+    func testTargetLimitsWithEstimatesCountLikeTheyShow() throws {
+        let defaults = suite(rangeOn: false)
+        let plan = makePlan(target: 3_000)
+        let list = photoMeals([-4: 2_830, -3: 3_470]) + meals([-2: 2_830, -1: 3_470])
+        let week = bars(list, plan: plan, defaults: defaults, rangeOn: false)
+        let counted = Z2ProgressBoard.targetWeek(week, isBudget: false, neutralToday: true, today: now, calendar: cal)
+        let expected: [Int: Z2Balance.State] = [-4: .inTarget, -3: .inTarget, -2: .under, -1: .over]
+        for (offset, state) in expected {
+            let index = try XCTUnwrap(week.firstIndex { cal.isDate($0.date, inSameDayAs: day(offset)) })
+            XCTAssertEqual(counted.days[index].state, state, "Zählung Tag \(offset)")
+            let shown: Double = cardEaten(list, plan: plan, offset: offset)
+            XCTAssertEqual(Z2Balance.state(eaten: shown, goal: 3_000, isBudget: false), state, "Karte Tag \(offset)")
+            XCTAssertEqual(Z2ProgressBoard.dayRows(week, isBudget: false)[index].state, state, "Wochenkarte Tag \(offset)")
+        }
+        XCTAssertEqual(counted.inTarget, 2)
+        let digest = WeeklyDigest.summary(meals: list, weights: [], plan: plan, from: day(-7), to: today, zone: true,
+                                          dayTargets: .empty, rangeOn: false, calendar: cal)
+        XCTAssertEqual(digest.daysInTargetZone, 2)
+        XCTAssertTrue(Achievements.kcalGoalMet(plan: plan, meals: photoMeals([-1: 2_830]), weights: [], todayKcal: 0,
+                                               defaults: defaults, now: now), "Abzeichen wie die Anzeige")
+    }
+
+    func testOneRoundingWiring() throws {
+        XCTAssertTrue(try source("Sources/Z2Balance.swift").contains("Z2OneCount.shownKcal(summary.eaten.kcal"))
+        XCTAssertTrue(try source("Sources/NewTodaySummary.swift").contains("Z2OneCount.shownKcal(totals.kcal"))
+        XCTAssertTrue(try source("Sources/Views/NewDaySheet.swift").contains("Z2OneCount.shownKcal(summary.eaten.kcal"))
+        let board = try source("Sources/Z2ProgressBoard.swift")
+        XCTAssertTrue(board.contains("let eaten: Double = day.shownEaten"))
+        XCTAssertTrue(try source("Sources/Z2OneCount.swift").contains("let eaten: Double = day.shownEaten"))
+        let progress = try source("Sources/Views/NewProgressView.swift")
+        XCTAssertTrue(progress.contains("eatenByDay: Z2ProgressBoard.shownByDay(meals)"))
+        XCTAssertFalse(try source("Sources/Views/Z2ProgressRangeCards.swift").contains("day.eaten"))
+    }
+
     func testDayTargetsWiring() throws {
         XCTAssertTrue(Z2TargetRange.userKeys.contains(Z2DayTargets.storageKey))
         XCTAssertTrue(BackupSettings.includes(Z2DayTargets.storageKey), "kommt mit der Sicherung (gehört zum Plan)")

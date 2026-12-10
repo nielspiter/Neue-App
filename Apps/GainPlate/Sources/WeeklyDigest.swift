@@ -111,7 +111,7 @@ enum WeeklyDigest {
                                            calendar: calendar)
             }
             bars.append(NewProgressSummary.DayBar(date: day, eaten: total, target: dayTarget ?? 0,
-                                                  hasEntries: true, isToday: false))
+                                                  hasEntries: true, isToday: false, hasEstimates: list.hasEstimates))
             estimates = estimates || list.hasEstimates
             guard let plan else { continue }
             let target: Double = plan.kcalTarget(on: day, calendar: calendar)

@@ -125,8 +125,9 @@ struct NewDaySheet: View {
         }
     }
 
+    /// GP-0350: dieselbe Rundung wie Karte und Zählung.
     private var shownKcal: Double {
-        summary.hasEstimates ? ApproxDisplay.kcal(summary.eaten.kcal) : summary.eaten.kcal
+        Z2OneCount.shownKcal(summary.eaten.kcal, hasEstimates: summary.hasEstimates)
     }
 
     private func title(_ macro: SurfaceMacro) -> String {

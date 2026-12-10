@@ -58,11 +58,13 @@ enum Z2ProgressBoard {
         var share: Double
     }
 
+    /// GP-0350: Zahl und Lage aus der gerundeten Zahl (`DayBar.shownEaten`), wie die Zählung.
     static func dayRows(_ week: [NewProgressSummary.DayBar], isBudget: Bool) -> [DayRow] {
-        week.map { day in
-            DayRow(date: day.date, eaten: day.eaten, target: day.target, hasEntries: day.hasEntries, isToday: day.isToday,
-                   state: day.hasEntries ? Z2Balance.state(eaten: day.eaten, goal: day.target, isBudget: isBudget) : nil,
-                   share: day.target > 0 ? min(max(day.eaten / day.target, 0), 1.5) / 1.5 : 0)
+        week.map { (day: NewProgressSummary.DayBar) -> DayRow in
+            let eaten: Double = day.shownEaten
+            return DayRow(date: day.date, eaten: eaten, target: day.target, hasEntries: day.hasEntries, isToday: day.isToday,
+                          state: day.hasEntries ? Z2Balance.state(eaten: eaten, goal: day.target, isBudget: isBudget) : nil,
+                          share: day.target > 0 ? min(max(eaten / day.target, 0), 1.5) / 1.5 : 0)
         }
     }
 
@@ -70,7 +72,7 @@ enum Z2ProgressBoard {
     static func averageEaten(_ week: [NewProgressSummary.DayBar]) -> Double? {
         let logged = week.filter(\.hasEntries)
         guard !logged.isEmpty else { return nil }
-        return logged.reduce(0) { $0 + $1.eaten } / Double(logged.count)
+        return logged.reduce(0) { $0 + $1.shownEaten } / Double(logged.count)
     }
 
     static func daysInTarget(_ rows: [DayRow]) -> Int { rows.filter { $0.state == .inTarget }.count }
@@ -147,6 +149,20 @@ extension Z2ProgressBoard {
         return (rated.filter { $0.position == .inside }.count, rated.count)
     }
 
+    /// GP-0350: Summe je Tag (Tagesbeginn) wie angezeigt und gezählt: mit Schätzungen am Tag die gerundete „ca.“-Zahl
+    /// (`Z2OneCount.shownKcal`, dieselbe Rundung wie Karte und Woche).
+    static func shownByDay(_ meals: [Meal], calendar: Calendar = .current) -> [Date: Double] {
+        var sums: [Date: (kcal: Double, estimates: Bool)] = [:]
+        for meal in meals {
+            let day: Date = calendar.startOfDay(for: meal.date)
+            let before: (kcal: Double, estimates: Bool) = sums[day] ?? (kcal: 0, estimates: false)
+            sums[day] = (kcal: before.kcal + meal.kcal, estimates: before.estimates || meal.isEstimate)
+        }
+        return sums.mapValues { (sum: (kcal: Double, estimates: Bool)) -> Double in
+            Z2OneCount.shownKcal(sum.kcal, hasEstimates: sum.estimates)
+        }
+    }
+
     /// Summe je Tag (Tagesbeginn) aus Einträgen.
     static func eatenByDay(_ entries: [(date: Date, kcal: Double)], calendar: Calendar = .current) -> [Date: Double] {
         var out: [Date: Double] = [:]
@@ -206,13 +222,15 @@ extension Z2ProgressBoard {
                           neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> RatedWeek {
         RatedWeek(days: week.map { (day: NewProgressSummary.DayBar) -> RatedDay in
             let rangeThen: Z2TargetRange.Range = Self.dayRange(day.date, current: range, history: history, calendar: calendar)
-            let rated: Bool = day.hasEntries && day.eaten > 0
+            // GP-0350: dieselbe gerundete Zahl wie die Anzeige (`Z2OneCount.shownKcal`).
+            let eaten: Double = day.shownEaten
+            let rated: Bool = day.hasEntries && eaten > 0
                 && isRated(day.date, today: today, neutralToday: neutralToday, incomplete: incomplete, calendar: calendar)
                 // GP-0349: Tagesziel über dem Bereich (Schutz-Bremse oder anderer Grund) und Tag darin: neutral wie die
                 // Karte auf „Heute“, nicht „über“. Schutztage kommen über `incomplete` (`Z2OneCount.excludedDays`).
-                && !Z2TargetRange.targetAbove(eaten: day.eaten, target: day.target, in: rangeThen)
-            return RatedDay(date: day.date, eaten: day.eaten, hasEntries: day.hasEntries, range: rangeThen,
-                            position: rated ? Z2TargetRange.position(eaten: day.eaten, in: rangeThen) : nil)
+                && !Z2TargetRange.targetAbove(eaten: eaten, target: day.target, in: rangeThen)
+            return RatedDay(date: day.date, eaten: eaten, hasEntries: day.hasEntries, range: rangeThen,
+                            position: rated ? Z2TargetRange.position(eaten: eaten, in: rangeThen) : nil)
         })
     }
 
