@@ -180,7 +180,8 @@ struct BoerseAssistantView: View {
     /// WW-0213: Die Anzeige hat sich seit dem Prüfen geändert (oder ist noch nie geprüft): nichts kopieren, erst prüfen.
     private func needsCheckCard(_ changed: [BoerseField], style: SurfaceStyle) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("assist.check.first", boerse.name))
+            // WW-0235: schon einmal geprüft und seither geändert → „seit dem Prüfen geändert“ statt „noch nicht geprüft“.
+            Text(T(item.draft(on: boerse.id)?.checkedValues == nil ? "assist.check.first" : "assist.check.changed", boerse.name))
                 .textRole(.bodyStrong)
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)

@@ -1352,3 +1352,8 @@
 "assist.removedOnly" = "Since you handed it over to %1$@, this was dropped: %2$@. Delete it in your ad there.";
 "after.sold.deleteMaybe" = "Sold: if it was not sold on %@, delete the ad there, otherwise someone may still buy the item.";
 "ads.rememberZip" = "Remember as a fixed detail for this marketplace";
+/* WW-0234–0236: flow without detours (preview) */
+"assist.check.changed" = "The ad for %@ has changed since you checked it. Check it again, then Wiederwert helps you post it.";
+"after.editAd" = "Edit ad";
+"assign.changeBoersen" = "Change marketplaces";
+"assign.boersen.now" = "Currently chosen: %@";

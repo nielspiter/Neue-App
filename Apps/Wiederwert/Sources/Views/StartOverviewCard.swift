@@ -92,6 +92,9 @@ struct AssignmentSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
 
+    /// WW-0236: Börsen ändern, ohne das Blatt zu verlassen.
+    @State private var showSetup = false
+
     init(items: [ClosetItem], boersen: [Boerse.ID]) {
         self.items = items
         self.boersen = boersen
@@ -107,6 +110,12 @@ struct AssignmentSheet: View {
                         Text(T("assign.mode.single")).tag(BoerseAssignment.Mode.individual)
                     }
                     .pickerStyle(.inline)
+                }
+                Section {
+                    Button(T("assign.changeBoersen")) { showSetup = true }
+                } footer: {
+                    Text(T("assign.boersen.now", plan.boersen.map { Boerse.find($0).name }.joined(separator: ", ")))
+                        .foregroundStyle(Color.quietText)
                 }
                 if plan.mode == .allOnAll {
                     Section {
@@ -138,6 +147,16 @@ struct AssignmentSheet: View {
                 }
             }
             .navigationTitle(T("assign.title"))
+            .sheet(isPresented: $showSetup) {
+                NavigationStack {
+                    BoerseSetupView(onFinish: {
+                        showSetup = false
+                        // Neu aufbauen mit den jetzt gewählten Börsen (Auswahl „Alle auf alle“ von vorn).
+                        plan = BoerseAssignment.make(items: items, boersen: BoerseSetup.load().chosen)
+                    }, onCancel: { showSetup = false })
+                }
+                .presentationDetents([.large])
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
             }

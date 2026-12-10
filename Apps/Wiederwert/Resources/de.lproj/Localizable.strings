@@ -1352,3 +1352,8 @@
 "assist.removedOnly" = "Seit dem Übergeben an %1$@ ist weggefallen: %2$@. Lösche das dort in deiner Anzeige.";
 "after.sold.deleteMaybe" = "Verkauft: Falls nicht bei %@ verkauft, lösche die Anzeige dort, sonst kann jemand die Sache noch kaufen.";
 "ads.rememberZip" = "Als feste Angabe für diese Börse merken";
+/* WW-0234–0236: Ablauf ohne Umweg (Vorschau) */
+"assist.check.changed" = "Die Anzeige für %@ hat sich seit dem Prüfen geändert. Prüfe sie noch einmal, dann hilft dir Wiederwert beim Einstellen.";
+"after.editAd" = "Anzeige ändern";
+"assign.changeBoersen" = "Börsen ändern";
+"assign.boersen.now" = "Gerade gewählt: %@";
