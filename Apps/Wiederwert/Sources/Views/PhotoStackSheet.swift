@@ -44,7 +44,10 @@ struct PhotoStackSheet: View {
                     }
                     .task(id: sequence) {
                         advancing = false
-                        Announce.sayAfterTransition(T("photoStack.seq.progress", sequence.next, sequence.total))
+                        // Beim Starten schließt das Blatt gleich wieder: dann nichts ansagen (erst ab der zweiten Sache).
+                        if sequence.done > 0 {
+                            Announce.sayAfterTransition(T("photoStack.seq.progress", sequence.next, sequence.total))
+                        }
                         guard PhotoSequence.autoContinues(voiceOver: UIAccessibility.isVoiceOverRunning) else { return }
                         try? await Task.sleep(nanoseconds: UInt64(PhotoSequence.pause * 1_000_000_000))
                         // Nicht mitten in der Fotoauswahl oder beim Sortieren weiterspringen.

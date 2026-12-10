@@ -251,7 +251,8 @@ struct RootView: View {
             // WW-0226: Tagesgrenze oder Kaufhinweis beenden die Folge sauber.
             if FairCap.start(core) == .allowed {
                 activePhotoEntry = entry.id
-                sequenceEntry = photoSequence == nil ? nil : entry.id
+                // Nur die nächste Sache der Folge zählt als Folge-Schritt (ein einzelnes „Auswerten“ dazwischen nicht).
+                sequenceEntry = photoSequence != nil && entry.id == photoStack.first?.id ? entry.id : nil
                 scanPreset = images
             } else {
                 photoSequence = nil
