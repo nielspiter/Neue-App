@@ -184,8 +184,8 @@
 "plan.copied" = "%@ copied";
 "plan.open" = "Open %@";
 "plan.waiting.days" = "Listed for %d day(s)";
-"plan.waiting.normal" = "Items like this usually take about %d days. Stick to your price.";
-"plan.waiting.slow" = "This is taking longer than usual. Lower the price to about %@ or renew the listing with better photos.";
+"plan.waiting.normal" = "The analysis estimates about %d days to sell items like this. Stick to your price.";
+"plan.waiting.slow" = "This is taking longer than estimated. Lower the price to about %@ or renew the listing with better photos.";
 "plan.waiting.floor" = "For haggling: rough guide %@. How far you go is up to you.";
 "sold.question" = "How much did you sell it for?";
 "sold.hint" = "Enter what you actually received, without shipping.";
@@ -920,7 +920,7 @@
 "steps.photoSaved" = "Photo saved";
 "steps.photoFailed" = "Photo not saved. Allow Wiederwert to add photos in Settings.";
 "steps.done" = "Done";
-"plan.waiting.slow.noDrop" = "This is taking longer than usual. New photos or a clearer title often help more than a lower price.";
+"plan.waiting.slow.noDrop" = "This is taking longer than estimated. New photos or a clearer title often help more than a lower price.";
 "csv.condition" = "Condition";
 "csv.flaws" = "Flaws";
 

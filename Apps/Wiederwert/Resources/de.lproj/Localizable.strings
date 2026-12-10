@@ -184,8 +184,8 @@
 "plan.copied" = "%@ kopiert";
 "plan.open" = "%@ öffnen";
 "plan.waiting.days" = "Im Verkauf seit %d Tag(en)";
-"plan.waiting.normal" = "Solche Teile brauchen meist etwa %d Tage. Bleib bei deinem Preis.";
-"plan.waiting.slow" = "Das dauert länger als üblich. Senke den Preis auf etwa %@ oder erneuere das Inserat mit besseren Fotos.";
+"plan.waiting.normal" = "Die Auswertung schätzt bei solchen Teilen etwa %d Tage bis zum Verkauf. Bleib bei deinem Preis.";
+"plan.waiting.slow" = "Das dauert länger als geschätzt. Senke den Preis auf etwa %@ oder erneuere das Inserat mit besseren Fotos.";
 "plan.waiting.floor" = "Zum Handeln: grobe Orientierung %@. Wie weit du nachgibst, entscheidest du.";
 "sold.question" = "Für wie viel hast du verkauft?";
 "sold.hint" = "Trage ein, was du wirklich bekommen hast, ohne Porto.";
@@ -920,7 +920,7 @@
 "steps.photoSaved" = "Foto gesichert";
 "steps.photoFailed" = "Foto nicht gesichert. Erlaube Wiederwert in den Einstellungen, Fotos hinzuzufügen.";
 "steps.done" = "Erledigt";
-"plan.waiting.slow.noDrop" = "Das dauert länger als üblich. Neue Fotos oder ein klarerer Titel helfen oft mehr als ein niedrigerer Preis.";
+"plan.waiting.slow.noDrop" = "Das dauert länger als geschätzt. Neue Fotos oder ein klarerer Titel helfen oft mehr als ein niedrigerer Preis.";
 "csv.condition" = "Zustand";
 "csv.flaws" = "Mängel";
 
