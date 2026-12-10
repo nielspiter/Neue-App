@@ -296,3 +296,4 @@
 - 10.12. 11:15 UTC: Zugang 1 lebt. Wächter gestartet, keine neuen Einträge in an-ersten-zugang.md, nur zurückgehaltene PRs offen. WW-Lauf M: Versuch 1 rot (Apples Bedienhilfen-Prüfung lief nicht fertig, Umgebung), eine unveränderte Wiederholung läuft. GainPlate baut ohne Mac weiter (Paket 1 Video, Räder, Texte); Läufe warten auf das Ja des Inhabers.
 - 10.12. 11:36 UTC: Zugang 1 lebt. WW Bündel M eingefügt (PR 609, e4wcma 8f489106). Go für N0 erteilt.
 - 2026-12-10T11:35Z Konto 1 Dauerlauf Wiederwert: M als #609 eingefügt; N0 auf e4wcma gesetzt, Gesamtprüfung ohne Befund, Lauf 48536845347; WW-0265 angelegt.
+- 2026-12-10T11:37Z Konto 1 Dauerlauf Wiederwert: WW-0265 gebaut (fc51de4e9, alle Mitteilungen bei „Alle Daten löschen“), N-Guard nachgezogen; Prüfung N+O+0265 läuft; N0-Lauf 48536845347 läuft.
