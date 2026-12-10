@@ -160,7 +160,9 @@ struct StackView: View {
                     if NewFlow.isOn {
                         StartOverviewCard(overview: StandOverview.make(items),
                                           counts: flowCounts,
-                                          currency: cache.current.confirmedCurrency, showValues: showPrice,
+                                          // WW-0267 (A3, nur neuer Ablauf): Werte immer zeigen; sie stammen nur aus deinen
+                                          // bestätigten Preisen und Erlösen, nie aus der Orientierung (wie WW-0255 beim Preis).
+                                          currency: cache.current.confirmedCurrency, showValues: StartNumbers.valuesOn(showPrice: showPrice),
                                           onStep: startStep, onLibrary: onPhotoStack,
                                           onWithoutAnalysis: { flowSheet = .withoutAnalysis },
                                           // WW-0261/0263 (nur Vorschau „Einnahmen neu“): Erlös immer zeigen, Kachel antippbar.
