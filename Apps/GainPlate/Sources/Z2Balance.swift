@@ -14,8 +14,9 @@ import Foundation
 /// Bilanz (dort bleibt die ruhige Karte ohne Zahlen).
 enum Z2Balance {
     enum Variant: String, CaseIterable {
-        /// a „Alles auf einen Blick“, b „Zwei Seiten“, c „Waage“, d „Ein Tagesbalken“ (GP-0328, Platz 2 der Auswahl).
-        case a, b, c, d
+        /// a „Alles auf einen Blick“, b „Zwei Seiten“, c „Waage“, d „Ein Tagesbalken“ (GP-0328, Platz 2 der Auswahl),
+        /// e „Zonen um den Tagesbedarf“ (GP-0330, Platz 3), f „Bilanz als Rechenzeile“ (GP-0331, Platz 4).
+        case a, b, c, d, e, f
     }
 
     /// Test-Schalter (Einstellungen für Tests und Bildschirmfotos, z. B. `-gp.balanceVariant b`).
@@ -117,6 +118,19 @@ enum Z2Balance {
                       fatGoal: summary.targetAmount(.fat),
                       burned: burned, steps: steps.flatMap { $0.isFinite && $0 > 0 ? Int($0.rounded()) : nil },
                       activities: activities, isBudget: summary.isBudget, hasEstimates: summary.hasEstimates)
+    }
+
+    /// GP-0330: Zone „im Ziel“ in kcal nach derselben Regel wie `state` (95 % bis 115 % bzw. 105 % des Solls).
+    static func targetZone(_ values: Values) -> (low: Double, high: Double)? {
+        guard values.goal > 0 else { return nil }
+        let upper: Double = values.isBudget ? NewDayScore.budgetFullUntil : NewDayScore.gainFullUntil
+        return (values.goal * NewDayStatus.reachedShare, values.goal * upper)
+    }
+
+    /// GP-0330: noch bis in die Zone (von/bis); nil, wenn schon drin oder darüber.
+    static func toZone(_ values: Values) -> (low: Double, high: Double)? {
+        guard let zone = targetZone(values), values.eaten < zone.low else { return nil }
+        return (zone.low - values.eaten, zone.high - values.eaten)
     }
 
     /// GP-0328: kcal-Anteile der drei Nährwerte am Tagesziel (4/4/9 kcal je g), zusammen höchstens 1.

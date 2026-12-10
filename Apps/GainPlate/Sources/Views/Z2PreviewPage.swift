@@ -31,6 +31,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.mealsVariantKey) private var mealsVariant = Z2PreviewFlags.MealsVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
+    @AppStorage(Z2PreviewFlags.weekBarsKey) private var weekBars = false
 
     var body: some View {
         Form {
@@ -47,6 +48,7 @@ struct Z2PreviewPage: View {
             // GP-0321 bis GP-0324: Bildschirme nach Platz 1 der Auswahl.
             Section {
                 Toggle(T("gp324.home"), isOn: $home)
+                Toggle(T("gp333.weekBars"), isOn: $weekBars)
                 // GP-0329: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2.
                 Picker(T("gp324.meals"), selection: $mealsVariant) {
                     ForEach(Z2PreviewFlags.MealsVariant.allCases, id: \.rawValue) { item in
@@ -73,6 +75,8 @@ struct Z2PreviewPage: View {
                     Text(T("gp317.balance.b")).tag(Z2Balance.Variant.b.rawValue)
                     Text(T("gp317.balance.c")).tag(Z2Balance.Variant.c.rawValue)
                     Text(T("gp328.balance.d")).tag(Z2Balance.Variant.d.rawValue)
+                    Text(T("gp330.balance.e")).tag(Z2Balance.Variant.e.rawValue)
+                    Text(T("gp331.balance.f")).tag(Z2Balance.Variant.f.rawValue)
                 }
                 Toggle(T("gp317.year"), isOn: $calendarYear)
             }

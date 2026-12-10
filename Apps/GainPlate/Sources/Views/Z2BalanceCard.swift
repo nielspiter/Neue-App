@@ -21,6 +21,8 @@ struct Z2BalanceCard: View {
             case .b: twoPages
             case .c: scale
             case .d: dayBar
+            case .e: zones
+            case .f: equation
             }
         }
         .accessibilityElement(children: .combine)
@@ -173,6 +175,116 @@ struct Z2BalanceCard: View {
         }
         .frame(height: barHeight * 1.4)
         .accessibilityHidden(true)
+    }
+
+    // MARK: E „Zonen um den Tagesbedarf“ (GP-0330, Platz 3 der Startseite)
+
+    /// Leiste mit drei Zonen (darunter, im Ziel, darüber) und einer Marke für „jetzt“; darunter in Worten, wie viel noch
+    /// bis in die Zone fehlt. Zonen mit Wort beschriftet, nicht nur Farbe.
+    private var zones: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T("gp330.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten, approx: values.hasEstimates))))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundColor(style.secondaryText.color)
+            }
+            zoneBar
+            HStack {
+                Text(T("gp330.zone.under"))
+                Spacer(minLength: style.spacing.xs)
+                Text(T("gp330.zone.in")).fontWeight(.semibold)
+                Spacer(minLength: style.spacing.xs)
+                Text(T("gp330.zone.over"))
+            }
+            .font(.caption)
+            .foregroundColor(style.secondaryText.color)
+            Text(zoneSentence)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            macroBars
+        }
+        .surfaceCard()
+    }
+
+    private var zoneSentence: String {
+        if let toGo = Z2Balance.toZone(values) {
+            return Z2Units.relabel(T("gp330.toGo", number(toGo.low), number(toGo.high)))
+        }
+        return Z2Balance.deltaText(values)
+    }
+
+    /// Strecke von 0 bis 150 % des Solls; die Zone „im Ziel“ hervorgehoben (mit Kante), Marke beim Gegessenen.
+    private var zoneBar: some View {
+        let top: Double = max(values.goal * 1.5, values.eaten, 1)
+        let zone = Z2Balance.targetZone(values) ?? (low: 0, high: 0)
+        return GeometryReader { geo in
+            let w: CGFloat = geo.size.width
+            let x: (Double) -> CGFloat = { CGFloat(min(max($0 / top, 0), 1)) * w }
+            ZStack(alignment: .leading) {
+                Capsule().fill(style.cardBorder.color)
+                Rectangle()
+                    .fill(style.balanceGood.color.opacity(0.35))
+                    .frame(width: max(x(zone.high) - x(zone.low), 2))
+                    .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
+                    .offset(x: x(zone.low))
+                Rectangle()
+                    .fill(style.primaryText.color)
+                    .frame(width: 3)
+                    .offset(x: max(x(values.eaten) - 1.5, 0))
+            }
+        }
+        .frame(height: barHeight * 1.6)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: F „Bilanz als Rechenzeile“ (GP-0331, Platz 4 der Startseite)
+
+    /// Ziel − gegessen = offen als eine Rechenzeile, darunter der Nährwert-Balken, die Nährwerte und die Bewegung.
+    private var equation: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T("gp331.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                deltaLabel
+            }
+            Z2XxlStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+                equationPart(number(values.goal), T("gp291.goal"))
+                Text("\u{2212}").font(.title3).foregroundColor(style.secondaryText.color)
+                equationPart(number(values.eaten, approx: values.hasEstimates), T("gp291.eaten"))
+                Text("=").font(.title3).foregroundColor(style.secondaryText.color)
+                equationPart(number(abs(values.delta)), T(values.delta >= 0 ? "gp331.open" : "gp331.over"), strong: true)
+            }
+            segmentBar
+            macroBars
+            activityLine
+        }
+        .surfaceCard()
+    }
+
+    private func equationPart(_ value: String, _ label: String, strong: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.system(.title2, design: style.numberDesign).weight(strong ? .bold : .regular))
+                .monospacedDigit()
+                .foregroundColor(strong ? style.primaryButtonFill.color : style.primaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(style.secondaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
     }
 
     // MARK: C „Waage“

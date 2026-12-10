@@ -5583,3 +5583,25 @@
 "gp329.meals.rank2" = "Rank 2 (what fits the rest)";
 "gp329.banner.title" = "Still open today";
 "gp329.banner.note" = "The bar under each meal shows how much of the rest it covers.";
+/* GP-0330/0331: balance card forms E and F */
+"gp330.title" = "Where you are today";
+"gp330.zone.under" = "below";
+"gp330.zone.in" = "on target";
+"gp330.zone.over" = "above";
+"gp330.toGo" = "With %1$@ to %2$@ kcal more you are on target today.";
+"gp330.balance.e" = "Form E (rank 3: zones)";
+"gp331.title" = "Balance today";
+"gp331.open" = "open";
+"gp331.over" = "above";
+"gp331.balance.f" = "Form F (rank 4: equation)";
+/* GP-0332: profile rank 3 */
+"gp332.profile.rank3" = "Rank 3 (frequent first)";
+"gp332.section.often" = "Used often";
+"gp332.section.rare" = "Used rarely";
+"gp332.section.legal" = "Legal and delete";
+/* GP-0333: week bars, profile variants 4 and 5 */
+"gp333.weekBars" = "Today: week strip with bars";
+"gp333.profile.rank4" = "Help near the top";
+"gp333.profile.rank5" = "Only two groups";
+"gp333.section.plan" = "You and your plan";
+"gp333.section.data" = "Data and help";
