@@ -41,3 +41,10 @@ Geht dem Video „Mein Film 8“ (`wiederwert-soll-video-2026-12-09.md`) vor, wo
 ## Ablauf
 - Bau offline, ein Bündel, kein Mac-Lauf ohne Ja des Inhabers. Was vom Video 8 (NewFlow, PreviewFlag) schon steht, weiterverwenden; neue Werks-Ansicht statt weiterer Vorschau-Wahlen.
 - Offen bei Wiederwert seit 10.12. mittags: Bündel WW-0267 bis 0271/0274 (`claude/konto1-ww-0271` 3a903a202) wartet auf den nächsten Sammellauf; WW-0276 zurückgestellt.
+
+## Nachtrag 10.12.2026, 23:45 UTC: Stand nach dem Bau
+- `claude/konto1-ww-0277-video12` = 4f3123f6f (auf 3a903a202, enthält WW-0267–0271/0274): A teilweise (Name aus `AppName.display`, Logo-Platzhalter), B, D, E gebaut, C weitgehend (Börsen-Häkchen → „Angebot erstellen“ → Inserate je Teil × Börse → „Veröffentlichen“ = Übergabe an die App der Börse; eBay direkt nur hinter der bestehenden Sperre). Alter Weg auf der Ergebnisseite im Archiv (`resultHandover`), UI-Tests mit festen Kennungen umgestellt. Eine unabhängige Prüfung, kernimport 0, quellwaechter 0, check_strings OK, 0 Läufe.
+- Messlatte Nr. 33 (Übergabe mit einem Tipp): Der neue Weg braucht drei Tipps vom Ergebnis bis in die Börse (Angebot erstellen, Veröffentlichen, An X übergeben); Test-Grenze von 2 auf 3 angehoben. Folge des Inhaber-Wunsches „erst alle Inserate, dann veröffentlichen“. Bei der nächsten Messlatten-Fassung berücksichtigen.
+- Feldlücken je Börse (ohne Beleg, Felder bleiben leer): Vinted (Festpreis/VB, Versand), eBay (Festpreis/VB, Paketgröße, Wörter), Kleinanzeigen (Marke, Größe, Paketgröße, Reihenfolge, Wörter), willhaben/Ricardo/tutti (Festpreis/VB, Marke, Größe, Wörter, Ricardo Ort), Flinkanzeigen (alles); Kategorien nur Kleinanzeigen/Vinted, ungeprüft.
+- Offen beim Inhaber: Name und Logo; „Übergabe an die App“ statt Passwort; eBay direkt (Vermittler mit eBay-Daten); vierter Reiter gegen die schiefe Leiste (Kern-TabShell); Formular-Prüfung am Gerät.
+- Nächster Schritt: ein Sammellauf und Testversion, erst nach dem Ja des Inhabers.

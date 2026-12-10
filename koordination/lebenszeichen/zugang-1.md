@@ -322,3 +322,4 @@
 - 2026-12-10 23:05 UTC: Video „Mein Film 12“ (Wiederwert, 20 Min.) ausgewertet; Soll in docs/auftraege/wiederwert-soll-video-2026-12-10.md (19 Punkte + Abschnitt zur Machbarkeit der Börsen-Anmeldung). Auftrag an Wiederwert: offline bauen, kein Lauf.
 - 2026-12-10 23:32 UTC: GP Video 10 gebaut (gp-0355-video10 b7579f2c3, 0 Läufe), USDA-Abruf 48668235115 (Linux) für 108 Gerichte/Haushaltsmaße. WW Video 12: B+D+E+A gebaut (ww-0277 d41a30e02), C im Bau. Sammelläufe warten auf Ja des Inhabers.
 - 2026-12-10T23:31Z Konto 1 Dauerlauf Wiederwert: Video 12 (WW-0277) gebaut, claude/konto1-ww-0277-video12 = 402a8b5b8, eine Prüfung, Befunde behoben, kein Lauf; halte an.
+- 2026-12-10 23:46 UTC: WW Video 12 gebaut (ww-0277 4f3123f6f), GP Video 10 gebaut (gp-0355 07888645e). Beide 0 Läufe, Vorprüfungen 0. Warten auf Ja des Inhabers für je einen Sammellauf.
