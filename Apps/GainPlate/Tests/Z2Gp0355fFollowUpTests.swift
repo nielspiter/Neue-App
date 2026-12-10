@@ -131,4 +131,17 @@ final class Z2Gp0355fFollowUpTests: XCTestCase {
         XCTAssertTrue(pages.contains("guard showsActivity, scenePhase == .active else { return }"),
                       "Lesen aus Apple Health unverändert")
     }
+
+    /// Frage 13: Kopieren in der neuen Oberfläche nur auf heute und frühere Tage (nichts Unsichtbares anlegen).
+    func testCopyOffersNoFutureDays() throws {
+        let cal = Calendar(identifier: .gregorian)
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 15)))
+        let end = Z2EntryCopy.endOfToday(now: now, calendar: cal)
+        XCTAssertEqual(end, cal.date(from: DateComponents(year: 2026, month: 12, day: 11)))
+        XCTAssertFalse(DiaryPlanning.isFutureDay(end.addingTimeInterval(-1), now: now, calendar: cal))
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let view = try String(contentsOf: root.appendingPathComponent("Sources/Views/Z2EntryCopyViews.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("in: Date.distantPast..<Z2EntryCopy.endOfToday())"))
+        XCTAssertFalse(view.contains("..<DiaryPlanning.lastMoment()"))
+    }
 }

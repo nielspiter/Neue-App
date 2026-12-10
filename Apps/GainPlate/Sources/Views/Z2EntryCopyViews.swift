@@ -28,7 +28,9 @@ struct Z2CopyToDaySheet: View {
                     Text(T("z2.copy.purpose"))
                 }
                 Section {
-                    MultiDatePicker(T("z2.copy.days"), selection: $days, in: Date.distantPast..<DiaryPlanning.lastMoment())
+                    // Video 10 (Koordination 10.12., Frage 13): nur heute und frühere Tage. Künftige Tage würden eine vorgeplante
+                    // Mahlzeit anlegen, die die neue Oberfläche nirgends zeigt.
+                    MultiDatePicker(T("z2.copy.days"), selection: $days, in: Date.distantPast..<Z2EntryCopy.endOfToday())
                 } header: {
                     Text(T("z2.copy.days"))
                 } footer: {
