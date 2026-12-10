@@ -249,4 +249,5 @@
 - 2026-12-10 04:15 UTC Zugang 1 (Koordination): Wiederwert: Fehlersuche am UI-Rundgang, vierter Anlauf mit begründetem Fix läuft (48469497565); Bündel A, B, C warten. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf. Wächter angestoßen. Keine neuen Einträge in an-ersten-zugang.md.
 - 2026-12-10T04:33Z · Dauerlauf Wiederwert: WW-0217–0219 grün (48469497565), PR 597; Restkontingent nicht ablesbar
 - 2026-12-10 04:40 UTC Zugang 1 (Koordination): Wiederwert-Lauf 48469497565 grün, PR 597 eingefädelt (e4wcma 1d731fed); Go für Bündel A. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
+- 2026-12-10T05:07Z · Dauerlauf Wiederwert: PR 597 eingefädelt; Bündel A grün (48473465878), PR 598; Restkontingent nicht ablesbar
 - 2026-12-10 05:10 UTC Zugang 1 (Koordination): Wiederwert Bündel A grün (48473465878), PR 598 eingefädelt (e4wcma 96f1fe26); Go für Bündel B. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
