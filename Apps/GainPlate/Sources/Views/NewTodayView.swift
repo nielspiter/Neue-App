@@ -482,13 +482,13 @@ struct NewTodayView: View {
         .accessibilityHint(T("gp298.calendar.hint"))
     }
 
-    /// Kurze Datumszeile unter der Wochenleiste („Heute, Mittwoch, 9. Dezember“).
     /// Serie sichtbar (Schutz und eigener Schalter wie bisher).
     private var showsStreak: Bool {
         Z2StreakSwitch.shows(streakAllowed: Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate),
                              hidden: streakHidden)
     }
 
+    /// Kurze Datumszeile unter der Wochenleiste („Heute, Mittwoch, 9. Dezember“).
     /// GP-0321 (Vorschau „Startseite Platz 1“): Serie rechts neben der Datumszeile statt in der Kopfzeile.
     private var dayLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
