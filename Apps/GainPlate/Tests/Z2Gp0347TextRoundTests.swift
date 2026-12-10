@@ -18,6 +18,14 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
         Set(value.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
     }
 
+    /// Alle Texte einer Sprache.
+    private func table(_ lang: String) throws -> [String: String] {
+        let bundle = Bundle(for: PlanStore.self)
+        let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
+        let file = try XCTUnwrap(Bundle(path: path)?.path(forResource: "Localizable", ofType: "strings"), lang)
+        return try XCTUnwrap(NSDictionary(contentsOfFile: file) as? [String: String], lang)
+    }
+
     private var root: URL { URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent() }
 
     private func source(_ path: String) throws -> String {
@@ -65,12 +73,14 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
     /// Kein Diät-Budget: „frei“/„left“ werden „offen“/„to go“, kein „Defizit“.
     func testNoBudgetWords() throws {
         for key in ["gp300.meals.room", "gp300.meals.logged", "gp321.mealShare"] {
-            XCTAssertFalse(words(try text(key, "de")).contains("frei"), key)
-            XCTAssertTrue(words(try text(key, "de")).contains("offen"), key)
+            let value = try words(text(key, "de"))
+            XCTAssertFalse(value.contains("frei"), key)
+            XCTAssertTrue(value.contains("offen"), key)
         }
         for key in ["gp300.meals.room", "gp300.meals.logged", "gp321.mealShare", "gp321.capsule", "gp324.strip.left",
                     "gp331.open"] {
-            XCTAssertFalse(words(try text(key, "en")).contains("left"), key)
+            let value = try words(text(key, "en"))
+            XCTAssertFalse(value.contains("left"), key)
         }
         for key in ["gp295.balance.deficit", "gp300.range.deficit"] {
             for lang in ["de", "en"] {
@@ -78,8 +88,10 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
                 XCTAssertFalse(value.contains("defizit") || value.contains("deficit") || value.contains("minus"), "\(key) \(lang)")
             }
         }
-        XCTAssertFalse(words(try text("gp309.intro.text", "de")).contains("gewertet"))
-        XCTAssertFalse(words(try text("gp309.intro.text", "en")).contains("rated"))
+        let introDE = try words(text("gp309.intro.text", "de"))
+        let introEN = try words(text("gp309.intro.text", "en"))
+        XCTAssertFalse(introDE.contains("gewertet"))
+        XCTAssertFalse(introEN.contains("rated"))
     }
 
     /// Gewichtsgrenzen in der gewählten Einheit statt fest „35 und 180 kg“.
@@ -92,5 +104,52 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
         let view = try source("Sources/Views/Z2RecalculateView.swift")
         XCTAssertTrue(view.contains("Units.massText(Z2Recalculate.weightRange.lowerBound)"))
         XCTAssertTrue(view.contains("Units.massText(Z2Recalculate.weightRange.upperBound)"))
+    }
+
+    // MARK: Bündel B: gleiche Sache, gleicher Name
+
+    /// Feste Formel: „Nur zur Orientierung“ / „For guidance only“, überall gleich geschrieben.
+    func testGuidanceFormulaIsIdenticalEverywhere() throws {
+        XCTAssertEqual(try text("gp300.macros.note", "de"), "Nur zur Orientierung")
+        XCTAssertEqual(try text("gp300.macros.note", "en"), "For guidance only")
+        XCTAssertTrue(try text("z2.mealscore.ex.note", "de").hasPrefix("Nur zur Orientierung"))
+        XCTAssertTrue(try text("z2.mealscore.ex.note", "en").hasPrefix("For guidance only"))
+        for (key, value) in try table("de") where value.lowercased().contains("zur orientierung") {
+            XCTAssertTrue(value.contains("Nur zur Orientierung"), key)
+        }
+        for (key, value) in try table("en") {
+            XCTAssertFalse(value.lowercased().contains("orientation only"), key)
+            if value.lowercased().contains("for guidance only") { XCTAssertTrue(value.contains("For guidance only"), key) }
+        }
+        XCTAssertTrue(try text("gp300.macros.value", "de").contains("Richtwert"))
+        XCTAssertTrue(try text("gp300.macros.value", "en").contains("guide value"))
+    }
+
+    /// Tagesziel statt „Soll“/„Ziel“ für die Kalorien-Zahl, „Gegessen“ statt „Zugeführt“, Tagesbedarf statt „Bedarf“.
+    func testUnifiedTerms() throws {
+        let de = try table("de")
+        let en = try table("en")
+        for key in ["gp291.goal", "gp291.delta.under", "gp291.delta.over", "gp291.ax.goal", "gp328.goal", "gp328.over"] {
+            let value = de[key] ?? ""
+            XCTAssertTrue(value.contains("Tagesziel"), key)
+            XCTAssertFalse(words(value).contains("soll"), key)
+            if key != "gp291.delta.under" { XCTAssertTrue((en[key] ?? "").lowercased().contains("target"), key) }
+        }
+        for key in ["gp291.eaten", "gp291.page.intake", "gp291.ax.eaten", "gp295.balance.intake"] {
+            XCTAssertNotNil(de[key], key)
+            XCTAssertFalse((de[key] ?? "").lowercased().contains("zugeführt"), key)
+            XCTAssertTrue((en[key] ?? "").lowercased().contains("eaten"), key)
+        }
+        for key in ["gp300.range.need", "gp300.goal.offsets"] {
+            XCTAssertTrue((de[key] ?? "").contains("Tagesbedarf"), key)
+            XCTAssertTrue((en[key] ?? "").lowercased().contains("daily need"), key)
+        }
+        for key in ["gp302.before", "gp302.saved"] {
+            XCTAssertTrue((de[key] ?? "").contains("Sollbereich"), key)
+            XCTAssertTrue((en[key] ?? "").contains("target range"), key)
+        }
+        for (key, value) in en where key.hasPrefix("z2.mealscore.") {
+            XCTAssertFalse(words(value).contains("fiber"), key)
+        }
     }
 }
