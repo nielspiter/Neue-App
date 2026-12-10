@@ -473,7 +473,8 @@ struct NewTodayView: View {
         } trailing: {
             HStack(alignment: .center, spacing: style.spacing.xs) {
                 if calendarOn { calendarToggle }
-                if !typeSize.isAccessibilitySize {
+                // Prüfbefund 10.12.: ab großer Schrift ist für das Zeichen kein Platz neben Titel und Kalender.
+                if !typeSize.isAccessibilitySize, typeSize <= .large {
                     Z2HeaderMark()
                         .accessibilityHidden(true)
                 }
@@ -515,7 +516,7 @@ struct NewTodayView: View {
     /// Titel der Kopfzeile mit der Serie gleich daneben (GP-0321: so auch in der Vorschau „Startseite Platz 1“).
     /// Bei größter Schrift steht die Serie unter dem Titel.
     private var titleWithStreak: some View {
-        Z2XxlStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+        Z2XxlStack(alignment: .center, spacing: style.spacing.s) {
             dayLineText
             if showsStreak {
                 Z2StreakChip(dates: visibleMeals.map(\.date))
@@ -523,13 +524,23 @@ struct NewTodayView: View {
         }
     }
 
+    /// Titel wie im Entwurf Platz 1: kurz „Heute“ (bzw. der Wochentag), darunter klein das Datum; so passt die Zeile
+    /// neben Kalender-Knopf und Zeichen (Prüfbefund 10.12.: der lange Satz brach sonst in drei Zeilen um).
     private var dayLineText: some View {
-        Text(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                     : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-            .font(.title3.weight(.bold))
-            .foregroundColor(style.primaryText.color)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(day.formatted(.dateTime.weekday(.abbreviated).day().month(.wide)))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                                    : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+        .accessibilityAddTraits(.isHeader)
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.

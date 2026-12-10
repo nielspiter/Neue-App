@@ -47,7 +47,7 @@ final class Z2Gp0298TodayHeadTests: XCTestCase {
         XCTAssertLessThan(title.lowerBound, trailing.lowerBound, "Titel links")
         XCTAssertLessThan(trailing.lowerBound, toggle.lowerBound, "Kalender rechts")
         XCTAssertLessThan(toggle.lowerBound, mark.lowerBound, "Zeichen ganz rechts")
-        XCTAssertTrue(bar.contains("if !typeSize.isAccessibilitySize {"), "bei größter Schrift ohne Zeichen")
+        XCTAssertTrue(bar.contains("if !typeSize.isAccessibilitySize, typeSize <= .large {"), "ab großer Schrift ohne Zeichen")
         XCTAssertTrue(bar.contains(".accessibilityHidden(true)"), "Zeichen ist Schmuck")
         // Der Platzhalter steht in `Z2TwoPart` zwischen den beiden Teilen.
         let layout = try String(contentsOf: app.appendingPathComponent("Sources/Z2XxlLayout.swift"), encoding: .utf8)
