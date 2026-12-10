@@ -87,8 +87,11 @@ final class FotoBisInseratUITests: XCTestCase {
             step("tippen auf „\(label)“")
             button.tap()
             taps.append(label)
+            // Läufe 48456350449/48460750089: Abfragen mitten im Wechsel Kamera → Auswertung scheiterten (Knopf verschwindet,
+            // `isHittable` wirft). Kurz Ruhe lassen wie bei der Prüfung „Zurück“ (WW-0194).
+            Thread.sleep(forTimeInterval: 1.0)
             step("sichtbare Knöpfe lesen nach „\(label)“")
-            let visible = app.buttons.allElementsBoundByIndex.prefix(12).filter { $0.exists && $0.isHittable }.map(\.label)
+            let visible = app.buttons.allElementsBoundByIndex.prefix(12).filter { usable($0, in: app) }.map(\.label)
             note("getippt „\(label)“; sichtbar: \(visible.joined(separator: " | "))")
             shot(app, String(format: "privat-ablauf-%02d-%@", taps.count, slug(prefix)))
             if taps.count > 20 { break }
@@ -114,10 +117,20 @@ final class FotoBisInseratUITests: XCTestCase {
     private func nextButton(_ app: XCUIApplication, used: Set<String>) -> (String, XCUIElement)? {
         for prefix in order where !used.contains(prefix) {
             let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
-                .first { $0.exists && $0.isHittable }
+                .first { usable($0, in: app) }
             if let match { return (prefix, match) }
         }
         return nil
+    }
+
+    /// Sichtbar und antippbar, ohne `isHittable` (wirft bei einem gerade verschwindenden Knopf, nicht abfangbar): vorhanden,
+    /// endlicher, nicht leerer Rahmen, Mitte im Fenster.
+    private func usable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists else { return false }
+        let frame = element.frame
+        guard frame.minX.isFinite, frame.minY.isFinite, !frame.isEmpty else { return false }
+        let window = app.windows.firstMatch.frame
+        return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
     }
 
     private func goalVisible(_ app: XCUIApplication) -> Bool {
