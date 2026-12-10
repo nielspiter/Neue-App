@@ -683,7 +683,12 @@ enum BackupSettings {
     /// die Meldung „Tagesziel angepasst“ gehört zum Plan, der gerade ersetzt wird.
     static let clearedOnRestoreKeys: [String] = [Z2TargetRange.syncNoteKey]
 
+    /// GP-0350 (Bündel 9, Punkt 5): nie gesichert und nie eingelesen, obwohl unter „gain.“: die Schutztage des alten
+    /// Schlüssels (empfindlich, bleiben auf dem iPhone; der neue Schlüssel liegt außerhalb von „gain.“).
+    static let excludedKeys: Set<String> = [Z2OneCount.legacyProtectionDaysKey]
+
     static func includes(_ key: String) -> Bool {
+        if excludedKeys.contains(key) { return false }
         if coreKeys.contains(key) || extraKeys.contains(key) { return true }
         guard key.hasPrefix(prefix) else { return false }
         return !excludedPrefixes.contains { key.hasPrefix($0) }

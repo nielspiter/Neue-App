@@ -267,6 +267,9 @@ final class BackupTests: XCTestCase {
         XCTAssertFalse(BackupSettings.includes("core.aiConsent.service"))
         XCTAssertFalse(BackupSettings.includes("pack-credits"))
         XCTAssertFalse(BackupSettings.includes("AppleLanguages"))
+        // GP-0350: gemerkte Schutztage (neuer und alter Schlüssel) nie in der Sicherung.
+        XCTAssertFalse(BackupSettings.includes(Z2OneCount.protectionDaysKey))
+        XCTAssertFalse(BackupSettings.includes("gain.z2.protectionDays"))
         XCTAssertTrue(BackupArchive.fileName().hasSuffix(".gainplate-backup"))
         // GP-0344 (Liste „gespeicherte Werte“ 10.12.2026): persönliche Werte außerhalb von „gain.“ kommen mit …
         for key in ["gp.rangeHistory", "gp.recalcReferenceKg", "gp.recalcReferenceDate", "gp.rangeBrakeTarget",

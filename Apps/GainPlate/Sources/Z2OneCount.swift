@@ -41,14 +41,34 @@ enum Z2OneCount {
     // MARK: Schutztage
 
     /// Tage (Schlüssel wie `DayCompleteness.dayKey`), an denen der Schutzfall galt. Sie zählen nie, auch nicht, nachdem der
-    /// Schutzfall vorbei ist (sonst stünde rückwirkend „unter dem Sollbereich“ für einen Schutztag). Nur auf dem iPhone;
-    /// „Alle Daten löschen“ und die Sicherung erfassen den Schlüssel über das Präfix „gain.“.
-    static let protectionDaysKey = "gain.z2.protectionDays"
+    /// Schutzfall vorbei ist (sonst stünde rückwirkend „unter dem Sollbereich“ für einen Schutztag).
+    /// GP-0350 (Bündel 9, Punkt 5): empfindlich, darum so wenig wie nötig: nur Tage, nur auf diesem iPhone, NICHT in der
+    /// Sicherung (Schlüssel außerhalb von „gain.“, `BackupSettings.includes` ist false). „Alle Daten löschen“ entfernt ihn
+    /// (`AppDataWipe.namedKeys` und Präfix „gp.“).
+    /// Folge: Nach dem Einlesen einer Sicherung auf einem anderen iPhone (oder nach „Alle Daten löschen“) fehlen die
+    /// gemerkten Schutztage; frühere Schutztage zählen dort wieder wie andere Tage mit Einträgen.
+    static let protectionDaysKey = "gp.z2.protectionDays"
+    /// Schlüssel bis GP-0349 (unter „gain.“, kam so in die Sicherung): wird einmal übernommen und gelöscht
+    /// (`migrateProtectionDays`) und nie gesichert oder eingelesen (`BackupSettings.excludedKeys`).
+    static let legacyProtectionDaysKey = "gain.z2.protectionDays"
     /// So viele Tage bleiben gemerkt (gut ein Jahr, mehr zeigt keine Zählung).
     static let protectionDaysKept = 400
 
     static func protectionDays(defaults: UserDefaults = .standard) -> Set<String> {
-        Set((defaults.array(forKey: protectionDaysKey) as? [String]) ?? [])
+        migrateProtectionDays(defaults: defaults)
+        return Set((defaults.array(forKey: protectionDaysKey) as? [String]) ?? [])
+    }
+
+    /// GP-0350: alten Schlüssel einmal übernehmen (mit schon neu gemerkten Tagen vereint) und löschen.
+    static func migrateProtectionDays(defaults: UserDefaults = .standard) {
+        guard defaults.object(forKey: legacyProtectionDaysKey) != nil else { return }
+        let old: [String] = (defaults.array(forKey: legacyProtectionDaysKey) as? [String]) ?? []
+        let current: [String] = (defaults.array(forKey: protectionDaysKey) as? [String]) ?? []
+        let merged: Set<String> = Set(old).union(current)
+        if !merged.isEmpty {
+            defaults.set(Array(merged.sorted().suffix(protectionDaysKept)), forKey: protectionDaysKey)
+        }
+        defaults.removeObject(forKey: legacyProtectionDaysKey)
     }
 
     /// Merkt den Tag als Schutztag, wenn gerade der Schutzfall gilt. Nur in der neuen Oberfläche mit Stufe 2 (nur dort

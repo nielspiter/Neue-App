@@ -69,6 +69,8 @@ enum AppDataWipe {
         // Stufe-2-Einstellungen.
         keys += [Z2StreakSwitch.hiddenKey, Z2Appearance.defaultsKey, Z2LiveActivity.defaultsKey,
                  Z2EntryAmount.unitStorageKey, Z2SearchExtras.modeStorageKey]
+        // GP-0350: gemerkte Schutztage (nur auf dem iPhone, nicht in der Sicherung), neuer und alter Schlüssel.
+        keys += [Z2OneCount.protectionDaysKey, Z2OneCount.legacyProtectionDaysKey]
         // Test-Oberfläche ohne Präfix (Werkszustand; ohne Wert gilt wieder der Ab-Werk-Wert der Fassung).
         keys += [NewSurface.defaultsKey] + SurfaceStyle.deleteAllKeys
         return keys

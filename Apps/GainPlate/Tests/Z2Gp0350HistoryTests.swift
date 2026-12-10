@@ -376,6 +376,53 @@ final class Z2Gp0350HistoryTests: XCTestCase {
         XCTAssertTrue(body.contains(T("gp309.report.inRange", 2, 4)), body)
     }
 
+    // MARK: 5. Schutztage nur auf dem iPhone
+
+    /// Neuer Schlüssel außerhalb von „gain.“: nicht in der Sicherung (auch nicht der alte), „Alle Daten löschen“ entfernt
+    /// beide; ein alter Wert wird einmal übernommen (mit neu gemerkten Tagen vereint) und gelöscht.
+    func testProtectionDaysStayLocalAndMigrateOnce() throws {
+        XCTAssertEqual(Z2OneCount.protectionDaysKey, "gp.z2.protectionDays")
+        XCTAssertFalse(Z2OneCount.protectionDaysKey.hasPrefix(BackupSettings.prefix))
+        let defaults = suite(rangeOn: false)
+        defaults.set([key(-9), key(-8)], forKey: Z2OneCount.legacyProtectionDaysKey)
+        defaults.set([key(-8), key(-3)], forKey: Z2OneCount.protectionDaysKey)
+        XCTAssertEqual(Z2OneCount.protectionDays(defaults: defaults), [key(-9), key(-8), key(-3)])
+        XCTAssertNil(defaults.object(forKey: Z2OneCount.legacyProtectionDaysKey), "alter Schlüssel gelöscht")
+        XCTAssertEqual(Z2OneCount.excludedDays(defaults: defaults), [key(-9), key(-8), key(-3)])
+        // Nur der alte Wert (Stand GP-0349): wird zum neuen.
+        let older = suite(rangeOn: false)
+        older.set([key(-2)], forKey: Z2OneCount.legacyProtectionDaysKey)
+        Z2OneCount.noteProtectionDay(protection: true, now: noon(-1), defaults: older, calendar: cal)
+        XCTAssertEqual(older.array(forKey: Z2OneCount.protectionDaysKey) as? [String], [key(-2), key(-1)])
+        XCTAssertNil(older.object(forKey: Z2OneCount.legacyProtectionDaysKey))
+
+        // Sicherung: weder neuer noch alter Schlüssel, auch nicht beim Einlesen.
+        XCTAssertFalse(BackupSettings.includes(Z2OneCount.protectionDaysKey))
+        XCTAssertFalse(BackupSettings.includes(Z2OneCount.legacyProtectionDaysKey))
+        let source = suite(rangeOn: false)
+        source.set([key(-4)], forKey: Z2OneCount.protectionDaysKey)
+        source.set([key(-5)], forKey: Z2OneCount.legacyProtectionDaysKey)
+        source.set(Data("{}".utf8), forKey: "gain.plan")
+        let data = BackupSettings.collect(source)
+        let values = try XCTUnwrap(try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+                                   as? [String: Any])
+        XCTAssertNotNil(values["gain.plan"])
+        XCTAssertNil(values[Z2OneCount.protectionDaysKey])
+        XCTAssertNil(values[Z2OneCount.legacyProtectionDaysKey])
+        let target = suite(rangeOn: false)
+        BackupSettings.restore(try PropertyListSerialization.data(fromPropertyList: [
+            Z2OneCount.legacyProtectionDaysKey: [key(-6)], Z2OneCount.protectionDaysKey: [key(-7)],
+        ], format: .binary, options: 0), into: target)
+        XCTAssertTrue(Z2OneCount.protectionDays(defaults: target).isEmpty, "eine Sicherung bringt keine Schutztage mit")
+
+        // „Alle Daten löschen“.
+        XCTAssertTrue(AppDataWipe.removes(Z2OneCount.protectionDaysKey))
+        XCTAssertTrue(AppDataWipe.removes(Z2OneCount.legacyProtectionDaysKey))
+        AppDataWipe.wipe(defaults: source)
+        XCTAssertNil(source.object(forKey: Z2OneCount.protectionDaysKey))
+        XCTAssertNil(source.object(forKey: Z2OneCount.legacyProtectionDaysKey))
+    }
+
     func testDayTargetsWiring() throws {
         XCTAssertTrue(Z2TargetRange.userKeys.contains(Z2DayTargets.storageKey))
         XCTAssertTrue(BackupSettings.includes(Z2DayTargets.storageKey), "kommt mit der Sicherung (gehört zum Plan)")
