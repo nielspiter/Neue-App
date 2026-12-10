@@ -412,3 +412,24 @@ extension Z2TargetRange {
     }
 }
 
+// MARK: GP-0343 (Koordinator, Paket D): Wochen-Abgleich senkt nie unter den Bedarf, unabhängig vom Sollbereich-Schalter
+
+extension Z2TargetRange {
+    /// Tiefstes Tagesziel, auf das der Wochen-Abgleich ein Ziel senken darf: Zunehmen nie unter den Bedarf, Halten (auch
+    /// Körperumbau) höchstens `holdMaxBelowNeed` darunter (dieselbe Grenze wie `maxBelowNeed`). Abnehmen und Definieren:
+    /// `nil`, dort gelten ihre eigenen Regeln (`LoseRules`, `DefineRules`). Bedarf aus derselben Formel wie der Bereich.
+    static func lowestWeeklyTarget(plan: GainPlan, currentKg: Double) -> Double? {
+        let wanted: Goal = Self.goal(of: plan)
+        guard wanted != .lose else { return nil }
+        let need: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg, expenditureMid: nil)
+        return need - maxBelowNeed(wanted)
+    }
+
+    /// Ein gesenktes Ziel nie unter `lowestWeeklyTarget`; lag das Ziel schon darunter, senkt der Abgleich nicht weiter
+    /// (er hebt deshalb aber auch nicht von selbst an). Anheben bleibt unverändert.
+    static func weeklyLimited(_ target: Double, plan: GainPlan, currentKg: Double) -> Double {
+        guard target < plan.kcalTarget, let lowest = lowestWeeklyTarget(plan: plan, currentKg: currentKg) else { return target }
+        return max(target, min(plan.kcalTarget, lowest))
+    }
+}
+

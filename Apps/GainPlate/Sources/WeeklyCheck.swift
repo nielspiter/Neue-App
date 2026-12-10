@@ -137,6 +137,8 @@ struct WeeklyCheck: Equatable {
         // Untergrenze (Stufe wählbar, nie „keine“): nie unter Grundumsatz × Faktor beim aktuellen Gewicht.
         let floor = KcalFloor.kcal(plan: plan, currentKg: last.kg)
         var target = max(plan.kcalTarget + delta, floor)
+        // GP-0343 (Paket D, auch ohne Sollbereich): Zunehmen nie unter den Bedarf, Halten höchstens 200 kcal darunter.
+        target = Z2TargetRange.weeklyLimited(target, plan: plan, currentKg: last.kg)
         // GP-0312: mit Sollbereich bleibt der Vorschlag im Bereich (die Bremse darf darüber).
         if rangeOn, let range = Z2TargetRange.current(plan: plan, latestKg: last.kg, protection: false) {
             target = Z2TargetRange.clampedTarget(target, in: range, braking: braking)
