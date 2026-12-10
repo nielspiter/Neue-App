@@ -441,3 +441,66 @@ final class Z2Gp0350HistoryTests: XCTestCase {
         XCTAssertTrue(try source("Sources/Achievements.swift").contains("dayTargets: Z2DayTargets.load(defaults: defaults)"))
     }
 }
+
+/// GP-0350 (Bündel 9, Punkt 6): Vorschau „Definieren“ (`dec5.define.previewValue`, GoalModeViews): auch der Erhalt trägt
+/// die Einheit, damit `T()` beide kcal-Zahlen umrechnet. Vorher stand bei kJ der Erhalt als kcal-Zahl ohne Einheit da.
+/// Gespeichert wird die Wahl unter `Units.energyKey` in `UserDefaults.standard`; der Test stellt den Stand danach wieder her.
+final class Z2Gp0350DefinePreviewTests: XCTestCase {
+    private var saved: [String: Any?] = [:]
+
+    override func setUp() {
+        super.setUp()
+        let defaults = UserDefaults.standard
+        for key in Units.allKeys { saved[key] = defaults.object(forKey: key) }
+        defaults.set(Units.Mass.kg.rawValue, forKey: Units.massKey)
+        defaults.set(Units.Length.cm.rawValue, forKey: Units.lengthKey)
+    }
+
+    override func tearDown() {
+        let defaults = UserDefaults.standard
+        for key in Units.allKeys {
+            if let value = saved[key] ?? nil { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+        saved = [:]
+        super.tearDown()
+    }
+
+    private func n(_ value: Double) -> String { Units.number(value, decimals: 0, signed: false) }
+
+    private func count(_ word: String, in text: String) -> Int { text.components(separatedBy: word).count - 1 }
+
+    /// Wie die Ansicht: `T("dec5.define.previewValue", target.whole, maintenance.whole)`.
+    private func preview(target: Double, maintenance: Double) -> String {
+        T("dec5.define.previewValue", target.whole, maintenance.whole)
+    }
+
+    func testKilojoulesConvertBothNumbers() {
+        UserDefaults.standard.set(Units.Energy.kJ.rawValue, forKey: Units.energyKey)
+        XCTAssertEqual(Units.energy, .kJ)
+        let text: String = preview(target: 2_450, maintenance: 2_700)
+        XCTAssertFalse(text.contains("kcal"), text)
+        XCTAssertEqual(count("kJ", in: text), 2, text)
+        XCTAssertTrue(text.contains(n(2_450 * Units.kJPerKcal)), text)
+        XCTAssertTrue(text.contains(n(2_700 * Units.kJPerKcal)), text)
+        XCTAssertFalse(text.contains(n(2_700) + " "), "Erhalt nicht als kcal-Zahl: \(text)")
+    }
+
+    func testKcalShowsBothNumbersWithUnit() {
+        UserDefaults.standard.set(Units.Energy.kcal.rawValue, forKey: Units.energyKey)
+        let text: String = preview(target: 2_450, maintenance: 2_700)
+        XCTAssertEqual(count("kcal", in: text), 2, text)
+        XCTAssertTrue(text.contains(n(2_450)) && text.contains(n(2_700)), text)
+        XCTAssertFalse(text.contains("kJ"), text)
+    }
+
+    func testBothLanguagesGiveTheSecondNumberItsUnit() throws {
+        for lang in ["de", "en"] {
+            let bundle = Bundle(for: PlanStore.self)
+            let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
+            let file = try XCTUnwrap(Bundle(path: path)?.path(forResource: "Localizable", ofType: "strings"), lang)
+            let table = try XCTUnwrap(NSDictionary(contentsOfFile: file) as? [String: String], lang)
+            let value = try XCTUnwrap(table["dec5.define.previewValue"], lang)
+            XCTAssertEqual(count("%@ kcal", in: value), 2, "\(lang): \(value)")
+        }
+    }
+}

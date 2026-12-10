@@ -3147,7 +3147,7 @@
 "dec5.define.weeks" = "Duration";
 "dec5.define.weeksValue" = "%d wk";
 "dec5.define.preview" = "Target during this time";
-"dec5.define.previewValue" = "≈ %@ kcal (maintenance ≈ %@)";
+"dec5.define.previewValue" = "≈ %@ kcal (maintenance ≈ %@ kcal)";
 "dec5.define.limits" = "At most 6 weeks and at most 300 kcal below your maintenance, never below your lower limit. During this time the weekly check never suggests less.";
 "dec5.define.manual" = "You set your targets yourself in the program. GainPlate doesn't change them while defining; the weekly check only measures against the small minus.";
 "dec5.define.locked" = "Your goal is locked. Unlock it first if you want to define.";

@@ -3147,7 +3147,7 @@
 "dec5.define.weeks" = "Dauer";
 "dec5.define.weeksValue" = "%d Wo.";
 "dec5.define.preview" = "Ziel in dieser Zeit";
-"dec5.define.previewValue" = "≈ %@ kcal (Erhalt ≈ %@)";
+"dec5.define.previewValue" = "≈ %@ kcal (Erhalt ≈ %@ kcal)";
 "dec5.define.limits" = "Höchstens 6 Wochen und höchstens 300 kcal unter deinem Erhalt, nie unter deiner Untergrenze. Der Wochen-Abgleich schlägt in dieser Zeit nie weniger vor.";
 "dec5.define.manual" = "Du legst deine Ziele im Programm selbst fest. GainPlate ändert sie beim Definieren nicht; der Wochen-Abgleich misst nur gegen das kleine Minus.";
 "dec5.define.locked" = "Dein Ziel ist gesperrt. Löse zuerst die Sperre, wenn du definieren willst.";
