@@ -5632,3 +5632,6 @@
 "gp352.section.plan" = "Your plan";
 "gp352.section.everyday" = "Everyday";
 "gp352.section.account" = "Subscription and data";
+"gp352.report.average" = "Last week: average %1$@ kcal on %2$d counted days.";
+"gp352.report.noneCounted" = "No day was counted last week yet. You can carry on any time.";
+"gp352.weekReview.counted" = "Counted days (last week)";

@@ -5632,3 +5632,6 @@
 "gp352.section.plan" = "Dein Plan";
 "gp352.section.everyday" = "Alltag";
 "gp352.section.account" = "Abo und Daten";
+"gp352.report.average" = "Letzte Woche: Schnitt %1$@ kcal an %2$d gezählten Tagen.";
+"gp352.report.noneCounted" = "Letzte Woche wurde noch kein Tag gezählt. Du kannst jederzeit weitermachen.";
+"gp352.weekReview.counted" = "Gezählte Tage (letzte Woche)";

@@ -234,6 +234,23 @@ extension Z2ProgressBoard {
         })
     }
 
+    /// GP-0352 (Bündel 11, Punkt 4): Schnitt der Woche VOR der gewählten Woche. `weeksBack` wie
+    /// `NewProgressSummary.make` (0 = diese Woche bis heute, 1 = letzte, höchstens 3): die gewählte Woche endet
+    /// `weeksBack * 7` Tage vor heute, die Woche davor sind die sieben Tage davor. Tage mit 0 kcal, unvollständige Tage
+    /// und Schutztage (`excluded`) zählen nicht. `byDay`: Tagesbeginn → gezeigte Zahl (`shownByDay`).
+    static func weekBeforeAverage(byDay: [Date: Double], excluded: Set<String>, weeksBack: Int, today: Date = .now,
+                                  calendar: Calendar = .current) -> Double? {
+        let shift: Int = min(max(weeksBack, 0), 3) * 7
+        let start: Date = calendar.startOfDay(for: today)
+        let values: [Double] = ((7 + shift)..<(14 + shift)).compactMap { (offset: Int) -> Double? in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: start),
+                  !excluded.contains(DayCompleteness.dayKey(day, calendar: calendar)) else { return nil }
+            return byDay[day]
+        }.filter { $0 > 0 }
+        guard !values.isEmpty else { return nil }
+        return values.reduce(0, +) / Double(values.count)
+    }
+
     /// Annäherung: liegt der Wochenschnitt näher am Bereich als der Schnitt der Woche davor? nil ohne Vergleich.
     static func approaching(thisWeek: Double?, lastWeek: Double?, range: Z2TargetRange.Range) -> Bool? {
         guard let now = thisWeek, let before = lastWeek else { return nil }

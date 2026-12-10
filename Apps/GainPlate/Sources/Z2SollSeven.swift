@@ -16,6 +16,13 @@ enum Z2MealsRecent {
         let shown: Set<String> = Set(fitting.map { Z2MealsTab.key($0.name) })
         return Array(recent.filter { !shown.contains(Z2MealsTab.key($0.name)) }.prefix(max(limit, 0)))
     }
+
+    /// GP-0352 (Bündel 11, Punkt 9): Gerichte für die Tageszeiten ohne die schon unter „Zuletzt gegessen“ und „Passt noch
+    /// in deinen Tag“ gezeigten (gleicher Name zählt als dasselbe Gericht, wie `lastEaten`).
+    static func timeOfDaySource(_ recent: [Meal], lastEaten: [Meal], fitting: [Meal]) -> [Meal] {
+        let shown: Set<String> = Set((lastEaten + fitting).map { Z2MealsTab.key($0.name) })
+        return recent.filter { !shown.contains(Z2MealsTab.key($0.name)) }
+    }
 }
 
 // MARK: Fortschritt: Ziel und Tagesziel ohne Sollbereich
@@ -60,10 +67,13 @@ enum Z2TargetProgress {
         guard plan != nil, target > 0 else { return nil }
         let average: Double? = week.average
         let goal: Z2TargetRange.Goal = Z2TargetRange.effectiveGoal(Z2TargetRange.goal(of: plan), protection: protection)
+        // GP-0352 (Bündel 11, Punkt 5): der Wochenschnitt wird am Schnitt der Tagesziele derselben gezählten Tage
+        // gemessen (jeder Tag mit seinem Ziel, wie „x von y“), nicht am heutigen Tagesziel.
+        let rating: Double = week.averageTarget.flatMap { $0 > 0 && $0.isFinite ? $0 : nil } ?? target
         return Summary(goal: goal, target: target, average: average,
-                       state: average.map { Z2Balance.state(eaten: $0, goal: target, isBudget: isBudget) },
+                       state: average.map { Z2Balance.state(eaten: $0, goal: rating, isBudget: isBudget) },
                        inTarget: week.inTarget, rated: week.ratedCount,
-                       approaching: approaching(thisWeek: average, lastWeek: lastWeekAverage, target: target,
+                       approaching: approaching(thisWeek: average, lastWeek: lastWeekAverage, target: rating,
                                                 isBudget: isBudget))
     }
 

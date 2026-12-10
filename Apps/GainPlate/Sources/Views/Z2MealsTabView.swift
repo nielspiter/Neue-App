@@ -140,7 +140,13 @@ struct Z2MealsTabView: View {
     }
 
     /// GP-0351: Die Tageszeiten zeigen die übrigen Gerichte, damit keins zweimal direkt untereinander steht.
+    /// GP-0352 (Bündel 11, Punkt 9): mit dem Vorschau-Schalter (ohne Suche) auch ohne die Gerichte unter „Passt noch in
+    /// deinen Tag“ (vorher standen sie dort und noch einmal in ihrer Tageszeit). Ohne Schalter wie bisher.
     private func byTimeSource(_ lastEaten: [Meal]) -> [Meal] {
+        if previewRecent, query.trimmingCharacters(in: .whitespaces).isEmpty {
+            let fitting: [Meal] = room.map { Z2MealsTab.fitting(shownRecent, room: $0) } ?? []
+            return Z2MealsRecent.timeOfDaySource(shownRecent, lastEaten: lastEaten, fitting: fitting)
+        }
         guard !lastEaten.isEmpty else { return shownRecent }
         let shown: Set<String> = Set(lastEaten.map { Z2MealsTab.key($0.name) })
         return shownRecent.filter { !shown.contains(Z2MealsTab.key($0.name)) }

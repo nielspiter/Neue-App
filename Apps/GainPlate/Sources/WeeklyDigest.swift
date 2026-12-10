@@ -130,25 +130,26 @@ enum WeeklyDigest {
         var inRange: Int? = nil
         var inZone: Int? = nil
         var rated: Int? = nil
-        if let range {
-            let week: Z2ProgressBoard.RatedWeek = Z2ProgressBoard.ratedWeek(bars, range: range, history: history,
-                                                                            neutralToday: false, today: to, calendar: calendar)
-            inRange = week.inside
-            rated = week.ratedCount
-        } else if zone {
-            let week: Z2ProgressBoard.TargetWeek = Z2ProgressBoard.targetWeek(bars, isBudget: Z2OneCount.isBudget(plan),
-                                                                              neutralToday: false, today: to, calendar: calendar)
-            inZone = week.inTarget
-            rated = week.ratedCount
+        // GP-0352 (Bündel 11, Punkt 2): in der neuen Zählung zählen Schnitt und Tage dieselben Tage wie „Fortschritt“
+        // (`Z2OneCount.counted`); Tage, die nicht gezählt werden, fließen auch nicht in den Schnitt.
+        let countMode: Z2OneCount.Mode? = range != nil ? .range : (zone ? .target : nil)
+        var countedAverage: Double? = nil
+        if let countMode, let counted = Z2OneCount.counted(bars, mode: countMode, range: range, history: history,
+                                                           isBudget: Z2OneCount.isBudget(plan), neutralToday: false,
+                                                           today: to, calendar: calendar) {
+            if countMode == .range { inRange = counted.inside } else { inZone = counted.inside }
+            rated = counted.rated
+            countedAverage = counted.average
         }
         let logged: Int = byDay.count
+        let average: Double = countMode != nil ? (countedAverage ?? 0) : (logged > 0 ? kcal / Double(logged) : 0)
         let trend = WeightTrend.smooth(weights.filter { $0.date < to })
         var change: Double?
         if let last = trend.last, last.date >= from,
            let before = trend.last(where: { $0.date < from }) {
             change = ((last.kg - before.kg) * 10).rounded() / 10
         }
-        return Summary(loggedDays: logged, averageKcal: logged > 0 ? kcal / Double(logged) : 0, hasEstimates: estimates,
+        return Summary(loggedDays: logged, averageKcal: average, hasEstimates: estimates,
                        daysInTarget: inTarget, daysWithTarget: withTarget, budget: budget, trendChangeKg: change,
                        daysInRange: inRange, daysRated: rated, daysInTargetZone: inZone)
     }
@@ -159,7 +160,16 @@ enum WeeklyDigest {
         guard s.loggedDays > 0 else { return T("p5.report.empty") }
         let avg: Double = s.averageKcal.insightStep(50)
         let avgText: String = s.hasEstimates ? "≈ " + Units.energyText(avg) : Units.energyText(avg)
-        var parts: [String] = [T("p5.report.average", avgText, s.loggedDays)]
+        var parts: [String] = []
+        if let counted = s.daysRated {
+            // GP-0352: neue Zählung: Schnitt der gezählten Tage, wie „Fortschritt“; ohne gezählten Tag kein Schnitt.
+            if counted > 0 {
+                let shown: String = (s.hasEstimates ? "≈ " : "") + Z2Balance.energy(avg)
+                parts.append(Z2Units.sentence("gp352.report.average", shown, counted))
+            }
+        } else {
+            parts.append(T("p5.report.average", avgText, s.loggedDays))
+        }
         if let inRange = s.daysInRange {
             // GP-0349: Nenner = gewertete Tage (wie „Fortschritt“), sonst wie bisher die Tage mit Einträgen.
             let rated: Int = s.daysRated ?? s.loggedDays
@@ -174,6 +184,7 @@ enum WeeklyDigest {
         if let change = s.trendChangeKg {
             parts.append(T("p5.report.trend", Units.massText(change, signed: true)))
         }
+        if parts.isEmpty { return T("gp352.report.noneCounted") }
         return parts.joined(separator: " ")
     }
 

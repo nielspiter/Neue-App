@@ -128,17 +128,40 @@ enum Z2OneCount {
     static func count(_ week: [NewProgressSummary.DayBar], mode: Mode, range: Z2TargetRange.Range?,
                       history: [Z2RangeHistory.Entry] = [], excluded: Set<String> = [], isBudget: Bool,
                       neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> (inside: Int, rated: Int)? {
+        counted(week, mode: mode, range: range, history: history, excluded: excluded, isBudget: isBudget,
+                neutralToday: neutralToday, today: today, calendar: calendar)
+            .map { (inside: $0.inside, rated: $0.rated) }
+    }
+
+    /// GP-0352 (Bündel 11, Punkt 2): gezählte Tage einer Woche mit Zähler UND Schnitt aus denselben Tagen.
+    struct Counted: Equatable {
+        /// Im Sollbereich bzw. im Tagesziel.
+        var inside: Int
+        /// Gezählte (gewertete) Tage.
+        var rated: Int
+        /// Schnitt der gezeigten Zahl je gezähltem Tag; nil ohne gezählten Tag.
+        var average: Double?
+    }
+
+    /// GP-0352: EINE Regel, welche Tage zählen, für Wochenbericht, Wochenrückblick und „Fortschritt“ (neue Zählung).
+    /// Gezählt wird ein Tag mit Einträgen und mehr als 0 kcal, nicht der laufende Tag (solange er neutral ist), kein
+    /// unvollständiger Tag und kein Schutztag (`excluded`); ohne Sollbereich nur mit Tagesziel, mit Sollbereich nicht, wenn
+    /// das Tagesziel über dem Bereich liegt und der Tag darin bleibt (Schutz-Bremse oder anderer Grund, neutral wie die
+    /// Karte). Der Schnitt rechnet nur mit diesen Tagen. `nil` mit Sollbereich, aber ohne Bereich.
+    static func counted(_ week: [NewProgressSummary.DayBar], mode: Mode, range: Z2TargetRange.Range?,
+                        history: [Z2RangeHistory.Entry] = [], excluded: Set<String> = [], isBudget: Bool,
+                        neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> Counted? {
         switch mode {
         case .range:
             guard let range else { return nil }
             let rated: Z2ProgressBoard.RatedWeek = Z2ProgressBoard.ratedWeek(
                 week, range: range, history: history, incomplete: excluded, neutralToday: neutralToday, today: today,
                 calendar: calendar)
-            return (rated.inside, rated.ratedCount)
+            return Counted(inside: rated.inside, rated: rated.ratedCount, average: rated.average)
         case .target:
             let counted: Z2ProgressBoard.TargetWeek = Z2ProgressBoard.targetWeek(
                 week, isBudget: isBudget, incomplete: excluded, neutralToday: neutralToday, today: today, calendar: calendar)
-            return (counted.inTarget, counted.ratedCount)
+            return Counted(inside: counted.inTarget, rated: counted.ratedCount, average: counted.average)
         }
     }
 
@@ -251,6 +274,13 @@ extension Z2ProgressBoard {
             let rated: [TargetDay] = ratedDays
             guard !rated.isEmpty else { return nil }
             return rated.reduce(0) { $0 + $1.eaten } / Double(rated.count)
+        }
+        /// GP-0352 (Bündel 11, Punkt 5): Schnitt der Tagesziele derselben gewerteten Tage (jeder Tag mit SEINEM Ziel);
+        /// daran wird der Wochenschnitt gemessen, damit Lage und „x von y“ nach einer Zieländerung zusammenpassen.
+        var averageTarget: Double? {
+            let rated: [TargetDay] = ratedDays
+            guard !rated.isEmpty else { return nil }
+            return rated.reduce(0) { $0 + $1.target } / Double(rated.count)
         }
     }
 

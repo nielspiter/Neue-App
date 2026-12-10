@@ -14,6 +14,9 @@ enum WeekReview {
         var hasEstimates: Bool
         var weightChangeKg: Double?
         var sentence: String
+        /// GP-0352 (Bündel 11, Punkt 2): neue Zählung: gezählte Tage wie „Fortschritt“ und Wochenbericht (der Schnitt
+        /// rechnet nur mit ihnen); nil = bisher (Tage mit Einträgen).
+        var countedDays: Int? = nil
     }
 
     /// Wochenende (Sonntag oder Montag): dann steht der Rückblick auf der letzten vollen Woche (Mo bis So) da.
@@ -39,7 +42,11 @@ enum WeekReview {
     /// GP-0350 (Bündel 9, Punkt 3): Schutztage (`Z2OneCount.protectionDays`) zählen hier so wenig wie in Fortschritt und
     /// Wochenbericht, ebenso unvollständige Tage.
     /// GP-0350c (R3): nur Stufe 2 (`isAvailable`), darum immer der Schnitt der gezeigten Zahlen wie auf „Fortschritt“.
+    /// GP-0352 (Bündel 11, Punkt 2): `mode` (neue Zählung, `Z2OneCount.mode`) zählt dieselben Tage wie „Fortschritt“
+    /// und Wochenbericht (`Z2OneCount.counted`): Schnitt und Zahl der Tage nur aus gezählten Tagen. nil = bisher.
     static func content(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, state: GateState,
+                        mode: Z2OneCount.Mode? = nil, targetRange: Z2TargetRange.Range? = nil,
+                        history: [Z2RangeHistory.Entry] = [], dayTargets: Z2DayTargets.Book? = nil,
                         incompleteDays: Set<String> = [], protectionDays: Set<String> = [], now: Date,
                         calendar: Calendar = .current) -> Content {
         if state.numberFree {
@@ -48,11 +55,14 @@ enum WeekReview {
         }
         let r = range(now: now, calendar: calendar)
         let s = WeeklyDigest.summary(meals: meals, weights: weights, plan: plan, from: r.from, to: r.to,
-                                     incompleteDays: incompleteDays.union(protectionDays), shownRounding: true,
-                                     calendar: calendar)
-        return Content(showsNumbers: s.loggedDays > 0, loggedDays: s.loggedDays, averageKcal: s.averageKcal,
+                                     incompleteDays: incompleteDays.union(protectionDays),
+                                     range: mode == .range ? targetRange : nil, history: history, zone: mode == .target,
+                                     dayTargets: mode == nil ? nil : (dayTargets ?? .empty), rangeOn: mode == .range,
+                                     shownRounding: true, calendar: calendar)
+        let counted: Int? = s.daysRated
+        return Content(showsNumbers: (counted ?? s.loggedDays) > 0, loggedDays: s.loggedDays, averageKcal: s.averageKcal,
                        hasEstimates: s.hasEstimates, weightChangeKg: s.trendChangeKg,
-                       sentence: sentence(loggedDays: s.loggedDays))
+                       sentence: sentence(loggedDays: s.loggedDays), countedDays: counted)
     }
 
     /// Nur Stufe 2 (gleiche Regel wie `SurfaceStyle.current`, kennt den Ab-Werk-Wert).
@@ -76,7 +86,9 @@ struct WeekReviewCard: View {
                 // GP-0054: „≈“ wird sonst als „ungefähr gleich“ vorgelesen; Vorlesetext „etwa …“.
                 line(T("s2.weekReview.average"), (content.hasEstimates ? "≈ " : "") + Units.energyText(avg),
                      spoken: content.hasEstimates ? T("s2.weekReview.approxSpoken", Units.energyText(avg)) : nil)
-                line(T("s2.weekReview.days"), T("s2.weekReview.daysValue", content.loggedDays))
+                // GP-0352: neue Zählung: gezählte Tage (wie „Fortschritt“), sonst Tage mit Einträgen.
+                line(T(content.countedDays == nil ? "s2.weekReview.days" : "gp352.weekReview.counted"),
+                     T("s2.weekReview.daysValue", content.countedDays ?? content.loggedDays))
                 if let change = content.weightChangeKg {
                     line(T("s2.weekReview.weight"), Units.massText(change, signed: true))
                 }

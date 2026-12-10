@@ -171,7 +171,11 @@ struct NewProgressView: View {
                     if WeekReview.isAvailable(), WeekReview.shows(now: .now) || ScreenshotSupport.showsWeekReviewAnyDay {
                         WeekReviewCard(content: WeekReview.content(
                             meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: planStore.plan,
-                            state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
+                            state: gate,
+                            // GP-0352: neue Zählung: dieselben gezählten Tage wie Wochenkarte und Wochenbericht.
+                            mode: Z2OneCount.mode(), targetRange: targetRange, history: Z2RangeHistory.load(),
+                            dayTargets: dayTargetBook,
+                            incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
                             protectionDays: Z2OneCount.protectionDays(), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
@@ -413,18 +417,12 @@ struct NewProgressView: View {
         return ratedWeek(data, range: range).average
     }
 
-    /// Schnitt der Tage mit Einträgen in den sieben Tagen vor dieser Woche (GP-0343: ohne unvollständige Tage).
+    /// Schnitt der Tage mit Einträgen in den sieben Tagen vor der gewählten Woche (GP-0343: ohne unvollständige Tage;
+    /// GP-0349: ohne Schutztage). GP-0352 (Bündel 11, Punkt 4): folgt `weeksBack` wie die Woche selbst.
     private func lastWeekAverage(calendar: Calendar = .current) -> Double? {
-        let byDay = Z2ProgressBoard.shownByDay(meals, calendar: calendar)
-        // GP-0349: Schutztage zählen auch hier nicht.
-        let incomplete: Set<String> = Z2OneCount.excludedDays()
-        let today: Date = calendar.startOfDay(for: .now)
-        let values: [Double] = (7..<14).compactMap { offset in
-            calendar.date(byAdding: .day, value: -offset, to: today)
-                .flatMap { incomplete.contains(DayCompleteness.dayKey($0, calendar: calendar)) ? nil : byDay[$0] }
-        }.filter { $0 > 0 }
-        guard !values.isEmpty else { return nil }
-        return values.reduce(0, +) / Double(values.count)
+        Z2ProgressBoard.weekBeforeAverage(byDay: Z2ProgressBoard.shownByDay(meals, calendar: calendar),
+                                          excluded: Z2OneCount.excludedDays(), weeksBack: weeksBack, today: .now,
+                                          calendar: calendar)
     }
 
     private func allNumbers(_ data: NewProgressSummary, range: Z2TargetRange.Range) -> [(title: String, value: String)] {
@@ -437,7 +435,10 @@ struct NewProgressView: View {
         if let average = rated.average {
             rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
         }
-        rows.append((T("gp300.numbers.daysIn"), T("gp300.numbers.daysValue", rated.inside, rated.ratedCount)))
+        // GP-0352 (Bündel 11, Punkt 8): kein „0 von 0“, solange noch kein Tag gezählt ist.
+        if rated.ratedCount > 0 {
+            rows.append((T("gp300.numbers.daysIn"), T("gp300.numbers.daysValue", rated.inside, rated.ratedCount)))
+        }
         if let spent = currentExpenditure() {
             rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
         }
@@ -458,7 +459,10 @@ struct NewProgressView: View {
         _ = previewProgressGoal
         guard Z2PreviewFlags.progressGoal(), let plan = planStore.plan else { return nil }
         // GP-0350: Tagesziel heute wie für die Woche (`Z2DayTargets`, ohne Sollbereich).
+        // GP-0352 (Bündel 11, Punkt 6): dieselbe Zahl wie „Heute“, also mit dem Zuschlag aus Apple Health (GP-0116,
+        // `Z2Activity.goalBonus`; ab Werk 0, solange `Z2Activity.addsToGoal` aus ist).
         let target: Double = Z2DayTargets.target(on: .now, plan: plan, book: dayTargetBook ?? .empty, rangeOn: false)
+            + Z2Activity.goalBonus(day: .now, gate: gate)
         return Z2TargetProgress.summary(plan: plan, week: targetWeek(data), target: target,
                                         isBudget: Z2OneCount.isBudget(plan), lastWeekAverage: lastWeekAverage(),
                                         protection: gate.protection)
@@ -472,7 +476,10 @@ struct NewProgressView: View {
         if let average = goal.average {
             rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
         }
-        rows.append((T("gp351.numbers.daysIn"), T("gp300.numbers.daysValue", goal.inTarget, goal.rated)))
+        // GP-0352 (Bündel 11, Punkt 8): kein „0 von 0“, solange noch kein Tag gezählt ist.
+        if goal.rated > 0 {
+            rows.append((T("gp351.numbers.daysIn"), T("gp300.numbers.daysValue", goal.inTarget, goal.rated)))
+        }
         if let spent = currentExpenditure() {
             rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
         }

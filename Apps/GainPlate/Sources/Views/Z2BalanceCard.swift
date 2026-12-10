@@ -15,6 +15,9 @@ struct Z2BalanceCard: View {
     @ScaledMetric(relativeTo: .title) private var bigNumber: CGFloat = 30
     @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = 10
     @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 230
+    /// GP-0352 (Bündel 11, Punkt 7): Form B ohne Nährwerte (eigenes Feld 2) braucht keinen Platz für die drei Zeilen.
+    /// Eine kleinere Mindesthöhe bleibt, weil eine Seiten-Ansicht im Scrollbereich sonst keine eigene Höhe hat.
+    @ScaledMetric(relativeTo: .body) private var compactPageHeight: CGFloat = 170
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
@@ -79,7 +82,7 @@ struct Z2BalanceCard: View {
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
-        .frame(minHeight: pageHeight)
+        .frame(minHeight: showsMacros ? pageHeight : compactPageHeight)
         .surfaceCard()
     }
 
@@ -161,8 +164,19 @@ struct Z2BalanceCard: View {
         .surfaceCard()
     }
 
-    /// Ein Balken: Eiweiß, Kohlenhydrate und Fett als kcal-Anteile am Tagesziel, in ihren Farben; Rest grau.
+    /// GP-0352 (Bündel 11, Punkt 7): stehen die Nährwerte im eigenen Feld 2 (`showsMacros` false), zeigt der Balken
+    /// keine Aufteilung in Nährwert-Farben ohne Beschriftung, sondern nur gegessen gegen das Tagesziel.
+    @ViewBuilder
     private var segmentBar: some View {
+        if showsMacros {
+            macroSegmentBar
+        } else {
+            bar(share: values.share / 1.5, color: stateColor, marker: 1 / 1.5)
+        }
+    }
+
+    /// Ein Balken: Eiweiß, Kohlenhydrate und Fett als kcal-Anteile am Tagesziel, in ihren Farben; Rest grau.
+    private var macroSegmentBar: some View {
         let shares: [(SurfaceMacro, Double)] = Z2Balance.macroShares(values)
         return GeometryReader { geo in
             HStack(spacing: 0) {
