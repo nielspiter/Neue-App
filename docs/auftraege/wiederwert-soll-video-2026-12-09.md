@@ -199,3 +199,11 @@ Rest an Logik, Reihenfolge von der Koordination festgelegt:
 4. Ursprungsfotos ersetzen oder neu auswerten: erst Befund.
 
 Zurückgestellt bis zur Entscheidung des Inhabers: eigene KI-Texte für willhaben, Ricardo, tutti, Flinkanzeigen (Proxy, laufende Kosten); empfohlener Preis; Felder eins zu eins (Formular-Fotos); eBay-Schlüssel; Sparziel in Einnahmen und Startfrage; „Einmal fragen statt jedes Mal“; Datenschutz-Wortlaut; TestFlight-Upload Wiederwert (Stand e4wcma a4e5ff2f geprüft, Upload in das Apple-Konto des Inhabers nicht ohne sein Ja gestartet).
+
+## Gebündelter Beweislauf WW-0194 bis WW-0210 und Einfädeln (10.12., 00:15 UTC)
+
+- Erster Anlauf 48427888942 rot durch eigenen Fehler (fehlender Import, Bau brach am ersten Fehler ab). Danach gründliche Durchsicht aller 48 Dateien ohne Mac, mit einem unabhängigen Prüfer: ein weiterer Baufehler und drei Tests, die sicher rot geworden wären, behoben.
+- Zweiter Anlauf 48433041071: grün, „App bauen (Wiederwert)“ erfolgreich. PR 590 eingefädelt, e4wcma = e244089d (Inhalt der PR-Dateien gleich Lauf-Stand, von mische2.sh geprüft).
+- Ab Werk sichtbar: Versandart im Profil als eigene Auswahlseite (WW-0203). Alles andere ist Logik ohne Ansicht oder liegt hinter dem Schalter NewFlow (ab Werk aus, auch in TestFlight): Startbildschirm mit Zahlen und Schrittliste, Profil „Deine Börsen“ mit festen Angaben je Börse, Zuordnung.
+- Datenblatt (`Apps/Wiederwert/APP.md`) ergänzt: Postleitzahl auch je Börse, nur auf dem iPhone, „Alle Daten löschen“ entfernt sie.
+- Der Befund-Bericht des Strangs zum Durchgang mit NewFlow (QA-A11Y-NEUFLOW) steht noch aus.
