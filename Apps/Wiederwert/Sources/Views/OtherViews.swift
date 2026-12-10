@@ -278,7 +278,8 @@ struct ProfileScreen: View {
     var body: some View {
         let _ = previewWatch.signature
         NavigationStack {
-            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
+            // WW-0248: Reihenfolge der Blöcke zur Wahl in der Vorschau; ab Werk (nil) wie bisher.
+            CoreSettingsView(appSectionFirst: true, layout: ProfileOrder.current()?.layout, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).
                 if NewFlow.isOn { BoersenProfileSection() }
                 // WW-0211: Vorschau neuer Teile, nur in Test-Fassungen und nur mit der Konstante im Quelltext.

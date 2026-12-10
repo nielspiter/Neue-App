@@ -1376,3 +1376,10 @@
 "withoutAnalysis.title" = "Ohne Auswertung";
 "withoutAnalysis.lead" = "Für diese Sachen gibt es keine brauchbare Auswertung, darum stehen sie in keinem Schritt. Öffne eine Sache, um sie anzusehen oder zu löschen, oder fotografiere sie neu.";
 "withoutAnalysis.scan" = "Neu fotografieren";
+/* WW-0248: Reihenfolge im Profil (Vorschau) */
+"labs.profileOrder" = "Reihenfolge im Profil";
+"labs.profileOrder.standard" = "Wie bisher";
+"labs.profileOrder.dailyFirst" = "Börsen, Datenschutz, Hilfe, dann Abo und Rechtliches";
+"labs.profileOrder.aboAfterBoersen" = "Börsen, Abo, Datenschutz und Rechtliches, Hilfe";
+"labs.profileOrder.note" = "Das Video legt nur fest: Börsen zuerst. Darum zwei Vorschläge zum Vergleichen. Datenschutz und Rechtliches bleiben immer sichtbar, nie unter „Weiteres“. Ab Werk bleibt das Profil wie bisher.";
+"profile.group.privacyLegal" = "Datenschutz und Rechtliches";

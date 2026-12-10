@@ -1376,3 +1376,10 @@
 "withoutAnalysis.title" = "Without evaluation";
 "withoutAnalysis.lead" = "These items have no usable evaluation, so they are in no step. Open an item to look at it or delete it, or photograph it again.";
 "withoutAnalysis.scan" = "Photograph again";
+/* WW-0248: profile order (preview) */
+"labs.profileOrder" = "Order in the profile";
+"labs.profileOrder.standard" = "As before";
+"labs.profileOrder.dailyFirst" = "Marketplaces, privacy, help, then subscription and legal";
+"labs.profileOrder.aboAfterBoersen" = "Marketplaces, subscription, privacy and legal, help";
+"labs.profileOrder.note" = "The video only sets: marketplaces first. So there are two suggestions to compare. Privacy and legal always stay visible, never under “More”. By default the profile stays as before.";
+"profile.group.privacyLegal" = "Privacy and legal";

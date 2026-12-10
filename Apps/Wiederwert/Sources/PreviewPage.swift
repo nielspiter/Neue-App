@@ -63,6 +63,7 @@ struct PreviewWatch: DynamicProperty {
     @AppStorage(PreviewFlag.ads.rawValue) private var ads = false
     @AppStorage(PreviewFlag.after.rawValue) private var after = false
     @AppStorage(PreviewFlag.earnings.rawValue) private var earnings = false
+    @AppStorage(ProfileOrder.defaultsKey) private var profileOrder = ""  // WW-0248
 
-    var signature: String { [newFlow, ads, after, earnings].map { $0 ? "1" : "0" }.joined() }
+    var signature: String { [newFlow, ads, after, earnings].map { $0 ? "1" : "0" }.joined() + profileOrder }
 }
