@@ -1,7 +1,7 @@
-"NSCameraUsageDescription" = "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen.";
-"NSHealthShareUsageDescription" = "GainPlate liest nur die Arten, die du einschaltest (im Profil unter Apple Health oder mit „Apple Health freigeben“ auf Heute): Schritte, aktive Energie (verbrannte Kalorien), Gewicht, Körperfett, Trainings und Ernährung aus anderen Apps. Gewicht, Körperfett, Trainings und Ernährung landen im Verlauf auf diesem iPhone; Schritte und aktive Energie werden nur angezeigt. Nichts davon geht an die KI.";
+"NSCameraUsageDescription" = "Kalorama fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen.";
+"NSHealthShareUsageDescription" = "Kalorama liest nur die Arten, die du einschaltest (im Profil unter Apple Health oder mit „Apple Health freigeben“ auf Heute): Schritte, aktive Energie (verbrannte Kalorien), Gewicht, Körperfett, Trainings und Ernährung aus anderen Apps. Gewicht, Körperfett, Trainings und Ernährung landen im Verlauf auf diesem iPhone; Schritte und aktive Energie werden nur angezeigt. Nichts davon geht an die KI.";
 
-"NSHealthUpdateUsageDescription" = "GainPlate schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen.";
+"NSHealthUpdateUsageDescription" = "Kalorama schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen.";
 
-"NSMicrophoneUsageDescription" = "GainPlate hört nur zu, nachdem du beim Beschreiben einer Mahlzeit den Mikrofon-Knopf antippst, bis du ihn wieder antippst, und macht daraus Text.";
-"NSSpeechRecognitionUsageDescription" = "GainPlate wandelt deine gesprochene Beschreibung einer Mahlzeit mit der Spracherkennung auf dem iPhone in Text um. Der Ton wird nicht gespeichert und nicht gesendet.";
+"NSMicrophoneUsageDescription" = "Kalorama hört nur zu, nachdem du beim Beschreiben einer Mahlzeit den Mikrofon-Knopf antippst, bis du ihn wieder antippst, und macht daraus Text.";
+"NSSpeechRecognitionUsageDescription" = "Kalorama wandelt deine gesprochene Beschreibung einer Mahlzeit mit der Spracherkennung auf dem iPhone in Text um. Der Ton wird nicht gespeichert und nicht gesendet.";

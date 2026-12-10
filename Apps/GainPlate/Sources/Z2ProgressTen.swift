@@ -117,8 +117,13 @@ enum Z2ProgressTen {
         var goalKg: Double
         /// Anteil 0…1 (am Trend gemessen, `NewProgressSummary.goalProgress`).
         var progress: Double
-        /// Noch zu gehen in kg, nie negativ, auf 0,1 gerundet.
-        var leftKg: Double { (max(abs(goalKg - currentKg), 0) * 10).rounded() / 10 }
+        /// Noch zu gehen in kg, nie negativ, auf 0,1 gerundet. In Zielrichtung gemessen: über das Ziel hinaus = 0
+        /// (erreicht); ohne Richtung (Start = Ziel) der Abstand.
+        var leftKg: Double {
+            let remaining: Double = goalKg == startKg ? abs(goalKg - currentKg)
+                : (goalKg - currentKg) * (goalKg > startKg ? 1 : -1)
+            return (max(remaining, 0) * 10).rounded() / 10
+        }
         /// Ziel erreicht (weniger als 0,1 kg entfernt).
         var reached: Bool { leftKg < 0.1 }
         /// Seit dem Start bewegt, mit Vorzeichen.

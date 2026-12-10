@@ -147,6 +147,10 @@ final class Z2Gp0355cProgressProfileTests: XCTestCase {
         XCTAssertNil(Z2ProgressTen.goal(from: nil))
         let done = Z2ProgressTen.goal(from: Z2ProgressBoard.journey(startKg: 80, currentKg: 88, goalKg: 88, progress: 1))
         XCTAssertEqual(done?.reached, true)
+        // Über das Ziel hinaus: erreicht, kein „Noch 0,6 kg“ (Prüfung Video 10).
+        let past = Z2ProgressTen.goal(from: Z2ProgressBoard.journey(startKg: 80, currentKg: 88.6, goalKg: 88, progress: 1))
+        XCTAssertEqual(past?.leftKg ?? -1, 0, accuracy: 0.0001)
+        XCTAssertEqual(past?.reached, true)
     }
 
     func testGoalCardKeepsCurrentWeightSmall() throws {

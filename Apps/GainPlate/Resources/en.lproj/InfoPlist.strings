@@ -1,7 +1,7 @@
-"NSCameraUsageDescription" = "GainPlate takes photos of your food to estimate calories and protein, and reads barcodes on packaging.";
-"NSHealthShareUsageDescription" = "GainPlate reads only the types you switch on (in Profile under Apple Health or with “Allow Apple Health” on Today): steps, active energy (burned calories), weight, body fat, workouts and nutrition from other apps. Weight, body fat, workouts and nutrition are added to the history on this iPhone; steps and active energy are only shown. None of it is sent to the AI.";
+"NSCameraUsageDescription" = "Kalorama takes photos of your food to estimate calories and protein, and reads barcodes on packaging.";
+"NSHealthShareUsageDescription" = "Kalorama reads only the types you switch on (in Profile under Apple Health or with “Allow Apple Health” on Today): steps, active energy (burned calories), weight, body fat, workouts and nutrition from other apps. Weight, body fat, workouts and nutrition are added to the history on this iPhone; steps and active energy are only shown. None of it is sent to the AI.";
 
-"NSHealthUpdateUsageDescription" = "GainPlate writes only what you switch on in Profile under Apple Health: daily totals of calories, protein, carbs and fat, and your own weigh-ins.";
+"NSHealthUpdateUsageDescription" = "Kalorama writes only what you switch on in Profile under Apple Health: daily totals of calories, protein, carbs and fat, and your own weigh-ins.";
 
-"NSMicrophoneUsageDescription" = "GainPlate only listens after you tap the microphone button while describing a meal, until you tap it again, and turns what you say into text.";
-"NSSpeechRecognitionUsageDescription" = "GainPlate turns your spoken description of a meal into text with speech recognition on this iPhone. The audio is not stored or sent.";
+"NSMicrophoneUsageDescription" = "Kalorama only listens after you tap the microphone button while describing a meal, until you tap it again, and turns what you say into text.";
+"NSSpeechRecognitionUsageDescription" = "Kalorama turns your spoken description of a meal into text with speech recognition on this iPhone. The audio is not stored or sent.";
