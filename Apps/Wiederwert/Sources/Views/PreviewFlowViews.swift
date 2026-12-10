@@ -339,6 +339,14 @@ struct AfterEditCard: View {
                             Announce.say(T("after.sold.deleted.done", row.name))
                         }
                     } else if !item.stage.isSold, let title = row.actionTitle, row.action != .updateViaBoerse {
+                        // WW-0235: Anzeige dieser Börse ändern (auch nach dem Übergeben), nur mit Vorschau „Anzeige je Börse“.
+                        if PreviewFlag.ads.isOn, item.draft(on: row.boerse) != nil {
+                            NavigationLink {
+                                AdReviewView(item: item, start: row.boerse)
+                            } label: {
+                                Text(T("after.editAd"))
+                            }
+                        }
                         NavigationLink {
                             BoerseAssistantView(boerse: Boerse.find(row.boerse), item: item, confirmed: item.confirmedFacts,
                                                 edits: [:], editsOwner: item.id, onlyChanges: row.action == .applyChange)
