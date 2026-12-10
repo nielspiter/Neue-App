@@ -1343,3 +1343,9 @@
 "assist.photosSwapped" = "Fotos ausgetauscht";
 "assist.photosSwapped.done" = "Gemerkt: Die neuen Fotos sind übergeben.";
 "assist.photosToo" = "Auch die Fotos sind neu: Tausche sie dort ebenfalls aus.";
+/* WW-0227/0228: Änderung bei der Börse, nach Verkauf löschen (Vorschau) */
+"assist.updated" = "Bei %@ geändert";
+"assist.updated.done" = "Gemerkt: Die Anzeige bei %@ ist auf dem neuen Stand.";
+"after.sold.delete" = "Verkauft: Lösche die Anzeige bei %@, sonst kann jemand die Sache dort noch kaufen.";
+"after.sold.deleted" = "Dort gelöscht";
+"after.sold.deleted.done" = "Gemerkt: Anzeige bei %@ gelöscht.";

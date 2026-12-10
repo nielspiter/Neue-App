@@ -39,8 +39,16 @@ enum SoldElsewhere {
 
     /// WW-0075: Vorauswahl „noch online bei …“ im Verkaufs-Blatt: schon gespeicherte Plattformen plus die Häkchen
     /// „eingestellt“, nie die Plattform, auf der verkauft wird. Nichts wird gespeichert, bis der Verkauf bestätigt ist.
-    static func prefill(of item: ClosetItem, soldOn: ListingPlatform) -> [ListingPlatform] {
-        others(online: platforms(item.onlinePlatformsRaw) + listedPlatforms(of: item), soldOn: soldOn)
+    static func prefill(of item: ClosetItem, soldOn: ListingPlatform, includeHandedOver: Bool = NewFlow.isOn) -> [ListingPlatform] {
+        others(online: platforms(item.onlinePlatformsRaw) + listedPlatforms(of: item)
+               + (includeHandedOver ? handedOverPlatforms(of: item) : []), soldOn: soldOn)
+    }
+
+    /// WW-0228: Börsen, an die übergeben (oder dort eingestellt) wurde. Auch sie zum Löschen vorschlagen: Ob die Anzeige
+    /// dort steht, weiß die App nicht, und ein vergessenes Inserat führt zum Doppelverkauf.
+    static func handedOverPlatforms(of item: ClosetItem) -> [ListingPlatform] {
+        let ids = Set(item.listings.filter { $0.status == .handedOver || $0.status == .listed }.map(\.boerse.rawValue))
+        return ListingPlatform.allCases.filter { ids.contains($0.rawValue) }
     }
 
     /// WW-0075: Verkaufs-Plattform umgestellt: die neue fällt aus „noch online“ heraus; die alte kommt wieder hinein,

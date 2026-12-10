@@ -272,6 +272,7 @@ extension BoerseField: Identifiable {
 struct AfterEditCard: View {
     @Bindable var item: ClosetItem
     @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         let rows = AfterEditList.rows(for: item, boersen: BoerseSetup.load().chosen, photos: item.photoFingerprint) { id in
@@ -289,7 +290,16 @@ struct AfterEditCard: View {
                     if !row.detail.isEmpty {
                         Text(row.detail).textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
                     }
-                    if let title = row.actionTitle, row.action != .updateViaBoerse {
+                    // WW-0228: Verkauft, aber bei dieser Börse noch übergeben oder online: dort löschen (Doppelverkauf).
+                    if item.stage.isSold, AfterEditCard.mustDelete(item.stand(on: row.boerse).kind) {
+                        Text(T("after.sold.delete", row.name)).textRole(.bodyStrong).foregroundStyle(Color.openText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("after.sold.deleted")) {
+                            item.recordRemoved(row.boerse, now: .now)
+                            try? context.save()
+                            Announce.say(T("after.sold.deleted.done", row.name))
+                        }
+                    } else if !item.stage.isSold, let title = row.actionTitle, row.action != .updateViaBoerse {
                         NavigationLink {
                             BoerseAssistantView(boerse: Boerse.find(row.boerse), item: item, confirmed: item.confirmedFacts,
                                                 edits: [:], editsOwner: item.id, onlyChanges: row.action == .applyChange)
@@ -307,6 +317,9 @@ struct AfterEditCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
     }
+
+    /// WW-0228: Stände, bei denen nach einem Verkauf woanders noch eine Anzeige stehen kann.
+    static func mustDelete(_ kind: BoerseStand.Kind) -> Bool { kind == .handedOver || kind == .online }
 }
 
 /// „Einnahmen neu“ (Entwurf „Drei Töpfe“, Teil Erlös): Rechnung aus eigenen Angaben, je Börse mit Herkunft, schnellster
