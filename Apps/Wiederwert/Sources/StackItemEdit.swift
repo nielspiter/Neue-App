@@ -16,7 +16,8 @@ enum StackItemEdit {
     static func customTitle(of item: ClosetItem) -> String? {
         guard let analysis = item.analysis else { return nil }
         let stored = trimmed(item.title)
-        return stored.isEmpty || stored == Selling.safeTitle(analysis) ? nil : stored
+        // WW-0276: auch der frühere Vorschlag mit „funktioniert“ zählt als Vorschlag, nicht als eigener Titel.
+        return stored.isEmpty || Selling.isSuggestedTitle(stored, analysis: analysis) ? nil : stored
     }
 
     /// Titel ändern. Leer oder gleich dem Vorschlag der App heißt: Vorschlag gilt wieder.

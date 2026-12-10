@@ -228,16 +228,17 @@ final class WW0276FunctionSafetyTests: XCTestCase {
         }
     }
 
-    /// Nr. 2b: Eingeschränkte Aussagen sind ehrlich und bleiben, samt Mangel nach „aber“.
+    /// Nr. 2b: Eingeschränkte Aussagen sind ehrlich und bleiben. Nach „aber“ bleibt der Mangel, nur die bloße
+    /// Behauptung davor fällt weg (Nachprüfung 16acf0d71 Nr. 1).
     func testLimitedStatementsStay() throws {
         for honest in ["Funktioniert nur noch auf Stufe 1.", "Funktioniert teilweise.", "Funktioniert eingeschränkt.",
-                       "Only partly works.", "Funktioniert, aber der Timer klemmt."] {
+                       "Only partly works.", "Funktioniert, aber nur mit Netzteil."] {
             XCTAssertFalse(Selling.claimsFunction(honest), honest)
         }
         let toaster = try item(category: "Toaster", title: "Toaster",
                                description: "Toaster in Weiß. Funktioniert, aber der Timer klemmt. Läuft einwandfrei. Privatverkauf.")
         let listing = text(toaster).text
-        XCTAssertTrue(listing.contains("Funktioniert, aber der Timer klemmt."), listing)
+        XCTAssertTrue(listing.contains("Toaster in Weiß. Der Timer klemmt. Privatverkauf."), listing)
         XCTAssertFalse(listing.contains("Läuft einwandfrei"), listing)
         XCTAssertTrue(listing.contains(untested), listing)
     }
@@ -273,19 +274,27 @@ final class WW0276FunctionSafetyTests: XCTestCase {
         func value(_ bundle: Bundle, _ key: String) -> String { bundle.localizedString(forKey: key, value: "?", table: nil) }
         XCTAssertEqual(value(de, "listing.f.functionUntested"), "Funktion nicht geprüft")
         XCTAssertEqual(value(en, "listing.f.functionUntested"), "Function not tested")
+        // WW-0276 (d): schlicht und sachlich, kein Rat, keine Pflicht, kein Versprechen, keine Norm-Anweisung.
+        XCTAssertEqual(value(de, "listing.f.safety.childSeat"),
+                       "Unfallfreiheit kann ich nicht bestätigen. Prüfzeichen und Herstelldatum stehen am Sitz.")
+        XCTAssertEqual(value(de, "listing.f.safety.helmet"),
+                       "Ob der Helm nie einen Sturz hatte, kann ich nicht bestätigen. Prüfzeichen und Herstelldatum stehen im Helm.")
+        XCTAssertEqual(value(en, "listing.f.safety.childSeat"),
+                       "I cannot confirm that the seat has never been in an accident. The approval label and production date are on the seat.")
+        XCTAssertEqual(value(en, "listing.f.safety.helmet"),
+                       "I cannot confirm that the helmet has never had a fall. The safety label and production date are inside the helmet.")
+        let advice = ["muss", "pflicht", "garant", "sollte", "bitte", "sicherheitshinweis", "vorschrift", "must", "required",
+                      "should", "guarant", "please", "safety note", "ece r", "en 10", "r129", "r44"]
         for key in ["listing.f.safety.childSeat", "listing.f.safety.helmet"] {
-            let german = value(de, key)
-            let english = value(en, key)
-            XCTAssertTrue(german.hasPrefix("Sicherheitshinweis:"), german)
-            XCTAssertTrue(english.hasPrefix("Safety note:"), english)
-            // Kein Versprechen: weder „garantiert“ noch „guarantee“, keine Behauptung, dass es funktioniert.
-            XCTAssertFalse(german.lowercased().contains("garant"), german)
-            XCTAssertFalse(english.lowercased().contains("guarant"), english)
-            XCTAssertFalse(Selling.claimsFunction(german), german)
-            XCTAssertFalse(Selling.claimsFunction(english), english)
+            for line in [value(de, key), value(en, key)] {
+                for word in advice { XCTAssertFalse(line.lowercased().contains(word), line + " / " + word) }
+                XCTAssertFalse(Selling.claimsFunction(line), line)
+            }
         }
-        XCTAssertTrue(value(de, "listing.f.safety.childSeat").contains("R129"))
-        XCTAssertTrue(value(en, "listing.f.safety.helmet").contains("EN 1078"))
+        XCTAssertTrue(value(de, "check.function.removed").hasPrefix("Aus dem Vorschlag entfernt: %@."))
+        XCTAssertTrue(value(en, "check.function.removed").hasPrefix("Removed from the suggestion: %@."))
+        XCTAssertEqual(value(de, "check.function.quote"), "\u{201E}%@\u{201C}")
+        XCTAssertEqual(value(en, "check.function.quote"), "\u{201C}%@\u{201D}")
         // Die Zeile selbst ist keine Behauptung (sonst fiele sie beim Nachprüfen eigener Texte weg).
         XCTAssertFalse(Selling.claimsFunction(value(de, "listing.f.functionUntested")))
         XCTAssertFalse(Selling.claimsFunction(value(en, "listing.f.functionUntested")))
@@ -293,5 +302,138 @@ final class WW0276FunctionSafetyTests: XCTestCase {
             XCTAssertNotEqual(value(de, key), "?", key)
             XCTAssertNotEqual(value(en, key), "?", key)
         }
+    }
+
+    // MARK: WW-0276 Nachprüfung (a): Tabelle DE und EN
+
+    /// Je Satz der KI in der Beschreibung eines Geräts ohne Bestätigung: genau der erwartete Satz (leer = Satz entfällt).
+    /// Regel: Kein Fall nimmt einen Mangel oder eine Einschränkung weg oder dreht die Aussage um; nur bloße Behauptungen
+    /// fallen weg. Unveränderte Fälle bleiben Zeichen für Zeichen.
+    private let claimTable: [(input: String, expected: String)] = [
+        // Deutsch
+        ("Funktioniert.", ""),
+        ("Funktioniert einwandfrei.", ""),
+        ("Funktioniert nicht.", "Funktioniert nicht."),
+        ("Funktioniert nur mit Netzteil.", "Funktioniert nur mit Netzteil."),
+        ("Funktion nicht geprüft.", "Funktion nicht geprüft."),
+        ("Voll funktionsfähig.", ""),
+        ("Funktioniert leider nicht mehr.", "Funktioniert leider nicht mehr."),
+        ("Funktioniert seit gestern nicht mehr.", "Funktioniert seit gestern nicht mehr."),
+        ("Getestet und funktioniert nicht.", "Getestet und funktioniert nicht."),
+        ("Funktioniert, aber nur mit Netzteil.", "Funktioniert, aber nur mit Netzteil."),
+        ("Funktioniert einwandfrei, nur leichte Gebrauchsspuren.", "Nur leichte Gebrauchsspuren."),
+        ("Funktioniert tadellos, aber Gehäuse zerkratzt.", "Gehäuse zerkratzt."),
+        ("Gehäuse zerkratzt, aber funktioniert einwandfrei.", "Gehäuse zerkratzt."),
+        ("Funktioniert, aber der Timer klemmt.", "Der Timer klemmt."),
+        ("Laptop funktioniert, Akku nicht getestet.", "Akku nicht getestet."),
+        // Englisch
+        ("Works.", ""),
+        ("Does not work.", "Does not work."),
+        ("In working condition.", ""),
+        ("Not in working condition.", "Not in working condition."),
+        ("Untested.", "Untested."),
+        ("Fully functional.", ""),
+        ("Works, but only on battery.", "Works, but only on battery."),
+        ("Only used twice, works perfectly.", "Only used twice."),
+        ("Works great, no scratches.", "No scratches."),
+        ("Works great no scratches.", "")
+    ]
+
+    func testClaimTable() throws {
+        for (input, expected) in claimTable {
+            let result = Selling.removingFunctionClaims(fromSentence: input)
+            XCTAssertEqual(result.text, expected, input)
+            XCTAssertEqual(result.removed.isEmpty, expected == input, input)
+            let toaster = try item(category: "Toaster", title: "Toaster", description: "Toaster in Weiß. " + input + " Privatverkauf.")
+            let want = expected.isEmpty ? "Toaster in Weiß. Privatverkauf." : "Toaster in Weiß. " + expected + " Privatverkauf."
+            XCTAssertEqual(Selling.safeDescription(toaster), want, input)
+            // Mit Bestätigung bleibt der Satz der KI ganz.
+            XCTAssertEqual(Selling.safeDescription(toaster, confirmed: [Selling.functionFactID]),
+                           "Toaster in Weiß. " + input + " Privatverkauf.", input)
+            // Kein Gerät: Satz unverändert.
+            let jacket = try item(category: "Regenjacke", title: "Regenjacke", description: "Jacke in Weiß. " + input + " Privatverkauf.")
+            XCTAssertEqual(Selling.safeDescription(jacket), "Jacke in Weiß. " + input + " Privatverkauf.", input)
+        }
+    }
+
+    // MARK: WW-0276 Nachprüfung (b): Eigener Text bleibt unangetastet
+
+    func testOwnTextIsNeverChanged() throws {
+        let toaster = try item(category: "Toaster", title: "Toaster", description: "Toaster. Funktioniert super. Privatverkauf.")
+        let own = "Mein Toaster. Funktioniert einwandfrei, selbst ausprobiert."
+        XCTAssertEqual(Selling.ensuringFunctionSafety(in: own, analysis: toaster, confirmed: []), own)
+        // Eigene Sätze ohne Behauptung bleiben Zeichen für Zeichen; nur die Zeile kommt hinten dazu.
+        let plain = "Mein Toaster,  zwei Schlitze!"
+        XCTAssertEqual(Selling.ensuringFunctionSafety(in: plain, analysis: toaster, confirmed: []), plain + "\n" + untested)
+
+        let ownTitle = "Toaster funktioniert gut"
+        let closet = ClosetItem(analysis: toaster, photo: Data([1, 2, 3]), strategy: .fair)
+        closet.confirmedFacts = ["kind", "condition"]
+        for platform in ListingPlatform.allCases {
+            for on in [true, false] {
+                let payload = try XCTUnwrap(Selling.handoverPayload(
+                    for: closet, platform: platform,
+                    edits: ["\(platform.rawValue).text": own, "\(platform.rawValue).title": ownTitle], editsOwner: closet.id,
+                    shipping: .unset, newSurface: on, signature: ""))
+                XCTAssertEqual(payload.text, own, "\(platform.name) \(on)")
+                XCTAssertEqual(payload.title, ownTitle, "\(platform.name) \(on)")
+            }
+        }
+        // Eigener Titel am Teil (`StackItemEdit`) und als Titel im Entwurf: keine Prüfung auf „funktioniert“.
+        closet.title = ownTitle
+        XCTAssertEqual(StackItemEdit.customTitle(of: closet), ownTitle)
+        XCTAssertEqual(Selling.safeTitle(of: closet), ownTitle)
+        XCTAssertEqual(text(toaster).title, "Toaster")
+        XCTAssertEqual(Selling.listing(toaster, for: .vinted, price: nil, titleOverride: ownTitle, useVariant: false, signature: "").title,
+                       ownTitle)
+        // Der Vorschlag der KI (auch ein früher gespeicherter mit Behauptung) ist kein eigener Titel.
+        let claimed = try item(category: "Toaster", title: "Toaster voll funktionsfähig", description: "")
+        let old = ClosetItem(analysis: claimed, photo: nil, strategy: .fair)
+        XCTAssertEqual(old.title, "Toaster")
+        old.title = "Toaster voll funktionsfähig"
+        XCTAssertNil(StackItemEdit.customTitle(of: old))
+        XCTAssertEqual(Selling.safeTitle(of: old), "Toaster")
+    }
+
+    // MARK: WW-0276 Nachprüfung (c): Entferntes steht sichtbar bei der Angabe „Funktion“
+
+    func testRemovedClaimsAreListed() throws {
+        let toaster = try item(category: "Toaster", title: "Toaster",
+                               description: "Toaster in Weiß. Funktioniert einwandfrei, aber Gehäuse zerkratzt. Funktion nicht geprüft. Privatverkauf.",
+                               hashtags: ["toaster", "funktioniert"], listingTitle: "Toaster voll funktionsfähig")
+        let removed = ["Funktioniert einwandfrei", "voll funktionsfähig", "#funktioniert"]
+        XCTAssertEqual(Selling.removedFunctionClaims(toaster, confirmed: []), removed)
+        XCTAssertEqual(Selling.functionRemovalNote(toaster, confirmed: []),
+                       T("check.function.removed", removed.map { T("check.function.quote", $0) }.joined(separator: ", ")))
+        // Bestätigt: nichts entfernt, kein Hinweis.
+        XCTAssertEqual(Selling.removedFunctionClaims(toaster, confirmed: [Selling.functionFactID]), [])
+        XCTAssertNil(Selling.functionRemovalNote(toaster, confirmed: [Selling.functionFactID]))
+        // Nur ehrliche Sätze: nichts entfernt, kein Hinweis.
+        let honest = try item(category: "Toaster", title: "Toaster", description: "Funktioniert nicht. Funktion nicht geprüft. Untested.",
+                              hashtags: ["toaster", "funktioniertnicht"])
+        XCTAssertEqual(Selling.removedFunctionClaims(honest, confirmed: []), [])
+        XCTAssertNil(Selling.functionRemovalNote(honest, confirmed: []))
+        // Kein Gerät: nie ein Hinweis.
+        let jacket = try item(category: "Regenjacke", title: "Regenjacke", description: "Der Reißverschluss funktioniert einwandfrei.")
+        XCTAssertNil(Selling.functionRemovalNote(jacket, confirmed: []))
+        // Höchstens drei Stellen.
+        let many = try item(category: "Toaster", title: "Toaster",
+                            description: "Funktioniert. Works perfectly. Voll funktionsfähig. In working condition.")
+        XCTAssertEqual(Selling.removedFunctionClaims(many, confirmed: []).count, 3)
+    }
+
+    // MARK: WW-0276 Nachprüfung Nr. 2 und 3: Zubehör und Ausschlusswörter
+
+    func testAccessoryAndBlockerWords() throws {
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Skihelm mit Visier", title: "Skihelm mit Visier", description: "")), [.helmet])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Helmvisier", title: "Helmvisier", description: "")), [])
+        XCTAssertTrue(Selling.isElectrical(try item(category: "Kamera mit Tasche", title: "Kamera mit Tasche", description: "")))
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Kindersitz", title: "Diono Radian R120 Kindersitz", description: "")),
+                       [.childSeat])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Kindersitz", title: "Kindersitz Velours grau", description: "")), [.childSeat])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Motorradhelm", title: "Toyota Racing Motorradhelm", description: "")),
+                       [.helmet])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Kindersitz", title: "Kindersitz fürs Rad", description: "")), [])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Helm", title: "Toy helmet", description: "")), [])
     }
 }

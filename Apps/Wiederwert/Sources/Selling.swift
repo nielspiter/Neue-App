@@ -348,8 +348,10 @@ extension Selling {
         let item = analysis.item
         // Eine Belegregel für jede Ausgabe: Titel, Text und Suchwörter nennen nur belegte oder bestätigte Angaben.
         // WW-0041: Ein vom Verkäufer geänderter Titel des Teils (`StackItemEdit`) ersetzt den Vorschlag, bleibt aber unter der Belegregel.
-        let base = titleOverride.flatMap { clean($0).isEmpty ? nil : $0 } ?? (clean(analysis.listing.title).isEmpty ? item.title : analysis.listing.title)
-        let title = shorten(safeTitle(analysis, title: base, confirmed: confirmed),
+        let ownTitle = titleOverride.flatMap { clean($0).isEmpty ? nil : $0 }
+        let base = ownTitle ?? (clean(analysis.listing.title).isEmpty ? item.title : analysis.listing.title)
+        // WW-0276: Nur der Vorschlag der KI wird auf „funktioniert“ geprüft, nie ein eigener Titel des Verkäufers.
+        let title = shorten(safeTitle(analysis, title: base, confirmed: confirmed, checksFunction: ownTitle == nil),
                             to: platform.titleLimit)
         var lines: [String] = []
         if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", safeKind(analysis, confirmed: confirmed))) }
@@ -1395,11 +1397,14 @@ extension Selling {
 
     /// Titel eines ausgewerteten Teils nach der Belegregel. `title`: ein anderer Ausgangstext (Inserat-Titel, Suchbegriff);
     /// ohne Angabe der Name des Teils. `confirmed`: vom Verkäufer bestätigte Angaben ("material", "brand", "size").
-    static func safeTitle(_ analysis: ResaleAnalysis, title: String? = nil, confirmed: Set<String> = []) -> String {
+    /// `checksFunction`: WW-0276, `false` für einen eigenen Titel des Verkäufers (bleibt ohne Funktions-Prüfung).
+    static func safeTitle(_ analysis: ResaleAnalysis, title: String? = nil, confirmed: Set<String> = [],
+                          checksFunction: Bool = true) -> String {
         let backing = Selling.backing(analysis, confirmed: confirmed)
-        // WW-0276: „voll funktionsfähig“ im Titel nur, wenn der Verkäufer die Funktion eines Geräts bestätigt hat.
+        // WW-0276: „voll funktionsfähig“ im Titel der KI nur, wenn der Verkäufer die Funktion eines Geräts bestätigt hat.
         let source = title ?? analysis.item.title
-        let checked = needsFunctionNote(analysis, confirmed: confirmed) ? removingFunctionClaims(fromTitle: source) : source
+        let checked = checksFunction && needsFunctionNote(analysis, confirmed: confirmed)
+            ? removingFunctionClaims(fromTitle: source) : source
         return safeTitle(checked, brand: analysis.item.brand, size: analysis.item.size, backing: backing,
                          protected: protectedWords(analysis, backing: backing, confirmed: confirmed),
                          fallback: safeKind(analysis, confirmed: confirmed))
@@ -1412,8 +1417,10 @@ extension Selling {
             return safeTitle(item.title, backing: FactBacking(materials: [], brand: true, size: true))
         }
         let stored = clean(item.title)
-        let base = stored.isEmpty || stored == safeTitle(analysis) ? analysis.item.title : stored
-        return safeTitle(analysis, title: base, confirmed: item.confirmedFacts)
+        // WW-0276: Ein eigener Titel des Verkäufers wird nie auf „funktioniert“ geprüft, nur der Vorschlag.
+        let suggested = stored.isEmpty || isSuggestedTitle(stored, analysis: analysis)
+        let base = suggested ? analysis.item.title : stored
+        return safeTitle(analysis, title: base, confirmed: item.confirmedFacts, checksFunction: suggested)
     }
 
     /// Art des Teils ohne unbelegtes Material („Lederschuhe“ → „Schuhe“); ohne Art der gesäuberte Name.
@@ -1445,11 +1452,14 @@ extension Selling {
         text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: .bySentences) { sentence, _, _, _ in
             if let sentence { sentences.append(sentence) }
         }
+        // WW-0276: „funktioniert“ bei einem Gerät nur mit Bestätigung des Verkäufers. Es entfällt nur der behauptende
+        // Satzteil; Mängel, Verneinungen und Einschränkungen im selben Satz bleiben. Ohne Gerät bleibt jeder Satz, wie er ist.
+        let checksFunction = needsFunctionNote(analysis, confirmed: confirmed)
         let kept = sentences.compactMap { sentence -> String? in
             if !backing.brand, brand.count >= 2, removing(brand, from: sentence) != sentence { return nil }
-            // WW-0276: „funktioniert“ bei einem Gerät nur mit Bestätigung des Verkäufers.
-            if dropsFunctionClaim(sentence, analysis: analysis, confirmed: confirmed) { return nil }
-            let scrubbed = scrubMaterial(sentence, backed: backing.materials, protected: protected)
+            let checked = checksFunction ? removingFunctionClaims(fromSentence: sentence).text : sentence
+            if checked.isEmpty { return nil }
+            let scrubbed = scrubMaterial(checked, backed: backing.materials, protected: protected)
             return scrubbed.dropped ? nil : capitalizedFirst(scrubbed.text)
         }
         return kept.filter { !$0.isEmpty }.joined(separator: " ")

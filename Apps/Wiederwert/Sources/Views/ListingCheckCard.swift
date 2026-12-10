@@ -362,6 +362,10 @@ struct FactsCheckSection: View {
 
     private func toggleRow(_ fact: CheckedFact) -> some View {
         let isOn = confirmed.contains(fact.id)
+        // WW-0276: Was aus dem Vorschlag entfernt wurde, steht sichtbar bei der Angabe „Funktion“ (nur unbestätigt).
+        let removalNote: String? = fact.id == Selling.functionFactID && !isOn
+            ? Selling.functionRemovalNote(analysis, confirmed: confirmed) : nil
+        let spokenNote: String = removalNote.map { ". " + $0 } ?? ""
         return Button {
             Haptics.tick()
             if isOn { confirmed.remove(fact.id) } else { confirmed.insert(fact.id) }
@@ -384,6 +388,11 @@ struct FactsCheckSection: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if let note = removalNote {
+                        Text(note).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -391,7 +400,8 @@ struct FactsCheckSection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(fact.label + ": " + fact.value)
+        // WW-0276: der Hinweis „Aus dem Vorschlag entfernt“ auch im Vorlesetext.
+        .accessibilityLabel(fact.label + ": " + fact.value + spokenNote)
         .accessibilityValue(isOn ? T("check.ok") : T("check.tap"))
     }
 }

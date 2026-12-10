@@ -37,6 +37,13 @@ struct AllCheckSheet: View {
                                     if fact.isUnsure {
                                         Text(T("allcheck.unsure")).textRole(.note).foregroundStyle(Color.openText)
                                     }
+                                    // WW-0276: Was aus dem Vorschlag entfernt wurde, steht sichtbar bei der Angabe „Funktion“.
+                                    if fact.id == Selling.functionFactID, let analysis = item.analysis,
+                                       let note = Selling.functionRemovalNote(analysis, confirmed: item.confirmedFacts) {
+                                        Text(note).textRole(.note).foregroundStyle(Color.quietText)
+                                            .multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
                             .frame(minHeight: PremiumMetrics.tapTarget)
