@@ -5605,3 +5605,7 @@
 "gp333.profile.rank5" = "Nur zwei Gruppen";
 "gp333.section.plan" = "Du und dein Plan";
 "gp333.section.data" = "Daten und Hilfe";
+"gp343.range.targetAbove" = "Dein Tagesziel liegt über dem Sollbereich.";
+"gp343.sync.title" = "Tagesziel an deinen Sollbereich angepasst";
+"gp343.sync.text" = "Dein Tagesziel liegt jetzt in deinem Sollbereich, und dein Tempo passt dazu. Beides kannst du jederzeit im Profil ändern.";
+"gp343.sync.ok" = "Verstanden";

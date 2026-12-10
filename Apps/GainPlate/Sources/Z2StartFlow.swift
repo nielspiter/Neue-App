@@ -80,29 +80,40 @@ enum Z2StartPace {
     }
 
     /// Bereich des Schiebers: der vorhandene Bereich; beim Abnehmen zusätzlich G-A3 nach Größe und Gewicht.
-    static func range(plan: GainPlan) -> ClosedRange<Double> {
-        let base: ClosedRange<Double> = GoalLimits.paceRange(plan: plan)
+    /// GP-0343 (H3): `targetRange` = Sollbereich (nur mit Schalter): dann nur Tempi, deren Tagesziel im Bereich bleibt.
+    static func range(plan: GainPlan, targetRange: Z2TargetRange.Range? = nil) -> ClosedRange<Double> {
+        let base: ClosedRange<Double> = Z2TargetRange.paceRange(plan: plan, within: targetRange)
         guard plan.isLosing else { return base }
         let cap: Double = min(base.upperBound, LoseRules.maxPace(weight: plan.startWeight, heightCm: plan.heightCm))
         return base.lowerBound...max(cap, base.lowerBound)
     }
 
+    /// Sollbereich für die Tempo-Seite (`nil` ohne Schalter). Ohne Wiegung: Rechen-Gewicht oder Startgewicht.
+    static func targetRange(plan: GainPlan, defaults: UserDefaults = .standard) -> Z2TargetRange.Range? {
+        guard Z2TargetRange.isOn(defaults: defaults) else { return nil }
+        return Z2TargetRange.current(plan: plan, latest: nil,
+                                     protection: GateState.current(plan: plan, defaults: defaults).protection,
+                                     defaults: defaults)
+    }
+
     /// Startwert des Schiebers: das Tempo des Plans, im Bereich.
-    static func initialPace(plan: GainPlan) -> Double {
-        GoalLimits.clamp(plan.weeklyGainKg, to: range(plan: plan))
+    static func initialPace(plan: GainPlan, targetRange: Z2TargetRange.Range? = nil) -> Double {
+        GoalLimits.clamp(plan.weeklyGainKg, to: range(plan: plan, targetRange: targetRange))
     }
 
     /// Vorschau mit der vorhandenen Rechnung (Zielgewicht bleibt, aktuelles Gewicht = Startgewicht).
-    static func preview(plan: GainPlan, pace: Double, now: Date = .now) -> GoalChange.Preview {
+    static func preview(plan: GainPlan, pace: Double, now: Date = .now,
+                        targetRange: Z2TargetRange.Range? = nil) -> GoalChange.Preview {
         GoalChange.preview(plan: plan, targetWeight: plan.targetWeight,
-                           pace: GoalLimits.clamp(pace, to: range(plan: plan)),
-                           currentKg: plan.startWeight, now: now)
+                           pace: GoalLimits.clamp(pace, to: range(plan: plan, targetRange: targetRange)),
+                           currentKg: plan.startWeight, now: now, targetRange: targetRange)
     }
 
     /// Plan mit dem gewählten Tempo (ohne Neustart; Schutzprüfung in `GoalChange.apply`).
-    static func apply(plan: GainPlan, pace: Double, now: Date = .now) -> GainPlan {
-        GoalChange.apply(preview(plan: plan, pace: pace, now: now), to: plan, currentKg: plan.startWeight,
-                         restart: false, now: now)
+    static func apply(plan: GainPlan, pace: Double, now: Date = .now,
+                      targetRange: Z2TargetRange.Range? = nil) -> GainPlan {
+        GoalChange.apply(preview(plan: plan, pace: pace, now: now, targetRange: targetRange), to: plan,
+                         currentKg: plan.startWeight, restart: false, now: now)
     }
 
     /// Wochen bis zum Ziel als Text („1 Woche“, „12 Wochen“); `nil` ohne sinnvolle Rechnung.

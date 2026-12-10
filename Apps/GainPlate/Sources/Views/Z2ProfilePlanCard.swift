@@ -160,7 +160,8 @@ struct Z2ProfilePlanCardView: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var range: Z2TargetRange.Range? {
-        Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: protection)
+        // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht.
+        Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first), protection: protection)
     }
 
     var body: some View {
@@ -168,9 +169,8 @@ struct Z2ProfilePlanCardView: View {
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T("gp304.title")).font(.headline).foregroundColor(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
-                if Z2TargetRange.reminderOn(),
-                   Z2TargetRange.needsRecalculation(latestKg: weights.first?.kg,
-                                                    referenceKg: Z2TargetRange.referenceKg(plan: planStore.plan)) {
+                // GP-0343 (H2): nur eine Wiegung nach der letzten Neu-Berechnung zählt.
+                if Z2TargetRange.reminderDue(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first)) {
                     Label(T("gp305.reminder"), systemImage: "arrow.clockwise")
                         .font(.footnote)
                         .foregroundColor(style.primaryText.color)

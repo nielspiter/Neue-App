@@ -203,7 +203,13 @@ enum Z2Recalculate {
         if let reason = preview.notice { SafetyNotice.save(reason) }
         defaults.set(now.timeIntervalSince1970, forKey: WeeklyCheck.storageKey)
         // GP-0305: Bezug für die 3-%-Erinnerung ist das Gewicht dieser Rechnung (keine Wiegung).
-        if let kg = preview.answers.double("weight"), kg > 0 { defaults.set(kg, forKey: Z2TargetRange.referenceKgKey) }
+        // GP-0343 (H2): mit Datum, damit der Bereich überall das neuere von Wiegung und Rechen-Gewicht nimmt.
+        if let kg = preview.answers.double("weight"), kg > 0 {
+            defaults.set(kg, forKey: Z2TargetRange.referenceKgKey)
+            defaults.set(now.timeIntervalSince1970, forKey: Z2TargetRange.referenceDateKey)
+        }
+        // GP-0343 (H4): ein neu berechnetes Ziel ist keine Schutz-Bremse mehr.
+        Z2TargetRange.clearBrake(defaults: defaults)
         if let range = preview.range {
             Z2RangeHistory.record(range, since: now, previous: oldRange, defaults: defaults)
         }

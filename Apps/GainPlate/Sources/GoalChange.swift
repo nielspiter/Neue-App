@@ -88,15 +88,18 @@ enum GoalChange {
         ((new - old) * WeeklyCheck.kcalPerKg / 7 / 10).rounded() * 10
     }
 
+    /// `targetRange`: mit Sollbereich (GP-0343, H3) nur Tempi, deren Tagesziel im Bereich bleibt; `nil` = wie bisher.
     static func preview(plan: GainPlan, targetWeight: Double, pace: Double, currentKg: Double,
-                        now: Date = .now, calendar: Calendar = .current) -> Preview {
+                        now: Date = .now, calendar: Calendar = .current,
+                        targetRange: Z2TargetRange.Range? = nil) -> Preview {
         // Paket P9 (G-A12): Bereich nach der zentralen Prüfung (nie unter BMI 18,5, im Schutzfall nie unter dem Gewicht).
         let targets = GoalLimits.guardedTargetRange(plan: plan, currentKg: currentKg)
         let target = GoalLimits.clamp(targetWeight, to: targets)
         let guardReason: SafetyNotice.Reason? = TargetWeightGuard.check(
             targetWeight, heightCm: plan.heightCm, currentKg: currentKg, protected: Protection(plan: plan).isActive).reason
         let steppedPace = (pace / GoalLimits.paceStep).rounded() * GoalLimits.paceStep
-        let newPace = GoalLimits.clamp((steppedPace * 100).rounded() / 100, to: GoalLimits.paceRange(plan: plan))
+        let newPace = GoalLimits.clamp((steppedPace * 100).rounded() / 100,
+                                       to: Z2TargetRange.paceRange(plan: plan, within: targetRange))
         var delta = 0.0
         // Beim Halten (G-29) und beim Definieren bleibt das kcal-Ziel; das neue Tempo gilt ab der Rückkehr zum Aufbau.
         if Protection.goalChangeAdjustsKcal(plan: plan), plan.style != .manual,

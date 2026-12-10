@@ -5605,3 +5605,7 @@
 "gp333.profile.rank5" = "Only two groups";
 "gp333.section.plan" = "You and your plan";
 "gp333.section.data" = "Data and help";
+"gp343.range.targetAbove" = "Your daily target is above your target range.";
+"gp343.sync.title" = "Daily target matched to your target range";
+"gp343.sync.text" = "Your daily target now sits within your target range, and your pace matches it. You can change both in your profile at any time.";
+"gp343.sync.ok" = "Got it";

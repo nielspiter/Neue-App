@@ -71,6 +71,9 @@ struct Z2GoalRangeSummaryCard: View {
 struct Z2KcalBandWeekCard: View {
     let week: [NewProgressSummary.DayBar]
     let range: Z2TargetRange.Range
+    /// GP-0343 (H5): Wertung je Tag aus `Z2ProgressBoard.ratedWeek` (laufender Tag neutral, unvollständige Tage ohne
+    /// Wertung, alte Tage mit dem damaligen Bereich). `nil` = wie bisher.
+    var rated: Z2ProgressBoard.RatedWeek? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var scaleMax: Double { max(range.high * 1.25, week.map(\.eaten).max() ?? 0, 1) }
@@ -79,17 +82,21 @@ struct Z2KcalBandWeekCard: View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp295.kcal.title")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(Array(week.enumerated()), id: \.offset) { _, day in
-                row(day)
+            ForEach(Array(week.enumerated()), id: \.offset) { index, day in
+                row(day, position: position(index, day))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
     }
 
-    private func row(_ day: NewProgressSummary.DayBar) -> some View {
+    private func position(_ index: Int, _ day: NewProgressSummary.DayBar) -> Z2TargetRange.Position? {
+        if let rated, rated.days.indices.contains(index) { return rated.days[index].position }
+        return day.hasEntries ? Z2TargetRange.position(eaten: day.eaten, in: range) : nil
+    }
+
+    private func row(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
         let name: String = day.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(day.date)
-        let position: Z2TargetRange.Position? = day.hasEntries ? Z2TargetRange.position(eaten: day.eaten, in: range) : nil
         return HStack(spacing: style.spacing.s) {
             Text(name)
                 .font(.caption.weight(day.isToday ? .bold : .regular))
@@ -116,7 +123,8 @@ struct Z2KcalBandWeekCard: View {
             .frame(maxWidth: .infinity)
             .layoutPriority(2)
             // GP-0313: Zeichen neben der Zahl (−/✓/+), nicht nur Farbe.
-            Text(day.hasEntries ? Z2Balance.energy(day.eaten) + " " + Z2Signs.sign(position) : "–")
+            Text(day.hasEntries ? (Z2Balance.energy(day.eaten) + " " + Z2Signs.sign(position))
+                                    .trimmingCharacters(in: .whitespaces) : "–")
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -133,7 +141,9 @@ struct Z2KcalBandWeekCard: View {
         switch position {
         case .inside: return style.balanceGood.color
         case .above: return style.destructiveText.color
-        case .below, .none: return style.kcalAccent.color
+        case .below: return style.kcalAccent.color
+        // GP-0343 (H5): nicht gewertet (laufender Tag, unvollständig): neutral, wie „unterwegs“ auf „Heute“.
+        case .none: return style.secondaryText.color
         }
     }
 

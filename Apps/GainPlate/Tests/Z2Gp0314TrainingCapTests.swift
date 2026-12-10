@@ -26,9 +26,12 @@ final class Z2Gp0314TrainingCapTests: XCTestCase {
 
     func testRaisedForSafetyIsNeutral() {
         let range = Z2TargetRange.Range(goal: .hold, need: 2_400, low: 2_200, high: 2_600, raisedByFloor: false)
-        XCTAssertTrue(Z2TargetRange.raisedForSafety(eaten: 2_700, target: 2_800, in: range))
-        XCTAssertFalse(Z2TargetRange.raisedForSafety(eaten: 2_900, target: 2_800, in: range), "über dem Schutz-Ziel")
-        XCTAssertFalse(Z2TargetRange.raisedForSafety(eaten: 2_700, target: 2_500, in: range), "Ziel im Bereich")
-        XCTAssertFalse(Z2TargetRange.raisedForSafety(eaten: 2_400, target: 2_800, in: range), "im Bereich")
+        XCTAssertTrue(Z2TargetRange.raisedForSafety(eaten: 2_700, target: 2_800, in: range, braked: true))
+        XCTAssertFalse(Z2TargetRange.raisedForSafety(eaten: 2_900, target: 2_800, in: range, braked: true), "über dem Schutz-Ziel")
+        XCTAssertFalse(Z2TargetRange.raisedForSafety(eaten: 2_700, target: 2_500, in: range, braked: true), "Ziel im Bereich")
+        XCTAssertFalse(Z2TargetRange.raisedForSafety(eaten: 2_400, target: 2_800, in: range, braked: true), "im Bereich")
+        // GP-0343 (H4): ohne echte Bremse nie „zum Schutz“, aber weiterhin kein Tadel.
+        XCTAssertFalse(Z2TargetRange.raisedForSafety(eaten: 2_700, target: 2_800, in: range, braked: false))
+        XCTAssertTrue(Z2TargetRange.targetAbove(eaten: 2_700, target: 2_800, in: range))
     }
 }

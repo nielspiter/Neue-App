@@ -15,6 +15,8 @@ struct Z2RangeCard: View {
     /// GP-0314: Tagesziel des Plans. Liegt es zum Schutz über dem Bereich (Schutz-Bremse) und bleibt der Tag darunter,
     /// heißt „darüber“ hier kein Tadel, sondern ein ruhiger Hinweis.
     var targetKcal: Double? = nil
+    /// GP-0343 (H4): Das Ziel hat wirklich die Schutz-Bremse angehoben (`Z2TargetRange.brakeRaised`). Nur dann „zum Schutz“.
+    var targetBraked: Bool = false
     /// GP-0321 (Vorschau „Startseite Platz 1“): Kapsel „Noch x“ im Kopf der Karte.
     var showsCapsule: Bool = false
     var onOpenDay: (() -> Void)? = nil
@@ -111,9 +113,14 @@ struct Z2RangeCard: View {
     /// Unter dem Bereich an einem laufenden Tag: neutral „unterwegs“ statt Wertung.
     private var onTheWay: Bool { isRunningDay && position == .below }
 
-    /// GP-0314: über dem Bereich, aber im angehobenen Schutz-Ziel.
+    /// GP-0314: über dem Bereich, aber im angehobenen Schutz-Ziel (GP-0343: nur bei echter Bremse).
     private var raisedForSafety: Bool {
-        Z2TargetRange.raisedForSafety(eaten: eaten, target: targetKcal, in: range)
+        Z2TargetRange.raisedForSafety(eaten: eaten, target: targetKcal, in: range, braked: targetBraked)
+    }
+
+    /// GP-0343 (H4): über dem Bereich, aber im Tagesziel, das aus einem anderen Grund darüber liegt: neutral, ohne Schild.
+    private var targetAbove: Bool {
+        Z2TargetRange.targetAbove(eaten: eaten, target: targetKcal, in: range)
     }
 
     private var statusText: String {
@@ -121,6 +128,7 @@ struct Z2RangeCard: View {
             return Z2Units.relabel(T("gp301.range.onTheWay", number(toGo.low), number(toGo.high)))
         }
         if raisedForSafety { return T("gp314.range.raised") }
+        if targetAbove { return T("gp343.range.targetAbove") }
         switch position {
         case .below: return Z2Units.relabel(T("gp300.range.below", number(range.low - eaten)))
         case .inside: return T("gp300.range.inside")
@@ -131,6 +139,7 @@ struct Z2RangeCard: View {
     private var statusSymbol: String {
         if onTheWay { return "figure.walk" }
         if raisedForSafety { return "shield" }
+        if targetAbove { return "info.circle" }
         switch position {
         case .below: return "arrow.down.right"
         case .inside: return "checkmark"
@@ -139,7 +148,7 @@ struct Z2RangeCard: View {
     }
 
     private var statusColor: Color {
-        if onTheWay || raisedForSafety { return style.secondaryText.color }
+        if onTheWay || targetAbove { return style.secondaryText.color }
         switch position {
         case .below: return style.kcalAccent.color
         case .inside: return style.balanceGood.color
@@ -240,6 +249,30 @@ struct Z2RangeIntroCard: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("gp309.intro.ok"), action: onDismiss)
+                .buttonStyle(SurfaceSecondaryButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+}
+
+/// GP-0343 (H3): ruhige, einmalige Meldung, wenn das Tagesziel in den Sollbereich gerückt wurde (Tempo passt dazu).
+/// Kein Druck, kein Lob; bleibt, bis „Verstanden“ getippt ist (Schlüssel `Z2TargetRange.syncNoteKey`).
+struct Z2RangeSyncNoteCard: View {
+    var onDismiss: () -> Void
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Label(T("gp343.sync.title"), systemImage: "info.circle")
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("gp343.sync.text"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("gp343.sync.ok"), action: onDismiss)
                 .buttonStyle(SurfaceSecondaryButtonStyle())
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -82,6 +82,7 @@ enum WeeklyDigest {
     /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen ebenfalls nicht.
     static func summary(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, from: Date, to: Date,
                         incompleteDays: Set<String> = [], range: Z2TargetRange.Range? = nil,
+                        history: [Z2RangeHistory.Entry] = [],
                         calendar: Calendar = .current) -> Summary {
         let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
         let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
@@ -95,7 +96,11 @@ enum WeeklyDigest {
         for (day, list) in byDay {
             let total: Double = list.totals.kcal
             kcal += total
-            if let range, Z2TargetRange.position(eaten: total, in: range) == .inside { inRange += 1 }
+            // GP-0343 (H5): Tage vor einer Neu-Berechnung mit dem Bereich, der damals galt (wie Kalender und Fortschritt).
+            if let range, Z2TargetRange.position(eaten: total, in: Z2ProgressBoard.dayRange(day, current: range, history: history,
+                                                                                            calendar: calendar)) == .inside {
+                inRange += 1
+            }
             estimates = estimates || list.hasEstimates
             guard let plan else { continue }
             let target: Double = plan.kcalTarget(on: day, calendar: calendar)
@@ -150,11 +155,13 @@ enum WeeklyDigest {
         let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load(defaults: defaults))
         let state: GateState = GateState.current(plan: plan, defaults: defaults, now: now)
         // GP-0309: mit Sollbereich zählt der Bericht Tage im Bereich (dieselbe Quelle wie „Heute“).
-        let latestKg: Double? = weights.max(by: { $0.date < $1.date })?.kg
+        // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht.
+        let latest: (kg: Double, date: Date)? = weights.max(by: { $0.date < $1.date }).map { (kg: $0.kg, date: $0.date) }
         let target: Z2TargetRange.Range? = Z2TargetRange.isOn(defaults: defaults)
-            ? Z2TargetRange.current(plan: plan, latestKg: latestKg, protection: state.protection, defaults: defaults) : nil
+            ? Z2TargetRange.current(plan: plan, latest: latest, protection: state.protection, defaults: defaults) : nil
         let s: Summary = summary(meals: meals, weights: weights, plan: plan, from: range.from, to: range.to,
-                                 incompleteDays: incomplete, range: target)
+                                 incompleteDays: incomplete, range: target,
+                                 history: Z2RangeHistory.load(defaults: defaults))
         let text: String = body(s, state: state)
         let title: String = T("p5.report.title")
         Task {

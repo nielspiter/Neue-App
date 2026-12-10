@@ -46,6 +46,8 @@ struct NewTodayView: View {
     @AppStorage(Z2RangeIntro.seenKey) private var rangeIntroSeen = false
     /// GP-0312: Tagesziel einmal in den Sollbereich rücken (nur geführter Aufbau, nie im Schutzfall).
     @AppStorage(Z2TargetRange.syncedKey) private var rangeTargetSynced = false
+    /// GP-0343 (H3): Meldung nach der Angleichung, bis sie bestätigt ist.
+    @AppStorage(Z2TargetRange.syncNoteKey) private var rangeSyncNote = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -271,7 +273,9 @@ struct NewTodayView: View {
         guard Z2TargetRange.isOn() else { return nil }
         // GP-0302: ein Tag vor der letzten Neu-Berechnung behält den Bereich, der damals galt.
         if let past = Z2RangeHistory.pastRange(on: day, in: Z2RangeHistory.load()) { return past }
-        return Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: gate.protection)
+        // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht („Ziel neu berechnen“).
+        return Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first),
+                                     protection: gate.protection)
     }
 
     @ViewBuilder private var balanceCard: some View {
@@ -281,9 +285,15 @@ struct NewTodayView: View {
                 if !rangeIntroSeen {
                     Z2RangeIntroCard { Z2Motion.change { rangeIntroSeen = true } }
                 }
+                // GP-0343 (H3): einmalige, ruhige Meldung, wenn das Tagesziel in den Bereich gerückt wurde.
+                if rangeSyncNote {
+                    Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
+                }
                 Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
                             isRunningDay: isToday && Z2TargetRange.neutralToday(),
-                            targetKcal: summary.targets.kcal, showsCapsule: previewHome) { showsDaySheet = true }
+                            targetKcal: summary.targets.kcal,
+                            targetBraked: Z2TargetRange.brakeRaised(plan: planStore.plan),
+                            showsCapsule: previewHome) { showsDaySheet = true }
                 if previewHome {
                     Button {
                         showsGoalRange = true
@@ -309,6 +319,8 @@ struct NewTodayView: View {
         guard let next = Z2TargetRange.synced(plan: plan, range: range, protection: gate.protection) else { return }
         planStore.pendingReason = .kcal
         planStore.plan = next
+        // GP-0343 (H3): nie still; Tempo ist in `synced` schon passend gesetzt.
+        rangeSyncNote = true
     }
 
     private var balanceOnlyCard: some View {

@@ -33,7 +33,8 @@ struct Z2MealsTabView: View {
     private var room: Double? {
         guard showsNumbers, let plan = planStore.plan else { return nil }
         let range: Z2TargetRange.Range? = Z2TargetRange.isOn()
-            ? Z2TargetRange.current(plan: plan, latestKg: weights.first?.kg, protection: gate.protection) : nil
+            ? Z2TargetRange.current(plan: plan, latest: Z2TargetRange.weighing(weights.first), protection: gate.protection)
+            : nil
         return Z2MealsTab.room(eatenToday: eatenToday,
                                top: Z2MealsTab.dayTop(range: range, planTarget: plan.kcalTarget(on: .now)))
     }

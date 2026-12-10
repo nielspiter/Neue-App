@@ -97,11 +97,22 @@ struct GoalEditorView: View {
         WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }).last?.kg ?? plan.startWeight
     }
 
+    /// GP-0343 (H3): Sollbereich wie auf „Heute“ (nur mit Schalter), sonst `nil`.
+    private func rangeForPace(_ plan: GainPlan) -> Z2TargetRange.Range? {
+        guard Z2TargetRange.isOn() else { return nil }
+        return Z2TargetRange.current(plan: plan, latest: Z2TargetRange.weighing(weights.last),
+                                     protection: GateState.current(plan: plan).protection)
+    }
+
     var body: some View {
         ScrollView {
             if let plan = planStore.plan {
                 let current = currentKg(plan)
-                let preview = GoalChange.preview(plan: plan, targetWeight: target, pace: pace, currentKg: current)
+                // GP-0343 (H3): mit Sollbereich nur Tempi, deren Tagesziel im Bereich bleibt.
+                let kcalRange = rangeForPace(plan)
+                let paceLimits = Z2TargetRange.paceRange(plan: plan, within: kcalRange)
+                let preview = GoalChange.preview(plan: plan, targetWeight: target, pace: pace, currentKg: current,
+                                                 targetRange: kcalRange)
                 let locked: Bool = !ProtectionGate.mayTrigger(.changeGoal, GateState(goalLocked: plan.isGoalLocked))
                 VStack(alignment: .leading, spacing: 16) {
                     PurposeHeader(text: T("gx.goal.purpose"))
@@ -123,9 +134,9 @@ struct GoalEditorView: View {
                         targetCard(plan, current: current, preview: preview)
                         if z2Pace {
                             Z2PaceCard(plan: plan, preview: preview, currentKg: current,
-                                       value: Binding(get: { preview.pace }, set: { pace = $0 }))
+                                       value: Binding(get: { preview.pace }, set: { pace = $0 }), paceLimits: paceLimits)
                         } else {
-                            paceCard(plan, preview: preview)
+                            paceCard(plan, preview: preview, limits: paceLimits)
                         }
                         resultCard(plan, preview: preview,
                                    showsEta: Z2Pace.showsEta(z2Pace: z2Pace, stage2: SurfaceStyle.isStage2(), plan: plan))
@@ -225,8 +236,8 @@ struct GoalEditorView: View {
         }
     }
 
-    private func paceCard(_ plan: GainPlan, preview: GoalChange.Preview) -> some View {
-        let range = GoalLimits.paceRange(plan: plan)
+    private func paceCard(_ plan: GainPlan, preview: GoalChange.Preview, limits: ClosedRange<Double>) -> some View {
+        let range = Z2TargetRange.sliderRange(limits, plan: plan)
         let recommended = GoalLimits.recommendedPace(plan: plan)
         let value = preview.pace.formatted(.number.precision(.fractionLength(2)))
         return Card(padding: GPSpace.outer) {
@@ -239,6 +250,7 @@ struct GoalEditorView: View {
                     Text(T("gx.goal.pace.unit")).font(.title3).foregroundStyle(.secondary)
                 }
                 PaceTrack(value: Binding(get: { preview.pace }, set: { pace = $0 }), range: range, recommended: recommended)
+                    .disabled(!Z2TargetRange.sliderMovable(limits))
                 Text(T("gx.goal.pace.recommended",
                        recommended.lowerBound.formatted(.number.precision(.fractionLength(2))),
                        recommended.upperBound.formatted(.number.precision(.fractionLength(2)))))

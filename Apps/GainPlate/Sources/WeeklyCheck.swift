@@ -138,9 +138,12 @@ struct WeeklyCheck: Equatable {
         let floor = KcalFloor.kcal(plan: plan, currentKg: last.kg)
         var target = max(plan.kcalTarget + delta, floor)
         // GP-0343 (Paket D, auch ohne Sollbereich): Zunehmen nie unter den Bedarf, Halten höchstens 200 kcal darunter.
-        target = Z2TargetRange.weeklyLimited(target, plan: plan, currentKg: last.kg)
+        // GP-0343 (H2): Gewicht wie überall beim Bereich: das neuere von letzter Wiegung und Rechen-Gewicht.
+        let latest: (kg: Double, date: Date) = (kg: last.kg, date: last.date)
+        let rangeKg: Double = Z2TargetRange.effectiveKg(plan: plan, latest: latest)
+        target = Z2TargetRange.weeklyLimited(target, plan: plan, currentKg: rangeKg)
         // GP-0312: mit Sollbereich bleibt der Vorschlag im Bereich (die Bremse darf darüber).
-        if rangeOn, let range = Z2TargetRange.current(plan: plan, latestKg: last.kg, protection: false) {
+        if rangeOn, let range = Z2TargetRange.current(plan: plan, latestKg: rangeKg, protection: false) {
             target = Z2TargetRange.clampedTarget(target, in: range, braking: braking)
         }
         delta = target - plan.kcalTarget

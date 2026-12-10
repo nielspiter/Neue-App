@@ -929,7 +929,11 @@ struct WeeklyCheckCard: View {
                 Button(T("weekly.apply")) {
                     if let plan = planStore.plan {
                         planStore.pendingReason = .weeklyCheck
-                        planStore.plan = check.applied(to: plan)
+                        let next: GainPlan = check.applied(to: plan)
+                        planStore.plan = next
+                        // GP-0343 (H4): merken, ob dieses Ziel zum Schutz angehoben wurde (Satz auf „Heute“).
+                        Z2TargetRange.noteWeeklyResult(braking: check.fallingBrake || check.fastLoss,
+                                                       newTarget: next.kcalTarget)
                     }
                     weeklyHandled = Date().timeIntervalSince1970
                     checkEarly = false

@@ -34,7 +34,10 @@ struct Z2GoalRangeView: View {
     private var suggestion: Z2TargetRange.Offsets {
         Z2TargetRange.goalLimited(Z2TargetRange.suggestion(for: goal, needKcal: needKcal), goal: goal)
     }
-    private var currentKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? 0 }
+    /// GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht („Ziel neu berechnen“), sonst das Startgewicht.
+    private var currentKg: Double {
+        Z2TargetRange.effectiveKg(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first))
+    }
     private var range: Z2TargetRange.Range? {
         guard let plan = planStore.plan else { return nil }
         return Z2TargetRange.range(plan: plan, currentKg: currentKg, custom: offsets, protection: protection)
@@ -51,9 +54,8 @@ struct Z2GoalRangeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 // GP-0305: Erinnerung, wenn sich das Gewicht um mehr als 3 % geändert hat (Schalter, ab Werk aus).
-                if Z2TargetRange.reminderOn(),
-                   Z2TargetRange.needsRecalculation(latestKg: weights.first?.kg,
-                                                    referenceKg: Z2TargetRange.referenceKg(plan: planStore.plan)) {
+                // GP-0343 (H2): nur eine Wiegung nach der letzten Neu-Berechnung zählt.
+                if Z2TargetRange.reminderDue(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first)) {
                     note(T("gp305.reminder"), symbol: "arrow.clockwise")
                 }
                 goalPicker
