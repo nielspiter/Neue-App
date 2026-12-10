@@ -41,7 +41,8 @@ final class WW0230FlowRoundThreeTests: XCTestCase {
                       "leere Eingabe löscht nie die feste PLZ")
         XCTAssertTrue(views.contains("AfterEditList.rows(for: item, boersen: [], photos: item.photoFingerprint)"),
                       "nur Börsen mit Anzeige")
-        XCTAssertTrue(views.contains("if field == .price, showPrice, let orientation = Selling.orientationRangeText(of: item) {"))
+        // WW-0270: ab Werk liefert `orientationLine(of:recommend: false)` genau `Selling.orientationRangeText(of:)`.
+        XCTAssertTrue(views.contains("if field == .price, showPrice, let orientation = PriceRecommendation.orientationLine(of: item, recommend: PriceRecommendation.isOn) {"))
         XCTAssertTrue(sell.contains("if SoldElsewhere.includesHandedOver { item.reopenRemovedAfterUnsell(now: .now) }"))
         XCTAssertNotEqual(T("ads.rememberZip"), "ads.rememberZip")
     }

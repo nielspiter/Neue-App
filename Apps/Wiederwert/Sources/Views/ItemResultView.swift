@@ -1427,7 +1427,8 @@ struct ItemResultView: View {
         Label(T(legacy ? "price.step.open" : "price.step.title"), systemImage: legacy ? "exclamationmark.circle" : "tag")
             .font(theme.font(.body, weight: .semibold))
             .foregroundStyle(legacy ? Color.openText : Color.primary)
-        Text(PriceStep.helperLine(current)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+        // WW-0270 (Vorschau „Empfehlung zeigen“): die Spanne als Empfehlung benannt; ab Werk die Hilfszeile wie bisher.
+        Text(PriceStep.helperLine(current, recommend: PriceRecommendation.isOn)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
         if newSurface {
             // WW-0144 (A13): Quelle und Stand sichtbar; geschätzt und belegt getrennt.
@@ -1555,6 +1556,11 @@ struct ItemResultView: View {
                                                   ownSales: Selling.ownComparables(for: current, in: allItems).count,
                                                   fromTable: current.priceSource == "table"))
                             .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    // WW-0270 (Vorschau „Empfehlung zeigen“): Empfehlung zum Vergleich neben dem eigenen Preis; sie ändert ihn nie.
+                    if PriceRecommendation.isOn, let recommended = PriceRecommendation.text(current) {
+                        Text(recommended).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
