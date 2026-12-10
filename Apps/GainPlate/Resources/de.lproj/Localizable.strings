@@ -5730,8 +5730,8 @@
 /* GP-0355 Stufe 3 (Video 10.12.): Fortschritt H25–H30, Profil I31–I37, Archiv */
 "gp355.archive.progressPage" = "Bisherige Fortschritt-Seite";
 "gp355.archive.progressPage.note" = "Alle bisherigen Karten auf „Fortschritt“: Wegkarte, Messstreifen, Energie-Leisten, Monatsstufen, Wochenkarten, Plan-Kurve, Rückblick und „Alle Zahlen“.";
-"gp355.archive.training" = "Training auf „Fortschritt“";
-"gp355.archive.training.note" = "Die Karte „Training eintragen“. Bewegung bleibt vorerst außen vor.";
+"gp355.archive.training" = "Training auf „Fortschritt“ und „Heute“";
+"gp355.archive.training.note" = "Die Karte „Training eintragen“ und die Trainings-Zeilen in der Liste auf „Heute“. Bewegung bleibt vorerst außen vor.";
 "gp355.archive.profileOld" = "Bisheriges Profil";
 "gp355.archive.profileOld.note" = "Die bisherige Reihenfolge mit den Fassungen unter „Vorschau“ (Plan zuerst, Ich zuerst und so weiter) statt der Gliederung nach Themen.";
 "gp355.archive.programStyle" = "Programmstil";
@@ -5746,6 +5746,10 @@
 "gp355.archive.wishes.note" = "Die vier Schalter unter „Meine Angaben“. Die Antwort ändert in der App nichts.";
 "gp355.archive.settingsExtras" = "Darstellung, Widgets und mehr";
 "gp355.archive.settingsExtras.note" = "Widgets, „Übersicht anpassen“, Live-Aktivität, Erscheinungsbild und Übertrag übriger Kalorien. Ist eine davon an, bleibt die Zeile im Profil.";
+"gp355.archive.settingsNoEffect" = "Einstellungen ohne Wirkung";
+"gp355.archive.settingsNoEffect.note" = "Unter „Weitere Einstellungen“: Feste Mahlzeiten, Mahlzeit einplanen, Apple Watch, Siri und Kurzbefehle, Feineinstellungen zum Essen. In dieser Ansicht bewirken sie nichts.";
+"gp355.archive.healthBurned" = "Schritte und Verbrannt auf „Heute“";
+"gp355.archive.healthBurned.note" = "Die Karten „Schritte“ und „Verbrannt“ aus Apple Health. Sie ändern dein Tagesziel nicht.";
 "gp355c.range.week" = "Woche";
 "gp355c.range.month" = "Monat";
 "gp355c.range.year" = "Jahr";

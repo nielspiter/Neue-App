@@ -5730,8 +5730,8 @@
 /* GP-0355 stage 3 (video 10 Dec): progress H25–H30, profile I31–I37, archive */
 "gp355.archive.progressPage" = "Previous progress page";
 "gp355.archive.progressPage.note" = "All previous cards on “Progress”: path card, measure strips, energy bars, month levels, week cards, plan curve, review and “All numbers”.";
-"gp355.archive.training" = "Training on “Progress”";
-"gp355.archive.training.note" = "The “Log training” card. Movement stays out for now.";
+"gp355.archive.training" = "Training on “Progress” and “Today”";
+"gp355.archive.training.note" = "The “Log training” card and the training rows in the list on “Today”. Movement stays out for now.";
 "gp355.archive.profileOld" = "Previous profile";
 "gp355.archive.profileOld.note" = "The previous order with the versions under “Preview” (plan first, me first and so on) instead of the grouping by topic.";
 "gp355.archive.programStyle" = "Programme style";
@@ -5746,6 +5746,10 @@
 "gp355.archive.wishes.note" = "The four switches under “My details”. The answer changes nothing in the app.";
 "gp355.archive.settingsExtras" = "Appearance, widgets and more";
 "gp355.archive.settingsExtras.note" = "Widgets, “Customise overview”, Live Activity, appearance and carrying over remaining calories. If one of them is on, the row stays in the profile.";
+"gp355.archive.settingsNoEffect" = "Settings without effect";
+"gp355.archive.settingsNoEffect.note" = "Under “More settings”: fixed meals, plan a meal, Apple Watch, Siri and Shortcuts, food fine-tuning. In this view they change nothing.";
+"gp355.archive.healthBurned" = "Steps and burned on “Today”";
+"gp355.archive.healthBurned.note" = "The “Steps” and “Burned” cards from Apple Health. They do not change your daily goal.";
 "gp355c.range.week" = "Week";
 "gp355c.range.month" = "Month";
 "gp355c.range.year" = "Year";

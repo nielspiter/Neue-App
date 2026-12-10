@@ -29,7 +29,11 @@ struct NewTodayPages<First: View>: View {
     private var showsActivity: Bool {
         Z2Activity.showsCards(active: Z2Activity.isActive(), healthAvailable: HealthBridge.isAvailable, gate: activityGate)
     }
-    private var showsThird: Bool { showsWater || showsActivity }
+    /// GP-0355f (Nachtrag 11): Karten „Schritte“ und „Verbrannt“ ab Werk im Archiv (`Z2Archive.Item.healthBurned`). Nur die
+    /// Anzeige: das Lesen aus Apple Health (`.task` unten, an `showsActivity`) bleibt unverändert.
+    @AppStorage(Z2Archive.Item.healthBurned.key) private var archiveHealthBurned = false
+    private var showsActivityCards: Bool { showsActivity && archiveHealthBurned }
+    private var showsThird: Bool { showsWater || showsActivityCards }
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var count: Int { showsThird ? 3 : 2 }
@@ -157,7 +161,7 @@ struct NewTodayPages<First: View>: View {
     @ViewBuilder
     private var thirdPage: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            if showsActivity {
+            if showsActivityCards {
                 Z2ActivityCards(day: day, isToday: isToday, showsBurned: Z2Activity.showsBurned(activityGate))
             }
             if showsWater { waterPage }

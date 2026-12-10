@@ -33,6 +33,7 @@ enum Z2Archive {
         /// neuen Reihenfolge Ziel → Gewicht → Kalorien.
         case progressPage
         /// H30: „Training eintragen“ auf „Fortschritt“ (Bewegung bleibt vorerst außen vor, keine Sportdatenbank).
+        /// GP-0355f (Nachtrag 11): dazu die Trainings-Zeilen in der Liste auf „Heute“ (nur Stufe 2; Stufe 1 wie bisher).
         case training
         /// I31/I37: das bisherige Profil mit den Vorschau-Fassungen (GP-0352: Bisher, Plan zuerst, Ich zuerst, Alltag zuerst,
         /// Hilfe zuerst; flache Liste, Plan-Karte) statt der Gliederung nach Themen.
@@ -50,6 +51,13 @@ enum Z2Archive {
         /// I37: Darstellung, Widgets, „Übersicht anpassen“, Live-Aktivität und Übertrag übriger Kalorien (bisherige Zeile
         /// „Darstellung und Einheiten“).
         case settingsExtras
+        /// GP-0355f (Nachtrag 10, I37): Seiten unter „Weitere Einstellungen“, die in der Werks-Ansicht nichts bewirken
+        /// (Feste Mahlzeiten, Mahlzeit einplanen, Apple Watch, Siri und Kurzbefehle, Feineinstellungen zum Essen).
+        /// Liste und Belege: `Z2ProfileTen.noEffectPages`.
+        case settingsNoEffect
+        /// GP-0355f (Nachtrag 11, H30): Karten „Schritte“ und „Verbrannt“ aus Apple Health auf „Heute“ (dritte Wischseite).
+        /// Nur die Anzeige: Freigaben, Lesen aus Apple Health und Gespeichertes bleiben; `Z2Activity.addsToGoal` bleibt aus.
+        case healthBurned
 
         var id: String { rawValue }
         /// Schlüssel in den Einstellungen; Präfix `gp.archive.`.
@@ -65,6 +73,12 @@ enum Z2Archive {
     /// Teil wieder eingeschaltet? Ab Werk aus.
     static func isOn(_ item: Item, defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: item.key)
+    }
+
+    /// GP-0355f (Nachtrag 11): Trainings-Zeilen auf „Heute“. Stufe 1 wie bisher, Stufe 2 nur mit Schalter „Training“.
+    /// Die Schutzregel (`ExerciseRules.showsSection`) gilt zusätzlich und unverändert.
+    static func showsTodayTraining(stage2: Bool, switchOn: Bool) -> Bool {
+        !stage2 || switchOn
     }
 
     static let keys: [String] = ["gp355.archive.title", "gp355.archive.section", "gp355.archive.footer",

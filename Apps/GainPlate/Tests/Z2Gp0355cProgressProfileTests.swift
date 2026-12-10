@@ -336,11 +336,14 @@ final class Z2Gp0355cProgressProfileTests: XCTestCase {
         XCTAssertFalse(Z2ProfileTen.showsMoreNutrients(focus: nil, defaults: d))
         XCTAssertTrue(Z2ProfileTen.showsMoreNutrients(focus: "more", defaults: d), "Direktweg aus der Suche bleibt")
         XCTAssertFalse(Z2ProfileTen.showsWishes(defaults: d))
-        XCTAssertEqual(Z2ProfileTen.hiddenMorePages(plan: plan, defaults: d), [.program, .goalHistory])
+        XCTAssertEqual(Z2ProfileTen.hiddenMorePages(plan: plan, defaults: d),
+                       Set<SettingsPage>([.program, .goalHistory]).union(Z2ProfileTen.noEffectPages))
         var manual = plan
         manual.style = .manual
         XCTAssertTrue(Z2ProfileTen.showsProgramStyle(plan: manual, defaults: d), "anderer Stil: Weg zurück bleibt")
-        for item in [Z2Archive.Item.programStyle, .goalHistory, .moreNutrients, .wishes] { d.set(true, forKey: item.key) }
+        for item in [Z2Archive.Item.programStyle, .goalHistory, .moreNutrients, .wishes, .settingsNoEffect] {
+            d.set(true, forKey: item.key)
+        }
         XCTAssertTrue(Z2ProfileTen.showsProgramStyle(plan: plan, defaults: d))
         XCTAssertTrue(Z2ProfileTen.showsGoalHistory(defaults: d))
         XCTAssertTrue(Z2ProfileTen.showsMoreNutrients(focus: nil, defaults: d))

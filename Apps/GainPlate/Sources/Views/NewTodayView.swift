@@ -63,6 +63,8 @@ struct NewTodayView: View {
     @AppStorage(Z2Archive.Item.balanceCard.key) private var archiveBalanceCard = false
     @AppStorage(Z2Archive.Item.dayStatus.key) private var archiveDayStatus = false
     @AppStorage(Z2Archive.Item.todayIdeas.key) private var archiveTodayIdeas = false
+    /// GP-0355f (Nachtrag 11): Trainings-Zeilen auf „Heute“ in Stufe 2 nur mit Archiv-Schalter „Training“.
+    @AppStorage(Z2Archive.Item.training.key) private var archiveTraining = false
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     /// GP-0309: einmaliger Hinweis, wenn der Sollbereich die bisherige Karte ersetzt (kein Sprung ohne Erklärung).
@@ -228,7 +230,8 @@ struct NewTodayView: View {
                 }
                 if !Z2CardBook.isOn() { pendingCards }
                 // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
-                if ExerciseRules.showsSection(gate) {
+                // GP-0355f (Nachtrag 11): in Stufe 2 ab Werk im Archiv (`Z2Archive.Item.training`); Schutzregel bleibt.
+                if ExerciseRules.showsSection(gate), Z2Archive.showsTodayTraining(stage2: isStage2, switchOn: archiveTraining) {
                     ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }) { entry in
                         ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
                             .foregroundColor(style.primaryText.color)
