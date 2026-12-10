@@ -39,7 +39,11 @@ enum SoldElsewhere {
 
     /// WW-0075: Vorauswahl „noch online bei …“ im Verkaufs-Blatt: schon gespeicherte Plattformen plus die Häkchen
     /// „eingestellt“, nie die Plattform, auf der verkauft wird. Nichts wird gespeichert, bis der Verkauf bestätigt ist.
-    static func prefill(of item: ClosetItem, soldOn: ListingPlatform, includeHandedOver: Bool = NewFlow.isOn) -> [ListingPlatform] {
+    /// WW-0228: dieselbe Schaltung wie die Löschbitte in „Nach dem Übergeben“.
+    static var includesHandedOver: Bool { NewFlow.isOn || PreviewFlag.after.isOn }
+
+    static func prefill(of item: ClosetItem, soldOn: ListingPlatform,
+                        includeHandedOver: Bool = SoldElsewhere.includesHandedOver) -> [ListingPlatform] {
         others(online: platforms(item.onlinePlatformsRaw) + listedPlatforms(of: item)
                + (includeHandedOver ? handedOverPlatforms(of: item) : []), soldOn: soldOn)
     }

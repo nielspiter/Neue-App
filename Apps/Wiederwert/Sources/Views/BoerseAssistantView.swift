@@ -125,6 +125,15 @@ struct BoerseAssistantView: View {
     /// eine neue Anzeige öffnen, am Ende „Bei <Börse> geändert“ (merkt den neuen Stand). Eigener Fortschritt, damit ein
     /// früheres Kopieren oder das Häkchen „eingestellt“ den Anfang nicht überspringt.
     private var updateMode: Bool { onlyChanges && PreviewFlag.ads.isOn }
+
+    /// WW-0227: Felder, die seit der Übergabe weggefallen sind (bei der Börse von Hand löschen).
+    private var removedSinceHandover: [BoerseField] {
+        let current = item.helperPlan(boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice).steps
+        if case .changed(_, let removed) = item.handoverKnowledge(current, on: boerse.id, photos: item.photoFingerprint) {
+            return removed
+        }
+        return []
+    }
     private var progressOwner: String { updateMode ? owner + "|update" : owner }
 
     @ViewBuilder
@@ -136,6 +145,8 @@ struct BoerseAssistantView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, style.spacing.s)
             }
+            // Wer die Felder über die Zeilen kopiert hat, kann den neuen Stand auch hier merken.
+            TextButton(T("assist.updated", boerse.name), systemImage: "checkmark", strong: false) { recordUpdated() }
         } else {
             SurfacePrimaryButton(action: { recordUpdated() }) {
                 Label(T("assist.updated", boerse.name), systemImage: "checkmark")
@@ -236,7 +247,7 @@ struct BoerseAssistantView: View {
                     TextButton(T("boerse.assist.other"), systemImage: "arrow.left.arrow.right") { onOtherBoerse() }
                 }
                 // WW-0081: Direkt bei eBay (nur sichtbar, wenn eBay-Schlüssel und Vermittler bereit sind).
-                if boerse.id == .ebay { EbayConnectCard(item: item) }
+                if boerse.id == .ebay, !updateMode { EbayConnectCard(item: item) }  // WW-0227: keine zweite Anzeige beim Ändern
                 if boerse.setsTitleItself {
                     Text(T("boerse.assist.aiTitle", boerse.name))
                         .textRole(.note)
@@ -276,6 +287,15 @@ struct BoerseAssistantView: View {
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("assist.photosSwapped")) { recordPhotosSwapped() }
+                        .buttonStyle(SurfacePrimaryButtonStyle())
+                } else if steps.isEmpty, updateMode, !removedSinceHandover.isEmpty {
+                    // WW-0227: Nur weggefallene Felder (z. B. Preis ausgeblendet): dort löschen, dann den neuen Stand merken.
+                    Text(T("assist.removedOnly", boerse.name,
+                           removedSinceHandover.map(BoerseAssistant.fieldName).joined(separator: ", ")))
+                        .textRole(.body)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("assist.updated", boerse.name)) { recordUpdated() }
                         .buttonStyle(SurfacePrimaryButtonStyle())
                 } else if steps.isEmpty, onlyChanges, plan != nil {
                     Text(T("assist.noChanges", boerse.name))
@@ -321,7 +341,9 @@ struct BoerseAssistantView: View {
         .onAppear {
             // WW-0179: Diese Börse ist jetzt die zuletzt benutzte (nächstes „Inserat weitergeben“ öffnet sie direkt).
             BoerseDirect.helperShown(boerse.id, remembersChoice: remembersChoice)
-            lastCopied = BoerseProgress.lastCopied(owner: progressOwner, now: .now)
+            // WW-0227: Beim Ändern immer beim ersten geänderten Feld anfangen (kein gemerkter Fortschritt, sonst könnten neu
+            // geänderte Felder übersprungen und als übergeben gemerkt werden).
+            lastCopied = updateMode ? nil : BoerseProgress.lastCopied(owner: progressOwner, now: .now)
             // W-12: Liegt noch ein eigener Text eines anderen Teils oder einer anderen Börse darin, wird er entfernt.
             HandoverClipboard.enter(owner: owner)
         }
@@ -416,6 +438,7 @@ struct BoerseAssistantView: View {
 
     private func remember(_ field: BoerseField?) {
         lastCopied = field
+        guard !updateMode else { return }
         BoerseProgress.save(field, owner: progressOwner, now: .now)
     }
 

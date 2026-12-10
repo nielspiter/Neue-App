@@ -36,7 +36,11 @@ final class WW0227UpdateAndSoldTests: XCTestCase {
         XCTAssertTrue(assist.contains("SurfacePrimaryButton(action: { copyNext(copy[next]) })"), "nur kopieren, kein Formular öffnen")
         XCTAssertTrue(assist.contains("SurfacePrimaryButton(action: { recordUpdated() })"))
         XCTAssertTrue(assist.contains("private var progressOwner: String { updateMode ? owner + \"|update\" : owner }"))
-        for key in ["assist.updated", "assist.updated.done", "after.sold.delete", "after.sold.deleted", "after.sold.deleted.done"] {
+        XCTAssertTrue(assist.contains("lastCopied = updateMode ? nil : BoerseProgress.lastCopied(owner: progressOwner, now: .now)"),
+                      "beim Ändern kein gemerkter Fortschritt")
+        XCTAssertTrue(assist.contains("if boerse.id == .ebay, !updateMode { EbayConnectCard(item: item) }"))
+        for key in ["assist.updated", "assist.updated.done", "after.sold.delete", "after.sold.deleted", "after.sold.deleted.done",
+                    "assist.removedOnly", "after.sold.deleteMaybe"] {
             XCTAssertNotEqual(T(key), key, key)
         }
     }

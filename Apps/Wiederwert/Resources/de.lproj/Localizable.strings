@@ -1349,3 +1349,5 @@
 "after.sold.delete" = "Verkauft: Lösche die Anzeige bei %@, sonst kann jemand die Sache dort noch kaufen.";
 "after.sold.deleted" = "Dort gelöscht";
 "after.sold.deleted.done" = "Gemerkt: Anzeige bei %@ gelöscht.";
+"assist.removedOnly" = "Seit dem Übergeben an %1$@ ist weggefallen: %2$@. Lösche das dort in deiner Anzeige.";
+"after.sold.deleteMaybe" = "Verkauft: Falls nicht bei %@ verkauft, lösche die Anzeige dort, sonst kann jemand die Sache noch kaufen.";

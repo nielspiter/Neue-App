@@ -550,8 +550,10 @@ struct SellPlanView: View {
     /// WW-0075 (nur neue Oberfläche): Häkchen „eingestellt“ bleibt beim Umschalten der Verkaufs-Plattform erhalten.
     private func soldOnChanged(from old: ListingPlatform, to new: ListingPlatform) {
         if NewSurface.isOn {
+            // WW-0228: im neuen Ablauf auch nur übergebene Börsen nicht verlieren.
+            let handed = SoldElsewhere.includesHandedOver ? SoldElsewhere.handedOverPlatforms(of: item) : []
             stillOnline = SoldElsewhere.switched(online: stillOnline, from: old, to: new,
-                                                 listed: SoldElsewhere.listedPlatforms(of: item))
+                                                 listed: SoldElsewhere.listedPlatforms(of: item) + handed)
         } else {
             stillOnline.removeAll { $0 == new }
         }

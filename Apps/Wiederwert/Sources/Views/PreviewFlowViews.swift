@@ -292,9 +292,17 @@ struct AfterEditCard: View {
                     }
                     // WW-0228: Verkauft, aber bei dieser Börse noch übergeben oder online: dort löschen (Doppelverkauf).
                     if item.stage.isSold, AfterEditCard.mustDelete(item.stand(on: row.boerse).kind) {
-                        Text(T("after.sold.delete", row.name)).textRole(.bodyStrong).foregroundStyle(Color.openText)
+                        // Börsen ohne eigene Verkaufs-Plattform kann das Verkaufsblatt nicht als „verkauft dort“ führen:
+                        // dann vorsichtiger Satz (vielleicht wurde genau dort verkauft).
+                        let platform = ListingPlatform(rawValue: row.boerse.rawValue)
+                        Text(platform == nil ? T("after.sold.deleteMaybe", row.name) : T("after.sold.delete", row.name))
+                            .textRole(.bodyStrong).foregroundStyle(Color.openText)
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("after.sold.deleted")) {
+                            // Auch im Verkaufsblatt als gelöscht führen (beide Stellen gleich).
+                            if let platform, !SoldElsewhere.platforms(item.removedPlatformsRaw).contains(platform) {
+                                item.removedPlatformsRaw = SoldElsewhere.toggled(item.removedPlatformsRaw, platform)
+                            }
                             item.recordRemoved(row.boerse, now: .now)
                             try? context.save()
                             Announce.say(T("after.sold.deleted.done", row.name))
