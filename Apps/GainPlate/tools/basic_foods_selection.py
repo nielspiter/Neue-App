@@ -294,6 +294,7 @@ B("greenbeans", "veg", "Grüne Bohnen, roh", "Green beans, raw", "Beans, snap, g
 B("greenbeanscooked", "veg", "Grüne Bohnen, gekocht", "Green beans, cooked", "Beans, snap, green, cooked, boiled, drained, without salt", kw="brechbohnen fisolen")
 B("peas", "veg", "Erbsen, roh", "Green peas, raw", "Peas, green, raw")
 B("peascooked", "veg", "Erbsen, tiefgekühlt, gekocht", "Green peas, frozen, cooked", "Peas, green, frozen, cooked, boiled, drained, without salt")
+B("peasfrozen", "veg", "Erbsen, tiefgekühlt, ungekocht", "Green peas, frozen, uncooked", "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)", kw="tiefkühlerbsen")  # F18: gleiche USDA-Zeile wie Zutat „peas“
 B("snowpeas", "veg", "Zuckerschoten", "Snow peas", "Peas, edible-podded, raw", kw="kaiserschoten")
 B("corn", "veg", "Zuckermais, roh", "Sweet corn, raw", "Corn, sweet, yellow, raw", kw="mais")
 B("corncooked", "veg", "Zuckermais, gekocht", "Sweet corn, cooked", "Corn, sweet, yellow, cooked, boiled, drained, without salt", kw="mais maiskolben")
@@ -363,6 +364,7 @@ B("mashedpotatoes", "sides", "Kartoffelpüree (mit Milch und Butter)", "Mashed p
 B("fries", "sides", "Pommes frites", "French fries", "Fast foods, potato, french fried in vegetable oil")
 B("ricecooked", "sides", "Reis, weiß, gekocht", "White rice, cooked", "Rice, white, long-grain, regular, enriched, cooked", kw="basmati jasmin")
 B("riceraw", "sides", "Reis, weiß, ungekocht", "White rice, uncooked", "Rice, white, long-grain, regular, raw, enriched")
+B("puddingrice", "sides", "Rundkornreis (Milchreis), ungekocht", "Short-grain rice, uncooked", "Rice, white, short-grain, enriched, uncooked", kw="rundkornreis")  # F18: gleiche USDA-Zeile wie Zutat „puddingrice“
 B("brownricecooked", "sides", "Vollkornreis, gekocht", "Brown rice, cooked", "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)", kw="naturreis")
 B("brownriceraw", "sides", "Vollkornreis, ungekocht", "Brown rice, uncooked", "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)", kw="naturreis")
 B("wildricecooked", "sides", "Wildreis, gekocht", "Wild rice, cooked", "Wild rice, cooked")
@@ -370,6 +372,7 @@ B("pastacooked", "sides", "Nudeln, gekocht", "Pasta, cooked", "Pasta, cooked, en
 B("pastadry", "sides", "Nudeln, ungekocht", "Pasta, dry", "Pasta, dry, enriched", kw="spaghetti penne teigwaren")
 B("wwpastacooked", "sides", "Vollkornnudeln, gekocht", "Whole wheat pasta, cooked", "Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)", kw="spaghetti")
 B("eggnoodlescooked", "sides", "Eiernudeln, gekocht", "Egg noodles, cooked", "Noodles, egg, cooked, enriched, with added salt", kw="spätzle bandnudeln")
+B("eggnoodlesdry", "sides", "Eiernudeln, trocken", "Egg noodles, dry", "Noodles, egg, dry, enriched", kw="spätzle bandnudeln")  # F18: gleiche USDA-Zeile wie Zutat „spaetzle“ (Ersatz)
 B("ricenoodlescooked", "sides", "Reisnudeln, gekocht", "Rice noodles, cooked", "Rice noodles, cooked", kw="glasnudeln")
 B("couscouscooked", "sides", "Couscous, gekocht", "Couscous, cooked", "Couscous, cooked")
 B("couscousdry", "sides", "Couscous, trocken", "Couscous, dry", "Couscous, dry")
@@ -409,6 +412,7 @@ B("roll", "grain", "Brötchen (Weizen)", "Bread roll (kaiser)", "Rolls, hard (in
 B("croissant", "grain", "Croissant", "Croissant", "Croissants, butter", serving=60, kw="hörnchen")
 B("pita", "grain", "Pitabrot", "Pita bread", "Bread, pita, white, enriched", serving=60, kw="fladenbrot")
 B("corntortilla", "grain", "Maistortilla", "Corn tortilla", "Tortillas, ready-to-bake or -fry, corn", serving=25)
+B("flourtortilla", "grain", "Weizentortilla (Wrap)", "Flour tortilla (wrap)", "Tortillas, ready-to-bake or -fry, flour, shelf stable", kw="wrap wraps tortilla")  # F18: gleiche USDA-Zeile wie Zutat „wraps“
 B("crispbread", "grain", "Knäckebrot (Roggen)", "Rye crispbread", "Crackers, rye, wafers, plain", serving=10)
 # Reiswaffeln natur fehlen in SR Legacy (Lauf 2): Mehrkorn-Reiswaffeln aus Naturreis als nächster Eintrag.
 B("ricecakes", "grain", "Reiswaffeln", "Rice cakes", "Snacks, rice cakes, brown rice, multigrain", serving=8)
@@ -432,6 +436,7 @@ B("greekyogurt0", "dairy", "Griechischer Joghurt, fettarm", "Greek yogurt, low f
 B("greekyogurt", "dairy", "Griechischer Joghurt, 10 %", "Greek yogurt, whole milk", "Yogurt, Greek, plain, whole milk", serving=150, kw="jogurt")
 B("cottagecheese", "dairy", "Hüttenkäse", "Cottage cheese", "Cheese, cottage, creamed, large or small curd", serving=200, kw="körniger frischkäse")
 B("cottagecheese1", "dairy", "Hüttenkäse, mager", "Cottage cheese, 1 % fat", "Cheese, cottage, lowfat, 1% milkfat", serving=200, kw="körniger frischkäse")
+B("cottagecheesedry", "dairy", "Hüttenkäse, mager, ungerahmt", "Cottage cheese, nonfat, dry curd", "Cheese, cottage, nonfat, uncreamed, dry, large or small curd", kw="körniger frischkäse")  # F18: gleiche USDA-Zeile wie Zutat „quark“ (Ersatz)
 B("cream", "dairy", "Schlagsahne", "Heavy cream", "Cream, fluid, heavy whipping", kw="sahne obers")
 B("halfhalf", "dairy", "Kaffeesahne", "Half and half", "Cream, fluid, half and half", ml=True, kw="kondensmilch")
 B("sourcream", "dairy", "Saure Sahne / Schmand", "Sour cream", "Cream, sour, cultured", kw="sauerrahm")
@@ -520,6 +525,7 @@ B("roastchicken", "poultry", "Brathähnchen mit Haut", "Roast chicken with skin"
 B("chickenliver", "poultry", "Hühnerleber, gegart", "Chicken liver, cooked", "Chicken, liver, all classes, cooked, simmered", kw="leber")
 B("turkeybreast", "poultry", "Putenbrust, gebraten", "Turkey breast, roasted", "Turkey, whole, breast, meat only, cooked, roasted", kw="truthahn pute")
 B("turkeyground", "poultry", "Putenhack, roh", "Ground turkey, raw", "Turkey, Ground, raw", kw="truthahn pute hackfleisch")
+B("turkeybreastraw", "poultry", "Putenbrust, roh", "Turkey breast, raw", "Turkey, whole, breast, meat only, raw", kw="truthahn pute")  # F18: gleiche USDA-Zeile wie Zutat „turkey“
 B("duck", "poultry", "Ente mit Haut, gebraten", "Duck with skin, roasted", "Duck, domesticated, meat and skin, cooked, roasted")
 B("goose", "poultry", "Gans mit Haut, gebraten", "Goose with skin, roasted", "Goose, domesticated, meat and skin, cooked, roasted")
 
@@ -570,6 +576,7 @@ B("chickpeascanned", "legume", "Kichererbsen (Dose), abgetropft", "Chickpeas, ca
 B("chickpeasdry", "legume", "Kichererbsen, trocken", "Chickpeas, dry", "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw")
 B("kidneybeans", "legume", "Kidneybohnen, gekocht", "Kidney beans, cooked", "Beans, kidney, all types, mature seeds, cooked, boiled, without salt", kw="bohnen")
 B("kidneybeansdry", "legume", "Kidneybohnen, trocken", "Kidney beans, dry", "Beans, kidney, all types, mature seeds, raw", kw="bohnen")
+B("kidneybeanscanned", "legume", "Kidneybohnen (Dose), abgetropft", "Kidney beans, canned, drained", "Beans, kidney, red, mature seeds, canned, drained solids", kw="bohnen")  # F18: gleiche USDA-Zeile wie Zutat „beans“
 B("blackbeans", "legume", "Schwarze Bohnen, gekocht", "Black beans, cooked", "Beans, black, mature seeds, cooked, boiled, without salt", kw="bohnen")
 B("whitebeans", "legume", "Weiße Bohnen, gekocht", "White beans (navy), cooked", "Beans, navy, mature seeds, cooked, boiled, without salt", kw="bohnen")
 B("pintobeans", "legume", "Wachtelbohnen (Pinto), gekocht", "Pinto beans, cooked", "Beans, pinto, mature seeds, cooked, boiled, without salt", kw="bohnen")
@@ -614,6 +621,7 @@ B("tahini", "nuts", "Tahini (Sesammus)", "Tahini", "Seeds, sesame butter, tahini
 B("hempseeds", "nuts", "Hanfsamen, geschält", "Hemp seeds, hulled", "Seeds, hemp seed, hulled")
 B("coconutflakes", "nuts", "Kokosraspeln", "Desiccated coconut", "Nuts, coconut meat, dried (desiccated), not sweetened", kw="kokosflocken")
 B("trailmix", "nuts", "Studentenfutter", "Trail mix", "Snacks, trail mix, regular", serving=30)
+B("mixednuts", "nuts", "Nussmischung, geröstet, ungesalzen", "Mixed nuts, dry roasted, unsalted", "Nuts, mixed nuts, dry roasted, with peanuts, without salt added", kw="studentenfutter")  # F18: gleiche USDA-Zeile wie Zutat „nuts“
 B("cashewbutter", "nuts", "Cashewmus", "Cashew butter", "Nuts, cashew butter, plain, without salt added", serving=15)
 B("poppyseeds", "nuts", "Mohn", "Poppy seeds", "Spices, poppy seed")
 
@@ -642,6 +650,7 @@ B("agave", "sweet", "Agavendicksaft", "Agave syrup", "Sweetener, syrup, agave", 
 B("powderedsugar", "sweet", "Puderzucker", "Powdered sugar", "Sugars, powdered")
 B("jam", "sweet", "Konfitüre / Marmelade", "Jam", "Jams and preserves", serving=20, kw="konfitüre gelee")
 B("nutspread", "sweet", "Nuss-Nougat-Creme", "Chocolate hazelnut spread", "Chocolate-flavored hazelnut spread", serving=15, kw="schokocreme")
+B("cocoa", "sweet", "Kakaopulver, ungesüßt", "Cocoa powder, unsweetened", "Cocoa, dry powder, unsweetened", kw="backkakao")  # F18: gleiche USDA-Zeile wie Zutat „cocoa“
 B("milkchocolate", "sweet", "Vollmilchschokolade", "Milk chocolate", "Candies, milk chocolate", kw="schokolade")
 B("darkchocolate70", "sweet", "Zartbitterschokolade (70–85 %)", "Dark chocolate (70–85 %)", "Chocolate, dark, 70-85% cacao solids", kw="schokolade bitter")
 B("darkchocolate60", "sweet", "Zartbitterschokolade (60–69 %)", "Dark chocolate (60–69 %)", "Chocolate, dark, 60-69% cacao solids", kw="schokolade bitter")
@@ -669,6 +678,7 @@ B("soysauce", "sauce", "Sojasoße", "Soy sauce", "Soy sauce made from soy and wh
 B("worcestershire", "sauce", "Worcestersoße", "Worcestershire sauce", "Sauce, worcestershire", serving=5, ml=True)
 B("bbqsauce", "sauce", "Barbecuesoße", "Barbecue sauce", "Sauce, barbecue", serving=15, kw="grillsoße")
 B("salsa", "sauce", "Salsa (Tomate)", "Salsa", "Sauce, salsa, ready-to-serve")
+B("pesto", "sauce", "Pesto (Kühlregal)", "Pesto, refrigerated", "Sauce, pesto, ready-to-serve, refrigerated", kw="basilikum")  # F18: gleiche USDA-Zeile wie Zutat „pesto“
 B("coconutmilk", "sauce", "Kokosmilch (Dose)", "Coconut milk, canned", "Nuts, coconut milk, canned (liquid expressed from grated meat and water)", ml=True)
 B("fishsauce", "sauce", "Fischsoße", "Fish sauce", "Sauce, fish, ready-to-serve", serving=5, ml=True)
 B("hoisin", "sauce", "Hoisinsoße", "Hoisin sauce", "Sauce, hoisin, ready-to-serve", serving=15)
