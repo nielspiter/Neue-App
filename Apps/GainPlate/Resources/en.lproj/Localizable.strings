@@ -5562,10 +5562,13 @@
 "gp324.section" = "Rank 1 of the selection";
 "gp324.home" = "Today: rank 1";
 "gp324.meals" = "Meals: rank 1";
-"gp324.profile" = "Profile: rank 1";
+"gp324.profile" = "Profile";
 "gp324.progress" = "Progress: weight strip";
 "gp324.strip.title" = "Weight";
 "gp324.strip.change" = "%@ since the start";
 "gp324.strip.left" = "%@ left to your goal";
 "gp324.strip.start" = "Start %@";
 "gp324.strip.goal" = "Goal %@";
+/* GP-0327: profile variants */
+"gp327.profile.rank1" = "Rank 1 (with group titles)";
+"gp327.profile.rank2" = "Rank 2 (three groups)";

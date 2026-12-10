@@ -50,9 +50,9 @@ struct Z2RangeCard: View {
                     .foregroundColor(style.primaryText.color)
             }
             bar
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(Z2Units.relabel(T("gp300.range.band", number(range.low), number(range.high))))
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(Z2Units.relabel(T("gp300.range.need", number(range.need))))
             }
             .font(.caption)
@@ -90,6 +90,8 @@ struct Z2RangeCard: View {
                 Rectangle()
                     .fill(style.balanceGood.color.opacity(0.35))
                     .frame(width: max(x(range.high) - x(range.low), 2))
+                    // GP-0326: Kante in voller Farbe, damit das Band auch gegen die Karte erkennbar ist (Fläche allein 1,98:1).
+                    .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
                     .offset(x: x(range.low))
                 // Zugeführt
                 Capsule()
@@ -198,9 +200,9 @@ struct Z2MacroInfoCard: View {
         let guide: Double? = summary.targetAmount(macro)
         let share: Double = (guide ?? 0) > 0 ? min(max(eaten / (guide ?? 1), 0), 1) : 0
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(title(macro)).font(.subheadline).foregroundColor(style.primaryText.color)
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(guide.map { T("gp300.macros.value", Int(eaten.rounded()), Int($0.rounded())) }
                      ?? T("gp291.grams", Int(eaten.rounded())))
                     .font(.subheadline)

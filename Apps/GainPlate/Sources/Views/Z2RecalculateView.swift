@@ -129,9 +129,10 @@ struct Z2RecalculateView: View {
     }
 
     private func row(_ title: String, _ value: String) -> some View {
-        HStack {
+        // GP-0325: bei größter Schrift untereinander.
+        Z2TwoPart(minGap: style.spacing.s) {
             Text(title)
-            Spacer(minLength: style.spacing.s)
+        } trailing: {
             Text(value)
                 .monospacedDigit()
                 .foregroundColor(style.secondaryText.color)
@@ -236,9 +237,9 @@ struct Z2RecalculateView: View {
     }
 
     private func resultLine(_ title: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
             Text(title).foregroundColor(style.secondaryText.color)
-            Spacer(minLength: style.spacing.s)
+        } trailing: {
             Text(value)
                 .font(.system(.body, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()

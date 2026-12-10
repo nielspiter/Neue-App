@@ -215,6 +215,7 @@ struct NewProfileView: View {
     /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
     @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = SurfaceStyle.stage2Default
     @AppStorage(Z2PreviewFlags.profileGroupsKey) private var previewGroups = false
+    @AppStorage(Z2PreviewFlags.profileVariantKey) private var previewProfile = ""
     @State private var opened: NewProfileRows.Row?
     /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
     @State private var settingsTarget: SettingsRoute?
@@ -334,10 +335,18 @@ struct NewProfileView: View {
         if cardShown {
             Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
         }
-        let flatRows: [NewProfileRows.Row] = Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection)
+        // GP-0327: Profil-Fassung der Vorschau (die @AppStorage-Werte oben lösen das Neuzeichnen aus).
+        let variant: Z2PreviewFlags.ProfileVariant = previewProfile.isEmpty && !previewGroups
+            ? .standard : Z2PreviewFlags.profileVariant()
+        let flatRows: [NewProfileRows.Row] = Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection,
+                                                                variant: variant)
         ForEach(flatRows) { row in
+            // GP-0327 (Vorschau „Profil Platz 2“): drei Gruppen ohne Titel, getrennt durch Abstand.
+            if variant == .rank2, Z2ProfileFlat.startsRank2Group(row, in: flatRows) {
+                Color.clear.frame(height: style.spacing.m).accessibilityHidden(true)
+            }
             // GP-0323 (Vorschau „Profil Platz 1“): Gruppentitel.
-            if previewGroups, let key = Z2ProfileFlat.titleKey(before: row, in: flatRows) {
+            if variant == .rank1, let key = Z2ProfileFlat.titleKey(before: row, in: flatRows) {
                 Text(T(key))
                     .font(.footnote.weight(.semibold))
                     .textCase(.uppercase)

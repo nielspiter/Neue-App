@@ -104,6 +104,8 @@ struct Z2KcalBandWeekCard: View {
                     Rectangle()
                         .fill(style.balanceGood.color.opacity(0.35))
                         .frame(width: max(x(range.high) - x(range.low), 2), height: track + style.spacing.xs)
+                        // GP-0326: Kante in voller Farbe, damit das Band auch gegen die Karte erkennbar ist (Fläche allein 1,98:1).
+                        .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
                         .offset(x: x(range.low))
                     if day.hasEntries {
                         Capsule().fill(color(position)).frame(width: max(x(day.eaten), 2), height: track / 2)

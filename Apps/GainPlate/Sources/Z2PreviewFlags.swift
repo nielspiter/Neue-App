@@ -14,7 +14,29 @@ enum Z2PreviewFlags {
 
     static func home(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: homeKey) }
     static func meals(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: mealsKey) }
-    static func profileGroups(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: profileGroupsKey) }
+    /// „Profil: Platz 1“ aktiv (Gruppentitel). Seit GP-0327 eine der drei Profil-Fassungen der Vorschau.
+    static func profileGroups(defaults: UserDefaults = .standard) -> Bool { profileVariant(defaults: defaults) == .rank1 }
+
+    /// GP-0327 (Niels: „Da brauche ich noch Varianten“): Profil in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2.
+    enum ProfileVariant: String, CaseIterable {
+        case standard, rank1, rank2
+
+        var titleKey: String {
+            switch self {
+            case .standard: return "gp318.look.current"
+            case .rank1: return "gp327.profile.rank1"
+            case .rank2: return "gp327.profile.rank2"
+            }
+        }
+    }
+
+    static let profileVariantKey = "gp.preview.profileVariant"
+
+    /// Gewählte Fassung; ein früher gesetzter Schalter „Profil: Platz 1“ zählt als Platz 1.
+    static func profileVariant(defaults: UserDefaults = .standard) -> ProfileVariant {
+        if let raw = defaults.string(forKey: profileVariantKey), let variant = ProfileVariant(rawValue: raw) { return variant }
+        return defaults.bool(forKey: profileGroupsKey) ? .rank1 : .standard
+    }
     static func weightStrip(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weightStripKey) }
 
     /// Kapsel „Noch x“ (Platz 1): unter dem Bereich bis zur unteren Grenze, im Bereich bis zur oberen; darüber keine.
