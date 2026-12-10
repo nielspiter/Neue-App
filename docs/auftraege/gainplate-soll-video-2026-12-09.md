@@ -300,3 +300,10 @@ Braucht das Ja des Inhabers:
 - Nicht freigegeben: Einreichen der Testfassung zu Apples Kurzprüfung für fremde Tester. Dafür eigenes Ja, nachdem er die Fassung gesehen hat. Seine frühere Festlegung (4.12.): wenige Bekannte einzeln, kein öffentlicher Link; die nahe Stufe-1-Fassung geht nie an fremde Tester.
 - Geprüft auf Apples Seite (developer.apple.com/testflight, 10.12.): bis 10.000 fremde Tester je App, bis 100 interne; erste Fassung braucht Apples Prüfung für TestFlight.
 - GO an GainPlate: genau ein Lauf auf `claude/gp-0353-wochenleiste` (de25caa94; kernimport 0; quellwaechter: allgemeiner Teil vor dem Lauf auf die GainPlate-Hilfsnamen prüfen), danach PR nach rszyxa, Einmischen, Testversion. Rot: kein Neustart ohne Go.
+
+## Nachtrag 10.12.2026, 20:35 UTC: Sammellauf grün, eingemischt, Testversion gestartet
+- Lauf 48637542315 (Zweig `claude/gp-0353-wochenleiste-lauf` = 24aab301f): grün im ersten Versuch, etwa 15 Minuten. Zweck: neue Testversion für den Inhaber. Ertrag: Bündel 1 bis 12 (GP-0342 bis GP-0353) bestätigt, 0 eigene Fehlläufe; Vorab ohne Mac: kernimport 0, Quelltext-Wächter 194 Stellen/0 Treffer.
+- Den Lauf und PR 612 hat die Koordination gestartet bzw. geöffnet, weil das Ja des Inhabers im Koordinations-Chat steht und der GainPlate-Sitzung Push und PR verwehrt wurden. Der PR-Lauf 48641191377 wurde sofort abgebrochen (kein zweiter Mac-Lauf).
+- PR 612 eingemischt: rszyxa = `399afc86`, zeichengleich mit dem geprüften Stand (Diff leer). Enthält am Ende von `Apps/GainPlate/project.yml` einen Kommentar „Sammellauf 10.12.2026“; mit dem nächsten Bündel entfernen.
+- Testversion: TestFlight-Lauf 48641284828 von rszyxa, 20:33 UTC.
+- Für den nächsten Sammellauf bereit (ohne Lauf angeglichen): `claude/gp-0354-angleich` = 0849ba278 (gp-0334 + gp-0341: Wochenleiste als Kapseln, weniger Ringe, Ergebnis-Kopf, Eintragen-Blatt, fünf Messstreifen, Mahlzeiten nach Tageszeit, ein „Zunehmen“). Muss vor dem Lauf auf rszyxa `399afc86` umgesetzt werden.
