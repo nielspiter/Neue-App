@@ -72,7 +72,7 @@ struct NewTodayView: View {
     /// GP-0116: bei „Ja“ wächst das Kalorienziel um die verbrannten Kalorien aus Apple Health (begrenzt, nie im Schutzfall).
     private var summary: NewTodaySummary {
         NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate),
-                             kcalTarget: pastDayTarget)
+                             kcalTarget: pastDayTarget, dayMacros: pastDayMacros)
     }
     /// GP-0350: ein vergangener Tag zeigt sein damaliges Tagesziel (`Z2DayTargets`), wie Ringe und Zählung; heute, spätere
     /// Tage, Stufe 1 und alte Oberfläche wie bisher (`nil`).
@@ -80,6 +80,13 @@ struct NewTodayView: View {
         guard Z2OneCount.mode() != nil, let plan = planStore.plan,
               Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: .now) else { return nil }
         return Z2DayTargets.target(on: day, plan: plan, book: Z2DayTargets.load(), rangeOn: Z2TargetRange.isOn())
+    }
+    /// GP-0350c (R4): die Nährwert-Ziele eines vergangenen Tages, wie sie an dem Tag galten (`Z2DayTargets.macros`);
+    /// dieselbe Regel wie `pastDayTarget`. nil = heutiger Plan (auch für Tage, die ohne Nährwerte festgehalten sind).
+    private var pastDayMacros: Z2DayTargets.Macros? {
+        guard Z2OneCount.mode() != nil, planStore.plan != nil,
+              Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: .now) else { return nil }
+        return Z2DayTargets.macros(on: day, book: Z2DayTargets.load(), rangeOn: Z2TargetRange.isOn())
     }
     /// GP-0350: Schutz-Bremse des gezeigten Tages; für vergangene Tage nur, was festgehalten ist.
     private var dayBraked: Bool {

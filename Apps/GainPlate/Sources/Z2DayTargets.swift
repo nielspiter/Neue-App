@@ -19,7 +19,13 @@ import Foundation
 /// „zum Schutz angehoben“ (`braked` = false). Ohne jeden Eintrag gilt für vergangene Tage der heutige Plan, ebenfalls
 /// ohne Bremse.
 ///
+/// GP-0350c (R4): Je Tag stehen auch die Nährwert-Ziele (Eiweiß, Kohlenhydrate, Fett) da; ein vergangener Tag zeigt
+/// die Nährwerte SEINES Tages (`macros`). Ältere Einträge ohne Nährwerte: heutiger Plan wie bisher.
+///
 /// Nur auf dem iPhone; „Alle Daten löschen“ und die Sicherung erfassen den Schlüssel über `Z2TargetRange.userKeys`.
+/// Die Bremse je Tag gehört in die Sicherung (GP-0350c, R5): sie folgt aus Ziel und Untergrenze; ohne sie würde ein
+/// eingelesener Tag, dessen Ziel die Bremse angehoben hatte, fälschlich „über“ gewertet. Nicht in der Sicherung ist nur
+/// die Liste der Schutztage mit Datum (`Z2OneCount.protectionDaysKey`).
 enum Z2DayTargets {
     static let storageKey = "gp.z2.dayTargets"
     /// So viele Tage vor heute hält eine Änderung fest (Woche, Monat, Wochenbericht und Rückblick reichen nicht weiter).
@@ -35,8 +41,30 @@ enum Z2DayTargets {
         var on: Double
         /// Die Schutz-Bremse hatte das Ziel angehoben (`Z2TargetRange.brakeRaised`).
         var braked: Bool
+        /// GP-0350c (R4): Nährwert-Ziele des Tages bei Schalter aus bzw. an. Optional, damit Einträge aus der Zeit vor
+        /// GP-0350c (nur kcal und Bremse) weiter gelesen werden; ohne sie gilt für die Nährwerte der heutige Plan.
+        var macrosOff: Macros? = nil
+        var macrosOn: Macros? = nil
 
         func target(rangeOn: Bool) -> Double { rangeOn ? on : off }
+        func macros(rangeOn: Bool) -> Macros? { rangeOn ? macrosOn : macrosOff }
+    }
+
+    /// Eiweiß, Kohlenhydrate und Fett (g) eines Tages, wie `GainPlan.targets(on:calendar:rangeOn:)` sie an dem Tag gab.
+    struct Macros: Codable, Equatable {
+        var protein: Double
+        var carbs: Double
+        var fat: Double
+
+        init(protein: Double, carbs: Double, fat: Double) {
+            self.protein = protein
+            self.carbs = carbs
+            self.fat = fat
+        }
+
+        init(_ day: DayMacros) {
+            self.init(protein: day.protein, carbs: day.carbs, fat: day.fat)
+        }
     }
 
     /// Woher das Ziel eines Tages kommt.
@@ -118,6 +146,17 @@ enum Z2DayTargets {
         }
     }
 
+    /// GP-0350c (R4): Nährwert-Ziele eines vergangenen Tages, wie sie an dem Tag galten. Dieselbe Regel wie `target`
+    /// (festgehalten, vor dem ersten festgehaltenen Tag das früheste); nil = heutiger Plan (heute, später, seit der letzten
+    /// Änderung, nichts festgehalten oder ein Eintrag ohne Nährwerte von vor GP-0350c).
+    static func macros(on day: Date, book: Book, rangeOn: Bool, today: Date = .now,
+                       calendar: Calendar = .current) -> Macros? {
+        switch book.lookup(day, today: today, calendar: calendar) {
+        case .stored(let entry), .beforeRecords(let entry): return entry.macros(rangeOn: rangeOn)
+        case .current, .unknown: return nil
+        }
+    }
+
     /// Galt an dem Tag die Schutz-Bremse? Nur, was festgehalten ist (sonst false: kein „zum Schutz“ ohne Beleg).
     static func braked(on day: Date, plan: GainPlan?, book: Book, today: Date = .now,
                        defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
@@ -164,9 +203,9 @@ enum Z2DayTargets {
             if let earliest, day < earliest { break }
             let key: String = DayCompleteness.dayKey(day, calendar: calendar)
             guard entries[key] == nil else { continue }
-            entries[key] = Entry(off: plan.targets(on: day, calendar: calendar, rangeOn: false).kcal,
-                                 on: plan.targets(on: day, calendar: calendar, rangeOn: true).kcal,
-                                 braked: braked)
+            let off: DayMacros = plan.targets(on: day, calendar: calendar, rangeOn: false)
+            let on: DayMacros = plan.targets(on: day, calendar: calendar, rangeOn: true)
+            entries[key] = Entry(off: off.kcal, on: on.kcal, braked: braked, macrosOff: Macros(off), macrosOn: Macros(on))
             changed = true
         }
         guard changed else { return }
