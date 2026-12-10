@@ -263,3 +263,12 @@ Braucht das Ja des Inhabers:
 - Quellen im Original NICHT gelesen: Netzsperre in beiden Umgebungen (GainPlate-Strang und Koordination). Jede Zeile der Quellen-Tabelle steht auf „nicht belegbar“. Die Faktoren bleiben unverändert, bis die Originale gelesen sind.
 - Offen beim Inhaber: Freigabe der Fachseiten zum Lesen (FAO, PubMed, DGE, EFSA). Die Umgebungs-Änderung wird nicht erneut ausgelöst, solange er nicht da ist (hängt sonst den ganzen Strang auf).
 - Auffälligkeit aus dem Papier, noch nicht entschieden: Schritt-Stufe 7.500–10.000 rechnet mit 1,65, die Fragebogen-Stufe „Aktiv“ mit 1,7. Angleichen erst mit gelesener Quelle.
+
+### Nachtrag 10.12., 11:40 UTC: Bündel 5 und 6 gebaut (ohne Lauf), kJ-Befund
+
+- Linie (alle ohne Mac-Lauf, vorgeprüft): gp-0342-schutz → gp-0343-buendel2 → gp-0344-daten → gp-0345-start → `claude/gp-0346-kopf` (f1e8c8910) → `claude/gp-0347-texte` (212c26556). Läufe später: 1, 2, 3+4, 5+6 (Reihenfolge fest, zuerst Schutz).
+- Bündel 5: Paket 1 aus dem Video (nur neue Oberfläche): eine Kopfzeile mit „Heute“ und Datum links, Kalender-Knopf und GainPlate-Zeichen rechts, Wochenleiste direkt darunter. Geburtsjahr-Räder im Profil nur mit erlaubten Jahren (18 bis 100), Ablehnung beim Speichern bleibt als zweite Sperre.
+- Bündel 6: Texte (Schutz- und Budget-Sprache, Begriffe Tagesziel/Tagesbedarf/Sollbereich, Englisch), Satz zur Wochen-Anpassung an der Untergrenze („Beim Zunehmen senkt GainPlate dein Ziel nicht unter deinen Tagesbedarf.“).
+- Nicht gebaut, Frage an den Inhaber: Grautöne statt Gelb/Orange/Rot im Monat (widerspräche seiner Farbfolge vom 9.12., darum zurückgenommen).
+- Befund (bestand schon vorher): Wer kJ wählt, sieht an mehreren Stellen doppelt umgerechnete Zahlen (1.000 kcal erscheinen als rund 17.506 kJ statt 4.184 kJ). Auftrag erteilt: Bündel 7 „kJ einmal umrechnen“ mit Test, der den Fehler gefunden hätte; klären, ob auch die Store-Fassung betroffen ist.
+- Danach aus dem Soll-Abgleich: Kalorien gegen Sollbereich, Nährwert-Feld „Nur zur Orientierung“, Mahlzeiten im Verbund, Fortschritt, Profil-Reihenfolge als Varianten.
