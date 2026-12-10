@@ -1360,7 +1360,8 @@ func scheduleStaleReminder(_ item: ClosetItem) {
     Task {
         guard await Reminders.requestPermission() else { return }
         // Inzwischen verkauft, gelöscht oder nicht mehr online? Dann nicht planen (Absagen lief schon).
-        guard item.stage == .listed else { return }
+        // Erst prüfen, ob das Objekt noch lebt (wie in markOnline, WW-0256): sonst Absturz unter iOS 17.
+        guard item.modelContext != nil, !item.isDeleted, item.stage == .listed else { return }
         await Reminders.scheduleOnce(id: id, at: fireAt, title: T("stale.push.title"), body: T("stale.push.body", title))
     }
 }
