@@ -41,6 +41,27 @@ enum Z2ProfileFlat {
     static let rank2Order: [NewProfileRows.Row] = [.goals, .angaben, .settings, .reminders, .health, .subscription, .data,
                                                    .help, .legal]
 
+    /// GP-0332 „Profil Platz 3“ („Häufiges zuerst“): Oft gebraucht (Ziel, Erinnerungen, Darstellung), Selten gebraucht
+    /// (Angaben, Gesundheit, Abo, Export, Hilfe), Rechtliches und Löschen (Datenschutz, abgesetzt Alles löschen).
+    static let rank3Order: [NewProfileRows.Row] = [.goals, .reminders, .settings, .angaben, .health, .subscription, .data,
+                                                   .help, .legal]
+
+    static func rank3SectionKey(_ row: NewProfileRows.Row) -> String {
+        switch row {
+        case .goals, .reminders, .settings: return "gp332.section.often"
+        case .angaben, .health, .subscription, .data, .help: return "gp332.section.rare"
+        case .legal, .deleteAll: return "gp332.section.legal"
+        }
+    }
+
+    /// Titel vor einer Zeile in Platz 3, wenn mit ihr eine neue Gruppe beginnt.
+    static func rank3TitleKey(before row: NewProfileRows.Row, in rows: [NewProfileRows.Row]) -> String? {
+        guard let index = rows.firstIndex(of: row) else { return nil }
+        let key: String = rank3SectionKey(row)
+        if index == 0 { return key }
+        return rank3SectionKey(rows[index - 1]) == key ? nil : key
+    }
+
     static func rank2Group(_ row: NewProfileRows.Row) -> Int {
         switch row {
         case .goals, .angaben: return 0
@@ -58,9 +79,12 @@ enum Z2ProfileFlat {
     /// Zeilen über dem Trennstrich; `cardShown`: die Plan-Karte ersetzt „Ziel und Sollbereich“. Im Schutzfall Hilfe zuerst.
     static func rows(_ visible: [NewProfileRows.Row], cardShown: Bool, protection: Bool,
                      variant: Z2PreviewFlags.ProfileVariant = .standard) -> [NewProfileRows.Row] {
-        var out: [NewProfileRows.Row] = variant == .rank2
-            ? rank2Order.filter { visible.contains($0) }
-            : order.filter { visible.contains($0) && !(cardShown && $0 == .goals) }
+        var out: [NewProfileRows.Row]
+        switch variant {
+        case .rank2: out = rank2Order.filter { visible.contains($0) }
+        case .rank3: out = rank3Order.filter { visible.contains($0) }
+        case .standard, .rank1: out = order.filter { visible.contains($0) && !(cardShown && $0 == .goals) }
+        }
         if protection, let index = out.firstIndex(of: .help), index > 0 {
             out.remove(at: index)
             out.insert(.help, at: 0)

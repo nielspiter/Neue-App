@@ -41,13 +41,14 @@ enum Z2PreviewFlags {
 
     /// GP-0327 (Niels: „Da brauche ich noch Varianten“): Profil in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2.
     enum ProfileVariant: String, CaseIterable {
-        case standard, rank1, rank2
+        case standard, rank1, rank2, rank3
 
         var titleKey: String {
             switch self {
             case .standard: return "gp318.look.current"
             case .rank1: return "gp327.profile.rank1"
             case .rank2: return "gp327.profile.rank2"
+            case .rank3: return "gp332.profile.rank3"
             }
         }
     }

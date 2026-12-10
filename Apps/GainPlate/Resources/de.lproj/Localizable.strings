@@ -5594,3 +5594,8 @@
 "gp331.open" = "offen";
 "gp331.over" = "darüber";
 "gp331.balance.f" = "Form F (Platz 4: Rechenzeile)";
+/* GP-0332: Profil Platz 3 */
+"gp332.profile.rank3" = "Platz 3 (Häufiges zuerst)";
+"gp332.section.often" = "Oft gebraucht";
+"gp332.section.rare" = "Selten gebraucht";
+"gp332.section.legal" = "Rechtliches und Löschen";

@@ -5594,3 +5594,8 @@
 "gp331.open" = "open";
 "gp331.over" = "above";
 "gp331.balance.f" = "Form F (rank 4: equation)";
+/* GP-0332: profile rank 3 */
+"gp332.profile.rank3" = "Rank 3 (frequent first)";
+"gp332.section.often" = "Used often";
+"gp332.section.rare" = "Used rarely";
+"gp332.section.legal" = "Legal and delete";

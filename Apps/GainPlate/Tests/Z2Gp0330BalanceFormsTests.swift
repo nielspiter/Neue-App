@@ -32,3 +32,27 @@ final class Z2Gp0330BalanceFormsTests: XCTestCase {
         XCTAssertEqual(Z2Balance.Variant.allCases.count, 6)
     }
 }
+
+/// GP-0332: Profil Platz 3 „Häufiges zuerst“ in der Vorschau-Auswahl.
+final class Z2Gp0332ProfileRank3Tests: XCTestCase {
+    func testRank3OrderAndTitles() {
+        let all: [NewProfileRows.Row] = NewProfileRows.Row.allCases
+        let rows = Z2ProfileFlat.rows(all, cardShown: true, protection: false, variant: .rank3)
+        XCTAssertEqual(rows, [.goals, .reminders, .settings, .angaben, .health, .subscription, .data, .help, .legal])
+        XCTAssertEqual(Z2ProfileFlat.rank3TitleKey(before: .goals, in: rows), "gp332.section.often")
+        XCTAssertNil(Z2ProfileFlat.rank3TitleKey(before: .settings, in: rows))
+        XCTAssertEqual(Z2ProfileFlat.rank3TitleKey(before: .angaben, in: rows), "gp332.section.rare")
+        XCTAssertEqual(Z2ProfileFlat.rank3TitleKey(before: .legal, in: rows), "gp332.section.legal")
+        XCTAssertEqual(Z2ProfileFlat.rows(all, cardShown: true, protection: true, variant: .rank3).first, .help,
+                       "Schutzfall: Hilfe vorn")
+    }
+
+    func testVariantChoice() {
+        let suite = "gp332-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        d.set(Z2PreviewFlags.ProfileVariant.rank3.rawValue, forKey: Z2PreviewFlags.profileVariantKey)
+        XCTAssertEqual(Z2PreviewFlags.profileVariant(defaults: d), .rank3)
+        XCTAssertTrue(Z2ProfileFlat.isOn(defaults: d) == Z2ProfileOrder.isOn(defaults: d), "Platz 3 bringt die neue Reihenfolge mit")
+    }
+}
