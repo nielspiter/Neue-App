@@ -273,3 +273,4 @@
 - 10.12.2026 07:48 UTC: F+G+H grün (Lauf 48495604503), PR 605. Rundgang 17,1 s / 3,9 s. Messhilfe: keine Kontrast-Stelle an der unteren Leiste; eBay-Befund nicht mehr da, „ohne Element“ bei xxl bleibt. I und J geprüft, warten.
 - 2026-12-10 07:52 UTC Zugang 1 (Koordination): Wiederwert F+G+H grün (48495604503), PR 605 eingefädelt (e4wcma 6c384504); Go für einen Lauf I+J; danach Text-Runde. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
 - 10.12.2026 07:49 UTC: I+J auf 6c384504 gesetzt (69de01a09), Gesamtprüfung läuft. WW-0232 Messstand ergänzt, am Gerät ansehen.
+- 10.12.2026 07:52 UTC: Lauf I+J 48499426971 gestartet 07:52 UTC auf 69de01a09 (Gesamtprüfung ohne Befund). Store-Abgleich abgelegt. Textrunde (K) läuft.
