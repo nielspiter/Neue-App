@@ -326,7 +326,7 @@ struct QuestionPage: View {
                 set: { answers[question.id] = BirthYearChoice.answer(for: $0) }
             )) {
                 Text(L("onboarding.birthYear.choose")).tag(Int?.none)
-                ForEach(BirthYearChoice.years(), id: \.self) { year in
+                ForEach(BirthYearChoice.years(including: answers.int(question.id)), id: \.self) { year in
                     Text(String(year)).tag(Int?.some(year))
                 }
             }
@@ -611,9 +611,13 @@ struct ShowcaseContent: View {
 /// Auswahl des Geburtsjahrs im Fragebogen (Altersgrenze). Reine Regeln, damit sie ohne Oberfläche testbar sind.
 enum BirthYearChoice {
     /// Wählbare Jahre, neuestes zuerst (wie bisher: vor 10 bis vor 90 Jahren).
-    static func years(now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    /// `including`: ein schon gespeichertes Jahr außerhalb dieser Spanne (z. B. später im Profil geändert) wird mit
+    /// angeboten, damit das Rad die gespeicherte Antwort zeigt statt „Bitte wählen“.
+    static func years(including saved: Int? = nil, now: Date = .now, calendar: Calendar = .current) -> [Int] {
         let thisYear = calendar.component(.year, from: now)
-        return Array((thisYear - 90...thisYear - 10).reversed())
+        var years = Array(thisYear - 90...thisYear - 10)
+        if let saved, !years.contains(saved) { years.append(saved) }
+        return years.sorted(by: >)
     }
 
     /// Gespeicherte Antwort zu einer Auswahl: „Bitte wählen“ (`nil`) ist keine Antwort.

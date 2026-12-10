@@ -36,6 +36,15 @@ final class BirthYearChoiceTests: XCTestCase {
         XCTAssertEqual(years.count, 81)
     }
 
+    func testSavedYearOutsideRangeIsStillShown() {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = DateComponents(calendar: calendar, year: 2026, month: 12, day: 10).date!
+        let years = BirthYearChoice.years(including: 1930, now: now, calendar: calendar)
+        XCTAssertEqual(years.last, 1930)
+        XCTAssertEqual(years.count, 82)
+        XCTAssertEqual(BirthYearChoice.years(including: 1990, now: now, calendar: calendar).count, 81)
+    }
+
     func testTooYoungStillBlockedAsBefore() {
         let thisYear = Calendar.current.component(.year, from: .now)
         XCTAssertFalse(AgeGate.isOldEnough(birthYear: thisYear - 15, minimumAge: 18))
