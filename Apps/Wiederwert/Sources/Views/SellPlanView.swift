@@ -27,6 +27,10 @@ struct SellPlanView: View {
     /// WW-0256: vorgeschlagene Plattform für „Verkauft auf“ (`nil` = aus einer früheren Angabe des Nutzers).
     @State private var suggestedSoldOn: ListingPlatform?
     @State private var stillOnline: [ListingPlatform] = []
+    /// WW-0258 (N-2, nur Vorschau „Nach dem Übergeben“): „Andere Börse / nicht angeben“ gewählt.
+    @State private var soldOnUnspecified = false
+    /// WW-0259 (N-3, nur Vorschau): Rückfrage vor „Verkauf zurücknehmen“.
+    @State private var confirmUnsell = false
     @State private var copied: String?
     @State private var confirmDelete = false
     /// Neuer Preis für die Nachricht an Interessenten: `nil`, bis der Verkäufer ihn selbst eingestellt hat.
@@ -79,10 +83,20 @@ struct SellPlanView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if item.stage > .valued && item.stage != .done {
-                        Button {
-                            stepBack()
-                        } label: {
-                            Label(T("plan.stepBack"), systemImage: "arrow.uturn.backward")
+                        // WW-0259 (N-3, nur Vorschau): Bei „verkauft“ heißt der Schritt „Verkauf zurücknehmen“, mit Rückfrage.
+                        // Nach „verschickt“ bleibt es wie bisher (Entscheidung 4 des Inhabers steht aus).
+                        if SaleHonest.asksBeforeUnsell(stage: item.stage, on: PreviewFlag.after.isOn) {
+                            Button {
+                                confirmUnsell = true
+                            } label: {
+                                Label(T("plan.unsell"), systemImage: "arrow.uturn.backward")
+                            }
+                        } else {
+                            Button {
+                                stepBack()
+                            } label: {
+                                Label(T("plan.stepBack"), systemImage: "arrow.uturn.backward")
+                            }
                         }
                     }
                     Button(role: .destructive) {
@@ -108,6 +122,14 @@ struct SellPlanView: View {
                 try? context.save()
                 dismiss()
             }
+        }
+        .confirmationDialog(T("plan.unsell.confirm"), isPresented: $confirmUnsell, titleVisibility: .visible) {
+            Button(T("plan.unsell"), role: .destructive) {
+                stepBack()
+                Announce.sayAfterTransition(T("a11y.unsold"))  // WW-0259: Zurücknehmen wird angesagt
+            }
+        } message: {
+            Text(T("plan.unsell.note"))
         }
         .sheet(isPresented: $showSoldSheet) { soldSheet }
         .overlay(alignment: .bottom) {
@@ -148,6 +170,8 @@ struct SellPlanView: View {
     private func headerDetail(_ analysis: ResaleAnalysis) -> String {
         let currency = analysis.price.normalized.currency
         if item.stage.isSold {
+            // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“, nicht „verkauft für 0 €“.
+            if SaleHonest.isGiveaway(soldPrice: item.soldPrice, on: PreviewFlag.after.isOn) { return T("plan.header.given") }
             return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
         }
         if showPrice, let entry = Selling.stackPrice(of: item) {
@@ -185,7 +209,17 @@ struct SellPlanView: View {
         case .priced: listingStep(analysis)
         case .listed: waitingStep(analysis)
         case .sold: shippingStep
-        case .done: doneCard(analysis)
+        case .done:
+            doneCard(analysis)
+            // WW-0263 (N4, nur Vorschau „Einnahmen neu“): offene Löschbitten bleiben sichtbar, bis alle abgehakt sind, und es
+            // gibt einen Weg weiter (vorher endete der Fahrplan hier ohne Knopf).
+            if PreviewFlag.earnings.isOn {
+                if SoldElsewhere.openCount(of: item) > 0 { removeElsewhereCard }
+                Button { dismiss() } label: {
+                    Label(T("done.next"), systemImage: "arrow.uturn.backward")
+                }
+                .planSecondaryButton()
+            }
         }
     }
 
@@ -476,6 +510,11 @@ struct SellPlanView: View {
             Button(T("sold.confirm")) { markSold() }
                 .planPrimaryButton()
                 .disabled(parsedSoldPrice == nil)
+            // WW-0258 (N-2, nur Vorschau): Warum der Knopf gesperrt ist, steht darunter.
+            if PreviewFlag.after.isOn, let problem = SaleHonest.soldPriceProblem(soldPriceText) {
+                Text(problem.text).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -500,6 +539,7 @@ struct SellPlanView: View {
         .onAppear {
             guard NewSurface.isOn else { return }
             soldOn = SoldElsewhere.soldPlatform(item)
+            soldOnUnspecified = false
             suggestedSoldOn = SoldElsewhere.isSuggestion(item) ? soldOn : nil
             stillOnline = SoldElsewhere.prefill(of: item, soldOn: soldOn)
         }
@@ -511,39 +551,78 @@ struct SellPlanView: View {
             Text(T("sold.soldOn")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             soldOnPicker
             // WW-0256: Die Vorbelegung ist ein Vorschlag (vom Foto bzw. Vinted), keine Angabe des Nutzers; sichtbar sagen.
-            if let suggestedSoldOn, soldOn == suggestedSoldOn {
+            if let suggestedSoldOn, soldOn == suggestedSoldOn, !soldOnOpen {
                 Text(T("sold.soldOn.suggested")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("sold.stillOnline")).font(theme.font(.footnote)).foregroundStyle(Color.quietText).padding(.top, 4)
-                .accessibilityAddTraits(.isHeader)
-            soldStillOnlineLayout {
-                ForEach(ListingPlatform.allCases.filter { $0 != soldOn }) { platform in
-                    Toggle(platform.name, isOn: Binding(
-                        get: { stillOnline.contains(platform) },
-                        set: { on in
-                            stillOnline.removeAll { $0 == platform }
-                            if on { stillOnline.append(platform) }
-                        }
-                    ))
-                    .toggleStyle(.button)
-                    .controlSize(.large)  // WW-0155: Tippfläche
-                    .tint(theme.accent)
-                    .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
+            if !SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item), on: PreviewFlag.after.isOn) {
+                Text(T("sold.stillOnline")).font(theme.font(.footnote)).foregroundStyle(Color.quietText).padding(.top, 4)
+                    .accessibilityAddTraits(.isHeader)
+                soldStillOnlineLayout {
+                    ForEach(ListingPlatform.allCases.filter { soldOnOpen || $0 != soldOn }) { platform in
+                        Toggle(platform.name, isOn: Binding(
+                            get: { stillOnline.contains(platform) },
+                            set: { on in
+                                stillOnline.removeAll { $0 == platform }
+                                if on { stillOnline.append(platform) }
+                            }
+                        ))
+                        .toggleStyle(.button)
+                        .controlSize(.large)  // WW-0155: Tippfläche
+                        .tint(theme.accent)
+                        .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
+                    }
                 }
-            }
-            if NewSurface.isOn, !SoldElsewhere.listedPlatforms(of: item).isEmpty {
-                Text(T("sold.stillOnline.fromListed")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                if NewSurface.isOn, !SoldElsewhere.listedPlatforms(of: item).isEmpty {
+                    Text(T("sold.stillOnline.fromListed")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(T("sold.stillOnline.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("sold.stillOnline.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// WW-0258 (N-2): „Andere Börse / nicht angeben“ gilt nur mit der Vorschau.
+    private var soldOnOpen: Bool { PreviewFlag.after.isOn && soldOnUnspecified }
+
+    /// WW-0258 (N-2, nur Vorschau): Auswahl mit „Andere Börse / nicht angeben“ (`nil`). Wird diese gewählt, kommt die bisher
+    /// gewählte Börse wieder in „Noch online auf“, wenn sie dort eingestellt oder übergeben ist; wird danach eine Börse
+    /// gewählt, fällt sie aus „Noch online auf“ heraus (wie beim Umschalten zwischen Börsen).
+    private var soldOnSelection: Binding<ListingPlatform?> {
+        Binding(
+            get: { soldOnUnspecified ? nil : soldOn },
+            set: { new in
+                if let new {
+                    stillOnline.removeAll { $0 == new }
+                    soldOnUnspecified = false
+                    soldOn = new
+                } else {
+                    let handed = SoldElsewhere.includesHandedOver ? SoldElsewhere.handedOverPlatforms(of: item) : []
+                    let listed = SoldElsewhere.listedPlatforms(of: item) + handed
+                    if !soldOnUnspecified, listed.contains(soldOn), !stillOnline.contains(soldOn) { stillOnline.append(soldOn) }
+                    soldOnUnspecified = true
+                }
+            }
+        )
     }
 
     /// Segmente; bei größter Schrift passen drei Namen nicht nebeneinander: dann ein Auswahlmenü.
     @ViewBuilder private var soldOnPicker: some View {
-        if SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) {
+        if PreviewFlag.after.isOn {
+            // WW-0258 (N-2): vier Wahlen passen nicht nebeneinander, darum ein Auswahlmenü.
+            Picker(T("sold.soldOn"), selection: soldOnSelection) {
+                ForEach(ListingPlatform.allCases) { Text($0.name).tag(Optional($0)) }
+                Text(T("sold.soldOn.other")).tag(ListingPlatform?.none)
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel(T("sold.soldOn"))
+            .onChange(of: soldOn) { old, new in soldOnChanged(from: old, to: new) }
+            if soldOnUnspecified {
+                Text(T("sold.soldOn.other.note")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) {
             Picker(T("sold.soldOn"), selection: $soldOn) {
                 ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
             }
@@ -596,7 +675,9 @@ struct SellPlanView: View {
                                 // Feste Adresse der Plattform, keine Daten darin (`ListingPlatform.sellURL`).
                                 Task { await UIApplication.shared.open(platform.sellURL) }
                             } label: {
-                                Label(T("sold.remove.open"), systemImage: "arrow.up.forward.app").tapTarget()
+                                // WW-0260 (N-4, nur Vorschau): ehrlich benannt; die feste Adresse ist nicht „Meine Anzeigen“.
+                                Label(PreviewFlag.after.isOn ? T("sold.remove.openPage", platform.name) : T("sold.remove.open"),
+                                      systemImage: "arrow.up.forward.app").tapTarget()
                             }
                             .tint(theme.accent)
                             .accessibilityLabel(T("sold.remove.open.a11y", platform.name))
@@ -637,7 +718,10 @@ struct SellPlanView: View {
         showSoldSheet = false
         Haptics.success()
         // DA-Z2-0012: Mehrere Stück, nur eines verkauft: Der Verkauf wird als eigenes Teil abgelegt, der Rest bleibt online.
-        if ItemQuantity.sellsPerPiece(item), let sold = ItemQuantity.splitSold(from: item, price: price) {
+        // WW-0258 (N-2, nur Vorschau): Das abgespaltene Stück behält die gewählte Börse und seinen Anteil am Einkaufspreis.
+        let honest = PreviewFlag.after.isOn
+        if ItemQuantity.sellsPerPiece(item), let sold = ItemQuantity.splitSold(
+            from: item, price: price, soldPlatformRaw: honest ? (soldOnOpen ? "" : soldOn.rawValue) : nil, sharesPurchase: honest) {
             context.insert(sold)
             core.notePositiveMoment()
             save()
@@ -649,7 +733,12 @@ struct SellPlanView: View {
             item.soldAt = .now
             item.stage = .sold
             Selling.cancelStaleReminder(for: item.id)  // WW-0256: verkauft, keine „noch kein Käufer“-Mitteilung mehr
-            if NewSurface.isOn {
+            if NewSurface.isOn, soldOnOpen {
+                // WW-0258 (N-2): Börse nicht angegeben; alle als „noch online“ gewählten Börsen bleiben in der Löschbitte.
+                item.soldPlatformRaw = ""
+                item.onlinePlatformsRaw = SoldElsewhere.raw(stillOnline)
+                item.removedPlatformsRaw = ""
+            } else if NewSurface.isOn {
                 item.soldPlatformRaw = soldOn.rawValue
                 item.onlinePlatformsRaw = SoldElsewhere.raw(SoldElsewhere.others(online: stillOnline, soldOn: soldOn))
                 item.removedPlatformsRaw = ""
@@ -657,7 +746,11 @@ struct SellPlanView: View {
         }
         core.notePositiveMoment()
         save()
-        Announce.sayAfterTransition(T("a11y.sold"))  // WW-0153: Blatt schließt, dann die Bestätigung
+        if SaleHonest.isGiveaway(soldPrice: price, on: PreviewFlag.after.isOn) {
+            Announce.sayAfterTransition(T("a11y.given"))  // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“
+        } else {
+            Announce.sayAfterTransition(T("a11y.sold"))  // WW-0153: Blatt schließt, dann die Bestätigung
+        }
     }
 
     // MARK: Schritt 4: Versand
@@ -699,7 +792,9 @@ struct SellPlanView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(T("done.title"), systemImage: "checkmark.seal.fill")
                     .font(theme.font(.body, weight: .semibold))
-                Text(T("done.body", Money.format(item.soldPrice, currency: analysis.price.normalized.currency)))
+                // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“.
+                Text(SaleHonest.isGiveaway(soldPrice: item.soldPrice, on: PreviewFlag.after.isOn) ? T("done.body.given")
+                     : T("done.body", Money.format(item.soldPrice, currency: analysis.price.normalized.currency)))
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
                 let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
@@ -719,6 +814,9 @@ struct SellPlanView: View {
         // Über WWMotion (dort @inline(never)), nicht withAnimation direkt: WW0055QuietMotionTests verlangt das für diese Datei.
         WWMotion.change { applyStepBack(to: previous) }
         save()
+        // WW-0257 (N-1, nur Vorschau): Verkauf zurückgenommen, wieder online: Ladenhüter-Mitteilung neu planen (nur mit dem
+        // Schalter im Profil, ab dem Tag „online“).
+        if PreviewFlag.after.isOn, previous == .listed { scheduleStaleReminder(item) }
     }
 
     private func applyStepBack(to previous: SaleStage) {
@@ -728,6 +826,8 @@ struct SellPlanView: View {
             item.soldAt = nil
             // WW-0233 (nur neuer Ablauf): „dort gelöscht“ nach dem Verkauf gilt nicht mehr; wieder übergeben.
             if SoldElsewhere.includesHandedOver { item.reopenRemovedAfterUnsell(now: .now) }
+            // WW-0259 (N-3, nur Vorschau): Börse des Verkaufs und „noch online auf“ gehören zum zurückgenommenen Verkauf.
+            if PreviewFlag.after.isOn { SaleHonest.clearSale(item) }
         }
         if previous < .listed {
             item.listedAt = nil

@@ -1279,7 +1279,7 @@
 "labs.after" = "After handing over";
 "labs.after.note" = "In each item: status per marketplace and what changed since you handed it over.";
 "labs.earnings" = "New earnings";
-"labs.earnings.note" = "Below the ring: revenue per marketplace with where the figure came from. The ring stays.";
+"labs.earnings.note" = "One figure per value, amounts mostly with cents (the curve in whole units), revenue per marketplace and your sales in numbers. Without a goal the summary is at the top. The ring stays if you have a goal.";
 "ads.title" = "Check listings";
 "ads.none" = "No prepared listing yet. First choose marketplaces for your items.";
 "ads.boerse" = "Marketplace";
@@ -1408,3 +1408,36 @@
 "camera.sortSeveral" = "Sort several photos";
 /* WW-0256: honesty by default */
 "sold.soldOn.suggested" = "Suggestion – please check where you sold it.";
+/* WW-0257–0260: honest and complete sale (preview "After handing over") */
+"stale.body.days" = "%1$@ has been online for %2$d days. Lower it to about %3$@?";
+"sold.soldOn.other" = "Other marketplace / don't say";
+"sold.soldOn.other.note" = "The earnings then count under “Marketplace not given”.";
+"sold.reason.empty" = "Enter what you received. Gave it away? Then 0.";
+"sold.reason.notNumber" = "That is not an amount. Please use digits only, with cents after a point.";
+"sold.reason.tooLarge" = "The amount is too large. Please stay below 100,000.";
+"plan.header.given" = "Given away";
+"done.body.given" = "Given away and shipped.";
+"a11y.given" = "Marked as given away.";
+"plan.unsell" = "Undo sale";
+"plan.unsell.confirm" = "Undo sale?";
+"plan.unsell.note" = "The amount and the marketplace of the sale are deleted. The item counts as online again.";
+"a11y.unsold" = "Sale undone. The item counts as online again.";
+"reply.price.title.plain" = "Price";
+"after.sold.deleteIfThere" = "Sold: if the listing is on %@, delete it there, otherwise someone may still buy the item there.";
+"sold.remove.openPage" = "Open the %@ page";
+/* WW-0258 (coordination): purchase price for several pieces */
+"purchase.forAll" = "For all %d pieces together";
+
+// WW-0261 to WW-0264 (bundle O "Earnings: one number, one way", preview "New earnings" only)
+"earn3.mixedCurrency" = "Your amounts are in different currencies (%@). The totals here only add them up, without converting.";
+"earn3.sell" = "Record a sale";
+"earn3.sell.lead" = "You marked these items as online. Tap the one you sold.";
+"earn3.sell.none" = "No item is marked as online right now.";
+"earn3.title" = "Your sales in numbers";
+"earn3.byMonth" = "Per month";
+"earn3.line" = "%1$@: %2$d sold, %3$@ in total";
+"earn3.gap.title" = "Time between your entries \"online\" and \"sold\"";
+"earn3.gap" = "Days on average: %1$d (sales counted: %2$d)";
+"earn3.note" = "Only from your own entries in Wiederwert. The days count from your entry \"online\" to your entry \"sold\", not how long the listing was up on the marketplace. Fees and shipping are not deducted.";
+"flow.stand.sold.open" = "Go to earnings";
+"done.next" = "Done, go back";

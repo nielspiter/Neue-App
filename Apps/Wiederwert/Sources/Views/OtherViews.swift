@@ -30,20 +30,25 @@ struct EarningsView: View {
     @State private var digestCache = EarningsDigestCache()
     /// DA-Z2-0011 (nahe Fassung): gewählter Zeitraum der Einnahmen-Karte.
     @State private var period: EarningsPeriod = .month
+    /// WW-0263 (N1, nur Vorschau „Einnahmen neu“): Liste der Sachen, die online sind, zum Eintragen eines Verkaufs.
+    @State private var showSellable = false
     private var summary: Selling.Summary { NewSurface.isOn ? digestCache.current.summary : Selling.summary(of: items) }
     /// WW-0256 (Ehrlichkeit, ab Werk): Ein Ziel gibt es nur, wenn der Nutzer eines gespeichert hat. Vorher nahm die Seite
     /// 100 € an („Noch 100 € bis zu deinem Ziel“), auch nach „kein Ziel“ im Fragebogen.
     private var hasGoal: Bool { goalStored > 0 }
     private var goal: Double { goalStored }
     /// Zeile unter der Zahl: wie viel noch bis zum Ziel (neue Oberfläche: diesen Monat).
+    /// WW-0261 (Q3): mit `PreviewFlag.earnings` dieselbe Rundung und Währung wie der Rest der Seite; ohne wie bisher.
     private var goalLine: String {
         let earned = ringEarned
+        let currency: EarningsOne.Currency? = PreviewFlag.earnings.isOn ? EarningsOne.currency(of: items) : nil
+        func money(_ value: Double) -> String { EarningsOne.money(value, currency: currency) }
         if NewSurface.isOn {
-            return earned >= goal ? T("earn.goal.month.done", Money.format(goal))
-                : T("earn.goal.month.left", Money.format(goal - earned), Money.format(goal))
+            return earned >= goal ? T("earn.goal.month.done", money(goal))
+                : T("earn.goal.month.left", money(goal - earned), money(goal))
         }
-        return earned >= goal ? T("earn.goal.done", Money.format(goal))
-            : T("earn.goal.left", Money.format(goal - earned), Money.format(goal))
+        return earned >= goal ? T("earn.goal.done", money(goal))
+            : T("earn.goal.left", money(goal - earned), money(goal))
     }
 
     /// DA-Z2-0017: In der neuen Oberfläche zählt für Ring und Ziel nur der laufende Kalendermonat.
@@ -62,6 +67,18 @@ struct EarningsView: View {
             ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: PlanSurface.sectionSpacing(on: NewSurface.isOn)) {
+                    // WW-0261 bis WW-0264 (Bündel O „Einnahmen: eine Zahl, ein Weg“, nur Vorschau „Einnahmen neu“): eine Quelle je
+                    // Zahl. Ohne den Schalter ist `pageCurrency` `nil` und die Seite bleibt wie bisher.
+                    let earningsOn = PreviewFlag.earnings.isOn
+                    let pageCurrency: EarningsOne.Currency? = earningsOn ? EarningsOne.currency(of: items) : nil
+                    let ledger: EarningsLedger? = earningsOn && summary.soldCount > 0 ? EarningsLedger.make(items) : nil
+                    // WW-0262 (O-2): Ohne gespeichertes Ziel gibt es keinen Ring; die Rechnung steht oben an seiner Stelle,
+                    // statt einer zweiten Summe („diesen Monat“ steht in der Karte „Einnahmen im Zeitraum“).
+                    let ledgerOnTop = earningsOn && !hasGoal && ledger != nil
+                    if ledgerOnTop, let ledger, let pageCurrency {
+                        EarningsLedgerCard(ledger: ledger, currency: pageCurrency.code)
+                    }
+                    if !ledgerOnTop {
                     PlanCard(padding: 16) {
                         LargeTypeRow(spacing: 16) {  // WW-0154: bei größter Schrift Ring über der Zahl
                             if hasGoal {
@@ -76,11 +93,20 @@ struct EarningsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(NewSurface.isOn ? T("earn.earned.month") : T("earn.earned")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    if let pageCurrency {
+                                        // WW-0261 (Q3/Q5, A2): Betrag samt Währung aus derselben Quelle wie die Rechnung, mit Cent;
+                                        // kein festes „€“ daneben (VoiceOver las es einzeln vor).
+                                        Text(EarningsOne.money(ringEarned, currency: pageCurrency))
+                                            .textRole(.figure)
+                                            .monospacedDigit()
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    } else {
                                     // Bewegungsregel B-4: Die Zahl steht sofort, nur der Ring läuft zu seinem Wert.
                                     Text(ringEarned.formatted(.number.precision(.fractionLength(0))))
                                         .textRole(.figure)
                                         .monospacedDigit()
                                     Text("€").font(theme.font(.body)).foregroundStyle(Color.quietText)
+                                    }
                                 }
                                 // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).
                                 .foregroundStyle(.primary)
@@ -94,14 +120,27 @@ struct EarningsView: View {
                         // WW-0154: eine Ansage statt Bruchstücke („45 %“, „€“ …).
                         .accessibilityElement(children: .combine)
                     }
+                    }
+                    // WW-0261 (Q5): Verkäufe in mehreren Währungen werden nicht still umgerechnet; das sagt die Seite.
+                    if let pageCurrency, pageCurrency.isMixed {
+                        Text(T("earn3.mixedCurrency", pageCurrency.codes.joined(separator: ", ")))
+                            .textRole(.note).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     // DA-Z2-0011 (nahe Fassung): Zeitraum-Wahl mit Gewinn, erst wenn es einen Verkauf gibt (keine Karte mit „0 €“).
                     if NewSurface.isOn, summary.soldCount > 0 {
-                        EarningsPeriodCard(period: $period, result: Selling.periodEarnings(items, period: period))
+                        EarningsPeriodCard(period: $period, result: Selling.periodEarnings(items, period: period),
+                                           currency: pageCurrency?.code ?? "EUR")
                     }
                     // WW-0212: „Einnahmen neu“ (nur Vorschau), unter dem Ring.
-                    if PreviewFlag.earnings.isOn, summary.soldCount > 0 {
-                        EarningsLedgerCard(ledger: EarningsLedger.make(items),
-                                           currency: items.first { $0.stage.isSold }?.analysis?.price.normalized.currency ?? "EUR")
+                    if PreviewFlag.earnings.isOn, summary.soldCount > 0, !ledgerOnTop, let ledger, let pageCurrency {
+                        EarningsLedgerCard(ledger: ledger, currency: pageCurrency.code)
+                    }
+                    // WW-0264 (O-4, Soll D): „Deine Verkäufe in Zahlen“, nur aus vorhandenen eigenen Angaben.
+                    if ledger != nil, let pageCurrency {
+                        // Je Börse steht schon in „Erlös je Börse“; hier nur Monate und Tage (keine doppelten Summen).
+                        EarningsNumbersCard(months: EarningsOne.soldMonths(NewSurface.isOn ? digestCache.current.months : Selling.monthly(items)),
+                                            gap: EarningsOne.entryGap(of: items), currency: pageCurrency)
                     }
                     let week = NewSurface.isOn ? digestCache.current.week : Selling.week(items)
                     PlanCard(padding: 16) {
@@ -111,7 +150,7 @@ struct EarningsView: View {
                                 weekStat("\(week.added)", T("week.added"))
                                 weekStat("\(week.listed)", T("week.listed"))
                                 weekStat("\(week.sold)", T("week.sold"))
-                                weekStat(Money.format(week.earned), T("week.earned"))
+                                weekStat(EarningsOne.money(week.earned, currency: pageCurrency), T("week.earned"))
                             }
                             // Nahe Fassung, größte Schrift: untereinander, damit nichts abgeschnitten wird.
                             if PlanSurface.stacksFigures(on: NewSurface.isOn, size: dynamicTypeSize) {
@@ -136,7 +175,7 @@ struct EarningsView: View {
                                             Text(Selling.safeTitle(of: item)).font(theme.font(.body)).lineLimit(2)
                                                 .fixedSize(horizontal: false, vertical: true)
                                             // Der echte Erlös zuerst und stärker, die alte Orientierung klein darunter (Astra 4).
-                                            Text(T("recent.sold", Money.format(item.soldPrice)))
+                                            Text(T("recent.sold", EarningsOne.money(item.soldPrice, currency: pageCurrency)))
                                                 .font(theme.font(.body, weight: .semibold)).monospacedDigit()
                                                 .fixedSize(horizontal: false, vertical: true)
                                             if showPrice, let analysis = item.analysis {
@@ -163,6 +202,14 @@ struct EarningsView: View {
                         Text(T("earn.noSalesYet")).textRole(.note).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    // WW-0263 (N1, nur Vorschau): Ist etwas online, führt ein Knopf zur Liste dieser Sachen (auch nach dem
+                    // ersten Verkauf).
+                    if earningsOn, !EarningsOne.sellable(items).isEmpty {
+                        Button { showSellable = true } label: {
+                            Label(T("earn3.sell"), systemImage: "checkmark.seal")
+                        }
+                        .planSecondaryButton()
+                    }
                     // Ehrlicher Abgleich: grobe Orientierung gegen die eigenen, eingetragenen Erlöse (nur mit Preis-Orientierung an).
                     if showPrice, let accuracy = NewSurface.isOn ? digestCache.current.accuracy : Selling.orientationAccuracy(items) {
                         AccuracyCard(accuracy: accuracy).id("accuracy")
@@ -187,7 +234,7 @@ struct EarningsView: View {
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(month.month.formatted(.dateTime.month(.wide)))
                                                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                                                Text(month.earned > 0 ? Money.format(month.earned) : T("months.none"))
+                                                Text(month.earned > 0 ? EarningsOne.money(month.earned, currency: pageCurrency) : T("months.none"))
                                                     .font(theme.font(.body)).monospacedDigit()
                                                     .fixedSize(horizontal: false, vertical: true)
                                             }
@@ -198,7 +245,7 @@ struct EarningsView: View {
                                 HStack(alignment: .bottom, spacing: 8) {
                                     ForEach(months) { month in
                                         VStack(spacing: 8) {
-                                            Text(month.earned > 0 ? Money.format(month.earned) : " ")
+                                            Text(month.earned > 0 ? EarningsOne.money(month.earned, currency: pageCurrency) : " ")
                                                 .font(theme.font(.footnote)).monospacedDigit().foregroundStyle(Color.quietText)
                                                 .lineLimit(1).minimumScaleFactor(0.7)
                                             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -211,7 +258,7 @@ struct EarningsView: View {
                                         // Leitfaden 20: Ein Monat ohne Verkauf ist eine Lücke mit Monatsnamen, auch für VoiceOver.
                                         .accessibilityElement(children: .ignore)
                                         .accessibilityLabel(month.month.formatted(.dateTime.month(.wide)))
-                                        .accessibilityValue(month.earned > 0 ? Money.format(month.earned) : T("months.none"))
+                                        .accessibilityValue(month.earned > 0 ? EarningsOne.money(month.earned, currency: pageCurrency) : T("months.none"))
                                     }
                                 }
                                 .frame(height: 130, alignment: .bottom)
@@ -225,8 +272,17 @@ struct EarningsView: View {
                     if summary.soldCount > 0 {
                     let tiles = Group {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
+                        if let pageCurrency {
+                            // WW-0261 (Q1, Q4): derselbe Schnitt wie in der Rechnung (nur Verkäufe mit Betrag); Inseratspreise
+                            // mit Stückzahl wie auf der Startseite. Ohne Verkauf mit Betrag keine Kachel „Ø“.
+                            if let average = ledger?.averagePerItem {
+                                StatTile(value: EarningsOne.money(average, currency: pageCurrency), label: T("earn.average"), systemImage: "divide.circle.fill")
+                            }
+                            StatTile(value: EarningsOne.money(EarningsOne.listingValue(of: items), currency: pageCurrency), label: T("earn.open"), systemImage: "hanger")
+                        } else {
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
                         StatTile(value: (NewSurface.isOn ? digestCache.current.openSumText : Selling.sumText(items.filter { !$0.stage.isSold }.compactMap { Selling.stackPrice(of: $0) })) ?? Money.format(0), label: T("earn.open"), systemImage: "hanger")
+                        }
                     }
                     if PlanSurface.stacksFigures(on: NewSurface.isOn, size: dynamicTypeSize) {
                         VStack(spacing: 8) { tiles }
@@ -250,6 +306,8 @@ struct EarningsView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.earnings"))
+            // WW-0263 (N1): „Verkauf eintragen“ führt zu den Sachen, die online sind (nur Vorschau).
+            .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
             // Beim Scrollen darf unter dem Titel kein Inhalt durchschimmern (Bild 16a, 4.12.).
             .toolbarBackground(.visible, for: .navigationBar)
             .solidTopEdge()
@@ -387,6 +445,8 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
+        // WW-0265 (ab Werk): alle geplanten und zugestellten Mitteilungen der App gehören zu den eigenen Daten.
+        DataReset.clearNotifications()
         try? context.delete(model: ClosetItem.self)
         try? context.save()
         badges.reset()

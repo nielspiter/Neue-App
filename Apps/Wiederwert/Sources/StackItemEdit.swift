@@ -73,4 +73,19 @@ extension StackItemEdit {
         guard item.purchasePrice > 0 else { return "" }
         return item.purchasePrice.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
     }
+
+    /// WW-0258 (N-2, nur Vorschau „Nach dem Übergeben“): Anteil eines Stücks am Einkaufspreis, auf Cent gerundet.
+    static func purchaseShare(_ total: Double, units: Int) -> Double {
+        guard total > 0, units > 0 else { return 0 }
+        return (total / Double(units) * 100).rounded() / 100
+    }
+
+    /// WW-0258 (N-2): Ein Stück von mehreren verkauft (`ItemQuantity.splitSold`): Das verkaufte Stück bekommt seinen Anteil
+    /// am Einkaufspreis, der Rest bleibt am Original. So zählt der Gewinn je Stück und nichts doppelt. Bleibt lokal.
+    static func splitPurchase(from item: ClosetItem, to sold: ClosetItem, units: Int) {
+        guard item.purchasePrice > 0 else { return }
+        let share = purchaseShare(item.purchasePrice, units: units)
+        sold.purchasePrice = share
+        item.purchasePrice = max(((item.purchasePrice - share) * 100).rounded() / 100, 0)
+    }
 }

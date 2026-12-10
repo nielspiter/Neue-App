@@ -41,12 +41,12 @@ struct EarningsLedger: Equatable {
     static func make(_ entries: [Entry], calendar: Calendar = .current) -> EarningsLedger {
         var ledger = EarningsLedger()
         var byBoerse: [String: PerBoerse] = [:]
-        var priced = 0
+        var amounts: [Double] = []
         for entry in entries {
             ledger.soldCount += 1
             let amount = max(entry.soldPrice, 0)
             ledger.revenue += amount
-            if amount > 0 { priced += 1 }
+            amounts.append(amount)
             var row = byBoerse[entry.boerse] ?? PerBoerse(boerse: entry.boerse)
             row.revenue += amount
             row.count += 1
@@ -58,7 +58,8 @@ struct EarningsLedger: Equatable {
                 if ledger.fastest.map({ days < $0.days }) ?? true { ledger.fastest = Fastest(itemID: entry.id, days: days) }
             }
         }
-        ledger.averagePerItem = priced > 0 ? ledger.revenue / Double(priced) : nil
+        // WW-0261 (Q1): dieselbe Regel wie die Kachel „Ø pro Teil“ mit `PreviewFlag.earnings` (eine Funktion).
+        ledger.averagePerItem = EarningsOne.averagePerSale(amounts)
         ledger.perBoerse = byBoerse.values.sorted { ($0.revenue, $1.boerse) > ($1.revenue, $0.boerse) }
         return ledger
     }

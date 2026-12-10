@@ -8,6 +8,8 @@ struct EarningsPeriodCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var period: EarningsPeriod
     let result: PeriodEarnings
+    /// WW-0261 (Q5, nur mit `PreviewFlag.earnings` anders als Euro): Währung aus `EarningsOne.currency`, wie die Rechnung.
+    var currency = "EUR"
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -18,10 +20,10 @@ struct EarningsPeriodCard: View {
                     .sectionHeader()
                 segments(style: style)
                 VStack(alignment: .leading, spacing: 8) {
-                    line(T("earn.period.revenue"), Money.format(result.revenue, cents: true))
+                    line(T("earn.period.revenue"), Money.format(result.revenue, currency: currency, cents: true))
                     line(T("earn.period.sold"), "\(result.soldCount)")
                     if result.hasProfit {
-                        line(T("earn.period.profit"), Money.format(result.profit, cents: true), strong: true)
+                        line(T("earn.period.profit"), Money.format(result.profit, currency: currency, cents: true), strong: true)
                     }
                 }
                 .accessibilityElement(children: .combine)

@@ -26,12 +26,18 @@ enum StartNumbers {
         let value: String?
     }
 
-    static func tiles(_ overview: StandOverview, currency: String, showValues: Bool) -> [Tile] {
+    /// WW-0261 (Q3, nur mit `PreviewFlag.earnings`): `soldValueAlways` zeigt den Wert der Kachel „Verkauft“ auch bei
+    /// ausgeschalteter Preis-Orientierung; der Erlös ist deine eigene Angabe, keine Orientierung (wie auf der Einnahmen-Seite).
+    static func tiles(_ overview: StandOverview, currency: String, showValues: Bool, soldValueAlways: Bool = false) -> [Tile] {
         let rows: [(String, StandOverview.Bucket)] = [("prepared", overview.prepared), ("handedOver", overview.handedOver),
                                                       ("online", overview.online), ("sold", overview.sold)]
         return rows.map { key, bucket in
-            Tile(id: key, count: String(bucket.count), label: T("flow.stand.\(key)"),
-                 value: showValues && bucket.value > 0 ? Money.format(bucket.value, currency: currency) : nil)
+            let soldAlways = soldValueAlways && key == "sold"
+            let shows = showValues || soldAlways
+            // Mit dem Schalter dieselbe Rundung wie die Einnahmen-Seite (mit Cent, `EarningsOne.money`).
+            let text = soldAlways ? EarningsOne.money(bucket.value, code: currency) : Money.format(bucket.value, currency: currency)
+            return Tile(id: key, count: String(bucket.count), label: T("flow.stand.\(key)"),
+                        value: shows && bucket.value > 0 ? text : nil)
         }
     }
 

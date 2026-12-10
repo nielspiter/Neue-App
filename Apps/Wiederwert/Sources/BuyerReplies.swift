@@ -49,8 +49,11 @@ enum BuyerReplies {
         kind == .giveaway ? T("reply.available.giveaway") : T("reply.available.text")
     }
 
-    static func priceTitle(kind: PriceKind?) -> String {
-        kind == .giveaway ? T("reply.price.title.giveaway") : T("reply.price.title")
+    /// WW-0260 (N-4, `plain` = Vorschau „Nach dem Übergeben“): „Preis“ statt „Letzter Preis“ (es ist der gewählte Preis,
+    /// kein letztes Angebot).
+    static func priceTitle(kind: PriceKind?, plain: Bool = PreviewFlag.after.isOn) -> String {
+        if plain, kind != .giveaway { return T("reply.price.title.plain") }
+        return kind == .giveaway ? T("reply.price.title.giveaway") : T("reply.price.title")
     }
 
     static func priceText(price: Double?, kind: PriceKind?, currency: String, locale: Locale = .current) -> String {

@@ -1279,7 +1279,7 @@
 "labs.after" = "Nach dem Übergeben";
 "labs.after.note" = "In jeder Sache: Stand je Börse und was sich seit dem Übergeben geändert hat.";
 "labs.earnings" = "Einnahmen neu";
-"labs.earnings.note" = "Unter dem Ring: Erlös je Börse mit Herkunft der Angabe. Der Ring bleibt.";
+"labs.earnings.note" = "Eine Zahl je Wert, Beträge meist mit Cent (die Kurve in ganzen Euro), Erlös je Börse und deine Verkäufe in Zahlen. Ohne Ziel steht die Rechnung oben. Der Ring bleibt, wenn du ein Ziel hast.";
 "ads.title" = "Anzeigen prüfen";
 "ads.none" = "Noch keine vorbereitete Anzeige. Wähle zuerst Börsen für deine Sachen.";
 "ads.boerse" = "Börse";
@@ -1408,3 +1408,36 @@
 "camera.sortSeveral" = "Mehrere Fotos sortieren";
 /* WW-0256: Ehrlichkeit ab Werk */
 "sold.soldOn.suggested" = "Vorschlag – bitte prüfen, wo du verkauft hast.";
+/* WW-0257–0260: Verkauf ehrlich und vollständig (Vorschau „Nach dem Übergeben“) */
+"stale.body.days" = "%1$@ ist seit %2$d Tagen online. Auf etwa %3$@ senken?";
+"sold.soldOn.other" = "Andere Börse / nicht angeben";
+"sold.soldOn.other.note" = "Der Erlös zählt dann unter „Börse nicht angegeben“.";
+"sold.reason.empty" = "Trag ein, was du bekommen hast. Verschenkt? Dann 0.";
+"sold.reason.notNumber" = "Das ist kein Betrag. Bitte nur Ziffern, Cent nach einem Komma.";
+"sold.reason.tooLarge" = "Der Betrag ist zu groß. Bitte unter 100.000 bleiben.";
+"plan.header.given" = "Verschenkt";
+"done.body.given" = "Verschenkt und verschickt.";
+"a11y.given" = "Als verschenkt eingetragen.";
+"plan.unsell" = "Verkauf zurücknehmen";
+"plan.unsell.confirm" = "Verkauf zurücknehmen?";
+"plan.unsell.note" = "Betrag und Börse des Verkaufs werden gelöscht. Die Sache gilt wieder als online.";
+"a11y.unsold" = "Verkauf zurückgenommen. Die Sache gilt wieder als online.";
+"reply.price.title.plain" = "Preis";
+"after.sold.deleteIfThere" = "Verkauft: Falls die Anzeige bei %@ steht, lösche sie dort, sonst kann jemand die Sache dort noch kaufen.";
+"sold.remove.openPage" = "Seite von %@ öffnen";
+/* WW-0258 (Koordination): Einkaufspreis bei mehreren Stück */
+"purchase.forAll" = "Für alle %d Stück zusammen";
+
+// WW-0261 bis WW-0264 (Bündel O „Einnahmen: eine Zahl, ein Weg“, nur Vorschau „Einnahmen neu“)
+"earn3.mixedCurrency" = "Deine Beträge haben verschiedene Währungen (%@). Die Summen hier zählen sie nur zusammen, ohne umzurechnen.";
+"earn3.sell" = "Verkauf eintragen";
+"earn3.sell.lead" = "Diese Sachen sind laut deiner Angabe online. Tipp die Sache an, die du verkauft hast.";
+"earn3.sell.none" = "Gerade ist keine Sache als online eingetragen.";
+"earn3.title" = "Deine Verkäufe in Zahlen";
+"earn3.byMonth" = "Je Monat";
+"earn3.line" = "%1$@: %2$d verkauft, zusammen %3$@";
+"earn3.gap.title" = "Zeit zwischen deinen Eingaben „online“ und „verkauft“";
+"earn3.gap" = "Tage im Mittel: %1$d (gezählte Verkäufe: %2$d)";
+"earn3.note" = "Nur aus deinen eigenen Eingaben in Wiederwert. Die Tage zählen von deiner Eingabe „online“ bis zu deiner Eingabe „verkauft“, nicht, wie lange die Anzeige bei der Börse stand. Gebühren und Versand sind nicht abgezogen.";
+"flow.stand.sold.open" = "Zu den Einnahmen";
+"done.next" = "Fertig, zurück";

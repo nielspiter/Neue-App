@@ -28,8 +28,11 @@ enum SoldElsewhere {
         ListingPlatform.allCases.filter { online.contains($0) && $0 != soldOn }
     }
 
-    static func others(of item: ClosetItem) -> [ListingPlatform] {
-        others(online: platforms(item.onlinePlatformsRaw), soldOn: soldPlatform(item))
+    /// WW-0258 (N-2, `openSale` = Vorschau „Nach dem Übergeben“): Verkauft mit „Andere Börse / nicht angeben“ (leere
+    /// `soldPlatformRaw`): alle als „noch online“ gewählten Börsen, ohne den Marktplatz des Teils stillschweigend abzuziehen.
+    static func others(of item: ClosetItem, openSale: Bool = PreviewFlag.after.isOn) -> [ListingPlatform] {
+        if openSale, item.stage.isSold, item.soldPlatformRaw.isEmpty { return platforms(item.onlinePlatformsRaw) }
+        return others(online: platforms(item.onlinePlatformsRaw), soldOn: soldPlatform(item))
     }
 
     /// WW-0075: Plattformen, bei denen das Teil im Einstell-Assistenten als „eingestellt“ abgehakt ist. Nur Börsen mit
