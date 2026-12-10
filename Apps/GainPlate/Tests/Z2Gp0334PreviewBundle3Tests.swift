@@ -108,3 +108,38 @@ final class Z2Gp0338FewerRingsTests: XCTestCase {
         XCTAssertEqual(Z2PreviewFlags.effectiveWeekStyle(.capsules, fewerRings: true), .capsules, "gewählte Form bleibt")
     }
 }
+
+/// GP-0339/0340 (Befund „erkennt man Cal AI“): eigener Ergebnis-Kopf und Eintragen-Blatt mit Hauptknopf.
+final class Z2Gp0339ResultHeadTests: XCTestCase {
+    func testOffByDefault() {
+        let suite = "gp339-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        XCTAssertFalse(Z2PreviewFlags.resultHead(defaults: d))
+        XCTAssertFalse(Z2PreviewFlags.entrySheet(defaults: d))
+    }
+
+    func testSegmentsAndBand() {
+        // 30 g Eiweiß (120 kcal), 60 g Kohlenhydrate (240 kcal), 20 g Fett (180 kcal): 540 kcal.
+        let parts = Z2ResultHead.segments(protein: 30, carbs: 60, fat: 20)
+        XCTAssertEqual(parts.map { $0.macro }, [.protein, .carbs, .fat])
+        XCTAssertEqual(parts[0].share, 120.0 / 540, accuracy: 0.0001)
+        XCTAssertEqual(parts[2].share, 180.0 / 540, accuracy: 0.0001)
+        XCTAssertEqual(parts.reduce(0) { $0 + $1.share }, 1, accuracy: 0.0001)
+        XCTAssertTrue(Z2ResultHead.segments(protein: 0, carbs: 0, fat: 0).isEmpty, "ohne Nährwerte kein Balken")
+        let band = Z2ResultHead.band(kcal: 600, low: 520, high: 640)!
+        XCTAssertEqual(band.high, 640.0 / 768, accuracy: 0.0001)
+        XCTAssertEqual(band.point, 600.0 / 768, accuracy: 0.0001)
+        XCTAssertNil(Z2ResultHead.band(kcal: 600, low: 640, high: 520), "keine verdrehte Spanne")
+        XCTAssertEqual(Z2ResultHead.band(kcal: 900, low: 520, high: 640)!.point, 900.0 / 1_080, accuracy: 0.0001)
+    }
+
+    func testEntrySheetMainButtonAndRows() {
+        let tiles = Z2PlusSheet.tiles(from: NewEntryChoice.allCases)
+        XCTAssertEqual(Z2PlusSheet.mainChoice(from: tiles), .photo)
+        XCTAssertEqual(Z2PlusSheet.listRows(from: tiles), [.barcode, .search, .saved])
+        let noPhoto = tiles.filter { $0 != .photo }
+        XCTAssertNil(Z2PlusSheet.mainChoice(from: noPhoto), "ohne Foto-Weg kein Hauptknopf")
+        XCTAssertEqual(Z2PlusSheet.listRows(from: noPhoto), [.barcode, .search, .saved])
+    }
+}

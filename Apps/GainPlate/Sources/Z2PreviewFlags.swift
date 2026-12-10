@@ -75,6 +75,16 @@ enum Z2PreviewFlags {
         style == .standard && fewerRings ? .bars : style
     }
 
+    /// GP-0339 (Befund „erkennt man Cal AI“): eigener Ergebnis-Kopf für Foto-Ergebnis, Such-Detail und Strichcode
+    /// (Zahl links, Spanne als Band, Nährwerte als ein geteilter Balken, Gesundheitswert als Satzzeile).
+    static let resultHeadKey = "gp.preview.resultHead"
+    static func resultHead(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: resultHeadKey) }
+
+    /// GP-0340 (Befund „erkennt man Cal AI“): Eintragen-Blatt mit Foto als großem Hauptknopf, darunter drei Zeilen
+    /// mit kurzer Erklärung und „Zuletzt“ als Liste statt 2×2-Kacheln.
+    static let entrySheetKey = "gp.preview.entrySheet"
+    static func entrySheet(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: entrySheetKey) }
+
     /// GP-0336 (Fortschritt Platz 3 „Fünf Messstreifen“): eine Karte mit fünf Streifen statt Wegkarte, Veränderungen,
     /// Energiebilanz und BMI-Karte.
     static let measureStripsKey = "gp.preview.measureStrips"

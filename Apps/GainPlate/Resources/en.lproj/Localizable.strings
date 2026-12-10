@@ -5626,3 +5626,6 @@
 "gp337.screens.footer" = "“Five measure strips” replaces the weight strip on Progress; with both on, the measure strips apply. “Fewer rings” shows the small nutrient rings as bars and the week strip with bars when “Current” is chosen there.";
 "gp337.balance.footer" = "Today shows balance forms A to F while the target range is off. With the target range on, Today shows the target range card.";
 "gp338.toggle" = "Fewer rings (bars)";
+"gp339.toggle" = "Own result header (photo, search, barcode)";
+"gp339.score.line" = "Health score %1$@. %2$@";
+"gp340.toggle" = "Log sheet: photo as main button";

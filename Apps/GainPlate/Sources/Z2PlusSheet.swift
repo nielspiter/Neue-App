@@ -49,6 +49,11 @@ enum Z2PlusSheet {
     /// Die Zeile „Zuletzt“ nur mit Namen.
     static func showsRecent(_ names: [String]) -> Bool { !names.isEmpty }
 
+    /// GP-0340 (Vorschau): Foto als Hauptknopf oben, wenn er angeboten wird; die übrigen Wege als Zeilen darunter.
+    static func mainChoice(from tiles: [NewEntryChoice]) -> NewEntryChoice? { tiles.first { $0 == .photo } }
+
+    static func listRows(from tiles: [NewEntryChoice]) -> [NewEntryChoice] { tiles.filter { $0 != .photo } }
+
     /// Namen in einer Zeile, getrennt durch „ · “.
     static func recentLine(_ names: [String]) -> String { names.joined(separator: " · ") }
 }
@@ -61,11 +66,96 @@ struct Z2PlusSheetContent: View {
     let onRecent: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0340: Vorschau „Eintragen-Blatt mit Hauptknopf“.
+    @AppStorage(Z2PreviewFlags.entrySheetKey) private var previewEntrySheet = false
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
+        if previewEntrySheet {
+            listBody
+        } else {
+            tileBody
+        }
+    }
+
+    /// GP-0340 (Befund „erkennt man Cal AI“): Foto als großer Hauptknopf, darunter je Weg eine Zeile mit kurzer
+    /// Erklärung, „Zuletzt“ als Liste der Namen. Dieselben Wege und dieselbe Wahl wie die Kacheln (`onPick`).
+    private var listBody: some View {
         let tiles = Z2PlusSheet.tiles(from: choices)
-        VStack(alignment: .leading, spacing: style.spacing.m) {
+        return VStack(alignment: .leading, spacing: style.spacing.m) {
+            if let main = Z2PlusSheet.mainChoice(from: tiles) {
+                Button { onPick(main) } label: {
+                    Label(T(Stage2Wording.key(main.titleKey)), systemImage: main.systemImage)
+                }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .accessibilityHint(T(Stage2Wording.key(main.detailKey)))
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(Z2PlusSheet.listRows(from: tiles).enumerated()), id: \.element) { index, choice in
+                    if index > 0 { Divider() }
+                    Button { onPick(choice) } label: {
+                        HStack(spacing: style.spacing.m) {
+                            Image(systemName: choice.systemImage)
+                                .font(.title3)
+                                .foregroundColor(style.kcalAccent.color)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T(Stage2Wording.key(choice.titleKey)))
+                                    .font(.headline)
+                                    .foregroundColor(style.primaryText.color)
+                                Text(T(Stage2Wording.key(choice.detailKey)))
+                                    .font(.subheadline)
+                                    .foregroundColor(style.secondaryText.color)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: style.spacing.s)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundColor(style.secondaryText.color)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
+                        .padding(.vertical, style.spacing.s)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T(Stage2Wording.key(choice.titleKey)))
+                    .accessibilityHint(T(Stage2Wording.key(choice.detailKey)))
+                    .accessibilityAddTraits(.isButton)
+                }
+            }
+            .surfaceCard()
+            if Z2PlusSheet.showsRecent(recentNames) {
+                VStack(alignment: .leading, spacing: style.spacing.s) {
+                    Text(T("s2.np45.recent.title"))
+                        .font(.headline)
+                        .foregroundColor(style.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
+                    VStack(spacing: 0) {
+                        ForEach(Array(recentNames.enumerated()), id: \.offset) { index, name in
+                            if index > 0 { Divider() }
+                            Button(action: onRecent) {
+                                Text(name)
+                                    .font(.body)
+                                    .foregroundColor(style.primaryText.color)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(T("s2.np45.recent.hint"))
+                        }
+                    }
+                    .surfaceCard()
+                }
+            }
+        }
+    }
+
+    private var tileBody: some View {
+        let tiles = Z2PlusSheet.tiles(from: choices)
+        return VStack(alignment: .leading, spacing: style.spacing.m) {
             if Z2PlusSheet.stacked(for: typeSize) {
                 VStack(spacing: style.spacing.s) {
                     ForEach(tiles) { tile($0) }

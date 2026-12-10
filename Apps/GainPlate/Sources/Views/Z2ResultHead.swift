@@ -1,0 +1,118 @@
+import SwiftUI
+
+/// GP-0339 (Vorschau „Eigener Ergebnis-Kopf“, Koordinator 10.12. nach dem Befund „erkennt man Cal AI“): ein
+/// gemeinsamer Kopf für Foto-Ergebnis, Lebensmittel-Detail der Suche und Strichcode-Ergebnis. Zahl links, die Spanne
+/// als Band, die Nährwerte als ein geteilter Balken statt drei Spalten, der Gesundheitswert als Satzzeile.
+/// Rein rechnender Teil hier, damit er ohne Bildschirm prüfbar ist.
+enum Z2ResultHead {
+    /// Anteile der drei Nährwerte an ihrer Energie (Eiweiß und Kohlenhydrate 4, Fett 9 kcal je Gramm), Summe 1.
+    /// Leer, wenn nichts davon bekannt ist.
+    static func segments(protein: Double, carbs: Double, fat: Double) -> [(macro: SurfaceMacro, share: Double)] {
+        let parts: [(SurfaceMacro, Double)] = [(.protein, max(protein, 0) * 4), (.carbs, max(carbs, 0) * 4),
+                                               (.fat, max(fat, 0) * 9)]
+        let total: Double = parts.reduce(0) { $0 + $1.1 }
+        guard total > 0, total.isFinite else { return [] }
+        return parts.map { (macro: $0.0, share: $0.1 / total) }
+    }
+
+    /// Lage von Spanne und Wert auf einer Skala von 0 bis 20 % über das obere Ende (Anteile 0…1).
+    struct Band: Equatable {
+        var low: Double
+        var high: Double
+        var point: Double
+    }
+
+    static func band(kcal: Double, low: Double, high: Double) -> Band? {
+        guard low > 0, high > low, kcal >= 0, high.isFinite else { return nil }
+        let top: Double = max(high, kcal) * 1.2
+        let clamp: (Double) -> Double = { min(max($0 / top, 0), 1) }
+        return Band(low: clamp(low), high: clamp(high), point: clamp(kcal))
+    }
+}
+
+/// Nährwerte als ein geteilter Balken mit einer Zeile darunter („● Eiweiß 32 g ● Kohlenhydrate 70 g ● Fett 20 g“).
+struct Z2MacroSplitBar: View {
+    let protein: Double
+    let carbs: Double
+    let fat: Double
+    let isEstimate: Bool
+    @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = 10
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        let segments = Z2ResultHead.segments(protein: protein, carbs: carbs, fat: fat)
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            GeometryReader { geo in
+                HStack(spacing: 2) {
+                    if segments.isEmpty {
+                        Capsule().fill(style.cardBorder.color)
+                    } else {
+                        ForEach(segments.indices, id: \.self) { index in
+                            Rectangle()
+                                .fill(style.accent(for: segments[index].macro).color)
+                                .frame(width: max((geo.size.width - 4) * segments[index].share, 0))
+                        }
+                    }
+                }
+                .clipShape(Capsule())
+            }
+            .frame(height: min(barHeight, 16))
+            .accessibilityHidden(true)
+            legend
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Z2ResultMacros.spoken(protein: protein, carbs: carbs, fat: fat))
+    }
+
+    private var legend: Text {
+        item(.protein, protein, T("macro.protein")) + Text("   ")
+            + item(.carbs, carbs, T("macro.carbs")) + Text("   ")
+            + item(.fat, fat, T("macro.fat"))
+    }
+
+    private func item(_ macro: SurfaceMacro, _ grams: Double, _ title: String) -> Text {
+        let value: String = isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g"
+        return Text(Image(systemName: "circle.fill")).foregroundColor(style.accent(for: macro).color)
+            + Text(" \(title) ") + Text(value).bold()
+    }
+}
+
+/// Spanne als Band unter der Zahl: Spur, Band der Spanne in der neutralen Akzentfarbe, Marke beim Wert, Satz darunter.
+struct Z2KcalBandLine: View {
+    let band: Z2ResultHead.Band
+    let caption: String
+    @ScaledMetric(relativeTo: .body) private var scaledTrack: CGFloat = 8
+    private var track: CGFloat { min(scaledTrack, 14) }
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            GeometryReader { geo in
+                let width: CGFloat = geo.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(style.cardBorder.color).frame(height: track)
+                    Capsule()
+                        .fill(style.kcalAccent.color.opacity(0.35))
+                        .frame(width: max(width * (band.high - band.low), track), height: track)
+                        .offset(x: width * band.low)
+                    Circle()
+                        .fill(style.primaryText.color)
+                        .frame(width: track * 2, height: track * 2)
+                        .offset(x: min(max(width * band.point - track, 0), max(width - track * 2, 0)))
+                }
+                .frame(height: track * 2)
+            }
+            .frame(height: track * 2)
+            .accessibilityHidden(true)
+            Text(caption)
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

@@ -45,6 +45,9 @@ struct MealResultView: View {
     @State private var eaten: EatenShare = ScreenshotSupport.eatenShare ?? .all
     /// Zählt jedes „Menge ändern“, damit die Ansicht auch beim zweiten Tippen zum Portionsregler rollt.
     @State private var portionFocus = 0
+    /// GP-0339: Vorschau „Eigener Ergebnis-Kopf“ (nur Stufe 2).
+    @AppStorage(Z2PreviewFlags.resultHeadKey) private var previewResultHead = false
+    private var ownHead: Bool { previewResultHead && Z2PhotoContrast.isStage2 }
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
     @State private var testMotifID: UUID?
@@ -270,7 +273,12 @@ struct MealResultView: View {
                    Z2MealScore.isAvailable(.photoResult, gate: GateState(status: CareStatus.current(plan: planStore.plan),
                                                                          fewNumbersChosen: fewNumbers)),
                    let result = Z2MealScore.score(Z2MealScore.input(scaled)) {
-                    Z2MealScoreCard(result: result)
+                    if ownHead {
+                        // GP-0339: Gesundheitswert als Satzzeile statt eigener Karte.
+                        Z2MealScoreLine(result: result)
+                    } else {
+                        Z2MealScoreCard(result: result)
+                    }
                 }
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
@@ -599,10 +607,14 @@ struct MealResultView: View {
     }
 
     private var approxNumbers: some View {
-        VStack(spacing: 6) {
+        VStack(alignment: ownHead ? .leading : .center, spacing: 6) {
             approxFigure
             // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
-            if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
+            if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
+               ownHead, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
+                // GP-0339: Spanne als Band mit Marke beim Wert, Satz darunter.
+                Z2KcalBandLine(band: band, caption: rangeLine)
+            } else if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
                 Text(rangeLine)
                     .font(GPText.caption.font)
                     .foregroundStyle(hintColor)
@@ -615,12 +627,12 @@ struct MealResultView: View {
     }
 
     private var approxFigure: some View {
-        VStack(spacing: 6) {
+        VStack(alignment: ownHead ? .leading : .center, spacing: 6) {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
                 .font(GPText.section.font)
                 .foregroundStyle(headerColor)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(ownHead ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
             // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
             Text(resultKcalText)
@@ -637,10 +649,10 @@ struct MealResultView: View {
             Text(resultHint)
                 .font(GPText.caption.font)
                 .foregroundStyle(hintColor)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(ownHead ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: ownHead ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
         .accessibilityValue(showsVeryRough ? T("one.rough") : "")
@@ -700,7 +712,11 @@ struct MealResultView: View {
     @ViewBuilder
     private var macroChips: some View {
         // GP-0319 (D27): in Stufe 2 die Nährwerte wie im Kopf der Mahlzeit-Ansicht (neue Oberfläche).
-        if Z2PhotoContrast.isStage2 {
+        if ownHead {
+            // GP-0339: ein geteilter Balken statt drei Spalten.
+            Z2MacroSplitBar(protein: scaled.protein, carbs: scaled.carbs, fat: scaled.fat, isEstimate: true)
+                .surfaceCard()
+        } else if Z2PhotoContrast.isStage2 {
             Z2ResultMacros(protein: scaled.protein, carbs: scaled.carbs, fat: scaled.fat)
         } else {
             legacyMacroChips
