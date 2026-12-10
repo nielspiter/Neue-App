@@ -32,6 +32,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
     @AppStorage(Z2PreviewFlags.measureStripsKey) private var measureStrips = false
+    @AppStorage(Z2PreviewFlags.fewerRingsKey) private var fewerRings = false
     @AppStorage(Z2PreviewFlags.weekStyleKey) private var weekStyle = Z2PreviewFlags.WeekStyle.standard.rawValue
 
     var body: some View {
@@ -69,6 +70,7 @@ struct Z2PreviewPage: View {
                 }
                 Toggle(T("gp324.progress"), isOn: $weightStrip)
                 Toggle(T("gp336.toggle"), isOn: $measureStrips)
+                Toggle(T("gp338.toggle"), isOn: $fewerRings)
             } header: {
                 Text(T("gp324.section"))
             } footer: {

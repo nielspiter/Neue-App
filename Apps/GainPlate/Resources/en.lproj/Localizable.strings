@@ -5623,5 +5623,6 @@
 "gp336.kcal.tick" = "Line: daily goal %@ kcal";
 "gp336.spent.title" = "Average burned (estimated)";
 "gp336.change.reached" = "Goal reached";
-"gp337.screens.footer" = "“Five measure strips” replaces the weight strip on Progress; with both on, the measure strips apply.";
+"gp337.screens.footer" = "“Five measure strips” replaces the weight strip on Progress; with both on, the measure strips apply. “Fewer rings” shows the small nutrient rings as bars and the week strip with bars when “Current” is chosen there.";
 "gp337.balance.footer" = "Today shows balance forms A to F while the target range is off. With the target range on, Today shows the target range card.";
+"gp338.toggle" = "Fewer rings (bars)";

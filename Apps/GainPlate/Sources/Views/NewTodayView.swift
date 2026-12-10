@@ -39,8 +39,10 @@ struct NewTodayView: View {
     @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBarsLegacy = false
     @AppStorage(Z2PreviewFlags.weekStyleKey) private var previewWeekStyleRaw = ""
     /// GP-0334: Wochenleiste der Vorschau (Bisher / Balken / Kapseln).
+    @AppStorage(Z2PreviewFlags.fewerRingsKey) private var previewFewerRings = false
     private var previewWeekStyle: Z2PreviewFlags.WeekStyle {
-        Z2PreviewFlags.weekStyle(raw: previewWeekStyleRaw, legacyBars: previewWeekBarsLegacy)
+        Z2PreviewFlags.effectiveWeekStyle(Z2PreviewFlags.weekStyle(raw: previewWeekStyleRaw, legacyBars: previewWeekBarsLegacy),
+                                          fewerRings: previewFewerRings)
     }
     private var previewWeekBars: Bool { previewWeekStyle == .bars }
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).

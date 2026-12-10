@@ -95,3 +95,16 @@ final class Z2PreviewCombinationTests: XCTestCase {
         }
     }
 }
+
+/// GP-0338 (Vorschau „weniger Ringe“, Paket 7).
+final class Z2Gp0338FewerRingsTests: XCTestCase {
+    func testOffByDefaultAndWeekStripRule() {
+        let suite = "gp338-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        XCTAssertFalse(Z2PreviewFlags.fewerRings(defaults: d), "ab Werk aus")
+        XCTAssertEqual(Z2PreviewFlags.effectiveWeekStyle(.standard, fewerRings: false), .standard)
+        XCTAssertEqual(Z2PreviewFlags.effectiveWeekStyle(.standard, fewerRings: true), .bars, "Bisher wird zu Balken")
+        XCTAssertEqual(Z2PreviewFlags.effectiveWeekStyle(.capsules, fewerRings: true), .capsules, "gewählte Form bleibt")
+    }
+}

@@ -65,6 +65,16 @@ enum Z2PreviewFlags {
     }
     static func weightStrip(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weightStripKey) }
 
+    /// GP-0338 (Paket 7 „Ringe teils durch Balken ersetzen“): kleine Nährwert-Ringe (Heute, Lebensmittel-Detail) als
+    /// Balken; die Wochenleiste zeigt dann Balken, wenn dort „Bisher“ gewählt ist.
+    static let fewerRingsKey = "gp.preview.fewerRings"
+    static func fewerRings(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: fewerRingsKey) }
+
+    /// Wochenleiste mit „weniger Ringe“: „Bisher“ wird zu Balken, eine ausdrücklich gewählte Form bleibt.
+    static func effectiveWeekStyle(_ style: WeekStyle, fewerRings: Bool) -> WeekStyle {
+        style == .standard && fewerRings ? .bars : style
+    }
+
     /// GP-0336 (Fortschritt Platz 3 „Fünf Messstreifen“): eine Karte mit fünf Streifen statt Wegkarte, Veränderungen,
     /// Energiebilanz und BMI-Karte.
     static let measureStripsKey = "gp.preview.measureStrips"
