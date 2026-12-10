@@ -309,3 +309,4 @@
 - 2026-12-10T12:36Z Konto 1 Dauerlauf Wiederwert: N+O+0265 eingefügt (#611); Lauf 48547056803 (0267–0271, 0274) läuft; WW-0273 nachgezogen; WW-0276 Nachbesserung; WW-0280 angelegt.
 - 10.12. 12:50 UTC: Zugang 1 lebt. WW-Lauf 48547056803 rot (eigener Fehler: fehlender Import in einer Testdatei), Korrektur beauftragt, neues Prüfwerkzeug kernimport.py. GainPlate Bündel 9–10 gebaut, 11 in Arbeit.
 - 2026-12-10T12:48Z Konto 1 Dauerlauf Wiederwert: Lauf 48549091556 (0267–0271, 0274, mit Import-Korrektur) läuft; WW-0276 umgebaut (98651afaa), dritte Prüfung.
+- 10.12. 13:08 UTC: Zugang 1 lebt. Inhaber: keine Prüfläufe mehr ohne benannten Grund, Verbrauch senken. Alle Vorab-Gos aufgehoben; WW und GainPlate schließen Angefangenes ab und halten an. Lauf 48549091556 läuft noch zu Ende.

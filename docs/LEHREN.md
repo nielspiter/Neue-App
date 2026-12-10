@@ -198,3 +198,9 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - Die Vorprüfung ohne Mac hat es nicht gesehen, weil sie Aufrufer und Logik las, aber nicht die Imports.
 - Gegenmittel: `koordination/zugang1/kernimport.py <Zweig> <App>` vor jedem Lauf (meldet Dateien, die öffentliche Kern-Namen ohne Import nutzen; erwartet „auffaellig 0“). Am Fehlerstand nachgewiesen: genau dieser eine Treffer in 331 Dateien; GainPlate-Stapel 0 Treffer in 729 Dateien.
 - Ein Lauf, der an einem eigenen Übersetzungsfehler scheitert, ist ein verlorener Mac-Lauf; der Neustart nach der Korrektur zählt nicht als Wiederholung wegen Umgebung.
+
+## 2026-12-10 · Vorgabe des Inhabers: keine Prüfläufe ohne benannten Grund (beide Apps)
+- Wortlaut (Chat, 10.12., ca. 13:05 UTC): „Mir kommt vor, du machst viel zu viele Prüfläufe. Mach nicht ständig Prüfläufe, wenn es gar nichts zu prüfen gibt, was ich dir gesagt habe. Das möchte ich nicht. Das sind alles sinnlose Sachen. Ich weiß gar nicht, was wir da prüfen. Also mach keine Prüfläufe jetzt mehr, ohne nicht zu wissen, ohne nicht abzugleichen, weswegen du das machst.“ Dazu der Vorwurf verbrannten Verbrauchs.
+- Anlass: Am 10.12. liefen für Wiederwert rund 20 Mac-Läufe (je Bündel einer, dazu zwei rote aus eigenen Fehlern und zwei Wiederholungen), ohne dass der Inhaber ein Ergebnis davon gesehen hat (keine neue Testversion seit Baunummer 136).
+- Regel ab jetzt: Ein Mac-Lauf nur auf ausdrückliches Go der Koordination im Einzelfall, mit einem Satz, welchen Wunsch des Inhabers er prüft; gebündelt, höchstens wenn danach etwas für ihn Sichtbares entsteht (Testversion). Keine Vorab-Gos, keine Läufe für selbst abgeleitete Pakete.
+- Verbrauch: keine selbst abgeleiteten Pakete, Papiere und Mehrfach-Prüfrunden mehr; Angefangenes mit einer Prüfung abschließen, dann auf Entscheidungen des Inhabers warten.
