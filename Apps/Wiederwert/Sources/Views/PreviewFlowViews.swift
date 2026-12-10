@@ -40,6 +40,8 @@ struct AdReviewListSheet: View {
 /// „empfohlen“. „Anzeige bestätigen“ vermerkt die gezeigten Werte als geprüft (WW-0198).
 struct AdReviewView: View {
     @Bindable var item: ClosetItem
+    /// WW-0213: aus der Einstell-Hilfe geöffnet: diese Börse vorgewählt.
+    var start: Boerse.ID? = nil
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.modelContext) private var context
     @State private var selected: Boerse.ID?
@@ -58,7 +60,9 @@ struct AdReviewView: View {
 
     var body: some View {
         let _ = tick
-        let id = selected ?? boersen.first ?? .kleinanzeigen
+        let available: [Boerse.ID] = boersen
+        let preset: Boerse.ID? = start.flatMap { (wanted: Boerse.ID) -> Boerse.ID? in available.contains(wanted) ? wanted : nil }
+        let id: Boerse.ID = selected ?? preset ?? available.first ?? Boerse.ID.kleinanzeigen
         let base = proposal(id)
         let draft = item.draft(on: id)
         let shown = BoerseDrafts.applying(base, draft: draft)
@@ -163,7 +167,7 @@ struct AfterEditCard: View {
                     if let title = row.actionTitle, row.action != .updateViaBoerse {
                         NavigationLink {
                             BoerseAssistantView(boerse: Boerse.find(row.boerse), item: item, confirmed: item.confirmedFacts,
-                                                edits: [:], editsOwner: item.id)
+                                                edits: [:], editsOwner: item.id, onlyChanges: row.action == .applyChange)
                         } label: {
                             Text(title)
                         }
@@ -213,5 +217,59 @@ struct EarningsLedgerCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+    }
+}
+
+/// WW-0214 (Vorschau „Anzeige je Börse“): Schritt „Übergeben“ als Durchlauf über die geprüften, noch nicht übergebenen
+/// Anzeigen (`AdQueue.handOver`), eine nach der anderen in der Einstell-Hilfe der Börse, mit „2 von 5“. Die Reihenfolge wird
+/// beim Öffnen festgelegt, damit sie sich beim Übergeben nicht verschiebt.
+struct HandOverQueueSheet: View {
+    let items: [ClosetItem]
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @Environment(\.dismiss) private var dismiss
+    @State private var queue: [BoardCell]?
+    @State private var position = 0
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let queue, queue.indices.contains(position),
+                   let item = items.first(where: { $0.id == queue[position].itemID }) {
+                    let progress = AdQueue.progress(.handOver, position: position, total: queue.count)
+                    BoerseAssistantView(boerse: Boerse.find(queue[position].boerse), item: item, confirmed: item.confirmedFacts,
+                                        edits: [:], editsOwner: item.id, remembersChoice: false)
+                        .id(queue[position])
+                        .onAppear { Announce.sayAfterTransition(progress) }
+                        .safeAreaInset(edge: .bottom) {
+                            VStack(spacing: 4) {
+                                Text(progress).textRole(.note).foregroundStyle(Color.quietText)
+                                Button {
+                                    if let next = AdQueue.next(after: position, total: queue.count) { position = next } else { dismiss() }
+                                } label: {
+                                    Text(position + 1 < queue.count ? T("board.next") : T("board.finish"))
+                                }
+                                .buttonStyle(SurfacePrimaryButtonStyle())
+                            }
+                            .padding(16)
+                            .background(ToneContrast.barBackground(surfaceOn: true))
+                        }
+                } else if queue != nil {
+                    List {
+                        Text(T("handover.queue.none")).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .navigationTitle(T("handover.queue.title"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            }
+        }
+        .onAppear {
+            guard queue == nil else { return }
+            let setup = BoerseSetup.load()
+            queue = AdQueue.make(.handOver, items: items) { item, id in
+                item.adIsChecked(boerse: Boerse.find(id), setup: setup, showPrice: showPrice)
+            }
+        }
     }
 }

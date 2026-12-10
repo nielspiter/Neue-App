@@ -25,6 +25,8 @@ struct StackView: View {
     @State private var showAssignment = false
     /// WW-0212 (Vorschau „Anzeige je Börse“): Liste der vorbereiteten Anzeigen.
     @State private var showAdReview = false
+    /// WW-0214 (Vorschau „Anzeige je Börse“): Durchlauf „Übergeben“ über die geprüften Anzeigen.
+    @State private var showHandOver = false
 
     init(onScan: @escaping () -> Void, failureNotice: QuietNotice? = nil,
          onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onPhotoStack: (() -> Void)? = nil,
@@ -112,7 +114,7 @@ struct StackView: View {
         case .collect: if let onPhotoStack { onPhotoStack() } else { onScan() }
         case .assign: showAssignment = true
         case .check: if PreviewFlag.ads.isOn { showAdReview = true } else { showBoard = true }
-        case .handOver: showBoard = true
+        case .handOver: if PreviewFlag.ads.isOn { showHandOver = true } else { showBoard = true }
         }
     }
 
@@ -212,6 +214,9 @@ struct StackView: View {
             // WW-0212: „Anzeige je Börse prüfen und ändern“ (nur Vorschau).
             .sheet(isPresented: $showAdReview) {
                 AdReviewListSheet(items: items)
+            }
+            .sheet(isPresented: $showHandOver) {
+                HandOverQueueSheet(items: items)
             }
             // WW-0092: „Alle prüfen“.
             .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {

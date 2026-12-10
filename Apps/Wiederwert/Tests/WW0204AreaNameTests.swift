@@ -20,16 +20,16 @@ final class WW0204AreaNameTests: XCTestCase {
     func testKeinPlatzhalterBleibtStehen() throws {
         for lang in ["de", "en"] {
             for (key, value) in try values(lang) {
-                let shown = AreaName.apply(value, language: lang)
+                let shown = AreaName.apply(value, language: lang, choice: nil)
                 XCTAssertFalse(shown.range(of: #"\{[A-Za-z.]+\}"#, options: .regularExpression) != nil, "\(lang) \(key): \(shown)")
             }
         }
     }
 
     func testHeutigerNameUnveraendert() {
-        XCTAssertEqual(AreaName.apply("{Area.in} ablegen", language: "de"), "Im Stapel ablegen")
-        XCTAssertEqual(AreaName.apply("Teile in {area.your.dat}", language: "de"), "Teile in deinem Stapel")
-        XCTAssertEqual(AreaName.apply("Back to {area.your}", language: "en"), "Back to your stack")
+        XCTAssertEqual(AreaName.apply("{Area.in} ablegen", language: "de", choice: nil), "Im Stapel ablegen")
+        XCTAssertEqual(AreaName.apply("Teile in {area.your.dat}", language: "de", choice: nil), "Teile in deinem Stapel")
+        XCTAssertEqual(AreaName.apply("Back to {area.your}", language: "en", choice: nil), "Back to your stack")
         XCTAssertEqual(AreaName.apply("ohne Klammern", language: "de"), "ohne Klammern")
         XCTAssertFalse(T("tab.stack").contains("{"))
         XCTAssertFalse(T("result.close.keep").contains("{"))

@@ -3,6 +3,9 @@ import PhotoCore
 
 /// WW-0211: Seite „Vorschau“ (nur Test-Fassungen, siehe `PreviewPage`). Je Punkt ein Schalter mit Erklärung; ab Werk aus.
 struct PreviewPageView: View {
+    /// WW-0216: gewählter Name für den Bereich (leer = ab Werk „Stapel“).
+    @AppStorage(AreaName.choiceKey) private var areaChoice = ""
+
     var body: some View {
         Form {
             Section {
@@ -12,8 +15,19 @@ struct PreviewPageView: View {
                 Section {
                     PreviewToggle(item: item)
                 } footer: {
-                    Text(T(item.noteKey))
+                    Text(T(item.noteKey)).foregroundStyle(Color.quietText)
                 }
+            }
+            Section {
+                Picker(T("labs.area"), selection: $areaChoice) {
+                    Text(verbatim: AreaName.table[AreaName.language]?["{Area}"] ?? "").tag("")
+                    ForEach(AreaName.candidates) { candidate in
+                        Text(verbatim: candidate.forms[AreaName.language]?["{Area}"] ?? candidate.id).tag(candidate.id)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+            } footer: {
+                Text(T("labs.area.note")).foregroundStyle(Color.quietText)
             }
         }
         .navigationTitle(T("labs.title"))

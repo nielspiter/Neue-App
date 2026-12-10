@@ -25,6 +25,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var newFlowFindings: [String] = []
     /// WW-0211: alle Befunde der Seiten hinter `-newFlow`, ohne „Text clipped“ (stehen schon in den Befund-Zeilen).
     nonisolated(unsafe) private static var newFlowAll: [String] = []
+    /// WW-0216 (Messhilfe): Kontrast-Befunde ohne Element mit Apples voller Beschreibung und den sichtbaren Texten.
+    nonisolated(unsafe) private static var noElement: [String] = []
     private var strict = true
     /// WW-0188: Befunde, die die zweite Messung nicht bestätigt (schwankende Messung, kein Abbruch).
     nonisolated(unsafe) private static var wobbly: [String] = []
@@ -53,6 +55,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         print("QA-A11Y-NEUFLOW \(newFlowFindings.count) neue Befunde")
         for line in newFlowFindings.prefix(12) { print("QA-A11Y-NEUFLOW " + String(line.prefix(200))) }
         for line in newFlowAll.filter({ !$0.hasPrefix("Text clipped") }).prefix(14) { print("QA-A11Y-NEUFLOW-ALLE " + String(line.prefix(200))) }
+        for line in noElement.prefix(4) { print("QA-A11Y-OHNE " + String(line.prefix(400))) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
@@ -179,6 +182,11 @@ final class PruefBedienhilfenUITests: XCTestCase {
                 Self.newFlowAll.append("\(issue.compactDescription) – \(label) (\(screen), \(look.rawValue))")
             }
             Self.types[issue.compactDescription, default: 0] += 1
+            if issue.element == nil, issue.auditType == .contrast, Self.noElement.count < 4 {
+                let texts = self.app.staticTexts.allElementsBoundByIndex.prefix(30).filter { $0.isHittable }
+                    .map { "\($0.label.prefix(24))@\(Int($0.frame.minY))" }.joined(separator: " | ")
+                Self.noElement.append("\(screen), \(look.rawValue): \(issue.detailedDescription) || sichtbar: \(texts)")
+            }
             // WW-0189: Ohne Element (z. B. Tippfläche im Profil) steht Apples Beschreibung dabei, damit die Stelle erkennbar ist.
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element: \(issue.detailedDescription.prefix(70))"
             // WW-0188: Bei „abgeschnitten“ vermerken, ob das Element ganz im sichtbaren Bereich liegt. Liegt es teils außerhalb
