@@ -26,10 +26,13 @@ final class FailurePageScrollTests: XCTestCase {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = host
         window.makeKeyAndVisible()
-        host.view.setNeedsLayout()
+        // Paket-Tests laufen ohne App und ohne Szene: Größe der Ansicht selbst setzen, damit ViewThatFits die echte Höhe kennt.
+        host.view.frame = window.bounds
+        window.layoutIfNeeded()
         host.view.layoutIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         host.view.layoutIfNeeded()
+        XCTAssertEqual(host.view.bounds.height, 844, accuracy: 0.5, "Fenstergröße nicht gesetzt, Ergebnis wäre bedeutungslos")
         defer { window.isHidden = true }
         func search(_ v: UIView) -> Bool { v is UIScrollView || v.subviews.contains(where: search) }
         return search(host.view)
