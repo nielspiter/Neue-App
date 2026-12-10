@@ -577,6 +577,11 @@ extension Z2TargetRange {
         guard target < plan.kcalTarget, let lowest = lowestWeeklyTarget(plan: plan, currentKg: currentKg) else { return target }
         return max(target, min(plan.kcalTarget, lowest))
     }
+
+    /// GP-0347 (Paket-D-Wortlaut): Ein Senken (`proposed` unter dem bisherigen Ziel) entfiel durch `weeklyLimited` ganz.
+    static func weeklyHeldAtLimit(proposed: Double, limited: Double, oldTarget: Double) -> Bool {
+        proposed < oldTarget && limited >= oldTarget
+    }
 }
 
 // MARK: GP-0344 (Bündel 3 „Daten vollständig“): gespeicherte Werte des Sollbereichs, Angleichung nie still

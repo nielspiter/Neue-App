@@ -5613,3 +5613,5 @@
 "gp345.access.premium" = "Premium is active – you can now get photo estimates.";
 "gp345.first.meal" = "Your first meal is logged. After your next meal, just take another photo.";
 "gp345.skipPhotoIntro" = "Skip photo quick guide";
+"gp344.weekly.heldGain" = "Your target stays at %1$@ kcal. Your weight is going up a little faster than planned. While gaining, GainPlate doesn't go below your daily need. If you like, you can adjust the pace under “Goal and pace”.";
+"gp344.weekly.heldHold" = "Your target stays at %1$@ kcal. Your weight is going up a little. While maintaining, your target stays at most 200 kcal below your daily need.";

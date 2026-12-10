@@ -184,3 +184,113 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
         XCTAssertEqual(en["gp331.title"], en["gp291.scale.title"], "„Bilanz heute“ einheitlich")
     }
 }
+
+/// GP-0347 (Paket-D-Wortlaut, `docs/papiere-2026-12-10/teil2/paket-d-wortlaut.md`): Der Wochen-Abgleich würde senken,
+/// aber das Tagesziel liegt schon an der Untergrenze aus Paket D. Dann `heldAtLimit` und ein eigener Satz statt „Passt“.
+final class Z2Gp0347HeldAtLimitTests: XCTestCase {
+    private var year: Int { Calendar.current.component(.year, from: .now) }
+
+    private func gainPlan() -> GainPlan {
+        GainPlan.make(from: OnboardingAnswers(values: [
+            "goal": "gain", "sex": "male", "birthYear": String(year - 25), "height": "182",
+            "weight": "66", "target": "74", "edHistory": "no"
+        ]), now: Date(timeIntervalSince1970: 0), rangeSurplus: false)
+    }
+
+    /// Bedarf beim Gewicht der letzten Wiegung (66 kg + 3 Wochen × 1 kg = 69 kg), wie GP-0343.
+    private var need: Double { GoalModes.maintenanceKcal(plan: gainPlan(), currentKg: 69, expenditureMid: nil) }
+
+    /// Wiegungen über 21 Tage mit `perWeek` kg je Woche ab 66 kg, jeder Tag im Tagebuch (wie GP-0343).
+    private func check(_ plan: GainPlan, perWeek: Double, now: Date = .now) -> WeeklyCheck? {
+        let weights: [(date: Date, kg: Double)] = stride(from: 21, through: 0, by: -7).map { d in
+            (date: now.addingTimeInterval(Double(-d) * 86_400), kg: 66 + perWeek * Double(21 - d) / 7)
+        }
+        let meals: [Date] = (0...21).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }
+        return WeeklyCheck.evaluate(plan: plan, weights: weights, mealDates: meals, anticipates: false,
+                                    rangeOn: false, now: now)
+    }
+
+    func testPureRule() {
+        XCTAssertTrue(Z2TargetRange.weeklyHeldAtLimit(proposed: 2_300, limited: 2_500, oldTarget: 2_500))
+        XCTAssertTrue(Z2TargetRange.weeklyHeldAtLimit(proposed: 2_300, limited: 2_500, oldTarget: 2_400))
+        XCTAssertFalse(Z2TargetRange.weeklyHeldAtLimit(proposed: 2_300, limited: 2_400, oldTarget: 2_500), "nur gebremst")
+        XCTAssertFalse(Z2TargetRange.weeklyHeldAtLimit(proposed: 2_700, limited: 2_700, oldTarget: 2_500), "Anheben")
+        XCTAssertFalse(Z2TargetRange.weeklyHeldAtLimit(proposed: 2_500, limited: 2_500, oldTarget: 2_500), "nichts zu senken")
+    }
+
+    /// Ziel am Bedarf, Gewicht steigt schnell: bleibt (`.keep`) mit `heldAtLimit` und dem Satz fürs Zunehmen.
+    func testGainAtNeedWeightRisingFastKeepsWithHeldAtLimit() throws {
+        var plan = gainPlan()
+        plan.kcalTarget = need
+        let result = try XCTUnwrap(check(plan, perWeek: 1.0))
+        XCTAssertEqual(result.kind, .keep)
+        XCTAssertTrue(result.heldAtLimit)
+        XCTAssertEqual(result.newTarget, plan.kcalTarget)
+        XCTAssertEqual(result.keepKey(goal: Z2TargetRange.goal(of: plan)), "gp344.weekly.heldGain")
+        // Schon unter dem Bedarf: ebenso gehalten.
+        plan.kcalTarget = need - 100
+        let below = try XCTUnwrap(check(plan, perWeek: 1.0))
+        XCTAssertEqual(below.kind, .keep)
+        XCTAssertTrue(below.heldAtLimit)
+    }
+
+    func testNoHeldAtLimitWhenLoweringOrOnPlan() throws {
+        var plan = gainPlan()
+        plan.kcalTarget = need + 600
+        let lower = try XCTUnwrap(check(plan, perWeek: 1.0))
+        XCTAssertEqual(lower.kind, .lower)
+        XCTAssertFalse(lower.heldAtLimit)
+        XCTAssertEqual(lower.keepKey(goal: .gain), "weekly.keep")
+        let onPlan = try XCTUnwrap(check(plan, perWeek: plan.checkedPacePerWeek))
+        XCTAssertEqual(onPlan.kind, .keep)
+        XCTAssertFalse(onPlan.heldAtLimit, "Gewicht wie geplant: „Passt“ bleibt")
+        XCTAssertEqual(onPlan.keepKey(goal: .gain), "weekly.keep")
+    }
+
+    func testHoldAtLimitUsesHoldSentence() throws {
+        var held = GoalModes.startMaintaining(gainPlan(), maintenanceKcal: need)
+        held.kcalTarget = need - 200
+        let result = try XCTUnwrap(check(held, perWeek: 1.0))
+        XCTAssertEqual(result.kind, .keep)
+        XCTAssertTrue(result.heldAtLimit)
+        XCTAssertEqual(Z2TargetRange.goal(of: held), .hold)
+        XCTAssertEqual(result.keepKey(goal: Z2TargetRange.goal(of: held)), "gp344.weekly.heldHold")
+    }
+
+    /// Schutzfall: nie `heldAtLimit`, der Abgleich zeigt `.protected`.
+    func testNeverInProtection() throws {
+        for protect in ["lowBMI", "ed"] {
+            var plan = gainPlan()
+            plan.kcalTarget = need
+            if protect == "lowBMI" { plan.lowBMI = true } else { plan.edCaution = true }
+            XCTAssertFalse(Protection.allowsGoalSuggestion(plan: plan), protect)
+            let result = try XCTUnwrap(check(plan, perWeek: 1.0))
+            XCTAssertEqual(result.kind, .protected, protect)
+            XCTAssertFalse(result.heldAtLimit, protect)
+            XCTAssertEqual(result.keepKey(goal: .gain), "weekly.keep", protect)
+        }
+    }
+
+    func testTextsExistInBothLanguagesWithoutPressure() throws {
+        let bundle = Bundle(for: PlanStore.self)
+        for lang in ["de", "en"] {
+            let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
+            let table = try XCTUnwrap(Bundle(path: path), lang)
+            for key in ["gp344.weekly.heldGain", "gp344.weekly.heldHold"] {
+                let value = table.localizedString(forKey: key, value: "__fehlt__", table: nil)
+                XCTAssertNotEqual(value, "__fehlt__", "\(key) \(lang)")
+                XCTAssertTrue(value.contains("%1$@ kcal"), "\(key) \(lang)")
+                let lower = value.lowercased()
+                for word in ["zu viel", "musst", "passt:", "too much", "must", "on track"] {
+                    XCTAssertFalse(lower.contains(word), "\(key) \(lang): \(word)")
+                }
+            }
+        }
+    }
+
+    func testProgressShowsSentencePerGoal() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("Sources/Views/ProgressAreas.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("check.keepKey(goal: Z2TargetRange.goal(of: planStore.plan))"))
+    }
+}

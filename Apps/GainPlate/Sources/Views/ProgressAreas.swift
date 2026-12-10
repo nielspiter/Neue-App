@@ -885,7 +885,9 @@ struct WeeklyCheckCard: View {
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
         case .keep:
-            Text(T("weekly.keep", check.newTarget.whole)).font(GPText.section.font)
+            // GP-0347 (Paket-D-Wortlaut): an der Untergrenze ein eigener ruhiger Satz statt „Passt“ (nie im Schutzfall).
+            Text(T(check.keepKey(goal: Z2TargetRange.goal(of: planStore.plan)), check.newTarget.whole))
+                .font(GPText.section.font)
                 .fixedSize(horizontal: false, vertical: true)
             weeklyBasis(check)
         case .unclearLoss:

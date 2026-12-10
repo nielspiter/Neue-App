@@ -58,6 +58,11 @@ struct WeeklyCheck: Equatable {
     /// einem spürbaren Abwärtstrend). Dann hebt GainPlate das Ziel um `safetyRaiseKcal` selbst an
     /// (`EffectProtection.brakeRaised`), auch bei Sperre, Pause und manuellem Programm, nie im Schutzfall.
     var fallingBrake: Bool = false
+    /// GP-0347 (Paket-D-Wortlaut): Der Abgleich hätte gesenkt (Gewicht steigt schneller als geplant), aber das Tagesziel
+    /// liegt schon an der Untergrenze aus Paket D (`Z2TargetRange.lowestWeeklyTarget`); das Senken entfiel ganz und das
+    /// Ergebnis ist `.keep`. Dann zeigt die App statt „Passt“ einen ruhigen Satz je Ziel (`keepKey`). Nie im Schutzfall
+    /// (dort ist das Ergebnis `.protected`).
+    var heldAtLimit: Bool = false
 
     var suggestsChange: Bool { kind == .raise || kind == .lower }
 
@@ -141,7 +146,9 @@ struct WeeklyCheck: Equatable {
         // GP-0343 (H2): Gewicht wie überall beim Bereich: das neuere von letzter Wiegung und Rechen-Gewicht.
         let latest: (kg: Double, date: Date) = (kg: last.kg, date: last.date)
         let rangeKg: Double = Z2TargetRange.effectiveKg(plan: plan, latest: latest)
+        let proposed: Double = target
         target = Z2TargetRange.weeklyLimited(target, plan: plan, currentKg: rangeKg)
+        let loweringHeld: Bool = Z2TargetRange.weeklyHeldAtLimit(proposed: proposed, limited: target, oldTarget: plan.kcalTarget)
         // GP-0312: mit Sollbereich bleibt der Vorschlag im Bereich (die Bremse darf darüber).
         if rangeOn, let range = Z2TargetRange.current(plan: plan, latestKg: rangeKg, protection: false) {
             target = Z2TargetRange.clampedTarget(target, in: range, braking: braking)
@@ -196,7 +203,18 @@ struct WeeklyCheck: Equatable {
                            periodStart: first.date, periodEnd: now, periodDays: periodDays,
                            weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed,
                            anticipatedKcal: shownAnticipation, fastLoss: fastLoss, safetyRaiseKcal: safetyRaise,
-                           fallingBrake: fallingBrake)
+                           fallingBrake: fallingBrake, heldAtLimit: loweringHeld && kind == .keep)
+    }
+
+    /// GP-0347 (Paket-D-Wortlaut): Satz für das Ergebnis `.keep`. An der Grenze aus Paket D statt „Passt“ je Ziel ein
+    /// eigener Satz ohne Wertung (Zunehmen: nie unter den Tagesbedarf; Halten und Körperumbau: höchstens 200 kcal darunter).
+    func keepKey(goal: Z2TargetRange.Goal) -> String {
+        guard kind == .keep, heldAtLimit else { return "weekly.keep" }
+        switch goal {
+        case .gain: return "gp344.weekly.heldGain"
+        case .hold: return "gp344.weekly.heldHold"
+        case .lose: return "weekly.keep"
+        }
     }
 
     /// Kalendertage mit mindestens einem Eintrag zwischen `start` und `end`, ohne die Tage in `excluding`

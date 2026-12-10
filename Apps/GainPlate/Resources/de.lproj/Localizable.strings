@@ -5613,3 +5613,5 @@
 "gp345.access.premium" = "Premium ist aktiv – du kannst jetzt Fotos auswerten.";
 "gp345.first.meal" = "Deine erste Mahlzeit ist eingetragen. Nach dem nächsten Essen einfach wieder ein Foto machen.";
 "gp345.skipPhotoIntro" = "Foto-Kurzanleitung überspringen";
+"gp344.weekly.heldGain" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas schneller als geplant. Unter deinen Tagesbedarf geht GainPlate beim Zunehmen nicht. Wenn du magst, passt du das Tempo unter „Ziel und Tempo“ an.";
+"gp344.weekly.heldHold" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas. Beim Halten bleibt dein Ziel höchstens 200 kcal unter deinem Tagesbedarf.";
