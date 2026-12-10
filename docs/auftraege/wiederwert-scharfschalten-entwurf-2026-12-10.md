@@ -77,6 +77,7 @@ vorhandenen Felder.
 | 4.10 | Vormerker, keine Frage: `howto.honest` und `flow.step.handOver.explain` sagen „Wiederwert stellt nichts selbst ein“. Das stimmt nur, solange die eBay-Verbindung aus ist. Vor deren Einschalten anpassen (steht auch in WW-0081 und WW-0100) | beim Einschalten von eBay |
 | 4.11 | Preis in der Anzeige, wenn er nur von der App vorgewählt ist (Orientierung, nicht bestätigt): mitnehmen (wäre ein empfohlener Preis, zusammen mit B6) oder wie heute „Fehlt“? Ein selbst eingegebener oder bestätigter Preis geht schon heute in jede Anzeige (Test WW0252) | Inhaber; bis dahin „Fehlt“ |
 | 4.12 | Fragebogen für den neuen Ablauf: Mit A–E ab Werk braucht er eine eigene Fassung. Seiten „Erfahrung“ und „Monatsziel“ helfen der ersten Anzeige nicht; das Monatsziel setzt das Sparziel (hängt an E5). Die Antwort „Wo verkaufst du schon?“ wählt im neuen Ablauf die Börsen vor (WW-0252) | Inhaber, zusammen mit E5 |
+| 4.13 | Eigener Preis geht immer mit: Der Profil-Schalter „Preisorientierung“ steuert nur die Orientierung der App. Im neuen Ablauf geht ein selbst eingegebener oder bestätigter Preis schon jetzt immer in die Anzeige (WW-0255); der alte Weg verschluckt ihn bei ausgeschaltetem Schalter. Mit dem Scharfschalten für alle so | Ja, mit A–E (Koordination 10.12.) |
 
 ## 6. Reihenfolge, wenn Ja
 
