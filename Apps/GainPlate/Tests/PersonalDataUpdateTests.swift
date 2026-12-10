@@ -76,6 +76,44 @@ final class PersonalDataUpdateTests: XCTestCase {
         XCTAssertEqual(result.plan?.age, 30)
     }
 
+    /// GP-0346b: Das Rad bietet nur erlaubte Jahre an; wer im laufenden Jahr 18 wird, ist dabei, wer 17 wird, nicht.
+    func testAllowedBirthYearsStopAtMinimumAge() throws {
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 1, day: 2, hour: 12)))
+        let years = PersonalDataUpdate.allowedBirthYears(now: now)
+        XCTAssertEqual(years.first, 2026 - PersonalDataUpdate.oldestAge, "ältestes Jahr wie bisher")
+        XCTAssertEqual(years.last, 2008, "18 in diesem Jahr: erlaubt")
+        XCTAssertFalse(years.contains(2009), "17 in diesem Jahr: nicht im Rad")
+        XCTAssertEqual(years.count, PersonalDataUpdate.oldestAge - PersonalDataUpdate.minimumAge + 1)
+        XCTAssertEqual(years, years.sorted())
+        for y in years {
+            XCTAssertNil(PersonalDataUpdate.rejection(for: .init(sex: .male, birthYear: y, heightCm: 170), now: now), "\(y)")
+        }
+        XCTAssertEqual(PersonalDataUpdate.rejection(for: .init(sex: .male, birthYear: 2009, heightCm: 170), now: now),
+                       .underAge, "zweites Schloss beim Speichern bleibt")
+        let end = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 12)))
+        XCTAssertEqual(PersonalDataUpdate.allowedBirthYears(now: end).last, 2008, "ganzes Jahr gleich")
+    }
+
+    func testStoredBirthYearIsClampedIntoWheel() throws {
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 15, hour: 12)))
+        XCTAssertEqual(PersonalDataUpdate.clampedBirthYear(1990, now: now), 1990)
+        XCTAssertEqual(PersonalDataUpdate.clampedBirthYear(2008, now: now), 2008)
+        XCTAssertEqual(PersonalDataUpdate.clampedBirthYear(2015, now: now), 2008, "zu jung: jüngstes erlaubtes Jahr")
+        XCTAssertEqual(PersonalDataUpdate.clampedBirthYear(1900, now: now), 2026 - PersonalDataUpdate.oldestAge)
+        XCTAssertTrue(PersonalDataUpdate.isTooYoung(2015, now: now), "wird auf der Seite gemeldet")
+        XCTAssertFalse(PersonalDataUpdate.isTooYoung(2008, now: now))
+    }
+
+    func testBirthYearWheelsUseAllowedYears() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        for path in ["Sources/Views/NewPersonalDataView.swift", "Sources/Views/Z2RecalculateView.swift"] {
+            let text = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
+            XCTAssertTrue(text.contains("PersonalDataUpdate.allowedBirthYears()"), path)
+            XCTAssertTrue(text.contains("PersonalDataUpdate.clampedBirthYear("), path)
+            XCTAssertTrue(text.contains("PersonalDataUpdate.isTooYoung("), path)
+        }
+    }
+
     func testCurrentUsesStoredBirthYear() {
         let a = answers()
         XCTAssertEqual(PersonalDataUpdate.current(plan: plan(a), answers: a).birthYear, year - 25)

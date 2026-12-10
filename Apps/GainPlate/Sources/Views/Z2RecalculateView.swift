@@ -18,8 +18,10 @@ struct Z2RecalculateView: View {
     /// GP-0315: zwei Schritte wie von Niels beschrieben: erst die Angaben, dann „Berechnen“ und das Ergebnis.
     @State private var showsResult = false
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var thisYear: Int { Calendar.current.component(.year, from: .now) }
-    private var years: [Int] { Array(((thisYear - 100)...(thisYear - PersonalDataUpdate.minimumAge)).reversed()) }
+    /// GP-0346b: dieselbe Liste wie unter „Angaben“ (`PersonalDataUpdate.allowedBirthYears`).
+    private var years: [Int] { Array(PersonalDataUpdate.allowedBirthYears().reversed()) }
+    /// GP-0346b: gespeichertes Geburtsjahr war zu jung (normal unmöglich) und wurde ins Rad geholt; die Seite sagt es.
+    @State private var ageClamped = false
 
     private var protection: Bool {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers).protection
@@ -61,6 +63,12 @@ struct Z2RecalculateView: View {
                     } else {
                         stepLine(T("gp315.step1"))
                         formCard(binding)
+                        if ageClamped {
+                            Text(T("pd1.underAge"))
+                                .font(.footnote)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if let preview, preview.rejection != nil { resultCard(preview) }
                         Button(T("gp315.calculate")) { Z2Motion.change { showsResult = true } }
                             .buttonStyle(SurfacePrimaryButtonStyle())
@@ -75,9 +83,13 @@ struct Z2RecalculateView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard input == nil, let plan = planStore.plan else { return }
-            input = Z2Recalculate.current(plan: plan, answers: OnboardingStore.load(),
-                                          latestKg: Z2TargetRange.effectiveKg(plan: plan,
-                                                                              latest: Z2TargetRange.weighing(weights.first)))
+            var start: Z2Recalculate.Input = Z2Recalculate.current(plan: plan, answers: OnboardingStore.load(),
+                                                                   latestKg: Z2TargetRange.effectiveKg(plan: plan,
+                                                                                                       latest: Z2TargetRange.weighing(weights.first)))
+            // GP-0346b: Rad steht immer auf einem erlaubten Jahr; ein zu junges gespeichertes Jahr wird gemeldet.
+            ageClamped = PersonalDataUpdate.isTooYoung(start.birthYear)
+            start.birthYear = PersonalDataUpdate.clampedBirthYear(start.birthYear)
+            input = start
         }
     }
 
@@ -112,6 +124,7 @@ struct Z2RecalculateView: View {
                     Text(String(year)).tag(year)
                 }
             }
+            .onChange(of: value.wrappedValue.birthYear) { _, _ in ageClamped = false }
             Stepper(value: value.heightCm, in: PersonalDataUpdate.heightRange, step: 1) {
                 row(T("pd1.height"), Units.lengthText(value.wrappedValue.heightCm))
             }
