@@ -180,7 +180,8 @@ struct AdReviewView: View {
                         Text(step.field == .price ? T("ads.price.yours") : BoerseAssistant.fieldName(step.field))
                             .textRole(.note).foregroundStyle(Color.quietText)
                         Text(step.value).fixedSize(horizontal: false, vertical: true)
-                        if step.field == .price, showPrice, let orientation = Selling.orientationRangeText(of: item) {
+                        // WW-0270: mit „Empfehlung zeigen“ (Vorschau) als Empfehlung benannt; ab Werk die Orientierung.
+                        if step.field == .price, showPrice, let orientation = PriceRecommendation.orientationLine(of: item, recommend: PriceRecommendation.isOn) {
                             Text(orientation).textRole(.note).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -214,7 +215,7 @@ struct AdReviewView: View {
                                 .textRole(.note).foregroundStyle(Color.quietText)
                             Text(T("ads.missing")).fixedSize(horizontal: false, vertical: true)
                             // WW-0231: Auch ohne Preis die grobe Orientierung zeigen (sonst fehlt sie gerade dort).
-                            if field == .price, showPrice, let orientation = Selling.orientationRangeText(of: item) {
+                            if field == .price, showPrice, let orientation = PriceRecommendation.orientationLine(of: item, recommend: PriceRecommendation.isOn) {
                                 Text(orientation).textRole(.note).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

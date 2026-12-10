@@ -17,8 +17,10 @@ final class WW0256HonestyTests: XCTestCase {
         let earnings = try source("Sources/Views/OtherViews.swift")
         XCTAssertTrue(earnings.contains("private var hasGoal: Bool { goalStored > 0 }"))
         XCTAssertFalse(earnings.contains("goalStored > 0 ? goalStored : 100"), "kein angenommenes Ziel")
-        XCTAssertTrue(earnings.contains("if hasGoal {\n                                ZStack {"), "Ring nur mit Ziel")
-        XCTAssertTrue(earnings.contains("if hasGoal {\n                                    Text(goalLine)"), "Ziel-Satz nur mit Ziel")
+        // WW-0268: `showsRing` ist ab Werk genau `hasGoal` (Logik in WW0268PreviewChoicesTests).
+        XCTAssertTrue(earnings.contains("private var showsRing: Bool { EarningsRing.showsRing(hasGoal: hasGoal, choice: ringChoice) }"))
+        XCTAssertTrue(earnings.contains("if showsRing {\n                                ZStack {"), "Ring nur mit Ziel")
+        XCTAssertTrue(earnings.contains("if showsRing {\n                                    Text(goalLine)"), "Ziel-Satz nur mit Ziel")
         let recipe = try source("Sources/Recipe.swift")
         XCTAssertFalse(recipe.contains("stored > 0 ? stored : 100"), "Abzeichen „Ziel“ ohne angenommenes Ziel")
         XCTAssertTrue(recipe.contains("badges.evaluate(\"goal\", when: goal > 0 && summary.earned >= goal)"))

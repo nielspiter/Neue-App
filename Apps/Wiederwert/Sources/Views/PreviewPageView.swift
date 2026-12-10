@@ -7,6 +7,10 @@ struct PreviewPageView: View {
     @AppStorage(AreaName.choiceKey) private var areaChoice = ""
     /// WW-0248: Reihenfolge im Profil (leer = ab Werk wie bisher).
     @AppStorage(ProfileOrder.defaultsKey) private var profileOrder = ""
+    /// WW-0268 bis WW-0270: offene Entscheidungen (leer = wie jetzt).
+    @AppStorage(EarningsRing.defaultsKey) private var earningsRing = ""
+    @AppStorage(PhotoChangeReanalyze.defaultsKey) private var photoChange = ""
+    @AppStorage(PriceRecommendation.defaultsKey) private var recommendation = ""
 
     var body: some View {
         Form {
@@ -41,6 +45,42 @@ struct PreviewPageView: View {
                 .pickerStyle(.navigationLink)
             } footer: {
                 Text(T("labs.profileOrder.note")).foregroundStyle(Color.quietText)
+            }
+            // WW-0268: Ring auf der Einnahmen-Seite.
+            Section {
+                Picker(T("labs.ring"), selection: $earningsRing) {
+                    Text(T("labs.choice.asNow")).tag("")
+                    ForEach(EarningsRing.allCases) { choice in
+                        Text(T(choice.titleKey)).tag(choice.rawValue)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+            } footer: {
+                Text(T("labs.ring.note")).foregroundStyle(Color.quietText)
+            }
+            // WW-0269: nach dem Ändern der Fotos einer Sache.
+            Section {
+                Picker(T("labs.photoChange"), selection: $photoChange) {
+                    Text(T("labs.choice.asNow")).tag("")
+                    ForEach(PhotoChangeReanalyze.allCases) { choice in
+                        Text(T(choice.titleKey)).tag(choice.rawValue)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+            } footer: {
+                Text(T("labs.photoChange.note")).foregroundStyle(Color.quietText)
+            }
+            // WW-0270: empfohlener Preis.
+            Section {
+                Picker(T("labs.recommend"), selection: $recommendation) {
+                    Text(T("labs.choice.asNow")).tag("")
+                    ForEach(PriceRecommendation.allCases) { choice in
+                        Text(T(choice.titleKey)).tag(choice.rawValue)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+            } footer: {
+                Text(T("labs.recommend.note")).foregroundStyle(Color.quietText)
             }
         }
         .navigationTitle(T("labs.title"))

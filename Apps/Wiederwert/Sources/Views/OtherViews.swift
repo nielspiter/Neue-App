@@ -37,6 +37,10 @@ struct EarningsView: View {
     /// 100 € an („Noch 100 € bis zu deinem Ziel“), auch nach „kein Ziel“ im Fragebogen.
     private var hasGoal: Bool { goalStored > 0 }
     private var goal: Double { goalStored }
+    /// WW-0268 (Vorschau, nur Test-Fassungen): wie jetzt (`nil`), kein Ring oder Monatsvergleich statt Ring.
+    private var ringChoice: EarningsRing? { EarningsRing.current() }
+    /// Ring und Ziel-Satz: ab Werk genau mit gespeichertem Ziel (`hasGoal`, WW-0256).
+    private var showsRing: Bool { EarningsRing.showsRing(hasGoal: hasGoal, choice: ringChoice) }
     /// Zeile unter der Zahl: wie viel noch bis zum Ziel (neue Oberfläche: diesen Monat).
     /// WW-0261 (Q3): mit `PreviewFlag.earnings` dieselbe Rundung und Währung wie der Rest der Seite; ohne wie bisher.
     private var goalLine: String {
@@ -49,6 +53,12 @@ struct EarningsView: View {
         }
         return earned >= goal ? T("earn.goal.done", money(goal))
             : T("earn.goal.left", money(goal - earned), money(goal))
+    }
+
+    /// WW-0268: Zeilen des Monatsvergleichs. In der neuen Oberfläche zeigt die große Zahl schon diesen Monat.
+    private func monthCompareLines(currency: EarningsOne.Currency?) -> [String] {
+        MonthComparison.make(items: items, now: .now)
+            .lines(includeThis: !NewSurface.isOn) { EarningsOne.money($0, currency: currency) }
     }
 
     /// DA-Z2-0017: In der neuen Oberfläche zählt für Ring und Ziel nur der laufende Kalendermonat.
@@ -74,14 +84,15 @@ struct EarningsView: View {
                     let ledger: EarningsLedger? = earningsOn && summary.soldCount > 0 ? EarningsLedger.make(items) : nil
                     // WW-0262 (O-2): Ohne gespeichertes Ziel gibt es keinen Ring; die Rechnung steht oben an seiner Stelle,
                     // statt einer zweiten Summe („diesen Monat“ steht in der Karte „Einnahmen im Zeitraum“).
-                    let ledgerOnTop = earningsOn && !hasGoal && ledger != nil
+                    // WW-0268: ab Werk genau „ohne Ziel“ (`!hasGoal`); der Monatsvergleich behält die Karte.
+                    let ledgerOnTop = earningsOn && EarningsRing.ledgerOnTop(showsRing: showsRing, choice: ringChoice) && ledger != nil
                     if ledgerOnTop, let ledger, let pageCurrency {
                         EarningsLedgerCard(ledger: ledger, currency: pageCurrency.code)
                     }
                     if !ledgerOnTop {
                     PlanCard(padding: 16) {
                         LargeTypeRow(spacing: 16) {  // WW-0154: bei größter Schrift Ring über der Zahl
-                            if hasGoal {
+                            if showsRing {
                                 ZStack {
                                     ProgressRing(progress: ringEarned / goal, lineWidth: 12)
                                     Text((min(ringEarned / goal, 1)).formatted(.percent.precision(.fractionLength(0))))
@@ -110,10 +121,18 @@ struct EarningsView: View {
                                 }
                                 // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).
                                 .foregroundStyle(.primary)
-                                if hasGoal {
+                                if showsRing {
                                     Text(goalLine)
                                         .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                         .fixedSize(horizontal: false, vertical: true)
+                                }
+                                // WW-0268: Monatsvergleich an Stelle des Rings (kurze Zeilen, aus denselben Verkäufen).
+                                if ringChoice == .monthCompare {
+                                    ForEach(monthCompareLines(currency: pageCurrency), id: \.self) { line in
+                                        Text(line)
+                                            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
                         }
