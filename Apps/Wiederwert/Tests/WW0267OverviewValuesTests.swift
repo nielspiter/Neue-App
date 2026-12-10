@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Wiederwert
 
 /// WW-0267 (Soll-Video A3): Übersicht mit Zahlen und Werten im neuen Ablauf, Werte nur aus eigenen Angaben.
