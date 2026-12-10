@@ -52,6 +52,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         // WW-0192: Zeiten „Foto bis Ergebnis“ der Rundgänge (höchstens 8 Zeilen).
         for line in QAZeiten.lines.suffix(8) { print("QA-ZEIT " + line) }
         for line in QABefunde.lines.suffix(6) { print("QA-ZURUECK " + String(line.prefix(330))) }
+        for line in QAAblauf.lines.suffix(10) { print("QA-ABLAUF " + String(line.prefix(330))) }
         print("QA-A11Y-NEUFLOW \(newFlowFindings.count) neue Befunde")
         for line in newFlowFindings.prefix(12) { print("QA-A11Y-NEUFLOW " + String(line.prefix(200))) }
         for line in newFlowAll.filter({ !$0.hasPrefix("Text clipped") }).prefix(14) { print("QA-A11Y-NEUFLOW-ALLE " + String(line.prefix(200))) }

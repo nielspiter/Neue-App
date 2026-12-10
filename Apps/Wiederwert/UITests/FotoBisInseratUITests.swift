@@ -31,8 +31,27 @@ final class FotoBisInseratUITests: XCTestCase {
     /// Masterplan „drei Schritte“: großzügige Grenze, damit ein zusätzlicher Tipp auffällt, ohne bei jeder Kleinigkeit rot zu werden.
     private let maxTaps = 8
 
+    private var begin = Date()
+    private var reachedGoal = false
+
     override func setUpWithError() throws {
         continueAfterFailure = false
+        begin = Date()
+        reachedGoal = false
+    }
+
+    /// Untersuchung: Eine Zeitüberschreitung einer Abfrage beendet den Test sofort (nicht abfangbar). Darum steht vor jeder
+    /// Abfrage, was gerade geschieht; scheitert der Test, landet der letzte Schritt als „hängt nach“ im Protokoll.
+    override func tearDownWithError() throws {
+        if !reachedGoal { QAAblauf.add(String(format: "hängt nach: %@ (%.0f s)", QAAblauf.current, Date().timeIntervalSince(begin))) }
+    }
+
+    private func step(_ text: String) {
+        QAAblauf.current = text
+    }
+
+    private func note(_ text: String) {
+        QAAblauf.add(String(format: "%.0f s %@", Date().timeIntervalSince(begin), text))
     }
 
     func testFotoBisInserat() throws {
@@ -51,9 +70,13 @@ final class FotoBisInseratUITests: XCTestCase {
         var reachedResult = false
         let deadline = Date().addingTimeInterval(120)
         while Date() < deadline {
+            step("Systemabfragen schließen nach „\(taps.last ?? "Start")“")
             dismissAlerts(app)
+            step("Ziel suchen nach „\(taps.last ?? "Start")“")
             if reachedResult, goalVisible(app) { break }
+            step("nächsten Knopf suchen nach „\(taps.last ?? "Start")“")
             guard let (prefix, button) = nextButton(app, used: used) else {
+                step("auf Knöpfe warten nach „\(taps.last ?? "Start")“")
                 _ = app.buttons.firstMatch.waitForExistence(timeout: 2)
                 continue
             }
@@ -61,8 +84,12 @@ final class FotoBisInseratUITests: XCTestCase {
             if prefix.hasPrefix("Inserat") { reachedResult = true }
             // Beschriftung vor dem Tippen lesen: danach ist der Knopf oft schon weg (neue Seite).
             let label = button.label
+            step("tippen auf „\(label)“")
             button.tap()
             taps.append(label)
+            step("sichtbare Knöpfe lesen nach „\(label)“")
+            let visible = app.buttons.allElementsBoundByIndex.prefix(12).filter { $0.exists && $0.isHittable }.map(\.label)
+            note("getippt „\(label)“; sichtbar: \(visible.joined(separator: " | "))")
             shot(app, String(format: "privat-ablauf-%02d-%@", taps.count, slug(prefix)))
             if taps.count > 20 { break }
         }
@@ -75,7 +102,9 @@ final class FotoBisInseratUITests: XCTestCase {
         add(note)
         shot(app, "privat-ablauf-ziel")
 
-        XCTAssertTrue(goalVisible(app), "Ziel (Vorschau oder Börsen-Hilfe) nicht erreicht. \(summary)")
+        step("Ziel prüfen am Ende")
+        reachedGoal = goalVisible(app)
+        XCTAssertTrue(reachedGoal, "Ziel (Vorschau oder Börsen-Hilfe) nicht erreicht. \(summary)")
         XCTAssertTrue(taps.contains("Foto aufnehmen"), "Auslöser wurde nicht benutzt. \(summary)")
         XCTAssertLessThanOrEqual(taps.count, maxTaps, summary)
     }

@@ -23,6 +23,14 @@ enum QABefunde {
     static func add(_ line: String) { lines.append(line) }
 }
 
+/// Untersuchung „Rundgang Foto bis Inserat hängt“ (Läufe 48456350449, 48456637582): Schritte mit Zeit, sichtbare Knöpfe und
+/// der Schritt, nach dem es hing; ausgegeben von `PruefBedienhilfenUITests.tearDown` als „QA-ABLAUF“.
+enum QAAblauf {
+    nonisolated(unsafe) static var lines: [String] = []
+    nonisolated(unsafe) static var current = "Start"
+    static func add(_ line: String) { lines.append(line) }
+}
+
 /// WW-0192: Zeiten „Foto bis Ergebnis“ aller Rundgänge; ausgegeben von `PruefBedienhilfenUITests.tearDown` (läuft zuletzt,
 /// nur sein Ende bleibt im gekürzten CI-Protokoll).
 enum QAZeiten {
