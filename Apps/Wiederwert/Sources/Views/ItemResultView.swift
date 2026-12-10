@@ -32,6 +32,9 @@ struct ItemResultView: View {
     var photos: [UIImage] = []
     /// Schließen; `true`, wenn das Teil gespeichert wurde.
     let onDone: (Bool) -> Void
+    /// WW-0234: „Ablegen und nächstes Teil“ (nach dem Ablegen bzw. Übergeben); `nil` = wie `onRetake` (Kamera). In „Alle der
+    /// Reihe nach auswerten“ führt es zur nächsten Sache. Neues Foto derselben Sache bleibt `onRetake`.
+    var onPutAway: (() -> Void)? = nil
 
     @State private var strategy = AppRecipe.defaultStrategy(answers: OnboardingStore.load())
     @State private var savedItem: ClosetItem?
@@ -185,7 +188,7 @@ struct ItemResultView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             saveOnly()
-                            onRetake()
+                            (onPutAway ?? onRetake)()
                         } label: {
                             Label(T(ResultHead.putAwayShortKey), systemImage: "tray.and.arrow.down")
                                 .wordedSymbol()
@@ -278,7 +281,7 @@ struct ItemResultView: View {
             // „Online“ setzt nur dieser Tipp des Nutzers, nie etwas von selbst.
             onOnline: { if let savedItem { markOnline(savedItem, on: platform, context: context) } },  // WW-0178
             onNextOpen: { nextOpenItem = next },
-            onKeepScanning: { onRetake() },
+            onKeepScanning: { (onPutAway ?? onRetake)() },
             onUndo: { undoHandover() },
             onBack: { afterShareBack = true },
             // WW-0048: ohne diese Werte bleiben Plattform-Knopf, Lücken- und Mängel-Hinweis der Seite unsichtbar.
@@ -476,7 +479,7 @@ struct ItemResultView: View {
                 if handedOver {
                     // Übergeben: sofort das nächste Teil (Stapel).
                     Button {
-                        onRetake()
+                        (onPutAway ?? onRetake)()
                     } label: {
                         Label(T("result.next.only"), systemImage: "camera.fill")
                     }
@@ -699,7 +702,7 @@ struct ItemResultView: View {
         if !handedOver {
             Button {
                 saveOnly()
-                onRetake()
+                (onPutAway ?? onRetake)()
             } label: {
                 Label(T("result.next"), systemImage: "camera")
                     .font(theme.font(.body, weight: .semibold))

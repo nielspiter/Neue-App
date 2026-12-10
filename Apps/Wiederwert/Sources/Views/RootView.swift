@@ -106,7 +106,7 @@ struct RootView: View {
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     // WW-0234: In „Alle der Reihe nach auswerten“ führt „Ablegen und nächstes Teil“ zur nächsten Sache der
                     // Liste (Ablauf schließen), nicht zur leeren Kamera.
-                    onRetake: { if sequenceEntry != nil { scan.close() } else { retake(scan.retake, close: scan.close) } },
+                    onRetake: { retake(scan.retake, close: scan.close) },
                     // An der Grenze keine Neubewertung mehr (sie ist eine weitere Auswertung).
                     canReanalyze: scan.canReanalyze && FairCap.start(core) == .allowed,
                     onCorrect: scan.reanalyze,
@@ -115,7 +115,10 @@ struct RootView: View {
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
-                    }
+                    },
+                    // WW-0234: In „Alle der Reihe nach auswerten“ führt „Ablegen und nächstes Teil“ zur nächsten Sache der
+                    // Liste (Ablauf schließen), nicht zur leeren Kamera. Neues Foto derselben Sache bleibt die Kamera.
+                    onPutAway: sequenceEntry != nil ? { scan.close() } : nil
                 )
             }
         }
