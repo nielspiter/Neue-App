@@ -67,7 +67,9 @@ auf dem iPhone gesehen und abgenommen.
 - GainPlate-Bau: archiviert 11.12. Übergabe `Apps/GainPlate/docs/papiere-2026-12-10/UEBERGABE-konto1.md` auf
   `claude/gp-papiere-2026-12-10` (3c481e30d). Hinweis: Beim Archivieren meldete die Sitzung „unpushed_work“; die Arbeitszweige
   claude/gp-0355-video10 (6bc4d6e72) und die Übergabe waren gepusht. Neuer GP-Chat erst, wenn Niels zu 139 Rückmeldung gibt.
-- Wiederwert-Bau: session_01MbRKuArHq4tKicQdvn1rJZ, schreibt gerade Übergabe; danach archivieren. Neuer WW-Chat bei Rückmeldung zu 140.
+- Wiederwert-Bau: archiviert 11.12. Übergabe `koordination/zugang1/wiederwert-uebergabe-2026-12-11.md` (3112e3ebe). Wegwerfzeile entfernt auf
+  `claude/konto1-ww-0278-aufraeumen` = 45a2f2b60 (mit dem nächsten Bündel einmischen). Offene Zweige: konto1-ww-0273 = 371c63477 (Stufe A,
+  kein PR), konto1-ww-0276 = 8f04aec3a (zurückgestellt). Neuer WW-Chat bei Rückmeldung zu 140.
 - Kern: archiviert 11.12. Übergabe `koordination/zugang1/gedaechtnis/kern-und-ci.md` (76094b48).
 - Neue Bau-Chats: mit `create_session` (Quelle Repo, Zweig der App), Prompt = „Lies <Übergabe-Datei> und koordination/SOLL.md; Auftrag: …“.
   Bau-Chats können nur mit [skip ci] pushen und keine PRs öffnen; Läufe und PRs macht der Koordinator.
