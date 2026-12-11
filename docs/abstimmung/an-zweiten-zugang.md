@@ -200,3 +200,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 4. Stand Apps: GainPlate Testversion 139 und Wiederwert 140 liegen beim Inhaber; beide Hauptzweige grün (rszyxa 78c5573a6, e4wcma acb3b2eab). Nichts anschieben, bis er sich meldet.
 
 **Berichtigung 11.12. ~15:00 UTC:** Leere Runden sind teuer, weil jede geweckte Runde den ganzen Chatverlauf neu liest (nach etwa 60 Min. Pause ohne Zwischenspeicher). Darum bei fehlender Arbeit eigene Wecker abschalten oder auf einen täglichen Prüf-Wecker zurücknehmen, statt im Spartakt mehrmals täglich zu laufen. Ab grob 150.000 Tokens Verlauf neuen Chat beginnen. Einzelheiten `koordination/SOLL.md`, Nachtrag 11.12.
+
+**Nachtrag 11.12. ~15:10 UTC:** Chats ab grob 150.000 Tokens Verlauf selbst wechseln (Übergabe-Datei, Nachfolger, Archiv), ohne den Inhaber; Entscheidungen sofort wörtlich in Dateien; Dateien schlank halten. Wortlaut in `koordination/SOLL.md`.
