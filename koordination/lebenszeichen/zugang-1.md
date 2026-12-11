@@ -332,3 +332,4 @@
 - 2026-12-11 14:04 UTC: Spartakt-Regel (Inhaber) in SOLL.md; Wächter-Runde auf Spartakt 8:13/17:13 Wien (alles wartet auf Niels: Testversionen 139/140, Tester-Fragen).
 - 2026-12-11 14:11 UTC: Spar-Regel an GainPlate, Wiederwert, Kern gemeldet; an-zweiten-zugang.md eingetragen. Drei Projekt-Chats (Tagesbericht, Marktprüfung, Nachschub) nicht erreichbar, Änderung ihres Tagesberichts von der Rechteprüfung abgelehnt; in STATUS.md vermerkt.
 - 2026-12-11 14:08 UTC: Berichtigung Spar-Regel: Wächter-Runde 1× täglich 8:13 Wien, Überplanung alle 3 Tage (1., 4., 7., … 13., 16.); SOLL.md und an-zweiten-zugang.md nachgezogen.
+- 2026-12-11 14:08 UTC: GainPlate-Chat >150k Tokens, Übergabe bereit (claude/gp-papiere-2026-12-10 3c481e30d, Apps/GainPlate/docs/papiere-2026-12-10/UEBERGABE-konto1.md). Neuen GP-Chat erst bei Rückmeldung des Inhabers zu 139 starten. Kern-Chat schreibt Übergabe nach koordination/zugang1/gedaechtnis/kern-und-ci.md.
