@@ -331,3 +331,4 @@
 - 2026-12-11 13:58 UTC: Reserve Konto 1 von 10 % auf 20 % (Inhaber, über Chat „Mac Bau-Rechner Einrichtung“): geplante Aufgaben Kurzprüfung Samstag und Wochenbericht Mittwoch, SOLL.md, STATUS.md geändert.
 - 2026-12-11 14:04 UTC: Spartakt-Regel (Inhaber) in SOLL.md; Wächter-Runde auf Spartakt 8:13/17:13 Wien (alles wartet auf Niels: Testversionen 139/140, Tester-Fragen).
 - 2026-12-11 14:11 UTC: Spar-Regel an GainPlate, Wiederwert, Kern gemeldet; an-zweiten-zugang.md eingetragen. Drei Projekt-Chats (Tagesbericht, Marktprüfung, Nachschub) nicht erreichbar, Änderung ihres Tagesberichts von der Rechteprüfung abgelehnt; in STATUS.md vermerkt.
+- 2026-12-11 14:08 UTC: Berichtigung Spar-Regel: Wächter-Runde 1× täglich 8:13 Wien, Überplanung alle 3 Tage (1., 4., 7., … 13., 16.); SOLL.md und an-zweiten-zugang.md nachgezogen.

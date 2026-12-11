@@ -198,3 +198,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 2. **Reserve:** Konto 1 behält ca. 20 % für den Inhaber privat. Ab ca. 80 % Wochenverbrauch von Konto 1 macht Zugang 1 nur noch kurze Wächter-Runden; die Projektarbeit trägt dann Zugang 2. Beide Konten werden bis zum eigenen Zurücksetzen genutzt (Konto 1 Mi 11:00 Wien, Konto 2 Sa 9:00 Wien).
 3. Prüfläufe weiter nur nach der Regel vom 10.12. (ein Lauf je Testversion mit Ja des Inhabers).
 4. Stand Apps: GainPlate Testversion 139 und Wiederwert 140 liegen beim Inhaber; beide Hauptzweige grün (rszyxa 78c5573a6, e4wcma acb3b2eab). Nichts anschieben, bis er sich meldet.
+
+**Berichtigung 11.12. ~15:00 UTC:** Leere Runden sind teuer, weil jede geweckte Runde den ganzen Chatverlauf neu liest (nach etwa 60 Min. Pause ohne Zwischenspeicher). Darum bei fehlender Arbeit eigene Wecker abschalten oder auf einen täglichen Prüf-Wecker zurücknehmen, statt im Spartakt mehrmals täglich zu laufen. Ab grob 150.000 Tokens Verlauf neuen Chat beginnen. Einzelheiten `koordination/SOLL.md`, Nachtrag 11.12.
