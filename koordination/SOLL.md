@@ -209,3 +209,9 @@ Beginne jetzt mit Schritt 1 der Prüfung.
 ## Nachtrag 11.12.2026: Reserve und Lastverteilung (Inhaber)
 
 Beide Konten werden genutzt und bis zum eigenen Zurücksetzen aufgebraucht, um alle Projekte voranzutreiben. Konto 1 behält ca. 20 % für die private Nutzung des Inhabers (Wortlaut in `koordination/STATUS.md`, Kopf). Ab ca. 80 % Wochenverbrauch von Konto 1 nur noch kurze Wächter-Runden auf Zugang 1; die Projektarbeit trägt dann Zugang 2. Die Regel vom 10.12. (Prüfläufe nur mit benanntem Zweck und Ja des Inhabers) gilt weiter.
+
+## Nachtrag 11.12.2026: Spartakt für leere Runden (Inhaber, gilt für alle Chats und beide Zugänge)
+
+Wörtlich (ca. 14:30 UTC, im Chat „Mac Bau-Rechner Einrichtung“): „Gibt es auch eine Regel, dass die Chats, also die Runden nicht machen, wenn sie leer sind, also wenn es keine Arbeitspakete damit verbunden sind, aber immer trotzdem regelmäßig gucken, ob es Arbeitspakete gibt, weil dann würde man nicht immer diese Chats wieder aktivieren müssen und das ist auch anstrengend. Das würde mir als Regel passen.“
+
+Umsetzung: Jede geplante Runde prüft zuerst, ob es Arbeit gibt (Antwort des Inhabers, neue Abgabe im Fragebogen, Meldung eines Strangs, neuer Eintrag in `docs/abstimmung/`, offene Pakete). Gibt es keine, endet sie ohne Nachricht und stellt ihren eigenen Takt auf einen Spartakt (etwa zweimal täglich). Gibt es wieder Arbeit, stellt sie sich selbst zurück auf den Normaltakt. Nur der Chat, dem eine geplante Aufgabe gehört, kann sie ändern; jeder Chat setzt die Regel für seine eigenen Aufgaben um. Der Inhaber muss nie etwas einschalten. Zugang 1, Koordination Apps: Wächter-Runde Spartakt 8:13 und 17:13 Wien, Normaltakt 8:13, 11:13, 14:13, 17:13, 20:13 Wien.
