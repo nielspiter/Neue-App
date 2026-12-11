@@ -55,8 +55,11 @@ struct PremiumExplainView: View {
     var onWay: ((NoEstimateWay) -> Void)? = nil
 
     @State private var showPaywall = false
+    /// GP-0345: nach dem Teststart aus StoreKit gelesen, ob der Zugang der Test ist (für die Bestätigung).
+    @State private var accessInTrial: Bool?
 
     private var hints: Bool { PremiumGate.showsPurchaseHints(GateState.current(plan: planStore.plan)) }
+    private var access: Bool { PremiumGate.hasAccess(core) }
 
     private var trialLine: String? {
         let days: Int = core.purchases.config.trialDays
@@ -78,9 +81,13 @@ struct PremiumExplainView: View {
                     .accessibilityHidden(true)
                 Text(feature.title)
                     .font(GPText.title.font)
-                if hints { PremiumMark() }
+                if hints && !access { PremiumMark() }
             }
-            if hints {
+            if access {
+                // GP-0345: Test gestartet oder gekauft: ruhige Bestätigung statt „Premium ansehen“; das Blatt schließt sich
+                // gleich selbst (`PremiumExplainSheet`, `Z2TrialStart`).
+                accessConfirmation
+            } else if hints {
                 Text(feature.purpose)
                     .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
@@ -137,6 +144,19 @@ struct PremiumExplainView: View {
             PaywallView(content: core.paywall) { showPaywall = false }
                 .environment(core)
         }
+        .task(id: access) {
+            guard access else { return }
+            await TrialStatus.refresh()
+            accessInTrial = TrialStatus.isInTrial
+        }
+    }
+
+    private var accessConfirmation: some View {
+        Label(Z2TrialStart.confirmation(inTrial: accessInTrial ?? TrialStatus.isInTrial), systemImage: "checkmark.circle.fill")
+            .font(GPText.section.font)
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var exampleBox: some View {
@@ -167,6 +187,7 @@ struct PremiumExplainView: View {
 /// Blatt mit der Erklärung (z. B. nach dem Tipp auf den Foto-Knopf ohne Test und ohne Premium).
 struct PremiumExplainSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(CoreServices.self) private var core
     let feature: PremiumFeature
     var onManual: (() -> Void)? = nil
     /// Strichcode und Suche als weitere Wege ohne KI (`NoEstimateWay`).
@@ -183,6 +204,19 @@ struct PremiumExplainSheet: View {
                     Button(T("common.close")) { dismiss() }
                 }
             }
+        }
+        // GP-0345: Test gestartet oder gekauft: Bestätigung ansagen, kurz stehen lassen, dann selbst schließen (statt weiter
+        // „Premium ansehen“). `task` endet von selbst, wenn das Blatt vorher von Hand geschlossen wird.
+        .task(id: core.purchases.hasAccess) {
+            guard Z2TrialStart.closesSheet(hasAccess: core.purchases.hasAccess, open: feature) else { return }
+            await TrialStatus.refresh()
+            UIAccessibility.post(notification: .announcement, argument: Z2TrialStart.confirmation(inTrial: TrialStatus.isInTrial))
+            do {
+                try await Task.sleep(nanoseconds: Z2TrialStart.closeDelayNanoseconds)
+            } catch {
+                return
+            }
+            dismiss()
         }
         .presentationDetents([.large])
     }
@@ -222,7 +256,7 @@ struct DailyCapSheet: View {
                     .accessibilityHidden(true)
                 // GP-0103 (D273): in Stufe 2 Karte mit Überschrift und einem ehrlichen Satz (`Z2ErrorStates`), sonst wie bisher.
                 if Z2ErrorStates.isOn() {
-                    // GP-0143 (D297): Stufe 2 als Karte mit Schatten im Cal-AI-Stil, Sätze unverändert.
+                    // GP-0143 (D297): Stufe 2 als Karte mit Schatten, Sätze unverändert.
                     VStack(alignment: .leading, spacing: SurfaceStyle.current.spacing.s) {
                         Text(T(Z2ErrorStates.titleKey(.dailyLimit)))
                             .font(GPText.section.font)

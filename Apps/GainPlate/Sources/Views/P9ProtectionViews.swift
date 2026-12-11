@@ -63,6 +63,8 @@ struct P9SafetyAdjust: ViewModifier {
             FastLossRaiseNote.save(FastLossRaiseNote(date: .now, deltaKcal: raised.kcalTarget - plan.kcalTarget,
                                                      newTarget: raised.kcalTarget, holding: true))
             planStore.plan = raised
+            // GP-0343 (H4): dieses Ziel hat die Schutz-Bremse angehoben.
+            Z2TargetRange.noteBrake(target: raised.kcalTarget)
         }
     }
 }

@@ -27,6 +27,8 @@ struct NewProgressView: View {
     /// D63: 0 = diese Woche, 1 = letzte, 2 und 3 = vor 2 und 3 Wochen.
     @State private var weeksBack: Int = 0
     @State private var weightRange: NewProgressSummary.WeightRange = .quarter
+    /// GP-0351 (Vorschau): Ziel und „Alle Zahlen“ ohne Sollbereich; der Wert löst das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.progressGoalKey) private var previewProgressGoal = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -40,7 +42,18 @@ struct NewProgressView: View {
                                 expenditure: ExpenditureSettings.decode(expSettingsData),
                                 weeklyHandled: weeklyHandled,
                                 incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
-                                weeksBack: weeksBack)
+                                weeksBack: weeksBack, dayTargets: dayTargetBook)
+    }
+
+    /// GP-0350: Tagesziel je Tag (`Z2DayTargets`), nur für die neue Zählung (neue Oberfläche, Stufe 2); sonst wie bisher.
+    private var dayTargetBook: Z2DayTargets.Book? {
+        Z2OneCount.mode() != nil ? Z2DayTargets.load() : nil
+    }
+
+    /// GP-0350: Tagesziel eines Tages für den Monat, wie es an dem Tag galt.
+    private func monthTarget(_ day: Date, book: Z2DayTargets.Book?) -> Double {
+        guard let book, let plan = planStore.plan else { return DayTargets.make(plan: planStore.plan, on: day).kcal }
+        return Z2DayTargets.target(on: day, plan: plan, book: book, rangeOn: Z2TargetRange.isOn())
     }
 
     var body: some View {
@@ -53,13 +66,18 @@ struct NewProgressView: View {
                         .font(.largeTitle.weight(.bold))
                         .foregroundColor(style.primaryText.color)
                     // GP-0300: Ziel und Sollbereich oben (nur mit Schalter, bis Niels die Grenzen bestätigt).
+                    // GP-0343 (H5): Zähler und Schnitt aus der bewerteten Woche (wie Kalender und Wochenbericht).
                     if data.showsWeekNumbers, let range = targetRange {
-                        Z2GoalRangeSummaryCard(range: range, weekAverage: Z2ProgressBoard.averageEaten(data.week),
-                                               daysInRange: Z2ProgressBoard.daysInRange(data.week, range: range),
-                                               loggedDays: data.week.filter(\.hasEntries).count,
+                        let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
+                        Z2GoalRangeSummaryCard(range: range, weekAverage: rated.average,
+                                               daysInRange: rated.inside,
+                                               loggedDays: rated.ratedCount,
                                                approaching: Z2ProgressBoard.approaching(
-                                                   thisWeek: Z2ProgressBoard.averageEaten(data.week),
+                                                   thisWeek: rated.average,
                                                    lastWeek: lastWeekAverage(), range: range))
+                    } else if data.showsWeekNumbers, let goal = targetGoal(data) {
+                        // GP-0351 (Vorschau, Punkt 5c): Ziel mit Tagesziel, wenn der Sollbereich aus ist.
+                        Z2TargetGoalSummaryCard(summary: goal)
                     }
                     if data.showsWeightNumbers {
                         // GP-0295 (Soll-Video, Paket 5): Gewichtsweg Start → jetzt → Ziel als Strecke, vor der Kurve.
@@ -86,7 +104,7 @@ struct NewProgressView: View {
                         }
                         // GP-0295: Energiebilanz Ø zugeführt gegen geschätzten Verbrauch.
                         if Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
-                            averageIntake: Z2ProgressBoard.averageEaten(data.week), expenditure: currentExpenditure()) {
+                            averageIntake: weekAverage(data), expenditure: currentExpenditure()) {
                             Z2EnergyBalanceCard(balance: balance)
                         }
                     } else {
@@ -112,14 +130,22 @@ struct NewProgressView: View {
                     if data.showsWeekCard {
                         if data.showsWeekNumbers, let range = targetRange {
                             // GP-0300: Tageskalorien mit Sollband, danach Kalorien im Monat in acht Stufen.
-                            Z2KcalBandWeekCard(week: data.week, range: range)
+                            // GP-0343 (H5): Leisten je Tag mit derselben Wertung; der Kalender mit denselben Regeln.
+                            Z2KcalBandWeekCard(week: data.week, range: range, rated: ratedWeek(data, range: range))
                             Z2MonthLevelsCard(days: Z2ProgressBoard.monthDays(
-                                month: .now, eatenByDay: Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }),
+                                // GP-0350: dieselbe gerundete Zahl je Tag wie Karte und Woche.
+                                month: .now, eatenByDay: Z2ProgressBoard.shownByDay(meals),
                                 range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
-                                history: Z2RangeHistory.load()), month: .now)
+                                history: Z2RangeHistory.load(),
+                                // GP-0349: Tag mit Tagesziel über dem Bereich neutral wie die Karte, Schutztage nie.
+                                // GP-0350: jeder Tag gegen sein damaliges Tagesziel.
+                                targetOn: { [book = dayTargetBook] in monthTarget($0, book: book) },
+                                protectionDays: Z2OneCount.protectionDays(),
+                                incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)
                         } else if Z2ProgressBoard.isOn(), data.showsWeekNumbers {
-                            Z2KcalWeekCard(week: data.week, isBudget: (planStore.plan?.currentPhase ?? .gain) != .gain
-                                           || RecompGoal.isActive(planStore.plan))
+                            // GP-0349: „im Tagesziel“ nur nach `Z2ProgressBoard.targetWeek` (wie Wochenbericht, Ringe).
+                            Z2KcalWeekCard(week: data.week, isBudget: Z2OneCount.isBudget(planStore.plan),
+                                           counted: targetWeek(data))
                         } else {
                             weekCard(data)
                         }
@@ -145,7 +171,12 @@ struct NewProgressView: View {
                     if WeekReview.isAvailable(), WeekReview.shows(now: .now) || ScreenshotSupport.showsWeekReviewAnyDay {
                         WeekReviewCard(content: WeekReview.content(
                             meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: planStore.plan,
-                            state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
+                            state: gate,
+                            // GP-0352: neue Zählung: dieselben gezählten Tage wie Wochenkarte und Wochenbericht.
+                            mode: Z2OneCount.mode(), targetRange: targetRange, history: Z2RangeHistory.load(),
+                            dayTargets: dayTargetBook,
+                            incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
+                            protectionDays: Z2OneCount.protectionDays(), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
                     // GP-0183 (Masterplan Nr. 1, E15): Zähler bis zum ersten Wochen-Abgleich, nur Stufe 2.
@@ -159,6 +190,9 @@ struct NewProgressView: View {
                     // GP-0300: am Ende alle Zahlen als Tabelle.
                     if data.showsWeekNumbers, data.showsWeightNumbers, let range = targetRange {
                         Z2AllNumbersCard(rows: allNumbers(data, range: range))
+                    } else if data.showsWeekNumbers, data.showsWeightNumbers, let goal = targetGoal(data) {
+                        // GP-0351 (Vorschau, Punkt 5e): „Alle Zahlen“ mit dem Tagesziel, wenn der Sollbereich aus ist.
+                        Z2AllNumbersCard(rows: targetNumbers(data, goal: goal))
                     }
                 }
                 .padding(.horizontal, style.spacing.m)
@@ -357,35 +391,100 @@ struct NewProgressView: View {
 
     private var targetRange: Z2TargetRange.Range? {
         guard Z2TargetRange.isOn() else { return nil }
-        return Z2TargetRange.current(plan: planStore.plan, latestKg: weights.last?.kg, protection: gate.protection)
+        // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht (Wiegungen hier aufsteigend sortiert).
+        return Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.last),
+                                     protection: gate.protection)
     }
 
-    /// Schnitt der Tage mit Einträgen in den sieben Tagen vor dieser Woche.
+    /// GP-0343 (H5): die bewertete Woche, EINZIGE Quelle für Zähler, Schnitt, Bilanz, Leisten und Tabelle.
+    private func ratedWeek(_ data: NewProgressSummary, range: Z2TargetRange.Range) -> Z2ProgressBoard.RatedWeek {
+        // GP-0349: unvollständige Tage und Schutztage zählen nie.
+        Z2ProgressBoard.ratedWeek(data.week, range: range, history: Z2RangeHistory.load(),
+                                  incomplete: Z2OneCount.excludedDays(),
+                                  neutralToday: Z2TargetRange.neutralToday())
+    }
+
+    /// GP-0349: die Woche „im Tagesziel“ (Sollbereich aus), EINZIGE Quelle für Zähler und Schnitt der Wochenkarte.
+    private func targetWeek(_ data: NewProgressSummary) -> Z2ProgressBoard.TargetWeek {
+        Z2ProgressBoard.targetWeek(data.week, isBudget: Z2OneCount.isBudget(planStore.plan),
+                                   incomplete: Z2OneCount.excludedDays(), neutralToday: Z2TargetRange.neutralToday())
+    }
+
+    /// Wochenschnitt für die Energiebilanz: mit Sollbereich aus der bewerteten Woche, sonst aus der Woche „im Tagesziel“
+    /// (GP-0349: derselbe Schnitt wie auf der Wochenkarte).
+    private func weekAverage(_ data: NewProgressSummary) -> Double? {
+        guard let range = targetRange else { return targetWeek(data).average }
+        return ratedWeek(data, range: range).average
+    }
+
+    /// Schnitt der Tage mit Einträgen in den sieben Tagen vor der gewählten Woche (GP-0343: ohne unvollständige Tage;
+    /// GP-0349: ohne Schutztage). GP-0352 (Bündel 11, Punkt 4): folgt `weeksBack` wie die Woche selbst.
     private func lastWeekAverage(calendar: Calendar = .current) -> Double? {
-        let byDay = Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }, calendar: calendar)
-        let today: Date = calendar.startOfDay(for: .now)
-        let values: [Double] = (7..<14).compactMap { offset in
-            calendar.date(byAdding: .day, value: -offset, to: today).flatMap { byDay[$0] }
-        }.filter { $0 > 0 }
-        guard !values.isEmpty else { return nil }
-        return values.reduce(0, +) / Double(values.count)
+        Z2ProgressBoard.weekBeforeAverage(byDay: Z2ProgressBoard.shownByDay(meals, calendar: calendar),
+                                          excluded: Z2OneCount.excludedDays(), weeksBack: weeksBack, today: .now,
+                                          calendar: calendar)
     }
 
     private func allNumbers(_ data: NewProgressSummary, range: Z2TargetRange.Range) -> [(title: String, value: String)] {
         var rows: [(title: String, value: String)] = [
-            (T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need)))),
-            (T("gp300.goal.range"), Z2Units.relabel(T("gp300.numbers.range", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))),
+            (T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need))),
+            (T("gp300.goal.range"), Z2Units.sentence("gp300.numbers.range", Z2Balance.energy(range.low), Z2Balance.energy(range.high))),
         ]
-        if let average = Z2ProgressBoard.averageEaten(data.week) {
-            rows.append((T("gp295.balance.intake"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(average)))))
+        // GP-0343 (H5): dieselbe bewertete Woche wie oben.
+        let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
+        if let average = rated.average {
+            rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
         }
-        rows.append((T("gp300.numbers.daysIn"), T("gp300.numbers.daysValue", Z2ProgressBoard.daysInRange(data.week, range: range),
-                                                  data.week.filter(\.hasEntries).count)))
+        // GP-0352 (Bündel 11, Punkt 8): kein „0 von 0“, solange noch kein Tag gezählt ist.
+        if rated.ratedCount > 0 {
+            rows.append((T("gp300.numbers.daysIn"), T("gp300.numbers.daysValue", rated.inside, rated.ratedCount)))
+        }
         if let spent = currentExpenditure() {
-            rows.append((T("gp295.balance.spent"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(spent)))))
+            rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
         }
         if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
         if let goal = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goal))) }
+        if let change = data.change(days: nil) {
+            rows.append((T("gp300.numbers.change"), Units.massText(change, signed: true)))
+        }
+        if let bmi = data.bmi { rows.append((T("ns.bmi.title"), bmi.formatted(.number.precision(.fractionLength(1))))) }
+        return rows
+    }
+
+    // MARK: GP-0351 Ziel ohne Sollbereich (Vorschau)
+
+    /// Ziel mit Tagesziel aus derselben Woche „im Tagesziel“ wie die Wochenkarte (`targetWeek`); nil ohne Schalter,
+    /// mit Sollbereich, ohne Plan oder ohne Tagesziel.
+    private func targetGoal(_ data: NewProgressSummary) -> Z2TargetProgress.Summary? {
+        _ = previewProgressGoal
+        guard Z2PreviewFlags.progressGoal(), let plan = planStore.plan else { return nil }
+        // GP-0350: Tagesziel heute wie für die Woche (`Z2DayTargets`, ohne Sollbereich).
+        // GP-0352 (Bündel 11, Punkt 6): dieselbe Zahl wie „Heute“, also mit dem Zuschlag aus Apple Health (GP-0116,
+        // `Z2Activity.goalBonus`; ab Werk 0, solange `Z2Activity.addsToGoal` aus ist).
+        let target: Double = Z2DayTargets.target(on: .now, plan: plan, book: dayTargetBook ?? .empty, rangeOn: false)
+            + Z2Activity.goalBonus(day: .now, gate: gate)
+        return Z2TargetProgress.summary(plan: plan, week: targetWeek(data), target: target,
+                                        isBudget: Z2OneCount.isBudget(plan), lastWeekAverage: lastWeekAverage(),
+                                        protection: gate.protection)
+    }
+
+    /// „Alle Zahlen“ ohne Sollbereich: dieselben Zeilen wie `allNumbers`, statt Bedarf und Bereich das Tagesziel.
+    private func targetNumbers(_ data: NewProgressSummary, goal: Z2TargetProgress.Summary) -> [(title: String, value: String)] {
+        var rows: [(title: String, value: String)] = [
+            (T("gp351.numbers.target"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(goal.target))),
+        ]
+        if let average = goal.average {
+            rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
+        }
+        // GP-0352 (Bündel 11, Punkt 8): kein „0 von 0“, solange noch kein Tag gezählt ist.
+        if goal.rated > 0 {
+            rows.append((T("gp351.numbers.daysIn"), T("gp300.numbers.daysValue", goal.inTarget, goal.rated)))
+        }
+        if let spent = currentExpenditure() {
+            rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
+        }
+        if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
+        if let goalKg = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goalKg))) }
         if let change = data.change(days: nil) {
             rows.append((T("gp300.numbers.change"), Units.massText(change, signed: true)))
         }

@@ -8,10 +8,16 @@ struct Z2BalanceCard: View {
     let variant: Z2Balance.Variant
     /// Antippen öffnet die Tagesübersicht (wie bisher der Ring).
     var onOpenDay: (() -> Void)? = nil
+    /// GP-0351 (Vorschau „Nährwerte als eigenes Feld“): false = Nährwerte nicht hier, sondern im eigenen Feld 2
+    /// (`Z2MacroInfoCard`). Ab Werk true, alles wie bisher.
+    var showsMacros: Bool = true
 
     @ScaledMetric(relativeTo: .title) private var bigNumber: CGFloat = 30
     @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = 10
     @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 230
+    /// GP-0352 (Bündel 11, Punkt 7): Form B ohne Nährwerte (eigenes Feld 2) braucht keinen Platz für die drei Zeilen.
+    /// Eine kleinere Mindesthöhe bleibt, weil eine Seiten-Ansicht im Scrollbereich sonst keine eigene Höhe hat.
+    @ScaledMetric(relativeTo: .body) private var compactPageHeight: CGFloat = 170
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
@@ -26,7 +32,7 @@ struct Z2BalanceCard: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Z2Balance.accessibilityText(values))
+        .accessibilityLabel(Z2Balance.accessibilityText(values, includesMacros: showsMacros))
         .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
         .onTapGesture { onOpenDay?() }
     }
@@ -60,7 +66,7 @@ struct Z2BalanceCard: View {
                 .foregroundColor(style.primaryText.color)
                 .monospacedDigit()
                 .fixedSize(horizontal: false, vertical: true)
-            Text(Z2Units.relabel(T("gp291.unit")))
+            Text(Z2Units.sentence("gp291.unit"))
                 .font(.caption)
                 .foregroundColor(style.secondaryText.color)
         }
@@ -76,7 +82,7 @@ struct Z2BalanceCard: View {
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
-        .frame(minHeight: pageHeight)
+        .frame(minHeight: showsMacros ? pageHeight : compactPageHeight)
         .surfaceCard()
     }
 
@@ -89,7 +95,7 @@ struct Z2BalanceCard: View {
                     .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
                     .foregroundColor(style.primaryText.color)
                     .monospacedDigit()
-                Text(Z2Units.relabel(T("gp291.ofGoal", number(values.goal))))
+                Text(Z2Units.sentence("gp291.ofGoal", number(values.goal)))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }
@@ -140,15 +146,15 @@ struct Z2BalanceCard: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(Z2Units.relabel(T("gp291.unit")))
+                Text(Z2Units.sentence("gp291.unit"))
                     .font(.headline)
                     .foregroundColor(style.secondaryText.color)
             }
             segmentBar
             Z2TwoPart(minGap: style.spacing.s) {
-                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten))))
+                Text(Z2Units.sentence("gp328.eaten", number(values.eaten)))
             } trailing: {
-                Text(Z2Units.relabel(T("gp328.goal", number(values.goal))))
+                Text(Z2Units.sentence("gp328.goal", number(values.goal)))
             }
             .font(.caption)
             .foregroundColor(style.secondaryText.color)
@@ -158,8 +164,19 @@ struct Z2BalanceCard: View {
         .surfaceCard()
     }
 
-    /// Ein Balken: Eiweiß, Kohlenhydrate und Fett als kcal-Anteile am Tagesziel, in ihren Farben; Rest grau.
+    /// GP-0352 (Bündel 11, Punkt 7): stehen die Nährwerte im eigenen Feld 2 (`showsMacros` false), zeigt der Balken
+    /// keine Aufteilung in Nährwert-Farben ohne Beschriftung, sondern nur gegessen gegen das Tagesziel.
+    @ViewBuilder
     private var segmentBar: some View {
+        if showsMacros {
+            macroSegmentBar
+        } else {
+            bar(share: values.share / 1.5, color: stateColor, marker: 1 / 1.5)
+        }
+    }
+
+    /// Ein Balken: Eiweiß, Kohlenhydrate und Fett als kcal-Anteile am Tagesziel, in ihren Farben; Rest grau.
+    private var macroSegmentBar: some View {
         let shares: [(SurfaceMacro, Double)] = Z2Balance.macroShares(values)
         return GeometryReader { geo in
             HStack(spacing: 0) {
@@ -189,7 +206,7 @@ struct Z2BalanceCard: View {
                     .foregroundColor(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
             } trailing: {
-                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten, approx: values.hasEstimates))))
+                Text(Z2Units.sentence("gp328.eaten", number(values.eaten, approx: values.hasEstimates)))
                     .font(.subheadline)
                     .monospacedDigit()
                     .foregroundColor(style.secondaryText.color)
@@ -215,7 +232,7 @@ struct Z2BalanceCard: View {
 
     private var zoneSentence: String {
         if let toGo = Z2Balance.toZone(values) {
-            return Z2Units.relabel(T("gp330.toGo", number(toGo.low), number(toGo.high)))
+            return Z2Units.sentence("gp330.toGo", number(toGo.low), number(toGo.high))
         }
         return Z2Balance.deltaText(values)
     }
@@ -314,7 +331,7 @@ struct Z2BalanceCard: View {
             Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
             } trailing: {
-                Text(missing ? "–" : Z2Units.relabel(T("gp291.kcalOf", number(value, approx: approx), number(values.goal))))
+                Text(missing ? "–" : Z2Units.sentence("gp291.kcalOf", number(value, approx: approx), number(values.goal)))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
                     .monospacedDigit()
@@ -349,10 +366,13 @@ struct Z2BalanceCard: View {
         }
     }
 
+    @ViewBuilder
     private var macroBars: some View {
-        VStack(spacing: style.spacing.xs) {
-            ForEach(style.macroOrder, id: \.self) { macro in
-                macroRow(macro)
+        if showsMacros {
+            VStack(spacing: style.spacing.xs) {
+                ForEach(style.macroOrder, id: \.self) { macro in
+                    macroRow(macro)
+                }
             }
         }
     }
@@ -435,7 +455,7 @@ struct Z2BalanceCard: View {
     }
 
     private func activityText(_ activity: Z2Balance.Activity) -> String {
-        activity.kcal.map { Z2Units.relabel(T("gp291.activityKcal", activity.minutes, Z2Balance.energy(Double($0)))) }
+        activity.kcal.map { Z2Units.sentence("gp291.activityKcal", activity.minutes, Z2Balance.energy(Double($0))) }
             ?? T("gp291.activityMin", activity.minutes)
     }
 

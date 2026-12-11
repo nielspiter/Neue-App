@@ -39,7 +39,8 @@ final class Z2Gp0299TargetRangeTests: XCTestCase {
         XCTAssertEqual(gain?.low, 2_800)
         XCTAssertEqual(gain?.high, 3_300)
         let hold = Z2TargetRange.range(goal: .hold, needKcal: 2_500, floorKcal: 1_500, protection: false, preset: .owner)
-        XCTAssertEqual(hold?.low, 2_200)
+        // GP-0342: Halten höchstens 200 kcal unter dem Bedarf, auch mit Niels' früheren Beispielzahlen (±300).
+        XCTAssertEqual(hold?.low, 2_300)
         XCTAssertEqual(hold?.high, 2_800)
         XCTAssertNil(Z2TargetRange.range(goal: .hold, needKcal: 0, floorKcal: 1_500, protection: false, preset: .owner))
     }

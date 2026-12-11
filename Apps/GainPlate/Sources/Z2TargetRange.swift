@@ -126,7 +126,8 @@ enum Z2TargetRange {
                       preset: Preset = preset()) -> Range? {
         guard needKcal > 0, needKcal.isFinite else { return nil }
         let goal: Goal = effectiveGoal(wanted, protection: protection, loseOffered: loseOffered)
-        var offsets: Offsets = clamped(custom ?? suggestion(for: goal, needKcal: needKcal, preset: preset))
+        // GP-0342: eigene Abstände nie weiter unter den Bedarf, als das Ziel erlaubt (Zunehmen 0, Halten −200).
+        var offsets: Offsets = goalLimited(custom ?? suggestion(for: goal, needKcal: needKcal, preset: preset), goal: goal)
         if protection {
             // Im Schutzfall nichts unter dem Bedarf (kein Defizit als Ziel).
             offsets = Offsets(lower: max(offsets.lower, 0), upper: max(offsets.upper, 0))
@@ -171,9 +172,11 @@ enum Z2TargetRange {
     static func lowerKey(_ goal: Goal) -> String { "gp.range.\(goal.rawValue).lower" }
     static func upperKey(_ goal: Goal) -> String { "gp.range.\(goal.rawValue).upper" }
 
+    /// Gespeicherte eigene Abstände; beim Laden auf die Grenze des Ziels begrenzt (GP-0342, auch für ältere Werte).
     static func customOffsets(for goal: Goal, defaults: UserDefaults = .standard) -> Offsets? {
         guard defaults.object(forKey: lowerKey(goal)) != nil, defaults.object(forKey: upperKey(goal)) != nil else { return nil }
-        return clamped(Offsets(lower: defaults.double(forKey: lowerKey(goal)), upper: defaults.double(forKey: upperKey(goal))))
+        return goalLimited(Offsets(lower: defaults.double(forKey: lowerKey(goal)), upper: defaults.double(forKey: upperKey(goal))),
+                           goal: goal)
     }
 
     static func saveCustom(_ offsets: Offsets?, for goal: Goal, defaults: UserDefaults = .standard) {
@@ -182,7 +185,7 @@ enum Z2TargetRange {
             defaults.removeObject(forKey: upperKey(goal))
             return
         }
-        let value: Offsets = clamped(offsets)
+        let value: Offsets = goalLimited(offsets, goal: goal)
         defaults.set(value.lower, forKey: lowerKey(goal))
         defaults.set(value.upper, forKey: upperKey(goal))
     }
@@ -235,8 +238,9 @@ extension Z2TargetRange {
     }
 
     /// VORLÄUFIGE Stufen-Grenzen (noch nicht entschieden, einzige Stelle): Abstand außerhalb des Bereichs in kcal, ab dem
-    /// die nächste Stufe gilt. Bis 100 hellgrün, bis 200 neutral, bis 400 gelb, bis 600 orange, bis 800 dunkelorange,
-    /// darüber rot. „Eng im Bereich“ = mittlere Hälfte des Bereichs.
+    /// die nächste Stufe gilt. Bis 100 hellgrün, bis 200 neutral, danach Stufen bis 400, 600, 800 und darüber. Die Namen
+    /// `yellow` … `red` sind nur Fall-Namen: seit GP-0347 zeigt die App diese Stufen in Grau (`SurfaceStyle.levelColors`),
+    /// ohne Warnfarbe. „Eng im Bereich“ = mittlere Hälfte des Bereichs.
     static let levelSteps: [Double] = [100, 200, 400, 600, 800]
     static let coreShare: Double = 0.5
 
@@ -260,11 +264,31 @@ extension Z2TargetRange {
     /// kommt; einzige Stelle). Dazu gelten immer `KcalFloor` und im Schutzfall: nichts unter dem Bedarf.
     static let maxDeficit: Double = 1_000
 
+    /// GP-0342 (Koordination nach Vorgabe des Inhabers „man darf nicht zu wenig einstellen“): so weit darf die untere
+    /// Grenze je Ziel höchstens unter dem Bedarf liegen. Zunehmen: nie unter dem Bedarf; Halten: höchstens 200 kcal
+    /// darunter (wie der Vorschlag ±200); nur Abnehmen (wenn freigegeben) bis `maxDeficit`, dazu immer `KcalFloor`.
+    static let holdMaxBelowNeed: Double = 200
+
+    static func maxBelowNeed(_ goal: Goal) -> Double {
+        switch goal {
+        case .gain: return 0
+        case .hold: return holdMaxBelowNeed
+        case .lose: return maxDeficit
+        }
+    }
+
+    /// Eigene Abstände mit der Grenze des Ziels (untere nie tiefer als erlaubt, obere nie unter der unteren).
+    static func goalLimited(_ offsets: Offsets, goal: Goal) -> Offsets {
+        let c: Offsets = clamped(offsets)
+        let lower: Double = max(c.lower, -maxBelowNeed(goal))
+        return Offsets(lower: lower, upper: max(c.upper, lower))
+    }
+
     /// Harte untere Grenze für den Abstand zum Bedarf (Niels: zu wenig darf man nicht einstellen können). Der Griff stoppt
-    /// hier; was darunter liegt, ist gesperrt.
-    static func hardLowerOffset(needKcal: Double, floorKcal: Double, protection: Bool) -> Double {
+    /// hier; was darunter liegt, ist gesperrt. `goal`: das wirksame Ziel (GP-0342).
+    static func hardLowerOffset(goal: Goal, needKcal: Double, floorKcal: Double, protection: Bool) -> Double {
         if protection { return 0 }
-        return min(max(-maxDeficit, floorKcal - needKcal), 0)
+        return min(max(-maxBelowNeed(goal), floorKcal - needKcal), 0)
     }
 
     /// Eigene Abstände mit der harten Untergrenze (nach unten hart, nach oben nur ±1.000).
@@ -346,6 +370,77 @@ extension Z2TargetRange {
     }
 }
 
+// MARK: GP-0343 (Ablauf-Runde H2): eine Gewichtsquelle für den Bereich
+
+extension Z2TargetRange {
+    /// Zeitpunkt der letzten Neu-Berechnung (gehört zu `referenceKgKey`). Ältere Fassungen hatten kein Datum: dann zählt
+    /// das Rechen-Gewicht nicht als Quelle für den Bereich (nur noch für die Erinnerung, wie bisher).
+    static let referenceDateKey = "gp.recalcReferenceDate"
+
+    /// Rechen-Gewicht der letzten Neu-Berechnung mit Datum; `nil` ohne Gewicht oder ohne Datum. Keine Wiegung.
+    static func reference(defaults: UserDefaults = .standard) -> (kg: Double, date: Date)? {
+        let kg: Double = defaults.double(forKey: referenceKgKey)
+        let stamp: Double = defaults.double(forKey: referenceDateKey)
+        guard kg > 0, stamp > 0 else { return nil }
+        return (kg: kg, date: Date(timeIntervalSince1970: stamp))
+    }
+
+    /// Letzte Wiegung als Paar (für `effectiveKg`).
+    static func weighing(_ entry: WeightEntry?) -> (kg: Double, date: Date)? {
+        guard let entry, entry.kg > 0 else { return nil }
+        return (kg: entry.kg, date: entry.date)
+    }
+
+    /// Gewicht für Bedarf und Bereich: das NEUERE von letzter Wiegung und Rechen-Gewicht („Ziel neu berechnen“), ohne
+    /// beides das Startgewicht. So zeigen Heute, Profil, Mahlzeiten und Fortschritt nach dem Speichern dasselbe wie das
+    /// Ergebnis, und eine spätere Wiegung gilt wieder.
+    static func effectiveKg(latest: (kg: Double, date: Date)?, reference: (kg: Double, date: Date)?,
+                            startKg: Double) -> Double {
+        var weighing: (kg: Double, date: Date)? = nil
+        if let latest, latest.kg > 0 { weighing = latest }
+        var calculated: (kg: Double, date: Date)? = nil
+        if let reference, reference.kg > 0 { calculated = reference }
+        if let weighing, let calculated { return calculated.date > weighing.date ? calculated.kg : weighing.kg }
+        if let weighing { return weighing.kg }
+        if let calculated { return calculated.kg }
+        return startKg
+    }
+
+    /// Bereich wie `current(plan:latestKg:)`, mit dem Gewicht aus `effectiveKg` (eine Quelle für alle Seiten).
+    static func current(plan: GainPlan?, latest: (kg: Double, date: Date)?, protection: Bool,
+                        defaults: UserDefaults = .standard) -> Range? {
+        guard let plan else { return nil }
+        let kg: Double = effectiveKg(latest: latest, reference: reference(for: plan, defaults: defaults), startKg: plan.startWeight)
+        return current(plan: plan, latestKg: kg, protection: protection, defaults: defaults)
+    }
+
+    /// Gewicht für den Bereich zum Plan (für Seiten, die den Bedarf selbst rechnen).
+    static func effectiveKg(plan: GainPlan?, latest: (kg: Double, date: Date)?, defaults: UserDefaults = .standard) -> Double {
+        effectiveKg(latest: latest, reference: reference(for: plan, defaults: defaults), startKg: plan?.startWeight ?? 0)
+    }
+
+    /// Rechen-Gewicht nur für den Plan, zu dem es gehört: älter als der Starttag des Plans (neuer Fragebogen) zählt nicht.
+    static func reference(for plan: GainPlan?, defaults: UserDefaults = .standard) -> (kg: Double, date: Date)? {
+        guard let ref = reference(defaults: defaults) else { return nil }
+        if let plan, ref.date < plan.startDate { return nil }
+        return ref
+    }
+
+    /// Erinnerung an „Ziel neu berechnen“: nur mit einer Wiegung, die NEUER ist als die letzte Neu-Berechnung (sonst würde
+    /// eine alte Wiegung gleich nach dem Speichern mit dem neuen Rechen-Gewicht verglichen).
+    static func reminderDue(plan: GainPlan?, latest: (kg: Double, date: Date)?, defaults: UserDefaults = .standard) -> Bool {
+        guard reminderOn(defaults: defaults), let latest,
+              countsForReminder(latest: latest, reference: reference(for: plan, defaults: defaults)) else { return false }
+        return needsRecalculation(latestKg: latest.kg, referenceKg: referenceKg(plan: plan, defaults: defaults))
+    }
+
+    /// Zählt diese Wiegung für die Erinnerung? Nur, wenn sie nach der letzten Neu-Berechnung liegt (ohne Datum: ja).
+    static func countsForReminder(latest: (kg: Double, date: Date), reference: (kg: Double, date: Date)?) -> Bool {
+        guard let reference else { return true }
+        return latest.date > reference.date
+    }
+}
+
 // MARK: GP-0312 (Koordinator 9.12., Vorschlag b, an `gp.targetRangeOn`): Tagesziel aus dem Sollbereich
 
 extension Z2TargetRange {
@@ -374,18 +469,152 @@ extension Z2TargetRange {
         var next: GainPlan = plan
         next.kcalTarget = (((range.low + range.high) / 2) / 10).rounded() * 10
         next.carbsTarget = GoalModes.carbs(kcal: next.kcalTarget, plan: plan)
+        // GP-0343 (H3): das Tempo folgt dem neuen Tagesziel (sonst passen kcal und „Ziel erreicht in …“ nicht zusammen).
+        next.weeklyGainKg = pace(forKcal: next.kcalTarget, plan: plan)
         return next
+    }
+
+    /// GP-0343 (H3): Meldung „Tagesziel an den Sollbereich angepasst“ steht an (bis „Verstanden“).
+    static let syncNoteKey = "gp.rangeTargetSyncNote"
+
+    /// Tempo, das zu einem anderen Tagesziel passt (Faustwert 7.700 kcal je kg, wie `GoalChange.kcalDelta`), im Raster des
+    /// Tempo-Schiebers und in seinen Grenzen.
+    static func pace(forKcal kcal: Double, plan: GainPlan) -> Double {
+        let raw: Double = plan.weeklyGainKg + (kcal - plan.kcalTarget) * 7 / WeeklyCheck.kcalPerKg
+        let stepped: Double = ((raw / GoalLimits.paceStep).rounded() * GoalLimits.paceStep * 100).rounded() / 100
+        return GoalLimits.clamp(stepped, to: GoalLimits.paceRange(plan: plan))
+    }
+
+    /// GP-0343 (H3): Tempo-Schieber mit Sollbereich: nur Tempi, deren Tagesziel (dieselbe Rechnung wie
+    /// `GoalChange.preview`) im Bereich bleibt. Ohne Bereich, ohne kcal-Folge (Schutzfall, manuell, Halten, Definieren,
+    /// Abnehmen) der bisherige Bereich. Liegt kein Tempo im Bereich, bleibt nur das jetzige Tempo (keine Änderung).
+    static func paceRange(plan: GainPlan, within range: Range?) -> ClosedRange<Double> {
+        let base: ClosedRange<Double> = GoalLimits.paceRange(plan: plan)
+        guard let range, plan.currentPhase == .gain, plan.style != .manual,
+              Protection.goalChangeAdjustsKcal(plan: plan) else { return base }
+        var allowed: [Double] = []
+        var step: Double = base.lowerBound
+        while step <= base.upperBound + 0.0001 {
+            let pace: Double = (step * 100).rounded() / 100
+            let kcal: Double = plan.kcalTarget + GoalChange.kcalDelta(fromPace: plan.weeklyGainKg, toPace: pace)
+            if kcal >= range.low && kcal <= range.high { allowed.append(pace) }
+            step += GoalLimits.paceStep
+        }
+        // Prüfbefund 10.12.: das jetzige Tempo bleibt immer wählbar (sonst würde der Schieber nach einer Schutz-Bremse
+        // über dem Bereich das Ziel still zurück in den Bereich drücken und das Tempo ändern).
+        let keep: Double = GoalLimits.clamp(plan.weeklyGainKg, to: base)
+        guard let low = allowed.first, let high = allowed.last else { return keep...keep }
+        return min(low, keep)...max(high, keep)
+    }
+
+    /// Lässt sich der Schieber bewegen (mehr als ein Tempo)?
+    static func sliderMovable(_ limits: ClosedRange<Double>) -> Bool { limits.upperBound > limits.lowerBound }
+
+    /// Bereich für den Schieber selbst: ohne Spannweite der bisherige Bereich (der Schieber ist dann gesperrt, der Wert
+    /// steht über die Vorschau fest), damit nie ein Schieber ohne Spannweite entsteht.
+    static func sliderRange(_ limits: ClosedRange<Double>, plan: GainPlan) -> ClosedRange<Double> {
+        sliderMovable(limits) ? limits : GoalLimits.paceRange(plan: plan)
     }
 }
 
 // MARK: GP-0314: Schutz-Bremse über dem Bereich neutral zeigen
 
 extension Z2TargetRange {
-    /// Das Tagesziel liegt zum Schutz über dem Bereich (Bremse im Wochen-Abgleich), und der Tag liegt über dem Bereich,
-    /// aber nicht über diesem Ziel: kein „über dem Sollbereich“ als Tadel.
-    static func raisedForSafety(eaten: Double, target: Double?, in range: Range) -> Bool {
+    /// Das Tagesziel liegt über dem Bereich, und der Tag liegt über dem Bereich, aber nicht über diesem Ziel: kein
+    /// „über dem Sollbereich“ als Tadel (GP-0343: unabhängig vom Grund; der Grund steht in `raisedForSafety`).
+    static func targetAbove(eaten: Double, target: Double?, in range: Range) -> Bool {
         guard let target, target > range.high else { return false }
         return eaten > range.high && eaten <= target
+    }
+
+    /// Wie `targetAbove`, aber nur, wenn das Ziel wirklich zum Schutz angehoben wurde (`braked`: der zuletzt übernommene
+    /// Wochen-Abgleich hat mit der Bremse angehoben, `brakeRaised`). Sonst ist „zum Schutz“ falsch (GP-0343, H4).
+    static func raisedForSafety(eaten: Double, target: Double?, in range: Range, braked: Bool) -> Bool {
+        braked && targetAbove(eaten: eaten, target: target, in: range)
+    }
+
+    /// GP-0343 (H4): Tagesziel, das die Schutz-Bremse zuletzt gesetzt hat. Gilt nur, solange das Grundziel des Plans noch
+    /// genau diesen Wert hat; jede andere Änderung (neu berechnen, Ziel und Tempo, eigene Ziele) macht den Merker ungültig,
+    /// „Ziel neu berechnen“ löscht ihn zusätzlich.
+    static let brakeTargetKey = "gp.rangeBrakeTarget"
+
+    /// GP-0350: vorher halten die Tage vor heute ihr Tagesziel und ihre bisherige Bremse fest (`Z2DayTargets`), damit
+    /// Setzen oder Löschen keine Wertung eines vergangenen Tages ändert.
+    static func noteBrake(target: Double, defaults: UserDefaults = .standard) {
+        Z2DayTargets.freezeStored(defaults: defaults)
+        defaults.set(target, forKey: brakeTargetKey)
+    }
+
+    static func clearBrake(defaults: UserDefaults = .standard) {
+        Z2DayTargets.freezeStored(defaults: defaults)
+        defaults.removeObject(forKey: brakeTargetKey)
+    }
+
+    static func brakeRaised(plan: GainPlan?, defaults: UserDefaults = .standard) -> Bool {
+        guard let plan else { return false }
+        let stored: Double = defaults.double(forKey: brakeTargetKey)
+        return stored > 0 && abs(stored - plan.kcalTarget) < 0.5
+    }
+
+    /// Merker nach einem übernommenen Wochen-Ergebnis: mit Bremse (Gewicht fällt) setzen, sonst löschen.
+    static func noteWeeklyResult(braking: Bool, newTarget: Double, defaults: UserDefaults = .standard) {
+        if braking { noteBrake(target: newTarget, defaults: defaults) } else { clearBrake(defaults: defaults) }
+    }
+}
+
+// MARK: GP-0343 (Koordinator, Paket D): Wochen-Abgleich senkt nie unter den Bedarf, unabhängig vom Sollbereich-Schalter
+
+extension Z2TargetRange {
+    /// Tiefstes Tagesziel, auf das der Wochen-Abgleich ein Ziel senken darf: Zunehmen nie unter den Bedarf, Halten (auch
+    /// Körperumbau) höchstens `holdMaxBelowNeed` darunter (dieselbe Grenze wie `maxBelowNeed`). Abnehmen und Definieren:
+    /// `nil`, dort gelten ihre eigenen Regeln (`LoseRules`, `DefineRules`). Bedarf aus derselben Formel wie der Bereich.
+    static func lowestWeeklyTarget(plan: GainPlan, currentKg: Double) -> Double? {
+        let wanted: Goal = Self.goal(of: plan)
+        guard wanted != .lose else { return nil }
+        let need: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg, expenditureMid: nil)
+        return need - maxBelowNeed(wanted)
+    }
+
+    /// Ein gesenktes Ziel nie unter `lowestWeeklyTarget`; lag das Ziel schon darunter, senkt der Abgleich nicht weiter
+    /// (er hebt deshalb aber auch nicht von selbst an). Anheben bleibt unverändert.
+    static func weeklyLimited(_ target: Double, plan: GainPlan, currentKg: Double) -> Double {
+        guard target < plan.kcalTarget, let lowest = lowestWeeklyTarget(plan: plan, currentKg: currentKg) else { return target }
+        return max(target, min(plan.kcalTarget, lowest))
+    }
+
+    /// GP-0347 (Paket-D-Wortlaut): Ein Senken (`proposed` unter dem bisherigen Ziel) entfiel durch `weeklyLimited` ganz.
+    static func weeklyHeldAtLimit(proposed: Double, limited: Double, oldTarget: Double) -> Bool {
+        proposed < oldTarget && limited >= oldTarget
+    }
+}
+
+// MARK: GP-0344 (Bündel 3 „Daten vollständig“): gespeicherte Werte des Sollbereichs, Angleichung nie still
+
+extension Z2TargetRange {
+    /// Persönliche Werte des Sollbereichs und der Neu-Berechnung: Rechen-Gewicht mit Datum, Schutz-Bremse, „einmalige
+    /// Angleichung erledigt“, Bereichs-Verlauf, Tagesziel je Tag (GP-0350, `Z2DayTargets`) und eigene Grenzen je Ziel. „Alle Daten löschen“ entfernt sie (sonst
+    /// rechnet ein neuer Plan mit dem alten Gewicht), die Sicherung nimmt sie mit (`BackupSettings.extraKeys`).
+    /// Nicht dabei: die einmalige Meldung `syncNoteKey` (gehört nicht auf ein anderes Gerät) und Vorschau-Schalter.
+    static var userKeys: [String] {
+        [referenceKgKey, referenceDateKey, brakeTargetKey, syncedKey, Z2RangeHistory.storageKey, Z2DayTargets.storageKey]
+            + Goal.allCases.flatMap { [lowerKey($0), upperKey($0)] }
+    }
+
+    /// Ergebnis der einmaligen Angleichung (`synced`) für „Heute“.
+    struct SyncStep {
+        /// Neuer Plan, oder `nil`: Ziel liegt schon im Bereich (bzw. Schutzfall, manuell, gesperrt) – nichts ändern.
+        var plan: GainPlan?
+        /// Die Meldung „Tagesziel an den Sollbereich angepasst“ kommt genau dann, wenn sich das Tagesziel ändert.
+        var showsNote: Bool { plan != nil }
+    }
+
+    /// Einmalige Angleichung, ausdrücklich: `nil` = jetzt nichts tun (schon erledigt, anderer Tag als heute, kein Plan).
+    /// Sonst wird „erledigt“ gemerkt; ändert sie das Tagesziel, steht die Meldung an (nie still). Ein wiederhergestellter
+    /// Plan bringt seinen Merker `syncedKey` aus der Sicherung mit und wird darum nicht erneut angeglichen; fehlt der Merker
+    /// (ältere Sicherung), räumt das Einlesen auch den Merker des Geräts ab, die Angleichung läuft und die Meldung kommt.
+    static func syncStep(plan: GainPlan?, range: Range, protection: Bool, alreadySynced: Bool, isToday: Bool) -> SyncStep? {
+        guard !alreadySynced, isToday, let plan else { return nil }
+        return SyncStep(plan: synced(plan: plan, range: range, protection: protection))
     }
 }
 

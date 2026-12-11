@@ -12,9 +12,12 @@ struct Z2PaceCard: View {
     let preview: GoalChange.Preview
     let currentKg: Double
     let value: Binding<Double>
+    /// GP-0343 (H3): Grenzen mit Sollbereich (`Z2TargetRange.paceRange(plan:within:)`); `nil` = wie bisher.
+    var paceLimits: ClosedRange<Double>? = nil
 
     var body: some View {
-        let range: ClosedRange<Double> = GoalLimits.paceRange(plan: plan)
+        let limits: ClosedRange<Double> = paceLimits ?? GoalLimits.paceRange(plan: plan)
+        let range: ClosedRange<Double> = Z2TargetRange.sliderRange(limits, plan: plan)
         let recommended: ClosedRange<Double> = GoalLimits.recommendedPace(plan: plan)
         let reach: Z2Pace.Reach = Z2Pace.reach(currentKg: currentKg, targetKg: preview.targetWeight,
                                                paceKgPerWeek: preview.pace)
@@ -32,6 +35,7 @@ struct Z2PaceCard: View {
                 .accessibilityHidden(true)
                 PaceTrack(value: value, range: range, recommended: recommended, hint: Z2Voice.paceHint(recommended: recommended))
                     .frame(minHeight: 44)
+                    .disabled(!Z2TargetRange.sliderMovable(limits))
                 Text(T("gx.goal.pace.recommended", Z2Pace.paceText(recommended.lowerBound),
                        Z2Pace.paceText(recommended.upperBound)))
                     .font(GPText.caption.font).foregroundStyle(.secondary)

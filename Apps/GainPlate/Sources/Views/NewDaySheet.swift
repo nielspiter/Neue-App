@@ -9,6 +9,10 @@ struct NewDaySheet: View {
     var plan: GainPlan? = nil
     /// GP-0189 (F7, Variante A): Ballaststoffe und Zucker hier statt auf „Heute“; nil = keine Zeilen (bisher).
     var micros: [NewTodayMicros.Value]? = nil
+    /// GP-0350: Schutz-Bremse des gezeigten Tages (`Z2DayTargets.braked`); nil = heutige Bremse des Plans (bisher).
+    var dayBraked: Bool? = nil
+    /// GP-0349: laufender Tag (wie `Z2RangeCard.isRunningDay`): unter dem Sollbereich neutral „unterwegs“.
+    var isRunningDay: Bool = false
     /// GP-0309: mit Sollbereich zeigt das Blatt die Lage zum Bereich statt der Tagesnote (95/115/105) und die Nährwerte
     /// nur zur Orientierung, damit es der Karte auf „Heute“ nicht widerspricht.
     var range: Z2TargetRange.Range? = nil
@@ -25,6 +29,12 @@ struct NewDaySheet: View {
                     }
                     if let range {
                         rangeRow(range)
+                    } else if Z2OneCount.mode() == .target {
+                        // GP-0349: Sollbereich aus (neue Oberfläche, Stufe 2): Kalorien nach derselben Regel wie die
+                        // Bilanz-Karte auf „Heute“ (`Z2Balance.state`), Wort „im Tagesziel“.
+                        row(T("macro.kcal"), eaten: shownKcal, target: summary.targets.kcal, unit: "kcal",
+                            color: style.kcalAccent.color,
+                            zone: Z2Balance.state(eaten: shownKcal, goal: summary.targets.kcal, isBudget: summary.isBudget))
                     } else {
                         row(T("macro.kcal"), eaten: shownKcal, target: summary.targets.kcal, unit: "kcal",
                             color: style.kcalAccent.color)
@@ -77,20 +87,23 @@ struct NewDaySheet: View {
     }
 
     /// GP-0309: Kalorien gegen den Sollbereich (Wort und Zeichen, nicht nur Farbe).
+    /// GP-0349: dieselbe Lage wie die Karte auf „Heute“ (gleiche gezeigte Zahl, laufender Tag, Ziel über dem Bereich).
     private func rangeRow(_ range: Z2TargetRange.Range) -> some View {
-        let position: Z2TargetRange.Position = Z2TargetRange.position(eaten: summary.eaten.kcal, in: range)
+        let verdict: Z2OneCount.RangeVerdict = Z2OneCount.rangeVerdict(
+            eaten: shownKcal, range: range, target: summary.targets.kcal, braked: dayBraked ?? Z2TargetRange.brakeRaised(plan: plan),
+            isRunningDay: isRunningDay)
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
             Z2TwoPart(minGap: 0) {
                 Text(T("macro.kcal")).font(.headline).foregroundColor(style.primaryText.color)
             } trailing: {
-                Text(Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(shownKcal))))
+                Text(Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(shownKcal)))
                     .font(.subheadline).monospacedDigit()
                     .foregroundColor(style.secondaryText.color)
             }
-            Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+            Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 .font(.caption)
                 .foregroundColor(style.secondaryText.color)
-            Label(T(Z2DaySheetRange.wordKey(position)), systemImage: Z2DaySheetRange.symbol(position))
+            Label(verdictText(verdict, range: range), systemImage: Z2DaySheetRange.verdictSymbol(verdict))
                 .font(.caption)
                 .foregroundColor(style.primaryText.color)
         }
@@ -98,8 +111,23 @@ struct NewDaySheet: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Wort zur Lage, wie auf der Karte; Zahlen schon in der gewählten Einheit (GP-0348: `Z2Units.sentence`).
+    private func verdictText(_ verdict: Z2OneCount.RangeVerdict, range: Z2TargetRange.Range) -> String {
+        switch verdict {
+        case .onTheWay:
+            let toGo = Z2TargetRange.stillToGo(eaten: shownKcal, in: range) ?? (low: 0.0, high: 0.0)
+            return Z2Units.sentence("gp301.range.onTheWay", Z2Balance.energy(toGo.low), Z2Balance.energy(toGo.high))
+        case .raisedForSafety: return T("gp314.range.raised")
+        case .targetAbove: return T("gp343.range.targetAbove")
+        case .below: return T(Z2DaySheetRange.wordKey(.below))
+        case .inside: return T(Z2DaySheetRange.wordKey(.inside))
+        case .above: return T(Z2DaySheetRange.wordKey(.above))
+        }
+    }
+
+    /// GP-0350: dieselbe Rundung wie Karte und Zählung.
     private var shownKcal: Double {
-        summary.hasEstimates ? ApproxDisplay.kcal(summary.eaten.kcal) : summary.eaten.kcal
+        Z2OneCount.shownKcal(summary.eaten.kcal, hasEstimates: summary.hasEstimates)
     }
 
     private func title(_ macro: SurfaceMacro) -> String {
@@ -110,9 +138,15 @@ struct NewDaySheet: View {
         }
     }
 
-    private func row(_ title: String, eaten: Double, target: Double, unit: String, color: Color) -> some View {
+    /// `zone`: GP-0349, Kalorien mit Sollbereich aus in der neuen Oberfläche (Stufe 2): Lage nach `Z2Balance.state`
+    /// statt „erreicht ab 95 %“ (ohne Obergrenze). Sonst `nil` (Nährwerte und Stufe 1 wie bisher).
+    private func row(_ title: String, eaten: Double, target: Double, unit: String, color: Color,
+                     zone: Z2Balance.State? = nil) -> some View {
         let share: Double = target > 0 ? min(max(eaten / target, 0), 1) : 0
         let reached: Bool = NewDayStatus.reached(eaten: eaten, target: target)
+        let symbol: String? = zone.map { Z2DayZone.symbol($0) }
+            ?? NewDayStatus.symbol(reached: reached, stage2: NewDayStatus.isStage2())
+        let status: String = zone.map { T(Z2DayZone.wordKey($0)) } ?? (reached ? T("ns.day.reached") : T("ns.day.open"))
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
             Z2TwoPart(minGap: 0) {
                 Text(title).font(.headline).foregroundColor(style.primaryText.color)
@@ -131,13 +165,13 @@ struct NewDaySheet: View {
             .accessibilityHidden(true)
             HStack(spacing: style.spacing.xs) {
                 // D220 (Stufe 2): Haken statt Farbe; der Text sagt es schon, darum für Vorlesen ausgeblendet.
-                if range == nil, let symbol = NewDayStatus.symbol(reached: reached, stage2: NewDayStatus.isStage2()) {
+                if range == nil, let symbol {
                     Image(systemName: symbol)
                         .font(.caption)
                         .foregroundColor(style.primaryText.color)
                         .accessibilityHidden(true)
                 }
-                Text(range != nil ? T("gp300.macros.note") : (reached ? T("ns.day.reached") : T("ns.day.open")))
+                Text(range != nil ? T("gp300.macros.note") : status)
                     .font(.caption)
                     .foregroundColor(style.secondaryText.color)
             }
@@ -162,6 +196,39 @@ enum Z2DaySheetRange {
         case .below: return "minus.circle"
         case .inside: return "checkmark.circle"
         case .above: return "plus.circle"
+        }
+    }
+
+    /// GP-0349: Zeichen wie auf der Karte „Heute“ (unterwegs, Schutz, Hinweis), sonst wie oben.
+    static func verdictSymbol(_ verdict: Z2OneCount.RangeVerdict) -> String {
+        switch verdict {
+        case .onTheWay: return "figure.walk"
+        case .raisedForSafety: return "shield"
+        case .targetAbove: return "info.circle"
+        case .below: return symbol(Z2TargetRange.Position.below)
+        case .inside: return symbol(Z2TargetRange.Position.inside)
+        case .above: return symbol(Z2TargetRange.Position.above)
+        }
+    }
+}
+
+/// GP-0349: Wort und Zeichen der Kalorien-Zeile im Tagesblatt mit Sollbereich aus (neue Oberfläche, Stufe 2): dieselbe
+/// Regel und derselbe Begriff „im Tagesziel“ wie die Bilanz-Karte (`Z2Balance.state`); über der Zone ruhig „über dem
+/// Tagesziel“, nie rot.
+enum Z2DayZone {
+    static func wordKey(_ state: Z2Balance.State) -> String {
+        switch state {
+        case .under: return "ns.day.open"
+        case .inTarget: return "gp349.day.inTarget"
+        case .over: return "gp349.day.over"
+        }
+    }
+
+    static func symbol(_ state: Z2Balance.State) -> String {
+        switch state {
+        case .under: return "circle"
+        case .inTarget: return "checkmark.circle.fill"
+        case .over: return "plus.circle"
         }
     }
 }

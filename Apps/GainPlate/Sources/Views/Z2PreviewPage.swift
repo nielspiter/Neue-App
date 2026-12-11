@@ -27,11 +27,15 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2ProfileFlat.switchKey) private var flatProfile = false
     @AppStorage(Z2Balance.variantKey) private var balanceVariant = Z2Balance.Variant.a.rawValue
     @AppStorage(Z2CalendarZoom.yearKey) private var calendarYear = false
-    @AppStorage(Z2PreviewFlags.homeKey) private var home = false
+    @AppStorage(Z2PreviewFlags.homeVariantKey) private var homeVariant = Z2PreviewFlags.HomeVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.mealsVariantKey) private var mealsVariant = Z2PreviewFlags.MealsVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
     @AppStorage(Z2PreviewFlags.weekBarsKey) private var weekBars = false
+    @AppStorage(Z2PreviewFlags.skipPhotoIntroKey) private var skipPhotoIntro = false
+    @AppStorage(Z2PreviewFlags.macroFieldKey) private var macroField = false
+    @AppStorage(Z2PreviewFlags.mealsRecentKey) private var mealsRecent = false
+    @AppStorage(Z2PreviewFlags.progressGoalKey) private var progressGoal = false
 
     var body: some View {
         Form {
@@ -47,7 +51,12 @@ struct Z2PreviewPage: View {
             }
             // GP-0321 bis GP-0324: Bildschirme nach Platz 1 der Auswahl.
             Section {
-                Toggle(T("gp324.home"), isOn: $home)
+                // GP-0353: Heute als Auswahl Bisher / Platz 1 / Platz 1 mit der Wochenleiste ganz oben.
+                Picker(T("gp324.home"), selection: $homeVariant) {
+                    ForEach(Z2PreviewFlags.HomeVariant.allCases, id: \.rawValue) { item in
+                        Text(T(item.titleKey)).tag(item.rawValue)
+                    }
+                }
                 Toggle(T("gp333.weekBars"), isOn: $weekBars)
                 // GP-0329: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2.
                 Picker(T("gp324.meals"), selection: $mealsVariant) {
@@ -55,15 +64,27 @@ struct Z2PreviewPage: View {
                         Text(T(item.titleKey)).tag(item.rawValue)
                     }
                 }
-                // GP-0327: Profil als Auswahl Bisher / Platz 1 / Platz 2.
+                // GP-0327 / GP-0352: Profil als eine Auswahl: Bisher, Plan zuerst, Ich zuerst, Alltag zuerst, Hilfe zuerst.
                 Picker(T("gp324.profile"), selection: $profileVariant) {
                     ForEach(Z2PreviewFlags.ProfileVariant.allCases, id: \.rawValue) { item in
                         Text(T(item.titleKey)).tag(item.rawValue)
                     }
                 }
                 Toggle(T("gp324.progress"), isOn: $weightStrip)
+                // GP-0345 (K2): Foto-Kurzanleitung vor dem ersten Foto weglassen.
+                Toggle(T("gp345.skipPhotoIntro"), isOn: $skipPhotoIntro)
             } header: {
                 Text(T("gp324.section"))
+            }
+            // GP-0351 (Bündel 10, Soll-Abgleich Video 7): Nährwerte-Feld, „Zuletzt gegessen“, Ziel ohne Sollbereich.
+            Section {
+                Toggle(T("gp351.macroField"), isOn: $macroField)
+                Toggle(T("gp351.mealsRecent"), isOn: $mealsRecent)
+                Toggle(T("gp351.progressGoal"), isOn: $progressGoal)
+            } header: {
+                Text(T("gp351.section"))
+            } footer: {
+                Text(T("gp351.footer"))
             }
             Section(T("gp317.profile")) {
                 Toggle(T("gp317.planCard"), isOn: $planCard)
@@ -88,6 +109,8 @@ struct Z2PreviewPage: View {
             if profileVariant != shown.rawValue { profileVariant = shown.rawValue }
             let meals: Z2PreviewFlags.MealsVariant = Z2PreviewFlags.mealsVariant()
             if mealsVariant != meals.rawValue { mealsVariant = meals.rawValue }
+            let home: Z2PreviewFlags.HomeVariant = Z2PreviewFlags.homeVariant()
+            if homeVariant != home.rawValue { homeVariant = home.rawValue }
         }
         .navigationBarTitleDisplayMode(.inline)
     }

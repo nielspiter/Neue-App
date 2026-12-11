@@ -18,7 +18,7 @@ struct Z2GoalRangeSummaryCard: View {
             Text(T("gp300.progress.goal")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
             Text(goalTitle).font(.subheadline.weight(.semibold)).foregroundColor(style.secondaryText.color)
-            Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+            Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -30,8 +30,10 @@ struct Z2GoalRangeSummaryCard: View {
                 Text(T("gp300.progress.daysIn", daysInRange, loggedDays))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
-                if let approaching {
-                    Text(approaching ? T("gp300.progress.closer") : T("gp300.progress.notCloser"))
+                // GP-0347 (Text-Runde, Bündel A, Schutzfall): nur die gute Nachricht. „Nicht näher als in der Woche davor“
+                // meldete einen Rückschritt und entfällt; ohne Annäherung steht hier nichts.
+                if approaching == true {
+                    Text(T("gp300.progress.closer"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                 }
@@ -52,9 +54,10 @@ struct Z2GoalRangeSummaryCard: View {
 
     private func statusLine(_ average: Double) -> String {
         switch Z2TargetRange.position(eaten: average, in: range) {
-        case .below: return T("gp300.progress.below", Z2Balance.energy(average))
-        case .inside: return T("gp300.progress.inside", Z2Balance.energy(average))
-        case .above: return T("gp300.progress.above", Z2Balance.energy(average))
+        // GP-0348: Zahl schon in der gewählten Einheit, darum `Z2Units.sentence` statt `T()`.
+        case .below: return Z2Units.sentence("gp300.progress.below", Z2Balance.energy(average))
+        case .inside: return Z2Units.sentence("gp300.progress.inside", Z2Balance.energy(average))
+        case .above: return Z2Units.sentence("gp300.progress.above", Z2Balance.energy(average))
         }
     }
 
@@ -71,25 +74,32 @@ struct Z2GoalRangeSummaryCard: View {
 struct Z2KcalBandWeekCard: View {
     let week: [NewProgressSummary.DayBar]
     let range: Z2TargetRange.Range
+    /// GP-0343 (H5): Wertung je Tag aus `Z2ProgressBoard.ratedWeek` (laufender Tag neutral, unvollständige Tage ohne
+    /// Wertung, alte Tage mit dem damaligen Bereich). `nil` = wie bisher.
+    var rated: Z2ProgressBoard.RatedWeek? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var scaleMax: Double { max(range.high * 1.25, week.map(\.eaten).max() ?? 0, 1) }
+    private var scaleMax: Double { max(range.high * 1.25, week.map(\.shownEaten).max() ?? 0, 1) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp295.kcal.title")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(Array(week.enumerated()), id: \.offset) { _, day in
-                row(day)
+            ForEach(Array(week.enumerated()), id: \.offset) { index, day in
+                row(day, position: position(index, day))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
     }
 
-    private func row(_ day: NewProgressSummary.DayBar) -> some View {
+    private func position(_ index: Int, _ day: NewProgressSummary.DayBar) -> Z2TargetRange.Position? {
+        if let rated, rated.days.indices.contains(index) { return rated.days[index].position }
+        return day.hasEntries ? Z2TargetRange.position(eaten: day.shownEaten, in: range) : nil
+    }
+
+    private func row(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
         let name: String = day.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(day.date)
-        let position: Z2TargetRange.Position? = day.hasEntries ? Z2TargetRange.position(eaten: day.eaten, in: range) : nil
         return HStack(spacing: style.spacing.s) {
             Text(name)
                 .font(.caption.weight(day.isToday ? .bold : .regular))
@@ -108,7 +118,7 @@ struct Z2KcalBandWeekCard: View {
                         .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
                         .offset(x: x(range.low))
                     if day.hasEntries {
-                        Capsule().fill(color(position)).frame(width: max(x(day.eaten), 2), height: track / 2)
+                        Capsule().fill(color(position)).frame(width: max(x(day.shownEaten), 2), height: track / 2)
                     }
                 }
             }
@@ -116,7 +126,8 @@ struct Z2KcalBandWeekCard: View {
             .frame(maxWidth: .infinity)
             .layoutPriority(2)
             // GP-0313: Zeichen neben der Zahl (−/✓/+), nicht nur Farbe.
-            Text(day.hasEntries ? Z2Balance.energy(day.eaten) + " " + Z2Signs.sign(position) : "–")
+            Text(day.hasEntries ? (Z2Balance.energy(day.shownEaten) + " " + Z2Signs.sign(position))
+                                    .trimmingCharacters(in: .whitespaces) : "–")
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -125,7 +136,7 @@ struct Z2KcalBandWeekCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.hasEntries
-            ? Z2Units.relabel(T("gp300.progress.day.a11y", name, Z2Balance.energy(day.eaten), positionWord(position)))
+            ? Z2Units.sentence("gp300.progress.day.a11y", name, Z2Balance.energy(day.shownEaten), positionWord(position))
             : T("gp295.kcal.a11y.none", name))
     }
 
@@ -133,7 +144,9 @@ struct Z2KcalBandWeekCard: View {
         switch position {
         case .inside: return style.balanceGood.color
         case .above: return style.destructiveText.color
-        case .below, .none: return style.kcalAccent.color
+        case .below: return style.kcalAccent.color
+        // GP-0343 (H5): nicht gewertet (laufender Tag, unvollständig): neutral, wie „unterwegs“ auf „Heute“.
+        case .none: return style.secondaryText.color
         }
     }
 
@@ -142,7 +155,7 @@ struct Z2KcalBandWeekCard: View {
         case .below: return T("gp300.word.below")
         case .inside: return T("gp300.word.inside")
         case .above: return T("gp300.word.above")
-        case .none: return ""
+        case .none: return T("gp343.word.notRated")
         }
     }
 }
@@ -199,11 +212,11 @@ struct Z2MonthLevelsCard: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.date.formatted(.dateTime.day().month(.wide)))
-        .accessibilityValue(day.eaten.map { Z2Units.relabel(T("gp300.progress.cell.a11y", Z2Balance.energy($0), word(day.position))) }
+        .accessibilityValue(day.eaten.map { Z2Units.sentence("gp300.progress.cell.a11y", Z2Balance.energy($0), word(day.position)) }
                             ?? T("gp300.progress.cell.none"))
     }
 
-    /// Die Stufen-Farben sind so gewählt, dass `primaryText` hell und dunkel mindestens 5,2:1 erreicht.
+    /// Die Stufen-Farben sind so gewählt, dass `primaryText` hell und dunkel mindestens 4,5:1 erreicht (Test GP-0318).
     private func textColor(_ level: Z2TargetRange.Level?) -> Color { style.primaryText.color }
 
     private func sign(_ position: Z2TargetRange.Position?) -> String {

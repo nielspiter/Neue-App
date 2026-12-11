@@ -186,53 +186,12 @@ struct AppDataScreen: View {
         WatchLink.clear()
         // Paket P7: wartende Widget-Knöpfe, letzte Mahlzeit und Wasser im Widget.
         WidgetActionStore.clear(WidgetActionStore.groupDefaults)
-        // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
-        // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
-        var storedKeys: [String] = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
-         FoodExclusion.storageKey, DayCompleteness.storageKey, TodayIdeas.pausedKey, TodayIdeas.skipDayKey,
-         BodyMath.trackedKey, BodyMath.cycleEnabledKey,
-         HealthOfferCard.dismissedKey, GoalHistory.storageKey, WeeklyCheckSettings.storageKey,
-         ExpenditureSettings.storageKey] + PlanSetup.Keys.all + HealthSettings.allKeys + Units.allKeys
-        // Tagesnotizen, Hinweise und Darstellung des Tagebuchs (Welle 3).
-        storedKeys += [DayNotes.storageKey]
-        // Alle Ziele (3.12.2026): Gesundheits-Abfrage vor dem Abnehmen.
-        storedKeys += [LoseHealthCheck.storageKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
-        // Paket P9: ruhige Meldung, wenn eine Schutzregel etwas von selbst geändert hat.
-        storedKeys += [SafetyNotice.storageKey, SafetyNotice.belowCurrentShownKey]
-        storedKeys += HelpTips.resettableKeys
-        // Paket P1: Einstellungen fürs Eintragen und gemerkte Stückgewichte.
-        storedKeys += EntryPrefs.allKeys + [PieceWeights.storageKey]
-        storedKeys += DiaryPrefs.allLayoutKeys
-        storedKeys += ProtectionDefaults.allKeys
-        // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.
-        storedKeys += [MealSlots.storageKey, NutrientTargets.storageKey, NutrientTargets.historyKey, NutrientPins.storageKey,
-                       FirstStart.chosenKey, Z2StartName.askedKey, Z2StartPace.doneKey]
-        // Entscheidung 30.11.2026: Profilname, gemerkter Schritte-Schnitt und die Alkohol-Schalter.
-        storedKeys += [ProfileName.storageKey, StepsActivity.averageKey, StepsActivity.averageDateKey,
-                       NutrientPrefs.alcoholFieldKey, NutrientPrefs.alcoholShownKey]
-        // F10 (2.12.2026): Wasser, Schritte von Hand und die beiden Ziele.
-        storedKeys += EverydaySettings.allKeys
-        // Tiefensensor (Test) zurück auf den Wert ab Werk, Testprotokoll leer.
-        storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey, EstimateFeedback.storageKey]
-        // Eigene Uhrzeiten und Pause der Erinnerungen.
-        storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey, FoodDislikes.storageKey]
-        // Paket P4: Übertrag nicht gegessener kcal (Schalter und gespeicherte Überträge).
-        storedKeys += RolloverSettings.allKeys
-        // Paket P8: Grundlagen gesehen, Health-Angebot nach dem Fragebogen gezeigt.
-        storedKeys += P8Start.allKeys
-        // D66: Merker der neuen Oberfläche (Strichcode-Einweisung, übrig/gegessen).
-        storedKeys += NewSurfacePrefs.allKeys
-        // GP-0061: Seite vor dem ersten Fortschrittsfoto kommt nach dem Löschen wieder.
-        storedKeys += Z2PhotoPrivacy.deleteAllKeys
-        // P3 Nr. 18: Ziele je Mahlzeit (Schalter und beide Verteilungen).
-        storedKeys += MealGoals.allKeys
-        // Paket P5: Kacheln auf „Heute“ und Wochenbericht.
-        storedKeys += TodayTileConfig.allKeys + WeeklyDigest.allKeys
+        // GP-0344: alle gespeicherten Werte der App (feste Liste und Präfix-Fegen, Ausnahmen in `AppDataWipe`), dazu die
+        // lesbaren Export-Dateien im Zwischenordner (CSV, Berichte, Sicherungsdatei, geteilte Lebensmittel).
         DepthTestLog.clear()
         RestoreNotice.clear()
-        storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
-        // Schalter, die die Seite sonst selbst zurücksetzt (Speicherschlüssel der @AppStorage-Werte).
-        ["gain.reminders.meals", "gain.reminders.weight"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        AppDataWipe.wipe(defaults: UserDefaults.standard)
+        AppDataWipe.removeTemporaryExports()
         planStore.plan = nil
         badges.reset()
         Reminders.cancel(MealReminders.ids + [MealReminders.weightID] + MealReminders.afterPauseMealIDs + MealReminders.afterPauseWeightIDs

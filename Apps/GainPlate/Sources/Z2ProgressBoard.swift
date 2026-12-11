@@ -58,11 +58,13 @@ enum Z2ProgressBoard {
         var share: Double
     }
 
+    /// GP-0350: Zahl und Lage aus der gerundeten Zahl (`DayBar.shownEaten`), wie die Zählung.
     static func dayRows(_ week: [NewProgressSummary.DayBar], isBudget: Bool) -> [DayRow] {
-        week.map { day in
-            DayRow(date: day.date, eaten: day.eaten, target: day.target, hasEntries: day.hasEntries, isToday: day.isToday,
-                   state: day.hasEntries ? Z2Balance.state(eaten: day.eaten, goal: day.target, isBudget: isBudget) : nil,
-                   share: day.target > 0 ? min(max(day.eaten / day.target, 0), 1.5) / 1.5 : 0)
+        week.map { (day: NewProgressSummary.DayBar) -> DayRow in
+            let eaten: Double = day.shownEaten
+            return DayRow(date: day.date, eaten: eaten, target: day.target, hasEntries: day.hasEntries, isToday: day.isToday,
+                          state: day.hasEntries ? Z2Balance.state(eaten: eaten, goal: day.target, isBudget: isBudget) : nil,
+                          share: day.target > 0 ? min(max(eaten / day.target, 0), 1.5) / 1.5 : 0)
         }
     }
 
@@ -70,7 +72,7 @@ enum Z2ProgressBoard {
     static func averageEaten(_ week: [NewProgressSummary.DayBar]) -> Double? {
         let logged = week.filter(\.hasEntries)
         guard !logged.isEmpty else { return nil }
-        return logged.reduce(0) { $0 + $1.eaten } / Double(logged.count)
+        return logged.reduce(0) { $0 + $1.shownEaten } / Double(logged.count)
     }
 
     static func daysInTarget(_ rows: [DayRow]) -> Int { rows.filter { $0.state == .inTarget }.count }
@@ -93,8 +95,9 @@ enum Z2ProgressBoard {
     /// Satz zur Bilanz, mit Vorzeichen-Wort statt nur Farbe.
     static func balanceText(_ balance: Balance) -> String {
         let amount: String = Z2Balance.energy(abs(balance.delta))
-        let text: String = balance.delta >= 0 ? T("gp295.balance.surplus", amount) : T("gp295.balance.deficit", amount)
-        return Z2Units.relabel(text)
+        // GP-0348: `amount` ist schon in der gewählten Einheit, darum `Z2Units.sentence` statt `T()`.
+        return balance.delta >= 0 ? Z2Units.sentence("gp295.balance.surplus", amount)
+                                  : Z2Units.sentence("gp295.balance.deficit", amount)
     }
 }
 
@@ -111,8 +114,12 @@ extension Z2ProgressBoard {
 
     /// Tage eines Monats bis heute; Stufe nur an Tagen mit Einträgen. `eatenByDay`: Tagesbeginn → kcal.
     /// `neutralToday`: den laufenden Tag nicht werten (GP-0301), er zeigt nur seine Zahl.
+    /// GP-0349: `targetOn` = Tagesziel des Plans je Tag (Tag mit Ziel über dem Bereich neutral wie auf der Karte),
+    /// `protectionDays` = Schutztage (nie gewertet, `Z2OneCount.protectionDays`).
     static func monthDays(month: Date, eatenByDay: [Date: Double], range: Z2TargetRange.Range, today: Date,
                           neutralToday: Bool = false, history: [Z2RangeHistory.Entry] = [],
+                          targetOn: ((Date) -> Double)? = nil, protectionDays: Set<String> = [],
+                          incomplete: Set<String> = [],
                           calendar: Calendar = .current) -> [MonthDay] {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return [] }
         var out: [MonthDay] = []
@@ -120,12 +127,16 @@ extension Z2ProgressBoard {
         let end: Date = min(interval.end, calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: today)) ?? interval.end)
         while day < end {
             let eaten: Double? = eatenByDay[calendar.startOfDay(for: day)].flatMap { $0 > 0 ? $0 : nil }
-            let rated: Bool = !(neutralToday && calendar.isDate(day, inSameDayAs: today))
+            // GP-0343 (H5): dieselbe Regel wie `ratedWeek` (laufender Tag neutral, unvollständige Tage nicht gewertet).
             // GP-0302: Tage vor einer Neu-Berechnung mit dem Bereich, der damals galt.
-            let dayRange: Z2TargetRange.Range = Z2RangeHistory.pastRange(on: day, in: history, calendar: calendar) ?? range
+            let rangeThen: Z2TargetRange.Range = Self.dayRange(day, current: range, history: history, calendar: calendar)
+            // GP-0349: Schutztage nie; Tagesziel über dem Bereich und Tag darin: neutral wie die Karte (wie `ratedWeek`).
+            let rated: Bool = isRated(day, today: today, neutralToday: neutralToday,
+                                      incomplete: incomplete.union(protectionDays), calendar: calendar)
+                && !(eaten.map { Z2TargetRange.targetAbove(eaten: $0, target: targetOn?(day), in: rangeThen) } ?? false)
             out.append(MonthDay(date: day, eaten: eaten,
-                                level: rated ? eaten.map { Z2TargetRange.level(eaten: $0, in: dayRange) } : nil,
-                                position: rated ? eaten.map { Z2TargetRange.position(eaten: $0, in: dayRange) } : nil))
+                                level: rated ? eaten.map { Z2TargetRange.level(eaten: $0, in: rangeThen) } : nil,
+                                position: rated ? eaten.map { Z2TargetRange.position(eaten: $0, in: rangeThen) } : nil))
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }
@@ -138,6 +149,20 @@ extension Z2ProgressBoard {
         return (rated.filter { $0.position == .inside }.count, rated.count)
     }
 
+    /// GP-0350: Summe je Tag (Tagesbeginn) wie angezeigt und gezählt: mit Schätzungen am Tag die gerundete „ca.“-Zahl
+    /// (`Z2OneCount.shownKcal`, dieselbe Rundung wie Karte und Woche).
+    static func shownByDay(_ meals: [Meal], calendar: Calendar = .current) -> [Date: Double] {
+        var sums: [Date: (kcal: Double, estimates: Bool)] = [:]
+        for meal in meals {
+            let day: Date = calendar.startOfDay(for: meal.date)
+            let before: (kcal: Double, estimates: Bool) = sums[day] ?? (kcal: 0, estimates: false)
+            sums[day] = (kcal: before.kcal + meal.kcal, estimates: before.estimates || meal.isEstimate)
+        }
+        return sums.mapValues { (sum: (kcal: Double, estimates: Bool)) -> Double in
+            Z2OneCount.shownKcal(sum.kcal, hasEstimates: sum.estimates)
+        }
+    }
+
     /// Summe je Tag (Tagesbeginn) aus Einträgen.
     static func eatenByDay(_ entries: [(date: Date, kcal: Double)], calendar: Calendar = .current) -> [Date: Double] {
         var out: [Date: Double] = [:]
@@ -148,6 +173,82 @@ extension Z2ProgressBoard {
     /// Tage der Woche mit Einträgen im Sollbereich.
     static func daysInRange(_ week: [NewProgressSummary.DayBar], range: Z2TargetRange.Range) -> Int {
         week.filter { $0.hasEntries && Z2TargetRange.position(eaten: $0.eaten, in: range) == .inside }.count
+    }
+
+    // MARK: GP-0343 (Ablauf-Runde H5): bewertete Woche als einzige Quelle
+
+    /// Bereich, der an `day` galt (vor einer Neu-Berechnung der damalige, `Z2RangeHistory`), sonst der heutige.
+    static func dayRange(_ day: Date, current range: Z2TargetRange.Range, history: [Z2RangeHistory.Entry],
+                         calendar: Calendar = .current) -> Z2TargetRange.Range {
+        Z2RangeHistory.pastRange(on: day, in: history, calendar: calendar) ?? range
+    }
+
+    /// Wird der Tag gewertet? Nicht der laufende Tag, solange er neutral bleibt (`Z2TargetRange.neutralToday`), und nicht
+    /// ein Tag, der als „nicht alles eingetragen“ markiert ist (`DayCompleteness.incompleteDays`).
+    static func isRated(_ day: Date, today: Date, neutralToday: Bool, incomplete: Set<String>,
+                        calendar: Calendar = .current) -> Bool {
+        if neutralToday && calendar.isDate(day, inSameDayAs: today) { return false }
+        return !incomplete.contains(DayCompleteness.dayKey(day, calendar: calendar))
+    }
+
+    /// Ein Tag der Woche mit Wertung: `position` nil = nicht gewertet (ohne Eintrag, laufender Tag, unvollständig).
+    struct RatedDay: Equatable {
+        var date: Date
+        var eaten: Double
+        var hasEntries: Bool
+        var range: Z2TargetRange.Range
+        var position: Z2TargetRange.Position?
+    }
+
+    /// Die Woche, wie Fortschritt sie zählt: Tage im Bereich, gewertete Tage und Schnitt (nur gewertete Tage).
+    struct RatedWeek: Equatable {
+        var days: [RatedDay]
+
+        var ratedDays: [RatedDay] { days.filter { $0.position != nil } }
+        var inside: Int { ratedDays.filter { $0.position == .inside }.count }
+        var ratedCount: Int { ratedDays.count }
+        /// Schnitt der gewerteten Tage; nil ohne solche Tage (dann auch keine Bilanz).
+        var average: Double? {
+            let rated: [RatedDay] = ratedDays
+            guard !rated.isEmpty else { return nil }
+            return rated.reduce(0) { $0 + $1.eaten } / Double(rated.count)
+        }
+    }
+
+    /// EINZIGE Quelle für Zähler „x von y Tagen“, Wochenschnitt, Bilanz, Leisten und Tabelle auf „Fortschritt“; dieselbe
+    /// Regel wie der Monats-Kalender (`monthDays`) und der Wochenbericht (`WeeklyDigest.summary`).
+    static func ratedWeek(_ week: [NewProgressSummary.DayBar], range: Z2TargetRange.Range,
+                          history: [Z2RangeHistory.Entry] = [], incomplete: Set<String> = [],
+                          neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> RatedWeek {
+        RatedWeek(days: week.map { (day: NewProgressSummary.DayBar) -> RatedDay in
+            let rangeThen: Z2TargetRange.Range = Self.dayRange(day.date, current: range, history: history, calendar: calendar)
+            // GP-0350: dieselbe gerundete Zahl wie die Anzeige (`Z2OneCount.shownKcal`).
+            let eaten: Double = day.shownEaten
+            let rated: Bool = day.hasEntries && eaten > 0
+                && isRated(day.date, today: today, neutralToday: neutralToday, incomplete: incomplete, calendar: calendar)
+                // GP-0349: Tagesziel über dem Bereich (Schutz-Bremse oder anderer Grund) und Tag darin: neutral wie die
+                // Karte auf „Heute“, nicht „über“. Schutztage kommen über `incomplete` (`Z2OneCount.excludedDays`).
+                && !Z2TargetRange.targetAbove(eaten: eaten, target: day.target, in: rangeThen)
+            return RatedDay(date: day.date, eaten: eaten, hasEntries: day.hasEntries, range: rangeThen,
+                            position: rated ? Z2TargetRange.position(eaten: eaten, in: rangeThen) : nil)
+        })
+    }
+
+    /// GP-0352 (Bündel 11, Punkt 4): Schnitt der Woche VOR der gewählten Woche. `weeksBack` wie
+    /// `NewProgressSummary.make` (0 = diese Woche bis heute, 1 = letzte, höchstens 3): die gewählte Woche endet
+    /// `weeksBack * 7` Tage vor heute, die Woche davor sind die sieben Tage davor. Tage mit 0 kcal, unvollständige Tage
+    /// und Schutztage (`excluded`) zählen nicht. `byDay`: Tagesbeginn → gezeigte Zahl (`shownByDay`).
+    static func weekBeforeAverage(byDay: [Date: Double], excluded: Set<String>, weeksBack: Int, today: Date = .now,
+                                  calendar: Calendar = .current) -> Double? {
+        let shift: Int = min(max(weeksBack, 0), 3) * 7
+        let start: Date = calendar.startOfDay(for: today)
+        let values: [Double] = ((7 + shift)..<(14 + shift)).compactMap { (offset: Int) -> Double? in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: start),
+                  !excluded.contains(DayCompleteness.dayKey(day, calendar: calendar)) else { return nil }
+            return byDay[day]
+        }.filter { $0 > 0 }
+        guard !values.isEmpty else { return nil }
+        return values.reduce(0, +) / Double(values.count)
     }
 
     /// Annäherung: liegt der Wochenschnitt näher am Bereich als der Schnitt der Woche davor? nil ohne Vergleich.

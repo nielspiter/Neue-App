@@ -83,6 +83,7 @@ final class Z2Gp0133StartPlanTests: XCTestCase {
             "DecisionViews.swift",      // Profil › Dein Name (Textfeld); die Auswertung dort sendet nur den Rezepttext
             "NewPersonalDataView.swift", // zeigt die Seite „Dein Name“
             "AppDataScreen.swift",      // „Alles löschen“
+            "AppDataWipe.swift",        // „Alles löschen“: Schlüsselliste (GP-0344)
             "TodayView.swift",          // Anrede auf „Heute“ (alte Oberfläche)
             "PlanRevealView.swift",     // Titel des fertigen Plans
             "Z2StartFlow.swift",        // Seite „Vorname“ (Regeln)

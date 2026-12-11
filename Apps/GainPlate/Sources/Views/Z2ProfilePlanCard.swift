@@ -36,48 +36,32 @@ enum Z2ProfileFlat {
     static let order: [NewProfileRows.Row] = [.goals, .angaben, .reminders, .health, .settings, .subscription, .data,
                                               .help, .legal]
 
-    /// GP-0327 „Profil Platz 2“ (Satz B): Plan-Karte, dann drei Gruppen ohne Titel: Ziel und Angaben; Darstellung,
-    /// Erinnerungen, Gesundheit, Abo, Export; Hilfe und Rechtliches. Die Zeile „Ziel“ bleibt neben der Plan-Karte.
-    static let rank2Order: [NewProfileRows.Row] = [.goals, .angaben, .settings, .reminders, .health, .subscription, .data,
-                                                   .help, .legal]
+    /// GP-0352 (Bündel 11, eine Auswahl „Profil“ in der Vorschau): „Ich zuerst“: erst deine Angaben, dann dein Plan,
+    /// dann der Alltag. Gleiche Zeilen wie überall, nur anders sortiert.
+    static let meOrder: [NewProfileRows.Row] = [.angaben, .goals, .reminders, .settings, .health, .subscription, .data,
+                                                .help, .legal]
 
-    /// GP-0332 „Profil Platz 3“ („Häufiges zuerst“): Oft gebraucht (Ziel, Erinnerungen, Darstellung), Selten gebraucht
-    /// (Angaben, Gesundheit, Abo, Export, Hilfe), Rechtliches und Löschen (Datenschutz, abgesetzt Alles löschen).
-    static let rank3Order: [NewProfileRows.Row] = [.goals, .reminders, .settings, .angaben, .health, .subscription, .data,
-                                                   .help, .legal]
+    /// GP-0352 „Alltag zuerst“: Darstellung und Einheiten, Erinnerungen, Apple Health (was man täglich braucht), dann
+    /// der Plan, dann die Angaben. Gleiche Zeilen, nur anders sortiert.
+    static let everydayOrder: [NewProfileRows.Row] = [.settings, .reminders, .health, .goals, .angaben, .subscription,
+                                                      .data, .help, .legal]
 
-    static func rank3SectionKey(_ row: NewProfileRows.Row) -> String {
-        switch row {
-        case .goals, .reminders, .settings: return "gp332.section.often"
-        case .angaben, .health, .subscription, .data, .help: return "gp332.section.rare"
-        case .legal, .deleteAll: return "gp332.section.legal"
-        }
-    }
-
-    /// Titel vor einer Zeile in Platz 3, wenn mit ihr eine neue Gruppe beginnt.
-    static func rank3TitleKey(before row: NewProfileRows.Row, in rows: [NewProfileRows.Row]) -> String? {
-        guard let index = rows.firstIndex(of: row) else { return nil }
-        let key: String = rank3SectionKey(row)
-        if index == 0 { return key }
-        return rank3SectionKey(rows[index - 1]) == key ? nil : key
-    }
-
-    /// GP-0333 „Hilfe weit oben“: Hilfe gleich nach dem Ziel, dann der Rest wie bisher; ohne Titel.
+    /// GP-0333 „Hilfe zuerst“: Hilfe gleich nach dem Ziel, dann der Rest wie bisher; ohne Titel.
     static let rank4Order: [NewProfileRows.Row] = [.goals, .help, .angaben, .reminders, .settings, .health, .subscription,
                                                    .data, .legal]
 
-    /// GP-0333 „Nur zwei Gruppen“: „Du und dein Plan“ und „Daten und Hilfe“.
-    static let rank5Order: [NewProfileRows.Row] = [.goals, .angaben, .reminders, .settings, .health, .subscription,
-                                                   .data, .help, .legal]
-
-    static func rank5SectionKey(_ row: NewProfileRows.Row) -> String {
+    /// GP-0352: Gruppentitel für „Ich zuerst“ und „Alltag zuerst“ (dieselbe Zuordnung, nur andere Reihenfolge).
+    static func orderSectionKey(_ row: NewProfileRows.Row) -> String {
         switch row {
-        case .goals, .angaben, .reminders, .settings, .health, .subscription: return "gp333.section.plan"
-        case .data, .help, .legal, .deleteAll: return "gp333.section.data"
+        case .angaben: return "gp323.section.about"
+        case .goals: return "gp352.section.plan"
+        case .settings, .reminders, .health: return "gp352.section.everyday"
+        case .subscription, .data, .deleteAll: return "gp352.section.account"
+        case .help, .legal: return "gp323.section.help"
         }
     }
 
-    /// Titel vor einer Zeile, wenn mit ihr eine neue Gruppe beginnt (Platz 3 und „nur zwei Gruppen“).
+    /// Titel vor einer Zeile, wenn mit ihr eine neue Gruppe beginnt.
     static func sectionTitleKey(before row: NewProfileRows.Row, in rows: [NewProfileRows.Row],
                                 key: (NewProfileRows.Row) -> String) -> String? {
         guard let index = rows.firstIndex(of: row) else { return nil }
@@ -85,29 +69,19 @@ enum Z2ProfileFlat {
         return key(rows[index - 1]) == key(row) ? nil : key(row)
     }
 
-    /// Gruppentitel je Profil-Fassung der Vorschau (Platz 1, Platz 3, „nur zwei Gruppen“); sonst keiner.
+    /// Gruppentitel je Profil-Fassung der Vorschau („Plan zuerst“, „Ich zuerst“, „Alltag zuerst“); sonst keiner.
     static func previewTitleKey(variant: Z2PreviewFlags.ProfileVariant, before row: NewProfileRows.Row,
                                 in rows: [NewProfileRows.Row]) -> String? {
         switch variant {
         case .rank1: return titleKey(before: row, in: rows)
-        case .rank3: return rank3TitleKey(before: row, in: rows)
-        case .rank5: return sectionTitleKey(before: row, in: rows, key: rank5SectionKey)
-        case .standard, .rank2, .rank4: return nil
+        case .me, .everyday: return sectionTitleKey(before: row, in: rows, key: orderSectionKey)
+        case .standard, .rank4: return nil
         }
     }
 
-    static func rank2Group(_ row: NewProfileRows.Row) -> Int {
-        switch row {
-        case .goals, .angaben: return 0
-        case .settings, .reminders, .health, .subscription, .data: return 1
-        case .help, .legal, .deleteAll: return 2
-        }
-    }
-
-    /// Abstand vor einer Zeile, wenn mit ihr in Platz 2 eine neue Gruppe beginnt.
-    static func startsRank2Group(_ row: NewProfileRows.Row, in rows: [NewProfileRows.Row]) -> Bool {
-        guard let index = rows.firstIndex(of: row), index > 0 else { return false }
-        return rank2Group(rows[index - 1]) != rank2Group(row)
+    /// GP-0352: Die Plan-Karte steht direkt vor der Zeile „Ziel“; ersetzt sie die Zeile (Bisher, „Plan zuerst“), ganz oben.
+    static func planCardIndex(in rows: [NewProfileRows.Row]) -> Int {
+        rows.firstIndex(of: .goals) ?? 0
     }
 
     /// Zeilen über dem Trennstrich; `cardShown`: die Plan-Karte ersetzt „Ziel und Sollbereich“. Im Schutzfall Hilfe zuerst.
@@ -115,10 +89,9 @@ enum Z2ProfileFlat {
                      variant: Z2PreviewFlags.ProfileVariant = .standard) -> [NewProfileRows.Row] {
         var out: [NewProfileRows.Row]
         switch variant {
-        case .rank2: out = rank2Order.filter { visible.contains($0) }
-        case .rank3: out = rank3Order.filter { visible.contains($0) }
+        case .me: out = meOrder.filter { visible.contains($0) }
+        case .everyday: out = everydayOrder.filter { visible.contains($0) }
         case .rank4: out = rank4Order.filter { visible.contains($0) }
-        case .rank5: out = rank5Order.filter { visible.contains($0) }
         case .standard, .rank1: out = order.filter { visible.contains($0) && !(cardShown && $0 == .goals) }
         }
         if protection, let index = out.firstIndex(of: .help), index > 0 {
@@ -160,7 +133,8 @@ struct Z2ProfilePlanCardView: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var range: Z2TargetRange.Range? {
-        Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: protection)
+        // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht.
+        Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first), protection: protection)
     }
 
     var body: some View {
@@ -168,18 +142,17 @@ struct Z2ProfilePlanCardView: View {
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T("gp304.title")).font(.headline).foregroundColor(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
-                if Z2TargetRange.reminderOn(),
-                   Z2TargetRange.needsRecalculation(latestKg: weights.first?.kg,
-                                                    referenceKg: Z2TargetRange.referenceKg(plan: planStore.plan)) {
+                // GP-0343 (H2): nur eine Wiegung nach der letzten Neu-Berechnung zählt.
+                if Z2TargetRange.reminderDue(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first)) {
                     Label(T("gp305.reminder"), systemImage: "arrow.clockwise")
                         .font(.footnote)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 line(T("gp302.goal"), T(Z2ProfilePlanCard.goalTitleKey(range.goal)))
-                line(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
+                line(T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need)))
                 line(T("gp300.goal.range"),
-                     Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+                     Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 NavigationLink {
                     Z2RecalculateView()
                 } label: {

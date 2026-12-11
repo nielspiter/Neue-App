@@ -61,8 +61,10 @@ final class Z2Gp0270CardTargetTests: XCTestCase {
         XCTAssertTrue(today.contains("onBook: direct ? { onBookPending?(pending) } : nil"))
         // GP-0276: Karten in Stufe 2 oben, Hinweis unter den Knöpfen.
         // GP-0292: Unter den Karten folgt die Wochenleiste bzw. der aufgeklappte Kalender (gemeinsame `Group`).
-        // GP-0298: neuer Kopf in Stufe 2 (Wortmarke, Wochenleiste, Datumszeile), Karten gleich danach; sonst wie bisher.
-        XCTAssertTrue(today.contains("dayLine\n                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)\n                    if Z2CardBook.isOn() { pendingCards }"))
+        // GP-0298: neuer Kopf in Stufe 2, Karten gleich danach; sonst wie bisher.
+        // GP-0346 (Paket 1): Kopfzeile, Wochenleiste, Karten (die eigene Datumszeile entfällt).
+        // GP-0353: die Wochenleiste steht direkt unter der Kopfzeile, außer in der Vorschau „Woche ganz oben“.
+        XCTAssertTrue(today.contains("topBar\n                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)\n                    if !weekOnTop {\n                        calendarRow\n                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)\n                    }\n                    if Z2CardBook.isOn() { pendingCards }"))
         XCTAssertTrue(today.contains("if Z2CardBook.isOn() { pendingCards }\n                    calendarRow"))
         let hintAt = try XCTUnwrap(today.range(of: "if summary != nil, let hint {"))
         let openAt = try XCTUnwrap(today.range(of: "Button(T(\"ns.pending.open\"), action: onOpen)"))

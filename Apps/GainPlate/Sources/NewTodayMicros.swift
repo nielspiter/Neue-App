@@ -1,6 +1,6 @@
 import Foundation
 
-/// Zweite Wisch-Karte auf „Heute“ (D22, Leitbild Cal AI): Ballaststoffe, Zucker und Natrium des Tages. Nur Werte, die
+/// Zweite Wisch-Karte auf „Heute“ (D22): Ballaststoffe, Zucker und Natrium des Tages. Nur Werte, die
 /// Einträge wirklich haben (Packung, Liste); fehlt ein Wert bei allen Einträgen, heißt das „nicht bekannt“, nie 0.
 struct NewTodayMicros: Equatable {
     struct Value: Equatable {

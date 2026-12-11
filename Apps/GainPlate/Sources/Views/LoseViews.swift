@@ -64,6 +64,7 @@ struct LoseAutoAdjust: ViewModifier {
             FastLossRaiseNote.save(FastLossRaiseNote(date: .now, deltaKcal: raised.kcalTarget - plan.kcalTarget,
                                                      newTarget: raised.kcalTarget))
             planStore.plan = raised
+            Z2TargetRange.noteBrake(target: raised.kcalTarget)
         }
     }
 }

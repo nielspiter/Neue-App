@@ -33,31 +33,19 @@ final class Z2Gp0330BalanceFormsTests: XCTestCase {
     }
 }
 
-/// GP-0332: Profil Platz 3 „Häufiges zuerst“ in der Vorschau-Auswahl.
+/// GP-0332: Profil Platz 3 „Häufiges zuerst“ ist seit GP-0352 in „Plan zuerst“ aufgegangen (fast dieselbe Reihenfolge).
 final class Z2Gp0332ProfileRank3Tests: XCTestCase {
-    func testRank3OrderAndTitles() {
-        let all: [NewProfileRows.Row] = NewProfileRows.Row.allCases
-        let rows = Z2ProfileFlat.rows(all, cardShown: true, protection: false, variant: .rank3)
-        XCTAssertEqual(rows, [.goals, .reminders, .settings, .angaben, .health, .subscription, .data, .help, .legal])
-        XCTAssertEqual(Z2ProfileFlat.rank3TitleKey(before: .goals, in: rows), "gp332.section.often")
-        XCTAssertNil(Z2ProfileFlat.rank3TitleKey(before: .settings, in: rows))
-        XCTAssertEqual(Z2ProfileFlat.rank3TitleKey(before: .angaben, in: rows), "gp332.section.rare")
-        XCTAssertEqual(Z2ProfileFlat.rank3TitleKey(before: .legal, in: rows), "gp332.section.legal")
-        XCTAssertEqual(Z2ProfileFlat.rows(all, cardShown: true, protection: true, variant: .rank3).first, .help,
-                       "Schutzfall: Hilfe vorn")
-    }
-
     func testVariantChoice() {
         let suite = "gp332-\(UUID().uuidString)"
         let d = UserDefaults(suiteName: suite)!
         d.removePersistentDomain(forName: suite)
-        d.set(Z2PreviewFlags.ProfileVariant.rank3.rawValue, forKey: Z2PreviewFlags.profileVariantKey)
-        XCTAssertEqual(Z2PreviewFlags.profileVariant(defaults: d), .rank3)
-        XCTAssertTrue(Z2ProfileFlat.isOn(defaults: d) == Z2ProfileOrder.isOn(defaults: d), "Platz 3 bringt die neue Reihenfolge mit")
+        d.set("rank3", forKey: Z2PreviewFlags.profileVariantKey)
+        XCTAssertEqual(Z2PreviewFlags.profileVariant(defaults: d), .rank1, "gespeicherter Wert bleibt lesbar")
+        XCTAssertTrue(Z2ProfileFlat.isOn(defaults: d) == Z2ProfileOrder.isOn(defaults: d), "bringt die neue Reihenfolge mit")
     }
 }
 
-/// GP-0333: Wochenleiste mit Balken (Vorschau) und die Profil-Fassungen „Hilfe weit oben“ und „Nur zwei Gruppen“.
+/// GP-0333: Wochenleiste mit Balken (Vorschau) und die Profil-Fassung „Hilfe zuerst“.
 final class Z2Gp0333PreviewTests: XCTestCase {
     func testWeekBarsOffByDefault() {
         let suite = "gp333-\(UUID().uuidString)"
@@ -67,16 +55,13 @@ final class Z2Gp0333PreviewTests: XCTestCase {
     }
 
     func testAllFiveProfileOrdersSelectable() {
-        XCTAssertEqual(Z2PreviewFlags.ProfileVariant.allCases.count, 6, "Bisher und fünf Reihenfolgen")
+        // GP-0352: Bisher und vier klar benannte Reihenfolgen; „Nur zwei Gruppen“ liest sich als „Plan zuerst“.
+        XCTAssertEqual(Z2PreviewFlags.ProfileVariant.allCases.count, 5, "Bisher und vier Reihenfolgen")
         let all: [NewProfileRows.Row] = NewProfileRows.Row.allCases
         let help = Z2ProfileFlat.rows(all, cardShown: true, protection: false, variant: .rank4)
         XCTAssertEqual(help.prefix(2), [.goals, .help])
         XCTAssertNil(Z2ProfileFlat.previewTitleKey(variant: .rank4, before: .goals, in: help), "ohne Titel")
-        let two = Z2ProfileFlat.rows(all, cardShown: true, protection: false, variant: .rank5)
-        XCTAssertEqual(Z2ProfileFlat.previewTitleKey(variant: .rank5, before: .goals, in: two), "gp333.section.plan")
-        XCTAssertNil(Z2ProfileFlat.previewTitleKey(variant: .rank5, before: .settings, in: two))
-        XCTAssertEqual(Z2ProfileFlat.previewTitleKey(variant: .rank5, before: .data, in: two), "gp333.section.data")
-        XCTAssertNil(Z2ProfileFlat.previewTitleKey(variant: .rank5, before: .legal, in: two))
-        XCTAssertEqual(Z2ProfileFlat.rows(all, cardShown: true, protection: true, variant: .rank5).first, .help)
+        XCTAssertEqual(Z2PreviewFlags.ProfileVariant.stored("rank5"), .rank1)
+        XCTAssertEqual(Z2ProfileFlat.rows(all, cardShown: true, protection: true, variant: .rank4).first, .help)
     }
 }

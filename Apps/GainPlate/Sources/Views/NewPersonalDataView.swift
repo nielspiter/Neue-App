@@ -22,8 +22,8 @@ struct NewPersonalDataView: View {
     @State private var wishes: [String] = []
 
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var thisYear: Int { Calendar.current.component(.year, from: .now) }
-    private var years: [Int] { Array(((thisYear - 100)...thisYear).reversed()) }
+    /// GP-0346b: nur Jahre ab dem Mindestalter (vorher bis zum laufenden Jahr, abgelehnt erst beim Speichern).
+    private var years: [Int] { Array(PersonalDataUpdate.allowedBirthYears().reversed()) }
 
     private var input: PersonalDataUpdate.Input {
         PersonalDataUpdate.Input(sex: sex, birthYear: birthYear, heightCm: heightCm)
@@ -175,7 +175,8 @@ struct NewPersonalDataView: View {
         loaded = true
         let now: PersonalDataUpdate.Input = PersonalDataUpdate.current(plan: plan, answers: OnboardingStore.load())
         sex = now.sex
-        birthYear = min(max(now.birthYear, thisYear - 100), thisYear)
+        birthYear = PersonalDataUpdate.clampedBirthYear(now.birthYear)
+        if PersonalDataUpdate.isTooYoung(now.birthYear) { message = T("pd1.underAge") }
         heightCm = min(max(now.heightCm.rounded(), PersonalDataUpdate.heightRange.lowerBound),
                        PersonalDataUpdate.heightRange.upperBound)
     }

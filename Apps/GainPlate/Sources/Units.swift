@@ -7,6 +7,8 @@ import Foundation
 /// Regel für Texte: Schlüssel, deren Text die Einheit selbst nennt („%@ kg pro Woche“), bekommen die metrische Zahl;
 /// `T()` rechnet den fertigen Satz über `Units.localize` um. Schlüssel ohne Einheit bekommen den fertigen Wert aus
 /// `massText`, `lengthText` oder `energyText`. Nie beides, sonst wird doppelt umgerechnet.
+/// GP-0348: Energie-Zahlen der neuen Oberfläche (`Z2Units.energyNumber`, `Z2Balance.energy`) sind schon umgerechnet;
+/// Sätze mit ihnen laufen über `Z2Units.sentence`, nie über `T()` (Regel dort an `energyNumber`).
 enum Units {
     enum Mass: String, CaseIterable, Identifiable { case kg, lb; var id: String { rawValue } }
     enum Length: String, CaseIterable, Identifiable { case cm, inch; var id: String { rawValue } }
@@ -95,11 +97,14 @@ enum Units {
         localize(text, mass: mass, length: length, energy: energy, locale: .current)
     }
 
-    static func localize(_ text: String, mass: Mass, length: Length, energy: Energy, locale: Locale) -> String {
+    /// `rangeWords: false` nur für Tests: rechnet mit dem Muster vor GP-0348c (Vergleich vorher/nachher).
+    static func localize(_ text: String, mass: Mass, length: Length, energy: Energy, locale: Locale,
+                         rangeWords: Bool = true) -> String {
         guard mass != .kg || length != .cm || energy != .kcal else { return text }
         guard text.contains("kg") || text.contains("cm") || text.contains("kcal") else { return text }
         let ns = text as NSString
-        let matches = pattern.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        let regex: NSRegularExpression = rangeWords ? pattern : patternWithoutRangeWords
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
         guard !matches.isEmpty else { return text }
         var result = ""
         var cursor = 0
@@ -138,13 +143,30 @@ enum Units {
     }
 
     /// Gruppen: 1 Vorzeichen, 2 erste Zahl, 3 Strich der Spanne oder „ / “ (z. B. „640 / 2.870 kcal“), 4 zweite Zahl, 5 Einheit.
-    private static let pattern: NSRegularExpression = {
+    /// GP-0348c: Gruppe 3 darf auch ein Wort „von|bis|und|of|to|and“ oder ein Pfeil „→“ sein („1.200 von 2.800 kcal“,
+    /// „2.800 → 3.000 kcal“), aber nur, wenn direkt dahinter eine Zahl mit „kcal“ steht. Vorher stand die erste Zahl
+    /// als kcal-Wert mit dem Zeichen „kJ“ da. „3 von 5 Tagen“, „70 bis 75 kg“ und Uhrzeiten bleiben, wie sie waren.
+    private static let pattern: NSRegularExpression = try! NSRegularExpression(pattern: patternSource(rangeWords: true))
+    private static let patternWithoutRangeWords: NSRegularExpression =
+        try! NSRegularExpression(pattern: patternSource(rangeWords: false))
+
+    /// Quelle des Musters. `rangeWords: false` ergibt Zeichen für Zeichen das Muster vor GP-0348c (nur Strich und „/“);
+    /// die Tests vergleichen damit Satz für Satz, dass sich außer den Wort-Spannen nichts ändert.
+    static func patternSource(rangeWords: Bool) -> String {
         // \u00A0 und \u202F: geschützte Leerzeichen, die Zahlenformate als Tausendertrenner oder vor der Einheit nutzen.
         // GP-0221: \u2019 und ' als Tausendertrenner der Schweiz („2’450 kcal“), sonst würde nur „450“ umgerechnet.
         let num = #"\d[\d.,\u00A0\u202F\u2019']*\d|\d"#
-        let source = #"(?<![\p{L}\d])([+\u2212-])?("# + num + #")(?:(\s?[\u2013/-]\s?)("# + num + #"))?[ \u00A0\u202F]?(kcal|kg|cm)(?![\p{L}])"#
-        return try! NSRegularExpression(pattern: source)
-    }()
+        var joiner = #"\s?[\u2013/-]\s?"#
+        if rangeWords {
+            // Nur vor „Zahl kcal“: Gewicht, Länge und Zahlen ohne Einheit („3 von 5 Tagen“) bleiben unberührt.
+            let kcalAhead = #"(?=(?:"# + num + #")[ \u00A0\u202F]?kcal(?![\p{L}]))"#
+            joiner += #"|[ \u00A0\u202F](?:von|bis|und|of|to|and)[ \u00A0\u202F]"# + kcalAhead
+            joiner += #"|[ \u00A0\u202F]?\u2192[ \u00A0\u202F]?"# + kcalAhead
+        }
+        let first: String = #"(?<![\p{L}\d])([+\u2212-])?("# + num + #")"#
+        let second: String = #"(?:("# + joiner + #")("# + num + #"))?"#
+        return first + second + #"[ \u00A0\u202F]?(kcal|kg|cm)(?![\p{L}])"#
+    }
 
     /// Zahl im Format der Sprache lesen („2.450“ und „72,5“ auf Deutsch, „2,450“ und „72.5“ auf Englisch).
     static func parse(_ text: String, locale: Locale) -> Double? {

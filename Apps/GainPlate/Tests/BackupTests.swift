@@ -150,6 +150,11 @@ final class BackupTests: XCTestCase {
         sourceDefaults.set("stage-main", forKey: "core.stage")
         sourceDefaults.set(Data([1, 2]), forKey: "gain.watch.queue")
         sourceDefaults.set(true, forKey: "core.aiConsent.service")
+        // GP-0344: Sollbereich und Neu-Berechnung kommen mit.
+        sourceDefaults.set(Data("[]".utf8), forKey: "gp.rangeHistory")
+        sourceDefaults.set(68.2, forKey: "gp.recalcReferenceKg")
+        sourceDefaults.set(1_800_000_000.0, forKey: "gp.recalcReferenceDate")
+        sourceDefaults.set(true, forKey: "gp.rangeTargetSynced")
 
         let file = try BackupArchive.make(context: source, password: "neues-iphone-2026", rounds: 1_000,
                                           photos: sourcePhotos, defaults: sourceDefaults)
@@ -160,6 +165,9 @@ final class BackupTests: XCTestCase {
         let targetPhotos = photos()
         target.insert(Meal(name: "Alter Eintrag", kcal: 100, protein: 1))
         targetDefaults.set("alt", forKey: "gain.dayNotes")
+        // GP-0344: veraltete eigene Grenze des Zielgeräts wird beim Einlesen entfernt, die Vorschau bleibt unberührt.
+        targetDefaults.set(120.0, forKey: "gp.range.gain.lower")
+        targetDefaults.set(true, forKey: "gp.preview.home")
         try target.save()
 
         XCTAssertThrowsError(try BackupArchive.read(file, password: "falsches-passwort"))
@@ -213,6 +221,12 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(targetDefaults.string(forKey: "gain.dayNotes"))
         XCTAssertNil(targetDefaults.data(forKey: "gain.watch.queue"))
         XCTAssertNil(targetDefaults.object(forKey: "core.aiConsent.service"))
+        XCTAssertEqual(targetDefaults.data(forKey: "gp.rangeHistory"), Data("[]".utf8))
+        XCTAssertEqual(targetDefaults.double(forKey: "gp.recalcReferenceKg"), 68.2)
+        XCTAssertEqual(targetDefaults.double(forKey: "gp.recalcReferenceDate"), 1_800_000_000)
+        XCTAssertTrue(targetDefaults.bool(forKey: "gp.rangeTargetSynced"))
+        XCTAssertNil(targetDefaults.object(forKey: "gp.range.gain.lower"), "alte Grenze des Zielgeräts entfernt")
+        XCTAssertTrue(targetDefaults.bool(forKey: "gp.preview.home"), "Vorschau-Schalter gehören zum Gerät")
     }
 
     // MARK: Fassungen
@@ -253,6 +267,72 @@ final class BackupTests: XCTestCase {
         XCTAssertFalse(BackupSettings.includes("core.aiConsent.service"))
         XCTAssertFalse(BackupSettings.includes("pack-credits"))
         XCTAssertFalse(BackupSettings.includes("AppleLanguages"))
+        // GP-0350: gemerkte Schutztage (neuer und alter Schlüssel) nie in der Sicherung.
+        XCTAssertFalse(BackupSettings.includes(Z2OneCount.protectionDaysKey))
+        XCTAssertFalse(BackupSettings.includes("gain.z2.protectionDays"))
         XCTAssertTrue(BackupArchive.fileName().hasSuffix(".gainplate-backup"))
+        // GP-0344 (Liste „gespeicherte Werte“ 10.12.2026): persönliche Werte außerhalb von „gain.“ kommen mit …
+        for key in ["gp.rangeHistory", "gp.recalcReferenceKg", "gp.recalcReferenceDate", "gp.rangeBrakeTarget",
+                    "gp.rangeTargetSynced", "gp.range.gain.lower", "gp.range.lose.upper", "gp175.streak.hidden",
+                    "z2.appearance", "z2.liveActivity", "ns.kcalShowsEaten", "gp131.entry.unit", "gp131.portion.mode"] {
+            XCTAssertTrue(BackupSettings.includes(key), key)
+        }
+        // … Vorschau-/Test-Schalter, einmalige Meldungen und Gerät/StoreKit nicht.
+        for key in ["gp.preview.home", "gp.preview.weekStyle", "gp.look", "gp.targetRangeOn", "gp.rangeTargetSyncNote",
+                    NewSurface.defaultsKey, SurfaceStyle.stage2DefaultsKey, "gain.premium.inTrial",
+                    "gain.premium.estimateCount", "gain.premium.estimateDay"] {
+            XCTAssertFalse(BackupSettings.includes(key), key)
+        }
+    }
+
+    /// GP-0350c (R5): Die Schutz-Bremse (`gp.rangeBrakeTarget`) und das Tagesziel je Tag mit der Bremse je Tag
+    /// (`gp.z2.dayTargets`) kommen mit der Sicherung: die Bremse folgt aus Ziel und Untergrenze, ohne sie würde ein
+    /// eingelesener Tag mit angehobenem Ziel fälschlich „über“ gewertet. Die Schutztage mit Datum (neuer und alter
+    /// Schlüssel) bleiben auf dem iPhone, auch beim Einlesen.
+    func testBrakeAndDayTargetsComeAlongProtectionDaysStay() throws {
+        XCTAssertEqual(Z2TargetRange.brakeTargetKey, "gp.rangeBrakeTarget")
+        XCTAssertEqual(Z2DayTargets.storageKey, "gp.z2.dayTargets")
+        XCTAssertEqual(Z2OneCount.protectionDaysKey, "gp.z2.protectionDays")
+        XCTAssertEqual(Z2OneCount.legacyProtectionDaysKey, "gain.z2.protectionDays")
+        for key in [Z2TargetRange.brakeTargetKey, Z2DayTargets.storageKey] {
+            XCTAssertTrue(BackupSettings.includes(key), key)
+            XCTAssertTrue(BackupSettings.extraKeys.contains(key), key)
+        }
+        for key in [Z2OneCount.protectionDaysKey, Z2OneCount.legacyProtectionDaysKey] {
+            XCTAssertFalse(BackupSettings.includes(key), key)
+        }
+
+        let name = "gp350c-backup-\(UUID().uuidString)"
+        let source = try XCTUnwrap(UserDefaults(suiteName: name))
+        source.removePersistentDomain(forName: name)
+        let entry = Z2DayTargets.Entry(off: 3_200, on: 3_200, braked: true,
+                                       macrosOff: Z2DayTargets.Macros(protein: 140, carbs: 420, fat: 90),
+                                       macrosOn: Z2DayTargets.Macros(protein: 140, carbs: 400, fat: 90))
+        let stored = try JSONEncoder().encode(["2026-12-01": entry])
+        source.set(3_200.0, forKey: Z2TargetRange.brakeTargetKey)
+        source.set(stored, forKey: Z2DayTargets.storageKey)
+        source.set(["2026-12-02"], forKey: Z2OneCount.protectionDaysKey)
+        source.set(["2026-12-03"], forKey: Z2OneCount.legacyProtectionDaysKey)
+        let data = BackupSettings.collect(source)
+        let values = try XCTUnwrap(try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+                                   as? [String: Any])
+        XCTAssertEqual(values[Z2TargetRange.brakeTargetKey] as? Double, 3_200)
+        XCTAssertEqual(values[Z2DayTargets.storageKey] as? Data, stored)
+        XCTAssertNil(values[Z2OneCount.protectionDaysKey])
+        XCTAssertNil(values[Z2OneCount.legacyProtectionDaysKey])
+
+        let targetName = "gp350c-restore-\(UUID().uuidString)"
+        let target = try XCTUnwrap(UserDefaults(suiteName: targetName))
+        target.removePersistentDomain(forName: targetName)
+        BackupSettings.restore(data, into: target)
+        XCTAssertEqual(target.double(forKey: Z2TargetRange.brakeTargetKey), 3_200)
+        let restored = try XCTUnwrap(target.data(forKey: Z2DayTargets.storageKey))
+        let decoded = try JSONDecoder().decode([String: Z2DayTargets.Entry].self, from: restored)
+        XCTAssertEqual(decoded["2026-12-01"], entry, "Bremse und Nährwerte je Tag kommen mit")
+        XCTAssertTrue(decoded["2026-12-01"]?.braked == true)
+        XCTAssertNil(target.object(forKey: Z2OneCount.protectionDaysKey))
+        XCTAssertNil(target.object(forKey: Z2OneCount.legacyProtectionDaysKey))
+        source.removePersistentDomain(forName: name)
+        target.removePersistentDomain(forName: targetName)
     }
 }

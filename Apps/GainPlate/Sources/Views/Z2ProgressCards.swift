@@ -148,19 +148,44 @@ struct Z2BmiScaleCard: View {
 struct Z2KcalWeekCard: View {
     let week: [NewProgressSummary.DayBar]
     let isBudget: Bool
+    /// GP-0349: Wertung je Tag aus `Z2ProgressBoard.targetWeek` (laufender Tag erst, wenn er vorbei ist; unvollständige
+    /// Tage und Schutztage nie). `nil` = wie bisher.
+    var counted: Z2ProgressBoard.TargetWeek? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
     private var style: SurfaceStyle { SurfaceStyle.current }
 
+    /// Zeilen mit der Wertung aus `counted` (sonst je Tag mit Eintrag, wie bisher).
+    private var rows: [Z2ProgressBoard.DayRow] {
+        var rows: [Z2ProgressBoard.DayRow] = Z2ProgressBoard.dayRows(week, isBudget: isBudget)
+        if let counted {
+            for index in rows.indices where counted.days.indices.contains(index) {
+                rows[index].state = counted.days[index].state
+            }
+        }
+        return rows
+    }
+
+    /// Schnitt und Zähler „x von y Tagen im Tagesziel“: mit `counted` nur gewertete Tage.
+    private var line: (average: Double, inside: Int, rated: Int)? {
+        if let counted {
+            guard let average = counted.average else { return nil }
+            return (average, counted.inTarget, counted.ratedCount)
+        }
+        let plain: [Z2ProgressBoard.DayRow] = Z2ProgressBoard.dayRows(week, isBudget: isBudget)
+        guard let average = Z2ProgressBoard.averageEaten(week) else { return nil }
+        return (average, Z2ProgressBoard.daysInTarget(plain), plain.filter(\.hasEntries).count)
+    }
+
     var body: some View {
-        let rows: [Z2ProgressBoard.DayRow] = Z2ProgressBoard.dayRows(week, isBudget: isBudget)
+        let rows: [Z2ProgressBoard.DayRow] = self.rows
+        let line: (average: Double, inside: Int, rated: Int)? = self.line
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp295.kcal.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            if let average = Z2ProgressBoard.averageEaten(week) {
-                Text(Z2Units.relabel(T("gp295.kcal.average", Z2Balance.energy(average),
-                                       Z2ProgressBoard.daysInTarget(rows), rows.filter(\.hasEntries).count)))
+            if let line {
+                Text(Z2Units.sentence("gp295.kcal.average", Z2Balance.energy(line.average), line.inside, line.rated))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -177,7 +202,9 @@ struct Z2KcalWeekCard: View {
         switch state {
         case .inTarget: return style.balanceGood.color
         case .over: return style.destructiveText.color
-        case .under, .none: return style.kcalAccent.color
+        case .under: return style.kcalAccent.color
+        // GP-0349: nicht gewertet (laufender Tag, unvollständig, Schutztag): neutral wie auf der Sollbereich-Karte.
+        case .none: return style.secondaryText.color
         }
     }
 
@@ -213,7 +240,7 @@ struct Z2KcalWeekCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.hasEntries
-            ? Z2Units.relabel(T("gp295.kcal.a11y", name, Z2Balance.energy(row.eaten), Z2Balance.energy(row.target)))
+            ? Z2Units.sentence("gp295.kcal.a11y", name, Z2Balance.energy(row.eaten), Z2Balance.energy(row.target))
             : T("gp295.kcal.a11y.none", name))
     }
 }
@@ -253,7 +280,7 @@ struct Z2EnergyBalanceCard: View {
             Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
             } trailing: {
-                Text(Z2Units.relabel(T("gp295.kcalPerDay", Z2Balance.energy(value))))
+                Text(Z2Units.sentence("gp295.kcalPerDay", Z2Balance.energy(value)))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
