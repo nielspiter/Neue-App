@@ -205,3 +205,7 @@ Danach schickst du mir zu jedem Reset einen kurzen Wochenbericht mit diesen Zahl
 - offene Blocker, die auf mich warten
 
 Beginne jetzt mit Schritt 1 der Prüfung.
+
+## Nachtrag 11.12.2026: Reserve und Lastverteilung (Inhaber)
+
+Beide Konten werden genutzt und bis zum eigenen Zurücksetzen aufgebraucht, um alle Projekte voranzutreiben. Konto 1 behält ca. 20 % für die private Nutzung des Inhabers (Wortlaut in `koordination/STATUS.md`, Kopf). Ab ca. 80 % Wochenverbrauch von Konto 1 nur noch kurze Wächter-Runden auf Zugang 1; die Projektarbeit trägt dann Zugang 2. Die Regel vom 10.12. (Prüfläufe nur mit benanntem Zweck und Ja des Inhabers) gilt weiter.
