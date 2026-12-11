@@ -165,8 +165,13 @@ enum Z2PlanMicros {
         let value: String
     }
 
-    static func shows(plan: GainPlan?, on: Bool, defaults: UserDefaults = .standard) -> Bool {
-        guard on, let plan else { return false }
+    /// F13 (Masterplan Nr. 1, E10 „keine Vitaminlisten“): Niels hat „Listen weg, Detail eines Lebensmittels bleibt“
+    /// gewählt. Die Liste auf „Plan fertig“ entfällt; Regel bleibt im Code und wird mit `enabled: true` geprüft.
+    static let enabled = false
+
+    static func shows(plan: GainPlan?, on: Bool, defaults: UserDefaults = .standard,
+                      enabled: Bool = Z2PlanMicros.enabled) -> Bool {
+        guard enabled, on, let plan else { return false }
         if Protection(plan: plan).isActive { return false }
         return ProtectionGate.showsNumbers(.nutrients, GateState.current(plan: plan, defaults: defaults))
     }
