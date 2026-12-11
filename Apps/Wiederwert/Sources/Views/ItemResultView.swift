@@ -132,6 +132,11 @@ struct ItemResultView: View {
     /// Schalter der nahen Fassung (WW-0002). Aus: bisherige Ansicht unverändert.
     private var newSurface: Bool { NewSurface.isOn }
 
+    /// WW-0277 (Video 10.12., C12): bisheriger Weg auf dieser Seite („Inserat weitergeben“ unten, „Dein Inserat“ mit
+    /// Ändern/Kopieren, Karte „Bei den Börsen einstellen“). Ab Werk der neuen Oberfläche im Archiv (`resultHandover`);
+    /// App Store (neue Oberfläche aus) unverändert.
+    private var showsOldPath: Bool { !Video12Archive.hides(.resultHandover) }
+
     /// Auswertung mit der vom Verkäufer ergänzten Größe: Grundlage für Entwürfe, Angaben, Suche und das abgelegte Teil.
     /// Mit Auswahlzeilen (WW-0004) auch mit der gewählten Zustandsstufe; ohne Wahl unverändert.
     private var current: ResaleAnalysis { FactPick.withCondition(PriceStep.withSize(analysis, size: typedSize), grade: conditionGrade) }
@@ -340,8 +345,18 @@ struct ItemResultView: View {
                     // WW-0003: Inserat-Formular, Reihenfolge aus `ResultForm.sections` (Test `ResultFormTests`).
                     ForEach(formSections, id: \.self) { section in
                         formSection(section)
+                        // WW-0277 (Video 10.12., C8–C10): unter den Fotos die Börsen aus dem Profil mit Häkchen und „Angebot
+                        // erstellen“ (legt das Teil ab, dann je angehakter Börse ein Inserat); darunter die Inserate je Börse.
+                        // Der bisherige Weg („Inserat weitergeben“, Ändern/Kopieren, Börsen-Karte) liegt im Archiv (`resultHandover`).
+                        if section == .photos, Video12Offer.isOn {
+                            OfferCreateCard(item: savedItem, onNeedItem: { () -> ClosetItem? in
+                                saveOnly()
+                                return savedItem
+                            }, onNext: onPutAway)
+                            if let savedItem { OfferListSection(items: [savedItem]) }
+                        }
                         // WW-0074: direkt nach dem Inserat die Karte „Bei den Börsen einstellen“, sobald das Teil gespeichert ist.
-                        if section == .listing, let savedItem,
+                        if section == .listing, showsOldPath, let savedItem,
                            BoerseResultCard.shows(surfaceOn: NewSurface.isOn, usable: analysis.isUsable, saved: true, stage: savedItem.stage) {
                             BoerseAssistantCard(item: savedItem, confirmed: confirmed, edits: edits, editsOwner: savedItem.id,
                                                 extraPhotos: BoerseResultCard.extraPhotos(from: photos, surfaceOn: NewSurface.isOn),
@@ -475,7 +490,8 @@ struct ItemResultView: View {
         }
         .safeAreaInset(edge: .bottom) {
             // Beim Tippen von Preis oder Größe verdeckt der feste Knopf nichts (Urteil 3, Punkt 7).
-            if !priceFocused && !sizeFocused {
+            // WW-0277: Ab Werk ohne festen Knopf (bisheriger Weg im Archiv); nach einer Übergabe bleibt „Nächstes Teil“.
+            if !priceFocused && !sizeFocused && (handedOver || showsOldPath) {
             VStack(spacing: 8) {
                 if handedOver {
                     // Übergeben: sofort das nächste Teil (Stapel).
@@ -698,7 +714,7 @@ struct ItemResultView: View {
         Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
         // Bei sehr großer Schrift stehen die Hinweise zum Knopf hier ungekürzt, damit die feste Leiste klein bleibt (W-A17).
-        if !handedOver, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
+        if !handedOver, showsOldPath, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
         // Urteil 3, Punkt 7: nur ein fester Knopf unten; „Im Stapel ablegen und nächstes Teil“ steht am Ende der Seite.
         if !handedOver {
             Button {
@@ -740,6 +756,8 @@ struct ItemResultView: View {
         case .status:
             statusNotes
         case .listing:
+            // WW-0277 (C12): „Dein Inserat“ mit Ändern/Kopieren je Feld im Archiv (`resultHandover`).
+            if showsOldPath {
             Card(padding: 16) {
                 ListingDraftSection(
                     analysis: current,
@@ -759,6 +777,7 @@ struct ItemResultView: View {
                 )
             }
             .id("listing")
+            }
         case .sizeQuestion:
             sizeQuestion.id("question")
         case .facts:
@@ -1427,7 +1446,8 @@ struct ItemResultView: View {
         Label(T(legacy ? "price.step.open" : "price.step.title"), systemImage: legacy ? "exclamationmark.circle" : "tag")
             .font(theme.font(.body, weight: .semibold))
             .foregroundStyle(legacy ? Color.openText : Color.primary)
-        Text(PriceStep.helperLine(current)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+        // WW-0270 (Vorschau „Empfehlung zeigen“): die Spanne als Empfehlung benannt; ab Werk die Hilfszeile wie bisher.
+        Text(PriceStep.helperLine(current, recommend: PriceRecommendation.isOn)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
         if newSurface {
             // WW-0144 (A13): Quelle und Stand sichtbar; geschätzt und belegt getrennt.
@@ -1555,6 +1575,14 @@ struct ItemResultView: View {
                                                   ownSales: Selling.ownComparables(for: current, in: allItems).count,
                                                   fromTable: current.priceSource == "table"))
                             .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    // WW-0270 (Vorschau „Empfehlung zeigen“): Empfehlung zum Vergleich neben dem eigenen Preis; sie ändert ihn nie.
+                    // Prüfung: Steht die Spanne schon darüber (neue Oberfläche, `rangeLine`), nicht doppelt.
+                    if PriceRecommendation.isOn,
+                       !(newSurface && PriceStep.rangeLine(current, origin: decision.origin, preselected: pricePreselected) != nil),
+                       let recommended = PriceRecommendation.text(current) {
+                        Text(recommended).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {

@@ -1,0 +1,289 @@
+import Foundation
+import PhotoCore
+
+/// WW-0277 (Inhaber-Video 10.12.2026, „Mein Film 12“, Punkt A1): Der Name der App im Kopf kommt aus genau EINER Stelle.
+/// Bis zur Entscheidung des Inhabers (Name, Markenprüfung) bleibt „Wiederwert“ (Text `brand.name`, DE und EN gleich).
+/// Zum Tauschen: nur `brand.name` in beiden Sprachen und hier das Zeichen ändern (Name im Store: `project.yml`, Sache des
+/// Inhabers). Das Zeichen rechts im Kopf ist ein Platzhalter aus den Systemsymbolen, bis es ein eigenes Logo gibt.
+enum AppName {
+    /// Name im Kopf der Übersicht.
+    static var display: String { T("brand.name") }
+    /// Platz für das Logo rechts im Kopf (Systemsymbol als Platzhalter; kein Bild mit fremdem Logo).
+    static let logoSymbol = "arrow.triangle.2.circlepath.circle.fill"
+}
+
+/// WW-0277 (Video 10.12.): „Archiv“ heißt aus der Werks-Ansicht der Testversion (neue Oberfläche, Vorschau-Schalter ab
+/// Werk) heraus, der Code bleibt (wie GainPlate `Z2Archive`). Jedes archivierte Teil hat genau einen Schalter
+/// `wiederwert.archive.<name>` (ab Werk AUS = Teil nicht sichtbar) und eine Zeile auf der Seite „Archiv“ im Profil (nur
+/// Test-Fassungen, `PreviewPage.isAvailable`). Die Liste steht auch in `APP.md`, Abschnitt „Archiv (Video 10.12.)“.
+/// App Store (neue Oberfläche aus) ist unverändert: Dort ist nichts archiviert.
+enum Video12Archive {
+    enum Item: String, CaseIterable, Identifiable {
+        /// B5: Karte „Ein fester Satz am Ende jedes Inserats?“ auf der Übersicht (im Profil bleibt der feste Satz).
+        case signatureCard
+        /// B6: Abschnitte „Angaben prüfen“ und „In Wiederwert fertig, bei der Plattform ergänzen“ in der Liste, die Zeile
+        /// dazu im Kopf und die bisherige Zählung der Kacheln (diese Teile standen unter „Übergeben“).
+        case checkSections
+        /// D15: Reiter „Einnahmen“ in der Menüleiste.
+        case earningsTab
+        /// E19: „Einmal fragen statt jedes Mal“ mit der Postleitzahl in „Börsen und Angaben“.
+        case setupOnce
+        /// E18: „Versandart im Inserat“ als eigene Zeile im Profil (jetzt Unterpunkt von „Versand“ in „Börsen und Angaben“).
+        case profileShipping
+        /// C12: Antwort-Vorschläge für Käufer („Hallo, danke für dein Interesse …“) im Teil.
+        case replies
+        /// C12: Maße-Felder (Länge, Breite, Höhe) unter „Teil ändern“.
+        case measures
+        /// C12: „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld, die Teilen-Schritte für eine Plattform und „Ist online?“
+        /// darunter (jetzt: Inserate je Börse mit Häkchen, Korrigieren und „Veröffentlichen“).
+        case singleSteps
+        /// C12: Gruppe „Als Nächstes“ (Nächstes offenes Teil, Weiter fotografieren, Noch einmal so ein Teil, Fahrplan);
+        /// ab Werk steht dort nur ein Knopf „Weiter fotografieren“ am Ende.
+        case nextUp
+        /// C12: Börsen-Wahl am Ende des Teils („Bei den Börsen einstellen“ mit „Börsen ändern“); sie steht jetzt am Anfang.
+        case boerseChoiceEnd
+        /// C12 (Ergebnisseite direkt nach dem Foto): der bisherige Weg „Inserat weitergeben“ (fester Knopf unten mit den
+        /// Hinweisen davor), „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld und die Karte „Bei den Börsen einstellen“. Ab Werk
+        /// steht dort nur der neue Ablauf (Börsen mit Häkchen, „Angebot erstellen“, Inserate je Börse, „Veröffentlichen“).
+        case resultHandover
+
+        var id: String { rawValue }
+        /// Schlüssel in den Einstellungen.
+        var key: String { Video12Archive.prefix + rawValue }
+        /// Name der Zeile im Archiv (DE + EN).
+        var titleKey: String { "ww277.archive." + rawValue }
+        /// Ein Satz: was zurückkommt.
+        var noteKey: String { "ww277.archive." + rawValue + ".note" }
+    }
+
+    static let prefix = "wiederwert.archive."
+
+    /// Teil wieder eingeschaltet? Ab Werk aus.
+    static func isOn(_ item: Item, defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: item.key)
+    }
+
+    /// Fehlt dieses Teil in der jetzigen Ansicht? Nur mit neuer Oberfläche und nur, solange es nicht zurückgeholt ist.
+    static func hides(_ item: Item, surfaceOn: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
+        surfaceOn && !isOn(item, defaults: defaults)
+    }
+
+    /// Texte der Seite „Archiv“ (für Tests: alle in DE und EN vorhanden).
+    static let keys: [String] = ["ww277.archive.title", "ww277.archive.lead"]
+        + Item.allCases.flatMap { [$0.titleKey, $0.noteKey] }
+}
+
+/// WW-0277 (Video 10.12., B4/B6): vier Kacheln der Übersicht „Angebot prüfen und einstellen“, „Übergeben“, „Online“,
+/// „Verkauft“. Teile, die in Wiederwert fertig sind und bei der Plattform noch eine Angabe brauchen, stehen jetzt unter
+/// der ersten Kachel (dort macht man alle Angaben), nicht mehr unter „Übergeben“. Reine Logik, Ansicht `StackView`.
+enum Video12Overview {
+    /// Gilt die neue Einteilung? Nur mit neuer Oberfläche und solange das Archiv die alten Abschnitte nicht zurückholt.
+    static func merges(surfaceOn: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
+        Video12Archive.hides(.checkSections, surfaceOn: surfaceOn, defaults: defaults)
+    }
+
+    static let prepareKey = "ww277.tile.prepare"
+
+    /// Ein Abschnitt „Angebot prüfen und einstellen“ aus „Angaben prüfen“ und „bei der Plattform ergänzen“ (in dieser
+    /// Reihenfolge), davor; die übrigen Abschnitte bleiben, wie sie sind.
+    static func merged(_ sections: [StackSection]) -> [StackSection] {
+        let isPrepare: (StackSection) -> Bool = { $0.status == .toCheck || $0.atPlatform }
+        let prepare = sections.filter(isPrepare).flatMap(\.items)
+        let rest = sections.filter { !isPrepare($0) }
+        guard !prepare.isEmpty else { return rest }
+        return [StackSection(status: .toCheck, atPlatform: false, items: prepare, titleKey: prepareKey)] + rest
+    }
+}
+
+/// WW-0277 (Video 10.12., E16): Zustand je Börse ganz oben im Profil, ehrlich. „Verbunden“ gibt es nur bei eBay mit echter
+/// Verbindung (Anmeldung bei eBay selbst, `EbayConnectCard`); alle anderen gewählten Börsen heißen „Übergabe an die App“:
+/// Wiederwert füllt die Anzeige aus und öffnet die App der Börse, abgeschickt wird dort. Keine Anmeldung mit Benutzername
+/// und Passwort, keine fremden Passwörter, kein automatisches Einstellen (Grenze der Koordination). Der Schalter heißt
+/// „Hier verkaufe ich“ und schreibt die gewählten Börsen der Einrichtung (`BoerseSetup.chosen`).
+struct MarketStateRow: Identifiable, Equatable {
+    enum State: Equatable {
+        case connected
+        case connectable
+        case handOver
+        case notChosen
+    }
+
+    let boerse: Boerse.ID
+    let name: String
+    let chosen: Bool
+    let state: State
+
+    var id: String { boerse.rawValue }
+
+    var stateText: String {
+        switch state {
+        case .connected: return T("profile.boerse.connected")
+        case .connectable: return T("profile.boerse.connectable")
+        case .handOver: return T("ww277.market.handOver")
+        case .notChosen: return T("ww277.market.notChosen")
+        }
+    }
+}
+
+enum MarketStates {
+    /// Alle angebotenen Börsen in der Reihenfolge der Auswahl (zuerst die des Landes).
+    static func rows(offered: [Boerse.ID], chosen: [Boerse.ID], ebay: EbayConnect.State) -> [MarketStateRow] {
+        offered.map { id -> MarketStateRow in
+            let isChosen = chosen.contains(id)
+            let state: MarketStateRow.State
+            if !isChosen {
+                state = .notChosen
+            } else if id == .ebay {
+                switch ebay {
+                case .connected: state = .connected
+                case .disconnected: state = .connectable
+                case .notAvailable: state = .handOver
+                }
+            } else {
+                state = .handOver
+            }
+            return MarketStateRow(boerse: id, name: Boerse.find(id).name, chosen: isChosen, state: state)
+        }
+    }
+
+    /// Schalter „Hier verkaufe ich“: Börse an- oder abwählen und die Einrichtung speichern. Die letzte gewählte Börse
+    /// bleibt (wie „Fertig“ in der Einrichtung mindestens eine verlangt); dann ändert sich nichts.
+    @discardableResult
+    static func setChosen(_ id: Boerse.ID, _ on: Bool, defaults: UserDefaults = .standard,
+                          country: BoerseCountry = .current) -> Bool {
+        var setup = BoerseSetup.load(defaults: defaults, country: country)
+        guard setup.chosen.contains(id) != on else { return false }
+        setup.toggle(id)
+        guard setup.canFinish else { return false }
+        setup.save(defaults: defaults)
+        return true
+    }
+}
+
+/// WW-0277 (Video 10.12., E18): „Versandart“ als Unterpunkt von „Versand“ in „Börsen und Angaben“. Mit Versand gibt es
+/// zwei Arten: „Nur Versand“ oder „Versand oder Abholung“ (die Versandart des Profils, `Selling.shippingKey`).
+enum Video12Shipping {
+    static let modes: [ShippingChoice] = [.ship, .both]
+
+    /// Vorauswahl des Unterpunkts aus der gespeicherten Versandart; ohne „Nur Versand“ gilt „Versand oder Abholung“.
+    static func mode(from stored: ShippingChoice) -> ShippingChoice { stored == .ship ? .ship : .both }
+}
+
+/// WW-0277 (Video 10.12., Teil C, Punkte 8–14): vom Foto zum Inserat je Börse. Nur mit neuer Oberfläche (Werks-Ansicht der
+/// Testversion); App Store unverändert. Ablauf: Fotos eines Teils (Kamera des Kerns, bis `PhotoStack.maxScanPhotos`, bzw.
+/// die Fotos am Teil), darunter die Börsen aus dem Profil mit Häkchen (`BoerseSetup.chosen`, alle vorgewählt), Knopf
+/// „Angebot erstellen“: je Teil und angehakter Börse eine Anzeige je Börse (`BoerseDraft`, ausgefüllt aus
+/// `BoerseDrafts.proposal`, Felder genau nach `Boerse.fields`). Mehrere Teile laufen über „Fotos sortieren“ und „Alle der
+/// Reihe nach auswerten“; jede Auswertung geht über den normalen Ablauf des Kerns (Zustimmung, Grenzen, Zählung).
+/// Veröffentlichen: eBay nur über die vorhandene Verbindung und nur mit `BoerseSafety.connectingAvailable`; alle anderen
+/// Börsen bekommen das fertige Inserat übergeben (Fotos in Fotos, Text kopiert, App oder Webseite der Börse öffnet sich),
+/// abgeschickt wird dort. Keine Anmeldung mit Passwort, kein automatisches Einstellen, keine fremden Passwörter.
+enum Video12Offer {
+    /// Werks-Ansicht: neue Oberfläche an.
+    static var isOn: Bool { enabled(surfaceOn: NewSurface.isOn) }
+    static func enabled(surfaceOn: Bool) -> Bool { surfaceOn }
+
+    /// Zuletzt angehakte Börsen (für das nächste Teil wieder vorgewählt). Nur auf diesem iPhone.
+    static let checkedKey = "wiederwert.offer.checked"
+
+    /// Angehakte Börsen: die gespeicherten, soweit im Profil gewählt; sonst alle gewählten Börsen.
+    static func checked(chosen: [Boerse.ID], stored: String?) -> [Boerse.ID] {
+        let ids = (stored ?? "").split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) }.filter { chosen.contains($0) }
+        return BoerseSetup.ordered(ids.isEmpty ? chosen : ids)
+    }
+
+    static func raw(_ ids: [Boerse.ID]) -> String { BoerseSetup.ordered(ids).map(\.rawValue).joined(separator: ",") }
+
+    /// Häkchen einer Börse setzen oder wegnehmen (Reihenfolge wie `Boerse.all`).
+    static func toggled(_ ids: [Boerse.ID], _ id: Boerse.ID) -> [Boerse.ID] {
+        ids.contains(id) ? ids.filter { $0 != id } : BoerseSetup.ordered(ids + [id])
+    }
+
+    /// Je Teil × je angehakter Börse ein Inserat (2 Teile × 2 Börsen = 4).
+    static func matrix(items: [UUID], boersen: [Boerse.ID]) -> [BoardCell] {
+        let ordered = BoerseSetup.ordered(boersen)
+        return items.flatMap { item in ordered.map { BoardCell(itemID: item, boerse: $0) } }
+    }
+
+    /// „Angebot erstellen“ für ein Teil: je angehakter Börse eine Anzeige je Börse (Stand „vorbereitet“). Eine schon
+    /// vorhandene Anzeige bleibt mit ihren eigenen Werten und ihrem Stand. Gibt die Inserate dieses Teils zurück.
+    @discardableResult
+    static func create(on item: ClosetItem, boersen: [Boerse.ID], now: Date) -> [BoardCell] {
+        for id in BoerseSetup.ordered(boersen) where item.draft(on: id) == nil {
+            item.setDraft(BoerseDraft(), on: id, now: now)
+        }
+        return matrix(items: [item.id], boersen: boersen)
+    }
+
+    /// Alle Inserate je Börse (mit Anzeige je Börse), nicht verkauft und nicht gelöscht; Teile in gegebener Reihenfolge.
+    static func cells(items: [ClosetItem]) -> [BoardCell] {
+        items.filter { !$0.stage.isSold }.flatMap { item in
+            Boerse.ID.allCases.compactMap { id -> BoardCell? in
+                guard let listing = item.listing(on: id), listing.draft != nil,
+                      listing.status != .sold, listing.status != .removed else { return nil }
+                return BoardCell(itemID: item.id, boerse: id)
+            }
+        }
+    }
+
+    /// Noch zu veröffentlichen (Stand „vorbereitet“).
+    static func isOpen(_ status: BoerseListing.Status?) -> Bool { status == nil || status == .prepared }
+
+    /// Festpreis oder VB aus der Voreinstellung des Verkäufers (`BoerseSetup.negotiable`, je Börse `BoerseDefaults`).
+    static func priceKind(negotiable: Bool?) -> PriceKind? {
+        switch negotiable {
+        case true?: return .negotiable
+        case false?: return .fixed
+        case nil: return nil
+        }
+    }
+
+    /// Felder des Inserats für diese Börse: Vorschlag aus dem Teil und den festen Angaben der Börse, mit eigenen Werten.
+    static func steps(for item: ClosetItem, boerse id: Boerse.ID, showPrice: Bool) -> [BoerseStep] {
+        let boerse = Boerse.find(id)
+        let proposal = BoerseDrafts.proposal(for: item, boerse: boerse, setup: BoerseSetup.load(),
+                                             preferences: BoersePreferences.load(for: id), showPrice: showPrice,
+                                             confirmed: item.confirmedFacts)
+        return BoerseDrafts.applying(proposal, draft: item.draft(on: id), boerse: boerse)
+    }
+
+    /// Text für die Zwischenablage bei der Übergabe: Titel (wo Wiederwert ihn schreibt) und Beschreibung.
+    static func clipboardText(_ steps: [BoerseStep]) -> String {
+        [BoerseField.title, .description].compactMap { field in steps.first { $0.field == field }?.value }
+            .filter { !$0.isEmpty }.joined(separator: "\n\n")
+    }
+
+    /// Wie wird veröffentlicht? eBay direkt nur über die vorhandene Verbindung und nur, wenn Verbinden überhaupt
+    /// freigegeben ist; alles andere ist eine Übergabe an App oder Webseite der Börse.
+    enum Route: Equatable { case ebayDirect, handOver }
+
+    static func route(_ id: Boerse.ID, connectingAvailable: Bool = BoerseSafety.connectingAvailable,
+                      ebay: EbayConnect.State) -> Route {
+        guard id == .ebay, connectingAvailable else { return .handOver }
+        if case .connected = ebay { return .ebayDirect }
+        return .handOver
+    }
+
+    /// Stand eines Inserats in Worten.
+    static func stateKey(_ status: BoerseListing.Status?) -> String {
+        switch status {
+        case .prepared?, nil: return "ww277.offer.state.prepared"
+        case .handedOver?: return "ww277.offer.state.handedOver"
+        case .listed?: return "ww277.offer.state.listed"
+        case .sold?: return "ww277.offer.state.sold"
+        case .removed?: return "ww277.offer.state.removed"
+        }
+    }
+
+    /// Texte des Ablaufs (für Tests: alle in DE und EN vorhanden).
+    static let keys: [String] = [
+        "ww277.offer.title", "ww277.offer.lead", "ww277.offer.on", "ww277.offer.off", "ww277.offer.create",
+        "ww277.offer.createNext", "ww277.offer.created", "ww277.offer.list.title", "ww277.offer.list.lead",
+        "ww277.offer.fields", "ww277.offer.missing", "ww277.offer.correct", "ww277.offer.online", "ww277.offer.publish",
+        "ww277.offer.publish.note", "ww277.offer.open", "ww277.offer.state.prepared", "ww277.offer.state.handedOver",
+        "ww277.offer.state.listed", "ww277.offer.state.sold", "ww277.offer.state.removed", "ww277.publish.title",
+        "ww277.publish.progress", "ww277.publish.handOver", "ww277.publish.handOver.note", "ww277.publish.opened.app",
+        "ww277.publish.opened.web", "ww277.publish.opened.failed", "ww277.publish.ebay", "ww277.publish.next",
+        "ww277.publish.finish", "ww277.publish.done",
+    ]
+}

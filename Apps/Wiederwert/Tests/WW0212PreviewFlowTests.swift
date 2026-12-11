@@ -54,7 +54,11 @@ final class WW0212PreviewFlowTests: XCTestCase {
     func testKeinEmpfohlenerPreis() throws {
         let views = try read("Views/PreviewFlowViews.swift")
         XCTAssertTrue(views.contains("ads.price.yours"))
-        XCTAssertFalse(views.lowercased().contains("recommend"))
+        // WW-0270: Einzige erlaubte Stelle ist die Orientierungszeile hinter der Vorschau-Wahl „Empfehlung zeigen“
+        // (ab Werk aus: `PriceRecommendation.isOn` ist außerhalb der Vorschau-Seite immer false). Sonst nirgends.
+        let gated = "PriceRecommendation.orientationLine(of: item, recommend: PriceRecommendation.isOn)"
+        XCTAssertEqual(views.components(separatedBy: gated).count - 1, 2)
+        XCTAssertFalse(views.replacingOccurrences(of: gated, with: "").lowercased().contains("recommend"))
         for language in ["de", "en"] {
             let url = sources.deletingLastPathComponent().appendingPathComponent("Resources/\(language).lproj/Localizable.strings")
             guard let strings = try? String(contentsOf: url, encoding: .utf8) else { throw XCTSkip("Texte nicht lesbar") }

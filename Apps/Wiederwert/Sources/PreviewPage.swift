@@ -71,6 +71,30 @@ struct PreviewWatch: DynamicProperty {
     @AppStorage(PreviewFlag.after.rawValue) private var after = false
     @AppStorage(PreviewFlag.earnings.rawValue) private var earnings = false
     @AppStorage(ProfileOrder.defaultsKey) private var profileOrder = ""  // WW-0248
+    @AppStorage(EarningsRing.defaultsKey) private var earningsRing = ""  // WW-0268
+    @AppStorage(PhotoChangeReanalyze.defaultsKey) private var photoChange = ""  // WW-0269
+    @AppStorage(PriceRecommendation.defaultsKey) private var recommendation = ""  // WW-0270
+    // WW-0277: Schalter der Seite „Archiv“ (Video 10.12.).
+    @AppStorage(Video12Archive.Item.signatureCard.key) private var archiveSignature = false
+    @AppStorage(Video12Archive.Item.checkSections.key) private var archiveSections = false
+    @AppStorage(Video12Archive.Item.earningsTab.key) private var archiveEarnings = false
+    @AppStorage(Video12Archive.Item.setupOnce.key) private var archiveSetupOnce = false
+    @AppStorage(Video12Archive.Item.profileShipping.key) private var archiveShipping = false
+    // WW-0277 C12: weitere Schalter der Seite „Archiv“ (Teil-Blatt).
+    @AppStorage(Video12Archive.Item.replies.key) private var archiveReplies = false
+    @AppStorage(Video12Archive.Item.measures.key) private var archiveMeasures = false
+    @AppStorage(Video12Archive.Item.singleSteps.key) private var archiveSingleSteps = false
+    @AppStorage(Video12Archive.Item.nextUp.key) private var archiveNextUp = false
+    @AppStorage(Video12Archive.Item.boerseChoiceEnd.key) private var archiveChoiceEnd = false
+    @AppStorage(Video12Archive.Item.resultHandover.key) private var archiveResultHandover = false
 
-    var signature: String { [newFlow, ads, after, earnings].map { $0 ? "1" : "0" }.joined() + profileOrder }
+    var signature: String {
+        let flags: [Bool] = [newFlow, ads, after, earnings]
+        let archive: [Bool] = [archiveSignature, archiveSections, archiveEarnings, archiveSetupOnce, archiveShipping,
+                               archiveReplies, archiveMeasures, archiveSingleSteps, archiveNextUp, archiveChoiceEnd,
+                               archiveResultHandover]
+        let choices: [String] = [profileOrder, earningsRing, photoChange, recommendation]
+        let bits: (Bool) -> String = { $0 ? "1" : "0" }
+        return flags.map(bits).joined() + "|" + choices.joined(separator: "|") + "|" + archive.map(bits).joined()
+    }
 }

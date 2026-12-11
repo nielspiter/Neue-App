@@ -23,7 +23,9 @@ final class WW0226PhotoSequenceTests: XCTestCase {
               let assist = try? String(contentsOf: app.appendingPathComponent("Sources/Views/BoerseAssistantView.swift"), encoding: .utf8)
         else { throw XCTSkip("Quelltext nicht lesbar") }
         XCTAssertTrue(root.contains("presetImages: scanPreset"), "weiter über den normalen Ablauf")
-        XCTAssertTrue(root.contains("onAnalyzeAll: NewFlow.isOn ? { startSequence() } : nil"), "nur im neuen Ablauf")
+        // WW-0277 (Video 10.12., C10): auch in der Werks-Ansicht (neue Oberfläche), weiter nur über den Ablauf des Kerns.
+        XCTAssertTrue(root.contains("onAnalyzeAll: NewFlow.isOn || Video12Offer.isOn ? { startSequence() } : nil"),
+                      "im neuen Ablauf und in der Werks-Ansicht")
         XCTAssertTrue(root.contains("if FairCap.start(core) == .allowed {"), "Grenze gilt je Sache")
         XCTAssertTrue(assist.contains("Button(T(\"assist.photosSwapped\")) { recordPhotosSwapped() }"))
         for key in ["photoStack.all", "photoStack.all.confirm", "photoStack.all.note", "photoStack.all.start",

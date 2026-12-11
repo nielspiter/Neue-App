@@ -57,7 +57,11 @@ struct SignatureSettingRow: View {
             Text(T("signature.profile")).textRole(.body)
             TextField(T("signature.placeholder"), text: Binding(get: { draft ?? stored },
                                                                   set: { draft = ListingSignature.typing($0) }), axis: .vertical)
+                // WW-0271 (Bedienhilfen-Prüfung „Hit area is too small“, `SwiftUI.VerticalTextView` im Profil, hell und
+                // dunkel): Einzeilig war das Feld in der Zusatz-Schrift nur etwa 16 hoch. Die Tippfläche wird mindestens 44
+                // hoch, das Feld bleibt optisch einzeilig (höchstens drei Zeilen wie bisher; Prüfung: kein Dauer-Dreizeiler).
                 .lineLimit(1...3)
+                .padding(.vertical, 14)  // Tippfläche des Felds selbst (nicht nur ein Rahmen darum) etwa 44 hoch
                 .textRole(.note)
                 .focused($focused)
                 .onChange(of: focused) { _, isFocused in

@@ -174,7 +174,8 @@ struct SellPlanView: View {
             if SaleHonest.isGiveaway(soldPrice: item.soldPrice, on: PreviewFlag.after.isOn) { return T("plan.header.given") }
             return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
         }
-        if showPrice, let entry = Selling.stackPrice(of: item) {
+        // WW-0267: im neuen Ablauf der eigene Preis auch ohne Preis-Orientierung (wie Übersicht und Zeile).
+        if showPrice || NewFlow.isOn, let entry = Selling.stackPrice(of: item) {
             // „Inseriert“ steht erst da, wenn der Verkäufer das Inserat als online bestätigt hat.
             return T(item.stage >= .listed ? "plan.header.asking" : "plan.header.priced", Money.format(entry.price, currency: currency), marketName)
         }
@@ -355,6 +356,7 @@ struct SellPlanView: View {
 
     private func waitingStep(_ analysis: ResaleAnalysis) -> some View {
         let days = item.listedAt.map { Calendar.current.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0
+        // WW-0274 (Nr. 38, ab Werk): Die Tageszahl ist eine Schätzung der Auswertung, keine Marktzahl; die Texte sagen das.
         let expected = analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
         let suggestion = Selling.priceDropSuggestion(askingPrice: item.askingPrice, floor: estimate.low)

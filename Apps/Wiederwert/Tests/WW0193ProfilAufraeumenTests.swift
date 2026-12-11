@@ -42,6 +42,8 @@ final class WW0193ProfilAufraeumenTests: XCTestCase {
         let redo = try XCTUnwrap(profile.range(of: "T(\"profile.redo\")"))
         let debug = try XCTUnwrap(profile.range(of: "#if DEBUG", options: .backwards, range: profile.startIndex..<redo.lowerBound))
         XCTAssertNil(profile[debug.upperBound..<redo.lowerBound].range(of: "#endif"), "„Begrüßung neu starten“ nur in Test-Bauten")
-        XCTAssertTrue(stack.contains("T(\"brand.name\")"))
+        // WW-0277 (Video 10.12., A1): Der Name kommt aus einer Stelle (`AppName.display` liest `brand.name`).
+        XCTAssertTrue(stack.contains(".navigationTitle(newSurface ? AppName.display : T(\"stack.title\"))"))
+        XCTAssertEqual(AppName.display, "Wiederwert")
     }
 }

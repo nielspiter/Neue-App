@@ -145,7 +145,8 @@ final class WW0261EarningsTests: XCTestCase {
         XCTAssertTrue(earnings.contains("let earningsOn = PreviewFlag.earnings.isOn"))
         XCTAssertTrue(earnings.contains("let pageCurrency: EarningsOne.Currency? = earningsOn ? EarningsOne.currency(of: items) : nil"))
         XCTAssertTrue(earnings.contains("let ledger: EarningsLedger? = earningsOn && summary.soldCount > 0 ? EarningsLedger.make(items) : nil"))
-        XCTAssertTrue(earnings.contains("let ledgerOnTop = earningsOn && !hasGoal && ledger != nil"), "O-2 nur ohne Ziel")
+        XCTAssertTrue(earnings.contains("let ledgerOnTop = earningsOn && EarningsRing.ledgerOnTop(showsRing: showsRing, choice: ringChoice) && ledger != nil"),
+                      "O-2 nur ohne Ziel (WW-0268: ab Werk gleich `!hasGoal`)")
         XCTAssertTrue(earnings.contains("if let average = ledger?.averagePerItem {"), "ein Durchschnitt")
         XCTAssertTrue(earnings.contains("EarningsOne.listingValue(of: items)"), "Stückzahl")
         XCTAssertTrue(earnings.contains("if earningsOn, !EarningsOne.sellable(items).isEmpty {"), "Verkauf eintragen")
@@ -166,7 +167,8 @@ final class WW0261EarningsTests: XCTestCase {
         XCTAssertTrue(stack.contains("onSold: PreviewFlag.earnings.isOn ? onEarnings : nil"))
         let root = try source("Sources/Views/RootView.swift")
         XCTAssertTrue(root.contains("ShellTab(id: \"earnings\""))
-        XCTAssertTrue(root.contains("onEarnings: PreviewFlag.earnings.isOn ? { tab = \"earnings\" } : nil"))
+        // WW-0277 (Video 10.12., D15): nur, solange es den Reiter „Einnahmen“ gibt (Archiv).
+        XCTAssertTrue(root.contains("onEarnings: PreviewFlag.earnings.isOn && showsEarningsTab ? { tab = \"earnings\" } : nil"))
         let plan = try source("Sources/Views/SellPlanView.swift")
         XCTAssertTrue(plan.contains("if PreviewFlag.earnings.isOn {\n                if SoldElsewhere.openCount(of: item) > 0 { removeElsewhereCard }"),
                       "offene Löschbitten nach „verschickt“")

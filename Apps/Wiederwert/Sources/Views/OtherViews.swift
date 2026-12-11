@@ -37,6 +37,10 @@ struct EarningsView: View {
     /// 100 € an („Noch 100 € bis zu deinem Ziel“), auch nach „kein Ziel“ im Fragebogen.
     private var hasGoal: Bool { goalStored > 0 }
     private var goal: Double { goalStored }
+    /// WW-0268 (Vorschau, nur Test-Fassungen): wie jetzt (`nil`), kein Ring oder Monatsvergleich statt Ring.
+    private var ringChoice: EarningsRing? { EarningsRing.current() }
+    /// Ring und Ziel-Satz: ab Werk genau mit gespeichertem Ziel (`hasGoal`, WW-0256).
+    private var showsRing: Bool { EarningsRing.showsRing(hasGoal: hasGoal, choice: ringChoice) }
     /// Zeile unter der Zahl: wie viel noch bis zum Ziel (neue Oberfläche: diesen Monat).
     /// WW-0261 (Q3): mit `PreviewFlag.earnings` dieselbe Rundung und Währung wie der Rest der Seite; ohne wie bisher.
     private var goalLine: String {
@@ -49,6 +53,12 @@ struct EarningsView: View {
         }
         return earned >= goal ? T("earn.goal.done", money(goal))
             : T("earn.goal.left", money(goal - earned), money(goal))
+    }
+
+    /// WW-0268: Zeilen des Monatsvergleichs. In der neuen Oberfläche zeigt die große Zahl schon diesen Monat.
+    private func monthCompareLines(currency: EarningsOne.Currency?) -> [String] {
+        MonthComparison.make(items: items, now: .now)
+            .lines(includeThis: !NewSurface.isOn) { EarningsOne.money($0, currency: currency) }
     }
 
     /// DA-Z2-0017: In der neuen Oberfläche zählt für Ring und Ziel nur der laufende Kalendermonat.
@@ -74,14 +84,15 @@ struct EarningsView: View {
                     let ledger: EarningsLedger? = earningsOn && summary.soldCount > 0 ? EarningsLedger.make(items) : nil
                     // WW-0262 (O-2): Ohne gespeichertes Ziel gibt es keinen Ring; die Rechnung steht oben an seiner Stelle,
                     // statt einer zweiten Summe („diesen Monat“ steht in der Karte „Einnahmen im Zeitraum“).
-                    let ledgerOnTop = earningsOn && !hasGoal && ledger != nil
+                    // WW-0268: ab Werk genau „ohne Ziel“ (`!hasGoal`); der Monatsvergleich behält die Karte.
+                    let ledgerOnTop = earningsOn && EarningsRing.ledgerOnTop(showsRing: showsRing, choice: ringChoice) && ledger != nil
                     if ledgerOnTop, let ledger, let pageCurrency {
                         EarningsLedgerCard(ledger: ledger, currency: pageCurrency.code)
                     }
                     if !ledgerOnTop {
                     PlanCard(padding: 16) {
                         LargeTypeRow(spacing: 16) {  // WW-0154: bei größter Schrift Ring über der Zahl
-                            if hasGoal {
+                            if showsRing {
                                 ZStack {
                                     ProgressRing(progress: ringEarned / goal, lineWidth: 12)
                                     Text((min(ringEarned / goal, 1)).formatted(.percent.precision(.fractionLength(0))))
@@ -110,10 +121,18 @@ struct EarningsView: View {
                                 }
                                 // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).
                                 .foregroundStyle(.primary)
-                                if hasGoal {
+                                if showsRing {
                                     Text(goalLine)
                                         .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                         .fixedSize(horizontal: false, vertical: true)
+                                }
+                                // WW-0268: Monatsvergleich an Stelle des Rings (kurze Zeilen, aus denselben Verkäufen).
+                                if ringChoice == .monthCompare {
+                                    ForEach(monthCompareLines(currency: pageCurrency), id: \.self) { line in
+                                        Text(line)
+                                            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
                         }
@@ -346,7 +365,8 @@ struct ProfileScreen: View {
             // WW-0248: Reihenfolge der Blöcke zur Wahl in der Vorschau; ab Werk (nil) wie bisher.
             CoreSettingsView(appSectionFirst: true, layout: ProfileOrder.current()?.layout, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).
-                if NewFlow.isOn { BoersenProfileSection() }
+                // WW-0277 (Video 10.12., E16): sonst in der neuen Oberfläche ganz oben jede Börse mit Zustand und Schalter.
+                if NewFlow.isOn { BoersenProfileSection() } else if NewSurface.isOn { MarketStateSection() }
                 // WW-0250: kurze Erklärung der fünf Schritte (nur Titel in der Zeile, Lehre Lauf 48440780300).
                 if NewFlow.isOn {
                     Section {
@@ -356,12 +376,17 @@ struct ProfileScreen: View {
                 }
                 // WW-0211: Vorschau neuer Teile, nur in Test-Fassungen und nur mit der Konstante im Quelltext.
                 if PreviewPage.isAvailable { PreviewPageSection() }
+                // WW-0277 (Video 10.12.): „Archiv“ – was aus der Werks-Ansicht genommen wurde, einzeln zurückholen.
+                if PreviewPage.isAvailable, NewSurface.isOn { ArchivePageSection() }
                 Section {
                     // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
                     Toggle(isOn: $showPrice) {
                         ProfileToggleLabel(title: T("profile.showPrice"), note: T("profile.showPrice.note"))
                     }
                     .profileRow()
+                    // WW-0277 (Video 10.12., E18): in der neuen Oberfläche Unterpunkt von „Versand“ in „Börsen und Angaben“
+                    // (`BoerseSetupView`); die eigene Zeile hier liegt im Archiv.
+                    if !Video12Archive.hides(.profileShipping) {
                     Picker(T("profile.shipping"), selection: $shippingRaw) {
                         ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
                     }
@@ -370,6 +395,7 @@ struct ProfileScreen: View {
                     // und der Wert bricht bei großer Schrift um.
                     .pickerStyle(.navigationLink)
                     .profileRow()
+                    }
                     if NewSurface.isOn {
                         // WW-0070: Börsen, PLZ, Versand und VB aus der einmaligen Einrichtung ändern.
                         // WW-0251: Im neuen Ablauf steht dieser Weg in „Deine Börsen“ (ein Eintrag statt zwei).

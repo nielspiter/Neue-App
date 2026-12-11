@@ -253,6 +253,8 @@ final class StackDerivedCache {
 
     private var entries: [UUID: Entry] = [:]
     private var language = Locale.preferredLanguages.first ?? ""
+    /// WW-0267: Die Preiszeile hängt im neuen Ablauf auch an `NewFlow` (eigene Preise immer); Umschalten rechnet neu.
+    private var flowOn = NewFlow.isOn
     private var lastSignature: Int?
     private var csvSignature: Int?
     private var csvText = ""
@@ -274,6 +276,12 @@ final class StackDerivedCache {
         if currentLanguage != language {
             // Sprache gewechselt: alle gemerkten Texte sind veraltet.
             language = currentLanguage
+            entries.removeAll()
+            lastSignature = nil
+        }
+        let currentFlow = NewFlow.isOn
+        if currentFlow != flowOn {
+            flowOn = currentFlow
             entries.removeAll()
             lastSignature = nil
         }

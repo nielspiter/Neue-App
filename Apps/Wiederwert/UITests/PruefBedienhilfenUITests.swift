@@ -42,6 +42,10 @@ final class PruefBedienhilfenUITests: XCTestCase {
     /// dieser Texte hat eine Zeilengrenze oder einen Zuschnitt, alle nutzen Systemschrift und dürfen in die Höhe wachsen;
     /// gemeldet werden sie in allen Aussehen, auch einzeilig mit 20 pt Höhe. Sie gelten als Prüf-Irrtum, bis ein Gerät
     /// etwas anderes zeigt. Jede neue freie Meldung lässt den Test scheitern.
+    /// WW-0271 (Lauf log256): Die gemeldeten Höhen sind genau die natürlichen Zeilenhöhen (z. B. 20 = eine Zeile, 42 = zwei
+    /// Zeilen Grundschrift, 81 = zwei Zeilen Titel). Ausnahmen: „Klassischer Aran-Pullover“ ist wirklich auf 6 Zeilen
+    /// gekürzt (gewollt, mit „Mehr zeigen“); „Teil fotografieren“ bei größter Schrift brach mitten im Wort (behoben mit
+    /// `WholeWordLabel`, der Eintrag bleibt für hell und dunkel).
     static let knownClipped: [String] = [
         "Fotografiere ein Teil, Wiederwert schreibt", "Teil fotografieren", "Lindholm Strick", "Klassischer Aran-Pullover",
         "Bei Kleinanzeigen einstellen", "Der erste Tipper legt", "Den Titel schlägt die App", "Preis kopieren und",
@@ -138,21 +142,28 @@ final class PruefBedienhilfenUITests: XCTestCase {
     private func auditMainScreens(_ look: Look) throws {
         launch(look)
         try audit("Stapel-leer", look)
-        // Erstes Teil bis zum Ergebnis.
-        try tap("Teil fotografieren")
+        // Erstes Teil bis zum Ergebnis. WW-0277: über den festen Namen von „Angebot einstellen +“.
+        try tapCreateListing()
         try tap("Einverstanden")
         try audit("Kamera", look)
         try tap("Foto aufnehmen")
-        XCTAssertTrue(button(startingWith: "Inserat weitergeben").waitForExistence(timeout: 30), "kein Ergebnis")
+        // WW-0277: Ergebnis an „Angebot erstellen“ (`createOffers`) erkennen; „Inserat weitergeben“ liegt ab Werk im Archiv.
+        XCTAssertTrue(app.buttons["createOffers"].firstMatch.waitForExistence(timeout: 30), "kein Ergebnis")
         try audit("Ergebnis", look)
-        // Über die Karte in die Einstell-Hilfe einer Börse.
-        try tap("Inserat weitergeben")
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Kleinanzeigen", "offen")).firstMatch
-        if row.waitForExistence(timeout: 10) {
-            var swipes = 0
-            while !row.isHittable && swipes < 8 { app.swipeUp(); swipes += 1 }
-            row.tap()
-            if app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10) { try audit("Einstell-Hilfe", look) }
+        // WW-0277: statt der Einstell-Hilfe (ab Werk auf diesem Weg nicht mehr erreichbar, Archiv `resultHandover`) das Blatt
+        // „Veröffentlichen“: „Angebot erstellen“ → „Veröffentlichen“ → Blatt mit „An Kleinanzeigen übergeben“.
+        let create = app.buttons["createOffers"].firstMatch
+        XCTAssertTrue(reveal(create), "„Angebot erstellen“ (createOffers) nicht erreichbar")
+        if create.exists {
+            create.tap()
+            let publish = app.buttons["publishOffers"].firstMatch
+            XCTAssertTrue(reveal(publish), "„Veröffentlichen“ (publishOffers) nicht erreichbar")
+            if publish.exists {
+                publish.tap()
+                let handOver = app.buttons["handOver.kleinanzeigen"].firstMatch
+                XCTAssertTrue(reveal(handOver), "Blatt „Veröffentlichen“ ohne „An Kleinanzeigen übergeben“")
+                if handOver.exists { try audit("Veröffentlichen", look) }
+            }
         }
         // Profil.
         app.terminate()
@@ -312,24 +323,26 @@ final class PruefBedienhilfenUITests: XCTestCase {
 
     func testBeendenWaehrendDerAuswertung() throws {
         launch(.hell)
-        try tap("Teil fotografieren")
+        try tapCreateListing()
         try tap("Einverstanden")
         try tap("Foto aufnehmen")
         // Das Beispiel-Ergebnis braucht rund 2,6 s; jetzt mitten in der Auswertung beenden.
         app.terminate()
         launch(.hell, reset: false)
-        let back = button(startingWith: "Teil fotografieren").waitForExistence(timeout: 20)
+        let back = app.buttons["createListing"].firstMatch.waitForExistence(timeout: 20)
             || button(startingWith: "Nächstes Teil fotografieren").exists || button(startingWith: "Fotografieren").exists
         XCTAssertTrue(back, "Nach dem Beenden nicht sauber im Stapel. \(app.buttons.allElementsBoundByIndex.prefix(20).map(\.label))")
-        XCTAssertFalse(button(startingWith: "Inserat weitergeben").exists, "kein halbes Ergebnis offen")
+        XCTAssertFalse(app.buttons["createOffers"].firstMatch.exists, "kein halbes Ergebnis offen")
         // Und es geht normal weiter: neues Foto bis zum Ergebnis.
         var path: [String] = []
-        for label in ["Teil fotografieren", "Fotografieren", "Foto aufnehmen"] {
+        let create = app.buttons["createListing"].firstMatch
+        if create.waitForExistence(timeout: 5) { create.tap(); path.append("createListing") }
+        for label in ["Fotografieren", "Foto aufnehmen"] {
             let b = button(startingWith: label)
             if b.waitForExistence(timeout: 5), b.isHittable { b.tap(); path.append(label) }
-            if button(startingWith: "Inserat weitergeben").exists { break }
+            if app.buttons["createOffers"].firstMatch.exists { break }
         }
-        XCTAssertTrue(button(startingWith: "Inserat weitergeben").waitForExistence(timeout: 30), "nach Neustart kein Ergebnis: \(path)")
+        XCTAssertTrue(app.buttons["createOffers"].firstMatch.waitForExistence(timeout: 30), "nach Neustart kein Ergebnis: \(path)")
         Self.lines.append("Beenden während der Auswertung: Neustart sauber, danach Ergebnis über \(path.joined(separator: " → "))")
     }
 
@@ -337,6 +350,30 @@ final class PruefBedienhilfenUITests: XCTestCase {
 
     private func button(startingWith prefix: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+
+    /// WW-0277: „Angebot einstellen +“ über seinen festen Namen (`createListing`), nicht über den sichtbaren Text.
+    private func tapCreateListing() throws {
+        let b = app.buttons["createListing"].firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 15), "„Angebot einstellen +“ (createListing) fehlt")
+        b.tap()
+    }
+
+    /// WW-0277: Wischt nach oben, bis das Element da ist und seine Mitte im Fenster liegt (Ergebnisseite und Liste im Blatt
+    /// legen weiter unten Liegendes erst beim Scrollen an). Nur `waitForExistence` und `snapshot()`, kein `isHittable`.
+    private func reveal(_ element: XCUIElement, swipes: Int = 8) -> Bool {
+        func inWindow() -> Bool {
+            guard let frame = (try? element.snapshot())?.frame, frame.minX.isFinite, frame.minY.isFinite, !frame.isEmpty else {
+                return false
+            }
+            let window = (try? app.windows.firstMatch.snapshot())?.frame ?? .zero
+            return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
+        }
+        for _ in 0..<swipes {
+            if element.waitForExistence(timeout: 2), inWindow() { return true }
+            app.swipeUp()
+        }
+        return element.waitForExistence(timeout: 2) && inWindow()
     }
 
     private func tap(_ prefix: String) throws {

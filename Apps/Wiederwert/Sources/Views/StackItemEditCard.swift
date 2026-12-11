@@ -89,14 +89,17 @@ struct StackItemEditCard: View {
                 Text(T("stackitem.qty.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("stackitem.dims.title")).font(theme.font(.body, weight: .semibold))
-            LargeTypeRow {  // WW-0154
-                dimField("stackitem.dims.length", text: $lengthText)
-                dimField("stackitem.dims.width", text: $widthText)
-                dimField("stackitem.dims.height", text: $heightText)
+            // WW-0277 (Video 10.12., C12): Maße-Felder in der neuen Oberfläche im Archiv (`measures`); eingetragene Maße bleiben.
+            if !Video12Archive.hides(.measures) {
+                Text(T("stackitem.dims.title")).font(theme.font(.body, weight: .semibold))
+                LargeTypeRow {  // WW-0154
+                    dimField("stackitem.dims.length", text: $lengthText)
+                    dimField("stackitem.dims.width", text: $widthText)
+                    dimField("stackitem.dims.height", text: $heightText)
+                }
+                Text(T("stackitem.dims.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("stackitem.dims.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

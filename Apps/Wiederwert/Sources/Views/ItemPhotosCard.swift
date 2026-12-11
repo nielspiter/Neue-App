@@ -13,6 +13,8 @@ struct ItemPhotosCard: View {
     @State private var loading = false
     /// WW-0106: Hinweis, wenn Fotos nicht geladen werden konnten.
     @State private var failedNotice: QuietNotice?
+    /// WW-0269 (Vorschau „Nach Fotowechsel“): Sache, deren Fotos hier gerade hinzugefügt oder entfernt wurden.
+    @State private var photosChangedFor: UUID?
 
     private var photos: [Data] { item.scanPhotos.isEmpty ? (item.handoverPhoto.map { [$0] } ?? []) : item.scanPhotos }
 
@@ -51,6 +53,16 @@ struct ItemPhotosCard: View {
                 if let failedNotice {
                     QuietNoticeCard(notice: failedNotice, surfaced: true) { _ in self.failedNotice = nil }
                 }
+                // WW-0269: Hinweis nach dem Fotowechsel (nur Vorschau). Ehrlich: Neu auswerten geht hier nicht.
+                if photosChangedFor == item.id, PhotoChangeReanalyze.isOn {
+                    Label {
+                        Text(T("photos.changed.again")).fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                    }
+                    .textRole(.note)
+                    .accessibilityElement(children: .combine)
+                }
                 Text(T("photos.note")).textRole(.note).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -68,6 +80,7 @@ struct ItemPhotosCard: View {
                     }
                 }
                 update(ItemPhotos.adding(ItemPhotos.stored(from: images), to: item.scanPhotos, handover: item.handoverPhoto))
+                if !images.isEmpty { photosChangedFor = item.id }
                 failedNotice = QuietNotice.photosFailed(ItemPhotos.failedCount(requested: new.count, loaded: images.count))
                 picked = []
                 loading = false
@@ -81,7 +94,10 @@ struct ItemPhotosCard: View {
             Button(T("photos.toFront")) { update(ItemPhotos.toFront(index, in: photos)) }
         }
         if photos.count > 1 {
-            Button(T("photos.remove"), role: .destructive) { update(ItemPhotos.removing(at: index, from: photos)) }
+            Button(T("photos.remove"), role: .destructive) {
+                update(ItemPhotos.removing(at: index, from: photos))
+                photosChangedFor = item.id
+            }
         }
     }
 

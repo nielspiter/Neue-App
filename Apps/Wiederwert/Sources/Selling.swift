@@ -1687,8 +1687,10 @@ struct StackSection: Identifiable {
     /// „In Wiederwert fertig, bei der Plattform ergänzen“.
     var atPlatform: Bool
     var items: [ClosetItem]
+    /// WW-0277 (Video 10.12.): eigener Titel (z. B. „Angebot prüfen und einstellen“, `Video12Overview.merged`); `nil` = wie bisher.
+    var titleKey: String? = nil
     var id: Int { status.rawValue * 2 + (atPlatform ? 0 : 1) }
-    var title: String { atPlatform ? T("stack.section.atPlatform") : status.title }
+    var title: String { titleKey.map { T($0) } ?? (atPlatform ? T("stack.section.atPlatform") : status.title) }
 }
 
 /// WW-0201: Zeile „Versand mit <Dienst>“ aus den festen Angaben je Börse (WW-0195). Nur bei Versand (nicht bei „nur

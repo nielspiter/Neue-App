@@ -106,3 +106,34 @@ extension View {
         modifier(LargeTypeLineLimit(lines: lines, minimumScale: minimumScale, surfaceOn: surfaceOn))
     }
 }
+
+/// WW-0271 (Bedienhilfen-Prüfung, „Teil fotografieren“ im leeren Stapel bei größter Schrift): Knopf-Etikett mit Symbol.
+/// Passt es in eine Zeile, bleibt es ein gewöhnliches `Label` (Aussehen wie bisher). Sonst steht jedes Wort in einer
+/// eigenen Zeile ohne Symbol; ein einzelnes Wort, das breiter ist als der Knopf, wird nur so weit verkleinert, dass es ganz
+/// passt, statt mitten im Wort umzubrechen. VoiceOver liest den ganzen Titel.
+struct WholeWordLabel: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Label(title, systemImage: systemImage)
+            VStack(spacing: 0) {
+                ForEach(Array(LargeType.words(title).enumerated()), id: \.offset) { _, word in
+                    Text(word)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(title)
+        }
+    }
+}
+
+extension LargeType {
+    /// WW-0271: Wörter eines Knopf-Titels für `WholeWordLabel` (Leerzeichen trennen, leere Teile entfallen).
+    static func words(_ title: String) -> [String] {
+        title.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+    }
+}

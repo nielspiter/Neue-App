@@ -41,6 +41,10 @@ enum StartNumbers {
         }
     }
 
+    /// WW-0267 (Soll-Video A3: Übersicht mit Zahlen und Werten): Im neuen Ablauf zeigen die Kacheln ihre Werte auch ohne
+    /// Preis-Orientierung. Die Werte sind eigene Angaben (bestätigter Preis × Stück, Erlös), keine Schätzung.
+    static func valuesOn(showPrice: Bool, newFlow: Bool = NewFlow.isOn) -> Bool { showPrice || newFlow }
+
     static func key(_ step: FlowStep) -> String {
         switch step {
         case .photos: return "photos"

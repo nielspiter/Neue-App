@@ -95,3 +95,5 @@ schemes:
     test:
       targets:
         - WiederwertUITests
+
+# Sammellauf 11.12.2026 (Wegwerf-Eintrag nur für den Prüflauf, wird nicht eingemischt)
