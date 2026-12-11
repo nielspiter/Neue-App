@@ -87,7 +87,7 @@ final class Z2Gp0355bDishValuesTests: XCTestCase {
         let ingredients = try load("Resources/Ingredients.json", as: IngredientFile.self)
         let basicFdc = Dictionary(basics.foods.map { ($0.id, $0.fdcId) }, uniquingKeysWith: { first, _ in first })
         let ingredientFdc = Dictionary(ingredients.ingredients.map { ($0.id, $0.fdcId) }, uniquingKeysWith: { first, _ in first })
-        let plan: [PlanDish] = PlanDish.all + PlanDish.leanMore
+        let plan: [PlanDish] = PlanDish.all  // enthält `leanMore` schon (WeekPlan.swift: `] + leanMore`)
         XCTAssertEqual(plan.count, 108)
         let included = Set(dishes.dishes.map(\.id))
         let omitted = Set(dishes.omitted.map(\.id))
