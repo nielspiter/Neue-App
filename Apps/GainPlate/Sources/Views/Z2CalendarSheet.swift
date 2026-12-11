@@ -74,6 +74,15 @@ struct Z2CalendarPanel: View {
             case .year: inline ? AnyView(numberedYearView) : AnyView(yearView)
             }
         }
+        // GP-0355 (Video 10.12., B7): Monate (bzw. Woche, Jahr) auch per Wischen blättern. Nur eine deutlich waagrechte
+        // Bewegung zählt (`Z2TodayCalendar.swipeStep`), damit die Seite senkrecht weiter scrollt; Tippen bleibt frei.
+        .contentShape(Rectangle())
+        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+            let step: Int = Z2TodayCalendar.swipeStep(dx: value.translation.width, dy: value.translation.height)
+            if step != 0 { move(step) }
+        })
+        .accessibilityAction(named: Text(T(zoom == .month ? "gp355.calendar.prevMonth" : "gp181.prev"))) { move(-1) }
+        .accessibilityAction(named: Text(T(zoom == .month ? "gp355.calendar.nextMonth" : "gp181.next"))) { move(1) }
     }
 
     private var title: String {
@@ -87,12 +96,22 @@ struct Z2CalendarPanel: View {
         }
     }
 
+    /// GP-0355 (Video 10.12., B7, Fehler „im aufgeklappten Kalender ließ sich nichts antippen und nicht blättern“):
+    /// Ursache: Auf „Heute“ steht dieser Kalender in einer Zeile der Liste (`List`). Die beiden Pfeile hatten die
+    /// Standard-Knopfform; dann macht SwiftUI die ganze Listenzeile zu einer einzigen Tippfläche und löst bei einem Tipp
+    /// die Standard-Knöpfe der Zeile gemeinsam aus („Zurück“ und „Weiter“ heben sich auf), statt den getroffenen Knopf.
+    /// Wischen gab es im offenen Kalender gar nicht. Behoben: jeder Knopf hier hat die Form `.borderless` (Tage `.plain`)
+    /// mit eigener 44-pt-Fläche, dazu Wischen (oben) und deutliche Pfeile.
     private var navigationRow: some View {
         HStack(spacing: style.spacing.s) {
             Button { move(-1) } label: {
-                Image(systemName: inline ? "arrowtriangle.left.fill" : "chevron.left").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.left")
+                    .font(.headline)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .accessibilityLabel(T("gp181.prev"))
+            .buttonStyle(.borderless)
+            .accessibilityLabel(T(zoom == .month ? "gp355.calendar.prevMonth" : "gp181.prev"))
             Spacer(minLength: 0)
             // GP-0313: ohne Jahresansicht ist die Überschrift kein (toter) Knopf, sondern eine Überschrift.
             if inline, zoom != .week, Z2CalendarZoom.yearOn() || zoom == .year {
@@ -115,10 +134,14 @@ struct Z2CalendarPanel: View {
             }
             Spacer(minLength: 0)
             Button { move(1) } label: {
-                Image(systemName: inline ? "arrowtriangle.right.fill" : "chevron.right").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.right")
+                    .font(.headline)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.borderless)
             .disabled(!Z2CalendarZoom.canGoForward(anchor, zoom: zoom, today: .now, calendar: cal))
-            .accessibilityLabel(T("gp181.next"))
+            .accessibilityLabel(T(zoom == .month ? "gp355.calendar.nextMonth" : "gp181.next"))
         }
         .foregroundColor(style.primaryText.color)
     }

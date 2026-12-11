@@ -70,7 +70,7 @@ struct WatchComplicationView: View {
             case .accessoryInline: Text(WW("prot4.complication.neutral"))
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
-                    Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
+                    Label("Kalorama", systemImage: "fork.knife").font(.caption2.weight(.semibold))
                     Text(WW("prot4.complication.neutral")).font(.footnote)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,7 +86,7 @@ struct WatchComplicationView: View {
                 Text(WW("complication.inline", WatchFormat.eatenShort(day), day.energyUnit))
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
-                    Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
+                    Label("Kalorama", systemImage: "fork.knife").font(.caption2.weight(.semibold))
                     Text(WatchFormat.eaten(day) + " " + day.energyUnit).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
                     Text(WW("complication.protein", WatchFormat.protein(day))).font(.caption2).lineLimit(1)
                 }
@@ -100,7 +100,7 @@ struct WatchComplicationView: View {
             }
         } else {
             switch family {
-            case .accessoryInline: Text((Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "GainPlate")
+            case .accessoryInline: Text((Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Kalorama")
             default:
                 ZStack {
                     AccessoryWidgetBackground()

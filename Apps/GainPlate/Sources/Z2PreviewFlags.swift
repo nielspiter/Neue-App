@@ -48,13 +48,14 @@ enum Z2PreviewFlags {
     /// GP-0329: Mahlzeiten in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2 („Was passt in den Rest“, Satz B:
     /// großes Band „Heute noch offen“ oben, Balken je Mahlzeit). Ein früher gesetzter Schalter zählt als Platz 1.
     enum MealsVariant: String, CaseIterable {
-        case standard, rank1, rank2
+        case standard, rank1, rank2, rank3
 
         var titleKey: String {
             switch self {
             case .standard: return "gp318.look.current"
             case .rank1: return "gp329.meals.rank1"
             case .rank2: return "gp329.meals.rank2"
+            case .rank3: return "gp335.meals.rank3"
             }
         }
     }
@@ -105,9 +106,74 @@ enum Z2PreviewFlags {
     }
     static func weightStrip(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weightStripKey) }
 
+    /// GP-0338 (Paket 7 „Ringe teils durch Balken ersetzen“): kleine Nährwert-Ringe (Heute, Lebensmittel-Detail) als
+    /// Balken; die Wochenleiste zeigt dann Balken, wenn dort „Bisher“ gewählt ist.
+    static let fewerRingsKey = "gp.preview.fewerRings"
+    static func fewerRings(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: fewerRingsKey) }
+
+    /// Wochenleiste mit „weniger Ringe“: „Bisher“ wird zu Balken, eine ausdrücklich gewählte Form bleibt.
+    static func effectiveWeekStyle(_ style: WeekStyle, fewerRings: Bool) -> WeekStyle {
+        style == .standard && fewerRings ? .bars : style
+    }
+
+    /// GP-0339 (Befund „zu nah am bekannten Vorbild“): eigener Ergebnis-Kopf für Foto-Ergebnis, Such-Detail und Strichcode
+    /// (Zahl links, Spanne als Band, Nährwerte als ein geteilter Balken, Gesundheitswert als Satzzeile).
+    static let resultHeadKey = "gp.preview.resultHead"
+    static func resultHead(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: resultHeadKey) }
+
+    /// GP-0340 (Befund „zu nah am bekannten Vorbild“): Eintragen-Blatt mit Foto als großem Hauptknopf, darunter drei Zeilen
+    /// mit kurzer Erklärung und „Zuletzt“ als Liste statt 2×2-Kacheln.
+    static let entrySheetKey = "gp.preview.entrySheet"
+    static func entrySheet(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: entrySheetKey) }
+
+    /// GP-0341 (Entscheidung offen, Niels): ein einziges „Zunehmen“ statt der Unterziele Muskeln / Zunehmen / Beides.
+    /// Neue Pläne mit „Aufbauen“ starten dann wie „Muskeln aufbauen“ (`GainPlan.make`, ruhigster der drei Wege; mit
+    /// Sollbereich gilt dessen Rechnung); Plan-Angaben und Profil nennen nur „Zunehmen“.
+    /// Wirkt nur bei einem neuen Fragebogen („Fragen neu beantworten“); ein bestehender Plan behält seine Zahlen.
+    /// GP-0354: nur Stufe 2. Dort ersetzt ohnehin die Tempo-Seite mit Schieber (`Z2StartPace`) die Frage mit drei Stufen;
+    /// sie erscheint auch mit diesem Schalter (außer im Schutzfall und in der zahlenarmen Ansicht, wie bisher).
+    static let singleGainKey = "gp.preview.singleGain"
+    static func singleGain(defaults: UserDefaults = .standard) -> Bool {
+        SurfaceStyle.isStage2(defaults: defaults) && defaults.bool(forKey: singleGainKey)
+    }
+
+    /// GP-0336 (Fortschritt Platz 3 „Fünf Messstreifen“): eine Karte mit fünf Streifen statt Wegkarte, Veränderungen,
+    /// Energiebilanz und BMI-Karte.
+    static let measureStripsKey = "gp.preview.measureStrips"
+    /// GP-0354: nur Stufe 2.
+    static func measureStrips(defaults: UserDefaults = .standard) -> Bool {
+        SurfaceStyle.isStage2(defaults: defaults) && defaults.bool(forKey: measureStripsKey)
+    }
+
     /// GP-0333 (Paket 7, eigene Wochenleiste): Wochenleiste mit kleinem Balken je Tag statt Ring um die Zahl.
     static let weekBarsKey = "gp.preview.weekBars"
-    static func weekBars(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weekBarsKey) }
+    static func weekBars(defaults: UserDefaults = .standard) -> Bool { weekStyle(defaults: defaults) == .bars }
+
+    /// GP-0334 (Kalender Platz 4 „Woche als Kapseln“): Wochenleiste als Auswahl Bisher / Balken / Kapseln.
+    /// Kapseln: jeder Tag eine hohe Kapsel mit Kürzel und Zahl, Haken an Tagen mit Einträgen (keine Wertung).
+    enum WeekStyle: String, CaseIterable {
+        case standard, bars, capsules
+
+        var titleKey: String {
+            switch self {
+            case .standard: return "gp318.look.current"
+            case .bars: return "gp334.week.bars"
+            case .capsules: return "gp334.week.capsules"
+            }
+        }
+    }
+
+    static let weekStyleKey = "gp.preview.weekStyle"
+
+    /// Gewählte Fassung; ein früher gesetzter Schalter „Wochenleiste mit Balken“ zählt als Balken.
+    static func weekStyle(raw: String?, legacyBars: Bool) -> WeekStyle {
+        if let raw, let style = WeekStyle(rawValue: raw) { return style }
+        return legacyBars ? .bars : .standard
+    }
+
+    static func weekStyle(defaults: UserDefaults = .standard) -> WeekStyle {
+        weekStyle(raw: defaults.string(forKey: weekStyleKey), legacyBars: defaults.bool(forKey: weekBarsKey))
+    }
 
     /// GP-0345 (K2, Papier „Erste fünf Minuten“): Foto-Kurzanleitung vor dem ersten Foto überspringen. Ab Werk aus; die
     /// Tipps stehen auch in der Kamera, die Zustimmung zur KI-Auswertung kommt weiter vor dem ersten Senden.

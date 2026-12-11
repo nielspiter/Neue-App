@@ -64,7 +64,7 @@ final class Z2Gp0061PhotoPrivacyTests: XCTestCase {
         // MESSLATTE A17: kein Pauschalsatz („Deine Daten sind sicher“, „bleibt auf dem iPhone“, „niemand außer dir“).
         let banned: [String] = ["sind sicher", "ist sicher", "in Sicherheit", "bleibt auf dem iPhone", "bleiben auf dem iPhone", "niemand", "nur du",
                                 "safe", "secure", "stays on your iPhone", "stay on your iPhone", "no one", "only you",
-                                "nur in GainPlate", "only in GainPlate", "verlassen sie nur", "only leave", "außerhalb", "outside"]
+                                "nur in GainPlate", "only in GainPlate", "nur in Kalorama", "only in Kalorama", "verlassen sie nur", "only leave", "außerhalb", "outside"]
         for lang in ["de", "en"] {
             let strings: Bundle = try table(lang)
             for key in Z2PhotoPrivacy.textKeys + ["photos.private.s2"] {

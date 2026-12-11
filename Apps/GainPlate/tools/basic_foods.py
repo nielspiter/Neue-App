@@ -31,6 +31,21 @@ geschätzt). Fehlt einer der vier Kernwerte (kcal, Eiweiß, Kohlenhydrate, Fett)
 weil die App ihn ohne diese Werte nicht lesen kann. Die Atwater-Probe und die übrigen Plausibilitätsproben stehen nur als
 Warnung im Bericht; das Skript ändert deswegen keinen Wert.
 
+Haushaltsmaße (Wunsch des Inhabers 10.12.2026: EL, TL, Tasse, Stück, Glas direkt unter den Gramm): Für jedes
+Grundlebensmittel schreibt das Skript die Zeilen aus food_portion.csv derselben FDC-Nummer in das freiwillige Feld
+`"portions": [{"label": "EL", "en": "tbsp", "amount": 1, "grams": 13.5}, ...]` (`label` deutsch, `en` die
+USDA-Bezeichnung ohne Klammerzusatz, `amount` die Menge der Zeile, `grams` deren Gramm, auf 0,1 gerundet). Regel:
+- Nur Zeilen, die in food_portion.csv stehen; nichts wird geschätzt oder umgerechnet.
+- Übersetzt nach der Tabelle `PORTION_HEADS`: tbsp → EL, tsp → TL, cup → Tasse, glass → Glas, slice → Scheibe,
+  piece/fruit → Stück, large/medium/small (auch extra large, extra small, jumbo) → Stück, groß/mittel/klein usw.
+  Ein Zusatz nach dem Maß (z. B. „cup, chopped“) wird nach `PORTION_DETAILS` übersetzt („Tasse, gehackt“).
+  Klammerzusätze (Maße in Zoll, „8 fl oz“, „4.86 large eggs“) fallen im deutschen Namen weg.
+- Alles andere wird weggelassen (oz, fl oz, lb, NLEA serving, serving, package, unbekannter Zusatz) und im Bericht
+  gezählt. Grund: die App zeigt deutsche Maße; englische oder unklare Maße wären dort nicht verständlich.
+- Gleicher deutscher Name mit gleicher Menge zweimal: nur die Zeile mit der kleinsten seq_num bleibt (Bericht).
+- Hat ein Lebensmittel keine passende Zeile, fehlt das Feld ganz. Die App liest es heute nicht; `BasicFood` ist
+  ein synthetisiertes `Decodable` mit dem normalen `JSONDecoder` und übergeht unbekannte Schlüssel.
+
 Hinweis zum Stand (3.12.2026): Die jetzige Resources/BasicFoods.json ist noch die alte, von Hand übertragene Tabelle
 ohne `fdcId`. Sie bleibt hinter dem Schalter `BasicFoods.sourceVerified = false` und muss durch die von diesem Skript
 erzeugte Datei ersetzt werden, bevor der Schalter umgelegt wird (Messlatte Nr. 38). Der Test
@@ -67,6 +82,27 @@ CORE = ("kcal", "protein", "carbs", "fat")
 # Bericht; der Generator schreibt ihn nirgends hin.
 APP_OIL_KCAL_PER_TBSP = 90
 OIL_TOLERANCE = 0.05
+
+# Haushaltsmaße aus food_portion.csv: englischer Anfang des Maßes → (deutsches Maß, Größe oder None). Längste zuerst.
+PORTION_HEADS = [
+    ("extra large", "Stück", "sehr groß"), ("extra small", "Stück", "sehr klein"), ("jumbo", "Stück", "extragroß"),
+    ("large", "Stück", "groß"), ("medium", "Stück", "mittel"), ("small", "Stück", "klein"),
+    ("tablespoons", "EL", None), ("tablespoon", "EL", None), ("tbsp", "EL", None),
+    ("teaspoons", "TL", None), ("teaspoon", "TL", None), ("tsp", "TL", None),
+    ("cups", "Tasse", None), ("cup", "Tasse", None), ("glass", "Glas", None),
+    ("slices", "Scheibe", None), ("slice", "Scheibe", None),
+    ("pieces", "Stück", None), ("piece", "Stück", None), ("fruit", "Stück", None),
+]
+# Zusatz nach dem Maß (z. B. „cup, chopped“, „slice, large“, „cup slices“). Unbekannter Zusatz → Zeile weglassen.
+PORTION_DETAILS = {
+    "chopped": "gehackt", "diced": "gewürfelt", "chopped or diced": "gehackt oder gewürfelt", "sliced": "in Scheiben",
+    "slices": "in Scheiben", "mashed": "zerdrückt", "shredded": "geraspelt", "grated": "gerieben", "whole": "ganz",
+    "halves": "Hälften", "pieces": "Stücke", "cubes": "Würfel", "cubed": "Würfel", "packed": "fest gedrückt",
+    "unpacked": "locker", "crumbled": "zerbröckelt", "melted": "geschmolzen", "cooked": "gekocht", "raw": "roh",
+    "quartered or chopped": "geviertelt oder gehackt", "pitted": "entsteint", "large": "groß", "medium": "mittel",
+    "small": "klein", "thin": "dünn", "thick": "dick", "without skin and seed": "ohne Schale und Kern",
+    "without skin and seeds": "ohne Schale und Kerne",
+}
 
 csv.field_size_limit(min(sys.maxsize, 2 ** 31 - 1))
 
@@ -184,6 +220,56 @@ def read_portions(datasets, wanted):
             if fid in wanted:
                 portions.setdefault(fid, []).append(row)
     return portions, units
+
+
+def portion_text(row, unit_names):
+    """Englische Bezeichnung einer food_portion-Zeile: Einheit (Foundation Foods) und Zusatz, sonst modifier bzw.
+    portion_description (SR Legacy, Einheit „undetermined“)."""
+    unit = unit_names.get((row.get("measure_unit_id") or "").strip(), "")
+    modifier = (row.get("modifier") or "").strip()
+    description = (row.get("portion_description") or "").strip()
+    if unit and unit != "undetermined":
+        return ", ".join(x for x in (unit, modifier) if x)
+    return modifier or description
+
+
+def portion_label(text):
+    """(deutsches Maß, englisches Maß) oder None, wenn das Maß nicht in PORTION_HEADS/PORTION_DETAILS steht."""
+    english = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", " ", text.lower())).strip(" ,")
+    for head, german, size in PORTION_HEADS:
+        if english == head or english.startswith(head + " ") or english.startswith(head + ","):
+            rest = english[len(head):].strip(" ,")
+            parts = [size] if size else []
+            if rest:
+                if rest not in PORTION_DETAILS:
+                    return None
+                parts.append(PORTION_DETAILS[rest])
+            return (", ".join([german] + parts), english)
+    return None
+
+
+def household_portions(rows, unit_names, dropped, notes, key):
+    """Haushaltsmaße eines Grundlebensmittels aus seinen food_portion-Zeilen (Regel im Kopf der Datei)."""
+    out, seen = [], set()
+    for row in sorted(rows, key=lambda r: (int(float(r.get("seq_num") or 0)), r.get("id") or "")):
+        text = portion_text(row, unit_names)
+        try:
+            amount = float(row.get("amount") or 0)
+            grams = float(row.get("gram_weight") or 0)
+        except ValueError:
+            continue
+        label = portion_label(text)
+        if not label or amount <= 0 or grams <= 0:
+            dropped[text.lower() or "(leer)"] = dropped.get(text.lower() or "(leer)", 0) + 1
+            continue
+        amount = round(amount, 3)
+        if (label[0], amount) in seen:
+            notes.append(f"{key}: „{text}“ doppelt als {label[0]}, erste Zeile genommen")
+            continue
+        seen.add((label[0], amount))
+        out.append({"label": label[0], "en": label[1], "amount": int(amount) if amount.is_integer() else amount,
+                    "grams": round(grams, 1)})
+    return out
 
 
 # --- Zuordnung -----------------------------------------------------------------------------------------------------------
@@ -328,7 +414,8 @@ def main(argv=None):
     wanted = {fid for hit in list(basic_hits.values()) + list(ing_hits.values()) + list(free_hits.values())
               + list(portion_hits.values()) if hit for fid in [hit[1]]}
     amounts = read_amounts(datasets, wanted)
-    portions_raw, unit_names = read_portions(datasets, {h[1] for h in portion_hits.values() if h})
+    portions_raw, unit_names = read_portions(
+        datasets, {h[1] for h in list(portion_hits.values()) + list(basic_hits.values()) if h})
 
     warnings = []
     core_missing = []
@@ -351,6 +438,8 @@ def main(argv=None):
 
     # Grundlebensmittel
     foods = []
+    household_dropped = {}
+    household_notes = []
     for r in sel.BASIC:
         built = build("Grundlebensmittel", r["id"], basic_hits[r["id"]])
         if not built:
@@ -364,6 +453,9 @@ def main(argv=None):
             out["liquid"] = True
         if r["kw"]:
             out["keywords"] = r["kw"]
+        household = household_portions(portions_raw.get(fid, []), unit_names, household_dropped, household_notes, r["id"])
+        if household:
+            out["portions"] = household
         out.update({"fdcId": fid, "dataType": data_type, "source": "USDA FoodData Central, " + ds.label(data_type)})
         foods.append(out)
 
@@ -451,7 +543,7 @@ def main(argv=None):
     # Abbruch bei fehlenden Einträgen
     missing = resolver.missing
     report = make_report(args, datasets, sel, foods, ingredients, portions, suggestions, missing, warnings,
-                         portion_notes, suggestion_lines, oil_check, used_labels)
+                         portion_notes, suggestion_lines, oil_check, used_labels, household_dropped, household_notes)
     if args.report:
         pathlib.Path(args.report).write_text(report, encoding="utf-8")
     if missing and not args.allow_missing:
@@ -484,7 +576,7 @@ def write_lines(path, header, lists):
 
 
 def make_report(args, datasets, sel, foods, ingredients, portions, suggestions, missing, warnings, portion_notes,
-                suggestion_lines, oil_check, used_labels):
+                suggestion_lines, oil_check, used_labels, household_dropped=None, household_notes=()):
     lines = ["# USDA-Erzeugung GainPlate (BasicFoods.json, Ingredients.json)", ""]
     lines.append("Datensätze: " + ", ".join(f"`{ds.dir.name}` ({ds.kind}, {ds.release})" for ds in datasets))
     lines.append("")
@@ -526,6 +618,25 @@ def make_report(args, datasets, sel, foods, ingredients, portions, suggestions, 
     lines.append("## Portionen")
     lines.append("")
     lines.extend(f"- {p['id']}: {p['measure']} = {p['grams']} g (FDC {p['fdcId']})" for p in portions)
+    lines.append("")
+    lines.append("## Haushaltsmaße der Grundlebensmittel (food_portion.csv)")
+    lines.append("")
+    with_portions = [f for f in foods if f.get("portions")]
+    lines.append(f"{len(with_portions)} von {len(foods)} Grundlebensmitteln mit Haushaltsmaß, "
+                 f"{sum(len(f['portions']) for f in with_portions)} Maße.")
+    labels = {}
+    for f in with_portions:
+        for p in f["portions"]:
+            head = p["label"].split(",")[0]
+            labels[head] = labels.get(head, 0) + 1
+    if labels:
+        lines.append("Je Maß: " + ", ".join(f"{k} {v}" for k, v in sorted(labels.items(), key=lambda kv: -kv[1])) + ".")
+    dropped = household_dropped or {}
+    if dropped:
+        lines.append(f"Weggelassen (nicht in der Übersetzungstabelle): {sum(dropped.values())} Zeilen, häufigste:")
+        top = sorted(dropped.items(), key=lambda kv: (-kv[1], kv[0]))[:25]
+        lines.extend(f"- „{k}“: {v}" for k, v in top)
+    lines.extend(f"- {n}" for n in household_notes)
     lines.append("")
     lines.append("## Feste Vorschläge (kcal und Eiweiß aus USDA, Gramm von Hand)")
     lines.append("")

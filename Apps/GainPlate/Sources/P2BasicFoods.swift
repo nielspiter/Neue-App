@@ -39,6 +39,18 @@ struct BasicFood: Decodable, Identifiable, Hashable {
     /// erzeugten Datei bei jedem Eintrag stehen.
     let fdcId: Int?
     let dataType: String?
+    /// GP-0355 USDA: belegte Haushaltsmaße aus food_portion.csv (`tools/basic_foods.py`), nur Maße mit Gewicht in der
+    /// Quelldatei (EL, TL, Stück, Scheibe, Tasse). Freiwillig: ältere Dateien ohne dieses Feld lesen sich weiter (nil).
+    let portions: [Portion]?
+
+    /// Ein USDA-Haushaltsmaß: `amount` Mal `label` (deutsch) bzw. `en` (englisch) wiegt `grams` Gramm, genau wie in der
+    /// Quelldatei (z. B. 1 EL Olivenöl = 13,5 g). Nichts davon ist geschätzt.
+    struct Portion: Decodable, Hashable {
+        let label: String
+        let en: String
+        let amount: Double
+        let grams: Double
+    }
 
     /// Name in der Sprache der App.
     func name(language: String = BasicFoods.appLanguage) -> String { language == "en" ? en : de }

@@ -339,4 +339,8 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 - Vor Einreichung: Vorschau und Testkarte aus, also `TestFeatures.inThisBuild = false` in
   `Sources/TestFeatures.swift` (GP-0320). Damit verschwinden die Seite „Vorschau“, die Testkarte „Fassung 1/Stufe 2“
   und der Testmodus Tiefe, unabhängig vom Beleg. Der Beleg „sandboxReceipt“ allein reicht nicht.
+- Vorschau-Punkte, die der Inhaber wählt (Aussehen, Bilanz-Form, Profil-Reihenfolge, Wochenleiste, Mahlzeiten,
+  Messstreifen, weniger Ringe, Ergebnis-Kopf, Eintragen-Blatt, ein einziges Zunehmen, Sollbereich), müssen vor der
+  Einreichung als Werkswert im Code stehen. Ohne Vorschau-Seite gelten im App Store sonst die Werkswerte (alles „Bisher“
+  bzw. aus), egal was am Testgerät eingeschaltet war. Stand 10.12.2026: noch keine Wahl getroffen.
 - Freigabetest mit dem Veröffentlichungs-Modell (braucht OpenAI-Guthaben und das Ja des Inhabers zur Modellwahl).

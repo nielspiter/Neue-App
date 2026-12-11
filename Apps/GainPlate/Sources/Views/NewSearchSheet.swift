@@ -48,6 +48,21 @@ struct NewSearchSheet: View {
     @FocusState private var searchFocused: Bool
     /// D257 (nur Stufe 2): gewählter Chip „Zuletzt“ oder „Gespeichert“ über der Liste; nil = beide Abschnitte wie bisher.
     @State private var chip: Z2SearchChip?
+    /// GP-0355 (Video 10.12., F15–F19, nur Stufe 2): Reiter Alle, Lebensmittel, Mahlzeiten, Gemerkt, Zuletzt; kurze Listen
+    /// mit „Weitere“; eingebaute Gerichte. „Mit Worten beschreiben“ und „Vorschläge“ nur über das Archiv.
+    @State private var tenTab: Z2SearchTab = .all
+    /// Aufgeklappte Listen („Weitere“), je Abschnitt eine Kennung.
+    @State private var expanded: Set<String> = []
+    @AppStorage(Z2Archive.Item.searchDescribe.key) private var archiveDescribe = false
+    @AppStorage(Z2Archive.Item.searchSuggestions.key) private var archiveSuggestions = false
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Werte in den Zeilen der Gerichte nur wie auf „Heute“ (Schutzfall und zahlenarm: keine Zahlen).
+    private var rowsShowNumbers: Bool {
+        EntryNumbers.inRows(GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers))
+    }
+    private var ten: Bool { Z2SearchTab.isOn() }
+    /// „Mit Worten beschreiben“ angeboten: bisher immer; in Stufe 2 nur mit dem Archiv-Schalter.
+    private var offersDescribe: Bool { !ten || archiveDescribe }
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
@@ -101,9 +116,10 @@ struct NewSearchSheet: View {
                         guard !appliedInitialTab else { return }
                         appliedInitialTab = true
                         tab = initialTab
+                        tenTab = Z2SearchTab(initialTab)
                         // D129: nur Bildschirmfotos (`-shotSearchTab foods`): Reiter gleich gewählt.
                         if let shot = UserDefaults.standard.string(forKey: "shotSearchTab"),
-                           let shotTab = NewSearchTab(rawValue: shot) { tab = shotTab }
+                           let shotTab = NewSearchTab(rawValue: shot) { tab = shotTab; tenTab = Z2SearchTab(shotTab) }
                         // D136: nur Bildschirmfotos (`-shotNewPortion Banane`): Portionsblatt für ein Grundlebensmittel offen.
                         if let name = UserDefaults.standard.string(forKey: "shotNewPortion"),
                            let hit = BasicFoods.search(name, limit: 1).first {
@@ -117,7 +133,10 @@ struct NewSearchSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: style.spacing.m) {
                         searchField
-                        if NewSearchLogic.isTyping(query) {
+                        if ten {
+                            tenTabs
+                            tenContent
+                        } else if NewSearchLogic.isTyping(query) {
                             typingContent
                         } else {
                             Picker(T("ns.search.tabs"), selection: $tab) {
@@ -221,6 +240,7 @@ struct NewSearchSheet: View {
                             .frame(minHeight: Z2SearchExtras.minTap)
                     }
                     Spacer()
+                    if offersDescribe {
                     Button {
                         searchFocused = false
                         showDescribe = true
@@ -228,6 +248,7 @@ struct NewSearchSheet: View {
                         Label(T("gp131.keyboard.voice"), systemImage: "mic")
                             .labelStyle(.titleAndIcon)
                             .frame(minHeight: Z2SearchExtras.minTap)
+                    }
                     }
                 }
             }
@@ -559,6 +580,236 @@ struct NewSearchSheet: View {
         .buttonStyle(.plain)
     }
 
+    // MARK: GP-0355 Stufe 2 (Video 10.12.): Reiter, kurze Listen, Gerichte
+
+    /// F16: Alle, Lebensmittel, Mahlzeiten, Gemerkt, Zuletzt; zum Wischen, damit auch große Schrift passt.
+    private var tenTabs: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: style.spacing.s) {
+                ForEach(Z2SearchTab.allCases) { item in
+                    let on: Bool = tenTab == item
+                    Button {
+                        Z2Motion.change { tenTab = item }
+                    } label: {
+                        Text(T(item.titleKey))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(on ? style.background.color : style.primaryText.color)
+                            .padding(.horizontal, style.spacing.m)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(on ? style.primaryText.color : style.secondaryText.color.opacity(0.15)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    /// Der Reiter bestimmt, was gezeigt und beim Tippen gesucht wird; nichts steht doppelt (F19).
+    @ViewBuilder
+    private var tenContent: some View {
+        let typing: Bool = NewSearchLogic.isTyping(query)
+        switch tenTab {
+        case .all:
+            if typing { tenAllTyping } else { tenAllIdle }
+        case .foods:
+            if typing { typingContent } else { tenFoods }
+        case .dishes:
+            tenDishes(typing: typing)
+        case .saved:
+            tenSaved(typing: typing)
+        case .recent:
+            tenRecent(typing: typing)
+        }
+    }
+
+    private var allSavedFavorites: [FavoriteMeal] {
+        FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) }
+    }
+
+    /// „Alle“ bei leerem Feld: Gemerkt und Zuletzt, je höchstens vier, „Weitere“ öffnet den Reiter. Was schon unter
+    /// „Gemerkt“ steht, steht nicht noch einmal unter „Zuletzt“.
+    @ViewBuilder
+    private var tenAllIdle: some View {
+        let saved: [FavoriteMeal] = allSavedFavorites
+        let recentAll: [Meal] = recentMeals
+        let recent: [Meal] = Z2ShortList.unique(recentAll.map { $0.name }, excluding: saved.map { $0.name }).map { recentAll[$0] }
+        if pendingRemoval != nil { undoRow }
+        if !saved.isEmpty {
+            savedCard(Z2ShortList.shown(saved, expanded: false))
+            moreButton(Z2ShortList.moreCount(total: saved.count, expanded: false)) { openTab(.saved) }
+        }
+        if !recent.isEmpty {
+            recentCard(Z2ShortList.shown(recent, expanded: false))
+            moreButton(Z2ShortList.moreCount(total: recent.count, expanded: false)) { openTab(.recent) }
+        }
+        if saved.isEmpty && recent.isEmpty {
+            note(T("s2.ns.search.emptyIdle"))
+        }
+        // Archiv (F15): nur mit Schalter wieder da.
+        if archiveDescribe { describeRow }
+        if archiveSuggestions { suggestionsCard }
+    }
+
+    /// „Alle“ beim Tippen: passende Mahlzeiten (eigene, dann eingebaute Gerichte) kurz oben, darunter die Lebensmittel.
+    @ViewBuilder
+    private var tenAllTyping: some View {
+        let own: [OwnDish] = ownDishes.filter { Z2MealsTab.matches($0.name, query: query) }
+        let builtIn: [BuiltInDish] = Z2Dishes.withoutOwn(Z2Dishes.search(query), ownNames: own.map { $0.name })
+        let shownOwn: [OwnDish] = Z2ShortList.shown(own, expanded: false)
+        let shownBuiltIn: [BuiltInDish] = Z2ShortList.shown(builtIn, expanded: false, limit: Z2ShortList.size - shownOwn.count)
+        let total: Int = own.count + builtIn.count
+        if total > 0 {
+            dishCard(own: shownOwn, builtIn: shownBuiltIn, title: T("ns.search.tab.dishes"))
+            moreButton(Z2ShortList.moreCount(total: total, expanded: false)) { openTab(.dishes) }
+            if !shownBuiltIn.isEmpty { note(T(Z2Dishes.noteKey)) }
+        }
+        // Gerichte gefunden, aber kein Lebensmittel: kein „Nichts gefunden“ darunter.
+        if !(total > 0 && state == .empty) {
+            typingContent
+        }
+    }
+
+    /// „Lebensmittel“ bei leerem Feld: eigene Lebensmittel (mit Bearbeiten und Löschen), kurz; Suchen oben.
+    @ViewBuilder
+    private var tenFoods: some View {
+        let foods: [OwnFood] = ownFoods.filter { !UndoBar.shared.hides($0) }
+        let isOpen: Bool = expanded.contains(Z2SearchTab.foods.rawValue)
+        createRow("ns.search.createFood", symbol: "plus") { searchFocused = false; createFoodName = ""; createFood = true }
+        note(T("gp355b.foods.hint"))
+        if foods.isEmpty {
+            note(T("ns.search.foods.empty"))
+        } else {
+            Z2SavedCardsView(meals: [], foods: Z2ShortList.shown(foods, expanded: isOpen),
+                             onChooseMeal: { _ in }, onDeleteMeal: { _ in },
+                             onChooseFood: { amountFood = $0 },
+                             onEditFood: { editingSavedFood = $0 },
+                             onDeleteFood: { food in
+                                 Z2Motion.change { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+                             })
+            moreButton(Z2ShortList.moreCount(total: foods.count, expanded: isOpen)) { expand(Z2SearchTab.foods.rawValue) }
+        }
+    }
+
+    /// F18: „Mahlzeiten“: eigene Mahlzeiten und eingebaute Gerichte, je kurz mit „Weitere“; beim Tippen gefiltert.
+    /// Der Hinweis zu Mengen und Werten steht einmal unter der Liste, nicht in jeder Zeile.
+    @ViewBuilder
+    private func tenDishes(typing: Bool) -> some View {
+        let own: [OwnDish] = typing ? ownDishes.filter { Z2MealsTab.matches($0.name, query: query) } : ownDishes
+        let builtIn: [BuiltInDish] = Z2Dishes.withoutOwn(typing ? Z2Dishes.search(query) : Z2Dishes.all,
+                                                         ownNames: own.map { $0.name })
+        let ownOpen: Bool = expanded.contains("dishes.own")
+        let builtInOpen: Bool = expanded.contains(Z2SearchTab.dishes.rawValue)
+        createRow("ns.search.createDish", symbol: "plus") { searchFocused = false; createDish = true }
+        if !own.isEmpty {
+            dishCard(own: Z2ShortList.shown(own, expanded: ownOpen), builtIn: [], title: T("gp355b.dishes.own"))
+            moreButton(Z2ShortList.moreCount(total: own.count, expanded: ownOpen)) { expand("dishes.own") }
+        }
+        if !builtIn.isEmpty {
+            dishCard(own: [], builtIn: Z2ShortList.shown(builtIn, expanded: builtInOpen), title: T("gp355b.dishes.builtIn"))
+            moreButton(Z2ShortList.moreCount(total: builtIn.count, expanded: builtInOpen)) { expand(Z2SearchTab.dishes.rawValue) }
+            note(T(Z2Dishes.noteKey))
+        }
+        if own.isEmpty && builtIn.isEmpty {
+            note(typing ? T("gp355b.dishes.noMatch") : T("ns.search.dishes.empty"))
+        }
+    }
+
+    /// „Gemerkt“: gemerkte Mahlzeiten (Lesezeichen), kurz mit „Weitere“. Eigene Lebensmittel stehen unter „Lebensmittel“.
+    @ViewBuilder
+    private func tenSaved(typing: Bool) -> some View {
+        let meals: [FavoriteMeal] = allSavedFavorites.filter { !typing || Z2MealsTab.matches($0.name, query: query) }
+        let isOpen: Bool = expanded.contains(Z2SearchTab.saved.rawValue)
+        if pendingRemoval != nil { undoRow }
+        if meals.isEmpty {
+            if typing { note(T("gp355b.list.noMatch")) } else { chipEmptyState(.saved) }
+        } else {
+            Z2SavedCardsView(meals: Z2ShortList.shown(meals, expanded: isOpen), foods: [],
+                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: BookingDraft().date) },
+                             onDeleteMeal: { removeLater($0) },
+                             onChooseFood: { amountFood = $0 },
+                             onEditFood: { editingSavedFood = $0 },
+                             onDeleteFood: { _ in })
+            moreButton(Z2ShortList.moreCount(total: meals.count, expanded: isOpen)) { expand(Z2SearchTab.saved.rawValue) }
+        }
+    }
+
+    /// „Zuletzt“: zuletzt Eingetragenes (lange Liste bis 30), kurz mit „Weitere“.
+    @ViewBuilder
+    private func tenRecent(typing: Bool) -> some View {
+        let logged: [Meal] = loggedMeals
+        let indices: [Int] = NewSearchLogic.recentIndices(names: logged.map { $0.name }, dates: logged.map { $0.date },
+                                                          limit: Z2ShortList.recentLongLimit)
+        let recent: [Meal] = indices.map { logged[$0] }.filter { !typing || Z2MealsTab.matches($0.name, query: query) }
+        let isOpen: Bool = expanded.contains(Z2SearchTab.recent.rawValue)
+        if recent.isEmpty {
+            if typing { note(T("gp355b.list.noMatch")) } else { chipEmptyState(.recent) }
+        } else {
+            recentCard(Z2ShortList.shown(recent, expanded: isOpen))
+            moreButton(Z2ShortList.moreCount(total: recent.count, expanded: isOpen)) { expand(Z2SearchTab.recent.rawValue) }
+        }
+    }
+
+    private func dishCard(own: [OwnDish], builtIn: [BuiltInDish], title: String) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            sectionTitle(title)
+            VStack(spacing: 0) {
+                ForEach(Array(own.enumerated()), id: \.element.persistentModelID) { offset, dish in
+                    if offset > 0 { Divider() }
+                    let meal: Meal = dish.portionMeal(date: BookingDraft().date)
+                    foodRow(title: dish.name,
+                            detail: rowsShowNumbers ? "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))"
+                                : T("gp355b.dishes.ownRow"),
+                            isSaved: nil,
+                            onTap: { searchFocused = false; portion = PortionDraft(meal: dish.portionMeal(date: BookingDraft().date)) },
+                            onBookmark: nil)
+                }
+                ForEach(Array(builtIn.enumerated()), id: \.element.id) { offset, dish in
+                    if offset > 0 || !own.isEmpty { Divider() }
+                    builtInRow(dish)
+                }
+            }
+            .surfaceCard()
+        }
+    }
+
+    /// Ein eingebautes Gericht: Name, Werte des ganzen Rezepts (ohne Zahlen: die Zutaten). Antippen öffnet dieselbe
+    /// Portions-Bestätigung wie bei eigenen Gerichten (ganze Portion, Hälfte oder Menge ändern).
+    private func builtInRow(_ dish: BuiltInDish) -> some View {
+        let meal: Meal = dish.meal(date: BookingDraft().date)
+        let detail: String = rowsShowNumbers
+            ? "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))"
+            : dish.ingredientLine()
+        return foodRow(title: dish.name(), detail: detail, isSaved: nil,
+                       onTap: { searchFocused = false; portion = PortionDraft(meal: dish.meal(date: BookingDraft().date)) },
+                       onBookmark: nil)
+    }
+
+    /// F17: „Weitere (n)“ unter einer kurzen Liste; ohne weitere Einträge kein Knopf.
+    @ViewBuilder
+    private func moreButton(_ count: Int, action: @escaping () -> Void) -> some View {
+        if count > 0 {
+            Button(action: action) {
+                Text(T("gp355b.more", count))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(SurfaceSecondaryButtonStyle())
+        }
+    }
+
+    /// „Weitere“ unter „Alle“: in den Reiter wechseln, dort die lange Liste offen.
+    private func openTab(_ target: Z2SearchTab) {
+        Z2Motion.change {
+            expanded.formUnion([target.rawValue])
+            tenTab = target
+        }
+    }
+
+    private func expand(_ key: String) {
+        Z2Motion.change { expanded.formUnion([key]) }
+    }
+
     // MARK: Beim Tippen
 
     @ViewBuilder
@@ -586,7 +837,7 @@ struct NewSearchSheet: View {
         case .offline:
             note(T(Stage2Wording.key("ns.search.offline")))
         }
-        if NewSearchLogic.offersDescribeInResults(current) {
+        if offersDescribe, NewSearchLogic.offersDescribeInResults(current) {
             describeRow
         }
     }

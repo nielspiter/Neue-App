@@ -180,7 +180,7 @@ struct ActionsWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("GainPlate", systemImage: "fork.knife")
+            Label("Kalorama", systemImage: "fork.knife")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(DayWidgetView.accent)
             Spacer(minLength: 0)

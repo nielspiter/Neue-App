@@ -267,6 +267,8 @@ struct DailyTargetsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                // GP-0355 (I32): Programmstil ab Werk der Testversion im Archiv (bleibt, wenn schon ein anderer Stil gilt).
+                if Z2ProfileTen.showsProgramStyle(plan: plan) {
                 Section {
                     NavigationLink {
                         ProgramScreen()
@@ -278,8 +280,12 @@ struct DailyTargetsView: View {
                     // „Speichern“ wirkt ab heute (C0 `PL-TZ`: Ziele ab Datum).
                     Text(ValidFrom.today())
                 }
+                }
             }
-            if NewSurface.isOn && focus != "more" {
+            if !Z2ProfileTen.showsMoreNutrients(focus: focus) {
+                // GP-0355 (I33): „Weitere Nährstoffziele“ ab Werk der Testversion im Archiv.
+                EmptyView()
+            } else if NewSurface.isOn && focus != "more" {
                 // Neue Oberfläche: die lange Nährstoffliste auf einer eigenen Seite statt direkt hier.
                 Section {
                     NavigationLink {
@@ -294,6 +300,8 @@ struct DailyTargetsView: View {
             } else {
                 moreSection
             }
+            // GP-0355 (I32): „Zielverlauf“ ab Werk der Testversion im Archiv.
+            if Z2ProfileTen.showsGoalHistory() {
             Section {
                 // Weiter: „Zielverlauf“ (C0 `PL-TZ`), gefiltert auf die Tagesziele.
                 NavigationLink {
@@ -302,6 +310,7 @@ struct DailyTargetsView: View {
                     PurposeRow(title: T("plan3.page.goalHistory"), purpose: T("own4.tz.history.d"),
                                systemImage: "clock.arrow.circlepath")
                 }
+            }
             }
         }
         .onAppear {

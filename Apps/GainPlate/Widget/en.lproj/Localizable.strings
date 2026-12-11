@@ -1,8 +1,8 @@
 /* GainPlate widget */
 "widget.name" = "Your day";
 "widget.description" = "Left to go, eaten today, protein or the week: long-press and choose “Edit Widget”.";
-"widget.setup" = "Open GainPlate and set your daily goal.";
-"widget.setup.short" = "Set up GainPlate";
+"widget.setup" = "Open Kalorama and set your daily goal.";
+"widget.setup.short" = "Set up Kalorama";
 "widget.inline" = "%@ kcal to go";
 "widget.kcalLeft" = "kcal to your goal";
 "widget.span" = "estimated %1$@ to %2$@";
@@ -45,7 +45,7 @@
 
 /* Protection and defaults (navigation map 4.1, F5): widget without numbers */
 "prot4.widget.neutral" = "Log food";
-"prot4.widget.neutral.short" = "GainPlate · Log food";
+"prot4.widget.neutral.short" = "Kalorama · Log food";
 
 /* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026) */
 "widget.ca" = "approx. %@";
@@ -69,5 +69,5 @@
 "p7.widget.sampleMeal" = "Oats with skyr";
 "p7.widget.actions.name" = "Quick log";
 "p7.widget.actions.description" = "Repeat your last meal and add a glass of water with one tap.";
-"p7.widget.actions.empty" = "Log a meal in GainPlate. Then you can repeat it here with one tap.";
-"p7.widget.later" = "Goes into your diary as soon as you open GainPlate.";
+"p7.widget.actions.empty" = "Log a meal in Kalorama. Then you can repeat it here with one tap.";
+"p7.widget.later" = "Goes into your diary as soon as you open Kalorama.";

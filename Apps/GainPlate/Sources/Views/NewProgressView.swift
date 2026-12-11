@@ -18,6 +18,8 @@ struct NewProgressView: View {
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// GP-0336: löst das Neuzeichnen aus, wenn der Vorschau-Schalter „Fünf Messstreifen“ umgelegt wird.
+    @AppStorage(Z2PreviewFlags.measureStripsKey) private var previewMeasureStrips = false
     /// GP-0004: Diagrammhöhen wachsen mit der Schrift (Achsenbeschriftung bleibt ganz sichtbar).
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showWeight = false
@@ -29,6 +31,9 @@ struct NewProgressView: View {
     @State private var weightRange: NewProgressSummary.WeightRange = .quarter
     /// GP-0351 (Vorschau): Ziel und „Alle Zahlen“ ohne Sollbereich; der Wert löst das Neuzeichnen aus.
     @AppStorage(Z2PreviewFlags.progressGoalKey) private var previewProgressGoal = false
+    /// GP-0355 Stufe 3: Archiv-Schalter „Bisherige Fortschritt-Seite“ und „Training“ (ab Werk aus); lösen das Neuzeichnen aus.
+    @AppStorage(Z2Archive.Item.progressPage.key) private var archiveProgressPage = false
+    @AppStorage(Z2Archive.Item.training.key) private var archiveTraining = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -65,6 +70,12 @@ struct NewProgressView: View {
                     Text(T("tab.progress"))
                         .font(.largeTitle.weight(.bold))
                         .foregroundColor(style.primaryText.color)
+                    // GP-0355 Stufe 3 (Video 10.12., H25–H30): ab Werk Ziel → Verlauf Gewicht → Verlauf Kalorien. Die
+                    // bisherige Seite (alle Karten darunter, bis „Alle Zahlen“) kommt über Archiv → „Bisherige
+                    // Fortschritt-Seite“ zurück; der Text darunter ist bewusst nicht eingerückt (unverändert).
+                    if tenOn {
+                        tenContent(data)
+                    } else {
                     // GP-0300: Ziel und Sollbereich oben (nur mit Schalter, bis Niels die Grenzen bestätigt).
                     // GP-0343 (H5): Zähler und Schnitt aus der bewerteten Woche (wie Kalender und Wochenbericht).
                     if data.showsWeekNumbers, let range = targetRange {
@@ -79,9 +90,15 @@ struct NewProgressView: View {
                         // GP-0351 (Vorschau, Punkt 5c): Ziel mit Tagesziel, wenn der Sollbereich aus ist.
                         Z2TargetGoalSummaryCard(summary: goal)
                     }
+                    let strips: Bool = measureStripsOn(data)
+                    if strips {
+                        // GP-0336 (Vorschau „Fünf Messstreifen“): eine Karte statt Wegkarte, Bilanz und BMI-Karte
+                        // (Veränderungen nach Zeitraum bleiben, weil die Streifen nur „seit dem Start“ zeigen).
+                        measureStripsCard(data)
+                    }
                     if data.showsWeightNumbers {
                         // GP-0295 (Soll-Video, Paket 5): Gewichtsweg Start → jetzt → Ziel als Strecke, vor der Kurve.
-                        if Z2ProgressBoard.isOn(), let journey = Z2ProgressBoard.journey(
+                        if !strips, Z2ProgressBoard.isOn(), let journey = Z2ProgressBoard.journey(
                             startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
                             progress: data.goalProgress) {
                             // GP-0324: Vorschau „Gewichtsstrecke“ (Satz B) statt der bisherigen Wegkarte.
@@ -103,7 +120,7 @@ struct NewProgressView: View {
                             .id("energy")
                         }
                         // GP-0295: Energiebilanz Ø zugeführt gegen geschätzten Verbrauch.
-                        if Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
+                        if !strips, Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
                             averageIntake: weekAverage(data), expenditure: currentExpenditure()) {
                             Z2EnergyBalanceCard(balance: balance)
                         }
@@ -123,7 +140,8 @@ struct NewProgressView: View {
                         Z2PlanCourseWaitingCard(missing: missing)
                     }
                     // GP-0180: Training eintragen hier statt im Plus-Blatt (Masterplan Nr. 1, E13), nur Stufe 2.
-                    if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
+                    // GP-0355 (H30): Bewegung bleibt vorerst außen vor; die Karte nur mit Archiv-Schalter „Training“.
+                    if archiveTraining, Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
                         Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
                     }
                     // GP-0295: Tageskalorien Soll gegen Ist als Leisten je Tag (Stufe 2), sonst die bisherige Wochenkarte.
@@ -150,7 +168,7 @@ struct NewProgressView: View {
                             weekCard(data)
                         }
                     }
-                    if let bmi = data.bmi {
+                    if !strips, let bmi = data.bmi {
                         if Z2ProgressBoard.isOn() {
                             Z2BmiScaleCard(bmi: bmi, onExplain: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
                         } else {
@@ -194,6 +212,7 @@ struct NewProgressView: View {
                         // GP-0351 (Vorschau, Punkt 5e): „Alle Zahlen“ mit dem Tagesziel, wenn der Sollbereich aus ist.
                         Z2AllNumbersCard(rows: targetNumbers(data, goal: goal))
                     }
+                    } // Ende der bisherigen Seite (Archiv „Bisherige Fortschritt-Seite“).
                 }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, style.spacing.m)
@@ -227,6 +246,72 @@ struct NewProgressView: View {
         .sheet(isPresented: $showBmiExplain) {
             if let bmi = summary.bmi, Z2BmiExplain.isAvailable(gate: gate) { Z2BmiExplainView(bmi: bmi) }
         }
+    }
+
+    // MARK: GP-0355 Stufe 3: Fortschritt ab Werk (Video 10.12., H25–H30)
+
+    /// Neue Reihenfolge an (neue Oberfläche, Stufe 2, Archiv-Schalter „Bisherige Fortschritt-Seite“ aus).
+    private var tenOn: Bool {
+        _ = archiveProgressPage
+        return Z2ProgressTen.isOn()
+    }
+
+    /// H25: 1) Ziel, 2) Verlauf Gewicht (mit Veränderungen und BMI), 3) Verlauf Kalorien (mit Schnitt und Energiebilanz),
+    /// dann Fortschrittsfotos. Im Schutzfall und zahlenarm die ruhige Karte ohne Zahl, keine Kurven.
+    @ViewBuilder
+    private func tenContent(_ data: NewProgressSummary) -> some View {
+        let forecast: Bool = data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate)
+        if data.showsWeightNumbers {
+            // 1) Ziel: wie weit noch (H27: der Weg ist groß, das aktuelle Gewicht ein Haltepunkt).
+            if let goal = Z2ProgressTen.goal(from: Z2ProgressBoard.journey(
+                startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
+                progress: data.goalProgress)) {
+                Z2GoalWayCard(goal: goal, month: forecast ? data.targetMonth : nil)
+            }
+            // 2) Verlauf Gewicht.
+            Z2WeightTenCard(data: data, plan: planStore.plan, showsForecast: forecast,
+                            onAdd: { showWeight = true }, onLog: { showWeightLog = true },
+                            nextWeighLine: nextWeighText)
+            let changes = data.changes()
+            if !changes.isEmpty { changesCard(changes) }
+            if let bmi = data.bmi {
+                Z2BmiScaleCard(bmi: bmi, onExplain: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
+            }
+        } else {
+            // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
+            WeightHeaderCard()
+        }
+        // 3) Verlauf Kalorien.
+        if data.showsWeekNumbers {
+            let byDay: [Date: Double] = Z2ProgressBoard.shownByDay(meals)
+            let excluded: Set<String> = Z2OneCount.excludedDays()
+            Z2CaloriesTenCard(byDay: byDay, excluded: excluded,
+                              firstDate: Z2ProgressTen.firstDate(weights: Array(byDay.keys), planStart: planStore.plan?.startDate),
+                              baseline: Z2ProgressTen.baseline(records: GoalHistory.load(), plan: planStore.plan))
+            Z2EnergyOverviewCard(weeks: Z2ProgressTen.weekBalances(byDay: byDay, excluded: excluded, mid: expenditureMid()),
+                                 changes: energyChanges())
+                .id("energy")
+        } else if data.showsWeekCard {
+            // Zahlenarm: nur, an welchen Tagen etwas eingetragen ist (wie bisher).
+            weekCard(data)
+        }
+        // Fortschrittsfotos (H29: Gewicht und Foto zusammen; ein Foto lässt sich auch beim Wiegen anhängen), nie im
+        // Schutzfall; die Fotos bleiben auf dem iPhone und gehen nie zur Auswertung.
+        if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
+        if data.hasSuggestion { WeeklyCheckCard() }
+        // H30: Training nur mit Archiv-Schalter.
+        if archiveTraining, Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
+            Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
+        }
+    }
+
+    /// Gerechneter Verbrauch (Mitte der Spanne) zu einem Zeitpunkt, wie für „Änderungen im Energieverbrauch“.
+    private func expenditureMid() -> (Date) -> Double? {
+        let logged = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        let intake = NewProgressSummary.showsEnergySample ? NewProgressSummary.energySampleIntake(logged) : logged
+        let basis = ExpenditureSettings.decode(expSettingsData)
+            .filter(intake: intake, weights: weights.map { (date: $0.date, kg: $0.kg) })
+        return { date in Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: date).estimate?.mid }
     }
 
     // MARK: Gewicht
@@ -331,6 +416,14 @@ struct NewProgressView: View {
         }
     }
 
+    /// GP-0355: derselbe Satz als Text für die neue Gewichtskarte.
+    private var nextWeighText: String {
+        let weekday: Int = ReminderTimes.weighDay()
+        let days: Int = ReminderTimes.daysUntilWeighDay(from: .now, weekday: weekday)
+        let name: String = Calendar.current.weekdaySymbols[(weekday - 1) % 7]
+        return days == 0 ? T("ns.weigh.today") : days == 1 ? T("ns.weigh.tomorrow", name) : T("ns.weigh.next", name, days)
+    }
+
     /// D51: Wiegetag aus den Erinnerungen (ab Werk Montag), ohne Druck formuliert.
     private var nextWeighLine: some View {
         let weekday: Int = ReminderTimes.weighDay()
@@ -385,6 +478,48 @@ struct NewProgressView: View {
         return NewProgressSummary.energyChanges { date in
             Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: date).estimate?.mid
         }
+    }
+
+    // MARK: GP-0336 Fünf Messstreifen (Vorschau)
+
+    /// Nur mit Schalter, nur wo Gewichtszahlen gezeigt werden (nie im Schutzfall) und nur mit mindestens einem Wert.
+    private func measureStripsOn(_ data: NewProgressSummary) -> Bool {
+        _ = previewMeasureStrips
+        guard Z2PreviewFlags.measureStrips(), data.showsWeightNumbers else { return false }
+        return Z2MeasureStripsCard.hasContent(journey: stripJourney(data), averageEaten: stripAverage(data),
+                                              balance: stripBalance(data), bmi: data.bmi)
+    }
+
+    private func stripJourney(_ data: NewProgressSummary) -> Z2ProgressBoard.Journey? {
+        Z2ProgressBoard.journey(startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
+                                progress: data.goalProgress)
+    }
+
+    /// GP-0354: derselbe Schnitt wie Sollbereich-Karte, Wochenkarte und Bilanz (`weekAverage`: bewertete Woche bzw.
+    /// Woche im Tagesziel, ohne unvollständige Tage und Schutztage), nicht ein eigener Schnitt.
+    private func stripAverage(_ data: NewProgressSummary) -> Double? {
+        data.showsWeekNumbers ? weekAverage(data) : nil
+    }
+
+    private func stripBalance(_ data: NewProgressSummary) -> Z2ProgressBoard.Balance? {
+        guard data.showsWeekNumbers else { return nil }
+        return Z2ProgressBoard.balance(averageIntake: weekAverage(data), expenditure: currentExpenditure())
+    }
+
+    /// GP-0354: Strich „Tagesziel“ mit derselben Zahl wie „Heute“ und „Ziel und Tagesziel“ (`Z2DayTargets` und
+    /// Zuschlag aus Apple Health), nur ohne Sollbereich und nur mit Wochenzahlen.
+    private func stripTarget(_ data: NewProgressSummary) -> Double? {
+        guard data.showsWeekNumbers, targetRange == nil, let plan = planStore.plan else { return nil }
+        return Z2DayTargets.target(on: .now, plan: plan, book: dayTargetBook ?? .empty, rangeOn: false)
+            + Z2Activity.goalBonus(day: .now, gate: gate)
+    }
+
+    private func measureStripsCard(_ data: NewProgressSummary) -> some View {
+        Z2MeasureStripsCard(journey: stripJourney(data), averageEaten: stripAverage(data),
+                            range: data.showsWeekNumbers ? targetRange : nil,
+                            target: stripTarget(data),
+                            balance: stripBalance(data), bmi: data.bmi,
+                            onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
     }
 
     // MARK: GP-0300 Sollbereich

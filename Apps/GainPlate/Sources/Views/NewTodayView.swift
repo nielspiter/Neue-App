@@ -40,13 +40,31 @@ struct NewTodayView: View {
     @AppStorage(Z2PreviewFlags.homeVariantKey) private var previewHomeVariant = ""
     private var previewHome: Bool { _ = (previewHomeOld, previewHomeVariant); return Z2PreviewFlags.home() }
     private var weekOnTop: Bool { _ = (previewHomeOld, previewHomeVariant); return Z2PreviewFlags.weekOnTop() }
-    @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBars = false
     /// GP-0351 (Vorschau): Nährwerte als eigenes Feld 2 auch ohne Sollbereich; der Wert löst das Neuzeichnen aus.
     @AppStorage(Z2PreviewFlags.macroFieldKey) private var previewMacroField = false
     private var macroFieldShown: Bool { _ = previewMacroField; return Z2PreviewFlags.macroField() }
+    @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBarsLegacy = false
+    @AppStorage(Z2PreviewFlags.weekStyleKey) private var previewWeekStyleRaw = ""
+    /// GP-0334: Wochenleiste der Vorschau (Bisher / Balken / Kapseln).
+    @AppStorage(Z2PreviewFlags.fewerRingsKey) private var previewFewerRings = false
+    /// GP-0354: nur Stufe 2; dieselbe Leiste unter dem Kopf und „Woche ganz oben“ (Form und Lage sind getrennt wählbar).
+    private var previewWeekStyle: Z2PreviewFlags.WeekStyle {
+        guard isStage2 else { return .standard }
+        return Z2PreviewFlags.effectiveWeekStyle(Z2PreviewFlags.weekStyle(raw: previewWeekStyleRaw, legacyBars: previewWeekBarsLegacy),
+                                          fewerRings: previewFewerRings)
+    }
+    private var previewWeekBars: Bool { previewWeekStyle == .bars }
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
     @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
     @State private var calendarAnchor: Date = .now
+    /// GP-0355 (Video 10.12.): archivierte Teile (ab Werk aus, Bereich „Archiv“ im Profil, `Z2Archive`); die Werte lösen
+    /// das Neuzeichnen aus.
+    @AppStorage(Z2Archive.Item.streak.key) private var archiveStreak = false
+    @AppStorage(Z2Archive.Item.balanceCard.key) private var archiveBalanceCard = false
+    @AppStorage(Z2Archive.Item.dayStatus.key) private var archiveDayStatus = false
+    @AppStorage(Z2Archive.Item.todayIdeas.key) private var archiveTodayIdeas = false
+    /// GP-0355f (Nachtrag 11): Trainings-Zeilen auf „Heute“ in Stufe 2 nur mit Archiv-Schalter „Training“.
+    @AppStorage(Z2Archive.Item.training.key) private var archiveTraining = false
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     /// GP-0309: einmaliger Hinweis, wenn der Sollbereich die bisherige Karte ersetzt (kein Sprung ohne Erklärung).
@@ -141,11 +159,11 @@ struct NewTodayView: View {
                     // Schalter `Z2Balance.hidesExtras` aus ist (dann als Wisch-Seiten wie bisher).
                     Group {
                         if Z2Balance.hidesExtras() {
-                            balanceCard
+                            calorieCard
                         } else {
                             NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
                                           day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
-                                balanceCard
+                                calorieCard
                             }
                         }
                     }
@@ -212,7 +230,8 @@ struct NewTodayView: View {
                 }
                 if !Z2CardBook.isOn() { pendingCards }
                 // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
-                if ExerciseRules.showsSection(gate) {
+                // GP-0355f (Nachtrag 11): in Stufe 2 ab Werk im Archiv (`Z2Archive.Item.training`); Schutzregel bleibt.
+                if ExerciseRules.showsSection(gate), Z2Archive.showsTodayTraining(stage2: isStage2, switchOn: archiveTraining) {
                     ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }) { entry in
                         ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
                             .foregroundColor(style.primaryText.color)
@@ -251,13 +270,17 @@ struct NewTodayView: View {
                     }
                 }
                 // GP-0172: Erfassungsstand nur an vergangenen Tagen (Stufe 2), öffnet `DayStatusSheet`.
-                if Z2DayStatusLink.shows(day: day, now: .now, on: isStage2) {
+                // GP-0355 (Video 10.12., D12): ab Werk im Archiv (`Z2Archive.Item.dayStatus`).
+                if archiveDayStatus, Z2DayStatusLink.shows(day: day, now: .now, on: isStage2) {
                     Z2DayStatusRow(day: day, dayMeals: todayMeals)
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
-                NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
-                                  showsNumbers: rowsShowNumbers)
+                // GP-0355 (Video 10.12., E13): ab Werk im Archiv (`Z2Archive.Item.todayIdeas`).
+                if archiveTodayIdeas {
+                    NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
+                                      showsNumbers: rowsShowNumbers)
+                }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -315,6 +338,29 @@ struct NewTodayView: View {
         // GP-0343 (H2): das neuere von letzter Wiegung und Rechen-Gewicht („Ziel neu berechnen“).
         return Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first),
                                      protection: gate.protection)
+    }
+
+    /// GP-0355 (Video 10.12., C8–C10): ab Werk „Zugeführt / Verbleibend“ und darunter die Nährwerte als eigene Anzeige;
+    /// der Archiv-Schalter holt die bisherige Karte zurück (Bilanz-Formen A bis F bzw. Sollbereich-Karte).
+    @ViewBuilder private var calorieCard: some View {
+        if archiveBalanceCard {
+            balanceCard
+        } else {
+            intakeCard
+        }
+    }
+
+    private var intakeCard: some View {
+        VStack(spacing: style.spacing.s) {
+            // GP-0343 (H3): Meldung nach der Angleichung an den Sollbereich (nur mit eingeschaltetem Sollbereich).
+            if rangeSyncNote {
+                Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
+            }
+            Z2IntakeCard(values: Z2Intake.values(summary: summary)) { showsDaySheet = true }
+            Z2MacroInfoCard(summary: summary)
+        }
+        // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
+        .onAppear { if let range = targetRange { syncTarget(range) } }
     }
 
     @ViewBuilder private var balanceCard: some View {
@@ -496,36 +542,108 @@ struct NewTodayView: View {
     // MARK: GP-0298 Kopf: Wortmarke, Kalender-Symbol, Wochenleiste
 
     /// Wochenleiste oder aufgeklappter Monat/Jahr an Ort und Stelle (GP-0292/0298).
+    /// GP-0355 (Video 10.12., B5–B7): mit dem neuen Kopf darunter eine Zeile „Heute“ (zurück zum heutigen Tag) und, wenn
+    /// der Monat offen ist, ein deutliches „OK“, das ihn wieder zuklappt (Regeln `Z2TodayCalendar`).
     @ViewBuilder private var calendarRow: some View {
         if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom) {
             // Aufgeklappt ohne eigenes Fenster; Tag wählen passiert hier.
-            Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
-                            anchor: $calendarAnchor, inline: Z2TodayHead.isOn()) { picked in
-                Z2Motion.change {
-                    selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+            VStack(spacing: style.spacing.s) {
+                Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
+                                anchor: $calendarAnchor, inline: Z2TodayHead.isOn()) { picked in
+                    applyCalendar(Z2TodayCalendar.picked(picked, in: calendarState, today: .now,
+                                                         calendar: Z2CalendarZoom.calendar()))
                 }
+                if Z2TodayHead.isOn() { calendarActions }
             }
             .surfaceCard()
+        } else if calendarOn, Z2TodayHead.isOn() {
+            VStack(spacing: style.spacing.xs) {
+                weekStrip
+                calendarActions
+            }
         } else {
             weekStrip
         }
     }
 
-    /// GP-0346 (Paket 1): eine Kopfzeile. Links „Heute, Mittwoch, 9. Dezember“ als Überschrift (daneben die Serie),
-    /// rechts das Kalender-Symbol (klappt den Monat auf und wieder zu) und das GainPlate-Zeichen. Bei größter Schrift
-    /// steht der Titel über dem Kalender-Symbol und darf umbrechen; das Zeichen (nur Schmuck) bleibt dann weg.
+    /// GP-0355: heutiger Stand des aufklappbaren Kalenders als Modell (`Z2TodayCalendar`).
+    private var calendarState: Z2TodayCalendar.State {
+        Z2TodayCalendar.State(selectedDay: selectedDay, month: calendarAnchor, isOpen: Z2CalendarZoom.isExpanded(calendarZoom))
+    }
+
+    /// Übernimmt einen neuen Stand: gewählter Tag, angezeigter Monat, auf oder zu (zu = Wochenleiste).
+    private func applyCalendar(_ next: Z2TodayCalendar.State) {
+        Z2Motion.change {
+            selectedDay = next.selectedDay
+            calendarAnchor = next.month
+            if !next.isOpen {
+                calendarZoom = .week
+            } else if !Z2CalendarZoom.isExpanded(calendarZoom) {
+                calendarZoom = .month
+            }
+        }
+    }
+
+    /// GP-0355 (B5/B6): „Heute“ (sichtbar, wenn ein anderer Tag gewählt oder der Monat offen ist) und „OK“ (nur offen).
+    /// Eigene Knopf-Form `.borderless`: in einer Listenzeile machen Knöpfe mit der Standard-Form sonst die ganze Zeile zu
+    /// einer Tippfläche (Ursache des Kalender-Fehlers aus Video 10, siehe `Z2CalendarPanel`).
+    @ViewBuilder private var calendarActions: some View {
+        let state: Z2TodayCalendar.State = calendarState
+        let cal: Calendar = Z2CalendarZoom.calendar()
+        let showsToday: Bool = Z2TodayCalendar.showsTodayButton(state, today: .now, calendar: cal)
+        if showsToday || state.isOpen {
+            HStack(spacing: style.spacing.s) {
+                if showsToday {
+                    Button {
+                        applyCalendar(Z2TodayCalendar.backToToday(state, today: .now, calendar: cal))
+                    } label: {
+                        Label(T("gp355.today"), systemImage: "arrow.uturn.backward")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(style.primaryText.color)
+                            .padding(.horizontal, style.spacing.m)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .overlay(Capsule().strokeBorder(style.cardBorder.color, lineWidth: 1))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityHint(T("gp355.today.hint"))
+                }
+                Spacer(minLength: 0)
+                if state.isOpen {
+                    Button {
+                        applyCalendar(Z2TodayCalendar.confirmed(state))
+                    } label: {
+                        Text(T("gp355.calendar.ok"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(style.primaryButtonText.color)
+                            .padding(.horizontal, style.spacing.l)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .background(style.primaryButtonFill.color, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityHint(T("gp355.calendar.ok.hint"))
+                }
+            }
+        }
+    }
+
+    /// GP-0355 (Video 10.12., B2/B3): eine Kopfzeile. Links das Datum wie bei Apple („Donnerstag, 11. Dezember“), gleich
+    /// daneben das Kalender-Symbol (klappt den Monat auf und wieder zu), ganz rechts Zeichen und Name der App. Die Serie
+    /// (Blatt) steht nur noch mit dem Archiv-Schalter neben dem Datum. Bei größter Schrift stehen die Teile untereinander;
+    /// das Zeichen (nur Schmuck) bleibt ab großer Schrift weg.
     private var topBar: some View {
         Z2TwoPart(alignment: .center, spacing: style.spacing.xs, minGap: style.spacing.s) {
-            titleWithStreak
-                .layoutPriority(1)
-        } trailing: {
             HStack(alignment: .center, spacing: style.spacing.xs) {
+                dateTitle
+                    .layoutPriority(1)
                 if calendarOn { calendarToggle }
-                // Prüfbefund 10.12.: ab großer Schrift ist für das Zeichen kein Platz neben Titel und Kalender.
-                if !typeSize.isAccessibilitySize, typeSize <= .large {
-                    Z2HeaderMark()
-                        .accessibilityHidden(true)
-                }
+            }
+        } trailing: {
+            // Prüfbefund 10.12.: ab großer Schrift ist für das Zeichen kein Platz neben Datum und Kalender.
+            if !typeSize.isAccessibilitySize, typeSize <= .large {
+                Z2HeaderMark()
+                    .accessibilityHidden(true)
             }
         }
         .onAppear {
@@ -539,10 +657,7 @@ struct NewTodayView: View {
     /// Kalender-Symbol: Woche ↔ Monat (das Jahr erreicht man im Monat über die Überschrift).
     private var calendarToggle: some View {
         Button {
-            Z2Motion.change {
-                if !Z2CalendarZoom.isExpanded(calendarZoom) { calendarAnchor = day }
-                calendarZoom = Z2CalendarZoom.toggled(calendarZoom)
-            }
+            applyCalendar(Z2TodayCalendar.toggled(calendarState, today: .now, calendar: Z2CalendarZoom.calendar()))
         } label: {
             Image(systemName: Z2CalendarZoom.isExpanded(calendarZoom) ? "calendar.badge.minus" : "calendar")
                 .font(.title3)
@@ -550,7 +665,7 @@ struct NewTodayView: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityLabel(Z2CalendarZoom.isExpanded(calendarZoom) ? T("gp292.collapse") : T("gp292.expand"))
         .accessibilityHint(T("gp298.calendar.hint"))
     }
@@ -561,34 +676,28 @@ struct NewTodayView: View {
                              hidden: streakHidden)
     }
 
-    /// Titel der Kopfzeile mit der Serie gleich daneben (GP-0321: so auch in der Vorschau „Startseite Platz 1“).
-    /// Bei größter Schrift steht die Serie unter dem Titel.
-    private var titleWithStreak: some View {
+    /// Datum der Kopfzeile; die Serie daneben nur mit dem Archiv-Schalter (GP-0355, B2). Bei größter Schrift darunter.
+    private var dateTitle: some View {
         Z2XxlStack(alignment: .center, spacing: style.spacing.s) {
             dayLineText
-            if showsStreak {
+            if archiveStreak, showsStreak {
                 Z2StreakChip(dates: visibleMeals.map(\.date))
             }
         }
     }
 
-    /// Titel wie im Entwurf Platz 1: kurz „Heute“ (bzw. der Wochentag), darunter klein das Datum; so passt die Zeile
-    /// neben Kalender-Knopf und Zeichen (Prüfbefund 10.12.: der lange Satz brach sonst in drei Zeilen um).
+    /// GP-0355 (B3): das Datum selbst ist die Überschrift, in der Form des Geräts (`Z2TodayHeader.dateLine`).
+    /// Vorgelesen wird „Heute, …“, wenn der heutige Tag gezeigt wird.
     private var dayLineText: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
-                .font(.title2.weight(.bold))
-                .foregroundColor(style.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(day.formatted(.dateTime.weekday(.abbreviated).day().month(.wide)))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                                    : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-        .accessibilityAddTraits(.isHeader)
+        let line: String = Z2TodayHeader.dateLine(day)
+        return Text(line)
+            .font(.title3.weight(.bold))
+            .foregroundColor(style.primaryText.color)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(isToday ? T("gp298.dayLine.today", line) : line)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.
@@ -685,62 +794,102 @@ struct NewTodayView: View {
         return Button {
             selectedDay = today ? nil : d
         } label: {
-            VStack(spacing: style.spacing.xs) {
-                Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
-                    .font(.caption)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundColor(style.secondaryText.color)
-                ZStack {
-                    Circle()
-                        .fill(selected ? style.primaryButtonFill.color : Color.clear)
-                    Circle()
-                        .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
-                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
-                    if !previewWeekBars,
-                       let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
-                        if ring.showsTrack {
-                            Circle()
-                                .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
-                                .padding(1.5)
-                        }
-                        if let fill = ring.fill {
-                            Circle()
-                                .trim(from: 0, to: fill)
-                                .stroke(ringColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                                .padding(1.5)
-                        }
-                    }
-                    Text(d.formatted(.dateTime.day()))
-                        .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
-                }
-                .frame(width: 36, height: 36)
-                // GP-0333 (Vorschau „Wochenleiste mit Balken“): kleiner Balken je Tag statt Ring um die Zahl.
-                if previewWeekBars,
-                   let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
-                        Capsule().fill(ringColor).frame(width: 24 * (ring.fill ?? 0))
-                    }
-                    .frame(width: 24, height: 5)
-                    .accessibilityHidden(true)
-                } else {
-                    Circle()
-                        .fill(has ? style.kcalAccent.color : Color.clear)
-                        .frame(width: 6, height: 6)
-                }
+            if previewWeekStyle == .capsules {
+                weekCapsule(d, has: has, selected: selected, today: today)
+            } else {
+                weekDayCircle(d, has: has, progress: progress, selected: selected, today: today, ringColor: ringColor)
             }
-            // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityHint(T("ns.week.hint"))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// GP-0334 (Vorschau „Woche als Kapseln“, Kalender Platz 4): hohe Kapsel mit Kürzel, Zahl und Punkt an Tagen mit
+    /// Einträgen. Der Punkt heißt nur „eingetragen“, nie „erreicht“; darum auch im Schutzfall ohne Wertung.
+    private func weekCapsule(_ d: Date, has: Bool, selected: Bool, today: Bool) -> some View {
+        let fg: Color = selected ? style.primaryButtonText.color : style.primaryText.color
+        return VStack(spacing: style.spacing.xs) {
+            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(selected ? fg : style.secondaryText.color)
+            Text(d.formatted(.dateTime.day()))
+                .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(fg)
+            // Punkt wie in der bisherigen Leiste (nur „eingetragen“); kein Haken, der nach „geschafft“ aussieht.
+            Circle()
+                .fill(selected ? fg : style.kcalAccent.color)
+                .frame(width: 6, height: 6)
+                .opacity(has ? 1 : 0)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, style.spacing.s)
+        .frame(maxWidth: .infinity, minHeight: 64)
+        .background(Capsule().fill(selected ? style.primaryButtonFill.color : Color.clear))
+        .overlay(Capsule().strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1))
+        .contentShape(Capsule())
+    }
+
+    /// `ringColor`: GP-0349 (eine Zählung): Akzentfarbe nur für Tage, die „im Sollbereich“ bzw. „im Tagesziel“ zählen.
+    private func weekDayCircle(_ d: Date, has: Bool, progress: Double, selected: Bool, today: Bool,
+                               ringColor: Color) -> some View {
+        VStack(spacing: style.spacing.xs) {
+            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(style.secondaryText.color)
+            ZStack {
+                Circle()
+                    .fill(selected ? style.primaryButtonFill.color : Color.clear)
+                Circle()
+                    .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
+                // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
+                if !previewWeekBars,
+                   let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                    if ring.showsTrack {
+                        Circle()
+                            .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
+                            .padding(1.5)
+                    }
+                    if let fill = ring.fill {
+                        Circle()
+                            .trim(from: 0, to: fill)
+                            .stroke(ringColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .padding(1.5)
+                    }
+                }
+                Text(d.formatted(.dateTime.day()))
+                    .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
+            }
+            .frame(width: 36, height: 36)
+            // GP-0333 (Vorschau „Wochenleiste mit Balken“): kleiner Balken je Tag statt Ring um die Zahl.
+            if previewWeekBars,
+               let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
+                    Capsule().fill(ringColor).frame(width: 24 * (ring.fill ?? 0))
+                }
+                .frame(width: 24, height: 5)
+                .accessibilityHidden(true)
+            } else {
+                Circle()
+                    .fill(has ? style.kcalAccent.color : Color.clear)
+                    .frame(width: 6, height: 6)
+            }
+        }
+        // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     // MARK: Hintergrund-Auswertung (P4)

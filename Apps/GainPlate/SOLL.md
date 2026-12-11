@@ -557,6 +557,10 @@ Kennzahl N5 heute: 5 von 11 Muss-Funktionen ganz erfüllt. Punktzahlen unten sin
   ehrliche Spanne; Schutz ab 18 und bei niedrigem Gewicht; alles ohne Konto auf dem iPhone.
 - **Weglassen:** große Lebensmittel-Datenbank, Vitamin-Listen, Trainingsplan, Fasten, Punkte-Währung, Werbung,
   verkaufte Serien-Rettung, viele Preis-Stufen.
+  Nachtrag 10.12.2026 (Video des Inhabers „Mein Film 10“, F18): Für Mahlzeiten wünscht der Inhaber „unbedingt eine
+  Datenbank von Rezepten“ mit Suche (Beispiele Spaghetti Bolognese, Pfannkuchen). Umgesetzt als eingebaute Gerichte-Liste
+  ohne Netz (`Resources/Dishes.json`, 71 Gerichte aus dem Wochenplan), jedes Gericht aus den Grundlebensmitteln
+  (`BasicFoods.json`, USDA) gerechnet, keine Internetsuche. Weggelassen bleibt eine große fremde Lebensmittel-Datenbank.
 
 #### 1. Für wen und wofür (ein Satz)
 

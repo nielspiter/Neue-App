@@ -76,4 +76,19 @@ extension Z2MealsTab {
     static func byTimeOfDay(_ recent: [Meal], calendar: Calendar = .current) -> [TodayTimeGroups.Group] {
         TodayTimeGroups.groups(of: recent, calendar: calendar)
     }
+
+    /// GP-0335: kurze Reiter-Namen (Früh, Mittag, Abend, Snack), damit vier Reiter nebeneinander passen.
+    static func tabKey(_ kind: TodayTimeGroups.Kind) -> String {
+        switch kind {
+        case .breakfast: return "gp335.tab.breakfast"
+        case .lunch: return "gp335.tab.lunch"
+        case .dinner: return "gp335.tab.dinner"
+        case .snack: return "gp335.tab.snack"
+        }
+    }
+
+    /// GP-0335 (Vorschau „Mahlzeiten Platz 3“, Reiter nach Tageszeit): frühere Gerichte aus einer Tageszeit.
+    static func inKind(_ recent: [Meal], kind: TodayTimeGroups.Kind, calendar: Calendar = .current) -> [Meal] {
+        recent.filter { TodayTimeGroups.kind(for: $0.date, calendar: calendar) == kind }
+    }
 }

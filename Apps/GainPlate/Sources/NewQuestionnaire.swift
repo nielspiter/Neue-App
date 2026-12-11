@@ -172,9 +172,15 @@ enum NewQuestionnaire {
 
     /// Antworten für `GainPlan.make`: „Aufbauen“ wird je nach Tempo zu einem Aufbau-Weg, alles andere bleibt, wie es ist.
     /// Ohne Tempo-Antwort gilt „standard“.
-    static func planAnswers(_ answers: OnboardingAnswers) -> OnboardingAnswers {
+    static func planAnswers(_ answers: OnboardingAnswers,
+                            singleGain: Bool = Z2PreviewFlags.singleGain()) -> OnboardingAnswers {
         guard answers["goal"] == buildRaw else { return answers }
         var result: OnboardingAnswers = answers
+        // GP-0341 (Vorschau): ein einziges Zunehmen, gerechnet wie „Muskeln aufbauen“ (ruhigstes Tempo der drei Wege).
+        if singleGain {
+            result["goal"] = GainPlan.Goal.muscle.rawValue
+            return result
+        }
         let pace: Pace = Pace(rawValue: answers[paceID] ?? "") ?? .standard
         result["goal"] = pace.planGoal
         return result
@@ -257,7 +263,9 @@ enum NewQuestionnaire {
                     OnboardingOption(Pace.fast.rawValue, title: T("nq6.pace.fast"), subtitle: T("nq6.pace.fast.sub"), systemImage: "gauge.with.dots.needle.100percent")
                 ]),
                 // GP-0133 (Nr. 16): In Stufe 2 ersetzt die eigene Seite mit Schieber diese Frage (`Z2StartPace`).
-                isVisible: { answers in buildOnly(answers) && !Z2StartPace.replacesQuestion() }
+                isVisible: { answers in
+                    buildOnly(answers) && !Z2StartPace.replacesQuestion() && !Z2PreviewFlags.singleGain()
+                }
             ),
             // GP-0120 (Anfang): „Wie bist du auf GainPlate gekommen?“, nur Stufe 2, nur auf dem iPhone, nie gesendet.
             Z2StartExtras.sourcePage(),

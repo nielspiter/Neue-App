@@ -65,7 +65,7 @@ struct WatchHomeView: View {
                     }
                 }
             }
-            .navigationTitle("GainPlate")
+            .navigationTitle("Kalorama")
         }
         .onAppear { store.refreshWaiting() }
     }

@@ -572,7 +572,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
                      screen: NewDayScoreCard.self, check: Self.checkDayScore),
             NewRoute(action: .activity,
                      stage1: "Heute ohne Schritte- und Verbrannt-Karte",
-                     stage2: "Heute → Schritte- und Verbrannt-Karte (Z2ActivityCards), nur mit Apple Health, im Schutzfall aus",
+                     stage2: "Heute → Schritte- und Verbrannt-Karte (Z2ActivityCards), nur mit Apple Health, im Schutzfall aus, ab Werk im Archiv (GP-0355f)",
                      screen: Z2ActivityCards.self, check: Self.checkActivity),
             NewRoute(action: .weightHistory,
                      stage1: "Fortschritt → Gewichtsverlauf (NewProgressView)",

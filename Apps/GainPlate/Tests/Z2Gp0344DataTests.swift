@@ -143,7 +143,7 @@ final class Z2Gp0344DataTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder.appendingPathComponent("GainPlate-Ordner.pdf"),
                                                 withIntermediateDirectories: true)
 
-        let removed = AppDataWipe.removeTemporaryExports(in: folder, appNames: ["GainPlate"])
+        let removed = AppDataWipe.removeTemporaryExports(in: folder, appNames: AppDataWipe.appNames)
 
         XCTAssertEqual(Set(removed), Set(exports))
         let left = Set(try FileManager.default.contentsOfDirectory(atPath: folder.path))

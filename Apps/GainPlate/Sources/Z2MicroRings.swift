@@ -110,6 +110,9 @@ struct Z2MicroRingView: View {
     let style: SurfaceStyle
     @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = Z2MicroRings.ringDiameter
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0338 (Vorschau „weniger Ringe“): Balken statt Ring.
+    @AppStorage(Z2PreviewFlags.fewerRingsKey) private var fewerRings = false
+    @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = Z2MicroRings.lineWidth
 
     private var wide: Bool { Z2XxlLayout.stacked(for: typeSize, stage2: SurfaceStyle.isStage2()) }
 
@@ -133,10 +136,42 @@ struct Z2MicroRingView: View {
         .frame(width: diameter, height: diameter)
     }
 
+    /// GP-0338: Zahl, Name, waagrechter Balken (Anteil am Richtwert, höchstens voll) und Richtwert; ohne Wertung.
+    private func bar(_ accent: SurfaceColor) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(ring.valueText)
+                .font(.headline).monospacedDigit()
+                .foregroundColor(style.primaryText.color)
+                .modifier(Z2NumberLine(minScale: 0.7))
+            Text(T(ring.titleKey))
+                .font(.caption)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Z2MicroRings.track(for: ring.key, style: style).color)
+                    if let fill = ring.fill, fill > 0 {
+                        Capsule().fill(accent.color).frame(width: max(geo.size.width * fill, barHeight))
+                    }
+                }
+            }
+            .frame(height: barHeight)
+            if !ring.referenceText.isEmpty {
+                Text(ring.referenceText)
+                    .font(.caption2)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     var body: some View {
         let accent = Z2MicroRings.accent(for: ring.key)
         Group {
-            if wide {
+            if fewerRings && SurfaceStyle.isStage2() {
+                bar(accent)
+            } else if wide {
                 HStack(alignment: .center, spacing: style.spacing.s) {
                     circle(accent, valueInside: false)
                     VStack(alignment: .leading, spacing: 2) {

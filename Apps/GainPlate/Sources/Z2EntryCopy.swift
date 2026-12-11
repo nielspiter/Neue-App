@@ -19,6 +19,11 @@ enum Z2EntryCopy {
         isOn(defaults: defaults, fallback: fallback) && !DiaryCopy.copyable([meal]).isEmpty
     }
 
+    /// Letzter wählbarer Augenblick im Kopier-Kalender der neuen Oberfläche: Ende des heutigen Tages (keine künftigen Tage).
+    static func endOfToday(now: Date = .now, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+    }
+
     /// Kopiert `meal` auf die gewählten Tage (Uhrzeit wie im Original). In Stufe 2 steht danach „Rückgängig“ in der einen
     /// Leiste; das nimmt alle Kopien wieder weg. Zurück kommt, wie viele Einträge echt eingetragen und wie viele vorgeplant wurden.
     @discardableResult

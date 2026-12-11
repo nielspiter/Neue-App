@@ -1,8 +1,8 @@
 /* Widget GainPlate */
 "widget.name" = "Dein Tag";
 "widget.description" = "Noch offen, heute gegessen, Eiweiß oder die Woche: lange drücken und „Widget bearbeiten“ wählen.";
-"widget.setup" = "Öffne GainPlate und richte dein Tagesziel ein.";
-"widget.setup.short" = "GainPlate einrichten";
+"widget.setup" = "Öffne Kalorama und richte dein Tagesziel ein.";
+"widget.setup.short" = "Kalorama einrichten";
 "widget.inline" = "Noch %@ kcal";
 "widget.kcalLeft" = "kcal bis zum Ziel";
 "widget.span" = "geschätzt %1$@ bis %2$@";
@@ -45,7 +45,7 @@
 
 /* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Widget ohne Zahlen */
 "prot4.widget.neutral" = "Eintragen";
-"prot4.widget.neutral.short" = "GainPlate · Eintragen";
+"prot4.widget.neutral.short" = "Kalorama · Eintragen";
 
 /* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026) */
 "widget.ca" = "ca. %@";
@@ -69,5 +69,5 @@
 "p7.widget.sampleMeal" = "Haferflocken mit Skyr";
 "p7.widget.actions.name" = "Schnell eintragen";
 "p7.widget.actions.description" = "Letzte Mahlzeit nochmal und ein Glas Wasser, mit einem Tipp.";
-"p7.widget.actions.empty" = "Trag in GainPlate eine Mahlzeit ein. Danach kannst du sie hier mit einem Tipp wiederholen.";
-"p7.widget.later" = "Landet im Tagebuch, sobald du GainPlate öffnest.";
+"p7.widget.actions.empty" = "Trag in Kalorama eine Mahlzeit ein. Danach kannst du sie hier mit einem Tipp wiederholen.";
+"p7.widget.later" = "Landet im Tagebuch, sobald du Kalorama öffnest.";

@@ -29,6 +29,8 @@ struct NewMealSummaryHeader: View {
     }
     private var style: SurfaceStyle { SurfaceStyle.current }
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0339: Vorschau „Eigener Ergebnis-Kopf“ (nur Stufe 2): Nährwerte als ein geteilter Balken.
+    @AppStorage(Z2PreviewFlags.resultHeadKey) private var previewResultHead = false
     /// GP-0053 (D223): nur Stufe 2 und nur bei den größten Schriftstufen untereinander; sonst unverändert.
     private var stacked: Bool { SurfaceStyle.isStage2() && typeSize.isAccessibilitySize }
 
@@ -59,7 +61,9 @@ struct NewMealSummaryHeader: View {
                         .background(Capsule().fill(style.cardBorder.color))
                 }
             }
-            if stacked {
+            if previewResultHead && SurfaceStyle.isStage2() {
+                Z2MacroSplitBar(protein: protein, carbs: carbs, fat: fat, isEstimate: isEstimate)
+            } else if stacked {
                 VStack(spacing: style.spacing.s) { parts }
             } else {
                 HStack(spacing: style.spacing.s) { parts }
