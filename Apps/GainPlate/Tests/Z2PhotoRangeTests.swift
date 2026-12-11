@@ -12,9 +12,12 @@ final class Z2PhotoRangeTests: XCTestCase {
 
     func testSwitchIsOffByDefaultAndFollowsKey() {
         let d = freshDefaults()
-        XCTAssertFalse(Z2PhotoRange.isOn(defaults: d))
+        XCTAssertFalse(Z2PhotoRange.isOn(defaults: d, shown: true))
         d.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
-        XCTAssertTrue(Z2PhotoRange.isOn(defaults: d))
+        XCTAssertTrue(Z2PhotoRange.isOn(defaults: d, shown: true))
+        // GP-0197 (F4): ab Werk keine Spanne, auch in Stufe 2.
+        XCTAssertFalse(Z2PhotoRange.shown)
+        XCTAssertFalse(Z2PhotoRange.isOn(defaults: d))
     }
 
     func testNoLineWhenSwitchOff() {

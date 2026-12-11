@@ -4,9 +4,14 @@ import Foundation
 /// Nur Anzeige: die Grenzen kommen unverändert aus `MealEstimate.plateSpan` (Estimate.swift bleibt unberührt).
 /// Nur sichtbar, wenn der Schalter `surfaceStage2` an ist (ab Werk aus); sonst sieht das Ergebnis aus wie bisher.
 enum Z2PhotoRange {
-    /// Schalter wie in `SurfaceStyle.current(defaults:)`.
-    static func isOn(defaults: UserDefaults = .standard) -> Bool {
-        SurfaceStyle.isStage2(defaults: defaults)
+    /// GP-0197 (Antwort-Zweig zu F4 „ca. bleibt, höchstens einmal je Seite“; Messlatte 38a, A7, A12): Die Spanne
+    /// „Meist zwischen … kcal“ entfällt. „Meist“ behauptet eine Trefferquote, die nicht gemessen ist, und die Spanne ist
+    /// eine zweite, ungerundete Zahlenangabe neben der „ca.“-Zahl. Regel bleibt im Code (`shown`), Estimate.swift unberührt.
+    static let shown = false
+
+    /// Schalter wie in `SurfaceStyle.current(defaults:)`, dazu `shown`.
+    static func isOn(defaults: UserDefaults = .standard, shown: Bool = Z2PhotoRange.shown) -> Bool {
+        shown && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Grenzen als ganze Zahlen, oder nil, wenn eine Spanne nichts sagen würde (keine Breite, keine Zahl, Unsinn).
