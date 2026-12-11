@@ -1,0 +1,43 @@
+# Öffentlicher TestFlight-Link für GainPlate und Wiederwert (externe Gruppe + Beta-Prüfung).
+# Start per Push auf diesen Strang-Zweig. Modus in scripts/asc_beta_link.modus:
+# „pruefen“ liest nur; „einreichen“ legt Gruppe/Link an und reicht zur Beta-Prüfung ein (Auftrag Niels 11.12.2026).
+name: TestFlight-Link (GainPlate + Wiederwert)
+
+on:
+  push:
+    branches: [claude/project-thread-f3wclj]
+    paths:
+      - scripts/asc_beta_link.py
+      - scripts/asc_beta_link.modus
+      - .github/workflows/asc-beta-link-zwei.yml
+
+permissions:
+  contents: read
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: com.nielspiter.gainplate
+            privacy: https://nielspiter.github.io/Neue-App/gainplate/privacy.html
+          - app: com.nielspiter.wiederwert
+            privacy: https://nielspiter.github.io/Neue-App/wiederwert/privacy.html
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet "pyjwt[crypto]"
+      - run: ASC_MODUS="$(tr -d '[:space:]' < scripts/asc_beta_link.modus)" python3 -u scripts/asc_beta_link.py
+        env:
+          PYTHONPATH: scripts
+          ASC_APP: ${{ matrix.app }}
+          BETA_PRIVACY_URL: ${{ matrix.privacy }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BETA_KONTAKT_EMAIL: ${{ secrets.BETA_KONTAKT_EMAIL }}
+          BETA_KONTAKT_VORNAME: ${{ secrets.BETA_KONTAKT_VORNAME }}
+          BETA_KONTAKT_NACHNAME: ${{ secrets.BETA_KONTAKT_NACHNAME }}
+          BETA_KONTAKT_TELEFON: ${{ secrets.BETA_KONTAKT_TELEFON }}

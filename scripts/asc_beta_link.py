@@ -22,16 +22,37 @@ GRUPPE = os.environ.get("BETA_GRUPPE", "Öffentlicher Test")
 LIMIT = int(os.environ.get("BETA_LIMIT", "100"))
 PRIVACY = os.environ.get("BETA_PRIVACY_URL", "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")
 
-BESCHREIBUNG = {
-    "de-DE": "Kalorien und Nährwerte per Foto schätzen, Tagebuch, Ziele für Aufbauen und Halten. "
-             "Bitte probiere ein paar Mahlzeiten-Fotos aus und schick Rückmeldung über TestFlight.",
-    "en-US": "Estimate calories and nutrients from a photo, food diary, goals for gaining and maintaining. "
-             "Please try a few meal photos and send feedback via TestFlight.",
+TEXTE = {
+    "com.nielspiter.gainplate": {
+        "beschreibung": {
+            "de-DE": "Kalorien und Nährwerte per Foto schätzen, Tagebuch, Ziele für Aufbauen und Halten. "
+                     "Bitte probiere ein paar Mahlzeiten-Fotos aus und schick Rückmeldung über TestFlight.",
+            "en-US": "Estimate calories and nutrients from a photo, food diary, goals for gaining and maintaining. "
+                     "Please try a few meal photos and send feedback via TestFlight.",
+        },
+        "neu": {
+            "de-DE": "Testfassung: Foto-Schätzung, Tagebuch, Wochenplan, Erinnerungen. Rückmeldung gern per Bildschirmfoto in TestFlight.",
+            "en-US": "Test build: photo estimate, diary, weekly plan, reminders. Feedback welcome via screenshot in TestFlight.",
+        },
+        "notiz": "No account needed. Photo estimates need a meal photo; the trial unlocks them.",
+    },
+    "com.nielspiter.wiederwert": {
+        "beschreibung": {
+            "de-DE": "Gebrauchte Sachen fotografieren, Wert schätzen lassen und fertige Inserate für Verkaufsbörsen vorbereiten. "
+                     "Bitte fotografiere ein paar Dinge, die du verkaufen würdest, und schick Rückmeldung über TestFlight.",
+            "en-US": "Photograph used items, get a value estimate and ready-made listings for resale marketplaces. "
+                     "Please try a few items you would sell and send feedback via TestFlight.",
+        },
+        "neu": {
+            "de-DE": "Testfassung: Foto-Schätzung, Preisspanne, Inserat-Vorlagen je Börse, Sammelliste. Rückmeldung gern per Bildschirmfoto in TestFlight.",
+            "en-US": "Test build: photo estimate, price range, listing drafts per marketplace, collection list. Feedback welcome via screenshot in TestFlight.",
+        },
+        "notiz": "No account needed. Value estimates need a photo of an item; the trial unlocks them.",
+    },
 }
-NEU = {
-    "de-DE": "Testfassung: Foto-Schätzung, Tagebuch, Wochenplan, Erinnerungen. Rückmeldung gern per Bildschirmfoto in TestFlight.",
-    "en-US": "Test build: photo estimate, diary, weekly plan, reminders. Feedback welcome via screenshot in TestFlight.",
-}
+_T = TEXTE.get(BUNDLE, TEXTE["com.nielspiter.gainplate"])
+BESCHREIBUNG = _T["beschreibung"]
+NEU = _T["neu"]
 
 
 def zeig(titel, wert):
@@ -105,7 +126,7 @@ def main():
     s, d = (200, {}) if not tel else call("PATCH", f"/v1/betaAppReviewDetails/{rid}", {"data": {"type": "betaAppReviewDetails", "id": rid, "attributes": {
         "contactEmail": mail, "contactFirstName": vor, "contactLastName": nach, "contactPhone": tel,
         "demoAccountRequired": False,
-        "notes": "No account needed. Photo estimates need a meal photo; the 14-day trial unlocks them."}}})
+        "notes": _T["notiz"]}}})
     print("Kontakt:", s, "" if s < 300 else err(d))
 
     # 2. Testinfos je Sprache
