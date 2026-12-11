@@ -212,3 +212,7 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - Regel: Tests, die nur Quelltext lesen (`#filePath`, `read("…")`, `contains("…")`), werden vor jedem Lauf ohne Mac nachgespielt (Werkzeug unter `koordination/zugang1/`, neben `kernimport.py`). Ein Lauf startet erst bei 0 Treffern.
 - Zweite Regel: Schlägt ein Wächter an, der eine offene Entscheidung des Inhabers schützt (hier: empfohlener Preis), wird zuerst die Sache beurteilt, nie zuerst der Wächter gelockert.
 - Nach der Vorgabe des Inhabers vom 10.12. gab es keinen dritten Lauf: Die Korrektur wartet auf den nächsten Sammellauf mit seinem Ja.
+
+## 11.12.2026: Zähl-Annahmen in Tests vor dem Lauf gegen den Quelltext prüfen
+
+Lauf 48730054033 (GainPlate, Video 10) rot an genau einem von 2718 Tests: `PlanDish.all + PlanDish.leanMore` ergab 140 statt 108, weil `PlanDish.all` die leichteren Gerichte schon enthält (`] + leanMore`). Die Daten waren richtig, der Test zählte doppelt; ein Reparaturlauf (48732110942) war nötig. Regel: Wer in einem Test Listen zusammensetzt oder Anzahlen festschreibt, spielt die Zählung vor dem Lauf offline gegen Quelltext und Daten nach (Python genügt). Und: Ein roter Test ist erst Befund, wenn geklärt ist, ob Daten oder Test falsch sind; dem Inhaber erst danach eine Auswirkung nennen (am 11.12. zuerst fälschlich „bis zu 32 Gerichte ohne Nährwerte“ gemeldet, dann berichtigt).
