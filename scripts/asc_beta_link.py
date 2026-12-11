@@ -16,22 +16,49 @@ import urllib.request
 
 from asc_abos import call, get_all, err, rel
 
-BUNDLE = os.environ.get("ASC_APP", "com.nielspiter.gainplate")
+APPS = {
+    "GainPlate": {
+        "bundle": "com.nielspiter.gainplate",
+        "privacy": "https://nielspiter.github.io/Neue-App/gainplate/privacy.html",
+        "notes": "No account needed. Photo estimates need a meal photo.",
+        "beschreibung": {
+            "de-DE": "Kalorien und Nährwerte per Foto schätzen, Tagebuch, Ziele für Aufbauen und Halten. "
+                     "Bitte probiere ein paar Mahlzeiten-Fotos aus und schick Rückmeldung über TestFlight.",
+            "en-US": "Estimate calories and nutrients from a photo, food diary, goals for gaining and maintaining. "
+                     "Please try a few meal photos and send feedback via TestFlight.",
+        },
+        "neu": {
+            "de-DE": "Testfassung: Foto-Schätzung, Tagebuch, Fortschritt, Profil. Rückmeldung gern per Bildschirmfoto in TestFlight.",
+            "en-US": "Test build: photo estimate, diary, progress, profile. Feedback welcome via screenshot in TestFlight.",
+        },
+    },
+    "Wiederwert": {
+        "bundle": "com.nielspiter.wiederwert",
+        "privacy": "https://nielspiter.github.io/Neue-App/wiederwert/privacy.html",
+        "notes": "No account needed. Take a photo of an item you want to sell; the app drafts listings for marketplaces. "
+                 "Publishing hands the draft over to the marketplace app; nothing is posted automatically.",
+        "beschreibung": {
+            "de-DE": "Gebrauchtes fotografieren, Wert einschätzen lassen und fertige Inserate für Marktplätze bekommen. "
+                     "Bitte probiere ein paar Gegenstände aus und schick Rückmeldung über TestFlight.",
+            "en-US": "Photograph second-hand items, get a value estimate and ready-made listings for marketplaces. "
+                     "Please try a few items and send feedback via TestFlight.",
+        },
+        "neu": {
+            "de-DE": "Testfassung: Fotos aufnehmen, Angebot erstellen, Inserate prüfen und an Marktplätze übergeben. "
+                     "Rückmeldung gern per Bildschirmfoto in TestFlight.",
+            "en-US": "Test build: take photos, create an offer, check listings and hand them to marketplaces. "
+                     "Feedback welcome via screenshot in TestFlight.",
+        },
+    },
+}
+APP = APPS[os.environ.get("BETA_APP", "GainPlate")]
+BUNDLE = os.environ.get("ASC_APP", APP["bundle"])
 MODUS = os.environ.get("ASC_MODUS", "pruefen")
 GRUPPE = os.environ.get("BETA_GRUPPE", "Öffentlicher Test")
 LIMIT = int(os.environ.get("BETA_LIMIT", "100"))
-PRIVACY = os.environ.get("BETA_PRIVACY_URL", "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")
-
-BESCHREIBUNG = {
-    "de-DE": "Kalorien und Nährwerte per Foto schätzen, Tagebuch, Ziele für Aufbauen und Halten. "
-             "Bitte probiere ein paar Mahlzeiten-Fotos aus und schick Rückmeldung über TestFlight.",
-    "en-US": "Estimate calories and nutrients from a photo, food diary, goals for gaining and maintaining. "
-             "Please try a few meal photos and send feedback via TestFlight.",
-}
-NEU = {
-    "de-DE": "Testfassung: Foto-Schätzung, Tagebuch, Wochenplan, Erinnerungen. Rückmeldung gern per Bildschirmfoto in TestFlight.",
-    "en-US": "Test build: photo estimate, diary, weekly plan, reminders. Feedback welcome via screenshot in TestFlight.",
-}
+PRIVACY = os.environ.get("BETA_PRIVACY_URL", APP["privacy"])
+BESCHREIBUNG = APP["beschreibung"]
+NEU = APP["neu"]
 
 
 def zeig(titel, wert):
@@ -105,7 +132,7 @@ def main():
     s, d = (200, {}) if not tel else call("PATCH", f"/v1/betaAppReviewDetails/{rid}", {"data": {"type": "betaAppReviewDetails", "id": rid, "attributes": {
         "contactEmail": mail, "contactFirstName": vor, "contactLastName": nach, "contactPhone": tel,
         "demoAccountRequired": False,
-        "notes": "No account needed. Photo estimates need a meal photo; the 14-day trial unlocks them."}}})
+        "notes": APP["notes"]}}})
     print("Kontakt:", s, "" if s < 300 else err(d))
 
     # 2. Testinfos je Sprache

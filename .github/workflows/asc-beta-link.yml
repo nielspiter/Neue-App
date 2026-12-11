@@ -1,7 +1,7 @@
 # Öffentlicher TestFlight-Link (externe Gruppe + Beta-Prüfung). Start per Push dieser Dateien auf den Sammelzweig,
 # weil die Datei nicht auf dem Standard-Zweig liegt. Der Modus steht in scripts/asc_beta_link.modus:
 # „pruefen“ liest nur; „einreichen“ ändert App Store Connect und darf nur nach dem Ja des Inhabers gesetzt werden.
-name: TestFlight-Link (GainPlate)
+name: TestFlight-Link
 
 on:
   push:
@@ -11,6 +11,13 @@ on:
       - scripts/asc_beta_link.modus
       - .github/workflows/asc-beta-link.yml
   workflow_dispatch:
+    inputs:
+      app:
+        description: "GainPlate oder Wiederwert"
+        required: true
+        default: GainPlate
+        type: choice
+        options: [GainPlate, Wiederwert]
 
 permissions:
   contents: read
@@ -25,7 +32,7 @@ jobs:
       - run: ASC_MODUS="$(tr -d '[:space:]' < scripts/asc_beta_link.modus)" python3 -u scripts/asc_beta_link.py
         env:
           PYTHONPATH: scripts
-          ASC_APP: com.nielspiter.gainplate
+          BETA_APP: ${{ inputs.app || 'GainPlate' }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
