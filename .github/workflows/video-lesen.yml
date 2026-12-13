@@ -24,7 +24,7 @@ on:
       max_usd:
         description: "Obergrenze in Dollar"
         required: false
-        default: "0.30"
+        default: "0.60"
 
 concurrency:
   group: video-lesen
@@ -57,7 +57,9 @@ jobs:
           VIDEO_APP: ${{ inputs.app }}
           VIDEO_NAME: ${{ inputs.name }}
           VIDEO_MAX_USD: ${{ inputs.max_usd }}
-        run: python3 qa/video_lesen.py
+        run: |
+          pip install --quiet yt-dlp
+          python3 qa/video_lesen.py
       - name: Ergebnis ins Repo legen
         env:
           APP: ${{ inputs.app }}
