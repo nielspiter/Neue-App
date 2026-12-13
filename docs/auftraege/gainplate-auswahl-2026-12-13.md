@@ -1,0 +1,14 @@
+# GainPlate: Auswahl des Inhabers auf der Entwurfsseite (13.12.2026)
+
+Quelle: Niels sieht die Entwurfsseite (Artifact 440c25c5-7db6-489a-8816-b3accfaf69b9, Bildschirm „Auswahl“, Stand 9.12.) durch
+und nennt je Bildschirm seine Wahl (Chat „Apps · Koordination · Teil 1“, gesprochen). Gilt zusätzlich zu
+`docs/auftraege/gainplate-soll-video-2026-12-10.md`; wo sich beides widerspricht, gilt diese neuere Wahl. Stand Testversion: 139.
+
+## Wahl je Bildschirm
+
+1. **Startseite:** Platz 1 bleibt (Woche oben, Kalender-Symbol neben dem Namen, Sollbereich als grünes Band, Nährwerte getrennt).
+2. **Kalender:** Platz 1 bleibt (Tipp auf das Kalender-Symbol: Woche wird zum Monat, Dreiecke links/rechts für den Monat).
+   Zusatz (wörtlich sinngemäß): Nochmal auf das Kalender-Symbol drücken → Wochenansicht; nochmal → Jahresansicht. Der Rest der
+   Seite rutscht dabei nach unten oder bleibt gleich. Rückfrage offen: genaue Reihenfolge der Ansichten und ob der Inhalt
+   nach unten rutschen oder stehen bleiben soll.
+3. **Menüleiste:** Platz 1 (vier Bereiche, runder Foto-Knopf in der Mitte, ragt etwas über die Leiste; so schon gebaut).
