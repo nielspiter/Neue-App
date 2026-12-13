@@ -225,3 +225,12 @@ Wörtlich: „Ich will, dass du diesen Chat so oft archivierst und so oft dann n
 ## Nachtrag 12.12.2026: Weniger Freigaben für den Inhaber
 
 Der Inhaber (11.12. abends) beklagte zu viele Freigaben seit dem Mac-Umbau und will eigenständiges Arbeiten. Ursachen: Freigabe-Karte je Cloud-Chat, der den Mac oder den Mac-Chat erreichen will (bei häufigem Chat-Wechsel wiederkehrend); Sperren der Sicherheitsprüfung, die zu Rückfragen führen. Regeln: (1) Nur der Mac-Chat arbeitet am Mac; Cloud-Chats verbinden sich nicht mit dem Mac und schreiben Anfragen in `koordination/an-mac-chat.md` (cznay1). (2) Fragen an den Inhaber nur zu Geld, Recht, Geheimnissen und Einreichen in seinem Namen, höchstens einmal täglich gesammelt. (3) Ja des Inhabers 12.12.: Das Öffnen neuer Chats ist in `.claude/settings.json` (Sammelzweig hebc7k) dauerhaft erlaubt, damit der Chat-Wechsel ohne ihn klappt.
+
+### Nachtrag 13.12.2026 ~20:45 UTC: Dauerfreigabe „im Hintergrund, ohne Freigaben, nichts aufladen“
+
+Inhaber wörtlich: „nicht ständig irgendwie Geld aufladen. Du sollst das alles im Hintergrund machen. Und ich möchte, dass ich auch
+nichts freigeben muss, sondern dass die Freigabe dafür ja erteilt ist und ich nur sehe, dass du hier ununterbrochen daran arbeitest.“
+Umsetzung: Leitbild-Verfahren, Video lesen (Werkzeug `Video lesen`, `qa/video_lesen.py`, Obergrenze 0,30 $ je Video, Kosten in
+`docs/leitbild/videos/kosten.md`) und ein Prüflauf je fertiger Testversion laufen ohne Rückfrage. Nur das vorhandene Guthaben; nie
+um Aufladen bitten, solange es anders geht (Ausweg bei leerem Guthaben: Gemini-Gratiskontingent oder Abschriften). Die festen
+Grenzen (Einreichen bei Apple, Verträge, Recht, Geheimnisse, Daten verlassen das Handy) gelten weiter.
