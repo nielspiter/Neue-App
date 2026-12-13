@@ -86,7 +86,7 @@ def modell_waehlen():
         mod = (m.get("architecture") or {}).get("input_modalities") or []
         if not i.startswith("google/gemini") or "video" not in mod or "flash" not in i:
             continue
-        if re.search(r"lite|image|tts|live|audio|exp", i):
+        if re.search(r"lite|image|tts|live|audio|exp|omni|preview|:", i):
             continue
         kand.append(m)
     if not kand:
