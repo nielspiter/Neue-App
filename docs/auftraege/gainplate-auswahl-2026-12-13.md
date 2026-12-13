@@ -12,3 +12,6 @@ und nennt je Bildschirm seine Wahl (Chat „Apps · Koordination · Teil 1“, g
    Seite rutscht dabei nach unten oder bleibt gleich. Rückfrage offen: genaue Reihenfolge der Ansichten und ob der Inhalt
    nach unten rutschen oder stehen bleiben soll.
 3. **Menüleiste:** Platz 1 (vier Bereiche, runder Foto-Knopf in der Mitte, ragt etwas über die Leiste; so schon gebaut).
+4. **Mahlzeiten:** Mischung aus Platz 4 und Platz 1. Oben wie Platz 4: Feld „Mahlzeit suchen“, darunter die Reiter in der
+   Reihenfolge **Alle, Zuletzt, Gemerkt** (je Zeile das Plus zum Eintragen). Darunter wie Platz 1 die Gruppen **Frühstück,
+   Mittag, Abend, sonstige Mahlzeit** (im Video 10 „Zwischendurch“). Der Block **„Passt noch in deinen Tag“ fällt weg**.
