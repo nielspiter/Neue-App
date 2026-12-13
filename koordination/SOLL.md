@@ -242,3 +242,15 @@ does not reset“. Der Schlüssel hat eine feste Obergrenze von 5 $, sie ist ver
 hieße Geld, das will der Inhaber nicht. Weg ohne Geld: (1) sofort und immer: Untertitel/Abschriften der Videos plus
 App-Store-Bilder und Hilfeseiten, von Claude selbst gelesen; (2) einmalig, auf Wunsch: kostenloser Gemini-Schlüssel aus Google AI
 Studio (Gratiskontingent bis 8 Stunden YouTube am Tag), einmal über das sichere Formular eingetragen. Kein Aufladen.
+
+### Nachtrag 13.12.2026 ~20:25 UTC: Blick in alle Chats, neue Tagesrunde
+
+Inhaber: „Ist es auch möglich, dass du siehst in diesem Chat, was in meinen anderen Chats besprochen wird, damit ich das nicht immer
+nur in einem konkreten Chat sagen kann, was wichtig ist.“ Umsetzung: neue Tagesrunde trig_01FzYkqicDJ4nEXcGryW5SMc (8:13 Wien,
+startet jeden Tag einen frischen Chat, Push nur bei Wichtigem) liest die Nachrichten des Inhabers in allen Chats von Konto 1, hält
+Übergreifendes hier fest (Abschnitt „Aus anderen Chats“) und gibt es an den zuständigen Chat weiter; löst Freigabe-Staus und startet
+Nachfolger. Grund für den frischen Chat: Die alte Runde trig_01MHuJrSvNAZjVe9qEqxBedj (an diesen Chat gebunden) scheiterte am
+13.12. mit ACCESS_DENIED (vermutlich weil dieser Chat seit 12.12. auf vertrauenswürdige Geräte beschränkt ist); sie ist aus.
+Nicht sichtbar: Chats von Konto 2 und normale Claude-Chats außerhalb von Claude Code.
+
+## Aus anderen Chats
