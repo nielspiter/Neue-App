@@ -22,3 +22,8 @@ und nennt je Bildschirm seine Wahl (Chat „Apps · Koordination · Teil 1“, g
    - **„Weg zum Zielgewicht 20 %“ fällt weg.** Stattdessen die Abweichung vom Zielgewicht darstellen, mit einem ähnlichen Graphen:
      wie viel kg man unter oder über dem Zielgewicht liegt.
    - **Statistik („Alle Zahlen“) kann so bleiben.**
+   - **Nach Ansicht von Platz 2 und 3: „Mir gefällt dann doch Platz 3 am besten.“** Platz 3 = fünf Messstreifen in einer Karte
+     (Gewicht bis zum Ziel mit Start/Jetzt/Ziel, Gewichtsveränderung, Tageskalorien im Schnitt, Verbrauch im Schnitt, BMI).
+     Auslegung des Koordinators (Rückfrage offen): Platz 1 oben bleibt, Platz 3 ersetzt den unteren Teil; die Wünsche von oben
+     gelten darin weiter (Kalorien-Streifen gegen den Sollbereich mit Ø und kcal darüber/darunter, Gewichts-Streifen als
+     Abweichung vom Zielgewicht statt „x von y kg geschafft“), „Alle Zahlen“ bleibt am Ende.
