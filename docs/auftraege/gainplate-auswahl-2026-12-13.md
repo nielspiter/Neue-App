@@ -27,3 +27,8 @@ und nennt je Bildschirm seine Wahl (Chat „Apps · Koordination · Teil 1“, g
      Auslegung des Koordinators (Rückfrage offen): Platz 1 oben bleibt, Platz 3 ersetzt den unteren Teil; die Wünsche von oben
      gelten darin weiter (Kalorien-Streifen gegen den Sollbereich mit Ø und kcal darüber/darunter, Gewichts-Streifen als
      Abweichung vom Zielgewicht statt „x von y kg geschafft“), „Alle Zahlen“ bleibt am Ende.
+6. **Profil:** Platz 3 „Häufiges zuerst“ (Gruppen „Oft gebraucht“: Ziel und Sollbereich, Erinnerungen, Darstellung und Einheiten;
+   „Selten gebraucht“: Meine Angaben, Export und Sicherung, Hilfe und Fragen; „Rechtliches und Löschen“). Ohne Plan-Karte oben.
+   „Ziel neu berechnen“ ist über „Ziel und Sollbereich“ erreichbar (Auslegung des Koordinators).
+7. **Ziel neu berechnen:** so, wie entworfen, ist okay (Schritt 1 Angaben prüfen, Schritt 2 Ergebnis und Sollbereich mit
+   Schutzgrenze; Abnehmen bleibt nach der Regel vom 9.12. gesperrt bzw. geschützt).
