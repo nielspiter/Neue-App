@@ -48,12 +48,12 @@ der Inhaber richtet nichts ein.
   | 4 | Gesprächs-Mitschrift auf dem Gerät (neu) | Zugang 2, Start |
   | 5 | Trainings-Tagebuch (neu, Haltungscheck wird Baustein) | als Nächstes frei werdender Platz |
   | 6 | Jagd-Karte (neu, Apple-Karten, ohne Flurstücke) | danach |
-  | 7 | Getrennte Eltern (neu) | braucht Ja des Inhabers: Teilen über iCloud zwischen zwei Eltern |
+  | 7 | ~~Getrennte Eltern~~ → **Bibel & Glaube** (Rang 12, neu; günstiger Versuch, YouVersion ist gratis) | Inhaber 13.12.: Nein zum Teilen über iCloud |
   | 8 | Fangbuch (Angeln) | Zugang 1, läuft seit 13.12. |
   | 9 | Angebote & E-Rechnung (Umbau Handfest) | danach |
-  | 10 | Familie orten, datensparsam (neu) | braucht Ja des Inhabers: Standort wird zwischen Familien-Handys geteilt |
+  | 10 | ~~Familie orten~~ → **Schlaf-Tagebuch und Wecker** (Rang 13, neu; ohne Meditations-Inhalte) | Inhaber 13.12.: Nein zum Teilen des Standorts |
 
-  Ohne Ja zu Rang 7 oder 10 rücken Bibel & Glaube (12) bzw. Schlaf-Tagebuch (13) nach; Hausaufgaben-Hilfe (11, Rotstift) bleibt
+  Der Inhaber hat am 13.12. ~20:35 UTC „nein“ zu Getrennte Eltern und Familie orten gesagt (Daten verlassen das Handy); dafür rücken Bibel & Glaube (12) und Schlaf-Tagebuch (13) nach. Getrennte Eltern und Familie orten nicht wieder vorschlagen; Hausaufgaben-Hilfe (11, Rotstift) bleibt
   wegen der Rechtsfrage ausgenommen. Wiederwert wird nur fertig gemacht (Testlinks), Zutatenklar ebenso, wenn Platz frei ist.
   Wandklar (Ersatzliste) und Stilfaden (laut Rangliste „raus“) ruhen; schon Erarbeitetes bleibt im Repo.
 - Videos lesen (Inhaber 13.12.): öffentliche YouTube-Videos gehen als Link an Gemini über den schon vorhandenen OpenRouter-Schlüssel
