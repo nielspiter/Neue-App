@@ -32,3 +32,6 @@ und nennt je Bildschirm seine Wahl (Chat „Apps · Koordination · Teil 1“, g
    „Ziel neu berechnen“ ist über „Ziel und Sollbereich“ erreichbar (Auslegung des Koordinators).
 7. **Ziel neu berechnen:** so, wie entworfen, ist okay (Schritt 1 Angaben prüfen, Schritt 2 Ergebnis und Sollbereich mit
    Schutzgrenze; Abnehmen bleibt nach der Regel vom 9.12. gesperrt bzw. geschützt).
+8. **Gesamtbild:** Platz 4 „Kreide und Kobalt“ (kühles Weiß, kräftiges Blau; Satz B). Dazu: „nimm einen anderen Namen jetzt,
+   nicht GainPlate“. Der Anzeigename ist seit Testversion 139 „Kalorama“ (Video 10, Punkt A); überall, wo noch „GainPlate“ im
+   sichtbaren Bild steht (Kopfzeile, Logo-Schriftzug, Texte), muss der neue Name stehen. Interne Kennungen bleiben.
