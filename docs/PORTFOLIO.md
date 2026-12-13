@@ -6,6 +6,8 @@ Es gilt die Tabelle „Alle Apps heute“; ältere Abschnitte weiter unten sind 
 
 ## Alle Apps heute (Stand 4.12.2026)
 
+**Beschluss des Inhabers 13.12.2026 ~20:00 UTC:** Alle Apps werden nach dem Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md`) im Hintergrund weitergeführt, mit beiden Zugängen ohne Pause. Start: Zugang 1 Fangbuch und Wandklar, Zugang 2 Zutatenklar und Stilfaden; GainPlate und Wiederwert laufen weiter. Je Familie zuerst der Champion.
+
 **Beschluss des Inhabers 4.12.2026 abends:** Bis etwa 9.12. sind alle Apps außer GainPlate pausiert. GainPlate wird neu aufgebaut mit Cal AI als Leitbild (Weg B, beide Zugänge, Aufgabenliste `Apps/GainPlate/AUFGABEN.md` auf dem GainPlate-Zweig `claude/project-thread-rszyxa`, Fassung 1 = Commit 454eb830, vermerkt in `docs/gainplate-fassungen.md` auf dem Sammelzweig). Danach startet Zugang 2 mit Wiederwert nach derselben Leitbild-Methode (Handbuch Teil E), Habgut folgt gestaffelt. Die CI baut bis dahin nur GainPlate (`scripts/aktive_apps.txt` auf dem Sammelzweig, 78d5a94e); der tägliche Wiederwert-TestFlight ist ausgesetzt.
 
 **Beschluss des Inhabers 7.12.2026 11:35 UTC:** Wiederwert ist sofort wieder aktiv und hat Vorrang vor GainPlate („Versuche Wiederwert jetzt so schnell wie möglich fertig zu kriegen. Das hat noch vor GainPlate Priorität. Punkt.“). Wiederwert-Pakete zuerst; laufende GainPlate-Pakete laufen weiter, aber nach Wiederwert. Nachtrag 7.12. abends (Niels): GainPlate wird nicht pausiert, beide Apps laufen weiter; bei echtem Engpass Wiederwert zuerst.

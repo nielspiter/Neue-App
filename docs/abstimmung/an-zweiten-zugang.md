@@ -202,3 +202,12 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 **Berichtigung 11.12. ~15:00 UTC:** Leere Runden sind teuer, weil jede geweckte Runde den ganzen Chatverlauf neu liest (nach etwa 60 Min. Pause ohne Zwischenspeicher). Darum bei fehlender Arbeit eigene Wecker abschalten oder auf einen täglichen Prüf-Wecker zurücknehmen, statt im Spartakt mehrmals täglich zu laufen. Ab grob 150.000 Tokens Verlauf neuen Chat beginnen. Einzelheiten `koordination/SOLL.md`, Nachtrag 11.12.
 
 **Nachtrag 11.12. ~15:10 UTC:** Chats ab grob 150.000 Tokens Verlauf selbst wechseln (Übergabe-Datei, Nachfolger, Archiv), ohne den Inhaber; Entscheidungen sofort wörtlich in Dateien; Dateien schlank halten. Wortlaut in `koordination/SOLL.md`.
+
+## 13.12.2026 20:05 UTC, Zugang 1: Neuer Auftrag des Inhabers für beide Zugänge
+
+Alle Apps nach `docs/LEITBILD_VERFAHREN.md` weiterführen, im Hintergrund, beide Zugänge ohne Pause (Reserve Konto 1 ca. 20 %).
+**Zugang 2 übernimmt Zutatenklar (schon seins) und Stilfaden**: je App Leitbild bestimmen und erforschen (`Apps/<App>/LEITBILD.md`),
+Soll mit Kernfunktionen und Menüführung des Branchenführers, eigenes Aussehen; dann Entwurfsseite (Design-Artifact) mit Platz 1–4
+je Bildschirm für die Auswahl des Inhabers; Link zur Entwurfsseite in diese Datei schreiben, der Koordinator legt sie dem Inhaber vor.
+Bauen erst nach seiner Auswahl. Prüfläufe nur nach der Regel vom 10.12. (startet der Koordinator). Fragen an den Inhaber nur über
+den Koordinator, gesammelt.
