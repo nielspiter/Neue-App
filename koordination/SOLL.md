@@ -254,3 +254,12 @@ Nachfolger. Grund für den frischen Chat: Die alte Runde trig_01MHuJrSvNAZjVe9qE
 Nicht sichtbar: Chats von Konto 2 und normale Claude-Chats außerhalb von Claude Code.
 
 ## Aus anderen Chats
+
+### Nachtrag 14.12.2026 ~00:55 Wien: Intensivieren, Geld
+Inhaber: „Ich versuche jetzt übrigens, die Arbeiten insgesamt zu intensivieren, weil ich … im Moment noch sehr viel Token habe auf
+beiden Accounts … ich will beide ausnutzen.“ → bis zu 5 Bau-Chats auf Konto 1 (Reserve 20 % bleibt). Inhaber: „Jetzt $70 oder 70 €
+ausgegeben für AI, Google Cloud.“ (Gemini-Guthaben). GitHub: Budget „Actions“ war bei 20/20 $ (Usage blocked) → Empfehlung an den
+Inhaber: nur Actions auf 30 $ anheben, die anderen Budgets (Packages, Git LFS, AI Credit SKUs, Codespaces, je 20 $, 0 %) lassen.
+Wecker auf frische Chats umgestellt (Tagesrunde trig_01FzYkqicDJ4nEXcGryW5SMc, Überplanung trig_01HLM7r9uewDJx1NL4XkhzMi,
+Wochenbericht trig_01HzP2fDfDnDyegqAuHCbefN, Kurzprüfung Samstag trig_01EShGYJGbsCu8NjWRGSXoE7, Modell-Prüfung
+trig_01LWFfCjP5R6CT8au1WKnSQ1); die alten an diesen Chat gebundenen sind aus.

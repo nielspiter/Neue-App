@@ -34,7 +34,7 @@ der Inhaber richtet nichts ein.
 - Je Familie zuerst der Champion (`docs/PORTFOLIO.md`, „Familien und Champions“), Geschwister-Apps derselben Familie erst danach
   und deutlich unterschieden (sonst Gefahr Apple 4.3, zu ähnliche Apps). Rotstift bleibt ausgenommen (Rechtsfrage), Fahrtenbuch
   braucht die Steuerberater-Prüfung.
-- Gleichzeitig höchstens zwei Apps je Zugang in Arbeit (Verbrauch, Reserve Konto 1 ca. 20 %).
+- Gleichzeitig höchstens zwei Apps je Zugang in Arbeit (Verbrauch, Reserve Konto 1 ca. 20 %). **Geändert 14.12.2026 (Inhaber: „die Arbeiten insgesamt intensivieren … beide Accounts ausnutzen“): bis zu fünf Leitbild-/Bau-Chats auf Konto 1 gleichzeitig, solange Konto 1 unter ca. 80 % Wochenverbrauch liegt; die 20-%-Reserve bleibt.** Videos: Chat „2 Apps · Videos · Gemini“ (bezahltes Google-Projekt, Inhaber hat am 14.12. ca. 70 nachgeladen); Aufträge in docs/leitbild/videos/auftraege.md.
 - **Neu ab 13.12. ~20:10 UTC (Inhaber): die 10 erfolgversprechendsten Apps zuerst, auch ohne Foto-KI.** Grundlage ist die
   „Rangliste ohne Kapital“ (`koordination/projektordner/branchenreport/rangliste-ohne-kapital.json`, Stand 4.12., Plätze 1–10).
   Das ersetzt die Champion-Liste als Startreihenfolge. Wörtlich: „mit diesen erfolgversprechendsten Apps anfängst. Müssen auch
@@ -43,10 +43,10 @@ der Inhaber richtet nichts ein.
   | Rang | App (Arbeitsname) | Stand / Zuteilung |
   |---|---|---|
   | 1 | Kartenwert (Sammelkarten & Münzen) | Zugang 1, ab 13.12. (statt Wandklar) |
-  | 2 | Blutdruck- und Werte-Tagebuch (neu, nur Tagebuch, keine Diagnose) | Zugang 2, Start |
+  | 2 | Blutdruck- und Werte-Tagebuch (neu, nur Tagebuch, keine Diagnose) | Zugang 1 ab 14.12. (Zugang 2 läuft noch nicht) |
   | 3 | GainPlate (Kalorien) | läuft (Bau Teil 2) |
-  | 4 | Gesprächs-Mitschrift auf dem Gerät (neu) | Zugang 2, Start |
-  | 5 | Trainings-Tagebuch (neu, Haltungscheck wird Baustein) | als Nächstes frei werdender Platz |
+  | 4 | Gesprächs-Mitschrift auf dem Gerät (neu) | Zugang 1 ab 14.12. |
+  | 5 | Trainings-Tagebuch (neu, Haltungscheck wird Baustein) | Zugang 1 ab 14.12. |
   | 6 | Jagd-Karte (neu, Apple-Karten, ohne Flurstücke) | danach |
   | 7 | ~~Getrennte Eltern~~ → **Bibel & Glaube** (Rang 12, neu; günstiger Versuch, YouVersion ist gratis) | Inhaber 13.12.: Nein zum Teilen über iCloud |
   | 8 | Fangbuch (Angeln) | Zugang 1, läuft seit 13.12. |
