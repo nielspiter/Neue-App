@@ -235,3 +235,18 @@ Chat betrifft, wörtlich mit Datum und Chat-Titel in `docs/abstimmung/an-ersten-
 „Aus Konto-2-Chats“), Commit mit [skip ci]. Zugang 1 liest die Datei jeden Morgen und gibt es an die Chats von Konto 1 weiter.
 Umgekehrt steht Übergreifendes aus Konto-1-Chats in `koordination/SOLL.md` (Abschnitt „Aus anderen Chats“).
 Lege dir dafür eine eigene tägliche Runde an (create_trigger, frischer Chat je Lauf), damit es ohne den Inhaber weiterläuft.
+
+## 14.12.2026 ~01:00 Wien – Baumstruktur der Chats und Betriebskonzept (Steuerung, Zugang 1)
+
+Der Inhaber hat ein Betriebskonzept bestätigt: `docs/KONZEPT_BETRIEB.md` im Repo nielspiter/apotheken-gehirn. Bitte genauso arbeiten:
+1. **Chat-Namen** wie bei Zugang 1: `0 Steuerung · …`, `1 KI im Unternehmen · Apotheken-Gehirn + KI-Baukasten · Teil N`,
+   `2 Apps · <App> · <Zweck/Teil>`, `3 Programme · Milchglas · …`, `9 Technik · …`. Bestehende Chats von Konto 2 umbenennen
+   (set_session_title), neue gleich so benennen; Nachfolger behalten den Namen und zählen „Teil N“ hoch.
+2. **Wecker starten frische Chats** (create_trigger mit create_new_session_on_fire), nicht an einen bestimmten Chat gebunden
+   (gebundene scheitern mit ACCESS_DENIED).
+3. **Eine Anweisung des Inhabers gilt als Freigabe** (Regel 14.12.). Fest bei ihm: Geld, Verträge, Geheimnisse, Recht, Veröffentlichen.
+4. **Intensivieren:** Der Inhaber will beide Konten voll nutzen. Zugang 2 nimmt aus der Tabelle in `docs/LEITBILD_VERFAHREN.md`
+   die Apps, die noch keinen Chat haben (Stand 14.12.: Jagd-Karte, Bibel-App, Angebote & E-Rechnung, Schlaf-Tagebuch), bis zu fünf
+   gleichzeitig, und trägt in die Tabelle ein, welche App er nimmt. Videos über den Chat „2 Apps · Videos · Gemini“ (Konto 1) per
+   Eintrag in `docs/leitbild/videos/auftraege.md`.
+5. Nachrichten des Inhabers aus Konto-2-Chats wie oben beschrieben in `docs/abstimmung/an-ersten-zugang.md` weitergeben.
