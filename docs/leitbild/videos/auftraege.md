@@ -20,3 +20,21 @@ Routinen, Übungs-Seite, Verlauf/Statistik, Profil und Bezahlseite beschreiben. 
 | 6 | Strong - Basic Functions Tutorial Video | Strong | 3:06 | https://www.youtube.com/watch?v=ByvaXMey8OU | Abgleich zweiter Anbieter |
 
 Kostenlose Untertitel aller sechs: Werkzeug „Video lesen“ (Eingabe `abschrift`), gestartet 14.12. ~00:00 UTC.
+
+## 2026-12-14 | Gesprächs-Mitschrift (Ordner Mitschrift) | Leitbild Otter, Abgleich Whisper Notes und Apple Sprachmemos
+
+Chat „Mitschrift · Leitbild“ (Zweig `claude/mitschrift-leitbild`). Links aus der echten Suche
+(`docs/leitbild/videos/Mitschrift/suche.md`, 13.12.2026 23:55 UTC). Bitte je Video beschreiben: Menüleiste (Namen der Reiter),
+Startseite, Ablauf „Aufnahme starten → Live-Abschrift → Pause → Stopp → Abschrift/Zusammenfassung“ mit Zahl der Tipps,
+Abschrift-Bildschirm (Sprecher, Zeitmarken, Wort-Markierung beim Abspielen, Markieren, Bearbeiten), Liste/Ordner/Suche,
+Teilen/Export (Formate), Einstellungen/Profil, Bezahlseite (wann sie erscheint, Pläne, Probezeit, Grenzen), Einstieg/Fragebogen,
+Hinweise zur Einwilligung der Gesprächspartner. Ablage: `docs/leitbild/videos/Mitschrift/`.
+
+| Nr. | Titel | Kanal | Länge | Link | Wozu |
+|---|---|---|---|---|---|
+| 1 | Otter AI Tutorial: How To Use Otter AI For Beginners (AI Transcribe) | Tutorials by Manizha & Ryan | 8:50 | https://www.youtube.com/watch?v=yUxlIDKIHhA | Rundgang Grundfunktionen |
+| 2 | Otter.ai tutorial 2026 / Say goodbye to handwritten notes! | Cybernews | 9:33 | https://www.youtube.com/watch?v=fD9k9yxgHE8 | aktueller Stand 2026 |
+| 3 | How To Use Otter Ai On iPhone - Full Guide (2025) | Skillcraft AI | 9:27 | https://www.youtube.com/watch?v=OdznxkAHOos | iPhone-Menüs Schritt für Schritt |
+| 4 | Otter AI Notetaker Full Review: Stop Taking Meeting Notes | David Alex | 11:16 | https://www.youtube.com/watch?v=NG6uh3z-fY8 | Stärken/Schwächen, Bezahlseite |
+| 5 | 🎧 Whisper Notes: Dictate quickly, transcribe locally, stay private | Sven Owsianowski | 5:22 | https://www.youtube.com/watch?v=nS-_GK2tnwc | Abgleich: Abschrift nur auf dem Gerät |
+| 6 | Everything You Can Do With Voice Memos / More Powerful Than You Think | 9to5Mac | 8:01 | https://www.youtube.com/watch?v=Q40y2gYe0Rs | Abgleich: Apples eigene Gratis-App |
