@@ -234,3 +234,11 @@ Umsetzung: Leitbild-Verfahren, Video lesen (Werkzeug `Video lesen`, `qa/video_le
 `docs/leitbild/videos/kosten.md`) und ein Prüflauf je fertiger Testversion laufen ohne Rückfrage. Nur das vorhandene Guthaben; nie
 um Aufladen bitten, solange es anders geht (Ausweg bei leerem Guthaben: Gemini-Gratiskontingent oder Abschriften). Die festen
 Grenzen (Einreichen bei Apple, Verträge, Recht, Geheimnisse, Daten verlassen das Handy) gelten weiter.
+
+### Nachtrag 13.12.2026 ~20:20 UTC: OpenRouter-Schlüssel am Limit
+
+Erster echter Aufruf von „Video lesen“ (Run 49158026984): OpenRouter antwortet 403 „Key limit exceeded … $5.08 of $5.00 used;
+does not reset“. Der Schlüssel hat eine feste Obergrenze von 5 $, sie ist verbraucht (durch frühere Gegenlese-Läufe). Erhöhen
+hieße Geld, das will der Inhaber nicht. Weg ohne Geld: (1) sofort und immer: Untertitel/Abschriften der Videos plus
+App-Store-Bilder und Hilfeseiten, von Claude selbst gelesen; (2) einmalig, auf Wunsch: kostenloser Gemini-Schlüssel aus Google AI
+Studio (Gratiskontingent bis 8 Stunden YouTube am Tag), einmal über das sichere Formular eingetragen. Kein Aufladen.
