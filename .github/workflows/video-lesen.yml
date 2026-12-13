@@ -14,6 +14,10 @@ on:
         description: "Statt Link: Suchbegriffe, mehrere mit ; getrennt"
         required: false
         default: ""
+      abschrift:
+        description: "Untertitel holen (kostenlos): Links, mit ; getrennt"
+        required: false
+        default: ""
       app:
         description: "Unsere App (z. B. Kartenwert)"
         required: true
@@ -49,6 +53,20 @@ jobs:
         run: |
           pip install --quiet yt-dlp
           python3 qa/video_suchen.py
+      - name: Untertitel holen
+        if: inputs.abschrift != ''
+        env:
+          VIDEO_URLS: ${{ inputs.abschrift }}
+        run: |
+          pip install --quiet yt-dlp
+          python3 qa/video_abschrift.py
+      - name: Abschriften bereitstellen (3 Tage, nicht im Repo)
+        if: inputs.abschrift != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: abschrift
+          path: abschrift/
+          retention-days: 3
       - name: Video ansehen lassen
         if: inputs.url != ''
         env:
@@ -61,6 +79,7 @@ jobs:
           pip install --quiet yt-dlp
           python3 qa/video_lesen.py
       - name: Ergebnis ins Repo legen
+        if: inputs.suche != '' || inputs.url != ''
         env:
           APP: ${{ inputs.app }}
           NAME: ${{ inputs.name }}
