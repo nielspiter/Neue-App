@@ -225,3 +225,13 @@ Verfahren unverändert nach `docs/LEITBILD_VERFAHREN.md` (Leitbild ermitteln, `A
 Link hier eintragen, keine Prüfläufe ohne Auswahl des Inhabers). Neue Apps legen nur eigene Dateien an (`docs/NEUE_APP_HINZUFUEGEN.md`).
 Videos: öffentliche YouTube-Links über Gemini mit dem vorhandenen OpenRouter-Schlüssel (siehe `docs/LEITBILD_VERFAHREN.md`).
 Falls schon an Zutatenklar/Stilfaden gearbeitet wurde: Stand pushen und ruhen lassen.
+
+## 13.12.2026 20:35 UTC – Dauerauftrag: Nachrichten des Inhabers aus Konto-2-Chats weitergeben (Zugang 1)
+
+Der Inhaber möchte Wichtiges nur in einem Chat sagen müssen. Zugang 1 kann die Chats von Konto 2 nicht sehen. Deshalb bitte
+einmal täglich (in deiner Tagesrunde): list_sessions (mine), in allen Konto-2-Chats mit Aktivität seit dem letzten Mal nur die
+Nachrichten lesen, die der Inhaber selbst geschrieben hat (list_events, kinds ["user"]), und alles, was mehr als diesen einen
+Chat betrifft, wörtlich mit Datum und Chat-Titel in `docs/abstimmung/an-ersten-zugang.md` eintragen (Abschnitt
+„Aus Konto-2-Chats“), Commit mit [skip ci]. Zugang 1 liest die Datei jeden Morgen und gibt es an die Chats von Konto 1 weiter.
+Umgekehrt steht Übergreifendes aus Konto-1-Chats in `koordination/SOLL.md` (Abschnitt „Aus anderen Chats“).
+Lege dir dafür eine eigene tägliche Runde an (create_trigger, frischer Chat je Lauf), damit es ohne den Inhaber weiterläuft.
