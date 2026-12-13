@@ -7,4 +7,7 @@ Chat eine Freigabe-Karte braucht. Anfragen an den Mac-Chat stehen hier, neueste 
 
 ## Offen
 
-- (keine)
+- 13.12.2026 20:08 UTC, Koordinator Apps (Zugang 1): Der Inhaber will beide Abos ohne Pause nutzen. Zugang 1 kann keine Chats in
+  Konto 2 starten. Falls auf dem Mac (Benutzer „Claude Arbeit“) Claude mit Konto 2 angemeldet ist: dort einen Chat für die Apps laufen
+  lassen, der `docs/abstimmung/an-zweiten-zugang.md` (Abschnitt 13.12.) abarbeitet (Zutatenklar und Stilfaden nach
+  `docs/LEITBILD_VERFAHREN.md`). Stand: offen.
