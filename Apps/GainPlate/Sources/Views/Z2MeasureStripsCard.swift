@@ -11,6 +11,9 @@ struct Z2MeasureStripsCard: View {
     let bmi: Double?
     /// Weg zur Seite „Was der BMI sagt“ wie auf der BMI-Karte (nur wo dort erlaubt).
     var onExplainBmi: (() -> Void)? = nil
+    /// GP-0356 (Auswahl 13.12., Punkt 5): Gewicht als Abweichung vom Zielgewicht, Veränderung um den Start, Kalorien gegen
+    /// den Sollbereich mit Schnitt und kcal darüber/darunter. Ab Werk an; die Vorschau „Fünf Messstreifen“ bleibt wie sie war.
+    var auswahl: Bool = false
     @ScaledMetric(relativeTo: .body) private var scaledTrack: CGFloat = 8
     /// Bei größter Schrift begrenzt, damit die Marke Band und Strich nicht verdeckt.
     private var track: CGFloat { min(scaledTrack, 14) }
@@ -28,7 +31,15 @@ struct Z2MeasureStripsCard: View {
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            if let journey {
+            if auswahl, let journey {
+                let deviation: Double = Z2MeasureStrips.goalDeviation(journey)
+                strip(title: T("gp356.strip.goal.title"), value: Units.massText(deviation, signed: true),
+                      scale: Z2MeasureStrips.goalDeviationScale(journey),
+                      caption: goalCaption(deviation, journey: journey))
+                strip(title: T("gp336.change.title"), value: Units.massText(journey.changeKg, signed: true),
+                      scale: Z2MeasureStrips.changeScale(journey),
+                      caption: T("gp356.strip.change.caption", Units.massText(journey.startKg)))
+            } else if let journey {
                 strip(title: T("gp336.weight.title"), value: Units.massText(journey.currentKg),
                       scale: Z2MeasureStrips.weight(journey),
                       caption: T("gp336.weight.caption", Units.massText(journey.startKg), Units.massText(journey.goalKg)))
@@ -39,7 +50,12 @@ struct Z2MeasureStripsCard: View {
             }
             if let averageEaten, let scale = Z2MeasureStrips.kcal(average: averageEaten, low: range?.low, high: range?.high,
                                                                   target: target) {
-                strip(title: T("gp336.kcal.title"), value: kcalText(averageEaten), scale: scale, caption: kcalCaption)
+                if auswahl, let range {
+                    strip(title: T("gp356.strip.kcal.title"), value: kcalText(averageEaten), scale: scale,
+                          caption: rangeCaption(averageEaten, range: range))
+                } else {
+                    strip(title: T("gp336.kcal.title"), value: kcalText(averageEaten), scale: scale, caption: kcalCaption)
+                }
             }
             if let balance {
                 strip(title: T("gp336.spent.title"), value: kcalText(balance.expenditure),
@@ -68,6 +84,28 @@ struct Z2MeasureStripsCard: View {
     /// GP-0354 (Regel GP-0348): Zahl einmal umgerechnet (`Z2Balance.energy`), Satz über `Z2Units.sentence`, nie über `T()`.
     private func kcalText(_ value: Double) -> String {
         Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(value))
+    }
+
+    /// GP-0356: „2,0 kg unter dem Zielgewicht (Ziel 83,3 kg)“ bzw. „über“ bzw. „Zielgewicht erreicht“.
+    private func goalCaption(_ deviation: Double, journey: Z2ProgressBoard.Journey) -> String {
+        if Z2MeasureStrips.atGoal(deviation) { return T("gp356.strip.goal.at", Units.massText(journey.goalKg)) }
+        let key: String = deviation < 0 ? "gp356.strip.goal.under" : "gp356.strip.goal.over"
+        return T(key, Units.massText(abs(deviation)), Units.massText(journey.goalKg))
+    }
+
+    /// GP-0356: Sollbereich, dazu wie viele kcal der Schnitt darüber oder darunter liegt (nicht gegen den Tagesbedarf).
+    private func rangeCaption(_ average: Double, range: Z2TargetRange.Range) -> String {
+        let band: String = Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))
+        let deviation: Double = Z2MeasureStrips.rangeDeviation(average: average, low: range.low, high: range.high)
+        let line: String
+        if deviation < 0 {
+            line = Z2Units.sentence("gp356.strip.kcal.under", Z2Balance.energy(-deviation))
+        } else if deviation > 0 {
+            line = Z2Units.sentence("gp356.strip.kcal.over", Z2Balance.energy(deviation))
+        } else {
+            line = T("gp356.strip.kcal.inside")
+        }
+        return band + "\n" + line
     }
 
     private var kcalCaption: String {

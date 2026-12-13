@@ -75,7 +75,7 @@ final class Z2Gp0079ContrastTests: XCTestCase {
         defer { d.removePersistentDomain(forName: suite) }
         d.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
         XCTAssertTrue(SurfaceStyle.isStage2(defaults: d))
-        XCTAssertEqual(SurfaceStyle.current(defaults: d), SurfaceStyle.stage2)
+        XCTAssertEqual(SurfaceStyle.current(defaults: d), SurfaceStyle.stage2Chalk, "GP-0356: ab Werk Kreide und Kobalt")
         d.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
         XCTAssertFalse(SurfaceStyle.isStage2(defaults: d))
         XCTAssertEqual(SurfaceStyle.current(defaults: d), SurfaceStyle.stage1)

@@ -114,6 +114,12 @@ struct SurfaceStyle: Equatable {
         SurfaceColor(light: 0xE86A5C, dark: 0xA8302A),
     ]
 
+    /// GP-0356: Akzent für Auswahl (Menüleiste, Schalter, Zeichen). `nil` = wie bisher die Textfarbe.
+    var tint: SurfaceColor? = nil
+
+    /// Wirksame Akzentfarbe (Auswahl in der Menüleiste, Zeichen in der Kopfzeile).
+    var accentTint: SurfaceColor { tint ?? primaryText }
+
     func ringTrackOpacity(for macro: SurfaceMacro) -> Double { macro == .fat ? fatRingTrackOpacity : 0.2 }
 
     /// Restspur als feste Farbe (Ringfarbe über Karte gemischt), damit sie rechnend prüfbar ist.
@@ -277,6 +283,42 @@ struct SurfaceStyle: Equatable {
         ]
     )
 
+    /// GP-0356 „Kreide und Kobalt“ (Auswahl des Inhabers 13.12., Punkt 8, Gesamtbild Platz 4, Satz B): kühles Weiß, kräftiges
+    /// Blau, weiße Karten mit feiner Linie statt Schatten, ruhige Ecken. Ab Werk das Aussehen von Stufe 2 (`Z2Look.chalkCobalt`).
+    /// Werte aus dem Entwurf (Grund 0xF1F3F9, Tinte 0x111A33, Nebentext 0x4D5873, Blau 0x2447D6, Linie 0xD9DFEC, Kalorien
+    /// tiefblau 0x1D4B8F); Kohlenhydrate und Fett hell abgedunkelt, damit sie auf Karte und Grund 3:1 erreichen. Dunkel eigene
+    /// Fassung (Nachtblau). Der Sollbereich bleibt grün (`balanceGood`, Wahl Punkt 1). Kontraste: `Z2Gp0356AuswahlTests`.
+    static let stage2Chalk = SurfaceStyle(
+        background: SurfaceColor(light: 0xF1F3F9, dark: 0x0B1020),
+        card: SurfaceColor(light: 0xFFFFFF, dark: 0x161D30),
+        cardBorder: SurfaceColor(light: 0xD9DFEC, dark: 0x2E3A56),
+        primaryButtonFill: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0B1020),
+        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x161D30),
+        secondaryButtonText: SurfaceColor(light: 0x111A33, dark: 0xE8ECF7),
+        primaryText: SurfaceColor(light: 0x111A33, dark: 0xE8ECF7),
+        secondaryText: SurfaceColor(light: 0x4D5873, dark: 0xA7B1CC),
+        secondaryTextOnTint: SurfaceColor(light: 0x4D5873, dark: 0xA7B1CC),
+        kcalAccent: SurfaceColor(light: 0x1D4B8F, dark: 0xA9BDFF),
+        proteinAccent: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF),
+        carbsAccent: SurfaceColor(light: 0xA8720E, dark: 0xF2B84B),
+        fatAccent: SurfaceColor(light: 0xC23E5E, dark: 0xF08AA0),
+        cardRadius: 12,
+        buttonRadius: 12,
+        buttonShape: .rounded,
+        cardStyle: CardStyle(shadow: false, border: true),
+        buttonHeight: 52,
+        spacing: stage1.spacing,
+        tileArrangement: stage1.tileArrangement,
+        macroOrder: stage1.macroOrder,
+        numberDesign: .default,
+        fatRingTrackOpacity: stage1.fatRingTrackOpacity,
+        destructiveText: stage2.destructiveText,
+        balanceGood: SurfaceColor(light: 0x1E7A3A, dark: 0x63C785),
+        levelColors: stage2Oat.levelColors,
+        tint: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF)
+    )
+
     /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,
     /// besser, auf keinen Fall schlechter“). Ab Werk AUS, bis Vorher-Nachher-Bilder belegen, dass Stufe 2 nicht schlechter
     /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
@@ -294,11 +336,12 @@ struct SurfaceStyle: Equatable {
 
     static func current(defaults: UserDefaults, fallback: Bool = SurfaceStyle.stage2Default) -> SurfaceStyle {
         guard isStage2(defaults: defaults, fallback: fallback) else { return stage1 }
-        // GP-0318: Aussehen nur aus der Vorschau (Test-Fassungen); ab Werk bleibt es beim bisherigen Stufe-2-Aussehen.
+        // GP-0318: Aussehen aus der Vorschau (Test-Fassungen). GP-0356: ohne Wahl „Kreide und Kobalt“ (`Z2Look.factory`).
         switch Z2Look.current(defaults: defaults) {
         case .standard: return stage2
         case .deepGreen: return stage2Deep
         case .oatAndFir: return stage2Oat
+        case .chalkCobalt: return stage2Chalk
         }
     }
 
@@ -432,19 +475,24 @@ extension Color {
 
 /// GP-0318: Wahl des Aussehens für den Vergleich am Gerät (Vorschau-Seite). Ab Werk `standard` (bisheriges Stufe-2-Aussehen).
 enum Z2Look: String, CaseIterable {
-    case standard, deepGreen, oatAndFir
+    case standard, deepGreen, oatAndFir, chalkCobalt
 
     static let key = "gp.look"
 
+    /// GP-0356: Ab-Werk-Aussehen von Stufe 2 (Wahl des Inhabers 13.12.: Platz 4 „Kreide und Kobalt“).
+    static let factory: Z2Look = .chalkCobalt
+
     static func current(defaults: UserDefaults = .standard) -> Z2Look {
-        Z2Look(rawValue: defaults.string(forKey: key) ?? "") ?? .standard
+        // GP-0356 (Auswahl 13.12., Punkt 8): ohne gespeicherte Wahl gilt „Kreide und Kobalt“.
+        Z2Look(rawValue: defaults.string(forKey: key) ?? "") ?? factory
     }
 
     var titleKey: String {
         switch self {
-        case .standard: return "gp318.look.current"
+        case .standard: return "gp356.look.blackWhite"
         case .deepGreen: return "gp318.look.deep"
         case .oatAndFir: return "gp318.look.oat"
+        case .chalkCobalt: return "gp356.look.chalk"
         }
     }
 }

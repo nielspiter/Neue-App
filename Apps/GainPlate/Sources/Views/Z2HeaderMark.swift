@@ -12,7 +12,7 @@ struct Z2HeaderMark: View {
         HStack(spacing: style.spacing.xs) {
             Image(systemName: "circle.hexagongrid.fill")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(style.balanceGood.color)
+                .foregroundColor((style.tint ?? style.balanceGood).color)
             Text(AppName.display)
                 .font(.system(.subheadline, design: .rounded).weight(.heavy))
                 .foregroundColor(style.primaryText.color)

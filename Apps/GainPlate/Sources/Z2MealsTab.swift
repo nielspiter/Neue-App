@@ -92,3 +92,76 @@ extension Z2MealsTab {
         recent.filter { TodayTimeGroups.kind(for: $0.date, calendar: calendar) == kind }
     }
 }
+
+// MARK: GP-0356 (Auswahl des Inhabers 13.12., Punkt 4): Mahlzeiten = Platz 4 oben, Platz 1 unten
+
+/// Oben wie Platz 4: Suchfeld „Mahlzeit suchen“, darunter die Reiter in der Reihenfolge Alle, Zuletzt, Gemerkt, je Zeile
+/// ein Plus zum Eintragen. Darunter wie Platz 1 die Gruppen Frühstück, Mittag, Abend, sonstige Mahlzeit. „Passt noch in
+/// deinen Tag“ fällt weg (nur noch über das Archiv).
+extension Z2MealsTab {
+    enum ListTab: String, CaseIterable, Hashable {
+        case all, recent, saved
+
+        var titleKey: String {
+            switch self {
+            case .all: return "gp356.meals.tab.all"
+            case .recent: return "gp356.meals.tab.recent"
+            case .saved: return "gp356.meals.tab.saved"
+            }
+        }
+
+        var emptyKey: String {
+            switch self {
+            case .all, .recent: return "gp356.meals.empty.recent"
+            case .saved: return "gp356.meals.empty.saved"
+            }
+        }
+    }
+
+    /// Reihenfolge wie vom Inhaber genannt.
+    static let listTabs: [ListTab] = [.all, .recent, .saved]
+
+    enum Source: Equatable { case recent, saved }
+
+    /// Eine Zeile eines Reiters; `id` ist der gefaltete Name (gleicher Name = dieselbe Mahlzeit).
+    struct Entry: Identifiable, Equatable {
+        let id: String
+        let source: Source
+    }
+
+    /// Zeilen je Reiter. „Zuletzt“: frühere Mahlzeiten, neueste zuerst (schon ohne Doppelte, `recent`). „Gemerkt“: gemerkte
+    /// Mahlzeiten. „Alle“: zuerst die früheren, dann Gemerktes, das noch nicht darunter steht; kein Name zweimal.
+    static func entries(for tab: ListTab, recent: [String], saved: [String]) -> [Entry] {
+        let recentEntries: [Entry] = unique(recent).map { Entry(id: $0, source: .recent) }
+        let savedEntries: [Entry] = unique(saved).map { Entry(id: $0, source: .saved) }
+        switch tab {
+        case .recent: return recentEntries
+        case .saved: return savedEntries
+        case .all:
+            let seen: Set<String> = Set(recentEntries.map(\.id))
+            return recentEntries + savedEntries.filter { !seen.contains($0.id) }
+        }
+    }
+
+    /// Gefaltete Namen ohne Leere und Doppelte, Reihenfolge bleibt.
+    static func unique(_ names: [String]) -> [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for name in names {
+            let k: String = key(name)
+            guard !k.isEmpty, !seen.contains(k) else { continue }
+            seen.insert(k)
+            out.append(k)
+        }
+        return out
+    }
+
+    /// Überschrift der Gruppe in der Übersicht; die vierte heißt nach der Wahl vom 13.12. „Sonstige Mahlzeit“.
+    static func overviewTitleKey(_ kind: TodayTimeGroups.Kind) -> String {
+        kind == .snack ? "gp356.meals.group.other" : kind.titleKey
+    }
+
+    static let keys: [String] = ["gp356.meals.search", "gp356.meals.tabs", "gp356.meals.tab.all", "gp356.meals.tab.recent",
+                                 "gp356.meals.tab.saved", "gp356.meals.empty.recent", "gp356.meals.empty.saved",
+                                 "gp356.meals.group.other"]
+}

@@ -5433,7 +5433,7 @@
 "gp296.row.legal" = "Privacy and legal";
 "gp296.row.deleteAll" = "Delete everything";
 /* GP-0298: new header on Today */
-"gp298.calendar.hint" = "Expands or collapses the month.";
+"gp298.calendar.hint" = "Switches between week, month and year.";
 "gp298.dayLine.today" = "Today, %@";
 "gp298.header.hint" = "Switches between month and year.";
 /* GP-0300: target range on Today, goal screen, meals, progress */
@@ -5808,3 +5808,36 @@
 "gp355c.profile.units.d" = "Weight, height and energy in your unit.";
 "gp355c.profile.sources.d" = "Where the numbers come from and how they are calculated.";
 "gp355c.profile.archiveHint" = "Some things moved to the archive. You can switch them back on under “Archive”.";
+
+/* GP-0356 Auswahl des Inhabers 13.12. */
+"gp356.calendar.toMonth" = "Show month";
+"gp356.calendar.toYear" = "Show year";
+"gp356.calendar.toWeek" = "Back to week";
+"gp356.look.chalk" = "Chalk and cobalt";
+"gp356.meals.search" = "Search meals";
+"gp356.meals.tabs" = "List";
+"gp356.meals.tab.all" = "All";
+"gp356.meals.tab.recent" = "Recent";
+"gp356.meals.tab.saved" = "Saved";
+"gp356.meals.empty.recent" = "No earlier meals yet. What you log shows up here so you can repeat it quickly.";
+"gp356.meals.empty.saved" = "Nothing saved yet. Save a meal when you log it and it will appear here.";
+"gp356.meals.group.other" = "Other meal";
+"gp356.strip.goal.title" = "Distance to goal weight";
+"gp356.strip.goal.under" = "%1$@ below your goal weight (goal %2$@)";
+"gp356.strip.goal.over" = "%1$@ above your goal weight (goal %2$@)";
+"gp356.strip.goal.at" = "Goal weight reached (%@)";
+"gp356.strip.change.caption" = "Since the start (%@); the line marks the start.";
+"gp356.strip.kcal.title" = "Daily calories on average";
+"gp356.strip.kcal.under" = "On average %@ kcal below your target range.";
+"gp356.strip.kcal.over" = "On average %@ kcal above your target range.";
+"gp356.strip.kcal.inside" = "On average within your target range.";
+"gp355.archive.progressTen" = "Progress from video 10";
+"gp355.archive.progressTen.note" = "Goal, weight history, calorie history and weekly energy balance (as in test build 139) instead of the 13 Dec selection.";
+"gp356.profile.group.frequent" = "Used often";
+"gp356.profile.group.rare" = "Used rarely";
+"gp356.profile.group.legal" = "Legal and deletion";
+"gp356.profile.goal" = "Goal and target range";
+"gp356.profile.goal.d" = "Your goal, daily amounts and “Recalculate goal”.";
+"gp355.archive.profileTen" = "Profile from video 10";
+"gp355.archive.profileTen.note" = "The profile by topic (personal details, settings, goals and tracking, other) instead of “used often / used rarely”.";
+"gp356.look.blackWhite" = "Black and white (previous)";

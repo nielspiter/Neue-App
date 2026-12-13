@@ -52,8 +52,11 @@ final class Z2Gp0318LookTests: XCTestCase {
         let suite = "gp318-\(UUID().uuidString)"
         let d = UserDefaults(suiteName: suite)!
         d.removePersistentDomain(forName: suite)
-        XCTAssertEqual(Z2Look.current(defaults: d), .standard, "ab Werk das bisherige Aussehen")
+        // GP-0356 (Auswahl 13.12., Punkt 8): ab Werk „Kreide und Kobalt“; das bisherige Aussehen bleibt wählbar.
+        XCTAssertEqual(Z2Look.current(defaults: d), .chalkCobalt, "ab Werk Kreide und Kobalt")
         d.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertEqual(SurfaceStyle.current(defaults: d), SurfaceStyle.stage2Chalk)
+        d.set(Z2Look.standard.rawValue, forKey: Z2Look.key)
         XCTAssertEqual(SurfaceStyle.current(defaults: d), SurfaceStyle.stage2)
         d.set(Z2Look.oatAndFir.rawValue, forKey: Z2Look.key)
         XCTAssertEqual(SurfaceStyle.current(defaults: d), SurfaceStyle.stage2Oat)

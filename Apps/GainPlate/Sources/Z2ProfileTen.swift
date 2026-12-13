@@ -129,6 +129,61 @@ enum Z2ProfileTen {
         }
     }
 
+    // MARK: GP-0356 (Auswahl des Inhabers 13.12., Punkt 6): Platz 3 „Häufiges zuerst“
+
+    /// Gruppen nach Häufigkeit, ohne Plan-Karte oben. Die Gliederung nach Themen aus Video 10 (`sections`) kommt über das
+    /// Archiv („Profil aus Video 10“) zurück.
+    enum Group: String, CaseIterable, Identifiable {
+        case frequent, rare, legal
+        var id: String { rawValue }
+        var titleKey: String { "gp356.profile.group.\(rawValue)" }
+    }
+
+    /// Oft gebraucht: Ziel und Sollbereich (darüber auch „Ziel neu berechnen“), Ziel und aktuelles Gewicht, Erinnerungen,
+    /// Darstellung und Einheiten.
+    static let frequentOrder: [Entry] = [.nutritionGoals, .goalWeight, .reminders, .units]
+    /// Selten gebraucht: zuerst Meine Angaben, Export und Sicherung, Hilfe und Fragen, dann der Rest.
+    static let rareOrder: [Entry] = [.angaben, .data, .help, .health, .weightHistory, .language, .fewNumbers, .moreSettings,
+                                     .settingsExtras, .rings, .sources, .supportMail, .featureRequest, .report, .subscription]
+    /// Rechtliches und Löschen, „Alle Daten löschen“ zuletzt.
+    static let legalOrder: [Entry] = [.legal, .deleteAll]
+
+    static func group(of entry: Entry) -> Group {
+        if frequentOrder.contains(entry) { return .frequent }
+        if legalOrder.contains(entry) { return .legal }
+        return .rare
+    }
+
+    static func order(of group: Group) -> [Entry] {
+        switch group {
+        case .frequent: return frequentOrder
+        case .rare: return rareOrder
+        case .legal: return legalOrder
+        }
+    }
+
+    /// Sichtbarkeit wie bisher (`isShown`, Schutz unverändert). Im Schutzfall „Selten gebraucht“ zuerst und darin die Hilfe
+    /// (mit Essstörungs-Hilfe) ganz oben, wie in der bisherigen Gliederung.
+    static func frequentSections(gate: GateState, context: Context) -> [(group: Group, entries: [Entry])] {
+        let groups: [Group] = gate.protection ? [.rare, .frequent, .legal] : [.frequent, .rare, .legal]
+        return groups.compactMap { group in
+            var members: [Entry] = order(of: group).filter { isShown($0, gate: gate, context: context) }
+            if gate.protection, group == .rare, let index = members.firstIndex(of: .help) {
+                members.remove(at: index)
+                members.insert(.help, at: 0)
+            }
+            return members.isEmpty ? nil : (group: group, entries: members)
+        }
+    }
+
+    /// Ab Werk die Gruppen nach Häufigkeit; mit dem Archiv-Schalter die Themen aus Video 10.
+    static func usesFrequentGroups(defaults: UserDefaults = .standard) -> Bool {
+        !Z2Archive.isOn(.profileTen, defaults: defaults)
+    }
+
+    static let groupKeys: [String] = ["gp356.profile.group.frequent", "gp356.profile.group.rare", "gp356.profile.group.legal",
+                                      "gp356.profile.goal", "gp356.profile.goal.d"]
+
     // MARK: Unterseiten (I32, I33, I36, I37)
 
     /// I32: „Wer die Zahlen festlegt“ zeigen? Immer, wenn schon ein anderer Stil als „Geführt“ gilt (sonst gäbe es keinen

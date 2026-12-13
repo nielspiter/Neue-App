@@ -117,7 +117,7 @@ final class HelpMapNewSurfaceTests: XCTestCase {
     func testStage2WhereLinesFollowProfileGroups() throws {
         try withStage2 {
             XCTAssertTrue(NewSurface.isOn)
-            XCTAssertTrue(SurfaceStyle.current(defaults: .standard) == .stage2)
+            XCTAssertTrue(SurfaceStyle.isStage2(defaults: .standard))
             var checked = 0
             for article in HelpCenter.Article.allCases {
                 let line: String = article.whereToFind

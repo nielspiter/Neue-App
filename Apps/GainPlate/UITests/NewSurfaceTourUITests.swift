@@ -104,6 +104,9 @@ final class NewSurfaceTourUITests: XCTestCase {
         element(app, tabProfile).tap()
         let row = button(startingWith: rowDetails, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Zeile „Meine Angaben“ fehlt im Profil")
+        // GP-0356: „Meine Angaben“ steht jetzt unter „Selten gebraucht“ (Platz 3), ggf. unterhalb des sichtbaren Bereichs.
+        var tries = 0
+        while !row.isHittable, tries < 6 { app.swipeUp(); tries += 1 }
         row.tap()
         XCTAssertTrue(app.navigationBars[rowDetails].waitForExistence(timeout: 10),
                       "Seite „Meine Angaben“ öffnet nicht")

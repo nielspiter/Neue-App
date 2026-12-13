@@ -376,7 +376,7 @@ struct RootView: View {
         }
         // D159: Neue Oberfläche: Blätter und Knöpfe in der Oberflächen-Farbe statt dem orangen Kern-Akzent.
         // Die Bezahlseite zeigt der Kern oberhalb davon und bleibt unberührt; alte Oberfläche unverändert.
-        .tint(NewSurface.isOn ? SurfaceStyle.current.primaryText.color : nil)
+        .tint(NewSurface.isOn ? SurfaceStyle.current.accentTint.color : nil)
     }
 
     /// Foto-Ablauf mit Entwurf (G-16): Jede Auswertung, die der Kern beginnt, merkt sich die Uhrzeit. Der Kern ruft

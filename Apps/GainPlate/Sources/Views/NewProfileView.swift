@@ -230,6 +230,8 @@ struct NewProfileView: View {
     @State private var tenPage: Z2ProfileTen.Entry?
     /// GP-0355: Archiv-Schalter (ab Werk aus); lösen das Neuzeichnen aus.
     @AppStorage(Z2Archive.Item.profileOld.key) private var archiveProfileOld = false
+    /// GP-0356: Profil nach Themen (Video 10) nur noch über das Archiv; ab Werk Gruppen nach Häufigkeit (Platz 3).
+    @AppStorage(Z2Archive.Item.profileTen.key) private var archiveProfileTen = false
     @AppStorage(Z2Archive.Item.settingsExtras.key) private var archiveSettingsExtras = false
     @AppStorage(Z2Archive.Item.ringsExplained.key) private var archiveRings = false
 
@@ -370,6 +372,48 @@ struct NewProfileView: View {
 
     @ViewBuilder
     private var tenContent: some View {
+        if archiveProfileTen {
+            topicContent
+        } else {
+            frequentContent
+        }
+    }
+
+    /// GP-0356 (Auswahl 13.12., Punkt 6): Platz 3 „Häufiges zuerst“, ohne Plan-Karte. „Ziel neu berechnen“ über „Ziel und
+    /// Sollbereich“ (mit Sollbereich auf dessen Seite, sonst als eigene Zeile direkt darunter).
+    @ViewBuilder
+    private var frequentContent: some View {
+        ForEach(Z2ProfileTen.frequentSections(gate: gate, context: tenContext), id: \.group.id) { entry in
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Text(T(entry.group.titleKey))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(style.secondaryText.color)
+                    .padding(.horizontal, style.spacing.xs)
+                    .padding(.top, style.spacing.s)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(entry.entries) { item in
+                    if item == .nutritionGoals {
+                        tenRow(item, title: T("gp356.profile.goal"), purpose: T("gp356.profile.goal.d"), symbol: "target")
+                        if !Z2TargetRange.isOn(), !gate.numberFree {
+                            NavigationLink {
+                                Z2RecalculateView()
+                            } label: {
+                                Label(T("gp302.title"), systemImage: "arrow.clockwise")
+                            }
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                        }
+                    } else {
+                        tenCard(item)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Gliederung nach Themen aus Video 10 (Archiv „Profil aus Video 10“).
+    @ViewBuilder
+    private var topicContent: some View {
         ForEach(Z2ProfileTen.sections(gate: gate, context: tenContext), id: \.section.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T(entry.section.titleKey))

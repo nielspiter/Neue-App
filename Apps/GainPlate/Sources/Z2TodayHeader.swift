@@ -107,4 +107,39 @@ enum Z2TodayCalendar {
 
     static let keys: [String] = ["gp355.calendar.ok", "gp355.calendar.ok.hint", "gp355.today", "gp355.today.hint",
                                  "gp355.calendar.prevMonth", "gp355.calendar.nextMonth"]
+
+    // MARK: GP-0356 (Auswahl des Inhabers 13.12., Punkt 2)
+
+    /// Kalender-Symbol zyklisch: Woche → Monat → Jahr → Woche. Das Jahr ist hier immer erreichbar (eigener Wunsch des
+    /// Inhabers), unabhängig vom älteren Jahres-Schalter der Überschrift. Der Inhalt darunter rutscht dabei nach unten
+    /// (der Kalender steht an Ort und Stelle in der Seite, kein eigenes Fenster).
+    static let cycle: [Z2CalendarZoom.Zoom] = [.week, .month, .year]
+
+    static func nextZoom(_ zoom: Z2CalendarZoom.Zoom) -> Z2CalendarZoom.Zoom {
+        switch zoom {
+        case .week: return .month
+        case .month: return .year
+        case .year: return .week
+        }
+    }
+
+    /// Sinnbild des Symbols je Stufe (zeigt, was der nächste Tipp tut, ohne Text).
+    static func symbol(_ zoom: Z2CalendarZoom.Zoom) -> String {
+        switch zoom {
+        case .week: return "calendar"
+        case .month: return "calendar.badge.plus"
+        case .year: return "calendar.badge.minus"
+        }
+    }
+
+    /// Vorlesetext des Symbols: was der nächste Tipp zeigt.
+    static func symbolLabelKey(_ zoom: Z2CalendarZoom.Zoom) -> String {
+        switch zoom {
+        case .week: return "gp356.calendar.toMonth"
+        case .month: return "gp356.calendar.toYear"
+        case .year: return "gp356.calendar.toWeek"
+        }
+    }
+
+    static let cycleKeys: [String] = ["gp356.calendar.toMonth", "gp356.calendar.toYear", "gp356.calendar.toWeek"]
 }

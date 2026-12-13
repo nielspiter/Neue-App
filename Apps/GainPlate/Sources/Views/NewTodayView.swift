@@ -654,19 +654,28 @@ struct NewTodayView: View {
         }
     }
 
-    /// Kalender-Symbol: Woche ↔ Monat (das Jahr erreicht man im Monat über die Überschrift).
+    /// Kalender-Symbol (GP-0356, Auswahl 13.12., Punkt 2): zyklisch Woche → Monat → Jahr → Woche
+    /// (`Z2TodayCalendar.nextZoom`). Der Inhalt darunter rutscht nach unten.
     private var calendarToggle: some View {
         Button {
-            applyCalendar(Z2TodayCalendar.toggled(calendarState, today: .now, calendar: Z2CalendarZoom.calendar()))
+            let cal: Calendar = Z2CalendarZoom.calendar()
+            switch Z2TodayCalendar.nextZoom(calendarZoom) {
+            case .month:
+                applyCalendar(Z2TodayCalendar.toggled(calendarState, today: .now, calendar: cal))
+            case .year:
+                Z2Motion.change { calendarZoom = .year }
+            case .week:
+                applyCalendar(Z2TodayCalendar.confirmed(calendarState))
+            }
         } label: {
-            Image(systemName: Z2CalendarZoom.isExpanded(calendarZoom) ? "calendar.badge.minus" : "calendar")
+            Image(systemName: Z2TodayCalendar.symbol(calendarZoom))
                 .font(.title3)
                 .foregroundColor(style.primaryText.color)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(Z2CalendarZoom.isExpanded(calendarZoom) ? T("gp292.collapse") : T("gp292.expand"))
+        .accessibilityLabel(T(Z2TodayCalendar.symbolLabelKey(calendarZoom)))
         .accessibilityHint(T("gp298.calendar.hint"))
     }
 

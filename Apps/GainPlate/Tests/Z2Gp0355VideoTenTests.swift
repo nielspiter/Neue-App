@@ -44,7 +44,8 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
         XCTAssertEqual(Z2Archive.Item.allCases, [.streak, .balanceCard, .dayStatus, .mealsFits, .todayIdeas, .searchDescribe,
                                                  .searchSuggestions, .amountNudge, .amountTools, .progressPage, .training,
                                                  .profileOld, .programStyle, .goalHistory, .moreNutrients, .ringsExplained,
-                                                 .wishes, .settingsExtras, .settingsNoEffect, .healthBurned])
+                                                 .wishes, .settingsExtras, .settingsNoEffect, .healthBurned,
+                                                 .progressTen, .profileTen])  // GP-0356
         let d = fresh("gp355-archive")
         for item in Z2Archive.Item.allCases {
             XCTAssertTrue(item.key.hasPrefix("gp.archive."), item.key)

@@ -34,6 +34,11 @@ struct Z2MealsTabView: View {
     /// Aufgeklappte Tageszeiten („Weitere“) und „Gemerkt“.
     @State private var expandedKinds: Set<TodayTimeGroups.Kind> = []
     @State private var savedOpen = false
+    /// GP-0356 (Auswahl 13.12., Punkt 4): Reiter Alle, Zuletzt, Gemerkt unter dem Suchfeld (wie Platz 4).
+    @State private var listTab: Z2MealsTab.ListTab = .all
+    @State private var listTabOpen = false
+    /// Ab Werk (ohne Vorschau-Plätze 2/3 und ohne „Zuletzt gegessen“-Vorschau) gilt die Auswahl des Inhabers vom 13.12.
+    private var usesListTabs: Bool { !mealsRank2 && !mealsRank3 && !previewRecent }
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
     private var fittingSource: [Meal] { mealsRank3 ? Z2MealsTab.inKind(shownRecent, kind: timeTab) : shownRecent }
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -59,11 +64,14 @@ struct Z2MealsTabView: View {
     var body: some View {
         NavigationStack {
             List {
-                Button(action: onAdd) {
-                    Label(T("gp294.add"), systemImage: "plus")
+                // GP-0356: ab Werk oben nur Suchfeld und Reiter (Platz 4); Eintragen je Tageszeit weiter unten.
+                if !usesListTabs {
+                    Button(action: onAdd) {
+                        Label(T("gp294.add"), systemImage: "plus")
+                    }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
-                .buttonStyle(SurfacePrimaryButtonStyle())
-                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if let confirmation {
                     Label(confirmation, systemImage: "checkmark.circle.fill")
                         .font(.subheadline.weight(.semibold))
@@ -118,7 +126,9 @@ struct Z2MealsTabView: View {
                         }
                     }
                 }
-                if !shownFavorites.isEmpty {
+                if usesListTabs {
+                    listTabsBlock
+                } else if !shownFavorites.isEmpty {
                     sectionTitle(T("gp294.saved"))
                     // GP-0355 (F17): kurz, „Weitere“ klappt auf.
                     ForEach(Z2ShortList.shown(shownFavorites, expanded: savedOpen)) { favorite in
@@ -129,8 +139,10 @@ struct Z2MealsTabView: View {
                         }
                     }
                 }
-                moreRow(Z2ShortList.moreCount(total: shownFavorites.count, expanded: savedOpen)) {
-                    Z2Motion.change { savedOpen = true }
+                if !usesListTabs {
+                    moreRow(Z2ShortList.moreCount(total: shownFavorites.count, expanded: savedOpen)) {
+                        Z2Motion.change { savedOpen = true }
+                    }
                 }
                 if !mealsRank3 {
                     // GP-0355 (Video 10.12., E14): Übersicht Frühstück, Mittag, Abend, Zwischendurch (immer alle vier,
@@ -185,9 +197,63 @@ struct Z2MealsTabView: View {
             .scrollContentBackground(.hidden)
             .background(style.background.color)
             .navigationTitle(T("gp294.tab"))
-            .searchable(text: $query, prompt: T("gp294.search"))
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: T(usesListTabs ? "gp356.meals.search" : "gp294.search"))
             .sheet(item: $mealAdd) { target in
                 QuickAddView(day: target.day, slotID: target.slotID)
+            }
+        }
+    }
+
+    // MARK: GP-0356 Reiter Alle, Zuletzt, Gemerkt
+
+    /// Reiter (Reihenfolge `Z2MealsTab.listTabs`) und darunter die kurze Liste des gewählten Reiters, je Zeile ein Plus.
+    @ViewBuilder private var listTabsBlock: some View {
+        Picker(T("gp356.meals.tabs"), selection: Binding(get: { listTab }, set: { new in
+            Z2Motion.change { listTab = new; listTabOpen = false }
+        })) {
+            ForEach(Z2MealsTab.listTabs, id: \.self) { tab in
+                Text(T(tab.titleKey)).tag(tab)
+            }
+        }
+        .pickerStyle(.segmented)
+        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        let entries: [Z2MealsTab.Entry] = Z2MealsTab.entries(for: listTab, recent: shownRecent.map(\.name),
+                                                             saved: shownFavorites.map(\.name))
+        if entries.isEmpty {
+            Text(T(query.trimmingCharacters(in: .whitespaces).isEmpty ? listTab.emptyKey : "gp294.noMatch"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        }
+        ForEach(Z2ShortList.shown(entries, expanded: listTabOpen)) { entry in
+            listTabRow(entry)
+        }
+        moreRow(Z2ShortList.moreCount(total: entries.count, expanded: listTabOpen)) {
+            Z2Motion.change { listTabOpen = true }
+        }
+    }
+
+    /// Eine Zeile eines Reiters: frühere Mahlzeit (noch einmal eintragen) oder Gemerktes (eintragen).
+    @ViewBuilder private func listTabRow(_ entry: Z2MealsTab.Entry) -> some View {
+        switch entry.source {
+        case .recent:
+            if let meal = shownRecent.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
+                row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                    count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                    let before: Double? = room
+                    EntryService(context: context).repeatMeal(meal)
+                    confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                }
+            }
+        case .saved:
+            if let favorite = shownFavorites.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
+                row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal) {
+                    let before: Double? = room
+                    EntryService(context: context).logMeal(favorite.booking())
+                    confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
+                }
             }
         }
     }
@@ -203,7 +269,7 @@ struct Z2MealsTabView: View {
     /// Kopf einer Tageszeit: Name links, „Eintragen“ rechts (öffnet das Eintragen-Blatt für diese Mahlzeit von heute).
     private func slotHeader(_ kind: TodayTimeGroups.Kind) -> some View {
         HStack(alignment: .center, spacing: style.spacing.s) {
-            Text(T(kind.titleKey))
+            Text(T(usesListTabs ? Z2MealsTab.overviewTitleKey(kind) : kind.titleKey))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)

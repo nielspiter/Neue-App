@@ -58,6 +58,12 @@ enum Z2Archive {
         /// GP-0355f (Nachtrag 11, H30): Karten „Schritte“ und „Verbrannt“ aus Apple Health auf „Heute“ (dritte Wischseite).
         /// Nur die Anzeige: Freigaben, Lesen aus Apple Health und Gespeichertes bleiben; `Z2Activity.addsToGoal` bleibt aus.
         case healthBurned
+        /// GP-0356 (Auswahl des Inhabers 13.12., Punkt 5): die Fortschritt-Seite aus Video 10 (Ziel → Verlauf Gewicht →
+        /// Verlauf Kalorien → Energiebilanz je Woche) statt der Auswahl (Platz 1 oben, fünf Messstreifen, „Alle Zahlen“).
+        case progressTen
+        /// GP-0356 (Auswahl des Inhabers 13.12., Punkt 6): das Profil nach Themen aus Video 10 (Persönliche Angaben,
+        /// Einstellungen, Ziele und Tracking, Sonstiges) statt der Gruppen nach Häufigkeit (Platz 3 „Häufiges zuerst“).
+        case profileTen
 
         var id: String { rawValue }
         /// Schlüssel in den Einstellungen; Präfix `gp.archive.`.

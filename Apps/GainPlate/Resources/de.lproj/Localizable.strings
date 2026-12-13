@@ -5433,7 +5433,7 @@
 "gp296.row.legal" = "Datenschutz und Rechtliches";
 "gp296.row.deleteAll" = "Alles löschen";
 /* GP-0298: neuer Kopf auf Heute */
-"gp298.calendar.hint" = "Klappt den Monat auf oder wieder zu.";
+"gp298.calendar.hint" = "Wechselt zwischen Woche, Monat und Jahr.";
 "gp298.dayLine.today" = "Heute, %@";
 "gp298.header.hint" = "Wechselt zwischen Monat und Jahr.";
 /* GP-0300: Sollbereich auf Heute, Ziel-Bildschirm, Mahlzeiten-Verbund, Fortschritt */
@@ -5808,3 +5808,36 @@
 "gp355c.profile.units.d" = "Gewicht, Größe und Energie in deiner Einheit.";
 "gp355c.profile.sources.d" = "Woher die Zahlen kommen und wie gerechnet wird.";
 "gp355c.profile.archiveHint" = "Manches ist ins Archiv gewandert. Unter „Archiv“ kannst du es wieder zuschalten.";
+
+/* GP-0356 Auswahl des Inhabers 13.12. */
+"gp356.calendar.toMonth" = "Monat zeigen";
+"gp356.calendar.toYear" = "Jahr zeigen";
+"gp356.calendar.toWeek" = "Zurück zur Woche";
+"gp356.look.chalk" = "Kreide und Kobalt";
+"gp356.meals.search" = "Mahlzeit suchen";
+"gp356.meals.tabs" = "Liste";
+"gp356.meals.tab.all" = "Alle";
+"gp356.meals.tab.recent" = "Zuletzt";
+"gp356.meals.tab.saved" = "Gemerkt";
+"gp356.meals.empty.recent" = "Noch keine früheren Mahlzeiten. Eingetragenes erscheint hier zum schnellen Wiederholen.";
+"gp356.meals.empty.saved" = "Noch nichts gemerkt. Merke eine Mahlzeit beim Eintragen, dann steht sie hier.";
+"gp356.meals.group.other" = "Sonstige Mahlzeit";
+"gp356.strip.goal.title" = "Abstand zum Zielgewicht";
+"gp356.strip.goal.under" = "%1$@ unter dem Zielgewicht (Ziel %2$@)";
+"gp356.strip.goal.over" = "%1$@ über dem Zielgewicht (Ziel %2$@)";
+"gp356.strip.goal.at" = "Zielgewicht erreicht (%@)";
+"gp356.strip.change.caption" = "Seit dem Start (%@); der Strich ist der Start.";
+"gp356.strip.kcal.title" = "Tageskalorien im Schnitt";
+"gp356.strip.kcal.under" = "Im Schnitt %@ kcal unter dem Sollbereich.";
+"gp356.strip.kcal.over" = "Im Schnitt %@ kcal über dem Sollbereich.";
+"gp356.strip.kcal.inside" = "Im Schnitt im Sollbereich.";
+"gp355.archive.progressTen" = "Fortschritt aus Video 10";
+"gp355.archive.progressTen.note" = "Ziel, Verlauf Gewicht, Verlauf Kalorien und Energiebilanz je Woche (Stand Testversion 139) statt der Auswahl vom 13.12.";
+"gp356.profile.group.frequent" = "Oft gebraucht";
+"gp356.profile.group.rare" = "Selten gebraucht";
+"gp356.profile.group.legal" = "Rechtliches und Löschen";
+"gp356.profile.goal" = "Ziel und Sollbereich";
+"gp356.profile.goal.d" = "Dein Ziel, die Tagesmengen und „Ziel neu berechnen“.";
+"gp355.archive.profileTen" = "Profil aus Video 10";
+"gp355.archive.profileTen.note" = "Das Profil nach Themen (Persönliche Angaben, Einstellungen, Ziele und Tracking, Sonstiges) statt „Oft gebraucht / Selten gebraucht“.";
+"gp356.look.blackWhite" = "Schwarz-Weiß (bisher)";

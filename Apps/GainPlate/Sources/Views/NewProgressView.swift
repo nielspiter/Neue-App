@@ -34,6 +34,8 @@ struct NewProgressView: View {
     /// GP-0355 Stufe 3: Archiv-Schalter „Bisherige Fortschritt-Seite“ und „Training“ (ab Werk aus); lösen das Neuzeichnen aus.
     @AppStorage(Z2Archive.Item.progressPage.key) private var archiveProgressPage = false
     @AppStorage(Z2Archive.Item.training.key) private var archiveTraining = false
+    /// GP-0356: Fortschritt in der Reihenfolge aus Video 10 (Testversion 139) nur noch über das Archiv.
+    @AppStorage(Z2Archive.Item.progressTen.key) private var archiveProgressTen = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -258,8 +260,19 @@ struct NewProgressView: View {
 
     /// H25: 1) Ziel, 2) Verlauf Gewicht (mit Veränderungen und BMI), 3) Verlauf Kalorien (mit Schnitt und Energiebilanz),
     /// dann Fortschrittsfotos. Im Schutzfall und zahlenarm die ruhige Karte ohne Zahl, keine Kurven.
+    /// GP-0356 (Auswahl des Inhabers 13.12., Punkt 5): ab Werk die Auswahl (`auswahlContent`); die Seite aus Video 10
+    /// (`videoTenContent`) nur noch mit dem Archiv-Schalter „Fortschritt aus Video 10“.
     @ViewBuilder
     private func tenContent(_ data: NewProgressSummary) -> some View {
+        if archiveProgressTen {
+            videoTenContent(data)
+        } else {
+            auswahlContent(data)
+        }
+    }
+
+    @ViewBuilder
+    private func videoTenContent(_ data: NewProgressSummary) -> some View {
         let forecast: Bool = data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate)
         if data.showsWeightNumbers {
             // 1) Ziel: wie weit noch (H27: der Weg ist groß, das aktuelle Gewicht ein Haltepunkt).
@@ -302,6 +315,76 @@ struct NewProgressView: View {
         // H30: Training nur mit Archiv-Schalter.
         if archiveTraining, Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
             Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
+        }
+    }
+
+    // MARK: GP-0356 Fortschritt nach der Auswahl vom 13.12.
+
+    /// Oben Platz 1 (Ziel und Sollbereich, Tageskalorien gegen das grüne Band, Kalorien im Monat in Farben), darunter die
+    /// fünf Messstreifen aus Platz 3 (Abstand zum Zielgewicht, Gewichtsveränderung, Tageskalorien gegen den Sollbereich,
+    /// Verbrauch, BMI), dann Gewicht eintragen und Verlauf, Fortschrittsfotos, am Ende „Alle Zahlen“. „Energiebilanz diese
+    /// Woche“ und „Weg zum Zielgewicht“ entfallen. Schutzfall und zahlenarm: wie bisher ohne Zahlen und ohne Kurven.
+    @ViewBuilder
+    private func auswahlContent(_ data: NewProgressSummary) -> some View {
+        // Platz 1 oben: Ziel und Sollbereich.
+        if data.showsWeekNumbers, let range = targetRange {
+            let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
+            Z2GoalRangeSummaryCard(range: range, weekAverage: rated.average,
+                                   daysInRange: rated.inside,
+                                   loggedDays: rated.ratedCount,
+                                   approaching: Z2ProgressBoard.approaching(
+                                       thisWeek: rated.average,
+                                       lastWeek: lastWeekAverage(), range: range))
+        } else if data.showsWeekNumbers, let goal = targetGoal(data) {
+            Z2TargetGoalSummaryCard(summary: goal)
+        }
+        // Platz 1 oben: Tageskalorien gegen das grüne Band und Kalorien im Monat in Farben.
+        if data.showsWeekCard {
+            if data.showsWeekNumbers, let range = targetRange {
+                Z2KcalBandWeekCard(week: data.week, range: range, rated: ratedWeek(data, range: range))
+                Z2MonthLevelsCard(days: Z2ProgressBoard.monthDays(
+                    month: .now, eatenByDay: Z2ProgressBoard.shownByDay(meals),
+                    range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
+                    history: Z2RangeHistory.load(),
+                    targetOn: { [book = dayTargetBook] in monthTarget($0, book: book) },
+                    protectionDays: Z2OneCount.protectionDays(),
+                    incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)
+            } else if data.showsWeekNumbers {
+                Z2KcalWeekCard(week: data.week, isBudget: Z2OneCount.isBudget(planStore.plan), counted: targetWeek(data))
+            } else {
+                weekCard(data)
+            }
+        }
+        if data.showsWeightNumbers {
+            // Platz 3: fünf Messstreifen in einer Karte, mit den Wünschen aus Punkt 5.
+            if Z2MeasureStripsCard.hasContent(journey: stripJourney(data), averageEaten: stripAverage(data),
+                                              balance: stripBalance(data), bmi: data.bmi) {
+                Z2MeasureStripsCard(journey: stripJourney(data), averageEaten: stripAverage(data),
+                                    range: data.showsWeekNumbers ? targetRange : nil,
+                                    target: stripTarget(data),
+                                    balance: stripBalance(data), bmi: data.bmi,
+                                    onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil,
+                                    auswahl: true)
+            }
+            // Gewicht eintragen, alle Wiegungen und Verlauf (Video 10, H26) bleiben erreichbar.
+            Z2WeightTenCard(data: data, plan: planStore.plan,
+                            showsForecast: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate),
+                            onAdd: { showWeight = true }, onLog: { showWeightLog = true },
+                            nextWeighLine: nextWeighText)
+        } else {
+            // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
+            WeightHeaderCard()
+        }
+        if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
+        if data.hasSuggestion { WeeklyCheckCard() }
+        if archiveTraining && Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
+            Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
+        }
+        // Am Ende alle Zahlen (Statistik bleibt).
+        if data.showsWeekNumbers, data.showsWeightNumbers, let range = targetRange {
+            Z2AllNumbersCard(rows: allNumbers(data, range: range))
+        } else if data.showsWeekNumbers, data.showsWeightNumbers, let goal = targetGoal(data) {
+            Z2AllNumbersCard(rows: targetNumbers(data, goal: goal))
         }
     }
 

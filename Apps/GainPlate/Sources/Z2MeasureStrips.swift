@@ -61,4 +61,40 @@ enum Z2MeasureStrips {
         return Scale(point: clamp((value - bmiLow) / span),
                      band: clamp((18.5 - bmiLow) / span)...clamp((25 - bmiLow) / span))
     }
+
+    // MARK: GP-0356 (Auswahl des Inhabers 13.12., Punkt 5)
+
+    /// Abweichung vom Zielgewicht in kg: positiv = über dem Ziel, negativ = darunter (statt „x von y kg geschafft“).
+    static func goalDeviation(_ journey: Z2ProgressBoard.Journey) -> Double {
+        journey.currentKg - journey.goalKg
+    }
+
+    /// Unter 0,05 kg gilt das Zielgewicht als erreicht (eine Nachkommastelle in der Anzeige).
+    static func atGoal(_ deviationKg: Double) -> Bool { abs(deviationKg) < 0.05 }
+
+    /// Streifen um das Zielgewicht: Mitte (Strich) = Ziel, links darunter, rechts darüber. Die Spanne reicht mindestens
+    /// vom Start bis zum Ziel, damit der Punkt am Anfang am Rand steht und zur Mitte wandert.
+    static func goalDeviationScale(_ journey: Z2ProgressBoard.Journey) -> Scale {
+        let deviation: Double = goalDeviation(journey)
+        let span: Double = max(abs(journey.startKg - journey.goalKg), abs(deviation), 1)
+        return Scale(point: clamp(0.5 + deviation / (2 * span)), tick: 0.5)
+    }
+
+    /// Gewichtsveränderung seit dem Start: Mitte (Strich) = Start, links weniger, rechts mehr.
+    static func changeScale(_ journey: Z2ProgressBoard.Journey) -> Scale {
+        let span: Double = max(abs(journey.startKg - journey.goalKg), abs(journey.changeKg), 1)
+        return Scale(point: clamp(0.5 + journey.changeKg / (2 * span)), tick: 0.5)
+    }
+
+    /// Wie viele kcal der Schnitt über (+) oder unter (−) dem Sollbereich liegt; 0 = im Sollbereich. Gemessen am Rand
+    /// des Bereichs, nicht am Tagesbedarf (Wunsch des Inhabers).
+    static func rangeDeviation(average: Double, low: Double, high: Double) -> Double {
+        if average < low { return average - low }
+        if average > high { return average - high }
+        return 0
+    }
+
+    static let auswahlKeys: [String] = ["gp356.strip.goal.title", "gp356.strip.goal.under", "gp356.strip.goal.over",
+                                        "gp356.strip.goal.at", "gp356.strip.change.caption", "gp356.strip.kcal.title",
+                                        "gp356.strip.kcal.under", "gp356.strip.kcal.over", "gp356.strip.kcal.inside"]
 }

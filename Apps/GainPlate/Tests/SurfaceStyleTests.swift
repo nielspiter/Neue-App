@@ -45,11 +45,11 @@ final class SurfaceStyleTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "SurfaceStage2Test")!
         defaults.removePersistentDomain(forName: "SurfaceStage2Test")
         XCTAssertEqual(SurfaceStyle.current(defaults: defaults, fallback: false), SurfaceStyle.stage1)
-        XCTAssertEqual(SurfaceStyle.current(defaults: defaults, fallback: true), SurfaceStyle.stage2)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults, fallback: true), SurfaceStyle.stage2Chalk)
         defaults.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
         XCTAssertEqual(SurfaceStyle.current(defaults: defaults, fallback: true), SurfaceStyle.stage1)
         defaults.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
-        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2Chalk)
         defaults.removePersistentDomain(forName: "SurfaceStage2Test")
     }
 
@@ -120,7 +120,8 @@ final class SurfaceStyleTests: XCTestCase {
         defaults.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
         XCTAssertNotEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2)
         defaults.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
-        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2Chalk, "GP-0356: ab Werk Kreide und Kobalt")
+        XCTAssertNotEqual(SurfaceStyle.stage2Chalk, SurfaceStyle.stage1)
         defaults.removePersistentDomain(forName: "Gp0121Distinct")
     }
 

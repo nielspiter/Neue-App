@@ -22,7 +22,7 @@ enum Z2Preview {
 
 struct Z2PreviewPage: View {
     @AppStorage(Z2TargetRange.switchKey) private var targetRange = false
-    @AppStorage(Z2Look.key) private var look = Z2Look.standard.rawValue
+    @AppStorage(Z2Look.key) private var look = Z2Look.factory.rawValue
     @AppStorage(Z2ProfilePlanCard.switchKey) private var planCard = false
     @AppStorage(Z2ProfileFlat.switchKey) private var flatProfile = false
     @AppStorage(Z2Balance.variantKey) private var balanceVariant = Z2Balance.Variant.a.rawValue
