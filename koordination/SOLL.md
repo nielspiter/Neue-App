@@ -230,7 +230,7 @@ Der Inhaber (11.12. abends) beklagte zu viele Freigaben seit dem Mac-Umbau und w
 
 Inhaber wörtlich: „nicht ständig irgendwie Geld aufladen. Du sollst das alles im Hintergrund machen. Und ich möchte, dass ich auch
 nichts freigeben muss, sondern dass die Freigabe dafür ja erteilt ist und ich nur sehe, dass du hier ununterbrochen daran arbeitest.“
-Umsetzung: Leitbild-Verfahren, Video lesen (Werkzeug `Video lesen`, `qa/video_lesen.py`, Obergrenze 0,30 $ je Video, Kosten in
+Umsetzung: Leitbild-Verfahren, Video lesen (Werkzeug `Video lesen`, `qa/video_lesen.py`, Obergrenze 0,60 $ je Video, echte Videolänge wird vorher geprüft, Kosten in
 `docs/leitbild/videos/kosten.md`) und ein Prüflauf je fertiger Testversion laufen ohne Rückfrage. Nur das vorhandene Guthaben; nie
 um Aufladen bitten, solange es anders geht (Ausweg bei leerem Guthaben: Gemini-Gratiskontingent oder Abschriften). Die festen
 Grenzen (Einreichen bei Apple, Verträge, Recht, Geheimnisse, Daten verlassen das Handy) gelten weiter.

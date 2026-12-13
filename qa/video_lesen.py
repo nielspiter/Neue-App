@@ -6,7 +6,7 @@ Zweck: Leitbild-Verfahren (docs/LEITBILD_VERFAHREN.md), Menüführung des Branch
 Dauerfreigabe des Inhabers 13.12.2026: im Hintergrund, ohne Rückfrage, vorhandenes Guthaben, feste Obergrenze je Video.
 
 Eingaben (Umgebung): VIDEO_URL (youtube.com/watch?v=… oder youtu.be/…), VIDEO_APP (z. B. Kartenwert),
-VIDEO_NAME (kurzer Dateiname), VIDEO_MAX_USD (Obergrenze, Standard 0.30), VIDEO_MODELL (optional), OPENROUTER_API_KEY.
+VIDEO_NAME (kurzer Dateiname), VIDEO_MAX_USD (Obergrenze, Standard 0.60), VIDEO_MODELL (optional), OPENROUTER_API_KEY.
 Ausgabe: docs/leitbild/videos/<App>/<Name>.md und eine Zeile in docs/leitbild/videos/kosten.md.
 """
 import datetime
@@ -19,9 +19,19 @@ import urllib.request
 
 API = "https://openrouter.ai/api/v1"
 SCHLUESSEL = os.environ.get("OPENROUTER_API_KEY", "")
-# Vorsichtige Annahmen für die Kostengrenze vor dem Aufruf: höchstens 20 Minuten Video, ca. 300 Token je Sekunde
-# (Bild + Ton, Angabe von Google), Antwort höchstens 12.000 Token.
+# Vorsichtige Annahmen für die Kostengrenze vor dem Aufruf: echte Videolänge (yt-dlp, ohne Herunterladen; sonst 20 Minuten),
+# ca. 300 Token je Sekunde (Bild + Ton, Angabe von Google), Antwort höchstens 12.000 Token.
 MAX_SEKUNDEN, TOKEN_JE_SEKUNDE, MAX_AUSGABE = 1200, 300, 12000
+
+
+def videolaenge(url):
+    import subprocess
+    try:
+        r = subprocess.run(["yt-dlp", "--skip-download", "--no-warnings", "--print", "duration", url],
+                           capture_output=True, text=True, timeout=120)
+        return int(float(r.stdout.strip().splitlines()[-1]))
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
 
 AUFTRAG = """Du siehst ein öffentliches YouTube-Video über eine iPhone-App (Vorführung, Test oder Anleitung).
 Ziel: Wir bauen eine eigene App mit eigenem Aussehen und wollen nur verstehen, wie der Marktführer aufgebaut ist.
@@ -81,6 +91,8 @@ def modell_waehlen():
         kand.append(m)
     if not kand:
         sys.exit("Kein Gemini-Flash-Modell mit Video-Eingabe bei OpenRouter gefunden")
+    for m in sorted(kand, key=lambda m: float(m["pricing"]["prompt"])):
+        print(f"  Kandidat {m['id']}: {float(m['pricing']['prompt']) * 1e6:.2f} $/Mio ein")
     kand.sort(key=lambda m: m.get("created") or 0, reverse=True)  # das neueste
     return kand[0]
 
@@ -89,7 +101,7 @@ def main():
     url = os.environ.get("VIDEO_URL", "").strip()
     app = re.sub(r"[^A-Za-z0-9äöüÄÖÜß-]", "", os.environ.get("VIDEO_APP", ""))
     name = re.sub(r"[^a-z0-9-]", "", os.environ.get("VIDEO_NAME", "").lower())
-    grenze = float(os.environ.get("VIDEO_MAX_USD") or 0.30)
+    grenze = float(os.environ.get("VIDEO_MAX_USD") or 0.60)
     if not re.match(r"^https://(www\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/)[A-Za-z0-9_-]{6,}", url):
         sys.exit("VIDEO_URL ist kein YouTube-Link")
     if not app or not name or not SCHLUESSEL:
@@ -98,11 +110,13 @@ def main():
     m = modell_waehlen()
     pin = float(m["pricing"]["prompt"])
     pout = float(m["pricing"]["completion"])
-    schlimmstenfalls = MAX_SEKUNDEN * TOKEN_JE_SEKUNDE * pin + MAX_AUSGABE * pout
+    sek = videolaenge(url) or MAX_SEKUNDEN
+    schlimmstenfalls = sek * TOKEN_JE_SEKUNDE * pin + MAX_AUSGABE * pout
+    print(f"Videolänge {sek} s")
     print(f"Modell {m['id']}: Eingabe {pin * 1e6:.2f} $/Mio, Ausgabe {pout * 1e6:.2f} $/Mio, "
           f"schlimmstenfalls {schlimmstenfalls:.3f} $ (Grenze {grenze} $)")
     if schlimmstenfalls > grenze:
-        sys.exit("Abbruch: Ein 20-Minuten-Video könnte die Grenze überschreiten")
+        sys.exit("Abbruch: Das Video könnte die Grenze überschreiten (kürzeres Video wählen)")
     vorher = guthaben()
 
     daten = {
