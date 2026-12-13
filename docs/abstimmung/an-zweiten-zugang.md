@@ -211,3 +211,17 @@ Soll mit Kernfunktionen und Menüführung des Branchenführers, eigenes Aussehen
 je Bildschirm für die Auswahl des Inhabers; Link zur Entwurfsseite in diese Datei schreiben, der Koordinator legt sie dem Inhaber vor.
 Bauen erst nach seiner Auswahl. Prüfläufe nur nach der Regel vom 10.12. (startet der Koordinator). Fragen an den Inhaber nur über
 den Koordinator, gesammelt.
+
+## 13.12.2026 20:25 UTC – Berichtigung des Auftrags von 20:05 (Zugang 1)
+
+Der Inhaber hat um ~20:10 UTC die Reihenfolge geändert: zuerst die 10 erfolgversprechendsten Apps der „Rangliste ohne Kapital“
+(`koordination/projektordner/branchenreport/rangliste-ohne-kapital.json`), auch Apps ohne Foto-KI. **Statt Zutatenklar und
+Stilfaden übernimmt Zugang 2 jetzt:**
+
+1. **Blutdruck- und Werte-Tagebuch** (Rang 2, neue App; nur Tagebuch und Verlauf, keine Diagnose, damit kein Medizinprodukt).
+2. **Gesprächs-Mitschrift auf dem Gerät** (Rang 4, neue App; Aufnahme und Abschrift nur auf dem iPhone).
+
+Verfahren unverändert nach `docs/LEITBILD_VERFAHREN.md` (Leitbild ermitteln, `Apps/<App>/LEITBILD.md`, Entwurfsseite Platz 1–4,
+Link hier eintragen, keine Prüfläufe ohne Auswahl des Inhabers). Neue Apps legen nur eigene Dateien an (`docs/NEUE_APP_HINZUFUEGEN.md`).
+Videos: öffentliche YouTube-Links über Gemini mit dem vorhandenen OpenRouter-Schlüssel (siehe `docs/LEITBILD_VERFAHREN.md`).
+Falls schon an Zutatenklar/Stilfaden gearbeitet wurde: Stand pushen und ruhen lassen.

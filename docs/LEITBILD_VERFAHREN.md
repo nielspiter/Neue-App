@@ -14,8 +14,7 @@ der Inhaber richtet nichts ein.
 1. **Branchenführer bestimmen.** Aus `docs/branche/` (Marktberichte) und den App-Store-Ranglisten DE/US: die erfolgreichste App
    der Kategorie (Umsatz, Bewertungen, Downloads). Bei GainPlate war es Cal AI, bei Wiederwert die Marktplatz-Apps und Clasify.
 2. **Leitbild erforschen, ohne zu kopieren.** Quellen: App-Store-Seite (Bildschirmfotos, Beschreibung, „Neu“-Texte), Hilfe-Seiten
-   und Anleitungen des Anbieters, Bewertungen, Berichte, Foren; Videos nur über erreichbare Wege (Gemini-Auswertung nach
-   `docs/Recherche_mit_Gemini.md` im Repo apotheken-gehirn, oder Abschriften). Festhalten: Menüleiste, Startseite, Kernabläufe
+   und Anleitungen des Anbieters, Bewertungen, Berichte, Foren; Videos über Gemini (YouTube-Link, siehe „Videos lesen“ unten) oder Abschriften. Festhalten: Menüleiste, Startseite, Kernabläufe
    Schritt für Schritt, Zahl der Tipps je Kernaufgabe, Bezahlseite. Ergebnis: `Apps/<App>/LEITBILD.md` (eigene Worte, Quellen mit Datum).
 3. **Soll = Funktionen und Menüführung des Leitbilds in den Kernfunktionen, im ersten Schritt unverändert.** Eigenes Aussehen:
    eigene Farben, Formen, Schrift, Symbole, eigener Name und eigene Texte. Nie Bilder, Logos, Texte oder Namen des Leitbilds übernehmen
@@ -36,8 +35,31 @@ der Inhaber richtet nichts ein.
   und deutlich unterschieden (sonst Gefahr Apple 4.3, zu ähnliche Apps). Rotstift bleibt ausgenommen (Rechtsfrage), Fahrtenbuch
   braucht die Steuerberater-Prüfung.
 - Gleichzeitig höchstens zwei Apps je Zugang in Arbeit (Verbrauch, Reserve Konto 1 ca. 20 %).
-- Zugang 1 (Start 13.12.): **Fangbuch** (Familie 8) und **Wandklar** (Familie 4). Zugang 2: **Zutatenklar** (Familie 5, schon
-  seins) und **Stilfaden** (Familie 7). Danach Haarbild (6), Fundwert/Habgut (1), dann die Geschwister.
+- **Neu ab 13.12. ~20:10 UTC (Inhaber): die 10 erfolgversprechendsten Apps zuerst, auch ohne Foto-KI.** Grundlage ist die
+  „Rangliste ohne Kapital“ (`koordination/projektordner/branchenreport/rangliste-ohne-kapital.json`, Stand 4.12., Plätze 1–10).
+  Das ersetzt die Champion-Liste als Startreihenfolge. Wörtlich: „mit diesen erfolgversprechendsten Apps anfängst. Müssen auch
+  nicht diese Foto-KI-Apps sein … mach mal so, dass du 10 Apps dort baust“.
+
+  | Rang | App (Arbeitsname) | Stand / Zuteilung |
+  |---|---|---|
+  | 1 | Kartenwert (Sammelkarten & Münzen) | Zugang 1, ab 13.12. (statt Wandklar) |
+  | 2 | Blutdruck- und Werte-Tagebuch (neu, nur Tagebuch, keine Diagnose) | Zugang 2, Start |
+  | 3 | GainPlate (Kalorien) | läuft (Bau Teil 2) |
+  | 4 | Gesprächs-Mitschrift auf dem Gerät (neu) | Zugang 2, Start |
+  | 5 | Trainings-Tagebuch (neu, Haltungscheck wird Baustein) | als Nächstes frei werdender Platz |
+  | 6 | Jagd-Karte (neu, Apple-Karten, ohne Flurstücke) | danach |
+  | 7 | Getrennte Eltern (neu) | braucht Ja des Inhabers: Teilen über iCloud zwischen zwei Eltern |
+  | 8 | Fangbuch (Angeln) | Zugang 1, läuft seit 13.12. |
+  | 9 | Angebote & E-Rechnung (Umbau Handfest) | danach |
+  | 10 | Familie orten, datensparsam (neu) | braucht Ja des Inhabers: Standort wird zwischen Familien-Handys geteilt |
+
+  Ohne Ja zu Rang 7 oder 10 rücken Bibel & Glaube (12) bzw. Schlaf-Tagebuch (13) nach; Hausaufgaben-Hilfe (11, Rotstift) bleibt
+  wegen der Rechtsfrage ausgenommen. Wiederwert wird nur fertig gemacht (Testlinks), Zutatenklar ebenso, wenn Platz frei ist.
+  Wandklar (Ersatzliste) und Stilfaden (laut Rangliste „raus“) ruhen; schon Erarbeitetes bleibt im Repo.
+- Videos lesen (Inhaber 13.12.): öffentliche YouTube-Videos gehen als Link an Gemini über den schon vorhandenen OpenRouter-Schlüssel
+  (Gemini schaut das Video bei Google an; hier ist YouTube nicht erreichbar). GPT-6.3 Astra (seit 11.12.) versteht Videos auch,
+  braucht aber die Videodatei selbst und ist teurer; nur für eigene Videos des Inhabers, wenn Gemini nicht reicht.
+  Erst ein Probelauf mit einem Video, die echten Kosten kommen ins Repo.
 - Ein Bau-Chat je App; Wechsel ab ~150.000 Tokens mit Übergabe im Repo. Koordination über `docs/abstimmung/` und den Koordinator.
 
 ## Grobe Dauer (Schätzung aus GainPlate und Wiederwert, keine Messung)
