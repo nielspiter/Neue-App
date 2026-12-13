@@ -53,8 +53,20 @@ Apple 4.3** (Speicher-Aufräumer, Scanner, Fernbedienung, Pflanzen bestimmen, As
 | Lernkarten aus Fotos | nahe Platz 11 „Hausaufgaben-Hilfe“ (Rotstift) | als Bereich dort vorschlagen |
 | Wein, Raumgestaltung, Hautpflege, Alte Fotos | Raumgestaltung = Platz 17; übrige fehlen, Beleg nur [W] | bleiben im Vorrat ohne Weitergabe |
 
-Neue Rangfolge dieser Liste (nur Ideen, die im Branchenreport fehlen und dessen Regeln erfüllen): 1. Gewohnheit
-aufgeben, 2. Hundetraining (ohne Videos), 3. Bildschirmzeit-Bremse, 4. Sportbootführerschein-Trainer (Lizenz klären).
+**Ergebnis der Wochenprüfung des Branchenreports am 13.12.** (`/mnt/project-files/branchenreport/rohdaten/wochenpruefung.md`):
+keiner der vier Kandidaten kommt in die Top 20, weil es in Deutschland jeweils starke deutschsprachige Apps mit 4,6 bis
+4,9 Sternen gibt.
+
+| Kandidat | Stärkste deutschsprachige Konkurrenz (Bewertungen im deutschen Store) | Einordnung |
+|---|---|---|
+| Gewohnheit aufgeben | Rauchfrei 24.473, EasyQuit 2.131; US-Führer mit Deutsch, viel gratis | **Reserve** |
+| Hundetraining (Tagebuch) | Dogorama 21.582, Doguniversity 15.061, Hundeo 3.119 | **Reserve** |
+| Bildschirmzeit-Bremse | one sec 15.488, ScreenZen 8.500, Opal 5.844; dazu Apples Sonderfreigabe nötig | **Backup** |
+| Sportbootführerschein | Bootspruefung.de 18.673, SBF-Fragen 5.228; Fragenkatalog-Frage offen, Markt klein und saisonal | **Backup** |
+
+Damit hat diese Liste derzeit **keinen offenen Kandidaten**. Lehre für künftige Runden: vor dem Weitergeben die
+deutschsprachige Konkurrenz im deutschen Store zählen; wo eine deutsche App über etwa 5.000 Bewertungen bei 4,6 Sternen
+oder mehr hat, nur weitergeben, wenn die Schwäche der Führenden belegt ist.
 Die Punktetabelle unten bleibt als Begründung stehen; die Ränge 1 und 2 dort sind archiviert.
 
 Runde 3 ohne neue Web-Recherche (Kontingent sparen; der Branchenreport erhebt Märkte und deutsche Bewertungszahlen
@@ -520,6 +532,8 @@ Führerschein-Theorie (Fragen lizenzpflichtig; zurück auf die Liste nur mit Ja 
 
 ## Änderungen je Runde
 
+- **13.12.:** Wochenprüfung des Branchenreports: Gewohnheit aufgeben und Hundetraining Reserve, Bildschirmzeit-Bremse
+  und Sportbootführerschein Backup; keine offenen Kandidaten.
 - **Runde 3 (7.12.):** Liste dem Branchenreport (Teil 6, ohne Kapital) untergeordnet; Speicher-Aufräumer und
   Pflanzen-Doktor archiviert (Kategorie voll); 4 Kandidaten zur Aufnahme weitergegeben; keine neue Recherche.
 - **Runde 2 (30.11.):** Gewichte an Kaufart und Messlatte 3.2 angepasst (neues Kriterium W, Nr. 23, 33, 34). 16
