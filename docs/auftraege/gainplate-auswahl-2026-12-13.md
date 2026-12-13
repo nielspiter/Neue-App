@@ -15,3 +15,10 @@ und nennt je Bildschirm seine Wahl (Chat „Apps · Koordination · Teil 1“, g
 4. **Mahlzeiten:** Mischung aus Platz 4 und Platz 1. Oben wie Platz 4: Feld „Mahlzeit suchen“, darunter die Reiter in der
    Reihenfolge **Alle, Zuletzt, Gemerkt** (je Zeile das Plus zum Eintragen). Darunter wie Platz 1 die Gruppen **Frühstück,
    Mittag, Abend, sonstige Mahlzeit** (im Video 10 „Zwischendurch“). Der Block **„Passt noch in deinen Tag“ fällt weg**.
+5. **Fortschritt** (noch nicht abgeschlossen, Niels sieht sich Platz 2 an):
+   - **Platz 1 oben ist gut** (Ziel und Sollbereich oben, Tageskalorien gegen das grüne Band, Kalorien im Monat in Farben).
+   - **Platz 1 unten, „Energiebilanz diese Woche“: verwirrend.** Gewollt ist nur: den Sollbereich darstellen, dazu, wie viel im
+     Durchschnitt gegessen wurde, und wie viele kcal das über oder unter dem Sollbereich liegt (nicht gegen den Tagesbedarf).
+   - **„Weg zum Zielgewicht 20 %“ fällt weg.** Stattdessen die Abweichung vom Zielgewicht darstellen, mit einem ähnlichen Graphen:
+     wie viel kg man unter oder über dem Zielgewicht liegt.
+   - **Statistik („Alle Zahlen“) kann so bleiben.**
