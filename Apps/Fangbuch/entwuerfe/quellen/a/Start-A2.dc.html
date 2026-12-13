@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Start A2: Monatsbilanz und Kacheln</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;font-family:'Barlow',system-ui,sans-serif;color:#1C2414;background:#EEF0EA;display:flex;flex-direction:column}
+.ph *{box-sizing:border-box}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px;min-height:64px}
+.hd h1{margin:0;font-size:20px;font-weight:600;text-align:center;flex:1}
+.ib{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#4D6A1F;border-radius:10px}
+.sc{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.cd{background:#FFFFFF;border:1px solid #D3D8CA;border-radius:12px;padding:14px}
+.lb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#55604A;margin:0}
+.mu{color:#55604A;font-size:14px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border:0;border-radius:8px;color:#fff;font:600 18px 'Barlow',sans-serif;background:linear-gradient(180deg,#5E7F28,#3F5A17);width:100%}
+.gold{background:linear-gradient(180deg,#F0B53A,#D3940F);color:#1C2414}
+.row{display:flex;align-items:center;gap:12px;min-height:56px}
+.row+.row{border-top:1px solid #E3E7DC}
+.th{width:48px;height:48px;border-radius:8px;background:#DCE5CB;display:flex;align-items:center;justify-content:center;flex:none}
+.f1{flex:1;min-width:0}
+.t{font-size:16px;font-weight:600;margin:0}
+.s{font-size:13px;color:#55604A;margin:2px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.ok{background:#E2F0DA;color:#24561A}
+.warn{background:#FBEBC7;color:#6B4A00}
+.no{background:#F8DEDA;color:#8C1D14}
+.chip{display:inline-flex;align-items:center;height:36px;padding:0 12px;border:1px solid #C5CCB9;border-radius:8px;font-size:14px;background:#fff;white-space:nowrap}
+.chip.on{background:#4D6A1F;color:#fff;border-color:#4D6A1F}
+.tb{display:flex;align-items:flex-end;justify-content:space-around;height:84px;padding:0 6px 20px;background:#FFFFFF;border-top:1px solid #D3D8CA;flex:none}
+.tb.dark{background:#2F4213;border-top:0}
+.ti{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;font-size:11px;font-weight:600;color:#55604A}
+.tb.dark .ti{color:#D6DEC6}
+.ti.on{color:#4D6A1F}
+.tb.dark .ti.on{color:#F0B53A}
+.plus{width:60px;height:60px;margin-bottom:6px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(180deg,#5E7F28,#3F5A17);border:3px solid #E0A21B}
+.tb.dark .plus{background:linear-gradient(180deg,#F0B53A,#D3940F);color:#1C2414;border-color:#2F4213;margin-bottom:12px}
+.seg{display:flex;border:1px solid #C5CCB9;border-radius:8px;overflow:hidden;background:#fff}
+.seg span{flex:1;text-align:center;padding:10px 0;font-size:14px;font-weight:600}
+.seg .on{background:#4D6A1F;color:#fff}
+.sw{width:51px;height:31px;border-radius:16px;background:#4D6A1F;position:relative;flex:none}
+.sw:after{content:'';position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff}
+.band{background:#2F4213;color:#F3F5EE}
+.band .mu,.band .s{color:#C9D3B6}
+</style>
+</helmet>
+<div class="ph" style=""><div class="band" style="padding:22px 16px 18px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lb" style="color:#C9D3B6">Sonntag, 13. Dezember</span><span style="color:#F0B53A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F0B53A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span></div><p style="margin:10px 0 0;font-size:30px;font-weight:700">Petri Heil!</p><div style="display:flex;gap:18px;margin-top:10px"><div><p style="margin:0;font-size:26px;font-weight:700;color:#F0B53A">7</p><p class="s">Fänge im Dezember</p></div><div><p style="margin:0;font-size:26px;font-weight:700;color:#F0B53A">3</p><p class="s">Arten</p></div><div><p style="margin:0;font-size:26px;font-weight:700;color:#F0B53A">4</p><p class="s">Angeltage in Folge</p></div></div></div><div class="sc" style="padding-top:14px"><button class="big gold"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Fang fotografieren</button><div class="cd" style="padding:0;overflow:hidden"><div style="height:120px;background:#DCE5CB;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="150" height="67" viewBox="0 0 100 45" fill="#4D6A1F"><path d="M8 22c14-16 46-20 66-6l16-12v36l-16-12C54 42 22 38 8 22z"/><circle cx="22" cy="19" r="3" fill="#fff"/></svg></div><div style="padding:12px 14px;display:flex;align-items:center;gap:10px"><div class="f1"><p class="t">Hecht · 64 cm</p><p class="s">Letzter Fang · Ammersee · 15:40</p></div><span class="pill ok">maßig</span></div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="cd"><p class="lb">Schonzeit</p><p class="t" style="margin-top:6px">2 Arten geschont</p><p class="s">Bayern · ohne Gewähr</p></div><div class="cd"><p class="lb">Beißzeit bei dir</p><p class="t" style="margin-top:6px">15 bis 17 Uhr</p><p class="s">aus 41 eigenen Fängen</p></div></div></div><nav class="tb" aria-label="Menü"><div class="ti on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Heute</span></div><div class="ti"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-2 6 2 9 0s6-2 9 0M3 14c3-2 6 2 9 0s6-2 9 0M3 19c3-2 6 2 9 0s6-2 9 0"/></svg><span>Gewässer</span></div><button class="plus" aria-label="Fang eintragen" style="padding:0"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="ti"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Beißzeit</span></div><div class="ti"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Ich</span></div></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
