@@ -38,3 +38,21 @@ Hinweise zur Einwilligung der Gesprächspartner. Ablage: `docs/leitbild/videos/M
 | 4 | Otter AI Notetaker Full Review: Stop Taking Meeting Notes | David Alex | 11:16 | https://www.youtube.com/watch?v=NG6uh3z-fY8 | Stärken/Schwächen, Bezahlseite |
 | 5 | 🎧 Whisper Notes: Dictate quickly, transcribe locally, stay private | Sven Owsianowski | 5:22 | https://www.youtube.com/watch?v=nS-_GK2tnwc | Abgleich: Abschrift nur auf dem Gerät |
 | 6 | Everything You Can Do With Voice Memos / More Powerful Than You Think | 9to5Mac | 8:01 | https://www.youtube.com/watch?v=Q40y2gYe0Rs | Abgleich: Apples eigene Gratis-App |
+## 2026-12-14 | Blutdruck- und Werte-Tagebuch (Ordner Blutdruck) | Leitbild SmartBP, Abgleich Marktüberblick
+
+Chat „Blutdruck · Leitbild“ (Zweig `claude/blutdruck-leitbild`). Links aus der echten Suche
+(`docs/leitbild/videos/Blutdruck/suche.md`, 13.12.2026 23:55 UTC). Bitte je Video beschreiben: Menüleiste (Zahl, Namen,
+Reihenfolge der Reiter), Startseite, Ablauf „Wert eintragen“ (Felder, Voreinstellungen, Zahl der Tipps bis gespeichert),
+Verlauf/Liste, Diagramme und Zeiträume, farbige Einteilung (welche Richtlinie, wie formuliert), Bericht/PDF für den Arzt
+(Inhalt), Erinnerungen, Apple Health, Profil/Einstellungen, Bezahlseite (gratis vs. Premium). Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Blutdruck/`.
+
+| Nr. | Titel | Kanal | Länge | Link | Wozu |
+|---|---|---|---|---|---|
+| 1 | How to use SmartBP Blood Pressure App | SmartBP-TV | 2:24 | https://www.youtube.com/watch?v=Ii14QhagURE | Rundgang, Wert eintragen |
+| 2 | Tech Talk: Blood Pressure Apps - Smart BP | SMART Tutorials NYC | 18:12 | https://www.youtube.com/watch?v=PtPfgoeh0TU | ausführlich alle Bildschirme |
+| 3 | SmartBP® - A smarter way to manage your Blood Pressure | SmartBP-TV | 2:04 | https://www.youtube.com/watch?v=PMD7m6X7SEo | Diagramme, Bericht |
+| 4 | The Top 5 Blood Pressure Apps | Healthy Blood Pressure | 5:32 | https://www.youtube.com/watch?v=Fvsk0Ng0j24 | Marktvergleich, Erwartungen |
+| 5 | Best Blood Pressure Apps for iPhone/ iPad / iOS | The Savvy Professor | 2:39 | https://www.youtube.com/watch?v=MT9fcDTdqmY | Abgleich anderer Anbieter |
+
+Kostenlose Untertitel aller fünf: Werkzeug „Video lesen“ (Eingabe `abschrift`), gestartet 14.12. ~00:10 UTC.
