@@ -1,0 +1,227 @@
+<title>Blutdruck-Tagebuch Projekt</title>
+<meta name="claude:search" content="Projektseite für das Blutdruck-Tagebuch (App Pulsbuch) mit zwei Reitern: Zielkonzept mit Zeitplan, welche Etappe wann erreicht wird, und eine Fragenrunde, in der der Inhaber eine Frage nach der anderen mit Knöpfen oder eigenen Worten beantwortet. Ruhiges Petrol und Aprikose, Zeitleiste mit Stationen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday, ruhig, für einen Nicht-Entwickler
+   IDEA ein Messheft: Zeitleiste wie eine Reihe eingetragener Messungen, jede Etappe ein Eintrag
+   PICTURE die Zeitleiste der Etappen mit Heute-Markierung, groß oben im Zielkonzept
+   COLOUR weiß, Tinte fast schwarz, Petrol #2F6F68 führt, Aprikose #E58B4E markiert „Ihr Zug“
+   TYPE Nunito (gerundet, wie die App) + Systemschrift
+   LAYOUT Kopf mit Ziel und Reitern; Zielkonzept: Zeitleiste breit, darunter zwei Spalten; Fragen: eine Karte mittig */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101615);--ink:light-dark(#142220,#e9f0ee);--soft:light-dark(#566664,#9fb0ad);--line:light-dark(#dfe7e5,#26302e);--pri:light-dark(#2f6f68,#6cc0b5);--pri2:light-dark(#e6f1ef,#17302c);--acc:light-dark(#e58b4e,#f0a273);--acc2:light-dark(#fcefe5,#3a2618);--card:light-dark(#f7faf9,#161e1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.head{background:var(--pri2);border-bottom:1px solid var(--line);padding-bottom:0}
+h1{font:800 clamp(32px,4.6vw,48px)/1.05 Nunito,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:800 24px/1.15 Nunito,-apple-system,system-ui,sans-serif;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 6px}
+.goal{font-size:18px;max-width:62ch;margin:0 0 6px}
+.meta{color:var(--soft);font-size:14px;margin:0 0 18px}
+.meta b{color:var(--ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:700 16px/1 -apple-system,system-ui,sans-serif;background:transparent;color:var(--soft);border:0;border-bottom:3px solid transparent;padding:14px 16px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
+.tabs .cnt{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:3px 8px;margin-left:6px}
+.tl{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:8px 0 6px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:27px;height:4px;background:var(--line);border-radius:2px}
+.st{position:relative;padding:0 8px 0 0}
+.dot{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 15px Nunito,system-ui;background:var(--bg);border:4px solid var(--line);color:var(--soft)}
+.st.done .dot{background:var(--pri);border-color:var(--pri);color:#fff}
+.st.run .dot{border-color:var(--pri);color:var(--pri)}
+.st.you .dot{border-color:var(--acc);color:var(--acc)}
+.st .when{font-weight:700;margin-top:10px;white-space:nowrap}
+.st .what{font-weight:700;font-size:16px;line-height:1.25;margin:2px 0}
+.st .det{color:var(--soft);font-size:14px;line-height:1.35}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;margin-top:6px}
+.tag.d{background:var(--pri2);color:var(--pri)}.tag.r{background:var(--pri2);color:var(--pri)}.tag.y{background:var(--acc2);color:var(--acc)}.tag.o{background:var(--card);color:var(--soft);border:1px solid var(--line)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 4px;max-width:420px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:26px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.box ul{margin:0;padding-left:20px}.box li{margin:4px 0}
+.you{background:var(--acc2);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.menu{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.menu span{border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:700;background:var(--bg)}
+.menu span.plus{background:var(--pri);color:#fff;border-color:var(--pri)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cols div b{display:block;font-size:13px;color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.qwrap{max-width:720px;margin:0 auto}
+.prog{display:flex;gap:6px;margin-bottom:14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.a{background:var(--acc)}.prog i.ok{background:var(--pri)}
+.qcard{border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;background:var(--card)}
+.qn{color:var(--soft);font-weight:700;font-size:14px}
+.qt{font:800 26px/1.2 Nunito,-apple-system,system-ui,sans-serif;margin:6px 0 10px}
+.why{margin:0 0 14px}
+.steps{margin:0 0 14px;padding-left:22px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:600 16px/1.35 -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 0 9px;cursor:pointer}
+.opt:hover{border-color:var(--pri)}
+.opt[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}
+.opt .rec{margin-left:auto;font-size:12px;color:var(--acc);font-weight:800;white-space:nowrap}
+label.own{display:block;font-weight:700;margin-top:6px}
+textarea{width:100%;font:16px/1.45 -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.nav button{font:700 16px -apple-system,system-ui,sans-serif;border-radius:12px;padding:12px 18px;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.nav .go{background:var(--pri);color:#fff;border-color:var(--pri)}
+#st{color:var(--soft);font-size:14px;min-height:1.4em}
+.done-list{margin-top:18px}
+.done-list div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.done-list b{white-space:nowrap;color:var(--pri)}
+@media(max-width:760px){.tl{grid-template-columns:1fr;gap:14px}.tl::before{left:27px;right:auto;top:0;bottom:0;width:4px;height:auto}.st{display:grid;grid-template-columns:58px 1fr;column-gap:14px}.st .dot{grid-row:span 4}.st .when{margin-top:2px}.grid2{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+
+<section class="band head"><div class="in">
+<h1>Blutdruck-Tagebuch</h1>
+<p class="goal">Ziel: die erste Testversion mit dem von Ihnen gewählten Aussehen auf Ihrem iPhone. Nur Tagebuch und Verlauf, keine Diagnose, alle Werte bleiben auf dem Handy.</p>
+<p class="meta">Arbeitsname <b>Pulsbuch</b> · Rang 2 der Liste · gebaut von <b>Konto 2</b>, Leitbild von Konto 1 · Stand 14.12.2026</p>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-ziel" aria-selected="true" aria-controls="p-ziel">Zielkonzept und Zeitplan</button>
+<button role="tab" id="t-fragen" aria-selected="false" aria-controls="p-fragen">Fragenrunde<span class="cnt" id="cnt">5</span></button>
+</div>
+</div></section>
+
+<section class="band" id="p-ziel" role="tabpanel"><div class="in">
+<h2>Wann was erreicht wird</h2>
+<div class="tl" id="tl"></div>
+<p class="small">Daten ab „Prüflauf“ sind Schätzungen. Grün gefüllt = erledigt, grüner Rand = läuft, Aprikose = wartet auf Sie.</p>
+<div class="bar" aria-label="Fortschritt 40 Prozent"><i style="width:40%"></i></div>
+<p class="small" style="margin:0">Etwa 40 % bis zur ersten Testversion</p>
+
+<div class="grid2">
+<div class="box you">
+<h3>Was Sie tun müssen</h3>
+<ul>
+<li>Je Bildschirm einen Entwurf wählen (bis dahin baut Konto 2 mit Platz 1).</li>
+<li>Ja oder Nein zum Prüflauf, danach kommt die Testversion.</li>
+<li>Drei kurze Entscheidungen: Preis, Farben nach Leitlinie, Foto des Messgeräts.</li>
+</ul>
+<p class="small" style="margin:10px 0 0">Alles im Reiter „Fragenrunde“. Bis zu Ihrer Antwort gilt jeweils die Empfehlung.</p>
+</div>
+<div class="box">
+<h3>Stand heute</h3>
+<p style="margin:0 0 8px">Leitbild, Soll-Konzept und Entwürfe sind fertig. Eine erste Fassung der App ist nach Platz 1 geschrieben, aber noch nie auf einem Rechner gebaut oder getestet.</p>
+<p class="small" style="margin:0">Als Nächstes: ein Prüflauf (Bauen, Tests, Bildschirmfotos), Fehler beheben, dann Testversion über TestFlight.</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="box">
+<h3>Was die App kann</h3>
+<div class="menu"><span>Heute</span><span>Verlauf</span><span class="plus">+ Wert</span><span>Bericht</span><span>Ich</span></div>
+<ul>
+<li><b>Eintragen</b> in 3 Zahlen und 1 Tipp: oben, unten, Puls; springt von selbst weiter; Stichworte wie „sitzend“, „linker Arm“.</li>
+<li><b>Heute:</b> letzter Wert groß, Durchschnitt morgens und abends, nächste Erinnerung.</li>
+<li><b>Verlauf:</b> nach Tagen, Filter nach Zeitraum und Stichwort, Durchschnitt der Auswahl.</li>
+<li><b>Bericht für den Arzt</b> als PDF und Tabelle, kostenlos.</li>
+<li><b>Ich:</b> Erinnerungen, Zielbereich vom Arzt, Einheiten, Datenschutz.</li>
+</ul>
+</div>
+<div class="box">
+<h3>Festlegungen und Abgrenzung</h3>
+<ul>
+<li>Vorbild: SmartBP, die größte Blutdruck-App ohne eigenes Messgerät. Abläufe wie dort, Aussehen und Name eigen.</li>
+<li>Keine Diagnose, misst nicht, Hinweis „ersetzt keinen Arzt“ im Fragebogen und im Bericht.</li>
+<li>Keine Werbung, kein Konto, keine Cloud.</li>
+</ul>
+<div class="cols" style="margin-top:12px">
+<div><b>Gratis</b>eintragen, Verlauf, Arzt-Bericht</div>
+<div><b>Abo (Vorschlag)</b>39,99 € im Jahr oder 6,99 € im Monat: mehrere Personen, mehr Auswertungen, weitere Werte</div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="p-fragen" role="tabpanel" hidden><div class="in qwrap">
+<h2>Fragenrunde</h2>
+<p class="small" style="margin:-4px 0 14px">Eine Frage nach der anderen. Tippen Sie eine Antwort an oder schreiben Sie eigene Worte. Gespeichert wird sofort; der Projekt-Chat holt die Antworten ab und trägt sie in die zentrale Übersicht ein.</p>
+<div class="prog" id="prog"></div>
+<div class="qcard" id="qc"></div>
+<div class="nav"><button type="button" id="back">‹ Zurück</button><span id="st"></span><button type="button" class="go" id="next">Weiter ›</button></div>
+<div class="done-list" id="dl"></div>
+</div></section>
+
+<script>
+{
+const ST = [
+  {when:'14.12.', what:'Leitbild', det:'Vorbild SmartBP erforscht', s:'done'},
+  {when:'14.12.', what:'Soll und Entwürfe', det:'Platz 1–4 je Bildschirm', s:'done'},
+  {when:'bis 17.12.', what:'Bau nach Platz 1', det:'erste Fassung geschrieben', s:'run'},
+  {when:'nach Ihrem Ja', what:'Prüflauf', det:'bauen, testen, Fehler beheben', s:'you'},
+  {when:'ca. 19.12.', what:'Erste Testversion', det:'auf Ihrem iPhone ansehen', s:'open'},
+  {when:'danach', what:'Runde 2', det:'Ihre Rückmeldung, Apple Health, mehrere Personen', s:'open'}
+];
+const TAG = {done:['d','erledigt'], run:['r','läuft'], you:['y','wartet auf Sie'], open:['o','offen']};
+document.getElementById('tl').innerHTML = ST.map((x,i) => `<div class="st ${x.s}"><div class="dot">${x.s==='done'?'✓':i+1}</div><div class="when">${x.when}</div><div class="what">${x.what}</div><div class="det">${x.det}</div><div><span class="tag ${TAG[x.s][0]}">${TAG[x.s][1]}</span></div></div>`).join('');
+
+const Q = [
+  {id:'blutdruck-auswahl', t:'Je Bildschirm einen Entwurf wählen', why:'Bis Sie wählen, wird mit Platz 1 gebaut.',
+   steps:['Entwurfsseite öffnen: <a href="https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN">Entwürfe Blutdruck-Tagebuch</a>','Je Bildschirm Platz 1 bis 4 ansehen.','Hier eine Antwort antippen oder Ihre Wahl ins Feld schreiben, z. B. „Start 1, Bericht 2“.'],
+   o:['Platz 1 überall ist gut','Meine Wahl steht im Feld','Später']},
+  {id:'blutdruck-prueflauf', t:'Darf Konto 2 einen Prüflauf starten?', why:'Die erste Fassung ist geschrieben, aber noch nie gebaut. Ein Lauf baut die App, prüft sie und macht Bildschirmfotos; danach folgt die Testversion. Kostet nichts extra.',
+   o:['Ja, Prüflauf starten','Erst nach meiner Entwurfs-Wahl','Nein, noch nicht']},
+  {id:'blutdruck-preis', t:'Passt der Preis: 39,99 € im Jahr oder 6,99 € im Monat?', why:'Gut 10 % unter dem Vorbild, mit 7 Tagen zum Testen. Eintragen, Verlauf und Arzt-Bericht bleiben gratis.',
+   o:['Ja, passt','Anderer Preis, steht im Feld']},
+  {id:'blutdruck-leitlinie', t:'Sollen Werte nach der ärztlichen Leitlinie farbig markiert werden?', why:'Sicherste Lösung: ab Werk nur der Zielbereich, den Ihr Arzt nennt. Die Leitlinien-Farben (ESH 2023) nur, wenn der Nutzer sie selbst einschaltet. Die App stellt keine Diagnose.',
+   o:['Ab Werk eigener Zielbereich, Leitlinien-Farben auf Wunsch','Leitlinien-Farben ab Werk','Keine Leitlinien-Farben']},
+  {id:'blutdruck-foto', t:'Soll die App Werte vom Foto des Messgeräts ablesen?', why:'Dafür müsste das Foto das Handy zur Auswertung verlassen. Empfehlung: zunächst nicht, alle Daten bleiben auf dem Gerät.',
+   o:['Nein, zunächst nicht','Ja, mit Hinweis und Zustimmung']}
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A = {}; let cur = 0; let db = null;
+try { A = JSON.parse(localStorage.getItem('pb-antworten') || '{}'); } catch (e) {}
+const st = document.getElementById('st');
+const answered = id => A[id] && (A[id].wahl || A[id].text);
+function render() {
+  const q = Q[cur];
+  document.getElementById('prog').innerHTML = Q.map((x,i) => `<i class="${i===cur?'a':answered(x.id)?'ok':''}"></i>`).join('');
+  document.getElementById('cnt').textContent = Q.filter(x => !answered(x.id)).length;
+  const a = A[q.id] || {};
+  document.getElementById('qc').innerHTML = `<div class="qn">Frage ${cur+1} von ${Q.length}</div><div class="qt">${q.t}</div><p class="why">${q.why}</p>`
+    + (q.steps ? `<ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : '')
+    + q.o.map((o,i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="${a.wahl===o}"><span>${o}</span>${i===0?'<span class="rec">Empfehlung</span>':''}</button>`).join('')
+    + `<label class="own" for="own">Eigene Antwort<textarea id="own" rows="3" placeholder="Was Sie anders wollen oder ergänzen möchten">${esc(a.text||'')}</textarea></label>`;
+  document.getElementById('back').disabled = cur === 0;
+  document.getElementById('next').textContent = cur === Q.length - 1 ? 'Fertig' : 'Weiter ›';
+  document.getElementById('dl').innerHTML = Q.filter(x => answered(x.id)).map(x => `<div><span>${x.t}</span><b>${esc(A[x.id].wahl || 'eigene Antwort')}</b></div>`).join('');
+}
+async function save(id) {
+  try { localStorage.setItem('pb-antworten', JSON.stringify(A)); } catch (e) {}
+  if (!db) { st.textContent = 'In diesem Browser gemerkt.'; return; }
+  st.textContent = 'Speichere …';
+  try { await db.doc('antworten/' + id).set({ ...A[id], frage: id, zeit: new Date().toISOString() }); st.textContent = 'Gespeichert.'; }
+  catch (e) { st.textContent = 'Nicht gespeichert, bitte erneut antippen.'; }
+}
+document.getElementById('qc').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const q = Q[cur]; A[q.id] = { ...(A[q.id]||{}), wahl: q.o[+b.dataset.i] };
+  render(); save(q.id);
+});
+document.getElementById('qc').addEventListener('change', e => {
+  if (e.target.id !== 'own') return;
+  const q = Q[cur]; A[q.id] = { ...(A[q.id]||{}), text: e.target.value.trim() }; save(q.id); render();
+});
+document.getElementById('back').addEventListener('click', () => { if (cur > 0) { cur--; render(); } });
+document.getElementById('next').addEventListener('click', () => { const t = document.getElementById('own'); if (t && t.value.trim() !== ((A[Q[cur].id]||{}).text||'')) { A[Q[cur].id] = { ...(A[Q[cur].id]||{}), text: t.value.trim() }; save(Q[cur].id); } if (cur < Q.length - 1) { cur++; render(); } else { st.textContent = 'Danke, alle Fragen durchgegangen.'; } });
+
+const tabs = [['t-ziel','p-ziel'],['t-fragen','p-fragen']];
+function show(k) { tabs.forEach(([t,p]) => { const on = t === k; document.getElementById(t).setAttribute('aria-selected', on); document.getElementById(p).hidden = !on; }); }
+tabs.forEach(([t]) => document.getElementById(t).addEventListener('click', () => { show(t); history.replaceState(null, '', t === 't-fragen' ? '#fragen' : '#ziel'); }));
+const route = () => show(location.hash === '#fragen' ? 't-fragen' : 't-ziel');
+window.addEventListener('hashchange', route); route();
+render();
+
+(async () => {
+  try {
+    db = await window.claude?.use?.('db');
+    if (!db) return;
+    const snap = await db.collection('antworten').get();
+    snap.docs.forEach(d => { const v = d.data(); if (v && v.frage) A[v.frage] = { wahl: v.wahl, text: v.text }; });
+    const first = Q.findIndex(x => !answered(x.id)); if (first >= 0) cur = first;
+    render();
+  } catch (e) {}
+})();
+}
+</script>
