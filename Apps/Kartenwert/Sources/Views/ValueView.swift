@@ -272,7 +272,7 @@ struct SubscriptionReceipt: View {
     @ViewBuilder
     private var premiumBody: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(planTitle.uppercased(with: AppLang.locale))
+            Text(planTitle)
                 .font(KWStyle.head(28, relativeTo: .title))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -304,7 +304,7 @@ struct SubscriptionReceipt: View {
 
     @ViewBuilder
     private var freeBody: some View {
-        Text(T("receipt.free").uppercased(with: AppLang.locale))
+        Text(T("receipt.free"))
             .font(KWStyle.head(28, relativeTo: .title))
         KWDashedLine()
         if core.gate.freeScans > 0 {

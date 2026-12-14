@@ -53,7 +53,7 @@ struct VerdictBand: View {
 
     /// Stempel: Wort in Titelschrift mit Doppelrahmen, leicht gedreht.
     private var stamp: some View {
-        Text(tier.stampWord.uppercased(with: AppLang.locale))
+        Text(tier.stampWord)
             .font(KWStyle.head(22, relativeTo: .title3))
             .tracking(0.5)
             .lineLimit(1)

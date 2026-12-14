@@ -164,7 +164,7 @@ struct CardResultView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         KWLabelHead(text: T("result.kind.card", analysis.card.gameKind.title))
-                        Text(analysis.card.name.uppercased(with: AppLang.locale))
+                        Text(analysis.card.name)
                             .font(KWStyle.head(30, relativeTo: .title))
                             .lineLimit(3)
                             .minimumScaleFactor(0.8)

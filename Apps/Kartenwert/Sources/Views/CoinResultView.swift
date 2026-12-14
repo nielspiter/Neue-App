@@ -109,7 +109,7 @@ struct CoinResultView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         KWLabelHead(text: T("kind.coin"))
-                        Text(analysis.coin.name.uppercased(with: AppLang.locale))
+                        Text(analysis.coin.name)
                             .font(KWStyle.head(30, relativeTo: .title))
                             .lineLimit(3)
                             .minimumScaleFactor(0.8)
@@ -137,7 +137,7 @@ struct CoinResultView: View {
         VStack(alignment: .leading, spacing: 12) {
             StepBar(current: 2)
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("coin.choose.title").uppercased(with: AppLang.locale))
+                Text(T("coin.choose.title"))
                     .font(KWStyle.head(28, relativeTo: .title))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)

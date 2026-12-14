@@ -282,7 +282,7 @@ struct IdentityConfirmCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("choose.question").uppercased(with: AppLang.locale))
+                Text(T("choose.question"))
                     .font(KWStyle.head(28, relativeTo: .title))
                     .fixedSize(horizontal: false, vertical: true)
                     .minimumScaleFactor(0.8)

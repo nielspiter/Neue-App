@@ -5,7 +5,7 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "cards"
 
-    /// Grundstil „Grading-Etikett“ (abgestimmt 14.12.2026). Stilwechsel = nur `Style.swift` (`KWStyle`) und dieses `theme` tauschen;
+    /// Grundstil „Valtago leicht“ (Projektstandard Design 23:25), vorher „Grading-Etikett“. Stilwechsel = nur `Style.swift` (`KWStyle`) und dieses `theme` tauschen;
     /// die anderen Entwürfe liegen in `entwuerfe/` (`kartenwert-entwuerfe.json`, `theme-empfehlung.md`). Der Kern kennt nur
     /// `fontDesign`; die eigenen Schriften (Encode Sans) nutzen die eigenen Bildschirme über `KWStyle`.
     static let theme = Theme(
@@ -15,13 +15,13 @@ enum AppRecipe {
         fontDesign: .default,
         cornerRadius: KWStyle.radius,
         scanSymbol: "viewfinder",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .elevated,
+        buttonShape: .capsule,
         buttonFill: .solid,
         // Kern-Bildschirme (Bezahlseite, Fragebogen, Profil-Liste) auf Grau; die eigenen Bildschirme legen das Acrylgrau
         // `KWStyle.bg` selbst darunter (`.kwScreen()`).
         backdrop: .grouped,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             // Menüleiste A1 (Entwurf): Start · Sammlung · [Kamera, erhöht] · Wert · Profil, Wörter unter allen Zeichen.
             shell: .dock,
