@@ -26,6 +26,10 @@ Wecker „Wecker › Sammelklagen (stündlich)“ neu: trig_018V1Zfa6vBo8bzPc73b
   Läufe waren besetzt → Lauf starten, sobald kein „Konzept-Gegenlesen“ läuft (gh api … gegenlesen.yml/dispatches). Antwort: docs/qualitaet/gegenlesen/frage-prio-design-sammelklagen-blind-1.md.
 - Offen bei Astra weiterhin: `frage-design-sammelklagen-entwurf-1` (eigene Astra-Entwürfe).
 
+**Nachfolger:** „1 App-Programmierung › Sammelklagen (Teil 3)“ = session_017o49zCYbAnjicvenaYoeyy (gestartet 14.12. 22:29 UTC). Den Wecker umzustellen war
+nicht freigegeben (neuer Wecker abgelehnt; der bestehende trig_018V1Zfa6vBo8bzPc73bYahn weckt weiter Teil 2). Bitte an die Steuerung: Wecker auf Teil 3 umstellen.
+Bis dahin gilt: Weckt der Wecker Teil 2, macht Teil 2 nur dann weiter, wenn Teil 3 in den letzten 2 Stunden nichts auf den Zweig gepusht hat.
+
 ## Nächste Schritte (Teil 3)
 1. Astra-Lauf anstoßen/abholen; weicht Astra von Platz 1 ab → Runde 3 (Astra-Entwürfe dazunehmen), sonst Platz 1 bleibt. Stilregister-Zeile „Tinte“ (cznay1).
 2. Entwurfs-Frage `koordination/projektseite/fragen/sammelklagen-entwuerfe-v2.json` (Muster boerse-entwuerfe-v2.json; status erledigt, bild_repo auf
