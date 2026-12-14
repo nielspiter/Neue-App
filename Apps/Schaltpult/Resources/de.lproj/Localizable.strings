@@ -175,3 +175,4 @@
 "tafel.quieter" = "Leiser";
 "tafel.toggleLock" = "Sperre umschalten";
 "tafel.unlocked" = "Offen – Sender antippen zum Ändern";
+"devices.search.for" = "Gesucht wird zuerst: %@";

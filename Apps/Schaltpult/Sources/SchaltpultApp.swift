@@ -60,4 +60,6 @@ final class AppNav {
     var showKeyboard = false
     var showCheck = false
     var showLabelScan = false
+    /// Marke aus dem Typenschild-Foto: Suche startet sofort und prüft diese Marke zuerst.
+    var expectedBrand: TVBrand?
 }

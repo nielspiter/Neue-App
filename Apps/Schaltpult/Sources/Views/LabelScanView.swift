@@ -56,7 +56,7 @@ struct LabelResultView: View {
                             Text("\(i + 1). " + T(key)).font(StyleFont.text(15)).foregroundStyle(Palette.ink)
                         }
                     }
-                    SignalButton(title: T("label.find"), symbol: "wifi") { onDone(); nav.tab = .devices }
+                    SignalButton(title: T("label.find"), symbol: "wifi") { nav.expectedBrand = b; onDone(); nav.tab = .devices }
                 }
                 if result.retake != "none" {
                     SignalButton(title: retakeTitle, symbol: "camera", filled: false, action: onRetake)

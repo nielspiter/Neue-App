@@ -175,3 +175,4 @@
 "tafel.quieter" = "Zachter";
 "tafel.toggleLock" = "Vergrendelen / ontgrendelen";
 "tafel.unlocked" = "Ontgrendeld – tik op een zender om hem te wijzigen";
+"devices.search.for" = "Eerst wordt gezocht naar: %@";

@@ -175,3 +175,4 @@
 "tafel.quieter" = "Più piano";
 "tafel.toggleLock" = "Blocca / sblocca";
 "tafel.unlocked" = "Sbloccato – tocchi un canale per cambiarlo";
+"devices.search.for" = "Si cerca prima: %@";

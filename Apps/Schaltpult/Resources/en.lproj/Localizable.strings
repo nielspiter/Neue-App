@@ -175,3 +175,4 @@
 "tafel.quieter" = "Quieter";
 "tafel.toggleLock" = "Toggle lock";
 "tafel.unlocked" = "Unlocked – tap a channel to change it";
+"devices.search.for" = "Looking for: %@ first";

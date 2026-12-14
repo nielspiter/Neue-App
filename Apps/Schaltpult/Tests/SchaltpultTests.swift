@@ -145,4 +145,12 @@ final class AndroidTVTests: XCTestCase {
         XCTAssertTrue(TVBrand.androidTV.supported)
         XCTAssertTrue(TVFinder.probes.contains(.androidTV))
     }
+
+    func testExpectedBrandSortsFirst() {
+        let list = [FoundTV(host: "192.168.1.5", brand: .roku, name: "", model: ""),
+                    FoundTV(host: "192.168.1.20", brand: .samsung, name: "", model: ""),
+                    FoundTV(host: "192.168.1.3", brand: .lg, name: "", model: "")]
+        XCTAssertEqual(TVFinder.sortFound(list, prefer: .samsung).map(\.host), ["192.168.1.20", "192.168.1.3", "192.168.1.5"])
+        XCTAssertEqual(TVFinder.sortFound(list, prefer: nil).map(\.host), ["192.168.1.3", "192.168.1.5", "192.168.1.20"])
+    }
 }

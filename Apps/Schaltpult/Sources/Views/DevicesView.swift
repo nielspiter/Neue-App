@@ -36,6 +36,7 @@ struct DevicesView: View {
         }
         .disabled(store.busy)
         .overlay { if store.busy { pairingOverlay } }
+        .task(id: nav.expectedBrand) { if nav.expectedBrand != nil && !scanning && !searched { await scan() } }
         .alert(T("devices.pin.title"), isPresented: Binding(get: { pairing?.brand.pairing == .pin }, set: { if !$0 { pairing = nil } })) {
             TextField(pairing?.brand == .androidTV ? "A1B2C3" : "0000", text: $pin)
                 .keyboardType(pairing?.brand == .androidTV ? .asciiCapable : .numberPad)
@@ -92,6 +93,9 @@ struct DevicesView: View {
             if scanning {
                 ProgressView(value: progress).tint(Palette.accent)
                 Text(T("devices.searching")).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                if let b = nav.expectedBrand {
+                    Text(T("devices.search.for", b.name)).font(StyleFont.text(14, bold: true)).foregroundStyle(Palette.accent)
+                }
             } else {
                 SignalButton(title: T("devices.search.start"), symbol: "wifi", filled: false) { Task { await scan() } }
             }
@@ -145,7 +149,7 @@ struct DevicesView: View {
 
     private func scan() async {
         scanning = true; progress = 0; found = []
-        let result = await TVFinder.scan { p in Task { @MainActor in progress = p } }
+        let result = await TVFinder.scan(prefer: nav.expectedBrand) { p in Task { @MainActor in progress = p } }
         found = result.filter { tv in !store.devices.contains { $0.host == tv.host && $0.brand == tv.brand } }
         scanning = false; searched = true
     }

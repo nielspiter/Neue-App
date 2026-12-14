@@ -73,26 +73,36 @@ enum TVFinder {
     }
 
     /// Prüft eine Adresse (auch für „IP von Hand“).
-    static func identify(host: String) async -> FoundTV? {
-        for brand in probes where await isOpen(host: host, port: brand.probePort) {
+    static func identify(host: String, prefer: TVBrand? = nil) async -> FoundTV? {
+        let order = prefer.map { p in [p] + probes.filter { $0 != p } } ?? probes
+        for brand in order where await isOpen(host: host, port: brand.probePort) {
             if let tv = await confirm(host: host, brand: brand) { return tv }
         }
         return nil
     }
 
     /// Ganzes /24-Netz, in Paketen zu 32 Adressen gleichzeitig.
-    static func scan(progress: @escaping @Sendable (Double) -> Void = { _ in }) async -> [FoundTV] {
+    static func scan(prefer: TVBrand? = nil, progress: @escaping @Sendable (Double) -> Void = { _ in }) async -> [FoundTV] {
         guard let own = LocalNet.wifiAddress() else { return [] }
         let hosts = LocalNet.neighbours(of: own)
         var found: [FoundTV] = []
         for (i, chunk) in stride(from: 0, to: hosts.count, by: 32).map({ Array(hosts[$0..<min($0 + 32, hosts.count)]) }).enumerated() {
             await withTaskGroup(of: FoundTV?.self) { g in
-                for h in chunk { g.addTask { await identify(host: h) } }
+                for h in chunk { g.addTask { await identify(host: h, prefer: prefer) } }
                 for await r in g { if let r { found.append(r) } }
             }
             progress(Double(i + 1) * 32 / Double(hosts.count))
         }
-        return found.sorted { $0.host.compare($1.host, options: .numeric) == .orderedAscending }
+        return sortFound(found, prefer: prefer)
+    }
+
+    /// Erwartete Marke zuerst, sonst nach Adresse.
+    static func sortFound(_ list: [FoundTV], prefer: TVBrand?) -> [FoundTV] {
+        list.sorted { a, b in
+            let pa = a.brand == prefer, pb = b.brand == prefer
+            if pa != pb { return pa }
+            return a.host.compare(b.host, options: .numeric) == .orderedAscending
+        }
     }
 
     /// Bestätigt Marke und liest Namen/Modell, wo die Marke das ohne Kopplung verrät.

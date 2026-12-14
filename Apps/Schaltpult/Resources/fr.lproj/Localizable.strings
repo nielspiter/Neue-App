@@ -175,3 +175,4 @@
 "tafel.quieter" = "Moins fort";
 "tafel.toggleLock" = "Verrouiller / déverrouiller";
 "tafel.unlocked" = "Déverrouillé – touchez une chaîne pour la modifier";
+"devices.search.for" = "Recherche en priorité : %@";
