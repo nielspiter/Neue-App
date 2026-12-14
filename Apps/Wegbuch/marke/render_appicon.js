@@ -1,0 +1,22 @@
+// Erzeugt das App-Symbol (AppIcon) aus den SVG-Quellen in diesem Ordner.
+// Quelle: logo-claude-1.svg (hell), logo-claude-1-dunkel.svg (dunkel), logo-claude-1-getoent.svg (getönt, iOS 18).
+// Aufruf: node Apps/Wegbuch/marke/render_appicon.js
+// Danach Alphakanal entfernen (Apple verlangt RGB ohne Transparenz):
+//   python3 -c "from PIL import Image;import glob;[Image.open(p).convert('RGB').save(p) for p in glob.glob('Apps/Wegbuch/Resources/Assets.xcassets/AppIcon.appiconset/*.png')]"
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const dir = __dirname;
+const ziel = path.join(dir, '..', 'Resources', 'Assets.xcassets', 'AppIcon.appiconset');
+const paare = [['logo-claude-1.svg', 'icon.png'], ['logo-claude-1-dunkel.svg', 'icon-dark.png'], ['logo-claude-1-getoent.svg', 'icon-tinted.png']];
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
+  for (const [svg, png] of paare) {
+    const uri = 'data:image/svg+xml;base64,' + Buffer.from(fs.readFileSync(path.join(dir, svg), 'utf8')).toString('base64');
+    await page.setContent(`<!doctype html><html><body style="margin:0;background:#000"><img src="${uri}" style="display:block;width:1024px;height:1024px"></body></html>`);
+    await page.waitForFunction(() => document.images[0].complete);
+    await page.screenshot({ path: path.join(ziel, png), clip: { x: 0, y: 0, width: 1024, height: 1024 } });
+    console.log('gespeichert:', png);
+  }
+  await browser.close();
+})();

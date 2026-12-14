@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Kilovia – Symbol 1 „Kilometerstein“ (getönt, Graustufen für iOS 18 „Getönt“)</title>
+  <rect width="1024" height="1024" fill="#000000"/>
+  <!-- Fahrbahnrand -->
+  <rect x="0" y="868" width="1024" height="24" fill="#BFBFBF"/>
+  <rect x="0" y="892" width="1024" height="132" fill="#262626"/>
+  <rect x="96" y="948" width="160" height="20" fill="#BFBFBF"/>
+  <rect x="432" y="948" width="160" height="20" fill="#BFBFBF"/>
+  <rect x="768" y="948" width="160" height="20" fill="#BFBFBF"/>
+  <!-- Stein: Koerper -->
+  <path d="M262 868 V400 H762 V868 Z" fill="#8C8C8C"/>
+  <!-- Stein: Kappe (hellster Ton, traegt die Toenung) -->
+  <path d="M262 400 V262 L356 120 H668 L762 262 V400 Z" fill="#FFFFFF"/>
+  <rect x="262" y="380" width="500" height="20" fill="#000000"/>
+  <!-- Haken auf der Steinflaeche -->
+  <path d="M372 628 L482 738 L662 558" fill="none" stroke="#000000" stroke-width="84" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

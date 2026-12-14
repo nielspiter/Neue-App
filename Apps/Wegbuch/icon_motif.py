@@ -1,17 +1,38 @@
-"""App-Symbol Wegbuch: geschwungener Weg mit Haken am Ende (eigenes Motiv, kein Auto, keine Marke)."""
+"""App-Symbol Kilovia (Ordner Wegbuch): „Kilometerstein“ mit gelber Kappe und Haken am Fahrbahnrand.
+
+QUELLE IST JETZT DIE SVG: Apps/Wegbuch/marke/logo-claude-1.svg (hell), -dunkel.svg, -getoent.svg.
+Das App-Symbol (icon.png, icon-dark.png, icon-tinted.png) entsteht mit
+    node Apps/Wegbuch/marke/render_appicon.js
+(danach Alphakanal entfernen, siehe Kopf dieser Datei dort).
+Diese Datei ist nur noch Ersatzweg für scripts/make_icon.py und zeichnet die helle Fassung
+deckungsgleich nach (füllt die ganze Fläche, Verlauf und Schatten von make_icon.py bleiben unsichtbar).
+Bei Änderungen am Motiv zuerst die SVG ändern, dann hier nachziehen."""
+
+
 def draw(d, S, W):
-    road = (232, 238, 243, 255)
-    yellow = (244, 180, 0, 255)
-    # Weg als breite Kurve aus Segmenten
-    pts = [(250, 860), (330, 740), (440, 640), (560, 560), (640, 470), (690, 360)]
-    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-        d.line((x1, y1, x2, y2), fill=road, width=96)
-    for (x, y) in pts:
-        d.ellipse((x - 48, y - 48, x + 48, y + 48), fill=road)
-    # Mittellinie gestrichelt
-    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-        d.line((x1 + (mx - x1) * 0.4, y1 + (my - y1) * 0.4, mx, my), fill=(51, 65, 78, 255), width=14)
-    # Haken (erledigt) oben rechts in Signalgelb
-    d.line((610, 250, 690, 330), fill=yellow, width=44)
-    d.line((690, 330, 840, 170), fill=yellow, width=44)
+    blau = (20, 80, 160, 255)      # #1450A0
+    gelb = (246, 194, 0, 255)      # #F6C200
+    nacht = (13, 27, 42, 255)      # #0D1B2A
+    weiss = (255, 255, 255, 255)
+    d.rectangle((0, 0, S, S), fill=blau)
+    # Fahrbahnrand
+    d.rectangle((0, 868, S, 891), fill=weiss)
+    d.rectangle((0, 892, S, S), fill=nacht)
+    for x in (96, 432, 768):
+        d.rectangle((x, 948, x + 159, 967), fill=weiss)
+    # Stein: Körper und Kappe mit Schrägen
+    d.rectangle((262, 400, 761, 867), fill=weiss)
+    d.polygon([(262, 400), (262, 262), (356, 120), (668, 120), (762, 262), (762, 400)], fill=gelb)
+    d.rectangle((262, 380, 761, 399), fill=nacht)
+    # Haken (eckige Enden wie in der SVG: als Streifen-Polygone)
+    h = 42  # halbe Strichbreite 84
+    import math
+    def strich(p, q):
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        l = math.hypot(dx, dy)
+        ux, uy = dx / l * h, dy / l * h
+        nx, ny = -uy, ux
+        a, b = (p[0] - ux, p[1] - uy), (q[0] + ux, q[1] + uy)
+        d.polygon([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], fill=nacht)
+    strich((372, 628), (482, 738))
+    strich((482, 738), (662, 558))
