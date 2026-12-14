@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Monatsrest – Bildschirm-Entwürfe (Regeln koordination/SOLL.md, Nachträge 14.12.2026 15:40–18:35).
+"""Monatsrest – Entwurfsrunde 2 „leicht und modern“ (Auftrag Inhaber 14.12.2026).
 
-Erzeugt: entwuerfe.json (5 Grundstile, 7 Bildschirme × 5 Varianten, Bewertung, Abstand) und index.html (Stilwahl).
-Alle Farben, Schriften, Radien und Linien nur über CSS-Variablen; kein Script im Bildschirm-HTML.
-Aufruf: python3 gen.py   danach: node render.js   (Bilder nach bilder/)
+Erzeugt: entwuerfe.json (4 Grundstile, 7 Bildschirme × 5 Varianten, Bewertung, Abstand), index.html (Stilwechsel per Klick),
+stile.html (alle Grundstile am Start) und bewertung.md. Alle Farben/Schriften/Radien nur über CSS-Variablen.
+Aufruf: python3 gen.py && python3 pruefe_hintergrund.py && node render.js
+Vorige Runde („Überweisungsträger“): alt/.
 """
 import json, os
 
@@ -15,15 +16,14 @@ FIX = [  # Name, Betrag/Monat, Tag, Rhythmus, Hinweis
     ("Miete", 780.00, 1, "monatlich", "Wohnung Lindenstraße"),
     ("Deutschlandticket", 58.00, 1, "monatlich", "kündbar zum Monatsende"),
     ("Internet", 34.99, 3, "monatlich", "Laufzeit bis 06/2027"),
-    ("Strom", 64.00, 15, "monatlich", "Abschlag, Jahresabrechnung im Mai"),
+    ("Strom", 64.00, 15, "monatlich", "Abschlag, Abrechnung im Mai"),
     ("Streaming", 12.99, 18, "monatlich", "monatlich kündbar"),
     ("Handyvertrag", 15.00, 20, "monatlich", "kündigen bis 20.01.2027"),
-    ("Haftpflicht", 6.20, 1, "jährlich 74,40 € am 1. März", "monatlich zurückgelegt"),
+    ("Haftpflicht", 6.20, 1, "jährlich 74,40 €", "monatlich zurückgelegt"),
 ]
 FIXSUM = round(sum(f[1] for f in FIX), 2)            # 971,18
-FREI = round(EINKOMMEN - FIXSUM, 2)                  # 1.368,82 für den Alltag
-TAGE = 31
-HEUTE = 14
+FREI = round(EINKOMMEN - FIXSUM, 2)                  # 1.368,82
+TAGE, HEUTE = 31, 14
 TAG_AUSG = [12.40, 61.80, 0, 23.15, 88.60, 41.20, 9.90, 0, 54.30, 18.75, 142.45, 33.10, 27.85, 18.40]
 AUSG = round(sum(TAG_AUSG), 2)                       # 531,90
 REST = round(FREI - AUSG, 2)                         # 836,92
@@ -32,7 +32,7 @@ PROTAG = round(REST / RESTTAGE, 2)                   # 46,50
 PLAN = round(FREI / TAGE, 2)                         # 44,16
 WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 def wtag(d):  # 1.12.2026 ist ein Dienstag
-    return WT[(d) % 7]
+    return WT[d % 7]
 TOEPFE = [  # Name, Topf, ausgegeben, November
     ("Lebensmittel", 420, 268.35, 402.10),
     ("Ausgehen", 120, 96.50, 131.00),
@@ -41,6 +41,7 @@ TOEPFE = [  # Name, Topf, ausgegeben, November
     ("Kleidung", 80, 0.00, 59.90),
 ]
 TOPFSUM = sum(t[1] for t in TOEPFE)
+TOPF_REST = {t[0]: t[1] - t[2] for t in TOEPFE}
 BUCH = [  # Tag, Geschäft, Topf, Betrag, Quelle
     (14, "Bäckerei Kranz", "Lebensmittel", 4.60, "getippt"),
     (14, "Markt am Eck", "Lebensmittel", 13.80, "Bon"),
@@ -64,1051 +65,933 @@ def eur(v, cur=True, sign=False):
     return s + (" €" if cur else "")
 
 
-# =================================================================== Grundstile
+# =================================================================== Grundstile (leicht, hell, kühl)
 def fonts(q):
     return f'<link href="https://fonts.googleapis.com/css2?{q}&display=swap" rel="stylesheet">'
 
-def V(bg, card, ink, sub, line, hair, ac, onac, ac2, warn, ok, tint, radius, rule, font, head, num, hw, tt, ls, sep, big):
-    return {"--bg": bg, "--card": card, "--ink": ink, "--sub": sub, "--line": line, "--hair": hair, "--ac": ac,
-            "--onac": onac, "--ac2": ac2, "--warn": warn, "--ok": ok, "--tint": tint, "--radius": radius, "--rule": rule,
-            "--font": font, "--font-head": head, "--font-num": num, "--hw": hw, "--tt": tt, "--ls": ls, "--sep": sep, "--font-big": big}
+KEYS = ["--bg", "--surf", "--ink", "--sub", "--mute", "--hair", "--line", "--ac", "--acsoft", "--onac", "--btn", "--onbtn",
+        "--warn", "--ok", "--bar", "--over", "--r", "--rs", "--sh", "--font", "--font-head", "--font-num", "--wbig", "--whead", "--wnum"]
 
+def V(*vals):
+    return dict(zip(KEYS, vals))
+
+SH = "0 1px 2px rgba(17,20,28,.04),0 6px 20px rgba(17,20,28,.06)"
 STILE = [
     {
-        "name": "Überweisungsträger",
-        "inspiration": "Der rot-orange gedruckte SEPA-Überweisungsträger aus der Bankfiliale: Kästchen je Ziffer, feine Formularlinien, "
-                       "kleine Feldbeschriftungen in Großbuchstaben, schwarze Kugelschreiber-Einträge.",
-        "text": "Übernommen vom Formular: Formular-Rotorange nur als Linie und Kästchen, Beträge Ziffer für Ziffer in Kästchen, winzige "
-                "Feldnamen über jedem Wert, reines Weiß als Papier. Bewusst eigen: keine Bank-Logos, keine IBAN-Felder, Geologica "
-                "(breit, kräftig) für Titel, Reddit Sans als Grundschrift, Reddit Mono für alle Beträge; 0-px-Ecken, keine Schatten. "
-                "Warum passend: Geld eintragen ohne Bank – das Formular ist das bekannteste Zeichen für „ich trage selbst ein“. "
-                "Hoher Kontrast (Schwarz auf Weiß, Orange nur als Rahmen) bleibt im Supermarkt-Licht lesbar. Gegenteil des "
-                "Marktführers (Petrol/Dunkelblau, runde weiße Karten, Logos im Kreis).",
-        "vars": V("#FFFFFF", "#FFF3EC", "#161514", "#6A625D", "#E0521F", "#F3C2AC", "#E0521F", "#FFFFFF", "#161514",
-                  "#161514", "#1F7A4D", "#FFF3EC", "0px", "1.5px", "'Reddit Sans', sans-serif", "'Geologica', sans-serif",
-                  "'Reddit Mono', monospace", "800", "none", "-.01em", "solid", "'Geologica', sans-serif"),
-        "fonts": fonts("family=Geologica:wght@500;700;800&family=Reddit+Sans:wght@400;500;600;700&family=Reddit+Mono:wght@500;600;700"),
+        "key": "fruehlicht", "name": "Frühlicht",
+        "inspiration": "Ein frisch gestrichenes, weißes Bad im Morgenlicht: kühle Fliesenfugen, sonst nichts – und eine Mohnblüte auf dem Fensterbrett.",
+        "schrift": "Onest 300/500 (Zahlen, Titel) + Figtree 400/500/600 (Text)",
+        "text": "Reines Weiß, kühles Fugengrau für die wenigen Flächen, Mohn-Koralle nur für „über Plan“ und den Heute-Punkt; "
+                "Hauptknopf schwarz (Tinte), große Zahlen in Onest 300. Gegenteil des Marktführers (Petrol, weiße Karten auf Grau, Logos im Kreis).",
+        "vars": V("#FFFFFF", "#F4F5F7", "#15171C", "#5F6470", "#9A9FA9", "#E8EAEE", "#D5D8DE", "#FF5A3C", "#FFE7E1", "#FFFFFF",
+                  "#15171C", "#FFFFFF", "#E5432A", "#1F8A5B", "#CDD1D8", "#FF5A3C", "20px", "12px", SH,
+                  "'Figtree', sans-serif", "'Onest', sans-serif", "'Onest', sans-serif", "300", "500", "400"),
+        "dark": V("#0E0F12", "#1A1C21", "#F2F3F5", "#A3A8B2", "#6C717B", "#26292F", "#343841", "#FF6E52", "#3A1E18", "#0E0F12",
+                  "#F2F3F5", "#0E0F12", "#FF6E52", "#4CC08A", "#3A3E47", "#FF6E52", "20px", "12px", "none",
+                  "'Figtree', sans-serif", "'Onest', sans-serif", "'Onest', sans-serif", "300", "500", "400"),
+        "fonts": fonts("family=Onest:wght@300;400;500;600&family=Figtree:wght@400;500;600"),
         "marke": "empfehlung",
     },
     {
-        "name": "Thermobon",
-        "inspiration": "Kassenbon auf Thermopapier an der Supermarktkasse, abgehakt mit blauem Kugelschreiber.",
-        "text": "Übernommen vom Bon: weiße Papierstreifen auf grauer Ladentheke, gestrichelte Trennlinien, alles in Festbreitenschrift, "
-                "Summen in Großbuchstaben. Bewusst eigen: Kuli-Blauviolett als einzige Farbe (Haken, Markierungen, Knöpfe), "
-                "Geist Mono für Titel und Fragment Mono für Text – keine Kassen-Pixelschrift. Warum passend: Der Bon ist der "
-                "Rohstoff der App; wer Bons sammelt, erkennt sein Material sofort. Unterschied zu „Kassenbon“ (Zutatenklar) und "
-                "„Bonschiene“ (Rezeptheft): andere Farbe (Kuli-Blau statt Magenta/Bonrot), andere Schriften, graue Theke statt Edelstahl.",
-        "vars": V("#D9DCE1", "#FFFFFF", "#1C1C1E", "#66666C", "#1C1C1E", "#B9BDC4", "#3B30D9", "#FFFFFF", "#1C1C1E",
-                  "#D21F3C", "#2A7D4F", "#EEF0F3", "0px", "1px", "'Fragment Mono', monospace", "'Geist Mono', monospace",
-                  "'Geist Mono', monospace", "700", "uppercase", ".02em", "dashed", "'Geist Mono', monospace"),
-        "fonts": fonts("family=Geist+Mono:wght@500;700;800&family=Fragment+Mono"),
+        "key": "glashaus", "name": "Glashaus",
+        "inspiration": "Ein Gewächshaus an einem bedeckten Tag: kühles Hellgrau durch Glas, dünne Metallsprossen, frisches Blattgrün.",
+        "schrift": "Red Hat Display 300/500 (Zahlen, Titel) + Red Hat Text 400/500 (Text)",
+        "text": "Kühles Hellgrau als Grund, weiße Flächen ohne Schatten, Blattgrün (kein Petrol: Farbton 145°) für „im Plan“ und Hauptknopf. "
+                "Feine 1-px-Sprossen als Gliederung.",
+        "vars": V("#F2F4F6", "#FFFFFF", "#121815", "#5A635E", "#97A09B", "#E1E5E8", "#CED4D8", "#1E9E52", "#E2F3E8", "#FFFFFF",
+                  "#1E9E52", "#FFFFFF", "#D9472B", "#1E9E52", "#C5CCC8", "#D9472B", "18px", "12px", "none",
+                  "'Red Hat Text', sans-serif", "'Red Hat Display', sans-serif", "'Red Hat Display', sans-serif", "300", "500", "400"),
+        "dark": V("#0F1211", "#1A1F1C", "#EEF2EF", "#A0A9A4", "#6B746F", "#262C29", "#333A36", "#3CC273", "#173322", "#0F1211",
+                  "#3CC273", "#0F1211", "#FF6E52", "#3CC273", "#3A423E", "#FF6E52", "18px", "12px", "none",
+                  "'Red Hat Text', sans-serif", "'Red Hat Display', sans-serif", "'Red Hat Display', sans-serif", "300", "500", "400"),
+        "fonts": fonts("family=Red+Hat+Display:wght@300;400;500;600&family=Red+Hat+Text:wght@400;500;600"),
         "marke": "",
     },
     {
-        "name": "Einmachglas",
-        "inspiration": "Vorratsregal mit Einmachgläsern: jeder Topf ein Glas mit Deckel und handbeschriftetem Etikett, Pflaumenmus und Aprikose.",
-        "text": "Übernommen vom Vorratsregal: Gläser mit Füllstand als Bild für Töpfe, kräftiger Deckelrand, runde Glasböden, "
-                "Etiketten. Bewusst eigen: Fliederweiß statt Creme, Pflaume und Aprikose statt Grün/Rost, Shrikhand (fette, "
-                "schwungvolle Plakatschrift) nur für Titel, Plus Jakarta Sans für Text und Zahlen; 2-px-Umrisse, keine Schatten. "
-                "Warum passend: „Töpfe“ werden wörtlich – man sieht, wie viel noch im Glas ist. Freundlich für Paare und Familien.",
-        "vars": V("#EDEBF2", "#FFFFFF", "#2A1630", "#76657B", "#2A1630", "#D3C9D9", "#8E1F5C", "#FFFFFF", "#F2A33A",
-                  "#D2432A", "#4F7A2B", "#F6E3EC", "18px", "2px", "'Plus Jakarta Sans', sans-serif", "'Shrikhand', serif",
-                  "'Plus Jakarta Sans', sans-serif", "400", "none", "0", "solid", "'Plus Jakarta Sans', sans-serif"),
-        "fonts": fonts("family=Shrikhand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800"),
+        "key": "himbeere", "name": "Himbeerluft",
+        "inspiration": "Ein weißer Joghurtbecher mit einem Löffel Himbeermark: viel Weiß, ein einziger kräftiger Farbtupfer.",
+        "schrift": "Bricolage Grotesque 300/500 (Zahlen, Titel) + Albert Sans 400/500/600 (Text)",
+        "text": "Weiß mit kühlem Grau, Himbeere als einzige Farbe (Hauptknopf, Heute, über Plan), Bricolage Grotesque in 300 gibt den Zahlen "
+                "eigenen Charakter ohne Gewicht.",
+        "vars": V("#FFFFFF", "#F5F5F8", "#17151C", "#615E69", "#9E9BA6", "#EAE9EF", "#D8D6DE", "#E2336B", "#FCE6EE", "#FFFFFF",
+                  "#E2336B", "#FFFFFF", "#E2336B", "#2A8C5F", "#D3D1DA", "#E2336B", "22px", "14px", SH,
+                  "'Albert Sans', sans-serif", "'Bricolage Grotesque', sans-serif", "'Bricolage Grotesque', sans-serif", "300", "500", "400"),
+        "dark": V("#100F13", "#1C1B21", "#F3F2F6", "#A9A6B1", "#706D78", "#28262E", "#36343D", "#FF5C8F", "#3A1726", "#100F13",
+                  "#FF5C8F", "#100F13", "#FF5C8F", "#4CC08A", "#3C3A43", "#FF5C8F", "22px", "14px", "none",
+                  "'Albert Sans', sans-serif", "'Bricolage Grotesque', sans-serif", "'Bricolage Grotesque', sans-serif", "300", "500", "400"),
+        "fonts": fonts("family=Bricolage+Grotesque:wght@300;400;500;600&family=Albert+Sans:wght@400;500;600"),
         "marke": "",
     },
     {
-        "name": "Endlospapier",
-        "inspiration": "Kontoauszug vom Nadeldrucker auf grün gestreiftem Endlospapier mit Lochrand (Büro der 80er).",
-        "text": "Übernommen vom Endlospapier: abwechselnd grün hinterlegte Zeilen, Spalten mit rechtsbündigen Beträgen, gepunktete "
-                "Linien, schmale Großbuchstaben-Titel. Bewusst eigen: Lochrand nur als feine Punktreihe, Oswald für Titel, Roboto "
-                "Condensed für Text, Inconsolata für Beträge; Grün nur als Zeilenfläche und für „im Plan“. Warum passend: "
-                "Ein Haushaltsbuch ist eine Liste von Zeilen – dichter Überblick für Menschen, die gern genau nachrechnen.",
-        "vars": V("#FFFFFF", "#E4F1E6", "#17241C", "#55665B", "#17241C", "#BCD8C3", "#157347", "#FFFFFF", "#17241C",
-                  "#C0392B", "#157347", "#E4F1E6", "0px", "1px", "'Roboto Condensed', sans-serif", "'Oswald', sans-serif",
-                  "'Inconsolata', monospace", "600", "uppercase", ".04em", "dotted", "'Oswald', sans-serif"),
-        "fonts": fonts("family=Oswald:wght@500;600&family=Roboto+Condensed:wght@400;500;600;700&family=Inconsolata:wght@500;600;700"),
-        "marke": "",
-    },
-    {
-        "name": "Wechselgeld",
-        "inspiration": "Geöffnete Kassenschublade am Abend: dunkle Fächer, goldene 10-/20-/50-Cent-Münzen, kupferne Cent-Stücke.",
-        "text": "Übernommen von der Kasse: dunkle Fächer mit hellen Kanten, Münzgold als Signal, Kupfer als zweite Farbe, "
-                "runde Münzformen nur für Beträge. Bewusst eigen: Bebas Neue für große Zahlen und Titel, DM Sans für Text, "
-                "Fächer statt Karten (1,5-px-Kanten, kein Leuchten). Warum passend: Dunkel für den Kassensturz am Abend, "
-                "große goldene Zahlen bleiben auch bei wenig Licht lesbar.",
-        "vars": V("#15171B", "#20232A", "#F2EFE6", "#A4A39B", "#F2EFE6", "#3A3E47", "#E8B84A", "#15171B", "#C9774A",
-                  "#FF6B5B", "#8FD19E", "#2A2820", "14px", "1.5px", "'DM Sans', sans-serif", "'Bebas Neue', sans-serif",
-                  "'Bebas Neue', sans-serif", "400", "uppercase", ".03em", "solid", "'Bebas Neue', sans-serif"),
-        "fonts": fonts("family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800"),
+        "key": "kobaltluft", "name": "Kobaltluft",
+        "inspiration": "Ein Notizblock mit Millimeterpapier-Grau und ein Kobalt-Fineliner: technisch, sehr fein, sehr hell.",
+        "schrift": "Geist 200/400 (Zahlen, Titel) + Instrument Sans 400/500/600 (Text)",
+        "text": "Kühles Fast-Weiß, Kobalt (nicht Ultramarin/Archivo, nicht Petrol) nur für Markierungen, Geist in 200 für sehr leichte große "
+                "Zahlen; Hauptknopf in Kobalt, „über Plan“ in Ziegelrot.",
+        "vars": V("#F7F8FA", "#FFFFFF", "#0E1422", "#59606E", "#979DAA", "#E4E7EC", "#D0D5DD", "#2F5BEA", "#E6ECFD", "#FFFFFF",
+                  "#2F5BEA", "#FFFFFF", "#D9472B", "#1F8A5B", "#C9CED8", "#D9472B", "16px", "10px", SH,
+                  "'Instrument Sans', sans-serif", "'Geist', sans-serif", "'Geist', sans-serif", "200", "500", "400"),
+        "dark": V("#0B0E14", "#161A22", "#EEF1F6", "#A1A8B5", "#6A7180", "#232835", "#313746", "#6E8DFF", "#18234A", "#0B0E14",
+                  "#6E8DFF", "#0B0E14", "#FF6E52", "#4CC08A", "#363C4A", "#FF6E52", "16px", "10px", "none",
+                  "'Instrument Sans', sans-serif", "'Geist', sans-serif", "'Geist', sans-serif", "200", "500", "400"),
+        "fonts": fonts("family=Geist:wght@200;300;400;500&family=Instrument+Sans:wght@400;500;600"),
         "marke": "",
     },
 ]
 
 # =================================================================== Bausteine
 P = {
-    "monat": "M4 20V11M8 20V6M12 20V14M16 20V9M20 20V16",
-    "buch": "M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11",
-    "topf": "M7 3h10M8 3v3L6 9v11h12V9l-2-3V3M6 14h12",
-    "fix": "M4 5h16v15H4zM4 9h16M8 2v4M16 2v4M8.5 14.5l2.5 2.5 4.5-5",
-    "plus": "M12 4v16M4 12h16",
-    "pers": "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6",
-    "cam": "M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
-    "search": "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8",
-    "chev": "M9 6l6 6-6 6",
-    "left": "M15 6l-6 6 6 6",
-    "x": "M6 6l12 12M18 6 6 18",
-    "check": "M5 12.5l4.5 4.5L19 7",
-    "back": "M21 6H9l-6 6 6 6h12zM12 9l6 6M18 9l-6 6",
-    "home": "M4 11l8-7 8 7v9H4z",
-    "doc": "M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6",
-    "pie": "M12 3v9h9A9 9 0 1 1 12 3zM15 3.5A8 8 0 0 1 20.5 9H15z",
-    "shield": "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
-    "dots": "M5 12h.01M12 12h.01M19 12h.01",
-    "bell": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
-    "filter": "M4 6h16M7 12h10M10 18h4",
-    "pen": "M4 20h4L19 9l-4-4L4 16z",
-    "up": "M12 19V5M6 11l6-6 6 6",
-    "lock": "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3",
-    "share": "M12 3v12M7 8l5-5 5 5M5 13v7h14v-7",
-    "card": "M3 6h18v12H3zM3 10h18",
-    "bon": "M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21zM9 8h6M9 12h6M9 16h3",
+    "monat": "M5 19V12M9.5 19V7M14 19V14M18.5 19V9",
+    "buch": "M5 7h14M5 12h14M5 17h9",
+    "topf": "M8 4h8M9 4v3L7 9.5V19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9.5L15 7V4M7 14h10",
+    "fix": "M5 6h14v13H5zM5 10h14M9 3.5v4M15 3.5v4",
+    "plus": "M12 5v14M5 12h14",
+    "pers": "M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5",
+    "cam": "M4 8.5h3.2L9 6h6l1.8 2.5H20V19H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z",
+    "search": "M10.8 17a6.2 6.2 0 1 0 0-12.4 6.2 6.2 0 0 0 0 12.4zM19.5 19.5l-4.3-4.3",
+    "chev": "M10 7l5 5-5 5", "left": "M14.5 6.5L9 12l5.5 5.5", "down": "M7 10l5 5 5-5",
+    "x": "M7 7l10 10M17 7 7 17", "check": "M6 12.5l4 4L18 8",
+    "back": "M20 7H9.5L5 12l4.5 5H20zM12 10l4 4M16 10l-4 4",
+    "home": "M5 11l7-6 7 6v8H5z", "doc": "M7 4h7l4 4v12H7zM14 4v4h4", "pie": "M12 4v8h8A8 8 0 1 1 12 4z",
+    "shield": "M12 4l7 2.5v5c0 4.5-3.2 7.2-7 8.5-3.8-1.3-7-4-7-8.5v-5z", "dots": "M6 12h.01M12 12h.01M18 12h.01",
+    "bell": "M7 16v-4.5a5 5 0 0 1 10 0V16l1.5 1.5h-13zM10.5 20h3", "pen": "M5 19h3.5L18 9.5 14.5 6 5 15.5z",
+    "lock": "M7 11h10v8H7zM9.5 11V8.5a2.5 2.5 0 0 1 5 0V11", "share": "M12 4v11M8 8l4-4 4 4M6 13v6h12v-6",
+    "card": "M4 7h16v11H4zM4 10.5h16", "bon": "M7 4h10v16l-1.7-1.2L13.6 20 12 18.8 10.4 20l-1.7-1.2L7 20zM9.5 8.5h5M9.5 12h5",
+    "filter": "M5 7h14M8 12h8M10.5 17h3", "flash": "M13 4L6 13h5l-1 7 7-9h-5z", "sun": "M12 8v8M8 12h8",
 }
 
-def ic(n, s=20, w=1.8, st=""):
-    return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" stroke-width="{w}"{(" style=" + chr(34) + st + chr(34)) if st else ""}><path d="{P[n]}"/></svg>'
+def ic(n, s=20, w=1.5, st=""):
+    style = f' style="{st}"' if st else ""
+    return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="{w}"{style}><path d="{P[n]}"/></svg>'
 
 BASE = (".§{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);"
-        "font:15px/1.35 var(--font);box-sizing:border-box;text-align:left}"
+        "font:400 15px/1.4 var(--font);box-sizing:border-box;text-align:left;-webkit-font-smoothing:antialiased}"
         ".§ *{box-sizing:border-box;margin:0}"
-        ".§ svg{fill:none;stroke:currentColor;stroke-linecap:square;flex:none;display:block}"
-        ".§ .h{font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);line-height:1.05}"
-        ".§ .n{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}"
-        ".§ .s{color:var(--sub)}"
-        ".§ .l{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--sub)}"
-        ".§ .r{display:flex;align-items:center}"
-        ".§ .sp{justify-content:space-between}"
-        ".§ .bx{border:var(--rule) var(--sep) var(--line);border-radius:var(--radius)}"
-        ".§ .hr{border-bottom:1px var(--sep) var(--hair)}"
-        ".§ .ac{background:var(--ac);color:var(--onac)}"
-        ".§ .sb{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 6px;font:600 14px var(--font)}"
-        ".§ .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);"
-        "display:flex;padding:0 6px}"
-        ".§ .tb>div{flex:1;font-size:10.5px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:9px}"
-        ".§ .tb .on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}"
-        ".§ .pd{padding-left:16px;padding-right:16px}"
-        ".§ .big{font-family:var(--font-big);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em;line-height:1}"
-        ".§ .g7{display:grid;grid-template-columns:repeat(7,1fr)}")
+        ".§ svg{fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}"
+        ".§ .h{font-family:var(--font-head);font-weight:var(--whead);letter-spacing:-.02em;line-height:1.1}"
+        ".§ .big{font-family:var(--font-num);font-weight:var(--wbig);letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}"
+        ".§ .n{font-family:var(--font-num);font-weight:var(--wnum);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}"
+        ".§ .s{color:var(--sub)}.§ .m{color:var(--mute)}"
+        ".§ .lab{font-size:13px;color:var(--sub);font-weight:500}"
+        ".§ .r{display:flex;align-items:center}.§ .sp{justify-content:space-between}"
+        ".§ .hr{border-bottom:1px solid var(--hair)}"
+        ".§ .pnl{background:var(--surf);border-radius:var(--r)}"
+        ".§ .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;background:var(--btn);color:var(--onbtn);font-weight:500;font-size:16px}"
+        ".§ .gh{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;border:1px solid var(--line);font-weight:500;font-size:16px}"
+        ".§ .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;white-space:nowrap}"
+        ".§ .pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}"
+        ".§ .sb{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 6px;font:600 15px var(--font)}"
+        ".§ .tb{position:absolute;left:0;right:0;bottom:0;height:83px;background:var(--bg);border-top:1px solid var(--hair);display:flex;padding:0 8px}"
+        ".§ .tb>div{flex:1;font-size:10.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:9px;font-weight:500}"
+        ".§ .tb .on{color:var(--ink)}"
+        ".§ .pd{padding-left:20px;padding-right:20px}"
+        ".§ .dot{width:6px;height:6px;border-radius:50%;flex:none;display:inline-block}")
 
 
 def sb():
-    return ('<div class="sb"><span>9:41</span><svg width="46" height="12" viewBox="0 0 46 12" stroke-width="2"><path d="M2 11V8M6 11V6M10 11V4M14 11V1"/>'
-            '<path d="M21 1.5h19v9H21zM42.5 4.5v3" stroke-width="1"/><path d="M23 6h12" stroke-width="5"/></svg></div>')
+    return ('<div class="sb"><span>9:41</span><svg width="48" height="12" viewBox="0 0 48 12" stroke="currentColor" stroke-width="1.6"><path d="M2 11V8M6 11V6M10 11V4M14 11V2"/>'
+            '<rect x="22" y="1.5" width="20" height="9" rx="2.5" stroke-width="1"/><path d="M44.5 4.5v3" stroke-width="1"/><rect x="24" y="3.5" width="14" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>')
 
 def tab(act):
     items = [("monat", "Monat"), ("buch", "Buchungen"), None, ("topf", "Töpfe"), ("fix", "Fix")]
     o = ""
     for it in items:
         if it is None:
-            o += ('<div style="padding-top:7px"><span class="ac" style="width:54px;height:40px;border-radius:var(--radius);display:flex;'
-                  f'align-items:center;justify-content:center">{ic("plus", 24, 2.4)}</span></div>')
+            o += ('<div style="padding-top:6px"><span style="width:52px;height:40px;border-radius:14px;background:var(--btn);color:var(--onbtn);'
+                  f'display:flex;align-items:center;justify-content:center">{ic("plus", 22, 1.8)}</span></div>')
             continue
-        o += f'<div class="{"on" if it[0] == act else ""}">{ic(it[0], 23)}<span>{it[1]}</span></div>'
+        o += f'<div class="{"on" if it[0] == act else ""}">{ic(it[0], 24, 1.5)}<span>{it[1]}</span></div>'
     return f'<div class="tb">{o}</div>'
 
-def tab_mf(act="home"):
-    items = [("home", "Übersicht"), ("doc", "Verträge"), ("pie", "Analysen"), ("shield", "Versicherungen"), ("dots", "Mehr")]
-    o = ""
-    for k, t in items:
-        c = "var(--ac)" if k == act else "var(--sub)"
-        o += f'<div style="color:{c}">{ic(k, 23)}<span>{t}</span></div>'
-    return f'<div class="tb" style="border-top:1px solid var(--hair);background:var(--card)">{o}</div>'
+def head(title, right="", sub=""):
+    s = f'<div class="s" style="font-size:13px;margin-top:2px">{sub}</div>' if sub else ""
+    return (f'<div class="r sp pd" style="padding-top:8px;align-items:flex-start"><div><div class="h" style="font-size:28px">{title}</div>{s}</div>{right}</div>')
 
-MFCSS = (".§{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}.§ .k{background:var(--bg);border-radius:calc(var(--radius) + 14px);box-shadow:0 2px 12px color-mix(in srgb,var(--ink) 9%,transparent);"
-         "padding:14px 16px;margin:0 16px 12px}"
-         ".§ .o{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--ac);display:flex;align-items:center;"
-         "justify-content:center;font-weight:700;font-size:13px;flex:none}"
-         ".§ .t{font-size:13px;color:var(--sub)}")
-
-def logo(txt):
-    return f'<span class="o">{txt}</span>'
-
-def digits(s, w=30, h=40, fs=24):
-    """Betrag in Kästchen: jede Ziffer eigenes Feld (Formular). '_' = leeres Feld."""
-    o = "".join("<i>,</i>" if ch in ",." else ("<b class=o></b>" if ch == "_" else f"<b>{ch}</b>") for ch in s)
-    return f'<span class="dg" style="--w:{w}px;--hh:{h}px;--fs:{fs}px">{o}</span>'
-
-def strip(h=64, w=10, gap=1.5, labels=True):
-    """Tagesstreifen: eine Säule je Tag; Fläche = ausgegeben im Verhältnis zum Tagesplan (gestrichelt).
-    Über dem Plan: Warnfarbe. Zukunft schraffiert, Strich = was pro Tag noch geht."""
-    mid = h / 2
-    o = ""
-    for d in range(1, TAGE + 1):
-        if d <= HEUTE:
-            v = TAG_AUSG[d - 1]
-            hh = min(v / PLAN * mid, h - 2)
-            o += f'<span class="d{" t" if d == HEUTE else ""}"><i{" class=w" if v > PLAN else ""} style="height:{hh:.0f}px"></i></span>'
-        else:
-            o += '<span class="d z"><i></i></span>'
-    plan = f'<i style="position:absolute;left:-4px;right:-4px;bottom:{mid:.0f}px;border-top:1px dashed var(--ink)"></i>'
-    lab = ""
-    if labels:
-        step = w + gap
-        for d in (1, 7, 14, 21, 28, 31):
-            fw = "700" if d == HEUTE else "400"
-            lab += f'<b style="left:{(d - 1) * step - 3:.0f}px;font-weight:{fw}">{d}</b>'
-        lab = f'<div class="sl">{lab}</div>'
-    return f'<div style="position:relative;display:flex;gap:{gap}px;--w:{w}px;--hh:{h}px;--fz:{PROTAG / PLAN * mid:.0f}px">{o}{plan}</div>{lab}'
-
-STRIPCSS = (
-        ".§ .d{position:relative;flex:none;width:var(--w);height:var(--hh);background:var(--tint)}"
-        ".§ .d i{position:absolute;left:0;right:0;bottom:0;background:var(--ac)}"
-        ".§ .d i.w{background:var(--warn)}"
-        ".§ .d.z{background:repeating-linear-gradient(135deg,var(--hair) 0 1px,transparent 1px 4px)}"
-        ".§ .d.z i{background:none;border-top:2px solid var(--ink);opacity:.3;height:var(--fz)}"
-        ".§ .d.t{outline:2px solid var(--ink);outline-offset:1px}"
-        ".§ .sl{position:relative;height:14px;margin-top:5px}.§ .sl b{position:absolute;font:10.5px var(--font-num)}")
-DGCSS = (
-        ".§ .dg{display:flex;gap:3px;align-items:center}.§ .dg>b{display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:600;"
-        "background:var(--bg);width:var(--w);height:var(--hh);font-size:var(--fs);border:var(--rule) var(--sep) var(--line);border-radius:var(--radius)}"
-        ".§ .dg>b.o{border-color:var(--hair)}.§ .dg>i{font:600 var(--fs) var(--font-num);font-style:normal;width:9px;text-align:center;align-self:flex-end}")
+def round_btn(icon, size=38):
+    return (f'<span class="r" style="width:{size}px;height:{size}px;border-radius:50%;border:1px solid var(--line);justify-content:center">{ic(icon, 20)}</span>')
 
 def screen(uid, inner, css=""):
-    if '<span class="d"' in inner or '<span class="d ' in inner:
-        css += STRIPCSS
-    if 'class="dg"' in inner:
-        css += DGCSS
     st = (BASE + css).replace("§", uid)
     return f'<div class="{uid}"><style>{st}</style>{inner}</div>'
 
 
-# =================================================================== Bildschirm 1: Monat (Start)
+# ---------- Tagesstreifen (Markenzeichen 1): feine Säulen je Tag gegen gestrichelten Tagesplan
+def strip(h=72, w=7, gap=4, labels=True, thin=False):
+    mid = h * .5
+    o = ""
+    for d in range(1, TAGE + 1):
+        x = (d - 1) * (w + gap)
+        if d <= HEUTE:
+            v = TAG_AUSG[d - 1]
+            hh = max(min(v / PLAN * mid, h), 2)
+            col = "var(--over)" if v > PLAN else ("var(--ink)" if d == HEUTE else "var(--bar)")
+            o += f'<rect x="{x}" y="{h - hh:.1f}" width="{w}" height="{hh:.1f}" rx="{w / 2}" fill="{col}"/>'
+        else:
+            hz = PROTAG / PLAN * mid
+            o += f'<rect x="{x + .5}" y="{h - hz + .5:.1f}" width="{w - 1}" height="{hz - 1:.1f}" rx="{(w - 1) / 2}" fill="none" stroke="var(--line)" stroke-width="1"/>'
+    W = TAGE * (w + gap) - gap
+    o += f'<line x1="0" x2="{W}" y1="{h - mid}" y2="{h - mid}" stroke="var(--sub)" stroke-width="1" stroke-dasharray="2 3"/>'
+    tx = (HEUTE - 1) * (w + gap) + w / 2
+    o += f'<circle cx="{tx}" cy="{h + 8}" r="2.5" fill="var(--ac)"/>'
+    lab = ""
+    if labels:
+        for d in (1, 7, 14, 21, 28, 31):
+            x = (d - 1) * (w + gap) + w / 2
+            fw = 600 if d == HEUTE else 400
+            lab += f'<text x="{x}" y="{h + 26}" text-anchor="middle" font-size="11" font-weight="{fw}" fill="var(--{"ink" if d == HEUTE else "mute"})" style="font-family:var(--font)">{d}.</text>'
+    return f'<svg width="{W}" height="{h + (30 if labels else 12)}" viewBox="0 0 {W} {h + (30 if labels else 12)}" style="overflow:visible">{o}{lab}</svg>'
+
+
+# ---------- Topf als Glas mit Heute-Strich (Markenzeichen 2), fein gezeichnet
+def jar(w, h, rest_ratio, today_ratio, warn=False, fill="color-mix(in srgb,var(--ink) 7%,var(--bg))", edge="var(--ink)"):
+    neck = h * .12
+    body_top = neck + 6
+    path = (f"M{w * .22} 1 H{w * .78} M{w * .26} 1 V{neck} Q{w * .26} {body_top} {w * .1} {body_top + 4} Q2 {body_top + 7} 2 {body_top + 18} "
+            f"V{h - 10} Q2 {h - 1} 12 {h - 1} H{w - 12} Q{w - 2} {h - 1} {w - 2} {h - 10} V{body_top + 18} Q{w - 2} {body_top + 7} {w * .9} {body_top + 4} "
+            f"Q{w * .74} {body_top} {w * .74} {neck} V1")
+    inner_top = body_top + 10
+    ih = h - 1 - inner_top
+    fh = ih * max(min(rest_ratio, 1), 0)
+    ty = h - 1 - ih * today_ratio
+    col = "var(--over)" if warn else edge
+    fcol = "color-mix(in srgb,var(--over) 14%,var(--bg))" if warn else fill
+    return (f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+            f'<clipPath id="c{w}{h}{int(rest_ratio * 1000)}"><path d="{path}"/></clipPath>'
+            f'<rect x="0" y="{h - 1 - fh:.1f}" width="{w}" height="{fh:.1f}" fill="{fcol}" clip-path="url(#c{w}{h}{int(rest_ratio * 1000)})"/>'
+            f'<line x1="5" x2="{w - 5}" y1="{h - 1 - fh:.1f}" y2="{h - 1 - fh:.1f}" stroke="{col}" stroke-width="1.5"/>'
+            f'<path d="{path}" fill="none" stroke="var(--line)" stroke-width="1.25"/>'
+            f'<line x1="-4" x2="{w + 4}" y1="{ty:.1f}" y2="{ty:.1f}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 2.5"/></svg>')
+
+TODAY_SHOULD = 1 - HEUTE / TAGE  # was am Tag 14 noch im Topf sein sollte (Anteil)
+
+
+def keypad(h=56, gap=6):
+    keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"]
+    o = ""
+    for k in keys:
+        cont = ic("back", 24, 1.4) if k == "⌫" else k
+        bg = "transparent" if k in ",⌫" else "var(--surf)"
+        o += (f'<span class="r" style="justify-content:center;height:{h}px;font:var(--wnum) 26px var(--font-num);border-radius:14px;background:{bg}">{cont}</span>')
+    return f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:{gap}px;padding:0 12px">{o}</div>'
+
+
+# =================================================================== Neutrale Nachzeichnung des Marktführers (eigene, feste Graustufen-Werte)
+MFVARS = ("--bg:#EFF0F2;--surf:#FFFFFF;--ink:#1C1C1E;--sub:#6E6E73;--mute:#9A9AA0;--hair:#E3E3E7;--line:#D1D1D6;--ac:#55575C;"
+          "--acsoft:#E5E5EA;--onac:#fff;--btn:#55575C;--onbtn:#fff;--warn:#55575C;--ok:#55575C;--bar:#C7C7CC;--over:#55575C;--r:14px;--rs:10px;"
+          "--font:-apple-system,'Segoe UI',system-ui,sans-serif;--font-head:var(--font);--font-num:var(--font);--wbig:700;--whead:700;--wnum:500;")
+MFCSS = ("§§{" + MFVARS + "}"
+         ".§ .k{background:var(--surf);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:14px 16px;margin:0 16px 12px}"
+         ".§ .o{width:36px;height:36px;border-radius:50%;background:var(--acsoft);color:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}"
+         ".§ .t{font-size:13px;color:var(--sub)}")
+
+def mfscreen(uid, inner):
+    css = MFCSS.replace("§§", "." + uid)
+    return screen(uid, inner, css)
+
+def logo(txt):
+    return f'<span class="o">{txt}</span>'
+
+def tab_mf(act="home"):
+    items = [("home", "Übersicht"), ("doc", "Verträge"), ("pie", "Analysen"), ("shield", "Versicherungen"), ("dots", "Mehr")]
+    o = "".join(f'<div class="{"on" if k == act else ""}">{ic(k, 23)}<span>{t}</span></div>' for k, t in items)
+    return f'<div class="tb" style="background:var(--surf)">{o}</div>'
+
+
+# =================================================================== 1 Monat (Start)
 def monat_mf(u):
     bars = ""
     for t in TOEPFE[:3]:
         p = t[2] / t[1] * 100
-        bars += (f'<div style="margin-top:10px"><div class="r sp" style="font-size:14px"><span>{t[0]}</span>'
-                 f'<span class="t">{eur(t[2], False)} / {t[1]} €</span></div><div style="height:6px;border-radius:3px;background:var(--tint);margin-top:5px">'
-                 f'<div style="width:{p:.0f}%;height:6px;border-radius:3px;background:var(--ac)"></div></div></div>')
-    ums = ""
-    for b in BUCH[:3]:
-        ums += (f'<div class="r" style="gap:10px;padding:7px 0">{logo(b[1][0])}<div style="flex:1"><div style="font-size:14px">{b[1]}</div>'
-                f'<div class="t">{b[2]}</div></div><span class="n" style="font-size:14px">{eur(-b[3], sign=True)}</span></div>')
-    i = (sb() + '<div class="r sp pd" style="padding-top:6px;padding-bottom:12px"><span style="font-size:30px;font-weight:700">Übersicht</span>'
-         f'{ic("bell", 22)}</div>'
-         f'<div class="k"><div class="t">Gesamtsaldo</div><div class="n" style="font-size:32px;font-weight:700">{eur(1784.12)}</div>'
-         f'<div class="r" style="gap:10px;margin-top:10px">{logo("G")}<span style="flex:1">Girokonto</span><span class="n">{eur(1712.40)}</span></div>'
-         f'<div class="r" style="gap:10px;margin-top:8px">{logo("B")}<span style="flex:1">Bargeld</span><span class="n">{eur(71.72)}</span></div></div>'
-         '<div class="k"><div class="r sp"><b>Prognose Monatsende</b><span class="t">Plus</span></div>'
-         '<svg width="326" height="70" viewBox="0 0 326 70" stroke-width="2.5" style="color:var(--ac);margin-top:8px">'
-         '<path d="M0 12 L60 18 L110 22 L150 40 L200 44 L250 52 L326 58"/><path d="M150 40 L326 58" stroke-dasharray="4 4" style="opacity:.4"/></svg>'
-         f'<div class="r sp"><span class="t">Voraussichtlich am 31.12.</span><b class="n">{eur(836.92)}</b></div></div>'
-         f'<div class="k"><b>Budgets</b>{bars}</div>'
-         f'<div class="k"><b>Letzte Umsätze</b>{ums}</div>' + tab_mf())
-    return screen(u, i, MFCSS)
+        bars += (f'<div style="margin-top:10px"><div class="r sp" style="font-size:14px"><span>{t[0]}</span><span class="t">{eur(t[2], False)} / {t[1]} €</span></div>'
+                 f'<div style="height:6px;border-radius:3px;background:var(--acsoft);margin-top:5px"><div style="width:{p:.0f}%;height:6px;border-radius:3px;background:var(--ac)"></div></div></div>')
+    ums = "".join(f'<div class="r" style="gap:10px;padding:7px 0">{logo(b[1][0])}<div style="flex:1"><div style="font-size:14px">{b[1]}</div><div class="t">{b[2]}</div></div>'
+                  f'<span class="n" style="font-size:14px">{eur(-b[3], sign=True)}</span></div>' for b in BUCH[:2])
+    i = (sb() + f'<div class="r sp" style="padding:6px 16px 12px"><span style="font-size:30px;font-weight:700">Übersicht</span>{ic("bell", 22)}</div>'
+         f'<div class="k"><div class="t">Gesamtsaldo</div><div style="font-size:32px;font-weight:700">{eur(1784.12)}</div>'
+         f'<div class="r" style="gap:10px;margin-top:10px">{logo("G")}<span style="flex:1">Girokonto</span><span>{eur(1712.40)}</span></div>'
+         f'<div class="r" style="gap:10px;margin-top:8px">{logo("B")}<span style="flex:1">Bargeld</span><span>{eur(71.72)}</span></div></div>'
+         '<div class="k"><div class="r sp"><b>Kontostand-Prognose</b><span class="t">Plus</span></div>'
+         '<svg width="326" height="64" viewBox="0 0 326 64" stroke="currentColor" stroke-width="2.5" style="color:var(--ac);margin-top:8px"><path d="M0 10 L60 16 L110 20 L150 36 L200 40 L250 48 L326 54"/></svg>'
+         f'<div class="r sp"><span class="t">Voraussichtlich am 31.12.</span><b>{eur(836.92)}</b></div></div>'
+         f'<div class="k"><b>Budgets</b>{bars}</div><div class="k"><b>Letzte Umsätze</b>{ums}</div>' + tab_mf())
+    return mfscreen(u, i)
 
-def monat_p1(u):
-    fx = ""
-    for f in [x for x in FIX if x[2] > HEUTE]:
-        fx += f'<div class="fx"><b class="n">{f[2]}.</b><b>{f[0]}</b><span class="n s">{eur(f[1])}</span></div>'
-    heute = ""
-    for b in BUCH[:2]:
-        heute += f'<div class="r hr hu"><b>{b[1]}</b><span class="s">{b[2]} · {b[4]}</span><span class="n">{eur(-b[3], sign=True)}</span></div>'
-    pt = f"{PROTAG:.2f}".replace(".", ",")
-    i = (sb() + '<div class="r sp pd" style="padding-top:4px"><div><div class="h" style="font-size:24px">Dezember</div>'
-         f'<div class="s" style="font-size:13px">Tag {HEUTE} von {TAGE} · Monat ab 1.</div></div>'
-         f'<span class="bx r" style="width:40px;height:40px;justify-content:center">{ic("pers", 22)}</span></div>'
-         '<div class="pd" style="margin-top:18px"><div class="l">Monatsrest</div>'
-         f'<div class="big" style="font-size:70px;font-weight:800;margin-top:2px">{eur(REST, False)}<span style="font-size:32px;margin-left:8px">€</span></div>'
-         f'<div class="r" style="gap:12px;margin-top:10px"><span style="font-size:15px;font-weight:600;line-height:1.15">pro Tag<br>noch</span>{digits(pt, 30, 42, 25)}'
-         f'<span class="n" style="font-size:22px;font-weight:600">€</span><span class="s" style="font-size:12.5px;line-height:1.2">für {RESTTAGE}<br>Tage</span></div>'
-         f'<div class="n s" style="font-size:12px;margin-top:10px">{eur(EINKOMMEN)} rein − {eur(FIXSUM)} fix − {eur(AUSG)} ausgegeben</div></div>'
-         '<div class="pd" style="margin-top:20px"><div class="r sp" style="margin-bottom:8px"><span class="l">Tagesstreifen</span>'
-         f'<span class="s" style="font-size:11.5px">- - Plan {eur(PLAN)} am Tag</span></div>{strip(76, 10, 1.5)}</div>'
-         f'<div class="pd" style="margin-top:16px"><div class="l" style="margin-bottom:6px">Fix kommt noch</div><div class="r" style="gap:6px;align-items:stretch">{fx}</div></div>'
-         f'<div class="pd" style="margin-top:14px"><div class="l">Heute</div>{heute}'
-         f'<div class="r" style="gap:8px;margin-top:12px;font-size:13.5px"><b class="l" style="color:var(--bg);background:var(--warn);padding:2px 6px">knapp</b>'
-         f'<span>Topf Ausgehen: noch <b class="n">{eur(TOPF_REST["Ausgehen"])}</b> bis 31.12.</span></div></div>'
-         '<div class="r pd" style="position:absolute;left:0;right:0;bottom:96px;gap:8px">'
-         f'<span class="ac r" style="flex:1;height:50px;justify-content:center;gap:10px;font-weight:700;border-radius:var(--radius)">{ic("cam", 21)}Bon fotografieren</span>'
-         f'<span class="bx r" style="width:124px;height:50px;justify-content:center;gap:8px;font-weight:600">{ic("pen", 18)}Tippen</span></div>'
-         + tab("monat"))
-    return screen(u, i, ".§ .fx{flex:1;border-left:var(--rule) solid var(--line);padding:2px 0 2px 8px;display:flex;flex-direction:column;font-size:13px}"
-                  ".§ .fx b.n{font-size:20px}.§ .fx .s{font-size:12.5px}.§ .hu{padding:8px 0;gap:10px}.§ .hu b{flex:1;font-weight:600}.§ .hu .s{font-size:12.5px}"
-                  ".§ .hu .n{width:74px;text-align:right}")
+def monat_v2(u):
+    fx = "".join(f'<div class="fx"><span class="n s" style="font-size:13px">{f[2]}.12.</span><span style="font-weight:500">{f[0]}</span><span class="n s" style="font-size:13px">{eur(f[1])}</span></div>'
+                 for f in FIX if f[2] > HEUTE)
+    heute = "".join(f'<div class="r hr" style="padding:11px 0;gap:10px"><span style="flex:1">{b[1]}<span class="m" style="font-size:13px"> · {b[2]}{" · Bon" if b[4] == "Bon" else ""}</span></span>'
+                    f'<span class="n">{eur(-b[3], sign=True)}</span></div>' for b in BUCH[:2])
+    i = (sb() + f'<div class="r sp pd" style="padding-top:6px"><div><div class="h" style="font-size:17px">Dezember</div><div class="m" style="font-size:13px">Tag {HEUTE} von {TAGE}</div></div>{round_btn("pers")}</div>'
+         '<div class="pd" style="margin-top:22px"><div class="lab">Monatsrest</div>'
+         f'<div class="big" style="font-size:68px;margin-top:6px">{eur(REST, False)}<span style="font-size:30px;color:var(--sub);margin-left:6px;letter-spacing:0">€</span></div>'
+         f'<div class="r" style="gap:10px;margin-top:14px"><span class="r" style="gap:8px;background:var(--surf);border-radius:999px;padding:7px 14px 7px 12px">'
+         f'<span class="dot" style="background:var(--ac)"></span><b class="n" style="font-weight:500;font-size:17px">{eur(PROTAG)}</b><span>pro Tag noch</span></span>'
+         f'<span class="m" style="font-size:13px">für {RESTTAGE} Tage</span></div>'
+         f'<div class="m n" style="font-size:12.5px;margin-top:12px;font-family:var(--font)">{eur(EINKOMMEN)} rein − {eur(FIXSUM)} fix − {eur(AUSG)} ausgegeben</div></div>'
+         f'<div class="pd" style="margin-top:26px"><div class="r sp" style="margin-bottom:12px"><span class="lab">Tag für Tag</span>'
+         f'<span class="m" style="font-size:12px">┄ Plan {eur(PLAN)}</span></div>{strip(64, 7, 4.1)}</div>'
+         f'<div class="pd" style="margin-top:18px"><div class="lab" style="margin-bottom:8px">Fix kommt noch</div><div class="r" style="gap:0;align-items:stretch">{fx}</div></div>'
+         f'<div class="pd" style="margin-top:16px"><div class="lab">Heute</div>{heute}</div>'
+         '<div class="r pd" style="position:absolute;left:0;right:0;bottom:98px;gap:10px">'
+         f'<span class="btn" style="flex:1;box-shadow:var(--sh)">{ic("cam", 20)}Bon fotografieren</span>'
+         f'<span class="gh" style="width:52px;background:var(--bg)">{ic("pen", 20)}</span></div>' + tab("monat"))
+    return screen(u, i, ".§ .fx{flex:1;display:flex;flex-direction:column;gap:1px;font-size:14px;padding:0 10px;border-left:1px solid var(--hair)}.§ .fx:first-child{padding-left:0;border-left:0}")
 
-def monat_kassenbuch(u):
-    rows = ""
-    run = FREI
-    for d in range(HEUTE, HEUTE - 7, -1):
-        pass
-    vals = []
-    run = FREI
-    for d in range(1, HEUTE + 1):
-        run -= TAG_AUSG[d - 1]
-        vals.append((d, TAG_AUSG[d - 1], run))
-    for d, v, r in reversed(vals[-8:]):
-        over = v > PLAN
-        rows += (f'<div class="r hr" style="padding:7px 0;font-size:14px"><span class="n" style="width:54px">{d:02d}.12.</span>'
-                 f'<span style="width:28px" class="s">{wtag(d)}</span><span class="n" style="flex:1;text-align:right;color:{"var(--warn)" if over else "var(--ink)"}">'
-                 f'{eur(-v, False, True) if v else "–"}</span><span class="n" style="width:110px;text-align:right;font-weight:600">{eur(r, False)}</span></div>')
-    # Treppenlinie des Rests
-    pts = []
-    x = 0
-    run = FREI
-    for d in range(0, TAGE + 1):
-        if d >= 1 and d <= HEUTE:
-            run -= TAG_AUSG[d - 1]
-        y = 8 + (1 - run / FREI) * 70
-        pts.append(f"{d * 11.5:.1f},{y:.1f}")
-    path = "M" + " L".join(pts[:HEUTE + 1])
-    fut = f"M{pts[HEUTE]} L{TAGE * 11.5:.1f},78"
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:22px">Kassenbuch Dezember</span>'
-         f'{ic("pers", 22)}</div><div class="r sp" style="margin-top:18px;align-items:flex-end"><div><div class="l">pro Tag noch</div>'
-         f'<div class="big" style="font-size:58px;font-weight:800">{eur(PROTAG, False)}</div></div>'
-         f'<div style="text-align:right"><div class="l">Monatsrest</div><div class="n" style="font-size:24px;font-weight:600">{eur(REST)}</div>'
-         f'<div class="s" style="font-size:12px">noch {RESTTAGE} Tage</div></div></div>'
-         f'<svg width="358" height="86" viewBox="0 0 358 86" stroke-width="2" style="margin-top:16px;color:var(--ac)"><path d="M0 8H358" stroke-dasharray="2 4" style="color:var(--hair)"/>'
-         f'<path d="{path}"/><path d="{fut}" stroke-dasharray="5 4" style="opacity:.5"/><path d="M0 78H358" style="color:var(--line)" stroke-width="1"/></svg>'
-         '<div class="r sp s" style="font-size:11px"><span>1.</span><span>Rest-Treppe</span><span>31.</span></div>'
-         '<div class="r l" style="margin-top:16px;padding-bottom:6px;border-bottom:var(--rule) solid var(--line)"><span style="width:82px">Datum</span>'
-         '<span style="flex:1;text-align:right">Ausgaben</span><span style="width:110px;text-align:right">Rest</span></div>'
-         f'{rows}</div>' + tab("monat"))
+def monat_v3(u):
+    jars = ""
+    for t in TOEPFE[:4]:
+        rr = (t[1] - t[2]) / t[1]
+        jars += (f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1">{jar(54, 100, rr, TODAY_SHOULD, rr < .25)}'
+                 f'<span style="font-size:12.5px">{t[0] if len(t[0]) < 11 else t[0][:8] + "."}</span><span class="n s" style="font-size:12px;margin-top:-5px">{eur(t[1] - t[2])}</span></div>')
+    i = (sb() + f'<div class="r sp pd" style="padding-top:6px"><span class="h" style="font-size:17px">Dezember · Tag {HEUTE}</span>{round_btn("pers")}</div>'
+         '<div class="pd" style="margin-top:30px"><div class="lab">Pro Tag noch</div>'
+         f'<div class="big" style="font-size:96px;margin-top:4px">46<span style="font-size:48px">,50</span><span style="font-size:34px;color:var(--sub);margin-left:6px;letter-spacing:0">€</span></div>'
+         f'<div style="font-size:15px;margin-top:10px">Monatsrest <b class="n" style="font-weight:500">{eur(REST)}</b> <span class="s">für {RESTTAGE} Tage</span></div></div>'
+         f'<div class="pd" style="margin-top:28px"><div class="lab" style="margin-bottom:10px">Tag für Tag</div>{strip(52, 7, 4.1)}</div>'
+         '<div class="pd" style="margin-top:22px"><div class="r sp"><span class="lab">Töpfe</span><span class="m" style="font-size:12px">┄ heute sollte noch drin sein</span></div>'
+         f'<div class="r" style="margin-top:12px;align-items:flex-start">{jars}</div></div>'
+         '<div class="r pd" style="position:absolute;left:0;right:0;bottom:98px;gap:10px">'
+         f'<span class="btn" style="flex:1">{ic("cam", 20)}Bon</span><span class="gh" style="flex:1">{ic("pen", 20)}Tippen</span></div>' + tab("monat"))
     return screen(u, i)
 
-def monat_kalender(u):
-    cells = '<span></span>'  # 1.12. = Dienstag → eine Leerzelle
-    for d in range(1, TAGE + 1):
-        fill = amt = ""
-        if d <= HEUTE:
-            v = TAG_AUSG[d - 1]
-            fill = f'<i class="{"w" if v > PLAN else ""}" style="height:{min(v / (PLAN * 2), 1) * 100:.0f}%"></i>'
-            amt = f'<em>{int(round(v))}</em>' if v else ""
-        fx = '<b></b>' if d in (15, 18, 20) else ""
-        cells += f'<span class="c{" t" if d == HEUTE else ""}">{fill}<span class="n">{d}</span>{amt}{fx}</span>'
-    head = "".join(f'<span class="l" style="text-align:center">{w}</span>' for w in WT)
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:22px">Dezember</span>'
-         f'{ic("pers", 22)}</div><div class="r" style="gap:16px;margin-top:14px;align-items:flex-end">'
-         f'<div class="big" style="font-size:46px;font-weight:800">{eur(REST)}</div><div class="s" style="font-size:13px;padding-bottom:4px">Monatsrest</div></div>'
-         f'<div class="r" style="margin-top:12px;gap:10px"><span class="ac n" style="padding:6px 10px;border-radius:var(--radius);font-weight:700">{eur(PROTAG)}</span>'
-         f'<span>pro Tag noch · {RESTTAGE} Tage</span></div>'
-         f'<div class="g7" style="gap:4px;margin-top:18px">{head}{cells}</div>'
-         '<div class="r s" style="gap:14px;font-size:11.5px;margin-top:10px"><span>Füllung = Tagesausgabe (voll = 2 × Plan)</span>'
-         '<span class="r" style="gap:4px"><b style="width:6px;height:6px;background:var(--ink)"></b>Fix fällig</span></div>'
-         f'<div class="r sp hr" style="margin-top:14px;padding:9px 0"><span>Nächste Fixkosten: Strom</span><span class="n">15. · {eur(64)}</span></div></div>' + tab("monat"))
-    return screen(u, i, ".§ .c{position:relative;height:50px;border:1px var(--sep) var(--hair);border-radius:var(--radius);overflow:hidden;padding:3px 4px;"
-                  "display:flex;flex-direction:column;justify-content:space-between}.§ .c>*{position:relative;font-size:12px;font-weight:600}"
-                  ".§ .c>.n{background:var(--bg);padding:0 2px;align-self:flex-start}"
-                  ".§ .c i{position:absolute;left:0;right:0;bottom:0;background:var(--ac);opacity:.9}.§ .c i.w{background:var(--warn)}"
-                  ".§ .c em{font:500 10px var(--font-num);background:var(--bg);padding:0 2px;align-self:flex-start}.§ .c b{position:absolute;right:3px;top:3px;width:6px;height:6px;background:var(--ink)}"
-                  ".§ .c.t{outline:2px solid var(--ink);outline-offset:-2px}")
+def monat_v4(u):
+    W = 350
+    fw, aw = FIXSUM / EINKOMMEN * W, AUSG / EINKOMMEN * W
+    i = (sb() + head("Dezember", round_btn("pers"), f"Monat ab 1. · noch {RESTTAGE} Tage")
+         + '<div class="pd" style="margin-top:26px"><div class="r" style="gap:4px;background:var(--surf);border-radius:999px;padding:3px;width:max-content">'
+         '<span style="background:var(--bg);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;box-shadow:var(--sh)">Monat</span><span class="s" style="padding:5px 14px;font-size:13px">Woche</span></div>'
+         f'<div class="big" style="font-size:60px;margin-top:22px">{eur(REST, False)} €</div><div class="s" style="margin-top:6px">bleiben vom Dezember</div>'
+         f'<svg width="{W}" height="30" style="margin-top:22px"><rect x="0" y="8" width="{fw - 2:.0f}" height="10" rx="5" fill="var(--bar)"/>'
+         f'<rect x="{fw:.0f}" y="8" width="{aw - 2:.0f}" height="10" rx="5" fill="var(--ink)"/>'
+         f'<rect x="{fw + aw:.0f}" y="8" width="{W - fw - aw:.0f}" height="10" rx="5" fill="none" stroke="var(--ac)" stroke-width="1.5"/></svg>'
+         f'<div class="r" style="gap:16px;font-size:13px;margin-top:4px"><span class="r" style="gap:6px"><span class="dot" style="background:var(--bar)"></span>fix {eur(FIXSUM)}</span>'
+         f'<span class="r" style="gap:6px"><span class="dot" style="background:var(--ink)"></span>ausgegeben {eur(AUSG)}</span>'
+         f'<span class="r" style="gap:6px"><span class="dot" style="border:1.5px solid var(--ac)"></span>Rest</span></div></div>'
+         f'<div class="pd hr" style="margin:26px 20px 0;padding:0 0 14px"><div class="r sp"><span>Pro Tag noch</span><span class="n" style="font-size:22px">{eur(PROTAG)}</span></div></div>'
+         f'<div class="pd" style="margin-top:16px"><div class="lab" style="margin-bottom:10px">Tag für Tag</div>{strip(50, 7, 4.1)}</div>'
+         f'<div class="pd s" style="margin-top:14px;font-size:14px">Als Nächstes fix: <span style="color:var(--ink)">Strom 64,00 € am 15.</span></div>'
+         '<div class="pd" style="position:absolute;left:0;right:0;bottom:98px"><span class="btn">' + ic("cam", 20) + 'Bon fotografieren</span></div>' + tab("monat"))
+    return screen(u, i)
 
-def monat_lineal(u):
-    W = 358
-    a = AUSG / EINKOMMEN * W
-    f = FIXSUM / EINKOMMEN * W
-    r = W - a - f
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="l">Dezember · Tag 14</span>' + ic("pers", 22) + '</div>'
-         f'<div style="margin-top:20px;font-size:17px;font-weight:600">Pro Tag kannst du noch</div>'
-         f'<div class="big" style="font-size:88px;font-weight:800">{eur(PROTAG, False)}<span style="font-size:34px;margin-left:8px">€</span></div>'
-         f'<div style="font-size:15px;margin-top:6px">ausgeben. Das sind <b class="n">{eur(REST)}</b> bis 31.12.</div>'
-         '<div class="l" style="margin-top:26px">Geld-Lineal Dezember</div>'
-         f'<div class="r" style="margin-top:8px;height:34px;border:var(--rule) solid var(--line);border-radius:var(--radius);overflow:hidden">'
-         f'<span style="width:{f:.0f}px;height:100%;background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 6px)"></span>'
-         f'<span style="width:{a:.0f}px;height:100%;background:var(--ac)"></span><span style="flex:1"></span></div>'
-         f'<div class="r sp" style="font-size:12.5px;margin-top:6px"><span>Fix {eur(FIXSUM)}</span><span>Ausgegeben {eur(AUSG)}</span><span><b>Rest</b></span></div>'
-         '<div class="l" style="margin-top:22px">Tagesstreifen</div><div style="margin-top:8px">' + strip(44, 10, 1.5) + '</div>'
-         '<div class="l" style="margin-top:18px">Diese Woche</div>')
-    for d in (14, 13, 12):
-        v = TAG_AUSG[d - 1]
-        i += (f'<div class="r hr" style="padding:8px 0;gap:8px"><span class="n" style="width:56px">{wtag(d)} {d}.</span>'
-              f'<span style="flex:1;height:8px;background:var(--tint)"><i style="display:block;height:8px;width:{min(v / PLAN, 1.6) / 1.6 * 100:.0f}%;background:var(--ac)"></i></span>'
-              f'<span class="n" style="width:80px;text-align:right">{eur(v)}</span></div>')
-    i += '</div>' + tab("monat")
+def monat_v5(u):
+    rows = [("Geld im Monat", eur(EINKOMMEN), ""), ("Fixkosten", "− " + eur(FIXSUM), "schon abgezogen"), ("Ausgegeben bis heute", "− " + eur(AUSG), "14 Tage")]
+    rr = "".join(f'<div class="r sp hr" style="padding:12px 0"><span>{a}<span class="m" style="font-size:12.5px"> {c}</span></span><span class="n">{b}</span></div>' for a, b, c in rows)
+    i = (sb() + head("Dein Dezember", round_btn("pers"))
+         + f'<div class="pd" style="margin-top:16px">{rr}'
+         f'<div class="r sp" style="padding:14px 0 0;align-items:flex-end"><span class="lab" style="color:var(--ink)">Monatsrest</span><span class="big" style="font-size:52px">{eur(REST)}</span></div>'
+         f'<div class="r sp" style="padding:6px 0 0"><span class="s">pro Tag noch</span><span class="n" style="font-size:20px;color:var(--ac)">{eur(PROTAG)}</span></div></div>'
+         '<div class="pnl" style="margin:24px 20px 0;padding:16px 16px 10px"><div class="r sp" style="margin-bottom:10px"><span class="lab">Tag für Tag</span>'
+         f'<span class="m" style="font-size:12px">Plan {eur(PLAN)}</span></div>{strip(56, 6.5, 3.9)}</div>'
+         f'<div class="pd" style="margin-top:18px"><div class="r sp hr" style="padding:10px 0"><span>Ausgehen <span class="m" style="font-size:13px">fast leer</span></span><span class="n" style="color:var(--ac)">noch {eur(TOPF_REST["Ausgehen"])}</span></div>'
+         f'<div class="r sp hr" style="padding:10px 0"><span>Strom <span class="m" style="font-size:13px">morgen fix</span></span><span class="n">{eur(64)}</span></div></div>'
+         '<div class="r pd" style="position:absolute;left:0;right:0;bottom:98px;gap:10px">'
+         f'<span class="btn" style="flex:1">{ic("cam", 20)}Bon fotografieren</span><span class="gh" style="width:52px">{ic("pen", 20)}</span></div>' + tab("monat"))
     return screen(u, i)
 
 
-# =================================================================== Bildschirm 2: Ausgabe tippen
-def keypad(h=54, bg="var(--bg)"):
-    keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"]
-    o = ""
-    for k in keys:
-        cont = ic("back", 24) if k == "⌫" else k
-        o += (f'<span class="n r" style="justify-content:center;height:{h}px;font-size:24px;font-weight:500;'
-              f'border-top:1px var(--sep) var(--hair)">{cont}</span>')
-    return f'<div style="display:grid;grid-template-columns:repeat(3,1fr);background:{bg}">{o}</div>'
-
+# =================================================================== 2 Ausgabe tippen
 def tippen_mf(u):
-    rows = ""
-    for k, v in [("Datum", "Mo., 14.12.2026"), ("Konto", "Bargeld"), ("Kategorie", "Lebensmittel"), ("Betrag", "6,40"), ("Notiz", "")]:
-        rows += (f'<div class="r" style="padding:13px 0;border-bottom:1px solid var(--hair)"><span class="t" style="width:92px">{k}</span>'
-                 f'<span style="flex:1;font-size:16px">{v}</span></div>')
-    seg = "".join(f'<span style="flex:1;text-align:center;padding:8px 0;border-radius:calc(var(--radius) + 8px);{s}">{t}</span>'
-                  for t, s in [("Einnahme", ""), ("Ausgabe", "background:var(--card);box-shadow:0 1px 4px color-mix(in srgb,var(--ink) 15%,transparent);font-weight:700;color:var(--warn)"), ("Umbuchung", "")])
-    i = (sb() + f'<div class="r sp pd" style="padding-top:6px">{ic("left", 24)}<b style="font-size:17px">Ausgabe</b><span style="width:24px"></span></div>'
-         f'<div class="pd" style="margin-top:12px"><div class="r" style="background:var(--tint);border-radius:calc(var(--radius) + 10px);padding:3px">{seg}</div></div>'
-         f'<div class="pd" style="margin-top:10px">{rows}</div>'
-         '<div class="r pd" style="gap:10px;margin-top:22px"><span class="ac" style="flex:2;text-align:center;padding:15px;border-radius:calc(var(--radius) + 10px);font-weight:700">Speichern</span>'
-         '<span style="flex:1;text-align:center;padding:15px;border-radius:calc(var(--radius) + 10px);border:1px solid var(--hair)">Weiter</span></div>'
-         '<div style="position:absolute;left:0;right:0;bottom:0;background:var(--tint)"><div class="r sp pd t" style="padding-top:8px;padding-bottom:4px"><span>Betrag</span><span>Fertig</span></div>'
-         + keypad(60, "var(--tint)") + '<div style="height:24px"></div></div>')
-    return screen(u, i, MFCSS)
+    rows = "".join(f'<div class="r" style="padding:13px 0;border-bottom:1px solid var(--hair)"><span class="t" style="width:92px">{k}</span><span style="flex:1;font-size:16px">{v}</span></div>'
+                   for k, v in [("Datum", "Mo., 14.12.2026"), ("Konto", "Bargeld"), ("Kategorie", "Lebensmittel"), ("Betrag", "6,40"), ("Notiz", "")])
+    seg = "".join(f'<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;{s}">{t}</span>'
+                  for t, s in [("Einnahme", ""), ("Ausgabe", "background:var(--surf);font-weight:700"), ("Umbuchung", "")])
+    i = (sb() + f'<div class="r sp" style="padding:6px 16px">{ic("left", 24)}<b style="font-size:17px">Ausgabe</b><span style="width:24px"></span></div>'
+         f'<div style="margin:12px 16px 0"><div class="r" style="background:var(--acsoft);border-radius:11px;padding:3px">{seg}</div></div>'
+         f'<div style="margin:10px 16px 0">{rows}</div>'
+         '<div class="r" style="gap:10px;margin:22px 16px 0"><span style="flex:2;text-align:center;padding:15px;border-radius:12px;background:var(--ac);color:#fff;font-weight:700">Speichern</span>'
+         '<span style="flex:1;text-align:center;padding:15px;border-radius:12px;border:1px solid var(--line)">Weiter</span></div>'
+         f'<div style="position:absolute;left:0;right:0;bottom:0;background:var(--acsoft);padding:10px 0 26px">{keypad(52)}</div>')
+    return mfscreen(u, i)
 
-TOPF_REST = {t[0]: t[1] - t[2] for t in TOEPFE}
-
-def tippen_p1(u):
+def pots_row(sel=0, pad="20px", wrap=False):
     order = ["Ausgehen", "Lebensmittel", "Drogerie", "Haushalt", "Kleidung"]
-    rows = ""
+    o = ""
     for n, name in enumerate(order):
-        r = TOPF_REST[name]
-        first = n == 0
-        rows += (f'<div class="r" style="gap:10px;padding:0 12px;height:44px;border-bottom:1px var(--sep) var(--hair);'
-                 f'{"background:var(--tint);" if first else ""}"><span style="flex:1;font-weight:{700 if first else 500}">{name}</span>'
-                 f'{"<span class=l>passt zu Café Ufer</span>" if first else ""}<span class="n s" style="font-size:12.5px">noch {eur(r)}</span>{ic("chev", 16)}</div>')
+        on = n == sel
+        o += (f'<span style="flex:none;padding:10px 14px;border-radius:16px;border:1px solid {"var(--ink)" if on else "var(--line)"};'
+              f'{"background:var(--ink);color:var(--bg);" if on else ""}"><span style="font-weight:500">{name}</span><br>'
+              f'<span class="n" style="font-size:12.5px;opacity:.7">noch {eur(TOPF_REST[name])}</span></span>')
+    return f'<div class="r" style="gap:8px;overflow:hidden;padding:0 {pad};{"flex-wrap:wrap" if wrap else ""}">{o}</div>'
+
+def tippen_v2(u):
     after = (REST - 6.40) / RESTTAGE
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("x", 24)}<div class="r" style="gap:18px;font-weight:600">'
-         '<span style="box-shadow:inset 0 -3px 0 var(--ac);padding-bottom:4px">Ausgabe</span><span class="s" style="padding-bottom:4px">Einnahme</span></div>'
-         '<span class="s" style="font-size:13px">heute ▾</span></div>'
-         '<div class="pd" style="margin-top:18px"><div class="l">Betrag in Euro</div>'
-         f'<div class="r" style="gap:8px;margin-top:6px">{digits("__6,40", 40, 54, 32)}<span class="n" style="font-size:30px;font-weight:600">€</span></div>'
-         f'<div class="r sp" style="margin-top:12px;font-size:13px"><span class="s">Wofür? <span style="color:var(--ink);border-bottom:1px solid var(--ink)">Café Ufer</span></span>'
-         f'<span>danach pro Tag <b class="n">{eur(after)}</b></span></div></div>'
-         '<div class="pd" style="margin-top:16px"><div class="r sp" style="margin-bottom:6px"><span class="l">Topf antippen = gespeichert</span><span class="s" style="font-size:11.5px">zuletzt oben</span></div>'
-         f'<div class="bx" style="overflow:hidden">{rows}</div></div>'
-         f'<div style="position:absolute;left:0;right:0;bottom:0;border-top:var(--rule) solid var(--line)">{keypad(54)}<div style="height:22px"></div></div>')
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}'
+         '<div class="r" style="background:var(--surf);border-radius:999px;padding:3px;font-size:14px">'
+         '<span style="background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:500;box-shadow:var(--sh)">Ausgabe</span><span class="s" style="padding:6px 14px">Einnahme</span></div>'
+         '<span class="s r" style="font-size:14px;gap:2px">heute' + ic("down", 16) + '</span></div>'
+         '<div class="pd" style="margin-top:34px"><div class="big" style="font-size:84px">6,40<span style="display:inline-block;width:2px;height:64px;background:var(--ac);margin:0 6px;vertical-align:-6px"></span><span style="font-size:36px;color:var(--sub);letter-spacing:0">€</span></div>'
+         f'<div class="r sp" style="margin-top:14px;font-size:14px"><span class="m">Wofür? <span style="color:var(--ink)">Café Ufer</span></span>'
+         f'<span class="s">danach pro Tag <b class="n" style="color:var(--ink);font-weight:500">{eur(after)}</b></span></div></div>'
+         '<div class="pd" style="margin-top:30px"><div class="lab">Topf antippen – fertig gespeichert</div></div>'
+         f'<div style="margin-top:10px">{pots_row(-1, wrap=True)}</div>'
+         f'<div style="position:absolute;left:0;right:0;bottom:30px">{keypad(54)}</div>')
     return screen(u, i)
 
-def tippen_streifen(u):
-    tape = ""
-    for t, v in [("Bäckerei", 4.60), ("Kaffee", 3.20), ("Zeitung", 2.90)]:
-        tape += (f'<div class="r sp" style="padding:4px 0"><span>{t}</span><span class="n">{eur(v, False)}</span></div>')
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("x", 24)}<span class="h" style="font-size:18px">Rechenstreifen</span><span class="s" style="font-size:13px">heute</span></div>'
-         '<div style="margin:16px 40px 0;background:var(--card);border:1px var(--sep) var(--hair);border-bottom:0;padding:14px 18px 10px;font-size:15px">'
-         f'<div class="l" style="margin-bottom:6px">Mehrere Beträge, eine Buchung</div>{tape}'
-         '<div class="r sp" style="padding:4px 0;color:var(--ac)"><span>+ tippen …</span><span class="n">_</span></div>'
-         f'<div class="r sp" style="border-top:2px solid var(--ink);margin-top:8px;padding-top:8px;font-weight:700"><span>SUMME</span><span class="n" style="font-size:26px">{eur(10.70)}</span></div></div>'
-         '<div style="margin:0 40px;height:10px;background:linear-gradient(135deg,var(--card) 50%,transparent 50%) 0 0/10px 10px,linear-gradient(225deg,var(--card) 50%,transparent 50%) 0 0/10px 10px"></div>'
-         '<div class="pd" style="margin-top:14px"><div class="l">Topf</div><div class="r" style="gap:6px;margin-top:6px;flex-wrap:wrap">'
-         + "".join(f'<span class="bx" style="padding:7px 11px;font-size:14px;{"background:var(--ink);color:var(--bg);" if n == 0 else ""}">{t}</span>' for n, t in enumerate(["Ausgehen", "Lebensmittel", "Drogerie", "Haushalt"]))
-         + '</div></div>'
-         f'<div style="position:absolute;left:0;right:0;bottom:0">'
-         '<div class="r pd" style="gap:8px;padding-bottom:10px"><span class="bx r" style="flex:1;height:48px;justify-content:center;font-size:22px">+</span>'
-         f'<span class="ac r" style="flex:2;height:48px;justify-content:center;font-weight:700;border-radius:var(--radius)">{eur(10.70)} buchen</span></div>'
-         f'{keypad(50)}<div style="height:22px"></div></div>')
+def tippen_v3(u):
+    order = ["Ausgehen", "Lebensmittel", "Drogerie", "Haushalt", "Kleidung"]
+    rows = "".join(f'<div class="r hr" style="padding:0 2px;height:46px;gap:10px"><span style="flex:1;font-weight:{500 if n == 0 else 400}">{name}'
+                   f'{"<span class=m style=font-size:12.5px> · passt zu Café Ufer</span>" if n == 0 else ""}</span>'
+                   f'<span class="n s" style="font-size:13px">noch {eur(TOPF_REST[name])}</span>{ic("chev", 16)}</div>' for n, name in enumerate(order[:4]))
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}<span class="h" style="font-size:17px">Ausgabe</span><span class="s" style="font-size:14px">heute</span></div>'
+         '<div class="pd" style="margin-top:22px;text-align:center"><div class="big" style="font-size:64px">6,40 €</div>'
+         '<div class="m" style="margin-top:8px;font-size:14px">Café Ufer</div></div>'
+         f'<div class="pd" style="margin-top:20px"><div class="lab" style="margin-bottom:4px">In welchen Topf?</div>{rows}</div>'
+         f'<div style="position:absolute;left:0;right:0;bottom:30px">{keypad(50)}</div>')
     return screen(u, i)
 
-def tippen_satz(u):
-    sug = ""
-    for t, s in [("Café Ufer", "Ausgehen · zuletzt 18,75 €"), ("Bäckerei Kranz", "Lebensmittel · 4,60 €"), ("Markt am Eck", "Lebensmittel · Bon meist besser")]:
-        sug += (f'<div class="r hr" style="padding:11px 0;gap:10px"><span style="flex:1"><b>{t}</b><br><span class="s" style="font-size:12.5px">{s}</span></span>{ic("up", 18, 1.8, "transform:rotate(45deg)")}</div>')
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("x", 24)}<span class="s" style="font-size:13px">Mo., 14.12.</span></div>'
-         '<div class="pd" style="margin-top:22px"><div class="l">Schreib einfach, wie du es sagen würdest</div>'
-         '<div style="margin-top:10px;font-size:30px;line-height:1.25;font-weight:600"><span class="n">6,40</span> Café <span style="border-right:2px solid var(--ac)">Uf</span></div>'
-         '<div class="r" style="gap:6px;margin-top:14px;flex-wrap:wrap">'
-         '<span class="bx" style="padding:5px 9px;font-size:13px"><span class="l">Betrag</span> <span class="n">6,40 €</span></span>'
-         '<span class="bx" style="padding:5px 9px;font-size:13px"><span class="l">Topf</span> Ausgehen</span>'
-         '<span class="bx" style="padding:5px 9px;font-size:13px"><span class="l">Tag</span> heute</span></div>'
-         f'<div class="l" style="margin-top:22px">Vorschläge</div>{sug}</div>'
-         '<div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:var(--tint);border-top:1px var(--sep) var(--hair)">'
-         '<div class="r pd" style="gap:8px;padding-top:10px"><span class="ac r" style="flex:1;height:48px;justify-content:center;font-weight:700;border-radius:var(--radius)">Speichern</span></div>'
-         + "".join('<div class="r" style="gap:5px;justify-content:center;margin-top:9px">' + "".join(f'<span class="bx r" style="width:31px;height:40px;justify-content:center;background:var(--bg);font-size:15px">{k}</span>' for k in row) + '</div>'
-                   for row in ["qwertzuiop", "asdfghjkl", "yxcvbnm"])
-         + '<div class="r" style="gap:5px;justify-content:center;margin-top:9px"><span class="bx r" style="width:72px;height:40px;justify-content:center;background:var(--bg);font-size:13px">123</span>'
-         '<span class="bx r" style="width:200px;height:40px;justify-content:center;background:var(--bg);font-size:13px">Leerzeichen</span>'
-         '<span class="bx r" style="width:72px;height:40px;justify-content:center;background:var(--bg);font-size:13px">fertig</span></div></div>')
+def tippen_v4(u):
+    tape = "".join(f'<div class="r sp" style="padding:7px 0"><span>{t}</span><span class="n">{eur(v, False)}</span></div>' for t, v in [("Bäckerei", 4.60), ("Kaffee", 3.20), ("Zeitung", 2.90)])
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}<span class="h" style="font-size:17px">Mehrere Beträge</span><span class="s" style="font-size:14px">heute</span></div>'
+         f'<div class="pnl" style="margin:22px 20px 0;padding:14px 18px">{tape}'
+         '<div class="r sp" style="padding:7px 0;color:var(--ac)"><span>+ nächster Betrag</span><span class="n">_</span></div>'
+         f'<div class="r sp" style="border-top:1px solid var(--line);margin-top:6px;padding-top:12px"><span class="s">Zusammen</span><span class="big" style="font-size:40px">{eur(10.70)}</span></div></div>'
+         '<div class="pd" style="margin-top:18px"><div class="lab">Topf</div></div>'
+         f'<div style="margin-top:10px">{pots_row(1)}</div>'
+         f'<div style="position:absolute;left:0;right:0;bottom:30px"><div class="pd" style="padding-bottom:12px"><span class="btn">{eur(10.70)} in Lebensmittel</span></div>{keypad(46)}</div>')
     return screen(u, i)
 
-def tippen_topfzuerst(u):
-    rows = ""
-    for n, t in enumerate(TOEPFE):
-        r = t[1] - t[2]
-        sel = n == 1
-        rows += (f'<div class="r" style="gap:12px;padding:12px 14px;border-bottom:1px var(--sep) var(--hair);{"background:var(--ac);color:var(--onac);" if sel else ""}">'
-                 f'<span style="flex:1;font-size:17px;font-weight:600">{t[0]}</span><span class="n" style="font-size:14px">{eur(r)} frei</span></div>')
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("x", 24)}<span class="h" style="font-size:18px">Wohin geht es?</span><span style="width:24px"></span></div>'
-         f'<div class="bx" style="margin:16px 16px 0;overflow:hidden">{rows}</div>'
-         '<div class="pd" style="margin-top:16px"><div class="r sp"><span class="l">Ausgehen · Betrag</span><span class="s" style="font-size:12.5px">heute</span></div>'
-         f'<div class="r sp" style="margin-top:6px;align-items:flex-end"><span class="n" style="font-size:52px;font-weight:700;line-height:1">6,40 €</span>'
-         f'<span class="s" style="font-size:12.5px;text-align:right">Topf danach<br><b class="n" style="color:var(--ink)">{eur(TOPF_REST["Ausgehen"] - 6.40)}</b></span></div></div>'
-         f'<div style="position:absolute;left:0;right:0;bottom:0"><div class="pd" style="padding-bottom:10px"><span class="ac r" style="height:50px;justify-content:center;font-weight:700;border-radius:var(--radius)">In „Ausgehen“ buchen</span></div>'
-         f'{keypad(52)}<div style="height:22px"></div></div>')
+def tippen_v5(u):
+    sug = "".join(f'<div class="r hr" style="padding:12px 0;gap:10px"><span style="flex:1">{t}<br><span class="m" style="font-size:13px">{s}</span></span>{ic("chev", 16)}</div>'
+                  for t, s in [("Café Ufer", "Ausgehen · zuletzt 18,75 €"), ("Bäckerei Kranz", "Lebensmittel · meist 4,60 €")])
+    kb = "".join('<div class="r" style="gap:5px;justify-content:center;margin-top:9px">' + "".join(
+        f'<span class="r" style="width:31px;height:40px;justify-content:center;background:var(--bg);border-radius:7px;font-size:16px">{k}</span>' for k in row) + '</div>'
+        for row in ["qwertzuiop", "asdfghjkl", "yxcvbnm"])
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}<span class="s" style="font-size:14px">Mo., 14.12.</span></div>'
+         '<div class="pd" style="margin-top:26px"><div class="lab">Schreib es, wie du es sagst</div>'
+         '<div style="margin-top:10px;font:var(--wbig) 34px/1.2 var(--font-head);letter-spacing:-.03em">6,40 Café U<span style="display:inline-block;width:2px;height:30px;background:var(--ac);vertical-align:-4px"></span></div>'
+         '<div class="r" style="gap:6px;margin-top:16px;flex-wrap:wrap"><span class="pill"><span class="m">Betrag</span> 6,40 €</span><span class="pill"><span class="m">Topf</span> Ausgehen</span><span class="pill"><span class="m">Tag</span> heute</span></div>'
+         f'<div style="margin-top:18px">{sug}</div></div>'
+         '<div style="position:absolute;left:0;right:0;bottom:0;height:282px;background:var(--surf);padding-top:10px">'
+         '<div class="pd"><span class="btn" style="height:46px">Speichern</span></div>' + kb + '</div>')
     return screen(u, i)
 
 
-# =================================================================== Bildschirm 3: Bon gelesen
+# =================================================================== 3 Bon gelesen
 def bonpaper(w=150, fs=10.5, mark=True):
-    lines = ""
-    for t, v, c in BON:
-        lines += f'<div class="r sp"><span>{t}</span><span>{eur(v, False)}</span></div>'
-    hl = "outline:2px solid var(--ac);outline-offset:2px;" if mark else ""
-    return (f'<div style="width:{w}px;background:var(--card);border:1px solid var(--hair);padding:12px 10px 16px;font:{fs}px/1.5 var(--font-num);'
-            'clip-path:polygon(0 0,100% 0,100% 100%,92% 98.5%,84% 100%,76% 98.5%,68% 100%,60% 98.5%,52% 100%,44% 98.5%,36% 100%,28% 98.5%,20% 100%,12% 98.5%,4% 100%,0 98.5%)">'
-            f'<div style="text-align:center;font-weight:700;font-size:{fs + 2}px;{hl}">MARKT AM ECK</div><div style="text-align:center">Eckstr. 4 · Kasse 2</div>'
-            f'<div style="border-top:1px dashed var(--sub);margin:6px 0"></div>{lines}<div style="border-top:1px dashed var(--sub);margin:6px 0"></div>'
-            f'<div class="r sp" style="font-weight:700;font-size:{fs + 2}px;{hl}"><span>SUMME</span><span>{eur(BONSUM, False)}</span></div>'
-            f'<div style="margin-top:6px">14.12.2026 18:42</div><div>EC-Karte</div></div>')
+    lines = "".join(f'<div class="r sp"><span>{t}</span><span>{eur(v, False)}</span></div>' for t, v, c in BON)
+    hl = "background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:3px;" if mark else ""
+    return (f'<div style="width:{w}px;background:#fff;padding:12px 10px 14px;font:{fs}px/1.5 ui-monospace,Menlo,monospace;color:#333;border-radius:4px;'
+            'box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);transform:rotate(-1.2deg)">'
+            f'<div style="text-align:center;font-weight:700;font-size:{fs + 1.5}px;{hl}">MARKT AM ECK</div><div style="text-align:center">Eckstr. 4 · Kasse 2</div>'
+            f'<div style="border-top:1px dashed #999;margin:6px 0"></div>{lines}<div style="border-top:1px dashed #999;margin:6px 0"></div>'
+            f'<div class="r sp" style="font-weight:700;font-size:{fs + 1.5}px;{hl}"><span>SUMME</span><span>{eur(BONSUM, False)}</span></div>'
+            f'<div style="margin-top:6px">14.12.2026 18:42</div></div>')
+
+def bonstrip(W=350):
+    l = sum(v for _, v, c in BON if c == "L")
+    h = BONSUM - l
+    wl = l / BONSUM * W
+    return (f'<svg width="{W}" height="8"><rect x="0" y="0" width="{wl - 2:.0f}" height="8" rx="4" fill="var(--ink)"/>'
+            f'<rect x="{wl + 2:.0f}" y="0" width="{W - wl - 2:.0f}" height="8" rx="4" fill="var(--ac)"/></svg>'
+            f'<div class="r" style="gap:16px;font-size:13px;margin-top:8px"><span class="r" style="gap:6px"><span class="dot" style="background:var(--ink)"></span>Lebensmittel <span class="n">{eur(l)}</span></span>'
+            f'<span class="r" style="gap:6px"><span class="dot" style="background:var(--ac)"></span>Haushalt <span class="n">{eur(h)}</span></span></div>')
 
 def bon_mf(u):
-    i = (sb() + f'<div class="r sp pd" style="padding-top:6px">{ic("left", 24)}<b style="font-size:17px">Umsatz</b>{ic("dots", 24, 3)}</div>'
+    i = (sb() + f'<div class="r sp" style="padding:6px 16px">{ic("left", 24)}<b style="font-size:17px">Umsatz</b>{ic("dots", 24, 3)}</div>'
          '<div style="text-align:center;margin-top:18px"><span class="o" style="width:64px;height:64px;font-size:24px;margin:0 auto">M</span>'
-         '<div style="font-size:19px;font-weight:700;margin-top:10px">Markt am Eck</div>'
-         f'<div class="n" style="font-size:34px;font-weight:700;margin-top:4px">{eur(-BONSUM, sign=True)}</div><div class="t">Mo., 14.12.2026 · Girokonto</div></div>'
-         '<div class="k" style="margin-top:20px">'
+         f'<div style="font-size:19px;font-weight:700;margin-top:10px">Markt am Eck</div><div style="font-size:34px;font-weight:700;margin-top:4px">{eur(-BONSUM, sign=True)}</div>'
+         '<div class="t">Mo., 14.12.2026 · Girokonto</div></div><div class="k" style="margin-top:20px">'
          + "".join(f'<div class="r sp" style="padding:11px 0;border-bottom:1px solid var(--hair)"><span class="t">{a}</span><span>{b}</span></div>'
-                   for a, b in [("Kategorie", "Lebensmittel ›"), ("Buchungstext", "KARTENZAHLUNG MARKT AM ECK"), ("Konto", "Girokonto"), ("Notiz", "Hinzufügen")])
-         + '</div><div class="k"><div class="r" style="gap:12px">' + logo(ic("doc", 18)) + '<div style="flex:1"><b>Als Vertrag markieren</b><div class="t">Wiederkehrende Zahlung?</div></div>' + ic("chev", 18) + '</div></div>'
-         '<div class="k"><div class="r" style="gap:12px">' + logo(ic("share", 18)) + '<div style="flex:1"><b>Beleg hinzufügen</b><div class="t">Foto anhängen</div></div>' + ic("chev", 18) + '</div></div>'
-         + tab_mf())
-    return screen(u, i, MFCSS)
+                   for a, b in [("Kategorie", "Lebensmittel ›"), ("Buchungstext", "KARTENZAHLUNG MARKT…"), ("Konto", "Girokonto"), ("Notiz", "Hinzufügen")])
+         + '</div><div class="k r" style="gap:12px">' + logo(ic("doc", 18)) + '<div style="flex:1"><b>Als Vertrag markieren</b><div class="t">Wiederkehrende Zahlung?</div></div></div>'
+         '<div class="k r" style="gap:12px">' + logo(ic("share", 18)) + '<div style="flex:1"><b>Beleg hinzufügen</b><div class="t">Foto anhängen</div></div></div>' + tab_mf("home"))
+    return mfscreen(u, i)
 
-def bon_p1(u):
-    L = sum(b[1] for b in BON if b[2] == "L")
-    H = sum(b[1] for b in BON if b[2] == "H")
-    seg = ""
-    for t, v, c in BON:
-        seg += f'<span style="flex:{v};height:100%;background:{"var(--ac)" if c == "L" else "var(--ac2)"};border-right:2px solid var(--bg)"></span>'
-    def fld(lab, val, ok=True, big=False):
-        tag = ('<span class="l" style="color:var(--ok)">✓ sicher</span>' if ok else
-               '<span class="l" style="color:var(--bg);background:var(--warn);padding:2px 5px">bitte prüfen</span>')
-        return (f'<div style="padding:8px 0;border-bottom:1px var(--sep) var(--hair)"><div class="r sp"><span class="l">{lab}</span>{tag}</div>'
-                f'<div class="{"n" if big else ""}" style="font-size:{24 if big else 16}px;font-weight:{700 if big else 600};margin-top:2px">{val}</div></div>')
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("x", 24)}<span class="h" style="font-size:20px">Bon gelesen</span><span class="s" style="font-size:12.5px">Foto 1/1</span></div>'
-         '<div class="pd s" style="font-size:12.5px;margin-top:6px">Schätzung der KI – gebucht wird erst mit „Stimmt“.</div>'
-         f'<div class="r pd" style="gap:14px;margin-top:14px;align-items:flex-start">{bonpaper(150, 10)}<div style="flex:1">'
-         + fld("Summe", eur(BONSUM), True, True) + fld("Geschäft", "Markt am Eck") + fld("Datum", "Mo., 14.12. · 18:42")
-         + fld("Topf", "Lebensmittel", False) + '</div></div>'
-         '<div class="pd" style="margin-top:16px"><div class="r sp"><span class="l">Bon-Streifen · 6 Posten</span><span class="s" style="font-size:11.5px">Breite = Betrag</span></div>'
-         f'<div class="r" style="height:26px;margin-top:6px">{seg}</div>'
-         f'<div class="r" style="gap:16px;font-size:13px;margin-top:6px"><span class="r" style="gap:5px"><b style="width:10px;height:10px;background:var(--ac)"></b>Lebensmittel <span class="n">{eur(L)}</span></span>'
-         f'<span class="r" style="gap:5px"><b style="width:10px;height:10px;background:var(--ac2)"></b>Haushalt <span class="n">{eur(H)}</span></span></div>'
-         '<div class="bx r" style="margin-top:12px;padding:10px 12px;gap:10px;background:var(--tint)"><span style="flex:1;font-size:13.5px">Spülmittel passt eher zu <b>Haushalt</b>. Aufteilen?</span>'
-         '<span style="font-weight:700;font-size:14px;border-bottom:2px solid var(--ink)">Aufteilen</span></div>'
-         f'<div class="r sp" style="margin-top:14px;padding-top:10px;border-top:var(--rule) solid var(--line)"><span>Danach pro Tag noch</span><b class="big" style="font-size:26px">{eur(PROTAG)}</b></div></div>'
-         '<div class="pd" style="position:absolute;left:0;right:0;bottom:34px"><div class="s" style="font-size:12px;margin-bottom:8px">Das Foto bleibt nur auf diesem iPhone.</div>'
-         f'<div class="r" style="gap:8px"><span class="bx r" style="width:120px;height:54px;justify-content:center;font-weight:600">Ändern</span>'
-         f'<span class="ac r" style="flex:1;height:54px;justify-content:center;gap:8px;font-weight:700;font-size:17px;border-radius:var(--radius)">{ic("check", 22, 2.4)}Stimmt</span></div></div>')
+def chk(ok):
+    return (f'<span class="r" style="gap:5px;font-size:12.5px;color:var(--sub)"><span class="dot" style="background:{"var(--bar)" if ok else "var(--over)"}"></span>'
+            f'{"gut lesbar" if ok else "bitte prüfen"}</span>')
+
+def bon_v2(u):
+    f = lambda k, v, ok, big=False: (f'<div class="hr" style="padding:11px 0"><div class="r sp"><span class="lab">{k}</span>{chk(ok)}</div>'
+                                     f'<div style="margin-top:3px;{"font:var(--wbig) 44px/1.05 var(--font-num);letter-spacing:-.04em" if big else "font-size:17px"}">{v}</div></div>')
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}<span class="h" style="font-size:17px">Bon gelesen</span><span style="width:36px"></span></div>'
+         '<div class="r pd" style="margin-top:18px;gap:16px;align-items:flex-start">'
+         f'<div style="flex:none">{bonpaper(132, 9.5)}</div><div style="flex:1;margin-top:-10px">'
+         + f("Summe", eur(BONSUM), True, True) + f("Geschäft", "Markt am Eck", True) + f("Datum", "Mo., 14.12.", True) + f("Topf", "Lebensmittel ▾", False)
+         + '</div></div>'
+         f'<div class="pd" style="margin-top:22px"><div class="lab" style="margin-bottom:10px">6 Posten, zwei Töpfe</div>{bonstrip()}'
+         '<div class="r" style="gap:10px;margin-top:14px;font-size:14px;line-height:1.35"><span style="width:3px;align-self:stretch;background:var(--ac);border-radius:2px"></span>'
+         '<span>Spülmittel passt eher zu Haushalt. <u>Aufteilen</u></span></div>'
+         f'<div class="r sp" style="margin-top:18px;padding-top:12px;border-top:1px solid var(--hair)"><span class="s">Danach pro Tag noch</span><span class="n" style="font-size:20px">{eur((REST - BONSUM) / RESTTAGE)}</span></div></div>'
+         f'<div class="pd" style="position:absolute;left:0;right:0;bottom:30px"><div class="m" style="font-size:12.5px;margin-bottom:12px">Schätzung der KI – gebucht wird erst mit „Stimmt“. Das Foto bleibt auf diesem iPhone.</div>'
+         f'<div class="r" style="gap:10px"><span class="gh" style="width:120px">Ändern</span><span class="btn" style="flex:1">{ic("check", 20)}Stimmt</span></div></div>')
     return screen(u, i)
 
-def bon_posten(u):
-    rows = ""
-    for t, v, c in BON:
-        rows += (f'<div class="r hr" style="padding:10px 0;gap:10px"><span class="bx r" style="width:22px;height:22px;justify-content:center;{"background:var(--ac);color:var(--onac)" if c == "L" else ""}">'
-                 f'{ic("check", 14, 2.6) if c == "L" else ""}</span><span style="flex:1">{t}</span>'
-                 f'<span class="s" style="font-size:12px">{"Lebensmittel" if c == "L" else "Haushalt"}</span><span class="n" style="width:56px;text-align:right">{eur(v, False)}</span></div>')
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("left", 24)}<span class="h" style="font-size:18px">Posten prüfen</span><span style="width:24px"></span></div>'
-         '<div class="pd" style="margin-top:14px"><div class="r sp" style="align-items:flex-end"><div><div style="font-weight:700;font-size:18px">Markt am Eck</div>'
-         '<div class="s" style="font-size:13px">14.12. · 18:42 · 6 Posten gelesen</div></div>'
-         f'<span class="n" style="font-size:30px;font-weight:700">{eur(BONSUM)}</span></div>'
-         '<div class="l" style="margin-top:6px;color:var(--warn)">KI-Schätzung · bitte prüfen</div>'
-         f'<div style="margin-top:12px;border-top:var(--rule) solid var(--line)">{rows}</div>'
-         '<div class="r sp" style="padding:12px 0;font-weight:700"><span>Summe stimmt mit Bon überein</span>' + ic("check", 20, 2.4) + '</div></div>'
-         '<div class="pd" style="position:absolute;left:0;right:0;bottom:34px"><span class="ac r" style="height:54px;justify-content:center;font-weight:700;border-radius:var(--radius)">2 Buchungen anlegen</span></div>')
+def bon_v3(u):
+    rows = "".join(f'<div class="r hr" style="padding:10px 0;gap:12px"><span class="r" style="width:20px;height:20px;border-radius:6px;justify-content:center;'
+                   f'{"background:var(--ink);color:var(--bg)" if c == "L" else "border:1px solid var(--line)"}">{ic("check", 14, 2) if c == "L" else ""}</span>'
+                   f'<span style="flex:1">{t}</span><span class="m" style="font-size:12.5px">{"Lebensmittel" if c == "L" else "Haushalt"}</span><span class="n" style="width:56px;text-align:right">{eur(v, False)}</span></div>' for t, v, c in BON)
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}<span class="h" style="font-size:17px">Markt am Eck</span><span class="s" style="font-size:14px">14.12.</span></div>'
+         f'<div class="pd" style="margin-top:18px"><div class="r sp" style="align-items:flex-end"><span class="big" style="font-size:52px">{eur(BONSUM)}</span>{chk(True)}</div>'
+         f'<div class="lab" style="margin-top:20px">Posten – abgehakt = Lebensmittel</div>{rows}</div>'
+         f'<div class="pd" style="position:absolute;left:0;right:0;bottom:30px"><div class="m" style="font-size:12.5px;margin-bottom:12px">Wird als zwei Buchungen gespeichert: {eur(11.85)} + {eur(1.95)}.</div>'
+         '<span class="btn">Stimmt, buchen</span></div>')
     return screen(u, i)
 
-def bon_foto(u):
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("x", 24)}<span class="s" style="font-size:13px">Bon gelesen</span><span style="width:24px"></span></div>'
-         '<div style="margin:10px 16px 0;height:380px;background:var(--ink);display:flex;justify-content:center;align-items:center;position:relative">'
-         f'<div style="transform:rotate(-2deg)">{bonpaper(190, 11)}</div>'
-         '<span class="n ac" style="position:absolute;left:52px;top:52px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px">1</span>'
-         '<span class="n ac" style="position:absolute;left:52px;top:248px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px">2</span>'
-         '<span class="n ac" style="position:absolute;left:52px;top:286px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px">3</span></div>'
-         '<div class="pd" style="margin-top:12px">'
-         + "".join(f'<div class="r hr" style="padding:9px 0;gap:10px"><span class="n bx r" style="width:22px;height:22px;justify-content:center;font-size:12px">{k}</span>'
-                   f'<span class="l" style="width:70px">{a}</span><span style="flex:1;font-weight:600">{b}</span>{ic("pen", 16)}</div>'
-                   for k, a, b in [(1, "Geschäft", "Markt am Eck"), (2, "Summe", eur(BONSUM)), (3, "Datum", "14.12.2026")])
-         + '<div class="r hr" style="padding:9px 0;gap:10px"><span style="width:22px"></span><span class="l" style="width:70px">Topf</span><span style="flex:1;font-weight:600">Lebensmittel</span><span class="l" style="color:var(--warn)">geraten</span></div></div>'
-         '<div class="r pd" style="position:absolute;left:0;right:0;bottom:34px;gap:8px"><span class="bx r" style="flex:1;height:52px;justify-content:center">Neues Foto</span>'
-         '<span class="ac r" style="flex:2;height:52px;justify-content:center;font-weight:700;border-radius:var(--radius)">Stimmt, buchen</span></div>')
+def bon_v4(u):
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}<span class="h" style="font-size:17px">Bon gelesen</span><span style="width:36px"></span></div>'
+         '<div class="pnl r" style="margin:16px 20px 0;height:270px;justify-content:center;position:relative">' + bonpaper(170, 10)
+         + '<span class="r" style="position:absolute;left:66px;top:30px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);justify-content:center;font-size:12px">1</span>'
+         '<span class="r" style="position:absolute;left:66px;bottom:52px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);justify-content:center;font-size:12px">2</span></div>'
+         '<div class="pd" style="margin-top:14px">'
+         + "".join(f'<div class="r hr" style="padding:11px 0;gap:12px"><span class="n m" style="width:16px">{n}</span><span class="lab" style="width:76px">{k}</span><span style="flex:1">{v}</span>{chk(ok)}</div>'
+                   for n, k, v, ok in [("1", "Geschäft", "Markt am Eck", True), ("2", "Summe", eur(BONSUM), True), ("", "Topf", "Lebensmittel", False)])
+         + '</div><div class="pd" style="position:absolute;left:0;right:0;bottom:30px"><div class="r" style="gap:10px"><span class="gh" style="flex:1">Ändern</span><span class="btn" style="flex:2">Stimmt</span></div></div>')
     return screen(u, i)
 
-def bon_frage(u):
-    steps = "".join(f'<span style="flex:1;height:4px;background:{"var(--ink)" if n < 2 else "var(--hair)"}"></span>' for n in range(3))
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("x", 24)}<span class="s" style="font-size:13px">2 von 3</span><span style="width:24px"></span></div>'
-         f'<div class="r pd" style="gap:4px;margin-top:10px">{steps}</div>'
-         '<div class="pd" style="margin-top:20px"><div class="r" style="gap:12px;align-items:flex-start">'
-         + f'<div style="transform:scale(.8);transform-origin:top left;width:120px;height:250px">{bonpaper(150, 10)}</div>'
-         + '<div style="flex:1"><div class="l">Gelesen</div><div class="n" style="font-size:34px;font-weight:700">' + eur(BONSUM) + '</div>'
-         '<div style="font-size:15px">Markt am Eck · heute 18:42</div><div class="l" style="margin-top:10px;color:var(--ok)">✓ Summe bestätigt</div></div></div>'
-         '<div class="h" style="font-size:28px;margin-top:6px">Ist das ein Lebensmittel-Einkauf?</div>'
-         '<div class="s" style="font-size:14px;margin-top:6px">5 von 6 Posten sind Lebensmittel. Spülmittel (1,95 €) könnte Haushalt sein.</div></div>'
-         '<div class="pd" style="position:absolute;left:0;right:0;bottom:34px">'
-         '<span class="ac r" style="height:54px;justify-content:center;font-weight:700;border-radius:var(--radius)">Ja, Lebensmittel</span>'
-         '<div class="r" style="gap:8px;margin-top:8px"><span class="bx r" style="flex:1;height:50px;justify-content:center">Aufteilen</span>'
-         '<span class="bx r" style="flex:1;height:50px;justify-content:center">Anderer Topf</span></div></div>')
+def bon_v5(u):
+    i = (sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("x", 36)}<span class="m" style="font-size:14px">1 von 2</span><span style="width:36px"></span></div>'
+         '<div class="r pd" style="margin-top:10px;gap:4px"><span style="flex:1;height:3px;border-radius:2px;background:var(--ink)"></span><span style="flex:1;height:3px;border-radius:2px;background:var(--hair)"></span></div>'
+         '<div class="pd" style="margin-top:40px"><div class="h" style="font-size:26px;line-height:1.25">Bei Markt am Eck<br>bezahlt?</div>'
+         f'<div class="big" style="font-size:80px;margin-top:22px">13,80 €</div><div class="m" style="margin-top:10px">Mo., 14.12. · 18:42 · laut Bon gut lesbar</div></div>'
+         '<div class="pd" style="margin-top:34px">' + bonpaper(120, 8.5, False) + '</div>'
+         '<div class="pd" style="position:absolute;left:0;right:0;bottom:30px"><div class="r" style="gap:10px"><span class="gh" style="flex:1">Nein, ändern</span><span class="btn" style="flex:1">Ja, stimmt</span></div></div>')
     return screen(u, i)
 
 
-# =================================================================== Bildschirm 4: Buchungen
+# =================================================================== 4 Buchungen
 def buch_mf(u):
-    out = ""
-    for d in (14, 13, 12, 11):
-        out += f'<div class="t" style="padding:12px 16px 4px;font-weight:600">{wtag(d)}., {d}. Dezember</div><div class="k" style="padding:4px 16px">'
-        for b in [x for x in BUCH if x[0] == d]:
-            out += (f'<div class="r" style="gap:12px;padding:9px 0">{logo(b[1][0])}<div style="flex:1"><div>{b[1]}</div><div class="t">{b[2]}</div></div>'
-                    f'<span class="n">{eur(-b[3], sign=True)}</span></div>')
-        out += '</div>'
-    chips = "".join(f'<span style="padding:6px 12px;border-radius:20px;background:{"var(--ac);color:var(--onac)" if n == 0 else "var(--card)"};font-size:13px">{t}</span>'
+    chips = "".join(f'<span style="padding:6px 12px;border-radius:16px;background:{"var(--ac);color:#fff" if n == 0 else "var(--surf)"};font-size:13px">{t}</span>'
                     for n, t in enumerate(["Alle", "Ausgaben", "Einnahmen", "Kategorie"]))
-    i = (sb() + '<div class="pd" style="padding-top:6px"><span style="font-size:30px;font-weight:700">Umsätze</span>'
-         f'<div class="r" style="gap:8px;margin-top:10px;background:var(--card);border-radius:calc(var(--radius) + 10px);padding:9px 12px;color:var(--sub)">{ic("search", 18)}Suchen</div>'
-         f'<div class="r" style="gap:6px;margin-top:10px">{chips}</div></div><div style="margin-top:4px">{out}</div>' + tab_mf("home"))
-    return screen(u, i, MFCSS)
+    days = ""
+    for d in (14, 13, 12):
+        rows = "".join(f'<div class="r" style="gap:10px;padding:8px 0">{logo(b[1][0])}<div style="flex:1"><div style="font-size:14px">{b[1]}</div><div class="t">{b[2]}</div></div>'
+                       f'<span style="font-size:14px">{eur(-b[3], sign=True)}</span></div>' for b in BUCH if b[0] == d)
+        days += f'<div class="t" style="margin:6px 16px 6px">{wtag(d)}., {d}.12.2026</div><div class="k" style="padding-top:4px;padding-bottom:4px">{rows}</div>'
+    i = (sb() + '<div style="padding:6px 16px"><span style="font-size:30px;font-weight:700">Umsätze</span></div>'
+         f'<div class="r" style="margin:6px 16px;gap:8px;background:var(--surf);border-radius:10px;padding:9px 10px;color:var(--sub)">{ic("search", 18)}Suchen</div>'
+         f'<div class="r" style="gap:6px;margin:8px 16px 10px">{chips}</div>{days}' + tab_mf("home"))
+    return mfscreen(u, i)
 
-def buch_p1(u):
-    out = ""
-    for d in (14, 13, 12, 11, 10):
-        items = [x for x in BUCH if x[0] == d]
-        sm = sum(x[3] for x in items)
-        rows = ""
-        for b in items:
-            src = '<span class="l bx q">Bon</span>' if b[4] == "Bon" else '<span class="l" style="font-size:9px">getippt</span>'
-            rows += (f'<div class="r e"><div style="flex:1"><b>{b[1]}</b><div class="r m"><span class="s">{b[2]}</span>{src}</div></div>'
-                     f'<span class="n">{eur(-b[3], sign=True)}</span></div>')
-        p = min(sm / PLAN, 1.6) / 1.6 * 100
-        out += (f'<div class="r y"><div style="width:42px"><div class="big" style="font-size:28px;font-weight:800">{d}</div><div class="l">{wtag(d)}</div></div>'
-                f'<div style="flex:1">{rows}<div class="r" style="gap:8px;margin-top:4px"><span class="u"><i class="{"w" if sm > PLAN else ""}" style="width:{p:.0f}%"></i><b></b></span>'
-                f'<span class="n s" style="font-size:12px;width:120px;text-align:right">Tag {eur(sm)}</span></div></div></div>')
-    filt = "".join(f'<span style="{"box-shadow:inset 0 -2px 0 var(--ink);font-weight:700" if n == 0 else "color:var(--sub)"};padding-bottom:5px">{t}</span>'
-                   for n, t in enumerate(["Alle", "Bon", "Getippt", "Topf ▾"]))
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp" style="align-items:flex-end"><span class="h" style="font-size:26px">Buchungen</span>'
-         f'<span class="n s" style="font-size:13px">Dezember · {eur(AUSG)}</span></div>'
-         f'<div class="r" style="gap:8px;margin-top:12px;border-bottom:var(--rule) solid var(--line);padding:8px 0;color:var(--sub)">{ic("search", 18)}Geschäft, Topf oder Betrag</div>'
-         f'<div class="r" style="gap:18px;margin-top:12px;font-size:14px">{filt}</div>'
-         f'<div style="margin-top:2px">{out}</div></div>' + tab("buch"))
-    return screen(u, i, ".§ .y{align-items:flex-start;gap:12px;padding:10px 0;border-bottom:var(--rule) var(--sep) var(--line)}"
-                  ".§ .e{gap:8px;padding:6px 0}.§ .e b{font-weight:600}.§ .m{gap:6px;font-size:12px}.§ .q{padding:0 4px;font-size:9px;color:var(--ink)}"
-                  ".§ .u{flex:1;height:6px;background:var(--tint);position:relative}.§ .u i{position:absolute;left:0;top:0;bottom:0;background:var(--ac)}"
-                  ".§ .u i.w{background:var(--warn)}.§ .u b{position:absolute;left:62.5%;top:-3px;bottom:-3px;border-left:1.5px solid var(--ink)}")
+def search_bar(t="Geschäft, Topf oder Betrag"):
+    return f'<div class="r pd" style="margin-top:14px"><div class="r" style="flex:1;gap:8px;height:42px;background:var(--surf);border-radius:12px;padding:0 12px;color:var(--mute)">{ic("search", 18)}{t}</div></div>'
 
-def buch_spalten(u):
-    rows = ""
-    run = REST
-    for n, b in enumerate(BUCH):
-        bg = "background:var(--tint);" if n % 2 == 0 else ""
-        rows += (f'<div class="r" style="padding:8px 6px;font-size:13.5px;{bg}"><span class="n" style="width:40px">{b[0]}.</span>'
-                 f'<span style="flex:1;overflow:hidden;white-space:nowrap">{b[1]}</span><span class="s" style="width:84px;font-size:12px">{b[2]}</span>'
-                 f'<span class="n" style="width:58px;text-align:right">{eur(b[3], False)}</span></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:24px">Buchungen</span>' + ic("search", 22) + '</div>'
-         '<div class="r" style="gap:6px;margin-top:10px">' + "".join(f'<span class="bx" style="padding:4px 9px;font-size:12.5px">{t}</span>' for t in ["Dezember ▾", "alle Töpfe ▾", "Bon + getippt"]) + '</div>'
-         '<div class="r l" style="margin-top:14px;padding:6px;border-top:var(--rule) solid var(--line);border-bottom:var(--rule) solid var(--line)">'
-         '<span style="width:40px">Tag</span><span style="flex:1">Wofür</span><span style="width:84px">Topf</span><span style="width:58px;text-align:right">€</span></div>'
-         f'{rows}<div class="r" style="padding:10px 6px;border-top:var(--rule) solid var(--line);font-weight:700"><span style="flex:1">Summe 1.–14.12.</span><span class="n">{eur(AUSG)}</span></div>'
-         '<div class="r" style="padding:4px 6px;font-size:13px"><span class="s" style="flex:1">davon per Bon</span><span class="n">' + eur(sum(b[3] for b in BUCH if b[4] == "Bon")) + '</span></div></div>' + tab("buch"))
+def daybar(d, W=350):
+    v = TAG_AUSG[d - 1]
+    s = 160
+    w = min(v / (PLAN * 2) * W, W)
+    px = W / 2
+    return (f'<svg width="{W}" height="10"><rect x="0" y="3" width="{W}" height="4" rx="2" fill="var(--surf)"/>'
+            f'<rect x="0" y="3" width="{w:.0f}" height="4" rx="2" fill="{"var(--over)" if v > PLAN else "var(--bar)"}"/>'
+            f'<line x1="{px}" x2="{px}" y1="0" y2="10" stroke="var(--ink)" stroke-width="1"/></svg>')
+
+def buch_v2(u):
+    days = ""
+    for d in (14, 13, 12, 11):
+        rows = "".join(f'<div class="r" style="padding:7px 0;gap:10px"><span style="flex:1">{b[1]}<span class="m" style="font-size:13px"> · {b[2]}</span></span>'
+                       f'{"<span class=m style=font-size:12px>Bon</span>" if b[4] == "Bon" else ""}<span class="n" style="width:72px;text-align:right">{eur(-b[3], sign=True)}</span></div>'
+                       for b in BUCH if b[0] == d)
+        v = TAG_AUSG[d - 1]
+        days += (f'<div style="padding:14px 0 10px;border-bottom:1px solid var(--hair)"><div class="r sp" style="margin-bottom:4px"><span class="h" style="font-size:15px">{"Heute" if d == HEUTE else wtag(d) + "., " + str(d) + ". Dez."}</span>'
+                 f'<span class="n {"" if v > PLAN else "s"}" style="font-size:14px;{"color:var(--over)" if v > PLAN else ""}">{eur(v)}</span></div>{rows}<div style="margin-top:6px">{daybar(d)}</div></div>')
+    i = (sb() + head("Buchungen", f'<span class="n s" style="font-size:14px;padding-top:10px">{eur(AUSG)}</span>') + search_bar()
+         + '<div class="r pd" style="gap:6px;margin-top:12px"><span class="pill on">Alle</span><span class="pill">Bon</span><span class="pill">Getippt</span><span class="pill">Topf ▾</span></div>'
+         f'<div class="pd" style="margin-top:4px">{days}</div><div class="pd m" style="font-size:12px;margin-top:8px">Strich = Tagesplan {eur(PLAN)}</div>' + tab("buch"))
     return screen(u, i)
 
-def buch_topf(u):
-    out = ""
-    for name in ["Lebensmittel", "Haushalt", "Drogerie", "Ausgehen", "ohne Topf"]:
-        items = [b for b in BUCH if b[2] == name]
-        s = sum(b[3] for b in items)
-        out += (f'<div class="r sp" style="margin-top:16px;padding-bottom:5px;border-bottom:var(--rule) solid var(--line)"><span class="h" style="font-size:17px">{name}</span>'
-                f'<span class="n" style="font-weight:700">{eur(s)}</span></div>')
-        for b in items[:3]:
-            out += (f'<div class="r hr" style="padding:7px 0;font-size:14px"><span class="n s" style="width:38px">{b[0]}.</span><span style="flex:1">{b[1]}</span>'
-                    f'<span class="n">{eur(b[3], False)}</span></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:24px">Buchungen</span>' + ic("search", 22) + '</div>'
-         '<div class="r" style="margin-top:12px;border:var(--rule) solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px">'
-         '<span style="flex:1;text-align:center;padding:7px">nach Tag</span><span class="ac" style="flex:1;text-align:center;padding:7px;font-weight:700">nach Topf</span></div>'
-         f'{out}</div>' + tab("buch"))
+def buch_v3(u):
+    wk = ""
+    for d in range(8, 15):
+        v = TAG_AUSG[d - 1]
+        hh = max(min(v / PLAN * 22, 44), 2)
+        on = d == 13
+        wk += (f'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-radius:14px;{"background:var(--surf);" if on else ""}">'
+               f'<span class="m" style="font-size:12px">{wtag(d)}</span><span style="height:44px;display:flex;align-items:flex-end"><span style="width:8px;height:{hh:.0f}px;border-radius:4px;background:{"var(--over)" if v > PLAN else ("var(--ink)" if on else "var(--bar)")}"></span></span>'
+               f'<span class="n" style="font-size:15px;font-weight:{500 if on else 400}">{d}</span></div>')
+    rows = "".join(f'<div class="r hr" style="padding:13px 0;gap:10px"><span style="flex:1">{b[1]}<br><span class="m" style="font-size:13px">{b[2]} · {b[4]}</span></span>'
+                   f'<span class="n">{eur(-b[3], sign=True)}</span></div>' for b in BUCH if b[0] == 13)
+    i = (sb() + head("Buchungen", round_btn("search")) + f'<div class="r pd" style="margin-top:16px;gap:2px">{wk}</div>'
+         f'<div class="pd" style="margin-top:22px"><div class="r sp"><span class="h" style="font-size:20px">Sonntag, 13.</span><span class="big" style="font-size:28px">{eur(27.85)}</span></div>'
+         f'<div class="m" style="font-size:13px;margin-top:2px">unter Plan ({eur(PLAN)})</div>{rows}</div>'
+         f'<div class="pnl" style="margin:22px 20px 0;padding:14px 16px"><div class="r sp"><span class="s">Diese Woche</span><span class="n">{eur(sum(TAG_AUSG[7:14]))}</span></div>'
+         f'<div class="r sp" style="margin-top:6px"><span class="s">Plan für 7 Tage</span><span class="n m">{eur(PLAN * 7)}</span></div></div>' + tab("buch"))
     return screen(u, i)
 
-def buch_kalender(u):
-    cells = '<span></span>'
-    for d in range(1, TAGE + 1):
-        v = TAG_AUSG[d - 1] if d <= HEUTE else None
-        cl = "c" + (" k" if d == 11 else "") + (" z" if v is None else "") + (" w" if (v or 0) > PLAN else "")
-        cells += f'<span class="{cl}"><span class="n">{d}</span><em>{int(round(v)) if v else ""}</em></span>'
-    head = "".join(f'<span class="l" style="text-align:center">{w}</span>' for w in WT)
-    rows = ""
-    for b in [x for x in BUCH if x[0] == 11]:
-        rows += (f'<div class="r hr" style="padding:10px 0;gap:10px"><span style="flex:1"><b>{b[1]}</b><br><span class="s" style="font-size:12.5px">{b[2]} · {b[4]}</span></span>'
-                 f'<span class="n">{eur(-b[3], sign=True)}</span></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:24px">Dezember</span>' + ic("search", 22) + '</div>'
-         f'<div class="g7" style="gap:2px;margin-top:12px">{head}{cells}</div>'
-         f'<div class="r sp" style="margin-top:14px;padding-bottom:6px;border-bottom:var(--rule) solid var(--line)"><span class="h" style="font-size:17px">Fr., 11. Dezember</span>'
-         f'<span class="n" style="color:var(--warn);font-weight:700">{eur(142.45)}</span></div>{rows}'
-         f'<div class="s" style="font-size:12.5px;margin-top:8px">{eur(142.45 - PLAN)} über dem Tagesplan – Möbelhaus.</div></div>' + tab("buch"))
-    return screen(u, i, ".§ .c{height:40px;padding:2px;text-align:center}.§ .c .n{font-size:12.5px;display:block}.§ .c em{font:10px var(--font-num)}"
-                  ".§ .c.w em{color:var(--warn);font-weight:700}.§ .c.z{opacity:.4}.§ .c.k{background:var(--ink);color:var(--bg)}.§ .c.k em{color:var(--bg)}")
+def buch_v4(u):
+    out = ""
+    for t in ["Lebensmittel", "Drogerie", "Haushalt"]:
+        bs = [b for b in BUCH if b[2] == t][:3]
+        s = sum(b[3] for b in BUCH if b[2] == t)
+        out += (f'<div style="margin-top:18px"><div class="r sp"><span class="h" style="font-size:16px">{t}</span><span class="n s">{eur(s)}</span></div>'
+                + "".join(f'<div class="r hr" style="padding:10px 0;gap:10px"><span class="n m" style="width:34px;font-size:13px">{b[0]}.12.</span><span style="flex:1">{b[1]}</span><span class="n">{eur(-b[3], sign=True)}</span></div>' for b in bs) + '</div>')
+    i = (sb() + head("Buchungen", round_btn("search"), "nach Topf · Dezember")
+         + '<div class="r pd" style="gap:6px;margin-top:14px"><span class="pill">nach Tag</span><span class="pill on">nach Topf</span></div>'
+         f'<div class="pd">{out}</div>' + tab("buch"))
+    return screen(u, i)
+
+def buch_v5(u):
+    out = ""
+    for b in BUCH[:7]:
+        out += (f'<div class="r" style="gap:14px;align-items:stretch"><div style="width:44px;padding-top:12px" class="n m"><span style="font-size:13px">{b[0]}.12.</span></div>'
+                f'<div style="width:1px;background:var(--hair);position:relative"><span style="position:absolute;left:-3px;top:17px;width:7px;height:7px;border-radius:50%;background:{"var(--ink)" if b[4] == "Bon" else "var(--bg)"};border:1px solid var(--ink)"></span></div>'
+                f'<div class="r" style="flex:1;padding:10px 0;gap:10px"><span style="flex:1">{b[1]}<br><span class="m" style="font-size:13px">{b[2]}</span></span><span class="n">{eur(-b[3], sign=True)}</span></div></div>')
+    i = (sb() + head("Buchungen", round_btn("search")) + search_bar("Suchen")
+         + f'<div class="pd" style="margin-top:12px">{out}</div><div class="pd m" style="font-size:12px;margin-top:8px">● Bon  ○ getippt</div>' + tab("buch"))
+    return screen(u, i)
 
 
-# =================================================================== Bildschirm 5: Töpfe
+# =================================================================== 5 Töpfe
 def toepfe_mf(u):
-    # Ring nur hier (Marktführer-Nachzeichnung)
-    r = 52
-    c = 2 * 3.1416 * r
-    used = sum(t[2] for t in TOEPFE) / TOPFSUM
-    rows = ""
-    for t in TOEPFE:
-        p = t[2] / t[1] * 100
-        rows += (f'<div class="r" style="gap:12px;padding:10px 0">{logo(t[0][0])}<div style="flex:1"><div class="r sp"><span>{t[0]}</span>'
-                 f'<span class="t">{eur(t[2], False)} von {t[1]} €</span></div><div style="height:6px;border-radius:3px;background:var(--tint);margin-top:6px">'
-                 f'<div style="height:6px;width:{p:.0f}%;border-radius:3px;background:var(--ac)"></div></div></div></div>')
-    i = (sb() + '<div class="pd" style="padding-top:6px"><span style="font-size:30px;font-weight:700">Budgets</span></div>'
-         '<div class="k" style="margin-top:10px;display:flex;align-items:center;gap:18px">'
-         f'<svg width="124" height="124" viewBox="0 0 124 124" stroke-width="14"><circle cx="62" cy="62" r="{r}" style="color:var(--tint)"/>'
-         f'<circle cx="62" cy="62" r="{r}" style="color:var(--ac)" stroke-dasharray="{c * used:.0f} {c:.0f}" transform="rotate(-90 62 62)" stroke-linecap="round"/></svg>'
-         f'<div><div class="t">Noch verfügbar</div><div class="n" style="font-size:26px;font-weight:700">{eur(TOPFSUM - sum(t[2] for t in TOEPFE))}</div>'
-         f'<div class="t">von {eur(TOPFSUM)}</div></div></div>'
-         f'<div class="k">{rows}</div>'
-         '<div class="k r" style="gap:10px;color:var(--ac);font-weight:700">' + ic("plus", 20) + 'Budget anlegen</div>' + tab_mf("pie"))
-    return screen(u, i, MFCSS)
+    rows = "".join(f'<div style="padding:10px 0"><div class="r" style="gap:10px">{logo(t[0][0])}<span style="flex:1">{t[0]}</span><span class="t">{eur(t[2], False)} von {t[1]} €</span></div>'
+                   f'<div style="height:6px;border-radius:3px;background:var(--acsoft);margin:8px 0 0 46px"><div style="width:{t[2] / t[1] * 100:.0f}%;height:6px;border-radius:3px;background:var(--ac)"></div></div></div>' for t in TOEPFE)
+    i = (sb() + '<div style="padding:6px 16px"><span style="font-size:30px;font-weight:700">Budgets</span></div>'
+         '<div class="k" style="text-align:center"><svg width="150" height="150" viewBox="0 0 150 150" style="margin:0 auto"><circle cx="75" cy="75" r="62" stroke="var(--acsoft)" stroke-width="14"/>'
+         '<circle cx="75" cy="75" r="62" stroke="var(--ac)" stroke-width="14" stroke-dasharray="389" stroke-dashoffset="260" transform="rotate(-90 75 75)"/>'
+         f'<text x="75" y="72" text-anchor="middle" font-size="12" fill="var(--sub)">Noch verfügbar</text><text x="75" y="94" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">{eur(TOPFSUM - 508.85)}</text></svg></div>'
+         f'<div class="k">{rows}</div><div style="text-align:center;color:var(--ac);font-weight:600">+ Budget anlegen</div>' + tab_mf("pie"))
+    return mfscreen(u, i)
 
-def toepfe_p1(u):
+def toepfe_v2(u):
     jars = ""
     for t in TOEPFE:
         rest = t[1] - t[2]
-        f = rest / t[1]
-        jars += (f'<div class="j"><span class="jl"></span><span class="jn"></span><span class="jb"><i class="{"w" if f < .25 else ""}" style="height:{f * 100:.0f}%"></i>'
-                 f'<em class="n">{int(round(rest))} €</em></span><b>{t[0]}</b><span class="n s">von {t[1]} €</span></div>')
-    rows = ""
+        rr = rest / t[1]
+        jars += (f'<div style="flex:1;display:flex;flex-direction:column;align-items:center">{jar(56, 128, rr, TODAY_SHOULD, rr < .25)}'
+                 f'<span class="n" style="font-size:15px;margin-top:10px;{"color:var(--over)" if rr < .25 else ""}">{eur(rest, False)}</span>'
+                 f'<span style="font-size:12.5px;margin-top:1px">{t[0] if len(t[0]) < 10 else t[0][:7] + "."}</span><span class="m n" style="font-size:11.5px">von {t[1]}</span></div>')
+    tbl = "".join(f'<div class="r hr" style="padding:11px 0"><span style="flex:1">{t[0]}</span><span class="n s" style="width:90px;text-align:right">{eur((t[1] - t[2]) / RESTTAGE)}</span>'
+                  f'<span class="n" style="width:90px;text-align:right;{"color:var(--over)" if t[3] > t[1] else "color:var(--mute)"}">{eur(t[3], False)}</span></div>' for t in TOEPFE[:4])
+    i = (sb() + head("Töpfe", round_btn("plus"), f"{eur(TOPFSUM)} verteilt · {eur(TOPFSUM - sum(t[2] for t in TOEPFE))} noch drin")
+         + f'<div class="r pd" style="margin-top:26px;align-items:flex-start;gap:4px">{jars}</div>'
+         '<div class="pd m" style="font-size:12px;margin-top:12px">Füllung = was noch drin ist · ┄ so viel sollte heute noch drin sein</div>'
+         '<div class="pd" style="margin-top:18px"><div class="r hr" style="padding-bottom:6px"><span class="lab" style="flex:1">Topf</span><span class="lab" style="width:90px;text-align:right">je Tag noch</span>'
+         f'<span class="lab" style="width:90px;text-align:right">November</span></div>{tbl}</div>' + tab("topf"))
+    return screen(u, i)
+
+def toepfe_v3(u):
+    W = 350
+    out = ""
     for t in TOEPFE:
         rest = t[1] - t[2]
-        d = t[2] - t[3] * HEUTE / 30
-        rows += (f'<div class="r hr" style="padding:9px 0;gap:8px;font-size:14px"><span style="flex:1;font-weight:600">{t[0]}</span>'
-                 f'<span class="n s" style="width:96px;text-align:right;font-size:12.5px">{eur(rest / RESTTAGE)}/Tag</span>'
-                 f'<span class="n" style="width:94px;text-align:right;font-size:12.5px;color:{"var(--warn)" if t[2] > t[3] else "var(--sub)"}">Nov {eur(t[3], False)}</span></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp" style="align-items:flex-end"><span class="h" style="font-size:26px">Töpfe</span>'
-         f'<span class="s" style="font-size:13px">{eur(TOPFSUM, False)} € verteilt</span></div>'
-         f'<div class="s" style="font-size:13px;margin-top:4px">Füllstand = was noch im Topf ist · <b class="n" style="color:var(--ink)">{eur(FREI - TOPFSUM)}</b> noch frei</div>'
-         f'<div class="r" style="margin-top:20px;align-items:flex-end">{jars}</div>'
-         '<div class="r l" style="margin-top:22px;padding-bottom:6px;border-bottom:var(--rule) solid var(--line)"><span style="flex:1">Topf</span>'
-         '<span style="width:96px;text-align:right">noch je Tag</span><span style="width:94px;text-align:right">Vormonat</span></div>'
-         f'{rows}<div class="bx r" style="margin-top:14px;height:46px;justify-content:center;gap:8px;font-weight:600">{ic("plus", 18)}Topf anlegen</div></div>' + tab("toepfe"))
-    return screen(u, i, ".§ .j{flex:1;display:flex;flex-direction:column;align-items:center}.§ .jl{width:52px;height:10px;background:var(--ink);border-radius:calc(var(--radius) / 3)}"
-                  ".§ .jn{width:44px;height:7px;border:var(--rule) solid var(--line);border-top:0;border-bottom:0}"
-                  ".§ .jb{position:relative;width:64px;height:142px;border:var(--rule) solid var(--line);border-radius:calc(var(--radius) + 12px) calc(var(--radius) + 12px) var(--radius) var(--radius);overflow:hidden}"
-                  ".§ .jb i{position:absolute;left:0;right:0;bottom:0;background:var(--ac);border-top:2px solid var(--ink)}.§ .jb i.w{background:var(--warn)}"
-                  ".§ .jb em{position:absolute;left:5px;right:5px;top:44px;background:var(--bg);border:1px solid var(--line);text-align:center;font-size:13px;font-weight:700;padding:3px 0;font-style:normal}"
-                  ".§ .j b{font-size:11.5px;margin-top:7px}.§ .j .s{font-size:10.5px}")
+        p = t[2] / t[1]
+        over = p > (HEUTE / TAGE) + .25
+        out += (f'<div style="padding:14px 0;border-bottom:1px solid var(--hair)"><div class="r sp"><span style="font-weight:500">{t[0]}</span>'
+                f'<span><span class="n">{eur(rest)}</span> <span class="m" style="font-size:13px">von {t[1]} €</span></span></div>'
+                f'<svg width="{W}" height="14" style="margin-top:8px"><rect x="0" y="4" width="{W}" height="6" rx="3" fill="var(--surf)"/>'
+                f'<rect x="0" y="4" width="{max(p * W, 6):.0f}" height="6" rx="3" fill="{"var(--over)" if over else "var(--ink)"}"/>'
+                f'<line x1="{HEUTE / TAGE * W:.0f}" x2="{HEUTE / TAGE * W:.0f}" y1="0" y2="14" stroke="var(--ink)" stroke-width="1.2"/></svg></div>')
+    i = (sb() + head("Töpfe", round_btn("plus"), "Strich = heute, Tag 14 von 31") + f'<div class="pd" style="margin-top:12px">{out}</div>' + tab("topf"))
+    return screen(u, i)
 
-def toepfe_liste(u):
-    rows = ""
+def toepfe_v4(u):
+    t = TOEPFE[1]
+    rest = t[1] - t[2]
+    small = "".join(f'<div class="r hr" style="padding:11px 0;gap:12px">{jar(18, 26, (x[1] - x[2]) / x[1], TODAY_SHOULD)}<span style="flex:1">{x[0]}</span><span class="n">{eur(x[1] - x[2])}</span></div>'
+                    for x in TOEPFE if x is not t)
+    i = (sb() + head("Töpfe", round_btn("plus"))
+         + '<div class="r pd" style="gap:6px;margin-top:14px;overflow:hidden">' + "".join(f'<span class="pill{" on" if x is t else ""}">{x[0]}</span>' for x in TOEPFE[:4]) + '</div>'
+         f'<div class="r pd" style="margin-top:22px;gap:22px;align-items:flex-end">{jar(92, 170, rest / t[1], TODAY_SHOULD, True)}'
+         f'<div><div class="lab">Ausgehen</div><div class="big" style="font-size:48px;margin-top:4px">{eur(rest, False)} €</div><div class="s" style="font-size:14px;margin-top:4px">noch drin von {t[1]} €</div>'
+         f'<div style="font-size:14px;margin-top:12px;color:var(--over)">knapp: {eur(rest / RESTTAGE)} je Tag</div><div class="m" style="font-size:13px">November: {eur(t[3])}</div></div></div>'
+         f'<div class="pd" style="margin-top:22px">{small}</div>' + tab("topf"))
+    return screen(u, i)
+
+def toepfe_v5(u):
+    W = 220
+    mx = 420
+    out = ""
     for t in TOEPFE:
-        rest = t[1] - t[2]
-        f = t[2] / t[1]
-        tick = HEUTE / TAGE * 100
-        rows += (f'<div style="padding:12px 0;border-bottom:1px var(--sep) var(--hair)"><div class="r sp"><span class="h" style="font-size:18px">{t[0]}</span>'
-                 f'<span class="n" style="font-size:18px;font-weight:700">{eur(rest)}</span></div>'
-                 f'<div style="position:relative;height:14px;margin-top:8px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden">'
-                 f'<i style="position:absolute;left:0;top:0;bottom:0;width:{f * 100:.0f}%;background:{"var(--warn)" if f > tick / 100 + .2 else "var(--ac)"}"></i></div>'
-                 f'<div style="position:relative;height:0"><i style="position:absolute;left:{tick:.0f}%;top:-18px;height:22px;border-left:2px solid var(--ink)"></i></div>'
-                 f'<div class="r sp s" style="font-size:12px;margin-top:6px"><span>{eur(t[2])} von {t[1]} € ausgegeben</span><span>{eur(rest / RESTTAGE)} pro Tag</span></div></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:26px">Töpfe</span>' + ic("plus", 24) + '</div>'
-         '<div class="s" style="font-size:13px;margin-top:4px">Strich = heute (Tag 14 von 31). Links davon ist im Plan.</div>'
-         f'{rows}</div>' + tab("toepfe"))
-    return screen(u, i)
-
-def toepfe_umschlag(u):
-    env = ""
-    for n, t in enumerate(TOEPFE):
-        rest = t[1] - t[2]
-        env += (f'<div style="position:relative;margin-top:{0 if n == 0 else -30}px;height:96px;background:{"var(--tint)" if n % 2 else "var(--card)"};'
-                f'border:var(--rule) solid var(--line);border-radius:var(--radius);padding:10px 14px">'
-                f'<svg width="358" height="30" viewBox="0 0 358 30" stroke-width="1" style="position:absolute;left:0;top:0;color:var(--hair)"><path d="M0 0L179 26L358 0"/></svg>'
-                f'<div class="r sp" style="position:relative"><span class="h" style="font-size:17px">{t[0]}</span><span class="n" style="font-size:20px;font-weight:700">{eur(rest)}</span></div></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:26px">Umschläge</span>' + ic("plus", 24) + '</div>'
-         '<div class="s" style="font-size:13px;margin:4px 0 16px">Wie Bargeld in Umschlägen: oben steht, was noch drin ist.</div>'
-         f'{env}<div class="r sp" style="margin-top:18px;padding:10px 0;border-top:var(--rule) solid var(--line)"><span>Ohne Umschlag</span><b class="n">{eur(FREI - TOPFSUM)}</b></div>'
-         '<div class="r sp" style="padding:4px 0"><span class="s">Gratis: 3 Umschläge · du nutzt 5</span><span style="font-weight:700;border-bottom:1.5px solid var(--ink)">Voll</span></div></div>' + tab("toepfe"))
-    return screen(u, i)
-
-def toepfe_tabelle(u):
-    rows = ""
-    for n, t in enumerate(TOEPFE):
-        okt = [388.20, 140.00, 52.10, 41.30, 0.00][n]
-        rows += (f'<div class="r hr" style="padding:10px 0;font-size:14px"><span style="flex:1;font-weight:600">{t[0]}</span>'
-                 f'<span class="n s" style="width:62px;text-align:right">{int(okt)}</span><span class="n s" style="width:62px;text-align:right">{int(t[3])}</span>'
-                 f'<span class="n" style="width:62px;text-align:right;font-weight:700">{int(t[2])}</span><span class="n" style="width:56px;text-align:right">{t[1]}</span></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:26px">Töpfe</span>' + ic("plus", 24) + '</div>'
-         '<div class="r l" style="margin-top:18px;padding-bottom:6px;border-bottom:var(--rule) solid var(--line)"><span style="flex:1">in €</span>'
-         '<span style="width:62px;text-align:right">Okt</span><span style="width:62px;text-align:right">Nov</span><span style="width:62px;text-align:right">Dez</span><span style="width:56px;text-align:right">Topf</span></div>'
-         f'{rows}<div class="r" style="padding:10px 0;font-weight:700;border-top:var(--rule) solid var(--line)"><span style="flex:1">Summe</span>'
-         f'<span class="n" style="width:62px;text-align:right">621</span><span class="n" style="width:62px;text-align:right">705</span><span class="n" style="width:62px;text-align:right">508</span><span class="n" style="width:56px;text-align:right">{TOPFSUM}</span></div>'
-         '<div class="l" style="margin-top:22px">Haushalt liegt über dem Vormonat</div><div style="font-size:14px;margin-top:4px">Möbelhaus Brandt (89 €) am 11.12. – einmalig?</div></div>' + tab("toepfe"))
+        out += (f'<div class="r hr" style="padding:12px 0;gap:12px"><span style="width:96px">{t[0]}</span><div style="flex:1">'
+                f'<svg width="{W}" height="18"><rect x="0" y="1" width="{max(t[3] / mx * W, 3):.0f}" height="6" rx="3" fill="var(--bar)"/>'
+                f'<rect x="0" y="11" width="{max(t[2] / mx * W, 3):.0f}" height="6" rx="3" fill="var(--ink)"/>'
+                f'<line x1="{t[1] / mx * W:.0f}" x2="{t[1] / mx * W:.0f}" y1="0" y2="18" stroke="var(--ac)" stroke-width="1.2"/></svg></div></div>')
+    i = (sb() + head("Töpfe", round_btn("plus"), "Dezember bis heute gegen November")
+         + '<div class="r pd" style="gap:16px;font-size:13px;margin-top:16px"><span class="r" style="gap:6px"><span class="dot" style="background:var(--bar)"></span>November</span>'
+         '<span class="r" style="gap:6px"><span class="dot" style="background:var(--ink)"></span>Dezember</span><span class="r" style="gap:6px"><span style="width:1px;height:12px;background:var(--ac)"></span>Topf</span></div>'
+         f'<div class="pd" style="margin-top:8px">{out}</div>'
+         '<div class="pd s" style="margin-top:14px;font-size:14px">Haushalt liegt schon über November (Möbelhaus Brandt, 89,00 €).</div>' + tab("topf"))
     return screen(u, i)
 
 
-# =================================================================== Bildschirm 6: Fix
+# =================================================================== 6 Fix
 def fix_mf(u):
-    rows = ""
+    rows = "".join(f'<div class="r" style="gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)">{logo(f[0][0])}<div style="flex:1"><div style="font-size:14px">{f[0]}</div>'
+                   f'<div class="t">{f[3]}</div></div><span style="font-size:14px">{eur(f[1])}</span></div>' for f in FIX[:6])
+    i = (sb() + '<div style="padding:6px 16px"><span style="font-size:30px;font-weight:700">Verträge</span></div>'
+         f'<div class="k"><div class="t">Fixkosten pro Monat</div><div style="font-size:30px;font-weight:700">{eur(FIXSUM)}</div></div>'
+         '<div class="r" style="margin:0 16px 12px;background:var(--acsoft);border-radius:10px;padding:3px"><span style="flex:1;text-align:center;padding:7px;background:var(--surf);border-radius:8px;font-weight:600">Ausgaben</span><span style="flex:1;text-align:center;padding:7px">Einnahmen</span></div>'
+         f'<div class="k">{rows}</div>' + tab_mf("doc"))
+    return mfscreen(u, i)
+
+def fix_line(W=350):
+    o = f'<line x1="0" x2="{W}" y1="30" y2="30" stroke="var(--line)" stroke-width="1"/>'
+    tx = 7 + (HEUTE - 1) / (TAGE - 1) * (W - 14)
+    o += f'<line x1="0" x2="{tx:.0f}" y1="30" y2="30" stroke="var(--ink)" stroke-width="1.5"/>'
+    days = {}
     for f in FIX:
-        rows += (f'<div class="r" style="gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)">{logo(f[0][0])}<div style="flex:1"><div>{f[0]}</div>'
-                 f'<div class="t">{f[3]}</div></div><div style="text-align:right"><div class="n">{eur(-f[1], sign=True)}</div>'
-                 f'<div class="t" style="color:var(--ac)">Kündigen</div></div></div>')
-    i = (sb() + '<div class="pd" style="padding-top:6px"><span style="font-size:30px;font-weight:700">Verträge</span></div>'
-         f'<div class="k" style="margin-top:10px"><div class="t">Monatliche Fixkosten</div><div class="n" style="font-size:30px;font-weight:700">{eur(FIXSUM)}</div>'
-         '<div class="r" style="gap:6px;margin-top:10px"><span style="flex:1;text-align:center;padding:7px;border-radius:20px;background:var(--ac);color:var(--onac)">Ausgaben</span>'
-         '<span style="flex:1;text-align:center;padding:7px;border-radius:20px;background:var(--tint)">Einnahmen</span></div></div>'
-         f'<div class="k" style="padding-top:4px;padding-bottom:4px">{rows}</div>' + tab_mf("doc"))
-    return screen(u, i, MFCSS)
+        days.setdefault(f[2], 0)
+        days[f[2]] += f[1]
+    for d, s in days.items():
+        x = 7 + (d - 1) / (TAGE - 1) * (W - 14)
+        paid = d <= HEUTE
+        o += f'<circle cx="{x:.0f}" cy="30" r="{4 if s < 100 else 6}" fill="{"var(--ink)" if paid else "var(--bg)"}" stroke="{"var(--ink)" if paid else "var(--ac)"}" stroke-width="1.5"/>'
+        if d == 3:
+            continue
+        o += f'<text x="{min(max(x, 8), W - 20):.0f}" y="14" text-anchor="middle" font-size="11" fill="var(--sub)" style="font-family:var(--font)">{d}.</text>'
+    o += f'<line x1="{tx:.0f}" x2="{tx:.0f}" y1="22" y2="44" stroke="var(--ac)" stroke-width="1.5"/><text x="{tx:.0f}" y="58" text-anchor="middle" font-size="11" fill="var(--ink)" font-weight="600" style="font-family:var(--font)">heute</text>'
+    return f'<svg width="{W}" height="62">{o}</svg>'
 
-def fix_p1(u):
-    cells = '<span></span>'
-    due = {}
+def fix_v2(u):
+    kommt = [f for f in FIX if f[2] > HEUTE]
+    bez = [f for f in FIX if f[2] <= HEUTE]
+    row = lambda f, done: (f'<div class="r hr" style="padding:12px 0;gap:12px"><span class="n m" style="width:30px;font-size:13px">{f[2]}.</span>'
+                           f'<span style="flex:1">{f[0]}<br><span style="font-size:13px;{"color:var(--over)" if "kündigen" in f[4] else "color:var(--mute)"}">{f[4]}</span></span>'
+                           f'<span class="n {"m" if done else ""}">{eur(f[1])}</span></div>')
+    i = (sb() + head("Fix", round_btn("plus"), "schon vom Monatsrest abgezogen")
+         + f'<div class="pd" style="margin-top:18px"><div class="big" style="font-size:44px">{eur(FIXSUM)}<span class="s" style="font-size:16px;letter-spacing:0;margin-left:6px">im Monat</span></div></div>'
+         f'<div class="pd" style="margin-top:18px">{fix_line()}</div>'
+         f'<div class="pd" style="margin-top:12px"><div class="r sp"><span class="lab">Kommt noch</span><span class="n s" style="font-size:13px">{eur(sum(f[1] for f in kommt))}</span></div>'
+         + "".join(row(f, False) for f in kommt)
+         + f'<div class="r sp" style="margin-top:18px"><span class="lab">Bezahlt</span><span class="n s" style="font-size:13px">{eur(sum(f[1] for f in bez))}</span></div>'
+         + "".join(row(f, True) for f in bez[:3]) + '</div>' + tab("fix"))
+    return screen(u, i)
+
+def fix_v3(u):
+    days = {}
     for f in FIX:
-        if f[0] != "Haftpflicht":
-            due.setdefault(f[2], []).append(f)
-    for d in range(1, TAGE + 1):
-        fs = due.get(d, [])
-        cl = "c" + ((" p" if d < HEUTE else " a") if fs else "") + (" t" if d == HEUTE else "")
-        mark = f'<b class="n">{int(round(sum(f[1] for f in fs)))}</b>' if fs else ""
-        cells += f'<span class="{cl}"><span class="n">{d}</span>{mark}</span>'
-    head = "".join(f'<span class="l" style="text-align:center;font-size:9.5px">{w}</span>' for w in WT)
-    def row(f, paid):
-        note = f[4] if "kündigen" in f[4] or "Laufzeit" in f[4] else f[3]
-        hl = "color:var(--warn);font-weight:700" if "kündigen" in f[4] else ""
-        return (f'<div class="r hr" style="padding:8px 0;gap:10px"><span class="n" style="width:30px;font-weight:700">{f[2]}.</span>'
-                f'<div style="flex:1"><div style="font-weight:600">{f[0]}</div><div class="s" style="font-size:12px;{hl}">{note}</div></div>'
-                f'<span class="n" style="{"color:var(--sub);text-decoration:line-through" if paid else "font-weight:600"}">{eur(f[1])}</span></div>')
-    paid = [f for f in FIX if f[2] < HEUTE and f[0] != "Haftpflicht"]
-    comes = [f for f in FIX if f[2] >= HEUTE]
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp" style="align-items:flex-end"><span class="h" style="font-size:26px">Fix</span>'
-         f'<span class="n" style="font-size:20px;font-weight:700">{eur(FIXSUM)}<span class="s" style="font-size:12px;font-weight:400"> / Monat</span></span></div>'
-         '<div class="s" style="font-size:12.5px;margin-top:2px">schon vom Monatsrest abgezogen</div>'
-         f'<div class="g7" style="gap:3px;margin-top:12px">{head}{cells}</div>'
-         f'<div class="l" style="margin-top:14px">Kommt noch · {eur(sum(f[1] for f in comes))}</div>' + "".join(row(f, False) for f in comes)
-         + f'<div class="l" style="margin-top:12px">Bezahlt · {eur(sum(f[1] for f in paid))}</div>' + "".join(row(f, True) for f in paid[:2])
-         + '<div class="r s" style="font-size:12.5px;padding:7px 0">+ Internet 34,99 € · Haftpflicht 6,20 € zurückgelegt</div>'
-         '<div class="r" style="gap:6px;margin-top:6px"><span class="ac r" style="height:38px;padding:0 12px;gap:6px;font-weight:700;border-radius:var(--radius)">'
-         + ic("plus", 16, 2.4) + 'Fixkosten</span>' + "".join(f'<span class="bx" style="padding:8px 9px;font-size:12.5px">{t}</span>' for t in ["Versicherung", "Verein", "Sparplan"]) + '</div></div>'
-         + tab("fix"))
-    return screen(u, i, ".§ .c{height:42px;border:1px var(--sep) var(--hair);border-radius:var(--radius);padding:2px 4px;display:flex;flex-direction:column;justify-content:space-between}"
-                  ".§ .c .n{font-size:11px}.§ .c b{font-size:11px;font-weight:700}.§ .c.a{background:var(--ac);color:var(--onac);border-color:var(--ac)}"
-                  ".§ .c.p{border:var(--rule) solid var(--line)}.§ .c.p b{text-decoration:line-through}.§ .c.t{outline:2px solid var(--ink);outline-offset:-2px}")
-
-def fix_jahr(u):
-    rows = ""
-    for f in sorted(FIX, key=lambda x: -x[1]):
-        y = f[1] * 12
-        w = y / (780 * 12) * 100
-        rows += (f'<div style="padding:8px 0;border-bottom:1px var(--sep) var(--hair)"><div class="r sp"><span style="font-weight:600">{f[0]}</span>'
-                 f'<span class="n"><span class="s" style="font-size:12px">{eur(f[1], False)} × 12 = </span><b>{eur(y)}</b></span></div>'
-                 f'<div style="height:5px;margin-top:5px;width:{max(w, 1.5):.1f}%;background:var(--ac)"></div></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:26px">Fix im Jahr</span>' + ic("plus", 24) + '</div>'
-         f'<div class="big" style="font-size:48px;font-weight:800;margin-top:12px">{eur(FIXSUM * 12)}</div>'
-         f'<div class="s" style="font-size:13px">im Jahr fest verplant · {eur(FIXSUM)} im Monat</div>'
-         f'<div style="margin-top:14px;border-top:var(--rule) solid var(--line)">{rows}</div>'
-         '<div class="s" style="font-size:12.5px;margin-top:10px">Ohne Miete: ' + eur((FIXSUM - 780) * 12) + ' im Jahr.</div></div>' + tab("fix"))
+        days[f[2]] = days.get(f[2], 0) + f[1]
+    cells = '<span></span>'  # 1.12. = Dienstag
+    for d in range(1, 32):
+        s = days.get(d)
+        st = ""
+        if s and d <= HEUTE:
+            st = "background:var(--surf);"
+        if s and d > HEUTE:
+            st = "box-shadow:inset 0 0 0 1px var(--ac);"
+        if d == HEUTE:
+            st += "box-shadow:inset 0 0 0 1.5px var(--ink);"
+        cells += (f'<span style="height:46px;border-radius:12px;padding:5px 0 0;text-align:center;{st}"><span style="font-size:13px" class="{"" if s or d == HEUTE else "m"}">{d}</span>'
+                  f'{f"<br><span class=n style=font-size:10.5px>{eur(s, False).split(chr(44))[0]} €</span>" if s else ""}</span>')
+    i = (sb() + head("Fix", round_btn("plus"), f"{eur(FIXSUM)} im Monat · schon abgezogen")
+         + '<div class="pd" style="margin-top:18px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'
+         + "".join(f'<span class="m" style="text-align:center;font-size:12px">{w}</span>' for w in WT) + cells + '</div>'
+         '<div class="pd" style="margin-top:18px">'
+         + "".join(f'<div class="r hr" style="padding:11px 0;gap:10px"><span class="n m" style="width:30px;font-size:13px">{f[2]}.</span><span style="flex:1">{f[0]}</span><span class="n">{eur(f[1])}</span></div>' for f in FIX if f[2] > HEUTE)
+         + '</div>' + tab("fix"))
     return screen(u, i)
 
-def fix_frist(u):
-    items = [("Handyvertrag", "20.01.2027", 37, "15,00 € · 24 Monate, danach monatlich", True),
-             ("Internet", "bis 03.03.2027", 79, "34,99 € · Laufzeit bis 06/2027", False),
-             ("Streaming", "jederzeit", None, "12,99 € · monatlich kündbar", False),
-             ("Deutschlandticket", "bis 10. des Monats", None, "58,00 € · zum Monatsende", False),
-             ("Strom", "6 Wochen zum Monatsende", None, "64,00 € Abschlag", False)]
-    out = ""
-    for n, d, days, sub, hot in items:
-        out += (f'<div class="r" style="gap:14px;padding:12px 0;border-bottom:1px var(--sep) var(--hair)">'
-                f'<div style="width:62px;text-align:center;{"background:var(--warn);color:var(--bg);" if hot else "border:var(--rule) solid var(--line);"}border-radius:var(--radius);padding:6px 0">'
-                f'<div class="n" style="font-size:22px;font-weight:700;line-height:1">{days if days else "–"}</div><div style="font-size:10px">{"Tage" if days else "frei"}</div></div>'
-                f'<div style="flex:1"><div style="font-weight:700">{n}</div><div class="s" style="font-size:12.5px">{sub}</div>'
-                f'<div style="font-size:12.5px">Kündigen: {d}</div></div></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:24px">Kündigungs-Wecker</span>' + ic("bell", 22) + '</div>'
-         '<div class="s" style="font-size:13px;margin-top:4px">Sortiert nach der nächsten Frist. Erinnerung 14 Tage vorher.</div>'
-         f'<div style="margin-top:8px">{out}</div><div class="r sp" style="margin-top:12px"><span>Fix gesamt</span><b class="n">{eur(FIXSUM)}</b></div></div>' + tab("fix"))
+def fix_v4(u):
+    W = 140
+    mx = 780 * 12
+    rows = "".join(f'<div class="r hr" style="padding:12px 0;gap:12px"><span style="flex:1">{f[0]}<br><span class="m n" style="font-size:12.5px">{eur(f[1])} × 12</span></span>'
+                   f'<svg width="{W}" height="6"><rect x="0" y="0" width="{max(f[1] * 12 / mx * W, 3):.0f}" height="6" rx="3" fill="var(--ink)"/></svg>'
+                   f'<span class="n" style="width:88px;text-align:right">{eur(f[1] * 12)}</span></div>' for f in FIX)
+    i = (sb() + head("Fix im Jahr", round_btn("plus"))
+         + f'<div class="pd" style="margin-top:16px"><div class="big" style="font-size:52px">{eur(FIXSUM * 12)}</div><div class="s" style="margin-top:4px">gehen 2027 fest weg</div></div>'
+         f'<div class="pd" style="margin-top:16px">{rows}</div>' + tab("fix"))
     return screen(u, i)
 
-def fix_wochen(u):
-    weeks = [(1, 6), (7, 13), (14, 20), (21, 27), (28, 31)]
-    out = ""
-    for a, b in weeks:
-        fs = [f for f in FIX if a <= f[2] <= b]
-        s = sum(f[1] for f in fs)
-        now = a <= HEUTE <= b
-        names = ", ".join(f"{f[0]} {f[2]}." for f in fs) or "nichts fällig"
-        out += (f'<div class="r" style="gap:12px;padding:12px 0;border-bottom:1px var(--sep) var(--hair);{"background:var(--tint);" if now else ""}">'
-                f'<span class="n" style="width:64px;font-size:13px;padding-left:6px">{a}.–{b}.</span>'
-                f'<div style="flex:1"><div style="height:16px;width:{s / 840 * 100 + 1:.0f}%;background:var(--ac)"></div><div class="s" style="font-size:12px;margin-top:4px">{names}</div></div>'
-                f'<span class="n" style="width:80px;text-align:right;font-weight:700">{eur(s)}</span></div>')
-    i = (sb() + '<div class="pd" style="padding-top:4px"><div class="r sp"><span class="h" style="font-size:26px">Fix nach Wochen</span>' + ic("plus", 24) + '</div>'
-         '<div class="s" style="font-size:13px;margin-top:4px">Wann im Dezember Geld fest abgeht.</div>'
-         f'<div style="margin-top:12px;border-top:var(--rule) solid var(--line)">{out}</div>'
-         f'<div class="r sp" style="margin-top:12px;font-weight:700"><span>Dezember</span><span class="n">{eur(FIXSUM)}</span></div></div>' + tab("fix"))
+def fix_v5(u):
+    lst = [("Handyvertrag", "20.01.2027", 37, "15,00 € im Monat"), ("Streaming", "jederzeit", 0, "12,99 € im Monat"), ("Deutschlandticket", "bis 10. des Monats", 0, "58,00 € im Monat"),
+           ("Internet", "bis 06/2027", 180, "34,99 € im Monat")]
+    rows = "".join(f'<div class="r hr" style="padding:14px 0;gap:14px"><div style="width:62px"><div class="big" style="font-size:30px">{d if d else "–"}</div><div class="m" style="font-size:11.5px">{"Tage" if d else "frei"}</div></div>'
+                   f'<span style="flex:1">{n}<br><span class="m" style="font-size:13px">{b}</span></span><span class="s" style="font-size:13px;text-align:right">kündigen<br>{f}</span></div>' for n, f, d, b in lst)
+    i = (sb() + head("Kündigungsfristen", round_btn("plus"), "sortiert nach der nächsten Frist")
+         + f'<div class="pd" style="margin-top:14px">{rows}</div>'
+         '<div class="pd s" style="margin-top:16px;font-size:14px">Wir erinnern 14 Tage vorher. Kündigen musst du selbst beim Anbieter.</div>' + tab("fix"))
     return screen(u, i)
 
 
-# =================================================================== Bildschirm 7: Profil
+# =================================================================== 7 Profil
 def profil_mf(u):
     def grp(items):
-        o = ""
-        for icn, t in items:
-            o += (f'<div class="r" style="gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)">{logo(ic(icn, 18))}<span style="flex:1">{t}</span>{ic("chev", 16)}</div>')
+        o = "".join(f'<div class="r" style="gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)">{logo(ic(a, 18))}<span style="flex:1">{t}</span>{ic("chev", 16)}</div>' for a, t in items)
         return f'<div class="k" style="padding-top:2px;padding-bottom:2px">{o}</div>'
-    i = (sb() + '<div class="pd" style="padding-top:6px"><span style="font-size:30px;font-weight:700">Mehr</span></div>'
-         '<div class="k r" style="gap:14px;margin-top:10px"><span class="o" style="width:54px;height:54px;font-size:20px">NM</span><div style="flex:1">'
-         '<b>Nutzerkonto</b><div class="t">name@beispiel.de</div></div>' + ic("chev", 18) + '</div>'
-         + grp([("card", "Bankzugänge"), ("bell", "Benachrichtigungen"), ("up", "Plus freischalten")])
+    i = (sb() + '<div style="padding:6px 16px"><span style="font-size:30px;font-weight:700">Mehr</span></div>'
+         '<div class="k r" style="gap:14px;margin-top:10px"><span class="o" style="width:54px;height:54px;font-size:20px">NM</span><div style="flex:1"><b>Nutzerkonto</b><div class="t">name@beispiel.de</div></div></div>'
+         + grp([("card", "Bankzugänge"), ("bell", "Benachrichtigungen"), ("pie", "Plus freischalten")])
          + grp([("lock", "Sicherheit"), ("doc", "Datenschutz"), ("dots", "Hilfe & Kontakt")])
-         + '<div style="text-align:center;color:var(--warn);margin-top:8px">Abmelden</div>' + tab_mf("dots"))
-    return screen(u, i, MFCSS)
+         + '<div style="text-align:center;margin-top:8px">Abmelden</div>' + tab_mf("dots"))
+    return mfscreen(u, i)
 
-def profil_p1(u):
-    def f(lab, val, extra=""):
-        return (f'<div style="padding:9px 0;border-bottom:1px var(--sep) var(--hair)"><div class="l">{lab}</div>'
-                f'<div class="r sp" style="margin-top:3px"><span style="font-size:16px;font-weight:600">{val}</span>{extra or ic("chev", 16)}</div></div>')
-    link = lambda t: f'<div class="r sp hr" style="padding:11px 0"><span>{t}</span>{ic("chev", 16)}</div>'
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("left", 24)}<span class="h" style="font-size:20px">Profil</span><span style="width:24px"></span></div>'
-         '<div class="pd" style="margin-top:12px"><div class="h" style="font-size:15px;padding-bottom:6px;border-bottom:var(--rule) solid var(--line)">Mein Monat</div>'
-         '<div style="padding:9px 0;border-bottom:1px var(--sep) var(--hair)"><div class="l">Monat beginnt am</div><div class="r sp" style="margin-top:4px">'
-         + digits("01", 30, 38, 20) + '<span class="s" style="font-size:12.5px">z. B. Gehaltstag</span></div></div>'
-         + f("Geld im Monat", f'<span class="n">{eur(EINKOMMEN)}</span>') + f("Währung · Sprache", "Euro (€) · Deutsch")
-         + '<div class="h" style="font-size:15px;margin-top:18px;padding-bottom:6px;border-bottom:var(--rule) solid var(--line)">Meine Daten</div>'
-         '<div class="r" style="gap:10px;padding:10px 0;font-size:13.5px">' + ic("lock", 20) + '<span>Alles bleibt auf diesem iPhone. Kein Konto, keine Bank, keine Anmeldung.</span></div>'
-         '<div class="r" style="gap:8px"><span class="bx r" style="flex:1;height:44px;justify-content:center;gap:6px;font-weight:600">' + ic("share", 17) + 'Export CSV</span>'
-         '<span class="bx r" style="flex:1;height:44px;justify-content:center;gap:6px;font-weight:600">' + ic("doc", 17) + 'Sicherung</span></div>'
-         + f("Mit Face ID sperren", "Aus", '<span class="bx" style="width:44px;height:26px;padding:2px"><i style="display:block;width:18px;height:18px;background:var(--ink);border-radius:var(--radius)"></i></span>')
-         + '<div class="h" style="font-size:15px;margin-top:18px;padding-bottom:6px;border-bottom:var(--rule) solid var(--line)">Abo</div>'
-         '<div style="padding:10px 0;font-size:13.5px"><b>Gratis bleibt:</b> Tippen, Monat, Buchungen, 3 Töpfe, 10 Bons im Monat.<br>'
-         '<b>Voll:</b> 7 Tage gratis, dann <span class="n">29,99 €</span>/Jahr oder <span class="n">3,99 €</span>/Monat. Kündbar in den iPhone-Einstellungen.</div>'
-         + link("Hilfe") + link("Datenschutz · keine Finanzberatung") + '</div>' + tab("monat"))
+def prof_head():
+    return sb() + f'<div class="r sp pd" style="padding-top:8px">{round_btn("left", 36)}<span class="h" style="font-size:17px">Profil</span><span style="width:36px"></span></div>'
+
+def kv(a, b, chev=True):
+    return f'<div class="r sp hr" style="padding:13px 0;gap:10px"><span>{a}</span><span class="r s" style="gap:4px">{b}{ic("chev", 16) if chev else ""}</span></div>'
+
+def toggle(on=False):
+    return (f'<span style="width:44px;height:26px;border-radius:13px;background:{"var(--ink)" if on else "var(--hair)"};position:relative;display:inline-block">'
+            f'<span style="position:absolute;top:2px;{"right" if on else "left"}:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)"></span></span>')
+
+def profil_v2(u):
+    i = (prof_head()
+         + '<div class="pd" style="margin-top:24px"><div class="lab">Dein Monat</div>'
+         f'<div style="font:var(--wbig) 27px/1.35 var(--font-head);letter-spacing:-.02em;margin-top:8px">Er beginnt am <u style="text-decoration-thickness:1px;text-underline-offset:5px">1.</u>, bringt '
+         f'<u style="text-decoration-thickness:1px;text-underline-offset:5px">{eur(EINKOMMEN)}</u>, und nach den Fixkosten bleiben <span style="font-weight:500">{eur(FREI)}</span> für den Alltag.</div>'
+         '<div class="m" style="font-size:13px;margin-top:8px">Unterstrichenes antippen zum Ändern</div></div>'
+         '<div class="pd" style="margin-top:26px"><div class="lab">Daten</div>'
+         f'<div class="r" style="gap:10px;padding:12px 0;font-size:14px" class="s">{ic("lock", 18)}<span class="s">Alles bleibt auf diesem iPhone. Kein Konto, keine Bank.</span></div>'
+         + kv("Export als CSV", "") + kv("Sicherung", "Datei") + f'<div class="r sp hr" style="padding:11px 0"><span>Mit Face ID sperren</span>{toggle()}</div>'
+         + kv("Sprache · Währung", "Deutsch · €") + '</div>'
+         '<div class="pd" style="margin-top:24px"><div class="lab">Abo</div><div style="font-size:14px;margin-top:8px;line-height:1.5">'
+         'Gratis bleibt: Tippen, Monat, Buchungen, 3 Töpfe, 10 Bons im Monat. Voll: 7 Tage gratis, dann <b class="n" style="font-weight:500">29,99 €</b>/Jahr oder <b class="n" style="font-weight:500">3,99 €</b>/Monat.</div></div>'
+         '<div class="pd m" style="margin-top:18px;font-size:13px">Hilfe · Datenschutz · keine Finanzberatung</div>')
     return screen(u, i)
 
-def profil_spalten(u):
-    def kv(a, b):
-        return f'<div class="r sp hr" style="padding:10px 0"><span class="s">{a}</span><span style="font-weight:600">{b}</span></div>'
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("left", 24)}<span class="h" style="font-size:20px">Profil</span><span style="width:24px"></span></div>'
-         '<div class="pd" style="margin-top:14px"><div class="bx" style="padding:14px;background:var(--tint)"><div class="l">Dein Monat in einem Satz</div>'
-         f'<div style="font-size:17px;margin-top:6px;line-height:1.4">Monat ab dem <b>1.</b>, <b class="n">{eur(EINKOMMEN)}</b> rein, <b class="n">{eur(FIXSUM)}</b> fix – bleiben <b class="n">{eur(FREI)}</b> für den Alltag.</div>'
-         '<div style="margin-top:8px;font-weight:700;border-bottom:1.5px solid var(--ink);display:inline-block">Ändern</div></div>'
-         + kv("Währung", "Euro (€)") + kv("Sprache", "Deutsch") + kv("Erinnerung Bon", "20:00 Uhr")
-         + '<div class="l" style="margin-top:16px">Daten</div>' + kv("Export", "CSV ›") + kv("Sicherung", "Datei ›") + kv("Speicherort", "nur dieses iPhone")
-         + '<div class="l" style="margin-top:16px">Abo</div>' + kv("Monatsrest Voll", "29,99 €/Jahr ›") + kv("Hilfe · Datenschutz", "›") + '</div>' + tab("monat"))
+def profil_v3(u):
+    grp = lambda t, rows: f'<div class="lab pd" style="margin-top:22px;margin-bottom:6px">{t}</div><div style="margin:0 20px;background:var(--surf);border-radius:var(--r);padding:0 16px">{rows}</div>'
+    last = lambda s: s.replace('hr"', '"', 1) if False else s
+    i = (prof_head()
+         + grp("Mein Monat", kv("Monat beginnt am", "1.") + kv("Geld im Monat", eur(EINKOMMEN)) + kv("Währung", "Euro"))
+         + grp("Meine Daten", kv("Export CSV", "") + kv("Sicherung", "") + f'<div class="r sp" style="padding:11px 0"><span>Face ID</span>{toggle()}</div>')
+         + grp("Abo", kv("Monatsrest Voll", "29,99 €/Jahr") + kv("Hilfe", "") )
+         + '<div class="pd m" style="margin-top:14px;font-size:13px">Daten nur auf diesem iPhone · keine Finanzberatung</div>')
+    return screen(u, i, ".§ .pnl .hr:last-child{border:0}")
+
+def profil_v4(u):
+    i = (prof_head()
+         + '<div style="margin:18px 20px 0;padding:18px;border-radius:var(--r);border:1px solid var(--line)"><div class="lab">Monatsrest Voll</div>'
+         '<div class="h" style="font-size:22px;margin-top:6px">7 Tage gratis testen</div>'
+         '<div class="s" style="font-size:14px;margin-top:6px">Unbegrenzt Bons, alle Töpfe, Erinnerung an Kündigungsfristen, Export. Danach 29,99 €/Jahr – oder gratis weiter.</div>'
+         '<span class="btn" style="margin-top:14px;height:46px">Testen</span></div>'
+         '<div class="pd" style="margin-top:14px">' + kv("Monatsbeginn", "1.") + kv("Geld im Monat", eur(EINKOMMEN)) + kv("Sprache", "Deutsch") + kv("Export CSV", "") + kv("Sicherung & Face ID", "") + kv("Hilfe", "")
+         + '<div class="m" style="font-size:13px;margin-top:12px">Keine Finanzberatung. Daten nur auf diesem iPhone.</div></div>')
     return screen(u, i)
 
-def profil_abo(u):
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("left", 24)}<span class="h" style="font-size:20px">Profil</span><span style="width:24px"></span></div>'
-         '<div class="ac" style="margin:14px 16px 0;padding:16px;border-radius:var(--radius)"><div class="l" style="color:var(--onac);opacity:.8">Monatsrest Voll</div>'
-         '<div class="h" style="font-size:24px;margin-top:4px">7 Tage gratis testen</div>'
-         '<div style="font-size:13.5px;margin-top:6px">Unbegrenzt Bons, alle Töpfe, Kündigungs-Wecker, Export. Danach 29,99 €/Jahr – oder einfach gratis weiter.</div></div>'
-         '<div class="pd" style="margin-top:14px">'
-         + "".join(f'<div class="r hr" style="padding:12px 0;gap:12px">{ic(a, 20)}<span style="flex:1">{b}</span><span class="s" style="font-size:13px">{c}</span>{ic("chev", 16)}</div>'
-                   for a, b, c in [("fix", "Monatsbeginn", "1."), ("card", "Geld im Monat", eur(EINKOMMEN)), ("doc", "Sprache", "Deutsch"),
-                                   ("share", "Export CSV", ""), ("lock", "Sicherung & Face ID", ""), ("dots", "Hilfe", ""), ("shield", "Datenschutz", "")])
-         + '<div class="s" style="font-size:12px;margin-top:12px">Keine Finanz- oder Schuldnerberatung. Daten nur auf diesem iPhone.</div></div>' + tab("monat"))
-    return screen(u, i)
-
-def profil_blatt(u):
-    sec = lambda t, body: (f'<div style="margin-top:14px;border:var(--rule) var(--sep) var(--line);border-radius:var(--radius)">'
-                           f'<div class="r sp" style="padding:10px 12px;border-bottom:1px var(--sep) var(--hair)"><span class="h" style="font-size:16px">{t}</span>{ic("chev", 16, 2, "transform:rotate(90deg)")}</div>{body}</div>')
-    closed = lambda t, s: (f'<div class="r sp" style="margin-top:8px;padding:12px;border:var(--rule) var(--sep) var(--line);border-radius:var(--radius)">'
-                           f'<span class="h" style="font-size:16px">{t}</span><span class="s" style="font-size:12.5px">{s}</span></div>')
-    body = "".join(f'<div class="r sp" style="padding:9px 12px;font-size:14px"><span class="s">{a}</span><b>{b}</b></div>'
-                   for a, b in [("Monatsbeginn", "1. des Monats"), ("Geld im Monat", eur(EINKOMMEN)), ("Währung", "Euro"), ("Sprache", "Deutsch")])
-    i = (sb() + f'<div class="r sp pd" style="padding-top:4px">{ic("left", 24)}<span class="h" style="font-size:20px">Profil</span><span style="width:24px"></span></div>'
-         '<div class="pd">' + sec("Monat", body) + closed("Daten & Export", "nur auf diesem iPhone") + closed("Sperre", "Face ID aus")
-         + closed("Abo", "gratis · 29,99 €/Jahr") + closed("Hilfe", "Fragen & Antworten") + closed("Datenschutz", "nichts verlässt das iPhone*")
-         + '<div class="s" style="font-size:11.5px;margin-top:10px">* außer dem Bon-Foto, wenn du „Bon lesen“ wählst – es wird nicht gespeichert.</div></div>' + tab("monat"))
+def profil_v5(u):
+    sec = lambda t, s, open_=False, body="": (f'<div style="border-bottom:1px solid var(--hair);padding:16px 0"><div class="r sp"><span class="h" style="font-size:17px">{t}</span>'
+                                             f'<span class="r m" style="gap:6px;font-size:13px">{s}{ic("down" if not open_ else "down", 16, 1.5, "" if not open_ else "transform:rotate(180deg)")}</span></div>{body}</div>')
+    body = "".join(f'<div class="r sp" style="padding:8px 0;font-size:14px"><span class="s">{a}</span><span>{b}</span></div>' for a, b in [("Monatsbeginn", "1. des Monats"), ("Geld im Monat", eur(EINKOMMEN)), ("Währung", "Euro"), ("Sprache", "Deutsch")])
+    i = (prof_head() + '<div class="pd" style="margin-top:12px">' + sec("Monat", "", True, '<div style="margin-top:8px">' + body + '</div>')
+         + sec("Daten & Export", "nur dieses iPhone") + sec("Sperre", "Face ID aus") + sec("Abo", "gratis") + sec("Hilfe", "") + sec("Datenschutz", "")
+         + '<div class="m" style="font-size:12px;margin-top:12px">Das Bon-Foto wird nur zum Lesen geschickt und nicht gespeichert.</div></div>')
     return screen(u, i)
 
 
 # =================================================================== Bewertung und Zusammenstellung
-W = {"A": 25, "B": 20, "C": 15, "D": 10, "E": 20, "F": 10}
+W8 = {"A": 25, "B": 20, "C": 15, "D": 10, "E": 20, "F": 10}
 
 def bew(A, B, C, D, E, F):
     p = {"A": A, "B": B, "C": C, "D": D, "E": E, "F": F}
-    p["summe"] = round(sum(p[k] * W[k] for k in W) / 5, 1)
+    p["summe"] = round(sum(p[k] * W8[k] for k in W8) / 5, 1)
     return p
 
-MF_TXT = "So macht es der Marktführer (nur Vergleich, wird nie gebaut): "
+MF_TXT = "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): "
 BILDSCHIRME = [
     ("monat", "Monat (Start)", [
-        (monat_mf, "So macht es der Marktführer (Finanzguru Übersicht)", MF_TXT + "Gesamtsaldo der Konten oben, darunter runde weiße Karten für Konten, Prognose-Kurve, Budget-Balken und letzte Umsätze.", "marktfuehrer", bew(3, 4, 3, 5, 1, 4)),
-        (monat_p1, "Monatsrest + Tagesstreifen", "Statt Kontostand und Kartenstapel: eine große Monatsrest-Zahl, „pro Tag noch“ in Formular-Kästchen, ein Tagesstreifen mit 31 Tagen und ein breiter Bon-Knopf.", "empfehlung", bew(5, 5, 5, 4, 5, 4)),
-        (monat_kassenbuch, "Kassenbuch mit Rest-Treppe", "Statt Karten eine Kassenbuch-Tabelle (Datum · Ausgaben · Rest) und eine fallende Rest-Treppe statt Prognose-Kurve.", "", bew(4, 4, 5, 3, 4, 4)),
-        (monat_kalender, "Kalenderblatt mit Füllung", "Statt Konten ein Monatskalender: jedes Tagesfeld füllt sich mit der Tagesausgabe, Fixkosten als Punkt.", "", bew(4, 3, 4, 3, 4, 3)),
-        (monat_lineal, "Satz + Geld-Lineal", "Statt Saldo ein ganzer Satz mit riesiger Tageszahl und ein Geld-Lineal (fix · ausgegeben · Rest) über die Breite.", "", bew(5, 4, 4, 3, 4, 4)),
+        (monat_mf, "So macht es der Marktführer (Finanzguru Übersicht)", MF_TXT + "Gesamtsaldo der Konten, runde weiße Karten für Konten, Prognose-Kurve, Budget-Balken, letzte Umsätze.", "marktfuehrer", bew(3, 4, 3, 5, 1, 4)),
+        (monat_v2, "Leichte Zahl + Tagesstreifen", "Statt Kontostand und Kartenstapel: eine große, leichte Monatsrest-Zahl, „pro Tag noch“ als Marke, feiner Tagesstreifen mit 31 Säulen und ein Bon-Knopf am Daumen.", "empfehlung", bew(5, 5, 5, 4, 4, 4)),
+        (monat_v3, "Pro Tag zuerst + Gläser", "Statt Saldo steht „pro Tag noch“ riesig oben; Töpfe als vier fein gezeichnete Gläser mit Heute-Strich.", "", bew(5, 4, 4, 3, 5, 4)),
+        (monat_v4, "Monats-Lineal", "Statt Karten ein einziges Lineal fix · ausgegeben · Rest über die Breite, darunter der Tagesstreifen.", "", bew(4, 4, 5, 3, 4, 4)),
+        (monat_v5, "Rechnung von oben nach unten", "Statt Saldo die Rechnung als Zeilen (rein − fix − ausgegeben = Rest), Tagesstreifen auf grauer Fläche.", "", bew(4, 5, 5, 4, 3, 4)),
     ]),
     ("tippen", "Ausgabe tippen", [
-        (tippen_mf, "So macht es der Marktführer (Money Manager / Bargeldkonto)", MF_TXT + "Formular mit Reitern Einnahme/Ausgabe/Umbuchung, Zeilen Datum, Konto, Kategorie, Betrag, Notiz, dann „Speichern“ – 5–6 Tipps.", "marktfuehrer", bew(2, 4, 4, 5, 1, 4)),
-        (tippen_p1, "Betrag in Kästchen, Topf speichert", "Statt Formularzeilen und Speichern-Knopf: Betrag in Kästchen, darunter Töpfe als Liste – ein Tipp auf den Topf speichert (3 Tipps), mit Vorschau „danach pro Tag“.", "empfehlung", bew(5, 5, 5, 4, 5, 4)),
-        (tippen_streifen, "Rechenstreifen", "Statt einem Betrag ein Addierstreifen wie an der Kasse: mehrere Beträge, eine Summe, ein Topf.", "", bew(3, 4, 4, 3, 5, 4)),
-        (tippen_satz, "Ein Satz", "Statt Feldern schreibt man „6,40 Café Ufer“, die App erkennt Betrag, Topf und Tag als Etiketten.", "", bew(4, 4, 3, 2, 4, 2)),
-        (tippen_topfzuerst, "Topf zuerst", "Statt Betrag zuerst wählt man den Topf in einer großen Liste und sieht sofort, was danach übrig ist.", "", bew(4, 4, 4, 3, 4, 4)),
+        (tippen_mf, "So macht es der Marktführer (Money Manager / Bargeldkonto)", MF_TXT + "Reiter Einnahme/Ausgabe/Umbuchung, Zeilen Datum, Konto, Kategorie, Betrag, Notiz, dann „Speichern“ – 5–6 Tipps.", "marktfuehrer", bew(2, 4, 4, 5, 1, 4)),
+        (tippen_v2, "Große Zahl, Topf-Tipp speichert", "Statt Formular und Speichern-Knopf: nur die große, leichte Zahl und eine Topf-Reihe – ein Tipp auf den Topf speichert (3 Tipps), mit „danach pro Tag“.", "empfehlung", bew(5, 5, 5, 4, 4, 4)),
+        (tippen_v3, "Topf-Liste unter dem Betrag", "Statt Kategorie-Feld eine Topf-Liste mit Restbetrag, passender Topf oben.", "", bew(5, 5, 4, 4, 3, 4)),
+        (tippen_v4, "Mehrere Beträge", "Statt einem Betrag ein Rechenstreifen: mehrere Beträge, eine Summe, ein Topf.", "", bew(3, 4, 4, 3, 4, 4)),
+        (tippen_v5, "Ein Satz", "Statt Feldern schreibt man „6,40 Café Ufer“, die App erkennt Betrag, Topf und Tag.", "", bew(4, 4, 3, 2, 4, 2)),
     ]),
     ("bon", "Bon gelesen (KI-Ergebnis)", [
-        (bon_mf, "So macht es der Marktführer (Finanzguru Umsatz-Detail)", MF_TXT + "Finanzguru liest keine Bons; nachgezeichnet ist sein Umsatz-Detail: Logo im Kreis, Betrag, Zeilen Kategorie/Buchungstext/Konto, Karten für Vertrag und Beleg.", "marktfuehrer", bew(2, 4, 3, 5, 1, 4)),
-        (bon_p1, "Bon neben Ergebnis + Bon-Streifen", "Statt Detailkarte: der gelesene Bon links, rechts jedes Feld mit „sicher“ oder „bitte prüfen“, darunter ein Bon-Streifen nach Posten und ein breiter „Stimmt“-Knopf.", "empfehlung", bew(5, 4, 5, 4, 5, 4)),
-        (bon_posten, "Posten abhaken", "Statt einer Kategorie für alles: jeder Posten mit Haken und Topf, daraus zwei Buchungen.", "", bew(3, 4, 5, 3, 4, 4)),
-        (bon_foto, "Foto mit Nummern", "Statt Logo und Zeilen: das Foto groß mit nummerierten Fundstellen, darunter dieselben Nummern als Felder.", "", bew(4, 4, 5, 3, 4, 3)),
-        (bon_frage, "Eine Frage nach der anderen", "Statt alles auf einmal: drei kurze Fragen nacheinander (Summe, Topf, fertig).", "", bew(3, 5, 4, 3, 4, 4)),
+        (bon_mf, "So macht es der Marktführer (Finanzguru Umsatz-Detail)", MF_TXT + "Finanzguru liest keine Bons; nachgezeichnet ist sein Umsatz-Detail: Logo im Kreis, Betrag, Zeilen, Karten für Vertrag und Beleg.", "marktfuehrer", bew(2, 4, 3, 5, 1, 4)),
+        (bon_v2, "Bon neben Ergebnis + Posten-Streifen", "Statt Detailkarte: der Bon schräg links, rechts jedes Feld mit „gut lesbar“/„bitte prüfen“, darunter ein feiner Posten-Streifen nach Topf und „Stimmt“.", "empfehlung", bew(5, 4, 5, 4, 5, 4)),
+        (bon_v3, "Posten abhaken", "Statt einer Kategorie: jeder Posten mit Haken, daraus zwei Buchungen.", "", bew(3, 4, 5, 3, 4, 4)),
+        (bon_v4, "Foto mit Nummern", "Statt Logo und Zeilen: das Foto groß mit nummerierten Fundstellen und gleichen Nummern in der Liste.", "", bew(4, 4, 5, 3, 3, 4)),
+        (bon_v5, "Eine Frage", "Statt allem auf einmal eine Frage „Bei Markt am Eck bezahlt? 13,80 €“ mit Ja/Nein.", "", bew(4, 5, 4, 3, 4, 4)),
     ]),
     ("buchungen", "Buchungen", [
-        (buch_mf, "So macht es der Marktführer (Finanzguru Umsätze)", MF_TXT + "Suchfeld, runde Filter-Chips, je Tag eine weiße Karte mit Logo-Kreisen und Beträgen.", "marktfuehrer", bew(4, 4, 3, 5, 1, 4)),
-        (buch_p1, "Tagesblöcke mit Tagesbalken", "Statt Karten mit Logos: große Tageszahl links, Einträge mit Bon/getippt-Marke, unter jedem Tag ein Balken gegen den Tagesplan.", "empfehlung", bew(5, 5, 4, 4, 5, 4)),
-        (buch_spalten, "Spaltenbuch", "Statt Karten eine gestreifte Tabelle Tag · Wofür · Topf · Betrag mit Summenzeile.", "", bew(4, 3, 4, 3, 4, 3)),
-        (buch_topf, "Nach Topf geordnet", "Statt nach Tag nach Topf gruppiert, mit Summe je Topf.", "", bew(3, 4, 4, 3, 3, 4)),
-        (buch_kalender, "Kalender + Tag", "Statt endloser Liste ein Monatskalender mit Tagessummen, darunter der gewählte Tag.", "", bew(3, 3, 4, 3, 4, 3)),
+        (buch_mf, "So macht es der Marktführer (Finanzguru Umsätze)", MF_TXT + "Suchfeld, Filter-Chips, je Tag eine weiße Karte mit Logo-Kreisen und Beträgen.", "marktfuehrer", bew(4, 4, 3, 5, 1, 4)),
+        (buch_v2, "Tage mit Tagesbalken", "Statt Karten mit Logos: offene Tagesabschnitte ohne Kästen, Tagessumme rechts (über Plan farbig), unter jedem Tag ein feiner Balken gegen den Tagesplan.", "empfehlung", bew(5, 5, 4, 4, 4, 4)),
+        (buch_v3, "Wochenleiste + Tag", "Statt endloser Liste eine Wochenleiste mit Tagessäulen, darunter der gewählte Tag.", "", bew(4, 4, 4, 3, 5, 4)),
+        (buch_v4, "Nach Topf", "Statt nach Tag nach Topf gruppiert, Summe je Topf.", "", bew(3, 5, 4, 3, 3, 4)),
+        (buch_v5, "Zeitstrahl", "Statt Karten ein feiner senkrechter Zeitstrahl, gefüllter Punkt = Bon.", "", bew(3, 4, 4, 3, 4, 4)),
     ]),
     ("toepfe", "Töpfe", [
-        (toepfe_mf, "So macht es der Marktführer (Finanzguru Budgets)", MF_TXT + "Ring „Noch verfügbar“ oben, darunter Budgets mit Kreis-Symbol und Fortschrittsbalken, „Budget anlegen“.", "marktfuehrer", bew(4, 4, 3, 5, 1, 4)),
-        (toepfe_p1, "Topf-Füllstand nebeneinander", "Statt Ring und Balkenliste: fünf Töpfe als Füllstand (was noch drin ist) nebeneinander, darunter „je Tag“ und Vormonat als Tabelle.", "empfehlung", bew(5, 4, 4, 4, 5, 4)),
-        (toepfe_liste, "Balken mit Heute-Strich", "Statt Ring: dicke Balken je Topf mit einem Strich für „heute“ – links davon ist man im Plan.", "", bew(4, 5, 4, 4, 3, 5)),
-        (toepfe_umschlag, "Umschläge", "Statt Budgets überlappende Umschläge wie bei der Bargeld-Methode, oben der Restbetrag.", "", bew(3, 4, 4, 3, 4, 3)),
-        (toepfe_tabelle, "Monatsvergleich-Tabelle", "Statt Ring eine Tabelle Okt · Nov · Dez je Topf mit Hinweis auf Ausreißer.", "", bew(3, 4, 5, 3, 4, 4)),
+        (toepfe_mf, "So macht es der Marktführer (Finanzguru Budgets)", MF_TXT + "Ring „Noch verfügbar“ oben, Budgets mit Kreis-Symbol und Fortschrittsbalken, „Budget anlegen“.", "marktfuehrer", bew(4, 4, 3, 5, 1, 4)),
+        (toepfe_v2, "Gläser mit Heute-Strich", "Statt Ring und Balkenliste: fünf fein gezeichnete Gläser, Füllung = was noch drin ist, gestrichelter Heute-Strich, darunter „je Tag noch“ und November.", "empfehlung", bew(5, 4, 5, 4, 5, 4)),
+        (toepfe_v3, "Feine Balken mit Heute-Strich", "Statt Ring dünne Balken je Topf mit einem Strich für heute.", "", bew(5, 5, 4, 4, 3, 5)),
+        (toepfe_v4, "Ein Glas groß", "Statt Ring ein gewählter Topf groß als Glas, die anderen klein darunter.", "", bew(3, 4, 4, 3, 4, 4)),
+        (toepfe_v5, "Gegen November", "Statt Ring je Topf zwei feine Balken (November, Dezember) und die Topf-Grenze.", "", bew(3, 4, 5, 3, 4, 4)),
     ]),
     ("fix", "Fix (Fixkosten und Verträge)", [
-        (fix_mf, "So macht es der Marktführer (Finanzguru Verträge)", MF_TXT + "Summe Fixkosten in Karte, Umschalter Ausgaben/Einnahmen, Vertragsliste mit Logo-Kreisen und „Kündigen“.", "marktfuehrer", bew(4, 4, 3, 5, 1, 4)),
-        (fix_p1, "Fixkosten-Kalender", "Statt Logo-Liste ein Monatskalender mit den Abbuchungstagen, darunter „kommt noch“ und „bezahlt“ getrennt, Kündigungsfrist rot.", "empfehlung", bew(5, 4, 5, 4, 5, 4)),
-        (fix_jahr, "Jahressumme", "Statt Monatsliste jede Fixkoste mal 12 mit Balken – wie viel im Jahr fest weg ist.", "", bew(3, 4, 5, 3, 4, 4)),
-        (fix_frist, "Kündigungs-Wecker", "Statt nach Betrag nach nächster Kündigungsfrist sortiert, Tage bis zur Frist als Feld.", "", bew(4, 4, 5, 3, 4, 4)),
-        (fix_wochen, "Fix nach Wochen", "Statt Liste fünf Wochenzeilen mit Balken, wann Geld fest abgeht.", "", bew(3, 4, 4, 3, 4, 4)),
+        (fix_mf, "So macht es der Marktführer (Finanzguru Verträge)", MF_TXT + "Summe in Karte, Umschalter Ausgaben/Einnahmen, Vertragsliste mit Logo-Kreisen.", "marktfuehrer", bew(4, 4, 3, 5, 1, 4)),
+        (fix_v2, "Monats-Linie + kommt noch/bezahlt", "Statt Logo-Liste eine feine Monatslinie mit den Abbuchungstagen und Heute-Strich, darunter „kommt noch“ und „bezahlt“ getrennt, Kündigungsfrist farbig.", "empfehlung", bew(5, 4, 5, 4, 5, 4)),
+        (fix_v3, "Kalender", "Statt Liste ein heller Monatskalender mit Beträgen an den Abbuchungstagen.", "", bew(4, 4, 5, 4, 4, 3)),
+        (fix_v4, "Jahressumme", "Statt Monatsliste jede Fixkoste × 12 mit feinem Balken.", "", bew(3, 4, 5, 3, 4, 4)),
+        (fix_v5, "Kündigungsfristen", "Statt nach Betrag nach nächster Frist sortiert, Tage bis zur Frist groß.", "", bew(4, 4, 5, 3, 4, 4)),
     ]),
     ("profil", "Profil", [
-        (profil_mf, "So macht es der Marktführer (Finanzguru Mehr)", MF_TXT + "Nutzerkonto mit E-Mail oben, Gruppen-Karten mit Symbolen im Kreis (Bankzugänge, Benachrichtigungen, Plus), „Abmelden“.", "marktfuehrer", bew(3, 4, 3, 5, 1, 4)),
-        (profil_p1, "Formularblatt", "Statt Nutzerkonto und Symbolkreisen: ein Formularblatt mit Monatsbeginn in Kästchen, Datenhinweis „bleibt auf diesem iPhone“, Export als zwei Knöpfe, Abo ehrlich ausgeschrieben.", "empfehlung", bew(5, 5, 5, 4, 5, 4)),
-        (profil_spalten, "Monat in einem Satz", "Statt Kontoangaben ein Satz, der den eigenen Monat zusammenfasst, darunter schlichte Zeilen.", "", bew(4, 4, 5, 3, 4, 3)),
-        (profil_abo, "Abo oben", "Statt Konto oben das Abo-Angebot als farbiger Block, darunter Einstellungen mit Symbolen.", "", bew(3, 4, 3, 4, 3, 4)),
-        (profil_blatt, "Aufklappbare Abschnitte", "Statt Kartengruppen aufklappbare Abschnitte mit Kurzstand rechts.", "", bew(4, 4, 4, 3, 3, 4)),
+        (profil_mf, "So macht es der Marktführer (Finanzguru Mehr)", MF_TXT + "Nutzerkonto mit E-Mail, Gruppen-Karten mit Symbolen im Kreis, „Abmelden“.", "marktfuehrer", bew(3, 4, 3, 5, 1, 4)),
+        (profil_v2, "Dein Monat als Satz", "Statt Nutzerkonto und Symbolkreisen ein Satz über den eigenen Monat (Unterstrichenes antippen), darunter offene Zeilen ohne Karten, Abo ehrlich ausgeschrieben.", "empfehlung", bew(5, 4, 5, 4, 5, 4)),
+        (profil_v3, "Graue Gruppen", "Statt Konto oben drei graue Gruppen (Monat, Daten, Abo) wie in den iPhone-Einstellungen.", "", bew(4, 5, 4, 5, 2, 5)),
+        (profil_v4, "Abo oben", "Statt Konto das Abo-Angebot oben in feinem Rahmen, darunter Zeilen.", "", bew(3, 4, 3, 4, 3, 4)),
+        (profil_v5, "Aufklappbar", "Statt Kartengruppen aufklappbare Abschnitte mit Kurzstand rechts.", "", bew(4, 4, 4, 3, 4, 4)),
     ]),
 ]
 
-ABSTAND = {
-    "monat": ({"farbe": "anders", "schrift": "anders", "formen": "anders", "symbole": "anders", "start": "anders", "wortwahl": "anders"},
-              {"a": "anders", "b": "anders", "c": "anders", "d": "anders", "e": "anders", "f": "gleich"},
-              ["Große Monatsrest-Zahl mit „pro Tag noch“ in Formular-Kästchen (statt Kontostand)",
-               "Tagesstreifen: 31 Säulen, eine je Tag, Fläche = Tagesausgabe gegen gestrichelten Tagesplan, Zukunft schraffiert"]),
-    "tippen": ({"farbe": "anders", "schrift": "anders", "formen": "anders", "symbole": "anders", "start": "anders", "wortwahl": "anders"},
-               {"a": "anders", "b": "anders", "c": "anders", "d": "anders", "e": "anders", "f": "anders"}, []),
-    "bon": ({"farbe": "anders", "schrift": "anders", "formen": "anders", "symbole": "anders", "start": "anders", "wortwahl": "anders"},
-            {"a": "anders", "b": "anders", "c": "anders", "d": "anders", "e": "anders", "f": "anders"}, []),
-    "buchungen": ({"farbe": "anders", "schrift": "anders", "formen": "anders", "symbole": "anders", "start": "anders", "wortwahl": "gleich"},
-                  {"a": "anders", "b": "gleich", "c": "anders", "d": "gleich", "e": "anders", "f": "gleich"}, []),
-    "toepfe": ({"farbe": "anders", "schrift": "anders", "formen": "anders", "symbole": "anders", "start": "anders", "wortwahl": "anders"},
-               {"a": "anders", "b": "anders", "c": "anders", "d": "anders", "e": "anders", "f": "gleich"}, []),
-    "fix": ({"farbe": "anders", "schrift": "anders", "formen": "anders", "symbole": "anders", "start": "anders", "wortwahl": "anders"},
-            {"a": "anders", "b": "anders", "c": "anders", "d": "anders", "e": "anders", "f": "gleich"}, []),
-    "profil": ({"farbe": "anders", "schrift": "anders", "formen": "anders", "symbole": "anders", "start": "anders", "wortwahl": "anders"},
-               {"a": "anders", "b": "anders", "c": "gleich", "d": "anders", "e": "anders", "f": "anders"}, []),
+ABSTAND = {  # sichtbar (Farbe, Schrift, Formen, Symbole, Start, Wortwahl) / Aufbau (a..f) für Platz 1
+    "monat": ("666", "anders anders anders anders anders anders", "anders anders anders anders anders gleich",
+              ["Große, leichte Monatsrest-Zahl mit „pro Tag noch“-Marke (statt Kontostand)", "Tagesstreifen: 31 feine Säulen gegen gestrichelten Tagesplan, Zukunft als Umriss in Höhe „pro Tag noch“, Heute-Punkt"]),
+    "tippen": ("", "anders anders anders anders anders anders", "anders anders anders anders anders anders", []),
+    "bon": ("", "anders anders anders anders anders anders", "anders anders anders anders anders anders", []),
+    "buchungen": ("", "anders anders anders anders anders gleich", "anders gleich anders gleich anders anders", []),
+    "toepfe": ("", "anders anders anders anders anders anders", "anders anders anders anders anders gleich", []),
+    "fix": ("", "anders anders anders anders anders anders", "anders anders anders anders anders gleich", []),
+    "profil": ("", "anders anders anders anders anders anders", "anders anders gleich anders anders anders", []),
 }
+SKEYS = ["farbe", "schrift", "formen", "symbole", "start", "wortwahl"]
+AKEYS = ["a", "b", "c", "d", "e", "f"]
 AUFBAU_TXT = {"a": "Hauptelement", "b": "Anordnung", "c": "Diagrammart", "d": "Hauptknöpfe", "e": "Gruppierung", "f": "Aufteilung"}
+
+BEGRUENDUNG = {
+    "monat": "Hauptaufgabe ohne Tipp: Monatsrest groß und leicht, „pro Tag noch“ als einzige farbige Marke, darunter die Rechnung in einer Zeile. "
+             "Der Tagesstreifen zeigt sofort teure Tage (Koralle) und was pro Tag noch geht (Umrisse). Bon-Knopf schwarz am Daumen.",
+    "tippen": "3 Tipps (＋, Betrag, Topf); der Topf-Tipp speichert. Große leichte Zahl, ruhige Tastatur auf grauen Flächen, Vorschau „danach pro Tag“.",
+    "bon": "Bon und Ergebnis nebeneinander: man prüft am Original. Jedes Feld sagt neutral „gut lesbar“ oder „bitte prüfen“ (kein grünes „sicher“), gebucht erst mit „Stimmt“.",
+    "buchungen": "Offene Tagesabschnitte statt Karten, Tagessumme rechts und ein feiner Tagesbalken gegen den Plan – teure Tage fallen auf, ohne Logos und Kreise.",
+    "toepfe": "Gläser zeigen, was noch drin ist; der gestrichelte Heute-Strich sagt, ob man im Plan ist. Tabelle „je Tag noch“ und November ohne Ring.",
+    "fix": "Die Monatslinie beantwortet „wann geht was ab?“ ohne schweren Kalender; getrennt „kommt noch“/„bezahlt“, Kündigungsfrist farbig.",
+    "profil": "Ein Satz fasst den Monat zusammen (Monatsbeginn, Geld, Rest für den Alltag), Daten-Hinweis „bleibt auf diesem iPhone“, Abo mit Preis ausgeschrieben.",
+}
 
 
 def build():
-    out = {"app": "Monatsrest", "stand": "14.12.2026", "leitbild": "Finanzguru (Aufbau), Money Manager (Hand-Eingabe)",
-           "gewichte": W, "summe_formel": "Σ Punkte × Gewicht / 5 (höchstens 100)",
-           "stile": STILE, "bildschirme": []}
+    out = {"app": "Monatsrest", "runde": 2, "stand": "14.12.2026", "auftrag": "leicht und modern (Inhaber), Stil-Vorbild Cal AI",
+           "leitbild": "Finanzguru (Aufbau), Money Manager (Hand-Eingabe)", "gewichte": W8,
+           "summe_formel": "Σ Punkte × Gewicht / 5 (höchstens 100)", "stile": STILE, "bildschirme": []}
     for key, titel, vs in BILDSCHIRME:
         varr = []
         for n, (fn, name, text, marke, b) in enumerate(vs, 1):
             html = fn(f"{key[:3]}{n}")
-            if len(html.encode()) > 8600:
-                print("ZU GROSS", key, n, len(html.encode()))
             varr.append({"name": name, "text": text, "html": html, "marke": marke, "bewertung": b,
                          "bild": f"Apps/Monatsrest/entwuerfe/bilder/{key}-{n}.jpg"})
-        s, a, mk = ABSTAND[key]
-        ab = {"sichtbar": s, "sichtbar_anders": f"{sum(v == 'anders' for v in s.values())}/6",
-              "aufbau": a, "aufbau_anders": f"{sum(v == 'anders' for v in a.values())}/6", "markenzeichen": mk,
-              "bild": f"Apps/Monatsrest/entwuerfe/bilder/{key}-grau-platz1-vs-marktfuehrer.jpg"}
+        _, s, a, mk = ABSTAND[key]
+        sd = dict(zip(SKEYS, s.split()))
+        ad = dict(zip(AKEYS, a.split()))
+        ab = {"sichtbar": sd, "sichtbar_anders": f"{sum(v == 'anders' for v in sd.values())}/6",
+              "aufbau": ad, "aufbau_anders": f"{sum(v == 'anders' for v in ad.values())}/6", "markenzeichen": mk}
         out["bildschirme"].append({"key": key, "titel": titel, "varianten": varr, "abstand": ab})
     with open(os.path.join(HERE, "entwuerfe.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     write_index(out)
+    write_stile(out)
     write_bewertung(out)
     for b in out["bildschirme"]:
         print(b["key"], [len(v["html"].encode()) for v in b["varianten"]])
 
+
+PAGE_CSS = """
+:root{--p-bg:#F6F7F9;--p-card:#FFFFFF;--p-ink:#15171C;--p-sub:#5F6470;--p-line:#E3E6EB}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--p-bg:#0E0F12;--p-card:#1A1C21;--p-ink:#F2F3F5;--p-sub:#A3A8B2;--p-line:#2A2D34}}
+:root[data-theme=dark]{--p-bg:#0E0F12;--p-card:#1A1C21;--p-ink:#F2F3F5;--p-sub:#A3A8B2;--p-line:#2A2D34}
+body{margin:0;background:var(--p-bg);color:var(--p-ink);font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--p-bg);border-bottom:1px solid var(--p-line);padding:12px 16px}
+h1{font-size:19px;margin:0 0 8px;font-weight:600} h2{font-size:21px;margin:28px 0 4px;font-weight:600}
+.st{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.st button{display:flex;gap:8px;align-items:flex-start;text-align:left;min-width:220px;max-width:260px;border:1px solid var(--p-line);background:var(--p-card);padding:9px;border-radius:12px;cursor:pointer;font:inherit;font-size:13px;color:var(--p-ink)}
+.st button.on{border-color:var(--p-ink);box-shadow:inset 0 0 0 1px var(--p-ink)}
+.st i{flex:none;width:28px;height:28px;border-radius:8px;background:linear-gradient(90deg,var(--b) 0 50%,var(--a) 50%);border:1px solid var(--p-line)}
+.st small{color:var(--p-sub)} .dk{margin-left:auto;font-size:13px;color:var(--p-sub)}
+main{padding:0 16px 60px} .ab{color:var(--p-sub);margin:0 0 10px;max-width:900px}
+.row{display:flex;gap:18px;overflow-x:auto;padding-bottom:10px}
+figure{margin:0;flex:none;width:254px} .ph{width:254px;height:550px;overflow:hidden;border:1px solid var(--p-line);border-radius:22px;background:#fff}
+.sc{transform:scale(.6513);transform-origin:0 0;width:390px}
+figure.empfehlung .ph{outline:2px solid var(--p-ink);outline-offset:3px}
+figcaption{font-size:13px;padding-top:8px} figcaption p{margin:4px 0;color:var(--p-sub)} .bw{font-variant-numeric:tabular-nums}
+em{display:table;font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;margin-bottom:4px;border-radius:999px}
+em.mf{background:var(--p-line);color:var(--p-ink)} em.p1{background:var(--p-ink);color:var(--p-bg)}
+"""
 
 def write_index(d):
     links = "".join(s["fonts"] for s in d["stile"])
@@ -1116,8 +999,8 @@ def write_index(d):
     btns = ""
     for i, s in enumerate(d["stile"]):
         v = s["vars"]
-        btns += (f'<button data-i="{i}" style="--b:{v["--bg"]};--a:{v["--ac"]};--k:{v["--ink"]}"><i></i><span><b>{s["name"]}</b>'
-                 f'{" · Empfehlung" if s["marke"] else ""}<br><small>{s["inspiration"]}</small></span></button>')
+        btns += (f'<button data-i="{i}" style="--b:{v["--bg"]};--a:{v["--ac"]}"><i></i><span><b>{s["name"]}</b>'
+                 f'{" · Empfehlung" if s["marke"] else ""}<br><small>{s["schrift"]}</small></span></button>')
     secs = ""
     for b in d["bildschirme"]:
         cards = ""
@@ -1129,79 +1012,104 @@ def write_index(d):
         ab = b["abstand"]
         secs += (f'<section><h2>{b["titel"]}</h2><p class="ab">Abstand Platz 1 zum Marktführer: sichtbar {ab["sichtbar_anders"]}, Aufbau {ab["aufbau_anders"]}'
                  f'{(" · Markenzeichen: " + "; ".join(ab["markenzeichen"])) if ab["markenzeichen"] else ""}</p><div class="row">{cards}</div></section>')
-    styles_js = json.dumps([s["vars"] for s in d["stile"]], ensure_ascii=False)
+    styles_js = json.dumps([[s["vars"], s["dark"]] for s in d["stile"]], ensure_ascii=False)
     html = f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Monatsrest – Entwürfe</title>{links}
-<style>
-:root{{--p-bg:#F4F4F2;--p-ink:#17171A;--p-sub:#66666E;--p-line:#D9D9DE}}
-body{{margin:0;background:var(--p-bg);color:var(--p-ink);font:15px/1.45 system-ui,sans-serif}}
-header{{position:sticky;top:0;z-index:5;background:var(--p-bg);border-bottom:1px solid var(--p-line);padding:12px 16px}}
-h1{{font-size:20px;margin:0 0 8px}} h2{{font-size:22px;margin:28px 0 4px}}
-.st{{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}}
-.st button{{display:flex;gap:8px;align-items:flex-start;text-align:left;min-width:220px;max-width:260px;border:1.5px solid var(--p-line);background:#fff;padding:8px;border-radius:6px;cursor:pointer;font:inherit;font-size:13px;color:var(--p-ink)}}
-.st button.on{{border-color:var(--p-ink);box-shadow:inset 0 0 0 1px var(--p-ink)}}
-.st i{{flex:none;width:30px;height:30px;background:linear-gradient(90deg,var(--b) 0 50%,var(--a) 50%);border:1px solid var(--k)}}
-.st small{{color:var(--p-sub)}}
-main{{padding:0 16px 60px}} .ab{{color:var(--p-sub);margin:0 0 10px;max-width:900px}}
-.row{{display:flex;gap:18px;overflow-x:auto;padding-bottom:10px}}
-figure{{margin:0;flex:none;width:254px}} .ph{{width:254px;height:550px;overflow:hidden;border:1px solid var(--p-line);border-radius:4px;background:#fff}}
-.sc{{transform:scale(.6513);transform-origin:0 0;width:390px}}
-figure.empfehlung .ph{{outline:3px solid var(--p-ink);outline-offset:2px}}
-figcaption{{font-size:13px;padding-top:8px}} figcaption p{{margin:4px 0;color:var(--p-sub)}} .bw{{font-variant-numeric:tabular-nums}}
-em{{display:table;font-style:normal;font-size:11px;font-weight:700;padding:2px 6px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}}
-em.mf{{background:#E4E4E8;color:#333}} em.p1{{background:var(--p-ink);color:#fff}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme=light]){{--p-bg:#141416;--p-ink:#EDEDEF;--p-sub:#A0A0A8;--p-line:#33333A}} :root:not([data-theme=light]) .st button{{background:#1E1E22}} :root:not([data-theme=light]) em.p1{{color:#141416}}}}
-</style></head><body>
-<header><h1>Monatsrest · 7 Bildschirme × 5 Entwürfe</h1><div class="st">{btns}</div></header>
+<title>Monatsrest Entwürfe 2</title>{links}<style>{PAGE_CSS}</style></head><body>
+<header><h1>Monatsrest · Runde 2 „leicht und modern“ · 7 Bildschirme × 5 Entwürfe</h1><div class="st">{btns}<label class="dk"><input type="checkbox" id="dk"> Dunkelmodus</label></div></header>
 <main id="m">{secs}</main>
 <script>
-const S={styles_js};const m=document.getElementById('m');const bs=[...document.querySelectorAll('.st button')];
-function pick(i){{Object.entries(S[i]).forEach(([k,v])=>m.style.setProperty(k,v));bs.forEach((b,j)=>b.classList.toggle('on',j==i));try{{localStorage.setItem('mr-stil',i)}}catch(e){{}}}}
-bs.forEach(b=>b.onclick=()=>pick(+b.dataset.i));let s={emp};try{{const x=localStorage.getItem('mr-stil');if(x!==null)s=+x}}catch(e){{}}pick(s);
+const S={styles_js};const m=document.getElementById('m');const bs=[...document.querySelectorAll('.st button')];const dk=document.getElementById('dk');let cur={emp};
+function pick(i){{cur=i;const v=S[i][dk.checked?1:0];Object.entries(v).forEach(([k,x])=>m.style.setProperty(k,x));bs.forEach((b,j)=>b.classList.toggle('on',j==i));try{{localStorage.setItem('mr2-stil',i)}}catch(e){{}}}}
+bs.forEach(b=>b.onclick=()=>pick(+b.dataset.i));dk.onchange=()=>pick(cur);try{{const x=localStorage.getItem('mr2-stil');if(x!==null)cur=+x}}catch(e){{}}pick(cur);
 </script></body></html>"""
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(html)
 
 
-BEGRUENDUNG = {
-    "monat": "Hauptaufgabe ohne Tipp: Monatsrest und „pro Tag noch“ stehen ganz oben, der Tagesstreifen zeigt sofort, an welchen Tagen es zu viel war; "
-             "Bon-Knopf breit am Daumen. Ehrlich: die Rechnung (rein − fix − ausgegeben) steht in einer Zeile darunter. Beide Markenzeichen sichtbar.",
-    "tippen": "3 Tipps (＋, Betrag, Topf) statt 5–6; kein Speichern-Knopf, der Topf-Tipp speichert. Vorschau „danach pro Tag“ macht die Folge sichtbar.",
-    "bon": "Bon und Ergebnis nebeneinander: man prüft am Original. Jedes Feld sagt „sicher“ oder „bitte prüfen“, gebucht wird erst mit „Stimmt“; "
-           "Bon-Streifen zeigt, welcher Posten in welchen Topf fällt.",
-    "buchungen": "Tagesblöcke mit großer Tageszahl und Tagesbalken gegen den Plan – man sieht in der Liste, welcher Tag teuer war; Bon/getippt als Marke. "
-                 "Aufbau bleibt eine Liste nach Tag (vertraut), deshalb nur 3/6 Aufbau-Unterschiede (Mindestmaß erfüllt).",
-    "toepfe": "Füllstand zeigt, was noch drin ist (nicht, was weg ist) – passt zum Wort „Topf“; darunter „je Tag“ und Vormonat ohne Ring.",
-    "fix": "Kalender der Abbuchungstage beantwortet „wann geht was ab?“; getrennt „kommt noch“/„bezahlt“, Kündigungsfrist hervorgehoben, Vorschläge zum Eintragen.",
-    "profil": "Formularblatt statt Konto: Monatsbeginn in Kästchen, Datenhinweis „bleibt auf diesem iPhone“, Abo mit Preis und Gratis-Umfang ausgeschrieben.",
+def write_stile(d):
+    links = "".join(s["fonts"] for s in d["stile"])
+    start = next(v for v in d["bildschirme"][0]["varianten"] if v["marke"] == "empfehlung")
+    figs = ""
+    for i, s in enumerate(d["stile"]):
+        vv = ";".join(f"{k}:{v}" for k, v in s["vars"].items())
+        figs += (f'<figure class="{s["marke"]}"><div class="ph" style="{vv}"><div class="sc">{start["html"].replace("mon2", "mon2s" + str(i))}</div></div>'
+                 f'<figcaption>{"<em class=p1>Empfehlung</em>" if s["marke"] else ""}<b>{chr(65 + i)} · {s["name"]}</b><p>{s["inspiration"]}</p><p>{s["schrift"]}</p>'
+                 f'<p>Hintergrund {s["vars"]["--bg"]} · Fläche {s["vars"]["--surf"]} · Akzent {s["vars"]["--ac"]} · Ecken {s["vars"]["--r"]}</p></figcaption></figure>')
+    html = f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monatsrest Grundstile</title>{links}<style>{PAGE_CSS} figure{{width:300px}} .ph{{width:300px;height:649px}} .sc{{transform:scale(.7692)}}</style></head><body>
+<header><h1>Monatsrest · 4 leichte Grundstile am Start-Bildschirm</h1></header><main><div class="row" style="margin-top:20px">{figs}</div></main></body></html>"""
+    with open(os.path.join(HERE, "stile.html"), "w", encoding="utf-8") as fh:
+        fh.write(html)
+
+
+SELBST = {  # ehrliche Selbstprüfung je Platz-1-Kandidat (nach Ansicht der gerenderten Bilder)
+    "monat": ("Ja, weitgehend: viel Weiß, eine große Zahl in 300er-Strich, feine Säulen, ein schwarzer Knopf – nahe an Cal AI, ohne Ring. "
+              "Etwas voll im unteren Drittel (Fix + Heute + Knopf).",
+              "Teilweise: die Pille „46,50 € pro Tag noch“ mit Punkt, der runde Profil-Knopf und der schwarze Pillen-Knopf sind heute Standard. "
+              "Eigen machen es der Tagesstreifen (Umriss-Zukunft, Heute-Punkt) und die Rechenzeile – deshalb E 4, nicht 5."),
+    "tippen": ("Ja: nur Zahl, Topf-Reihe und ruhige graue Tasten.",
+               "Große Zahl + Zifferntastatur ist das übliche Muster aller Rechner-Apps; eigen ist nur „Topf-Tipp speichert“ und „danach pro Tag“. E 4."),
+    "bon": ("Ja: Bon als leicht schräges Papier auf Weiß, Felder als offene Zeilen, eine Farbe nur für „bitte prüfen“.",
+            "Nein: Bon neben Ergebnis und der Posten-Streifen kommen aus der Sache; keine Karten, keine Symbolkreise."),
+    "buchungen": ("Ja, aber dichter als die anderen Seiten (viele Zeilen); die feinen Tagesbalken wirken leicht.",
+                  "Gering: eine Liste nach Tag ist überall gleich; eigen sind Tagesbalken mit Plan-Strich und die farbige Tagessumme. E 4."),
+    "toepfe": ("Ja: fünf dünn gezeichnete Gläser mit grauer Füllung, eine Farbe nur für knappe Töpfe.",
+               "Nein: kein Ring, keine Fortschrittsbalken-Liste; Gläser mit Heute-Strich sind Markenzeichen."),
+    "fix": ("Ja: eine feine Linie statt Kalender-Raster, große leichte Summe.",
+            "Nein: Monatslinie mit Heute-Strich und Trennung „kommt noch/bezahlt“ ist eigen; Liste ohne Logos."),
+    "profil": ("Ja: ein Satz in leichter Schrift statt Kontokarte, offene Zeilen, iOS-Schalter.",
+               "Nein für den Satz; die Zeilen darunter sind bewusst vertraut (iOS-Einstellungen)."),
 }
 
 def write_bewertung(d):
-    L = ["# Monatsrest – Bewertung der Entwürfe", "",
-         "Stand 14.12.2026 · Gewichte A25 B20 C15 D10 E20 F10 (Nachtrag 17:15), Summe = Σ Punkte × Gewicht / 5 (höchstens 100).",
-         "A Hauptaufgabe schnell · B lesbar · C ehrlich · D vertrauter Ablauf · E eigenständig/kein KI-Look · F baubar (8 Sprachen, große Schrift, kleine iPhones).",
-         "Bewerter: Claude (App-Chat). Zweitprüfer ohne Vorwissen und Astra-Runden (Nachträge 17:45/18:35) stehen noch aus.",
-         "Bilder im Empfehlungs-Stil „Überweisungsträger“: `bilder/<bildschirm>-<1..5>.jpg`; Graustufen-Vergleich: `bilder/<bildschirm>-grau-platz1-vs-marktfuehrer.jpg`.", ""]
+    L = ["# Monatsrest – Bewertung Runde 2 „leicht und modern“", "",
+         "Stand 14.12.2026 · Auftrag Inhaber: alle Grundstile und Varianten neu, leicht und modern (Bezug Cal AI), kein Beige, keine Retro-/Formular-Optik.",
+         "Gewichte A25 B20 C15 D10 E20 F10, Summe = Σ Punkte × Gewicht / 5 (höchstens 100). E schließt das Sperrkriterium „leicht & modern“ ein: "
+         "wer schwer/altbacken wirkt, bekommt höchstens E 2.",
+         "A Hauptaufgabe schnell · B lesbar · C ehrlich · D vertrauter Ablauf · E eigenständig/kein KI-Look/leicht · F baubar (8 Sprachen, große Schrift, kleine iPhones).",
+         "Bewerter: Claude (Entwurfs-Agent). Bilder im Empfehlungs-Stil „Frühlicht“: `bilder/<bildschirm>-<1..5>.jpg` (Variante 1 = Marktführer, neutral grau nachgezeichnet).",
+         "Vorige Runde (Überweisungsträger): `alt/`.", "",
+         "## Grundstile", "",
+         "| | Stil | Hintergrund / Fläche | Akzent | Schriften | Ecken | Urteil |", "|---|---|---|---|---|---|---|"]
+    ur = {"fruehlicht": "**Platz 1** – am nächsten an „leicht wie Cal AI“, Koralle nur als Signal, Schwarz als Knopf; warm genug für Geld ohne Beige.",
+          "glashaus": "2 – ruhig und frisch; Grün als Knopf liest sich aber als „alles gut“ und konkurriert mit „über Plan“-Rot (zwei Signalfarben).",
+          "himbeere": "3 – eigenständig, Bricolage gibt Charakter; Himbeere auf Knopf und Warnung zugleich ist doppeldeutig.",
+          "kobaltluft": "4 – sehr fein (Geist 200), aber am nächsten am Fintech-Standard (Blau + Grotesk); Blau + Rot = zwei Farben."}
+    for i, st in enumerate(d["stile"]):
+        v = st["vars"]
+        L.append(f"| {chr(65 + i)} | {st['name']} | `{v['--bg']}` / `{v['--surf']}` | `{v['--ac']}` (Knopf `{v['--btn']}`) | {st['schrift']} | {v['--r']} | {ur[st['key']]} |")
+    L += ["", "Inspiration je Stil und Hintergrund-Prüfung (Farbton/Sättigung, Beige-Sperre): `stile.html`, `hintergrund-pruefung.md` (Skript `pruefe_hintergrund.py`, alle „ok“).",
+          "Alle Hauptschriften sind Google-Fonts-Grotesks, keine davon Inter/Roboto/SF/Helvetica, keine Buch-Serife; keine der vergebenen Stilwelten "
+          "(Signalgelb+Schwarz, Bonrot+Golos, Ultramarin+Archivo, Pflaume+Schibsted, Violett+Archivo, Taschenkalender-Rot+Schibsted).", ""]
     for b in d["bildschirme"]:
         ab = b["abstand"]
-        L += [f"## {b['titel']}", "", "| Nr | Variante | Marke | A | B | C | D | E | F | Summe |", "|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"## {b['titel']}", "", "| Nr | Variante | Unterschied zum Marktführer | Marke | A | B | C | D | E | F | Summe |", "|---|---|---|---|---|---|---|---|---|---|---|"]
         for n, v in enumerate(b["varianten"], 1):
             w = v["bewertung"]
             mk = {"marktfuehrer": "Marktführer (nur Vergleich)", "empfehlung": "**Platz 1**"}.get(v["marke"], "")
-            L.append(f"| {n} | {v['name']} | {mk} | {w['A']} | {w['B']} | {w['C']} | {w['D']} | {w['E']} | {w['F']} | {w['summe']} |")
-        s = ", ".join(f"{k} {v}" for k, v in ab["sichtbar"].items())
-        a = ", ".join(f"{k} ({AUFBAU_TXT[k]}) {v}" for k, v in ab["aufbau"].items())
-        L += ["", f"**Abstand Platz 1 ↔ Marktführer:** sichtbar {ab['sichtbar_anders']} ({s}); Aufbau {ab['aufbau_anders']} ({a}).",
+            txt = v["text"].replace(MF_TXT, "")
+            L.append(f"| {n} | {v['name']} | {txt} | {mk} | {w['A']} | {w['B']} | {w['C']} | {w['D']} | {w['E']} | {w['F']} | {w['summe']} |")
+        sx = ", ".join(f"{k} {x}" for k, x in ab["sichtbar"].items())
+        ax = ", ".join(f"{k} ({AUFBAU_TXT[k]}) {x}" for k, x in ab["aufbau"].items())
+        L += ["", f"**Abstand Platz 1 ↔ Marktführer:** sichtbar {ab['sichtbar_anders']} ({sx}); Aufbau {ab['aufbau_anders']} ({ax}).",
               f"**Begründung Platz 1:** {BEGRUENDUNG[b['key']]}"]
         if ab["markenzeichen"]:
-            L.append("**Markenzeichen Start:** " + " · ".join(ab["markenzeichen"]))
-        L.append("")
-    L += ["## Hinweise", "",
-          "- Die Marktführer-Nachzeichnung nutzt dieselben Stil-Werte (Farbe/Schrift) wie alle Entwürfe, damit die Stilwahl alles umfärbt. "
-          "Der echte Marktführer hat Petrol/Dunkelblau und Systemschrift; „Schrift“ und „Farbe“ zählen deshalb als anders.",
-          "- Buchungen erreicht Aufbau nur 3/6 (Liste nach Tag bleibt bewusst vertraut); das ist das Mindestmaß nach Nachtrag 17:30.",
-          "- KI-Look-Prüfung (18:15 B): keine 2×2-Kacheln, keine Symbole im Farbkreis (nur in der Nachzeichnung), kein Ring als Hauptelement "
-          "(nur Nachzeichnung Töpfe), keine Verläufe, keine Emoji, keine Begrüßung, keine zentrierten Leerzustände.", ""]
+            L.append("**Markenzeichen Start:** " + " · ".join(ab["markenzeichen"]) + " (dazu auf Variante 3: Töpfe als Gläser mit Heute-Strich).")
+        a1, a2 = SELBST[b["key"]]
+        L += [f"**Selbstprüfung – wirkt das leicht und modern wie eine aktuelle Spitzen-App (Bezug Cal AI)?** {a1}",
+              f"**Selbstprüfung – sieht das nach KI-/Claude-Standarddesign aus?** {a2}", ""]
+    L += ["## Empfehlung", "",
+          "| Bildschirm | Platz 1 | Summe |", "|---|---|---|"]
+    for b in d["bildschirme"]:
+        n, v = next((n, v) for n, v in enumerate(b["varianten"], 1) if v["marke"] == "empfehlung")
+        L.append(f"| {b['titel']} | V{n} {v['name']} | {v['bewertung']['summe']} |")
+    L += ["", "Grundstil: **Frühlicht** (A). Zweitwahl Glashaus.", "",
+          "## Hinweise", "",
+          "- Die Marktführer-Nachzeichnung ist absichtlich neutral grau mit Systemschrift (eigene feste Werte, nicht umschaltbar); der echte Marktführer ist Petrol/Türkis.",
+          "- KI-Look-Prüfung: keine 2×2-Kacheln, keine Symbole im Farbkreis (nur Nachzeichnung), kein Ring (nur Nachzeichnung Töpfe), keine Verläufe/Glas, "
+          "keine Emoji, keine Begrüßung, keine zentrierten Leerzustände; graue Flächen nur gezielt (Pille, Suchfeld, Tasten), sonst offene Zeilen mit 1-px-Linien.",
+          "- Bekannte Schwächen: Monat Platz 1 unten dicht; Tippen V2 Topf-Reihe bricht bei langen Sprachen um (gewollt, 2 Zeilen); Buchungen bleibt Liste nach Tag (3/6 Aufbau, Mindestmaß).",
+          "- Blinde Zweitbewertung: `astra-eingabe-v2/` (gemischt, ohne Empfehlung).", ""]
     with open(os.path.join(HERE, "bewertung.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L))
 
