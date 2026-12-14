@@ -1,6 +1,6 @@
 # Übergabe Medizin-Wissen (für Nachfolger-Chat oder Konto 1)
 
-Stand 14.12.2026 ~21:05 Wien (Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 2)“, Wecker auf Teil 2 umgestellt), Konto 2, Chat „1 App-Programmierung › Medizin-Wissen“.
+Stand 14.12.2026 ~18:20 Wien (Teil 2 → Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 3)“, Wecker auf Teil 3 umgestellt). Hinweis: frühere Zeitangaben „~21:05“ waren zu spät angesetzt, Konto 2, Chat „1 App-Programmierung › Medizin-Wissen“.
 Zweig: claude/medizinwissen-leitbild (von claude/project-thread-hebc7k). Ordner Apps/MedizinWissen. Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
 Wecker „Wecker › Medizin-Wissen (stündlich)“ besteht (von der Steuerung angelegt) – keinen weiteren anlegen.
 
@@ -18,7 +18,24 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ besteht (von der Steuerung a
   docs/qualitaet/gegenlesen/eingabe/name-medizinwissen-auftrag.md (Zeile frage-name-medizinwissen-1 in anfrage.txt). SOLL.md Abschnitt 9 „Marke und Gestaltung“.
 - Läufe „Konzept-Gegenlesen“ nie parallel: nur per gh api dispatch starten, wenn keiner läuft und offene Zeilen da sind (Nachtrag 20:20, Guthaben ca. 215 $).
 
+- Teil 2: 4 Claude-Logos für „Recallo“ (marke/logo/, A–D hell/dunkel, uebersicht.png, Probebilder start-*.png, IDEEN.md mit Rangliste C > A > B > D;
+  gen_logos.py, render_logos.js). Astra-Symbole kommen mit frage-name-medizinwissen-1.
+- Teil 2: Bau begonnen (Platz 1 vorab freigegeben): project.yml (Ziel MedizinWissen, Anzeigename Recallo, Bundle com.nielspiter.medizinwissen), Config/Base.xcconfig,
+  Resources (Assets mit AccentColor Kreuz-Blau, PrivacyInfo von Briefklar, DemoStudy.json erfundenes Diabetes-Skript), Sources/L10n.swift (Sprachauswahl, von Schlaf),
+  Models.swift (StudyAnalysis passend zu medizinwissen.ts, SwiftData Deck/StudyCard, makeDeck), Repetition.swift (Kästchen-System 0/1/3/7/14/30/60 Tage,
+  Prüfungsdatum begrenzt Abstand), Recipe.swift (Theme Antwortbogen, Paywall, ScanFlowConfig mit Schwärzen von Patientenfeldern, Fragebogen level/exam/minutes),
+  Palette.swift (Farben, bogenFeld, Kaestchen), Tests/MedizinWissenTests.swift (6 Tests). Noch NICHT kompiliert (kein Mac; CI erst, wenn Views + Texte da sind).
+- Astra-Läufe: Stand 16:55 UTC lief/wartete „Konzept-Gegenlesen“ (Warteschlange ~60 Zeilen, 8 je Lauf); unsere Zeilen noch offen. Nicht parallel starten.
+
 ## Nächste Schritte (in dieser Reihenfolge)
+B. BAU fortsetzen (parallel zu Astra): MedizinWissenApp.swift (Vorlage Briefklar/BriefklarApp.swift + Schlaf NachtbuchApp: CoreRoot, demoResult aus DemoStudy.json,
+   .environment(\.locale), .id(language), .modelContainer(for: [Deck.self, StudyCard.self])); Views: RootView (Menü 3: Lernen·Skripte·Ich, TabShell + ScanFlowView<StudyAnalysis, AnyView>
+   wie Briefklar RootView), StartView (große Zahl fällig + Minuten-Tagesplan + Prüfungs-Countdown, Stapel-Kante), ResultView (Karten-Vorschau, Quelle, Speichern → makeDeck),
+   LearnView (Karte mit Quellen-Kante; Fallfrage mit 5 Kästchen ohne Kastenrahmen, Quelle antippbar mit Foto-Ausschnitt; Knöpfe nochmal/unsicher/sicher),
+   DecksView (Fächer-Regal), ProfileScreen (Sprache, Prüfungsdatum, Tagesziel; CoreSettingsView), PlanView für entry .planThenMain (Vorlage Schlaf PlanView).
+   Texte: Resources/<8 Sprachen>.lproj/Localizable.strings + InfoPlist.strings (Kamera/Fotos-Text), alle Schlüssel aus Recipe.swift (paywall.*, scan.*, q.*, refusal.*, tab.*);
+   python3 scripts/check_strings.py grün. AppIcon aus dem gewählten Logo (1024 PNG). APP.md Aufbau-Zeile. Dann ein Prüflauf (Push ohne [skip ci]).
+
 0. Astra-Ergebnisse abholen: frage-design-medizinwissen-entwurf-1 und frage-name-medizinwissen-1 (docs/qualitaet/gegenlesen/ auf cznay1). Name abstimmen (bis 3 Runden)
    → marke/ (Name, Markenidee, Logo-SVG Claude ≥ 3 + Astra), Grundstile aus der Markenidee ableiten (Antwortbogen passt zu „Recallo“).
 1. Astra-Ergebnis abholen (docs/qualitaet/gegenlesen/ auf cznay1, frage-design-medizinwissen-entwurf-1*), HTML nach entwuerfe/astra/ rendern (Astra-Variablen --ink/--sub auf --fg/--mute abbilden).

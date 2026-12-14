@@ -1,0 +1,124 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "internal_medicine",
+ "topic": "Diabetes mellitus – Grundlagen",
+ "source_title": "Skript Innere: Diabetes",
+ "cards": [
+  {
+   "front": "Welches Hormon senkt den Blutzucker?",
+   "back": "Insulin aus den B-Zellen der Langerhans-Inseln.",
+   "source_photo": 1,
+   "source_hint": "Zeile 3",
+   "source_quote": "Insulin senkt den Blutzuckerspiegel",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Wo wird Glukagon gebildet?",
+   "back": "In den A-Zellen der Langerhans-Inseln.",
+   "source_photo": 1,
+   "source_hint": "Zeile 5",
+   "source_quote": "Glukagon (A-Zellen)",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Was bewirkt Glukagon in der Leber?",
+   "back": "Glykogenabbau und Glukoneogenese – der Blutzucker steigt.",
+   "source_photo": 1,
+   "source_hint": "Kasten unten",
+   "source_quote": "Glykogenolyse, Glukoneogenese ↑",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Ab welchem Nüchtern-Blutzucker spricht man von Diabetes?",
+   "back": "Ab 126 mg/dl (7,0 mmol/l) bei zweimaliger Messung.",
+   "source_photo": 1,
+   "source_hint": "Tabelle, Zeile 2",
+   "source_quote": "≥ 126 mg/dl nüchtern",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Welcher Wert zeigt den Blutzucker der letzten 8–12 Wochen?",
+   "back": "Der HbA1c-Wert.",
+   "source_photo": 1,
+   "source_hint": "Tabelle, Zeile 4",
+   "source_quote": "HbA1c ≥ 6,5 %",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Was ist die Ursache des Typ-1-Diabetes?",
+   "back": "Autoimmune Zerstörung der B-Zellen → absoluter Insulinmangel.",
+   "source_photo": 1,
+   "source_hint": "Überschrift 2",
+   "source_quote": "Typ 1: autoimmun, absoluter Mangel",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "Eine 19-jährige Frau stellt sich mit Durst, häufigem Wasserlassen und 5 kg Gewichtsverlust in 3 Wochen vor. Der Blutzucker beträgt 412 mg/dl.",
+   "question": "Welcher Mechanismus erklärt die Beschwerden am ehesten?",
+   "options": [
+    "Absoluter Insulinmangel durch Zerstörung der B-Zellen",
+    "Insulinresistenz der Muskulatur",
+    "Vermehrte Glukagon-Bildung durch einen Tumor",
+    "Erhöhte Cortisol-Bildung",
+    "Verminderte Nierenschwelle für Glukose"
+   ],
+   "correct_index": 0,
+   "explanation": "Junges Alter, rascher Gewichtsverlust und sehr hoher Blutzucker passen zum Typ-1-Diabetes mit absolutem Insulinmangel.",
+   "wrong_explanations": [
+    "",
+    "Typisch für Typ 2, meist älter und übergewichtig.",
+    "Glukagonom ist sehr selten und zeigt Hautausschlag.",
+    "Cushing zeigt Stammfettsucht, nicht Gewichtsverlust.",
+    "Erklärt keinen Blutzucker von 412 mg/dl."
+   ],
+   "source_photo": 1,
+   "source_hint": "Überschrift 2",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "vignette": "Ein 58-jähriger Mann hat einen Nüchtern-Blutzucker von 134 mg/dl und bei der Wiederholung 131 mg/dl.",
+   "question": "Welche Aussage trifft zu?",
+   "options": [
+    "Die Diagnose Diabetes ist gesichert",
+    "Es liegt ein normaler Wert vor",
+    "Nur der HbA1c kann Diabetes sichern",
+    "Ein Wert über 200 mg/dl ist nötig",
+    "Der Wert ist nur nach dem Essen aussagekräftig"
+   ],
+   "correct_index": 0,
+   "explanation": "Zweimal ≥ 126 mg/dl nüchtern sichert die Diagnose.",
+   "wrong_explanations": [
+    "",
+    "Normal ist unter 100 mg/dl nüchtern.",
+    "Auch der Nüchternwert reicht laut Skript.",
+    "200 mg/dl gilt für Gelegenheitswerte.",
+    "Der Nüchternwert ist ausdrücklich ein Kriterium."
+   ],
+   "source_photo": 1,
+   "source_hint": "Tabelle, Zeile 2",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [
+  {
+   "term": "HbA1c",
+   "short": "Langzeit-Blutzuckerwert"
+  },
+  {
+   "term": "Glukoneogenese",
+   "short": "Neubildung von Glukose in der Leber"
+  }
+ ],
+ "note": "Beispiel – erfundenes Skript."
+}
