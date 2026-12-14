@@ -5,7 +5,6 @@ import SwiftData
 /// Gespeichert nur auf dem iPhone (SwiftData).
 @Model
 final class Reading {
-    var id: UUID = UUID()
     var date: Date = Date()
     var systolic: Int = 0
     var diastolic: Int = 0

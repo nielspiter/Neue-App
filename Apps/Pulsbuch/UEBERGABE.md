@@ -20,13 +20,28 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Platz 1 je Bildschirm: Start-A1, Eintragen-A1, Leiste-A1, Verlauf-A1, Bericht-A1, Profil-A1, Gesamtbild-A1 (Petrol #2F6F68 +
   Aprikose #E58B4E). Übernommene Einzelideen aus B: Plus beschriftet „Eintragen“ (Leiste-B1), Morgen/Abend-Spalten als
   Ansicht im Verlauf (Verlauf-B2) für später. Wahl des Inhabers steht aus → bis dahin Platz 1.
-- 14.12.: Bau begonnen: `Sources/Models.swift` (Messung, Stichworte, Tageszeit), `Sources/Insights.swift` (Mittel, Filter,
-  Morgen/Abend, Zielbereich, Plausibilität, CSV).
+- 14.12.: **Erste Fassung gebaut (Platz 1, nur offline geprüft, nie übersetzt – kein Mac, kein CI-Lauf ohne Ja):**
+  - `Sources/Models.swift` (SwiftData `Reading`, Stichworte, Tageszeit), `Insights.swift` (Mittel, Filter, Morgen/Abend,
+    Zielbereich, Plausibilität, CSV), `Report.swift` (PDF über Kern-`ReportPDF`), `ReminderPlan.swift` (lokale Erinnerungen),
+    `Recipe.swift` (Variante, Farben, Abos, Fragebogen: Begrüßung · Messzeiten · Zielbereich), `PulsbuchApp.swift`.
+  - Ansichten: `RootView` (Leiste Heute · Verlauf · [+ Eintragen] · Bericht · Ich, Demo-Daten für Bildschirmfotos),
+    `TodayView`, `EntryView` (springt selbst weiter, Stichwort-Gruppen, „Bitte prüfen“), `HistoryView`, `ReportView`
+    (Swift Charts, Zielband, PDF/CSV teilen; 90-Tage-Diagramm = Premium), `MeView` (eigene Ansicht statt `CoreSettingsView`,
+    weil deren Datenschutz-Block von Fotos/KI spricht), `PlanView` (Fahrplan Punkte-Leiste), `Components` (Aprikosen-Knopf,
+    Ziel-Kennzeichen, Hinweis bei sehr hohen Werten, „misst nicht“-Zeile).
+  - Texte DE/EN (`check_strings.py`: „Übersetzungen OK“; Hinweise „unbenutzt“ nur für dynamisch gebildete Schlüssel
+    `tag.*`, `period.*`, `daypart.*`). Tests `Tests/PulsbuchTests.swift` (12 Fälle). `project.yml`, Symbol (`icon_motif.py`),
+    `PrivacyInfo.xcprivacy` (keine erhobenen Daten), `screenshots.txt`.
+  - Pulsbuch steht nicht in `scripts/aktive_apps.txt` → die CI baut es nicht von selbst (gewollt, nichts unter `scripts/` ändern).
 
 ## Nächster Schritt
-1. Bau mit Platz 1 fertigstellen: Recipe, App, Ansichten (Heute, Eintragen, Verlauf, Bericht mit PDF/CSV, Ich), Fragebogen + Plan,
-   Texte DE/EN, Tests, project.yml, Symbol. Offline prüfen (`python3 scripts/check_strings.py`). Kein CI-Lauf ohne Ja.
-2. Apple Health erst in Runde 2 (braucht Fähigkeit HealthKit an der App-ID → Einrichtung durch den Inhaber).
+1. Ein Prüflauf (Übersetzen + Tests + Bildschirmfotos) braucht das Ja des Inhabers / der Steuerung (FRAGE gemeldet).
+   Dafür Pulsbuch vorübergehend in die Bau-Liste aufnehmen lassen (Zugang 1, `scripts/aktive_apps.txt`) oder Einzel-Lauf.
+   Erwartbar: einige Übersetzungsfehler, weil der Swift-Text nie übersetzt wurde → nach dem Lauf beheben.
+2. Wahl des Inhabers auf der Entwurfsseite abholen und umsetzen.
+3. Runde 2: Apple Health (Fähigkeit HealthKit an der App-ID → Einrichtung durch den Inhaber), mehrere Personen (Abo),
+   Morgen/Abend-Spalten im Verlauf (Verlauf-B2), Zeitraum-Vergleich. Datenschutz-/Hilfe-Seiten `docs/pulsbuch/` anlegen.
+4. Leitbild-Lücken: Video-Auswertung (docs/leitbild/videos/Blutdruck/) abwarten und einarbeiten; DE-Preis von SmartBP prüfen.
 
 ## Offene Fragen an den Inhaber (bis zur Antwort gilt die Empfehlung)
 - Leitlinien-Farben (ESH 2023) ja/nein – Empfehlung: ab Werk nur eigener Zielbereich, Farben nach Leitlinie auf Wunsch.
