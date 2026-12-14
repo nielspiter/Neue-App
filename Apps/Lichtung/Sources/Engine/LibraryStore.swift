@@ -25,7 +25,11 @@ final class LibraryStore {
     var deleteFailed = false
     /// Was im Durchgang zum Löschen gesammelt wurde (Kennungen).
     var passTrash: [String] = []
-    var passKept: Set<String> = []
+    /// Bewusst behalten: bleibt auf diesem iPhone gespeichert und kommt im Durchgang nicht wieder (Nachbesserung nach 40 Videos).
+    var passKept: Set<String> = [] {
+        didSet { if !isDemo { UserDefaults.standard.set(Array(passKept), forKey: Self.keptKey) } }
+    }
+    static let keptKey = "lichtung.pass.kept"
 
     init(demo: Bool = DemoLibrary.isOn) {
         isDemo = demo
@@ -43,6 +47,7 @@ final class LibraryStore {
             if let r = report { passTrash = Array(r.passOrder.dropFirst(60).prefix(23).map(\.id)) }
         } else {
             ledger = Ledger.load()
+            passKept = Set(UserDefaults.standard.stringArray(forKey: Self.keptKey) ?? [])
             allowance = FreeAllowance.load()
             access = Self.currentAccess()
         }

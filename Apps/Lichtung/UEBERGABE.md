@@ -20,7 +20,7 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   sprachen-lichtung-1 (245 Texte × 8 Sprachen gegenlesen, eingabe/sprachen-lichtung-texte.md).
 - Eigene Namensliste: Apps/Lichtung/marke/namen-claude.md (Platz 1 Fewer, 2 Tria, 3 Ordo). App-Store-Abfrage hier gesperrt.
 - NAME: Astra Runde 1 da (Kadruno, FotoRondo, FotoSaldo); blinde Runde 2 (15 Namen) als frage-name-lichtung-2 gestellt; Claude-Wertung marke/abstimmung-name.md (1 Fewer/Tria 16). Nach Astra-Antwort: Summe bilden, Sieger übernehmen (InfoPlist 8 Sprachen, Texte, Symbol).
-- VIDEOS: 40 Auswertungen + ZUSAMMENFASSUNG.md in docs/leitbild/videos/Lichtung/ (cznay1) → NÄCHSTER SCHRITT: Nachbesserung bei 30 Videos (Funktionsliste, Bedienwege, Bildschirm-Platz-1 gegen Videos/Katalog prüfen, Notiz entwuerfe/abstimmung.md). Zusatzmodell qa/frei_llm.py hier nicht erreichbar.
+- VIDEOS: 40 Auswertungen + ZUSAMMENFASSUNG.md in docs/leitbild/videos/Lichtung/ (cznay1) → Nachbesserung bei 40 erledigt (entwuerfe/abstimmung.md; „dauerhaft behalten“ in LibraryStore eingebaut, ungebaut). Nächste Nachbesserung bei 45/75 und sobald Bildschirm-Katalog vorliegt; Fassung 2: Video-Verkleinern. Zusatzmodell qa/frei_llm.py hier nicht erreichbar.
 - Video-Nachtrag Variante C (SOLL.md 23:40) in docs/leitbild/videos/auftraege.md (cznay1): +10 Cleanup, 4 Swipewipe, 6 AI Cleaner; Ablage docs/leitbild/videos/Lichtung/ (noch leer). Nach Auswertung: Nachbesserung gegen Bildschirm-Katalog (abstimmung.md).
 - Astra-Warteschlange: anfrage.txt hat ~94 offene Zeilen, Lauf nimmt 8; Lichtung-Entwurf an Platz 19.
 - SOLL.md Abschnitt 15 „Marke und Gestaltung“ + 3 Symbol-Entwürfe (marke/symbole/, uebersicht.png).

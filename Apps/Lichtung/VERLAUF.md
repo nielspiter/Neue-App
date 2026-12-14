@@ -9,3 +9,4 @@
 - 14.12.2026 ~18:05 (Teil 2, Runde 1): SOLL.md Abschnitt 15 „Marke und Gestaltung“; 3 Symbol-Entwürfe marke/symbole/ (Raster+Kreis, Rahmen+Strich, helles Feld). Astra-Läufe noch ohne Lichtung-Ergebnis; Bau-Liste unverändert.
 - 14.12.2026 ~22:05 Wien (Teil 2, Runde 2–5 zusammen): Bau-Liste weiter ohne Lichtung; Astra-Warteschlange 94 offene Zeilen, Lichtung-Entwurf an Platz 19; Video-Nachtrag Variante C gestellt (20 Videos, Lücke benannt).
 - 14.12.2026 ~23:00 Wien (Teil 2): Astra-Namen (Runde 1) abgeholt, Favorit Kadruno; blinde Runde 2 mit 15 Namen gestellt (frage-name-lichtung-2), Claude-Wertung in marke/abstimmung-name.md. 40 Video-Auswertungen liegen vor (docs/leitbild/videos/Lichtung/) → Nachbesserung bei 30 fällig.
+- 14.12.2026 ~23:15 Wien (Teil 2): Nachbesserung bei 40 Videos: abstimmung.md; „dauerhaft behalten“ eingebaut (LibraryStore, lokal). Swift ungeprüft bis Bau-Liste.
