@@ -6,20 +6,28 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "binder"
+    @State private var tab = "start"
     @State private var showScan = false
+    /// Was die Kamera gerade bestimmt (Umschalter Karte · Münze auf der Startseite) und ob „Zustand schätzen“ gewählt ist.
+    @State private var scanKind: ItemKind = .card
+    @State private var scanForCondition = false
+    @AppStorage(ItemKind.storageKey) private var kindRaw = ItemKind.card.rawValue
     /// Nur für Bildschirmfotos: Inserat-Blätter direkt zeigen (`-shotSheet listing` oder `bundle`).
     @State private var shotSheet: String?
     @State private var shotCards: [CollectedCard] = []
 
     var body: some View {
+        // Menüleiste A1 (Entwurf): Start · Sammlung · [Kamera] · Wert · Profil.
         TabShell(
             tabs: [
-                ShellTab(id: "binder", title: T("tab.binder"), systemImage: "square.grid.3x3.fill") {
-                    BinderView(onScan: { showScan = true })
+                ShellTab(id: "start", title: T("tab.start"), systemImage: "house") {
+                    StartView(onScan: openScan, onOpenCollection: { tab = "binder" })
+                },
+                ShellTab(id: "binder", title: T("tab.binder"), systemImage: "square.grid.3x3") {
+                    BinderView(onScan: { openScan(.card, false) })
                 },
                 ShellTab(id: "value", title: T("tab.value"), systemImage: "chart.line.uptrend.xyaxis") {
-                    ValueView(onScan: { showScan = true })
+                    ValueView(onScan: { openScan(.card, false) })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -27,8 +35,9 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            scanTitle: T("tab.scan"),
             labelsAllTabs: true,
-            onScan: { showScan = true }
+            onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) }
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -47,32 +56,60 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<CardAnalysis, CardResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
-                countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
-                },
-                onClose: { showScan = false }
-            ) { scan in
-                CardResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    canReanalyze: scan.canReanalyze,
-                    onCorrect: scan.reanalyze,
-                    onDone: { saved in
-                        if saved { tab = "binder" }
-                        scan.close()
-                    }
-                )
+            if scanKind == .coin {
+                ScanFlowView<CoinAnalysis, CoinResultView>(
+                    config: AppRecipe.coinScanConfig(answers: OnboardingStore.load(), focusCondition: scanForCondition),
+                    countsAsScan: { $0.isUsable },
+                    rejection: { output in
+                        output.isUsable ? nil : ScanRejection(title: T("coin.none.title"), tip: output.note.isEmpty ? T("coin.none.body") : output.note)
+                    },
+                    onClose: { showScan = false }
+                ) { scan in
+                    CoinResultView(
+                        image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                        onRetake: scan.retake,
+                        canReanalyze: scan.canReanalyze,
+                        onCorrect: scan.reanalyze,
+                        onDone: { saved in
+                            if saved { tab = "binder" }
+                            scan.close()
+                        }
+                    )
+                }
+            } else {
+                ScanFlowView<CardAnalysis, CardResultView>(
+                    config: AppRecipe.scanConfig(answers: OnboardingStore.load(), focusCondition: scanForCondition),
+                    countsAsScan: { $0.isUsable },
+                    rejection: { output in
+                        output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
+                    },
+                    onClose: { showScan = false }
+                ) { scan in
+                    CardResultView(
+                        image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                        onRetake: scan.retake,
+                        canReanalyze: scan.canReanalyze,
+                        onCorrect: scan.reanalyze,
+                        onDone: { saved in
+                            if saved { tab = "binder" }
+                            scan.close()
+                        }
+                    )
+                }
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            openScan(.card, false)
         }
+    }
+
+    private func openScan(_ kind: ItemKind, _ forCondition: Bool) {
+        scanKind = kind
+        scanForCondition = forCondition
+        showScan = true
     }
 }
 

@@ -184,48 +184,36 @@ struct IdentityConfirmCard: View {
     var onChoose: ((CardCandidate) -> Void)?
     var onFix: (() -> Void)?
 
+    /// Kernablauf B3 (Entwurf): „Welche Ausgabe ist es?“ mit Zeilen (Sprache + Variante, Set/Nummer, Preisspanne),
+    /// darunter „Keine passt? Selbst eintragen“. Antippen der ersten Zeile bestätigt die Erkennung.
     var body: some View {
         Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(T("confirm.title"), systemImage: "questionmark.circle.fill")
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("choose.title"), systemImage: "questionmark.circle.fill")
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(.orange)
                 Text(T("confirm.body"))
                     .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button {
+                EditionRow(title: analysis.card.name, detail: detail(language: analysis.card.language, variant: analysis.card.variant,
+                                                                     set: analysis.card.setName, number: analysis.card.number),
+                           price: mainPrice) {
                     Haptics.success()
                     onConfirm()
-                } label: {
-                    Label(T("confirm.yes", mainLabel), systemImage: "checkmark")
-                        .multilineTextAlignment(.leading)
                 }
-                .buttonStyle(.primary)
                 let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
-                if let onChoose, !candidates.isEmpty {
-                    Text(T("confirm.other")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                if let onChoose {
                     ForEach(Array(candidates), id: \.self) { candidate in
-                        Button {
-                            Haptics.tap()
+                        EditionRow(title: candidate.name.isEmpty ? analysis.card.name : candidate.name,
+                                   detail: detail(language: "", variant: candidate.variant, set: candidate.setName, number: candidate.number),
+                                   price: nil) {
                             onChoose(candidate)
-                        } label: {
-                            HStack {
-                                Image(systemName: "rectangle.portrait.on.rectangle.portrait")
-                                Text(candidate.label).multilineTextAlignment(.leading)
-                                Spacer(minLength: 4)
-                                Image(systemName: "chevron.right")
-                            }
-                            .font(theme.font(.subheadline))
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 if let onFix {
                     Button(action: onFix) {
-                        Label(T("fix.button"), systemImage: "pencil").font(theme.font(.subheadline, weight: .semibold))
+                        Label(T("choose.none"), systemImage: "pencil").font(theme.font(.subheadline, weight: .semibold))
                     }
                     .tint(theme.accent)
                     .frame(maxWidth: .infinity)
@@ -234,9 +222,13 @@ struct IdentityConfirmCard: View {
         }
     }
 
-    private var mainLabel: String {
-        [analysis.card.name, analysis.card.number].filter { !$0.isEmpty }.joined(separator: " · ")
+    private func detail(language: String, variant: String, set: String, number: String) -> String {
+        [language, variant, set, number.isEmpty ? "" : "#\(number)"].filter { !$0.isEmpty }.joined(separator: " · ")
     }
+
+    /// Entwurf B3 zeigt je Zeile eine Preisspanne. Solange die Ausgabe offen ist, steht nach Messlatte Nr. 37 kein Preis
+    /// (er erschiene sonst als sicher); die Spanne kommt nach dem Antippen im Ergebnis.
+    private var mainPrice: String? { nil }
 }
 
 /// Wertverlauf der Sammlung je Monat, nur aus Marktpreisen gleicher Herkunft (Gutachten Nr. 7).

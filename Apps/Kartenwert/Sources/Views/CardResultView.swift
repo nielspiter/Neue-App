@@ -87,7 +87,16 @@ struct CardResultView: View {
     private var content: some View {
         ScrollView {
             VStack(spacing: 16) {
+                // Ergebnis A1 (Entwurf): Urteil-Band ganz oben, dann Name und Ausgabe, Sprache, Seltenheit, Wert.
+                if let tier = Valuation.tier(of: basis, analysis: analysis) {
+                    VerdictBand(tier: tier, sentence: tier.tip, presumed: !basis.isProven)
+                }
                 header
+                languageLine
+                if !rarityText.isEmpty {
+                    let fraction = Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant)
+                    RarityMeter(fraction: fraction, caption: rarityText)
+                }
                 if !isConfirmed {
                     IdentityConfirmCard(
                         analysis: analysis,
@@ -100,7 +109,7 @@ struct CardResultView: View {
                 PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive) {
                     Task { await loadLive() }
                 }
-                if let tier = Valuation.tier(of: basis, analysis: analysis) { TierCard(tier: tier, presumed: !basis.isProven) }
+                if isConfirmed { SoldItemsButton(url: Valuation.soldItemsURL(analysis)) }
                 if isConfirmed && canReanalyze { alternativesAndFix }
                 let others = Valuation.otherCards(analysis)
                 if !others.isEmpty {
@@ -171,6 +180,31 @@ struct CardResultView: View {
             Spacer(minLength: 0)
         }
         .padding(.top, 8)
+    }
+
+    /// „Deutsch · ändern“: Sprache der Ausgabe sichtbar und wählbar (größte Lücke der Nische, LEITBILD.md Abschnitt 3).
+    @ViewBuilder
+    private var languageLine: some View {
+        let language = analysis.card.language.trimmingCharacters(in: .whitespaces)
+        HStack(spacing: 8) {
+            Image(systemName: "globe").foregroundStyle(theme.accent)
+            Text(language.isEmpty ? T("result.language.unknown") : language)
+                .font(theme.font(.subheadline, weight: .semibold))
+            if canReanalyze {
+                Text("·").foregroundStyle(.secondary)
+                Button(T("result.language.change")) { showCorrection = true }
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .tint(theme.accent)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Beschriftung des Seltenheits-Reglers: gedruckte Seltenheit, sonst leer (dann kein Regler).
+    private var rarityText: String {
+        let printed = [analysis.card.rarity, analysis.card.variant].filter { !$0.isEmpty }.joined(separator: " · ")
+        return printed
     }
 
     /// Andere Ausgabe antippen: mit dieser Angabe neu auswerten (nur wenn das möglich ist).

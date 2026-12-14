@@ -18,7 +18,8 @@ enum AppRecipe {
         backdrop: .tinted,
         headingWeight: .heavy,
         layout: LayoutVariants(
-            shell: .floating,
+            // Menüleiste A1 (Entwurf): Start · Sammlung · [Kamera, erhöht] · Wert · Profil, Wörter unter allen Zeichen.
+            shell: .dock,
             onboardingProgress: .counter,
             onboardingOptions: .tiles,
             onboardingCentered: true,
@@ -65,18 +66,28 @@ enum AppRecipe {
         symbol: "sparkles.rectangle.stack.fill"
     )
 
-    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+    /// Bevorzugte Sprache der Karten aus dem Profil („" = egal“), geht als Hinweis an die Auswertung.
+    static let cardLanguageKey = "kartenwert.cardLanguage"
+
+    /// Kamera für Karten. `focusCondition`: Weg „Zustand schätzen“ (Nahaufnahme zuerst angeboten, Hinweis an die Auswertung).
+    static func scanConfig(answers: OnboardingAnswers, focusCondition: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
-            title: T("scan.title"),
+            title: focusCondition ? T("scan.title.condition") : T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
-            extraShots: [
+            extraShots: focusCondition ? [
+                ExtraShot(title: T("scan.extra.corners"), hint: T("scan.extra.corners.hint")),
+                ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint"))
+            ] : [
                 ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint")),
                 ExtraShot(title: T("scan.extra.corners"), hint: T("scan.extra.corners.hint"))
             ],
             context: {
                 var context: [String: String] = [:]
+                if focusCondition { context["focus"] = "condition" }
+                let language = UserDefaults.standard.string(forKey: cardLanguageKey) ?? ""
+                if !language.isEmpty { context["card_language"] = language }
                 let collects = answers.list("collects").filter { $0 != "mixed" }
                 if !collects.isEmpty { context["collects"] = collects.joined(separator: ", ") }
                 switch answers["goal"] {
@@ -84,6 +95,28 @@ enum AppRecipe {
                 case "grade": context["goal"] = "finding cards worth grading"
                 default: context["goal"] = "knowing the value of the collection"
                 }
+                return context
+            }
+        )
+    }
+
+    /// Kamera für Münzen (eigenes Proxy-Rezept `coins`): Vorderseite, dann Rückseite. Der Kern kennt keine Pflicht-Zusatzfotos;
+    /// deshalb fragt die Kamera die Rückseite als erstes Zusatzfoto ab und die Auswertung sagt ohne Rückseite nie „sicher“.
+    static func coinScanConfig(answers: OnboardingAnswers, focusCondition: Bool = false) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: focusCondition ? T("coin.scan.title.condition") : T("coin.scan.title"),
+            tips: [T("coin.scan.tip.1"), T("coin.scan.tip.2"), T("coin.scan.tip.3")],
+            analyzingSteps: [T("coin.scan.step.1"), T("coin.scan.step.2"), T("coin.scan.step.3")],
+            descriptionPrompt: T("coin.scan.describe"),
+            extraShots: [
+                ExtraShot(title: T("coin.scan.back"), hint: T("coin.scan.back.hint")),
+                ExtraShot(title: T("coin.scan.edge"), hint: T("coin.scan.edge.hint"))
+            ],
+            recipeID: "coins",
+            context: {
+                var context: [String: String] = [:]
+                if focusCondition { context["focus"] = "condition" }
+                if answers["goal"] == "sell" { context["goal"] = "selling some coins" }
                 return context
             }
         )

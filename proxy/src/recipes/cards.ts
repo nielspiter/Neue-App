@@ -78,8 +78,10 @@ Write all free text in ${languageName(language)}. Keep card names, set names and
       `Identify this trading card and estimate its value for a private collector in ${market.country}. Use ${market.currency} for all prices and set price.currency to "${market.currency}".`,
     ];
     if (ctx.description) lines.push(`The collector adds: "${ctx.description}".`);
+    if (ctx.card_language) lines.push(`The collector's cards are usually printed in ${ctx.card_language}; prefer that print when the photo is ambiguous, and price that language.`);
     if (ctx.collects) lines.push(`The collector mainly collects: ${ctx.collects}.`);
     if (ctx.goal) lines.push(`The collector's goal: ${ctx.goal}.`);
+    if (ctx.focus === "condition") lines.push("The collector mainly wants the condition judged: look especially carefully at every visible flaw and explain the grade in plain words.");
     return lines.join("\n");
   },
 };

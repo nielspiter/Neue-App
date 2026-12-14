@@ -26,6 +26,6 @@ struct KartenwertApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: CollectedCard.self)
+        .modelContainer(for: [CollectedCard.self, CollectedCoin.self])
     }
 }
