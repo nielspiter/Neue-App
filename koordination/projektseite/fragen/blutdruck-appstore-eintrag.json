@@ -1,0 +1,24 @@
+{
+ "id": "blutdruck-appstore-eintrag",
+ "projekt": "blutdruck",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion des Blutdruck-Tagebuchs (Pulsbuch) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Nur mit diesem Eintrag kann die Testversion zu TestFlight hochgeladen werden. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Die App-Kennung habe ich bei Apple schon angelegt. Bis dahin arbeite ich an Prüflauf, Sprachen und Store-Texten weiter.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Pulsbuch: Blutdruck-Tagebuch“ (falls vergeben: „Pulsbuch – Blutdruck notieren“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.pulsbuch“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: pulsbuch. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "Lauf „Apple einrichten“ 49307536629: App-ID neu angelegt, App-Eintrag fehlt",
+ "erstellt": "2026-12-14T14:40:00Z"
+}

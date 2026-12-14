@@ -20,7 +20,7 @@
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
  "naechstes": "Prüflauf auswerten und Fehler beheben, 8 Sprachen fertig, dann Testversion auf TestFlight.",
- "niels_muss": "Nichts. Wenn Sie mögen: auf der Entwurfsseite ein Grunddesign und je Bildschirm eine Variante wählen (sonst gelten die Empfehlungen).",
+ "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -351,9 +351,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "App-ID bei Apple angelegt; App-Eintrag in App Store Connect fehlt (Frage an Sie)",
    "link": "",
    "stunden": 2
   },
