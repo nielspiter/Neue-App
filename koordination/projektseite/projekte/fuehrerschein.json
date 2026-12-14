@@ -8,8 +8,8 @@
  "aktualisiert": "2026-12-14",
  "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
  "ampel": "gruen",
- "fortschritt": 64,
- "stand": "Name Etavo + App-Symbol eingebaut. Aussehen wird auf hell und leicht umgestellt (neue Entwürfe Claude + Astra). Testversion und zweiter Prüflauf warten auf den Mac-Rechner. 120 Übungsfragen.",
+ "fortschritt": 65,
+ "stand": "Name Etavo + App-Symbol eingebaut, 160 Übungsfragen, Suche/Kurz-Tipp/Abgabe-Bestätigung gebaut, Store-Texte 8 Sprachen. Aussehen wird auf hell und leicht umgestellt. Testversion und Prüflauf warten auf den Mac-Rechner.",
  "stand_datum": "2026-12-14",
  "naechstes": "Helle Entwürfe abstimmen und Platz 1 einbauen; Läufe auswerten → TestFlight; SOLL 9c (Suche, Abgabe-Sperre, Tipp).",
  "niels_muss": "",
@@ -336,7 +336,7 @@
    "titel": "Übungsfragen schreiben (Klasse B, 8 Themen, ≥ 120 Fragen, eigene Szenen-Zeichnungen)",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "120 eigene Übungsfragen mit Paragraf (tools/fragen.py), DE + EN",
+   "ergebnis": "160 eigene Übungsfragen mit Paragraf (tools/fragen.py), DE + EN, Sie-Form wie die Prüfung; Kurz-Tipp im ersten Satz",
    "link": "Zweig claude/fuehrerschein-leitbild",
    "stunden": 10
   },
@@ -496,6 +496,10 @@
   {
    "datum": "2026-12-14",
    "text": "Fragensuche, Abgabe-Bestätigung, Kurz-Tipp gebaut; Store-Texte 8 Sprachen geschrieben, Astra liest gegen."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "40 weitere Übungsfragen (160), Sie-Form wie die Prüfung."
   }
  ],
  "ergebnisse": [
