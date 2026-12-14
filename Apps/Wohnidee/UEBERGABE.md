@@ -37,6 +37,7 @@ Entwurfsseite 15.12. · Bau erster Stand 19.12. · Prüflauf + Testversion 22.12
 - Bild der Umgestaltung (Fassung 2) braucht Bild-Ausgang im Proxy (zentrale Aufgabe) + Ja des Inhabers zu laufenden Kosten (Frage `einrichten-bildki`).
 
 ## Nächste Schritte (Konto 2)
+0. Astra-Entwürfe (SOLL.md 18:35): Antwort `docs/qualitaet/gegenlesen/frage-design-wohnidee-entwurf-1.md` (cznay1) → HTML in `entwuerfe/astra/` ablegen, rendern, alle Entwürfe blind von Claude-Unter-Agent und Astra bewerten lassen. Warteschlange staut (Meldung SPERRE an Steuerung 14.12.).
 1. Astra-Antwort `docs/qualitaet/gegenlesen/frage-design-wohnidee-1.md` (cznay1) lesen; bei Abweichung Erwiderung (Runde 2, Name `frage-design-wohnidee-2`), höchstens 3 Runden; Ergebnis in `entwuerfe/abstimmung.md`.
 2. Umbau auf Grundriss fertig prüfen und pushen (ohne Compiler: sorgfältig gegen Kern-Schnittstellen lesen).
 3. Prüflauf, sobald Wohnidee in `scripts/aktive_apps.txt` steht (nur Steuerung).
