@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="t d">
+  <title id="t">Restitu – Beleg mit Rückkehr-Kreis</title>
+  <desc id="d">Eigene Alternative 2: ein Beleg mit gezacktem Unterrand, darin ein fast geschlossener Kreis-Pfeil gegen den Uhrzeigersinn (das Geld kommt zurück). Akzent #15171C auf Weiß.</desc>
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <path fill="#15171C" d="M 262 150 H 762 A 56 56 0 0 1 818 206 V 846 L 756 804 L 694 846 L 632 804 L 570 846 L 512 804 L 454 846 L 392 804 L 330 846 L 268 804 L 206 846 V 206 A 56 56 0 0 1 262 150 Z"/>
+  <path d="M 597 333 A 170 170 0 1 0 682 480" fill="none" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round"/>
+  <path d="M 622 528 L 682 466 L 742 528" fill="none" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="t d">
+  <title id="t">Restitu – Rückhol-Bogen</title>
+  <desc id="d">Eigene Alternative 1: das Markenzeichen der App als Symbol. Ein dünner Hinweg (Anspruch) läuft nach rechts, wendet im Bogen und kommt als kräftiger Pfeil zurück. Weiß auf Akzentfläche #15171C.</desc>
+  <rect width="1024" height="1024" fill="#15171C"/>
+  <circle cx="262" cy="372" r="34" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+  <path d="M 296 372 H 642 A 164 164 0 0 1 642 700 H 360" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+  <path d="M 642 700 H 330" fill="none" stroke="#FFFFFF" stroke-width="92" stroke-linecap="round"/>
+  <path d="M 400 588 L 236 700 L 400 812" fill="none" stroke="#FFFFFF" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
