@@ -384,3 +384,10 @@ gelaufen ist und die Fotos die Punkte bestätigen, gilt die Rechnung darunter (F
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
 | 0 | 2026-11-28 | 64,5 | Erste Messung (eigenes Soll, Messlatte 1.1) |
 | 1 | 2026-11-28 | 46,4 vorläufig nach 2.2 ohne Belegfotos (61,1 nach 2.0, 69,5 nach 1.2) | Bauvorgabe umgesetzt: Gelb „Kommt darauf an“ mit Ja/Nein-Frage, Tabelle mit Quelle und Stand, Risiko beim Namen, Speisekarte, kein Urteil bei unlesbarem Etikett, Toxoplasmose im Fragebogen, „sicher“ aus allen Texten; Kern-Runde 1 (Zustimmung) eingebunden |
+
+## Kein KI-Look (Pflicht, SOLL.md cznay1 Nachtrag 14.12.2026 18:15 B)
+- Grundstil „Mutterpass“ (`entwuerfe/stile-neu.json`, Platz 1 `entwuerfe/platz1-neu.html`): Tinte-Blau + Stempelrot, Bricolage Grotesque / Atkinson Hyperlegible,
+  Formular-Linien, Stempel, fast eckig, keine Schatten, keine Kacheln, kein Ring, keine Verläufe, keine Emoji.
+- Startbildschirm: riesige Wochenzahl, Wochen-Streifen (Gravidogramm, 40 Säulen) und Maßband für die Babygröße als Markenzeichen; Termin als Stempel; Schnellwege als nummerierte Liste.
+- Diagramme aus der Sache: Gravidogramm-Streifen, Maßband, 5-1-1-Feldleiste beim Wehen-Timer; Urteil der Essens-Prüfung als Stempel + Tabelle.
+- Prüfung: Claude-Unter-Agent blind „Agentur“ (14.12.); Astra Runde 1 siehe `entwuerfe/abstimmung.md`. Alle früheren Entwürfe bleiben austauschbar erhalten.

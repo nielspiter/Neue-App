@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bauchgefühl Platz 1 neu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Grundstil „Mutterpass“ – zentrale Stil-Werte; andere Grundstile tauschen nur diese Variablen (stile-neu.json). */
+:root{--bg:#F1F4F6;--paper:#FBFCFD;--ink:#17324F;--mute:#4A5D70;--rule:#C5D2DC;--blue:#8FB3CF;--stamp:#D9533A;--ok:#2F7D5B;--warn:#B7791F;
+--fh:'Bricolage Grotesque',sans-serif;--fb:'Atkinson Hyperlegible',sans-serif;--r:3px}
+body{margin:0;background:#dfe3e6;font-family:var(--fb);display:flex;flex-wrap:wrap;gap:28px;padding:28px}
+.ph{width:390px;height:844px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;font-size:15px;line-height:1.35}
+.ph *{box-sizing:border-box}
+.sb{height:47px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0 34px;font:700 16px var(--fb)}
+.ct{position:absolute;top:47px;left:0;right:0;bottom:86px;padding:6px 18px 0;overflow:hidden}
+.cap{font:700 12.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.h1{font:800 30px/1 var(--fh);letter-spacing:-.02em}
+.rule{border-top:1.5px solid var(--ink)}
+.hair{border-top:1px solid var(--rule)}
+.stamp{display:inline-block;border:2px solid var(--stamp);color:var(--stamp);font:800 12px/1 var(--fh);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px 4px;border-radius:2px;transform:rotate(-4deg)}
+.field{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--blue);border-radius:var(--r);padding:9px 12px}
+.tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--paper);border-top:1.5px solid var(--ink);display:flex;padding:8px 6px 0}
+.tb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 11px var(--fb);color:var(--mute);text-decoration:none}
+.tb a.on{color:var(--ink)}
+.tb a.on:before{content:"";width:22px;height:3px;background:var(--stamp);margin:-8px 0 2px}
+.tb a.mid{flex:1.3}
+.tb a.mid div{margin-top:-14px;width:50px;height:44px;background:var(--stamp);border-radius:2px;display:grid;place-items:center}.tb a.mid div:after{content:"";width:22px;height:16px;border:2px solid #fff;border-radius:2px;box-shadow:inset 0 0 0 4px var(--stamp),inset 0 0 0 7px #fff}.tb a.mid{color:var(--stamp)}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square}
+.hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+.row{display:flex;align-items:center;justify-content:space-between}
+.lnk{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);font:700 16px var(--fb)}
+.lnk .g{width:28px;font:800 13px var(--fh);color:var(--stamp)}
+.lnk .v{margin-left:auto;font:400 13px var(--fb);color:var(--mute)}
+.btn{display:block;width:100%;background:var(--ink);color:#fff;font:800 18px var(--fh);text-align:center;padding:18px;border-radius:2px;letter-spacing:.02em}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--rule);font-size:14px}
+th{font:700 10.5px var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+.num{font-variant-numeric:tabular-nums}
+</style></head><body>
+
+<!-- 1 · HEUTE -->
+<div class="ph" id="heute"><div class="sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="ct">
+ <div class="row"><span class="cap">Mo · 14. Dezember</span><span class="stamp">Termin 2. April</span></div>
+ <div style="display:flex;align-items:flex-end;gap:10px;margin-top:6px">
+  <div style="font:800 112px/0.86 var(--fh);letter-spacing:-.05em">23<span style="font-size:58px;color:var(--stamp)">+4</span></div>
+  <div style="padding-bottom:8px"><div class="cap">Schwangerschafts&shy;woche</div><div style="font:700 15px var(--fb);margin-top:3px">noch 109 Tage</div></div>
+ </div>
+ <!-- Markenzeichen 1: Wochen-Streifen wie das Gravidogramm im Vorsorgeheft -->
+ <div style="margin-top:16px">
+  <svg viewBox="0 0 354 40" width="354" height="40" id="grav"></svg>
+  <div class="row cap" style="font-size:10px;margin-top:2px"><span>1. Drittel</span><span style="margin-left:-20px">2. Drittel</span><span>3. Drittel · 40</span></div>
+ </div>
+ <!-- Markenzeichen 2: Maßband statt Obst-Bild -->
+ <div class="field" style="margin-top:16px">
+  <div class="cap">Baby heute</div>
+  <svg viewBox="0 0 330 34" width="100%" height="34" id="tape" style="margin-top:6px"></svg>
+  <div style="font:700 17px var(--fb);margin-top:4px">etwa 29 cm und 600 g</div>
+  <div style="color:var(--mute);font-size:14px">so lang wie ein Maiskolben. Es hört jetzt Ihre Stimme.</div>
+ </div>
+ <div style="margin-top:18px" class="rule"></div>
+ <div class="row" style="padding:10px 0 2px"><span class="cap">Nächster Termin</span><span class="stamp" style="transform:rotate(3deg);font-size:11px">in 4 Tagen</span></div>
+ <div style="font:800 21px var(--fh)">Vorsorge, Fr 18.12. · 9:30</div>
+ <div style="color:var(--mute);font-size:14px">Praxis Dr. Haller · Zuckertest mitbringen: nüchtern bleiben</div>
+ <div style="margin-top:14px" class="rule"></div>
+ <div class="lnk"><span class="g">01</span>Tritte zählen<span class="v">gestern 10 in 38 min</span></div>
+ <div class="lnk"><span class="g">02</span>Wehen messen<span class="v">–</span></div>
+ <div class="lnk" style="border:0"><span class="g">03</span>Gewicht eintragen<span class="v">+6,4 kg</span></div>
+</div>
+<div class="tb"><a class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16M4 6h16M4 16h10"/></svg>Heute</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M3 18h18M6 18V9M10 18V6M14 18v-8M18 18v-5"/></svg>Woche</a><a class="mid"><div></div>Essen prüfen</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16"/></svg>Werkzeuge</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 20v-2a7 7 0 0 1 14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Ich</a></div><div class="hi"></div></div>
+
+<!-- 2 · WEHEN -->
+<div class="ph" id="wehen"><div class="sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="ct">
+ <div class="row" style="background:var(--ink);color:#fff;margin:0 -18px;padding:10px 18px"><span style="font:700 14px var(--fb)">Blutung, Fruchtwasser, Schmerz ohne Pause?</span><span style="font:800 14px var(--fh);border:1.5px solid #fff;padding:5px 8px;border-radius:2px">Kreißsaal anrufen</span></div>
+ <div class="cap" style="margin-top:14px">Wehen messen</div>
+ <div class="h1" style="margin-top:2px">Seit 20:14 · 7 Wehen</div>
+ <div style="display:flex;gap:0;margin-top:16px;border:1.5px solid var(--ink);border-radius:2px">
+  <div style="flex:1;padding:8px 10px;border-right:1px solid var(--rule)"><div class="cap" style="font-size:10px">Abstand</div><div style="font:800 26px var(--fh)">5:40</div><div style="font-size:12px;color:var(--ok);font-weight:700">fast 5 min</div></div>
+  <div style="flex:1;padding:8px 10px;border-right:1px solid var(--rule)"><div class="cap" style="font-size:10px">Dauer</div><div style="font:800 26px var(--fh)">0:58</div><div style="font-size:12px;color:var(--warn);font-weight:700">fast 1 min</div></div>
+  <div style="flex:1;padding:8px 10px"><div class="cap" style="font-size:10px">So seit</div><div style="font:800 26px var(--fh)">42 min</div><div style="font-size:12px;color:var(--mute);font-weight:700">Ziel 60 min</div></div>
+ </div>
+ <div style="font-size:13px;color:var(--mute);margin-top:6px">Faustregel 5-1-1 (nur Orientierung, Ihre Klinik entscheidet).</div>
+ <table style="margin-top:14px"><tr><th>Beginn</th><th>Dauer</th><th>Abstand</th><th></th></tr>
+ <tr><td class="num">21:02</td><td class="num">0:58</td><td class="num">5:40</td><td style="color:var(--stamp);font-weight:700">stark</td></tr>
+ <tr><td class="num">20:56</td><td class="num">0:51</td><td class="num">6:05</td><td>mittel</td></tr>
+ <tr><td class="num">20:50</td><td class="num">0:47</td><td class="num">6:30</td><td>mittel</td></tr>
+ <tr><td class="num">20:44</td><td class="num">0:40</td><td class="num">7:55</td><td>leicht</td></tr>
+ </table>
+ <div style="position:absolute;left:18px;right:18px;bottom:16px">
+  <div style="text-align:center;font:800 52px var(--fh);letter-spacing:-.03em" class="num">0:24</div>
+  <div class="btn" style="background:var(--stamp);padding:22px">Wehe vorbei</div>
+ </div>
+</div>
+<div class="tb"><a class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16M4 6h16M4 16h10"/></svg>Heute</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M3 18h18M6 18V9M10 18V6M14 18v-8M18 18v-5"/></svg>Woche</a><a class="mid"><div></div>Essen prüfen</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16"/></svg>Werkzeuge</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 20v-2a7 7 0 0 1 14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Ich</a></div><div class="hi"></div></div>
+
+<!-- 3 · WOCHE -->
+<div class="ph" id="woche"><div class="sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="ct">
+ <div style="display:flex;margin:0 -18px;border-bottom:1.5px solid var(--ink)">
+  <div style="flex:1;text-align:center;padding:8px 0;font:700 15px var(--fh);color:var(--mute)">21</div><div style="flex:1;text-align:center;padding:8px 0;font:700 15px var(--fh);color:var(--mute)">22</div><div style="flex:1;text-align:center;padding:8px 0;font:700 15px var(--fh);color:var(--mute)">23</div>
+  <div style="flex:1.3;text-align:center;padding:8px 0;font:800 18px var(--fh);background:var(--ink);color:#fff">24</div>
+  <div style="flex:1;text-align:center;padding:8px 0;font:700 15px var(--fh);color:var(--mute)">25</div><div style="flex:1;text-align:center;padding:8px 0;font:700 15px var(--fh);color:var(--mute)">26</div><div style="flex:1;text-align:center;padding:8px 0;font:700 15px var(--fh);color:var(--mute)">27</div>
+ </div>
+ <div class="cap" style="margin-top:16px">Woche 24 · ab Sa 19.12.</div>
+ <div style="font:800 38px/1.02 var(--fh);letter-spacing:-.03em;margin-top:4px">Die Lunge übt das Atmen</div>
+ <div style="display:flex;gap:22px;margin-top:16px;font:700 15px var(--fb)"><span style="border-bottom:3px solid var(--stamp);padding-bottom:4px">Baby</span><span style="color:var(--mute)">Ihr Körper</span><span style="color:var(--mute)">Zu tun</span></div>
+ <div class="hair"></div>
+ <p style="margin:12px 0 0;font-size:16px;line-height:1.5">Ihr Baby bildet jetzt die Bläschen in der Lunge, die später Sauerstoff aufnehmen. Die Haut ist noch durchscheinend, Fett kommt in den nächsten Wochen dazu.</p>
+ <div style="display:flex;margin-top:14px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)">
+  <div style="flex:1;padding:8px 0"><div class="cap" style="font-size:10px">Länge</div><div style="font:800 22px var(--fh)">30 cm</div></div>
+  <div style="flex:1;padding:8px 0"><div class="cap" style="font-size:10px">Gewicht</div><div style="font:800 22px var(--fh)">650 g</div></div>
+  <div style="flex:1.4;padding:8px 0"><div class="cap" style="font-size:10px">Vergleich</div><div style="font:700 15px var(--fb);margin-top:5px">ein Maiskolben</div></div>
+ </div>
+ <div class="cap" style="margin-top:18px">Diese Woche</div>
+ <div class="lnk" style="font-size:15px"><span style="width:18px;height:18px;border:1.5px solid var(--ink);display:inline-block"></span>Zuckertest (24.–28. Woche) ausmachen</div>
+ <div class="lnk" style="font-size:15px"><span style="width:18px;height:18px;border:1.5px solid var(--ink);display:inline-grid;place-items:center;font:800 14px var(--fh);color:var(--stamp)">✓</span><span style="color:var(--mute)">Hebamme für das Wochenbett anfragen</span></div>
+ <div class="lnk" style="font-size:15px;border:0"><span style="width:18px;height:18px;border:1.5px solid var(--ink);display:inline-block"></span>Geburtsvorbereitungskurs buchen</div>
+</div>
+<div class="tb"><a><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16M4 6h16M4 16h10"/></svg>Heute</a><a class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 18h18M6 18V9M10 18V6M14 18v-8M18 18v-5"/></svg>Woche</a><a class="mid"><div></div>Essen prüfen</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16"/></svg>Werkzeuge</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 20v-2a7 7 0 0 1 14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Ich</a></div><div class="hi"></div></div>
+
+<!-- 4 · WERKZEUGE (Register wie im Heft, keine Kacheln) -->
+<div class="ph" id="werkzeuge"><div class="sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="ct" style="padding-right:0">
+ <div class="h1" style="margin-top:6px">Werkzeuge</div>
+ <div style="color:var(--mute);font-size:14px;margin-top:4px;padding-right:18px">Alles bleibt auf diesem iPhone.</div>
+  <div style="padding-right:18px">
+ <div class="cap" style="margin-top:16px;color:var(--ink)">Zählen &amp; messen</div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Tritte<span class="v">heute 4</span></div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Wehen<span class="v">–</span></div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Gewicht &amp; Blutdruck<span class="v">Mo 64,2</span></div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Beschwerden<span class="v">2 Einträge</span></div>
+ <div class="cap" style="margin-top:16px;color:var(--ink)">Planen &amp; erinnern</div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Termine<span class="v">Fr 9:30</span></div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Kliniktasche<span class="v">12/31</span></div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Geburtsplan<span class="v" style="color:var(--stamp);font-weight:700">Plus</span></div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Namen<span class="v" style="color:var(--stamp);font-weight:700">Plus</span></div>
+ <div class="cap" style="margin-top:16px;color:var(--ink)">Essen &amp; Berichte</div>
+ <div class="lnk"><span class="g" style="width:20px">—</span>Koffein heute<span class="v">95 / 200 mg</span></div>
+ <div class="lnk" style="border:0"><span class="g" style="width:20px">—</span>Bericht für die Praxis<span class="v" style="color:var(--stamp);font-weight:700">Plus</span></div>
+ </div>
+</div>
+<div class="tb"><a><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16M4 6h16M4 16h10"/></svg>Heute</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M3 18h18M6 18V9M10 18V6M14 18v-8M18 18v-5"/></svg>Woche</a><a class="mid"><div></div>Essen prüfen</a><a class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16"/></svg>Werkzeuge</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 20v-2a7 7 0 0 1 14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Ich</a></div><div class="hi"></div></div>
+
+<!-- 5 · ICH -->
+<div class="ph" id="ich"><div class="sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="ct">
+ <div class="h1" style="margin-top:6px">Ich</div>
+ <div class="cap" style="margin-top:18px">Stammblatt</div>
+ <table style="margin-top:4px">
+  <tr><td style="color:var(--mute);width:46%">Errechneter Termin</td><td style="font-weight:700">Fr 2. April 2027</td></tr>
+  <tr><td style="color:var(--mute)">Berechnet aus</td><td style="font-weight:700">letzter Periode</td></tr>
+  <tr><td style="color:var(--mute)">Kinder</td><td style="font-weight:700">eines</td></tr>
+  <tr><td style="color:var(--mute)">Sprache</td><td style="font-weight:700">Wie das iPhone</td></tr>
+ </table>
+ <div style="margin-top:20px;border:1.5px solid var(--ink);border-radius:2px;padding:14px">
+  <div class="row"><span style="font:800 22px var(--fh)">Bauchgefühl Plus</span><span class="stamp" style="font-size:10px">7 Tage gratis</span></div>
+  <div style="font-size:14px;margin-top:6px">Bericht für die Praxis, Geburtsplan, Namen, Bauchfotos, Essen prüfen ohne Grenze.</div>
+  <div style="font:700 15px var(--fb);margin-top:10px">29,99 € im Jahr · oder 5,99 € im Monat</div>
+  <div style="font-size:12.5px;color:var(--mute);margin-top:2px">Woche, Tritte, Wehen, Werte, Termine bleiben immer kostenlos. Kündbar in den Apple-Einstellungen.</div>
+ </div>
+ <div class="cap" style="margin-top:20px">Daten</div>
+ <div class="lnk" style="font-size:15px">Sicherung als Datei<span class="v">→</span></div>
+ <div class="lnk" style="font-size:15px">Datenschutz: nichts verlässt das iPhone außer dem Essensfoto<span class="v">→</span></div>
+ <div class="lnk" style="font-size:15px;color:var(--stamp);border:0">Schwangerschaft beenden …</div>
+</div>
+<div class="tb"><a><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16M4 6h16M4 16h10"/></svg>Heute</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M3 18h18M6 18V9M10 18V6M14 18v-8M18 18v-5"/></svg>Woche</a><a class="mid"><div></div>Essen prüfen</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16"/></svg>Werkzeuge</a><a class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M5 20v-2a7 7 0 0 1 14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Ich</a></div><div class="hi"></div></div>
+
+<!-- 6 · ESSEN-ERGEBNIS -->
+<div class="ph" id="ergebnis"><div class="sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="ct">
+ <div style="margin:0 -18px;height:200px;position:relative;background:#2b3a46;overflow:hidden">
+  <svg viewBox="0 0 390 200" width="390" height="200"><ellipse cx="195" cy="110" rx="150" ry="74" fill="#e9ecee"/><ellipse cx="195" cy="110" rx="118" ry="56" fill="#f7f8f8"/>
+  <g transform="translate(130 85)"><rect width="38" height="26" rx="5" fill="#f4f1ea"/><rect y="0" width="38" height="11" rx="3" fill="#f08a5d"/></g>
+  <g transform="translate(176 92)"><rect width="38" height="26" rx="5" fill="#f4f1ea"/><rect y="0" width="38" height="11" rx="3" fill="#f39a6b"/></g>
+  <g transform="translate(222 82)"><circle cx="18" cy="16" r="16" fill="#3f6b3a"/><circle cx="18" cy="16" r="10" fill="#f4f1ea"/><circle cx="18" cy="16" r="4" fill="#9cc46b"/></g>
+  <path d="M268 60 L300 150 M280 58 L310 146" stroke="#b98b55" stroke-width="5" fill="none"/><ellipse cx="150" cy="140" rx="22" ry="9" fill="#7aa35a"/></svg>
+  <span class="stamp" style="position:absolute;right:16px;bottom:14px;background:var(--paper);font-size:15px;transform:rotate(-6deg)">Mit Vorsicht</span>
+ </div>
+ <div class="cap" style="margin-top:14px">Sushi-Teller · Schätzung aus dem Foto</div>
+ <div style="font:800 26px/1.08 var(--fh);margin-top:4px">Roher Lachs: besser weglassen. Der Rest passt.</div>
+ <table style="margin-top:12px"><tr><th>Zutat</th><th>Urteil</th><th>Warum</th></tr>
+  <tr><td style="font-weight:700">Lachs, roh</td><td style="color:var(--stamp);font-weight:700">meiden</td><td style="font-size:13px">Listerien möglich</td></tr>
+  <tr><td style="font-weight:700">Gurke, Avocado</td><td style="color:var(--ok);font-weight:700">gut</td><td style="font-size:13px">gewaschen</td></tr>
+  <tr><td style="font-weight:700">Reis, Nori</td><td style="color:var(--warn);font-weight:700">in Maßen</td><td style="font-size:13px">Jod: wenig Nori</td></tr>
+ </table>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)"><span style="display:inline-flex;gap:3px"><i style="width:14px;height:6px;background:var(--ink)"></i><i style="width:14px;height:6px;background:var(--ink)"></i><i style="width:14px;height:6px;background:var(--rule)"></i></i></span>Sicherheit mittel · Quelle: Netzwerk Gesund ins Leben</div>
+ <div style="font-size:13px;margin-top:8px;padding:8px 10px;border-left:4px solid var(--blue);background:var(--paper)">Schätzung aus dem Foto, kann sich irren. Im Zweifel Hebamme oder Praxis fragen.</div>
+ <div style="display:flex;gap:8px;margin-top:12px"><div class="btn" style="flex:2">Speichern</div><div class="btn" style="flex:1.4;background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Zutat ergänzen</div></div>
+</div>
+<div class="tb"><a class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16M4 6h16M4 16h10"/></svg>Heute</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M3 18h18M6 18V9M10 18V6M14 18v-8M18 18v-5"/></svg>Woche</a><a class="mid"><div></div>Essen prüfen</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16"/></svg>Werkzeuge</a><a><svg class="ic" viewBox="0 0 24 24"><path d="M5 20v-2a7 7 0 0 1 14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Ich</a></div><div class="hi"></div></div>
+
+<script>
+// Gravidogramm-Streifen: 40 Wochen, gefüllt bis 23, aktuelle Woche im Stempelrot, Drittel-Grenzen als lange Striche
+(function(){const s=document.getElementById('grav');let h='';const w=354/40;
+for(let i=0;i<40;i++){const x=i*w;const cur=i===23,done=i<23;const ht=cur?40:(done?28:14);
+h+=`<rect x="${x+1}" y="${40-ht}" width="${w-2.2}" height="${ht}" fill="${cur?'var(--stamp)':done?'var(--ink)':'var(--rule)'}"/>`}
+[13,27].forEach(k=>h+=`<rect x="${k*w-1.2}" y="0" width="1.5" height="40" fill="var(--mute)"/>`);s.innerHTML=h;
+const t=document.getElementById('tape');let g='<rect x="0" y="6" width="330" height="22" fill="#F5E6B8"/>';
+for(let c=0;c<=50;c++){const x=5+c*6.4;g+=`<rect x="${x}" y="6" width="1" height="${c%10==0?14:c%5==0?10:6}" fill="var(--ink)"/>`;if(c%10==0)g+=`<text x="${x+2}" y="27" font-size="8" font-family="Atkinson Hyperlegible" fill="var(--ink)">${c}</text>`}
+g+=`<rect x="5" y="2" width="${29*6.4}" height="3" fill="var(--stamp)"/><rect x="${5+29*6.4-1}" y="0" width="3" height="34" fill="var(--stamp)"/>`;t.innerHTML=g})();
+</script>
+</body></html>

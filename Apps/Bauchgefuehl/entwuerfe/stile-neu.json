@@ -1,0 +1,22 @@
+[
+ {"name":"Mutterpass","marke":"empfehlung","inspiration":"Der deutsche Mutterpass / das Vorsorgeheft: Formularfelder, Gravidogramm-Tabelle, Praxisstempel, hellblauer Umschlag",
+  "text":"Übernommen: Formular-Linien, Feld-Beschriftungen in kleinen Großbuchstaben, Stempel für Termin und Urteil, Wochen als Tabellenspalten. Eigen: Tinte-Blau mit Stempelrot statt Rosa/Lila wie die Konkurrenz, große Wochenzahl statt Babybild, Maßband statt Obst-Bild. Ernst genug für Werte und Warnungen, warm durch das Rot.",
+  "fonts":"Bricolage Grotesque / Atkinson Hyperlegible","form":"fast eckig (2–3 px), Haarlinien und 1,5-px-Tintenlinien, Stempel-Rahmen, Feldkante links in Pass-Blau, keine Schatten",
+  "vars":{"--bg":"#F1F4F6","--paper":"#FBFCFD","--ink":"#17324F","--mute":"#5B6F83","--rule":"#C5D2DC","--blue":"#8FB3CF","--stamp":"#D9533A","--fh":"'Bricolage Grotesque',sans-serif","--fb":"'Atkinson Hyperlegible',sans-serif"}},
+ {"name":"Ultraschallbild","marke":"","inspiration":"Ausdruck vom Ultraschall: schwarzer Grund, körniges Grau, Messwerte in Türkis-Weiß am Rand",
+  "text":"Für Abend und Nacht (Tritte, Wehen). Übernommen: Messlinien und Werte-Ecke wie auf dem Ausdruck. Eigen: Schmalschrift-Zahlen, kein Kitsch.",
+  "fonts":"Space Grotesk / IBM Plex Mono","form":"0 px Ecken, Messkreuze als Markierung, Monospace-Werte",
+  "vars":{"--bg":"#0C0F12","--paper":"#151A1F","--ink":"#E8EEF1","--mute":"#8796A3","--rule":"#2A333B","--blue":"#3C5566","--stamp":"#6FE0D4","--fh":"'Space Grotesk',sans-serif","--fb":"'IBM Plex Mono',monospace"}},
+ {"name":"Drehscheibe","marke":"","inspiration":"Die Pappdrehscheibe (Gravidarium) der Hebamme zum Errechnen des Termins",
+  "text":"Übernommen: Ringskalen und Datumsfenster als Bildsprache für die Woche. Eigen: Safran und Pflaume statt Klinikfarben.",
+  "fonts":"Unbounded / Figtree","form":"Kreis-Segmente und Fenster-Ausschnitte, sonst eckig",
+  "vars":{"--bg":"#FBF3E2","--paper":"#FFFFFF","--ink":"#4A1F3D","--mute":"#8A6A7E","--rule":"#E8D6B8","--blue":"#F2B33D","--stamp":"#B4325A","--fh":"'Unbounded',sans-serif","--fb":"'Figtree',sans-serif"}},
+ {"name":"Scherenschnitt","marke":"","inspiration":"Geburtsanzeigen als Scherenschnitt aus farbigem Papier",
+  "text":"Flächen statt Linien, Ebenen übereinander. Eigen: Tomatenrot auf Puderrosa, keine Pastell-Verläufe.",
+  "fonts":"Gloock / Outfit","form":"geschnittene Flächen, versetzte Ebenen, 0 px",
+  "vars":{"--bg":"#F7DDD6","--paper":"#FFF4F0","--ink":"#3B1410","--mute":"#86564C","--rule":"#E9BDB1","--blue":"#F2A48F","--stamp":"#D23A26","--fh":"'Gloock',serif","--fb":"'Outfit',sans-serif"}},
+ {"name":"Fotoalbum","marke":"","inspiration":"Schwarzes Fotoalbum mit Fotoecken und Handschrift (Bauchfotos)",
+  "text":"Für Erinnerung und Bauchfotos stark, für Werte und Wehen zu verspielt.",
+  "fonts":"Caveat / Work Sans","form":"Fotoecken, weiße Ränder, handschriftliche Beschriftung",
+  "vars":{"--bg":"#1B1B1D","--paper":"#26262A","--ink":"#F4F1EA","--mute":"#A9A39A","--rule":"#3A3A3F","--blue":"#C9B98F","--stamp":"#F07F5A","--fh":"'Caveat',cursive","--fb":"'Work Sans',sans-serif"}}
+]
