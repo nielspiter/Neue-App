@@ -41,6 +41,8 @@ struct VerabredetApp: App {
 enum Prefs {
     static let appearanceKey = "verabredet.appearance"
     static let checkInKey = "verabredet.checkins"
+    static let rulesKey = "verabredet.rulesAccepted"
+    static let pausedKey = "verabredet.paused"
 }
 
 /// Navigation zwischen den Reitern.

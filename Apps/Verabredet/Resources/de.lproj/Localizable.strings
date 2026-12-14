@@ -281,3 +281,14 @@
 "week.filter" = "Alle Stadtteile · %@";
 "week.kicker" = "KW %1$d · %2$@ · %3$@";
 "week.title" = "Wochenblatt";
+"rules.kicker" = "Bevor es losgeht";
+"rules.title" = "Vier Hausregeln";
+"rules.1" = "Sei echt: eigene Fotos, echtes Alter, ehrliche Absicht.";
+"rules.2" = "Mach Pläne, die du wirklich einhalten willst. Absagen geht – rechtzeitig und mit einem Satz.";
+"rules.3" = "Respekt im Gespräch: kein Drängen, keine anzüglichen Nachrichten.";
+"rules.4" = "Trefft euch an öffentlichen Orten und sag jemandem Bescheid. Melde, was nicht passt.";
+"rules.agree" = "Einverstanden";
+"pause.toggle" = "Pausieren";
+"pause.footer" = "Pausiert: Deine Pläne und dein Steckbrief sind für andere ausgeblendet, deine Daten bleiben. Gut, wenn du gerade jemanden kennengelernt hast – statt zu löschen.";
+"pause.banner" = "Pausiert – andere sehen dich gerade nicht.";
+"pause.resume" = "Fortsetzen";

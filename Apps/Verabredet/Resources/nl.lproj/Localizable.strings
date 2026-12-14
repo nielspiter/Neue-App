@@ -281,3 +281,14 @@
 "week.filter" = "Alle wijken · %@";
 "week.kicker" = "Wk %1$d · %2$@ · %3$@";
 "week.title" = "Deze week";
+"rules.kicker" = "Voordat je begint";
+"rules.title" = "Vier huisregels";
+"rules.1" = "Wees echt: je eigen foto's, je echte leeftijd, eerlijke bedoelingen.";
+"rules.2" = "Maak plannen die je echt wilt nakomen. Afzeggen mag – op tijd en met één zin.";
+"rules.3" = "Respect in het gesprek: niet aandringen, geen suggestieve berichten.";
+"rules.4" = "Spreek af op openbare plekken en laat het iemand weten. Meld wat niet klopt.";
+"rules.agree" = "Akkoord";
+"pause.toggle" = "Pauzeren";
+"pause.footer" = "Gepauzeerd: je plannen en profiel zijn verborgen voor anderen, je gegevens blijven. Handig als je net iemand hebt leren kennen – in plaats van verwijderen.";
+"pause.banner" = "Gepauzeerd – anderen zien je nu niet.";
+"pause.resume" = "Hervatten";

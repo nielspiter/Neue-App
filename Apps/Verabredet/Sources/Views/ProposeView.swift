@@ -19,6 +19,7 @@ struct ProposeView: View {
     @State private var district = ""
     @State private var showPaywall = false
     @State private var error: String?
+    @AppStorage(Prefs.rulesKey) private var rulesAccepted = false
 
     static let times = ["10:00", "11:30", "15:00", "18:00", "19:30"]
     static let suggestionKeys = ["propose.s1", "propose.s2", "propose.s3", "propose.s4", "propose.s5", "propose.s6"]
@@ -51,7 +52,9 @@ struct ProposeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             topBar
-            if left == 0 {
+            if !rulesAccepted {
+                ScrollView { HouseRulesCard().padding(16) }
+            } else if left == 0 {
                 quotaFull
             } else {
                 steps

@@ -281,3 +281,14 @@
 "week.filter" = "All districts · %@";
 "week.kicker" = "Week %1$d · %2$@ · %3$@";
 "week.title" = "This week";
+"rules.kicker" = "Before you start";
+"rules.title" = "Four house rules";
+"rules.1" = "Be real: your own photos, your true age, honest intentions.";
+"rules.2" = "Make plans you actually mean to keep. Cancelling is fine – in good time and with one sentence.";
+"rules.3" = "Respect in the chat: no pushing, no suggestive messages.";
+"rules.4" = "Meet in public places and tell someone. Report anything that feels wrong.";
+"rules.agree" = "I agree";
+"pause.toggle" = "Pause";
+"pause.footer" = "Paused: your plans and profile are hidden from others, your data stays. Handy if you've just met someone – instead of deleting.";
+"pause.banner" = "Paused – others can't see you right now.";
+"pause.resume" = "Resume";

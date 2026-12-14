@@ -14,6 +14,7 @@ struct PlanDetailView: View {
     @State private var showPaywall = false
     @State private var showSentences = false
     @State private var error: String?
+    @AppStorage(Prefs.rulesKey) private var rulesAccepted = false
     @FocusState private var focused: Bool
 
     private var plus: Bool { core.purchases.hasAccess }
@@ -61,6 +62,8 @@ struct PlanDetailView: View {
                         .buttonStyle(.blockOutline).padding(.top, 10)
                 } else if let application {
                     appliedBlock(application, owner: owner)
+                } else if owner != nil, !rulesAccepted {
+                    HouseRulesCard().padding(.top, 16)
                 } else if let owner {
                     applyField(owner)
                 }

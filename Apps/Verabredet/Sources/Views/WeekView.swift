@@ -35,6 +35,7 @@ struct WeekView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header
+                    PausedBanner()
                     DoubleRule().padding(.top, 8)
                     HStack {
                         Text(T("week.filter", city.name)).font(Typo.text(13, .semibold, .footnote)).foregroundStyle(Palette.ink)

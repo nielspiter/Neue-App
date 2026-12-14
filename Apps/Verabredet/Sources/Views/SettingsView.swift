@@ -7,6 +7,7 @@ import PhotoCore
 struct SettingsView: View {
     @Environment(ActiveDatingService.self) private var dating
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @AppStorage(Prefs.pausedKey) private var paused = false
 
     var body: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
@@ -27,6 +28,14 @@ struct SettingsView: View {
                 }
             }
             Section {
+                Toggle(isOn: $paused) {
+                    Label(T("pause.toggle"), systemImage: "pause.circle")
+                }
+                .tint(Palette.accent)
+            } footer: {
+                Text(T("pause.footer"))
+            }
+            Section {
                 Text(T("sample.settings")).font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -38,6 +47,8 @@ struct SettingsView: View {
         PhotoStore.deleteAll()
         dating.deleteAll(now: .now)
         UserDefaults.standard.removeObject(forKey: Prefs.checkInKey)
+        UserDefaults.standard.removeObject(forKey: Prefs.rulesKey)
+        UserDefaults.standard.removeObject(forKey: Prefs.pausedKey)
         Task {
             let center = UNUserNotificationCenter.current()
             let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(CheckIn.prefix) }

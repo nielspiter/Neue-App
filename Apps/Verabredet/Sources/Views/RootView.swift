@@ -111,6 +111,7 @@ struct RootView: View {
         if defaults.bool(forKey: "seedDemo"), !Self.didStart {
             Self.didStart = true
             dating.seedDemoProfile(now: .now)
+            defaults.set(true, forKey: Prefs.rulesKey)
         }
         if defaults.bool(forKey: "showPropose") { nav.showPropose = true }
         // Bildschirmfotos (`-shotScan YES`): Prüf-Protokoll der Echtheits-Prüfung zeigen.

@@ -281,3 +281,14 @@
 "week.filter" = "Todos los barrios · %@";
 "week.kicker" = "Sem. %1$d · %2$@ · %3$@";
 "week.title" = "La semana";
+"rules.kicker" = "Antes de empezar";
+"rules.title" = "Cuatro normas de la casa";
+"rules.1" = "Sé auténtico: tus propias fotos, tu edad real, intenciones sinceras.";
+"rules.2" = "Propón planes que de verdad quieras cumplir. Cancelar se puede, con tiempo y con una frase.";
+"rules.3" = "Respeto en la conversación: sin presionar, sin mensajes subidos de tono.";
+"rules.4" = "Quedad en lugares públicos y avisa a alguien. Denuncia lo que no esté bien.";
+"rules.agree" = "Acepto";
+"pause.toggle" = "Pausar";
+"pause.footer" = "En pausa: tus planes y tu perfil están ocultos para los demás, tus datos se mantienen. Útil si acabas de conocer a alguien, en lugar de borrar.";
+"pause.banner" = "En pausa: ahora nadie te ve.";
+"pause.resume" = "Reanudar";
