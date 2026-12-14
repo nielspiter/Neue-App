@@ -45,7 +45,7 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - `scripts/aktive_apps.txt` (nur auf diesem Zweig): Handfest ergänzt, damit der Prüflauf die App baut.
 - **Prüflauf bestanden** (Run 49290618910, Commit 406d06a4): Übersetzungen, Bau und 33 Tests grün – erstes Mal kompiliert.
 - **TestFlight hochgeladen** (Run 49292610365, „Uploaded Handfest“, 1.0.0 (1)). Nächster Bau erhöht `CURRENT_PROJECT_VERSION` in project.yml.
-- **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, Erinnerung für überfällige Rechnungen, XRechnung mit KoSIT-Prüfer; Rückmeldung des Inhabers einarbeiten.
+- **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, XRechnung mit KoSIT-Prüfer (Erinnerung erledigt: SendView-Abschnitt „Zahlungserinnerung“ bei Überfälligkeit, Text in 8 Sprachen, PDF hängt an; noch nicht kompiliert); Rückmeldung des Inhabers einarbeiten.
 - Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
 
 ## Nächste Schritte (für den Nachfolger)

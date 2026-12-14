@@ -423,3 +423,8 @@
 "language.title" = "Idioma";
 "language.system" = "Igual que el iPhone";
 "language.footer" = "Se aplica de inmediato a todos los textos de esta app. Las pantallas generales, como la suscripción y la privacidad, cambian la próxima vez que abras la app.";
+"reminder.title" = "Recordatorio de pago";
+"reminder.share" = "Enviar recordatorio";
+"reminder.footer" = "Esta factura está vencida. El texto es cortés y la factura va adjunta.";
+"reminder.subject" = "Recordatorio de pago de la factura %@";
+"reminder.text" = "Buenos días:\n\nquizá se le haya pasado por alto: nuestra factura %1$@ del %2$@ por %3$@ sigue pendiente de pago. Le rogamos que realice la transferencia en los próximos días. Adjuntamos de nuevo la factura.\n\nSi ya ha efectuado el pago, le rogamos que ignore este mensaje.\n\nAtentamente\n%4$@";

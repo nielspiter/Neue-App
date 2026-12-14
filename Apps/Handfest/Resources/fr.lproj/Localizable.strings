@@ -423,3 +423,8 @@
 "language.title" = "Langue";
 "language.system" = "Comme l’iPhone";
 "language.footer" = "S’applique immédiatement à tous les textes de cette app. Les écrans généraux tels que l’abonnement et la confidentialité changent à la prochaine ouverture de l’app.";
+"reminder.title" = "Relance de paiement";
+"reminder.share" = "Envoyer la relance";
+"reminder.footer" = "Cette facture est échue. Le texte est formulé avec courtoisie, la facture est jointe.";
+"reminder.subject" = "Relance concernant la facture %@";
+"reminder.text" = "Bonjour,\n\nsauf erreur de notre part, notre facture %1$@ du %2$@ d'un montant de %3$@ reste impayée. Nous vous remercions de bien vouloir procéder au virement dans les prochains jours. Vous trouverez la facture ci-jointe.\n\nSi vous avez déjà réglé, merci de ne pas tenir compte de ce message.\n\nCordialement\n%4$@";

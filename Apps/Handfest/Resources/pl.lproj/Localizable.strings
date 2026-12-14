@@ -423,3 +423,8 @@
 "language.title" = "Język";
 "language.system" = "Jak w iPhonie";
 "language.footer" = "Obowiązuje od razu dla wszystkich tekstów w tej aplikacji. Ekrany ogólne, jak subskrypcja i prywatność, zmienią się przy następnym otwarciu aplikacji.";
+"reminder.title" = "Przypomnienie o płatności";
+"reminder.share" = "Wyślij przypomnienie";
+"reminder.footer" = "Termin płatności tej faktury minął. Tekst jest uprzejmy, faktura jest w załączniku.";
+"reminder.subject" = "Przypomnienie o płatności – faktura %@";
+"reminder.text" = "Dzień dobry,\n\nbyć może umknęło to Państwa uwadze: nasza faktura %1$@ z dnia %2$@ na kwotę %3$@ nie została jeszcze opłacona. Prosimy o przelew w ciągu najbliższych dni. Fakturę załączamy ponownie.\n\nJeśli płatność została już dokonana, prosimy uznać tę wiadomość za nieaktualną.\n\nZ poważaniem\n%4$@";

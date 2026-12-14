@@ -116,6 +116,24 @@ struct SendView: View {
             } footer: {
                 Text(T("send.footer"))
             }
+
+            if isInvoice, DocumentStatus.of(doc) == .overdue, !files.isEmpty {
+                Section {
+                    ShareLink(items: files,
+                              subject: Text(T("reminder.subject", doc.number)),
+                              message: Text(reminderText(doc, company: company))) {
+                        Label(T("reminder.share"), systemImage: "bell.badge")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.secondary)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .listRowBackground(Color.clear)
+                } header: {
+                    Text(T("reminder.title"))
+                } footer: {
+                    Text(T("reminder.footer"))
+                }
+            }
         }
         .navigationTitle(T("send.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -128,6 +146,12 @@ struct SendView: View {
         .sheet(isPresented: $showCompany) {
             NavigationStack { CompanyForm() }
         }
+    }
+
+    /// Freundliche Zahlungserinnerung (Leitbild K4) mit Nummer, Datum, offenem Betrag und Firmenname.
+    private func reminderText(_ doc: BillingDocument, company: Company) -> String {
+        let date = doc.issueDate.formatted(.dateTime.day().month().year().locale(LanguageSettings.shared.locale))
+        return T("reminder.text", doc.number, date, doc.totals.dueCents.euro, company.party.name)
     }
 
     private struct FileKey: Equatable {

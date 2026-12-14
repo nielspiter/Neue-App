@@ -423,3 +423,8 @@
 "language.title" = "Idioma";
 "language.system" = "Igual ao iPhone";
 "language.footer" = "Aplica-se logo a todos os textos desta app. Ecrãs gerais, como a subscrição e a privacidade, mudam na próxima vez que abrir a app.";
+"reminder.title" = "Lembrete de pagamento";
+"reminder.share" = "Enviar lembrete";
+"reminder.footer" = "Esta fatura está vencida. O texto é cordial e a fatura segue em anexo.";
+"reminder.subject" = "Lembrete de pagamento da fatura %@";
+"reminder.text" = "Bom dia,\n\ntalvez lhe tenha escapado: a nossa fatura %1$@ de %2$@ no valor de %3$@ continua por pagar. Agradecemos que efetue a transferência nos próximos dias. Voltamos a enviar a fatura em anexo.\n\nSe já efetuou o pagamento, queira ignorar esta mensagem.\n\nCom os melhores cumprimentos\n%4$@";

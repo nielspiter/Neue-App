@@ -423,3 +423,8 @@
 "language.title" = "Lingua";
 "language.system" = "Come l’iPhone";
 "language.footer" = "Vale subito per tutti i testi di questa app. Le schermate generali come abbonamento e privacy cambiano alla prossima apertura dell’app.";
+"reminder.title" = "Sollecito di pagamento";
+"reminder.share" = "Invia sollecito";
+"reminder.footer" = "Questa fattura è scaduta. Il testo è cortese e la fattura è allegata.";
+"reminder.subject" = "Sollecito di pagamento fattura %@";
+"reminder.text" = "Buongiorno,\n\nforse le è sfuggito: la nostra fattura %1$@ del %2$@ di %3$@ risulta ancora da saldare. La preghiamo di effettuare il bonifico nei prossimi giorni. Alleghiamo nuovamente la fattura.\n\nSe ha già provveduto al pagamento, consideri nullo questo messaggio.\n\nCordiali saluti\n%4$@";

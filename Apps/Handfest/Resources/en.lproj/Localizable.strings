@@ -423,3 +423,8 @@
 "language.title" = "Language";
 "language.system" = "Same as iPhone";
 "language.footer" = "Applies right away to all text in this app. General screens such as subscription and privacy switch the next time you open the app.";
+"reminder.title" = "Payment reminder";
+"reminder.share" = "Share reminder";
+"reminder.footer" = "This invoice is overdue. The text is worded politely and the invoice is attached.";
+"reminder.subject" = "Payment reminder for invoice %@";
+"reminder.text" = "Hello,\n\nperhaps this slipped through: our invoice %1$@ dated %2$@ for %3$@ is still unpaid. Please transfer the amount in the next few days. The invoice is attached again.\n\nIf you have already paid, please disregard this message.\n\nKind regards\n%4$@";

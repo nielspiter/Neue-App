@@ -423,3 +423,8 @@
 "language.title" = "Taal";
 "language.system" = "Zoals de iPhone";
 "language.footer" = "Geldt direct voor alle teksten in deze app. Algemene schermen zoals abonnement en privacy wisselen de volgende keer dat je de app opent.";
+"reminder.title" = "Betalingsherinnering";
+"reminder.share" = "Herinnering delen";
+"reminder.footer" = "Deze factuur is vervallen. De tekst is vriendelijk geformuleerd en de factuur zit erbij.";
+"reminder.subject" = "Betalingsherinnering factuur %@";
+"reminder.text" = "Goedendag,\n\nwellicht is het aan uw aandacht ontsnapt: onze factuur %1$@ van %2$@ ter waarde van %3$@ staat nog open. Wij verzoeken u het bedrag de komende dagen over te maken. De factuur is opnieuw bijgevoegd.\n\nHeeft u al betaald, dan kunt u dit bericht als niet verzonden beschouwen.\n\nMet vriendelijke groet\n%4$@";
