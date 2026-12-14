@@ -24,7 +24,7 @@ struct MarketStateSection: View {
                     // Gespeicherte Werte neu lesen (die Ansicht hängt an `chosenKey`).
                     chosenRaw = UserDefaults.standard.string(forKey: BoerseSetup.chosenKey) ?? ""
                 })) {
-                    ProfileToggleLabel(title: row.name, note: row.stateText)
+                    ProfileToggleLabel(title: row.name, note: row.stateText, stamp: row.stamp)
                 }
                 // Die letzte gewählte Börse bleibt (mindestens eine, wie in der Einrichtung).
                 .disabled(row.chosen && chosenCount == 1)

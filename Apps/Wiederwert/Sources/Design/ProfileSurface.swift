@@ -56,13 +56,39 @@ extension View {
 struct ProfileToggleLabel: View {
     let title: String
     let note: String
+    /// Stempel neben dem Namen (Design Platz 1 Profil: „verbunden“ als Stempel), nur im Grundstil mit eigenen Schriften.
+    var stamp: String? = nil
 
     var body: some View {
         let on = NewSurface.isOn
         VStack(alignment: .leading, spacing: ProfileSurface.noteSpacing(on: on)) {
-            Text(title)
+            if let stamp, on, SurfaceStyle.current.ownFonts {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(title)
+                    ProfileStamp(text: stamp)
+                }
+            } else {
+                Text(title)
+            }
             Text(note).font(ProfileSurface.noteFont(on: on)).foregroundStyle(ProfileSurface.noteColor(on: on))
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Stempel wie mit dem Auszeichner aufgedrückt: Großbuchstaben in der Zahlenschrift, Rahmen in Akzentfarbe, leicht schräg.
+struct ProfileStamp: View {
+    let text: String
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        Text(text.uppercased())
+            .font(WWFont.figure(12, relativeTo: .caption))
+            .foregroundStyle(style.accentText.color)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(style.accentText.color, lineWidth: 1.5))
+            .rotationEffect(.degrees(-6))
+            .accessibilityHidden(true)
     }
 }

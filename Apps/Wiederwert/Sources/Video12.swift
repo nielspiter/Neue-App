@@ -117,6 +117,9 @@ struct MarketStateRow: Identifiable, Equatable {
 
     var id: String { boerse.rawValue }
 
+    /// Stempel „verbunden“ nur bei echter Verbindung (eBay), sonst keiner.
+    var stamp: String? { state == .connected ? T("profile.boerse.stamp") : nil }
+
     var stateText: String {
         switch state {
         case .connected: return T("profile.boerse.connected")

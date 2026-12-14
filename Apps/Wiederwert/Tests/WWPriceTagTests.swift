@@ -28,4 +28,10 @@ final class WWPriceTagTests: XCTestCase {
         let zero = PriceEstimate(low: 0, typical: 0, high: 0, currency: "EUR")
         XCTAssertNil(ResultHead.priceTag(surfaceOn: true, ownFonts: true, showPrice: true, usable: true, listingPrice: nil, estimate: zero))
     }
+
+    func testStempelNurBeiEchterVerbindung() {
+        XCTAssertNotNil(MarketStateRow(boerse: .ebay, name: "eBay", chosen: true, state: .connected).stamp)
+        XCTAssertNil(MarketStateRow(boerse: .ebay, name: "eBay", chosen: true, state: .connectable).stamp)
+        XCTAssertNil(MarketStateRow(boerse: .kleinanzeigen, name: "Kleinanzeigen", chosen: true, state: .handOver).stamp)
+    }
 }
