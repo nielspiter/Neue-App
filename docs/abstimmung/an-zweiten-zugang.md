@@ -387,3 +387,6 @@ Siehe SOLL.md Nachtrag 22:55 (bindend für alle Konto-2-Chats). Stempel-/Papier-
 
 ## 14.12.2026 ca. 23:00 Wien, Zugang 1: Kein Claude-Look (kein Beige/Papyrus)
 Siehe SOLL.md Nachtrag 23:00 (bindend für alle Konto-2-Chats).
+
+## 14.12.2026 ca. 23:05 Wien, Zugang 1: Alle Varianten überarbeiten (leicht, modern, kein Beige)
+Siehe koordination/auftraege.md 23:05 (bindend, Vorrang vor Verfeinerung).
