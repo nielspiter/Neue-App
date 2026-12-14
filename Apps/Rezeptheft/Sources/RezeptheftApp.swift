@@ -1,0 +1,30 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+@main
+struct RezeptheftApp: App {
+    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
+    @AppStorage(AppLanguage.key) private var language = ""
+
+    var body: some Scene {
+        WindowGroup {
+            CoreRoot(
+                questions: AppRecipe.questions,
+                finishTitle: T("q.finish"),
+                onAnswers: { answers in AppRecipe.apply(answers) },
+                plan: { _, next in ReadyView(onContinue: next) },
+                main: { RootView() }
+            )
+            .environment(core)
+            .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppLanguage.locale)
+            .id(language)
+            .onChange(of: language) { _, _ in
+                core.paywall = AppRecipe.paywall
+            }
+        }
+        .modelContainer(for: [SavedRecipe.self, Cookbook.self, PlanEntry.self, ShoppingExtra.self, ShoppingCheck.self, PantryStaple.self])
+    }
+}

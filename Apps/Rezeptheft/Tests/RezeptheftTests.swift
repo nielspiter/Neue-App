@@ -1,0 +1,254 @@
+import XCTest
+@testable import Rezeptheft
+
+final class IngredientParserTests: XCTestCase {
+    func testGramsWithSpace() {
+        let l = IngredientParser.parse("400 g Tomaten aus der Dose")
+        XCTAssertEqual(l.quantity, 400)
+        XCTAssertEqual(l.unit, .g)
+        XCTAssertEqual(l.name, "Tomaten aus der Dose")
+        XCTAssertTrue(l.confident)
+    }
+
+    func testGramsWithoutSpace() {
+        let l = IngredientParser.parse("200g Mehl")
+        XCTAssertEqual(l.quantity, 200)
+        XCTAssertEqual(l.unit, .g)
+        XCTAssertEqual(l.name, "Mehl")
+    }
+
+    func testDecimalCommaAndSpoon() {
+        let l = IngredientParser.parse("1,5 EL Olivenöl")
+        XCTAssertEqual(l.quantity, 1.5)
+        XCTAssertEqual(l.unit, .tbsp)
+        XCTAssertEqual(l.name, "Olivenöl")
+    }
+
+    func testUnicodeAndMixedFractions() {
+        XCTAssertEqual(IngredientParser.parse("½ TL Salz").quantity, 0.5)
+        XCTAssertEqual(IngredientParser.parse("1 ½ cups flour").quantity, 1.5)
+        XCTAssertEqual(IngredientParser.parse("1 1/2 cups flour").quantity, 1.5)
+        XCTAssertEqual(IngredientParser.parse("3/4 cup sugar").quantity, 0.75)
+    }
+
+    func testCupOfFlour() {
+        let l = IngredientParser.parse("1 cup of flour")
+        XCTAssertEqual(l.unit, .cup)
+        XCTAssertEqual(l.name, "flour")
+    }
+
+    func testRangeTakesUpperValue() {
+        XCTAssertEqual(IngredientParser.parse("2-3 Knoblauchzehen").quantity, 3)
+        XCTAssertEqual(IngredientParser.parse("1 bis 2 Zwiebeln").quantity, 2)
+    }
+
+    func testNumberWord() {
+        let l = IngredientParser.parse("eine Zwiebel")
+        XCTAssertEqual(l.quantity, 1)
+        XCTAssertEqual(l.name, "Zwiebel")
+    }
+
+    func testBulletIsRemoved() {
+        XCTAssertEqual(IngredientParser.parse("• 4 Eier").quantity, 4)
+        XCTAssertEqual(IngredientParser.parse("- 4 Eier").name, "Eier")
+    }
+
+    func testVagueIsNotConfident() {
+        let l = IngredientParser.parse("etwas Feta nach Geschmack")
+        XCTAssertNil(l.quantity)
+        XCTAssertFalse(l.confident)
+        XCTAssertEqual(l.raw, "etwas Feta nach Geschmack")
+    }
+
+    func testShortPlainIsConfident() {
+        XCTAssertTrue(IngredientParser.parse("Salz").confident)
+        XCTAssertTrue(IngredientParser.parse("frische Petersilie").confident)
+    }
+
+    func testTrailingCommaIsNotDecimal() {
+        let l = IngredientParser.parse("2, gehackt")
+        XCTAssertEqual(l.quantity, 2)
+    }
+
+    func testKeySingular() {
+        XCTAssertEqual(IngredientParser.key(for: "Zitronen"), IngredientParser.key(for: "Zitrone"))
+        XCTAssertEqual(IngredientParser.key(for: "Zwiebeln"), IngredientParser.key(for: "Zwiebel"))
+        XCTAssertEqual(IngredientParser.key(for: "Eier"), IngredientParser.key(for: "Ei"))
+        XCTAssertEqual(IngredientParser.key(for: "onions"), IngredientParser.key(for: "onion"))
+        XCTAssertEqual(IngredientParser.key(for: "Tomaten (reif)"), IngredientParser.key(for: "Tomate"))
+    }
+}
+
+final class ShoppingMergerTests: XCTestCase {
+    private func item(_ s: String, _ r: String = "A") -> ShoppingMerger.Item { .init(line: IngredientParser.parse(s), recipe: r) }
+
+    func testLemonsAddUp() {
+        let lines = ShoppingMerger.merge([item("1 Zitrone", "Risotto"), item("2 Zitronen", "Fisch")])
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].quantity, 3)
+        XCTAssertNil(lines[0].unit)
+        XCTAssertEqual(lines[0].name, "Zitronen")
+        XCTAssertEqual(lines[0].recipes, ["Risotto", "Fisch"])
+    }
+
+    func testGramsAndKilosAddUp() {
+        let lines = ShoppingMerger.merge([item("200 g Mehl"), item("0,5 kg Mehl", "B")])
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].quantity ?? 0, 700, accuracy: 0.001)
+        XCTAssertEqual(lines[0].unit, .g)
+    }
+
+    func testSameUnitStaysUnit() {
+        let lines = ShoppingMerger.merge([item("2 EL Öl"), item("1 EL Öl", "B")])
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].quantity, 3)
+        XCTAssertEqual(lines[0].unit, .tbsp)
+    }
+
+    func testOverThousandBecomesKilo() {
+        let lines = ShoppingMerger.merge([item("800 g Kartoffeln"), item("400 g Kartoffeln", "B")])
+        XCTAssertEqual(lines[0].unit, .kg)
+        XCTAssertEqual(lines[0].quantity ?? 0, 1.2, accuracy: 0.0001)
+    }
+
+    func testDifferentKindsStaySeparateAndFlagged() {
+        let lines = ShoppingMerger.merge([item("200 g Mehl"), item("2 EL Mehl", "B")])
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertFalse(lines[0].unmerged.isEmpty)
+        XCTAssertFalse(lines[1].unmerged.isEmpty)
+    }
+
+    func testVagueLineIsKeptForReview() {
+        let lines = ShoppingMerger.merge([item("200 g Feta"), item("etwas Feta nach Geschmack", "B")])
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].quantity, 200)
+        XCTAssertEqual(lines[0].unmerged, ["etwas Feta nach Geschmack"])
+    }
+
+    func testNothingIsLost() {
+        let input = ["4 Eier", "400 g Tomaten aus der Dose", "1 Zwiebel", "Salz", "Pfeffer", "1 TL Kreuzkümmel"]
+        let lines = ShoppingMerger.merge(input.map { item($0) })
+        XCTAssertEqual(lines.count, input.count)
+    }
+}
+
+final class AisleTests: XCTestCase {
+    func testClassify() {
+        XCTAssertEqual(Aisle.classify("Zitronen"), .produce)
+        XCTAssertEqual(Aisle.classify("Tomaten aus der Dose"), .pantry)
+        XCTAssertEqual(Aisle.classify("Feta"), .dairy)
+        XCTAssertEqual(Aisle.classify("Eier"), .dairy)
+        XCTAssertEqual(Aisle.classify("Olivenöl"), .pantry)
+        XCTAssertEqual(Aisle.classify("Paprikapulver"), .spices)
+        XCTAssertEqual(Aisle.classify("rote Paprika"), .produce)
+        XCTAssertEqual(Aisle.classify("Hähnchenbrust"), .meat)
+        XCTAssertEqual(Aisle.classify("Spülmittel"), .other)
+    }
+}
+
+final class QuantityFormatTests: XCTestCase {
+    func testFractions() {
+        let de = Locale(identifier: "de_DE")
+        XCTAssertEqual(Quantity.format(0.5, locale: de), "½")
+        XCTAssertEqual(Quantity.format(1.5, locale: de), "1 ½")
+        XCTAssertEqual(Quantity.format(3, locale: de), "3")
+        XCTAssertEqual(Quantity.format(700, locale: de), "700")
+        XCTAssertEqual(Quantity.format(1.2, locale: de), "1,2")
+    }
+
+    func testUSConversion() {
+        let l = UnitSystem.convert(IngredientParser.parse("500 g Mehl"), to: .us)
+        XCTAssertEqual(l.unit, .lb)
+        XCTAssertEqual(l.quantity ?? 0, 1.102, accuracy: 0.01)
+        let back = UnitSystem.convert(IngredientParser.parse("2 cups milk"), to: .metric)
+        XCTAssertEqual(back.unit, .ml)
+        XCTAssertEqual(back.quantity, 475)
+    }
+}
+
+final class RecipeReaderTests: XCTestCase {
+    func testJSONLDRecipe() {
+        let html = """
+        <html><head><title>Shakshuka | Kochseite</title>
+        <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"x"},
+        {"@type":"Recipe","name":"Shakshuka &amp; Feta","recipeYield":"2 Portionen","totalTime":"PT25M",
+        "image":["https://example.com/a.jpg"],
+        "recipeIngredient":["4 Eier","400 g Tomaten aus der Dose","1 Zwiebel"],
+        "recipeInstructions":[{"@type":"HowToStep","text":"Zwiebel anbraten."},{"@type":"HowToSection","name":"Eier",
+        "itemListElement":[{"@type":"HowToStep","text":"Eier hineingeben."}]}]}]}</script></head><body></body></html>
+        """
+        let d = RecipeReader.parseHTML(html, url: URL(string: "https://www.kochseite.de/shakshuka"))
+        XCTAssertNotNil(d)
+        XCTAssertEqual(d?.title, "Shakshuka & Feta")
+        XCTAssertEqual(d?.servings, 2)
+        XCTAssertEqual(d?.minutes, 25)
+        XCTAssertEqual(d?.ingredients.count, 3)
+        XCTAssertEqual(d?.steps, ["Zwiebel anbraten.", "Eier hineingeben."])
+        XCTAssertEqual(d?.imageURL, "https://example.com/a.jpg")
+        XCTAssertEqual(d?.sourceName, "kochseite.de")
+        XCTAssertEqual(d?.origin, "web")
+    }
+
+    func testRecipeTypeAsList() {
+        let html = #"<script type="application/ld+json">[{"@type":["Recipe","NewsArticle"],"name":"Risotto","recipeIngredient":["300 g Reis"],"recipeInstructions":"Kochen."}]</script>"#
+        let d = RecipeReader.parseHTML(html, url: nil)
+        XCTAssertEqual(d?.title, "Risotto")
+        XCTAssertEqual(d?.steps, ["Kochen."])
+    }
+
+    func testCaptionFallback() {
+        let html = #"<meta property="og:title" content="Omas Apfelkuchen"><meta property="og:description" content="Zutaten: &#10;"><meta name="x">"#
+        XCTAssertNil(RecipeReader.parseHTML(html, url: URL(string: "https://instagram.com/p/1")))
+    }
+
+    func testDuration() {
+        XCTAssertEqual(RecipeReader.minutes("PT1H15M"), 75)
+        XCTAssertEqual(RecipeReader.minutes("PT45M"), 45)
+        XCTAssertNil(RecipeReader.minutes("abc"))
+    }
+
+    func testEntities() {
+        XCTAssertEqual(RecipeReader.decodeEntities("K&auml;se &#038; Brot &#x2019;"), "Käse & Brot ’")
+    }
+
+    func testPlainTextWithHeaders() {
+        let text = """
+        Zitronen-Risotto
+        Für 4 Personen
+        Zutaten:
+        300 g Risottoreis
+        1 Zitrone
+        Salz
+        Zubereitung:
+        1. Reis anschwitzen und mit Brühe aufgießen.
+        2. Zitrone dazugeben.
+        """
+        let d = RecipeReader.parseText(text)
+        XCTAssertEqual(d.title, "Zitronen-Risotto")
+        XCTAssertEqual(d.servings, 4)
+        XCTAssertEqual(d.ingredients, ["300 g Risottoreis", "1 Zitrone", "Salz"])
+        XCTAssertEqual(d.steps, ["Reis anschwitzen und mit Brühe aufgießen.", "Zitrone dazugeben."])
+    }
+
+    func testPlainTextWithoutHeaders() {
+        let text = "Pfannkuchen\n250 g Mehl\n500 ml Milch\n3 Eier\nAlles verrühren und in der Pfanne ausbacken, bis sie goldbraun sind."
+        let d = RecipeReader.parseText(text)
+        XCTAssertEqual(d.title, "Pfannkuchen")
+        XCTAssertEqual(d.ingredients.count, 3)
+        XCTAssertEqual(d.steps.count, 1)
+    }
+}
+
+final class AllowanceTests: XCTestCase {
+    func testWeeklyLimit() {
+        let defaults = UserDefaults(suiteName: "rezeptheft.tests.\(UUID().uuidString)")!
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        cal.firstWeekday = 2
+        let monday = cal.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 12))!
+        for i in 0..<3 { ImportAllowance.record(now: monday.addingTimeInterval(Double(i) * 3600), defaults: defaults) }
+        XCTAssertEqual(ImportAllowance.remaining(now: monday.addingTimeInterval(4 * 3600), calendar: cal, defaults: defaults), 2)
+        let nextWeek = cal.date(byAdding: .day, value: 7, to: monday)!
+        XCTAssertEqual(ImportAllowance.remaining(now: nextWeek, calendar: cal, defaults: defaults), 5)
+    }
+}

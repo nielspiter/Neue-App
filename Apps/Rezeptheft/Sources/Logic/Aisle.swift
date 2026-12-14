@@ -1,0 +1,123 @@
+import Foundation
+
+/// Gang im Supermarkt. Zuordnung über Stichwörter im Namen (mehrsprachig, häufigste Zutaten);
+/// was nicht passt, steht unter „Sonstiges“ und kann von Hand verschoben werden.
+enum Aisle: String, CaseIterable, Codable, Sendable, Identifiable {
+    case produce, dairy, meat, bakery, pantry, spices, frozen, drinks, other
+
+    var id: String { rawValue }
+    var title: String { T("aisle.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .produce: return "carrot"
+        case .dairy: return "refrigerator"
+        case .meat: return "fish"
+        case .bakery: return "birthday.cake"
+        case .pantry: return "takeoutbag.and.cup.and.straw"
+        case .spices: return "leaf"
+        case .frozen: return "snowflake"
+        case .drinks: return "waterbottle"
+        case .other: return "basket"
+        }
+    }
+
+    /// Reihenfolge der Gänge (eigene Reihenfolge im Profil, sonst Standard).
+    static var ordered: [Aisle] {
+        let saved = UserDefaults.standard.string(forKey: "aisle.order")?.split(separator: ",").compactMap { Aisle(rawValue: String($0)) } ?? []
+        let rest = allCases.filter { !saved.contains($0) }
+        return saved + rest
+    }
+
+    static func saveOrder(_ list: [Aisle]) {
+        UserDefaults.standard.set(list.map(\.rawValue).joined(separator: ","), forKey: "aisle.order")
+    }
+
+    /// Reihenfolge der Prüfung: spezifischere Gänge zuerst (z. B. „Tomaten aus der Dose“ → Vorrat, nicht Gemüse).
+    private static let checkOrder: [Aisle] = [.frozen, .pantry, .spices, .dairy, .meat, .bakery, .drinks, .produce]
+
+    static let keywords: [Aisle: [String]] = [
+        .frozen: ["tiefkühl", "tk-", "gefroren", "frozen", "surgelé", "congelad", "surgelat", "diepvries", "mrożon", "congelad"],
+        .pantry: ["dose", "konserv", "aus der dose", "canned", "tinned", "passata", "mehl", "flour", "farine", "harina", "farina", "bloem", "mąka",
+                  "zucker", "sugar", "sucre", "azúcar", "zucchero", "suiker", "cukier", "açúcar", "reis", "rice", "riz", "arroz", "riso", "rijst", "ryż",
+                  "olivenöl", "rapsöl", "sonnenblumenöl", "sesamöl", "kokosöl", "speiseöl", "pflanzenöl",
+                  "nudel", "pasta", "spaghetti", "penne", "fusilli", "linguine", "lasagne", "makaron", "öl", "oil", "huile", "aceite", "olio", "olie",
+                  "olej", "azeite", "essig", "vinegar", "vinaigre", "vinagre", "aceto", "azijn", "ocet", "brühe", "stock", "broth", "bouillon", "caldo",
+                  "brodo", "linsen", "lentil", "lentille", "lenteja", "lenticchi", "kichererbs", "chickpea", "pois chiche", "garbanzo", "ceci",
+                  "bohnen aus", "haferflocken", "oats", "flocons", "avena", "honig", "honey", "miel", "miele", "senf", "mustard", "moutarde",
+                  "ketchup", "sojasoße", "sojasauce", "soy sauce", "tomatenmark", "tomato paste", "backpulver", "baking powder", "natron",
+                  "baking soda", "hefe", "yeast", "levure", "levadura", "lievito", "vanill", "kakao", "cocoa", "schokolade", "chocolate", "chocolat",
+                  "nüsse", "nuss", "nuts", "noix", "nueces", "noci", "mandel", "almond", "amande", "almendra", "mandorl", "rosinen", "raisin",
+                  "kokosmilch", "coconut milk", "lait de coco", "couscous", "bulgur", "quinoa", "polenta", "paniermehl", "breadcrumbs", "stärke", "starch"],
+        .spices: ["salz", "salt", "sel", "sal", "sale", "zout", "sól", "pfeffer", "pepper", "poivre", "pimienta", "pepe", "peper", "pieprz",
+                  "paprikapulver", "paprika edelsüß", "paprika rosenscharf", "smoked paprika", "kreuzkümmel", "cumin", "comino", "cumino", "komijn",
+                  "zimt", "cinnamon", "cannelle", "canela", "cannella", "kaneel", "cynamon", "curry", "kurkuma", "turmeric", "curcuma", "oregano",
+                  "thymian getrocknet", "chiliflocken", "chili flakes", "muskat", "nutmeg", "muscade", "nuez moscada", "noce moscata", "lorbeer",
+                  "bay leaf", "laurier", "gewürz", "spice", "épice", "especia", "spezi", "kruid", "przypraw", "garam masala", "ras el hanout"],
+        .dairy: ["milch", "milk", "lait", "leche", "latte", "melk", "mleko", "leite", "butter", "beurre", "mantequilla", "burro", "boter",
+                 "masło", "manteiga", "sahne", "cream", "crème", "nata", "panna", "slagroom", "kookroom", "śmietan", "natas", "joghurt", "jogurt", "yogurt", "yaourt",
+                 "yogur", "yoghurt", "iogurte", "quark", "käse", "cheese", "fromage", "queso", "formaggio", "kaas", "ser ", "queijo", "feta", "mozzarella",
+                 "parmesan", "parmigiano", "gouda", "ricotta", "mascarpone", "frischkäse", "cream cheese", "schmand", "crème fraîche", "creme fraiche",
+                 "ei", "eier", "eigelb", "eiweiß", "egg", "œuf", "oeuf", "huevo", "uovo", "uova", "jaja", "jajk", "ovo", "tofu", "hummus", "skyr", "halloumi", "burrata"],
+        .meat: ["fleisch", "meat", "viande", "carne", "vlees", "mięs", "hähnchen", "huhn", "chicken", "poulet", "pollo", "kip", "kurczak", "frango",
+                "rind", "beef", "bœuf", "boeuf", "ternera", "manzo", "rundvlees", "wołow", "schwein", "pork", "porc", "cerdo", "maiale", "varkens",
+                "wieprz", "porco", "hack", "mince", "ground beef", "haché", "picada", "macinato", "gehakt", "mielon", "speck", "bacon", "lardons",
+                "panceta", "pancetta", "schinken", "ham", "jambon", "jamón", "prosciutto", "wurst", "sausage", "saucisse", "salchicha", "salsiccia",
+                "chorizo", "salami", "lamm", "lamb", "agneau", "cordero", "agnello", "pute", "turkey", "dinde", "pavo", "tacchino", "fisch", "fish",
+                "poisson", "pescado", "pesce", "vis ", "ryba", "peixe", "lachs", "salmon", "saumon", "salmón", "salmone", "zalm", "łosoś", "salmão",
+                "thunfisch", "tuna", "thon", "atún", "tonno", "tonijn", "tuńczyk", "atum", "garnele", "shrimp", "prawn", "crevette", "gamba", "gamber",
+                "garnaal", "krewet", "camarão", "kabeljau", "cod", "cabillaud", "bacalao", "merluzzo", "dorsz", "bacalhau"],
+        .bakery: ["brot", "bread", "pain", "pan ", "pane", "brood", "chleb", "pão", "brötchen", "roll", "baguette", "toast", "tortilla", "wrap",
+                  "fladenbrot", "pita", "naan", "croissant", "blätterteig", "puff pastry", "pâte feuilletée", "hojaldre", "pasta sfoglia", "bladerdeeg",
+                  "pizzateig", "pizza dough", "brioche", "bagel", "ciabatta", "focaccia"],
+        .drinks: ["wein", "wine", "vin", "vino", "wijn", "wino", "vinho", "bier", "beer", "bière", "cerveza", "birra", "piwo", "cerveja", "saft",
+                  "juice", "jus", "zumo", "succo", "sap", "sok", "sumo", "wasser", "water", "eau", "agua", "acqua", "woda", "água", "kaffee", "coffee",
+                  "café", "caffè", "koffie", "kawa", "tee", "tea", "thé", "té", "herbata", "chá"],
+        .produce: ["zitrone", "lemon", "citron", "limón", "limone", "citroen", "cytryn", "limão", "limette", "lime", "orange", "naranja", "arancia",
+                   "sinaasappel", "pomarańcz", "laranja", "apfel", "äpfel", "apple", "pomme", "manzana", "mela", "appel", "jabłk", "maçã", "banane",
+                   "banana", "birne", "pear", "poire", "pera", "peer", "gruszk", "beere", "berry", "baie", "fresa", "erdbeer", "strawberr", "fraise",
+                   "fragol", "aardbei", "truskaw", "morango", "tomate", "tomato", "pomodor", "tomaat", "pomidor", "zwiebel", "onion", "oignon", "cebolla",
+                   "cipoll", "ui ", "uien", "cebul", "cebola", "knoblauch", "garlic", "ail", "ajo", "aglio", "knoflook", "czosnek", "alho", "paprika",
+                   "bell pepper", "poivron", "pimiento", "peperon", "papryk", "pimento", "karotte", "möhre", "mohrrübe", "carrot", "carotte", "zanahoria",
+                   "carota", "wortel", "marchew", "cenoura", "kartoffel", "potato", "pomme de terre", "patata", "aardappel", "ziemniak", "batata",
+                   "süßkartoffel", "sweet potato", "zucchini", "courgette", "calabacín", "zucchina", "cukini", "curgete", "aubergine", "eggplant",
+                   "berenjena", "melanzan", "bakłażan", "beringela", "gurke", "cucumber", "concombre", "pepino", "cetriolo", "komkommer", "ogórek",
+                   "salat", "lettuce", "salade", "lechuga", "lattuga", "sla", "sałat", "alface", "spinat", "spinach", "épinard", "espinaca", "spinaci",
+                   "spinazie", "szpinak", "espinafre", "brokkoli", "broccoli", "brócoli", "brokuł", "brócolos", "blumenkohl", "cauliflower", "chou-fleur",
+                   "coliflor", "cavolfiore", "bloemkool", "kalafior", "couve-flor", "kohl", "cabbage", "chou", "col ", "cavolo", "kool", "kapust", "couve",
+                   "pilz", "champignon", "mushroom", "seta", "fungh", "paddenstoel", "grzyb", "cogumelo", "lauch", "leek", "poireau", "puerro", "porro",
+                   "prei", "por ", "alho-francês", "sellerie", "celery", "céleri", "apio", "sedano", "selderij", "seler", "aipo", "kürbis", "pumpkin",
+                   "squash", "potiron", "calabaza", "zucca", "pompoen", "dynia", "abóbora", "avocado", "aguacate", "awokado", "abacate", "ingwer",
+                   "ginger", "gingembre", "jengibre", "zenzero", "gember", "imbir", "gengibre", "chili", "chilli", "piment", "guindilla", "peperoncino",
+                   "petersilie", "parsley", "persil", "perejil", "prezzemolo", "peterselie", "pietruszk", "salsa", "basilikum", "basil", "basilic",
+                   "albahaca", "basilico", "bazylia", "manjericão", "koriander", "cilantro", "coriander", "coriandre", "coentro", "schnittlauch",
+                   "chives", "ciboulette", "cebollino", "erba cipollina", "bieslook", "szczypior", "minze", "mint", "menthe", "menta", "munt", "mięta",
+                   "rosmarin", "rosemary", "romarin", "romero", "rosmarino", "rozemarijn", "rozmaryn", "alecrim", "thymian", "thyme", "thym", "tomillo",
+                   "timo", "tijm", "tymianek", "tomilho", "dill", "aneth", "eneldo", "aneto", "dille", "koperek", "endro", "frühlingszwiebel",
+                   "spring onion", "scallion", "green onion", "mais", "corn", "maïs", "maíz", "erbsen", "peas", "petits pois", "guisantes", "piselli",
+                   "erwten", "groszek", "ervilhas", "bohnen", "beans", "haricot", "judía", "fagiol", "bonen", "fasol", "feijão", "rucola", "rocket",
+                   "arugula", "roquette", "rúcula", "radieschen", "radish", "radis", "rábano", "ravanell", "radijs", "rzodkiew", "rabanete", "mango",
+                   "ananas", "pineapple", "piña", "trauben", "grapes", "raisin frais", "uva", "druif", "winogr", "pfirsich", "peach", "pêche", "melocotón",
+                   "pesca", "perzik", "brzoskw", "pêssego", "kiwi", "rote bete", "beetroot", "betterave", "remolacha", "barbabietol", "rode biet", "burak",
+                   "beterraba", "fenchel", "fennel", "fenouil", "hinojo", "finocchio", "venkel", "koper włoski", "funcho", "schalotte", "shallot",
+                   "échalote", "chalota", "scalogn", "sjalot", "szalotk", "chalota"]
+    ]
+
+    static func classify(_ name: String) -> Aisle {
+        let lower = " " + name.lowercased() + " "
+        for aisle in checkOrder {
+            guard let words = keywords[aisle] else { continue }
+            if words.contains(where: { matches(lower, $0) }) { return aisle }
+        }
+        return .other
+    }
+
+    /// Kurze Stichwörter (≤ 3 Zeichen, z. B. „ei“, „sel“) nur als ganzes Wort, längere als Wortteil.
+    private static func matches(_ text: String, _ word: String) -> Bool {
+        let w = word.trimmingCharacters(in: .whitespaces)
+        if w.count <= 3 {
+            let separators = CharacterSet.alphanumerics.inverted
+            return text.components(separatedBy: separators).contains(w)
+        }
+        return text.contains(word)
+    }
+}
