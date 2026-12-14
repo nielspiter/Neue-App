@@ -1,0 +1,44 @@
+{
+ "Startseite „Heute“": {
+  "A": "Kalenderblatt [Empfehlung Konto 1]",
+  "B": "Ein großer Knopf",
+  "C": "Tageslauf wie ein Stundenbuch",
+  "D": "Andachtsbuch (bisher gebaut)"
+ },
+ "Lesen: Kapitel mit markiertem Vers und Vers-Leiste": {
+  "A": "Randspalte",
+  "B": "Vers-Karte",
+  "C": "Leiste im Text [Empfehlung Konto 1]",
+  "D": "Buchsatz mit Leiste unten (bisher gebaut)"
+ },
+ "Stelle wählen: Buch und Kapitel": {
+  "A": "Zwei Spalten [Empfehlung Konto 1]",
+  "B": "Wähler mit Zuletzt gelesen (bisher gebaut)",
+  "C": "Stelle eintippen",
+  "D": "Bücherregal"
+ },
+ "Menüleiste": {
+  "A": "Drei Plätze mit Lesen-Knopf",
+  "B": "Fünf Plätze mit Strich (bisher gebaut)",
+  "C": "Lesebändchen [Empfehlung Konto 1]",
+  "D": "Seitenmenü"
+ },
+ "Lesepläne": {
+  "A": "Kalender je Plan",
+  "B": "Regal mit großen Zahlen",
+  "C": "Heute fällig [Empfehlung Konto 1]",
+  "D": "Plan-Karten mit Rückstand (bisher gebaut)"
+ },
+ "Tag geschafft: Plan-Tag fertig, Serie": {
+  "A": "Abgehaktes Kalenderblatt [Empfehlung Konto 1]",
+  "B": "Pilgerweg",
+  "C": "Stiller Abschluss",
+  "D": "Ring und Wochenstreifen (bisher gebaut)"
+ },
+ "Profil „Ich“": {
+  "A": "Suchen und nach Buch [Empfehlung Konto 1]",
+  "B": "Sechs Kacheln",
+  "C": "Zahlen und Sammlung (bisher gebaut)",
+  "D": "Mein Weg"
+ }
+}

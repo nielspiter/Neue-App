@@ -55,3 +55,14 @@ mit Serie → „Fertig“ (3). Übergabe: zurück auf „Heute“, Karte zeigt 
 ## 8. Vorlagen-Blatt (Leitbild-Methode)
 Übernommen aus YouVersion: Menü, Lesen-Kopf, Vers-Leiste, Plan-Tage mit Abhaken und Aufholen, Tagesvers. Weggelassen:
 Gemeinschaft, Videos, KI, Konto, Hörbibel. Eigene Zusätze: Gebetsliste mit „erhört“, Notiz-Suche, alles gemeinfrei und offline.
+
+## 9. Kein KI-Look (Pflicht, koordination/SOLL.md Nachtrag 14.12. 18:15 B)
+- Verbotene Standardmuster höchstens eins, begründet. Stand Laudes: keine Schatten-Karten (Haarlinien, 2 px Ecken), kein
+  2×2-Kachelraster, keine Symbole in Farbkreisen, kein „Guten Morgen“-Kopf (stattdessen große Tageszahl), kein
+  Fortschrittsring (Haken je Kapitel, „Tag x von y“), keine Verläufe, kein Emoji, keine Funkel-Symbole, keine Systemschrift
+  (Literata + Familjen Grotesk), kein Creme mit Grün/Rost (kühles Hellblau-Weiß + Indigo).
+- Pflicht: Rangordnung mit 3 Stufen (Tageszahl groß · Titel Grotesk · Lesetext Literata · Kapitälchen-Etiketten),
+  Markenzeichen auf der Startseite: (1) Kalenderblatt mit großer Tageszahl, (2) Lesebändchen-Menüleiste mit „Weiterlesen“;
+  echte Beispielinhalte (Luther 1912), Tonfall ruhig und kirchennah ohne Frömmelei.
+- Prüfung: Claude-Unter-Agent ohne Vorwissen + Astra blind („KI-Standard oder Agentur?“), Ergebnis in
+  `entwuerfe/abstimmung.md`. Nur „Agentur“ besteht.
