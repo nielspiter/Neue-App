@@ -35,9 +35,9 @@ Sammelzweig NICHT übernehmen). Ein Push ohne `[skip ci]` startet den einen Prü
 | Meilenstein | Datum | Stand |
 |---|---|---|
 | Leitbild, Soll, 42 Entwürfe, Entwurfsseite | 14.12.2026 | erledigt |
-| Bau nach Platz 1 + 8 Sprachen + Sprachauswahl | 14.12.2026 | erledigt, Prüflauf läuft |
-| Prüflauf grün | 15.12.2026 | offen |
-| Testversion auf TestFlight | 16.12.2026 | offen |
+| Bau nach Platz 1 + 8 Sprachen + Sprachauswahl | 14.12.2026 | erledigt (00739c72) |
+| Prüflauf grün | 14.12.2026 | erledigt (CI-Lauf 49291503649) |
+| Testversion auf TestFlight | 14.12.2026 | erledigt (Lauf 49295514019, hochgeladen) |
 | Rückmeldung des Inhabers eingearbeitet | 23.12.2026 | offen |
 | App-Store-Texte und Bildschirmfotos in 8 Sprachen | 30.12.2026 | offen |
 | Freigabe nach Messlatte + Ja des Inhabers | 8.1.2027 | offen |
@@ -61,4 +61,10 @@ Seite ändern: Datei unter `entwuerfe/project/` bearbeiten und mit dem Artifact-
 
 - 2026-12-13 Konto 1: Leitbild, Soll, 42 Entwürfe, Rangliste (Commit 83d56a46); Veröffentlichung im Chat angehalten.
 - 2026-12-14 Konto 2: Übernommen; Entwurfsseite veröffentlicht, Übergabe angelegt, gemeldet.
-- 2026-12-14 Konto 1: Bau nach Platz 1 (Annahme), Sprachauswahl, 8 Sprachen, Prüflauf gestartet.
+- 2026-12-14 Konto 1: Bau nach Platz 1 (Annahme), Sprachauswahl, 8 Sprachen; Prüflauf grün, Testversion auf TestFlight hochgeladen.
+
+## Nächste Schritte
+
+1. Rückmeldung des Inhabers zur Testversion abwarten, dabei weiter: Videos zu Mold Finder AI auswerten (Aufgaben 5/6), Übersetzungen gegenlesen lassen (Aufgabe 21).
+2. App-Store-Texte und Bildschirmfotos in 8 Sprachen (Aufgabe 26).
+3. Hinweis: Build-Warnung – ab April 2027 ist das iOS-27-SDK Pflicht (Xcode 27).
