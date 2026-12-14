@@ -42,6 +42,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | medizinwissen | Fotos des Lernmaterials an die KI; keine Patientendaten | Daten verlassen das Handy | Datenblatt, Warnhinweis an der Kamera | Chat | offen |
 | sammelklagen | Rechtsberatung, EU-Verbandsklagen | Recht | prüfen lassen | Inhaber | offen |
 | hausaufgaben | Jugendschutz, Schulrecht | Recht | prüfen lassen | Inhaber | offen |
+| hausaufgaben | Name: „Rotstift“ deutsch (fällt durch), Favorit „Margino“ – Marken (DPMA/EUIPO/USPTO), App-Store-Name, Domains .app/.com ungeprüft; Nachbar „Red Marker“ | Marke | Marken- und Domainsuche vor Veröffentlichung, ggf. Anwalt | Chat + Inhaber | offen |
 | partnersuche | Jugendschutz, Moderation, Daten | Recht/Daten | prüfen lassen | Inhaber | offen |
 | kichat, preisalarme, flugtracker, partnersuche | Daten verlassen das Handy (Kernfunktion) | Daten | im Datenblatt ausweisen | Chat | offen |
 | astrologie, scanner, speicher, fernbedienung | Apple 4.3 (Kategorie voll) | Apple | eigene Nische begründen | Chat | offen |

@@ -228,3 +228,5 @@ frage-name-wandklar-1: docs/qualitaet/gegenlesen/eingabe/name-wandklar-auftrag.m
 frage-name-kalorama-1: docs/qualitaet/gegenlesen/eingabe/name-kalorama-auftrag.md
 # Lauf: Astrologie – Name und Symbol international, Astra unabhängig (SOLL.md 19:40/19:50), nur Text, Konto 2
 frage-name-astrologie-1: docs/qualitaet/gegenlesen/eingabe/name-astrologie-auftrag.md
+# Lauf: Hausaufgaben-Hilfe (Rotstift) – Astra Name + Symbol international (SOLL.md 19:40/19:50), nur Text, Konto 2
+frage-name-hausaufgaben-1: docs/qualitaet/gegenlesen/eingabe/name-hausaufgaben-auftrag.md

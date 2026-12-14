@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 20:30 Wien",
- "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Konto 1)",
+ "aktualisiert": "2026-12-14 18:25 Wien",
+ "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 4,
- "stand": "Leitbild erste Fassung (Apps/Rotstift/LEITBILD.md, Zweig claude/hausaufgaben-leitbild); App-Code Rotstift besteht schon (Prüfung 81,1).",
+ "fortschritt": 12,
+ "stand": "App-Code Rotstift besteht (Prüfung 81,1). Leitbild Gauth + Nachbarn RedMarker/SnapGrade; Soll um „Marke und Gestaltung“ und „Kein KI-Look“ ergänzt; Name: „Rotstift“ fällt durch (deutsch), Claude-Favorit Margino, Astra-Vorschläge angefragt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Videos Gauth auswerten, dann SOLL.md mit Leitbild-Abgleich und Kein-KI-Look, dann Entwürfe.",
+ "naechstes": "Astra-Namen abholen und gemeinsam wählen, dann Recherche-Mindestumfang (Videos, 40 Bewertungen) und Entwürfe aus der Markenidee.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -91,19 +91,20 @@
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll besteht (Apps/Rotstift/SOLL.md); ergänzt um Marke und Gestaltung, Kein KI-Look.",
+   "link": "Apps/Rotstift/SOLL.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Aufbau-Variante aus der früheren Rotstift-Fassung (APP.md).",
+   "link": "Apps/Rotstift/APP.md"
   },
   {
    "nr": 11,
@@ -145,46 +146,46 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bereits aus der früheren Rotstift-Fassung vorhanden; Umgestaltung nach Platz 1 folgt.",
+   "link": "Apps/Rotstift/Sources"
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bereits aus der früheren Rotstift-Fassung vorhanden; Umgestaltung nach Platz 1 folgt.",
+   "link": "Apps/Rotstift/Sources"
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bereits aus der früheren Rotstift-Fassung vorhanden; Umgestaltung nach Platz 1 folgt.",
+   "link": "Apps/Rotstift/Sources"
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bereits aus der früheren Rotstift-Fassung vorhanden; Umgestaltung nach Platz 1 folgt.",
+   "link": "Apps/Rotstift/Sources"
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bereits aus der früheren Rotstift-Fassung vorhanden; Umgestaltung nach Platz 1 folgt.",
+   "link": "Apps/Rotstift/Sources"
   },
   {
    "nr": 20,
@@ -275,16 +276,122 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Marke",
+   "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blinde Wahl, bis 3 Runden)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude fertig (Favorit Margino; Tickly, Rubra, Markora, Margo vergeben); Astra angefragt (frage-name-hausaufgaben-1).",
+   "link": "Apps/Rotstift/marke/namen-claude.md",
+   "stunden": 2
+  },
+  {
+   "nr": 31,
+   "phase": "Marke",
+   "titel": "Markenidee und App-Symbol (Claude ≥ 3 + Astra ≥ 3)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "3 Claude-Symbole als SVG.",
+   "link": "Apps/Rotstift/marke/symbole",
+   "stunden": 2
+  },
+  {
+   "nr": 32,
+   "phase": "Leitbild",
+   "titel": "Recherche Videos (mind. 15, Hauptabläufe Bild für Bild)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 33,
+   "phase": "Leitbild",
+   "titel": "Recherche Internet (Store DE/US, Hilfeartikel, ≥ 40 Bewertungen, Tests/Foren)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Nachbarn RedMarker, SnapGrade, Click&Correct gefunden.",
+   "link": "Apps/Rotstift/LEITBILD.md",
+   "stunden": 3
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 35,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Recht (Jugendschutz, Schulrecht, Kinderarbeiten an KI-Dienst)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md",
+   "stunden": 1
+  },
+  {
+   "nr": 36,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Marke und Name (DPMA/EUIPO/USPTO, Domains)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md",
+   "stunden": 1
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Name + Symbol festgelegt (Claude + Astra)",
+   "datum": "2026-12-15",
+   "schaetzung": true
+  },
+  {
+   "titel": "Recherche-Mindestumfang erfüllt",
+   "datum": "2026-12-16",
+   "schaetzung": true
+  },
+  {
+   "titel": "Entwürfe + Abstimmung, Platz 1 gewählt",
+   "datum": "2026-12-17",
+   "schaetzung": true
+  },
+  {
+   "titel": "Platz 1 eingebaut, 8 Sprachen, Testversion (TestFlight)",
+   "datum": "2026-12-20",
+   "schaetzung": true
+  },
+  {
+   "titel": "Hürden geklärt (Recht, Marke)",
+   "datum": "2027-01-10",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store (nach Ihrem Ja)",
+   "datum": "2027-01-20",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Rechtsfrage (Jugendschutz, Schul-Recht) vor der Veröffentlichung prüfen lassen, bis dahin mit Annahmen bauen."
   }
  ],
- "verlauf": [],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt: Soll ergänzt (Marke, Kein KI-Look), Namensvorschläge + Symbole, Astra angefragt."
+  }
+ ],
  "ergebnisse": [
   {
    "titel": "Leitbild Gauth, erste Fassung",
@@ -292,6 +399,13 @@
    "datum": "2026-12-14",
    "repo_pfad": "Apps/Rotstift/LEITBILD.md",
    "zweig": "claude/hausaufgaben-leitbild"
+  },
+  {
+   "titel": "Namensvorschläge Claude",
+   "repo_pfad": "Apps/Rotstift/marke/namen-claude.md",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
   }
  ],
  "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich"
