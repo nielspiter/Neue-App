@@ -93,7 +93,11 @@ final class AutolupeTests: XCTestCase {
 
     // MARK: Verhandlungsspanne und Urteil
 
-    private func finding(_ station: StationID = .front, _ severity: Severity = .major, _ confidence: String = "high",
+    private func finding(_ low: Double, _ high: Double) -> Finding {
+        finding(.front, .major, "high", low, high)
+    }
+
+    private func finding(_ station: StationID, _ severity: Severity, _ confidence: String,
                          _ low: Double, _ high: Double) -> Finding {
         Finding(station: station, title: "x", kind: "paint", severity: severity, confidenceRaw: confidence,
                 reason: "", question: "", discountLow: low, discountHigh: high)
