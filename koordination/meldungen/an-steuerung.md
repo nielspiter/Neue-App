@@ -16,6 +16,7 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 `docs/meldungen/an-steuerung.md` dort benutzen (gleiches Format).
 
 ## Meldungen
+- 2026-12-14 18:05 UTC · 1 App-Programmierung › Wiederwert (Konto 2) · ÜBERNOMMEN · Konto 2 übernimmt Wiederwert (Commit 583f8bd3 auf claude/project-thread-e4wcma); Konto-1-Chat kann still enden. · Apps/Wiederwert/VERLAUF.md
 - 2026-12-14 16:55 UTC · 1 App-Programmierung › Angebote & E-Rechnung (Konto 1) · ERLEDIGT · Aufträge 15:25/15:40/16:30: fragen/handfest-entwuerfe.json neu (5 eigene Grundstile, 7×5 HTML-Varianten, Gegenprobe bestanden), Stilregister eingetragen; App im Stil Zollstock; Logo/Fotos/Unterschrift im PDF; Prüflauf Build 2 läuft. · projekte/handfest.json
 - 2026-12-14 15:30 Wien · Videos (Konto 1) · ERLEDIGT · Schlaf-Tagebuch (Sleep Cycle): 6 Videos ausgewertet, docs/leitbild/videos/SchlafTagebuch/ZUSAMMENFASSUNG.md (5-Reiter-Menü der Fassung 2024, Abend-Notizen, Aufwachfenster, Trends). Gesamt jetzt 107 Videos, ca. 8,63 $. · Zweig claude/project-thread-cznay1
 - 2026-12-14 14:40 UTC · 1 App-Programmierung › Blutdruck-Tagebuch (Konto 1) · FRAGE · App-ID com.nielspiter.pulsbuch bei Apple angelegt (Lauf 49307536629); für TestFlight fehlt der App-Eintrag in App Store Connect → Frage fragen/blutdruck-appstore-eintrag.json. Arbeit läuft weiter. · claude/blutdruck-leitbild
