@@ -62,6 +62,29 @@ der Inhaber richtet nichts ein.
   Erst ein Probelauf mit einem Video, die echten Kosten kommen ins Repo.
 - Ein Bau-Chat je App; Wechsel ab ~150.000 Tokens mit Übergabe im Repo. Koordination über `docs/abstimmung/` und den Koordinator.
 
+
+## Dauerregel Recherche-Grundlage (Inhaber, 14.12.2026 ~22:30 Wien, gilt für ALLE heutigen und künftigen Apps, beide Zugänge)
+
+Inhaber wörtlich (gekürzt): „mindestens 30 Videos pro App … vielleicht sogar noch 35 … Und dann kommen noch die 15 Videos dazu … von App 2 und App 3.“
+„… das ist das, was auch für Zugang 1 und Zugang 2 gilt und was halt die Basis ist für alles, was dann auch Astra und Claude zur Verfügung gestellt werden kann …
+sowohl für die Erstellung der Logos als auch für den Auswahl des Namens, als auch für die Auswahl der jeweiligen Screens.“
+„… dauerhaft überführt … wenn ich dann entscheiden sollte, weitere Apps zu machen, dass das eben auch immer so stattfindet.“
+
+1. **Videos je App: 50** = 35 Videos des Marktführers + 10 Videos der Nummer 2 + 5 Videos der Nummer 3 (ersetzt „≥ 15“ aus SOLL.md Nachtrag 19:30).
+   Grund (Messung 14.12., 28 Videos Flo, https://claude.ai/artifact/UKHaUaSXGT2WHgx7URAeUF): 15 Videos zeigen ≈ 79 %, 30 ≈ 92 %, 35 ≈ 94 % der Erkenntnisse
+   über den Marktführer; Bedienwege und Bezahlseite brauchen die meisten Videos.
+2. **Wer:** der Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“ sucht die Links selbst und wertet mit Gemini aus
+   (Werkzeug docs/leitbild/videos/werkzeug/, Kosten in kosten.csv). Ergebnis je App: docs/leitbild/videos/<Ordner>/ZUSAMMENFASSUNG.md mit Abschnitt
+   „Nummer 2/3: belegte Verbesserungen“. Neue App = neuer Block in docs/leitbild/videos/auftraege.md (Ordner, Marktführer, Nummer 2, Nummer 3).
+3. **Regel Nummer 2/3:** Nummer 1 ist die Vorlage für Menü, Abläufe und Kernfunktionen. Von Nummer 2/3 nur übernehmen, was eine belegte Beschwerde über den
+   Marktführer behebt oder dort nachweislich besser gelöst ist; höchstens 3–5 solcher Verbesserungen je App, der Rest auf „vielleicht später“.
+4. **Grundlage für alles, Claude und Astra gleichermaßen:** Funktionsliste, Soll, Entwürfe der Bildschirme (Grundstile, Varianten, Rangliste), Name und Logo
+   (SOLL.md Nachträge 18:35, 19:40, 19:50) stützen sich auf diese Zusammenfassungen. Beide Zugänge (Konto 1 und 2) und Astra bekommen dieselben Dateien als Eingabe;
+   wer entwirft oder bewertet, nennt die Video-Belege (Ordner/Video-Nr.).
+5. **Reihenfolge bei neuen Apps:** Videos (50) und Internet-Recherche zuerst, dann Soll, Name/Logo, Entwürfe, Bau. Der Bau einer laufenden App wartet nicht,
+   fehlende Videos werden nachgeholt und eingearbeitet.
+6. **Geld:** Gemini-Guthaben (Google AI Studio), 70 € + 120 € (14.12.); ca. 7 Cent je Video, ca. 3,50 € je App bei 50 Videos. Kostenbremse im Werkzeug, mind. 10 € bleiben übrig.
+
 ## Grobe Dauer (Schätzung aus GainPlate und Wiederwert, keine Messung)
 
 Je App bis zur ersten Testversion mit gewähltem Aussehen etwa 3 bis 6 Tage Chat-Arbeit (Leitbild 1 Tag, Entwürfe 1 Tag, Bau 2–4 Tage);
