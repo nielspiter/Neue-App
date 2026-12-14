@@ -1,15 +1,15 @@
 {
  "id": "kichat",
- "name": "KI-Chat (Nachgefragt)",
+ "name": "KI-Chat (Klarilo, vorläufig)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "ChatGPT (OpenAI): ca. 2,8–3,4 Mrd. $ App-Umsatz 2025, 4,8 ★ (ca. 10 Mio. Bewertungen weltweit)",
  "kurz": "KI-Helfer für Menschen ab 60: Frage sprechen oder Foto zeigen, kurze große vorgelesene Antwort, Betrugs-Check für verdächtige Nachrichten. Ohne Konto.",
- "aktualisiert": "2026-12-14 21:35 Wien",
+ "aktualisiert": "2026-12-14 18:15 Wien",
  "von": "1 App-Programmierung › KI-Chat (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 45,
- "stand": "Entwürfe fertig (Platz 1 „Rätselheft“, zwei Bewerter einig), App-Gerüst mit 8 Sprachen gebaut, erster Prüflauf läuft. Astra-Runde ausstehend.",
+ "stand": "Entwürfe fertig (Rätselheft), App-Gerüst mit 8 Sprachen gebaut, Prüflauf wartet auf GitHub-Mac. Vorläufiger internationaler Name „Klarilo“ + Logo; Astra-Runden (Design, Name) in der Warteschlange.",
  "stand_datum": "2026-12-14",
  "naechstes": "Prüflauf auswerten, Platz-1-Aussehen einbauen, Astra-Abstimmung, dann TestFlight (ca. 21.12.)",
  "niels_muss": "",
@@ -310,6 +310,24 @@
    "datum": "",
    "ergebnis": "",
    "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 33,
+   "phase": "Marke",
+   "titel": "Internationaler Name + Markenidee + Logo (Claude + Astra, Nachtrag 19:40/19:50)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "vorläufig „Klarilo“ (13 Namen geprüft), Symbol „Stempel“ (Slab-K, Lösungsgelb); Astra-Auftrag in der Warteschlange",
+   "link": "Apps/Nachgefragt/marke/NAMEN.md (claude/kichat-leitbild)"
+  },
+  {
+   "nr": 34,
+   "phase": "Bau",
+   "titel": "Platz-1-Aussehen „Rätselheft“ in die App übertragen",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": ""
   }
  ],
  "meilensteine": [
@@ -389,6 +407,13 @@
   {
    "titel": "Bewertung beider Prüfer",
    "repo_pfad": "Apps/Nachgefragt/entwuerfe/v1/bewertung.md",
+   "zweig": "claude/kichat-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Namen, Markenidee, Logos",
+   "repo_pfad": "Apps/Nachgefragt/marke/",
    "zweig": "claude/kichat-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
