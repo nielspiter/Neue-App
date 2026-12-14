@@ -2,6 +2,8 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (genau 76,5, nur am Code gemessen, streng)
 
+
+**Leitbild-Runde (14.12.2026):** Soll für Menü und Abläufe steht in `LEITBILD.md` (Leitbild Fishbrain). Gebaut mit Platz 1 je Bildschirm als vorläufiger Wahl (`entwuerfe/README.md`): Menü Heute · Gewässer · [Fang] · Beißzeit · Ich. Punktzahl unten ist älter und gilt für den Stand davor.
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `4e88726` (App-Code `968d5ee`, 20:36 UTC) · 13 Bildschirmfotos, 6 davon neuer als der Code (20:55 UTC: Begrüßung, Region, Fangkarte hell und dunkel, Fangbuch hell und dunkel); Profil, Bezahlseite, Plan und Zustimmung sind von 20:25 UTC, „Am Wasser“ und Rekorde älter
