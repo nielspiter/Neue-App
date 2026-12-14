@@ -1,0 +1,222 @@
+{
+ "id": "fahrtenbuch-entwuerfe-v2",
+ "projekt": "fahrtenbuch",
+ "titel": "Kilovia (Fahrtenbuch): neues leichtes Aussehen (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht, modern, menschlich, kein schweres Design“ ist der alte Gelb-Schwarz-Stil mit schmalen Großbuchstaben ersetzt. Drei helle Grundstile mit Kobaltblau (für Kilovia reserviert) und sparsamem Gelb, je mit allen 7 Bildschirmen. Abläufe bleiben wie abgestimmt. Empfehlung „Kobalt leicht“: Weiß, schwarze Knöpfe, Blau nur für die Fahrten-Kette, Gelb nur für Fristen. Ein unabhängiger Prüfer, der nur die Bilder sah, hat dreimal bewertet: Ähnlichkeit mit Driversnote ist behoben, „hochwertig wie Cal AI“ ist knapp noch nicht erreicht (6 von 10). Astra entwirft jetzt eigene Stile und bewertet alle blind; der gemeinsame Platz 1 wird ohne Rückfrage gebaut. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Kobalt leicht (Empfehlung)",
+   "marke": "empfehlung",
+   "text": "Weiß, hellgraue Flächen, schwarze Knöpfe; Kobaltblau nur für die Fahrten-Kette und „dienstlich“, Gelb nur für Fristen.",
+   "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-1-eingang.png",
+   "zweig": "claude/fahrtenbuch-leitbild"
+  },
+  {
+   "name": "Mittelstreifen (Kobalt)",
+   "marke": "",
+   "text": "Hellgrau mit weißen Karten, alle Knöpfe Kobaltblau, Kette als gestrichelter Mittelstreifen.",
+   "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-1-eingang.png",
+   "zweig": "claude/fahrtenbuch-leitbild"
+  },
+  {
+   "name": "Gelbe Kappe (Gelb)",
+   "marke": "",
+   "text": "Weiß mit feinen Linien, Knöpfe Gelb wie das App-Symbol, sehr dünne Zahlen, Kette mit Leitpfosten-Kappen.",
+   "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-1-eingang.png",
+   "zweig": "claude/fahrtenbuch-leitbild"
+  }
+ ],
+ "stile_bild": "Apps/Wegbuch/entwuerfe/v2/bilder/stile.jpg",
+ "zweig": "claude/fahrtenbuch-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Eingang",
+   "varianten": [
+    {
+     "name": "Kobalt leicht (Empfehlung)",
+     "text": "Frist groß in Worten („bis morgen“) mit Frist-Ring, darunter die offenen Fahrten und ein Knopf.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-1-eingang.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mittelstreifen (Kobalt)",
+     "text": "Gleicher Aufbau, Knöpfe Kobaltblau, Karten auf Hellgrau.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-1-eingang.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gelbe Kappe (Gelb)",
+     "text": "Gleicher Aufbau, Knöpfe Gelb, feine Linien auf Weiß.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-1-eingang.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "2 Einordnen",
+   "varianten": [
+    {
+     "name": "Kobalt leicht (Empfehlung)",
+     "text": "Route, Vorschlag mit Grund, fehlende Angabe gelb markiert, Wahl dienstlich/privat/Arbeitsweg.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-2-einordnen.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mittelstreifen (Kobalt)",
+     "text": "Gleicher Aufbau, Knöpfe Kobaltblau, Karten auf Hellgrau.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-2-einordnen.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gelbe Kappe (Gelb)",
+     "text": "Gleicher Aufbau, Knöpfe Gelb, feine Linien auf Weiß.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-2-einordnen.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 Plus (Neu)",
+   "varianten": [
+    {
+     "name": "Kobalt leicht (Empfehlung)",
+     "text": "Tacho-Zählwerk oben, großer runder Startknopf, darunter nachtragen und Kilometerstand.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-3-plus.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mittelstreifen (Kobalt)",
+     "text": "Gleicher Aufbau, Knöpfe Kobaltblau, Karten auf Hellgrau.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-3-plus.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gelbe Kappe (Gelb)",
+     "text": "Gleicher Aufbau, Knöpfe Gelb, feine Linien auf Weiß.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-3-plus.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "4 Fahrten",
+   "varianten": [
+    {
+     "name": "Kobalt leicht (Empfehlung)",
+     "text": "Tachokette als feine Linie: jede Fahrt ein Glied, die Lücke gelb gestrichelt.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-4-fahrten.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mittelstreifen (Kobalt)",
+     "text": "Gleicher Aufbau, Knöpfe Kobaltblau, Karten auf Hellgrau.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-4-fahrten.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gelbe Kappe (Gelb)",
+     "text": "Gleicher Aufbau, Knöpfe Gelb, feine Linien auf Weiß.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-4-fahrten.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "5 Bericht",
+   "varianten": [
+    {
+     "name": "Kobalt leicht (Empfehlung)",
+     "text": "Ring mit den eingeordneten Kilometern, Aufteilung, offener Rest, PDF und CSV.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-5-bericht.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mittelstreifen (Kobalt)",
+     "text": "Gleicher Aufbau, Knöpfe Kobaltblau, Karten auf Hellgrau.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-5-bericht.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gelbe Kappe (Gelb)",
+     "text": "Gleicher Aufbau, Knöpfe Gelb, feine Linien auf Weiß.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-5-bericht.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "6 Mehr",
+   "varianten": [
+    {
+     "name": "Kobalt leicht (Empfehlung)",
+     "text": "Fahrzeug mit Kennzeichen und Tachostand, Regeln als Schalter, Sicherung.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-6-mehr.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mittelstreifen (Kobalt)",
+     "text": "Gleicher Aufbau, Knöpfe Kobaltblau, Karten auf Hellgrau.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-6-mehr.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gelbe Kappe (Gelb)",
+     "text": "Gleicher Aufbau, Knöpfe Gelb, feine Linien auf Weiß.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-6-mehr.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "7 Ersteinrichtung",
+   "varianten": [
+    {
+     "name": "Kobalt leicht (Empfehlung)",
+     "text": "Kennzeichen als echtes Schild, Tachostand als Zählwerk, ein Knopf.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kobalt-7-ersteinrichtung.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mittelstreifen (Kobalt)",
+     "text": "Gleicher Aufbau, Knöpfe Kobaltblau, Karten auf Hellgrau.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/mittelstreifen-7-ersteinrichtung.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gelbe Kappe (Gelb)",
+     "text": "Gleicher Aufbau, Knöpfe Gelb, feine Linien auf Weiß.",
+     "bild_repo": "Apps/Wegbuch/entwuerfe/v2/bilder/kappe-7-ersteinrichtung.png",
+     "zweig": "claude/fahrtenbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Andere Wahl (bitte im Kommentar)"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "erledigt",
+ "datum": "2026-12-14"
+}

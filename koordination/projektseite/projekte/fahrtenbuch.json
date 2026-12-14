@@ -423,10 +423,10 @@
       "nr": "13.5",
       "phase": "Bau",
       "titel": "Gebaute App auf Platz 1 und Empfehlungs-Stil umbauen (zentrale Stil-Werte)",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 6,
       "datum": "2026-12-14",
-      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2"
+      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2 – Stil Straßenatlas durch Design-Standard 23:25 ersetzt."
     },
     {
       "nr": 14,
@@ -668,9 +668,9 @@
       "nr": "13.5",
       "phase": "Bau",
       "titel": "Platz 1 Runde 1 einbauen: Tachokette, vollständige bestätigen, Datensicherung, Ersteinrichtung (Astra); Stil Straßenatlas nach Runde 2",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 6,
-      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2"
+      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2 – Stil Straßenatlas durch Design-Standard 23:25 ersetzt."
     },
     {
       "nr": "M4",
@@ -693,6 +693,15 @@
       "stunden_ist": 0.5,
       "ergebnis": "Einordnen zeigt Vorschlag, Begründung und fehlende Pflichtangaben gelb; Mehr als Betriebsblatt mit Fahrzeugtafel (nicht kompiliert).",
       "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/Sources/Views"
+    },
+    {
+      "nr": "D2",
+      "phase": "Design",
+      "titel": "Design-Standard 23:25 (leicht wie Cal AI): 3 Claude-Stile, Umbau App, Astra-Abstimmung",
+      "status": "laeuft",
+      "stunden": 6,
+      "ergebnis": "App auf hellen Kobalt-Stil umgebaut (nicht kompiliert); 3 Stile × 7 Bildschirme in entwuerfe/v2; Blindtest (a)/(b) noch nicht bestanden; Astra-Auftrag frage-design-wegbuch-v2 gestellt.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/v2"
     }
   ],
   "meilensteine": [
@@ -784,10 +793,10 @@
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut: Platz-1-Design, Fahrterkennung mit Mitteilung, Rückgängig, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung, neues App-Symbol, Einordnen mit Pflichtangaben, Mehr als Betriebsblatt (nicht kompiliert). Astra Runde 2 läuft.",
+  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung mit Mitteilung, Rückgängig, Einordnen mit Pflichtangaben; neues helles Design (Kobalt) nach Projektstandard; Symbol Straßenbuch; Name Kilovia bestätigt. Astra prüft Design v2.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Anlass zum Antippen + Partner-Vorschläge, Routen-km, Fahrten zusammenführen; Stil Straßenatlas nach Astra Runde 2; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
+  "naechstes": "Astra-Ergebnis Design v2 einarbeiten (bis 3 Runden); Video-Lücken 3–5; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -807,6 +816,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "App auf das neue helle Design umgestellt (Weiß, Kobaltblau, Systemschrift); Name Kilovia mit Astra endgültig bestätigt."
+    },
     {
       "datum": "2026-12-15",
       "text": "Nach jeder erkannten Fahrt kommt eine Mitteilung mit „Geschäftlich“/„Privat“; Einordnen lässt sich 5 Sekunden lang rückgängig machen."
@@ -868,9 +881,16 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-14T23:50:00Z",
+  "aktualisiert": "2026-12-15T00:00:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 3, Konto 2)",
   "ergebnisse": [
+    {
+      "titel": "Entwürfe v2 nach Design-Standard (3 Stile, 7 Bildschirme)",
+      "repo_pfad": "Apps/Wegbuch/entwuerfe/v2/index.html",
+      "zweig": "claude/fahrtenbuch-leitbild",
+      "fassung": "v2",
+      "datum": "2026-12-15"
+    },
     {
       "titel": "Entwürfe neu (5 Grundstile, 7×5 Varianten, Bewertung)",
       "fassung": "2",
