@@ -1,0 +1,19 @@
+# Zyklusbuch, Satz B (14 Entwürfe, 390×844, nur Inline-CSS/SVG)
+
+B1 „Moos & Sand“: helles, warmes Papier (Sand #F3EEE2), Waldgrün #2D6A5C und dunkle Pille, Terrakotta für die Periode, Mintgrün für fruchtbar, Ocker für Eisprung; Serifen-Überschriften, weiche Karten; Zyklus als Reihe von 28 Steinen (kein Kreis).
+B2 „Nachtblau & Butter“: dunkler Indigo-Grund (#141A33), Butter-Gelb #F4CE57 als Hauptfarbe, Orange für Periode, Türkis für fruchtbar, Violett für Eisprung; kräftige Grotesk, Zyklus als Hormon-Welle mit Phasenband, Kalender mit durchgehenden Bändern statt runder Tage.
+
+- Start-B1: Heute mit Wochenleiste, Steine-Reihe, „Periode in ca. 5 Tagen“, Knopf, 3 Kacheln; stark: eigenes Zyklus-Bild, ruhig und gut lesbar; schwach: Steine-Reihe zeigt die Phasen nur über Farbe, Legende klein.
+- Start-B2: gleiche Inhalte, Welle statt Steine, Kacheln als Zeilen; stark: Hauptsatz sehr groß, Knopf auffällig; schwach: Welle ist nur Sinnbild (nicht aus echten Daten), Marker ohne Beschriftung „Heute“.
+- Eintragen-B1: Blatt mit allen Chip-Gruppen (umbrechend), Kinderwunsch-Karte, Notiz, feste „Speichern“-Leiste; stark: große Tippflächen, klare Auswahl; schwach: zu lang für einen Bildschirm (Sex & Lust und Notiz erst nach Scrollen, Notiz fehlt im Bild).
+- Eintragen-B2: alle Gruppen auf einem Bildschirm, Chips in waagerechten Reihen; stark: alles sichtbar, kein Scrollen; schwach: Chips am Rand abgeschnitten (Wischen nötig, nicht sofort erkennbar), dichter.
+- Leiste-B1: schwebende dunkle Pille, Eintragen mittig erhöht (Ocker), Kopfzeile mit Titel + 2 Knöpfen; stark: erfüllt die Pflicht-Variante, Eintragen klar; schwach: erhöhter Knopf wirkt etwas verspielt, Rand in Hintergrundfarbe.
+- Leiste-B2: schwebende Pille mit 4 Plätzen (aktiver zeigt Namen) und abgesetztem Eintragen-Knopf rechts, dazu Skizze „angedockt“; stark: ruhiger, Eintragen immer erreichbar; schwach: weicht von der Reihenfolge „Eintragen in der Mitte“ ab (folgt aber SOLL „Eintragen rechts“), nur aktiver Platz beschriftet.
+- Kalender-B1: Dezember 2026 mit Kacheln (fruchtbar mint, Vorausschau gestrichelt, Eisprung Ocker-Rand, Eintrag-Punkt), Legende, „Periodentage bearbeiten“, Hinweis; stark: eigene Legende, nicht kreisförmig; schwach: Unten viel Leerraum, „Periode“ (gefüllt) im sichtbaren Monat nicht belegt.
+- Kalender-B2: Bänder über mehrere Tage, Raute für Eisprung; stark: Zeiträume sofort als Strecke lesbar; schwach: Band-Ränder an Zeilenwechseln knapp, Vorausschau-Rot auf dunklem Grund etwas matt.
+- Verlauf-B1: Mittelwert-Kacheln, Knopf „Bericht für die Frauenärztin (PDF)“ oben, 5 Zyklen mit Balken, häufigste Symptome; stark: Knopf sofort sichtbar; schwach: Liste läuft unter die Leiste, Symptom-Balken erst nach Scrollen.
+- Verlauf-B2: gelbe Mittelwert-Karte, Zyklusliste mit Tagesstreifen (Periodentage hervorgehoben), Symptom-Chips, Bericht-Knopf; stark: Streifen zeigen Länge und Periode auf einen Blick; schwach: Bericht-Knopf wirkt als zweitrangig (grau-blau), kleine Streifen.
+- Profil-B1: Ziel (Zyklus/Kinderwunsch), Längen, Erinnerungen, Export/Löschen, Hinweise, Abo, Sprache; stark: aufgeräumt, Schloss-Symbol „nur auf diesem iPhone“; schwach: lange Seite, Abo und Sprache nur nach Scrollen sichtbar.
+- Profil-B2: gleiche Inhalte, Gruppen mit Überschriften, Hinweis-Chip oben; stark: gut gegliedert; schwach: Sprache unter der Leiste abgeschnitten, Bereichsname „Konto-frei“ ist unglücklich.
+- Gesamtbild-B1: Begrüßung mit Steine-Motiv, Name, drei Versprechen, „Los geht’s“, Hinweis „nicht zur Verhütung, keine Diagnose“; stark: zeigt Farbwelt klar und freundlich; schwach: Steine oben wirken ohne Erklärung abstrakt, Leerraum in der Mitte.
+- Gesamtbild-B2: dunkle Begrüßung mit Welle, Name zweifarbig, drei Versprechen als Karten; stark: markanter Auftritt, hoher Kontrast; schwach: Welle bedeutet ohne Beschriftung wenig, Marker/Phasenband unerklärt.

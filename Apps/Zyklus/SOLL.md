@@ -79,4 +79,6 @@ Knappste: Stilfaden (7). Geprüft mit Skript (Abstand je Zeile), Meldung zum Ein
   Schalter `FertileWindow.enabled`; vor der Veröffentlichung nur mit seinem Ja.
 
 ## 13. Verlauf der Runden
+- 14.12.2026: Entwurfsseite Platz 1–4 (https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc); gebaut wird mit Platz 1 bis zur Wahl des Inhabers.
+  Menüleiste nach Kern-`floating`: Pille Heute · Kalender · Verlauf · Ich, Eintragen-Knopf rechts daneben (Entwurf Leiste-A2).
 - 14.12.2026: Leitbild und Soll angelegt (Konto 1).
