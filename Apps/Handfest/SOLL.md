@@ -1,5 +1,49 @@
 # Soll-Konzept: Handfest
 
+## 0. Umbau „Angebote & E-Rechnung“ (gilt ab 14.12.2026, ersetzt die Abschnitte unten, wo sie widersprechen)
+
+Auftrag: Leitbild-Verfahren Tabelle Nr. 9 (Steuerung Konto 2, 14.12.2026). Leitbild und Quellen: `LEITBILD.md`.
+
+**Für wen:** Handwerker und Kleinbetriebe in Deutschland und Österreich (1 bis 10 Leute), die unterwegs auf dem iPhone
+Angebote und Rechnungen schreiben, auch als E-Rechnung für Firmenkunden.
+
+**Menüführung wie das Leitbild (Invoice Simple), eigenes Aussehen:**
+Leiste mit fünf Plätzen: **Rechnungen · Angebote · [+ Neu] · Kunden · Mehr** (Mehr = Übersicht/Berichte, Artikel, Firma, Abo).
+Das Plus fragt „Angebot oder Rechnung“ und bietet „Aus Foto“ (KI) an.
+
+**Kernfunktionen (erste Testversion):**
+| Nr. | Funktion | Herkunft |
+| --- | --- | --- |
+| K1 | Rechnungsliste mit Filter Alle/Offen/Überfällig/Bezahlt, Summe offen oben | Leitbild |
+| K2 | Ein Formular: Kunde, Positionen (Menge, Einheit, Preis, Steuer 19/7/0 %), Rabatt, Summe netto/Steuer/brutto, Notiz, Fotos, Unterschrift | Leitbild |
+| K3 | Angebot → Rechnung mit einem Knopf; Nummernkreis fortlaufend | Leitbild |
+| K4 | Bezahlt markieren, Teilzahlung/Anzahlung, Erinnerungstext | Leitbild |
+| K5 | PDF-Vorschau und Senden über das Teilen-Menü (Mail, Nachrichten, Dateien) | Leitbild |
+| K6 | **E-Rechnung:** XRechnung-Datei (EN 16931, Syntax CII) neben dem PDF; Prüfliste der Pflichtangaben vor dem Senden | eigen |
+| K7 | **Aus Foto:** Schaden/Aufmaß/Notizzettel fotografieren → KI schlägt Positionen mit Preisspanne vor, man übernimmt einzeln | eigen (bisheriges Rezept `repair`) |
+| K8 | Kunden- und Artikelliste, Firmendaten (Steuernummer/USt-IdNr., Bank, § 19-Hinweis) | Leitbild + DE |
+| K9 | Abschlags- und Schlussrechnung | eigen (Handwerk) |
+
+**Weg damit (aus dem alten Handfest):** Mieter-Schadensmeldung, Bilanz „gespart“, Abzeichen, Angebots-Check für Privatleute.
+Die Sicherheits-Sperre (Strom, Gas, Statik, Asbest) bleibt für den KI-Vorschlag „Aus Foto“ als Hinweis erhalten.
+
+**Daten:** Alles nur auf dem iPhone. Zur KI gehen nur die Fotos bei „Aus Foto“ (Datenblatt in `APP.md` nachziehen).
+Rechnungen, Kunden und Firmendaten verlassen das Handy nur, wenn der Nutzer selbst teilt.
+
+**Preis (Vorschlag nach Preis-Regel, Handbuch Teil E):** Leitbild-Stufe ohne Obergrenze („Plus“) 14,99 $ im Monat, jährlich
+zwei Monate gratis. Vorschlag: **12,99 € im Monat, 134,99 € im Jahr**, 7 Tage Test; gratis 3 Rechnungen/Angebote zum Ausprobieren,
+im Abo ohne Obergrenze. Deutsche Store-Preise des Leitbilds noch nicht gesehen (gesperrt) → nachprüfen.
+
+**FRAGE an den Inhaber (gestellt 14.12.):** Darf die App „E-Rechnung nach EN 16931 / XRechnung“ ausdrücklich bewerben, und
+welche Zusagen sind erlaubt? Empfehlung: nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“
+oder „GoBD“, Hinweis „steuerliche Fragen klärt Ihr Steuerberater“.
+
+**Bildschirme für die Entwurfsseite:** Start (Rechnungsliste) · Rechnung schreiben (Kernablauf) · Menüleiste · Angebote (Liste,
+Umwandeln) · Senden/E-Rechnung (Ergebnis) · Mehr/Firma (Profil) · Gesamtbild.
+
+---
+
+
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 64 von 100 (genau 64,0)
 
 ## Geprüft (unabhängige Gegenprüfung)
