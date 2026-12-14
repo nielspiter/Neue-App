@@ -1,0 +1,58 @@
+# Leitbild Sammelklagen (Arbeitsname „Mitklage“) – Stand 14.12.2026, Konto 1
+
+Quellen: Websuche 14.12.2026 (App-Store-Auszüge, Kikoff-Blog, Yahoo Finance, MoneyWise, Verbraucherzentrale, vzbv, BfJ-Verordnungen).
+apps.apple.com, itunes.apple.com, Blogs und YouTube sind aus dieser Arbeitsumgebung gesperrt; alle Angaben stammen aus Suchauszügen
+(Hürde in koordination/HUERDEN.md). Bewertungszahlen vor dem Entwurf nochmals prüfen.
+
+## 1. Markt und Branchenführer
+
+Branchenreport 4.12.: „Geld zurückholen (Sammelklagen, Abos)“, US ≈ 27,9 Mio. $/Jahr, in DE 0 Bewertungen, keine App. Genannt: Collect ≈ 4 Mio. $, Settlemate ≈ 4 Mio. $.
+Der Markt ist 2025/26 stark zersplittert (≥ 25 Nachahmer-Apps: Claimed, ClaimBee, Settle Up!, Reclaimr, OweYou, ClaimHunt …).
+
+| App | Anbieter | Bewertung US | Preis | Rolle für uns |
+|---|---|---|---|---|
+| **Catch: Class Action Finder** (id6752961879) | Kikoff Inc. | **4,8 ★ / 1.700** | gratis, keine Provision | **Leitbild für Bedienung** (beste Bewertung, klarster Ablauf) |
+| Settlemate: Class Actions (id6737785495) | Settlemate | 3,4–3,7 ★ / ~190 | Abo 13,99 $/Monat, 34,99 $/Jahr (Liste 19,99–59,99 $) + Anteil über 50 $ | **Umsatzführer** (Bezahlmodell), Negativbeispiel Bezahlseite |
+| Settlement Finder – Collect (id6752740187) | ? | k. A. | gratis + Käufe | Umsatz laut Report ≈ 4 Mio. $ |
+| Claimed: Make Them Pay (id6753361803) | ? | 3,8 ★ / 38 | gratis + Käufe | „Smart Settlement Finder“ nach genutzten Produkten |
+| Claim – Make Them Pay (id6741228180) | My Art Project LLC | ~10.600 Bewertungen | Wochenabo „Claim Pro“ | Wochenabo = Messlatte-A4-Verstoß bei uns |
+
+leitbild_info: Apple-Anmeldung: unbekannt (Catch: Kikoff-Konto); iCloud-Abgleich: nein bekannt; Webversion: Settlemate ja (settlemate.io), Catch nein (Kikoff-Web).
+→ Soll: keine Webversion im 1. Schritt; Abgleich über iCloud des Nutzers als 2. Schritt.
+
+**Europa (Kern für uns):** In DE gibt es keine App. Sammelklagen laufen als **Abhilfeklage** (VDuG seit 13.10.2023) und **Musterfeststellungsklage**
+über qualifizierte Verbände (vzbv, Verbraucherzentralen). Anmeldung: kostenlos, ohne Anwalt, im **Verbandsklageregister des Bundesamts für Justiz**
+(Online-Formular oder Papier). Frist Abhilfeklage: bis 3 Wochen nach Schluss der mündlichen Verhandlung; Musterfeststellung: bis Tag vor erstem Termin.
+Rücknahme per Online-Formular mit Aktenzeichen des BfJ. Verjährung ist während der Anmeldung gehemmt. Beispiel: Facebook-Datenleck bis 600 € (test.de).
+Weitere Länder: AT (VKI-Sammelaktionen), NL (WAMCA-Stiftungen), EU-Verbandsklagen-Richtlinie 2020/1828 in allen Ländern umgesetzt.
+
+## 2. Funktionsliste des Leitbilds (Quelle in Klammern)
+
+1. Fragebogen beim Start: genutzte Marken/Dienste, Wohnort (Catch-, Settlemate-Listing).
+2. Konto verbinden (Plaid, Kaufdaten) → automatische Zuordnung zu offenen Vergleichen (Kikoff-Blog). **Übernehmen wir nicht** (Bankdaten verlassen das Handy).
+3. Liste offener Fälle „von Marken, die du nutzt“: worum es geht, wer berechtigt ist, wie viel man bekommen kann, Frist (Catch-Listing).
+4. Kennzeichen „Beleg nötig / kein Beleg nötig“ je Fall (Catch-Listing, Kikoff-Blog).
+5. Weiterleitung zum **offiziellen** Antragsformular des Verwalters (Catch, Settlemate: „viele leiten auf externe Seiten“).
+6. Übersicht „Meine Anträge“ mit Status und erwarteter Auszahlung, Fristerinnerungen (Catch-Listing, Kikoff-Blog).
+7. Suche/Filter nach Firma (Top Class Actions, Settlemate).
+8. Bezahlstufe: Settlemate Abo + Provision; Claim Pro Wochenabo; Catch gratis (Geld über Kikoff-Kreditprodukte).
+
+## 3. Bewertungen: gelobt, beklagt, gewünscht
+
+- Gelobt: „Fälle gefunden, die ich sonst nie gefunden hätte“, alles an einem Ort, kostenlos (Catch).
+- Beklagt: Bezahlschranke erst nach Anmeldung (MoneyPilot, Settlemate), Kündigen schwer, Geld-zurück-Versprechen nicht eingelöst (Settlemate, Trustpilot),
+  Umbau zur „Spar-App“ ohne Ankündigung (Settlemate), Konto verknüpft – nichts passiert, Auszahlungen dauern lange, kleine Beträge,
+  Zweifel an Seriosität (Werbung mit Nutzer-Videos, MoneyWise), Verwechslung mit Nachahmer-Apps gleichen Namens.
+- Gewünscht: echtes Ausfüllen statt Link-Sammlung, ehrliche Beträge, Beleg-Hilfe („ich finde den Kassenbon nicht“).
+
+## 4. Aufbau des Leitbilds (Catch, aus Listing/Blog rekonstruiert, Videos fehlen)
+
+- Menüleiste (vermutet): Entdecken · Meine Anträge · Profil.
+- Start: Fallkarten mit Firmenlogo, Betrag „bis zu … $“, Frist, Knopf „Anspruch stellen“.
+- Kernablauf: Fall antippen → Erklärung + Berechtigung → „Beleg nötig?“ → offizielles Formular öffnet sich → zurück, als „eingereicht“ markieren → Erinnerung.
+- Bezahlseite: Catch keine; Settlemate nach Anmeldung, vor Zugriff auf Anträge (beklagt).
+
+## 5. Videos
+
+Websuche nach YouTube-Rundgängen zu Catch und Settlemate ergab keine echten Links (14.12.). Kein Video-Auftrag mit erfundenen Links;
+nächster Versuch über den Video-Chat (Gemini sucht selbst), Aufgabe 5 bleibt offen.
