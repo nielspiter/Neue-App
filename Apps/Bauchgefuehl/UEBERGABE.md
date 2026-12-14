@@ -25,6 +25,15 @@ Projekt-id „schwangerschaft“. Entscheidungen: `koordination/entscheidungen/s
 3. Testversion TestFlight; Antwort auf die Entwurfs-Frage abholen (`koordination/projektseite/antworten/`).
 4. Variante: Steuerung soll Einstieg planThenMain in VARIANTEN.md nachziehen (gemeldet).
 
+## Stand 14.12. ca. 16:45 Wien
+- Videos ausgewertet (LEITBILD.md Abschnitt 6). Entwurfsseite neu nach SOLL 15:40: `entwuerfe/auswahl.html` (5 Grundstile `stile.json`, Varianten `varianten.json`),
+  Frage `schwangerschaft-entwuerfe` (alte `schwangerschaft-entwurf` erledigt). Gebaut ist die Empfehlung (Rosé & Apricot, Varianten A1).
+- App-Store-Texte `store/<sprache>.md` in 8 Sprachen; Datenschutzseite ergänzt.
+- Nächste offene Aufgaben: Antwort zur Entwurfs-Frage und Rückmeldung zur Testversion einarbeiten (wählt der Inhaber einen anderen Stil: Theme in
+  `Recipe.swift` + Farbwerte aus `entwuerfe/stile.json`); Bildschirmfotos je Sprache erst nach der Rückmeldung (ein Foto-Lauf); Ideen aus den Videos
+  (Wochen-To-dos, Geburtsplan nach Kategorien, Namen nach Mädchen/Jungen).
+- Wecker: die Steuerung weckt stündlich (kein send_later!).
+
 ## Offen / Gedanken
 - Menü des Leitbilds am Gerät bzw. per Video bestätigen. Fachliches Gegenlesen der Wochentexte durch eine Hebamme (Kosten → Inhaber).
 - Kern-Bildschirme (Abo, Einstellungen) bleiben bis zur Kern-Übersetzung in de/en.

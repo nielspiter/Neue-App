@@ -9,3 +9,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-14 16:30 Wien · Konto 1 · (Schritt 5, Bau mit Platz 1) · Fassung 2 gebaut (Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Sprachwahl), Texte in 8 Sprachen, Tests; noch ohne CI.
 - 2026-12-14 17:00 Wien · Konto 1 · (Schritt 6, ein Prüflauf) · Lauf 49295106530: erster Versuch ohne freien Mac abgebrochen, Wiederholung grün (Bau + alle Tests). Übersetzungen vom zweiten Modell gegengelesen (144 Korrekturen). TestFlight-Upload gestartet (Lauf 49304390930).
 - 2026-12-14 15:25 Wien · Konto 1 · (Schritt 6) · Testversion 1.0.0 auf TestFlight hochgeladen (Lauf 49304390930). Wartet auf Rückmeldung.
+- 2026-12-14 16:45 Wien · Konto 1 · Aufträge 15:00–15:40 (Entwurfsseite neu, selbst vervollständigen) · Entwurfsseite mit 5 Stilen und 35 Varianten, neue Frage; Videos ins Leitbild; Store-Texte 8 Sprachen; Datenschutzseite.
