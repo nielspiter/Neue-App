@@ -919,7 +919,7 @@
 "questions.choose" = "Quale pezzo?";
 "profile.language" = "Lingua";
 "profile.language.system" = "Come l’iPhone";
-"profile.language.footer" = "Ha effetto subito. Alcune schermate generali (abbonamento, questionario) per ora seguono la lingua dell’iPhone.";
+"profile.language.footer" = "Ha effetto subito. Le schermate generali come abbonamento e questionario cambiano al più tardi al prossimo avvio dell’app.";
 "home.tools" = "Cassetta degli attrezzi";
 "home.tool.condition" = "Controlla le condizioni";
 "home.tool.condition.d" = "Spunta le caratteristiche passo dopo passo";

@@ -919,7 +919,7 @@
 "questions.choose" = "Quelle pièce ?";
 "profile.language" = "Langue";
 "profile.language.system" = "Comme l'iPhone";
-"profile.language.footer" = "Prend effet immédiatement. Certains écrans généraux (abonnement, questionnaire) suivent pour l'instant la langue de l'iPhone.";
+"profile.language.footer" = "Prend effet immédiatement. Les écrans généraux comme l’abonnement et le questionnaire changent au plus tard au prochain démarrage de l’app.";
 "home.tools" = "Boîte à outils";
 "home.tool.condition" = "Vérifier l'état";
 "home.tool.condition.d" = "Coche les caractéristiques pas à pas";

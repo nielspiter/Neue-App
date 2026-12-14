@@ -919,7 +919,7 @@
 "questions.choose" = "Que peça?";
 "profile.language" = "Idioma";
 "profile.language.system" = "Igual ao iPhone";
-"profile.language.footer" = "Tem efeito de imediato. Alguns ecrãs gerais (subscrição, questionário) seguem, por agora, o idioma do iPhone.";
+"profile.language.footer" = "Tem efeito de imediato. Os ecrãs gerais, como a subscrição e o questionário, mudam o mais tardar no próximo arranque da app.";
 "home.tools" = "Caixa de ferramentas";
 "home.tool.condition" = "Verificar o estado";
 "home.tool.condition.d" = "Assinala as características passo a passo";
