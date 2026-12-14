@@ -63,27 +63,57 @@ der Inhaber richtet nichts ein.
 - Ein Bau-Chat je App; Wechsel ab ~150.000 Tokens mit Übergabe im Repo. Koordination über `docs/abstimmung/` und den Koordinator.
 
 
-## Dauerregel Recherche-Grundlage (Inhaber, 14.12.2026 ~22:30 Wien, gilt für ALLE heutigen und künftigen Apps, beide Zugänge)
+## Dauerregel: Recherche, Bildschirm-Katalog, Designvorlagen, Name und Logo (Inhaber, 14.12.2026 ~22:30–23:00 Wien, endgültig)
 
-Inhaber wörtlich (gekürzt): „mindestens 30 Videos pro App … vielleicht sogar noch 35 … Und dann kommen noch die 15 Videos dazu … von App 2 und App 3.“
-„… das ist das, was auch für Zugang 1 und Zugang 2 gilt und was halt die Basis ist für alles, was dann auch Astra und Claude zur Verfügung gestellt werden kann …
-sowohl für die Erstellung der Logos als auch für den Auswahl des Namens, als auch für die Auswahl der jeweiligen Screens.“
-„… dauerhaft überführt … wenn ich dann entscheiden sollte, weitere Apps zu machen, dass das eben auch immer so stattfindet.“
+Gilt für ALLE heutigen und künftigen Apps und Softwareprojekte, für Zugang 1 und Zugang 2, für Claude und Astra. Zentral gespeichert hier
+(Zweig claude/project-thread-cznay1), Vorlage für beide Zugänge. Inhaber wörtlich (gekürzt): „Ich möchte dann die Variante D haben und … den
+Bildschirmkatalog je App … ich möchte eben auch, dass der generelle Stil, das generelle Design jeder App, dass hier unterschiedliche Varianten
+entwickelt werden … mehrere Stile, also Designvorlagen … sowohl von Claude als auch von Astra jeweils eine Erstellung … und eine Besprechung
+kritisch von beiden Seiten, was besser ist, und dann … das Favorisierte ausgewählt und umgesetzt … Und Gleiches gilt auch für den Namen und für das
+Logo.“ / „… das ist das, was auch für Zugang 1 und Zugang 2 gilt und … die Basis ist für alles … Logos … Namen … Auswahl der jeweiligen Screens.“ /
+„halte alles … im Projektwissen fest … allgemein der Entwicklung von Softwareprojekten … dezentral … Vorlage für beide.“
 
-1. **Videos je App: 50** = 35 Videos des Marktführers + 10 Videos der Nummer 2 + 5 Videos der Nummer 3 (ersetzt „≥ 15“ aus SOLL.md Nachtrag 19:30).
-   Grund (Messung 14.12., 28 Videos Flo, https://claude.ai/artifact/UKHaUaSXGT2WHgx7URAeUF): 15 Videos zeigen ≈ 79 %, 30 ≈ 92 %, 35 ≈ 94 % der Erkenntnisse
-   über den Marktführer; Bedienwege und Bezahlseite brauchen die meisten Videos.
-2. **Wer:** der Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“ sucht die Links selbst und wertet mit Gemini aus
-   (Werkzeug docs/leitbild/videos/werkzeug/, Kosten in kosten.csv). Ergebnis je App: docs/leitbild/videos/<Ordner>/ZUSAMMENFASSUNG.md mit Abschnitt
-   „Nummer 2/3: belegte Verbesserungen“. Neue App = neuer Block in docs/leitbild/videos/auftraege.md (Ordner, Marktführer, Nummer 2, Nummer 3).
-3. **Regel Nummer 2/3:** Nummer 1 ist die Vorlage für Menü, Abläufe und Kernfunktionen. Von Nummer 2/3 nur übernehmen, was eine belegte Beschwerde über den
-   Marktführer behebt oder dort nachweislich besser gelöst ist; höchstens 3–5 solcher Verbesserungen je App, der Rest auf „vielleicht später“.
-4. **Grundlage für alles, Claude und Astra gleichermaßen:** Funktionsliste, Soll, Entwürfe der Bildschirme (Grundstile, Varianten, Rangliste), Name und Logo
-   (SOLL.md Nachträge 18:35, 19:40, 19:50) stützen sich auf diese Zusammenfassungen. Beide Zugänge (Konto 1 und 2) und Astra bekommen dieselben Dateien als Eingabe;
-   wer entwirft oder bewertet, nennt die Video-Belege (Ordner/Video-Nr.).
-5. **Reihenfolge bei neuen Apps:** Videos (50) und Internet-Recherche zuerst, dann Soll, Name/Logo, Entwürfe, Bau. Der Bau einer laufenden App wartet nicht,
-   fehlende Videos werden nachgeholt und eingearbeitet.
-6. **Geld:** Gemini-Guthaben (Google AI Studio), 70 € + 120 € (14.12.); ca. 7 Cent je Video, ca. 3,50 € je App bei 50 Videos. Kostenbremse im Werkzeug, mind. 10 € bleiben übrig.
+### 1. Recherche: 90 Videos je App (Variante D), alle Bildschirme
+- **60 Videos des Marktführers + 15 der Nummer 2 + 15 der Nummer 3.** Nummer 2 und 3 = die zwei besten Alternativen (Bewertungen, Umsatz, Ruf).
+- Ausgewertet werden **alle Bildschirme der ganzen App** (Menü, Startseite, jeder Ablauf, Ergebnis/Verlauf/Statistik, Einstellungen/Profil,
+  Einstieg, Bezahlseite, Sonderfunktionen), nicht einzelne Teile.
+- Gemessen (14.12., 28 Videos Flo, https://claude.ai/artifact/UKHaUaSXGT2WHgx7URAeUF): 15 Videos ≈ 79 %, 30 ≈ 92 %, 45 ≈ 97 %, 60 ≈ 99 %
+  der Erkenntnisse über eine App. Gibt es weniger Videos, werden alle vorhandenen genommen (Lücke in der Zusammenfassung nennen).
+- Zuständig: Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“ (Links selbst suchen, Gemini, Werkzeug
+  docs/leitbild/videos/werkzeug/, Kosten in kosten.csv). Neue App = Block in docs/leitbild/videos/auftraege.md (Ordner, Nr. 1, 2, 3).
+- Dazu Internet-Recherche nach SOLL.md Nachtrag 19:30 (App-Store-Seiten, Hilfeartikel, ≥ 40 Bewertungen, Tests, Foren).
+
+### 2. Bildschirm-Katalog je App
+- Datei docs/leitbild/videos/<Ordner>/BILDSCHIRME.md: **jeder einzelne Bildschirm** von Nummer 1, 2 und 3 mit Name, Zweck, Inhalt von oben nach unten,
+  Knöpfen, Weg dorthin (Tipps), Unterschieden zwischen den drei Apps und Video-Belegen (Video-Nr., Zeitmarke).
+- Dazu ZUSAMMENFASSUNG.md mit Abschnitt „Nummer 2/3: belegte Verbesserungen“.
+- Regel Nummer 2/3: Nummer 1 ist die Vorlage für Menü, Abläufe, Kernfunktionen; von Nummer 2/3 nur, was eine belegte Beschwerde über Nummer 1 behebt
+  oder dort nachweislich besser gelöst ist, höchstens 3–5 je App, Rest „vielleicht später“.
+
+### 3. Mehrere Designvorlagen (Gesamtstile) je App – nicht nur einzelne Bildschirme
+- Zuerst wird der **Gesamtstil** der App entschieden, dann die Bildschirme. Eine Designvorlage = vollständiges Aussehen: Farbwelt, Schrift, Formen und
+  Ecken, Symbole, Kartenaufbau, Diagramm-Stil, Knöpfe, Menüleiste, Bewegung, hell/dunkel.
+- **Mindestens 6 klar verschiedene Designvorlagen je App: mindestens 3 von Claude und mindestens 3 von Astra, unabhängig voneinander erstellt.**
+  Jede Vorlage wird an denselben Schlüssel-Bildschirmen gezeigt (mind. Startseite, Hauptablauf, Ergebnis/Verlauf, Profil), damit man sie vergleichen kann.
+  Dazu 1 Vergleichsvorlage „So macht es der Marktführer“ (nur zum Vergleich, nie Platz 1; Mindestabstand nach SOLL.md 17:15/17:30).
+- **Kritische Besprechung von beiden Seiten:** Claude bewertet Astras und die eigenen Vorlagen, Astra bewertet Claudes und die eigenen, nach festen Kriterien
+  (Passung zu App und Zielgruppe, Lesbarkeit und Bedienung, Eigenständigkeit gegenüber dem Marktführer, kein „KI-Look“, Wirkung im App Store,
+  Umsetzbarkeit in SwiftUI). Ergebnis: gemeinsame Rangliste Platz 1–6 mit je einem Satz Begründung, Widersprüche offen benannt.
+- **Platz 1 wird umgesetzt** (ohne Rückfrage, SOLL.md 18:35); der Inhaber kann jederzeit eine andere Vorlage wählen. Danach Bildschirm-Varianten
+  innerhalb des gewählten Stils (wie bisher, auch Claude + Astra).
+
+### 4. Name und Logo: gleiches Verfahren
+- Name: je ≥ 8 Vorschläge von Claude und Astra, Prüfung (Marken, App Store, Domains, 8 Sprachen), kritische Besprechung beider, Rangliste, Platz 1 wird genommen.
+- Logo: je ≥ 3 Entwürfe von Claude und Astra, passend zu Name und Designvorlage, kritische Besprechung, Rangliste, Platz 1 wird genommen.
+- Reihenfolge (SOLL.md 19:50): Recherche → Name → Markenidee → Logo → Designvorlagen → Bildschirme → Bau.
+
+### 5. Grundlage für alle
+- Alle Entwürfe (Name, Logo, Designvorlagen, Bildschirme) stützen sich auf Bildschirm-Katalog und Zusammenfassungen; beide Zugänge und Astra bekommen
+  dieselben Dateien und nennen in Bewertungen die Belege. Der Bau einer laufenden App wartet nicht; Fehlendes wird nachgeholt und eingearbeitet.
+
+### 6. Geld
+- Gemini (Google): ca. 7 Cent je Video (gemessen), ca. 6 € je App bei 90 Videos, ca. 216 € für 43 Apps (höherer Google-Tarif bis ca. 313 €).
+  Kostenbremse im Werkzeug; mindestens 10 € bleiben übrig. Astra-Kosten laufen über OpenAI (SOLL.md 20:20).
 
 ## Grobe Dauer (Schätzung aus GainPlate und Wiederwert, keine Messung)
 
