@@ -64,3 +64,14 @@ Meldung an Zugang 1 zum Eintragen.
 
 ## 11. Verlauf der Runden
 - 14.12.2026: Soll angelegt (Konto 2).
+
+## Kein KI-Look (Inhaber 14.12.2026, SOLL-Nachtrag 18:15 B, feste Anforderung)
+- Verbotene KI-Standardmuster meiden (höchstens eines, begründet). Heute noch vorhanden und umzubauen: gleich runde Karten mit
+  weichem Schatten überall, Titel + grauer Untertitel überall, Kachel-Raster mit Zahl + Untertitel (Morgen/Abend-Mittel),
+  zentrierte Leer-Zustände, gleiche Abstände.
+- Pflicht: bewusste Ungleichheit (letzter Wert sehr groß, Nebensachen klein), mind. 3 klar verschiedene Schriftstufen, eigene
+  Symbole im Stil eines Messheftes, Diagramm aus der Sache erfunden (z. B. Messheft-Spalten morgens/abends mit Zielstrich statt
+  Standard-Linien), Details mit Absicht (Linien eines Heftes, Datumsstempel, Etiketten für Stichworte), Tonfall ruhig und klar
+  für Menschen ab 50.
+- Prüfung: blinde Frage „KI-Standard oder Agentur?“ an einen Claude-Unter-Agenten ohne Vorwissen und an Astra; nur „Agentur“ besteht.
+- Funktionen und Abläufe bleiben; nur Aussehen und Aufbau der Bildschirme werden umgestaltet.
