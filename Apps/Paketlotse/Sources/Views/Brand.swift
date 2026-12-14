@@ -1,0 +1,242 @@
+import SwiftUI
+import PhotoCore
+
+/// Schriften des Grundstils „Briefmarke“: Young Serif für Überschriften, Rethink Sans für Text und Wertziffern
+/// (beide SIL Open Font License, `Resources/Fonts`). Alle Größen wachsen mit der Textgröße des iPhones mit.
+enum Typo {
+    static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
+        .custom("YoungSerif-Regular", size: size, relativeTo: style)
+    }
+
+    static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
+        .custom("Rethink Sans", size: size, relativeTo: style).weight(weight)
+    }
+
+    /// Wertziffern (Codes, Beträge, Tage) mit gleich breiten Ziffern.
+    static func value(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
+        .custom("Rethink Sans", size: size, relativeTo: style).weight(.heavy).monospacedDigit()
+    }
+
+    /// Kleine Bezeichnung über einem Feld (wie auf einem Etikett), dunkel statt grau.
+    static let label = text(12.5, .semibold, .caption)
+}
+
+/// Zackenrand einer Briefmarke als obere Kante jedes Hauptbildschirms (Markenzeichen des Stils).
+struct StampEdge: View {
+    var body: some View {
+        GeometryReader { geo in
+            Path { p in
+                let w: CGFloat = 12, h: CGFloat = 8
+                p.move(to: .zero)
+                var x: CGFloat = 0
+                while x < geo.size.width {
+                    p.addLine(to: CGPoint(x: x, y: h))
+                    p.addArc(center: CGPoint(x: x + w / 2, y: h), radius: w / 2 - 0.5,
+                             startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+                    x += w
+                }
+                p.addLine(to: CGPoint(x: geo.size.width, y: 0))
+                p.closeSubpath()
+            }
+            .fill(Palette.accent)
+        }
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kopf eines Hauptbildschirms: kleine Zeile (Datum oder Bereich) über einem Satz in großer Schrift.
+/// Kein grauer Untertitel, keine Begrüßung.
+struct Headline: View {
+    let meta: String
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(meta).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8))
+            Text(title).font(Typo.head(32)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Wochen-Ankunftsband (Markenzeichen 1): sieben Tagesspalten, jedes erwartete Paket als kleines Etikett an seinem Tag.
+/// Bei großer Schrift oder vielen Paketen zeigt eine Spalte nur noch die Zahl.
+struct ArrivalBand: View {
+    let shipments: [Shipment]
+    var calendar: Calendar = .current
+    var now: Date = .now
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var days: [Date] {
+        let start = calendar.startOfDay(for: now)
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    private func items(on day: Date) -> [Shipment] {
+        shipments.filter { s in
+            guard let e = s.expectedDate else { return false }
+            return calendar.isDate(e, inSameDayAs: day)
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(days.enumerated()), id: \.offset) { i, day in
+                column(day, today: i == 0)
+                if i < 6 { Rectangle().fill(Palette.line).frame(width: 1) }
+            }
+        }
+        .frame(minHeight: 104)
+        .background(Palette.paper)
+        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, lineWidth: Palette.rule))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("band.a11y", shipments.filter { $0.expectedDate != nil }.count))
+    }
+
+    private func column(_ day: Date, today: Bool) -> some View {
+        let list = items(on: day)
+        let compact = typeSize.isAccessibilitySize || list.count > 3
+        return VStack(spacing: 4) {
+            Text(day.formatted(.dateTime.weekday(.abbreviated)))
+                .font(Typo.text(11, .bold, .caption2))
+                .foregroundStyle(today ? Palette.paper : Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            if compact {
+                if !list.isEmpty {
+                    Text("\(list.count)").font(Typo.value(20)).foregroundStyle(today ? Palette.onAccent : Palette.accent)
+                }
+            } else {
+                ForEach(list) { s in
+                    Text(s.displayTitle)
+                        .font(Typo.text(10.5, .bold, .caption2))
+                        .lineLimit(1).truncationMode(.tail)
+                        .padding(.horizontal, 3).padding(.vertical, 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .foregroundStyle(today ? Palette.onAccent : Palette.ink)
+                        .background(today ? Palette.accent : Palette.tint, in: RoundedRectangle(cornerRadius: 5))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 6).padding(.horizontal, 3)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(today ? Palette.ink : Color.clear)
+    }
+}
+
+/// Abholschein (Markenzeichen 2): großer Code links, abtrennbarer Abschnitt rechts mit den Tagen bis zur Frist.
+struct PickupTicket: View {
+    let shipment: Shipment
+    var large = false
+
+    private var daysLeft: Int? { shipment.pickupDeadline.map { Ledger.daysUntil($0) } }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(placeLine).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(2)
+                Text(shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode)
+                    .font(Typo.value(large ? 36 : 30)).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .textSelection(.enabled)
+                Text("\(shipment.displayTitle) · \(shipment.carrier.displayName)")
+                    .font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.muted).lineLimit(1)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Rectangle().fill(Color.clear).frame(width: 1)
+                .overlay(Rectangle().stroke(Palette.ink, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
+            VStack(spacing: 2) {
+                if let d = daysLeft {
+                    Text("\(max(d, 0))").font(Typo.value(30)).foregroundStyle(d <= 3 ? Palette.signal : Palette.ink)
+                    Text(T("ticket.daysLeft")).font(Typo.text(11.5, .semibold, .caption))
+                        .foregroundStyle(d <= 3 ? Palette.signal : Palette.ink)
+                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                } else {
+                    Text("–").font(Typo.value(30)).foregroundStyle(Palette.muted)
+                }
+            }
+            .frame(width: 88)
+            .padding(.vertical, 10)
+        }
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, lineWidth: Palette.rule))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var placeLine: String {
+        let place = T(shipment.pickupPlace.titleKey)
+        return shipment.pickupAddress.isEmpty ? place : "\(place) · \(shipment.pickupAddress)"
+    }
+}
+
+/// Stationen-Strich statt Fortschrittsring: fünf Abschnitte vom Eintragen bis „da“.
+struct StationStrip: View {
+    let status: ShipmentStatus
+
+    static func stage(_ s: ShipmentStatus) -> Int {
+        switch s {
+        case .added: return 1
+        case .inTransit, .problem: return 2
+        case .outForDelivery, .pickupReady: return 4
+        case .delivered: return 5
+        }
+    }
+
+    var body: some View {
+        let n = Self.stage(status)
+        HStack(spacing: 3) {
+            ForEach(0..<5, id: \.self) { i in
+                Rectangle().fill(i < n ? (status == .problem ? Palette.bad : Palette.accent) : Palette.line).frame(height: 5)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Frist-Lineal für Rücksendungen: Teilstriche je Tag, gefüllt bis heute, rote Marke „noch n Tage“.
+struct DeadlineRuler: View {
+    let start: Date
+    let end: Date
+    var now: Date = .now
+
+    var body: some View {
+        let total = max(1, Ledger.daysUntil(end, from: start))
+        let left = Ledger.daysUntil(end, from: now)
+        let done = min(1, max(0, Double(total - left) / Double(total)))
+        VStack(spacing: 3) {
+            GeometryReader { geo in
+                let x = geo.size.width * done
+                ZStack(alignment: .bottomLeading) {
+                    Path { p in
+                        let step = geo.size.width / CGFloat(total)
+                        for i in 0...total {
+                            let px = CGFloat(i) * step
+                            p.move(to: CGPoint(x: px, y: geo.size.height))
+                            p.addLine(to: CGPoint(x: px, y: geo.size.height - 8))
+                        }
+                    }
+                    .stroke(Palette.ink.opacity(0.7), lineWidth: 1)
+                    Rectangle().fill(Palette.tint).frame(width: x, height: 8)
+                    Rectangle().fill(Palette.ink).frame(height: Palette.rule)
+                    Rectangle().fill(Palette.signal).frame(width: 2, height: geo.size.height).offset(x: x)
+                }
+            }
+            .frame(height: 26)
+            HStack {
+                Text(T("ruler.left", max(left, 0))).font(Typo.text(12, .bold, .caption)).foregroundStyle(Palette.signal)
+                Spacer()
+                Text(T("ruler.total", total)).font(Typo.text(12, .medium, .caption)).foregroundStyle(Palette.ink.opacity(0.8))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("ruler.left", max(left, 0)))
+    }
+}

@@ -13,12 +13,12 @@ enum AppRecipe {
         accent: Palette.accent,
         accentSecondary: Palette.accent2,
         onAccent: Palette.onAccent,
-        fontDesign: .rounded,
-        cornerRadius: 18,
+        fontDesign: .default,
+        cornerRadius: 14,
         scanSymbol: "plus",
         surface: .outlined,
         buttonShape: .block,
-        buttonFill: .gradient,
+        buttonFill: .solid,
         backdrop: .grouped,
         headingWeight: .heavy,
         layout: LayoutVariants(
@@ -88,19 +88,25 @@ enum AppRecipe {
     }
 }
 
-/// Grunddesign „Kontrast-Violett“ (Empfehlung der Entwurfsseite, `entwuerfe/README.md`): fast schwarze Schrift auf hellem Grau,
-/// sattes Violett (kein Paketdienst nutzt es), Bernstein nur für Fristen. Draußen bei Sonne gut lesbar.
+/// Grundstil „Briefmarke“ (Platz 1 nach Runde 2 und blinder Gegenprobe, `entwuerfe/stil2/`): Weiß und Tintenblau,
+/// Zinnober als einzige Signalfarbe, Zackenrand oben, Wertziffern groß. Alle Farben nur hier; andere Stile siehe
+/// `entwuerfe/stil2/gen_stil2.py` (gleiche Rollen), damit ein Wechsel ohne Umbau der Bildschirme geht.
 enum Palette {
-    static let accent = dynamic(0x5B2EE6, 0xA58CFF)
-    static let accent2 = dynamic(0x7A52F0, 0x8C6CFF)
-    static let onAccent = dynamic(0xFFFFFF, 0x140B33)
-    static let signal = dynamic(0xA85800, 0xFFB547)
-    static let good = dynamic(0x18804F, 0x4FD69A)
-    static let bad = dynamic(0xC8283C, 0xFF6B7D)
-    static let muted = dynamic(0x55566A, 0xA6A4BC)
-    static let line = dynamic(0xDCDCE6, 0x2E2C3F)
-    static let paper = dynamic(0xF4F4F8, 0x0F0E17)
-    static let card = dynamic(0xFFFFFF, 0x1B1A26)
+    static let accent = dynamic(0xE5482D, 0xFF7A5C)
+    static let accent2 = dynamic(0x1B1F3B, 0xC9CCF0)
+    static let onAccent = dynamic(0xFFFFFF, 0x1B0A05)
+    static let ink = dynamic(0x1B1F3B, 0xF1F1FA)
+    static let signal = dynamic(0xB3361E, 0xFF9A7A)
+    static let good = dynamic(0x1E7A55, 0x5BD69B)
+    static let bad = dynamic(0xB3261E, 0xFF8A80)
+    static let muted = dynamic(0x4E5270, 0xB0B3CC)
+    static let line = dynamic(0xF0D9D3, 0x343850)
+    static let tint = dynamic(0xFDE7E1, 0x3A2420)
+    static let paper = dynamic(0xFFFFFF, 0x12142A)
+    static let card = dynamic(0xFFF4F1, 0x1D2040)
+    /// Ecken und Linien des Stils.
+    static let radius: CGFloat = 14
+    static let rule: CGFloat = 1.5
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

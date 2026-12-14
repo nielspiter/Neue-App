@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Rethink+Sans:wght@400;600;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;700&family=Sora:wght@400;700;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+.ph{width:390px;height:844px;background:var(--bg);color:var(--ink);font-family:var(--font);position:relative;overflow:hidden;
+ font-size:15px;line-height:1.3}
+.edge{height:10px;background:var(--edge)}
+.sb{display:flex;justify-content:space-between;padding:14px 26px 6px;font:600 15px var(--font)}
+.pad{padding:0 18px}
+.meta{font:600 12.5px/1 var(--font-num);letter-spacing:.02em;color:var(--ink);opacity:.8}
+.h1{font:900 34px/1.02 var(--font-head);font-stretch:var(--head-stretch);letter-spacing:-.01em;margin:6px 0 14px}
+.h2{font:800 13px/1 var(--font-head);font-stretch:var(--head-stretch);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px;
+ display:flex;justify-content:space-between;align-items:baseline}
+.h2 i{font:500 11px var(--font-num);font-style:normal;color:var(--sub)}
+.num{font-family:var(--font-num)}
+.box{border:var(--rule) solid var(--line);border-radius:var(--radius);background:var(--card)}
+.lab{font:600 11.5px/1.15 var(--font-num);letter-spacing:.04em;color:var(--ink);opacity:.78}
+.big{font:700 30px/1 var(--font-num);letter-spacing:.02em}
+.acc{color:var(--ac)} .warn{color:var(--warn)} .ok{color:var(--ok)} .sub{color:var(--sub)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+/* Ankunftsband (Markenzeichen 1) */
+.band{display:grid;grid-template-columns:repeat(7,1fr);border:var(--rule) solid var(--line);border-radius:var(--radius);overflow:hidden}
+.band .d{border-left:1px solid var(--hair);padding:6px 3px 6px;min-height:118px;display:flex;flex-direction:column;gap:4px}
+.band .d:first-child{border-left:0}
+.band .d b{font:600 10px var(--font-num);text-transform:uppercase;letter-spacing:.06em;color:var(--sub);text-align:center}
+.band .d.t{background:var(--ink)} .band .d.t b{color:var(--bg)}
+.band .d em{font-style:normal;font:700 10.5px/1.1 var(--font);padding:4px 3px;border-radius:calc(var(--radius) / 2);background:var(--tint);color:var(--ink);
+ border-left:3px solid var(--ac);overflow:hidden;white-space:nowrap}
+.band .d.t em{background:var(--ac);color:var(--onac);border-left-color:var(--onac)}
+.band .d em.p{border-left-color:var(--warn)}
+/* Abholschein (Markenzeichen 2) */
+.ticket{display:flex;border:var(--rule) solid var(--line);border-radius:var(--radius);background:var(--card);position:relative}
+.ticket .l{padding:10px 12px;flex:1}
+.ticket .r{width:92px;border-left:2px dashed var(--line);padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ticket:before,.ticket:after{content:"";position:absolute;right:83px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:var(--rule) solid var(--line)}
+.ticket:before{top:-9px} .ticket:after{bottom:-9px}
+.stamp{border:2px solid var(--warn);color:var(--warn);font:800 11px/1.1 var(--font-head);text-transform:uppercase;padding:4px 6px;transform:rotate(-6deg);border-radius:var(--radius)}
+.days{font:800 30px/1 var(--font-num);color:var(--warn)}
+/* Tabellen-Zeilen */
+.tr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--hair)}
+.tr:first-child{border-top:var(--rule) solid var(--line)}
+.dcol{width:34px;font:600 12px/1.1 var(--font-num);text-transform:uppercase}
+.nm{font:700 15px/1.2 var(--font)}
+.svc{font:700 10px/1 var(--font-num);border:1.5px solid var(--line);padding:3px 4px;border-radius:2px;letter-spacing:.04em}
+/* Stationen-Strich statt Fortschrittsring */
+.st{display:flex;gap:3px;margin-top:5px}
+.st i{height:5px;flex:1;background:var(--hair)} .st i.on{background:var(--ac)}
+.route{display:flex;align-items:flex-start;margin:8px 0 4px}
+.route .s{flex:1;text-align:center;position:relative;font:600 9.5px/1.15 var(--font)}
+.route .s:before{content:"";display:block;width:14px;height:14px;margin:0 auto 6px;border:var(--rule) solid var(--line);background:var(--bg);position:relative;z-index:1}
+.route .s.on:before{background:var(--ac);border-color:var(--ac)}
+.route .s:after{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:var(--hair)}
+.route .s.on:after{background:var(--ac)} .route .s:first-child:after{display:none}
+/* Knöpfe */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:var(--radius);font:800 15px var(--font-head);
+ font-stretch:var(--head-stretch);letter-spacing:0;background:var(--ac);color:var(--onac);text-align:center;padding:0 12px}
+.btn.o{background:transparent;color:var(--ink);border:var(--rule) solid var(--line)}
+.btn.a{background:var(--ac);color:var(--onac)}
+/* Menüleiste: flach, Beschriftung immer, eckiges Plus */
+.tab{position:absolute;left:0;right:0;bottom:0;height:86px;border-top:var(--rule) solid var(--line);background:var(--bg);display:flex;padding:8px 6px 0}
+.tab .t{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10px var(--font);color:var(--sub)}
+.tab .t.on{color:var(--ink)} .tab .t.on .ln{background:var(--ac)}
+.tab .ln{width:22px;height:3px;background:transparent;margin-bottom:3px}
+.tab .plus{width:52px;height:44px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;
+ font:400 30px/1 var(--font);margin:0 6px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+/* Lineal für Rücksende-Frist */
+.ruler{position:relative;height:30px;margin:8px 0 2px;border-bottom:var(--rule) solid var(--line);
+ background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100% / 30)) bottom/100% 8px no-repeat}
+.ruler .f{position:absolute;bottom:0;left:0;height:8px;background:var(--ac);opacity:.35}
+.ruler .now{position:absolute;bottom:-4px;width:2px;height:30px;background:var(--warn)}
+.ruler .now b{position:absolute;top:-2px;left:5px;font:700 10px var(--font-num);color:var(--warn);white-space:nowrap}
+.cam{height:300px;background:#1a1a1a;position:relative;overflow:hidden}
+.cam .lbl{position:absolute;left:46px;right:46px;top:70px;height:150px;background:#f3f3f3;border-radius:2px;padding:12px;color:#111;font:600 10px var(--font-num)}
+.cam .lbl .bc{height:46px;margin-top:10px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px)}
+.cam .fr{position:absolute;left:30px;right:30px;top:150px;height:56px;border:3px solid var(--ac)}
+.cam .hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font:600 13px var(--font)}
+.inp{border:var(--rule) solid var(--line);border-radius:var(--radius);padding:10px 12px;font:600 20px var(--font-num);letter-spacing:.04em;display:flex;align-items:center}
+.chip{font:700 11px var(--font-num);text-transform:uppercase;border:1.5px solid var(--line);padding:5px 7px;border-radius:var(--radius)}
+.kv{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--hair);font:500 15px var(--font)}
+.kv:first-child{border-top:var(--rule) solid var(--line)}
+.kv span:last-child{color:var(--sub);font-family:var(--font-num);font-size:13px}
+.ev{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--hair);font-size:14px}
+.ev .tm{width:74px;font:500 12px/1.3 var(--font-num);color:var(--sub)}
+body{margin:0}</style></head><body><div style="--bg:#FFFFFF;--card:#FFFFFF;--ink:#0E0E12;--sub:#4A4A57;--line:#0E0E12;--hair:#D5D5DE;--ac:#5B2EE6;--onac:#FFFFFF;--ac2:#E8462A;--warn:#E8462A;--ok:#127A47;--tint:#EEE9FF;--radius:3px;--rule:2px;--font:'Archivo',sans-serif;--font-head:'Archivo',sans-serif;--head-stretch:118%;--font-num:'IBM Plex Mono',monospace;--edge:none"><div class="ph"><div class="edge"></div><div class="sb"><b>9:41</b><span class="num">●●● ▮</span></div><div class="pad" style="padding-top:26px"><div class="meta">Paketlotse</div><div class="h1" style="font-size:46px;margin:14px 0 22px">Jedes Paket.<br>Ein Zettel.</div><div class="band" style="margin-bottom:22px"><div class="d" style="min-height:84px"><b>Mo</b></div><div class="d" style="min-height:84px"><b>Di</b><em>Paket</em></div><div class="d t" style="min-height:84px"><b>Mi</b><em>Paket</em></div><div class="d" style="min-height:84px"><b>Do</b></div><div class="d" style="min-height:84px"><b>Fr</b><em>Paket</em></div><div class="d" style="min-height:84px"><b>Sa</b></div><div class="d" style="min-height:84px"><b>So</b></div></div><div class="tr"><div class="dcol acc" style="font-size:16px">01</div><div class="grow nm" style="font-weight:600">Nummer scannen oder einfügen – der Paketdienst wird erkannt.</div></div><div class="tr"><div class="dcol acc" style="font-size:16px">02</div><div class="grow nm" style="font-weight:600">Abholcodes und Fristen auf einem Schein.</div></div><div class="tr"><div class="dcol acc" style="font-size:16px">03</div><div class="grow nm" style="font-weight:600">Rücksendungen bis das Geld zurück ist.</div></div><div class="btn a" style="margin-top:22px">Erstes Paket eintragen</div><div class="lab" style="text-align:center;margin-top:12px">Ohne Konto · Daten bleiben auf dem Handy</div></div></div></div></body></html>

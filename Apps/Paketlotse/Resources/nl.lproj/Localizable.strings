@@ -159,3 +159,15 @@
 "demo.dress" = "Jurk, maat 38";
 "demo.boots" = "Laarzen";
 "demo.shirt" = "Overhemd";
+
+/* Entwurf Runde 2 (Briefmarke) */
+"band.a11y" = "Aankomstbalk: %d pakketten in de komende 7 dagen";
+"ticket.noCode" = "Code ontbreekt";
+"ticket.daysLeft" = "dagen termijn";
+"ruler.left" = "nog %d dagen";
+"ruler.total" = "termijn %d dagen";
+"row.pickup" = "Oph.";
+"head.none" = "Niets onderweg.";
+"head.onTheWay" = "%d onderweg, vandaag niets.";
+"head.counts" = "Vandaag %d, ophalen %d.";
+"pickup.head" = "Laten zien, scannen, meenemen.";

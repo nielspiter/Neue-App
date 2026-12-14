@@ -159,3 +159,15 @@
 "demo.dress" = "Vestido, talla 38";
 "demo.boots" = "Botas";
 "demo.shirt" = "Camisa";
+
+/* Entwurf Runde 2 (Briefmarke) */
+"band.a11y" = "Franja de llegadas: %d paquetes en los próximos 7 días";
+"ticket.noCode" = "Sin código";
+"ticket.daysLeft" = "días de plazo";
+"ruler.left" = "quedan %d días";
+"ruler.total" = "plazo %d días";
+"row.pickup" = "Rec.";
+"head.none" = "Nada en camino.";
+"head.onTheWay" = "%d en camino, nada hoy.";
+"head.counts" = "Hoy %d, para recoger %d.";
+"pickup.head" = "Mostrar, escanear, llevar.";
