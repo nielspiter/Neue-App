@@ -107,7 +107,7 @@ JOH = {14:"Und wie Mose in der Wüste eine Schlange erhöht hat, also muß des M
 # ---------- Screens ----------
 def start(v, t):
     if v == "A1":
-        body = f"""<div class="ph">{status()}<header class="hd"><div><p class="lb">Sonntag, 14. Dezember</p><h1>Heute</h1></div><span class="pill">{ic('flame',16)} 6 Tage</span></header>
+        body = f"""<div class="ph">{status()}<header class="hd"><div><p class="lb">Montag, 14. Dezember</p><h1>Heute</h1></div><span class="pill">{ic('flame',16)} 6 Tage</span></header>
 <div class="sc">
 <div class="cd" style="background:{t['ac']};border:0;color:#fff"><p class="lb" style="color:#CFE3E0">Vers des Tages</p><p class="vs" style="color:#fff">„{JES}“</p><p style="margin:0;font-weight:600;color:#E7F1EF">Jesaja 41,10</p></div>
 <div class="cd"><p class="lb">Heutiger Plan</p><p class="t" style="margin-top:6px;font:600 19px {t['serif']}">Psalmen in 30 Tagen</p><p class="s">Tag 5 von 30 · Psalm 23–25 · ca. 6 Minuten</p><div class="prog" style="margin:12px 0"><i style="width:17%"></i></div><button class="btn" style="width:100%">{ic('book',20)} Lesen</button></div>
@@ -115,7 +115,7 @@ def start(v, t):
 </div>{tabbar('Heute')}</div>"""
     else:
         body = f"""<div class="ph">{status()}<div class="sc" style="gap:14px">
-<div style="display:flex;justify-content:space-between;align-items:center"><p class="lb">So · 14. Dezember</p><span class="pill">{ic('flame',16)} 6 Tage in Folge</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="lb">Mo · 14. Dezember</p><span class="pill">{ic('flame',16)} 6 Tage in Folge</span></div>
 <div style="padding:18px 4px 6px;text-align:center"><p class="lb" style="color:{t['ac']}">Vers des Tages</p><p class="vs" style="font-size:25px;line-height:1.4">„{JES}“</p><p class="ref">Jesaja 41,10</p></div>
 <div class="cd" style="display:flex;gap:14px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:conic-gradient({t['ac']} 0 17%,{t['soft']} 17% 100%);display:flex;align-items:center;justify-content:center"><div style="width:50px;height:50px;border-radius:50%;background:{t['card']};display:flex;align-items:center;justify-content:center;font-weight:700">5/30</div></div><div class="f1"><p class="t">Psalmen in 30 Tagen</p><p class="s">Heute: Psalm 23–25</p></div><button class="btn" style="height:44px;padding:0 16px">Lesen</button></div>
 <div style="display:flex;gap:12px"><div class="cd f1" style="padding:14px">{ic('book',22,t['ac'])}<p class="t" style="margin-top:8px">Weiterlesen</p><p class="s">Johannes 3</p></div><div class="cd f1" style="padding:14px">{ic('pray',22,t['ac'])}<p class="t" style="margin-top:8px">Gebet</p><p class="s">Für Mama: Genesung</p></div></div>

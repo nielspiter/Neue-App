@@ -16,13 +16,16 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
   Berean Standard Bible gemeinfrei, mit Prüfsummen; Schlachter 1951 und KJV ausgeschlossen), Texte als `Resources/Bibel/*.tsv`
   (Werkzeug `werkzeuge/bibel_umwandeln.py`), `SOLL.md`, `APP.md` (Preis 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test).
 - Entwürfe: Auftrag `entwuerfe/AUFTRAG.md`; Satz A (dieser Chat, `werkzeuge/gen_a.py`) fertig in `entwuerfe/quellen/a/`;
-  Satz B (zweites Modell) in Arbeit → `entwuerfe/quellen/b/`.
+  Satz B (zweites Modell, Generator `werkzeuge/gen_b.py`) fertig in `entwuerfe/quellen/b/`.
+- **Entwurfsseite veröffentlicht: https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ** (Quelle `entwuerfe/auswahl.html`,
+  Erzeuger `werkzeuge/gen_auswahl.py`, Rangliste und Gründe in `entwuerfe/README.md`). Wahl des Inhabers steht aus.
+  Platz 1 je Bildschirm: Start-B1, Lesen-B1, Leiste-B1, Plaene-B1, Geschafft-A1, Profil-B1, Gesamtbild-B1 („Papier & Tinte“:
+  Cremepapier, Tannengrün, Gold für Serie/Rückstand, Serifenschrift zum Lesen).
 
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Satz B prüfen, Rangliste Platz 1–4 je Bildschirm, `entwuerfe/README.md` + `auswahl.html`, als Artifact veröffentlichen, Link hier.
-2. Bauen mit Platz 1 (eigene Menüleiste mit 5 Reitern, weil `TabShell` immer einen Kamera-Knopf hat; Kern nicht ändern).
-3. Projektseite (ArtifactData `projekte/bibel`) nachziehen.
-4. Kein Prüflauf ohne Ja (Regel 10.12.); die App steht nicht in `scripts/aktive_apps.txt` (darf nicht geändert werden).
+1. Bauen mit Platz 1 (eigene Menüleiste mit 5 Reitern, weil `TabShell` immer einen Kamera-Knopf hat; Kern nicht ändern).
+2. Projektseite (ArtifactData `projekte/bibel`) nachziehen.
+3. Kein Prüflauf ohne Ja (Regel 10.12.); die App steht nicht in `scripts/aktive_apps.txt` (darf nicht geändert werden).
 
 ## Video-Auftrag (für docs/leitbild/videos/auftraege.md auf cznay1, Ablage docs/leitbild/videos/BibelGlaube/)
 Bitte je Video: Menüleiste (deutsche Namen), Startseite, Lesen (Tipps), Vers-Leiste, Leseplan starten/abhaken/aufholen, Suche, Profil.
