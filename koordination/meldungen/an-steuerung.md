@@ -15,3 +15,4 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 `docs/meldungen/an-steuerung.md` dort benutzen (gleiches Format).
 
 ## Meldungen
+- 2026-12-14 00:05 UTC · Fangbuch (Bau, Zugang 1) · INFO · Leitbild Fishbrain fertig (Apps/Fangbuch/LEITBILD.md), Auswahlseite von der Steuerung veröffentlicht. Baue jetzt mit Platz 1 je Bildschirm als vorläufiger Wahl: Menü Heute · Gewässer · [+ Fang] · Beißzeit · Ich (Kern-Leiste mit Mittelknopf), ohne Prüflauf bis zur fertigen Testversion. · Zweig claude/fangbuch-leitbild (4ba1008f)
