@@ -27,7 +27,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Marktführer = Vorlage für Funktionen und Abläufe; belegt bessere Ideen von Nr. 2/3 übernehmen. Mehr Videos → Nachbesserung bei 30/45/75.
 
 ## Design, Name, Logo
-- PROJEKTSTANDARD: koordination/DESIGN_STANDARD.md (14.12. 23:25) – hat Vorrang. Leicht wie Cal AI/GainPlate, menschlich, individuell; je App eigene frische Akzentfarbe, kein Grün/Braun/Rot.
+- PROJEKTSTANDARD: koordination/DESIGN_STANDARD.md (14.12. 23:25) – hat Vorrang. Leicht wie Cal AI/GainPlate, menschlich, individuell; je App eigene Akzentfarbe; Grün/Braun/Rot/Ocker/Oliv/Terrakotta nur als Akzent, nie als Hintergrund/Grundton. Orientierung Cal AI und GainPlate.
 - Grundstil LEICHT und MODERN, Vorbild Cal AI: hell, luftig, viel Weißraum, moderne Grotesk, leichte große Zahlen, feine Linien, wenige Akzente.
 - Negativbeispiel (Inhaber 14.12.): alter Fundwert-Entwurf mit Beige-Grund, Weinrot/Ocker, Serifen-Titeln, dickem Rahmen – so nie.
 - Verboten: schwer, klobig, altbacken, PowerPoint-Optik, dunkle Bänder, Stempel/Papier/Etiketten/Retro, Beige/Creme/Papyrus/Erdtöne, Buch-Serifen, KI-/Claude-Look.

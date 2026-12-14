@@ -17,11 +17,11 @@ Dieser Standard hat Vorrang vor allen älteren Stil-Beispielen (SOLL.md 15:40, 1
 ## 2. Individualität (damit nicht jede App gleich aussieht)
 - Je App EINE eigene Akzentfarbe (+ ggf. eine helle Tönung davon) und 1–2 Markenzeichen (eigenes Diagramm, eigene Eingabe, eigene Illustration/Fotowelt).
 - Akzent-Familien zur Auswahl, keine zwei Apps mit derselben: Schwarz/Monochrom, Kobaltblau, Himmelblau, Violett, Lila-Pink, Koralle, Orange, Petrol-Türkis (kühl),
-  Limette (frisch, nicht oliv), Gelb (sparsam). Grün, Braun, Weinrot/Rot, Ocker, Oliv, Terrakotta NUR, wenn sachlich zwingend (z. B. Ampel-Status) – nie als Markenfarbe.
+  Limette (frisch, nicht oliv), Gelb (sparsam). Grün, Braun, Weinrot, Ocker, Oliv, Terrakotta sind als AKZENT erlaubt (einzelne Elemente, Knöpfe, Diagramm-Teile, Status) – aber NIE durchgezogen als Hintergrund oder als großflächiger Grundton (Klarstellung Inhaber 14.12. 23:35).
 - Stilregister (koordination/STILREGISTER.md) führt Akzentfarbe je App; Doppelungen sind verboten.
 
 ## 3. Verboten (wirkt schwer, altbacken, „von Claude/ChatGPT gemacht“, billig)
-- Beige, Creme, Sand, Papyrus, Pergament, warmes Off-White; Braun-, Ocker-, Oliv-, Weinrot-, Terrakotta- oder Waldgrün-Paletten.
+- Beige, Creme, Sand, Papyrus, Pergament, warmes Off-White als Hintergrund; Braun-, Ocker-, Oliv-, Weinrot-, Terrakotta- oder Grün-Töne als HINTERGRUND oder großflächiger Grundton (als kleiner Akzent erlaubt).
 - Serifen-/Buchschriften als Titel, Kapitälchen-Etiketten in Großbuchstaben über jedem Kasten.
 - Dicke dunkle Rahmen, dunkle Bänder, Stempel, Papier, Etiketten, Retro-Texturen, „Folien“-Optik mit großen einfarbigen Kästen, klobige Knöpfe, überladene Flächen.
 - Negativbeispiel: alter Fundwert-Entwurf „Platz 1“ (Beige, Weinrot/Ocker, Serifen, dicker Rahmen).
