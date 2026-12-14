@@ -17,19 +17,20 @@ struct RootView: View {
     @State private var shotCards: [CollectedCard] = []
 
     var body: some View {
-        // Menüleiste A1 (Entwurf): Start · Sammlung · [Kamera] · Wert · Profil.
+        // Menüleiste A1 (Entwurf): Start · Sammlung · [Kamera] · Wert · Profil. Im Grundstil „Grading-Etikett“ nur Farben
+        // (Signalrot, einfarbig) und Symbole ohne Füllung; Form des Mittelknopfs bestimmt der Kern (`TabShell`, unverändert).
         TabShell(
             tabs: [
-                ShellTab(id: "start", title: T("tab.start"), systemImage: "house") {
+                ShellTab(id: "start", title: T("tab.start"), systemImage: "list.bullet.rectangle") {
                     StartView(onScan: openScan, onOpenCollection: { tab = "binder" })
                 },
-                ShellTab(id: "binder", title: T("tab.binder"), systemImage: "square.grid.3x3") {
+                ShellTab(id: "binder", title: T("tab.binder"), systemImage: "book.closed") {
                     BinderView(onScan: { openScan(.card, false) })
                 },
-                ShellTab(id: "value", title: T("tab.value"), systemImage: "chart.line.uptrend.xyaxis") {
+                ShellTab(id: "value", title: T("tab.value"), systemImage: "chart.bar") {
                     ValueView(onScan: { openScan(.card, false) })
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
                     ProfileScreen()
                 }
             ],

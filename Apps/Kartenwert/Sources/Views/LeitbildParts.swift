@@ -3,85 +3,111 @@ import PhotoCore
 
 // Bausteine aus den Entwürfen (Platz 1 je Bildschirm, `entwuerfe/rank.json`), gemeinsam für Karte und Münze.
 
-/// Urteil-Band ganz oben im Ergebnis (Entwurf Ergebnis A1): „Wertvoll“, „Ein paar Euro“ oder „Kleinkram“ und ein Satz.
+/// Urteil-Stempel ganz oben im Ergebnis (Grundstil „Grading-Etikett“): „Wertvoll“, „Ein paar Euro“ oder „Kleinkram“ und ein Satz.
+/// In Graustufen gestaffelt (abstimmung.md Nr. 1): Wertvoll = gefüllte Fläche, Ein paar Euro = Rahmen, Kleinkram = gestrichelt und blass.
 struct VerdictBand: View {
-    @Environment(\.theme) private var theme
     let tier: Valuation.Tier
     let sentence: String
     /// Ohne belegten Preis ist das Urteil eine Vermutung und wird so benannt (Messlatte Nr. 38).
     var presumed = false
 
-    private var tint: Color {
+    private var fill: Color { tier == .valuable ? KWStyle.v1 : KWStyle.card }
+    private var ink: Color {
         switch tier {
-        case .valuable: return AppRecipe.gold
-        case .medium: return theme.accent
-        case .bulk: return Color.readableSecondary
+        case .valuable: return KWStyle.onV1
+        case .medium: return KWStyle.ac2
+        case .bulk: return KWStyle.v3
         }
     }
+    private var textColor: Color { tier == .valuable ? KWStyle.onV1 : KWStyle.fg }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: tier.systemImage)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(tint, in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
-                Text(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title)
-                    .font(theme.heading(.title3))
+        let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
+        HStack(alignment: .center, spacing: 14) {
+            stamp
+            VStack(alignment: .leading, spacing: 3) {
+                if presumed {
+                    Text(T("tier.\(tier.rawValue).presumed"))
+                        .font(KWStyle.body(13, weight: .bold, relativeTo: .footnote))
+                        .foregroundStyle(textColor)
+                }
                 Text(sentence)
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
+                    .foregroundStyle(textColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(14)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .background(fill, in: shape)
         .overlay {
-            RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).strokeBorder(tint.opacity(0.35), lineWidth: 1)
+            shape.strokeBorder(tier == .bulk ? KWStyle.v3 : KWStyle.line,
+                               style: StrokeStyle(lineWidth: KWStyle.border, dash: tier == .bulk ? [4, 3] : []))
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title)
+        .accessibilityValue(sentence)
+    }
+
+    /// Stempel: Wort in Titelschrift mit Doppelrahmen, leicht gedreht.
+    private var stamp: some View {
+        Text(tier.stampWord.uppercased(with: AppLang.locale))
+            .font(KWStyle.head(22, relativeTo: .title3))
+            .tracking(0.5)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(ink)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .overlay { Rectangle().strokeBorder(ink, style: StrokeStyle(lineWidth: 2, dash: tier == .bulk ? [3, 2] : [])) }
+            .padding(3)
+            .overlay { Rectangle().strokeBorder(ink, style: StrokeStyle(lineWidth: 1, dash: tier == .bulk ? [3, 2] : [])) }
+            .rotationEffect(.degrees(-4))
+            .fixedSize()
+            .accessibilityHidden(true)
     }
 }
 
-/// Seltenheit als Regler (nur Anzeige): links häufig, rechts sehr selten.
+/// Seltenheit als fünf Felder (nur Anzeige): links häufig, rechts sehr selten.
 struct RarityMeter: View {
-    @Environment(\.theme) private var theme
     /// 0…1
     let fraction: Double
     let caption: String
 
+    /// Gefüllte Felder (1…5).
+    static func filledCells(_ fraction: Double) -> Int {
+        min(5, max(1, Int((min(max(fraction, 0), 1) * 5).rounded(.up))))
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(T("rarity.title")).font(theme.font(.subheadline, weight: .semibold))
-                Spacer()
-                Text(caption).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        let filled = Self.filledCells(fraction)
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline) {
+                KWLabelHead(text: T("rarity.title"))
+                Text(caption)
+                    .font(KWStyle.body(12, weight: .medium, relativeTo: .caption))
+                    .foregroundStyle(KWStyle.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.readableSecondary.opacity(0.18))
-                    Capsule()
-                        .fill(LinearGradient(colors: [theme.accent, AppRecipe.gold], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: max(14, proxy.size.width * fraction))
-                    Circle()
-                        .fill(.white)
-                        .overlay { Circle().strokeBorder(AppRecipe.gold, lineWidth: 3) }
-                        .frame(width: 18, height: 18)
-                        .offset(x: max(0, proxy.size.width * fraction - 9))
+            HStack(spacing: 4) {
+                ForEach(0..<5, id: \.self) { index in
+                    Rectangle()
+                        .fill(index < filled ? KWStyle.fg : KWStyle.card)
+                        .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
+                        .frame(height: 10)
                 }
             }
-            .frame(height: 18)
             HStack {
-                Text(T("rarity.common")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Text(T("rarity.common"))
                 Spacer()
-                Text(T("rarity.rare")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Text(T("rarity.rare"))
             }
+            .font(KWStyle.body(12, relativeTo: .caption2))
+            .foregroundStyle(KWStyle.mute)
         }
-        .padding(14)
-        .cardSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("rarity.title"))
         .accessibilityValue(caption)
@@ -89,10 +115,11 @@ struct RarityMeter: View {
 }
 
 /// „Echte Verkäufe ansehen“: öffnet die Suche nach verkauften Stücken im Browser. Die App selbst sendet dabei nichts.
+/// `compact`: nur der umrandete Knopf (neben „In die Sammlung“); der Hinweis steht dann bei den Kleintexten.
 struct SoldItemsButton: View {
-    @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
     let url: URL?
+    var compact = false
 
     var body: some View {
         if let url {
@@ -101,41 +128,152 @@ struct SoldItemsButton: View {
                     Haptics.tap()
                     openURL(url)
                 } label: {
-                    Label(T("sold.button"), systemImage: "arrow.up.right.square")
+                    Label(compact ? T("sold.short") : T("sold.button"), systemImage: "arrow.up.right.square")
                 }
-                .buttonStyle(.secondary)
-                Text(T("sold.footnote")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                .buttonStyle(.kwOutline)
+                if !compact {
+                    Text(T("sold.footnote")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
+                }
             }
         }
     }
 }
 
-/// Umschalter Karte · Münze (Startseite).
+/// Umschalter Karte · Münze (Startseite), eckig mit Rahmen.
 struct KindToggle: View {
-    @Environment(\.theme) private var theme
     @Binding var kind: ItemKind
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(ItemKind.allCases) { option in
-                let isOn = option == kind
-                Button {
-                    Haptics.tick()
-                    withAnimation(.spring(response: 0.3)) { kind = option }
-                } label: {
-                    Label(option.title, systemImage: option.systemImage)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(isOn ? theme.onAccent : Color.readableSecondary)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(isOn ? theme.accent : Color.clear, in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
+        KWSegmented(options: ItemKind.allCases.map { (value: $0, title: $0.title) }, selection: $kind)
+            .frame(maxWidth: 190)
+    }
+}
+
+/// Schrittleiste „1 Foto · 2 Ausgabe · 3 Wert“ über der Ausgabe-Auswahl.
+struct StepBar: View {
+    /// 1…3
+    let current: Int
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(1...3, id: \.self) { step in
+                let isOn = step == current
+                Text(step < current ? T("steps.\(step)") + " ✓" : T("steps.\(step)"))
+                    .font(KWStyle.body(13, weight: .bold, relativeTo: .footnote))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(isOn ? KWStyle.onFg : KWStyle.fg)
+                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .background(isOn ? KWStyle.fg : KWStyle.card)
+                if step < 3 { Rectangle().fill(KWStyle.line).frame(width: KWStyle.border) }
             }
         }
-        .padding(4)
-        .background(Color.readableSecondary.opacity(0.12), in: Capsule())
+        .fixedSize(horizontal: false, vertical: true)
+        .clipShape(RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous).strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("steps.a11y", current))
+    }
+}
+
+/// Eine Ausgabe in der Auswahl „Welche Ausgabe liegt vor dir?“.
+struct EditionOption: Identifiable {
+    let id: Int
+    /// Sprach-Kürzel („DE“) oder leer.
+    let code: String
+    let title: String
+    let detail: String
+    /// „Erkennst du an: …“ (aus vorhandenen Varianten-Texten) oder leer.
+    let hint: String
+    let action: () -> Void
+}
+
+/// Ausgaben als Etiketten (Kernablauf B3 im Grundstil): antippen wählt, der breite Knopf nimmt die gewählte Ausgabe.
+/// Kein Preis je Zeile, solange die Ausgabe offen ist (Messlatte Nr. 37).
+struct EditionPicker: View {
+    let options: [EditionOption]
+    var onFix: (() -> Void)?
+    @State private var selected = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(options) { option in
+                row(option)
+            }
+            HStack(alignment: .firstTextBaseline) {
+                if let onFix {
+                    Button(T("choose.none"), action: onFix)
+                        .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                        .underline()
+                        .foregroundStyle(KWStyle.fg)
+                }
+                Spacer(minLength: 8)
+                Text(T("choose.priceLater"))
+                    .font(KWStyle.body(12, relativeTo: .caption))
+                    .foregroundStyle(KWStyle.mute)
+            }
+            Button {
+                Haptics.success()
+                let index = min(selected, options.count - 1)
+                if index >= 0 { options[index].action() }
+            } label: {
+                Text(T("choose.take"))
+            }
+            .buttonStyle(.kwFilled)
+            .disabled(options.isEmpty)
+        }
+    }
+
+    private func row(_ option: EditionOption) -> some View {
+        let isOn = option.id == selected
+        let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
+        return Button {
+            Haptics.tick()
+            selected = option.id
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if !option.code.isEmpty {
+                            Text(option.code)
+                                .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                        }
+                        Text(option.title)
+                            .font(KWStyle.body(17, weight: .bold, relativeTo: .headline))
+                            .multilineTextAlignment(.leading)
+                    }
+                    if !option.detail.isEmpty {
+                        Text(option.detail)
+                            .font(KWStyle.body(13, relativeTo: .footnote))
+                            .foregroundStyle(KWStyle.mute)
+                            .multilineTextAlignment(.leading)
+                    }
+                    if !option.hint.isEmpty {
+                        KWDashedLine().padding(.vertical, 4)
+                        (Text(T("choose.hint")).bold() + Text(" " + option.hint))
+                            .font(KWStyle.body(13, relativeTo: .footnote))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(KWStyle.fg)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(KWStyle.card, in: shape)
+            .overlay { shape.strokeBorder(isOn ? KWStyle.ac : KWStyle.line, lineWidth: isOn ? 3 : KWStyle.border) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

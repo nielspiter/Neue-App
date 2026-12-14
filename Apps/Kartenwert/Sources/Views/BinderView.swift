@@ -52,13 +52,13 @@ struct BinderView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
                     valueHero
                     nextStep
                     if cards.isEmpty && coins.isEmpty {
                         emptyBinder
                     } else if layoutRaw == "folders" && gameFilter == nil && search.isEmpty {
-                        layoutPicker
                         FolderGrid(cards: cards, coins: coins) { game in
                             withAnimation(.spring(response: 0.3)) {
                                 gameFilter = game
@@ -66,10 +66,9 @@ struct BinderView: View {
                             }
                         }
                     } else {
-                        layoutPicker
                         filters
                         if shown.isEmpty {
-                            Text(T("binder.noMatch")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            Text(T("binder.noMatch")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                                 .frame(maxWidth: .infinity).padding(.vertical, 30)
                         }
                         ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
@@ -78,16 +77,19 @@ struct BinderView: View {
                         lookupRow
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 100)
             }
-            .screenBackground()
+            .kwScreen()
             .navigationTitle(T("binder.title"))
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, prompt: T("binder.search"))
             .refreshable { await refreshPrices(all: true) }
             .sheet(isPresented: $showLookup) { PriceLookupView() }
             .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
             .toolbar {
+                // Der Titel steht groß im Inhalt („SAMMLUNG“); oben bleibt nur Platz für Suche und Teilen.
+                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
                 if !cards.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
@@ -106,9 +108,10 @@ struct BinderView: View {
             .overlay(alignment: .bottom) {
                 if let refreshMessage {
                     Text(refreshMessage)
-                        .font(theme.font(.subheadline, weight: .semibold))
+                        .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                        .foregroundStyle(KWStyle.onFg)
                         .padding(.horizontal, 16).padding(.vertical, 10)
-                        .background(.regularMaterial, in: Capsule())
+                        .background(KWStyle.fg, in: RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
                         .padding(.bottom, 96)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
@@ -119,69 +122,55 @@ struct BinderView: View {
 
     // MARK: Kopf
 
-    /// Summe als Spanne: belegte Preise plus geschätzte Spanne; Karten ohne Beleg oder offen stehen daneben, nicht darin.
+    /// Kopf: „SAMMLUNG“ und Umschalter Liste · Seiten (Ordner-Zeilen oder Ordnerseiten zu neun).
+    private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                KWPageTitle(text: T("binder.title"))
+                Spacer(minLength: 8)
+                if !(cards.isEmpty && coins.isEmpty) { layoutPicker.frame(maxWidth: 190) }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                KWPageTitle(text: T("binder.title"))
+                if !(cards.isEmpty && coins.isEmpty) { layoutPicker }
+            }
+        }
+    }
+
+    /// Wert-Etikett: Summe als Spanne mit Wertband (belegte Preise plus geschätzte Spanne); Karten ohne Beleg oder offen
+    /// stehen daneben, nicht darin.
     private var valueHero: some View {
-        VStack(spacing: 10) {
-            Text(cards.isEmpty ? T("binder.hero.empty") : T("binder.hero.caption"))
-                .font(theme.font(.subheadline, weight: .semibold))
-                .foregroundStyle(theme.onAccent.opacity(0.85))
-            if summary.isAllProven {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    CountUp(summary.low, font: .system(size: 54, weight: .heavy, design: theme.fontDesign))
-                    Text("€").font(.system(size: 28, weight: .bold, design: theme.fontDesign))
-                }
-                .foregroundStyle(theme.onAccent)
-            } else {
-                VStack(spacing: 0) {
-                    Text(T("approx")).font(.system(size: 20, weight: .bold, design: theme.fontDesign))
-                    Text(Valuation.coarseRangeText(summary.low, summary.high))
-                        .font(.system(size: 46, weight: .heavy, design: theme.fontDesign))
+        KWLabel(barcode: true) {
+            VStack(alignment: .leading, spacing: 8) {
+                KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty")
+                            : (summary.isAllProven ? T("binder.label.head", summary.cardCount) : T("binder.label.headEstimate", summary.cardCount)))
+                if !cards.isEmpty {
+                    Text(summary.isAllProven ? Valuation.sumText(low: summary.low, high: summary.high)
+                                             : Valuation.coarseRangeText(summary.low, summary.high))
+                        .font(KWStyle.head(40, relativeTo: .largeTitle))
                         .monospacedDigit()
-                        .minimumScaleFactor(0.5)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    ValueBand(low: summary.low, high: summary.high)
+                    VStack(alignment: .leading, spacing: 2) {
+                        if summary.provenCount > 0 {
+                            Text(T("binder.hero.proven", Money.format(summary.provenValue)))
+                        }
+                        if summary.estimateCount > 0 {
+                            Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
+                        }
+                        if summary.missingCount > 0 {
+                            Text(T("binder.hero.missing", summary.missingCount))
+                        }
+                        Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
+                    }
+                    .font(KWStyle.body(13, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(theme.onAccent)
             }
-            if !cards.isEmpty {
-                VStack(spacing: 3) {
-                    if summary.provenCount > 0 {
-                        Text(T("binder.hero.proven", Money.format(summary.provenValue)))
-                    }
-                    if summary.estimateCount > 0 {
-                        Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
-                    }
-                    if summary.missingCount > 0 {
-                        Text(T("binder.hero.missing", summary.missingCount))
-                    }
-                }
-                .font(theme.font(.footnote, weight: .semibold))
-                .foregroundStyle(theme.onAccent.opacity(0.92))
-                .multilineTextAlignment(.center)
-            }
-            Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
-                .font(theme.font(.footnote, weight: .medium))
-                .foregroundStyle(theme.onAccent.opacity(0.85))
+            .foregroundStyle(KWStyle.fg)
         }
-        .padding(.vertical, 24)
-        .padding(.horizontal, 20)
-        .frame(maxWidth: .infinity)
-        .background {
-            ZStack {
-                theme.gradient
-                // Angedeutete Kartenreihen im Hintergrund
-                HStack(spacing: 14) {
-                    ForEach(0..<5, id: \.self) { index in
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(.white.opacity(0.14), lineWidth: 2)
-                            .frame(width: 54, height: 54 / cardAspect)
-                            .rotationEffect(.degrees(Double(index - 2) * 7))
-                    }
-                }
-                .offset(y: 40)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius + 6, style: .continuous))
-        }
-        .shadow(color: theme.accent.opacity(0.3), radius: 18, y: 10)
         .accessibilityElement(children: .combine)
     }
 
@@ -229,25 +218,25 @@ struct BinderView: View {
     }
 
     private func nextCard(icon: String, title: String, detail: String, thumb: CollectedCard?) -> some View {
-        Card {
+        KWLabel {
             HStack(spacing: 14) {
                 if let thumb {
                     CardThumb(data: thumb.photo, game: thumb.gameKind, name: thumb.name, width: 44)
                 } else {
                     Image(systemName: icon)
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(theme.accent)
+                        .font(.title3)
+                        .foregroundStyle(KWStyle.fg)
                         .frame(width: 44, height: 44)
-                        .background(theme.accent.opacity(0.12), in: Circle())
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(T("next.label")).font(theme.font(.caption, weight: .bold)).foregroundStyle(theme.accent)
-                    Text(title).font(theme.font(.headline, weight: .bold)).multilineTextAlignment(.leading)
-                    Text(detail).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                    KWLabelHead(text: T("next.label"))
+                    Text(title).font(KWStyle.body(17, weight: .bold, relativeTo: .headline)).multilineTextAlignment(.leading)
+                    Text(detail).font(KWStyle.body(14, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(KWStyle.mute)
             }
+            .foregroundStyle(KWStyle.fg)
         }
     }
 
@@ -262,20 +251,20 @@ struct BinderView: View {
                 }
             }
             .padding(14)
-            .cardSurface()
+            .kwCard()
             .overlay {
                 VStack(spacing: 10) {
                     Text(T("binder.empty.title")).font(theme.heading(.title3)).multilineTextAlignment(.center)
                     Text(T("binder.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.viewfinder") }
-                        .buttonStyle(.primary)
+                    Button(action: onScan) { Label(T("scan.button"), systemImage: "viewfinder") }
+                        .buttonStyle(.kwFilled)
                         .frame(maxWidth: 240)
                     Button { showLookup = true } label: { Label(T("lookup.button"), systemImage: "magnifyingglass") }
                         .font(theme.font(.subheadline, weight: .semibold))
                         .tint(theme.accent)
                 }
                 .padding(20)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                .kwCard()
                 .padding(24)
             }
         }
@@ -311,24 +300,23 @@ struct BinderView: View {
                     Text(T("binder.sort.name")).tag(Sort.name.rawValue)
                 }
             } label: {
-                Image(systemName: "arrow.up.arrow.down.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(theme.accent)
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(KWStyle.fg)
+                    .frame(width: 36, height: 36)
+                    .kwCard()
             }
             .accessibilityLabel(T("binder.sort"))
         }
     }
 
-    /// Umschalter Liste (Ordner-Karten) · Raster (Ordnerseiten zu neun).
+    /// Umschalter Liste (Ordner-Zeilen) · Seiten (Ordnerseiten zu neun).
     private var layoutPicker: some View {
-        Picker(T("binder.layout"), selection: $layoutRaw) {
-            Label(T("binder.layout.folders"), systemImage: "list.bullet.rectangle").tag("folders")
-            Label(T("binder.layout.pages"), systemImage: "square.grid.3x3").tag("pages")
-        }
-        .pickerStyle(.segmented)
-        .onChange(of: layoutRaw) { _, new in
-            if new == "folders" { gameFilter = nil }
-        }
+        KWSegmented(options: [(value: "folders", title: T("binder.layout.folders")), (value: "pages", title: T("binder.layout.pages"))],
+                    selection: $layoutRaw)
+            .onChange(of: layoutRaw) { _, new in
+                if new == "folders" { gameFilter = nil }
+            }
     }
 
     private func filterChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -337,10 +325,11 @@ struct BinderView: View {
             withAnimation(.spring(response: 0.3)) { action() }
         } label: {
             Text(title)
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
                 .padding(.horizontal, 14).padding(.vertical, 8)
-                .foregroundStyle(selected ? theme.onAccent : .primary)
-                .background(selected ? theme.actionFill : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+                .foregroundStyle(selected ? KWStyle.onFg : KWStyle.fg)
+                .background(selected ? KWStyle.fg : KWStyle.card, in: RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous).strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -371,11 +360,11 @@ struct BinderPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(T("binder.page", number)).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
+                KWLabelHead(text: T("binder.page", number))
                 Spacer()
                 let page = Valuation.summary(of: cards)
                 Text(Valuation.sumText(low: page.low, high: page.high) + (page.missingCount > 0 ? " " + T("binder.page.missing", page.missingCount) : ""))
-                    .font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary).monospacedDigit()
+                    .font(KWStyle.body(12, weight: .bold, relativeTo: .caption)).foregroundStyle(KWStyle.mute).monospacedDigit()
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 14) {
                 ForEach(cards) { card in
@@ -385,7 +374,7 @@ struct BinderPage: View {
             }
         }
         .padding(14)
-        .cardSurface()
+        .kwCard()
     }
 }
 
@@ -434,39 +423,62 @@ struct BinderSlot: View {
     }
 }
 
-/// Ordner-Karten (Entwurf Sammlung A1): je Kartenart ein Ordner mit Anzahl, Wert und Füllstand der letzten Seite;
-/// Münzen als eigener Ordner. Antippen öffnet die Ordnerseiten bzw. die Münzliste.
+/// Ordner-Zeilen (Grundstil „Grading-Etikett“, Bild 4-empfehlung): je Kartenart ein Ordner mit Anzahl, wertvollstem Stück,
+/// Spanne und Füllstand der letzten Seite als neun Fächer mit Legende; Münzen als eigener Ordner mit eigenem Münz-Symbol.
+/// Antippen öffnet die Ordnerseiten bzw. die Münzliste.
 struct FolderGrid: View {
-    @Environment(\.theme) private var theme
     let cards: [CollectedCard]
     let coins: [CollectedCoin]
     let onOpen: (CardGame) -> Void
 
     private var games: [CardGame] { CardGame.allCases.filter { game in cards.contains { $0.gameKind == game } } }
+    private var folderCount: Int { games.count + (coins.isEmpty ? 0 : 1) }
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
+            KWSectionTitle(T("folder.section", folderCount), trailing: T("folder.fill.legend"))
             ForEach(games) { game in
                 let inFolder = cards.filter { $0.gameKind == game }
                 let summary = Valuation.summary(of: inFolder)
                 Button { onOpen(game) } label: {
-                    FolderTile(title: game.title, systemImage: game.systemImage, count: summary.cardCount,
-                               value: Valuation.coarseRangeText(summary.low, summary.high),
-                               fill: Self.fill(inFolder.count), fillText: Self.fillText(inFolder.count))
+                    FolderRow(
+                        title: game.title,
+                        subtitle: Self.subtitle(count: summary.cardCount, top: Valuation.topCards(inFolder, limit: 1).first?.name, coins: false),
+                        value: Valuation.coarseRangeText(summary.low, summary.high),
+                        lastPage: Self.lastPageCount(inFolder.count),
+                        isCoin: false
+                    )
                 }
                 .buttonStyle(.plain)
+                .accessibilityHint(Self.fillText(inFolder.count))
+                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
             }
             if !coins.isEmpty {
                 let range = CoinValuation.range(of: coins)
+                let top = coins.filter(\.identityConfirmed).max { lhs, rhs in
+                    (lhs.analysis?.price.normalized.high ?? 0) < (rhs.analysis?.price.normalized.high ?? 0)
+                }
                 NavigationLink {
                     CoinListView()
                 } label: {
-                    FolderTile(title: T("kind.coins"), systemImage: ItemKind.coin.systemImage, count: CoinValuation.count(of: coins),
-                               value: Valuation.coarseRangeText(range.low, range.high), fill: nil, fillText: nil)
+                    FolderRow(
+                        title: T("kind.coins"),
+                        subtitle: Self.subtitle(count: CoinValuation.count(of: coins), top: top?.name, coins: true),
+                        value: Valuation.coarseRangeText(range.low, range.high),
+                        lastPage: nil,
+                        isCoin: true
+                    )
                 }
                 .buttonStyle(.plain)
+                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
             }
         }
+    }
+
+    static func subtitle(count: Int, top: String?, coins: Bool) -> String {
+        let amount = coins ? T("folder.coins", count) : T("folder.cards", count)
+        guard let top, !top.isEmpty else { return amount }
+        return amount + " · " + T("folder.top", top)
     }
 
     /// Füllstand der letzten Ordnerseite (neun Fächer), 0…1.
@@ -476,6 +488,13 @@ struct FolderGrid: View {
         return rest == 0 ? 1 : Double(rest) / 9
     }
 
+    /// Belegte Fächer der letzten Seite (0…9).
+    static func lastPageCount(_ unique: Int) -> Int {
+        guard unique > 0 else { return 0 }
+        let rest = unique % 9
+        return rest == 0 ? 9 : rest
+    }
+
     static func fillText(_ unique: Int) -> String {
         let pages = max(1, Int((Double(unique) / 9).rounded(.up)))
         let rest = unique % 9 == 0 ? 9 : unique % 9
@@ -483,32 +502,47 @@ struct FolderGrid: View {
     }
 }
 
-struct FolderTile: View {
-    @Environment(\.theme) private var theme
+/// Eine Ordner-Zeile: Symbol, Name, „N Karten · Top: …“, rechts Spanne und Fächer-Streifen mit Legende.
+struct FolderRow: View {
     let title: String
-    let systemImage: String
-    let count: Int
+    let subtitle: String
     let value: String
-    let fill: Double?
-    let fillText: String?
+    /// Belegte Fächer der letzten Seite; `nil` = kein Streifen (Münzen).
+    let lastPage: Int?
+    let isCoin: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: systemImage).font(.title3.weight(.bold)).foregroundStyle(theme.accent)
-                Spacer()
-                Text(T("folder.count", count)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+        HStack(alignment: .top, spacing: 12) {
+            Group {
+                if isCoin {
+                    CoinSymbol(size: 24)
+                } else {
+                    Image(systemName: "book.closed").font(.title3).foregroundStyle(KWStyle.fg)
+                }
             }
-            Text(title).font(theme.heading(.headline)).lineLimit(1)
-            Text(value).font(theme.font(.subheadline, weight: .bold)).monospacedDigit().foregroundStyle(theme.accent)
-            if let fill, let fillText {
-                ProgressView(value: fill).tint(AppRecipe.gold)
-                Text(fillText).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            .frame(width: 28, height: 28)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(KWStyle.body(17, weight: .bold, relativeTo: .headline)).lineLimit(2)
+                Text(subtitle).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(2)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(value)
+                    .font(KWStyle.headBold(19, relativeTo: .headline))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if let lastPage {
+                    FillStrip(filled: lastPage)
+                    Text(T("folder.fill.short", lastPage))
+                        .font(KWStyle.body(12, relativeTo: .caption2))
+                        .foregroundStyle(KWStyle.mute)
+                }
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
-        .cardSurface()
+        .foregroundStyle(KWStyle.fg)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

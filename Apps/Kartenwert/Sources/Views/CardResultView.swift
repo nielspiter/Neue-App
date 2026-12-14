@@ -42,7 +42,7 @@ struct CardResultView: View {
                     notRecognised
                 }
             }
-            .screenBackground()
+            .kwScreen()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved != nil) }
@@ -86,17 +86,13 @@ struct CardResultView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                // Ergebnis A1 (Entwurf): Urteil-Band ganz oben, dann Name und Ausgabe, Sprache, Seltenheit, Wert.
+            VStack(spacing: 14) {
+                // Ergebnis im Grundstil (Bild 5-empfehlung): Urteil-Stempel → Etikett mit Bild, Name, Ausgabe, Sprache, Seltenheit
+                // → Wert-Etikett mit Wertband, Quelle und Zustand in drei Zellen → Knöpfe unten.
                 if let tier = Valuation.tier(of: basis, analysis: analysis) {
                     VerdictBand(tier: tier, sentence: tier.tip, presumed: !basis.isProven)
                 }
                 header
-                languageLine
-                if !rarityText.isEmpty {
-                    let fraction = Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant)
-                    RarityMeter(fraction: fraction, caption: rarityText)
-                }
                 if !isConfirmed {
                     IdentityConfirmCard(
                         analysis: analysis,
@@ -106,10 +102,8 @@ struct CardResultView: View {
                     )
                 }
                 // Antwort auf die Frage der App gleich oben: Preis mit Herkunft, dann das Urteil für Laien.
-                PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive) {
-                    Task { await loadLive() }
-                }
-                if isConfirmed { SoldItemsButton(url: Valuation.soldItemsURL(analysis)) }
+                PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive,
+                           onRefresh: { Task { await loadLive() } }, showsConditionCells: true)
                 if isConfirmed && canReanalyze { alternativesAndFix }
                 let others = Valuation.otherCards(analysis)
                 if !others.isEmpty {
@@ -120,7 +114,7 @@ struct CardResultView: View {
                 if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
                 if isConfirmed {
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(T("result.markets"))
+                        KWSectionTitle(T("result.markets"))
                         if basis.isEstimate {
                             MarketComparison(
                                 quotes: orderedMarkets,
@@ -137,49 +131,63 @@ struct CardResultView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     if !analysis.note.isEmpty {
                         Label(analysis.note, systemImage: "info.circle")
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                     }
                     if isDemo { DemoPill() }
-                    Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    if isConfirmed && soldURL != nil {
+                        Text(T("sold.footnote")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
+                    }
+                    Text(T("result.disclaimer")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { actionBar }
     }
 
-    /// Kartenfoto klein neben Name und Set; die Sicherheit bezieht sich sichtbar auf die Erkennung, nicht auf den Preis.
+    private var soldURL: URL? { Valuation.soldItemsURL(analysis) }
+
+    /// Etikett: Bild klein (74×102) links, rechts Name in Titelschrift, Set · Nummer · Jahr, Auflage/Variante,
+    /// „Deutsch · ändern“ und Seltenheit als fünf Felder. Die Sicherheit bezieht sich sichtbar auf die Erkennung, nicht auf den Preis.
     private var header: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 92, height: 92 / cardAspect)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.white.opacity(0.4), lineWidth: 1) }
-                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(analysis.card.gameKind.title.uppercased())
-                    .font(theme.font(.caption, weight: .bold)).tracking(1.1).foregroundStyle(theme.accent)
-                Text(analysis.card.name)
-                    .font(theme.heading(.title2))
-                    .fixedSize(horizontal: false, vertical: true)
-                if !setLine.isEmpty {
-                    Text(setLine)
-                        .font(theme.font(.subheadline, weight: .medium))
-                        .foregroundStyle(.secondary)
+        KWLabel {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 14) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 74, height: 102)
+                        .clipShape(RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous).strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        KWLabelHead(text: T("result.kind.card", analysis.card.gameKind.title))
+                        Text(analysis.card.name.uppercased(with: AppLang.locale))
+                            .font(KWStyle.head(30, relativeTo: .title))
+                            .lineLimit(3)
+                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !setLine.isEmpty {
+                            Text(setLine).font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
+                        }
+                        if !editionLine.isEmpty {
+                            Text(editionLine).font(KWStyle.body(14, relativeTo: .subheadline))
+                        }
+                        ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
+                    }
+                    Spacer(minLength: 0)
                 }
-                FlowLayout(spacing: 6) {
-                    ForEach(chips, id: \.self) { Chip($0) }
+                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
+                languageLine
+                if !rarityText.isEmpty {
+                    let fraction = Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant)
+                    RarityMeter(fraction: fraction, caption: rarityText)
                 }
-                ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
             }
-            Spacer(minLength: 0)
+            .foregroundStyle(KWStyle.fg)
         }
-        .padding(.top, 8)
     }
 
     /// „Deutsch · ändern“: Sprache der Ausgabe sichtbar und wählbar (größte Lücke der Nische, LEITBILD.md Abschnitt 3).
@@ -187,16 +195,14 @@ struct CardResultView: View {
     private var languageLine: some View {
         let language = analysis.card.language.trimmingCharacters(in: .whitespaces)
         HStack(spacing: 8) {
-            Image(systemName: "globe").foregroundStyle(theme.accent)
             Text(language.isEmpty ? T("result.language.unknown") : language)
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+            Spacer(minLength: 8)
             if canReanalyze {
-                Text("·").foregroundStyle(.secondary)
                 Button(T("result.language.change")) { showCorrection = true }
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .tint(theme.accent)
+                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                    .tint(KWStyle.ac)
             }
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -220,12 +226,13 @@ struct CardResultView: View {
     }
 
     private var setLine: String {
-        [analysis.card.setName, analysis.card.number.isEmpty ? "" : "#\(analysis.card.number)", analysis.card.year]
+        [analysis.card.setName, analysis.card.number, analysis.card.year]
             .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    private var chips: [String] {
-        [analysis.card.rarity, analysis.card.variant, analysis.card.language].filter { !$0.isEmpty }
+    /// Auflage bzw. Variante („1. Auflage · Holo“).
+    private var editionLine: String {
+        [analysis.card.variant, analysis.card.rarity].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var orderedMarkets: [MarketQuote] {
@@ -241,7 +248,7 @@ struct CardResultView: View {
         VStack(alignment: .leading, spacing: 8) {
             let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
             if !candidates.isEmpty {
-                Text(T("fix.maybe")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                Text(T("fix.maybe")).font(KWStyle.body(13, weight: .bold, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 ForEach(Array(candidates), id: \.self) { candidate in
                     Button {
                         Haptics.tap()
@@ -253,10 +260,11 @@ struct CardResultView: View {
                             Spacer(minLength: 4)
                             Image(systemName: "arrow.triangle.2.circlepath")
                         }
-                        .font(theme.font(.subheadline))
+                        .font(KWStyle.body(15, relativeTo: .subheadline))
+                        .foregroundStyle(KWStyle.fg)
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                        .kwCard()
                     }
                     .buttonStyle(.plain)
                 }
@@ -265,47 +273,61 @@ struct CardResultView: View {
                 showCorrection = true
             } label: {
                 Label(T("fix.button"), systemImage: "pencil")
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
             }
-            .tint(theme.accent)
+            .tint(KWStyle.ac2)
             .frame(maxWidth: .infinity)
         }
     }
 
+    /// Unten: „In die Sammlung“ (gefüllt) und „Echte Verkäufe“ (umrandet) nebeneinander; bei großer Schrift untereinander.
     @ViewBuilder
     private var actionBar: some View {
         VStack(spacing: 10) {
             if saved == nil {
-                HStack(spacing: 12) {
-                    Stepper(value: $quantity, in: 1...99) {
-                        Text(T("result.quantity", quantity)).font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                Stepper(value: $quantity, in: 1...99) {
+                    Text(T("result.quantity", quantity))
+                        .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                        .monospacedDigit()
+                }
+                KWButtonPair {
+                    Button {
+                        save()
+                    } label: {
+                        Label(T("result.add"), systemImage: "plus")
+                    }
+                    .buttonStyle(.kwFilled)
+                } second: {
+                    if isConfirmed, soldURL != nil {
+                        SoldItemsButton(url: soldURL, compact: true)
                     }
                 }
-                Button {
-                    save()
-                } label: {
-                    Label(T("result.add"), systemImage: "plus.rectangle.on.rectangle")
-                }
-                .buttonStyle(.primary)
             } else {
                 Label(T("result.added", quantity), systemImage: "checkmark.circle.fill")
-                    .font(theme.font(.subheadline, weight: .bold))
-                    .foregroundStyle(theme.accent)
-                HStack(spacing: 10) {
+                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.fg)
+                KWButtonPair {
                     Button(T("result.open")) { showDetail = true }
-                        .buttonStyle(.secondary)
+                        .buttonStyle(.kwOutline)
+                } second: {
                     Button {
                         onRetake()
                     } label: {
-                        Label(T("result.next"), systemImage: "camera.viewfinder")
+                        Label(T("result.next"), systemImage: "viewfinder")
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(.kwFilled)
                 }
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background {
+            VStack(spacing: 0) {
+                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
+                KWStyle.bg
+            }
+            .ignoresSafeArea(edges: .bottom)
+        }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: saved != nil)
     }
 

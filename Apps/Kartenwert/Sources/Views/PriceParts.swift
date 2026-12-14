@@ -6,8 +6,8 @@ import PhotoCore
 /// Preis einer Karte mit sichtbarer Herkunft (Gutachten Kartenwert 1, Nr. 1, 2 und 6; Messlatte Nr. 37 und 38):
 /// Marktpreis mit Quelle, Stand und Beleg; eigene Angabe mit Datum; Schätzung nur als Spanne mit „etwa“;
 /// wertvolle Karte ohne Beleg ohne Zahl, dafür verkaufte Artikel; unsichere Erkennung bleibt offen.
+/// Grundstil „Grading-Etikett“: Wert-Etikett mit Spanne in Titelschrift, Wertband und antippbarer Quelle/Abrufzeit.
 struct PriceBlock: View {
-    @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
     let basis: Valuation.PriceBasis
     let analysis: CardAnalysis
@@ -15,76 +15,115 @@ struct PriceBlock: View {
     var isLoading = false
     var supportsLive = false
     var onRefresh: (() -> Void)?
+    /// Zustand in drei Zellen (Ecken, Kanten, Fläche) unten im Etikett.
+    var showsConditionCells = false
+
+    @State private var showSourceInfo = false
 
     private var currency: String { analysis.price.normalized.currency }
 
     var body: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     BasisLabel(basis: basis)
-                    Spacer(minLength: 0)
                     if isLoading {
                         ProgressView()
                     } else if supportsLive, basis != .open, let onRefresh {
                         Button(action: onRefresh) {
-                            Image(systemName: "arrow.clockwise").font(.subheadline.weight(.bold))
+                            Image(systemName: "arrow.clockwise").font(.subheadline.weight(.bold)).foregroundStyle(KWStyle.fg)
                         }
                         .accessibilityLabel(T("live.refresh"))
                     }
                 }
-                switch basis {
-                case .market(let unit, let quote):
-                    bigValue(valueText(unit, currency: currency))
-                    if quantity > 1 { totalLine(unit) }
-                    Text(T("price.market.detail", Money.format(quote.trend, currency: quote.currency, cents: quote.trend < 10), analysis.condition.short))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    SourceNote(.verified, source: quote.source, asOf: quote.fetchedAt)
-                    if let link = quote.link {
-                        Link(destination: link) {
-                            Label(T("live.proof", quote.source), systemImage: "arrow.up.right.square")
-                        }
-                        .font(theme.font(.subheadline, weight: .semibold))
+                content
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if showsConditionCells {
+                ConditionCells(condition: analysis.condition)
+            }
+        }
+        .kwCard()
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch basis {
+        case .market(let unit, let quote):
+            bigValue(valueText(unit, currency: currency))
+            ValueBand(low: unit, high: unit, currency: currency)
+            if quantity > 1 { totalLine(unit) }
+            Text(T("price.market.detail", Money.format(quote.trend, currency: quote.currency, cents: quote.trend < 10), analysis.condition.short))
+                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            // Quelle und Abrufzeit antippbar (abstimmung.md Nr. 6): öffnet den Beleg.
+            if let link = quote.link {
+                Link(destination: link) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        SourceNote(.verified, source: quote.source, asOf: quote.fetchedAt)
+                        Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(KWStyle.ac2)
                     }
-                    if let caveat = Valuation.liveCaveat(for: analysis.card) {
-                        Label(caveat, systemImage: "info.circle")
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                case .own(let unit, let date):
-                    bigValue(valueText(unit, currency: currency))
-                    if quantity > 1 { totalLine(unit) }
-                    Text(T("price.own.detail", date.formatted(date: .abbreviated, time: .omitted)))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                case .estimate(let low, let high):
-                    bigValue(T("approx.range", Valuation.rangeText(low, high, currency: currency)))
-                    Text(supportsLive ? T("price.estimate.noMarket") : T("price.estimate.detail"))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityLabel(T("live.proof", quote.source))
+            } else {
+                SourceNote(.verified, source: quote.source, asOf: quote.fetchedAt)
+            }
+            if let caveat = Valuation.liveCaveat(for: analysis.card) {
+                Label(caveat, systemImage: "info.circle")
+                    .font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        case .own(let unit, let date):
+            bigValue(valueText(unit, currency: currency))
+            ValueBand(low: unit, high: unit, currency: currency)
+            if quantity > 1 { totalLine(unit) }
+            Text(T("price.own.detail", date.formatted(date: .abbreviated, time: .omitted)))
+                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+        case .estimate(let low, let high):
+            bigValue(T("approx.range", Valuation.rangeText(low, high, currency: currency)))
+            ValueBand(low: low, high: high, currency: currency)
+            Text(supportsLive ? T("price.estimate.noMarket") : T("price.estimate.detail"))
+                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            // Quelle antippbar: erklärt, woher die Schätzung kommt.
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { showSourceInfo.toggle() }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     SourceNote(.estimated)
-                case .unverified:
-                    Text(T("price.unverified.title"))
-                        .font(theme.heading(.title2))
-                    Text(unverifiedText)
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let url = Valuation.soldItemsURL(analysis) {
-                        Button {
-                            openURL(url)
-                        } label: {
-                            Label(T("price.sold"), systemImage: "checkmark.seal")
-                        }
-                        .buttonStyle(.secondary)
-                    }
-                case .open:
-                    Text(T("price.open.title"))
-                        .font(theme.heading(.title2))
-                    Text(T("price.open.detail"))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: showSourceInfo ? "chevron.up" : "info.circle").font(.caption).foregroundStyle(KWStyle.ac2)
                 }
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("price.source.more"))
+            if showSourceInfo {
+                Text(T("price.source.estimateInfo"))
+                    .font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        case .unverified:
+            Text(T("price.unverified.title"))
+                .font(KWStyle.head(26, relativeTo: .title2))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(unverifiedText)
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if let url = Valuation.soldItemsURL(analysis) {
+                Button {
+                    openURL(url)
+                } label: {
+                    Label(T("price.sold"), systemImage: "checkmark.seal")
+                }
+                .buttonStyle(.kwOutline)
+            }
+        case .open:
+            Text(T("price.open.title"))
+                .font(KWStyle.head(26, relativeTo: .title2))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("price.open.detail"))
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -96,8 +135,8 @@ struct PriceBlock: View {
 
     private func bigValue(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
-            .foregroundStyle(theme.gradient)
+            .font(KWStyle.head(42, relativeTo: .largeTitle))
+            .foregroundStyle(KWStyle.fg)
             .monospacedDigit()
             .minimumScaleFactor(0.5)
             .lineLimit(1)
@@ -105,28 +144,64 @@ struct PriceBlock: View {
 
     private func totalLine(_ unit: Double) -> some View {
         Text(T("detail.total.line", quantity, valueText(unit * Double(quantity), currency: currency)))
-            .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+            .font(KWStyle.body(14, weight: .bold, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
     }
 }
 
-/// Kleine Plakette mit der Herkunft des Preises.
+/// Zustand in drei Zellen unter dem Wert: „Ecken: gut“, „Kanten: gut“, „Fläche: leichte Spuren“ (nach Foto).
+struct ConditionCells: View {
+    let condition: CardCondition
+
+    var body: some View {
+        let cells: [(String, Int)] = [(T("cond.corners"), condition.corners), (T("cond.edges"), condition.edges), (T("cond.surface.short"), condition.surface)]
+        VStack(spacing: 0) {
+            Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
+            HStack(spacing: 0) {
+                ForEach(cells.indices, id: \.self) { index in
+                    Text(T("cond.cell", cells[index].0, Self.word(cells[index].1)))
+                        .font(KWStyle.body(13, relativeTo: .footnote))
+                        .foregroundStyle(KWStyle.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if index < cells.count - 1 {
+                        Rectangle().fill(KWStyle.line).frame(width: KWStyle.hairline)
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Teilnote 1…10 als Wort.
+    static func word(_ value: Int) -> String {
+        switch value {
+        case 9...: return T("cond.word.1")
+        case 7...8: return T("cond.word.2")
+        case 5...6: return T("cond.word.3")
+        default: return T("cond.word.4")
+        }
+    }
+}
+
+/// Herkunft des Preises als Etikett-Kleinschrift.
 struct BasisLabel: View {
-    @Environment(\.theme) private var theme
     let basis: Valuation.PriceBasis
 
     var body: some View {
-        Label(basis.kindTitle, systemImage: symbol)
-            .font(theme.font(.caption, weight: .bold))
-            .foregroundStyle(tint)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(tint.opacity(0.12), in: Capsule())
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: symbol).font(.caption.weight(.bold)).foregroundStyle(tint)
+            KWLabelHead(text: basis.isEstimate ? T("price.head.estimate", basis.kindTitle) : basis.kindTitle)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var symbol: String {
         switch basis {
-        case .market: return "checkmark.seal.fill"
-        case .own: return "person.fill.checkmark"
-        case .estimate: return "sparkles"
+        case .market: return "checkmark.seal"
+        case .own: return "person.crop.circle.badge.checkmark"
+        case .estimate: return "camera.viewfinder"
         case .unverified: return "exclamationmark.magnifyingglass"
         case .open: return "questionmark.circle"
         }
@@ -134,24 +209,31 @@ struct BasisLabel: View {
 
     private var tint: Color {
         switch basis {
-        case .market, .own: return theme.accent
-        case .estimate: return .secondary
-        case .unverified, .open: return .orange
+        case .market, .own: return KWStyle.fg
+        case .estimate: return KWStyle.mute
+        case .unverified, .open: return KWStyle.warn
         }
     }
 }
 
 /// Kurzer Preis in Listen und Ordner-Fächern: belegt fett, geschätzt mit „etwa“, sonst ein Hinweis statt Zahl.
 struct PriceTag: View {
-    @Environment(\.theme) private var theme
     let basis: Valuation.PriceBasis
     let currency: String
     var quantity = 1
     var font: Font.TextStyle = .caption
 
+    private var size: CGFloat {
+        switch font {
+        case .largeTitle, .title, .title2, .title3: return 20
+        case .headline, .body, .callout, .subheadline: return 15
+        default: return 12
+        }
+    }
+
     var body: some View {
         Text(text)
-            .font(theme.font(font, weight: basis.isProven ? .heavy : .semibold))
+            .font(basis.isProven ? KWStyle.headBold(size + 2, relativeTo: font) : KWStyle.body(size, weight: .medium, relativeTo: font))
             .monospacedDigit()
             .foregroundStyle(color)
             .lineLimit(1)
@@ -168,67 +250,84 @@ struct PriceTag: View {
 
     private var color: Color {
         switch basis {
-        case .market, .own: return theme.accent
-        case .estimate: return .secondary
-        case .unverified, .open: return .orange
+        case .market, .own: return KWStyle.fg
+        case .estimate: return KWStyle.mute
+        case .unverified, .open: return KWStyle.warn
         }
     }
 }
 
 /// Unsichere Erkennung: erst bestätigen oder eine andere Ausgabe wählen, dann gibt es einen Wert (Gutachten Nr. 6).
 struct IdentityConfirmCard: View {
-    @Environment(\.theme) private var theme
     let analysis: CardAnalysis
     let onConfirm: () -> Void
     /// `nil`: Alternativen werden nicht angeboten.
     var onChoose: ((CardCandidate) -> Void)?
     var onFix: (() -> Void)?
 
-    /// Kernablauf B3 (Entwurf): „Welche Ausgabe ist es?“ mit Zeilen (Sprache + Variante, Set/Nummer, Preisspanne),
-    /// darunter „Keine passt? Selbst eintragen“. Antippen der ersten Zeile bestätigt die Erkennung.
+    /// Kernablauf B3 im Grundstil „Grading-Etikett“: Schrittleiste, „Erkannt“, Frage in Titelschrift mit Strichcode-Kante,
+    /// jede Ausgabe als Etikett mit Sprach-Kürzel und „Erkennst du an:“, breiter Knopf „Diese Ausgabe nehmen“.
+    /// Kein Preis je Zeile, solange die Ausgabe offen ist (Messlatte Nr. 37).
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("choose.title"), systemImage: "questionmark.circle.fill")
-                    .font(theme.font(.headline, weight: .bold))
-                    .foregroundStyle(.orange)
-                Text(T("confirm.body"))
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            StepBar(current: 2)
+            VStack(alignment: .leading, spacing: 2) {
+                KWLabelHead(text: T("choose.recognised"))
+                Text(recognisedLine)
+                    .font(KWStyle.body(17, weight: .bold, relativeTo: .headline))
                     .fixedSize(horizontal: false, vertical: true)
-                EditionRow(title: analysis.card.name, detail: detail(language: analysis.card.language, variant: analysis.card.variant,
-                                                                     set: analysis.card.setName, number: analysis.card.number),
-                           price: mainPrice) {
-                    Haptics.success()
-                    onConfirm()
-                }
-                let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
-                if let onChoose {
-                    ForEach(Array(candidates), id: \.self) { candidate in
-                        EditionRow(title: candidate.name.isEmpty ? analysis.card.name : candidate.name,
-                                   detail: detail(language: "", variant: candidate.variant, set: candidate.setName, number: candidate.number),
-                                   price: nil) {
-                            onChoose(candidate)
-                        }
-                    }
-                }
-                if let onFix {
-                    Button(action: onFix) {
-                        Label(T("choose.none"), systemImage: "pencil").font(theme.font(.subheadline, weight: .semibold))
-                    }
-                    .tint(theme.accent)
-                    .frame(maxWidth: .infinity)
-                }
+                Text(T("confirm.body"))
+                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("choose.question").uppercased(with: AppLang.locale))
+                    .font(KWStyle.head(28, relativeTo: .title))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
+                BarcodeEdge(height: 6)
+            }
+            EditionPicker(options: options, onFix: onFix)
+        }
+        .foregroundStyle(KWStyle.fg)
+    }
+
+    private var recognisedLine: String {
+        [analysis.card.name, [analysis.card.setName, analysis.card.number].filter { !$0.isEmpty }.joined(separator: " ")]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// Ausgaben: Titel = Name, darunter Set · Nummer · Jahr, „Erkennst du an:“ = Varianten-Text (z. B. „1st Edition, Holo“).
+    private var options: [EditionOption] {
+        let card = analysis.card
+        var list = [EditionOption(
+            id: 0,
+            code: KWStyle.languageCode(card.language),
+            title: card.name,
+            detail: detail(set: card.setName, number: card.number, year: card.year),
+            hint: [card.variant, card.rarity].filter { !$0.isEmpty }.joined(separator: " · "),
+            action: onConfirm
+        )]
+        if let onChoose {
+            let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
+            for (offset, candidate) in candidates.enumerated() {
+                list.append(EditionOption(
+                    id: offset + 1,
+                    code: "",
+                    title: candidate.name.isEmpty ? card.name : candidate.name,
+                    detail: detail(set: candidate.setName, number: candidate.number, year: ""),
+                    hint: candidate.variant,
+                    action: { onChoose(candidate) }
+                ))
             }
         }
+        return list
     }
 
-    private func detail(language: String, variant: String, set: String, number: String) -> String {
-        [language, variant, set, number.isEmpty ? "" : "#\(number)"].filter { !$0.isEmpty }.joined(separator: " · ")
+    private func detail(set: String, number: String, year: String) -> String {
+        [set, number, year].filter { !$0.isEmpty }.joined(separator: " · ")
     }
-
-    /// Entwurf B3 zeigt je Zeile eine Preisspanne. Solange die Ausgabe offen ist, steht nach Messlatte Nr. 37 kein Preis
-    /// (er erschiene sonst als sicher); die Spanne kommt nach dem Antippen im Ergebnis.
-    private var mainPrice: String? { nil }
 }
 
 /// Wertverlauf der Sammlung je Monat, nur aus Marktpreisen gleicher Herkunft (Gutachten Nr. 7).
@@ -239,20 +338,14 @@ struct ValueHistoryCard: View {
 
     var body: some View {
         let points = Valuation.history(cards)
-        Card {
+        KWLabel {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("history.title")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
+                KWLabelHead(text: T("history.title"))
                 if points.count >= 2 {
+                    // Grundstil: Wert je Monat als Säule (Wertband) statt Linie und Fläche, kein Verlauf.
                     Chart(points) { point in
-                        AreaMark(x: .value(T("history.month"), point.date, unit: .month), y: .value(T("history.value"), point.value))
-                            .foregroundStyle(theme.accent.opacity(0.15))
-                            .interpolationMethod(.monotone)
-                        LineMark(x: .value(T("history.month"), point.date, unit: .month), y: .value(T("history.value"), point.value))
-                            .foregroundStyle(theme.accent)
-                            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
-                            .interpolationMethod(.monotone)
-                        PointMark(x: .value(T("history.month"), point.date, unit: .month), y: .value(T("history.value"), point.value))
-                            .foregroundStyle(theme.accent)
+                        BarMark(x: .value(T("history.month"), point.date, unit: .month), y: .value(T("history.value"), point.value))
+                            .foregroundStyle(KWStyle.ac)
                     }
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .month)) { _ in
@@ -266,7 +359,7 @@ struct ValueHistoryCard: View {
                         Label(T("history.same", (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change)), since),
                               systemImage: change.change >= 0 ? "arrow.up.right" : "arrow.down.right")
                             .font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(change.change >= 0 ? theme.accent : .orange)
+                            .foregroundStyle(change.change >= 0 ? KWStyle.fg : KWStyle.warn)
                     }
                     Text(T("history.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -335,7 +428,7 @@ struct SingleListingSheet: View {
                             .textSelection(.enabled)
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .cardSurface()
+                            .kwCard()
                     }
                     HandoverBar(text: listing.text, images: images, shareTitle: T("listing.share"))
                     if let sell = Marketplaces.find(platform)?.sellURL {
@@ -350,7 +443,7 @@ struct SingleListingSheet: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .kwScreen()
             .navigationTitle(T("listing.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -391,7 +484,7 @@ struct SingleListingSheet: View {
             }
         }
         .padding(14)
-        .cardSurface()
+        .kwCard()
     }
 }
 
@@ -411,18 +504,17 @@ struct MarketLinks: View {
                         HStack(spacing: 12) {
                             Image(systemName: market.systemImage)
                                 .font(.subheadline.weight(.bold))
-                                .foregroundStyle(market.tint)
+                                .foregroundStyle(KWStyle.fg)
                                 .frame(width: 30, height: 30)
-                                .background(market.tint.opacity(0.12), in: Circle())
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
                                     Text(market.name).font(theme.font(.subheadline, weight: .semibold))
                                     if id == analysis.bestMarket {
                                         Text(T("market.recommended"))
                                             .font(theme.font(.caption2, weight: .bold))
-                                            .foregroundStyle(theme.onAccent)
+                                            .foregroundStyle(KWStyle.onAc)
                                             .padding(.horizontal, 6).padding(.vertical, 2)
-                                            .background(theme.accent, in: Capsule())
+                                            .background(KWStyle.ac, in: RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
                                     }
                                 }
                                 Text(T(id == "ebay" ? "market.link.sold" : "market.link.search"))
@@ -432,7 +524,7 @@ struct MarketLinks: View {
                             Image(systemName: "arrow.up.right.square").foregroundStyle(.secondary)
                         }
                         .padding(12)
-                        .cardSurface()
+                        .kwCard()
                     }
                     .buttonStyle(.plain)
                 }
@@ -470,12 +562,12 @@ struct BundleListingSheet: View {
                         .textSelection(.enabled)
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .cardSurface()
+                        .kwCard()
                     HandoverBar(text: text, images: images, shareTitle: T("listing.share"))
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .kwScreen()
             .navigationTitle(T("bundle.share"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -5,17 +5,22 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "cards"
 
+    /// Grundstil „Grading-Etikett“ (abgestimmt 14.12.2026). Stilwechsel = nur `Style.swift` (`KWStyle`) und dieses `theme` tauschen;
+    /// die anderen Entwürfe liegen in `entwuerfe/` (`kartenwert-entwuerfe.json`, `theme-empfehlung.md`). Der Kern kennt nur
+    /// `fontDesign`; die eigenen Schriften (Encode Sans) nutzen die eigenen Bildschirme über `KWStyle`.
     static let theme = Theme(
-        accent: Color(hex: 0x0E8A7D),
-        accentSecondary: Color(hex: 0x2D6BE0),
-        onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 20,
-        scanSymbol: "camera.viewfinder",
-        surface: .elevated,
-        buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .tinted,
+        accent: KWStyle.ac,
+        accentSecondary: KWStyle.ac2,
+        onAccent: KWStyle.onAc,
+        fontDesign: .default,
+        cornerRadius: KWStyle.radius,
+        scanSymbol: "viewfinder",
+        surface: .outlined,
+        buttonShape: .block,
+        buttonFill: .solid,
+        // Kern-Bildschirme (Bezahlseite, Fragebogen, Profil-Liste) auf Grau; die eigenen Bildschirme legen das Acrylgrau
+        // `KWStyle.bg` selbst darunter (`.kwScreen()`).
+        backdrop: .grouped,
         headingWeight: .heavy,
         layout: LayoutVariants(
             // Menüleiste A1 (Entwurf): Start · Sammlung · [Kamera, erhöht] · Wert · Profil, Wörter unter allen Zeichen.
@@ -27,12 +32,14 @@ enum AppRecipe {
             paywall: .spotlight,
             discovery: .beam,
             captureFrame: .portrait,
-            roadmap: .cards
+            roadmap: .cards,
+            // Abo-Block des Kerns als schlichte Zeilen; der Beleg darüber kommt aus `SubscriptionReceipt`.
+            profile: .list
         )
     )
 
-    /// Goldton für besondere Karten (Top-Karten, Grading lohnt sich).
-    static let gold = Color(hex: 0xE3A82B)
+    /// Goldton für besondere Karten (Top-Karten, Grading lohnt sich) = Urteilsfarbe „Wertvoll“.
+    static let gold = KWStyle.v1
 
     static let config = AppConfig(
         id: appID,

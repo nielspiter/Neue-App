@@ -2,13 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite (Entwurf Startseite A1, Stimmung aus Gesamtbild A2): Petrol-Kopf mit Sammlungswert, darüber eine weiße Karte
-/// mit Umschalter Karte · Münze, großem Kamera-Kreis, „Bestimmen“ und „Zustand schätzen“; darunter der Sammlungs-Kurzblick.
+/// Startseite im Grundstil „Grading-Etikett“ (Platz 1, `entwuerfe/bilder/1-empfehlung.jpg`): Titel mit Umschalter Karte · Münze,
+/// Wert-Etikett mit Wertband und Strichcode-Kante (ersetzt Kopf und Kurzblick), breites Sucher-Feld „Bestimmen“, daneben
+/// „Zustand schätzen“ mit ehrlichem Gratis-Zähler, darunter „Zuletzt bestimmt“ mit Urteil-Stempel.
 struct StartView: View {
-    @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
-    @Query private var cards: [CollectedCard]
-    @Query private var coins: [CollectedCoin]
+    @Query(sort: \CollectedCard.createdAt, order: .reverse) private var cards: [CollectedCard]
+    @Query(sort: \CollectedCoin.createdAt, order: .reverse) private var coins: [CollectedCoin]
     @AppStorage(ItemKind.storageKey) private var kindRaw = ItemKind.card.rawValue
 
     /// Öffnet die Kamera; `focusCondition`: Ablauf „Zustand schätzen“.
@@ -29,123 +29,214 @@ struct StartView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 0) {
-                    header
-                    actionCard
-                        .padding(.horizontal, 16)
-                        .offset(y: -36)
-                        .padding(.bottom, -36)
-                    VStack(spacing: 14) {
-                        collectionGlance
-                        freeLine
+                VStack(alignment: .leading, spacing: 14) {
+                    topBar
+                    valueLabel
+                    ViewfinderField(
+                        title: T("start.identify"),
+                        lines: kind.wrappedValue == .card
+                            ? [T("start.finder.card"), T("start.finder.sub.card")]
+                            : [T("start.finder.coin"), T("start.finder.sub.coin")],
+                        isCoin: kind.wrappedValue == .coin
+                    ) {
+                        onScan(kind.wrappedValue, false)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
+                    conditionRow
+                    recent
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
+            .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    /// Petrol-Kopf mit dem Sammlungswert (Spanne, ehrlich nach Messlatte Nr. 38).
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("start.title")).font(theme.heading(.largeTitle)).foregroundStyle(.white)
-            if pieces > 0 {
-                Text(T("start.value")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
-                Text(Valuation.coarseRangeText(totalLow, totalHigh))
-                    .font(theme.heading(.title)).monospacedDigit().foregroundStyle(.white)
-            } else {
-                Text(T("start.empty")).font(theme.font(.subheadline)).foregroundStyle(.white.opacity(0.9))
+    /// Titel links, Umschalter Karte · Münze rechts (eckig).
+    private var topBar: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                KWPageTitle(text: T("start.title"))
+                Spacer(minLength: 8)
+                KindToggle(kind: kind)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                KWPageTitle(text: T("start.title"))
+                KindToggle(kind: kind)
+            }
+        }
+    }
+
+    /// Wert-Etikett: Sammlung · Stücke · Ordner, Spanne in Titelschrift, Wertband (Messlatte Nr. 38: immer Spanne). Antippen öffnet die Sammlung.
+    private var valueLabel: some View {
+        Button(action: onOpenCollection) {
+            KWLabel(barcode: true) {
+                VStack(alignment: .leading, spacing: 8) {
+                    KWLabelHead(text: T("start.label.head", pieces, folders), trailing: String(format: "NR %04ld", pieces))
+                    if pieces > 0 {
+                        Text(Valuation.coarseRangeText(totalLow, totalHigh))
+                            .font(KWStyle.head(40, relativeTo: .largeTitle))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                        ValueBand(low: totalLow, high: totalHigh)
+                    } else {
+                        Text(T("start.empty"))
+                            .font(KWStyle.body(15, relativeTo: .subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .foregroundStyle(KWStyle.fg)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("start.glance.a11y", pieces, folders))
+        .accessibilityValue(pieces > 0 ? Valuation.coarseRangeText(totalLow, totalHigh) : "")
+    }
+
+    /// „Zustand schätzen“ als Rahmen-Knopf, daneben der ehrliche Gratis-Zähler (Kern zählt insgesamt, nicht je Tag).
+    private var conditionRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 14) {
+                conditionButton.frame(maxWidth: 190)
+                freeCounter
+                Spacer(minLength: 0)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                conditionButton
+                freeCounter
+            }
+        }
+    }
+
+    private var conditionButton: some View {
+        Button { onScan(kind.wrappedValue, true) } label: {
+            Label(T("start.condition"), systemImage: "viewfinder")
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.kwOutline)
+    }
+
+    @ViewBuilder
+    private var freeCounter: some View {
+        if !core.purchases.hasAccess {
+            let left = core.gate.freeScansLeft
+            let total = core.gate.freeScans
+            VStack(alignment: .leading, spacing: 4) {
+                if total > 0 {
+                    HStack(spacing: 3) {
+                        ForEach(0..<min(total, 10), id: \.self) { index in
+                            Rectangle()
+                                .fill(index < left ? KWStyle.ac : KWStyle.card)
+                                .overlay { Rectangle().strokeBorder(index < left ? KWStyle.ac : KWStyle.line, lineWidth: KWStyle.hairline) }
+                                .frame(width: 11, height: 11)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+                Text(left > 0 ? T("start.free", left, total) : T("start.free.none"))
+                    .font(KWStyle.body(13, weight: .medium, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.top, 64)
-        .padding(.bottom, 56)
-        .background(
-            LinearGradient(colors: [theme.accent, theme.accent.opacity(0.82)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
-        )
-        .accessibilityElement(children: .combine)
     }
 
-    private var actionCard: some View {
-        VStack(spacing: 16) {
-            KindToggle(kind: kind)
-            Button {
-                Haptics.tap()
-                onScan(kind.wrappedValue, false)
-            } label: {
-                VStack(spacing: 8) {
-                    Image(systemName: theme.scanSymbol)
-                        .font(.system(size: 40, weight: .bold))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 112, height: 112)
-                        .background(theme.actionFill, in: Circle())
-                        .shadow(color: theme.accent.opacity(0.4), radius: 14, y: 6)
-                    Text(kind.wrappedValue == .card ? T("start.hint.card") : T("start.hint.coin"))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
+    // MARK: Zuletzt bestimmt
+
+    private struct RecentItem: Identifiable {
+        let id: String
+        let date: Date
+        let title: String
+        let detail: String
+        let price: String
+        let tier: Valuation.Tier?
+        let card: CollectedCard?
+    }
+
+    private var recentItems: [RecentItem] {
+        let cardItems: [RecentItem] = cards.prefix(3).map { card in
+            let basis = Valuation.basis(of: card)
+            let tier: Valuation.Tier? = basis.countsInSum ? card.analysis.flatMap { Valuation.tier(of: basis, analysis: $0) } : nil
+            let price: String
+            switch basis {
+            case .unverified: price = T("tag.unverified")
+            case .open: price = T("tag.open")
+            default: price = Valuation.priceText(basis, currency: Valuation.currency(of: card))
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("start.identify"))
-            HStack(spacing: 10) {
-                Button { onScan(kind.wrappedValue, false) } label: {
-                    Label(T("start.identify"), systemImage: "sparkle.magnifyingglass")
-                }
-                .buttonStyle(.primary)
-                Button { onScan(kind.wrappedValue, true) } label: {
-                    Label(T("start.condition"), systemImage: "checkmark.seal")
-                }
-                .buttonStyle(.secondary)
+            let language = card.analysis?.card.language ?? ""
+            let detail = [card.setName, card.number, language].filter { !$0.isEmpty }.joined(separator: " · ")
+            return RecentItem(id: "card-\(card.id.uuidString)", date: card.createdAt, title: card.name, detail: detail,
+                              price: price, tier: tier, card: card)
+        }
+        let coinItems: [RecentItem] = coins.prefix(3).map { coin in
+            let analysis = coin.analysis
+            var tier: Valuation.Tier?
+            var price = T("basis.open")
+            if coin.identityConfirmed, let analysis {
+                let estimate = analysis.price.normalized
+                tier = CoinValuation.tier(of: analysis)
+                price = Valuation.coarseRangeText(estimate.low, estimate.high, currency: estimate.currency)
             }
+            let detail = analysis?.coin.issueLine ?? coin.country
+            return RecentItem(id: "coin-\(coin.id.uuidString)", date: coin.createdAt, title: coin.name, detail: detail,
+                              price: price, tier: tier, card: nil)
         }
-        .padding(18)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous))
-        .shadow(color: .black.opacity(0.12), radius: 16, y: 8)
+        return Array((cardItems + coinItems).sorted { $0.date > $1.date }.prefix(3))
     }
 
-    /// Sammlungs-Kurzblick: Wert, Stücke, Ordner; antippen öffnet die Sammlung.
-    private var collectionGlance: some View {
-        Button(action: onOpenCollection) {
-            HStack(spacing: 0) {
-                glanceCell(value: pieces > 0 ? Valuation.coarseRangeText(totalLow, totalHigh) : "–", label: T("start.glance.value"))
-                Divider().frame(height: 36)
-                glanceCell(value: "\(pieces)", label: T("start.glance.pieces"))
-                Divider().frame(height: 36)
-                glanceCell(value: "\(folders)", label: T("start.glance.folders"))
-                Image(systemName: "chevron.right").foregroundStyle(.secondary).padding(.trailing, 4)
-            }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 8)
-            .cardSurface()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("start.glance.a11y", pieces, folders))
-    }
-
-    private func glanceCell(value: String, label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(theme.heading(.headline)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(theme.font(.caption)).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    /// Ehrlicher Gratis-Zähler (Kern zählt Gratis-Auswertungen insgesamt, nicht je Tag).
     @ViewBuilder
-    private var freeLine: some View {
-        if !core.purchases.hasAccess {
-            let left = core.gate.freeScansLeft
-            Label(left > 0 ? T("start.free", left, core.gate.freeScans) : T("start.free.none"), systemImage: "gift")
-                .font(theme.font(.footnote, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
+    private var recent: some View {
+        let items = recentItems
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                KWSectionTitle(T("start.recent"))
+                    .padding(.top, 6)
+                ForEach(items) { item in
+                    NavigationLink {
+                        if let card = item.card {
+                            CardDetailView(card: card)
+                        } else {
+                            CoinListView()
+                        }
+                    } label: {
+                        recentRow(item)
+                    }
+                    .buttonStyle(.plain)
+                    Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
+                }
+            }
         }
+    }
+
+    private func recentRow(_ item: RecentItem) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title)
+                    .font(KWStyle.body(16, weight: .bold, relativeTo: .headline))
+                    .lineLimit(2)
+                if !item.detail.isEmpty {
+                    Text(item.detail)
+                        .font(KWStyle.body(13, relativeTo: .footnote))
+                        .foregroundStyle(KWStyle.mute)
+                        .lineLimit(2)
+                }
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 5) {
+                Text(item.price)
+                    .font(KWStyle.headBold(19, relativeTo: .headline))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if let tier = item.tier { VerdictChip(tier: tier) }
+            }
+        }
+        .foregroundStyle(KWStyle.fg)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

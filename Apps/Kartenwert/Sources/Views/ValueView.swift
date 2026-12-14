@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import StoreKit
 import PhotoCore
 
 /// Wert der Sammlung: Gesamtwert, Gewinn gegenüber dem Kaufpreis, Wert je Karten-Art, Top-Karten,
@@ -27,15 +28,15 @@ struct ValueView: View {
                         topCards
                         if summary.forTradeCount > 0 { tradeList }
                     }
-                    SectionHeader(T("value.roadmap"))
+                    KWSectionTitle(T("value.roadmap"))
                     RoadmapView(steps: roadmapSteps)
-                    SectionHeader(T("value.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
+                    KWSectionTitle(T("value.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
+                    KWLabel { BadgeGrid(store: badges) }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 100)
             }
-            .screenBackground()
+            .kwScreen()
             .navigationTitle(T("tab.value"))
         }
     }
@@ -65,9 +66,9 @@ struct ValueView: View {
     private var byGame: some View {
         let groups = Valuation.valueByGame(cards)
         let total = max(summary.high, 0.01)
-        return Card {
+        return KWLabel {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("value.byGame")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
+                KWLabelHead(text: T("value.byGame"))
                 // Gestapelter Balken
                 GeometryReader { proxy in
                     HStack(spacing: 2) {
@@ -77,13 +78,13 @@ struct ValueView: View {
                                 .frame(width: max(proxy.size.width * group.high / total - 2, 2))
                         }
                     }
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
                 }
                 .frame(height: 14)
                 .accessibilityHidden(true)
                 ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
                     HStack(spacing: 10) {
-                        Circle().fill(color(index)).frame(width: 10, height: 10)
+                        Rectangle().fill(color(index)).frame(width: 10, height: 10)
                         Text(group.game.title).font(theme.font(.subheadline, weight: .semibold))
                         Text(T("value.count", group.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
                         Spacer()
@@ -96,18 +97,19 @@ struct ValueView: View {
     }
 
     private func color(_ index: Int) -> Color {
-        [theme.accent, theme.accentSecondary, AppRecipe.gold, .pink, .purple, .orange, .gray][index % 7]
+        // Feste, in Graustufen unterscheidbare Reihenfolge: Rot, Blau, Gold, Schwarz, Grau, dann blass.
+        [KWStyle.ac, KWStyle.ac2, KWStyle.v1, KWStyle.fg, KWStyle.v3, KWStyle.empty, KWStyle.mute][index % 7]
     }
 
     private var topCards: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("value.top"))
+            KWSectionTitle(T("value.top"))
             ForEach(Array(Valuation.topCards(cards).enumerated()), id: \.element.id) { index, card in
                 NavigationLink { CardDetailView(card: card) } label: {
                     HStack(spacing: 12) {
                         Text("\(index + 1)")
-                            .font(.system(size: 20, weight: .heavy, design: theme.fontDesign))
-                            .foregroundStyle(index == 0 ? AppRecipe.gold : .secondary)
+                            .font(KWStyle.head(22, relativeTo: .title3))
+                            .foregroundStyle(index == 0 ? KWStyle.fg : KWStyle.mute)
                             .frame(width: 24)
                         CardThumb(data: card.photo, game: card.gameKind, name: card.name, width: 36)
                         VStack(alignment: .leading, spacing: 2) {
@@ -118,7 +120,7 @@ struct ValueView: View {
                         PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card), font: .subheadline)
                     }
                     .padding(12)
-                    .cardSurface()
+                    .kwCard()
                 }
                 .buttonStyle(.plain)
             }
@@ -126,9 +128,9 @@ struct ValueView: View {
     }
 
     private var tradeList: some View {
-        Card {
+        KWLabel {
             HStack(spacing: 14) {
-                Image(systemName: "arrow.left.arrow.right.circle.fill").font(.title).foregroundStyle(theme.accent)
+                Image(systemName: "arrow.left.arrow.right").font(.title2).foregroundStyle(KWStyle.fg)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(T("value.trade.title", summary.forTradeCount)).font(theme.font(.headline, weight: .bold))
                     Text(T("value.trade.body", Valuation.sumText(low: summary.forTradeLow, high: summary.forTradeHigh))).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -164,8 +166,14 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            // Profil A3 (Entwurf): Abo-Karte oben (Plan, nächste Abbuchung, Kündigen), dann die Einstellungen der App.
-            CoreSettingsView(layout: CoreSettingsLayout(order: [.subscription, .app, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
+            // Profil im Grundstil (Bild 6-empfehlung): Abo als Beleg mit Abreißkante oben, dann die Einstellungen der App.
+            // Der Abo-Block des Kerns (Käufe wiederherstellen, Abo verwalten) folgt danach; er ist nicht abwählbar.
+            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
+                Section {
+                    SubscriptionReceipt()
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                        .listRowBackground(Color.clear)
+                }
                 Section {
                     Stepper(value: $gradingCost, in: 10...200, step: 5) {
                         HStack {
@@ -212,5 +220,148 @@ struct ProfileScreen: View {
         try? context.save()
         badges.reset()
         gradingCost = Valuation.gradingCost
+    }
+}
+
+/// Abo als Beleg (Grundstil „Grading-Etikett“, Bild 6-empfehlung): Plan und Preis groß, gestrichelte Linie, nächste Abbuchung,
+/// „Gratis-Woche endet“ nur im Probezeitraum (abstimmung.md Nr. 4), „Kündigen“ als sichtbarer Text-Knopf, Abreißkante unten.
+/// Angaben kommen direkt von StoreKit (Transaktion des Abos); der Kern bleibt unverändert.
+struct SubscriptionReceipt: View {
+    @Environment(CoreServices.self) private var core
+    @State private var info: ReceiptInfo?
+    @State private var showManage = false
+
+    struct ReceiptInfo: Equatable {
+        var productID: String
+        /// Ende des laufenden Zeitraums (= nächste Abbuchung bzw. Ende der Gratis-Woche).
+        var periodEnd: Date?
+        var isTrial: Bool
+        var willRenew: Bool
+    }
+
+    private var isYearly: Bool { info?.productID == core.purchases.config.yearlyID }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                KWLabelHead(text: T("receipt.head"))
+                Text(T("receipt.noWeekly"))
+                    .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
+                    .foregroundStyle(KWStyle.fg)
+            }
+            if core.purchases.isPremium {
+                premiumBody
+            } else {
+                freeBody
+            }
+        }
+        .foregroundStyle(KWStyle.fg)
+        .padding(16)
+        .padding(.bottom, 10)
+        .background { ReceiptShape().fill(KWStyle.card) }
+        .overlay { ReceiptShape().stroke(KWStyle.line, lineWidth: KWStyle.border) }
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .task(id: core.purchases.isPremium) { await load() }
+    }
+
+    private var planTitle: String {
+        guard info != nil else { return T("receipt.premium") }
+        return isYearly ? T("receipt.yearly") : T("receipt.monthly")
+    }
+
+    @ViewBuilder
+    private var premiumBody: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(planTitle.uppercased(with: AppLang.locale))
+                .font(KWStyle.head(28, relativeTo: .title))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 8)
+            if info != nil, let price = (isYearly ? core.purchases.yearly : core.purchases.monthly)?.displayPrice {
+                Text(price).font(KWStyle.head(26, relativeTo: .title2)).monospacedDigit()
+            }
+        }
+        KWDashedLine()
+        if let info, let end = info.periodEnd {
+            if info.isTrial {
+                row(T("receipt.trialEnds"), end)
+            }
+            row(info.willRenew ? T("receipt.next") : T("receipt.ends"), end)
+        }
+        if info != nil, core.purchases.config.monthlyID != nil {
+            // Planwechsel und Kündigen laufen über Apples Abo-Verwaltung.
+            Button(isYearly ? T("receipt.toMonthly") : T("receipt.toYearly")) { showManage = true }
+                .buttonStyle(.kwOutline)
+        }
+        // Kündigen: sichtbar, aber nicht gleich gewichtet (abstimmung.md Nr. 4); öffnet Apples Abo-Verwaltung.
+        Button(T("receipt.cancel")) { showManage = true }
+            .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+            .underline()
+            .foregroundStyle(KWStyle.fg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var freeBody: some View {
+        Text(T("receipt.free").uppercased(with: AppLang.locale))
+            .font(KWStyle.head(28, relativeTo: .title))
+        KWDashedLine()
+        if core.gate.freeScans > 0 {
+            HStack {
+                Text(T("receipt.freeLeft"))
+                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                Spacer()
+                Text(T("receipt.freeLeft.value", core.gate.freeScansLeft, core.gate.freeScans))
+                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                    .monospacedDigit()
+            }
+        }
+        Button(T("receipt.getPremium")) { core.isPaywallPresented = true }
+            .buttonStyle(.kwFilled)
+    }
+
+    private func row(_ title: String, _ date: Date) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(KWStyle.body(15, relativeTo: .subheadline))
+            Spacer(minLength: 8)
+            Text(date.formatted(date: .numeric, time: .omitted))
+                .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Liest das laufende Abo aus StoreKit: Produkt, Ende des Zeitraums, Probezeitraum ja/nein, verlängert sich ja/nein.
+    @MainActor
+    private func load() async {
+        var found: ReceiptInfo?
+        let subscriptionIDs = [core.purchases.config.yearlyID, core.purchases.config.monthlyID].compactMap { $0 }
+        for await result in StoreKit.Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result, transaction.revocationDate == nil,
+                  subscriptionIDs.contains(transaction.productID) else { continue }
+            found = ReceiptInfo(
+                productID: transaction.productID,
+                periodEnd: transaction.expirationDate,
+                isTrial: Self.isTrial(transaction),
+                willRenew: true
+            )
+        }
+        if var current = found,
+           let product = core.purchases.products.first(where: { $0.id == current.productID }),
+           let statuses = try? await product.subscription?.status {
+            for status in statuses {
+                if case .verified(let renewal) = status.renewalInfo, renewal.currentProductID == current.productID {
+                    current.willRenew = renewal.willAutoRenew
+                }
+            }
+            found = current
+        }
+        info = found
+    }
+
+    /// Probezeitraum: die laufende Transaktion ist das Einführungsangebot (bei Kartenwert nur die Gratis-Woche).
+    private static func isTrial(_ transaction: StoreKit.Transaction) -> Bool {
+        transaction.offerType == .introductory
     }
 }

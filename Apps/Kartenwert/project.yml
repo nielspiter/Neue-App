@@ -36,6 +36,14 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Grundstil „Grading-Etikett“: Encode Sans / Encode Sans Condensed (SIL OFL 1.1, Resources/Fonts/OFL.txt).
+        # Die Dateien liegen unter Resources (Quellordner des Ziels) und kommen dadurch als Ressourcen ins Bundle.
+        UIAppFonts:
+          - EncodeSans-Regular.ttf
+          - EncodeSans-Medium.ttf
+          - EncodeSans-Bold.ttf
+          - EncodeSansCondensed-Bold.ttf
+          - EncodeSansCondensed-ExtraBold.ttf
         NSCameraUsageDescription: "Kartenwert fotografiert deine Sammelkarte, um sie zu erkennen und Zustand und Wert zu schätzen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

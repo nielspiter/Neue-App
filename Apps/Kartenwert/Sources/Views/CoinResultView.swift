@@ -28,7 +28,7 @@ struct CoinResultView: View {
             Group {
                 if analysis.isUsable { content } else { notRecognised }
             }
-            .screenBackground()
+            .kwScreen()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved != nil) }
@@ -63,185 +63,233 @@ struct CoinResultView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 14) {
+                // Münz-Fassung des Ergebnisses im Grundstil: Stempel → Etikett (Land/Jahr/Zeichen) → Wert-Etikett mit Wertband.
                 if isConfirmed {
                     let tier = CoinValuation.tier(of: analysis)
                     VerdictBand(tier: tier, sentence: T("coin.tier.\(tier.rawValue).tip"), presumed: true)
                 }
                 header
                 if !isConfirmed { editionChoice }
-                RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction))
                 if isConfirmed { valueCard }
                 conditionCard
                 if !analysis.coin.metalLine.isEmpty { metalCard }
                 if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
-                if isConfirmed { SoldItemsButton(url: CoinValuation.soldItemsURL(analysis)) }
                 VStack(alignment: .leading, spacing: 8) {
                     if !analysis.note.isEmpty {
-                        Label(analysis.note, systemImage: "info.circle").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Label(analysis.note, systemImage: "info.circle")
+                            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                     }
                     if isDemo { DemoPill() }
-                    Text(T("coin.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    if isConfirmed && soldURL != nil {
+                        Text(T("sold.footnote")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
+                    }
+                    Text(T("coin.disclaimer")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { actionBar }
     }
 
+    private var soldURL: URL? { CoinValuation.soldItemsURL(analysis) }
+
+    /// Etikett: Münzbild rund links, Name in Titelschrift, Land · Jahr · Prägezeichen, Nominal/Serie, Seltenheit als fünf Felder.
     private var header: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(uiImage: image)
-                .resizable().scaledToFill()
-                .frame(width: 92, height: 92)
-                .clipShape(Circle())
-                .overlay { Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1) }
-                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(T("kind.coin").uppercased())
-                    .font(theme.font(.caption, weight: .bold)).tracking(1.1).foregroundStyle(theme.accent)
-                Text(analysis.coin.name).font(theme.heading(.title2)).fixedSize(horizontal: false, vertical: true)
-                if !analysis.coin.issueLine.isEmpty {
-                    Text(analysis.coin.issueLine).font(theme.font(.subheadline, weight: .medium)).foregroundStyle(.secondary)
-                }
-                FlowLayout(spacing: 6) {
-                    ForEach([analysis.coin.denomination, analysis.coin.series, analysis.coin.variant].filter { !$0.isEmpty }, id: \.self) { Chip($0) }
-                }
-                ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.top, 8)
-    }
-
-    /// Bei Unsicherheit Auswahl statt Raten (Entwurf Kernablauf B3, Münz-Fassung).
-    private var editionChoice: some View {
-        Card {
+        KWLabel {
             VStack(alignment: .leading, spacing: 10) {
-                Label(T("coin.choose.title"), systemImage: "questionmark.circle.fill")
-                    .font(theme.font(.headline, weight: .bold)).foregroundStyle(.orange)
-                Text(T("coin.choose.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                EditionRow(title: analysis.coin.name, detail: analysis.coin.issueLine, price: nil) {
-                    withAnimation(.spring) { confirmed = true }
-                }
-                let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
-                if canReanalyze {
-                    ForEach(Array(candidates), id: \.self) { candidate in
-                        EditionRow(title: candidate.name.isEmpty ? analysis.coin.name : candidate.name,
-                                   detail: [candidate.year, candidate.mintMark, candidate.variant].filter { !$0.isEmpty }.joined(separator: " · "),
-                                   price: nil) {
-                            onCorrect([T("coin.fix.coin"): candidate.label])
+                HStack(alignment: .top, spacing: 14) {
+                    Image(uiImage: image)
+                        .resizable().scaledToFill()
+                        .frame(width: 74, height: 74)
+                        .clipShape(Circle())
+                        .overlay { Circle().strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        KWLabelHead(text: T("kind.coin"))
+                        Text(analysis.coin.name.uppercased(with: AppLang.locale))
+                            .font(KWStyle.head(30, relativeTo: .title))
+                            .lineLimit(3)
+                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !analysis.coin.issueLine.isEmpty {
+                            Text(analysis.coin.issueLine).font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
                         }
+                        let extra = [analysis.coin.denomination, analysis.coin.series, analysis.coin.variant].filter { !$0.isEmpty }
+                        if !extra.isEmpty {
+                            Text(extra.joined(separator: " · ")).font(KWStyle.body(14, relativeTo: .subheadline))
+                        }
+                        ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
                     }
-                    Button { showCorrection = true } label: {
-                        Label(T("choose.none"), systemImage: "pencil").font(theme.font(.subheadline, weight: .semibold))
-                    }
-                    .tint(theme.accent)
-                    .frame(maxWidth: .infinity)
+                    Spacer(minLength: 0)
                 }
+                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
+                RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction))
             }
+            .foregroundStyle(KWStyle.fg)
         }
     }
 
-    /// Wert je Erhaltungsgrad als Spanne; der geschätzte Zustand ist markiert.
-    private var valueCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("coin.value"))
-            Text(Valuation.coarseRangeText(price.low, price.high, currency: price.currency))
-                .font(theme.heading(.largeTitle)).monospacedDigit()
-            Text(T("coin.value.basis", analysis.condition.title)).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            let grades = analysis.gradePrices ?? []
-            if !grades.isEmpty {
-                VStack(spacing: 6) {
-                    ForEach(grades, id: \.self) { row in
-                        let isCurrent = row.grade == analysis.condition.grade
-                        HStack {
-                            Text(row.title).font(theme.font(.subheadline, weight: isCurrent ? .bold : .regular))
-                            if isCurrent {
-                                Text(T("coin.grade.yours")).font(theme.font(.caption2, weight: .bold))
-                                    .padding(.horizontal, 6).padding(.vertical, 2)
-                                    .background(theme.accent.opacity(0.15), in: Capsule())
-                                    .foregroundStyle(theme.accent)
-                            }
-                            Spacer()
-                            Text(Valuation.coarseRangeText(row.low, row.high, currency: price.currency))
-                                .font(theme.font(.subheadline, weight: isCurrent ? .bold : .regular)).monospacedDigit()
-                        }
-                    }
-                }
-            } else {
-                Text(T("coin.faceValue")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+    /// Bei Unsicherheit Auswahl statt Raten (Kernablauf B3, Münz-Fassung): Münzen als Etiketten, breiter Knopf, kein Preis.
+    private var editionChoice: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            StepBar(current: 2)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("coin.choose.title").uppercased(with: AppLang.locale))
+                    .font(KWStyle.head(28, relativeTo: .title))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                BarcodeEdge(height: 6)
+                Text(T("coin.choose.body"))
+                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            EditionPicker(options: coinOptions, onFix: fixAction)
+        }
+        .foregroundStyle(KWStyle.fg)
+    }
+
+    private var fixAction: (() -> Void)? {
+        guard canReanalyze else { return nil }
+        return { showCorrection = true }
+    }
+
+    private var coinOptions: [EditionOption] {
+        var list = [EditionOption(
+            id: 0, code: "", title: analysis.coin.name, detail: analysis.coin.issueLine,
+            hint: analysis.coin.variant,
+            action: { withAnimation(.spring) { confirmed = true } }
+        )]
+        if canReanalyze {
+            let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
+            let correct = onCorrect
+            for (offset, candidate) in candidates.enumerated() {
+                list.append(EditionOption(
+                    id: offset + 1, code: "",
+                    title: candidate.name.isEmpty ? analysis.coin.name : candidate.name,
+                    detail: [candidate.year, candidate.mintMark.isEmpty ? "" : T("coin.mintMark", candidate.mintMark)]
+                        .filter { !$0.isEmpty }.joined(separator: " · "),
+                    hint: candidate.variant,
+                    action: { correct([T("coin.fix.coin"): candidate.label]) }
+                ))
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        return list
+    }
+
+    /// Wert-Etikett: Spanne in Titelschrift, Wertband, Wert je Erhaltungsgrad; der geschätzte Zustand ist markiert.
+    private var valueCard: some View {
+        KWLabel {
+            VStack(alignment: .leading, spacing: 10) {
+                KWLabelHead(text: T("coin.value.head"))
+                Text(Valuation.coarseRangeText(price.low, price.high, currency: price.currency))
+                    .font(KWStyle.head(42, relativeTo: .largeTitle)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                ValueBand(low: price.low, high: price.high, currency: price.currency)
+                Text(T("coin.value.basis", analysis.condition.title))
+                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                let grades = analysis.gradePrices ?? []
+                if !grades.isEmpty {
+                    VStack(spacing: 6) {
+                        ForEach(grades, id: \.self) { row in
+                            let isCurrent = row.grade == analysis.condition.grade
+                            HStack {
+                                Text(row.title).font(KWStyle.body(15, weight: isCurrent ? .bold : .regular, relativeTo: .subheadline))
+                                if isCurrent {
+                                    Text(T("coin.grade.yours"))
+                                        .font(KWStyle.body(12, weight: .bold, relativeTo: .caption2))
+                                        .padding(.horizontal, 5).padding(.vertical, 1)
+                                        .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
+                                }
+                                Spacer()
+                                Text(Valuation.coarseRangeText(row.low, row.high, currency: price.currency))
+                                    .font(KWStyle.body(15, weight: isCurrent ? .bold : .regular, relativeTo: .subheadline)).monospacedDigit()
+                            }
+                        }
+                    }
+                } else {
+                    Text(T("coin.faceValue")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                }
+            }
+            .foregroundStyle(KWStyle.fg)
+        }
     }
 
     /// Zustand in einfachen Worten, immer „nach Foto geschätzt“.
     private var conditionCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                SectionHeader(T("coin.condition"))
-                Spacer()
-                Text(analysis.condition.title).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.accent)
+        KWLabel {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    KWLabelHead(text: T("coin.condition"))
+                    Text(analysis.condition.title).font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                }
+                if !analysis.condition.wear.isEmpty {
+                    Label(analysis.condition.wear, systemImage: "hand.point.up.left").font(KWStyle.body(15, relativeTo: .subheadline))
+                }
+                if !analysis.condition.scratches.isEmpty {
+                    Label(analysis.condition.scratches, systemImage: "scribble").font(KWStyle.body(15, relativeTo: .subheadline))
+                }
+                if !analysis.condition.toning.isEmpty {
+                    Label(analysis.condition.toning, systemImage: "drop.halffull").font(KWStyle.body(15, relativeTo: .subheadline))
+                }
+                Text(T("coin.condition.photo")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
             }
-            if !analysis.condition.wear.isEmpty {
-                Label(analysis.condition.wear, systemImage: "hand.point.up.left").font(theme.font(.subheadline))
-            }
-            if !analysis.condition.scratches.isEmpty {
-                Label(analysis.condition.scratches, systemImage: "scribble").font(theme.font(.subheadline))
-            }
-            if !analysis.condition.toning.isEmpty {
-                Label(analysis.condition.toning, systemImage: "drop.halffull").font(theme.font(.subheadline))
-            }
-            Text(T("coin.condition.photo")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            .foregroundStyle(KWStyle.fg)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 
     private var metalCard: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "scalemass.fill").font(.title3).foregroundStyle(AppRecipe.gold)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("coin.metal")).font(theme.font(.subheadline, weight: .semibold))
-                Text(analysis.coin.metalLine).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                if analysis.coin.isPrecious {
-                    Text(T("coin.metal.noMelt")).font(theme.font(.caption)).foregroundStyle(.secondary)
+        KWLabel {
+            HStack(spacing: 12) {
+                Image(systemName: "scalemass").font(.title3).foregroundStyle(KWStyle.fg)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("coin.metal")).font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                    Text(analysis.coin.metalLine).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    if analysis.coin.isPrecious {
+                        Text(T("coin.metal.noMelt")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
+                    }
                 }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .foregroundStyle(KWStyle.fg)
         }
-        .padding(14)
-        .cardSurface()
     }
 
+    /// Unten: „In die Sammlung“ und „Echte Verkäufe“ nebeneinander; bei großer Schrift untereinander.
     private var actionBar: some View {
         VStack(spacing: 10) {
             if saved == nil {
-                Button { save() } label: {
-                    Label(T("result.add"), systemImage: "plus.circle.fill")
+                KWButtonPair {
+                    Button { save() } label: {
+                        Label(T("result.add"), systemImage: "plus")
+                    }
+                    .buttonStyle(.kwFilled)
+                    .disabled(!analysis.isUsable)
+                } second: {
+                    if isConfirmed, soldURL != nil {
+                        SoldItemsButton(url: soldURL, compact: true)
+                    }
                 }
-                .buttonStyle(.primary)
-                .disabled(!analysis.isUsable)
             } else {
                 Label(T("coin.added"), systemImage: "checkmark.circle.fill")
-                    .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.accent)
+                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
                 Button { onRetake() } label: {
-                    Label(T("coin.next"), systemImage: "camera.viewfinder")
+                    Label(T("coin.next"), systemImage: "viewfinder")
                 }
-                .buttonStyle(.primary)
+                .buttonStyle(.kwFilled)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background {
+            VStack(spacing: 0) {
+                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
+                KWStyle.bg
+            }
+            .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     private func save() {
@@ -251,38 +299,5 @@ struct CoinResultView: View {
         context.insert(coin)
         try? context.save()
         withAnimation { saved = coin }
-    }
-}
-
-/// Eine Zeile der Ausgabe-Auswahl: Name, Angaben, Preisspanne (falls bekannt), antippen wählt sie.
-struct EditionRow: View {
-    @Environment(\.theme) private var theme
-    let title: String
-    let detail: String
-    let price: String?
-    let action: () -> Void
-
-    var body: some View {
-        Button {
-            Haptics.tap()
-            action()
-        } label: {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(theme.font(.subheadline, weight: .semibold)).multilineTextAlignment(.leading)
-                    if !detail.isEmpty {
-                        Text(detail).font(theme.font(.caption)).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-                    }
-                }
-                Spacer(minLength: 4)
-                if let price { Text(price).font(theme.font(.subheadline, weight: .semibold)).monospacedDigit() }
-                Image(systemName: "chevron.right").foregroundStyle(.secondary)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }

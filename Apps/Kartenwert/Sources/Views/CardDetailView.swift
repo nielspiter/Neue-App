@@ -28,7 +28,7 @@ struct CardDetailView: View {
                 EmptyStateView(systemImage: "questionmark.circle", title: T("detail.broken.title"), message: T("detail.broken.body"))
             }
         }
-        .screenBackground()
+        .kwScreen()
         .navigationTitle(card.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
