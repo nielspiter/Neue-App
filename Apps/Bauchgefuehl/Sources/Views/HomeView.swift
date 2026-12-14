@@ -49,39 +49,42 @@ struct HomeView: View {
 
     // MARK: Woche
 
+    /// Fortschrittskarte (Entwurf Start-A1): SSW groß, Drittel, „noch x Tage“, Balken mit Woche 4 · % geschafft · Termin.
     private var weekHeader: some View {
         Card {
             if let due {
                 let progress = Pregnancy.progress(due: due)
                 let left = max(Pregnancy.daysUntilDue(due), 0)
                 let fraction = Double(min(progress.week * 7 + progress.day, 280)) / 280
-                HStack(spacing: 18) {
-                    ZStack {
-                        Circle().stroke(theme.accent.opacity(0.15), lineWidth: 10)
-                        Circle().trim(from: 0, to: fraction)
-                            .stroke(theme.gradient, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                        VStack(spacing: 0) {
-                            Text("\(progress.week)+\(progress.day)")
-                                .font(.system(size: 24, weight: .bold, design: theme.fontDesign))
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(Pregnancy.label(week: progress.week, day: progress.day))
+                                .font(.system(size: 32, weight: .heavy, design: theme.fontDesign))
                                 .monospacedDigit()
-                            Text(T("home.ssw")).font(theme.font(.caption2, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(T("home.trimester.long", Pregnancy.trimester(week: progress.week)))
+                                .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         }
+                        Spacer(minLength: 8)
+                        Text(T("home.daysleft", left))
+                            .font(theme.font(.footnote, weight: .bold))
+                            .foregroundStyle(theme.accent)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(theme.accent.opacity(0.12), in: Capsule())
                     }
-                    .frame(width: 96, height: 96)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Pregnancy.label(week: progress.week, day: progress.day))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("home.trimester.short", Pregnancy.trimester(week: progress.week)))
-                            .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
-                        Text(T("home.daysleft", left)).font(theme.heading(.title2))
-                        Text(T("home.duedate", due.formatted(date: .long, time: .omitted)))
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        Button(T("home.editdue"), action: onShowProfile)
-                            .font(theme.font(.footnote, weight: .semibold))
-                            .frame(minHeight: 32)
+                    ProgressView(value: fraction)
+                        .tint(theme.accent)
+                        .accessibilityLabel(T("home.progress.a11y"))
+                    HStack {
+                        Text(T("week.title", 4))
+                        Spacer()
+                        Text(T("home.percent", Int((fraction * 100).rounded())))
+                        Spacer()
+                        Button(T("home.duedate", due.formatted(.dateTime.day().month(.wide))), action: onShowProfile)
+                            .accessibilityHint(T("home.editdue"))
                     }
-                    Spacer(minLength: 0)
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
                 }
             } else {
                 VStack(spacing: 8) {

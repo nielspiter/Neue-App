@@ -137,6 +137,12 @@ struct ContractionTimerView: View {
     var body: some View {
         List {
             Section {
+                Label(T("ctr.safety"), systemImage: "phone.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+            } footer: {
+                Text(T("ctr.rule"))
+            }
+            Section {
                 VStack(spacing: 14) {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         VStack(spacing: 4) {
@@ -174,12 +180,6 @@ struct ContractionTimerView: View {
                         .font(theme.font(.headline))
                         .foregroundStyle(theme.accent)
                 }
-            }
-            Section {
-                Label(T("ctr.safety"), systemImage: "exclamationmark.triangle")
-                    .font(theme.font(.subheadline))
-            } footer: {
-                Text(T("ctr.rule"))
             }
             Section(T("ctr.list")) {
                 if done.isEmpty { Text(T("ctr.empty")).foregroundStyle(.secondary) }

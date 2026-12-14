@@ -70,6 +70,7 @@ struct WeekPage: View {
     @Environment(\.theme) private var theme
     let info: WeekInfo
     var isCurrent = false
+    @State private var part = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -86,26 +87,16 @@ struct WeekPage: View {
                     .font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
             SizeCard(info: info)
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(T("week.baby"), systemImage: "heart.fill").font(theme.font(.headline)).foregroundStyle(theme.accent)
-                    Text(info.baby).font(theme.font(.body))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Picker(T("week.section"), selection: $part) {
+                Text(T("week.baby")).tag(0)
+                Text(T("week.you")).tag(1)
+                Text(T("week.tip")).tag(2)
             }
+            .pickerStyle(.segmented)
             Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(T("week.you"), systemImage: "person.fill").font(theme.font(.headline)).foregroundStyle(theme.accent)
-                    Text(info.you).font(theme.font(.body))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(T("week.tip"), systemImage: "lightbulb.fill").font(theme.font(.headline)).foregroundStyle(theme.accentSecondary)
-                    Text(info.tip).font(theme.font(.body))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(part == 0 ? info.baby : (part == 1 ? info.you : info.tip))
+                    .font(theme.font(.body))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let milestone = WeekInfo.milestone(for: info.week) {
                 Label(milestone, systemImage: "flag.fill")

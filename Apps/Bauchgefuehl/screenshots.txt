@@ -5,8 +5,8 @@
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4a-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotConfirm YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-liste -shotStage 2 -seedDemo YES -startTab lexicon
-6-verlauf -shotStage 2 -seedDemo YES -startTab history
+5-woche -shotStage 2 -seedDemo YES -startTab week
+6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark

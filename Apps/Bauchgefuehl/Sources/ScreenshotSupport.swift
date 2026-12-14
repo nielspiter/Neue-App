@@ -92,7 +92,18 @@ enum ScreenshotSupport {
         for day in 1...7 {
             context.insert(CaffeineEntry(date: ago(day, hour: 9), mg: Caffeine.Drink.coffee.mg, kind: Caffeine.Drink.coffee.rawValue))
         }
+        // Fassung 2: Werte, Tritte, Termin, Kliniktasche (Beispiele).
+        for (i, kg) in [61.2, 62.0, 62.9, 63.8, 64.8].enumerated() {
+            context.insert(HealthValue(date: ago(28 - i * 7, hour: 7), kind: .weight, value: kg))
+        }
+        context.insert(HealthValue(date: ago(3, hour: 9), kind: .bloodPressure, value: 112, value2: 71))
+        context.insert(KickSession(start: ago(0, hour: 7), end: ago(0, hour: 7).addingTimeInterval(38 * 60), count: 10))
+        context.insert(KickSession(start: ago(1, hour: 21), end: ago(1, hour: 21).addingTimeInterval(52 * 60), count: 10))
+        let visit = calendar.date(bySettingHour: 9, minute: 30, second: 0, of: calendar.date(byAdding: .day, value: 3, to: .now) ?? .now) ?? .now
+        context.insert(Appointment(date: visit, kind: "checkup", note: "", remind: false))
+        context.insert(SymptomLog(date: ago(1, hour: 20), symptoms: ["back", "heartburn"], mood: 4, note: ""))
         try? context.save()
+        Checklists.seedIfNeeded(context: context)
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
     }
