@@ -8,7 +8,7 @@ Regel: höchstens 6 Bau-Chats gleichzeitig, Konto 2 bis ca. 90 % Wochenverbrauch
 |---|---|---|---|
 | 0 Projektsteuerung (Konto 2) | session_017o49zBcMrdtg6qqEDGVWt1 | Steuerung | cznay1 |
 | 0 Projektsteuerung › Projektseiten | session_017o49zDrPmNN2tL3b2TLCz7 | Spiegel | – |
-| 1 App-Programmierung › Kartenwert | session_017o49zC8rfndKp9wmiGKwL2 | aktiv (zuerst Wandklar fertig) | claude/wandklar-leitbild, dann claude/kartenwert-leitbild |
+| 1 App-Programmierung › Kartenwert (Teil 2) | session_017o49zCvHtnim72XUZtALup | aktiv (Bau mit Platz 1; Teil 1 session_017o49zC8rfndKp9wmiGKwL2 voll; Wandklar wartet auf Wahl) | claude/wandklar-leitbild, dann claude/kartenwert-leitbild |
 | 1 App-Programmierung › Blutdruck-Tagebuch | session_017o49zASTGWJtfXX42Syp3v | aktiv | claude/blutdruck-leitbild · Apps/Pulsbuch |
 | 1 App-Programmierung › GainPlate | session_017o49zACtCwmMvWV1NiMyHk | Spiegel (bleibt bei Konto 1) | claude/gp-0356-auswahl |
 | 1 App-Programmierung › Mitschrift | session_017o49zETVPxiqqS3jByZcgF | aktiv | claude/mitschrift-leitbild · Apps/Wortlaut |
