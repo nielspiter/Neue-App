@@ -5,6 +5,7 @@ sofort pushen. Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. 
 Format: `Zeit Wien · Konto · Anweisung (wörtlich bzw. Quelle) · Ergebnis`
 
 ## Einträge (neueste zuerst)
+- 14.12. 14:45 · Konto 1 · (laufend, Startauftrag) · Übersetzungen 6 Sprachen vollständig, Store-Texte 6 Sprachen, Stichprobe gegengelesen; Lauf Nr. 1: ein Testfehler (APP.md) behoben; Testversion jetzt aus claude/gp-0356-auswahl-lauf2 mit allem.
 - 14.12. 14:10 · Konto 1 · Startauftrag koordination/start/gainplate.md (Nachfolger-Chat) · Prüflauf + Testversion gestartet (claude/gp-0356-auswahl-lauf); GP-0357 Sprachauswahl in der App gebaut; Übersetzung fr/es/it/pt/nl/pl angestoßen (gp-uebersetzen.yml); GP-0358 Sollbereich ab Werk an (Annahme laut Startauftrag); UEBERGABE.md angelegt.
 - 14.12. 02:10 · Konto 1 · Steuerung: nicht warten, offene Fragen mit der Empfehlung weiterbauen · Sollbereich: Empfehlung „erst nach der nächsten Testversion entscheiden“ heißt, Werkszustand bleibt (Vorschau-Schalter aus, im Vorschau-Bereich zuschaltbar); kein Umbau nötig. Zweig bleibt bereit für den Sammellauf.
 - 14.12. 01:55 · Konto 1 · Steuerung: Projektseite nachziehen, Fragen nur dort · Schreiben in die Datenablage ohne Freigabe abgewiesen, zurückgestellt; Frage „Sollbereich ab Werk?“ steht dort schon (INFO in an-steuerung.md).

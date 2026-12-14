@@ -4,8 +4,9 @@ Stand: 14.12.2026 ca. 14:10 Wien · Chat „1 App-Programmierung › GainPlate (
 Leitbild: Cal AI. Regeln: koordination/SOLL.md (Nachtrag 14:00 „Alles auf Auto“), koordination/entscheidungen/gainplate.md (cznay1).
 
 ## Was läuft
-- Prüflauf + Testversion der Auswahl vom 13.12.: Wegwerf-Zweig `claude/gp-0356-auswahl-lauf` (CI 49290531717, TestFlight 49290527616). Nicht einmischen.
-- Übersetzung FR, ES, IT, PT, NL, PL: `.github/workflows/gp-uebersetzen.yml` (startet bei Änderung von `Apps/GainPlate/tools/uebersetzen-anfrage.txt`
+- Prüflauf + Testversion: Wegwerf-Zweig `claude/gp-0356-auswahl-lauf2` (Auswahl 13.12. + Sprachauswahl + 8 Sprachen + Sollbereich ab Werk an; CI 49293086989, TestFlight 49293086532). Nicht einmischen.
+  Lauf Nr. 1 (`claude/gp-0356-auswahl-lauf`) hatte nur einen Testfehler (APP.md-Zeile `gp.archive.profileTen`, behoben); sein TestFlight stand noch in der Warteschlange und wurde zugunsten von Nr. 2 abgebrochen.
+- Übersetzung FR, ES, IT, PT, NL, PL FERTIG (je 5.549/5.549, ca. 10 $; Stichprobe gegengelesen: docs/uebersetzung/gegenlesen.md). Store-Texte: STORE_SPRACHEN.md. Werkzeug: `.github/workflows/gp-uebersetzen.yml` (startet bei Änderung von `Apps/GainPlate/tools/uebersetzen-anfrage.txt`
   in einem Commit OHNE [skip ci]; legt `Resources/<sprache>.lproj` und `docs/uebersetzung/<sprache>.md` per [skip ci]-Commit ab). Werkzeug `tools/uebersetzen.py`
   (gpt-6.2-sol, setzt fort, prüft Platzhalter, Rest bleibt englisch und steht im Bericht).
 - CI auf `claude/gp-0356-auswahl` (49291227438): erste Kompilierung der Sprachauswahl.
