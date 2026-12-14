@@ -1,0 +1,65 @@
+# Soll-Konzept: Startbahn (Flug-Tracker mit Fluggastrechte-Prüfer)
+
+Stand: 14.12.2026 · Leitbild: Flighty (`LEITBILD.md`) · Code-Stand: Gerüst folgt · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
+
+## 1. Anspruch
+Wer fliegt, sieht in Startbahn seine Flüge mit Zeiten, Gate und Zubringer-Flugzeug, bekommt Erinnerungen vor Abflug und weiß bei
+Verspätung oder Ausfall sofort, ob und wie viel Entschädigung zusteht (EU 261), mit fertigem Schreiben. Auf Deutsch, ohne Konto.
+
+## 2. Bedarfsblatt
+| Wer zahlt | Moment | Wie oft | Heutige Alternative | Modell | Beleg |
+| --- | --- | --- | --- | --- | --- |
+| Vielflieger, Urlaubsreisende, Abholer am Flughafen | Buchung kommt; Tag vor Abflug; am Flughafen; Verspätung | je Reise mehrmals | Flighty, Airline-App, Flightradar24, Fluggastrechte-Portale (nehmen 20–35 % Anteil) | Abo Jahr/Monat | Rangliste 4.12.: DE 20.368 Bewertungen, US 48,4 Mio. $ |
+
+## 3. Freigabetest
+- Zeiten und Status nur von der Flugdaten-Quelle oder vom Nutzer; Beispieldaten sind als „Beispiel“ gekennzeichnet.
+- Entschädigungs-Rechner: Entfernung per Großkreis aus Flughafen-Koordinaten (auf dem Gerät), Stufen 250/400/600 €, Kürzung 50 %
+  bei Ersatzbeförderung im Zeitfenster, Hinweis „außergewöhnliche Umstände“; Ergebnis heißt „voraussichtlich“, keine Rechtsberatung.
+- Sperrfehler: falsche Stufe; Erinnerung kommt nicht; Beispieldaten sehen aus wie echte.
+
+## 4. Konkurrenz
+| App | Stärke | Schwäche | Beleg |
+| --- | --- | --- | --- |
+| Flighty | Design, Mitteilungen, Passport | 59,99 $/Jahr, Englisch, wichtig nur Pro | LEITBILD.md |
+| Flugzeuge Live / Flightradar24 | Radar-Karte | keine eigene Reise, Werbung | Rangliste |
+| Airline-Apps | Bordkarte | nur eine Airline | LEITBILD.md |
+| Fluggastrechte-Portale | holen Geld | 20–35 % Anteil, Daten raus | allgemein bekannt |
+
+## 5. Pflicht
+| Nr. | Punkt | Test |
+| --- | --- | --- |
+| P1 | Menü: Flüge · Suche · Logbuch · Ich | Bildschirmfoto |
+| P2 | Flug hinzufügen in ≤ 3 Tipps (Nummer + Datum → Treffer → Hinzufügen) | Zählung |
+| P3 | Liste kommend/vergangen; Detail mit Abflug/Ankunft geplant/erwartet, Terminal, Gate, Band, Sitz, Flugzeug, Zubringer | Bildschirmfoto |
+| P4 | Erinnerungen lokal: 24 h, 3 h vor Abflug, Check-in | Test Planer |
+| P5 | Logbuch: Flüge, km, Stunden, Flughäfen, Länder, Airlines; Export CSV | Test |
+| P6 | Ehrliche Bezahlseite, Jahr + Monat, kein Wochenabo | Bildschirmfoto |
+| P7 | Flugdaten-Quelle austauschbar (Beispieldaten ↔ Schnittstelle) | Test |
+
+## 6. Vorsprung
+| Nr. | Punkt | Test |
+| --- | --- | --- |
+| V1 | **Fluggastrechte-Prüfer** (EU 261): Betrag, Begründung, Frist (DE: 3 Jahre zum Jahresende), Schreiben zum Kopieren | Rechner-Tests |
+| V2 | **Umsteige-Zeitstreifen**: Puffer zwischen zwei Flügen, Ampel „knapp/gut“ | Bildschirmfoto |
+| V3 | Deutsch + 7 Sprachen, ohne Konto, Daten auf dem Handy | Datenblatt |
+
+## 7. Vermeiden
+Werbung; Konto-Pflicht; Mail-Postfach-Zugriff; erfundene Zeiten; Rechtsberatung versprechen; Wochenabo.
+
+## 8. Datenblatt
+Auf dem Handy: Flüge, Sitz, Buchungscode, Notizen, Logbuch. Hinaus (Kernfunktion, sobald Schnittstelle da): Flugnummer + Datum an den
+Flugdaten-Dienst, nichts gespeichert. Fassung 1: nichts verlässt das Handy.
+
+## 9. Preis
+Leitbild 59,99 $/Jahr, 9,99 $/Monat. Vorschlag: **gratis 3 kommende Flüge + Rechner**; **Plus 19,99 €/Jahr oder 2,99 €/Monat**,
+7 Tage Test: unbegrenzt, Erinnerungen, Logbuch-Export, Live-Stand (sobald Schnittstelle). Lizenzkosten der Daten können den Preis heben (Hürde).
+
+## 10. Aufbau-Variante
+classic · counter · rows · links · planThenMain · comparison · checklist · none · stepper · outlined · block, solid · plain · default, bold
+(Abstand zu vergebenen Zeilen wird beim Bau geprüft).
+
+## Kein KI-Look (Inhaber 14.12.2026, SOLL.md Nachtrag 18:15 B, feste Anforderung)
+- Keine weichen Schattenkarten, keine 2×2-Zahlenkacheln, kein Symbol im farbigen Kreis, keine Begrüßung, kein Fortschrittsring,
+  keine Verläufe/Glas, keine Emoji, keine zentrierten Leer-Zustände.
+- Eigene Markenzeichen: **Abflugtafel-Zeile** (Klappziffern-Raster als Zeitanzeige) und **Bordkarten-Abriss** (Detail als Bordkarte mit
+  Perforation); eigenes Schriftpaar, Grundstil aus 5 eigenen Stilwelten, Prüfung blind durch Unter-Agent und Astra.
