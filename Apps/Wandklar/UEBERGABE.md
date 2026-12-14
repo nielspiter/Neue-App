@@ -4,6 +4,36 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Bau Kreidekreis (14.12.2026 ca. 23:00 Wien, Konto 2)
+
+Umgesetzt (Commit a7e8a942, CI-Lauf 3318 / 49395135897 **grün**, 29 Tests ohne Fehler):
+- `Sources/Style.swift`: Farben (hell + dunkel), Schriften über `Font.custom(…, relativeTo:)`, Bausteine `Stamp`, `StageSteps` („Stufe n/3“),
+  `UrgencyMark`, `ChalkCircle`/`ChalkPhoto`, `Hairline`, `MonoLabel`, Knopfstile `.chalkPrimary`/`.chalkOutline`, `.wandBackground()`.
+  Theme in `Recipe.swift`: accent #5B3CC4, accentSecondary #F2C230, cornerRadius 2, surface .outlined, backdrop .plain; AccentColor ebenso.
+- Schriften (OFL) in `Resources/Fonts/` + `OFL.txt`, `UIAppFonts` in `project.yml`. Bricolage Grotesque gibt es bei google/fonts nur als
+  variable Schrift: daraus mit fontTools zwei feste Schnitte erzeugt (Bold, ExtraBold; kein reservierter Name).
+- Start: große Zahl („2 Stellen wirken größer.“), Knopf „Kontrollfoto <Raum> jetzt“, Wandliste mit Kreidekreis-Foto, Stempel, Stufen-Treppe,
+  Trend in Worten, „seit …“, Kontroll-Leiste 14 Tage, Mediathek-Link. Erster Start (keine Stelle): Raumwahl → Kamera, „Ohne Raum fotografieren“,
+  „Foto auswählen“. Der gewählte Raum geht wie bei Kontrollfotos als `room` mit (steht im Datenblatt) und ist beim Speichern vorgewählt.
+- Verlauf: Stellenwahl oben, früher/heute nebeneinander, Urteil in Worten („Wirkt größer als am …“), ohne Zentimeter (außer beide selbst gemessen),
+  Kontrollfoto + PDF für Vermieter, „Andere Stellen“; Vergleichs-Schieber, Ursachen-Check, Fahrplan bleiben in der Stelle.
+- Befund: Protokollblatt (Ort · Datum, Hauptsatz „Die Flecken könnten Schimmel sein.“ + „Am Foto allein … nicht sicher“, kleines Foto mit
+  Kreidekreis, Stempel + Stufe, „Sicherheit: mittel“, Schritte, gestrichelte Box „Auch möglich“ mit „Fehlender Geruch schließt Schimmel nicht aus.“,
+  Grenzen in normaler Schrift); Ursachen/Größe/Gesundheit weiter aufklappbar, Rückfrage, Nachmessen, Speichern unverändert.
+- Profil: zwei Reiter „Wohnung“ (Steckbrief, Gelüftet heute, Fragebogen neu, Grenzen) / „App“ (Kern-Einstellungen mit Sprache, Abzeichen, Löschen).
+- Lüften: Lüft-Band 6–24 Uhr mit Plan-Zeiten, gelber Jetzt-Strich, „Jetzt gelüftet“ (hakt die passende Zeit ab), „So wirkt es“; Plan, Messwerte usw. darunter.
+- Menüleiste: Kern-Leiste `.dock` bleibt, Mittelknopf jetzt „+“ mit Wort „Neue Stelle“.
+- 71 neue Texte in 8 Sprachen, `check_strings.py` grün.
+
+Nicht umgesetzt / offen:
+- Prüfen „Foto + freiwillige Frage“ (Frage während der Auswertung) braucht eine Kern-Änderung (ScanFlow) → weggelassen, Kern-Wunsch.
+- Menüleiste als reine Wort-Leiste mit gelbem Strich und eckigem Block: Kern-Arbeit (`.dock` zeichnet runden Knopf, Akzent-Markierung).
+- Kern-Bildschirme (Fragebogen, Bezahlseite, Kamera, Einstellungsliste) nutzen weiter die Systemschrift; Stelle-Detail nur Farben/Ecken angepasst.
+- Profil-Steckbrief ohne Baujahr/Räume: die App kennt diese Angaben nicht (nichts erfunden).
+- Anrede: Entwürfe siezen, die App duzt überall → neue Texte duzen (einheitlich); Entscheidung des Inhabers offen.
+- Nach dem Fragebogen geht die App direkt zur Kamera (`entry: .straightToScan`); die Raumwahl sieht man, solange noch keine Stelle gespeichert ist.
+- App-Symbol unverändert (Vorschläge in `marke/`). Nächster Schritt: TestFlight (`testflight.yml`, app=Wandklar), Bildschirmfotos mit `[fotos]`.
+
 ## NEU 14.12.2026 ca. 20:00 Wien (Konto 2 übernimmt bis Mi 16.12. 9:00, Startauftrag koordination/start-konto2/wandklar.md)
 
 Erledigt (Vorrang a):
