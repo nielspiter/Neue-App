@@ -56,5 +56,18 @@ Abstand zu jeder Zeile vor dem Bau nachzählen (≥ 7 von 15). Endgültig nach d
 Eigene Farben (Tinte/Papier statt Leitbild-Blau), eigene Symbole, eigener Name. Nie Logo, Farben, Texte oder Namen
 von Otter. Entwürfe: `entwuerfe/`.
 
+## Kein KI-Look (Anforderung, koordination/SOLL.md Nachträge 16:30–18:15, 14.12.2026)
+- Höchstens 1 der verbotenen KI-Standardmuster (gleich runde Karten mit weichem Schatten, 2×2-Zahlenkacheln, Symbol im
+  farbigen Kreis vor jeder Zeile, „Guten Morgen“-Kopf, Fortschrittsring als Hauptelement, Verläufe/Glas, Emoji, Funkel-/KI-Symbole,
+  nur Systemschrift, überall Titel + grauer Untertitel, gleiche Abstände, zentrierte Leer-Zustände, Creme mit Grün/Rost,
+  jede Seite nach derselben Schablone); welches und warum steht in `entwuerfe/varianten.json` (`ki_muster_genutzt`).
+- Pflicht: eigenes Schriftpaar (in der App mitgeliefert, nicht Systemschrift), mind. 3 Schriftstufen, bewusste Ungleichheit
+  (Aufnehmen und Gesprächstext groß, Nebensachen klein), eigene Symbole im App-Stil, Pegel/Zeitleiste passend zur Sache
+  erfunden, echte Beispielinhalte, eigener Tonfall, Details mit Absicht (Linien, Etiketten, Stempel aus der Welt der Mitschrift).
+- Abstand zu Otter je Bildschirm: ≥ 4 von 6 sichtbaren Punkten und ≥ 3 von 6 Aufbau-Punkten anders; 2 eigene Markenzeichen
+  auf dem Start; Gegenprobe in Graustufen „klar andere App“.
+- Prüfung blind durch Claude-Unter-Agent und Astra: „KI-Standard oder Agentur?“ und „ähnelt einer anderen App?“ – nur
+  „Agentur“ und „nein“ bestehen. Ergebnis: `entwuerfe/bewertung.md`, `entwuerfe/abstimmung.md`.
+
 ## Messpunkte (Tipps, Soll)
 Aufnahme starten 1 · beenden und Abschrift sehen 1 · wiederfinden 2 · PDF teilen 3 · Sprecher benennen 2.
