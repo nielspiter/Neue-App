@@ -17,10 +17,10 @@
   "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Neues leichtes Aussehen entworfen: Empfehlung „Limette“ (weiß, Schwarz, Limettengrün, dünne große Zahlen), vom unabhängigen Zweitbewerter auf Platz 1. Alle Bildschirme neu gezeichnet; Astra bewertet noch gegen. Einbau in die App folgt als Nächstes. Prüflauf für die neuen Funktionen wartet weiter auf einen Rechner.",
-  "stand_datum": "2026-12-14T22:45:00Z",
+  "stand": "Neues leichtes Aussehen „Limette“ (weiß, Schwarz, Limettengrün, große dünne Zahlen) ist in die App eingebaut; der unabhängige Zweitbewerter sah es auf Platz 1. Ein Prüflauf für die neuen Funktionen läuft gerade, danach einer für das neue Aussehen, dann Testversion 3.",
+  "stand_datum": "2026-12-14T23:05:00Z",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Limette in die App einbauen; Astra-Gegenrunde einarbeiten; Name nach Runde 2 festlegen; dann Testversion 3.",
+  "naechstes": "Prüflauf auswerten, Prüflauf für Limette, Bildschirmfotos und Testversion 3; Astra-Gegenrunde und Name einarbeiten.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -607,11 +607,12 @@
       "nr": 47,
       "phase": "Design",
       "titel": "Platz 1 „Limette“ einbauen (Brand.swift, Schriften Outfit/Figtree, leichte Hantel)",
-      "status": "offen",
-      "datum": "2026-12-14",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Limette eingebaut (Farben, Schriften Outfit/Figtree, helle Karte, dünne Hantel, Hell-/Dunkelmodus); noch nicht kompiliert, Prüflauf folgt.",
       "link": "",
-      "stunden": 3
+      "stunden": 3,
+      "stunden_ist": 1
     }
   ],
   "ergebnisse": [
@@ -778,7 +779,7 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T22:45:00Z",
+  "aktualisiert": "2026-12-14T23:05:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
   "besitzer": {
     "konto": "Konto 2",
