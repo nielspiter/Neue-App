@@ -1,0 +1,8 @@
+# Gesprächsbuch Trainings-Tagebuch (App-Ordner Haltungscheck)
+
+Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
+
+- 14.12. 01:55 · Konto 1 · Steuerung: Gesprächsbuch führen (SOLL.md Nachtrag 02:20) · diese Datei angelegt
+- 14.12. 01:50 · Konto 1 · Steuerung: „Konto 2 übernimmt das Trainings-Tagebuch … UEBERGABE.md fertig schreiben, ÜBERGEBEN an Konto 2“ · Zweig gepusht, `UEBERGABE.md` geschrieben, Meldung „ÜBERGEBEN an Konto 2“; Konto 1 wartet auf Ansprache
+- 14.12. 01:10 · Konto 1 · Steuerung: Rückmeldungen nur noch in `koordination/meldungen/an-steuerung.md` · Stand-Zeile eingetragen
+- 14.12. 01:00 · Konto 1 · Auftrag der Steuerung (13.12.): „Trainings-Tagebuch ohne Trainer … Leitbild … Entwurfsseite Platz 1–4“ · Zweig `claude/training-leitbild`, Videosuche (48 Treffer), Video-Auftrag mit 6 Links in `docs/leitbild/videos/auftraege.md`; Untertitel von YouTube gesperrt; Recherche Branchenführer läuft
