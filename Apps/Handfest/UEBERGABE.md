@@ -36,7 +36,11 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 
 ## Stand (14.12.2026, Teil 4, Konto 2) – NEUESTER STAND
 - Konto 2 hat übernommen (Commit „Konto 2 übernimmt …“, Zeile ÜBERNOMMEN in an-steuerung.md).
-- Prüflauf Build 2 (Run 49315746835, Commit 77f02bde, Stil Zollstock) stand lange in der Schlange; erst danach auf diesen Zweig pushen.
+- Prüflauf 49315746835 (Build 2) wurde nach 1 h ohne Mac-Rechner abgebrochen (kein Schritt lief, kein Codefehler). Neuer Prüflauf
+  **49330093142** (workflow_dispatch, Commit 0f14659e, enthält Astra-Runde-1-Umbau) steht in der Schlange – während er läuft nicht pushen.
+- **Name (SOLL 19:40/19:50):** „Handfest“ ist deutsch → neuer internationaler Name. Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Fakto,
+  2 Ofero), Astra-Auftrag `frage-name-handfest-1` (cznay1, mit 3 Symbolen). Danach: blinde gemeinsame Bewertung, Markenidee, Symbol, Stil prüfen.
+  App-Store-/Domain-Prüfung hier gesperrt → Hürde in HUERDEN.md.
 - Design-Abstimmung (SOLL 17:30/17:45/18:15) begonnen, Protokoll `entwuerfe/abstimmung.md`:
   - 35 Entwurfsbilder aus `auswahl.html` mit Playwright erzeugt (Skript: Seite laden, je `figure .sc` ein Bild, deviceScaleFactor 2),
     auf cznay1 unter `docs/qualitaet/gegenlesen/eingabe/design-handfest/`, Auftrag `design-handfest-auftrag.md`.

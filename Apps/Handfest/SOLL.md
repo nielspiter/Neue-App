@@ -57,6 +57,13 @@ echte Beispielinhalte, Tonfall der Handwerker („Was steht an?“ statt Werbesp
 Liste nach Fälligkeit; Diagrammart: keine Kreise, nur Meterstab-Leiste. Prüfung: blind durch Claude-Unter-Agent und Astra
 („KI-Standard oder Agentur?“), Ergebnis in `entwuerfe/abstimmung.md`.
 
+**Marke und Gestaltung (Inhaber 14.12.2026, koordination/SOLL.md Nachträge 19:40 und 19:50, feste Anforderung):** (1) Internationaler Name für
+alle Länder, leicht in DE/EN/FR/ES/IT/PT/NL/PL, nichts Unpassendes in diesen Sprachen, Marke EU/USA frei, App-Store-Name weltweit frei; der Untertitel
+wird je Sprache übersetzt. „Handfest“ ist deutsch → wird ersetzt (Claude-Vorschläge `marke/namen-claude.md`, Astra `frage-name-handfest-1`).
+(2) 8 Sprachen und Sprachumschalter (Mehr → Sprache) – vorhanden. (3) Reihenfolge: Name → Markenidee in einem Satz → Logo/App-Symbol → Grundstile aus
+derselben Markenidee → Bildschirm-Varianten; Name, Logo und Design gehören sichtbar zusammen. (4) Jede Stufe: Claude und Astra unabhängig, blind gemeinsam
+bewertet, bis 3 Runden, dann übernehmen; Zusatzkriterium „passt zu Name und Markenidee“. (5) Ergebnis und verworfene Vorschläge in `marke/`.
+
 **Bildschirme für die Entwurfsseite:** Start (Rechnungsliste) · Rechnung schreiben (Kernablauf) · Menüleiste · Angebote (Liste,
 Umwandeln) · Senden/E-Rechnung (Ergebnis) · Mehr/Firma (Profil) · Gesamtbild.
 
