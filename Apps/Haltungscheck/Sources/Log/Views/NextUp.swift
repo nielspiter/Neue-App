@@ -100,12 +100,15 @@ struct AccentBand<Content: View>: View {
         VStack(alignment: .leading, spacing: 12, content: content)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(theme.onAccent)
-            .background(theme.accent, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            .foregroundStyle(.primary)
+            // Leicht (SOLL.md 22:55): helle Karte mit Haarlinie und weichem Schatten statt farbigem Band.
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).stroke(Brand.line, lineWidth: 1))
+            .shadow(color: .black.opacity(0.05), radius: 12, y: 4)
     }
 }
 
-/// Dunkler Knopf auf der Akzent-Fläche („Starten“).
+/// Schwarzer Kapsel-Knopf auf der hellen Karte („Starten“; im Dunkelmodus weiß).
 struct OnAccentButtonStyle: ButtonStyle {
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
@@ -113,13 +116,13 @@ struct OnAccentButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Brand.font(.headline, weight: .bold))
-            .foregroundStyle(theme.accent)
+            .font(Brand.font(.headline, weight: .semibold))
+            .foregroundStyle(Color(.systemBackground))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 18)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 52 : 44)
-            .background(theme.onAccent.opacity(isEnabled ? 1 : 0.5), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            .background(Color.primary.opacity(isEnabled ? 1 : 0.4), in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -138,7 +141,7 @@ struct SmallChip: View {
             }
             Text(text).font(Brand.font(.caption, weight: .bold)).lineLimit(1)
         }
-        .foregroundStyle(highlighted ? theme.accent : Color.secondary)
+        .foregroundStyle(highlighted ? Brand.limeText : Color.secondary)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background((highlighted ? theme.accent : Color.secondary).opacity(0.16), in: RoundedRectangle(cornerRadius: 4, style: .continuous))

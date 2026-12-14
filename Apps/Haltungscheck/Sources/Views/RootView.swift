@@ -338,7 +338,7 @@ struct ExercisePickerSheet: View {
                 HStack {
                     Image(systemName: exercise.symbol)
                         .font(.title2.weight(.semibold))
-                        .foregroundStyle(isSelected ? theme.onAccent : theme.accent)
+                        .foregroundStyle(isSelected ? theme.onAccent : Brand.limeText)
                         .frame(width: 44, height: 44)
                         .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
                     Spacer()

@@ -83,9 +83,9 @@ struct LiftDetailView: View {
                     Chart(Array(points.enumerated()), id: \.offset) { _, point in
                         let y = lift.measure == .weightReps ? point.kg : Double(point.reps)
                         LineMark(x: .value(T("detail.date"), point.date), y: .value(T("set.col.kg"), y))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Brand.limeText)
                         PointMark(x: .value(T("detail.date"), point.date), y: .value(T("set.col.kg"), y))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Brand.limeText)
                     }
                     .frame(height: 180)
                     .accessibilityLabel(T("liftpage.chart.a11y", points.count))

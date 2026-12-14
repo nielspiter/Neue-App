@@ -2,29 +2,43 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Wettkampfscheibe“ (Platz 1, entwuerfe/bewertung.md, SOLL.md 7b): alle Stil-Werte an einer Stelle,
-/// damit ein späterer Wechsel des Grundstils nur diese Datei und `AppRecipe.theme` betrifft.
-/// Farben wie Wettkampf-Hantelscheiben (Gelb = jetzt dran, Rot = Rekord) auf Graphit; Zahlen in der schmalen
-/// Tafel-Schrift Teko, Fließtext in Archivo (beide frei nutzbar, Lizenz in Resources/Fonts/OFL-*.txt).
+/// Grundstil „Limette“ (v2, Platz 1 nach SOLL.md 22:55 „leicht und modern“; entwuerfe/bewertung.md, Stilregister cznay1):
+/// alle Stil-Werte an einer Stelle, damit ein späterer Wechsel nur diese Datei und `AppRecipe.theme` betrifft.
+/// Weiß und tiefes Schwarz, Limette nur für Fortschritt und die Haupthandlung; Zahlen groß und dünn in Outfit Light,
+/// Titel Outfit SemiBold, Fließtext Figtree (beide frei nutzbar, Lizenz in Resources/Fonts/OFL-*.txt).
 enum Brand {
     // MARK: Farben
-    static let plateYellow = Color(hex: 0xF5C400)
+    /// Akzent (Knöpfe, erledigte Sätze, Wochenziel); Schrift darauf immer dunkel (`ink`), Kontrast 13:1.
+    static let lime = Color(hex: 0xB9E82F)
+    /// Grüne Schrift auf Weiß/hellem Grün (5,8:1); im Dunkelmodus die Limette selbst.
+    static let limeText = adaptive(light: 0x456B00, dark: 0xB9E82F)
+    static let ink = Color(hex: 0x111315)
+    /// Haarlinien und Ränder.
+    static let line = adaptive(light: 0xE9EBE7, dark: 0x2C2E30)
+    /// Zweite Fläche (Felder, Stepper).
+    static let surface2 = adaptive(light: 0xF3F4F2, dark: 0x1C1E1F)
+    static let corner: CGFloat = 22
+
+    // Scheibenfarben im Scheibenrechner (Wettkampf-Farbcode, keine Markenfarben).
     static let plateRed = Color(hex: 0xE0262B)
-    static let graphite = Color(hex: 0x111214)
-    static let graphiteRaised = Color(hex: 0x1B1C20)
-    static let line = Color(hex: 0x34363D)
+    static let plateYellow = Color(hex: 0xF5C400)
     static let chalk = Color(hex: 0xF2F2EF)
-    static let ink = Color(hex: 0x0B0B0B)
-    static let corner: CGFloat = 3
+
+    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        Color(uiColor: UIColor { trait in
+            let v = trait.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+        })
+    }
 
     // MARK: Schriften
     /// Postscript-Namen der eingebetteten Schnitte (project.yml → UIAppFonts).
     private enum Face: String {
-        case tekoMedium = "Teko-Medium"
-        case tekoSemiBold = "Teko-SemiBold"
-        case archivoRegular = "ArchivoRoman-Regular"
-        case archivoSemiBold = "ArchivoRoman-SemiBold"
-        case archivoBold = "ArchivoRoman-Bold"
+        case outfitLight = "Outfit-Light"
+        case outfitSemiBold = "Outfit-SemiBold"
+        case figtreeRegular = "Figtree-Regular"
+        case figtreeSemiBold = "Figtree-SemiBold"
+        case figtreeBold = "Figtree-Bold"
 
         /// Fehlt die Datei (z. B. in Vorschauen), fällt die Schrift auf die Systemschrift zurück.
         var isAvailable: Bool { UIFont(name: rawValue, size: 12) != nil }
@@ -53,69 +67,66 @@ enum Brand {
         return .custom(face.rawValue, size: (baseSize(style) * scale).rounded(), relativeTo: style)
     }
 
-    /// Fließtext und Beschriftungen (Archivo).
+    /// Fließtext und Beschriftungen (Figtree).
     static func font(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         let face: Face
         if weight == .bold || weight == .heavy || weight == .black {
-            face = .archivoBold
+            face = .figtreeBold
         } else if weight == .semibold || weight == .medium {
-            face = .archivoSemiBold
+            face = .figtreeSemiBold
         } else {
-            face = .archivoRegular
+            face = .figtreeRegular
         }
         return custom(face, style, scale: 1, fallback: .system(style, weight: weight))
     }
 
-    /// Überschriften (Teko, schmal und hoch wie auf der Anzeigetafel; etwas größer, weil Teko klein läuft).
+    /// Überschriften (Outfit SemiBold, ruhig und rund).
     static func heading(_ style: Font.TextStyle) -> Font {
-        custom(.tekoSemiBold, style, scale: 1.3, fallback: .system(style, weight: .heavy).width(.condensed))
+        custom(.outfitSemiBold, style, scale: 1, fallback: .system(style, weight: .semibold, design: .rounded))
     }
 
-    /// Alle Zahlen (Gewicht, Wiederholungen, Volumen, Uhr): Tafel-Ziffern.
+    /// Alle Zahlen (Gewicht, Wiederholungen, Volumen, Uhr): groß und dünn (Outfit Light, etwas größer als der Textstil).
     static func number(_ style: Font.TextStyle) -> Font {
-        custom(.tekoSemiBold, style, scale: 1.35, fallback: .system(style, weight: .heavy).width(.condensed))
+        custom(.outfitLight, style, scale: 1.15, fallback: .system(style, weight: .light, design: .rounded))
     }
 
-    /// Kleine Großbuchstaben-Etiketten (z. B. „WOCHE“).
+    /// Kleine Etiketten (z. B. „WOCHE“).
     static func label(_ style: Font.TextStyle = .caption) -> Font {
-        custom(.tekoMedium, style, scale: 1.3, fallback: .system(style, weight: .semibold))
+        custom(.figtreeSemiBold, style, scale: 1, fallback: .system(style, weight: .semibold))
     }
 }
 
-/// Eigenes Diagramm statt Ring (SOLL.md 7b, K3): Wochenziel als Hantelstange, je Training eine Scheibe.
-/// Voll = erledigt, gestrichelter Umriss = noch offen; die Scheiben werden nach außen kleiner wie echte Scheiben.
+/// Eigenes Diagramm statt Ring (SOLL.md 7b, K3), leichte Fassung: dünne Stange, je Training eine schmale, runde Scheibe.
+/// Gefüllt = erledigt, feiner Umriss = noch offen; die Scheiben werden nach außen kleiner wie echte Scheiben.
 struct BarbellGoal: View {
     let done: Int
     let goal: Int
-    var color: Color = Brand.plateYellow
+    var color: Color = Brand.lime
 
     var body: some View {
         Canvas { context, size in
             let w = size.width, h = size.height, cx = w / 2, mid = h / 2
             let goal = max(goal, 1)
             let perSide = (goal + 1) / 2
-            let plateW = min(12, max(6, (w / 2 - 34) / CGFloat(max(perSide, 1)) - 3))
-            let step = plateW + 3
+            let plateW = min(9, max(5, (w / 2 - 20) / CGFloat(max(perSide, 1)) - 4))
+            let step = plateW + 4
 
-            // Stange und Griffzone
-            context.fill(Path(CGRect(x: 4, y: mid - 2.5, width: w - 8, height: 5)), with: .color(color.opacity(0.55)))
-            context.fill(Path(CGRect(x: cx - 14, y: mid - 5, width: 28, height: 10)), with: .color(color.opacity(0.35)))
+            var bar = Path()
+            bar.move(to: CGPoint(x: 6, y: mid))
+            bar.addLine(to: CGPoint(x: w - 6, y: mid))
+            context.stroke(bar, with: .color(.secondary.opacity(0.5)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
             for side in [-1.0, 1.0] {
-                // Verschluss-Kragen
-                let collarX = cx + side * 20 - (side < 0 ? 4 : 0)
-                context.fill(Path(CGRect(x: collarX, y: mid - 9, width: 4, height: 18)), with: .color(color))
                 for k in 0..<perSide {
                     let index = k * 2 + (side < 0 ? 0 : 1)
                     guard index < goal else { continue }
-                    let x = cx + side * (30 + CGFloat(k) * step) - (side < 0 ? plateW : 0)
-                    let plateH = max(h - 6 - CGFloat(k) * 6, h * 0.4)
+                    let x = cx + side * (16 + CGFloat(k) * step) - (side < 0 ? plateW : 0)
+                    let plateH = max(h - 8 - CGFloat(k) * 7, h * 0.4)
                     let rect = CGRect(x: x, y: (h - plateH) / 2, width: plateW, height: plateH)
-                    let shape = Path(roundedRect: rect, cornerRadius: 2)
                     if index < done {
-                        context.fill(shape, with: .color(color))
+                        context.fill(Path(roundedRect: rect, cornerRadius: plateW / 2), with: .color(color))
                     } else {
-                        let outline = Path(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: 2)
-                        context.stroke(outline, with: .color(color), style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
+                        let outline = Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: plateW / 2)
+                        context.stroke(outline, with: .color(.secondary.opacity(0.55)), lineWidth: 1.5)
                     }
                 }
             }

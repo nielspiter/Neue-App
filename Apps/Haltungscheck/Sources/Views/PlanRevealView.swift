@@ -38,7 +38,7 @@ struct PlanRevealView: View {
             Spacer()
             ZStack {
                 ProgressRing(progress: buildProgress, lineWidth: 10)
-                Image(systemName: "angle").font(.system(size: 38, weight: .bold)).foregroundStyle(theme.accent)
+                Image(systemName: "angle").font(.system(size: 38, weight: .bold)).foregroundStyle(Brand.limeText)
             }
             .frame(width: 110, height: 110)
             Text(T("plan.building")).font(Brand.heading(.title2))

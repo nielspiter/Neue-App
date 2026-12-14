@@ -165,7 +165,7 @@ struct TrainingScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol)
                 .font(.title3.weight(.bold))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(Brand.limeText)
                 .frame(width: 40, height: 40)
                 .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             Text(title)
@@ -191,7 +191,7 @@ struct TrainingScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             if !folder.isEmpty {
                 HStack(spacing: 10) {
-                    Image(systemName: "folder.fill").foregroundStyle(theme.accent)
+                    Image(systemName: "folder.fill").foregroundStyle(Brand.limeText)
                     Text(folder).font(Brand.font(.subheadline, weight: .bold))
                     Spacer()
                     Text("\(list.count)").font(Brand.font(.subheadline)).foregroundStyle(.secondary)
@@ -263,7 +263,7 @@ struct TrainingScreen: View {
                 .lineLimit(1)
             Text("\(plan.items.count)")
                 .font(Brand.font(.caption, weight: .bold))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(Brand.limeText)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)

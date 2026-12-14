@@ -44,7 +44,7 @@ struct FinishWorkoutSheet: View {
                                     Image(systemName: Feeling.symbols[value]).font(.title3)
                                     Text(Feeling.label(value)).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
                                 }
-                                .foregroundStyle(feeling == value ? theme.accent : Color.secondary)
+                                .foregroundStyle(feeling == value ? Brand.limeText : Color.secondary)
                                 .frame(maxWidth: .infinity, minHeight: 52)
                             }
                             .buttonStyle(.plain)
@@ -135,7 +135,7 @@ struct WorkoutSummaryView: View {
                             Label {
                                 Text(LiftLibrary.lift(record.liftID, custom: custom).name + " · " + T("record.kind.\(record.kind)"))
                             } icon: {
-                                Image(systemName: "trophy.fill").foregroundStyle(theme.accent)
+                                Image(systemName: "trophy.fill").foregroundStyle(Brand.limeText)
                             }
                         }
                     }

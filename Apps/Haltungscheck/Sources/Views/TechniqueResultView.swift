@@ -105,7 +105,7 @@ struct TechniqueResultView: View {
                             Label {
                                 Text(tip).font(Brand.font(.subheadline))
                             } icon: {
-                                Image(systemName: "\(index + 1).circle.fill").foregroundStyle(theme.accent)
+                                Image(systemName: "\(index + 1).circle.fill").foregroundStyle(Brand.limeText)
                             }
                         }
                     }
@@ -233,11 +233,11 @@ struct TechniqueResultView: View {
                     Card {
                         Label {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(T("result.change")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
+                                Text(T("result.change")).font(.caption.weight(.semibold)).foregroundStyle(Brand.limeText)
                                 Text(analysis.changeVsPrevious).font(Brand.font(.subheadline))
                             }
                         } icon: {
-                            Image(systemName: "arrow.left.arrow.right").foregroundStyle(theme.accent)
+                            Image(systemName: "arrow.left.arrow.right").foregroundStyle(Brand.limeText)
                         }
                     }
                 }
@@ -265,7 +265,7 @@ struct TechniqueResultView: View {
         HStack {
             Label(exercise.title, systemImage: exercise.symbol)
                 .font(Brand.font(.headline))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(Brand.limeText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Spacer()
@@ -292,7 +292,7 @@ struct TechniqueResultView: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title2)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Brand.limeText)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("result.more.menu"))
@@ -335,7 +335,7 @@ struct TechniqueResultView: View {
             Card {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(question, systemImage: "questionmark.bubble.fill")
-                        .font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
+                        .font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(Brand.limeText)
                     Text(answer).font(Brand.font(.subheadline))
                 }
             }
@@ -347,7 +347,7 @@ struct TechniqueResultView: View {
                     .submitLabel(.send)
                     .onSubmit { send(onAsk) }
                 Button { send(onAsk) } label: {
-                    Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(theme.accent)
+                    Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(Brand.limeText)
                 }
                 .disabled(draftQuestion.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityLabel(T("result.ask.send"))

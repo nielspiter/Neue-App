@@ -5,21 +5,21 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "exercise"
 
-    /// Grundstil „Wettkampfscheibe“ (Platz 1 nach Bewertung A–F, entwuerfe/bewertung.md; Stilregister cznay1):
-    /// Scheiben-Gelb und Rekord-Rot auf Graphit, knappe 3-px-Ecken, Schriften Teko/Archivo in den eigenen Bildschirmen (Brand.swift).
+    /// Grundstil „Limette“ (v2, leicht und modern, Platz 1 nach Bewertung A–F, entwuerfe/bewertung.md; Stilregister cznay1):
+    /// Weiß und Schwarz, Limette als einziger Akzent, weiche 22-pt-Ecken, Kapsel-Knöpfe, Schriften Outfit/Figtree (Brand.swift).
     /// Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
     static let theme = Theme(
-        accent: Brand.plateYellow,
-        accentSecondary: Brand.plateRed,
+        accent: Brand.lime,
+        accentSecondary: Brand.limeText,
         onAccent: Brand.ink,
         fontDesign: .default,
         cornerRadius: Brand.corner,
         scanSymbol: "figure.strengthtraining.functional",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .elevated,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .classic,
             onboardingProgress: .segments,

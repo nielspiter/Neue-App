@@ -104,8 +104,8 @@ struct PlateBarView: View {
                 let h = Self.height(plate) * size.height
                 let w = Self.width(plate)
                 let rect = CGRect(x: x, y: mid - h / 2, width: w, height: h)
-                context.fill(Path(roundedRect: rect, cornerRadius: Brand.corner), with: .color(Self.color(plate)))
-                context.stroke(Path(roundedRect: rect, cornerRadius: Brand.corner), with: .color(Brand.ink.opacity(0.6)), lineWidth: 1)
+                context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(Self.color(plate)))
+                context.stroke(Path(roundedRect: rect, cornerRadius: 3), with: .color(Brand.ink.opacity(0.6)), lineWidth: 1)
                 x += w + 2
             }
         }

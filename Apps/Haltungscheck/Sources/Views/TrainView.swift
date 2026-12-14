@@ -76,7 +76,7 @@ struct TrainView: View {
             AdaptiveStack(spacing: 14) {
                 Image(systemName: "camera.fill")
                     .font(.title2.weight(.bold))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Brand.limeText)
                     .frame(width: 54, height: 54)
                     .background(.white, in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
@@ -102,7 +102,7 @@ struct TrainView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Image(systemName: "camera.viewfinder")
                     .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Brand.limeText)
                 Text(T("train.first.title")).font(Brand.heading(.title3))
                 Text(T("train.first.body")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 Button(T("train.first.cta")) { onCheck(myExercises.first) }
@@ -120,10 +120,10 @@ struct TrainView: View {
                 Spacer()
                 Text(Exercise.title(for: focus.exercise)).font(.caption.weight(.semibold))
             }
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(Brand.limeText)
             Text(focus.fault.title).font(Brand.heading(.title2)).foregroundStyle(.primary)
             if !focus.fault.cue.isEmpty {
-                Text("„\(focus.fault.cue)“").font(Brand.font(.body, weight: .semibold)).foregroundStyle(theme.accent)
+                Text("„\(focus.fault.cue)“").font(Brand.font(.body, weight: .semibold)).foregroundStyle(Brand.limeText)
             }
             if !focus.fault.drill.isEmpty {
                 Label(focus.fault.drill, systemImage: "figure.cooldown")
@@ -139,12 +139,12 @@ struct TrainView: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
                         .background(done ? AnyShapeStyle(theme.accent.opacity(0.12)) : AnyShapeStyle(theme.accent), in: Capsule())
-                        .foregroundStyle(done ? theme.accent : theme.onAccent)
+                        .foregroundStyle(done ? Brand.limeText : theme.onAccent)
                 }
                 .disabled(done)
                 Button(T("train.focus.all"), action: onShowFaults)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Brand.limeText)
             }
         }
         .padding(18)
@@ -183,7 +183,7 @@ struct TrainView: View {
                 } else {
                     Image(systemName: exercise.symbol)
                         .font(.title3.weight(.semibold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(Brand.limeText)
                         .frame(width: 52, height: 52)
                         .background(theme.accent.opacity(0.12), in: Circle())
                 }

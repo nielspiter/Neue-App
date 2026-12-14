@@ -95,7 +95,7 @@ struct StreakBand: View {
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(streak)")
-                        .font(theme.number(.largeTitle))
+                        .font(Brand.number(.largeTitle))
                         .monospacedDigit()
                     Text(streak == 1 ? T("band.weeks.one") : T("band.weeks"))
                         .font(Brand.font(.subheadline, weight: .bold))
@@ -106,11 +106,11 @@ struct StreakBand: View {
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 8)
                 // Hantel-Wochenziel statt Mini-Balken (Entwurf Verlauf-3, SOLL.md 7b).
-                BarbellGoal(done: thisWeek, goal: goal, color: theme.onAccent)
+                BarbellGoal(done: thisWeek, goal: goal)
                     .frame(width: 150, height: 52)
             }
             Rectangle()
-                .fill(theme.onAccent.opacity(0.25))
+                .fill(Brand.line)
                 .frame(height: 1)
             nextRow
         }
@@ -253,7 +253,7 @@ struct ResumeCard: View {
                         }
                     }
                     Spacer()
-                    Text(T("resume.cta")).font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
+                    Text(T("resume.cta")).font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(Brand.limeText)
                 }
                 .padding(14)
                 .cardSurface(selected: true)
@@ -285,7 +285,7 @@ struct WorkoutCard: View {
                 Label(LogMath.duration(workout.duration), systemImage: "clock")
                 Label(LogMath.volume(workout.volume), systemImage: "scalemass")
                 if records > 0 {
-                    Label(T("history.records", records), systemImage: "trophy.fill").foregroundStyle(theme.accent)
+                    Label(T("history.records", records), systemImage: "trophy.fill").foregroundStyle(Brand.limeText)
                 }
             }
             .font(Brand.font(.subheadline))
@@ -366,7 +366,7 @@ struct WorkoutDetailView: View {
                         HStack {
                             Text(set.kind.short ?? "\(index + 1)")
                                 .font(Brand.font(.subheadline, weight: .semibold))
-                                .foregroundStyle(set.kind == .normal ? Color.secondary : theme.accent)
+                                .foregroundStyle(set.kind == .normal ? Color.secondary : Brand.limeText)
                                 .frame(width: 28, alignment: .leading)
                             Text(SetText.short(set, measure: lift.measure)).monospacedDigit()
                             Spacer()

@@ -115,7 +115,7 @@ struct MeScreen: View {
                     } label: {
                         Image(systemName: "slider.horizontal.3")
                             .font(.body.weight(.bold))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Brand.limeText)
                             .frame(minWidth: 36, minHeight: 32)
                     }
                     .accessibilityLabel(T("me.goal.change"))
@@ -200,7 +200,7 @@ struct MeScreen: View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.body.weight(.bold))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(Brand.limeText)
                 .frame(width: 28)
             Text(title)
                 .font(Brand.font(.body))
@@ -223,7 +223,7 @@ struct MeScreen: View {
             core.isPaywallPresented = true
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "sparkles").foregroundStyle(theme.accent)
+                Image(systemName: "sparkles").foregroundStyle(Brand.limeText)
                 Text(T("me.plus.line"))
                     .font(Brand.font(.footnote, weight: .semibold))
                     .foregroundStyle(.secondary)
@@ -280,7 +280,7 @@ struct MeTile: View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol)
                 .font(.headline.weight(.bold))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(Brand.limeText)
                 .frame(width: 36, height: 36)
                 .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             Text(title)
@@ -290,7 +290,7 @@ struct MeTile: View {
                 .minimumScaleFactor(0.8)
             Text(detail)
                 .font(Brand.font(.caption, weight: highlighted ? .bold : .regular))
-                .foregroundStyle(highlighted ? theme.accent : Color.secondary)
+                .foregroundStyle(highlighted ? Brand.limeText : Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -376,7 +376,7 @@ struct VolumeCard: View {
                 Chart(points) { point in
                     BarMark(x: .value(T("stats.week"), point.week, unit: .weekOfYear),
                             y: .value(T("stats.volume.t"), point.tonnes))
-                        .foregroundStyle(point.current ? theme.accent : Color.gray.opacity(0.55))
+                        .foregroundStyle(point.current ? Brand.limeText : Color.gray.opacity(0.55))
                 }
                 .chartYAxis {
                     AxisMarks(position: .leading, values: .automatic(desiredCount: 3))
@@ -488,7 +488,7 @@ struct RecordsCard: View {
     private func recordRow(_ liftID: String, kg: Double, date: Date?) -> some View {
         HStack(spacing: 12) {
             Image(systemName: "trophy.fill")
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(Brand.limeText)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LiftLibrary.lift(liftID, custom: custom).name)
@@ -502,7 +502,7 @@ struct RecordsCard: View {
             Text(T("volume.kg", LogMath.kg(kg)))
                 .font(theme.number(.title3))
                 .monospacedDigit()
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(Brand.limeText)
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
@@ -528,7 +528,7 @@ struct LiftsListScreen: View {
                         Label(lift.name, systemImage: lift.symbol)
                         Spacer()
                         if used.contains(lift.id) {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.limeText)
                                 .accessibilityLabel(T("lifts.used"))
                         }
                     }
@@ -648,7 +648,7 @@ struct MeasuresScreen: View {
                 Section {
                     Chart(measures) { m in
                         LineMark(x: .value(T("detail.date"), m.date), y: .value(T("measures.weight"), m.weightKg))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Brand.limeText)
                     }
                     .chartYScale(domain: .automatic(includesZero: false))
                     .frame(height: 160)
