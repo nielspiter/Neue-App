@@ -13,3 +13,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste unten
 - 14.12.2026 17:35 · Konto 1 · (Abstimmung 18:35) · Blinde Claude-Bewertung (entwuerfe/abstimmung-claude-1.md): Astra-Entwürfe gewinnen fast überall, Grundstil „Nachtdruck“; Übergabe an Konto 2, Konto 1 hört hier auf (Regel 18:05).
 - 14.12.2026 18:25 · Konto 2 (Teil 2) · Wecker-Runde 17:58 · TestFlight/Fotos ohne Rechner abgebrochen → Prüflauf neu eingereiht; Design-Abstimmung Runde 2 mit Astra angefragt (Ich + Nachtbildschirm in „Nachtdruck“ ergänzt).
 - 14.12.2026 22:00 · Konto 2 (Teil 2) · Wecker-Runden 18:58–21:58 (Sitzung war unterbrochen) · Prüflauf erneut ohne Rechner abgebrochen → neu eingereiht; Namenssuche gestartet (Nachtbuch ist deutsch): Claude-Liste, Astra-Auftrag, Soll §13.
+- 14.12.2026 23:30 · Konto 2 (Teil 2) · Wecker-Runde 22:58 · Astra Runde 2 Design: Einigung (Nachtdruck) → sofort eingebaut (vorab freigegeben); Namens-Runde 2 angefragt; Prüflauf mit neuem Design folgt.

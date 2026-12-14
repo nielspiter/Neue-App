@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü wie beim Leitbild: Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich.
+/// Menü Nachtdruck (Abstimmung Claude + Astra, Runde 2): vier Text-Reiter Nacht · Tagebuch · Verlauf · Ich,
+/// „Gute Nacht“ ist eine getrennte Hauptaktion auf der Seite Nacht (kein Mittelknopf).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AlarmEngine.self) private var engine
@@ -13,26 +14,16 @@ struct RootView: View {
     @MainActor private static var didSeed = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "night", title: T("tab.night"), systemImage: "moon") {
-                    NightHomeView(onSleep: { showNight = true }, onOpenNight: { morning = $0 })
-                },
-                ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
-                    DiaryView(onOpen: { morning = $0 })
-                },
-                ShellTab(id: "trend", title: T("tab.trend"), systemImage: "chart.bar") {
-                    TrendView()
-                },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
-                    ProfileScreen()
-                }
-            ],
-            selection: $tab,
-            scanLabel: T("sleep.button"),
-            scanTitle: T("sleep.button"),
-            onScan: { showNight = true }
-        )
+        NachtShell(selection: $tab, tabs: [
+            ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
+        ]) { id in
+            switch id {
+            case "diary": DiaryView(onOpen: { morning = $0 })
+            case "trend": TrendView()
+            case "me": ProfileScreen()
+            default: NightHomeView(onSleep: { showNight = true }, onOpenNight: { morning = $0 })
+            }
+        }
         .fullScreenCover(isPresented: $showNight) {
             NightFlowView(onFinish: { night in
                 showNight = false
@@ -60,6 +51,57 @@ struct RootView: View {
             let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first
             morning = latest
         default: break
+        }
+    }
+}
+
+/// Eigene Menüleiste: vier Wörter ohne Symbole, aktiver Reiter Mint mit Unterstreichung. Bei sehr großer Schrift
+/// 2 × 2 statt einer Zeile, damit nichts abgeschnitten wird.
+struct NachtShell<Content: View>: View {
+    @Binding var selection: String
+    let tabs: [(String, String)]
+    @ViewBuilder let content: (String) -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content(selection)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Rectangle().fill(Palette.line).frame(height: 1)
+            Group {
+                if typeSize.isAccessibilitySize {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 4) { items }
+                } else {
+                    HStack(spacing: 4) { items }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 6)
+            .background(Palette.night.ignoresSafeArea(edges: .bottom))
+        }
+        .background(Palette.ground.ignoresSafeArea())
+    }
+
+    @ViewBuilder private var items: some View {
+        ForEach(tabs.indices, id: \.self) { index in
+            let id = tabs[index].0
+            let title = tabs[index].1
+            let on = id == selection
+            Button { selection = id } label: {
+                VStack(spacing: 4) {
+                    Text(title)
+                        .font(Typo.text(16, relativeTo: .subheadline, bold: on))
+                        .foregroundStyle(on ? Palette.mint : Palette.ink)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.9)
+                    Rectangle().fill(on ? Palette.mint : .clear).frame(height: 2)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
         }
     }
 }

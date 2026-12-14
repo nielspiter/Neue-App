@@ -79,6 +79,12 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   Nachtrag 19:50 (deutsch) → Namenssuche: Claude `marke/namen-claude-1.md` (Favorit Aubade), Astra `frage-name-nachtbuch-1` angefragt;
   SOLL.md Abschnitt 13 „Marke und Gestaltung“; Hürde „Name prüfen“ in HUERDEN.md.
 
+- 14.12. 23:30 Wien (Konto 2, Teil 2): **Design-Abstimmung abgeschlossen (Runde 2, einig)** → Stil 6 „Nachtdruck“ eingebaut
+  (`entwuerfe/abstimmung.md`): Palette.swift (Farben + `Typo` mit Literata/Source Sans 3 in `Resources/Fonts`, OFL; Info.plist UIAppFonts,
+  immer dunkel), eigene Menüleiste `NachtShell` in RootView (4 Text-Reiter, kein Kern-TabShell mehr), Start/Tagebuch/Morgen/Verlauf/
+  Nachtbildschirm/Ich nach Platz 1 umgebaut, 30 neue Textschlüssel in 8 Sprachen. Noch NICHT übersetzt (CI-Mac-Warteschlange).
+  Name: Astra Runde 1 Favorit „Tintono“ (Claude: „Aubade“) → Runde 2 blind angefragt (`frage-name-nachtbuch-2`).
+
 ## Nächster Schritt
 0. Astra-Ergebnisse frage-name-nachtbuch-1.md und frage-design-nachtbuch-2.md (cznay1) abholen. Name: Runde 2 = beide Listen blind
    gemeinsam bewerten (Auftrag mit beiden Listen ohne Herkunft), dann Name übernehmen, Symbol (Claude ≥ 3 SVG + Astra), danach Stil prüfen.

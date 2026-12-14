@@ -2,9 +2,10 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben von Nachtbuch: Grunddesign „Morgenröte“ (Empfehlung der Entwurfsseite v2, gilt bis zur Wahl des Inhabers):
-/// Flieder, Pfirsich-Morgenlicht, Dämmerungsblau, eine dunkle Nachtkarte.
-/// Jede Farbe hat eine Fassung für den dunklen Modus.
+/// Farben von Nachtbuch: Grundstil 6 „Nachtdruck“ (Design-Abstimmung Claude + Astra, Runde 2, 14.12.2026, einig).
+/// Immer dunkel (Info.plist UIUserInterfaceStyle = Dark). Farblogik (Astra Runde 2, 3.2):
+/// Creme = Inhalt · Grau = Nebeninformation · Orange = Hauptaktion und Weckton · Mint = Auswahl, aktiver Reiter, bestätigter Zustand.
+/// Orange nie für „schlechte Nacht“, Mint nie für „gute Nacht“.
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -14,36 +15,58 @@ enum Palette {
         })
     }
 
-    static let accent = dynamic(0x7A5AE0, 0xA48BFF)
-    static let accentSoft = dynamic(0xECE5FC, 0x2E2650)
-    static let ground = dynamic(0xFAF2F6, 0x15121F)
-    static let card = dynamic(0xFFFFFF, 0x211C2E)
-    static let line = dynamic(0xEDE2EC, 0x342D45)
-    static let ink = dynamic(0x2B2541, 0xF1EEF8)
-    static let muted = dynamic(0x6B6485, 0xB3ADC8)
-    static let sage = dynamic(0x2F7FA0, 0x8CCBE6)
-    static let sageSoft = dynamic(0xFFE6DC, 0x3A2A30)
-    /// Dunkle Karte für „Heute Abend“ und den Nachtbildschirm (in beiden Modi dunkel).
-    static let night = dynamic(0x2E2452, 0x231B40)
-    static let nightInk = Color(hex: 0xF4F0FF)
+    /// Hauptaktion und Weckton (Orange, 9,5:1 auf dem Grund).
+    static let accent = Color(hex: 0xFFB476)
+    /// Schrift auf Orange (dunkel, 9,5:1).
+    static let onAccent = Color(hex: 0x211D27)
+    /// Auswahl, aktiver Reiter, bestätigter Zustand (Mint).
+    static let mint = Color(hex: 0x8FDED1)
+    /// Hinterlegung einer Auswahl.
+    static let accentSoft = Color(hex: 0x23363A)
+    static let ground = Color(hex: 0x211D27)
+    static let card = Color(hex: 0x312A36)
+    static let line = Color(hex: 0x4A4150)
+    static let ink = Color(hex: 0xF5E9D5)
+    static let muted = Color(hex: 0xC6B9C5)
+    /// Zweite Farbe (früher Salbei) = Mint.
+    static let sage = mint
+    static let sageSoft = accentSoft
+    /// Nachtbildschirm (noch dunkler als der Grund).
+    static let night = Color(hex: 0x16131B)
+    static let nightInk = Color(hex: 0xF5E9D5)
+}
+
+/// Schriften von Nachtdruck: Literata (Buchschrift) für Überschriften, große Uhrzeiten und einzelne Zahlen,
+/// Source Sans 3 für Bedienung, Tabellen und Text. Beide unter SIL Open Font License (Resources/Fonts/OFL-*.txt).
+/// Wachsen mit der eingestellten Schriftgröße (relativeTo).
+enum Typo {
+    static func book(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, bold: Bool = false) -> Font {
+        .custom(bold ? "Literata-SemiBold" : "Literata-Regular", size: size, relativeTo: style)
+    }
+    static func text(_ size: CGFloat = 17, relativeTo style: Font.TextStyle = .body, bold: Bool = false) -> Font {
+        .custom(bold ? "SourceSans3-SemiBold" : "SourceSans3-Regular", size: size, relativeTo: style)
+    }
+    static let body = text(17)
+    static let label = text(13, relativeTo: .footnote, bold: true)
 }
 
 extension View {
-    /// Karte im Stil der App: weiße Fläche mit feiner Kante.
+    /// Abschnitt im Stil Nachtdruck: keine Karte, sondern eine Linie darüber (Linien statt Karten, kein Schatten).
     func nachtCard(padding: CGFloat = 16) -> some View {
-        self.padding(padding)
+        self.padding(.vertical, padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 
-    /// Heller Flieder-Hintergrund der App über die ganze Fläche.
+    /// Dunkler Aubergine-Grund über die ganze Fläche, Grundschrift Source Sans 3.
     func nachtBackground() -> some View {
-        background(Palette.ground.ignoresSafeArea())
+        self.font(Typo.body)
+            .foregroundStyle(Palette.ink)
+            .background(Palette.ground.ignoresSafeArea())
     }
 }
 
-/// Überschrift in runder, kräftiger Schrift (Grunddesign Morgenröte) (wächst mit der eingestellten Schriftgröße).
+/// Überschrift in der Buchschrift Literata (wächst mit der eingestellten Schriftgröße).
 struct SerifTitle: View {
     let text: String
     var style: Font.TextStyle = .largeTitle
@@ -55,9 +78,19 @@ struct SerifTitle: View {
 
     var body: some View {
         Text(text)
-            .font(.system(style, design: .rounded, weight: .bold))
+            .font(Typo.book(Self.size(style), relativeTo: style))
             .foregroundStyle(Palette.ink)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    static func size(_ style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: return 34
+        case .title: return 30
+        case .title2: return 24
+        case .title3: return 21
+        default: return 19
+        }
     }
 }
 
@@ -69,45 +102,30 @@ struct SectionLabel: View {
 
     var body: some View {
         Text(text)
-            .font(.footnote.weight(.semibold))
+            .font(Typo.label)
+            .textCase(.uppercase)
+            .tracking(0.6)
             .foregroundStyle(Palette.muted)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Gesicht für das Gefühl 1 bis 5 (eigene Zeichnung, keine Emoji).
+/// Gefühl 1 bis 5 als neutrale Zahl in der Buchschrift (Nachtdruck: keine Gesichter, keine Wertungsfarbe; Astra Runde 2).
+/// Name bleibt für die Aufrufstellen.
 struct FeelingFace: View {
     let value: Int
     var size: CGFloat = 28
 
     var body: some View {
-        Canvas { context, canvas in
-            let s = min(canvas.width, canvas.height)
-            let rect = CGRect(x: 1, y: 1, width: s - 2, height: s - 2)
-            context.fill(Path(ellipseIn: rect), with: .color(Self.fill(value)))
-            context.stroke(Path(ellipseIn: rect), with: .color(Palette.ink.opacity(0.55)), lineWidth: max(1.2, s / 18))
-            let eye = s * 0.07
-            for x in [0.36, 0.64] {
-                context.fill(Path(ellipseIn: CGRect(x: s * x - eye / 2, y: s * 0.38, width: eye, height: eye)), with: .color(Palette.ink.opacity(0.8)))
-            }
-            var mouth = Path()
-            let curve = CGFloat(value - 3) * s * 0.06
-            mouth.move(to: CGPoint(x: s * 0.32, y: s * 0.64))
-            mouth.addQuadCurve(to: CGPoint(x: s * 0.68, y: s * 0.64), control: CGPoint(x: s * 0.5, y: s * 0.64 + curve * 2))
-            context.stroke(mouth, with: .color(Palette.ink.opacity(0.8)), style: StrokeStyle(lineWidth: max(1.4, s / 16), lineCap: .round))
+        HStack(alignment: .firstTextBaseline, spacing: 1) {
+            Text(value > 0 ? "\(value)" : "–").font(Typo.book(size * 0.9, bold: true)).foregroundStyle(Palette.ink)
+            Text("/5").font(Typo.text(size * 0.45)).foregroundStyle(Palette.muted)
         }
-        .frame(width: size, height: size)
+        .frame(minWidth: size, minHeight: size)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(Feeling.title(value))
     }
 
-    static func fill(_ value: Int) -> Color {
-        switch value {
-        case 1: return Palette.dynamic(0xF2C4B3, 0x6B3A2C)
-        case 2: return Palette.dynamic(0xF6D6B0, 0x6B4E2C)
-        case 3: return Palette.dynamic(0xF4E3A6, 0x5E5530)
-        case 4: return Palette.dynamic(0xD6E6C4, 0x3E5536)
-        case 5: return Palette.dynamic(0xC3E0CF, 0x2F5444)
-        default: return Palette.line
-        }
-    }
+    /// Früher Wertungsfarbe je Gefühl; jetzt überall gleich (keine gute/schlechte Färbung).
+    static func fill(_ value: Int) -> Color { Palette.card }
 }

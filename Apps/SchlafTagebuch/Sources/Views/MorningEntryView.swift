@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Morgen-Eintrag (Entwurf Ablauf-B1): alles auf einer Seite, mit vier Tipps fertig. Dient auch zum Ändern einer Nacht.
+/// Morgen-Eintrag (Nachtdruck, Platz 1 Astra-2-2): Gefühl als fünf Wortzeilen, ein Tipp genügt, alles Weitere freiwillig.
+/// Nichts ist vorausgewählt. Dient auch zum Ändern einer Nacht.
 struct MorningEntryView: View {
     @Bindable var night: Night
     @Environment(\.dismiss) private var dismiss
@@ -17,29 +18,30 @@ struct MorningEntryView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        SerifTitle(T("morning.title"), style: .title)
-                        Text((night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.wide).day().month(.wide)))
-                            .font(.subheadline).foregroundStyle(Palette.muted)
-                    }
-                    feelingCard
+                    Text(T("morning.title") + " · " + (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.wide).day().month(.wide)))
+                        .font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
+                    SerifTitle(T("morning.feeling"), style: .title)
                     timesBar
-                    latencyCard
-                    HStack(alignment: .top, spacing: 12) {
-                        wakeupsCard
-                        memoCard
+                    feelingCard
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("morning.more")).font(Typo.book(21, relativeTo: .title3))
+                        Text(T("morning.more.sub")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
                     }
+                    .padding(.top, 10)
+                    latencyCard
+                    wakeupsCard
+                    memoCard
                     VStack(alignment: .leading, spacing: 10) {
                         SectionLabel(T("morning.evening"))
                         NoteChips(selection: $notes)
                     }
                     .nachtCard(padding: 14)
-                    Text(T("morning.private")).font(.footnote).foregroundStyle(Palette.muted)
+                    Text(T("morning.private")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
                     Button(role: .destructive) { confirmDelete = true } label: {
-                        Text(T("morning.delete")).frame(maxWidth: .infinity, minHeight: 44)
+                        Text(T("morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.accent).frame(maxWidth: .infinity, minHeight: 44)
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 22).padding(.vertical, 12)
             }
             .nachtBackground()
             .safeAreaInset(edge: .bottom) {
@@ -69,53 +71,53 @@ struct MorningEntryView: View {
         }
     }
 
+    /// Fünf Zeilen von „Sehr gut“ bis „Sehr schlecht“, Auswahl Mint mit Haken (Wort statt Gesicht, alle Sprachen).
     private var feelingCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(T("morning.feeling"))
-            HStack(spacing: 4) {
-                ForEach(Array(Feeling.range), id: \.self) { value in
-                    let on = night.feeling == value
-                    Button { night.feeling = value } label: {
-                        VStack(spacing: 6) {
-                            FeelingFace(value: value, size: 44)
-                                .padding(4)
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(on ? Palette.accent : .clear, lineWidth: 2))
-                            Text(Feeling.title(value))
-                                .font(.caption.weight(on ? .bold : .regular))
-                                .foregroundStyle(on ? Palette.accent : Palette.muted)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
+        VStack(spacing: 0) {
+            ForEach(Array(Feeling.range).reversed(), id: \.self) { value in
+                let on = night.feeling == value
+                Button { night.feeling = value } label: {
+                    HStack(spacing: 22) {
+                        Text("\(value)").font(Typo.book(22, relativeTo: .title3)).frame(minWidth: 18)
+                        Text(Feeling.title(value)).font(Typo.text(18, relativeTo: .body, bold: on))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        if on { Image(systemName: "checkmark").font(.body.weight(.semibold)) }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Feeling.title(value))
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                    .padding(.horizontal, on ? 14 : 0)
+                    .frame(minHeight: 56)
+                    .background(on ? Palette.mint : .clear)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: on ? 0 : 1) }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Feeling.title(value))
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .nachtCard(padding: 14)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: 1) }
     }
 
+    /// Bettzeit als Linie von–bis, ganze Zeile antippbar („Bettzeiten ändern“). Dauer = Zeit im Bett, nicht Schlaf.
     private var timesBar: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             Button { withAnimation { editTimes.toggle() } } label: {
-                HStack {
-                    Image(systemName: "moon.fill")
-                    Text("\(night.bedtime.local(date: .omitted, time: .shortened)) – \(wake.local(date: .omitted, time: .shortened))")
-                        .monospacedDigit()
-                    Spacer()
-                    Text(SleepMath.durationText(SleepMath.sleepDuration(bed: night.bedtime, wake: wake, latencyMinutes: night.latency.rawValue)))
-                        .font(.system(.title3, design: .rounded, weight: .bold))
-                    Image(systemName: editTimes ? "chevron.up" : "pencil")
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) {
+                        Text(night.bedtime.local(date: .omitted, time: .shortened)).monospacedDigit()
+                        Rectangle().fill(Palette.accent).frame(height: 1)
+                        Text(wake.local(date: .omitted, time: .shortened)).monospacedDigit()
+                        Text(T("morning.inbed", SleepMath.durationText(max(0, wake.timeIntervalSince(night.bedtime)))))
+                            .font(Typo.text(16, bold: true))
+                    }
+                    .font(Typo.text(16))
+                    Text(T("morning.times.hint")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.mint)
                 }
-                .foregroundStyle(Palette.nightInk)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 54)
-                .background(Palette.night, in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(T("morning.times.hint"))
             if editTimes {
                 VStack(spacing: 4) {
                     DatePicker(T("morning.times.bed"), selection: $night.bedtime, in: ...wake, displayedComponents: [.date, .hourAndMinute])
@@ -134,12 +136,12 @@ struct MorningEntryView: View {
                     let on = night.latency == value
                     Button { night.latency = on ? .unknown : value } label: {
                         Text(value.title)
-                            .font(.subheadline.weight(.medium))
-                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .font(Typo.text(16, bold: on))
+                            .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(on ? Palette.accent : Palette.ink)
-                            .background(on ? Palette.accentSoft : Palette.card, in: Capsule())
-                            .overlay(Capsule().stroke(on ? Palette.accent : Palette.line, lineWidth: on ? 1.5 : 1))
+                            .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                            .background(on ? Palette.mint : .clear, in: Rectangle())
+                            .overlay(Rectangle().stroke(on ? Palette.mint : Palette.line, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -155,7 +157,7 @@ struct MorningEntryView: View {
             HStack(spacing: 10) {
                 stepButton("minus") { night.wakeups = max(0, night.wakeups - 1) }
                 Text("\(night.wakeups)")
-                    .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
+                    .font(Typo.book(26, relativeTo: .title2)).monospacedDigit()
                     .frame(minWidth: 28)
                     .foregroundStyle(Palette.ink)
                 stepButton("plus") { night.wakeups = min(20, night.wakeups + 1) }
@@ -187,9 +189,9 @@ struct MorningEntryView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.headline)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.mint)
                 .frame(width: 44, height: 44)
-                .background(Palette.accentSoft, in: Circle())
+                .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }

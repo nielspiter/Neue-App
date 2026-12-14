@@ -3,7 +3,8 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“ (Entwurf Profil-B1): Wecker, Schlafprotokoll, Erinnerung, Abo, Datenschutz und Hilfe.
+/// „Ich“ (Nachtdruck, Platz 1 Claude-6-1): Schlafprotokoll als Dokument oben, dann Wecker, Abo und Daten, Sprache, Hilfe.
+/// Linien statt Karten, keine Symbole vor den Zeilen.
 /// Eigene Liste statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt,
 /// die es in Nachtbuch nicht gibt.
 struct ProfileScreen: View {
@@ -43,6 +44,37 @@ struct ProfileScreen: View {
         NavigationStack {
             List {
                 Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("profile.pdf.kicker")).font(Typo.label).textCase(.uppercase).tracking(0.6).foregroundStyle(Palette.muted)
+                        Text(T("profile.pdf.title")).font(Typo.book(24, relativeTo: .title2))
+                        Text(T("profile.pdf.footer")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
+                        Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 4)
+                        Group {
+                            if core.purchases.hasAccess {
+                                if let protocolURL {
+                                    ShareLink(item: protocolURL) {
+                                        Text(T("profile.pdf.share")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accent)
+                                    }
+                                } else {
+                                    Text(T("profile.pdf.empty")).foregroundStyle(Palette.muted)
+                                }
+                            } else {
+                                Button { core.isPaywallPresented = true } label: {
+                                    Text(T("profile.pdf.locked")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accent)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    .padding(16)
+                    .overlay(Rectangle().stroke(Palette.accent, lineWidth: 1))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                    .listRowBackground(Palette.ground)
+                    .listRowSeparator(.hidden)
+                }
+                .listRowBackground(Palette.ground)
+                Section {
                     Button { showAlarm = true } label: {
                         row("alarm", T("profile.alarm"), T("profile.alarm.value", SleepMath.clockText(minutesOfDay: hour * 60 + minute),
                                                               window == 0 ? T("window.off.short") : T("window.minutes", window)))
@@ -61,30 +93,12 @@ struct ProfileScreen: View {
                         DatePicker(T("profile.reminder.time"), selection: reminderTime, displayedComponents: .hourAndMinute)
                     }
                 } header: {
-                    Text(T("profile.section.alarm"))
+                    SectionLabel(T("profile.section.alarm"))
                 }
-                Section {
-                    if core.purchases.hasAccess {
-                        if let protocolURL {
-                            ShareLink(item: protocolURL) {
-                                Label(T("profile.pdf.share"), systemImage: "square.and.arrow.up")
-                            }
-                        } else {
-                            Text(T("profile.pdf.empty")).foregroundStyle(.secondary)
-                        }
-                    } else {
-                        Button { core.isPaywallPresented = true } label: {
-                            Label(T("profile.pdf.locked"), systemImage: "lock")
-                        }
-                    }
-                } header: {
-                    Text(T("profile.section.pdf"))
-                } footer: {
-                    Text(T("profile.pdf.footer"))
-                }
+                .listRowBackground(Palette.ground)
                 Section {
                     if core.purchases.isPremium {
-                        Label(T("profile.sub.active"), systemImage: "checkmark.seal").foregroundStyle(Palette.sage)
+                        Text(T("profile.sub.active")).foregroundStyle(Palette.mint)
                     } else {
                         Button { core.isPaywallPresented = true } label: {
                             Label(T("profile.sub.get"), systemImage: "moon.stars")
@@ -102,10 +116,11 @@ struct ProfileScreen: View {
                         Label(T("profile.restore"), systemImage: "arrow.clockwise")
                     }
                 } header: {
-                    Text(T("profile.section.sub"))
+                    SectionLabel(T("profile.section.sub"))
                 } footer: {
                     Text(T("profile.sub.footer"))
                 }
+                .listRowBackground(Palette.ground)
                 Section {
                     Picker(selection: $language) {
                         Text(T("language.system")).tag("")
@@ -116,10 +131,11 @@ struct ProfileScreen: View {
                         Label(T("profile.section.language"), systemImage: "globe")
                     }
                 } header: {
-                    Text(T("profile.section.language"))
+                    SectionLabel(T("profile.section.language"))
                 } footer: {
                     Text(T("profile.language.footer"))
                 }
+                .listRowBackground(Palette.ground)
                 Section {
                     Label(T("profile.private"), systemImage: "lock.shield")
                         .foregroundStyle(.secondary)
@@ -138,13 +154,27 @@ struct ProfileScreen: View {
                         Label(T("profile.delete"), systemImage: "trash")
                     }
                 } header: {
-                    Text(T("profile.section.privacy"))
+                    SectionLabel(T("profile.section.privacy"))
                 } footer: {
                     Text(T("profile.disclaimer"))
                 }
+                .listRowBackground(Palette.ground)
             }
+            .listStyle(.plain)
+            .labelStyle(.titleOnly)
+            .font(Typo.body)
+            .foregroundStyle(Palette.ink)
+            .tint(Palette.mint)
+            .listRowBackground(Palette.ground)
+            .listRowSeparatorTint(Palette.line)
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
+            .safeAreaInset(edge: .top) {
+                SerifTitle(T("tab.me"), style: .title)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 22).padding(.top, 12).padding(.bottom, 4)
+                    .background(Palette.ground)
+            }
             .manageSubscriptionsSheet(isPresented: $showManage)
             .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("profile.delete"), role: .destructive, action: deleteAll)
@@ -152,7 +182,7 @@ struct ProfileScreen: View {
             .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
                 Button(T("common.done")) { restoreMessage = nil }
             }
-            .navigationTitle(T("tab.me"))
+            .toolbar(.hidden, for: .navigationBar)
         }
         .sheet(isPresented: $showAlarm) { AlarmSettingsSheet() }
         .onAppear(perform: makeProtocol)
@@ -161,10 +191,9 @@ struct ProfileScreen: View {
 
     private func row(_ symbol: String, _ title: String, _ value: String) -> some View {
         HStack {
-            Label(title, systemImage: symbol).foregroundStyle(Palette.ink)
+            Text(title).foregroundStyle(Palette.ink)
             Spacer()
-            Text(value).foregroundStyle(.secondary)
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+            Text(value).monospacedDigit().foregroundStyle(Palette.muted)
         }
     }
 

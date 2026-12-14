@@ -34,7 +34,7 @@ struct NightFlowView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 SerifTitle(T("evening.title"), style: .title)
-                Text(T("evening.sub")).foregroundStyle(Palette.muted)
+                Text(T("evening.sub")).font(Typo.text(16)).foregroundStyle(Palette.muted)
                 NoteChips(selection: $notes)
                 Spacer()
                 VStack(alignment: .leading, spacing: 6) {
@@ -42,7 +42,7 @@ struct NightFlowView: View {
                           systemImage: enabled ? "bell" : "bell.slash")
                     Label(T("evening.tip"), systemImage: "bolt.batteryblock")
                 }
-                .font(.footnote)
+                .font(Typo.text(15, relativeTo: .subheadline))
                 .foregroundStyle(Palette.muted)
                 Button(T("evening.start"), action: begin)
                     .buttonStyle(.primary)
@@ -97,13 +97,13 @@ struct NoteChips: View {
                 Button {
                     if on { selection.remove(note) } else { selection.insert(note) }
                 } label: {
-                    Label(note.title, systemImage: note.symbol)
-                        .font(.subheadline.weight(.medium))
+                    Text(note.title)
+                        .font(Typo.text(16, bold: on))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
-                        .foregroundStyle(on ? Palette.accent : Palette.ink)
-                        .background(on ? Palette.accentSoft : Palette.card, in: Capsule())
-                        .overlay(Capsule().stroke(on ? Palette.accent : Palette.line, lineWidth: on ? 1.5 : 1))
+                        .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                        .background(on ? Palette.mint : .clear, in: Rectangle())
+                        .overlay(Rectangle().stroke(on ? Palette.mint : Palette.line, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -134,61 +134,77 @@ struct NightScreen: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            VStack(spacing: 10) {
-                Spacer()
-                Text(context.date.local(.dateTime.weekday(.wide).day().month(.wide)))
-                    .font(.subheadline).foregroundStyle(Palette.nightInk.opacity(0.7))
+            let isRinging = ringing
+            VStack(alignment: .leading, spacing: 12) {
+                Text(context.date.local(.dateTime.weekday(.wide).day().month(.wide)) + " · " + T("night.since", night.bedtime.local(date: .omitted, time: .shortened)))
+                    .font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
+                    .padding(.top, 24)
                 Text(context.date.local(date: .omitted, time: .shortened))
-                    .font(.system(size: 84, weight: .semibold, design: .rounded))
+                    .font(Typo.book(96, relativeTo: .largeTitle))
                     .monospacedDigit()
                     .foregroundStyle(Palette.nightInk)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                 if let alarm = night.alarmTime {
-                    Label(T("night.alarm", alarm.local(date: .omitted, time: .shortened)), systemImage: "bell")
-                        .font(.headline).foregroundStyle(Color(hex: 0xF0B08F))
-                    if night.windowMinutes > 0 {
-                        Text(T("home.window.from", AlarmPlan.windowStart(alarm: alarm, windowMinutes: night.windowMinutes)
-                            .local(date: .omitted, time: .shortened)))
-                            .font(.subheadline).foregroundStyle(Palette.nightInk.opacity(0.7))
+                    let start = AlarmPlan.windowStart(alarm: alarm, windowMinutes: night.windowMinutes)
+                    StepRamp(steps: 20, color: isRinging ? Palette.accent : Palette.line)
+                        .frame(height: 48).padding(.top, 18).accessibilityHidden(true)
+                    HStack {
+                        Text(night.windowMinutes > 0 ? T("night.ramp.start", start.local(date: .omitted, time: .shortened)) : T("window.off"))
+                            .foregroundStyle(Palette.muted)
+                        Spacer()
+                        Text(T("night.ramp.full", alarm.local(date: .omitted, time: .shortened)))
+                            .font(Typo.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Palette.accent)
                     }
-                    Text(T("night.backup")).font(.footnote).foregroundStyle(Palette.nightInk.opacity(0.6))
+                    .font(Typo.text(15, relativeTo: .subheadline))
+                    Text(T("night.backup.at", alarm.local(date: .omitted, time: .shortened)) + " · " + T("night.tip"))
+                        .font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
+                        .padding(.top, 12)
+                        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
                 } else {
-                    Text(T("night.noalarm")).font(.headline).foregroundStyle(Palette.nightInk.opacity(0.8))
+                    Text(T("night.noalarm")).font(Typo.text(17)).foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                if ringing {
-                    Button(T("night.snooze", snooze)) { engine.snooze(minutes: snooze) }
-                        .font(.headline)
-                        .foregroundStyle(Palette.nightInk)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                }
-                Button(action: onStop) {
-                    Label(ringing ? T("night.stop") : T("night.awake"), systemImage: "sun.max")
-                        .font(.system(.title3, design: .rounded, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 60)
-                        .background(Palette.accent, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                if !ringing {
-                    HStack(spacing: 8) {
-                        Image(systemName: "powerplug")
-                        Text(T("night.tip"))
+                if isRinging {
+                    Button(action: onStop) {
+                        Text(T("night.stop")).font(Typo.text(21, relativeTo: .title3, bold: true))
+                            .foregroundStyle(Palette.onAccent)
+                            .frame(maxWidth: .infinity, minHeight: 64)
+                            .background(Palette.accent, in: Rectangle())
                     }
-                    .font(.footnote)
-                    .foregroundStyle(Palette.nightInk.opacity(0.6))
-                    Button(T("night.cancel"), action: onCancel)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Palette.nightInk.opacity(0.8))
-                        .frame(minHeight: 44)
+                    .buttonStyle(.plain)
+                    Button { engine.snooze(minutes: snooze) } label: {
+                        Text(T("night.snooze", snooze)).font(Typo.text(18, bold: true))
+                            .foregroundStyle(Palette.nightInk)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    // Laufende Nacht: zurückhaltend, keine helle Fläche (Astra Runde 2, Nacht ③).
+                    Button(action: onStop) {
+                        Text(T("night.awake")).font(Typo.text(18, bold: true))
+                            .foregroundStyle(Palette.nightInk)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    Button(action: onCancel) {
+                        VStack(spacing: 2) {
+                            Text(T("night.cancel")).font(Typo.text(16))
+                            Text(T("night.cancel.sub")).font(Typo.text(13, relativeTo: .caption))
+                        }
+                        .foregroundStyle(Palette.muted)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .padding(24)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(hex: 0x1A1216).ignoresSafeArea())
-            .opacity(dimmed && !ringing ? 0.35 : 1)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(Palette.night.ignoresSafeArea())
+            .opacity(dimmed && !isRinging ? 0.35 : 1)
             .contentShape(Rectangle())
             .onTapGesture { dimmed = false; scheduleDim() }
         }
