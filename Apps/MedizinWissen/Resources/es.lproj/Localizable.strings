@@ -14,7 +14,7 @@
 "decks.title" = "Apuntes";
 "demo.deck2" = "Farmacología: antidiabéticos";
 "demo.deck3" = "Anatomía: páncreas";
-"disclaimer.long" = "Recallo es una ayuda para la formación y la carrera. Las tarjetas y preguntas salen de tus propios apuntes y pueden contener errores. Compruébalas con la fuente indicada. Recallo no diagnostica ni sustituye el consejo médico.";
+"disclaimer.long" = "Recallo es una ayuda al estudio para la formación profesional y la carrera. Las tarjetas y preguntas salen de tus propios apuntes y pueden contener errores. Compruébalas con la fuente indicada. Recallo no diagnostica ni sustituye el consejo médico.";
 "disclaimer.short" = "Ayuda para estudiar, no diagnóstico ni tratamiento.";
 "learn.again" = "Otra vez";
 "learn.card" = "TARJETA";
@@ -32,7 +32,7 @@
 "learn.source.general" = "Conocimiento general, no de tu foto";
 "learn.source.hint" = "Muestra la foto de la fuente";
 "learn.sure" = "Seguro";
-"learn.unsure" = "Dudoso";
+"learn.unsure" = "Con dudas";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Plan de estudio hasta el día del examen";
 "paywall.b.private" = "Mazos y progreso guardados en este iPhone";
@@ -82,7 +82,7 @@
 "refusal.not_medical" = "No se ve material de estudio. Fotografía una página de tus apuntes o libro.";
 "refusal.patient_data" = "La foto contiene datos de pacientes. Fotografía solo tus propios apuntes.";
 "refusal.personal_symptoms" = "Recallo es una ayuda para estudiar y no valora síntomas. Si tienes síntomas, consulta a un médico.";
-"refusal.title" = "No salen tarjetas de esta foto";
+"refusal.title" = "No se pueden crear tarjetas con esta foto";
 "refusal.unreadable" = "El texto no se puede leer. Acércate y vuelve a intentarlo con buena luz.";
 "result.cards" = "Tarjetas";
 "result.check" = "%d tarjetas están en rojo: compruébalas en tus apuntes.";

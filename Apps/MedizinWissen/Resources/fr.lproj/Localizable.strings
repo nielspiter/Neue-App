@@ -20,7 +20,7 @@
 "learn.card" = "FICHE";
 "learn.check" = "À vérifier dans votre cours.";
 "learn.close" = "Terminer";
-"learn.done.body" = "%d sur %d sues. Les fiches reviennent juste avant que vous ne les oubliiez.";
+"learn.done.body" = "Fiches sues : %d sur %d. Les fiches reviennent juste avant que vous ne les oubliiez.";
 "learn.done.button" = "Retour";
 "learn.done.title" = "Terminé";
 "learn.next" = "Suivant";
@@ -96,7 +96,7 @@
 "result.terms" = "Termes clés";
 "result.title" = "Nouveau paquet";
 "scan.button" = "Photographier un cours";
-"scan.describe" = "Facultatif : thème ou examen (p. ex. « ECN, rein »)";
+"scan.describe" = "Facultatif : thème ou examen (p. ex. « EDN, rein »)";
 "scan.extra.hint" = "Facultatif : plus de pages, plus de fiches";
 "scan.extra.page2" = "Maintenant la page 2";
 "scan.extra.page3" = "Maintenant la page 3";
@@ -127,7 +127,7 @@
 "start.exam.past" = "passé";
 "start.learn" = "Réviser maintenant";
 "start.minutes" = "environ %d min · objectif %d min";
-"start.title" = "Apprendre";
+"start.title" = "Réviser";
 "subject.anatomy" = "Anatomie";
 "subject.biochemistry" = "Biochimie";
 "subject.emergency" = "Médecine d'urgence";
@@ -144,5 +144,5 @@
 "subject.psychiatry" = "Psychiatrie";
 "subject.surgery" = "Chirurgie";
 "tab.decks" = "Cours";
-"tab.learn" = "Apprendre";
+"tab.learn" = "Réviser";
 "tab.me" = "Moi";

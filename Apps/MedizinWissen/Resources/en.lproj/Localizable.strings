@@ -24,7 +24,7 @@
 "learn.done.button" = "Back";
 "learn.done.title" = "Done";
 "learn.next" = "Next";
-"learn.pick" = "Tick one answer.";
+"learn.pick" = "Select one answer.";
 "learn.progress" = "Card %d of %d";
 "learn.question" = "CASE QUESTION";
 "learn.reveal" = "Show answer";

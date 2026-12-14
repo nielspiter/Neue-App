@@ -6,11 +6,11 @@
 "deck.delete" = "Stapel verwijderen";
 "deck.delete.confirm" = "Stapel met alle kaarten en foto's verwijderen?";
 "deck.learnAll" = "Hele stapel leren";
-"deck.secure" = "Zeker gekend";
-"decks.a11y" = "%@, %d kaarten, %d procent zeker gekend";
+"deck.secure" = "Beheerst";
+"decks.a11y" = "%@, %d kaarten, %d procent beheerst";
 "decks.count" = "%d kaarten";
 "decks.empty" = "Nog geen dictaten. Elke gefotografeerde pagina wordt een stapel op je plank.";
-"decks.secure" = "%d %% zeker gekend";
+"decks.secure" = "%d %% beheerst";
 "decks.title" = "Dictaten";
 "demo.deck2" = "Farmacologie: antidiabetica";
 "demo.deck3" = "Anatomie: pancreas";
@@ -20,7 +20,7 @@
 "learn.card" = "FLASHCARD";
 "learn.check" = "Controleer dit met je dictaat.";
 "learn.close" = "Stoppen";
-"learn.done.body" = "%d van %d gekend. Kaarten komen terug vlak voordat je ze zou vergeten.";
+"learn.done.body" = "%d van %d goed. Kaarten komen terug vlak voordat je ze zou vergeten.";
 "learn.done.button" = "Terug";
 "learn.done.title" = "Klaar";
 "learn.next" = "Verder";
@@ -44,7 +44,7 @@
 "plan.boxes" = "Herhalen na dagen";
 "plan.exam" = "Tentamen";
 "plan.exam.none" = "geen datum";
-"plan.how" = "Gekend: de kaart schuift een vakje door en komt later terug. Niet: terug naar het begin.";
+"plan.how" = "Goed: de kaart schuift een vakje door en komt later terug. Fout: terug naar het begin.";
 "plan.minutes" = "Elke dag";
 "plan.private" = "Stapels en voortgang worden op deze iPhone bewaard.";
 "plan.start" = "Aan de slag";
@@ -78,7 +78,7 @@
 "q.welcome.b2" = "Elk antwoord toont de plek in je dictaat";
 "q.welcome.b3" = "Leerhulp, geen diagnose";
 "q.welcome.sub" = "Recallo – leren met je eigen stof.";
-"q.welcome.title" = "Je dictaat wordt examenvragen";
+"q.welcome.title" = "Van je dictaat naar examenvragen";
 "refusal.not_medical" = "Geen leerstof te zien. Fotografeer een pagina uit je dictaat of boek.";
 "refusal.patient_data" = "Op de foto staan patiëntgegevens. Fotografeer alleen je eigen studiemateriaal.";
 "refusal.personal_symptoms" = "Recallo is een leerhulp en beoordeelt geen klachten. Heb je klachten, raadpleeg dan een arts.";
@@ -88,7 +88,7 @@
 "result.check" = "%d kaarten zijn rood: controleer ze met je dictaat.";
 "result.demo" = "Voorbeeld met een verzonnen dictaat.";
 "result.photos" = "Foto's";
-"result.preview" = "Voorbeeld";
+"result.preview" = "Voorvertoning";
 "result.questions" = "Casusvragen";
 "result.retake" = "Andere foto";
 "result.save" = "Opslaan als stapel";
@@ -118,10 +118,10 @@
 "start.decks" = "Je stapels";
 "start.done" = "Alles gedaan voor vandaag.";
 "start.due" = "Vandaag aan de beurt";
-"start.due.a11y" = "%d kaarten vandaag";
+"start.due.a11y" = "%d kaarten vandaag aan de beurt";
 "start.empty.body" = "Fotografeer een pagina. Recallo maakt flashcards en casusvragen, elk met de plek waar ze vandaan komen.";
 "start.empty.button" = "Eerste pagina fotograferen";
-"start.empty.title" = "Je dictaat wordt examenvragen";
+"start.empty.title" = "Van je dictaat naar examenvragen";
 "start.exam" = "Tot het tentamen";
 "start.exam.days" = "%d dagen";
 "start.exam.past" = "voorbij";

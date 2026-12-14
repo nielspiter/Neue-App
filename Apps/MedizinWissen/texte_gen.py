@@ -171,6 +171,51 @@ INFO = {
  "Recallo odczytuje zdjęcia Twoich materiałów, aby tworzyć fiszki."),
 "CFBundleDisplayName": ("Recallo",)*8,
 }
+
+# Korrekturen nach dem Gegenlesen (zweiter Prüfer, 14.12.2026)
+L = {l: i for i, l in enumerate(["de","en","fr","es","it","pt","nl","pl"])}
+def fix(key, lang, new):
+    v = list(S[key]); v[L[lang]] = new; S[key] = tuple(v)
+fix("start.due.a11y","pl","Fiszki na dziś: %d")
+fix("decks.count","pl","Fiszki: %d")
+fix("decks.a11y","pl","%@, fiszki: %d, opanowano %d procent")
+fix("result.check","pl","Fiszki oznaczone na czerwono: %d – sprawdź je w skrypcie.")
+fix("start.exam.days","pl","Dni: %d")
+fix("learn.done.body","pl","Znasz %d z %d. Fiszki wrócą, zanim zdążą wylecieć Ci z głowy.")
+fix("learn.question","pl","PRZYPADEK KLINICZNY")
+fix("result.questions","pl","Przypadki kliniczne")
+fix("paywall.b.questions","pl","Fiszki i przypadki kliniczne")
+fix("start.empty.body","pl","Sfotografuj stronę. Recallo tworzy fiszki i przypadki kliniczne – każdy z miejscem, z którego pochodzi.")
+fix("learn.sure","pl","Na pewno")
+fix("scan.describe","fr","Facultatif : thème ou examen (p. ex. « EDN, rein »)")
+fix("tab.learn","fr","Réviser"); fix("start.title","fr","Réviser")
+fix("learn.done.body","fr","Fiches sues : %d sur %d. Les fiches reviennent juste avant que vous ne les oubliiez.")
+for k in ("tab.decks","decks.title"): fix(k,"it","Appunti")
+fix("scan.button","it","Fotografa appunti")
+fix("decks.empty","it","Ancora nessun appunto. Ogni pagina fotografata diventa un mazzo sul tuo scaffale.")
+fix("paywall.headline","it","Ogni appunto diventa preparazione all'esame")
+import re as _re
+for k, v in list(S.items()):
+    it = _re.sub(r"\bcarte\b", "flashcard", v[L["it"]]); it = _re.sub(r"\bcarta\b", "flashcard", it)
+    it = _re.sub(r"\bCarte\b", "Flashcard", it); it = _re.sub(r"\bCarta\b", "Flashcard", it)
+    if it != v[L["it"]]: fix(k, "it", it)
+fix("tab.learn","it","Studio"); fix("start.title","it","Studio")
+fix("learn.done.body","nl","%d van %d goed. Kaarten komen terug vlak voordat je ze zou vergeten.")
+fix("deck.secure","nl","Beheerst")
+fix("decks.secure","nl","%d %% beheerst")
+fix("decks.a11y","nl","%@, %d kaarten, %d procent beheerst")
+fix("plan.how","nl","Goed: de kaart schuift een vakje door en komt later terug. Fout: terug naar het begin.")
+fix("start.due.a11y","nl","%d kaarten vandaag aan de beurt")
+fix("result.preview","nl","Voorvertoning")
+fix("start.empty.title","nl","Van je dictaat naar examenvragen"); fix("q.welcome.title","nl","Van je dictaat naar examenvragen")
+fix("refusal.title","es","No se pueden crear tarjetas con esta foto")
+fix("learn.unsure","es","Con dudas")
+fix("disclaimer.long","es",S["disclaimer.long"][L["es"]].replace("una ayuda para la formación y la carrera","una ayuda al estudio para la formación profesional y la carrera"))
+fix("scan.step.1","de","Seite wird gelesen …")
+fix("learn.done.body","de","%d von %d gewusst. Die Karten kommen wieder, kurz bevor du sie vergessen würdest.")
+fix("learn.pick","en","Select one answer.")
+fix("subject.emergency","pt","Medicina de emergência")
+
 LANGS = ["de","en","fr","es","it","pt","nl","pl"]
 import pathlib, sys
 res = pathlib.Path(sys.argv[1])

@@ -20,7 +20,7 @@
 "learn.card" = "KARTEIKARTE";
 "learn.check" = "Bitte mit deinem Skript prüfen.";
 "learn.close" = "Beenden";
-"learn.done.body" = "%d von %d gewusst. Die Karten kommen wieder, wenn du sie fast vergessen hättest.";
+"learn.done.body" = "%d von %d gewusst. Die Karten kommen wieder, kurz bevor du sie vergessen würdest.";
 "learn.done.button" = "Zurück";
 "learn.done.title" = "Geschafft";
 "learn.next" = "Weiter";
@@ -102,7 +102,7 @@
 "scan.extra.page3" = "Jetzt Seite 3";
 "scan.extra.page4" = "Jetzt Seite 4";
 "scan.short" = "Foto";
-"scan.step.1" = "Lese die Seite …";
+"scan.step.1" = "Seite wird gelesen …";
 "scan.step.2" = "Suche die wichtigen Aussagen …";
 "scan.step.3" = "Schreibe Karteikarten …";
 "scan.step.4" = "Baue Prüfungsfragen mit Quelle …";
