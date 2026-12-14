@@ -618,3 +618,26 @@ Hauptabläufe Bild für Bild: Einstieg/Fragebogen und Bezahlseite (Nr. 16, Abgle
 | 25 | What the Tech: Samsung Food | What the Tech | https://www.youtube.com/watch?v=GgAR5cXQVi8 | Samsung Food: Speichern aus dem Netz |
 | 26 | KptnCook - Kochapp mit Einkaufsliste | ? | https://www.youtube.com/watch?v=vJH-qEmDlH4 | deutsche Oberfläche, Einkaufsliste, Begriffe |
 | 27 | Köchin testet 5 Rezepte der KptnCook App | ? | https://www.youtube.com/watch?v=44LJY5iR6ys | deutscher Test, Schritte/Kochmodus |
+
+## 2026-12-14 | Fundwert (Ordner Fundwert) | Nachtrag: Recherche-Mindestumfang (SOLL.md 19:30), Videos 8–21
+
+Chat „1 App-Programmierung › Fundwert (Antiquitäten)“ (Konto 1, ein Schritt nach Lastverteilung; Hauptarbeit Konto 2). Links aus echter Websuche
+(14.12.2026, Domäne youtube.com). Gleiche Auswertungspunkte wie oben; zusätzlich je Video: Genauigkeit der Werte laut Tester (Zahl App gegen echten
+Verkauf), was Nutzer stört, welche Angaben sie vor dem Kauf/Verkauf wirklich brauchen. Ablage: `docs/leitbild/videos/Fundwert/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 8 | How Much Is That Worth? AI-Powered Appraisals From a Photo | https://www.youtube.com/watch?v=YwxjBceWRKQ | Foto-KI-Schätzung im Test |
+| 9 | Antique Identifier: The 30-Second App Everyone's Using (Short) | https://www.youtube.com/shorts/MYha7kjcu2s | Kernablauf in Kürze, Tipps |
+| 10 | Find ANY UNKNOWN old vintage item with this app | https://www.youtube.com/watch?v=kztuP8Z08AI | Bestimmen unbekannter Stücke |
+| 11 | 'Google Lens' can help determine worth of old collectibles | https://www.youtube.com/watch?v=-tYa6ID8VWE | Gratis-Alternative, Ablauf |
+| 12 | WHAT THE TECH? Learn the value of your collectibles using Google Lens | https://www.youtube.com/watch?v=8g4wHJuGO2M | Gratis-Alternative, Grenzen |
+| 13 | Don't know if that item is worth the thrift? Google Lens can help | https://www.youtube.com/watch?v=t4qsnscq3nc | Einsatz am Flohmarkt/Laden |
+| 14 | Google Lens Put These Antique Ceramics to the Test | https://www.youtube.com/watch?v=bGH0lWZ861Y | Genauigkeit bei Keramik |
+| 15 | How to Get Antiques Appraisals from photos (Dr. Lori) | https://www.youtube.com/watch?v=Blg7cHBySYU | Was Fachleute aus Fotos brauchen |
+| 16 | Sotheby's introduces new, online appraisal tool | https://www.youtube.com/watch?v=IoR2zdEWvp0 | Ablauf Experten-Schätzung per Foto |
+| 17 | Valuable — AI platform for antique dealers and collectors | https://www.youtube.com/watch?v=0Ks6QXuc8hE | Inventar/Sammlung für Profis |
+| 18 | ANTIQUELOPEDIA free online antiques appraisal tool | https://www.youtube.com/watch?v=NCXs2c7gzhk | Preisführer-Ablauf |
+| 19 | Free antique price guide app (antiquesNavigator) | https://www.youtube.com/watch?v=OC8vNvwr1v8 | Suche im Preisführer |
+| 20 | How to use WorthPoint's Worthopedia (Cari Cucksey) | https://www.youtube.com/watch?v=T0tyyzNNYwM | Marken- und Preissuche |
+| 21 | The WorthPoint Library | https://www.youtube.com/watch?v=SLsDuuzt0Tw | Nachschlagewerk, Marken |
