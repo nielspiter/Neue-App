@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024">
+  <title>Kalorama – Mess-K</title>
+
+  <rect width="1024" height="1024" fill="#1948D8"/>
+
+  <!-- Eigenständig konstruiertes K -->
+  <g fill="none"
+     stroke="#F5F7FC"
+     stroke-width="160"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <path d="M 296 232 V 792"/>
+
+    <path d="M 308 552 L 704 232"/>
+
+    <path d="M 486 410 L 736 792"/>
+
+  </g>
+
+  <!-- Messkerben im Stamm -->
+  <g fill="#1948D8">
+    <rect x="184" y="310"
+          width="98" height="46" rx="23"/>
+
+    <rect x="184" y="489"
+          width="126" height="46" rx="23"/>
+
+    <rect x="184" y="668"
+          width="98" height="46" rx="23"/>
+  </g>
+</svg>

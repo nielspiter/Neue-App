@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024">
+  <title>Kalorama – Portionensucher</title>
+
+  <rect width="1024" height="1024" fill="#F5F7FC"/>
+
+  <!-- Vier Sucherecken -->
+  <g fill="none"
+     stroke="#1948D8"
+     stroke-width="76"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <path d="M 334 178
+             H 258
+             Q 178 178 178 258
+             V 334"/>
+
+    <path d="M 690 178
+             H 766
+             Q 846 178 846 258
+             V 334"/>
+
+    <path d="M 846 690
+             V 766
+             Q 846 846 766 846
+             H 690"/>
+
+    <path d="M 334 846
+             H 258
+             Q 178 846 178 766
+             V 690"/>
+  </g>
+
+  <!-- Abstrahierter Teller -->
+  <circle cx="512" cy="512" r="244"
+          fill="#1948D8"/>
+
+  <!-- Drei unterschiedlich große Bereiche -->
+  <g fill="none"
+     stroke="#F5F7FC"
+     stroke-width="48"
+     stroke-linecap="round">
+
+    <path d="M 548 244 V 780"/>
+    <path d="M 548 478 H 780"/>
+
+  </g>
+</svg>

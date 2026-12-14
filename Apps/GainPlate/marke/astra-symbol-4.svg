@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024">
+  <title>Kalorama – K-Teller</title>
+
+  <rect width="1024" height="1024" fill="#1948D8"/>
+
+  <!-- Teller als geschlossene, ruhige Grundform -->
+  <circle cx="512" cy="512" r="370"
+          fill="#F5F7FC"/>
+
+  <!-- Negativform des K -->
+  <g fill="none"
+     stroke="#1948D8"
+     stroke-width="106"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <path d="M 390 110 V 914"/>
+
+    <path d="M 394 552 L 788 142"/>
+
+    <path d="M 526 414 L 836 866"/>
+
+  </g>
+</svg>
