@@ -4,6 +4,33 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## NEU 14.12.2026 ca. 20:00 Wien (Konto 2 übernimmt bis Mi 16.12. 9:00, Startauftrag koordination/start-konto2/wandklar.md)
+
+Erledigt (Vorrang a):
+- Neue Entwurfs-Frage nach SOLL.md 15:40/16:30/17:00/17:15/17:30/18:15: `entwuerfe/gen_stile.py` → `entwuerfe/stile/frage.json`
+  (= `koordination/projektseite/fragen/wandklar-entwuerfe.json` auf cznay1) und Vorschau `entwuerfe/stile/auswahl.html`;
+  Bilder `entwuerfe/stile/bilder/` (`render_stile.py`, braucht `NODE_PATH=$(npm root -g)`).
+- 5 eigene Grundstile (Kreidekreis = Platz 1, Feuchtemesser, Lichtpause, Taupunkt, Fliesenfuge), im Stilregister eingetragen.
+- 7 Bildschirme × 5 Varianten (V1 = Marktführer-Nachzeichnung, V2 = Platz 1), Bewertung `entwuerfe/bewertung.md`.
+- Blinder Claude-Prüfer: gleiche Wahl auf 7/7, „eher Agentur“; seine 5 Verbesserungen eingebaut (Runde 2). `entwuerfe/abstimmung.md`.
+- Astra Runde 1 (blind, Fassung Runde 0) gestartet: anfrage.txt Lauf 39 `frage-design-wandklar-1`, per Workflow-Dispatch
+  (kein CI-Lauf). Ergebnis kommt nach `docs/qualitaet/gegenlesen/frage-design-wandklar-1.md` (cznay1); Kosten in docs/qualitaet/kosten.md.
+- Annahme Kreidekreis in `koordination/entscheidungen/wandklar.md`; Soll-Punkt „5a. Kein KI-Look“ in `SOLL.md`.
+
+Nächste Schritte (in dieser Reihenfolge):
+1. Astra-Ergebnis lesen, in `abstimmung.md` eintragen. Bei Abweichung: Stellungnahme schreiben oder Entwurf verbessern, Runde 2 an Astra
+   (neue Bilder aus `stile/bilder/` + `grau-*.png` nach `docs/qualitaet/gegenlesen/eingabe/design-wandklar/` auf cznay1, neue Zeile
+   `frage-design-wandklar-2: <auftrag> docs/qualitaet/gegenlesen/frage-design-wandklar-1.md <stellungnahme> <bilder>` in anfrage.txt,
+   alte Zeile mit `# erledigt:` auskommentieren, Commit `[skip ci]`, dann `gh api -X POST repos/nielspiter/neue-app/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1`).
+   Höchstens 3 Runden; Ergebnis gilt als vom Inhaber freigegeben (18:15 A). Fragen-Datei dann auf status „erledigt – vorab freigegeben“.
+2. Bau (parallel erlaubt): Grundstil Kreidekreis in die App. Schriften (OFL) als TTF nach `Resources/Fonts/` (Bricolage Grotesque,
+   Atkinson Hyperlegible Regular/Bold, IBM Plex Mono Medium), `UIAppFonts` in `project.yml`; neue Datei `Sources/Style.swift`
+   (Farben, `Font.custom(..., relativeTo:)`, Stempel, Stufen-Treppe, Kreidekreis-Form, Haarlinie). Theme in `Recipe.swift`: accent #3346E0,
+   accentSecondary #F2C230, cornerRadius 2, surface .outlined, backdrop .plain. Dann HomeView (Wandliste), SpotsView (Wachstumsmaß),
+   FindingResultView (Protokollblatt), AirView (Lüft-Band), ProfileScreen (Steckbrief) nach V2. Kern nicht ändern: Menüleiste bleibt `shell: .dock`
+   (reine Wort-Leiste wäre Kern-Arbeit), Prüfprotokoll-Zeilen im Kernablauf ebenso → als Kern-Wunsch melden.
+3. Texte in 8 Sprachen (`scripts/check_strings.py`), Push ohne `[skip ci]` = ein Prüflauf, danach TestFlight (Testversion 3).
+
 ## Stand 14.12.2026 ca. 16:00 Wien (Konto 1, Chat „1 App-Programmierung › Wandklar“)
 
 Leitbild-Verfahren Schritte 1–4 erledigt (Branchenführer **Mold Finder AI**, `LEITBILD.md`, 42 Entwürfe,
