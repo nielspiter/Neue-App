@@ -39,7 +39,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
     `docs/jagdkarte/privacy.html`, `support.html`.
 
 ## Nächster Schritt
-1. Ergebnis des Gegenlesens auf Übersetzungsfehler einarbeiten (läuft).
+1. Gegenlesen auf Übersetzungsfehler erledigt (14.12., zweites Modell): kein sicherer Fehler; `frame()` vorsorglich in `frameCamera()` umbenannt.
 2. Ein Prüflauf (CI) für die erste Testversion – nur mit Ja (Regel 10.12.); vorher `scripts/aktive_apps.txt` NICHT ändern
    (Datei unter scripts/); CI baut geänderte Apps über `changed_apps.sh`. Danach Bildschirmfotos prüfen.
 3. Wahl des Inhabers je Bildschirm einarbeiten, sobald sie kommt (Entwurfsseite oben).

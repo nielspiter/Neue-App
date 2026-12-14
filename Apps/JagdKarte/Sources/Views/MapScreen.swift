@@ -146,9 +146,9 @@ struct MapScreen: View {
             .padding(.horizontal, PremiumMetrics.outer)
             .padding(.bottom, PremiumMetrics.tight)
         }
-        .onAppear(perform: frame)
+        .onAppear(perform: frameCamera)
         .onChange(of: drawRequest) { _, _ in startDrawing() }
-        .onChange(of: revierRaw) { _, _ in frame() }
+        .onChange(of: revierRaw) { _, _ in frameCamera() }
         .confirmationDialog(T("map.press.title"), isPresented: Binding(get: { pressed != nil }, set: { if !$0 { pressed = nil } }),
                             titleVisibility: .visible) {
             Button(T("entry.harvest")) { onEntry(.harvest, pressed, nil); pressed = nil }
@@ -331,7 +331,7 @@ struct MapScreen: View {
     }
 
     /// Kamera auf das gewählte Revier, sonst auf den eigenen Standort.
-    private func frame() {
+    private func frameCamera() {
         guard let b = currentRevier?.boundary, b.count >= 3 else {
             position = .userLocation(fallback: .automatic)
             return
