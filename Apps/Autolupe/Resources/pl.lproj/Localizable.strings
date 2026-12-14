@@ -302,3 +302,6 @@
 "profile.data" = "Twoje dane · raporty: %ld, zdjęcia: %ld";
 "profile.data.text" = "Auta, raporty, znaczniki i zapisane zdjęcia są w aplikacji na tym iPhonie, bez konta i chmury. „Usuń wszystkie dane” je kasuje.";
 "profile.data.error" = "Ostatni zapis nieudany: %@";
+"vin.scan" = "Zeskanuj aparatem";
+"vin.scan.title" = "Skanuj numer VIN";
+"vin.scan.hint" = "Skieruj aparat na kod kreskowy w drzwiach kierowcy, tabliczkę u dołu przedniej szyby lub pole E w dowodzie rejestracyjnym.";

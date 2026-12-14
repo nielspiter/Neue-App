@@ -302,3 +302,6 @@
 "profile.data" = "Vos données · %ld rapports, %ld photos";
 "profile.data.text" = "Voitures, rapports, coches et photos enregistrées sont dans l'app sur cet iPhone, sans compte ni cloud. « Supprimer toutes les données » les efface.";
 "profile.data.error" = "Dernier enregistrement échoué : %@";
+"vin.scan" = "Scanner avec l'appareil photo";
+"vin.scan.title" = "Scanner le numéro VIN";
+"vin.scan.hint" = "Visez le code-barres de la portière conducteur, la plaque en bas du pare-brise ou le champ E de la carte grise.";

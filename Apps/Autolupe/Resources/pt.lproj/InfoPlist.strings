@@ -1,2 +1,2 @@
 "CFBundleDisplayName" = "Autolupe";
-"NSCameraUsageDescription" = "O Autolupe fotografa durante a volta as zonas do carro que quer verificar.";
+"NSCameraUsageDescription" = "O Autolupe fotografa durante a volta as zonas do carro que quer verificar e lê o número do quadro com a câmara.";

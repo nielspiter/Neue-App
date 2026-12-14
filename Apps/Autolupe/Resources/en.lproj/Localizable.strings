@@ -302,3 +302,6 @@
 "profile.data" = "Your data · %ld reports, %ld photos";
 "profile.data.text" = "Cars, reports, ticks and saved photos are stored in the app on this iPhone, without an account or cloud. \"Delete all data\" removes them.";
 "profile.data.error" = "Saving failed last time: %@";
+"vin.scan" = "Scan with the camera";
+"vin.scan.title" = "Scan VIN";
+"vin.scan.hint" = "Point the camera at the barcode in the driver's door, the plate at the bottom of the windscreen or the VIN on the registration document.";

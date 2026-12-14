@@ -302,3 +302,6 @@
 "profile.data" = "I tuoi dati · %ld rapporti, %ld foto";
 "profile.data.text" = "Auto, rapporti, spunte e foto salvate sono nell'app su questo iPhone, senza account né cloud. «Elimina tutti i dati» li cancella.";
 "profile.data.error" = "Ultimo salvataggio non riuscito: %@";
+"vin.scan" = "Scansiona con la fotocamera";
+"vin.scan.title" = "Scansiona il numero di telaio";
+"vin.scan.hint" = "Inquadra il codice a barre nella portiera del conducente, la targhetta in basso sul parabrezza o il campo E del libretto.";

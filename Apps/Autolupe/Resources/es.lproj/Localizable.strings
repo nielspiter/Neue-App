@@ -302,3 +302,6 @@
 "profile.data" = "Tus datos · %ld informes, %ld fotos";
 "profile.data.text" = "Coches, informes, marcas y fotos guardadas están en la app en este iPhone, sin cuenta ni nube. «Borrar todos los datos» los elimina.";
 "profile.data.error" = "El último guardado falló: %@";
+"vin.scan" = "Escanear con la cámara";
+"vin.scan.title" = "Escanear el número de bastidor";
+"vin.scan.hint" = "Apunta la cámara al código de barras de la puerta del conductor, a la placa en la base del parabrisas o al campo E del permiso de circulación.";

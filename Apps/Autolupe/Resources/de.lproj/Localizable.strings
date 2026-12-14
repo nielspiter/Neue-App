@@ -302,3 +302,6 @@
 "profile.data" = "Deine Daten · %ld Berichte, %ld Fotos";
 "profile.data.text" = "Autos, Berichte, Häkchen und die gespeicherten Fotos liegen in der App auf diesem iPhone, ohne Konto und ohne Cloud. „Alle Daten löschen“ entfernt sie.";
 "profile.data.error" = "Speichern zuletzt fehlgeschlagen: %@";
+"vin.scan" = "Mit der Kamera scannen";
+"vin.scan.title" = "Fahrgestellnummer scannen";
+"vin.scan.hint" = "Kamera auf den Strichcode in der Fahrertür, das Schild unten an der Frontscheibe oder Feld E im Fahrzeugschein halten.";

@@ -302,3 +302,6 @@
 "profile.data" = "Je gegevens · %ld rapporten, %ld foto's";
 "profile.data.text" = "Auto's, rapporten, vinkjes en opgeslagen foto's staan in de app op deze iPhone, zonder account of cloud. 'Alle gegevens wissen' verwijdert ze.";
 "profile.data.error" = "Laatst opslaan mislukt: %@";
+"vin.scan" = "Scannen met de camera";
+"vin.scan.title" = "Chassisnummer scannen";
+"vin.scan.hint" = "Richt de camera op de streepjescode in de bestuurdersdeur, het plaatje onderaan de voorruit of veld E van het kentekenbewijs.";

@@ -1,2 +1,2 @@
 "CFBundleDisplayName" = "Autolupe";
-"NSCameraUsageDescription" = "Autolupe fotografuje podczas obchodu miejsca auta, które chcesz sprawdzić.";
+"NSCameraUsageDescription" = "Autolupe fotografuje podczas obchodu miejsca auta, które chcesz sprawdzić, i odczytuje numer VIN aparatem.";

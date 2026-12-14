@@ -1,2 +1,2 @@
 "CFBundleDisplayName" = "Autolupe";
-"NSCameraUsageDescription" = "Autolupe photographs the spots on the car you want to check during the walk-round.";
+"NSCameraUsageDescription" = "Autolupe photographs the spots on the car you want to check during the walk-round and reads the VIN with the camera.";

@@ -45,6 +45,28 @@ final class AutolupeTests: XCTestCase {
 
     // MARK: Modelljahr (Stelle 10)
 
+    // MARK: Fahrgestellnummer – Kamera-Scan
+
+    func testScanFindsVinInBarcodeAndText() {
+        // Code 39 aus Nordamerika mit führendem „I“.
+        XCTAssertEqual(VIN.bestCandidate(in: ["I1HGCM82633A004352"])?.text, "1HGCM82633A004352")
+        // Fahrzeugschein mit Beschriftung davor.
+        XCTAssertEqual(VIN.bestCandidate(in: ["E  FIN: WVWZZZAUZGW123456"])?.text, "WVWZZZAUZGW123456")
+        // Auf Gruppen verteilt.
+        XCTAssertEqual(VIN.bestCandidate(in: ["WVW ZZZ AUZ GW 123456"])?.text, "WVWZZZAUZGW123456")
+    }
+
+    func testScanRepairsReadingErrors() {
+        // O statt 0 gelesen: kommt in Fahrgestellnummern nie vor.
+        XCTAssertEqual(VIN.bestCandidate(in: ["1HGCM82633AOO4352"])?.text, "1HGCM82633A004352")
+    }
+
+    func testScanPrefersMatchingCheckDigitAndIgnoresOtherNumbers() {
+        XCTAssertEqual(VIN.bestCandidate(in: ["1HGCM82633A004353", "1HGCM82633A004352"])?.text, "1HGCM82633A004352")
+        XCTAssertNil(VIN.bestCandidate(in: ["Kilometerstand 123456", "Erstzulassung 03/2016"]))
+        XCTAssertNil(VIN.bestCandidate(in: []))
+    }
+
     func testModelYearEurope() {
         XCTAssertEqual(VIN("WVWZZZAUZGW123456").modelYear(referenceYear: 2026), 2016)
         // „T“ = 1996 oder 2026; im Jahr 2026 gilt 2026.
