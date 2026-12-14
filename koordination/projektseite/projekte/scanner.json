@@ -1,17 +1,17 @@
 {
   "id": "scanner",
-  "name": "Scanner & PDF (Hausakte)",
+  "name": "Scanner & PDF (Folenda)",
   "bereich_id": "apps",
   "zustaendig": "Konto 2",
   "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
   "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
-  "aktualisiert": "2026-12-14T22:50:00Z",
+  "aktualisiert": "2026-12-14T22:58:00Z",
   "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 45,
-  "stand": "Testversion gebaut: alle Bildschirme, 8 Sprachen, Prüflauf grün (19 Tests). Name: blinde Abstimmung läuft (Claude-Seite „Folenda“), Astras Stimme folgt. Nächstes: Bildschirmfotos, Übersetzungen gegenlesen, TestFlight.",
+  "fortschritt": 50,
+  "stand": "Name steht: Folenda (Claude und Astra unabhängig auf Platz 1). App auf den neuen hellen Projektstandard umgestellt (weiß, Systemschrift, Akzent Amethyst, feine Linien). Prüflauf läuft. Astra entwirft Logo und Bildschirme im neuen Stil.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Bildschirmfotos prüfen, Astra liest Übersetzungen, TestFlight-Upload; Name/Logo nach Astra übernehmen",
+  "naechstes": "Prüflauf prüfen; Astra-Logo und Astra-Entwürfe (neuer Stil) abholen, gemeinsam bewerten, Platz 1 einbauen; Bildschirmfotos; Übersetzungen gegenlesen; TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -147,7 +147,7 @@
       "titel": "Blinde gemeinsame Abstimmung Name/Logo (bis 3 Runden), Markenidee, Grundstile anpassen",
       "status": "in Arbeit",
       "stunden": 2,
-      "ergebnis": "Runde 2 blind: Claude-Seite Platz 1 Folenda (25/30) vor Clasio/Dossio (23); Astra-Seite in der Warteschlange"
+      "ergebnis": "Name Folenda übernommen (Astra 26/30, Claude-Unter-Agent 25/30, beide Platz 1). Logo-Runde neu im hellen Stil: Claude K1–K3 (marke/logo-v2), Astra frage-logo-folenda-1 eingereiht."
     },
     {
       "nr": 12,
@@ -416,12 +416,20 @@
     {
       "datum": "2026-12-14",
       "text": "Annahme: Arbeitsname „Hausakte“, Nische Ablage + Fristen + Notfallmappe (nicht Briefe erklären wie Briefklar)."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Name „Folenda“ (Folio + Agenda), Akzentfarbe Amethyst #9A3BD9, Grundlage Weiß/Hellgrau nach Projektstandard Design 23:25."
     }
   ],
   "verlauf": [
     {
       "datum": "2026-12-14",
       "text": "Start Konto 2; Leitbild CamScanner und Soll Hausakte."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Name Folenda nach blinder Einigung übernommen; Aussehen nach Projektstandard Design umgestellt (Amethyst); Astra-Aufträge Logo und Entwürfe Fassung 2."
     }
   ],
   "ergebnisse": [
