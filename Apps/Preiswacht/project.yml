@@ -35,7 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [HubotSans-Variable.ttf, PathwayExtreme-Variable.ttf, VictorMono-Variable.ttf]
+        UIAppFonts: [Onest-300.ttf, Onest-400.ttf, Onest-500.ttf, Onest-600.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.nielspiter.preiswacht.refresh]

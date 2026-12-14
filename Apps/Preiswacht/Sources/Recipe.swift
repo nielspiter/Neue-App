@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante: quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel,
-/// outlined · block · solid · plain, heavy (Grundstil „Pegellatte“, vorläufig bis zur Astra-Abstimmung, Brand.swift).
+/// elevated · capsule · solid · plain, medium (Grundstil „Klarwasser“, leicht und modern, Runde 2; Astra-Abstimmung läuft, Brand.swift).
 enum AppRecipe {
     /// Kennung für Kern und Proxy-Rezept (proxy/src/recipes/preiswacht.ts: Preisschild/Angebot auslesen).
     static let appID = "preiswacht"
@@ -16,11 +16,11 @@ enum AppRecipe {
         fontDesign: .default,
         cornerRadius: Palette.radius,
         scanSymbol: "tag",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .elevated,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
-        headingWeight: .heavy,
+        headingWeight: .medium,
         layout: LayoutVariants(
             shell: .quiet,
             onboardingProgress: .counter,

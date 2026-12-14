@@ -42,6 +42,14 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
 - 21:53 UTC: Astra Name Runde 1 da (PricePing belegt → aus; Prezilo frei). Runde 2 `frage-design-preiswacht-name-2` in anfrage.txt (cznay1) eingereiht.
   Entwurf-Auftrag `frage-design-preiswacht-entwurf-1` noch offen. Prüflauf 49390307278 weiter in der Mac-Schlange.
 
+## Erledigt in Teil 4 (14.12. ab 22:55 UTC)
+- Prüflauf 49390307278 weiter queued (Mac-Schlange) → nicht verdrängt; 87585362 + Runde 2 noch NICHT in -lauf.
+- Auftrag 23:05 „Varianten überarbeiten“: alte Entwürfe → entwuerfe/alt/; Runde 2 (gen_v2.py, 3 Stile × 24 Bildschirme, bilder/, auswahl.html),
+  Blindprüfung bewertung-blind-v2.md, Ergebnis bewertung-v2.md (Klarwasser + V1/V1/V1/V1/V2/V1). Stilregister + Astra-Auftrag Fassung 2 (cznay1, 650804d6).
+- Klarwasser in die App eingebaut (nicht kompiliert): Brand.swift neu (Onest-Light/Regular/Medium/SemiBold per PostScript-Name, Resources/Fonts/Onest-*.ttf,
+  project.yml UIAppFonts), Views: Rahmen → Haarlinie + runde Ecken, Unterstriche Türkis, `upper` gibt normale Schreibweise zurück, Recipe elevated/capsule/medium.
+  Unsichere Stellen: `.monospacedDigit()` auf Font.custom, `switch` über Font.Weight.
+
 ## Nächste Schritte (Teil 3, in dieser Reihenfolge)
 1. ERLEDIGT (grün). Jetzt Prüflauf 49390307278 prüfen; danach -leitbild (ab 87585362) in -lauf mergen und pushen (neuer Lauf mit Video-Verbesserungen); bei Fehlern auf -leitbild beheben, wieder in -lauf mergen. Alt: Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
    Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,

@@ -64,7 +64,7 @@ struct BoughtView: View {
             if let next {
                 Text(T("bought.total.next", PriceRules.daysLeft(until: next))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
             }
-            Rectangle().fill(Palette.ink).frame(height: Palette.rule).padding(.top, 14).padding(.bottom, 16)
+            Rectangle().fill(Palette.hair).frame(height: 1).padding(.top, 14).padding(.bottom, 16)
         }
         .padding(.top, 16)
         .accessibilityElement(children: .combine)

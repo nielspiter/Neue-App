@@ -90,7 +90,7 @@ struct WatchListView: View {
             .accessibilityIdentifier("openNotificationSettings")
         }
         .padding(12)
-        .overlay(Rectangle().stroke(Palette.up, lineWidth: Palette.rule))
+        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.up, lineWidth: 1))
         .padding(.top, 10)
     }
 

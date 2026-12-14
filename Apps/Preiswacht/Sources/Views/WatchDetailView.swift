@@ -73,7 +73,7 @@ struct WatchDetailView: View {
                     Button { range = r } label: {
                         VStack(spacing: 5) {
                             Text(r.label.upper).font(Typo.label)
-                            Rectangle().fill(range == r ? Palette.ink : Palette.hair).frame(height: range == r ? 3 : 1)
+                            Rectangle().fill(range == r ? Palette.accent : Palette.hair).frame(height: range == r ? 2 : 1)
                         }
                         .foregroundStyle(range == r ? Palette.ink : Palette.muted)
                         .frame(maxWidth: .infinity)
@@ -239,7 +239,7 @@ struct QuickTargets: View {
                         .foregroundStyle(on ? Palette.paper : Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 46)
                         .background(on ? Palette.ink : Palette.paper)
-                        .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1.5))
+                        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("target.quick.a11y", step.percent, value.money(currency)))
@@ -268,7 +268,7 @@ struct StatsBlock: View {
                 divider
                 cell(T("stats.high"), stats.highest.money(watch.currency), nil, Palette.up)
             }
-            .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: 1.5) }
+            .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
             if let dev = PriceRules.deviation(current: watch.current, average: stats.average) {
                 sentence(dev)
             }
