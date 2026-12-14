@@ -249,3 +249,5 @@ frage-design-hausaufgaben-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-ha
 frage-name-wortlaut-1: docs/qualitaet/gegenlesen/eingabe/name-wortlaut-auftrag.md
 # Lauf: Getrennte Eltern (Tando/Pendelplan) – Astra-eigene Entwürfe + 3 Grundstile (18:35, Dauerregel 3), Konto 2
 frage-design-eltern-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-eltern-soll.md docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-1.png docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-2.png docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-3.png docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-4.png docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-5.png docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-6.png docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-7.png docs/qualitaet/gegenlesen/eingabe/design-eltern-entwurf/m-8.png
+# Name und Symbol Zutatenklar, Astra unabhängig (SOLL.md 19:40/19:50), Konto 2
+frage-name-zutatenklar-1: docs/qualitaet/gegenlesen/eingabe/name-zutatenklar-auftrag.md
