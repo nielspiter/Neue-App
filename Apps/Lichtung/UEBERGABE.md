@@ -13,6 +13,24 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Bau der Testversion (14.12.2026, Unter-Agent von Teil 1)
+- Gebaut (Commit 1fd29ccc): App-Ordner nach Vorlage Restlos, nur eigene Dateien. PhotoKit (voll + begrenzt), Vision auf dem Gerät:
+  Texterkennung (8 Sprachen) + ExpiryParser → Abgelaufen; Serien (≤ 10 s + Bild-Merkmale Rev. 2, bestes Bild nach Augen offen,
+  Gesichtsqualität, Schärfe = Laplace-Varianz) mit Grund-Etiketten; exakte Duplikate (gleiche Pixel + Dateigröße + Abstand ≈ 0);
+  große Videos (≥ 100 MB); echte Dateigrößen (PHAssetResource fileSize, abgesichert). Löschen nur über performChanges/deleteAssets
+  (iOS-Rückfrage), danach Bilanz mit „Zuletzt gelöscht 30 Tage“ und Weg in 4 Schritten. Durchgang: Monat wischen, „noch N“,
+  Weg-Stapel gesammelt löschen. Ich: ruhiges Profil (Sprache 8 + „Wie das iPhone“, Monats-Erinnerung am 1. 9:00, Fotozugriff,
+  Gratis-Zähler 150/Monat) + CoreSettingsView; Grenze erreicht → ruhiges Blatt, Kauf über die Bezahlseite des Kerns.
+  Abos lichtung.premium.yearly 19,99 € / monthly 2,99 €, kein Wochenabo. Demo `-seedDemo YES` (2,4 GB, Bordkarte VIE→BER 3.11., 418-22,
+  Konzert 12.5.), screenshots.txt, Stil zentral in Sources/Style/Style.swift, Symbol (icon_motif.py), docs/lichtung/privacy+support.
+- Tests: ExpiryParserTests + LichtungTests (Megabyte-Format, Gratis-Zähler, Serien-Bildung, bestes Bild, Duplikate, Schärfe, Demo-Summe, Bilanz).
+- check_strings: grün (244 Schlüssel × 8 Sprachen, keine Datenschutz-Warnung).
+- CI-Lauf 49338829459: grün, aber **Swift nicht gebaut** („Zu bauen: []“), weil Lichtung nicht in scripts/aktive_apps.txt steht.
+  Das Eintragen wurde dem Unter-Agenten verwehrt (scripts/ nicht ändern). Sobald die Steuerung „Lichtung“ dort einträgt, baut der nächste
+  Push ohne [skip ci] die App; Kompilierfehler sind dann wahrscheinlich und müssen in 1–3 Runden behoben werden.
+- Offen zusätzlich: Schriften Geist/Geist Mono nicht eingebunden (Systemschrift + Monospace); Einmalkauf 34,99 € aus SOLL.md nicht gebaut;
+  Kern-Texte (Bezahlseite, Profil-Blöcke) nur DE/EN; Wünsche an den Kern in APP.md.
+
 ## Stand 14.12.2026 (Beginn)
 - Erledigt: Branchenführer (Cleanup), Recherche (`LEITBILD-RECHERCHE.md`), `LEITBILD.md`, `SOLL.md`, `APP.md`.
 - Läuft: Video-Auftrag (docs/leitbild/videos/auftraege.md, Ordner Lichtung), Astra-Entwurfsauftrag (anfrage.txt auf cznay1).

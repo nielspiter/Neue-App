@@ -3,3 +3,4 @@
 | Zeit | Konto | Anweisung (wörtlich) | Ergebnis |
 |---|---|---|---|
 | 14.12.2026 20:15 Wien | 2 | „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch.“ | Chat gestartet, Leitbild Cleanup bestimmt, Name Lichtung (Annahme), Recherche läuft |
+| 14.12.2026 ca. 17:50 UTC | 2 (Unter-Agent) | Auftrag: Testversion nach Platz 1 bauen | App gebaut (1fd29ccc), check_strings grün, CI 49338829459 grün ohne App-Bau (Lichtung fehlt in scripts/aktive_apps.txt) |
