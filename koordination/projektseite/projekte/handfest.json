@@ -16,7 +16,7 @@
   "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
   "ampel": "gruen",
   "fortschritt": 80,
-  "stand": "Konto 2 arbeitet (seit 14.12.). Fassung 1.0.0 (2) im Prüflauf (Stil Zollstock). Design-Abstimmung mit Astra läuft; erste Umgestaltungen gegen KI-Look gemacht. Fassung 1.0.0 (1) ist auf TestFlight.",
+  "stand": "Konto 2 arbeitet. Neue Bildschirme nach der Abstimmung mit Astra gebaut; Prüflauf wartet auf einen Mac-Rechner. Neuer internationaler Name wird mit Astra gesucht (Vorschläge: Fakto, Ofero). Fassung 1.0.0 (1) ist auf TestFlight.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
   "naechstes": "Prüflauf + TestFlight Fassung 1.0.0 (2); danach XRechnung-Prüfung (KoSIT) und App-Store-Texte in 8 Sprachen.",
@@ -364,7 +364,7 @@
       "titel": "Design-Abstimmung mit Astra (Aufbau-Abstand, kein KI-Look, bis 3 Runden)",
       "status": "in Arbeit",
       "datum": "2026-12-15",
-      "ergebnis": "Runde 0 (blinder Prüfer): 5 von 7 Bildschirmen im Aufbau klar anders; „Mehr“ und Ablauf-Übersicht werden neu gestaltet. Runde 1 bei Astra angefragt.",
+      "ergebnis": "Runde 1 fertig: Astras Wahl übernommen (Start nach Zustand gruppiert, Angebote aufklappbar, Mehr mit Briefkopf, Plus mit zwei Wegen) und gebaut; Runde 2 angefragt.",
       "link": "",
       "stunden": 4
     },
@@ -374,9 +374,19 @@
       "titel": "Kein KI-Look in der App umsetzen (Plus-Blatt, Mehr, Start, Senden)",
       "status": "in Arbeit",
       "datum": "2026-12-15",
-      "ergebnis": "Plus-Blatt und Vorschlag-Etikett umgestaltet (noch nicht im Prüflauf).",
+      "ergebnis": "Plus-Blatt, Start, Angebote, Mehr umgestaltet; Senden teilt E-Rechnung nur vollständig. Prüflauf wartet auf einen Mac-Rechner.",
       "link": "",
       "stunden": 5
+    },
+    {
+      "nr": 19.7,
+      "phase": "Marke",
+      "titel": "Internationaler Name + Logo mit Astra (ersetzt „Handfest“)",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "10 eigene Namen (Platz 1 Fakto, 2 Ofero); Astra-Vorschläge angefragt. Markenprüfung vor Veröffentlichung (Hürde).",
+      "link": "",
+      "stunden": 3
     },
     {
       "nr": 20,
