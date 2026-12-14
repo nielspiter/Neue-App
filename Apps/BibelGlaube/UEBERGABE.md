@@ -37,6 +37,18 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
 - Projektseite (ArtifactData PY2xeB2Wor974HWYvf41ii) ist von Konto 2 aus nicht erreichbar („no such artifact“) → Stand per
   Nachricht an die Steuerung.
 
+## Stand 14.12.2026 ~14:30 Wien (Konto 1, Chat „1 App-Programmierung › Bibel & Glaube“)
+- Sprachauswahl fertig: `Sources/L10n.swift` (`AppLang`, Schlüssel `app.language`; leer = wie das iPhone), Profil → Einstellungen → „Sprache“,
+  Wurzel mit `.id(language)` + `.environment(\.locale, …)`; Bezahlseite und Abzeichen werden beim Wechsel neu erzeugt. Kern-Bildschirme folgen
+  der Wahl erst, wenn der Kern-Auftrag 04:40 umgesetzt ist.
+- 8 Sprachen: `werkzeuge/texte.py` erzeugt alle `.lproj` aus DE/EN-Liste + `werkzeuge/sprachen/<fr|es|it|pt|nl|pl>.json`
+  (neue Schlüssel: in texte.py ergänzen, dann in allen 6 JSON-Dateien, sonst bricht das Werkzeug ab). Buchnamen als `book.<Kürzel>`.
+  Übersetzt von einem Modell, gegengelesen von einem zweiten (6 Korrekturen).
+- Bibeltext in FR–PL vorerst BSB (Englisch); Aufgabe 30 auf der Projektseite: gemeinfreie Texte je Sprache.
+- Leseprüfung des Codes durch zweites Modell: keine sicheren Fehler. Prüflauf: Wegwerf-Zweig `claude/bibel-lauf` (nur `aktive_apps.txt`
+  = BibelGlaube, nie einmischen), Handstart CI, Lauf 49290702600.
+- Projektseite: `koordination/projektseite/projekte/bibel.json` (cznay1), Frage `fragen/bibel-appstore-eintrag.json` (App-Eintrag für TestFlight).
+
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Wahl des Inhabers zur Entwurfsseite abwarten und einarbeiten (bis dahin gilt Platz 1).
 2. Ersten Bau nur mit Ja der Steuerung: die App steht nicht in `scripts/aktive_apps.txt` (darf von hier nicht geändert
