@@ -343,3 +343,106 @@ final class StatuslampenLogikTests: XCTestCase {
         XCTAssertEqual(zeilen[3], "1970-01-01T00:00:00Z;\"Café; Ecke\";30;ja")
     }
 }
+
+/// Nachbesserung mit 53 Videos (14.12.2026): Notbremse.
+final class NotbremseTests: XCTestCase {
+    func testOhnePlusOderAusNormal() {
+        XCTAssertEqual(TunnelVerkehr.aus(nil), .normal)
+        XCTAssertEqual(TunnelVerkehr.aus(AutoSchutzEinstellungen(aktiv: true)), .normal)
+    }
+
+    func testNotbremseSperrtAllesAusserLokalemNetz() {
+        let v = TunnelVerkehr.aus(AutoSchutzEinstellungen(notbremse: true))
+        XCTAssertTrue(v.allesDurchTunnel)
+        XCTAssertTrue(v.lokalesNetzFrei)
+        let p = NEVPNProtocolIKEv2()
+        v.anwenden(auf: p)
+        XCTAssertTrue(p.includeAllNetworks)
+        XCTAssertTrue(p.excludeLocalNetworks)
+        TunnelVerkehr.normal.anwenden(auf: p)
+        XCTAssertFalse(p.includeAllNetworks)
+    }
+
+    func testAlteDateiOhneNotbremseLaedt() throws {
+        let alt = #"{"aktiv":true,"vertrauteWLANs":["Zuhause"],"mobilfunkSchuetzen":true}"#.data(using: .utf8)!
+        let e = try JSONDecoder().decode(AutoSchutzEinstellungen.self, from: alt)
+        XCTAssertEqual(e, AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["Zuhause"], mobilfunkSchuetzen: true, notbremse: false))
+        let rund = try JSONDecoder().decode(AutoSchutzEinstellungen.self,
+                                            from: JSONEncoder().encode(AutoSchutzEinstellungen(notbremse: true)))
+        XCTAssertTrue(rund.notbremse)
+    }
+}
+
+/// WireGuard Phase 2, Schritt 1: FRITZ!Box-Datei bzw. QR-Inhalt lesen.
+final class WireGuardKonfigTests: XCTestCase {
+    let priv = "/KYBVnXcGvbw2uGWUNsdHN7L+K9gV2sFdmyuc3NYlV0="
+    let pub = "q8dX3gw3ebV7MqmF+8FJf8ytjR9Y93uh+mfcL3Hs3wg="
+    let psk = "UefLyNqcx6B0qmy/m3keVyU4s/1KQF+yT3BGoZdfq2s="
+
+    var fritz: String {
+        """
+        [Interface]
+        PrivateKey = \(priv)
+        Address = 192.168.178.201/24,fddd:1234::201/64
+        DNS = 192.168.178.1,fddd:1234::1
+        DNS = fritz.box
+
+        [Peer]
+        PublicKey = \(pub)
+        PresharedKey = \(psk)
+        AllowedIPs = 192.168.178.0/24,0.0.0.0/0,fddd:1234::/64,::/0
+        Endpoint = k7m2x9q4w1.myfritz.net:58216
+        PersistentKeepalive = 25
+        """
+    }
+
+    func testFritzBoxDateiWirdGelesen() throws {
+        let k = try WireGuardKonfig.lesen(fritz).get()
+        XCTAssertEqual(k.schnittstelle.privaterSchluessel, priv)
+        XCTAssertEqual(k.schnittstelle.adressen, ["192.168.178.201/24", "fddd:1234::201/64"])
+        XCTAssertEqual(k.schnittstelle.dns, ["192.168.178.1", "fddd:1234::1", "fritz.box"])
+        XCTAssertEqual(k.gegenstellen.count, 1)
+        XCTAssertEqual(k.gegenstellen[0].gemeinsamerSchluessel, psk)
+        XCTAssertEqual(k.gegenstellen[0].keepalive, 25)
+        XCTAssertTrue(k.allesUeberZuhause)
+        XCTAssertEqual(k.serverName, "k7m2x9q4w1.myfritz.net")
+    }
+
+    func testNurHeimnetzUndKommentareUndWindowsZeilen() throws {
+        let text = "# von der FRITZ!Box\r\n[Interface]\r\nprivatekey = \(priv)\r\naddress = 10.0.0.2/32\r\n[Peer]\r\npublickey = \(pub)\r\nallowedips = 192.168.178.0/24 # nur Heimnetz\r\nendpoint = 203.0.113.7:51820\r\n"
+        let k = try WireGuardKonfig.lesen(text).get()
+        XCTAssertFalse(k.allesUeberZuhause)
+        XCTAssertNil(k.gegenstellen[0].gemeinsamerSchluessel)
+        XCTAssertEqual(k.serverName, "203.0.113.7")
+    }
+
+    func testHinUndZurueck() throws {
+        let k = try WireGuardKonfig.lesen(fritz).get()
+        XCTAssertEqual(try WireGuardKonfig.lesen(k.wgQuickText).get(), k)
+    }
+
+    func testFehler() {
+        func f(_ t: String) -> WireGuardKonfig.Fehler? {
+            if case .failure(let e) = WireGuardKonfig.lesen(t) { return e }
+            return nil
+        }
+        XCTAssertEqual(f("  \n# nur Kommentar\n"), .leer)
+        XCTAssertEqual(f("[Peer]\nPublicKey = \(pub)\nAllowedIPs = 0.0.0.0/0"), .keinInterface)
+        XCTAssertEqual(f("[Interface]\nPrivateKey = \(priv)\nAddress = 10.0.0.2/32"), .keinPeer)
+        XCTAssertEqual(f("[Interface]\nPrivateKey = kurz\nAddress = 10.0.0.2/32\n[Peer]\nPublicKey = \(pub)\nAllowedIPs = 0.0.0.0/0"), .privaterSchluessel)
+        XCTAssertEqual(f("[Interface]\nPrivateKey = \(priv)\nAddress = 10.0.0.300/32\n[Peer]\nPublicKey = \(pub)\nAllowedIPs = 0.0.0.0/0"), .adresse)
+        XCTAssertEqual(f("[Interface]\nPrivateKey = \(priv)\nAddress = 10.0.0.2/32\n[Peer]\nPublicKey = \(pub)\nAllowedIPs = 0.0.0.0/33"), .erlaubteIPs)
+        XCTAssertEqual(f("[Interface]\nPrivateKey = \(priv)\nAddress = 10.0.0.2/32\n[Peer]\nPublicKey = \(pub)\nAllowedIPs = 0.0.0.0/0\nEndpoint = box.myfritz.net"), .endpunkt)
+        XCTAssertEqual(f("[Interface]\nPrivateKey = \(priv)\nAddress = 10.0.0.2/32\nMTU = 99\n[Peer]\nPublicKey = \(pub)\nAllowedIPs = 0.0.0.0/0"), .zahl)
+        XCTAssertEqual(f("Hallo Welt"), .unbekannteZeile)
+    }
+
+    func testEndpunkte() {
+        XCTAssertEqual(WireGuardKonfig.endpunktTeile("[2001:db8::1]:51820")?.port, 51820)
+        XCTAssertEqual(WireGuardKonfig.endpunktTeile("Box.MyFritz.net:1")?.host, "box.myfritz.net")
+        XCTAssertNil(WireGuardKonfig.endpunktTeile("box.myfritz.net:0"))
+        XCTAssertNil(WireGuardKonfig.endpunktTeile("2001:db8::1:51820"))
+        XCTAssertTrue(WireGuardKonfig.istCIDR("::/0"))
+        XCTAssertFalse(WireGuardKonfig.istCIDR("1:2:3:4:5:6:7:8:9/64"))
+    }
+}

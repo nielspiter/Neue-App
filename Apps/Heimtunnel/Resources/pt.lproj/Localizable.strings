@@ -175,6 +175,8 @@
 "profile.auto" = "Proteção automática";
 "profile.auto.cellular" = "Também nos dados móveis";
 "profile.auto.help" = "O iOS abre o túnel em qualquer Wi-Fi que não esteja na tua lista, mesmo com o Heimtunnel fechado. Em Wi-Fi de confiança, o iOS desliga-o.";
+"profile.auto.killswitch" = "Travão de emergência: nada fora do túnel";
+"profile.auto.killswitch.help" = "Se o túnel cair, o iOS bloqueia a internet até voltar. Impressoras e televisores na mesma Wi-Fi continuam acessíveis. Se a tua casa não responder, ficas sem internet entretanto – desliga o travão por instantes para páginas de acesso de hotel.";
 "profile.auto.locked" = "A proteção automática em Wi-Fi desconhecidos faz parte do Heimtunnel Plus.";
 "profile.auto.toggle" = "Túnel automático em Wi-Fi desconhecidos";
 "profile.language" = "Idioma";

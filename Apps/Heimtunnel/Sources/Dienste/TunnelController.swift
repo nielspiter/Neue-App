@@ -82,7 +82,9 @@ final class TunnelController: ObservableObject {
         fehlerKey = nil
         do {
             try await ladenRoh()
-            manager.protocolConfiguration = protokoll(fuer: home)
+            let p = protokoll(fuer: home)
+            TunnelVerkehr.aus(autoSchutz).anwenden(auf: p)
+            manager.protocolConfiguration = p
             manager.localizedDescription = KonfigName.text(fuer: home)
             manager.isEnabled = true
             let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []

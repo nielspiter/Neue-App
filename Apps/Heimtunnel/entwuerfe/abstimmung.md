@@ -11,3 +11,21 @@
 
 Bis zur Einigung wird mit Runde 0c (Fassung 2, Statuslampen) gebaut (niemand wartet). Das Ergebnis gilt nach der Abstimmung als vom Inhaber vorab freigegeben (18:15 A) und wird
 ohne Rückfrage gebaut (18:35 Nr. 4). Alle anderen Varianten und Stile bleiben in `quellen/` und `bilder/` erhalten.
+
+## Nachbesserung mit 53 Videos (SOLL.md 23:40 Nr. 2) – 14.12.2026 ca. 22:00 Wien, Konto 2 (Teil 2)
+
+Grundlage: `docs/leitbild/videos/Heimtunnel/BILDSCHIRME.md` (B1–B19, Wege 1–5) und ZUSAMMENFASSUNG.md (53 Videos: 11 FRITZ!Box/WireGuard, 18 NordVPN, 9 ExpressVPN, 15 Surfshark).
+Variante C noch nicht voll (Ziel 75: +27 NordVPN, +15 Proton VPN, +15 WireGuard/Router; nachbestellt in docs/leitbild/videos/auftraege.md). Nächste Prüfung bei 75.
+
+| Punkt aus dem Katalog | Heimtunnel bisher | Ergebnis |
+|---|---|---|
+| Kill Switch (B15, B19, Weg 5; in allen drei Marktführern) | fehlte | **eingebaut**: „Notbremse: nichts am Tunnel vorbei“ (Plus, Profil › Auto-Schutz), iOS `includeAllNetworks` + Drucker/Fernseher im WLAN frei (`excludeLocalNetworks`); ehrlicher Hinweis zu Hotel-Anmeldeseiten; 3 Tests |
+| WireGuard per QR (B6/B7, Weg 2; 25 Schritte, davon 5 in der App) | Phase 2 geplant | **Schritt 1 gebaut**: FRITZ!Box-Datei/QR-Inhalt lesen und prüfen (`WireGuardKonfig`, 5 Tests). Schritt 2: Packet-Tunnel-Erweiterung + QR-Sucher |
+| Vertraute WLANs (B7 SSID-Regeln, B11) | vorhanden (Auto-Schutz + Liste) | bestätigt mit 53 Videos; unser Plus: aktuelles WLAN mit 1 Tipp übernehmen (wie NordVPN „+“) |
+| Erklärseite vor der iOS-Abfrage (Weg 3 Schritt 5) | Einrichten-Schritt 5 erklärt die Abfrage | bestätigt |
+| „Nicht zulassen“ im iOS-Dialog (Katalog-Lücke 4) | Fehlertext `error.config.denied` + erneute Abfrage beim nächsten Verbinden | bestätigt (wir zeigen den Fall, die Marktführer nicht) |
+| Pause mit Zeitwahl 5 min–24 h (B10) | Trennen von Hand pausiert den Auto-Schutz bis „Nach Hause tunneln“ | **vorgemerkt**: Zeitwahl braucht eine Mitteilung „Pause vorbei“ (iOS weckt die App nicht von selbst) → mit Phase 2 |
+| Startseite: Zustand oben farbig + großer Knopf (B9, B13, B17) | Strecke + Wippschalter (eigener Aufbau, 17:30) | bestätigt; Aufbau bleibt bewusst anders (Mindestabstand) |
+| Menüleiste 4 Reiter (Widerspruch 1/2: neuere Fassungen mit Reitern) | 4 Reiter (Unterwegs, Zuhause, Tagebuch, Ich) | bestätigt |
+| Länderkarte, Server, Split-Tunneling je App, Werbeblocker | – | nicht übernommen: keine Server (eigene Nische); Split-Tunneling je App kann iOS-eigenes VPN nicht; Werbe-Sperre über die FRITZ!Box/Pi-hole bleibt Phase 2 |
+| Name, Logo, Grundstil | Homevia, homevia-2, Statuslampen | unverändert bis Astra (Zeilen in anfrage.txt, Lauf läuft) |

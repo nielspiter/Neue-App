@@ -175,6 +175,8 @@
 "profile.auto" = "Auto-Schutz";
 "profile.auto.cellular" = "Auch im Mobilfunk tunneln";
 "profile.auto.help" = "iOS baut den Tunnel in jedem WLAN auf, das nicht auf deiner Liste steht – auch wenn Heimtunnel geschlossen ist. In vertrauten WLANs trennt iOS ihn.";
+"profile.auto.killswitch" = "Notbremse: nichts am Tunnel vorbei";
+"profile.auto.killswitch.help" = "Reißt der Tunnel ab, sperrt iOS das Internet, bis er wieder steht. Drucker und Fernseher im selben WLAN bleiben erreichbar. Ist dein Zuhause nicht erreichbar, hast du so lange kein Internet – für Hotel-Anmeldeseiten die Notbremse kurz ausschalten.";
 "profile.auto.locked" = "Automatisch schützen in fremden WLANs gehört zu Heimtunnel Plus.";
 "profile.auto.toggle" = "In fremden WLANs automatisch tunneln";
 "profile.language" = "Sprache";

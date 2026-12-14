@@ -175,6 +175,8 @@
 "profile.auto" = "Auto-beveiliging";
 "profile.auto.cellular" = "Ook op mobiel netwerk tunnelen";
 "profile.auto.help" = "iOS opent de tunnel op elke wifi die niet op je lijst staat – ook als Heimtunnel dicht is. Op vertrouwde wifi verbreekt iOS hem.";
+"profile.auto.killswitch" = "Noodrem: niets langs de tunnel";
+"profile.auto.killswitch.help" = "Valt de tunnel weg, dan blokkeert iOS internet tot hij terug is. Printers en tv’s op dezelfde wifi blijven bereikbaar. Is je thuis onbereikbaar, dan heb je zolang geen internet – zet de rem even uit voor inlogpagina’s van hotels.";
 "profile.auto.locked" = "Automatisch beveiligen op onbekende wifi hoort bij Heimtunnel Plus.";
 "profile.auto.toggle" = "Automatisch tunnelen op onbekende wifi";
 "profile.language" = "Taal";

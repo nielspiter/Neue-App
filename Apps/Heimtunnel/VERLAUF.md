@@ -7,3 +7,4 @@
 | 14.12.2026 ~22:00 | Konto 2 | Nachträge 18:15–18:35 (Design-Team, kein KI-Look) | Entwürfe F1 → blinde Zweitbewertung: Liniennetz = KI-Look → F2 „Statuslampen“, Platz 1 Variante 2; Astra-Aufträge gestellt |
 | 14.12.2026 ~23:00 | Konto 2 | Wecker-Runde; Nachträge 19:40/19:50/20:20 (Name+Logo mit Astra, internationaler Name, Astra wieder da) | Platz 1 eingebaut, Prüflauf; 11 Namen, vorläufig Homevia, 9 Logos, Astra-Aufträge Name/Logo |
 | 14.12.2026 ~22:45 | Konto 2 | Wecker-Runden | CI grün (49339433403); TestFlight scheitert: kein App-Eintrag in App Store Connect (Hürde Inhaber); Übergabe an Teil 2 |
+| 14.12.2026 ~22:00 | Konto 2 (VPN Teil 2) | Übergabe Teil 1 abarbeiten | Video-Auftrag Variante C (+27 NordVPN, +15 Proton, +15 WireGuard/Router); Nachbesserung gegen Katalog (53 Videos): Notbremse eingebaut, WireGuard-Datei lesen (Phase 2 Schritt 1), 8 neue Tests; Prüflauf |

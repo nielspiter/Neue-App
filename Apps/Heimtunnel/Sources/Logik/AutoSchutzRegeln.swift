@@ -54,3 +54,23 @@ enum AutoSchutzRegeln {
         }
     }
 }
+
+/// Verkehrs-Regeln für den Tunnel selbst (rein, testbar). Gilt nur mit Plus, weil sie am Auto-Schutz hängt.
+struct TunnelVerkehr: Equatable {
+    /// Gesamter Verkehr nur durch den Tunnel (`includeAllNetworks`).
+    var allesDurchTunnel: Bool
+    /// Geräte im selben WLAN (Drucker, Fernseher) bleiben erreichbar (`excludeLocalNetworks`).
+    var lokalesNetzFrei: Bool
+
+    static let normal = TunnelVerkehr(allesDurchTunnel: false, lokalesNetzFrei: false)
+
+    static func aus(_ e: AutoSchutzEinstellungen?) -> TunnelVerkehr {
+        guard let e, e.notbremse else { return .normal }
+        return TunnelVerkehr(allesDurchTunnel: true, lokalesNetzFrei: true)
+    }
+
+    func anwenden(auf p: NEVPNProtocol) {
+        p.includeAllNetworks = allesDurchTunnel
+        p.excludeLocalNetworks = lokalesNetzFrei
+    }
+}

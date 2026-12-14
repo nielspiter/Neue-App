@@ -60,6 +60,17 @@ struct ProfilAnsicht: View {
                     .padding(.vertical, 4)
                     .disabled(!daten.autoSchutz.aktiv)
                     .opacity(daten.autoSchutz.aktiv ? 1 : 0.5)
+                Haarlinie()
+                Toggle(isOn: $daten.autoSchutz.notbremse) { regelText(T("profile.auto.killswitch")) }
+                    .toggleStyle(HTSchiebeschalter())
+                    .padding(.vertical, 4)
+                if daten.autoSchutz.notbremse {
+                    Text(T("profile.auto.killswitch.help"))
+                        .font(HTStyle.Schrift.mini)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 4)
+                }
                 Text(T("profile.auto.help"))
                     .font(HTStyle.Schrift.mini)
                     .foregroundStyle(HTStyle.Farbe.leise)

@@ -24,6 +24,8 @@
 | `Sources/Logik/Tagebuch.swift` | Einträge, Obergrenze 500, neueste zuerst; Tagesbänder, Zählwerk (7 Tage), Besuche je WLAN, Tabelle (CSV) |
 | `Sources/Logik/Freischaltung.swift` | Gratis/Plus-Grenzen |
 | `Sources/Logik/Fehlertexte.swift` | iOS-Fehlercodes → einfache Sätze |
+| `Sources/Logik/AutoSchutzRegeln.swift` (`TunnelVerkehr`) | Notbremse (Plus): `includeAllNetworks` + `excludeLocalNetworks`, aus `AutoSchutzEinstellungen.notbremse` |
+| `Sources/Logik/WireGuardKonfig.swift` | WireGuard Phase 2 Schritt 1: wg-quick-Text (FRITZ!Box-Datei/QR) lesen, prüfen, zurückschreiben |
 | `Sources/Dienste/KeychainStore.swift` | Schlüsselbund, persistente Verweise für das VPN |
 | `Sources/Dienste/TunnelController.swift` | `NEVPNManager`: einrichten (IPSec/XAuth bzw. IKEv2), verbinden, trennen, Zustand; `KonfigName` |
 | `Sources/Dienste/WLANPruefung.swift` | Messen: `NEHotspotNetwork.fetchCurrent`, Prüfseite, DNS + TCP 443 |
@@ -82,3 +84,12 @@ Startargumente: `-seedDemo YES`, `-plus YES`, `-startTab check|homes|diary|profi
 - **Tagebuch-Datenmenge** (SOLL Punkt 5) fehlt: iOS meldet für das eingebaute VPN keine Byte-Zahlen ohne Erweiterung. Widget (SOLL Plus) fehlt noch.
 - WireGuard (QR) ist als „kommt bald“ gekennzeichnet (Phase 2, Packet-Tunnel-Erweiterung, eigener Schritt).
 - Simulator: `NEVPNManager` speichert ohne Signatur nicht; Fehlertext erscheint dann im Start. Nur am Gerät (TestFlight) echt prüfbar.
+
+## WireGuard (Phase 2, Plan)
+1. Erledigt: `WireGuardKonfig` liest die FRITZ!Box-Datei bzw. den QR-Inhalt (Schlüssel 32 Byte Base64, Adressen/Netze, Endpunkt mit Port, DNS, MTU, Keepalive) – getestet.
+2. Packet-Tunnel-Erweiterung `HeimtunnelTunnel` (App-Erweiterung, `NEPacketTunnelProvider`) mit WireGuardKit (MIT, SPM `https://git.zx2c4.com/wireguard-apple`);
+   wireguard-go wird über das `External Build System`-Ziel mit Go gebaut (macOS-Läufer von GitHub haben Go). Braucht App-ID-Fähigkeit „Network Extensions“
+   (packet-tunnel-provider) für App und Erweiterung + App Group für die gemeinsame Ablage → in `scripts/asc_faehigkeiten.json` ergänzen, Hürde bleibt beim Inhaber.
+3. Oberfläche: Einrichten-Schritt 1 „Art“ bekommt „WireGuard (QR-Code der FRITZ!Box)“; QR-Sucher mit `DataScannerViewController` (VisionKit, nur Kamera am Gerät,
+   nichts verlässt das Handy) oder Datei-Import; privater Schlüssel in den Schlüsselbund. Kamera-Begründung in 8 Sprachen.
+4. Tagebuch und Auto-Schutz gelten gleich (On-Demand-Regeln auf `NETunnelProviderManager`).
