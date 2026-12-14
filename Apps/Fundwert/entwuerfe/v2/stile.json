@@ -1,0 +1,112 @@
+[
+ {
+  "id": "inventar",
+  "name": "Inventarkarte",
+  "marke": "empfehlung",
+  "inspiration": "Museums-Inventarkarte und Karteikasten mit Reitern, Stempel „geschätzt“",
+  "text": "Für Erben, Flohmarkt-Gänger und Sammler: Jedes Stück bekommt eine Karteikarte mit Inventar-Nummer wie im Museum. Kühles Karteikarton-Grau statt Creme, Tinte fast schwarz, Stempelrot nur für Wert und Stempel. Eckig, Haarlinien, Linienfelder wie ein Formular, Zahlen in Schreibmaschinen-Mono. Übernommen vom Thema: Karteikarte und Stempel; eigen: Wert-Lineal statt Zahl, Reiter-Register statt Kacheln. Kein Schatten, keine runden Karten.",
+  "vars": {
+   "--bg": "#E8ECEE",
+   "--fg": "#14171C",
+   "--mute": "#5B6470",
+   "--ac": "#D0312D",
+   "--ac2": "#1F3A93",
+   "--card": "#F7F9FA",
+   "--line": "#A9B3BC",
+   "--radius": "0px",
+   "--font": "'Archivo', sans-serif",
+   "--font-head": "'Archivo', sans-serif",
+   "--font-num": "'IBM Plex Mono', monospace",
+   "--on-ac": "#FFFFFF"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap"
+ },
+ {
+  "id": "losnummer",
+  "name": "Losnummer",
+  "marke": "",
+  "inspiration": "Auktionskatalog: riesige Losnummern, Schwarz auf Weiß, Ausruf-Preis",
+  "text": "Für Leute, die verkaufen wollen: wirkt wie ein Auktionskatalog. Reines Weiß, Schwarz, ein kräftiges Ultramarin. Bodoni-Ziffern sehr groß, Fließtext in Instrument Sans. Harte Trennlinien, viel Weißraum, keine Flächen-Karten.",
+  "vars": {
+   "--bg": "#FFFFFF",
+   "--fg": "#0A0A0A",
+   "--mute": "#6A6A6A",
+   "--ac": "#2433E0",
+   "--ac2": "#0A0A0A",
+   "--card": "#FFFFFF",
+   "--line": "#0A0A0A",
+   "--radius": "0px",
+   "--font": "'Instrument Sans', sans-serif",
+   "--font-head": "'Bodoni Moda', serif",
+   "--font-num": "'Bodoni Moda', serif",
+   "--on-ac": "#FFFFFF"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,800&family=Instrument+Sans:wght@400;600&display=swap"
+ },
+ {
+  "id": "vitrine",
+  "name": "Vitrine bei Nacht",
+  "marke": "",
+  "inspiration": "Beleuchtete Museumsvitrine im dunklen Saal, Lichtkegel auf dem Stück",
+  "text": "Für Sammler, die abends ihre Stücke durchsehen: dunkler Saal, das Stück im Lichtkegel, Lichtgelb als einziger Akzent. Syne für Titel (breit, eigen), Manrope für Text. Dünne Rahmen statt Flächen, Lichtkegel als wiederkehrendes Zeichen.",
+  "vars": {
+   "--bg": "#0D0F14",
+   "--fg": "#ECEAE4",
+   "--mute": "#8E939C",
+   "--ac": "#F5CF47",
+   "--ac2": "#7FA7FF",
+   "--card": "#151922",
+   "--line": "#2C3340",
+   "--radius": "2px",
+   "--font": "'Manrope', sans-serif",
+   "--font-head": "'Syne', sans-serif",
+   "--font-num": "'Syne', sans-serif",
+   "--on-ac": "#0D0F14"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Manrope:wght@400;600&display=swap"
+ },
+ {
+  "id": "preisschild",
+  "name": "Preisschild",
+  "marke": "",
+  "inspiration": "Flohmarkt-Klebepunkte und Anhängeschilder mit Lochöse",
+  "text": "Für den Flohmarkt am Samstagmorgen: Weiß mit Neonpink-Klebepunkten, Anhängeschilder mit Loch, Preise wie mit Edding. Bricolage Grotesque für Titel, Rubik für Text. Runde Punkte nur als Preisetikett, sonst gerade Kanten.",
+  "vars": {
+   "--bg": "#FBFBF8",
+   "--fg": "#1A1A1A",
+   "--mute": "#6E6E6E",
+   "--ac": "#FF2E88",
+   "--ac2": "#FFB000",
+   "--card": "#FFFFFF",
+   "--line": "#1A1A1A",
+   "--radius": "6px",
+   "--font": "'Rubik', sans-serif",
+   "--font-head": "'Bricolage Grotesque', sans-serif",
+   "--font-num": "'Bricolage Grotesque', sans-serif",
+   "--on-ac": "#FFFFFF"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Rubik:wght@400;600&display=swap"
+ },
+ {
+  "id": "messschieber",
+  "name": "Messschieber",
+  "marke": "",
+  "inspiration": "Restaurierungswerkstatt: Millimeterpapier, Messschieber, Lupe",
+  "text": "Für Genaue, die nachmessen und vergleichen: Millimeterpapier-Raster, Kobaltblau wie Zeichentusche, Messschieber-Gelb für Markierungen. Red Hat Display und Red Hat Mono. Maßlinien und Teilstriche als Schmuck, Zahlen mit Einheit.",
+  "vars": {
+   "--bg": "#F1F4F7",
+   "--fg": "#10223A",
+   "--mute": "#5A6B80",
+   "--ac": "#0B4FCC",
+   "--ac2": "#E8B400",
+   "--card": "#FFFFFF",
+   "--line": "#9DB2CC",
+   "--radius": "3px",
+   "--font": "'Red Hat Display', sans-serif",
+   "--font-head": "'Red Hat Display', sans-serif",
+   "--font-num": "'Red Hat Mono', monospace",
+   "--on-ac": "#FFFFFF"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700;900&family=Red+Hat+Mono:wght@400;600&display=swap"
+ }
+]
