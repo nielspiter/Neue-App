@@ -49,13 +49,30 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Frage `koordination/projektseite/fragen/jagdkarte-entwuerfe.json`, Stilregister eingetragen. **Empfehlung „Drückjagd-Signal“** in der App
   (Farben `signal`/`ink`, Ecken 4, Symbol orange). Abschuss bearbeiten, Sicherung einlesen (Test), Datum in gewählter Sprache.
 
-## Nächster Schritt
-1. Gegenlesen auf Übersetzungsfehler erledigt (14.12., zweites Modell): kein sicherer Fehler; `frame()` vorsorglich in `frameCamera()` umbenannt.
-2. **Prüflauf 49290279717 grün** (Bau + 7 Tests, 14.12.). App-ID com.nielspiter.jagdkarte angelegt (apple-setup). **App-Eintrag in App Store Connect fehlt** → Frage `jagdkarte-appstore-eintrag` an den Inhaber; danach `testflight.yml` mit app=JagdKarte starten. Früher: Prüflauf auswerten (Auftrag 13.12. gilt als Ja für einen Lauf je Testversion); bei Fehlern beheben, dann Testversion; `scripts/aktive_apps.txt` nennt auf diesem Zweig nur JagdKarte (BAUHANDBUCH, fest). Lauf 49290014740 abgebrochen (baute fremde Apps), neuer Lauf 49290279717.
-3. Wahl des Inhabers je Bildschirm einarbeiten, sobald sie kommt (Entwurfsseite oben).
-4. Danach: Wind-Vorhersage (WeatherKit, braucht Fähigkeit an der App-ID → Inhaber/Steuerung), geprüfte Jagdzeiten-Tabellen je Land,
-   Einrichtung auf der Karte verschieben, Abschuss bearbeiten, Sicherung wieder einlesen.
-5. Nach Video-Auswertung `LEITBILD.md` nachtragen (Menünamen Jagdgefährte).
+- 14.12. ~16:15 Wien (Konto 2, Wecker): **Konto 2 übernimmt Jagd-Karte bis Mi 16.12. 9:00 Wien** (Startauftrag
+  `koordination/start-konto2/jagdkarte.md` auf cznay1). Meldung ÜBERNOMMEN gepusht; Projektdatei `koordination/projektseite/projekte/jagdkarte.json`:
+  Aufgabe 32 erledigt, neue Aufgaben 37–40 (Design-Vorgaben 16:30–18:15). Vorgänger-Chat (session_017o49zAaicZh8vWFHXsVNs2) war über 150.000
+  Tokens → Nachfolger „1 App-Programmierung › Jagd-Karte (Teil 2)“ gestartet, Wecker auf ihn umgezogen.
+
+## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
+1. **Aufgabe 37 – Bewertung und Abstand** (SOLL.md 17:00/17:15/17:30 auf cznay1): je Bildschirm der v3-Entwürfe (`entwuerfe/v3/`) Punkte A–F
+   (Gewichte A25 B20 C15 D10 E20 F10), Abstand zu Jagdgefährte (6 sichtbare Punkte, ≥ 4 anders; 6 Aufbau-Punkte a–f, ≥ 3 anders), 2 Markenzeichen auf dem
+   Start (Vorschlag: Sitz-Ampel „Welcher Sitz passt heute?“ und Witterungspfeil/Ringe am Sitz), zweiter Bewerter = Unter-Agent ohne Vorwissen,
+   Graustufen-Gegenprobe „klar andere App?“. Ergebnis `entwuerfe/bewertung.md` und Felder `bewertung`/`abstand` in
+   `koordination/projektseite/fragen/jagdkarte-entwuerfe.json` (cznay1).
+2. **Aufgabe 39 – Kein KI-Look** (SOLL.md 18:15 B): Punkt „Kein KI-Look“ in `SOLL.md`; verbotene Muster prüfen (heute vermutlich: gleich runde Karten,
+   Symbol vor jeder Zeile in EntryMenu/Profil, Titel + grauer Untertitel überall, zentrierte Leer-Zustände über `StateNotice`) und Entwürfe danach umgestalten;
+   `koordination/STILREGISTER.md` um „Hauptelement Startbildschirm“ (Jagd-Karte: Vollbild-Karte mit Sitz-Ampel) und „Diagrammart“ (Sonnenbogen, Balken je Sitz) ergänzen.
+3. **Aufgabe 38 – Astra-Abstimmung** (SOLL.md 17:45): Auftrag `docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-auftrag.md` (cznay1) mit Bildern
+   (≤ 16 je Lauf), Zeile in `docs/qualitaet/gegenlesen/anfrage.txt`, Kosten in `docs/qualitaet/kosten.md` (Rahmen 40 $ für alle Apps). Bis 3 Runden; Ergebnis
+   `entwuerfe/abstimmung.md`. Ergebnis gilt als vom Inhaber freigegeben (18:15 A).
+4. **Aufgabe 40 – bauen:** abgestimmten Platz 1 in die App (Farben/Schriften/Formen nur über `Recipe.swift`/Theme; übrige Entwürfe bleiben), Aufgabe 36
+   (Schriften Anton/Public Sans bündeln, Lizenz OFL in `Resources/Fonts/LIZENZEN.md`). Ein Prüflauf je Testversion ist erlaubt (Auftrag 13.12., „Alles auf Auto“).
+5. **TestFlight** (Aufgabe 24): wartet auf den App-Eintrag in App Store Connect (Frage `jagdkarte-appstore-eintrag`); danach `testflight.yml` mit app=JagdKarte.
+6. Danach: Wind-Vorhersage (30), geprüfte Jagdzeiten (31), Store-Texte/Bildschirmfotos (26), Video-Auswertung lesen (6, `docs/leitbild/videos/JagdKarte/` auf cznay1).
+
+Regeln: verboten send_message, send_later, ArtifactData, Workflow; kein Push während ein Bau läuft; nichts unter `scripts/` ändern (Ausnahme laut
+Vorgänger: `scripts/aktive_apps.txt` nennt auf diesem Zweig nur JagdKarte); Kern nicht ändern; Commits mit `[skip ci]` und Mitautor-Zeile.
 
 ## Offene Fragen
 - Keine an den Inhaber offen außer der Wahl je Bildschirm. Preis-Vorschlag 22,99 €/Jahr, 2,99 €/Monat steht als „schon erledigt“

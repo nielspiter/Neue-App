@@ -13,3 +13,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 14.12.2026 ~16:30 · Konto 1 · (Startauftrag, Aufgabe 26) · STORE.md in 8 Sprachen, gegengelesen (4 Korrekturen); ES „primal“/PT „marrão“ für Überläufer von Muttersprachler prüfen lassen.
 - 14.12.2026 ~16:45 · Konto 1 · (Startauftrag, Aufgabe 32) · Einrichtung auf der Karte verschieben (Knopf in der Sitz-Karte, dann Tipp auf die neue Stelle), Texte in 8 Sprachen.
 - 14.12.2026 16:15 · Konto 2 · Startauftrag `koordination/start-konto2/jagdkarte.md` (Inhaber 14.12.: „übernimm sofort alle Apps bis Mittwoch 9 Uhr, mit stündlichem Wecker für jeden Chat“) · **Konto 2 übernimmt Jagd-Karte** (Chat „1 App-Programmierung › Jagd-Karte“ Konto 2, Zweig auf ccbc9b29 nachgezogen). Konto-1-Chat kann still enden.
+- 14.12.2026 16:30 · Konto 2 · (Startauftrag Konto 2) · Projektdatei nachgezogen (Aufgaben 37–40), Übergabe mit Reihenfolge der Design-Vorgaben; Nachfolger „Teil 2“ wegen Verlaufslänge.
