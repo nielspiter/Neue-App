@@ -14,8 +14,16 @@
   `docs/qualitaet/gegenlesen/frage-design-kartenwert-*.md` da sind; sonst erledigte Zeilen davor markieren und Lauf per
   `gh api -X POST repos/nielspiter/neue-app/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1` starten (nur wenn kein Lauf
   wartet/läuft). Danach: Astra-HTML rendern nach `entwuerfe/astra/`, alle Entwürfe blind gemeinsam bewerten (bis 3 Runden), Ergebnis in abstimmung.md.
-- **Umbau der App auf Grading-Etikett** (Style.swift, Encode-Schriften, Start/Ausgabe/Ergebnis/Sammlung/Profil nach Platz 1) lief bei Übergabe in einem
-  Helfer; Stand siehe Verlauf unten. Danach: Prüflauf (CI) auf GitHub, neue TestFlight-Version.
+- **Umbau der App auf Grading-Etikett erledigt** (Commit ce92b49c, nicht kompiliert): neu `Sources/Style.swift` (`KWStyle`: Farben hell/dunkel,
+  Schriften mit Dynamic Type, Etikett mit Strichcode-Kante, Wertband, Urteil-Stempel Fläche/Rahmen/gestrichelt, Sucher-Feld, Knopfpaar mit ViewThatFits,
+  Fächer-Streifen, Münz-Symbol, Beleg-Form), `Resources/Fonts/` (Encode Sans 400/500/700, Encode Sans Condensed 700/800, OFL), `UIAppFonts` in
+  project.yml, `Tests/StyleTests.swift`; Start, Ausgabe-Auswahl, Ergebnis (Karte + Münze), Sammlung, Wert (Säulen je Monat), Profil (Abo als Beleg)
+  nach Platz 1; Texte in 8 Sprachen; check_strings OK, kernimport 0 auffällig.
+  Abweichungen: Ausgabe-Auswahl: Antippen wählt, Knopf „Diese Ausgabe nehmen“ übernimmt (andere Ausgabe = 2 Tipper); „Erkennst du an:“ zeigt nur
+  vorhandenen Varianten-Text. Menüleiste/Profil-Titel/Kern-Karten bleiben Kern-Aussehen (Kern nicht ändern). `offerType` gibt ab iOS 17.2 nur Warnung.
+- **Prüflauf CI 49327906086** (Commit ce92b49c) gestartet, davor wartet noch 49323270750. **Nächste Runde:** Ergebnis prüfen
+  (`gh api repos/nielspiter/neue-app/actions/runs/49327906086/jobs`), Kompilierfehler beheben (Log: `.../jobs/<id>/logs`), bei Grün TestFlight
+  (`testflight.yml`, app=Kartenwert, per workflow dispatch) und Bildschirmfotos.
 - Kosten Astra: 4 Aufrufe, geschätzt 1–2 $ (Rahmen 60 $ gesamt, `docs/qualitaet/kosten.md`).
 
 **Konto 2 (ab 14.12. 16:20 Wien, Startauftrag `koordination/start-konto2/kartenwert.md` auf cznay1):** Übernahme gemeldet. Nächste Arbeit in
