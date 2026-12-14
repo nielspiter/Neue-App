@@ -6,6 +6,7 @@ Stand 2026-12-14 ca. 18:20 Wien (Konto 2, Runde 1; Konto 1 hatte die erste Runde
 - Name: „Rotstift“ fällt durch (deutsch). Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Margino), 3 Symbole `marke/symbole/`.
   Astra-Auftrag `name-hausaufgaben` in docs/qualitaet/gegenlesen/anfrage.txt (cznay1) – Ergebnis abholen: docs/qualitaet/gegenlesen/frage-name-hausaufgaben-1.md.
 - Erledigt: 15 Videos eingearbeitet (LEITBILD 2c Bedienwege, 2d Funktionsliste).
+- Erledigt: Entwürfe Runde 1 `entwuerfe/auswahl.html` (5 Grundstile, Start/Ergebnis/Lernstand je 5 Varianten inkl. Gauth-Nachzeichnung), Bilder `entwuerfe/bilder/`, Bewertung `entwuerfe/bewertung.md` (Platz 1 je Bildschirm „A“, Stil Heftrand). Astra-Entwurfsauftrag eingereiht.
 - Nächste Schritte: (1) Astra-Namen abholen, blind gemeinsam bewerten, Name festlegen; (2) Recherche Rest (≥ 40 Einzelbewertungen, Hilfeartikel);
   (3) Grundstile ≥ 5 aus der Markenidee + Gauth-Nachzeichnung + Varianten je Bildschirm, Astra-Entwurfsauftrag; (4) Platz 1 einbauen, 8 Sprachen prüfen, Testversion.
 - Hürden (koordination/HUERDEN.md): Recht Jugendschutz/Schulrecht/Kinderfotos an KI-Dienst; Marke und Name.
