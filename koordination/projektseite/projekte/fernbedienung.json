@@ -1,499 +1,499 @@
 {
- "id": "fernbedienung",
- "name": "TV-Fernbedienung",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
- "kurz": "Schaltpult: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
- "aktualisiert": "2026-12-14 21:30 Wien",
- "von": "1 App-Programmierung › TV-Fernbedienung (Konto 2)",
- "ampel": "gruen",
- "fortschritt": 25,
- "stand": "Leitbild, Soll, Entwürfe (Empfehlung Stil „Stellwerk“) fertig; Technik-Schicht für Samsung, LG, Roku, Sony, Philips geschrieben. Astra entwirft mit. Weiter in Teil 2.",
- "stand_datum": "2026-12-14",
- "naechstes": "Blinde Zweitprüfung, Astra-Abstimmung, App-Gerüst mit Platz 1, erster Prüflauf (bis 17.12.)",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Smart Fernbedienung Universal (US-Führer, DE 5.600 Bew. Ø 4,05), Abgleich TV Remote - Universal Control; US-Markt 134 Mio. $",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
-   "stunden_ist": 1.0,
-   "stunden": 1.0
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Nur Suchauszüge: App Store aus der Umgebung gesperrt; Kategorie-Muster (Wochenabo 6,99 $, Lebenslang 30–40 $) erfasst",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
-   "stunden_ist": 0.5,
-   "stunden": 1.0
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Einrichtungsabläufe der Kategorie (gleiches WLAN, Zulassen/PIN am TV) aus Anbieter-Texten",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
-   "stunden_ist": 0.5,
-   "stunden": 1.0
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob: ersetzt verlorene Fernbedienung; Klage: findet TV nicht, Abo-Falle, Werbung (vermutet, Videos folgen)",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
-   "stunden_ist": 0.5,
-   "stunden": 1.0
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Auftrag gestellt (ohne Links, Websuche fand keine echten Videolinks)",
-   "link": "claude/fernbedienung-leitbild:docs/leitbild/videos/auftraege.md",
-   "stunden_ist": 0.3,
-   "stunden": 1.0
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste: Tasten, Touchpad, Tastatur, App-Starter, Spiegeln, Marken",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
-   "stunden_ist": 0.5,
-   "stunden": 1.0
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü/Start/Abläufe mit Tipp-Zahlen (vermutet, durch Videos zu prüfen)",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
-   "stunden_ist": 0.5,
-   "stunden": 1.0
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Nische: Foto-Einrichtung vom Typenschild, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/SOLL.md",
-   "stunden_ist": 1.0,
-   "stunden": 1.0
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Aufbau nach Stil Stellwerk (Stelltisch, Gleisplan, Prüfschein); VARIANTEN-Zeile folgt mit dem Bau",
-   "link": "",
-   "stunden": 1.0,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten (1 Marktführer + 4 eigene), Bilder",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/entwuerfe/auswahl.html",
-   "stunden": 1.0,
-   "stunden_ist": 4.0
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Astra-Entwurfsauftrag eingereiht (frage-design-schaltpult-entwurf-1)",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Platz 1 je Bildschirm (1 Bewerter); blinde Zweitprüfung und Astra-Abstimmung folgen",
-   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/entwuerfe/bewertung.md",
-   "stunden": 1.0
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Technik-Schicht (5 Marken + Demo), Suche, Verbindungs-Prüfung, Proxy-Rezept auf claude/fernbedienung-bau",
-   "link": "claude/fernbedienung-bau:Apps/Schaltpult/Sources/TV",
-   "stunden": 1.0
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21,
-   "stunden": 1.0
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 30,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Apple 4.3 – volle Kategorie, eigene Nische in der Prüfnotiz begründen (H1)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 31,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Multicast-Berechtigung bei Apple beantragen (kostenlos, Formular) – bis dahin Suche ohne SSDP (H2)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Herstellernamen nur beschreibend, keine Logos; Bedingungen der TV-Schnittstellen prüfen (H3)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Typenschild-Foto an KI-Anbieter – Datenblatt und Zustimmung (H5)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 34,
-   "phase": "Entwürfe",
-   "titel": "Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil) anfordern und als Bilder ablegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3.0
-  },
-  {
-   "nr": 35,
-   "phase": "Entwürfe",
-   "titel": "Abstimmung Claude + Astra bis 3 Runden, Platz 1 je Bildschirm, sofort bauen (vorab freigegeben)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3.0
-  },
-  {
-   "nr": 36,
-   "phase": "Bau",
-   "titel": "Netzwerk-Schicht je Marke (Samsung, LG, Roku, Google TV, Sony, Philips) + Beispiel-Fernseher",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3.0
-  },
-  {
-   "nr": 37,
-   "phase": "Bau",
-   "titel": "Foto-Einrichtung: Proxy-Rezept schaltpult (Typenschild lesen) + Anleitung je Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3.0
-  },
-  {
-   "nr": 38,
-   "phase": "Bau",
-   "titel": "Sprachauswahl im Profil (8 Sprachen, sofort wirksam)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3.0
+  "id": "fernbedienung",
+  "name": "TV-Fernbedienung",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
+  "kurz": "Schaltpult: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
+  "aktualisiert": "2026-12-14T17:34:00+01:00",
+  "von": "1 App-Programmierung › TV-Fernbedienung (Teil 2)",
+  "ampel": "gruen",
+  "fortschritt": 45,
+  "stand": "Teil 2: Technik eingemischt, App-Gerüst und alle 7 Bildschirme nach Platz 1 gebaut (Stil „Stellwerk“), DE/EN fertig, 6 weitere Sprachen in Arbeit; erster Prüflauf auf GitHub folgt.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Prüflauf (Bau + Tests) grün machen, dann Name/Logo/Stil mit Astra (Nachträge 19:40/19:50), TestFlight.",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Smart Fernbedienung Universal (US-Führer, DE 5.600 Bew. Ø 4,05), Abgleich TV Remote - Universal Control; US-Markt 134 Mio. $",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+      "stunden_ist": 1.0,
+      "stunden": 1.0
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Nur Suchauszüge: App Store aus der Umgebung gesperrt; Kategorie-Muster (Wochenabo 6,99 $, Lebenslang 30–40 $) erfasst",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+      "stunden_ist": 0.5,
+      "stunden": 1.0
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Einrichtungsabläufe der Kategorie (gleiches WLAN, Zulassen/PIN am TV) aus Anbieter-Texten",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+      "stunden_ist": 0.5,
+      "stunden": 1.0
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob: ersetzt verlorene Fernbedienung; Klage: findet TV nicht, Abo-Falle, Werbung (vermutet, Videos folgen)",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+      "stunden_ist": 0.5,
+      "stunden": 1.0
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Auftrag gestellt (ohne Links, Websuche fand keine echten Videolinks)",
+      "link": "claude/fernbedienung-leitbild:docs/leitbild/videos/auftraege.md",
+      "stunden_ist": 0.3,
+      "stunden": 1.0
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste: Tasten, Touchpad, Tastatur, App-Starter, Spiegeln, Marken",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+      "stunden_ist": 0.5,
+      "stunden": 1.0
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü/Start/Abläufe mit Tipp-Zahlen (vermutet, durch Videos zu prüfen)",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+      "stunden_ist": 0.5,
+      "stunden": 1.0
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Nische: Foto-Einrichtung vom Typenschild, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/SOLL.md",
+      "stunden_ist": 1.0,
+      "stunden": 1.0
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Aufbau nach Stil Stellwerk (Stelltisch, Gleisplan, Prüfschein); VARIANTEN-Zeile folgt mit dem Bau",
+      "link": "",
+      "stunden": 1.0,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten (1 Marktführer + 4 eigene), Bilder",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/entwuerfe/auswahl.html",
+      "stunden": 1.0,
+      "stunden_ist": 4.0
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Astra-Entwurfsauftrag eingereiht (frage-design-schaltpult-entwurf-1)",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Platz 1 je Bildschirm (1 Bewerter); blinde Zweitprüfung und Astra-Abstimmung folgen",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/entwuerfe/bewertung.md",
+      "stunden": 1.0
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Schaltpult: project.yml, Recipe (Stil Stellwerk), L10n, Schriften, Symbol",
+      "link": "claude/fernbedienung-bau:Apps/Schaltpult/Sources/TV",
+      "stunden": 1.0
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Pult „Stelltisch mit Daumenrad“ + eigene Stelltisch-Leiste",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Geräte (Gleisplan, WLAN-Suche, IP von Hand, Koppeln), Typenschild-Foto → Prüfschein, Prüfstrecke",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Tafel mit Haltesperre, Apps (Roku), Tastatur+Wischfläche, Profil mit Sprache und Datenblatt",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Preistafel: 1 Fernseher gratis, Voll als Einmalkauf (Jahr als Alternative), kein Wochenabo",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21,
+      "stunden": 1.0
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 30,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Apple 4.3 – volle Kategorie, eigene Nische in der Prüfnotiz begründen (H1)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 31,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Multicast-Berechtigung bei Apple beantragen (kostenlos, Formular) – bis dahin Suche ohne SSDP (H2)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Herstellernamen nur beschreibend, keine Logos; Bedingungen der TV-Schnittstellen prüfen (H3)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Typenschild-Foto an KI-Anbieter – Datenblatt und Zustimmung (H5)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 34,
+      "phase": "Entwürfe",
+      "titel": "Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil) anfordern und als Bilder ablegen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3.0
+    },
+    {
+      "nr": 35,
+      "phase": "Entwürfe",
+      "titel": "Abstimmung Claude + Astra bis 3 Runden, Platz 1 je Bildschirm, sofort bauen (vorab freigegeben)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3.0
+    },
+    {
+      "nr": 36,
+      "phase": "Bau",
+      "titel": "Netzwerk-Schicht je Marke (Samsung, LG, Roku, Google TV, Sony, Philips) + Beispiel-Fernseher",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Samsung, LG, Roku, Sony, Philips + Beispiel-Fernseher (Google TV folgt)",
+      "link": "",
+      "stunden": 3.0
+    },
+    {
+      "nr": 37,
+      "phase": "Bau",
+      "titel": "Foto-Einrichtung: Proxy-Rezept schaltpult (Typenschild lesen) + Anleitung je Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "proxy/src/recipes/schaltpult.ts + Test",
+      "link": "",
+      "stunden": 3.0
+    },
+    {
+      "nr": 38,
+      "phase": "Bau",
+      "titel": "Sprachauswahl im Profil (8 Sprachen, sofort wirksam)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Profil › Sprache, 8 Sprachen",
+      "link": "",
+      "stunden": 3.0
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-14",
+      "status": "erledigt",
+      "schaetzung": false
+    },
+    {
+      "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
+      "datum": "2026-12-17",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "datum": "2026-12-22",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Test an echten Fernsehern (6 Marken)",
+      "datum": "2027-01-10",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Einreichen bei Apple (nach Hürden und Ihrem Ja)",
+      "datum": "2027-01-25",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-02-08",
+      "status": "offen",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Apple 4.3: klare Nische und eigener Nutzen nötig."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme A1: Arbeitsname „Schaltpult“"
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme A3: Grundtasten gratis ohne Werbung, Einmalkauf 9,99 € oder 4,99 €/Jahr, kein Wochenabo"
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14 21:30",
+      "text": "Entwürfe fertig, Technik-Schicht gebaut, Übergabe an Teil 2"
+    },
+    {
+      "datum": "2026-12-14 20:10",
+      "text": "Leitbild + Soll fertig, Hürden H1–H5 eingetragen"
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild",
+      "repo_pfad": "Apps/Schaltpult/LEITBILD.md",
+      "zweig": "claude/fernbedienung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "repo_pfad": "Apps/Schaltpult/SOLL.md",
+      "zweig": "claude/fernbedienung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe (5 Grundstile, 7 Bildschirme)",
+      "repo_pfad": "Apps/Schaltpult/entwuerfe/auswahl.html",
+      "zweig": "claude/fernbedienung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id_anmeldung": "nein (vermutet)",
+    "icloud_abgleich": "nein (vermutet)",
+    "webversion": "nein",
+    "folge": "kein zweiter Schritt nötig"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-14",
-   "status": "erledigt",
-   "schaetzung": false
-  },
-  {
-   "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
-   "datum": "2026-12-17",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-22",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Test an echten Fernsehern (6 Marken)",
-   "datum": "2027-01-10",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Einreichen bei Apple (nach Hürden und Ihrem Ja)",
-   "datum": "2027-01-25",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-02-08",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Apple 4.3: klare Nische und eigener Nutzen nötig."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme A1: Arbeitsname „Schaltpult“"
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme A3: Grundtasten gratis ohne Werbung, Einmalkauf 9,99 € oder 4,99 €/Jahr, kein Wochenabo"
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14 21:30",
-   "text": "Entwürfe fertig, Technik-Schicht gebaut, Übergabe an Teil 2"
-  },
-  {
-   "datum": "2026-12-14 20:10",
-   "text": "Leitbild + Soll fertig, Hürden H1–H5 eingetragen"
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild",
-   "repo_pfad": "Apps/Schaltpult/LEITBILD.md",
-   "zweig": "claude/fernbedienung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "repo_pfad": "Apps/Schaltpult/SOLL.md",
-   "zweig": "claude/fernbedienung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe (5 Grundstile, 7 Bildschirme)",
-   "repo_pfad": "Apps/Schaltpult/entwuerfe/auswahl.html",
-   "zweig": "claude/fernbedienung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  }
- ],
- "leitbild_info": {
-  "apple_id_anmeldung": "nein (vermutet)",
-  "icloud_abgleich": "nein (vermutet)",
-  "webversion": "nein",
-  "folge": "kein zweiter Schritt nötig"
- }
 }
