@@ -914,5 +914,500 @@
    }
   ],
   "explanation": "Viele Medikamente machen müde oder langsamer, oft unbemerkt."
+ },
+ {
+  "id": "b04",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Bis zu welcher zulässigen Gesamtmasse (kg) dürfen Sie mit Klasse B jeden Anhänger ziehen?",
+  "answers": [],
+  "explanation": "Anhänger bis 750 kg immer; schwerere nur, wenn der Zug zusammen höchstens 3.500 kg hat (FeV § 6).",
+  "number": 750,
+  "unit": "kg"
+ },
+ {
+  "id": "b05",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Pkw mit Anhänger außerorts: Wie schnell dürfen Sie höchstens fahren (km/h)?",
+  "answers": [],
+  "explanation": "Mit Anhänger außerorts und auf der Autobahn höchstens 80 km/h (StVO § 3), mit Tempo-100-Plakette mehr.",
+  "number": 80,
+  "unit": "km/h"
+ },
+ {
+  "id": "b06",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "Wie sichern Sie Ladung im Kofferraum richtig?",
+  "answers": [
+   {
+    "text": "So, dass sie auch bei einer Vollbremsung nicht verrutscht",
+    "correct": true
+   },
+   {
+    "text": "Schweres nach unten und an die Rückbank",
+    "correct": true
+   },
+   {
+    "text": "Lose Gegenstände auf der Hutablage sind kein Problem",
+    "correct": false
+   }
+  ],
+  "explanation": "Ungesicherte Ladung wird bei einer Vollbremsung zum Geschoss (StVO § 22)."
+ },
+ {
+  "id": "b07",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Sie haben eine volle Dachbox. Was ändert sich?",
+  "answers": [
+   {
+    "text": "Ich muss die zulässige Dachlast beachten",
+    "correct": true
+   },
+   {
+    "text": "Das Auto reagiert stärker auf Seitenwind und in Kurven",
+    "correct": true
+   },
+   {
+    "text": "Nichts, die Dachbox hat keinen Einfluss",
+    "correct": false
+   }
+  ],
+  "explanation": "Mehr Gewicht oben verschiebt den Schwerpunkt: vorsichtiger fahren."
+ },
+ {
+  "id": "t05",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "Wann müssen Sie mit Abblendlicht fahren?",
+  "answers": [
+   {
+    "text": "Bei Dämmerung und Dunkelheit",
+    "correct": true
+   },
+   {
+    "text": "In Tunneln",
+    "correct": true
+   },
+   {
+    "text": "Nur auf der Autobahn",
+    "correct": false
+   }
+  ],
+  "explanation": "Licht an, wann immer die Sicht es verlangt, und in Tunneln (StVO § 17)."
+ },
+ {
+  "id": "t06",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "Bei Nebel: Unter welcher Sichtweite (m) darf die Nebelschlussleuchte an?",
+  "answers": [],
+  "explanation": "Nur bei Sichtweite unter 50 m durch Nebel; dann höchstens 50 km/h (StVO § 17, § 3).",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "t07",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "Was leistet ein Antiblockiersystem (ABS)?",
+  "answers": [
+   {
+    "text": "Das Auto bleibt bei einer Vollbremsung lenkbar",
+    "correct": true
+   },
+   {
+    "text": "Der Bremsweg ist auf jedem Untergrund kürzer",
+    "correct": false
+   },
+   {
+    "text": "Bei einer Notbremsung das Pedal kräftig durchtreten",
+    "correct": true
+   }
+  ],
+  "explanation": "ABS verhindert blockierende Räder; auf Schnee oder Schotter kann der Bremsweg sogar länger sein."
+ },
+ {
+  "id": "t08",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "Wie prüfen Sie den Ölstand richtig?",
+  "answers": [
+   {
+    "text": "Auto steht waagerecht",
+    "correct": true
+   },
+   {
+    "text": "Ölstand zwischen Min- und Max-Marke",
+    "correct": true
+   },
+   {
+    "text": "Bei laufendem Motor",
+    "correct": false
+   }
+  ],
+  "explanation": "Motor aus, ein paar Minuten warten, Peilstab abwischen und erneut eintauchen."
+ },
+ {
+  "id": "v13",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Wie schnell muss ein Fahrzeug bauartbedingt mindestens fahren können, um auf die Autobahn zu dürfen (km/h)?",
+  "answers": [],
+  "explanation": "Nur Fahrzeuge, die mehr als 60 km/h fahren können, dürfen auf die Autobahn (StVO § 18).",
+  "number": 60,
+  "unit": "km/h"
+ },
+ {
+  "id": "v14",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie wechseln den Fahrstreifen. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Rechtzeitig und deutlich blinken",
+    "correct": true
+   },
+   {
+    "text": "Schulterblick in den toten Winkel",
+    "correct": true
+   },
+   {
+    "text": "Blinken ersetzt den Blick nach hinten",
+    "correct": false
+   }
+  ],
+  "explanation": "Blinken kündigt an, berechtigt aber zu nichts. Niemand darf gefährdet werden (StVO § 7)."
+ },
+ {
+  "id": "v15",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Wann dürfen Sie hupen?",
+  "answers": [
+   {
+    "text": "Wenn ich mich oder andere gefährdet sehe",
+    "correct": true
+   },
+   {
+    "text": "Zum Grüßen von Bekannten",
+    "correct": false
+   },
+   {
+    "text": "Außerorts, um das Überholen anzukündigen",
+    "correct": true
+   }
+  ],
+  "explanation": "Schallzeichen nur bei Gefahr und außerorts zum Ankündigen des Überholens (StVO § 16)."
+ },
+ {
+  "id": "v16",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Fahrstreifen endet, der Verkehr stockt. Wie fädeln Sie ein?",
+  "answers": [
+   {
+    "text": "Erst unmittelbar vor der Engstelle",
+    "correct": true
+   },
+   {
+    "text": "So früh wie möglich wechseln",
+    "correct": false
+   },
+   {
+    "text": "Abwechselnd je ein Fahrzeug (Reißverschluss)",
+    "correct": true
+   }
+  ],
+  "explanation": "Reißverschluss: bis zur Engstelle beide Streifen nutzen, dann abwechselnd (StVO § 7)."
+ },
+ {
+  "id": "v17",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Bis wie viele Meter vor einer Kreuzung ist Parken verboten (ab Schnittpunkt der Fahrbahnkanten)?",
+  "answers": [],
+  "explanation": "Vor und hinter Kreuzungen und Einmündungen bis je 5 m kein Parken (StVO § 12).",
+  "number": 5,
+  "unit": "m"
+ },
+ {
+  "id": "v18",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Hinter Ihnen kommt ein Fahrzeug mit Blaulicht und Martinshorn. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Sofort freie Bahn schaffen",
+    "correct": true
+   },
+   {
+    "text": "Weiterfahren, bis es mich überholt",
+    "correct": false
+   },
+   {
+    "text": "Das gilt nur für Rettungswagen, nicht für die Polizei",
+    "correct": false
+   }
+  ],
+  "explanation": "Blaulicht mit Einsatzhorn heißt: sofort Platz machen, für alle Einsatzfahrzeuge (StVO § 38)."
+ },
+ {
+  "id": "g07",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Kinder spielen am Fahrbahnrand. Wie verhalten Sie sich?",
+  "answers": [
+   {
+    "text": "Langsamer fahren und bremsbereit sein",
+    "correct": true
+   },
+   {
+    "text": "Hupen, damit sie stehen bleiben",
+    "correct": false
+   },
+   {
+    "text": "Mit plötzlichem Loslaufen rechnen",
+    "correct": true
+   }
+  ],
+  "explanation": "Kinder schätzen Tempo und Abstand oft falsch ein. Gegenüber Kindern gilt besondere Vorsicht (StVO § 3)."
+ },
+ {
+  "id": "g08",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Es ist knapp über null Grad. Wo müssen Sie besonders mit Glätte rechnen?",
+  "answers": [
+   {
+    "text": "Auf Brücken",
+    "correct": true
+   },
+   {
+    "text": "In schattigen Waldstücken",
+    "correct": true
+   },
+   {
+    "text": "Nur in Ortschaften",
+    "correct": false
+   }
+  ],
+  "explanation": "Brücken und schattige Stellen frieren zuerst, auch wenn der Rest trocken ist."
+ },
+ {
+  "id": "g09",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Nachts blendet Sie der Gegenverkehr. Was hilft?",
+  "answers": [
+   {
+    "text": "Auf den rechten Fahrbahnrand schauen",
+    "correct": true
+   },
+   {
+    "text": "Langsamer fahren",
+    "correct": true
+   },
+   {
+    "text": "Selbst aufblenden",
+    "correct": false
+   }
+  ],
+  "explanation": "Blick nach rechts unten hält die Spur; Gegenblenden gefährdet alle."
+ },
+ {
+  "id": "g10",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie biegen rechts ab, rechts neben Ihnen ist ein Radweg. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Vor dem Abbiegen Schulterblick nach rechts",
+    "correct": true
+   },
+   {
+    "text": "Geradeaus fahrende Radfahrer haben Vorrang",
+    "correct": true
+   },
+   {
+    "text": "Wer blinkt, hat Vorrang",
+    "correct": false
+   }
+  ],
+  "explanation": "Abbiegende lassen Radfahrer auf dem Radweg durch (StVO § 9)."
+ },
+ {
+  "id": "p10",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Die Ampel springt vor Ihnen auf Gelb. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Vor der Kreuzung anhalten, wenn das gefahrlos geht",
+    "correct": true
+   },
+   {
+    "text": "Schnell noch Gas geben",
+    "correct": false
+   },
+   {
+    "text": "Gelb heißt: auf das nächste Zeichen warten",
+    "correct": true
+   }
+  ],
+  "explanation": "Gelb ordnet an: vor der Kreuzung auf das nächste Zeichen warten (StVO § 37)."
+ },
+ {
+  "id": "p11",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein parkendes Auto auf Ihrer Seite verengt die Straße. Gegenverkehr kommt. Wer fährt zuerst?",
+  "answers": [
+   {
+    "text": "Der Gegenverkehr – ich warte",
+    "correct": true
+   },
+   {
+    "text": "Wer zuerst an der Engstelle ist",
+    "correct": false
+   },
+   {
+    "text": "Ich, weil ich geradeaus fahre",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer an einem Hindernis auf der eigenen Seite vorbei will, lässt den Gegenverkehr durch (StVO § 6)."
+ },
+ {
+  "id": "p12",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie fahren aus einer Grundstückseinfahrt auf die Straße. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich lasse alle anderen durch",
+    "correct": true
+   },
+   {
+    "text": "Hier gilt rechts vor links",
+    "correct": false
+   },
+   {
+    "text": "Ich darf niemanden gefährden, notfalls mit Einweiser",
+    "correct": true
+   }
+  ],
+  "explanation": "Wer aus einem Grundstück kommt, muss andere durchlassen; jede Gefährdung ist auszuschließen (StVO § 10)."
+ },
+ {
+  "id": "p13",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Sie fahren über einen abgesenkten Bordstein auf die Fahrbahn. Wer hat Vorrang?",
+  "answers": [
+   {
+    "text": "Alle anderen auf der Fahrbahn",
+    "correct": true
+   },
+   {
+    "text": "Ich, wenn ich von rechts komme",
+    "correct": false
+   },
+   {
+    "text": "Fußgänger auf dem Gehweg muss ich durchlassen",
+    "correct": true
+   }
+  ],
+  "explanation": "Über einen abgesenkten Bordstein gilt dasselbe wie aus einem Grundstück (StVO § 10)."
+ },
+ {
+  "id": "e04",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Was gilt beim Alkohol für erfahrene Fahrer (nicht Probezeit, über 21)?",
+  "answers": [
+   {
+    "text": "Ab 0,5 Promille drohen Bußgeld und Fahrverbot",
+    "correct": true
+   },
+   {
+    "text": "Schon ab 0,3 Promille ist es strafbar, wenn ich unsicher fahre",
+    "correct": true
+   },
+   {
+    "text": "Kaffee senkt den Promillewert",
+    "correct": false
+   }
+  ],
+  "explanation": "Alkohol baut nur die Zeit ab, etwa 0,1 Promille pro Stunde (StVG § 24a, StGB § 316)."
+ },
+ {
+  "id": "e05",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 5,
+  "text": "Was gilt in der Probezeit für Cannabis am Steuer?",
+  "answers": [
+   {
+    "text": "Absolutes Verbot",
+    "correct": true
+   },
+   {
+    "text": "Bis 3,5 ng/ml THC ist es erlaubt",
+    "correct": false
+   },
+   {
+    "text": "Erlaubt, wenn der Konsum 6 Stunden her ist",
+    "correct": false
+   }
+  ],
+  "explanation": "Für Fahranfänger in der Probezeit und unter 21 gilt ein absolutes Cannabisverbot (StVG § 24c)."
+ },
+ {
+  "id": "u03",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Was erhöht den Spritverbrauch?",
+  "answers": [
+   {
+    "text": "Zu niedriger Reifendruck",
+    "correct": true
+   },
+   {
+    "text": "Eingeschaltete Klimaanlage",
+    "correct": true
+   },
+   {
+    "text": "Gleichmäßiges Fahren in hohem Gang",
+    "correct": false
+   }
+  ],
+  "explanation": "Rollwiderstand und Nebenverbraucher kosten Sprit; gleichmäßig im hohen Gang spart."
  }
 ]

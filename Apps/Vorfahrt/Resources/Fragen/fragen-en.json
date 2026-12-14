@@ -914,5 +914,500 @@
    }
   ],
   "explanation": "Many medicines make you tired or slower, often unnoticed."
+ },
+ {
+  "id": "b04",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Up to what permitted total mass (kg) may you always tow a trailer with class B?",
+  "answers": [],
+  "explanation": "Trailers up to 750 kg always; heavier ones only if the combination is at most 3,500 kg (FeV § 6).",
+  "number": 750,
+  "unit": "kg"
+ },
+ {
+  "id": "b05",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Car with trailer outside towns: what is your maximum speed (km/h)?",
+  "answers": [],
+  "explanation": "With a trailer outside towns and on motorways at most 80 km/h (StVO § 3), more with a 100 km/h approval.",
+  "number": 80,
+  "unit": "km/h"
+ },
+ {
+  "id": "b06",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "How do you secure luggage in the boot correctly?",
+  "answers": [
+   {
+    "text": "So that it cannot slide even under full braking",
+    "correct": true
+   },
+   {
+    "text": "Heavy items low and against the back seat",
+    "correct": true
+   },
+   {
+    "text": "Loose items on the parcel shelf are no problem",
+    "correct": false
+   }
+  ],
+  "explanation": "Unsecured load becomes a projectile under full braking (StVO § 22)."
+ },
+ {
+  "id": "b07",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "You have a full roof box. What changes?",
+  "answers": [
+   {
+    "text": "I must respect the permitted roof load",
+    "correct": true
+   },
+   {
+    "text": "The car reacts more to crosswinds and in bends",
+    "correct": true
+   },
+   {
+    "text": "Nothing, the roof box has no effect",
+    "correct": false
+   }
+  ],
+  "explanation": "More weight on top raises the centre of gravity: drive more carefully."
+ },
+ {
+  "id": "t05",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "When must you drive with dipped headlights?",
+  "answers": [
+   {
+    "text": "At dusk and in the dark",
+    "correct": true
+   },
+   {
+    "text": "In tunnels",
+    "correct": true
+   },
+   {
+    "text": "Only on the motorway",
+    "correct": false
+   }
+  ],
+  "explanation": "Lights on whenever visibility requires and in tunnels (StVO § 17)."
+ },
+ {
+  "id": "t06",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "In fog: below what visibility (m) may you switch on the rear fog light?",
+  "answers": [],
+  "explanation": "Only with visibility under 50 m due to fog; then at most 50 km/h (StVO § 17, § 3).",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "t07",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "What does an anti-lock braking system (ABS) do?",
+  "answers": [
+   {
+    "text": "The car stays steerable under full braking",
+    "correct": true
+   },
+   {
+    "text": "The braking distance is shorter on every surface",
+    "correct": false
+   },
+   {
+    "text": "In an emergency stop press the pedal down hard",
+    "correct": true
+   }
+  ],
+  "explanation": "ABS prevents locked wheels; on snow or gravel the braking distance can even be longer."
+ },
+ {
+  "id": "t08",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "How do you check the oil level correctly?",
+  "answers": [
+   {
+    "text": "The car stands level",
+    "correct": true
+   },
+   {
+    "text": "Oil between the min and max marks",
+    "correct": true
+   },
+   {
+    "text": "With the engine running",
+    "correct": false
+   }
+  ],
+  "explanation": "Engine off, wait a few minutes, wipe the dipstick and dip again."
+ },
+ {
+  "id": "v13",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "What minimum design speed must a vehicle have to use the motorway (km/h)?",
+  "answers": [],
+  "explanation": "Only vehicles that can go faster than 60 km/h may use the motorway (StVO § 18).",
+  "number": 60,
+  "unit": "km/h"
+ },
+ {
+  "id": "v14",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "You change lanes. What is right?",
+  "answers": [
+   {
+    "text": "Signal early and clearly",
+    "correct": true
+   },
+   {
+    "text": "Look over your shoulder into the blind spot",
+    "correct": true
+   },
+   {
+    "text": "Signalling replaces looking back",
+    "correct": false
+   }
+  ],
+  "explanation": "Signalling announces, it does not entitle. Nobody may be endangered (StVO § 7)."
+ },
+ {
+  "id": "v15",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "When may you sound the horn?",
+  "answers": [
+   {
+    "text": "When I see danger to myself or others",
+    "correct": true
+   },
+   {
+    "text": "To greet friends",
+    "correct": false
+   },
+   {
+    "text": "Outside towns, to announce overtaking",
+    "correct": true
+   }
+  ],
+  "explanation": "Horn only in danger and outside towns to announce overtaking (StVO § 16)."
+ },
+ {
+  "id": "v16",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "A lane ends, traffic is slow. How do you merge?",
+  "answers": [
+   {
+    "text": "Only right before the narrowing",
+    "correct": true
+   },
+   {
+    "text": "Change lanes as early as possible",
+    "correct": false
+   },
+   {
+    "text": "One vehicle at a time from each lane (zip merge)",
+    "correct": true
+   }
+  ],
+  "explanation": "Zip merge: use both lanes up to the narrowing, then alternate (StVO § 7)."
+ },
+ {
+  "id": "v17",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Up to how many metres before a junction is parking forbidden (from where the kerb lines meet)?",
+  "answers": [],
+  "explanation": "No parking within 5 m before and after junctions (StVO § 12).",
+  "number": 5,
+  "unit": "m"
+ },
+ {
+  "id": "v18",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "A vehicle with blue lights and siren comes up behind you. What do you do?",
+  "answers": [
+   {
+    "text": "Make way immediately",
+    "correct": true
+   },
+   {
+    "text": "Keep driving until it overtakes me",
+    "correct": false
+   },
+   {
+    "text": "This applies only to ambulances, not police",
+    "correct": false
+   }
+  ],
+  "explanation": "Blue lights with siren mean: make way at once, for all emergency vehicles (StVO § 38)."
+ },
+ {
+  "id": "g07",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Children are playing at the roadside. What do you do?",
+  "answers": [
+   {
+    "text": "Slow down and be ready to brake",
+    "correct": true
+   },
+   {
+    "text": "Sound the horn so they stay put",
+    "correct": false
+   },
+   {
+    "text": "Expect them to run out suddenly",
+    "correct": true
+   }
+  ],
+  "explanation": "Children often misjudge speed and distance. Special care applies towards children (StVO § 3)."
+ },
+ {
+  "id": "g08",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "It is just above zero degrees. Where must you especially expect ice?",
+  "answers": [
+   {
+    "text": "On bridges",
+    "correct": true
+   },
+   {
+    "text": "In shady wooded stretches",
+    "correct": true
+   },
+   {
+    "text": "Only in towns",
+    "correct": false
+   }
+  ],
+  "explanation": "Bridges and shady spots freeze first, even when the rest is dry."
+ },
+ {
+  "id": "g09",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "At night oncoming traffic dazzles you. What helps?",
+  "answers": [
+   {
+    "text": "Look at the right edge of the road",
+    "correct": true
+   },
+   {
+    "text": "Slow down",
+    "correct": true
+   },
+   {
+    "text": "Switch to full beam yourself",
+    "correct": false
+   }
+  ],
+  "explanation": "Looking down to the right keeps your lane; dazzling back endangers everyone."
+ },
+ {
+  "id": "g10",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "You turn right, there is a cycle lane on your right. What is right?",
+  "answers": [
+   {
+    "text": "Look over your right shoulder before turning",
+    "correct": true
+   },
+   {
+    "text": "Cyclists going straight have priority",
+    "correct": true
+   },
+   {
+    "text": "Whoever signals has priority",
+    "correct": false
+   }
+  ],
+  "explanation": "When turning, let cyclists on the cycle lane pass (StVO § 9)."
+ },
+ {
+  "id": "p10",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "The light ahead turns amber. What is right?",
+  "answers": [
+   {
+    "text": "Stop before the junction if it is safe to do so",
+    "correct": true
+   },
+   {
+    "text": "Speed up to get through",
+    "correct": false
+   },
+   {
+    "text": "Amber means: wait for the next signal",
+    "correct": true
+   }
+  ],
+  "explanation": "Amber means: wait before the junction for the next signal (StVO § 37)."
+ },
+ {
+  "id": "p11",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "A parked car on your side narrows the road. Oncoming traffic approaches. Who goes first?",
+  "answers": [
+   {
+    "text": "The oncoming traffic – I wait",
+    "correct": true
+   },
+   {
+    "text": "Whoever reaches the narrowing first",
+    "correct": false
+   },
+   {
+    "text": "I do, because I go straight on",
+    "correct": false
+   }
+  ],
+  "explanation": "Whoever has to pass an obstacle on their own side lets oncoming traffic through (StVO § 6)."
+ },
+ {
+  "id": "p12",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You drive out of a property entrance onto the road. What applies?",
+  "answers": [
+   {
+    "text": "I let everyone else pass",
+    "correct": true
+   },
+   {
+    "text": "Right before left applies here",
+    "correct": false
+   },
+   {
+    "text": "I must not endanger anyone, if necessary with a guide",
+    "correct": true
+   }
+  ],
+  "explanation": "Coming out of a property, you must let others pass; any danger must be ruled out (StVO § 10)."
+ },
+ {
+  "id": "p13",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "You drive over a lowered kerb onto the road. Who has priority?",
+  "answers": [
+   {
+    "text": "Everyone else on the road",
+    "correct": true
+   },
+   {
+    "text": "I do, if I come from the right",
+    "correct": false
+   },
+   {
+    "text": "I must let pedestrians on the pavement pass",
+    "correct": true
+   }
+  ],
+  "explanation": "Crossing a lowered kerb follows the same rule as leaving a property (StVO § 10)."
+ },
+ {
+  "id": "e04",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "What applies to alcohol for experienced drivers (not on probation, over 21)?",
+  "answers": [
+   {
+    "text": "From 0.5 per mille: fine and driving ban",
+    "correct": true
+   },
+   {
+    "text": "From 0.3 per mille it is a crime if I drive unsafely",
+    "correct": true
+   },
+   {
+    "text": "Coffee lowers blood alcohol",
+    "correct": false
+   }
+  ],
+  "explanation": "Only time breaks alcohol down, about 0.1 per mille per hour (StVG § 24a, StGB § 316)."
+ },
+ {
+  "id": "e05",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 5,
+  "text": "What applies to cannabis while driving during probation?",
+  "answers": [
+   {
+    "text": "A total ban",
+    "correct": true
+   },
+   {
+    "text": "Up to 3.5 ng/ml THC is allowed",
+    "correct": false
+   },
+   {
+    "text": "Allowed if consumption was 6 hours ago",
+    "correct": false
+   }
+  ],
+  "explanation": "New drivers on probation and under 21 face a total cannabis ban (StVG § 24c)."
+ },
+ {
+  "id": "u03",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "What increases fuel consumption?",
+  "answers": [
+   {
+    "text": "Tyre pressure too low",
+    "correct": true
+   },
+   {
+    "text": "Air conditioning switched on",
+    "correct": true
+   },
+   {
+    "text": "Steady driving in a high gear",
+    "correct": false
+   }
+  ],
+  "explanation": "Rolling resistance and extra consumers cost fuel; steady driving in a high gear saves."
  }
 ]
