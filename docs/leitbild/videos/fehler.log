@@ -494,3 +494,11 @@
   }
 }
 ]
+2026-12-14T18:08:32Z Wohnidee 15 https://www.youtube.com/watch?v=X6wtV00kIao HTTP 403: [{
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+]
