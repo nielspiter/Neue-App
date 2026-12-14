@@ -1,0 +1,21 @@
+{
+ "id": "paket-entwurf",
+ "projekt": "paket",
+ "art": "entscheidung",
+ "frage": "Paketlotse: Welches Aussehen gefällt Ihnen? Auf der Entwurfsseite stehen je Bildschirm vier Entwürfe mit Platz 1 bis 4.",
+ "warum": "Gebaut wird mit Platz 1 (helle Farbwelt Sand und Petrol). Wenn Sie etwas anderes möchten, ändere ich es.",
+ "optionen": [
+  "Überall Platz 1 nehmen",
+  "Ich wähle je Bildschirm (bitte unter „Eigene Antwort“, z. B. „Start Platz 2“)",
+  "Ganz andere Farbwelt gewünscht"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Öffnen Sie https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S",
+  "Schauen Sie je Bildschirm die vier Bilder an (Platz 1 steht links)."
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Paketlotse/entwuerfe/README.md",
+ "erstellt": "2026-12-14"
+}
