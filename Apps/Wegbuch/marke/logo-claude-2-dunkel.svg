@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Kilovia – Symbol 2 „Mittellinie wird Haken“ (dunkel)</title>
+  <rect width="1024" height="1024" fill="#0B1420"/>
+  <!-- Innenrahmen wie auf der Ausfahrt-Tafel -->
+  <rect x="96" y="96" width="832" height="832" rx="56" fill="none" stroke="#2A6BC4" stroke-width="28"/>
+  <!-- Haken aus Leitlinien-Strichen; letzter Strich gelb = offene Fahrt vor der Frist -->
+  <g fill="none" stroke-width="92" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4">
+    <polyline points="262,520 432,690 538,577" stroke="#E8EEF4"/>
+    <line x1="573" y1="540" x2="665" y2="442" stroke="#E8EEF4"/>
+    <line x1="700" y1="405" x2="790" y2="309" stroke="#F6C200"/>
+  </g>
+</svg>

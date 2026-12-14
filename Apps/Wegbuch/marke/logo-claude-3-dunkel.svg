@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Kilovia – Symbol 3 „Leitpfosten“ (dunkel)</title>
+  <rect width="1024" height="1024" fill="#0B1420"/>
+  <rect x="120" y="812" width="784" height="28" fill="#E8EEF4"/>
+  <!-- vier Leitpfosten = vier Fahrten, Hoehe nach Kilometern; der letzte ist offen (gelb) -->
+  <g>
+    <path d="M168 812 V588 L288 560 V812 Z" fill="#E8EEF4"/>
+    <path d="M168 624 V588 L288 560 V624 Z" fill="#2A6BC4"/>
+    <path d="M348 812 V448 L468 420 V812 Z" fill="#E8EEF4"/>
+    <path d="M348 484 V448 L468 420 V484 Z" fill="#2A6BC4"/>
+    <path d="M528 812 V528 L648 500 V812 Z" fill="#E8EEF4"/>
+    <path d="M528 564 V528 L648 500 V564 Z" fill="#2A6BC4"/>
+    <path d="M708 812 V264 L828 236 V812 Z" fill="#F6C200"/>
+    <path d="M708 300 V264 L828 236 V300 Z" fill="#2A6BC4"/>
+  </g>
+</svg>
