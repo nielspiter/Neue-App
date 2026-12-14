@@ -9,14 +9,14 @@
 "diary.empty.title" = "Ainda sem noites";
 "diary.thisWeek" = "Esta semana";
 "duration.hm" = "%d h %02d";
-"evening.alarm" = "Alarme às %@, antes disso o som aumenta aos poucos";
+"evening.alarm" = "Alarme às %@, com o som a aumentar aos poucos antes disso";
 "evening.start" = "Boa noite";
 "evening.sub" = "Escolha o que aconteceu hoje. Ajuda a comparar mais tarde. Pode saltar este passo.";
 "evening.tip" = "Deixe o Nachtbuch aberto e o iPhone a carregar.";
-"evening.title" = "Como foi a noite?";
+"evening.title" = "Como correu o fim do dia?";
 "feeling.0" = "sem registo";
 "feeling.1" = "Mal";
-"feeling.2" = "Fraco";
+"feeling.2" = "Mais ou menos";
 "feeling.3" = "Razoável";
 "feeling.4" = "Bem";
 "feeling.5" = "Muito bem";
@@ -28,7 +28,7 @@
 "home.last" = "Última noite";
 "home.open.sub" = "Como dormiu? Demora poucos segundos.";
 "home.open.title" = "Registo da manhã por fazer";
-"home.window.from" = "Suave a partir das %@";
+"home.window.from" = "Gradual a partir das %@";
 "home.window.louder" = "O som aumenta aos poucos";
 "language.system" = "Igual ao iPhone";
 "latency.over60" = "mais de 60";
@@ -46,11 +46,11 @@
 "morning.memo.placeholder" = "p. ex. barulho lá fora";
 "morning.private" = "O diário e o histórico ficam no seu iPhone.";
 "morning.save" = "Guardar registo";
-"morning.times.bed" = "Deitei-me";
+"morning.times.bed" = "Hora de deitar";
 "morning.times.hint" = "Alterar horas";
-"morning.times.wake" = "Levantei-me";
+"morning.times.wake" = "Hora de levantar";
 "morning.title" = "Bom dia!";
-"morning.wakeups" = "Acordei";
+"morning.wakeups" = "Despertares";
 "night.alarm" = "Alarme %@";
 "night.awake" = "Já acordei";
 "night.backup" = "Alarme de reserva definido";
@@ -61,7 +61,7 @@
 "night.tip" = "Deixe o iPhone a carregar";
 "note.alcohol" = "Álcool";
 "note.coffee" = "Café";
-"note.lateMeal" = "Jantar tarde";
+"note.lateMeal" = "Refeição tardia";
 "note.screen" = "Ecrãs";
 "note.sport" = "Exercício";
 "note.stress" = "Stress";
@@ -85,7 +85,7 @@
 "pdf.col.notes" = "Noite";
 "pdf.col.sleep" = "Sono";
 "pdf.col.wake" = "Levantar";
-"pdf.col.wakeups" = "Acordou";
+"pdf.col.wakeups" = "Despertares";
 "pdf.filename" = "Registo do sono";
 "pdf.footer" = "O Nachtbuch não faz qualquer diagnóstico.";
 "pdf.nights" = "Noites";
@@ -99,8 +99,8 @@
 "plan.sub" = "Com base nas suas respostas. Pode alterar tudo a qualquer momento.";
 "plan.title" = "O seu plano de sono";
 "plan.wake" = "Hora de acordar";
-"plan.window" = "Janela suave";
-"profile.alarm" = "Hora e janela do alarme";
+"plan.window" = "Despertar gradual";
+"profile.alarm" = "Hora e despertar gradual";
 "profile.alarm.value" = "%@ · %@";
 "profile.delete" = "Apagar todos os dados";
 "profile.delete.confirm" = "Apagar todas as noites deste iPhone?";
@@ -134,7 +134,7 @@
 "q.goal.doctor" = "Um registo para o médico";
 "q.goal.gentle" = "Acordar com mais suavidade";
 "q.goal.regular" = "Dormir com mais regularidade";
-"q.goal.title" = "O que é mais importante?";
+"q.goal.title" = "O que é mais importante para si?";
 "q.goal.understand" = "Perceber o que me ajuda";
 "q.need.7" = "cerca de 7 horas";
 "q.need.7h30" = "cerca de 7 horas e meia";
@@ -154,7 +154,7 @@
 "q.window.20" = "Aumento de 20 minutos";
 "q.window.30" = "Aumento de 30 minutos";
 "q.window.sub" = "O som começa baixo antes da hora de acordar e aumenta aos poucos.";
-"q.window.title" = "Quão suave deve ser o alarme?";
+"q.window.title" = "Qual deve ser a suavidade do alarme?";
 "reminder.body" = "Hora de abrandar. Toque em “Boa noite” quando se deitar.";
 "reminder.title" = "Quase hora de deitar";
 "settings.alarm.on" = "Alarme ligado";
@@ -164,8 +164,8 @@
 "settings.snooze" = "Adiar %d min";
 "settings.sound" = "Som do alarme";
 "settings.sound.name" = "Sinos da manhã";
-"settings.window" = "Janela suave";
-"settings.window.footer" = "Dentro da janela, o som começa baixo e atinge o volume máximo à hora de acordar. O Nachtbuch não mede o sono.";
+"settings.window" = "Despertar gradual";
+"settings.window.footer" = "Durante o despertar gradual, o som começa baixo e atinge o volume máximo à hora de acordar. O Nachtbuch não mede o sono.";
 "sleep.button" = "Boa noite";
 "tab.diary" = "Diário";
 "tab.me" = "Eu";
@@ -178,7 +178,7 @@
 "trend.axis.hours" = "Horas";
 "trend.bedtime" = "Hora de deitar";
 "trend.compare" = "As suas noites comparadas (sensação com / sem)";
-"trend.compare.empty" = "Uma comparação precisa de pelo menos duas noites com e sem nota.";
+"trend.compare.empty" = "Para comparar, são precisas pelo menos duas noites com nota e duas sem.";
 "trend.compare.locked" = "Comparação com o Nachtbuch Plus";
 "trend.compare.note" = "Um padrão nos seus registos, não uma causa.";
 "trend.compare.values" = "%@ vs %@";
@@ -187,7 +187,7 @@
 "trend.empty" = "Ainda sem noites neste período.";
 "trend.feeling" = "Ø sensação";
 "trend.feeling.value" = "%@ de 5";
-"trend.locked.body" = "Grátis mostra os últimos 7 dias. O Plus mostra todo o histórico, a comparação das noites e o registo em PDF.";
+"trend.locked.body" = "A versão grátis mostra os últimos 7 dias. O Plus mostra todo o histórico, a comparação das noites e o registo em PDF.";
 "trend.locked.button" = "Ver o Nachtbuch Plus";
 "trend.locked.title" = "30 dias com o Nachtbuch Plus";
 "trend.range" = "Período";

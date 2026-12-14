@@ -9,7 +9,7 @@
 "diary.empty.title" = "Nog geen nachten";
 "diary.thisWeek" = "Deze week";
 "duration.hm" = "%d u %02d";
-"evening.alarm" = "Wekker %@, het geluid wordt vooraf langzaam luider";
+"evening.alarm" = "Wekker %@, het geluid wordt eerst langzaam luider";
 "evening.start" = "Welterusten";
 "evening.sub" = "Kies wat er vandaag was. Zo kun je later vergelijken. Je kunt dit ook overslaan.";
 "evening.tip" = "Laat Nachtbuch open en je iPhone aan de oplader.";
@@ -62,7 +62,7 @@
 "note.alcohol" = "Alcohol";
 "note.coffee" = "Koffie";
 "note.lateMeal" = "Laat gegeten";
-"note.screen" = "Schermtijd";
+"note.screen" = "Scherm";
 "note.sport" = "Sport";
 "note.stress" = "Stress";
 "paywall.b.alarm" = "Zachte wekker";
@@ -73,7 +73,7 @@
 "paywall.b.pdf" = "Slaaplog als pdf";
 "paywall.free" = "Altijd gratis: wekker, dagboek en de laatste 7 dagen in het verloop.";
 "paywall.headline" = "Nachtbuch Plus";
-"paywall.sub" = "Wekker en dagboek blijven gratis. Met Plus zie je je hele verloop en neem je een log mee naar je afspraak bij de arts.";
+"paywall.sub" = "Wekker en dagboek blijven gratis. Met Plus zie je je hele verloop en neem je een slaaplog mee naar je afspraak bij de arts.";
 "pdf.avgBedtime" = "Gemiddelde bedtijd";
 "pdf.avgDuration" = "Gemiddelde slaaptijd";
 "pdf.avgFeeling" = "Gemiddeld gevoel ’s ochtends";
@@ -89,7 +89,7 @@
 "pdf.filename" = "Slaaplog";
 "pdf.footer" = "Nachtbuch stelt geen diagnose.";
 "pdf.nights" = "Nachten";
-"pdf.note" = "Alle gegevens komen uit de eigen invoer van de gebruiker. De slaaptijd is de tijd van “Welterusten” tot opstaan min de geschatte inslaaptijd; er is niets gemeten.";
+"pdf.note" = "Alle gegevens komen uit de eigen invoer. De slaaptijd is de tijd van “Welterusten” tot opstaan min de geschatte inslaaptijd; er is niets gemeten.";
 "pdf.subtitle" = "Gemaakt met Nachtbuch op %@";
 "pdf.title" = "Slaaplog";
 "plan.bed" = "Naar bed rond";
@@ -99,17 +99,17 @@
 "plan.sub" = "Op basis van je antwoorden. Je kunt alles altijd aanpassen.";
 "plan.title" = "Je slaapplan";
 "plan.wake" = "Wektijd";
-"plan.window" = "Zacht venster";
-"profile.alarm" = "Wektijd en venster";
+"plan.window" = "Zacht wekken";
+"profile.alarm" = "Wektijd en zacht wekken";
 "profile.alarm.value" = "%@ · %@";
 "profile.delete" = "Alle gegevens wissen";
 "profile.delete.confirm" = "Alle nachten van deze iPhone wissen?";
-"profile.disclaimer" = "Nachtbuch laat zien wat je invult en beoordeelt niets. Blijf je slecht slapen, ga dan naar een arts.";
+"profile.disclaimer" = "Nachtbuch laat zien wat je invult en beoordeelt niets. Houden slaapproblemen aan, praat er dan over met een arts.";
 "profile.help" = "Hulp en contact";
 "profile.language.footer" = "De taal verandert meteen. Sommige schermen, zoals de abonnementspagina, volgen de taal van de iPhone.";
-"profile.pdf.empty" = "Zodra je nachten hebt ingevuld, verschijnt hier je log.";
-"profile.pdf.footer" = "Voor je afspraak bij de arts: bed- en opstatijden, inslaaptijd, keren wakker, gevoel en avondnotities.";
-"profile.pdf.locked" = "Log met Nachtbuch Plus";
+"profile.pdf.empty" = "Zodra je nachten hebt ingevuld, verschijnt hier je slaaplog.";
+"profile.pdf.footer" = "Voor je afspraak bij de arts: bed- en opstatijden, inslaaptijd, nachtelijk wakker worden, gevoel en avondnotities.";
+"profile.pdf.locked" = "Slaaplog met Nachtbuch Plus";
 "profile.pdf.share" = "Pdf van de laatste 14 nachten delen";
 "profile.privacy" = "Privacybeleid";
 "profile.private" = "Je dagboek en verloop blijven op deze iPhone. Nachtbuch verstuurt niets.";
@@ -131,7 +131,7 @@
 "profile.sub.manage" = "Abonnement beheren of opzeggen";
 "profile.terms" = "Gebruiksvoorwaarden";
 "q.finish" = "Toon plan";
-"q.goal.doctor" = "Een log voor mijn arts";
+"q.goal.doctor" = "Een slaaplog voor mijn arts";
 "q.goal.gentle" = "Zachter wakker worden";
 "q.goal.regular" = "Regelmatiger slapen";
 "q.goal.title" = "Wat vind je het belangrijkst?";
@@ -144,7 +144,7 @@
 "q.need.title" = "Hoeveel slaap heb je nodig?";
 "q.wake.sub" = "Dit is je uiterlijke wektijd. Je kunt die altijd aanpassen.";
 "q.wake.title" = "Hoe laat wil je opstaan?";
-"q.welcome.b1" = "Zeg ’s avonds “Welterusten”; ’s ochtends wekt een geluid je dat langzaam luider wordt.";
+"q.welcome.b1" = "Zeg ’s avonds “Welterusten”; ’s ochtends wekt je een geluid dat langzaam luider wordt.";
 "q.welcome.b2" = "Vul in een paar seconden in hoe je hebt geslapen.";
 "q.welcome.b3" = "Je dagboek en verloop blijven op je iPhone.";
 "q.welcome.sub" = "Slaapdagboek en zachte wekker.";
@@ -164,8 +164,8 @@
 "settings.snooze" = "Sluimeren %d min";
 "settings.sound" = "Wekgeluid";
 "settings.sound.name" = "Ochtendklokjes";
-"settings.window" = "Zacht venster";
-"settings.window.footer" = "Binnen het venster begint het geluid zacht en is het op je wektijd op vol volume. Nachtbuch meet je slaap niet.";
+"settings.window" = "Zacht wekken";
+"settings.window.footer" = "Bij zacht wekken begint het geluid zacht en is het op je wektijd op vol volume. Nachtbuch meet je slaap niet.";
 "sleep.button" = "Welterusten";
 "tab.diary" = "Dagboek";
 "tab.me" = "Ik";
@@ -187,7 +187,7 @@
 "trend.empty" = "Nog geen nachten in deze periode.";
 "trend.feeling" = "Ø gevoel";
 "trend.feeling.value" = "%@ van 5";
-"trend.locked.body" = "Gratis zie je de laatste 7 dagen. Met Plus je hele verloop, de vergelijking van je avonden en de pdf-log.";
+"trend.locked.body" = "Gratis zie je de laatste 7 dagen. Met Plus je hele verloop, de vergelijking van je avonden en je slaaplog als pdf.";
 "trend.locked.button" = "Bekijk Nachtbuch Plus";
 "trend.locked.title" = "30 dagen met Nachtbuch Plus";
 "trend.range" = "Periode";
