@@ -663,3 +663,19 @@ als eigener Punkt „Kein KI-Look“ aufnehmen):
    gebaut (vibe-coded) oder wie von einer Design-Agentur gestaltet?“ und „Ähnelt sie einer der anderen Apps (Bilder beigelegt)?“ Nur „Agentur“ und „nein“
    bestehen. Kriterium E (Eigenständigkeit) umfasst ab jetzt ausdrücklich „kein KI-Look“; durchgefallen = nicht Platz 1.
 5. Bestehende, schon gebaute Bildschirme werden im Zuge der Abstimmung umgestaltet; Funktionen und Abläufe bleiben.
+
+## Nachtrag 14.12.2026 ca. 18:35 Wien: Astra entwirft immer selbst mit; gemeinsame Wahl; Platz 1 wird ohne Rückfrage gebaut (Inhaber, bindend, alle Apps; ergänzt 17:45 und 18:15 A)
+Inhaber: „… eigentlich sollte Astra auch eigene Entwürfe immer machen, damit man generell mehr Auswahl hat … dass dann sowohl Claude als auch Astra über alle Entwürfe
+gleichfalls entscheidet und dann das Beste aussucht, nach den schon festgelegten Kriterien … bis zu 3 Abstimmungsrunden … dass … das, was Platz 1 geworden ist für jeden
+einzelnen Bildschirm, dann auch ausgeführt wird und automatisch ausgeführt wird, ohne mich noch mal zu fragen.“
+1. Astra entwirft IMMER selbst: Für jede App und jeden Bildschirm liefert Astra (GPT-6.3, über qa/gegenlesen.py, Auftrag design-<app>-entwurf-auftrag.md) mindestens
+   2 eigene Varianten als statisches HTML (Handy 390×844, Farben/Schriften nur über die CSS-Variablen der Grundstile) und mindestens 1 eigenen Grundstil.
+   Astra bekommt dazu das Soll der App, die Bilder des Marktführers und alle Regeln (16:30, 17:15, 17:30, 18:15 B), aber NICHT unsere Entwürfe (unabhängig).
+   Der App-Chat rendert Astras HTML zu Bildern und legt sie mit Marke „Entwurf Astra“ neben die eigenen (Apps/<App>/entwuerfe/astra/).
+2. Gleichberechtigte Wahl: Claude (App-Chat + Unter-Agent ohne Vorwissen) und Astra bewerten ALLE Entwürfe (eigene, Astras, ohne Marktführer-Nachzeichnung) blind
+   nach A–F, Mindestabstand (17:15/17:30) und KI-Look-Prüfung (18:15 B). Jeder nennt je Bildschirm seinen Platz 1.
+3. Bis zu 3 Abstimmungsrunden mit Begründung, Verbesserungen erlaubt (beide dürfen einen Entwurf verbessern, auch zusammenführen). Einigung = beide nennen dieselbe
+   Variante. Ohne Einigung nach Runde 3: höchste Durchschnitts-Summe beider.
+4. Ausführung ohne Rückfrage: Das Ergebnis ist vom Inhaber vorab freigegeben (18:15 A). Der App-Chat baut Platz 1 jedes Bildschirms und den gewählten Grundstil
+   SOFORT in die App ein (Prüflauf, TestFlight wie üblich), ohne Frage auf der Projektseite. Alle anderen Entwürfe bleiben erhalten und austauschbar.
+5. Kostenrahmen für Abstimmung + Astra-Entwürfe über alle Apps: höchstens 60 $ (ersetzt 40 $), jede Zeile in docs/qualitaet/kosten.md; bei Erreichen melden.

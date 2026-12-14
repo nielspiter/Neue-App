@@ -331,3 +331,6 @@ ist bei sehr wenig Prozent. Versuchen Sie da jetzt die Hauptarbeit zu machen bis
 3. Jede Stunde Lebenszeichen in koordination/lebenszeichen/zugang-2.md; die Tagesrunde von Konto 1 (8:13 Wien, Cloud) prüft es und startet bei Stillstand Ersatz-Chats in Konto 1.
 4. Design-Grundsatz (Inhaber, sehr wichtig): eigenständiges Design und KEIN Aussehen „mit Claude oder ChatGPT standardmäßig erstellt“. Umsetzung nach SOLL.md
    Nachträge 16:30, 17:15, 17:30, 17:45 und 18:15 B (verbotene KI-Standardmuster, Pflicht-Merkmale einer Design-Agentur, Blindprüfung durch Claude-Unter-Agent und Astra).
+
+## 14.12.2026 ca. 18:35 Wien, Zugang 1: Astra entwirft immer mit, Platz 1 ohne Rückfrage bauen
+Siehe koordination/SOLL.md Nachtrag 18:35 (bindend für alle Konto-2-Chats): Astra liefert je Bildschirm eigene Entwürfe, Claude und Astra wählen gemeinsam (bis 3 Runden), Platz 1 wird sofort eingebaut. Kostenrahmen 60 $ gesamt.
