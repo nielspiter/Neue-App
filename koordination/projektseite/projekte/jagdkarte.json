@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Aufgabe 39: Kein KI-Look (Plus-Menü, Strecke, Ich nachschärfen), danach Astra-Abstimmung (38) und Bau (40).",
+ "naechstes": "Astra-Entwürfe abholen und als Bilder neben unsere legen, dann gemeinsame blinde Wahl (Aufgabe 38); danach Platz 1 bauen (40).",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
@@ -495,20 +495,20 @@
   {
    "nr": 38,
    "phase": "Design",
-   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis entwuerfe/abstimmung.md; Platz 1 gilt dann als freigegeben",
-   "status": "offen",
+   "titel": "Design-Abstimmung mit Astra (SOLL 17:45/18:35): Astra entwirft 2 Varianten je Bildschirm + 1 Grundstil, dann gemeinsame blinde Wahl über alle Entwürfe, bis 3 Runden; entwuerfe/abstimmung.md",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Astra-Entwurfsauftrag gestartet 14.12. (Lauf Konzept-Gegenlesen, 6 Marktführer-Bilder).",
+   "link": "docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-entwurf-auftrag.md",
    "stunden": 3
   },
   {
    "nr": 39,
    "phase": "Design",
    "titel": "Kein KI-Look: verbotene Standardmuster entfernen, eigene Schrift-Rangordnung, eigene Symbole und Diagramme; Punkt im SOLL; Stilregister um Startaufbau und Diagrammart ergänzen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Punkt „Kein KI-Look“ im SOLL (6a) mit Befund der gebauten Fassung; Stilregister um Startaufbau und Diagrammart ergänzt. Umgestaltung (Plus-Menü, Strecke, Ich, Leer-Zustände) folgt mit Aufgabe 40.",
    "link": "",
    "stunden": 6
   },
@@ -596,6 +596,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Astra entwirft eigene Varianten (Auftrag gestartet); Punkt „Kein KI-Look“ im Soll, Stilregister ergänzt."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Bewertung A–F und Abstand: Platz 1 von zwei Bewertern bestätigt, Gegenprobe „klar andere App“."
   },
   {
@@ -619,6 +623,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T15:50:00Z",
+ "aktualisiert": "2026-12-14T16:00:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
