@@ -54,3 +54,15 @@ Claude-Blindtest v8: (a) eher ja · (b) **gemischt** (Standard-Grotesk, Hellgrau
 - Aufnahme: Pegel in Lila füllt die Leere; Bezahl: vier Leistungen mit Symbol und Nutzensatz; Ich: „Wortlaut belegt 2,1 GB“ statt irreführendem Speicherbalken.
 - Fehler aus v8 behoben: Namen einheitlich „Übergabe Lindenstraße“, drei Markierungen auf der Zeitleiste, Umbrüche, Links ohne Unterstrich.
 - Logo-Entwürfe Claude A–D (`marke/logo/`) auf Tintenlila; Astra `frage-logo-wortlaut-1` eingereiht (cznay1).
+Claude-Blindtest v9: (a) eher ja · (b) **gemischt** (Violett „häufigste KI-Farbe“, schwarze Pillen, Aufnahme nah an Sprachmemos durch Wellenlinie) · (c) Otter nein,
+Sprachmemos teilweise. Fehler: „gratis 2 Ordner“ vs. 5 Ordner, Uhrzeit vs. Stelle im Gespräch doppeldeutig, „2 Sprecher“ trotz „Wer?“.
+
+## Hellzeile v10 (Teil 4, 15.12. ~00:30 Wien, `bilder-v10/`) – Claude-Runde 3 von 3, **Platz 1 (Annahme)**
+- Akzent **„Kopiertinte“ #8C1C9A** (Purpur, weg vom Standard-Violett #7C3AED/#8B5CF6), Hauptknöpfe (Stopp, Testen) in Akzent statt Schwarz.
+- **Sprecherspur** als Bildsprache: je Gespräch ein dünner Streifen „wer wann sprach“ (Start), live „Wer spricht – bis jetzt“ (Aufnahme) statt Wellenlinie → weg von Sprachmemos.
+- Start mit großer Überschrift „Gespräche“; Suche „bei 07:36“ (Stelle im Gespräch); Abschrift „2 Sprecher + 1 unbekannt“; Bezahl ohne Ordner-Grenze
+  (stattdessen „Wichtige Sätze und Zusammenfassung“); Einstellungen ohne Zeitspalte (nur wo Zeit vergeht).
+- Nach 3 Claude-Runden bleibt (b) bei Claude-Prüfern „gemischt“ – jede Akzentfarbe wurde als „Standard“ bezeichnet (Orange, Violett); die eigenen Zeichen
+  (Zeitspalte, Sprecherspur, „Nirgendwohin. 0 Byte“, „Wer?“) werden jedes Mal als eigenständig gelobt. Entscheidung: v10 ist Platz 1 und wird gebaut;
+  Astra R3 (`frage-design-wortlaut-3`, Bilder auf v10 getauscht, Zuordnung unverändert: Aufnahme A=v2/B=v4, Suche A=v5/B=v2, Ich A=v2/B=v5) entscheidet Farbe
+  und Restpunkte; Wechsel ist billig (Werte zentral in Recipe.swift).

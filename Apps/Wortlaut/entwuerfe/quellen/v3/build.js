@@ -340,6 +340,16 @@ const PHONE_CSS = `
 .s-hell .bd:not(.ot) .ben small{display:block;font-size:14px;color:var(--mute)}
 .s-hell .bd:not(.ot) .ficon{background:var(--card);border:1px solid var(--line)}
 .s-hell .bd:not(.ot) .hl{background:var(--hl);color:var(--fg)}
+/* ======== Hellzeile v10: Sprecherspur als Bildsprache, Akzent-Knöpfe ======== */
+.s-hell .bd:not(.ot) .spk{height:6px;gap:3px;margin-top:7px;display:flex}.s-hell .bd:not(.ot) .spk i{border-radius:3px}
+.s-hell .bd:not(.ot) .spkl .spk{height:14px;margin:0}
+.s-hell .bd:not(.ot) .stopfield,.s-hell .bd:not(.ot) .btn:not(.o){background:var(--ac2)!important;color:#fff}
+.s-hell .bd:not(.ot) .noline .mg>.c{border-left:0;padding-left:0}
+.s-hell .bd:not(.ot) .ptag:not(.on){border-color:#D5D7DC!important}
+.s-hell .bd:not(.ot) .mg>.l{color:var(--mute)}
+.s-hell .bd:not(.ot) .c.mu,.s-hell .bd:not(.ot) .ben small{color:var(--mute)}
+
+.s-hell{--sp3:#C3C7CF}
 /* ======== Stenoblock beruhigt (v6): Astra Runde 1 + Claude-Blindprüfungen ======== */
 .s-steno{--ruled:none;--line:#D3DDD8;--rule:#2D4E86;--rw:2px}
 .s-steno .scr{font-size:16.5px;line-height:1.45}

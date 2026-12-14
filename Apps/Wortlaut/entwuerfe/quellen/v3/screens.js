@@ -64,13 +64,13 @@ S.push({
     { name: "Großes Aufnahmefeld oben", marke: "empfehlung",
       text: "Die obere Hälfte ist ein einziges breites Aufnahmefeld mit Einwilligungs-Satz; darunter nur die drei letzten Gespräche als kurze Zeilen statt Karten.",
       html: scr(`<div class="bd">
-<div class="row"><h2 class="h2 sp">Wortlaut</h2><span class="xs mu">38 Gespräche</span></div>
+<div class="row"><h1 class="h1 sp">Gespräche</h1><span class="xs mu">38</span></div>
 <div class="bigrec"><div class="lab" style="color:inherit;opacity:.8">Bereit · Deutsch · auf dem Gerät</div><div class="h1" style="font-size:34px">Aufnahme<br>beginnen</div><span class="bigkey"><i></i></span><div class="sm" style="opacity:.85">Vorher alle Beteiligten fragen, ob sie einverstanden sind.</div></div>
 <div class="lab">Zuletzt</div>
 <div class="mgl rmg">
-<div class="mg"><div class="l"><b>09:10</b>heute</div><div class="c"><div class="h3">Arzttermin Dr. Yilmaz – Knie</div><div class="xs mu">18 Min. · 2 Sprecher · Gesundheit</div></div></div>
-<div class="mg"><div class="l"><b>07:45</b>heute</div><div class="c"><div class="h3">Übergabe Lindenstraße 12</div><div class="xs mu">12 Min. · 3 Sprecher · Wohnung</div></div></div>
-<div class="mg"><div class="l"><b>17:30</b>gestern</div><div class="c"><div class="h3">Elterngespräch Klasse 3b</div><div class="xs mu">24 Min. · 3 Sprecher · Schule</div></div></div>
+<div class="mg"><div class="l"><b>09:10</b>heute</div><div class="c"><div class="h3">Arzttermin Dr. Yilmaz – Knie</div><div class="xs mu">18 Min. · Gesundheit</div>${spk([[3,1],[1,2],[4,1],[1,2],[2,3]], 150)}</div></div>
+<div class="mg"><div class="l"><b>07:45</b>heute</div><div class="c"><div class="h3">Übergabe Lindenstraße 12</div><div class="xs mu">12 Min. · Wohnung</div>${spk([[2,2],[3,1],[1,3],[2,1],[2,2]], 100)}</div></div>
+<div class="mg"><div class="l"><b>17:30</b>gestern</div><div class="c"><div class="h3">Elterngespräch Klasse 3b</div><div class="xs mu">24 Min. · Schule</div>${spk([[4,1],[2,2],[2,3],[3,1],[1,2]], 196)}</div></div>
 </div>
 <div class="row"><span class="trust sp">${I("lock")}Nur auf diesem iPhone</span><span class="sm" style="text-decoration:underline">Alle ansehen</span></div>
 </div>${TAB("g")}`) },
@@ -156,7 +156,7 @@ ${lvl(46, 5)}
 <div class="mg prev"><div class="l"><b>07:31</b>${who(2, "Ich")}</div><div class="c">Muss ich das operieren lassen?</div></div>
 <div class="mg"><div class="l"><b>07:36</b>${who(1, "Dr. Y.")}</div><div class="c">Nein, erst einmal Physiotherapie. Ich schreibe Ihnen eine Überweisung …</div></div>
 </div>
-<div style="flex:1"></div>${lvl(46, 7, "ac")}<div style="height:8px"></div>
+<div style="flex:1"></div><div class="lab" style="font-size:14px;font-weight:500;color:var(--mute)">Wer spricht – bis jetzt</div><div class="spkl">${spk([[5,1],[2,2],[6,1],[1,2],[3,1],[1,2],[4,1]], 310)}</div><div class="row xs mu" style="margin-top:-6px"><span style="color:var(--sp1)">■ Dr. Y. 5 Min.</span><span style="margin-left:12px">■ Ich 2 Min.</span></div><div style="height:4px"></div>
 <div class="row" style="gap:8px"><span class="btn o sp">${I("flag")}Markieren</span><span class="btn o sp">${I("pause")}Pause</span></div>
 <div class="stopfield">${I("stop", "f")}Stopp</div>
 <div class="consent">Alle Beteiligten einverstanden?</div>
@@ -205,7 +205,7 @@ S.push({
       text: "Der Spieler ist ein schmales Band oben mit sichtbaren Markierungen; Uhrzeit und Sprecher-Etikett stehen in der Randspalte, das gespielte Wort ist gelb markiert, Reiter sind Wörter statt Umschalter.",
       html: scr(`<div class="bd">
 <div class="row"><span class="ib">${I("back")}</span><span class="lab sp">Gesundheit</span><span class="tbtn">${I("share")}Teilen</span></div>
-<div><h1 class="h1" style="font-size:24px">Arzttermin Dr. Yilmaz – Knie</h1><div class="xs mu num" style="margin-top:3px">Mo 14.12. · 09:10–09:29 · 2 Sprecher</div></div>
+<div><h1 class="h1" style="font-size:24px">Arzttermin Dr. Yilmaz – Knie</h1><div class="xs mu num" style="margin-top:3px">Mo 14.12. · 09:10–09:29 · 2 Sprecher + 1 unbekannt</div></div>
 <div>${tape(41, [18, 60, 77])}<div class="row" style="margin-top:8px"><span class="sq s">${I("play", "f")}</span><span>${I("b15")}</span><span>${I("f15")}</span><span class="sp"></span><span class="num sm">07:36 / 18:42</span><span class="xs tagb">1,0×</span></div></div>
 <div class="wtabs"><span class="on">Abschrift</span><span>Wichtige Sätze</span><span>Markiert 3</span></div>
 <div class="mgl ruled">
@@ -358,11 +358,11 @@ S.push({
       html: scr(`<div class="bd">
 <div class="sfield">${I("lupe")}<b>Überweisung</b><span class="sp"></span><span class="xs mu">5</span></div>
 <div class="mgl rmg">
-<div class="mg"><div class="l"><b>07:36</b></div><div class="c"><div>„… Ich schreibe Ihnen eine <span class="hl">Überweisung</span> zum Orthopäden.“</div><div class="xs mu">Arzttermin · heute</div></div></div>
-<div class="mg"><div class="l"><b>16:02</b></div><div class="c"><div>„Brauche ich für die Physio auch eine <span class="hl">Überweisung</span>?“</div><div class="xs mu">Arzttermin · heute</div></div></div>
-<div class="mg"><div class="l"><b>10:05</b></div><div class="c"><div>„Die Kaution kommt per <span class="hl">Überweisung</span> zurück.“</div><div class="xs mu">Übergabe Lindenstraße · heute</div></div></div>
-<div class="mg"><div class="l"><b>04:51</b></div><div class="c"><div>„Die <span class="hl">Überweisung</span> gilt ein Quartal.“</div><div class="xs mu">Hausarzt · 3. Feb.</div></div></div>
-<div class="mg"><div class="l"><b>06:20</b></div><div class="c"><div>„Ohne <span class="hl">Überweisung</span> zahlen Sie selbst.“</div><div class="xs mu">Hausarzt · 3. Feb.</div></div></div>
+<div class="mg"><div class="l">bei<b>07:36</b></div><div class="c"><div>„… Ich schreibe Ihnen eine <span class="hl">Überweisung</span> zum Orthopäden.“</div><div class="xs mu">Arzttermin · heute</div></div></div>
+<div class="mg"><div class="l">bei<b>16:02</b></div><div class="c"><div>„Brauche ich für die Physio auch eine <span class="hl">Überweisung</span>?“</div><div class="xs mu">Arzttermin · heute</div></div></div>
+<div class="mg"><div class="l">bei<b>10:05</b></div><div class="c"><div>„Die Kaution kommt per <span class="hl">Überweisung</span> zurück.“</div><div class="xs mu">Übergabe Lindenstraße · heute</div></div></div>
+<div class="mg"><div class="l">bei<b>04:51</b></div><div class="c"><div>„Die <span class="hl">Überweisung</span> gilt ein Quartal.“</div><div class="xs mu">Hausarzt · 3. Feb.</div></div></div>
+<div class="mg"><div class="l">bei<b>06:20</b></div><div class="c"><div>„Ohne <span class="hl">Überweisung</span> zahlen Sie selbst.“</div><div class="xs mu">Hausarzt · 3. Feb.</div></div></div>
 </div></div></div>${TAB("s")}`) }
   ],
   abstand: { sichtbar: { Farbwelt: "anders", Schrift: "anders", Formen: "anders", Symbole: "anders", Startanordnung: "anders", Wortwahl: "anders" },
@@ -434,7 +434,7 @@ S.push({
 <div class="row"><span class="sp"></span><span class="ib">${I("x")}</span></div>
 <h1 class="h1" style="font-size:30px">Wortlaut Plus</h1>
 <div class="row" style="gap:10px;align-items:stretch"><div class="ptag on"><span class="lab">Jahr</span><span class="num big" style="white-space:nowrap">39,99<small>€</small></span><span class="xs">3,33 € im Monat</span></div><div class="ptag"><span class="lab">Monat</span><span class="num big" style="white-space:nowrap">5,99<small>€</small></span><span class="xs">pro Monat</span></div></div>
-<div><div class="ben">${I("pad")}<div>Unbegrenzt viele Gespräche<small>gratis: 3 pro Woche</small></div></div><div class="ben">${I("share")}<div>Export als PDF, Text und Untertitel<small>mit Sprechern und Zeitmarken</small></div></div><div class="ben">${I("kartei")}<div>Ordner ohne Grenze<small>gratis: 2 Ordner</small></div></div><div class="ben">${I("lock")}<div>Bleibt alles auf Ihrem iPhone<small>auch mit Plus – nichts wird hochgeladen</small></div></div></div>
+<div><div class="ben">${I("pad")}<div>Unbegrenzt viele Gespräche<small>gratis: 3 pro Woche</small></div></div><div class="ben">${I("share")}<div>Export als PDF, Text und Untertitel<small>mit Sprechern und Zeitmarken</small></div></div><div class="ben">${I("flag")}<div>Wichtige Sätze und Zusammenfassung<small>auf dem iPhone erstellt</small></div></div><div class="ben">${I("lock")}<div>Bleibt alles auf Ihrem iPhone<small>auch mit Plus – nichts wird hochgeladen</small></div></div></div>
 <div style="flex:1"></div>
 <div class="xs" style="margin-bottom:6px">7 Tage kostenlos, danach 39,99 € pro Jahr. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.</div><span class="btn" style="height:58px;flex-direction:column;gap:0">7 Tage testen<small class="xs" style="font-weight:500">Erinnerung an Tag 5</small></span>
 <div class="sm" style="text-align:center;text-decoration:underline;margin-bottom:20px">Gratis weiter nutzen</div>
@@ -466,7 +466,7 @@ S.push({
 <div class="sheet"><div class="trust">${I("lock")}Wohin gehen Ihre Gespräche?</div><div class="h2" style="font-size:24px">Nirgendwohin.</div><div class="sr"><span>Ton</span><b>auf diesem iPhone</b></div><div class="sr"><span>Abschrift</span><b>auf diesem iPhone</b></div><div class="sr"><span>Übertragen</span><b class="num">0 Byte</b></div><span class="stamp corner">Geprüft</span></div>
 <div class="row" style="padding:2px 2px 0"><span class="lab sp">Speicher</span><span class="sm">Wortlaut belegt <b class="num">2,1 GB</b></span></div>
 <div class="row xs mu" style="gap:12px;margin-top:-4px;padding:0 2px"><span>Ton 2,1 GB</span><span>Text 18 MB</span><span>38 Gespräche</span></div>
-<div class="mgl set">
+<div class="mgl set noline">
 <div class="mg"><div class="l lab">Erkennung</div><div class="c row"><span class="sp">Deutsch · geladen</span>${I("chev")}</div></div>
 <div class="mg"><div class="l lab">Export</div><div class="c row"><span class="sp">PDF mit Zeitmarken</span>${I("chev")}</div></div>
 <div class="mg"><div class="l lab">Hinweis</div><div class="c row"><span class="sp">Vor jeder Aufnahme an Einwilligung erinnern</span><span class="tg on"></span></div></div>

@@ -1,6 +1,20 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Teil 4 (session_017o49zCssnNF5CR4Dw8e2RP) · Stand 15.12. ~00:35 Wien – ZUERST LESEN
+- **Design Platz 1 (Annahme): Hellzeile v10** (`entwuerfe/bilder-v10/`, themes.js `hell` ★, CSS-Blöcke „Hellzeile v8/v9/v10“ in build.js, Verlauf in `entwuerfe/abstimmung.md`).
+  Grund #FAFAFB, Flächen weiß mit Haarlinie #E6E7EB (kein Schatten), Text #111827, Grau #5B6270, **Akzent „Kopiertinte“ #8C1C9A** (Tönung #F6E3F8), Löschen Rot #D92D20,
+  Schrift **Gantari** (OFL, Google Fonts → als TTF in Resources/Fonts + UIAppFonts), Radius 18, Aufnahmeknopf Radius 14 mit Zeilen-Zeichen (Strich + Punkt).
+  Markenzeichen: Zeitspalte mit Uhrzeiten, Sprecherspur je Gespräch, Datenkarte „Nirgendwohin. 0 Byte“.
+  Orange aufgegeben: im Stilregister zuerst an Estimaro (Fundwert) vergeben. Stilregister (cznay1) nachgezogen.
+- Bildschirme: Start v3 · Aufnahme v4 · Abschrift v2 · Ordner v4 · Suche v5 · Bezahl v5 · Ich v2 (screens.js `empf`).
+- Astra: `frage-design-wortlaut-3` (Bilder auf v10 getauscht, Auftrag angepasst) und `frage-logo-wortlaut-1` (Claude-Logos A–D in Kopiertinte, `marke/logo/`)
+  stehen in anfrage.txt (cznay1, Warteschlange ~90). Ergebnisse unter docs/qualitaet/gegenlesen/frage-design-wortlaut-3.md bzw. frage-logo-wortlaut-1.md abholen.
+  Claude-Logo-Favorit: **C „Tintentropfen mit Welle“**.
+- **Nächster Schritt: Bau** – Recipe.swift-Palette v10, Gantari einbinden, Bildschirme nach Platz 1, Beispieldaten wie in v10, ein Prüflauf (kein Push während Bau läuft).
+- Wecker: Teil 3 hatte keinen neuen Wecker anlegen dürfen; Teil 4 legt keinen eigenen an (Regel 15:10). Die Steuerung hängt „Wecker › Mitschrift (Wortlaut)“ um.
+
+---
 ## Für den Nachfolger (Teil 4) – Vorgänger Teil 3 = session_017o49zAKyqsurxhzGjjjWyj · Stand 15.12. ~00:15 Wien – ZUERST LESEN
 - Auftrag unverändert: koordination/start-konto2/mitschrift.md (cznay1). **Wecker NICHT umgehängt** (Anlegen eines neuen Weckers wurde abgelehnt): trig_01DFBeNyKm854jvVRrFhAXbH weckt weiter Teil 3; Teil 3 bleibt dann still, solange Teil 4 arbeitet. Teil 4 bitte eigenen Wecker anlegen oder die Steuerung umhängen lassen.
 - Nächster Schritt: Astra R3 abholen, dann Hellzeile v8 (To-do am Ende von entwuerfe/abstimmung.md), Blindtest Claude + Astra nach DESIGN_STANDARD §4; parallel Logo-Runde; dann Bau.

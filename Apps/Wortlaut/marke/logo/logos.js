@@ -1,5 +1,5 @@
-// Claude-Logoentwürfe für Fonotinta (Runde 1). Hell: Weiß, Dunkel: #0B0B0F. Akzent Tintenlila #8A2BD1 (v9; Orange ist an Estimaro vergeben).
-const O = "#8A2BD1";
+// Claude-Logoentwürfe für Fonotinta (Runde 1). Hell: Weiß, Dunkel: #0B0B0F. Akzent Kopiertinte #8C1C9A (v9; Orange ist an Estimaro vergeben).
+const O = "#8C1C9A";
 const L = {
   A: { name: "Welle wird Satz mit Punkt", idee: "Gesprochenes (Welle) wird zu einer geschriebenen Zeile und endet mit einem Punkt – Wort für Wort, abgeschlossen.",
     svg: (bg, fg) => `<rect width="1024" height="1024" fill="${bg}"/><g transform="translate(512 512) scale(1.32) translate(-500 -512)"><path d="M190 512 Q240 352 290 512 T390 512 T490 512 L680 512" fill="none" stroke="${O}" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/><circle cx="800" cy="512" r="62" fill="${fg}"/></g>` },
