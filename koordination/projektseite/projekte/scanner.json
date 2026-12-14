@@ -1,424 +1,459 @@
 {
- "id": "scanner",
- "name": "Scanner & PDF (Hausakte)",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
- "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
- "aktualisiert": "2026-12-14 20:00 Wien",
- "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
- "ampel": "gruen",
- "fortschritt": 20,
- "stand": "Leitbild CamScanner, Soll „Hausakte“, Aufbau-Variante und eigene Entwürfe fertig (Empfehlung „Registratur“). Astra entwirft gerade unabhängig mit; danach gemeinsame Wahl, dann Bau.",
- "stand_datum": "2026-12-14",
- "naechstes": "Astra-Entwürfe einsammeln, gemeinsame Bewertung (bis 3 Runden), Platz 1 bauen.",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "CamScanner: US-Führer (548,9 Mio. $ Markt), ca. 12 Mio. Bewertungen 4,87; Umsatz ≥ 1 Mio. $/Monat (Schätzung)",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Store-Auszüge: Preise Woche 4,99 $, Monat 9,99 $; Funktionen; Bildschirmfotos nicht abrufbar",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "teilweise",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe-Seite nicht gefunden; Entwickler-Antworten: CS sync, Webversion",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Klagen: Wasserzeichen, Werbung, Abo-Fallen, Datenschutz",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "9 Funktionen mit Quelle in LEITBILD.md",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md (Menü als Annahme bis Videos)",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md: Hausakte, Ablage + Fristen + Notfallmappe, Daten auf dem Gerät",
-   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold (≥ 6 Punkte anders als Briefklar, Rotstift, Habgut)",
-   "link": "docs/VARIANTEN.md",
-   "stunden": 2
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile (Empfehlung „Registratur“: Graphit + Zinnober-Reiter, Hanken Grotesk / Big Shoulders), 7 Bildschirme × 5 Varianten, Platz 1 Summen 87–94",
-   "link": "Apps/Hausakte/entwuerfe/auswahl.html · Zweig claude/scanner-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Entwurfsauftrag eingereiht (frage-design-hausakte-entwurf-1)",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21,
-   "stunden": 2
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 30,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Apple 4.3 – Scanner-Kategorie voll, Abgrenzung zu Briefklar begründen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 31,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Ausweis-Kopien – Hinweis Personalausweisgesetz, Schwärzen (Recht)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Seitenbild an KI-Anbieter nur auf Wunsch – Datenblatt, Zustimmung",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Einmalkauf im Kern (bis dahin Jahresabo)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
+  "id": "scanner",
+  "name": "Scanner & PDF (Hausakte)",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
+  "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
+  "aktualisiert": "2026-12-14T17:20:00Z",
+  "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
+  "ampel": "gruen",
+  "fortschritt": 20,
+  "stand": "Name + Marke (Nachträge 19:40/19:50): eigene 10 Namen und 3 Symbole fertig (Platz 1 „Clasio“, Symbol Ordnerrücken), Astra-Auftrag eingereiht. Danach gemeinsame Wahl, Entwürfe auf den Namen anpassen, dann Bau.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Astra-Namen abholen, blinde Abstimmung, Bau der App beginnen (läuft parallel)",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "CamScanner: US-Führer (548,9 Mio. $ Markt), ca. 12 Mio. Bewertungen 4,87; Umsatz ≥ 1 Mio. $/Monat (Schätzung)",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Store-Auszüge: Preise Woche 4,99 $, Monat 9,99 $; Funktionen; Bildschirmfotos nicht abrufbar",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "teilweise",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe-Seite nicht gefunden; Entwickler-Antworten: CS sync, Webversion",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Klagen: Wasserzeichen, Werbung, Abo-Fallen, Datenschutz",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "9 Funktionen mit Quelle in LEITBILD.md",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "LEITBILD.md (Menü als Annahme bis Videos)",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md: Hausakte, Ablage + Fristen + Notfallmappe, Daten auf dem Gerät",
+      "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold (≥ 6 Punkte anders als Briefklar, Rotstift, Habgut)",
+      "link": "docs/VARIANTEN.md",
+      "stunden": 2
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile (Empfehlung „Registratur“: Graphit + Zinnober-Reiter, Hanken Grotesk / Big Shoulders), 7 Bildschirme × 5 Varianten, Platz 1 Summen 87–94",
+      "link": "Apps/Hausakte/entwuerfe/auswahl.html · Zweig claude/scanner-leitbild",
+      "stunden": 2
+    },
+    {
+      "phase": "Marke",
+      "titel": "Name + Symbole Claude (≥ 8 Namen, 3 Symbole, Websuche-Prüfung)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Hausakte/marke/namen-claude.md: Platz 1 Clasio, 2 Dossio, 3 Ordino; Symbol c1 Rückenschild. Arkivo fällt durch (App „Arkive“ gleicher Nutzen).",
+      "stunden": 1,
+      "stunden_ist": 0.7
+    },
+    {
+      "phase": "Marke",
+      "titel": "Name + Symbole Astra (frage-name-hausakte-1)",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "eingereiht, wartet auf freien Lauf",
+      "stunden": 0.3
+    },
+    {
+      "phase": "Marke",
+      "titel": "Blinde gemeinsame Abstimmung Name/Logo (bis 3 Runden), Markenidee, Grundstile anpassen",
+      "status": "offen",
+      "stunden": 2
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra-Entwurfsauftrag eingereiht (frage-design-hausakte-entwurf-1)",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21,
+      "stunden": 2
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 30,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Apple 4.3 – Scanner-Kategorie voll, Abgrenzung zu Briefklar begründen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 31,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Ausweis-Kopien – Hinweis Personalausweisgesetz, Schwärzen (Recht)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Seitenbild an KI-Anbieter nur auf Wunsch – Datenblatt, Zustimmung",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Einmalkauf im Kern (bis dahin Jahresabo)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name – Markenprüfung DPMA/EUIPO/USPTO, App-Store-Name, Domains (von der Cloud aus gesperrt)",
+      "status": "offen",
+      "stunden": 1
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
+      "datum": "2026-12-16",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "datum": "2026-12-21",
+      "schaetzung": true
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet",
+      "datum": "2027-01-08",
+      "schaetzung": true
+    },
+    {
+      "titel": "Einreichen bei Apple (nach Hürden und Ja)",
+      "datum": "2027-01-25",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-02-05",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Apple 4.3: klare Nische und eigener Nutzen nötig."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme: Arbeitsname „Hausakte“, Nische Ablage + Fristen + Notfallmappe (nicht Briefe erklären wie Briefklar)."
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Start Konto 2; Leitbild CamScanner und Soll Hausakte."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild CamScanner",
+      "repo_pfad": "Apps/Hausakte/LEITBILD.md",
+      "zweig": "claude/scanner-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept Hausakte",
+      "repo_pfad": "Apps/Hausakte/SOLL.md",
+      "zweig": "claude/scanner-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe v1 (Auswahlseite mit Grunddesign-Wahl)",
+      "repo_pfad": "Apps/Hausakte/entwuerfe/auswahl.html",
+      "zweig": "claude/scanner-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Namen und Symbole Claude (Fassung 1)",
+      "repo_pfad": "Apps/Hausakte/marke/logo/vorschau.png",
+      "zweig": "claude/scanner-leitbild",
+      "datum": "2026-12-14"
+    }
+  ],
+  "leitbild_info": {
+    "apple_anmeldung": "nicht belegt (eigenes Konto)",
+    "icloud": "nein, eigene Wolke „CS sync“",
+    "webversion": "ja"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
-   "datum": "2026-12-16",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-21",
-   "schaetzung": true
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet",
-   "datum": "2027-01-08",
-   "schaetzung": true
-  },
-  {
-   "titel": "Einreichen bei Apple (nach Hürden und Ja)",
-   "datum": "2027-01-25",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-02-05",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Apple 4.3: klare Nische und eigener Nutzen nötig."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme: Arbeitsname „Hausakte“, Nische Ablage + Fristen + Notfallmappe (nicht Briefe erklären wie Briefklar)."
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Start Konto 2; Leitbild CamScanner und Soll Hausakte."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild CamScanner",
-   "repo_pfad": "Apps/Hausakte/LEITBILD.md",
-   "zweig": "claude/scanner-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept Hausakte",
-   "repo_pfad": "Apps/Hausakte/SOLL.md",
-   "zweig": "claude/scanner-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe v1 (Auswahlseite mit Grunddesign-Wahl)",
-   "repo_pfad": "Apps/Hausakte/entwuerfe/auswahl.html",
-   "zweig": "claude/scanner-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  }
- ],
- "leitbild_info": {
-  "apple_anmeldung": "nicht belegt (eigenes Konto)",
-  "icloud": "nein, eigene Wolke „CS sync“",
-  "webversion": "ja"
- }
 }
