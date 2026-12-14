@@ -15,13 +15,13 @@
   "folge": "2. Schritt im Soll: Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers",
   "stand": "2026-12-14"
  },
- "ampel": "gruen",
+ "ampel": "gelb",
  "fortschritt": 40,
- "stand": "Erste Fassung nach Platz 1 gebaut, jetzt in 8 Sprachen mit Sprachauswahl im Profil (gegengelesen). Erster Prüflauf auf GitHub läuft.",
+ "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; erster Bau auf GitHub grün (7 Tests). Für TestFlight fehlt nur der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Prüflauf auswerten, Fehler beheben, dann Testversion auf TestFlight.",
- "niels_muss": "Nichts. Wenn Sie mögen: je Bildschirm einen Entwurf wählen (sonst bleibt Platz 1).",
+ "naechstes": "Nach Ihrem App-Eintrag: Testversion zu TestFlight. Inzwischen: Einrichtung verschieben, Abschuss bearbeiten, Sicherung einlesen.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -44,8 +44,8 @@
   {
    "titel": "Erste Fassung in 8 Sprachen",
    "soll": "Karte, Strecke, Ansitz, Ich; Sprachauswahl",
-   "ist": "gebaut, Prüflauf läuft",
-   "status": "laeuft",
+   "ist": "gebaut, Bau und Tests grün",
+   "status": "erledigt",
    "datum": "2026-12-14",
    "schaetzung": false,
    "niels": ""
@@ -57,7 +57,7 @@
    "status": "offen",
    "datum": "2026-12-16",
    "schaetzung": true,
-   "niels": "ausprobieren, im Revier testen"
+   "niels": "App-Eintrag anlegen (3 Min., Anleitung in der Frage), dann ausprobieren"
   },
   {
    "titel": "Rückmeldung eingearbeitet, Wind-Vorhersage, Jagdzeiten",
@@ -341,19 +341,20 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49290014740",
-   "stunden": 1
+   "ergebnis": "Bau und 7 Tests grün (erster Bau überhaupt)",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49290279717",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
+   "status": "wartet",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "App-ID angelegt; App-Eintrag in App Store Connect fehlt (Frage jagdkarte-appstore-eintrag)",
    "link": "",
    "stunden": 2
   },
@@ -480,6 +481,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/jagdkarte-leitbild/Apps/JagdKarte",
    "beschreibung": "8 Sprachen, Sprachauswahl; Prüflauf https://github.com/nielspiter/Neue-App/actions/runs/49290014740"
+  },
+  {
+   "titel": "Erster Prüflauf",
+   "art": "Bericht",
+   "version": "1.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49290279717",
+   "beschreibung": "Bau und 7 Tests grün"
   }
  ],
  "festlegungen": [
@@ -502,6 +511,10 @@
   {
    "datum": "2026-12-14",
    "text": "Konto 1: 8 Sprachen + Sprachauswahl, gegengelesen; Prüflauf gestartet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Erster Bau grün (7 Tests); App-ID angelegt; App-Eintrag beim Inhaber angefragt."
   }
  ],
  "aktualisiert": "2026-12-14",

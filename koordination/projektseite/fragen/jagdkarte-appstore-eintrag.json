@@ -1,0 +1,24 @@
+{
+ "id": "jagdkarte-appstore-eintrag",
+ "projekt": "jagdkarte",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion der „Jagd-Karte“ auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Der erste Bau auf GitHub ist fehlerfrei durchgelaufen (7 Tests bestanden), die App-ID ist bei Apple angelegt. Hochladen zu TestFlight geht nur mit diesem Eintrag, und den kann nur Ihr Apple-Konto anlegen. Bis dahin arbeite ich an der App weiter.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Jagd-Karte: Revier & Wind“ (falls vergeben: „Jagd-Karte – Ansitz & Strecke“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.jagdkarte“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: jagdkarte. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; Lauf https://github.com/nielspiter/Neue-App/actions/runs/49290279717",
+ "erstellt": "2026-12-14T14:30:00Z"
+}
