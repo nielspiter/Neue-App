@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Bibeltext in 6 Sprachen; zwei Prüfläufe grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Design-Abstimmung mit Astra (Runde 1 läuft), Ergebnis als Platz 1 bauen; Prüflauf der Laudes-Fassung.",
+ "naechstes": "Bedingungen aus der Abstimmung einbauen (Lesen, Stelle wählen, Ich), Astra-Eigenentwürfe bewerten, Prüflauf.",
  "niels_muss": "Wenn Sie mögen: Grundstil und Varianten wählen (Frage auf dieser Seite). App-Eintrag bei Apple anlegen.",
  "meilensteine": [
   {
@@ -269,9 +269,9 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
+   "status": "erledigt",
    "datum": "",
-   "ergebnis": "Bis zu Ihrer Wahl wird mit Platz 1 gebaut.",
+   "ergebnis": "Vorab freigegeben (18:15): Platz 1 nach Abstimmung.",
    "link": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ",
    "stunden": 0.5
   },
@@ -500,11 +500,12 @@
    "nr": 36,
    "phase": "Entwürfe",
    "titel": "Design-Abstimmung Claude ⇄ Astra (Bewertung A–F, Abstand, kein KI-Look), höchstens 3 Runden",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1 blind gestartet: 7 Vergleichsbilder + 2 Graustufen-Bilder, zweiter Claude-Prüfer ohne Vorwissen.",
+   "ergebnis": "Einigung Claude ⇄ Astra in Runde 2 auf allen 7 Bildschirmen; Tag geschafft = Stiller Abschluss gebaut. Astra-Eigenentwürfe (18:35) beauftragt.",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/abstimmung",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 2
   }
  ],
  "ergebnisse": [
@@ -585,6 +586,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Design-Abstimmung mit Astra: Einigung auf allen 7 Bildschirmen; neuer Abschluss-Bildschirm „Stiller Abschluss“."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Konto 2 übernimmt bis Mi 16.12. 9:00 Wien; Datenschutz-/Hilfeseite fertig; Design-Abstimmung Runde 1 gestartet."
   },
   {
@@ -630,6 +635,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14T15:35:00Z",
+ "aktualisiert": "2026-12-14T16:10:00Z",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)"
 }
