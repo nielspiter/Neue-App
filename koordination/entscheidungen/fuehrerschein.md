@@ -13,3 +13,5 @@
 - 14.12.2026 ~23:15 Chat (Annahme): Name „Etavo“ + Symbol „Etappen-E“ – Astra Runde 1 und Claude-Blindbewertung nennen unabhängig dasselbe Paar (17/20); Astra Runde 2 bestätigt nur noch. Store-Titel „Etavo: Führerschein Theorie“. Hürde: Markenrecherche Kl. 9/41.
 - 14.12.2026 ~23:50 Chat (Teil 3): Etavo + Etappen-E eingebaut (Feinschliff: 2 Lücken, breitere Senkrechte; App-Icon hell = gelber Grund, dunkel, getönt). Ordner/Zweig bleiben „Vorfahrt“.
 - 14.12.2026 ~23:50 Chat (Annahme, Auftrag 22:55/23:00/23:05): Dunkler Stil „Leitlinie“ fällt durch „leicht und modern“ → v1-Entwürfe nach entwuerfe/alt/, neue helle Grundstile (Claude 3: Etappe/Grüne Welle/Morgenfahrt; Astra 3: frage-prio-design-fuehrerschein-entwurf-2), Platz 1 wird eingebaut. Signalgelb nur als Akzent (als Fläche im Stilregister vergeben).
+- 15.12.2026 ~00:45 Chat (Annahme, vorab freigegeben 18:15): Platz 1 Fassung 2 = Stil „Etappe“ (Weiß, Tinte, Leuchtstift-Gelb, Nata Sans) + je Bildschirm V2; eingebaut. Astra-Abstimmung folgt (bis 3 Runden), Wechsel bleibt möglich.
+- 15.12.2026 ~00:45 Chat: Übungsfragen in Sie-Form wie die amtliche Prüfung, App-Texte in du-Form.

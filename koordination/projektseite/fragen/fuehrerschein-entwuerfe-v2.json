@@ -1,0 +1,291 @@
+{
+ "id": "fuehrerschein-entwuerfe-v2",
+ "projekt": "fuehrerschein",
+ "art": "auswahl",
+ "status": "offen",
+ "frage": "Etavo: Grundstil und Aufbau je Bildschirm – neu, leicht und modern (Entwürfe 2)",
+ "warum": "Nach Ihrer Vorgabe vom 14.12. 22:55/23:00 (leicht und modern wie Cal AI, kein Beige, nichts Dunkles): alle Grundstile und Varianten neu. Je Bildschirm „So macht es der Marktführer (theorie24)“ + 3 eigene leichte Varianten; Astra entwirft parallel eigene. Platz 1 (Stil „Etappe“, je Bildschirm V2) ist schon in der App eingebaut – vorab freigegeben, nur zum Ansehen, Wechsel jederzeit möglich. Alte dunkle Entwürfe: Apps/Vorfahrt/entwuerfe/alt/.",
+ "stile": [
+  {
+   "name": "Etappe",
+   "inspiration": "Das App-Symbol selbst: reines Weiß wie ein leeres Blatt, Asphaltschwarz als Schrift, Markengelb nur als Leuchtstift – so, wie man beim Lernen die eine wichtige Zahl anstreicht.",
+   "text": "Weiß, viel Luft, eine Schrift (Nata Sans) in 300/400/600. Große Zahlen sind leicht (300), nicht fett. Das Markengelb #FFD23F erscheint nur zweimal: als Leuchtstift-Strich unter der Schlüsselzahl und als gefahrener Teil der heutigen Etappe (Fahrstreifen mit 2 Lücken wie im Etappen-E). Knöpfe schwarz und rund, Linien 1 px, keine Schatten.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#121417",
+    "--mute": "#6B7178",
+    "--line": "#E6E8EB",
+    "--card": "#F5F6F8",
+    "--btn": "#121417",
+    "--onbtn": "#FFFFFF",
+    "--mark": "#FFD23F",
+    "--hl": "#FFD23F",
+    "--ac": "#121417",
+    "--onac": "#FFFFFF",
+    "--ok": "#1F9D63",
+    "--warn": "#E08A00",
+    "--bad": "#E5484D",
+    "--radius": "16px",
+    "--radius-s": "12px",
+    "--shadow": "none",
+    "--font": "'Nata Sans', 'Segoe UI', system-ui, -apple-system, sans-serif",
+    "--sr": "#D7262B",
+    "--sw": "#FFFFFF",
+    "--sy": "#FFC400",
+    "--sk": "#111111"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Nata+Sans:wght@300;400;600&display=swap\" rel=\"stylesheet\">",
+   "marke": "empfehlung"
+  },
+  {
+   "name": "Grüne Welle",
+   "inspiration": "Grüne Welle auf einer Hauptstraße: eine Ampel nach der anderen springt auf Grün – du kommst ohne Halt durch.",
+   "text": "Kühles Hellgrau #F4F6F8 als Grund, weiße Flächen mit kaum sichtbarem Schatten, Ampelgrün #0FA968 für Knopf und „richtig“, ein winziges Gelb nur für „heute“. Schrift Kantumruy Pro 300/400/600, große leichte Zahlen.",
+   "vars": {
+    "--bg": "#F4F6F8",
+    "--fg": "#14181C",
+    "--mute": "#687079",
+    "--line": "#E2E6EA",
+    "--card": "#FFFFFF",
+    "--btn": "#0FA968",
+    "--onbtn": "#FFFFFF",
+    "--mark": "#FFD23F",
+    "--hl": "#C9EFDD",
+    "--ac": "#0FA968",
+    "--onac": "#FFFFFF",
+    "--ok": "#0FA968",
+    "--warn": "#E39B0B",
+    "--bad": "#E5484D",
+    "--radius": "20px",
+    "--radius-s": "14px",
+    "--shadow": "0 1px 2px rgba(16,24,40,.05)",
+    "--font": "'Kantumruy Pro', 'Segoe UI', system-ui, -apple-system, sans-serif",
+    "--sr": "#D7262B",
+    "--sw": "#FFFFFF",
+    "--sy": "#FFC400",
+    "--sk": "#111111"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600&display=swap\" rel=\"stylesheet\">",
+   "marke": ""
+  },
+  {
+   "name": "Morgenfahrt",
+   "inspiration": "Früh am Morgen auf leerer Straße: klares Licht, kühles Grau, nur das Rot der Verkehrszeichen leuchtet.",
+   "text": "Weiß mit kühlen Grautönen, ein sparsames Schildrot #F0473C nur für den Hauptknopf und die eine wichtige Zahl. Schrift Ysabeau Office 300/400/600, offen und freundlich, große leichte Zahlen.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#16181D",
+    "--mute": "#6E7480",
+    "--line": "#E7E9EE",
+    "--card": "#F4F5F8",
+    "--btn": "#F0473C",
+    "--onbtn": "#FFFFFF",
+    "--mark": "#F0473C",
+    "--hl": "#FDD9D6",
+    "--ac": "#F0473C",
+    "--onac": "#FFFFFF",
+    "--ok": "#1E9E6A",
+    "--warn": "#D88A0B",
+    "--bad": "#D9342B",
+    "--radius": "14px",
+    "--radius-s": "10px",
+    "--shadow": "none",
+    "--font": "'Ysabeau Office', 'Segoe UI', system-ui, -apple-system, sans-serif",
+    "--sr": "#D7262B",
+    "--sw": "#FFFFFF",
+    "--sy": "#FFC400",
+    "--sk": "#111111"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Ysabeau+Office:wght@300;400;600&display=swap\" rel=\"stylesheet\">",
+   "marke": ""
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Heute",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer: Start mit Ampel und großen Feldern",
+     "text": "Nachzeichnung theorie24 (grau, nur Vergleich): Prüfungsampel oben, große Felder Lernen, Prüfung, Statistik, Fragebögen; der Nutzer wählt selbst, was er heute tut.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/heute-V1.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Etappe zuerst",
+     "text": "Oben die heutige Etappe in großer, leichter Schrift mit Fahrstreifen (2 Lücken wie im Logo, Gelb = gefahren) und einem schwarzen Pillen-Knopf; darunter die Bestehens-Chance als leichte Zahlenspanne mit Leuchtstift und Grund, ganz unten der Lernkasten als feine Linie.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/heute-V2.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Spanne und Strecke",
+     "text": "Die ehrliche Spanne steht ganz oben, darunter 40 feine Tagesstriche bis zur Prüfung (heute gelb); die Etappe liegt als ruhige Fläche mit rundem Pfeil-Knopf unten.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/heute-V3.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    },
+    {
+     "name": "Drei Abschnitte",
+     "text": "Ein Satz statt Kennzahlen („Noch 11 Fragen …“), die Etappe in drei Abschnitten, die genau den drei Teilen des Fahrstreifens entsprechen; Knopf unten am Daumen.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/heute-V4.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "Frage",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer: Bild oben, Ankreuzen, Abgeben",
+     "text": "Nachzeichnung theorie24 (grau): Kopfzeile Frage x/30 mit Uhr, 30 Fortschrittsstriche, Bild oben, Ankreuzfelder links, unten Leiste mit Zurück, Stern, Abgeben, Weiter.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/frage-V1.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Frage zuerst",
+     "text": "Erst die Frage groß und leicht, dann das Bild gerundet, Antworten als ruhige Flächen mit Kreis-Haken rechts; Fortschritt als Etappen-Streifen mit 2 Lücken, ein Pillen-Knopf „Prüfen“.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/frage-V2.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "A · B · C",
+     "text": "Szene randlos oben, Antworten mit leichten Buchstaben-Kreisen als Haarlinien-Liste, „Prüfen“ als Pille rechts am Daumen, „Merken“ als Text links.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/frage-V3.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    },
+    {
+     "name": "Blatt über der Szene",
+     "text": "Die Szene füllt den oberen Teil, die Frage liegt als weißes Blatt mit runden Ecken darüber; „Später“ und „Prüfen“ nebeneinander.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/frage-V4.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "Übungsprüfung-Ergebnis",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer: Ergebnis-Kopf und Fragen-Raster",
+     "text": "Nachzeichnung theorie24 (grau): farbiger Kopf „Bestanden!“, Raster aller 30 Fragen richtig/falsch, darunter „Fehler ansehen“ und „Neue Prüfung“.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ergebnis-V1.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Punkte-Lineal",
+     "text": "Große, leichte „8“ mit Leuchtstift, ein feines Lineal bis zur Grenze 10, darunter was Punkte gekostet hat und was jetzt passiert (Fragen kommen morgen wieder, neue Spanne).",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ergebnis-V2.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Verlauf",
+     "text": "Alle Übungsprüfungen als schlanke Säulen mit gestrichelter Grenzlinie – zeigt den Weg über die Zeit statt nur dieser einen Prüfung.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ergebnis-V3.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    },
+    {
+     "name": "Luft als Satz",
+     "text": "Ein Satz „Bestanden mit 2 Punkten Luft“ statt Zahlenkopf; die 3 Fehler als antippbare Fragen, die neue Spanne klein darunter.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ergebnis-V4.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "Themen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer: Themenliste mit Prozent",
+     "text": "Nachzeichnung theorie24 (grau): Umschalter Grundstoff/Zusatzstoff, Themenbereiche mit Prozent-Balken, darunter markierte Fragen und Fehlerfragen.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/themen-V1.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unsicherste zuerst",
+     "text": "Filter als Textreiter (Alle, Unsicher, Zahlenfragen, Nie gesehen), Themen nach „am unsichersten“ sortiert, je Thema eine feine Vier-Fächer-Linie und die Zahl der unsicheren groß und leicht rechts; ein Knopf für alle unsicheren.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/themen-V2.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Lernkasten zuerst",
+     "text": "Die vier Fächer stehen als große, leichte Zahlen in einer Reihe mit „kommt wieder: morgen / in 3 Tagen …“; Themen nur als kurze Liste darunter.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/themen-V3.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    },
+    {
+     "name": "Punktdiagramm",
+     "text": "Je Thema ein Punkt auf einer feinen Linie 0–100 % sicher mit Strich bei 85 % – statt Prozent-Balken; zwei Knöpfe unten.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/themen-V4.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "Schild-Kamera-Ergebnis",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer: Verkehrszeichen-Lexikon",
+     "text": "theorie24 hat keine Schild-Kamera; nachgezeichnet (grau) ist die Verkehrszeichen-Ansicht: Reiter nach Zeichenart, großes Schild, Nummer, Text, ähnliche Zeichen.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/kamera-V1.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Foto und Ergebnis",
+     "text": "Das eigene Foto gerundet oben, darunter der Name groß und leicht, Sicherheit als drei feine Striche, Bedeutung in einem Satz, eine Verwechslungs-Zeile und direkt „3 passende Fragen üben“.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/kamera-V2.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Schild groß, Foto als Beleg",
+     "text": "Das erkannte Schild gezeichnet in der Mitte, das Foto nur klein oben rechts; Bedeutung in drei nummerierten Sätzen und die passenden Fragen als Liste.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/kamera-V3.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    },
+    {
+     "name": "Verwechslungs-Vergleich",
+     "text": "Ergebnis neben dem Schild, mit dem es am häufigsten verwechselt wird – lernt den Unterschied statt nur den Namen; Kamera-Knopf und „Beide üben“ unten.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/kamera-V4.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "Ich",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer: Mehr-Menü mit Upgrade-Banner",
+     "text": "Nachzeichnung theorie24 (grau): Seite „Mehr“ mit Upgrade-Banner oben, Gruppen Konto (Anmelden, Abgleich), Einstellungen, Info als lange Liste.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ich-V1.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Termin groß, Kauf ruhig",
+     "text": "Der Prüfungstermin groß und leicht mit Leuchtstift oben, drei Einstellungen als Haarlinien-Liste, der Kauf als ruhiger Rahmen mit Preis, „kein Abo“ und was gratis bleibt; Daten-Satz statt Konto-Bereich.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ich-V2.jpg",
+     "zweig": "claude/fuehrerschein-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Ein Satz",
+     "text": "Alle Einstellungen in einem leichten Satz mit unterstrichenen Stellen zum Ändern; der Kauf als eine Zeile mit kleinem Knopf.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ich-V3.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    },
+    {
+     "name": "Datenblatt zuerst",
+     "text": "Zuerst, wo welche Daten liegen (fast alles nur auf dem iPhone), dann Termin, Klasse, Sprache als drei leichte Werte, der Kauf kompakt.",
+     "bild_repo": "Apps/Vorfahrt/entwuerfe/bilder/ich-V4.jpg",
+     "zweig": "claude/fuehrerschein-leitbild"
+    }
+   ]
+  }
+ ]
+}

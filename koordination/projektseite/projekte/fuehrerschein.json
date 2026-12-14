@@ -8,10 +8,10 @@
  "aktualisiert": "2026-12-14",
  "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
  "ampel": "gruen",
- "fortschritt": 65,
- "stand": "Name Etavo + App-Symbol eingebaut, 160 Übungsfragen, Suche/Kurz-Tipp/Abgabe-Bestätigung gebaut, Store-Texte 8 Sprachen. Aussehen wird auf hell und leicht umgestellt. Testversion und Prüflauf warten auf den Mac-Rechner.",
+ "fortschritt": 70,
+ "stand": "Etavo jetzt hell und leicht (Stil „Etappe“) mit neuem Namen und Symbol, 160 Übungsfragen, Suche/Kurz-Tipp/Abgabe-Bestätigung, Store-Texte 8 Sprachen. Prüflauf und Testversion warten auf den Mac-Rechner.",
  "stand_datum": "2026-12-14",
- "naechstes": "Helle Entwürfe abstimmen und Platz 1 einbauen; Läufe auswerten → TestFlight; SOLL 9c (Suche, Abgabe-Sperre, Tipp).",
+ "naechstes": "Prüflauf 49405825338 auswerten → TestFlight; Astra-Entwürfe v2 abholen und abstimmen; Store-Gegenlesen einarbeiten.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -407,8 +407,8 @@
    "titel": "Grundstil leicht und modern: alle Grundstile und Bildschirm-Varianten neu (Claude ≥ 3, Astra ≥ 3), Abstimmung, Platz 1 einbauen",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Claude-Entwürfe Fassung 2 in Arbeit; Astra-Auftrag frage-prio-design-fuehrerschein-entwurf-2 eingereiht",
-   "link": "Apps/Vorfahrt/entwuerfe/",
+   "ergebnis": "Claude: 3 helle Grundstile (Etappe/Grüne Welle/Morgenfahrt) + 6 Bildschirme × (Marktführer + 3); Platz 1 „Etappe“ V2 eingebaut (Nata Sans, Weiß, Haarlinien); Prüflauf 49405825338; Astra v2 läuft; Frage fuehrerschein-entwuerfe-v2",
+   "link": "Apps/Vorfahrt/entwuerfe/auswahl.html",
    "stunden": 6,
    "nr": 38
   },
@@ -500,6 +500,10 @@
   {
    "datum": "2026-12-15",
    "text": "40 weitere Übungsfragen (160), Sie-Form wie die Prüfung."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Heller Grundstil „Etappe“ eingebaut (Entwürfe Fassung 2), neuer Prüflauf."
   }
  ],
  "ergebnisse": [
@@ -537,6 +541,13 @@
    "zweig": "claude/fuehrerschein-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
+  },
+  {
+   "titel": "Entwürfe Fassung 2 (leicht und modern)",
+   "repo_pfad": "Apps/Vorfahrt/entwuerfe/auswahl.html",
+   "zweig": "claude/fuehrerschein-leitbild",
+   "datum": "2026-12-15",
+   "fassung": "2"
   }
  ],
  "leitbild_info": "Apple-Anmeldung: nein (eigenes Konto, Annahme) · iCloud: nein (eigener Server-Abgleich) · Webversion: ja (theorie24.de, Abgleich Handy/Tablet/Web) → Soll Schritt 2: Webversion + Apple-ID + iCloud-Abgleich"
