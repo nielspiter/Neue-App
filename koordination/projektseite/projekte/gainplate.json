@@ -239,6 +239,26 @@
    "ergebnis": "",
    "stunden": 1,
    "stunden_ist": 0
+  },
+  {
+   "nr": 17,
+   "phase": "Entwurf",
+   "titel": "Entwurfsseite nach SOLL 15:40–18:15 überarbeiten (kein KI-Look, Agentur-Merkmale), Astra-Abstimmung Platz 1",
+   "status": "offen",
+   "datum": "2026-12-16",
+   "ergebnis": "",
+   "stunden": 4,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Astra-Platz-1 bauen, falls er von der Wahl des Inhabers vom 13.12. abweicht (Vorab-Zusage 18:15)",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "ergebnis": "",
+   "stunden": 6,
+   "stunden_ist": 0
   }
  ],
  "ergebnisse": [
@@ -324,6 +344,6 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T15:00:00Z",
+ "aktualisiert": "2026-12-14T15:15:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)"
 }
