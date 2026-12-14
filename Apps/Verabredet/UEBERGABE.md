@@ -110,3 +110,6 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
 4. Nachbesserung bei 45/75 Videos (`docs/leitbild/videos/Verabredet/`, jetzt 32) – `entwuerfe/abstimmung.md`.
 - 23:55 Wien: Teil 3 angelegt (session_017o49zB8BxXwh2doYWmtrAD), Start aber wegen Sitzungs-Grenze verweigert (läuft erst, wenn eine Nachricht/Wecker ihn
   startet). Wecker `trig_01MxTAF4MFgZT3vjgr7U6oL7` bleibt deshalb vorerst auf Teil 2 (arbeitet mit zusammengefasstem Gedächtnis weiter). Umstellen, sobald Teil 3 läuft.
+- 00:00 Wien (15.12.): **Name PlanDuo entschieden** (Astra Runde 2 bestätigt, Ersatz Randevo; Hürde Markenprüfung in HUERDEN.md). **Symbol entschieden:** B P-Monogramm
+  (45 vs. Astras F „Gegenüber“ 44), verbessert = `marke/logo/p2-p-monogramm-v2*`, ist App-Symbol (`marke/logo-abstimmung.md`). Offen bei Astra nur noch
+  `frage-design-verabredet-stil-2` (Grundstile). Nächster Schritt danach: Bildschirm-Varianten v2 im gewählten Stil (siehe Liste oben).
