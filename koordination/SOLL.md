@@ -891,3 +891,8 @@ Inhaber: „Nein, die Kostenbremse will ich nicht weiter anheben. Zur Not die An
    die Bremse erreicht ist, stattdessen von Claude aus den vorhandenen video-*.md schreiben lassen.
 4. Nachbesserung (23:40) gilt weiter, aber mit „allen vorhandenen Videos“ statt 30/45/75; Freigabe-Sperre verlangt „alle vorhandenen Videos + Internet-Recherche +
    Katalog“, nicht 75.
+
+## Nachtrag 14.12.2026 ca. 23:25 Wien: PROJEKTSTANDARD DESIGN (Inhaber, bindend, alle Apps, Milchglas, Webseiten) – siehe koordination/DESIGN_STANDARD.md
+Inhaber: „fast alle Apps grün, braun, rot … schwerfällig … sieht aus wie von Claude gemacht … billig … individuelles, leichtes Design wie Cal AI oder GainPlate … menschlich.“
+Der Standard (helle/weiße Grundlage, feine Karten, SF Pro/moderne Grotesk, je App eine eigene frische Akzentfarbe ohne Grün/Braun/Rot, Blindtest „menschlich gemacht?“)
+hat Vorrang vor älteren Stil-Beispielen. Alle Designs werden jetzt danach überarbeitet (Claude + Astra, ohne Rückfrage einbauen).

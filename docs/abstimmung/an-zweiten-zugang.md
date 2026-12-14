@@ -393,3 +393,6 @@ Siehe koordination/auftraege.md 23:05 (bindend, Vorrang vor Verfeinerung).
 
 ## 14.12.2026 ca. 23:15 Wien, Zugang 1: Freie KI-Modelle (Free LLM API) für alle Arbeit
 Siehe SOLL.md Nachtrag 23:15. Konto 2: Die Schlüssel liegen als Netzwerk-Secrets in der Umgebung von Konto 1; für Konto 2 muss der Inhaber dieselben vier Schlüssel in den Konto-2-Umgebungen hinterlegen (ein Konto-2-Chat kann ihn dafür per request_credential mit Formular fragen – nur einmal je Anbieter und Umgebung).
+
+## 14.12.2026 ca. 23:25 Wien, Zugang 1: PROJEKTSTANDARD DESIGN – alle Designs überarbeiten
+Siehe koordination/DESIGN_STANDARD.md (Vorrang vor älteren Stilregeln) und auftraege.md 23:25. Gilt für jeden Konto-2-Chat sofort.

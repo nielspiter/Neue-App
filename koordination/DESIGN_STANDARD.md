@@ -1,0 +1,37 @@
+# Projektstandard Design (Inhaber, 14.12.2026 – gilt für ALLE Apps, Milchglas und Webseiten, beide Konten)
+
+Inhaber: „Das Design sieht insgesamt nicht gut aus … fast alle Apps grün, braun, rot … schwerfällig … sieht aus, als wenn man alles mit KI, mit Claude gemacht hat …
+billig … Ich möchte ein individuelles, leichtes Design, eher wie Cal AI oder GainPlate (frühere Fassung) … nicht Papyrus, altbacken, schwer … Es muss menschlich aussehen.“
+Dieser Standard hat Vorrang vor allen älteren Stil-Beispielen (SOLL.md 15:40, 16:30, 18:15 B). Ergänzt 22:55 und 23:00.
+
+## 1. Grundlage (für jede App gleich – das ist das „leichte“ Gefühl)
+- Hintergrund: Weiß #FFFFFF oder sehr helles kühles Grau (#F6F7F9 … #FAFAFB). Dunkelmodus: echtes Dunkel (#0B0B0F … #16171C), kein Braun.
+- Flächen/Karten: weiß auf hellgrauem Grund ODER hellgrau auf weißem Grund, Radius 16–24, Schatten sehr leicht (z. B. 0 4 16 rgba(0,0,0,.05)) oder feine Linie
+  (#ECEDF0). So sauber wie bei Cal AI – das ist erwünscht, nicht „KI-Look“ (die frühere Sperre gegen weiße Karten gilt nicht mehr, sofern so fein umgesetzt).
+- Schrift: iOS-Systemschrift SF Pro (Text/Display, gern SF Pro Rounded für Zahlen) oder eine moderne Grotesk (Inter, Manrope, Plus Jakarta Sans, Satoshi-ähnlich).
+  Keine Serifen-Titel. Hierarchie: große Zahlen leicht/regular (z. B. 40–56 pt), Titel semibold, Text regular, Nebentext grau (#6B7280).
+- Viel Weißraum, ruhige Abstände (8er-Raster), wenige Elemente je Bildschirm, ein klarer Hauptknopf (schwarz oder Akzentfarbe, Pillenform).
+- Symbole: SF Symbols bzw. feine Linien-Symbole, einheitliche Strichstärke; keine Clipart, keine Emojis.
+- Diagramme: klar, fein, mit viel Luft (Ringe, Balken, Linien dürfen sein – sauber und leicht gezeichnet).
+
+## 2. Individualität (damit nicht jede App gleich aussieht)
+- Je App EINE eigene Akzentfarbe (+ ggf. eine helle Tönung davon) und 1–2 Markenzeichen (eigenes Diagramm, eigene Eingabe, eigene Illustration/Fotowelt).
+- Akzent-Familien zur Auswahl, keine zwei Apps mit derselben: Schwarz/Monochrom, Kobaltblau, Himmelblau, Violett, Lila-Pink, Koralle, Orange, Petrol-Türkis (kühl),
+  Limette (frisch, nicht oliv), Gelb (sparsam). Grün, Braun, Weinrot/Rot, Ocker, Oliv, Terrakotta NUR, wenn sachlich zwingend (z. B. Ampel-Status) – nie als Markenfarbe.
+- Stilregister (koordination/STILREGISTER.md) führt Akzentfarbe je App; Doppelungen sind verboten.
+
+## 3. Verboten (wirkt schwer, altbacken, „von Claude/ChatGPT gemacht“, billig)
+- Beige, Creme, Sand, Papyrus, Pergament, warmes Off-White; Braun-, Ocker-, Oliv-, Weinrot-, Terrakotta- oder Waldgrün-Paletten.
+- Serifen-/Buchschriften als Titel, Kapitälchen-Etiketten in Großbuchstaben über jedem Kasten.
+- Dicke dunkle Rahmen, dunkle Bänder, Stempel, Papier, Etiketten, Retro-Texturen, „Folien“-Optik mit großen einfarbigen Kästen, klobige Knöpfe, überladene Flächen.
+- Negativbeispiel: alter Fundwert-Entwurf „Platz 1“ (Beige, Weinrot/Ocker, Serifen, dicker Rahmen).
+
+## 4. Prüfung (Pflicht vor Platz 1)
+- Automatisch: Hintergrund im erlaubten Bereich (Weiß/kühles Grau), keine verbotene Farbfamilie als Akzent, keine Serifen-Titel.
+- Blindtest durch Claude-Unter-Agent UND Astra mit dem Cal-AI-Bezug: (a) „Wirkt das leicht, modern und hochwertig wie eine aktuelle Spitzen-App?“ (b) „Sieht das aus
+  wie von einem menschlichen Design-Studio gemacht – oder wie KI-/Claude-/ChatGPT-Standard?“ (c) „Ähnelt es einer unserer anderen Apps?“ Nur ja / menschlich / nein besteht.
+
+## 5. Umsetzung
+- ALLE Apps (und Milchglas) überarbeiten ihr Design jetzt nach diesem Standard: Grundstil, alle Bildschirme, Logo-Farben. Claude und Astra entwerfen beide, Abstimmung
+  bis 3 Runden, Platz 1 wird ohne Rückfrage eingebaut. Funktionen und Abläufe bleiben. Vorrang: Stau-Stufe 2 (vor Verfeinerung).
+- Ergebnis je App als neue Entwurfs-Frage zum Ansehen (fragen/<id>-entwuerfe-v2.json, vorab freigegeben).
