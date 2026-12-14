@@ -15,3 +15,17 @@ Prüfung (App Store, DPMA/EUIPO, Domains .app/.com) steht noch aus – nächster
 | Belego | Beleg (Kosten-Beleg) + go; versteht man auch ohne Deutsch | prüfen |
 
 Markenidee (Entwurf): „Ihr Depot, so klar wie ein Kontoauszug“ – ruhig, belegbar, ohne Verkaufsdruck; Bildwelt Beleg, Buchungszeile, Zählwerk.
+
+## Prüfung Runde 1 (Websuche App Store/Play/Firmen, 14.12.2026)
+| Name | Befund | Ergebnis |
+|---|---|---|
+| Nummo | iOS-Finanz-App „Nummo“ (id6745122981) + Zürcher Fintech gleichen Namens | **raus** |
+| Orvio | Social-App „ORVIO“ (id6787162714) | **raus** |
+| Ledgo | „Ledgio“ = Beleg-Scanner mit Apple Vision (gleiche Nische) | **raus** |
+| Clarivo | B2B-Fintech Clarivo Inc. (Costa Rica, 2026) | heikel (gleiche Klasse 36) |
+| Folivo | kein Treffer (nur Folio/Folaio) | frei (Marken DPMA/EUIPO noch per Hand) |
+| Kapira | kein Treffer (CapiraMobile = Bibliothek) | frei |
+| Tenvo | kein Treffer (Tenvio = Shopping) | frei, Bedeutung schwach |
+| Belego | kein Treffer (Blego = Beacons) | frei |
+
+Engere Wahl Claude: Folivo, Belego, Kapira (+ Astra-Liste, sobald frage-name-boerse-1 da ist). Markenregister-Prüfung (DPMA/EUIPO/USPTO) ist hier nicht abrufbar → Hürde vor Einreichung.
