@@ -1,38 +1,36 @@
 # Gegenlesen: frage-design-nachtbuch-1
 
-Stand: 2026-12-14 15:57 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-nachtbuch-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-1.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-2.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-3.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-4.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-5.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-6.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-7.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-2.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-3.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-4.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-5.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-6.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-7.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-stile.jpg · geschätzte Kosten: 1.19 $
+Stand: 2026-12-14 16:38 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-nachtbuch-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-1.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-2.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-3.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-4.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-5.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-6.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-7.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-2.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-3.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-4.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-5.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-6.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-grau-7.jpg docs/qualitaet/gegenlesen/eingabe/design-nachtbuch/nachtbuch-stile.jpg · geschätzte Kosten: 1.20 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
-# Design-Prüfung „Nachtbuch“ – Runde 1
+# Design-Prüfung Nachtbuch – Runde 1
 
-**Mein Urteil vorweg:** Das Produkt hat einen besseren Differenzierungsansatz als seine derzeitige Gestaltung. Ein ehrliches, manuelles Schlaftagebuch mit Wecker und brauchbarem Arztprotokoll ist ein eigenständiges Produkt. Die Entwürfe versuchen dagegen noch zu häufig, wie ein moderner Schlaftracker auszusehen.
+**Mein Urteil vorweg:** Nachtbuch hat eine gute Produktidee, aber noch keine entsprechend eigenständige Gestaltung. Besonders die Lautstärkerampe des Weckers, die konsequente Selbsteinschätzung und das Schlafprotokoll haben Potenzial. Die gegenwärtige Kombination aus Pastellverlauf, weißen Rundkarten, Gesichtern und schwebendem Mondknopf verschenkt dieses Potenzial.
 
-Ich würde **nicht Variante A als durchgehendes Design freigeben**. Ich würde einzelne Lösungen aus A, B und C übernehmen, das visuelle System aber neu aufsetzen.
+Ich würde **keine der vier Varianten unverändert zur Entwicklung freigeben.** Ich würde aber auch nicht alles neu entwerfen.
 
-Besonders kritisch sind drei Dinge:
+### Bewertungsgrundlage
 
-1. **Zeit im Bett wird mit Schlafdauer verwechselt.** Das ist bei einer App, deren wichtigstes Verkaufsargument Ehrlichkeit ist, ein schwerer Produktfehler.
-2. **„Gute Nacht“ ist mehrfach vorhanden.** Zwei Hauptknöpfe für dieselbe Handlung auf demselben Bildschirm sind keine bessere Bedienbarkeit.
-3. **Die Gestaltung ist auf einen hellen Präsentationsbildschirm optimiert, nicht auf ein dunkles Schlafzimmer.**
-
-### Kennzeichnung der Aussagen
-
-| Kennzeichen | Bedeutung |
+| Kennzeichnung | Bedeutung |
 |---|---|
-| **[S]** | Sicher aus den vorliegenden Abbildungen, dem Auftrag oder einer nachvollziehbaren Berechnung ableitbar |
-| **[G]** | Aus meinem Fachwissen bzw. Gedächtnis; keine aktuelle externe Überprüfung |
-| **[E]** | Fachliche Einschätzung, Gestaltungsvorschlag oder Prognose, nicht durch einen Nutzertest belegt |
+| **[S] Sicher** | Direkt aus den vorgelegten Bildern, dem Auftrag oder rechnerisch feststellbar. |
+| **[G] Gedächtnis** | Fachwissen und bekannte Gestaltungskonventionen, nicht aktuell extern nachgeschlagen. |
+| **[E] Einschätzung** | Mein fachliches Urteil, einschließlich sämtlicher Bewertungen und vermuteter Nutzungsprobleme. Keine Nutzertestergebnisse. |
 
-Alle Designbewertungen und Punktwerte sind **[E]**. Die abgebildeten Inhalte und deren rechnerische Widersprüche sind **[S]**.
+**[S] Drei Einschränkungen der Prüfung:**
 
-Die Marktführer-Nachzeichnung M ist meine Vergleichsgrundlage. Sie ist **kein verifizierter Screenshot der aktuellen Sleep-Cycle-Version**. Insbesondere wurden die Varianten farblich und typografisch weitgehend vereinheitlicht. Ich kann deshalb den Abstand zur gezeigten Nachzeichnung bewerten, nicht verbindlich zur tatsächlichen Konkurrenz-App.
+1. Die Marktführer-Nachzeichnung ist teilweise bereits in die Gestaltung von Nachtbuch übertragen. Dadurch lässt sich die tatsächliche visuelle Entfernung zum veröffentlichten Sleep Cycle nicht zuverlässig bestimmen. Ich bewerte streng gegenüber der **gezeigten Nachzeichnung**.
+2. Bildschirm 7 zeigt unterschiedliche App-Zustände. Eine aktive Nacht ist nicht dasselbe wie eine morgendliche Zusammenfassung. Das schränkt besonders die Vergleichbarkeit des Aufbaus ein.
+3. Bei Bildschirm 3 stimmen A und B hinsichtlich der schwebenden Menüleiste nicht durchgehend mit den anderen Bildern überein. Ich bewerte dort die tatsächlich abgebildete Menüleiste, nicht den Hintergrund.
+
+**[E] Die Sperrregeln behandle ich als echte Ausschlusskriterien.** Eine hohe Punktzahl kann einen Verstoß nicht ausgleichen.
 
 ---
 
-# 1. Einzelbewertung aller Bildschirme und Varianten
+# 1. Einzelbewertung der Bildschirme 1–7
 
-## Bewertungsverfahren
+### Bewertungsmaßstab
 
 | Kürzel | Kriterium | Gewicht |
 |---|---|---:|
@@ -41,851 +39,490 @@ Die Marktführer-Nachzeichnung M ist meine Vergleichsgrundlage. Sie ist **kein v
 | C | Ehrlichkeit und Vertrauen | 15 % |
 | D | Vertrauter Ablauf | 10 % |
 | E | Eigenständigkeit | 20 % |
-| F | Robustheit bei Übersetzung, großer Schrift und kleinen Geräten | 10 % |
+| F | Technische und sprachliche Robustheit | 10 % |
 
-**Berechnung:** `0,25 A + 0,20 B + 0,15 C + 0,10 D + 0,20 E + 0,10 F`
+Gewichtete Summe: `0,25 A + 0,20 B + 0,15 C + 0,10 D + 0,20 E + 0,10 F`.
 
-Eine hohe Punktzahl hebt keine Sperrregel auf.
+Die Abstände und KI-Muster sind bereits entsprechend Aufgabe 2 in den Tabellen enthalten. Die Kürzel werden anschließend erläutert.
 
-Die Tabellen enthalten bereits die Ergebnisse der Sperrprüfung aus Aufgabe 2. Die folgende Legende macht die KI-Muster nachvollziehbar:
-
-| Kürzel | Verbotenes Muster |
-|---|---|
-| K | Wiederholte gleichartige runde Karten mit Schatten bzw. entsprechender Abhebung |
-| Z | Zahlenkacheln als generisches Dashboard |
-| I | Symbole in farbigen Kreisen vor praktisch jeder Zeile |
-| G | Austauschbarer Begrüßungskopf |
-| R | Fortschrittsring als Hauptelement |
-| V | Lila-, Blau- oder Pastellverlauf |
-| U | Systematisch wiederholtes Titel-Untertitel-Muster |
-| S | Gleichförmiges Schablonenraster |
-
-Ich zähle **Musterarten, nicht deren einzelne Wiederholungen**. Ein gezeichneter Gesichtsausdruck als Bestandteil einer Bewertungsskala ist für mich nicht automatisch ein Emoji. Andernfalls würde die Sperrregel eine sinnvolle Eingabemethode pauschal ausschließen.
-
----
-
-## 1.1 Bildschirm 1 – Start „Nacht“
+## Bildschirm 1 – Start „Nacht“
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **A** | 4 | 3 | 3 | 4 | 4 | 2 | **3,45** | 4/6 | 5/6 | 1 V | **Ja** |
-| B | 5 | 4 | 2 | 5 | 2 | 3 | 3,55 | 3/6 | 3/6 | 1 K | Nein |
-| C | 4 | 3 | 3 | 4 | 3 | 2 | 3,25 | 4/6 | 5/6 | 1 R | Ja |
-| D | 4 | 3 | 1 | 3 | 3 | 3 | 2,95 | 4/6 | 5/6 | 2 G, R | Nein |
+| **A** | 5 | 4 | 4 | 4 | 4 | 3 | **4,15** | 4/6 | 5/6 | 1 · V | **Ja** |
+| B | 5 | 4 | 2 | 5 | 2 | 4 | 3,65 | 3/6 | 3/6 | 1 · K | Nein |
+| C | 4 | 3 | 3 | 4 | 3 | 2 | 3,25 | 4/6 | 5/6 | 2 · R, K | Nein |
+| D | 3 | 3 | 2 | 3 | 3 | 3 | 2,85 | 4/6 | 5/6 | 2 · R, H | Nein |
 
-### A – Der stärkste eigene Ansatz
+**[E] A gewinnt deutlich.** Es ist die einzige Startseite, deren Hauptelement die besondere Funktionsweise des Produkts erklärt: Der Ton beginnt leise und wird bis zur gewünschten Weckzeit lauter.
 
-Die asymmetrische Weckzeit, die Lautstärkerampe und die Wochentage ergeben erstmals ein erkennbares eigenes Bedieninstrument.
+- **A:** Die Lautstärkerampe ist wertvoller als jede dekorative Mondillustration. Allerdings ist das Wecker-Modul zu stark verschachtelt. Die Wochentage beanspruchen Platz für eine Aufgabe, die nicht täglich erforderlich ist.
+- **B:** Sehr schnell erfassbare Weckzeit, aber ein austauschbarer Wecker mit Statistikleiste. „7 h 42 geschlafen“ ist zudem sachlich nicht gedeckt.
+- **C:** Der Ring sieht nach Schlafmessung, Ladezustand oder Fortschritt aus. Welche Größe stellt er überhaupt dar? Das Hauptelement erzeugt Interpretationsarbeit.
+- **D:** Die Abendnotizen sind gut erreichbar. Aber ausgerechnet die Weckzeit wird zur Nebensache. Die Prognose der möglichen Schlafdauer widerspricht der bewussten Zurückhaltung des Produkts.
 
-**Gut:**
-
-- Die Uhrzeit ist dominant.
-- „Spätestens“ und „sanft ab“ erklären unterschiedliche Zeitpunkte.
-- Die letzte Nacht bekommt eine untergeordnete Rolle.
-- Die Lautstärkerampe erklärt das Produkt besser als ein dekoratives Mondbild.
-
-**Schlecht:**
-
-- Die Weckerkarte ist mit sechs verschiedenen Informationsebenen überladen.
-- Der Pastellverlauf ist austauschbar.
-- Die kleinen Wochentage werden bei großer Schrift problematisch.
-- „Sicherung aktiv“ wirkt wie eine technische Garantie.
-- Der Bildschirm verschenkt unterhalb des Hauptknopfs Platz, obwohl wichtige Informationen darüber zusammengedrängt sind.
-
-**[S]** Die Hauptaktion erscheint sowohl als großer Knopf als auch in der Menüleiste.
-
-### B – Beste unmittelbare Bedienbarkeit, aber zu wenig eigene Identität
-
-Die Weckzeit ist hervorragend erfassbar. Das Fenster lässt sich vermutlich schneller einstellen als bei A.
-
-Das Problem ist nicht die Bedienbarkeit, sondern die Beliebigkeit. Oben eine große Uhrzeit, darunter eine Einstellungen-Karte und eine Kennzahlen-Karte, unten ein Hauptknopf: Das könnte auch eine Timer-, Fokus- oder Gewohnheiten-App sein.
-
-**[S]** „7 h 42 geschlafen“ ist nicht belegt. Die App kennt zunächst nur 23:10 bis 06:52. Das sind 7 h 42 im Bett.
-
-### C – Interessant anzusehen, schlechter zu verstehen
-
-Der Ring konkurriert mit der Weckzeit.
-
-Ist er eine 24-Stunden-Uhr? Ein Schlafziel? Ein Fortschrittswert? Die Zahl 12 steht unten, die 18 links, die 6 rechts. Der Nutzer muss erst die grafische Grammatik entschlüsseln.
-
-Der Pfirsichabschnitt ist zu klein, um die eigentliche Besonderheit des sanften Weckens zu erklären.
-
-Der Ring ist eine gestalterische Behauptung, keine notwendige Information.
-
-### D – Falscher Schwerpunkt
-
-Die Abendnotizen sind direkt erreichbar. Das ist gut.
-
-Aber die dominante Botschaft „Noch 8 h 09 bis zum Wecker“ mit anschließender Schlafprognose würde ich streichen.
-
-**[S]** Aus 22:41 bis 06:50 lassen sich 8 h 09 verfügbare Zeit berechnen. Wie lange die Person tatsächlich schlafen wird, lässt sich daraus nicht bestimmen.
-
-**[E]** Gerade bei Menschen, die wegen Schlafproblemen ein Tagebuch führen, kann ein solcher Countdown zusätzlichen Leistungsdruck erzeugen. Ich würde diese Hypothese testen, nicht mit einer vermeintlichen Schlafprognose in Produktion gehen.
+**[S] Relevanter Produktfehler:** 23:10–06:52 sind 7 Stunden und 42 Minuten. Das ist zunächst ein Zeitintervall und keine gemessene Schlafdauer.
 
 ---
 
-## 1.2 Bildschirm 2 – Morgen-Eintrag
+## Bildschirm 2 – Morgen-Eintrag
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 4 | 3 | 3 | 3 | 2 | 2 | 2,95 | 2/6 | 5/6 | 2 G, K | Nein |
-| B | 3 | 3 | 3 | 3 | 3 | 3 | 3,00 | 3/6 | 5/6 | 1 G | Nein |
-| **C** | 4 | 3 | 3 | 3 | 3 | 2 | **3,15** | 4/6 | 5/6 | 1 K | **Ja** |
-| D | 2 | 5 | 3 | 2 | 3 | 4 | 3,15 | 3/6 | 5/6 | 1 K | Nein |
+| A | 4 | 3 | 3 | 4 | 2 | 2 | 3,05 | 3/6 | 5/6 | 2 · H, K | Nein |
+| B | 3 | 3 | 3 | 3 | 3 | 3 | 3,00 | 3/6 | 5/6 | 1 · H | Nein |
+| C | 4 | 3 | 3 | 4 | 3 | 2 | 3,25 | 3/6 | 5/6 | 1 · K | Nein |
+| **D** | 3 | 5 | 4 | 3 | 4 | 5 | **3,95** | 4/6 | 5/6 | 1 · K | **Ja** |
 
-### A – Zu viel Erfassung für einen verschlafenen Menschen
+**[E] D gewinnt wegen der Bedienbarkeit, nicht wegen des dreistufigen Ablaufs.** Diesen würde ich gerade nicht übernehmen.
 
-Der Bildschirm sieht auf den ersten Blick vollständig aus. Das ist nicht dasselbe wie benutzerfreundlich.
+- **A:** Die erste Frage ist sinnvoll, aber warum anschließend noch eine zweite Gesichterreihe zur Stimmung? Die Unterscheidung zwischen Schlafgefühl und Stimmung muss einen nachweisbaren Produktnutzen haben.
+- **B:** Gute Gliederung, aber die kleinen Auswahlflächen und „Fertig“ oben rechts sind morgens mit einer Hand ungünstig. Die Einschlafdauer ist unnötig ungenau beschriftet.
+- **C:** Wahrscheinlich der schnellste vollständige Eintrag. Dafür kleine Bedienelemente, doppelte Gefühlsabfrage und eine horizontale Leiste ohne überzeugende Bedeutung.
+- **D:** Große Auswahlflächen, eindeutige Sprache, wenig Ablenkung. Der Fehler ist „Schritt 1 von 3“: Aus einer Gewohnheit von wenigen Sekunden wird ein Formular.
 
-Er fragt unter anderem:
+**[E] Wichtigste Produktentscheidung:** Das morgendliche Gefühl ist die einzige verpflichtende Angabe. Nach einem Tipp muss ein brauchbarer Eintrag möglich sein. Alles Weitere ist freiwillig.
 
-- Wie hast du geschlafen?
-- Wie lange hast du zum Einschlafen gebraucht?
-- Wie oft warst du wach?
-- Wie war die Stimmung beim Aufwachen?
-- Was war gestern Abend?
-
-Die beiden Gesichtsskalen sind besonders problematisch. Viele Nutzer werden nicht verstehen, warum sie fast dieselbe Frage zweimal beantworten sollen.
-
-Außerdem fehlt eine klar erkennbare freie Notiz.
-
-### B – Gute Reduktion, schlechte Präzision
-
-Die dunkle Zusammenfassung oben ist gut gelungen. Die Auswahl „5 / 15 / 30+“ ist dagegen ungeeignet.
-
-Wer ungefähr 24 Minuten zum Einschlafen brauchte, hat hier keine vernünftige Antwortmöglichkeit.
-
-„Beim Aufstehen: frisch / müde“ ist eine weitere vereinfachte Erfassung eines bereits abgefragten Zustands.
-
-Der Speichern-Knopf oben rechts ist für die einhändige Bedienung nach dem Aufwachen ungünstig.
-
-### C – Beste Grundlage, noch keine gute Endfassung
-
-C hat die beste Aufgabenhierarchie:
-
-1. Gefühl.
-2. Zeiten.
-3. Einschlafdauer und Wachphasen.
-4. Abendinformationen.
-5. Speichern.
-
-Der Unterschied zur Konkurrenz ist durch den klaren Formularablauf, die nummerierte Skala und die Bearbeitungsinstrumente ausreichend sichtbar – allerdings knapp.
-
-Schwach sind die kleinen Auswahlfelder und die zweite Stimmungsskala.
-
-**[S]** Die durchgehende violette Linie unter den Zeiten hat keine erkennbare zusätzliche Bedeutung. Die App misst keinen durchgehenden Schlaf.
-
-### D – Gut für eine einzelne Frage, schlecht für den Gesamtprozess
-
-Die große vertikale Auswahl ist die beste Lösung für:
-
-- Große Schrift.
-- Eingeschränkte Feinmotorik.
-- Einhändige Bedienung.
-- Lange Übersetzungen.
-
-Aber ein dreistufiger Assistent ist bei einer täglich wiederkehrenden Handlung eine fragwürdige Entscheidung.
-
-Ein Onboarding darf mehrere Schritte haben. Ein Morgenprotokoll sollte nicht jeden Tag wie ein Onboarding funktionieren.
-
-**Meine Produktvorgabe [E]:** Eine Bewertung und Speichern müssen für einen vollständigen Basiseintrag reichen. Alles Weitere ist optional.
+Eine Notizmöglichkeit fehlt auf sämtlichen sichtbaren eigenen Morgen-Bildschirmen beziehungsweise ist dort nicht erkennbar.
 
 ---
 
-## 1.3 Bildschirm 3 – Menüleiste
-
-Hier bewerte ich ausschließlich die Navigation. Die unterschiedlichen Beispielinhalte in B und C zählen nicht als gestalterische Eigenständigkeit der Menüleiste.
+## Bildschirm 3 – Menüleiste
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 5 | 3 | 3 | 4 | 2 | 2 | 3,30 | 4/6 | 4/6 | 0 | Ja |
-| B | 5 | 3 | 3 | 4 | 2 | 2 | 3,30 | 4/6 | 4/6 | 0 | Ja |
-| **C** | 5 | 3 | 3 | 4 | 3 | 2 | **3,50** | 4/6 | 4/6 | 0 | **Ja** |
-| D | 4 | 4 | 5 | 5 | 2 | 4 | 3,85 | 3/6 | 2/6 | 0 | Nein |
+| A | 5 | 3 | 4 | 4 | 2 | 3 | 3,55 | 4/6 | 4/6 | 0 | Ja |
+| B | 5 | 3 | 4 | 4 | 2 | 2 | 3,45 | 4/6 | 4/6 | 0 | Ja |
+| **C** | 5 | 4 | 4 | 4 | 4 | 3 | **4,15** | 4/6 | 4/6 | 0 | **Ja** |
+| D | 3 | 5 | 5 | 5 | 2 | 5 | 3,90 | 3/6 | 2/6 | 0 | Nein |
 
-### A – Funktionell, aber bekanntes Muster
+**[E] C ist die beste Umsetzung des vorgegebenen Menüs.** Die eckigere mittlere Aktion ist klarer vom übrigen Navigationssystem getrennt.
 
-Ein herausstehender runder Mittelknopf ist eine verständliche Aktionsfläche. Er ist allerdings ein sehr verbreitetes App-Muster.
+- **A:** Funktional, aber der herausragende runde Aktionsknopf ist inzwischen sehr verbreitet.
+- **B:** Dasselbe Problem, zusätzlich ein schwebender weißer Behälter mit Schatten und weniger nutzbarer Breite.
+- **C:** Die aktive Registerkarte und die zentrale Aktion sind unterschiedlich gekennzeichnet. Das ist gut.
+- **D:** Die ruhigste und wahrscheinlich robusteste gewöhnliche Navigation. Sie hält jedoch die vorgegebene direkte Erreichbarkeit von „Gute Nacht“ nicht ein.
 
-Der Mond links bei „Nacht“ und erneut in der Mitte bei „Gute Nacht“ erschwert die Unterscheidung zwischen Ziel und Aktion.
+**[S] Die zentrale Schwäche aller gezeigten Kombinationen:** Auf mehreren Startseiten befinden sich zwei gleichzeitig sichtbare „Gute Nacht“-Knöpfe.
 
-### B – Die schwebende Leiste bringt keinen funktionellen Gewinn
+**[E] Das ist keine zusätzliche Benutzerfreundlichkeit, sondern eine ungeklärte Informationsarchitektur.**
 
-B verbraucht mehr Platz und betont eine bereits sehr auffällige Navigation zusätzlich durch Schatten und Rundung.
-
-Die Leiste soll nicht das wichtigste Gestaltungselement des gesamten Produkts sein.
-
-### C – Beste Umsetzung des vorgegebenen Menüs
-
-Der eckigere Mittelknopf unterscheidet sich besser von den anderen Reitern. Auch die obere Aktivmarkierung ist prinzipiell brauchbar.
-
-Allerdings bleibt das konzeptionelle Problem bestehen: Ein Reiter wechselt normalerweise den Bereich. „Gute Nacht“ startet dagegen einen Vorgang.
-
-**[G]** Nach den mir bekannten Apple-Gestaltungsprinzipien sind Tab Bars primär für die Navigation zwischen gleichrangigen Bereichen gedacht. Eine zentrale Aktion ist nicht allein deshalb verboten, aber sie muss eindeutig als Aktion und nicht als weiterer Bereich verstanden werden.
-
-Das ist eine Gestaltungsfrage, keine von mir behauptete App-Store-Ablehnungsregel.
-
-### D – Eigentlich die vernünftigste Produktentscheidung
-
-D hat die höchste funktionelle Punktzahl. Vier verständliche Ziele, keine Doppelung der Aktion, weniger Übersetzungsprobleme.
-
-Die Variante scheitert an den vorgegebenen Differenzierungsregeln.
-
-**Hier widerspreche ich dem Auftrag ausdrücklich:** Die Sperrregel ist für eine standardisierte iOS-Navigation weniger sinnvoll als für Startseite und Diagramme. Eine konventionelle Navigation ist nicht automatisch eine unerwünschte Kopie.
-
-Unter den gegebenen Regeln gewinnt C. Ohne diese Vorgabe würde ich D weiterentwickeln.
+Entweder ist „Gute Nacht“ eine globale Aktion, oder es ist der Hauptknopf der Nachtseite. Wenn man beides möchte, muss sich die globale Aktion auf der Nachtseite in die dortige Hauptaktion verwandeln.
 
 ---
 
-## 1.4 Bildschirm 4 – Tagebuch
+## Bildschirm 4 – Tagebuch
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **A** | 5 | 3 | 4 | 4 | 3 | 3 | **3,75** | 4/6 | 5/6 | 0 | **Ja** |
-| B | 4 | 3 | 4 | 4 | 3 | 3 | 3,50 | 4/6 | 5/6 | 0 | Ja |
-| C | 4 | 3 | 4 | 4 | 3 | 2 | 3,40 | 3/6 | 4/6 | 1 K | Nein |
-| D | 3 | 3 | 2 | 4 | 4 | 2 | 3,05 | 4/6 | 5/6 | 1 K | Ja |
+| A | 4 | 3 | 4 | 4 | 3 | 3 | 3,50 | 4/6 | 5/6 | 0 | Ja |
+| B | 4 | 3 | 3 | 4 | 3 | 3 | 3,35 | 4/6 | 5/6 | 0 | Ja |
+| **C** | 5 | 3 | 4 | 4 | 4 | 3 | **3,95** | 4/6 | 4/6 | 1 · K | **Ja** |
+| D | 3 | 2 | 3 | 4 | 3 | 2 | 2,80 | 3/6 | 3/6 | 1 · K | Nein |
 
-### A – Beste Informationsdichte
+**[E] C gewinnt, A folgt relativ knapp.** A liefert die bessere Tabellenstruktur, C die verständlichere inhaltliche Hierarchie.
 
-Das ist einer der wenigen Bildschirme, auf denen ich die Eigenentwicklung klar der Marktführer-Nachzeichnung vorziehe.
+- **A:** Das Datum bildet eine gut scanbare Spalte. Aber die kleinen Abendnotiz-Symbole und die Gesichter haben zu wenig Platz.
+- **B:** Die Punkteskala wirkt sachlicher als die Gesichter, ist in dieser Größe aber schlecht unterscheidbar. Die nötige Legende bestätigt das Problem.
+- **C:** Die ausdrücklich angegebene Bewertung „Gefühl 4/5“ ist stark. Die Wochenstruktur hilft bei der Orientierung. Die farbigen Seitenstreifen sollten eine eindeutig benannte Bedeutung haben.
+- **D:** Der horizontale Balken sieht wie eine Messung innerhalb einer längeren Nacht aus. Ohne feste Zeitachse bleibt unklar, ob Länge, Lage oder Farbe etwas aussagen.
 
-Man sieht mehrere Nächte gleichzeitig, kann eine problematische Nacht erkennen und findet den richtigen Tag über Datum und Wochentag.
+**[S] Die Beispieldaten sind nicht überall konsistent.** Die sieben in A sichtbaren Nächte vom 8. bis 14. Dezember ergeben rechnerisch durchschnittlich etwa **7 h 19 min**, nicht 7 h 26 min.
 
-Die Wochenabschnitte sind sinnvoll.
-
-Was fehlt:
-
-- Eine Bedeutung für die Zeitspanne.
-- Ein Hinweis auf fehlende Einträge.
-- Eine bessere Kennzeichnung von Notizen.
-
-Die winzigen Faktoren-Symbole sind als alleinige Informationsquelle ungeeignet.
-
-### B – Sachlich, aber zu klein
-
-Die fünf Punkte sind platzsparend und weniger verspielt als die Gesichter. Allerdings muss man sie zählen oder sehr genau hinsehen.
-
-Die Umschaltung Liste/Kalender ist nützlich, wenn tatsächlich zwei brauchbare Ansichten entwickelt werden.
-
-Sie ist keine notwendige Funktion für die erste Version.
-
-### C – Zu viel Dekoration bei zu wenig zusätzlicher Information
-
-Die farbigen linken Kanten sollen vermutlich den Zustand der Nacht kenntlich machen.
-
-Dafür werden gleichzeitig Farbe, Zahlen und die Reihenfolge der Einträge bemüht. Die Farbe ist in Graustufen kaum hilfreich.
-
-Außerdem sind rechts „7 h 42“ und „Gefühl 4/5“ zu dicht gesetzt.
-
-### D – Gute grafische Idee, momentan irreführend
-
-Die horizontalen Nachtstreifen könnten ein echtes Markenzeichen werden.
-
-Im vorliegenden Beispiel fehlt aber die gemeinsame Zeitachse. Warum beginnt die erste Nacht relativ weit links und die dritte weiter rechts? Was bedeutet die verbleibende graue Strecke?
-
-Ein grafischer Balken ohne erkennbare Skala sieht präziser aus, als er ist.
-
-**Empfehlung:** Nicht wegwerfen. Aus dieser Idee ein echtes, kalibriertes Tagebuchdiagramm entwickeln.
+Das ist für eine Entwurfsrunde reparierbar. Bei einer App, die Vertrauen in persönliche Aufzeichnungen verkaufen möchte, darf es im fertigen Produkt nicht vorkommen.
 
 ---
 
-## 1.5 Bildschirm 5 – Verlauf
+## Bildschirm 5 – Verlauf
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 4 | 2 | 2 | 5 | 2 | 2 | 2,80 | 2/6 | 2/6 | 1 K | Nein |
-| B | 4 | 3 | 2 | 5 | 2 | 3 | 3,10 | 2/6 | 2/6 | 1 K | Nein |
-| C | 3 | 2 | 2 | 4 | 3 | 2 | 2,65 | 3/6 | 4/6 | 2 K, S | Nein |
-| **D** | 3 | 3 | 2 | 3 | 4 | 3 | **3,05** | 4/6 | 5/6 | 0 | **Ja** |
+| A | 3 | 2 | 2 | 5 | 2 | 2 | 2,55 | 3/6 | 2/6 | 1 · K | Nein |
+| B | 4 | 3 | 2 | 5 | 2 | 3 | 3,10 | 3/6 | 2/6 | 1 · K | Nein |
+| C | 3 | 2 | 3 | 4 | 3 | 2 | 2,80 | 4/6 | 4/6 | 1 · K | Ja |
+| **D** | 3 | 3 | 2 | 3 | 5 | 4 | **3,35** | 4/6 | 5/6 | 0 | **Ja** |
 
-**Das ist insgesamt der schwächste Bildschirm der Serie.**
+**[E] D ist der beste eigenständige Entwurf und gleichzeitig noch keine brauchbare vollständige Verlaufseite.**
 
-### A – Inhaltlich interessant, methodisch nicht sauber
+- **A:** Fast dieselbe Informationsdramaturgie wie beim Marktführer: Zeitraum, Hauptdiagramm, Kennzahlen, Einflussfaktoren. Zusätzlich zu viele kleine Beschriftungen.
+- **B:** Die verständlichste konventionelle Statistikseite, aber auch die austauschbarste. Warum „Jahr“, wenn der Auftrag ausdrücklich 7 und 30 Tage nennt?
+- **C:** Die Darstellung von 30 Nächten ist nützlich. Die drei Kennzahlen und zwei Diagramme konkurrieren miteinander. Die 7-Stunden-Ziellinie behauptet ein allgemeingültiges Ziel, das die App nicht kennen muss.
+- **D:** Die Bett- und Aufstehzeiten sind eine ausgezeichnete inhaltliche Richtung. Besonders für wechselnde Arbeitszeiten ist das relevanter als ein weiterer Balken zur durchschnittlichen Nachtlänge.
 
-Die Gegenüberstellung von Abendfaktoren ist ein potenzieller Kaufgrund.
+### Hier liegt der größte fachliche Fehler aller Entwürfe
 
-Die Umsetzung macht jedoch vier Fehler:
+**[S] Die App misst keinen Schlaf.** Trotzdem sprechen mehrere Ansichten von „Schlafdauer“, „Schlafzeit“ oder „Ø Schlaf“.
 
-1. „Schlafdauer“ ist nicht notwendigerweise bekannt.
-2. Dezimalstunden wie 7,7 sind schlechter verständlich als 7 h 42.
-3. Die Vergleichsgruppen haben keine sichtbare Anzahl.
-4. Die Balken für den Vergleich haben keine verständliche gemeinsame Skala.
+**[S] Die vier Varianten zeigen außerdem mindestens teilweise Vergleiche ohne Gruppengrößen.** Ein Wert von 2,9 gegenüber 3,8 kann auf sehr wenigen Nächten beruhen.
 
-**[S]** Die gezeigten sieben Werte 6,9 / 7,7 / 7,2 / 6,6 / 7,8 / 7,4 / 7,7 ergeben etwa 7 h 20 im Mittel. Hier ist die Durchschnittsangabe plausibel.
+**[E] So würde ich es schreiben:**
 
-Die statistische Interpretation der Abendfaktoren bleibt trotzdem schwach.
+> **Kaffee am Abend**  
+> Mit Kaffee: 2,9 von 5 · 10 Nächte  
+> Ohne Kaffee: 3,8 von 5 · 15 Nächte  
+> 5 Nächte ohne Angabe wurden ausgelassen.  
+> Deine Einträge zeigen einen Zusammenhang, keine Ursache.
 
-### B – Sauberste Oberfläche, aber fast dieselbe Informationsarchitektur wie M
+Die Gruppengrößen hier sind ausdrücklich erfundene **Beispieldaten**, keine Studienergebnisse.
 
-- Zeitraum oben.
-- Großes Diagramm.
-- Kennzahlen darunter.
-- Faktorvergleich am Ende.
-
-Das ist sehr nah am Aufbau der Marktführer-Nachzeichnung. Der Wechsel von einer Linie zu Säulen reicht nicht für Eigenständigkeit.
-
-„Nach Kaffee“ würde ich durch „Mit Kaffee am Abend“ ersetzen. „Nach“ kann stärker nach einer Wirkung klingen.
-
-### C – Kleine Datenwand
-
-30 schmale Balken, drei Kennzahlen, eine weitere Punktdarstellung und ein Vergleich auf einem einzelnen Handybildschirm.
-
-Die Datenmenge vermittelt analytische Tiefe, erschwert aber die eigentliche Frage:
-
-> Was fällt bei meinen eigenen Nächten auf?
-
-Außerdem ist unklar, warum ein allgemeines Sieben-Stunden-Ziel angenommen wird. Gerade bei Schichtarbeit ist ein starres Soll häufig unpassend.
-
-### D – Die beste grafische Grundidee, aber fehlerhaft umgesetzt
-
-Zeitpunkte statt Schlafqualität darzustellen ist wesentlich passender für ein manuelles Schlaftagebuch.
-
-Die Gestaltung hat allerdings erhebliche Mängel:
-
-- Die Zeitachse ist optisch unterbrochen bzw. nicht proportional.
-- Es sind sieben Punktpaare dargestellt, obwohl unten 6/7 Einträge angegeben werden.
-- „Ø Schlaf“ ist nicht ausreichend belegt.
-- Die Tage fehlen unter den Punktpaaren.
-- Der Faktorvergleich, ein wichtiges Produktmerkmal, fehlt vollständig.
-
-D gewinnt nicht, weil es fertig wäre. D gewinnt, weil die grafische Idee am besten zum verfügbaren Datenmaterial passt.
+Wichtig: Eine nicht ausgewählte Kaffee-Notiz darf nicht automatisch als „kein Kaffee“ gewertet werden, wenn der Nutzer die Abendnotizen einfach übersprungen hat.
 
 ---
 
-## 1.6 Bildschirm 6 – Ich
+## Bildschirm 6 – Profil „Ich“
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **A** | 5 | 3 | 4 | 4 | 3 | 2 | **3,65** | 4/6 | 4/6 | 1 I | **Ja** |
-| B | 4 | 4 | 4 | 5 | 2 | 4 | 3,70 | 3/6 | 3/6 | 1 U | Nein |
-| C | 3 | 2 | 3 | 3 | 2 | 1 | 2,40 | 4/6 | 5/6 | 2 K, S | Nein |
-| D | 4 | 4 | 3 | 4 | 3 | 4 | 3,65 | 3/6 | 3/6 | 1 V | Nein |
+| A | 5 | 3 | 4 | 5 | 2 | 3 | 3,65 | 3/6 | 4/6 | 1 · I | Nein |
+| B | 4 | 3 | 4 | 5 | 2 | 4 | 3,50 | 3/6 | 3/6 | 1 · U | Nein |
+| C | 3 | 2 | 3 | 3 | 3 | 2 | 2,70 | 4/6 | 5/6 | 1 · K | Ja |
+| **D** | 5 | 4 | 4 | 4 | 3 | 4 | **4,05** | 4/6 | 4/6 | 1 · V | **Ja** |
 
-### A – Inhaltlich die beste Variante
+**[E] D gewinnt wegen der Priorisierung des Schlafprotokolls. A hat hingegen den besten Abobereich.**
 
-Positiv:
+- **A:** Preis, Verlängerung und Kündigung sind sichtbar. Das schafft Vertrauen. Die Einstellungen mit farbig hinterlegten Symbolen sind sehr gewöhnlich.
+- **B:** Sachlich und ordentlich. Als Einstellungsseite verwendbar, aber ohne eigenes Gesicht.
+- **C:** Sechs kleine Einstellungskacheln sind unnötig. Das ist kein Fahrzeugcockpit. Die Kacheln erschweren lange Übersetzungen und große Schrift.
+- **D:** Das Protokoll für den Arzttermin erhält die richtige Bedeutung. Die Serie von neun Nächten würde ich dagegen nicht zur Hauptbotschaft machen.
 
-- Das Arztprotokoll ist sichtbar.
-- Der Abo-Status ist erkennbar.
-- Der Preis ist sichtbar.
-- Die Verwaltung des Abos wird nicht versteckt.
-- Datenschutz wird als Produkteigenschaft behandelt.
+**[E] Gerade Menschen mit Schlafproblemen brauchen keine zusätzliche Erfolgskette, die beim Vergessen eines Eintrags abreißt.** „42 Nächte dokumentiert“ ist ausreichend.
 
-Das ist vertrauenswürdiger als ein Profilbildschirm, der hauptsächlich ein Verkaufsbanner enthält.
+**[G] Zum Abo:** Bei einem über Apple abgeschlossenen Abo würde ich die Verwaltung beziehungsweise Kündigung über die dafür vorgesehenen Apple-Oberflächen erreichbar machen. Ein eigener Knopf „Kündigen“ darf nicht den Eindruck erwecken, der Vertrag sei bereits durch diesen Tipp beendet.
 
-Problematisch sind die vielen kleinen Zeilen und die nebeneinanderstehenden Abo-Knöpfe.
-
-**[G]** Für ein über Apple abgeschlossenes Abonnement würde ich die native Abonnementverwaltung von Apple öffnen. Zwei getrennte Schaltflächen „Abo verwalten“ und „Kündigen“, die letztlich denselben Verwaltungsdialog öffnen, würde ich vermeiden.
-
-Ein klarer Eintrag „Abo verwalten oder kündigen“ reicht.
-
-Die dargestellten **35,99 € sind ein Beispielpreis, keine validierte Preisempfehlung**.
-
-### B – Die beste nüchterne Alternative
-
-Für eine produktionsnahe Einstellungsseite halte ich B für funktionell sehr gut.
-
-Der Aufbau ist bekannt, die Zeilen sind verständlich, die Gruppen sind logisch.
-
-Der Grund für die Sperre ist hauptsächlich der zu geringe optische Abstand zu gewöhnlichen Einstellungsbildschirmen und zur Vorlage.
-
-Auch hier gilt: Für Einstellungen ist Vertrautheit häufig wertvoller als ein originelles Layout.
-
-### C – Nicht bauen
-
-Sechs Weckereinstellungen als Kachelraster sind eine unnötige Belastung.
-
-Ein Nutzer sucht eine konkrete Einstellung, keine Übersicht über sechs Kennzahlen.
-
-Bei einer langen Übersetzung oder großer Schrift zerfällt das Raster zuerst.
-
-### D – Angenehm reduziert, falsche Priorität
-
-Die Nachtserie erhält den prominentesten Platz, obwohl dies eine App für Menschen mit Schlafproblemen ist.
-
-Ich würde keine soziale oder spielerische Verpflichtung daraus machen, jeden Tag Schlafdaten abzuliefern.
-
-Ein verpasster Tagebucheintrag ist kein Versagen.
+Die im Bild genannten **35,99 € pro Jahr** sind ein Entwurfspreis. Aus den Bildern lässt sich weder seine Zahlungsbereitschaft noch seine wirtschaftliche Eignung ableiten.
 
 ---
 
-## 1.7 Bildschirm 7 – Gesamtbild
-
-**Methodischer Hinweis [S]:** Die Abbildungen vergleichen hier nicht denselben Zustand. M und D zeigen eine aktive Nacht. A und C zeigen Übersichten. B zeigt die Vorbereitung auf den Abend.
-
-Das verfälscht insbesondere den Aufbauabstand. Ich bewerte die Abbildungen wie vorgelegt, behandle das Ergebnis aber nicht als gleichwertigen Vergleich einer aktiven Nachtansicht.
+## Bildschirm 7 – Gesamtbild
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 3 | 2 | 3 | 1 | 3 | 2 | 2,50 | 5/6 | 6/6 | 2 G, V | Nein |
-| **B** | 5 | 4 | 3 | 2 | 3 | 3 | **3,60** | 5/6 | 5/6 | 0 | **Ja** |
-| C | 3 | 2 | 2 | 2 | 2 | 2 | 2,25 | 5/6 | 5/6 | 2 K, S | Nein |
+| A | 2 | 2 | 3 | 1 | 3 | 2 | 2,25 | 5/6 | 6/6 | 3 · H, V, K | Nein |
+| **B** | 5 | 4 | 3 | 3 | 3 | 4 | **3,80** | 5/6 | 5/6 | 1 · K | **Ja** |
+| C | 3 | 2 | 2 | 2 | 3 | 2 | 2,45 | 5/6 | 5/6 | 1 · K | Ja |
 | D | 4 | 4 | 2 | 5 | 1 | 4 | 3,20 | 2/6 | 1/6 | 0 | Nein |
 
-### A – Zu viele Aufgaben gleichzeitig
+**[E] B ist die beste Grundlage für die eigentliche App. D ist der problematischste Entwurf der gesamten Prüfung.**
 
-Morgenbericht, Wochenverlauf, persönliche Erkenntnis, nächster Wecker, Abendaktion und Navigation stehen gleichzeitig zur Verfügung.
+- **A:** Eine Mischung aus Morgenansicht, Statistikübersicht und Abendvorbereitung. Die Seite weiß nicht, welche Aufgabe gerade ansteht.
+- **B:** Die große Weckzeit, die freiwilligen Abendnotizen und die freie Fläche funktionieren. Die Serie und der Wochendurchschnitt sind unnötige Ablenkung.
+- **C:** Zu viele gleichzeitig angebotene Informationen. Auf eine unruhige Nacht folgt ein Dashboard, kein ruhiger Abschluss.
+- **D:** Fast identische Bildkomposition wie die Marktführer-Nachzeichnung: dunkler Hintergrund, Datum, riesige aktuelle Uhrzeit, Weckinformation, Ladehinweis, breite Abbruchtaste unten.
 
-Das klingt nach einem guten Dashboard. Für die konkrete App ist es unnötig.
+**[S] Der große Abstand von A–C beim Aufbau ist teilweise ein Effekt des unterschiedlichen App-Zustands, keine echte gestalterische Leistung.**
 
-Der Nutzer muss nach dem Öffnen erst entscheiden, welcher Tageszustand für ihn relevant ist.
-
-### B – Beste Ruhe und stärkste Hierarchie
-
-B hat etwas, das den meisten anderen Varianten fehlt: echte freie Fläche.
-
-Die Weckzeit ist dominant. Die optionalen Abendnotizen sind vorhanden. Die Aktion ist eindeutig.
-
-„Serie: 9 Nächte“ würde ich ersatzlos streichen.
-
-Dann wäre dies eine gute Grundlage für den Abendzustand.
-
-### C – Dashboard statt Produkt
-
-Zu viele kleine Kennzahlen und Handlungsebenen.
-
-Außerdem ist „Eintrag offen“ irritierend, wenn gleichzeitig bereits Gefühl, Einschlafzeit und Wachphasen der letzten Nacht dargestellt werden.
-
-Dieser Bildschirm sieht wie eine vollständige Präsentationsfolie aus, nicht wie eine Oberfläche für einen müden Menschen.
-
-### D – Gute Funktion, zu nah an M
-
-Die aktive Nachtansicht ist fast identisch aufgebaut:
-
-- Vollflächiger dunkler Hintergrund.
-- Datum oben.
-- Sehr große aktuelle Uhrzeit.
-- Weckzeit darunter.
-- Hinweis zur Stromversorgung.
-- Große Aktion am unteren Rand.
-
-Die Änderungen an Text und Einzelheiten reichen nicht.
-
-Hinzu kommt ein Vertrauensproblem: „Sicherungs-Wecker ist gestellt“ klingt nach einer garantierten unabhängigen Weckfunktion.
-
-**Für die aktive Nachtansicht besteht keine der vorgelegten eigenen Varianten meine vollständige Freigabeprüfung.**
+**[E] Für eine aktive Nacht fehlt deshalb weiterhin ein zulässiger, überzeugender Entwurf.** D würde ich verwerfen, nicht lediglich umfärben.
 
 ---
 
-# 2. Sperrregeln
+# 2. Sperrregeln je Variante
 
-## 2.1 Zusammenfassung
+## 2.1 Anwendung der Kriterien
 
-| Bildschirm | A | B | C | D |
-|---|---|---|---|---|
-| 1 Start | **Bestanden** | Sichtbar | **Bestanden** | KI |
-| 2 Morgen-Eintrag | Sichtbar + KI | Sichtbar | **Bestanden** | Sichtbar |
-| 3 Menüleiste | **Bestanden** | **Bestanden** | **Bestanden** | Sichtbar + Aufbau |
-| 4 Tagebuch | **Bestanden** | **Bestanden** | Sichtbar | **Bestanden** |
-| 5 Verlauf | Sichtbar + Aufbau | Sichtbar + Aufbau | Sichtbar + KI | **Bestanden** |
-| 6 Ich | **Bestanden** | Sichtbar | KI | Sichtbar |
-| 7 Gesamtbild | KI | **Bestanden** | KI | Sichtbar + Aufbau |
-| **Bestanden** | **4/7** | **3/7** | **3/7** | **2/7** |
+**[E] Ich habe nicht jedes kleine gestalterische Detail als unabhängigen Abstandspunkt gewertet.**
 
-**12 von 28 Einzelentwürfen bestehen alle drei Sperren.**
-
-Keine Variante besteht als vollständiges App-System.
-
-## 2.2 Abstand sichtbar – mindestens 4/6
-
-Ich werte einen Unterschied nur dann, wenn er als Gestaltungselement erkennbar ist. Eine andere Uhrzeit ist keine neue Gestaltung. Ein anderer Text innerhalb einer identischen Liste ist nicht automatisch eine andere Wortwelt.
-
-Die sechs Kriterien:
-
-1. Farbwelt.
-2. Schrift.
-3. Formen.
-4. Symbole.
-5. Oberer Einstieg bzw. Startanordnung des jeweiligen Bildschirms.
-6. Wortwahl.
-
-Da die meisten Vergleichsbilder dieselben Farben und dieselbe Schriftfamilie verwenden, sind bei den Bildschirmen 1–6 zwei Punkte praktisch von Beginn an verloren.
-
-Die bestandenen Grenzfälle erreichen 4/6 überwiegend durch die Kombination aus Formen, Symbolen, Anordnung und Wortwahl.
-
-| Grenzfall | Warum ich den sichtbaren Abstand noch anerkenne |
+| Abstandskriterium | Wann ich einen Punkt vergebe |
 |---|---|
-| 1A | Lautstärkekeil, Sicherung und Bewertungszeichen, asymmetrischer Einstieg, Erklärung des Weckfensters |
-| 1C | Uhrkreis statt Walze, eigene Statusdarstellung, kreisförmiger Einstieg, andere Weckterminologie |
-| 2C | Bearbeitungsinstrumente, nummerierte Bewertungslinie, Formular statt Ergebnisbericht, Eingabefragen |
-| 3A–C | Hervorgehobene Mittelaktion, geänderte Symbolbesetzung, neue Gruppierung, andere Bereichsnamen |
-| 4A | Datumsregister, Bewertungszeichen, Wochenliste, Protokollsprache statt Qualitätsprozent |
-| 4B | Punkteskala, Kalenderumschaltung, Listenraster, subjektive Bewertung |
-| 4D | Nachtstreifen, Wochenregister, Dokumentaktion, Tagesprotokoll statt Aufnahme |
-| 5D | Zeitpunktpaare, eigene Legende, anderer Einstieg, Regelmäßigkeit statt Schlafqualität |
-| 6A | Dokumentstreifen, Datenschutz- und Abo-Symbole, andere Priorisierung, konkrete Verwaltungssprache |
+| Farbwelt | Das gesamte Bild hat eine andere Farbwirkung, nicht nur ein Knopf. |
+| Schrift | Erkennbar andere typografische Persönlichkeit. |
+| Formen | Die dominanten Flächen und Bedienelemente haben eine andere Formensprache. |
+| Symbole | Ein sichtbar anderes Symbolsystem oder eine andere dominante visuelle Codierung. |
+| Startanordnung | Ein anderer erster Blickfang und Einstieg in die Seite. |
+| Wortwahl | Erkennbar andere Begriffe und Ansprache, nicht nur ein umbenannter Reiter. |
+| Hauptelement | Die zentrale Darstellung unterscheidet sich grundsätzlich. |
+| Anordnung | Die wesentlichen Inhalte sind anders angeordnet. |
+| Diagrammart | Eine sachlich andere Darstellung statt bloßer Umfärbung. |
+| Hauptknöpfe | Andere Lage oder andere funktionale Form. |
+| Gruppierung/Menge | Andere Zusammensetzung der Informationseinheiten. |
+| Aufteilung | Erkennbar anderes übergeordnetes Seitenraster. |
 
-Diese Fälle sind **keine komfortablen Siege**. Eine leichte Rückkehr zur normalen Kartenoptik kann den Abstand wieder unterschreiten.
+Wo beide Seiten kein Diagramm besitzen, vergebe ich dafür keinen Unterschiedspunkt.
 
-## 2.3 Abstand Aufbau – mindestens 3/6
+### Verwendete KI-Muster-Kürzel
 
-Die wichtigste Beobachtung:
+| Kürzel | Muster |
+|---|---|
+| K | Wiederholte gleichartige Rundkarten mit weicher optischer Abhebung |
+| I | Farbig hinterlegte Kreissymbole vor praktisch jeder Einstellungszeile |
+| H | Begrüßung als generischer Hauptkopf, einschließlich entsprechender Abendvariante |
+| R | Fortschrittsring als Hauptelement |
+| V | Dekorativer Lila-, Blau- oder Pastellverlauf |
+| U | Durchgängig wiederholte Kombination aus Titel und kleinem grauem Untertitel |
 
-**Der Verlauf A/B ist strukturell näher am Marktführer als der Start A.**
+Bei den Gesichtern habe ich zugunsten der Entwürfe entschieden: Die gezeichneten, funktionalen Bewertungsgesichter behandle ich **nicht automatisch als Emoji**. Dekorative Emoji hätte ich gezählt.
 
-Beim Verlauf wurden vor allem die Inhalte der Bausteine ausgetauscht:
+Auch eine Siebenerreihe von Tagen, eine gewöhnliche Tabelle oder eine regelmäßige Navigation ist nicht automatisch ein verbotenes Muster. Gleichmäßige Abstände sind dort funktional notwendig.
 
-| Strukturelement | M | A/B |
-|---|---|---|
-| Zeitraum | Oben | Oben |
-| Hauptvisualisierung | Diagramm | Diagramm |
-| Kennzahlen | Unter dem Diagramm | Unter dem Diagramm |
-| Abendfaktoren | Unterer Abschnitt | Unterer Abschnitt |
-| Navigation | Unten | Unten |
+## 2.2 Ergebnis der Sperrprüfung
 
-Ein Balkendiagramm anstelle einer Liniengrafik ist eine Änderung der Diagrammart, aber noch keine eigenständige Informationsarchitektur.
+| Variante | Besteht bei Bildschirm | Ausgeschlossen bei Bildschirm | Bestandene Prüfungen |
+|---|---|---|---:|
+| A | 1, 3, 4 | 2, 5, 6, 7 | 3/7 |
+| B | 3, 4, 7 | 1, 2, 5, 6 | 3/7 |
+| C | 3, 4, 5, 6, 7 | 1, 2 | 5/7 |
+| D | 2, 5, 6 | 1, 3, 4, 7 | 3/7 |
 
-Dagegen verändert die Wochenliste im Tagebuch tatsächlich die Art, wie man die Aufgabe erledigt.
+**[E] C erfüllt die formalen Bedingungen am häufigsten. Das macht C noch nicht zur besten App.** Ein formal eigenständiges, aber dichtes und schwer lesbares Layout ist kein gutes Produkt.
 
-## 2.4 Kein KI-Look
+### Meine strengsten Ausschlüsse
 
-Die größten KI-Risiken sind nicht einzelne Symbole. Es ist die Kombination:
+| Entwurf | Ausschlussgrund |
+|---|---|
+| 7D | Zu nahe an der Marktführer-Nachzeichnung, insbesondere in der Seitenarchitektur. |
+| 5A | Das Statistik-Dashboard des Marktführers mit ausgetauschten Diagrammen. |
+| 5B | Hochgradig konventionell, zu wenig eigene Informationsarchitektur. |
+| 7A | Gleichzeitige Häufung auffälliger KI-Standardmuster. |
+| 1C | Der visuell dominante Ring ist funktional schlecht begründet. |
 
-- Immer derselbe rosa Hintergrund.
-- Immer dieselben weißen, abgerundeten Container.
-- Fast durchgehend gleichartige Abstände.
-- Ein sehr großer Titel oben links.
-- Viele kleine farbige Pillen.
-- Zahlen, die wie automatisch erzeugte Dashboard-Kennzahlen platziert werden.
-- Sehr wenig typografische Variation zwischen funktionell unterschiedlichen Bereichen.
+### Widerspruch gegen die Sperrregeln selbst
 
-**Ich würde eine zusätzliche Sperrregel für das gesamte System einführen [E]:**
+**[E] Für diese Prüfung sind die Regeln brauchbar. Als dauerhafte Designrichtlinie sind sie zu grob.**
 
-> Wenn sich Datum, Diagramm und Überschrift durch beliebige Inhalte einer Trinkwasser-, Fitness- oder Gewohnheiten-App ersetzen lassen, ohne dass das Layout verändert werden muss, fehlt produktspezifische Gestaltung.
+Eine Systemschrift kann sehr professionell sein. Eine runde Karte kann notwendig sein. Eine Einstellungsseite darf einer vertrauten iOS-Einstellungsseite ähneln, ohne dass dies ein Produktmangel ist.
 
-Nach diesem Test fallen insbesondere 5A, 5B, 6C und 7C auf.
+Eigenständigkeit sollte vor allem an den **produktspezifischen Hauptaufgaben** entstehen. Eine zwanghaft originelle Abokündigung oder Datumsauswahl wäre sogar schlechter.
 
-### Kritik an den Sperrregeln selbst
-
-Zwei Punkte des Auftrags halte ich für zu absolut:
-
-- **„Nur Systemschrift“ ist kein zuverlässiges KI-Erkennungsmerkmal.** Eine hervorragend gesetzte Systemschrift kann besser sein als eine schlecht gewählte Google Font.
-- **Eigenständigkeit jeder Menüleiste ist kein sinnvolles oberstes Produktziel.** Standardisierte Navigation und Einstellungen dürfen vertraut sein.
-
-Für diese Prüfung habe ich die Vorgaben trotzdem angewendet.
+Die Abstandsprüfung ist außerdem keine rechtliche Prüfung von Designschutz, Urheberrecht oder App-Store-Zulässigkeit.
 
 ---
 
 # 3. Platz 1 je Bildschirm und konkrete Verbesserungen
 
-| Bildschirm | Platz 1 | Punkte | Konkrete Verbesserungen |
-|---|---|---:|---|
-| **1 Start** | **A** | 3,45 | ① Lautstärkerampe ohne Verlauf neu zeichnen. ② Letzte Nacht verkleinern oder entfernen. ③ Nur eine „Gute Nacht“-Aktion. |
-| **2 Morgen** | **C** | 3,15 | ① Zweite Stimmungsskala entfernen. ② Gefühl mit verständlichen Wortankern beschriften. ③ Freie Notiz und unbekannte Werte ermöglichen. |
-| **3 Menü** | **C** | 3,50 | ① Mittelaktion als Handlung statt Reiter gestalten. ② Zwei verschiedene Symbole für Nacht und Start verwenden. ③ Beschriftungen bei großer Schrift adaptiv behandeln. |
-| **4 Tagebuch** | **A** | 3,75 | ① Zeitspanne als Bettzeit kennzeichnen. ② Notizen mit kurzem Text statt Symbolrätsel zeigen. ③ Fehlende Nächte sichtbar machen. |
-| **5 Verlauf** | **D** | 3,05 | ① Gemeinsame proportionale Zeitachse. ② Tatsächliche Beobachtungszahlen anzeigen. ③ Zweite Ansicht für Faktoren mit und ohne Eintrag. |
-| **6 Ich** | **A** | 3,65 | ① PDF als klaren Dokumentbereich gestalten. ② Einen einzigen Abo-Verwaltungszugang. ③ Datenschutztext sachlich und überprüfbar formulieren. |
-| **7 Gesamtbild** | **B** | 3,60 | ① Nachtserie entfernen. ② Abendnotizen mit knapper Zeitdefinition versehen. ③ Aktive Nacht als eigenen Zustand neu gestalten. |
+| Bildschirm | Platz 1 | Verbesserungen vor Entwicklung |
+|---|---|---|
+| **1 – Nacht** | **A** | ① Pastellverlauf durch eine dunkle ruhige Fläche ersetzen. ② Lautstärkerampe als prägnantes eigenes Zeichen ausarbeiten. ③ Wochentage in die Bearbeitung verschieben und doppelte Hauptaktion beseitigen. |
+| **2 – Morgen** | **D** | ① Drei Pflichtseiten abschaffen. ② Nach Wahl des Gefühls unmittelbar speichern lassen. ③ Einschlafdauer, Wachphasen und freie Notiz freiwillig ergänzen lassen. |
+| **3 – Menü** | **C** | ① Mittlere Aktion als rechteckige Buchlasche ausarbeiten. ② Auf der Nachtseite keine zweite identische Aktion anzeigen. ③ Bei großer Schrift alternative Menüanordnung vorsehen. |
+| **4 – Tagebuch** | **C** | ① Zeit und Gefühl größer setzen. ② Karten durch eine gemeinsame chronologische Liste mit Wochenabschnitten ersetzen. ③ Einheitliches Bezugsdatum und klare Bedeutung der Zeiten festlegen. |
+| **5 – Verlauf** | **D** | ① Bett- und Aufstehzeit auf einer echten, gemeinsamen Zeitachse verbinden. ② 7-/30-Tage-Auswahl ergänzen. ③ Abendnotiz-Vergleiche mit Gruppengrößen und fehlenden Angaben ergänzen. |
+| **6 – Ich** | **D** | ① PDF-Zugang behalten. ② Serie und Verlaufshintergrund entfernen. ③ Preis, Laufzeit und Verlängerung aus A übernehmen. |
+| **7 – Gesamtbild** | **B** | ① Serie und Wochendurchschnitt entfernen. ② Weckfenster sichtbar machen und Abendnotizen beibehalten. ③ Einen eigenen Zustand für die laufende Nacht entwerfen. |
 
-## Drei nicht verhandelbare Produktkorrekturen vor der Umsetzung
+## Drei produktübergreifende Entscheidungen
 
-### 1. Schlafdauer ist nicht Bettzeit
+### 1. Zeit im Bett statt Schlafdauer
 
-**[S]**
-
-| Angabe | Zulässige Interpretation |
+| Nicht verwenden | Besser |
 |---|---|
-| 23:10 bis 06:52 | 7 h 42 im Bett |
-| Einschlafdauer 15–30 Minuten | Weniger als 7 h 42 geschlafen, sofern die Angabe stimmt |
-| Eine Wachphase | Häufigkeit bekannt, Dauer unbekannt |
-| Gefühl 4/5 | Subjektive Selbsteinschätzung |
-| Keine Messung | Keine objektive Schlafqualität, keine Schlafphasen |
+| 7 h 42 geschlafen | 7 h 42 im Bett |
+| Schlafqualität 82 % | Dein Gefühl: 4 von 5 |
+| Schlafdauer gemessen | Eingetragene Bettzeit |
+| Kaffee verschlechtert deinen Schlaf | Dein Gefühl war an Abenden mit Kaffee niedriger |
+| Diese Woche gut geschlafen | Diese Woche: Gefühl Ø 3,8 von 5 |
 
-Wenn die Person keine Dauer ihrer Wachphasen angibt, ist eine genaue Schlafdauer auch nach Abzug der Einschlafdauer nicht ableitbar.
+### 2. Weckzuverlässigkeit ist wichtiger als die Gestaltung
 
-Ich würde konsequent „Zeit im Bett“, „Bettzeit“ oder „eingetragene Zeitspanne“ verwenden.
+**[G]** Ein gewöhnlicher iOS-Mitteilungshinweis ist nicht automatisch ein garantierter Wecker. Hintergrundausführung, Lautlosmodus, Fokus, Berechtigungen und das Verhalten beim Beenden der App müssen technisch unterschieden werden.
 
-### 2. Vergleiche müssen ihre Datenbasis zeigen
+Neuere iOS-Versionen bieten nach meinem Wissensstand auch spezielle Alarmfunktionen über AlarmKit. Die genaue Eignung für das gewünschte sanfte Lauterwerden sowie die Unterstützung älterer Systeme müssten anhand aktueller Apple-Dokumentation und auf echten Geräten überprüft werden.
 
-Nicht:
+**[E] Vor einer endgültigen Designfreigabe würde ich einen technischen Wecker-Prototyp verlangen.**
 
-> Kaffee: 2,9 statt 3,8
+Insbesondere die Aussagen „Sicherung aktiv“ und „Sicherungs-Wecker ist gestellt“ dürfen nur erscheinen, wenn der jeweils behauptete Zustand tatsächlich hergestellt wurde.
 
-Sondern beispielsweise:
+### 3. Große Schrift ist kein späterer Feinschliff
 
-> **Mit Kaffee nach 16 Uhr**  
-> 2,9 von 5 · 12 Nächte  
->  
-> **Ohne Kaffee nach 16 Uhr**  
-> 3,8 von 5 · 15 Nächte  
->  
-> 3 Nächte ohne Angabe. Zusammenhang, keine Ursache.
+**[G]** Für iPhone-Bedienelemente ist eine wirksame Berührungsfläche von ungefähr 44 × 44 Punkten eine etablierte Orientierung aus Apples Gestaltungsempfehlungen.
 
-Die Zahlen sind hier ausschließlich ein **illustratives Beispiel**, keine Studienwerte.
-
-Entscheidend: Eine nicht ausgefüllte Abendnotiz darf nicht automatisch als „kein Kaffee“ gewertet werden.
-
-### 3. Die Weckfunktion ist ein Freigabekriterium
-
-**[G]** Reguläre lokale iOS-Mitteilungen sind nicht mit einer garantiert klingelnden Weckerfunktion gleichzusetzen. Berechtigungen, Gerätezustand, Systemverhalten und die gewählte technische Umsetzung sind entscheidend.
-
-Aus meinem Gedächtnis gibt es mit **AlarmKit seit iOS 26** einen von Apple vorgesehenen Ansatz für Wecker und Timer. Ob sich damit die gewünschte Kombination aus sanft ansteigendem Ton, Weckfenster und unabhängiger Sicherung auf allen unterstützten Versionen realisieren lässt, müsste anhand der aktuellen Dokumentation und auf realen Geräten geprüft werden.
-
-Ich würde die technische Machbarkeit **vor** der endgültigen Gestaltung des Weckers abnehmen.
-
-Solange das nicht geschehen ist:
-
-- Kein „zuverlässig geweckt“.
-- Kein „Sicherung garantiert“.
-- Kein Status „aktiv“, wenn nur eine Einstellung ausgewählt, aber keine erfolgreiche Einrichtung bestätigt wurde.
-- Keine pauschale Behauptung, dass die App geschlossen oder offen sein müsse, ohne dass dies zur tatsächlich eingesetzten Technik passt.
-
-Das ist wichtiger als jede Farbentscheidung.
+**[E]** Die kleinen Wochentage, Plus-/Minus-Schalter, Einstellungskacheln und zweiteiligen Beschriftungen in den Bildern sind die ersten Kandidaten für Probleme. Ich würde die Entwürfe mindestens mit 320 und 375 Punkten Breite, vergrößerter Schrift und langen Übersetzungen prüfen.
 
 ---
 
 # 4. Graustufenprüfung
 
-Die Graustufenprüfung betrifft jeweils **M gegen A**.
+**[E] Bewertung jeweils nur für das gezeigte Paar M gegen A.**
 
 | Bildschirm | Urteil | Begründung |
 |---|---|---|
-| 1 Start | **Eine klar andere App** | Die Walze ist durch ein neuartiges Weckinstrument ersetzt. Die große linke Zeit und die Rampe verändern die Hierarchie. |
-| 2 Morgen-Eintrag | **Eine klar andere App** | Ergebnisbericht gegenüber Eingabeformular. Allerdings starke gemeinsame Formensprache. |
-| 3 Menüleiste | **Dieselbe App** | Die neue Mittelaktion fällt auf, die übrige Navigation wirkt wie eine alternative Version desselben Produkts. |
-| 4 Tagebuch | **Eine klar andere App** | Wochenregister und kompakte Nachtliste statt einzelner Kurvenkarten. |
-| 5 Verlauf | **Eine Kopie** | Gleiche visuelle Dramaturgie: Zeitraum, großes Diagramm, Kennzahlen, Faktoren. Der Diagrammwechsel reicht nicht. |
-| 6 Ich | **Dieselbe App** | Gleiche Grundsprache der Einstellungslisten, aber andere Prioritäten durch Dokument und Abo. |
-| 7 Gesamtbild | **Eine klar andere App** | Offensichtlich anderer Aufbau – allerdings werden unterschiedliche Betriebszustände verglichen. |
+| 1 – Nacht | **Eine klar andere App** | Links Walze und Einstellungszeilen, rechts Weckmodul mit Lautstärkekeil, Wochentagen und Rückblick. |
+| 2 – Morgen | **Eine klar andere App** | Links gemessene Auswertung, rechts Eingabeformular. Die Aufgabe ist fundamental unterschiedlich. |
+| 3 – Menü | **Dieselbe App** | Identische Grundfläche, Überschrift und Inhaltsbehandlung. Der mittlere Knopf wirkt wie eine Überarbeitung desselben Produkts. |
+| 4 – Tagebuch | **Eine klar andere App** | Kurvenkarten gegenüber einem chronologischen Journal. Das ist der stärkste strukturelle Unterschied. |
+| 5 – Verlauf | **Dieselbe App** | Zeitraum oben, großes Diagramm, Kennzahlengruppe, Faktoren unten. Gut als Neugestaltung derselben Statistikseite vorstellbar. |
+| 6 – Ich | **Dieselbe App** | Die typografische und tabellarische Sprache ist nahezu identisch. Die PDF-Funktion erweitert die Seite, verändert aber ihren Charakter kaum. |
+| 7 – Gesamtbild | **Eine klar andere App** | Dunkler Nachtzustand gegenüber heller Morgenübersicht. Wegen der verschiedenen Zustände ist das Ergebnis nur eingeschränkt aussagekräftig. |
 
-**Gesamt:** viermal klar anders, zweimal dieselbe App, einmal Kopie.
+### Ergebnis
 
-Das ist keine rechtliche Bewertung, sondern ein visuelles Ähnlichkeitsurteil.
+- **4 von 7:** klar andere App.
+- **3 von 7:** dieselbe App beziehungsweise plausible Überarbeitung.
+- **0 von 7:** eindeutige Kopie innerhalb der tatsächlich vorgelegten Graustufenpaare.
 
-### Was der Graustufentest wirklich zeigt
+**Aber:** Würde man bei Bildschirm 7 statt A die Variante D in Graustufen gegenüberstellen, wäre mein Urteil **„eine Kopie“**.
 
-Die stärkste Eigenständigkeit entsteht dort, wo das Produkt andere Daten hat und deshalb **anders aufgebaut** werden muss:
-
-- Keine gemessenen Phasen → keine künstlichen Schlafkurven.
-- Kein gemessener Qualitätswert → persönliche Bewertung.
-- Viele manuelle Einträge → lesbares Tagebuchregister.
-- Sanfter Wecker → verständliche Darstellung des Tonanstiegs.
-
-Das ist wesentlich belastbarer als eine neue Markenfarbe.
+Der wichtigste Erkenntnisgewinn dieser Prüfung ist, dass auf der Verlaufseite die Farbe derzeit zu viel Arbeit leisten muss. Entfernt man sie, bleibt nahezu die gleiche Seitenarchitektur übrig.
 
 ---
 
-# 5. Grundstile 1–5
+# 5. Bewertung der fünf Grundstile
 
-Bewertung des jeweils gezeigten Startbildschirms. Die Werte sind meine fachliche Einschätzung, nicht gemessene Nutzerpräferenzen.
+**[E] Punkte von 1 bis 5, hier als eigenständige Stilbewertung ohne die Gewichtung aus Aufgabe 1.**
 
-| Rang | Stil | Nachts | Morgens | Vertrauen | Eigenständigkeit | Kein KI-Look | Gesamt / 5 |
-|---:|---|---:|---:|---:|---:|---:|---:|
-| **1** | **5 – Mondlicht** | 5 | 4 | 4 | 4 | 4 | **4,2** |
-| **2** | **3 – Schwarz mit Leuchtfarbe** | 4 | 4 | 3 | 5 | 4 | **4,0** |
-| **3** | **2 – Klar wie ein Befund** | 2 | 5 | 5 | 2 | 3 | **3,4** |
-| **4** | **1 – Morgenröte** | 2 | 4 | 3 | 3 | 2 | **2,8** |
-| **5** | **4 – Lavendel-Pastell** | 2 | 3 | 3 | 2 | 1 | **2,2** |
+| Stil | Nachts | Morgens | Vertrauen | Eigenständigkeit | Kein KI-Look | Gesamt |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 – Morgenröte | 2 | 4 | 3 | 3 | 2 | 14/25 |
+| 2 – Klar wie ein Befund | 2 | 5 | 5 | 2 | 3 | 17/25 |
+| 3 – Schwarz mit Leuchtfarbe | 4 | 3 | 2 | 4 | 4 | 17/25 |
+| 4 – Lavendel-Pastell | 2 | 3 | 2 | 2 | 1 | 10/25 |
+| **5 – Mondlicht** | **5** | **4** | **4** | **4** | **4** | **21/25** |
 
-Hier sind die fünf Kriterien gleich gewichtet, weil im Auftrag für die Stilprüfung keine gesonderten Gewichte angegeben sind.
+## Platz 1: Stil 5 – Mondlicht
 
-## Stil 5 – Mondlicht
+Der erwachsenste und für den Einsatz im Bett geeignetste Entwurf.
 
-**Meine Wahl unter den vorhandenen Stilen.**
+**Stärken:**
 
-Der Stil wirkt am ehesten wie ein bewusst gestaltetes, eigenständiges Produkt für Erwachsene.
+- Dunkle Grundfläche mit warmer Akzentfarbe.
+- Die Weckzeit wirkt ruhig statt technisch aggressiv.
+- Die Serifenschrift gibt der App einen buchartigen Charakter.
+- Das Gold vermittelt eher Abendruhe als Fitnessoptimierung.
 
-Stärken:
+**Schwächen:**
 
-- Ruhige, dunkle Grundfläche.
-- Gut erkennbare große Uhrzeit.
-- Deutlich eigene typografische Stimmung.
-- Weniger Wellness-Klischee als bei Stil 1 und 4.
-- Gold ist als Weckakzent verständlich.
+- Nachtblau ist im Schlaf-App-Markt keineswegs eigenständig.
+- Die kleinen sekundären Beschriftungen sind teilweise zu schwach.
+- Die Serifenschrift würde ich auf Titel und große Zahlen beschränken.
+- Der sehr helle Hauptknopf ist für eine abgedunkelte Umgebung unnötig dominant.
 
-Schwächen:
+**[E] Mein Vorschlag:** Die typografische Haltung von Stil 5 behalten, aber das marktübliche Nachtblau durch ein warmes Graphit mit Auberginenanteil ersetzen.
 
-- Dunkles Nachtblau ist in Schlaf-Apps verbreitet.
-- Die Serifenschrift sollte nicht für kleine Bedientexte eingesetzt werden.
-- Der weiße Hauptknopf ist nachts wahrscheinlich unnötig dominant.
-- Die kleinen goldenen Wochentagskreise wirken dekorativer als funktional.
+## Platz 2: Stil 2 – Klar wie ein Befund
 
-**Weiterentwicklung:** Etwas weniger Blau, mehr warme dunkle Tinte. Die Serifenschrift auf Uhrzeit und redaktionelle Überschriften beschränken.
+Die beste Grundlage für Tagesansicht, PDF und sachliche Auswertungen.
 
-## Stil 3 – Schwarz mit Leuchtfarbe
+Allerdings macht die Gestaltung aus einem persönlichen Tagebuch beinahe eine Praxissoftware. Als alleiniger Markenstil zu kühl, als funktionale Gegenwelt zum Nachtmodus ausgezeichnet.
 
-Der eigenständigste der fünf Stile.
+## Platz 3: Stil 3 – Schwarz mit Leuchtfarbe
 
-Allerdings besteht die Gefahr, dass er nach:
+Eigenständig, aber das falsche emotionale Versprechen. Schwarz und Neonpink wirken eher wie ein Trainingsprogramm oder Musikwerkzeug.
 
-- Musik-App,
-- Sport-Tracker,
-- Nachtclub,
-- Gaming-Uhr
+Ein sanfter Wecker für Menschen mit unruhigem Schlaf sollte nicht wie eine Herausforderung aussehen.
 
-aussieht.
+## Platz 4: Stil 1 – Morgenröte
 
-Pink signalisiert Aufmerksamkeit. Gerade diese App sollte abends nicht permanent Aufmerksamkeit verlangen.
+Gefällig, freundlich und für Präsentationsbilder attraktiv. Im eigentlichen Anwendungsfall schlechter als im Entwurfsvergleich.
 
-Ich würde den Stil als Experiment behalten, aber die Sättigung deutlich reduzieren.
+**[E] Die Kombination aus rosa Grund, lila Schaltfläche, Pastellverlauf und rundlichen weißen Karten hat einen besonders hohen Wiedererkennungswert als generischer App-Entwurf – nicht als Nachtbuch.**
 
-## Stil 2 – Klar wie ein Befund
+## Platz 5: Stil 4 – Lavendel-Pastell
 
-Für einen Arztbericht und eine Tagesansicht hervorragend geeignet.
+Der generischste Entwurf. Die runde Schrift, weichen Farben und großen Radien schwächen die Ernsthaftigkeit des Produkts.
 
-Für einen Wecker im dunklen Schlafzimmer in der gezeigten Fassung ungeeignet.
-
-Außerdem würde ich vorsichtig sein, durch medizinisches Blau und klinische Gestaltung eine diagnostische Präzision zu suggerieren, die das Produkt ausdrücklich nicht besitzt.
-
-## Stil 1 – Morgenröte
-
-Freundlich, vermarktbar und ordentlich.
-
-Aber das ist keine ausreichende Begründung für die Wahl als Hauptstil.
-
-Die Kombination aus Flieder, Pfirsich, Pastellverlauf, weißen Karten und sehr großen Rundungen ist stark mit heutigen Wellness- und generierten App-Oberflächen verbunden.
-
-Der Stil sieht gut aus, solange man viele schöne Screenshots nebeneinander präsentiert. Der tatsächliche nächtliche Einsatz ist eine andere Anforderung.
-
-### Kontrastprüfung der angegebenen Farben
-
-**[S]** Rechnerische Näherungen nach der üblichen relativen WCAG-Leuchtdichteformel:
-
-| Kombination | Kontrast ungefähr | Bewertung |
-|---|---:|---|
-| `#2B2541` auf `#FAF2F6` | 13,2:1 | Sehr gut |
-| Weiß auf `#7A5AE0` | 4,8:1 | Für normalen Text grundsätzlich brauchbar |
-| `#7A5AE0` auf `#FAF2F6` | 4,4:1 | Für kleinen Text kritisch |
-| Weiß auf `#FFA98A` | 1,9:1 | Ungeeignet |
-| `#2B2541` auf `#FFA98A` | ca. 7,5:1 | Gut |
-
-**[G]** Als fachliche Orientierung gelten 4,5:1 für normalen Text und 3:1 für großen Text bei WCAG AA. Das ist keine Aussage, dass eine bestimmte App-Store-Regel unmittelbar diese Zahlen fordert.
-
-Eine wichtige Unterscheidung: Ein heller Bildschirm mit großem rechnerischem Kontrast kann nachts trotzdem unangenehm sein.
-
-## Stil 4 – Lavendel-Pastell
-
-**Der generischste Stil.**
-
-Quicksand, sehr große Rundungen, weiche Lavendelflächen und pastellige Verläufe vermitteln ein Lifestyle-Produkt.
-
-Für eine persönliche Schlafdokumentation mit Arztprotokoll wirkt die Oberfläche zu verspielt.
-
-Ich würde Stil 4 vollständig verwerfen.
+Für eine App, die ebenfalls auf einen Arzttermin vorbereiten soll, wäre mir diese Richtung zu verspielt.
 
 ---
 
 # 6. Gesamturteil
 
-## Vibe-coded oder Design-Agentur?
+## Wirkt Nachtbuch vibe-coded oder wie von einer Design-Agentur gestaltet?
 
-**[E] Im jetzigen Zustand eher hochwertig vibe-coded als konsequent von einer guten spezialisierten Design-Agentur entwickelt.**
+**[E] In der vorliegenden Form eher wie ein überdurchschnittlich guter KI-gestützter Produktprototyp als wie eine fertig entwickelte Agenturgestaltung.**
 
-Nicht billig. Nicht unbrauchbar. Aber noch nicht eigenständig und funktionell durchgearbeitet genug.
+Das ist kein Urteil darüber, mit welchem Werkzeug die Entwürfe tatsächlich hergestellt wurden.
 
 | Merkmal | Eindruck |
 |---|---|
-| Einheitliche Farbwahl | Professionell vorbereitet |
-| Grundlegende visuelle Hierarchie | Ordentlich |
-| Typografische Feinabstimmung | Mittelmäßig |
-| Anpassung an den echten Einsatz | Unzureichend |
-| Eigenständige Produktinstrumente | Vereinzelt vorhanden |
-| Aussagekraft der Diagramme | Unzureichend |
-| Ehrlichkeit der Beschriftungen | Noch widersprüchlich |
-| Umgang mit fehlenden Angaben | Nicht ausgearbeitet |
-| Robustheit bei großer Schrift | Nicht nachgewiesen |
-| Wiedererkennbarkeit ohne Farbe | Uneinheitlich |
+| Farbpalette | Harmonisch, aber stark trendgebunden |
+| Typografie | Ordentlich, noch nicht charakteristisch |
+| Informationshierarchie | Auf einzelnen Seiten gut, über die App hinweg uneinheitlich |
+| Komponenten | Zu viele Rundkarten und kleine Kapseln |
+| Diagramme | Teilweise dekorativ statt sachlich notwendig |
+| Produktwahrheit | Problematische Verwechslung von Bettzeit und Schlafdauer |
+| Navigation | Gleiche Aktion mehrfach angeboten |
+| Eigenständige Markenidee | Ansätze vorhanden, nicht durchgehend umgesetzt |
+| Relevanz für die Zielgruppe | Hoch, aber die Gestaltung berücksichtigt das Altersspektrum noch nicht ausreichend |
 
-Die größte Schwäche ist nicht, dass die App nach KI aussehen könnte.
+Eine gute Agentur würde wahrscheinlich weniger Bauteile entwerfen und diese konsequenter einsetzen. Kompetente Produktgestaltung zeigt sich hier nicht durch mehr visuelle Veredelung, sondern durch die Entscheidung, was überhaupt auf den Bildschirm gehört.
 
-**Die größte Schwäche ist, dass einige Bildschirmteile so aussehen, als seien zuerst hübsche Bausteine gewählt und danach Daten gesucht worden, die hineinpassen.**
+## Die zwei stärksten eigenen Markenzeichen auf der Startseite
 
-Eine gute Produktgestaltung würde umgekehrt vorgehen:
+### 1. Die Lautstärkerampe
 
-1. Welche Daten kennt die App wirklich?
-2. Was muss die Person jetzt entscheiden?
-3. Was darf sie weglassen?
-4. Welche Darstellung beantwortet ihre Frage?
-5. Welche unverwechselbare Form ergibt sich daraus?
+**Vorhanden, aber noch nicht ausreichend ausgearbeitet.**
 
-## Die zwei stärksten eigenen Markenzeichen der Startseite
+Die Rampe erklärt ohne lange Texte, was der Wecker tut. Sie könnte zu einem wiederkehrenden Erkennungszeichen werden:
 
-### 1. Die Lautstärkerampe – vorhanden, aber noch nicht ausgereift
+- als Darstellung des Weckfensters;
+- als sichtbarer Bestandteil der Weckereinstellung;
+- als Form des App-Symbols;
+- als kleine typografische Trennmarke in der App.
 
-Das ist die stärkste Idee der gesamten Startserie.
+Ich würde sie nicht als beliebigen Farbverlauf darstellen, sondern als unverwechselbare Folge ansteigender, leicht geneigter Striche.
 
-Ein gewöhnlicher Wecker zeigt eine Uhrzeit. Nachtbuch könnte den Übergang zwischen zwei Zeitpunkten sichtbar machen:
+### 2. Die Verbindung von Nachtbeginn und persönlichem Morgenbericht
 
-- Beginn des Tons.
-- Ende der Steigerung.
+**Produktseitig vorhanden, visuell noch nicht eigenständig genug.**
 
-Die Rampe sollte dabei wie ein echtes Instrument aussehen, nicht wie ein lila Fortschrittsbalken.
+Die meisten Entwürfe behandeln den letzten Morgen wie eine Statistikkarte. Stattdessen sollte er wie eine kurze persönliche Tagebuchzeile erscheinen:
 
-Ich würde mit unterschiedlich hohen, fein gesetzten senkrechten Strichen arbeiten. Dadurch entsteht eine eigene visuelle Sprache, die sich auch in Weckereinstellungen und im Onboarding wiederverwenden lässt.
+> **Letzte Nacht**  
+> 23:10 — 06:52 · Gefühl 4 von 5  
+> „Einmal wach, danach schnell wieder eingeschlafen.“
 
-### 2. Das Nachtregister – auf der Startseite fehlt es noch
+Das ist der Unterschied zwischen einem Messgerät und einem Tagebuch.
 
-Die letzte Nacht ist derzeit nur eine gewöhnliche Zusammenfassungskarte mit Gesicht und Dauer.
+**Der schwebende Mondknopf ist für mich kein Markenzeichen.** Er ist ein verbreitetes Bedienmuster.
 
-Daraus könnte eine unverwechselbare Tagebuchzeile werden:
+## Abschließende Entwicklungsentscheidung
 
-> **14 → 15 DEZ**  
-> 23:10 ━━━━━━━━━ 06:52  
-> Im Bett 7 h 42 · Gefühl 4/5
-
-Ein solches Register verbindet den Wecker mit dem Tagebuch und lässt sich über Startseite, Verlauf und PDF hinweg wiedererkennen.
-
-**Derzeit hat die Startseite ein brauchbares potenzielles Markenzeichen, nicht zwei fertige.**
-
----
-
-# 7. EIGENE ENTWÜRFE – Astra
-
-## 7.1 Eigenständiger Grundstil: „Nachtdruck“
-
-Die Gestaltung orientiert sich nicht an einer Wellness-App, sondern an einem sorgfältig gesetzten persönlichen Nachtlogbuch.
-
-Das visuelle Leitmotiv ist der **Buchfalz**: eine schmale, versetzte Linienstruktur, an der Zeiten, Einträge und Markierungen ausgerichtet werden.
-
-Das zweite Leitmotiv ist die **Weckpartitur**: einzeln gezeichnete, ansteigende Tonmarken statt eines Farbverlaufs.
-
-### Gestaltungssystem
-
-| Eigenschaft | Festlegung |
+| Entscheidung | Empfehlung |
 |---|---|
-| Name | **Nachtdruck** |
-| `--grund` | `#211D27` – warme, dunkle Druckfarbe |
-| `--karte` | `#312A36` – etwas hellere Funktionsfläche |
-| `--text` | `#F5E9D5` – warmes Papierweiß |
-| `--gedaempft` | `#C6B9C5` – gut lesbare Sekundärschrift |
-| `--akzent` | `#FFB476` – warmes Wecklicht |
-| `--akzent2` | `#8FDED1` – persönliche Einträge und Auswahl |
-| `--nacht` | `#16131B` – tiefste Fläche und Schrift auf Akzent |
-| Leseschrift | Source Sans 3, Google Fonts |
-| Auszeichnungsschrift | Literata, Google Fonts |
-| Ecken | 0–5 px für Instrumente, maximal 8 px für Hauptaktionen |
-| Symbole | Offene Monolinien, 1,5–2 px, keine farbigen Symbolkreise |
-| Raster | Versetzte Buchachsen, unterschiedliche Zeilenhöhen, große und kleine Ruheflächen |
-| Diagramme | Zeitfenster, Schichtregister, persönliche Bewertungsspuren |
-| Animation | Für diese Entwürfe keine |
-
-**Warum dieser Stil?** Eine warme, dunkle Buchgestaltung vermittelt persönliche Dokumentation statt medizinischer Messung und macht den sanften Tonanstieg zu einem unmittelbar erkennbaren eigenen Bedieninstrument.
-
-### Hinweise zu den HTML-Entwürfen
-
-- Acht eigenständige HTML-Dateien.
-- Jeweils 390 × 844 CSS-Pixel im Entwurfsformat.
-- Keine externen Bilder, Bibliotheken oder Skripte.
-- Kein JavaScript; absichtlich statische Ansichten.
-- Farben und Schriftfamilien ausschließlich über CSS-Variablen.
-- Die sieben vorgegebenen Farbvariablen werden um `--schrift` und `--buch` für die Schriftfamilien ergänzt.
-- Die Google-Fonts-Schriften werden lokal angesprochen. Sind sie nicht installiert, greifen die angegebenen Ersatzschriften. Damit funktionieren die Dateien auch ohne Netzverbindung. Für eine exakt identische Offline-Darstellung müssten die lizenzierten Fontdateien später eingebettet werden.
-- Die HTML-Entwürfe simulieren App-Inhalte, nicht die iOS-Systemstatusleiste.
-- Alle Beispielwerte sind künstliche Beispieldaten, aber untereinander rechnerisch abgestimmt.
-- Die Kauf- und Weckerfunktion wird nicht technisch simuliert.
-- Die Entwürfe sind statisch konzipiert, nicht im Browser oder auf einem realen Gerät visuell abgenommen.
+| Produktidee | Weiterverfolgen |
+| Aktuelle Grundgestaltung | Überarbeiten |
+| Startarchitektur | A mit Elementen aus 7B |
+| Morgenablauf | D ohne Pflichtassistent |
+| Tagebuch | C mit dem Listenraster aus A |
+| Verlauf | D als Ausgangspunkt |
+| Profil | D mit dem Abobereich aus A |
+| Grundstil | Weiterentwicklung von 5 |
+| Aktive Nacht | Neu entwerfen |
+| Technische Weckfunktion | Vor endgültiger Gestaltung validieren |
 
 ---
 
-## 7.2 Bildschirm 1 – Start
+# 7. Eigene Entwürfe von Astra
 
-### Astra-1-1
+## Eigener Grundstil: „Nachtfalz“
 
-**Konzept: Die Weckpartitur.**
+**[E] Gestalterische Idee:** Kein digitales Schlaflabor und keine pastellfarbene Wellnesswelt, sondern ein hochwertiges persönliches Notizbuch mit einer eigens entwickelten Zeichensprache für Zeit.
 
-Die Endzeit ist der Anker. Darunter liegt die grafische Übersetzung der Tonsteigerung. Abendnotizen werden bewusst nicht als Ansammlung von sechs Pillen dargestellt. Die Hauptaktion ist einmalig und in die Navigation integriert.
+| Element | Festlegung |
+|---|---|
+| Grund `--grund` | `#1D1922` – warmes Graphit |
+| Fläche `--karte` | `#302A36` – gedämpfte Aubergine |
+| Text `--text` | `#F6EBDD` – warmes Papierweiß |
+| Sekundärtext `--gedaempft` | `#CBBCC8` – helles Rauchgrau |
+| Akzent `--akzent` | `#FFAE87` – Aprikose |
+| Zweitakzent `--akzent2` | `#9DDBCF` – helle Patina |
+| Nachttiefe `--nacht` | `#110F16` – dunkle Tinte |
+| Überschriften | Literata, Google Fonts |
+| Bedienung und Zahlen | Source Sans 3, Google Fonts |
+| Ecken | 3 px regulär, 16–22 px ausschließlich an einzelnen äußeren Buchecken |
+| Symbolstil | Offene Linien, kleine Kerben, Buchlaschen, keine gefüllten Symbolkreise |
+| Diagrammsprache | Zeitspangen, Lautstärkekämme, einzelne Nachtstriche |
+| Begründung | Ein persönliches Buch vermittelt Ruhe und Glaubwürdigkeit, während die eigenständigen Zeitzeichen den funktionalen Unterschied zu messenden Schlaf-Apps sichtbar machen. |
+
+### Gestaltungsprinzipien der acht Entwürfe
+
+- Keine dekorativen Verläufe, Schatten, Emoji oder Fortschrittsringe.
+- Kein Dashboard aus austauschbaren Kennzahlenkacheln.
+- Eine asymmetrische Buchkante beziehungsweise eine einzelne Buchlasche als wiederkehrendes Motiv.
+- Angaben zu Zeit im Bett, nicht zu gemessenem Schlaf.
+- Eine Hauptaktion pro Bildschirm.
+- Eine gemeinsame, konsistente Beispieldatenbasis.
+- Das Datum einer dokumentierten Nacht bezeichnet hier jeweils den Morgen.
+
+**Technischer Hinweis:** Alle acht Dateien sind eigenständige statische HTML-Dokumente mit einer 390 × 844 großen Entwurfsfläche. Sie benötigen keine Bilder, keine Skripte und keine Netzwerkverbindung. Die sieben Farbvariablen sind durchgehend identisch; zusätzlich sind die beiden Schriftfamilien ausschließlich über `--schrift` und `--buch` definiert. Die Google-Fonts-Schriften werden lokal verwendet, sofern installiert, andernfalls greifen die angegebenen Ersatzschriften. Für die Produktion würde ich die Schriftdateien lokal mit der App ausliefern.
+
+Die dargestellten Knöpfe zeigen Entwurfszustände, keine aktive Wecker- oder Speicherfunktion. Alle personenbezogenen Inhalte und Zahlen sind Gestaltungsbeispiele.
+
+---
+
+## Astra-1-1
+
+**Start – „Der Lautstärkekamm“**
+
+Mein bevorzugter Startentwurf. Das Weckfenster wird zum eigenen visuellen Objekt. Die Abendnotizen liegen direkt im Daumenbereich. Die Hauptaktion ist in die Fußleiste integriert, sodass sie nicht doppelt vorkommt.
 
 ```html
 <!doctype html>
@@ -893,141 +530,139 @@ Die Endzeit ist der Anker. Darunter liegt die grafische Übersetzung der Tonstei
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nachtbuch – Die Weckpartitur</title>
+<title>Nachtbuch – Lautstärkekamm</title>
 <style>
 :root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--nacht);color:var(--text);
- font:17px/1.35 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- background:var(--grund);display:flex;flex-direction:column}
-button{font:inherit;color:inherit;background:none;border:0;
- padding:0;text-align:left}
-header{display:flex;justify-content:space-between;
- align-items:center;padding:38px 23px 0}
-.brand{font:24px var(--buch)}
-.date{font-size:15px;color:var(--gedaempft)}
-section{margin:0 23px}
-.clock{margin-top:47px;border-left:2px solid var(--akzent);
- padding-left:15px}
-.label{font-size:13px;letter-spacing:1.65px;
- text-transform:uppercase;color:var(--akzent);font-weight:700}
-.time{font:76px/1.18 var(--buch);letter-spacing:-4px;
- font-variant-numeric:tabular-nums;display:block}
-.change{font-size:16px;color:var(--akzent2);
- border-bottom:1px solid var(--akzent2);padding-bottom:2px}
-.score{margin-top:28px}
-.ends{display:flex;justify-content:space-between;
- align-items:end}
-.ends b{display:block;font-size:23px;font-weight:600}
-.ends span{font-size:15px;color:var(--gedaempft)}
-.ends div:last-child{text-align:right}
-svg{display:block;width:100%;height:85px;margin:7px 0;
- color:var(--akzent)}
-.caption{font-size:16px;color:var(--gedaempft)}
-.notes{margin-top:35px;border-top:1px solid var(--karte);
- padding:18px 0;display:grid;grid-template-columns:1fr auto;
- align-items:center}
-.notes strong{font:23px var(--buch)}
-.notes p{margin:6px 0 0;color:var(--gedaempft)}
-.notes button{font-size:29px;color:var(--akzent2);
- width:46px;height:48px;text-align:center}
-.check{margin:4px 23px 20px;padding:11px 14px;
- border-left:3px solid var(--akzent2);background:var(--karte);
- font-size:15px}
-.check b{display:block;color:var(--akzent2);margin-bottom:2px}
-footer{margin-top:auto;padding:0 18px 24px}
-.start{display:block;width:100%;min-height:66px;
- background:var(--akzent);color:var(--nacht);
- border-radius:5px;padding:12px 19px;
- display:flex;align-items:center;justify-content:space-between}
-.start strong{font:26px var(--buch)}
-.start span{font-size:16px;font-weight:700}
-nav{display:flex;justify-content:space-between;padding:19px 3px 0}
-nav button{font-size:15px;min-height:40px;
- color:var(--gedaempft)}
-nav .active{color:var(--akzent);border-bottom:2px solid}
-@media(max-width:350px){.time{font-size:65px}}
+  font:17px/1.35 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto}
+button{font:inherit;border:0;background:none;color:inherit;
+  cursor:pointer;padding:0}
+header{display:flex;align-items:baseline;justify-content:space-between;
+  padding:29px 23px 19px}
+h1,h2,p{margin:0}
+h1{font:normal 29px var(--buch)}
+header span,.muted{font-size:15px;color:var(--gedaempft)}
+.alarm{margin:0 0 0 23px;padding:18px 23px 20px 17px;
+  background:var(--karte);border-left:3px solid var(--akzent);
+  border-radius:0 0 0 22px}
+.line{display:flex;justify-content:space-between;align-items:center}
+.edit{color:var(--akzent2);text-decoration:underline;
+  text-underline-offset:4px;min-height:44px}
+.time{font-size:84px;line-height:1.06;letter-spacing:-5px;
+  font-weight:600;margin:0 0 13px}
+.time small{font-size:18px;letter-spacing:0;font-weight:400;
+  color:var(--gedaempft)}
+svg{display:block;width:100%;height:76px;margin:4px 0}
+.ramp{stroke:var(--akzent);stroke-width:4;fill:none}
+.base{stroke:var(--gedaempft);stroke-width:1}
+.explain{font-size:16px;color:var(--gedaempft);margin-top:14px}
+.status{padding:15px 23px;font-size:15px;color:var(--akzent2)}
+.notes{padding:10px 23px 0}
+h2{font:normal 24px var(--buch)}
+.choices{display:grid;grid-template-columns:1fr 1fr;
+  column-gap:20px;margin-top:10px}
+.choices button{display:flex;align-items:center;gap:11px;
+  min-height:47px;text-align:left;border-bottom:1px solid var(--karte)}
+.choices button:before{content:"";width:15px;height:15px;
+  border:1px solid var(--gedaempft);flex-shrink:0}
+.choices [aria-pressed=true]{color:var(--akzent)}
+.choices [aria-pressed=true]:before{background:var(--akzent);
+  border-color:var(--akzent);outline:2px solid var(--grund);
+  outline-offset:-4px}
+.last{margin:24px 23px 18px;font-size:15px;
+  color:var(--gedaempft);max-width:29ch}
+nav{margin-top:auto;display:grid;
+  grid-template-columns:1fr 1.25fr 1.5fr 1fr .7fr;
+  align-items:center;background:var(--nacht);
+  padding:0 10px 19px;min-height:93px;font-size:14px}
+nav button{min-height:48px}
+.active{color:var(--akzent);text-decoration:underline;
+  text-underline-offset:7px}
+.go{background:var(--akzent);color:var(--nacht);
+  border-radius:0 0 17px 3px;
+  min-height:74px;font-weight:700;font-size:18px;
+  line-height:1.1;align-self:start}
 </style>
 </head>
 <body>
 <main>
- <header>
-  <div class="brand">Nachtbuch</div>
-  <div class="date">Mo, 14. Dezember</div>
- </header>
+  <header>
+    <h1>Nachtbuch</h1>
+    <span>Mo, 14. Dez. · 22:41</span>
+  </header>
 
- <section class="clock">
-  <div class="label">Dienstag · spätestens</div>
-  <button class="time">07:00</button>
-  <button class="change">Weckzeit ändern</button>
- </section>
+  <section class="alarm" aria-label="Wecker">
+    <div class="line">
+      <span>Morgen, Dienstag</span>
+      <button class="edit">Ändern</button>
+    </div>
+    <p class="time">07:00 <small>spätestens</small></p>
+    <div class="line">
+      <span>06:30</span><strong>07:00</strong>
+    </div>
+    <svg viewBox="0 0 300 76" role="img"
+         aria-label="Der Weckton wird von 06:30 bis 07:00 langsam lauter.">
+      <path class="base" d="M0 70H300"/>
+      <path class="ramp"
+        d="M4 68l2-5 M21 68l2-7 M38 68l2-9
+           M55 68l3-11 M72 68l3-14 M89 68l3-17
+           M106 68l4-20 M123 68l4-23 M140 68l4-26
+           M157 68l5-30 M174 68l5-34 M191 68l5-38
+           M208 68l6-42 M225 68l6-46 M242 68l6-50
+           M259 68l7-54 M276 68l7-58 M293 68l6-63"/>
+    </svg>
+    <div class="line muted"><span>Leise</span><span>Volle Lautstärke</span></div>
+    <p class="explain">Weckton: Morgentau · 30 Minuten</p>
+  </section>
 
- <section class="score">
-  <div class="ends">
-   <div><span>Ton beginnt</span><b>06:30</b></div>
-   <div><span>Volle Lautstärke</span><b>07:00</b></div>
-  </div>
-  <svg viewBox="0 0 344 85" role="img"
-       aria-label="Der Weckton wird zwischen 06:30 und 07:00 lauter">
-   <path d="M1 76H343" stroke="currentColor"
-         stroke-width="1" opacity=".5"/>
-   <path d="M3 76V72 M16 76V71 M29 76V70 M42 76V69
-   M55 76V67 M68 76V65 M81 76V63 M94 76V61
-   M107 76V59 M120 76V56 M133 76V53 M146 76V50
-   M159 76V47 M172 76V44 M185 76V41 M198 76V38
-   M211 76V35 M224 76V32 M237 76V29 M250 76V26
-   M263 76V23 M276 76V20 M289 76V17 M302 76V14
-   M315 76V11 M328 76V8 M341 76V5"
-   fill="none" stroke="currentColor" stroke-width="4"/>
-  </svg>
-  <div class="caption">30 Minuten sanft lauter · Morgentau</div>
- </section>
+  <p class="status">Mitteilungen für die Sicherung erlaubt</p>
 
- <section class="notes">
-  <div>
-   <strong>Heute Abend</strong>
-   <p>Sport · Bildschirm</p>
-  </div>
-  <button aria-label="Abendnotizen bearbeiten">＋</button>
- </section>
+  <section class="notes">
+    <div class="line">
+      <h2>Heute Abend</h2><span class="muted">freiwillig</span>
+    </div>
+    <div class="choices">
+      <button aria-pressed="false">Kaffee</button>
+      <button aria-pressed="false">Alkohol</button>
+      <button aria-pressed="true">Sport</button>
+      <button aria-pressed="false">Stress</button>
+      <button aria-pressed="true">Bildschirm</button>
+      <button aria-pressed="false">Spät gegessen</button>
+    </div>
+  </section>
 
- <div class="check">
-  <b>Mitteilungen erlaubt</b>
-  Zusätzliche Erinnerung um 07:00 Uhr.
- </div>
+  <p class="last">Letzte Nacht: 6 h 55 im Bett.<br>
+    Dein Gefühl am Morgen: 3 von 5.</p>
 
- <footer>
-  <button class="start">
-   <strong>Gute Nacht</strong><span>07:00 →</span>
-  </button>
   <nav aria-label="Hauptmenü">
-   <button class="active">Nacht</button>
-   <button>Tagebuch</button>
-   <button>Verlauf</button>
-   <button>Ich</button>
+    <button class="active" aria-current="page">Nacht</button>
+    <button>Tagebuch</button>
+    <button class="go">Gute<br>Nacht</button>
+    <button>Verlauf</button>
+    <button>Ich</button>
   </nav>
- </footer>
 </main>
 </body>
 </html>
 ```
 
-**Warum ich diese Variante testen würde:** Sie erklärt nicht nur, wann der Wecker klingelt, sondern wie das sanfte Wecken funktioniert. Das ist ein eigener Produktvorteil.
-
 ---
 
-### Astra-1-2
+## Astra-1-2
 
-**Konzept: Das aufgeschlagene Nachtblatt.**
+**Start – „Mein nächster Morgen“**
 
-Die beiden Weckzeitpunkte stehen übereinander an einem Buchfalz. Das eignet sich besonders für Menschen mit wechselnden Tagesabläufen, weil der Fokus nicht auf einer standardisierten Schlafenszeit liegt.
+Alternative für Schichtarbeit. Die App setzt nicht voraus, dass „Gute Nacht“ abends geschieht. Der nächste tatsächliche Weckzeitpunkt einschließlich Datum ist wichtiger als eine fest eingebaute Tageszeit-Begrüßung.
 
 ```html
 <!doctype html>
@@ -1035,375 +670,381 @@ Die beiden Weckzeitpunkte stehen übereinander an einem Buchfalz. Das eignet sic
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nachtbuch – Nachtblatt</title>
+<title>Nachtbuch – Mein nächster Morgen</title>
 <style>
 :root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--nacht);color:var(--text);
- font:17px/1.35 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- background:var(--grund);display:flex;flex-direction:column}
-button{background:none;border:0;font:inherit;color:inherit;
- padding:0;text-align:left}
-header{padding:34px 22px 15px;border-bottom:1px solid var(--karte);
- display:flex;justify-content:space-between;align-items:end}
-h1{font:32px var(--buch);margin:0}
-header span{color:var(--gedaempft);font-size:15px}
-.day{display:grid;grid-template-columns:70px 1fr;
- padding:35px 22px 0}
-.margin{font-size:14px;color:var(--gedaempft)}
-.margin b{display:block;font:39px var(--buch);
- color:var(--akzent)}
-.page{border-left:1px solid var(--gedaempft);padding-left:19px}
-.when{font-size:16px;color:var(--gedaempft)}
-.early{font-size:35px;font-weight:500;letter-spacing:-1px}
-.rise{color:var(--akzent);display:flex;gap:5px;
- align-items:flex-end;height:50px;margin:8px 0 18px}
-.rise i{width:5px;background:currentColor}
-.rise i:nth-child(1){height:5px}
-.rise i:nth-child(2){height:8px}
-.rise i:nth-child(3){height:12px}
-.rise i:nth-child(4){height:17px}
-.rise i:nth-child(5){height:23px}
-.rise i:nth-child(6){height:30px}
-.rise i:nth-child(7){height:38px}
-.rise i:nth-child(8){height:47px}
-.rise span{font-size:15px;margin-left:7px}
-.late{font:65px/1.2 var(--buch);letter-spacing:-3px}
-.edit{color:var(--akzent2);padding:11px 0;
- text-decoration:underline;text-underline-offset:5px}
-.note{margin:30px 22px 0;padding:16px 0;
- border-top:1px solid var(--gedaempft);
- border-bottom:1px solid var(--karte)}
-.note h2{font:22px var(--buch);margin:0 0 12px}
-.entry{display:flex;align-items:center;gap:12px}
-.entry:before{content:"";width:13px;height:13px;
- border:2px solid var(--akzent2);transform:rotate(45deg)}
-.entry span{margin-left:auto;color:var(--akzent2)}
-.last{padding:19px 22px 12px;display:grid;
- grid-template-columns:72px 1fr;gap:8px}
-.last b{color:var(--akzent2);font-size:25px}
-.last p{margin:0;color:var(--gedaempft);font-size:16px}
-.last strong{color:var(--text);font-weight:600}
-footer{margin-top:auto;background:var(--nacht);
- padding:19px 18px 26px}
-.start{background:var(--akzent);color:var(--nacht);
- display:block;border-radius:4px;padding:15px 20px;
- font:25px var(--buch);width:100%;text-align:center}
-nav{display:flex;justify-content:space-between;
- align-items:center;padding-top:15px}
-nav button{min-height:44px;font-size:15px;color:var(--gedaempft)}
-nav .on{color:var(--akzent);font-weight:bold}
-@media(max-width:350px){.late{font-size:52px}.day{
- grid-template-columns:53px 1fr}}
-</style>
-</head>
-<body>
-<main>
- <header>
-  <h1>Nacht</h1><span>Montag, 14. Dez.</span>
- </header>
-
- <section class="day">
-  <div class="margin">DI<b>15</b>DEZ</div>
-  <div class="page">
-   <div class="when">Erster leiser Ton</div>
-   <div class="early">06:30</div>
-   <div class="rise" aria-label="30 Minuten Tonanstieg">
-    <i></i><i></i><i></i><i></i>
-    <i></i><i></i><i></i><i></i>
-    <span>30 Min.</span>
-   </div>
-   <div class="when">Späteste Weckzeit</div>
-   <div class="late">07:00</div>
-   <button class="edit">Zeiten und Ton ändern</button>
-  </div>
- </section>
-
- <section class="note">
-  <h2>Was war heute Abend?</h2>
-  <button class="entry" style="width:100%">
-   Sport · Spät gegessen
-   <span>Ändern</span>
-  </button>
- </section>
-
- <section class="last">
-  <b>4/5</b>
-  <p><strong>Der letzte Eintrag</strong><br>
-  7 h 25 im Bett · Gefühl: gut</p>
- </section>
-
- <footer>
-  <button class="start">Gute Nacht</button>
-  <nav aria-label="Hauptmenü">
-   <button class="on">Nacht</button>
-   <button>Tagebuch</button>
-   <button>Verlauf</button>
-   <button>Ich</button>
-  </nav>
- </footer>
-</main>
-</body>
-</html>
-```
-
-**Stärke:** Die beiden Weckzeitpunkte sind semantisch sehr klar voneinander getrennt.
-
-**Risiko:** Der Nutzer könnte „erster leiser Ton“ als zweiten eigenständigen Wecker verstehen. Das würde ich im Nutzertest gezielt abfragen.
-
----
-
-## 7.3 Bildschirm 2 – Morgen-Eintrag
-
-### Astra-2-1
-
-**Konzept: Eintrag in einem Durchgang.**
-
-Eine einzige Gefühlsskala mit deutlich erkennbarer Auswahl. Keine doppelte Stimmungserfassung, keine künstliche Schlafkurve, keine verpflichtenden Zusatzfragen.
-
-```html
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nachtbuch – Eintrag in einem Durchgang</title>
-<style>
-:root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--nacht);color:var(--text);
- font:17px/1.35 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- padding:30px 22px 26px;background:var(--grund);
- display:flex;flex-direction:column}
-button{border:0;background:none;color:inherit;font:inherit;
- padding:0;min-height:44px}
-header{display:flex;justify-content:space-between;
- align-items:center;font-size:16px;color:var(--gedaempft)}
-header button{color:var(--akzent2)}
-h1{font:32px/1.17 var(--buch);margin:21px 0}
-.score{display:grid;grid-template-columns:repeat(5,1fr);
- gap:6px;align-items:end}
-.score button{height:59px;font:28px var(--buch);
- border-bottom:2px solid var(--gedaempft)}
-.score .chosen{color:var(--nacht);background:var(--akzent2);
- border:0;height:72px;border-radius:4px 4px 0 0}
-.anchors{display:flex;justify-content:space-between;
- font-size:15px;color:var(--gedaempft);margin-top:8px}
-.answer{margin:11px 0 22px;color:var(--akzent2);
- font-size:19px}
-.times{display:flex;justify-content:space-between;
- align-items:center;background:var(--karte);
- border-left:3px solid var(--akzent);padding:12px}
-.times strong{display:block;font-size:22px}
-.times span{font-size:15px;color:var(--gedaempft)}
-.times button{color:var(--akzent);font-size:16px}
-h2{font-size:17px;margin:21px 0 8px;font-weight:600}
-.options{display:grid;grid-template-columns:repeat(4,1fr);
- border-top:1px solid var(--gedaempft);
- border-bottom:1px solid var(--gedaempft)}
-.options button{font-size:16px;min-height:49px}
-.options .chosen{background:var(--akzent2);color:var(--nacht);
- font-weight:700}
-.wake{display:flex;justify-content:space-between;
- align-items:center;padding:15px 0;border-bottom:1px solid var(--karte)}
-.wake p{margin:0;font-weight:600}
-.counter{display:flex;align-items:center;gap:12px}
-.counter button{min-width:44px;background:var(--karte);
- color:var(--akzent2);font-size:24px;border-radius:3px}
-.counter b{font-size:22px}
-.note{border-bottom:1px solid var(--gedaempft);
- padding:14px 0;color:var(--gedaempft);text-align:left}
-.optional{color:var(--gedaempft);font-size:15px;
- margin:13px 0 22px}
-.save{margin-top:auto;background:var(--akzent);
- color:var(--nacht);border-radius:5px;
- min-height:60px;font-weight:700;font-size:20px}
-</style>
-</head>
-<body>
-<main>
- <header>
-  <span>Di, 15. Dezember</span>
-  <button>Später</button>
- </header>
-
- <h1>Wie hast du<br>geschlafen?</h1>
-
- <div class="score" aria-label="Schlafgefühl von 1 bis 5">
-  <button aria-label="1, sehr schlecht">1</button>
-  <button aria-label="2, schlecht">2</button>
-  <button aria-label="3, mittel">3</button>
-  <button class="chosen" aria-pressed="true">4</button>
-  <button aria-label="5, sehr gut">5</button>
- </div>
- <div class="anchors"><span>Sehr schlecht</span><span>Sehr gut</span></div>
- <div class="answer">4 von 5 · Gut</div>
-
- <section class="times">
-  <div>
-   <strong>23:10 – 06:52</strong>
-   <span>7 h 42 im Bett</span>
-  </div>
-  <button>Ändern</button>
- </section>
-
- <h2>Bis zum Einschlafen · Minuten</h2>
- <div class="options">
-  <button>&lt; 15</button>
-  <button class="chosen" aria-pressed="true">15–30</button>
-  <button>31–60</button>
-  <button>&gt; 60</button>
- </div>
-
- <div class="wake">
-  <p>Wachphasen</p>
-  <div class="counter">
-   <button aria-label="Eine weniger">−</button>
-   <b>1</b>
-   <button aria-label="Eine mehr">+</button>
-  </div>
- </div>
-
- <button class="note">Eigene Notiz hinzufügen …</button>
- <p class="optional">Weitere Angaben sind freiwillig.</p>
-
- <button class="save">Eintrag speichern</button>
-</main>
-</body>
-</html>
-```
-
-**Produktionsergänzung:** Die bereits sichtbaren Auswahlwerte stellen einen ausgefüllten Beispielzustand dar. Bei einem neuen Eintrag dürfen Einschlafdauer und Wachphasen nicht unbemerkt vorausgefüllt sein.
-
----
-
-### Astra-2-2
-
-**Konzept: Das kurze Morgeninterview.**
-
-Hier wird die vertikale, gut lesbare Auswahl aus dem vorgeschlagenen D-Ansatz weiterentwickelt – allerdings ohne verpflichtenden Drei-Schritt-Assistenten.
-
-```html
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nachtbuch – Kurzes Morgeninterview</title>
-<style>
-:root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--nacht);
- color:var(--text);font:17px/1.35 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- background:var(--grund);display:flex;flex-direction:column}
-button{border:0;background:none;color:inherit;
- font:inherit;padding:0;text-align:left;min-height:44px}
+  font:17px/1.36 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto}
+button{font:inherit;background:none;border:0;
+  color:inherit;min-height:44px;padding:0;text-align:left}
 header{display:flex;justify-content:space-between;align-items:center;
- padding:29px 23px 0;color:var(--gedaempft);font-size:16px}
-header button{color:var(--akzent2)}
-h1{font:32px/1.15 var(--buch);margin:18px 23px 12px}
-.interval{margin:0 23px 20px;display:flex;align-items:center;
- gap:10px;color:var(--gedaempft);font-size:16px}
-.interval i{flex:1;border-top:1px solid var(--akzent)}
-.interval b{color:var(--text)}
-.answers{margin:0 23px;border-top:1px solid var(--gedaempft)}
-.answers button{display:grid;grid-template-columns:54px 1fr 34px;
- width:100%;min-height:58px;align-items:center;
- border-bottom:1px solid var(--karte);font-size:19px}
-.answers .num{font:24px var(--buch);color:var(--gedaempft)}
-.answers .selected{background:var(--akzent2);
- color:var(--nacht);font-weight:700;padding-left:12px;
- border-bottom:0}
-.selected .num{color:var(--nacht)}
-.tick{font-size:25px}
-.add{margin:26px 23px 0}
-.add h2{font:21px var(--buch);margin:0}
-.add p{font-size:15px;color:var(--gedaempft);margin:4px 0 9px}
-.add button{display:flex;justify-content:space-between;
- align-items:center;width:100%;gap:10px;
- border-top:1px solid var(--karte);min-height:48px}
-.add button span{color:var(--akzent2)}
-footer{margin-top:auto;padding:22px 23px 28px}
-footer button{width:100%;background:var(--akzent);
- color:var(--nacht);text-align:center;border-radius:5px;
- min-height:60px;font-size:20px;font-weight:700}
+  padding:28px 23px 13px}
+h1,h2,p{margin:0}
+h1{font:normal 28px var(--buch)}
+header span,.small{color:var(--gedaempft);font-size:15px}
+.date{margin:16px 23px 0;color:var(--akzent2)}
+.clock{background:var(--karte);margin:12px 24px 0 0;
+  padding:19px 21px 21px 23px;border-radius:0 22px 3px 0}
+.clock p{font-size:17px}
+.clock strong{display:block;font-size:90px;letter-spacing:-5px;
+  line-height:1.13;font-weight:600}
+.clock button{color:var(--akzent);text-decoration:underline;
+  text-underline-offset:5px}
+.schedule{display:grid;grid-template-columns:70px 24px 1fr;
+  margin:26px 23px 0;row-gap:0}
+.schedule time{font-weight:600;padding-top:1px}
+.step{position:relative;min-height:67px}
+.step:before{content:"";position:absolute;left:5px;
+  top:9px;bottom:-9px;width:1px;background:var(--gedaempft)}
+.step:after{content:"";position:absolute;background:var(--akzent);
+  width:11px;height:3px;top:10px;left:0}
+.end:before{display:none}
+.end:after{height:9px;top:7px}
+.schedule p{padding-bottom:18px}
+.schedule p span{display:block;margin-top:2px}
+.accent{color:var(--akzent)}
+.note{margin:3px 23px 0 94px;padding:15px 0 12px;
+  border-top:1px solid var(--gedaempft)}
+.note h2{font:normal 22px var(--buch)}
+.note p{margin:8px 0 3px}
+.note button{color:var(--akzent2)}
+.bottom{margin:14px 23px 16px;font-size:15px;
+  color:var(--gedaempft)}
+nav{display:grid;grid-template-columns:1fr 1.25fr 1.5fr 1fr .7fr;
+  margin-top:auto;align-items:center;background:var(--nacht);
+  padding:0 10px 19px;min-height:93px;font-size:14px}
+nav button{text-align:center;min-height:48px}
+.active{color:var(--akzent);text-decoration:underline;
+  text-underline-offset:7px}
+.go{background:var(--akzent);color:var(--nacht);
+  min-height:74px;align-self:start;border-radius:0 0 17px 3px;
+  font-weight:700;font-size:18px;line-height:1.1}
 </style>
 </head>
 <body>
 <main>
- <header>
-  <span>Nacht zum 15. Dezember</span>
-  <button>Später</button>
- </header>
+  <header>
+    <h1>Nachtbuch</h1>
+    <span>08:10</span>
+  </header>
 
- <h1>Wie war die Nacht?</h1>
- <div class="interval">
-  <span>23:10</span><i></i><span>06:52</span>
-  <b>7 h 42 im Bett</b>
- </div>
+  <p class="date">Heute, Dienstag, 15. Dezember</p>
 
- <section class="answers" aria-label="Schlafgefühl">
-  <button><span class="num">5</span>Sehr gut<span></span></button>
-  <button class="selected" aria-pressed="true">
-   <span class="num">4</span>Gut<span class="tick">✓</span>
-  </button>
-  <button><span class="num">3</span>Mittel<span></span></button>
-  <button><span class="num">2</span>Schlecht<span></span></button>
-  <button><span class="num">1</span>Sehr schlecht<span></span></button>
- </section>
+  <section class="clock">
+    <p>Du möchtest spätestens aufstehen um</p>
+    <strong>15:30</strong>
+    <button>Weckzeit ändern</button>
+  </section>
 
- <section class="add">
-  <h2>Noch etwas festhalten?</h2>
-  <p>Du kannst auch direkt speichern.</p>
-  <button>Einschlafdauer<span>15–30 Min. →</span></button>
-  <button>Wachphasen<span>Eine →</span></button>
-  <button>Eigene Notiz<span>Hinzufügen →</span></button>
- </section>
+  <section class="schedule" aria-label="Geplanter Ablauf, nicht maßstäblich">
+    <time>08:10</time><i class="step"></i>
+    <p>Jetzt ins Bett
+      <span class="small">Beginn mit „Gute Nacht“</span>
+    </p>
 
- <footer>
-  <button>Eintrag speichern</button>
- </footer>
+    <time>15:10</time><i class="step"></i>
+    <p>Leiser Weckton
+      <span class="small">Wird 20 Minuten lauter</span>
+    </p>
+
+    <time class="accent">15:30</time><i class="step end"></i>
+    <p class="accent">Volle Lautstärke
+      <span class="small">Weckton: Morgentau</span>
+    </p>
+  </section>
+
+  <section class="note">
+    <h2>Vor dem Schlafen</h2>
+    <p>Nachtschicht · Kaffee</p>
+    <button>Notizen bearbeiten</button>
+  </section>
+
+  <p class="bottom">Sicherungsmitteilung vorgesehen.<br>
+    Deine Einträge bleiben auf dem iPhone.</p>
+
+  <nav aria-label="Hauptmenü">
+    <button class="active" aria-current="page">Nacht</button>
+    <button>Tagebuch</button>
+    <button class="go">Gute<br>Nacht</button>
+    <button>Verlauf</button>
+    <button>Ich</button>
+  </nav>
 </main>
 </body>
 </html>
 ```
 
-**Meine Einschätzung:** Das ist der stärkere Entwurf für die breite Zielgruppe, insbesondere für Menschen mit größer eingestellter Schrift. Er erklärt sich nahezu ohne Symbole.
+**Meine Wahl:** Astra-1-1 für den regulären Einstieg. Die eindeutige Datumslogik von Astra-1-2 würde ich unabhängig davon übernehmen.
 
 ---
 
-## 7.4 Bildschirm 4 – Tagebuch
+## Astra-2-1
 
-Für die folgenden Entwürfe gilt eine eindeutige Datumsregel: Eine Nacht wird dem **Tag des Aufstehens** zugeordnet.
+**Morgen-Eintrag – „Eine Zeile genügt“**
 
-Das ist eine Produktentscheidung, keine allgemeingültige medizinische Vorgabe. Bei Schichtarbeit sollte zusätzlich die konkrete Zeitspanne gespeichert und dargestellt werden.
+Die schnellste vollständige Eingabevariante. Das Schlafgefühl ist die Hauptinformation. Einschlafdauer und Wachphasen werden in unmittelbar verständlichen Bereichen erfasst. Die Notiz ist sichtbar und freiwillig.
 
-### Astra-4-1
+```html
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Morgen-Eintrag</title>
+<style>
+:root{
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+  font:17px/1.35 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto;padding:23px}
+button,textarea{font:inherit;color:inherit;border:0;
+  background:none;padding:0}
+button{min-height:44px}
+header,.row{display:flex;justify-content:space-between;
+  align-items:center;gap:12px}
+header{font-size:16px;color:var(--gedaempft)}
+header button,.edit{color:var(--akzent2)}
+h1,h2,p{margin:0}
+h1{font:normal 32px/1.2 var(--buch);
+  margin:19px 0 19px;max-width:16ch}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);
+  gap:7px}
+.scale button{min-height:65px;font-size:30px;
+  border-bottom:2px solid var(--gedaempft)}
+.scale [aria-pressed=true]{background:var(--akzent);
+  color:var(--nacht);border-color:var(--akzent);
+  border-radius:3px 3px 15px 3px;font-weight:bold}
+.legend{font-size:15px;color:var(--gedaempft);
+  margin-top:8px}
+.legend strong{color:var(--akzent);font-size:18px}
+.bed{padding:14px 0 11px;margin-top:16px;
+  border-top:1px solid var(--karte);
+  border-bottom:1px solid var(--karte)}
+.bed b{display:block;font-size:22px}
+.small{font-size:15px;color:var(--gedaempft)}
+.details{margin-top:19px}
+h2{font-size:18px;font-weight:600}
+.segment{display:grid;grid-template-columns:repeat(4,1fr);
+  margin:8px 0 19px}
+.segment button{min-height:49px;background:var(--karte);
+  border-right:2px solid var(--grund)}
+.segment [aria-pressed=true]{background:var(--akzent2);
+  color:var(--nacht);font-weight:700}
+.segment button:first-child{border-radius:3px 0 0 3px}
+.segment button:last-child{border-radius:0 3px 3px 0}
+textarea{width:100%;resize:none;display:block;
+  height:68px;line-height:29px;
+  border-bottom:1px solid var(--gedaempft);
+  margin-top:6px;padding:3px 0}
+footer{margin-top:auto;padding:17px 0 4px}
+.save{background:var(--akzent);color:var(--nacht);
+  width:100%;min-height:58px;
+  font-size:19px;font-weight:700;border-radius:3px 3px 18px 3px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span>Di, 15. Dezember</span>
+    <button>Später</button>
+  </header>
 
-**Konzept: Das gesetzte Nachtregister.**
+  <h1>Wie hast du geschlafen?</h1>
 
-Keine isolierten Nachtkarten. Das Tagebuch ist ein zusammenhängendes, schnell durchsuchbares Register mit eigener Datumsspalte.
+  <div class="scale" role="group" aria-label="Schlafgefühl">
+    <button aria-pressed="false" aria-label="1, schlecht">1</button>
+    <button aria-pressed="false" aria-label="2, eher schlecht">2</button>
+    <button aria-pressed="false" aria-label="3, mittel">3</button>
+    <button aria-pressed="true" aria-label="4, gut">4</button>
+    <button aria-pressed="false" aria-label="5, sehr gut">5</button>
+  </div>
+  <div class="row legend">
+    <span>Schlecht</span><strong>4 · Gut</strong><span>Sehr gut</span>
+  </div>
+
+  <section class="bed row">
+    <div>
+      <b>23:10 – 06:52</b>
+      <span class="small">7 h 42 im Bett</span>
+    </div>
+    <button class="edit">Korrigieren</button>
+  </section>
+
+  <section class="details">
+    <div class="row">
+      <h2>Einschlafdauer</h2>
+      <span class="small">Minuten · freiwillig</span>
+    </div>
+    <div class="segment" role="group" aria-label="Einschlafdauer in Minuten">
+      <button aria-pressed="false">&lt; 15</button>
+      <button aria-pressed="true">15–29</button>
+      <button aria-pressed="false">30–59</button>
+      <button aria-pressed="false">60+</button>
+    </div>
+
+    <div class="row">
+      <h2>Nachts aufgewacht</h2>
+      <span class="small">freiwillig</span>
+    </div>
+    <div class="segment" role="group" aria-label="Wachphasen">
+      <button aria-pressed="false">Nie</button>
+      <button aria-pressed="true">1-mal</button>
+      <button aria-pressed="false">2-mal</button>
+      <button aria-pressed="false">3-mal +</button>
+    </div>
+
+    <div class="row">
+      <h2>Notiz</h2><span class="small">freiwillig</span>
+    </div>
+    <textarea aria-label="Persönliche Notiz">Einmal wach, danach schnell wieder
+eingeschlafen.</textarea>
+  </section>
+
+  <footer>
+    <button class="save">Eintrag speichern</button>
+  </footer>
+</main>
+</body>
+</html>
+```
+
+---
+
+## Astra-2-2
+
+**Morgen-Eintrag – „Der richtige Satz“**
+
+Für verschlafene Nutzer und Menschen, die Zahlen wenig hilfreich finden. Statt eine Reihe ähnlich aussehender Gesichter zu interpretieren, wählt man eine sprachlich verständliche Aussage. Die ergänzenden Angaben sind nachgeordnet.
+
+```html
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Der richtige Satz</title>
+<style>
+:root{
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+  font:17px/1.35 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto;padding:23px 0 25px}
+button{background:none;color:inherit;border:0;font:inherit;
+  text-align:left;padding:0;min-height:44px}
+header{margin:0 23px;display:flex;justify-content:space-between;
+  align-items:center;color:var(--gedaempft);font-size:16px}
+header button{color:var(--akzent2)}
+h1,h2,p{margin:0}
+h1{font:normal 31px/1.2 var(--buch);
+  margin:23px 23px 9px}
+.interval{color:var(--gedaempft);margin:0 23px;
+  font-size:16px}
+.list{margin:22px 0 0}
+.list button{display:grid;align-items:center;
+  grid-template-columns:47px 1fr 28px;
+  min-height:61px;width:calc(100% - 23px);
+  padding:0 14px 0 23px;
+  font-size:21px;border-bottom:1px solid var(--karte)}
+.list button span{font-size:17px;color:var(--gedaempft);
+  font-variant-numeric:tabular-nums}
+.list [aria-pressed=true]{background:var(--akzent);
+  color:var(--nacht);border-radius:0 17px 3px 0;
+  font-weight:700;border-color:var(--akzent)}
+.list [aria-pressed=true] span{color:var(--nacht)}
+.list i{font-style:normal;text-align:right}
+.more{margin:25px 23px 0 70px}
+h2{font:normal 21px var(--buch)}
+.more p{font-size:16px;color:var(--gedaempft);margin-top:9px}
+.more button{color:var(--akzent2);
+  text-decoration:underline;text-underline-offset:4px}
+footer{margin:auto 23px 0;padding-top:18px}
+footer p{font-size:15px;color:var(--gedaempft);
+  margin:0 0 10px}
+.save{width:100%;min-height:58px;text-align:center;
+  background:var(--akzent);color:var(--nacht);
+  font-size:19px;font-weight:700;border-radius:3px 3px 18px 3px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span>Di, 15. Dezember</span>
+    <button>Später eintragen</button>
+  </header>
+
+  <h1>Meine Nacht war …</h1>
+  <p class="interval">23:10 – 06:52 · 7 h 42 im Bett</p>
+
+  <section class="list" aria-label="Persönliches Schlafgefühl">
+    <button aria-pressed="false">
+      <span>05</span>Sehr gut<i></i>
+    </button>
+    <button aria-pressed="true">
+      <span>04</span>Gut<i>✓</i>
+    </button>
+    <button aria-pressed="false">
+      <span>03</span>Mittelmäßig<i></i>
+    </button>
+    <button aria-pressed="false">
+      <span>02</span>Eher schlecht<i></i>
+    </button>
+    <button aria-pressed="false">
+      <span>01</span>Schlecht<i></i>
+    </button>
+  </section>
+
+  <section class="more">
+    <h2>Was war noch?</h2>
+    <p>Einschlafdauer, Wachphasen und eine
+      persönliche Notiz sind freiwillig.</p>
+    <button>Einzelheiten ergänzen</button>
+    <button>Bettzeiten korrigieren</button>
+  </section>
+
+  <footer>
+    <p>Dein Gefühl genügt für einen Eintrag.</p>
+    <button class="save">Nacht eintragen</button>
+  </footer>
+</main>
+</body>
+</html>
+```
+
+**Meine Wahl:** Astra-2-2 für die erste Produktversion. Astra-2-1 würde ich als Alternative im Nutzertest einsetzen. Entscheidend ist, wie oft Nutzer zusätzliche Angaben tatsächlich machen, nicht wie vollständig das Formular auf einem Entwurfsbild aussieht.
+
+---
+
+## Astra-4-1
+
+**Tagebuch – „Nachtregister“**
+
+Eine chronologische Buchführung anstelle einzelner Statistikboxen. Die drei wichtigsten Angaben sind spaltenweise vergleichbar. Die neueste Nacht ist aufgeklappt, ältere Einträge bleiben kompakt.
 
 ```html
 <!doctype html>
@@ -1414,164 +1055,146 @@ Keine isolierten Nachtkarten. Das Tagebuch ist ein zusammenhängendes, schnell d
 <title>Nachtbuch – Nachtregister</title>
 <style>
 :root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--nacht);color:var(--text);
- font:17px/1.3 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- background:var(--grund);display:flex;flex-direction:column}
-button{font:inherit;color:inherit;background:none;
- border:0;padding:0;text-align:left}
-header{padding:35px 21px 0;display:flex;
- justify-content:space-between;align-items:center}
-h1{font:32px var(--buch);margin:0}
-header button{font-size:16px;color:var(--akzent2);
- min-height:44px}
-.month{margin:24px 21px 0;display:flex;
- justify-content:space-between;align-items:baseline}
-.month strong{font:23px var(--buch)}
-.month span{font-size:14px;color:var(--gedaempft)}
-.head,.row{display:grid;
- grid-template-columns:51px minmax(0,1fr) 53px;
- margin:0 21px;gap:10px;align-items:center}
-.head{margin-top:17px;font-size:13px;
- color:var(--gedaempft);padding-bottom:8px;
- border-bottom:1px solid var(--gedaempft)}
-.head span:last-child{text-align:right}
-.row{min-height:74px;border-bottom:1px solid var(--karte);
- font-variant-numeric:tabular-nums}
-.date{font-size:13px;color:var(--gedaempft);
- border-right:1px solid var(--karte)}
-.date b{display:block;font:25px var(--buch);
- color:var(--text)}
-.middle strong{font-size:18px;font-weight:600;
- white-space:nowrap}
-.middle small{display:block;font-size:14px;
- color:var(--gedaempft);margin-top:4px}
-.mood{text-align:right;font-size:16px;color:var(--gedaempft)}
-.mood b{font:28px var(--buch);color:var(--akzent2)}
-.low b{color:var(--akzent)}
-.today .date b{color:var(--akzent)}
-.today{border-bottom-color:var(--akzent2)}
-.footnote{font-size:14px;color:var(--gedaempft);
- margin:15px 21px}
-nav{margin-top:auto;padding:15px 18px 24px;
- background:var(--nacht);display:flex;
- justify-content:space-between;align-items:center;gap:5px}
-nav button{font-size:14px;min-height:44px}
-nav .on{color:var(--akzent2);border-bottom:2px solid}
-nav .start{color:var(--akzent);font-weight:700}
-@media(max-width:350px){.head,.row{margin:0 14px;gap:6px}
- .middle strong{font-size:16px}nav button{font-size:13px}}
+  font:17px/1.35 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto}
+button{background:none;color:inherit;border:0;
+  font:inherit;padding:0;min-height:44px}
+header{display:flex;align-items:center;justify-content:space-between;
+  padding:28px 23px 7px}
+h1,h2,p{margin:0}
+h1{font:normal 33px var(--buch)}
+header button{color:var(--akzent2);
+  text-decoration:underline;text-underline-offset:5px}
+.month{display:flex;align-items:center;justify-content:space-between;
+  margin:0 23px 14px}
+.month button{font-size:24px;width:44px}
+.month strong{font-weight:500}
+.columns,.entry{display:grid;
+  grid-template-columns:55px 1fr 71px 51px;
+  align-items:center;text-align:left;width:100%;gap:4px}
+.columns{color:var(--gedaempft);font-size:14px;
+  padding:0 19px 8px 23px}
+.columns span:last-child,.entry>span:last-child{text-align:right}
+.open{background:var(--karte);padding:9px 19px 15px 20px;
+  border-left:3px solid var(--akzent);margin:0;
+  border-radius:0 0 20px 0}
+.entry{font-size:16px;min-height:54px}
+.entry b{font-size:18px;font-weight:600}
+.entry strong{font-size:17px}
+.score{color:var(--akzent2);font-weight:600}
+.open .score{color:var(--akzent)}
+.open p{margin:4px 0 0 59px;font-size:16px}
+.open .memo{font:italic 17px/1.4 var(--buch);
+  margin:11px 0 0 59px}
+.muted{color:var(--gedaempft)}
+.register{padding:0 19px 0 23px}
+.register .entry{border-bottom:1px solid var(--karte)}
+h2{font-weight:400;font-size:15px;color:var(--akzent);
+  margin:19px 0 4px;letter-spacing:.4px}
+.help{font-size:14px;color:var(--gedaempft);
+  margin:16px 23px 20px}
+nav{margin-top:auto;display:grid;
+  grid-template-columns:1fr 1.25fr 1.5fr 1fr .7fr;
+  align-items:center;background:var(--nacht);
+  padding:0 10px 19px;min-height:93px;font-size:14px}
+nav button{min-height:48px}
+.active{color:var(--akzent);text-decoration:underline;
+  text-underline-offset:7px}
+.go{background:var(--akzent);color:var(--nacht);
+  border-radius:0 0 17px 3px;min-height:74px;align-self:start;
+  font-size:18px;font-weight:700;line-height:1.1}
 </style>
 </head>
 <body>
 <main>
- <header>
-  <h1>Tagebuch</h1>
-  <button>＋ Nachtragen</button>
- </header>
+  <header>
+    <h1>Tagebuch</h1>
+    <button>Nachtragen</button>
+  </header>
 
- <section class="month">
-  <strong>Dezember 2026</strong>
-  <span>7 Einträge</span>
- </section>
+  <div class="month">
+    <button aria-label="Voriger Monat">‹</button>
+    <strong>Dezember 2026</strong>
+    <button aria-label="Nächster Monat">›</button>
+  </div>
 
- <div class="head">
-  <span>Tag</span><span>Im Bett</span><span>Gefühl</span>
- </div>
+  <div class="columns">
+    <span>Tag</span><span>Bettzeiten</span>
+    <span>Im Bett</span><span>Gefühl</span>
+  </div>
 
- <button class="row today">
-  <span class="date">DI<b>15</b></span>
-  <span class="middle">
-   <strong>23:10 – 06:52</strong>
-   <small>7 h 42 · Sport</small>
-  </span>
-  <span class="mood"><b>4</b>/5</span>
- </button>
+  <article class="open">
+    <button class="entry" aria-expanded="true">
+      <b>Di 15.</b><span>23:10–06:52</span>
+      <strong>7 h 42</strong><span class="score">4/5</span>
+    </button>
+    <p class="muted">Einschlafen: 15–29 Min.<br>Einmal aufgewacht</p>
+    <p class="memo">„Danach schnell wieder eingeschlafen.“</p>
+  </article>
 
- <button class="row">
-  <span class="date">MO<b>14</b></span>
-  <span class="middle">
-   <strong>23:40 – 07:05</strong>
-   <small>7 h 25 · Kaffee</small>
-  </span>
-  <span class="mood"><b>3</b>/5</span>
- </button>
+  <section class="register">
+    <button class="entry">
+      <b>Mo 14.</b><span>23:35–06:30</span>
+      <strong>6 h 55</strong><span class="score">3/5</span>
+    </button>
 
- <button class="row">
-  <span class="date">SO<b>13</b></span>
-  <span class="middle">
-   <strong>00:25 – 08:10</strong>
-   <small>7 h 45 · Notiz</small>
-  </span>
-  <span class="mood"><b>4</b>/5</span>
- </button>
+    <h2>7. – 13. Dezember</h2>
 
- <button class="row">
-  <span class="date">SA<b>12</b></span>
-  <span class="middle">
-   <strong>23:55 – 06:30</strong>
-   <small>6 h 35 · Kaffee, Stress</small>
-  </span>
-  <span class="mood low"><b>2</b>/5</span>
- </button>
+    <button class="entry">
+      <b>So 13.</b><span>23:40–07:05</span>
+      <strong>7 h 25</strong><span class="score">3/5</span>
+    </button>
+    <button class="entry">
+      <b>Sa 12.</b><span>00:25–08:10</span>
+      <strong>7 h 45</strong><span class="score">4/5</span>
+    </button>
+    <button class="entry">
+      <b>Fr 11.</b><span>23:55–06:30</span>
+      <strong>6 h 35</strong><span class="score">2/5</span>
+    </button>
+    <button class="entry">
+      <b>Do 10.</b><span>22:50–06:30</span>
+      <strong>7 h 40</strong><span class="score">5/5</span>
+    </button>
+    <button class="entry">
+      <b>Mi 09.</b><span>23:20–06:30</span>
+      <strong>7 h 10</strong><span class="score">3/5</span>
+    </button>
+  </section>
 
- <button class="row">
-  <span class="date">FR<b>11</b></span>
-  <span class="middle">
-   <strong>23:20 – 06:30</strong>
-   <small>7 h 10 · Keine Abendangabe</small>
-  </span>
-  <span class="mood"><b>3</b>/5</span>
- </button>
+  <p class="help">Datum des Aufstehens · Gefühl von 1 bis 5</p>
 
- <button class="row">
-  <span class="date">DO<b>10</b></span>
-  <span class="middle">
-   <strong>22:50 – 06:30</strong>
-   <small>7 h 40 · Ruhiger Abend</small>
-  </span>
-  <span class="mood"><b>5</b>/5</span>
- </button>
-
- <button class="row">
-  <span class="date">MI<b>09</b></span>
-  <span class="middle">
-   <strong>23:35 – 06:30</strong>
-   <small>6 h 55 · Kaffee</small>
-  </span>
-  <span class="mood"><b>3</b>/5</span>
- </button>
-
- <p class="footnote">Datum des Aufstehens · Eigene Angaben</p>
-
- <nav aria-label="Hauptmenü">
-  <button>Nacht</button>
-  <button class="on">Tagebuch</button>
-  <button class="start">Gute Nacht</button>
-  <button>Verlauf</button>
-  <button>Ich</button>
- </nav>
+  <nav aria-label="Hauptmenü">
+    <button>Nacht</button>
+    <button class="active" aria-current="page">Tagebuch</button>
+    <button class="go">Gute<br>Nacht</button>
+    <button>Verlauf</button>
+    <button>Ich</button>
+  </nav>
 </main>
 </body>
 </html>
 ```
 
-**Stärke:** Der Bildschirm vermittelt erstmals den Eindruck eines persönlichen Protokolls, nicht einer Sammlung von Fitnesskarten.
-
 ---
 
-### Astra-4-2
+## Astra-4-2
 
-**Konzept: Aufgeschlagenes Tagebuch mit einer ausgewählten Nacht.**
+**Tagebuch – „Eine Nacht, eine Seite“**
 
-Die Person kann einen Eintrag lesen, anstatt zunächst mehrere abstrahierte Kennzahlen interpretieren zu müssen. Die benachbarten Nächte bleiben erreichbar.
+Das Gegenmodell zur Liste. Die App verhält sich wie ein aufgeschlagenes Tagebuch. Eine Woche bildet das Register, die Nacht selbst steht im Mittelpunkt.
+
+Die Zeitspange markiert ausschließlich Anfang und Ende der eingetragenen Bettzeit. Sie erfindet keine kontinuierlichen Schlafdaten.
 
 ```html
 <!doctype html>
@@ -1579,152 +1202,152 @@ Die Person kann einen Eintrag lesen, anstatt zunächst mehrere abstrahierte Kenn
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nachtbuch – Aufgeschlagenes Tagebuch</title>
+<title>Nachtbuch – Eine Nacht, eine Seite</title>
 <style>
 :root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--nacht);
- color:var(--text);font:17px/1.35 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- display:flex;flex-direction:column;background:var(--grund)}
-button{font:inherit;color:inherit;background:none;
- border:0;padding:0;text-align:left;min-height:44px}
-header{display:flex;align-items:center;
- justify-content:space-between;padding:30px 22px 15px}
-h1{font:30px var(--buch);margin:0}
-header button{color:var(--akzent2);font-size:16px}
-.selector{display:grid;grid-template-columns:repeat(7,1fr);
- margin:0 18px;gap:3px;border-bottom:1px solid var(--gedaempft)}
-.selector button{text-align:center;padding:8px 0;
- font-size:14px;color:var(--gedaempft);min-height:65px}
-.selector b{display:block;font:22px var(--buch);
- color:var(--text)}
-.selector .active{background:var(--akzent);
- color:var(--nacht);border-radius:4px 4px 0 0}
-.selector .active b{color:var(--nacht)}
-article{margin:26px 22px 0}
-.kicker{font-size:13px;letter-spacing:1.4px;
- font-weight:bold;color:var(--akzent2)}
-h2{font:31px/1.2 var(--buch);margin:8px 0 15px}
-.window{display:grid;grid-template-columns:auto 1fr auto;
- align-items:center;gap:14px;font-size:22px;
- font-variant-numeric:tabular-nums}
-.window i{height:13px;border-left:2px solid var(--akzent);
- border-right:2px solid var(--akzent);
- position:relative}
-.window i:before{content:"";position:absolute;
- left:0;right:0;top:6px;border-top:2px solid var(--akzent)}
-.duration{margin-top:6px;color:var(--gedaempft);font-size:16px}
-dl{display:grid;grid-template-columns:1fr auto;
- margin:20px 0;gap:12px}
-dt{color:var(--gedaempft)}
-dd{margin:0;font-weight:600}
-blockquote{margin:0;padding:1px 0 1px 15px;
- border-left:2px solid var(--akzent2);
- font:19px/1.5 var(--buch)}
-.meta{font-size:15px;color:var(--gedaempft);margin-top:14px}
+body{margin:0;background:var(--nacht);color:var(--text);
+  font:17px/1.36 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto}
+button{font:inherit;border:0;color:inherit;
+  background:none;min-height:44px;padding:0}
+header{display:flex;justify-content:space-between;align-items:center;
+  padding:26px 23px 16px}
+h1,h2,p{margin:0}
+h1{font:normal 30px var(--buch)}
+header button{color:var(--akzent2)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);
+  margin:0 17px 0 23px}
+.week button{display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  min-height:64px;font-size:20px}
+.week small{font-size:14px;color:var(--gedaempft)}
+.week .chosen{background:var(--karte);
+  border-top:3px solid var(--akzent);color:var(--akzent);
+  border-radius:12px 3px 0 0}
+.page{margin:0 17px 14px 23px;padding:24px 18px 21px;
+  background:var(--karte);border-radius:3px 0 22px 3px}
+.eyebrow{color:var(--gedaempft);font-size:15px}
+h2{font:normal 28px/1.28 var(--buch);margin:6px 0 21px}
+.times{display:flex;justify-content:space-between;
+  align-items:baseline}
+.times b{font-size:30px;font-weight:600}
+.times span{font-size:17px;color:var(--akzent)}
+svg{display:block;width:100%;height:29px}
+.bridge{stroke:var(--akzent);fill:none;stroke-width:2.5}
+.captions{display:flex;justify-content:space-between;
+  font-size:15px;color:var(--gedaempft)}
+.feeling{display:flex;align-items:baseline;gap:12px;
+  margin:26px 0 12px}
+.feeling b{font-size:32px;color:var(--akzent2)}
+.details{display:grid;grid-template-columns:1fr auto;
+  gap:9px 16px;font-size:16px}
+.details span:nth-child(odd){color:var(--gedaempft)}
+blockquote{font:italic 19px/1.4 var(--buch);
+  margin:21px 0 0;padding:0 0 0 15px;
+  border-left:2px solid var(--akzent)}
 .actions{display:flex;justify-content:space-between;
- margin:16px 22px 0;border-top:1px solid var(--karte)}
-.actions button{font-size:16px;color:var(--akzent2)}
-.previous{display:flex;justify-content:space-between;
- padding:17px 22px;background:var(--karte);
- margin-top:13px}
-.previous small{font-size:14px;color:var(--gedaempft)}
-.previous strong{display:block;margin-top:5px}
-.previous span{font:26px var(--buch);align-self:center}
-nav{margin-top:auto;padding:16px 18px 25px;
- background:var(--nacht);display:flex;
- justify-content:space-between;gap:5px}
-nav button{font-size:14px}
-nav .on{color:var(--akzent2);border-bottom:2px solid}
-nav .start{color:var(--akzent);font-weight:bold}
+  margin:0 23px 12px}
+.actions button{color:var(--akzent2)}
+nav{margin-top:auto;display:grid;
+  grid-template-columns:1fr 1.25fr 1.5fr 1fr .7fr;
+  background:var(--nacht);align-items:center;
+  padding:0 10px 19px;min-height:93px;font-size:14px}
+nav button{min-height:48px}
+.active{color:var(--akzent);text-decoration:underline;
+  text-underline-offset:7px}
+.go{background:var(--akzent);color:var(--nacht);
+  min-height:74px;align-self:start;border-radius:0 0 17px 3px;
+  font-size:18px;font-weight:700;line-height:1.1}
 </style>
 </head>
 <body>
 <main>
- <header>
-  <h1>Tagebuch</h1>
-  <button>Alle Nächte</button>
- </header>
+  <header>
+    <h1>Tagebuch</h1>
+    <button>Alle Nächte</button>
+  </header>
 
- <div class="selector" aria-label="Dezember 2026">
-  <button>Mi<b>9</b></button>
-  <button>Do<b>10</b></button>
-  <button>Fr<b>11</b></button>
-  <button>Sa<b>12</b></button>
-  <button>So<b>13</b></button>
-  <button>Mo<b>14</b></button>
-  <button class="active">Di<b>15</b></button>
- </div>
-
- <article>
-  <div class="kicker">NACHT ZUM 15. DEZEMBER</div>
-  <h2>Gut geschlafen.<br>4 von 5</h2>
-
-  <div class="window">
-   <span>23:10</span><i></i><span>06:52</span>
+  <div class="week" role="group" aria-label="Morgendatum im Dezember">
+    <button><small>Mi</small>9</button>
+    <button><small>Do</small>10</button>
+    <button><small>Fr</small>11</button>
+    <button><small>Sa</small>12</button>
+    <button><small>So</small>13</button>
+    <button><small>Mo</small>14</button>
+    <button class="chosen" aria-pressed="true"><small>Di</small>15</button>
   </div>
-  <div class="duration">7 Stunden 42 Minuten im Bett</div>
 
-  <dl>
-   <dt>Einschlafdauer</dt><dd>15–30 Min.</dd>
-   <dt>Wachphasen</dt><dd>Eine</dd>
-   <dt>Gestern Abend</dt><dd>Sport</dd>
-  </dl>
+  <article class="page">
+    <p class="eyebrow">Dezember 2026</p>
+    <h2>Von Montag<br>auf Dienstag</h2>
 
-  <blockquote>
-   Gegen vier kurz wach. Danach schnell wieder
-   eingeschlafen.
-  </blockquote>
-  <p class="meta">Eigener Eintrag · 06:55 Uhr</p>
- </article>
+    <div class="times">
+      <b>23:10</b><span>7 h 42</span><b>06:52</b>
+    </div>
 
- <div class="actions">
-  <button>Eintrag ändern</button>
-  <button>PDF-Protokoll →</button>
- </div>
+    <svg viewBox="0 0 310 29" role="img"
+         aria-label="Zeit im Bett: 23:10 bis 06:52.">
+      <path class="bridge"
+        d="M4 3V12Q4 22 14 22H296Q306 22 306 12V3"/>
+      <path class="bridge" d="M0 3H8 M302 3H310"/>
+    </svg>
 
- <button class="previous">
-  <div>
-   <small>Vorherige Nacht · 14. Dez.</small>
-   <strong>23:40 – 07:05</strong>
+    <div class="captions">
+      <span>Ins Bett</span><span>Aufgestanden</span>
+    </div>
+
+    <div class="feeling">
+      <b>4/5</b><span>Gut geschlafen</span>
+    </div>
+
+    <div class="details">
+      <span>Einschlafdauer</span><span>15–29 Min.</span>
+      <span>Nachts wach</span><span>1-mal</span>
+      <span>Am Abend</span><span>Sport</span>
+    </div>
+
+    <blockquote>
+      Einmal wach, danach schnell wieder eingeschlafen.
+    </blockquote>
+  </article>
+
+  <div class="actions">
+    <button>‹ Vorige Nacht</button>
+    <button>Bearbeiten</button>
   </div>
-  <span>3/5</span>
- </button>
 
- <nav aria-label="Hauptmenü">
-  <button>Nacht</button>
-  <button class="on">Tagebuch</button>
-  <button class="start">Gute Nacht</button>
-  <button>Verlauf</button>
-  <button>Ich</button>
- </nav>
+  <nav aria-label="Hauptmenü">
+    <button>Nacht</button>
+    <button class="active" aria-current="page">Tagebuch</button>
+    <button class="go">Gute<br>Nacht</button>
+    <button>Verlauf</button>
+    <button>Ich</button>
+  </nav>
 </main>
 </body>
 </html>
 ```
 
-**Mein Favorit für die Detailansicht.** Die Notiz ist hier ein zentraler Bestandteil des Tagebuchs. Bei den ursprünglichen Entwürfen wird sie fast wie ein nachträglicher Zusatz behandelt.
+**Meine Wahl:** Beide Entwürfe gehören ins Produkt, jedoch nicht als konkurrierende Hauptansichten. Astra-4-1 ist die Übersicht. Astra-4-2 öffnet sich beim Antippen einer Nacht.
 
 ---
 
-## 7.5 Bildschirm 5 – Verlauf
+## Astra-5-1
 
-### Astra-5-1
+**Verlauf – „Sieben Nachtspangen“**
 
-**Konzept: Das Nachtlinienregister.**
+Mein bevorzugtes Hauptdiagramm für Nachtbuch. Jeder waagerechte Strich ist eine dokumentierte Bettzeit, kein Schlafverlauf. Die kleinen Endstriche zeigen Anfang und Ende. An einer gemeinsamen Zeitachse erkennt man sofort wechselnde Bettzeiten und spätes Aufstehen.
 
-Jede Nacht ist eine Strecke zwischen zwei tatsächlichen Uhrzeiten. Alle Strecken verwenden dieselbe proportionale Achse.
-
-Keine imaginären Schlafphasen, keine erfundene Qualitätsmessung, kein willkürlich abgeschnittener Balkenmaßstab.
-
-Die 7 h 19 Durchschnitt ergeben sich aus den sieben im Tagebuch gezeigten Bettzeiten.
+Die sieben dargestellten Intervalle entsprechen den Beispieldaten aus Astra-4-1.
 
 ```html
 <!doctype html>
@@ -1732,391 +1355,372 @@ Die 7 h 19 Durchschnitt ergeben sich aus den sieben im Tagebuch gezeigten Bettze
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nachtbuch – Nachtlinienregister</title>
+<title>Nachtbuch – Sieben Nachtspangen</title>
 <style>
 :root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--nacht);color:var(--text);
- font:17px/1.35 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- background:var(--grund);display:flex;flex-direction:column}
-button{font:inherit;background:none;border:0;color:inherit;
- padding:0;min-height:44px;text-align:left}
+  font:17px/1.35 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto}
+button{font:inherit;background:none;color:inherit;border:0;
+  padding:0;min-height:44px}
+header{display:flex;align-items:center;
+  justify-content:space-between;padding:25px 23px 12px}
+h1,h2,p,figure{margin:0}
+h1{font:normal 31px var(--buch)}
+.period{display:flex;gap:13px;font-size:16px}
+.period button{color:var(--gedaempft)}
+.period [aria-pressed=true]{color:var(--akzent);
+  border-bottom:2px solid var(--akzent)}
+.intro{margin:18px 23px 0}
+h2{font:normal 25px var(--buch);margin-bottom:5px}
+.muted{color:var(--gedaempft);font-size:15px}
+figure{margin:20px 17px 0}
+svg{display:block;width:100%;height:auto}
+svg text{font:16px var(--schrift);fill:var(--gedaempft)}
+svg .grid{stroke:var(--karte);stroke-width:1.5;
+  stroke-dasharray:3 5}
+svg .span{fill:none;stroke:var(--akzent2);
+  stroke-width:3.5;stroke-linecap:square}
+svg .today{stroke:var(--akzent);stroke-width:5}
+svg .label{fill:var(--akzent);font-weight:bold}
+figcaption{font-size:15px;color:var(--gedaempft);
+  margin:10px 6px 0}
+.summary{margin:23px 23px 0;padding:15px 0;
+  border-top:1px solid var(--gedaempft);
+  display:grid;grid-template-columns:126px 1fr;align-items:center}
+.summary strong{font-size:32px;letter-spacing:-1px;
+  color:var(--akzent)}
+.summary p{font-size:16px}
+.observation{font:normal 19px/1.4 var(--buch);
+  margin:2px 23px 16px 64px}
+.compare{margin:0 23px 17px;text-align:left;
+  color:var(--akzent2);text-decoration:underline;
+  text-underline-offset:4px}
+nav{margin-top:auto;display:grid;
+  grid-template-columns:1fr 1.25fr 1.5fr 1fr .7fr;
+  background:var(--nacht);align-items:center;padding:0 10px 19px;
+  min-height:93px;font-size:14px}
+nav button{min-height:48px}
+.active{color:var(--akzent);text-decoration:underline;
+  text-underline-offset:7px}
+.go{background:var(--akzent);color:var(--nacht);
+  min-height:74px;align-self:start;border-radius:0 0 17px 3px;
+  font-size:18px;font-weight:700;line-height:1.1}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Verlauf</h1>
+    <div class="period" aria-label="Zeitraum">
+      <button aria-pressed="true">7 Tage</button>
+      <button aria-pressed="false">30 Tage</button>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h2>Wann warst du im Bett?</h2>
+    <p class="muted">9. – 15. Dezember · 7 Einträge</p>
+  </section>
+
+  <figure>
+    <svg viewBox="0 0 356 300" role="img"
+      aria-label="Bettzeiten: Mittwoch 23:20 bis 06:30,
+      Donnerstag 22:50 bis 06:30, Freitag 23:55 bis 06:30,
+      Samstag 00:25 bis 08:10, Sonntag 23:40 bis 07:05,
+      Montag 23:35 bis 06:30, Dienstag 23:10 bis 06:52.">
+
+      <g text-anchor="middle">
+        <text x="60" y="19">22</text>
+        <text x="108" y="19">00</text>
+        <text x="156" y="19">02</text>
+        <text x="204" y="19">04</text>
+        <text x="252" y="19">06</text>
+        <text x="300" y="19">08</text>
+        <text x="348" y="19">10</text>
+      </g>
+
+      <path class="grid"
+        d="M60 29V293 M108 29V293 M156 29V293
+           M204 29V293 M252 29V293 M300 29V293 M348 29V293"/>
+
+      <text x="5" y="54">Mi</text>
+      <text x="5" y="92">Do</text>
+      <text x="5" y="130">Fr</text>
+      <text x="5" y="168">Sa</text>
+      <text x="5" y="206">So</text>
+      <text x="5" y="244">Mo</text>
+      <text class="label" x="5" y="282">Di</text>
+
+      <g class="span">
+        <path d="M92 41V49H264V41"/>
+        <path d="M80 79V87H264V79"/>
+        <path d="M106 117V125H264V117"/>
+        <path d="M118 155V163H304V155"/>
+        <path d="M100 193V201H278V193"/>
+        <path d="M98 231V239H264V231"/>
+        <path class="today" d="M88 269V277H272.8V269"/>
+      </g>
+    </svg>
+
+    <figcaption>
+      Jede Spange zeigt eine eingetragene Bettzeit.
+      Links ins Bett, rechts aufgestanden.
+    </figcaption>
+  </figure>
+
+  <section class="summary">
+    <strong>7 h 19</strong>
+    <p>durchschnittlich im Bett<br>
+      <span class="muted">Dein Gefühl: Ø 3,4 von 5</span>
+    </p>
+  </section>
+
+  <p class="observation">
+    Am Samstag bist du um 08:10 aufgestanden.
+  </p>
+
+  <button class="compare">Abendnotizen vergleichen →</button>
+
+  <nav aria-label="Hauptmenü">
+    <button>Nacht</button>
+    <button>Tagebuch</button>
+    <button class="go">Gute<br>Nacht</button>
+    <button class="active" aria-current="page">Verlauf</button>
+    <button>Ich</button>
+  </nav>
+</main>
+</body>
+</html>
+```
+
+**[S] Datenlogik dieses Diagramms:** Die horizontale Achse reicht von 22:00 bis 10:00. Die dargestellten Anfangs- und Endpunkte wurden proportional aus den Beispielzeiten berechnet. In der tatsächlichen App müsste sich die Achse bei abweichenden Bettzeiten oder Schichtarbeit anpassen und Datumswechsel korrekt behandeln.
+
+---
+
+## Astra-5-2
+
+**Verlauf – „Nacht für Nacht vergleichen“**
+
+Das zweite eigene Diagramm ist speziell für das Produkt und seine begrenzte Datenqualität entwickelt. Statt zwei scheinbar hochpräzise Durchschnittswerte isoliert nebeneinanderzustellen, zeigt es die Verteilung der tatsächlich eingetragenen Bewertungen.
+
+Ein Strich steht für eine Nacht. Die beiden Gruppen dürfen unterschiedlich groß sein. Die Anzahl der Nächte ist sichtbar.
+
+```html
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Nacht für Nacht vergleichen</title>
+<style>
+:root{
+  --grund:#1D1922;--karte:#302A36;--text:#F6EBDD;
+  --gedaempft:#CBBCC8;--akzent:#FFAE87;
+  --akzent2:#9DDBCF;--nacht:#110F16;
+  --schrift:"Source Sans 3",Arial,sans-serif;
+  --buch:"Literata",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+  font:17px/1.35 var(--schrift);font-variant-numeric:tabular-nums}
+main{width:min(390px,100%);height:844px;margin:auto;
+  background:var(--grund);display:flex;flex-direction:column;
+  overflow:auto}
+button{font:inherit;background:none;color:inherit;
+  border:0;min-height:44px;padding:0}
+h1,h2,p,figure{margin:0}
 header{display:flex;justify-content:space-between;
- align-items:center;padding:31px 21px 0}
-h1{font:31px var(--buch);margin:0}
-header button{font-size:16px;color:var(--akzent2)}
-.tabs{display:flex;gap:25px;margin:15px 21px 0;
- border-bottom:1px solid var(--karte)}
-.tabs button{color:var(--gedaempft);font-size:16px}
-.tabs .on{color:var(--akzent);border-bottom:2px solid}
-.summary{margin:25px 21px 0}
-.summary strong{font:45px/1.2 var(--buch);letter-spacing:-1px}
-.summary p{margin:4px 0;color:var(--gedaempft);font-size:16px}
-.chart{margin:23px 21px 0}
-.chart h2{font:22px var(--buch);margin:0 0 8px}
-.key{display:flex;justify-content:space-between;
- color:var(--gedaempft);font-size:14px}
-.axis,.line{display:grid;grid-template-columns:34px 1fr;
- column-gap:9px;align-items:center}
-.axis{margin:14px 0 7px}
-.scale{height:20px;position:relative;
- font-size:13px;color:var(--gedaempft)}
-.scale span{position:absolute;transform:translateX(-50%)}
-.scale span:first-child{transform:none}
-.scale span:last-child{transform:translateX(-100%)}
-.line{height:39px}
-.line b{font-size:15px;font-weight:600}
-.track{height:100%;position:relative;
- border-bottom:1px solid var(--karte)}
-.track:before{content:"";position:absolute;
- left:18.1818%;top:0;bottom:0;
- border-left:1px dashed var(--gedaempft);opacity:.65}
-.sleep{position:absolute;left:var(--a);
- width:calc(var(--b) - var(--a));top:17px;
- height:4px;background:var(--akzent2)}
-.sleep:before,.sleep:after{content:"";position:absolute;
- top:-5px;width:2px;height:14px;background:var(--akzent2)}
-.sleep:before{left:0}
-.sleep:after{right:0}
-.highlight .sleep,.highlight .sleep:before,
-.highlight .sleep:after{background:var(--akzent)}
-.highlight b{color:var(--akzent)}
-.latest{font-size:16px;margin:13px 0 0;color:var(--akzent)}
-.explain{font-size:15px;margin:9px 0 0;
- color:var(--gedaempft)}
-.compare{margin:22px 21px 17px;display:flex;
- justify-content:space-between;align-items:center;
- border-top:1px solid var(--gedaempft);padding:9px 0}
-.compare span{color:var(--akzent2)}
-nav{margin-top:auto;display:flex;justify-content:space-between;
- background:var(--nacht);padding:15px 18px 25px;gap:5px}
-nav button{font-size:14px}
-nav .on{color:var(--akzent2);border-bottom:2px solid}
-nav .start{color:var(--akzent);font-weight:bold}
+  align-items:center;padding:24px 23px 11px}
+header button{color:var(--akzent2)}
+header span{color:var(--gedaempft);font-size:16px}
+.intro{padding:11px 23px 0}
+h1{font:normal 29px/1.22 var(--buch)}
+.intro p{margin-top:8px;color:var(--gedaempft);font-size:15px}
+.groups{display:grid;grid-template-columns:1fr 1fr;
+  margin:23px 23px 0;column-gap:28px}
+.groups section{border-top:2px solid var(--akzent);
+  padding-top:11px}
+.groups section:last-child{border-color:var(--akzent2)}
+.groups strong{font-size:41px;line-height:1.15;
+  color:var(--akzent);font-weight:600}
+.groups section:last-child strong{color:var(--akzent2)}
+.groups small{font-size:16px;color:var(--gedaempft)}
+.groups p{font-size:16px}
+figure{margin:22px 23px 0}
+figcaption{font-size:15px;color:var(--gedaempft);
+  margin-bottom:11px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--gedaempft);font:16px var(--schrift)}
+svg .number{fill:var(--text);font-weight:600;font-size:18px}
+svg .with{stroke:var(--akzent);stroke-width:4}
+svg .without{stroke:var(--akzent2);stroke-width:4}
+svg .guide{stroke:var(--karte);stroke-width:1}
+.explanation{margin:17px 23px 0;padding-left:15px;
+  border-left:2px solid var(--akzent)}
+.explanation p{font-size:16px}
+.explanation p+p{margin-top:10px;color:var(--gedaempft)}
+.other{margin:11px 23px 16px;text-align:left;
+  color:var(--akzent2);text-decoration:underline;
+  text-underline-offset:4px}
+nav{margin-top:auto;display:grid;
+  grid-template-columns:1fr 1.25fr 1.5fr 1fr .7fr;
+  align-items:center;background:var(--nacht);
+  padding:0 10px 19px;min-height:93px;font-size:14px}
+nav button{min-height:48px}
+.active{color:var(--akzent);text-decoration:underline;
+  text-underline-offset:7px}
+.go{background:var(--akzent);color:var(--nacht);
+  min-height:74px;align-self:start;border-radius:0 0 17px 3px;
+  font-size:18px;font-weight:700;line-height:1.1}
 </style>
 </head>
 <body>
 <main>
- <header>
-  <h1>Verlauf</h1>
-  <button>PDF-Protokoll</button>
- </header>
+  <header>
+    <button>‹ Verlauf</button>
+    <span>Letzte 30 Tage</span>
+  </header>
 
- <div class="tabs">
-  <button class="on">7 Tage</button>
-  <button>30 Tage</button>
- </div>
+  <section class="intro">
+    <h1>Kaffee am Abend</h1>
+    <p>16. November – 15. Dezember<br>
+      Dein durchschnittliches Gefühl am Morgen</p>
+  </section>
 
- <section class="summary">
-  <strong>7 h 19</strong>
-  <p>Durchschnittliche Zeit im Bett</p>
-  <p>9.–15. Dezember · 7 Einträge</p>
- </section>
-
- <section class="chart">
-  <h2>Wann warst du im Bett?</h2>
-  <div class="key">
-   <span>Anfang: ins Bett</span>
-   <span>Ende: aufgestanden</span>
+  <div class="groups">
+    <section>
+      <p>Mit Kaffee</p>
+      <strong>2,9</strong> <small>/ 5</small>
+      <p>10 Nächte</p>
+    </section>
+    <section>
+      <p>Ohne Kaffee</p>
+      <strong>3,8</strong> <small>/ 5</small>
+      <p>15 Nächte</p>
+    </section>
   </div>
 
-  <div class="axis">
-   <span></span>
-   <div class="scale">
-    <span style="left:0%">22</span>
-    <span style="left:18.1818%">00</span>
-    <span style="left:45.4545%">03</span>
-    <span style="left:72.7273%">06</span>
-    <span style="left:100%">09</span>
-   </div>
-  </div>
+  <figure>
+    <figcaption>Ein Strich = eine Nacht · Gefühl von 1 bis 5</figcaption>
 
-  <div class="line" aria-label="Mittwoch 23:35 bis 06:30">
-   <b>Mi</b>
-   <div class="track">
-    <i class="sleep" style="--a:14.3939%;--b:77.2727%"></i>
-   </div>
-  </div>
+    <svg viewBox="0 0 344 224" role="img"
+      aria-label="Mit Kaffee: einmal Gefühl 1, zweimal 2, viermal 3,
+      dreimal 4, keinmal 5. Ohne Kaffee: keinmal 1, einmal 2,
+      viermal 3, siebenmal 4 und dreimal 5.">
 
-  <div class="line" aria-label="Donnerstag 22:50 bis 06:30">
-   <b>Do</b>
-   <div class="track">
-    <i class="sleep" style="--a:7.5758%;--b:77.2727%"></i>
-   </div>
-  </div>
+      <path class="guide"
+        d="M0 46H344 M0 88H344 M0 130H344 M0 172H344 M0 214H344"/>
 
-  <div class="line" aria-label="Freitag 23:20 bis 06:30">
-   <b>Fr</b>
-   <div class="track">
-    <i class="sleep" style="--a:12.1212%;--b:77.2727%"></i>
-   </div>
-  </div>
+      <g text-anchor="middle" class="number">
+        <text class="number" x="172" y="32">1</text>
+        <text class="number" x="172" y="74">2</text>
+        <text class="number" x="172" y="116">3</text>
+        <text class="number" x="172" y="158">4</text>
+        <text class="number" x="172" y="200">5</text>
+      </g>
 
-  <div class="line" aria-label="Samstag 23:55 bis 06:30">
-   <b>Sa</b>
-   <div class="track">
-    <i class="sleep" style="--a:17.4242%;--b:77.2727%"></i>
-   </div>
-  </div>
+      <g class="with">
+        <path d="M140 15l-4 21"/>
+        <path d="M140 57l-4 21 M125 57l-4 21"/>
+        <path d="M140 99l-4 21 M125 99l-4 21
+                 M110 99l-4 21 M95 99l-4 21"/>
+        <path d="M140 141l-4 21 M125 141l-4 21
+                 M110 141l-4 21"/>
+      </g>
 
-  <div class="line" aria-label="Sonntag 00:25 bis 08:10">
-   <b>So</b>
-   <div class="track">
-    <i class="sleep" style="--a:21.9697%;--b:92.4242%"></i>
-   </div>
-  </div>
+      <g class="without">
+        <path d="M208 57l-4 21"/>
+        <path d="M208 99l-4 21 M223 99l-4 21
+                 M238 99l-4 21 M253 99l-4 21"/>
+        <path d="M208 141l-4 21 M223 141l-4 21
+                 M238 141l-4 21 M253 141l-4 21
+                 M268 141l-4 21 M283 141l-4 21
+                 M298 141l-4 21"/>
+        <path d="M208 183l-4 21 M223 183l-4 21
+                 M238 183l-4 21"/>
+      </g>
 
-  <div class="line" aria-label="Montag 23:40 bis 07:05">
-   <b>Mo</b>
-   <div class="track">
-    <i class="sleep" style="--a:15.1515%;--b:82.5758%"></i>
-   </div>
-  </div>
+      <g text-anchor="start">
+        <text x="4" y="32">1</text>
+        <text x="4" y="74">2</text>
+        <text x="4" y="116">4</text>
+        <text x="4" y="158">3</text>
+        <text x="4" y="200">0</text>
+      </g>
+      <g text-anchor="end">
+        <text x="340" y="32">0</text>
+        <text x="340" y="74">1</text>
+        <text x="340" y="116">4</text>
+        <text x="340" y="158">7</text>
+        <text x="340" y="200">3</text>
+      </g>
+    </svg>
+  </figure>
 
-  <div class="line highlight" aria-label="Dienstag 23:10 bis 06:52">
-   <b>Di</b>
-   <div class="track">
-    <i class="sleep" style="--a:10.6061%;--b:80.6061%"></i>
-   </div>
-  </div>
+  <section class="explanation">
+    <p>5 Nächte ohne Kaffeeangabe sind nicht enthalten.</p>
+    <p>Das ist ein Zusammenhang in deinen Einträgen.
+      Er beweist keine Ursache.</p>
+  </section>
 
-  <p class="latest">Dienstag · 23:10 bis 06:52 Uhr</p>
-  <p class="explain">
-   Die Linien zeigen deine Bettzeiten, nicht
-   gemessenen Schlaf.
-  </p>
- </section>
+  <button class="other">Andere Abendnotiz auswählen →</button>
 
- <button class="compare">
-  Abendnotizen vergleichen
-  <span>→</span>
- </button>
-
- <nav aria-label="Hauptmenü">
-  <button>Nacht</button>
-  <button>Tagebuch</button>
-  <button class="start">Gute Nacht</button>
-  <button class="on">Verlauf</button>
-  <button>Ich</button>
- </nav>
+  <nav aria-label="Hauptmenü">
+    <button>Nacht</button>
+    <button>Tagebuch</button>
+    <button class="go">Gute<br>Nacht</button>
+    <button class="active" aria-current="page">Verlauf</button>
+    <button>Ich</button>
+  </nav>
 </main>
 </body>
 </html>
 ```
 
-**Wichtige Produktionsregel für Schichtarbeit:** Die Achse 22–09 Uhr ist hier nur für die gezeigten Beispieldaten geeignet. Bei Tagschlaf oder anderen Schichten muss sich die dargestellte Zeitspanne anpassen. Die Einträge dürfen nicht an den Diagrammgrenzen abgeschnitten werden.
+### Rechnerische Kontrolle der Beispieldaten
+
+**[S]** Das letzte Diagramm enthält absichtlich keine beliebig gesetzten Durchschnittswerte.
+
+| Gefühl | Mit Kaffee | Ohne Kaffee |
+|---:|---:|---:|
+| 1 | 1 | 0 |
+| 2 | 2 | 1 |
+| 3 | 4 | 4 |
+| 4 | 3 | 7 |
+| 5 | 0 | 3 |
+| **Nächte** | **10** | **15** |
+| **Summe der Bewertungen** | **29** | **57** |
+| **Durchschnitt** | **2,9** | **3,8** |
+
+Die fünf weiteren Nächte sind ohne Kaffeeangabe und deshalb ausgeschlossen.
+
+**[E]** In der Produktion würde ich vor Veröffentlichung eines solchen Vergleichs außerdem eine begründete Mindestmenge vergleichbarer Einträge pro Gruppe definieren. Eine feste wissenschaftliche Mindestzahl lässt sich aus diesem Auftrag nicht ableiten.
 
 ---
 
-### Astra-5-2
+## Abschließende Auswahl der eigenen Entwürfe
 
-**Konzept: Das Vergleichsblatt.**
-
-Nicht nur Durchschnittswerte zeigen, sondern die einzelnen Nächte sichtbar lassen. Das macht unmittelbar deutlich, wie dünn oder belastbar die persönliche Datengrundlage ist.
-
-Beispieldaten:
-
-- Mit Kaffee nach 16 Uhr: Bewertungen 3, 2, 3 → Durchschnitt 2,7.
-- Ohne Kaffee nach 16 Uhr: Bewertungen 5, 4, 4 → Durchschnitt 4,3.
-- Eine Nacht ohne Angabe.
-
-Die kleine Stichprobe ist absichtlich sichtbar. Sie dient nicht dazu, eine Schlafwirkung von Kaffee zu behaupten.
-
-```html
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nachtbuch – Persönliches Vergleichsblatt</title>
-<style>
-:root{
- --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
- --gedaempft:#C6B9C5;--akzent:#FFB476;
- --akzent2:#8FDED1;--nacht:#16131B;
- --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
- --buch:"Literata",Georgia,serif
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--nacht);color:var(--text);
- font:17px/1.35 var(--schrift)}
-main{width:min(390px,100%);min-height:844px;margin:auto;
- background:var(--grund);display:flex;flex-direction:column}
-button{font:inherit;background:none;border:0;color:inherit;
- padding:0;text-align:left;min-height:44px}
-header{padding:29px 22px 0;display:flex;
- justify-content:space-between;align-items:center}
-header button{color:var(--akzent2);font-size:16px}
-header span{font-size:15px;color:var(--gedaempft)}
-.intro{margin:18px 22px 0}
-.eyebrow{font-size:13px;letter-spacing:1.5px;
- font-weight:700;color:var(--akzent)}
-h1{font:32px/1.17 var(--buch);margin:9px 0}
-.intro p{font-size:16px;color:var(--gedaempft);margin:0}
-.factor{margin:17px 22px 0;display:flex;
- justify-content:space-between;align-items:center;
- border-top:1px solid var(--gedaempft);
- border-bottom:1px solid var(--karte);padding:10px 0}
-.factor span{color:var(--akzent2);font-size:15px}
-.plot{margin:20px 22px 0}
-.plot h2{font:21px var(--buch);margin:0 0 6px}
-.axis,.marks{display:grid;grid-template-columns:repeat(5,1fr);
- align-items:center;text-align:center;gap:4px}
-.axis{font-size:14px;color:var(--gedaempft);
- border-bottom:1px solid var(--gedaempft);padding:8px 0}
-.group{display:flex;justify-content:space-between;
- align-items:baseline;margin:15px 0 7px}
-.group b{font-size:18px}
-.group span{font-size:15px;color:var(--gedaempft)}
-.group strong{font:28px var(--buch);color:var(--akzent)}
-.second strong{color:var(--akzent2)}
-.marks{min-height:60px;border-bottom:1px solid var(--karte);
- padding:4px 0 10px;align-items:end}
-.marks div{display:flex;flex-wrap:wrap;gap:5px;
- justify-content:center;align-content:end}
-.marks i{font-style:normal;font-size:14px;
- border:1px solid var(--akzent);color:var(--akzent);
- display:grid;place-items:center;min-width:26px;height:29px;
- border-radius:2px}
-.marks.cool i{border-color:var(--akzent2);color:var(--akzent2)}
-.caption{font-size:14px;color:var(--gedaempft);margin:10px 0}
-.caution{margin:12px 22px 0;padding:12px 0 12px 14px;
- border-left:3px solid var(--akzent)}
-.caution strong{font-size:17px}
-.caution p{font-size:15px;color:var(--gedaempft);
- margin:5px 0 0}
-.more{margin:12px 22px 16px;color:var(--akzent2);
- font-size:16px}
-nav{margin-top:auto;display:flex;justify-content:space-between;
- padding:15px 18px 25px;background:var(--nacht);gap:5px}
-nav button{font-size:14px}
-nav .on{color:var(--akzent2);border-bottom:2px solid}
-nav .start{color:var(--akzent);font-weight:bold}
-</style>
-</head>
-<body>
-<main>
- <header>
-  <button>← Verlauf</button>
-  <span>9.–15. Dezember</span>
- </header>
-
- <section class="intro">
-  <div class="eyebrow">DEINE ABENDNOTIZEN</div>
-  <h1>Kaffee und dein<br>Schlafgefühl</h1>
-  <p>Sieben Nächte · sechs mit Angabe</p>
- </section>
-
- <button class="factor">
-  Kaffee nach 16 Uhr
-  <span>Ändern ↓</span>
- </button>
-
- <section class="plot">
-  <h2>Gefühl am Morgen</h2>
-
-  <div class="axis" aria-label="Bewertungsskala von 1 bis 5">
-   <span>1</span><span>2</span><span>3</span>
-   <span>4</span><span>5</span>
-  </div>
-
-  <div class="group">
-   <div><b>Mit Kaffee</b><br><span>3 Nächte</span></div>
-   <strong>Ø 2,7</strong>
-  </div>
-
-  <div class="marks"
-       aria-label="Mit Kaffee: 12. Dezember Bewertung 2,
-       9. und 14. Dezember Bewertung 3">
-   <div></div>
-   <div><i>12</i></div>
-   <div><i>9</i><i>14</i></div>
-   <div></div>
-   <div></div>
-  </div>
-
-  <div class="group second">
-   <div><b>Ohne Kaffee</b><br><span>3 Nächte</span></div>
-   <strong>Ø 4,3</strong>
-  </div>
-
-  <div class="marks cool"
-       aria-label="Ohne Kaffee: 13. und 15. Dezember Bewertung 4,
-       10. Dezember Bewertung 5">
-   <div></div>
-   <div></div>
-   <div></div>
-   <div><i>13</i><i>15</i></div>
-   <div><i>10</i></div>
-  </div>
-
-  <p class="caption">
-   Jede Marke steht für einen Dezembertag.<br>
-   11. Dezember: keine Angabe zu Kaffee.
-  </p>
- </section>
-
- <aside class="caution">
-  <strong>Noch wenige Einträge</strong>
-  <p>
-   Die Unterschiede beschreiben deine Angaben.
-   Sie zeigen nicht, ob Kaffee die Ursache ist.
-  </p>
- </aside>
-
- <button class="more">30 Tage ansehen →</button>
-
- <nav aria-label="Hauptmenü">
-  <button>Nacht</button>
-  <button>Tagebuch</button>
-  <button class="start">Gute Nacht</button>
-  <button class="on">Verlauf</button>
-  <button>Ich</button>
- </nav>
-</main>
-</body>
-</html>
-```
-
-Das Vergleichsblatt ist bewusst weniger spektakulär als animierte Säulen und große Prozentwerte. Dafür kann der Nutzer die eigene Beobachtung tatsächlich nachvollziehen.
-
-Für 30 Tage würde ich statt einzelner Datumsmarken bei einer Häufung pro Bewertungsstufe eine gestapelte Häufigkeitsdarstellung verwenden. Die genauen Nächte wären anschließend über die betreffende Bewertungsstufe erreichbar.
-
----
-
-## 7.6 Meine Auswahl aus den acht eigenen Entwürfen
-
-| Bildschirm | Favorit | Warum |
+| Funktion | Meine Wahl | Verwendung |
 |---|---|---|
-| Start | **Astra-1-1** | Eigene Weckpartitur, große Zeit, klare Handlung |
-| Morgen-Eintrag | **Astra-2-2** | Gut lesbare Einzelauswahl ohne verpflichtenden Assistenten |
-| Tagebuch | **Astra-4-1** | Schneller Überblick und echte Registerstruktur |
-| Tagebuchdetail | **Astra-4-2** | Persönliche Notizen erhalten angemessenen Raum |
-| Verlauf | **Astra-5-1** | Ehrliche Darstellung der tatsächlich vorhandenen Zeiten |
-| Faktorvergleich | **Astra-5-2** | Nachvollziehbare eigene Beobachtungen statt künstlicher Präzision |
+| Start | **Astra-1-1** | Hauptansicht mit eigenem Lautstärkemotiv |
+| Schichtarbeit | Astra-1-2 | Übernahme der Datums- und Ablaufdarstellung |
+| Morgen | **Astra-2-2** | Schneller täglicher Einstieg |
+| Morgen, vollständig | Astra-2-1 | Erweiterte freiwillige Eingabe |
+| Tagebuch | **Astra-4-1** | Chronologische Übersicht |
+| Einzelne Nacht | Astra-4-2 | Persönliche Detailansicht |
+| Verlauf | **Astra-5-1** | Hauptdiagramm für eingetragene Bettzeiten |
+| Zusammenhänge | Astra-5-2 | Vertiefung einzelner Abendnotizen |
 
-Ich würde die Varianten 4-1/4-2 und 5-1/5-2 nicht als gegenseitig ausschließende Alternativen behandeln. Sie ergänzen sich sinnvoll als Übersicht und Vertiefung.
+**Meine klare Empfehlung:** Nachtbuch sollte nicht versuchen, wie der schönere Sleep Cycle auszusehen. Es sollte optisch und funktional das überzeugendste persönliche Schlaf-Tagebuch sein, das gerade **nicht** vorgibt, den Menschen im Schlaf zu vermessen.
 
-## Abschließende Freigabeempfehlung
-
-**Nicht freigeben:** Stil 1 als unverändertes Grundsystem mit durchgehend Variante A.
-
-**Zur nächsten Entwurfsrunde freigeben:**
-
-- Stil 5 als bestehende Vergleichsbasis.
-- „Nachtdruck“ als unabhängige, dunkle Gegenrichtung.
-- Die Lautstärkerampe als eigenes Produktinstrument.
-- Das Nachtregister als durchgängige Darstellung.
-- Einen Morgen-Eintrag, der mit einer einzigen Bewertung abgeschlossen werden kann.
-- Ein Arztprotokoll, das konsequent zwischen Bettzeit, geschätzten Angaben und unbekannten Daten unterscheidet.
-
-Vor einer endgültigen Designentscheidung würde ich beide Stilrichtungen anhand derselben Aufgaben in einem dunklen Raum, mit großer Schrift, einhändiger Bedienung und auf einem kleinen iPhone gegeneinander testen.
-
-**Der entscheidende Wettbewerbsvorteil von Nachtbuch sollte nicht sein, dass es Schlaftracking schöner darstellt. Er sollte sein, dass die App dem Nutzer nichts über seinen Schlaf vormacht.**
+Der Lautstärkekamm, die Nachtspangen und die typografische Sprache eines persönlichen Buches ergeben dafür eine zusammenhängende, eigenständig ausbaubare Marke.

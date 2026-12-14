@@ -1,425 +1,528 @@
 # Gegenlesen: frage-design-fundwert-1
 
-Stand: 2026-12-14 15:57 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-fundwert-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-1.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-2.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-3.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-4.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-5.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-6.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-2.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-3.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-4.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-5.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-6.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-stile.jpg · geschätzte Kosten: 1.09 $
+Stand: 2026-12-14 16:38 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-fundwert-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-1.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-2.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-3.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-4.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-5.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-6.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-2.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-3.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-4.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-5.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-grau-6.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert/fundwert-stile.jpg · geschätzte Kosten: 1.14 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
 # Design-Prüfung „Fundwert“ – Runde 1
 
-**Mein Voraburteil:** Die Inventarkarte ist eine tragfähige, eigenständige Designrichtung. Der Vorschlag verwechselt allerdings stellenweise eine hohe Informationsdichte mit Professionalität. Ausgerechnet für die Zielgruppe und den Einsatz auf dem Flohmarkt ist das gefährlich. Ich würde die gestalterische Idee behalten, aber die Bedienoberfläche deutlich entschlacken.
+**Mein Urteil vorweg:** Die Inventarkarte ist eine tragfähige Designidee. Die derzeitigen Entwürfe verwechseln aber stellenweise **gestalterische Eigenständigkeit mit hoher Informationsdichte**. Besonders die Varianten A sehen auf den ersten Blick durchdacht aus, verlangen auf den zweiten Blick aber zu viel Lesearbeit.
 
-**Kennzeichnung der Aussagegrundlage:**
+Ich würde die Gestaltung weiterentwickeln, nicht verwerfen. Allerdings würde ich **keinen der sechs A-Bildschirme unverändert in die Entwicklung geben.**
 
-- **[S] Sicher:** unmittelbar auf den gelieferten Bildern erkennbar, aus dem Auftrag bekannt oder rechnerisch überprüfbar.
-- **[G] Gedächtnis:** bekannte Gestaltungsprinzipien und Plattformempfehlungen, nicht aktuell nachgeschlagen.
-- **[E] Einschätzung:** mein fachliches Urteil, einschließlich aller Punktbewertungen, Ähnlichkeitsurteile und erwarteten Nutzerreaktionen. Keine Nutzertests.
+**Kennzeichnung der Aussagen:**
 
-Ich bewerte die tatsächlich gezeigten Entwürfe, nicht ihre denkbar bessere spätere Umsetzung. Die Marktführervariante M ist ausschließlich die gelieferte Referenzzeichnung. Eine Prüfung gegen die aktuelle veröffentlichte Konkurrenz-App oder den gesamten App Store ist damit nicht möglich.
+- **[Sicher]** Direkt auf den gelieferten Bildern erkennbar oder rechnerisch überprüfbar.
+- **[Gedächtnis]** Allgemeines Gestaltungswissen bzw. mir bekannte Plattformempfehlungen, hier nicht aktuell nachgeschlagen.
+- **[Schätzung]** Mein Expertenurteil über Bedienbarkeit, Wirkung, Wiedererkennbarkeit und Nutzerverhalten. Kein Nutzertest.
 
----
-
-## 1. Einzelbewertung aller 24 Varianten
-
-### Bewertungsmaßstab
-
-| Kürzel | Kriterium | Gewicht |
-|---|---|---:|
-| A | Hauptaufgabe schnell erledigt | 25 % |
-| B | Lesbarkeit im tatsächlichen Einsatz | 20 % |
-| C | Ehrlichkeit und Vertrauenswürdigkeit | 15 % |
-| D | Vertrautheit des Ablaufs | 10 % |
-| E | Eigenständigkeit | 20 % |
-| F | Robustheit bei Übersetzung, großer Schrift und kleinen Geräten | 10 % |
-
-**Berechnung [S]:** Summe = A × 0,25 + B × 0,20 + C × 0,15 + D × 0,10 + E × 0,20 + F × 0,10.
-
-Die Sperrprüfung aus Aufgabe 2 ist entsprechend dem gewünschten Tabellenformat bereits eingetragen. Ihre genaue Herleitung folgt unter Punkt 2.
-
-### Bildschirm 1 – Start
-
-| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| **A · Inventarkarte** | 4 | 3 | 5 | 5 | 5 | 2 | **4,05** | 6/6 | 5/6 | 0 | Ja |
-| B · Fundbuch | 5 | 4 | 3 | 4 | 3 | 4 | 3,90 | 5/6 | 4/6 | 0 | Ja |
-| C · Standpreis | 3 | 4 | 3 | 3 | 4 | 3 | 3,40 | 5/6 | 4/6 | 0 | Ja |
-| D · Direktkamera | 3 | 2 | 3 | 4 | 3 | 3 | 2,90 | 5/6 | 4/6 | 0 | Ja |
-
-**A:** Der deutlichste eigene Produktcharakter. Karteikartenstapel, Inventarnummer, Wertspanne und Maßstab erzählen gemeinsam eine Geschichte. Die Hauptaktion steht allerdings erst unter einer umfangreichen vergangenen Auswertung. Für den Erststart fehlt ein überzeugender Zustand ohne Sammlung.
-
-**B:** Der funktional beste Einstieg. „Neuer Eintrag mit Foto“ ist sofort auffindbar. Die App sieht allerdings eher nach einem persönlichen Inventarprotokoll als nach einem leistungsfähigen Erkenner aus. Die Werkzeugzeile unten ist kaum als Bedienoberfläche erkennbar.
-
-**C:** Eine starke Spezialansicht, aber eine schlechte universelle Startseite. Wer den Nachlass seiner Eltern aufnimmt, hat keinen Standpreis. Die vier vorab sichtbaren Urteile suggerieren außerdem eine Entscheidung, bevor überhaupt ein Stück erkannt wurde.
-
-**D:** Direkt zur Kamera klingt schneller, als es tatsächlich sein muss. Kameraberechtigung, ungeeignete Startsituation, schlechte Lichtverhältnisse und fehlender sichtbarer Auslöser sprechen dagegen. Der große schwarze Bereich ist kein wertvoller Markenraum.
-
-### Bildschirm 2 – Aufnahme und Auswertung
-
-| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| A · Live-Karteikarte | 4 | 2 | 3 | 4 | 5 | 2 | 3,45 | 5/6 | 3/6 | 0 | Ja |
-| **B · Geführte Aufnahme** | 5 | 5 | 4 | 4 | 3 | 4 | **4,25** | 4/6 | 3/6 | 0 | Ja |
-| C · Auswertung | 2 | 4 | 2 | 3 | 2 | 4 | 2,70 | 4/6 | 3/6 | 0 | Ja |
-| D · Fotoauswahl | 4 | 3 | 4 | 3 | 2 | 5 | 3,40 | 4/6 | 4/6 | 0 | Ja |
-
-**Wichtige Einschränkung [S]:** Die vier Varianten zeigen nicht denselben Zustand. C zeigt eine laufende Auswertung, D eine Fotoauswahl, A und B eine Aufnahme. Das ist kein sauberer Vergleich gleichwertiger Alternativen. Bewertet wird ihre Eignung als vorherrschendes Konzept für diesen Bildschirm.
-
-**A:** Die sich füllende Inventarkarte ist gestalterisch interessant. Funktional konkurrieren Sucher, Aufnahmefortschritt, vier Fotofelder, Zwischenergebnis und zwei Schaltflächen. „0/4 Vorne – da“ ist zudem eine unnötig verwirrende Zählweise.
-
-**B:** Klarer Sieger. Eine konkrete Anweisung, ein Motiv, eine Hauptaktion, eine Ausweichmöglichkeit. Das hilft einem Menschen, der nicht weiß, welches Detail für die Bestimmung wichtig ist.
-
-**C:** Die blaue Scanlinie ist austauschbare Scanner-Ästhetik. „Preise vergleichen“ und „dauert etwa 10 Sekunden“ sind nur zulässig als Produktversprechen, wenn diese Vorgänge tatsächlich stattfinden beziehungsweise die Zeitangabe technisch belastbar ist. Das Bild belegt beides nicht.
-
-**D:** Als ergänzende Importansicht sinnvoll. Als bevorzugter Einstieg wird zu wenig erklärt, welche Fotos die Qualität verbessern.
-
-### Bildschirm 3 – Ergebnis
-
-| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| **A · Vollständige Inventarkarte** | 4 | 3 | 4 | 5 | 5 | 2 | **3,90** | 5/6 | 5/6 | 0 | Ja |
-| B · Register | 4 | 4 | 3 | 5 | 3 | 3 | 3,65 | 5/6 | 5/6 | 0 | Ja |
-| C · Flohmarkt-Urteil | 3 | 4 | 1 | 3 | 4 | 2 | 3,00 | 5/6 | 5/6 | 0 | Ja |
-| D · Verkaufskanäle | 3 | 3 | 2 | 4 | 3 | 2 | 2,85 | 5/6 | 4/6 | 0 | Ja |
-
-**A:** Das überzeugendste Ergebnisformat. Es zeigt nicht nur eine Wertspanne, sondern begründet die Bestimmung, benennt Unsicherheit und liefert Prüfhinweise. Genau hier kann Fundwert gegenüber einem simplen Foto-Erkenner gewinnen. Die winzige Schrift macht einen erheblichen Teil dieses Vorteils wieder zunichte.
-
-**B:** Sehr brauchbare Informationsarchitektur. Aber die wichtigen Grenzen der Einschätzung dürfen nicht auf einem anderen Register verschwinden. Der Nutzer sieht „80–140 €“ riesig und „Wert unklar“ wesentlich kleiner. Die visuelle Aussage widerspricht der sprachlichen Einschränkung.
-
-**C:** Der gefährlichste Entwurf der gesamten Reihe. Ein riesiges **„Schnäppchen“** und darunter klein „falls es kein Nachbau ist“ sind keine ausgewogene Unsicherheitskommunikation. Die Einschränkung kann die komplette Kaufentscheidung umkehren. Das ist nicht mit einer Fußnote zu lösen.
-
-**D:** Drei Marktspannen können grundsätzlich hilfreich sein. Hier bleiben „Verkauf“ und „Händler“ jedoch begrifflich unscharf. Händlerankauf, Händlerangebot und tatsächlich erzielter Privatverkauf sind verschiedene Dinge. Die Darstellung erzeugt mehr Genauigkeit, als sie erklärt.
-
-### Bildschirm 4 – Sammlung
-
-| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| **A · Karteikasten** | 5 | 2 | 4 | 4 | 5 | 1 | **3,75** | 5/6 | 5/6 | 0 | Ja |
-| B · Vitrine | 2 | 2 | 3 | 4 | 4 | 3 | 2,85 | 4/6 | 2/6 | 0 | Nein |
-| C · Nach Raum | 3 | 4 | 3 | 2 | 3 | 4 | 3,20 | 5/6 | 3/6 | 1 | Ja |
-| D · Tabelle | 3 | 3 | 2 | 3 | 2 | 2 | 2,55 | 4/6 | 3/6 | 1 | Ja |
-
-**A:** Mit Abstand das beste Sammlungsmodell: Suche, Sortierung, Kategorie, Einzelspanne und Gesamtspanne. Gleichzeitig der schlechteste Entwurf für Barrierefreiheit. Vertikale Register, extrem kleine Inventarnummern und mehrere konkurrierende Preisbalken ergeben eher eine verkleinerte Desktop-Anwendung als eine gute iPhone-App.
-
-**B:** Die Regalböden sind eine schöne Idee für eine optionale Ansicht. Aber fünf verschiedene Porzellanteller, Uhren oder Stühle werden als ähnliche Piktogramme kaum unterscheidbar sein. Es fehlen Namen, Suche und erkennbare Sortierung.
-
-**C:** Sehr gute Zusatzfunktion für Nachlässe. Als Standardansicht fehlen Gesamtspanne und direkter Zugang zum einzelnen Gegenstand. Außerdem müsste jeder Fund einem Raum zugeordnet werden können, ohne die Aufnahme unnötig zu verlängern.
-
-**D:** Effizient für eine exportierte Liste, schwach als primäre Sammlung. Keine Gesamtspanne, keine Fotos, keine erkennbare Suche. Das Eurozeichen fehlt bei den gezeigten Einzelspannen.
-
-### Bildschirm 5 – Fragen
-
-| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| **A · Anfragezettel** | 3 | 3 | 3 | 3 | 5 | 2 | **3,30** | 5/6 | 5/6 | 0 | Ja |
-| B · Objektchat | 4 | 4 | 2 | 5 | 2 | 4 | 3,40 | 3/6 | 2/6 | 0 | Nein |
-| C · Merkblätter | 3 | 4 | 4 | 2 | 2 | 5 | 3,25 | 3/6 | 4/6 | 2 | Nein |
-| D · Fragen nach Stück | 2 | 4 | 3 | 3 | 2 | 4 | 2,85 | 4/6 | 4/6 | 2 | Nein |
-
-**A:** Das Anfragearchiv mit Bezug zum konkreten Gegenstand ist ein echter Unterschied zum üblichen Chatbot. Aber wo stellt der Nutzer eine frei formulierte Frage? Gezeigt werden ausschließlich vorgefertigte Auswahlmöglichkeiten.
-
-„Für Sicherheit ein Foto im Streiflicht“ geht außerdem zu weit. Ein weiteres Foto kann die Beurteilung verbessern, aber keine Echtheit garantieren.
-
-**B:** Die vertrauteste Bedienung und die höchste unbereinigte Punktzahl. Gestalterisch bleibt es ein Chat mit anders gezeichneten Nachrichtenblasen. Keine Empfehlung als eigenständige Hauptansicht.
-
-**C:** Eine sinnvolle Wissensbibliothek, aber keine überzeugende Umsetzung des Menüpunktes „Fragen“. Die eigentliche Fragefunktion ist nachgeordnet.
-
-**D:** Zeigt eine Liste von Gegenständen statt der Fragen. Der Nutzer muss sich erinnern, zu welchem Stück eine frühere Antwort gehört hat. „1 Fragen“ ist ein sichtbarer Fehler bei der Pluralbildung und ein Warnsignal für die geplanten acht Sprachen.
-
-### Bildschirm 6 – Profil
-
-| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| **A · Stammblatt** | 4 | 3 | 4 | 4 | 5 | 2 | **3,80** | 6/6 | 4/6 | 0 | Ja |
-| B · Einstellungsliste | 4 | 5 | 3 | 5 | 1 | 5 | 3,65 | 3/6 | 1/6 | 1 | Nein |
-| C · Sprachwahl | 1 | 5 | 4 | 2 | 1 | 5 | 2,75 | 4/6 | 3/6 | 1 | Ja |
-| D · Übersicht | 2 | 3 | 2 | 2 | 2 | 2 | 2,20 | 5/6 | 3/6 | 1 | Ja |
-
-**A:** Die sichtbar gestempelten Gratis-Einschätzungen sind eine ausgezeichnete Übertragung der Markenidee auf das Geschäftsmodell. Der angezeigte Jahrespreis ist verständlicher als ein unverbindliches „Premium holen“. Das ist keine Aussage darüber, ob 34,99 € wirtschaftlich der richtige Preis sind.
-
-Die acht schmalen Sprachschalter funktionieren dagegen bereits im gezeigten Format schlecht. „Datei im iPhone“ erklärt keine Sicherung, und „Fotos nur zur Auswertung“ erklärt noch keine lokale Verarbeitung.
-
-**B:** Die bedienbarste konventionelle Lösung. Das ist bei Einstellungen grundsätzlich kein Fehler. Nach den ausdrücklich verlangten Sperrregeln reicht der Abstand allerdings nicht.
-
-**C:** Ein brauchbarer Unterbildschirm zur Sprachwahl, kein Profil. Seine formale Zulässigkeit macht ihn nicht zu einem geeigneten Hauptbildschirm.
-
-**D:** Hier wurden Einstellungen in eine Übersicht verwandelt, ohne die eigentlichen Handlungen klar zu machen. Insbesondere Aboverwaltung, Datenschutz und Sicherung sind zu wichtig für knappe, mehrdeutige Kacheln.
+Die Bewertungen beziehen sich auf die gelieferten Bildschirmbilder, nicht auf eine funktionierende App. Die tatsächliche Kameraqualität, Auswertungsgeschwindigkeit, lokale Verarbeitung, Marktpreise und Zahlungsbereitschaft sind damit nicht überprüfbar.
 
 ---
 
-## 2. Sperrregeln je Variante
+# 1. Bewertung der Varianten A–D
 
-### 2.1 Prüfmethode
+**Bewertungsmaßstab [Schätzung]:** 5 = ausgezeichnet, 4 = gut, 3 = brauchbar mit relevanten Schwächen, 2 = problematisch, 1 = grundlegend ungeeignet.
 
-**[E]** Ich zähle unterscheidbare gestalterische Entscheidungen, nicht beliebige technische Unterschiede. Eine andere Rotnuance allein ist keine andere Farbwelt. Ein anderes Kamerasymbol allein ist kein neuer Aufbau.
+**Gewichtung [Sicher]:**
 
-Beim sichtbaren Abstand bewerte ich „Startanordnung“ bei den übrigen fünf Bildschirmen entsprechend als dominante Einstiegsanordnung des jeweiligen Bildschirms.
+| Kriterium | Gewicht |
+|---|---:|
+| A – Hauptaufgabe schnell erledigt | 25 % |
+| B – Lesbarkeit im echten Einsatz | 20 % |
+| C – Ehrlichkeit und Vertrauen | 15 % |
+| D – Vertrauter Ablauf | 10 % |
+| E – Eigenständigkeit | 20 % |
+| F – Baubarkeit und Robustheit | 10 % |
 
-| Sichtbar | Bedeutung | Aufbau | Bedeutung |
-|---|---|---|---|
-| P | Farbwelt beziehungsweise prägende Farbverteilung | a | Hauptelement |
-| T | prägende Typografie | b | Anordnung |
-| F | Formensprache | c | Diagrammart |
-| S | Symbolsystem | d | Lage oder Form der Hauptknöpfe |
-| L | Einstiegsanordnung | e | Gruppierung oder Informationsmenge |
-| W | Wortwahl | f | Aufteilung der Bildschirme bzw. erkennbaren Teilansichten |
+`Summe = 0,25A + 0,20B + 0,15C + 0,10D + 0,20E + 0,10F`
 
-Ein fehlendes Diagramm auf beiden Seiten ergibt keinen Abstandspunkt. Eine bloß vermutete Unterseite ebenfalls nicht.
+Die Sperrregeln aus Aufgabe 2 sind bereits in den Tabellen enthalten. **Ein Bestehen der Sperrregeln ist keine Freigabe für die Entwicklung.**
 
-### 2.2 Nachweis der gezählten Unterschiede
+## 1.1 Bildschirm 1 – Start
 
-Jede Zelle zeigt **sichtbare Unterschiede / Aufbauunterschiede**. Die Buchstaben lassen sich mit den Summen in den sechs Bewertungstabellen abgleichen.
+| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A – Inventarkarte | 4 | 3 | 4 | 5 | 5 | 2 | 3,90 | 6/6 | 5/6 | 0 | Ja |
+| **B – Fundbuch** | **5** | **4** | **4** | **4** | **4** | **4** | **4,25** | 5/6 | 4/6 | 0 | **Ja** |
+| C – Standpreis | 3 | 4 | 3 | 3 | 4 | 3 | 3,40 | 5/6 | 4/6 | 0 | Ja |
+| D – Kamera sofort | 3 | 3 | 3 | 3 | 3 | 3 | 3,00 | 5/6 | 4/6 | 0 | Ja |
 
-| Bildschirm | A | B | C | D |
+**A:** Der eigenständigste Start. Aber das letzte Ergebnis erhält mehr Aufmerksamkeit als die nächste Aufnahme. Besonders problematisch beim allerersten Öffnen: Es gibt noch keine Karte, keinen letzten Fund und keinen Vergleichspreis. Ausgerechnet der prägendste Bestandteil der Gestaltung fehlt dann.
+
+**B:** Die beste Aufgabenhierarchie. Aufnahme, letzte Funde, wiederholte Nutzung. Die Datumsachse macht aus einer Erkennungs-App ein persönliches Fundbuch. Das ist auch für die längerfristige Nutzung interessant.
+
+**C:** Guter spezialisierter Flohmarktmodus, schlechte allgemeine Startseite. Wer eine Kommode geerbt hat, versteht nicht, warum er einen Standpreis eingeben soll. Die vier Urteilsfelder vor der Auswertung sehen außerdem wie auswählbare Antworten aus.
+
+**D:** Eine sofort aktive Kamera garantiert noch keinen schnellen Ablauf. Der offensichtlich erreichbare Auslöser fehlt im Bild. Eine schwarze Kamerafläche dominiert auch dann, wenn jemand lediglich seine Sammlung ansehen möchte.
+
+**Strenges Urteil:** A gewinnt den Designwettbewerb, B gewinnt den Produktwettbewerb. Ich würde B als Grundlage und Elemente von A als Markenzeichen verwenden.
+
+---
+
+## 1.2 Bildschirm 2 – Aufnahme und Auswertung
+
+| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A – Live-Inventarkarte | 3 | 2 | 3 | 4 | 5 | 2 | 3,20 | 6/6 | 4/6 | 0 | Ja |
+| **B – Geführte Aufnahme** | **5** | **5** | **4** | **4** | **4** | **4** | **4,45** | 5/6 | 3/6 | 0 | **Ja** |
+| C – Auswertung | 2 | 4 | 2 | 3 | 2 | 4 | 2,70 | 5/6 | 4/6 | 1 | Ja |
+| D – Fotoauswahl | 4 | 4 | 4 | 3 | 3 | 4 | 3,70 | 5/6 | 5/6 | 0 | Ja |
+
+**Wichtiger methodischer Einwand [Sicher]:** Hier werden unterschiedliche Zustände miteinander verglichen. C zeigt die Auswertung, D die Fotoauswahl, A und B die eigentliche Aufnahme. C kann deshalb die vollständige Hauptaufgabe nicht erfüllen. Als isolierter Wartezustand wäre die Bewertung anders.
+
+**A:** Starke Idee, falscher Moment. Während ich einen möglicherweise zerbrechlichen Teller umdrehe, will ich nicht gleichzeitig vier Fotozustände, eine Inventarnummer, mehrere Felder und eine teilweise ausgefüllte Schätzung lesen. Die Nummerierung `0/4`, `1/4`, `2/4`, `3/4` steigert die Verwirrung.
+
+**B:** Der stärkste einzelne Bildschirm der gesamten Serie. Eine konkrete Anweisung, eine große Aufnahmefläche, eine Handlung. Der Hinweis auf schräges Licht ist nützlich, sofern er zur erkannten Objektart passt.
+
+**C:** Problematisch ist nicht nur die generische Scanlinie. „Preise vergleichen“, „Marke wird gelesen“ und „dauert etwa 10 Sekunden“ sind überprüfbare Produktversprechen. Wenn diese Schritte nicht tatsächlich stattfinden beziehungsweise ihre Dauer nicht hinreichend bekannt ist, erzeugt die Oberfläche eine vorgetäuschte Präzision.
+
+**D:** Sinnvoller alternativer Einstieg aus der Fotomediathek. Die vier Fotoplätze machen die maximale Anzahl unmittelbar verständlich. Als primärer Kameramodus fehlt jedoch die Führung.
+
+**Strenges Urteil:** Niemand sollte vier Fotos machen müssen, nur weil das Interface so viel Platz reserviert. **Ein Foto muss für den ersten Versuch genügen.** Weitere Fotos müssen einen erkennbaren Nutzen haben.
+
+---
+
+## 1.3 Bildschirm 3 – Ergebnis
+
+| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A – Vollständige Inventarkarte | 4 | 2 | 4 | 4 | 5 | 2 | 3,60 | 5/6 | 5/6 | 0 | Ja |
+| **B – Ergebnis mit Reitern** | **5** | **4** | **3** | **5** | **4** | **3** | **4,10** | 4/6 | 6/6 | 0 | **Ja** |
+| C – Flohmarkturteil | 3 | 5 | 1 | 3 | 4 | 3 | 3,30 | 5/6 | 5/6 | 0 | Ja |
+| D – Marktvergleich | 4 | 3 | 2 | 4 | 3 | 2 | 3,10 | 4/6 | 4/6 | 0 | Ja |
+
+**A:** Inhaltlich am vollständigsten, typografisch am schwächsten. „Wahrsch.“, „WERT · unklar“ und die kleinteilige Gegenüberstellung zur Echtheit wirken wie ein internes Prüfblatt. Die App soll dem Benutzer Arbeit abnehmen, nicht ihm einen auszufüllenden Verwaltungsakt übergeben.
+
+**B:** Verständliche Reihenfolge: Gegenstand, Wert, weitere Informationen, Speichern. Allerdings sind vier gleichzeitige Reiter bei acht Sprachen riskant. Wichtiger noch: Die Echtheitsunsicherheit darf nicht erst hinter einem Reiter sichtbar werden.
+
+**C:** Der gefährlichste Entwurf. Das riesige **„Schnäppchen“** wird wahrgenommen, der kleinere Vorbehalt „falls es kein Nachbau ist“ möglicherweise nicht. Ein Nutzer könnte auf dieser Grundlage Geld ausgeben. Für eine App ohne Echtheitsgarantie ist das die falsche Hierarchie.
+
+**D:** Die drei Spannen für Flohmarkt, Verkauf und Händler sehen fachlich überzeugend aus, verlangen aber eine entsprechend belastbare Datenbasis. Was bedeutet „Verkauf“? Privatverkauf, erzielter Auktionspreis oder Angebotspreis? Ohne Erklärung entsteht Scheingenauigkeit.
+
+**Zusätzlich [Sicher]:** Die Preisskala bei A und B suggeriert eine eindeutig quantifizierbare Position. Sie ist nur sinnvoll, wenn Spanne, Bezugsmarkt und Skalenbildung nachvollziehbar sind.
+
+**Strenges Urteil:** Der wichtigste Vertrauenssatz der ganzen App lautet nicht „Kein Gutachten“, sondern beispielsweise:
+
+> Das Muster passt zu Porzellan aus dieser Zeit. Die Bodenmarke ist nicht deutlich genug, um den Hersteller oder die Echtheit zu bestätigen.
+
+Das hilft bei einer Entscheidung. Ein juristisch klingender Stempel allein hilft nicht.
+
+---
+
+## 1.4 Bildschirm 4 – Sammlung
+
+| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **A – Karteikasten** | **4** | **2** | **3** | **5** | **5** | **1** | **3,45** | 6/6 | 5/6 | 0 | **Ja** |
+| B – Vitrine | 2 | 2 | 3 | 4 | 4 | 3 | 2,85 | 5/6 | 3/6 | 0 | Ja |
+| C – Nach Raum | 3 | 4 | 3 | 3 | 3 | 4 | 3,30 | 5/6 | 5/6 | 1 | Ja |
+| D – Tabelle | 2 | 3 | 2 | 3 | 3 | 3 | 2,60 | 5/6 | 4/6 | 0 | Ja |
+
+**A:** Der einzige Entwurf, der bereits ernsthaft nach einer verwaltbaren größeren Sammlung aussieht. Suche, Sortierung, Kategorien und Gesamtspanne sind richtig. Die vertikal beschrifteten Register sind dagegen ein klassischer Fall von **Designidee vor Gebrauchstauglichkeit**.
+
+Die kleinen Balken unter jedem Gegenstand werfen zusätzliche Fragen auf: Zeigen sie den Wert, die Unsicherheit, eine Marktposition oder die Vollständigkeit? Ohne Erklärung würde ich sie entfernen.
+
+**B:** Charmant als Illustration einer Vitrine, schlecht als Inventar. Schon zwei ähnliche Teller wären anhand der schematischen Symbole kaum zu unterscheiden. Namen fehlen vollständig.
+
+**C:** Besonders wertvoll für Nachlass und Haushaltsauflösung. Die Organisation nach Raum sollte aber eine wählbare Ansicht sein. Wer dieselbe Vase umstellt, soll nicht seine Sammlung umorganisieren müssen. Die Gesamtspanne fehlt.
+
+**D:** Eine Datenbanktabelle ohne ihren wichtigsten Vorteil: effiziente Suche und Bearbeitung. Außerdem fehlen Gesamtspanne und sichtbare Währung an den Einzelwerten.
+
+**Strenges Urteil:** Die Sammlung ist vermutlich der wichtigste Bildschirm für eine wiederkehrende Nutzung. Sie darf nicht nur wie die Ablage alter Erkennungsergebnisse behandelt werden.
+
+---
+
+## 1.5 Bildschirm 5 – Fragen
+
+| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **A – Anfragezettel** | **3** | **3** | **2** | **3** | **5** | **2** | **3,15** | 5/6 | 4/6 | 0 | **Ja** |
+| B – Objektbezogener Chat | 5 | 4 | 2 | 5 | 2 | 4 | 3,65 | 2/6 | 2/6 | 0 | **Nein** |
+| C – Merkblätter | 3 | 5 | 4 | 2 | 3 | 5 | 3,65 | 3/6 | 5/6 | 1 | **Nein** |
+| D – Fragen nach Stück | 2 | 4 | 3 | 3 | 3 | 4 | 3,05 | 4/6 | 4/6 | 1 | Ja |
+
+**A:** Die stärkste eigenständige Idee. Fragen werden zu einem Bestandteil des Gegenstands und nicht zu einem beliebigen Gespräch. Der praktische Nutzen ist erkennbar. Allerdings fehlt eine offensichtlich freie Eingabemöglichkeit.
+
+Auch der Beispieltext ist zu selbstsicher: Dass eine bestimmte Marke unter der Glasur liegt oder nicht fühlbar ist, beweist nicht die Echtheit eines Stücks.
+
+**B:** Der schnellste direkte Dialog, aber strukturell derselbe Chat wie beim Marktführer: Gespräch oben, Eingabefeld unten, identische grundsätzliche Bedienlogik und ähnliche visuelle Verteilung. Rechteckige Nachrichten reichen als Differenzierung nicht.
+
+**C:** Als Wissensbereich vernünftig und gut lesbar. Als eigenständige Hauptfunktion „Fragen“ zu passiv. Der Nutzer muss sich erst durch eine Bibliothek bewegen, obwohl er eine konkrete Frage hat.
+
+**D:** Die Objektbindung ist sinnvoll. Die Liste macht allerdings eine weitere Auswahl erforderlich, bevor überhaupt eine Frage gestellt werden kann. Zudem ist „1 Fragen“ ein sichtbarer Fehler.
+
+**Strenges Urteil:** A gewinnt hier aufgrund der Sperrregeln, nicht aufgrund ausgereifter Gebrauchstauglichkeit. Die richtige Lösung ist die Zettelmetapher aus A mit der unmittelbaren Eingabemöglichkeit aus B.
+
+---
+
+## 1.6 Bildschirm 6 – Profil
+
+| Variante | A | B | C | D | E | F | Summe | Abstand sichtbar | Aufbau | KI-Muster | Besteht |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **A – Stammblatt** | **4** | **3** | **4** | **5** | **5** | **2** | **3,90** | 6/6 | 4/6 | 0 | **Ja** |
+| B – Schlichte Einstellungen | 5 | 5 | 3 | 5 | 2 | 5 | 4,10 | 3/6 | 2/6 | 0 | **Nein** |
+| C – Sprachauswahl | 2 | 5 | 4 | 2 | 1 | 5 | 3,00 | 3/6 | 3/6 | 0 | **Nein** |
+| D – Einstellungsfelder | 2 | 4 | 2 | 2 | 2 | 2 | 2,40 | 5/6 | 4/6 | 1 | Ja |
+
+**Auch hier [Sicher]:** C ist eigentlich ein Unterbildschirm, kein vollständiges Profil.
+
+**A:** Die Stempel für verbrauchte Gratis-Einschätzungen sind ein gutes Markendetail. Die Anzahl ist verständlich. Der Jahrespreis ist sichtbar. Die Spracheinstellungen sind dagegen viel zu klein und die Abkürzungen unnötig technisch.
+
+**B:** Für reine Bedienbarkeit die beste Variante. Als Gestaltung austauschbar. Ich würde die Einfachheit übernehmen, aber nicht den gesamten Bildschirm.
+
+**C:** Guter Unterbildschirm für die Sprachauswahl. Die Sprachen sollten in ihrer jeweiligen Eigenbezeichnung stehen; das ist hier weitgehend umgesetzt.
+
+**D:** Ein wenig informativer Ausschnitt. Wesentliche Funktionen wie Abo-Verwaltung, Datenschutz und Hilfe fehlen. Die vier gleich großen Felder erzeugen eine falsche Gleichwertigkeit.
+
+### Kritische Produkt- und Abo-Fragen zu diesem Bildschirm
+
+- **[Sicher]** Im Auftrag steht „alles bleibt auf dem iPhone“. „Fotos nur zur Auswertung“ sagt dagegen nichts darüber, wo die Auswertung stattfindet. Das muss eindeutig formuliert werden.
+- **[Sicher]** „Datei im iPhone“ ist keine hinreichende Erklärung einer Sicherungsstrategie. Eine lokale Datei schützt nicht vor Geräteverlust.
+- **[Schätzung]** 34,99 € jährlich können für aktive Sammler interessant und für einen einmaligen Nachlassfall unattraktiv sein. Aus diesen Bildern lässt sich kein sinnvoller Optimalpreis ableiten.
+- **[Gedächtnis]** Apple erwartet bei automatisch verlängernden Abonnements unter anderem nachvollziehbare Angaben über Leistung, Preis und Laufzeit sowie fortlaufenden Nutzen. Wiederherstellung von Käufen und Zugang zur Abo-Verwaltung gehören in den zu prüfenden Kaufablauf. Die aktuellen Richtlinien vor Veröffentlichung nachprüfen.
+- **[Schätzung]** „Unbegrenzt“ würde ich nur versprechen, wenn es tatsächlich keine relevanten Nutzungsbeschränkungen gibt.
+
+---
+
+# 2. Sperrregeln
+
+## 2.1 Abstand sichtbar und Abstand Aufbau
+
+Die Bewertung der sichtbaren Unterschiede erfolgt bewusst konservativ. Eine andere Überschrift allein zählt nicht als andere Wortwelt. Rechteckige statt runder Knöpfe allein ergeben keine andere Seitenarchitektur.
+
+**Legende sichtbar:**  
+F = Farbwelt · S = Schriftcharakter · K = Konturen/Formen · I = Symbole · O = Anordnung beim Öffnen · W = Wortwahl.
+
+**Legende Aufbau:**  
+a = Hauptelement · b = Anordnung · c = Diagrammart · d = Lage/Form der Hauptaktionen · e = Gruppierung/Menge · f = Aufteilung auf Ansichten.
+
+Die nachfolgende Übersicht dokumentiert die Zählung aus den sechs Bewertungstabellen. Unterschiede sind jeweils gegenüber der mitgelieferten M-Nachzeichnung gemeint, nicht gegenüber einer unabhängig untersuchten Live-Version von AntiqSnap.
+
+| Bildschirm | Variante A | Variante B | Variante C | Variante D |
 |---|---|---|---|---|
-| 1 Start | PT FSLW / abcde | PTSLW / abde | PTFLW / abde | PFSLW / abde |
-| 2 Aufnahme | PTFLW / bde | PFLW / bde | PFLW / abe | PFLW / abde |
-| 3 Ergebnis | PTFLW / abcde | PTFLW / bcdef | PTFLW / abcde | PTFLW / abde |
-| 4 Sammlung | PTFLW / abcde | PFLW / be | PTFLW / abe | PTFL / abe |
-| 5 Fragen | TFSLW / abdef | FLW / de | FLW / abde | FSLW / abde |
-| 6 Profil | PTFSLW / abde | PFW / e | PFLW / abe | PTFLW / abe |
+| 1 Start | FSKIOW / abcde | FSKOW / abde | FSKOW / abde | FSKIO / abde |
+| 2 Aufnahme | FSKIOW / abde | FSKOW / bde | FSKOW / abde | FSKOW / abdef |
+| 3 Ergebnis | SKIOW / abcde | SKOW / abcdef | SKIOW / abdef | SKOW / abde |
+| 4 Sammlung | FSKIOW / abcde | FSKOW / bde | FSKOW / abdef | FSKOW / abde |
+| 5 Fragen | SKIOW / abde | KW / de | KOW / abdef | KIOW / abde |
+| 6 Profil | FSKIOW / abde | FKO / de | FKO / abe | FSKOW / abde |
 
-**Grenzfälle:**
+**Grenzfälle [Schätzung]:** Die Farben der eigenen Entwürfe liegen teilweise näher an M, als die Gesamtwirkung vermuten lässt. Vor allem das kühle Hintergrundgrau, Rot und die untere Navigation bleiben verwandt. Den Farbunterschied habe ich dort anerkannt, wo die dominante Farbverteilung tatsächlich wechselt, nicht bloß die Farbe eines kleinen Elements.
 
-- **4B:** Andere Präsentation, aber weiterhin eine objektweise Bildübersicht mit Preisen unter den Gegenständen. Regalböden statt Karten ändern die Grundstruktur nicht ausreichend.
-- **5B:** Die rechteckigen Blasen verschleiern nicht, dass es derselbe Chat-Aufbau ist.
-- **5C:** Die Farb- und Schriftidentität ist zu schwach ausgeprägt. Der Bereich könnte aus praktisch jeder Ratgeber-App stammen.
-- **6B:** Die konventionelle Einstellungsliste sollte als vertrautes Bedienmuster erhalten bleiben dürfen. Hier beißt sich die Sperrregel mit guter Gebrauchstauglichkeit.
+Die unterschiedlichen Schriftfamilien lassen sich aus einem Bildschirmfoto nicht zweifelsfrei identifizieren. Bewertet wurde die sichtbare typografische Wirkung, insbesondere der Einsatz der Monospace-Schrift.
 
-### 2.3 Prüfung der verbotenen KI-Muster
+## 2.2 Verbotene KI-Muster
 
-| Variante | Gezählt | Befund |
-|---|---:|---|
-| 4C | 1 | Durchgehend Titel mit grauer Unterzeile |
-| 4D | 1 | Gleichförmiger Zeilen- und Abstandsrhythmus |
-| 5C | 2 | Titel mit grauer Unterzeile; durchgehend gleichförmige Abstände |
-| 5D | 2 | Titel mit grauer Unterzeile; durchgehend gleichförmige Abstände |
-| 6B | 1 | Gleichförmiger Abstands- und Zeilenrhythmus |
-| 6C | 1 | Gleichförmiger Abstands- und Zeilenrhythmus |
-| 6D | 1 | Gleichförmiges Kachelraster |
-| Alle übrigen | 0 | Kein eindeutig sichtbares Muster aus der Verbotsliste |
+| Entwurf | Angerechnetes Muster | Bewertung |
+|---|---|---|
+| 2C | Leuchtende Scanlinie mit Verlaufseffekt | 1 |
+| 4C | Wiederkehrendes Schema Titel plus grauer Untertitel | 1 |
+| 5C | Durchgehend Titel plus grauer Untertitel | 1 |
+| 5D | Durchgehend Titel plus grauer Untertitel | 1 |
+| 6D | Gleichförmiges 2×2-Informationsraster, nahe am verbotenen Zahlenkachelmuster | 1, konservativ gewertet |
+| Übrige Varianten | Kein eindeutig vorliegendes verbotenes Muster | 0 |
 
-Die Fotoauswahl in 2D ist kein verbotenes Statistik-Dashboard, nur weil sie aus vier Feldern besteht. Die vier Profilfelder in 6D sind ebenfalls nicht exakt das verbotene Schema „Zahl mit grauem Untertitel“. Ich erfinde dafür keinen zweiten Verstoß.
+**Kein Entwurf scheitert allein an der Grenze von höchstens einem KI-Muster.**
 
-Ebenso ist ein einheitliches System aus Linien, Papierflächen und typografischen Regeln **nicht automatisch** eine verbotene Seitenschablone.
+Ich würde ausdrücklich nicht jede Liste mit Trennlinien oder jedes regelmäßig angeordnete Bedienelement als KI-Muster werten. Ansonsten bestraft man vernünftige Konsistenz.
 
-**Ergebnis [S, innerhalb meiner Bewertung]: 19 von 24 Varianten bestehen.** Gesperrt sind 4B, 5B, 5C, 5D und 6B.
+### Welche Varianten sind gesperrt?
 
-**Mein Widerspruch zum Prüfrahmen [E]:** Die Sperrregeln sind als Kreativbriefing gut, als Qualitätsmessung zu mechanisch. Insbesondere gleichmäßige Abstände, eine bewährte Einstellungsliste oder eine Systemschrift sind nicht von sich aus Merkmale schlechter Gestaltung. Man kann alle Sperrregeln erfüllen und trotzdem eine schwer bedienbare App bauen. Dafür ist 4A das beste Beispiel.
+| Bildschirm | Variante | Grund |
+|---|---|---|
+| Fragen | B | Sichtbarer Abstand und struktureller Abstand zu gering |
+| Fragen | C | Sichtbarer Abstand zu gering |
+| Profil | B | Sichtbarer und struktureller Abstand zu gering |
+| Profil | C | Sichtbarer Abstand zu gering |
 
-Die Schwellenwerte sind außerdem **keine App-Store-Regeln** und kein Nachweis ausreichenden rechtlichen Abstands.
+**20 von 24 Varianten bestehen die formalen Sperrregeln.** [Sicher innerhalb der vorgenommenen Bewertung]
 
----
+### Mein Widerspruch zu den Sperrregeln
 
-## 3. Platz 1 je Bildschirm und konkrete Verbesserungen
+Die Regeln sind für Start, Ergebnis und Sammlung sinnvoll. Für Einstellungen und Sprachauswahl sind sie zu streng.
 
-### 3.1 Start – A, Inventarkarte
+Eine Sprachauswahl soll möglichst wenig erfinderisch sein. Der Nutzer profitiert nicht davon, wenn die App aus der Auswahl „Deutsch“ eine ungewöhnliche gestalterische Erfahrung macht.
 
-**Behalten:** Inventarkartenstapel, Schätzstempel, Wertmaßstab und ein eigener Werkzeugbereich.
-
-1. **Aufnahme zur ersten Handlung machen.** Beim ersten Start direkt „Stück fotografieren und bestimmen“. Bei wiederkehrenden Nutzern eine kompaktere letzte Karte und unmittelbar anschließend die Hauptaktion. Keine erfundenen Beispielgegenstände in einer vermeintlich persönlichen Sammlung.
-2. **Werkzeuge auf zwei sichtbare Einstiege reduzieren:** „Flohmarktpreis prüfen“ und „Marke oder Stempel lesen“. Zustand und Möbelart gehören überwiegend in den Bestimmungsablauf.
-3. **Kleinschrift entfernen:** „2 frei“ durch „Noch 2 kostenlose Einschätzungen“ ersetzen. Keine rechts angeflanschten Erklärungen, die bei Übersetzung zuerst abgeschnitten werden.
-
-### 3.2 Aufnahme – B, geführte Aufnahme
-
-**Behalten:** Ein konkreter Fotowunsch pro Schritt.
-
-1. Statt „Schritt 2 von 4“ besser **„Foto 2 · freiwillig“** und „Zeigen Sie die Unterseite“. Nach dem ersten Bild muss eine Auswertung möglich sein.
-2. Die nächste Aufnahme aus dem erkannten Gegenstand ableiten: Bodenmarke bei Porzellan, Beschläge und Verbindungen bei Möbeln, Rückseite und Signatur bei Gemälden. Keine starre Viererfolge für alle Objekte.
-3. Auslöser und „Mit bisherigen Fotos auswerten“ im unteren Daumenbereich unterbringen. Die laufende Auswertung als eigenen Folgezustand ohne künstliche Scananimation gestalten.
-
-### 3.3 Ergebnis – A, vollständige Inventarkarte
-
-**Behalten:** Begründung, Schätzung und konkrete Prüfhinweise in einer zusammenhängenden Auswertung.
-
-1. Erste Ansicht auf **Gegenstand → Zeitraum → Verkaufsspanne → Sicherheit → entscheidender Prüfhinweis** begrenzen. Die vertiefende Bestimmungsbegründung folgt darunter.
-2. Schätzkontext immer benennen, beispielsweise „Geschätzter Privatverkauf“. „Bestimmung wahrscheinlich“ und „Wert unsicher“ sind unterschiedliche Aussagen und müssen getrennt bleiben.
-3. Statt „In den Kasten“ ausdrücklich „In der Sammlung speichern“. Die Gegenüberstellung „spricht dafür / noch offen“ untereinander setzen, wenn die Schrift vergrößert wird.
-
-Eine bessere Flohmarktaussage wäre:
-
-> **Preis wirkt günstig – Echtheit offen.**  
-> Die geschätzte Spanne gilt für ein älteres Original in gutem Zustand. Prüfen Sie vor dem Kauf die Bodenmarke und mögliche Haarrisse.
-
-### 3.4 Sammlung – A, Karteikasten
-
-**Behalten:** Suche, Sortierung und Inventarlogik. Nicht die gegenwärtige Verdichtung.
-
-1. Vertikale Kategorien durch einen horizontal lesbaren Filter „Alle Stücke · Kategorie · Raum“ ersetzen. Die Raumansicht aus C als alternative Gruppierung übernehmen.
-2. Zeilen mit echten Objektfotos statt bloßer Sachpiktogramme. Name und Wertspanne auf höchstens zwei wesentliche Informationsebenen verteilen. Inventarnummer und Preisbalken erst in der Detailansicht.
-3. „Gesamtwert“ präzisieren zu **„Summe der Schätzspannen“**, ergänzt um den Anteil bewerteter Stücke. Die Summe einzelner Verkaufsspannen ist kein garantierter Erlös und kein Versicherungswert.
-
-### 3.5 Fragen – A, Anfragezettel
-
-**Behalten:** Jede Frage gehört zu einem Gegenstand. Das ist der eigentliche Produktvorteil gegenüber einem allgemeinen Chat.
-
-1. Eine dauerhaft sichtbare Eingabe „Frage zu diesem Stück stellen …“ mit direkter Objektauswahl ergänzen.
-2. Antworten als gut lesbaren Fließtext setzen. Monospace nur für die Referenznummer. Keine Schreibmaschinenästhetik über ganze Absätze.
-3. Antwortstatus und inhaltliche Sicherheit trennen: „Beantwortet“ besagt lediglich, dass eine Antwort vorliegt. Daneben kann weiterhin „Echtheit nicht feststellbar“ stehen.
-
-### 3.6 Profil – A, Stammblatt
-
-**Behalten:** Die Stempel für verbrauchte und verbleibende kostenlose Einschätzungen.
-
-1. **„Profil“ statt „Stammblatt“.** Die Marke darf originell sein; die Navigation muss nicht erst gelernt werden. Die acht Sprachenkürzel durch eine normale Auswahlseite wie 6C ersetzen.
-2. Die Aboverwaltung klar trennen: „Noch 2 kostenlose Einschätzungen“, „Jahresabo ansehen“, „Abo verwalten“, „Käufe wiederherstellen“. Den Preis aus dem tatsächlich verfügbaren Store-Produkt beziehen. Kein statisch eingebrannter deutscher Preis für acht Sprachen.
-3. Datenschutz konkret formulieren, **falls technisch nachweisbar**: „Fotos und Auswertung bleiben auf diesem iPhone.“ Daneben „Sammlung exportieren“ und „Sicherung einspielen“. Keine lokale Sicherung suggerieren, wenn lediglich die laufende Datenbank gemeint ist.
-
-**[G] Plattformhinweis:** Als Ausgangspunkt würde ich für normalen Fließtext etwa 17 pt und für interaktive Flächen mindestens ungefähr 44 × 44 pt ansetzen. Apples Dynamic Type und die tatsächlichen Umbrüche auf kleinen Geräten müssen anschließend getestet werden. Die Bilder erlauben keine verlässliche Messung der implementierten Schrift- oder Trefferflächengrößen.
+**Ich würde die Markenidentität auf den wertschöpfenden Bildschirmen erzwingen, nicht bei jedem technischen Untermenü.** Für die vorliegende Auswertung habe ich die verlangten Sperrregeln trotzdem vollständig angewandt.
 
 ---
 
-## 4. Graustufenprüfung
+# 3. Platz 1 je Bildschirm und konkrete Verbesserungen
 
-Die Graustufenbilder zeigen jeweils rechts Variante A. Das ist ein sinnvoller Test, weil er den Unterschied zwischen einer neuen Farbpalette und einer tatsächlich anderen Gestaltung sichtbar macht.
+| Bildschirm | Platz 1 | Summe | Entscheidung |
+|---|---|---:|---|
+| 1 Start | **B – Fundbuch** | 4,25 | Grundlage übernehmen |
+| 2 Aufnahme | **B – Geführte Aufnahme** | 4,45 | Nahe an der richtigen Lösung |
+| 3 Ergebnis | **B – Ergebnis mit Reitern** | 4,10 | Informationshierarchie übernehmen |
+| 4 Sammlung | **A – Karteikasten** | 3,45 | Deutlich vereinfachen |
+| 5 Fragen | **A – Anfragezettel** | 3,15 | Neu ausarbeiten |
+| 6 Profil | **A – Stammblatt** | 3,90 | Vereinfachen, Markenmerkmale behalten |
 
-**[E] Erwartete spontane Zuordnung eines normalen Nutzers:**
+## 3.1 Start – B
 
-| Bildschirm | Urteil | Begründung | Sicherheit meines Urteils |
+1. **„Fundwert“ als sichtbaren App-Namen behalten.** „Fundbuch“ bezeichnet den Bereich mit den letzten Funden, nicht die gesamte App.
+2. Den Aufnahme-Knopf dunkel und flächig ausführen. Beschriftung: **„Stück fotografieren“**. Direkt darunter als eigenständige zweite Handlung: „Standpreis prüfen“.
+3. Den letzten Fund als eine kompakte Inventarkarte mit echtem Foto, Wertspanne und verbalem Sicherheitsgrad zeigen. Darunter maximal zwei weitere Funde in der Zeitleiste.
+
+Der Erstzustand sollte statt einer leeren Zeitleiste unmittelbar zeigen, was mit einem Foto bestimmt werden kann. Keine erfundenen persönlichen Funde.
+
+## 3.2 Aufnahme – B
+
+1. Aus „Schritt 2 von 4“ wird **„Foto 2 · freiwillig“**. Vier mögliche Bilder dürfen nicht wie vier Pflichtschritte erscheinen.
+2. Einen großen, gut erreichbaren Auslöser und daneben „Mit 1 Foto auswerten“ beziehungsweise „Mit 2 Fotos auswerten“ anbieten.
+3. Den Folgehinweis objektabhängig formulieren: Porzellan → Bodenmarke; Möbel → Verbindung oder Rückseite; Gemälde → Signatur oder Rückseite.
+
+## 3.3 Ergebnis – B
+
+1. Direkt unter die Wertspanne: **Bezugsmarkt und Unsicherheit**, etwa „Geschätzter Privatverkauf · geringe Sicherheit“.
+2. „Original oder Nachbau?“ aus den Reitern herausnehmen und mindestens die Zusammenfassung immer sichtbar machen.
+3. Vier Reiter durch eine Hauptansicht mit aufklappbaren Abschnitten ersetzen: „Woran erkannt?“, „Alter und Herkunft“, „Pflege und Verkauf“.
+
+Das wichtigste nächste Bedienelement bei unzureichenden Bildern ist nicht zwingend „In die Sammlung“, sondern **„Bodenmarke ergänzen“**.
+
+## 3.4 Sammlung – A
+
+1. Vertikale Register durch eine gut lesbare Kategorieauswahl ersetzen. Suche und Sortierung bleiben.
+2. Echte Vorschaubilder statt schematischer Objektzeichen verwenden. Die unbeschrifteten Wertbalken entfernen.
+3. Zwischen „Alle Stücke“ und „Nach Raum“ wechseln lassen. Die Gesamtspanne bleibt immer sichtbar, ergänzt um die Zahl noch nicht bewerteter Stücke.
+
+Die Gesamtspanne sollte als **Summe der geschätzten Einzelspannen** gekennzeichnet werden. Sie ist nicht automatisch der Verkaufserlös einer gesamten Sammlung und kein Versicherungswert.
+
+## 3.5 Fragen – A
+
+1. Eine freie Eingabe unmittelbar erreichbar machen: **„Was möchten Sie zu diesem Stück wissen?“**
+2. Dem Anfragezettel ein echtes Objektfoto und einen verständlichen Namen geben. Die Inventarnummer ist sekundär.
+3. Antworten in „Was auf dem Foto erkennbar ist“, „Was offenbleibt“ und gegebenenfalls „So prüfen Sie weiter“ unterscheiden.
+
+„Anfragezettel“ ist als gestalterische Idee gut. Als Hauptüberschrift würde ich trotzdem **„Fragen“** verwenden.
+
+## 3.6 Profil – A
+
+1. Überschrift „Profil“ oder „Einstellungen“ statt „Stammblatt“. Den Stempelmechanismus ausschließlich für die freien Einschätzungen behalten.
+2. Sprache als große Zeile „Sprache · Deutsch“ gestalten; dahinter die Auswahl aus C.
+3. Abo, lokale Speicherung und Sicherung sprachlich trennen. Beispielsweise „Abo verwalten“, „Käufe wiederherstellen“, „Sammlung als Datei sichern“, „Daten auf diesem iPhone“.
+
+**[Gedächtnis] Technische Gestaltungsleitplanken für alle sechs Gewinner:** ungefähr 44 × 44 pt als anzustrebende Mindestgröße für interaktive Flächen auf iOS, Dynamic Type unterstützen, wesentliche Texte nicht durch Abschneiden verkürzen. Ich würde die wichtigen Erläuterungen zunächst mit etwa 16–17 pt entwerfen und erst nach einem Test auf kleinen Geräten verdichten. Das sind Gestaltungsempfehlungen, keine Behauptung einer allgemeinen App-Store-Mindestschriftgröße.
+
+---
+
+# 4. Graustufen-Prüfung
+
+Die sechs rechten Graustufenentwürfe entsprechen jeweils Variante A.
+
+Bewertet wird die vermutete Wahrnehmung eines normalen Nutzers bei kurzem Betrachten. **[Schätzung, kein durchgeführter Nutzertest]**
+
+| Bildschirm | Vermutete Wahrnehmung | Sicherheit meines Urteils | Entscheidender Unterschied |
 |---|---|---|---|
-| 1 Start | **Klar andere App** | Persönliche Inventarkarte statt großer Erkennungskarte und Werkzeugkacheln | Hoch |
-| 2 Aufnahme | **Klar andere App** | Geteilte Arbeitsfläche mit Fotofolge und laufender Erfassung statt Vollbildsucher | Hoch |
-| 3 Ergebnis | **Klar andere App** | Dokumentartige Bestimmung statt großem Titelbild und ähnlichen Produkten | Hoch |
-| 4 Sammlung | **Klar andere App** | Register, Suchfeld und Inventarliste statt Fotokartenraster | Hoch |
-| 5 Fragen | **Klar andere App** | Vorgangsarchiv mit Objektbezug statt allgemeiner Chatoberfläche | Hoch |
-| 6 Profil | **Klar andere App** | Kontingentstempel und Formularfelder statt konventioneller Einstellungsgruppen | Mittel |
+| 1 Start | **Eine klar andere App** | Hoch | Inventarkarte und Wertskala statt großer Aufnahmekarte und Werkzeugkacheln |
+| 2 Aufnahme | **Eine klar andere App** | Hoch | Halbe Kamera, Fotofolge und ausgefüllte Inventarfelder statt Vollbildkamera |
+| 3 Ergebnis | **Eine klar andere App** | Sehr hoch | Dokumentartige Schätzung statt Produktdetailseite mit Vergleichsstücken |
+| 4 Sammlung | **Eine klar andere App** | Sehr hoch | Register und Inventarliste statt zweispaltigem Fotogitter |
+| 5 Fragen | **Eine klar andere App** | Sehr hoch | Objektgebundene Anfragezettel statt allgemeinem Chat |
+| 6 Profil | **Eine klar andere App** | Mittel | Stempelfeld und beschriftete Formularzeilen statt üblicher Einstellungsgruppen |
 
-**Gesamturteil:** Keines der sechs gezeigten A-Paare würde ich spontan als bloße Kopie einordnen.
+## Wo die Verwandtschaft trotzdem sichtbar bleibt
 
-Der größte verbleibende Gleichklang liegt in der **unteren Navigation**: fünf Positionen, vergleichbare Symbole, hervorgehobene Kamera in der Mitte und ähnliche visuelle Höhe. Das ist nicht automatisch problematisch. Aber der Wechsel von einer runden roten zu einer eckigen schwarzen Kameraschaltfläche allein wäre für mich noch kein origineller Navigationsentwurf.
+**[Sicher]** Die untere Navigation ist noch auffällig nah an M:
 
-Ein stärkeres eigenes Detail wäre eine Kamera, die sichtbar als ausgeschnittene Registerlasche in die Navigation integriert ist, statt wie ein darübergelegter Fremdkörper zu wirken.
+- dieselben fünf Positionen,
+- Kamera in der Mitte,
+- ähnliche Symbolkonturen,
+- vergleichbare Höhe,
+- vergleichbare Flächenverteilung,
+- weitgehend identische Funktionszuordnung.
+
+Der quadratische schwarze Kameraknopf reicht zusammen mit dem restlichen Design für eine andere Gesamtwirkung. Isoliert betrachtet wirkt die Navigation aber eher wie eine Umgestaltung derselben Navigationsleiste.
+
+Ich würde die fünf Positionen **beibehalten**, denn der Ablauf ist sinnvoll. Die Navigation kann dennoch eine eigene Linienführung, andere Symbolproportionen und einen prägnanteren Kameraknopf erhalten.
+
+**Gesamtergebnis:** Keines der sechs Graustufenpaare würde ich aufgrund der Hauptflächen als offensichtliche Kopie einstufen. Das ist eine gestalterische Einschätzung, keine rechtliche Freigabe und keine Garantie einer App-Store-Zulassung.
 
 ---
 
-## 5. Bewertung der fünf Grundstile
+# 5. Grundstile 1–5
 
-Auf allen fünf Bildern bleibt die Informationsarchitektur fast identisch. Es handelt sich daher überwiegend um **Typografie-, Farb- und Materialvarianten**, nicht um fünf vollkommen unterschiedliche Designkonzepte.
-
-Bewertung **[E]**, jeweils 1–5:
+Die folgende Bewertung bezieht sich auf die fünf gelieferten Startbilder. Die drei Kriterien sind hier gleichrangig und nicht mit der Gewichtung aus Aufgabe 1 zu verwechseln.
 
 | Rang | Stil | Lesbarkeit | Vertrauen | Eigenständigkeit | Urteil |
 |---:|---|---:|---:|---:|---|
-| 1 | **1 · Inventarkarte** | 4 | 5 | 5 | Beste Gesamtentscheidung |
-| 2 | 5 · Messschieber | 4 | 5 | 3 | Seriös, aber technisch austauschbarer |
-| 3 | 2 · Losnummer | 3 | 4 | 5 | Eigenständig und kultiviert, typografisch empfindlich |
-| 4 | 4 · Preisschild | 4 | 3 | 2 | Verständlich, aber eher Handels- und Angebots-App |
-| 5 | 3 · Vitrine bei Nacht | 2 | 2 | 4 | Auffällig, für den Haupteinsatz unpassend |
+| **1** | **1 – Inventarkarte** | 4 | 5 | 5 | Beste Verbindung aus Gegenstand, Funktion und Marke |
+| **2** | **5 – Messschieber** | 4 | 5 | 3 | Sehr vernünftig, aber näher an verbreiteter Softwareästhetik |
+| **3** | **2 – Losnummer** | 3 | 4 | 5 | Charakterstark, für kleine Größen zu empfindlich |
+| **4** | **4 – Preisschild** | 4 | 3 | 3 | Gut sichtbar, aber zu viel Schnäppchen- und Verkaufsassoziation |
+| **5** | **3 – Vitrine bei Nacht** | 2 | 3 | 4 | Auffällig, aber für den vorgesehenen Alltag ungeeignet |
 
-### Stil 1 – Inventarkarte
+## Stil 1 – Inventarkarte
 
-**Meine Empfehlung für die vorgelegte Designfamilie.** Die Karteikartenlogik gehört zur Welt von Sammlungen, Nachlässen und Dokumentation. Der Stil hat einen nachvollziehbaren Grund jenseits bloßer Dekoration.
+**Mein Gewinner.**
 
-Das Rot würde ich allerdings nicht einfach als universelles „Wert-Rot“ durchziehen. Eine rote Zahl kann auch Verlust, Warnung oder Überteuerung ausdrücken. Eine negative Bewertung darf deshalb nie ausschließlich über dieselbe Farbe kommuniziert werden, die bereits alle normalen Preise belegt.
+Die gestalterischen Mittel haben einen inhaltlichen Grund. Inventarnummer, Schätzung, Kategorie und Dokumentcharakter gehören zur Aufgabe. Das ist wertvoller als eine lediglich attraktive Farbpalette.
 
-### Stil 2 – Losnummer
+Schwächen:
 
-Das interessanteste alternative Markenkonzept. Es erinnert an Auktionskataloge und die Beschreibung einzelner Lose.
+- Das Grau ist dem Marktführer noch recht ähnlich.
+- Der Stempel erzeugt bei zu häufiger Verwendung eine künstliche Amtlichkeit.
+- Zu viele kleine Monospace-Texte machen den Bildschirm technischem Prüfgerät ähnlicher als einem hilfreichen Begleiter.
 
-Die kontrastreiche Serifenschrift wirkt in den winzigen Feldnamen und Zahlen zu fragil. Für große Überschriften geeignet, für die gesamte Bedienoberfläche nicht.
+**Empfehlung:** DNA behalten, Informationsdichte reduzieren, echte Objektfotos stärker in den Mittelpunkt rücken.
 
-### Stil 3 – Vitrine bei Nacht
+## Stil 2 – Losnummer
 
-Ein visuelles Statement, aber für den falschen Schwerpunkt. Dunkel und Gold kann bei Sammlerstücken auch künstliche Exklusivität oder spekulativen Wert suggerieren. Das breite Schriftbild würde die Lokalisierung zusätzlich erschweren.
+Der eigenständigste typografische Entwurf neben Stil 1. Die Assoziation mit Auktionskatalogen ist passend.
 
-Als späterer Dunkelmodus denkbar, **nicht als primäre visuelle Identität**.
+Die sehr feinen Striche der Serifenschrift sind jedoch gerade für den Einsatz draußen und bei kleinen Zahlen riskant. Als große Überschrift hervorragend, als durchgehende Sprache für Daten und kleine Beschriftungen zu empfindlich.
 
-### Stil 4 – Preisschild
+## Stil 3 – Vitrine bei Nacht
 
-Der generischste kommerzielle Entwurf. Das Pink erinnert stärker an Rabatt, Wiederverkauf und Kaufanreize als an eine sachliche Bestimmung historischer Gegenstände.
+Der auffälligste Stil, aber nicht der vertrauenswürdigste. Schwarz, Gelb und die breite Schrift erinnern eher an eine hochpreisige Handels- oder Sammlerplattform.
 
-Für einen Flohmarkt-Schnäppchenfinder nachvollziehbar. Für Fundwert insgesamt zu eng.
+Die sehr breiten Buchstaben kosten Platz. Auf den schmalen Informationszeilen sinkt die praktische Lesbarkeit.
 
-### Stil 5 – Messschieber
+Als freiwilliges dunkles Erscheinungsbild denkbar. Nicht mein Standard für einen Flohmarkt am Vormittag.
 
-Die seriöseste Ausweichlösung. Blau, relativ neutrale Typografie und technische Präzision funktionieren zusammen.
+## Stil 4 – Preisschild
 
-Aber: Ein Messschieber misst etwas genau. Fundwert liefert eine unsichere Einschätzung. Der Gestaltungsstil darf keine größere Messgenauigkeit behaupten, als das Produkt tatsächlich besitzt.
+Das Pink erzeugt sofort Aufmerksamkeit. Genau das ist das Problem: Es verschiebt den Charakter von einer vorsichtigen Schätzung hin zu Preisaktion, Rabatt und Handel.
 
-**Entscheidung:** Stil 1. Aus Stil 5 lediglich die disziplinierte Zurückhaltung übernehmen. Aus Stil 2 gegebenenfalls einzelne typografische Akzente testen, aber nicht drei Schriften vermischen.
+Für eine reine Schnäppchen-App wäre das vertretbar. Für eine App, in der Menschen einen Nachlass oder möglicherweise wertvolle Familiengegenstände erfassen, zu verkaufsorientiert.
+
+## Stil 5 – Messschieber
+
+**Am generischsten im positiven und negativen Sinn.**
+
+Die Kombination aus Blau, dunkler Schrift und kühlem Hintergrund wirkt seriös und vertraut. Gleichzeitig könnte damit eine Finanz-App, eine technische Mess-App oder ein Versicherungsinventar gestaltet sein.
+
+Der Messschieber ist der sichere Kandidat, falls der Inventarkartenstil in echten Nutzertests an der Lesbarkeit scheitert.
+
+### Meine Entscheidung
+
+**Stil 1 bauen. Die Ruhe und Lesbarkeit von Stil 5 übernehmen. Stil 2 als Inspiration für eine mögliche spätere redaktionelle Ebene nutzen.**
+
+Nicht fünf verschiedene Designs parallel weiterentwickeln.
 
 ---
 
-## 6. Gesamturteil
+# 6. Gesamturteil
 
-### Wirkt Fundwert vibe-coded oder von einer Design-Agentur gestaltet?
+## Wirkt Fundwert vibe-coded oder von einer Design-Agentur gestaltet?
 
-**Die A-Familie wirkt wie ein eigenständiger Agenturentwurf in einer frühen Konzeptphase, noch nicht wie eine fertig ausgearbeitete Agentur-App.**
+**Die A-Serie wirkt wie ein bewusst entwickeltes Designkonzept mit Agenturpotenzial, aber noch nicht wie eine von einer guten Design-Agentur fertig ausgearbeitete Produktoberfläche.**
 
-Die schwächeren B–D-Varianten wirken teilweise wie schnell erzeugte Alternativlayouts, die vor allem zeigen sollen, dass es weitere Möglichkeiten gibt.
+Die übrigen Varianten schwanken deutlich stärker. Manche sehen nach sinnvoller Produkterkundung aus, andere nach schnell erzeugten Alternativlayouts.
 
-| Spricht für bewusste Gestaltung | Verrät den unfertigen Entwurf |
+### Was für echtes Design spricht
+
+| Merkmal | Warum es funktioniert |
 |---|---|
-| Durchgängige Inventarmetapher vom Fund bis zur Aboverwaltung | Zu viele sehr kleine Texte trotz großer leerer Flächen |
-| Stempel haben teilweise eine tatsächliche Funktion | Wiederholt dekorative statt sachlich notwendige Diagramme |
-| Eigene visuelle Sprache auch ohne Farbe | Unterschiedliche Begriffe für dieselbe Funktion |
-| Auf den Gegenstand bezogene Fragen statt allgemeinem Chat | Fehlende Leer-, Fehler- und Unsicherheitszustände |
-| Kombination aus dokumentarischem Befund und Marktspanne | Mehrere Ansichten nicht robust für große Schrift und Übersetzungen |
+| Durchgehende Inventarmetapher | Sie entsteht aus der Aufgabe, nicht aus einem beliebigen Stimmungsthema. |
+| Spezifische Wertdarstellung | Eine Spanne mit Standpreisvergleich ist funktional begründbar. |
+| Anfragezettel | Eigene Interpretation einer sonst austauschbaren Chatfunktion. |
+| Stempel für Gratis-Einschätzungen | Monetarisierung und visuelle Identität greifen ineinander. |
+| Konsequente eckige Formensprache | Gute Abgrenzung vom üblichen abgerundeten App-Baukasten. |
 
-### Die zwei stärksten eigenen Markenzeichen der Startseite
+### Was noch nach automatisch erzeugtem Entwurf wirkt
 
-**1. Der gestapelte Fundbeleg.**
+| Schwäche | Konkretes Beispiel |
+|---|---|
+| Zu viele erfundene Fachbegriffe | Stammblatt, Anfragezettel, Kasten und Fundbuch konkurrieren miteinander. |
+| Designidee wird überall wiederholt | Fast jede Funktion muss wie ein Formular oder Archivdokument aussehen. |
+| Große unbegründete Leerflächen | Insbesondere Ergebnis B, Sammlung B–D und mehrere Profilvarianten. |
+| Dekoration im Gewand von Funktion | Unbeschriftete Balken, Scanlinie, präzise wirkende Auswertungsschritte. |
+| Unfertige Mikrotexte | „1 Fragen“, „wahrsch.“, „WERT · unklar“, „mit Herrichten“. |
+| Fehlende reale Objektwelt | Die schematischen Objektzeichen lassen die App wie einen Prototyp statt wie ein fotografisches Produkt wirken. |
+| Ungeklärte Ausnahmezustände | Noch keine Funde, schlechte Fotos, unbekannter Gegenstand, nicht bewertbares Stück, ausgereiztes Freikontingent. |
 
-Die sichtbaren Papierkanten, Inventarnummer, Objektbezeichnung und Schätzstempel vermitteln schon vor der ersten Interaktion, dass hier etwas erfasst und dokumentiert wird.
+**Die größte gestalterische Schwäche ist nicht KI-Look, sondern Konzeptüberladung.**
 
-Das ist erheblich stärker als ein beliebiges Logo über einer „Scannen“-Schaltfläche.
+Eine gute Agentur hätte spätestens in der nächsten Runde die gestalterischen Mittel reduziert und die kritischen Zustände ausgearbeitet.
 
-**2. Der Wertmaßstab mit eingeordnetem Standpreis.**
+## Die zwei stärksten eigenen Markenzeichen auf der Startseite
 
-Die Spanne wird nicht bloß als Zahl ausgegeben. Der Nutzer kann erkennen, wo ein konkretes Angebot relativ zur geschätzten Spanne liegt. Das ist ein funktionales Identitätsmerkmal, das sich über Start, Ergebnis und Flohmarktmodus wiederholen lässt.
+### 1. Die gestapelte Inventarkarte mit schrägem Schätzstempel
 
-Allerdings nur anzeigen, wenn tatsächlich ein Standpreis vorliegt. Ohne Vergleichswert wird aus dem nützlichen Maßstab schnell dekorative Scheingenauigkeit.
+Das ist das stärkste Markenzeichen der gesamten Serie.
 
-### Die drei größten Risiken vor der Umsetzung
+Sie vermittelt:
 
-**Erstens: Die Altersgruppe ist kein Nebenpunkt.** Die A-Entwürfe sind auf den ersten Blick hochwertig, aber viele Informationen sind nur beim konzentrierten Lesen erschließbar. Auf einem Flohmarkt mit einer Hand, Spiegelungen auf dem Display und möglicherweise ohne Lesebrille verliert dieser Entwurf.
+- Dieser Gegenstand wurde erfasst.
+- Er hat eine eigene Identität.
+- Die Angabe ist eine Schätzung.
+- Er gehört zu einer persönlichen Sammlung.
 
-**Zweitens: Die App muss Vertrauen nicht nur darstellen, sondern verdienen.** Stempel, Inventarnummern und tabellarische Befunde können amtliche Autorität suggerieren. Unsichere Bestimmungen und fehlende Informationen müssen mindestens so ernsthaft gestaltet werden wie die Wertspanne.
+Sie funktioniert auch in Graustufen. Die gestapelten Blätter müssen allerdings nicht auf jeder Seite auftauchen.
 
-**Drittens: Das Abo darf nicht auf der Karteikartenästhetik allein beruhen.** Die Stempel für kostenlose Einschätzungen sind originell. Sie sind aber kein dauerhafter Abogrund. Der wiederkehrende Nutzen entsteht durch Bestimmungen, nachvollziehbare Prüfhinweise und eine Sammlung, die auch nach Monaten noch nützlich ist.
+### 2. Das Wertlineal mit Spanne und Standpreismarke
 
-**Meine Bauentscheidung:** **1A → 2B → 3A → 4A → 5A → 6A**, jeweils mit den genannten funktionalen Änderungen. Keinen dieser Entwürfe unverändert umsetzen.
+Das horizontal ablesbare Verhältnis zwischen geschätzter Wertspanne und eingegebenem Standpreis ist eine gute, unmittelbar produktbezogene Signatur.
+
+Ich würde es größer und einfacher machen:
+
+- weniger Teilstriche,
+- größere Beschriftung,
+- klare Kennzeichnung der Spanne,
+- kein Standpreispfeil ohne tatsächlich eingegebenen Standpreis,
+- keine Darstellung, die einen nachgewiesenen Marktwert suggeriert.
+
+**Wichtig:** Beide Markenzeichen hängen gegenwärtig von einem bereits ausgewerteten Gegenstand ab. Für den allerersten Start fehlt noch ein eigenständiges, wiedererkennbares Gestaltungselement.
+
+## Abschließende Produktentscheidung
+
+Ich würde folgende Kombination in den nächsten Prototyp geben:
+
+> **Inventarkarte als Designsystem, Fundbuch als Startstruktur, geführte Kamera, vereinfachtes Ergebnis, durchsuchbares Inventar und objektbezogene Fragen.**
+
+Der zentrale Produktvorteil darf nicht „Wir erkennen Antiquitäten mit einem Foto“ bleiben. Das kann der Marktführer bereits vermitteln.
+
+Der stärkere eigene Gedanke lautet:
+
+> **Fundwert hilft mir, einen unbekannten Gegenstand zu verstehen, seinen möglichen Wert einzuordnen und das Wissen darüber dauerhaft aufzubewahren.**
+
+Das ist auch die glaubwürdigere Grundlage für ein wiederkehrendes Bezahlprodukt. Ob der tatsächliche Nutzen ein Jahresabo trägt, muss unabhängig vom Design getestet werden.
 
 ---
 
-## 7. Eigene Entwürfe – Astra
+# 7. Eigene Entwürfe
 
-### Eigener Grundstil: „Blaudruck“
+## 7.1 Eigener Grundstil: „Scherenschnitt“
 
-Ich würde unabhängig von der Inventarkarte eine zweite Richtung verfolgen, die nicht aus dem Archivwesen, sondern aus der Welt der historischen Gegenstände selbst kommt.
+Ich würde bewusst **keine weitere Inventarkartenvariante** entwerfen. Der Inhaber soll eine tatsächlich unabhängige Alternative zum bisherigen Konzept vergleichen können.
 
-**Gestaltungsprinzip:** Kobaltdruck, großformatige Objektzeichnungen, angeschnittene Rundbogenflächen und ein gelbes, schräg abgeschnittenes Merkzeichen. Keine Stempel, kein Schreibmaschinenformular, keine Schattenkarten.
+Meine gestalterische Richtung ist eine Mischung aus illustriertem Museumskatalog, Buchgestaltung und moderner Objektfotografie. Statt Formularen, Stempeln und Wertlinealen bildet die charakteristische Kontur des Fundstücks die visuelle Identität.
 
 | Eigenschaft | Festlegung |
 |---|---|
-| Grund | `--grund: #F0F2FA` – kühles, sehr helles Porzellanblau |
-| Objektfläche | `--karte: #FFFFFF` |
-| Text | `--text: #171D35` – dunkle Druckfarbe |
-| Sekundärtext | `--gedaempft: #505B72` |
-| Akzent | `--akzent: #233F96` – Kobaltblau |
-| Zweitakzent | `--akzent2: #FFD36A` – gelbes Merkzeichen |
-| Titelschrift | Literata, Google Fonts |
-| Bedien- und Leseschrift | Atkinson Hyperlegible, Google Fonts |
-| Ecken | Grundsätzlich 0 px; gezielt abgeschnittene Aktionsflächen und große Rundbogen-Nischen |
-| Symbole | Konturzeichnungen mit gleichmäßiger Strichstärke, keine farbigen Symbolkreise |
-| Markenmotiv | Weißes Objekt vor einem kobaltblauen Rundbogen, gelbe angeschnittene Markierung |
-| Navigation | Typografische Leiste mit ausgeschnittener Kameralasche |
+| Name | **Scherenschnitt** |
+| `--grund` | `#F1EFF7` – helles, leicht violettes Papier |
+| `--karte` | `#FFFFFF` – unbedruckte Fläche |
+| `--text` | `#251934` – sehr dunkle Pflaumentinte |
+| `--gedaempft` | `#564F68` – lesbares gedämpftes Violettgrau |
+| `--akzent` | `#5425A3` – kräftige violette Druckfarbe |
+| `--akzent2` | `#F4E65B` – leuchtendes Zitronengelb |
+| Überschriften | Literata, Google Fonts, 600–700 |
+| Bedienung und Text | Atkinson Hyperlegible, Google Fonts, 400–700 |
+| Ecken | 0 px; einzelne bewusst abgeschnittene Außenecken |
+| Symbole | Ausgefüllte Gegenstandssilhouetten mit ausgesparten Details; funktionale Symbole als klare Linien |
+| Raster | Asymmetrische Buchseiten, wechselnde Bildgrößen, hervorgehobene Kapitel und große Zahlen |
+| Signatur | Dunkelviolette Objektsilhouette vor einem schräg zugeschnittenen gelben Papierstück |
 
-**Warum:** Die Gestaltung stellt das historische Objekt selbst in den Mittelpunkt, verbindet die Ruhe eines Museumskatalogs mit einer gut lesbaren Bedienoberfläche und bleibt auch ohne die übliche Scanner- und KI-Ästhetik erkennbar.
+**Warum:** Die Silhouette macht das Fundstück selbst zur Marke und verbindet den kulturellen Charakter eines Museumskatalogs mit der guten Erkennbarkeit eines praktischen Werkzeugs.
 
 ### Technische Hinweise zu den sechs Entwürfen
 
-- Jede Variante ist ein eigenständiges HTML-Dokument für 390 × 844 CSS-Pixel.
-- Alle Objektillustrationen sind eingebettete SVG-Zeichnungen. Keine externen Bilder, Symbolbibliotheken oder Skripte.
-- Farben werden ausschließlich über die sechs vorgegebenen Farbvariablen definiert; die Schriftfamilien über zwei zusätzliche Schriftvariablen.
-- Die Google Fonts werden per CSS geladen. Ohne Netz greifen lokale Ersatzschriften. Für eine vollständig netzunabhängige Produktversion müssten die Schriftdateien lokal mitgeliefert werden.
-- Die Schaltflächen sind statisch, die Inhaltsbereiche bei Bedarf scrollbar. Die Entwürfe sind keine bereits getesteten Produktionsoberflächen.
-- Die Gegenstände, Datierungen und Eurospannen sind illustrative Beispielinhalte, keine recherchierten Marktwerte. Die Sammlungssummen sind rechnerisch konsistent.
+- Jede Variante ist eine eigenständige HTML-Datei für eine Ansichtsfläche von **390 × 844 CSS-Pixeln**.
+- Alle Farben laufen ausschließlich über die sechs verlangten Farbvariablen. Die beiden Schriftfamilien werden zusätzlich über `--titel` und `--schrift` gesteuert.
+- Die Objekte sind selbst gezeichnete, eingebettete SVG-Silhouetten. Keine externen Bilder, keine Symbolbibliotheken, kein JavaScript.
+- Die Google Fonts werden per CSS geladen. Für eine vollständig netzunabhängige Produktionsversion wären die Schriftdateien lokal mitzuliefern.
+- Die Navigation ist statisch. Die Beispiele sind keine ausführbaren Kamera- oder Bewertungsfunktionen.
+- Alle Antiquitäten, historischen Zuordnungen und Wertspannen sind **illustrative Beispielinhalte**, keine recherchierten Marktwertangaben.
+- Alle sechs Dateien verwenden denselben zusammenhängenden Beispielbestand. Die Gesamtspannen in der Sammlung sind rechnerisch aus den Einzelspannen gebildet.
 
 ---
 
-### Astra-Start-1
+## Astra-Start-1
 
-**Konzept: Die Bestimmung zuerst.** Für Erstnutzer und Menschen, die gerade einen Gegenstand in der Hand halten. Keine Sammlung erforderlich, keine künstlichen Beispieldaten als persönlicher Verlauf.
+**Konzept: Der erste Fund.** Offener Einstieg für Nachlass, Haushalt und Flohmarkt. Der Gegenstand illustriert das Produkt, die erste Aufnahme ist die unmissverständliche Hauptaktion.
 
 ```html
 <!doctype html>
@@ -427,142 +530,254 @@ Ich würde unabhängig von der Inventarkarte eine zweite Richtung verfolgen, die
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundwert – Astra Start 1</title>
+<title>Astra-Start-1</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
 :root{
-  --grund:#F0F2FA;--karte:#FFFFFF;--text:#171D35;
-  --gedaempft:#505B72;--akzent:#233F96;--akzent2:#FFD36A;
-  --titel:"Literata",Georgia,serif;
-  --schrift:"Atkinson Hyperlegible",Arial,sans-serif;
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;
+ --titel:"Literata",serif;
 }
 *{box-sizing:border-box}
-body{
-  margin:0 auto;width:min(390px,100%);height:844px;
-  height:min(844px,100dvh);background:var(--grund);
-  color:var(--text);font:17px/1.35 var(--schrift);
-  display:grid;grid-template-rows:1fr auto
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.32 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;
+ background:var(--karte);display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow:auto;padding:43px 23px 20px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:700 25px var(--titel);letter-spacing:-1.2px}
+.brand:before{content:"";display:inline-block;width:13px;height:22px;
+ background:var(--akzent);transform:skew(-15deg);margin-right:7px}
+header small{font-size:15px;color:var(--gedaempft)}
+.hero{position:relative;height:224px;margin-top:14px;isolation:isolate}
+.hero:before{content:"";position:absolute;right:-23px;bottom:6px;
+ width:171px;height:181px;background:var(--akzent2);z-index:-2;
+ clip-path:polygon(19% 11%,100% 0,100% 94%,0 100%)}
+.hero svg{position:absolute;right:-10px;bottom:4px;width:146px;
+ height:198px;z-index:-1;color:var(--akzent)}
+h1{margin:0;padding-top:17px;font:700 34px/1.13 var(--titel);
+ letter-spacing:-1.4px}
+.hero p{width:178px;margin:17px 0;font-size:17px}
+button{font:700 18px var(--schrift);border:0;cursor:default}
+.primary{display:flex;width:100%;align-items:center;justify-content:space-between;
+ background:var(--akzent);color:var(--karte);padding:17px 19px;
+ clip-path:polygon(0 0,100% 0,100% 75%,96% 100%,0 100%)}
+.primary svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2}
+.market{width:100%;padding:15px 0;background:var(--karte);color:var(--akzent);
+ text-align:left;border-bottom:2px solid var(--text)}
+.market span{float:right}
+h2{font:600 22px var(--titel);margin:22px 0 10px;letter-spacing:-.5px}
+.item{display:grid;grid-template-columns:62px 1fr auto;align-items:center;
+ gap:11px;padding:10px 0;border-bottom:1px solid var(--grund)}
+.item svg{width:62px;height:64px;background:var(--grund);color:var(--akzent)}
+.item strong{display:block;font-size:17px}
+.item small{display:block;color:var(--gedaempft);font-size:15px}
+.price{font-weight:700;color:var(--akzent);white-space:nowrap}
+.note{font-size:15px;color:var(--gedaempft);margin:17px 0 0}
+nav{height:84px;flex:none;background:var(--karte);border-top:1px solid var(--text);
+ display:grid;grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .on{color:var(--akzent);font-weight:700}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+<header>
+ <div class="brand">Fundwert</div>
+ <small>4 Stücke gesammelt</small>
+</header>
+<section class="hero">
+ <h1>Was haben<br>Sie gefunden?</h1>
+ <p>Ein Foto genügt für eine erste Einschätzung.</p>
+ <svg viewBox="0 0 150 210" aria-label="Silhouette eines Steinzeugkrugs" role="img">
+  <path d="M54 35C148 7 158 116 109 139L97 123C133 102 133 36 67 54Z"
+   fill="currentColor" fill-rule="evenodd"/>
+  <path d="M31 16H87L80 33 82 64Q83 76 104 95C138 133 117 180 95 187
+   L100 196H24L30 187C3 166 5 123 28 95Q43 76 42 59L43 34Z" fill="currentColor"/>
+  <path d="M43 37H81M39 72Q58 79 85 71M23 166Q66 181 110 161"
+   fill="none" stroke="var(--akzent2)" stroke-width="3"/>
+  <path d="M62 91Q38 107 52 129Q60 139 62 158Q70 135 81 126Q93 108 62 91Z"
+   fill="var(--akzent2)"/>
+  <path d="M62 103V159" stroke="currentColor" stroke-width="4"/>
+ </svg>
+</section>
+<button class="primary">
+ Stück fotografieren
+ <svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/>
+ <circle cx="12" cy="13" r="4"/></svg>
+</button>
+<button class="market">Standpreis prüfen <span>→</span></button>
+<h2>Zuletzt entdeckt</h2>
+<div class="item">
+ <svg viewBox="0 0 64 64" aria-hidden="true">
+  <circle cx="32" cy="33" r="21" fill="currentColor"/>
+  <circle cx="32" cy="33" r="16" fill="var(--karte)"/>
+  <path d="M32 22V34L42 39M18 50L14 57M46 50L50 57M10 16L21 7M43 7L54 16"
+   fill="none" stroke="currentColor" stroke-width="4"/>
+ </svg>
+ <div><strong>Messingwecker</strong><small>Flohmarkt · Samstag</small></div>
+ <span class="price">30–60 €</span>
+</div>
+<div class="item">
+ <svg viewBox="0 0 64 64" aria-hidden="true">
+  <ellipse cx="32" cy="32" rx="27" ry="24" fill="currentColor"/>
+  <ellipse cx="32" cy="32" rx="21" ry="18" fill="var(--karte)"/>
+  <ellipse cx="32" cy="32" rx="16" ry="13" fill="none"
+   stroke="currentColor" stroke-width="2"/>
+ </svg>
+ <div><strong>Zinnteller</strong><small>Aus dem Nachlass</small></div>
+ <span class="price">25–50 €</span>
+</div>
+<p class="note">Schätzungen aus Fotos, keine Gutachten.</p>
+</main>
+<nav aria-label="Hauptmenü">
+ <a class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
+</nav>
+</div>
+</body>
+</html>
+```
+
+---
+
+## Astra-Start-2
+
+**Konzept: Am Stand.** Flohmarktoptimierter Einstieg mit großem Gegenstand, kurzen Texten und Hauptaktion in Daumenreichweite. Kein Preisfeld als Zugangshürde.
+
+```html
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra-Start-2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
+:root{
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
 }
-main{overflow:auto;padding:42px 22px 24px}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.35 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;display:flex;
+ flex-direction:column;background:var(--karte)}
+main{flex:1;min-height:0;overflow:auto}
+.cover{background:var(--akzent);color:var(--karte);
+ padding:43px 23px 30px;position:relative;overflow:hidden;
+ clip-path:polygon(0 0,100% 0,100% 95%,0 100%)}
 header{display:flex;align-items:center;justify-content:space-between}
-.brand{font:700 27px var(--titel);letter-spacing:-1px}
-.count{font-size:14px;text-align:right;color:var(--gedaempft)}
-.hero{display:grid;grid-template-columns:1.2fr 1fr;
-  align-items:center;gap:4px;margin:34px 0 19px}
-h1{font:700 33px/1.14 var(--titel);letter-spacing:-1.25px;
-  margin:0 0 16px}
-p{margin:0}
-.hero p{color:var(--gedaempft);max-width:170px}
-.hero svg{width:100%;display:block}
-.action{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;width:100%;padding:18px 19px;
-  background:var(--akzent);color:var(--karte);
-  clip-path:polygon(0 0,100% 0,100% 75%,95% 100%,0 100%);
-  font-weight:700;font-size:19px;text-align:left
-}
-.action svg{width:29px;flex:none;color:var(--akzent2)}
-.library{
-  width:100%;padding:14px;color:var(--akzent);
-  font-weight:700;text-decoration:underline;text-underline-offset:4px
-}
-aside{border-top:2px solid var(--text);margin-top:17px;padding-top:15px}
-aside h2{font:700 21px var(--titel);margin:0 0 6px}
-aside p{color:var(--gedaempft);margin-bottom:11px}
-.market{padding:9px 0;font-weight:700;color:var(--akzent)}
-.note{margin-top:24px;font-size:15px;color:var(--gedaempft);
-  border-left:4px solid var(--akzent2);padding-left:12px}
-nav{display:grid;grid-template-columns:1fr 1fr 64px 1.28fr .9fr;
-  align-items:start;background:var(--karte);padding:0 8px 19px;
-  border-top:1px solid var(--gedaempft)}
-nav button{height:60px;padding:0;font-size:14px}
-nav .active{color:var(--akzent);font-weight:700;
-  border-top:4px solid var(--akzent)}
-nav .camera{background:var(--akzent);color:var(--karte);
-  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
-.camera svg{width:29px;display:block;margin:auto}
-@media(max-width:350px){
-  main{padding-inline:16px}.hero{grid-template-columns:1fr}
-  .hero>svg{width:130px;grid-row:1}.hero p{max-width:none}
-}
+.brand{font:700 25px var(--titel);letter-spacing:-1px}
+header span{font-size:16px;border-bottom:2px solid var(--akzent2)}
+h1{font:700 40px/1.12 var(--titel);margin:25px 0 0;
+ letter-spacing:-1.8px;position:relative;z-index:1}
+.scene{height:200px;position:relative}
+.scene p{position:absolute;width:143px;top:33px;left:0;
+ font-size:17px;margin:0;line-height:1.4}
+.scene:before{content:"";position:absolute;right:-31px;top:0;
+ width:209px;height:180px;background:var(--akzent2);
+ clip-path:polygon(14% 7%,100% 0,100% 84%,0 100%)}
+.scene svg{position:absolute;right:-4px;top:-12px;width:185px;
+ height:200px;color:var(--text);transform:rotate(8deg)}
+.actions{padding:18px 23px 10px}
+button{width:100%;border:0;font:700 18px var(--schrift);
+ cursor:default;text-align:left}
+.primary{padding:19px 18px;background:var(--text);color:var(--karte);
+ display:flex;align-items:center;justify-content:space-between;
+ clip-path:polygon(0 0,100% 0,100% 76%,96% 100%,0 100%)}
+.primary span{color:var(--akzent2);font-size:24px;line-height:1}
+.sub{padding:17px 0;background:var(--karte);color:var(--akzent)}
+.info{background:var(--grund);padding:18px 20px 18px 23px;
+ margin:9px 0 0 23px;border-left:5px solid var(--akzent)}
+h2{margin:0 0 8px;font:600 21px var(--titel);letter-spacing:-.5px}
+.info p{margin:0;max-width:300px}
+.bottom{display:flex;justify-content:space-between;gap:10px;
+ padding:20px 23px;color:var(--gedaempft);font-size:15px}
+.bottom b{color:var(--akzent)}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .on{color:var(--akzent);font-weight:700}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
 </style>
 </head>
 <body>
+<div class="app">
 <main>
-  <header>
-    <div class="brand">Fundwert</div>
-    <div class="count">Noch 2 kostenlose<br>Einschätzungen</div>
-  </header>
-
-  <section class="hero">
-    <div>
-      <h1>Was ist das für ein Stück?</h1>
-      <p>Ein Foto genügt für eine erste Einschätzung.</p>
-    </div>
-    <svg viewBox="0 0 150 208" role="img"
-         aria-label="Blau verzierter historischer Steinzeugkrug">
-      <path fill="var(--akzent)" d="M3 202V76a72 72 0 0 1 144 0v126Z"/>
-      <path fill="var(--akzent2)" d="M108 4h39v49l-19-12-20 12Z"/>
-      <g fill="var(--karte)" stroke="var(--text)" stroke-width="2.2">
-        <path d="M96 79q39-13 38 21t-32 34l-3-13q24 0 23-21t-24-8Z"/>
-        <path d="M52 54h39l-2 22q24 12 25 46t-17 47H47
-          q-17-19-16-47t23-46Z"/>
-        <path d="M49 49h45v9H49zM45 168h55v7H45z"/>
-      </g>
-      <g fill="none" stroke="var(--akzent)" stroke-width="2.8">
-        <path d="M53 66h37M38 100q35 9 69 0M36 145q37 10 73 0
-          M42 156q29 7 62 0"/>
-        <circle cx="72" cy="125" r="17"/>
-        <path d="M72 108v34M55 125h34M60 113l24 24m0-24-24 24"/>
-        <circle cx="72" cy="125" r="5" fill="var(--akzent2)"/>
-        <path d="M43 113q-9 12 0 23m57-23q9 12 0 23"/>
-      </g>
-      <path d="M23 184h104" stroke="var(--karte)" stroke-width="1.5"/>
-    </svg>
-  </section>
-
-  <button class="action">
-    Stück fotografieren
-    <svg viewBox="0 0 32 27" fill="none" stroke="currentColor"
-         stroke-width="2.2" aria-hidden="true">
-      <path d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
-      <circle cx="16" cy="15" r="6"/>
-    </svg>
-  </button>
-  <button class="library">Foto aus der Mediathek wählen</button>
-
-  <aside>
-    <h2>Auf dem Flohmarkt?</h2>
-    <p>Vergleichen Sie den Standpreis mit der geschätzten Verkaufsspanne.</p>
-    <button class="market">Preis am Stand prüfen →</button>
-  </aside>
-
-  <p class="note">Fotos bleiben auf diesem iPhone.<br>
-    Eine Einschätzung ersetzt kein Gutachten.</p>
+<section class="cover">
+ <header><div class="brand">Fundwert</div><span>Am Stand</span></header>
+ <h1>Lohnt sich<br>der Kauf?</h1>
+ <div class="scene">
+  <p>Stück fotografieren. Danach den Standpreis mit der Schätzspanne vergleichen.</p>
+  <svg viewBox="0 0 190 210" role="img" aria-label="Historischer Doppelglockenwecker">
+   <path d="M41 50Q10 25 39 12Q63 0 76 23Z
+    M113 23Q137 0 159 15Q179 32 149 50Z" fill="currentColor"/>
+   <path d="M68 42Q63 14 95 13Q127 14 122 42M95 28V45
+    M47 166L34 194H48L62 174M143 166L156 194H143L128 174"
+    fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+   <circle cx="95" cy="107" r="75" fill="currentColor"/>
+   <circle cx="95" cy="107" r="61" fill="var(--akzent2)"/>
+   <circle cx="95" cy="107" r="55" fill="none" stroke="currentColor" stroke-width="2"/>
+   <path d="M95 57V68M95 146V157M45 107H56M134 107H145
+    M60 72L68 80M130 72L122 80M60 142L68 134M130 142L122 134"
+    stroke="currentColor" stroke-width="5"/>
+   <path d="M95 76V107L121 120" fill="none" stroke="currentColor"
+    stroke-width="8" stroke-linecap="round"/>
+   <circle cx="95" cy="107" r="7" fill="currentColor"/>
+  </svg>
+ </div>
+</section>
+<section class="actions">
+ <button class="primary">Fund und Preis prüfen <span>→</span></button>
+ <button class="sub">Ohne Standpreis bestimmen →</button>
+</section>
+<aside class="info">
+ <h2>Ein Tipp vor dem Kauf</h2>
+ <p>Bei alten Uhren auch das Gehäuse und die Rückseite fotografieren. Ob das Werk läuft, zeigt ein Foto nicht.</p>
+</aside>
+<div class="bottom">
+ <span>Zuletzt: Messingwecker</span>
+ <b>30–60 €</b>
+</div>
 </main>
 <nav aria-label="Hauptmenü">
-  <button class="active" aria-current="page">Start</button>
-  <button>Fragen</button>
-  <button class="camera" aria-label="Kamera">
-    <svg viewBox="0 0 32 27" fill="none" stroke="currentColor"
-         stroke-width="2.2">
-      <path d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
-      <circle cx="16" cy="15" r="6"/>
-    </svg>
-  </button>
-  <button>Sammlung</button>
-  <button>Profil</button>
+ <a class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
 </nav>
+</div>
 </body>
 </html>
 ```
 
 ---
 
-### Astra-Start-2
+## Astra-Ergebnis-1
 
-**Konzept: Der persönliche Fundkatalog.** Für wiederkehrende Nutzer. Der letzte Gegenstand erscheint als redaktioneller Aufmacher, die neue Aufnahme bleibt prominent.
+**Konzept: Das Objektporträt.** Erst erkennen, dann einordnen. Die Wertspanne ist groß, die Unsicherheit steht unmittelbar daneben. Die Herkunft wird nicht vorgetäuscht.
 
 ```html
 <!doctype html>
@@ -570,147 +785,117 @@ nav .camera{background:var(--akzent);color:var(--karte);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundwert – Astra Start 2</title>
+<title>Astra-Ergebnis-1</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
 :root{
-  --grund:#F0F2FA;--karte:#FFFFFF;--text:#171D35;
-  --gedaempft:#505B72;--akzent:#233F96;--akzent2:#FFD36A;
-  --titel:"Literata",Georgia,serif;
-  --schrift:"Atkinson Hyperlegible",Arial,sans-serif;
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
 }
 *{box-sizing:border-box}
-body{margin:0 auto;width:min(390px,100%);height:844px;
-  height:min(844px,100dvh);background:var(--grund);color:var(--text);
-  font:17px/1.35 var(--schrift);display:grid;grid-template-rows:1fr auto}
-main{overflow:auto;padding:40px 21px 28px}
-button{font:inherit;color:inherit;background:none;border:0;
-  padding:0;cursor:pointer;text-align:left}
-header{display:flex;align-items:baseline;justify-content:space-between;
-  border-bottom:2px solid var(--text);padding-bottom:12px}
-.brand{font:700 28px var(--titel);letter-spacing:-1px}
-header button{font-size:15px;color:var(--akzent);font-weight:700}
-.label{font-size:15px;letter-spacing:1.2px;font-weight:700;
-  color:var(--gedaempft);margin:24px 0 10px;text-transform:uppercase}
-.feature{display:grid;grid-template-columns:116px 1fr;gap:17px;
-  align-items:center}
-.feature svg{width:100%}
-h1{font:700 24px/1.17 var(--titel);margin:0 0 7px;letter-spacing:-.5px}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.32 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;
+ display:flex;flex-direction:column;background:var(--karte)}
+main{flex:1;min-height:0;overflow:auto;padding:41px 22px 18px}
+header{display:flex;align-items:center;justify-content:space-between;
+ font-weight:700;color:var(--akzent)}
+header span{color:var(--gedaempft);font-weight:400;font-size:15px}
+.portrait{display:grid;grid-template-columns:130px 1fr;
+ gap:16px;align-items:center;margin:20px 0 14px}
+.art{position:relative;height:184px;isolation:isolate}
+.art:before{content:"";position:absolute;inset:16px 0 3px -22px;
+ background:var(--akzent2);z-index:-1;
+ clip-path:polygon(0 5%,100% 0,92% 91%,0 100%)}
+.art svg{width:132px;height:181px;color:var(--akzent)}
+h1{font:700 27px/1.15 var(--titel);letter-spacing:-1px;margin:0 0 10px}
+.portrait p{margin:5px 0;font-size:16px}
+.material{color:var(--gedaempft)}
+.value{background:var(--akzent);color:var(--karte);padding:16px 19px 18px;
+ margin-right:-22px;clip-path:polygon(0 0,100% 0,100% 100%,4% 100%,0 87%)}
+.label{font-size:16px}
+.amount{font:700 38px/1.25 var(--titel);color:var(--akzent2);
+ letter-spacing:-1px;margin:2px 0 6px}
+.value p{margin:0;font-size:16px}
+h2{font:600 21px/1.25 var(--titel);margin:19px 0 7px}
 p{margin:0}
-.muted{color:var(--gedaempft);font-size:16px}
-.price{display:block;color:var(--akzent);
-  font:700 28px/1.25 var(--titel);margin:12px 0 4px}
-.detail{margin-top:12px;font-weight:700;color:var(--akzent)}
-.capture{display:grid;grid-template-columns:1fr 54px;
-  align-items:stretch;width:100%;margin:26px 0 8px;
-  background:var(--akzent);color:var(--karte)}
-.capture span{padding:17px;font-weight:700;font-size:19px}
-.capture b{display:grid;place-items:center;background:var(--akzent2);
-  color:var(--text);font-size:30px;
-  clip-path:polygon(0 0,100% 0,100% 78%,74% 100%,0 100%)}
-.credit{font-size:15px;color:var(--gedaempft)}
-section{margin-top:33px;border-top:2px solid var(--text)}
-section button{width:100%;display:flex;justify-content:space-between;
-  align-items:center;gap:12px;padding:17px 0;
-  border-bottom:1px solid var(--gedaempft);font-weight:700}
-section i{color:var(--akzent);font-size:23px;font-style:normal}
-section small{display:block;font-size:15px;font-weight:400;
-  color:var(--gedaempft);margin-top:4px}
-nav{display:grid;grid-template-columns:1fr 1fr 64px 1.28fr .9fr;
-  background:var(--karte);padding:0 8px 19px;
-  border-top:1px solid var(--gedaempft)}
-nav button{height:60px;font-size:14px;text-align:center}
-nav .active{color:var(--akzent);font-weight:700;
-  border-top:4px solid var(--akzent)}
-nav .camera{background:var(--akzent);color:var(--karte);
-  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
-.camera svg{width:29px;display:block;margin:auto}
-@media(max-width:350px){
-  main{padding-inline:16px}.feature{grid-template-columns:85px 1fr}
-  h1{font-size:22px}
-}
+.check{padding-left:14px;border-left:4px solid var(--akzent2)}
+.detail{margin:12px 0 14px;font-weight:700;color:var(--akzent)}
+button{font:700 18px var(--schrift);border:0;width:100%;
+ background:var(--text);color:var(--karte);padding:16px 17px;
+ display:flex;justify-content:space-between;text-align:left;
+ clip-path:polygon(0 0,100% 0,100% 76%,96% 100%,0 100%)}
+button span{color:var(--akzent2)}
+small{display:block;color:var(--gedaempft);font-size:15px;margin-top:10px}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
 </style>
 </head>
 <body>
+<div class="app">
 <main>
-  <header>
-    <div class="brand">Fundwert</div>
-    <button>4 Stücke ansehen →</button>
-  </header>
-
-  <p class="label">Zuletzt gefunden</p>
-
-  <article class="feature">
-    <svg viewBox="0 0 126 196" role="img"
-         aria-label="Historischer Steinzeugkrug mit blauem Dekor">
-      <path fill="var(--akzent)" d="M0 196V63a63 63 0 0 1 126 0v133Z"/>
-      <path fill="var(--akzent2)" d="M0 32V0h37L25 32Z"/>
-      <g fill="var(--karte)" stroke="var(--text)" stroke-width="2">
-        <path d="M79 68q34-10 34 20t-29 33l-2-11q22-3 20-22
-          t-20-10Z"/>
-        <path d="M43 43h34l-1 26q25 16 21 53l-12 34H36
-          q-15-22-12-46t21-41Z"/>
-        <path d="M40 39h40v8H40zM34 155h53v7H34Z"/>
-      </g>
-      <g fill="none" stroke="var(--akzent)" stroke-width="2.3">
-        <path d="M44 55h32M31 89q29 10 60 0M28 135q32 9 65 0
-          M34 146h54"/>
-        <circle cx="60" cy="114" r="17"/>
-        <path d="M43 114h34M60 97v34M48 102l24 24m0-24-24 24"/>
-        <circle cx="60" cy="114" r="5" fill="var(--akzent2)"/>
-      </g>
-      <path d="M16 174h94" stroke="var(--karte)" stroke-width="1.5"/>
-    </svg>
-    <div>
-      <h1>Steinzeugkrug</h1>
-      <p class="muted">Vermutlich Westerwald, um 1900</p>
-      <strong class="price">45–85 €</strong>
-      <p class="muted">Privatverkauf geschätzt</p>
-      <button class="detail">Befund ansehen →</button>
-    </div>
-  </article>
-
-  <button class="capture">
-    <span>Neues Stück bestimmen</span><b>+</b>
-  </button>
-  <p class="credit">Noch 2 kostenlose Einschätzungen</p>
-
-  <section aria-label="Weitere Möglichkeiten">
-    <button>
-      <span>Am Flohmarkt vergleichen
-        <small>Was spricht für oder gegen den Kauf?</small>
-      </span><i>→</i>
-    </button>
-    <button>
-      <span>Eine Marke entziffern</span><i>→</i>
-    </button>
-    <button>
-      <span>Foto aus der Mediathek wählen</span><i>→</i>
-    </button>
-  </section>
+<header>← Einschätzung <span>2 Fotos</span></header>
+<section class="portrait">
+ <div class="art">
+  <svg viewBox="0 0 150 210" role="img" aria-label="Birnkrug mit Henkel">
+   <path d="M54 35C148 7 158 116 109 139L97 123C133 102 133 36 67 54Z"
+    fill="currentColor"/>
+   <path d="M31 16H87L80 33 82 64Q83 76 104 95C138 133 117 180 95 187
+    L100 196H24L30 187C3 166 5 123 28 95Q43 76 42 59L43 34Z"
+    fill="currentColor"/>
+   <path d="M43 37H81M39 72Q58 79 85 71M23 166Q66 181 110 161"
+    fill="none" stroke="var(--akzent2)" stroke-width="3"/>
+   <path d="M62 91Q38 107 52 129Q60 139 62 158Q70 135 81 126Q93 108 62 91Z"
+    fill="var(--akzent2)"/>
+   <path d="M62 103V159" stroke="currentColor" stroke-width="4"/>
+  </svg>
+ </div>
+ <div>
+  <h1>Birnkrug aus Steinzeug</h1>
+  <p>Vermutlich um 1900–1930</p>
+  <p class="material">Blaudekor auf grauer Salzglasur</p>
+ </div>
+</section>
+<section class="value">
+ <div class="label">Geschätzter Privatverkauf</div>
+ <div class="amount">45–85 €</div>
+ <p>Mittlere Sicherheit. Der Zustand am Rand ist nicht deutlich erkennbar.</p>
+</section>
+<h2>Original oder Nachbau?</h2>
+<p class="check">Die Form passt zu älterem Steinzeug. Eine spätere Nachfertigung lässt sich anhand dieser Fotos nicht ausschließen.</p>
+<h2>Was hilft jetzt?</h2>
+<p>Prüfen Sie den Rand auf Abplatzungen und den Boden auf eine Werkstattmarke.</p>
+<div class="detail">Bodenfoto ergänzen →</div>
+<button>In die Sammlung <span>+</span></button>
+<small>Fotoschätzung, kein Gutachten und keine Echtheitsgarantie.</small>
 </main>
 <nav aria-label="Hauptmenü">
-  <button class="active" aria-current="page">Start</button>
-  <button>Fragen</button>
-  <button class="camera" aria-label="Kamera">
-    <svg viewBox="0 0 32 27" fill="none" stroke="currentColor"
-         stroke-width="2.2">
-      <path d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
-      <circle cx="16" cy="15" r="6"/>
-    </svg>
-  </button>
-  <button>Sammlung</button>
-  <button>Profil</button>
+ <a><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
 </nav>
+</div>
 </body>
 </html>
 ```
 
 ---
 
-### Astra-Ergebnis-1
+## Astra-Ergebnis-2
 
-**Konzept: Der Museumsbefund.** Die erste Frage lautet nicht „Wie viel bekomme ich?“, sondern „Was habe ich vor mir und wie sicher lässt sich das sagen?“. Der Wert bleibt trotzdem auf Anhieb auffindbar.
+**Konzept: Die Kaufentscheidung.** Kein werbliches „Schnäppchen“. Der Vergleich mit dem eingegebenen Standpreis kommt zuerst, aber die wesentliche Unsicherheit bleibt gleich prominent.
 
 ```html
 <!doctype html>
@@ -718,450 +903,120 @@ nav .camera{background:var(--akzent);color:var(--karte);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundwert – Astra Ergebnis 1</title>
+<title>Astra-Ergebnis-2</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
 :root{
-  --grund:#F0F2FA;--karte:#FFFFFF;--text:#171D35;
-  --gedaempft:#505B72;--akzent:#233F96;--akzent2:#FFD36A;
-  --titel:"Literata",Georgia,serif;
-  --schrift:"Atkinson Hyperlegible",Arial,sans-serif;
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
 }
 *{box-sizing:border-box}
-body{margin:0 auto;width:min(390px,100%);height:844px;
-  height:min(844px,100dvh);background:var(--grund);color:var(--text);
-  font:17px/1.32 var(--schrift);
-  display:grid;grid-template-rows:1fr auto auto}
-main{overflow:auto;padding:36px 21px 18px}
-button{font:inherit;color:inherit;border:0;background:none;
-  cursor:pointer;padding:0}
-header{display:flex;justify-content:space-between;
-  align-items:center;margin-bottom:16px}
-header button{color:var(--akzent);font-weight:700;min-height:40px}
-header span{color:var(--gedaempft);font-size:15px}
-.specimen{display:grid;grid-template-columns:99px 1fr;gap:17px;
-  align-items:center}
-.specimen svg{width:100%}
-h1{font:700 25px/1.15 var(--titel);letter-spacing:-.7px;
-  margin:0 0 8px}
-p{margin:0}
-.muted{color:var(--gedaempft);font-size:16px}
-.confidence{font-weight:700;font-size:16px;margin-top:8px}
-.value{margin:20px -21px 19px;padding:17px 21px 19px;
-  background:var(--akzent);color:var(--karte)}
-.value strong{display:block;font:700 38px/1.16 var(--titel);
-  letter-spacing:-1px;margin:4px 0 6px}
-.value p:last-child{color:var(--akzent2);font-weight:700}
-h2{font:700 21px/1.25 var(--titel);margin:0 0 8px}
-.check{padding-left:14px;border-left:5px solid var(--akzent2)}
-.check strong{display:block;margin-bottom:5px}
-.more{display:flex;width:100%;justify-content:space-between;
-  gap:12px;color:var(--akzent);font-weight:700;text-align:left;
-  margin-top:17px;padding:13px 0;border-top:1px solid var(--gedaempft)}
-.disclaimer{font-size:15px;color:var(--gedaempft);margin-top:4px}
-footer{padding:8px 21px 15px;background:var(--grund)}
-.save{width:100%;padding:16px;background:var(--akzent);
-  color:var(--karte);font-weight:700;font-size:18px;
-  clip-path:polygon(0 0,100% 0,100% 73%,95% 100%,0 100%)}
-nav{display:grid;grid-template-columns:1fr 1fr 64px 1.28fr .9fr;
-  background:var(--karte);padding:0 8px 19px;
-  border-top:1px solid var(--gedaempft)}
-nav button{height:60px;font-size:14px}
-nav .camera{background:var(--akzent);color:var(--karte);
-  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
-.camera svg{width:29px;display:block;margin:auto}
-@media(max-width:350px){
-  .specimen{grid-template-columns:74px 1fr}
-  h1{font-size:22px}.value strong{font-size:34px}
-}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.3 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;background:var(--karte);
+ display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow:auto}
+.decision{padding:42px 23px 26px;background:var(--akzent2);
+ clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+header{display:flex;justify-content:space-between;font-weight:700}
+header span{font-size:15px;font-weight:400}
+h1{font:700 31px/1.17 var(--titel);margin:17px 0 9px;letter-spacing:-1px}
+.decision p{margin:0;max-width:325px;font-weight:700}
+.content{padding:12px 23px 18px}
+.object{display:grid;grid-template-columns:100px 1fr;align-items:center;
+ gap:15px;border-bottom:2px solid var(--text);padding-bottom:14px}
+.object svg{width:100px;height:111px;color:var(--akzent)}
+h2{font:600 21px/1.25 var(--titel);margin:0 0 4px}
+.object p{font-size:16px;margin:0;color:var(--gedaempft)}
+.amount{font:700 29px/1.25 var(--titel);letter-spacing:-1px;
+ color:var(--akzent);margin-top:5px}
+.explain{font-size:15px;color:var(--gedaempft);margin:10px 0 20px}
+.checks{list-style:none;padding:0;margin:10px 0 16px;counter-reset:steps}
+.checks li{counter-increment:steps;position:relative;padding:8px 0 8px 36px;
+ border-bottom:1px solid var(--grund)}
+.checks li:before{content:counter(steps);position:absolute;left:0;top:5px;
+ color:var(--akzent);font:700 21px var(--titel)}
+.warning{background:var(--grund);padding:13px 15px;
+ border-left:4px solid var(--akzent);margin:0 0 17px}
+button{padding:17px 18px;font:700 18px var(--schrift);border:0;
+ text-align:left;width:100%;background:var(--akzent);color:var(--karte);
+ display:flex;justify-content:space-between;
+ clip-path:polygon(0 0,100% 0,100% 76%,96% 100%,0 100%)}
+button span{color:var(--akzent2)}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
 </style>
 </head>
 <body>
+<div class="app">
 <main>
-  <header>
-    <button>← Aufnahme</button><span>2 Fotos ausgewertet</span>
-  </header>
-
-  <article class="specimen">
-    <svg viewBox="0 0 110 156" role="img"
-         aria-label="Steinzeugkrug mit blauem Ritzdekor">
-      <path d="M0 156V55a55 55 0 0 1 110 0v101Z"
-            fill="var(--akzent)"/>
-      <g fill="var(--karte)" stroke="var(--text)" stroke-width="2">
-        <path d="M70 54q31-9 30 16T74 99l-1-10q18-3 17-19t-18-7Z"/>
-        <path d="M38 36h28l-1 20q20 12 19 40t-13 34H32
-          Q17 112 21 87t18-31Z"/>
-        <path d="M35 32h34v7H35zM29 129h45v6H29Z"/>
-      </g>
-      <g fill="none" stroke="var(--akzent)" stroke-width="2.2">
-        <path d="M38 46h28M27 73q25 8 51 0M23 110q29 9 59 0
-          M29 121h46"/>
-        <circle cx="52" cy="93" r="14"/>
-        <path d="M38 93h28M52 79v28M42 83l20 20m0-20-20 20"/>
-        <circle cx="52" cy="93" r="4" fill="var(--akzent2)"/>
-      </g>
-    </svg>
-    <div>
-      <h1>Steinzeugkrug</h1>
-      <p class="muted">Westerwald möglich</p>
-      <p class="muted">Etwa 1880–1920</p>
-      <p class="confidence">Bestimmung wahrscheinlich</p>
-    </div>
-  </article>
-
-  <section class="value">
-    <p>Geschätzter Privatverkauf</p>
-    <strong>45–85 €</strong>
-    <p>Wert noch unsicher</p>
-  </section>
-
-  <section>
-    <h2>Original oder Nachbau?</h2>
-    <div class="check">
-      <strong>Auf den Fotos nicht entscheidbar.</strong>
-      <p>Das blaue Ritzdekor passt zur vermuteten Herkunft.
-        Der Boden ist nicht deutlich genug zu erkennen.</p>
-    </div>
-  </section>
-
-  <button class="more">
-    <span>Bodenmarke nachfotografieren</span><span>→</span>
-  </button>
-  <p class="disclaimer">Schätzung aus Fotos, kein Gutachten.</p>
-</main>
-
-<footer>
-  <button class="save">In der Sammlung speichern</button>
-</footer>
-<nav aria-label="Hauptmenü">
-  <button>Start</button>
-  <button>Fragen</button>
-  <button class="camera" aria-label="Kamera">
-    <svg viewBox="0 0 32 27" fill="none" stroke="currentColor"
-         stroke-width="2.2">
-      <path d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
-      <circle cx="16" cy="15" r="6"/>
-    </svg>
-  </button>
-  <button>Sammlung</button>
-  <button>Profil</button>
-</nav>
-</body>
-</html>
-```
-
----
-
-### Astra-Ergebnis-2
-
-**Konzept: Der Kaufvergleich.** Kein voreiliges „Schnäppchen“, sondern eine nachvollziehbare Gegenüberstellung von Preisvorstellung, möglicher Verkaufsspanne und Risiken. Der beispielhafte Standpreis ist hier eine Verhandlungsspanne.
-
-```html
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundwert – Astra Ergebnis 2</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@500;700&display=swap');
-:root{
-  --grund:#F0F2FA;--karte:#FFFFFF;--text:#171D35;
-  --gedaempft:#505B72;--akzent:#233F96;--akzent2:#FFD36A;
-  --titel:"Literata",Georgia,serif;
-  --schrift:"Atkinson Hyperlegible",Arial,sans-serif;
-}
-*{box-sizing:border-box}
-body{margin:0 auto;width:min(390px,100%);height:844px;
-  height:min(844px,100dvh);background:var(--grund);color:var(--text);
-  font:17px/1.35 var(--schrift);
-  display:grid;grid-template-rows:1fr auto auto}
-main{overflow:auto;padding:36px 22px 20px}
-button{font:inherit;color:inherit;border:0;background:none;
-  padding:0;cursor:pointer}
-header{display:flex;align-items:center;
-  justify-content:space-between;margin-bottom:18px}
-header button{font-weight:700;color:var(--akzent);min-height:42px}
-header span{font-size:15px;color:var(--gedaempft)}
-h1{font:700 31px/1.17 var(--titel);letter-spacing:-1px;margin:0 0 12px}
-p{margin:0}
-.subject{font-size:16px;color:var(--gedaempft)}
-.subject strong{color:var(--text)}
-.compare{margin:22px -22px 20px;background:var(--karte);
-  padding:19px 22px 16px;border-left:7px solid var(--akzent)}
-.row{display:flex;justify-content:space-between;
-  align-items:baseline;gap:12px;margin-bottom:5px}
-.row b{font-size:21px;white-space:nowrap}
-.axis{position:relative;height:17px;margin:0 0 17px;
-  border-bottom:1px solid var(--gedaempft)}
-.axis i{position:absolute;bottom:0;height:12px;
-  background:var(--akzent);left:45%;width:40%}
-.axis .offer{left:25%;width:5%;background:var(--akzent2);
-  border:1px solid var(--text)}
-.sale{color:var(--akzent)}
-.legend{font-size:14px;color:var(--gedaempft);
-  display:flex;justify-content:space-between;margin-top:-11px}
-.limit{font-size:16px;margin-top:13px;color:var(--gedaempft)}
-h2{font:700 21px var(--titel);margin:0 0 10px}
-ol{padding:0;margin:0;list-style:none;counter-reset:item}
-li{display:grid;grid-template-columns:32px 1fr;gap:7px;
-  margin:12px 0;align-items:start;counter-increment:item}
-li:before{content:counter(item);font:700 21px var(--titel);
-  color:var(--akzent);border-top:3px solid var(--akzent2)}
-.warning{font-weight:700;margin-top:14px}
-footer{background:var(--grund);padding:6px 22px 15px}
-.save{display:flex;align-items:center;justify-content:space-between;
-  width:100%;padding:16px 19px;background:var(--akzent);
-  color:var(--karte);font-weight:700;font-size:18px;
-  clip-path:polygon(0 0,100% 0,100% 73%,95% 100%,0 100%)}
-nav{display:grid;grid-template-columns:1fr 1fr 64px 1.28fr .9fr;
-  background:var(--karte);padding:0 8px 19px;
-  border-top:1px solid var(--gedaempft)}
-nav button{font-size:14px;height:60px}
-nav .camera{background:var(--akzent);color:var(--karte);
-  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
-.camera svg{width:29px;display:block;margin:auto}
-</style>
-</head>
-<body>
-<main>
-  <header>
-    <button>← Flohmarkt</button><span>Preisvergleich</span>
-  </header>
-
-  <h1>Günstig, wenn der Krug original ist.</h1>
-  <p class="subject"><strong>Steinzeugkrug</strong> · vermutlich
-    Westerwald, um 1900</p>
-
-  <section class="compare" aria-label="Vergleich der Preisspannen">
-    <div class="row">
-      <span>Am Stand verhandelt</span><b>25–30 €</b>
-    </div>
-    <div class="axis" aria-hidden="true"><i class="offer"></i></div>
-
-    <div class="row sale">
-      <span>Privatverkauf geschätzt</span><b>45–85 €</b>
-    </div>
-    <div class="axis" aria-hidden="true"><i></i></div>
-
-    <div class="legend" aria-hidden="true">
-      <span>0</span><span>25</span><span>50</span><span>75</span>
-      <span>100 €</span>
-    </div>
-
-    <p class="limit">Die Verkaufsspanne setzt ein älteres,
-      unbeschädigtes Stück voraus.</p>
-  </section>
-
-  <section>
-    <h2>Vor dem Kauf prüfen</h2>
-    <ol>
-      <li>Boden und Henkelansatz auf feine Risse prüfen.</li>
-      <li>Nach der Herkunft fragen und die Bodenmarke fotografieren.</li>
-    </ol>
-    <p class="warning">Echtheit offen. Der Wert ist unsicher.</p>
-  </section>
-</main>
-
-<footer>
-  <button class="save">
-    <span>Fund für später merken</span><span>→</span>
-  </button>
-</footer>
-
-<nav aria-label="Hauptmenü">
-  <button>Start</button>
-  <button>Fragen</button>
-  <button class="camera" aria-label="Kamera">
-    <svg viewBox="0 0 32 27" fill="none" stroke="currentColor"
-         stroke-width="2.2">
-      <path d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
-      <circle cx="16" cy="15" r="6"/>
-    </svg>
-  </button>
-  <button>Sammlung</button>
-  <button>Profil</button>
-</nav>
-</body>
-</html>
-```
-
----
-
-### Astra-Sammlung-1
-
-**Konzept: Das illustrierte Bestandsverzeichnis.** Eine gut lesbare Liste mit individuellen Objektabbildungen, großer Gesamtspanne und möglichst wenig Verwaltungsballast.
-
-```html
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundwert – Astra Sammlung 1</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@500;700&display=swap');
-:root{
-  --grund:#F0F2FA;--karte:#FFFFFF;--text:#171D35;
-  --gedaempft:#505B72;--akzent:#233F96;--akzent2:#FFD36A;
-  --titel:"Literata",Georgia,serif;
-  --schrift:"Atkinson Hyperlegible",Arial,sans-serif;
-}
-*{box-sizing:border-box}
-body{margin:0 auto;width:min(390px,100%);height:844px;
-  height:min(844px,100dvh);background:var(--grund);color:var(--text);
-  font:17px/1.3 var(--schrift);display:grid;grid-template-rows:1fr auto}
-main{overflow:auto;padding:40px 21px 22px}
-button,input{font:inherit;color:inherit;border:0;background:none;
-  padding:0}
-button{cursor:pointer}
-header{display:flex;align-items:baseline;justify-content:space-between}
-h1{font:700 31px var(--titel);letter-spacing:-1px;margin:0}
-header span{font-size:16px;color:var(--gedaempft)}
-.total{position:relative;margin:16px 0 20px;
-  background:var(--akzent);color:var(--karte);padding:16px 19px}
-.total:after{content:"";position:absolute;right:15px;top:0;
-  height:37px;width:24px;background:var(--akzent2);
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
-.total strong{display:block;font:700 35px/1.25 var(--titel);
-  letter-spacing:-.8px;margin:4px 0}
-.total small{font-size:15px}
-.tools{display:grid;grid-template-columns:1fr auto;
-  gap:17px;align-items:center;margin-bottom:11px}
-input{width:100%;min-width:0;padding:12px 10px;
-  background:var(--karte);border-bottom:2px solid var(--text)}
-input::placeholder{color:var(--gedaempft)}
-.tools button{color:var(--akzent);font-weight:700;min-height:45px}
-.item{display:grid;grid-template-columns:58px 1fr auto;
-  gap:12px;align-items:center;padding:12px 0;
-  border-bottom:1px solid var(--gedaempft);width:100%;text-align:left}
-.item svg{width:58px;height:64px;display:block}
-.item b{display:block;font-size:17px}
-.item small{display:block;font-size:15px;color:var(--gedaempft);
-  margin-top:3px}
-.item strong{white-space:nowrap;color:var(--akzent);
-  font-size:17px;font-variant-numeric:tabular-nums}
-.foot{font-size:15px;color:var(--gedaempft);margin:19px 0 0}
-nav{display:grid;grid-template-columns:1fr 1fr 64px 1.28fr .9fr;
-  background:var(--karte);padding:0 8px 19px;
-  border-top:1px solid var(--gedaempft)}
-nav button{height:60px;font-size:14px}
-nav .active{color:var(--akzent);font-weight:700;
-  border-top:4px solid var(--akzent)}
-nav .camera{background:var(--akzent);color:var(--karte);
-  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
-.camera svg{width:29px;display:block;margin:auto}
-@media(max-width:350px){
-  .item{grid-template-columns:48px 1fr}
-  .item svg{grid-row:1/3;width:48px}
-  .item strong{grid-column:2}.item small{margin:0}
-}
-</style>
-</head>
-<body>
-<main>
-  <header>
-    <h1>Sammlung</h1><span>4 Stücke</span>
-  </header>
-
-  <section class="total">
-    <span>Summe der Schätzspannen</span>
-    <strong>225–410 €</strong>
-    <small>4 von 4 Stücken bewertet</small>
-  </section>
-
-  <div class="tools">
-    <input type="search" placeholder="Stück suchen" aria-label="Stück suchen">
-    <button>Sortieren ↓</button>
+<section class="decision">
+ <header>← Am Flohmarkt <span>Preis ändern</span></header>
+ <h1>Der Standpreis liegt unter der Spanne.</h1>
+ <p>Aber nur wenn die Uhr funktioniert, ist dieser Vergleich sinnvoll.</p>
+</section>
+<section class="content">
+ <div class="object">
+  <svg viewBox="0 0 190 210" role="img" aria-label="Alter Messingwecker">
+   <path d="M41 50Q10 25 39 12Q63 0 76 23Z
+    M113 23Q137 0 159 15Q179 32 149 50Z" fill="currentColor"/>
+   <path d="M68 42Q63 14 95 13Q127 14 122 42M95 28V45
+    M47 166L34 194H48L62 174M143 166L156 194H143L128 174"
+    fill="none" stroke="currentColor" stroke-width="8"/>
+   <circle cx="95" cy="107" r="75" fill="currentColor"/>
+   <circle cx="95" cy="107" r="60" fill="var(--grund)"/>
+   <path d="M95 57V68M95 146V157M45 107H56M134 107H145
+    M60 72L68 80M130 72L122 80M60 142L68 134M130 142L122 134"
+    stroke="currentColor" stroke-width="5"/>
+   <path d="M95 76V107L121 120" fill="none" stroke="currentColor"
+    stroke-width="8" stroke-linecap="round"/>
+   <circle cx="95" cy="107" r="7" fill="currentColor"/>
+  </svg>
+  <div>
+   <h2>Messingwecker</h2>
+   <p>Vermutlich 1930er-Jahre</p>
+   <div class="amount">30–60 €</div>
+   <p>Bei funktionierendem Werk</p>
   </div>
-
-  <button class="item">
-    <svg viewBox="0 0 60 68" role="img" aria-label="Steinzeugkrug">
-      <path d="M2 67V30a28 28 0 0 1 56 0v37Z"
-            fill="var(--akzent)"/>
-      <g fill="var(--karte)" stroke="var(--text)" stroke-width="1.5">
-        <path d="M37 25q17-6 16 8t-14 14l-1-5q10-2 10-9t-10-4Z"/>
-        <path d="M21 15h15v11q15 13 3 31H18q-12-18 3-31Z"/>
-        <path d="M19 13h19v4H19Z"/>
-      </g>
-      <g fill="none" stroke="var(--akzent)" stroke-width="1.6">
-        <path d="M16 34h25M16 50h25"/>
-        <circle cx="28" cy="42" r="6"/>
-        <path d="M22 42h12M28 36v12"/>
-      </g>
-    </svg>
-    <span><b>Steinzeugkrug</b><small>Um 1900 · Küche</small></span>
-    <strong>45–85 €</strong>
-  </button>
-
-  <button class="item">
-    <svg viewBox="0 0 60 68" role="img" aria-label="Tischuhr aus Messing">
-      <g stroke="var(--text)" stroke-width="2" fill="var(--akzent2)">
-        <path d="M13 54V30a17 17 0 0 1 34 0v24Z"/>
-        <path d="M8 53h44v7H8ZM26 8h8v5h-8Z"/>
-        <circle cx="30" cy="33" r="13" fill="var(--karte)"/>
-        <path d="M30 23v10l7 4" fill="none"/>
-      </g>
-      <path d="M13 61v4m34-4v4" stroke="var(--akzent)" stroke-width="3"/>
-    </svg>
-    <span><b>Messing-Tischuhr</b><small>Um 1920 · Salon</small></span>
-    <strong>90–160 €</strong>
-  </button>
-
-  <button class="item">
-    <svg viewBox="0 0 60 68" role="img" aria-label="Porzellanteller">
-      <g stroke="var(--akzent)" fill="var(--karte)" stroke-width="1.8">
-        <circle cx="30" cy="33" r="26"/>
-        <circle cx="30" cy="33" r="20"/>
-        <circle cx="30" cy="33" r="12"/>
-        <path d="M30 21v24M18 33h24M22 25l16 16m0-16L22 41"/>
-        <circle cx="30" cy="33" r="5" fill="var(--akzent2)"/>
-        <circle cx="30" cy="33" r="23" fill="none"
-                stroke-dasharray="3 4"/>
-      </g>
-    </svg>
-    <span><b>Porzellanteller</b><small>Blaudekor · Küche</small></span>
-    <strong>30–55 €</strong>
-  </button>
-
-  <button class="item">
-    <svg viewBox="0 0 60 68" role="img" aria-label="Hölzerner Lehnstuhl">
-      <g fill="none" stroke="var(--text)" stroke-width="2.5">
-        <path d="M13 63V7h31v56M13 23h31M16 8q13 8 25 0
-          M20 23v15m8-15v15m8-15v15M10 44l-4 19m43-19 5 19"/>
-        <path d="M8 38h41v7H8Z" fill="var(--akzent2)"/>
-      </g>
-      <path d="M16 17h25" stroke="var(--akzent)" stroke-width="3"/>
-    </svg>
-    <span><b>Lehnstuhl, Buche</b><small>Um 1910 · Salon</small></span>
-    <strong>60–110 €</strong>
-  </button>
-
-  <p class="foot">Die Summe ist kein garantierter Verkaufserlös.</p>
+ </div>
+ <p class="explain">Geschätzter Privatverkauf · geringe Sicherheit. Marke und Funktion sind nicht bestätigt.</p>
+ <h2>Vor dem Kauf prüfen</h2>
+ <ol class="checks">
+  <li>Läuft die Uhr gleichmäßig?</li>
+  <li>Funktioniert der Wecker?</li>
+  <li>Fehlen Knöpfe oder Schrauben?</li>
+ </ol>
+ <p class="warning"><b>Original oder Nachbau?</b><br>Die Bauform allein belegt das Alter nicht. Eine Aufnahme der Rückseite hilft.</p>
+ <button>Für später merken <span>+</span></button>
+</section>
 </main>
-
 <nav aria-label="Hauptmenü">
-  <button>Start</button>
-  <button>Fragen</button>
-  <button class="camera" aria-label="Kamera">
-    <svg viewBox="0 0 32 27" fill="none" stroke="currentColor"
-         stroke-width="2.2">
-      <path d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
-      <circle cx="16" cy="15" r="6"/>
-    </svg>
-  </button>
-  <button class="active" aria-current="page">Sammlung</button>
-  <button>Profil</button>
+ <a><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
 </nav>
+</div>
 </body>
 </html>
 ```
 
 ---
 
-### Astra-Sammlung-2
+## Astra-Sammlung-1
 
-**Konzept: Der begehbare Nachlass.** Die Sammlung wird räumlich organisiert. Jeder Raum erhält eine eigene kleine Objektkomposition, aber kein gleichförmiges Kartenraster. Besonders geeignet für Erben, die einen Haushalt aufnehmen.
+**Konzept: Der persönliche Katalog.** Eine alltagstaugliche Sammlung mit Suche, sichtbarer Gesamtspanne, hervorgehobenem jüngstem Fund und kompakteren älteren Einträgen.
 
 ```html
 <!doctype html>
@@ -1169,176 +1024,292 @@ nav .camera{background:var(--akzent);color:var(--karte);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundwert – Astra Sammlung 2</title>
+<title>Astra-Sammlung-1</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
 :root{
-  --grund:#F0F2FA;--karte:#FFFFFF;--text:#171D35;
-  --gedaempft:#505B72;--akzent:#233F96;--akzent2:#FFD36A;
-  --titel:"Literata",Georgia,serif;
-  --schrift:"Atkinson Hyperlegible",Arial,sans-serif;
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
 }
 *{box-sizing:border-box}
-body{margin:0 auto;width:min(390px,100%);height:844px;
-  height:min(844px,100dvh);background:var(--grund);color:var(--text);
-  font:17px/1.32 var(--schrift);display:grid;grid-template-rows:1fr auto}
-main{overflow:auto;padding:39px 21px 24px}
-button{font:inherit;color:inherit;border:0;background:none;
-  padding:0;cursor:pointer}
-header{display:flex;justify-content:space-between;align-items:baseline}
-h1{font:700 29px var(--titel);letter-spacing:-.8px;margin:0}
-header button{color:var(--akzent);font-weight:700;min-height:44px}
-.summary{margin:16px 0 20px;padding-left:15px;
-  border-left:7px solid var(--akzent2)}
-.summary strong{font:700 34px/1.2 var(--titel);
-  letter-spacing:-1px;color:var(--akzent);display:block}
-.summary p{margin:5px 0 0;font-size:16px;color:var(--gedaempft)}
-.switch{display:flex;gap:23px;align-items:center;
-  margin-bottom:24px;border-bottom:1px solid var(--gedaempft)}
-.switch button{min-height:44px}
-.switch .selected{font-weight:700;color:var(--akzent);
-  border-bottom:4px solid var(--akzent)}
-.room{display:grid;grid-template-columns:118px 1fr;
-  align-items:center;gap:19px}
-.room svg{width:100%}
-h2{font:700 24px/1.2 var(--titel);margin:0 0 6px}
-.room p{margin:0;font-size:16px;color:var(--gedaempft)}
-.room strong{display:block;color:var(--akzent);
-  font-size:22px;margin:9px 0 5px}
-.room button{font-size:16px;font-weight:700;
-  color:var(--akzent);min-height:36px}
-.second{grid-template-columns:1fr 104px;
-  border-top:2px solid var(--text);padding-top:19px;margin-top:22px}
-.add{display:flex;justify-content:space-between;align-items:center;
-  width:100%;margin-top:21px;text-align:left;padding:14px 0;
-  font-weight:700;border-top:1px solid var(--gedaempft);
-  color:var(--akzent)}
-.add b{font-size:24px}
-.note{font-size:15px;color:var(--gedaempft);margin:10px 0}
-nav{display:grid;grid-template-columns:1fr 1fr 64px 1.28fr .9fr;
-  background:var(--karte);padding:0 8px 19px;
-  border-top:1px solid var(--gedaempft)}
-nav button{height:60px;font-size:14px}
-nav .active{color:var(--akzent);font-weight:700;
-  border-top:4px solid var(--akzent)}
-nav .camera{background:var(--akzent);color:var(--karte);
-  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
-.camera svg{width:29px;display:block;margin:auto}
-@media(max-width:350px){
-  .room{grid-template-columns:85px 1fr;gap:13px}
-  .second{grid-template-columns:1fr 85px}
-  .summary strong{font-size:30px}
-}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.32 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;
+ background:var(--karte);display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow:auto;padding:42px 22px 20px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font:700 29px/1.2 var(--titel);letter-spacing:-1px;margin:0}
+header span{font-size:16px;color:var(--akzent);font-weight:700}
+.total{margin:19px -22px 14px 0;padding:15px 18px 17px;
+ background:var(--grund);border-left:6px solid var(--akzent)}
+.total strong{display:block;font:700 32px/1.3 var(--titel);
+ letter-spacing:-1px;color:var(--akzent)}
+.total small{font-size:15px;color:var(--gedaempft)}
+.search{display:flex;align-items:center;gap:9px;border-bottom:2px solid var(--text);
+ padding:10px 0;color:var(--gedaempft)}
+.search svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.search b{margin-left:auto;color:var(--akzent);font-size:16px}
+.feature{display:grid;grid-template-columns:105px 1fr;gap:17px;
+ align-items:center;padding:15px 0;border-bottom:1px solid var(--text)}
+.feature .picture{background:var(--akzent2);height:121px;
+ clip-path:polygon(0 8%,100% 0,92% 100%,0 93%)}
+.picture svg{width:100%;height:100%;color:var(--akzent)}
+.eyebrow{font-size:15px;font-weight:700;color:var(--akzent);margin-bottom:4px}
+h2{font:600 22px/1.18 var(--titel);margin:0 0 5px}
+.feature p{margin:0;color:var(--gedaempft);font-size:16px}
+.feature strong{display:block;font-size:21px;margin-top:5px}
+.entry{display:grid;grid-template-columns:51px 1fr auto;gap:11px;
+ align-items:center;padding:12px 0;border-bottom:1px solid var(--grund)}
+.entry svg{width:51px;height:55px;color:var(--akzent)}
+.entry strong,.entry small{display:block}
+.entry small{color:var(--gedaempft);font-size:15px}
+.entry b{color:var(--akzent);white-space:nowrap}
+.note{font-size:15px;color:var(--gedaempft);margin:13px 0 0}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .on{color:var(--akzent);font-weight:700}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
 </style>
 </head>
 <body>
+<div class="app">
 <main>
-  <header>
-    <h1>Sammlung</h1>
-    <button>Suchen</button>
-  </header>
-
-  <section class="summary">
-    <strong>225–410 €</strong>
-    <p>Summe der Schätzspannen<br>4 Stücke in 2 Räumen</p>
-  </section>
-
-  <div class="switch" aria-label="Ansicht">
-    <button class="selected" aria-pressed="true">Nach Raum</button>
-    <button aria-pressed="false">Alle Stücke</button>
-  </div>
-
-  <article class="room">
-    <svg viewBox="0 0 124 157" role="img"
-         aria-label="Tischuhr und Lehnstuhl im Salon">
-      <path fill="var(--akzent)" d="M0 157V62a62 62 0 0 1 124 0v95Z"/>
-      <path fill="var(--akzent2)" d="M90 0h26v36l-13-8-13 8Z"/>
-      <g stroke="var(--karte)" stroke-width="3" fill="none">
-        <path d="M64 135V47h34v88M64 66h34M71 66v30m10-30v30m10-30v30"/>
-        <path d="M58 96h47v8H58ZM62 105l-5 30m45-30 5 30"/>
-      </g>
-      <g fill="var(--akzent2)" stroke="var(--text)" stroke-width="2">
-        <path d="M15 116V92a17 17 0 0 1 34 0v24Z"/>
-        <path d="M10 115h44v8H10Z"/>
-        <circle cx="32" cy="94" r="13" fill="var(--karte)"/>
-        <path d="M32 84v10l7 5" fill="none"/>
-      </g>
-      <g stroke="var(--karte)" stroke-width="1.5">
-        <path d="M9 136h106M15 123v13m34-13v13"/>
-      </g>
-    </svg>
-    <div>
-      <h2>Salon</h2>
-      <p>2 Stücke</p>
-      <p>Messing-Tischuhr und Lehnstuhl</p>
-      <strong>150–270 €</strong>
-      <button>Salon öffnen →</button>
-    </div>
-  </article>
-
-  <article class="room second">
-    <div>
-      <h2>Küche</h2>
-      <p>2 Stücke</p>
-      <p>Steinzeugkrug und Porzellanteller</p>
-      <strong>75–140 €</strong>
-      <button>Küche öffnen →</button>
-    </div>
-    <svg viewBox="0 0 112 132" role="img"
-         aria-label="Blau verzierter Teller mit Steinzeugkrug">
-      <path fill="var(--karte)" d="M0 132V56a56 56 0 0 1 112 0v76Z"/>
-      <g fill="var(--karte)" stroke="var(--akzent)" stroke-width="2">
-        <circle cx="69" cy="65" r="35"/>
-        <circle cx="69" cy="65" r="28"/>
-        <circle cx="69" cy="65" r="21"/>
-        <path d="M69 44v42M48 65h42M54 50l30 30m0-30L54 80"/>
-        <circle cx="69" cy="65" r="6" fill="var(--akzent2)"/>
-      </g>
-      <g fill="var(--grund)" stroke="var(--text)" stroke-width="2">
-        <path d="M45 64q22-7 21 12T47 93l-2-8q14-2 13-10t-13-4Z"/>
-        <path d="M23 50h20v15q18 16 4 46H17Q2 82 24 65Z"/>
-        <path d="M20 47h26v6H20Z"/>
-      </g>
-      <g fill="none" stroke="var(--akzent)" stroke-width="2">
-        <path d="M15 78h34M14 99h36"/>
-        <circle cx="32" cy="88" r="8"/>
-        <path d="M24 88h16M32 80v16"/>
-        <path d="M8 115h94"/>
-      </g>
-    </svg>
-  </article>
-
-  <button class="add">
-    <span>Weiteren Raum anlegen</span><b>+</b>
-  </button>
-  <p class="note">Alle Einträge bleiben auf diesem iPhone.</p>
+<header><h1>Meine Sammlung</h1><span>4 Stücke</span></header>
+<section class="total">
+ Geschätzte Gesamtspanne
+ <strong>180–335 €</strong>
+ <small>Summe aus vier Einzelschätzungen</small>
+</section>
+<div class="search">
+ <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+ <span>Stück suchen</span><b>Neueste ↓</b>
+</div>
+<article class="feature">
+ <div class="picture">
+  <svg viewBox="0 0 150 210" role="img" aria-label="Steinzeugkrug">
+   <path d="M54 35C148 7 158 116 109 139L97 123C133 102 133 36 67 54Z"
+    fill="currentColor"/>
+   <path d="M31 16H87L80 33 82 64Q83 76 104 95C138 133 117 180 95 187
+    L100 196H24L30 187C3 166 5 123 28 95Q43 76 42 59L43 34Z"
+    fill="currentColor"/>
+   <path d="M43 37H81M39 72Q58 79 85 71M23 166Q66 181 110 161"
+    stroke="var(--akzent2)" stroke-width="3" fill="none"/>
+   <path d="M62 91Q38 107 52 129Q60 139 62 158Q70 135 81 126Q93 108 62 91Z"
+    fill="var(--akzent2)"/>
+  </svg>
+ </div>
+ <div>
+  <div class="eyebrow">Zuletzt aufgenommen</div>
+  <h2>Birnkrug</h2>
+  <p>Steinzeug · um 1900</p>
+  <strong>45–85 €</strong>
+ </div>
+</article>
+<article class="entry">
+ <svg viewBox="0 0 64 64" aria-label="Wecker" role="img">
+  <circle cx="32" cy="33" r="21" fill="currentColor"/>
+  <circle cx="32" cy="33" r="16" fill="var(--grund)"/>
+  <path d="M32 22V34L42 39M18 50L14 57M46 50L50 57M10 16L21 7M43 7L54 16"
+   stroke="currentColor" stroke-width="4" fill="none"/>
+ </svg>
+ <div><strong>Messingwecker</strong><small>Flohmarkt · Uhrwerk</small></div>
+ <b>30–60 €</b>
+</article>
+<article class="entry">
+ <svg viewBox="0 0 64 64" aria-label="Zinnteller" role="img">
+  <ellipse cx="32" cy="32" rx="28" ry="25" fill="currentColor"/>
+  <ellipse cx="32" cy="32" rx="22" ry="19" fill="var(--grund)"/>
+  <ellipse cx="32" cy="32" rx="16" ry="13" fill="none"
+   stroke="currentColor" stroke-width="2"/>
+ </svg>
+ <div><strong>Zinnteller</strong><small>Nachlass · Küche</small></div>
+ <b>25–50 €</b>
+</article>
+<article class="entry">
+ <svg viewBox="0 0 64 70" aria-label="Bugholzstuhl" role="img">
+  <path d="M15 62L20 37L15 14Q15 4 32 4Q49 4 49 14L44 37L49 62
+   M19 37H45M20 44H44M23 34Q37 12 43 26"
+   stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M12 35H52V42H12Z" fill="currentColor"/>
+ </svg>
+ <div><strong>Bugholzstuhl</strong><small>Nachlass · Buche</small></div>
+ <b>80–140 €</b>
+</article>
+<p class="note">Die Gesamtspanne ist kein Versicherungswert.</p>
 </main>
-
 <nav aria-label="Hauptmenü">
-  <button>Start</button>
-  <button>Fragen</button>
-  <button class="camera" aria-label="Kamera">
-    <svg viewBox="0 0 32 27" fill="none" stroke="currentColor"
-         stroke-width="2.2">
-      <path d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
-      <circle cx="16" cy="15" r="6"/>
-    </svg>
-  </button>
-  <button class="active" aria-current="page">Sammlung</button>
-  <button>Profil</button>
+ <a><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
 </nav>
+</div>
 </body>
 </html>
 ```
 
-### Entscheidung innerhalb der eigenen Entwürfe
+---
 
-| Bildschirm | Bevorzugte Variante | Verwendung der zweiten Variante |
+## Astra-Sammlung-2
+
+**Konzept: Das Haus als Sammlung.** Ein alternativer Zugang für Nachlass, Umzug und Haushaltsauflösung. Die Gegenstände stehen in räumlichen Zusammenhängen statt in einem gleichförmigen Raster.
+
+```html
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra-Sammlung-2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
+:root{
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.32 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;
+ display:flex;flex-direction:column;background:var(--karte)}
+main{flex:1;min-height:0;overflow:auto}
+.head{padding:42px 23px 22px;background:var(--text);color:var(--karte)}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font:700 28px/1.2 var(--titel);margin:0;letter-spacing:-1px}
+header span{font-size:16px;color:var(--akzent2);font-weight:700}
+.head p{margin:17px 0 1px;font-size:16px}
+.total{font:700 36px/1.25 var(--titel);letter-spacing:-1px;
+ color:var(--akzent2)}
+.head small{font-size:15px}
+.views{display:flex;align-items:center;gap:23px;padding:13px 23px 0;
+ border-bottom:1px solid var(--grund)}
+.views span{padding:8px 0 10px;color:var(--gedaempft)}
+.views b{padding:8px 0 7px;color:var(--akzent);
+ border-bottom:4px solid var(--akzent)}
+.room{position:relative;isolation:isolate;min-height:181px;
+ margin:17px 23px 0;padding:12px 0 17px;border-bottom:1px solid var(--text)}
+h2{font:600 24px/1.2 var(--titel);letter-spacing:-.7px;margin:0 0 7px}
+.room .area{font-size:15px;color:var(--gedaempft);margin:0 0 8px}
+.room .price{font-size:21px;font-weight:700;color:var(--akzent)}
+.room p{position:relative;margin:8px 0 0;max-width:195px;font-size:16px}
+.room .open{display:inline-block;color:var(--akzent);font-weight:700;margin-top:10px}
+.room svg{position:absolute;right:-9px;bottom:15px;width:151px;height:146px;
+ z-index:-1;color:var(--akzent)}
+.room:before{position:absolute;content:"";right:-23px;bottom:21px;
+ width:148px;height:119px;z-index:-2;background:var(--akzent2);
+ clip-path:polygon(17% 0,100% 9%,100% 100%,0 87%)}
+.room.kitchen{padding-left:143px;min-height:175px;margin-top:10px}
+.room.kitchen svg{right:auto;left:-15px;width:147px}
+.room.kitchen:before{right:auto;left:-23px;background:var(--grund);
+ clip-path:polygon(0 9%,89% 0,100% 100%,0 94%)}
+.room.kitchen p{max-width:none}
+.add{padding:16px 23px;font-weight:700;color:var(--akzent)}
+.note{font-size:15px;color:var(--gedaempft);padding:0 23px 16px;margin:0}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .on{color:var(--akzent);font-weight:700}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+<section class="head">
+ <header><h1>Sammlung</h1><span>Stück suchen</span></header>
+ <p>4 Stücke in 2 Räumen</p>
+ <div class="total">180–335 €</div>
+ <small>Summe der geschätzten Einzelspannen</small>
+</section>
+<div class="views">
+ <span>Alle Stücke</span>
+ <b>Nach Raum</b>
+</div>
+<article class="room">
+ <h2>Wohnzimmer</h2>
+ <div class="area">2 Stücke</div>
+ <div class="price">110–200 €</div>
+ <p>Bugholzstuhl und Messingwecker</p>
+ <span class="open">Raum öffnen →</span>
+ <svg viewBox="0 0 170 160" role="img" aria-label="Bugholzstuhl und alter Wecker">
+  <path d="M20 150L29 84L17 29Q15 7 52 7Q88 7 85 29L76 84L87 150
+   M26 84H80M30 99H76M36 78Q62 26 74 54"
+   stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M14 79H90V94H14Z" fill="currentColor"/>
+  <path d="M22 117H82" stroke="currentColor" stroke-width="4"/>
+  <circle cx="126" cy="108" r="32" fill="currentColor"/>
+  <circle cx="126" cy="108" r="25" fill="var(--akzent2)"/>
+  <path d="M126 90V109L141 116M105 131L100 143M147 131L152 143
+   M94 82L112 68M140 68L158 82"
+   fill="none" stroke="currentColor" stroke-width="5"/>
+  <path d="M3 151H166" stroke="currentColor" stroke-width="3"/>
+ </svg>
+</article>
+<article class="room kitchen">
+ <h2>Küche</h2>
+ <div class="area">2 Stücke</div>
+ <div class="price">70–135 €</div>
+ <p>Birnkrug und Zinnteller</p>
+ <span class="open">Raum öffnen →</span>
+ <svg viewBox="0 0 165 160" role="img" aria-label="Birnkrug und Zinnteller">
+  <ellipse cx="58" cy="84" rx="48" ry="53" fill="currentColor"/>
+  <ellipse cx="58" cy="84" rx="40" ry="45" fill="var(--grund)"/>
+  <ellipse cx="58" cy="84" rx="31" ry="35" fill="none"
+   stroke="currentColor" stroke-width="3"/>
+  <path d="M101 26C158 14 171 83 135 104L129 91C148 72 147 40 105 41Z"
+   fill="currentColor"/>
+  <path d="M85 11H122L116 26 117 57Q126 69 140 91
+   C158 117 143 142 130 145H78C61 136 58 111 72 89
+   L89 61 90 26Z" fill="currentColor"/>
+  <path d="M89 35H117M83 67Q101 72 123 65M75 130Q104 140 141 126"
+   fill="none" stroke="var(--grund)" stroke-width="3"/>
+  <path d="M104 78Q79 94 104 119Q130 93 104 78Z" fill="var(--akzent2)"/>
+  <path d="M6 147H159" stroke="currentColor" stroke-width="3"/>
+ </svg>
+</article>
+<div class="add">+ Weiteren Raum anlegen</div>
+<p class="note">Die Spannen sind keine garantierten Verkaufserlöse.</p>
+</main>
+<nav aria-label="Hauptmenü">
+ <a><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
+</nav>
+</div>
+</body>
+</html>
+```
+
+### Meine Auswahl innerhalb der eigenen Entwürfe
+
+| Bildschirm | Primärvariante | Verwendung der zweiten Variante |
 |---|---|---|
-| Start | **Astra-Start-1** | Start-2 als personalisierter Folgezustand nach dem ersten gespeicherten Fund |
-| Ergebnis | **Astra-Ergebnis-1** | Ergebnis-2 bei ausdrücklich aktiviertem Flohmarktvergleich |
-| Sammlung | **Astra-Sammlung-1** | Sammlung-2 als optionale Raumansicht für Nachlässe |
+| Start | **Astra-Start-1** | Astra-Start-2 als gezielter Flohmarktmodus |
+| Ergebnis | **Astra-Ergebnis-1** | Astra-Ergebnis-2 nach Eingabe eines Standpreises |
+| Sammlung | **Astra-Sammlung-1** | Astra-Sammlung-2 als alternative Raumansicht |
 
-**Meine abschließende Designempfehlung:** Die überarbeitete Inventarkarte und den Blaudruck als zwei getrennte, ernsthaft ausgearbeitete Richtungen gegeneinander testen. Die Inventarkarte hat die stärkere Dokumentationsmetapher. Der Blaudruck hat aus meiner Sicht das größere Potenzial für eine zugängliche, emotionale und dennoch seriöse Produktmarke.
+Die zweite Variante ist jeweils keine bloße Farb- oder Layoutalternative, sondern bedient einen anderen konkreten Nutzungskontext.
 
-Nicht beide vermischen. Der entscheidende Test ist nicht, welcher Bildschirm einem Designer besser gefällt, sondern mit welchem ein 65-jähriger Erstnutzer ohne Erklärung ein Stück fotografiert, die Unsicherheit der Bewertung richtig versteht und es später in seiner Sammlung wiederfindet.
+**Meine ehrliche Einschätzung zum Vergleich mit dem Ausgangsentwurf:** Die Inventarkarte vermittelt stärker Dokumentation und sachliche Prüfung. Der Scherenschnitt vermittelt stärker Gegenstand, Entdeckung und kulturellen Wert. Für eine App, die vor allem Vertrauen in die Schätzung aufbauen muss, hat die überarbeitete Inventarkarte einen Vorteil. Für eine eigenständige, wiedererkennbare Marke mit gut sichtbaren App-Store-Bildern halte ich den Scherenschnitt für den interessanteren Gegenkandidaten.
+
+Beide Richtungen würde ich mit denselben realen Objektfotos und denselben Aufgaben vergleichen. Erst dann lässt sich beurteilen, ob die Gestaltung tatsächlich dem Fundstück dient oder nur im statischen Entwurf überzeugend aussieht.

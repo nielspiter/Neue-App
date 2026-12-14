@@ -1,244 +1,260 @@
 # Gegenlesen: frage-design-satzbuch-1
 
-Stand: 2026-12-14 15:57 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-satzbuch-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-1.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-2.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-3.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-4.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-5.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-6.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-7.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-1.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-2.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-3.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-4.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-5.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/grau-2.jpg · geschätzte Kosten: 0.62 $
+Stand: 2026-12-14 16:38 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-satzbuch-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-1.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-2.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-3.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-4.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-5.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-6.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/bildschirm-7.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-1.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-2.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-3.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-4.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/stil-5.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-satzbuch/grau-2.jpg · geschätzte Kosten: 0.66 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
-## 1. Bewertung aller Varianten und Platz 1 je Bildschirm
+## 1. Bewertung aller eigenen Varianten je Bildschirm
 
-**Bewertungsgrundlage:** Sicher feststellbar sind die sichtbaren Gestaltungsmerkmale und die rechnerischen Summen. Sämtliche Einzelnoten, Nutzungseinschätzungen und Ähnlichkeitsurteile sind meine fachlichen Schätzungen anhand der Bilder, keine Ergebnisse eines Nutzertests. Tatsächliche Schriftgrößen, Kontrastwerte, Trefferflächen und das Verhalten bei großer Schrift sind nicht nachprüfbar. Angaben aus dem Gedächtnis kennzeichne ich gesondert.
+**Meine Auswahl: 3 – 3 – 3 – 2 – 2 – 3 – 3.** Der stärkste Entwurf ist das laufende Training mit Fokus auf eine Übung. Der schwächste Teil des Gesamtkonzepts ist ausgerechnet das wichtigste Alleinstellungsmerkmal: die Technik-Prüfung. Dort ist die Gestaltung weiter als die Glaubwürdigkeit der Aussagen.
 
-Ich bewerte den vorgelegten Zustand, nicht das Potenzial nach einer Überarbeitung. Die Variantennamen vergebe ich zur eindeutigen Identifikation selbst.
+**Kennzeichnung der Aussagequalität für die gesamte Bewertung:**
 
-**Gewichtung:** A Hauptaufgabe 25 % · B Lesbarkeit 20 % · C Vertrauen 15 % · D Vertrautheit 10 % · E Eigenständigkeit 20 % · F Robustheit 10 %. Summe maximal 5,00.
+- **[Sicher]** Direkt auf den vorgelegten Bildern erkennbar oder rechnerisch überprüfbar.
+- **[Gedächtnis]** Allgemeines Wissen über Bedienbarkeit, iPhone-Gestaltung und Produktentwicklung, nicht aktuell anhand externer Quellen überprüft.
+- **[Schätzung]** Meine fachliche Bewertung einschließlich sämtlicher Einzelnoten, Nutzerreaktionen und Platzierungen. Keine gemessenen Nutzerdaten.
 
-### Bildschirm 1 – Verlauf / Startseite
+Die Bewertung bezieht sich auf die vorgelegten Entwürfe, nicht auf eine getestete App. Insbesondere Tippflächen, tatsächliche Kontraste, Schriftvergrößerung und Übersetzungen lassen sich so nicht abschließend prüfen. Als Marktführer-Referenz verwende ich ausschließlich die vorgelegte Nachzeichnung.
+
+**Bewertungsmaßstab:** A Geschwindigkeit 25 %, B Lesbarkeit 20 %, C Vertrauen 15 %, D Vertrautheit 10 %, E Eigenständigkeit 20 %, F Robustheit 10 %. Gewichtete Summe maximal 5,00. Die Variantennamen sind meine Kurzbezeichnungen.
+
+### Bildschirm 1 – Verlauf (Startseite)
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 2 – Wochenleiste und Trainingskarten | 4 | 3 | 4 | 5 | 2 | 3 | 3,40 |
-| **3 – Serienband und Monatschronik** | **5** | **4** | **3** | **4** | **5** | **3** | **4,20** |
-| 4 – Monatskalender | 4 | 3 | 4 | 5 | 3 | 3 | 3,60 |
-| 5 – Wochenkennzahlen und Rekorde | 3 | 3 | 3 | 4 | 2 | 3 | 2,90 |
+| **3 – Serienband und Trainingschronik** | **5** | **4** | **3** | **4** | **5** | **3** | **4,20** |
+| 4 – Monatskalender | 4 | 3 | 4 | 4 | 4 | 3 | 3,70 |
+| 5 – Wochenkennzahlen und Rekorde | 3 | 3 | 3 | 4 | 2 | 2 | 2,80 |
 
-**Platz 1: Variante 3 – Serienband und Monatschronik.**
+**Platz 1: Nr. 3 – Serienband und Trainingschronik.**
 
-Die einzige Variante, die überzeugend beantwortet: Was habe ich gemacht, und was mache ich jetzt? Das Hantelmotiv schafft Wiedererkennung. Der direkte Trainingsstart rechtfertigt die Startseite.
+Die einzige Variante, die beim Öffnen überzeugend Vergangenheit und nächste Handlung verbindet. Das Datumsregister links ist wesentlich schneller zu überfliegen als wiederkehrende Trainingskarten.
 
-Abzug bei C: „2 von 3 Trainings“ passt nicht zum sichtbaren Verlauf, der für die am Montag, 14. Dezember, beginnende Woche nur ein Training zeigt. Außerdem ist nicht ersichtlich, nach welcher Regel die sieben Wochen gezählt werden.
+Nr. 4 wäre eine gute zusätzliche Kalenderansicht, aber keine bessere Startseite. Nr. 5 macht aus einem Trainingsbuch ein Kennzahlen-Dashboard.
 
-Variante 2 ist zu nah an gewöhnlichen Trainingsprotokollen. Variante 4 verbraucht zu viel Fläche für einen Kalender. Variante 5 ist ein austauschbares Fitness-Dashboard.
+**[Sicher]** Die Beispieldaten von Nr. 3 sind erklärungsbedürftig: „diese Woche 2 von 3“ steht über einer Chronik, die für die beginnende Kalenderwoche nur Montag, den 14., zeigt. Bei einer kalendergebundenen Wochenzählung wäre das widersprüchlich.
 
 ### Bildschirm 2 – Laufendes Training
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2 – Satztabelle mit Steigerung | 4 | 3 | 4 | 5 | 1 | 2 | 3,10 |
-| **3 – Fokusübung mit Satzsteuerung** | **5** | **4** | **4** | **4** | **5** | **3** | **4,35** |
-| 4 – Große Pausen-Uhr | 3 | 4 | 4 | 4 | 2 | 2 | 3,15 |
+| 2 – Vollständige Satztabelle | 4 | 3 | 4 | 5 | 1 | 2 | 3,10 |
+| **3 – Fokus-Übung mit Satzsteuerung** | **5** | **4** | **4** | **4** | **5** | **3** | **4,35** |
+| 4 – Große Pausenuhr und Tabelle | 3 | 3 | 4 | 4 | 2 | 2 | 2,95 |
 | 5 – Einzelübung im Vollbild | 4 | 5 | 4 | 3 | 4 | 4 | 4,10 |
 
-**Platz 1: Variante 3 – Fokusübung mit Satzsteuerung.**
+**Platz 1: Nr. 3 – Fokus-Übung mit Satzsteuerung.**
 
-Der stärkste Entwurf der gesamten Reihe. Große Eingabewerte, klarer Abschlussknopf und trotzdem Orientierung im Trainingsablauf. Die aktive Übung ist nicht lediglich farblich, sondern strukturell hervorgehoben.
+Der wichtigste Sieg der gesamten Auswahl. Gewicht und Wiederholungen sind groß, der Vorwert steht unmittelbar darüber, der Abschluss ist eindeutig. Gleichzeitig bleibt das übrige Training sichtbar.
 
-Variante 5 ist aus Armlänge überlegen, verliert aber durch versteckte Übungsnavigation, fehlende sichtbare Pausen-Uhr und mangelnde Übersicht über bereits erledigte Sätze.
+Nr. 5 gewinnt bei reiner Fernlesbarkeit, verliert aber durch versteckte Navigation, fehlenden sichtbaren Pausenzustand und mangelnde Übersicht.
 
-Variante 2 ist trotz anderer Farben praktisch dieselbe Eingabelogik wie beim Marktführer. Variante 4 scheitert zusätzlich am ausdrücklich ausgeschlossenen Fortschrittsring.
+Nr. 2 ist trotz anderer Farbwelt zu nah am Marktführer. Nr. 4 beantwortet die falsche Frage: Die Pause soll unterstützen, nicht den Bildschirm beherrschen. Zusätzlich greift das ausdrückliche Ring-Verbot.
 
-### Bildschirm 3 – Training und Menüleiste
+### Bildschirm 3 – Training mit Menüleiste
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2 – Ordner und Schnellstart | 4 | 3 | 4 | 5 | 3 | 3 | 3,60 |
+| 2 – Ordner und zuletzt benutzt | 4 | 3 | 4 | 4 | 2 | 2 | 3,20 |
 | **3 – Nächste Routine im Mittelpunkt** | **5** | **4** | **4** | **4** | **4** | **3** | **4,15** |
-| 4 – Vier Aktionskacheln | 4 | 4 | 3 | 4 | 2 | 3 | 3,35 |
-| 5 – Zentraler Startknopf mit Auswahl | 4 | 4 | 4 | 3 | 3 | 4 | 3,70 |
+| 4 – Vier Startkacheln | 4 | 4 | 3 | 3 | 2 | 3 | 3,25 |
+| 5 – Startmenü über mittleres Plus | 4 | 4 | 4 | 3 | 3 | 4 | 3,70 |
 
-**Platz 1: Variante 3 – Nächste Routine im Mittelpunkt.**
+**Platz 1: Nr. 3 – Nächste Routine im Mittelpunkt.**
 
-Wer regelmäßig trainiert, möchte meist eine bekannte Routine starten, nicht zuerst seine Ordner verwalten. Die Variante setzt diese Priorität richtig und macht die Technikprüfung auffindbar, ohne ihr einen eigenen Hauptreiter zu opfern.
+Für wiederkehrende Nutzer ist „Was trainiere ich heute?“ wichtiger als „Wo verwalte ich meine Ordner?“. Nr. 3 trifft diese Priorität und macht die Technik-Prüfung zugänglich, ohne einen zusätzlichen Hauptreiter zu erzwingen.
 
-Schwach sind die kleinen Einsteiger-Schaltflächen und die Mischung aus Routinen und Ordnern innerhalb derselben Liste.
+Nr. 4 sieht zunächst einfach aus, stellt aber vier sehr unterschiedlich wichtige Aktionen gleichberechtigt nebeneinander. Bei Nr. 5 wird der zentrale Navigationsplatz zu einem Aktionsknopf; das erschwert die Vermittlung der dauerhaften Trainingsverwaltung.
 
-Variante 4 sieht nach einem vorgefertigten Funktionsmenü aus. Das Rot macht die Technikprüfung unnötig alarmierend. Variante 5 ist als ergänzendes Startmenü brauchbar, als dauerhafte Hauptnavigation weniger überzeugend.
-
-### Bildschirm 4 – Übung und Technikprüfung
+### Bildschirm 4 – Übungsseite mit Technik
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **2 – Video mit Winkelspanne** | **4** | **3** | **2** | **4** | **5** | **3** | **3,60** |
-| 3 – Einzelwinkel mit Hinweisen | 4 | 4 | 1 | 4 | 3 | 3 | 3,25 |
+| **2 – Video, Winkelspanne und Sicherheit** | **4** | **3** | **2** | **4** | **5** | **3** | **3,60** |
+| 3 – Winkelwert und drei Hinweise | 4 | 4 | 1 | 4 | 3 | 3 | 3,25 |
 | 4 – Winkelinstrument und Fehlerverlauf | 3 | 4 | 1 | 3 | 3 | 3 | 2,90 |
 | 5 – Vorher-nachher-Vergleich | 3 | 3 | 1 | 4 | 4 | 2 | 2,90 |
 
-**Platz 1: Variante 2 – Video mit Winkelspanne. Allerdings noch nicht veröffentlichungsreif.**
+**Platz 1: Nr. 2 – Video, Winkelspanne und Sicherheit. Allerdings nicht freigabefähig.**
 
-Nur diese Variante versucht ernsthaft, die Messunsicherheit sichtbar zu machen. Das ist dem scheinpräzisen Einzelwert der übrigen Entwürfe deutlich überlegen.
+Nr. 2 ist die einzige Variante, die sichtbar versucht, Messunsicherheit auszudrücken. Trotzdem erhält sie nur zwei Punkte bei Vertrauen.
 
-Dennoch bestehen gravierende Vertrauensprobleme:
+**[Sicher]** Sichtbare Probleme:
 
-- Im Video steht exakt „92°“, darunter „etwa 88–96°“.
-- Ein Zielbereich von 80–100° erscheint als allgemeingültiger Maßstab, ohne Erklärung.
-- Aus einer Seitenansicht wird eine Bewegung der Knie nach innen behauptet. Diese lässt sich daraus nicht ohne Weiteres zuverlässig beurteilen.
-- Trotz teilweise verdecktem Knie werden mehrere eindeutige Technikurteile abgegeben.
+- Im Video steht ein scheinbar exakter Wert von 92°, darunter „etwa 88–96°“.
+- Die Einschränkung „Sicherheit: mittel · Knie teils verdeckt“ steht klein unter den bereits ausgesprochenen Bewertungen.
+- Trotz ausdrücklich gezeigter Seitenansicht wird eine Bewegung der Knie nach innen behauptet.
 
-Variante 4 ist besonders problematisch: Das Messinstrument vermittelt eine technische Zuverlässigkeit, die durch den Entwurf nicht belegt wird. Variante 5 setzt größere Tiefe mit besserer Technik gleich. Auch das ist nicht gerechtfertigt.
+**[Gedächtnis]** Eine einzelne seitliche Aufnahme ist keine zuverlässige Grundlage für eine eindeutige Beurteilung der Kniebewegung in der Frontalebene. Ebenso ist ein bestimmter Kniewinkel allein kein allgemeingültiger Qualitätsnachweis für eine Kniebeuge.
 
-**Die Sperrregeln sind hier zu bequem: Ein Entwurf kann mit C = 2 gewinnen. Für die Technikprüfung würde ich zusätzlich C ≥ 4 als Freigabebedingung verlangen.**
+Nr. 4 kaschiert Unsicherheit durch die Optik eines Messinstruments. Nr. 5 erklärt weniger Hinweise und einen veränderten Winkel vorschnell zu einer Verbesserung.
+
+**Eine angezeigte Spanne ist noch keine ehrliche Unsicherheitsangabe.** Dafür muss sie methodisch begründet sein.
 
 ### Bildschirm 5 – Statistik
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **2 – Wochenvolumen und Muskelbalken** | **4** | **3** | **3** | **5** | **4** | **3** | **3,65** |
-| 3 – Kennzahlenraster | 3 | 4 | 2 | 5 | 1 | 3 | 2,85 |
-| 4 – Volumenkurve und Kreisdiagramm | 3 | 4 | 2 | 4 | 2 | 4 | 3,05 |
-| 5 – Übungskurve und Trainingskalender | 4 | 3 | 3 | 4 | 4 | 2 | 3,45 |
+| **2 – Wochenvolumen, Muskelgruppen, Rekorde** | **4** | **3** | **3** | **4** | **4** | **3** | **3,55** |
+| 3 – Kennzahlenraster und Säulen | 3 | 4 | 2 | 4 | 1 | 3 | 2,75 |
+| 4 – Flächendiagramm und Ring | 3 | 3 | 2 | 3 | 2 | 3 | 2,65 |
+| 5 – Übungsentwicklung und Trainingskalender | 3 | 3 | 3 | 3 | 4 | 3 | 3,20 |
 
-**Platz 1: Variante 2 – Wochenvolumen und Muskelbalken.**
+**Platz 1: Nr. 2 – Wochenvolumen, Muskelgruppen, Rekorde.**
 
-Die horizontale Muskelverteilung ist wesentlich einfacher zu vergleichen als das Netzdiagramm des Marktführers. Volumen, Muskelgruppen und konkrete Rekorde ergeben einen sinnvollen Überblick.
+Horizontale Balken mit Bezeichnung und Zahlenwert sind hier sinnvoller als Spinnennetz oder Anteilsring. Die Kombination aus Entwicklung, Verteilung und tatsächlichen Leistungen beantwortet drei unterschiedliche Nutzerfragen.
 
-Aber: Die dunklen Säulen sind zu kontrastarm. „+8 %“ hat keinen sichtbaren Vergleichszeitraum. „Alles“ ist ausgewählt, gezeigt werden nur KW 40–51. Und „Sätze je Muskel“ benennt keine absoluten Satzmengen.
+Aber: Die vergangenen Wochensäulen verschwinden fast im Hintergrund. „+8 %“ hat keinen erkennbaren Vergleichszeitraum. „Sätze je Muskel“ vermittelt eine Genauigkeit, deren Berechnung nicht erläutert wird.
 
-Variante 5 wäre meine Wahl für die Statistik **einer einzelnen Übung**, nicht für die Gesamtstatistik. Variante 3 verletzt das ausdrückliche Kachelverbot.
+Nr. 3 erfüllt das verbotene Kennzahlenraster nahezu exemplarisch. Nr. 5 ist als Detailansicht einer Übung interessanter als als Gesamtstatistik.
 
-### Bildschirm 6 – Ich / Profil
+### Bildschirm 6 – Ich (Profil)
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 2 – Trainingsdiagramm und Menü | 4 | 3 | 3 | 5 | 2 | 4 | 3,35 |
-| **3 – Wochenziel und Zahlenregister** | **5** | **4** | **3** | **4** | **5** | **4** | **4,30** |
-| 4 – Kompaktes Funktionsverzeichnis | 5 | 4 | 3 | 5 | 2 | 4 | 3,80 |
-| 5 – Trainingszahl und Schnellzugriffe | 4 | 4 | 3 | 4 | 3 | 3 | 3,55 |
+| **3 – Wochenziel und Zahlenregister** | **4** | **4** | **3** | **4** | **5** | **4** | **4,05** |
+| 4 – Menü mit Vorschauwerten | 5 | 4 | 3 | 5 | 2 | 3 | 3,70 |
+| 5 – Trainingsgesamtzahl und Schnellzugriffe | 4 | 4 | 3 | 4 | 3 | 3 | 3,55 |
 
-**Platz 1: Variante 3 – Wochenziel und Zahlenregister.**
+**Platz 1: Nr. 3 – Wochenziel und Zahlenregister.**
 
-Das Register mit rechtsbündigen Zahlen ist funktional und eigenständig. Die Seite wirkt wie die persönliche Auswertung eines Trainingsbuchs, nicht wie ein soziales Profil oder ein Einstellungsmenü.
+Das sachliche Register mit rechtsbündigen Zahlen ist gestalterisch eigenständig und passt zum Namen Satzbuch. Keine dekorativen Symbole vor jeder Zeile, kein nachgebautes soziales Profil.
 
-Die Variante gewinnt allerdings nicht wegen des gelben Kopfes. Dieser ist inhaltlich zu nah an der Startseite. Sie gewinnt vor allem wegen des Registers darunter.
+Nr. 4 wäre als reines Navigationsmenü sogar schneller. Es sieht jedoch weitgehend aus wie eine gewöhnliche Einstellungsseite mit eingefärbten Symbolen.
 
-Abzug bei C: „72 t gesamt“ ist zeitlich unklar und passt nicht überzeugend zur übrigen Darstellung. „2 OFFEN“ erzeugt künstlichen Handlungsdruck.
+Kritisch bei Nr. 3: Das Wochenziel wiederholt die Startseite, und „2 OFFEN“ in Rot erzeugt eine unnötig dringliche Wirkung bei einem ohnehin unsicheren Technikprodukt.
 
 ### Bildschirm 7 – Gesamtablauf
 
-Hier bewerte ich die dargestellte Bedienfolge, nicht die Gestaltung des Ablaufdiagramms als späteren App-Bildschirm.
-
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2 – Klassischer Ablauf ohne Konto | 3 | 4 | 4 | 5 | 2 | 4 | 3,45 |
-| **3 – Start aus dem Verlauf** | **4** | **4** | **4** | **4** | **5** | **3** | **4,10** |
-| 4 – Technik als eigener Reiter | 4 | 4 | 4 | 4 | 3 | 3 | 3,70 |
-| 5 – Direktstart ohne Menüleiste | 4 | 5 | 3 | 2 | 4 | 4 | 3,85 |
+| 2 – Vertrauter Ablauf ohne Konto | 3 | 3 | 4 | 5 | 2 | 4 | 3,25 |
+| **3 – Verlauf, Direktstart und Fokus-Training** | **4** | **3** | **3** | **4** | **5** | **3** | **3,75** |
+| 4 – Technik als vierter Reiter | 4 | 4 | 3 | 4 | 3 | 3 | 3,55 |
+| 5 – Direktstart ohne Menüleiste | 4 | 4 | 3 | 2 | 4 | 3 | 3,55 |
 
-**Platz 1: Variante 3 – Start aus dem Verlauf.**
+**Platz 1: Nr. 3 – Verlauf, Direktstart und Fokus-Training.**
 
-Der beste Kompromiss aus schnellem Einstieg, dauerhaft verständlicher Navigation und eigenständiger Technikfunktion. Drei Hauptreiter reichen.
+Der beste Zusammenhalt zwischen Startseite, Training und Abschluss. Die Technik bleibt bei der Übung verankert, statt die Hauptnavigation für alle Nutzer dauerhaft zu vergrößern.
 
-Ich gebe bewusst keine 5 bei A: Der Entwurf zeigt einen wiederkehrenden Nutzer mit vorhandener Routine, sieben Trainingswochen und 142 Trainings. **Er zeigt nicht, wie ein tatsächlicher Erstnutzer seinen ersten Satz speichert.** Der Vergleich mit dem Einrichtungsablauf des Marktführers ist dadurch unfair.
+**Wichtiger Einwand:** Der Vergleich der Tippzahlen ist methodisch nicht sauber.
 
-Auch die im Bild genannten Tippzahlen sind Entwurfsannahmen, keine nachgewiesenen Messwerte.
+- Nr. 2 beschreibt eine Erstnutzung ohne vorbereitete Routine.
+- Nr. 3 setzt eine vorhandene nächste Routine und Vorwerte voraus.
+- Nr. 5 setzt ebenfalls ein bereits vorbereitetes Training voraus.
 
-### Gesamtauswahl
+Damit ist nicht nachgewiesen, dass Nr. 3 den schnellsten Einstieg für neue Nutzer bietet. Für wiederkehrende Nutzer ist sie mein Favorit.
 
-| Bildschirm | Platz 1 | Summe |
-|---|---|---:|
-| 1 – Verlauf | **3 – Serienband und Monatschronik** | 4,20 |
-| 2 – Laufendes Training | **3 – Fokusübung mit Satzsteuerung** | 4,35 |
-| 3 – Training | **3 – Nächste Routine im Mittelpunkt** | 4,15 |
-| 4 – Technik | **2 – Video mit Winkelspanne** | 3,60 |
-| 5 – Statistik | **2 – Wochenvolumen und Muskelbalken** | 3,65 |
-| 6 – Ich | **3 – Wochenziel und Zahlenregister** | 4,30 |
-| 7 – Gesamtablauf | **3 – Start aus dem Verlauf** | 4,10 |
-
-**Auswahlfolge: 3 – 3 – 3 – 2 – 2 – 3 – 3.**
+Die einmalige Bezahlseite nach dem ersten Training ist eine plausible Produkthypothese, kein nachgewiesenes Umsatzoptimum.
 
 ---
 
-## 2. Prüfung der Sperrregeln
+## 2. Sperrregeln für die jeweiligen Sieger
 
-### Sperrregel 1 – Mindestens vier von sechs sichtbaren Unterschieden
+### Sperrregel 1 – Mindestens vier von sechs sichtbaren Punkten anders
 
-Vergleich jeweils mit der abgebildeten Marktführer-Variante, nicht mit einer unabhängig geprüften aktuellen Hevy-Version.
+**[Schätzung auf Grundlage sichtbarer Merkmale]**
 
-**A = anders, G = gleich beziehungsweise nicht hinreichend verschieden.** Ich zähle konservativ: Eine andere Farbe macht beispielsweise aus einem gleich aufgebauten Symbol noch kein anderes Symbol.
+**A = anders, G = gleich oder nicht ausreichend anders.** Ich werte bewusst streng: Die Uhr statt des Haussymbols reicht beispielsweise nicht automatisch aus, um das gesamte Symbolsystem als eigenständig anzuerkennen.
 
-| Bildschirm / Sieger | Farbwelt | Schrift | Formen | Symbole | Startanordnung | Wortwahl | Anders | Regel 1 |
+| Bildschirm / Sieger | Farbwelt | Schrift | Formen | Symbole | Startanordnung | Wortwahl | Anders | Erfüllt |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 / V3 | A | A | A | A | A | A | 6/6 | Ja |
-| 2 / V3 | A | A | A | G | A | A | 5/6 | Ja |
-| 3 / V3 | A | A | A | A | A | A | 6/6 | Ja |
-| 4 / V2 | A | A | A | G | G | A | 4/6 | Ja |
-| 5 / V2 | A | A | A | G | A | A | 5/6 | Ja |
-| 6 / V3 | A | A | A | A | A | A | 6/6 | Ja |
-| 7 / V3 | A | A | A | G | A | A | 5/6 | Ja |
+| 1 / Nr. 3 Verlauf | A | A | A | A | A | A | 6/6 | Ja |
+| 2 / Nr. 3 Trainingseintrag | A | A | A | G | A | A | 5/6 | Ja |
+| 3 / Nr. 3 Training | A | A | A | G | A | A | 5/6 | Ja |
+| 4 / Nr. 2 Technik | A | A | A | G | G | A | 4/6 | Ja |
+| 5 / Nr. 2 Statistik | A | A | A | G | A | A | 5/6 | Ja |
+| 6 / Nr. 3 Ich | A | A | A | A | A | A | 6/6 | Ja |
+| 7 / Nr. 3 Ablauf | A | A | A | G | A | A | 5/6 | Ja |
 
-**Knappster Kandidat: Übungsseite.** Titel, horizontale Reiter und große Bewegungsabbildung darunter sind weiterhin sehr ähnlich angeordnet. Die Differenzierung kommt überwiegend durch die eigentliche Technikfunktion.
+Die Technikseite besteht am knappsten. Zurücknavigation, Übungsüberschrift, horizontale Reiter und Bewegungsfigur erinnern strukturell noch deutlich an die Referenz.
 
-### Sperrregel 2 – Mindestens drei von sechs Aufbauunterschieden
+Die stärksten eigenen Merkmale sind nicht Schwarz und Gelb allein, sondern die Kombination aus schmaler Überschriftenschrift, kantigen Flächen, Zahlenregister, Datumsleiste und fokussierter Satzsteuerung.
+
+### Sperrregel 2 – Mindestens drei von sechs Aufbau-Punkten anders
 
 - **a:** Hauptelement
 - **b:** Anordnung
 - **c:** Diagrammart
-- **d:** Lage und Form der Hauptknöpfe
-- **e:** Gruppierung und Menge
+- **d:** Lage/Form der Hauptknöpfe
+- **e:** Gruppierung/Menge
 - **f:** Aufteilung der Bildschirme
 
-Wenn beide Entwürfe kein entsprechendes Diagramm besitzen oder eine Veränderung nicht belegt ist, zähle ich keinen Unterschied.
+Fehlt auf beiden Seiten ein entsprechendes Diagramm, werte ich das als **gleich**, nicht als kostenlosen Unterschied. Eine nicht sichtbare Unterseite unterstelle ich ebenfalls nicht.
 
-| Bildschirm / Sieger | a | b | c | d | e | f | Anders | Regel 2 | Regel 3: A ≥ 4 |
-|---|---|---|---|---|---|---|---:|---|---|
-| 1 / V3 | anders | anders | gleich | anders | anders | gleich | 4/6 | Ja | Ja, 5 |
-| 2 / V3 | anders | anders | gleich | anders | anders | gleich | 4/6 | Ja | Ja, 5 |
-| 3 / V3 | anders | anders | gleich | anders | anders | gleich | 4/6 | Ja | Ja, 5 |
-| 4 / V2 | gleich | gleich | anders | anders | anders | anders | 4/6 | Ja | Ja, 4 |
-| 5 / V2 | anders | anders | anders | anders | anders | gleich | 5/6 | Ja | Ja, 4 |
-| 6 / V3 | anders | anders | anders | anders | anders | gleich | 5/6 | Ja | Ja, 5 |
-| 7 / V3 | anders | anders | gleich | gleich | anders | anders | 4/6 | Ja | Ja, 4 |
+| Bildschirm / Sieger | a | b | c | d | e | f | Anders | Erfüllt |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|---:|:---:|
+| 1 / Nr. 3 Verlauf | A | A | G | A | A | G | 4/6 | Ja |
+| 2 / Nr. 3 Trainingseintrag | A | A | G | A | A | G | 4/6 | Ja |
+| 3 / Nr. 3 Training | A | A | G | A | A | G | 4/6 | Ja |
+| 4 / Nr. 2 Technik | G | G | A | A | A | A | 4/6 | Ja |
+| 5 / Nr. 2 Statistik | A | G | A | A | A | G | 4/6 | Ja |
+| 6 / Nr. 3 Ich | A | A | A | A | A | G | 5/6 | Ja |
+| 7 / Nr. 3 Ablauf | G | A | G | G | A | A | 3/6 | Ja* |
 
-**Begründung der Aufbauunterschiede:**
+**Konkrete Gegenüberstellung:**
 
-| Bildschirm | Konkrete Unterschiede und verbleibende Gemeinsamkeiten |
-|---|---|
-| **1 – Verlauf** | Persönliche Chronik statt sozialem Strom; Serienband statt Personenkopf; nächstes Training direkt startbar; kompakte Datumszeilen statt ausführlicher Beiträge. Drei Hauptreiter bleiben. |
-| **2 – Training** | Aktiver Satz statt Satztabelle als Mittelpunkt; eingeklappte Übungen; große Plus-/Minus-Steuerung und breiter Abschlussknopf statt Haken je Zeile. „Beenden“ oben rechts und die untere Pausenleiste bleiben auffällig ähnlich. |
-| **3 – Training starten** | Vorgeschlagene Routine statt leerem Training als Hauptaktion; kompakte Routinenliste statt wiederholter großer Startknöpfe; zusätzlicher Technikzugang und Einsteigerpläne. Die grundsätzliche Reiterstruktur bleibt. |
-| **4 – Technik** | Bewegungsfigur und obere Reiterstruktur bleiben ähnlich. Winkelspanne statt Gewichtskurve, Bewertung statt Rekordliste, Prüfknöpfe statt Diagrammfilter, vier Bereiche einschließlich eigener Technik- und Rekordansicht statt drei. |
-| **5 – Statistik** | Volumen statt Muskelabbildung als Einstieg; Säulen und horizontale Balken statt Körpergrafik und Netzdiagramm; gemeinsamer Zeitraumfilter; sichtbare Rekorde statt Verweisen auf Berichte. |
-| **6 – Ich** | Wochenziel statt sozialem Profil; keine Followerzahlen; Zahlenregister statt Symbolraster; keine dominante Trainingskurve; andere Gruppierung der persönlichen Funktionen. |
-| **7 – Gesamtablauf** | Persönlicher Verlauf statt fremder Trainings; unmittelbarer Routineneinstieg; Technik als zusätzlicher Bedienweg; Bezahlseite später; weniger vorgeschaltete Schritte. Die tatsächliche Knopfanordnung ist aus dem Ablaufdiagramm nicht durchgehend nachweisbar. |
+| Bildschirm | Was gegenüber dem Marktführer anders ist | Was erkennbar gleich bleibt |
+|---|---|---|
+| **1 Verlauf** | **a** Serienband statt sozialem Beitrag; **b** nächstes Training über eigener Chronik; **d** direkter Start statt sozialer Aktionen; **e** kompakte Datumseinträge statt ausführlicher Beiträge | **c** kein eigentliches Diagramm; **f** Startbereich mit drei Hauptreitern |
+| **2 Trainingseintrag** | **a** aktiver Satz statt vollständiger Tabelle; **b** eingeklappte übrige Übungen; **d** große Plus-/Minus-Steuerung und Abschlussfläche; **e** nur eine Übung vollständig geöffnet | **c** kein eigenständiges Hauptdiagramm; **f** zusammenhängender Trainingsbildschirm einschließlich Pausenleiste |
+| **3 Training** | **a** geplante Routine statt leerem Training; **b** nächste Einheit vor Verwaltung; **d** ein dominanter Startknopf statt wiederholter breiter Knöpfe; **e** kompakte Routinen, zusätzliche Technik und Einsteiger-Pläne | **c** kein Diagramm; **f** Training bleibt mittlerer Hauptreiter |
+| **4 Technik** | **c** Winkelbereich statt Gewichtsverlauf; **d** Aufnahme und Erinnerung statt Statistikfilter; **e** Messung und Hinweise statt Rekordliste; **f** vier Unterreiter einschließlich eigenständiger Technik | **a** Übungsdarstellung mit Körperfigur; **b** Reiter oben, Visualisierung darunter, Auswertung darunter |
+| **5 Statistik** | **a** Wochenvolumen statt Körperansicht; **c** Säulen und Balken statt Körperkarte und Netzdiagramm; **d** übergreifende Zeitraumwahl; **e** Rekorde integriert statt Berichtsverweisen | **b** vertikal gestapelte Auswertungen; **f** Statistik als Unterseite des persönlichen Bereichs |
+| **6 Ich** | **a** Wochenziel statt Kontoprofil; **b** Register statt Symbolraster; **c** Zielanzeige ersetzt Wochenbalken; **d** Zeilennavigation; **e** persönliche Daten und Technik statt sozialer Kennzahlen | **f** persönlicher Bereich bleibt dritter Hauptreiter |
+| **7 Ablauf** | **b** Einstieg über eigene Chronik statt Einrichtung und sozialem Strom; **e** verkürzter Hauptablauf mit separatem Technikpfad; **f** andere Aufteilung von Einrichtung, Training und Bezahlseite | **a** nummerierte Schrittfolge in der Darstellung; **c** gleichartige Ablaufgrafik; **d** vergleichbare untere Dreiernavigation |
 
-**Ergebnis: Alle sieben Sieger erfüllen die Sperrregeln 1–3 nach meiner Bewertung.** Bei Bildschirm 7 gilt das unter dem Vorbehalt, dass ein Ablaufkonzept und keine vollständige Bildschirmfolge vorliegt.
+\* Bildschirm 7 ist ein Konzeptdiagramm, kein bedienbarer App-Bildschirm. Die drei Unterschiede beziehen sich deshalb auf den beschriebenen Produktablauf. Seine **grafische Darstellung allein** wäre mir für einen eigenständigen Aufbau zu ähnlich.
 
-Die Regeln messen allerdings lediglich gestalterischen Abstand zur Vorlage. Sie sind weder ein rechtlicher Unbedenklichkeitsnachweis noch eine Garantie für eine App-Store-Freigabe.
+### Sperrregel 3 – A mindestens 4
+
+| Bildschirm | Sieger | A | Regel 1 | Regel 2 | Regel 3 |
+|---|---:|---:|:---:|:---:|:---:|
+| Verlauf | 3 | 5 | Ja | Ja | Ja |
+| Trainingseintrag | 3 | 5 | Ja | Ja | Ja |
+| Training | 3 | 5 | Ja | Ja | Ja |
+| Technik | 2 | 4 | Ja | Ja | Ja |
+| Statistik | 2 | 4 | Ja | Ja | Ja |
+| Ich | 3 | 4 | Ja | Ja | Ja |
+| Gesamtablauf | 3 | 4 | Ja | Ja* | Ja |
+
+**Ergebnis: Alle sieben Sieger bestehen die Sperrregeln 1–3 nach meiner Bewertung.**
+
+Allerdings würde ich die Regeln nicht mit einer rechtlichen oder App-Store-seitigen Unbedenklichkeitsprüfung verwechseln. Diese Punkteschwellen sind eure eigenen Gestaltungskriterien, keine mir bekannte Apple-Regel.
 
 ---
 
-## 3. Graustufenvergleich
+## 3. Graustufenvergleich – dieselbe App, Kopie oder klar andere App?
 
-Die X-Kandidaten entsprechen meiner unabhängig getroffenen Auswahl. Die folgenden Urteile sind Prognosen der Nutzerwahrnehmung, keine gemessenen Nutzerreaktionen.
+**[Schätzung]** Prognose der Nutzerwahrnehmung, kein durchgeführter Blindtest.
 
 ### grau-1
 
-| Paar | Urteil | Entscheidender Eindruck |
-|---|---|---|
-| 1 – Verlauf | **Klar andere App** | Eigene Trainingschronik mit prominentem Startbereich statt sozialem Strom. Selbst ohne Farbunterschied deutlich andere Informationsarchitektur. |
-| 2 – Laufendes Training | **Klar andere App** | Große Satzsteuerung statt Tabellenverwaltung. Die fast gleiche Pausenleiste und der Beenden-Knopf fallen dennoch auf. |
-| 3 – Training | **Klar andere App** | Eine hervorgehobene nächste Routine statt mehrerer gleichgewichteter Startmöglichkeiten. Vertrautes Grundprinzip, andere Priorisierung. |
-| 4 – Übung | **Klar andere App, knapp** | Der obere Bereich könnte zunächst wie eine dunkle Neugestaltung wirken. Winkelspanne, Prüfergebnis und neue Aufnahme lösen diesen Eindruck im unteren Bereich auf. |
+| Paar | X entspricht | Urteil | Begründung |
+|---|---|---|---|
+| 1 – Verlauf | Nr. 3 | **Klar andere App** | Persönliches Trainingsbuch statt sozialem Strom. Andere Informationshierarchie, andere Dichte, andere Einstiegsaktion. |
+| 2 – Laufendes Training | Nr. 3 | **Klar andere App** | Die große Einzelsteuerung verändert die gesamte Bedienlogik. Gemeinsame Pausenleiste und Beenden-Knopf reichen nicht für einen Kopiereindruck. |
+| 3 – Training | Nr. 3 | **Klar andere App** | Eine hervorgehobene geplante Einheit statt einer Folge nahezu gleichwertiger Routinen mit breiten Startknöpfen. |
+| 4 – Übungsseite | Nr. 2 | **Klar andere App, aber höchste Ähnlichkeit** | Körperfigur, Reiter und vertikaler Aufbau sind ähnlich. Winkelmessung, Videoauswertung und Hinweise machen daraus dennoch eine andere Funktion. |
 
 ### grau-2
 
-| Paar | Urteil | Entscheidender Eindruck |
-|---|---|---|
-| 5 – Statistik | **Klar andere App** | Andere Diagramme, andere Reihenfolge und anderer Nutzwert. Keine bloße Umfärbung. |
-| 6 – Ich | **Klar andere App** | Wochenziel und zahlenorientiertes Register statt Personenprofil, Followern und Symbolraster. Besonders deutlich. |
-| 7 – Gesamtablauf | **Klar andere App** | Andere Einstiegsidee und andere Produktprioritäten. Aussagekraft eingeschränkt, weil hier Konzeptdarstellungen verglichen werden. |
+| Paar | X entspricht | Urteil | Begründung |
+|---|---|---|---|
+| 1 – Statistik | Nr. 2 | **Klar andere App** | Zeitreihe, horizontale Verteilung und Rekordregister statt Körperdarstellung, Netzdiagramm und Berichten. |
+| 2 – Ich | Nr. 3 | **Klar andere App** | Wochenziel und Zahlenregister ersetzen Kontoprofil, soziale Zahlen, Diagramm und Symbolraster. |
+| 3 – Gesamtablauf | Nr. 3 | **Klar andere App als Produktkonzept** | Die nummerierte Darstellung ist ähnlich, der beschriebene Einstieg und die Schwerpunktsetzung sind anders. |
 
-**Keines der sieben Paare würde ich insgesamt als Kopie einstufen.** Das größte verbleibende Ähnlichkeitsrisiko sehe ich bei der Übungsseite, gefolgt von der Pausenleiste im laufenden Training.
+**Ergebnis: siebenmal „klar andere App“, davon zweimal mit eingeschränkter Aussagekraft.**
 
-Ein methodischer Einwand: Der Graustufentest entfernt die Farbtöne, aber nicht den starken Hell-Dunkel-Unterschied. Dadurch wird die Eigenständigkeit teilweise überschätzt. Ein strengerer Vergleich müsste beide Apps zusätzlich mit gleicher Hintergrundhelligkeit und vergleichbarer Schrift zeigen.
+Zwei methodische Schwächen des Vergleichs:
+
+1. **Graustufen sind nicht gleichbedeutend mit neutralisierter Gestaltung.** Weiß gegen nahezu Schwarz bleibt ein enormer Unterschied. Ein strengerer Vergleich würde beide Entwürfe zusätzlich mit gleicher Hintergrundhelligkeit und gleicher Schrift darstellen.
+2. **Die Übungsseite vergleicht unterschiedliche Zustände.** Beim Marktführer ist „Übersicht“ geöffnet, bei Satzbuch „Technik“. Das begünstigt Satzbuch. Für eine belastbare Aussage müsste auch Übersicht gegen Übersicht verglichen werden.
+
+Außerdem sind die X-Varianten erkennbar identisch mit meiner Auswahl aus Aufgabe 1. Da alle Bilder gemeinsam vorliegen, ist das keine unabhängig verblindete Bestätigung.
 
 ---
 
@@ -246,123 +262,163 @@ Ein methodischer Einwand: Der Graustufentest entfernt die Farbtöne, aber nicht 
 
 # Agentur
 
-**Allerdings eher ein gut ausgearbeitetes Agenturkonzept als ein vollständig ausgereiftes Produktdesign.**
+**[Schätzung]** Die Gesamtheit der ausgewählten Varianten wirkt eher wie ein bewusst entwickeltes Erscheinungsbild eines spezialisierten Produktdesign-Teams als wie eine aus Standardkomponenten erzeugte Fitness-App.
 
-Für „Agentur“ sprechen:
+Nicht wie eine vollständig ausgearbeitete Agentur-Endfassung, aber wie ein überzeugender, eigenständiger erster Gestaltungsentwurf.
 
-- Die Verbindung aus schmaler Titelschrift, schweren Ziffern, Hantelmotiv und kantigen Flächen ergibt eine erkennbare gestalterische Identität.
-- Die Satzsteuerung hat eine eigenständige Bedienidee, nicht nur eine andere Farbpalette.
-- Chronik, aktive Übung, Winkelprüfung und Zahlenregister haben unterschiedliche visuelle Schwerpunkte.
-- Die wichtigsten ausgeschlossenen Muster wie Kennzahlenraster, dominanter Fortschrittsring und weich schwebende Karten fehlen in der Gewinnerkombination.
+Dafür sprechen:
+
+- Wiedererkennbare, kantige Formensprache.
+- Eigenständige Überschriften- und Zifferntypografie.
+- Die Hantel als wiederkehrendes grafisches Element.
+- Unterschiedliche Informationsarchitektur je nach Aufgabe.
+- Das Datumsregister im Verlauf und das Zahlenregister im Profil.
+- Eine tatsächlich veränderte Eingabelogik statt einer bloß umgefärbten Satztabelle.
+- Keine offensichtlich dekorativen Verläufe, Glasflächen oder künstlichen Begrüßungen.
 
 ### Noch sichtbare Standardmuster
 
-| Muster | Wo sichtbar | Schwere |
+| Bildschirm | Sichtbares Muster | Stärke des KI-Standard-Eindrucks |
 |---|---|---|
-| Wiederholte dunkle Rechteckkarten mit dünnem Rand | Besonders Statistik und Technik | Mittel |
-| Großer Titel, danach kleine graue Zusatzinformationen | Training, Verlauf, Technik | Mittel |
-| Gleichmäßig gestapelte Inhaltsblöcke | Statistik und Technik | Mittel |
-| Wiederkehrendes großes farbiges Kopfband | Verlauf und Ich | Mittel |
-| Kleine Statusplaketten für beinahe jede Zusatzinformation | Rekorde, Satzstatus, Technik, Profil | Mittel |
-| Nummerierte Kreise und generische Fortschrittsschritte | Laufendes Training und Ablaufdarstellung | Niedrig |
-| Dunkler, leicht violett wirkender Verlauf hinter der Bewegungsfigur | Technik | Niedrig; entfernen |
-| Wiederkehrender Schloss-und-Abo-Hinweis im Fußbereich | Ich | Niedrig |
+| Verlauf | Wiederholte Titel mit kleinen grauen Metadaten, gleichförmige Listeneinträge | Mittel |
+| Laufendes Training | Viele ineinanderliegende Rechtecke, farbig hinterlegter Empfehlungskasten | Mittel |
+| Training | Hervorgehobener Hauptkasten, darunter Aktionslinks, Liste und kleine Auswahlfelder | Mittel |
+| Technik | Gestapelte Auswertungskästen, grüne und orange Statuspunkte, pseudoexakte Bewertung | Mittel bis hoch |
+| Statistik | Drei gleichartig gerahmte Diagramm- und Datenblöcke | Hoch |
+| Ich | Auffälliges Kennzahlenband über Menüzeilen, auffällige Statusplakette | Niedrig bis mittel |
+| Gesamtablauf | Nummerierte Schrittfolge mit grauen Erläuterungen und hervorgehobener Erfolgskarte | Mittel |
 
-Die ausgewählte Kombination besteht Sperrregel 4 **nach dem Gesamteindruck**. Einzelne Standardmotive sind noch vorhanden, dominieren aber nicht.
+**Sperrregel 4: insgesamt bestanden, Statistik und Technik mit Nacharbeit.**
 
-Mein größter Einwand ist nicht der KI-Look, sondern die **Übergestaltung von Nebeninformationen**. Gelb wird gleichzeitig für Aktionen, Fortschritt, Auswahl, Empfehlungen und Messwerte eingesetzt. Rot kennzeichnet sowohl erfreuliche Rekorde als auch angeblich offene Probleme. Das ist keine saubere Bedeutungssystematik.
+Wichtig ist die Unterscheidung: Eine Liste mit Untertiteln ist nicht automatisch KI-Design. Problematisch wird es, wenn dieselbe Gestaltungslösung unabhängig vom Inhalt auf jeder Seite wiederholt wird.
+
+Genau davon ist Satzbuch noch nicht frei. Insbesondere die Statistik könnte nach Austausch von Schrift und Farbe ohne größere Veränderung in einer beliebigen Analyse-App stehen.
+
+**Mein härtester Einwand:** Die Oberfläche wirkt stellenweise professioneller, als die dahinter behauptete Messgenauigkeit rechtfertigt. Das ist bei der Technik-Prüfung gefährlicher für das Vertrauen als jeder generische Kartenstil.
 
 ---
 
 ## 5. Grundstil
 
-**Platz 1: Stil 1 – Wettkampfscheibe.**
+### Platz 1: Nr. 1 – Wettkampfscheibe
 
-| Rang | Stil | Urteil |
-|---:|---|---|
-| **1** | **Wettkampfscheibe** | Stärkste Kombination aus Wiedererkennbarkeit, sportlicher Identität, deutlicher Hierarchie und gut erkennbaren Hauptaktionen. |
-| 2 | Vereinsheft | Sehr eigenständig und erwachsen. Die redaktionelle Typografie passt zum Namen Satzbuch. Rot konkurriert allerdings mit seiner üblichen Bedeutung als Warn- und Abbruchfarbe. |
-| 3 | Trainingskarte | Präzise, sachlich, gute Ziffern. Die Kombination aus technischer Schrift und Magenta wirkt eher wie ein spezialisiertes Werkzeug als wie eine Fitnessmarke. |
-| 4 | Kreidetafel | Thematisch einprägsam, aber die Handschrift bei Gewicht, Wiederholungen und Uhrzeit ist für diesen Einsatzzweck die falsche Priorität. |
-| 5 | Gummiboden | Gut zugänglich, aber am austauschbarsten. Abgerundete dunkle Karten, kräftiges Pink und farbige Hinweise erinnern stark an gewöhnliche Fitness-App-Vorlagen. |
+| Rang | Grundstil | Eigenständigkeit | Lesbarkeit im Studio | Urteil |
+|---:|---|---|---|---|
+| **1** | **1 – Wettkampfscheibe** | Hoch | Sehr gut bei Hauptwerten | Beste Kombination aus Wiedererkennbarkeit, Funktion und sportlicher Direktheit |
+| 2 | 5 – Vereinsheft | Sehr hoch | Gut | Eigenständigste helle Alternative, überzeugender Bezug zum Namen Satzbuch |
+| 3 | 2 – Trainingskarte | Hoch | Gut | Präzise, technisch, teilweise zu stark in Richtung Formular oder Entwicklertool |
+| 4 | 3 – Kreidetafel | Sehr hoch | Eingeschränkt | Charakterstark, aber Handschrift an funktional falschen Stellen |
+| 5 | 4 – Gummiboden | Niedrig bis mittel | Gut bei Hauptwerten | Austauschbarster Fitness-App-Stil der fünf |
 
 ### Warum Wettkampfscheibe gewinnt
 
-- **Schnelle Orientierung:** Der gelbe Satzabschluss hebt sich klar von der restlichen Bedienfläche ab.
-- **Markenfähigkeit:** Die Kombination aus Hantelscheiben, kantigen Flächen und schmaler Schrift kann auch außerhalb der App wiedererkennbar eingesetzt werden.
-- **Funktionale Typografie:** Große, kompakte Ziffern eignen sich grundsätzlich für Gewichte, Satznummern und Zeitangaben.
-- **Eigenständigkeit:** Das Erscheinungsbild hat einen konkreten Bezug zum Krafttraining, ohne auf beliebige Fitness-Illustrationen angewiesen zu sein.
+**[Schätzung]**
 
-**Am generischsten ist eindeutig Gummiboden.**
+1. Gelb auf nahezu Schwarz macht maßgebliche Handlungen unmittelbar auffindbar.
+2. Die kantige Gestaltung vermittelt eher Werkzeug als Wellness-Produkt.
+3. Große Ziffern passen zum wiederholten Ablesen von Gewicht, Wiederholungen und Zeit.
+4. Die Hantelgrafik ist ein brauchbarer Ausgangspunkt für eine eigene Markenidentität.
+5. Der Stil funktioniert sowohl für die konzentrierte Eingabe als auch für die rückblickende Chronik.
 
-Wettkampfscheibe ist trotzdem nicht automatisch der lesbarste Stil unter jedem Studiolicht. Die dunklen Flächen und kleinen grauen Texte können bei Spiegelungen problematisch werden. Das lässt sich anhand der Bilder nicht abschließend beurteilen.
+**Aber Schwarz und Gelb sind noch keine eigenständige Marke.** Diese Kombination ist im Kraftsport naheliegend. Eigenständigkeit entsteht hier erst durch Typografie, Informationsaufbau und wiedererkennbare Details.
 
-Die schmale Schrift würde ich auf Überschriften und große Zahlen begrenzen. Für längere Übungsnamen, Erklärungen und Übersetzungen ist die normale gut lesbare Schrift wichtiger als stilistische Konsequenz.
+Die größten Schwächen von Wettkampfscheibe sind:
+
+- Zu dunkle sekundäre Informationen.
+- Zu viele gleichzeitig gelbe Elemente.
+- Die schmale Schrift bei einigen Zahlen und längeren Wörtern.
+- Rot für positive Rekorde und zugleich für offene Technikthemen.
+
+### Welcher Stil wirkt generisch?
+
+**Eindeutig Nr. 4 – Gummiboden.**
+
+Nicht wegen Pink an sich, sondern wegen der Kombination aus:
+
+- dunklem Grau statt ausgeprägtem Hell-Dunkel-Kontrast,
+- fast durchgehend abgerundeten Containern,
+- abgerundeten Schaltflächen innerhalb abgerundeter Container,
+- farbigen Statusplaketten,
+- weitgehend gleichförmigen Flächen.
+
+Das ist der Entwurf, den ich am ehesten für eine schnell zusammengestellte Fitness-App aus einer Komponentenbibliothek halten würde.
+
+### Warum Vereinsheft ernst zu nehmen ist
+
+Nr. 5 wäre mein Gegenkandidat für einen Vergleich mit echten Nutzern. Die Serifenschrift und die rot-weiße Gestaltung transportieren die Vorstellung eines **Trainingsbuchs** stärker als Wettkampfscheibe.
+
+Ich würde sie nicht aufgrund einer pauschalen Annahme ausschließen, dass Kraftsportler dunkle Apps bevorzugen. Dafür liefern die Bilder keinen Beleg.
+
+Bei Kreidetafel ist mein Urteil dagegen eindeutig: Handschrift darf charakteristische Überschriften gestalten, aber nicht die wichtigsten Leistungswerte und den Countdown.
 
 ---
 
-## 6. Konkrete Verbesserungen je Bildschirm
+## 6. Konkrete Verbesserungen der jeweiligen Sieger
 
-Die Gewichte bezeichnen meine Priorisierung für die nächste Entwurfsrunde.
+Die folgenden Gewichtungen sind meine Priorisierung **[Schätzung]**, keine empirisch ermittelten Effekte.
 
-**Aus dem Gedächtnis:** Apples Human Interface Guidelines empfehlen für iOS grundsätzlich Trefferflächen von mindestens 44 × 44 Punkten. Das ist hier eine Gestaltungsorientierung, keine von mir aktuell überprüfte App-Store-Zulassungsregel. Für häufig verwendete Trainingsknöpfe würde ich wegen des Einsatzes im Studio noch größere Trefferflächen vorsehen.
+### Bildschirm 1 – Nr. 3: Serienband und Trainingschronik
 
-### Bildschirm 1 – Variante 3: Serienband und Monatschronik
+| Gewicht | Verbesserung | Konkrete Umsetzung |
+|---|---|---|
+| **Hoch** | Nächstes Training stärker priorisieren | „Pull A · 5 Übungen“ und „Starten“ größer beziehungsweise höher im gelben Band platzieren. Die Sieben-Wochen-Serie darf nicht wichtiger erscheinen als die nächste Handlung. |
+| **Hoch** | Wochenzählung und Erstnutzung sauber lösen | Derselbe Wochenbegriff in Chronik, Wochenziel und Serie. Ohne Trainingshistorie statt leerer Serienanzeige: „Erstes Training starten“ und „Einsteiger-Plan wählen“. |
+| **Mittel** | Chronik besser aus Armlänge lesbar machen | Metadaten heller und größer. Rekorde ohne rote Alarmfläche, beispielsweise über ein kontrastreiches Pokalsymbol und fett gesetzten Wert kennzeichnen. |
 
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | **Nächstes Training vor die Serie stellen.** „Pull A · 5 Übungen“ und „Starten“ werden zum wichtigsten Inhalt des gelben Bereichs. Die sieben Wochen sind Motivation, nicht die Hauptaufgabe. |
-| **Hoch** | Wochenziel und Serie eindeutig definieren und aus denselben Trainingsdaten berechnen. Bei noch fehlender Routine statt einer erfundenen Empfehlung „Erstes Training starten“ anbieten. |
-| **Mittel** | Zusatzinformationen der Chronik größer und heller setzen. Rekorde mit zurückhaltendem Gold oder einer einfachen typografischen Markierung statt roter Alarmplaketten darstellen. |
+### Bildschirm 2 – Nr. 3: Fokus-Übung mit Satzsteuerung
 
-### Bildschirm 2 – Variante 3: Fokusübung mit Satzsteuerung
+| Gewicht | Verbesserung | Konkrete Umsetzung |
+|---|---|---|
+| **Hoch** | Einen unnötigen Tipp pro Standardsatz vermeiden | Vorherige Werte direkt als bearbeitbaren Vorschlag einsetzen. „Letztes Mal: 80 kg × 8“ sichtbar lassen. Erst „Satz erledigt“ speichert. „Übernehmen“ entfällt, wenn dieselben Werte ohnehin schon eingesetzt sind. |
+| **Hoch** | Eingabe für nasse Hände und große Werte absichern | Plus/Minus mit großzügigen, getrennten Tippflächen; Zahl zusätzlich direkt antippbar für Tastatureingabe. Auch „102,5 kg“, dreistellige Wiederholungen und vergrößerte Schrift ohne Überlagerung ermöglichen. |
+| **Hoch** | Satzabschluss und Trainingsende unterschiedlich gewichten | „Beenden“ optisch zurücknehmen. Nach einem Satz automatische Pause, gut sichtbares „Rückgängig“ und verständliches „Pause beenden“ statt „Weiter“. Steigerungsvorschlag erst nach der relevanten Leistung deutlich hervorheben. |
 
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | **Eingabewerte stärker vergrößern und direkt antippbar machen.** Große Plus-/Minus-Flächen, direkte Zahleneingabe und Dezimalgewichte wie 82,5 kg unterstützen. Als eigener Entwurfszielwert mindestens 52 × 52 Punkte für häufige Plus-/Minus-Aktionen. |
-| **Hoch** | Den Normalfall auf einen eindeutigen Abschluss reduzieren: Vorwerte als sichtbaren Vorschlag vorausfüllen, erst mit „Satz erledigt“ speichern. Danach unmittelbar „Rückgängig“ anbieten. Die zusätzliche Übernahmeaktion darf nicht zwingend nötig sein. |
-| **Hoch** | Steigerungsempfehlung erst nach dem entscheidenden Satz anzeigen, nicht als Textblock während der Eingabe. Die frei werdende Fläche für größere Pausenzeit und verständliche Bedienung nutzen. „Weiter“ durch „Pause beenden“ ersetzen, falls genau das geschieht. |
+**[Gedächtnis]** Apples Gestaltungsempfehlungen nennen üblicherweise 44 × 44 Punkte als Mindestgröße für gut bedienbare Tippziele. Für diese spezielle Nutzung würde ich bei zentralen Plus-/Minus-Feldern eher 52–56 Punkte anstreben **[eigene Empfehlung]**. Die tatsächlichen Maße sind aus den Bildern nicht zuverlässig abzulesen.
 
-### Bildschirm 3 – Variante 3: Nächste Routine im Mittelpunkt
+### Bildschirm 3 – Nr. 3: Nächste Routine im Mittelpunkt
 
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | Eigenen Erstnutzerzustand entwerfen: „Mit einem Plan beginnen“ und „Ohne Plan starten“. Keine fingierte nächste Routine. Die Auswahl muss ohne Konto und vorgeschaltete Bezahlseite erreichbar sein. |
-| **Hoch** | Die kleinen Einsteiger-Schaltflächen durch ausreichend große Auswahlzeilen ersetzen. Statt „Ganzkörper 2×“ besser „Ganzkörper · 2 Tage pro Woche“. Begriffe wie Push/Pull kurz erklären. |
-| **Mittel** | Routinenstart und Bearbeitung sichtbar unterscheiden: Zeilentipp öffnet die Routine, eine ausreichend große separate Startfläche startet sie. Ordner optisch von einzelnen Routinen trennen. |
+| Gewicht | Verbesserung | Konkrete Umsetzung |
+|---|---|---|
+| **Hoch** | Echten Einsteigerzustand gestalten | Ohne Routine das Hauptfeld mit „Dein erstes Training“ sowie „Ganzkörper · 2 Tage pro Woche“ und „Plan ansehen“ belegen. Leeres Training weiterhin unmittelbar erreichbar halten. |
+| **Hoch** | Routine auswählen und starten unterscheidbar machen | Die Zeile öffnet die Routine zur Ansicht. Eine sichtbar getrennte Startfläche startet sie. Das kleine alleinstehende Dreieck ist für verschwitzte Hände und Einsteiger unzureichend. |
+| **Mittel** | Navigation und Übersetzbarkeit absichern | Die winzigen Einsteiger-Plan-Felder durch eine ausreichend hohe Auswahlzeile ersetzen. „Leeres Training“ und „Technik prüfen“ bei großer Schrift untereinander anordnen. |
 
-### Bildschirm 4 – Variante 2: Video mit Winkelspanne
+### Bildschirm 4 – Nr. 2: Video, Winkelspanne und Sicherheit
 
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | **Einheitliche Ergebnisdarstellung ohne Scheingenauigkeit.** „Kniewinkel unten: geschätzt 88–96°“ direkt am Bild. „92°“ entfernen. Die Spanne nur ausgeben, wenn ihre Herleitung fachlich belastbar ist; andernfalls „Nicht zuverlässig bestimmbar“. |
-| **Hoch** | Erkennbarkeit vor das Urteil stellen: „Auswertbarkeit: eingeschränkt – Knie teilweise verdeckt“. Bewegungen nach innen aus dieser Seitenansicht nicht verbindlich beurteilen. Nicht auswertbare Merkmale ausdrücklich als solche kennzeichnen. |
-| **Hoch** | Pauschalen Zielbereich und kategorische Aussagen wie „Tiefe erreicht“ entfernen, solange kein begründeter individueller Maßstab vorliegt. Stattdessen Beobachtung, Einschränkung und konkrete Möglichkeit zur besseren Aufnahme zeigen. „Neues Video aufnehmen“ als eindeutige Hauptaktion. |
+| Gewicht | Verbesserung | Konkrete Umsetzung |
+|---|---|---|
+| **Hoch** | Scheingenauigkeit entfernen | Den isolierten Wert „92°“ aus dem Video entfernen. Direkt am Bild: „Geschätzter Kniewinkel: 88–96°“ und „Aussagekraft: mittel – Knie teilweise verdeckt“. Nur methodisch begründete Spannen anzeigen; sonst keine Zahl. |
+| **Hoch** | Nur tatsächlich beobachtbare Merkmale bewerten | Bei Seitenansicht keine definitive Aussage über nach innen wandernde Knie. Stattdessen „Kniestellung von vorn nicht beurteilbar“. Nicht ausreichend sichtbare Merkmale ausdrücklich als nicht beurteilbar behandeln. |
+| **Hoch** | Messung und Trainingsbewertung trennen | „Tiefe erreicht“ und pauschales „Ziel 80–100°“ entfernen, solange der Zielbereich nicht nachvollziehbar begründet ist. Zuerst Beobachtung, danach gegebenenfalls ein vorsichtig formulierter Hinweis und eine konkrete Anleitung für eine bessere Aufnahme. |
 
-**Besonders wichtig:** Messunsicherheit ist nicht dasselbe wie Bewegungsspielraum. Eine grafische Spanne ist nicht automatisch ehrlicher als ein Einzelwert, wenn sie lediglich frei gewählt wurde. Diese Seite braucht eine nachvollziehbare fachliche Grundlage, nicht nur bessere Gestaltung.
+**Das ist die wichtigste Freigabebedingung der gesamten Bewertung.**
 
-### Bildschirm 5 – Variante 2: Wochenvolumen und Muskelbalken
+Ein seriöser Technik-Check muss regelmäßig sagen können: **„Aus dieser Aufnahme nicht zuverlässig beurteilbar.“** Ein solcher Zustand ist kein Produktversagen, sondern Bestandteil des Leistungsversprechens.
 
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | Säulen deutlich heller darstellen und Vergleichsbasis benennen, beispielsweise „gegenüber den vorherigen vier Wochen“, sofern dies tatsächlich berechnet wird. Unvollständige Wochen kennzeichnen und nicht stillschweigend mit vollständigen Wochen vergleichen. |
-| **Hoch** | „Sätze je Muskel“ mit absoluten Satzmengen ergänzen. Erklären, wie Übungen mit mehreren beteiligten Muskelgruppen gezählt werden. Keine genau wirkenden Prozentwerte ohne nachvollziehbare Zuordnung. |
-| **Mittel** | Zeitraumfilter und dargestellten Zeitraum in Übereinstimmung bringen. Bei „Alles“ entweder tatsächlich die gesamte Historie zeigen oder eine sichtbare Navigation durch ältere Zeiträume anbieten. Rekorde klar in tatsächlich gehobene und geschätzte Leistungen trennen. |
+### Bildschirm 5 – Nr. 2: Wochenvolumen, Muskelgruppen, Rekorde
 
-### Bildschirm 6 – Variante 3: Wochenziel und Zahlenregister
+| Gewicht | Verbesserung | Konkrete Umsetzung |
+|---|---|---|
+| **Hoch** | Diagramm tatsächlich lesbar machen | Vergangene Säulen deutlich aufhellen, Achsenbeschriftungen vergrößern und den aktuellen Wert direkt benennen. Angefangene Wochen sichtbar von abgeschlossenen Wochen unterscheiden. |
+| **Hoch** | Vergleichszahlen nachvollziehbar machen | Aus „+8 %“ wird beispielsweise „+8 % gegenüber den vorherigen 4 Wochen“, sofern das der tatsächlichen Berechnung entspricht. Bei „Alles“ die zeitliche Verdichtung erklären. |
+| **Mittel** | Muskelverteilung ehrlich benennen | „Sätze nach Hauptmuskelgruppe“ statt „Sätze je Muskel“, falls genau so gezählt wird. Zuordnung bei Mehrgelenkübungen erklären. Keine Verwechslung mit gemessener Muskelbelastung zulassen. |
 
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | Zahlen eindeutig beschriften: „Volumen im Dezember · 72 t“, „Körpergewicht · 82,4 kg“, „Trainings insgesamt · 142“. Das Register muss auch ohne Kenntnis der übrigen Bildschirme verständlich bleiben. |
-| **Hoch** | Rotes „2 OFFEN“ durch eine sachliche Angabe ersetzen, beispielsweise „2 Hinweise ansehen“, falls tatsächlich zwei auswertbare Hinweise vorliegen. Keine scheinbar dringliche Technikschuld erzeugen – besonders nicht in räumlicher Nähe zum Abo-Angebot. |
-| **Mittel** | Gelbes Wochenzielband gegenüber der Startseite verkleinern. Einstellungen und Datenverwaltung als gut erkennbare reguläre Zeilen ausführen. Den lokalen Datenverbleib und die tatsächlich verfügbaren Datensicherungsoptionen verständlich darstellen. |
+Zusätzlich ist die sichtbare Aussage „ganzer Zeitraum gratis“ eine Produktzusage. Sie sollte nur erscheinen, wenn diese Leistung tatsächlich dauerhaft so angeboten werden soll.
 
-### Bildschirm 7 – Variante 3: Start aus dem Verlauf
+### Bildschirm 6 – Nr. 3: Wochenziel und Zahlenregister
 
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | **Erstnutzung und Wiederkehr getrennt gestalten und messen.** Zwei vollständige Abläufe vorlegen: Installation bis zum ersten gespeicherten Satz sowie Öffnen mit vorhandener Routine bis zum nächsten gespeicherten Satz. Keine Tippzahlen behaupten, bevor beide Wege tatsächlich bedienbar sind. |
-| **Hoch** | Training fortsetzbar machen: Nach Verlassen oder erneutem Öffnen der App muss bei laufendem Training „Training fortsetzen“ die erste Aktion sein. Bereits bestätigte Sätze müssen erhalten bleiben. Beenden und Verwerfen klar voneinander trennen. |
-| **Mittel** | Die Bezahlseite nach dem ersten Training nicht als unumstößliche Produktregel festlegen. Erst die vollständige Trainingszusammenfassung zeigen. Das Plus-Angebot anschließend freiwillig und mit konkretem Zusatznutzen präsentieren; keine Unterbrechung während eines laufenden Trainings. |
+| Gewicht | Verbesserung | Konkrete Umsetzung |
+|---|---|---|
+| **Hoch** | Doppelung mit der Startseite reduzieren | Im Profil langfristige Entwicklung betonen: „142 Trainings seit März“ als Hauptwert, Wochenziel kleiner darunter. Das starke Serienband bleibt primär der Startseite vorbehalten. |
+| **Hoch** | Unnötige Alarmwirkung der Technik entfernen | „2 OFFEN“ durch „2 Hinweise ansehen“ oder einen konkreten letzten Prüfstatus ersetzen. Keine roten Warnungen für bloß noch nicht gelesene, möglicherweise unsichere Empfehlungen. |
+| **Mittel** | Zahlenregister verständlicher und bedienbarer machen | „72 t gesamt“ mit eindeutigem Zeitraum versehen. Navigierbare Zeilen als solche erkennbar machen. Einstellungen und Datenverwaltung nicht in schwer lesbarem Kleingrau verstecken. |
 
-**Gesamturteil:** Die Kombination **3–3–3–2–2–3–3 im Stil Wettkampfscheibe** würde ich in die nächste Entwurfsrunde schicken. Die eigenständige Satzsteuerung ist der stärkste Produktbaustein. Die Technikprüfung ist das größte Differenzierungsversprechen, derzeit aber zugleich das größte Vertrauensrisiko. Vor der Veröffentlichung würde ich vor allem die tatsächliche Erstnutzung, die Bedienung zwischen zwei Sätzen und die Belastbarkeit der Technikschätzungen nachweisen lassen.
+### Bildschirm 7 – Nr. 3: Verlauf, Direktstart und Fokus-Training
+
+| Gewicht | Verbesserung | Konkrete Umsetzung |
+|---|---|---|
+| **Hoch** | Erstnutzung und wiederkehrende Nutzung getrennt entwerfen | Zwei vollständige Abläufe zeigen: ohne Routine und Vorwerte sowie mit bestehendem Plan. Anschließend jeweils bis zum ersten tatsächlich gespeicherten Satz messen. |
+| **Hoch** | Speichern vor Monetarisierung absichern | Erst lokales Speichern und eindeutige Bestätigung, dann Zusammenfassung. Ein optionales Abo-Angebot darf den Zugriff auf das gerade abgeschlossene Training nicht behindern. Zeitpunkt und Häufigkeit als testbare Hypothese behandeln. |
+| **Mittel** | Technikpfad ohne zusätzlichen Hauptreiter vereinheitlichen | Sowohl über „Training → Technik prüfen“ als auch über „Übung → Technik“ denselben Aufnahme- und Ergebnisablauf öffnen. Vor der Aufnahme verständlich erklären, dass die Auswertung auf dem iPhone erfolgt, sofern technisch vollständig zutreffend. |
+
+**Abschließende Designentscheidung:** Wettkampfscheibe mit **3–3–3–2–2–3–3** weiterentwickeln. Nicht noch einmal fünf grundlegend verschiedene Oberflächen entwerfen. Die nächste Runde sollte sich auf den tatsächlichen Satzabschluss mit einer Hand, die Erstnutzung ohne vorhandene Daten, die Lesbarkeit auf kleinen iPhones und die Glaubwürdigkeit der Technik-Prüfung konzentrieren. Dort liegen jetzt die größeren Produktrisiken als in der Wahl des Grundstils.

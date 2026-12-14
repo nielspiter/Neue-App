@@ -1,68 +1,66 @@
 # Gegenlesen: frage-design-pulsbuch-1
 
-Stand: 2026-12-14 15:57 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-pulsbuch-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-1.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-2.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-3.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-4.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-5.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-6.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-1.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-2.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-3.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-4.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-5.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-2.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-4.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-5.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-6.jpg · geschätzte Kosten: 0.58 $
+Stand: 2026-12-14 16:38 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-pulsbuch-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-1.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-2.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-3.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-4.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-5.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/bildschirm-6.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-1.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-2.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-3.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-4.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/stil-5.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-2.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-4.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-5.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/grau-6.jpg · geschätzte Kosten: 0.61 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
-## 1. Bewertung je Bildschirm und Platz 1
+## 1. Bewertung je Bildschirm
 
-**Bewertungsgrundlage:**
-- **Sicher:** die sichtbaren Eigenschaften der gelieferten Entwürfe, ihre Unterschiede und die rechnerischen Ergebnisse.
-- **Aus dem Gedächtnis:** Erfahrungswissen zu iPhone-Bedienkonventionen, Barrierefreiheit und vergleichbaren Gesundheits-Apps. Kein aktueller Live-Vergleich mit SmartBP.
-- **Einschätzung:** sämtliche Einzelnoten, erwartete Bedienbarkeit, Nutzerwahrnehmung und Designwirkung. Das sind Expertenurteile, keine Ergebnisse eines Nutzertests.
+**Mein Urteil vorweg:** Die stärkste Kombination ist **2 – 2 – 4 – 2 – 2 – 2**, allerdings in **Grundstil 2 (Praxisblatt)** statt im gezeigten Grundstil 1. Pulsbuch sollte wie ein besonders gut gestaltetes persönliches Messprotokoll wirken, nicht wie ein weiteres Gesundheits-Dashboard.
 
-Ich bewerte die **abgebildeten Entwürfe**, nicht ihre denkbare spätere Verbesserung. Die Namen der Aufbauvarianten vergebe ich zur besseren Verständlichkeit selbst.
+Der größte Schwachpunkt aller Entwürfe ist nicht die Ähnlichkeit mit SmartBP, sondern die teilweise unklare Darstellung der Messwerte und ihrer Bedeutung.
 
-| Kriterium | Gewicht |
-|---|---:|
-| A – Hauptaufgabe schnell erledigt | 25 % |
-| B – Lesbarkeit | 20 % |
-| C – Ehrlichkeit und Vertrauen | 15 % |
-| D – Vertrauter Ablauf | 10 % |
-| E – Eigenständigkeit | 20 % |
-| F – Technische Robustheit | 10 % |
+**Kennzeichnung der Aussagequalität für die gesamte Bewertung:**
 
-Gewichtete Summe = 0,25 A + 0,20 B + 0,15 C + 0,10 D + 0,20 E + 0,10 F. Maximal 5,00 Punkte.
+- **Sicher [S]:** unmittelbar auf den eingereichten Bildern erkennbar oder rechnerisch überprüfbar.
+- **Gedächtnis [G]:** Erfahrungswissen über iOS, Barrierefreiheit und bekannte App-Gestaltung, nicht aktuell extern überprüft.
+- **Einschätzung [E]:** meine gestalterische und produktstrategische Bewertung, einschließlich sämtlicher Punktzahlen und vermuteter Nutzerreaktionen. Kein Nutzertest.
+
+Vergleichsmaßstab ist jeweils der **abgebildete** Marktführer, nicht eine unabhängig überprüfte aktuelle SmartBP-Version. Die Varianten bewerte ich im gezeigten Zustand, nicht nach ihren möglichen Verbesserungen.
+
+**Gewichtung:** A Geschwindigkeit 25 %, B Lesbarkeit 20 %, C Vertrauen 15 %, D Vertrautheit 10 %, E Eigenständigkeit 20 %, F Robustheit 10 %. Maximum 5,00 Punkte. Die Variantennamen sind meine Kurzbezeichnungen.
 
 ### Bildschirm 1 – Heute
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | **2 – Messsäule und Tagesplan** | **5** | **4** | **4** | **4** | **5** | **3** | **4,35** |
-| 3 – Wochenüberblick | 3 | 3 | 3 | 3 | 4 | 3 | 3,20 |
-| 4 – Messprotokoll | 4 | 4 | 4 | 5 | 4 | 3 | 4,00 |
-| 5 – Ausformulierter Wochenbericht | 4 | 3 | 3 | 3 | 4 | 2 | 3,35 |
+| 3 – Wochenübersicht | 3 | 3 | 3 | 3 | 4 | 3 | 3,20 |
+| 4 – Tabellarisches Protokoll | 4 | 4 | 4 | 5 | 4 | 3 | 4,00 |
+| 5 – Redaktionelle Zusammenfassung | 4 | 4 | 3 | 3 | 4 | 3 | 3,65 |
 
 **Platz 1: Variante 2 – Messsäule und Tagesplan.**
 
-Die beste Antwort auf die drei tatsächlichen Fragen beim Öffnen: Was habe ich zuletzt gemessen? Habe ich heute schon eingetragen? Was steht noch an?
+Die einzige Variante, die drei tägliche Nutzerfragen unmittelbar beantwortet:
 
-Die Messsäule ist ein wiedererkennbares Gestaltungselement, die großen Ziffern erfüllen einen echten Zweck.
+1. Was habe ich zuletzt gemessen?
+2. Habe ich heute schon eingetragen?
+3. Was muss ich als Nächstes tun?
 
-- **3:** Zeigt eine Auswertung, obwohl der Nutzer wahrscheinlich gerade eintragen möchte. Die Grafik ist ohne beschriftete Skala schlecht verständlich.
-- **4:** Sehr guter, vertrauter Papierprotokoll-Ansatz. Aber als Startseite zu viel Vergangenheit und zu wenig Unterstützung für die unmittelbar nächste Handlung.
-- **5:** Verwechselt eine redaktionelle Zusammenfassung mit einer täglichen Arbeitsoberfläche. Der dominante Satz über den Zielbereich verleiht der App unnötig medizinische Autorität. Schwierige Lokalisierung.
+Die große Messwertdarstellung und die beiden Tagesabschnitte geben der App eine eigene Identität. Die Säule ist wiedererkennbar, aber funktional noch nicht überzeugend genug.
 
-**Kritik am Sieger:** Zwei unmittelbar übereinanderliegende Eintragen-Knöpfe sind kein Komfortgewinn, sondern eine ungeklärte Navigationsentscheidung.
+**Variante 4 ist der ernsthafte Herausforderer.** Sie erinnert an ein vertrautes Blutdruckheft, würde aber den separaten Verlauf weitgehend verdoppeln.
+
+Variante 3 macht aus einer täglichen Arbeitshilfe eine Statistik-App. Variante 5 priorisiert eine interpretierende Aussage über die eigentliche Aufgabe. Außerdem ist „Im eigenen Zielbereich“ als dominierende Überschrift potenziell missverständlich, wenn einzelne Messungen außerhalb liegen.
 
 ### Bildschirm 2 – Wert eintragen
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **2 – Direkte Zahleneingabe** | **4** | **4** | **3** | **5** | **4** | **3** | **3,85** |
-| 3 – Schrittweise Messsäule | 2 | 4 | 3 | 3 | 5 | 4 | 3,45 |
-| 4 – Drei Schieberegler | 2 | 3 | 2 | 2 | 4 | 2 | 2,60 |
-| 5 – Liniertes Formular | 3 | 1 | 2 | 4 | 4 | 2 | 2,65 |
+| **2 – Direkteingabe mit Zahlenfeld** | **4** | **4** | **4** | **5** | **4** | **3** | **4,00** |
+| 3 – Schrittweise Messsäule | 2 | 5 | 3 | 3 | 5 | 4 | 3,65 |
+| 4 – Drei Schieberegler | 2 | 4 | 2 | 2 | 4 | 3 | 2,90 |
+| 5 – Liniertes Notizblatt | 3 | 1 | 3 | 4 | 4 | 2 | 2,80 |
 
-**Platz 1: Variante 2 – Direkte Zahleneingabe.**
+**Platz 1: Variante 2 – Direkteingabe mit Zahlenfeld.**
 
-Die Werte stehen bereits auf dem Messgerät. Die Aufgabe besteht im Abschreiben, nicht im Einstellen. Deshalb gewinnt der Ziffernblock.
+Hier sollte Eigenständigkeit ausdrücklich nicht Vorrang vor Präzision haben. Der Nutzer liest drei Zahlen von seinem Messgerät ab und überträgt sie. Ein großes Zahlenfeld entspricht dieser Aufgabe wesentlich besser als Schieben oder Drehen.
 
-- **3:** Visuell stark, funktional schwach. Drei Schritte für eine zweimal täglich wiederholte Aufgabe. Außerdem ist nicht erkennbar, wie man den Wert überhaupt verändert.
-- **4:** Klare Ablehnung. Exakte medizinische Messwerte über Schieberegler einzustellen ist eine vermeidbare Fehlerquelle.
-- **5:** Die eng gesetzten Linien laufen durch die Beschriftungen und Zahlen. Das ist kein überzeugender Papierbezug, sondern eine erhebliche Lesbarkeitsstörung.
+Keine 5 bei A, weil der Wechsel zwischen den Eingabefeldern und die Korrektur unvollständiger Eingaben nicht ausreichend ersichtlich sind. Der dargestellte Puls „6“ bei gleichzeitig prominentem Speichern-Knopf ist ein konkreter Warnhinweis.
 
-**Kritik am Sieger:** Der teilweise eingetragene Puls „6“ bei gleichzeitig prominent angebotenem Speichern ist ein ernstes Warnsignal für die Eingabelogik. Ob die App tatsächlich validiert, ist im Bild nicht feststellbar.
+- **Variante 3:** Sehr große Zahlen, aber unnötige Schritte für eine täglich wiederholte Tätigkeit. Wie der Wert exakt geändert wird, bleibt unklar.
+- **Variante 4:** Schieberegler sind für präzise medizinische Protokolldaten die falsche Eingabemechanik. Verwechslungs- und Fehlbedienungsrisiko.
+- **Variante 5:** Die eng gesetzte Lineatur läuft durch die Beschriftungen. Das ist keine brauchbare Papiermetapher, sondern eine Lesebarriere.
 
 ### Bildschirm 3 – Menüleiste
 
@@ -70,349 +68,385 @@ Bewertet wird ausschließlich die Navigation, nicht der Platzhalterinhalt.
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2 – Fünf Positionen mit Eintragen | 4 | 3 | 4 | 5 | 3 | 2 | 3,50 |
-| 3 – Fünf Positionen mit Plus | 4 | 3 | 4 | 5 | 2 | 4 | 3,50 |
-| **4 – Drei Bereiche und Hauptaktion** | **5** | **4** | **4** | **4** | **4** | **4** | **4,25** |
+| 2 – Vier Ziele und beschrifteter Mittelknopf | 4 | 3 | 4 | 5 | 3 | 2 | 3,50 |
+| 3 – Vier Ziele und runder Plusknopf | 4 | 3 | 4 | 5 | 2 | 4 | 3,50 |
+| **4 – Drei Hauptziele und separate Eingabe** | **5** | **4** | **4** | **4** | **4** | **4** | **4,25** |
 | 5 – Seitliches Register | 2 | 1 | 3 | 1 | 5 | 1 | 2,35 |
 
-**Platz 1: Variante 4 – Drei Bereiche und Hauptaktion.**
+**Platz 1: Variante 4 – Drei Hauptziele und separate Eingabe.**
 
-Das ist die wichtigste strukturelle Entscheidung der gesamten Runde. Drei gut verständliche Bereiche sind für dieses Produkt ausreichend. Eintragen ist eine Handlung, kein weiterer Inhaltsbereich.
+Das ist die wichtigste Abweichung von der in den übrigen Entwürfen verwendeten Navigation.
 
-- **2:** Verständlicher als das nackte Plus, aber bereits auf dem gezeigten Gerät eng. Der übersetzte mittlere Knopf wird zum Platzproblem.
-- **3:** Vertraut und technisch einfacher, jedoch generisch und den übrigen Marktführer-Nachzeichnungen zu ähnlich.
-- **5:** Eigenständig, aber auf Kosten der Bedienbarkeit. Gedrehte Schrift ist für diese Zielgruppe eine vollkommen unnötige Hürde.
+**Heute – Verlauf – Bericht** bilden die tatsächlichen Hauptbereiche. „Wert eintragen“ ist eine Handlung, kein eigener dauerhafter Navigationsbereich. Einstellungen werden wesentlich seltener benötigt.
 
-**Kritik am Sieger:** Das winzige „Ich“ oben rechts ist kein akzeptabler Zugang zu wichtigen Einstellungen. Insbesondere Erinnerungen und Zielbereich dürfen nicht faktisch versteckt werden.
+Die gegenwärtige Kombination aus großem gelbem „Wert eintragen“ und unmittelbar darunterliegendem violettem „+ Eintragen“ ist redundant. [S] Sie lässt die App unfertig wirken.
+
+- Variante 2 ist verständlich, aber für acht Sprachen zu eng.
+- Variante 3 ist platzsparend, dafür ein ausgesprochen verbreitetes App-Muster und der Marktführer-Nachzeichnung auf den übrigen Bildern zu ähnlich.
+- Variante 5 ist eigenständig auf Kosten der Bedienbarkeit. **Nicht weiterverfolgen.**
+
+Der kleine „Ich“-Link oben rechts in Variante 4 ist allerdings noch keine akzeptable Lösung.
 
 ### Bildschirm 4 – Verlauf
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **2 – Morgen-/Abend-Protokoll** | **4** | **4** | **2** | **5** | **4** | **3** | **3,70** |
-| 3 – Horizontale Messbereiche | 3 | 3 | 2 | 2 | 4 | 3 | 2,95 |
-| 4 – Messkalender | 2 | 2 | 2 | 4 | 4 | 2 | 2,60 |
-| 5 – Chronologisches Tagebuch | 4 | 3 | 4 | 5 | 2 | 4 | 3,50 |
+| **2 – Morgen-Abend-Tabelle** | **4** | **4** | **3** | **5** | **4** | **3** | **3,85** |
+| 3 – Horizontale Messbalken | 3 | 3 | 3 | 3 | 4 | 3 | 3,20 |
+| 4 – Messkalender | 2 | 2 | 3 | 4 | 3 | 2 | 2,55 |
+| 5 – Chronologische Einzelliste | 4 | 3 | 4 | 5 | 2 | 4 | 3,50 |
 
-**Platz 1: Variante 2 – Morgen-/Abend-Protokoll.**
+**Platz 1: Variante 2 – Morgen-Abend-Tabelle.**
 
-Die natürliche Struktur des Messalltags wird unmittelbar sichtbar. Morgens und abends nebeneinander ist hier wesentlich sinnvoller als eine endlose Folge einzelner Einträge.
+Das ist die fachlich passendste Informationsarchitektur der gesamten Entwurfsserie. Sie bildet das Messverhalten der Zielgruppe ab und ermöglicht den direkten Vergleich innerhalb eines Tages.
 
-- **3:** Die Bedeutung der Balken erschließt sich nicht zuverlässig. Für das Nachschlagen einzelner Messungen bringen sie wenig.
-- **4:** Zeigt, dass gemessen wurde, aber nicht unmittelbar, was gemessen wurde. Als ergänzende Kalenderansicht denkbar, nicht als Hauptverlauf.
-- **5:** Solide und vertraut. Allerdings zu nahe am üblichen Aufbau eines Blutdruck-Tagebuchs und am Marktführer. Die Uhrzeit bekommt zudem mehr visuelles Gewicht als der Messwert.
+Die gelben Unterstreichungen sind jedoch ohne Legende nicht verständlich. Sie wirken wie eine Bewertung einzelner Werte und kosten Vertrauen.
 
-**Warum nur C = 2 beim Sieger?** Zwei konkret überprüfbare Probleme:
+Außerdem ist die Tabelle noch nicht vollständig durchdacht: Wie werden mehrere Messungen am selben Morgen dargestellt? Wo sind Puls, genaue Uhrzeit und Stichworte? Eine Tabellenzelle darf keine Messungen unsichtbar machen.
 
-1. Die 13 sichtbaren Messungen ergeben bei einfacher Mittelung **128/82**, nicht die angegebenen 129/82. Eine andere Berechnung ist nicht ausgewiesen.
-2. Die orangefarbenen Unterstreichungen wirken wie medizinische Warnmarkierungen, ohne dass ihre Bedeutung erklärt wird.
-
-Außerdem ist die Datumszuordnung inkonsistent: Der 14. Dezember 2026 ist ein Montag, in der Tabelle steht „So 14.12.“. Bei einer Gesundheits-App beschädigen solche Fehler das Vertrauen besonders stark.
+Variante 5 wäre als Detailansicht oder alternative Listenansicht brauchbar, ist als Hauptentwurf aber zu generisch. Variante 4 beantwortet die Frage, **ob** gemessen wurde, nicht **was** gemessen wurde.
 
 ### Bildschirm 5 – Bericht und Diagramm
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **2 – Messbereichsdiagramm und Praxis-PDF** | **4** | **3** | **3** | **4** | **5** | **3** | **3,75** |
-| 3 – Dokumentvorschau | 3 | 3 | 2 | 4 | 4 | 3 | 3,15 |
-| 4 – Farbmuster | 1 | 2 | 1 | 2 | 4 | 3 | 2,10 |
-| 5 – Monatsvergleich | 3 | 4 | 3 | 3 | 3 | 4 | 3,30 |
+| **2 – Messbereichsdiagramm mit Praxisexport** | **4** | **3** | **3** | **4** | **5** | **3** | **3,75** |
+| 3 – Dokumentvorschau | 3 | 3 | 3 | 5 | 4 | 3 | 3,40 |
+| 4 – Farbmuster | 1 | 2 | 1 | 2 | 3 | 3 | 1,90 |
+| 5 – Monatsvergleich | 3 | 4 | 3 | 4 | 3 | 4 | 3,40 |
 
-**Platz 1: Variante 2 – Messbereichsdiagramm und Praxis-PDF.**
+**Platz 1: Variante 2 – Messbereichsdiagramm mit Praxisexport.**
 
-Als einzige Variante verbindet sie eine eigenständige Verlaufsdarstellung, die Auswahl des Berichtszeitraums, getrennte Mittelwerte und einen ausdrücklich für die Praxis bestimmten Export.
+Das ist ein Sieg mangels besserer vollständiger Alternative. **Keine der vier Varianten ist in der vorliegenden Form bereit für die Umsetzung.**
 
-- **3:** Eine Dokumentvorschau ist grundsätzlich wertvoll. Hier fehlen aber erkennbare Zeitraumauswahl, Abendmessungen und Diagramm. „Senden“ ist für sensible Gesundheitsdaten zu unspezifisch.
-- **4:** Ausschluss aus medizinischer Sicht. „Morgens öfter hoch“ und orangefarbene Felder wirken wie eine gesundheitliche Bewertung durch die App. Außerdem fehlt der eigentliche Berichtexport.
-- **5:** Keine schlechte Zusatzfunktion, aber kein vollwertiger Bericht. „5 zu 4 niedriger“ ist sprachlich unbeholfen und kann als implizites Erfolgsurteil verstanden werden.
+Variante 2 verbindet Zeitraum, Diagramm, Kennzahlen und einen sichtbaren PDF-Export. Das ist die richtige Grundstruktur.
 
-**Kritik am Sieger:** Die Grafik ist derzeit eher ein Designzeichen als eine verlässlich lesbare Datendarstellung. Die Skala hat keine Zahlen, die Balken haben keine Legende, die Bedeutung des grauen Bandes ist fachlich missverständlich.
+Aber das Diagramm hat erhebliche Verständlichkeitsprobleme:
+
+- Die vertikale Skala trägt keine Zahlen.
+- Gefüllte und ungefüllte Balken werden nicht erklärt.
+- Die Bedeutung der Balkenenden ist nicht unmittelbar ersichtlich.
+- Das einzelne graue Zielband bildet zwei unterschiedliche Blutdruck-Zielwerte nicht nachvollziehbar ab.
+
+Variante 3 eignet sich als **zweiter Schritt nach „PDF ansehen“**, nicht als vollständiger Berichtsbildschirm. „Senden“ ohne ersichtlichen Empfänger ist für sensible Gesundheitsdaten eine schlechte Beschriftung.
+
+Variante 4 würde ich vollständig streichen. Die farbliche Klassifizierung und „Morgens öfter hoch“ verschieben die App in Richtung medizinischer Bewertung.
+
+Variante 5 ist eine mögliche spätere Zusatzfunktion, kein Ersatz für einen Praxisbericht.
 
 ### Bildschirm 6 – Ich
 
 | Variante | A | B | C | D | E | F | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **2 – Persönliches Messblatt und Einstellungen** | **4** | **4** | **4** | **5** | **4** | **4** | **4,10** |
-| 3 – Einstellungen als Fragen | 3 | 4 | 3 | 3 | 5 | 3 | 3,60 |
-| 4 – Vier Kacheln | 3 | 3 | 3 | 3 | 1 | 2 | 2,50 |
-| 5 – Gruppierte Einstellungsliste | 4 | 4 | 4 | 5 | 2 | 5 | 3,80 |
+| **2 – Persönliches Messprofil** | **4** | **4** | **4** | **5** | **4** | **4** | **4,10** |
+| 3 – Profil in Frageform | 3 | 4 | 3 | 3 | 5 | 3 | 3,60 |
+| 4 – Vier Einstellungskacheln | 3 | 3 | 3 | 3 | 1 | 3 | 2,60 |
+| 5 – Klassische Einstellungsliste | 4 | 4 | 4 | 5 | 2 | 5 | 3,80 |
 
-**Platz 1: Variante 2 – Persönliches Messblatt und Einstellungen.**
+**Platz 1: Variante 2 – Persönliches Messprofil.**
 
-Oben stehen die für das Messen relevanten persönlichen Einstellungen mit ihren aktuellen Werten. Darunter folgen die allgemeinen Funktionen. Diese Hierarchie ist sinnvoll.
+Der Nutzer sieht seine relevanten Einstellungen, ohne jede Zeile einzeln öffnen zu müssen. Das ist ein echter funktionaler Vorteil gegenüber einer gewöhnlichen Einstellungsliste.
 
-Positiv: **„Abo verwalten oder kündigen“** ist verständlich, sichtbar und vertrauenswürdig. Das würde ich ausdrücklich beibehalten.
+„Abo verwalten oder kündigen“ ist erfreulich transparent. Kein vorgeschalteter Verkaufsbanner und keine künstliche Dominanz des Abonnements.
 
-- **3:** Die Fragen geben der Seite eine eigene Sprache. Allerdings versteckt „Weiteres“ zentrale Funktionen. „Wer liest mit?“ erzeugt erst einmal einen Datenschutzverdacht.
-- **4:** Exakt das verbotene 2×2-Kachelmuster. „Jahr“ als Hauptinformation einer Abo-Einstellung ist zusätzlich wenig hilfreich.
-- **5:** Technisch die robusteste Variante, aber eine austauschbare iPhone-Einstellungsliste. Aktuelle Ziel- und Erinnerungswerte fehlen.
+Die Überschrift „Vom Arzt“ geht allerdings zu weit: Die App weiß nicht, ob die eingetragenen Angaben tatsächlich vom Arzt stammen.
 
-**Kritik am Sieger:** „Vom Arzt“ beansprucht eine Herkunft, die die App bei manueller Eingabe nicht überprüfen kann. Außerdem ist nicht eindeutig erkennbar, dass der obere Block bearbeitbar ist.
+Variante 3 ist sprachlich eigenständig, versteckt aber wichtige Funktionen unter „Weiteres“. Auch „Wer liest mit?“ kann unnötig Misstrauen erzeugen.
+
+Variante 4 ist unabhängig von ihrer Punktzahl durch die ausdrücklich verbotene 2×2-Kachelgestaltung gesperrt.
+
+Variante 5 ist eine solide Rückfalllösung, wirkt aber wie eine gewöhnliche iOS-Einstellungsseite.
 
 ### Gesamtauswahl
 
-| Bildschirm | Platz 1 | Punkte |
+| Bildschirm | Platz 1 | Summe |
 |---|---|---:|
 | 1 – Heute | **2 – Messsäule und Tagesplan** | 4,35 |
-| 2 – Eintragen | **2 – Direkte Zahleneingabe** | 3,85 |
-| 3 – Menüleiste | **4 – Drei Bereiche und Hauptaktion** | 4,25 |
-| 4 – Verlauf | **2 – Morgen-/Abend-Protokoll** | 3,70 |
-| 5 – Bericht | **2 – Messbereichsdiagramm und Praxis-PDF** | 3,75 |
-| 6 – Ich | **2 – Persönliches Messblatt und Einstellungen** | 4,10 |
-| | **Mittelwert** | **4,00** |
+| 2 – Eintragen | **2 – Direkteingabe mit Zahlenfeld** | 4,00 |
+| 3 – Menüleiste | **4 – Drei Hauptziele und separate Eingabe** | 4,25 |
+| 4 – Verlauf | **2 – Morgen-Abend-Tabelle** | 3,85 |
+| 5 – Bericht | **2 – Messbereichsdiagramm mit Praxisexport** | 3,75 |
+| 6 – Ich | **2 – Persönliches Messprofil** | 4,10 |
 
-Der Mittelwert ist ein einfacher Durchschnitt der sechs gewichteten Bildschirmbewertungen. Er ist keine zusätzliche Bewertung des Zusammenspiels.
-
-**Auswahl: 2 – 2 – 4 – 2 – 2 – 2.**
-
-Die schwächsten Sieger sind ausgerechnet Verlauf und Bericht. Dort besteht der größte Überarbeitungsbedarf hinsichtlich Datenverständlichkeit und Vertrauen.
+**Ungewichteter Mittelwert der sechs Bildschirmbewertungen: 4,05 von 5.** [S]
 
 ---
 
 ## 2. Prüfung der Sperrregeln 1–3
 
-### Vorbemerkung zur Vergleichsgrundlage
-
-**Sicher sichtbar:** Die Marktführer-Nachzeichnungen sind untereinander nicht konsistent.
-
-In Bildschirm 3 besitzt M eine Navigation mit „Übersicht – Verlauf – Diagramme – Berichte – Mehr“. In den übrigen Vergleichsbildern besitzt M dagegen praktisch dieselbe Navigationsstruktur wie Pulsbuch mit mittlerem Plus.
-
-Ich verwende deshalb für jeden Aufbauvergleich die tatsächlich danebenstehende Marktführer-Variante. Für die endgültige Gesamtauswahl gilt die Navigation aus Bildschirm 3, Variante 4.
-
 ### Sperrregel 1 – Mindestens vier von sechs sichtbaren Unterschieden
 
-Die Regel ist ihrem Wortlaut nach eine Gesamtprüfung der Designsprache, da beispielsweise die Startanordnung auf einer Eingabeseite nicht sinnvoll isoliert bewertet werden kann.
+Diese Regel bewerte ich auf Ebene der gesamten App, weil insbesondere die Startanordnung auf einem einzelnen Einstellungs- oder Eingabebildschirm nicht bewertet werden kann.
 
-Ich prüfe zunächst streng im gezeigten Grundstil 1, nicht bereits mit meinem späteren Stilsieger.
+Ich prüfe zunächst streng den **abgebildeten Grundstil 1**, nicht erst den später empfohlenen Grundstil 2.
 
 | Sichtbarer Punkt | Urteil | Begründung |
 |---|---|---|
-| Farbwelt | Gleich | Dominantes Violett, Orange und hellgrauer Hintergrund sind zu nahe beieinander. Eine andere Farbverteilung allein reicht mir nicht. |
-| Schrift | Anders | Schmale, charakteristische Versalüberschriften und markante Messziffern statt konventioneller App-Typografie. |
-| Formen | Anders | Kantige Flächen, Linien, Messskalen statt weicher Karten und Schatten. |
-| Symbole | Gleich | Zu wenig eigenständiges Symbolsystem erkennbar. Symbole einfach wegzulassen werte ich konservativ nicht als vollständigen Unterschied. |
-| Startanordnung | Anders | Einzelmessung mit Messsäule und Tagesplan statt Kartenübersicht mit Verlaufsdiagramm. |
-| Wortwahl | Anders | „Heute“, „Wert eintragen“, „eigener Zielbereich“, „Blatt für die Praxis“, „Ich“ statt der gezeigten Konkurrenzbegriffe. |
+| Farbwelt | **Gleich** | Violett als zentrale Markenfarbe, warmer gelb-oranger Akzent und heller grauer Hintergrund bleiben zu nah am Vergleich. |
+| Schrift | **Anders** | Schmale Überschriften in Versalien und markante, tabellarisch wirkende Ziffern statt klassischer App-Typografie. |
+| Formen | **Anders** | Flache Flächen, dünne Linien, eckige Rahmen statt abgerundeter weißer Karten mit Schatten. |
+| Symbole | **Gleich gewertet** | Zu wenig durchgängige eigene Symbolsprache. Das Weglassen von Symbolen allein rechne ich nicht großzügig als eigenständiges System an. |
+| Startanordnung | **Anders** | Einzelmessung mit Säule und Tagesplan statt Zusammenfassung mit Verlaufskurve und Liste. |
+| Wortwahl | **Anders** | „Heute“, „Wert eintragen“, „eigener Zielbereich“, „Blatt für die Praxis“ statt stärker technischer oder bewertender Begriffe. |
 
-**Ergebnis: 4/6 – bestanden, aber ohne Sicherheitsabstand.**
+**Ergebnis: 4/6 – knapp bestanden.**
 
-Mit Grundstil 2 käme die Farbwelt als fünfter belastbarer Unterschied hinzu.
+Mit Grundstil 2 wären es nach derselben Bewertung **5/6**. Der zusätzliche Abstand bei der Farbwelt ist ein wesentlicher Grund für meine spätere Stilempfehlung.
 
-### Sperrregel 2 – Aufbauvergleich je Bildschirm
+### Sperrregel 2 – Mindestens drei von sechs Aufbau-Unterschieden je Bildschirm
 
 Legende:
 
-- **a:** Hauptelement
-- **b:** Anordnung
-- **c:** Diagrammart
-- **d:** Lage/Form der Hauptknöpfe
-- **e:** Gruppierung/Menge
-- **f:** Aufteilung der Bildschirme
+- **a** Hauptelement
+- **b** Anordnung
+- **c** Diagrammart
+- **d** Lage/Form der Hauptknöpfe
+- **e** Gruppierung/Menge
+- **f** Aufteilung der Bildschirme
 
-Bei beidseitig fehlendem Diagramm zähle ich „gleich“. Nicht erkennbare zusätzliche Unterseiten rechne ich nicht als Unterschied an.
+**A = anders, G = gleich beziehungsweise kein belegbarer Unterschied.** Wenn beide Varianten kein Diagramm haben, zählt das nicht als Unterschied. Ich rechne auch keine unsichtbaren Folgebildschirme hinzu.
 
-| Bildschirm / Sieger | a | b | c | d | e | f | Anders |
-|---|---|---|---|---|---|---|---:|
-| 1 – Heute, V2 | Anders | Anders | Anders | Anders | Anders | Gleich | **5/6** |
-| 2 – Eintragen, V2 | Anders | Anders | Gleich | Anders | Anders | Gleich | **4/6** |
-| 3 – Menüleiste, V4 | Gleich | Anders | Gleich | Anders | Anders | Anders | **4/6** |
-| 4 – Verlauf, V2 | Anders | Anders | Gleich | Anders | Anders | Gleich | **4/6** |
-| 5 – Bericht, V2 | Gleich | Gleich | Anders | Anders | Anders | Gleich | **3/6** |
-| 6 – Ich, V2 | Anders | Gleich | Gleich | Anders | Anders | Gleich | **3/6** |
+| Bildschirm / Sieger | a | b | c | d | e | f | Anders | Sperre 1 | Sperre 2 | Sperre 3 |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|---:|---|---|---|
+| 1 / V2 – Heute | A | A | A | A | A | G | **5/6** | Ja | Ja | Ja, A=5 |
+| 2 / V2 – Eintragen | A | A | G | A | A | G | **4/6** | Ja | Ja | Ja, A=4 |
+| 3 / V4 – Menüleiste | A | A | G | A | A | A | **5/6** | Ja | Ja | Ja, A=5 |
+| 4 / V2 – Verlauf | A | A | G | A | A | G | **4/6** | Ja | Ja | Ja, A=4 |
+| 5 / V2 – Bericht | G | G | A | A | A | G | **3/6** | Ja | Ja | Ja, A=4 |
+| 6 / V2 – Ich | A | A | G | A | A | G | **4/6** | Ja | Ja | Ja, A=4 |
 
-#### Begründung der Aufbauentscheidungen
+### Begründung der einzelnen Aufbauvergleiche
 
-| Bildschirm | Wesentliche Unterschiede und verbleibende Gemeinsamkeiten |
-|---|---|
-| **1 – Heute** | Messsäule statt Kartenübersicht; vertikale Einzelmessung statt horizontaler Wertepaar-Darstellung; keine Verlaufslinien; Hauptaktion unten statt oben; Tagesplan statt Liste letzter Werte. Beide bleiben ein einzelner Startbildschirm. |
-| **2 – Eintragen** | Zahlentastatur statt Drehwalzen; Messwerte und Stichworte anders angeordnet; Speichern unten statt oben rechts; andere Gruppierung der Eingaben. Beide sind einseitige Formulare ohne Diagramm. |
-| **3 – Menüleiste** | Beide besitzen eine untere Navigation. Pulsbuch trennt jedoch Aktion und Navigation, reduziert auf drei untere Bereiche, verlegt „Ich“ nach oben und fasst Diagramm und Bericht zusammen. |
-| **4 – Verlauf** | Tagesmatrix statt Einzelmessungsliste; nebeneinanderliegende Tageszeiten; Filterknöpfe und zusammengefasste Auswahl; andere Informationsmenge je Zeile. Beide bleiben tabellarische Verlaufsseiten ohne eigentliches Diagramm. |
-| **5 – Bericht** | Beide zeigen weiterhin Zeitraumwahl, großes Diagramm und Kennzahlen darunter. Unterschiede sind Messbereichsbalken statt Linien, eigener PDF-Hauptknopf und getrennte Morgen-/Abend-Kennzahlen statt Mittel-/Extremwertliste. |
-| **6 – Ich** | Persönliches Messblatt statt Premium-Banner als oberes Hauptelement; keine hervorgehobene Kaufaktion, stattdessen gewöhnliche Abo-Verwaltungszeile; fachliche Gruppierung statt allgemeiner Funktionsliste. Vertikales Einstellungsprinzip bleibt gleich. |
+| Bildschirm | Konkrete Unterschiede gegenüber M | Verbleibende Gemeinsamkeiten |
+|---|---|---|
+| **1 – Heute** | a: Messsäule statt Karten-Dashboard. b: Tagesaufgabe statt rückblickender Zusammenfassung. c: Messintervall statt Linienverlauf. d: Eingabe unten statt oben. e: Tagesstatus statt Liste neuester Messungen. | f: Weiterhin eine zentrale Übersichtsseite. |
+| **2 – Eintragen** | a: Zahlenfeld statt Rollenwähler. b: Werte oben, Bedienung darunter. d: Speichern unten statt rechts oben. e: Stichworte und Zahlenfeld statt separater Datums-, Rollen- und Notizblöcke. | c: Kein eigentliches Diagramm. f: Beide erfassen die Werte auf einer Seite. |
+| **3 – Menüleiste** | a: Drei Textziele statt fünf Symbolzielen. b: Profil oben, Hauptnavigation unten. d: Separater großer Eingabeknopf. e: Weniger gleichrangige Ziele. f: Diagramm und Bericht zusammengeführt, Profil ausgelagert. | c: Keine relevante Diagrammart. |
+| **4 – Verlauf** | a: Tagesmatrix statt Einzelliste. b: Morgen und Abend nebeneinander statt je Messung eine Zeile. d: Zeitraum- und Stichwortfilter oben. e: Auswahlmittel und Gruppierung nach Tagen. | c: Kein separates Diagramm. f: Weiterhin ein Verlaufsbildschirm. |
+| **5 – Bericht** | c: Vertikale Messintervalle statt zweier Linien. d: Großer beschrifteter PDF-Knopf unten statt kleinem Symbol oben. e: Morgen-/Abendmittel und Puls statt Mittel-, Höchst- und Tiefstwert. | a: Diagramm bleibt Hauptelement. b: Zeitraum, Diagramm und Kennzahlen weiterhin übereinander. f: Vergleich der sichtbaren Diagrammseiten bleibt einseitig. |
+| **6 – Ich** | a: Konkretes Messprofil statt Verkaufsbanner mit Menü. b: Werteblock über einer Funktionsliste. d: Abo-Verwaltung als untergeordnete Zeile statt prominentem Kaufknopf. e: Fachlich gruppierte Einstellungen mit aktuellen Werten. | c: Kein Diagramm. f: Zentrale Einstellungsseite bleibt erhalten. |
 
-**Engste Fälle: Bericht und Ich.** Beide bestehen gerade so. Insbesondere beim Bericht würde ich keinen der drei Unterschiede leichtfertig aufgeben.
+**Kritischer Kandidat ist Bildschirm 5.** Er besteht genau mit drei Unterschieden. Wenn das Messbereichsdiagramm später aus Bequemlichkeit durch dieselben zwei gewöhnlichen Verlaufslinien ersetzt wird, muss der Aufbau erneut geprüft werden.
 
-### Sperrregel 3 – Hauptaufgabe mindestens 4 Punkte
+**Wichtiger Befund zur Vergleichsgrundlage [S]:** Die Marktführer-Nachzeichnung ist nicht durchgehend konsistent. Auf Bildschirm 3 hat sie fünf Symbolziele einschließlich „Diagramme“, „Berichte“ und „Mehr“. Auf den anderen Bildern erscheint dagegen die Leiste mit „Heute“, „Verlauf“, mittigem Plus, „Bericht“ und „Ich“. Die Navigationsvergleiche sind deshalb weniger belastbar als die Inhaltsvergleiche. Meine Tabelle verwendet jeweils den unmittelbar daneben abgebildeten Vergleich.
 
-| Bildschirm | Regel 1: visuell | Regel 2: Aufbau | Regel 3: A | Ergebnis |
-|---|---|---|---:|---|
-| 1 – Heute | Ja, 4/6 | Ja, 5/6 | 5 | **Bestanden** |
-| 2 – Eintragen | Ja, 4/6 | Ja, 4/6 | 4 | **Bestanden** |
-| 3 – Menüleiste | Ja, 4/6 | Ja, 4/6 | 5 | **Bestanden** |
-| 4 – Verlauf | Ja, 4/6 | Ja, 4/6 | 4 | **Bestanden** |
-| 5 – Bericht | Ja, 4/6 | Ja, 3/6 | 4 | **Bestanden** |
-| 6 – Ich | Ja, 4/6 | Ja, 3/6 | 4 | **Bestanden** |
-
-Regel 1 bezeichnet hier jeweils die zugehörige gemeinsame Designsprache einschließlich Startseite.
-
-**Wichtiger Vorbehalt:** Die 4/6- und 3/6-Schwellen sind die vorgegebenen internen Designregeln. Sie sind keine mir bekannte Apple-Prüfmethode und garantieren weder eine App-Store-Zulassung noch rechtliche Unbedenklichkeit.
+Die selbst gesetzten Sperrregeln sind im Übrigen eine sinnvolle interne Designprüfung, aber keine nachgewiesene App-Store-Freigabe oder rechtliche Unbedenklichkeitsprüfung.
 
 ---
 
 ## 3. Graustufenvergleich
 
-**Einschätzung:** simuliertes spontanes Nutzerurteil, kein tatsächlicher Blindtest. Bewertet werden genau die gezeigten X-Entwürfe, nicht meine bereits veränderte Gesamtauswahl.
+Hier bewerte ich ausschließlich die tatsächlich eingereichten X-Bilder, nicht meine nachträglich zusammengesetzte Auswahl mit Menüvariante 4.
 
-| Paar | Spontanes Urteil | Sicherheit der Einschätzung | Begründung |
+Die Einschätzung betrifft den wahrscheinlichen ersten Eindruck eines Nutzers. [E]
+
+| Paar | Urteil | Sicherheit meiner Einschätzung | Ausschlaggebender Eindruck |
 |---|---|---|---|
-| **grau-1 – Heute** | **Klar andere App** | Hoch | Die Messsäule, riesige übereinanderstehende Zahlen und Tageshälften verändern die gesamte Silhouette. |
-| **grau-2 – Eintragen** | **Klar andere App** | Sehr hoch | Drehwalzen und Formularflächen gegenüber einer bildschirmfüllenden Zahlentastatur. Auch ohne Farbe ein grundlegend anderes Bedienprinzip. |
-| **grau-4 – Verlauf** | **Klar andere App** | Mittel | Morgen-/Abend-Matrix und Filter unterscheiden sich deutlich von der Einzelmessungsliste. Die identische untere Navigationslogik schwächt den Abstand. |
-| **grau-5 – Bericht** | **Klar andere App** | Mittel | Balken statt Linien, drei nebeneinanderstehende Kennzahlen und eigener Exportknopf. Die vertikale Grundstruktur ist allerdings sehr ähnlich. |
-| **grau-6 – Ich** | **Klar andere App** | Mittel bis gering | Der persönliche Werteblock prägt X ausreichend. Im unteren Teil wirken beide wie gewöhnliche Einstellungen derselben App-Kategorie. Hier ist die Eigenständigkeit am schwächsten. |
+| **grau-1 – Heute** | **Klar andere App** | Hoch | Andere Blickführung, Messsäule, riesige übereinanderstehende Zahlen, Tagesstatus statt Karten und Verlaufskurven. |
+| **grau-2 – Eintragen** | **Klar andere App** | Hoch | Das Zahlenfeld verändert die gesamte Bedienlogik und Bildkomposition. Rollenwähler und obere Aktionsleiste fehlen. |
+| **grau-4 – Verlauf** | **Klar andere App** | Mittel | Beide zeigen eine vertikale Messhistorie. Die Morgen-Abend-Matrix mit Filtern und Auswahlmittel macht X dennoch deutlich eigenständig. |
+| **grau-5 – Bericht** | **Klar andere App** | Mittel | Ähnliche Grundkomposition, aber deutlich andere Diagrammsprache und anderer Exportweg. Das Paar mit der größten strukturellen Nähe. |
+| **grau-6 – Ich** | **Klar andere App** | Mittel bis hoch | Persönliche Messdaten als oberster Block statt Kaufbanner und generischer Symbolmenüs. |
 
-Keines der fünf Paare würde ich spontan als dieselbe App einstufen. Auch „Kopie“ wäre mir für die gezeigten Paare zu stark.
+**Gesamturteil: fünfmal klar andere App.**
 
-**Allerdings:** Die fast identische Navigationsleiste in den Graustufenpaaren erzeugt unnötig viel Familienähnlichkeit. Besonders sichtbar sind die Reihenfolge der Bereiche, die mittlere Aktion und der schmale Auswahlstrich.
+Das bedeutet nicht, dass alle fünf gleich eigenständig sind. Am ehesten könnte Bildschirm 5 als Neugestaltung einer bekannten Gesundheits-App verstanden werden. Für eine Kopie halte ich auch ihn nicht.
 
-Meine Auswahl von Menüvariante 4 beseitigt einen erheblichen Teil dieser Ähnlichkeit.
+Bemerkenswert ist, dass die Eigenständigkeit gerade **ohne Farbe** funktioniert. Das ist ein gutes Zeichen. Die App muss sich nicht durch eine laute Farbwelt von SmartBP absetzen.
+
+Umgekehrt werden in Graustufen drei Probleme besonders deutlich:
+
+- Die Bedeutungsunterschiede zwischen den Messbalken im Bericht sind zu schwach.
+- Die Unterstreichungen im Verlauf haben keine selbsterklärende Funktion.
+- Die nahezu identische Navigationsposition und -reihenfolge in M und X erzeugt unnötige Familienähnlichkeit.
+
+Meine Wahl von Menüvariante 4 reduziert den letzten Punkt zusätzlich.
 
 ---
 
-## 4. Blindfrage zur Gesamtwirkung
+## 4. Blindfrage zur Gesamtheit der Platz-1-Auswahl
 
 # Agentur
 
-**Einschätzung:** Eher eine bewusst gestaltete, redaktionell-technische Gesundheits-App als eine aus Standardkomponenten spontan zusammengesetzte KI-App.
+**Allerdings eher ein eigenständiger Agenturentwurf in einer frühen Gestaltungsrunde als ein ausgereiftes, produktionsfertiges Designsystem.** [E]
 
-Der entscheidende Unterschied liegt nicht in den Farben, sondern in der konsequenten Übersetzung des tatsächlichen Gegenstands in die Gestaltung: Messsäule, Messprotokoll, Morgen-/Abend-Paare und persönliches Messblatt.
+Den Ausschlag geben die durchgehende Messsäulen-Idee, die typografische Hierarchie, das bewusst flache Erscheinungsbild, die Morgen-Abend-Matrix und die Abkehr vom üblichen Gesundheits-Dashboard.
 
-Das sind funktionale Entscheidungen mit Bezug zum Produkt. Sie könnten nicht unverändert in eine beliebige Finanz-, Fitness- oder Gewohnheiten-App übernommen werden.
+Die gewählten Bildschirmtypen haben unterschiedliche Aufgaben und entsprechend unterschiedliche Kompositionen. Das ist stärker als eine bloß anders eingefärbte Sammlung standardisierter Komponenten.
 
-### Konkret noch sichtbare Standardmuster
+### Noch sichtbare Standardmuster
 
-| Muster | Ausprägung | Bewertung |
-|---|---|---|
-| Wiederkehrender großer Titel oben links mit kleiner grauer Zusatzzeile | Mittel | Besonders bei Heute, Eintragen und Bericht noch formelhaft. |
-| Gleichartige schmale Filterknöpfe in einer Reihe | Mittel | Funktional nachvollziehbar, aber optisch nah an einem vorgefertigten Komponentenbaukasten. |
-| Durchgehend großer farbiger Hauptknopf am unteren Rand | Mittel | Sinnvoll bei der Eingabe; auf anderen Seiten nicht automatisch die richtige Lösung. |
-| Auffällig große ungenutzte Flächen vor dem Hauptknopf | Hoch | Wirkt stellenweise wie ein für genau eine Bildschirmhöhe zusammengesetztes Mock-up statt einer durchdachten dynamischen Oberfläche. |
-| Dreier-Kennzahlenreihe im Bericht | Mittel | Nahe am üblichen Dashboard-Muster, wenn auch keine verbotenen 2×2-Kacheln. |
-| Oberer Werteblock und anschließende Standardliste bei „Ich“ | Niedrig | Wenig eigenständig, aber für Einstellungen angemessen. |
-| Doppelte Hauptaktion auf der Startseite | Hoch | Wirkt wie das unbereinigte Zusammenführen zweier unabhängig entworfener Komponenten. |
+| Muster | Wo sichtbar | Schwere | Urteil |
+|---|---|---|---|
+| Breiter farbiger Hauptknopf am unteren Rand | Heute, Eintragen, Bericht | Mittel | Sinnvoll, aber zu mechanisch gleich eingesetzt. Besonders schlecht, wenn zusätzlich ein Eingabeknopf in der Navigation steht. |
+| Titel mit kleiner grauer Zusatzzeile | Heute, Eintragen, Bericht | Mittel | Noch kein durchgängiger Verstoß, aber deutliche Schablonentendenz. Manche Zusatztexte sind zu klein. |
+| Reihen nahezu identischer Filterknöpfe | Eintragen, Verlauf, Bericht | Mittel | Funktional, aber teilweise ohne klare Trennung unterschiedlicher Filterarten. |
+| Drei gleichartig formatierte Kennzahlenspalten | Bericht | Mittel | Kein verbotenes 2×2-Raster, aber generische Dashboard-Anmutung. |
+| Zweierreihe eingerahmter Statusfelder | Heute | Niedrig bis mittel | Erinnert oberflächlich an Kacheln, hat hier aber eine nachvollziehbare fachliche Funktion. |
+| Große funktionslose Leerflächen | Heute, Eintragen, Bericht | Mittel | Wirken teilweise wie Platzhalter in einem noch nicht fertig komponierten Entwurf. |
+| Gleichförmige typografische Hierarchie | Mehrere Seiten | Niedrig | Ein konsistentes System ist grundsätzlich gut. Es darf nur nicht jede Seite gleich aussehen lassen. |
 
-Die ausdrücklich untersagten Muster wie Schattenkarten, Farbkreissymbole, Fortschrittsringe, dekorative Verläufe, Emoji und 2×2-Kacheln dominieren die ausgewählte Kombination nicht.
+### Was ausdrücklich nicht nach KI-Standard aussieht
+
+- Kein dominierender Fortschrittsring.
+- Keine Sammlung schwebender, gleich abgerundeter Schattenkarten.
+- Keine dekorativen Symbolkreise vor jeder Zeile.
+- Keine emotionale Begrüßung ohne funktionalen Wert.
+- Keine Pastellverläufe oder Glaseffekte.
+- Keine durchgehend identischen 2×2-Kacheln.
+- Eine produktspezifische visuelle Idee, die aus der Messaufgabe stammt.
 
 **Sperrregel 4: bestanden.**
 
-Aber: „Agentur“ bedeutet hier **Agenturkonzept**, nicht ausgereiftes Agenturprodukt. Die falschen Mittelwerte, widersprüchlichen Datumsangaben und unbeschrifteten Diagramme verraten, dass die Gestaltung weiter ist als die fachliche Detailarbeit. Gerade bei einer Gesundheits-App fällt das negativ auf.
+Ich würde allerdings nicht behaupten, dass der Entwurf schon die gestalterische Qualität einer sehr guten spezialisierten Medizinprodukt-Agentur erreicht. Dafür sind Diagrammsemantik, Typografie bei kleinen Texten und die Behandlung von Sonderfällen noch zu wenig ausgearbeitet.
 
 ---
 
 ## 5. Grundstil
 
-### Platz 1: Stil 2 – Praxisblatt
+# Platz 1: Stil 2 – Praxisblatt
 
-**Meine Rangfolge für dieses Produkt: 2 → 1 → 4 → 3 → 5.**
+**Das ist die beste Grundlage für eine eigenständige, vertrauenswürdige und langfristig tragfähige Marke.**
 
-| Rang | Stil | Eigenständigkeit | Lesbarkeit | Urteil |
+Nicht, weil er am spektakulärsten aussieht, sondern weil er das richtige Produktversprechen vermittelt: *mein persönliches, ordentlich geführtes Blutdruckprotokoll.*
+
+### Rangfolge
+
+| Rang | Stil | Eigenständigkeit | Eignung für Zielgruppe | Urteil |
 |---:|---|---|---|---|
-| **1** | **2 – Praxisblatt** | Hoch | Gut | Beste Verbindung aus Vertrauen, Wiedererkennbarkeit und sachlicher Darstellung. |
-| 2 | 1 – Quecksilbersäule | Hoch | Gut bis sehr gut | Starke Gestaltung, aber farblich zu nah am Marktführer und teilweise zu plakativ. |
-| 3 | 4 – Wochendose | Mittel bis hoch | Gut | Gute Ziffern und Kontraste; zu viele Pillenformen, zu große Buchstabenabstände, problematisches Korallrot. |
-| 4 | 3 – Abendmessung | Mittel | Situationsabhängig | Überzeugende dunkle Alternative, aber als alleiniger Grundstil zu sehr Fitness- und Tracking-App. |
-| 5 | 5 – Messstreifen | Sehr hoch | Schwach | Unverwechselbar, aber die Gestaltung behindert das Lesen der wichtigsten Produktinformation. |
+| **1** | **2 – Praxisblatt** | Hoch | Sehr gut | Beste Verbindung aus vertrauter Dokumentensprache, eigener Typografie und sachlicher Farbwelt. |
+| **2** | **1 – Quecksilbersäule** | Hoch | Gut | Sehr markant und kräftig, aber farblich zu nah an der Marktführer-Nachzeichnung. |
+| **3** | **4 – Wochendose** | Mittel | Gut | Gute kräftige Ziffern, aber zu viele Pillenformen, zu breite Schrift und problematische korallrote Markierungen. |
+| **4** | **3 – Abendmessung** | Mittel | Bedingt als Standard | Als zusätzlicher Dunkelmodus interessant, als primärer Markenauftritt zu stark in Richtung Fitness- und Tracking-App. |
+| **5** | **5 – Messstreifen** | Sehr hoch | Schwach | Unverwechselbar, aber die gestalterische Idee arbeitet gegen die Lesbarkeit. |
 
-### Warum Stil 2 gewinnt
+### Stil 2 – Warum er gewinnt
 
-**1. Er vermittelt die richtige Produktkategorie.**
+**1. Die Farbwelt schafft echten Abstand.**
 
-Pulsbuch soll ein vertrauenswürdiges persönliches Protokoll sein, kein medizinisches Kontrollgerät und kein digitales Fitnessprogramm. Das Praxisblatt unterstützt genau diese Einordnung.
+Petrol, Weiß und ein warmer gelber Aktionsakzent sind klarer vom violetten Wettbewerber getrennt. Die Oberfläche wirkt weniger wie eine weitere Variante der SmartBP-Farbwelt.
 
-**2. Er schafft Abstand zum Marktführer.**
+**2. Die Typografie schafft eine eigene Produktkategorie im Kopf.**
 
-Petrol, Weiß und Gelb ergeben eine deutlich andere Identität als das dominante Violett der Vergleichsentwürfe. Dieser Abstand bleibt auch dann bestehen, wenn einzelne Funktionen notwendigerweise ähnlich aufgebaut sind.
+Die schreibmaschinenartige, dokumentennahe Schrift verbindet die App mit einem Protokoll und nicht mit einer Fitnessbewertung. Die Überschriften sind unterscheidbar, ohne aggressiv zu wirken.
 
-**3. Die Typografie hat einen nachvollziehbaren Bezug zum Produkt.**
+**3. Weiß ist hier funktional.**
 
-Die an Schreibmaschine und Formular erinnernden Überschriften passen zum Protokollcharakter. Die Messzahlen haben eine eigene, sachliche Persönlichkeit.
+Die Tabellenstruktur, die Messwerte und die dünnen Trennlinien kommen auf Weiß gut zur Geltung. Der Bezug zum Praxisbericht funktioniert auch ohne zusätzliche Illustration.
 
-**4. Er hat das Potenzial für eine durchgängige Identität bis in das exportierte PDF.**
+**4. Die Gestaltung könnte sich glaubwürdig auf das PDF übertragen.**
 
-Das ist hier wichtiger als bei vielen anderen Apps. Eine Person sollte den Bericht in der Arztpraxis als Fortsetzung ihres vertrauten Tagebuchs wiedererkennen.
+Ein Praxisbericht im selben visuellen System wäre eine natürliche Fortsetzung der App. Das ist stärkere Markenbildung als ein auffälliges App-Symbol bei ansonsten generischen Bildschirmen.
 
-### Was ich an Stil 2 ausdrücklich nicht unverändert übernehmen würde
+**5. Er vermeidet eine unnötige medizinische Überhöhung.**
 
-- Die Schreibmaschinentypografie nicht auf sämtliche Bedienelemente ausdehnen. Für längere Knopfbeschriftungen und Fließtext eine sehr gut lesbare proportionale Schrift verwenden.
-- Die kleinen und dünnen Skalenbeschriftungen vergrößern und kontrastreicher gestalten.
-- Die gelben Unterstreichungen einzelner Messwerte vollständig entfernen. Gelb als Handlungsfarbe reservieren.
-- Die Messziffern aus Stil 1 gegen die Ziffern aus Stil 2 mit der Zielgruppe testen. Stil 1 hat hier einen realen Lesbarkeitsvorteil.
+Er wirkt dokumentierend statt diagnostizierend. Das entspricht dem tatsächlichen Leistungsumfang von Pulsbuch.
 
-### Welche Stile wirken generisch oder ähneln bekannten Apps?
+### Was ich an Stil 2 nicht unverändert übernehmen würde
 
-Die folgenden Vergleiche sind **Assoziationen aus dem Gedächtnis**, keine geprüften Übereinstimmungen mit aktuellen App-Versionen.
+- Die weit laufende Schreibmaschinenschrift nicht für sämtliche Knöpfe und langen Texte verwenden. Schon die deutsche PDF-Beschriftung benötigt zwei Zeilen. [S]
+- Die Hauptmesswerte kräftiger und größer setzen, näher an Stil 1.
+- Die klein gedruckten Skalenbeschriftungen und grauen Zusatzinformationen deutlich verbessern.
+- Gelb ausschließlich als Aktionsfarbe behandeln, nicht gleichzeitig als Markierung vermeintlich problematischer Messwerte.
+
+### Welcher Stil wirkt generisch oder erinnert an bekannte Apps?
+
+Die folgenden Assoziationen beruhen auf gestalterischem Erfahrungswissen aus dem Gedächtnis [G] und meiner Einschätzung [E], nicht auf einem aktuellen direkten Produktvergleich.
 
 | Stil | Assoziation | Risiko |
 |---|---|---|
-| **1 – Quecksilbersäule** | Farblich SmartBP; typografisch eher technisches Instrument oder Sportanzeige. | Mittlere Konkurrenznähe, geringe KI-Standardnähe. |
-| **2 – Praxisblatt** | Gedrucktes Patientenprotokoll, medizinisches Formular, sachliches Notizbuch. | Geringste erkennbare Nähe zu einer konkreten bekannten App. |
-| **3 – Abendmessung** | Dunkle Fitness-, Schlaf- und Gesundheits-Tracker; die Formsprache erinnert an verbreitete Tracking-Dashboards. | Höchste generische App-Anmutung der fünf Stile. |
-| **4 – Wochendose** | Moderne Medikamenten- und Gewohnheits-Apps, pillenförmige Filter und stark gerundete Aktionsflächen. | Mittlere bis hohe Standardnähe; Korallrot kann als Warnfarbe gelesen werden. |
-| **5 – Messstreifen** | Digitales Messgerät, EKG-Papier und Retro-LCD-Anzeige. | Geringe Konkurrenznähe, aber hohes Risiko einer ungewollten Messgeräte- oder Diagnoseanmutung. |
+| **1 – Quecksilbersäule** | Fachlich gestaltete Mess-App; farblich deutliche Nähe zum gezeigten SmartBP. | Mittel bis hoch hinsichtlich Markenabstand. |
+| **2 – Praxisblatt** | Papierprotokoll, medizinisches Formular, persönliche Dokumentation. Keine konkrete dominante App-Assoziation. | Niedrig. |
+| **3 – Abendmessung** | Dunkle Sport-, Schlaf- und Tracking-Apps; erinnert an die Gestaltungskategorie von WHOOP oder Oura, ohne deren konkrete Oberfläche zu kopieren. | Mittel bis hoch hinsichtlich generischer Premium-Tracker-Ästhetik. |
+| **4 – Wochendose** | Moderne Wellness-, Medikamenten- und Gewohnheits-Apps mit abgerundeten Auswahlknöpfen. | Mittel bis hoch hinsichtlich austauschbarer Gestaltung. |
+| **5 – Messstreifen** | Digitalanzeigen, medizinische Geräte und EKG-Papier. | Niedrig hinsichtlich Kopie, hoch hinsichtlich Fehlassoziation und Lesbarkeit. |
 
-**Der unbequeme Punkt:** Stil 5 ist möglicherweise der eigenständigste Entwurf, aber trotzdem der schlechteste für dieses Produkt. Wer Blutdruckwerte ohne Brille ablesen möchte, soll nicht zuerst die Eigenheiten einer dekorativen Pixelschrift überwinden müssen.
+**Stil 5 ist der beste Beleg dafür, dass Eigenständigkeit allein kein Qualitätsmerkmal ist.** Die pixelartigen Ziffern und das Raster sind aufmerksamkeitsstark, aber gerade die wichtigsten Informationen werden unnötig schwerer lesbar. Außerdem kann die Geräteästhetik den falschen Eindruck vermitteln, die App messe selbst.
 
-Stil 3 würde ich nicht verwerfen, sondern als Ausgangspunkt für eine spätere dunkle Darstellung von Stil 2 betrachten.
+**Meine verbindliche Stilentscheidung:** Stil 2 als Grundlage, die großen kräftigen Ziffern aus Stil 1 übernehmen, ansonsten keine beliebige Mischung der fünf Stile.
 
 ---
 
-## 6. Konkrete Verbesserungen der jeweiligen Sieger
+## 6. Konkrete Verbesserungen je Bildschirm
 
-Je Bildschirm höchstens drei Maßnahmen. Die Prioritäten beziehen sich auf die Umsetzung vor einem ersten belastbaren Nutzertest.
+Die folgenden Empfehlungen beziehen sich auf die jeweiligen Sieger in Verbindung mit Grundstil 2.
 
-Als allgemeiner Orientierungswert **aus dem Gedächtnis**: Apple empfiehlt üblicherweise mindestens 44 × 44 pt große Berührungsflächen. Für diese Zielgruppe würde ich zentrale Bedienelemente bewusst großzügiger auslegen. Die im Folgenden genannten Schriftgrößen sind meine Entwurfsempfehlungen, keine behaupteten Apple-Vorgaben.
+Zur Einordnung der Größenangaben: Aus dem Gedächtnis [G] empfiehlt Apple für iOS gewöhnlich Bedienelemente mit mindestens etwa **44 × 44 pt** Berührungsfläche. Die nachfolgenden Schriftgrößen sind dagegen **meine Entwurfsziele [E]**, keine behaupteten Apple-Vorschriften. Tatsächliche Schriftgrößen, Kontraste und Berührungsflächen lassen sich aus den JPG-Dateien nicht zuverlässig verifizieren.
 
 ### Bildschirm 1 – Heute, Variante 2
 
 | Gewicht | Verbesserung | Konkrete Umsetzung |
 |---|---|---|
-| **Hoch** | Tagesablauf eindeutig machen | „Morgens · Eingetragen 7:12“ und „Abends · Erinnerung 20:00“ statt „Morgen erledigt“ und „Abend offen“. „Eingetragen“ behauptet nur, was die App tatsächlich weiß. Tageshälften bei großer Schrift untereinander anordnen. |
-| **Hoch** | Messwerte ohne Interpretationsarbeit lesbar machen | Die großen Ziffern behalten, aber direkt mit „Oben“ und „Unten“ beschriften. Puls größer darstellen. Den unteren Wert nicht durch zu helles Grau optisch abwerten. |
-| **Hoch** | Medizinischen Bezug präzisieren | Statt des dominanten Urteils „Im eigenen Zielbereich“ zunächst sachlich „Ihr eingetragenes Ziel: unter 135/85 mmHg“. Nur bei tatsächlich hinterlegtem Ziel anzeigen. Keine vorbesetzten Grenzwerte als vermeintlich ärztliche Vorgabe. |
+| **Hoch** | Messwerte ohne Interpretation verständlich machen | Die beiden großen Werte unmittelbar mit „Oberer Wert“ und „Unterer Wert“ beschriften. Einheit `mmHg` und „Puls 64/min“ ausreichend groß darstellen. Die Säule bleibt ein sekundäres Erkennungszeichen, nicht die notwendige Erklärung der Zahlen. |
+| **Hoch** | Tagesstatus sprachlich und funktional präzisieren | Statt „Morgen ✓ erledigt“ und „Abend offen“ beispielsweise **„Morgens · 07:12 eingetragen“** und **„Abends · Erinnerung 20:00“**. „Morgen“ ist im Deutschen auch als nächster Tag lesbar. Ohne aktivierte Erinnerung keine erfundene Uhrzeit anzeigen. |
+| **Hoch** | Zielbereich wirklich persönlich halten | Keine voreingestellten medizinischen Grenzwerte als Nutzerziel erscheinen lassen. Nur nach eigener Eingabe einen Vergleich anzeigen, z. B. „Ihr Ziel: oberer Wert unter 135, unterer unter 85“. Ohne Ziel neutral „Kein persönliches Ziel eingetragen“. Keine Warnfarben. |
+
+**Besonders wichtig:** „Heute“ darf bei einem neuen Nutzer ohne Einträge nicht zu einer leeren Messsäule mit Nullen werden. Dann muss die Eintragung die Seite führen.
 
 ### Bildschirm 2 – Eintragen, Variante 2
 
 | Gewicht | Verbesserung | Konkrete Umsetzung |
 |---|---|---|
-| **Hoch** | Eingabefehler zuverlässig verhindern | Aktives Feld durch deutliche Umrandung und Beschriftung hervorheben, nicht nur durch einen violetten Strich. Eindeutiges Weiterschalten zwischen den Feldern ermöglichen. Unvollständige Eingaben nicht unbemerkt speichern; Korrektur direkt am betreffenden Feld anbieten. Keine medizinische Bewertung ungewöhnlicher Messwerte. |
-| **Hoch** | Datum, Uhrzeit und Abbrechen sichtbar machen | „Heute, 7:12 · Ändern“ als gut erreichbare Funktion darstellen. „Abbrechen“ beziehungsweise einen eindeutigen Rückweg ergänzen. Nachgetragene Messungen dürfen nicht versehentlich mit der aktuellen Uhrzeit gespeichert werden. |
-| **Mittel** | Nebeninformationen zurücknehmen | Den technischen Satz „Etikett ‚Morgen‘ gesetzt“ entfernen. Tageszeit und freiwillige Stichworte getrennt darstellen. Stichworte dürfen umbrechen oder hinter „Stichworte hinzufügen“ liegen, damit Zahlenfelder und Tastatur bei großer Schrift ausreichend Platz behalten. |
+| **Hoch** | Den Eingabeablauf eindeutig und fehlertolerant machen | Aktives Feld durch kräftige Umrandung, sichtbare Einfügemarke und Beschriftung kennzeichnen, nicht allein durch Farbe. Zwischen oberem Wert, unterem Wert und Puls gezielt wechseln können. Unvollständige Eingaben wie das dargestellte „6“ nicht unbemerkt übernehmen. Keine automatische Korrektur medizinischer Werte. |
+| **Hoch** | Zahlenfeld und notwendige Funktionen priorisieren | Große Zifferntasten mit etwa 56–64 pt Höhe als Entwurfsziel, großzügige Löschtaste, gut sichtbares „Speichern“ und erreichbares „Abbrechen“. Bei großer Schrift muss die aktive Eingabe sichtbar bleiben. |
+| **Mittel** | Zusatzangaben dem täglichen Ablauf unterordnen | Datum und Uhrzeit als klar bearbeitbare Zeile. Tageszeit verständlich vorbelegen, aber änderbar machen. Stichworte und Notizen unter „Stichworte hinzufügen“ bündeln, anstatt dauerhaft fünf kleine Knöpfe zwischen Messwerten und Tastatur zu platzieren. |
+
+**Nicht übernehmen:** eine automatische Weiterleitung allein nach einer festen Stellenzahl. Ein oberer oder unterer Wert kann unterschiedlich viele Ziffern haben. Die Eingabe darf keine falschen Annahmen erzwingen.
 
 ### Bildschirm 3 – Menüleiste, Variante 4
 
 | Gewicht | Verbesserung | Konkrete Umsetzung |
 |---|---|---|
-| **Hoch** | Nur eine Eintragen-Aktion | Die drei unteren Bereiche „Heute – Verlauf – Bericht“ übernehmen. Auf Heute und Verlauf jeweils einen eindeutig beschrifteten Eintragen-Knopf verwenden. Kein zusätzliches mittleres Plus. Auf Bericht erhält der Export den Vorrang. |
-| **Hoch** | „Ich“ auffindbar machen | Das winzige „Ich“ oben rechts durch eine gut lesbare, ausreichend große Schaltfläche „Einstellungen“ oder „Ich“ ersetzen. Auf den drei Hauptseiten an derselben Stelle erreichbar halten. |
-| **Mittel** | Aktiven Bereich eindeutig markieren | Nicht ausschließlich durch Violett kennzeichnen. Zusätzlich kräftige Schrift und sichtbaren Auswahlstrich verwenden. Beschriftungen als Entwurfsziel etwa 16–17 pt statt der gegenwärtig sehr kleinen Darstellung. |
+| **Hoch** | Eine einzige eindeutige Eintragsaktion | Unten ausschließlich **Heute · Verlauf · Bericht** als Navigation. Auf Heute und Verlauf jeweils eine gut sichtbare Aktion „Wert eintragen“. Im Bericht stattdessen die passende PDF-Aktion. Kein zusätzlicher Plusknopf und keine konkurrierenden Primäraktionen direkt übereinander. |
+| **Hoch** | „Ich“ sichtbar und verständlich machen | Oben rechts eine deutlich erkennbare, ausreichend große Schaltfläche **„Einstellungen“**, gegebenenfalls mit vertrautem Zahnradsymbol. Nicht als winzigen isolierten Text an der oberen Kante platzieren. Konsistenter Zugang von den Hauptseiten. |
+| **Mittel** | Große Schrift und Übersetzungen absichern | Drei großzügig dimensionierte Navigationsziele, gut lesbare Beschriftungen und eindeutige aktive Markierung auch ohne Farbe. Bei unzureichendem Platz flexible Höhe statt Schriftverkleinerung. In allen acht Sprachen mit großen Textgrößen und kleinem iPhone prüfen. |
+
+Eine Navigation muss nicht originell sein. **Die Eigenständigkeit sollte aus der Informationsarchitektur und dem Produkt entstehen, nicht aus einer ungewöhnlichen Leserichtung.**
 
 ### Bildschirm 4 – Verlauf, Variante 2
 
 | Gewicht | Verbesserung | Konkrete Umsetzung |
 |---|---|---|
-| **Hoch** | Daten und Mittelwerte fachlich konsistent machen | Datum und Wochentag aus derselben Datenquelle erzeugen. „Mittel Auswahl“ durch „Durchschnitt · 13 Messungen“ ersetzen. Berechnung nachvollziehbar definieren. Für die abgebildeten 13 Werte bei einfacher Mittelung 128/82 anzeigen. |
-| **Hoch** | Orange Warnunterstreichungen entfernen | Keine farbige Markierung vermeintlich auffälliger Messungen. Falls der Nutzer einen persönlichen Zielvergleich aktiviert hat, diesen in der Detailansicht sachlich und mit Bezug auf sein hinterlegtes Ziel erläutern. |
-| **Hoch** | Tagesmatrix robust und vollständig machen | Bei großer Schrift pro Tag zwei beschriftete Zeilen statt erzwungener drei Spalten verwenden. Uhrzeit, Puls und Stichworte durch Antippen zugänglich machen. Mehrere Messungen derselben Tageshälfte ausdrücklich kenntlich machen, nicht stillschweigend überschreiben oder ausblenden. |
+| **Hoch** | Alle Messungen nachvollziehbar erhalten | Eine Tageszeile darf mehrere Morgen- oder Abendmessungen nicht verschlucken. Bei mehreren Werten beispielsweise „3 Messungen“ anzeigen und die Gruppe aufklappbar machen. Dort genaue Uhrzeit, Puls, Stichworte und sämtliche Einzelwerte zeigen. Mittelwerte ausdrücklich als solche bezeichnen. |
+| **Hoch** | Farbmarkierungen entfernen und Datenkonsistenz herstellen | Die gelben Unterstreichungen streichen. Falls ein persönlicher Zielvergleich angeboten wird, ausschließlich mit verständlicher neutraler Kennzeichnung und dokumentierter Vergleichslogik. Angezeigte Mittelwerte müssen exakt aus der gewählten Datenmenge hervorgehen. |
+| **Mittel** | Tabelle für schlechte Nahsicht und große Schrift auslegen | Messwerte als Entwurfsziel etwa 21–24 pt, Datum und Spaltenköpfe nicht als Kleinstschrift. Bei großen Textgrößen von zwei nebeneinanderliegenden Messspalten auf gestapelte Morgen-/Abendzeilen je Tag wechseln. Zeitraum und Stichwortfilter visuell voneinander trennen. |
+
+**Konkreter, rechnerisch überprüfbarer Fehler im Entwurf [S]:**
+
+Aus den 13 sichtbaren Messungen in Variante 2 ergibt sich bei gleichgewichteter Mittelung:
+
+| Datenmenge | Oberer Wert | Unterer Wert | Gerundet |
+|---|---:|---:|---|
+| 7 Morgenmessungen | 922 ÷ 7 | 589 ÷ 7 | 132/84 |
+| 6 Abendmessungen | 743 ÷ 6 | 473 ÷ 6 | 124/79 |
+| Alle 13 Messungen | 1665 ÷ 13 | 1062 ÷ 13 | **128/82** |
+
+Angezeigt wird **129/82**. Die Morgen- und Abendmittel stimmen, das Gesamtmittel bei einfacher Mittelung aller sichtbaren Einzelmessungen dagegen nicht. Falls eine andere Berechnung gemeint ist, muss sie definiert und nachvollziehbar sein.
+
+Hinzu kommt: Der 14. Dezember 2026 ist ein Montag, während die Verlaufstabelle den 14.12. als Sonntag zeigt. Der Startbildschirm bezeichnet ihn korrekt als Montag.
+
+Das sind vermutlich nur Inkonsistenzen der Beispieldaten. Bei einer Blutdruck-App sind solche Inkonsistenzen dennoch deutlich schwerwiegender als bei einem gewöhnlichen Designentwurf.
 
 ### Bildschirm 5 – Bericht, Variante 2
 
 | Gewicht | Verbesserung | Konkrete Umsetzung |
 |---|---|---|
-| **Hoch** | Diagramm tatsächlich lesbar machen | Zahlen und Einheit an die Achse; unmittelbar verständliche Kennzeichnung „Morgens“ und „Abends“ für gefüllte und ungefüllte Messbereiche. Oberes und unteres Ende erklären. Für längere Zeiträume keine 90 unlesbar schmalen Tagesgruppen nebeneinander erzwingen. |
-| **Hoch** | Irreführendes Zielband ersetzen | Ein gemeinsames graues Band zwischen 85 und 135 bildet zwei persönliche Obergrenzen nicht korrekt ab. Die Vorgaben für oberen und unteren Wert getrennt darstellen, beispielsweise in zwei beschrifteten Diagrammabschnitten mit jeweils eigener Referenzlinie. Ohne hinterlegtes Ziel keine Referenzmarkierung. |
-| **Hoch** | Export eindeutig und überprüfbar machen | Hauptknopf „PDF für die Praxis“; ergänzend „CSV exportieren“. Vor dem Teilen eine lesbare Vorschau mit Zeitraum, Messungszahl, Datum, Uhrzeit, beiden Blutdruckwerten, Puls und Diagramm anbieten. Beide Exportformate wie vorgesehen kostenlos zugänglich halten. |
+| **Hoch** | Diagramm fachlich und visuell neu ausarbeiten | Vertikale Messintervalle beibehalten, aber eine lesbare nummerierte `mmHg`-Achse und eine unmittelbare Legende ergänzen. Tageszeit nicht ausschließlich über Füllung oder Farbe unterscheiden. Oberes und unteres Ende eines Beispielintervalls beschriften. Das gemeinsame graue Zielband entfernen; persönliche Ziele gegebenenfalls als getrennte, eindeutig zugeordnete Referenzen darstellen. |
+| **Hoch** | Bericht und Export vertrauenswürdig gestalten | Hauptknopf **„PDF für die Praxis“**, danach eine gut lesbare Dokumentvorschau nach dem Grundgedanken von Variante 3 mit „PDF teilen“. CSV als sekundäre, klar benannte Exportmöglichkeit. Kein automatischer Versand, keine undurchsichtige „Senden“-Aktion und keine Bezahlschranke für die zugesagten kostenlosen Exporte. |
+| **Hoch** | Zeitraum, Datenbasis und Kennzahlen verständlich machen | Sichtbar beispielsweise „8.–14. Dezember · 13 Messungen“, „Mittel morgens · 7 Messungen“ und „Mittel abends · 6 Messungen“. Bei 30 oder 90 Tagen auf verständlich beschriftete Zusammenfassungen umstellen, statt immer mehr schmale Balken zusammenzudrängen. Einzelwerte im Bericht verfügbar halten. |
 
-Der zweite Punkt ist fachlich besonders wichtig: Ein unterer Wert von 82 liegt optisch außerhalb eines Bandes von 85 bis 135, obwohl er eine hinterlegte Obergrenze von 85 unterschreitet. Die grafische Darstellung kann damit das Gegenteil der beabsichtigten Aussage vermitteln.
+Hier widerspreche ich der gezeigten Zielbereichsmetapher ausdrücklich:
+
+Ein oberer Zielwert unter 135 und ein unterer Zielwert unter 85 ergeben **nicht einfach einen gemeinsamen zulässigen Messbereich von 85 bis 135**. Ein einzelnes durchgehendes Farbband kann genau diesen falschen Eindruck erzeugen. Ebenso darf eine niedrigere diastolische Zahl nicht durch ihre Position unterhalb eines solchen Bandes wie eine Zielverletzung aussehen.
+
+Das ist kein dekoratives Detail, sondern ein wesentliches Vertrauensproblem.
 
 ### Bildschirm 6 – Ich, Variante 2
 
 | Gewicht | Verbesserung | Konkrete Umsetzung |
 |---|---|---|
-| **Hoch** | Herkunft und Bedeutung des Zielbereichs ehrlich formulieren | „Vom Arzt“ durch „Ihre Messvorgaben“ oder „Ihre Ziele und Messzeiten“ ersetzen. Bei fehlenden Angaben „Kein Ziel eingetragen“. Bei der Einrichtung erklären, dass der Nutzer die mit seiner Arztpraxis vereinbarten Werte selbst übernimmt. |
-| **Hoch** | Bearbeitbarkeit deutlich sichtbar machen | Zielbereich und Messzeiten mit erkennbarer Änderungsfunktion versehen. Erinnerung als verständlichen Schalter darstellen. Größere Zeilen und gut lesbare aktuelle Werte; bei großen Schriften Beschriftung und Wert untereinander. |
-| **Mittel** | Datenschutz verständlich und präzise erklären | Den winzigen Sammelhinweis in lesbaren Text aufteilen: „Pulsbuch misst keinen Blutdruck.“ und „Ihre Einträge werden auf diesem iPhone gespeichert.“ Zusätzlich deutlich machen, dass der Nutzer Berichte selbst exportieren und weitergeben kann. „Abo verwalten oder kündigen“ unverändert sichtbar lassen. |
+| **Hoch** | Ärztliche Autorität nicht vortäuschen | „Vom Arzt“ ersetzen durch **„Ihre Messeinstellungen“** oder „Ihr Messplan“. Zielbereich zunächst ungesetzt. Beim Bearbeiten erklären: „Tragen Sie hier die mit Ihrer Arztpraxis vereinbarten Werte ein.“ Die App gibt selbst keine Ziele vor. |
+| **Hoch** | Bearbeitbarkeit und Verständlichkeit verbessern | Jede veränderbare Zeile muss erkennbar bedienbar sein. Für Erinnerungen einen eindeutigen Schalter oder eine klar beschriftete Detailseite verwenden. „Abo verwalten oder kündigen“ sichtbar und nicht unter „Weiteres“ verstecken. Den Sprachwert bei Platzmangel unter die Beschriftung setzen. |
+| **Mittel** | Datenschutz präzise statt werblich erklären | Den winzigen Fußtext durch einen lesbaren Abschnitt ersetzen, etwa: „Pulsbuch misst nicht selbst. Ihre Einträge werden auf diesem iPhone gespeichert.“ Zusätzlich verständlich erklären, was beim Export passiert. Aussagen zu Sicherungen und Datenübertragung nur entsprechend der tatsächlich implementierten Technik treffen. |
 
-**Meine abschließende Designentscheidung:** Aufbau **2–2–4–2–2–2**, Grundstil **2 – Praxisblatt**, mit den besonders gut lesbaren Messziffern aus Stil 1 als Vergleichskandidat.
-
-Ich würde damit in die nächste Entwurfsrunde gehen, aber noch nicht in die endgültige Umsetzung. Die wichtigsten offenen Probleme sind keine Geschmacksfragen: Eingabesicherheit, verständliche Zielbereichsdarstellung, rechnerische Konsistenz und die Bedienbarkeit mit großer Schrift. Diese vier Punkte entscheiden bei Pulsbuch stärker über Vertrauen und dauerhafte Nutzung als ein weiteres Stück visuelle Originalität.
+**Abschließende Priorität:** Nicht zuerst Schatten, Farben oder Schriftfamilien perfektionieren. Zuerst müssen die präzise Eingabe, die widerspruchsfreie Messhistorie, der korrekte Zielvergleich und der verständliche Praxisbericht funktionieren. Das sind die Stellen, an denen Pulsbuch Vertrauen gewinnt oder dauerhaft verliert.
