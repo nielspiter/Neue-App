@@ -8,7 +8,7 @@
 - ATS-Ausnahme nur für `captive.apple.com` (Apples Prüfseite gibt es nur über http).
 - Daten: JSON in „Application Support/Heimtunnel“ (`daten.json`, `tagebuch.json`), Geheimnisse nur im Schlüsselbund.
   Datenblatt: keine Daten erhoben (`Resources/PrivacyInfo.xcprivacy`, nur Grund CA92.1 für UserDefaults).
-- Logik getrennt vom Aussehen; alle Farben/Schriften/Abstände nur in `Sources/Ansichten/HTStyle.swift` (Platzhalter für den Design-Strang).
+- Logik getrennt vom Aussehen; alle Farben/Schriften/Abstände nur in `Sources/Ansichten/HTStyle.swift` (siehe Abschnitt „Stil“).
 
 ## Dateien
 | Datei | Inhalt |
@@ -20,28 +20,52 @@
 | `Sources/Modell/Ablage.swift` | JSON-Dateien lesen/schreiben |
 | `Sources/Modell/AppDaten.swift` | gemeinsamer Zustand, Beispieldaten (`-seedDemo YES`) |
 | `Sources/Logik/AutoSchutzRegeln.swift` | `SchutzRegel` (rein) → `NEOnDemandRule` |
-| `Sources/Logik/WLANBewertung.swift` | reine Bewertung: Befund → Ampel + drei Sätze + Empfehlung |
-| `Sources/Logik/Tagebuch.swift` | Einträge, Obergrenze 500, neueste zuerst |
+| `Sources/Logik/WLANBewertung.swift` | reine Bewertung: Befund → Ampel + drei Sätze + Empfehlung; Herkunft (von iOS / gemessen / vermutet / nicht prüfbar) |
+| `Sources/Logik/Tagebuch.swift` | Einträge, Obergrenze 500, neueste zuerst; Tagesbänder, Zählwerk (7 Tage), Besuche je WLAN, Tabelle (CSV) |
 | `Sources/Logik/Freischaltung.swift` | Gratis/Plus-Grenzen |
 | `Sources/Logik/Fehlertexte.swift` | iOS-Fehlercodes → einfache Sätze |
 | `Sources/Dienste/KeychainStore.swift` | Schlüsselbund, persistente Verweise für das VPN |
 | `Sources/Dienste/TunnelController.swift` | `NEVPNManager`: einrichten (IPSec/XAuth bzw. IKEv2), verbinden, trennen, Zustand; `KonfigName` |
 | `Sources/Dienste/WLANPruefung.swift` | Messen: `NEHotspotNetwork.fetchCurrent`, Prüfseite, DNS + TCP 443 |
 | `Sources/Dienste/PlusStore.swift` | Einmalkauf `com.nielspiter.heimtunnel.plus` (StoreKit 2) |
-| `Sources/Ansichten/*` | Start (Strecke + Zeugnis + Hauptknopf), WLAN-Prüfung, Meine Zuhause, Einrichten (5 Schritte), Tagebuch, Profil, Bezahlseite |
+| `Sources/Ansichten/HTStyle.swift` | Grundstile (`HTStilSatz`), Farben Hell/Dunkel, Schriften, Maße, Knopf-/Schalter-Stile |
+| `Sources/Ansichten/Bausteine.swift` | Leuchte, Herkunfts-Etikett, Prüf-Leuchten-Zeile, Abschnitt, Umbruch-Layout |
+| `Sources/Ansichten/Bedienung.swift` | Wippschalter, `TunnelWippe`, Verbinden/Prüfen (`TunnelBedienung`), Menüleiste mit eigenen Linien-Symbolen |
+| `Sources/Ansichten/*Ansicht.swift` | Unterwegs (Strecke + Prüf-Leuchten + Wippschalter), WLAN-Prüfung (Prüfprotokoll, öffnet aus Unterwegs), Meine Zuhause (Netzplan), Einrichten (Leuchtenreihe, 5 Schritte), Tagebuch (Zählwerk + Tagesbänder), Ich, Bezahlseite (Fahrkarte) |
+| `Resources/Fonts/` | Bai Jamjuree, Geologica, Sometype Mono (statische .ttf) + OFL-Lizenztexte |
 | `Tests/HeimtunnelTests.swift` | Auto-Schutz-Regeln, WLAN-Bewertung, Tagebuch-Grenze, Kodierung/Ablage, Eingabe-Prüfung, Fehlertexte, Gratis/Plus |
 | `Config/Heimtunnel.storekit` | Einmalkauf zum Ausprobieren im Simulator (nur Schema „Run“) |
-| `texte/gen_strings.py` + `texte_a/b/c.py` | Quelle aller Texte (8 Sprachen) → `Resources/<sprache>.lproj` |
+| `texte/gen_strings.py` + `texte_a/b/c/d.py` | Quelle aller Texte (8 Sprachen) → `Resources/<sprache>.lproj` |
 | `screenshots.txt`, `icon_motif.py` | Bildschirmfotos, App-Symbol (Strecke) |
 
-Startargumente: `-seedDemo YES`, `-plus YES`, `-startTab check|homes|diary|profile`, `-showPaywall YES`, `-showSetup YES`.
+Startargumente: `-seedDemo YES`, `-plus YES`, `-startTab check|homes|diary|profile` (`check` öffnet die WLAN-Prüfung in „Unterwegs“), `-showPaywall YES`, `-showSetup YES`.
+
+## Stil (Platz 1 „Statuslampen“, 14.12.2026)
+- Vorlage: `entwuerfe/platz1-fuer-bau.md`, Bilder `entwuerfe/bilder/<Bildschirm>-2.jpg`, HTML Variante 2 in `entwuerfe/quellen/bildschirme.json`.
+- **Nur `HTStyle.swift`** enthält Farben, Schriften und Maße. Grundstile als Wertesätze `HTStilSatz`: `statuslampen` (aktiv), `schaltplan`,
+  `zimmerkarte`, `abfahrtstafel`, `patchfeld` (Werte aus `entwuerfe/quellen/stile.json`). Wechsel = eine Zeile: `HTStyle.aktiv`.
+  Die vier anderen haben nur Hell-Werte und keine eingebundenen Schriften (dann Systemschrift).
+- Farben je Rolle mit Hell- und Dunkel-Wert (`UIColor(dynamicProvider:)`); Farbe nur als Leuchte (grün bereit, bernstein vermutet/läuft, rot ungeschützt).
+- Schriften (OFL, `Resources/Fonts`, in `project.yml` unter `UIAppFonts`), PostScript-Namen: `BaiJamjuree-SemiBold`, `BaiJamjuree-Bold`,
+  `Geologica-Regular`, `Geologica-Medium`, `Geologica-Bold`, `SometypeMono-Regular`, `SometypeMono-SemiBold`. Geologica und Sometype Mono
+  sind statische Schnitte, mit fontTools (`varLib.instancer`) aus den variablen Google-Fonts-Dateien erzeugt (Geologica: CRSV 0, SHRP 0, slnt 0).
+  Fehlt eine Schrift, nimmt `HTStyle.Schrift` die Systemschrift. Alle Schriften wachsen mit Dynamic Type (`relativeTo`).
+- Formen: Ecken 4 pt, Rahmen 2 pt, Leuchte 12 pt, Strecke 4 pt (ungeschützt gestrichelt 3/9), Wippschalter 72 pt, Taste mit 6-pt-Unterkante,
+  Schiebeschalter 58 × 30 pt, Mindest-Tippfläche 44 pt. Keine Schatten, Verläufe, Karten-Stapel, SF-Symbole im Kreis.
+- Menüleiste: eigene Leiste (kein `TabView`) Unterwegs · Zuhause · Tagebuch · Ich mit Linien-Symbolen (`MenueSymbol`, SwiftUI-Pfade).
+  Die WLAN-Prüfung ist kein eigener Reiter mehr, sondern öffnet aus „Unterwegs“ (Prüf-Leuchten antippen).
+- Ehrlich weggelassen, weil die App es nicht kann: QR-Sucher im Einrichten (WireGuard kommt später), 2,4/5 GHz, „Im Heimnetz: …“,
+  Widget auf der Fahrkarte, Kaufdatum (StoreKit-Abfrage fehlt; Zeile zeigt „gekauft“). Kein Zuhause → Taste „Zuhause einrichten“ statt Wippschalter.
+- Neu in der Logik (getestet): `WLANBewertung.herkunft/kurzKey/titelKey`, `Tagebuch.abschnitte/zaehlwerk/besuche/tabelle`, `AppDaten.letztePruefung`.
 
 ## In der CI noch zu prüfen (kein Mac in der Arbeitsumgebung, Swift nie kompiliert)
 1. Kompiliert alles mit dem Xcode der CI (Swift 5-Modus)? Besonders: `withCheckedThrowingContinuation` um die Rückruf-Fassungen von
    `NEVPNManager`, `fetchLastDisconnectError` (iOS 16), `NEHotspotNetwork.fetchCurrent`, `getaddrinfo`, `NWConnection`.
-2. Laufen die 30 Tests grün (Test-Ziel läuft in der App; die App prüft beim Start das WLAN – im Simulator ohne WLAN-Namen, harmlos)?
+2. Laufen die 34 Tests grün (Test-Ziel läuft in der App; die App prüft beim Start das WLAN – im Simulator ohne WLAN-Namen, harmlos)?
 3. Erzeugt XcodeGen das Schema mit `storeKitConfiguration` ohne Fehler?
 4. Wird die App überhaupt gebaut? `scripts/aktive_apps.txt` lässt zurzeit nur GainPlate und Wiederwert bauen (siehe unten).
+
+5. Stil: werden die Schriften geladen (PostScript-Namen oben)? Bricht nichts bei großer Schrift (Dynamic Type)? Dunkelmodus prüfen.
 
 ## Bekannte Risiken
 - **Apple 5.4:** VPN-Apps nur von Organisationen; Inhaber ist als Einzelperson angemeldet (SOLL „Hürden“). Vor Einreichung klären.
