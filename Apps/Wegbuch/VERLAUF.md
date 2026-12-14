@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-14 16:41 Wien · Konto 2 · auftraege.md 16:30–18:35 („Grundstile neu … kein KI-Look … Astra entwirft immer mit“) · Entwürfe neu (5 Stile, 7×5 Varianten, Prüfer-Gegenprobe bestanden), Stilregister, Astra-Entwürfe + Abstimmung Runde 1 angefragt, Umbau der App auf Platz 1 begonnen.
 - 2026-12-14 16:12 Wien · Konto 2 · Startauftrag koordination/start-konto2/fahrtenbuch.md („übernimm sofort alle Apps bis Mittwoch 9 Uhr“) · Konto 2 übernimmt Fahrtenbuch (Chat „1 App-Programmierung › Fahrtenbuch“, Konto 2).
 - 2026-12-14 ~15:00 Wien · Konto 1 · (Startauftrag: „dann Bau mit Platz 1 bis zur ersten Testversion“) · Erster Stand gebaut (Quelltext, Tests, 8 Sprachen), nicht kompiliert.
 - 2026-12-14 13:55 Wien · Konto 1 · Steuerung (Nachricht): „Ab sofort NIE ArtifactData … schreib deine Seiten-Daten als Dateien“ · Projektseite nur noch über koordination/projektseite/; Entwurfsseite als Datei fertig.

@@ -4,6 +4,10 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 16:41 (Konto 2): **Neue Entwürfe fertig** (`entwuerfe/index.html`, `entwuerfe.json`, `bewertung.md`, `theme-platz1.md`): Stil „Wegweiser“
+  (#1450A0 / Fristen-Gelb #F6C200, Sofia Sans + Extra Condensed); Platz 1: Eingang 2, Einordnen 5, Plus 2, Fahrten 2, Bericht 2, Mehr 2, Gesamt 2.
+  Gegenprobe (frischer Prüfer ohne Vorwissen): alle 7 „klar andere App“, „Agentur“. Restrisiko: Blau evtl. nah am Marktführer („Corporate-Blau“) → Astra fragen.
+  Astra: Entwürfe `frage-design-wegbuch-entwurf-1` und Abstimmung Runde 1 `frage-design-wegbuch-1` (cznay1, docs/qualitaet/gegenlesen/). Umbau der Views auf Platz 1 läuft.
 - 14.12.2026 (Konto 2): **Übernahme durch Konto 2.** Vorrang jetzt: Entwürfe nach SOLL.md-Nachträgen 15:40–18:15 neu
   (5 eigene Grundstile + Stilregister, je Bildschirm 5 Varianten mit Driversnote-Nachzeichnung, Bewertung A–F mit zweitem Bewerter,
   Abstand ≥ 4/6 sichtbar und ≥ 3/6 Aufbau, 2 Markenzeichen, kein KI-Look) → Astra-Abstimmung → App auf Platz 1 umbauen.
