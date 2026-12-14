@@ -34,6 +34,19 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Handfest nicht gibt (kein `DataSheetTests`) → 0 echte Treffer.
 - Netz: `apps.apple.com`, `invoicesimple.com`, `download.swift.org` gesperrt; kein Swift-Compiler in der Umgebung.
 
+## Stand (14.12.2026, Teil 4, Konto 2) – NEUESTER STAND
+- Konto 2 hat übernommen (Commit „Konto 2 übernimmt …“, Zeile ÜBERNOMMEN in an-steuerung.md).
+- Prüflauf Build 2 (Run 49315746835, Commit 77f02bde, Stil Zollstock) stand lange in der Schlange; erst danach auf diesen Zweig pushen.
+- Design-Abstimmung (SOLL 17:30/17:45/18:15) begonnen, Protokoll `entwuerfe/abstimmung.md`:
+  - 35 Entwurfsbilder aus `auswahl.html` mit Playwright erzeugt (Skript: Seite laden, je `figure .sc` ein Bild, deviceScaleFactor 2),
+    auf cznay1 unter `docs/qualitaet/gegenlesen/eingabe/design-handfest/`, Auftrag `design-handfest-auftrag.md`.
+  - Runde 0 (Claude-Unter-Agent blind): Aufbau 5/6, 4/6, 5/6, 4/6, 6/6 anders; **Mehr 2/6 und Gesamtbild 0/6 durchgefallen**;
+    KI-Look knapp „Agentur“. Plus-Blatt und Vorschlag-Etikett schon umgebaut (nicht kompiliert).
+  - Runde 1 Astra blind angefragt (anfrage.txt: frage-design-handfest-1a/1b/1c). Ergebnis in `docs/qualitaet/gegenlesen/frage-design-handfest-1*.md`.
+- Nächste Schritte: Astra-Ergebnis lesen → Stellungnahme/verbesserte Entwürfe (Mehr neu, Gesamtbild als Plakat, V1 neutral nachstellen)
+  → Runde 2 (Dateien als Erwiderung: frühere Astra-Datei + stellungnahme-design-handfest-1.md + neue Bilder) → Einigung → in der App umsetzen
+  (Mehr mit Briefkopf oben, Start-Summen als Band, Senden „7 von 8“ verdichtet) → Prüflauf → Stilregister (Startaufbau, Diagrammart) eintragen.
+
 ## Stand (14.12.2026, Teil 3, Konto 1)
 - **Sprachauswahl** (Auftrag 04:40): `Sources/L10n.swift` (`LanguageSettings`, `AppLanguageChoice`), Mehr → „Sprache“ (`LanguageView` in
   `MoreView.swift`): Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL, sofort wirksam (Observation: `T()` liest `bundle`), Beträge/Datum
