@@ -336,22 +336,28 @@
    "nr": "13.1",
    "phase": "Entwurf",
    "titel": "Grundstile neu: 5 eigene Stilwelten mit eigenem Schriftpaar, Stilregister (SOLL 15:40/16:30)",
-   "status": "laeuft",
-   "stunden": 3
+   "status": "erledigt",
+   "stunden": 3,
+   "datum": "2026-12-14",
+   "ergebnis": "5 Stile: Wegweiser (Empfehlung), Kassenbuch, Fahrzeugschein, Leitplanke, Straßenatlas; Stilregister eingetragen"
   },
   {
    "nr": "13.2",
    "phase": "Entwurf",
    "titel": "Je Bildschirm 5 Varianten: Marktführer-Nachzeichnung + 4 eigene, 1 Empfehlung (SOLL 15:40)",
-   "status": "laeuft",
-   "stunden": 4
+   "status": "erledigt",
+   "stunden": 4,
+   "datum": "2026-12-14",
+   "ergebnis": "7 Bildschirme × 5 Varianten, Apps/Wegbuch/entwuerfe/index.html"
   },
   {
    "nr": "13.3",
    "phase": "Entwurf",
    "titel": "Bewertung A–F mit zweitem Bewerter, Abstand zum Marktführer, kein KI-Look (SOLL 17:00–18:15)",
-   "status": "laeuft",
-   "stunden": 2
+   "status": "erledigt",
+   "stunden": 2,
+   "datum": "2026-12-14",
+   "ergebnis": "Bewertung mit zweitem Prüfer ohne Vorwissen; Gegenprobe Graustufen: alle 7 klar andere App; KI-Look: Agentur (entwuerfe/bewertung.md)"
   },
   {
    "nr": "13.35",
@@ -365,8 +371,9 @@
    "nr": "13.4",
    "phase": "Entwurf",
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben (SOLL 17:45/18:15)",
-   "status": "offen",
-   "stunden": 2
+   "status": "laeuft",
+   "stunden": 2,
+   "ergebnis": "Runde 1 blind angefragt (frage-design-wegbuch-1)"
   },
   {
    "nr": "13.5",
@@ -642,7 +649,7 @@
  "zustaendig": "Konto 2",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "Konto 2 hat übernommen (14.12.). Entwürfe werden nach den neuen Design-Regeln neu gemacht (5 eigene Grundstile, je Bildschirm 5 Varianten, kein KI-Look), danach Abstimmung mit Astra und Umbau der gebauten App auf Platz 1.",
+ "stand": "Neue Entwürfe fertig (Stil „Wegweiser“, Platz 1 je Bildschirm, Prüfer-Gegenprobe bestanden). Astra-Abstimmung und Astra-Entwürfe laufen; danach Umbau der App.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "Neue Entwürfe fertig bewerten, Abstimmung mit Astra, App auf Platz 1 umbauen; Prüflauf sobald die App in der Bau-Liste steht.",
@@ -710,6 +717,15 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T15:28:22Z",
- "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)"
+ "aktualisiert": "2026-12-14T15:40:52Z",
+ "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
+ "ergebnisse": [
+  {
+   "titel": "Entwürfe neu (5 Grundstile, 7×5 Varianten, Bewertung)",
+   "fassung": "2",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Wegbuch/entwuerfe/index.html",
+   "zweig": "claude/fahrtenbuch-leitbild"
+  }
+ ]
 }
