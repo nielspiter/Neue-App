@@ -13,3 +13,4 @@
 | 2026-12-14 19:35–19:50 | Konto 1 | Stündlicher Wecker; Auftrag 19:50 („Videos … abholen“); Konto 2 > 2 Std. ohne Commit | Video-Auswertung (33 Videos) in LEITBILD.md 4a eingearbeitet |
 | 2026-12-14 ca. 21:20 Wien | Konto 2 (Teil 2) | Wecker (nach Neustart) | Stand von Konto 1 übernommen, neue Aufträge 19:30–23:40 in UEBERGABE.md, Übergabe an Teil 3 (Kontext voll) |
 | 2026-12-14 ca. 21:20–21:50 Wien | Konto 2 (Teil 3) | Übernahme; Aufträge 19:40/19:50 (Name, Logo, Marke) | 10 Namen geprüft (Platz 1 Komposa), 3 Symbol-Entwürfe, SOLL.md Abschnitt 17, Astra-Auftrag Name/Symbol eingereicht |
+| 2026-12-14 ca. 22:20–22:30 Wien | Konto 2 (Teil 3) | Wecker; Aufträge 19:30 (Recherche-Mindestumfang), 22:00 (Engstellen zuerst) | Internet-Recherche nachgeholt (65 Bewertungen, 26 Hilfeartikel, 10 Tests), Code vorab geprüft, 2 Baufehler behoben |

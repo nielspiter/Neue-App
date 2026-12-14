@@ -61,6 +61,9 @@ der nächste Nachbar von Zutatenklar im Zweck.
 Quellen: https://kimola.com/reports/in-depth-yuka-app-customer-feedback-analysis-report-app-store-us-157894 ;
 https://justuseapp.com/en/app/1092799236/yuka-produkt-scanner/reviews (automatische Auswertung von ca. 92.800 Bewertungen: 55,9 % negativ – mit Vorsicht) ;
 https://macaron.im/de/blog/yuka-app-review ; https://osana.co/blog/is-yuka-reliable.
+Nachtrag 14.12. 22:30 Wien (Recherche-Mindestumfang 19:30): 65 Einzelbewertungen, 26 Hilfeartikel, 10 Tests/Foren in `docs/recherche-internet.md`.
+Wichtig: Yuka wertet „kann Spuren enthalten“ nicht aus, kein Halal/Koscher (nur „ohne Schwein“), Rind-/Schweinegelatine nicht unterschieden; 17/65 Klagen = Datenfehler.
+Lücke: Sterne nur bei 9 Bewertungen sichtbar (App-Store-/Trustpilot-Seiten hier gesperrt) → nachholen.
 **Folgerung für Zutatenklar:** Der Foto-statt-Barcode-Weg von Zutatenklar löst genau die Hauptklage „Produkt fehlt“ (Importware);
 das ist der stärkste Vorsprung und gehört auf die Startseite.
 
