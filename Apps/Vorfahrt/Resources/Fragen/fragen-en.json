@@ -1,0 +1,918 @@
+[
+ {
+  "id": "g01",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A ball rolls onto the road between parked cars. What should you expect?",
+  "answers": [
+   {
+    "text": "A child runs after the ball",
+    "correct": true
+   },
+   {
+    "text": "The ball rolls past, there is no danger",
+    "correct": false
+   },
+   {
+    "text": "A child suddenly steps out between the cars",
+    "correct": true
+   }
+  ],
+  "explanation": "Where a ball rolls, a child is often close by. Be ready to brake and slow down."
+ },
+ {
+  "id": "g02",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Fog, visibility under 50 m. What is your maximum speed?",
+  "answers": [],
+  "explanation": "With visibility under 50 m due to fog, snow or rain: no more than 50 km/h (StVO § 3).",
+  "number": 50,
+  "unit": "km/h"
+ },
+ {
+  "id": "g03",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Your car is aquaplaning. What do you do?",
+  "answers": [
+   {
+    "text": "Press the clutch or take your foot off the gas",
+    "correct": true
+   },
+   {
+    "text": "Hold the steering wheel calm and straight",
+    "correct": true
+   },
+   {
+    "text": "Brake hard",
+    "correct": false
+   }
+  ],
+  "explanation": "The tyres have lost contact with the road. Do not brake or steer until they grip again."
+ },
+ {
+  "id": "g04",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A school bus with hazard lights stops at a bus stop. What do you do?",
+  "answers": [
+   {
+    "text": "Pass only at walking pace",
+    "correct": true
+   },
+   {
+    "text": "Pass at 30 km/h",
+    "correct": false
+   },
+   {
+    "text": "Wait if necessary so passengers are not endangered",
+    "correct": true
+   }
+  ],
+  "explanation": "This also applies to oncoming traffic: walking pace and enough distance (StVO § 20)."
+ },
+ {
+  "id": "g05",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "At night a deer suddenly stands at the roadside. What is right?",
+  "answers": [
+   {
+    "text": "Dip the headlights and sound the horn",
+    "correct": true
+   },
+   {
+    "text": "Brake and keep the wheel straight",
+    "correct": true
+   },
+   {
+    "text": "Swerve sharply",
+    "correct": false
+   }
+  ],
+  "explanation": "Swerving often ends at a tree or in oncoming traffic. Brake, dip lights, sound the horn."
+ },
+ {
+  "id": "g06",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "You approach this sign. What applies?",
+  "answers": [
+   {
+    "text": "Rail vehicles have priority",
+    "correct": true
+   },
+   {
+    "text": "I have priority if there is no barrier",
+    "correct": false
+   },
+   {
+    "text": "I must not overtake here",
+    "correct": true
+   }
+  ],
+  "explanation": "St Andrew's cross: rail vehicles have priority. No overtaking before level crossings (StVO § 19).",
+  "sign": "201"
+ },
+ {
+  "id": "v01",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb: how long is the reaction distance at 50 km/h (in metres)?",
+  "answers": [],
+  "explanation": "(speed ÷ 10) × 3 = 5 × 3 = 15 m.",
+  "number": 15,
+  "unit": "m"
+ },
+ {
+  "id": "v02",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb: how long is the normal braking distance at 50 km/h (in metres)?",
+  "answers": [],
+  "explanation": "(speed ÷ 10)² = 5 × 5 = 25 m.",
+  "number": 25,
+  "unit": "m"
+ },
+ {
+  "id": "v03",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb “half the speedometer”: what distance (in metres) at 100 km/h?",
+  "answers": [],
+  "explanation": "Half the speed value in metres: 100 ÷ 2 = 50 m.",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "v04",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "When is overtaking forbidden?",
+  "answers": [
+   {
+    "text": "When the traffic situation is unclear",
+    "correct": true
+   },
+   {
+    "text": "When the car ahead is positioned to turn left and I pass on the right",
+    "correct": false
+   },
+   {
+    "text": "When I am not significantly faster than the car ahead",
+    "correct": true
+   }
+  ],
+  "explanation": "Overtake only when the situation is clear and you are much faster. A car turning left is passed on the right (StVO § 5)."
+ },
+ {
+  "id": "v05",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Motorway with three lanes, traffic is slowing to a crawl. Where do you form the emergency corridor?",
+  "answers": [
+   {
+    "text": "Between the left and the middle lane",
+    "correct": true
+   },
+   {
+    "text": "Between the middle and the right lane",
+    "correct": false
+   },
+   {
+    "text": "Already at walking pace, not only when stopped",
+    "correct": true
+   }
+  ],
+  "explanation": "Always between the far-left lane and the one next to it, as soon as traffic crawls (StVO § 11)."
+ },
+ {
+  "id": "v06",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "In town you overtake a cyclist. What is the minimum side distance (in metres)?",
+  "answers": [],
+  "explanation": "In town at least 1.5 m, outside towns at least 2 m (StVO § 5).",
+  "number": 1.5,
+  "unit": "m"
+ },
+ {
+  "id": "v07",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Outside towns you overtake a cyclist. What is the minimum side distance (in metres)?",
+  "answers": [],
+  "explanation": "Outside towns at least 2 m, in town at least 1.5 m (StVO § 5).",
+  "number": 2,
+  "unit": "m"
+ },
+ {
+  "id": "v08",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "What applies to your phone while driving?",
+  "answers": [
+   {
+    "text": "Hold it only when the engine is fully switched off",
+    "correct": true
+   },
+   {
+    "text": "It is allowed during the automatic engine stop at traffic lights",
+    "correct": false
+   },
+   {
+    "text": "Hands-free calls are allowed",
+    "correct": true
+   }
+  ],
+  "explanation": "An automatic start-stop halt does not count as switched off (StVO § 23)."
+ },
+ {
+  "id": "v09",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Speed limit for cars in towns if nothing else is signed (km/h)?",
+  "answers": [],
+  "explanation": "In towns 50 km/h (StVO § 3).",
+  "number": 50,
+  "unit": "km/h"
+ },
+ {
+  "id": "v10",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Speed limit for cars outside towns without signs (not motorway), in km/h?",
+  "answers": [],
+  "explanation": "Outside towns 100 km/h for cars (StVO § 3).",
+  "number": 100,
+  "unit": "km/h"
+ },
+ {
+  "id": "v11",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "What is the recommended speed on the motorway (km/h)?",
+  "answers": [],
+  "explanation": "130 km/h is a recommendation, not a limit – above it you share more liability in accidents.",
+  "number": 130,
+  "unit": "km/h"
+ },
+ {
+  "id": "v12",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "A pedestrian clearly wants to cross at a zebra crossing. What applies?",
+  "answers": [
+   {
+    "text": "I must let them cross",
+    "correct": true
+   },
+   {
+    "text": "I must not overtake at the zebra crossing",
+    "correct": true
+   },
+   {
+    "text": "Only children have priority",
+    "correct": false
+   }
+  ],
+  "explanation": "Pedestrians at the crossing have priority; no overtaking there (StVO § 26)."
+ },
+ {
+  "id": "p01",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Junction without signs or lights. Who has priority?",
+  "answers": [
+   {
+    "text": "Whoever comes from the right",
+    "correct": true
+   },
+   {
+    "text": "Whoever reaches the junction first",
+    "correct": false
+   },
+   {
+    "text": "Whoever goes straight on",
+    "correct": false
+   }
+  ],
+  "explanation": "Without signs, traffic from the right has priority (StVO § 8)."
+ },
+ {
+  "id": "p02",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "What does this sign mean?",
+  "answers": [
+   {
+    "text": "I must give way",
+    "correct": true
+   },
+   {
+    "text": "I must stop in every case",
+    "correct": false
+   },
+   {
+    "text": "I have priority at the next junction",
+    "correct": false
+   }
+  ],
+  "explanation": "“Give way”: wait if traffic comes; stop only if necessary.",
+  "sign": "205"
+ },
+ {
+  "id": "p03",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "What does this sign require?",
+  "answers": [
+   {
+    "text": "Stop, even if the road is clear",
+    "correct": true
+   },
+   {
+    "text": "Give way",
+    "correct": true
+   },
+   {
+    "text": "Stop only if crossing traffic comes",
+    "correct": false
+   }
+  ],
+  "explanation": "Stop: always stop (at the line, or where you can see) and then give way.",
+  "sign": "206"
+ },
+ {
+  "id": "p04",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "What applies from this sign onwards?",
+  "answers": [
+   {
+    "text": "I have priority at the following junctions",
+    "correct": true
+   },
+   {
+    "text": "Outside towns I must not park on the carriageway",
+    "correct": true
+   },
+   {
+    "text": "I may drive faster than 100 km/h",
+    "correct": false
+   }
+  ],
+  "explanation": "Priority road: priority until it ends or another sign; outside towns no parking on the carriageway.",
+  "sign": "306"
+ },
+ {
+  "id": "p05",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "What does this sign mean?",
+  "answers": [
+   {
+    "text": "Priority at the next junction",
+    "correct": true
+   },
+   {
+    "text": "Priority at all following junctions",
+    "correct": false
+   },
+   {
+    "text": "Oncoming traffic must wait",
+    "correct": false
+   }
+  ],
+  "explanation": "This triangle applies only to the next junction.",
+  "sign": "301"
+ },
+ {
+  "id": "p06",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You turn left, oncoming traffic goes straight on. Who must wait?",
+  "answers": [
+   {
+    "text": "I, turning left",
+    "correct": true
+   },
+   {
+    "text": "The oncoming traffic",
+    "correct": false
+   },
+   {
+    "text": "Whoever is slower",
+    "correct": false
+   }
+  ],
+  "explanation": "Turning left, you let oncoming traffic pass (StVO § 9)."
+ },
+ {
+  "id": "p07",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "The light is green, a police officer signals “stop”. What applies?",
+  "answers": [
+   {
+    "text": "I stop",
+    "correct": true
+   },
+   {
+    "text": "Green comes first, I drive",
+    "correct": false
+   },
+   {
+    "text": "Police signals override traffic lights",
+    "correct": true
+   }
+  ],
+  "explanation": "Instructions from police officers override all other rules (StVO § 36)."
+ },
+ {
+  "id": "p08",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You enter a roundabout with this sign. What is right?",
+  "answers": [
+   {
+    "text": "Traffic in the roundabout has priority",
+    "correct": true
+   },
+   {
+    "text": "I must signal when entering",
+    "correct": false
+   },
+   {
+    "text": "I must signal when leaving",
+    "correct": true
+   }
+  ],
+  "explanation": "Do not signal when entering, signal right when leaving (StVO § 8).",
+  "sign": "215"
+ },
+ {
+  "id": "p09",
+  "topic": "priority",
+  "basis": "G",
+  "points": 3,
+  "text": "Red light with this green arrow sign next to it. What may you do?",
+  "answers": [
+   {
+    "text": "Turn right after stopping",
+    "correct": true
+   },
+   {
+    "text": "Turn right without stopping",
+    "correct": false
+   },
+   {
+    "text": "Only if I do not obstruct or endanger anyone",
+    "correct": true
+   }
+  ],
+  "explanation": "Green arrow: stop first, then turn right carefully (StVO § 37).",
+  "sign": "720"
+ },
+ {
+  "id": "s01",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What does this sign mean?",
+  "answers": [
+   {
+    "text": "I may drive at most 30 km/h",
+    "correct": true
+   },
+   {
+    "text": "I must drive at least 30 km/h",
+    "correct": false
+   },
+   {
+    "text": "It only applies when wet",
+    "correct": false
+   }
+  ],
+  "explanation": "Maximum speed: applies until lifted or a new sign.",
+  "sign": "274"
+ },
+ {
+  "id": "s02",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What does this sign mean?",
+  "answers": [
+   {
+    "text": "I must not enter here",
+    "correct": true
+   },
+   {
+    "text": "Stopping is forbidden",
+    "correct": false
+   },
+   {
+    "text": "Only lorries must not enter",
+    "correct": false
+   }
+  ],
+  "explanation": "No entry, usually at the end of a one-way street.",
+  "sign": "267"
+ },
+ {
+  "id": "s03",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What applies at this sign?",
+  "answers": [
+   {
+    "text": "I must not drive in by car",
+    "correct": true
+   },
+   {
+    "text": "I may push a bicycle in",
+    "correct": true
+   },
+   {
+    "text": "Only lorries are forbidden",
+    "correct": false
+   }
+  ],
+  "explanation": "No vehicles of any kind; pushing bicycles is allowed.",
+  "sign": "250"
+ },
+ {
+  "id": "s04",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What does this sign mean?",
+  "answers": [
+   {
+    "text": "Stopping is forbidden",
+    "correct": true
+   },
+   {
+    "text": "A short stop to get out is allowed",
+    "correct": false
+   },
+   {
+    "text": "Parking is allowed only at night",
+    "correct": false
+   }
+  ],
+  "explanation": "No stopping at all on the carriageway, not even briefly.",
+  "sign": "283"
+ },
+ {
+  "id": "s05",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What is allowed at this sign?",
+  "answers": [
+   {
+    "text": "Stopping to let people in or out",
+    "correct": true
+   },
+   {
+    "text": "Parking for two hours",
+    "correct": false
+   },
+   {
+    "text": "Stopping to load or unload",
+    "correct": true
+   }
+  ],
+  "explanation": "Restricted stopping: stops up to 3 minutes, getting in/out and loading are allowed.",
+  "sign": "286"
+ },
+ {
+  "id": "s06",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What applies at this sign?",
+  "answers": [
+   {
+    "text": "I may only drive in the direction of the arrow",
+    "correct": true
+   },
+   {
+    "text": "There is no oncoming car traffic",
+    "correct": true
+   },
+   {
+    "text": "I may only reverse-park here",
+    "correct": false
+   }
+  ],
+  "explanation": "One-way street: only in the arrow direction; cyclists may come towards you if an extra sign allows it.",
+  "sign": "220"
+ },
+ {
+  "id": "s07",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "What does this sign announce?",
+  "answers": [
+   {
+    "text": "A danger point",
+    "correct": true
+   },
+   {
+    "text": "Road works with a detour",
+    "correct": false
+   },
+   {
+    "text": "I must be especially alert",
+    "correct": true
+   }
+  ],
+  "explanation": "Danger point: a hazard without its own sign – slow down and be ready to brake.",
+  "sign": "101"
+ },
+ {
+  "id": "u01",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "What applies to an idling engine?",
+  "answers": [
+   {
+    "text": "Unnecessary idling is forbidden",
+    "correct": true
+   },
+   {
+    "text": "Warming up before driving protects the engine",
+    "correct": false
+   },
+   {
+    "text": "Switch it off during longer waits, e.g. at level crossings",
+    "correct": true
+   }
+  ],
+  "explanation": "Unnecessary noise and exhaust are forbidden (StVO § 30); the engine warms fastest while driving."
+ },
+ {
+  "id": "u02",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "How do you drive economically?",
+  "answers": [
+   {
+    "text": "Shift up early",
+    "correct": true
+   },
+   {
+    "text": "Anticipate and let the car roll",
+    "correct": true
+   },
+   {
+    "text": "Leave the roof box on permanently",
+    "correct": false
+   }
+  ],
+  "explanation": "Low revs and steady driving save fuel; roof racks increase drag."
+ },
+ {
+  "id": "b01",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "What must you carry while driving?",
+  "answers": [
+   {
+    "text": "Driving licence",
+    "correct": true
+   },
+   {
+    "text": "Registration certificate part I",
+    "correct": true
+   },
+   {
+    "text": "Registration certificate part II (title)",
+    "correct": false
+   }
+  ],
+  "explanation": "Carry part I and your licence; keep part II safe at home."
+ },
+ {
+  "id": "b02",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Breakdown on the motorway. How far back do you place the warning triangle?",
+  "answers": [
+   {
+    "text": "About 200 m behind the vehicle",
+    "correct": true
+   },
+   {
+    "text": "About 50 m behind the vehicle",
+    "correct": false
+   },
+   {
+    "text": "Right next to the vehicle",
+    "correct": false
+   }
+  ],
+  "explanation": "Guide values: in town about 50 m, outside towns about 100 m, motorway about 200 m. Wear a safety vest, get behind the barrier."
+ },
+ {
+  "id": "b03",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "Which children need a child seat in the car?",
+  "answers": [
+   {
+    "text": "Under 12 years and shorter than 150 cm",
+    "correct": true
+   },
+   {
+    "text": "Only children under 3",
+    "correct": false
+   },
+   {
+    "text": "Children under 150 cm, also in the back seat",
+    "correct": true
+   }
+  ],
+  "explanation": "Children under 12 and under 150 cm only with a suitable child seat (StVO § 21)."
+ },
+ {
+  "id": "t01",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "What is the minimum tyre tread depth (in mm)?",
+  "answers": [],
+  "explanation": "By law 1.6 mm (StVZO § 36); 3 mm recommended for summer, 4 mm for winter tyres.",
+  "number": 1.6,
+  "unit": "mm"
+ },
+ {
+  "id": "t02",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "How do you recognise approved winter tyres (bought new)?",
+  "answers": [
+   {
+    "text": "By the mountain symbol with a snowflake",
+    "correct": true
+   },
+   {
+    "text": "Only by “M+S”",
+    "correct": false
+   },
+   {
+    "text": "By the colour of the sidewall",
+    "correct": false
+   }
+  ],
+  "explanation": "Since October 2024 only tyres with the mountain-snowflake symbol count in icy conditions."
+ },
+ {
+  "id": "t03",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "When do you check tyre pressure correctly?",
+  "answers": [
+   {
+    "text": "With cold tyres",
+    "correct": true
+   },
+   {
+    "text": "Right after a long motorway drive",
+    "correct": false
+   },
+   {
+    "text": "Regularly, about every two weeks",
+    "correct": true
+   }
+  ],
+  "explanation": "Warm tyres show too high a pressure. Values are in the fuel flap or the manual."
+ },
+ {
+  "id": "t04",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "How can you tell that the brakes may be faulty?",
+  "answers": [
+   {
+    "text": "The car pulls to one side when braking",
+    "correct": true
+   },
+   {
+    "text": "The brake pedal goes unusually far down",
+    "correct": true
+   },
+   {
+    "text": "The engine revs up when idling",
+    "correct": false
+   }
+  ],
+  "explanation": "Both are warning signs: go to a garage at once."
+ },
+ {
+  "id": "e01",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 5,
+  "text": "Which blood alcohol limit applies during the probation period?",
+  "answers": [
+   {
+    "text": "0.0 per mille",
+    "correct": true
+   },
+   {
+    "text": "0.5 per mille",
+    "correct": false
+   },
+   {
+    "text": "0.3 per mille if I feel fit",
+    "correct": false
+   }
+  ],
+  "explanation": "During probation and under 21 there is a total alcohol ban (StVG § 24c)."
+ },
+ {
+  "id": "e02",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "You get tired while driving. What really helps?",
+  "answers": [
+   {
+    "text": "Taking a break",
+    "correct": true
+   },
+   {
+    "text": "Open the window and turn up the music, then carry on",
+    "correct": false
+   },
+   {
+    "text": "A short nap of about 15–20 minutes",
+    "correct": true
+   }
+  ],
+  "explanation": "Fresh air and music only help briefly. Only sleep and breaks help."
+ },
+ {
+  "id": "e03",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "You take a new medicine. What do you do?",
+  "answers": [
+   {
+    "text": "Read the package leaflet",
+    "correct": true
+   },
+   {
+    "text": "If in doubt, ask a doctor or pharmacist",
+    "correct": true
+   },
+   {
+    "text": "Drive as long as I notice nothing",
+    "correct": false
+   }
+  ],
+  "explanation": "Many medicines make you tired or slower, often unnoticed."
+ }
+]

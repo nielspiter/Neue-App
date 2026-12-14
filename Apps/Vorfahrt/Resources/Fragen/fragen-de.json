@@ -1,0 +1,918 @@
+[
+ {
+  "id": "g01",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Ball rollt zwischen parkenden Autos auf die Straße. Womit müssen Sie rechnen?",
+  "answers": [
+   {
+    "text": "Ein Kind läuft dem Ball hinterher",
+    "correct": true
+   },
+   {
+    "text": "Der Ball rollt vorbei, es besteht keine Gefahr",
+    "correct": false
+   },
+   {
+    "text": "Ein Kind tritt plötzlich zwischen den Autos hervor",
+    "correct": true
+   }
+  ],
+  "explanation": "Wo ein Ball rollt, ist ein Kind oft nicht weit. Bremsbereit sein und langsamer fahren."
+ },
+ {
+  "id": "g02",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Nebel, Sichtweite unter 50 m. Wie schnell dürfen Sie höchstens fahren?",
+  "answers": [],
+  "explanation": "Bei Sichtweite unter 50 m durch Nebel, Schneefall oder Regen höchstens 50 km/h (StVO § 3).",
+  "number": 50,
+  "unit": "km/h"
+ },
+ {
+  "id": "g03",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Ihr Auto schwimmt auf (Aquaplaning). Was tun Sie?",
+  "answers": [
+   {
+    "text": "Kupplung treten bzw. Gas wegnehmen",
+    "correct": true
+   },
+   {
+    "text": "Lenkrad ruhig und gerade halten",
+    "correct": true
+   },
+   {
+    "text": "Kräftig bremsen",
+    "correct": false
+   }
+  ],
+  "explanation": "Die Reifen haben keinen Kontakt zur Straße. Nicht bremsen oder lenken, bis sie wieder greifen."
+ },
+ {
+  "id": "g04",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Schulbus hält mit Warnblinklicht an einer Haltestelle. Wie verhalten Sie sich?",
+  "answers": [
+   {
+    "text": "Nur mit Schrittgeschwindigkeit vorbeifahren",
+    "correct": true
+   },
+   {
+    "text": "Mit 30 km/h vorbeifahren",
+    "correct": false
+   },
+   {
+    "text": "Wenn nötig warten, damit Fahrgäste nicht gefährdet werden",
+    "correct": true
+   }
+  ],
+  "explanation": "Gilt auch für den Gegenverkehr: Schrittgeschwindigkeit und so viel Abstand, dass niemand gefährdet wird (StVO § 20)."
+ },
+ {
+  "id": "g05",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Nachts steht plötzlich ein Reh am Straßenrand. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Abblenden und hupen",
+    "correct": true
+   },
+   {
+    "text": "Bremsen und das Lenkrad gerade halten",
+    "correct": true
+   },
+   {
+    "text": "Ruckartig ausweichen",
+    "correct": false
+   }
+  ],
+  "explanation": "Ausweichen endet oft am Baum oder im Gegenverkehr. Bremsen, abblenden, hupen."
+ },
+ {
+  "id": "g06",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie nähern sich diesem Zeichen. Was gilt?",
+  "answers": [
+   {
+    "text": "Schienenfahrzeuge haben Vorrang",
+    "correct": true
+   },
+   {
+    "text": "Ich habe Vorrang, wenn keine Schranke da ist",
+    "correct": false
+   },
+   {
+    "text": "Ich darf hier nicht überholen",
+    "correct": true
+   }
+  ],
+  "explanation": "Andreaskreuz: Schienenfahrzeuge haben Vorrang. Vor Bahnübergängen ist Überholen verboten (StVO § 19).",
+  "sign": "201"
+ },
+ {
+  "id": "v01",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel: Wie lang ist der Reaktionsweg bei 50 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "(Geschwindigkeit ÷ 10) × 3 = 5 × 3 = 15 m.",
+  "number": 15,
+  "unit": "m"
+ },
+ {
+  "id": "v02",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel: Wie lang ist der normale Bremsweg bei 50 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "(Geschwindigkeit ÷ 10)² = 5 × 5 = 25 m.",
+  "number": 25,
+  "unit": "m"
+ },
+ {
+  "id": "v03",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel „halber Tacho“: Welcher Abstand (in Metern) bei 100 km/h?",
+  "answers": [],
+  "explanation": "Halber Tachowert in Metern: 100 ÷ 2 = 50 m.",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "v04",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Wann ist Überholen verboten?",
+  "answers": [
+   {
+    "text": "Bei unklarer Verkehrslage",
+    "correct": true
+   },
+   {
+    "text": "Wenn der Vordere sich zum Linksabbiegen eingeordnet hat und ich rechts vorbeifahre",
+    "correct": false
+   },
+   {
+    "text": "Wenn ich nicht wesentlich schneller bin als der Vordere",
+    "correct": true
+   }
+  ],
+  "explanation": "Überholen nur bei klarer Lage und mit wesentlich höherer Geschwindigkeit. Wer links abbiegt, wird rechts überholt (StVO § 5)."
+ },
+ {
+  "id": "v05",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Autobahn mit drei Fahrstreifen, der Verkehr stockt. Wo bilden Sie die Rettungsgasse?",
+  "answers": [
+   {
+    "text": "Zwischen dem linken und dem mittleren Fahrstreifen",
+    "correct": true
+   },
+   {
+    "text": "Zwischen dem mittleren und dem rechten Fahrstreifen",
+    "correct": false
+   },
+   {
+    "text": "Schon bei Schrittgeschwindigkeit, nicht erst beim Stillstand",
+    "correct": true
+   }
+  ],
+  "explanation": "Immer zwischen dem ganz linken und dem rechts daneben liegenden Streifen, sobald es stockt (StVO § 11)."
+ },
+ {
+  "id": "v06",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Innerorts überholen Sie eine Radfahrerin. Welcher seitliche Mindestabstand (in Metern)?",
+  "answers": [],
+  "explanation": "Innerorts mindestens 1,5 m, außerorts mindestens 2 m (StVO § 5).",
+  "number": 1.5,
+  "unit": "m"
+ },
+ {
+  "id": "v07",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Außerorts überholen Sie einen Radfahrer. Welcher seitliche Mindestabstand (in Metern)?",
+  "answers": [],
+  "explanation": "Außerorts mindestens 2 m, innerorts mindestens 1,5 m (StVO § 5).",
+  "number": 2,
+  "unit": "m"
+ },
+ {
+  "id": "v08",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Was gilt für das Handy am Steuer?",
+  "answers": [
+   {
+    "text": "In die Hand nehmen nur bei ganz ausgeschaltetem Motor",
+    "correct": true
+   },
+   {
+    "text": "Beim automatischen Motor-Stopp an der Ampel ist es erlaubt",
+    "correct": false
+   },
+   {
+    "text": "Telefonieren mit Freisprechanlage ist erlaubt",
+    "correct": true
+   }
+  ],
+  "explanation": "Der Start-Stopp-Halt zählt nicht als ausgeschaltet (StVO § 23)."
+ },
+ {
+  "id": "v09",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Höchstgeschwindigkeit für Pkw innerorts, wenn nichts anderes angezeigt ist (km/h)?",
+  "answers": [],
+  "explanation": "Innerorts 50 km/h (StVO § 3).",
+  "number": 50,
+  "unit": "km/h"
+ },
+ {
+  "id": "v10",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Höchstgeschwindigkeit für Pkw außerorts ohne Zeichen (nicht Autobahn) in km/h?",
+  "answers": [],
+  "explanation": "Außerorts 100 km/h für Pkw (StVO § 3).",
+  "number": 100,
+  "unit": "km/h"
+ },
+ {
+  "id": "v11",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Wie hoch ist die Richtgeschwindigkeit auf der Autobahn (km/h)?",
+  "answers": [],
+  "explanation": "130 km/h ist eine Empfehlung, keine Grenze – darüber haftet man bei Unfällen eher mit.",
+  "number": 130,
+  "unit": "km/h"
+ },
+ {
+  "id": "v12",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Fußgänger will am Zebrastreifen erkennbar über die Straße. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich muss ihm das Überqueren ermöglichen",
+    "correct": true
+   },
+   {
+    "text": "Am Zebrastreifen darf ich nicht überholen",
+    "correct": true
+   },
+   {
+    "text": "Vorrang haben nur Kinder",
+    "correct": false
+   }
+  ],
+  "explanation": "Fußgänger am Überweg haben Vorrang; dort darf nicht überholt werden (StVO § 26)."
+ },
+ {
+  "id": "p01",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Kreuzung ohne Zeichen und ohne Ampel. Wer hat Vorfahrt?",
+  "answers": [
+   {
+    "text": "Wer von rechts kommt",
+    "correct": true
+   },
+   {
+    "text": "Wer zuerst an der Kreuzung ist",
+    "correct": false
+   },
+   {
+    "text": "Wer geradeaus fährt",
+    "correct": false
+   }
+  ],
+  "explanation": "Ohne Regelung gilt rechts vor links (StVO § 8)."
+ },
+ {
+  "id": "p02",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Was bedeutet dieses Zeichen?",
+  "answers": [
+   {
+    "text": "Ich muss Vorfahrt gewähren",
+    "correct": true
+   },
+   {
+    "text": "Ich muss in jedem Fall anhalten",
+    "correct": false
+   },
+   {
+    "text": "Ich habe an der nächsten Kreuzung Vorfahrt",
+    "correct": false
+   }
+  ],
+  "explanation": "„Vorfahrt gewähren“: warten, wenn Verkehr kommt; anhalten nur wenn nötig.",
+  "sign": "205"
+ },
+ {
+  "id": "p03",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Was verlangt dieses Zeichen?",
+  "answers": [
+   {
+    "text": "Anhalten, auch wenn frei ist",
+    "correct": true
+   },
+   {
+    "text": "Vorfahrt gewähren",
+    "correct": true
+   },
+   {
+    "text": "Nur anhalten, wenn Querverkehr kommt",
+    "correct": false
+   }
+  ],
+  "explanation": "Stopp: immer anhalten (an der Haltlinie, sonst mit Einblick) und dann Vorfahrt gewähren.",
+  "sign": "206"
+ },
+ {
+  "id": "p04",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Was gilt ab diesem Zeichen?",
+  "answers": [
+   {
+    "text": "Ich habe an den folgenden Kreuzungen Vorfahrt",
+    "correct": true
+   },
+   {
+    "text": "Außerorts darf ich auf der Fahrbahn nicht parken",
+    "correct": true
+   },
+   {
+    "text": "Ich darf schneller als 100 km/h fahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Vorfahrtstraße: Vorfahrt bis zum Ende oder zu einem anderen Zeichen; außerorts Parkverbot auf der Fahrbahn.",
+  "sign": "306"
+ },
+ {
+  "id": "p05",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Was bedeutet dieses Zeichen?",
+  "answers": [
+   {
+    "text": "Vorfahrt an der nächsten Kreuzung oder Einmündung",
+    "correct": true
+   },
+   {
+    "text": "Vorfahrt an allen folgenden Kreuzungen",
+    "correct": false
+   },
+   {
+    "text": "Der Gegenverkehr muss warten",
+    "correct": false
+   }
+  ],
+  "explanation": "Das Dreieck mit dem Balken gilt nur für die nächste Kreuzung oder Einmündung.",
+  "sign": "301"
+ },
+ {
+  "id": "p06",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie biegen links ab, der Gegenverkehr fährt geradeaus. Wer muss warten?",
+  "answers": [
+   {
+    "text": "Ich als Linksabbieger",
+    "correct": true
+   },
+   {
+    "text": "Der Gegenverkehr",
+    "correct": false
+   },
+   {
+    "text": "Wer langsamer ist",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer links abbiegt, lässt den entgegenkommenden Verkehr durch (StVO § 9)."
+ },
+ {
+  "id": "p07",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Die Ampel zeigt Grün, ein Polizist gibt Ihnen das Zeichen „Halt“. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich halte an",
+    "correct": true
+   },
+   {
+    "text": "Grün geht vor, ich fahre",
+    "correct": false
+   },
+   {
+    "text": "Zeichen der Polizei gehen der Ampel vor",
+    "correct": true
+   }
+  ],
+  "explanation": "Weisungen von Polizeibeamten gehen allen anderen Regeln vor (StVO § 36)."
+ },
+ {
+  "id": "p08",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie fahren in einen Kreisverkehr mit diesem Zeichen. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Wer im Kreis fährt, hat Vorfahrt",
+    "correct": true
+   },
+   {
+    "text": "Beim Einfahren muss ich blinken",
+    "correct": false
+   },
+   {
+    "text": "Beim Ausfahren muss ich blinken",
+    "correct": true
+   }
+  ],
+  "explanation": "Beim Hineinfahren nicht blinken, beim Hinausfahren rechts blinken (StVO § 8).",
+  "sign": "215"
+ },
+ {
+  "id": "p09",
+  "topic": "priority",
+  "basis": "G",
+  "points": 3,
+  "text": "Rote Ampel mit diesem grünen Pfeil-Schild daneben. Was dürfen Sie?",
+  "answers": [
+   {
+    "text": "Nach dem Anhalten rechts abbiegen",
+    "correct": true
+   },
+   {
+    "text": "Ohne Anhalten rechts abbiegen",
+    "correct": false
+   },
+   {
+    "text": "Nur, wenn ich niemanden behindere oder gefährde",
+    "correct": true
+   }
+  ],
+  "explanation": "Grünpfeil: erst anhalten, dann vorsichtig rechts abbiegen (StVO § 37).",
+  "sign": "720"
+ },
+ {
+  "id": "s01",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was bedeutet dieses Zeichen?",
+  "answers": [
+   {
+    "text": "Ich darf höchstens 30 km/h fahren",
+    "correct": true
+   },
+   {
+    "text": "Ich muss mindestens 30 km/h fahren",
+    "correct": false
+   },
+   {
+    "text": "Es gilt nur bei Nässe",
+    "correct": false
+   }
+  ],
+  "explanation": "Zulässige Höchstgeschwindigkeit: gilt bis zur Aufhebung oder zur nächsten Kreuzung mit neuem Zeichen.",
+  "sign": "274"
+ },
+ {
+  "id": "s02",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was bedeutet dieses Zeichen?",
+  "answers": [
+   {
+    "text": "Ich darf hier nicht einfahren",
+    "correct": true
+   },
+   {
+    "text": "Halten ist verboten",
+    "correct": false
+   },
+   {
+    "text": "Nur Lkw dürfen nicht einfahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Verbot der Einfahrt, meist am Ende einer Einbahnstraße.",
+  "sign": "267"
+ },
+ {
+  "id": "s03",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was gilt bei diesem Zeichen?",
+  "answers": [
+   {
+    "text": "Mit dem Auto darf ich nicht hineinfahren",
+    "correct": true
+   },
+   {
+    "text": "Ein Fahrrad darf ich hineinschieben",
+    "correct": true
+   },
+   {
+    "text": "Verboten sind nur Lkw",
+    "correct": false
+   }
+  ],
+  "explanation": "Verbot für Fahrzeuge aller Art; Schieben von Fahrrädern ist erlaubt.",
+  "sign": "250"
+ },
+ {
+  "id": "s04",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was bedeutet dieses Zeichen?",
+  "answers": [
+   {
+    "text": "Halten ist verboten",
+    "correct": true
+   },
+   {
+    "text": "Kurz zum Aussteigen halten ist erlaubt",
+    "correct": false
+   },
+   {
+    "text": "Parken ist nur nachts erlaubt",
+    "correct": false
+   }
+  ],
+  "explanation": "Absolutes Haltverbot: auf der Fahrbahn auch nicht kurz halten.",
+  "sign": "283"
+ },
+ {
+  "id": "s05",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was ist bei diesem Zeichen erlaubt?",
+  "answers": [
+   {
+    "text": "Halten zum Ein- oder Aussteigen",
+    "correct": true
+   },
+   {
+    "text": "Zwei Stunden parken",
+    "correct": false
+   },
+   {
+    "text": "Halten zum Be- oder Entladen",
+    "correct": true
+   }
+  ],
+  "explanation": "Eingeschränktes Haltverbot: Halten bis 3 Minuten, Ein- und Aussteigen sowie Laden erlaubt.",
+  "sign": "286"
+ },
+ {
+  "id": "s06",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was gilt bei diesem Zeichen?",
+  "answers": [
+   {
+    "text": "Ich darf nur in Pfeilrichtung fahren",
+    "correct": true
+   },
+   {
+    "text": "Gegenverkehr mit Autos gibt es nicht",
+    "correct": true
+   },
+   {
+    "text": "Ich darf hier nur rückwärts einparken",
+    "correct": false
+   }
+  ],
+  "explanation": "Einbahnstraße: nur in Pfeilrichtung; Radfahrer dürfen entgegenkommen, wenn ein Zusatzzeichen das erlaubt.",
+  "sign": "220"
+ },
+ {
+  "id": "s07",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "Was kündigt dieses Zeichen an?",
+  "answers": [
+   {
+    "text": "Eine Gefahrstelle",
+    "correct": true
+   },
+   {
+    "text": "Eine Baustelle mit Umleitung",
+    "correct": false
+   },
+   {
+    "text": "Ich muss besonders aufmerksam sein",
+    "correct": true
+   }
+  ],
+  "explanation": "Gefahrstelle: Gefahr ohne eigenes Zeichen – langsamer und bremsbereit.",
+  "sign": "101"
+ },
+ {
+  "id": "u01",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Was gilt für den laufenden Motor im Stand?",
+  "answers": [
+   {
+    "text": "Unnötiges Laufenlassen ist verboten",
+    "correct": true
+   },
+   {
+    "text": "Vor dem Losfahren warm laufen lassen schont den Motor",
+    "correct": false
+   },
+   {
+    "text": "Bei längerem Warten, etwa an Bahnübergängen, abschalten",
+    "correct": true
+   }
+  ],
+  "explanation": "Unnötiger Lärm und Abgas sind verboten (StVO § 30); der Motor wird beim Fahren am schnellsten warm."
+ },
+ {
+  "id": "u02",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Wie fahren Sie sparsam?",
+  "answers": [
+   {
+    "text": "Früh hochschalten",
+    "correct": true
+   },
+   {
+    "text": "Vorausschauend fahren und rollen lassen",
+    "correct": true
+   },
+   {
+    "text": "Dachbox dauerhaft montiert lassen",
+    "correct": false
+   }
+  ],
+  "explanation": "Niedrige Drehzahl und gleichmäßiges Fahren sparen; Dachaufbauten erhöhen den Luftwiderstand."
+ },
+ {
+  "id": "b01",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Was müssen Sie beim Fahren dabeihaben?",
+  "answers": [
+   {
+    "text": "Führerschein",
+    "correct": true
+   },
+   {
+    "text": "Zulassungsbescheinigung Teil I",
+    "correct": true
+   },
+   {
+    "text": "Zulassungsbescheinigung Teil II (Fahrzeugbrief)",
+    "correct": false
+   }
+  ],
+  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause."
+ },
+ {
+  "id": "b02",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Panne auf der Autobahn. In welchem Abstand stellen Sie das Warndreieck auf?",
+  "answers": [
+   {
+    "text": "Etwa 200 m hinter dem Fahrzeug",
+    "correct": true
+   },
+   {
+    "text": "Etwa 50 m hinter dem Fahrzeug",
+    "correct": false
+   },
+   {
+    "text": "Direkt am Fahrzeug",
+    "correct": false
+   }
+  ],
+  "explanation": "Richtwerte: innerorts etwa 50 m, außerorts etwa 100 m, Autobahn etwa 200 m. Warnweste anziehen, hinter die Schutzplanke."
+ },
+ {
+  "id": "b03",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "Welche Kinder brauchen im Auto einen Kindersitz?",
+  "answers": [
+   {
+    "text": "Unter 12 Jahren und kleiner als 150 cm",
+    "correct": true
+   },
+   {
+    "text": "Nur Kinder unter 3 Jahren",
+    "correct": false
+   },
+   {
+    "text": "Kinder unter 150 cm, auch auf dem Rücksitz",
+    "correct": true
+   }
+  ],
+  "explanation": "Kinder unter 12 Jahren und unter 150 cm nur mit passendem Kindersitz (StVO § 21)."
+ },
+ {
+  "id": "t01",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "Wie tief muss das Reifenprofil mindestens sein (in mm)?",
+  "answers": [],
+  "explanation": "Gesetzlich 1,6 mm (StVZO § 36); empfohlen sind bei Sommerreifen 3 mm, bei Winterreifen 4 mm.",
+  "number": 1.6,
+  "unit": "mm"
+ },
+ {
+  "id": "t02",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "Woran erkennen Sie zulässige Winterreifen (neu gekauft)?",
+  "answers": [
+   {
+    "text": "Am Bergsymbol mit Schneeflocke",
+    "correct": true
+   },
+   {
+    "text": "Nur an „M+S“",
+    "correct": false
+   },
+   {
+    "text": "An der Farbe der Reifenflanke",
+    "correct": false
+   }
+  ],
+  "explanation": "Seit Oktober 2024 gelten bei Glätte nur Reifen mit dem Bergsymbol mit Schneeflocke."
+ },
+ {
+  "id": "t03",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "Wann prüfen Sie den Reifendruck richtig?",
+  "answers": [
+   {
+    "text": "Bei kalten Reifen",
+    "correct": true
+   },
+   {
+    "text": "Direkt nach einer langen Autobahnfahrt",
+    "correct": false
+   },
+   {
+    "text": "Regelmäßig, etwa alle zwei Wochen",
+    "correct": true
+   }
+  ],
+  "explanation": "Warme Reifen zeigen zu hohen Druck. Werte stehen in der Tankklappe oder der Betriebsanleitung."
+ },
+ {
+  "id": "t04",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "Woran erkennen Sie, dass die Bremse defekt sein könnte?",
+  "answers": [
+   {
+    "text": "Das Auto zieht beim Bremsen zu einer Seite",
+    "correct": true
+   },
+   {
+    "text": "Das Bremspedal lässt sich ungewöhnlich weit durchtreten",
+    "correct": true
+   },
+   {
+    "text": "Der Motor dreht im Leerlauf hoch",
+    "correct": false
+   }
+  ],
+  "explanation": "Beides sind Warnzeichen: sofort in die Werkstatt."
+ },
+ {
+  "id": "e01",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 5,
+  "text": "Welche Promillegrenze gilt in der Probezeit?",
+  "answers": [
+   {
+    "text": "0,0 Promille",
+    "correct": true
+   },
+   {
+    "text": "0,5 Promille",
+    "correct": false
+   },
+   {
+    "text": "0,3 Promille, wenn ich mich fit fühle",
+    "correct": false
+   }
+  ],
+  "explanation": "In der Probezeit und unter 21 Jahren gilt absolutes Alkoholverbot (StVG § 24c)."
+ },
+ {
+  "id": "e02",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie werden auf der Fahrt müde. Was hilft wirklich?",
+  "answers": [
+   {
+    "text": "Eine Pause machen",
+    "correct": true
+   },
+   {
+    "text": "Fenster auf und Musik laut, dann geht es weiter",
+    "correct": false
+   },
+   {
+    "text": "Ein kurzer Schlaf von etwa 15–20 Minuten",
+    "correct": true
+   }
+  ],
+  "explanation": "Frische Luft und Musik wirken nur kurz. Nur Schlaf und Pausen helfen."
+ },
+ {
+  "id": "e03",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie nehmen ein neues Medikament. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Beipackzettel lesen",
+    "correct": true
+   },
+   {
+    "text": "Im Zweifel Ärztin oder Apotheke fragen",
+    "correct": true
+   },
+   {
+    "text": "Fahren, solange ich nichts merke",
+    "correct": false
+   }
+  ],
+  "explanation": "Viele Medikamente machen müde oder langsamer, oft unbemerkt."
+ }
+]
