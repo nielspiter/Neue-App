@@ -12,10 +12,11 @@ und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fa
 | Bundle-ID | `com.nielspiter.wandklar` |
 | Proxy-ID | `mold` (`proxy/src/recipes/mold.ts`) |
 | Abos | `wandklar.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wandklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
-| Gratis | 3 Befunde (Nachkontrollen zählen als Befund); alles andere ohne Abo |
+| Gratis | 3 Befunde; Nachkontrollen gespeicherter Stellen sind frei (`Recipe.scanConfig`, `isFreeOfCharge`); alles andere ohne Abo |
 | Aufbau | Leiste mit Mittelknopf, Fragebogen mit Balken, Zeilen, linksbündig, drei Seiten → sofort erstes Foto, Bezahlseite „Vergleich“, Analyse mit Scan-Strahl, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten mit Schatten, kantige einfarbige Knöpfe, reiner Hintergrund, Serifenschrift sehr fett (Zeile „Wandklar“ in `docs/VARIANTEN.md`) |
-| Farben | Salbeigrün `#4F7D57`, Ocker `#C98A2B` |
-| Bereiche | Heute · Stellen · (Kamera) · Lüften · Profil |
+| Farben | Grunddesign „Klarblau“ (seit 14.12.2026, Empfehlung `entwuerfe/auswahl.html`): Blau `#1F5FAE`, Hellblau `#0B7FA0`, serifenlose kräftige Schrift |
+| Bereiche | Prüfen · Verlauf · (Kamera) · Lüften · Profil |
+| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Auswahl im Profil |
 
 ## Eigener Nutzen
 - **Befund im Gutachten-Stil:** Art (Schimmel, Feuchtefleck, Kondenswasser, Salzausblühung, Wasserschaden, Riss ...),
