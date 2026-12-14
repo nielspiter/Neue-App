@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Astra-Teile (Entwürfe, Name) laufen, sobald OpenAI-Guthaben da ist; bis dahin Platz 1 (von zwei Claude-Bewertern bestätigt) in die App bauen (Aufgabe 40).",
+ "naechstes": "Astra-Entwürfe und Namensvorschläge abholen, gemeinsame Wahl; parallel Platz 1 bauen (Aufgabe 40).",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
@@ -475,11 +475,12 @@
    "nr": 36,
    "phase": "Bau",
    "titel": "Eigene Schriften des Grundstils (Anton / Public Sans) in die App bündeln",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Anton + Public Sans (400/600/800) in der App, Lizenz OFL beigelegt, eigene Schrift-Rangordnung für alle App-Bildschirme; kompiliert im nächsten Prüflauf.",
+   "link": "Apps/JagdKarte/Resources/Fonts/LIZENZEN.md",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 37,
@@ -498,7 +499,7 @@
    "titel": "Design-Abstimmung mit Astra (SOLL 17:45/18:35): Astra entwirft 2 Varianten je Bildschirm + 1 Grundstil, dann gemeinsame blinde Wahl über alle Entwürfe, bis 3 Runden; entwuerfe/abstimmung.md",
    "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "Astra-Entwurfsauftrag gestartet 14.12. (Lauf Konzept-Gegenlesen, 6 Marktführer-Bilder). Lauf abgebrochen; seit ca. 17:27 Wien kein OpenAI-Guthaben (alle Astra-Läufe scheitern). Auftrag bleibt in anfrage.txt offen.",
+   "ergebnis": "Astra-Entwurfsauftrag eingereiht; Guthaben wieder da (20:20), läuft im aktuellen Gegenlesen-Lauf mit.",
    "link": "docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-entwurf-auftrag.md",
    "stunden": 3
   },
@@ -616,6 +617,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Eigene Schriften des Grundstils (Anton, Public Sans) in die App eingebaut."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Name geprüft: „Jagd-Karte“ ist nicht international; Vorschläge mit Empfehlung „Revira“. Astra wartet auf Guthaben."
   },
   {
@@ -647,6 +652,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T16:45:00Z",
+ "aktualisiert": "2026-12-14T17:00:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
