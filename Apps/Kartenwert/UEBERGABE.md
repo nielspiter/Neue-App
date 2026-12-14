@@ -21,8 +21,9 @@ TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nich
 4. **Name + Logo:** Astra `frage-name-kartenwert-1` (Zeile ~182) noch offen. Dann blind gemeinsam bewerten (Claude: `marke/claude-vorschlaege.md`,
    Platz 1 Rarivo), übernehmen: App-Anzeigename (project.yml `CFBundleDisplayName`, Store-Texte STORE.md 8 Sprachen), App-Symbol.
 5. Videos 39 (Bildschirm-Katalog ab 45 vom Video-Chat) → dann Nachbesserung nach SOLL 23:40.
-Gegenlesen-Läufe nie parallel starten (nur dispatch, wenn kein „Konzept-Gegenlesen“ läuft/wartet). Wecker: trig_016id9Au1kGwkNFPT3X6JLLD wurde auf
-Teil 5 umgehängt (neu angelegt); trig_01UqAQjupdtxXxAni5UeZoNe (zweiter Wecker) weckt ggf. noch Teil 4.
+Gegenlesen-Läufe nie parallel starten (nur dispatch, wenn kein „Konzept-Gegenlesen“ läuft/wartet). Teil 5 = session_017o49zB99kCPZUfqDgWPnWD, neuer
+Wecker trig_01Me4hGotiu77pz2btc1TzJV (stündlich :35). Die alten Wecker trig_016id9Au1kGwkNFPT3X6JLLD und trig_01UqAQjupdtxXxAni5UeZoNe (auf Teil 4)
+ließen sich nicht löschen (Freigabe nötig); weckt einer Teil 4, macht Teil 4 nichts mehr.
 
 **Teil 4 (Konto 2, ab 14.12. ca. 17:00 UTC), Stand jetzt:**
 - Prüflauf CI 49327906086 **grün**, TestFlight 49369943594 **grün** (Konto 1 hat das abgeholt). Neues Aussehen ist als Testversion oben.
