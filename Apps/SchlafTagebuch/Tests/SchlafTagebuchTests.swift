@@ -77,7 +77,7 @@ final class SchlafTagebuchTests: XCTestCase {
     }
 
     func testSleepPlanBedtime() {
-        XCTAssertEqual(SleepPlan.bedtime(wakeMinutes: 420, needMinutes: 450), 1425) // 23:45
+        XCTAssertEqual(SleepPlan.bedtime(wakeMinutes: 420, needMinutes: 450), 1395) // 23:15 (7:00 − 7½ h − 15 min)
         XCTAssertEqual(SleepPlan.bedtime(wakeMinutes: 360, needMinutes: 540), 1245) // 20:45
         XCTAssertEqual(SleepPlan.reminder(bedtimeMinutes: 5), 1430)
     }
