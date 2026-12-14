@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rechnung A2: drei Schritte, KI-Vorschläge</title><style>body{margin:0;background:#E9E6E1}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;font-family:-apple-system,'SF Pro Text','Inter',system-ui,sans-serif;color:#1F1B17;background:#F5F3EF;display:flex;flex-direction:column}
+.ph *{box-sizing:border-box}
+.ph.dk{background:#F2EFEA}
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:15px;font-weight:600;flex:none}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 8px;flex:none}
+.hd h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
+.ib{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#E2570F;border-radius:6px;font-size:16px;font-weight:600}
+.sc{flex:1;overflow:hidden;padding:4px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.cd{background:#fff;border-radius:6px;padding:14px;box-shadow:0 1px 2px rgba(40,30,20,.08),0 4px 12px rgba(40,30,20,.08)}
+.lb{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6E655C;margin:0}
+.mu{color:#6E655C;font-size:14px}
+.t{font-size:16px;font-weight:600;margin:0}
+.s{font-size:13px;color:#6E655C;margin:2px 0 0}
+.row{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 0}
+.row+.row{border-top:1px solid #ECE7E0}
+.f1{flex:1;min-width:0}
+.amt{font-size:16px;font-weight:700;text-align:right;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.open{background:#FDEBDD;color:#9A3A06}.late{background:#F9DAD6;color:#9B1C12}.paid{background:#DDEFDF;color:#1D5E27}.draft{background:#ECE8E2;color:#5A5148}.sent{background:#FFF1CC;color:#6B4A00}
+.seg{display:flex;background:#E7E2DB;border-radius:6px;padding:3px;gap:2px}
+.seg span{flex:1;text-align:center;padding:10px 0;font-size:14px;font-weight:600;border-radius:4px;color:#4A433C;min-height:40px}
+.seg .on{background:#fff;color:#1F1B17;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chip{display:inline-flex;align-items:center;height:36px;padding:0 12px;border:1.5px solid #D9D2C9;border-radius:4px;font-size:14px;font-weight:600;background:#fff;white-space:nowrap}
+.chip.on{background:#1F1B17;color:#fff;border-color:#1F1B17}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border:0;border-radius:6px;color:#fff;font-weight:700;font-size:17px;background:linear-gradient(180deg,#F06A22,#D24C0A);width:100%;box-shadow:0 2px 6px rgba(210,76,10,.35)}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border:1.5px solid #E2570F;border-radius:6px;color:#C24A0B;font-weight:700;font-size:16px;background:#fff;width:100%}
+.tb{display:flex;align-items:flex-end;justify-content:space-around;height:86px;padding:0 4px 24px;background:#FFFFFF;border-top:1px solid #E2DCD4;flex:none}
+.ti{display:flex;flex-direction:column;align-items:center;gap:3px;width:66px;font-size:11px;font-weight:600;color:#7A7067;min-height:44px;justify-content:flex-end}
+.ti.on{color:#E2570F}
+.plus{width:56px;height:56px;margin-bottom:4px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(180deg,#F06A22,#D24C0A);box-shadow:0 3px 8px rgba(210,76,10,.4);border:0}
+.tb.dark{background:#1F1B17;border-top:0}.tb.dark .ti{color:#B9AFA5}.tb.dark .ti.on{color:#F2A516}
+.tb.dark .plus{background:#F2A516;color:#1F1B17;box-shadow:none}
+.band{background:#1F1B17;color:#F5F3EF}.band .mu,.band .s{color:#C9BFB4}
+.ai{background:#FFF6E3;border:1.5px dashed #E0A21B;border-radius:6px;padding:12px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px}
+.ck b{font-weight:600}
+.dot{width:22px;height:22px;border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800}
+.g{background:#2E8540}.w{background:#E0A21B;color:#1F1B17}
+.tag{white-space:nowrap;font-size:12px;font-weight:700;color:#9A3A06;background:#FDEBDD;padding:2px 6px;border-radius:3px}
+</style></head><body>
+<div class="ph "><div class="band"><div class="sb" style="color:#fff"><span>9:41</span><span style="font-size:13px">●●● ▮</span></div><header class="hd" style="padding-bottom:12px"><button class="ib" style="color:#F2A516"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div style="text-align:center"><p class="s" style="margin:0">Rechnung RE-2026-119</p><p style="margin:0;font-weight:800;font-size:22px">549,78 €</p></div><button class="ib" style="color:#F2A516"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg></button></header>
+<div style="display:flex;padding:0 16px 12px;gap:6px"><span style="flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-bottom:3px solid #2E8540;color:#C9BFB4">1 Kunde</span><span style="flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-bottom:3px solid #F2A516;color:#fff">2 Positionen</span><span style="flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-bottom:3px solid #4A433C;color:#8E847A">3 Abschluss</span></div></div>
+<div class="sc" style="padding-top:12px;gap:10px">
+<div class="ai"><div style="display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg><p class="t" style="font-size:15px">Aus Foto: 3 Vorschläge</p><span class="pill sent" style="margin-left:auto">Vorschlag – bitte prüfen</span></div>
+<div class="row" style="min-height:48px"><div class="f1"><p class="t" style="font-size:15px">Silikonfuge Dusche erneuern</p><p class="s">üblich 80–140 € · 4 lfm</p></div><button class="chip" style="height:40px">Übernehmen</button></div>
+<div class="row" style="min-height:48px"><div class="f1"><p class="t" style="font-size:15px">Fliese ersetzen (2 Stk)</p><p class="s">üblich 90–180 € inkl. Material</p></div><button class="chip" style="height:40px">Übernehmen</button></div></div>
+<div class="cd" style="padding:4px 14px">
+<div class="row"><div style="width:34px;height:34px;border-radius:4px;background:#1F1B17;color:#F2A516;font-weight:800;display:flex;align-items:center;justify-content:center">1</div><div class="f1"><p class="t">Waschtisch-Armatur getauscht</p><p class="s">1 Stk × 189,00 €</p></div><p class="amt">189,00 €</p></div>
+<div class="row"><div style="width:34px;height:34px;border-radius:4px;background:#1F1B17;color:#F2A516;font-weight:800;display:flex;align-items:center;justify-content:center">2</div><div class="f1"><p class="t">Arbeitszeit Monteur</p><p class="s">3,5 Std × 68,00 €</p></div><p class="amt">238,00 €</p></div>
+<div class="row"><div style="width:34px;height:34px;border-radius:4px;background:#1F1B17;color:#F2A516;font-weight:800;display:flex;align-items:center;justify-content:center">3</div><div class="f1"><p class="t">Anfahrt</p><p class="s">1 × 35,00 €</p></div><p class="amt">35,00 €</p></div></div>
+<button class="btn2" style="height:48px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Position hinzufügen</button>
+<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:14px" class="mu"><span>Netto 462,00 € · USt 87,78 €</span></div>
+<button class="btn">Weiter zum Abschluss <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+</body></html>
