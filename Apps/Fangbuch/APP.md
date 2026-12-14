@@ -11,10 +11,10 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Ordner / Anzeigename | `Apps/Fangbuch` / „Fangbuch“ |
 | Bundle-ID | `com.nielspiter.fangbuch` |
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
-| Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
+| Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis laut `Recipe.swift`), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
 | Aufbau | Menü nach Leitbild (`LEITBILD.md`, 14.12.2026): Leiste mit Mittelknopf, Heute · Gewässer · [Fang] · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), Bezahlseite „Vergleich“, Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
-| Farben | Schilfoliv `#4D6A1F`, Blinker-Gold `#E0A21B` |
+| Farben | Seeblau `#1C4FD6` (dunkel `#4F7DFF`), Signalorange `#D9480F` (dunkel `#F26B2A`), Ecken 12, Überschriften kräftig (Grunddesign-Empfehlung 14.12.2026, `entwuerfe/auswahl.html`); vorher Schilfoliv/Blinker-Gold |
 
 ## Eigener Nutzen
 - **Fangkarte mit Messbrett:** Länge als Balken auf einem Maßband, Schätzspanne dahinter, Schonmaß als rote Linie.
