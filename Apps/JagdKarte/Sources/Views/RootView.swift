@@ -43,7 +43,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "map", title: T("tab.map"), systemImage: "map") {
-                    MapScreen(drawRequest: drawRequest, onEntry: open)
+                    MapScreen(drawRequest: drawRequest, onEntry: openEntry)
                 },
                 ShellTab(id: "log", title: T("tab.log"), systemImage: "list.bullet") { LogView() },
                 ShellTab(id: "sit", title: T("tab.sit"), systemImage: "binoculars") { SitView() },
@@ -56,7 +56,7 @@ struct RootView: View {
         .sheet(isPresented: $showMenu, onDismiss: {
             if let kind = pendingKind {
                 pendingKind = nil
-                open(kind, nil, nil)
+                openEntry(kind, nil, nil)
             }
         }) {
             EntryMenu { kind in
@@ -73,17 +73,17 @@ struct RootView: View {
             location.request()
             switch ScreenshotSupport.open {
             case "menu": showMenu = true
-            case "harvest": open(.harvest, nil, nil)
-            case "sighting": open(.sighting, nil, nil)
-            case "facility": open(.facility, nil, nil)
-            case "draw": open(.revier, nil, nil)
+            case "harvest": openEntry(.harvest, nil, nil)
+            case "sighting": openEntry(.sighting, nil, nil)
+            case "facility": openEntry(.facility, nil, nil)
+            case "draw": openEntry(.revier, nil, nil)
             default: break
             }
         }
     }
 
     /// Öffnet ein Formular oder das Zeichnen. Gratis: ein Revier und `AppRecipe.freeFacilities` Einrichtungen.
-    private func open(_ kind: EntryKind, _ coord: Coord?, _ facilityID: UUID?) {
+    private func openEntry(_ kind: EntryKind, _ coord: Coord?, _ facilityID: UUID?) {
         let premium = core.purchases.hasAccess
         switch kind {
         case .revier:

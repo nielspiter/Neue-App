@@ -24,11 +24,29 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   **Entwurfsseite: https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT** (privat in Konto 2; der Inhaber muss sie ggf. über „Teilen“ freigeben).
   Platz 1: Karte-B1, Abschuss-B1, Leiste-A1, Strecke-B1, Ansitz-B1, Ich-B1, Gesamtbild-A1 (Farben Rost/Dämmerblau). Wahl des Inhabers steht aus.
 
+- 14.12.: **Erste Fassung gebaut** nach Platz 1 (offline geprüft: check_strings OK, kernimport 0 auffällig; quellwaechter
+  2 Treffer wie bei Fangbuch, das Werkzeug erwartet Wiederwert-Regeln). Noch **nie kompiliert** (kein Mac, kein CI-Lauf ohne Ja).
+  - `Sources/`: Game (Wildarten, Altersklassen, weidmännische Namen, Einrichtungen, Wind, Jagdjahr, Geo), Astro (Sonne NOAA,
+    bürgerliche Dämmerung = Büchsenlicht-Richtwert, Nachtzeit § 19 BJagdG, Mond), Models (SwiftData: Revier, Facility, Harvest,
+    Sighting; Tally/CSV), Recipe (Theme `.premium`, Variante, Abos, Bezahlseite, Fragebogen), WindStore (Wind von Hand, bis
+    Mitternacht), LocationProvider.
+  - `Views/`: RootView (Menü Karte · Strecke · [+] · Ansitz · Ich, Gratis-Grenzen 1 Revier/8 Einrichtungen), MapScreen (Karte-B1:
+    Sitz-Karte mit Wind, Ringen, „Abschuss hier“; langer Druck = Eintrag; Revier zeichnen), Forms (Abschuss-B1, Sichtung,
+    Einrichtung mit guten Windrichtungen), LogView (Strecke-B1), SitView (Ansitz-B1, Sonnenbogen, Strecke je Sitz = Premium),
+    ProfileScreen (Ich-B1, eigene Seite statt CoreSettingsView wegen KI-Texten), PlanView, Support (Bildschirmfotos, Beispiel-Revier).
+  - Texte aus `strings_gen.py` (eine Quelle, DE+EN; nach Änderung `python3 strings_gen.py` im App-Ordner).
+  - Symbol (`icon_motif.py`), Tests (Sonne, Mond, Wind, Jagdjahr, Fläche, Streckenliste), `screenshots.txt`, `APP.md`,
+    `docs/jagdkarte/privacy.html`, `support.html`.
+
 ## Nächster Schritt
-1. Bau mit Platz 1 (offline geprüft, kein CI-Lauf ohne Ja): Quelltext unter `Sources/` angefangen (Game, Astro, Models, Recipe,
-   App, Standort, Wind); es fehlen Ansichten (`Views/`), Texte DE/EN, project.yml, Symbol, Tests, APP.md, Datenschutzseiten.
-2. Nach Video-Auswertung `LEITBILD.md` nachtragen (Menünamen Jagdgefährte).
-3. Wahl des Inhabers einarbeiten, sobald sie kommt.
+1. Ergebnis des Gegenlesens auf Übersetzungsfehler einarbeiten (läuft).
+2. Ein Prüflauf (CI) für die erste Testversion – nur mit Ja (Regel 10.12.); vorher `scripts/aktive_apps.txt` NICHT ändern
+   (Datei unter scripts/); CI baut geänderte Apps über `changed_apps.sh`. Danach Bildschirmfotos prüfen.
+3. Wahl des Inhabers je Bildschirm einarbeiten, sobald sie kommt (Entwurfsseite oben).
+4. Danach: Wind-Vorhersage (WeatherKit, braucht Fähigkeit an der App-ID → Inhaber/Steuerung), geprüfte Jagdzeiten-Tabellen je Land,
+   Einrichtung auf der Karte verschieben, Abschuss bearbeiten, Sicherung wieder einlesen.
+5. Nach Video-Auswertung `LEITBILD.md` nachtragen (Menünamen Jagdgefährte).
 
 ## Offene Fragen
-- keine
+- Keine an den Inhaber offen außer der Wahl je Bildschirm. Preis-Vorschlag 22,99 €/Jahr, 2,99 €/Monat steht als „schon erledigt“
+  (Einspruch möglich). Name „Jagd-Karte“ ist Arbeitsname (Marke prüfen, Inhaber).

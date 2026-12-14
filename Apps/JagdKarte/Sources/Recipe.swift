@@ -38,8 +38,8 @@ enum AppRecipe {
     /// Strenge Gestaltung (`system = .premium`) wie alle neuen Apps (Handbuch Schritt 6).
     static let theme: Theme = {
         var theme = Theme(
-            accent: rust,
-            accentSecondary: dusk,
+            accent: AppRecipe.rust,
+            accentSecondary: AppRecipe.dusk,
             onAccent: .white,
             fontDesign: .default,
             cornerRadius: 12,

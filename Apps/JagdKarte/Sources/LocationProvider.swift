@@ -8,13 +8,13 @@ import Observation
 final class LocationProvider: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private let manager = CLLocationManager()
     private(set) var last: Coord?
-    private(set) var status: CLAuthorizationStatus
+    private(set) var status: CLAuthorizationStatus = .notDetermined
 
     override init() {
-        status = manager.authorizationStatus
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
+        status = manager.authorizationStatus
     }
 
     func request() {
