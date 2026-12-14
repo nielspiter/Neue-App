@@ -2,6 +2,7 @@
 
 Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis
 
+- 14.12. ca. 17:10 · Konto 2 · (Wecker, Aufträge 18:35/19:15) · Astra Runde 1 ausgewertet (einig: Befund, Lüften), Stellungnahme in abstimmung.md; 4 Hürden in HUERDEN.md. Nachfolger „Wandklar (Teil 2)“ konnte wegen einer Grenze nicht starten → beiseitegelegt, dieser Chat arbeitet mit seinem Wecker weiter.
 - 14.12. ca. 20:00 · Konto 2 · (Startauftrag, Vorrang a: SOLL.md 16:30–18:15) · 5 eigene Grundstile + 7×5 Varianten, Bewertung, Abstand, Stilregister; blinder Claude-Prüfer gleiche Wahl 7/7 („eher Agentur“), Verbesserungen eingebaut; Astra Runde 1 gestartet.
 - 14.12. ca. 19:00 · Konto 2 · (Startauftrag koordination/start-konto2/wandklar.md, Inhaber 14.12. 17:55/18:05) „übernimm sofort alle Apps bis Mittwoch 9 Uhr“ · Konto 2 übernimmt Wandklar; Konto-1-Chat kann still enden.
 - 14.12. 17:30 · Konto 1 · (Steuerung, Aufträge 14:40/14:50/15:00) Entwurfsseite neu mit Grunddesign und 5 Varianten, dann mit den Empfehlungen bauen · entwuerfe/auswahl.html angelegt, Klarblau und Befund V3 gebaut, Prüflauf für Testversion 2 gestartet.
