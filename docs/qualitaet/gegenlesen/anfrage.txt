@@ -122,3 +122,5 @@ frage-design-monatsrest-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-mona
 frage-design-zeilenweise-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-zeilenweise-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-zeilenweise-soll.md
 # Lauf: Hausakte (Scanner & PDF) – Astra entwirft selbst (SOLL.md 18:35): 1 Grundstil + 2 Varianten je Bildschirm, Konto 2
 frage-design-hausakte-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-hausakte-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-hausakte-soll.md
+# Lauf: Schaltpult/TV-Fernbedienung – Astra entwirft selbst (SOLL.md 18:35): 1 Grundstil + 2 Varianten je Bildschirm, Konto 2
+frage-design-schaltpult-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-schaltpult-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-schaltpult-soll.md
