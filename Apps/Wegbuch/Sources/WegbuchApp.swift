@@ -5,7 +5,7 @@ import PhotoCore
 struct WegbuchApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
     @State private var store = LogbookStore()
-    @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(WegLanguage.key) private var language = ""
 
     var body: some Scene {
         WindowGroup {
@@ -23,7 +23,7 @@ struct WegbuchApp: App {
             .environment(core)
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppLanguage.locale)
+            .environment(\.locale, WegLanguage.locale)
             .id(language)
             .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
         }

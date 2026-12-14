@@ -1,7 +1,7 @@
 import Foundation
 
 /// Sprachen der ersten Fassung (Inhaber 14.12.2026: DE, EN, FR, ES, IT, PT, NL, PL).
-enum AppLanguage {
+enum WegLanguage {
     static let key = "wb.language"
     /// Leer = wie das iPhone.
     static let codes = ["", "de", "en", "fr", "es", "it", "pt", "nl", "pl"]
@@ -30,22 +30,22 @@ enum AppLanguage {
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
 func T(_ key: String) -> String {
-    AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
+    WegLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: AppLanguage.locale, arguments: args)
+    String(format: T(key), locale: WegLanguage.locale, arguments: args)
 }
 
 extension Double {
     /// Kilometer mit einer Nachkommastelle, z. B. "23,4".
-    var km: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.locale)) }
+    var km: String { formatted(.number.precision(.fractionLength(1)).locale(WegLanguage.locale)) }
     /// Ganzer Tachostand mit Tausenderpunkt, z. B. "84.512".
-    var odo: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)) }
+    var odo: String { formatted(.number.precision(.fractionLength(0)).locale(WegLanguage.locale)) }
 }
 
 extension Date {
-    var dayShort: String { formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(AppLanguage.locale)) }
-    var timeShort: String { formatted(.dateTime.hour().minute().locale(AppLanguage.locale)) }
-    var monthYear: String { formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale)) }
+    var dayShort: String { formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(WegLanguage.locale)) }
+    var timeShort: String { formatted(.dateTime.hour().minute().locale(WegLanguage.locale)) }
+    var monthYear: String { formatted(.dateTime.month(.wide).year().locale(WegLanguage.locale)) }
 }

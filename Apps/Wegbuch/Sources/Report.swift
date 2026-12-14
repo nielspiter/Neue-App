@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import PhotoCore
 
 /// Bericht als PDF (mit Änderungsprotokoll und Prüfsumme, A4/A5) und als Tabelle (CSV, nur Zusatz).
@@ -39,7 +40,7 @@ enum ReportBuilder {
         let sum = totals.values.reduce(0, +)
         let rows = list.map { trip -> [String] in
             [
-                trip.start.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLanguage.locale)),
+                trip.start.formatted(.dateTime.day().month(.twoDigits).year().locale(WegLanguage.locale)),
                 [trip.from, trip.to].filter { !$0.isEmpty }.joined(separator: " → "),
                 trip.odoStart?.odo ?? "–",
                 trip.odoEnd?.odo ?? "–",
@@ -95,10 +96,13 @@ enum ReportBuilder {
         }
         let iso = ISO8601DateFormatter()
         let lines = list.map { t -> String in
-            [iso.string(from: t.start).prefix(10).description, iso.string(from: t.start), iso.string(from: t.end), t.from, t.to,
-             t.odoStart.map { String(format: "%.0f", $0) } ?? "", t.odoEnd.map { String(format: "%.0f", $0) } ?? "",
-             String(format: "%.1f", t.distance), t.purpose?.rawValue ?? "", t.reason, t.partner, t.detour, t.note, t.deleted ? "1" : "0"]
-                .map(field).joined(separator: ";")
+            let cols: [String] = [
+                String(iso.string(from: t.start).prefix(10)), iso.string(from: t.start), iso.string(from: t.end), t.from, t.to,
+                t.odoStart.map { String(format: "%.0f", $0) } ?? "", t.odoEnd.map { String(format: "%.0f", $0) } ?? "",
+                String(format: "%.1f", t.distance), t.purpose?.rawValue ?? "", t.reason, t.partner, t.detour, t.note,
+                t.deleted ? "1" : "0"
+            ]
+            return cols.map(field).joined(separator: ";")
         }
         return ([header.joined(separator: ";")] + lines).joined(separator: "\n")
     }

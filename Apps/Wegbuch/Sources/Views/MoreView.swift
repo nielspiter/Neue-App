@@ -6,7 +6,7 @@ import PhotoCore
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
     @AppStorage("wb.remindersOn") private var remindersOn = true
-    @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(WegLanguage.key) private var language = ""
     @State private var checkResult: String?
 
     var body: some View {
@@ -29,7 +29,7 @@ struct MoreView: View {
                         Task { await DeadlineReminders.refresh(open: store.openTrips) }
                     }
                     Picker(selection: $language) {
-                        ForEach(AppLanguage.codes, id: \.self) { Text(AppLanguage.name($0)).tag($0) }
+                        ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
                     } label: {
                         Label(T("more.language"), systemImage: "globe")
                     }
