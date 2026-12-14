@@ -1,0 +1,18 @@
+{
+ "id": "paket-schluessel",
+ "projekt": "paket",
+ "art": "entscheidung",
+ "frage": "Paket-Verfolgung: Soll die App den Stand Ihrer Pakete später automatisch abfragen? Dafür braucht es einen kostenlosen Abfrage-Schlüssel von DHL.",
+ "warum": "Bis dahin erkennt die App den Paketdienst selbst, öffnet auf Tipp dessen Verfolgungsseite, und Sie tragen den Stand per Fingertipp ein. Ich baue so weiter (Annahme).",
+ "optionen": [
+  "Später ja, ich hole den DHL-Schlüssel (Anleitung kommt)",
+  "Erst einmal ohne automatische Abfrage",
+  "Gleich einen bezahlten Sammeldienst für alle Paketdienste (ca. 119 $/Jahr)"
+ ],
+ "empfehlung": 1,
+ "anleitung": [],
+ "prio": 4,
+ "status": "offen",
+ "quelle": "koordination/entscheidungen/paket.md",
+ "erstellt": "2026-12-14"
+}

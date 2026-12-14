@@ -1,0 +1,449 @@
+{
+ "name": "Paket-Verfolgung (Paketlotse)",
+ "zustaendig": "Konto 1",
+ "leitbild": "pkge (Abgleich Parcel)",
+ "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
+ "aktualisiert": "2026-12-14T12:53:00Z",
+ "von": "1 App-Programmierung › Paket-Verfolgung",
+ "links": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/SOLL.md"
+  },
+  {
+   "titel": "Übergabe",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/UEBERGABE.md"
+  }
+ ],
+ "quellen": [
+  "Apps/Paketlotse/LEITBILD.md",
+  "Apps/Paketlotse/SOLL.md",
+  "Apps/Paketlotse/UEBERGABE.md",
+  "koordination/entscheidungen/paket.md"
+ ],
+ "ampel": "gruen",
+ "fortschritt": 30,
+ "stand": "Leitbild und Soll fertig. Annahme zur Paketdienst-Frage: Fassung 1 ohne Schlüssel (Dienst am Muster erkennen, offizielle Seite öffnen, Stand per Tipp); automatische Abfrage folgt, sobald ein Schlüssel da ist. Bau läuft.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Soll steht; Bau begonnen.",
+ "naechstes": "Bau mit Platz 1 (ca. 17.12.), dann Prüflauf und Testversion (ca. 20.12.).",
+ "niels_muss": "Nichts nötig. Später, wenn Sie mögen: DHL-Abfrage-Schlüssel (Frage paket-schluessel). Vor der Einreichung: Ihr Ja.",
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "soll": "pkge erforscht, Soll mit Menü",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "je Bildschirm 4 Entwürfe",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Bau mit Platz 1, offline geprüft",
+   "soll": "Menü, Hinzufügen in 3 Tipps, Abholen, Rücksendungen, Sprachauswahl",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-17",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Texte in 8 Sprachen, gegengelesen",
+   "soll": "DE EN FR ES IT PT NL PL",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-18",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Prüflauf + erste Testversion",
+   "soll": "TestFlight",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-20",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Automatische Abfrage (nach Schlüssel)",
+   "soll": "DHL-Schnittstelle, dann Sammeldienst",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Rückmelderunde",
+   "soll": "Ihre Hinweise eingebaut",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-30",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Einreichen (nur mit Ihrem Ja)",
+   "soll": "Messlatte erfüllt",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-10",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "App live",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-17",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Leitbild pkge (Abgleich Parcel); App Store aus der Umgebung gesperrt, Suchauszüge.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Beschreibung, Preise, Bildschirme aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten pkge/DHL gelesen (DHL: 250 Abfragen/Tag für Dritte).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt: viele Dienste; beklagt: Status hängt, Werbung, Abo-Ärger.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos beim Video-Chat beauftragt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "wartet auf Auswertungen des Video-Chats; Bau läuft trotzdem weiter",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste in LEITBILD.md.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü, Start, Abläufe, Bezahlseite in LEITBILD.md.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Sendungen · Abholen · ＋ · Rücksendungen · Ich; Vorsprung Rücksende-Wächter + Abholen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/SOLL.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "floating · segments · tiles · links · straightToScan · timeline · calm · none · cards · outlined · block, gradient · grouped · default, heavy (Eintrag durch die Steuerung).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/SOLL.md",
+   "stunden": 1,
+   "stunden_ist": 0.25
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Annahme: Platz 1 (Alles auf Auto)",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21,
+   "stunden": 1
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0
+  }
+ ],
+ "festlegungen": [
+  {
+   "datum": "2026-12-14",
+   "text": "Sendungsnummer + Paketdienst dürfen zur Abfrage hinaus (Ihr Ja 04:00)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Fassung 1 ohne Abfrage-Schlüssel, automatische Abfrage über austauschbaren Baustein später (DHL zuerst)."
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild pkge, Soll, Annahme Paketdienst-Frage, Bau begonnen."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/LEITBILD.md",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/SOLL.md",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ]
+}
