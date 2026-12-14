@@ -146,8 +146,9 @@ struct Hatch: View {
 
 // MARK: Zyklusband
 
-/// Der laufende Zyklus als Linealleiste (Markenzeichen auf „Heute“): Tagesstriche, gefüllt = Periode,
-/// schraffiert = geschätzt, senkrechter Strich = heute. Alle Tage 1-basiert.
+/// Der laufende Zyklus als Linealleiste (Markenzeichen auf „Heute“): Tagesstriche, gefüllt = Periode (eingetragen),
+/// schraffiert mit gestricheltem Rand = vorausberechnet, Linie = fruchtbar (geschätzt), Raute = Eisprung (geschätzt),
+/// senkrechter Strich = heute. Alle Tage 1-basiert.
 struct CycleRibbon: View {
     let days: Int
     let periodDays: Int
@@ -186,9 +187,9 @@ struct CycleRibbon: View {
             context.fill(Path(bar(1...periodDays)), with: .color(Palette.stamp))
         }
         if let fertile {
+            // Fruchtbar (geschätzt) als Linie wie im Kalender, nicht als Fläche.
             let r = bar(fertile)
-            Hatch.draw(in: context, rect: r, color: Palette.pencil)
-            context.stroke(Path(r.insetBy(dx: 0.75, dy: 0.75)), with: .color(Palette.pencil), lineWidth: 1.5)
+            context.fill(Path(CGRect(x: r.minX, y: base - 8, width: r.width, height: 6)), with: .color(Palette.pencil))
         }
         if let nextPeriod {
             let r = bar(nextPeriod)
@@ -197,8 +198,11 @@ struct CycleRibbon: View {
                            style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
         }
         if let ovulation, ovulation >= 1, ovulation <= n {
+            // Raute statt Punkt: auch ohne Farbe von Periode (Fläche) und fruchtbar (Schraffur) zu unterscheiden.
             let c = center(ovulation)
-            context.fill(Path(ellipseIn: CGRect(x: c - 6, y: 2, width: 12, height: 12)), with: .color(Palette.mustard))
+            let diamond = Diamond().path(in: CGRect(x: c - 7, y: 1, width: 14, height: 14))
+            context.fill(diamond, with: .color(Palette.mustard))
+            context.stroke(diamond, with: .color(Palette.ink), lineWidth: 1)
         }
 
         var baseline = Path()
@@ -239,7 +243,21 @@ struct CycleRibbon: View {
     }
 }
 
-/// Legende unter Band und Kalender.
+/// Raute (Eisprung, geschätzt).
+struct Diamond: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Legende unter Band und Kalender. Jede Art hat eine eigene Form (Fläche, Schraffur mit gestricheltem Rand, Linie,
+/// Raute, Punkt), damit sie auch ohne Farbe unterscheidbar ist.
 struct LegendItem: View {
     enum Kind { case period, forecast, fertile, ovulation, entry }
     let kind: Kind
@@ -260,10 +278,11 @@ struct LegendItem: View {
             Hatch(color: Palette.stamp, spacing: 4, lineWidth: 1.2)
                 .overlay(Rectangle().strokeBorder(Palette.stamp, style: StrokeStyle(lineWidth: 1.2, dash: [2, 1.5])))
         case .fertile:
-            Hatch(color: Palette.pencil, spacing: 4, lineWidth: 1.2)
-                .overlay(Rectangle().strokeBorder(Palette.pencil, lineWidth: 1.2))
+            Rectangle().fill(Palette.pencil).frame(height: 4)
         case .ovulation:
-            Circle().fill(Palette.mustard).frame(width: 10, height: 10)
+            Diamond().fill(Palette.mustard)
+                .overlay(Diamond().stroke(Palette.ink, lineWidth: 1))
+                .frame(width: 11, height: 11)
         case .entry:
             Circle().fill(Palette.stampText).frame(width: 6, height: 6)
         }
@@ -374,8 +393,8 @@ struct TickBox: View {
         Button(action: action) {
             Text(title)
                 .font(Typo.body)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 44)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 48)
                 .foregroundStyle(isOn ? onFill : Palette.ink)
                 .background(isOn ? fill : Color.clear, in: RoundedRectangle(cornerRadius: 3))
                 .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(isOn ? fill : Palette.ink, lineWidth: 1.5))

@@ -15,14 +15,20 @@ final class DayLog {
     /// Basaltemperatur in °C.
     var temperature: Double?
     var note: String = ""
+    /// Fragen, die ausdrücklich mit „nein“ beantwortet wurden (Komma-Liste der `EntryQuestion`-Kennungen, z. B. „flow,mood“).
+    /// Leer bzw. nil = nicht erfasst. Neu ab Fassung Leitbild; optional, damit vorhandene Daten ohne Umbau weiterlaufen
+    /// (SwiftData ergänzt eine optionale Spalte selbst, alte Einträge lesen nil = „nicht erfasst“).
+    var declinedRaw: String?
 
-    init(day: Date, isPeriod: Bool = false, flow: Flow? = nil, symptoms: Set<Symptom> = [], temperature: Double? = nil, note: String = "") {
+    init(day: Date, isPeriod: Bool = false, flow: Flow? = nil, symptoms: Set<Symptom> = [], temperature: Double? = nil, note: String = "",
+         declined: Set<EntryQuestion> = []) {
         self.day = CycleMath.day(day)
         self.isPeriod = isPeriod
         self.flowRaw = flow?.rawValue ?? ""
         self.symptomsRaw = Symptom.encode(symptoms)
         self.temperature = temperature
         self.note = note
+        self.declinedRaw = declined.isEmpty ? nil : EntryQuestion.encode(declined)
     }
 
     var flow: Flow? {
@@ -35,11 +41,19 @@ final class DayLog {
         set { symptomsRaw = Symptom.encode(newValue) }
     }
 
-    var value: DayValue {
-        DayValue(day: day, isPeriod: isPeriod, flow: flow, symptoms: symptoms, temperature: temperature, note: note)
+    /// Ausdrücklich verneinte Fragen („nein“). Nicht enthalten und ohne Merkmal = nicht erfasst.
+    var declined: Set<EntryQuestion> {
+        get { EntryQuestion.decode(declinedRaw ?? "") }
+        set { declinedRaw = newValue.isEmpty ? nil : EntryQuestion.encode(newValue) }
     }
 
-    var isEmpty: Bool { !isPeriod && flowRaw.isEmpty && symptomsRaw.isEmpty && temperature == nil && note.isEmpty }
+    var value: DayValue {
+        DayValue(day: day, isPeriod: isPeriod, flow: flow, symptoms: symptoms, temperature: temperature, note: note, declined: declined)
+    }
+
+    var isEmpty: Bool {
+        !isPeriod && flowRaw.isEmpty && symptomsRaw.isEmpty && temperature == nil && note.isEmpty && (declinedRaw ?? "").isEmpty
+    }
 }
 
 /// Reine Werte eines Tages (für Rechnungen, Bericht und Tests ohne Datenbank).
@@ -50,6 +64,71 @@ struct DayValue: Equatable, Sendable {
     var symptoms: Set<Symptom> = []
     var temperature: Double? = nil
     var note: String = ""
+    var declined: Set<EntryQuestion> = []
+
+    /// Antwort auf eine Frage: nicht erfasst, nein oder ja (dreiwertig, „nicht erfasst“ ist kein „nein“).
+    func answer(_ q: EntryQuestion) -> EntryAnswer {
+        EntryAnswer.of(q, flow: flow, symptoms: symptoms, declined: declined)
+    }
+}
+
+/// Dreiwertige Antwort je Frage im Eintragen-Blatt.
+enum EntryAnswer: Equatable, Sendable {
+    case notRecorded, no, yes
+
+    /// Ja, wenn etwas angekreuzt ist (außer dem eigenen „nein“-Merkmal einer Gruppe, z. B. „kein Ausfluss“);
+    /// nein, wenn ausdrücklich verneint; sonst nicht erfasst.
+    static func of(_ q: EntryQuestion, flow: Flow?, symptoms: Set<Symptom>, declined: Set<EntryQuestion>) -> EntryAnswer {
+        switch q {
+        case .flow:
+            if flow != nil { return .yes }
+        case .group(let g):
+            if let none = g.noneSymptom, symptoms.contains(none) { return .no }
+            if symptoms.contains(where: { $0.group == g && $0 != g.noneSymptom }) { return .yes }
+        }
+        return declined.contains(q) ? .no : .notRecorded
+    }
+}
+
+/// Eine Frage im Eintragen-Blatt: Blutung oder eine Merkmal-Gruppe.
+enum EntryQuestion: Hashable, Sendable {
+    case flow
+    case group(SymptomGroup)
+
+    var key: String {
+        switch self {
+        case .flow: return "flow"
+        case .group(let g): return g.rawValue
+        }
+    }
+
+    init?(key: String) {
+        if key == "flow" { self = .flow; return }
+        guard let g = SymptomGroup(rawValue: key) else { return nil }
+        self = .group(g)
+    }
+
+    static func encode(_ set: Set<EntryQuestion>) -> String {
+        let order = [EntryQuestion.flow] + SymptomGroup.allCases.map { EntryQuestion.group($0) }
+        return order.filter(set.contains).map(\.key).joined(separator: ",")
+    }
+
+    static func decode(_ raw: String) -> Set<EntryQuestion> {
+        Set(raw.split(separator: ",").compactMap { EntryQuestion(key: String($0)) })
+    }
+
+    /// „nein“ setzen bzw. wieder aufheben. Setzen löscht die Angaben dieser Frage (Blutung bzw. Merkmale der Gruppe).
+    static func toggleNo(_ q: EntryQuestion, flow: inout Flow?, symptoms: inout Set<Symptom>, declined: inout Set<EntryQuestion>) {
+        if declined.contains(q) {
+            declined.remove(q)
+            return
+        }
+        declined.insert(q)
+        switch q {
+        case .flow: flow = nil
+        case .group(let g): symptoms = symptoms.filter { $0.group != g }
+        }
+    }
 }
 
 /// Stärke der Blutung.
@@ -70,6 +149,8 @@ enum SymptomGroup: String, CaseIterable, Identifiable, Sendable {
     var symptoms: [Symptom] { Symptom.allCases.filter { $0.group == self } }
     /// Nur ein Merkmal je Gruppe (z. B. eine Art Ausfluss, ein LH-Ergebnis).
     var isExclusive: Bool { self == .discharge }
+    /// Eigenes „nein“-Merkmal der Gruppe (Ausfluss: „kein Ausfluss“); sonst gibt es den Knopf „nichts davon“.
+    var noneSymptom: Symptom? { self == .discharge ? .dischargeNone : nil }
 }
 
 /// Merkmale (ca. 40 in 8 Gruppen). Eigene Auswahl und eigene Namen.

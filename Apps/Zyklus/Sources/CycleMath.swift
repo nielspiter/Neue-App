@@ -31,6 +31,9 @@ struct Forecast: Equatable, Sendable {
     var nextStart: Date?
     /// Spanne statt eines Tages, wenn die Zyklen um mehr als 7 Tage schwanken.
     var nextRange: ClosedRange<Date>?
+    /// Wahrscheinlicher Beginn der nächsten Periode: kürzester bis längster der letzten Zyklen (ein Tag, wenn es noch
+    /// keine Spanne gibt). Getrennt von der Blutungsdauer (`periodLength`).
+    var startWindow: ClosedRange<Date>?
     var ovulation: Date?
     var fertile: ClosedRange<Date>?
     var phase: CyclePhase?
@@ -59,6 +62,57 @@ struct CycleStats: Equatable, Sendable {
     var spread: Int? { cycleLengths.isEmpty ? nil : (cycleLengths.max()! - cycleLengths.min()!) }
     /// Gilt als unregelmäßig, wenn die Zyklen um mehr als 7 Tage schwanken (wie im Soll).
     var isIrregular: Bool { (spread ?? 0) > 7 }
+}
+
+/// Kopfzeile im Verlauf: „Ø 28 Tage · Spanne 27–30 Tage · 6 abgeschlossene Zyklen“. Nur abgeschlossene Zyklen
+/// (Beginn bis zum nächsten Beginn); der laufende Zyklus zählt nicht mit.
+struct CycleSummary: Equatable, Sendable {
+    var average: Int
+    var shortest: Int
+    var longest: Int
+    var count: Int
+
+    /// `lengths` = Längen abgeschlossener Zyklen; nil, wenn es noch keinen gibt.
+    static func make(completed lengths: [Int]) -> CycleSummary? {
+        guard let lo = lengths.min(), let hi = lengths.max() else { return nil }
+        let avg = Int((Double(lengths.reduce(0, +)) / Double(lengths.count)).rounded())
+        return CycleSummary(average: avg, shortest: lo, longest: hi, count: lengths.count)
+    }
+}
+
+/// Strichliste: wie viele Zyklen ein Merkmal in einem Zeitfenster hatten, mit ausdrücklicher Basis („4 von 6“).
+struct SymptomTally: Equatable, Sendable {
+    struct Item: Equatable, Identifiable, Sendable {
+        let symptom: Symptom
+        let count: Int
+        var id: String { symptom.rawValue }
+    }
+
+    var items: [Item]
+    /// Zahl der Zyklen, die mitgezählt wurden (Basis).
+    var base: Int
+
+    /// `before`: die `days` Tage vor Periodenbeginn (nur Perioden, vor denen schon etwas eingetragen war – sonst gibt es
+    /// dort nichts zu zählen); sonst die Periodentage selbst. „Kein Ausfluss“ zählt nicht als Beschwerde.
+    static func make(values: [DayValue], periods: [PeriodSpan], before: Bool, days: Int, top: Int = 4) -> SymptomTally {
+        let firstEntry = values.map(\.day).min()
+        let counted = periods.filter { p in
+            guard before else { return true }
+            guard let firstEntry else { return false }
+            return firstEntry < p.start
+        }
+        var counts: [Symptom: Int] = [:]
+        for span in counted {
+            let from = before ? CycleMath.add(-days, to: span.start) : span.start
+            let to = before ? CycleMath.add(-1, to: span.start) : span.end
+            var seen = Set<Symptom>()
+            for v in values where v.day >= from && v.day <= to { seen.formUnion(v.symptoms) }
+            seen.remove(.dischargeNone)
+            for sym in seen { counts[sym, default: 0] += 1 }
+        }
+        let sorted = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }
+        return SymptomTally(items: sorted.prefix(top).map { Item(symptom: $0.key, count: $0.value) }, base: counted.count)
+    }
 }
 
 enum CycleMath {
@@ -132,6 +186,11 @@ enum CycleMath {
         f.nextStart = next
         if recent.count >= 2, let lo = recent.min(), let hi = recent.max(), hi - lo > 7 {
             f.nextRange = add(lo, to: last.start)...add(hi, to: last.start)
+        }
+        f.startWindow = next...next
+        if recent.count >= 2, let lo = recent.min(), let hi = recent.max() {
+            let window = add(lo, to: last.start)...add(hi, to: last.start)
+            if window.contains(next) { f.startWindow = window }
         }
         let ovulation = add(-lutealDays, to: next)
         f.ovulation = ovulation

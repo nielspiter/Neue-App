@@ -121,3 +121,118 @@ final class SymptomTests: XCTestCase {
         for g in SymptomGroup.allCases { XCTAssertFalse(g.symptoms.isEmpty, g.rawValue) }
     }
 }
+
+final class LeitbildLogicTests: XCTestCase {
+    private let cal = CycleMath.calendar
+
+    private func d(_ y: Int, _ m: Int, _ day: Int) -> Date {
+        cal.date(from: DateComponents(year: y, month: m, day: day))!
+    }
+
+    // MARK: Verlauf: Kopfzeile nur aus abgeschlossenen Zyklen
+
+    func testSummaryOfCompletedCycles() {
+        XCTAssertNil(CycleSummary.make(completed: []))
+        let s = CycleSummary.make(completed: [28, 27, 30, 29, 28, 27])
+        XCTAssertEqual(s, CycleSummary(average: 28, shortest: 27, longest: 30, count: 6))
+    }
+
+    func testSummaryExcludesRunningCycle() {
+        // Drei Perioden = zwei abgeschlossene Zyklen (28, 30) und ein laufender.
+        var values: [DayValue] = []
+        for start in [d(2026, 9, 1), d(2026, 9, 29), d(2026, 10, 29)] {
+            for k in 0..<4 { values.append(DayValue(day: CycleMath.add(k, to: start), isPeriod: true)) }
+        }
+        let rows = CycleReport.rows(logs: values, limit: nil)
+        XCTAssertEqual(rows.count, 3)
+        XCTAssertNil(rows.first?.cycleLength, "neueste Zeile ist der laufende Zyklus")
+        let s = CycleSummary.make(completed: rows.compactMap(\.cycleLength))
+        XCTAssertEqual(s?.count, 2)
+        XCTAssertEqual(s?.shortest, 28)
+        XCTAssertEqual(s?.longest, 30)
+        XCTAssertEqual(s?.average, 29)
+    }
+
+    func testRowNoteIsFirstNoteOfCycle() {
+        let values = [DayValue(day: d(2026, 9, 1), isPeriod: true),
+                      DayValue(day: d(2026, 9, 5), note: "Urlaub"),
+                      DayValue(day: d(2026, 9, 9), note: "später"),
+                      DayValue(day: d(2026, 9, 29), isPeriod: true)]
+        let rows = CycleReport.rows(logs: values, limit: nil)
+        XCTAssertEqual(rows.last?.note, "Urlaub")
+        XCTAssertEqual(rows.first?.note, "")
+    }
+
+    // MARK: Heute: Beginn-Spanne getrennt von der Dauer
+
+    func testStartWindowFromShortestToLongestCycle() {
+        let p = [PeriodSpan(start: d(2026, 9, 1), length: 5), PeriodSpan(start: d(2026, 9, 28), length: 5),
+                 PeriodSpan(start: d(2026, 10, 28), length: 5)]
+        // 27 und 30 Tage → Schnitt 28,5 → 29; Beginn etwa 27.–30. Tag nach dem letzten Beginn.
+        let f = CycleMath.forecast(periods: p, today: d(2026, 11, 10))
+        XCTAssertEqual(f.nextStart, d(2026, 11, 26))
+        XCTAssertEqual(f.startWindow, d(2026, 11, 24)...d(2026, 11, 27))
+        XCTAssertEqual(f.periodLength, 5)
+    }
+
+    func testStartWindowIsSingleDayWithoutHistory() {
+        let p = [PeriodSpan(start: d(2026, 12, 1), length: 5)]
+        let f = CycleMath.forecast(periods: p, today: d(2026, 12, 10), usualCycle: 30, usualPeriod: 5)
+        XCTAssertEqual(f.startWindow, d(2026, 12, 31)...d(2026, 12, 31))
+    }
+
+    // MARK: Eintragen: dreiwertig (nicht erfasst / nein / ja)
+
+    func testAnswerIsNotRecordedByDefault() {
+        let v = DayValue(day: d(2026, 12, 1))
+        XCTAssertEqual(v.answer(.flow), .notRecorded)
+        XCTAssertEqual(v.answer(.group(.mood)), .notRecorded)
+        XCTAssertEqual(v.answer(.group(.discharge)), .notRecorded)
+    }
+
+    func testAnswerNoAndYes() {
+        let v = DayValue(day: d(2026, 12, 1), flow: nil, symptoms: [.cramps, .dischargeNone], declined: [.flow, .group(.mood)])
+        XCTAssertEqual(v.answer(.flow), .no)
+        XCTAssertEqual(v.answer(.group(.mood)), .no)
+        XCTAssertEqual(v.answer(.group(.body)), .yes)
+        XCTAssertEqual(v.answer(.group(.discharge)), .no, "„kein Ausfluss“ ist das Nein der Gruppe Ausfluss")
+        XCTAssertEqual(v.answer(.group(.sleep)), .notRecorded)
+    }
+
+    func testDeclinedEncodeDecodeRoundTrip() {
+        let set: Set<EntryQuestion> = [.flow, .group(.pill), .group(.mood)]
+        XCTAssertEqual(EntryQuestion.encode(set), "flow,mood,pill")
+        XCTAssertEqual(EntryQuestion.decode("flow,mood,pill,unknown"), set)
+        XCTAssertEqual(EntryQuestion.decode(""), [])
+    }
+
+    func testDraftNoAndYesExcludeEachOther() {
+        var draft = EntryDraft()
+        draft.toggle(Symptom.cramps)
+        XCTAssertEqual(draft.answer(.group(.body)), .yes)
+        draft.toggleNo(.group(.body))
+        XCTAssertEqual(draft.answer(.group(.body)), .no)
+        XCTAssertFalse(draft.symptoms.contains(.cramps))
+        draft.toggleNo(.group(.body))
+        XCTAssertEqual(draft.answer(.group(.body)), .notRecorded, "zweiter Tipp auf „nichts davon“ = wieder nicht erfasst")
+        draft.toggleNo(.flow)
+        XCTAssertEqual(draft.answer(.flow), .no)
+        draft.toggle(Flow.light)
+        XCTAssertEqual(draft.answer(.flow), .yes)
+        XCTAssertFalse(draft.declined.contains(.flow))
+    }
+
+    // MARK: Strichliste mit ausdrücklicher Basis
+
+    func testTallyBaseCountsOnlyCyclesWithEntriesBefore() {
+        let p = [PeriodSpan(start: d(2026, 9, 1), length: 4), PeriodSpan(start: d(2026, 9, 29), length: 4),
+                 PeriodSpan(start: d(2026, 10, 27), length: 4)]
+        let values = [DayValue(day: d(2026, 9, 1), isPeriod: true),
+                      DayValue(day: d(2026, 9, 26), symptoms: [.headache]),
+                      DayValue(day: d(2026, 10, 25), symptoms: [.headache, .dischargeNone])]
+        let t = SymptomTally.make(values: values, periods: p, before: true, days: 5)
+        // Vor der ersten Periode gab es noch keine Einträge: Basis 2 statt 3.
+        XCTAssertEqual(t.base, 2)
+        XCTAssertEqual(t.items, [SymptomTally.Item(symptom: .headache, count: 2)])
+    }
+}

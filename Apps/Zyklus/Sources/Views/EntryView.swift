@@ -9,8 +9,33 @@ struct EntryDraft: Equatable {
     var symptoms: Set<Symptom> = []
     var temperature: String = ""
     var note: String = ""
+    /// Ausdrücklich mit „nein“ beantwortete Fragen. Nicht angekreuzt = nicht erfasst (wird nicht als „nein“ gespeichert).
+    var declined: Set<EntryQuestion> = []
 
-    var count: Int { symptoms.count + (flow == nil ? 0 : 1) + (temperatureValue == nil ? 0 : 1) + (note.isEmpty ? 0 : 1) }
+    var count: Int {
+        symptoms.count + declined.count + (flow == nil ? 0 : 1) + (temperatureValue == nil ? 0 : 1) + (note.isEmpty ? 0 : 1)
+    }
+
+    func answer(_ q: EntryQuestion) -> EntryAnswer {
+        EntryAnswer.of(q, flow: flow, symptoms: symptoms, declined: declined)
+    }
+
+    /// Merkmal an- oder abwählen; ein „nein“ derselben Frage fällt dabei weg.
+    mutating func toggle(_ s: Symptom) {
+        symptoms = Symptom.toggle(s, in: symptoms)
+        declined.remove(.group(s.group))
+    }
+
+    /// Blutungsstärke wählen oder abwählen; ein „keine Blutung“ fällt dabei weg.
+    mutating func toggle(_ f: Flow) {
+        flow = flow == f ? nil : f
+        declined.remove(.flow)
+    }
+
+    /// „nein“ für eine Frage setzen oder wieder aufheben (zurück zu „nicht erfasst“).
+    mutating func toggleNo(_ q: EntryQuestion) {
+        EntryQuestion.toggleNo(q, flow: &flow, symptoms: &symptoms, declined: &declined)
+    }
 
     /// Basaltemperatur 34,0–42,0 °C, Komma oder Punkt.
     var temperatureValue: Double? {
@@ -21,7 +46,7 @@ struct EntryDraft: Equatable {
     static func from(_ log: DayLog?, day: Date) -> EntryDraft {
         guard let log else { return EntryDraft(day: day) }
         return EntryDraft(day: day, flow: log.flow, symptoms: log.symptoms,
-                          temperature: log.temperature.map { $0.twoDecimals } ?? "", note: log.note)
+                          temperature: log.temperature.map { $0.twoDecimals } ?? "", note: log.note, declined: log.declined)
     }
 }
 
@@ -42,18 +67,25 @@ struct EntryView: View {
     private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
     private var today: Date { CycleMath.day(.now) }
     @State private var showMore = false
-    /// Zwei Stufen wie im Leitbild (Video-Auswertung 14.12.): Alltags-Gruppen immer, Kinderwunsch und Pille unter „Mehr“ –
-    /// im Ziel Kinderwunsch steht Kinderwunsch oben und ist immer offen.
-    private static let extra: Set<SymptomGroup> = [.fertility, .pill]
-    private var groups: [SymptomGroup] {
-        var g = SymptomGroup.allCases
-        if settings.goal == .conceive, let i = g.firstIndex(of: .fertility) { g.remove(at: i); g.insert(.fertility, at: 0) }
-        let alwaysOpen = showMore || draft.symptoms.contains { Self.extra.contains($0.group) }
-        return g.filter { alwaysOpen || !Self.extra.contains($0) || (settings.goal == .conceive && $0 == .fertility) }
+    /// Blutung zuerst, dann die häufigen Merkmale. Kinderwunsch-Felder (LH-Test, Schwangerschaftstest, Temperatur) nur im
+    /// Ziel Kinderwunsch – oder wenn an diesem Tag schon etwas davon eingetragen ist (nichts wird versteckt).
+    /// Pille unter „Mehr“.
+    private var showsFertility: Bool {
+        settings.goal == .conceive || draft.answer(.group(.fertility)) != .notRecorded || !draft.temperature.isEmpty
     }
-    private var hasHiddenGroups: Bool { groups.count < SymptomGroup.allCases.count }
+    private var groups: [SymptomGroup] {
+        let pillOpen = showMore || draft.answer(.group(.pill)) != .notRecorded
+        return SymptomGroup.allCases.filter { g in
+            switch g {
+            case .fertility: return showsFertility
+            case .pill: return pillOpen
+            default: return true
+            }
+        }
+    }
+    private var hasHiddenGroups: Bool { !groups.contains(.pill) }
 
-    /// Zyklustag des gewählten Tages (für den kleinen Stempel „ZT n“), nil ohne Periode davor.
+    /// Zyklustag des gewählten Tages (für den kleinen Stempel „Zyklustag n“), nil ohne Periode davor.
     private var cycleDay: Int? {
         guard let start = Diary.periodSpans(logs).last(where: { $0.start <= selectedDay })?.start else { return nil }
         let d = CycleMath.days(from: start, to: selectedDay) + 1
@@ -65,6 +97,13 @@ struct EntryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     dayHeader
+                    Text(T("entry.tristate.hint"))
+                        .font(Typo.note)
+                        .foregroundStyle(Palette.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 10)
+                        .overlay(alignment: .bottom) { Rule() }
                     flowRow
                     ForEach(groups) { g in
                         groupRow(g)
@@ -72,7 +111,7 @@ struct EntryView: View {
                     }
                     if hasHiddenGroups {
                         Button { withAnimation(Motion.selectAnimation) { showMore = true } } label: {
-                            LineButtonLabel(title: "+ " + T("entry.more"), color: Palette.stampText, chevron: false)
+                            LineButtonLabel(title: "+ " + T("entry.more.pill"), color: Palette.stampText, chevron: false)
                         }
                         .buttonStyle(.plain)
                         .overlay(alignment: .bottom) { Rule() }
@@ -146,7 +185,7 @@ struct EntryView: View {
                 .accessibilityLabel(T("entry.nextDay"))
             }
             if let cd = cycleDay {
-                TagStamp(text: T("entry.cycleDayShort", cd), color: Palette.stampText, angle: -6)
+                TagStamp(text: T("today.cycleDay", cd), color: Palette.stampText, angle: -6)
                     .padding(.bottom, 8)
                     .accessibilityLabel(T("today.cycleDay", cd))
             }
@@ -170,29 +209,57 @@ struct EntryView: View {
 
     private var flowRow: some View {
         RuledRow(T("group.flow")) {
-            FlowRows(spacing: 6) {
+            FlowRows(spacing: 8) {
                 ForEach(Flow.allCases) { f in
                     TickBox(title: f.title, isOn: draft.flow == f, fill: Palette.stampText, onFill: Palette.onStamp) {
-                        draft.flow = draft.flow == f ? nil : f
+                        draft.toggle(f)
                         Haptics.tick()
                     }
                 }
+                noBox(.flow, title: T("entry.no.flow"))
             }
         }
+        .accessibilityValue(answerText(draft.answer(.flow)))
     }
 
     private func groupRow(_ g: SymptomGroup) -> some View {
-        RuledRow(g.title) {
-            FlowRows(spacing: 6) {
+        let tint: Color = g == .fertility ? Palette.pencil : Palette.ink
+        let onTint: Color = g == .fertility ? Palette.onStamp : Palette.paper
+        return RuledRow(g.title) {
+            FlowRows(spacing: 8) {
                 ForEach(g.symptoms) { s in
-                    TickBox(title: s.title, isOn: draft.symptoms.contains(s),
-                            fill: g == .fertility ? Palette.pencil : Palette.ink,
-                            onFill: g == .fertility ? Palette.onStamp : Palette.paper) {
-                        draft.symptoms = Symptom.toggle(s, in: draft.symptoms)
+                    TickBox(title: s.title, isOn: draft.symptoms.contains(s), fill: tint, onFill: onTint) {
+                        draft.toggle(s)
                         Haptics.tick()
                     }
                 }
+                if g.noneSymptom == nil {
+                    noBox(.group(g), title: T("entry.no.group"))
+                }
             }
+            if g == .fertility {
+                Text(T("entry.lh.note"))
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityValue(answerText(draft.answer(.group(g))))
+    }
+
+    /// Kästchen „nein“ einer Frage („keine Blutung“, „nichts davon“); angekreuzt grau gefüllt.
+    private func noBox(_ q: EntryQuestion, title: String) -> some View {
+        TickBox(title: title, isOn: draft.declined.contains(q), fill: Palette.mute, onFill: Palette.paper) {
+            draft.toggleNo(q)
+            Haptics.tick()
+        }
+    }
+
+    private func answerText(_ a: EntryAnswer) -> String {
+        switch a {
+        case .notRecorded: return T("entry.state.none")
+        case .no: return T("entry.state.no")
+        case .yes: return T("entry.state.yes")
         }
     }
 
@@ -279,6 +346,7 @@ struct EntryView: View {
         log.symptoms = draft.symptoms
         log.temperature = draft.temperatureValue
         log.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        log.declined = draft.declined
         if log.isEmpty { context.delete(log) }
         try? context.save()
         if draft.symptoms.contains(.testPositive) {

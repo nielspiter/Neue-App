@@ -14,6 +14,8 @@ struct TodayView: View {
     @State private var pickFirst = false
     @State private var endedTick = 0
     @State private var updatedNote = false
+    /// Letzter Tipp auf „Periode hat heute begonnen“, solange „Rückgängig“ angeboten wird.
+    @State private var startUndo: Diary.StartUndo?
     let onAdd: () -> Void
 
     private var today: Date { CycleMath.day(.now) }
@@ -48,6 +50,7 @@ struct TodayView: View {
                         }
                         mainButton
                     }
+                    if startUndo != nil { undoRow }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, PremiumMetrics.section)
@@ -100,6 +103,12 @@ struct TodayView: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(4)
                 .minimumScaleFactor(0.5)
+            ForEach(Array(detailLines(f).enumerated()), id: \.offset) { _, line in
+                Text(line)
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(reasonLine(f))
                 .font(Typo.lead)
                 .foregroundStyle(Palette.ink)
@@ -112,8 +121,12 @@ struct TodayView: View {
         if let p = f.periodDay { return T("today.periodDay", p) }
         if f.lateDays > 0 { return T("today.late", f.lateDays) }
         if showFertile, f.phase == .fertile { return T("today.fertile") }
-        if let r = f.nextRange { return T("today.range", r.lowerBound.dayMonth, r.upperBound.dayMonth) }
-        guard let days = f.daysUntilNext(from: today) else { return "" }
+        return periodInText(f) ?? ""
+    }
+
+    /// „Periode voraussichtlich in 4 Tagen“ (bzw. morgen, heute).
+    private func periodInText(_ f: Forecast) -> String? {
+        guard let days = f.daysUntilNext(from: today) else { return nil }
         switch days {
         case ...0: return T("today.periodToday")
         case 1: return T("today.periodTomorrow")
@@ -121,30 +134,37 @@ struct TodayView: View {
         }
     }
 
-    private func subline(_ f: Forecast) -> String? {
-        if f.periodDay != nil, let next = f.nextStart { return T("today.nextAfter", next.shortDay) }
-        if showFertile, f.phase == .fertile, let o = f.ovulation { return T("today.ovulation", o.shortDay) }
-        if let n = f.nextStart, f.nextRange == nil { return T("today.estimatedOn", n.shortDay) }
-        return T("today.estimated")
+    /// Beginn-Spanne und Blutungsdauer getrennt: „Beginn etwa 18. Dez. – 20. Dez.“, „Dauer etwa 5 Tage“.
+    private func detailLines(_ f: Forecast) -> [String] {
+        var lines: [String] = []
+        if f.periodDay != nil {
+            if let next = f.nextStart { lines.append(T("today.nextAfter", next.shortDay)) }
+            return lines
+        }
+        guard f.lateDays == 0 else { return lines }
+        if showFertile, f.phase == .fertile {
+            if let o = f.ovulation { lines.append(T("today.ovulation", o.shortDay)) }
+            if let p = periodInText(f) { lines.append(p) }
+        }
+        if let w = f.startWindow { lines.append(T("today.startAbout", Self.rangeText(w))) }
+        lines.append(T("today.duration", f.periodLength))
+        return lines
     }
 
-    /// „ca. 18. Dez. – 22. Dez. Gerechnet aus deinen letzten 6 Zyklen (27–30 Tage).“
+    /// Ein Tag („18. Dez.“) oder eine Spanne („18. Dez. – 20. Dez.“).
+    static func rangeText(_ r: ClosedRange<Date>) -> String {
+        r.lowerBound == r.upperBound ? r.lowerBound.dayMonth : T("range.dates", r.lowerBound.dayMonth, r.upperBound.dayMonth)
+    }
+
+    /// Worauf die Schätzung beruht, ehrlich für 0, 1 und wenige Zyklen.
     private func reasonLine(_ f: Forecast) -> String {
-        var first: String
-        if f.periodDay == nil, f.lateDays == 0, !(showFertile && f.phase == .fertile), f.nextRange == nil, let n = f.nextStart {
-            first = T("today.window", n.dayMonth, CycleMath.add(max(0, f.periodLength - 1), to: n).dayMonth)
-        } else {
-            first = subline(f) ?? ""
-        }
         let lengths = Array(CycleMath.cycleLengths(spans).suffix(CycleMath.maxCyclesForAverage))
-        let reason: String
-        if let lo = lengths.min(), let hi = lengths.max() {
-            reason = lengths.count == 1 ? T("today.reason.single", lo) : T("today.reason.range", lengths.count, lo, hi)
-        } else {
-            reason = T("today.reason.usual", f.cycleLength)
+        guard let lo = lengths.min(), let hi = lengths.max() else {
+            return T("today.reason.usual", f.cycleLength) + " " + T("today.reason.none")
         }
-        if !first.isEmpty { first += " " }
-        return first + reason
+        if lengths.count == 1 { return T("today.reason.single", lo) + " " + T("today.reason.few") }
+        let reason = T("today.reason.range", lengths.count, lo, hi)
+        return lengths.count < 3 ? reason + " " + T("today.reason.few") : reason
     }
 
     // MARK: Zyklusband
@@ -163,7 +183,7 @@ struct TodayView: View {
                         ovulationLabel: model.ovulationLabel, endLabel: model.endLabel,
                         todayLabel: T("tab.today").uppercased(with: AppLanguageChoice.locale))
             FlowRows(spacing: 12) {
-                LegendItem(kind: .period, title: T("legend.period"))
+                LegendItem(kind: .period, title: T("legend.measured"))
                 LegendItem(kind: .forecast, title: T("legend.forecast"))
                 if showFertile {
                     LegendItem(kind: .fertile, title: T("legend.fertile"))
@@ -304,9 +324,7 @@ struct TodayView: View {
             }
         } else {
             Button {
-                Diary.startPeriod(on: today, in: context)
-                Haptics.success()
-                showUpdated()
+                startPeriodToday()
                 core.notePositiveMoment()
                 Achievements.evaluate(periods: Diary.periodSpans(Diary.all(context)), hasEntries: true, badges: badges)
             } label: {
@@ -320,9 +338,45 @@ struct TodayView: View {
         HStack(spacing: 8) {
             Text(title).multilineTextAlignment(.leading)
             Spacer(minLength: 8)
-            Text(T("today.oneTap")).font(Typo.label).foregroundStyle(Palette.mute)
         }
         .padding(.vertical, 8)
+    }
+
+    /// „Periode hat heute begonnen“: eintragen und „Rückgängig“ für eine Weile anbieten.
+    private func startPeriodToday() {
+        let undo = Diary.startPeriod(on: today, in: context)
+        Haptics.success()
+        showUpdated()
+        withAnimation(Motion.selectAnimation) { startUndo = undo }
+        Task {
+            try? await Task.sleep(nanoseconds: 12_000_000_000)
+            if startUndo == undo { withAnimation(Motion.selectAnimation) { startUndo = nil } }
+        }
+    }
+
+    private var undoRow: some View {
+        HStack(spacing: 12) {
+            Text(T("today.start.done"))
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                if let undo = startUndo { Diary.undoStart(undo, in: context) }
+                withAnimation(Motion.selectAnimation) { startUndo = nil; updatedNote = false }
+                Haptics.tap()
+            } label: {
+                Text(T("today.undo"))
+                    .font(Typo.bodyStrong)
+                    .underline()
+                    .foregroundStyle(Palette.stampText)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .overlay(alignment: .top) { Rule() }
+        .transition(.opacity)
     }
 
     /// Kurze Rückmeldung „Vorausschau aktualisiert“ nach dem Eintragen (Leitbild: „Predictions updated“).
@@ -352,10 +406,7 @@ struct TodayView: View {
                         startLabel: "", ovulationLabel: nil, endLabel: nil, todayLabel: "")
             Button { pickFirst = true } label: { barLabelPlain(T("today.first.button")) }
                 .buttonStyle(BarButtonStyle(filled: true))
-            Button {
-                Diary.startPeriod(on: today, in: context)
-                Haptics.success()
-            } label: { barLabel(T("today.start")) }
+            Button { startPeriodToday() } label: { barLabel(T("today.start")) }
                 .buttonStyle(BarButtonStyle())
         }
     }

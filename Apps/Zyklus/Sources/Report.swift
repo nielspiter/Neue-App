@@ -9,6 +9,8 @@ enum CycleReport {
         var cycleLength: Int?
         var periodLength: Int
         var topSymptoms: [Symptom]
+        /// Erste Notiz im Zyklus (leer, wenn keine).
+        var note: String = ""
     }
 
     /// Zyklen, neueste zuerst. `limit` = Zahl der Zyklen (nil = alle).
@@ -20,9 +22,13 @@ enum CycleReport {
             let length = next.map { CycleMath.days(from: s.start, to: $0) }
             let end = next ?? CycleMath.add(60, to: s.start)
             var count: [Symptom: Int] = [:]
-            for l in logs where l.day >= s.start && l.day < end { for sym in l.symptoms { count[sym, default: 0] += 1 } }
+            var note = ""
+            for l in logs.sorted(by: { $0.day < $1.day }) where l.day >= s.start && l.day < end {
+                for sym in l.symptoms where sym != .dischargeNone { count[sym, default: 0] += 1 }
+                if note.isEmpty { note = l.note.trimmingCharacters(in: .whitespacesAndNewlines) }
+            }
             let top = count.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }.prefix(3).map(\.key)
-            rows.append(Row(start: s.start, cycleLength: length, periodLength: s.length, topSymptoms: top))
+            rows.append(Row(start: s.start, cycleLength: length, periodLength: s.length, topSymptoms: top, note: note))
         }
         let newestFirst = Array(rows.reversed())
         return limit.map { Array(newestFirst.prefix($0)) } ?? newestFirst

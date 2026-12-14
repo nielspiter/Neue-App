@@ -30,10 +30,41 @@ enum Diary {
 
     /// „Periode beginnt heute“: heute und die üblichen Folgetage bis heute als Periode (Folgetage werden erst eingetragen,
     /// wenn sie da sind; die Vorausschau zeigt sie bis dahin gestrichelt).
-    static func startPeriod(on day: Date, in context: ModelContext) {
-        let log = ensureLog(for: day, in: context)
-        log.isPeriod = true
-        if log.flow == nil { log.flow = .medium }
+    @discardableResult
+    static func startPeriod(on day: Date, in context: ModelContext) -> StartUndo {
+        let existing = log(for: day, in: context)
+        let undo = StartUndo(day: CycleMath.day(day), existed: existing != nil, wasPeriod: existing?.isPeriod ?? false,
+                             flowRaw: existing?.flowRaw ?? "", declinedRaw: existing?.declinedRaw)
+        let entry = existing ?? ensureLog(for: day, in: context)
+        entry.isPeriod = true
+        if entry.flow == nil { entry.flow = .medium }
+        var declined = entry.declined
+        declined.remove(.flow)
+        entry.declined = declined
+        try? context.save()
+        return undo
+    }
+
+    /// Zustand des Tages vor „Periode hat heute begonnen“ (für „Rückgängig“).
+    struct StartUndo: Equatable {
+        var day: Date
+        var existed: Bool
+        var wasPeriod: Bool
+        var flowRaw: String
+        var declinedRaw: String?
+    }
+
+    /// „Rückgängig“: den Tag so herstellen, wie er vor dem Tipp war.
+    static func undoStart(_ undo: StartUndo, in context: ModelContext) {
+        guard let entry = log(for: undo.day, in: context) else { return }
+        if undo.existed {
+            entry.isPeriod = undo.wasPeriod
+            entry.flowRaw = undo.flowRaw
+            entry.declinedRaw = undo.declinedRaw
+            if entry.isEmpty { context.delete(entry) }
+        } else {
+            context.delete(entry)
+        }
         try? context.save()
     }
 
@@ -71,6 +102,11 @@ enum Diary {
         for log in all(context) where range.contains(log.day) {
             log.isPeriod = wanted.contains(log.day)
             if !log.isPeriod, log.flow?.countsAsPeriod == true { log.flow = nil }
+            if log.isPeriod, log.declined.contains(.flow) {
+                var declined = log.declined
+                declined.remove(.flow)
+                log.declined = declined
+            }
             if log.isEmpty { context.delete(log) }
         }
         for d in wanted where log(for: d, in: context) == nil {
