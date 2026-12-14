@@ -93,3 +93,12 @@ def placidus(jd_ut,lat,lon_east):
     for k in [4,5,6,7,8,9]: c[k]=norm(c[k-6 if k>6 else k+6]+180) if False else None
     c[4]=norm(mc+180);c[5]=norm(c[11]+180);c[6]=norm(c[12]+180);c[7]=norm(asc+180);c[8]=norm(c[2]+180);c[9]=norm(c[3]+180)
     return [c[i] for i in range(1,13)], cusp(1.0,False)
+def horizontal(lon,lat_ecl,jd_ut,lat,lon_east):
+    """Ekliptik (Datum) -> Höhe/Azimut (Azimut ab Nord über Ost), ohne Refraktion."""
+    T=(jd_ut-2451545.0)/36525.0; e=obliquity(T)*R; l=lon*R; b=lat_ecl*R
+    ra=atan2(sin(l)*cos(e)-tan(b)*sin(e),cos(l)); dec=asin(sin(b)*cos(e)+cos(b)*sin(e)*sin(l))
+    H=(gmst(jd_ut)+lon_east)*R-ra; phi=lat*R
+    alt=asin(sin(phi)*sin(dec)+cos(phi)*cos(dec)*cos(H))
+    az=atan2(-cos(dec)*sin(H), sin(dec)*cos(phi)-cos(dec)*sin(phi)*cos(H))
+    return alt/R, norm(az/R)
+def moon_topocentric_alt(alt): return alt-0.9507*cos(alt*R)  # Mond-Parallaxe (mittlere Horizontalparallaxe)

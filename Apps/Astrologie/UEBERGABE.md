@@ -1,6 +1,6 @@
 # Übergabe Astrologie (Projekt-id „astrologie“)
 
-Stand 14.12.2026 ca. 18:30 Wien, Konto 2 („1 App-Programmierung › Astrologie“). Zweig: `claude/astrologie-leitbild` (von `claude/project-thread-hebc7k`).
+Stand 14.12.2026 ca. 18:40 Wien, Konto 2 („1 App-Programmierung › Astrologie“). Zweig: `claude/astrologie-leitbild` (von `claude/project-thread-hebc7k`).
 
 | Nr. | Schritt | Status | Ergebnis |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Stand 14.12.2026 ca. 18:30 Wien, Konto 2 („1 App-Programmierung › Astrologie
 | 4 | Name: Claude-Vorschläge | erledigt 14.12. | marke/namen-claude.md, Platz 1 „Sextant“ |
 | 5 | Name: Astra unabhängig | eingereiht 14.12. | `frage-name-astrologie-1` in docs/qualitaet/gegenlesen/anfrage.txt (cznay1); Ergebnis kommt als docs/qualitaet/gegenlesen/frage-name-astrologie-1*.md |
 | 6 | Horoskop-Rechnung auf dem Gerät | erledigt 14.12. (Swift noch nicht in der CI übersetzt) | Sources/Astro/Ephemeris.swift + Chart.swift, Tests/EphemerisTests.swift; Python-Referenz tools/astro_ref.py, gegen PyEphem geprüft (max. 0,17°) |
+| 6b | Himmel per Kamera (Höhe/Azimut, Mond-Parallaxe, Bildschirm-Projektion) + Tagestransite mit Gewichtung | erledigt 14.12. (Swift noch nicht übersetzt) | Sources/Astro/Sky.swift, Transits.swift; tools/sky_ref_test.py: Höhe max. 0,16°, Mond 0,12° gegen PyEphem |
 | 7 | Blinde Namenswahl (bis 3 Runden) → Markenidee → Logo → 5 Grundstile + Astra → Bildschirm-Entwürfe | offen | |
 | 8 | App-Ordner (project.yml, Recipe, Views) unter dem gewählten Namen, Proxy-Rezept `proxy/src/recipes/astrologie.ts` | offen | Modulname der Tests heißt vorläufig `Astrologie` |
 | 9 | Bau bis Testversion, 8 Sprachen | offen | |

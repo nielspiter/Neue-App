@@ -72,7 +72,7 @@ Stärkste Alternative: Co–Star gratis; kostenlose Web-Rechner (astro.com) für
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
 |---|---|---|---|---|
-| V1 | **Himmel per Kamera:** Handy an den Himmel halten → Planeten, Mond, Sonne (auch unter dem Horizont) eingeblendet, eigene Geburts-Planeten markiert, „dein Mars steht gerade dort“ | Lage stimmt mit Referenz (± 2° bei kalibriertem Kompass) | offen | – |
+| V1 | **Himmel per Kamera:** Handy an den Himmel halten → Planeten, Mond, Sonne (auch unter dem Horizont) eingeblendet, eigene Geburts-Planeten markiert, „dein Mars steht gerade dort“ | Lage stimmt mit Referenz (± 2° bei kalibriertem Kompass) | Rechnung fertig (Sky.swift), Kamera-Ansicht offen | tools/sky_ref_test.py: Höhe ≤ 0,16° |
 | V2 | **Foto-Tagebuch mit Transit-Abgleich:** abends Foto + Satz + Stimmung (5 Stufen); KI liest Stichworte aus Bild/Text; nach 14/28 Tagen Muster-Bericht mit Trefferquote und „kein Zusammenhang gefunden“ als gleichwertiges Ergebnis | Bericht zeigt Anzahl Tage, Quote, ehrlichen Satz | offen | – |
 | V3 | **Kein Konto, nichts verlässt das Handy außer Foto/Frage zur Auswertung** – sichtbar als Datenblatt in der App | Netzprotokoll im Test: keine Geburtsdaten | offen | – |
 | V4 | **Vergleich ohne Einzelkauf:** jede Person im Abo, 2 gratis | Kein Bezahlschritt je Person | offen | – |

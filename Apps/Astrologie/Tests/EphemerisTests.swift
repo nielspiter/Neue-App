@@ -65,3 +65,34 @@ final class EphemerisTests: XCTestCase {
         XCTAssertEqual(h[0].truncatingRemainder(dividingBy: 30), 0, accuracy: 1e-9)
     }
 }
+
+final class SkyTests: XCTestCase {
+    func testBerlinNoon1990() {
+        let jd = Ephemeris.julianDay(year: 1990, month: 6, day: 15, hour: 10.5)
+        let p = Ephemeris.positions(jdUT: jd, year: 1990)
+        let sun = Sky.horizontal(p[.sun]!, jdUT: jd, latitude: 52.52, longitude: 13.405)
+        XCTAssertEqual(sun.altitude, 59.9572, accuracy: 0.001)
+        XCTAssertEqual(sun.azimuth, 162.9599, accuracy: 0.001)
+        let moon = Sky.horizontal(p[.moon]!, jdUT: jd, latitude: 52.52, longitude: 13.405, isMoon: true)
+        XCTAssertEqual(moon.altitude, -3.4504, accuracy: 0.001)
+        XCTAssertEqual(moon.azimuth, 267.8321, accuracy: 0.001)
+    }
+
+    func testProjectionCenterAndBehind() {
+        let c = Sky.project(Horizontal(altitude: 30, azimuth: 120), cameraAzimuth: 120, cameraAltitude: 30)
+        XCTAssertEqual(c!.x, 0.5, accuracy: 1e-9); XCTAssertEqual(c!.y, 0.5, accuracy: 1e-9)
+        XCTAssertNil(Sky.project(Horizontal(altitude: -30, azimuth: 300), cameraAzimuth: 120, cameraAltitude: 30))
+        let right = Sky.project(Horizontal(altitude: 30, azimuth: 130), cameraAzimuth: 120, cameraAltitude: 30)!
+        XCTAssertGreaterThan(right.x, 0.5)
+        let up = Sky.project(Horizontal(altitude: 40, azimuth: 120), cameraAzimuth: 120, cameraAltitude: 30)!
+        XCTAssertLessThan(up.y, 0.5)
+    }
+
+    func testTransitsSortedByWeight() {
+        let natal = Ephemeris.positions(jdUT: Ephemeris.julianDay(year: 1990, month: 6, day: 15, hour: 10.5), year: 1990)
+        let hits = Transits.today(natal: natal, at: Date(timeIntervalSince1970: 1_797_000_000))
+        XCTAssertLessThanOrEqual(hits.count, 5)
+        XCTAssertEqual(hits, hits.sorted { $0.weight > $1.weight })
+        XCTAssertTrue((-1...1).contains(Transits.tone(hits)))
+    }
+}
