@@ -726,7 +726,7 @@
 "ctr.avg.interval" = "Intervalo médio";
 "ctr.call" = "As contrações vêm regulares e seguidas. Liga agora para a tua maternidade ou enfermeira obstetra.";
 "ctr.safety" = "Com sangramento, perda de líquido amniótico, dores fortes ou preocupação, liga logo para a maternidade ou para a enfermeira obstetra.";
-"ctr.rule" = "Regra geral, não é um diagnóstico: se as contrações vêm há uma hora mais ou menos de 5 em 5 minutos e duram cerca de 1 minuto cada, é altura de ligar. Segue o que a tua maternidade te disser.";
+"ctr.rule" = "Regra geral, não é um diagnóstico: se as contrações vêm há uma hora mais ou menos de 5 em 5 minutos e duram cerca de 1 minuto cada, é altura de ligar. Segue o que a tua maternidade te disser. Antes da semana 37, liga de imediato se as contrações forem regulares.";
 "ctr.list" = "Contrações";
 "ctr.empty" = "Ainda nenhuma contração medida.";
 "ctr.row.duration" = "%@ de duração";
@@ -841,3 +841,6 @@
 "profile.end.msg" = "A data prevista é removida e os lembretes são desligados. Cuida bem de ti.";
 "profile.end.keep" = "Terminar, manter registos";
 "profile.end.delete" = "Terminar e apagar tudo";
+"home.trimester.long" = "%dº trimestre da gravidez";
+"home.percent" = "%d %% concluído";
+"week.section" = "Secção";

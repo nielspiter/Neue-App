@@ -726,7 +726,7 @@
 "ctr.avg.interval" = "Abstand im Mittel";
 "ctr.call" = "Die Wehen kommen regelmäßig und dicht. Ruf jetzt deine Klinik oder Hebamme an.";
 "ctr.safety" = "Bei Blutung, abgehendem Fruchtwasser, starken Schmerzen oder Sorge sofort Klinik oder Hebamme anrufen.";
-"ctr.rule" = "Faustregel, keine Diagnose: Kommen die Wehen seit einer Stunde etwa alle 5 Minuten und dauern sie je etwa 1 Minute, ist es Zeit anzurufen. Halte dich an das, was deine Klinik dir sagt.";
+"ctr.rule" = "Faustregel, keine Diagnose: Kommen die Wehen seit einer Stunde etwa alle 5 Minuten und dauern sie je etwa 1 Minute, ist es Zeit anzurufen. Halte dich an das, was deine Klinik dir sagt. Vor der 37. Woche bei regelmäßigen Wehen bitte sofort anrufen.";
 "ctr.list" = "Wehen";
 "ctr.empty" = "Noch keine Wehe gemessen.";
 "ctr.row.duration" = "%@ lang";
@@ -841,3 +841,6 @@
 "profile.end.msg" = "Der Termin wird entfernt und Erinnerungen werden ausgeschaltet. Pass gut auf dich auf.";
 "profile.end.keep" = "Beenden, Einträge behalten";
 "profile.end.delete" = "Beenden und alles löschen";
+"home.trimester.long" = "%d. Drittel der Schwangerschaft";
+"home.percent" = "%d %% geschafft";
+"week.section" = "Abschnitt";

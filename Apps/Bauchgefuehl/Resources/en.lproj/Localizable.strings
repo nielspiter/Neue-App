@@ -726,7 +726,7 @@
 "ctr.avg.interval" = "Average gap";
 "ctr.call" = "Your contractions are regular and close together. Call your hospital or midwife now.";
 "ctr.safety" = "If you bleed, your waters break, you have strong pain or you are worried, call the hospital or your midwife straight away.";
-"ctr.rule" = "A rule of thumb, not a diagnosis: if contractions have come about every 5 minutes for an hour and each lasts about 1 minute, it is time to call. Follow what your hospital tells you.";
+"ctr.rule" = "A rule of thumb, not a diagnosis: if contractions have come about every 5 minutes for an hour and each lasts about 1 minute, it is time to call. Follow what your hospital tells you. Before week 37, please call straight away if contractions are regular.";
 "ctr.list" = "Contractions";
 "ctr.empty" = "No contraction timed yet.";
 "ctr.row.duration" = "%@ long";
@@ -821,7 +821,7 @@
 "bump.empty" = "No bump photo yet. One photo a week shows nicely, later on, how your bump has grown.";
 "bump.week" = "Week %d";
 "bump.a11y" = "Bump photo from week %d";
-"bump.footer" = "Bump photos stay in the app on your iPhone and are not uploaded anywhere.";
+"bump.footer" = "Bump photos are saved only inside this app and are never uploaded.";
 "report.title" = "Report for your midwife or doctor";
 "report.created" = "Created on %@";
 "report.due" = "Due: %@ · %@";
@@ -841,3 +841,6 @@
 "profile.end.msg" = "Your due date will be removed and reminders switched off. Take good care of yourself.";
 "profile.end.keep" = "End, keep entries";
 "profile.end.delete" = "End and delete everything";
+"home.trimester.long" = "Trimester %d of your pregnancy";
+"home.percent" = "%d %% done";
+"week.section" = "Section";

@@ -726,7 +726,7 @@
 "ctr.avg.interval" = "Średni odstęp";
 "ctr.call" = "Skurcze są regularne i częste. Zadzwoń teraz do szpitala lub położnej.";
 "ctr.safety" = "Przy krwawieniu, odejściu wód płodowych, silnym bólu albo niepokoju od razu dzwoń do szpitala lub położnej.";
-"ctr.rule" = "Orientacyjna zasada, nie diagnoza: jeśli skurcze od godziny występują mniej więcej co 5 minut i trwają około minuty, czas zadzwonić. Stosuj się do tego, co mówi twój szpital.";
+"ctr.rule" = "Orientacyjna zasada, nie diagnoza: jeśli skurcze od godziny występują mniej więcej co 5 minut i trwają około minuty, czas zadzwonić. Stosuj się do tego, co mówi twój szpital. Przed 37. tygodniem przy regularnych skurczach zadzwoń od razu.";
 "ctr.list" = "Skurcze";
 "ctr.empty" = "Nie zmierzono jeszcze żadnego skurczu.";
 "ctr.row.duration" = "trwa %@";
@@ -841,3 +841,6 @@
 "profile.end.msg" = "Termin zostanie usunięty, a przypomnienia wyłączone. Dbaj o siebie.";
 "profile.end.keep" = "Zakończ, zachowaj wpisy";
 "profile.end.delete" = "Zakończ i usuń wszystko";
+"home.trimester.long" = "Trymestr ciąży: %d";
+"home.percent" = "Ukończono: %d %%";
+"week.section" = "Część";

@@ -726,7 +726,7 @@
 "ctr.avg.interval" = "Intervalle moyen";
 "ctr.call" = "Les contractions sont régulières et rapprochées. Appelle maintenant ta maternité ou ta sage-femme.";
 "ctr.safety" = "En cas de saignement, de perte des eaux, de fortes douleurs ou d'inquiétude, appelle tout de suite la maternité ou la sage-femme.";
-"ctr.rule" = "Règle approximative, pas un diagnostic : si les contractions reviennent depuis une heure environ toutes les 5 minutes et durent chacune environ 1 minute, il est temps d'appeler. Suis ce que ta maternité te dit.";
+"ctr.rule" = "Règle approximative, pas un diagnostic : si les contractions reviennent depuis une heure environ toutes les 5 minutes et durent chacune environ 1 minute, il est temps d'appeler. Suis ce que ta maternité te dit. Avant la 37e semaine, appelle tout de suite en cas de contractions régulières.";
 "ctr.list" = "Contractions";
 "ctr.empty" = "Aucune contraction mesurée pour l'instant.";
 "ctr.row.duration" = "%@ de durée";
@@ -841,3 +841,6 @@
 "profile.end.msg" = "Le terme sera supprimé et les rappels désactivés. Prends bien soin de toi.";
 "profile.end.keep" = "Terminer, garder les saisies";
 "profile.end.delete" = "Terminer et tout supprimer";
+"home.trimester.long" = "%de trimestre de grossesse";
+"home.percent" = "%d %% accompli";
+"week.section" = "Rubrique";

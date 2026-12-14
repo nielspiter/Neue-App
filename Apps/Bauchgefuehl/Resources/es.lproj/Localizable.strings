@@ -726,7 +726,7 @@
 "ctr.avg.interval" = "Intervalo medio";
 "ctr.call" = "Las contracciones son regulares y muy seguidas. Llama ya a tu hospital o a tu matrona.";
 "ctr.safety" = "Si sangras, pierdes líquido amniótico, tienes dolores fuertes o estás preocupada, llama enseguida al hospital o a la matrona.";
-"ctr.rule" = "Regla orientativa, no un diagnóstico: si desde hace una hora las contracciones llegan más o menos cada 5 minutos y duran cada una más o menos 1 minuto, es hora de llamar. Sigue lo que te diga tu hospital.";
+"ctr.rule" = "Regla orientativa, no un diagnóstico: si desde hace una hora las contracciones llegan más o menos cada 5 minutos y duran cada una más o menos 1 minuto, es hora de llamar. Sigue lo que te diga tu hospital. Antes de la semana 37, llama enseguida si las contracciones son regulares.";
 "ctr.list" = "Contracciones";
 "ctr.empty" = "Todavía no has medido ninguna contracción.";
 "ctr.row.duration" = "duración: %@";
@@ -841,3 +841,6 @@
 "profile.end.msg" = "Se quitará la fecha prevista y se apagarán los recordatorios. Cuídate mucho.";
 "profile.end.keep" = "Terminar y conservar anotaciones";
 "profile.end.delete" = "Terminar y borrar todo";
+"home.trimester.long" = "%dº trimestre del embarazo";
+"home.percent" = "%d %% completado";
+"week.section" = "Apartado";
