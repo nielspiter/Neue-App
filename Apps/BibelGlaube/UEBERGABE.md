@@ -100,7 +100,7 @@ Runde 2 (Stellungnahme + Astra-Erwiderung, höchstens 3); Ergebnis bauen; CI-Erg
 - Neue Aufträge (koordination/auftraege.md, noch NICHT begonnen): 19:15 Hürden in koordination/HUERDEN.md; 19:30 Recherche-Mindestumfang
   (≥15 Videos, App Store DE/US, ≥40 Bewertungen …; Netz für youversion/App Store/YouTube hier gesperrt → als Hürde führen); 19:40/19:50 Name + Logo +
   Markenidee mit Astra (≥8 Namen, ≥3 Symbole, internationaler Name, Abschnitt „Marke und Gestaltung“ in SOLL.md, Ablage Apps/BibelGlaube/marke/), Astra-Rahmen 80 $.
-- Wecker: „Wecker › Bibel & Glaube (stündlich)“ trig_01F3sG9uUiLXkb4ez3TL6KBQ – wird auf den Nachfolger umgestellt.
+- Wecker: „Wecker › Bibel & Glaube (stündlich)“ trig_01F3sG9uUiLXkb4ez3TL6KBQ weckt weiter Teil 2. Nachfolger Teil 3 (session_017o49zBkevqAAKyPokwWPyR) wurde wegen einer Sitzungsgrenze nicht gestartet und archiviert; Teil 2 arbeitet weiter (Verlauf wird automatisch zusammengefasst).
 
 ## Nächste Schritte (ältere Liste)
 1. Wahl des Inhabers zur Entwurfsseite abwarten und einarbeiten (bis dahin gilt Platz 1).
