@@ -3,61 +3,71 @@
  "name": "Medizin-Wissen",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (Reserve).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
+ "kurz": "Lernvisite (Arbeitsname): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
+ "aktualisiert": "2026-12-14 19:50 Wien",
+ "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
+ "ampel": "gruen",
+ "fortschritt": 12,
+ "stand": "Leitbild AMBOSS erforscht, Soll Fassung 1 fertig (Nische: aus dem eigenen Skript werden Prüfungsfragen). Nächstes: Grundstile und Entwürfe mit Astra.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe (≥ 5 Grundstile, 7 Bildschirme × 5 Varianten) und Astra-Auftrag – bis 16.12.2026",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "AMBOSS: Kategorie US ca. 33,9 Mio. $/Jahr, DE 47.949 Bewertungen Ø 4,74; US Ø ca. 4,9 bei ca. 11–13 Tsd. Bewertungen; > 1 Mio. Nutzer",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Aufbau aus Anbieter- und Uni-Anleitungen (Bibliothek + Qbank, Modi, Analyse); Bildschirmfotos mit Videos bestätigen",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten support.amboss.com und Uni-Anleitungen gelesen",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt Inhalte/Oberfläche, beklagt Preis und Kontingente, gewünscht: eigene Inhalte lernen → unser Nutzen",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Videos an den Video-Chat (docs/leitbild/videos/auftraege.md)",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 6,
@@ -66,34 +76,41 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste F1–F10 in LEITBILD.md",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md (Menü, Start, Abläufe mit Tipps, Bezahlseite)",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md Fassung 1: Lernhilfe aus eigenem Material, keine Diagnose, Quellen, Kein KI-Look, Abstand",
+   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 10,
@@ -102,7 +119,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 11,
@@ -111,7 +129,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 12,
@@ -120,7 +139,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 13,
@@ -129,7 +149,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 14,
@@ -138,7 +159,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 15,
@@ -147,7 +169,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 16,
@@ -156,7 +179,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 17,
@@ -165,7 +189,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 18,
@@ -174,7 +199,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 19,
@@ -183,7 +209,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 20,
@@ -192,7 +219,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "phase": "Bau",
@@ -201,7 +229,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 4
   },
   {
    "nr": 22,
@@ -210,7 +239,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 23,
@@ -219,7 +249,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 24,
@@ -228,7 +259,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 25,
@@ -237,7 +269,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 26,
@@ -246,7 +279,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 27,
@@ -255,7 +289,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 28,
@@ -264,7 +299,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 29,
@@ -273,16 +309,166 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Abgrenzung Medizinprodukt/Haftung (Lernhilfe, keine Diagnose) prüfen lassen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Name „Lernvisite“ Markenprüfung",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Preise bestätigen (Annahme 6,99 €/Monat, 39,99 €/Jahr)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Fotos an die KI im Datenblatt; Warnung keine Patientendaten",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden, Platz 1 bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Proxy-Rezept medizinwissen.ts (Karten + Fragen mit Quelle, Ablehnung von Patientenfragen)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "status": "erledigt"
+  },
+  {
+   "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
+   "datum": "2026-12-16",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Bau erste Fassung (8 Sprachen)",
+   "datum": "2026-12-20",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Testversion auf TestFlight",
+   "datum": "2026-12-22",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "datum": "2027-01-05",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "App-Store-Texte, Bilder, Datenblatt",
+   "datum": "2027-01-09",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Hürden erledigt",
+   "datum": "2027-01-12",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-19",
+   "schaetzung": true,
+   "status": "offen"
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Keine Diagnose (Recht, Medizinprodukt); Quellen belegen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Lernhilfe für Studierende/Azubis aus eigenem Material statt eigener Bibliothek (Haftung, Lizenzen, Apple 4.3)."
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Start Konto 2: Leitbild AMBOSS, Soll Fassung 1."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild AMBOSS",
+   "repo_pfad": "Apps/MedizinWissen/LEITBILD.md",
+   "zweig": "claude/medizinwissen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/MedizinWissen/SOLL.md",
+   "zweig": "claude/medizinwissen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "nicht bestätigt (eigenes AMBOSS-Konto per E-Mail)",
+  "icloud_abgleich": "nein – Abgleich über AMBOSS-Server",
+  "webversion": "ja (Browser, synchron)",
+  "folge": "Soll 2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers"
+ }
 }

@@ -340,3 +340,21 @@ Bezahlseite (wann, Stufen, Preise). Wo haben Ältere Mühe (Schrift, Symbole, Fa
 ## 2026-12-14 | Preisalarme (Ordner Preiswacht) | Leitbild idealo (Preiswecker), Abgleich Keepa
 Bitte passende öffentliche Videos suchen (Videos-Chat, echte Suchergebnisse): „idealo App Preiswecker einrichten“, „idealo App Tutorial“, „Keepa app tutorial price watch“.
 Gesucht: Menüleiste, Weg zum Preiswecker (Tipps zählen), Preisverlauf-Darstellung, Mitteilungen, Merkzettel. Ergebnis nach docs/leitbild/videos/Preiswacht/.
+Chat „1 App-Programmierung › Sprachen lernen“ (Konto 2, Zweig `claude/sprachen-leitbild`). Die Websuche hier fand am 14.12. keine YouTube-Links; bitte
+2–4 aktuelle Rundgänge (2026, nach dem Reiter-Umbau, möglichst deutsche Oberfläche) selbst suchen. Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge),
+Startseite (Pfad, Kopfzeile Serie/Edelsteine/Energie), Ablauf einer Lektion mit Zahl der Tipps und Aufgabenarten, Üben-Reiter, Ligen/Aufgaben, Einstieg/Fragebogen,
+Bezahlseite (wann, Stufen, Preise in €, Testzeit), Energie leer. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Wortfang/`.
+## 2026-12-14 | Medizin-Wissen (Ordner MedizinWissen, Arbeitsname „Lernvisite“) | Leitbild AMBOSS
+
+Chat „1 App-Programmierung › Medizin-Wissen“ (Konto 2, Zweig `claude/medizinwissen-leitbild`). Links aus der echten Websuche (14.12.2026).
+Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge), Startseite (Suchfeld, zuletzt gelesen, Empfehlungen), Artikelansicht (High-Yield, Begriffs-Erklärung),
+Qbank-Ablauf Schritt für Schritt mit Zahl der Tipps (Sitzung erstellen, Filter, Lern-/Prüfungsmodus, Frage, Erklärung, Auswertung), Analyse/Fortschritt,
+Lernplan, Anki-Zusatz, Bezahlseite (wann, Stufen, Preise, Testzeit), Konto/Anmeldung/Abgleich. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/MedizinWissen/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | 5 Best Features of AMBOSS // Updated Review | ? | https://www.youtube.com/watch?v=3H73Kzfbgfw | Funktionen, Oberfläche |
+| 2 | A Review of Amboss | ? | https://www.youtube.com/watch?v=TQ4i21jKQTY | Qbank, Oberfläche |
+| 3 | AMBOSS: The ideal point-of-care resource for Residents | AMBOSS | https://www.youtube.com/watch?v=O4fj2DzPrps | Nachschlagen, Start |
+| 4 | Turbocharge your Anki decks with the AMBOSS add-on | AnKing | https://www.youtube.com/watch?v=iKuNg7go68M | Karteikarten-Anbindung |
+| 5 | AMBOSS REVIEW // SCHOLARSHIP | ? | https://www.youtube.com/watch?v=9HjV263t5Ks | Alltag eines Nutzers |
