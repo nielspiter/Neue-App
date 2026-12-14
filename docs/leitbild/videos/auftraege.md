@@ -444,3 +444,19 @@ Einstieg/Fragebogen, Bezahlseite (wann, Stufen, Preise, Probezeit), Hinweise zu 
 | 3 | Cleanup App Review: Best iPhone Cleaner in 2026? | ? | https://www.youtube.com/watch?v=JkE7pCzfKbI | aktueller Stand, Menü |
 | 4 | Cleanup: Phone Storage Cleaner for iOS | ? | https://www.youtube.com/watch?v=Y_2RbR7v4Ew | Abläufe |
 | 5 | Cleanup App Review 2026 | ? | https://www.youtube.com/watch?v=68KQ8lO-UIc | Startseite, Bereiche |
+## 2026-12-14 | Haushaltsbuch (Ordner Monatsrest, App „Monatsrest“) | Leitbild Finanzguru, Hand-Eingabe Money Manager (Realbyte), Maßstab YNAB
+
+Chat „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Zweig `claude/haushaltsbuch-leitbild`). Je Video beschreiben: Menüleiste (Zahl, Namen), Startbildschirm
+(Elemente von oben nach unten, Kontostand/Prognose), Ausgabe von Hand erfassen und Bargeld (Zahl der Tipps), Budget anlegen, Verträge/Fixkosten ansehen,
+Diagrammarten (Ring, Balken, Verlauf), Bezahlseite (wann, Preise, Probezeit, Wochenabo), Anmeldung (Apple-ID?), Stolpersteine. Keine Bilder übernehmen.
+1. „Wie funktioniert Finanzguru? (Tutorial): Kostenloser Überblick deiner Finanzen“ – https://www.youtube.com/watch?v=r8tUOwSNisE
+2. „Wie Funktioniert Finanzguru? Ausführliches Finanzguru Tutorial … (2026)“ – https://www.youtube.com/watch?v=svz6E5HdMUE
+3. „Finanzguru Budget Anlegen (2026) – Schritt für Schritt“ – https://www.youtube.com/watch?v=nCVVpM_Dy0E
+4. „Die Finanzguru App im Überblick“ – https://www.youtube.com/watch?v=e_MTJaXNVZ0
+5. „Finanzen einfach Organisieren – Der große Finanzguru App Test“ – https://www.youtube.com/watch?v=LB0omnRhEP4
+6. „How to Add First Expense in Money Manager 2025?“ – https://www.youtube.com/watch?v=E0DMBrqdeig
+7. „2021 UPDATE: Money manager app tutorial (Specific features explained/shown)“ – https://www.youtube.com/watch?v=ZcG1NbukrvU
+8. „How to Use Money Manager App to Track Your Spending“ – https://www.youtube.com/watch?v=qt4HMD1JQrA
+9. „2025 YNAB Getting Started Guide – Start To Finish“ – https://www.youtube.com/watch?v=hHTT-0EzsTc
+10. „The 5-Minute Guide to Setting Up YNAB on Your Phone! (2024)“ – https://www.youtube.com/watch?v=4lVv3qs9jQs
+Ablage: `docs/leitbild/videos/Monatsrest/`.

@@ -3,62 +3,67 @@
  "name": "Haushaltsbuch",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "Finanzguru (DE-Spitze Haushaltsbuch & Budget; Bestätigung läuft)",
+ "leitbild": "Finanzguru (DE: 4,7 bei ca. 115–127 Tsd. Bewertungen, ca. 3/4 der Kategorie; Umsatz 2025 ca. 40 Mio €); Hand-Eingabe: Money Manager (Realbyte)",
  "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
- "aktualisiert": "2026-12-14 19:45 Wien",
+ "aktualisiert": "2026-12-14 20:15 Wien",
  "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 3,
- "stand": "Gestartet: Arbeitszweig claude/haushaltsbuch-leitbild, Name Monatsrest (Annahme), Leitbild-Recherche läuft.",
+ "fortschritt": 12,
+ "stand": "Leitbild (Finanzguru + Money Manager) und Soll fertig; Kassenbon-KI-Rezept und Rechenlogik mit Tests gebaut; Entwürfe laufen, Astra entwirft mit.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild und Soll fertig, dann Entwürfe (5 Grundstile, Astra entwirft mit).",
+ "naechstes": "Entwürfe fertig (5 Grundstile, 7 Bildschirme × 5), zweite Bewertung, Astra-Abstimmung, dann Platz 1 bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Finanzguru = Branchenführer DE (Bewertungen, Umsatz); YNAB US-Maßstab",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Store-Angaben über Suchauszüge (apps.apple.com hier gesperrt)",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten Finanzguru/Money Manager ausgewertet",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Klagen: Bankverbindung bricht ab, vieles im Abo, Bargeld kaum erfassbar, Datenschutz – Chance für Monatsrest",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "10 Links an den Video-Chat (docs/leitbild/videos/auftraege.md)",
+   "link": "",
+   "stunden_ist": 0.2
   },
   {
    "nr": 6,
@@ -73,28 +78,31 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "38 Funktionen in LEITBILD.md Abschnitt 9",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menüleiste Übersicht·Verträge·Analysen·Versicherungen·Mehr; Tipps je Ablauf (Schätzung, im Video prüfen)",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Monatsrest/SOLL.md (Kein KI-Look, eigener Nutzen Bon-KI ohne Bank)",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 10,
@@ -109,7 +117,7 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm Marktführer-Nachzeichnung und 4 eigene Varianten (Stilregister, kein KI-Look)",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
    "ergebnis": "",
    "link": "",
@@ -119,9 +127,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Bilder nach entwuerfe/astra/",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Auftrag frage-design-monatsrest-entwurf-1 an Astra gestellt",
    "link": "",
    "stunden": 2
   },
@@ -149,9 +157,9 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Rezept receipt.ts, Budget.swift, BudgetStore.swift, 8 Tests",
    "link": ""
   },
   {
@@ -358,5 +366,19 @@
   }
  ],
  "verlauf": [],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Finanzguru",
+   "repo_pfad": "Apps/Monatsrest/LEITBILD.md",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Monatsrest/SOLL.md",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": "Finanzguru: Apple-Anmeldung nicht belegt (eher nein), kein iCloud-Abgleich (eigenes Konto auf Anbieter-Servern), keine Webversion (iOS, Android, Mac-App, Chrome-Erweiterung). Money Manager: keine Anmeldung, iCloud nur Sicherung, Geräte-Abgleich kostenpflichtig, PC-Manager im WLAN statt Web."
 }
