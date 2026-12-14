@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
   "kurz": "Lichtung (Arbeitsname): ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte, kein Wochenabo.",
-  "aktualisiert": "2026-12-14T18:05",
+  "aktualisiert": "2026-12-14T22:05",
   "von": "1 App-Programmierung › Handy-Speicher aufräumen (Teil 2)",
   "ampel": "gelb",
   "fortschritt": 66,
   "stand": "Erste Fassung gebaut (7 Bildschirme, 8 Sprachen). Wartet auf Eintrag in der Bau-Liste durch die Steuerung. Astra-Aufträge laufen: Entwürfe, internationaler Name, Übersetzungen.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Astra-Entwürfe abholen und gemeinsam blind bewerten; internationalen Namen wählen; nach Eintrag in der Bau-Liste: Prüflauf grün, TestFlight.",
+  "naechstes": "Astra-Ergebnisse (Entwurf Platz 19 in der Warteschlange, Name, Übersetzungen) abholen; Video-Auswertungen abholen; nach Eintrag in der Bau-Liste: Prüflauf grün, TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -361,6 +361,16 @@
       "ergebnis": "Claude: 8 Namen (1 Fewer, 2 Tria, 3 Ordo) + 3 Symbole in Apps/Lichtung/marke/; Markenidee im Soll Abschnitt 15; Astra-Antwort frage-name-lichtung-1 offen",
       "link": "",
       "stunden": 2
+    },
+    {
+      "nr": 34,
+      "phase": "Leitbild",
+      "titel": "Recherche Variante C (45 + 15 + 15 Videos, SOLL.md 23:40) und Bildschirm-Katalog",
+      "status": "läuft",
+      "datum": "",
+      "ergebnis": "Nachtrag Video-Auftrag: 10 weitere Cleanup-, 4 Swipewipe-, 6 AI-Cleaner-Videos; Lücke zu 45 benannt (Websuche findet nicht mehr)",
+      "link": "",
+      "stunden": 3
     }
   ],
   "meilensteine": [

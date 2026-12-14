@@ -677,3 +677,32 @@ Chat „1 App-Programmierung › Instrument lernen (Teil 2)“ (Konto 2, Zweig `
 - Übe-Methode „chunking“ / „slow practice metronome ladder“ / „practice smarter not harder“ (8, Lehrer-Videos): was gute Lehrer empfehlen (Tempo-Treppe, sauber in Folge).
 - Yousician, flowkey Übe-Modus „Wait/Loop“ (6): Schleife über Takte, Tempo stufenweise.
 Je Video: Menüleiste, Weg zum Kernablauf mit Tipp-Zahl, wie Abschnitte/Takte markiert werden, wie das Tempo gesteigert wird, Aufnahme, Bezahlseite (Preise, Testzeit). Keine Bilder übernehmen.
+
+## 2026-12-14 Nachtrag (Variante C, SOLL.md 23:40) | Handy-Speicher (Ordner Lichtung) | Nr. 1 Cleanup (Codeway), Nr. 2 Swipewipe, Nr. 3 AI Cleaner
+Chat „1 App-Programmierung › Handy-Speicher aufräumen (Teil 2)“ (Konto 2). Zusätzlich zu den 5 Videos oben. Gleiche Fragen wie oben; bei Nr. 2/3 zusätzlich:
+was machen sie anders als Cleanup (Wischen, Spielelemente, Bilanz, Bezahlseite). Bei Vergleichsvideos nur die Teile zu Cleanup/Swipewipe/AI Cleaner.
+LÜCKE (ehrlich): Websuche liefert für Cleanup deutlich weniger als 45 eigene Videos; bitte weitere selbst suchen (auch Kurzvideos, Spanisch/Portugiesisch/Deutsch), Ziel 45/15/15.
+Ablage: `docs/leitbild/videos/Lichtung/` (Nr. 2 als nr2-…, Nr. 3 als nr3-…).
+
+| Nr. | App | Titel | Link | Wozu |
+|---|---|---|---|---|
+| 6 | Cleanup | WHAT THE TECH? App of the Day: Using 'Cleanup' | https://www.youtube.com/watch?v=m17S6D0LZ6Y | Rundgang |
+| 7 | Cleanup | How To Cancel The Cleanup App Subscription On iPhone | https://www.youtube.com/watch?v=RT4hECYxXoU | Abo, Bezahlseite |
+| 8 | Cleanup | How To Cancel Subscription for Cleanup App (Full Guide) | https://www.youtube.com/watch?v=2F-s19l9BzY | Abo |
+| 9 | Cleanup | How To Cancel Subscription for Cleanup App on iPhone | https://www.youtube.com/watch?v=5TjCx0dgpaQ | Abo |
+| 10 | Cleanup | 5 Best Cleaner Apps for iPhone | https://www.youtube.com/watch?v=Gbfm_vHq8es | Vergleich |
+| 11 | Cleanup | 5 Best Cleaner Apps for iPhone in 2025 | https://www.youtube.com/watch?v=FRWWuTnCOHs | Vergleich |
+| 12 | Cleanup | Best iPhone Cleaner App in 2026 (Offline + No-Ads) | https://www.youtube.com/watch?v=xAYzZ6JjraU | Vergleich |
+| 13 | Cleanup | Best Free Duplicate Photo Cleaner Apps for iPhone | https://www.youtube.com/watch?v=wmRomGVEXNg | Duplikate |
+| 14 | Cleanup | 7 Best Ways to Clean Up Your iPhone Storage (2025) | https://www.youtube.com/watch?v=qg27Ok52lr4 | Einordnung |
+| 15 | Cleanup/AI Cleaner | AI Cleaner Review: Better Than Cleanup or Cleaner Guru? | https://www.youtube.com/watch?v=ruz6-W3Ylm0 | Vergleich 1/3 |
+| nr2-1 | Swipewipe | How To Use Swipewipe App 2025 – Full Guide | https://www.youtube.com/watch?v=L2LlZ_ws6wg | Ablauf Wischen |
+| nr2-2 | Swipewipe | The Swipe Wipe app … gamify cleaning (Short) | https://www.youtube.com/shorts/j9wFOgqXeMw | Spielelemente |
+| nr2-3 | Swipewipe | App IDEAL para limpiar las fotos … (Short, ES) | https://www.youtube.com/shorts/GQoKxE8NRak | Nutzung nach Reise |
+| nr2-4 | (prüfen) | How To Clean Up Your iPhone Photos [FAST] | https://www.youtube.com/watch?v=R5XswBEMGTQ | nur falls Swipewipe |
+| nr3-1 | AI Cleaner | Best Way to Clean Your iPhone Storage — AI Cleaner App | https://www.youtube.com/watch?v=OyuFO9FVqG0 | Rundgang |
+| nr3-2 | AI Cleaner | AI Cleaner: Clean Up Storage | https://www.youtube.com/watch?v=tA55UKmFmR4 | Abläufe |
+| nr3-3 | AI Cleaner | Keep Your iPhone Running Like New – AI Cleaner | https://www.youtube.com/watch?v=PFlTXOiqV2w | Werbeaussagen (2.3.1) |
+| nr3-4 | AI Cleaner | How To Cancel An AI Cleaner App Subscription | https://www.youtube.com/watch?v=-_sYsTLyXNI | Abo |
+| nr3-5 | AI Cleaner | How To Cancel AI Cleaner App Subscription (Full Guide) | https://www.youtube.com/watch?v=kvRQMidZqtg | Abo |
+| nr3-6 | AI Cleaner | How To Cancel AI Cleaner App Subscription (iPhone Guide) | https://www.youtube.com/watch?v=yEFslphisTQ | Abo |
