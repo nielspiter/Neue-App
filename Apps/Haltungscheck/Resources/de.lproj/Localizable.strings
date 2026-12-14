@@ -746,3 +746,5 @@
 "workout.open.msg" = "Bei diesen Sätzen sind Wiederholungen eingetragen. Sollen sie mitzählen?";
 "workout.open.complete" = "Mitzählen und beenden";
 "workout.open.drop" = "Weglassen und beenden";
+"summary.routine.save" = "Als Routine speichern";
+"summary.routine.saved" = "Als Routine gespeichert";

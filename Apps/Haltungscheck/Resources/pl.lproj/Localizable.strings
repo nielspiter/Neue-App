@@ -746,3 +746,5 @@
 "workout.open.msg" = "W tych seriach wpisano powtórzenia. Czy mają się liczyć?";
 "workout.open.complete" = "Policz i zakończ";
 "workout.open.drop" = "Pomiń i zakończ";
+"summary.routine.save" = "Zapisz jako rutynę";
+"summary.routine.saved" = "Zapisano jako rutynę";

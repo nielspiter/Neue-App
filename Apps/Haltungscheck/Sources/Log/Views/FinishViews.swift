@@ -78,6 +78,11 @@ struct WorkoutSummaryView: View {
     @Environment(\.theme) private var theme
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
+    @Query private var routines: [Routine]
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @State private var savedAsRoutine = false
+    @State private var limitAlert = false
     let workoutID: UUID
     let onClose: () -> Void
 
@@ -141,9 +146,41 @@ struct WorkoutSummaryView: View {
 
             SectionHeader(T("summary.exercises"))
             WorkoutCard(workout: workout, custom: custom, records: records.count)
+
+            // Freies Training als Vorlage behalten (wie im Video-Katalog bei Strong: „Save as Template?“).
+            if workout.routineID == nil, !LogMath.routineItems(from: workout.entries).isEmpty {
+                Button {
+                    saveAsRoutine(workout)
+                } label: {
+                    Label(savedAsRoutine ? T("summary.routine.saved") : T("summary.routine.save"),
+                          systemImage: savedAsRoutine ? "checkmark" : "square.and.arrow.down")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(savedAsRoutine)
+                .alert(T("limit.routines.title"), isPresented: $limitAlert) {
+                    Button(T("limit.show")) { core.isPaywallPresented = true }
+                    Button(T("common.close"), role: .cancel) {}
+                } message: {
+                    Text(T("limit.routines.msg", FreeLimits.routines))
+                }
+            }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 24)
+    }
+}
+
+extension WorkoutSummaryView {
+    fileprivate func saveAsRoutine(_ workout: Workout) {
+        guard core.purchases.hasAccess || routines.count < FreeLimits.routines else {
+            limitAlert = true
+            return
+        }
+        context.insert(Routine(name: workout.title, items: LogMath.routineItems(from: workout.entries)))
+        try? context.save()
+        Haptics.tap()
+        savedAsRoutine = true
     }
 }
 

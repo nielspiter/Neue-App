@@ -235,4 +235,15 @@ enum LogMath {
         }
         return (result, max(0, (left * 100).rounded() / 100))
     }
+
+    // MARK: Freies Training als Routine
+
+    /// Routine aus einem gespeicherten Training: je Übung Zahl der Arbeitssätze, Wiederholungen und Gewicht des letzten Arbeitssatzes.
+    static func routineItems(from entries: [LoggedExercise]) -> [RoutineItem] {
+        entries.compactMap { entry in
+            let working = entry.doneSets.filter { $0.kind.isWorking }
+            guard let last = working.last ?? entry.doneSets.last else { return nil }
+            return RoutineItem(liftID: entry.liftID, sets: max(working.count, 1), reps: last.reps ?? 10, kg: last.kg)
+        }
+    }
 }

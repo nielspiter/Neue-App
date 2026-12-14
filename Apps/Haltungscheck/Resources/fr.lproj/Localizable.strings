@@ -746,3 +746,5 @@
 "workout.open.msg" = "Ces séries ont des répétitions saisies. Faut-il les compter ?";
 "workout.open.complete" = "Les compter et terminer";
 "workout.open.drop" = "Les ignorer et terminer";
+"summary.routine.save" = "Enregistrer comme routine";
+"summary.routine.saved" = "Enregistré comme routine";

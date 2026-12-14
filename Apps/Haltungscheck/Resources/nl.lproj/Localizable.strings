@@ -746,3 +746,5 @@
 "workout.open.msg" = "Bij deze sets zijn herhalingen ingevuld. Moeten ze meetellen?";
 "workout.open.complete" = "Meetellen en afronden";
 "workout.open.drop" = "Weglaten en afronden";
+"summary.routine.save" = "Opslaan als routine";
+"summary.routine.saved" = "Opgeslagen als routine";

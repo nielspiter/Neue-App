@@ -165,4 +165,17 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertEqual(session.current?.openFilledCount, 0)
         session.discard()
     }
+
+    func testRoutineFromFreeWorkout() {
+        let entries = [
+            LoggedExercise(liftID: "squat", sets: [set(40, 10, kind: .warmup), set(80, 5), set(85, 5), set(90, 4, done: false)]),
+            LoggedExercise(liftID: "bench", sets: [set(60, 8, done: false)]),
+        ]
+        let items = LogMath.routineItems(from: entries)
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(items.first?.liftID, "squat")
+        XCTAssertEqual(items.first?.sets, 2)
+        XCTAssertEqual(items.first?.reps, 5)
+        XCTAssertEqual(items.first?.kg, 85)
+    }
 }

@@ -746,3 +746,5 @@
 "workout.open.msg" = "These sets have reps filled in. Should they count?";
 "workout.open.complete" = "Count them and finish";
 "workout.open.drop" = "Leave them out and finish";
+"summary.routine.save" = "Save as routine";
+"summary.routine.saved" = "Saved as routine";

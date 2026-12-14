@@ -746,3 +746,5 @@
 "workout.open.msg" = "Queste serie hanno ripetizioni inserite. Devono contare?";
 "workout.open.complete" = "Contale e termina";
 "workout.open.drop" = "Escludile e termina";
+"summary.routine.save" = "Salva come routine";
+"summary.routine.saved" = "Salvato come routine";
