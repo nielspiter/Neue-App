@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Tinder (Abgleich Hinge)",
   "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
-  "aktualisiert": "2026-12-14T22:10:00+01:00",
+  "aktualisiert": "2026-12-14T23:50:00+01:00",
   "von": "1 App-Programmierung › Partnersuche (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 40,
-  "stand": "Teil 2 übernimmt. Prüflauf 49388539449 wartet auf Mac-Rechner; Astra: Entwürfe + Name in der Warteschlange (Lauf aktiv), Symbol-Auftrag neu eingereiht; 5 Claude-Symbole fertig.",
+  "stand": "Name PlanDuo gewählt (Claude + Astra, Runde 1) und eingebaut; neue Symbole leicht/modern; Grundstil wird nach den Regeln 22:55/23:00 neu entworfen; Prüflauf wartet auf Mac.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten und Fehler beheben; Astra-Ergebnisse (Name, Entwürfe, Symbol) blind gemeinsam bewerten und einbauen; dann TestFlight.",
+  "naechstes": "Grundstile v2 (leicht, modern) mit Astra abstimmen, Bildschirme neu, Platz 1 einbauen; Prüflauf auswerten; TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -375,8 +375,8 @@
       "titel": "Name international (Claude + Astra, bis 3 Runden)",
       "status": "läuft",
       "datum": "2026-12-14",
-      "ergebnis": "8 Namen Claude, Favorit Venio; Astra angefragt",
-      "link": "Apps/Verabredet/marke/namen-claude.md",
+      "ergebnis": "Runde 1: gemeinsamer Platz 1 PlanDuo (Claude+Astra 44 Punkte), eingebaut; Runde 2 an Astra",
+      "link": "Apps/Verabredet/marke/namen-abstimmung.md",
       "stunden": 2
     },
     {
@@ -385,7 +385,7 @@
       "titel": "Logo/App-Symbol (je ≥ 3 Symbole Claude + Astra)",
       "status": "läuft",
       "datum": "2026-12-14",
-      "ergebnis": "5 Symbole Claude (Platz 1 Zeiger-V), Astra-Auftrag frage-logo-verabredet-1 mit Blindbewertung",
+      "ergebnis": "5 neue Symbole leicht/modern für PlanDuo (Claude-Platz 1 P-Monogramm), Astra frage-logo-verabredet-2",
       "link": "Apps/Verabredet/marke/logo-claude.md",
       "stunden": 2
     },
@@ -393,9 +393,9 @@
       "nr": 37,
       "phase": "Entwürfe",
       "titel": "Grundstile an Name und Markenidee abgleichen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Programmheft fällt nach SOLL 22:55/23:00 weg; Grundstile v2 werden neu entworfen (Claude ≥3, Astra ≥3)",
       "link": "Apps/Verabredet/marke/namen-claude.md",
       "stunden": 2
     }
@@ -490,5 +490,11 @@
     "apple_id": "ja (neben Telefon, Google, Facebook; vermutet belegt)",
     "icloud": "nein, eigenes Server-Konto",
     "web": "ja (tinder.com)"
+  },
+  "besitzer": {
+    "konto": 2,
+    "chat": "1 App-Programmierung › Partnersuche (Teil 2)",
+    "sitzung": "session_017o49zCy4LbVu49vGPLdcUj",
+    "zeit": "2026-12-14T23:50:00+01:00"
   }
 }
