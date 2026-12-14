@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Nachtregister</title>
+<style>
+:root{
+ --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
+ --gedaempft:#C6B9C5;--akzent:#FFB476;
+ --akzent2:#8FDED1;--nacht:#16131B;
+ --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
+ --buch:"Literata",Georgia,serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+ font:17px/1.3 var(--schrift)}
+main{width:min(390px,100%);min-height:844px;margin:auto;
+ background:var(--grund);display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;
+ border:0;padding:0;text-align:left}
+header{padding:35px 21px 0;display:flex;
+ justify-content:space-between;align-items:center}
+h1{font:32px var(--buch);margin:0}
+header button{font-size:16px;color:var(--akzent2);
+ min-height:44px}
+.month{margin:24px 21px 0;display:flex;
+ justify-content:space-between;align-items:baseline}
+.month strong{font:23px var(--buch)}
+.month span{font-size:14px;color:var(--gedaempft)}
+.head,.row{display:grid;
+ grid-template-columns:51px minmax(0,1fr) 53px;
+ margin:0 21px;gap:10px;align-items:center}
+.head{margin-top:17px;font-size:13px;
+ color:var(--gedaempft);padding-bottom:8px;
+ border-bottom:1px solid var(--gedaempft)}
+.head span:last-child{text-align:right}
+.row{min-height:74px;border-bottom:1px solid var(--karte);
+ font-variant-numeric:tabular-nums}
+.date{font-size:13px;color:var(--gedaempft);
+ border-right:1px solid var(--karte)}
+.date b{display:block;font:25px var(--buch);
+ color:var(--text)}
+.middle strong{font-size:18px;font-weight:600;
+ white-space:nowrap}
+.middle small{display:block;font-size:14px;
+ color:var(--gedaempft);margin-top:4px}
+.mood{text-align:right;font-size:16px;color:var(--gedaempft)}
+.mood b{font:28px var(--buch);color:var(--akzent2)}
+.low b{color:var(--akzent)}
+.today .date b{color:var(--akzent)}
+.today{border-bottom-color:var(--akzent2)}
+.footnote{font-size:14px;color:var(--gedaempft);
+ margin:15px 21px}
+nav{margin-top:auto;padding:15px 18px 24px;
+ background:var(--nacht);display:flex;
+ justify-content:space-between;align-items:center;gap:5px}
+nav button{font-size:14px;min-height:44px}
+nav .on{color:var(--akzent2);border-bottom:2px solid}
+nav .start{color:var(--akzent);font-weight:700}
+@media(max-width:350px){.head,.row{margin:0 14px;gap:6px}
+ .middle strong{font-size:16px}nav button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>Tagebuch</h1>
+  <button>＋ Nachtragen</button>
+ </header>
+
+ <section class="month">
+  <strong>Dezember 2026</strong>
+  <span>7 Einträge</span>
+ </section>
+
+ <div class="head">
+  <span>Tag</span><span>Im Bett</span><span>Gefühl</span>
+ </div>
+
+ <button class="row today">
+  <span class="date">DI<b>15</b></span>
+  <span class="middle">
+   <strong>23:10 – 06:52</strong>
+   <small>7 h 42 · Sport</small>
+  </span>
+  <span class="mood"><b>4</b>/5</span>
+ </button>
+
+ <button class="row">
+  <span class="date">MO<b>14</b></span>
+  <span class="middle">
+   <strong>23:40 – 07:05</strong>
+   <small>7 h 25 · Kaffee</small>
+  </span>
+  <span class="mood"><b>3</b>/5</span>
+ </button>
+
+ <button class="row">
+  <span class="date">SO<b>13</b></span>
+  <span class="middle">
+   <strong>00:25 – 08:10</strong>
+   <small>7 h 45 · Notiz</small>
+  </span>
+  <span class="mood"><b>4</b>/5</span>
+ </button>
+
+ <button class="row">
+  <span class="date">SA<b>12</b></span>
+  <span class="middle">
+   <strong>23:55 – 06:30</strong>
+   <small>6 h 35 · Kaffee, Stress</small>
+  </span>
+  <span class="mood low"><b>2</b>/5</span>
+ </button>
+
+ <button class="row">
+  <span class="date">FR<b>11</b></span>
+  <span class="middle">
+   <strong>23:20 – 06:30</strong>
+   <small>7 h 10 · Keine Abendangabe</small>
+  </span>
+  <span class="mood"><b>3</b>/5</span>
+ </button>
+
+ <button class="row">
+  <span class="date">DO<b>10</b></span>
+  <span class="middle">
+   <strong>22:50 – 06:30</strong>
+   <small>7 h 40 · Ruhiger Abend</small>
+  </span>
+  <span class="mood"><b>5</b>/5</span>
+ </button>
+
+ <button class="row">
+  <span class="date">MI<b>09</b></span>
+  <span class="middle">
+   <strong>23:35 – 06:30</strong>
+   <small>6 h 55 · Kaffee</small>
+  </span>
+  <span class="mood"><b>3</b>/5</span>
+ </button>
+
+ <p class="footnote">Datum des Aufstehens · Eigene Angaben</p>
+
+ <nav aria-label="Hauptmenü">
+  <button>Nacht</button>
+  <button class="on">Tagebuch</button>
+  <button class="start">Gute Nacht</button>
+  <button>Verlauf</button>
+  <button>Ich</button>
+ </nav>
+</main>
+</body>
+</html>

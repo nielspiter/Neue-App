@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Eintrag in einem Durchgang</title>
+<style>
+:root{
+ --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
+ --gedaempft:#C6B9C5;--akzent:#FFB476;
+ --akzent2:#8FDED1;--nacht:#16131B;
+ --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
+ --buch:"Literata",Georgia,serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+ font:17px/1.35 var(--schrift)}
+main{width:min(390px,100%);min-height:844px;margin:auto;
+ padding:30px 22px 26px;background:var(--grund);
+ display:flex;flex-direction:column}
+button{border:0;background:none;color:inherit;font:inherit;
+ padding:0;min-height:44px}
+header{display:flex;justify-content:space-between;
+ align-items:center;font-size:16px;color:var(--gedaempft)}
+header button{color:var(--akzent2)}
+h1{font:32px/1.17 var(--buch);margin:21px 0}
+.score{display:grid;grid-template-columns:repeat(5,1fr);
+ gap:6px;align-items:end}
+.score button{height:59px;font:28px var(--buch);
+ border-bottom:2px solid var(--gedaempft)}
+.score .chosen{color:var(--nacht);background:var(--akzent2);
+ border:0;height:72px;border-radius:4px 4px 0 0}
+.anchors{display:flex;justify-content:space-between;
+ font-size:15px;color:var(--gedaempft);margin-top:8px}
+.answer{margin:11px 0 22px;color:var(--akzent2);
+ font-size:19px}
+.times{display:flex;justify-content:space-between;
+ align-items:center;background:var(--karte);
+ border-left:3px solid var(--akzent);padding:12px}
+.times strong{display:block;font-size:22px}
+.times span{font-size:15px;color:var(--gedaempft)}
+.times button{color:var(--akzent);font-size:16px}
+h2{font-size:17px;margin:21px 0 8px;font-weight:600}
+.options{display:grid;grid-template-columns:repeat(4,1fr);
+ border-top:1px solid var(--gedaempft);
+ border-bottom:1px solid var(--gedaempft)}
+.options button{font-size:16px;min-height:49px}
+.options .chosen{background:var(--akzent2);color:var(--nacht);
+ font-weight:700}
+.wake{display:flex;justify-content:space-between;
+ align-items:center;padding:15px 0;border-bottom:1px solid var(--karte)}
+.wake p{margin:0;font-weight:600}
+.counter{display:flex;align-items:center;gap:12px}
+.counter button{min-width:44px;background:var(--karte);
+ color:var(--akzent2);font-size:24px;border-radius:3px}
+.counter b{font-size:22px}
+.note{border-bottom:1px solid var(--gedaempft);
+ padding:14px 0;color:var(--gedaempft);text-align:left}
+.optional{color:var(--gedaempft);font-size:15px;
+ margin:13px 0 22px}
+.save{margin-top:auto;background:var(--akzent);
+ color:var(--nacht);border-radius:5px;
+ min-height:60px;font-weight:700;font-size:20px}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <span>Di, 15. Dezember</span>
+  <button>Später</button>
+ </header>
+
+ <h1>Wie hast du<br>geschlafen?</h1>
+
+ <div class="score" aria-label="Schlafgefühl von 1 bis 5">
+  <button aria-label="1, sehr schlecht">1</button>
+  <button aria-label="2, schlecht">2</button>
+  <button aria-label="3, mittel">3</button>
+  <button class="chosen" aria-pressed="true">4</button>
+  <button aria-label="5, sehr gut">5</button>
+ </div>
+ <div class="anchors"><span>Sehr schlecht</span><span>Sehr gut</span></div>
+ <div class="answer">4 von 5 · Gut</div>
+
+ <section class="times">
+  <div>
+   <strong>23:10 – 06:52</strong>
+   <span>7 h 42 im Bett</span>
+  </div>
+  <button>Ändern</button>
+ </section>
+
+ <h2>Bis zum Einschlafen · Minuten</h2>
+ <div class="options">
+  <button>&lt; 15</button>
+  <button class="chosen" aria-pressed="true">15–30</button>
+  <button>31–60</button>
+  <button>&gt; 60</button>
+ </div>
+
+ <div class="wake">
+  <p>Wachphasen</p>
+  <div class="counter">
+   <button aria-label="Eine weniger">−</button>
+   <b>1</b>
+   <button aria-label="Eine mehr">+</button>
+  </div>
+ </div>
+
+ <button class="note">Eigene Notiz hinzufügen …</button>
+ <p class="optional">Weitere Angaben sind freiwillig.</p>
+
+ <button class="save">Eintrag speichern</button>
+</main>
+</body>
+</html>

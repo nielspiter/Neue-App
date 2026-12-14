@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Nachtlinienregister</title>
+<style>
+:root{
+ --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
+ --gedaempft:#C6B9C5;--akzent:#FFB476;
+ --akzent2:#8FDED1;--nacht:#16131B;
+ --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
+ --buch:"Literata",Georgia,serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+ font:17px/1.35 var(--schrift)}
+main{width:min(390px,100%);min-height:844px;margin:auto;
+ background:var(--grund);display:flex;flex-direction:column}
+button{font:inherit;background:none;border:0;color:inherit;
+ padding:0;min-height:44px;text-align:left}
+header{display:flex;justify-content:space-between;
+ align-items:center;padding:31px 21px 0}
+h1{font:31px var(--buch);margin:0}
+header button{font-size:16px;color:var(--akzent2)}
+.tabs{display:flex;gap:25px;margin:15px 21px 0;
+ border-bottom:1px solid var(--karte)}
+.tabs button{color:var(--gedaempft);font-size:16px}
+.tabs .on{color:var(--akzent);border-bottom:2px solid}
+.summary{margin:25px 21px 0}
+.summary strong{font:45px/1.2 var(--buch);letter-spacing:-1px}
+.summary p{margin:4px 0;color:var(--gedaempft);font-size:16px}
+.chart{margin:23px 21px 0}
+.chart h2{font:22px var(--buch);margin:0 0 8px}
+.key{display:flex;justify-content:space-between;
+ color:var(--gedaempft);font-size:14px}
+.axis,.line{display:grid;grid-template-columns:34px 1fr;
+ column-gap:9px;align-items:center}
+.axis{margin:14px 0 7px}
+.scale{height:20px;position:relative;
+ font-size:13px;color:var(--gedaempft)}
+.scale span{position:absolute;transform:translateX(-50%)}
+.scale span:first-child{transform:none}
+.scale span:last-child{transform:translateX(-100%)}
+.line{height:39px}
+.line b{font-size:15px;font-weight:600}
+.track{height:100%;position:relative;
+ border-bottom:1px solid var(--karte)}
+.track:before{content:"";position:absolute;
+ left:18.1818%;top:0;bottom:0;
+ border-left:1px dashed var(--gedaempft);opacity:.65}
+.sleep{position:absolute;left:var(--a);
+ width:calc(var(--b) - var(--a));top:17px;
+ height:4px;background:var(--akzent2)}
+.sleep:before,.sleep:after{content:"";position:absolute;
+ top:-5px;width:2px;height:14px;background:var(--akzent2)}
+.sleep:before{left:0}
+.sleep:after{right:0}
+.highlight .sleep,.highlight .sleep:before,
+.highlight .sleep:after{background:var(--akzent)}
+.highlight b{color:var(--akzent)}
+.latest{font-size:16px;margin:13px 0 0;color:var(--akzent)}
+.explain{font-size:15px;margin:9px 0 0;
+ color:var(--gedaempft)}
+.compare{margin:22px 21px 17px;display:flex;
+ justify-content:space-between;align-items:center;
+ border-top:1px solid var(--gedaempft);padding:9px 0}
+.compare span{color:var(--akzent2)}
+nav{margin-top:auto;display:flex;justify-content:space-between;
+ background:var(--nacht);padding:15px 18px 25px;gap:5px}
+nav button{font-size:14px}
+nav .on{color:var(--akzent2);border-bottom:2px solid}
+nav .start{color:var(--akzent);font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>Verlauf</h1>
+  <button>PDF-Protokoll</button>
+ </header>
+
+ <div class="tabs">
+  <button class="on">7 Tage</button>
+  <button>30 Tage</button>
+ </div>
+
+ <section class="summary">
+  <strong>7 h 19</strong>
+  <p>Durchschnittliche Zeit im Bett</p>
+  <p>9.–15. Dezember · 7 Einträge</p>
+ </section>
+
+ <section class="chart">
+  <h2>Wann warst du im Bett?</h2>
+  <div class="key">
+   <span>Anfang: ins Bett</span>
+   <span>Ende: aufgestanden</span>
+  </div>
+
+  <div class="axis">
+   <span></span>
+   <div class="scale">
+    <span style="left:0%">22</span>
+    <span style="left:18.1818%">00</span>
+    <span style="left:45.4545%">03</span>
+    <span style="left:72.7273%">06</span>
+    <span style="left:100%">09</span>
+   </div>
+  </div>
+
+  <div class="line" aria-label="Mittwoch 23:35 bis 06:30">
+   <b>Mi</b>
+   <div class="track">
+    <i class="sleep" style="--a:14.3939%;--b:77.2727%"></i>
+   </div>
+  </div>
+
+  <div class="line" aria-label="Donnerstag 22:50 bis 06:30">
+   <b>Do</b>
+   <div class="track">
+    <i class="sleep" style="--a:7.5758%;--b:77.2727%"></i>
+   </div>
+  </div>
+
+  <div class="line" aria-label="Freitag 23:20 bis 06:30">
+   <b>Fr</b>
+   <div class="track">
+    <i class="sleep" style="--a:12.1212%;--b:77.2727%"></i>
+   </div>
+  </div>
+
+  <div class="line" aria-label="Samstag 23:55 bis 06:30">
+   <b>Sa</b>
+   <div class="track">
+    <i class="sleep" style="--a:17.4242%;--b:77.2727%"></i>
+   </div>
+  </div>
+
+  <div class="line" aria-label="Sonntag 00:25 bis 08:10">
+   <b>So</b>
+   <div class="track">
+    <i class="sleep" style="--a:21.9697%;--b:92.4242%"></i>
+   </div>
+  </div>
+
+  <div class="line" aria-label="Montag 23:40 bis 07:05">
+   <b>Mo</b>
+   <div class="track">
+    <i class="sleep" style="--a:15.1515%;--b:82.5758%"></i>
+   </div>
+  </div>
+
+  <div class="line highlight" aria-label="Dienstag 23:10 bis 06:52">
+   <b>Di</b>
+   <div class="track">
+    <i class="sleep" style="--a:10.6061%;--b:80.6061%"></i>
+   </div>
+  </div>
+
+  <p class="latest">Dienstag · 23:10 bis 06:52 Uhr</p>
+  <p class="explain">
+   Die Linien zeigen deine Bettzeiten, nicht
+   gemessenen Schlaf.
+  </p>
+ </section>
+
+ <button class="compare">
+  Abendnotizen vergleichen
+  <span>→</span>
+ </button>
+
+ <nav aria-label="Hauptmenü">
+  <button>Nacht</button>
+  <button>Tagebuch</button>
+  <button class="start">Gute Nacht</button>
+  <button class="on">Verlauf</button>
+  <button>Ich</button>
+ </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Persönliches Vergleichsblatt</title>
+<style>
+:root{
+ --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
+ --gedaempft:#C6B9C5;--akzent:#FFB476;
+ --akzent2:#8FDED1;--nacht:#16131B;
+ --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
+ --buch:"Literata",Georgia,serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+ font:17px/1.35 var(--schrift)}
+main{width:min(390px,100%);min-height:844px;margin:auto;
+ background:var(--grund);display:flex;flex-direction:column}
+button{font:inherit;background:none;border:0;color:inherit;
+ padding:0;text-align:left;min-height:44px}
+header{padding:29px 22px 0;display:flex;
+ justify-content:space-between;align-items:center}
+header button{color:var(--akzent2);font-size:16px}
+header span{font-size:15px;color:var(--gedaempft)}
+.intro{margin:18px 22px 0}
+.eyebrow{font-size:13px;letter-spacing:1.5px;
+ font-weight:700;color:var(--akzent)}
+h1{font:32px/1.17 var(--buch);margin:9px 0}
+.intro p{font-size:16px;color:var(--gedaempft);margin:0}
+.factor{margin:17px 22px 0;display:flex;
+ justify-content:space-between;align-items:center;
+ border-top:1px solid var(--gedaempft);
+ border-bottom:1px solid var(--karte);padding:10px 0}
+.factor span{color:var(--akzent2);font-size:15px}
+.plot{margin:20px 22px 0}
+.plot h2{font:21px var(--buch);margin:0 0 6px}
+.axis,.marks{display:grid;grid-template-columns:repeat(5,1fr);
+ align-items:center;text-align:center;gap:4px}
+.axis{font-size:14px;color:var(--gedaempft);
+ border-bottom:1px solid var(--gedaempft);padding:8px 0}
+.group{display:flex;justify-content:space-between;
+ align-items:baseline;margin:15px 0 7px}
+.group b{font-size:18px}
+.group span{font-size:15px;color:var(--gedaempft)}
+.group strong{font:28px var(--buch);color:var(--akzent)}
+.second strong{color:var(--akzent2)}
+.marks{min-height:60px;border-bottom:1px solid var(--karte);
+ padding:4px 0 10px;align-items:end}
+.marks div{display:flex;flex-wrap:wrap;gap:5px;
+ justify-content:center;align-content:end}
+.marks i{font-style:normal;font-size:14px;
+ border:1px solid var(--akzent);color:var(--akzent);
+ display:grid;place-items:center;min-width:26px;height:29px;
+ border-radius:2px}
+.marks.cool i{border-color:var(--akzent2);color:var(--akzent2)}
+.caption{font-size:14px;color:var(--gedaempft);margin:10px 0}
+.caution{margin:12px 22px 0;padding:12px 0 12px 14px;
+ border-left:3px solid var(--akzent)}
+.caution strong{font-size:17px}
+.caution p{font-size:15px;color:var(--gedaempft);
+ margin:5px 0 0}
+.more{margin:12px 22px 16px;color:var(--akzent2);
+ font-size:16px}
+nav{margin-top:auto;display:flex;justify-content:space-between;
+ padding:15px 18px 25px;background:var(--nacht);gap:5px}
+nav button{font-size:14px}
+nav .on{color:var(--akzent2);border-bottom:2px solid}
+nav .start{color:var(--akzent);font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <button>← Verlauf</button>
+  <span>9.–15. Dezember</span>
+ </header>
+
+ <section class="intro">
+  <div class="eyebrow">DEINE ABENDNOTIZEN</div>
+  <h1>Kaffee und dein<br>Schlafgefühl</h1>
+  <p>Sieben Nächte · sechs mit Angabe</p>
+ </section>
+
+ <button class="factor">
+  Kaffee nach 16 Uhr
+  <span>Ändern ↓</span>
+ </button>
+
+ <section class="plot">
+  <h2>Gefühl am Morgen</h2>
+
+  <div class="axis" aria-label="Bewertungsskala von 1 bis 5">
+   <span>1</span><span>2</span><span>3</span>
+   <span>4</span><span>5</span>
+  </div>
+
+  <div class="group">
+   <div><b>Mit Kaffee</b><br><span>3 Nächte</span></div>
+   <strong>Ø 2,7</strong>
+  </div>
+
+  <div class="marks"
+       aria-label="Mit Kaffee: 12. Dezember Bewertung 2,
+       9. und 14. Dezember Bewertung 3">
+   <div></div>
+   <div><i>12</i></div>
+   <div><i>9</i><i>14</i></div>
+   <div></div>
+   <div></div>
+  </div>
+
+  <div class="group second">
+   <div><b>Ohne Kaffee</b><br><span>3 Nächte</span></div>
+   <strong>Ø 4,3</strong>
+  </div>
+
+  <div class="marks cool"
+       aria-label="Ohne Kaffee: 13. und 15. Dezember Bewertung 4,
+       10. Dezember Bewertung 5">
+   <div></div>
+   <div></div>
+   <div></div>
+   <div><i>13</i><i>15</i></div>
+   <div><i>10</i></div>
+  </div>
+
+  <p class="caption">
+   Jede Marke steht für einen Dezembertag.<br>
+   11. Dezember: keine Angabe zu Kaffee.
+  </p>
+ </section>
+
+ <aside class="caution">
+  <strong>Noch wenige Einträge</strong>
+  <p>
+   Die Unterschiede beschreiben deine Angaben.
+   Sie zeigen nicht, ob Kaffee die Ursache ist.
+  </p>
+ </aside>
+
+ <button class="more">30 Tage ansehen →</button>
+
+ <nav aria-label="Hauptmenü">
+  <button>Nacht</button>
+  <button>Tagebuch</button>
+  <button class="start">Gute Nacht</button>
+  <button class="on">Verlauf</button>
+  <button>Ich</button>
+ </nav>
+</main>
+</body>
+</html>

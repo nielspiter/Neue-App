@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Aufgeschlagenes Tagebuch</title>
+<style>
+:root{
+ --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
+ --gedaempft:#C6B9C5;--akzent:#FFB476;
+ --akzent2:#8FDED1;--nacht:#16131B;
+ --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
+ --buch:"Literata",Georgia,serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);
+ color:var(--text);font:17px/1.35 var(--schrift)}
+main{width:min(390px,100%);min-height:844px;margin:auto;
+ display:flex;flex-direction:column;background:var(--grund)}
+button{font:inherit;color:inherit;background:none;
+ border:0;padding:0;text-align:left;min-height:44px}
+header{display:flex;align-items:center;
+ justify-content:space-between;padding:30px 22px 15px}
+h1{font:30px var(--buch);margin:0}
+header button{color:var(--akzent2);font-size:16px}
+.selector{display:grid;grid-template-columns:repeat(7,1fr);
+ margin:0 18px;gap:3px;border-bottom:1px solid var(--gedaempft)}
+.selector button{text-align:center;padding:8px 0;
+ font-size:14px;color:var(--gedaempft);min-height:65px}
+.selector b{display:block;font:22px var(--buch);
+ color:var(--text)}
+.selector .active{background:var(--akzent);
+ color:var(--nacht);border-radius:4px 4px 0 0}
+.selector .active b{color:var(--nacht)}
+article{margin:26px 22px 0}
+.kicker{font-size:13px;letter-spacing:1.4px;
+ font-weight:bold;color:var(--akzent2)}
+h2{font:31px/1.2 var(--buch);margin:8px 0 15px}
+.window{display:grid;grid-template-columns:auto 1fr auto;
+ align-items:center;gap:14px;font-size:22px;
+ font-variant-numeric:tabular-nums}
+.window i{height:13px;border-left:2px solid var(--akzent);
+ border-right:2px solid var(--akzent);
+ position:relative}
+.window i:before{content:"";position:absolute;
+ left:0;right:0;top:6px;border-top:2px solid var(--akzent)}
+.duration{margin-top:6px;color:var(--gedaempft);font-size:16px}
+dl{display:grid;grid-template-columns:1fr auto;
+ margin:20px 0;gap:12px}
+dt{color:var(--gedaempft)}
+dd{margin:0;font-weight:600}
+blockquote{margin:0;padding:1px 0 1px 15px;
+ border-left:2px solid var(--akzent2);
+ font:19px/1.5 var(--buch)}
+.meta{font-size:15px;color:var(--gedaempft);margin-top:14px}
+.actions{display:flex;justify-content:space-between;
+ margin:16px 22px 0;border-top:1px solid var(--karte)}
+.actions button{font-size:16px;color:var(--akzent2)}
+.previous{display:flex;justify-content:space-between;
+ padding:17px 22px;background:var(--karte);
+ margin-top:13px}
+.previous small{font-size:14px;color:var(--gedaempft)}
+.previous strong{display:block;margin-top:5px}
+.previous span{font:26px var(--buch);align-self:center}
+nav{margin-top:auto;padding:16px 18px 25px;
+ background:var(--nacht);display:flex;
+ justify-content:space-between;gap:5px}
+nav button{font-size:14px}
+nav .on{color:var(--akzent2);border-bottom:2px solid}
+nav .start{color:var(--akzent);font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>Tagebuch</h1>
+  <button>Alle Nächte</button>
+ </header>
+
+ <div class="selector" aria-label="Dezember 2026">
+  <button>Mi<b>9</b></button>
+  <button>Do<b>10</b></button>
+  <button>Fr<b>11</b></button>
+  <button>Sa<b>12</b></button>
+  <button>So<b>13</b></button>
+  <button>Mo<b>14</b></button>
+  <button class="active">Di<b>15</b></button>
+ </div>
+
+ <article>
+  <div class="kicker">NACHT ZUM 15. DEZEMBER</div>
+  <h2>Gut geschlafen.<br>4 von 5</h2>
+
+  <div class="window">
+   <span>23:10</span><i></i><span>06:52</span>
+  </div>
+  <div class="duration">7 Stunden 42 Minuten im Bett</div>
+
+  <dl>
+   <dt>Einschlafdauer</dt><dd>15–30 Min.</dd>
+   <dt>Wachphasen</dt><dd>Eine</dd>
+   <dt>Gestern Abend</dt><dd>Sport</dd>
+  </dl>
+
+  <blockquote>
+   Gegen vier kurz wach. Danach schnell wieder
+   eingeschlafen.
+  </blockquote>
+  <p class="meta">Eigener Eintrag · 06:55 Uhr</p>
+ </article>
+
+ <div class="actions">
+  <button>Eintrag ändern</button>
+  <button>PDF-Protokoll →</button>
+ </div>
+
+ <button class="previous">
+  <div>
+   <small>Vorherige Nacht · 14. Dez.</small>
+   <strong>23:40 – 07:05</strong>
+  </div>
+  <span>3/5</span>
+ </button>
+
+ <nav aria-label="Hauptmenü">
+  <button>Nacht</button>
+  <button class="on">Tagebuch</button>
+  <button class="start">Gute Nacht</button>
+  <button>Verlauf</button>
+  <button>Ich</button>
+ </nav>
+</main>
+</body>
+</html>

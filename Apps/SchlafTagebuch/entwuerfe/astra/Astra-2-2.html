@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Kurzes Morgeninterview</title>
+<style>
+:root{
+ --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
+ --gedaempft:#C6B9C5;--akzent:#FFB476;
+ --akzent2:#8FDED1;--nacht:#16131B;
+ --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
+ --buch:"Literata",Georgia,serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);
+ color:var(--text);font:17px/1.35 var(--schrift)}
+main{width:min(390px,100%);min-height:844px;margin:auto;
+ background:var(--grund);display:flex;flex-direction:column}
+button{border:0;background:none;color:inherit;
+ font:inherit;padding:0;text-align:left;min-height:44px}
+header{display:flex;justify-content:space-between;align-items:center;
+ padding:29px 23px 0;color:var(--gedaempft);font-size:16px}
+header button{color:var(--akzent2)}
+h1{font:32px/1.15 var(--buch);margin:18px 23px 12px}
+.interval{margin:0 23px 20px;display:flex;align-items:center;
+ gap:10px;color:var(--gedaempft);font-size:16px}
+.interval i{flex:1;border-top:1px solid var(--akzent)}
+.interval b{color:var(--text)}
+.answers{margin:0 23px;border-top:1px solid var(--gedaempft)}
+.answers button{display:grid;grid-template-columns:54px 1fr 34px;
+ width:100%;min-height:58px;align-items:center;
+ border-bottom:1px solid var(--karte);font-size:19px}
+.answers .num{font:24px var(--buch);color:var(--gedaempft)}
+.answers .selected{background:var(--akzent2);
+ color:var(--nacht);font-weight:700;padding-left:12px;
+ border-bottom:0}
+.selected .num{color:var(--nacht)}
+.tick{font-size:25px}
+.add{margin:26px 23px 0}
+.add h2{font:21px var(--buch);margin:0}
+.add p{font-size:15px;color:var(--gedaempft);margin:4px 0 9px}
+.add button{display:flex;justify-content:space-between;
+ align-items:center;width:100%;gap:10px;
+ border-top:1px solid var(--karte);min-height:48px}
+.add button span{color:var(--akzent2)}
+footer{margin-top:auto;padding:22px 23px 28px}
+footer button{width:100%;background:var(--akzent);
+ color:var(--nacht);text-align:center;border-radius:5px;
+ min-height:60px;font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <span>Nacht zum 15. Dezember</span>
+  <button>Später</button>
+ </header>
+
+ <h1>Wie war die Nacht?</h1>
+ <div class="interval">
+  <span>23:10</span><i></i><span>06:52</span>
+  <b>7 h 42 im Bett</b>
+ </div>
+
+ <section class="answers" aria-label="Schlafgefühl">
+  <button><span class="num">5</span>Sehr gut<span></span></button>
+  <button class="selected" aria-pressed="true">
+   <span class="num">4</span>Gut<span class="tick">✓</span>
+  </button>
+  <button><span class="num">3</span>Mittel<span></span></button>
+  <button><span class="num">2</span>Schlecht<span></span></button>
+  <button><span class="num">1</span>Sehr schlecht<span></span></button>
+ </section>
+
+ <section class="add">
+  <h2>Noch etwas festhalten?</h2>
+  <p>Du kannst auch direkt speichern.</p>
+  <button>Einschlafdauer<span>15–30 Min. →</span></button>
+  <button>Wachphasen<span>Eine →</span></button>
+  <button>Eigene Notiz<span>Hinzufügen →</span></button>
+ </section>
+
+ <footer>
+  <button>Eintrag speichern</button>
+ </footer>
+</main>
+</body>
+</html>

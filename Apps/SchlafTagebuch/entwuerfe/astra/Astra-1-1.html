@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtbuch – Die Weckpartitur</title>
+<style>
+:root{
+ --grund:#211D27;--karte:#312A36;--text:#F5E9D5;
+ --gedaempft:#C6B9C5;--akzent:#FFB476;
+ --akzent2:#8FDED1;--nacht:#16131B;
+ --schrift:"Source Sans 3","Trebuchet MS",sans-serif;
+ --buch:"Literata",Georgia,serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);
+ font:17px/1.35 var(--schrift)}
+main{width:min(390px,100%);min-height:844px;margin:auto;
+ background:var(--grund);display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;
+ padding:0;text-align:left}
+header{display:flex;justify-content:space-between;
+ align-items:center;padding:38px 23px 0}
+.brand{font:24px var(--buch)}
+.date{font-size:15px;color:var(--gedaempft)}
+section{margin:0 23px}
+.clock{margin-top:47px;border-left:2px solid var(--akzent);
+ padding-left:15px}
+.label{font-size:13px;letter-spacing:1.65px;
+ text-transform:uppercase;color:var(--akzent);font-weight:700}
+.time{font:76px/1.18 var(--buch);letter-spacing:-4px;
+ font-variant-numeric:tabular-nums;display:block}
+.change{font-size:16px;color:var(--akzent2);
+ border-bottom:1px solid var(--akzent2);padding-bottom:2px}
+.score{margin-top:28px}
+.ends{display:flex;justify-content:space-between;
+ align-items:end}
+.ends b{display:block;font-size:23px;font-weight:600}
+.ends span{font-size:15px;color:var(--gedaempft)}
+.ends div:last-child{text-align:right}
+svg{display:block;width:100%;height:85px;margin:7px 0;
+ color:var(--akzent)}
+.caption{font-size:16px;color:var(--gedaempft)}
+.notes{margin-top:35px;border-top:1px solid var(--karte);
+ padding:18px 0;display:grid;grid-template-columns:1fr auto;
+ align-items:center}
+.notes strong{font:23px var(--buch)}
+.notes p{margin:6px 0 0;color:var(--gedaempft)}
+.notes button{font-size:29px;color:var(--akzent2);
+ width:46px;height:48px;text-align:center}
+.check{margin:4px 23px 20px;padding:11px 14px;
+ border-left:3px solid var(--akzent2);background:var(--karte);
+ font-size:15px}
+.check b{display:block;color:var(--akzent2);margin-bottom:2px}
+footer{margin-top:auto;padding:0 18px 24px}
+.start{display:block;width:100%;min-height:66px;
+ background:var(--akzent);color:var(--nacht);
+ border-radius:5px;padding:12px 19px;
+ display:flex;align-items:center;justify-content:space-between}
+.start strong{font:26px var(--buch)}
+.start span{font-size:16px;font-weight:700}
+nav{display:flex;justify-content:space-between;padding:19px 3px 0}
+nav button{font-size:15px;min-height:40px;
+ color:var(--gedaempft)}
+nav .active{color:var(--akzent);border-bottom:2px solid}
+@media(max-width:350px){.time{font-size:65px}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div class="brand">Nachtbuch</div>
+  <div class="date">Mo, 14. Dezember</div>
+ </header>
+
+ <section class="clock">
+  <div class="label">Dienstag · spätestens</div>
+  <button class="time">07:00</button>
+  <button class="change">Weckzeit ändern</button>
+ </section>
+
+ <section class="score">
+  <div class="ends">
+   <div><span>Ton beginnt</span><b>06:30</b></div>
+   <div><span>Volle Lautstärke</span><b>07:00</b></div>
+  </div>
+  <svg viewBox="0 0 344 85" role="img"
+       aria-label="Der Weckton wird zwischen 06:30 und 07:00 lauter">
+   <path d="M1 76H343" stroke="currentColor"
+         stroke-width="1" opacity=".5"/>
+   <path d="M3 76V72 M16 76V71 M29 76V70 M42 76V69
+   M55 76V67 M68 76V65 M81 76V63 M94 76V61
+   M107 76V59 M120 76V56 M133 76V53 M146 76V50
+   M159 76V47 M172 76V44 M185 76V41 M198 76V38
+   M211 76V35 M224 76V32 M237 76V29 M250 76V26
+   M263 76V23 M276 76V20 M289 76V17 M302 76V14
+   M315 76V11 M328 76V8 M341 76V5"
+   fill="none" stroke="currentColor" stroke-width="4"/>
+  </svg>
+  <div class="caption">30 Minuten sanft lauter · Morgentau</div>
+ </section>
+
+ <section class="notes">
+  <div>
+   <strong>Heute Abend</strong>
+   <p>Sport · Bildschirm</p>
+  </div>
+  <button aria-label="Abendnotizen bearbeiten">＋</button>
+ </section>
+
+ <div class="check">
+  <b>Mitteilungen erlaubt</b>
+  Zusätzliche Erinnerung um 07:00 Uhr.
+ </div>
+
+ <footer>
+  <button class="start">
+   <strong>Gute Nacht</strong><span>07:00 →</span>
+  </button>
+  <nav aria-label="Hauptmenü">
+   <button class="active">Nacht</button>
+   <button>Tagebuch</button>
+   <button>Verlauf</button>
+   <button>Ich</button>
+  </nav>
+ </footer>
+</main>
+</body>
+</html>
