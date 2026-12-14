@@ -1,0 +1,83 @@
+import Foundation
+
+/// Kalenderdatei (.ics, RFC 5545) mit den Übergaben als Terminen. Ortszeit ohne Zeitzone („floating“),
+/// damit 16:30 im Kalender immer 16:30 bleibt.
+enum CalendarExport {
+    /// - Parameters:
+    ///   - names: Anzeigename je Elternteil (z. B. „ich“, „Jana“).
+    ///   - durationMinutes: Länge des Termins.
+    static func ics(changeovers: [Changeover], names: (ParentRole) -> String, place: String,
+                    stamp: Date = Date(), durationMinutes: Int = 30) -> String {
+        var lines = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//nielspiter//\(Brand.name)//DE",
+            "CALSCALE:GREGORIAN",
+            "METHOD:PUBLISH"
+        ]
+        let stampText = utcStamp(stamp)
+        for change in changeovers {
+            let end = change.minutes + durationMinutes
+            let endDay = change.day.adding(days: end / (24 * 60))
+            lines.append("BEGIN:VEVENT")
+            lines.append("UID:\(change.day.compact)-\(change.to.rawValue)@pendelplan")
+            lines.append("DTSTAMP:\(stampText)")
+            lines.append("DTSTART:\(change.day.compact)T\(clock(change.minutes))00")
+            lines.append("DTEND:\(endDay.compact)T\(clock(end % (24 * 60)))00")
+            let summary = T("ics.summary", names(change.from), names(change.to))
+            lines.append("SUMMARY:\(escape(summary))")
+            if !place.isEmpty { lines.append("LOCATION:\(escape(place))") }
+            lines.append("END:VEVENT")
+        }
+        lines.append("END:VCALENDAR")
+        return lines.map(fold).joined(separator: "\r\n") + "\r\n"
+    }
+
+    /// "HHMM" aus Minuten nach Mitternacht.
+    static func clock(_ minutes: Int) -> String {
+        String(format: "%02d%02d", minutes / 60, minutes % 60)
+    }
+
+    static func utcStamp(_ date: Date) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let p = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        return String(format: "%04d%02d%02dT%02d%02d%02dZ", p.year ?? 1970, p.month ?? 1, p.day ?? 1,
+                      p.hour ?? 0, p.minute ?? 0, p.second ?? 0)
+    }
+
+    /// Sonderzeichen nach RFC 5545 maskieren.
+    static func escape(_ text: String) -> String {
+        text.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: ";", with: "\\;")
+            .replacingOccurrences(of: ",", with: "\\,")
+            .replacingOccurrences(of: "\n", with: "\\n")
+    }
+
+    /// Zeilen über 75 Zeichen umbrechen (Fortsetzung beginnt mit Leerzeichen).
+    static func fold(_ line: String) -> String {
+        guard line.count > 75 else { return line }
+        var parts: [String] = []
+        var rest = Substring(line)
+        var first = true
+        while !rest.isEmpty {
+            let size = first ? 75 : 74
+            let prefix: String = first ? "" : " "
+            parts.append(prefix + String(rest.prefix(size)))
+            rest = rest.dropFirst(size)
+            first = false
+        }
+        return parts.joined(separator: "\r\n")
+    }
+
+    /// Schreibt die Datei in den temporären Ordner und gibt die Adresse zum Teilen zurück.
+    static func writeFile(_ text: String, name: String = "Uebergaben.ics") -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        do {
+            try Data(text.utf8).write(to: url, options: [.atomic, .completeFileProtection])
+            return url
+        } catch {
+            return nil
+        }
+    }
+}

@@ -1,0 +1,61 @@
+{
+  "document_kind": "parents_letter",
+  "title": "Elternbrief Klasse 2b",
+  "events": [
+    {
+      "title": "Elternabend Klasse 2b",
+      "date": "2027-01-07",
+      "start_time": "19:00",
+      "end_time": "",
+      "all_day": false,
+      "kind": "parents_evening",
+      "bring": [],
+      "cost": 0,
+      "currency": "EUR",
+      "quote": "Elternabend am Donnerstag, 7. Januar, um 19 Uhr im Klassenzimmer.",
+      "uncertain": true,
+      "uncertain_reason": "Uhrzeit schwer lesbar – bitte prüfen."
+    },
+    {
+      "title": "Schulfrei (Lehrerfortbildung)",
+      "date": "2027-01-22",
+      "start_time": "",
+      "end_time": "",
+      "all_day": true,
+      "kind": "no_school",
+      "bring": [],
+      "cost": 0,
+      "currency": "EUR",
+      "quote": "Am Freitag, 22. Januar, findet kein Unterricht statt.",
+      "uncertain": false,
+      "uncertain_reason": ""
+    },
+    {
+      "title": "Ausflug Tierpark",
+      "date": "2027-02-02",
+      "start_time": "08:00",
+      "end_time": "13:00",
+      "all_day": false,
+      "kind": "trip",
+      "bring": ["8 € Eintritt", "Brotzeit", "Regenjacke"],
+      "cost": 8,
+      "currency": "EUR",
+      "quote": "Ausflug in den Tierpark am Dienstag, 2. Februar. Bitte 8 € mitgeben.",
+      "uncertain": false,
+      "uncertain_reason": ""
+    }
+  ],
+  "expense": {
+    "present": false,
+    "merchant": "",
+    "date": "",
+    "total": 0,
+    "currency": "EUR",
+    "category": "other",
+    "items": [],
+    "child_hint": "",
+    "uncertain": false,
+    "uncertain_reason": ""
+  },
+  "note": ""
+}
