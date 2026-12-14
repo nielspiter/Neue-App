@@ -9,7 +9,7 @@
  "von": "1 App-Programmierung › Pflanzen bestimmen (Teil 2, Konto 2)",
  "ampel": "gelb",
  "fortschritt": 45,
- "stand": "Testversion gebaut (vorläufiger Name Specimo, Stil Herbarbeleg): Bestimmen mit Giftband und Sicherheitsstufe, Doktor mit Fallblatt und Nachkontrolle, Garten mit Gießstreifen und Erinnerungen, Herbar, Profil mit Sprachwahl; KI-Anleitungen im Proxy (Tests grün). Übersetzungen in 6 weitere Sprachen laufen, danach Prüflauf. Astra-Ergebnisse (Design, Name) stehen noch aus.",
+ "stand": "Testversion gebaut (vorläufiger Name Specimo, Stil Herbarbeleg): Bestimmen mit Giftband und Sicherheitsstufe, Doktor mit Fallblatt und Nachkontrolle, Garten mit Gießstreifen und Erinnerungen, Herbar, Profil mit Sprachwahl; KI-Anleitungen im Proxy (Tests grün). 8 Sprachen fertig, Prüflauf läuft. Astra-Ergebnisse (Design, Name) stehen noch aus.",
  "stand_datum": "2026-12-14",
  "naechstes": "Prüflauf auf GitHub (Bau + Tests), Fehler beheben; Astra-Ergebnisse abholen und Platz 1 prüfen; Video-Recherche auf 15+.",
  "niels_muss": "",
@@ -205,9 +205,9 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "in_arbeit",
-   "datum": "",
-   "ergebnis": "DE + EN fertig, FR/ES/IT/PT/NL/PL in Arbeit; Datenschutz docs/pflanzen/privacy.html",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Sprachen, check_strings grün",
    "link": ""
   },
   {
@@ -232,9 +232,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
+   "status": "in_arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "CI-Lauf 49396105543",
    "link": ""
   },
   {
