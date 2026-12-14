@@ -71,3 +71,9 @@ Starten vom Heute-Bildschirm: 1 Tipp („Lauf starten“ mit vorgewählter Sport
 - Größe: Ziel ca. 8 KB je Variante; 5 Varianten liegen darüber (Heute-2 10,4 KB, Auswertung-2 10,1 KB, Verlauf-2 9,9 KB, Verlauf-3 9,2 KB, Runden-2 8,6 KB) wegen eingebetteter SVG-Diagramme.
 - Google Fonts wurden beim Rendern geladen (Netz frei).
 - Die Stile ändern nur Variablen (Farbe, Schrift, Ecken, Linienstärke); Formdetails wie Nadellöcher erscheinen deshalb in allen Stilen.
+
+## Zweitbewerter (blind, Claude-Unter-Agent ohne Vorwissen, 14.12.2026 ~21:10 Wien)
+- Platz 1 nach Mittelwert beider Bewerter: Heute-5 „Drei Startfelder“ (4,35; vorher Heute-2), Aufzeichnen-2 (4,65), Auswertung-4 „Heute gegen Bestzeit“ (4,53; vorher Auswertung-2), Runden-2 (4,47), Verlauf-2 (4,35), Ich-2 (4,45).
+- Gegenprobe neben dem Marktführer (Graustufen): alle sechs Platz-1-Bildschirme „klar andere App“.
+- KI-Look je Stil: Startnummer = Agentur (empfohlen, stärkster Kontrast draußen), Bergtrikot = Agentur (Rot kollidiert mit „langsamer“), Blaue Bahn = Agentur (erinnert an ein Möbelhaus, schwer lesbar), **Zielfoto = KI-Standard**, **Höhenlinie = KI-Standard** → beide Stile werden ersetzt (Aufgabe Teil 2).
+- Verbesserungen (werden beim Bau umgesetzt): Beispieldaten stimmig machen (Arbeitsweg zuletzt 26:58 – erledigt; Dreisam-Ufer, 10-km-Bestzeit, Monatszähler, „+12 s“ passend zu km-Zeiten); Plus überall mit beiden Preisen und Inhalt; Ende nur durch Halten; nur ein Start-Weg auf Heute; Kontrast Kleinschrift ≥ 4,5:1, lange Namen in 8 Sprachen testen.
