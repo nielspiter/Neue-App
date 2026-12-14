@@ -1,10 +1,25 @@
 # Übergabe Fangbuch (Bau-Chat) · Stand 14.12.2026
 
-Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbuch (Teil 2)“) (koordination/start-konto2/fangbuch.md, bis Mi 16.12. 9:00 Wien), davor ab ca. 14:00 Konto 1; davor Konto 2 (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
+Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbuch (Teil 2)“, ab 14.12. ~21:30 Wien „Fangbuch (Teil 3)“) (koordination/start-konto2/fangbuch.md, bis Mi 16.12. 9:00 Wien), davor ab ca. 14:00 Konto 1; davor Konto 2 (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
 (Anweisung des Inhabers 14.12. 01:50, `koordination/SOLL.md` auf cznay1). Konto 1 hatte kein „ÜBERGEBEN“ gemeldet.
 
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
+
+## STAND FÜR TEIL 3 (14.12. ~21:30 Wien, von Teil 2) – hier anfangen
+- Gebaut und grün: Aussehen Platz 1 v3 „Chartreuse und Tusche“ (8a940da6, Prüflauf 49329268587, 44 Tests). Testversion 3 auf TestFlight
+  (Lauf 49334042822 erfolgreich). Fotolauf 49334047186 abgebrochen; Konto 1 hat danach Fotos `docs/screenshots/Fangbuch-11-*.jpg` gemacht (Befund 2c unten).
+- Astra: 5 Fangbuch-Zeilen in docs/qualitaet/gegenlesen/anfrage.txt (cznay1) warten: `frage-design-fangbuch-1a/1b/1c` (Bewertung v3, blind),
+  `frage-design-fangbuch-entwurf-1` (Astras eigene Entwürfe), `frage-name-fangbuch-1` (Name + Symbol). Ergebnisse kommen als
+  docs/qualitaet/gegenlesen/<zeile>.md. Läufe nie parallel; nur wenn kein „Konzept-Gegenlesen“-Lauf läuft, per
+  `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1` starten (auftraege.md 20:20).
+  Nach Ergebnis: Zeile mit „# erledigt:“ auskommentieren, Astra-HTML nach `entwuerfe/astra/` rendern, Runde 2 (alle Entwürfe blind, Claude-Unter-Agent + Astra),
+  `entwuerfe/abstimmung.md`, Platz 1 sofort bauen.
+- Name: Fangbuch fällt durch (19:50). Claude: Catchmark / Piscato / Mesura (`marke/NAME.md`), Symbole `marke/logo/` (c1 Empfehlung; c3 Widerhaken falsch herum).
+- NEU (auftraege 19:50 „Vollgas“ + SOLL 23:40): Videos Variante C (45+15+15) in docs/leitbild/videos/Fangbuch/ (cznay1) lesen, Bildschirm-Katalog,
+  danach Nachbesserung Funktionen/Bedienwege/Design/Name/Logo mit Astra; Freigabe-Sperre bis Variante C + Katalog + Astra-Abstimmung.
+- Nächste Bau-Aufgabe ohne Astra: Befund 2c beheben (Artnamen über `FishSpecies(rawValue: speciesID)?.title`, Mehrzahl in 8 Sprachen), ein Prüflauf.
+- Zwei Wecker zeigten auf Teil 2 (trig_016HAURp5UuJibz51EWR84VB, trig_01TW9iX6ysQE4ouGd4iQcXJb) – beide abgeschaltet; neuer Wecker „Wecker › Fangbuch (Teil 3)“.
 
 ## Erledigt
 - Schritt 1–2: `LEITBILD.md` (Fishbrain, Abgleich ALLE ANGELN; App Store und Hilfe-Seiten waren in der Sitzung gesperrt → Teile „vermutet“).
