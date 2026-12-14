@@ -37,7 +37,7 @@ body{font-family:system-ui,sans-serif;background:#ddd;color:#111}
 /* Markenzeichen 1: Abflugtafel-Zeile mit Klappziffern */
 .flap{display:inline-flex;gap:2px}.flap b{display:inline-block;min-width:19px;padding:5px 2px 4px;text-align:center;font:700 22px/1 var(--num);background:var(--ink);color:var(--bg);border-radius:2px;position:relative}
 .flap b:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--bg);opacity:.5}
-.flap.s b{min-width:13px;font-size:14px;padding:3px 1px}
+.flap.s b{min-width:13px;font-size:14px;padding:3px 1px}.flap.s b:after{opacity:.15}
 .flap.w b{background:var(--warn);color:#fff}
 /* Markenzeichen 2: Bordkarte mit Perforation */
 .pass{display:flex;border:var(--rule) solid var(--line);border-radius:var(--radius);background:var(--card);position:relative}
@@ -103,7 +103,7 @@ def start_mf():
 <div class="tab" style="border-top:0;background:#fff;box-shadow:0 -1px 0 #ddd"><div class="t on">✈︎<br>My Flights</div><div class="t">⌕<br>Search</div><div class="t">◎<br>Passport</div></div>''', True)
 
 def start_a():
-    return ph(f'''<div class="pad"><div class="h1">Nächster Abflug</div>
+    return ph(f'''<div class="pad" style="padding-top:14px"><div class="h1">Nächster Abflug</div>
 <div class="row" style="align-items:flex-end;gap:14px"><div>{flap("06:50")}<div class="lab" style="margin-top:6px">Abflug morgen · Wien</div></div><div class="grow" style="text-align:right"><div class="lab">Gate</div><div class="val">F 27</div></div></div>
 <div class="pass" style="margin-top:16px"><div class="l"><div class="row" style="justify-content:space-between"><span class="iata">VIE</span><span class="lab">OS 111 · A320</span><span class="iata">FRA</span></div>
 <div class="row" style="justify-content:space-between;margin-top:6px"><span class="num">06:50</span><span class="sub" style="font-size:12px">1 h 25 min</span><span class="num">08:15</span></div></div>
@@ -149,7 +149,7 @@ def add_a():
 <div class="lab" style="margin-top:14px">Datum</div><div class="row" style="gap:6px;margin-top:6px"><span class="chip">Heute</span><span class="chip on">Di 15.12.</span><span class="chip">Mi 16.12.</span><span class="chip">anderes</span></div>
 <div class="h2"><span>Gefunden</span><span>1 Flug</span></div>
 <div class="pass"><div class="l"><div class="row" style="justify-content:space-between"><span class="iata">FRA</span><span class="lab">LH 400 · A350</span><span class="iata">JFK</span></div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="num">10:05</span><span class="sub" style="font-size:12px">8 h 50 min</span><span class="num">12:55</span></div></div><div class="r"><span class="lab">Dienstag</span><span class="val">15.12.</span></div></div>
-<div class="btn" style="margin-top:16px">Hinzufügen</div><div class="sub" style="font-size:12.5px;margin-top:10px">3 Tipps: Nummer, Tag, Hinzufügen. Oder Bordkarte scannen (Strichcode bleibt auf dem iPhone).</div></div>{tab("such")}''')
+<div class="btn" style="margin-top:16px">Hinzufügen</div><div class="h2"><span>Oder</span></div><div class="btn o">Bordkarte scannen</div><div class="sub" style="font-size:12px;margin-top:8px">Der Strichcode wird auf dem iPhone gelesen, das Bild nicht gespeichert.</div></div>{tab("such")}''')
 
 def add_b():
     return ph(f'''<div class="pad"><div class="h1">Wohin geht es?</div><div class="row"><div class="inp grow" style="font-size:20px">VIE</div><span class="num" style="font-size:20px">→</span><div class="inp grow" style="font-size:20px">JFK</div></div>
@@ -174,10 +174,10 @@ def det_mf():
 <div class="card" style="background:#F2F2F7;box-shadow:none"><b>Delay prediction</b><div style="color:#8E8E93;font-size:13px">Low risk</div></div></div>''', True)
 
 def det_a():
-    return ph(f'''<div class="pad"><div class="lab" style="margin-top:4px">LH 400 · Dienstag 15.12.</div><div class="h1" style="font-size:28px">Frankfurt nach New York</div>
+    return ph(f'''<div class="pad"><div class="lab" style="margin-top:4px">LH 400 · Dienstag 15.12.</div><div class="h1" style="font-size:30px">FRA nach JFK</div>
 <div class="pass"><div class="l"><div class="lab">Abflug geplant · erwartet</div><div class="row" style="gap:8px;margin-top:4px">{flap("10:05")}<span class="sub">→</span>{flap("10:05")}</div>
-<div class="lab" style="margin-top:12px">Ankunft geplant · erwartet</div><div class="row" style="gap:8px;margin-top:4px">{flap("12:55")}<span class="sub">→</span>{flap("13:10","w")}</div></div>
-<div class="r"><span class="lab">Gate</span><span class="val">Z 50</span><span class="lab">Sitz</span><span class="val">32 K</span><span class="lab">Band</span><span class="val">–</span></div></div>
+<div class="lab" style="margin-top:12px">Ankunft geplant · erwartet</div><div class="row" style="gap:8px;margin-top:4px">{flap("12:55")}<span class="sub">→</span>{flap("13:10","w")}</div><div class="warn num" style="font-size:12px;margin-top:4px">+15 min</div></div>
+<div class="r"><span class="lab">Gate</span><span class="val">Z 50</span><span class="lab">Sitz</span><span class="val">32 K</span></div></div>
 <div class="h2"><span>Ihr Flugzeug kommt aus</span><span>D-AIXP · A350</span></div>
 <div class="tr"><span class="grow"><b>München → Frankfurt</b><br><span class="sub" style="font-size:12.5px">LH 107 · gelandet 08:41</span></span><span class="tag ok">am Boden</span></div>
 <div class="h2"><span>Woher die Angaben stammen</span></div>
@@ -211,7 +211,7 @@ def re_a():
 <div class="tr"><span class="grow">Ankunft 3 h 41 min später</span><span class="ok num">≥ 3 h ✓</span></div>
 <div class="tr"><span class="grow">Strecke 1 362 km</span><span class="num">bis 1 500 km</span></div>
 <div class="tr"><span class="grow">Abflug in der EU</span><span class="ok num">✓</span></div>
-<div class="tr"><span class="grow">Grund laut Airline</span><span class="sub num">unbekannt</span></div>
+<div class="tr"><span class="grow">Grund laut Airline</span><span class="tag warn">erfragen</span></div><div class="sub" style="font-size:12px;padding-bottom:6px">Das Schreiben fragt den Grund gleich mit ab.</div>
 <div class="h2"><span>Frist</span><span>bis 31.12.2029</span></div>
 <div class="btn">Schreiben an die Airline kopieren</div><div class="sub" style="font-size:11.5px;margin-top:8px">Keine Rechtsberatung. Bei Unwetter oder Streik der Flugsicherung entfällt der Anspruch meist.</div></div>{tab("geld")}''')
 
@@ -239,7 +239,7 @@ def log_a():
     rows="".join(f'<div class="tr"><span class="num sub" style="width:48px">{d}</span><span class="grow"><b class="num">{r}</b> <span class="sub" style="font-size:12px">{f}</span></span><span class="num">{k}</span></div>' for d,r,f,k in [("02.11","PMI–VIE","EW 9581","1 362"),("08.09","JFK–FRA","LH 401","6 200"),("01.09","FRA–JFK","LH 400","6 200"),("03.08","VIE–FRA","OS 111","  598"),("12.06","VIE–LIS","TP 1271","2 300")])
     return ph(f'''<div class="pad"><div class="h1">Logbuch 2026</div>
 <div class="box" style="padding:12px"><div class="row" style="justify-content:space-between"><span class="lab">Flüge</span><span class="lab">Kilometer</span><span class="lab">In der Luft</span></div><div class="row" style="justify-content:space-between;margin-top:6px">{flap("18")}{flap("41300")}{flap("62H")}</div>
-<div class="sub" style="font-size:12.5px;margin-top:8px">Ein Mal um die Erde: 41 300 von 40 075 km.</div></div>
+<div class="lab" style="margin-top:12px">Einmal um die Erde</div><div style="position:relative;height:26px;margin-top:6px;background:var(--ink);border-radius:var(--radius)"><div style="position:absolute;left:0;top:12px;right:0;border-top:2px dashed var(--bg);opacity:.6"></div><div style="position:absolute;right:0;top:0;bottom:0;width:3%;background:var(--warn)"></div></div><div class="row" style="justify-content:space-between;margin-top:4px"><span class="lab">0 km</span><span class="lab">40 075 km ✓ +1 225</span></div></div>
 <div class="h2"><span>Letzte Flüge</span><span>km</span></div>{rows}
 <div class="btn o" style="margin-top:14px">Als Tabelle teilen (CSV)</div></div>{tab("buch")}''')
 
@@ -263,11 +263,13 @@ def pay_mf():
 <div class="card"><b>$59.99 / year</b><div style="color:#8E8E93">or $9.99 / month</div></div><div style="background:#0A84FF;color:#fff;text-align:center;border-radius:12px;padding:14px;font-weight:600">Start Free Trial</div></div>''', True)
 
 def pay_a():
-    return ph(f'''<div class="pad"><div class="h1">Startbahn Plus</div><div class="sub">Gratis bleiben: 3 kommende Flüge, Rechte-Prüfer, Logbuch.</div>
-<div class="h2"><span>Plus dazu</span></div>
-<div class="tr"><span class="grow">Unbegrenzt viele Flüge</span><span class="num">✓</span></div><div class="tr"><span class="grow">Erinnerungen vor Abflug</span><span class="num">✓</span></div><div class="tr"><span class="grow">Logbuch als Tabelle</span><span class="num">✓</span></div><div class="tr"><span class="grow">Live-Stand (sobald verfügbar)</span><span class="num">✓</span></div>
-<div class="pass" style="margin-top:18px"><div class="l"><div class="lab">Jahr</div><div class="val" style="font-size:24px">19,99 €</div><div class="sub" style="font-size:12px">7 Tage gratis, dann jährlich</div></div><div class="r"><span class="lab">Monat</span><span class="val">2,99 €</span></div></div>
-<div class="btn" style="margin-top:14px">7 Tage gratis testen</div><div class="sub" style="font-size:11.5px;margin-top:8px;text-align:left">Erinnerung 2 Tage vor Ende. Kündigen in den iPhone-Einstellungen.</div></div>''')
+    rows="".join(f'<div class="tr" style="padding:9px 0"><span class="grow">{n}</span><span class="num" style="width:64px;text-align:center">{g}</span><span class="num" style="width:64px;text-align:center">{q}</span></div>' for n,g,q in [("Kommende Flüge","3","alle"),("Rechte-Prüfer","✓","✓"),("Logbuch","✓","✓"),("Erinnerungen","–","✓"),("Logbuch-Export","–","✓"),("Live-Stand*","–","✓")])
+    return ph(f'''<div class="pad" style="padding-top:14px"><div class="h1">Startbahn Plus</div><div class="sub">Der Rechte-Prüfer bleibt immer gratis.</div>
+<div class="row lab" style="margin-top:14px"><span class="grow"></span><span style="width:64px;text-align:center">Gratis</span><span style="width:64px;text-align:center;color:var(--ink)">Plus</span></div>{rows}
+<div class="h2"><span>Laufzeit wählen</span></div>
+<div class="pass" style="border-width:2.5px"><div class="l"><div class="row"><span style="width:18px;height:18px;border:2px solid var(--line);background:var(--ink);box-shadow:inset 0 0 0 3px var(--card)"></span><span class="lab">Jahr · 7 Tage gratis</span></div><div class="val" style="font-size:24px;margin-top:4px">19,99 €</div><div class="sub" style="font-size:12px">1,67 € im Monat</div></div><div class="r"><span class="stamp" style="font-size:10px">−44 %</span></div></div>
+<div class="box row" style="padding:12px 14px;margin-top:8px"><span style="width:18px;height:18px;border:2px solid var(--line)"></span><span class="lab grow">Monat</span><span class="val">2,99 €</span></div>
+<div class="btn" style="margin-top:14px">7 Tage gratis testen</div><div class="sub" style="font-size:11px;margin-top:8px">Erinnerung 2 Tage vor Ende. Kündigen in den iPhone-Einstellungen. *sobald verfügbar</div></div>''')
 
 def pay_b():
     return ph(f'''<div class="pad"><div class="h1">Was kostet was</div>
