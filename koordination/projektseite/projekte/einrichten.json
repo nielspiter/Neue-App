@@ -2,7 +2,7 @@
  "name": "Einrichten mit KI",
  "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 40,
+ "fortschritt": 44,
  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -18,7 +18,7 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Entwurfsseite Fassung 3 (Grunddesign + 5 Varianten je Bildschirm), Bau mit beiden Empfehlungen (Pflaume & Rosé), Videos ins Leitbild übernommen. Prüflauf wartet auf Aufnahme in die CI-Liste.",
+ "stand": "Entwürfe mit Auswahl-Frage (35 Bilder), Bau mit Empfehlungen, Store-Texte 8 Sprachen, Datenschutz-/Hilfe-Seite. Prüflauf wartet auf CI-Liste und App-Eintrag.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "Prüflauf auf GitHub (sobald freigeschaltet), dann Testversion; Video-Auswertungen einarbeiten.",
@@ -460,6 +460,26 @@
    "stunden": 6
   },
   {
+   "nr": 22.2,
+   "phase": "Bau",
+   "titel": "Proxy mit Rezept „interior“ veröffentlichen (über proxy.yml, Steuerung)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Rezept und Tests auf dem Zweig fertig",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 22.3,
+   "phase": "Bau",
+   "titel": "App-Eintrag com.nielspiter.wohnidee in App Store Connect und Wohnidee in der CI-Liste (Steuerung)",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "bei der Steuerung gemeldet",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
@@ -492,12 +512,54 @@
   {
    "nr": 26,
    "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "titel": "App-Store-Texte in allen 8 Sprachen (Name, Untertitel, Werbetext, Stichwörter, Beschreibung)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "STORE.md mit 8 Sprachen, Längen per Skript geprüft; Gegenlesen der Store-Texte folgt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/STORE.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.7
+  },
+  {
+   "nr": 26.1,
+   "phase": "Veröffentlichung",
+   "titel": "Store-Texte gegenlesen lassen (zweites Modell, 7 Fremdsprachen)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "stunden": 1.5
+   "stunden": 0.5
+  },
+  {
+   "nr": 26.2,
+   "phase": "Veröffentlichung",
+   "titel": "Bildschirmfotos für den Store in 8 Sprachen (aus dem Simulator der CI)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 26.3,
+   "phase": "Veröffentlichung",
+   "titel": "Datenschutz- und Hilfe-Seite (docs/wohnidee) und Datenschutzangaben in App Store Connect",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Seiten angelegt; Name und E-Mail des Verantwortlichen trägt der Inhaber ein",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/docs/wohnidee/privacy.html",
+   "stunden": 1,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 26.4,
+   "phase": "Veröffentlichung",
+   "titel": "Abos anlegen (Jahr 29,99 €, Monat 5,99 €, 7 Tage gratis) – Preis nur mit Ihrem Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 27,
@@ -601,6 +663,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Auswahl-Frage mit Bildern, Store-Texte in 8 Sprachen, Datenschutz- und Hilfe-Seite."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Entwurfsseite neu mit Grunddesign-Wahl und Marktführer-Vergleich; App auf „Pflaume & Rosé“ umgestellt; Video-Auswertungen übernommen."
   },
   {
@@ -644,6 +710,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T14:45:00Z",
+ "aktualisiert": "2026-12-14T15:50:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI"
 }
