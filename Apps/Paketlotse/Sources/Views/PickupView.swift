@@ -17,8 +17,7 @@ struct PickupView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    ScreenTitle(title: T("tab.pickup"),
-                                subtitle: items.isEmpty ? nil : T("pickup.count", items.count))
+                    Headline(meta: items.isEmpty ? T("tab.pickup") : T("pickup.count", items.count), title: T("pickup.head"))
                     if items.isEmpty {
                         EmptyHint(symbol: "building.2", title: T("pickup.empty.title"), text: T("pickup.empty.text"))
                     }
@@ -42,62 +41,29 @@ struct PickupView: View {
     }
 }
 
-/// Karte mit großem Code, gut lesbar auch bei Sonne (hoher Kontrast, Ziffern in Blöcken).
+/// Abholschein mit großem Code (gut lesbar bei Sonne), darunter „Abgeholt“ und Bearbeiten.
 struct PickupCard: View {
     let shipment: Shipment
     let onPickedUp: () -> Void
 
-    private var daysLeft: Int? { shipment.pickupDeadline.map { Ledger.daysUntil($0) } }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                CarrierBadge(carrier: shipment.carrier, size: 32)
-                Text(shipment.displayTitle).font(.headline).lineLimit(1)
-                Spacer()
+        VStack(alignment: .leading, spacing: 8) {
+            PickupTicket(shipment: shipment, large: true)
+                .accessibilityLabel(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " "))
+            HStack(spacing: 8) {
+                Button(action: onPickedUp) {
+                    Text(T("pickup.done")).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.primary)
                 NavigationLink(value: shipment.uuid) {
                     Image(systemName: "square.and.pencil").font(.body.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 52, height: 50)
+                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, lineWidth: Palette.rule))
                 }
                 .accessibilityLabel(T("pickup.edit"))
             }
-
-            VStack(spacing: 4) {
-                Text(T("pickup.code")).font(.caption.weight(.heavy)).foregroundStyle(Palette.muted)
-                Text(shipment.pickupCode.isEmpty ? "—" : shipment.pickupCode)
-                    .font(.system(size: 46, weight: .heavy, design: .monospaced))
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-                    .textSelection(.enabled)
-                    .accessibilityLabel(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " "))
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.signal, lineWidth: 2))
-
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T(shipment.pickupPlace.titleKey)).font(.subheadline.weight(.semibold))
-                    if !shipment.pickupAddress.isEmpty { Text(shipment.pickupAddress).font(.subheadline).foregroundStyle(Palette.muted) }
-                }
-            } icon: {
-                Image(systemName: shipment.pickupPlace.symbol).foregroundStyle(Palette.accent)
-            }
-
-            if let d = shipment.pickupDeadline, let left = daysLeft {
-                Label(left < 0 ? T("pickup.overdue", d.shortDay) : T("pickup.until", d.shortDay, left),
-                      systemImage: "clock")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(left <= 2 ? Palette.signal : Color.primary)
-            }
-
-            Button(action: onPickedUp) {
-                Label(T("pickup.done"), systemImage: "checkmark").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
         }
-        .padding(16)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .padding(.bottom, 8)
     }
 }

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich (SOLL.md P1): schwebende Leiste Sendungen · Abholen · [＋] · Rücksendungen · Ich, Plus in der Mitte.
+/// Hauptbereich (SOLL.md P1): flache Leiste mit Beschriftung Sendungen · Abholen · [＋] · Rücksendungen · Ich, Plus in der Mitte.
 /// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf mit Foto-Auswertung startet; hier öffnet ＋ das Hinzufügen.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -27,7 +27,8 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 76) }
+            .safeAreaInset(edge: .top, spacing: 0) { StampEdge() }
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 70) }
 
             bar
         }
@@ -47,7 +48,7 @@ struct RootView: View {
         .onChange(of: returns.map { "\($0.phase.rawValue)\($0.returnBy?.description ?? "")\($0.refundBy?.description ?? "")" }) { _, _ in replan() }
     }
 
-    /// Schwebende Pille mit vier Zielen, ＋ in der Mitte erhöht.
+    /// Flache Leiste mit Linie oben, Beschriftung immer sichtbar, ＋ als Wertmarke in der Mitte (Entwurf Runde 2).
     private var bar: some View {
         HStack(spacing: 0) {
             tabButton(.shipments, "tab.shipments", "shippingbox", "shippingbox.fill", badge: 0)
@@ -56,26 +57,21 @@ struct RootView: View {
                 Image(systemName: "plus")
                     .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(Palette.onAccent)
-                    .frame(width: 58, height: 58)
-                    .background(LinearGradient(colors: [Palette.accent, Palette.accent2], startPoint: .topLeading,
-                                               endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: Palette.accent.opacity(0.35), radius: 8, y: 4)
+                    .frame(width: 56, height: 46)
+                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
             }
             .buttonStyle(.plain)
-            .offset(y: -10)
             .frame(maxWidth: .infinity)
             .accessibilityLabel(T("add.title"))
             .accessibilityIdentifier("addButton")
-            tabButton(.returns, "tab.returns", "arrow.uturn.backward.circle", "arrow.uturn.backward.circle.fill", badge: 0)
+            tabButton(.returns, "tab.returns", "arrow.uturn.backward", "arrow.uturn.backward", badge: 0)
             tabButton(.me, "tab.me", "person", "person.fill", badge: 0)
         }
-        .padding(.horizontal, 8)
-        .frame(height: 64)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Palette.line, lineWidth: 1))
-        .padding(.horizontal, 14)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 6)
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity)
+        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
     }
 
     private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String, _ filled: String, badge: Int) -> some View {
@@ -85,6 +81,7 @@ struct RootView: View {
             nav.tab = tab
         } label: {
             VStack(spacing: 3) {
+                Rectangle().fill(on ? Palette.accent : Color.clear).frame(width: 22, height: 3)
                 Image(systemName: on ? filled : symbol)
                     .font(.system(size: 19, weight: .semibold))
                     .frame(height: 24)
@@ -96,9 +93,9 @@ struct RootView: View {
                                 .offset(x: 10, y: -6)
                         }
                     }
-                Text(T(key)).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(T(key)).font(Typo.text(11, .semibold, .caption2)).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(on ? Palette.accent : Palette.muted)
+            .foregroundStyle(on ? Palette.ink : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 52)
             .contentShape(Rectangle())
         }

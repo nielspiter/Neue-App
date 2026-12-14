@@ -159,3 +159,15 @@
 "demo.dress" = "Dress, size 8";
 "demo.boots" = "Boots";
 "demo.shirt" = "Shirt";
+
+/* Entwurf Runde 2 (Briefmarke) */
+"band.a11y" = "Arrival strip: %d parcels in the next 7 days";
+"ticket.noCode" = "No code";
+"ticket.daysLeft" = "days left";
+"ruler.left" = "%d days left";
+"ruler.total" = "%d-day window";
+"row.pickup" = "Pick";
+"head.none" = "Nothing on the way.";
+"head.onTheWay" = "%d on the way, none today.";
+"head.counts" = "Today %d, to collect %d.";
+"pickup.head" = "Show, scan, take it home.";

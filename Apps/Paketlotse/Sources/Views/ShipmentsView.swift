@@ -22,14 +22,14 @@ struct ShipmentsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    ScreenTitle(title: T("tab.shipments"), subtitle: summary)
-                    if !shipments.isEmpty || !returns.isEmpty { overview }
+                    Headline(meta: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)), title: headline)
+                    if !open.isEmpty { ArrivalBand(shipments: open.filter { !$0.needsPickup }).padding(.top, 4) }
                     if shipments.isEmpty {
                         EmptyHint(symbol: "shippingbox", title: T("empty.title"), text: T("empty.text"),
                                   button: T("add.title")) { nav.showAdd = true; nav.addReturn = false }
                     }
+                    pickupTickets
                     section(.today, T("group.today"), tint: Palette.accent)
-                    section(.pickup, T("group.pickup"), tint: Palette.signal)
                     section(.problem, T("group.problem"), tint: Palette.bad)
                     section(.onTheWay, T("group.onTheWay"))
                     if !archive.isEmpty { archiveSection }
@@ -45,29 +45,26 @@ struct ShipmentsView: View {
         }
     }
 
-    /// Drei Zahlen oben (Entwurf Start, Variante 2 „Überblick oben“): heute erwartet, abholen, Geld offen.
-    private var overview: some View {
-        HStack(spacing: 8) {
-            tile("\(items(.today).count)", T("group.today"), filled: true) { }
-            tile("\(items(.pickup).count)", T("group.pickup"), filled: false) { nav.tab = .pickup }
-            tile(Ledger.openSum(returns).money(), T("returns.openSum"), filled: false) { nav.tab = .returns }
+    /// Abholscheine direkt auf dem Start (Markenzeichen 2); Tippen öffnet den Bereich „Abholen“.
+    @ViewBuilder
+    private var pickupTickets: some View {
+        let list = items(.pickup)
+        if !list.isEmpty {
+            GroupHeader(title: T("group.pickup"), count: list.count, tint: Palette.signal)
+            ForEach(list.prefix(2)) { s in
+                Button { nav.tab = .pickup } label: { PickupTicket(shipment: s) }
+                    .buttonStyle(.plain)
+            }
         }
     }
 
-    private func tile(_ value: String, _ label: String, filled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(value).font(.title2.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.6)
-                Text(label).font(.caption.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(filled ? Palette.onAccent : Color.primary)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-            .padding(12)
-            .background(filled ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(filled ? Color.clear : Palette.line, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+    /// Ein Satz statt Zahlen-Kacheln: was heute kommt und was bereitliegt.
+    private var headline: String {
+        let today = items(.today).count
+        let pick = items(.pickup).count
+        if open.isEmpty { return T("head.none") }
+        if today == 0 && pick == 0 { return T("head.onTheWay", open.count) }
+        return T("head.counts", today, pick)
     }
 
     private var summary: String {

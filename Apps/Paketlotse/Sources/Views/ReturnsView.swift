@@ -17,7 +17,6 @@ struct ReturnsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    ScreenTitle(title: T("tab.returns"))
                     sumCard
                     if cases.isEmpty {
                         EmptyHint(symbol: "arrow.uturn.backward.circle", title: T("returns.empty.title"),
@@ -41,18 +40,18 @@ struct ReturnsView: View {
         }
     }
 
+    /// Große Wertziffer statt farbiger Karte: wie viel Geld noch aussteht.
     private var sumCard: some View {
         let sum = Ledger.openSum(cases)
         return VStack(alignment: .leading, spacing: 4) {
-            Text(T("returns.openSum")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onAccent.opacity(0.85))
-            Text(sum.money()).font(.system(size: 40, weight: .heavy)).foregroundStyle(Palette.onAccent)
+            Text(T("returns.openSum.detail", open.count)).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8))
+            Text(sum.money()).font(Typo.value(52, .largeTitle)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityIdentifier("openSum")
-            Text(T("returns.openSum.detail", open.count)).font(.footnote).foregroundStyle(Palette.onAccent.opacity(0.85))
+            Text(T("returns.openSum")).font(Typo.head(20, .title3)).foregroundStyle(Palette.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
-        .background(LinearGradient(colors: [Palette.accent, Palette.accent2], startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.top, 6)
         .accessibilityElement(children: .combine)
     }
 
@@ -76,21 +75,31 @@ struct ReturnsView: View {
     }
 }
 
-/// Eine Rücksendung: Stufen „Frist · Abgeschickt · Geld da“ mit Daten.
+/// Eine Rücksendung als Tabellenzeile: Name und Betrag, darunter das Frist-Lineal der laufenden Frist
+/// (Rücksendefrist, danach Erstattungsfrist) und die drei Stufen in einer Zeile.
 struct ReturnRow: View {
     let item: ReturnCase
 
+    private var ruler: (Date, Date)? {
+        switch item.phase {
+        case .toSend: return item.returnBy.map { (item.createdAt, $0) }
+        case .waitingRefund: return item.refundBy.map { (item.sentAt ?? item.createdAt, $0) }
+        case .done: return nil
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.title).font(.headline).lineLimit(1)
-                    if !item.shop.isEmpty { Text(item.shop).font(.caption).foregroundStyle(Palette.muted) }
+                    Text(item.title).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+                    if !item.shop.isEmpty { Text(item.shop).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.muted) }
                 }
                 Spacer()
-                Text(item.amount.money(item.currency)).font(.headline.monospacedDigit())
-                    .foregroundStyle(item.phase == .done ? Palette.good : .primary)
+                Text(item.amount.money(item.currency)).font(Typo.value(20, .headline))
+                    .foregroundStyle(item.phase == .done ? Palette.good : Palette.ink)
             }
+            if let r = ruler { DeadlineRuler(start: r.0, end: r.1) }
             HStack(spacing: 6) {
                 step(T("returns.step.by"), item.returnBy, done: item.sentAt != nil, warn: item.phase == .toSend)
                 step(T("returns.step.sent"), item.sentAt, done: item.sentAt != nil)
@@ -98,19 +107,18 @@ struct ReturnRow: View {
                      warn: item.phase == .waitingRefund)
             }
         }
-        .padding(14)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .padding(.vertical, 12)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
     private func step(_ label: String, _ date: Date?, done: Bool, warn: Bool = false) -> some View {
         let late = warn && (date.map { Ledger.daysUntil($0) < 0 } ?? false)
-        return VStack(alignment: .leading, spacing: 3) {
-            Capsule().fill(done ? Palette.good : (warn ? Palette.signal : Palette.line)).frame(height: 4)
-            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
-            Text(date?.shortDay ?? "—").font(.caption.weight(.semibold))
-                .foregroundStyle(late ? Palette.bad : .primary)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(Typo.text(11.5, .semibold, .caption2)).foregroundStyle(Palette.ink.opacity(0.75))
+            Text((done ? "✓ " : "") + (date?.shortDay ?? "—")).font(Typo.text(13, .bold, .caption))
+                .foregroundStyle(late ? Palette.bad : (done ? Palette.good : Palette.ink))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -8,10 +8,12 @@ struct CarrierBadge: View {
 
     var body: some View {
         Text(carrier.initials)
-            .font(.system(size: size * 0.34, weight: .heavy))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(Palette.hex(carrier.hue), in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+            .font(Typo.text(size * 0.3, .heavy, .caption))
+            .foregroundStyle(Palette.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, 4)
+            .frame(minWidth: size * 0.9, minHeight: size * 0.55)
+            .overlay(RoundedRectangle(cornerRadius: 3).stroke(Palette.ink, lineWidth: 1.5))
             .accessibilityLabel(carrier.displayName)
     }
 }
@@ -30,41 +32,37 @@ struct StatusChip: View {
     }
 
     var body: some View {
-        Label(T(status.titleKey), systemImage: status.symbol)
-            .font(.caption.weight(.semibold))
+        Text(T(status.titleKey))
+            .font(Typo.text(13, .semibold, .footnote))
             .foregroundStyle(color)
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(color.opacity(0.12), in: Capsule())
     }
 }
 
-/// Kachel einer Sendung in der Liste (Aufbau „tiles“, umrandet).
+/// Zeile einer Sendung (Tabelle statt Karte): Tag der Ankunft links, Name und Stand, Stationen-Strich, Kürzel des Dienstes.
 struct ShipmentTile: View {
     let shipment: Shipment
 
+    private var dayText: String {
+        if shipment.needsPickup { return T("row.pickup") }
+        guard let e = shipment.expectedDate, shipment.isOpen else { return "–" }
+        return e.formatted(.dateTime.weekday(.abbreviated))
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            CarrierBadge(carrier: shipment.carrier)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(shipment.displayTitle).font(.headline).foregroundStyle(.primary).lineLimit(1)
-                Text("\(shipment.carrier.displayName) · \(shipment.number)")
-                    .font(.caption.monospaced()).foregroundStyle(Palette.muted).lineLimit(1).truncationMode(.middle)
-                HStack(spacing: 8) {
-                    StatusChip(status: shipment.status)
-                    if let e = shipment.expectedDate, shipment.isOpen, !shipment.needsPickup {
-                        Text(T("list.expected", e.shortDay)).font(.caption).foregroundStyle(Palette.muted)
-                    }
-                    if shipment.needsPickup, let d = shipment.pickupDeadline {
-                        Text(T("list.pickupBy", d.shortDay)).font(.caption.weight(.semibold)).foregroundStyle(Palette.signal)
-                    }
-                }
+        HStack(alignment: .center, spacing: 12) {
+            Text(dayText).font(Typo.text(13, .bold, .footnote)).foregroundStyle(Palette.ink)
+                .frame(width: 40, alignment: .leading).lineLimit(1).minimumScaleFactor(0.6)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(shipment.displayTitle).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+                StatusChip(status: shipment.status)
+                StationStrip(status: shipment.status).padding(.top, 3)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            CarrierBadge(carrier: shipment.carrier, size: 40)
         }
-        .padding(14)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .padding(.vertical, 12)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -77,9 +75,9 @@ struct GroupHeader: View {
 
     var body: some View {
         HStack {
-            Text(title.uppercased()).font(.caption.weight(.heavy)).foregroundStyle(tint).tracking(0.6)
-            if let count { Text("\(count)").font(.caption.weight(.heavy)).foregroundStyle(Palette.muted) }
+            Text(title).font(Typo.head(19, .title3)).foregroundStyle(tint == Palette.muted ? Palette.ink : tint)
             Spacer()
+            if let count { Text("\(count)").font(Typo.value(15, .headline)).foregroundStyle(Palette.ink) }
         }
         .padding(.top, 10)
         .accessibilityAddTraits(.isHeader)
@@ -93,15 +91,15 @@ struct ScreenTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.largeTitle.weight(.heavy))
-            if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted) }
+            if let subtitle { Text(subtitle).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8)) }
+            Text(title).font(Typo.head(32))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Leerer Zustand mit Symbol, Satz und Knopf.
+/// Leerer Zustand als Zettel mit gestricheltem Rand, linksbündig (kein zentriertes Symbol-Satz-Knopf-Muster).
 struct EmptyHint: View {
     let symbol: String
     let title: String
@@ -110,15 +108,16 @@ struct EmptyHint: View {
     var action: () -> Void = {}
 
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 44, weight: .semibold)).foregroundStyle(Palette.accent)
-            Text(title).font(.title3.weight(.heavy)).multilineTextAlignment(.center)
-            Text(text).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(Typo.head(22, .title2)).foregroundStyle(Palette.ink)
+            Text(text).font(Typo.text(15)).foregroundStyle(Palette.ink.opacity(0.85))
             if let button {
-                Button(button, action: action).buttonStyle(.primary).padding(.top, 6)
+                Button(button, action: action).buttonStyle(.primary).padding(.top, 4)
             }
         }
-        .padding(28)
-        .frame(maxWidth: .infinity)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
+            .stroke(Palette.ink, style: StrokeStyle(lineWidth: Palette.rule, dash: [6, 5])))
     }
 }

@@ -1,7 +1,7 @@
 /* Paketlotse – Deutsch */
 "tab.shipments" = "Sendungen";
 "tab.pickup" = "Abholen";
-"tab.returns" = "Rücksendungen";
+"tab.returns" = "Retouren";
 "tab.me" = "Ich";
 
 "action.cancel" = "Abbrechen";
@@ -159,3 +159,15 @@
 "demo.dress" = "Kleid, Größe 38";
 "demo.boots" = "Stiefel";
 "demo.shirt" = "Hemd";
+
+/* Entwurf Runde 2 (Briefmarke) */
+"band.a11y" = "Ankunftsband: %d Pakete in den nächsten 7 Tagen";
+"ticket.noCode" = "Code fehlt";
+"ticket.daysLeft" = "Tage Frist";
+"ruler.left" = "noch %d Tage";
+"ruler.total" = "Frist %d Tage";
+"row.pickup" = "Abh.";
+"head.none" = "Nichts unterwegs.";
+"head.onTheWay" = "%d unterwegs, heute nichts.";
+"head.counts" = "Heute %d, abholen %d.";
+"pickup.head" = "Zeigen, scannen, mitnehmen.";

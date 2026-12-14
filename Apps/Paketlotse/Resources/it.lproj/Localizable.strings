@@ -159,3 +159,15 @@
 "demo.dress" = "Vestito, taglia 42";
 "demo.boots" = "Stivali";
 "demo.shirt" = "Camicia";
+
+/* Entwurf Runde 2 (Briefmarke) */
+"band.a11y" = "Striscia arrivi: %d pacchi nei prossimi 7 giorni";
+"ticket.noCode" = "Codice mancante";
+"ticket.daysLeft" = "giorni rimasti";
+"ruler.left" = "ancora %d giorni";
+"ruler.total" = "termine %d giorni";
+"row.pickup" = "Rit.";
+"head.none" = "Niente in viaggio.";
+"head.onTheWay" = "%d in viaggio, niente oggi.";
+"head.counts" = "Oggi %d, da ritirare %d.";
+"pickup.head" = "Mostra, scansiona, porta via.";
