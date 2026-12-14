@@ -44,7 +44,7 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
 - 8 Sprachen: `werkzeuge/texte.py` erzeugt alle `.lproj` aus DE/EN-Liste + `werkzeuge/sprachen/<fr|es|it|pt|nl|pl>.json`
   (neue Schlüssel: in texte.py ergänzen, dann in allen 6 JSON-Dateien, sonst bricht das Werkzeug ab). Buchnamen als `book.<Kürzel>`.
   Übersetzt von einem Modell, gegengelesen von einem zweiten (6 Korrekturen).
-- Bibeltext in FR–PL vorerst BSB (Englisch); Aufgabe 30 auf der Projektseite: gemeinfreie Texte je Sprache.
+- Bibeltexte: DE Luther 1912, EN BSB, FR Segond 1910, ES Reina-Valera 1909, IT Riveduta 1927, PT BPM (LIZENZ.md); NL und PL noch BSB (Aufgabe 30). Prüflauf 2 grün: 49294202424.
 - Leseprüfung des Codes durch zweites Modell: keine sicheren Fehler. Prüflauf: Wegwerf-Zweig `claude/bibel-lauf` (nur `aktive_apps.txt`
   = BibelGlaube, nie einmischen), Handstart CI, Lauf 49290702600.
 - Projektseite: `koordination/projektseite/projekte/bibel.json` (cznay1), Frage `fragen/bibel-appstore-eintrag.json` (App-Eintrag für TestFlight).
