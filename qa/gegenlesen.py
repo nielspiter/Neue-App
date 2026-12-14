@@ -17,6 +17,20 @@ MAX_AUFTRAEGE = int(os.environ.get("GEGENLESE_MAX", "24"))
 PARALLEL = int(os.environ.get("GEGENLESE_PARALLEL", "6"))
 # Engstellen zuerst (Inhaber 14.12.2026): Name, Logo/Symbol und mit „prio“ markierte Aufträge blockieren ganze Apps.
 PRIO = re.compile(r"(?i)(^|[-_])(prio|name|symbol|logo|marke)([-_]|$)")
+# Stau-Regel (Inhaber 14.12.2026): zuerst, was am meisten andere Arbeit blockiert. Grobe Stufen, je höher desto früher:
+#  3 Name/Logo/Symbol/Marke/prio (blockiert Logo, Design, Store-Texte, Bau)  · 2 Design-Entwurf/Abstimmung/Grundstil (blockiert den Bau)
+#  1 alles andere (Gegenlesen, Texte, Übersetzungen, Verfeinerung). Erwiderungs-Runden (…-2, …-3) eine Stufe höher, damit Abstimmungen abschließen.
+def stau(name):
+    n = name.lower()
+    if PRIO.search(n):
+        w = 3
+    elif re.search(r"(entwurf|abstimmung|grundstil|design|bildschirm)", n):
+        w = 2
+    else:
+        w = 1
+    if re.search(r"-[23][a-z]?$", n):
+        w += 0.5
+    return w
 MAX_ZEICHEN = 170000
 MAX_BILDER = 16
 MAX_BILDER_VORLAGE = 44
@@ -518,7 +532,7 @@ def main():
                 if z.strip() and not z.startswith("#")]
         # Fertige nicht noch einmal schicken (Ergebnisdatei existiert schon).
         alle = [z for z in alle if not os.path.exists(f"docs/qualitaet/gegenlesen/{z.partition(':')[0].strip()}.md")]
-        alle.sort(key=lambda z: 0 if PRIO.search(z.partition(":")[0].strip()) else 1)  # stabil: sonst alte Reihenfolge
+        alle.sort(key=lambda z: -stau(z.partition(":")[0].strip()))  # stabil: bei gleichem Stau alte Reihenfolge
         zeilen = alle[:MAX_AUFTRAEGE]
     summe, n, fehler = 0.0, 0, 0
     # Mitleser (ab Werk aus): GEGENLESE_MITLESER=1 nur mit GEGENLESE_ANBIETER=openrouter. Dann nur reine Textaufgaben

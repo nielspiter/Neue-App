@@ -802,3 +802,15 @@ Priorität, dann muss die Engstelle erstmal beseitigt werden, damit die Arbeit n
 3. Nie warten: Solange Astra noch nicht geantwortet hat, arbeitet der Chat mit dem Claude-Platz-1 weiter (vorläufig) und baut das Astra-Ergebnis später ein.
 4. Steuerrunde (alle 3 Std.) prüft Engstellen: Warteschlangenlänge und Wartezeit bei Astra und Gemini, Apps, deren Name/Logo seit über 6 Std. offen ist,
    Guthaben, hängende Prüfläufe. Gegenmaßnahme sofort (Lauf anstoßen, Priorität setzen, Parallelität erhöhen, Frage an den Inhaber bei Geld/Zugang).
+
+## Nachtrag 14.12.2026 ca. 22:10 Wien: Grundregel „Stau zuerst“ für alle knappen Mittel (Inhaber, bindend, alle Projekte, beide Konten)
+Inhaber: „Die Ressourcen werden so vergeben nach dem Motto, welche Aufgabe vermeidet, dass viel Arbeit behindert wird … wo es den größten Stau zu verhindern gilt …
+wenn die Staus beseitigt sind, kann man wieder der Reihenfolge nacharbeiten. Das Ziel ist, mit allen Aufgaben möglichst schnell fertig zu werden.“
+1. Knappe Mittel: Astra (OpenAI), Gemini (Google), GitHub-Mac-Rechner (Bau und Prüfläufe), Arbeitszeit der Chats in Konto 1 und 2, Aufmerksamkeit des Inhabers.
+2. Vergabe: Jedes knappe Mittel bekommt zuerst die Aufgabe, an der am meisten andere Arbeit hängt (Zahl der wartenden Schritte × Zahl betroffener Apps).
+   Faustregel der Stufen: Zugang/Guthaben > Name/Logo/Marke > Grundstil/Design-Abstimmung > Bau-/Prüflauf, der eine Testversion freigibt > Recherche-Lücken
+   (Apps mit den wenigsten Videos) > Verfeinerung, Texte, Übersetzungen. Gleiche Stufe: alte Reihenfolge.
+3. Ist kein Stau mehr da, wird wieder in der normalen Reihenfolge gearbeitet. Ziel bleibt: alle Aufgaben aller Projekte so schnell wie möglich fertig.
+4. Umsetzung: qa/gegenlesen.py sortiert die Astra-Warteschlange nach Stau-Stufe (Funktion stau); der Video-Chat wertet zuerst die Apps mit den wenigsten
+   Videos aus; Bauläufe bündeln (höchstens 5 Macs gleichzeitig), Läufe, die eine Testversion freigeben, zuerst; die Steuerrunde (alle 3 Std.) misst die
+   Staus (Warteschlangen, Wartezeiten, blockierte Apps) und verteilt Konto 1/2 und Chats dorthin, wo am meisten wartet.
