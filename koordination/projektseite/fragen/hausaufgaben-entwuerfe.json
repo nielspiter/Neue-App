@@ -1,0 +1,179 @@
+{
+ "id": "hausaufgaben-entwuerfe",
+ "projekt": "hausaufgaben",
+ "datum": "2026-12-14",
+ "status": "offen",
+ "frage": "Entwürfe Runde 1 der Hausaufgaben-Hilfe: Empfehlung ist je Bildschirm Variante A im Grundstil „Heftrand“. Die gemeinsame Wahl mit Astra läuft; das Ergebnis wird ohne Rückfrage gebaut (Ihre Vorab-Zusage). Sie können hier trotzdem jederzeit anders wählen.",
+ "empfehlung": "Je Bildschirm A, Grundstil Heftrand",
+ "optionen": [
+  "Empfehlung übernehmen",
+  "Andere Variante (bitte im Kommentar)"
+ ],
+ "bildschirme": [
+  {
+   "titel": "Start (Heute)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Gauth)",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S1-V1.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Vollbild-Kamera mit Fächer-Karussell, nur Vergleich.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "A · Heftseite „Heute“",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S1-V2.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Letzte Arbeit als Noten-Stempel, Nachbereitung zum Abhaken, großer Knopf „Neue Arbeit prüfen“.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "B · Stapel der Woche",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S1-V3.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Arbeiten der Woche als Papierstapel, Prüfen-Lasche am Rand.",
+     "marke": ""
+    },
+    {
+     "name": "C · Kamera mit Heftrand",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S1-V4.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Kamera direkt, Sucher als Heftseite, Seitenzähler 1–4 (zu nah am Marktführer).",
+     "marke": ""
+    },
+    {
+     "name": "D · Fragezettel",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S1-V5.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Handschrift-Zettel „Was prüfen wir heute?“ mit drei Antworten.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Ergebnis (Korrektur)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Gauth)",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S2-V1.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Lösung mit Schritten und Chatzeile, nur Vergleich.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "A · Korrigierte Heftseite",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S2-V2.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Aufgaben wie im Heft, Korrekturzeichen im Rand, Punkte rechts, Note als Stempel, Randnotiz mit dem Fehler.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "B · Foto mit Randzeichen",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S2-V3.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Echtes Foto groß mit eingeblendeten Zeichen.",
+     "marke": ""
+    },
+    {
+     "name": "C · Fehler zuerst",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S2-V4.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Nur die Fehler groß erklärt, Richtiges eingeklappt.",
+     "marke": ""
+    },
+    {
+     "name": "D · Zeugnis-Streifen",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S2-V5.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Bewertungsstreifen oben, Aufgaben als Karteikarten.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Lernstand",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Gauth)",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S3-V1.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Nur eine Verlaufsliste, nur Vergleich.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "A · Fehler-Strichliste",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S3-V2.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Typische Fehler als Strichliste, Noten als kleine Stempel, Hinweis aufs Übungsblatt.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "B · Fächer-Register",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S3-V3.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Ordner-Reiter je Fach, Schnitt groß.",
+     "marke": ""
+    },
+    {
+     "name": "C · Wochenheft",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S3-V4.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Je Woche eine Zeile Korrekturzeichen.",
+     "marke": ""
+    },
+    {
+     "name": "D · Lehrerkalender",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/S3-V5.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Monatsblatt mit Noten-Stempeln.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Grundstil (Ergebnis-Bildschirm in 5 Stilen)",
+   "varianten": [
+    {
+     "name": "Heftrand",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/Stil1-Ergebnis.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Linienheft, rote Randlinie, Tintenblau, Randnotiz in Handschrift.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Füller-Königsblau",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/Stil2-Ergebnis.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Hellblaues Papier, Königsblau.",
+     "marke": ""
+    },
+    {
+     "name": "Karopapier",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/Stil3-Ergebnis.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Kästchen, Graphit, Grün/Rot.",
+     "marke": ""
+    },
+    {
+     "name": "Nachttinte",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/Stil4-Ergebnis.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Dunkel für abends.",
+     "marke": ""
+    },
+    {
+     "name": "Textmarker",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/Stil5-Ergebnis.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "text": "Weiß, Schwarz, Gelb/Rosa.",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "bewertung": {
+  "claude": "Apps/Rotstift/entwuerfe/bewertung.md",
+  "astra": "läuft (frage-design-hausaufgaben-entwurf-1)"
+ },
+ "einigung": "offen"
+}

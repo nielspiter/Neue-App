@@ -6,3 +6,4 @@
 - 2026-12-14 20:30 Wien · Konto 1 · Annahme: Branchenführer = Gauth (meiste Bewertungen der Kategorie; Umsatz nicht öffentlich). Rotstift bleibt beim eigenen Nutzen „prüfen statt lösen“ für Eltern; vorhandener App-Code Apps/Rotstift wird weitergenutzt (Ordner/Name bleibt bis zur Markenprüfung).
 - 2026-12-14 18:25 Wien · Konto 2 · Annahme: „Rotstift“ fällt als Name durch (deutsch, Nachtrag 19:50; zudem Nähe zu „Red Marker“). Arbeitsfavorit „Margino“ bis zur gemeinsamen Wahl mit Astra; Ordner Apps/Rotstift und Bundle-ID bleiben bis dahin.
 - 2026-12-14 18:25 Wien · Konto 2 · Annahme: vorhandener App-Code gilt für Bau-Aufgaben 15–19 als Grundstock; Umgestaltung nach Platz 1 der Abstimmung.
+- 2026-12-14 21:20 Wien · Konto 2 · Annahme: Grundstil Heftrand und je Bildschirm Variante A als vorläufiger Platz 1 (Claude-Bewertung), bis die Abstimmung mit Astra entschieden hat.

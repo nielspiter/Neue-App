@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 18:30 Wien",
+ "aktualisiert": "2026-12-14 21:20 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 16,
- "stand": "App-Code Rotstift besteht. Leitbild Gauth mit 15 Videos (Bedienwege, Funktionsliste haben/besser/bewusst nicht) und erster Bewertungs-Auswertung; Soll mit Marke und Kein KI-Look; Name: Claude-Favorit Margino, Astra angefragt.",
+ "fortschritt": 24,
+ "stand": "Entwürfe Runde 1 fertig: 5 Grundstile aus der Markenidee „Heftrand“, Start/Ergebnis/Lernstand je 5 Varianten (inkl. Gauth-Nachzeichnung), Bewertung A–F; Empfehlung je Bildschirm A im Stil Heftrand. Astra: Namens- und Entwurfsauftrag in der Warteschlange, Lauf gestartet.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Namen abholen und gemeinsam wählen; danach Grundstile und Entwürfe aus der Markenidee, Astra-Entwurfsauftrag.",
+ "naechstes": "Astra-Ergebnisse (Name, Entwürfe) abholen, gemeinsame Wahl bis 3 Runden; dann Platz 1 in die App einbauen (Stil-Werte zentral).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -110,36 +110,36 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile × 3 Bildschirme × 5 Varianten (Start, Ergebnis, Lernstand).",
+   "link": "Apps/Rotstift/entwuerfe/auswahl.html"
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag frage-design-hausaufgaben-entwurf-1 eingereiht.",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude-Bewertung A–F mit Abstand; Platz 1 je Bildschirm A, Stil Heftrand.",
+   "link": "Apps/Rotstift/entwuerfe/bewertung.md"
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorab freigegeben (SOLL 18:15 A); Frage hausaufgaben-entwuerfe zum Ansehen.",
    "link": ""
   },
   {
@@ -321,9 +321,9 @@
    "nr": 34,
    "phase": "Entwürfe",
    "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag frage-design-hausaufgaben-entwurf-1 eingereiht.",
    "link": "",
    "stunden": 3
   },
@@ -389,6 +389,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwürfe Runde 1 mit Bewertung; Astra-Lauf gestartet, Entwurfsauftrag eingereiht."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "15 Video-Auswertungen eingearbeitet: Bedienwege und Funktionsliste Gauth gegen Rotstift."
   },
   {
@@ -407,6 +411,13 @@
   {
    "titel": "Namensvorschläge Claude",
    "repo_pfad": "Apps/Rotstift/marke/namen-claude.md",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe Runde 1 (Auswahlseite)",
+   "repo_pfad": "Apps/Rotstift/entwuerfe/auswahl.html",
    "zweig": "claude/hausaufgaben-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
