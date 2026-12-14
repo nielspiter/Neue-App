@@ -742,3 +742,7 @@
 "plates.plate.kg" = "Disco da %@ kg";
 "plates.rest" = "Mancano %@ kg per lato, non ottenibili con dischi standard.";
 "plates.a11y" = "Dischi per lato: %@";
+"workout.open.q" = "%d serie non spuntate";
+"workout.open.msg" = "Queste serie hanno ripetizioni inserite. Devono contare?";
+"workout.open.complete" = "Contale e termina";
+"workout.open.drop" = "Escludile e termina";

@@ -18,6 +18,7 @@ struct ActiveWorkoutView: View {
     @State private var picking = false
     @State private var finishing = false
     @State private var confirmDiscard = false
+    @State private var confirmOpenSets = false
     @State private var noteFor: LoggedExercise?
     @State private var replacing: LoggedExercise?
     @State private var platesFor: LoggedExercise?
@@ -76,10 +77,14 @@ struct ActiveWorkoutView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("workout.finish")) {
                         focused = false
-                        finishing = true
+                        if (session.current?.openFilledCount ?? 0) > 0 {
+                            confirmOpenSets = true
+                        } else {
+                            finishing = true
+                        }
                     }
                     .fontWeight(.semibold)
-                    .disabled((session.current?.doneSetCount ?? 0) == 0)
+                    .disabled((session.current?.doneSetCount ?? 0) == 0 && (session.current?.openFilledCount ?? 0) == 0)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -115,6 +120,18 @@ struct ActiveWorkoutView: View {
                     set: { session.current?.title = $0 }
                 ))
                 Button(T("common.done")) {}
+            }
+            .confirmationDialog(T("workout.open.q", session.current?.openFilledCount ?? 0), isPresented: $confirmOpenSets, titleVisibility: .visible) {
+                Button(T("workout.open.complete")) {
+                    session.completeFilledSets()
+                    finishing = true
+                }
+                if (session.current?.doneSetCount ?? 0) > 0 {
+                    Button(T("workout.open.drop")) { finishing = true }
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("workout.open.msg"))
             }
             .confirmationDialog(T("workout.discard.q"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button(T("workout.discard"), role: .destructive) { session.discard() }

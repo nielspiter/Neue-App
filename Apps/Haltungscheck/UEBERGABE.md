@@ -5,8 +5,10 @@
 - **Nachbesserung nach Video-Katalog** (`docs/leitbild/videos/Haltungscheck/ZUSAMMENFASSUNG.md`, 46 Videos; Auftrag 19:50 „Vollgas“), NICHT kompiliert, Commit [skip ci]:
   - „Übung tauschen“ im Training (Menü der Fokus-Karte; `WorkoutSession.replace`, `LiftPickerSheet(single: true)`): gleiche Satzzahl, Werte leer.
   - Scheibenrechner gratis (Strong nur im Abo): `Log/Views/PlateCalculatorSheet.swift`, Rechnung `LogMath.platesPerSide`, Scheiben in Wettkampffarben; im Menü bei Langhantel/SZ-Stange. Nur kg (Annahme: App rechnet in kg).
-  - Texte 8 Sprachen (check_strings OK), Tests `testPlatesPerSide`, `testReplaceKeepsSetCountAndClearsValues`.
-- Weitere Lücken laut Katalog (nächste Runden): Supersätze, „Als Routine speichern“ nach freiem Training prüfen, Warnung bei sehr kurzer Dauer, Abfrage offener Sätze beim Beenden, Aufwärm-Rechner, Einheit lbs.
+  - Beim Beenden Nachfrage, wenn Sätze Wiederholungen haben, aber keinen Haken („Mitzählen“ / „Weglassen“; `openFilledCount`, `completeFilledSets`).
+  - Texte 8 Sprachen (check_strings OK), Tests `testPlatesPerSide`, `testReplaceKeepsSetCountAndClearsValues`, `testCompleteFilledSetsOnFinish`.
+- **Achtung Merge:** Merge-Commit beim Push braucht ebenfalls „[skip ci]“ (`git merge -m "… [skip ci]"`), sonst startet ein Prüflauf. So entstand CI 49387052151 (d91d8b05, enthält Übung tauschen + Scheibenrechner, NICHT die Nachfrage beim Beenden).
+- Weitere Lücken laut Katalog (nächste Runden): Supersätze, „Als Routine speichern“ nach freiem Training prüfen, Warnung bei sehr kurzer Dauer, Aufwärm-Rechner, Einheit lbs.
 - Prüflauf 49386343522 (213ee9e7) wartete 20:40 UTC noch auf einen Mac-Rechner. Danach neuen Prüflauf für diesen Stand (dispatch), dann Fotos + TestFlight 3.
 - Astra: „Konzept-Gegenlesen“ 49381566512 lief 20:40 UTC; Zeile `frage-name-satzbuch-1` offen → erst danach einen Lauf starten.
 

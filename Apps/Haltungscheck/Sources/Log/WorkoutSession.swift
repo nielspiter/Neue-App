@@ -11,6 +11,8 @@ struct ActiveWorkout: Codable, Equatable {
     var entries: [LoggedExercise] = []
 
     var doneSetCount: Int { entries.reduce(0) { $0 + $1.doneSets.count } }
+    /// Sätze mit eingetragenen Wiederholungen, aber ohne Haken (Nachfrage beim Beenden, wie im Video-Katalog bei Strong).
+    var openFilledCount: Int { entries.reduce(0) { $0 + $1.sets.filter { !$0.done && ($0.reps ?? 0) > 0 }.count } }
     var volume: Double { entries.reduce(0) { $0 + $1.volume } }
 }
 
@@ -103,6 +105,16 @@ final class WorkoutSession {
         guard let e = index(of: id), let old = current?.entries[e], old.liftID != liftID else { return }
         let sets = old.sets.map { LoggedSet(kind: $0.kind) }
         current?.entries[e] = LoggedExercise(liftID: liftID, sets: sets.isEmpty ? [LoggedSet()] : sets, targetReps: old.targetReps)
+    }
+
+    /// Beim Beenden: alle Sätze mit eingetragenen Wiederholungen als erledigt zählen.
+    func completeFilledSets() {
+        guard let entries = current?.entries else { return }
+        for e in entries.indices {
+            for s in entries[e].sets.indices where !entries[e].sets[s].done && (entries[e].sets[s].reps ?? 0) > 0 {
+                current?.entries[e].sets[s].done = true
+            }
+        }
     }
 
     func remove(entry id: UUID) {

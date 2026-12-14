@@ -742,3 +742,7 @@
 "plates.plate.kg" = "Disque de %@ kg";
 "plates.rest" = "%@ kg par côté impossibles avec des disques standard.";
 "plates.a11y" = "Disques par côté : %@";
+"workout.open.q" = "%d séries non cochées";
+"workout.open.msg" = "Ces séries ont des répétitions saisies. Faut-il les compter ?";
+"workout.open.complete" = "Les compter et terminer";
+"workout.open.drop" = "Les ignorer et terminer";

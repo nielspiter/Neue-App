@@ -742,3 +742,7 @@
 "plates.plate.kg" = "Anilha de %@ kg";
 "plates.rest" = "Faltam %@ kg por lado que não dá para montar com anilhas padrão.";
 "plates.a11y" = "Anilhas por lado: %@";
+"workout.open.q" = "%d séries sem marcar";
+"workout.open.msg" = "Estas séries têm repetições anotadas. Devem contar?";
+"workout.open.complete" = "Contar e terminar";
+"workout.open.drop" = "Deixar de fora e terminar";

@@ -742,3 +742,7 @@
 "plates.plate.kg" = "%@ kg plate";
 "plates.rest" = "%@ kg per side can’t be made with standard plates.";
 "plates.a11y" = "Plates per side: %@";
+"workout.open.q" = "%d sets not ticked";
+"workout.open.msg" = "These sets have reps filled in. Should they count?";
+"workout.open.complete" = "Count them and finish";
+"workout.open.drop" = "Leave them out and finish";

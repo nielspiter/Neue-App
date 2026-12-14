@@ -150,4 +150,19 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertNil(session.current?.entries.first?.sets.first?.kg)
         session.discard()
     }
+
+    func testCompleteFilledSetsOnFinish() {
+        let session = WorkoutSession()
+        session.discard()
+        session.startEmpty()
+        session.add(liftIDs: ["bench"])
+        guard let entry = session.current?.entries.first, let first = entry.sets.first else { return XCTFail("kein Eintrag") }
+        session.update(LoggedSet(id: first.id, kind: .normal, kg: 60, reps: 8, done: false), in: entry.id)
+        session.addSet(to: entry.id)
+        XCTAssertEqual(session.current?.openFilledCount, 2)
+        session.completeFilledSets()
+        XCTAssertEqual(session.current?.doneSetCount, 2)
+        XCTAssertEqual(session.current?.openFilledCount, 0)
+        session.discard()
+    }
 }

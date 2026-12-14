@@ -742,3 +742,7 @@
 "plates.plate.kg" = "Scheibe %@ kg";
 "plates.rest" = "Je Seite fehlen %@ kg, die sich mit üblichen Scheiben nicht legen lassen.";
 "plates.a11y" = "Scheiben je Seite: %@";
+"workout.open.q" = "%d Sätze ohne Haken";
+"workout.open.msg" = "Bei diesen Sätzen sind Wiederholungen eingetragen. Sollen sie mitzählen?";
+"workout.open.complete" = "Mitzählen und beenden";
+"workout.open.drop" = "Weglassen und beenden";

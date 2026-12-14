@@ -742,3 +742,7 @@
 "plates.plate.kg" = "Schijf van %@ kg";
 "plates.rest" = "Per kant ontbreekt %@ kg die met gewone schijven niet lukt.";
 "plates.a11y" = "Schijven per kant: %@";
+"workout.open.q" = "%d sets niet afgevinkt";
+"workout.open.msg" = "Bij deze sets zijn herhalingen ingevuld. Moeten ze meetellen?";
+"workout.open.complete" = "Meetellen en afronden";
+"workout.open.drop" = "Weglaten en afronden";

@@ -742,3 +742,7 @@
 "plates.plate.kg" = "Disco de %@ kg";
 "plates.rest" = "Faltan %@ kg por lado que no se pueden poner con discos estándar.";
 "plates.a11y" = "Discos por lado: %@";
+"workout.open.q" = "%d series sin marcar";
+"workout.open.msg" = "Estas series tienen repeticiones anotadas. ¿Deben contar?";
+"workout.open.complete" = "Contarlas y terminar";
+"workout.open.drop" = "Omitirlas y terminar";
