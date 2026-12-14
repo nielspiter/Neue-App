@@ -53,6 +53,19 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Astra Runde 1 da: EINIGUNG auf allen vier Bildschirmen (gleich wie unser Platz 1), Graustufen „klar andere App“. Verbesserungen eingebaut,
   Stellungnahme in `entwuerfe/abstimmung.md`. Offene Folgeaufgabe daraus: Strenge als „Bei unbekannter Herkunft“ (Regeln + Tests).
 
+## Stand 14.12.2026 ca. 21:30 Wien (Konto 2 Teil 2 → Teil 3)
+- Teil 2 war ca. 17:30–21:15 Wien angehalten (Neustart der Arbeitsumgebung); Konto 1 hat in der Zeit den Astra-Entwurfsauftrag eingereicht
+  und die Video-Auswertung (33 Videos) in LEITBILD.md 4a eingearbeitet. Astras eigene Entwürfe sind noch nicht da (Lauf „Konzept-Gegenlesen“ 20:10 UTC).
+- Neue Aufträge (koordination/auftraege.md): 19:30 Recherche-Mindestumfang; 19:40/19:50 Name + Logo + Marke mit Astra (Abschnitt
+  „Marke und Gestaltung“ in SOLL.md, internationaler Name, Reihenfolge Name → Markenidee → Logo → Stile → Bildschirme); 20:20 Astra wieder da
+  (Läufe nur einzeln per workflow dispatch, wenn kein „Konzept-Gegenlesen“ läuft); 23:40 Dauerregel Recherche (75 Videos) und Nachbesserung
+  gegen den Bildschirm-Katalog.
+- Nachfolger: Chat „1 App-Programmierung › Zutatenklar (Teil 3)“ (session_017o49zAitykwtCK5pjxAuE4), Wecker
+  „Wecker › Zutatenklar (Teil 3) (stündlich)“ (trig_011QkQm1k8sNiBSUc16bBjSF, Minute 20). Die zwei alten Wecker von Teil 2
+  (trig_01FJNZujFQ7g5hsERqojBdVK, trig_01MSxVkqATyA4c3V3W5A7QZZ) ließen sich nicht löschen (Freigabe nötig); sie wecken nur Teil 2,
+  der nicht mehr an der App arbeitet. Teil 3 arbeitet allein.
+
+## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
    ausschließen“ (Rules.swift, Tests, Texte) – nach grünem Prüflauf.
