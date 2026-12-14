@@ -75,6 +75,7 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Inhaber-Auftrag 14.12.: 23 neue App-Chats + Wecker gestartet, 10 Wecker umgestellt (koordination/konto2-chats.md).
 
 ## Nächster Schritt
-1. Prüflauf 49327815107 auswerten, Baufehler beheben (Prüf-Zweig neu setzen: reset auf zyklus-leitbild + Bau-Liste-Commit, kein Push während ein Bau läuft).
+1. ERLEDIGT: Prüflauf 49327815107 grün (Bau + 13 Tests). TestFlight: Start von „Apple einrichten“ aus diesem Chat abgelehnt → Steuerung/Inhaber gemeldet; App-Eintrag in App Store Connect fehlt (Hürde „alle Apps“). Danach `testflight.yml` mit app=Zyklus auf claude/zyklus-lauf.
+   Recherche (recherche/) und Marke (marke/, Empfehlung Calendula + Stempel „1“) fertig; 20 Videos beim Video-Chat beantragt.
 2. Recherche + Marke der Helfer committen; Video-Links eintragen; Astra-Ergebnisse einarbeiten (Runde 2 als frage-design-zyklus-2 mit Stellungnahme).
 3. Danach TestFlight (testflight.yml), App-Store-Texte 8 Sprachen.
