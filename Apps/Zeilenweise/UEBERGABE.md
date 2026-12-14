@@ -1,6 +1,6 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
-Stand 14.12.2026 ca. 18:10 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 2)“ · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
+Stand 14.12.2026 ca. 18:20 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 3)“ (session_017o49zAUy5SggxyhGKYnvfj) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 
 ## Erledigt
 - Leitbild iTranslate + Nischen-Abgleich Transkribus – `LEITBILD.md` (Aufgaben 1–4, 7, 8; App-Store-Seite nur über Suchauszüge).
@@ -38,7 +38,9 @@ Stand 14.12.2026 ca. 18:10 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Pr
    noch offen). Astra-Auftrag `frage-name-zeilenweise-1` steht in anfrage.txt (cznay1, 14.12. ~18:05 Wien); Ergebnis `docs/qualitaet/gegenlesen/frage-name-zeilenweise-1*.md`
    → blind gemeinsam bewerten (bis 3 Runden), Ergebnis ohne Rückfrage übernehmen, dann Logo und ggf. Grundstil anpassen.
    Astra-Läufe nie parallel anstoßen (SOLL.md 20:20): nur dispatchen, wenn kein Lauf „Konzept-Gegenlesen“ läuft/wartet.
-7. Wörterbuch-Bedeutungen in FR/ES/IT/PT/NL/PL; Übersetzungen gegenlesen lassen.
+7. (erledigt, Teil 3) Wörterbuch-Bedeutungen in FR/ES/IT/PT/NL/PL (a1caceca, Test prüft alle 8 Sprachen). Astra-Gegenlesen aller Texte + Wörterbuch
+   beantragt: `sprachen-zeilenweise-1` (cznay1, Ergebnis `docs/qualitaet/gegenlesen/sprachen-zeilenweise-1*.md`) → Befunde einarbeiten.
+   Erzeuger der Textliste: Skript im Scratchpad (liest Resources/*.lproj + glossary.json), bei Bedarf neu schreiben.
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum | Schätzung |
