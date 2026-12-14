@@ -48,6 +48,12 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, XRechnung mit KoSIT-Prüfer (Erinnerung erledigt: SendView-Abschnitt „Zahlungserinnerung“ bei Überfälligkeit, Text in 8 Sprachen, PDF hängt an; noch nicht kompiliert); Rückmeldung des Inhabers einarbeiten.
 - Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
 
+## Stand (14.12.2026, Teil 6, Konto 1)
+- Bewertung nach SOLL.md 17:00/17:15 (zwei Bewerter, Gewichte A25 B20 C15 D10 E20 F10, Mindestabstand, Gegenprobe „Kopie?“):
+  `entwuerfe/bewertung.md`. 6 von 7 Bildschirmen bestätigen den heutigen Bau; „Rechnung schreiben“ Platz 1 = D „Foto zuerst“
+  (= gebauter Weg „Aus Foto“), Formular B bleibt. Kein Platz 1 wirkt wie eine Kopie, alle ≥ 4 von 6 Punkten anders.
+  Entwurfs-Frage auf „erledigt“ (Inhaber 17:00: überall Platz 1, Änderungen später).
+
 ## Stand (14.12.2026, Teil 5, Konto 1) – ersetzt die Stil-Angaben aus Teil 4
 - Entwurfs-Frage nach SOLL.md 15:40/16:30: `koordination/projektseite/fragen/handfest-entwuerfe.json` (cznay1) mit 5 Grundstilen
   (Zollstock = Empfehlung, Baustellenschild, Durchschreibeblock, Farbfächer, Kanaldeckel; je eigene Google-Schriften, Inspiration,
