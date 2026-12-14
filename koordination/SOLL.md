@@ -531,3 +531,10 @@ am Anfang kommen, und … wenn man das Grunddesign ändert, dass sich dann alle 
 
 ## Nachtrag 14.12.2026 ca. 15:10 Wien: send_later ebenfalls verboten
 Belegt: Projekt-Chats blieben mit „Approve or deny claude-code-remote — Send Later“ stehen. Verboten für alle Projekt-Chats: send_later, send_message, ArtifactData, Workflow. Die Steuerung legt je Chat einen stündlichen Wecker (create_trigger mit persistent_session_id) an; Liste in koordination/zugang1/UEBERGABE-PROJEKTSTEUERUNG.md.
+
+## Nachtrag 14.12.2026 ca. 15:05 Wien: Fortschritt in Echtzeit, Projekte vervollständigen sich selbst (Inhaber, bindend)
+Inhaber: „Korrigiere den Projektfortschritt, falls da fehlerhafte Daten sind, und merke dir in Zukunft, dass du wirklich in Echtzeit dort den Projektfortschritt
+anzeigst … organisiere die Arbeit so, dass die Projekte sich selbst vervollständigen.“
+Ursache der falschen Zahl (28 %): Seit 05:00 schreiben die Chats ihren Stand als Dateien, die Übertragung auf die Seite lief nicht. Behoben 15:05 (61 %, 814 von 1.324 Std.).
+Dauerhaft: stündlicher Abgleich durch die Steuerung (Wecker „0 Projektsteuerung › Projektseite abgleichen“), stündliche Wecker je App-Chat; jeder Chat schreibt
+nach JEDER Aufgabe seine Datei koordination/projektseite/projekte/<id>.json, legt fehlende Aufgaben bis zur Veröffentlichung selbst an und arbeitet sie mit Annahmen ab.
