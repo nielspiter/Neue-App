@@ -193,5 +193,21 @@
  "demo.case.fix": "No regar durante 2 semanas, sin agua en el cubremacetas.",
  "demo.case.c1": "Demasiada humedad – empieza la pudrición de raíces",
  "demo.case.c1.check": "La tierra huele a humedad, hojas amarillas desde abajo",
- "NSCameraUsageDescription": "Sepalio fotografía la planta para identificarla y valorar sus cuidados, su toxicidad y sus enfermedades."
+ "NSCameraUsageDescription": "Sepalio fotografía la planta para identificarla y valorar sus cuidados, su toxicidad y sus enfermedades.",
+ "light.title": "Medidor de luz",
+ "light.open": "Medir la luz",
+ "light.hint": "Sostenga el iPhone donde está la planta, con la cámara hacia la ventana.",
+ "light.denied": "Sin la cámara, Sepalio no puede estimar la luz. Permita el acceso en Ajustes.",
+ "light.level.0": "Muy oscuro",
+ "light.level.1": "Sombra",
+ "light.level.2": "Semisombra",
+ "light.level.3": "Luminoso, sin sol directo",
+ "light.level.4": "Sol",
+ "light.fits.0": "Demasiado oscuro para casi todas las plantas. Acérquela a la ventana o use una lámpara de cultivo.",
+ "light.fits.1": "Adecuado para plantas de sombra como sansevieria, zamioculca o potos.",
+ "light.fits.2": "Adecuado para muchas plantas de interior como monstera, cinta o helechos.",
+ "light.fits.3": "Ideal para la mayoría de las plantas de interior, también ficus y calathea.",
+ "light.fits.4": "Adecuado para cactus, suculentas, hierbas aromáticas y plantas de balcón.",
+ "light.note": "Estimación a partir de la exposición de la cámara, no es un medidor. No se guarda ninguna imagen.",
+ "light.done": "Listo"
 }

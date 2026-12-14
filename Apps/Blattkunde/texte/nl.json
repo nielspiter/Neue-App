@@ -193,5 +193,21 @@
  "demo.case.fix": "2 weken geen water geven, geen water laten staan in de sierpot.",
  "demo.case.c1": "Te nat – wortelrot begint",
  "demo.case.c1.check": "Grond ruikt muf, bladeren worden geel van onderaf",
- "NSCameraUsageDescription": "Sepalio fotografeert de plant om haar te herkennen en verzorging, giftigheid en ziektes in te schatten."
+ "NSCameraUsageDescription": "Sepalio fotografeert de plant om haar te herkennen en verzorging, giftigheid en ziektes in te schatten.",
+ "light.title": "Lichtmeter",
+ "light.open": "Licht meten",
+ "light.hint": "Houd de iPhone op de plek van de plant, camera naar het raam.",
+ "light.denied": "Zonder camera kan Sepalio het licht niet schatten. Sta toegang toe in Instellingen.",
+ "light.level.0": "Heel donker",
+ "light.level.1": "Schaduw",
+ "light.level.2": "Halfschaduw",
+ "light.level.3": "Licht, geen directe zon",
+ "light.level.4": "Zon",
+ "light.fits.0": "Te donker voor bijna alle planten. Zet hem dichter bij het raam of gebruik een kweeklamp.",
+ "light.fits.1": "Past bij schaduwplanten zoals vrouwentong, zamioculcas of pothos.",
+ "light.fits.2": "Past bij veel kamerplanten zoals monstera, graslelie of varens.",
+ "light.fits.3": "Ideaal voor de meeste kamerplanten, ook ficus en calathea.",
+ "light.fits.4": "Past bij cactussen, vetplanten, kruiden en balkonplanten.",
+ "light.note": "Schatting op basis van de belichting van de camera, geen meetinstrument. Er wordt geen beeld opgeslagen.",
+ "light.done": "Klaar"
 }

@@ -193,5 +193,21 @@
  "demo.case.fix": "Non annaffiare per 2 settimane, niente acqua nel coprivaso.",
  "demo.case.c1": "Troppo umido – inizia il marciume radicale",
  "demo.case.c1.check": "Il terriccio sa di muffa, foglie gialle dal basso",
- "NSCameraUsageDescription": "Sepalio fotografa la pianta per identificarla e valutarne cure, tossicità e malattie."
+ "NSCameraUsageDescription": "Sepalio fotografa la pianta per identificarla e valutarne cure, tossicità e malattie.",
+ "light.title": "Luxmetro",
+ "light.open": "Misura la luce",
+ "light.hint": "Tenga l'iPhone dove si trova la pianta, con la fotocamera verso la finestra.",
+ "light.denied": "Senza fotocamera Sepalio non può stimare la luce. Consenta l'accesso in Impostazioni.",
+ "light.level.0": "Molto buio",
+ "light.level.1": "Ombra",
+ "light.level.2": "Mezz'ombra",
+ "light.level.3": "Luminoso, senza sole diretto",
+ "light.level.4": "Sole",
+ "light.fits.0": "Troppo buio per quasi tutte le piante. Avvicini la pianta alla finestra o usi una lampada per piante.",
+ "light.fits.1": "Adatto a piante d'ombra come sansevieria, zamioculcas o pothos.",
+ "light.fits.2": "Adatto a molte piante d'appartamento come monstera, falangio o felci.",
+ "light.fits.3": "Ideale per la maggior parte delle piante d'appartamento, anche ficus e calathea.",
+ "light.fits.4": "Adatto a cactus, succulente, erbe aromatiche e piante da balcone.",
+ "light.note": "Stima ricavata dall'esposizione della fotocamera, non uno strumento di misura. Nessuna immagine viene salvata.",
+ "light.done": "Fine"
 }

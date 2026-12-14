@@ -193,5 +193,21 @@
  "demo.case.fix": "Ne pas arroser pendant 2 semaines, pas d'eau dans le cache-pot.",
  "demo.case.c1": "Trop humide – début de pourriture des racines",
  "demo.case.c1.check": "Le terreau sent le moisi, feuilles jaunes par le bas",
- "NSCameraUsageDescription": "Sepalio photographie la plante pour l'identifier et évaluer l'entretien, la toxicité et les maladies."
+ "NSCameraUsageDescription": "Sepalio photographie la plante pour l'identifier et évaluer l'entretien, la toxicité et les maladies.",
+ "light.title": "Luxmètre",
+ "light.open": "Mesurer la lumière",
+ "light.hint": "Tenez l'iPhone à l'emplacement de la plante, caméra vers la fenêtre.",
+ "light.denied": "Sans la caméra, Sepalio ne peut pas estimer la lumière. Autorisez l'accès dans Réglages.",
+ "light.level.0": "Très sombre",
+ "light.level.1": "Ombre",
+ "light.level.2": "Mi-ombre",
+ "light.level.3": "Lumineux, sans soleil direct",
+ "light.level.4": "Soleil",
+ "light.fits.0": "Trop sombre pour presque toutes les plantes. Rapprochez-la de la fenêtre ou utilisez une lampe horticole.",
+ "light.fits.1": "Convient aux plantes d'ombre comme la sansevière, le zamioculcas ou le pothos.",
+ "light.fits.2": "Convient à de nombreuses plantes d'intérieur comme le monstera, la plante araignée ou les fougères.",
+ "light.fits.3": "Idéal pour la plupart des plantes d'intérieur, y compris ficus et calathea.",
+ "light.fits.4": "Convient aux cactus, plantes grasses, aromatiques et plantes de balcon.",
+ "light.note": "Estimation d'après l'exposition de la caméra, pas un appareil de mesure. Aucune image n'est enregistrée.",
+ "light.done": "OK"
 }

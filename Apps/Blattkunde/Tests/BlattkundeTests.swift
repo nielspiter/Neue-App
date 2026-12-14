@@ -85,4 +85,18 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(diagnosis.causes.first?.title, "b")
         XCTAssertEqual(diagnosis.recheckDays, 30)
     }
+
+    func testLightMath() {
+        // Blende 1,8, 1/60 s, ISO 100 → etwa 490 lx (Schatten)
+        let lux = LightMath.lux(aperture: 1.8, seconds: 1.0 / 60.0, iso: 100)
+        XCTAssertEqual(lux, 486, accuracy: 2)
+        XCTAssertEqual(LightMath.level(lux: lux), 1)
+        XCTAssertEqual(LightMath.level(lux: 50), 0)
+        XCTAssertEqual(LightMath.level(lux: 3_000), 2)
+        XCTAssertEqual(LightMath.level(lux: 12_000), 3)
+        XCTAssertEqual(LightMath.level(lux: 60_000), 4)
+        XCTAssertEqual(LightMath.lux(aperture: 0, seconds: 1, iso: 100), 0)
+        XCTAssertEqual(LightMath.rounded(486), 500)
+        XCTAssertEqual(LightMath.rounded(12_345), 12_000)
+    }
 }

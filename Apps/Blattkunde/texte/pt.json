@@ -193,5 +193,21 @@
  "demo.case.fix": "Não regar durante 2 semanas, sem água no cachepô.",
  "demo.case.c1": "Demasiado húmida – começa a podridão das raízes",
  "demo.case.c1.check": "A terra cheira a mofo, folhas amarelas de baixo para cima",
- "NSCameraUsageDescription": "O Sepalio fotografa a planta para a identificar e avaliar os cuidados, a toxicidade e as doenças."
+ "NSCameraUsageDescription": "O Sepalio fotografa a planta para a identificar e avaliar os cuidados, a toxicidade e as doenças.",
+ "light.title": "Medidor de luz",
+ "light.open": "Medir a luz",
+ "light.hint": "Segure o iPhone no lugar da planta, com a câmara virada para a janela.",
+ "light.denied": "Sem a câmara, o Sepalio não consegue estimar a luz. Permita o acesso nos Ajustes.",
+ "light.level.0": "Muito escuro",
+ "light.level.1": "Sombra",
+ "light.level.2": "Meia-sombra",
+ "light.level.3": "Claro, sem sol direto",
+ "light.level.4": "Sol",
+ "light.fits.0": "Escuro demais para quase todas as plantas. Aproxime da janela ou use uma lâmpada de cultivo.",
+ "light.fits.1": "Adequado a plantas de sombra como espada-de-são-jorge, zamioculca ou jiboia.",
+ "light.fits.2": "Adequado a muitas plantas de interior como monstera, clorofito ou fetos.",
+ "light.fits.3": "Ideal para a maioria das plantas de interior, incluindo ficus e calathea.",
+ "light.fits.4": "Adequado a catos, suculentas, ervas aromáticas e plantas de varanda.",
+ "light.note": "Estimativa a partir da exposição da câmara, não é um medidor. Nenhuma imagem é guardada.",
+ "light.done": "OK"
 }

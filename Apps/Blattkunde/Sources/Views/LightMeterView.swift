@@ -1,0 +1,74 @@
+import SwiftUI
+
+/// Lichtmesser (Soll P7): große leichte Zahl, Stufe als fünf feine Balken, Einordnung in Worten. Ehrlich als Schätzwert.
+struct LightMeterView: View {
+    @StateObject private var meter = LightMeter()
+    @Environment(\.dismiss) private var dismiss
+
+    private var level: Int { LightMath.level(lux: meter.lux) }
+    private static let levelKeys = ["light.level.0", "light.level.1", "light.level.2", "light.level.3", "light.level.4"]
+    private static let fitKeys = ["light.fits.0", "light.fits.1", "light.fits.2", "light.fits.3", "light.fits.4"]
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 24) {
+                Text(T("light.hint"))
+                    .font(HerbFont.text(15))
+                    .foregroundStyle(Herb.mute)
+                if meter.denied {
+                    Sheet {
+                        Text(T("light.denied"))
+                            .font(HerbFont.text(15))
+                            .foregroundStyle(Herb.ink)
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(meter.running && meter.lux > 0 ? "≈ \(LightMath.rounded(meter.lux).formatted())" : "–")
+                                .font(.system(size: 56, weight: .light, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(Herb.ink)
+                                .contentTransition(.numericText())
+                            Text("lx")
+                                .font(.system(size: 20, weight: .regular, design: .rounded))
+                                .foregroundStyle(Herb.mute)
+                        }
+                        Text(T(Self.levelKeys[level]))
+                            .font(HerbFont.text(20, weight: .bold))
+                            .foregroundStyle(Herb.violet)
+                    }
+                    .accessibilityElement(children: .combine)
+                    HStack(spacing: 6) {
+                        ForEach(0..<5, id: \.self) { index in
+                            Capsule()
+                                .fill(index <= level && meter.lux > 0 ? Herb.violet : Herb.line)
+                                .frame(height: 6)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                    Sheet {
+                        Text(T(Self.fitKeys[level]))
+                            .font(HerbFont.text(15))
+                            .foregroundStyle(Herb.ink)
+                    }
+                }
+                Spacer()
+                Text(T("light.note"))
+                    .font(HerbFont.text(12))
+                    .foregroundStyle(Herb.mute)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .herbSheet()
+            .navigationTitle(T("light.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("light.done")) { dismiss() }
+                }
+            }
+        }
+        .onAppear { meter.start() }
+        .onDisappear { meter.stop() }
+    }
+}

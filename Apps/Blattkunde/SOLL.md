@@ -35,7 +35,7 @@ Alternative: PictureThis 24,99–39,99 €/$ im Jahr, Google Lens gratis ohne Pf
 | P4 | Gift-Ampel Mensch/Kind, Hund, Katze mit Quelle + Hinweis Giftnotruf/Tierarzt | erste Zeile des Ergebnisses | gebaut 14.12. (Prüflauf offen) |
 | P5 | Diagnose mit 3–4 Fotos: Ursache, Wahrscheinlichkeit, Schritte | Ablauf durchspielbar | gebaut 14.12. (Prüflauf offen) |
 | P6 | Mein Garten: Pflanzen speichern, Gieß-/Dünge-Erinnerungen (lokale Mitteilungen), Verlauf | Erinnerung kommt | gebaut 14.12. (Prüflauf offen) |
-| P7 | Lichtmesser mit Kamera-Helligkeit (auf dem Gerät) | Wert ändert sich mit Licht | offen |
+| P7 | Lichtmesser mit Kamera-Helligkeit (auf dem Gerät) | Wert ändert sich mit Licht | gebaut 14.12. (LightMeter.swift, Garten + Pflanze), Test LightMath |
 | P8 | Ehrliche Bezahlseite nach dem ersten Ergebnis, 3 Gratis-Bestimmungen | keine Bezahlseite vor Kamera | gebaut 14.12. (Prüflauf offen) |
 | P9 | 8 Sprachen (DE, EN, FR, ES, IT, PT, NL, PL) + Sprachauswahl im Profil | check_strings grün | DE/EN fertig, 6 Sprachen in Arbeit |
 | P10 | Kein KI-Look (SOLL.md Nachtrag 18:15 B): max. 1 Standardmuster; eigene Schrift-Rangordnung (3 Stufen), eigene Symbole, Herbar-/Etiketten-Details mit Absicht, Blindprüfung „Agentur“ | Prüfer Claude-Unter-Agent + Astra | offen |

@@ -193,5 +193,21 @@
  "demo.case.fix": "Nie podlewać przez 2 tygodnie, bez wody w osłonce.",
  "demo.case.c1": "Za mokro – zaczyna się gnicie korzeni",
  "demo.case.c1.check": "Ziemia pachnie stęchlizną, liście żółkną od dołu",
- "NSCameraUsageDescription": "Sepalio fotografuje roślinę, aby ją rozpoznać i ocenić pielęgnację, toksyczność oraz choroby."
+ "NSCameraUsageDescription": "Sepalio fotografuje roślinę, aby ją rozpoznać i ocenić pielęgnację, toksyczność oraz choroby.",
+ "light.title": "Miernik światła",
+ "light.open": "Zmierz światło",
+ "light.hint": "Trzymaj iPhone'a w miejscu rośliny, aparatem w stronę okna.",
+ "light.denied": "Bez aparatu Sepalio nie oszacuje światła. Zezwól na dostęp w Ustawieniach.",
+ "light.level.0": "Bardzo ciemno",
+ "light.level.1": "Cień",
+ "light.level.2": "Półcień",
+ "light.level.3": "Jasno, bez bezpośredniego słońca",
+ "light.level.4": "Słońce",
+ "light.fits.0": "Zbyt ciemno dla prawie wszystkich roślin. Przestaw bliżej okna lub użyj lampy do roślin.",
+ "light.fits.1": "Pasuje do roślin cieniolubnych, np. sansewierii, zamiokulkasa lub epipremnum.",
+ "light.fits.2": "Pasuje do wielu roślin domowych, np. monstery, zielistki lub paproci.",
+ "light.fits.3": "Idealne dla większości roślin domowych, także fikusa i kalatei.",
+ "light.fits.4": "Pasuje do kaktusów, sukulentów, ziół i roślin balkonowych.",
+ "light.note": "Szacunek na podstawie ekspozycji aparatu, nie miernik. Żaden obraz nie jest zapisywany.",
+ "light.done": "Gotowe"
 }

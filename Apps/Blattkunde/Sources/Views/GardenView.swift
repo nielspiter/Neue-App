@@ -9,6 +9,7 @@ struct GardenView: View {
     @State private var register = "garden"
     /// Soll V2: nur Pflanzen zeigen, die für jemanden im Haushalt giftig sind.
     @State private var onlyRisky = false
+    @State private var showsLight = false
 
     private var garden: [Specimen] {
         specimens.filter(\.inGarden).sorted {
@@ -27,10 +28,18 @@ struct GardenView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("garden.title"))
-                        .font(HerbFont.name(32, relativeTo: .largeTitle))
-                        .foregroundStyle(Herb.ink)
-                        .accessibilityAddTraits(.isHeader)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(T("garden.title"))
+                            .font(HerbFont.name(32, relativeTo: .largeTitle))
+                            .foregroundStyle(Herb.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        Button { showsLight = true } label: {
+                            Label(T("light.open"), systemImage: "sun.max")
+                                .font(HerbFont.text(14, weight: .medium))
+                                .foregroundStyle(Herb.violet)
+                        }
+                    }
                     RegisterTabs(selection: $register, tabs: [
                         ("garden", T("garden.tab.garden"), garden.count),
                         ("herbar", T("garden.tab.herbar"), specimens.count)
@@ -72,6 +81,7 @@ struct GardenView: View {
             }
             .herbSheet()
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showsLight) { LightMeterView() }
         }
     }
 }
@@ -148,6 +158,7 @@ struct SpecimenDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
+    @State private var showsLight = false
 
     var body: some View {
         ScrollView {
@@ -158,6 +169,10 @@ struct SpecimenDetailView: View {
                     if specimen.inGarden { waterBlock }
                     careBlock(analysis.care)
                 }
+                Button { showsLight = true } label: {
+                    Label(T("light.open"), systemImage: "sun.max")
+                }
+                .buttonStyle(OutlineButtonStyle())
                 ShareLink(item: labelImage, preview: SharePreview(specimen.displayName, image: labelImage)) {
                     Label(T("detail.share"), systemImage: "square.and.arrow.up")
                 }
@@ -187,6 +202,7 @@ struct SpecimenDetailView: View {
             .padding(20)
         }
         .herbSheet()
+        .sheet(isPresented: $showsLight) { LightMeterView() }
     }
 
     private var waterBlock: some View {
