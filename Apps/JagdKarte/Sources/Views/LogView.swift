@@ -1,0 +1,211 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Strecke (Platz 1: Strecke-B1): Jagdjahr, Umschalter Abschüsse/Sichtungen, Balken je Wildart, Liste nach Monaten,
+/// Streckenliste teilen (Text gratis, CSV mit Premium). Vorlage für die amtliche Meldung, keine Meldung an Behörden.
+struct LogView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
+    @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
+    @Query(sort: \Facility.name) private var facilities: [Facility]
+    @State private var showSightings = false
+    @State private var year = HuntingYear.startYear(of: Date())
+    @State private var filter: Species?
+
+    private var yearRange: Range<Date> { HuntingYear.range(startYear: year) }
+    private var yearHarvests: [Harvest] { harvests.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) } }
+    private var yearSightings: [Sighting] { sightings.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) } }
+    private var years: [Int] {
+        let all = Set(harvests.map { HuntingYear.startYear(of: $0.date) } + sightings.map { HuntingYear.startYear(of: $0.date) } + [HuntingYear.startYear(of: Date())])
+        return all.sorted(by: >)
+    }
+    private var tally: [Tally.Line] { Tally.lines(yearHarvests.map { ($0.species, $0.sex, $0.age) }) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Picker("", selection: $showSightings) {
+                        Text(T("log.harvests.count", yearHarvests.count)).tag(false)
+                        Text(T("log.sightings.count", yearSightings.reduce(0) { $0 + $1.count })).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+                if !showSightings, !yearHarvests.isEmpty { summary }
+                if showSightings { sightingRows } else { harvestRows }
+                if (showSightings ? yearSightings.isEmpty : yearHarvests.isEmpty) {
+                    Section {
+                        StateNotice(.empty, title: T("log.empty.title"), message: T("log.empty.message"), symbol: "scope")
+                    }
+                    .listRowBackground(Color.clear)
+                }
+            }
+            .navigationTitle(T("tab.log"))
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Picker(T("log.year"), selection: $year) {
+                            ForEach(years, id: \.self) { Text(HuntingYear.title(startYear: $0)).tag($0) }
+                        }
+                    } label: { Label(HuntingYear.title(startYear: year), systemImage: "calendar") }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button(T("log.allSpecies")) { filter = nil }
+                        ForEach(Species.allCases.filter { s in harvests.contains { $0.species == s } || sightings.contains { $0.species == s } }) { s in
+                            Button(s.title) { filter = s }
+                        }
+                    } label: { Label(filter?.title ?? T("log.allSpecies"), systemImage: "line.3.horizontal.decrease.circle") }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if !showSightings, !yearHarvests.isEmpty { shareBar }
+            }
+        }
+    }
+
+    // MARK: Zusammenfassung
+
+    private var summary: some View {
+        let perSpecies = Dictionary(grouping: yearHarvests, by: \.species)
+            .map { SpeciesCount(species: $0.key, count: $0.value.count) }
+            .sorted { $0.count > $1.count }
+        let maxCount = perSpecies.first?.count ?? 1
+        return Section {
+            HStack(alignment: .center, spacing: PremiumMetrics.section) {
+                VStack(alignment: .leading) {
+                    FigureText("\(yearHarvests.count)")
+                    Text(T("log.pieces")).textRole(.note).foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(perSpecies.prefix(4))) { item in
+                        HStack(spacing: 8) {
+                            Text(item.species.title).textRole(.note).frame(width: 96, alignment: .leading).lineLimit(1)
+                            GeometryReader { g in
+                                Capsule().fill(AppRecipe.rust).frame(width: max(8, g.size.width * CGFloat(item.count) / CGFloat(maxCount)))
+                            }
+                            .frame(height: 6)
+                            Text("\(item.count)").textRole(.note).monospacedDigit()
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+        } footer: {
+            Text(T("log.year.footer", HuntingYear.title(startYear: year)))
+        }
+    }
+
+    // MARK: Listen
+
+    private var harvestRows: some View {
+        ForEach(monthGroups(yearHarvests.map(\.date)), id: \.self) { month in
+            Section(month.formatted(.dateTime.month(.wide).year())) {
+                ForEach(yearHarvests.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }) { h in
+                    row(date: h.date, title: h.displayName,
+                        detail: [h.age == .unknown ? nil : h.age.title(for: h.species),
+                                 h.weightKg.map { T("form.kg", $0.oneDecimal) },
+                                 seatName(h.facilityID)].compactMap { $0 }.joined(separator: " · "),
+                        tag: h.hunt.title)
+                }
+                .onDelete { idx in
+                    let items = yearHarvests.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }
+                    idx.forEach { context.delete(items[$0]) }
+                    try? context.save()
+                }
+            }
+        }
+    }
+
+    private var sightingRows: some View {
+        ForEach(monthGroups(yearSightings.map(\.date)), id: \.self) { month in
+            Section(month.formatted(.dateTime.month(.wide).year())) {
+                ForEach(yearSightings.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }) { s in
+                    row(date: s.date, title: T("log.sighting.title", s.count, s.species.title),
+                        detail: [s.date.clock, seatName(s.facilityID)].compactMap { $0 }.joined(separator: " · "), tag: nil)
+                }
+                .onDelete { idx in
+                    let items = yearSightings.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }
+                    idx.forEach { context.delete(items[$0]) }
+                    try? context.save()
+                }
+            }
+        }
+    }
+
+    private func row(date: Date, title: String, detail: String, tag: String?) -> some View {
+        HStack(spacing: PremiumMetrics.row) {
+            VStack(spacing: 0) {
+                Text(date.formatted(.dateTime.day(.twoDigits))).font(.title3.weight(.bold)).monospacedDigit()
+                Text(date.formatted(.dateTime.month(.abbreviated))).textRole(.note).foregroundStyle(.secondary)
+            }
+            .frame(width: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).textRole(.bodyStrong)
+                if !detail.isEmpty { Text(detail).textRole(.note).foregroundStyle(.secondary) }
+            }
+            Spacer()
+            if let tag {
+                Text(tag).textRole(.note).foregroundStyle(.secondary)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func monthGroups(_ dates: [Date]) -> [Date] {
+        let cal = Calendar.current
+        let months = Set(dates.compactMap { cal.date(from: cal.dateComponents([.year, .month], from: $0)) })
+        return months.sorted(by: >)
+    }
+
+    private func seatName(_ id: UUID?) -> String? {
+        id.flatMap { id in facilities.first { $0.id == id }?.name }
+    }
+
+    // MARK: Teilen
+
+    private var listTitle: String { T("log.share.title", HuntingYear.title(startYear: year)) }
+
+    private var shareText: String {
+        var lines = [listTitle]
+        for l in tally {
+            let age = l.age == .unknown ? "" : " · " + l.age.title(for: l.species)
+            let sex = l.sex == .unknown ? "" : " · " + l.sex.title
+            lines.append("\(l.count) × \(l.species.title)\(sex)\(age)")
+        }
+        lines.append(T("log.share.total", yearHarvests.count))
+        lines.append(T("log.share.note"))
+        return lines.joined(separator: "\n")
+    }
+
+    private var shareBar: some View {
+        HStack(spacing: PremiumMetrics.tight) {
+            ShareLink(item: shareText) {
+                Label(T("log.share"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.primary)
+            if core.purchases.hasAccess {
+                ShareLink(item: Tally.csv(title: listTitle, lines: tally)) { Text(T("log.csv")) }
+                    .buttonStyle(.secondary)
+            } else {
+                Button { core.isPaywallPresented = true } label: { Label(T("log.csv"), systemImage: "lock") }
+                    .buttonStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, PremiumMetrics.outer)
+        .padding(.vertical, PremiumMetrics.tight)
+        .background(.bar)
+    }
+}
+
+struct SpeciesCount: Identifiable {
+    var species: Species
+    var count: Int
+    var id: String { species.rawValue }
+}

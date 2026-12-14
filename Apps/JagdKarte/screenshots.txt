@@ -1,0 +1,15 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-region -shotStage 0 -shotQuestion 1
+2-plan -shotStage 1 -seedDemo YES
+3-karte -shotStage 2 -seedDemo YES -shotWind sw
+3-karte-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotOpen seat
+4-plus -shotStage 2 -seedDemo YES -shotWind sw -shotOpen menu
+4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest
+5-strecke -shotStage 2 -seedDemo YES -startTab log
+6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
+7-ich -shotStage 2 -seedDemo YES -startTab me
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+9-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw
+9-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -startTab sit

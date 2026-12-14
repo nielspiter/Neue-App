@@ -1,0 +1,375 @@
+import SwiftUI
+import SwiftData
+import MapKit
+import PhotoCore
+
+/// Kartenart (Apple-Karten).
+enum MapKind: String, CaseIterable, Identifiable {
+    case standard, hybrid, imagery
+    var id: String { rawValue }
+    var title: String { T("map.kind.\(rawValue)") }
+    var style: MapStyle {
+        switch self {
+        case .standard: return .standard(elevation: .realistic)
+        case .hybrid: return .hybrid(elevation: .realistic)
+        case .imagery: return .imagery(elevation: .realistic)
+        }
+    }
+}
+
+/// Startbildschirm „Karte“ (Platz 1: Karte-B1): Revier, Sitze mit Witterungspfeil, Strecke und Sichtungen.
+/// Langer Druck setzt einen Punkt (wie beim Abgleich onX), Tipp auf einen Sitz zeigt alles für den Ansitz.
+struct MapScreen: View {
+    let drawRequest: Int
+    let onEntry: (EntryKind, Coord?, UUID?) -> Void
+
+    @Environment(\.modelContext) private var context
+    @Environment(WindStore.self) private var wind
+    @Environment(CoreServices.self) private var core
+    @Environment(\.theme) private var theme
+    @Query(sort: \Revier.created) private var reviere: [Revier]
+    @Query(sort: \Facility.name) private var facilities: [Facility]
+    @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
+    @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
+
+    @AppStorage("map.kind") private var kindRaw = MapKind.hybrid.rawValue
+    @AppStorage("map.facilities") private var showFacilities = true
+    @AppStorage("map.harvests") private var showHarvests = true
+    @AppStorage("map.sightings") private var showSightings = true
+    @AppStorage("map.revier") private var revierRaw = ""
+
+    @State private var position: MapCameraPosition = .automatic
+    @State private var selectedID: UUID?
+    @State private var showRings = true
+    @State private var editing: Facility?
+    @State private var pressed: Coord?
+    @State private var drawing = false
+    @State private var draft: [Coord] = []
+    @State private var askName = false
+    @State private var newName = ""
+    @State private var showWind = false
+
+    private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .hybrid }
+    private var selected: Facility? { facilities.first { $0.id == selectedID } }
+    private var currentRevier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
+    private var seatsGood: Int { facilities.filter { $0.kind.isSeat && $0.fit(wind.direction) == .good }.count }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            MapReader { proxy in
+                Map(position: $position) {
+                    UserAnnotation()
+                    ForEach(reviere) { r in
+                        if r.boundary.count >= 3 {
+                            MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
+                                .foregroundStyle(AppRecipe.rust.opacity(0.08))
+                                .stroke(AppRecipe.rust, style: StrokeStyle(lineWidth: 3, dash: [9, 6]))
+                        }
+                    }
+                    if drawing, draft.count >= 2 {
+                        MapPolyline(coordinates: (draft + [draft[0]]).map(\.clCoordinate))
+                            .stroke(AppRecipe.dusk, lineWidth: 3)
+                    }
+                    if drawing {
+                        ForEach(Array(draft.enumerated()), id: \.offset) { item in
+                            Annotation("", coordinate: item.element.clCoordinate) {
+                                Circle().fill(AppRecipe.dusk).frame(width: 14, height: 14)
+                                    .overlay(Circle().stroke(.white, lineWidth: 2))
+                            }
+                        }
+                    }
+                    if showRings, let s = selected, s.kind.isSeat {
+                        ForEach([100.0, 200.0, 300.0], id: \.self) { r in
+                            MapCircle(center: s.coord.clCoordinate, radius: r)
+                                .foregroundStyle(.clear)
+                                .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                        }
+                    }
+                    if showHarvests {
+                        ForEach(harvests) { h in
+                            Annotation(h.displayName, coordinate: h.coord.clCoordinate) {
+                                EntryDot(color: AppRecipe.rust, symbol: "xmark")
+                            }
+                            .annotationTitles(.hidden)
+                        }
+                    }
+                    if showSightings {
+                        ForEach(sightings) { s in
+                            Annotation(s.species.title, coordinate: s.coord.clCoordinate) {
+                                EntryDot(color: AppRecipe.dusk, symbol: "eye")
+                            }
+                            .annotationTitles(.hidden)
+                        }
+                    }
+                    if showFacilities {
+                        ForEach(facilities) { f in
+                            Annotation(f.name, coordinate: f.coord.clCoordinate) {
+                                Button { selectedID = f.id } label: {
+                                    FacilityPin(facility: f, wind: wind.direction, selected: f.id == selectedID)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .annotationTitles(.hidden)
+                        }
+                    }
+                }
+                .mapStyle(kind.style)
+                .mapControls {
+                    MapCompass()
+                    MapScaleView()
+                    MapUserLocationButton()
+                }
+                .onTapGesture(coordinateSpace: .local) { point in
+                    if drawing {
+                        if let c = proxy.convert(point, from: .local) { draft.append(Coord(c)) }
+                    } else {
+                        selectedID = nil
+                    }
+                }
+                .simultaneousGesture(
+                    LongPressGesture(minimumDuration: 0.6)
+                        .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+                        .onEnded { value in
+                            guard !drawing, case .second(true, let drag?) = value,
+                                  let c = proxy.convert(drag.location, from: .local) else { return }
+                            pressed = Coord(c)
+                        }
+                )
+            }
+            .ignoresSafeArea(edges: .top)
+
+            VStack(spacing: PremiumMetrics.tight) {
+                if drawing { drawBar } else { topBar }
+                Spacer()
+                if !drawing, let s = selected { seatCard(s) }
+            }
+            .padding(.horizontal, PremiumMetrics.outer)
+            .padding(.bottom, PremiumMetrics.tight)
+        }
+        .onAppear(perform: frame)
+        .onChange(of: drawRequest) { _, _ in startDrawing() }
+        .onChange(of: revierRaw) { _, _ in frame() }
+        .confirmationDialog(T("map.press.title"), isPresented: Binding(get: { pressed != nil }, set: { if !$0 { pressed = nil } }),
+                            titleVisibility: .visible) {
+            Button(T("entry.harvest")) { onEntry(.harvest, pressed, nil); pressed = nil }
+            Button(T("entry.sighting")) { onEntry(.sighting, pressed, nil); pressed = nil }
+            Button(T("entry.facility")) { onEntry(.facility, pressed, nil); pressed = nil }
+        }
+        .alert(T("draw.name.title"), isPresented: $askName) {
+            TextField(T("draw.name.placeholder"), text: $newName)
+            Button(T("common.save"), action: saveRevier)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("draw.name.message", Geo.hectares(draft).whole))
+        }
+        .sheet(item: $editing) { f in FacilityForm(facility: f, start: nil) }
+        .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.medium]) }
+        .onAppear {
+            if ScreenshotSupport.open == "seat" { selectedID = facilities.first { $0.kind.isSeat }?.id }
+        }
+    }
+
+    // MARK: Kopfzeile
+
+    private var topBar: some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
+            HStack(spacing: PremiumMetrics.tight) {
+                Menu {
+                    ForEach(reviere) { r in
+                        Button(r.name) { revierRaw = r.id.uuidString }
+                    }
+                    Divider()
+                    Button { onEntry(.revier, nil, nil) } label: { Label(T("entry.revier"), systemImage: "pencil.and.outline") }
+                } label: {
+                    HStack {
+                        Image(systemName: "mappin.and.ellipse")
+                        Text(currentRevier?.name ?? T("map.noRevier")).textRole(.bodyStrong).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
+                    }
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(.regularMaterial, in: Capsule())
+                }
+                Spacer()
+                Button { showWind = true } label: {
+                    Label(wind.direction.map { "\($0.title) \(wind.strength)" } ?? T("wind.choose"), systemImage: "wind")
+                        .textRole(.note).fontWeight(.semibold)
+                        .foregroundStyle(.primary)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(.regularMaterial, in: Capsule())
+                }
+                Menu {
+                    Picker(T("map.kind"), selection: $kindRaw) {
+                        ForEach(MapKind.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    Toggle(T("map.layer.facilities"), isOn: $showFacilities)
+                    Toggle(T("map.layer.harvests"), isOn: $showHarvests)
+                    Toggle(T("map.layer.sightings"), isOn: $showSightings)
+                } label: {
+                    Image(systemName: "square.3.layers.3d")
+                        .font(.title3)
+                        .foregroundStyle(.primary)
+                        .frame(width: 44, height: 44)
+                        .background(.regularMaterial, in: Circle())
+                }
+                .accessibilityLabel(T("map.layers"))
+            }
+            if reviere.isEmpty {
+                Button { onEntry(.revier, nil, nil) } label: {
+                    Label(T("map.empty"), systemImage: "pencil.and.outline").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.primary)
+            } else if wind.direction != nil, facilities.contains(where: { $0.kind.isSeat && !$0.goodWinds.isEmpty }) {
+                Text(T("map.seatsGood", seatsGood))
+                    .textRole(.note).fontWeight(.semibold)
+                    .foregroundStyle(AppRecipe.good)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(.regularMaterial, in: Capsule())
+            }
+        }
+        .padding(.top, PremiumMetrics.tight)
+    }
+
+    // MARK: Sitz-Karte
+
+    private func seatCard(_ f: Facility) -> some View {
+        let fit = f.fit(wind.direction)
+        let lastHarvest = harvests.first { $0.facilityID == f.id }
+        let lastSighting = sightings.first { $0.facilityID == f.id }
+        return VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+            HStack(alignment: .top) {
+                Image(systemName: f.kind.symbol).font(.title2).foregroundStyle(AppRecipe.rust).frame(width: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(f.name).textRole(.bodyStrong)
+                    Text(f.kind.title + (f.lastCheck.map { " · " + T("seat.checked", $0.shortDay) } ?? ""))
+                        .textRole(.note).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if f.kind.isSeat { FitPill(fit: fit) }
+                Button { selectedID = nil } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(T("common.close"))
+            }
+            if f.kind.isSeat {
+                Text(seatWindText(f)).textRole(.note)
+            }
+            HStack(spacing: PremiumMetrics.tight) {
+                if f.kind.isSeat {
+                    Toggle(isOn: $showRings) { Text(T("seat.rings")).textRole(.note) }
+                        .toggleStyle(.button)
+                }
+                Spacer()
+                Button { onEntry(.harvest, f.coord, f.id) } label: { Label(T("seat.harvest"), systemImage: "scope") }
+                    .buttonStyle(.bordered)
+                Button { editing = f } label: { Image(systemName: "pencil") }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(T("facility.edit"))
+            }
+            if lastHarvest != nil || lastSighting != nil {
+                Text(lastText(lastHarvest, lastSighting)).textRole(.note).foregroundStyle(.secondary)
+            }
+        }
+        .padding(PremiumMetrics.outer)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius, style: .continuous))
+    }
+
+    private func seatWindText(_ f: Facility) -> String {
+        let good = f.goodWinds.map(\.title).joined(separator: ", ")
+        guard let w = wind.direction else {
+            return good.isEmpty ? T("seat.noWinds") : T("seat.goodWinds", good)
+        }
+        let scent = WindDir.nearest(w.scentDegrees).title
+        return good.isEmpty ? T("seat.scentOnly", w.title, scent) : T("seat.windText", w.title, scent, good)
+    }
+
+    private func lastText(_ h: Harvest?, _ s: Sighting?) -> String {
+        var parts: [String] = []
+        if let h { parts.append(T("seat.lastHarvest", h.displayName, h.date.shortDay)) }
+        if let s { parts.append(T("seat.lastSighting", s.count, s.species.title, s.date.shortDay)) }
+        return parts.joined(separator: " · ")
+    }
+
+    // MARK: Revier zeichnen
+
+    private var drawBar: some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
+            Text(T("draw.title")).textRole(.bodyStrong)
+            Text(T("draw.hint", draft.count)).textRole(.note).foregroundStyle(.secondary)
+            HStack {
+                Button(T("common.cancel")) { drawing = false; draft = [] }
+                    .buttonStyle(.bordered)
+                Button { if !draft.isEmpty { draft.removeLast() } } label: { Label(T("draw.undo"), systemImage: "arrow.uturn.backward") }
+                    .buttonStyle(.bordered)
+                    .disabled(draft.isEmpty)
+                Spacer()
+                Button(T("draw.done")) { newName = ""; askName = true }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(draft.count < 3)
+            }
+        }
+        .padding(PremiumMetrics.outer)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius, style: .continuous))
+        .padding(.top, PremiumMetrics.tight)
+    }
+
+    private func startDrawing() {
+        selectedID = nil
+        draft = []
+        drawing = true
+    }
+
+    private func saveRevier() {
+        let name = newName.trimmingCharacters(in: .whitespaces)
+        let r = Revier(name: name.isEmpty ? T("draw.defaultName", reviere.count + 1) : name, boundary: draft)
+        context.insert(r)
+        try? context.save()
+        revierRaw = r.id.uuidString
+        drawing = false
+        draft = []
+    }
+
+    /// Kamera auf das gewählte Revier, sonst auf den eigenen Standort.
+    private func frame() {
+        guard let b = currentRevier?.boundary, b.count >= 3 else {
+            position = .userLocation(fallback: .automatic)
+            return
+        }
+        let lats = b.map(\.lat), lons = b.map(\.lon)
+        let center = CLLocationCoordinate2D(latitude: (lats.min()! + lats.max()!) / 2, longitude: (lons.min()! + lons.max()!) / 2)
+        let span = MKCoordinateSpan(latitudeDelta: (lats.max()! - lats.min()!) * 1.6, longitudeDelta: (lons.max()! - lons.min()!) * 1.6)
+        position = .region(MKCoordinateRegion(center: center, span: span))
+    }
+}
+
+/// Wind für heute wählen (bis Apple Wetter angebunden ist; danach als Rückfall).
+struct WindPicker: View {
+    @Environment(WindStore.self) private var wind
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                        ForEach(WindDir.allCases) { d in
+                            SelectChip(title: d.title, selected: wind.direction == d) { wind.set(direction: d) }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text(T("wind.from"))
+                } footer: {
+                    Text(T("wind.footer"))
+                }
+                Section {
+                    Stepper(T("wind.strength", wind.strength), value: Binding(get: { wind.strength }, set: { wind.set(strength: $0) }), in: 0...8)
+                }
+            }
+            .navigationTitle(T("wind.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
+        }
+    }
+}

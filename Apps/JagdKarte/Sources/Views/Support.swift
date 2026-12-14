@@ -1,0 +1,176 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Startargumente für automatische Bildschirmfotos (`screenshots.txt`).
+enum ScreenshotSupport {
+    /// `-startTab map|log|sit|me`
+    static var startTab: String {
+        let raw = UserDefaults.standard.string(forKey: "startTab") ?? "map"
+        return ["map", "log", "sit", "me"].contains(raw) ? raw : "map"
+    }
+    /// `-seedDemo YES` legt das Beispiel-Revier an (nur wenn noch nichts gespeichert ist).
+    static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+    /// `-shotOpen menu|harvest|sighting|facility|seat|draw`
+    static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
+}
+
+/// Beispiel-Revier für Bildschirmfotos und den ersten Blick (Vogelsberg, Hessen; frei erfundene Namen und Zahlen).
+enum DemoData {
+    static let center = Coord(lat: 50.5050, lon: 9.2400)
+
+    @MainActor
+    static func seedIfNeeded(_ context: ModelContext) {
+        guard ScreenshotSupport.seedDemo else { return }
+        let existing = (try? context.fetchCount(FetchDescriptor<Revier>())) ?? 0
+        guard existing == 0 else { return }
+        let c = center
+        func p(_ dLat: Double, _ dLon: Double) -> Coord { Coord(lat: c.lat + dLat, lon: c.lon + dLon) }
+        let revier = Revier(name: "Hirschberg", boundary: [
+            p(0.0080, -0.0120), p(0.0095, 0.0060), p(0.0040, 0.0140), p(-0.0060, 0.0125), p(-0.0090, -0.0020), p(-0.0030, -0.0135)
+        ])
+        context.insert(revier)
+        let seats: [(String, FacilityKind, Coord, [WindDir])] = [
+            ("Eichenkanzel", .pulpit, p(0.0045, -0.0060), [.sw, .w, .s]),
+            ("Wiesenleiter", .highSeat, p(0.0060, 0.0070), [.n, .ne]),
+            ("Bachsitz", .highSeat, p(-0.0020, 0.0040), [.w, .nw]),
+            ("Dickungsrand", .highSeat, p(-0.0055, -0.0070), [.sw, .s]),
+            ("Kirrung Buche", .bait, p(-0.0005, -0.0030), []),
+            ("Wildkamera Suhle", .camera, p(-0.0045, 0.0090), [])
+        ]
+        var ids: [String: UUID] = [:]
+        for (name, kind, coord, winds) in seats {
+            let f = Facility(name: name, kind: kind, at: coord, goodWinds: winds, revierID: revier.id)
+            context.insert(f)
+            ids[name] = f.id
+        }
+        let cal = Calendar.current
+        func day(_ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
+            cal.date(from: DateComponents(year: 2026, month: m, day: d, hour: h, minute: min)) ?? Date()
+        }
+        let harvests: [(Species, Sex, AgeClass, Double?, Date, String, Coord, HuntType)] = [
+            (.reh, .male, .yearling, 14, day(12, 2, 16, 31), "Eichenkanzel", p(0.0040, -0.0052), .stand),
+            (.schwarzwild, .male, .yearling, 38, day(11, 28, 17, 5), "Bachsitz", p(-0.0024, 0.0048), .stand),
+            (.fuchs, .male, .adult, nil, day(11, 21, 7, 40), "Dickungsrand", p(-0.0050, -0.0064), .stand),
+            (.reh, .female, .adult, 16, day(11, 9, 16, 50), "Wiesenleiter", p(0.0055, 0.0078), .stand),
+            (.reh, .female, .young, 9, day(11, 9, 16, 58), "Wiesenleiter", p(0.0057, 0.0074), .stand),
+            (.schwarzwild, .female, .young, 21, day(10, 17, 19, 20), "Bachsitz", p(-0.0016, 0.0036), .stand),
+            (.reh, .male, .adult, 17, day(5, 12, 5, 50), "Eichenkanzel", p(0.0049, -0.0066), .stand)
+        ]
+        for (s, x, a, w, d, seat, coord, hunt) in harvests {
+            let h = Harvest(species: s, sex: x, age: a, date: d, at: coord)
+            h.weightKg = w
+            h.facilityID = ids[seat]
+            h.revierID = revier.id
+            h.hunt = hunt
+            context.insert(h)
+        }
+        let sightings: [(Species, Int, Date, String, Coord)] = [
+            (.reh, 3, day(12, 8, 16, 10), "Eichenkanzel", p(0.0035, -0.0040)),
+            (.schwarzwild, 2, day(12, 8, 17, 20), "Bachsitz", p(-0.0010, 0.0060)),
+            (.rotwild, 1, day(12, 1, 7, 30), "Dickungsrand", p(-0.0070, -0.0040)),
+            (.fuchs, 1, day(11, 30, 16, 45), "Wiesenleiter", p(0.0070, 0.0090))
+        ]
+        for (s, n, d, seat, coord) in sightings {
+            let v = Sighting(species: s, count: n, date: d, at: coord)
+            v.facilityID = ids[seat]
+            v.revierID = revier.id
+            context.insert(v)
+        }
+        try? context.save()
+    }
+}
+
+/// Auswahl-Knopf (Wildart, Geschlecht …): gefüllt, wenn gewählt.
+struct SelectChip: View {
+    @Environment(\.theme) private var theme
+    let title: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .textRole(.bodyStrong)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .foregroundStyle(selected ? theme.onAccent : Color.primary)
+                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color(uiColor: .tertiarySystemFill)),
+                            in: RoundedRectangle(cornerRadius: PremiumMetrics.tagRadius, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Grün/gelb/rot-Schild „passt / knapp / heute nicht“.
+struct FitPill: View {
+    let fit: WindFit
+
+    var body: some View {
+        Text(fit.title)
+            .textRole(.note)
+            .fontWeight(.semibold)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .foregroundStyle(AppRecipe.color(fit))
+            .background(AppRecipe.color(fit).opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+    }
+}
+
+/// Zeichen einer Einrichtung auf der Karte, Rand in der Wind-Farbe, Pfeil in Richtung der Witterung.
+struct FacilityPin: View {
+    let facility: Facility
+    let wind: WindDir?
+    var selected = false
+
+    var body: some View {
+        let fit = facility.kind.isSeat ? facility.fit(wind) : .unknown
+        let color = facility.kind.isSeat ? AppRecipe.color(fit) : AppRecipe.dusk
+        VStack(spacing: 2) {
+            ZStack {
+                if facility.kind.isSeat, let wind {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(color)
+                        .offset(y: -24)
+                        .rotationEffect(.degrees(wind.scentDegrees))
+                        .accessibilityHidden(true)
+                }
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color(uiColor: .systemBackground))
+                    .frame(width: selected ? 36 : 30, height: selected ? 36 : 30)
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(color, lineWidth: selected ? 3.5 : 2.5))
+                Image(systemName: facility.kind.symbol)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(color)
+            }
+            Text(facility.name)
+                .font(.caption2.weight(.bold))
+                .padding(.horizontal, 4)
+                .background(Color(uiColor: .systemBackground).opacity(0.8), in: Capsule())
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(facility.name), \(facility.kind.title)\(facility.kind.isSeat ? ", " + fit.title : "")")
+    }
+}
+
+/// Runder Punkt für Abschuss (Rost, Kreuz) und Sichtung (Dämmerblau, Auge).
+struct EntryDot: View {
+    let color: Color
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 22, height: 22)
+            .background(color, in: Circle())
+            .overlay(Circle().stroke(.white, lineWidth: 2))
+    }
+}
+
+extension Date {
+    var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
+    var clock: String { formatted(date: .omitted, time: .shortened) }
+}
