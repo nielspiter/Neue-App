@@ -1,0 +1,8 @@
+/* Spanish (Spain) – maschinell übersetzt aus en.lproj (tools/uebersetzen.py, gpt-6.2-sol), gegengelesen siehe docs/uebersetzung */
+"NSCameraUsageDescription" = "Kalorama hace fotos de tu comida para estimar las calorías y las proteínas, y lee los códigos de barras de los envases.";
+"NSHealthShareUsageDescription" = "Kalorama solo lee los tipos de datos que actives (en Perfil, dentro de Apple Health, o al tocar «Permitir acceso a Apple Health» en Hoy): pasos, energía en actividad (calorías quemadas), peso, grasa corporal, entrenamientos y datos de nutrición de otras apps. El peso, la grasa corporal, los entrenamientos y los datos de nutrición se guardan en el historial de este iPhone. Los pasos y la energía en actividad solo se muestran. No se envía ningún dato a la IA.";
+
+"NSHealthUpdateUsageDescription" = "Kalorama solo guarda en Apple Health lo que actives en Perfil, dentro de Apple Health: los totales diarios de calorías, proteínas, hidratos de carbono y grasas, y los pesos que registres.";
+
+"NSMicrophoneUsageDescription" = "Cuando describes una comida, Kalorama solo te escucha desde que tocas el botón del micrófono hasta que vuelves a tocarlo y convierte lo que dices en texto.";
+"NSSpeechRecognitionUsageDescription" = "Kalorama convierte en texto lo que dices al describir una comida con el reconocimiento de voz de este iPhone. El audio no se guarda ni se envía.";
