@@ -1,0 +1,288 @@
+{
+ "id": "eltern",
+ "name": "Getrennte Eltern",
+ "bereich_id": "apps",
+ "zustaendig": "Konto 2",
+ "leitbild": "wird bestimmt",
+ "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 7).",
+ "aktualisiert": "2026-12-14 19:00 Wien",
+ "von": "0 Projektsteuerung",
+ "ampel": "gelb",
+ "fortschritt": 0,
+ "stand": "Start beauftragt (Konto 2).",
+ "stand_datum": "2026-12-14",
+ "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "niels_muss": "",
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  }
+ ],
+ "meilensteine": [],
+ "festlegungen": [
+  {
+   "datum": "2026-12-14",
+   "text": "Inhaber 13.12.: kein Teilen über iCloud/Server. Darum: alle Daten nur auf dem Gerät; Austausch nur, wenn ein Elternteil selbst etwas exportiert (z. B. als PDF/Nachricht)."
+  }
+ ],
+ "verlauf": [],
+ "ergebnisse": []
+}

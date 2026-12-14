@@ -679,3 +679,19 @@ einzelnen Bildschirm, dann auch ausgeführt wird und automatisch ausgeführt wir
 4. Ausführung ohne Rückfrage: Das Ergebnis ist vom Inhaber vorab freigegeben (18:15 A). Der App-Chat baut Platz 1 jedes Bildschirms und den gewählten Grundstil
    SOFORT in die App ein (Prüflauf, TestFlight wie üblich), ohne Frage auf der Projektseite. Alle anderen Entwürfe bleiben erhalten und austauschbar.
 5. Kostenrahmen für Abstimmung + Astra-Entwürfe über alle Apps: höchstens 60 $ (ersetzt 40 $), jede Zeile in docs/qualitaet/kosten.md; bei Erreichen melden.
+
+## Nachtrag 14.12.2026 ca. 19:00 Wien: Die übrigen 23 App-Ideen aus dem Branchenreport werden ebenfalls gebaut (Inhaber, bindend)
+Inhaber: „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch. Das gleiche Vorgehen und auch die gleichen Dinge,
+die beim letzten Mal besprochen sind.“
+- Neu (23): Reserve 11 (Partnersuche, VPN, Sprachen lernen, Börse, Instrument lernen, Haushaltsbuch, Flug-Tracker, Medizin-Wissen, Preisalarme, Führerschein-Theorie,
+  Fahrzeug-Check), bisher aussortiert 10 (KI-Chat, Foto-/Video-Bearbeitung, Scanner & PDF, Handy-Speicher aufräumen, TV-Fernbedienung, Übersetzer, Laufen & Rad,
+  Pflanzen bestimmen, Astrologie, Sammelklagen), dazu Rang 11 Hausaufgaben-Hilfe und Rang 7 Getrennte Eltern.
+- Weiter ausgenommen: Rang 10 „Familie orten“ (Inhaber 13.12.: Nein zum Teilen des Standorts; Kernfunktion ginge nicht ohne). Getrennte Eltern nur mit Daten auf
+  dem Gerät (Austausch nur per eigenem Export des Nutzers).
+- Gleiches Vorgehen wie alle Apps (alle Nachträge vom 14.12.), Startaufträge koordination/start/<id>.md, Projekte auf der Projektseite (Aufgaben-Vorlage 29 Schritte).
+- Daten, die das Handy verlassen, sind bei diesen Apps erlaubt, wenn sie die Kernfunktion sind (z. B. KI-Chat, Preisalarme, Flug-Tracker, Partnersuche), immer im
+  Datenblatt; sonst bleibt alles auf dem Gerät. Geld, Verträge (Server, Datenlizenzen, amtlicher Fragenkatalog), Rechtsfragen (Medizin, Börse, Sammelklagen,
+  Hausaufgaben, Partnersuche/Jugendschutz) bleiben Fragen an den Inhaber; bis dahin wird mit Annahmen bis kurz davor gebaut.
+- Gefahr Apple 4.3 (volle Kategorien): jede dieser Apps braucht eine klar eigene Nische und eigenen Nutzen, im Soll begründet.
+- Ausführung: Konto 2 (Hauptarbeit bis Mi 16.12. 9:00); so viele parallel, wie der Verbrauch von Konto 2 (bis ca. 90 %) erlaubt, Reihenfolge wie oben; Rest in
+  der Warteschlange ohne Pause nachziehen.

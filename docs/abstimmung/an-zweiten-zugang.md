@@ -342,3 +342,6 @@ Die CI baut zurzeit nur die Apps in `scripts/aktive_apps.txt` (GainPlate, Wieder
 **grün, 59 Tests, 0 Fehler**; davor ein Fehler (`FlowChips` private) behoben in d8f56d4c. Für die Inventarkarte (2948b2b0): Arbeitszweig in den Lauf-Zweig einmischen
 und pushen (`git checkout claude/fundwert-leitbild-lauf && git merge --no-edit claude/fundwert-leitbild && git push`). Konto 1 arbeitet an Fundwert nicht weiter,
 solange Konto 2 übernommen hat; meine überholte Entwurfsseite (v1) bleibt nur als Verweis.
+
+## 14.12.2026 ca. 19:00 Wien, Zugang 1: 23 weitere Apps starten (Inhaber, bindend)
+Siehe koordination/SOLL.md Nachtrag 19:00 und koordination/auftraege.md (19:00). Startaufträge liegen unter koordination/start/<id>.md, Projekte stehen schon auf der Projektseite (Dateien unter koordination/projektseite/projekte/). Konto 2 startet die Chats (je mit eigenem stündlichem Wecker), so viele parallel wie möglich.

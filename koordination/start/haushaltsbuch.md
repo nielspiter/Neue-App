@@ -1,0 +1,22 @@
+# Startauftrag 1 App-Programmierung › Haushaltsbuch
+
+Du bist der Projekt-Chat „1 App-Programmierung › Haushaltsbuch“ (Konto 2; gleicher Name in Konto 1, falls es dort einen gibt). Auftrag des Inhabers Niels (14.12.2026 ca. 19:00 Wien):
+„Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch. Das gleiche Vorgehen und auch die gleichen Dinge.“
+Projekt-id: „haushaltsbuch“. Herkunft: Branchenreport 4.12. (Reserve), koordination/projektordner/branchenreport/rangliste-ohne-kapital.json.
+Besonderheit: Daten nur auf dem Gerät; Bankanbindung nur mit Ja des Inhabers.
+
+Lies zuerst auf claude/project-thread-cznay1: koordination/auftraege.md (jede Runde, neueste oben), koordination/SOLL.md (ALLE Nachträge 14.12.2026, besonders 14:00 „Alles auf Auto“,
+04:30/04:40 Sprachen, 15:40, 16:30, 17:00, 17:15, 17:30, 17:45, 18:15, 18:35 Design und Astra), docs/LEITBILD_VERFAHREN.md, koordination/projektseite/LIESMICH.md,
+koordination/PROJEKTSEITEN.md, docs/ERSTER_TAG.md, docs/BAUHANDBUCH.md, koordination/STILREGISTER.md. Arbeitszweig: claude/haushaltsbuch-leitbild von claude/project-thread-hebc7k
+(zuerst .claude/settings.json vom Sammelzweig übernehmen).
+
+Ablauf wie bei allen Apps: Branchenführer bestimmen (Umsatz, Bewertungen DE/US; Apple-Anmeldung, iCloud, Webversion → leitbild_info), App-Store-Seite, Hilfe-Seiten,
+Bewertungen, Videos (docs/leitbild/videos/auftraege.md), Funktionsliste, LEITBILD.md, SOLL.md mit „Kein KI-Look“, eigener Nutzen gegen Apple 4.3; Entwürfe: ≥ 5 eigene
+Grundstile + Marktführer-Nachzeichnung + eigene Varianten je Bildschirm, Astra entwirft mit, gemeinsame Wahl in bis zu 3 Runden, Platz 1 sofort bauen (vorab
+freigegeben); Bau bis zur Testversion, 8 Sprachen mit Sprachauswahl. Projektseite nur über Dateien (koordination/projektseite/projekte/haushaltsbuch.json mit aufgaben,
+meilensteine bis App-Store mit Datum, stand; Fragen als fragen/haushaltsbuch-*.json mit Bildern). Entscheidungen in koordination/entscheidungen/haushaltsbuch.md.
+
+Regeln: Nie warten, alles mit Annahmen. Verboten (öffnen beim Inhaber ein Fenster): ArtifactData, send_message, send_later, Workflow. Eigenen stündlichen Wecker
+(create_trigger mit persistent_session_id = eigene Sitzung). Nicht vom Mac des Inhabers abhängig. Grenzen: Geld, Verträge, Recht, Apple-Einreichung, Schlüssel nur mit
+Niels' Ja (als Frage auf der Projektseite, bis dahin weiterbauen). Daten, die das Handy verlassen: nur wenn Kernfunktion und im Datenblatt (Inhaber 14.12. 19:00),
+sonst auf dem Gerät. Neue Apps ändern den Kern nicht. Commits mit [skip ci] und Mitautor-Zeile. PR 222 und [ZURÜCKHALTEN] nie anfassen.
