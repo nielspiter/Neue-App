@@ -23,3 +23,12 @@ Verworfen nach Prüfung: RoomPlot (App „Floor Plan Creator – RoomPlot“ exi
 Eingereiht: `frage-name-wohnidee-1` (cznay1). Danach gemeinsame blinde Bewertung, bis 3 Runden.
 
 Vorläufige Annahme bis zur Abstimmung: Arbeitsname bleibt intern „Wohnidee“ (Ordner, Ziel), Favorit **Tracea**.
+
+## Astra (frage-name-wohnidee-1, 14.12.) und gemeinsame Wahl
+Astra Top 3: **Planido**, **Etapio**, **Plotta**; Tracea abgelehnt (Nähe zu „trachea“, Luftröhre). Eigene Websuche 14.12. abends:
+| Name | Claude | Astra | Kollision (Websuche) | Urteil |
+|---|---|---|---|---|
+| Planido | gut sprechbar, „Plan“ | Platz 1 | Marke **PLANIO** (Planio GmbH, Software, USPTO 79366566) – ein Buchstabe Unterschied | Risiko mittel–hoch |
+| Etapio | „étape/etapa/tappa“ = Etappe in FR/ES/PT/PL/IT verständlich, passt zu Fahrplan | Platz 2 | nichts gefunden | **gewählt (Annahme)** |
+| Plotta | eigener Vorschlag | Platz 3 | Marke **PLOTA** (Plotagraph Inc., Software, Reg. 6420212) | Risiko hoch |
+**Annahme (SOLL.md 19:40 Nr. 4, ohne Rückfrage): Name „Etapio“**, Markenidee: *Veränderung, Schritt für Schritt – vom Foto zum ehrlichen Plan in Etappen.* Reserve: Planido. Astra-Bestätigung eingereiht (`frage-name-wohnidee-2`). Amtliche Prüfung vor Veröffentlichung: koordination/HUERDEN.md.

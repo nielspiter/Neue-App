@@ -37,3 +37,7 @@ Astras Bewertung derselben Kandidaten: eingereiht als `frage-design-wohnidee-all
 | Datenschutz zeigt kein Video (Lücke) | **bestätigt** Datenblatt „Was wird übertragen?“ als Unterschied |
 | Pinsel-Korrektur, Tag/Nacht-Licht, Warte-Spiel | entfällt in Fassung 1 (kein Bild-Ausgang); für Fassung 2 vormerken |
 Menüleiste, Start und Fahrplan: Ergebnis der gemeinsamen Astra-Wahl abwarten (frage-design-wohnidee-alle-1…4).
+
+## Runde 2 Astra (frage-design-wohnidee-2, 14.12.)
+EINIG: Startseite (M, 4,35 > beide Ausgangsentwürfe), Fahrplan (M, 4,45), Menüleiste, Meine Räume. Bei Stil und Budget, Ergebnis und Profil hat Astra nicht wegen der Variante „nein“ gesagt, sondern wegen offener Einzelheiten. Diese sind jetzt umgesetzt: Nummer 5 und 3 im Bild sichtbar, „über 2.000 €“, Start-Überschrift „Weiterarbeiten“, „Als Nächstes“, Fahrplan „geschätzt für Erledigtes“ statt „ausgegeben“, Erststart mit Beispielplan (Bau).
+Ergebnis nach höchstens 3 Runden (SOLL.md 18:35 Nr. 3): Platz 1 = P1 (Stil und Budget, Ergebnis, Menüleiste, Meine Räume, Profil) und M (Startseite, Fahrplan), Grundstil Grundriss; vorab freigegeben, wird gebaut. Offener Hinweis für den Bau: Ergebnis zeigt 5, Fahrplan 7 Schritte – im Bau zeigt beides dieselbe Liste.

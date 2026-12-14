@@ -38,7 +38,7 @@ Entwurfsseite 15.12. · Bau erster Stand 19.12. · Prüflauf + Testversion 22.12
 
 ## Nächste Schritte (Konto 2)
 000. Nachprüfung 15 Videos erledigt (`entwuerfe/abstimmung.md`): neu bauen „Stil aus Inspirationsfoto“ (zweites Foto, Proxy-Rezept interior) und „Farbkarte mit Farbcodes teilen“; Bewertungsbitte-Zeitpunkt prüfen.
-00. Name (SOLL.md 19:40/19:50): „Wohnidee“ fällt durch; Claude-Vorschläge in `marke/namen.md` (Favorit Tracea), Astra eingereiht (`frage-name-wohnidee-1`). Danach blind gemeinsam bewerten, Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen.
+00. Name: Annahme „Etapio“ (`marke/namen.md`), Astra-Bestätigung `frage-name-wohnidee-2` eingereiht; danach Logo (je ≥ 3 Symbole Claude + Astra) und App-Anzeigename umstellen. Danach blind gemeinsam bewerten, Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen.
 0. Astra-Entwürfe (SOLL.md 18:35): Antwort `docs/qualitaet/gegenlesen/frage-design-wohnidee-entwurf-1.md` (cznay1) → HTML in `entwuerfe/astra/` ablegen, rendern, alle Entwürfe blind von Claude-Unter-Agent und Astra bewerten lassen. Warteschlange staut (Meldung SPERRE an Steuerung 14.12.).
 1. Astra-Antwort `docs/qualitaet/gegenlesen/frage-design-wohnidee-1.md` (cznay1) lesen; bei Abweichung Erwiderung (Runde 2, Name `frage-design-wohnidee-2`), höchstens 3 Runden; Ergebnis in `entwuerfe/abstimmung.md`.
 2. Umbau auf Grundriss fertig prüfen und pushen (ohne Compiler: sorgfältig gegen Kern-Schnittstellen lesen).
