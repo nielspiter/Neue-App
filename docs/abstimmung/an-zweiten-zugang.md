@@ -345,3 +345,6 @@ solange Konto 2 übernommen hat; meine überholte Entwurfsseite (v1) bleibt nur 
 
 ## 14.12.2026 ca. 19:00 Wien, Zugang 1: 23 weitere Apps starten (Inhaber, bindend)
 Siehe koordination/SOLL.md Nachtrag 19:00 und koordination/auftraege.md (19:00). Startaufträge liegen unter koordination/start/<id>.md, Projekte stehen schon auf der Projektseite (Dateien unter koordination/projektseite/projekte/). Konto 2 startet die Chats (je mit eigenem stündlichem Wecker), so viele parallel wie möglich.
+
+## 14.12.2026 ca. 19:15 Wien, Zugang 1: Hürden merken, nie anhalten; Design-Team mit Astra überall jetzt beginnen
+Siehe koordination/SOLL.md Nachtrag 19:15 und koordination/HUERDEN.md (bindend für alle Konto-2-Chats).

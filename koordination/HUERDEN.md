@@ -1,0 +1,24 @@
+# Hürden vor der Veröffentlichung (alle Projekte, beide Konten)
+
+Regel (Inhaber 14.12.2026, SOLL.md Nachtrag 19:15): merken, aber nie deswegen anhalten. Erst das Einreichen bei Apple wartet, bis die Hürden einer App erledigt sind.
+Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Datum und Ergebnis).
+
+| Projekt | Hürde | Art | Was zu tun ist | Wer | Stand |
+|---|---|---|---|---|---|
+| fahrtenbuch | Finanzamt-Anforderungen an ein elektronisches Fahrtenbuch | Recht | Steuerberater prüft vor Veröffentlichung | Inhaber | offen |
+| handfest | Werbung mit „E-Rechnung“ (welche Formate/Pflichten) | Recht | Formulierung prüfen lassen | Inhaber | offen |
+| blutdruck | Keine Diagnose, Leitlinien-Farben | Recht (Medizinprodukt) | Abgrenzung prüfen | Inhaber | offen |
+| paket | Sendungsnummern an Paketdienste/Schnittstellen | Daten verlassen das Handy | erlaubt (Inhaber 14.12.), Datenblatt; Schnittstellen-AGB prüfen | Chat | offen |
+| wiederwert | Verantwortlicher in der Datenschutzerklärung; eBay-Entwicklerkonto | Recht/Konto | Angaben des Inhabers | Inhaber | offen |
+| kartenwert | Kartensprache an die KI | Daten verlassen das Handy | Frage auf der Projektseite | Inhaber | offen |
+| alle Apps | App-Store-Einträge (App Store Connect) | Apple | je App anlegen | Inhaber | offen |
+| vpn | Server-Verträge | Geld/Vertrag | Anbieter auswählen | Inhaber | offen |
+| flugtracker | Flugdaten-Schnittstelle | Geld/Vertrag | Anbieter auswählen | Inhaber | offen |
+| fuehrerschein | Amtlicher Fragenkatalog | Lizenz | Lizenz klären | Inhaber | offen |
+| boerse | Kursdaten-Lizenz; keine Anlageberatung | Lizenz/Recht | klären | Inhaber | offen |
+| medizinwissen | Keine Diagnose, Haftung | Recht | prüfen lassen | Inhaber | offen |
+| sammelklagen | Rechtsberatung, EU-Verbandsklagen | Recht | prüfen lassen | Inhaber | offen |
+| hausaufgaben | Jugendschutz, Schulrecht | Recht | prüfen lassen | Inhaber | offen |
+| partnersuche | Jugendschutz, Moderation, Daten | Recht/Daten | prüfen lassen | Inhaber | offen |
+| kichat, preisalarme, flugtracker, partnersuche | Daten verlassen das Handy (Kernfunktion) | Daten | im Datenblatt ausweisen | Chat | offen |
+| astrologie, scanner, speicher, fernbedienung | Apple 4.3 (Kategorie voll) | Apple | eigene Nische begründen | Chat | offen |

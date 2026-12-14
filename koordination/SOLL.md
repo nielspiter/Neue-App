@@ -695,3 +695,15 @@ die beim letzten Mal besprochen sind.“
 - Gefahr Apple 4.3 (volle Kategorien): jede dieser Apps braucht eine klar eigene Nische und eigenen Nutzen, im Soll begründet.
 - Ausführung: Konto 2 (Hauptarbeit bis Mi 16.12. 9:00); so viele parallel, wie der Verbrauch von Konto 2 (bis ca. 90 %) erlaubt, Reihenfolge wie oben; Rest in
   der Warteschlange ohne Pause nachziehen.
+
+## Nachtrag 14.12.2026 ca. 19:15 Wien: Hürden merken, aber nie deswegen anhalten; Design-Team Claude + Astra überall sofort (Inhaber, bindend, ALLE Projekte)
+Inhaber: „Sämtliche Rechtsfragen oder Dinge, die noch im Raum stehen … wir müssen uns die merken. Das bedeutet aber nicht, dass wir nicht auch mit der Ausarbeitung
+… weitermachen. Das gilt auch für die bisherigen Projekte … das sind noch To-Dos … Und dennoch sollen die Apps … ausgearbeitet werden.“
+1. Jede offene Hürde (Recht, Geld, Verträge, Lizenzen, Daten verlassen das Handy, Abstimmung mit Dritten, Apple-Regeln) wird als To-do festgehalten:
+   Zeile in koordination/HUERDEN.md (Projekt, Hürde, Art, was zu tun ist, wer, bis wann: „vor Veröffentlichung“) und in projekte/<id>.json unter `aufgaben`
+   (phase „Veröffentlichung“, titel „Hürde: …“, status „offen“).
+2. Keine Hürde hält die Ausarbeitung auf: Leitbild, Soll, Entwürfe, Bau, Tests, Sprachen, TestFlight laufen vollständig weiter, mit begründeten Annahmen. Erst das
+   Einreichen bei Apple (und echtes Geldausgeben/Vertragsschluss) wartet, bis die Hürden der App erledigt sind. Ersetzt jede frühere Regel, die wegen
+   Recht/Daten/Geld „nur bis kurz davor“ bauen ließ (auch Nachtrag 19:00).
+3. Für ALLE Apps (bisherige 20 und neue 23) gilt ab sofort das Design-Team Claude + Astra (Nachträge 17:45, 18:15, 18:35): Astra entwirft mit, gemeinsame
+   Bewertung aller Entwürfe, bis zu 3 Abstimmungsrunden, Platz 1 sofort bauen. Jetzt damit beginnen (Läufe über den Workflow „Konzept-Gegenlesen“ nacheinander).
