@@ -65,6 +65,14 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   (trig_01FJNZujFQ7g5hsERqojBdVK, trig_01MSxVkqATyA4c3V3W5A7QZZ) ließen sich nicht löschen (Freigabe nötig); sie wecken nur Teil 2,
   der nicht mehr an der App arbeitet. Teil 3 arbeitet allein.
 
+## Stand 14.12.2026 ca. 21:50 Wien (Konto 2, Teil 3, session_017o49zAitykwtCK5pjxAuE4)
+- Name/Logo begonnen (SOLL.md 19:40/19:50, eigener Abschnitt 17 in SOLL.md): `marke/namen-claude.md` (10 Namen, Platz 1 Komposa, 2 Sigla, 3 Margo;
+  Etiqo/Labelens/Ingredo/Glosa/Stria belegt), `marke/logo-claude-A/B/C.svg` (Empfehlung C „Fußnote“), `marke/LIESMICH.md`.
+  Astra-Auftrag `frage-name-zutatenklar-1` (cznay1, anfrage.txt + eingabe/name-zutatenklar-auftrag.md) eingereicht. Nicht selbst starten, solange ein
+  „Konzept-Gegenlesen“-Lauf läuft. Antwort: `docs/qualitaet/gegenlesen/frage-name-zutatenklar-1.md` → blinde Bewertung `marke/bewertung-name.md`.
+- Videos: 34 ausgewertet (docs/leitbild/videos/Zutatenklar/), Bildschirm-Katalog BILDSCHIRME.md fehlt (Video-Chat). Projektseite: Aufgaben 30–33 neu.
+- App-Store-Suche (itunes.apple.com) und Domain-Abfrage sind in dieser Umgebung gesperrt → Websuche nehmen; Marken-/Domainprüfung als Hürde vor Veröffentlichung.
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich

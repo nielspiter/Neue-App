@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- A Etikett: schwere Oberlinie, drei Zeilen, mittlere angestrichen -->
+<rect width="1024" height="1024" fill="#FFFFFF"/><rect x="152" y="200" width="720" height="64" fill="#111111"/>
+<rect x="152" y="380" width="720" height="56" fill="#111111"/>
+<rect x="132" y="508" width="640" height="120" fill="#FFE14D"/><rect x="152" y="540" width="560" height="56" fill="#111111"/>
+<rect x="152" y="700" width="420" height="56" fill="#111111"/><circle cx="790" cy="530" r="34" fill="#111111"/></svg>

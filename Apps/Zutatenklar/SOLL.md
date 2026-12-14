@@ -420,3 +420,14 @@ Entwürfe: https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5, Quelle `entwuerfe/
   Pflicht: Linien statt Karten, drei Schriftstufen (schmale Großbuchstaben-Titel, Text, kleine Etikett-Beschriftung), eigene Linien-Symbole,
   echte Beispielinhalte, Textmarker-Bewegung nur beim Auswerten (Bedeutung: „wird gelesen“). Prüfung: Claude-Unter-Agent blind = „Agentur“; Astra folgt.
 - Umsetzung über zentrale Stil-Werte (`Sources/Design/ZKStyle.swift`, `Recipe.swift`), damit ein anderer Stil oder eine andere Variante ohne Umbau des Ablaufs geht.
+
+## 17. Marke und Gestaltung (koordination/SOLL.md Nachträge 19:30–23:40, Anforderung)
+1. Internationaler Name: ein Name für alle Länder, leicht in DE EN FR ES IT PT NL PL, keine unpassende Bedeutung, Marke EU/USA frei, App-Store-Name weltweit frei,
+   ≤ 12 Zeichen. „Zutatenklar“ fällt durch (deutsch) und bleibt nur Arbeitsname bis zur Einigung. Untertitel im App Store je Sprache übersetzt.
+2. Mehrsprachig von Anfang an: 8 Sprachen und Sprachumschalter (Profil → Sprache) – gebaut (`AppLanguageChoice`).
+3. Reihenfolge: Name (Claude `marke/namen-claude.md` + Astra `frage-name-zutatenklar-1`, blind bewertet, bis 3 Runden) → Markenidee in einem Satz → Logo
+   (je ≥ 3 von Claude `marke/logo-claude-*.svg` und Astra) → Grundstile aus derselben Markenidee (≥ 3 Claude + ≥ 3 Astra) → Bildschirme. Zusatzkriterium jeder
+   Stufe: „passt zu Name und Markenidee“. Ergebnis wird ohne Rückfrage übernommen; verworfene Vorschläge bleiben in `marke/`.
+4. Recherche (Dauerregel Variante C): 45 Videos Yuka + 15 CodeCheck + 15 Open Food Facts, Bildschirm-Katalog `docs/leitbild/videos/Zutatenklar/BILDSCHIRME.md`
+   (cznay1). Stand 14.12.: 34 Videos ausgewertet, Katalog fehlt noch. Bei 45 und 75 Videos Nachbesserung (Funktionen, Bedienwege, Platz 1, Name, Logo).
+5. Freigabe-Sperre: keine Veröffentlichung vor Variante C, Katalog und Astra-Einigung zu Design, Name und Logo. Bau und TestFlight laufen weiter.
