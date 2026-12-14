@@ -16,12 +16,12 @@
  },
  "zustaendig": "Konto 1 (Projekt-Chat Trainings-Tagebuch), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 69,
- "stand": "Prüflauf grün (Bau + 49 Tests); 8 Sprachen mit Sprachauswahl; Testversion wird zu TestFlight hochgeladen.",
+ "fortschritt": 72,
+ "stand": "Testversion 1.0 (145) auf TestFlight; Prüflauf grün; 8 Sprachen; App-Store-Texte in 8 Sprachen fertig.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
- "naechstes": "Testversion auf TestFlight, dann App-Store-Texte und Bildschirmfotos in 8 Sprachen.",
- "niels_muss": "Nichts. Wenn Sie mögen: Name „Satzbuch“ und Preis (2,99 €/Monat, 21,99 €/Jahr) bestätigen oder ändern; Auswahl auf der Entwurfsseite.",
+ "naechstes": "Ihre Rückmeldung zur Testversion; App-Store-Bildschirmfotos in 8 Sprachen.",
+ "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -71,10 +71,10 @@
   {
    "titel": "Erste Testversion (TestFlight)",
    "soll": "auf Ihrem iPhone",
-   "ist": "Hochladen läuft",
-   "status": "laeuft",
+   "ist": "1.0 (145) hochgeladen",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "schaetzung": true,
+   "schaetzung": false,
    "niels": "ansehen"
   },
   {
@@ -89,8 +89,8 @@
   {
    "titel": "App-Store-Texte und Fotos in 8 Sprachen",
    "soll": "fertig",
-   "ist": "",
-   "status": "offen",
+   "ist": "Texte fertig, Fotos offen",
+   "status": "laeuft",
    "datum": "2026-12-22",
    "schaetzung": true,
    "niels": ""
@@ -361,11 +361,12 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Hochladen zu TestFlight läuft.",
+   "ergebnis": "Testversion 1.0 (145) zu TestFlight hochgeladen; erscheint nach Apples Bearbeitung in der TestFlight-App.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49296969458",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 25,
@@ -381,10 +382,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Texte in 8 Sprachen und Datenschutz-/Hilfeseite fertig; Bildschirmfotos offen.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/store",
    "stunden": 6
   },
   {
@@ -458,6 +459,30 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49292082874",
    "beschreibung": "grün: Bau und 49 Tests"
+  },
+  {
+   "titel": "Testversion",
+   "art": "Testversion",
+   "version": "1.0 (145)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49296969458",
+   "beschreibung": "in der TestFlight-App auf Ihrem iPhone"
+  },
+  {
+   "titel": "App-Store-Texte (8 Sprachen)",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/store",
+   "beschreibung": "Name, Untertitel, Beschreibung, Schlüsselwörter"
+  },
+  {
+   "titel": "Datenschutz- und Hilfeseite",
+   "art": "Webseite",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/docs/haltungscheck/privacy.html",
+   "beschreibung": "Satzbuch, mit Tagebuch; Platzhalter für Name/Anschrift"
   }
  ],
  "festlegungen": [
@@ -488,6 +513,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Testversion 1.0 (145) auf TestFlight; App-Store-Texte in 8 Sprachen, Datenschutz- und Hilfeseite."
+  },
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün (49 Tests), Übersetzungen gegengelesen; TestFlight gestartet."
@@ -523,6 +552,6 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-14 14:45",
+ "aktualisiert": "2026-12-14 14:50",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)"
 }
