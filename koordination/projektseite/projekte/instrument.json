@@ -5,11 +5,11 @@
  "zustaendig": "Konto 2",
  "leitbild": "Simply Piano (Simply Ltd.)",
  "kurz": "Notenpult: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Übeplan, Metronom mit Tempo-Leiter, Stimmgerät, Tagebuch.",
- "aktualisiert": "2026-12-14T22:10:00Z",
+ "aktualisiert": "2026-12-14T22:30:00Z",
  "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
  "ampel": "gelb",
  "fortschritt": 70,
- "stand": "Großauftrag 23:05: alle Grundstile und Bildschirm-Varianten werden neu entworfen (leicht und modern, Vorbild Cal AI, kein Beige). Claude: 3 neue Grundstile (Volta, Kammerton, Pianissimo) und je Bildschirm 3 Varianten in Arbeit; Astra-Auftrag Fassung 2 gestellt. Leichter Stil Volta wird schon eingebaut (austauschbar).",
+ "stand": "Neue leichte Entwürfe fertig (Claude: 3 Grundstile, 21 Varianten); blinde Claude-Bewertung: Grundstil Volta Platz 1. Volta ist eingebaut, Prüflauf läuft. Astra entwirft und bewertet blind (Warteschlange). Entwurfs-Frage v2 mit Bildern steht.",
  "stand_datum": "2026-12-14",
  "naechstes": "Abstimmung Claude + Astra (bis 3 Runden), Platz 1 einbauen, Entwurfs-Frage v2 mit Bildern; danach TestFlight (wartet auf App-Eintrag).",
  "niels_muss": "",
@@ -414,21 +414,23 @@
    "nr": 42,
    "phase": "Design",
    "titel": "Grundstile v2 leicht und modern: Claude 3 (Volta, Kammerton, Pianissimo), alte Entwürfe nach entwuerfe/alt/",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Volta, Kammerton, Pianissimo; je Bildschirm 3 Claude-Varianten (Astra folgt)",
    "link": "Apps/Notenpult/entwuerfe/v2/",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 43,
    "phase": "Design",
    "titel": "Bildschirm-Varianten v2: je Bildschirm 3 Claude + 2 Astra + Marktführer-Nachzeichnung",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Volta, Kammerton, Pianissimo; je Bildschirm 3 Claude-Varianten (Astra folgt)",
    "link": "Apps/Notenpult/entwuerfe/v2/",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 44,
@@ -444,9 +446,9 @@
    "nr": 45,
    "phase": "Design",
    "titel": "Abstimmung v2 Claude + Astra blind (bis 3 Runden), Platz 1 einbauen (NotenpultStyle.current)",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Claude-Seite: Volta, 1-2, 2-4, 3-3, 4-2, 5-2, 6-2, 7-3; Astra Runde 1 angefragt",
    "link": "Apps/Notenpult/entwuerfe/v2/",
    "stunden": 3
   },
@@ -454,10 +456,10 @@
    "nr": 46,
    "phase": "Design",
    "titel": "Entwurfs-Frage instrument-entwuerfe-v2.json mit Bildern",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
-   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "ergebnis": "Frage mit Bildern angelegt; Astra-Entwürfe werden ergänzt",
+   "link": "koordination/projektseite/fragen/instrument-entwuerfe-v2.json",
    "stunden": 1
   },
   {
@@ -548,6 +550,13 @@
    "zweig": "claude/instrument-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
+  },
+  {
+   "titel": "Entwürfe v2 (leicht und modern)",
+   "repo_pfad": "Apps/Notenpult/entwuerfe/v2/",
+   "zweig": "claude/instrument-leitbild",
+   "fassung": "v2",
+   "datum": "2026-12-14"
   }
  ],
  "leitbild_info": {
