@@ -157,9 +157,9 @@ struct StreckeAnsicht: View {
     private func linie(stil: LinienStil) -> some View {
         switch stil {
         case .durchgezogen:
-            // Leicht: geschützte Strecke in Grün (Entwurf), schwer: schwarz.
+            // Leicht: geschützte Strecke in der Markenfarbe (Stillgrau: Grafit), schwer: schwarz.
             GestrichelteLinie()
-                .stroke(HTStyle.aktiv.leicht ? HTStyle.Farbe.gut : HTStyle.Farbe.linie, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round))
+                .stroke(HTStyle.aktiv.leicht ? HTStyle.Farbe.akzent : HTStyle.Farbe.linie, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round))
                 .frame(maxWidth: .infinity)
         case .warnGestrichelt:
             GestrichelteLinie()
@@ -178,7 +178,7 @@ struct StreckeAnsicht: View {
     }
 
     private func abschnittsText(_ text: String, warn: Bool, gut: Bool) -> some View {
-        let farbe: Color = warn ? HTStyle.Farbe.schlecht : ((gut && HTStyle.aktiv.leicht) ? HTStyle.Farbe.gut : HTStyle.Farbe.leise)
+        let farbe: Color = warn ? HTStyle.Farbe.schlecht : ((gut && HTStyle.aktiv.leicht) ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
         return Text(text)
             .font(HTStyle.Schrift.streckenText)
             .foregroundStyle(farbe)

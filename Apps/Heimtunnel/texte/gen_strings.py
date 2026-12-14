@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schreibt Resources/<sprache>.lproj/Localizable.strings und InfoPlist.strings aus texte_a/b/c/d.py.
+"""Schreibt Resources/<sprache>.lproj/Localizable.strings und InfoPlist.strings aus texte_a/b/c/d/e.py.
 Aufruf: python3 Apps/Heimtunnel/texte/gen_strings.py"""
 import importlib.util
 import pathlib
@@ -10,7 +10,7 @@ RES = HIER.parent / "Resources"
 SPRACHEN = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 
 texte = {}
-for teil in ("texte_a", "texte_b", "texte_c", "texte_d"):
+for teil in ("texte_a", "texte_b", "texte_c", "texte_d", "texte_e"):
     spec = importlib.util.spec_from_file_location(teil, HIER / f"{teil}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

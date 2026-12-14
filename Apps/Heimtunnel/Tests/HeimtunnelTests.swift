@@ -330,6 +330,26 @@ final class StatuslampenLogikTests: XCTestCase {
         XCTAssertEqual(Tagebuch().zaehlwerk(bis: jetzt, kalender: utc), Zaehlwerk(geschuetzt: 0, gesamt: 0))
     }
 
+    func testAusreisserUndNachOrten() {
+        let jetzt = Date(timeIntervalSince1970: 86_400 * 20 + 3_600)
+        let tb = Tagebuch(eintraege: [
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-600), wlanName: "Café", dauer: 0, geschuetzt: false),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-300), wlanName: "Café", dauer: 300, geschuetzt: true),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-86_400 * 2), wlanName: "Zug", dauer: 1_200, geschuetzt: true),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-86_400 * 3), wlanName: nil, dauer: 0, geschuetzt: false),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-86_400 * 9), wlanName: "Alt", dauer: 0, geschuetzt: false)
+        ])
+        let aus = tb.ausreisser(bis: jetzt, kalender: utc)
+        XCTAssertEqual(aus.map(\.wlanName), ["Café"])
+        let orte = tb.nachOrten()
+        XCTAssertEqual(orte.map(\.name), ["Café", "Alt", "Zug"])
+        XCTAssertEqual(orte[0].besuche, 2)
+        XCTAssertEqual(orte[0].geschuetzt, 1)
+        XCTAssertEqual(orte[0].dauer, 300)
+        XCTAssertFalse(orte[0].immerGeschuetzt)
+        XCTAssertTrue(orte[2].immerGeschuetzt)
+    }
+
     func testBesucheUndTabelle() {
         let tb = Tagebuch(eintraege: [
             TagebuchEintrag(beginn: Date(timeIntervalSince1970: 0), wlanName: "Café; Ecke", dauer: 1_800, geschuetzt: true),
@@ -493,8 +513,22 @@ final class GrundstilTests: XCTestCase {
 
     func testSchriftenDesAktivenStilsVorhanden() {
         let s = HTStyle.aktiv
-        for name in [s.titelFett, s.textNormal, s.textMittel, s.monoNormal] + (s.zahlLeicht.map { [$0] } ?? []) {
+        // „System-…“ = bewusst iOS-Systemschrift (SF Pro, Projektstandard Design); alle anderen müssen als Datei vorliegen.
+        for name in [s.titelFett, s.textNormal, s.textMittel, s.monoNormal] + (s.zahlLeicht.map { [$0] } ?? []) where !name.hasPrefix("System-") {
             XCTAssertNotNil(UIFont(name: name, size: 12), name)
         }
+    }
+
+    /// Projektstandard Design (14.12. 23:25): Markenfarbe nicht Grün, Braun, Rot, Ocker, Oliv; Hintergrund Weiß oder kühles Hellgrau.
+    func testMarkenfarbeErlaubt() {
+        let s = HTStyle.aktiv
+        let hex = s.akzent.hell
+        let r = CGFloat((hex >> 16) & 0xFF) / 255, g = CGFloat((hex >> 8) & 0xFF) / 255, b = CGFloat(hex & 0xFF) / 255
+        var h: CGFloat = 0, sat: CGFloat = 0, v: CGFloat = 0, a: CGFloat = 0
+        UIColor(red: r, green: g, blue: b, alpha: 1).getHue(&h, saturation: &sat, brightness: &v, alpha: &a)
+        let grad = h * 360
+        let bunt = sat > 0.2 && v > 0.2
+        XCTAssertFalse(bunt && (grad < 60 || (grad > 75 && grad < 165) || grad > 345), "Markenfarbe \(String(hex, radix: 16))")
+        XCTAssertEqual(s.grund.hell, 0xFFFFFF)
     }
 }

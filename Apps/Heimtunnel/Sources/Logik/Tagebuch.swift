@@ -61,6 +61,16 @@ struct Zaehlwerk: Equatable {
     let gesamt: Int
 }
 
+/// Ein Ort (WLAN) im Tagebuch: wie oft, wie oft mit Tunnel und wie lange geschützt.
+struct OrtZusammenfassung: Equatable, Identifiable {
+    let name: String
+    var besuche: Int
+    var geschuetzt: Int
+    var dauer: TimeInterval
+    var id: String { name }
+    var immerGeschuetzt: Bool { geschuetzt == besuche }
+}
+
 /// Wie oft ein WLAN im Tagebuch steht und wie oft davon mit Tunnel.
 struct Besuche: Equatable {
     let gesamt: Int
@@ -99,6 +109,33 @@ extension Tagebuch {
             if e.geschuetzt { geschuetzt.insert(name) }
         }
         return Zaehlwerk(geschuetzt: geschuetzt.count, gesamt: alle.count)
+    }
+
+    /// Einträge ohne Tunnel in fremden WLANs der letzten `tage` Kalendertage, neueste zuerst („Ausreißer“ für den Kopf des Tagebuchs).
+    func ausreisser(bis jetzt: Date, tage: Int = 7, kalender: Calendar = .current) -> [TagebuchEintrag] {
+        let heute = kalender.startOfDay(for: jetzt)
+        let ab = kalender.date(byAdding: .day, value: -(Swift.max(tage, 1) - 1), to: heute) ?? heute
+        return eintraege
+            .filter { !$0.geschuetzt && $0.wlanName != nil && $0.beginn >= ab && $0.beginn <= jetzt }
+            .sorted { $0.beginn > $1.beginn }
+    }
+
+    /// Tagebuch nach Orten (WLAN-Namen): Besuche, davon geschützt, geschützte Zeit. Häufigste zuerst, bei Gleichstand nach Name.
+    func nachOrten() -> [OrtZusammenfassung] {
+        var tabelle: [String: OrtZusammenfassung] = [:]
+        for e in eintraege {
+            guard let name = e.wlanName else { continue }
+            var o = tabelle[name] ?? OrtZusammenfassung(name: name, besuche: 0, geschuetzt: 0, dauer: 0)
+            o.besuche += 1
+            if e.geschuetzt {
+                o.geschuetzt += 1
+                o.dauer += e.dauer
+            }
+            tabelle[name] = o
+        }
+        return tabelle.values.sorted { a, b in
+            a.besuche != b.besuche ? a.besuche > b.besuche : a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
     }
 
     /// Einträge zu einem WLAN-Namen.

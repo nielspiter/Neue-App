@@ -70,7 +70,39 @@ struct HTStilSatz {
 }
 
 extension HTStilSatz {
-    /// Platz 1 Fassung 2 (vorläufig bis zur Astra-Abstimmung, Regeln 22:55/23:00): „Klarlicht“ – Weiß, Haarlinien, ein grüner Akzent,
+    /// Platz 1 Fassung 2 nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12. 23:25): „Stillgrau“ – Weiß, hellgraue Flächen,
+    /// Grafit als Markenfarbe (Familie Schwarz/Monochrom), Limette nur als kleiner Punkt für „geschützt“, iOS-Systemschrift (SF Pro) mit
+    /// großen leichten Zahlen. Grün/Rot nur als Status-Ampel. Werte: `entwuerfe/quellen/stile.py` (Stillgrau, Schrift auf SF Pro umgestellt).
+    /// Die Schriftnamen gibt es absichtlich nicht als Datei → die App nimmt die Systemschrift im angegebenen Gewicht.
+    static let stillgrau = HTStilSatz(
+        name: "Stillgrau",
+        grund: HTFarbPaar(0xFFFFFF, 0x0B0B0F),
+        text: HTFarbPaar(0x17181B, 0xF2F2F4),
+        leise: HTFarbPaar(0x6B7280, 0x9CA0A8),
+        akzent: HTFarbPaar(0x17181B, 0xF2F2F4),
+        aufAkzent: HTFarbPaar(0xFFFFFF, 0x0B0B0F),
+        feld: HTFarbPaar(0xF6F7F9, 0x16171C),
+        linie: HTFarbPaar(0xE2E3E6, 0x2A2B31),
+        haar: HTFarbPaar(0xECEDF0, 0x1F2026),
+        gut: HTFarbPaar(0x6FAE12, 0xB8E04A),
+        vorsicht: HTFarbPaar(0xE8A33D, 0xF0B455),
+        schlecht: HTFarbPaar(0xE5484D, 0xFF6B6F),
+        titelFett: "System-Semibold",
+        titelHalbfett: "System-Medium",
+        textNormal: "System-Regular",
+        textMittel: "System-Medium",
+        textFett: "System-Semibold",
+        monoNormal: "AzeretMono-Light",
+        monoHalbfett: "AzeretMono-Medium",
+        radius: 16,
+        strecke: 2,
+        leicht: true,
+        rahmen: 1,
+        unterkante: 0,
+        zahlLeicht: "System-Light"
+    )
+
+    /// Vorläufiger Platz 1 bis 14.12. 23:25 (grüner Akzent – nach Projektstandard Design als Markenfarbe nicht mehr erlaubt): „Klarlicht“ – Weiß, Haarlinien, ein grüner Akzent,
     /// große leichte Zahlen (SUSE Light). Werte: `entwuerfe/quellen/stile.py`. Schriften liegen in `Resources/Fonts`.
     static let klarlicht = HTStilSatz(
         name: "Klarlicht",
@@ -174,7 +206,7 @@ extension HTStilSatz {
         radius: 8, strecke: 5
     )
 
-    static let alle: [HTStilSatz] = [klarlicht, statuslampen, schaltplan, zimmerkarte, abfahrtstafel, patchfeld]
+    static let alle: [HTStilSatz] = [stillgrau, klarlicht, statuslampen, schaltplan, zimmerkarte, abfahrtstafel, patchfeld]
 }
 
 /// Einzige Stelle für Farben, Schriften, Abstände und Radien der App.
@@ -182,7 +214,7 @@ extension HTStilSatz {
 /// Haarlinien statt Rahmen, Schatten nur weich am Hauptknopf, Status als kleiner Punkt immer mit Wort.
 enum HTStyle {
     /// Aktiver Grundstil. Ein Wechsel ist nur dieser eine Wert.
-    static let aktiv: HTStilSatz = .klarlicht
+    static let aktiv: HTStilSatz = .stillgrau
 
     enum Farbe {
         static let grund = farbe(HTStyle.aktiv.grund)
@@ -424,8 +456,8 @@ struct HTSchiebeschalter: ToggleStyle {
         if HTStyle.aktiv.leicht {
             // Leicht: runde Spur, weißer Knopf, an = Akzentfarbe (wie ein moderner Schalter, ohne Rahmen).
             ZStack(alignment: an ? .trailing : .leading) {
-                Capsule().fill(an ? HTStyle.Farbe.gut : HTStyle.Farbe.linie)
-                Circle().fill(Color.white)
+                Capsule().fill(an ? HTStyle.Farbe.akzent : HTStyle.Farbe.linie)
+                Circle().fill(HTStyle.Farbe.grund)
                     .shadow(color: Color.black.opacity(0.12), radius: 2, x: 0, y: 1)
                     .padding(2)
             }

@@ -1,0 +1,23 @@
+# Texte Teil E (Fassung 2 „Stillgrau“: Tagebuch und Profil nach Abstimmung Runde 1/2): Reihenfolge je Eintrag: de, en, fr, es, it, pt, nl, pl
+T = {
+"diary.kicker": ["Tagebuch · letzte 7 Tage", "Diary · last 7 days", "Journal · 7 derniers jours", "Diario · últimos 7 días", "Diario · ultimi 7 giorni", "Diário · últimos 7 dias", "Logboek · laatste 7 dagen", "Dziennik · ostatnie 7 dni"],
+"diary.big.of": ["von %@", "of %@", "sur %@", "de %@", "su %@", "de %@", "van %@", "z %@"],
+"diary.big.sentence": ["fremden WLANs waren geschützt.", "unfamiliar Wi-Fi networks were protected.", "Wi-Fi inconnus étaient protégés.", "wifis desconocidos estaban protegidos.", "Wi-Fi sconosciuti erano protetti.", "Wi-Fi desconhecidos estavam protegidos.", "onbekende wifinetwerken waren beveiligd.", "obcych sieci Wi-Fi było chronionych."],
+"diary.outlier.one": ["Einmal nicht: %1$@, %2$@.", "Once not: %1$@, %2$@.", "Une fois non : %1$@, %2$@.", "Una vez no: %1$@, %2$@.", "Una volta no: %1$@, %2$@.", "Uma vez não: %1$@, %2$@.", "Eén keer niet: %1$@, %2$@.", "Raz nie: %1$@, %2$@."],
+"diary.outlier.many": ["%1$@-mal nicht, zuletzt %2$@, %3$@.", "Not protected %1$@ times, last %2$@, %3$@.", "%1$@ fois non, la dernière : %2$@, %3$@.", "%1$@ veces no, la última: %2$@, %3$@.", "%1$@ volte no, l’ultima: %2$@, %3$@.", "%1$@ vezes não, a última: %2$@, %3$@.", "%1$@ keer niet, laatst %2$@, %3$@.", "%1$@ razy nie, ostatnio %2$@, %3$@."],
+"diary.outlier.none": ["Ohne Ausnahme: jedes fremde WLAN lief durch den Tunnel.", "No exceptions: every unfamiliar Wi-Fi went through the tunnel.", "Sans exception : chaque Wi-Fi inconnu est passé par le tunnel.", "Sin excepción: cada wifi desconocido pasó por el túnel.", "Senza eccezioni: ogni Wi-Fi sconosciuto è passato nel tunnel.", "Sem exceção: cada Wi-Fi desconhecido passou pelo túnel.", "Zonder uitzondering: elke onbekende wifi ging door de tunnel.", "Bez wyjątku: każda obca sieć Wi-Fi szła przez tunel."],
+"diary.mode.days": ["Nach Tagen", "By day", "Par jour", "Por días", "Per giorno", "Por dia", "Per dag", "Według dni"],
+"diary.mode.places": ["Nach Orten", "By place", "Par lieu", "Por lugares", "Per luogo", "Por local", "Per plek", "Według miejsc"],
+"diary.today": ["Heute", "Today", "Aujourd’hui", "Hoy", "Oggi", "Hoje", "Vandaag", "Dziś"],
+"diary.earlier": ["Früher", "Earlier", "Plus tôt", "Antes", "Prima", "Antes", "Eerder", "Wcześniej"],
+"diary.place.always": ["%@-mal, immer geschützt", "%@ times, always protected", "%@ fois, toujours protégé", "%@ veces, siempre protegido", "%@ volte, sempre protetto", "%@ vezes, sempre protegido", "%@ keer, altijd beveiligd", "%@ razy, zawsze chronione"],
+"diary.place.some": ["%1$@-mal, davon %2$@-mal geschützt", "%1$@ times, %2$@ protected", "%1$@ fois, dont %2$@ protégées", "%1$@ veces, %2$@ protegidas", "%1$@ volte, %2$@ protette", "%1$@ vezes, %2$@ protegidas", "%1$@ keer, waarvan %2$@ beveiligd", "%1$@ razy, chronione %2$@"],
+"diary.place.time": ["%@ geschützt", "%@ protected", "%@ protégé", "%@ protegido", "%@ protetto", "%@ protegido", "%@ beveiligd", "%@ chronione"],
+"diary.saved": ["Nur auf diesem iPhone gespeichert", "Stored only on this iPhone", "Enregistré uniquement sur cet iPhone", "Guardado solo en este iPhone", "Salvato solo su questo iPhone", "Guardado só neste iPhone", "Alleen op deze iPhone bewaard", "Zapisane tylko na tym iPhonie"],
+"diary.share.short": ["Teilen", "Share", "Partager", "Compartir", "Condividi", "Partilhar", "Delen", "Udostępnij"],
+"diary.clear.short": ["Löschen", "Delete", "Supprimer", "Borrar", "Elimina", "Apagar", "Wissen", "Usuń"],
+"profile.plus.badge": ["Homevia Plus · %@", "Homevia Plus · %@", "Homevia Plus · %@", "Homevia Plus · %@", "Homevia Plus · %@", "Homevia Plus · %@", "Homevia Plus · %@", "Homevia Plus · %@"],
+"profile.auto.toggle.sub": ["Auto-Schutz · nicht in vertrauten WLANs", "Auto-protect · not on trusted Wi-Fi", "Protection auto · pas sur les Wi-Fi de confiance", "Protección auto. · no en wifis de confianza", "Protezione auto · non sui Wi-Fi fidati", "Proteção auto · não em Wi-Fi de confiança", "Auto-beveiliging · niet op vertrouwde wifi", "Autoochrona · nie w zaufanych sieciach"],
+"profile.auto.killswitch.sub": ["Notbremse · nur in fremden WLANs", "Emergency brake · only on unfamiliar Wi-Fi", "Frein d’urgence · seulement sur les Wi-Fi inconnus", "Freno de emergencia · solo en wifis desconocidos", "Freno d’emergenza · solo sui Wi-Fi sconosciuti", "Travão de emergência · só em Wi-Fi desconhecidos", "Noodrem · alleen op onbekende wifi", "Hamulec awaryjny · tylko w obcych sieciach"],
+"profile.general": ["Allgemein", "General", "Général", "General", "Generale", "Geral", "Algemeen", "Ogólne"],
+}

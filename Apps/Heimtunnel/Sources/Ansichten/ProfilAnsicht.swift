@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Ich: Regeln in Sätzen mit Schiebeschaltern („Von selbst“), vertraute WLANs als gerahmte Etiketten,
-/// Sprache und Plus als Zeilen, gerahmter Satz zum Datenschutz.
+/// Ich, Fassung 2 „Stillgrau“ (Abstimmung Runde 1: Variante 2 „Regeln als ganze Sätze“ + Verbesserungen des Zweitprüfers):
+/// Kopf „Ich“ groß und leicht mit Plus-Stand, Regeln als ganze Sätze mit feinen Schaltern und Untertitel, vertraute WLANs als
+/// schlichte Wörter, Allgemein (Sprache, Plus) als Zeilen, Datenschutz als ein klarer Satz am Ende („Bei uns gespeichert: nichts“).
 struct ProfilAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var plus: PlusStore
@@ -14,10 +15,7 @@ struct ProfilAnsicht: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("profile.title"))
-                        .font(HTStyle.Schrift.titel)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .accessibilityAddTraits(.isHeader)
+                    kopf
                         .padding(.top, HTStyle.Mass.abstand)
                     vonSelbst
                         .padding(.top, 14)
@@ -36,6 +34,29 @@ struct ProfilAnsicht: View {
         }
     }
 
+    private var kopf: some View {
+        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            Text(T("profile.title"))
+                .font(HTStyle.Schrift.ortGross)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: HTStyle.Mass.eng)
+            Button(action: zeigeBezahlseite) {
+                HStack(alignment: .center, spacing: 6) {
+                    if plus.hatPlus { Leuchte(farbe: .gruen, groesse: 6) }
+                    Text(T("profile.plus.badge", plus.hatPlus ? T("profile.plus.bought") : T("profile.plus.free.short")))
+                        .font(HTStyle.Schrift.klein)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(minHeight: HTStyle.Mass.minZiel)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     private func ueberschrift(_ text: String) -> some View {
         Text(text)
             .font(HTStyle.Schrift.abschnitt)
@@ -51,7 +72,7 @@ struct ProfilAnsicht: View {
             ueberschrift(T("profile.auto"))
             if plus.freischaltung.erlaubt(.autoSchutz) {
                 Haarlinie()
-                Toggle(isOn: $daten.autoSchutz.aktiv) { regelText(T("profile.auto.toggle")) }
+                Toggle(isOn: $daten.autoSchutz.aktiv) { regelText(T("profile.auto.toggle"), unter: T("profile.auto.toggle.sub")) }
                     .toggleStyle(HTSchiebeschalter())
                     .padding(.vertical, 4)
                 Haarlinie()
@@ -61,7 +82,7 @@ struct ProfilAnsicht: View {
                     .disabled(!daten.autoSchutz.aktiv)
                     .opacity(daten.autoSchutz.aktiv ? 1 : 0.5)
                 Haarlinie()
-                Toggle(isOn: $daten.autoSchutz.notbremse) { regelText(T("profile.auto.killswitch")) }
+                Toggle(isOn: $daten.autoSchutz.notbremse) { regelText(T("profile.auto.killswitch"), unter: T("profile.auto.killswitch.sub")) }
                     .toggleStyle(HTSchiebeschalter())
                     .padding(.vertical, 4)
                 if daten.autoSchutz.notbremse {
@@ -89,12 +110,19 @@ struct ProfilAnsicht: View {
         }
     }
 
-    private func regelText(_ s: String) -> some View {
-        Text(s)
-            .font(HTStyle.Schrift.regel)
-            .foregroundStyle(HTStyle.Farbe.text)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+    private func regelText(_ s: String, unter: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(s)
+                .font(HTStyle.Schrift.regel)
+                .foregroundStyle(HTStyle.Farbe.text)
+            if let unter {
+                Text(unter)
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Vertraute WLANs
@@ -119,10 +147,11 @@ struct ProfilAnsicht: View {
                                     .foregroundStyle(HTStyle.Farbe.leise)
                             }
                             .foregroundStyle(HTStyle.Farbe.text)
-                            .padding(.horizontal, 9)
+                            .padding(.horizontal, HTStyle.aktiv.leicht ? 12 : 9)
                             .frame(minHeight: HTStyle.Mass.minZiel)
-                            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
-                                .stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+                            .background(HTStyle.aktiv.leicht ? HTStyle.Farbe.flaeche : Color.clear)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -134,9 +163,9 @@ struct ProfilAnsicht: View {
                         Text(T("profile.trusted.addtag"))
                             .font(HTStyle.Schrift.zeile)
                             .foregroundStyle(HTStyle.Farbe.leise)
-                            .padding(.horizontal, 9)
+                            .padding(.horizontal, 12)
                             .frame(minHeight: HTStyle.Mass.minZiel)
-                            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
+                            .overlay(Capsule()
                                 .stroke(HTStyle.Farbe.linie, style: StrokeStyle(lineWidth: HTStyle.Mass.rahmen, dash: [4, 3])))
                             .contentShape(Rectangle())
                     }
@@ -202,6 +231,7 @@ struct ProfilAnsicht: View {
 
     private var zeilen: some View {
         VStack(alignment: .leading, spacing: 0) {
+            ueberschrift(T("profile.general"))
             Haarlinie()
             Menu {
                 Picker(T("profile.language"), selection: $sprache) {
@@ -249,13 +279,12 @@ struct ProfilAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("profile.privacy.text"))
                     .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.text)
+                    .foregroundStyle(HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+            .overlay(alignment: .top) { Haarlinie() }
             .accessibilityElement(children: .combine)
             Text(T("profile.version", appVersion))
                 .font(HTStyle.Schrift.mini)
