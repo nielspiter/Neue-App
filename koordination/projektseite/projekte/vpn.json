@@ -1,17 +1,17 @@
 {
  "id": "vpn",
- "name": "VPN (Heimtunnel)",
+ "name": "VPN (Homevia, vorläufig)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "NordVPN",
  "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
- "aktualisiert": "2026-12-14 22:00 Wien",
+ "aktualisiert": "2026-12-14 23:15 Wien",
  "von": "1 App-Programmierung › VPN (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 30,
- "stand": "Entwürfe Fassung 2 fertig (Grundstil „Statuslampen“, Platz 1 je Bildschirm Variante 2, zwei Bewerter). Liniennetz fiel bei der KI-Look-Prüfung durch. App-Gerüst Phase 1 gebaut, erster Prüflauf läuft; Platz 1 wird eingebaut. Astra blockiert (OpenAI-Guthaben leer).",
+ "fortschritt": 40,
+ "stand": "Platz 1 (Statuslampen) in die App eingebaut, Phase 1 (FRITZ!Box-IPSec/IKEv2, Auto-Schutz, WLAN-Prüfung, Tagebuch, Einmalkauf, 8 Sprachen, 34 Tests). Prüflauf in der Warteschlange. Internationaler Name vorläufig Homevia; Astra-Abstimmung (Design, Name, Logo) angefragt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Platz 1 einbauen, TestFlight.",
+ "naechstes": "Prüflauf auswerten, Astra-Ergebnisse einbauen, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -153,36 +153,36 @@
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Platz 1 wird eingebaut",
+   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
    "link": ""
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "IPSec/IKEv2, Auto-Schutz, WLAN-Prüfung",
+   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
    "link": ""
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
    "link": ""
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Einmalkauf 9,99 €",
+   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
    "link": ""
   },
   {
@@ -310,6 +310,24 @@
    "datum": "",
    "ergebnis": "",
    "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Internationaler Name + Logo mit Astra (19:40/19:50)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "vorläufig Homevia, 9 Logos",
+   "link": "Apps/Heimtunnel/marke/"
+  },
+  {
+   "nr": 35,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Markenprüfung Name Homevia",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
   }
  ],
  "meilensteine": [
@@ -392,6 +410,13 @@
    "zweig": "claude/vpn-leitbild",
    "datum": "2026-12-14",
    "fassung": "2"
+  },
+  {
+   "titel": "Marke: Namen + Logo-Entwürfe",
+   "repo_pfad": "Apps/Heimtunnel/marke/",
+   "zweig": "claude/vpn-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
   }
  ],
  "leitbild_info": {
