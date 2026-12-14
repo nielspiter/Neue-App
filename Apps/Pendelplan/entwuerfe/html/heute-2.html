@@ -4,14 +4,15 @@
 .b1v2-h{margin:4px 20px 0;font:34px/1.08 var(--font-head);letter-spacing:-.01em}
 .b1v2-h em{font-style:normal;color:var(--ac)}
 .b1v2-sub{margin:6px 20px 0;font-size:16px;color:var(--mute)}
-.b1v2-band{position:relative;display:flex;gap:3px;height:30px;margin:38px 20px 0}
+.b1v2-band{position:relative;display:flex;height:30px;margin:38px 20px 0}
 .b1v2-band i{position:relative;background:var(--ac)}
 .b1v2-band i.b{background:var(--ac2)}
-.b1v2-band i[data-t]::before{content:"";position:absolute;left:-3px;top:-9px;width:3px;height:48px;background:var(--fg)}
-.b1v2-band i[data-t]::after{content:attr(data-t);position:absolute;left:-1px;top:-30px;transform:translateX(-50%);font:700 13px var(--font-num);white-space:nowrap}
+.b1v2-band i[data-t]::before{content:"";position:absolute;left:-2px;top:-9px;width:4px;height:39px;background:var(--fg)}
+.b1v2-band i[data-t]::after{content:attr(data-t);position:absolute;left:0;top:-30px;transform:translateX(-50%);font:700 13px var(--font-num);white-space:nowrap}
 .b1v2-now{position:absolute;left:0;top:0;width:4px;height:30px;background:var(--fg)}
 .b1v2-days{display:flex;margin:6px 20px 0;font:13px var(--font-num);color:var(--mute)}
-.b1v2-days span{flex:1;text-align:center}
+.b1v2-days span{flex:1;text-align:center;white-space:nowrap}
+.b1v2-days span:first-child{text-align:left}
 .b1v2-days b{color:var(--fg)}
 .b1v2-t{display:flex;margin:22px 20px 0;border:var(--lw) solid var(--line);border-radius:var(--radius);background:var(--card)}
 .b1v2-t>div{padding:12px 14px}
@@ -39,10 +40,10 @@
 </style>
 <div class="b1v2-sb"><span>9:41</span><span>100 %</span></div>
 <div class="b1v2-d">Montag · 14. Dezember</div>
-<div class="b1v2-h">Leo und Mia sind <em>bei dir.</em></div>
+<div class="b1v2-h">Leo und Mia<br>sind <em>bei dir.</em></div>
 <div class="b1v2-sub">bis Mittwoch 16:30, dann bei Jana</div>
-<div class="b1v2-band"><i style="flex:2.69"></i><i class="b" data-t="Mi 16:30" style="flex:2"></i><i data-t="Fr 16:30" style="flex:5"></i><i class="b" data-t="Mi 16:30" style="flex:4.31"></i><b class="b1v2-now"></b></div>
-<div class="b1v2-days"><span><b>14</b></span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span></div>
+<div class="b1v2-band"><i style="flex:2.69"></i><i class="b" data-t="16:30" style="flex:2"></i><i data-t="16:30" style="flex:5"></i><i class="b" data-t="16:30" style="flex:4.31"></i><b class="b1v2-now"></b></div>
+<div class="b1v2-days"><span><b>heute</b></span><span>15</span><span><b>Mi</b></span><span>17</span><span><b>Fr</b></span><span>19</span><span>20</span><span>21</span><span>22</span><span><b>Mi</b></span><span>24</span><span>25</span><span>26</span><span>27</span></div>
 <div class="b1v2-t"><div class="b1v2-st"><small>Mi</small><b>16</b><small>Dez</small></div>
 <div class="b1v2-m"><strong>16:30</strong> <span style="color:var(--mute)">an Jana</span><p>Kita Sonnenblume</p>
 <div class="b1v2-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 8a5 5 0 0 1 10 0v12H7zM10 8V5h4v3M7 14h10"/></svg>Rucksack (Mia)</div>

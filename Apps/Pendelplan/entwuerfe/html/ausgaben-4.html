@@ -1,0 +1,46 @@
+<div class="s"><style>
+.b3v4-sb{display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)}
+.b3v4-h{padding:8px 16px 10px}
+.b3v4-h small{font:13px var(--font-num);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.b3v4-h h1{margin:2px 0 0;font:22px var(--font-head)}
+.b3v4-c{display:grid;grid-template-columns:1fr 1fr;margin:0 16px;border-top:var(--lw) solid var(--line)}
+.b3v4-c>div{padding:8px 8px 0 0}
+.b3v4-c>div+div{padding:8px 0 0 10px;border-left:var(--lw) solid var(--line)}
+.b3v4-ch{font-size:13px;font-weight:600;padding-bottom:6px;border-bottom:4px solid var(--ac)}
+.b3v4-c>div+div .b3v4-ch{border-color:var(--ac2)}
+.b3v4-e{padding:9px 0;border-bottom:var(--lw) solid color-mix(in srgb,var(--line) 30%,var(--bg))}
+.b3v4-e b{display:block;font-size:16px;font-weight:600;line-height:1.2}
+.b3v4-e span{font:700 17px var(--font-num)}
+.b3v4-e small{display:block;font-size:13px;color:var(--mute)}
+.b3v4-e mark{background:transparent;color:var(--ac);font-weight:600}
+.b3v4-e.x b,.b3v4-e.x span{color:var(--mute)}
+.b3v4-add{display:flex;align-items:center;gap:8px;min-height:54px;margin-top:10px;padding:0 10px;border:var(--lw) dashed var(--fg);border-radius:var(--radius);font-size:15px;font-weight:600}
+.b3v4-add svg{width:22px;height:22px;flex:none}
+.b3v4-sum{position:absolute;left:16px;right:16px;bottom:92px}
+.b3v4-sum p{margin:0 0 4px;font:13px var(--font-num);color:var(--mute)}
+.b3v4-res{display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;border-top:calc(var(--lw) * 2) solid var(--fg)}
+.b3v4-res span{font-size:16px}
+.b3v4-res b{font:700 34px var(--font-num)}
+.b3v4-tb{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;border-top:var(--lw) solid var(--line)}
+.b3v4-tb span{flex:1;text-align:center;font-size:13px;padding-top:16px;color:var(--mute)}
+.b3v4-tb .on{color:var(--fg);font-weight:600}
+.b3v4-tb .on:before{content:"";display:block;width:8px;height:8px;margin:-10px auto 4px;background:var(--ac2);transform:rotate(45deg)}
+</style>
+<div class="b3v4-sb"><span>9:41</span><span>100 %</span></div>
+<div class="b3v4-h"><small>Kassenbuch · Dezember</small><h1>Wer hat was bezahlt</h1></div>
+<div class="b3v4-c">
+<div><div class="b3v4-ch">du</div>
+<div class="b3v4-e"><b>Winterjacke Leo</b><span>59,90 €</span><small>50/50 · <mark>offen</mark> · Jana 29,95</small></div>
+<div class="b3v4-e"><b>Schwimmkurs Leo</b><span>26,40 €</span><small>50/50 · <mark>offen</mark> · Jana 13,20</small></div>
+<div class="b3v4-e x"><b>Brille Mia</b><span>120,00 €</span><small>60/40 · abgelehnt 12.12. · Beleg fehlt</small></div>
+<div class="b3v4-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Beleg fotografieren</div>
+</div>
+<div><div class="b3v4-ch">Jana</div>
+<div class="b3v4-e"><b>Kita-Beitrag Dezember</b><span>182,00 €</span><small>Jana zahlt ganz · bezahlt 01.12.</small></div>
+<div class="b3v4-e x"><small>Keine geteilten Belege von Jana im Dezember.</small></div>
+</div></div>
+<div class="b3v4-sum"><p>geteilt ausgelegt · Hälfte davon gleicht Jana aus</p>
+<svg viewBox="0 0 358 46" style="width:358px;height:46px" fill="none" stroke="currentColor"><path d="M8 34 350 12" stroke-width="4" stroke-linecap="round"/><path d="M179 23 170 44h18z" fill="currentColor"/><path d="M8 34v-14h40v14" stroke="var(--ac)" stroke-width="3"/><text x="56" y="20" font-size="13" fill="currentColor" stroke="none">du 86,30</text><text x="286" y="34" font-size="13" fill="currentColor" stroke="none">Jana 0,00</text></svg>
+<div class="b3v4-res"><span>Jana schuldet dir</span><b>43,15 €</b></div></div>
+<div class="b3v4-tb"><span>Heute</span><span>Plan</span><span class="on">Ausgaben</span><span>Kinder</span><span>Ich</span></div>
+</div>
