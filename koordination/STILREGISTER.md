@@ -181,3 +181,8 @@ Der gewählte Stil (nach Antwort des Inhabers) wird mit „GEWÄHLT“ markiert 
 | Verabredet | Abfahrtsplan | #141414 auf Gelb (+ #D7261E) | #F8E45C | Reddit Mono / Reddit Sans | 0 px, nur 1-px-Tabellenlinien | wie Programmheft | wie Programmheft | gelber Aushangfahrplan | Vorschlag |
 | Verabredet | Tanzkarte | #0D5C63 Tiefpetrol (+ #B08D2E Gold) | #FFFFFF | Playfair Display / Josefin Sans | 18 px ovale Knöpfe, Goldlinie, Sperrsatz | wie Programmheft | wie Programmheft | Wiener Ball-Tanzkarte | Vorschlag |
 | Verabredet | Postkarte | #2B50C8 Stempelblau (+ #E06A2C) | #DDE6EC | Vollkorn / Nunito Sans | 3 px, harte 2-px-Ränder, Markenfeld | wie Programmheft | wie Programmheft | Ansichtskarte | Vorschlag |
+| Mitklage (Sammelklagen; Name in Wahl) | Eingangsstempel | #3A3DB5 Stempel-Blauviolett (+ #F2C418 Mappenkante, #D3202E nur Frist) | #E5E8EC Aktengrau | PT Sans / Oswald (+ Anonymous Pro für Zeichen/Beträge) | 2 px Ecken, Tintenlinien statt Karten, gedrehte Doppelrahmen-Stempel, gelbe Mappenkante | Frist-Stempel der nächsten Frist mit großer Tageszahl + Tage-Lineal, Folgefristen als Aktenzeilen, Rückhol-Summe mit Provisions-Zeile | Tage-Lineal, Rückhol-Lineal (voll/schraffiert/leer auf Euro-Skala), Fristenweg mit 4 Stationen | Behörden-Eingangsstempel, Aktendeckel | Empfehlung |
+| Mitklage | Fahrplanaushang | – | – | Titillium Web / Pathway Gothic One | – | – | – | Bahnhofs-Aushang | Vorschlag |
+| Mitklage | Gerichtsreportage | – | – | Lato / Playfair Display | – | – | – | Zeitungs-Gerichtsseite | Vorschlag |
+| Mitklage | Hängeregister | – | – | Sarabun / Kanit | – | – | – | Hängeregister-Reiter | Vorschlag |
+| Mitklage | Nachtbriefkasten | – | – | Heebo / Bebas Neue | – | – | – | Behörden-Nachtbriefkasten | Vorschlag |

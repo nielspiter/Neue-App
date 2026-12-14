@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-14 21:25 Wien",
+ "aktualisiert": "2026-12-14 21:40 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 15,
- "stand": "Aufbau-Variante eingetragen; eigene Entwürfe und Recherche-Nachholung laufen; Astra-Entwurfs- und Namensauftrag gestellt. Name „Mitklage“ fällt nach 19:50 durch (deutsch) → Namenswahl läuft (Vorschlag Claude: Restituo).",
+ "fortschritt": 22,
+ "stand": "Eigene Entwürfe fertig: 5 Grundstile (Empfehlung „Eingangsstempel“), 7 Bildschirme × 5 Varianten inkl. Marktführer-Nachzeichnung; Recherche 73 Bewertungen/61 Quellen. Astra-Entwürfe und Namenswahl in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Namenswahl mit Astra, dann Logo, Grundstile aus der Markenidee, Abstimmung, Platz 1 bauen.",
+ "naechstes": "Zweiter blinder Prüfer (KI-Look-Prüfung), Astra-Entwürfe einarbeiten, Abstimmung bis 3 Runden; Name → Logo; dann Platz 1 bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -116,10 +116,11 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "eigene Grundstile und 7 Bildschirme × 5 Varianten in Arbeit",
-   "link": ""
+   "ergebnis": "5 Grundstile, 7×5 Varianten, Bilder, Bewertung A–F (Platz 1 je Bildschirm = Variante 2, 92–98 Punkte)",
+   "link": "Apps/Sammelklagen/entwuerfe/auswahl.html",
+   "stunden_ist": 2
   },
   {
    "nr": 12,
@@ -134,9 +135,9 @@
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "eigene Rangliste in entwuerfe/bewertung.md; zweiter Prüfer und Astra fehlen",
    "link": ""
   },
   {
@@ -418,6 +419,20 @@
    "titel": "Leitbild + Soll Entwurf 1",
    "repo_pfad": "Apps/Sammelklagen/LEITBILD.md",
    "zweig": "claude/sammelklagen-leitbild",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe (5 Grundstile, 7 Bildschirme × 5 Varianten)",
+   "repo_pfad": "Apps/Sammelklagen/entwuerfe/auswahl.html",
+   "zweig": "claude/sammelklagen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Recherche (73 Bewertungen, Funktionsliste)",
+   "repo_pfad": "Apps/Sammelklagen/RECHERCHE.md",
+   "zweig": "claude/sammelklagen-leitbild",
+   "fassung": "1",
    "datum": "2026-12-14"
   }
  ],
