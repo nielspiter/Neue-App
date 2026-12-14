@@ -12,6 +12,14 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Stand 14.12.2026 ~22:00 Wien (Übergabe an Teil 2)
+- Astra wieder da (SOLL 20:20, 200 € aufgeladen). Offene Astra-Zeilen von uns in anfrage.txt (cznay1): frage-design-instrument-entwurf-1 und frage-name-instrument-1.
+  Ergebnisse erscheinen als docs/qualitaet/gegenlesen/<name>.md auf cznay1. Läufe nie parallel; nur per dispatch starten, wenn keiner läuft und Zeilen offen sind.
+- Name: Notenpult ist deutsch → international nötig (SOLL 19:40/19:50). Claude-Vorschläge marke/namen-claude.md (Platz 1 Ripeto). Nach Astras Antwort: blind
+  gemeinsam bewerten, bis 3 Runden, Name übernehmen (CFBundleDisplayName, Texte, Store), dann Logo (Claude ≥3 SVG + Astra), Stil auf Namen prüfen.
+- Prüflauf CI 49336762261 (Commit 9cb2d7ec) stand um 22:00 noch in der Warteschlange (macOS). Ergebnis prüfen: gh api repos/nielspiter/Neue-App/actions/runs/49336762261.
+- Koordinations-Worktree: git worktree add <pfad> origin/claude/project-thread-cznay1; bei Push-Konflikten in Anhänge-Dateien beide Seiten behalten.
+
 ## Nächste Schritte
 1. CI-Ergebnis prüfen, Fehler beheben (ein Lauf je Testversion; Korrektur-Läufe sparsam).
 2. Bildschirme an Platz 1 angleichen: Auswertung V4 (Abschnitte auf dem Notenfoto), Üben V5 (Foto-Ausschnitt, Protokoll, große Knöpfe aus V4).
