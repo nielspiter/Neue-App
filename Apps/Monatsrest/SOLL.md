@@ -8,13 +8,13 @@ Kernfunktionen; eigenes Aussehen, eigener Name, eigene Texte. Bankanbindung gibt
 Kassenbon fotografieren oder Betrag tippen – Monatsrest ordnet ein und zeigt jeden Tag, wie viel vom Monat noch übrig ist und wie viel pro Tag
 bleibt; Fixkosten und Verträge stehen schon drin. Kein Bankzugang, kein Konto, alles auf dem iPhone.
 
-## 2. Menüleiste (Leitbild: Übersicht · Verträge · Auswertung · Mehr; hier eigene Reihenfolge, Erfassen in der Mitte)
+## 2. Menüleiste (Leitbild Finanzguru: Übersicht · Verträge · Analysen · Versicherungen · Mehr; Money Manager: Trans. · Stats · Accounts · More + schwebendes Plus; hier eigene Reihenfolge, Erfassen in der Mitte)
 | Platz | Monatsrest | Leitbild (Finanzguru) | Inhalt |
 | --- | --- | --- | --- |
 | 1 | **Monat** (Start) | Übersicht/Dashboard | Monatsrest als große Zahl, „pro Tag noch“, Tagesstreifen des Monats, nächste Fixkosten, letzte Buchungen |
 | 2 | **Buchungen** | Umsätze | Liste nach Tag, Suche, Filter Kategorie/Topf, Bearbeiten, Bon-Foto im Detail (nur lokal) |
 | Mitte | **＋** | (bei Finanzguru keine Eingabe, bei Money Manager Plus) | Bon fotografieren · Ausgabe tippen · Einnahme tippen |
-| 3 | **Töpfe** | Budgets/Auswertung | Töpfe je Kategorie mit Stand, Monatsvergleich, Kategorien-Auswertung |
+| 3 | **Töpfe** | Analysen (Budgets nur mit Plus) | Töpfe je Kategorie mit Stand, Monatsvergleich, Kategorien-Auswertung |
 | 4 | **Fix** | Verträge | Fixkosten und Verträge von Hand: Betrag, Rhythmus, nächster Termin, Kündigungsfrist, Jahressumme |
 | – | Profil (oben rechts) | Mehr/Profil | Monatsbeginn (z. B. Gehaltstag), Währung, Sprache, Sicherung/Export CSV, Abo, Datenschutz, Hilfe |
 
