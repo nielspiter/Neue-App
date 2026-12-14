@@ -19,6 +19,14 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - 20:20: Astra wieder da. Läufe nie parallel: nur dispatchen (gh api …/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1), wenn kein
   Konzept-Gegenlesen-Lauf läuft und offene Zeilen da sind. Unsere Zeile frage-design-hausakte-entwurf-1 ist noch offen (Lauf 49341054840 war 17:55 Wien pending).
 
+## Stand 22:45 UTC (Teil 2) – ZUERST LESEN
+- **Bau Runde 1 fertig, Prüflauf grün:** CI-Lauf 49393067677 auf Wegwerf-Zweig `claude/scanner-lauf` (Commit f9e558e2 = Code 3d250acd + scripts/aktive_apps.txt nur „Hausakte“; NIE einmischen) – App bauen ok, 19 Tests, 0 Fehler. Auf `scanner-leitbild` wird die App nicht gebaut (aktive_apps.txt), deshalb Prüfläufe immer über `scanner-lauf` (Code dorthin nachziehen: rebase/cherry-pick, aktive_apps-Commit oben behalten).
+- Inhalt: Menü Akte·Fristen·[Scannen]·Notfallmappe·Ich; VisionKit, Vision-Texterkennung, Fristen mit Textstelle (8 Sprachen, nie raten), PDFKit, lokaler Speicher, Notfallmappe „Für wen?“ mit Inhaltsverzeichnis, Face ID, Sprachauswahl 8 Sprachen, Bezahlseite gratis 15 Papiere / Jahr 9,99 € (+ lifetime 19,99 € vorbereitet), Seiten sofort gesichert, Erkennung im Hintergrund, Titel-Bausteine.
+- Anzeigename an einer Stelle: Config/Base.xcconfig APP_DISPLAY_NAME + Recipe.swift AppBrand.displayName (vorläufig „Clasio“ → nach Namensentscheid tauschen, wahrscheinlich „Folenda“).
+- Offen: Bildschirmfotos ansehen (noch keine), Übersetzungen von Astra gegenlesen lassen, TestFlight (testflight.yml), Schwärzen, iCloud (2. Schritt), KI-Auslesen (Proxy-Rezept), privacy/support.html: Name/Adresse/E-Mail des Inhabers fehlen.
+- Name: Runde 2 blind – Claude-Seite Folenda 25/30; Astra frage-name-hausakte-2 in der Warteschlange. Danach Logo-Runde (marke/logos-blind.png, L1–L7), dann Grundstil auf Name prüfen.
+- Astra Entwurf frage-design-hausakte-entwurf-1 (mit Video-Katalog) noch offen → danach Design-Abstimmung (bis 3 Runden).
+
 ## Teil 2 (17:20 UTC)
 - Astra-Auftrag frage-name-hausakte-1 eingereiht (cznay1 anfrage.txt). Laufender Konzept-Gegenlesen-Lauf 49337277988 (seit 16:38 UTC) + 49341054840 pending → nicht dispatchen.
 - marke/namen-claude.md (10 Namen, Platz 1 Clasio, 2 Dossio, 3 Ordino), marke/logo/c1–c3 + vorschau.png. Netz: App-Store/RDAP gesperrt, Prüfung nur per Websuche → Hürde.
