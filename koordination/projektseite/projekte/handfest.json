@@ -15,12 +15,12 @@
  },
  "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
  "ampel": "gruen",
- "fortschritt": 68,
- "stand": "Erste Fassung gebaut (Rechnungen, Angebote, Kunden, Senden mit PDF + XRechnung, Aus Foto), jetzt in 8 Sprachen mit Sprachauswahl. Übersetzungen werden gegengelesen, danach ein Prüflauf.",
+ "fortschritt": 76,
+ "stand": "Erste Testversion in 8 Sprachen mit Sprachauswahl: Prüflauf grün, zu TestFlight hochgeladen. Als Nächstes: Fotos/Unterschrift im Dokument, Logo im PDF, Zahlungserinnerung, XRechnung-Prüfung.",
  "stand_datum": "2026-12-14",
- "soll_ist": "Kernfunktionen K1–K9 gebaut; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung. Noch nie kompiliert.",
- "naechstes": "Prüflauf der ersten Testversion (ca. 15.12.), dann TestFlight (ca. 18.12.).",
- "niels_muss": "Nichts Dringendes. Drei Fragen auf dieser Seite (E-Rechnung-Werbung, Entwürfe, Preis); bis zur Antwort gilt die Empfehlung.",
+ "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
+ "naechstes": "Ihre Rückmeldung zur Testversion; parallel Fotos/Unterschrift, Logo im PDF, Erinnerung (ca. 18.12.).",
+ "niels_muss": "Testversion in TestFlight ansehen, wenn Sie mögen (Rückmeldung als Video oder Stichworte). Drei Fragen auf dieser Seite; bis dahin gilt die Empfehlung.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -43,8 +43,8 @@
   {
    "titel": "Bau erste Fassung mit 8 Sprachen",
    "soll": "alle Kernfunktionen, Sprachauswahl",
-   "ist": "gebaut, Gegenlesen läuft",
-   "status": "laeuft",
+   "ist": "fertig, gegengelesen",
+   "status": "erledigt",
    "datum": "2026-12-14",
    "schaetzung": false,
    "niels": ""
@@ -52,19 +52,19 @@
   {
    "titel": "Prüflauf bestanden",
    "soll": "Bau und Tests grün",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-16",
-   "schaetzung": true,
+   "ist": "grün",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Testversion auf Ihrem iPhone",
    "soll": "TestFlight",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-18",
-   "schaetzung": true,
+   "ist": "zu TestFlight hochgeladen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": "Ausprobieren und Rückmeldung"
   },
   {
@@ -350,11 +350,12 @@
    "nr": 21,
    "phase": "Bau",
    "titel": "Übersetzungen von zweitem Modell gegenlesen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Opus las gegen: 107 Korrekturen, Statuswörter geschlechtsneutral.",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
@@ -371,29 +372,31 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "Startet nach dem Gegenlesen.",
-   "link": "",
-   "stunden": 1
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bau und 33 Tests grün, erstmals kompiliert.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49290618910",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "2026-12-18",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hochgeladen; Apple verarbeitet sie, danach in TestFlight auf Ihrem iPhone.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49292610365",
+   "stunden": 1,
+   "stunden_ist": 0.3
   },
   {
    "nr": 25,
    "phase": "Test",
    "titel": "Ihre Rückmeldung einarbeiten",
-   "status": "offen",
-   "datum": "2026-12-22",
-   "ergebnis": "",
+   "status": "wartet",
+   "datum": "2026-12-18",
+   "ergebnis": "Wartet auf Ihre Rückmeldung (Video oder Stichworte).",
    "link": "",
    "stunden": 6
   },
@@ -460,6 +463,22 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Testversion 1.0.0 (1) auf TestFlight",
+   "art": "Testversion",
+   "version": "1.0.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49292610365",
+   "beschreibung": "8 Sprachen, Sprachauswahl unter Mehr → Sprache."
+  },
+  {
+   "titel": "Prüflauf (Bau + 33 Tests)",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49290618910",
+   "beschreibung": "Alles grün."
+  },
+  {
    "titel": "Entwurfsseite (Platz 1–4 je Bildschirm)",
    "art": "Entwürfe",
    "version": "1",
@@ -520,6 +539,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Prüflauf grün, Testversion zu TestFlight hochgeladen."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Sprachauswahl und Texte in 8 Sprachen; zweites Modell liest gegen."
   },
   {
@@ -555,6 +578,6 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-14T15:30:00Z",
+ "aktualisiert": "2026-12-14T13:30:00Z",
  "von": "1 App-Programmierung › Angebote & E-Rechnung (Konto 1)"
 }

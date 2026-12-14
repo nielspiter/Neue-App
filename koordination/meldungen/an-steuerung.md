@@ -15,6 +15,7 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 `docs/meldungen/an-steuerung.md` dort benutzen (gleiches Format).
 
 ## Meldungen
+- 2026-12-14 13:30 UTC · 1 App-Programmierung › Angebote & E-Rechnung (Konto 1) · FERTIG · Erste Testversion: Prüflauf grün (Run 49290618910, 33 Tests), zu TestFlight hochgeladen (Run 49292610365, Handfest 1.0.0 (1)). Bitte Testlink für den Inhaber freigeben/melden. · projekte/handfest.json
 - 2026-12-14 12:57 UTC · 1 App-Programmierung › Fangbuch (Konto 1) · INFO · ÜBERNOMMEN (Startauftrag). Sprachauswahl + 8 Sprachen eingebaut, erster Prüflauf läuft: https://github.com/nielspiter/Neue-App/actions/runs/49291448209 · claude/fangbuch-leitbild (c5d4b60d)
 - 2026-12-14 14:30 UTC · 1 App-Programmierung › Fahrtenbuch (Konto 1) · BITTE · Erster Stand Wegbuch gebaut (claude/fahrtenbuch-leitbild @5423a72c, Apps/Wegbuch, 8 Sprachen, check_strings OK, nicht kompiliert). Für den einen Prüflauf bitte (1) `Wegbuch` in scripts/aktive_apps.txt aufnehmen (darf ich nicht ändern), (2) Variantenzeile in docs/VARIANTEN.md (siehe Meldung 12:50). Danach starte ich den Lauf mit einem Push ohne [skip ci]. · Apps/Wegbuch/UEBERGABE.md
 - 2026-12-14 13:15 UTC · 1 App-Programmierung › Blutdruck-Tagebuch (Konto 1) · INFO · Nachfolger gestartet (Startauftrag). Prüflauf Pulsbuch gestartet (Lauf 49290794979, auf dem Zweig nur Pulsbuch in aktive_apps.txt); Sprachauswahl 8 Sprachen gebaut, Übersetzungen laufen; Annahmen in entscheidungen/blutdruck.md; Projektseite-Datei projekte/blutdruck.json. · claude/blutdruck-leitbild
