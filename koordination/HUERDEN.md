@@ -98,6 +98,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | sammelklagen | Fallkatalog: Daten aus dem Verbandsklageregister/vzbv übernehmen (Nutzungsrechte, Aktualität) | Recht/Daten | Nutzungsbedingungen prüfen; eigene Zusammenfassung mit Quelle | Chat | offen |
 | sammelklagen | App-Store-Seiten, Blogs, YouTube aus der Arbeitsumgebung gesperrt (Leitbild nur aus Suchauszügen) | Technik | Video-Chat/Gemini sucht Videos selbst; Bewertungen vor Entwurf nachprüfen | Chat | offen |
 | sammelklagen | Apple 5.1.1/1.1.6: keine irreführenden Geld-Versprechen | Apple | nur Spannen mit Quelle, keine „bis zu“-Lockbeträge | Chat | offen |
+| sammelklagen | Name „Mitklage“ Markenprüfung; US-Fassung: „not legal advice“, keine Einreichung für Dritte, Werberecht | Recht | prüfen lassen vor Veröffentlichung | Inhaber | offen |
 | fotobearbeitung | Apple 4.3: volle Kategorie Foto-/Video-Bearbeitung – Nische „Befund + Probestreifen, alles auf dem Gerät“ muss im Prüfer-Text klar werden | Apple-Regeln | Prüfer-Notiz und Bildschirmfotos auf die Nische ausrichten | Chat | offen |
 | fotobearbeitung | Abo-Produkte (3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal) in App Store Connect anlegen | Geld | Preise bestätigen, Produkte anlegen | Inhaber | offen |
 | fotobearbeitung | Schriften Hanken Grotesk + Sometype Mono in der App | Lizenz | OFL-Lizenztexte beilegen | Chat | offen |

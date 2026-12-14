@@ -6,3 +6,6 @@
 - 14.12.2026 17:15 Annahme: Foto von Beleg/Vertrag/Brief statt Bankverknüpfung; nur das Foto verlässt das Handy (Kernfunktion, Datenblatt). Fallkatalog als öffentliche Datei ohne Nutzerdaten.
 - 14.12.2026 17:15 Annahme: App reicht nie selbst ein (keine Rechtsdienstleistung), sondern führt kopierfertig zum amtlichen Formular. Fluggastrechte (EU 261) gehören zu „Startbahn“ (flugtracker), hier nur Verweis.
 - 14.12.2026 17:15 Annahme: Bezahlung ehrlich: Gratis 3 Prüfungen + Katalog; Plus 2,99 €/Monat, 19,99 €/Jahr, 7 Tage gratis; keine Provision, kein Wochenabo.
+- 14.12.2026 17:10 Konto 1: Leitbild Bedienung Catch, Umsatz Settlemate; Arbeitsname „Mitklage“; Fokus Verbandsklagen DE (Soll Entwurf 1).
+- 14.12.2026 20:30 Annahme (Konto 2): zweites Modul „Fahrgastrechte“ (VO 261/2004, VO 2021/782, VO 181/2011; Berechnung auf dem Gerät, Anschreiben schickt der Nutzer selbst), weil Verbandsklagen allein zu selten für tägliche Nutzung sind. Vorbild Selbsthilfe ohne Provision: Flugärger (VZ NRW).
+- 14.12.2026 20:30 Annahme (Konto 2): EU-Fassung zuerst, US-Katalog als zweiter Länder-Katalog (nur Link zum offiziellen Formular). Preis bleibt Vorschlag Konto 1 (2,99 €/Monat, 19,99 €/Jahr).
