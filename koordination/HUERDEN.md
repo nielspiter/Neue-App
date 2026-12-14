@@ -10,6 +10,9 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | blutdruck | Keine Diagnose, Leitlinien-Farben | Recht (Medizinprodukt) | Abgrenzung prüfen | Inhaber | offen |
 | paket | Sendungsnummern an Paketdienste/Schnittstellen | Daten verlassen das Handy | erlaubt (Inhaber 14.12.), Datenblatt; Schnittstellen-AGB prüfen | Chat | offen |
 | wiederwert | Verantwortlicher in der Datenschutzerklärung; eBay-Entwicklerkonto | Recht/Konto | Angaben des Inhabers | Inhaber | offen |
+| wiederwert | Name „Wiederwert“ und Logo: Markenprüfung DE/AT/CH | Recht | Markenrecherche vor Store-Eintrag (Frage wiederwert-name) | Inhaber | offen |
+| wiederwert | Formular-Ausfüllen im Fenster der Börse (willhaben, Kleinanzeigen; nur TestFlight) und Übergabe an Börsen-Apps: Nutzungsbedingungen der Börsen | Recht/AGB | AGB je Börse prüfen, bis dahin nur TestFlight; abgeschickt wird immer vom Nutzer | Inhaber/Chat | offen |
+| wiederwert | Schriften Bricolage Grotesque, DM Mono | Lizenz | SIL Open Font License, Lizenztexte in Resources/Fonts | Chat | erledigt 14.12. |
 | kartenwert | Kartensprache an die KI | Daten verlassen das Handy | Frage auf der Projektseite | Inhaber | offen |
 | alle Apps | App-Store-Einträge (App Store Connect) | Apple | je App anlegen | Inhaber | offen |
 | vpn | Anbieter-Server (nur Option; Heimtunnel nutzt den eigenen Router des Nutzers) | Geld/Vertrag | nur falls später gewünscht Anbieter wählen | Inhaber | offen (nicht nötig für Fassung 1) |

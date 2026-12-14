@@ -336,6 +336,26 @@
    "ergebnis": "",
    "link": "",
    "stunden": 10
+  },
+  {
+   "nr": 18,
+   "phase": "Hürden",
+   "titel": "Hürde: Markenprüfung Name und Logo (Recht, Inhaber)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Eingetragen in koordination/HUERDEN.md; Bau läuft weiter.",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 19,
+   "phase": "Hürden",
+   "titel": "Hürde: AGB der Börsen für Fenster-Ausfüllen und Übergabe prüfen (Recht)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Eingetragen in koordination/HUERDEN.md; Bau läuft weiter.",
+   "link": "",
+   "stunden": 1
   }
  ],
  "ergebnisse": [
