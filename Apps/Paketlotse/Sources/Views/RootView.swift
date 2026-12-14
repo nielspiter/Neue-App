@@ -27,7 +27,6 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .top, spacing: 0) { StampEdge() }
             .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 70) }
 
             bar
@@ -71,7 +70,7 @@ struct RootView: View {
         .padding(.top, 8)
         .frame(maxWidth: .infinity)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+        .overlay(alignment: .top) { Rectangle().fill(Palette.frame).frame(height: 1) }
     }
 
     private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String, _ filled: String, badge: Int) -> some View {

@@ -1,4 +1,4 @@
-/* Paketlotse – Polski */
+/* Pakuno – Polski */
 "tab.shipments" = "Przesyłki";
 "tab.pickup" = "Odbiór";
 "tab.returns" = "Zwroty";
@@ -131,7 +131,7 @@
 "sheet.never.2" = "Bez reklam, bez przekazywania firmom reklamowym.";
 "sheet.never.3" = "Bez dostępu do twojej skrzynki pocztowej.";
 
-"paywall.headline" = "Paketlotse Plus";
+"paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "Dla tych, którzy dużo zamawiają i odsyłają.";
 "paywall.b.unlimited" = "Otwarte przesyłki";
 "paywall.b.returns" = "Otwarte zwroty";
@@ -140,7 +140,7 @@
 "paywall.free" = "Bez Plus do %d otwartych przesyłek pozostaje za darmo, ze wszystkimi podstawowymi funkcjami.";
 
 "q.welcome.title" = "Wszystkie paczki w jednym miejscu";
-"q.welcome.sub" = "Paketlotse pokazuje, co przyjdzie dziś, co musisz odebrać i gdzie nadal czekają pieniądze za zwrot.";
+"q.welcome.sub" = "Pakuno pokazuje, co przyjdzie dziś, co musisz odebrać i gdzie nadal czekają pieniądze za zwrot.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS i inni: przewoźnik jest rozpoznawany";
 "q.welcome.b2" = "Kod odbioru dużymi literami do okazania";
 "q.welcome.b3" = "Bez konta, bez reklam";

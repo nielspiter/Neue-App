@@ -1,4 +1,4 @@
-/* Paketlotse – Deutsch */
+/* Pakuno – Deutsch */
 "tab.shipments" = "Sendungen";
 "tab.pickup" = "Abholen";
 "tab.returns" = "Retouren";
@@ -131,7 +131,7 @@
 "sheet.never.2" = "Keine Werbung, keine Weitergabe an Werbefirmen.";
 "sheet.never.3" = "Kein Zugriff auf dein Postfach.";
 
-"paywall.headline" = "Paketlotse Plus";
+"paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "Für alle, die viel bestellen und zurückschicken.";
 "paywall.b.unlimited" = "Offene Sendungen";
 "paywall.b.returns" = "Offene Rücksendungen";
@@ -140,7 +140,7 @@
 "paywall.free" = "Ohne Plus bleiben bis zu %d offene Sendungen gratis, mit allen Grundfunktionen.";
 
 "q.welcome.title" = "Alle Pakete an einem Ort";
-"q.welcome.sub" = "Paketlotse zeigt, was heute kommt, was du abholen musst und wo noch Geld aus einer Rücksendung aussteht.";
+"q.welcome.sub" = "Pakuno zeigt, was heute kommt, was du abholen musst und wo noch Geld aus einer Rücksendung aussteht.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS und mehr: der Dienst wird erkannt";
 "q.welcome.b2" = "Abholcode groß zum Vorzeigen";
 "q.welcome.b3" = "Kein Konto, keine Werbung";

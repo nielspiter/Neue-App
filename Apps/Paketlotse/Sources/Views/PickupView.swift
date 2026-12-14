@@ -63,7 +63,7 @@ struct PickupCard: View {
                     Image(systemName: "square.and.pencil").font(.body.weight(.semibold))
                         .foregroundStyle(Palette.ink)
                         .frame(width: 52, height: 50)
-                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, lineWidth: Palette.rule))
+                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.frame, lineWidth: 1))
                 }
                 .accessibilityLabel(T("pickup.edit"))
             }

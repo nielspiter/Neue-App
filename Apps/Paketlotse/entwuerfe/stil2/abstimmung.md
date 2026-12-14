@@ -12,7 +12,7 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
 ## Übernommen (Bau-Liste, Stand Runde 1)
 1. [gebaut 14.12. 21:35] Start: direkt unter dem Satz die heutigen Sendungen konkret (Name, Dienst, Stand); Wochenband darunter, bei großer Schrift Liste; abholbereite Pakete
    nicht als „kommt“ zählen; Stationen-Striche in Zeilen raus, stattdessen klarer Stand; Beispieldaten widerspruchsfrei.
-2. Hinzufügen: neben „Erkannt: DHL“ immer „Ändern“; Einfügen/Manuell ohne Kamera-Erlaubnis sofort; Abbrechen sichtbar; Nummer ohne ungünstigen Umbruch.
+2. [geprüft 14.12. 21:55: „Ändern“, Einfügen ohne Kamera, Abbrechen waren schon da; Stempel „Erkannt“ und Wertziffern-Schrift ergänzt] Hinzufügen: neben „Erkannt: DHL“ immer „Ändern“; Einfügen/Manuell ohne Kamera-Erlaubnis sofort; Abbrechen sichtbar; Nummer ohne ungünstigen Umbruch.
 3. Detail: „Laut DHL · zuletzt abgerufen …“ bzw. „von Ihnen eingetragen“; Uhrzeit-Zusage nur mit Datenquelle („Heute erwartet“/„Termin unbekannt“);
    „Als erhalten markieren“ als Nebenaktion; „Sendungsverlauf“ statt „Fahrplan“; Stationen nur, wenn passend; Ausnahmen (Zustellversuch, Verzögerung).
 4. [gebaut 14.12. 20:25, Konto 1] Abholen: konkretes Datum „bis Fr., 18.12.“ neben den Tagen; Antippen → Vollbild-Code mit Helligkeit; Codeart (PIN/Barcode/App des Dienstes) unterscheiden;

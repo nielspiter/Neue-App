@@ -1,4 +1,4 @@
-/* Paketlotse – Italiano */
+/* Pakuno – Italiano */
 "tab.shipments" = "Spedizioni";
 "tab.pickup" = "Ritiro";
 "tab.returns" = "Resi";
@@ -131,7 +131,7 @@
 "sheet.never.2" = "Nessuna pubblicità, nessuna condivisione con aziende pubblicitarie.";
 "sheet.never.3" = "Nessun accesso alla tua casella di posta.";
 
-"paywall.headline" = "Paketlotse Plus";
+"paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "Per chi ordina e restituisce molto.";
 "paywall.b.unlimited" = "Spedizioni aperte";
 "paywall.b.returns" = "Resi aperti";
@@ -140,7 +140,7 @@
 "paywall.free" = "Senza Plus restano gratis fino a %d spedizioni aperte, con tutte le funzioni di base.";
 
 "q.welcome.title" = "Tutti i pacchi in un unico posto";
-"q.welcome.sub" = "Paketlotse ti mostra cosa arriva oggi, cosa devi ritirare e dove mancano ancora i soldi di un reso.";
+"q.welcome.sub" = "Pakuno ti mostra cosa arriva oggi, cosa devi ritirare e dove mancano ancora i soldi di un reso.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS e altri: il corriere viene riconosciuto";
 "q.welcome.b2" = "Codice di ritiro in grande da mostrare";
 "q.welcome.b3" = "Nessun account, nessuna pubblicità";

@@ -1,4 +1,4 @@
-/* Paketlotse – English */
+/* Pakuno – English */
 "tab.shipments" = "Shipments";
 "tab.pickup" = "Pick up";
 "tab.returns" = "Returns";
@@ -131,7 +131,7 @@
 "sheet.never.2" = "No ads, no sharing with advertising companies.";
 "sheet.never.3" = "No access to your mailbox.";
 
-"paywall.headline" = "Paketlotse Plus";
+"paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "For everyone who orders and returns a lot.";
 "paywall.b.unlimited" = "Open shipments";
 "paywall.b.returns" = "Open returns";
@@ -140,7 +140,7 @@
 "paywall.free" = "Without Plus, up to %d open shipments stay free, with all basic features.";
 
 "q.welcome.title" = "All parcels in one place";
-"q.welcome.sub" = "Paketlotse shows what arrives today, what you have to pick up and where money from a return is still outstanding.";
+"q.welcome.sub" = "Pakuno shows what arrives today, what you have to pick up and where money from a return is still outstanding.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS and more: the carrier is recognized";
 "q.welcome.b2" = "Pickup code in large type to show";
 "q.welcome.b3" = "No account, no ads";

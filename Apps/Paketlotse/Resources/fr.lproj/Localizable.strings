@@ -1,4 +1,4 @@
-/* Paketlotse – Français */
+/* Pakuno – Français */
 "tab.shipments" = "Colis";
 "tab.pickup" = "À retirer";
 "tab.returns" = "Retours";
@@ -131,7 +131,7 @@
 "sheet.never.2" = "Pas de pub, pas de transmission à des sociétés publicitaires.";
 "sheet.never.3" = "Aucun accès à ta messagerie.";
 
-"paywall.headline" = "Paketlotse Plus";
+"paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "Pour tous ceux qui commandent et renvoient beaucoup.";
 "paywall.b.unlimited" = "Colis en cours";
 "paywall.b.returns" = "Retours en cours";
@@ -140,7 +140,7 @@
 "paywall.free" = "Sans Plus, jusqu’à %d colis en cours restent gratuits, avec toutes les fonctions de base.";
 
 "q.welcome.title" = "Tous tes colis au même endroit";
-"q.welcome.sub" = "Paketlotse te montre ce qui arrive aujourd’hui, ce que tu dois retirer et où il reste de l’argent à recevoir d’un retour.";
+"q.welcome.sub" = "Pakuno te montre ce qui arrive aujourd’hui, ce que tu dois retirer et où il reste de l’argent à recevoir d’un retour.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS et plus : le transporteur est reconnu";
 "q.welcome.b2" = "Code de retrait en grand, à présenter";
 "q.welcome.b3" = "Pas de compte, pas de pub";
