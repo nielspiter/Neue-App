@@ -23,10 +23,14 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - Annahmen (Alles auf Auto): Bau mit Platz 1; keine KI für Video-Links; Teilen-Erweiterung erst Fassung 2.
 - Aufgabe beim Inhaber: App-Eintrag bei Apple (`koordination/projektseite/fragen/rezepte-appstore-eintrag.json`), sonst kein TestFlight.
 
-## Nächster Schritt
-1. Übersetzungen FR, ES, IT, PT, NL, PL (laufen), dann `scripts/aktive_apps.txt` auf diesem Zweig = nur `Rezeptheft`, EIN Prüflauf ohne `[skip ci]`.
-2. Rote Stellen beheben (höchstens ein Reparaturlauf), dann TestFlight (`testflight.yml`, App `Rezeptheft`), sobald der App-Eintrag besteht.
-3. Variantenzeile in `docs/VARIANTEN.md` trägt die Steuerung ein (gemeldet).
+## Nächster Schritt (Stand 14.12. 15:35 UTC, für Konto 2 übernahmefertig)
+1. Prüflauf 49300067646 (Commit 672a5a0b8): Bau-Job nie gestartet, nach 45 Min Mac-Wartezeit abgebrochen (kein Code-Fehler).
+   Sobald die Mac-Warteschlange kurz ist (≤ 3 wartende Läufe): `gh api -X POST repos/nielspiter/Neue-App/actions/runs/49300067646/rerun-failed-jobs`.
+   Rote Stellen beheben (höchstens ein Reparaturlauf), dann TestFlight (`testflight.yml`, App `Rezeptheft`), sobald der App-Eintrag besteht.
+2. Neu (Aufträge 18:15/18:35): Astra-Abstimmung der Entwürfe (≥ 2 Astra-Varianten je Bildschirm, Blindprüfung „KI-Standard oder Agentur?“),
+   Platz 1 danach ohne Rückfrage einbauen. Bisher gebaut: Platz 1 „Heft“ A1.
+3. Kleinigkeiten: Polnisch-Genitiv bei „Habe ich immer“, Einheiten in der Mehrzahl („2 Tasse“).
+4. `scripts/aktive_apps.txt` auf diesem Zweig nennt nur `Rezeptheft` – vor dem Einmischen in den Sammelzweig zurücksetzen.
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
