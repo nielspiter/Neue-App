@@ -1,0 +1,254 @@
+[
+ {
+  "bildschirm": 1,
+  "titel": "Depot (Start)",
+  "varianten": [
+   {
+    "datei": "html/s1-v1.html",
+    "name": "So macht es der Marktführer (getquin)",
+    "text": "Großer Depotwert, Linienchart mit Zeitraum-Chips, Positionsliste mit Logo-Kreisen.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s1-v2.html",
+    "name": "Ruhige Übersicht",
+    "text": "Statt Kurve und Zeitraum-Chips: Stand-Datum vorne, eine große leichte Zahl, Freibetrag-Zählwerk und laufende Kosten in einer Karte, Positionen ohne Grün/Rot.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s1-v3.html",
+    "name": "Zählwerk zuerst",
+    "text": "Der Freibetrag als großes leichtes Zählwerk ist das Hauptelement, der Depotwert steht erst darunter als Buchungszeile.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s1-v4.html",
+    "name": "Waage statt Kurve",
+    "text": "Statt Linienchart ein einziger Waagen-Balken für das Gewicht der Positionen, Freibetrag und Kosten als zwei schlichte Zahlen.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s1-v5.html",
+    "name": "In einem Satz",
+    "text": "Das Depot als ausgeschriebener Satz, Positionen als Kontoauszug mit Summenlinie, Erfassen als schwebende Pille.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 2,
+  "titel": "Erfassen (Abrechnung prüfen)",
+  "varianten": [
+   {
+    "datei": "html/s2-v1.html",
+    "name": "So macht es der Marktführer (getquin)",
+    "text": "Leeres Formular „Transaktion hinzufügen“ mit Kauf/Verkauf, Datum, Stück, Preis, Gebühren.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s2-v2.html",
+    "name": "Gelesene Zeilen",
+    "text": "Statt leerem Formular die aus dem Foto gelesenen Zeilen mit Haken, eine Zeile „bitte prüfen“, Rechenprobe und „1 von 3“.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s2-v3.html",
+    "name": "Markiertes Foto",
+    "text": "Das fotografierte Dokument mit nummerierten Markierungen, darunter dieselben Nummern als Liste.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s2-v4.html",
+    "name": "Eine Zeile zur Zeit",
+    "text": "Nur die unsichere Zeile groß mit Ja/Ändern und dem gelesenen Wortlaut, Fortschritt als neun feine Striche.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s2-v5.html",
+    "name": "Stapel und Felder",
+    "text": "Mehrere Dokumente als Reiter oben, vorausgefüllte Felder statt leerer, Buchungsart inklusive Kapitalmaßnahme.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 3,
+  "titel": "Menüleiste (auf „Wissen“)",
+  "varianten": [
+   {
+    "datei": "html/s3-v1.html",
+    "name": "So macht es der Marktführer (getquin)",
+    "text": "Vier Symbol-Reiter unten (Home, Analyse, Entdecken, Profil) auf einer Entdecken-Seite mit Suche und Beiträgen.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s3-v2.html",
+    "name": "Leiste mit Pille",
+    "text": "Fünf ausgeschriebene Reiter statt vier Symbolen, der aktive mit zarter Farbpille; die Seite erklärt Wörter aus den eigenen Unterlagen statt Beiträge.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s3-v3.html",
+    "name": "Schwebende Leiste",
+    "text": "Die Menüleiste schwebt als runde Insel über dem Inhalt, aktiver Reiter mit Punkt darunter.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s3-v4.html",
+    "name": "Erfassen in der Mitte",
+    "text": "Erfassen als runder Kamera-Knopf in der Mitte, die übrigen vier Reiter links und rechts.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s3-v5.html",
+    "name": "Reiter oben",
+    "text": "Die fünf Reiter stehen oben als Umschalter, unten bleibt nur der Hinweis „keine Anlageberatung“.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 4,
+  "titel": "Position (Vanguard FTSE All-World)",
+  "varianten": [
+   {
+    "datei": "html/s4-v1.html",
+    "name": "So macht es der Marktführer (getquin)",
+    "text": "Kurs groß, Tageschart mit Chips, Reiter, Kennzahlen-Raster, Knopf „Transaktion hinzufügen“.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s4-v2.html",
+    "name": "Erklärt und belegt",
+    "text": "Statt Kurs und Tageschart: „Was ist das?“, Bezahlt gegen Heute als zwei Waagen-Balken, Kosten und Ausschüttungen in Euro.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s4-v3.html",
+    "name": "Was bisher geschah",
+    "text": "Die Position als senkrechte Zeitleiste aus Käufen und Ausschüttungen, die erwartete gestrichelt.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s4-v4.html",
+    "name": "Steckbrief",
+    "text": "Zwei ruhige Karten „Bestand“ und „Kosten und Erträge“ mit Feldern statt Kennzahlen-Raster.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s4-v5.html",
+    "name": "Vier Fragen",
+    "text": "Vier Alltagsfragen mit Antworten in großer leichter Schrift, Inhalt des Fonds als Waagen-Balken.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 5,
+  "titel": "Auswertung (Streuung & Kosten)",
+  "varianten": [
+   {
+    "datei": "html/s5-v1.html",
+    "name": "So macht es der Marktführer (getquin)",
+    "text": "Donut-Diagramme für Sektoren und Länder mit Umschalter und Legende.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s5-v2.html",
+    "name": "Waagen und Beleg",
+    "text": "Statt Donuts drei gestapelte Waagen-Balken, eine Feststellung ohne Rat und der Kosten-Beleg mit Abriss.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s5-v3.html",
+    "name": "Kosten zuerst",
+    "text": "Laufende Kosten als große Zahl und Beleg, die Streuung nur als drei Zeilen mit dem größten Gewicht.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s5-v4.html",
+    "name": "Von je 100 Euro",
+    "text": "100 Punkte zeigen, wo je 100 € liegen, Kosten als „0,14 € je 100 €“.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s5-v5.html",
+    "name": "Ein Thema, feine Balken",
+    "text": "Umschalter Länder/Branchen/Anbieter/Kosten, je Zeile ein feiner Balken, Klumpen als Feststellung.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 6,
+  "titel": "Ausschüttungen",
+  "varianten": [
+   {
+    "datei": "html/s6-v1.html",
+    "name": "So macht es der Marktführer (getquin)",
+    "text": "Senkrechte Monatsbalken, Jahres-Chips, Liste erhaltener Dividenden mit Logo-Kreisen.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s6-v2.html",
+    "name": "Zwölf Zeilen",
+    "text": "Statt 12 senkrechter Balken zwölf waagrechte Monatszeilen, Dezember gestrichelt als Annahme, Steuer einbehalten daneben.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s6-v3.html",
+    "name": "Gutschriften-Auszug",
+    "text": "Gutschriften als Kontoauszug mit Datum und Summenlinie, erwartete Zahlung gestrichelt oben.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s6-v4.html",
+    "name": "In Worten",
+    "text": "Kennzahlen als Satz (12 Monate, im Schnitt, auf den Einstand), nur Monate mit Zahlung und wer gezahlt hat.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s6-v5.html",
+    "name": "Monat aufgeklappt",
+    "text": "Monatszeilen, der Mai ist aufgeklappt und zeigt, wer wann gezahlt hat.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 7,
+  "titel": "Ich (Profil)",
+  "varianten": [
+   {
+    "datei": "html/s7-v1.html",
+    "name": "So macht es der Marktführer (getquin)",
+    "text": "Profilbild, Name und Follower, Premium-Banner, gruppierte Einstellungslisten.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s7-v2.html",
+    "name": "Auf diesem iPhone",
+    "text": "Kein Profilbild und kein Follower: zuerst „Nur auf diesem iPhone“, Steuerland als Umschalter, App-Sperre, Löschen getrennt.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s7-v3.html",
+    "name": "Drei Fragen",
+    "text": "Die wichtigsten Einstellungen als Fragen mit großen Antwort-Knöpfen, der Rest darunter als Liste.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s7-v4.html",
+    "name": "Was die App weiß",
+    "text": "Zuerst drei Zahlen zu den gespeicherten Daten mit Export und Löschen, dann die Einstellungen.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s7-v5.html",
+    "name": "Mit Erklärsatz",
+    "text": "Jede Einstellung mit einem Satz, wofür sie da ist, Löschen ganz unten in Rot.",
+    "marke": ""
+   }
+  ]
+ }
+]

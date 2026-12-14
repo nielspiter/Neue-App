@@ -1,0 +1,94 @@
+[
+ {
+  "name": "Weißraum",
+  "marke": "empfehlung",
+  "inspiration": "Cal AI und moderne Gesundheits-Apps: reines Weiß, eine große leichte Zahl je Bildschirm, kühlgraue Flächen, ein einziger Farbakzent",
+  "text": "Leicht wie Cal AI, aber eigen: reines Weiß, kühlgraue Karten ohne Rahmen-Schwere, Manrope mit großen Zahlen in Strichstärke 300, ein tiefes Tannengrün als einziger Akzent (nicht für Gewinne), Violett nur für „bitte prüfen“, 20-px-Rundung. Empfohlen, weil am ruhigsten und am klarsten lesbar und am weitesten weg von getquin (dunkel, Blau-Lila, Charts). Kontrast Text 18,8:1, Nebentext 7,3:1, Akzent 7,0:1.",
+  "vars": {
+   "--bg": "#FFFFFF",
+   "--fg": "#0F1217",
+   "--mute": "#4A5261",
+   "--ac": "#0A6553",
+   "--ac2": "#6236B0",
+   "--card": "#F5F6F8",
+   "--line": "#E2E5EA",
+   "--radius": "20px",
+   "--font": "'Manrope', sans-serif",
+   "--font-head": "'Manrope', sans-serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--pos": "#0E6B3A",
+   "--neg": "#A3262A"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap"
+ },
+ {
+  "name": "Gletscher",
+  "marke": "",
+  "inspiration": "Skandinavische Bank-Apps und Wetter-Apps an klaren Wintertagen: kühles Hellgrau als Grund, weiße schwebende Karten, ein Beerenton als Akzent",
+  "text": "Weiße Karten schweben mit zartem Schatten auf kühlem Hellgrau; Outfit für leichte Zahlen und Titel, Plus Jakarta Sans für Text, Beere als Akzent, Stahlblau nur für Hinweise, 16-px-Rundung. Wirkt etwas wärmer und persönlicher, bleibt aber sachlich. Kontrast Text 16,7:1, Nebentext 7,2:1, Akzent 7,6:1.",
+  "vars": {
+   "--bg": "#F1F4F7",
+   "--fg": "#0D1420",
+   "--mute": "#465264",
+   "--ac": "#941B49",
+   "--ac2": "#1F5C86",
+   "--card": "#FFFFFF",
+   "--line": "#DCE2E9",
+   "--radius": "16px",
+   "--font": "'Plus Jakarta Sans', sans-serif",
+   "--font-head": "'Outfit', sans-serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--pos": "#13693F",
+   "--neg": "#A1232E"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap"
+ },
+ {
+  "name": "Lagune",
+  "marke": "",
+  "inspiration": "Klares Wasser und Fitness-Tracker: weißer Grund, Karten ganz zart wassergrün getönt, sehr runde Formen, Sora als ruhige Zahlenschrift",
+  "text": "Weißer Grund mit kaum sichtbar wassergrün getönten Flächen, sehr runde 26-px-Formen, Sora für Zahlen in Strichstärke 300, Figtree für Text, Petrol-Türkis als Akzent, Magenta nur für Hinweise. Am weichsten und freundlichsten. Kontrast Text 17,8:1, Nebentext 7,2:1, Akzent 7,6:1.",
+  "vars": {
+   "--bg": "#FFFFFF",
+   "--fg": "#0C1A1E",
+   "--mute": "#43555A",
+   "--ac": "#005C6F",
+   "--ac2": "#9C2C63",
+   "--card": "#F1F7F8",
+   "--line": "#DAE6E8",
+   "--radius": "26px",
+   "--font": "'Figtree', sans-serif",
+   "--font-head": "'Sora', sans-serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--pos": "#0F6A43",
+   "--neg": "#A0282D"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@300;400;500;600&display=swap"
+ },
+ {
+  "name": "Grafit",
+  "marke": "",
+  "inspiration": "Schlichte Uhren- und Kamera-Apps: fast nur Schwarz auf Hellgrau, schwarze Pillen-Knöpfe, Farbe nur als feiner blauer Hinweis",
+  "text": "Fast einfarbig: Schwarz auf hellem Grau, schwarze Pillen-Knöpfe, Geologica für Zahlen, Instrument Sans für Text, 14-px-Rundung, Kobaltblau nur für „bitte prüfen“. Am strengsten und technischsten; Akzent ohne Farbe. Kontrast Text 17,2:1, Nebentext 7,6:1, Akzent 16,3:1.",
+  "vars": {
+   "--bg": "#F5F6F7",
+   "--fg": "#111317",
+   "--mute": "#4B4F57",
+   "--ac": "#17191E",
+   "--ac2": "#2A55B8",
+   "--card": "#FFFFFF",
+   "--line": "#E1E3E7",
+   "--radius": "14px",
+   "--font": "'Instrument Sans', sans-serif",
+   "--font-head": "'Geologica', sans-serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--pos": "#14683E",
+   "--neg": "#A3252B"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geologica:wght@300;400;500;600&display=swap"
+ }
+]
