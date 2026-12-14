@@ -83,7 +83,7 @@
 "record.start" = "Démarrer";
 "record.stop" = "Terminer";
 "record.cancel" = "Abandonner";
-"record.hint" = "Sans localisation : à la fin, le trajet arrive à trier. Détection automatique à venir.";
+"record.hint" = "Sans localisation : à la fin, le trajet arrive dans « À trier ». Détection automatique à venir.";
 "report.trips" = "%ld trajets";
 "report.openWarning" = "%ld trajets ne sont pas classés et manquent dans les totaux.";
 "report.pdf.title" = "Carnet en PDF";
@@ -93,7 +93,7 @@
 "report.share.pdf" = "Partager le PDF";
 "report.make.csv" = "Créer un tableau (CSV)";
 "report.share.csv" = "Partager le tableau";
-"report.disclaimer" = "Wegbuch vous aide à tenir un carnet de bord. L'administration fiscale décide s'il répond à ses exigences ; en cas de doute, demandez à votre conseiller.";
+"report.disclaimer" = "Wegbuch vous aide à tenir un carnet de bord. L'administration fiscale décide s'il répond à ses exigences ; en cas de doute, demandez à votre conseiller fiscal.";
 "report.title" = "Carnet de bord %@";
 "report.subtitle" = "Créé avec Wegbuch sur cet iPhone";
 "report.footer" = "Wegbuch %@ · somme %@";
@@ -161,7 +161,7 @@
 "q.finish" = "Continuer";
 "q.welcome.title" = "Votre carnet de bord, sur l'iPhone";
 "q.welcome.sub" = "Chaque trajet classé d'un geste avant la fin des 7 jours.";
-"q.welcome.b1" = "Les trajets arrivent à trier, délai visible";
+"q.welcome.b1" = "Les trajets arrivent dans « À trier », délai visible";
 "q.welcome.b2" = "Les modifications restent visibles, avec somme de contrôle";
 "q.welcome.b3" = "Tout reste sur l'iPhone, sans compte";
 "q.role.title" = "Pourquoi tenez-vous un carnet ?";
@@ -177,4 +177,4 @@
 "demo.home" = "Domicile";
 "demo.office" = "Bureau";
 "demo.shop" = "Supermarché";
-"demo.reason2" = "Bilan annuel";
+"demo.reason2" = "Point sur le bilan annuel";

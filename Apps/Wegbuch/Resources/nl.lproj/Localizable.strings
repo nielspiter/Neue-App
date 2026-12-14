@@ -42,13 +42,13 @@
 "inbox.swipeHint" = "Veeg naar rechts: zakelijk · naar links: privé of woon-werk · tik: alle gegevens";
 "inbox.empty.title" = "Alles ingedeeld";
 "inbox.empty.message" = "Nieuwe ritten verschijnen hier. Deel elke rit binnen 7 dagen in.";
-"trip.odo" = "Teller %@ → %@";
+"trip.odo" = "Km-stand %@ → %@";
 "trip.noRoute" = "Route ontbreekt";
 "trip.deleted" = "verwijderd";
 "trip.late" = "na termijn ingedeeld";
 "trip.incomplete" = "onvolledig";
 "trip.missing" = "Ontbreekt: %@";
-"gap.text" = "Gat: teller %@ → %@ (%@ km). Voeg de rit toe of noteer hem als privé.";
+"gap.text" = "Gat: km-stand %@ → %@ (%@ km). Voeg de rit toe of noteer hem als privé.";
 "trips.vehicle" = "Voertuig";
 "trips.empty.title" = "Nog geen ritten";
 "trips.empty.message" = "Tik op ＋ om je eerste rit toe te voegen.";
@@ -87,7 +87,7 @@
 "report.trips" = "%ld ritten";
 "report.openWarning" = "%ld ritten zijn nog niet ingedeeld en ontbreken in de totalen.";
 "report.pdf.title" = "Logboek als pdf";
-"report.pdf.detail" = "%@ · alle ritten met tellerstanden, gaten, wijzigingen en controlesom";
+"report.pdf.detail" = "%@ · alle ritten met kilometerstanden, gaten, wijzigingen en controlesom";
 "report.chain.ok" = "Logboek ongewijzigd · controlesom %@";
 "report.make.pdf" = "Pdf maken";
 "report.share.pdf" = "Pdf delen";
@@ -103,8 +103,8 @@
 "report.gaps" = "Gaten in de kilometerreeks";
 "report.col.date" = "Datum";
 "report.col.route" = "Route";
-"report.col.odoStart" = "Teller begin";
-"report.col.odoEnd" = "Teller einde";
+"report.col.odoStart" = "Km-stand begin";
+"report.col.odoEnd" = "Km-stand einde";
 "report.col.km" = "km";
 "report.col.purpose" = "Doel, partner";
 "report.deleted" = "verwijderd";
@@ -142,7 +142,7 @@
 "setup.title" = "Je voertuig";
 "setup.intro" = "Het logboek heeft het voertuig, het kenteken en de kilometerstand van vandaag nodig.";
 "setup.vehicle" = "Voertuig";
-"setup.odo" = "Teller vandaag";
+"setup.odo" = "Kilometerstand vandaag";
 "setup.go" = "Aan de slag";
 "reminder.title" = "Rit indelen";
 "reminder.trip" = "Rit van %@: termijn loopt bijna af.";
@@ -166,10 +166,10 @@
 "q.welcome.b3" = "Alles blijft op de iPhone, geen account";
 "q.role.title" = "Waarvoor heb je de registratie nodig?";
 "q.role.self" = "Zelfstandige, bedrijfsauto";
-"q.role.employee" = "Werknemer, leaseauto";
+"q.role.employee" = "Werknemer, auto van de zaak";
 "q.role.other" = "Kilometervergoeding";
 "q.hours.title" = "Wanneer werk je meestal?";
-"q.hours.sub" = "Ritten in die tijd worden als zakelijk voorgesteld.";
+"q.hours.sub" = "Ritten binnen deze tijden worden als zakelijk voorgesteld.";
 "q.hours.office" = "Ma–vr, 8–17 uur";
 "q.hours.long" = "Ma–za, 6–20 uur";
 "q.hours.none" = "Onregelmatig";

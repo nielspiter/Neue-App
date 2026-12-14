@@ -78,7 +78,7 @@
 "odo.value" = "Quilometragem";
 "odo.known" = "Último conhecido: %@ km";
 "odo.inconsistent" = "Inferior à última leitura. Verifique.";
-"odo.photoLater" = "A leitura por foto chega mais tarde; confirma sempre o número.";
+"odo.photoLater" = "A leitura por foto chega mais tarde; confirme sempre o número.";
 "record.since" = "Em curso desde";
 "record.start" = "Iniciar";
 "record.stop" = "Terminar";
@@ -93,7 +93,7 @@
 "report.share.pdf" = "Partilhar PDF";
 "report.make.csv" = "Criar tabela (CSV)";
 "report.share.csv" = "Partilhar tabela";
-"report.disclaimer" = "O Wegbuch ajuda a manter um livro de viagens. Se cumpre os requisitos, decide a autoridade fiscal; em caso de dúvida, consulte o seu contabilista.";
+"report.disclaimer" = "O Wegbuch ajuda a manter um livro de viagens. Se cumpre os requisitos, decide a Autoridade Tributária; em caso de dúvida, consulte o seu contabilista.";
 "report.title" = "Livro de viagens %@";
 "report.subtitle" = "Criado com Wegbuch neste iPhone";
 "report.footer" = "Wegbuch %@ · soma %@";
@@ -134,7 +134,7 @@
 "places.address" = "Morada";
 "places.purpose" = "Finalidade sugerida";
 "places.purpose.none" = "nenhuma";
-"places.hint" = "Se uma viagem vier para aqui, o Wegbuch sugere esta finalidade. Confirma sempre.";
+"places.hint" = "Quando uma viagem tem este destino, o Wegbuch sugere esta finalidade. Confirme sempre.";
 "hours.enabled" = "Usar horário";
 "hours.from" = "A partir das %ld h";
 "hours.to" = "Até às %ld h";
@@ -155,7 +155,7 @@
 "paywall.b.trips" = "Novas viagens por mês";
 "paywall.b.inbox" = "Entrada com prazo e deslizar";
 "paywall.b.chain" = "Alterações visíveis com soma de controlo";
-"paywall.b.report" = "PDF e tabela, mesmo sem assinatura";
+"paywall.b.report" = "PDF e tabela, mesmo sem subscrição";
 "paywall.b.vehicles" = "Veículos";
 "paywall.free" = "Sempre grátis: 15 novas viagens por mês, ver e exportar todas as viagens guardadas.";
 "q.finish" = "Continuar";
@@ -165,7 +165,7 @@
 "q.welcome.b2" = "As alterações ficam visíveis, com soma de controlo";
 "q.welcome.b3" = "Tudo fica no iPhone, sem conta";
 "q.role.title" = "Para que precisa do livro?";
-"q.role.self" = "Independente, carro da empresa";
+"q.role.self" = "Trabalhador independente, carro da empresa";
 "q.role.employee" = "Trabalhador, carro da empresa";
 "q.role.other" = "Reembolso de quilómetros";
 "q.hours.title" = "Quando trabalha normalmente?";

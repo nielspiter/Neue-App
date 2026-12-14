@@ -6,7 +6,7 @@
 "tab.more" = "More";
 "plus.title" = "New";
 "plus.manual" = "Add trip manually";
-"plus.manual.sub" = "also afterwards, with saved places";
+"plus.manual.sub" = "also after the fact, with saved places";
 "plus.odometer" = "Odometer reading";
 "plus.odometer.sub" = "enter the reading from the dashboard";
 "plus.record" = "Start trip";
@@ -57,10 +57,10 @@
 "detail.history" = "Changes";
 "detail.history.none" = "No changes since the entry.";
 "detail.history.when" = "%@ · %@ · +%ld days after the trip";
-"detail.change" = "Change (logged)";
+"detail.change" = "Edit (logged)";
 "editor.title.new" = "New trip";
 "editor.title.classify" = "Sort trip";
-"editor.title.edit" = "Change trip";
+"editor.title.edit" = "Edit trip";
 "editor.purpose" = "Purpose";
 "editor.when" = "When";
 "editor.route" = "Route";
