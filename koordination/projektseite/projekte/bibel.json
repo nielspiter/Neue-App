@@ -20,8 +20,8 @@
  "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Bibeltext in 6 Sprachen; zwei Prüfläufe grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Neue Entwurfs-Frage (5 Grundstile, 5 Varianten je Bildschirm) fertigstellen, dann Empfehlung in die App bauen.",
- "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung unter Fragen).",
+ "naechstes": "Empfohlenen Stil „Laudes – Morgenlicht“ und die Empfehlungs-Varianten in die App bauen, dann Prüflauf.",
+ "niels_muss": "Wenn Sie mögen: Grundstil und Varianten wählen (Frage auf dieser Seite). App-Eintrag bei Apple anlegen.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -469,18 +469,19 @@
    "nr": 33,
    "phase": "Entwürfe",
    "titel": "Entwurfs-Frage neu: 5 eigene Grundstile (Stilregister, Gegenprobe) und je Bildschirm 5 Varianten inkl. „So macht es YouVersion“ (SOLL 14:40–16:30)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "ergebnis": "5 eigene Grundstile (Empfehlung „Laudes – Morgenlicht“), 7 Bildschirme × 5 Varianten inkl. „So macht es YouVersion“; Gegenprobe: 2 Stile ersetzt. Frage bibel-entwuerfe.json.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/auswahl.html",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 34,
    "phase": "Bau",
    "titel": "Empfohlenen Grundstil als eigenes Theme in die App bauen, Empfehlungs-Varianten umsetzen, Prüflauf",
-   "status": "offen",
-   "datum": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": "",
    "stunden": 6
@@ -497,6 +498,14 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Entwurfs-Auswahl neu (5 Stile × 7 Bildschirme × 5 Varianten)",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/auswahl.html",
+   "beschreibung": "Empfehlung Laudes – Morgenlicht; je Bildschirm „So macht es YouVersion“ zum Vergleich"
+  },
   {
    "titel": "Prüflauf 2 grün",
    "art": "Bericht",
@@ -566,6 +575,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Neue Entwurfs-Auswahl mit 5 eigenen Grundstilen; Gegenprobe durch zweites Modell."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Bibeltext jetzt auch auf Französisch, Spanisch, Italienisch, Portugiesisch; Prüflauf grün."
   },
   {
@@ -603,6 +616,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14 15:50",
+ "aktualisiert": "2026-12-14 16:20",
  "von": "1 App-Programmierung › Bibel & Glaube (Konto 1)"
 }
