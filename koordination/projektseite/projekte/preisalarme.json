@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
  "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
- "aktualisiert": "2026-12-14 20:00 Wien",
+ "aktualisiert": "2026-12-14 21:00 Wien",
  "von": "1 App-Programmierung › Preisalarme (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Leitbild und Soll fertig (Apps/Preiswacht auf claude/preisalarme-leitbild). Bau der ersten Fassung beginnt; Entwürfe mit Astra folgen.",
+ "fortschritt": 35,
+ "stand": "Erste Fassung gebaut (Wache-Liste, Hinzufügen per Foto/Link/Hand, Preistreppe, Nachkauf-Wache, 8 Sprachen, Tests). Prüflauf 49332429589 läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "App-Gerüst bauen (Wache-Liste, Hinzufügen per Foto/Link, Wunschpreis-Alarm), parallel Entwürfe + Astra.",
+ "naechstes": "Prüflauf auswerten; Entwürfe (5 Grundstile, je Bildschirm Marktführer + 4 eigene) und Astra-Abstimmung.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -106,10 +106,11 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel (Recipe.swift)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 11,
@@ -151,55 +152,61 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht: project.yml, Recipe, Proxy-Rezept preiswacht.ts",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "RootView mit eigener Leiste, WatchListView",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "AddWatchView (Foto per KI, Link, Hand), WatchService, PriceFetcher",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "WatchDetailView (Preistreppe), BoughtView, ProfileView",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite (3 Wachen gratis), KI-Zustimmung, Datenblatt",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Sprachen, check_strings grün",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "phase": "Bau",
@@ -214,18 +221,19 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Proxy-Test grün",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf 49332429589 (Zweig claude/preisalarme-leitbild-lauf)",
    "link": ""
   },
   {
@@ -322,7 +330,7 @@
   {
    "titel": "Erste Fassung gebaut (8 Sprachen)",
    "datum": "2026-12-16",
-   "status": "offen",
+   "status": "in Arbeit",
    "schaetzung": true
   },
   {
@@ -360,6 +368,10 @@
   {
    "datum": "2026-12-14",
    "text": "Leitbild (idealo, Keepa) und Soll geschrieben; App heißt Preiswacht."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Erste Fassung gebaut, Prüflauf gestartet."
   }
  ],
  "ergebnisse": [
@@ -373,6 +385,20 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Preiswacht/SOLL.md",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "App-Quelltext erste Fassung",
+   "repo_pfad": "Apps/Preiswacht/Sources",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Datenschutz und Hilfe",
+   "repo_pfad": "docs/preiswacht/privacy.html",
    "zweig": "claude/preisalarme-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
