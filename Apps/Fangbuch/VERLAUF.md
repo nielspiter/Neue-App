@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-14 17:40 Wien · Konto 2 (Teil 2) · Vorab-Zusage 18:15 A / 18:35: „Platz 1 sofort einbauen“ · Ergebnis: Aussehen Platz 1 v3 (Chartreuse und Tusche, eigene Schriften, Messbrett, Fangliste-Tabelle, Stempel, Schonzeit-Band) gebaut, Prüflauf grün (https://github.com/nielspiter/Neue-App/actions/runs/49329268587, 44 Tests), TestFlight (Testversion 3) und Fotolauf gestartet; Astra-Entwürfe angefragt.
 - 2026-12-14 16:45 Wien · Konto 2 (Teil 2) · Steuerung: „Entwürfe nachprüfen + Design-Abstimmung mit Astra, dann Platz 1 bauen“ · Ergebnis: v2 fällt bei „Kein KI-Look“ durch → Entwürfe v3 neu (auswahl-v3.html, bilder/v3), Platz 1 Chartreuse und Tusche, überall V2 (bewertung.md), Astra Runde 1 angefragt (3 Teile).
 - 2026-12-14 16:40 Wien · Konto 2 · Wecker-Runde (auftraege.md 17:45/18:15) · Ergebnis: 35 Entwurfsbilder + Grunddesign als Dateien (entwuerfe/bilder/v2), Ablauf der Astra-Abstimmung in UEBERGABE.md; Nachfolger-Chat gestartet (Verlauf voll).
 - 2026-12-14 16:20 Wien · Konto 2 · Startauftrag koordination/start-konto2/fangbuch.md (Inhaber 14.12. 17:55/18:05: Konto 2 übernimmt bis Mi 16.12. 9:00) · Ergebnis: Konto 2 übernimmt Fangbuch. Testversion 2 auf TestFlight fertig (Lauf 49309863113 erfolgreich); Fotolauf 49311404075 steht seit 14:52 UTC in der Warteschlange.
