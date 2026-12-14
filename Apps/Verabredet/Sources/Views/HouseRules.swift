@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 
 /// Hausregeln (Nachbesserung nach 32 Videos, `entwuerfe/abstimmung.md`): einmal zustimmen vor dem ersten Plan oder der
 /// ersten Bewerbung. Vier kurze Regeln im Stil eines Aushangs, ein Knopf. Wird lokal gemerkt.
