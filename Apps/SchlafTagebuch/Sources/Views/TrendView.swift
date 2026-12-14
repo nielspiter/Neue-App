@@ -30,7 +30,7 @@ struct TrendView: View {
         let lastID = finished.last?.id
         return finished.map { night in
             let day = night.wakeTime ?? night.bedtime
-            let label = days <= 7 ? day.formatted(.dateTime.weekday(.abbreviated)) : day.formatted(.dateTime.day())
+            let label = days <= 7 ? day.local(.dateTime.weekday(.abbreviated)) : day.local(.dateTime.day())
             return Bar(id: day, label: label, hours: (night.duration ?? 0) / 3600, isLast: night.id == lastID)
         }
     }
@@ -78,7 +78,7 @@ struct TrendView: View {
                     .foregroundStyle(bar.isLast ? Palette.accent : Palette.accent.opacity(0.4))
                     .cornerRadius(6)
                     .annotation(position: .top) {
-                        Text(bar.hours.formatted(.number.precision(.fractionLength(1))))
+                        Text(bar.hours.oneDecimal)
                             .font(.caption2).foregroundStyle(Palette.muted)
                             .opacity(days <= 7 ? 1 : 0)
                     }
@@ -108,7 +108,7 @@ struct TrendView: View {
             Text(T("trend.feeling")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
             if let average = SleepMath.averageFeeling(facts) {
                 FeelingFace(value: Int(average.rounded()), size: 40)
-                Text(T("trend.feeling.value", average.formatted(.number.precision(.fractionLength(1)))))
+                Text(T("trend.feeling.value", average.oneDecimal))
                     .font(.system(.title3, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
             } else {
                 Text("–").foregroundStyle(Palette.muted)
@@ -139,8 +139,8 @@ struct TrendView: View {
                                 .font(.subheadline).foregroundStyle(Palette.ink)
                             Spacer()
                             Text(T("trend.compare.values",
-                                   item.withNote.formatted(.number.precision(.fractionLength(1))),
-                                   item.withoutNote.formatted(.number.precision(.fractionLength(1)))))
+                                   item.withNote.oneDecimal,
+                                   item.withoutNote.oneDecimal))
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                         }
                         GeometryReader { proxy in

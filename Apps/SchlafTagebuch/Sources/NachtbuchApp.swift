@@ -6,6 +6,8 @@ import PhotoCore
 struct NachtbuchApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
     @State private var engine = AlarmEngine()
+    /// Gewählte Sprache (Profil → Sprache); ein Wechsel zeichnet alles neu.
+    @AppStorage(AppSprache.key) private var language = ""
 
     var body: some Scene {
         WindowGroup {
@@ -21,6 +23,8 @@ struct NachtbuchApp: App {
             .environment(core)
             .environment(engine)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppSprache.locale)
+            .id(language)
         }
         .modelContainer(for: [Night.self])
     }

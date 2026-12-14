@@ -8,9 +8,9 @@ enum SleepProtocol {
 
     static func rows(_ nights: [NightFacts], calendar: Calendar = .current) -> [[String]] {
         nights.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount).map { night in
-            let day = (night.wakeTime ?? night.bedtime).formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
-            let bed = night.bedtime.formatted(date: .omitted, time: .shortened)
-            let wake = night.wakeTime?.formatted(date: .omitted, time: .shortened) ?? "–"
+            let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
+            let bed = night.bedtime.local(date: .omitted, time: .shortened)
+            let wake = night.wakeTime?.local(date: .omitted, time: .shortened) ?? "–"
             let duration = night.duration.map(SleepMath.durationText) ?? "–"
             let latency = Latency(rawValue: night.latencyMinutes)?.title ?? "–"
             let feeling = (1...5).contains(night.feeling) ? "\(night.feeling)/5" : "–"
@@ -28,7 +28,7 @@ enum SleepProtocol {
             summary.append((T("pdf.avgBedtime"), T("pdf.bedtime.value", SleepMath.clockText(eveningMinutes: bed.eveningMinutes), bed.spread)))
         }
         if let feeling = SleepMath.averageFeeling(recent) {
-            summary.append((T("pdf.avgFeeling"), feeling.formatted(.number.precision(.fractionLength(1))) + " / 5"))
+            summary.append((T("pdf.avgFeeling"), feeling.oneDecimal + " / 5"))
         }
         blocks.append(.keyValues(summary))
         blocks.append(.spacer(10))
@@ -49,7 +49,7 @@ enum SleepProtocol {
         blocks.append(.note(T("pdf.note")))
         let report = ReportPDF(
             title: T("pdf.title"),
-            subtitle: T("pdf.subtitle", now.formatted(date: .long, time: .omitted)),
+            subtitle: T("pdf.subtitle", now.local(date: .long, time: .omitted)),
             blocks: blocks,
             footerNote: T("pdf.footer")
         )

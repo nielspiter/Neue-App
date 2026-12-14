@@ -31,7 +31,7 @@ struct DiaryView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         SerifTitle(T("tab.diary"))
-                        Text(Date.now.formatted(.dateTime.month(.wide).year())).font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(Date.now.local(.dateTime.month(.wide).year())).font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     Spacer()
                     Button(action: addManually) {
@@ -74,12 +74,12 @@ struct DiaryView: View {
         return Button { onOpen(night) } label: {
             HStack(spacing: 12) {
                 VStack(spacing: 0) {
-                    Text(day.formatted(.dateTime.weekday(.abbreviated))).font(.caption).foregroundStyle(Palette.muted)
-                    Text(day.formatted(.dateTime.day())).font(.system(.title2, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text(day.local(.dateTime.weekday(.abbreviated))).font(.caption).foregroundStyle(Palette.muted)
+                    Text(day.local(.dateTime.day())).font(.system(.title2, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
                 }
                 .frame(width: 44)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(night.bedtime.formatted(date: .omitted, time: .shortened))–\(night.wakeTime?.formatted(date: .omitted, time: .shortened) ?? "")")
+                    Text("\(night.bedtime.local(date: .omitted, time: .shortened))–\(night.wakeTime?.local(date: .omitted, time: .shortened) ?? "")")
                         .font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
                     HStack(spacing: 6) {
                         ForEach(night.notes) { note in
@@ -104,7 +104,7 @@ struct DiaryView: View {
         let calendar = Calendar.current
         if calendar.isDate(start, equalTo: .now, toGranularity: .weekOfYear) { return T("diary.thisWeek") }
         let end = calendar.date(byAdding: .day, value: 6, to: start) ?? start
-        return "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated)))"
+        return "\(start.local(.dateTime.day().month(.abbreviated))) – \(end.local(.dateTime.day().month(.abbreviated)))"
     }
 
     /// Nacht nachtragen (z. B. wenn „Gute Nacht“ vergessen wurde): gestern 23:00 bis heute 07:00, danach anpassen.

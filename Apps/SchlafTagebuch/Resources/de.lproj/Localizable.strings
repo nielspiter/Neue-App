@@ -30,6 +30,7 @@
 "home.open.title" = "Morgen-Eintrag offen";
 "home.window.from" = "Sanft ab %@";
 "home.window.louder" = "Ton wird langsam lauter";
+"language.system" = "Wie das iPhone";
 "latency.over60" = "über 60";
 "latency.to30" = "15–30";
 "latency.to60" = "30–60";
@@ -105,6 +106,7 @@
 "profile.delete.confirm" = "Alle Nächte von diesem iPhone löschen?";
 "profile.disclaimer" = "Nachtbuch zeigt, was du einträgst, und stellt nichts fest. Bei anhaltenden Schlafproblemen bitte ärztlich abklären.";
 "profile.help" = "Hilfe und Kontakt";
+"profile.language.footer" = "Die Sprache wechselt sofort. Einzelne Bildschirme wie die Bezahlseite folgen der Sprache des iPhones.";
 "profile.pdf.empty" = "Sobald du Nächte eingetragen hast, entsteht hier das Protokoll.";
 "profile.pdf.footer" = "Für den Arzttermin: Zubett- und Aufstehzeiten, Einschlafdauer, Wachphasen, Gefühl und Abend-Notizen.";
 "profile.pdf.locked" = "Protokoll mit Nachtbuch Plus";
@@ -117,6 +119,7 @@
 "profile.restore.none" = "Kein aktives Abo gefunden.";
 "profile.restore.ok" = "Dein Abo ist wieder aktiv.";
 "profile.section.alarm" = "Wecker";
+"profile.section.language" = "Sprache";
 "profile.section.pdf" = "Schlafprotokoll";
 "profile.section.privacy" = "Datenschutz und Hilfe";
 "profile.section.sub" = "Abo";

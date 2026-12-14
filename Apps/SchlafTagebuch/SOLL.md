@@ -56,3 +56,15 @@ Nichts verlässt das iPhone. Keine KI, kein Proxy-Rezept. Mitteilungen/Wecker nu
 ## 9. Preis (Preis-Regel Teil E)
 Marktführer Sleep Cycle DE: 39,99 € (vermutlich Jahr), Monat vermutlich 9,99 €. Vorschlag: **35,99 €/Jahr, 8,99 €/Monat**,
 7 Tage Test. Am iPhone nachprüfen; der Inhaber kann widersprechen.
+
+## 10. Sprachen (Inhaber 14.12.2026, SOLL.md Nachträge 04:30/04:40)
+Erste Fassung in 8 Sprachen: DE, EN, FR, ES, IT, PT, NL, PL. Profil „Ich“ → „Sprache“: „Wie das iPhone“ (Standard) und die 8 Sprachen
+im eigenen Namen; wirkt sofort, Datum und Zahlen folgen der Wahl. Kern-Bildschirme (Bezahlseite, Fragebogen) folgen bis zur zentralen
+Kern-Aufgabe der Sprache des iPhones. App-Store-Texte und Bildschirmfotos je Sprache vor dem Einreichen.
+
+## 11. Zweiter Schritt (Leitbild-Info, Stand 14.12.2026)
+Sleep Cycle hat ein eigenes Konto (auch „Mit Apple anmelden“) und eine Online-Sicherung zum Geräte-Abgleich (nur Premium); eine
+Webversion war nicht zu finden (Quellen: support.sleepcycle.com „What is Online backup“, „How do I transfer sleep data between devices“).
+Darum als **2. Schritt** nach der ersten Testversion: Abgleich zwischen iPhone und iPad über die **eigene iCloud des Nutzers** (SwiftData
+mit CloudKit, privater Bereich, kein eigenes Konto, kein Server, nichts an uns) und auf Wunsch Anmeldung mit Apple-ID nur, falls
+der Abgleich sie braucht. Webversion: keine (Leitbild hat keine). Datenblatt bleibt „nichts an den Anbieter“.

@@ -19,7 +19,7 @@ struct MorningEntryView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
                         SerifTitle(T("morning.title"), style: .title)
-                        Text((night.wakeTime ?? night.bedtime).formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        Text((night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.wide).day().month(.wide)))
                             .font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     feelingCard
@@ -102,7 +102,7 @@ struct MorningEntryView: View {
             Button { withAnimation { editTimes.toggle() } } label: {
                 HStack {
                     Image(systemName: "moon.fill")
-                    Text("\(night.bedtime.formatted(date: .omitted, time: .shortened)) – \(wake.formatted(date: .omitted, time: .shortened))")
+                    Text("\(night.bedtime.local(date: .omitted, time: .shortened)) – \(wake.local(date: .omitted, time: .shortened))")
                         .monospacedDigit()
                     Spacer()
                     Text(SleepMath.durationText(SleepMath.sleepDuration(bed: night.bedtime, wake: wake, latencyMinutes: night.latency.rawValue)))

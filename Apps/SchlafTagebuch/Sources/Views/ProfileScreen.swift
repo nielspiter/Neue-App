@@ -17,6 +17,7 @@ struct ProfileScreen: View {
     @AppStorage(AlarmSettings.reminderKey) private var reminder = false
     @AppStorage(AlarmSettings.reminderHourKey) private var reminderHour = 22
     @AppStorage(AlarmSettings.reminderMinuteKey) private var reminderMinute = 45
+    @AppStorage(AppSprache.key) private var language = ""
     @State private var showAlarm = false
     @State private var protocolURL: URL?
     @State private var showManage = false
@@ -104,6 +105,20 @@ struct ProfileScreen: View {
                     Text(T("profile.section.sub"))
                 } footer: {
                     Text(T("profile.sub.footer"))
+                }
+                Section {
+                    Picker(selection: $language) {
+                        Text(T("language.system")).tag("")
+                        ForEach(AppSprache.supported, id: \.self) { code in
+                            Text(AppSprache.nativeName(code)).tag(code)
+                        }
+                    } label: {
+                        Label(T("profile.section.language"), systemImage: "globe")
+                    }
+                } header: {
+                    Text(T("profile.section.language"))
+                } footer: {
+                    Text(T("profile.language.footer"))
                 }
                 Section {
                     Label(T("profile.private"), systemImage: "lock.shield")

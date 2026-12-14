@@ -40,7 +40,7 @@ struct NightHomeView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 SerifTitle(T("tab.night"))
-                Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                Text(Date.now.local(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.subheadline).foregroundStyle(Palette.muted)
             }
             Spacer()
@@ -74,7 +74,7 @@ struct NightHomeView: View {
         Button { showSettings = true } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(enabled ? T("home.alarm.for", alarm.formatted(.dateTime.weekday(.wide))) : T("home.alarm.off"))
+                    Text(enabled ? T("home.alarm.for", alarm.local(.dateTime.weekday(.wide))) : T("home.alarm.off"))
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                     Spacer()
                     Image(systemName: enabled ? "bell.fill" : "bell.slash")
@@ -139,8 +139,8 @@ struct NightHomeView: View {
     }
 
     private func timeRange(_ night: Night) -> String {
-        let start = night.bedtime.formatted(date: .omitted, time: .shortened)
-        let end = night.wakeTime?.formatted(date: .omitted, time: .shortened) ?? "–"
+        let start = night.bedtime.local(date: .omitted, time: .shortened)
+        let end = night.wakeTime?.local(date: .omitted, time: .shortened) ?? "–"
         return "\(start)–\(end)"
     }
 }
@@ -154,11 +154,11 @@ struct WindowRamp: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(minutes == 0 ? T("window.off") : T("home.window.from", start.formatted(date: .omitted, time: .shortened)))
+                Text(minutes == 0 ? T("window.off") : T("home.window.from", start.local(date: .omitted, time: .shortened)))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 Spacer()
                 if minutes > 0 {
-                    Text("\(start.formatted(date: .omitted, time: .shortened))–\(end.formatted(date: .omitted, time: .shortened))")
+                    Text("\(start.local(date: .omitted, time: .shortened))–\(end.local(date: .omitted, time: .shortened))")
                         .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
                 }
             }

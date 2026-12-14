@@ -136,20 +136,20 @@ struct NightScreen: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 10) {
                 Spacer()
-                Text(context.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                Text(context.date.local(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.subheadline).foregroundStyle(Palette.nightInk.opacity(0.7))
-                Text(context.date.formatted(date: .omitted, time: .shortened))
+                Text(context.date.local(date: .omitted, time: .shortened))
                     .font(.system(size: 84, weight: .semibold, design: .serif))
                     .monospacedDigit()
                     .foregroundStyle(Palette.nightInk)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                 if let alarm = night.alarmTime {
-                    Label(T("night.alarm", alarm.formatted(date: .omitted, time: .shortened)), systemImage: "bell")
+                    Label(T("night.alarm", alarm.local(date: .omitted, time: .shortened)), systemImage: "bell")
                         .font(.headline).foregroundStyle(Color(hex: 0xF0B08F))
                     if night.windowMinutes > 0 {
                         Text(T("home.window.from", AlarmPlan.windowStart(alarm: alarm, windowMinutes: night.windowMinutes)
-                            .formatted(date: .omitted, time: .shortened)))
+                            .local(date: .omitted, time: .shortened)))
                             .font(.subheadline).foregroundStyle(Palette.nightInk.opacity(0.7))
                     }
                     Text(T("night.backup")).font(.footnote).foregroundStyle(Palette.nightInk.opacity(0.6))

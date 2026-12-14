@@ -30,6 +30,7 @@
 "home.open.title" = "Morning entry open";
 "home.window.from" = "Gentle from %@";
 "home.window.louder" = "The sound gets louder gradually";
+"language.system" = "Same as iPhone";
 "latency.over60" = "over 60";
 "latency.to30" = "15–30";
 "latency.to60" = "30–60";
@@ -105,6 +106,7 @@
 "profile.delete.confirm" = "Delete all nights from this iPhone?";
 "profile.disclaimer" = "Nachtbuch shows what you log and does not assess anything. If sleep problems persist, please see a doctor.";
 "profile.help" = "Help and contact";
+"profile.language.footer" = "The language changes right away. Some screens, such as the subscription page, follow the iPhone language.";
 "profile.pdf.empty" = "Once you have logged nights, your log appears here.";
 "profile.pdf.footer" = "For your doctor’s appointment: bed and wake times, time to fall asleep, wake-ups, feeling and evening notes.";
 "profile.pdf.locked" = "Log with Nachtbuch Plus";
@@ -117,6 +119,7 @@
 "profile.restore.none" = "No active subscription found.";
 "profile.restore.ok" = "Your subscription is active again.";
 "profile.section.alarm" = "Alarm";
+"profile.section.language" = "Language";
 "profile.section.pdf" = "Sleep log";
 "profile.section.privacy" = "Privacy and help";
 "profile.section.sub" = "Subscription";
