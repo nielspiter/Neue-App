@@ -536,3 +536,15 @@ https://www.youtube.com/watch?v=Wv79WpuRBr4 · https://www.youtube.com/watch?v=q
 Je Video: Menüleiste (Reiter, Reihenfolge), Dashboard/Start, Umgangsplan anlegen (Vorlage bis Speichern, Tipps zählen, %-Übersicht),
 Tauschanfrage, Ausgabe mit Beleg und Aufteilung, Journal/Check-in, Info Bank, PDF-Bericht, Bezahlseite. Keine Bilder übernehmen.
 Ablage: `docs/leitbild/videos/Pendelplan/`.
+
+## 2026-12-14 | Sammelklagen (Ordner Mitklage) | Leitbild Catch: Class Action Finder (Kikoff), Umsatz Settlemate; Europa: Flugärger (VZ NRW)
+
+Chat „1 App-Programmierung › Sammelklagen“ (Konto 2, Zweig `claude/sammelklagen-leitbild`). Die Websuche fand am 14.12. **keine echten Videolinks**
+(Catch, Settlemate, Flugärger) – der Video-Chat sucht bitte selbst (Gemini mit Suche), Ziel ≥ 15 Videos (SOLL.md 19:30), auch Nr. 2/3 (Collect, Claimed)
+und deutsche Videos zu Flugärger, Flightright, Verbandsklageregister-Anmeldung. Je Video: Menüleiste, Start (Fallliste), Ablauf „Anspruch stellen“
+Bild für Bild mit Zahl der Tipps, Beleg-Hochladen, „Meine Anträge“/Status, Einstieg/Fragebogen, Bezahlseite (wann, Preise, Probezeit), Konto/Bankverknüpfung.
+Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Mitklage/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| – | (keine echten Links gefunden; Video-Chat sucht selbst) | – | – | – |

@@ -91,6 +91,7 @@ mehr vergeben).
 | Lächelcheck (Zähne & Lächeln) | classic | segments | tiles | mittig | planThenMain | timeline | beam | corners | timeline | elevated | block, solid | tinted | rounded, heavy |
 | Bibel & Glaube (Bibel, Lesepläne; keine Kamera, eigene 5er-Leiste) | classic | segments | rows | links | planThenMain | calm | calm | none | timeline | outlined | rounded, solid | plain | serif, semibold |
 | Hausakte (Scanner & PDF, Ablage + Fristen; Schwester von Briefklar/Habgut, je ≥ 6 Punkte anders) | classic | counter | rows | links | straightToScan | calm | calm | portrait | stepper | filled | block, solid | grouped | serif, semibold |
+| Mitklage (Sammelklagen & Fahrgastrechte; Fristen-Wache, Abstand zu Hausakte/Briefklar ≥ 8 Punkte) | quiet | segments | rows | mittig | straightToScan | timeline | calm | rounded | timeline | elevated | capsule, solid | grouped | default, semibold |
 
 ## Was jede App selbst gestalten muss
 
