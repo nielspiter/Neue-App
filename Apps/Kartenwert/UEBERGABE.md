@@ -23,7 +23,7 @@ Jede Runde: `koordination/auftraege.md`, dann UEBERGABE.md, VERLAUF.md, `koordin
 
 **Offen aus koordination/auftraege.md (14.12. 17:15–18:25, noch nicht begonnen; Konto 1 > 85 %, sparsam):** Mindestabstand zum
 Marktführer prüfen (≥ 4 von 6 sichtbaren Punkten, ≥ 3 von 6 Aufbau-Punkten), Design-Abstimmung mit Astra (`entwuerfe/abstimmung.md`),
-„kein KI-Look“ als Punkt in `SOLL.md`. Bis dahin gilt der gebaute Stand (Platz 1). TestFlight-Lauf 49312954999 steht in der Warteschlange.
+„kein KI-Look“ als Punkt in `SOLL.md`. Bis dahin gilt der gebaute Stand (Platz 1). TestFlight: hochgeladen (Lauf 49312954999, 14.12.).
 
 (Ab hier Stand Konto 2:)
 
