@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
   "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
-  "aktualisiert": "2026-12-14 23:30 Wien",
-  "von": "1 App-Programmierung › Preisalarme (Konto 2)",
+  "aktualisiert": "2026-12-14",
+  "von": "Preisalarme (Teil 3)",
   "ampel": "gelb",
   "fortschritt": 50,
-  "stand": "Platz 1 aller Bildschirme eingebaut (Wache „Nächster Treffer“, Gekauft „Summe zuerst“ mit Zurückholen-Knopf, Ich „Datenblatt zuerst“). Store-Texte 8 Sprachen vollständig. Prüflauf 49332429589 wartet in der Mac-Warteschlange; Astra blockiert (Guthaben leer).",
+  "stand": "Name Lowtag geprüft und eingesetzt, Logo „Kerbe“ als App-Symbol. Prüflauf 49332429589 wartet weiter auf einen Mac.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten und Fehler beheben; internationaler Name (Claude-Runde, Astra sobald Guthaben da).",
+  "naechstes": "Prüflauf auswerten, Fehler beheben, Platz-1-Fassung prüfen; Grundstil aus Markenidee ableiten (SOLL „Marke und Gestaltung“); Astra-Runde sobald Guthaben.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -324,10 +324,10 @@
       "nr": 33,
       "phase": "Marke",
       "titel": "Internationaler Name + Markenidee + Logo (Claude + Astra, bis 3 Runden; SOLL 19:40/19:50)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "„Preiswacht“ ist deutsch – Prüfung auf 8 Sprachen nötig",
-      "link": "",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Name „Lowtag“ (Claude + blind Platz 1, Websuche: keine gleichnamige Marke/App; nah nur LOTAG US Kl. 9 Ladegeräte). Markenidee: Preisschild mit gelber Wunschpreis-Kerbe. 3 Logos, Platz 1 „Kerbe“ (blind 19/25) als App-Symbol eingesetzt, App sichtbar in Lowtag umbenannt. Astra-Runde + amtliche Markenrecherche offen.",
+      "link": "Apps/Preiswacht/marke/NAMEN.md",
       "stunden": 4
     },
     {
@@ -437,6 +437,13 @@
       "zweig": "claude/preisalarme-leitbild",
       "fassung": "1",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "Logo-Entwürfe Lowtag (3, Platz 1 Kerbe)",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Preiswacht/marke/logo/uebersicht.png",
+      "zweig": "claude/preisalarme-leitbild"
     }
   ],
   "leitbild_info": {
