@@ -57,7 +57,7 @@ const label = t => '<div style="font:700 22px Arial;padding:6px 0 8px;color:#111
   for (let i = 0; i < screens.length; i++) {
     const s = screens[i];
     const order = blind[s.key];
-    await sheet(order.map((n, j) => ({ t: `${s.key} · ${'ABCDE'[j]}`, h: s.varianten[n - 1].html })), path.join(AST, `vpn-${i + 1}.jpg`));
+    await sheet(order.map((n, j) => ({ t: `${s.key} · ${'ABCDE'[j]}`, h: s.varianten[n - 1].html })), path.join(AST, `vpn2-${i + 1}.jpg`));
   }
   // Stile-Tafel (Start-Empfehlung in allen 5 Stilen)
   {
@@ -65,10 +65,10 @@ const label = t => '<div style="font:700 22px Arial;padding:6px 0 8px;color:#111
       '<div>' + label('Stil ' + (k + 1)) + '<div style="width:390px;height:844px;overflow:hidden;outline:1px solid #999;' +
       Object.entries(st.vars).map(([a, v]) => a + ':' + v).join(';') + '">' + sv.html + '</div></div>').join('') + '</div>';
     const fl = stile.map(s => s.fonts).join('');
-    await page.setViewportSize({ width: 5 * 418 + 40, height: 934 });
+    await page.setViewportSize({ width: stile.length * 418 + 40, height: 934 });
     await page.setContent('<!doctype html><html><head><meta charset=utf-8>' + (FONTS ? fl : '') + '<style>body{margin:0}</style></head><body>' + html + '</body></html>', { waitUntil: 'load', timeout: 30000 });
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: path.join(AST, 'vpn-stile.jpg'), type: 'jpeg', quality: 78, fullPage: true });
+    await page.screenshot({ path: path.join(AST, 'vpn2-stile.jpg'), type: 'jpeg', quality: 78, fullPage: true });
     await page.screenshot({ path: path.join(OUT, 'stile-start.jpg'), type: 'jpeg', quality: 78, fullPage: true });
   }
   // Graustufen-Gegenprobe: oben Marktführer, unten Platz 1, alle 7 Bildschirme, ohne Namen
@@ -76,7 +76,7 @@ const label = t => '<div style="font:700 22px Arial;padding:6px 0 8px;color:#111
   const mf = pick('marktfuehrer'), p1 = pick('empfehlung');
   for (const [part, idx] of [[1, [0, 1, 2, 3]], [2, [4, 5, 6]]]) {
     const cells = idx.flatMap(i => [{ t: `Bild ${i + 1} · links`, h: mf[i] }, { t: `Bild ${i + 1} · rechts`, h: p1[i] }]);
-    await sheet(cells, path.join(AST, `vpn-grau-${part}.jpg`), true);
+    await sheet(cells, path.join(AST, `vpn2-grau-${part}.jpg`), true);
   }
   await sheet(mf.slice(0, 4).map((h, i) => ({ t: 'L' + (i + 1), h })).concat(p1.slice(0, 4).map((h, i) => ({ t: 'R' + (i + 1), h }))),
     path.join(OUT, 'graustufen-platz1-vs-marktfuehrer.jpg'), true);
