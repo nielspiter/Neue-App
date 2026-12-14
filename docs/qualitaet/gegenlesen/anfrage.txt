@@ -292,3 +292,7 @@ frage-name-wegbuch-2: docs/qualitaet/gegenlesen/eingabe/name-wegbuch-runde2-auft
 frage-name-handfest-2: docs/qualitaet/gegenlesen/eingabe/name-handfest-blind-auftrag.md
 # Lauf: PlanDuo/Verabredet (Partnersuche) – Name Runde 2, Konto 2
 frage-name-verabredet-2: docs/qualitaet/gegenlesen/eingabe/name-verabredet-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-verabredet-soll.md
+
+# Lauf: Satzbuch (Trainings-Tagebuch) Name Runde 2 blind + neue leichte Grundstile, Konto 2 Teil 5
+frage-name-satzbuch-2: docs/qualitaet/gegenlesen/eingabe/name-satzbuch-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/name-satzbuch-2/symbole-blind.jpg
+frage-design-satzbuch-2: docs/qualitaet/gegenlesen/eingabe/design-satzbuch-2-auftrag.md

@@ -17,10 +17,10 @@
   "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Neues Aussehen „Wettkampfscheibe“ eingebaut; nach den Video-Auswertungen zwei Funktionen ergänzt (Übung im Training tauschen, Scheibenrechner gratis). Prüflauf wartet auf einen Rechner. Internationaler Name: Claude-Vorschläge fertig, Astra folgt.",
+  "stand": "Aussehen muss neu: Der Inhaber will leicht und modern (wie Cal AI); das dunkle „Wettkampfscheibe“ fällt durch. Neue Entwürfe laufen (Claude und Astra). Vier neue Funktionen aus den Video-Auswertungen eingebaut, Prüflauf wartet auf einen Rechner. Name: Astra empfiehlt Setfolio, blinde Runde 2 läuft.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Prüflauf auswerten, dann Testversion 3 und neue Store-Fotos; weitere Lücken aus den Videos schließen; Namens-Abstimmung mit Astra.",
+  "naechstes": "Leichte Grundstile entwerfen und abstimmen, Platz 1 einbauen; Name nach Runde 2 festlegen; dann Testversion 3.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -582,6 +582,26 @@
       "ergebnis": "Übung tauschen, Scheibenrechner (gratis, bei Strong nur im Abo), Nachfrage bei offenen Sätzen beim Beenden, freies Training als Routine speichern; 8 Sprachen, 4 Tests. Prüfung durch den Compiler wartet auf einen Rechner. Als Nächstes: Supersätze, Aufwärm-Rechner.",
       "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/Sources/Log",
       "stunden": 4
+    },
+    {
+      "nr": 45,
+      "phase": "Design",
+      "titel": "Varianten überarbeiten: leicht und modern (Vorbild Cal AI), kein Beige (Auftrag 23:05)",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Bisheriger Stil „Wettkampfscheibe“ fällt durch (dunkel, schwer). Astra-Auftrag für ≥ 3 eigene leichte Grundstile eingereiht; Claude-Entwürfe folgen.",
+      "link": "",
+      "stunden": 8
+    },
+    {
+      "nr": 46,
+      "phase": "Marke",
+      "titel": "Name Runde 2: beide Listen blind an Astra",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra Runde 1: Setfolio vor Repalto, Setivo (Claude: Platelog, Pondo, Barlo). Blinde Runde 2 eingereiht.",
+      "link": "",
+      "stunden": 1
     }
   ],
   "ergebnisse": [
@@ -738,6 +758,12 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T20:52:00Z",
-  "von": "Konto 2 · Trainings-Tagebuch (Teil 5)"
+  "aktualisiert": "2026-12-14T21:55:00Z",
+  "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
+  "besitzer": {
+    "konto": "Konto 2",
+    "chat": "1 App-Programmierung › Trainings-Tagebuch (Teil 5)",
+    "sitzung": "session_017o49zAoGRYgkUspNRApSJx",
+    "zeit": "2026-12-14T21:55:00Z"
+  }
 }
