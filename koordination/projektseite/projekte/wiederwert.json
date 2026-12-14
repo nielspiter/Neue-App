@@ -250,10 +250,10 @@
   },
   {
    "phase": "Design",
-   "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden) + eigene Astra-Entwürfe (SOLL 18:35)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1 blind eingereiht (35 Bilder).",
+   "ergebnis": "Runde 1 blind eingereiht (35 Bilder); Astra-Entwürfe (1 Grundstil, 6×2 Bildschirme) angefragt (frage-design-wiederwert-entwurf-1).",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/entwuerfe/bewertung.md",
    "stunden": 2,
    "nr": 9
@@ -263,7 +263,7 @@
    "titel": "Platz 1 bauen: Grundstil „Preisauszeichner“ (Stil-Werte, Schriften, Laufband)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Stil-Werte, Schriften, Laufband gebaut (7a5c80be); Etiketten, Inserate-Prüfliste, geführtes Veröffentlichen folgen.",
+   "ergebnis": "Stil-Werte, Schriften, Laufband (7a5c80be); Hängeetiketten im Stapel, Summe groß; Inserate als Prüfliste „erst was fehlt, dann fertig“ mit Kästchen-Reihe (14.12.). Offen: Veröffentlichen als geführte Reihe, Inserat mit Preis-Etikett, Fotokiste, Profil-Stempel, Kassenzettel.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Sources/Design/SurfaceStyle.swift",
    "stunden": 10,
    "stunden_ist": 2,
@@ -431,6 +431,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14T15:50:00Z",
+ "aktualisiert": "2026-12-14T16:45:00Z",
  "von": "Konto 2"
 }
