@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Simply Piano (Simply Ltd.)",
  "kurz": "Notenpult: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Übeplan, Metronom mit Tempo-Leiter, Stimmgerät, Tagebuch.",
- "aktualisiert": "2026-12-14 20:45 Wien",
+ "aktualisiert": "2026-12-14 21:35 Wien",
  "von": "1 App-Programmierung › Instrument lernen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 30,
- "stand": "Entwürfe fertig, Platz 1 (Claude-Seite) gewählt: Stil Stichplatte; Astra entwirft mit; App-Gerüst im Bau.",
+ "fortschritt": 55,
+ "stand": "App Notenpult geschrieben (8 Sprachen, 44 Tests), Grundstil Stichplatte eingebaut, Prüflauf läuft. Astra wartet auf OpenAI-Guthaben.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Entwürfe einarbeiten, gemeinsame Wahl, Platz 1 in die App bauen.",
+ "naechstes": "Prüflauf auswerten, Platz-1-Bildschirme angleichen, TestFlight (ca. 18.12.).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -129,7 +129,7 @@
    "titel": "Entwürfe Satz B von einem zweiten Modell",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Blinder Zweitprüfer fertig; Astra entwirft (angefragt)",
+   "ergebnis": "Blinder Zweitprüfer fertig; Astra gestoppt (OpenAI-Guthaben leer, Hürde gemeldet)",
    "link": ""
   },
   {
@@ -154,55 +154,61 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "Apps/Notenpult: project.yml, Rezept, Config, Symbol vorläufig",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult",
+   "stunden_ist": 1
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Pult mit Takt-Streifen, Tempo-Leiter, Werkzeugleiste",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult",
+   "stunden_ist": 1.5
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Proxy-Rezept sheetmusic fertig (Tests grün)",
-   "link": ""
+   "ergebnis": "Foto → Auswertung → Übeplan; Üben mit Metronom, Tempo-Leiter, Aufnahme; Stimmgerät",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult",
+   "stunden_ist": 3
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Stücke, Tagebuch mit Fortschritt, Profil mit Sprache",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult",
+   "stunden_ist": 2
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Bezahlseite (frei: 1 Stück + Werkzeuge), Schutz-Bausteine",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult",
+   "stunden_ist": 0.5
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "287 Schlüssel in 8 Sprachen, check_strings grün",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult",
+   "stunden_ist": 2
   },
   {
    "phase": "Bau",
@@ -217,19 +223,20 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Proxy-Tests 92/92; Swift nur in CI",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult",
+   "stunden_ist": 0.3
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf gestartet (Commit 9cb2d7ec)",
+   "link": "Zweig claude/instrument-leitbild, Apps/Notenpult"
   },
   {
    "nr": 24,
@@ -320,6 +327,15 @@
    "datum": "",
    "ergebnis": "",
    "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Astra-Entwürfe + Astra-Bewertung nachholen (sobald Guthaben da)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
   }
  ],
  "meilensteine": [
@@ -330,17 +346,18 @@
   },
   {
    "titel": "Entwürfe + Astra-Abstimmung",
-   "datum": "2026-12-16",
-   "schaetzung": true
+   "datum": "2026-12-14",
+   "schaetzung": true,
+   "status": "erledigt"
   },
   {
    "titel": "Bau bis Testversion (8 Sprachen)",
-   "datum": "2026-12-21",
+   "datum": "2026-12-17",
    "schaetzung": true
   },
   {
    "titel": "TestFlight",
-   "datum": "2026-12-22",
+   "datum": "2026-12-18",
    "schaetzung": true
   },
   {
