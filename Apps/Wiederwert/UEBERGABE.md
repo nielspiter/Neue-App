@@ -40,8 +40,17 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Gebaut (7a5c80be): `SurfaceStyle.priceTag` (aktiv, `current`), Linien `line/lineWidth`, `ownFonts`; `Design/WWFont.swift` (Bricolage Grotesque ExtraBold, DM Mono Medium,
   `Resources/Fonts`, `UIAppFonts`); `AppRecipe.activeTheme` (Pink nur mit `NewSurface.isOn`); Laufband in `StackCountFilters` + Zeile `stack.flow.caption` (8 Sprachen).
   Tests angepasst (`SurfaceContrastTests`, `WW0026LeitfadenTests`), neu `WWFontTests`. Zurück auf Violett: `SurfaceStyle.current = stage1`.
-- Als Nächstes: Etiketten-Zeilen im Stapel (`SurfaceStackRow`), Summe groß in DM Mono, Inserate-Prüfliste, geführtes Veröffentlichen je Börse, Profil „Börsen zuerst“,
-  dann Prüflauf (Wegwerf-Zweig `claude/wiederwert-lauf`, nur `scripts/aktive_apps.txt` = Wiederwert) und TestFlight. Vor dem Lauf prüfen, dass kein anderer Lauf für Wiederwert läuft.
+- Zusätzlich gebaut (Commit nach 7a5c80be): Stapel-Zeilen als Hängeetiketten (`SurfaceStackRow`: Lochung, Preis rechts in DM Mono), Summe oben groß (`StackView.hero`).
+- Prüflauf 49322055941 auf `claude/wiederwert-lauf` (Stand e4wcma + aktive_apps = Wiederwert) gestartet 14.12. ca. 15:55 UTC. Ein älterer Konto-1-Lauf 49320769614 (WW-0083) stand
+  noch in der Warteschlange; sein Stand ist in e4wcma enthalten. Bei Rot: Fehler im Lauf-Protokoll lesen (`gh api repos/nielspiter/Neue-App/actions/runs/<id>/jobs`), beheben, neu.
+  Bei Grün: TestFlight wie Build 147 (Lauf testflight.yml mit App Wiederwert, siehe VERLAUF 15:15 / Konto-1-Vorgehen), Build-Nummer in UEBERGABE/Projektseite.
+- Astra: Lauf mit `frage-design-wiederwert-1` als 1. Zeile wartet (49321781480). Danach: Ergebnis lesen, Zuordnung über `entwuerfe/astra-zuordnung.json`, Abweichungen in
+  `entwuerfe/abstimmung.md` mit Stellungnahme; Runde 2 als neue Zeile `frage-design-wiederwert-2` (Auftrag mit Stellungnahme + nur die strittigen Bilder; Bilder aus
+  `entwuerfe/bilder/` neu erzeugen). Erledigte Zeile in anfrage.txt als „# erledigt:“ auskommentieren (sonst laufen immer wieder dieselben ersten 8). Kosten in docs/qualitaet/kosten.md prüfen (Rahmen 40 $ alle Apps).
+- Offen beim Bau von Platz 1 (Reihenfolge): (1) Inserate-Prüfliste „erst was fehlt“ (`Video12OfferViews.swift`, nach „Angebot erstellen“), (2) Veröffentlichen als geführte Reihe je Börse
+  mit Häkchen je Inserat und ehrlicher Zeile, (3) Inserat-Ansicht mit Preis-Etikett (`ItemResultView`), (4) Fotokiste mit Zähler, (5) Profil: Stempel „verbunden“ (Zeilen gibt es schon,
+  `MarketStateSection` steht oben), (6) Kassenzettel „diese Woche verkauft“ auf dem Start. Je Schritt: Tests, check_strings (8 Sprachen), kernimport/quellwaechter (`koordination/zugang1/*.py <ref> Wiederwert`).
+- Bekannte Grenze: Fließtext bleibt Systemschrift (Textrollen liegen im Kern); eigene Schriften nur für Titel, Zahlen, Preise.
 
 ## Sprachauswahl (14.12.2026, SOLL.md 04:30/04:40)
 - `Sources/L10n.swift`: `AppLanguage` (Schlüssel `appLanguage`, leer = wie das iPhone), `T()` liest das gewählte `<sprache>.lproj`;
