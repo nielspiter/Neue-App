@@ -66,3 +66,9 @@ Abgelehnt mit Begründung:
 Entwürfe nach der Stellungnahme überarbeiten (gen_stile.py: V6 je strittigem Bildschirm), Bilder neu, Runde 2 an Astra
 (Zeile `design-wandklar-2: docs/qualitaet/gegenlesen/frage-design-wandklar-1.md <stellungnahme.md> <bilder>` → Erwiderungs-Vorlage).
 Parallel (Nachtrag 18:35): Astra-eigene Entwürfe `frage-design-wandklar-entwurf-1` (≥ 2 HTML-Varianten je Bildschirm + 1 Grundstil, ohne unsere Entwürfe).
+
+## Runde 2 vorbereitet (App-Chat), 14.12.2026 ca. 17:30 UTC
+Nach der Stellungnahme neu: V6 je Start („Wandliste ehrlich + Raumwahl beim ersten Start“), Prüfen („Foto + freiwillige Frage“), Verlauf
+(„Früher und heute + Stellenwahl“), Befund („Protokollblatt mit Hauptsatz“); Profil-Empfehlung jetzt V4 Zwei Reiter; Akzent Kreide-Violett #5B3CC4.
+Astra-eigene Entwürfe (`frage-design-wandklar-entwurf-1`) und Name (`frage-name-wandklar-1`) eingereiht. Runde 2 der Abstimmung folgt, sobald Astras
+Entwürfe da sind: dann alle Entwürfe (unsere V2–V6 + Astras) gemeinsam blind bewerten (Nachtrag 18:35).

@@ -24,14 +24,14 @@ STILE = [
     dict(name="Kreidekreis", marke="empfehlung",
          inspiration="Handwerker und Gutachter umkreisen einen Fleck mit Markierkreide und schreiben das Datum daneben.",
          text=("Übernommen: das Markieren und Datieren, genau das tut Wandklar (Stelle merken, beobachten, vergleichen). "
-               "Eigen: kühles Putzgrau statt Creme, blaue Markierkreide als Akzent, gelbe Kreide nur für die Markierung von Stellen, "
+               "Eigen: kühles Putzgrau statt Creme, violette Markierkreide als Akzent (Abstand zum Standardblau des Marktführers), gelbe Kreide nur für die Markierung von Stellen, "
                "eckige Flächen ohne Schatten, Haarlinien statt Karten, Datumsstempel in Schreibmaschinenschrift. "
                "Schriften Bricolage Grotesque (Titel, kräftig, leicht eigenwillig) und Atkinson Hyperlegible (für schlechte Sicht entworfen, "
                "Kriterium B). Kein Grün/Rost/Petrol, keine runden Karten."),
          form="0–2 px Ecken, 1,5 px Haarlinien, handgezogene Kreidekreise um Fotos, gedrehte Stempel, große Zahl als Kopf",
-         hauptfarbe="#3346E0", hintergrund="#ECEEEC", schrift="Bricolage Grotesque / Atkinson Hyperlegible", mono="IBM Plex Mono",
+         hauptfarbe="#5B3CC4", hintergrund="#ECEEEC", schrift="Bricolage Grotesque / Atkinson Hyperlegible", mono="IBM Plex Mono",
          fonts=gf("Bricolage Grotesque", "Atkinson Hyperlegible", "IBM Plex Mono"),
-         vars={"--bg": "#ECEEEC", "--fg": "#17191A", "--mute": "#454C4E", "--ac": "#3346E0", "--onac": "#FFFFFF", "--ac2": "#F2C230",
+         vars={"--bg": "#ECEEEC", "--fg": "#17191A", "--mute": "#454C4E", "--ac": "#5B3CC4", "--onac": "#FFFFFF", "--ac2": "#F2C230",
                "--card": "#F7F8F7", "--line": "#BFC5C4", "--radius": "2px", "--stroke": "1.5px",
                "--font": "'Atkinson Hyperlegible',sans-serif", "--font-head": "'Bricolage Grotesque',sans-serif",
                "--mono": "'IBM Plex Mono',monospace", "--ok": "#2E7D4F", "--warn": "#C25E00", "--bad": "#B3261E"}),
@@ -233,7 +233,7 @@ def ablauf_vars():
 
 def bg_dim():
     """Echter Start-Inhalt (Platz 1) über der Leiste, damit die Gegenprobe nur die Leiste vergleicht."""
-    h = start_vars()[1][2]
+    h = start6()
     return h.split('<span>●●● ▮</span></div>', 1)[1].rsplit('<div class="tb">', 1)[0]
 
 def leiste_vars():
@@ -387,13 +387,88 @@ def lueften_vars():
         ("Wochenbalken", "Lüften pro Tag als Säulen über die Woche.", v5, ""),
     ]
 
-BILDSCHIRME = [("Start", start_vars), ("Kernablauf (Prüfen)", ablauf_vars), ("Menüleiste", leiste_vars),
-               ("Verlauf", verlauf_vars), ("Befund", befund_vars), ("Profil", profil_vars), ("Lüften", lueften_vars)]
+
+# ---------- Runde 2: zusammengeführte Varianten nach Astra Runde 1 (abstimmung.md) ----------
+TREND = {"so": ("wirkt größer", "wa"), "ob": ("unverändert", "ok"), "fa": ("wirkt größer", "ba")}
+
+def start6():
+    rows = "".join(
+        f'<div class="row" style="padding:13px 0;border-bottom:var(--stroke) solid var(--line)">{photo(64, 64)}'
+        f'<div style="flex:1;margin-left:6px"><div style="font:700 17px var(--font-head)">{r}</div><div class="mu sm">{s}</div>'
+        f'<div style="margin-top:6px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><span class="{CLS[k]}"><span class="stamp">{st}</span></span>{stufe(k)}</div></div>'
+        f'<div style="text-align:right;max-width:92px"><div class="{TREND[k][1]}" style="font:700 14px var(--font)">{TREND[k][0]}</div><div class="mu sm">seit {d}</div></div></div>'
+        for (r, s, k, st, cm, _), d in zip(SPOTS, ["1.12.", "28.11.", "20.11."]))
+    ticks = "".join(f'<i style="flex:1;height:{26 if i == 0 else 12}px;margin-right:3px;background:{"var(--ac)" if i in (0, 6, 9) else "var(--line)"}"></i>' for i in range(14))
+    first = ('<div style="position:absolute;right:16px;top:56px;width:120px;border:var(--stroke) dashed var(--mute);padding:6px;background:var(--bg)">'
+             '<p class="mono" style="font-size:10.5px">Erster Start: erst Raum wählen (V4), „Ohne Raum fotografieren“, „Foto auswählen“</p></div>')
+    return ph('<div class="pd" style="padding-top:6px"><div class="lab">Wohnung · 3 Stellen · 14. Dez.</div>'
+              '<div class="row" style="align-items:flex-end;margin:10px 0 4px"><div class="big ac">2</div>'
+              '<div class="h1" style="padding-bottom:4px">Stellen<br>wirken größer.</div></div>'
+              '<p style="margin-bottom:10px">Bad, Fensterlaibung: Kontrollfoto ist heute dran.</p>'
+              '<div class="btn" style="margin-bottom:12px;padding:13px">Kontrollfoto Bad jetzt</div>'
+              f'<div class="hr"></div>{rows}'
+              '<div class="lab" style="margin:12px 0 6px">Kontrollfotos · nächste 14 Tage</div>'
+              f'<div style="display:flex;align-items:flex-end">{ticks}</div>'
+              '<div class="row mono sm mu" style="justify-content:space-between;margin-top:4px"><span>heute</span><span>20.</span><span>23.</span><span>27.</span></div></div>',
+              tb_own(0))
+
+def ablauf6():
+    return ph('<div class="photo" style="height:330px"></div><div class="pd" style="padding-top:16px">'
+              '<p style="font:700 19px var(--font-head)">Foto wird ausgewertet …</p><p class="sm" style="margin:4px 0 18px">Dauert meist unter 20 Sekunden. Inzwischen, wenn Sie mögen:</p>'
+              '<div class="h1" style="font-size:28px;margin-bottom:6px">Riecht es dort muffig?</div>'
+              '<p class="sm" style="margin-bottom:14px">Hilft bei der Einschätzung zusammen mit dem Foto.</p>'
+              '<div class="btn2" style="margin-bottom:8px">Ja</div><div class="btn2" style="margin-bottom:8px">Nein</div><div class="btn2" style="margin-bottom:12px">Weiß nicht</div>'
+              '<p class="sm"><u>Überspringen</u></p></div>')
+
+def verlauf6():
+    others = "".join(f'<div class="row" style="justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)"><span><b>{r}</b> · {sp}</span>'
+                     f'<span class="{TREND[k][1]}" style="font-weight:700">{TREND[k][0]}</span></div>' for r, sp, k, *_ in SPOTS[1:])
+    return ph('<div class="pd"><div class="lab">Verlauf</div>'
+              '<div class="row" style="justify-content:space-between;border:var(--stroke) solid var(--fg);padding:12px;margin:8px 0 12px"><b style="font:700 17px var(--font-head)">Bad · Fensterlaibung</b><span>▾</span></div>'
+              '<div class="row" style="align-items:stretch"><div style="flex:1"><div class="photo" style="height:230px"></div><p class="sm" style="margin-top:6px"><b>1. Dezember</b></p></div>'
+              '<div style="flex:1"><div class="photo" style="height:230px;--mold:var(--fg)"></div><p class="sm" style="margin-top:6px"><b>Heute</b></p></div></div>'
+              '<p class="h2 wa" style="margin:12px 0 2px">Wirkt größer als vor 13 Tagen</p><p class="sm">Ohne Vergleichsgegenstand keine Zentimeter. Gleicher Abstand und gleiches Licht machen den Vergleich verlässlicher.</p>'
+              f'<div class="lab" style="margin:14px 0 0">Andere Stellen</div>{others}'
+              '<div class="row" style="margin-top:12px"><div class="btn2" style="flex:1">Kontrollfoto</div><div class="btn2" style="flex:1">PDF für Vermieter</div></div></div>', tb_own(1))
+
+def befund6():
+    steps = "".join(f'<div class="row" style="align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)"><b style="font:800 24px/1 var(--font-head);width:26px" class="ac">{i}</b><span>{t}</span></div>'
+                    for i, t in enumerate(["Mehrmals täglich kurz stoßlüften, die Stelle trocken halten.", "In 7 Tagen Kontrollfoto vom gleichen Platz.", "Wächst es weiter oder riecht es muffig: Fachbetrieb oder Vermieter einschalten."], 1))
+    return ph('<div class="pd"><div class="lab">Bad · Fensterlaibung · 14.12.</div>'
+              '<div class="row" style="justify-content:space-between;align-items:flex-start;margin-top:8px"><div style="flex:1;padding-right:12px">'
+              '<p style="font:800 22px/1.15 var(--font-head)">Die dunklen Flecken könnten Schimmel sein.</p>'
+              '<p style="margin-top:6px">Am Foto allein lässt sich das nicht sicher feststellen.</p></div>'
+              f'<div style="position:relative;margin:6px 4px 0 0">{photo(88, 88)}</div></div>'
+              f'<div class="row wa" style="margin:12px 0 4px;gap:10px"><span class="stamp" style="font-size:14px;padding:4px 10px">Bald handeln</span>{stufe("so", 18)}</div>'
+              '<p class="sm">Sicherheit: <b>mittel</b> – typische Flecken, aber Kondenswasser sieht ähnlich aus.</p>'
+              f'<div class="lab" style="margin:12px 0 0">Was Sie jetzt tun können</div>{steps}'
+              '<div style="border:var(--stroke) dashed var(--fg);padding:9px 12px;margin:12px 0"><div class="lab" style="color:var(--fg)">Auch möglich</div>'
+              '<p class="sm">Feuchtigkeitsfleck durch Kondenswasser. Fehlender Geruch schließt Schimmel nicht aus.</p></div>'
+              '<p class="sm">Einschätzung aus einem Foto, kein Gutachten, keine Bestimmung der Schimmelart.</p></div>', tb_own(0))
+
+def runde2(fn, extra, name, text):
+    def g():
+        vs = [(n, t, h, "" if m == "empfehlung" else m) for n, t, h, m in fn()]
+        return vs + [(name, text, extra(), "empfehlung")]
+    return g
+
+def profil2():
+    vs = profil_vars()
+    return [(n, t, h, "empfehlung" if i == 3 else ("" if m == "empfehlung" else m)) for i, (n, t, h, m) in enumerate(vs)]
+
+BILDSCHIRME = [
+    ("Start", runde2(start_vars, start6, "Wandliste ehrlich + Raumwahl beim ersten Start (Runde 2)", "Gezeigt: wiederkehrende Nutzung. Wandliste aus V2 mit korrigierter Kopfzeile („2 Stellen wirken größer“), Trend in Worten statt Zentimeter, Knopf „Kontrollfoto Bad jetzt“; beim allerersten Start die Raumwahl aus V4 mit „Ohne Raum fotografieren“ und „Foto auswählen“. Zusammengeführt nach Astra Runde 1.")),
+    ("Kernablauf (Prüfen)", runde2(ablauf_vars, ablauf6, "Foto + freiwillige Frage (Runde 2)", "Aus Astras Wahl V5: gut lesbarer Status „Foto wird ausgewertet“, eine freiwillige Frage, keine Vorauswahl, „Überspringen“; kein vorgespieltes Protokoll, keine Zentimeter.")),
+    ("Menüleiste", leiste_vars),
+    ("Verlauf", runde2(verlauf_vars, verlauf6, "Früher und heute + Stellenwahl (Runde 2)", "Aus Astras Wahl V4: großer Vergleich früher ↔ heute mit Stellen-Auswahl oben, Urteil in Worten („wirkt größer“) statt Zentimeter, darunter die anderen Stellen kurz.")),
+    ("Befund", runde2(befund_vars, befund6, "Protokollblatt mit Hauptsatz (Runde 2)", "V2 verbessert nach beiden Prüfern: Hauptsatz „könnte Schimmel sein, am Foto nicht sicher“ ganz oben, Stempel kleiner, Stufe n/3, Schritte ohne Pauschalwerte, zweite Erklärung ohne falsches Ausschlusskriterium, Grenzen in normaler Schrift.")),
+    ("Profil", profil2),
+    ("Lüften", lueften_vars)]
 
 # Bewertung Claude (App-Chat) je Variante: A..F (1–5); Gewichte nach Nachtrag 17:15: A25 B20 C15 D10 E20 F10
 W = dict(A=.25, B=.20, C=.15, D=.10, E=.20, F=.10)
 PUNKTE = {
-    "Start": [None, (5, 5, 5, 4, 5, 4), (3, 4, 4, 2, 5, 2), (4, 5, 4, 3, 4, 4), (3, 4, 4, 2, 4, 4)],
+    "Start": [None, (4, 4, 3, 4, 5, 4), (3, 4, 4, 2, 5, 2), (4, 5, 4, 3, 4, 4), (3, 4, 4, 2, 4, 4)],
     "Kernablauf (Prüfen)": [None, (5, 4, 5, 4, 5, 4), (3, 4, 4, 3, 4, 3), (3, 4, 4, 3, 4, 3), (3, 4, 4, 3, 4, 4)],
     "Menüleiste": [None, (5, 5, 4, 4, 4, 4), (4, 4, 4, 3, 3, 4), (3, 4, 4, 2, 3, 4), (3, 2, 3, 3, 3, 5)],
     "Verlauf": [None, (5, 4, 5, 4, 5, 4), (3, 4, 3, 3, 3, 4), (3, 5, 4, 3, 3, 5), (3, 3, 4, 3, 3, 4)],
@@ -402,7 +477,7 @@ PUNKTE = {
     "Lüften": [None, (5, 5, 4, 4, 5, 4), (5, 5, 4, 4, 2, 5), (3, 4, 4, 3, 4, 4), (3, 4, 4, 3, 3, 4)],
 }
 # Abstand Platz 1 zum Marktführer: 6 sichtbare Punkte (17:15) und 6 Aufbau-Punkte a–f (17:30)
-SICHTBAR = {"Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+SICHTBAR = {"Farbwelt": "anders (Putzgrau + Kreide-Violett/Kreidegelb statt Weiß + Standardblau)",
             "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
             "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
             "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
@@ -410,16 +485,25 @@ SICHTBAR = {"Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß +
             "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"}
 AUFBAU = {
     "Start": dict(a="anders: Stellenliste mit Zustand statt Aufforderung", b="anders: Zustand oben, Aktion in der Leiste", c="anders: Kontroll-Leiste (14 Tage)", d="anders: Kamera als Markier-Block in der Leiste statt zwei Knöpfe Mitte", e="anders: drei Stellen mit Größe auf einen Blick", f="anders: Start und Verlauf zusammengefasst"),
-    "Kernablauf (Prüfen)": dict(a="anders: Protokoll statt Drehkreis", b="anders: Foto randlos, Protokoll unten", c="anders: Zeilen statt Fortschrittsbalken", d="gleich: kein Knopf", e="anders: Zwischenergebnisse sichtbar", f="gleich: ein Bildschirm"),
+    "Kernablauf (Prüfen)": dict(a="anders: freiwillige Frage statt Drehkreis", b="anders: Foto randlos, Status-Satz, Frage darunter", c="anders: kein Fortschrittsbalken, Zeitangabe in Worten", d="anders: drei Antwortflächen + Überspringen", e="anders: Kontext statt Warten", f="gleich: ein Bildschirm"),
     "Menüleiste": dict(a="anders: Wörter statt Symbole", b="anders: 4 Bereiche + Mittelblock statt 3", c="gleich: kein Diagramm", d="anders: erhöhter eckiger Markier-Block", e="anders: Lüften als eigener Bereich", f="anders: Kamera immer erreichbar"),
-    "Verlauf": dict(a="anders: nach Stellen statt nach Prüfungen", b="anders: Raum-Gruppen", c="anders: Maßbalken in cm", d="anders: zwei Knöpfe unten (Vergleich, PDF)", e="anders: Filmstreifen je Stelle", f="anders: Vergleich im Verlauf statt eigener Bildschirm"),
+    "Verlauf": dict(a="anders: großer Vergleich früher ↔ heute statt Prüfungsliste", b="anders: Stellenwahl oben, Vergleich, andere Stellen", c="anders: Urteil in Worten statt Liste", d="anders: Kontrollfoto + PDF unten", e="anders: nach Stellen statt nach Prüfungen", f="anders: Vergleich im Verlauf statt eigener Bildschirm"),
     "Befund": dict(a="anders: Stempel und Schritte statt Foto oben", b="anders: Stufe → Schritte → zweite Erklärung → Details", c="anders: Sicherheit in Worten, Maß statt Prozent", d="anders: keine Aufklapp-Karten", e="anders: zweite Erklärung Pflicht", f="gleich: ein Bildschirm"),
-    "Profil": dict(a="anders: Wohnungs-Steckbrief statt Premium-Banner", b="anders: Wohnung oben, Einstellungen darunter", c="gleich: kein Diagramm", d="anders: kein Werbeknopf", e="anders: Werte rechts in den Zeilen", f="gleich: ein Bildschirm"),
+    "Profil": dict(a="anders: Reiter Wohnung/App statt Premium-Banner", b="anders: Wohnung oben, Einstellungen darunter", c="gleich: kein Diagramm", d="anders: kein Werbeknopf", e="anders: Werte rechts in den Zeilen", f="gleich: ein Bildschirm"),
     "Lüften": dict(a="anders: Tagesband statt Kartenliste", b="anders: Zahl, Band, Knopf, Gründe", c="anders: eigenes Tagesband 6–24 Uhr", d="anders: breiter Knopf „Jetzt gelüftet“", e="anders: Zählung heute", f="anders: eigener Bereich (Marktführer: im Aktionsplan)"),
 }
 MARKENZEICHEN = ["Kreidekreis um jedes Foto einer Stelle (zeigt: markiert und beobachtet)",
                  "Kontroll-Leiste der nächsten 14 Tage auf dem Start (wann welches Kontrollfoto fällig ist)",
-                 "Wachstumsmaß in Zentimetern je Stelle (statt Prozent-Sicherheit)"]
+                 "Trend je Stelle in Worten mit Stufen-Treppe (statt Prozent-Sicherheit)"]
+
+PUNKTE["Start"].append((5, 4, 5, 4, 5, 4))
+PUNKTE["Kernablauf (Prüfen)"][1] = (5, 4, 2, 4, 5, 3)
+PUNKTE["Kernablauf (Prüfen)"].append((4, 5, 5, 4, 4, 4))
+PUNKTE["Verlauf"][1] = (4, 3, 3, 4, 5, 3)
+PUNKTE["Verlauf"].append((5, 4, 5, 4, 4, 4))
+PUNKTE["Befund"].append((5, 4, 5, 4, 5, 4))
+PUNKTE["Profil"][3] = (4, 4, 4, 4, 4, 4)
+PUNKTE["Profil"][1] = (5, 4, 4, 4, 3, 3)
 
 def summe(p):
     return round(sum(v * w for v, w in zip(p, W.values())), 2)

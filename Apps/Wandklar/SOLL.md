@@ -212,6 +212,13 @@ Nutzerstimmen und Reddit fehlen im Marktbericht; die Schwächen stammen vor alle
   (Einzelheiten `entwuerfe/bewertung.md`). Prüfung blind durch Claude-Unter-Agent und Astra (`entwuerfe/abstimmung.md`).
 - Alle anderen Grundstile und Varianten bleiben erhalten (`entwuerfe/gen_stile.py`, `entwuerfe/stile/`); Stil-Werte zentral im Theme.
 
+## 5b. Marke und Gestaltung (Inhaber 14.12.2026, SOLL.md Nachträge 19:40/19:50)
+
+- Internationaler Name für alle Länder (DE EN FR ES IT PT NL PL), ≤ 12 Zeichen, frei als Marke in EU/USA, App-Store-Name weltweit frei; Untertitel je Sprache.
+  „Wandklar“ ist Arbeitsname und fällt durch. Vorschläge Claude: `marke/namen-claude.md` (Platz 1 „Muralis“), Astra: `frage-name-wandklar-1`.
+- Reihenfolge: Name → Markenidee (1 Satz) → Logo/App-Symbol → Grundstile → Bildschirme, alles aus derselben Markenidee; Claude + Astra, bis 3 Runden.
+- 8 Sprachen und Sprachumschalter (Profil → Sprache) von Anfang an (gebaut).
+
 ## 6. Punktzahl
 
 - Allgemeine Messlatte (Teil A, 40 Punkte): **26,2** (27,5 von 42 Einzelpunkten)
