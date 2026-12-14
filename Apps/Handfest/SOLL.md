@@ -47,6 +47,16 @@ von Handy, Tablet und Computer und Abgleich über das Konto („access your Invo
 invoicesimple.com/features/access-securely-device-anywhere, gelesen 14.12.2026). Bei uns: Webversion + Anmeldung mit Apple-ID +
 Abgleich über die iCloud des Nutzers (keine eigenen Server, Daten bleiben beim Nutzer).
 
+**Kein KI-Look (Inhaber 14.12.2026, koordination/SOLL.md Nachtrag 18:15 B, feste Anforderung):** Die App darf nicht aussehen wie
+„mit KI-Standard gebaut“. Verboten (höchstens 1 Muster, begründet): gleich runde Karten mit weichem Schatten, 2×2-Kacheln mit Zahl +
+grauem Untertitel, Symbol im farbigen Kreis/Quadrat vor jeder Zeile, Begrüßungskopf, Fortschrittsring als Hauptelement, Verläufe/Glas,
+Emoji, Funkel-/„KI“-Symbole, Systemschrift ohne Rangordnung, überall Titel + grauer Untertitel, gleiche Abstände überall, zentrierte
+Leer-Zustände, jede Seite nach derselben Schablone. Pflicht: Zollstock-Welt mit Absicht (Meterstab-Striche, harte Kanten, Etiketten wie
+Stempel), Schrift-Rangordnung in mind. 3 Stufen (Saira Extra Condensed groß / Saira / klein), bewusste Ungleichheit (Wichtiges groß),
+echte Beispielinhalte, Tonfall der Handwerker („Was steht an?“ statt Werbesprache). Startaufbau (Stilregister): Geld-Band oben +
+Liste nach Fälligkeit; Diagrammart: keine Kreise, nur Meterstab-Leiste. Prüfung: blind durch Claude-Unter-Agent und Astra
+(„KI-Standard oder Agentur?“), Ergebnis in `entwuerfe/abstimmung.md`.
+
 **Bildschirme für die Entwurfsseite:** Start (Rechnungsliste) · Rechnung schreiben (Kernablauf) · Menüleiste · Angebote (Liste,
 Umwandeln) · Senden/E-Rechnung (Ergebnis) · Mehr/Firma (Profil) · Gesamtbild.
 

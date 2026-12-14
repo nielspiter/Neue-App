@@ -400,9 +400,12 @@ struct LineItemRow: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
                 if item.isSuggestion {
-                    Label(T("item.suggestion"), systemImage: "sparkles")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(theme.accent)
+                    Text(T("item.suggestion"))
+                        .font(.caption2.weight(.heavy))
+                        .textCase(.uppercase)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .overlay(Rectangle().stroke(.primary, lineWidth: 1))
                 }
                 Text(item.title.isEmpty ? T("item.untitled") : item.title)
                     .foregroundStyle(.primary)
@@ -447,7 +450,7 @@ struct LineItemEditor: View {
             Form {
                 if item.isSuggestion {
                     Section {
-                        Label(T("item.suggestion.hint"), systemImage: "sparkles")
+                        Label(T("item.suggestion.hint"), systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
                     }
                 }

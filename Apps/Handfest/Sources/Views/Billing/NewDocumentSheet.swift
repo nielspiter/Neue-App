@@ -22,13 +22,18 @@ struct NewDocumentSheet: View {
     let onChoose: (Choice) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(T("new.title"))
-                .font(.title2.weight(.bold))
-                .padding(.top, 24)
-            option(.invoice, symbol: "doc.text.fill", title: T("new.invoice"), detail: T("new.invoice.sub"))
-            option(.offer, symbol: "doc.badge.clock.fill", title: T("new.offer"), detail: T("new.offer.sub"))
-            option(.photo, symbol: "camera.viewfinder", title: T("new.photo"), detail: T("new.photo.sub"))
+                .font(.system(size: 30, weight: .heavy, design: .default).width(.condensed))
+                .textCase(.uppercase)
+                .padding(.top, 28)
+                .padding(.bottom, 16)
+            photoBlock
+            Rectangle().fill(.primary).frame(height: 2).padding(.top, 22)
+            row(.invoice, title: T("new.invoice"), detail: T("new.invoice.sub"))
+            Rectangle().fill(.primary.opacity(0.25)).frame(height: 1)
+            row(.offer, title: T("new.offer"), detail: T("new.offer.sub"))
+            Rectangle().fill(.primary.opacity(0.25)).frame(height: 1)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 20)
@@ -36,29 +41,50 @@ struct NewDocumentSheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func option(_ choice: Choice, symbol: String, title: String, detail: String) -> some View {
-        Button {
-            Haptics.tap()
-            dismiss()
-            onChoose(choice)
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(theme.onAccent)
-                    .frame(width: 48, height: 48)
-                    .background(theme.accent, in: RoundedRectangle(cornerRadius: 12))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.headline).foregroundStyle(.primary)
-                    Text(detail).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+    private func choose(_ choice: Choice) {
+        Haptics.tap()
+        dismiss()
+        onChoose(choice)
+    }
+
+    /// Kein-KI-Look (SOLL 18:15 B): der Foto-Weg als eine große, harte Fläche statt dritter gleicher Karte.
+    private var photoBlock: some View {
+        Button { choose(.photo) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("new.photo"))
+                    .font(.system(size: 26, weight: .heavy).width(.condensed))
+                    .textCase(.uppercase)
+                Text(T("new.photo.sub"))
+                    .font(.subheadline.weight(.medium))
+                    .multilineTextAlignment(.leading)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 76)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-            .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+            .foregroundStyle(theme.onAccent)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.accent, in: Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// Rechnung und Angebot als große Textzeilen mit Linie, ohne Symbol-Kästchen und Schatten.
+    private func row(_ choice: Choice, title: String, detail: String) -> some View {
+        Button { choose(choice) } label: {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.system(size: 22, weight: .bold).width(.condensed))
+                        .textCase(.uppercase)
+                        .foregroundStyle(.primary)
+                    Text(detail).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                Text("→").font(.title3.weight(.bold)).foregroundStyle(.primary)
+            }
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
