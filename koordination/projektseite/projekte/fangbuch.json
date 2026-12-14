@@ -15,11 +15,11 @@
  },
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
- "fortschritt": 63,
- "stand": "Prüflauf grün, erste Testversion auf TestFlight; neues Grunddesign Seeblau/Signalorange gebaut, zweite Testversion lädt hoch.",
+ "fortschritt": 62,
+ "stand": "Prüflauf grün, Testversion auf TestFlight, Grunddesign Seeblau/Signalorange, Store-Texte und Datenschutz in 8 Sprachen; Fotos je Sprache laufen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Testversion mit neuem Grunddesign, dann Store-Texte und Bildschirmfotos in 8 Sprachen.",
+ "naechstes": "Design-Abstimmung mit Astra (Kein KI-Look), dann Platz 1 bauen.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -357,12 +357,13 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "laeuft",
-   "datum": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
    "ergebnis": "Zweites Modell übersetzt, ich lese stichprobenartig gegen; Fachbegriffe je Land.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Resources",
    "nr": 21,
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 22,
@@ -409,11 +410,22 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Texte 8 Sprachen fertig (STORE.md); Datenschutz-/Hilfeseite 8 Sprachen; Bildschirmfotos je Sprache laufen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/STORE.md",
+   "stunden": 8,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 26.5,
+   "phase": "Veröffentlichung",
+   "titel": "Design-Abstimmung mit Astra + Blindprüfung „Kein KI-Look“, Platz 1 bauen",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "stunden": 8
+   "stunden": 4
   },
   {
    "nr": 27,
@@ -494,6 +506,22 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49309863113",
    "beschreibung": "Neues Grunddesign; in der TestFlight-App"
+  },
+  {
+   "titel": "Store-Texte 8 Sprachen",
+   "art": "Entwurf",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/STORE.md",
+   "beschreibung": "Name, Untertitel, Werbetext, Beschreibung, Stichwörter je Sprache"
+  },
+  {
+   "titel": "Datenschutzseite 8 Sprachen",
+   "art": "Webseite",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/docs/fangbuch/privacy.html",
+   "beschreibung": "nennt jetzt Wetter/Standort (WeatherKit)"
   }
  ],
  "festlegungen": [
@@ -519,6 +547,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Store-Texte und Datenschutz in 8 Sprachen; Standort fürs Wetter jetzt ehrlich genannt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün, Testversion auf TestFlight, neue Entwurfsseite, Grunddesign Seeblau/Signalorange gebaut."
