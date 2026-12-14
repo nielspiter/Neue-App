@@ -16,7 +16,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | flugtracker | Flugdaten-Schnittstelle | Geld/Vertrag | Anbieter auswählen | Inhaber | offen |
 | fuehrerschein | Amtlicher Fragenkatalog | Lizenz | Lizenz klären | Inhaber | offen |
 | boerse | Kursdaten-Lizenz (Fassung 1 ohne laufende Kurse); keine Anlageberatung (WpHG/KWG); Steuer-Übersicht keine Steuerberatung; Bank-Dokumente an KI nur geschwärzt mit Zustimmung | Lizenz/Recht/Daten | Rechtsprüfung der Texte vor Veröffentlichung; Kursquelle wählen, wenn laufende Kurse kommen | Inhaber | offen (Bau läuft) |
-| medizinwissen | Keine Diagnose, Haftung | Recht | prüfen lassen | Inhaber | offen |
 | boerse | Kursdaten-Lizenz; keine Anlageberatung | Lizenz/Recht | klären | Inhaber | offen |
 | medizinwissen | Keine Diagnose, Haftung (Zweckbestimmung „Lernhilfe aus eigenem Material“) | Recht (Medizinprodukt) | Abgrenzung prüfen lassen | Inhaber | offen |
 | medizinwissen | Name „Lernvisite“ | Recht (Marke) | Markenrecherche | Inhaber | offen |
