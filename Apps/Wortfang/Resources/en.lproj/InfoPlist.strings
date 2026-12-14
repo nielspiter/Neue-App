@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "Wortfang";
-"NSCameraUsageDescription" = "Wortfang takes photos of things and signs around you and turns them into words to learn.";
-"NSMicrophoneUsageDescription" = "Wortfang listens when you repeat a word so you can practise your pronunciation.";
-"NSSpeechRecognitionUsageDescription" = "Wortfang recognises on your iPhone which word you said when you repeat it.";
+"CFBundleDisplayName" = "Pictolex";
+"NSCameraUsageDescription" = "Pictolex takes photos of things and signs around you and turns them into words to learn.";
+"NSMicrophoneUsageDescription" = "Pictolex listens when you repeat a word so you can practise your pronunciation.";
+"NSSpeechRecognitionUsageDescription" = "Pictolex recognises on your iPhone which word you said when you repeat it.";

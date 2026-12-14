@@ -30,7 +30,7 @@
 "common.close" = "Zamknij";
 "common.save" = "Zapisz";
 "q.welcome.title" = "Ucz się słów z twojej codzienności";
-"q.welcome.sub" = "Fotografuj to, co jest wokół ciebie. Wortfang zamienia to w słowa ze zdaniem i wymową.";
+"q.welcome.sub" = "Fotografuj to, co jest wokół ciebie. Pictolex zamienia to w słowa ze zdaniem i wymową.";
 "q.welcome.b1" = "Zdjęcie kuchni, tabliczki lub menu: od 3 do 8 słów w kilka sekund";
 "q.welcome.b2" = "Krótka runda codziennie, powtórki według planu";
 "q.welcome.b3" = "Bez energii, bez serduszek, bez reklam";
@@ -59,7 +59,7 @@
 "plan.step2.body" = "Sfotografuj swoją kuchnię, tabliczkę albo menu. Sprawdzasz słowa, zanim zostaną zapisane.";
 "plan.step3.title" = "Jedna runda dziennie";
 "plan.step3.body" = "Słowa wracają po 1, 3, 7, 14 i 30 dniach. Błąd sprawia tylko, że słowo wraca wcześniej.";
-"plan.free" = "Zawsze za darmo: pakiet startowy, codzienna runda i 3 zdjęcia na próbę. Więcej zdjęć z Wortfang Plus, 7 dni za darmo.";
+"plan.free" = "Zawsze za darmo: pakiet startowy, codzienna runda i 3 zdjęcia na próbę. Więcej zdjęć z Pictolex Plus, 7 dni za darmo.";
 "plan.start" = "Zaczynamy";
 "today.streak" = "Dni z rzędu: %d";
 "today.streak.one" = "1 dzień z rzędu";
@@ -143,9 +143,9 @@
 "profile.learn.footer" = "Seria: dni %d. Jeden dzień w tygodniu możesz opuścić bez przerywania serii.";
 "profile.section.language" = "Język aplikacji";
 "profile.language.footer" = "Tłumaczenia i wyjaśnienia są w tym języku.";
-"profile.section.sub" = "Wortfang Plus";
-"profile.sub.active" = "Wortfang Plus jest aktywny";
-"profile.sub.get" = "Zobacz Wortfang Plus";
+"profile.section.sub" = "Pictolex Plus";
+"profile.sub.active" = "Pictolex Plus jest aktywny";
+"profile.sub.get" = "Zobacz Pictolex Plus";
 "profile.sub.free" = "Darmowe zdjęcia: jeszcze %d. Pakiet startowy i codzienna runda są zawsze za darmo.";
 "profile.settings" = "Subskrypcja, prywatność i pomoc";
 "profile.section.data" = "Karta danych";
@@ -155,10 +155,10 @@
 "datasheet.stays.body" = "Twoja historia nauki zostaje na tym iPhonie: sceny, słowa, zapisane zdjęcia i seria. Nie ma konta.";
 "datasheet.device" = "Wymowa";
 "datasheet.device.body" = "Wymowa pochodzi z głosu twojego iPhone'a i działa także bez sieci. Gdy powtarzasz słowo, iPhone sam je rozpoznaje; nic nie jest nagrywane ani wysyłane.";
-"reminder.title" = "Czas na Wortfang";
+"reminder.title" = "Czas na Pictolex";
 "reminder.body" = "Kilka minut, kilka słów. Twoja runda jest gotowa.";
 "paywall.headline" = "Uczciwie policzone.";
-"paywall.sub" = "Wortfang Plus: tyle zdjęć, ile chcesz. Najpierw to, co zostaje za darmo.";
+"paywall.sub" = "Pictolex Plus: tyle zdjęć, ile chcesz. Najpierw to, co zostaje za darmo.";
 "paywall.b.photos" = "Analiza zdjęć";
 "paywall.b.text" = "Czytanie menu i tabliczek";
 "paywall.b.round" = "Codzienna runda z powtórkami według planu";
@@ -218,7 +218,7 @@
 "round.type.question" = "Wpisz słowo (%@).";
 "round.nopenalty" = "Pomyłka? Bez kary – karta wróci jutro.";
 "round.speak.cant" = "Nie mogę teraz mówić";
-"round.speak.denied" = "Mówienie jest wyłączone, bo mikrofon lub rozpoznawanie mowy nie są dozwolone. Możesz je włączyć dla Wortfang w Ustawieniach iPhone'a.";
+"round.speak.denied" = "Mówienie jest wyłączone, bo mikrofon lub rozpoznawanie mowy nie są dozwolone. Możesz je włączyć dla Pictolex w Ustawieniach iPhone'a.";
 "round.speak.heard" = "Rozpoznano";
 "round.speak.listening" = "Słucham …";
 "round.speak.privacy" = "Rozpoznawanie działa tylko na tym iPhonie. Nic nie jest nagrywane ani wysyłane.";

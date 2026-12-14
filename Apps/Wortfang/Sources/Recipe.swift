@@ -43,7 +43,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Wortfang",
+        displayName: "Pictolex",
         theme: theme,
         // Gratis: Startpaket, Tagesrunde und 3 Fotos zum Ausprobieren (SOLL V2 nennt 3 Fotos je Tag: Wunsch an den Kern).
         freeScans: 3,

@@ -85,9 +85,8 @@ Markenname „Wortfang“ prüfen; Fotos an KI-Anbieter (Datenblatt, Zustimmung)
 (selbst erstellt → keine); App Store Connect Eintrag.
 
 ## 16. Marke und Gestaltung (Inhaber 14.12. 19:40/19:50, Pflicht)
-1. Internationaler Name: „Wortfang“ fällt durch (nur Deutsch). Vorschlag Claude: **Etiqo** (Wurzel „Etikett“ in allen 8 Sprachen gleich, e-TI-ko), Prüfung in `marke/namen.md`;
-   Astra schlägt unabhängig vor, Abstimmung bis 3 Runden, dann übernehmen. Untertitel im App Store je Sprache übersetzt, Name bleibt gleich.
+1. Internationaler Name: „Wortfang“ fällt durch (nur Deutsch). **Gewählt: Pictolex** (Einigung Claude + Astra in Runde 2, 14.12.2026; Ersatz Etivoca); Prüfung in `marke/namen.md`. Untertitel im App Store je Sprache übersetzt, Name bleibt gleich.
 2. Mehrsprachig von Anfang an: 8 Sprachen + Sprachumschalter (umgesetzt in L10n.swift).
-3. Reihenfolge: Name → Markenidee („jedem Ding im Alltag ein Etikett in der neuen Sprache aufkleben“) → Logo (Prägeband-Etikett) → Grundstile (Prägeband passt
+3. Reihenfolge: Name → Markenidee („Pictolex macht deine Welt zu deinem eigenen Wörterbuch: Prägebänder auf deinen Alltagsfotos“) → Logo (Prägeband-Etikett) → Grundstile (Prägeband passt
    bereits zur Markenidee) → Bildschirme. Ergebnis und verworfene Vorschläge in `marke/`.
 4. Jede Stufe Claude + Astra, blind, bis zu 3 Runden; Zusatzkriterium „passt zu Name und Markenidee“.
