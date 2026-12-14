@@ -10,3 +10,7 @@
 | 2026-12-14 17:45 | Annahme A4 | Gratis: Plan, Heute, Kinder-Infos; Plus 3,99 €/Monat, 29,99 €/Jahr, 7 Tage gratis | OFW 150–300 $/Jahr, Elterntakt 6,99 €/Monat; nur ein Elternteil zahlt |
 | 2026-12-14 17:45 | Annahme A5 | Nie „gerichtsfest“ werben; „geordnet und nachvollziehbar“, Hinweis „keine Rechtsberatung“ | DE-Recht, Hürde H1 |
 | 2026-12-14 17:45 | Annahme A6 | KI nur für Dokumentfotos (Elternbrief → Termine, Beleg → Ausgabe), keine Kinderfotos | Datensparsamkeit, Kern „Foto rein, KI raus“ |
+| 2026-12-14 21:00 | Annahme A5 | Name „Pendelplan“ fällt nach SOLL 19:50 durch (deutsch); Claude-Platz 1 „Tando“ (vorläufig, bis Astra-Abstimmung), Ordner bleibt Apps/Pendelplan | international, 8 Sprachen gleich; Marken in fremden Klassen (Apps/Pendelplan/marke/NAMENSPRUEFUNG.md) |
+| 2026-12-14 21:00 | Annahme A6 | Empfohlener Grundstil „Zeitkarte“ (Koralle/Kobalt, Alata/Mukta/Anonymous Pro), bis Abstimmung mit Astra | Fahrplan-/Pendler-Bild passt zur Markenidee, zwei gleichwertige Farben = keine Partei |
+| 2026-12-14 21:30 | Annahme A7 | Datenschutz-Satz „Plan, Ausgaben und Kinder-Infos bleiben auf diesem iPhone. Nur Fotos von Briefen und Belegen gehen kurz zur Auswertung.“ statt „Alles bleibt …“ | ehrlich (Fotos gehen zur KI), check_strings A17 |
+| 2026-12-14 21:30 | Annahme A8 | Testwoche mit lokaler Erinnerung am 5. Tag (Bezahlseite zeigt das) | ehrliche Bezahlseite |

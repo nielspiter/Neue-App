@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-14 17:45 Wien",
- "von": "1 App-Programmierung › Getrennte Eltern (Konto 1)",
+ "aktualisiert": "2026-12-14 21:45 Wien",
+ "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Leitbild OurFamilyWizard und Soll-Konzept fertig (Apps/Pendelplan, Zweig claude/eltern-leitbild). Video-Auftrag gestellt, Hürden eingetragen.",
+ "fortschritt": 25,
+ "stand": "Konto 2 übernimmt: Recherche nachgeholt (76 Bewertungen, Funktionsliste 45), 5 Grundstile + 8 Bildschirme × 5 Entwürfe, Proxy-Rezept fertig, Name vorläufig „Tando“; Astra-Aufträge (Name, Entwürfe) gestellt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile + je Bildschirm OFW-Nachzeichnung + 4 eigene, Astra entwirft mit.",
+ "naechstes": "Zweitprüfer-Bewertung, Astra-Ergebnisse abholen, Abstimmung, Platz 1 einbauen, App-Gerüst fertig, erster Prüflauf.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -47,8 +47,8 @@
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "teuer, zwei Abos, Fehler; gewünscht: Deutsch, günstig, allein nutzbar",
-   "link": "claude/eltern-leitbild:Apps/Pendelplan/"
+   "ergebnis": "76 Bewertungen (OFW 52), 66 negativ; Sterne nur bei 5 einzeln belegt; ~100 Quellen, 37 Hilfe-Artikel",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/recherche/"
   },
   {
    "nr": 5,
@@ -62,10 +62,10 @@
   {
    "nr": 6,
    "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "titel": "Recherche Videos (Variante C: 45 OFW + 15 TalkingParents + 15 AppClose)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "10 von 75 ausgewertet; Auftrag Variante C gestellt 14.12.",
    "link": ""
   },
   {
@@ -74,8 +74,8 @@
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md Abschnitt 3",
-   "link": "claude/eltern-leitbild:Apps/Pendelplan/"
+   "ergebnis": "45 OFW-Funktionen: 12 haben wir, 12 besser, 13 bewusst nicht",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/recherche/FUNKTIONSLISTE.md"
   },
   {
    "nr": 8,
@@ -107,26 +107,26 @@
   {
    "nr": 11,
    "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "titel": "Entwürfe Claude: 5 Grundstile + 8 Bildschirme × 5 Varianten (je 1 OFW-Nachzeichnung)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "40 HTML-Entwürfe, Bilder in hell/dunkel",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/entwuerfe/"
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
+   "titel": "Astra: eigene Entwürfe (≥ 3 Grundstile, 2 Varianten je Bildschirm) + Name/Symbol",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Aufträge frage-name-eltern-1 und frage-design-eltern-entwurf-1 in der Warteschlange",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
+   "titel": "Bewertung A–F mit zweitem Prüfer, Abstimmung Claude + Astra bis 3 Runden, Platz 1",
+   "status": "in Arbeit",
    "datum": "",
    "ergebnis": "",
    "link": ""
@@ -134,20 +134,20 @@
   {
    "nr": 14,
    "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
+   "titel": "Wahl je Bildschirm: Platz 1 der Abstimmung gilt als vorab freigegeben (SOLL 18:15 A)",
+   "status": "erledigt",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "keine Frage nötig",
    "link": ""
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "Proxy-Rezept pendelplan.ts + Test fertig (94/94 grün); App-Gerüst in Arbeit",
+   "link": "claude/eltern-leitbild:proxy/src/recipes/pendelplan.ts"
   },
   {
    "nr": 16,
@@ -274,6 +274,33 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Name international (Claude + Astra, Prüfung Marken/Domains/8 Sprachen)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude: 1 Tando, 2 Bicasa, 3 Ambilo (vorläufig); Astra ausstehend",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/marke/"
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Name/Marke vor Veröffentlichung prüfen (Domains, TMview Kl. 9/42/45, App Store)",
+   "status": "offen",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/marke/"
+  },
+  {
+   "nr": 32,
+   "phase": "Entwürfe",
+   "titel": "Bildschirm-Katalog OFW/TalkingParents/AppClose (BILDSCHIRME.md) und Nachbesserung bei 30/45/75 Videos",
+   "status": "offen",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": ""
   }
  ],
  "meilensteine": [
@@ -349,6 +376,13 @@
    "datum": "2026-12-14",
    "repo_pfad": "Apps/Pendelplan/SOLL.md",
    "zweig": "claude/eltern-leitbild"
+  },
+  {
+   "titel": "Entwürfe (8 Bildschirme × 5, 5 Grundstile)",
+   "repo_pfad": "Apps/Pendelplan/entwuerfe/",
+   "zweig": "claude/eltern-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
   }
  ],
  "leitbild_info": {
