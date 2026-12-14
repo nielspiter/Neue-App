@@ -1,0 +1,487 @@
+{
+  "e120": {
+    "name": "Carmim (cochonilha)",
+    "why": "Corante vermelho obtido de cochonilhas (insetos). As escolas jurídicas divergem sobre se os insetos são permitidos. Não é vegetariano.",
+    "ask": ""
+  },
+  "e441": {
+    "name": "Gelatina",
+    "why": "Geralmente de porco ou de vaca, mais raramente de peixe. A espécie animal muitas vezes não consta da embalagem.",
+    "ask": "De que animal provém a gelatina do seu produto e tem certificação halal ou kosher?"
+  },
+  "e470a": {
+    "name": "Sais de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Sais de ácidos gordos» (E470a) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e470b": {
+    "name": "Sais de magnésio de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Sais de magnésio de ácidos gordos» (E470b) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e471": {
+    "name": "Mono- e diglicéridos de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Mono- e diglicéridos de ácidos gordos» (E471) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e472a": {
+    "name": "Ésteres acéticos de mono- e diglicéridos de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ésteres acéticos de mono- e diglicéridos de ácidos gordos» (E472a) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e472b": {
+    "name": "Ésteres lácticos de mono- e diglicéridos de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ésteres lácticos de mono- e diglicéridos de ácidos gordos» (E472b) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e472c": {
+    "name": "Ésteres cítricos de mono- e diglicéridos de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ésteres cítricos de mono- e diglicéridos de ácidos gordos» (E472c) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e472e": {
+    "name": "Ésteres mono- e diacetiltartáricos de mono- e diglicéridos de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ésteres mono- e diacetiltartáricos de mono- e diglicéridos de ácidos gordos» (E472e) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e473": {
+    "name": "Ésteres de sacarose de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ésteres de sacarose de ácidos gordos» (E473) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e475": {
+    "name": "Ésteres de poliglicerol de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ésteres de poliglicerol de ácidos gordos» (E475) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e477": {
+    "name": "Ésteres de propano-1,2-diol de ácidos gordos",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ésteres de propano-1,2-diol de ácidos gordos» (E477) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e481": {
+    "name": "Estearoil-2-lactilato de sódio",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Estearoil-2-lactilato de sódio» (E481) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e482": {
+    "name": "Estearoil-2-lactilato de cálcio",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Estearoil-2-lactilato de cálcio» (E482) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e491": {
+    "name": "Monoestearato de sorbitano",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Monoestearato de sorbitano» (E491) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e492": {
+    "name": "Triestearato de sorbitano",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Triestearato de sorbitano» (E492) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e570": {
+    "name": "Ácidos gordos (ácido esteárico)",
+    "why": "Produzido a partir de ácidos gordos. Estes podem provir de gordura vegetal ou animal, incluindo de porco. A embalagem geralmente não o indica.",
+    "ask": "O ingrediente «Ácidos gordos (ácido esteárico)» (E570) do seu produto provém de gorduras vegetais ou animais e, se for animal, de que animal?"
+  },
+  "e476": {
+    "name": "Polirricinoleato de poliglicerol",
+    "why": "Geralmente de óleo de rícino. O glicerol que contém pode, raramente, ser de origem animal.",
+    "ask": ""
+  },
+  "e422": {
+    "name": "Glicerol",
+    "why": "Pode ser produzido a partir de óleo vegetal, de gordura animal ou por via química.",
+    "ask": "A partir de que matéria-prima é obtido o glicerol (E422) do seu produto?"
+  },
+  "e542": {
+    "name": "Fosfato de osso",
+    "why": "Produzido a partir de ossos de animais.",
+    "ask": "De que animal provém o fosfato de osso (E542)?"
+  },
+  "e901": {
+    "name": "Cera de abelha",
+    "why": "Cera produzida por abelhas, muitas vezes usada como revestimento de doces. Não é vegano.",
+    "ask": ""
+  },
+  "e904": {
+    "name": "Goma-laca",
+    "why": "Resina segregada por cochonilhas-da-laca; revestimento de doces e fruta. A maioria das interpretações permite-a, as mais estritas não.",
+    "ask": ""
+  },
+  "e913": {
+    "name": "Lanolina (gordura de lã)",
+    "why": "Gordura da lã de ovelha, também matéria-prima da vitamina D3. O animal não é abatido para isso.",
+    "ask": ""
+  },
+  "e920": {
+    "name": "L-cisteína",
+    "why": "Agente de tratamento da farinha em produtos de panificação. Pode ser obtida de penas ou pelos, mas também por via microbiana.",
+    "ask": "Como é produzida a L-cisteína (E920) do seu produto: a partir de penas ou pelos, ou por via microbiana?"
+  },
+  "e966": {
+    "name": "Lactitol",
+    "why": "Substituto do açúcar obtido da lactose. Não é vegano.",
+    "ask": ""
+  },
+  "e1105": {
+    "name": "Lisozima",
+    "why": "Conservante obtido da clara de ovo de galinha, frequentemente no queijo. Não é vegano.",
+    "ask": ""
+  },
+  "e1510": {
+    "name": "Álcool (etanol)",
+    "why": "Álcool como ingrediente. Excluído para a maioria das pessoas que comem halal.",
+    "ask": ""
+  },
+  "e627": {
+    "name": "Guanilato dissódico",
+    "why": "Intensificador de sabor. Geralmente obtido de levedura, mas pode provir de peixe ou carne.",
+    "ask": "O guanilato dissódico (E627) provém de levedura ou de peixe ou carne?"
+  },
+  "e631": {
+    "name": "Inosinato dissódico",
+    "why": "Intensificador de sabor. Muitas vezes obtido de carne ou peixe, por vezes por fermentação de amido.",
+    "ask": "O inosinato dissódico (E631) provém de carne, de peixe ou de fermentação vegetal?"
+  },
+  "e635": {
+    "name": "5'-ribonucleótidos dissódicos",
+    "why": "Mistura de E627 e E631, com a mesma origem que estes.",
+    "ask": ""
+  },
+  "e322": {
+    "name": "Lecitina",
+    "why": "Geralmente de soja ou girassol, raramente de ovo.",
+    "ask": ""
+  },
+  "e160a": {
+    "name": "Betacaroteno",
+    "why": "Corante amarelo. Em pó, por vezes leva gelatina como suporte.",
+    "ask": ""
+  },
+  "vitd3": {
+    "name": "Vitamina D3",
+    "why": "Geralmente obtida da lã de ovelha (lanolina), raramente de líquenes.",
+    "ask": "A partir de que matéria-prima é obtida a vitamina D3 do seu produto?"
+  },
+  "aroma": {
+    "name": "Aroma",
+    "why": "Os aromas são muitas vezes dissolvidos em álcool, e a origem não é indicada. Geralmente vegetais ou sintéticos.",
+    "ask": "O aroma do seu produto contém álcool como suporte ou componentes de origem animal?"
+  },
+  "rennet": {
+    "name": "Coalho (coalho de vitelo)",
+    "why": "O coalho usado para coagular o queijo, sem outra indicação, provém geralmente do estômago de vitelo.",
+    "ask": "Utilizam coalho animal ou coalho microbiano e, se for animal, de animais abatidos segundo as regras halal ou kosher?"
+  },
+  "microrennet": {
+    "name": "Coalho microbiano",
+    "why": "Coalho obtido de microrganismos em vez do estômago de vitelo.",
+    "ask": ""
+  },
+  "cheese": {
+    "name": "Queijo",
+    "why": "O queijo é muitas vezes feito com coalho animal; o tipo de coalho raramente consta da embalagem.",
+    "ask": "O queijo do seu produto é feito com coalho animal ou microbiano?"
+  },
+  "dairy": {
+    "name": "Leite e produtos lácteos",
+    "why": "Produto lácteo. Não é vegano. Para kosher: considerado lácteo.",
+    "ask": ""
+  },
+  "plantmilk": {
+    "name": "Parece animal, é vegetal",
+    "why": "O nome faz lembrar leite, carne ou mel, mas o ingrediente é vegetal ou fermentado (p. ex. manteiga de cacau, leite de coco, ácido láctico E270).",
+    "ask": ""
+  },
+  "egg": {
+    "name": "Ovo",
+    "why": "De galinha. Vegetariano, mas não vegano.",
+    "ask": ""
+  },
+  "honey": {
+    "name": "Mel",
+    "why": "Produzido por abelhas. Excluído para a maioria dos veganos.",
+    "ask": ""
+  },
+  "pork": {
+    "name": "Porco",
+    "why": "De porco.",
+    "ask": ""
+  },
+  "beef": {
+    "name": "Vaca",
+    "why": "A carne de vaca é permitida se o abate for feito corretamente. Se assim foi, não consta da lista de ingredientes.",
+    "ask": "A carne de vaca provém de abate com certificação halal ou kosher?"
+  },
+  "poultry": {
+    "name": "Aves",
+    "why": "A carne de aves é permitida se o abate for feito corretamente. Se assim foi, não consta da lista de ingredientes.",
+    "ask": "A carne de aves provém de abate com certificação halal ou kosher?"
+  },
+  "meat": {
+    "name": "Carne ou gordura animal",
+    "why": "De origem animal. A espécie ou o abate nem sempre são indicados.",
+    "ask": "De que animal provém o ingrediente e o abate tem certificação halal ou kosher?"
+  },
+  "fish": {
+    "name": "Peixe",
+    "why": "Segundo todas as interpretações, o peixe é compatível com halal. Para kosher, o peixe tem de ter barbatanas e escamas; a espécie nem sempre é indicada.",
+    "ask": "Que espécie de peixe contém o seu produto?"
+  },
+  "shellfish": {
+    "name": "Marisco",
+    "why": "Excluído para kosher. Halal segundo a maioria das interpretações, mas não segundo a hanafita.",
+    "ask": ""
+  },
+  "wine": {
+    "name": "Vinho e aguardente vínica",
+    "why": "Álcool de uvas. Excluído para halal; para kosher, o vinho precisa de supervisão. O vinho é por vezes clarificado com substâncias de origem animal.",
+    "ask": "O vinho do seu produto tem certificação kosher e é clarificado com substâncias de origem animal?"
+  },
+  "spirits": {
+    "name": "Cerveja e bebidas espirituosas",
+    "why": "Álcool como ingrediente. Excluído para halal.",
+    "ask": ""
+  },
+  "grape": {
+    "name": "Sumo de uva",
+    "why": "Vegetal. Para kosher, os produtos de uva precisam de supervisão.",
+    "ask": ""
+  },
+  "winevinegar": {
+    "name": "Vinagre de vinho",
+    "why": "O vinagre já não é álcool; a maioria das interpretações permite-o. Para kosher, como produto de uva, precisa de supervisão.",
+    "ask": ""
+  },
+  "insectprotein": {
+    "name": "Insetos",
+    "why": "Ingrediente feito de insetos. As escolas jurídicas divergem sobre se é permitido; os gafanhotos são geralmente considerados permitidos.",
+    "ask": ""
+  },
+  "e100": {
+    "name": "Curcumina",
+    "why": "Corante amarelo da curcuma.",
+    "ask": ""
+  },
+  "e150a": {
+    "name": "Caramelo simples",
+    "why": "Corante castanho de açúcar aquecido.",
+    "ask": ""
+  },
+  "e150d": {
+    "name": "Caramelo sulfito-amónia",
+    "why": "Corante castanho de açúcar, p. ex. em bebidas de cola.",
+    "ask": ""
+  },
+  "e160c": {
+    "name": "Extrato de pimentão",
+    "why": "Corante vermelho de pimentão.",
+    "ask": ""
+  },
+  "e162": {
+    "name": "Vermelho de beterraba",
+    "why": "Corante vermelho de beterraba, alternativa vegetal ao carmim.",
+    "ask": ""
+  },
+  "e163": {
+    "name": "Antocianinas",
+    "why": "Corante de bagas, uvas ou couve-roxa. Se for de cascas de uva, pode precisar de supervisão para kosher.",
+    "ask": ""
+  },
+  "e170": {
+    "name": "Carbonato de cálcio",
+    "why": "Calcário, mineral.",
+    "ask": ""
+  },
+  "e200": {
+    "name": "Ácido sórbico",
+    "why": "Conservante, produzido por via química.",
+    "ask": ""
+  },
+  "e202": {
+    "name": "Sorbato de potássio",
+    "why": "Conservante, produzido por via química.",
+    "ask": ""
+  },
+  "e211": {
+    "name": "Benzoato de sódio",
+    "why": "Conservante, produzido por via química.",
+    "ask": ""
+  },
+  "e250": {
+    "name": "Nitrito de sódio",
+    "why": "Sal de cura para enchidos. A substância em si é mineral; o que conta é o enchido.",
+    "ask": ""
+  },
+  "e270": {
+    "name": "Ácido láctico",
+    "why": "Obtido por fermentação de açúcar, não do leite.",
+    "ask": ""
+  },
+  "e290": {
+    "name": "Dióxido de carbono",
+    "why": "Gás carbónico, mineral.",
+    "ask": ""
+  },
+  "e300": {
+    "name": "Ácido ascórbico (vitamina C)",
+    "why": "Vitamina C, geralmente produzida por fermentação.",
+    "ask": ""
+  },
+  "e306": {
+    "name": "Tocoferóis (vitamina E)",
+    "why": "Vitamina E de óleos vegetais.",
+    "ask": ""
+  },
+  "e330": {
+    "name": "Ácido cítrico",
+    "why": "Acidificante, produzido por fermentação.",
+    "ask": ""
+  },
+  "e331": {
+    "name": "Citratos de sódio",
+    "why": "Sais do ácido cítrico.",
+    "ask": ""
+  },
+  "e406": {
+    "name": "Ágar-ágar",
+    "why": "Gelificante de algas, alternativa vegetal à gelatina.",
+    "ask": ""
+  },
+  "e407": {
+    "name": "Carragenina",
+    "why": "Espessante de algas vermelhas.",
+    "ask": ""
+  },
+  "e410": {
+    "name": "Goma de alfarroba",
+    "why": "Espessante de sementes de alfarrobeira.",
+    "ask": ""
+  },
+  "e412": {
+    "name": "Goma de guar",
+    "why": "Espessante do feijão-guar.",
+    "ask": ""
+  },
+  "e414": {
+    "name": "Goma arábica",
+    "why": "Seiva vegetal da acácia.",
+    "ask": ""
+  },
+  "e415": {
+    "name": "Goma xantana",
+    "why": "Espessante obtido de açúcar por bactérias.",
+    "ask": ""
+  },
+  "e440": {
+    "name": "Pectina",
+    "why": "Gelificante de maçãs ou cascas de citrinos.",
+    "ask": ""
+  },
+  "e450": {
+    "name": "Difosfatos",
+    "why": "Levedante, mineral.",
+    "ask": ""
+  },
+  "e500": {
+    "name": "Carbonatos de sódio (bicarbonato)",
+    "why": "Levedante, mineral.",
+    "ask": ""
+  },
+  "e621": {
+    "name": "Glutamato monossódico",
+    "why": "Intensificador de sabor, produzido por fermentação de açúcar ou amido.",
+    "ask": ""
+  },
+  "e950": {
+    "name": "Acessulfame K",
+    "why": "Edulcorante, produzido por via química.",
+    "ask": ""
+  },
+  "e951": {
+    "name": "Aspartame",
+    "why": "Edulcorante, produzido por via química.",
+    "ask": ""
+  },
+  "e955": {
+    "name": "Sucralose",
+    "why": "Edulcorante, produzido por via química.",
+    "ask": ""
+  },
+  "e960": {
+    "name": "Glicosídeos de esteviol",
+    "why": "Edulcorante da planta estévia.",
+    "ask": ""
+  },
+  "e965": {
+    "name": "Maltitol",
+    "why": "Substituto do açúcar obtido de amido.",
+    "ask": ""
+  },
+  "e1442": {
+    "name": "Amido modificado",
+    "why": "De amido de milho, batata ou trigo.",
+    "ask": ""
+  },
+  "vanillaextract": {
+    "name": "Extrato de baunilha",
+    "why": "Geralmente extraído com álcool; no produto final resta pouco. As interpretações divergem.",
+    "ask": "O extrato de baunilha do seu produto contém álcool?"
+  },
+  "soysauce": {
+    "name": "Molho de soja",
+    "why": "Fabricado a partir de soja e trigo; durante a fermentação forma-se algum álcool, por vezes é adicionado álcool.",
+    "ask": "É adicionado álcool ao molho de soja do seu produto?"
+  },
+  "mirin": {
+    "name": "Vinho de arroz (mirin, saqué)",
+    "why": "Álcool de arroz. Excluído para halal.",
+    "ask": ""
+  },
+  "e334": {
+    "name": "Ácido tartárico",
+    "why": "Acidificante, geralmente de resíduos da produção de vinho. Não é álcool; para kosher, a origem no vinho pode contar.",
+    "ask": ""
+  },
+  "e336": {
+    "name": "Tartaratos de potássio (cremor tártaro)",
+    "why": "Levedante de tártaro, um resíduo da produção de vinho.",
+    "ask": ""
+  },
+  "e101": {
+    "name": "Riboflavina (vitamina B2)",
+    "why": "Corante amarelo, geralmente produzido por fermentação.",
+    "ask": ""
+  },
+  "e160b": {
+    "name": "Anato",
+    "why": "Corante vermelho-alaranjado das sementes do urucum.",
+    "ask": ""
+  },
+  "e172": {
+    "name": "Óxidos de ferro",
+    "why": "Corantes minerais.",
+    "ask": ""
+  },
+  "e903": {
+    "name": "Cera de carnaúba",
+    "why": "Cera vegetal de folhas de palmeira, revestimento de doces.",
+    "ask": ""
+  },
+  "e1520": {
+    "name": "Propilenoglicol",
+    "why": "Suporte para aromas, produzido por via química.",
+    "ask": ""
+  },
+  "e1518": {
+    "name": "Triacetina",
+    "why": "Suporte feito de glicerol e ácido acético; o glicerol pode, raramente, ser de origem animal.",
+    "ask": ""
+  },
+  "e640": {
+    "name": "Glicina",
+    "why": "Intensificador de sabor, hoje geralmente produzido por via química, antigamente a partir de gelatina.",
+    "ask": ""
+  }
+}

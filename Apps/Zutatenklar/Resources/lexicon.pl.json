@@ -1,0 +1,487 @@
+{
+  "e120": {
+    "name": "Karmin (koszenila)",
+    "why": "Czerwony barwnik z czerwców (owadów). Szkoły prawne różnie oceniają, czy owady są dozwolone. Nie jest wegetariański.",
+    "ask": ""
+  },
+  "e441": {
+    "name": "Żelatyna",
+    "why": "Najczęściej wieprzowa lub wołowa, rzadziej z ryb. Gatunek zwierzęcia często nie jest podany na opakowaniu.",
+    "ask": "Z jakiego zwierzęcia pochodzi żelatyna w Państwa produkcie i czy posiada certyfikat halal lub koszerny?"
+  },
+  "e470a": {
+    "name": "Sole kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Sole kwasów tłuszczowych” (E470a) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e470b": {
+    "name": "Sole magnezowe kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Sole magnezowe kwasów tłuszczowych” (E470b) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e471": {
+    "name": "Mono- i diglicerydy kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Mono- i diglicerydy kwasów tłuszczowych” (E471) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e472a": {
+    "name": "Estry kwasu octowego mono- i diglicerydów kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Estry kwasu octowego mono- i diglicerydów kwasów tłuszczowych” (E472a) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e472b": {
+    "name": "Estry kwasu mlekowego mono- i diglicerydów kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Estry kwasu mlekowego mono- i diglicerydów kwasów tłuszczowych” (E472b) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e472c": {
+    "name": "Estry kwasu cytrynowego mono- i diglicerydów kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Estry kwasu cytrynowego mono- i diglicerydów kwasów tłuszczowych” (E472c) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e472e": {
+    "name": "Estry mono- i diacetylowinowe mono- i diglicerydów kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Estry mono- i diacetylowinowe mono- i diglicerydów kwasów tłuszczowych” (E472e) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e473": {
+    "name": "Estry sacharozy i kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Estry sacharozy i kwasów tłuszczowych” (E473) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e475": {
+    "name": "Estry poliglicerolu i kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Estry poliglicerolu i kwasów tłuszczowych” (E475) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e477": {
+    "name": "Estry propano-1,2-diolu i kwasów tłuszczowych",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Estry propano-1,2-diolu i kwasów tłuszczowych” (E477) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e481": {
+    "name": "Stearoilo-2-mleczan sodu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Stearoilo-2-mleczan sodu” (E481) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e482": {
+    "name": "Stearoilo-2-mleczan wapnia",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Stearoilo-2-mleczan wapnia” (E482) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e491": {
+    "name": "Monostearynian sorbitanu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Monostearynian sorbitanu” (E491) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e492": {
+    "name": "Tristearynian sorbitanu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Tristearynian sorbitanu” (E492) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e570": {
+    "name": "Kwasy tłuszczowe (kwas stearynowy)",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Czy składnik „Kwasy tłuszczowe (kwas stearynowy)” (E570) w Państwa produkcie pochodzi z tłuszczów roślinnych czy zwierzęcych, a jeśli zwierzęcych, to z jakiego zwierzęcia?"
+  },
+  "e476": {
+    "name": "Polirycynoleinian poliglicerolu",
+    "why": "Najczęściej z oleju rycynowego. Zawarty w nim glicerol rzadko może być pochodzenia zwierzęcego.",
+    "ask": ""
+  },
+  "e422": {
+    "name": "Glicerol",
+    "why": "Może być wytwarzany z oleju roślinnego, z tłuszczu zwierzęcego lub chemicznie.",
+    "ask": "Z czego pozyskiwany jest glicerol (E422) w Państwa produkcie?"
+  },
+  "e542": {
+    "name": "Fosforan kostny",
+    "why": "Wytwarzany z kości zwierzęcych.",
+    "ask": "Z jakiego zwierzęcia pochodzi fosforan kostny (E542)?"
+  },
+  "e901": {
+    "name": "Wosk pszczeli",
+    "why": "Wosk wytwarzany przez pszczoły, często jako powłoka słodyczy. Nie jest wegański.",
+    "ask": ""
+  },
+  "e904": {
+    "name": "Szelak",
+    "why": "Żywica wydzielana przez czerwce lakowe; powłoka słodyczy i owoców. Większość interpretacji na nią zezwala, surowe nie.",
+    "ask": ""
+  },
+  "e913": {
+    "name": "Lanolina (tłuszcz z wełny)",
+    "why": "Tłuszcz z owczej wełny, także surowiec do witaminy D3. Zwierzę nie jest w tym celu zabijane.",
+    "ask": ""
+  },
+  "e920": {
+    "name": "L-cysteina",
+    "why": "Środek do przetwarzania mąki w pieczywie. Może być wytwarzana z piór lub włosów, ale także mikrobiologicznie.",
+    "ask": "W jaki sposób wytwarzana jest L-cysteina (E920) w Państwa produkcie: z piór lub włosów czy mikrobiologicznie?"
+  },
+  "e966": {
+    "name": "Laktitol",
+    "why": "Substancja słodząca z cukru mlecznego (laktozy). Nie jest wegańska.",
+    "ask": ""
+  },
+  "e1105": {
+    "name": "Lizozym",
+    "why": "Konserwant z białka jaja kurzego, często w serach. Nie jest wegański.",
+    "ask": ""
+  },
+  "e1510": {
+    "name": "Alkohol (etanol)",
+    "why": "Alkohol jako składnik. Wykluczony dla większości osób jedzących halal.",
+    "ask": ""
+  },
+  "e627": {
+    "name": "Guanylan disodowy",
+    "why": "Wzmacniacz smaku. Najczęściej z drożdży, ale może pochodzić z ryb lub mięsa.",
+    "ask": "Czy guanylan disodowy (E627) pochodzi z drożdży, czy z ryb lub mięsa?"
+  },
+  "e631": {
+    "name": "Inozynian disodowy",
+    "why": "Wzmacniacz smaku. Często z mięsa lub ryb, czasem z fermentacji skrobi.",
+    "ask": "Czy inozynian disodowy (E631) pochodzi z mięsa, ryb czy z fermentacji roślinnej?"
+  },
+  "e635": {
+    "name": "5'-rybonukleotydy disodowe",
+    "why": "Mieszanina E627 i E631, pochodzenie jak w ich przypadku.",
+    "ask": ""
+  },
+  "e322": {
+    "name": "Lecytyna",
+    "why": "Najczęściej z soi lub słonecznika, rzadko z jaj.",
+    "ask": ""
+  },
+  "e160a": {
+    "name": "Beta-karoten",
+    "why": "Żółty barwnik. W proszku czasem z żelatyną jako nośnikiem.",
+    "ask": ""
+  },
+  "vitd3": {
+    "name": "Witamina D3",
+    "why": "Najczęściej pozyskiwana z owczej wełny (lanoliny), rzadko z porostów.",
+    "ask": "Z czego pozyskiwana jest witamina D3 w Państwa produkcie?"
+  },
+  "aroma": {
+    "name": "Aromat",
+    "why": "Aromaty często rozpuszcza się w alkoholu, a pochodzenie nie jest podane. Najczęściej roślinne lub syntetyczne.",
+    "ask": "Czy aromat w Państwa produkcie zawiera alkohol jako nośnik lub składniki pochodzenia zwierzęcego?"
+  },
+  "rennet": {
+    "name": "Podpuszczka (cielęca)",
+    "why": "Podpuszczka do ścinania sera bez dodatkowego oznaczenia pochodzi zwykle z żołądka cieląt.",
+    "ask": "Czy stosują Państwo podpuszczkę zwierzęcą czy mikrobiologiczną, a jeśli zwierzęcą, to od zwierząt ubitych zgodnie z zasadami halal lub koszernymi?"
+  },
+  "microrennet": {
+    "name": "Podpuszczka mikrobiologiczna",
+    "why": "Podpuszczka z mikroorganizmów zamiast z żołądka cieląt.",
+    "ask": ""
+  },
+  "cheese": {
+    "name": "Ser",
+    "why": "Ser często wytwarza się z podpuszczką zwierzęcą; jaka to podpuszczka, rzadko jest podane na opakowaniu.",
+    "ask": "Czy ser w Państwa produkcie jest wytwarzany z podpuszczką zwierzęcą czy mikrobiologiczną?"
+  },
+  "dairy": {
+    "name": "Mleko i przetwory mleczne",
+    "why": "Produkt mleczny. Nie jest wegański. W kuchni koszernej: uznawany za mleczny.",
+    "ask": ""
+  },
+  "plantmilk": {
+    "name": "Brzmi zwierzęco, jest roślinne",
+    "why": "Nazwa kojarzy się z mlekiem, mięsem lub miodem, ale składnik jest roślinny lub fermentowany (np. masło kakaowe, mleko kokosowe, kwas mlekowy E270).",
+    "ask": ""
+  },
+  "egg": {
+    "name": "Jaja",
+    "why": "Od kury. Wegetariańskie, ale nie wegańskie.",
+    "ask": ""
+  },
+  "honey": {
+    "name": "Miód",
+    "why": "Od pszczół. Wykluczony dla większości wegan.",
+    "ask": ""
+  },
+  "pork": {
+    "name": "Wieprzowina",
+    "why": "Od świni.",
+    "ask": ""
+  },
+  "beef": {
+    "name": "Wołowina",
+    "why": "Wołowina jest dozwolona, jeśli ubój odbył się prawidłowo. Czy tak było, nie wynika z wykazu składników.",
+    "ask": "Czy wołowina pochodzi z uboju z certyfikatem halal lub koszernym?"
+  },
+  "poultry": {
+    "name": "Drób",
+    "why": "Drób jest dozwolony, jeśli ubój odbył się prawidłowo. Czy tak było, nie wynika z wykazu składników.",
+    "ask": "Czy drób pochodzi z uboju z certyfikatem halal lub koszernym?"
+  },
+  "meat": {
+    "name": "Mięso lub tłuszcz zwierzęcy",
+    "why": "Pochodzenia zwierzęcego. Gatunek zwierzęcia lub sposób uboju nie zawsze są podane.",
+    "ask": "Z jakiego zwierzęcia pochodzi składnik i czy ubój ma certyfikat halal lub koszerny?"
+  },
+  "fish": {
+    "name": "Ryby",
+    "why": "Według wszystkich interpretacji ryby są zgodne z halal. Do kuchni koszernej ryba musi mieć płetwy i łuski; gatunek nie zawsze jest podany.",
+    "ask": "Jaki gatunek ryby zawiera Państwa produkt?"
+  },
+  "shellfish": {
+    "name": "Owoce morza",
+    "why": "Wykluczone w kuchni koszernej. Halal według większości interpretacji, według hanafickiej nie.",
+    "ask": ""
+  },
+  "wine": {
+    "name": "Wino i brandy",
+    "why": "Alkohol z winogron. Wykluczony dla halal; wino koszerne wymaga nadzoru. Wino bywa klarowane substancjami pochodzenia zwierzęcego.",
+    "ask": "Czy wino w Państwa produkcie ma certyfikat koszerny i czy jest klarowane substancjami pochodzenia zwierzęcego?"
+  },
+  "spirits": {
+    "name": "Piwo i napoje spirytusowe",
+    "why": "Alkohol jako składnik. Wykluczony dla halal.",
+    "ask": ""
+  },
+  "grape": {
+    "name": "Sok winogronowy",
+    "why": "Roślinny. Koszerne produkty z winogron wymagają nadzoru.",
+    "ask": ""
+  },
+  "winevinegar": {
+    "name": "Ocet winny",
+    "why": "Ocet nie jest już alkoholem; większość interpretacji na niego zezwala. Jako produkt z winogron wymaga nadzoru, by był koszerny.",
+    "ask": ""
+  },
+  "insectprotein": {
+    "name": "Owady",
+    "why": "Składnik z owadów. Szkoły prawne różnie oceniają, czy jest dozwolony; szarańcza jest zwykle uznawana za dozwoloną.",
+    "ask": ""
+  },
+  "e100": {
+    "name": "Kurkumina",
+    "why": "Żółty barwnik z kurkumy.",
+    "ask": ""
+  },
+  "e150a": {
+    "name": "Karmel zwykły",
+    "why": "Brązowy barwnik z podgrzanego cukru.",
+    "ask": ""
+  },
+  "e150d": {
+    "name": "Karmel amoniakalno-siarczynowy",
+    "why": "Brązowy barwnik z cukru, np. w coli.",
+    "ask": ""
+  },
+  "e160c": {
+    "name": "Ekstrakt z papryki",
+    "why": "Czerwony barwnik z papryki.",
+    "ask": ""
+  },
+  "e162": {
+    "name": "Czerwień buraczana",
+    "why": "Czerwony barwnik z buraków ćwikłowych, roślinna alternatywa dla karminu.",
+    "ask": ""
+  },
+  "e163": {
+    "name": "Antocyjany",
+    "why": "Barwnik z jagód, winogron lub czerwonej kapusty. Ze skórek winogron może wymagać nadzoru, by był koszerny.",
+    "ask": ""
+  },
+  "e170": {
+    "name": "Węglan wapnia",
+    "why": "Kreda, mineralny.",
+    "ask": ""
+  },
+  "e200": {
+    "name": "Kwas sorbowy",
+    "why": "Konserwant, wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e202": {
+    "name": "Sorbinian potasu",
+    "why": "Konserwant, wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e211": {
+    "name": "Benzoesan sodu",
+    "why": "Konserwant, wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e250": {
+    "name": "Azotyn sodu",
+    "why": "Sól peklująca do wędlin. Sama substancja jest mineralna; liczy się wędlina.",
+    "ask": ""
+  },
+  "e270": {
+    "name": "Kwas mlekowy",
+    "why": "Otrzymywany przez fermentację cukru, nie z mleka.",
+    "ask": ""
+  },
+  "e290": {
+    "name": "Dwutlenek węgla",
+    "why": "Kwas węglowy (gaz w napojach), mineralny.",
+    "ask": ""
+  },
+  "e300": {
+    "name": "Kwas askorbinowy (witamina C)",
+    "why": "Witamina C, najczęściej wytwarzana przez fermentację.",
+    "ask": ""
+  },
+  "e306": {
+    "name": "Tokoferole (witamina E)",
+    "why": "Witamina E z olejów roślinnych.",
+    "ask": ""
+  },
+  "e330": {
+    "name": "Kwas cytrynowy",
+    "why": "Regulator kwasowości, wytwarzany przez fermentację.",
+    "ask": ""
+  },
+  "e331": {
+    "name": "Cytryniany sodu",
+    "why": "Sole kwasu cytrynowego.",
+    "ask": ""
+  },
+  "e406": {
+    "name": "Agar",
+    "why": "Substancja żelująca z alg, roślinna alternatywa dla żelatyny.",
+    "ask": ""
+  },
+  "e407": {
+    "name": "Karagen",
+    "why": "Zagęstnik z krasnorostów.",
+    "ask": ""
+  },
+  "e410": {
+    "name": "Mączka chleba świętojańskiego",
+    "why": "Zagęstnik z nasion szarańczynu (chleba świętojańskiego).",
+    "ask": ""
+  },
+  "e412": {
+    "name": "Guma guar",
+    "why": "Zagęstnik z nasion guaru.",
+    "ask": ""
+  },
+  "e414": {
+    "name": "Guma arabska",
+    "why": "Sok roślinny akacji.",
+    "ask": ""
+  },
+  "e415": {
+    "name": "Guma ksantanowa",
+    "why": "Zagęstnik otrzymywany z cukru przez bakterie.",
+    "ask": ""
+  },
+  "e440": {
+    "name": "Pektyny",
+    "why": "Substancja żelująca z jabłek lub skórek cytrusów.",
+    "ask": ""
+  },
+  "e450": {
+    "name": "Difosforany",
+    "why": "Substancja spulchniająca, mineralna.",
+    "ask": ""
+  },
+  "e500": {
+    "name": "Węglany sodu (soda oczyszczona)",
+    "why": "Substancja spulchniająca, mineralna.",
+    "ask": ""
+  },
+  "e621": {
+    "name": "Glutaminian monosodowy",
+    "why": "Wzmacniacz smaku, wytwarzany przez fermentację cukru lub skrobi.",
+    "ask": ""
+  },
+  "e950": {
+    "name": "Acesulfam K",
+    "why": "Substancja słodząca, wytwarzana chemicznie.",
+    "ask": ""
+  },
+  "e951": {
+    "name": "Aspartam",
+    "why": "Substancja słodząca, wytwarzana chemicznie.",
+    "ask": ""
+  },
+  "e955": {
+    "name": "Sukraloza",
+    "why": "Substancja słodząca, wytwarzana chemicznie.",
+    "ask": ""
+  },
+  "e960": {
+    "name": "Glikozydy stewiolowe",
+    "why": "Substancja słodząca z rośliny stewia.",
+    "ask": ""
+  },
+  "e965": {
+    "name": "Maltitol",
+    "why": "Substancja słodząca ze skrobi.",
+    "ask": ""
+  },
+  "e1442": {
+    "name": "Skrobia modyfikowana",
+    "why": "Ze skrobi kukurydzianej, ziemniaczanej lub pszennej.",
+    "ask": ""
+  },
+  "vanillaextract": {
+    "name": "Ekstrakt z wanilii",
+    "why": "Najczęściej ekstrahowany alkoholem; w gotowym produkcie zostaje go niewiele. Interpretacje się różnią.",
+    "ask": "Czy ekstrakt z wanilii w Państwa produkcie zawiera alkohol?"
+  },
+  "soysauce": {
+    "name": "Sos sojowy",
+    "why": "Warzony z soi i pszenicy; podczas fermentacji powstaje trochę alkoholu, czasem alkohol jest dodawany.",
+    "ask": "Czy do sosu sojowego w Państwa produkcie dodawany jest alkohol?"
+  },
+  "mirin": {
+    "name": "Wino ryżowe (mirin, sake)",
+    "why": "Alkohol z ryżu. Wykluczony dla halal.",
+    "ask": ""
+  },
+  "e334": {
+    "name": "Kwas winowy",
+    "why": "Regulator kwasowości, najczęściej z pozostałości po produkcji wina. Nie jest alkoholem; dla koszerności pochodzenie z wina może mieć znaczenie.",
+    "ask": ""
+  },
+  "e336": {
+    "name": "Winiany potasu (kamień winny)",
+    "why": "Substancja spulchniająca z kamienia winnego, pozostałości po produkcji wina.",
+    "ask": ""
+  },
+  "e101": {
+    "name": "Ryboflawina (witamina B2)",
+    "why": "Żółty barwnik, najczęściej wytwarzany przez fermentację.",
+    "ask": ""
+  },
+  "e160b": {
+    "name": "Annato",
+    "why": "Pomarańczowoczerwony barwnik z nasion arnoty.",
+    "ask": ""
+  },
+  "e172": {
+    "name": "Tlenki żelaza",
+    "why": "Barwniki mineralne.",
+    "ask": ""
+  },
+  "e903": {
+    "name": "Wosk carnauba",
+    "why": "Wosk roślinny z liści palmy, powłoka słodyczy.",
+    "ask": ""
+  },
+  "e1520": {
+    "name": "Glikol propylenowy",
+    "why": "Nośnik aromatów, wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e1518": {
+    "name": "Triacetyna",
+    "why": "Nośnik z glicerolu i kwasu octowego; glicerol rzadko może być pochodzenia zwierzęcego.",
+    "ask": ""
+  },
+  "e640": {
+    "name": "Glicyna",
+    "why": "Wzmacniacz smaku, dziś najczęściej wytwarzany chemicznie, dawniej z żelatyny.",
+    "ask": ""
+  }
+}

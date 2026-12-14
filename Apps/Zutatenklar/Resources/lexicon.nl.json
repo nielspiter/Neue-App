@@ -1,0 +1,487 @@
+{
+  "e120": {
+    "name": "Karmijn (cochenille)",
+    "why": "Rode kleurstof uit schildluizen. Of insecten zijn toegestaan, zien de rechtsscholen verschillend. Niet vegetarisch.",
+    "ask": ""
+  },
+  "e441": {
+    "name": "Gelatine",
+    "why": "Meestal van varken of rund, minder vaak van vis. De diersoort staat vaak niet op de verpakking.",
+    "ask": "Van welk dier is de gelatine in uw product afkomstig, en is deze halal- of koosjer-gecertificeerd?"
+  },
+  "e470a": {
+    "name": "Zouten van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Zouten van vetzuren’ (E470a) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e470b": {
+    "name": "Magnesiumzouten van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Magnesiumzouten van vetzuren’ (E470b) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e471": {
+    "name": "Mono- en diglyceriden van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Mono- en diglyceriden van vetzuren’ (E471) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e472a": {
+    "name": "Azijnzuuresters van mono- en diglyceriden van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Azijnzuuresters van mono- en diglyceriden van vetzuren’ (E472a) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e472b": {
+    "name": "Melkzuuresters van mono- en diglyceriden van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Melkzuuresters van mono- en diglyceriden van vetzuren’ (E472b) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e472c": {
+    "name": "Citroenzuuresters van mono- en diglyceriden van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Citroenzuuresters van mono- en diglyceriden van vetzuren’ (E472c) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e472e": {
+    "name": "Mono- en diacetylwijnsteenzuuresters van mono- en diglyceriden van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Mono- en diacetylwijnsteenzuuresters van mono- en diglyceriden van vetzuren’ (E472e) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e473": {
+    "name": "Sucrose-esters van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Sucrose-esters van vetzuren’ (E473) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e475": {
+    "name": "Polyglycerolesters van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Polyglycerolesters van vetzuren’ (E475) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e477": {
+    "name": "Propaan-1,2-diolesters van vetzuren",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Propaan-1,2-diolesters van vetzuren’ (E477) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e481": {
+    "name": "Natriumstearoyl-2-lactylaat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Natriumstearoyl-2-lactylaat’ (E481) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e482": {
+    "name": "Calciumstearoyl-2-lactylaat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Calciumstearoyl-2-lactylaat’ (E482) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e491": {
+    "name": "Sorbitaanmonostearaat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Sorbitaanmonostearaat’ (E491) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e492": {
+    "name": "Sorbitaantristearaat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Sorbitaantristearaat’ (E492) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e570": {
+    "name": "Vetzuren (stearinezuur)",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Is het ingrediënt ‘Vetzuren (stearinezuur)’ (E570) in uw product afkomstig van plantaardige of dierlijke vetten, en zo dierlijk, van welk dier?"
+  },
+  "e476": {
+    "name": "Polyglycerolpolyricinoleaat",
+    "why": "Meestal uit ricinusolie. De glycerol erin kan in zeldzame gevallen dierlijk zijn.",
+    "ask": ""
+  },
+  "e422": {
+    "name": "Glycerol",
+    "why": "Kan gemaakt zijn uit plantaardige olie, uit dierlijk vet of chemisch.",
+    "ask": "Waaruit wordt de glycerol (E422) in uw product gewonnen?"
+  },
+  "e542": {
+    "name": "Beenderfosfaat",
+    "why": "Gemaakt van dierlijke botten.",
+    "ask": "Van welk dier is het beenderfosfaat (E542) afkomstig?"
+  },
+  "e901": {
+    "name": "Bijenwas",
+    "why": "Was van bijen, vaak als glanslaag op snoep. Niet veganistisch.",
+    "ask": ""
+  },
+  "e904": {
+    "name": "Schellak",
+    "why": "Hars die door lakschildluizen wordt uitgescheiden; glanslaag op snoep en fruit. De meeste interpretaties staan het toe, strenge niet.",
+    "ask": ""
+  },
+  "e913": {
+    "name": "Lanoline (wolvet)",
+    "why": "Vet uit schapenwol, ook grondstof voor vitamine D3. Het dier wordt hiervoor niet geslacht.",
+    "ask": ""
+  },
+  "e920": {
+    "name": "L-cysteïne",
+    "why": "Meelverbeteraar in bakkerijproducten. Kan uit veren of haar, maar ook microbieel gemaakt zijn.",
+    "ask": "Hoe wordt de L-cysteïne (E920) in uw product gemaakt: uit veren of haar, of microbieel?"
+  },
+  "e966": {
+    "name": "Lactitol",
+    "why": "Suikervervanger uit melksuiker. Niet veganistisch.",
+    "ask": ""
+  },
+  "e1105": {
+    "name": "Lysozym",
+    "why": "Conserveermiddel uit kippeneiwit, vaak in kaas. Niet veganistisch.",
+    "ask": ""
+  },
+  "e1510": {
+    "name": "Alcohol (ethanol)",
+    "why": "Alcohol als ingrediënt. Voor de meeste mensen die halal eten uitgesloten.",
+    "ask": ""
+  },
+  "e627": {
+    "name": "Dinatriumguanylaat",
+    "why": "Smaakversterker. Meestal uit gist, maar kan van vis of vlees afkomstig zijn.",
+    "ask": "Is het dinatriumguanylaat (E627) afkomstig van gist of van vis of vlees?"
+  },
+  "e631": {
+    "name": "Dinatriuminosinaat",
+    "why": "Smaakversterker. Vaak uit vlees of vis, soms door fermentatie van zetmeel.",
+    "ask": "Is het dinatriuminosinaat (E631) afkomstig van vlees, vis of plantaardige fermentatie?"
+  },
+  "e635": {
+    "name": "Dinatrium-5'-ribonucleotiden",
+    "why": "Mengsel van E627 en E631, herkomst zoals bij deze.",
+    "ask": ""
+  },
+  "e322": {
+    "name": "Lecithine",
+    "why": "Meestal uit soja of zonnebloem, zelden uit ei.",
+    "ask": ""
+  },
+  "e160a": {
+    "name": "Bètacaroteen",
+    "why": "Gele kleurstof. Als poeder soms met gelatine als drager.",
+    "ask": ""
+  },
+  "vitd3": {
+    "name": "Vitamine D3",
+    "why": "Meestal gewonnen uit schapenwol (lanoline), zelden uit korstmossen.",
+    "ask": "Waaruit wordt de vitamine D3 in uw product gewonnen?"
+  },
+  "aroma": {
+    "name": "Aroma",
+    "why": "Aroma's worden vaak in alcohol opgelost, en de herkomst staat er niet op. Meestal plantaardig of synthetisch.",
+    "ask": "Bevat het aroma in uw product alcohol als drager of bestanddelen van dierlijke oorsprong?"
+  },
+  "rennet": {
+    "name": "Stremsel (kalfsstremsel)",
+    "why": "Stremsel om kaas te laten stollen is zonder nadere aanduiding meestal afkomstig uit de kalvermaag.",
+    "ask": "Gebruikt u dierlijk of microbieel stremsel, en zo dierlijk, van halal of koosjer geslachte dieren?"
+  },
+  "microrennet": {
+    "name": "Microbieel stremsel",
+    "why": "Stremsel uit micro-organismen in plaats van uit de kalvermaag.",
+    "ask": ""
+  },
+  "cheese": {
+    "name": "Kaas",
+    "why": "Kaas wordt vaak met dierlijk stremsel gemaakt; welk stremsel staat zelden op de verpakking.",
+    "ask": "Wordt de kaas in uw product gemaakt met dierlijk of microbieel stremsel?"
+  },
+  "dairy": {
+    "name": "Melk en zuivelproducten",
+    "why": "Zuivelproduct. Niet veganistisch. Voor koosjer: geldt als melkdig (zuivel).",
+    "ask": ""
+  },
+  "plantmilk": {
+    "name": "Klinkt dierlijk, is plantaardig",
+    "why": "De naam doet denken aan melk, vlees of honing, maar het ingrediënt is plantaardig of gefermenteerd (bijv. cacaoboter, kokosmelk, melkzuur E270).",
+    "ask": ""
+  },
+  "egg": {
+    "name": "Ei",
+    "why": "Van de kip. Vegetarisch, maar niet veganistisch.",
+    "ask": ""
+  },
+  "honey": {
+    "name": "Honing",
+    "why": "Van bijen. Voor de meeste veganisten uitgesloten.",
+    "ask": ""
+  },
+  "pork": {
+    "name": "Varken",
+    "why": "Van het varken.",
+    "ask": ""
+  },
+  "beef": {
+    "name": "Rund",
+    "why": "Rund is toegestaan als het correct is geslacht. Of dat zo is, staat niet op de ingrediëntenlijst.",
+    "ask": "Is het rundvlees afkomstig van halal- of koosjer-gecertificeerde slacht?"
+  },
+  "poultry": {
+    "name": "Gevogelte",
+    "why": "Gevogelte is toegestaan als het correct is geslacht. Of dat zo is, staat niet op de ingrediëntenlijst.",
+    "ask": "Is het gevogelte afkomstig van halal- of koosjer-gecertificeerde slacht?"
+  },
+  "meat": {
+    "name": "Vlees of dierlijk vet",
+    "why": "Dierlijk. Diersoort of slacht staan er niet altijd bij.",
+    "ask": "Van welk dier is het ingrediënt afkomstig, en is de slacht halal- of koosjer-gecertificeerd?"
+  },
+  "fish": {
+    "name": "Vis",
+    "why": "Vis past volgens alle interpretaties bij halal. Voor koosjer moet de vis vinnen en schubben hebben; de soort staat er niet altijd bij.",
+    "ask": "Welke vissoort zit er in uw product?"
+  },
+  "shellfish": {
+    "name": "Schaal- en schelpdieren",
+    "why": "Voor koosjer uitgesloten. Halal volgens de meeste interpretaties, volgens de hanafitische niet.",
+    "ask": ""
+  },
+  "wine": {
+    "name": "Wijn en brandewijn",
+    "why": "Alcohol uit druiven. Voor halal uitgesloten; voor koosjer heeft wijn toezicht nodig. Wijn wordt soms met dierlijke stoffen geklaard.",
+    "ask": "Is de wijn in uw product koosjer-gecertificeerd, en wordt deze met dierlijke stoffen geklaard?"
+  },
+  "spirits": {
+    "name": "Bier en sterke drank",
+    "why": "Alcohol als ingrediënt. Voor halal uitgesloten.",
+    "ask": ""
+  },
+  "grape": {
+    "name": "Druivensap",
+    "why": "Plantaardig. Voor koosjer hebben druivenproducten toezicht nodig.",
+    "ask": ""
+  },
+  "winevinegar": {
+    "name": "Wijnazijn",
+    "why": "Azijn is geen alcohol meer; de meeste interpretaties staan hem toe. Voor koosjer heeft hij als druivenproduct toezicht nodig.",
+    "ask": ""
+  },
+  "insectprotein": {
+    "name": "Insecten",
+    "why": "Ingrediënt uit insecten. Of het is toegestaan, zien de rechtsscholen verschillend; sprinkhanen gelden meestal als toegestaan.",
+    "ask": ""
+  },
+  "e100": {
+    "name": "Curcumine",
+    "why": "Gele kleurstof uit kurkuma.",
+    "ask": ""
+  },
+  "e150a": {
+    "name": "Gewone karamel",
+    "why": "Bruine kleurstof uit verhitte suiker.",
+    "ask": ""
+  },
+  "e150d": {
+    "name": "Ammoniumsulfietkaramel",
+    "why": "Bruine kleurstof uit suiker, bijv. in cola.",
+    "ask": ""
+  },
+  "e160c": {
+    "name": "Paprika-extract",
+    "why": "Rode kleurstof uit paprika.",
+    "ask": ""
+  },
+  "e162": {
+    "name": "Bietenrood",
+    "why": "Rode kleurstof uit rode biet, plantaardig alternatief voor karmijn.",
+    "ask": ""
+  },
+  "e163": {
+    "name": "Anthocyanen",
+    "why": "Kleurstof uit bessen, druiven of rodekool. Uit druivenschillen kan het voor koosjer toezicht nodig hebben.",
+    "ask": ""
+  },
+  "e170": {
+    "name": "Calciumcarbonaat",
+    "why": "Kalk, mineraal.",
+    "ask": ""
+  },
+  "e200": {
+    "name": "Sorbinezuur",
+    "why": "Conserveermiddel, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e202": {
+    "name": "Kaliumsorbaat",
+    "why": "Conserveermiddel, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e211": {
+    "name": "Natriumbenzoaat",
+    "why": "Conserveermiddel, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e250": {
+    "name": "Natriumnitriet",
+    "why": "Nitrietzout voor worst. De stof zelf is mineraal; het gaat om de worst.",
+    "ask": ""
+  },
+  "e270": {
+    "name": "Melkzuur",
+    "why": "Gewonnen door fermentatie van suiker, niet uit melk.",
+    "ask": ""
+  },
+  "e290": {
+    "name": "Koolstofdioxide",
+    "why": "Koolzuur, mineraal.",
+    "ask": ""
+  },
+  "e300": {
+    "name": "Ascorbinezuur (vitamine C)",
+    "why": "Vitamine C, meestal door fermentatie gemaakt.",
+    "ask": ""
+  },
+  "e306": {
+    "name": "Tocoferolen (vitamine E)",
+    "why": "Vitamine E uit plantaardige oliën.",
+    "ask": ""
+  },
+  "e330": {
+    "name": "Citroenzuur",
+    "why": "Zuurteregelaar, door fermentatie gemaakt.",
+    "ask": ""
+  },
+  "e331": {
+    "name": "Natriumcitraten",
+    "why": "Zouten van citroenzuur.",
+    "ask": ""
+  },
+  "e406": {
+    "name": "Agar-agar",
+    "why": "Geleermiddel uit algen, plantaardig alternatief voor gelatine.",
+    "ask": ""
+  },
+  "e407": {
+    "name": "Carrageen",
+    "why": "Verdikkingsmiddel uit roodwieren.",
+    "ask": ""
+  },
+  "e410": {
+    "name": "Johannesbroodpitmeel",
+    "why": "Verdikkingsmiddel uit zaden van de johannesbroodboom.",
+    "ask": ""
+  },
+  "e412": {
+    "name": "Guarpitmeel",
+    "why": "Verdikkingsmiddel uit de guarboon.",
+    "ask": ""
+  },
+  "e414": {
+    "name": "Arabische gom",
+    "why": "Plantensap van de acacia.",
+    "ask": ""
+  },
+  "e415": {
+    "name": "Xanthaangom",
+    "why": "Verdikkingsmiddel, door bacteriën uit suiker gewonnen.",
+    "ask": ""
+  },
+  "e440": {
+    "name": "Pectine",
+    "why": "Geleermiddel uit appels of citrusschillen.",
+    "ask": ""
+  },
+  "e450": {
+    "name": "Difosfaten",
+    "why": "Rijsmiddel, mineraal.",
+    "ask": ""
+  },
+  "e500": {
+    "name": "Natriumcarbonaten (zuiveringszout)",
+    "why": "Rijsmiddel, mineraal.",
+    "ask": ""
+  },
+  "e621": {
+    "name": "Mononatriumglutamaat",
+    "why": "Smaakversterker, door fermentatie uit suiker of zetmeel gemaakt.",
+    "ask": ""
+  },
+  "e950": {
+    "name": "Acesulfaam-K",
+    "why": "Zoetstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e951": {
+    "name": "Aspartaam",
+    "why": "Zoetstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e955": {
+    "name": "Sucralose",
+    "why": "Zoetstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e960": {
+    "name": "Steviolglycosiden",
+    "why": "Zoetstof uit de steviaplant.",
+    "ask": ""
+  },
+  "e965": {
+    "name": "Maltitol",
+    "why": "Suikervervanger uit zetmeel.",
+    "ask": ""
+  },
+  "e1442": {
+    "name": "Gemodificeerd zetmeel",
+    "why": "Uit maïs-, aardappel- of tarwezetmeel.",
+    "ask": ""
+  },
+  "vanillaextract": {
+    "name": "Vanille-extract",
+    "why": "Wordt meestal met alcohol geëxtraheerd; in het eindproduct blijft er weinig van over. De interpretaties verschillen.",
+    "ask": "Bevat het vanille-extract in uw product alcohol?"
+  },
+  "soysauce": {
+    "name": "Sojasaus",
+    "why": "Gebrouwen uit soja en tarwe; bij het gisten ontstaat wat alcohol, soms wordt alcohol toegevoegd.",
+    "ask": "Wordt er alcohol toegevoegd aan de sojasaus in uw product?"
+  },
+  "mirin": {
+    "name": "Rijstwijn (mirin, sake)",
+    "why": "Alcohol uit rijst. Voor halal uitgesloten.",
+    "ask": ""
+  },
+  "e334": {
+    "name": "Wijnsteenzuur",
+    "why": "Zuurteregelaar, meestal uit restproducten van de wijnbereiding. Geen alcohol; voor koosjer kan de herkomst uit wijn meetellen.",
+    "ask": ""
+  },
+  "e336": {
+    "name": "Kaliumtartraten (wijnsteen)",
+    "why": "Rijsmiddel uit wijnsteen, een restproduct van de wijnbereiding.",
+    "ask": ""
+  },
+  "e101": {
+    "name": "Riboflavine (vitamine B2)",
+    "why": "Gele kleurstof, meestal door fermentatie gemaakt.",
+    "ask": ""
+  },
+  "e160b": {
+    "name": "Annatto",
+    "why": "Oranjerode kleurstof uit de zaden van de annattostruik.",
+    "ask": ""
+  },
+  "e172": {
+    "name": "IJzeroxiden",
+    "why": "Minerale kleurstoffen.",
+    "ask": ""
+  },
+  "e903": {
+    "name": "Carnaubawas",
+    "why": "Plantaardige was van palmbladeren, glanslaag op snoep.",
+    "ask": ""
+  },
+  "e1520": {
+    "name": "Propyleenglycol",
+    "why": "Drager voor aroma's, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e1518": {
+    "name": "Triacetine",
+    "why": "Drager uit glycerol en azijnzuur; de glycerol kan in zeldzame gevallen dierlijk zijn.",
+    "ask": ""
+  },
+  "e640": {
+    "name": "Glycine",
+    "why": "Smaakversterker, tegenwoordig meestal chemisch gemaakt, vroeger uit gelatine.",
+    "ask": ""
+  }
+}
