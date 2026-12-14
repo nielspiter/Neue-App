@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
  "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
- "aktualisiert": "2026-12-14 17:35 Wien",
+ "aktualisiert": "2026-12-14 17:56 Wien",
  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 37,
+ "fortschritt": 36,
  "stand": "Entwürfe fertig: Stil „Prüfbericht“ (Zinnober, Prüfprotokoll-Formular), Platz 1 je Bildschirm bewertet; Astra-Entwurfsauftrag gestellt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Entwürfe einarbeiten und abstimmen; parallel Bau (App-Ordner, Rezept, Garage, Rundgang).",
+ "naechstes": "Bau Testversion 1 läuft; Astra: Name (frage-name-autolupe-1) und Entwürfe (frage-design-autolupe-entwurf-1) in der Warteschlange.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -326,6 +326,15 @@
    "nr": 35,
    "status": "offen",
    "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "phase": "Entwürfe",
+   "titel": "Internationaler Name + Markenidee + Logo mit Astra (SOLL 19:40/19:50), dann Stil darauf abstimmen",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "nr": 36,
    "ergebnis": "",
    "link": ""
   }
