@@ -380,3 +380,14 @@ ob ich mich dazu äußere in den einzelnen Chats … oder in der zentralen Steue
 - Beantwortet der Inhaber eine Frage im Chat statt auf der Seite, trägt der Chat die Antwort sofort auf der Seite ein
   (`antworten/<frage-id>` mit `abgeholt: true`, Frage `erledigt`) und ins VERLAUF.md. Beide Wege zählen gleich; die jüngste Äußerung gilt.
 - Konto-2-Chats geben die Antwort als Zeile in die Meldungsdatei; die Steuerung Konto 1 trägt sie ein.
+
+## Nachtrag 14.12.2026 ca. 02:40 Wien: Niemand wartet, niemand pausiert (Inhaber, bindend; ersetzt „pausieren“ aus 02:10 und 02:20)
+
+Inhaber: „Das soll nicht dazu führen, dass irgendwelche Aufgaben pausieren. Ich will nicht, dass irgendjemand hier wartet. Und ich habe auch keine
+Lust mehr, hier ständig irgendwas zu erlauben.“
+- Kein Chat pausiert oder wartet: nicht auf den anderen Konto-Chat, nicht auf eine Antwort, nicht auf eine Freigabe. Offene Fragen stehen auf der
+  Projektseite; bis zur Antwort wird mit der Empfehlung weitergebaut.
+- Arbeiten beide Konten am selben Projekt: vor jedem Push `git fetch` + `git rebase` (bei Konflikt zusammenführen, nichts Fremdes verwerfen),
+  VERLAUF.md lesen; widerspricht etwas, gilt die jüngste Anweisung des Inhabers. Danach sofort weiter.
+- Fragt ein Werkzeug nach einer Bestätigung: Schritt zurückstellen, INFO-Zeile, weiter mit dem Nächsten. Lehnt der Inhaber ein Fenster ab, ist das
+  kein Halt. Das Gesprächsbuch VERLAUF.md ist nur Information, nie ein Grund zu warten.
