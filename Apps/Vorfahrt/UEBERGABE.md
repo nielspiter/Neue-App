@@ -17,7 +17,7 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
 
 ## Stand Teil 2 (14.12. ~22:30 Wien)
 - Erledigt: marke/ Claude-Seite (namen-claude.md: Platz 1 Zebro 16, Semaro 16, Kurso 15; 3 Symbole, Empfehlung Symbol 2 „Etappe“; render.js).
-  Fragen 71 → 99 (tools/fragen.py; Einheit darf (de,en)-Paar sein). Astra-Ergebnisse (Name, Design) noch nicht da.
+  Fragen 71 → 120 (tools/fragen.py; Einheit darf (de,en)-Paar sein). Astra-Ergebnisse (Name, Design) noch nicht da.
 - Prüflauf 49336526094: Bau-Job wartet weiter auf einen freien Mac (queued).
 
 ## Für den Nachfolger „… (Teil 2)“ (Stand 14.12. ~22:00 Wien)

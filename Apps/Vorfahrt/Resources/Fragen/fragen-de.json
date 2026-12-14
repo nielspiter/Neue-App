@@ -1937,5 +1937,434 @@
    }
   ],
   "explanation": "Schubabschaltung: Im Gang ohne Gas stellt die Einspritzung ab. Ausgekuppelt läuft der Motor im Leerlauf und verbraucht."
+ },
+ {
+  "id": "v29",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Außerorts: Bis zu wie vielen Metern vor und hinter einem Andreaskreuz ist Parken verboten?",
+  "answers": [],
+  "explanation": "Innerorts bis zu je 5 m, außerorts bis zu je 50 m (StVO § 12).",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "v30",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Bis zu wie vielen Metern vor einem Zebrastreifen ist Halten verboten?",
+  "answers": [],
+  "explanation": "Auf Fußgängerüberwegen und bis zu 5 m davor darf man nicht halten (StVO § 12).",
+  "number": 5,
+  "unit": "m"
+ },
+ {
+  "id": "v31",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie wollen links abbiegen. Wie ordnen Sie sich ein?",
+  "answers": [
+   {
+    "text": "Rechtzeitig blinken und möglichst weit links einordnen",
+    "correct": true
+   },
+   {
+    "text": "In Einbahnstraßen ganz links einordnen",
+    "correct": true
+   },
+   {
+    "text": "Rechts bleiben und quer über die Kreuzung ziehen",
+    "correct": false
+   }
+  ],
+  "explanation": "Zum Linksabbiegen bis zur Mitte, in Einbahnstraßen bis ganz nach links einordnen (StVO § 9)."
+ },
+ {
+  "id": "v32",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie verlassen die Autobahn. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Erst auf dem Ausfädelungsstreifen deutlich langsamer werden",
+    "correct": true
+   },
+   {
+    "text": "Rechtzeitig blinken",
+    "correct": true
+   },
+   {
+    "text": "Schon auf der Hauptfahrbahn stark bremsen",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer auf der Hauptfahrbahn stark bremst, gefährdet den nachfolgenden Verkehr. Erst auf dem Ausfädelungsstreifen verzögern."
+ },
+ {
+  "id": "g16",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Linienbus will mit Blinker von der Haltestelle abfahren. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich muss ihm das Abfahren ermöglichen",
+    "correct": true
+   },
+   {
+    "text": "Wenn nötig warte ich",
+    "correct": true
+   },
+   {
+    "text": "Ich habe Vorrang, weil ich auf der Fahrbahn bin",
+    "correct": false
+   }
+  ],
+  "explanation": "Linien- und Schulbussen ist das Abfahren von gekennzeichneten Haltestellen zu ermöglichen (StVO § 20)."
+ },
+ {
+  "id": "g17",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Starker Seitenwind auf einer Brücke. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Langsamer fahren",
+    "correct": true
+   },
+   {
+    "text": "Das Lenkrad fest halten",
+    "correct": true
+   },
+   {
+    "text": "Beim Überholen eines Lkw dicht heranfahren, um Windschatten zu nutzen",
+    "correct": false
+   }
+  ],
+  "explanation": "Böen kommen plötzlich, besonders an Brücken, Waldschneisen und beim Vorbeifahren an Lkw."
+ },
+ {
+  "id": "g18",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Motorrad kommt Ihnen entgegen, Sie wollen links abbiegen. Was beachten Sie?",
+  "answers": [
+   {
+    "text": "Seine Geschwindigkeit wird leicht unterschätzt",
+    "correct": true
+   },
+   {
+    "text": "Das Motorrad hat Vorrang",
+    "correct": true
+   },
+   {
+    "text": "Motorräder sind schmal, ich kann noch vor ihm abbiegen",
+    "correct": false
+   }
+  ],
+  "explanation": "Schmale Fahrzeuge wirken weiter weg und langsamer, als sie sind. Wer links abbiegt, lässt den Gegenverkehr durch (StVO § 9)."
+ },
+ {
+  "id": "g19",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Kind fährt mit dem Fahrrad auf dem Gehweg. Was stimmt?",
+  "answers": [
+   {
+    "text": "Kinder unter 8 Jahren müssen mit dem Rad auf dem Gehweg fahren",
+    "correct": true
+   },
+   {
+    "text": "Beim Ausfahren aus einer Einfahrt achte ich besonders auf den Gehweg",
+    "correct": true
+   },
+   {
+    "text": "Kinder müssen immer auf der Fahrbahn radeln",
+    "correct": false
+   }
+  ],
+  "explanation": "Kinder bis 8 Jahre müssen, bis 10 Jahre dürfen den Gehweg benutzen (StVO § 2)."
+ },
+ {
+  "id": "g20",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Es regnet nach langer Trockenheit, auf der Straße liegt Laub. Was gilt?",
+  "answers": [
+   {
+    "text": "Die Straße kann besonders glatt sein",
+    "correct": true
+   },
+   {
+    "text": "Abstand vergrößern",
+    "correct": true
+   },
+   {
+    "text": "Der Bremsweg wird kürzer",
+    "correct": false
+   }
+  ],
+  "explanation": "Erster Regen löst Staub und Gummiabrieb; mit Laub wird es schmierig. Bremsweg wird länger."
+ },
+ {
+  "id": "p16",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Polizist streckt beide Arme seitlich aus, Sie kommen von vorn. Was gilt?",
+  "answers": [
+   {
+    "text": "Halt vor der Kreuzung",
+    "correct": true
+   },
+   {
+    "text": "Der Querverkehr hat frei",
+    "correct": true
+   },
+   {
+    "text": "Ich darf fahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Seitlich ausgestreckte Arme quer zur Fahrtrichtung: Halt für den Verkehr von vorn und hinten, der Querverkehr ist frei (StVO § 36)."
+ },
+ {
+  "id": "p17",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Polizist hebt einen Arm senkrecht nach oben. Was bedeutet das?",
+  "answers": [
+   {
+    "text": "Vor der Kreuzung auf das nächste Zeichen warten",
+    "correct": true
+   },
+   {
+    "text": "Wer schon in der Kreuzung ist, räumt sie",
+    "correct": true
+   },
+   {
+    "text": "Alle dürfen fahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Arm hoch heißt wie Gelb: vor der Kreuzung warten; wer schon drin ist, fährt weiter (StVO § 36)."
+ },
+ {
+  "id": "p18",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie kommen aus einem Feldweg auf eine Landstraße. Wer hat Vorfahrt?",
+  "answers": [
+   {
+    "text": "Der Verkehr auf der Landstraße",
+    "correct": true
+   },
+   {
+    "text": "Ich, wenn ich von rechts komme",
+    "correct": false
+   },
+   {
+    "text": "Ich muss warten, auch ohne Schild",
+    "correct": true
+   }
+  ],
+  "explanation": "Wer aus einem Feld- oder Waldweg kommt, muss warten – auch ohne Zeichen (StVO § 8)."
+ },
+ {
+  "id": "p19",
+  "topic": "priority",
+  "basis": "G",
+  "points": 3,
+  "text": "Was bedeutet gelbes Blinklicht, z. B. an einer Baustelle?",
+  "answers": [
+   {
+    "text": "Es warnt vor einer Gefahr",
+    "correct": true
+   },
+   {
+    "text": "Es ersetzt eine rote Ampel",
+    "correct": false
+   },
+   {
+    "text": "Langsamer fahren und aufmerksam sein",
+    "correct": true
+   }
+  ],
+  "explanation": "Gelbes Blinklicht warnt vor Gefahren (StVO § 38)."
+ },
+ {
+  "id": "b13",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Nach wie vielen Jahren muss ein neuer Pkw zur ersten Hauptuntersuchung?",
+  "answers": [],
+  "explanation": "Neue Pkw zum ersten Mal nach 3 Jahren, danach alle 2 Jahre (StVZO § 29).",
+  "number": 3,
+  "unit": "Jahre"
+ },
+ {
+  "id": "b14",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "Sie setzen einen rückwärts gerichteten Kindersitz auf den Beifahrersitz. Was gilt?",
+  "answers": [
+   {
+    "text": "Nur mit abgeschaltetem Beifahrer-Airbag",
+    "correct": true
+   },
+   {
+    "text": "Der Airbag schützt das Kind zusätzlich",
+    "correct": false
+   },
+   {
+    "text": "Der Sitz muss für das Kind zugelassen und passend sein",
+    "correct": true
+   }
+  ],
+  "explanation": "Ein auslösender Airbag kann ein Kind im rückwärts gerichteten Sitz schwer verletzen (StVO § 21)."
+ },
+ {
+  "id": "b15",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Welches Fahrzeugpapier müssen Sie beim Fahren dabeihaben?",
+  "answers": [
+   {
+    "text": "Zulassungsbescheinigung Teil I (Fahrzeugschein)",
+    "correct": true
+   },
+   {
+    "text": "Zulassungsbescheinigung Teil II (Fahrzeugbrief)",
+    "correct": false
+   },
+   {
+    "text": "Den Führerschein",
+    "correct": true
+   }
+  ],
+  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause (FZV § 11, FeV § 4)."
+ },
+ {
+  "id": "t13",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Wann müssen Sie vom Fernlicht abblenden?",
+  "answers": [
+   {
+    "text": "Wenn mir jemand entgegenkommt",
+    "correct": true
+   },
+   {
+    "text": "Wenn ich dicht hinter einem anderen fahre",
+    "correct": true
+   },
+   {
+    "text": "Nur wenn der Gegenverkehr mit der Lichthupe warnt",
+    "correct": false
+   }
+  ],
+  "explanation": "Abblenden, sobald andere geblendet werden könnten (StVO § 17)."
+ },
+ {
+  "id": "t14",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "Während der Fahrt leuchtet die rote Öldruck-Warnleuchte. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Sobald es gefahrlos geht anhalten",
+    "correct": true
+   },
+   {
+    "text": "Motor abstellen",
+    "correct": true
+   },
+   {
+    "text": "Weiterfahren bis zur nächsten Werkstatt",
+    "correct": false
+   }
+  ],
+  "explanation": "Ohne Öldruck kann der Motor in kurzer Zeit schwer beschädigt werden."
+ },
+ {
+  "id": "e07",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie ärgern sich über einen Drängler. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Ruhig bleiben und Abstand nach vorn halten",
+    "correct": true
+   },
+   {
+    "text": "Kurz bremsen, um ihn zu erziehen",
+    "correct": false
+   },
+   {
+    "text": "Bei starkem Ärger eine Pause machen",
+    "correct": true
+   }
+  ],
+  "explanation": "Starke Gefühle verschlechtern Wahrnehmung und Urteil. Grundloses Bremsen ist verboten (StVO § 4)."
+ },
+ {
+  "id": "u05",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Was schont Umwelt und Geldbeutel?",
+  "answers": [
+   {
+    "text": "Bei längerem Warten den Motor abstellen",
+    "correct": true
+   },
+   {
+    "text": "Unnötige Last aus dem Auto nehmen",
+    "correct": true
+   },
+   {
+    "text": "Kurze Strecken mit kaltem Motor fahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Kalte Motoren verbrauchen viel und verschleißen stärker; unnötiges Laufenlassen ist verboten (StVO § 30)."
+ },
+ {
+  "id": "v33",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Pkw mit Anhänger auf der Autobahn (ohne Tempo-100-Zulassung). Was gilt?",
+  "answers": [
+   {
+    "text": "Höchstens 80 km/h",
+    "correct": true
+   },
+   {
+    "text": "Richtgeschwindigkeit 130 km/h",
+    "correct": false
+   },
+   {
+    "text": "Bei mehr als zwei Fahrstreifen nicht ganz links fahren",
+    "correct": true
+   }
+  ],
+  "explanation": "Pkw mit Anhänger höchstens 80 km/h; auf Autobahnen mit drei oder mehr Streifen nicht auf dem linken (StVO §§ 3, 18)."
  }
 ]

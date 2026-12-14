@@ -1937,5 +1937,434 @@
    }
   ],
   "explanation": "Fuel cut-off: in gear without throttle, injection stops. With the clutch pressed, the engine idles and uses fuel."
+ },
+ {
+  "id": "v29",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Outside towns: up to how many metres before and after a St Andrew's cross is parking forbidden?",
+  "answers": [],
+  "explanation": "In towns up to 5 m each, outside towns up to 50 m each (StVO § 12).",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "v30",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Up to how many metres before a zebra crossing is stopping forbidden?",
+  "answers": [],
+  "explanation": "No stopping on zebra crossings and up to 5 m before them (StVO § 12).",
+  "number": 5,
+  "unit": "m"
+ },
+ {
+  "id": "v31",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "You want to turn left. How do you position yourself?",
+  "answers": [
+   {
+    "text": "Signal in good time and position as far left as possible",
+    "correct": true
+   },
+   {
+    "text": "In one-way streets position on the far left",
+    "correct": true
+   },
+   {
+    "text": "Stay on the right and cut across the junction",
+    "correct": false
+   }
+  ],
+  "explanation": "To turn left, move to the centre, in one-way streets to the far left (StVO § 9)."
+ },
+ {
+  "id": "v32",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "You leave the motorway. What is right?",
+  "answers": [
+   {
+    "text": "Slow down markedly only on the exit lane",
+    "correct": true
+   },
+   {
+    "text": "Signal in good time",
+    "correct": true
+   },
+   {
+    "text": "Brake hard already on the main carriageway",
+    "correct": false
+   }
+  ],
+  "explanation": "Hard braking on the main carriageway endangers following traffic. Slow down on the exit lane."
+ },
+ {
+  "id": "g16",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A bus signals to pull away from its stop. What applies?",
+  "answers": [
+   {
+    "text": "I must let it pull away",
+    "correct": true
+   },
+   {
+    "text": "I wait if necessary",
+    "correct": true
+   },
+   {
+    "text": "I have priority because I am on the road",
+    "correct": false
+   }
+  ],
+  "explanation": "Buses must be allowed to pull away from marked stops (StVO § 20)."
+ },
+ {
+  "id": "g17",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Strong crosswind on a bridge. What do you do?",
+  "answers": [
+   {
+    "text": "Drive slower",
+    "correct": true
+   },
+   {
+    "text": "Hold the steering wheel firmly",
+    "correct": true
+   },
+   {
+    "text": "When overtaking a lorry, drive close to use its slipstream",
+    "correct": false
+   }
+  ],
+  "explanation": "Gusts come suddenly, especially on bridges, forest gaps and when passing lorries."
+ },
+ {
+  "id": "g18",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A motorcycle approaches from the front, you want to turn left. What do you keep in mind?",
+  "answers": [
+   {
+    "text": "Its speed is easily underestimated",
+    "correct": true
+   },
+   {
+    "text": "The motorcycle has priority",
+    "correct": true
+   },
+   {
+    "text": "Motorcycles are narrow, I can still turn in front of it",
+    "correct": false
+   }
+  ],
+  "explanation": "Narrow vehicles seem further away and slower than they are. Turning left, you let oncoming traffic pass (StVO § 9)."
+ },
+ {
+  "id": "g19",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A child is cycling on the pavement. What is true?",
+  "answers": [
+   {
+    "text": "Children under 8 must cycle on the pavement",
+    "correct": true
+   },
+   {
+    "text": "When leaving a driveway I pay special attention to the pavement",
+    "correct": true
+   },
+   {
+    "text": "Children must always cycle on the road",
+    "correct": false
+   }
+  ],
+  "explanation": "Children up to 8 must, up to 10 may use the pavement (StVO § 2)."
+ },
+ {
+  "id": "g20",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "It rains after a long dry spell and there are leaves on the road. What applies?",
+  "answers": [
+   {
+    "text": "The road can be especially slippery",
+    "correct": true
+   },
+   {
+    "text": "Increase the distance",
+    "correct": true
+   },
+   {
+    "text": "The braking distance gets shorter",
+    "correct": false
+   }
+  ],
+  "explanation": "First rain loosens dust and rubber; with leaves it turns greasy. Braking distance gets longer."
+ },
+ {
+  "id": "p16",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "A police officer stretches both arms out sideways, you come from the front. What applies?",
+  "answers": [
+   {
+    "text": "Stop before the junction",
+    "correct": true
+   },
+   {
+    "text": "Cross traffic may go",
+    "correct": true
+   },
+   {
+    "text": "I may drive",
+    "correct": false
+   }
+  ],
+  "explanation": "Arms out sideways across your direction: stop for traffic from front and rear, cross traffic may go (StVO § 36)."
+ },
+ {
+  "id": "p17",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "A police officer raises one arm straight up. What does that mean?",
+  "answers": [
+   {
+    "text": "Wait before the junction for the next signal",
+    "correct": true
+   },
+   {
+    "text": "Anyone already in the junction clears it",
+    "correct": true
+   },
+   {
+    "text": "Everyone may go",
+    "correct": false
+   }
+  ],
+  "explanation": "Arm raised means like amber: wait before the junction; anyone already in it drives on (StVO § 36)."
+ },
+ {
+  "id": "p18",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You come out of a farm track onto a country road. Who has priority?",
+  "answers": [
+   {
+    "text": "Traffic on the country road",
+    "correct": true
+   },
+   {
+    "text": "I do, if I come from the right",
+    "correct": false
+   },
+   {
+    "text": "I must wait, even without a sign",
+    "correct": true
+   }
+  ],
+  "explanation": "Coming out of a farm or forest track you must give way – even without a sign (StVO § 8)."
+ },
+ {
+  "id": "p19",
+  "topic": "priority",
+  "basis": "G",
+  "points": 3,
+  "text": "What does a flashing amber light, e.g. at roadworks, mean?",
+  "answers": [
+   {
+    "text": "It warns of a danger",
+    "correct": true
+   },
+   {
+    "text": "It replaces a red light",
+    "correct": false
+   },
+   {
+    "text": "Drive slower and pay attention",
+    "correct": true
+   }
+  ],
+  "explanation": "Flashing amber light warns of dangers (StVO § 38)."
+ },
+ {
+  "id": "b13",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "After how many years must a new car have its first main inspection (MOT)?",
+  "answers": [],
+  "explanation": "New cars first after 3 years, then every 2 years (StVZO § 29).",
+  "number": 3,
+  "unit": "years"
+ },
+ {
+  "id": "b14",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "You put a rear-facing child seat on the front passenger seat. What applies?",
+  "answers": [
+   {
+    "text": "Only with the passenger airbag switched off",
+    "correct": true
+   },
+   {
+    "text": "The airbag gives the child extra protection",
+    "correct": false
+   },
+   {
+    "text": "The seat must be approved and suitable for the child",
+    "correct": true
+   }
+  ],
+  "explanation": "A deploying airbag can seriously injure a child in a rear-facing seat (StVO § 21)."
+ },
+ {
+  "id": "b15",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Which vehicle document must you carry when driving?",
+  "answers": [
+   {
+    "text": "Registration certificate part I",
+    "correct": true
+   },
+   {
+    "text": "Registration certificate part II (title)",
+    "correct": false
+   },
+   {
+    "text": "Your driving licence",
+    "correct": true
+   }
+  ],
+  "explanation": "Carry part I and your licence; part II belongs safely at home (FZV § 11, FeV § 4)."
+ },
+ {
+  "id": "t13",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "When must you switch from high beam to dipped headlights?",
+  "answers": [
+   {
+    "text": "When someone comes towards me",
+    "correct": true
+   },
+   {
+    "text": "When I drive close behind someone",
+    "correct": true
+   },
+   {
+    "text": "Only when oncoming traffic flashes its lights",
+    "correct": false
+   }
+  ],
+  "explanation": "Dip as soon as others could be dazzled (StVO § 17)."
+ },
+ {
+  "id": "t14",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "While driving, the red oil-pressure warning light comes on. What do you do?",
+  "answers": [
+   {
+    "text": "Stop as soon as it is safe",
+    "correct": true
+   },
+   {
+    "text": "Switch off the engine",
+    "correct": true
+   },
+   {
+    "text": "Drive on to the next garage",
+    "correct": false
+   }
+  ],
+  "explanation": "Without oil pressure the engine can be badly damaged within a short time."
+ },
+ {
+  "id": "e07",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "You are angry at a tailgater. What is right?",
+  "answers": [
+   {
+    "text": "Stay calm and keep your distance to the front",
+    "correct": true
+   },
+   {
+    "text": "Brake briefly to teach them a lesson",
+    "correct": false
+   },
+   {
+    "text": "Take a break if you are very angry",
+    "correct": true
+   }
+  ],
+  "explanation": "Strong emotions impair perception and judgement. Braking without reason is forbidden (StVO § 4)."
+ },
+ {
+  "id": "u05",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "What is good for the environment and your wallet?",
+  "answers": [
+   {
+    "text": "Switch off the engine when waiting longer",
+    "correct": true
+   },
+   {
+    "text": "Remove unnecessary load from the car",
+    "correct": true
+   },
+   {
+    "text": "Driving short trips with a cold engine",
+    "correct": false
+   }
+  ],
+  "explanation": "Cold engines use a lot and wear faster; needless idling is forbidden (StVO § 30)."
+ },
+ {
+  "id": "v33",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Car with a trailer on the motorway (without 100 km/h approval). What applies?",
+  "answers": [
+   {
+    "text": "No more than 80 km/h",
+    "correct": true
+   },
+   {
+    "text": "Recommended speed 130 km/h",
+    "correct": false
+   },
+   {
+    "text": "With more than two lanes, do not use the far-left lane",
+    "correct": true
+   }
+  ],
+  "explanation": "Cars with trailers max. 80 km/h; on motorways with three or more lanes not in the left lane (StVO §§ 3, 18)."
  }
 ]
