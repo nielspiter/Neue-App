@@ -14,7 +14,7 @@
   "stand": "2026-12-14"
  },
  "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
- "aktualisiert": "2026-12-14T15:40:00Z",
+ "aktualisiert": "2026-12-14T15:25:00Z",
  "von": "1 App-Programmierung › Kartenwert (Konto 1)",
  "links": [
   {
@@ -41,11 +41,11 @@
  ],
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Bau fertig, 8 Sprachen mit Sprachauswahl, Prüflauf grün. Als Nächstes Testversion auf TestFlight.",
+ "stand": "Bau fertig, 8 Sprachen mit Sprachauswahl, Prüflauf grün, Testversion auf TestFlight hochgeladen. Als Nächstes Design-Nachprüfung (Abstand zum Marktführer) und Bildschirmfotos in 8 Sprachen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
- "naechstes": "Testversion auf TestFlight (ca. 15.12.), dann Store-Texte und Bildschirmfotos in 8 Sprachen (ca. 18.12.).",
- "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
+ "naechstes": "Design-Nachprüfung und Astra-Abstimmung (ca. 16.12.), dann Store-Texte und Bildschirmfotos in 8 Sprachen (ca. 18.12.).",
+ "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
  "meilensteine": [
   {
    "titel": "Leitbild + Soll",
@@ -86,10 +86,10 @@
   {
    "titel": "Testversion auf TestFlight",
    "soll": "auf Ihrem iPhone",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "hochgeladen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": "ansehen, wenn Sie mögen"
   },
   {
@@ -148,6 +148,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/Apps/Kartenwert/LEITBILD.md",
    "beschreibung": "Menü, Abläufe, Funktionsliste des Branchenführers"
+  },
+  {
+   "titel": "Testversion TestFlight",
+   "art": "Testversion",
+   "version": "1.0.0",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49312954999",
+   "beschreibung": "8 Sprachen, Sprachauswahl, Karten + Münzen"
   },
   {
    "titel": "Prüflauf GitHub",
@@ -414,11 +422,12 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Testversion hochgeladen (TestFlight, Lauf 49312954999); erscheint nach Apples Verarbeitung in der TestFlight-App.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49312954999",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 25,
