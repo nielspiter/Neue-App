@@ -3,6 +3,7 @@
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 Entscheidungen stehen zentral in `koordination/entscheidungen/wiederwert.md` (cznay1).
 
+- 2026-12-14 18:20 · Konto 2 (Teil 2) · Wecker (stündlich) · Astra Runde 1 da: Einigung auf allen 6 Bildschirmen + Grundstil (entwuerfe/abstimmung.md); Texte „Summe deiner Preise … kein Guthaben“ und „Schätzung: …“ nach Astra; Prüflauf neu (eef426c4), wartet auf Mac-Rechner.
 - 2026-12-14 17:40 · Konto 2 (Teil 2) · (ohne neue Anweisung, Startauftrag Nr. 3b) · Platz 1 fertig gebaut: geführte Reihe beim Veröffentlichen, Preis-Etikett im Inserat, Fotokiste mit Zähler, Stempel „verbunden“ im Profil, Kassenzettel „diese Woche verkauft“; Prüflauf auf claude/wiederwert-lauf (8e4b712d) wartet auf Mac-Rechner.
 - 2026-12-14 17:00 · Konto 2 (Teil 2) · Wecker/Startauftrag, auftraege.md 18:35 · Inserate als Prüfliste „erst was fehlt, dann fertig“ mit Kästchen-Reihe gebaut (Test WWOfferChecklistTests, 8 Sprachen); Astra-Entwurfsauftrag (1 Grundstil, 6×2 Bildschirme) eingereiht.
 - 2026-12-14 16:50 · Konto 2 · Steuerung (SOLL.md 15:40–18:15, auftraege.md 16:30–18:25): eigene Grundstile, feste Bewertung, Abstand zum Marktführer, Astra-Abstimmung, kein KI-Look · 5 Grundstile + 6×5 Varianten, zwei Claude-Bewerter einig („Preisauszeichner“, alle Bildschirme klar andere App, „Agentur“), Astra Runde 1 eingereiht, Bau begonnen (Stil-Werte, Schriften, Laufband).

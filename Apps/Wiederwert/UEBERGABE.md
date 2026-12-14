@@ -1,6 +1,6 @@
 # Wiederwert: Übergabe (für jeden Chat beider Konten)
 
-Stand: 14.12.2026 ca. 17:40 Wien · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
+Stand: 14.12.2026 ca. 18:20 Wien · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
 Startsatz für einen Nachfolger oder den gleichnamigen Chat in Konto 2: „Lies Apps/Wiederwert/UEBERGABE.md auf deinem Zweig und mach weiter.“
 
 Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:<pfad>`):
@@ -58,7 +58,8 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Prüflauf: `claude/wiederwert-lauf` = e4wcma + aktive_apps (8e4b712d), Lauf wartet auf Mac-Rechner (pending). Ein alter Konto-1-Lauf 49320769614 steht
   noch „queued“ auf demselben Zweig (Abbrechen wurde mir verweigert; schadet nicht, Stand ist enthalten). Bei Grün: TestFlight (testflight.yml, App Wiederwert),
   Build-Nummer in UEBERGABE + projekte/wiederwert.json. Bei Rot: Fehler aus den Jobs lesen (Swift wurde hier nie kompiliert!), beheben, Lauf neu.
-- Danach: Astra-Ergebnisse (Runde 1 + eigene Astra-Entwürfe) auswerten, Runde 2 gemeinsam über alle Entwürfe; Bildschirmfotos der gebauten App mit Entwürfen vergleichen.
+- Astra Runde 1 ERLEDIGT: Einigung auf allen 6 Bildschirmen + Grundstil (`entwuerfe/abstimmung.md`, dort auch die späteren Verbesserungen). Lauf-Zweig jetzt eef426c4.
+- Danach: Astras eigene Entwürfe (`frage-design-wiederwert-entwurf-1`) rendern und gemeinsam bewerten (nur bei neuem Platz 1 umbauen); Bildschirmfotos der gebauten App mit Entwürfen vergleichen.
 - Bekannte Grenze: Fließtext bleibt Systemschrift (Textrollen liegen im Kern); eigene Schriften nur für Titel, Zahlen, Preise.
 
 ## Sprachauswahl (14.12.2026, SOLL.md 04:30/04:40)
