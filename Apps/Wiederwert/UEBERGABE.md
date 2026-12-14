@@ -1,6 +1,6 @@
 # Wiederwert: Übergabe (für jeden Chat beider Konten)
 
-Stand: 14.12.2026 02:20 Wien · Chat „1 App-Programmierung › Wiederwert“ (Konto 1, session_01MbRKuEao39bWmQAHL4197r)
+Stand: 14.12.2026 15:30 Wien · Chat „1 App-Programmierung › Wiederwert“ (Konto 1, session_01MbRKuDXfV4g4rgN44wMM37; Vorgänger session_01MbRKuEao39bWmQAHL4197r)
 Startsatz für einen Nachfolger oder den gleichnamigen Chat in Konto 2: „Lies Apps/Wiederwert/UEBERGABE.md auf deinem Zweig und mach weiter.“
 
 Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:<pfad>`):
@@ -12,21 +12,30 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-wiederwert (Fr
 Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: Testlinks für Bekannte, dann Veröffentlichung im App Store.
 
 ## Stand
-- Arbeitszweig `claude/project-thread-e4wcma` @ `acb3b2eab` (grün). Testversion 140 (11.12.) = Umbau nach dem Video „Mein Film 12“ vom 10.12.
+- Arbeitszweig `claude/project-thread-e4wcma` (Sprachauswahl + 8 Sprachen + Aufräumen WW-0278 eingemischt; vorher `acb3b2eab` grün). Testversion 140 (11.12.) = Umbau nach dem Video „Mein Film 12“ vom 10.12.
 - Die neue Oberfläche läuft nur in TestFlight (`Sources/NewSurface.swift`, `released = false`); App Store ab Werk alt.
 - Rückmeldung des Inhabers zu 140 steht aus (Frage `wiederwert-testversion` auf der Projektseite).
-- Offene Zweige (nicht eingemischt): `claude/konto1-ww-0278-aufraeumen` (`45a2f2b60`, nur Kommentar, mit nächstem Bündel einmischen);
-  `claude/konto1-ww-0273` (`371c63477`, Scharfschalten Stufe A, braucht Ja des Inhabers und geprüfte Kategoriepfade, liegt auf altem Stand);
+- Offene Zweige (nicht eingemischt): `claude/konto1-ww-0273` (`371c63477`, Scharfschalten Stufe A, braucht Ja des Inhabers und geprüfte Kategoriepfade, liegt auf altem Stand);
   `claude/konto1-ww-0276` (`8f04aec3a`, zurückgestellt, nicht weiterbauen).
 
+## Sprachauswahl (14.12.2026, SOLL.md 04:30/04:40)
+- `Sources/L10n.swift`: `AppLanguage` (Schlüssel `appLanguage`, leer = wie das iPhone), `T()` liest das gewählte `<sprache>.lproj`;
+  `WiederwertApp` zeichnet `RootView` bei Wechsel neu (`.id`) und setzt `\.locale`. Profilzeile „Sprache“ in `Views/OtherViews.swift`.
+  Test `Tests/AppLanguageTests.swift`. `project.yml`: `CFBundleLocalizations` mit 8 Sprachen.
+- Texte FR, ES, IT, PT, NL, PL vollständig (je 1.418), von einem zweiten Modell gegengelesen (32 Korrekturen). Die neuen Sprachen schreiben den
+  Bereichsnamen aus („pile“, „pila“, „pilha“, „stapel“, „stos“) statt `{area…}`-Platzhaltern: bei einer Umbenennung dort mit ändern.
+- Grenzen: Kern-Bildschirme (Bezahlseite, Fragebogen, Teile des Profils) folgen der Wahl erst mit der Kern-Aufgabe; Texte, die beim Start
+  einmal gebaut werden (`AppRecipe.config`, Fragebogen), wechseln erst nach Neustart. App-Store-Texte je Sprache erst nach dem Namen.
+- Prüflauf: Wegwerf-Zweig `claude/wiederwert-lauf` (nur `scripts/aktive_apps.txt` = Wiederwert), Lauf 49293331823. Grün → TestFlight 141.
+
 ## Wer baut
-Verteilungsregel (SOLL.md Nachtrag 02:00): Konto 1 baut nur unter ca. 60 % Wochenverbrauch. Konto 1 lag am 14.12. bei ca. 66 %:
-bis Mittwoch 16.12. 11:00 nur Pflege und Planung in Konto 1; Bauarbeit steht als Auftrag für Konto 2 in `docs/abstimmung/an-zweiten-zugang.md`.
+Konto 1 baut wieder (Nachtrag 03:50 „alle 20 Apps gleichzeitig“ geht der 60-%-Grenze vor), bis ca. 85 % Wochenverbrauch; dann Übergabe an Konto 2.
 
 ## Meilensteine bis zum App Store (Schätzungen „ca.“; Projektseite ist führend)
 | Meilenstein | Datum | Status | Inhaber nötig |
 |---|---|---|---|
 | Testversion 140 nach „Mein Film 12“ | 11.12. | erledigt | – |
+| Sprachauswahl + 8 Sprachen, Testversion 141 | ca. 16.12. | läuft | – |
 | Kategoriepfade und Felder je Börse prüfen (öffentliche Seiten, ohne Anmeldung) | ca. 18.12. | offen (Konto 2) | – |
 | Rückmeldung zu Testversion 140 | ca. 18.12. | wartet | ansehen |
 | Rückmeldung einarbeiten, Testversion 141 | ca. 21.12. | offen | – |
