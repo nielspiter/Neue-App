@@ -16,7 +16,7 @@ enum Fmt {
     /// „16.12.“ bzw. „12/16“
     static func dayNumeric(_ day: CivilDay) -> String { formatter("dM").string(from: day.date()) }
     /// „Mi“
-    static func weekdayShort(_ day: CivilDay) -> String { formatter("EEEEE").string(from: day.date()) }
+    static func weekdayShort(_ day: CivilDay) -> String { formatter("EEEEEE").string(from: day.date()) }
     /// „Mittwoch“
     static func weekday(_ day: CivilDay) -> String { formatter("EEEE").string(from: day.date()) }
     /// „Dezember 2026“

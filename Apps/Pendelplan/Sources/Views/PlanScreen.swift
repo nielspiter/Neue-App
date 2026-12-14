@@ -262,7 +262,7 @@ struct SwapRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(Fmt.dayShort(swap.day)).font(Style.number(.subheadline))
-                Text(T("swap.to", store.name(swap.newCaretaker))).font(Style.text(.subheadline))
+                Text(T("swap.to", T("at.\(swap.newCaretaker.rawValue)", store.name(swap.newCaretaker)))).font(Style.text(.subheadline))
                 Spacer()
                 Stamp(text: T("swap.\(swap.response.rawValue)"), color: color)
             }

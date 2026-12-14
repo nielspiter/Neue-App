@@ -106,7 +106,7 @@ struct DocumentReviewView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        drafts = analysis.events.compactMap { event in
+        drafts = analysis.events.compactMap { (event) -> EventDraft? in
             guard let day = event.day else { return nil }
             return EventDraft(title: event.title, day: day, hasTime: event.startMinutes != nil,
                               minutes: event.startMinutes ?? 8 * 60, endMinutes: event.endMinutes,

@@ -1,0 +1,14 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+1b-bundesland -shotStage 0 -shotQuestion 1
+2-plan-assistent -shotStage 1
+3-heute -shotStage 2 -seedDemo YES -startTab today
+4-plan -shotStage 2 -seedDemo YES -startTab plan
+5-ausgaben -shotStage 2 -seedDemo YES -startTab expenses
+6-kinder -shotStage 2 -seedDemo YES -startTab children
+7-ich -shotStage 2 -seedDemo YES -startTab me
+8-brief-erkannt -shotStage 2 -seedDemo YES -shotScan YES
+9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-heute-groesste-schrift -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+11-heute-dunkel -shotStage 2 -seedDemo YES -startTab today

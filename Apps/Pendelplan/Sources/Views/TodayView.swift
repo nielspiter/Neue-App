@@ -134,7 +134,7 @@ struct TodayView: View {
                 ForEach(swaps) { swap in
                     Button { onOpenTab("plan") } label: {
                         openRow(symbol: "arrow.left.arrow.right",
-                                text: T("today.open.swap", Fmt.dayShort(swap.day), store.name(swap.newCaretaker)),
+                                text: T("today.open.swap", Fmt.dayShort(swap.day), T("at.\(swap.newCaretaker.rawValue)", store.name(swap.newCaretaker))),
                                 stamp: T("swap.pending"))
                     }
                     .buttonStyle(.plain)

@@ -8,9 +8,7 @@ import Observation
 final class AppLock {
     static let storageKey = "app.lock.enabled"
 
-    var isEnabled: Bool {
-        didSet { UserDefaults.standard.set(isEnabled, forKey: Self.storageKey) }
-    }
+    private(set) var isEnabled: Bool
     private(set) var isLocked: Bool
     private(set) var isChecking = false
 
@@ -60,7 +58,7 @@ final class AppLock {
         let context = LAContext()
         do {
             let ok = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: T("lock.reason"))
-            if ok { isEnabled = true }
+            if ok { setEnabled(true) }
             return ok
         } catch {
             return false
@@ -68,7 +66,12 @@ final class AppLock {
     }
 
     func disable() {
-        isEnabled = false
+        setEnabled(false)
         isLocked = false
+    }
+
+    private func setEnabled(_ on: Bool) {
+        isEnabled = on
+        UserDefaults.standard.set(on, forKey: Self.storageKey)
     }
 }

@@ -8,9 +8,9 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 
 | Was | Wert |
 |---|---|
-| Ordner / Anzeigename | `Apps/Pendelplan` / „Pendelplan“ (Arbeitsname, Annahme A2) |
+| Ordner / Anzeigename | `Apps/Pendelplan` / „Tando“ (vorläufig; nur in `project.yml` und `Sources/Brand.swift` ändern) |
 | Bundle-ID (Vorschlag) | `com.nielspiter.pendelplan` |
-| Proxy-Rezept | `proxy/src/recipes/pendelplan.ts` (noch nicht gebaut) |
+| Proxy-Rezept | `proxy/src/recipes/pendelplan.ts` (Rezept-id `pendelplan`) |
 | Abos (Annahme A4) | Monat 3,99 €, Jahr 29,99 €, 7 Tage gratis; kein Wochenabo |
 | Gratis | Plan, Heute, Kinder-Infos |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil |
@@ -21,3 +21,18 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 | Pendelplan (getrennte Eltern) | classic | steps | rows | links | quiz | features | beam | document | timeline | outlined | block, solid | plain | default, semibold |
 
 Begründung: Einstieg als kurzer Fragebogen (Kinder, Modell, Bundesland) = Plan-Assistent; Dokument-Rahmen für Elternbrief/Beleg; Fahrplan als Zeitleiste passt zur Pendel-Leiste.
+
+## Datenblatt (geprüft in `Tests/DataSheetTests.swift`)
+- Zur Foto-Auswertung (Vermittlungs-Dienst, speichert nichts): die 1–2 Fotos des Dokuments, die Sprache und das Land
+  (beides setzt der Kern automatisch) und das heutige Datum (`today`, damit Termine ohne Jahr richtig eingeordnet werden).
+  Keine Namen, kein Plan, keine Ausgaben, keine Kinder-Infos.
+- Nur auf dem Gerät: Plan, Tausch, Übergabe-Notizen, Termine, Ausgaben, Belegfotos, Kinder-Infos, Einstellungen
+  (JSON-Datei in „Application Support“, Dateischutz „complete“, von der Geräte-Sicherung ausgenommen, kein iCloud).
+- Datensicherung nur als verschlüsselte Datei (AES-GCM, Kennwort) über das Teilen-Menü.
+
+## Wünsche an den Kern
+- `TabShell` nennt „zwei bis vier Einträge“; Pendelplan braucht fünf (Heute · Plan · Ausgaben · Kinder · Ich). Die Leiste
+  `.classic` zeichnet fünf gleich breite Reiter; bitte offiziell erlauben und im Bildschirmfoto prüfen.
+- Kern-Texte gibt es nur auf Deutsch und Englisch; für FR/ES/IT/PT/NL/PL fällt der Kern auf Deutsch zurück.
+- Sprachauswahl je App: Der Kern liest die Sprache für die Auswertung (`AppLanguage.current`) aus `Locale.preferredLanguages`.
+  Pendelplan setzt dafür `AppleLanguages`; das wirkt erst nach einem Neustart. Wunsch: einstellbare Sprache im Kern.
