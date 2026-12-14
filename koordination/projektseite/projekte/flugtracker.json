@@ -3,51 +3,60 @@
  "name": "Flug-Tracker",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
+ "leitbild": "Flighty – Live Flight Tracker (Umsatzführer US; Apple-Anmeldung, Geräte-Abgleich, keine Webversion)",
  "kurz": "Neue App aus dem Branchenreport (Reserve).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "aktualisiert": "2026-12-14 20:30 Wien",
+ "von": "1 App-Programmierung › Flug-Tracker (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 5,
+ "stand": "Leitbild-Entwurf fertig (Apps/Flugtracker/LEITBILD.md, Zweig claude/flugtracker-leitbild), noch nicht live gegengeprüft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Leitbild live prüfen, Videos, dann Soll-Konzept.",
  "niels_muss": "",
  "aufgaben": [
+  {
+   "nr": 0,
+   "phase": "Leitbild",
+   "titel": "Hürde: Flugdaten-Anbieter (Lizenz, Kosten) – bis dahin Beispieldaten",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
+  },
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Entwurf aus Branchenreport + Wissensstand: Leitbild Flighty",
+   "link": "Apps/Flugtracker/LEITBILD.md"
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Erster Stand aus Wissensstand in LEITBILD.md, Live-Prüfung offen",
    "link": ""
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Erster Stand aus Wissensstand in LEITBILD.md, Live-Prüfung offen",
    "link": ""
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Erster Stand aus Wissensstand in LEITBILD.md, Live-Prüfung offen",
    "link": ""
   },
   {
@@ -72,19 +81,19 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Entwurf aus Branchenreport + Wissensstand: Leitbild Flighty",
+   "link": "Apps/Flugtracker/LEITBILD.md"
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Entwurf aus Branchenreport + Wissensstand: Leitbild Flighty",
+   "link": "Apps/Flugtracker/LEITBILD.md"
   },
   {
    "nr": 9,
@@ -284,5 +293,13 @@
   }
  ],
  "verlauf": [],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Flug-Tracker (Entwurf)",
+   "repo_pfad": "Apps/Flugtracker/LEITBILD.md",
+   "zweig": "claude/flugtracker-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ]
 }
