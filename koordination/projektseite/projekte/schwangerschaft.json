@@ -1,6 +1,6 @@
 {
  "id": "schwangerschaft",
- "stand": "App heißt jetzt Mamora (international), neues Symbol und neues Aussehen „Mutterpass“ eingebaut; Prüflauf wartet auf einen Rechner. Astra pausiert (kein OpenAI-Guthaben).",
+ "stand": "Mamora: neues Aussehen „Mutterpass“ ist gebaut und geprüft (Prüflauf grün). Astra hat es auf allen Bildschirmen auf Platz 1 gesetzt; Astras eigene Entwürfe sind verglichen, gute Ideen übernommen.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
@@ -407,21 +407,21 @@
   },
   {
    "titel": "Design-Abstimmung mit Astra (17:45), bis 3 Runden",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": ""
+   "ergebnis": "Einigung Runde 1: Mutterpass auf allen 6 Bildschirmen"
   },
   {
    "titel": "Neues Aussehen „Mutterpass“ in der App bauen (Heute, Woche, Werkzeuge, Wehen, Tritte, Ergebnis, Ich gebaut; Prüflauf wartet)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": ""
+   "ergebnis": "Prüflauf grün (Lauf 49334645700)"
   },
   {
    "titel": "Astra entwirft selbst (je Bildschirm 2 Varianten + 1 Grundstil, SOLL.md 18:35), danach gemeinsame Wahl über alle Entwürfe",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Auftrag frage-design-schwangerschaft-entwurf-1 eingereicht"
+   "ergebnis": "12 Varianten + Grundstil Nachtmaß gerendert; gemeinsame Wahl Runde 2 läuft"
   },
   {
    "titel": "Internationaler Name, Markenidee und Logo (SOLL.md 19:40/19:50)",
