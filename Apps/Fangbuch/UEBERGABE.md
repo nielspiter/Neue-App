@@ -42,10 +42,17 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
   - Prüflauf grün (4. Lauf): https://github.com/nielspiter/Neue-App/actions/runs/49302502616 (Fehler davor: Namensgleichheit,
     ein Test erwartete Zander in Bayern am 1.3. offen – Tabelle sagt 15.2.–30.4. geschont, Test korrigiert).
   - TestFlight-Upload gestartet: https://github.com/nielspiter/Neue-App/actions/runs/49306274429
-  - Neue Entwurfsseite (Grunddesign wählen + 5 Varianten je Bildschirm, Auftrag 15:00) in Arbeit: `entwuerfe/auswahl.html`.
+  - Testversion 1 auf TestFlight (Platz-1-Aussehen, Oliv): https://github.com/nielspiter/Neue-App/actions/runs/49306274429
+  - Neue Entwurfsseite `entwuerfe/auswahl.html` (Auftrag 15:00): 5 Grunddesigns, 7 Bildschirme × 5 Varianten (Variante 1 =
+    Nachzeichnung Fishbrain). Empfehlung je Bildschirm = bereits gebaute Variante; Grunddesign-Empfehlung „Seeblau und Signalorange“.
+  - Grunddesign gebaut (`Recipe.swift` Theme, `AccentColor`, App-Symbol über `icon_motif.py` + `scripts/make_icon.py`
+    „#2A63F0“ „#1238A8“). Prüflauf grün: https://github.com/nielspiter/Neue-App/actions/runs/49308088129
+  - Testversion 2 (neues Grunddesign) zu TestFlight: https://github.com/nielspiter/Neue-App/actions/runs/49309863113
+  - Frage an den Inhaber: koordination/projektseite/fragen/fangbuch-grunddesign.json (bis dahin Empfehlung).
+  - Abweichung der Seite vom Bau: Fangbuch-Liste zeigt „Tage ohne Fang“ – die App speichert keine Angeltage ohne Fang (offen).
 
 ## Offen (nächste Schritte, in dieser Reihenfolge)
-1. TestFlight-Ergebnis prüfen; neue Entwurfsseite fertig, Empfehlung (Grunddesign = eigenes Theme statt Oliv) bauen, Prüflauf.
+1. Bildschirmfotos (8 Sprachen) und App-Store-Texte je Sprache; Datenschutzseite in 8 Sprachen.
 2. Wahl des Inhabers auf der Entwurfsseite einarbeiten, sobald sie kommt (bis dahin Empfehlung).
 3. Store-Texte, Bildschirmfotos, Datenschutz in 8 Sprachen; Leitbild-Lücken am echten iPhone schließen (Menünamen, deutsche Preise).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
