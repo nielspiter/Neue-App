@@ -35,6 +35,7 @@ struct LiftDetailView: View {
     }
 
     @State private var page: Page = .overview
+    @State private var reminderSet = false
 
     private var lift: Lift { LiftLibrary.lift(liftID, custom: custom) }
     private var mine: [Workout] { workouts.filter { $0.entries.contains { $0.liftID == liftID } } }
@@ -141,42 +142,31 @@ struct LiftDetailView: View {
 
     // MARK: Technik
 
+    /// Entwurf Uebung-2: Bildfläche mit Strichfigur, Winkel als Spanne auf einer Skala mit Zielzone, Hinweise mit Ampelpunkt,
+    /// ehrliche Sicherheit, „Neu prüfen“ und „In 1 Woche erinnern“.
     @ViewBuilder
     private var technique: some View {
         if let exercise = lift.technique {
             let mineChecks = checks.filter { $0.exercise == exercise.rawValue }
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    Label(T("liftpage.tech.title"), systemImage: "figure.strengthtraining.functional")
-                        .font(theme.font(.headline))
-                    Text(T("liftpage.tech.d", exercise.checkpoint)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Label(T("liftpage.tech.video"), systemImage: "video.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    Button {
-                        onBeforeTechnique?()
-                        launcher.check(exercise)
-                    } label: {
-                        Label(T("liftpage.tech.cta"), systemImage: "camera.fill")
-                    }
-                    .buttonStyle(.primary)
-                }
-            }
             if let last = mineChecks.first {
-                SectionHeader(T("liftpage.tech.last"), trailing: last.date.formatted(.relative(presentation: .named)))
-                Card {
-                    HStack(spacing: 12) {
-                        FaultCountBadge(count: last.faultCount, size: 44)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(last.faultCount == 0 ? T("liftpage.tech.none") : T("liftpage.tech.faults", last.faultCount))
-                                .font(theme.font(.headline))
-                            if let first = last.analysis?.sortedFaults.first {
-                                Text(T("liftpage.tech.first", first.title)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            }
-                            Text(T("liftpage.tech.recheck")).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
+                lastCheck(last, exercise: exercise)
                 if mineChecks.count > 1 {
                     Text(T("liftpage.tech.count", mineChecks.count)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+            } else {
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label(T("liftpage.tech.title"), systemImage: "figure.strengthtraining.functional")
+                            .font(theme.font(.headline))
+                        Text(T("liftpage.tech.d", exercise.checkpoint)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Label(T("liftpage.tech.video"), systemImage: "video.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Button {
+                            checkAgain(exercise)
+                        } label: {
+                            Label(T("liftpage.tech.cta"), systemImage: "camera.fill")
+                        }
+                        .buttonStyle(.primary)
+                    }
                 }
             }
             MedicalDisclaimer(text: T("disclaimer"))
@@ -189,6 +179,116 @@ struct LiftDetailView: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func lastCheck(_ last: TechniqueCheck, exercise: Exercise) -> some View {
+        let analysis = last.analysis
+        let results = angleResults(last, exercise: exercise)
+        SectionHeader(T("liftpage.tech.last"), trailing: last.date.formatted(.relative(presentation: .named)))
+        if let data = last.photo, let image = UIImage(data: data) {
+            ZStack(alignment: .topLeading) {
+                PoseOverlayImage(image: image, pose: last.pose, results: results)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 190)
+                SmallChip(text: last.source == "video" ? T("liftpage.tech.source.video") : T("liftpage.tech.source.photo"),
+                          systemImage: last.source == "video" ? "video.fill" : "camera.fill")
+                    .padding(10)
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color(white: 0.08))
+            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        }
+        ForEach(results) { result in
+            Card {
+                AngleSpanScale(result: result)
+            }
+        }
+        let faults = Array((analysis?.sortedFaults ?? []).prefix(3))
+        if faults.isEmpty {
+            Card {
+                HStack(spacing: 12) {
+                    FaultCountBadge(count: 0, size: 40)
+                    Text(T("liftpage.tech.none")).font(theme.font(.headline))
+                }
+            }
+        } else {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(T("liftpage.tech.faults", last.faultCount)).font(theme.font(.headline))
+                    ForEach(faults) { fault in
+                        HStack(alignment: .top, spacing: 10) {
+                            Circle()
+                                .fill(signal(fault.severity))
+                                .frame(width: 12, height: 12)
+                                .padding(.top, 4)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(fault.title).font(theme.font(.subheadline, weight: .bold))
+                                if !fault.cue.isEmpty {
+                                    Text(fault.cue).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
+        if let analysis {
+            SmallChip(text: confidenceText(analysis.confidence), systemImage: "eye", highlighted: false)
+        }
+        AdaptiveStack(spacing: 10) {
+            Button {
+                checkAgain(exercise)
+            } label: {
+                Label(T("liftpage.tech.again"), systemImage: "camera.fill")
+            }
+            .buttonStyle(.primary)
+            Button {
+                Task { await remind(exercise) }
+            } label: {
+                Label(reminderSet ? T("liftpage.tech.reminded") : T("liftpage.tech.remind"),
+                      systemImage: reminderSet ? "bell.fill" : "bell")
+            }
+            .buttonStyle(.secondary)
+            .disabled(reminderSet)
+        }
+    }
+
+    /// Winkel der Aufnahme, nur aus den auf dem iPhone erkannten Gelenkpunkten (wie im Ergebnis).
+    private func angleResults(_ check: TechniqueCheck, exercise: Exercise) -> [AngleResult] {
+        guard let analysis = check.analysis, let pose = check.pose, check.poseAspect > 0 else { return [] }
+        return TechniqueMath.combine(analysis: analysis, measured: AngleMath.measure(pose, aspect: check.poseAspect), exercise: exercise)
+    }
+
+    private func signal(_ severity: String) -> Color {
+        switch severity {
+        case "high": return .red
+        case "medium": return .orange
+        default: return theme.accent
+        }
+    }
+
+    private func confidenceText(_ confidence: String) -> String {
+        switch confidence {
+        case "high": return T("liftpage.tech.conf.high")
+        case "low": return T("liftpage.tech.conf.low")
+        default: return T("liftpage.tech.conf.medium")
+        }
+    }
+
+    private func checkAgain(_ exercise: Exercise) {
+        onBeforeTechnique?()
+        launcher.check(exercise)
+    }
+
+    private func remind(_ exercise: Exercise) async {
+        guard await Reminders.requestPermission() else { return }
+        await Reminders.scheduleOnce(id: "haltungscheck.recheck.\(exercise.rawValue)", afterDays: 7,
+                                     title: AppRecipe.config.displayName, body: T("rem.recheckOne", exercise.title))
+        reminderSet = true
+        Haptics.success()
     }
 
     // MARK: Rekorde
@@ -232,5 +332,74 @@ struct LiftDetailView: View {
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Winkel als Spanne auf einer Skala von 0 bis 180°: grauer Balken, helle Zielzone, Messbereich in Akzentfarbe (Entwurf Uebung-2).
+struct AngleSpanScale: View {
+    @Environment(\.theme) private var theme
+    let result: AngleResult
+
+    private var maxValue: Double { max(180, (result.check?.target.upperBound ?? 0)) }
+
+    var body: some View {
+        let range = TechniqueMath.displayRange(result.degrees)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(result.joint.title).font(theme.font(.subheadline, weight: .bold))
+                Spacer()
+                Text(T("angle.about", result.rangeText))
+                    .font(theme.number(.title2))
+                    .monospacedDigit()
+                if let status = result.status {
+                    Image(systemName: status.symbol).foregroundStyle(status.color).font(.title3)
+                }
+            }
+            GeometryReader { geo in
+                let width = geo.size.width
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(Color.secondary.opacity(0.18))
+                    if let check = result.check {
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(Color.secondary.opacity(0.4))
+                            .frame(width: max(span(check.target.lowerBound, check.target.upperBound) * width, 6))
+                            .offset(x: position(check.target.lowerBound) * width)
+                    }
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(theme.accent)
+                        .frame(width: max(span(Double(range.low), Double(range.high)) * width, 6), height: 10)
+                        .offset(x: position(Double(range.low)) * width)
+                }
+            }
+            .frame(height: 18)
+            HStack {
+                Text(verbatim: "0°")
+                Spacer()
+                Text(verbatim: "\(Int(maxValue / 2))°")
+                Spacer()
+                Text(verbatim: "\(Int(maxValue))°")
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            if let check = result.check {
+                Text(T("angle.target", Int(check.target.lowerBound), Int(min(check.target.upperBound, 180))))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if !result.comment.isEmpty {
+                Text(result.comment).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func position(_ value: Double) -> Double {
+        min(max(value / maxValue, 0), 1)
+    }
+
+    private func span(_ low: Double, _ high: Double) -> Double {
+        max(position(high) - position(low), 0)
     }
 }

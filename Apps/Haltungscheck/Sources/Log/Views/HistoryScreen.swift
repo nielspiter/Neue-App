@@ -2,36 +2,48 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Verlauf“ (Entwurf Start-A1): Wochen-Serie mit Tagespunkten, darunter die eigenen Trainings als Karten.
+/// Reiter „Verlauf“ (Entwurf Verlauf-3, „Serien-Band und Zeitleiste“): Band in Akzentfarbe mit Wochen-Serie,
+/// 12 Mini-Wochenbalken und dem nächsten Training (Starten mit einem Tipp), darunter eine dichte Zeitleiste je Monat.
 struct HistoryScreen: View {
     @Environment(\.theme) private var theme
     @Environment(WorkoutSession.self) private var session
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
-    @Query private var custom: [CustomLift]
+    @Query(sort: \Routine.created) private var routines: [Routine]
+    @AppStorage(WeeklyGoal.storageKey) private var storedGoal = 3
 
     let onStart: () -> Void
 
     var body: some View {
         let recordCounts = LogMath.recordCounts(workouts)
+        let months = HistoryMonth.group(workouts)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if session.current != nil {
                         ResumeCard()
                     }
-                    WeekStreakCard(workouts: workouts)
+                    StreakBand(workouts: workouts,
+                               next: NextUp.find(routines: routines, workouts: workouts),
+                               goal: WeeklyGoal.value(plan: planStore.plan, stored: storedGoal),
+                               onStartNext: { routine in NextUp.start(routine, session: session, workouts: workouts) },
+                               onOpenTraining: onStart)
                     if workouts.isEmpty {
                         Card {
                             EmptyStateView(systemImage: "list.bullet.rectangle.portrait", title: T("history.empty.title"),
                                            message: T("history.empty.msg"), actionTitle: T("history.empty.cta"), action: onStart)
                         }
                     } else {
-                        SectionHeader(T("history.workouts"), trailing: T("history.count", workouts.count))
-                        ForEach(workouts) { workout in
-                            NavigationLink(value: workout.id) {
-                                WorkoutCard(workout: workout, custom: custom, records: recordCounts[workout.id] ?? 0)
+                        ForEach(months) { month in
+                            SectionHeader(month.title, trailing: T("history.count.month", month.workouts.count))
+                            VStack(spacing: 8) {
+                                ForEach(month.workouts) { workout in
+                                    NavigationLink(value: workout.id) {
+                                        TimelineRow(workout: workout, records: recordCounts[workout.id] ?? 0)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -46,6 +58,171 @@ struct HistoryScreen: View {
                 }
             }
         }
+    }
+}
+
+/// Trainings eines Kalendermonats für die Zeitleiste (neueste zuerst).
+struct HistoryMonth: Identifiable {
+    let id: Date
+    let workouts: [Workout]
+
+    var title: String { id.formatted(.dateTime.month(.wide).year()) }
+
+    static func group(_ workouts: [Workout], calendar: Calendar = .current) -> [HistoryMonth] {
+        let grouped = Dictionary(grouping: workouts) { workout -> Date in
+            calendar.dateInterval(of: .month, for: workout.start)?.start ?? calendar.startOfDay(for: workout.start)
+        }
+        return grouped
+            .map { entry in HistoryMonth(id: entry.key, workouts: entry.value.sorted { $0.start > $1.start }) }
+            .sorted { $0.id > $1.id }
+    }
+}
+
+/// Band in Akzentfarbe: große Serien-Zahl, Wochenziel, 12 Mini-Wochenbalken und „Als Nächstes“ mit Starten.
+struct StreakBand: View {
+    @Environment(\.theme) private var theme
+    @Environment(WorkoutSession.self) private var session
+    let workouts: [Workout]
+    let next: NextUp?
+    let goal: Int
+    let onStartNext: (Routine) -> Void
+    let onOpenTraining: () -> Void
+
+    var body: some View {
+        let streak = LogMath.weekStreak(workouts)
+        let thisWeek = WeeklyGoal.doneThisWeek(workouts)
+        AccentBand {
+            HStack(alignment: .bottom, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(streak)")
+                        .font(theme.number(.largeTitle))
+                        .monospacedDigit()
+                    Text(streak == 1 ? T("band.weeks.one") : T("band.weeks"))
+                        .font(theme.font(.subheadline, weight: .bold))
+                    Text(T("band.week", thisWeek, goal))
+                        .font(theme.font(.caption, weight: .semibold))
+                        .opacity(0.8)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 8)
+                MiniWeekBars(weeks: LogMath.weeklyVolume(workouts, weeks: 12).map { $0.count })
+                    .frame(width: 118, height: 52)
+            }
+            Rectangle()
+                .fill(theme.onAccent.opacity(0.25))
+                .frame(height: 1)
+            nextRow
+        }
+    }
+
+    @ViewBuilder
+    private var nextRow: some View {
+        if let next {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("next.title").uppercased())
+                        .font(theme.font(.caption2, weight: .bold))
+                        .opacity(0.8)
+                    Text(next.routine.name)
+                        .font(theme.font(.headline, weight: .heavy))
+                        .lineLimit(1)
+                    Text(T("starter.count", next.routine.items.count))
+                        .font(theme.font(.caption, weight: .semibold))
+                        .opacity(0.8)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 8)
+                Button {
+                    onStartNext(next.routine)
+                } label: {
+                    Label(T("routine.start"), systemImage: "play.fill")
+                }
+                .buttonStyle(OnAccentButtonStyle())
+                .disabled(session.current != nil)
+                .accessibilityLabel(T("next.start.a11y", next.routine.name))
+            }
+        } else {
+            HStack(spacing: 12) {
+                Text(T("next.none"))
+                    .font(theme.font(.subheadline, weight: .semibold))
+                Spacer(minLength: 8)
+                Button(T("tab.training"), action: onOpenTraining)
+                    .buttonStyle(OnAccentButtonStyle())
+            }
+        }
+    }
+}
+
+/// 12 kleine Wochenbalken (Trainings je Woche, älteste links, aktuelle Woche voll deckend).
+struct MiniWeekBars: View {
+    @Environment(\.theme) private var theme
+    let weeks: [Int]
+
+    var body: some View {
+        let top = max(weeks.max() ?? 0, 1)
+        HStack(alignment: .bottom, spacing: 3) {
+            ForEach(Array(weeks.enumerated()), id: \.offset) { index, count in
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(theme.onAccent.opacity(index == weeks.count - 1 ? 1 : (count > 0 ? 0.55 : 0.2)))
+                    .frame(height: 4 + 44 * CGFloat(count) / CGFloat(top))
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("band.bars.a11y", weeks.reduce(0, +)))
+    }
+}
+
+/// Zeile der Zeitleiste: Datumsspalte (Wochentag klein, Tag groß), Titel, Zahlen-Zeile, Rekord-Chip, Pfeil.
+struct TimelineRow: View {
+    @Environment(\.theme) private var theme
+    let workout: Workout
+    var records: Int = 0
+
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(spacing: 0) {
+                Text(workout.start.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+                    .font(theme.font(.caption2, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Text(workout.start.formatted(.dateTime.day()))
+                    .font(theme.number(.title))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
+            }
+            .frame(minWidth: 44)
+            Rectangle()
+                .fill(Color.secondary.opacity(0.25))
+                .frame(width: 1)
+                .frame(maxHeight: .infinity)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(workout.title)
+                    .font(theme.font(.headline))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                Text(T("history.line", LogMath.duration(workout.duration), LogMath.volume(workout.volume), workout.doneSetCount))
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                if records > 0 {
+                    SmallChip(text: T("history.records", records), systemImage: "trophy.fill")
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -82,52 +259,6 @@ struct ResumeCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("resume.cta"))
-        }
-    }
-}
-
-/// Wochen-Serie: Zahl der Wochen in Folge und Punkte für die Tage dieser Woche.
-struct WeekStreakCard: View {
-    @Environment(\.theme) private var theme
-    let workouts: [Workout]
-
-    var body: some View {
-        let streak = LogMath.weekStreak(workouts)
-        let days = LogMath.weekDays(workouts)
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Image(systemName: "flame.fill").foregroundStyle(theme.accent)
-                    Text(streak == 1 ? T("streak.one") : T("streak.many", streak))
-                        .font(theme.heading(.title3))
-                    Spacer()
-                    Text(T("streak.week", days.filter { $0.trained }.count))
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(.secondary)
-                }
-                HStack(spacing: 0) {
-                    ForEach(days) { item in
-                        let today = Calendar.current.isDateInToday(item.day)
-                        VStack(spacing: 6) {
-                            Text(item.day.formatted(.dateTime.weekday(.narrow)))
-                                .font(.caption.weight(today ? .bold : .regular))
-                                .foregroundStyle(today ? theme.accent : .secondary)
-                            Circle()
-                                .fill(item.trained ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
-                                .frame(width: 26, height: 26)
-                                .overlay {
-                                    if item.trained {
-                                        Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(theme.onAccent)
-                                    }
-                                }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(item.day.formatted(.dateTime.weekday(.wide)) + ", " + (item.trained ? T("streak.day.yes") : T("streak.day.no")))
-                    }
-                }
-                Text(T("streak.hint")).font(.caption).foregroundStyle(.secondary)
-            }
         }
     }
 }

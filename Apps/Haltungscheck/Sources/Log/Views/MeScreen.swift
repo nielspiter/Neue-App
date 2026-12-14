@@ -3,14 +3,19 @@ import SwiftData
 import Charts
 import PhotoCore
 
-/// Reiter „Ich“ (Entwurf Ich-B1): Kopf mit Zahl der Trainings und 12-Wochen-Diagramm, darunter eine klare Liste.
-/// Das Abo steht nur als kleine Zeile am Ende.
+/// Reiter „Ich“ (Entwurf Ich-3, „Wochenziel und Kacheln“): Karte mit Fortschrittsring für das Wochenziel, Serie und Gesamtzahl,
+/// darunter sechs große Kacheln, weitere Zeilen (Technik-Verlauf, Sprache, Export) und das Abo nur als kleine Zeile am Ende.
 struct MeScreen: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
     @Environment(TechniqueLauncher.self) private var launcher
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
+    @Query(sort: \BodyMeasure.date, order: .reverse) private var measures: [BodyMeasure]
+    @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
+    @AppStorage(WeeklyGoal.storageKey) private var storedGoal = 3
 
     enum Sheet: String, Identifiable {
         case faults, techniqueProgress, settings
@@ -20,37 +25,26 @@ struct MeScreen: View {
     @State private var pendingCheck: Exercise??
     @State private var exportURL: URL?
 
+    private var goal: Int { WeeklyGoal.value(plan: planStore.plan, stored: storedGoal) }
+
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    header
-                }
-                Section {
-                    NavigationLink { StatsScreen() } label: { row(T("me.stats"), "chart.bar.fill") }
-                    NavigationLink { LiftsListScreen() } label: { row(T("me.lifts"), "dumbbell.fill") }
-                    NavigationLink { CalendarScreen() } label: { row(T("me.calendar"), "calendar") }
-                    NavigationLink { MeasuresScreen() } label: { row(T("me.measures"), "scalemass.fill") }
-                }
-                Section {
-                    Button { sheet = .faults } label: { row(T("me.faults"), "list.bullet.clipboard") }
-                    Button { sheet = .techniqueProgress } label: { row(T("me.techprogress"), "chart.line.uptrend.xyaxis") }
-                } header: {
-                    Text(T("me.technique"))
-                }
-                Section {
-                    if let exportURL {
-                        ShareLink(item: exportURL) { row(T("me.export"), "tablecells") }
-                    }
-                    NavigationLink { LanguageScreen() } label: { row(T("me.language"), "globe") }
-                    Button { sheet = .settings } label: { row(T("me.settings"), "gearshape.fill") }
-                    if !core.purchases.hasAccess {
-                        Button { core.isPaywallPresented = true } label: { row(T("me.plus"), "sparkles") }
-                    }
-                } footer: {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    goalCard
+                    tileGrid
+                    moreRows
                     Text(T("me.footer"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    if !core.purchases.hasAccess {
+                        plusLine
+                    }
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
+            .screenBackground()
             .navigationTitle(T("tab.me"))
             .task(id: workouts.count) { exportURL = LogExport.writeCSV(workouts, custom: custom) }
             .navigationDestination(for: LiftRoute.self) { LiftDetailView(liftID: $0.id) }
@@ -77,126 +71,430 @@ struct MeScreen: View {
         sheet = nil
     }
 
-    private var header: some View {
-        let weeks = LogMath.weeklyVolume(workouts, weeks: 12)
-        let total = workouts.reduce(0) { $0 + $1.duration }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(workouts.count)").font(theme.heading(.largeTitle)).monospacedDigit()
-                    Text(T("me.workouts")).font(.caption).foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(LogMath.duration(total)).font(theme.heading(.title2)).monospacedDigit()
-                    Text(T("me.time")).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-            }
-            Chart(Array(weeks.enumerated()), id: \.offset) { _, week in
-                BarMark(x: .value(T("stats.week"), week.week, unit: .weekOfYear), y: .value(T("me.workouts"), week.count))
-                    .foregroundStyle(theme.accent)
-            }
-            .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
-            .frame(height: 110)
-            .accessibilityLabel(T("me.chart.a11y"))
-            Text(T("me.chart")).font(.caption).foregroundStyle(.secondary)
+    private func setGoal(_ value: Int) {
+        storedGoal = value
+        if planStore.plan != nil {
+            planStore.plan?.sessionsPerWeek = value
         }
-        .padding(.vertical, 6)
+    }
+
+    // MARK: Wochenziel
+
+    private var goalCard: some View {
+        let done = WeeklyGoal.doneThisWeek(workouts)
+        let left = max(goal - done, 0)
+        let streak = LogMath.weekStreak(workouts)
+        return AdaptiveStack(spacing: 16) {
+            GoalRing(done: done, goal: goal)
+                .frame(width: 112, height: 112)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("me.goal")).font(theme.heading(.headline))
+                    Spacer(minLength: 4)
+                    Menu {
+                        Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
+                            ForEach(1...7, id: \.self) { value in
+                                Text(T("me.goal.option", value)).tag(value)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.body.weight(.bold))
+                            .foregroundStyle(theme.accent)
+                            .frame(minWidth: 36, minHeight: 32)
+                    }
+                    .accessibilityLabel(T("me.goal.change"))
+                }
+                Text(goalText(left: left))
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                SmallChip(text: streak == 1 ? T("streak.one") : T("streak.many", streak), systemImage: "flame.fill")
+                Text(T("me.total", workouts.count))
+                    .font(theme.font(.caption, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+
+    private func goalText(left: Int) -> String {
+        if left == 0 { return T("me.goal.done") }
+        return left == 1 ? T("me.goal.left.one") : T("me.goal.left", left)
+    }
+
+    // MARK: Kacheln
+
+    private var tileGrid: some View {
+        let count = typeSize.isAccessibilitySize ? 2 : 3
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: count)
+        let open = ProgressMath.openFaults(checks).count
+        let used = Set(workouts.flatMap { $0.entries.map(\.liftID) }).count
+        let total = workouts.reduce(0.0) { $0 + $1.volume }
+        return LazyVGrid(columns: columns, spacing: 10) {
+            NavigationLink { StatsScreen() } label: {
+                MeTile(title: T("me.stats"), symbol: "chart.bar.fill", detail: LogMath.volume(total))
+            }
+            .buttonStyle(.plain)
+            NavigationLink { LiftsListScreen() } label: {
+                MeTile(title: T("me.lifts"), symbol: "dumbbell.fill", detail: "\(used)")
+            }
+            .buttonStyle(.plain)
+            NavigationLink { MeasuresScreen() } label: {
+                MeTile(title: T("me.measures.short"), symbol: "scalemass.fill",
+                       detail: measures.first.map { T("volume.kg", LogMath.kg($0.weightKg)) } ?? "–")
+            }
+            .buttonStyle(.plain)
+            NavigationLink { CalendarScreen() } label: {
+                MeTile(title: T("me.calendar"), symbol: "calendar", detail: Date.now.formatted(.dateTime.month(.abbreviated)))
+            }
+            .buttonStyle(.plain)
+            Button { sheet = .faults } label: {
+                MeTile(title: T("me.technique"), symbol: "figure.strengthtraining.functional",
+                       detail: open > 0 ? T("me.tech.open", open) : T("me.tech.checks", checks.count), highlighted: open > 0)
+            }
+            .buttonStyle(.plain)
+            Button { sheet = .settings } label: {
+                MeTile(title: T("me.settings"), symbol: "gearshape.fill", detail: T("me.settings.d"))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: Weitere Zeilen
+
+    private var moreRows: some View {
+        VStack(spacing: 0) {
+            Button { sheet = .techniqueProgress } label: { row(T("me.techprogress"), "chart.line.uptrend.xyaxis") }
+                .buttonStyle(.plain)
+            Divider().padding(.leading, 52)
+            NavigationLink { LanguageScreen() } label: { row(T("me.language"), "globe") }
+                .buttonStyle(.plain)
+            if let exportURL {
+                Divider().padding(.leading, 52)
+                ShareLink(item: exportURL) { row(T("me.export"), "tablecells") }
+                    .buttonStyle(.plain)
+            }
+        }
+        .cardSurface()
     }
 
     private func row(_ title: String, _ symbol: String) -> some View {
-        Label {
-            Text(title).foregroundStyle(.primary)
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(theme.accent)
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.body.weight(.bold))
+                .foregroundStyle(theme.accent)
+                .frame(width: 28)
+            Text(title)
+                .font(theme.font(.body))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 50)
+        .contentShape(Rectangle())
+    }
+
+    /// Kleine Abo-Zeile am Ende statt eines auffälligen Kastens.
+    private var plusLine: some View {
+        Button {
+            core.isPaywallPresented = true
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles").foregroundStyle(theme.accent)
+                Text(T("me.plus.line"))
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
+            }
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("me.plus"))
     }
 }
 
-/// Statistik (Entwurf Statistik-B1): Volumen je Woche mit Achse, Muskel-Verteilung mit Prozent, Rekorde mit Datum.
-/// Ganzer Zeitraum gratis.
+/// Fortschrittsring für das Wochenziel: „3/4“ und „Woche“ in der Mitte.
+struct GoalRing: View {
+    @Environment(\.theme) private var theme
+    let done: Int
+    let goal: Int
+
+    var body: some View {
+        let share = min(Double(done) / Double(max(goal, 1)), 1)
+        ZStack {
+            Circle()
+                .stroke(Color.secondary.opacity(0.2), lineWidth: 12)
+            Circle()
+                .trim(from: 0, to: share)
+                .stroke(theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .butt))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 0) {
+                Text(verbatim: "\(done)/\(goal)")
+                    .font(theme.number(.title))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(T("me.goal.week"))
+                    .font(theme.font(.caption, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(14)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("me.goal.a11y", done, goal))
+    }
+}
+
+/// Kachel im Raster „Ich“: Symbol in heller Akzent-Fläche, Name, kleine Zahl.
+struct MeTile: View {
+    @Environment(\.theme) private var theme
+    let title: String
+    let symbol: String
+    let detail: String
+    var highlighted = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(theme.accent)
+                .frame(width: 36, height: 36)
+                .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            Text(title)
+                .font(theme.font(.subheadline, weight: .bold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+            Text(detail)
+                .font(theme.font(.caption, weight: highlighted ? .bold : .regular))
+                .foregroundStyle(highlighted ? theme.accent : Color.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+        .cardSurface()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Statistik (Entwurf Statistik-2, „Drei Diagramme untereinander“): Zeitraum 4 Wo. · 3 Mon. · Jahr · Alles; Volumen je Woche
+/// mit Achse und Veränderung in Prozent, Sätze je Muskel mit Prozent, Rekorde mit Datum. Ganzer Zeitraum gratis.
 struct StatsScreen: View {
     @Environment(\.theme) private var theme
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
 
+    enum Period: String, CaseIterable, Identifiable {
+        case weeks4, months3, year, all
+        var id: String { rawValue }
+        var title: String { T("stats.span.\(rawValue)") }
+    }
+
+    @State private var period: Period = .weeks4
+
+    /// Zahl der Wochen im gewählten Zeitraum (bei „Alles“ seit dem ersten Training, höchstens fünf Jahre).
+    private func weekCount(_ period: Period) -> Int {
+        switch period {
+        case .weeks4: return 4
+        case .months3: return 13
+        case .year: return 52
+        case .all:
+            guard let first = workouts.last?.start else { return 4 }
+            let days = Calendar.current.dateComponents([.day], from: first, to: .now).day ?? 0
+            return min(max(days / 7 + 1, 4), 260)
+        }
+    }
+
     var body: some View {
-        let weeks = LogMath.weeklyVolume(workouts, weeks: 12)
-        let muscles = LogMath.muscleSets(workouts, custom: custom, days: 30)
-        let totalSets = max(muscles.reduce(0) { $0 + $1.sets }, 1)
-        let liftIDs = Array(Set(workouts.flatMap { $0.entries.map(\.liftID) }))
-        let bests = liftIDs.map { (id: $0, records: LogMath.records(liftID: $0, in: workouts)) }
-            .filter { $0.records.heaviest > 0 }
-            .sorted { ($0.records.heaviestDate ?? .distantPast) > ($1.records.heaviestDate ?? .distantPast) }
+        let weeks = weekCount(period)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                SectionHeader(T("stats.volume"), trailing: T("stats.12weeks"))
-                Card {
-                    Chart(Array(weeks.enumerated()), id: \.offset) { _, week in
-                        BarMark(x: .value(T("stats.week"), week.week, unit: .weekOfYear), y: .value(T("stats.volume"), week.volume))
-                            .foregroundStyle(theme.accent)
-                    }
-                    .frame(height: 200)
-                    .accessibilityLabel(T("stats.volume.a11y"))
+                Picker(T("stats.span"), selection: $period) {
+                    ForEach(Period.allCases) { Text($0.title).tag($0) }
                 }
-
-                SectionHeader(T("stats.muscles"), trailing: T("stats.30days"))
-                Card {
-                    if muscles.isEmpty {
-                        Text(T("liftpage.empty.msg")).foregroundStyle(.secondary)
-                    } else {
-                        VStack(spacing: 10) {
-                            ForEach(muscles, id: \.muscle) { item in
-                                let share = Double(item.sets) / Double(totalSets)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack {
-                                        Text(item.muscle.title).font(theme.font(.subheadline))
-                                        Spacer()
-                                        Text(T("stats.sets.share", item.sets, Int((share * 100).rounded())))
-                                            .font(theme.font(.subheadline)).foregroundStyle(.secondary).monospacedDigit()
-                                    }
-                                    GeometryReader { geo in
-                                        Capsule().fill(Color.secondary.opacity(0.15))
-                                            .overlay(alignment: .leading) {
-                                                Capsule().fill(theme.accent).frame(width: geo.size.width * share)
-                                            }
-                                    }
-                                    .frame(height: 8)
-                                }
-                                .accessibilityElement(children: .combine)
-                            }
-                        }
-                    }
-                }
-
-                SectionHeader(T("stats.records"))
-                if bests.isEmpty {
-                    Text(T("liftpage.empty.msg")).foregroundStyle(.secondary)
-                }
-                ForEach(bests, id: \.id) { item in
-                    NavigationLink(value: LiftRoute(id: item.id)) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LiftLibrary.lift(item.id, custom: custom).name).font(theme.font(.headline)).foregroundStyle(.primary)
-                                if let date = item.records.heaviestDate {
-                                    Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            Spacer()
-                            Text(T("volume.kg", LogMath.kg(item.records.heaviest))).font(theme.font(.headline)).monospacedDigit()
-                                .foregroundStyle(theme.accent)
-                        }
-                        .padding(14)
-                        .cardSurface()
-                    }
-                    .buttonStyle(.plain)
-                }
+                .pickerStyle(.segmented)
+                VolumeCard(workouts: workouts, weeks: weeks, comparable: period != .all)
+                MuscleCard(workouts: workouts, custom: custom, days: weeks * 7)
+                RecordsCard(workouts: workouts, custom: custom)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .screenBackground()
         .navigationTitle(T("me.stats"))
+    }
+}
+
+/// Karte „Volumen je Woche“: Säulen mit y-Achse in Tonnen, aktuelle Woche in Akzentfarbe, Chip mit Veränderung zum Zeitraum davor.
+struct VolumeCard: View {
+    @Environment(\.theme) private var theme
+    let workouts: [Workout]
+    let weeks: Int
+    let comparable: Bool
+
+    var body: some View {
+        let all = LogMath.weeklyVolume(workouts, weeks: comparable ? weeks * 2 : weeks)
+        let shown = Array(all.suffix(weeks))
+        let points: [VolumePoint] = shown.enumerated().map { index, item in
+            VolumePoint(week: item.week, tonnes: item.volume / 1000, current: index == shown.count - 1)
+        }
+        let change = comparable ? percentChange(all, weeks: weeks) : nil
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("stats.volume.t")).font(theme.font(.headline))
+                    Spacer(minLength: 4)
+                    if let change {
+                        SmallChip(text: T("stats.change", change), highlighted: !change.hasPrefix("-") && !change.hasPrefix("−"))
+                    }
+                }
+                Chart(points) { point in
+                    BarMark(x: .value(T("stats.week"), point.week, unit: .weekOfYear),
+                            y: .value(T("stats.volume.t"), point.tonnes))
+                        .foregroundStyle(point.current ? theme.accent : Color.gray.opacity(0.55))
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3))
+                }
+                .frame(height: 190)
+                .accessibilityLabel(T("stats.volume.a11y"))
+                if change != nil {
+                    Text(T("stats.change.d")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    /// Veränderung des Volumens im Zeitraum gegenüber dem gleich langen Zeitraum davor, z. B. „+8“; ohne Vergleichswert `nil`.
+    private func percentChange(_ all: [(week: Date, volume: Double, count: Int)], weeks: Int) -> String? {
+        guard all.count >= weeks * 2 else { return nil }
+        let before = all.prefix(all.count - weeks).reduce(0.0) { $0 + $1.volume }
+        let now = all.suffix(weeks).reduce(0.0) { $0 + $1.volume }
+        guard before > 0 else { return nil }
+        let percent = Int(((now - before) / before * 100).rounded())
+        return percent > 0 ? "+\(percent)" : "\(percent)"
+    }
+}
+
+/// Ein Balken im Volumen-Diagramm.
+struct VolumePoint: Identifiable {
+    let week: Date
+    let tonnes: Double
+    let current: Bool
+    var id: Date { week }
+}
+
+/// Karte „Sätze je Muskel“: waagrechte Balken mit Prozent.
+struct MuscleCard: View {
+    @Environment(\.theme) private var theme
+    let workouts: [Workout]
+    let custom: [CustomLift]
+    let days: Int
+
+    var body: some View {
+        let muscles = LogMath.muscleSets(workouts, custom: custom, days: days)
+        let totalSets = max(muscles.reduce(0) { $0 + $1.sets }, 1)
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("stats.muscles")).font(theme.font(.headline))
+                if muscles.isEmpty {
+                    Text(T("liftpage.empty.msg")).foregroundStyle(.secondary)
+                } else {
+                    ForEach(muscles, id: \.muscle) { item in
+                        muscleRow(item.muscle, sets: item.sets, share: Double(item.sets) / Double(totalSets))
+                    }
+                }
+            }
+        }
+    }
+
+    private func muscleRow(_ muscle: MuscleGroup, sets: Int, share: Double) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(muscle.title).font(theme.font(.subheadline))
+                Spacer()
+                Text(T("stats.sets.share", sets, Int((share * 100).rounded())))
+                    .font(theme.font(.subheadline, weight: .bold))
+                    .monospacedDigit()
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.secondary.opacity(0.15))
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                        .fill(theme.accent)
+                        .frame(width: max(geo.size.width * share, 3))
+                }
+            }
+            .frame(height: 8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Karte „Rekorde“: Pokal, Übung, Wert, Datum; Tipp öffnet die Übungs-Seite.
+struct RecordsCard: View {
+    @Environment(\.theme) private var theme
+    let workouts: [Workout]
+    let custom: [CustomLift]
+
+    var body: some View {
+        let liftIDs = Array(Set(workouts.flatMap { $0.entries.map(\.liftID) }))
+        let bests = liftIDs.map { (id: $0, records: LogMath.records(liftID: $0, in: workouts)) }
+            .filter { $0.records.heaviest > 0 }
+            .sorted { ($0.records.heaviestDate ?? .distantPast) > ($1.records.heaviestDate ?? .distantPast) }
+        Card {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("stats.records")).font(theme.font(.headline))
+                if bests.isEmpty {
+                    Text(T("liftpage.empty.msg")).foregroundStyle(.secondary).padding(.top, 6)
+                }
+                ForEach(Array(bests.prefix(8).enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Divider() }
+                    NavigationLink(value: LiftRoute(id: item.id)) {
+                        recordRow(item.id, kg: item.records.heaviest, date: item.records.heaviestDate)
+                    }
+                    .buttonStyle(.plain)
+                }
+                Text(T("stats.free")).font(.caption).foregroundStyle(.secondary).padding(.top, 6)
+            }
+        }
+    }
+
+    private func recordRow(_ liftID: String, kg: Double, date: Date?) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "trophy.fill")
+                .foregroundStyle(theme.accent)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LiftLibrary.lift(liftID, custom: custom).name)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(.primary)
+                if let date {
+                    Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 4)
+            Text(T("volume.kg", LogMath.kg(kg)))
+                .font(theme.number(.title3))
+                .monospacedDigit()
+                .foregroundStyle(theme.accent)
+        }
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

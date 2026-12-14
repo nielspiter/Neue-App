@@ -8,7 +8,9 @@ enum FreeLimits {
     static let customLifts = 7
 }
 
-/// Reiter „Training“ (Entwurf Leiste-A1): großer Knopf „Leeres Training“, eigene Routinen in Ordnern, Einsteiger-Pläne.
+/// Reiter „Training“ (Entwurf Leiste-3, „Als Nächstes“): Band mit der nächsten fälligen Routine und Starten über die ganze
+/// Breite, zwei Kacheln (Leeres Training, Technik prüfen), Routinen als schlanke Liste mit Start-Kreis, Ordner als Zeile,
+/// Einsteiger-Pläne als Chips.
 struct TrainingScreen: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -38,72 +40,49 @@ struct TrainingScreen: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if session.current != nil {
                         ResumeCard()
-                    } else {
+                    }
+                    if let next = NextUp.find(routines: routines, workouts: workouts) {
+                        nextBand(next)
+                    }
+                    AdaptiveStack(spacing: 12) {
                         Button {
                             Haptics.tap()
                             session.startEmpty()
                         } label: {
-                            Label(T("train.empty"), systemImage: "plus")
+                            actionTile(T("train.tile.empty"), T("train.tile.empty.d"), "plus")
                         }
-                        .buttonStyle(.primary)
+                        .buttonStyle(.plain)
+                        .disabled(session.current != nil)
+                        .opacity(session.current != nil ? 0.5 : 1)
+                        Button(action: onTechnique) {
+                            actionTile(T("train.technique"), T("train.tile.technique.d"), "figure.strengthtraining.functional")
+                        }
+                        .buttonStyle(.plain)
                     }
 
-                    HStack {
+                    HStack(alignment: .firstTextBaseline) {
                         SectionHeader(T("train.routines"))
                         Button {
                             newRoutine()
                         } label: {
-                            Label(T("train.routine.new"), systemImage: "plus.circle.fill")
-                                .font(theme.font(.subheadline, weight: .semibold))
+                            Label(T("train.routine.new"), systemImage: "plus")
+                                .font(theme.font(.subheadline, weight: .bold))
                         }
-                        .padding(.top, 8)
                     }
                     if routines.isEmpty {
                         Text(T("train.routines.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     }
                     ForEach(folders, id: \.self) { folder in
-                        VStack(alignment: .leading, spacing: 8) {
-                            if !folder.isEmpty {
-                                Label(folder, systemImage: "folder.fill")
-                                    .font(theme.font(.subheadline, weight: .semibold))
-                                    .foregroundStyle(.secondary)
-                            }
-                            ForEach(routines.filter { $0.folder == folder }) { routine in
-                                routineCard(routine)
-                            }
-                        }
+                        routineGroup(folder)
                     }
 
                     SectionHeader(T("train.starters"), trailing: T("train.starters.free"))
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(StarterPlan.all) { plan in
-                                Button { starter = plan } label: { starterTile(plan) }
-                                    .buttonStyle(.plain)
-                            }
+                    FlowLayout(spacing: 8) {
+                        ForEach(StarterPlan.all) { plan in
+                            Button { starter = plan } label: { starterChip(plan) }
+                                .buttonStyle(.plain)
                         }
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 2)
                     }
-
-                    Button(action: onTechnique) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "figure.strengthtraining.functional")
-                                .font(.title3.weight(.semibold))
-                                .foregroundStyle(theme.accent)
-                                .frame(width: 44, height: 44)
-                                .background(theme.accent.opacity(0.12), in: Circle())
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("train.technique")).font(theme.font(.headline)).foregroundStyle(.primary)
-                                Text(T("train.technique.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                        }
-                        .padding(14)
-                        .cardSurface()
-                    }
-                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -154,51 +133,146 @@ struct TrainingScreen: View {
         }
     }
 
-    private func routineCard(_ routine: Routine) -> some View {
-        let items = routine.items
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(routine.name).font(theme.font(.headline))
-                Spacer()
-                Menu {
-                    Button { editing = RoutineDraft(routine: routine) } label: { Label(T("routine.edit"), systemImage: "pencil") }
-                    Button(role: .destructive) {
-                        context.delete(routine)
-                        try? context.save()
-                    } label: { Label(T("routine.delete"), systemImage: "trash") }
-                } label: {
-                    Image(systemName: "ellipsis.circle").font(.title3).foregroundStyle(.secondary)
-                }
-                .accessibilityLabel(T("routine.more"))
+    // MARK: Als Nächstes
+
+    private func nextBand(_ next: NextUp) -> some View {
+        AccentBand {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(next.positionText.uppercased())
+                    .font(theme.font(.caption, weight: .bold))
+                    .opacity(0.8)
+                Text(next.routine.name)
+                    .font(theme.number(.largeTitle))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                Text(next.detailText)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .opacity(0.85)
             }
-            Text(items.map { LiftLibrary.lift($0.liftID, custom: custom).name }.joined(separator: ", "))
-                .font(theme.font(.subheadline))
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
+            .accessibilityElement(children: .combine)
             Button {
-                start(title: routine.name, routineID: routine.id, items: items)
+                NextUp.start(next.routine, session: session, workouts: workouts)
             } label: {
                 Label(T("routine.start"), systemImage: "play.fill")
             }
-            .buttonStyle(.secondary)
+            .buttonStyle(OnAccentButtonStyle(fullWidth: true))
             .disabled(session.current != nil)
+            .accessibilityLabel(T("next.start.a11y", next.routine.name))
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func actionTile(_ title: String, _ detail: String, _ symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(theme.accent)
+                .frame(width: 40, height: 40)
+                .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            Text(title)
+                .font(theme.font(.headline, weight: .bold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+            Text(detail)
+                .font(theme.font(.caption))
+                .foregroundStyle(.secondary)
+                .lineLimit(3)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+        .cardSurface()
+        .contentShape(Rectangle())
+    }
+
+    // MARK: Routinen
+
+    private func routineGroup(_ folder: String) -> some View {
+        let list = routines.filter { $0.folder == folder }
+        return VStack(alignment: .leading, spacing: 0) {
+            if !folder.isEmpty {
+                HStack(spacing: 10) {
+                    Image(systemName: "folder.fill").foregroundStyle(theme.accent)
+                    Text(folder).font(theme.font(.subheadline, weight: .bold))
+                    Spacer()
+                    Text("\(list.count)").font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color.secondary.opacity(0.08))
+                .accessibilityElement(children: .combine)
+                Divider()
+            }
+            ForEach(Array(list.enumerated()), id: \.element.id) { index, routine in
+                if index > 0 { Divider().padding(.leading, 14) }
+                routineRow(routine)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         .cardSurface()
     }
 
-    private func starterTile(_ plan: StarterPlan) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: "list.bullet.rectangle")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(theme.accent)
-            Text(plan.title).font(theme.font(.headline)).foregroundStyle(.primary).lineLimit(2)
-            Text(T("starter.count", plan.items.count)).font(.caption).foregroundStyle(.secondary)
+    private func routineRow(_ routine: Routine) -> some View {
+        let items = routine.items
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(routine.name).font(theme.font(.headline)).lineLimit(2)
+                Text(items.map { LiftLibrary.lift($0.liftID, custom: custom).name }.joined(separator: ", "))
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            Menu {
+                Button { editing = RoutineDraft(routine: routine) } label: { Label(T("routine.edit"), systemImage: "pencil") }
+                Button(role: .destructive) {
+                    context.delete(routine)
+                    try? context.save()
+                } label: { Label(T("routine.delete"), systemImage: "trash") }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 36, height: 44)
+            }
+            .accessibilityLabel(T("routine.more"))
+            Button {
+                start(title: routine.name, routineID: routine.id, items: items)
+            } label: {
+                Image(systemName: "play.fill")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 44, height: 44)
+                    .background(theme.accent, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(session.current != nil)
+            .opacity(session.current != nil ? 0.4 : 1)
+            .accessibilityLabel(T("next.start.a11y", routine.name))
         }
-        .padding(14)
-        .frame(width: 150, height: 120, alignment: .topLeading)
-        .cardSurface()
+        .padding(.leading, 14)
+        .padding(.trailing, 10)
+        .padding(.vertical, 10)
+    }
+
+    private func starterChip(_ plan: StarterPlan) -> some View {
+        HStack(spacing: 6) {
+            Text(plan.title)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+            Text("\(plan.items.count)")
+                .font(theme.font(.caption, weight: .bold))
+                .foregroundStyle(theme.accent)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(plan.title + ", " + T("starter.count", plan.items.count))
     }
 }
 
