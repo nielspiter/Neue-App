@@ -509,8 +509,15 @@ struct StackView: View {
             // WW-0096 (Soll Fassung 3, „eine große Zahl“): oben, was bereitliegt (nur selbst bestätigte Preise).
             if newSurface, showPrice, let total = confirmedTotal {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(total).textRole(.figure).monospacedDigit()
-                    Text(T("stack.ready.money")).textRole(.note).foregroundStyle(Color.quietText)
+                    // Grundstil „Preisauszeichner“: Überzeile oben, Summe groß in der Auszeichner-Schrift (Entwurf „Laufband und Etiketten“).
+                    if SurfaceStyle.current.ownFonts {
+                        Text(T("stack.ready.money")).textRole(.note).fontWeight(.bold).foregroundStyle(Color.quietText)
+                        Text(total).font(WWFont.figure(56, relativeTo: .largeTitle))
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    } else {
+                        Text(total).textRole(.figure).monospacedDigit()
+                        Text(T("stack.ready.money")).textRole(.note).foregroundStyle(Color.quietText)
+                    }
                 }
                 .accessibilityElement(children: .combine)
             }

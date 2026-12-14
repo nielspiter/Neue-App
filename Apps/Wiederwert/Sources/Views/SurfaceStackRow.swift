@@ -28,7 +28,8 @@ struct SurfaceStackRow: View {
                     .lineLimit(large ? nil : 2)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: large)
-                if let price = content.price {
+                // Grundstil „Preisauszeichner“: Preis rechts groß wie auf dem Hängeetikett; bei sehr großer Schrift hier.
+                if let price = content.price, !tagPrice(large: large) {
                     Text(price)
                         .font(theme.font(.body, weight: .semibold))
                         .monospacedDigit()
@@ -49,15 +50,38 @@ struct SurfaceStackRow: View {
             }
             }
             Spacer(minLength: style.spacing.xs)
+            if let price = content.price, tagPrice(large: large) {
+                Text(price)
+                    .font(WWFont.figure(22, relativeTo: .title3))
+                    .foregroundStyle(content.priceOpen ? Color.openText : style.accentText.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
+            }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(style.secondaryText.color)
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, style.ownFonts ? style.spacing.m : 0)
         .surfaceCard()
+        // Lochung des Hängeetiketts (nur Schmuck, nur im Grundstil mit eigener Formensprache).
+        .overlay(alignment: .leading) {
+            if style.ownFonts {
+                Circle()
+                    .strokeBorder(style.lineColor.color, lineWidth: style.lineWidth)
+                    .background(Circle().fill(style.background.color))
+                    .frame(width: 10, height: 10)
+                    .padding(.leading, 10)
+                    .accessibilityHidden(true)
+            }
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("stack.row.menuHint"))
     }
+
+    /// Preis rechts als Etikett-Zahl: nur im Grundstil mit eigenen Schriften und nicht bei sehr großer Schrift.
+    private func tagPrice(large: Bool) -> Bool { SurfaceStyle.current.ownFonts && !large }
 }
