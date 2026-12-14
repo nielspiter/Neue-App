@@ -181,3 +181,5 @@ frage-design-autolupe-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-autolu
 # Lauf: Name und Symbol Kartenwert (SOLL.md 19:40/19:50), nur Text, Konto 2
 frage-name-kartenwert-1: docs/qualitaet/gegenlesen/eingabe/name-kartenwert-auftrag.md
 frage-name-handfest-1: docs/qualitaet/gegenlesen/eingabe/name-handfest-auftrag.md
+# Lauf: Design-Abstimmung Pulsbuch Runde 2 (Erwiderung), 8 Bilder
+frage-design-pulsbuch-2: docs/qualitaet/gegenlesen/eingabe/design-pulsbuch-auftrag-2.md docs/qualitaet/gegenlesen/frage-design-pulsbuch-1.md docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-praxisblatt.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-quecksilbersaeule.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-grau-2.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-grau-3.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-grau-4.jpg docs/qualitaet/gegenlesen/eingabe/design-pulsbuch/r2-grau-5.jpg
