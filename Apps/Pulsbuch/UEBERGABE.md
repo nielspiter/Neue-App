@@ -14,11 +14,19 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 14.12. (Konto 1): `LEITBILD.md` fertig. Leitbild SmartBP, DE-Abgleich „Blutdruck App“ (Folkerts). Video-Auftrag (5 Links) in
   `docs/leitbild/videos/auftraege.md` (cznay1); Auswertung liegt noch nicht vor (`docs/leitbild/videos/Blutdruck/` hat nur `suche.md`).
 - 14.12. (Konto 2): übernommen, Regeln gelesen, `hebc7k` eingemischt, Meldung „ÜBERNOMMEN von Konto 1“ geschrieben.
+- 14.12.: `SOLL.md` und `APP.md` (Variante mit Abstand 8, Preis 39,99 €/Jahr · 6,99 €/Monat, Datenblatt: nichts verlässt das Handy).
+- 14.12.: Entwürfe fertig: `entwuerfe/` (Satz A `gen_a.py`, Satz B `quellen/b/` von einem zweiten Modell, Rangliste `rank.py` →
+  `README.md`, `auswahl.html`). **Entwurfsseite (privates Artifact): https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN**
+  Platz 1 je Bildschirm: Start-A1, Eintragen-A1, Leiste-A1, Verlauf-A1, Bericht-A1, Profil-A1, Gesamtbild-A1 (Petrol #2F6F68 +
+  Aprikose #E58B4E). Übernommene Einzelideen aus B: Plus beschriftet „Eintragen“ (Leiste-B1), Morgen/Abend-Spalten als
+  Ansicht im Verlauf (Verlauf-B2) für später. Wahl des Inhabers steht aus → bis dahin Platz 1.
+- 14.12.: Bau begonnen: `Sources/Models.swift` (Messung, Stichworte, Tageszeit), `Sources/Insights.swift` (Mittel, Filter,
+  Morgen/Abend, Zielbereich, Plausibilität, CSV).
 
 ## Nächster Schritt
-1. `SOLL.md` und `APP.md` (Steckbrief, eigenes Aussehen, eigener Nutzen, Preis nach Preis-Regel).
-2. Entwürfe (Satz A dieser Chat, Satz B zweites Modell), Rangliste Platz 1–4 je Bildschirm, Entwurfsseite als privates Artifact.
-3. Bau mit Platz 1 als vorläufiger Wahl (offline geprüft, kein CI-Lauf ohne Ja).
+1. Bau mit Platz 1 fertigstellen: Recipe, App, Ansichten (Heute, Eintragen, Verlauf, Bericht mit PDF/CSV, Ich), Fragebogen + Plan,
+   Texte DE/EN, Tests, project.yml, Symbol. Offline prüfen (`python3 scripts/check_strings.py`). Kein CI-Lauf ohne Ja.
+2. Apple Health erst in Runde 2 (braucht Fähigkeit HealthKit an der App-ID → Einrichtung durch den Inhaber).
 
 ## Offene Fragen an den Inhaber (bis zur Antwort gilt die Empfehlung)
 - Leitlinien-Farben (ESH 2023) ja/nein – Empfehlung: ab Werk nur eigener Zielbereich, Farben nach Leitlinie auf Wunsch.
