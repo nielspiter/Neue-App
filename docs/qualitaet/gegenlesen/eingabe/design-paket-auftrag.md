@@ -9,7 +9,7 @@ Bilder in dieser Reihenfolge (je 390×844):
 - Bild 1–8: Kandidat A, Bildschirme 1 Start, 2 Hinzufügen, 3 Sendung (Detail), 4 Abholen, 5 Rücksendungen, 6 Ich, 7 Einstieg, 8 Menüleiste/Plus.
 - Bild 9–16: Kandidat B, dieselben 8 Bildschirme in derselben Reihenfolge.
 - Bild 17–24: Nachzeichnung des Marktführers in Graustufen, dieselben 8 Bildschirme (nur zum Vergleich, wird nie gebaut).
-- Bild 25–28: Startbildschirm von Kandidat A in vier weiteren Grundstilen (2 Packstation bei Nacht, 3 Luftpost, 4 Sortierband, 5 Briefmarke).
+- Bild 25–28: Startbildschirm von Kandidat A in vier weiteren Grundstilen (2 Frachtbrief, 3 Packstation bei Nacht, 4 Luftpost, 5 Sortierband); Kandidat A selbst ist Stil 1 „Briefmarke“.
 
 Bewertungsregeln des Inhabers (bindend): je Kriterium 1–5 Punkte, Gewichte A 25 %, B 20 %, C 15 %, D 10 %, E 20 %, F 10 %.
 A Hauptaufgabe schnell erledigt · B gut lesbar im echten Einsatz (Sonne an der Packstation, große Schrift, Ältere) ·
@@ -28,6 +28,6 @@ Aufgaben:
 2. Je Bildschirm: Aufbau-Abstand zum Marktführer für den besseren Kandidaten (a–f gleich/anders) und Urteil „dieselbe App / Kopie / klar andere App“.
 3. Blindfrage für beide Kandidaten: „Wirkt das wie mit KI-Standard gebaut (vibe-coded) oder wie von einer Design-Agentur gestaltet?“ mit Begründung;
    welche der verbotenen Muster siehst du?
-4. Grundstile (Bild 1 und 25–28): Rangfolge der 5 Stile für diese App mit Begründung; wirkt einer generisch?
+4. Grundstile (Bild 1 = Stil 1 und Bild 25–28): Rangfolge der 5 Stile für diese App mit Begründung; wirkt einer generisch?
 5. Dein Platz 1 je Bildschirm und die 3–5 wichtigsten konkreten Verbesserungen (mit Gewicht hoch/mittel/niedrig).
 Antworte knapp, in Tabellen.
