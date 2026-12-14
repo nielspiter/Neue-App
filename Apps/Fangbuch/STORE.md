@@ -1,0 +1,588 @@
+# Fangbuch: Store-Paket (Entwurf, Stand 14.12.2026)
+
+Inhalt: Regeln, Store-Text in acht Sprachen (Deutsch, English UK, Français, Español, Italiano, Português PT, Nederlands, Polski),
+Abo-Angaben mit Preisvorschlag, Store-Bilder, Hinweise für die Apple-Prüfung, offene Punkte. Nichts hiervon ist eingereicht.
+Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
+
+Grundlage: `APP.md`, `SOLL.md`, `LEITBILD.md` (Stand 14.12.2026), `Sources/Recipe.swift`, `Sources/Rules.swift`,
+`Sources/CatchWeather.swift`, `project.yml`, `Resources/de.lproj/Localizable.strings`, `docs/fangbuch/privacy.html`.
+
+Regeln für diesen Text:
+- Art, Länge und Gewicht heißen überall „Schätzung“ bzw. „ca.“. Immer dazu: „bitte nachmessen“. Grün gibt es in der App erst mit
+  bestätigter Art und selbst gemessener Länge; der Text verspricht nicht mehr.
+- Schonmaß und Schonzeit nur für die fünf geprüften Bundesländer (Bayern, Baden-Württemberg, Hessen, Niedersachsen,
+  Nordrhein-Westfalen, Tabellen in `Sources/Rules.swift`, Prüfdatum 28.11.2026). Immer „ohne Gewähr, keine Erlaubnis,
+  Gewässerordnung geht vor“. Andere Bundesländer, Österreich, die Schweiz und alle anderen Länder: „Regeln nicht geprüft“.
+- In den Texten für andere Länder steht ausdrücklich, dass die Regel-Prüfung derzeit nur fünf deutsche Bundesländer abdeckt
+  und was dort trotzdem geht (Fangbuch, Art-Schätzung, Messbrett, Statistik).
+- Die Regel kommt aus der Tabelle auf dem iPhone, nie von der KI. So steht es auch im Text.
+- Datenschutz nie pauschal „alles bleibt auf dem iPhone“: Das Fangbuch wird nur auf dem iPhone gespeichert; zur Auswertung gehen
+  eine verkleinerte Kopie des Fotos ohne Standort- und Kameradaten, Sprache, Bundesland oder Land, Zielfische und eine freiwillige
+  Notiz über den Vermittler an den KI-Dienst (derzeit OpenAI). Getrennt davon das Wetter zum Fang (siehe nächster Punkt).
+- Standort: Fangbuch hat keine Karte, keine Fangplätze und schickt dem KI-Dienst nie einen Standort. **Aber** die App fragt für das
+  Wetter zum Fang nach der Standort-Freigabe „beim Benutzen“ und sendet beim Speichern einmal den auf etwa 1 km gerundeten Ort an
+  Apples Wetterdienst (`CatchWeather.swift`, `project.yml`). Deshalb steht im Store-Text **nicht** „kein Standort-Zugriff“,
+  sondern genau dieser Satz. Siehe Offene Punkte Nr. 2.
+- Keine Community, keine fremden Fänge, keine Fangplätze: das wird als „privat“ gesagt, ohne andere Apps zu nennen.
+- Keine Konkurrenten- oder Markennamen, weder im Text noch in Stichwörtern noch in Bildern (Richtlinie 2.3.7). Fischarten sind
+  keine Marken. OpenAI wird nur im Datenschutz-Satz genannt, weil die App es in der Zustimmung auch nennt.
+- Keine festen Euro-Beträge im Store-Text. Preisvorschlag steht nur unter „Abo-Angaben“ und ist als Vorschlag markiert.
+- Kein „unbegrenzt“ im Store-Text, auch wenn die Bezahlseite das heute sagt (Offene Punkte Nr. 6).
+- Gratis-Fänge und Testtage getrennt nennen: 3 Fänge gratis ohne Ablaufdatum; Testzeit nur beim Jahresabo, laut Code 7 Tage.
+- Stichwörter: höchstens 100 Zeichen, Kommas ohne Leerzeichen, kein Wort aus Name oder Untertitel derselben Sprache, keine
+  fremden App- oder Markennamen.
+- Du-Form in allen Sprachen (FR tu, ES tú, IT tu, PT tu, NL je, PL ty).
+
+Den Store-Namen legt der Inhaber in App Store Connect fest. Zeichenzahlen in Klammern sind am 14.12.2026 maschinell nachgezählt
+(Name und Untertitel höchstens 30, Werbetext höchstens 170, Beschreibung höchstens 4000, Stichwörter höchstens 100).
+
+## Deutsch
+
+**Name, Vorschlag (26):** Fangbuch: Fische bestimmen
+
+**Untertitel (25):** Fangtagebuch mit Schonmaß
+
+**Werbetext (146):** Fang fotografieren, Art und Länge als Schätzung sehen, Schonmaß auf dem Messbrett prüfen. Dein Fangbuch bleibt privat. Kein Konto, kein Wochenabo.
+
+**Beschreibung (3519 Zeichen):**
+
+Fangbuch ist dein privates Fangtagebuch. Du fotografierst deinen Fang, Fangbuch schätzt Art und Länge und zeigt dir auf einem digitalen Messbrett, wie die Länge zum Schonmaß deines Bundeslands steht. Dann trägst du den Fang mit Gewässer und Köder ein.
+
+SO GEHT'S
+• Foto machen: Fisch flach und seitlich hinlegen, am besten mit Maßband daneben. Ohne Bezug im Bild schätzt Fangbuch keine Länge.
+• Ergebnis ansehen: Art, Länge und Gewicht sind Schätzungen aus dem Foto. Ähnliche Arten nennt die App mit dem Merkmal, an dem du sie unterscheidest. Stimmt die Art nicht, wählst du die richtige.
+• Nachmessen: Trag die selbst gemessene Länge ein, die Einordnung rechnet sofort neu. Grün gibt es erst mit bestätigter Art und gemessener Länge.
+• Eintragen: Gewässer, Köder, entnommen oder zurückgesetzt.
+
+SCHONMASS UND SCHONZEIT
+• Geprüfte Tabellen für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen, mit Quelle und Stand. Die Regel kommt aus der Tabelle auf deinem iPhone, nicht von der KI.
+• Die Ampel zeigt: maßig, knapp (nachmessen), untermaßig, Schonzeit oder ganzjährig geschont.
+• Für die übrigen Bundesländer, Österreich und die Schweiz steht „Regeln nicht geprüft“. Fangbuch, Rekorde und Statistik gehen dort trotzdem.
+• Eigene Vereins- oder Gewässerregel eintragen; die strengere zählt.
+• Schonzeit-Erinnerungen für deine Zielfische (in den geprüften Bundesländern).
+• Alles ohne Gewähr und keine Erlaubnis: Gewässerordnung und Erlaubnisschein gehen vor.
+
+DEIN FANGBUCH
+• Fänge nach Angeltagen mit Gewässer, Köder und Wetter, Filter nach Art, alles nachträglich änderbar.
+• Persönliche Rekorde je Art (nur mit gemessener Länge) und Köder-Statistik: was bei dir wirklich fängt.
+• Beißzeit aus deinen eigenen Fängen, nach Tageszeit und Luftdruck. Keine erfundene Vorhersage.
+• Fangliste des Jahres je Gewässer und Art zum Teilen, zum Beispiel für die Fangmeldung beim Verein.
+• „Heute am Wasser“: Gewässer und Köder einmal einstellen, jeder Fang übernimmt sie.
+
+GUT ZU WISSEN
+• Kein Konto, keine Werbung, kein Tracking, keine Community. Dein Fangbuch wird nur auf deinem iPhone gespeichert.
+• Zur Auswertung geht nach deiner Zustimmung eine verkleinerte Kopie des Fotos ohne Standort- und Kameradaten, dazu Sprache, Bundesland oder Land, deine Zielfische und eine freiwillige Notiz, über unseren Vermittler an einen KI-Dienst (derzeit OpenAI). Wir speichern nichts davon; der KI-Dienst kann Anfragen kurz vorhalten. Gewässername und Standort gehen nicht mit.
+• Wetter zum Fang: Erlaubst du es, geht beim Speichern einmal der ungefähre Ort (auf etwa 1 km gerundet) an Apples Wetterdienst. Ohne Erlaubnis trägst du das Wetter selbst ein.
+• Fisch schonend behandeln: kurz an der Luft, untermaßige Fische schnell zurücksetzen.
+
+PREMIUM
+• Ohne Abo: 3 Fänge bestimmst du gratis, ohne Ablaufdatum. Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben immer frei.
+• Mit Abo bestimmst du weitere Fänge mit Foto, Messbrett und Ampel.
+• Zwei klare Preise: jährlich (für neue Abonnenten 7 Tage gratis) oder monatlich. Kein Wochenabo, keine Zusatzkäufe. Den Preis in deinem Land und den Tag der ersten Abbuchung siehst du vor dem Kauf in der App.
+• Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Kündigen: iPhone-Einstellungen, dein Name, Abonnements. Die Zahlung läuft über dein Apple-Konto.
+• Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Datenschutz: https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Stichwörter (99):** angeln,angler,hecht,zander,barsch,karpfen,forelle,schonzeit,köder,messbrett,fangmeldung,aal,schleie
+
+Nicht in den Stichwörtern, weil schon in Name oder Untertitel: Fangbuch, Fische, bestimmen, Fangtagebuch, Schonmaß.
+
+**Neu in dieser Version (181):** Erste Version: Fang fotografieren, Art und Länge als Schätzung, Messbrett mit Schonmaß für fünf geprüfte Bundesländer, privates Fangbuch mit Rekorden, Köder-Statistik und Fangliste.
+
+## English (UK)
+
+**Name, proposal (29):** Fangbuch: Fish ID & Catch Log
+
+**Subtitle (29):** Species and size from a photo
+
+**Promotional text (139):** Snap your catch, see species and length as an estimate on a digital measuring board and keep a private logbook. No account, no weekly plan.
+
+**Description (3181):**
+
+Fangbuch is your private fishing diary. Photograph your catch and Fangbuch estimates species and length, shows them on a digital measuring board and saves the catch with water and bait in your own logbook.
+
+HOW IT WORKS
+• Take a photo: lay the fish flat and side-on, ideally next to a tape measure. Without a reference in the picture, Fangbuch won't guess a length.
+• Check the result: species, length and weight are estimates from the photo. Look-alike species come with the feature that tells them apart. Wrong species? Pick the right one.
+• Measure it yourself: enter the length you measured and the result updates straight away. Please always measure before you decide.
+• Log it: water, bait, kept or released.
+
+SIZE LIMITS AND CLOSED SEASONS
+Rule checks currently cover five German states only: Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia, from checked tables with source and date. The rule comes from the table on your iPhone, never from the AI. Everywhere else the app shows "Rules not checked yet", while catch log, species estimate, measuring board and statistics work as usual. You can add your own club or water rule. Always without guarantee and not a permit: your local rules and licence come first.
+
+YOUR LOGBOOK
+• Catches by fishing day with water, bait and weather, filter by species, edit any time.
+• Personal bests per species (measured length only) and bait statistics: what really works for you.
+• Bite times from your own catches by time of day and air pressure. No made-up forecast.
+• A yearly catch list per water and species to share, e.g. for your club return.
+• "Today at the water": set water and bait once, every catch picks them up.
+
+GOOD TO KNOW
+• No account, no ads, no tracking, no community. Your logbook is stored only on your iPhone.
+• For the analysis, with your consent, a resized copy of the photo without location or camera data is sent with language, region, target species and an optional note through our relay to an AI service (currently OpenAI). We store none of it; the AI service may keep requests briefly. Water names and location are not sent.
+• Weather for a catch: if you allow it, the approximate location (rounded to about 1 km) is sent once to Apple's weather service when you save. Otherwise you enter the weather yourself.
+• Treat the fish with care: keep it out of the water as briefly as possible and return undersized fish quickly.
+
+PREMIUM
+• Free: identify 3 catches, no expiry. Logbook, records, bait statistics and catch list stay free for good.
+• With a subscription you can identify further catches with photo, measuring board and rule check.
+• Two clear prices: yearly (7 days free for new subscribers) or monthly. No weekly plan, no add-ons. You see the price for your country and the date of the first charge before you buy.
+• The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel in iPhone Settings, your name, Subscriptions. Payment is charged to your Apple account.
+• Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Privacy policy: https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Keywords (97):** fishing,angler,angling,pike,perch,carp,trout,zander,bait,lure,diary,journal,measure,coarse,record
+
+Not in the keywords because already in name or subtitle: Fangbuch, fish, ID, catch, log, species, size, photo.
+
+**What's new (181):** First release: photograph your catch, get species and length as an estimate, a measuring board, rule checks for five German states and a private logbook with records and bait stats.
+
+## Français
+
+**Nom, proposition (26):** Fangbuch : carnet de pêche
+
+**Sous-titre (26):** Identifier, mesurer, noter
+
+**Texte promotionnel (148):** Photographie ta prise : espèce et longueur estimées sur une réglette numérique, puis tout dans ton carnet privé. Sans compte, sans abonnement hebdo.
+
+**Description (3466):**
+
+Fangbuch est ton carnet de pêche privé. Tu photographies ta prise, l'app estime l'espèce et la longueur, les affiche sur une réglette numérique et range la prise dans ton carnet, avec le plan d'eau et l'appât.
+
+COMMENT ÇA MARCHE
+• Prends une photo : poisson à plat, de profil, idéalement à côté d'un mètre ruban. Sans repère dans l'image, Fangbuch n'estime pas de longueur.
+• Regarde le résultat : espèce, longueur et poids sont des estimations. Les espèces qui se ressemblent sont signalées avec le détail qui les distingue. Espèce fausse ? Choisis la bonne.
+• Mesure toi-même : saisis la longueur mesurée, le résultat se met à jour aussitôt. Mesure toujours avant de décider.
+• Note-la : plan d'eau, appât, gardée ou relâchée.
+
+TAILLES ET PÉRIODES DE FERMETURE
+Pour l'instant, la vérification des règles ne couvre que cinq Länder allemands : Bavière, Bade-Wurtemberg, Hesse, Basse-Saxe et Rhénanie-du-Nord-Westphalie, à partir de tableaux vérifiés avec source et date. La règle vient du tableau sur ton iPhone, jamais de l'IA. Partout ailleurs, l'app affiche « règles non vérifiées » ; carnet, estimation de l'espèce, réglette et statistiques fonctionnent normalement. Tu peux ajouter la règle de ton club ou de ton plan d'eau. Sans garantie et sans valeur d'autorisation : la réglementation locale et ta carte de pêche priment.
+
+TON CARNET
+• Prises par journée de pêche avec plan d'eau, appât et météo, filtre par espèce, modifiables à tout moment.
+• Records personnels par espèce (longueur mesurée uniquement) et statistiques d'appâts : ce qui marche vraiment chez toi.
+• Heures de touche tirées de tes propres prises, selon l'heure et la pression. Aucune prévision inventée.
+• Bilan annuel par plan d'eau et par espèce, à partager.
+• « Au bord de l'eau aujourd'hui » : règle le plan d'eau et l'appât une fois, chaque prise les reprend.
+
+BON À SAVOIR
+• Pas de compte, pas de pub, pas de pistage, pas de communauté. Ton carnet est enregistré uniquement sur ton iPhone.
+• Pour l'analyse, avec ton accord, une copie réduite de la photo sans données de lieu ni d'appareil est envoyée avec la langue, la région, tes espèces cibles et une note facultative, via notre relais, à un service d'IA (actuellement OpenAI). Nous ne conservons rien ; le service d'IA peut garder les requêtes peu de temps. Ni le nom du plan d'eau ni ta position ne sont envoyés.
+• Météo de la prise : si tu l'autorises, la position approximative (arrondie à environ 1 km) est envoyée une fois au service météo d'Apple à l'enregistrement. Sinon, tu saisis la météo toi-même.
+• Ménage le poisson : le moins longtemps possible hors de l'eau, remise à l'eau rapide des poissons trop petits.
+
+PREMIUM
+• Gratuit : 3 prises identifiées, sans date limite. Carnet, records, statistiques d'appâts et bilan restent gratuits.
+• Avec l'abonnement, tu identifies d'autres prises avec photo, réglette et contrôle des règles.
+• Deux prix clairs : annuel (7 jours offerts aux nouveaux abonnés) ou mensuel. Pas d'abonnement hebdomadaire, pas d'achats en plus. Le prix dans ton pays et la date du premier prélèvement s'affichent avant l'achat.
+• L'abonnement se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin de la période. Résilier : Réglages de l'iPhone, ton nom, Abonnements. Paiement via ton compte Apple.
+• Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Confidentialité : https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Mots-clés (97):** pêcheur,poisson,brochet,sandre,perche,carpe,truite,leurre,appât,espèce,taille,prise,record,maille
+
+Pas dans les mots-clés car déjà dans le nom ou le sous-titre : Fangbuch, carnet, pêche, identifier, mesurer, noter.
+
+**Nouveautés (175):** Première version : photo de la prise, espèce et longueur estimées, réglette numérique, règles pour cinq Länder allemands et carnet privé avec records et statistiques d'appâts.
+
+## Español
+
+**Nombre, propuesta (25):** Fangbuch: diario de pesca
+
+**Subtítulo (30):** Identifica y mide tus capturas
+
+**Texto promocional (146):** Haz una foto a tu captura: especie y longitud estimadas sobre una regla digital y todo en tu diario privado. Sin cuenta y sin suscripción semanal.
+
+**Descripción (3253):**
+
+Fangbuch es tu diario de pesca privado. Fotografías la captura, la app estima especie y longitud, te las muestra sobre una regla digital y guarda la captura con el lugar de pesca y el cebo.
+
+ASÍ FUNCIONA
+• Haz la foto: el pez tumbado y de lado, mejor junto a una cinta métrica. Sin referencia en la imagen, Fangbuch no estima la longitud.
+• Mira el resultado: especie, longitud y peso son estimaciones a partir de la foto. Las especies parecidas aparecen con el rasgo que las distingue. ¿No es esa especie? Elige la correcta.
+• Mide tú: introduce la longitud medida y el resultado se actualiza al momento. Mide siempre antes de decidir.
+• Anótala: lugar de pesca, cebo, sacrificada o devuelta al agua.
+
+TALLAS MÍNIMAS Y VEDAS
+De momento, la comprobación de normas solo cubre cinco estados federados alemanes: Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia, con tablas revisadas, fuente y fecha. La norma sale de la tabla de tu iPhone, nunca de la IA. En el resto de lugares la app muestra «normas no comprobadas»; el diario, la estimación de especie, la regla digital y las estadísticas funcionan igual. Puedes añadir la norma de tu club o de tu coto. Sin garantía y sin valor de permiso: mandan la normativa local y tu licencia.
+
+TU DIARIO
+• Capturas por jornada con lugar, cebo y tiempo, filtro por especie, editables cuando quieras.
+• Récords personales por especie (solo con longitud medida) y estadística de cebos: lo que de verdad te funciona.
+• Horas de picada según tus propias capturas, por hora del día y presión. Ninguna previsión inventada.
+• Resumen anual por lugar y especie para compartir.
+• «Hoy en el agua»: elige lugar y cebo una vez y cada captura los recoge.
+
+BUENO SABER
+• Sin cuenta, sin anuncios, sin rastreo, sin comunidad. Tu diario se guarda solo en tu iPhone.
+• Para el análisis, con tu permiso, se envía una copia reducida de la foto sin datos de ubicación ni de cámara, junto con idioma, región, especies objetivo y una nota opcional, a través de nuestro intermediario a un servicio de IA (ahora OpenAI). No guardamos nada; el servicio de IA puede conservar las peticiones poco tiempo. El nombre del lugar y tu ubicación no se envían.
+• Tiempo de la captura: si lo permites, al guardar se envía una vez la ubicación aproximada (redondeada a 1 km) al servicio meteorológico de Apple. Si no, anotas el tiempo tú.
+• Cuida al pez: el menor tiempo posible fuera del agua y devuelve rápido los que no dan la talla.
+
+PREMIUM
+• Gratis: 3 capturas identificadas, sin caducidad. Diario, récords, estadística de cebos y resumen siguen gratis.
+• Con la suscripción identificas más capturas con foto, regla digital y comprobación de normas.
+• Dos precios claros: anual (7 días gratis para nuevos suscriptores) o mensual. Sin suscripción semanal ni compras extra. Antes de comprar ves el precio de tu país y la fecha del primer cargo.
+• La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes de que termine el periodo. Cancelar: Ajustes del iPhone, tu nombre, Suscripciones. El pago se carga a tu cuenta de Apple.
+• Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Privacidad: https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Palabras clave (93):** pescador,pez,peces,lucio,lucioperca,perca,carpa,trucha,cebo,señuelo,especie,talla,récord,veda
+
+No están en las palabras clave porque ya figuran en nombre o subtítulo: Fangbuch, diario, pesca, identifica, mide, capturas.
+
+**Novedades (169):** Primera versión: foto de la captura, especie y longitud estimadas, regla digital, normas para cinco estados alemanes y diario privado con récords y estadística de cebos.
+
+## Italiano
+
+**Nome, proposta (25):** Fangbuch: diario di pesca
+
+**Sottotitolo (29):** Riconosci e misura le catture
+
+**Testo promozionale (148):** Fotografa la cattura: specie e lunghezza stimate su un metro digitale e tutto nel tuo diario privato. Senza account e senza abbonamento settimanale.
+
+**Descrizione (3251):**
+
+Fangbuch è il tuo diario di pesca privato. Fotografi la cattura, l'app stima specie e lunghezza, te le mostra su un metro digitale e salva la cattura con spot ed esca.
+
+COME FUNZIONA
+• Scatta la foto: pesce disteso e di lato, meglio accanto a un metro. Senza un riferimento nell'immagine Fangbuch non stima la lunghezza.
+• Guarda il risultato: specie, lunghezza e peso sono stime dalla foto. Le specie simili compaiono con il dettaglio che le distingue. Specie sbagliata? Scegli quella giusta.
+• Misura tu: inserisci la lunghezza misurata e il risultato si aggiorna subito. Misura sempre prima di decidere.
+• Registra: spot, esca, trattenuto o rilasciato.
+
+MISURE MINIME E PERIODI DI DIVIETO
+Per ora il controllo delle regole copre solo cinque Länder tedeschi: Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia, con tabelle verificate, fonte e data. La regola arriva dalla tabella sul tuo iPhone, mai dall'IA. Altrove l'app mostra «regole non verificate»; diario, stima della specie, metro digitale e statistiche funzionano lo stesso. Puoi aggiungere la regola del tuo club o del tuo spot. Senza garanzia e non vale come permesso: contano il regolamento locale e la tua licenza.
+
+IL TUO DIARIO
+• Catture per giornata con spot, esca e meteo, filtro per specie, modificabili quando vuoi.
+• Record personali per specie (solo con lunghezza misurata) e statistiche delle esche: cosa funziona davvero per te.
+• Orari di abboccata dalle tue catture, per fascia oraria e pressione. Nessuna previsione inventata.
+• Riepilogo annuale per spot e specie da condividere.
+• «Oggi in acqua»: imposti spot ed esca una volta e ogni cattura li riprende.
+
+BUONO A SAPERSI
+• Niente account, pubblicità, tracciamento o community. Il tuo diario è salvato solo sul tuo iPhone.
+• Per l'analisi, con il tuo consenso, una copia ridotta della foto senza dati di posizione o fotocamera viene inviata con lingua, regione, specie target e una nota facoltativa, tramite il nostro relay, a un servizio di IA (attualmente OpenAI). Non conserviamo nulla; il servizio di IA può tenere le richieste per poco tempo. Nome dello spot e posizione non vengono inviati.
+• Meteo della cattura: se lo consenti, al salvataggio la posizione approssimativa (arrotondata a circa 1 km) viene inviata una volta al servizio meteo di Apple. Altrimenti inserisci il meteo tu.
+• Rispetta il pesce: il meno possibile fuori dall'acqua, rilascia subito quelli sotto misura.
+
+PREMIUM
+• Gratis: 3 catture riconosciute, senza scadenza. Diario, record, statistiche delle esche e riepilogo restano gratuiti.
+• Con l'abbonamento riconosci altre catture con foto, metro digitale e controllo delle regole.
+• Due prezzi chiari: annuale (7 giorni gratis per i nuovi abbonati) o mensile. Niente abbonamento settimanale, niente acquisti extra. Prima dell'acquisto vedi il prezzo nel tuo Paese e la data del primo addebito.
+• L'abbonamento si rinnova automaticamente se non lo disdici almeno 24 ore prima della scadenza. Disdire: Impostazioni dell'iPhone, il tuo nome, Abbonamenti. Il pagamento avviene tramite il tuo account Apple.
+• Termini d'uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Privacy: https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Parole chiave (100):** pescatore,pesce,luccio,lucioperca,persico,carpa,trota,esca,artificiale,specie,taglia,record,spinning
+
+Non nelle parole chiave perché già nel nome o nel sottotitolo: Fangbuch, diario, pesca, riconosci, misura, catture.
+
+**Novità (168):** Prima versione: foto della cattura, specie e lunghezza stimate, metro digitale, regole per cinque Länder tedeschi e diario privato con record e statistiche delle esche.
+
+## Português (Portugal)
+
+**Nome, proposta (25):** Fangbuch: diário de pesca
+
+**Subtítulo (29):** Identifica e mede as capturas
+
+**Texto promocional (141):** Fotografa a tua captura: espécie e comprimento estimados numa régua digital e tudo no teu diário privado. Sem conta e sem subscrição semanal.
+
+**Descrição (3276):**
+
+O Fangbuch é o teu diário de pesca privado. Fotografas a captura, a app estima a espécie e o comprimento, mostra-os numa régua digital e guarda a captura com o local de pesca e o isco.
+
+COMO FUNCIONA
+• Tira a foto: peixe deitado e de lado, de preferência ao lado de uma fita métrica. Sem referência na imagem, o Fangbuch não estima o comprimento.
+• Vê o resultado: espécie, comprimento e peso são estimativas a partir da foto. As espécies parecidas aparecem com o pormenor que as distingue. Espécie errada? Escolhe a certa.
+• Mede tu: introduz o comprimento medido e o resultado atualiza logo. Mede sempre antes de decidir.
+• Regista: local, isco, levado ou devolvido à água.
+
+TAMANHOS MÍNIMOS E DEFESOS
+Por agora, a verificação de regras abrange apenas cinco estados federados alemães: Baviera, Bade-Vurtemberga, Hesse, Baixa Saxónia e Renânia do Norte-Vestefália, com tabelas verificadas, fonte e data. A regra vem da tabela no teu iPhone, nunca da IA. Nos outros sítios a app mostra «regras não verificadas»; o diário, a estimativa da espécie, a régua digital e as estatísticas funcionam na mesma. Podes acrescentar a regra do teu clube ou do teu local. Sem garantia e sem valor de licença: valem a regulamentação local e a tua licença.
+
+O TEU DIÁRIO
+• Capturas por dia de pesca com local, isco e tempo, filtro por espécie, editáveis quando quiseres.
+• Recordes pessoais por espécie (só com comprimento medido) e estatística de iscos: o que resulta mesmo contigo.
+• Horas de picada a partir das tuas capturas, por hora do dia e pressão. Nenhuma previsão inventada.
+• Resumo anual por local e espécie para partilhar.
+• «Hoje à beira de água»: escolhe local e isco uma vez e cada captura fica com eles.
+
+BOM SABER
+• Sem conta, sem anúncios, sem rastreio, sem comunidade. O teu diário fica guardado apenas no teu iPhone.
+• Para a análise, com o teu consentimento, é enviada uma cópia reduzida da foto sem dados de localização nem da câmara, com idioma, região, espécies-alvo e uma nota opcional, através do nosso intermediário, para um serviço de IA (atualmente a OpenAI). Não guardamos nada; o serviço de IA pode manter os pedidos por pouco tempo. O nome do local e a tua localização não são enviados.
+• Tempo da captura: se autorizares, ao guardar é enviada uma vez a localização aproximada (arredondada a cerca de 1 km) ao serviço meteorológico da Apple. Caso contrário, registas tu o tempo.
+• Trata bem o peixe: o mínimo de tempo fora de água e devolve depressa os que não têm o tamanho.
+
+PREMIUM
+• Grátis: 3 capturas identificadas, sem prazo. Diário, recordes, estatística de iscos e resumo continuam grátis.
+• Com a subscrição identificas mais capturas com foto, régua digital e verificação de regras.
+• Dois preços claros: anual (7 dias grátis para novos subscritores) ou mensal. Sem subscrição semanal nem compras extra. Antes de comprar vês o preço no teu país e a data da primeira cobrança.
+• A subscrição renova-se automaticamente, a não ser que a canceles pelo menos 24 horas antes do fim do período. Cancelar: Definições do iPhone, o teu nome, Subscrições. O pagamento é feito pela tua conta Apple.
+• Termos de utilização: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Privacidade: https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Palavras-chave (93):** pescador,peixe,lúcio,lucioperca,perca,carpa,truta,isco,amostra,espécie,tamanho,recorde,defeso
+
+Não estão nas palavras-chave por já constarem do nome ou do subtítulo: Fangbuch, diário, pesca, identifica, mede, capturas.
+
+**Novidades (169):** Primeira versão: foto da captura, espécie e comprimento estimados, régua digital, regras para cinco estados alemães e diário privado com recordes e estatística de iscos.
+
+## Nederlands
+
+**Naam, voorstel (20):** Fangbuch: vislogboek
+
+**Ondertitel (30):** Vissoort en lengte uit je foto
+
+**Promotietekst (146):** Fotografeer je vangst, zie soort en lengte als schatting op een digitale meetlat en houd een privé logboek bij. Geen account, geen weekabonnement.
+
+**Beschrijving (3193):**
+
+Fangbuch is je privé visdagboek. Je fotografeert je vangst, de app schat soort en lengte, toont ze op een digitale meetlat en zet de vangst met water en aas in je eigen logboek.
+
+ZO WERKT HET
+• Maak een foto: vis plat en van opzij, het liefst naast een meetlint. Zonder referentie in beeld schat Fangbuch geen lengte.
+• Bekijk het resultaat: soort, lengte en gewicht zijn schattingen op basis van de foto. Soorten die op elkaar lijken krijg je met het kenmerk waaraan je ze herkent. Klopt de soort niet? Kies de juiste.
+• Meet zelf: vul de gemeten lengte in en het resultaat past zich meteen aan. Meet altijd na voordat je beslist.
+• Noteer: water, aas, meegenomen of teruggezet.
+
+MINIMUMMATEN EN GESLOTEN TIJDEN
+Regelchecks gelden voorlopig alleen voor vijf Duitse deelstaten: Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen, op basis van gecontroleerde tabellen met bron en datum. De regel komt uit de tabel op je iPhone, nooit van de AI. Overal elders toont de app „regels niet gecontroleerd”; logboek, soortschatting, meetlat en statistieken werken gewoon. Je kunt de regel van je vereniging of je water zelf toevoegen. Zonder garantie en geen vergunning: lokale regels en je vispas gaan voor.
+
+JE LOGBOEK
+• Vangsten per visdag met water, aas en weer, filter op soort, altijd te wijzigen.
+• Persoonlijke records per soort (alleen met gemeten lengte) en aasstatistiek: wat bij jou echt vangt.
+• Beettijden uit je eigen vangsten, naar tijdstip en luchtdruk. Geen verzonnen voorspelling.
+• Jaaroverzicht per water en soort om te delen.
+• „Vandaag aan het water”: stel water en aas één keer in, elke vangst neemt ze over.
+
+GOED OM TE WETEN
+• Geen account, geen advertenties, geen tracking, geen community. Je logboek wordt alleen op je iPhone bewaard.
+• Voor de analyse wordt, met jouw toestemming, een verkleinde kopie van de foto zonder locatie- of cameragegevens samen met taal, regio, doelsoorten en een optionele notitie via onze tussenserver naar een AI-dienst (nu OpenAI) gestuurd. Wij bewaren niets; de AI-dienst kan verzoeken kort bewaren. De naam van je water en je locatie gaan niet mee.
+• Weer bij de vangst: als je het toestaat, gaat bij het opslaan één keer je globale locatie (afgerond op ongeveer 1 km) naar de weerdienst van Apple. Anders vul je het weer zelf in.
+• Behandel de vis met zorg: zo kort mogelijk uit het water, ondermaatse vis snel terugzetten.
+
+PREMIUM
+• Gratis: 3 vangsten laten herkennen, zonder einddatum. Logboek, records, aasstatistiek en jaaroverzicht blijven gratis.
+• Met een abonnement laat je meer vangsten herkennen, met foto, meetlat en regelcheck.
+• Twee duidelijke prijzen: per jaar (7 dagen gratis voor nieuwe abonnees) of per maand. Geen weekabonnement, geen extra aankopen. De prijs in jouw land en de datum van de eerste afschrijving zie je vóór de aankoop.
+• Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de periode opzegt. Opzeggen: Instellingen op je iPhone, je naam, Abonnementen. Betaling via je Apple-account.
+• Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Privacy: https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Trefwoorden (94):** vissen,hengelen,visser,snoek,snoekbaars,baars,karper,forel,aas,kunstaas,vangst,meetlat,dagboek
+
+Niet in de trefwoorden omdat ze al in naam of ondertitel staan: Fangbuch, vislogboek, vissoort, lengte, foto.
+
+**Nieuw in deze versie (169):** Eerste versie: foto van je vangst, soort en lengte als schatting, digitale meetlat, regels voor vijf Duitse deelstaten en een privé logboek met records en aasstatistiek.
+
+## Polski
+
+**Nazwa, propozycja (27):** Fangbuch: dziennik wędkarza
+
+**Podtytuł (28):** Gatunek i długość ze zdjęcia
+
+**Tekst promocyjny (146):** Zrób zdjęcie połowu: gatunek i długość jako szacunek na cyfrowej miarce, a wszystko w prywatnym dzienniku. Bez konta, bez abonamentu tygodniowego.
+
+**Opis (3253):**
+
+Fangbuch to twój prywatny dziennik połowów. Robisz zdjęcie ryby, aplikacja szacuje gatunek i długość, pokazuje je na cyfrowej miarce i zapisuje połów razem z łowiskiem i przynętą.
+
+JAK TO DZIAŁA
+• Zrób zdjęcie: ryba płasko, bokiem, najlepiej obok taśmy mierniczej. Bez punktu odniesienia na zdjęciu Fangbuch nie szacuje długości.
+• Sprawdź wynik: gatunek, długość i waga to szacunki ze zdjęcia. Podobne gatunki widzisz z cechą, po której je odróżnisz. Zły gatunek? Wybierz właściwy.
+• Zmierz sam: wpisz zmierzoną długość, a wynik od razu się przeliczy. Zawsze zmierz, zanim zdecydujesz.
+• Zapisz: łowisko, przynęta, zabrana czy wypuszczona.
+
+WYMIARY OCHRONNE I OKRESY OCHRONNE
+Na razie sprawdzanie przepisów obejmuje tylko pięć krajów związkowych Niemiec: Bawarię, Badenię-Wirtembergię, Hesję, Dolną Saksonię i Nadrenię Północną-Westfalię, na podstawie sprawdzonych tabel ze źródłem i datą. Przepis pochodzi z tabeli w twoim iPhonie, nigdy od AI. W innych miejscach aplikacja pokazuje „przepisy niesprawdzone”; dziennik, szacowanie gatunku, miarka i statystyki działają normalnie. Możesz dodać własny przepis koła lub łowiska. Bez gwarancji i nie zastępuje zezwolenia: pierwszeństwo mają przepisy łowiska i twoja licencja.
+
+TWÓJ DZIENNIK
+• Połowy według dni na rybach z łowiskiem, przynętą i pogodą, filtr według gatunku, edycja w każdej chwili.
+• Osobiste rekordy dla każdego gatunku (tylko ze zmierzoną długością) i statystyka przynęt: co naprawdę u ciebie łowi.
+• Pory brań z twoich własnych połowów, według pory dnia i ciśnienia. Żadnych wymyślonych prognoz.
+• Roczne zestawienie według łowiska i gatunku do udostępnienia.
+• „Dziś nad wodą”: raz ustawiasz łowisko i przynętę, każdy połów je przejmuje.
+
+DOBRZE WIEDZIEĆ
+• Bez konta, bez reklam, bez śledzenia, bez społeczności. Twój dziennik jest zapisany tylko na twoim iPhonie.
+• Do analizy, za twoją zgodą, wysyłana jest pomniejszona kopia zdjęcia bez danych o lokalizacji i aparacie, razem z językiem, regionem, gatunkami docelowymi i opcjonalną notatką, przez nasz serwer pośredniczący do usługi AI (obecnie OpenAI). Niczego nie przechowujemy; usługa AI może krótko zatrzymać zapytania. Nazwa łowiska i twoja lokalizacja nie są wysyłane.
+• Pogoda do połowu: jeśli pozwolisz, przy zapisie raz wysyłane jest przybliżone położenie (zaokrąglone do ok. 1 km) do serwisu pogodowego Apple. Bez zgody wpisujesz pogodę sam.
+• Szanuj rybę: jak najkrócej poza wodą, niewymiarowe szybko wypuszczaj.
+
+PREMIUM
+• Za darmo: 3 rozpoznane połowy, bez terminu ważności. Dziennik, rekordy, statystyka przynęt i zestawienie zostają darmowe.
+• Z subskrypcją rozpoznajesz kolejne połowy ze zdjęciem, miarką i sprawdzeniem przepisów.
+• Dwie jasne ceny: rocznie (7 dni za darmo dla nowych subskrybentów) lub miesięcznie. Bez abonamentu tygodniowego, bez dodatkowych zakupów. Cenę w twoim kraju i datę pierwszego obciążenia widzisz przed zakupem.
+• Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem okresu. Anulowanie: Ustawienia iPhone'a, twoje imię i nazwisko, Subskrypcje. Płatność przez twoje konto Apple.
+• Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Prywatność: https://nielspiter.github.io/Neue-App/fangbuch/privacy.html
+
+**Słowa kluczowe (92):** wędkarstwo,ryby,szczupak,sandacz,okoń,karp,pstrąg,przynęta,połów,wymiar,rekord,miarka,wobler
+
+Nie ma ich w słowach kluczowych, bo są już w nazwie lub podtytule: Fangbuch, dziennik, wędkarza, gatunek, długość, zdjęcie.
+
+**Nowości (186):** Pierwsza wersja: zdjęcie połowu, gatunek i długość jako szacunek, cyfrowa miarka, przepisy dla pięciu niemieckich krajów związkowych i prywatny dziennik z rekordami i statystyką przynęt.
+
+## Abo-Angaben (Stand 14.12.2026)
+
+### Produkte
+
+| Produkt | Kennung | Preis | Gratiszeit |
+| --- | --- | --- | --- |
+| Jahresabo | `fangbuch.premium.yearly` | **Vorschlag: 24,99 € pro Jahr** (aus `APP.md`, nicht entschieden) | **7 Tage**, nur für neue Abonnenten (laut Code) |
+| Monatsabo | `fangbuch.premium.monthly` | **Vorschlag: 4,99 € pro Monat** (aus `APP.md`, nicht entschieden) | keine (Vorschlag, wie bei Wiederwert) |
+
+Abgleich mit der App:
+- `Sources/Recipe.swift`: beide Kennungen stimmen, `weeklyID: nil` (kein Wochenabo), `freeScans: 3`, `trialDays: 7`.
+- **Widerspruch:** `APP.md` nennt „3 Tage gratis“, der Code sagt 7. Maßgeblich ist der Code; der Store-Text sagt 7 Tage.
+  `APP.md` bei Gelegenheit berichtigen (nicht in diesem Auftrag). Die Bezahlseite nimmt die Testtage ohnehin aus dem Apple-Angebot
+  in App Store Connect, darum dort 7 Tage für das Jahresabo eintragen.
+- Gratis ohne Abo: 3 Fänge bestimmen (Bezahlseite: „Fischart bestimmen 3×“, „Ampel mit amtlicher Tabelle 3×“); Fangbuch, Rekorde,
+  Köder-Statistik und Fangliste bleiben ohne Abo nutzbar („✓“ in der Gratis-Spalte).
+- Gerechnet: 24,99 € im Jahr sind 2,08 € im Monat, also günstiger als 4,99 €. Ein Schild „günstiger pro Monat“ wäre wahr.
+- In der App steht kein fest eingetragener Preis (Kern baut die Tarife aus StoreKit). Der Store-Text nennt bewusst keinen Betrag.
+- Eine faire Obergrenze (wie bei Wiederwert) gibt es in Fangbuch nicht; die Bezahlseite sagt „Unbegrenzt“ und „∞“. Siehe Offene Punkte Nr. 6.
+
+### Abo-Texte für App Store Connect (Vorschlag)
+
+| Sprache | Name der Abo-Gruppe | Jahresabo, Anzeigename | Monatsabo, Anzeigename | Beschreibung (beide) |
+| --- | --- | --- | --- | --- |
+| Deutsch | Fangbuch Premium | Fangbuch Premium (Jahr) | Fangbuch Premium (Monat) | Weitere Fänge bestimmen und messen |
+| English | Fangbuch Premium | Fangbuch Premium (yearly) | Fangbuch Premium (monthly) | Identify and measure more catches |
+| Français | Fangbuch Premium | Fangbuch Premium (annuel) | Fangbuch Premium (mensuel) | Identifie et mesure plus de prises |
+| Español | Fangbuch Premium | Fangbuch Premium (anual) | Fangbuch Premium (mensual) | Identifica y mide más capturas |
+| Italiano | Fangbuch Premium | Fangbuch Premium (annuale) | Fangbuch Premium (mensile) | Riconosci e misura altre catture |
+| Português | Fangbuch Premium | Fangbuch Premium (anual) | Fangbuch Premium (mensal) | Identifica e mede mais capturas |
+| Nederlands | Fangbuch Premium | Fangbuch Premium (jaar) | Fangbuch Premium (maand) | Herken en meet meer vangsten |
+| Polski | Fangbuch Premium | Fangbuch Premium (rok) | Fangbuch Premium (miesiąc) | Rozpoznawaj i mierz więcej ryb |
+
+Alle Anzeigenamen haben höchstens 30 Zeichen, alle Beschreibungen höchstens 45 Zeichen (Apple-Grenze).
+Einführungsangebot: Jahresabo 7 Tage gratis, nur neue Abonnenten; Monatsabo keines.
+
+## Store-Bilder (Plan vom 14.12.2026)
+
+Sechs Bilder, Hochformat. Die ersten drei stehen in der Suche neben dem Namen und zeigen den Kern. Quelle sind die Zeilen in
+`Apps/Fangbuch/screenshots.txt` (Startargumente dort). Jede Überschrift sagt nur, was auf dem Bild wirklich zu sehen ist.
+
+| Nr. | Zeile in `screenshots.txt` | Zeigt |
+| --- | --- | --- |
+| 1 | `4-fangkarte` | Fangkarte: Foto, geschätzte Art, Länge als Balken auf dem Messbrett mit Schätzspanne, Ampel |
+| 2 | `10-messwert-bestaetigen` | Selbst gemessene Länge eintragen, Einordnung rechnet neu |
+| 3 | `5-fangbuch` | Fangbuch nach Angeltagen mit Gewässer und Köder |
+| 4 | `6-rekorde` | Persönliche Rekorde je Art und Köder-Statistik |
+| 5 | `10-schonzeiten` (DE) / `3-am-wasser` (alle anderen Sprachen) | DE: Schonzeiten-Kalender der geprüften Tabelle. Sonst: „Heute am Wasser“ mit Gewässer und Köder |
+| 6 | `3-beisszeit` | Beißzeit aus den eigenen Fängen (Tageszeit, Luftdruck) |
+
+Überschriften je Sprache (höchstens etwa sechs Wörter; zweite Zeile klein, wo angegeben):
+
+| Nr. | Deutsch | English (UK) | Français | Español |
+| --- | --- | --- | --- | --- |
+| 1 | Art und Länge auf dem Messbrett · *Schätzung, bitte nachmessen* | Species and length on the board · *An estimate, please measure* | Espèce et taille sur la réglette · *Estimation, mesure toujours* | Especie y talla en la regla · *Estimación, mide siempre* |
+| 2 | Selbst messen, sofort neu prüfen | Measure it, check it again | Mesure, revérifie aussitôt | Mide y vuelve a comprobar |
+| 3 | Dein Fangbuch, nur auf dem iPhone | Your logbook, only on your iPhone | Ton carnet, sur ton iPhone | Tu diario, solo en tu iPhone |
+| 4 | Rekorde und was wirklich fängt | Personal bests and what works | Records et appâts qui marchent | Récords y cebos que funcionan |
+| 5 | Schonzeiten aus geprüfter Tabelle · *Fünf Bundesländer, ohne Gewähr* | Set water and bait once | Plan d'eau et appât en un geste | Lugar y cebo, una sola vez |
+| 6 | Beißzeit aus deinen Fängen · *Keine Vorhersage* | Bite times from your catches · *Not a forecast* | Heures de touche de tes prises · *Pas une prévision* | Picadas según tus capturas · *No es una previsión* |
+
+| Nr. | Italiano | Português | Nederlands | Polski |
+| --- | --- | --- | --- | --- |
+| 1 | Specie e misura sul metro · *Stima, misura sempre* | Espécie e tamanho na régua · *Estimativa, mede sempre* | Soort en lengte op de meetlat · *Schatting, meet altijd na* | Gatunek i długość na miarce · *Szacunek, zawsze zmierz* |
+| 2 | Misura e ricontrolla subito | Mede e volta a verificar | Zelf meten, direct opnieuw checken | Zmierz i sprawdź ponownie |
+| 3 | Il tuo diario, solo sull'iPhone | O teu diário, só no iPhone | Je logboek, alleen op je iPhone | Twój dziennik tylko na iPhonie |
+| 4 | Record ed esche che funzionano | Recordes e iscos que resultam | Records en aas dat vangt | Rekordy i przynęty, które łowią |
+| 5 | Spot ed esca, una volta sola | Local e isco, uma só vez | Water en aas één keer instellen | Łowisko i przynęta raz na dzień |
+| 6 | Abboccate dalle tue catture · *Non è una previsione* | Picadas das tuas capturas · *Não é uma previsão* | Beettijden uit je vangsten · *Geen voorspelling* | Pory brań z twoich połowów · *To nie prognoza* |
+
+Regeln für die Bilder:
+- Bild 1 zeigt den gemeinfreien Hecht aus `Resources/DemoPhotos` (Lizenz in `LIZENZEN.md`). Auf dem Bild muss „geschätzt“ zu
+  sehen sein; zeigt die Fangkarte Grün, dann nur mit Lineal-Symbol (selbst gemessen), sonst ein anderes Foto nehmen.
+- Bild 5 für Deutschland zeigt bayerische Regeln (Beispiel-Profil); für alle anderen Sprachen bewusst kein Regel-Bild, weil die
+  Prüfung dort nicht gilt.
+- Nicht verwenden: Bezahlseite (`8-bezahlseite`, Beispielpreise), Zustimmung, Bilder mit Tastatur oder Dialog.
+- Keine Überschrift nennt einen Betrag, eine fremde App oder vergleicht mit „anderen Apps“.
+- Die Beispieldaten (`-seedDemo YES`) sind erfunden; Bild 3, 4 und 6 klein mit „Beispieldaten“ / „Sample data“ (je Sprache)
+  kennzeichnen.
+- `screenshots.txt` hat bisher nur deutsche Zeilen (und zwei dunkle). Für die sieben anderen Sprachen fehlen Zeilen mit
+  `-AppleLanguages (xx) -AppleLocale xx_XX`; ein Werkzeug, das Überschrift und Rahmen setzt, gibt es im Repo nicht (siehe
+  Wiederwert `STORE.md`, Abschnitt „Werkzeug“).
+
+## Hinweise für die Apple-Prüfung (App Review Notes)
+
+Zum Einfügen in App Store Connect, Feld „Notizen“ der App-Prüfung. Englisch ist die Fassung für Apple, Deutsch zum Mitlesen.
+
+### English
+
+No account or login is needed. There is no demo account because there are no accounts.
+
+How to see everything without buying:
+1. Start the app. The first screen shows a real example result (a pike, public-domain photo). Go through the short questions: region (choose "Bavaria" to see the rule check) and target species; both can be skipped.
+2. Tap the round "Catch" button in the middle of the tab bar. Before the first photo the app asks for consent to the AI analysis. Tap "Agree and continue to camera".
+3. Take a photo of a fish or choose one from the photo library. We attached a sample fish photo (public domain) to this submission; please save it to the photo library of the test device. The first 3 catches are free; no purchase is needed.
+4. The result shows the estimated species, an estimated length on a measuring board (only if a reference such as a tape measure is visible) and a traffic-light rule check. Enter a measured length and confirm the species to see the check update. Save the catch with water and bait.
+5. Tabs "Today", "Waters", "Bite times" and "Me" (logbook, records, bait statistics, catch list export, settings) are free without a subscription.
+6. The paywall appears after the third free catch, or at any time under "Me" > "Unlock Premium". It can be closed with the X.
+
+What the AI does: it estimates species, length and rough weight from the photo. It does not decide any rule. Minimum sizes and closed seasons come from tables built into the app for five German states (Bavaria, Baden-Württemberg, Hesse, Lower Saxony, North Rhine-Westphalia), each with legal source and date. All other regions show "Rules not checked yet". Every result is labelled as an estimate without guarantee; a green result requires a confirmed species and a length measured by the user.
+
+Data: The catch log is stored only on the device. For the analysis, after consent, a resized photo without location or camera metadata, plus language, region, target species and an optional note, is sent through our relay (Cloudflare Workers, stores nothing) to OpenAI. Without consent nothing is sent; consent can be withdrawn under "Me". Separately, if the user allows location "while using", the app sends the approximate location (rounded to about 1 km) once to Apple WeatherKit when a fresh catch is saved, to add the weather; location is never sent to the AI service and the app has no map. No ads, no tracking, no third-party analytics, no community or user-generated content shared with others.
+
+Subscriptions (auto-renewable, one group, two products, no weekly plan, no consumables): fangbuch.premium.yearly, [PRICE AS SET IN APP STORE CONNECT] per year with a 7-day free trial for new subscribers; fangbuch.premium.monthly, [PRICE AS SET IN APP STORE CONNECT] per month, no trial. The paywall shows price, period, trial length, date of first charge, restore purchases, terms of use and privacy policy. Restore and manage/cancel are also under "Me".
+
+### Deutsch
+
+Kein Konto und keine Anmeldung nötig. Es gibt kein Demo-Konto, weil es keine Konten gibt.
+
+So sieht der Prüfer alles ohne Kauf:
+1. App starten. Die erste Seite zeigt ein echtes Beispiel-Ergebnis (Hecht, gemeinfreies Foto). Die kurzen Fragen durchgehen: Region („Bayern“ wählen, um die Regel-Prüfung zu sehen) und Zielfische; beides lässt sich überspringen.
+2. Den runden Knopf „Fang“ in der Mitte der Menüleiste antippen. Vor dem ersten Foto fragt die App nach der Zustimmung zur KI-Auswertung. „Einverstanden, weiter zur Kamera“ antippen.
+3. Einen Fisch fotografieren oder ein Foto aus der Mediathek wählen. Ein gemeinfreies Beispielfoto hängt an der Einreichung; bitte auf dem Testgerät in die Mediathek sichern. Die ersten 3 Fänge sind gratis, ein Kauf ist nicht nötig.
+4. Das Ergebnis zeigt die geschätzte Art, die geschätzte Länge auf dem Messbrett (nur wenn ein Bezug wie ein Maßband zu sehen ist) und die Ampel. Gemessene Länge eintragen und Art bestätigen, dann rechnet die Ampel neu. Fang mit Gewässer und Köder speichern.
+5. Die Reiter „Heute“, „Gewässer“, „Beißzeit“ und „Ich“ (Fangbuch, Rekorde, Köder-Statistik, Fangliste, Einstellungen) gehen ohne Abo.
+6. Die Bezahlseite erscheint nach dem dritten Gratis-Fang oder jederzeit unter „Ich“ > „Premium freischalten“. Sie lässt sich mit dem X schließen.
+
+Was die KI tut: Sie schätzt Art, Länge und ungefähres Gewicht aus dem Foto. Sie entscheidet keine Regel. Schonmaß und Schonzeit kommen aus Tabellen in der App für fünf Bundesländer (Bayern, Baden-Württemberg, Hessen, Niedersachsen, Nordrhein-Westfalen), jeweils mit Rechtsquelle und Stand. Alle anderen Regionen zeigen „Regeln noch nicht geprüft“. Jedes Ergebnis ist als Schätzung ohne Gewähr gekennzeichnet; Grün gibt es nur mit bestätigter Art und selbst gemessener Länge.
+
+Daten: Das Fangbuch wird nur auf dem Gerät gespeichert. Zur Auswertung gehen nach Zustimmung ein verkleinertes Foto ohne Orts- und Kameradaten sowie Sprache, Region, Zielfische und eine freiwillige Notiz über unseren Vermittler (Cloudflare Workers, speichert nichts) an OpenAI. Ohne Zustimmung wird nichts gesendet; die Zustimmung lässt sich unter „Ich“ zurücknehmen. Getrennt davon: Erlaubt der Nutzer den Standort „beim Benutzen“, sendet die App beim Speichern eines frischen Fangs einmal den ungefähren Ort (auf etwa 1 km gerundet) an Apple WeatherKit, um das Wetter einzutragen. An den KI-Dienst geht nie ein Standort, eine Karte gibt es nicht. Keine Werbung, kein Tracking, keine Analyse-Werkzeuge, keine Community und keine Inhalte, die andere Nutzer sehen.
+
+Abos (verlängern sich automatisch, eine Gruppe, zwei Produkte, kein Wochenabo, keine Verbrauchskäufe): fangbuch.premium.yearly, [PREIS WIE IN APP STORE CONNECT] pro Jahr mit 7 Tagen gratis für neue Abonnenten; fangbuch.premium.monthly, [PREIS WIE IN APP STORE CONNECT] pro Monat, ohne Gratiszeit. Die Bezahlseite zeigt Preis, Zeitraum, Länge der Gratiszeit, Tag der ersten Abbuchung, „Käufe wiederherstellen“, Nutzungsbedingungen und Datenschutz. Wiederherstellen und Abo verwalten oder kündigen stehen auch unter „Ich“.
+
+### Vor dem Einfügen prüfen
+- Preise in eckigen Klammern durch die Beträge aus App Store Connect ersetzen.
+- `demo-hecht.jpg` aus `Apps/Fangbuch/Resources/DemoPhotos/` im Feld „Anhang“ der App-Prüfung hochladen. In der App aus dem
+  App Store läuft immer die echte Auswertung (das eingebaute Beispiel-Ergebnis greift nur, wenn der Vermittler nicht eingerichtet
+  ist); ohne Fischfoto sieht der Prüfer kein Ergebnis.
+- Die Auswertung muss beim Prüfer laufen: Vermittler veröffentlicht, Guthaben beim KI-Dienst aufgeladen.
+- Am iPhone nachsehen: Wo genau „Premium freischalten“ unter „Ich“ steht, ob die Mediathek-Auswahl in der Kamera vorhanden ist,
+  und ob die Bezahlseite wirklich nach dem dritten Fang erscheint. Wortlaut dann angleichen.
+
+## Offene Punkte
+
+1. **Name und Marke prüfen (Niels):** „Fangbuch“ ist ein gängiges deutsches Wort; ob der Name im App Store frei ist und ob eine
+   eingetragene Marke entgegensteht, zeigt erst App Store Connect bzw. eine Markensuche (DPMA, EUIPO). Die Namens-Zusätze
+   („Fische bestimmen“, „Fish ID & Catch Log“ …) sind Vorschläge.
+2. **Standort (Widerspruch):** Der Auftrag und `LEITBILD.md` sagen „ohne Standort“, `APP.md` sagt „Kein Standort-Zugriff“. Die App
+   fragt aber für das Wetter zum Fang nach der Standort-Freigabe „beim Benutzen“ (`project.yml`: `NSLocationWhenInUseUsageDescription`,
+   `CatchWeather.swift`) und sendet den gerundeten Ort an Apples Wetterdienst. Der Store-Text sagt das ehrlich. Entscheidung des
+   Inhabers: so lassen (dann `APP.md` Abschnitt „Besonderheiten“ berichtigen) oder Wetter ohne Standort.
+3. **Datenschutzseite unvollständig:** `docs/fangbuch/privacy.html` (Stand 28.11.) nennt das Wetter zum Fang und den Ort an Apple
+   WeatherKit nicht, und der englische Teil sagt pauschal „Everything you log stays on your iPhone“. Beides vor dem Einreichen
+   anpassen; außerdem fehlen dort noch Name und Anschrift (Niels). Auch Sprache und Land werden laut `APP.md` mitgesendet.
+4. **App-Datenschutz in App Store Connect:** Vorschlag: Nutzerinhalte (Fotos) und ungefährer Standort (nur WeatherKit) für die
+   App-Funktion, nicht mit der Person verknüpft, kein Tracking. Ob die zufällige Gerätekennung anzugeben ist, soll der Kern-Strang sagen.
+5. **Endpreis:** Vorschlag 24,99 € im Jahr und 4,99 € im Monat (aus `APP.md`), nicht entschieden. Testzeit laut Code 7 Tage,
+   `APP.md` sagt 3 Tage: vereinheitlichen. Ob die Monats-Variante eine Gratiszeit bekommt, legt die Einrichtung in App Store Connect fest.
+6. **„Unbegrenzt“ auf der Bezahlseite:** `paywall.sub` sagt „Unbegrenzt Fische bestimmen …“ und die Vergleichszeile „∞“. Es gibt
+   keine faire Obergrenze im Code. Der Store-Text vermeidet „unbegrenzt“. Entscheiden, ob eine Obergrenze wie bei Wiederwert kommt;
+   dann Store-Text, Abo-Beschreibung und Bezahlseite angleichen.
+7. **Store-Bilder je Sprache fehlen:** `screenshots.txt` hat nur deutsche Zeilen. Für EN, FR, ES, IT, PT, NL, PL Zeilen anlegen,
+   aufnehmen, ansehen (Texte abgeschnitten?) und Überschriften setzen. Ein Werkzeug dafür gibt es im Repo nicht.
+8. **Farben:** `APP.md` nennt Schilfoliv und Blinker-Gold, `Recipe.swift` setzt seit 14.12. Seeblau und Signalorange. Für
+   Symbol und Bild-Hintergründe die Farben aus dem Code nehmen; `APP.md` nachziehen.
+9. **Märkte:** Für Länder außerhalb Deutschlands ist der Nutzen kleiner (keine Regel-Prüfung). Ob Fangbuch zum Start in allen
+   175 Ländern oder zunächst nur in DE, AT, CH erscheint, entscheidet der Inhaber. Der Text ist für beides ehrlich.
+10. **Übersetzungen gegenlesen:** FR, ES, IT, PT, NL und PL sind für den Store frei formuliert, aber nicht von Muttersprachlern
+    geprüft. Fachwörter (z. B. PT „defeso“, PL „wymiar ochronny“, NL „gesloten tijd“) vor dem Einreichen einmal gegenlesen lassen.
+11. **Regel-Tabellen:** Prüfdatum 28.11.2026. Vor dem Einreichen und bei jeder Verordnungsänderung neu prüfen; erst danach weitere
+    Bundesländer in den Store-Text aufnehmen.

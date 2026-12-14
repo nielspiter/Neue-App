@@ -34,7 +34,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).
 - Länge, Gewicht und Art als Schätzung gekennzeichnet. Kein Mindestalter, kein Gesundheitsthema.
-- Kein Standort-Zugriff: das Gewässer wird als Name eingetragen (weniger Berechtigungen, alles lokal).
+- Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
