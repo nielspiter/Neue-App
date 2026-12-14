@@ -636,3 +636,30 @@ Ablauf je App (Konzept 15:40, 16:30, 17:00, 17:15, 17:30 muss vorher umgesetzt s
 Kosten: Astra ca. 0,05–0,30 $ je Aufruf (8 $/40 $ je 1 Mio. Token, Quelle: Preislisten OpenRouter u. a., 14.12.2026). Rahmen für diese Abstimmung über alle Apps:
 höchstens 40 $ (Freigabe Inhaber durch seinen Auftrag 14.12.); jede Zeile in docs/qualitaet/kosten.md; bei 40 $ anhalten und als Frage melden.
 Reihenfolge der Läufe: Workflow „Konzept-Gegenlesen“ läuft nacheinander; jede App trägt ihre Zeile in docs/qualitaet/gegenlesen/anfrage.txt ein (fetch + rebase).
+
+## Nachtrag 14.12.2026 ca. 18:15 Wien: Vorab-Zusage für Platz 1 nach Astra + kein „KI-Look“ (Inhaber, bindend, alle Apps, Anforderung jeder App)
+### A. Vorab-Zusage
+Inhaber: „Nachdem Sie diese 3 Runden mit Astra gemacht haben, bekommen Sie von mir für die dann vorgesehene Platz 1 automatisch eine Zusage unter der Prämisse,
+dass die anderen Entwürfe … beibehalten werden.“
+- Das Ergebnis der Design-Abstimmung (Nachtrag 17:45, auch der Fall „keine Einigung“ → höhere Durchschnitts-Summe) gilt als vom Inhaber freigegeben. Keine Frage mehr
+  dazu auf die Projektseite; dort nur noch als „erledigt – vorab freigegeben“ mit Bildern zum Ansehen.
+- Alle übrigen Entwürfe und Grundstile bleiben erhalten (Apps/<App>/entwuerfe/ mit Bildern, HTML und Bewertung) und sind in der App so angelegt (zentrale Stil-Werte,
+  austauschbare Bildschirm-Bausteine), dass der Inhaber später jederzeit auf einen anderen Entwurf wechseln kann.
+### B. Kein KI-Look („nicht gevibe-codet“)
+Inhaber: „Die Apps sollen nicht typisch aussehen, als wenn die gevibe-codet wurden mit Claude oder Astra … im Moment sehen die Apps alle sehr ähnlich aus …
+sieht eher nach günstiger Produktion aus … Ich möchte, dass möglichst kein KI-Design dabei entsteht.“ Feste Anforderung jeder App (auch in Apps/<App>/SOLL.md
+als eigener Punkt „Kein KI-Look“ aufnehmen):
+1. Verbotene KI-Standardmuster (höchstens 1 davon je App, begründet): alles in gleich runden Karten mit weichem Schatten; Kachel-Raster 2×2 mit Zahl + grauem
+   Untertitel; Symbol im farbigen Kreis/Quadrat vor jeder Zeile; Begrüßung „Guten Morgen, …“ als Kopf; Fortschrittsring als Hauptelement; Verläufe (Lila/Blau,
+   Pastell) und Glas-Effekte; Emoji als Symbole; Funkel-/„KI“-Symbole; nur Systemschrift ohne eigene Rangordnung; überall Titel + grauer Untertitel; gleiche
+   Abstände überall; zentrierte Leer-Zustände mit Symbol, Satz und Knopf; Creme-Hintergrund mit Grün/Rost; jede Seite nach derselben Schablone.
+2. Pflicht stattdessen (wie bei einer Design-Agentur): eigenes Raster mit bewusster Ungleichheit (Wichtiges groß, Nebensachen klein); eigene Schrift-Rangordnung
+   (mind. 3 klar verschiedene Stufen); eigene Symbole oder konsequent umgestaltete Symbole im App-Stil; Diagramme und Fortschritt passend zur Sache der App
+   erfunden (nicht Standard-Ring/Standard-Balken); echte Beispielinhalte statt Platzhalter; eine eigene Sprache in den Texten (Tonfall der Zielgruppe);
+   Details mit Absicht (Linien, Kanten, Stempel, Etiketten, Papier, Material – passend zum Thema); Bewegung nur mit Bedeutung.
+3. Unterschied zu den anderen Apps: Stilregister (koordination/STILREGISTER.md) zusätzlich um „Hauptelement Startbildschirm“ und „Diagrammart“ ergänzen; keine zwei
+   Apps mit gleichem Startaufbau.
+4. Prüfung (Teil der Astra-Abstimmung): Beide Prüfer (Claude-Unter-Agent ohne Vorwissen und Astra) beantworten blind: „Wirkt diese App wie mit KI-Standard
+   gebaut (vibe-coded) oder wie von einer Design-Agentur gestaltet?“ und „Ähnelt sie einer der anderen Apps (Bilder beigelegt)?“ Nur „Agentur“ und „nein“
+   bestehen. Kriterium E (Eigenständigkeit) umfasst ab jetzt ausdrücklich „kein KI-Look“; durchgefallen = nicht Platz 1.
+5. Bestehende, schon gebaute Bildschirme werden im Zuge der Abstimmung umgestaltet; Funktionen und Abläufe bleiben.
