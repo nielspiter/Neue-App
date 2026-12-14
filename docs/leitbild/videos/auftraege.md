@@ -3,6 +3,25 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Rezepte & Wochenplan (Ordner Rezeptheft) | Leitbild ReciMe
+
+Chat „1 App-Programmierung › Rezepte & Wochenplan“ (Konto 1, Zweig `claude/rezepte-leitbild`). Links aus echter Websuche
+(14.12.2026, Domäne youtube.com). Bitte je Video beschreiben: Menüleiste (Namen und Reihenfolge der Reiter), Startseite,
+Ablauf „Instagram/TikTok/Browser → Teilen → ReciMe → Rezeptkarte → Kochbuch wählen → gespeichert“ mit Zahl der Tipps,
+Aufbau der Rezeptseite (Reihenfolge der Blöcke, Portionen, Nährwerte, Kochmodus), Wochenplan (Liste oder Raster, Mahlzeiten,
+Rezept hinzufügen), Einkaufsliste (Gänge, Zusammenfassen gleicher Zutaten, abhaken), Kochbücher, Profil, Einstieg/Fragebogen
+und Bezahlseite (wann, Stufen, Preise, Gratis-Grenze, Probezeit). Ablage: `docs/leitbild/videos/Rezeptheft/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | How To Use ReciMe App For Meal Planning In 2026 (Step By Step Guide) | https://www.youtube.com/watch?v=T_xO91kUXQ4 | Wochenplan, Einkauf, Tipps |
+| 2 | Recime App Honest Review 2026 (All The Things You Should Know Before Downloading) | https://www.youtube.com/watch?v=kn6bMZsx2pU | Rundgang, Bezahlseite |
+| 3 | ReciMe App Review 2026: Recipe App Overview, My Experience & Pros & Cons | https://www.youtube.com/watch?v=4PRQhwYSLpE | Menüleiste, Startseite |
+| 4 | ReciMe App Genuine Review - Saving Recipes From Social Media In One Place | https://www.youtube.com/watch?v=5qPQWMMXwYw | Import-Ablauf mit Tipps |
+| 5 | Best Recipe App for Meal Planning? ReciMe Review | https://www.youtube.com/watch?v=PyDP_CIiO5o | Plan und Liste im Alltag |
+| 6 | ReciMe App Review 2025 | https://www.youtube.com/watch?v=kRogcc-_gP0 | Abgleich älterer Stand |
+| 7 | How To Share A Recipe From ReciMe ! Tutorial | https://www.youtube.com/watch?v=EwHrmEp_7Nk | Rezeptseite, Teilen |
+
 ## 2026-12-14 | Angebote & E-Rechnung (Ordner Handfest) | Leitbild Invoice Simple
 
 Chat „1 App-Programmierung › Angebote & E-Rechnung (Konto 2)“ (Zweig `claude/handfest-erechnung`). Links aus der echten Websuche
