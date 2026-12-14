@@ -1,9 +1,9 @@
 {
- "stand": "Entwurfsseite mit Platz 1–4 je Bildschirm fertig; Bau mit Platz 1 begonnen (Vorausschau-Rechnung, Datenmodell, Tests).",
+ "stand": "Erste Fassung (Platz 1) geschrieben und offline geprüft, Texte in 8 Sprachen. Wartet auf den ersten Prüflauf auf GitHub.",
  "stand_datum": "2026-12-14",
- "ampel": "gruen",
- "fortschritt": 22,
- "naechstes": "Erste Fassung mit Platz 1 bauen (Heute, Kalender, Eintragen, Verlauf, Ich, Bericht), ca. 18.12.",
+ "ampel": "gelb",
+ "fortschritt": 40,
+ "naechstes": "Erster Prüflauf auf GitHub und Testversion auf TestFlight (ca. 21.12.).",
  "niels_muss": "Auf der Entwurfsseite je Bildschirm einen Platz wählen (freiwillig, bis dahin gilt Platz 1).",
  "leitbild": "Flo",
  "leitbild_info": {
@@ -48,8 +48,8 @@
   {
    "titel": "Erste Fassung gebaut (Platz 1), offline geprüft",
    "soll": "2026-12-18",
-   "ist": "",
-   "status": "laeuft",
+   "ist": "2026-12-14",
+   "status": "erledigt",
    "datum": "2026-12-18",
    "schaetzung": true,
    "niels": false
@@ -255,68 +255,74 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Vorausschau-Rechnung, Datenmodell und 13 Tests geschrieben.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/Sources/CycleMath.swift",
-   "stunden": 4
+   "ergebnis": "Ordner, Bauplan (project.yml), Rezept, Symbol, Datenblatt angelegt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/Sources/Views/",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Schwebende Leiste mit Eintragen-Knopf, Heute mit Tages-Ring, Kacheln, Wochenleiste.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/Sources/Views/",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eintragen-Blatt: Chips je Gruppe, Entwurf bleibt, Speichern (n), Tag wählbar, Temperatur.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/Sources/Views/",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kalender mit Legende und Bearbeiten, Verlauf mit Kennzahlen und Bericht (PDF/CSV), Ich mit Sprache.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/Sources/Views/",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Ehrliche Bezahlseite (ruhig, was gratis bleibt), Altersgrenze 16, Hinweise „geschätzt, nicht zur Verhütung“.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/Sources/Views/",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "255 Texte in DE, EN, FR, ES, IT, PT, NL, PL; check_strings grün.",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Übersetzungen von einem zweiten Modell erstellt und geprüft (Platzhalter, Schlüssel); Gegenlesen durch Muttersprach-Prüfung offen.",
    "link": "",
    "nr": 21,
    "stunden": 4
@@ -325,19 +331,20 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Import 0 Treffer, Quelltext-Wächter ohne Befund, Texte grün; Code-Durchsicht durch zweites Modell, 2 Befunde behoben.",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
+   "status": "wartet",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Zyklus muss in scripts/aktive_apps.txt (Steuerung).",
    "link": "",
    "stunden": 2
   },
@@ -437,6 +444,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Erste Fassung nach Platz 1 geschrieben, Texte in 8 Sprachen, Code-Durchsicht eingearbeitet."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Entwurfsseite Platz 1–4 veröffentlicht, Bau mit Platz 1 begonnen."
   },
   {
@@ -444,6 +455,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T12:51:00Z",
+ "aktualisiert": "2026-12-14T13:10:00Z",
  "von": "1 App-Programmierung › Zyklus & Baby"
 }
