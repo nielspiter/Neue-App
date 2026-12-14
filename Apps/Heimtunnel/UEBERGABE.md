@@ -1,4 +1,4 @@
-# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 23:15 Wien
+# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 21:50 UTC (Übergabe an „1 App-Programmierung › VPN (Teil 2)“)
 
 Chat: „1 App-Programmierung › VPN“ (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ existiert (trig_01RSjxZtpZnDfdurFJDeoZgt) – keinen neuen anlegen.
 Koordination (cznay1): koordination/entscheidungen/vpn.md, HUERDEN.md (5 vpn-Zeilen), projektseite/projekte/vpn.json, fragen/vpn-entwuerfe.json, STILREGISTER (5 Heimtunnel-Zeilen).
@@ -13,6 +13,18 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
 - scripts/aktive_apps.txt (+Heimtunnel) und scripts/asc_faehigkeiten.json (PERSONAL_VPN, ACCESS_WIFI_INFORMATION) NUR auf diesem Zweig ergänzt (Steuerung gebeten, beim Einmischen zu übernehmen).
 - Marke (marke/): 11 Namen, vorläufig **Homevia**, Logo homevia-2; Ordner/Bundle bleiben vorerst Heimtunnel.
 - Astra-Zeilen in anfrage.txt (cznay1): frage-design-vpn-entwurf-1, frage-design-vpn-1, frage-name-vpn-1, frage-logo-vpn-1. Ergebnisse kommen als docs/qualitaet/gegenlesen/<name>.md auf cznay1.
+
+## Ergebnisse seit 23:15
+- CI-Prüflauf 49339433403 (Commit ae80205f): **grün** – Bau + alle Tests (34) für Heimtunnel bestanden.
+- TestFlight-Lauf 49345781176: **gescheitert** mit „exportArchive Error Downloading App Information“ = es gibt noch keinen App-Eintrag in App Store Connect
+  für com.nielspiter.heimtunnel (Hürde „App-Store-Einträge je App anlegen – Inhaber“). Nach dem Anlegen (Name: vorläufig Homevia) erneut:
+  `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/vpn-leitbild -f inputs[app]=Heimtunnel`.
+- Astra-Ergebnisse für vpn (frage-design-vpn-entwurf-1, frage-design-vpn-1, frage-name-vpn-1, frage-logo-vpn-1) lagen um 21:45 UTC noch NICHT vor (Warteschlange).
+
+## Neue Regeln seit Start (bitte lesen: SOLL.md Nachträge 19:40, 19:50, 20:20, 23:40; auftraege.md 19:50 „Vollgas“, 23:40)
+- Variante C: 45 Videos NordVPN + 15 + 15 (Nr. 2 Proton VPN, Nr. 3 Surfshark oder WireGuard-App) über den Video-Chat (docs/leitbild/videos/auftraege.md ergänzen),
+  Bildschirm-Katalog, ≥ 6 Designvorlagen (3 Claude + 3 Astra), Nachbesserung bei 30/45/75 Videos. Freigabe-Sperre bis dahin (Bauen/TestFlight laufen weiter).
+- Bei Guthaben-Fehlern: Zeile „GUTHABEN“ in meldungen + Frage auf der Projektseite.
 
 ## Läuft / Nächste Schritte
 1. CI-Prüflauf für Commit ae80205f (macOS-Warteschlange lang). Bei Fehlern: Log lesen (gh api …/actions/jobs/<id>/logs | grep "error:"), beheben, ein neuer Lauf.

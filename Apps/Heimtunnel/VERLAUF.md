@@ -6,3 +6,4 @@
 | 14.12.2026 ~20:00 | Konto 2 (1 App-Programmierung › VPN) | Startauftrag befolgen | Zweig claude/vpn-leitbild; LEITBILD.md (NordVPN), SOLL.md (Heimtunnel: VPN zur eigenen FRITZ!Box), Hürden + Entscheidungen + Projektseite auf cznay1; Entwürfe und App-Gerüst in Arbeit |
 | 14.12.2026 ~22:00 | Konto 2 | Nachträge 18:15–18:35 (Design-Team, kein KI-Look) | Entwürfe F1 → blinde Zweitbewertung: Liniennetz = KI-Look → F2 „Statuslampen“, Platz 1 Variante 2; Astra-Aufträge gestellt |
 | 14.12.2026 ~23:00 | Konto 2 | Wecker-Runde; Nachträge 19:40/19:50/20:20 (Name+Logo mit Astra, internationaler Name, Astra wieder da) | Platz 1 eingebaut, Prüflauf; 11 Namen, vorläufig Homevia, 9 Logos, Astra-Aufträge Name/Logo |
+| 14.12.2026 ~22:45 | Konto 2 | Wecker-Runden | CI grün (49339433403); TestFlight scheitert: kein App-Eintrag in App Store Connect (Hürde Inhaber); Übergabe an Teil 2 |
