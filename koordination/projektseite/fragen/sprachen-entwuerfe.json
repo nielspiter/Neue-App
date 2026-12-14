@@ -1,0 +1,1466 @@
+{
+ "id": "sprachen-entwuerfe",
+ "projekt": "sprachen",
+ "art": "entscheidung",
+ "frage": "Wortfang (Sprachen lernen): Entwürfe nach Ihren Design-Regeln – 5 eigene Grundstile, je Bildschirm 5 Varianten (eine davon so, wie es der Marktführer Duolingo aufbaut). Platz 1 ist vorab freigegeben und wird gebaut.",
+ "warum": "Nur zum Ansehen. Oben den Stil wählen – alle Bildschirme färben sich sofort um. Alle anderen Entwürfe bleiben erhalten und lassen sich später austauschen. Die Abstimmung mit Astra läuft; das Ergebnis wird ohne Rückfrage gebaut.",
+ "optionen": [
+  "Platz 1 bauen (Empfehlung)",
+  "Anderen Entwurf wählen (bitte im Kommentar nennen, z. B. „Stil Fallblatt, Heute 3“)"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "erledigt",
+ "antwort": "vorab freigegeben nach Astra-Abstimmung (läuft)",
+ "quelle": "Apps/Wortfang/entwuerfe/README.md",
+ "zweig": "claude/sprachen-leitbild",
+ "erstellt": "2026-12-14T16:30:00Z",
+ "stile": [
+  {
+   "name": "Prägeband",
+   "inspiration": "Handprägegerät für Etiketten (Prägeband in Blau, Rot, Schwarz mit weiß hervortretenden Buchstaben), wie man Dinge im Haushalt beschriftet",
+   "text": "Wortfang beschriftet den eigenen Alltag – wie ein Etikett auf der Kaffeedose. Übernommen: Bandstreifen mit geprägten Versalien, schräg abgeschnittene Bandenden, drei Bandfarben. Bewusst eigen: keine Markenfarben eines Herstellers, helles Kühlgrau als Grund, Prägeband nur für Wörter und Knöpfe, Fließtext ruhig in Heebo, Titel in der Schmalschrift Staatliches. Wortfang beschriftet die eigene Küche, die Bar, den Bahnhof – das Etikett am Ding ist das Markenzeichen der App (Foto mit Wort-Etiketten) und das Gegenteil des runden, knallgrünen Marktführers.",
+   "form": "Bandstreifen mit schrägem Anschnitt, Versalien in Schmalschrift, 3 px Ecken, dicke Tinte-Linien, Etiketten auf Fotos",
+   "vars": {
+    "--bg": "#EDEEF0",
+    "--fg": "#141414",
+    "--mute": "#5D6168",
+    "--ac": "#1747A6",
+    "--onac": "#FFFFFF",
+    "--ac2": "#D7261E",
+    "--card": "#FFFFFF",
+    "--line": "#141414",
+    "--rule": "#C9CCD1",
+    "--radius": "3px",
+    "--bw": "2px",
+    "--font": "'Heebo', 'Arial', sans-serif",
+    "--font-head": "'Staatliches', 'Arial Narrow', sans-serif",
+    "--font-mono": "'Heebo', 'Arial', sans-serif",
+    "--p1": "#C4C9D0",
+    "--p2": "#7D8590",
+    "--p3": "#F7F7F7",
+    "--c1": "#1747A6",
+    "--c2": "#D7261E",
+    "--c3": "#141414",
+    "--c4": "#2F8F5B",
+    "--c5": "#F0B323"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Staatliches&display=swap\" rel=\"stylesheet\">",
+   "hauptfarbe": "#1747A6 Prägeband-Blau (+ #D7261E Rot)",
+   "hintergrund": "#EDEEF0 Kühlgrau",
+   "schrift": "Heebo / Staatliches",
+   "marke": "empfehlung"
+  },
+  {
+   "name": "Wörterbuch-Druck",
+   "inspiration": "Gedrucktes Taschenwörterbuch: Stichwort fett, Lautschrift in Klammern, Tilde, Daumenregister am Seitenrand, zweispaltiger Satz",
+   "text": "Jedes gefangene Wort ist ein Wörterbuch-Eintrag: Artikel, Mehrzahl, Beispielsatz. Übernommen: Stichwort-Hierarchie, Lautschrift, Daumenregister als Navigation, dünne Spaltenlinien. Bewusst eigen: reines Weiß statt vergilbtem Papier, Stichwort-Rot als einzige Farbe, Versalien in Signika für Etiketten; keine Verlagsfarben eines echten Wörterbuchs.",
+   "form": "0 px Ecken, Haarlinien und Spaltenlinien, Daumenregister-Reiter am rechten Rand, zweispaltiger Satz, Kapitälchen-Etiketten",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#141414",
+    "--mute": "#666666",
+    "--ac": "#C8202F",
+    "--onac": "#FFFFFF",
+    "--ac2": "#C8202F",
+    "--card": "#F1F1F1",
+    "--line": "#141414",
+    "--rule": "#D6D6D6",
+    "--radius": "0px",
+    "--bw": "1px",
+    "--font": "'Gelasio', 'Georgia', serif",
+    "--font-head": "'Signika', 'Arial', sans-serif",
+    "--font-mono": "'Signika', 'Arial', sans-serif",
+    "--p1": "#D9D9D9",
+    "--p2": "#8C8C8C",
+    "--p3": "#FFFFFF",
+    "--c1": "#C8202F",
+    "--c2": "#141414",
+    "--c3": "#8C8C8C",
+    "--c4": "#D9D9D9",
+    "--c5": "#FFFFFF"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,700;1,400&family=Signika:wght@500;700&display=swap\" rel=\"stylesheet\">",
+   "hauptfarbe": "#C8202F Stichwort-Rot",
+   "hintergrund": "#FFFFFF",
+   "schrift": "Gelasio / Signika",
+   "marke": ""
+  },
+  {
+   "name": "Vokabelheft",
+   "inspiration": "Kariertes Vokabelheft aus der Schule: 5-mm-Karos, roter Rand, Kugelschreiber-Blau, zwei Spalten Fremdwort | Deutsch, mit Lineal gezogene Striche",
+   "text": "Fast jeder Erwachsene hat einmal ein Vokabelheft geführt – das wirkt sofort vertraut und ehrlich. Übernommen: Karo-Raster, roter Heftrand, zweispaltige Wortliste, Kuli-Blau, Unterstreichungen. Bewusst eigen: Handschrift nur für Titel (Patrick Hand), Fließtext in klarer PT Sans; keine Kritzeleien, keine Sticker; reines Weiß statt vergilbtem Papier.",
+   "form": "0 px Ecken, Karo-Raster als Grund, roter Randstrich links, doppelte Unterstreichung statt Flächen, Kästchen zum Abhaken, Kuli-Blau als einzige Farbe neben Rot",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#1B2A6B",
+    "--mute": "#5A6490",
+    "--ac": "#2340C8",
+    "--onac": "#FFFFFF",
+    "--ac2": "#E0393E",
+    "--card": "#F3F6FF",
+    "--line": "#1B2A6B",
+    "--rule": "#C9D6F2",
+    "--radius": "0px",
+    "--bw": "1.5px",
+    "--font": "'PT Sans', 'Arial', sans-serif",
+    "--font-head": "'Patrick Hand', 'Comic Sans MS', cursive",
+    "--font-mono": "'PT Sans', 'Arial', sans-serif",
+    "--p1": "#DCE4F7",
+    "--p2": "#8A9AC9",
+    "--p3": "#FFFFFF",
+    "--c1": "#2340C8",
+    "--c2": "#E0393E",
+    "--c3": "#1B2A6B",
+    "--c4": "#8A9AC9",
+    "--c5": "#C9D6F2"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Patrick+Hand&family=PT+Sans:wght@400;700&display=swap\" rel=\"stylesheet\">",
+   "hauptfarbe": "#2340C8 Kuli-Blau (+ #E0393E Heftrand-Rot)",
+   "hintergrund": "#FFFFFF mit Karo-Raster #C9D6F2",
+   "schrift": "PT Sans / Patrick Hand",
+   "marke": ""
+  },
+  {
+   "name": "Comicheft",
+   "inspiration": "Comic-Panels und Sprechblasen: Sprache ist Dialog; ungleich große Bildfelder mit dicker Kontur, Druckfarben Gelb, Cyan, Magenta",
+   "text": "Beispielsätze sind kleine Szenen mit Sprechern – Comic-Panels zeigen das ohne Erklärung. Übernommen: dicke schwarze Kontur, ungleiche Panel-Raster, Sprechblasen, Druckfarben. Bewusst eigen: keine Figuren, keine Lautmalerei, keine Rasterpunkte; Comic Neue als gut lesbare Fließschrift, Bangers nur für Titel. Kräftig-bunt, aber erwachsen.",
+   "form": "Panels mit 3-px-Kontur und 4-px-Ecken, ungleich große Bildfelder, Sprechblasen mit Zipfel für Beispielsätze, Versalien-Titel, harte Farbflächen",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#111111",
+    "--mute": "#555555",
+    "--ac": "#FFE600",
+    "--onac": "#111111",
+    "--ac2": "#E6007E",
+    "--card": "#FFFFFF",
+    "--line": "#111111",
+    "--rule": "#D9D9D9",
+    "--radius": "4px",
+    "--bw": "3px",
+    "--font": "'Comic Neue', 'Arial', sans-serif",
+    "--font-head": "'Bangers', 'Impact', sans-serif",
+    "--font-mono": "'Comic Neue', 'Arial', sans-serif",
+    "--p1": "#7FD3F5",
+    "--p2": "#00A3E0",
+    "--p3": "#FFFFFF",
+    "--c1": "#FFE600",
+    "--c2": "#00A3E0",
+    "--c3": "#E6007E",
+    "--c4": "#111111",
+    "--c5": "#FFFFFF"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap\" rel=\"stylesheet\">",
+   "hauptfarbe": "#FFE600 Druckgelb (+ #00A3E0 Cyan, #E6007E Magenta)",
+   "hintergrund": "#FFFFFF",
+   "schrift": "Comic Neue / Bangers",
+   "marke": ""
+  },
+  {
+   "name": "Ansichtskarte",
+   "inspiration": "Urlaubs-Ansichtskarte von der Adria: kräftiges Meerblau, Sonnengelb, Briefmarken-Zacken, runder Poststempel, geschwungene Schriftzüge",
+   "text": "Für den Anlass „Reise“: die App fühlt sich an wie Post aus dem Urlaub. Übernommen: Zackenrand der Briefmarke, Poststempel mit Datum, Schwung-Schriftzug für Titel. Bewusst eigen: keine Tourismus-Fotos, Szenen als eigene Briefmarken, Meerblau als ganze Fläche statt weißer Karten; kräftig-bunt, aber ohne Verläufe. Abgleich Register: „Postkarte“ bei Verabredet ist Stempelblau auf Hellgrau mit Vollkorn – hier Adria-Vollfläche, Briefmarken als Szenen, Schwung-Titel.",
+   "form": "Vollfläche Meerblau, Briefmarken mit Zackenrand, runde Stempel, 10 px Ecken, Schwung-Titel, weiße Haarlinien",
+   "vars": {
+    "--bg": "#1B6CCB",
+    "--fg": "#FFFFFF",
+    "--mute": "#CFE0F6",
+    "--ac": "#FFD447",
+    "--onac": "#0F2A50",
+    "--ac2": "#FF6E5A",
+    "--card": "#155AAE",
+    "--line": "#FFFFFF",
+    "--rule": "#4C8BD8",
+    "--radius": "10px",
+    "--bw": "1.5px",
+    "--font": "'Sarabun', 'Arial', sans-serif",
+    "--font-head": "'Yellowtail', 'Georgia', cursive",
+    "--font-mono": "'Sarabun', 'Arial', sans-serif",
+    "--p1": "#7FB2EA",
+    "--p2": "#0F4A92",
+    "--p3": "#FFF6D6",
+    "--c1": "#FFD447",
+    "--c2": "#FF6E5A",
+    "--c3": "#FFFFFF",
+    "--c4": "#7FB2EA",
+    "--c5": "#0F4A92"
+   },
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Yellowtail&display=swap\" rel=\"stylesheet\">",
+   "hauptfarbe": "#1B6CCB Adria-Blau (+ #FFD447 Sonnengelb)",
+   "hintergrund": "#1B6CCB",
+   "schrift": "Sarabun / Yellowtail",
+   "marke": ""
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Heute (Start)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Lernpfad",
+     "text": "Nachzeichnung: Kopfzeile mit Kursflagge, Serie, Edelsteinen und Energie; farbiger Einheiten-Kopf; senkrechter Pfad aus runden Stationen im Zickzack, aktuelle Station mit „Start“-Blase, Truhe im Pfad; Menüleiste mit 5 Symbolen ohne Text.",
+     "html": "<div class=\"w11r\"><style>.w11r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w11r *{box-sizing:border-box;margin:0;padding:0}.w11sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w11lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w11h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w11h2{font:700 20px/1.15 var(--font-head)}.w11bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w11k1{fill:var(--p1)}.w11k2{fill:var(--p2)}.w11k3{fill:var(--p3)}.w11k4{fill:var(--ac2)}.w11ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w11ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w11dt{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:2px solid var(--rule);display:flex;justify-content:space-around;padding:10px 10px 0}.w11dt span{width:54px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid transparent;color:var(--mute)}.w11dt span.on{border-color:var(--c4);background:var(--card);color:var(--fg)}.w11dt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.w11dh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;border-bottom:2px solid var(--rule);font:800 16px var(--font-head)}.w11dh span{display:flex;align-items:center;gap:6px}.w11dh svg{width:24px;height:24px}.w11fl{width:34px;height:24px;border-radius:6px;border:2px solid var(--rule);display:flex;overflow:hidden}.w11fl i{flex:1}.w11d3{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ac);color:var(--onac);font:800 16px var(--font-head);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--line)}.w11u{margin:14px 16px;background:var(--c1);color:var(--onac);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 0 var(--line)}.w11u small{font:800 13px var(--font-head);text-transform:uppercase;opacity:.8}.w11u b{display:block;font:800 19px var(--font-head)}.w11u i{width:44px;height:44px;border:2px solid var(--onac);border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}.w11st{position:absolute;width:70px;height:62px;border-radius:50%;background:var(--rule);box-shadow:0 6px 0 var(--mute);display:flex;align-items:center;justify-content:center;color:var(--bg)}.w11st.ok{background:var(--c1);box-shadow:0 6px 0 var(--line)}.w11st.now{width:80px;height:72px;outline:8px solid var(--rule);outline-offset:4px}.w11go{position:absolute;left:142px;top:282px;background:var(--bg);border:2px solid var(--rule);border-radius:12px;padding:8px 14px;font:800 15px var(--font-head);color:var(--c1);text-transform:uppercase}</style><div class=\"w11sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w11dh\"><span class=\"w11fl\"><i style=\"background:var(--c2)\"></i><i style=\"background:var(--c5)\"></i><i style=\"background:var(--c3)\"></i></span><span style=\"color:var(--ac2)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-3 2-5 3-8 1 2 2 3 4 2z\"/></svg>12</span><span style=\"color:var(--c4)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6 4h12l4 6-10 11L2 10z\"/></svg>450</span><span style=\"color:var(--ac)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg>25</span></div><div class=\"w11u\"><div><small>Abschnitt 1, Einheit 3</small><b>Im Café bestellen</b></div><i>≡</i></div><span class=\"w11st ok\" style=\"left:160px;top:220px\">✓</span><span class=\"w11go\">Start</span><span class=\"w11st ok now\" style=\"left:150px;top:340px\">★</span><span class=\"w11st\" style=\"left:94px;top:446px\">★</span><span class=\"w11st\" style=\"left:70px;top:540px;border-radius:14px\">▣</span><span class=\"w11st\" style=\"left:110px;top:636px\">★</span><span class=\"w11st\" style=\"left:200px;top:700px\">★</span><nav class=\"w11dt\"><span class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11 12 4l9 7v9H3z\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3zM3 9l2-5h14l2 5M10 12h4\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 15-5 16 0\"/></svg></span></nav></div>",
+     "marke": "marktfuehrer",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 2,
+       "D": 5,
+       "E": 1,
+       "F": 4,
+       "summe": 64.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 64.0,
+      "sperre": "Nachzeichnung, wird nie gebaut"
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-1.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Runde oben, Merktreppe, Foto-Szenen",
+     "text": "Oben die Tagesrunde in einem Tipp (14 Karten, ca. 4 Min.), darunter die Merktreppe: fünf Stufen 1–3–7–14–30 Tage steigen nach rechts an, auf jeder Stufe ein Band mit der Wortzahl – oben angekommen sitzt das Wort, dann die eigenen Foto-Szenen mit Wort-Etiketten und der Reise-Streifen bis Bologna. Serie als 7 Striche mit freiem Tag.",
+     "html": "<div class=\"w12r\"><style>.w12r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w12r *{box-sizing:border-box;margin:0;padding:0}.w12sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w12lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w12h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w12h2{font:700 20px/1.15 var(--font-head)}.w12bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w12k1{fill:var(--p1)}.w12k2{fill:var(--p2)}.w12k3{fill:var(--p3)}.w12k4{fill:var(--ac2)}.w12ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w12ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w12tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w12tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w12tb b.on{color:var(--fg)}.w12tb b.on svg{stroke-width:2.4}.w12tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w12tb .cam{flex:0 0 78px;color:var(--fg)}.w12tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w12tb .cam svg{margin:0;stroke:var(--onac)}.w12tr{display:flex;align-items:flex-end;border-bottom:var(--bw) solid var(--line)}.w12tr div{flex:1;border:var(--bw) solid var(--line);border-bottom:0;margin-left:calc(var(--bw)*-1);background:var(--card);display:flex;flex-direction:column;align-items:center}.w12tr b{display:block;align-self:stretch;margin:-1px -1px 0;padding:3px 0;text-align:center;font:400 22px/1 var(--font-head);color:var(--onac);background:var(--ac);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}.w12tr div.t b{background:var(--ac2)}.w12tr small{font:700 11px/1.2 var(--font);color:var(--mute);margin-top:5px;text-align:center}.w12trl{display:flex;justify-content:space-between;font:700 11px var(--font);color:var(--mute);margin-top:4px}.w12w{padding:6px 20px 0}.w12hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}.w12sr{text-align:right}.w12sr b{font:800 26px/1 var(--font-mono)}.w12ti{display:flex;gap:3px;margin-top:4px}.w12ti i{width:9px;height:16px;border:var(--bw) solid var(--line);background:var(--fg)}.w12ti i.f{background:var(--c2)}.w12ti i.o{background:none}.w12rd{background:var(--card);border:var(--bw) solid var(--line);border-top:5px solid var(--ac2);padding:12px 14px 14px;margin-bottom:16px}.w12rd p{font:400 14px var(--font);color:var(--mute);margin:6px 0 12px}.w12sz{display:flex;gap:8px;margin:8px 0 14px}.w12sz>div{position:relative;border:var(--bw) solid var(--line);overflow:hidden;height:104px}.w12tg{position:absolute;white-space:nowrap;background:var(--ac);color:var(--onac);font:400 15px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}.w12cp{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:var(--bw) solid var(--line);font:700 12px var(--font);padding:3px 6px}.w12ts{display:flex;border:var(--bw) dashed var(--line);font:700 13px var(--font-mono);align-items:center}.w12ts b{background:var(--fg);color:var(--bg);padding:9px 10px}.w12ts span{padding:0 10px}</style><div class=\"w12sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w12w\"><div class=\"w12hd\"><div><div class=\"w12lb\">Mo 14.12. · Italienisch</div><div class=\"w12h2\" style=\"margin-top:4px\">Wortfang</div></div><div class=\"w12sr\"><b>12</b> <span class=\"w12lb\">Tage</span><div class=\"w12ti\"><i></i><i></i><i></i><i></i><i></i><i class=\"f\"></i><i class=\"o\"></i></div></div></div><div class=\"w12rd\"><div class=\"w12lb\">Tagesrunde</div><div class=\"w12h1\" style=\"margin-top:4px\">14 Karten fällig</div><p>aus „Meine Küche“ und „Bar Centrale“ · ca. 4 Min. · ohne Strafpunkte</p><div class=\"w12bt\">Runde starten</div></div><div class=\"w12lb\" style=\"margin-bottom:6px\">Merktreppe · 131 Wörter</div><div class=\"w12tr\"><div class=\"t\" style=\"height:64px\"><b>14</b><small>Stufe 1<br>morgen</small></div><div class=\"\" style=\"height:83px\"><b>22</b><small>Stufe 2<br>3 Tage</small></div><div class=\"\" style=\"height:102px\"><b>31</b><small>Stufe 3<br>7 Tage</small></div><div class=\"\" style=\"height:121px\"><b>18</b><small>Stufe 4<br>14 Tage</small></div><div class=\"\" style=\"height:140px\"><b>46</b><small>Stufe 5<br>30 Tage</small></div></div><div class=\"w12trl\"><span>↑ fällig heute: 14</span><span>oben = sitzt</span></div><div class=\"w12lb\" style=\"margin-top:14px\">Eigene Szenen</div><div class=\"w12sz\"><div style=\"flex:1.5\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"104\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w12k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w12k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w12ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w12k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w12k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w12ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w12k3\"/><path d=\"M150 150l58-16\" class=\"w12ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w12k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w12k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w12k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w12ks\" style=\"stroke-width:3\"/></svg><span class=\"w12tg\" style=\"left:30px;top:24px\">la tazza</span><span class=\"w12tg\" style=\"left:96px;top:58px\">il cucchiaio</span><span class=\"w12cp\">Meine Küche · 8</span></div><div style=\"flex:1\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"104\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w12k2\"/><rect x=\"0\" y=\"150\" width=\"390\" height=\"90\" class=\"w12k1\"/><rect x=\"40\" y=\"26\" width=\"310\" height=\"44\" class=\"w12k3\"/><text x=\"195\" y=\"57\" text-anchor=\"middle\" class=\"w12k2\" style=\"font:700 24px var(--font-head);letter-spacing:4px\">BAR CENTRALE</text><path d=\"M70 118h34v18q0 12-12 12h-10q-12 0-12-12z\" class=\"w12k3\"/><ellipse cx=\"87\" cy=\"150\" rx=\"28\" ry=\"5\" class=\"w12k3\"/><path d=\"M170 140q40-46 80 0q-40-14-80 0z\" class=\"w12k4\"/><path d=\"M290 70v80M330 70v80\" class=\"w12ks\" style=\"stroke:var(--p3)\"/><rect x=\"280\" y=\"96\" width=\"60\" height=\"18\" class=\"w12k4\"/></svg><span class=\"w12tg\" style=\"left:20px;top:40px\">il cornetto</span><span class=\"w12cp\">Bar Centrale · 6</span></div></div><div class=\"w12ts\"><b>BOLOGNA</b><span>12.04.2027 · noch 119 Tage</span></div></div><nav class=\"w12tb\"><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 92.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 92.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-2.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": true
+    },
+    {
+     "name": "Abfahrtstafel",
+     "text": "Der Tag als Abfahrtstafel: oben die nächste „Abfahrt“ (Tagesrunde jetzt), darunter weitere Zeilen mit Uhrzeit (Wiederholung abends, Reise-Szenen, morgen). Rechts groß die Serie. Ein Tipp auf die gelbe Zeile startet.",
+     "html": "<div class=\"w13r\"><style>.w13r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w13r *{box-sizing:border-box;margin:0;padding:0}.w13sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w13lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w13h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w13h2{font:700 20px/1.15 var(--font-head)}.w13bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w13k1{fill:var(--p1)}.w13k2{fill:var(--p2)}.w13k3{fill:var(--p3)}.w13k4{fill:var(--ac2)}.w13ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w13ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w13tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w13tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w13tb b.on{color:var(--fg)}.w13tb b.on svg{stroke-width:2.4}.w13tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w13tb .cam{flex:0 0 78px;color:var(--fg)}.w13tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w13tb .cam svg{margin:0;stroke:var(--onac)}.w13w{padding:8px 18px}.w13row{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:12px 10px;border-bottom:var(--bw) solid var(--line);background:var(--card)}.w13row b{font:700 20px var(--font-mono)}.w13row span{font:700 17px var(--font-head);text-transform:uppercase;letter-spacing:.03em}.w13row small{display:block;font:400 13px var(--font);color:var(--mute);text-transform:none;letter-spacing:0}.w13row.on{background:var(--ac);color:var(--onac)}.w13row.on small{color:var(--onac)}.w13big{display:flex;justify-content:space-between;align-items:flex-end;margin:8px 0 18px}.w13num{font:800 72px/0.9 var(--font-head)}</style><div class=\"w13sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w13w\"><div class=\"w13big\"><div><div class=\"w13lb\">Heute · Montag</div><div class=\"w13h1\" style=\"margin-top:6px\">Deine<br>Abfahrten</div></div><div style=\"text-align:right\"><div class=\"w13num\">12</div><div class=\"w13lb\">Tage Serie · 1 freier Tag</div></div></div><div style=\"border:var(--bw) solid var(--line)\"><div class=\"w13row on\"><b>JETZT</b><span>Tagesrunde<small>14 Karten · 4 Min.</small></span><b>▶</b></div><div class=\"w13row\"><b>19:30</b><span>Küche wiederholen<small>Meine Küche · 3 Wörter</small></span><b>›</b></div><div class=\"w13row\"><b>BO</b><span>Reise Bologna<small>12.04.2027 · noch 119 Tage</small></span><b>›</b></div><div class=\"w13row\"><b>DI</b><span>Morgen<small>9 Karten aus Stufe 3</small></span><b>›</b></div></div><div class=\"w13lb\" style=\"margin:18px 0 8px\">Zuletzt gefangen</div><div style=\"display:flex;gap:8px\"><div style=\"flex:1;border:var(--bw) solid var(--line);height:120px;overflow:hidden\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w13k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w13k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w13ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w13k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w13k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w13ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w13k3\"/><path d=\"M150 150l58-16\" class=\"w13ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w13k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w13k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w13k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w13ks\" style=\"stroke-width:3\"/></svg></div><div style=\"flex:1;border:var(--bw) solid var(--line);height:120px;overflow:hidden\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w13k2\"/><rect x=\"0\" y=\"150\" width=\"390\" height=\"90\" class=\"w13k1\"/><rect x=\"40\" y=\"26\" width=\"310\" height=\"44\" class=\"w13k3\"/><text x=\"195\" y=\"57\" text-anchor=\"middle\" class=\"w13k2\" style=\"font:700 24px var(--font-head);letter-spacing:4px\">BAR CENTRALE</text><path d=\"M70 118h34v18q0 12-12 12h-10q-12 0-12-12z\" class=\"w13k3\"/><ellipse cx=\"87\" cy=\"150\" rx=\"28\" ry=\"5\" class=\"w13k3\"/><path d=\"M170 140q40-46 80 0q-40-14-80 0z\" class=\"w13k4\"/><path d=\"M290 70v80M330 70v80\" class=\"w13ks\" style=\"stroke:var(--p3)\"/><rect x=\"280\" y=\"96\" width=\"60\" height=\"18\" class=\"w13k4\"/></svg></div></div></div><nav class=\"w13tb\"><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 83.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 83.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-3.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Foto zuerst",
+     "text": "Die jüngste eigene Szene füllt die obere Hälfte, die Wörter hängen als Etiketten an den Dingen. Darunter die Tagesrunde als breiter Knopf und eine Zeile mit Serie und Reise.",
+     "html": "<div class=\"w14r\"><style>.w14r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w14r *{box-sizing:border-box;margin:0;padding:0}.w14sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w14lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w14h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w14h2{font:700 20px/1.15 var(--font-head)}.w14bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w14k1{fill:var(--p1)}.w14k2{fill:var(--p2)}.w14k3{fill:var(--p3)}.w14k4{fill:var(--ac2)}.w14ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w14ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w14tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w14tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w14tb b.on{color:var(--fg)}.w14tb b.on svg{stroke-width:2.4}.w14tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w14tb .cam{flex:0 0 78px;color:var(--fg)}.w14tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w14tb .cam svg{margin:0;stroke:var(--onac)}.w14ph{position:relative;height:380px;border-bottom:var(--bw) solid var(--line);overflow:hidden}.w14tg{position:absolute;background:var(--card);color:var(--fg);border:var(--bw) solid var(--line);font:700 14px var(--font-mono);padding:3px 7px}.w14tg:before{content:'';position:absolute;left:-7px;top:9px;width:6px;height:6px;background:var(--line)}.w14cap{position:absolute;left:16px;bottom:14px;background:var(--fg);color:var(--bg);padding:6px 10px;font:700 15px var(--font-head)}.w14w{padding:18px 20px}.w14ln{display:flex;justify-content:space-between;border-top:var(--bw) solid var(--line);padding:12px 0;font:600 15px var(--font)}</style><div class=\"w14sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w14ph\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"380\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w14k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w14k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w14ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w14k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w14k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w14ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w14k3\"/><path d=\"M150 150l58-16\" class=\"w14ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w14k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w14k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w14k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w14ks\" style=\"stroke-width:3\"/></svg><span class=\"w14tg\" style=\"left:60px;top:150px\">la tazza</span><span class=\"w14tg\" style=\"left:200px;top:180px\">il cucchiaio</span><span class=\"w14tg\" style=\"left:270px;top:120px\">il barattolo</span><span class=\"w14tg\" style=\"left:250px;top:26px\">la finestra</span><span class=\"w14cap\">Meine Küche · 3 heute fällig</span></div><div class=\"w14w\"><div class=\"w14lb\">Tagesrunde · 14 Karten · 4 Min.</div><div class=\"w14bt\" style=\"margin:10px 0 16px\">Runde starten</div><div class=\"w14ln\"><span>Serie</span><b>12 Tage · 1 freier Tag übrig</b></div><div class=\"w14ln\"><span>Reise Bologna</span><b>12.04.2027 · 119 Tage</b></div></div><nav class=\"w14tb\"><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 76.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 76.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-4.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Wochenzettel",
+     "text": "Die Woche als sieben Spalten, jede mit dem Kartenstapel des Tages; heute hervorgehoben, Sonntag als freier Tag. Darunter Szenen als Textliste und unten breit „Runde starten“.",
+     "html": "<div class=\"w15r\"><style>.w15r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w15r *{box-sizing:border-box;margin:0;padding:0}.w15sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w15lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w15h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w15h2{font:700 20px/1.15 var(--font-head)}.w15bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w15k1{fill:var(--p1)}.w15k2{fill:var(--p2)}.w15k3{fill:var(--p3)}.w15k4{fill:var(--ac2)}.w15ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w15ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w15tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w15tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w15tb b.on{color:var(--fg)}.w15tb b.on svg{stroke-width:2.4}.w15tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w15tb .cam{flex:0 0 78px;color:var(--fg)}.w15tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w15tb .cam svg{margin:0;stroke:var(--onac)}.w15w{padding:8px 20px}.w15wk{display:flex;gap:5px;align-items:flex-end;height:200px;border-bottom:var(--bw) solid var(--line);margin:14px 0 6px}.w15wk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}.w15wk s{display:block;border:var(--bw) solid var(--line);background:repeating-linear-gradient(var(--c4) 0 6px,var(--line) 6px 7px)}.w15wk .t s{background:repeating-linear-gradient(var(--ac) 0 6px,var(--line) 6px 7px)}.w15wk em{font:700 13px var(--font-mono);font-style:normal;text-align:center}.w15dy{display:flex;gap:5px}.w15dy b{flex:1;text-align:center;font:700 12px var(--font-mono)}.w15li{border-top:var(--bw) solid var(--line);padding:10px 0;display:flex;justify-content:space-between;font:600 15px var(--font)}</style><div class=\"w15sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w15w\"><div class=\"w15lb\">KW 51 · Italienisch</div><div class=\"w15h1\" style=\"margin-top:6px\">Diese Woche<br>62 Karten</div><div class=\"w15wk\"><div><em>12</em><s style=\"height:60px\"></s></div><div class=\"t\"><em>14</em><s style=\"height:70px\"></s></div><div><em>9</em><s style=\"height:45px\"></s></div><div><em>11</em><s style=\"height:55px\"></s></div><div><em>8</em><s style=\"height:40px\"></s></div><div><em>8</em><s style=\"height:40px\"></s></div><div><em>frei</em><s style=\"height:0;border:0\"></s></div></div><div class=\"w15dy\"><b>So</b><b>MO</b><b>Di</b><b>Mi</b><b>Do</b><b>Fr</b><b>Sa</b></div><div class=\"w15lb\" style=\"margin:18px 0 4px\">Szenen mit fälligen Wörtern</div><div class=\"w15li\"><span>Meine Küche</span><b>3</b></div><div class=\"w15li\"><span>Bar Centrale, Bologna</span><b>6</b></div><div class=\"w15li\"><span>Startpaket: Bahnhof</span><b>5</b></div><div class=\"w15bt\" style=\"margin-top:14px\">Runde starten · 14 Karten</div></div><nav class=\"w15tb\"><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 78.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 78.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-5.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    }
+   ],
+   "abstand": {
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    },
+    "aufbau_anders": "6/6",
+    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+   }
+  },
+  {
+   "titel": "Tagesrunde (eine Aufgabe)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Satz übersetzen",
+     "text": "Nachzeichnung: Schließen-X, durchgehender Fortschrittsbalken und Energie oben; Auftrag „Übersetze diesen Satz“; Sprechblase mit dem Satz (Figur weggelassen); Antwortlinien; Wortkacheln mit Unterkante; großer Knopf „Überprüfen“ unten.",
+     "html": "<div class=\"w21r\"><style>.w21r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w21r *{box-sizing:border-box;margin:0;padding:0}.w21sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w21lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w21h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w21h2{font:700 20px/1.15 var(--font-head)}.w21bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w21k1{fill:var(--p1)}.w21k2{fill:var(--p2)}.w21k3{fill:var(--p3)}.w21k4{fill:var(--ac2)}.w21ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w21ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w21dt{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:2px solid var(--rule);display:flex;justify-content:space-around;padding:10px 10px 0}.w21dt span{width:54px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid transparent;color:var(--mute)}.w21dt span.on{border-color:var(--c4);background:var(--card);color:var(--fg)}.w21dt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.w21dh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;border-bottom:2px solid var(--rule);font:800 16px var(--font-head)}.w21dh span{display:flex;align-items:center;gap:6px}.w21dh svg{width:24px;height:24px}.w21fl{width:34px;height:24px;border-radius:6px;border:2px solid var(--rule);display:flex;overflow:hidden}.w21fl i{flex:1}.w21d3{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ac);color:var(--onac);font:800 16px var(--font-head);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--line)}.w21pb{flex:1;height:16px;border-radius:8px;background:var(--rule);overflow:hidden}.w21pb i{display:block;height:100%;width:42%;background:var(--c1);border-radius:8px}.w21q{font:800 24px var(--font-head);padding:18px 20px}.w21bu{margin:0 20px 0 96px;border:2px solid var(--rule);border-radius:14px;padding:14px;font:600 17px var(--font);position:relative}.w21fig{position:absolute;left:20px;top:150px;width:64px;height:84px;border:2px dashed var(--rule);border-radius:12px}.w21al{margin:40px 20px 0;border-bottom:2px solid var(--rule);height:54px}.w21ti{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:40px 22px}.w21ti span{border:2px solid var(--rule);border-radius:12px;padding:10px 14px;font:600 17px var(--font);box-shadow:0 3px 0 var(--rule)}</style><div class=\"w21sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div style=\"display:flex;align-items:center;gap:12px;padding:6px 18px 10px\"><svg class=\"w21ic\" viewBox=\"0 0 24 24\"><path d=\"M5 5l14 14M19 5L5 19\"/></svg><div class=\"w21pb\"><i></i></div><span style=\"color:var(--ac);font:800 16px var(--font-head)\">⚡24</span></div><div class=\"w21q\">Übersetze diesen Satz</div><div class=\"w21fig\"></div><div class=\"w21bu\">Il cucchiaio è nel cassetto.</div><div class=\"w21al\"></div><div class=\"w21al\" style=\"margin-top:0\"></div><div class=\"w21ti\"><span>Schublade</span><span>der</span><span>Tasse</span><span>Löffel</span><span>ist</span><span>in</span><span>auf</span><span>der</span><span>Tisch</span></div><div class=\"w21d3\" style=\"position:absolute;left:20px;right:20px;bottom:40px;background:var(--rule);color:var(--mute);box-shadow:none\">Überprüfen</div></div>",
+     "marke": "marktfuehrer",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 2,
+       "D": 5,
+       "E": 1,
+       "F": 4,
+       "summe": 64.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 64.0,
+      "sperre": "Nachzeichnung, wird nie gebaut"
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-1.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Karte aus der eigenen Küche",
+     "text": "Der Ausschnitt aus dem eigenen Foto und einer Markierung am Gegenstand; drei Antwort-Streifen mit Artikel in eigener Spalte; Anhören-Knopf; Zähler „5/14“ und eine Bandleiste mit 14 Feldern. Fehler verschieben die Karte nur auf morgen.",
+     "html": "<div class=\"w22r\"><style>.w22r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w22r *{box-sizing:border-box;margin:0;padding:0}.w22sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w22lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w22h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w22h2{font:700 20px/1.15 var(--font-head)}.w22bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w22k1{fill:var(--p1)}.w22k2{fill:var(--p2)}.w22k3{fill:var(--p3)}.w22k4{fill:var(--ac2)}.w22ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w22ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w22w{padding:0 20px}.w22cn{font:700 16px var(--font-mono)}.w22stk{display:flex;gap:2px;flex:1}.w22stk i{flex:1;height:10px;border:var(--bw) solid var(--line);background:var(--c1)}.w22stk i.d{background:var(--fg)}.w22kc{background:var(--card);border:var(--bw) solid var(--line);border-top:5px solid var(--ac2);margin-top:6px}.w22im{position:relative;height:190px;border-bottom:var(--bw) solid var(--line);overflow:hidden}.w22pin{position:absolute;left:70px;top:70px;width:66px;height:66px;border:3px solid var(--ac2)}.w22kq{padding:12px 14px 14px}.w22an{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;border:var(--bw) solid var(--line);background:var(--card);margin-top:8px;height:56px}.w22an i{font:700 15px var(--font-mono);font-style:normal;text-align:center;border-right:var(--bw) solid var(--line);height:100%;display:flex;align-items:center;justify-content:center}.w22an b{font:800 21px var(--font-mono);padding-left:12px}.w22an.on{background:var(--ac);box-shadow:inset 0 0 0 2px var(--line)}.w22ft{position:absolute;left:20px;right:20px;bottom:34px}</style><div class=\"w22sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div style=\"display:flex;align-items:center;gap:12px;padding:6px 18px 10px\"><svg class=\"w22ic\" viewBox=\"0 0 24 24\"><path d=\"M5 5l14 14M19 5L5 19\"/></svg><span class=\"w22cn\">5/14</span><div class=\"w22stk\"><i class=\"d\"></i><i class=\"d\"></i><i class=\"d\"></i><i class=\"d\"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class=\"w22w\"><div class=\"w22kc\"><div class=\"w22im\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"190\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w22k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w22k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w22ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w22k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w22k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w22ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w22k3\"/><path d=\"M150 150l58-16\" class=\"w22ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w22k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w22k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w22k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w22ks\" style=\"stroke-width:3\"/></svg><span class=\"w22pin\"></span></div><div class=\"w22kq\"><div class=\"w22lb\">Bild → Wort · Meine Küche</div><div class=\"w22h2\" style=\"margin-top:4px\">Wie heißt das auf Italienisch?</div></div></div><div class=\"w22an on\"><i>la</i><b>tazza</b><svg class=\"w22ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></div><div class=\"w22an\"><i>il</i><b>bicchiere</b><svg class=\"w22ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></div><div class=\"w22an\"><i>la</i><b>ciotola</b><svg class=\"w22ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></div><div class=\"w22ft\"><div class=\"w22bt\">Prüfen</div><p style=\"font:400 13px var(--font);color:var(--mute);margin-top:10px;text-align:center\">Daneben? Kein Abzug – die Karte kommt morgen wieder.</p></div></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 92.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 92.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-2.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": true
+    },
+    {
+     "name": "Satz aus Prägeband legen",
+     "text": "Satz legen mit Wort-Streifen wie geprägte Etiketten: oben der deutsche Satz, darunter die Leiste, in die die Streifen gezogen werden; unten die übrigen Streifen und der Prüfen-Knopf. Zähler als Zahl.",
+     "html": "<div class=\"w23r\"><style>.w23r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w23r *{box-sizing:border-box;margin:0;padding:0}.w23sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w23lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w23h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w23h2{font:700 20px/1.15 var(--font-head)}.w23bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w23k1{fill:var(--p1)}.w23k2{fill:var(--p2)}.w23k3{fill:var(--p3)}.w23k4{fill:var(--ac2)}.w23ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w23ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w23w{padding:10px 20px}.w23de{font:600 22px/1.3 var(--font);margin:6px 0 20px}.w23rl{min-height:70px;border-bottom:3px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.w23tp{display:inline-block;background:var(--card);color:var(--fg);border:var(--bw) solid var(--line);font:700 22px var(--font-mono);padding:8px 16px;letter-spacing:.06em;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}.w23tp.f{background:var(--ac);color:var(--onac)}.w23pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}</style><div class=\"w23sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div style=\"display:flex;align-items:center;gap:12px;padding:6px 18px 10px\"><svg class=\"w23ic\" viewBox=\"0 0 24 24\"><path d=\"M5 5l14 14M19 5L5 19\"/></svg><span class=\"w23lb\" style=\"flex:1\">Satz legen</span><b style=\"font:700 16px var(--font-mono)\">5 / 14</b></div><div class=\"w23w\"><div class=\"w23lb\">Auf Italienisch</div><div class=\"w23de\">Ich nehme die Tasse aus dem Schrank.</div><div class=\"w23rl\"><span class=\"w23tp f\">PRENDO</span><span class=\"w23tp f\">LA</span><span class=\"w23tp f\">TAZZA</span></div><div class=\"w23rl\"></div><div class=\"w23pool\"><span class=\"w23tp\">DALL’</span><span class=\"w23tp\">ARMADIO</span><span class=\"w23tp\">IL</span><span class=\"w23tp\">BICCHIERE</span><span class=\"w23tp\">SUL</span></div><div class=\"w23bt\" style=\"position:absolute;left:20px;right:20px;bottom:40px\">Prüfen</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 5,
+       "E": 3,
+       "F": 4,
+       "summe": 78.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 78.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-3.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Karte umdrehen",
+     "text": "Klassische Lernkarte: vorn das Wort, umgedreht Übersetzung und Beispielsatz. Zwei breite Knöpfe nebeneinander sagen, wann die Karte wiederkommt (morgen oder in 7 Tagen) – der Plan wird sichtbar.",
+     "html": "<div class=\"w24r\"><style>.w24r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w24r *{box-sizing:border-box;margin:0;padding:0}.w24sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w24lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w24h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w24h2{font:700 20px/1.15 var(--font-head)}.w24bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w24k1{fill:var(--p1)}.w24k2{fill:var(--p2)}.w24k3{fill:var(--p3)}.w24k4{fill:var(--ac2)}.w24ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w24ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w24w{padding:10px 20px}.w24cd{border:var(--bw) solid var(--line);background:var(--card);height:430px;display:flex;flex-direction:column}.w24fr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:var(--bw) dashed var(--line)}.w24wd{font:800 46px var(--font-mono)}.w24bk{flex:1;padding:18px}.w24two{position:absolute;left:20px;right:20px;bottom:40px;display:flex;gap:10px}.w24two div{flex:1;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:10px;text-align:center;font:800 17px var(--font-head)}.w24two small{display:block;font:400 13px var(--font)}</style><div class=\"w24sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div style=\"display:flex;align-items:center;gap:12px;padding:6px 18px 10px\"><svg class=\"w24ic\" viewBox=\"0 0 24 24\"><path d=\"M5 5l14 14M19 5L5 19\"/></svg><span class=\"w24lb\" style=\"flex:1\">Karte 5 von 14 · Stufe 3</span></div><div class=\"w24w\"><div class=\"w24cd\"><div class=\"w24fr\"><span class=\"w24lb\">Italienisch</span><span class=\"w24wd\">la tazza</span><svg class=\"w24ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></div><div class=\"w24bk\"><div class=\"w24lb\">Deutsch</div><div class=\"w24h2\">die Tasse · Mz. le tazze</div><p style=\"font:italic 400 17px var(--font);margin-top:12px\">„Bevo il caffè nella tazza blu.“</p><p style=\"font:400 14px var(--font);color:var(--mute);margin-top:4px\">Ich trinke den Kaffee aus der blauen Tasse.</p></div></div></div><div class=\"w24two\"><div>Nochmal<small>kommt morgen</small></div><div style=\"background:var(--ac);color:var(--onac)\">Gewusst<small>in 7 Tagen</small></div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 5,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 5,
+       "summe": 89.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 89.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-4.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Hören und Lücke",
+     "text": "Hören-Aufgabe: großer Abspielknopf oben, darunter ein Satz aus der eigenen Bar-Szene mit Lücke; vier Wörter als schmale Liste, keine Kacheln. Fortschritt als Zahl in der Ecke.",
+     "html": "<div class=\"w25r\"><style>.w25r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w25r *{box-sizing:border-box;margin:0;padding:0}.w25sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w25lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w25h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w25h2{font:700 20px/1.15 var(--font-head)}.w25bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w25k1{fill:var(--p1)}.w25k2{fill:var(--p2)}.w25k3{fill:var(--p3)}.w25k4{fill:var(--ac2)}.w25ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w25ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w25w{padding:10px 20px}.w25pl{display:flex;align-items:center;gap:14px;border:var(--bw) solid var(--line);background:var(--ac);color:var(--onac);padding:16px;margin:10px 0 26px}.w25pl svg{width:40px;height:40px}.w25se{font:600 26px/1.35 var(--font)}.w25gap{display:inline-block;width:110px;border-bottom:3px solid var(--line)}.w25op{border-top:var(--bw) solid var(--line);padding:14px 4px;font:700 20px var(--font-mono);display:flex;justify-content:space-between}</style><div class=\"w25sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div style=\"display:flex;align-items:center;gap:12px;padding:6px 18px 10px\"><svg class=\"w25ic\" viewBox=\"0 0 24 24\"><path d=\"M5 5l14 14M19 5L5 19\"/></svg><span class=\"w25lb\" style=\"flex:1\">Hören · Bar Centrale</span><b style=\"font:700 16px var(--font-mono)\">5/14</b></div><div class=\"w25w\"><div class=\"w25pl\"><svg class=\"w25ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg><div><b style=\"font:800 18px var(--font-head)\">Anhören</b><div style=\"font:400 13px var(--font)\">langsam · normal</div></div></div><div class=\"w25se\">Un <span class=\"w25gap\"></span> e un cappuccino, per favore.</div><div style=\"margin-top:30px\"><div class=\"w25op\"><span>cornetto</span><span>A</span></div><div class=\"w25op\"><span>cucchiaio</span><span>B</span></div><div class=\"w25op\"><span>bicchiere</span><span>C</span></div><div class=\"w25op\" style=\"border-bottom:var(--bw) solid var(--line)\"><span>tazza</span><span>D</span></div></div><div class=\"w25bt\" style=\"position:absolute;left:20px;right:20px;bottom:40px\">Prüfen</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 80.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 80.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-5.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    }
+   ],
+   "abstand": {
+    "aufbau": {
+     "a": "anders",
+     "b": "gleich",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "aufbau_anders": "3/6",
+    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+   }
+  },
+  {
+   "titel": "Fangen (Ergebnis nach dem Foto)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Neue-Wörter-Liste",
+     "text": "Der Marktführer hat keine Foto-Erkennung; nachgezeichnet ist, wie er neue Wörter zeigt: großer zentrierter Titel, runde Wortkarten untereinander mit rundem Lautsprecher-Knopf, großer Weiter-Knopf unten, kein Menü.",
+     "html": "<div class=\"w31r\"><style>.w31r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w31r *{box-sizing:border-box;margin:0;padding:0}.w31sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w31lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w31h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w31h2{font:700 20px/1.15 var(--font-head)}.w31bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w31k1{fill:var(--p1)}.w31k2{fill:var(--p2)}.w31k3{fill:var(--p3)}.w31k4{fill:var(--ac2)}.w31ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w31ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w31dt{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:2px solid var(--rule);display:flex;justify-content:space-around;padding:10px 10px 0}.w31dt span{width:54px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid transparent;color:var(--mute)}.w31dt span.on{border-color:var(--c4);background:var(--card);color:var(--fg)}.w31dt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.w31dh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;border-bottom:2px solid var(--rule);font:800 16px var(--font-head)}.w31dh span{display:flex;align-items:center;gap:6px}.w31dh svg{width:24px;height:24px}.w31fl{width:34px;height:24px;border-radius:6px;border:2px solid var(--rule);display:flex;overflow:hidden}.w31fl i{flex:1}.w31d3{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ac);color:var(--onac);font:800 16px var(--font-head);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--line)}.w31t{font:800 28px var(--font-head);text-align:center;padding:30px 20px 6px}.w31s{text-align:center;color:var(--mute);font:600 15px var(--font);margin-bottom:22px}.w31c{display:flex;align-items:center;gap:14px;margin:0 20px 12px;border:2px solid var(--rule);border-radius:16px;padding:14px;box-shadow:0 3px 0 var(--rule)}.w31c i{width:44px;height:44px;border-radius:50%;background:var(--c4);display:flex;align-items:center;justify-content:center;color:var(--fg)}.w31c b{font:800 19px var(--font-head);display:block}</style><div class=\"w31sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w31t\">Neue Wörter!</div><div class=\"w31s\">Lerne diese 5 Wörter</div><div class=\"w31c\"><i><svg class=\"w31ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>la tazza</b>die Tasse</div></div><div class=\"w31c\"><i><svg class=\"w31ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>il cucchiaio</b>der Löffel</div></div><div class=\"w31c\"><i><svg class=\"w31ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>il piattino</b>die Untertasse</div></div><div class=\"w31c\"><i><svg class=\"w31ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>il barattolo</b>das Glas, die Dose</div></div><div class=\"w31c\"><i><svg class=\"w31ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>la finestra</b>das Fenster</div></div><div class=\"w31d3\" style=\"position:absolute;left:20px;right:20px;bottom:40px\">Weiter</div></div>",
+     "marke": "marktfuehrer",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 2,
+       "D": 5,
+       "E": 1,
+       "F": 4,
+       "summe": 59.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 59.0,
+      "sperre": "Nachzeichnung, wird nie gebaut"
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-1.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Nummern am Foto + Wortliste",
+     "text": "Oben das eigene Foto mit nummerierten Markierungen an den Dingen; darunter je Wort eine Zeile: Artikel und Wort groß, Übersetzung, Beispielsatz, Sicherheit als Wort; unsichere Wörter mit Stempel „bitte prüfen“ und Stift. Unten Szenen-Name und breiter Knopf „Als Szene sichern“ – Foto bis Szene in 3 Tipps.",
+     "html": "<div class=\"w32r\"><style>.w32r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w32r *{box-sizing:border-box;margin:0;padding:0}.w32sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w32lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w32h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w32h2{font:700 20px/1.15 var(--font-head)}.w32bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w32k1{fill:var(--p1)}.w32k2{fill:var(--p2)}.w32k3{fill:var(--p3)}.w32k4{fill:var(--ac2)}.w32ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w32ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w32pf{display:inline-block;border:2px solid var(--ac2);color:var(--ac2);font:700 11px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;padding:1px 5px;transform:rotate(-3deg)}.w32im{position:relative;height:214px;border-bottom:var(--bw) solid var(--line);overflow:hidden}.w32n{position:absolute;width:26px;height:26px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);font:700 14px/23px var(--font-mono);text-align:center}.w32hd{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 4px}.w32ls{margin:0 12px;background:var(--card);border:var(--bw) solid var(--line);border-top:5px solid var(--ac2)}.w32ro{display:grid;grid-template-columns:28px 1fr auto;gap:2px 8px;padding:7px 10px;border-bottom:1px solid var(--rule)}.w32ro>i{font:700 14px var(--font-mono);font-style:normal;color:var(--mute)}.w32ro b{font:800 18px var(--font-mono)}.w32ro b small{font:400 14px var(--font);color:var(--mute)}.w32ro p{grid-column:2/4;font:italic 400 13px var(--font);color:var(--mute)}.w32ro em{font:700 11px var(--font-mono);font-style:normal;text-transform:uppercase;align-self:center}.w32ft{margin:14px 12px 0}.w32nm{display:flex;justify-content:space-between;align-items:center;border:var(--bw) solid var(--line);background:var(--card);padding:8px 10px;margin-bottom:8px;font:700 15px var(--font)}</style><div class=\"w32sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w32im\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"214\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w32k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w32k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w32ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w32k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w32k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w32ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w32k3\"/><path d=\"M150 150l58-16\" class=\"w32ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w32k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w32k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w32k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w32ks\" style=\"stroke-width:3\"/></svg><span class=\"w32n\" style=\"left:70px;top:96px\">1</span><span class=\"w32n\" style=\"left:190px;top:104px\">2</span><span class=\"w32n\" style=\"left:80px;top:150px\">3</span><span class=\"w32n\" style=\"left:290px;top:120px\">4</span><span class=\"w32n\" style=\"left:40px;top:54px\">5</span></div><div class=\"w32hd\"><span class=\"w32h2\">5 Wörter gefangen</span><span class=\"w32lb\">Italienisch</span></div><div class=\"w32ls\"><div class=\"w32ro\"><i>1</i><b>la tazza <small>die Tasse</small></b><em>sicher</em><p>Bevo il caffè nella tazza blu.</p></div><div class=\"w32ro\"><i>2</i><b>il cucchiaio <small>der Löffel</small></b><em>sicher</em><p>Il cucchiaio è nel cassetto.</p></div><div class=\"w32ro\"><i>3</i><b>il piattino <small>die Untertasse</small></b><em>ziemlich</em><p>Metti la tazza sul piattino.</p></div><div class=\"w32ro\"><i>4</i><b>il barattolo <small>das Glas</small></b><span class=\"w32pf\">bitte prüfen</span><p>Vorschlag – auch „la scatola“ möglich.</p></div><div class=\"w32ro\" style=\"border:0\"><i>5</i><b>lo scaffale <small>das Regal</small></b><span class=\"w32pf\">bitte prüfen</span><p>Tippen, um zu ändern oder zu löschen.</p></div></div><div class=\"w32ft\"><div class=\"w32nm\"><span><span class=\"w32lb\">Szene </span>Meine Küche</span><svg class=\"w32ic\" viewBox=\"0 0 24 24\"><path d=\"M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3\"/></svg></div><div class=\"w32bt\">Als Szene sichern · 5 Wörter</div></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 92.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 92.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-2.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": true
+    },
+    {
+     "name": "Etiketten am Bild",
+     "text": "Das Foto bleibt groß; jedes erkannte Ding bekommt ein Etikett mit Artikel und Wort direkt am Gegenstand, unsichere Etiketten gestrichelt. Unten eine schmale Leiste mit Name und Sichern-Knopf; Antippen eines Etiketts öffnet Beispielsatz.",
+     "html": "<div class=\"w33r\"><style>.w33r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w33r *{box-sizing:border-box;margin:0;padding:0}.w33sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w33lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w33h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w33h2{font:700 20px/1.15 var(--font-head)}.w33bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w33k1{fill:var(--p1)}.w33k2{fill:var(--p2)}.w33k3{fill:var(--p3)}.w33k4{fill:var(--ac2)}.w33ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w33ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w33im{position:relative;height:560px;overflow:hidden;border-bottom:var(--bw) solid var(--line)}.w33tg{position:absolute;white-space:nowrap;background:var(--card);border:var(--bw) solid var(--line);padding:4px 8px;font:700 15px var(--font-mono)}.w33tg small{display:block;font:400 11px var(--font);color:var(--mute)}.w33tg.u{border-style:dashed}.w33bar{padding:14px 18px}.w33inf{position:absolute;left:12px;top:12px;background:var(--fg);color:var(--bg);font:700 13px var(--font-mono);padding:4px 8px}</style><div class=\"w33sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w33im\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"560\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w33k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w33k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w33ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w33k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w33k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w33ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w33k3\"/><path d=\"M150 150l58-16\" class=\"w33ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w33k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w33k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w33k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w33ks\" style=\"stroke-width:3\"/></svg><span class=\"w33inf\">5 WÖRTER · 2 UNSICHER</span><span class=\"w33tg\" style=\"left:30px;top:250px\">la tazza<small>die Tasse · sicher</small></span><span class=\"w33tg\" style=\"left:180px;top:330px\">il cucchiaio<small>der Löffel · sicher</small></span><span class=\"w33tg\" style=\"left:40px;top:390px\">il piattino<small>Untertasse · ziemlich</small></span><span class=\"w33tg u\" style=\"left:230px;top:180px\">il barattolo?<small>bitte prüfen</small></span><span class=\"w33tg u\" style=\"left:200px;top:60px\">lo scaffale?<small>bitte prüfen</small></span></div><div class=\"w33bar\"><div class=\"w33lb\">Szene</div><div style=\"display:flex;gap:10px;align-items:center;margin-top:6px\"><div class=\"w33h2\" style=\"flex:1\">Meine Küche</div><div class=\"w33bt\" style=\"padding:0 18px\">Sichern</div></div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 3,
+       "C": 4,
+       "D": 3,
+       "E": 5,
+       "F": 3,
+       "summe": 81.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 81.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-3.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Text-Foto: Speisekarte Zeile für Zeile",
+     "text": "Für Text-Fotos (Speisekarte, Schild): Zeile für Zeile Original und Übersetzung untereinander, rechts ein Kästchen „merken“. Oben ein schmaler Streifen vom Foto. Unten „5 Wörter merken“ als Szene „Bar Centrale“.",
+     "html": "<div class=\"w34r\"><style>.w34r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w34r *{box-sizing:border-box;margin:0;padding:0}.w34sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w34lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w34h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w34h2{font:700 20px/1.15 var(--font-head)}.w34bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w34k1{fill:var(--p1)}.w34k2{fill:var(--p2)}.w34k3{fill:var(--p3)}.w34k4{fill:var(--ac2)}.w34ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w34ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w34im{height:120px;overflow:hidden;border-bottom:var(--bw) solid var(--line)}.w34w{padding:12px 18px}.w34ln{display:grid;grid-template-columns:1fr 30px;border-bottom:1px solid var(--rule);padding:9px 0}.w34ln b{font:800 17px var(--font-mono)}.w34ln p{font:400 14px var(--font);color:var(--mute)}.w34ck{width:26px;height:26px;border:var(--bw) solid var(--line);align-self:center;text-align:center;font:800 16px/23px var(--font)}.w34ck.on{background:var(--ac);color:var(--onac)}</style><div class=\"w34sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w34im\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w34k2\"/><rect x=\"0\" y=\"150\" width=\"390\" height=\"90\" class=\"w34k1\"/><rect x=\"40\" y=\"26\" width=\"310\" height=\"44\" class=\"w34k3\"/><text x=\"195\" y=\"57\" text-anchor=\"middle\" class=\"w34k2\" style=\"font:700 24px var(--font-head);letter-spacing:4px\">BAR CENTRALE</text><path d=\"M70 118h34v18q0 12-12 12h-10q-12 0-12-12z\" class=\"w34k3\"/><ellipse cx=\"87\" cy=\"150\" rx=\"28\" ry=\"5\" class=\"w34k3\"/><path d=\"M170 140q40-46 80 0q-40-14-80 0z\" class=\"w34k4\"/><path d=\"M290 70v80M330 70v80\" class=\"w34ks\" style=\"stroke:var(--p3)\"/><rect x=\"280\" y=\"96\" width=\"60\" height=\"18\" class=\"w34k4\"/></svg></div><div class=\"w34w\"><div class=\"w34lb\">Text erkannt · Speisekarte · 6 Zeilen</div><div class=\"w34h2\" style=\"margin:4px 0 8px\">Bar Centrale, Bologna</div><div class=\"w34ln\"><div><b>cornetto alla crema</b><p>Hörnchen mit Vanillecreme</p></div><span class=\"w34ck on\">✓</span></div><div class=\"w34ln\"><div><b>spremuta d’arancia</b><p>frisch gepresster Orangensaft</p></div><span class=\"w34ck on\">✓</span></div><div class=\"w34ln\"><div><b>tramezzino tonno</b><p>Sandwich mit Thunfisch</p></div><span class=\"w34ck on\">✓</span></div><div class=\"w34ln\"><div><b>caffè macchiato</b><p>Espresso mit etwas Milchschaum</p></div><span class=\"w34ck\"></span></div><div class=\"w34ln\"><div><b>acqua frizzante</b><p>Mineralwasser mit Kohlensäure</p></div><span class=\"w34ck on\">✓</span></div><div class=\"w34ln\"><div><b>coperto 1,50 €</b><p>Gedeck pro Person</p></div><span class=\"w34ck on\">✓</span></div><div class=\"w34bt\" style=\"margin-top:14px\">5 Wörter merken</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 81.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 81.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-4.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Wörterbuch-Einträge",
+     "text": "Jedes erkannte Wort als Wörterbuch-Eintrag: Stichwort mit Artikel, Lautschrift, Mehrzahl, Beispielsatz; die Sicherheit als drei Striche. Kleines Foto oben rechts neben dem Szenen-Namen.",
+     "html": "<div class=\"w35r\"><style>.w35r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w35r *{box-sizing:border-box;margin:0;padding:0}.w35sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w35lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w35h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w35h2{font:700 20px/1.15 var(--font-head)}.w35bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w35k1{fill:var(--p1)}.w35k2{fill:var(--p2)}.w35k3{fill:var(--p3)}.w35k4{fill:var(--ac2)}.w35ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w35ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w35pf{display:inline-block;border:2px solid var(--ac2);color:var(--ac2);font:700 11px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;padding:1px 5px;transform:rotate(-3deg)}.w35w{padding:8px 18px}.w35top{display:flex;gap:12px;align-items:center;border-bottom:var(--bw) solid var(--line);padding-bottom:12px}.w35th{width:96px;height:64px;overflow:hidden;border:var(--bw) solid var(--line)}.w35e{padding:10px 0;border-bottom:1px solid var(--rule)}.w35e b{font:800 19px var(--font-mono)}.w35e span{font:400 14px var(--font);color:var(--mute)}.w35e p{font:italic 400 14px var(--font);margin-top:2px}.w35sg{display:inline-flex;gap:2px;margin-left:6px}.w35sg i{width:12px;height:6px;background:var(--fg)}.w35sg i.o{background:var(--rule)}</style><div class=\"w35sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w35w\"><div class=\"w35top\"><div class=\"w35th\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"64\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w35k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w35k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w35ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w35k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w35k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w35ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w35k3\"/><path d=\"M150 150l58-16\" class=\"w35ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w35k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w35k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w35k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w35ks\" style=\"stroke-width:3\"/></svg></div><div><div class=\"w35lb\">Neue Szene · 5 Wörter</div><div class=\"w35h2\">Meine Küche</div></div></div><div class=\"w35e\"><b>la tazza</b> <span>[ˈtattsa] · Mz. le tazze</span><span class=\"w35sg\"><i></i><i></i><i></i></span><p>Bevo il caffè nella tazza blu. – Ich trinke …</p></div><div class=\"w35e\"><b>il cucchiaio</b> <span>[kukˈkjaːjo] · Mz. i cucchiai</span><span class=\"w35sg\"><i></i><i></i><i></i></span><p>Il cucchiaio è nel cassetto.</p></div><div class=\"w35e\"><b>il piattino</b> <span>[pjatˈtiːno] · Mz. i piattini</span><span class=\"w35sg\"><i></i><i></i><i class=o></i></span><p>Metti la tazza sul piattino.</p></div><div class=\"w35e\"><b>il barattolo</b> <span>[baˈrattolo] · Mz. i barattoli</span><span class=\"w35sg\"><i></i><i class=o></i><i class=o></i></span> <span class=\"w35pf\">bitte prüfen</span><p>Il barattolo del caffè è vuoto.</p></div><div class=\"w35e\"><b>lo scaffale</b> <span>[skafˈfaːle] · Mz. gli scaffali</span><span class=\"w35sg\"><i></i><i class=o></i><i class=o></i></span> <span class=\"w35pf\">bitte prüfen</span><p>Lo scaffale è sopra il lavello.</p></div><div class=\"w35bt\" style=\"margin-top:14px\">Als Szene sichern</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 81.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 81.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-5.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    }
+   ],
+   "abstand": {
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "anders"
+    },
+    "aufbau_anders": "5/6",
+    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+   }
+  },
+  {
+   "titel": "Szenen (eigene + Startpaket)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Abschnitte-Übersicht",
+     "text": "Nachzeichnung der Kurs-Übersicht: Kopfzeile mit Flagge/Serie/Edelsteinen/Energie, große runde Abschnitts-Karten untereinander mit Niveau, Fortschrittsbalken und Weiter-Knopf; gesperrte Abschnitte grau mit Schloss.",
+     "html": "<div class=\"w41r\"><style>.w41r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w41r *{box-sizing:border-box;margin:0;padding:0}.w41sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w41lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w41h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w41h2{font:700 20px/1.15 var(--font-head)}.w41bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w41k1{fill:var(--p1)}.w41k2{fill:var(--p2)}.w41k3{fill:var(--p3)}.w41k4{fill:var(--ac2)}.w41ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w41ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w41dt{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:2px solid var(--rule);display:flex;justify-content:space-around;padding:10px 10px 0}.w41dt span{width:54px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid transparent;color:var(--mute)}.w41dt span.on{border-color:var(--c4);background:var(--card);color:var(--fg)}.w41dt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.w41dh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;border-bottom:2px solid var(--rule);font:800 16px var(--font-head)}.w41dh span{display:flex;align-items:center;gap:6px}.w41dh svg{width:24px;height:24px}.w41fl{width:34px;height:24px;border-radius:6px;border:2px solid var(--rule);display:flex;overflow:hidden}.w41fl i{flex:1}.w41d3{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ac);color:var(--onac);font:800 16px var(--font-head);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--line)}.w41c{margin:14px 16px 0;border:2px solid var(--rule);border-radius:16px;padding:16px;box-shadow:0 3px 0 var(--rule)}.w41c small{font:800 13px var(--font-head);color:var(--mute);text-transform:uppercase}.w41c b{display:block;font:800 21px var(--font-head);margin:2px 0 10px}.w41pb{height:14px;border-radius:7px;background:var(--rule);overflow:hidden;margin-bottom:12px}.w41pb i{display:block;height:100%;background:var(--c1);border-radius:7px}</style><div class=\"w41sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w41dh\"><span class=\"w41fl\"><i style=\"background:var(--c2)\"></i><i style=\"background:var(--c5)\"></i><i style=\"background:var(--c3)\"></i></span><span style=\"color:var(--ac2)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-3 2-5 3-8 1 2 2 3 4 2z\"/></svg>12</span><span style=\"color:var(--c4)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6 4h12l4 6-10 11L2 10z\"/></svg>450</span><span style=\"color:var(--ac)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg>25</span></div><div class=\"w41c\"><small>Abschnitt 1 · A1</small><b>Grundlagen</b><div class=\"w41pb\"><i style=\"width:100%\"></i></div><div class=\"w41d3\" style=\"height:44px\">Wiederholen</div></div><div class=\"w41c\"><small>Abschnitt 2 · A1</small><b>Alltag und Café</b><div class=\"w41pb\"><i style=\"width:38%\"></i></div><div class=\"w41d3\" style=\"height:44px\">Weiter</div></div><div class=\"w41c\" style=\"opacity:.55\"><small>Abschnitt 3 · A2 · gesperrt</small><b>Reisen und Unterwegs</b><div class=\"w41pb\"><i style=\"width:0\"></i></div><div class=\"w41d3\" style=\"height:44px;background:var(--rule);color:var(--mute)\">Überspringen?</div></div><nav class=\"w41dt\"><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11 12 4l9 7v9H3z\"/></svg></span><span class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3zM3 9l2-5h14l2 5M10 12h4\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 15-5 16 0\"/></svg></span></nav></div>",
+     "marke": "marktfuehrer",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 3,
+       "D": 5,
+       "E": 1,
+       "F": 4,
+       "summe": 62.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 62.0,
+      "sperre": "Nachzeichnung, wird nie gebaut"
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-1.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Registerkarten + Szenen-Liste",
+     "text": "Reiter oben: „Meine 6“, „Startpaket 12“, „Reise Bologna“. Jede Szene als Zeile mit Foto-Ausschnitt, Name, Wortzahl, fällig heute und Datum; rechts ein Mini-Stapel. Das Startpaket als schlichte zweispaltige Textliste.",
+     "html": "<div class=\"w42r\"><style>.w42r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w42r *{box-sizing:border-box;margin:0;padding:0}.w42sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w42lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w42h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w42h2{font:700 20px/1.15 var(--font-head)}.w42bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w42k1{fill:var(--p1)}.w42k2{fill:var(--p2)}.w42k3{fill:var(--p3)}.w42k4{fill:var(--ac2)}.w42ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w42ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w42tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w42tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w42tb b.on{color:var(--fg)}.w42tb b.on svg{stroke-width:2.4}.w42tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w42tb .cam{flex:0 0 78px;color:var(--fg)}.w42tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w42tb .cam svg{margin:0;stroke:var(--onac)}.w42w{padding:6px 16px}.w42rg{display:flex;gap:4px;margin:12px 0 0}.w42rg span{border:var(--bw) solid var(--line);border-bottom:0;padding:7px 10px;font:700 13px var(--font-mono);background:var(--card);color:var(--mute)}.w42rg span.on{background:var(--ac);color:var(--onac);padding-top:10px;margin-top:-3px}.w42bx{border:var(--bw) solid var(--line);background:var(--card)}.w42ro{display:grid;grid-template-columns:74px 1fr 30px;gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--rule)}.w42th{height:56px;overflow:hidden;border:var(--bw) solid var(--line)}.w42ro b{font:800 16px var(--font)}.w42ro p{font:700 12px var(--font-mono);color:var(--mute)}.w42mn{display:flex;flex-direction:column;gap:2px}.w42mn i{height:5px;border:1px solid var(--line);background:var(--c1)}.w42sp{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;margin-top:6px}.w42sp span{border-bottom:1px solid var(--line);padding:6px 0;font:600 14px var(--font);display:flex;justify-content:space-between}</style><div class=\"w42sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w42w\"><div class=\"w42h1\">Szenen</div><div class=\"w42rg\"><span class=\"on\">Meine · 6</span><span>Startpaket · 12</span><span>Reise</span></div><div class=\"w42bx\"><div class=\"w42ro\"><div class=\"w42th\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"56\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w42k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w42k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w42ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w42k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w42k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w42ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w42k3\"/><path d=\"M150 150l58-16\" class=\"w42ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w42k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w42k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w42k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w42ks\" style=\"stroke-width:3\"/></svg></div><div><b>Meine Küche</b><p>8 Wörter · 3 fällig · 12.12.</p></div><div class=\"w42mn\"><i></i><i></i><i></i></div></div><div class=\"w42ro\"><div class=\"w42th\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"56\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w42k2\"/><rect x=\"0\" y=\"150\" width=\"390\" height=\"90\" class=\"w42k1\"/><rect x=\"40\" y=\"26\" width=\"310\" height=\"44\" class=\"w42k3\"/><text x=\"195\" y=\"57\" text-anchor=\"middle\" class=\"w42k2\" style=\"font:700 24px var(--font-head);letter-spacing:4px\">BAR CENTRALE</text><path d=\"M70 118h34v18q0 12-12 12h-10q-12 0-12-12z\" class=\"w42k3\"/><ellipse cx=\"87\" cy=\"150\" rx=\"28\" ry=\"5\" class=\"w42k3\"/><path d=\"M170 140q40-46 80 0q-40-14-80 0z\" class=\"w42k4\"/><path d=\"M290 70v80M330 70v80\" class=\"w42ks\" style=\"stroke:var(--p3)\"/><rect x=\"280\" y=\"96\" width=\"60\" height=\"18\" class=\"w42k4\"/></svg></div><div><b>Bar Centrale, Bologna</b><p>6 Wörter · 6 fällig · Reise</p></div><div class=\"w42mn\"><i></i><i></i><i></i><i></i><i></i></div></div><div class=\"w42ro\"><div class=\"w42th\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"56\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block;filter:grayscale(.6)\"><rect width=\"390\" height=\"240\" class=\"w42k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w42k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w42ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w42k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w42k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w42ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w42k3\"/><path d=\"M150 150l58-16\" class=\"w42ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w42k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w42k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w42k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w42ks\" style=\"stroke-width:3\"/></svg></div><div><b>Schreibtisch im Büro</b><p>7 Wörter · 0 fällig · 09.12.</p></div><div class=\"w42mn\"></div></div><div class=\"w42ro\"><div class=\"w42th\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"56\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block;transform:scaleX(-1)\"><rect width=\"390\" height=\"240\" class=\"w42k2\"/><rect x=\"0\" y=\"150\" width=\"390\" height=\"90\" class=\"w42k1\"/><rect x=\"40\" y=\"26\" width=\"310\" height=\"44\" class=\"w42k3\"/><text x=\"195\" y=\"57\" text-anchor=\"middle\" class=\"w42k2\" style=\"font:700 24px var(--font-head);letter-spacing:4px\">BAR CENTRALE</text><path d=\"M70 118h34v18q0 12-12 12h-10q-12 0-12-12z\" class=\"w42k3\"/><ellipse cx=\"87\" cy=\"150\" rx=\"28\" ry=\"5\" class=\"w42k3\"/><path d=\"M170 140q40-46 80 0q-40-14-80 0z\" class=\"w42k4\"/><path d=\"M290 70v80M330 70v80\" class=\"w42ks\" style=\"stroke:var(--p3)\"/><rect x=\"280\" y=\"96\" width=\"60\" height=\"18\" class=\"w42k4\"/></svg></div><div><b>Bäckerei Hauptstraße</b><p>5 Wörter · 2 fällig · 05.12.</p></div><div class=\"w42mn\"><i></i><i></i></div></div></div><div class=\"w42lb\" style=\"margin-top:14px\">Startpaket Italienisch · ohne Kamera</div><div class=\"w42sp\"><span>Café<b>9</b></span><span>Bahnhof<b>10</b></span><span>Arzt<b>8</b></span><span>Supermarkt<b>12</b></span><span>Hotel<b>9</b></span><span>Restaurant<b>11</b></span></div></div><nav class=\"w42tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 89.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 89.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-2.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": true
+    },
+    {
+     "name": "Kontaktbogen",
+     "text": "Alle Szenen als Kontaktbogen in ungleichen Feldern: die meistgeübte groß, die anderen klein, darunter je Name und Wortzahl. Startpaket als letzte Reihe mit gestricheltem Rand.",
+     "html": "<div class=\"w43r\"><style>.w43r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w43r *{box-sizing:border-box;margin:0;padding:0}.w43sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w43lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w43h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w43h2{font:700 20px/1.15 var(--font-head)}.w43bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w43k1{fill:var(--p1)}.w43k2{fill:var(--p2)}.w43k3{fill:var(--p3)}.w43k4{fill:var(--ac2)}.w43ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w43ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w43tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w43tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w43tb b.on{color:var(--fg)}.w43tb b.on svg{stroke-width:2.4}.w43tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w43tb .cam{flex:0 0 78px;color:var(--fg)}.w43tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w43tb .cam svg{margin:0;stroke:var(--onac)}.w43w{padding:6px 16px}.w43g{display:grid;grid-template-columns:2fr 1fr;grid-auto-rows:120px;gap:8px;margin-top:12px}.w43g div{position:relative;border:var(--bw) solid var(--line);overflow:hidden}.w43g div.b{grid-row:span 2}.w43g p{position:absolute;left:0;bottom:0;background:var(--card);border-top:var(--bw) solid var(--line);border-right:var(--bw) solid var(--line);padding:3px 7px;font:700 13px var(--font)}.w43g div.d{border-style:dashed;display:flex;align-items:center;justify-content:center;font:700 14px var(--font-mono);text-align:center}</style><div class=\"w43sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w43w\"><div class=\"w43h1\">Szenen</div><div class=\"w43lb\" style=\"margin-top:4px\">6 eigene · 12 im Startpaket</div><div class=\"w43g\"><div class=\"b\"><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"248\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w43k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w43k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w43ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w43k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w43k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w43ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w43k3\"/><path d=\"M150 150l58-16\" class=\"w43ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w43k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w43k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w43k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w43ks\" style=\"stroke-width:3\"/></svg><p>Meine Küche · 8</p></div><div><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block\"><rect width=\"390\" height=\"240\" class=\"w43k2\"/><rect x=\"0\" y=\"150\" width=\"390\" height=\"90\" class=\"w43k1\"/><rect x=\"40\" y=\"26\" width=\"310\" height=\"44\" class=\"w43k3\"/><text x=\"195\" y=\"57\" text-anchor=\"middle\" class=\"w43k2\" style=\"font:700 24px var(--font-head);letter-spacing:4px\">BAR CENTRALE</text><path d=\"M70 118h34v18q0 12-12 12h-10q-12 0-12-12z\" class=\"w43k3\"/><ellipse cx=\"87\" cy=\"150\" rx=\"28\" ry=\"5\" class=\"w43k3\"/><path d=\"M170 140q40-46 80 0q-40-14-80 0z\" class=\"w43k4\"/><path d=\"M290 70v80M330 70v80\" class=\"w43ks\" style=\"stroke:var(--p3)\"/><rect x=\"280\" y=\"96\" width=\"60\" height=\"18\" class=\"w43k4\"/></svg><p>Bar Centrale · 6</p></div><div><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block;filter:grayscale(.6)\"><rect width=\"390\" height=\"240\" class=\"w43k1\"/><rect x=\"250\" y=\"22\" width=\"110\" height=\"88\" class=\"w43k3\"/><path d=\"M305 22v88M250 66h110\" class=\"w43ks\" style=\"stroke-width:3\"/><rect y=\"152\" width=\"390\" height=\"88\" class=\"w43k2\"/><path d=\"M58 108h52v30q0 14-14 14H72q-14 0-14-14z\" class=\"w43k3\"/><path d=\"M110 116q18 2 8 22h-8\" class=\"w43ks\"/><ellipse cx=\"84\" cy=\"153\" rx=\"44\" ry=\"6\" class=\"w43k3\"/><path d=\"M150 150l58-16\" class=\"w43ks\"/><ellipse cx=\"214\" cy=\"132\" rx=\"11\" ry=\"6\" class=\"w43k3\"/><rect x=\"282\" y=\"104\" width=\"38\" height=\"48\" class=\"w43k4\"/><rect x=\"278\" y=\"98\" width=\"46\" height=\"9\" class=\"w43k3\"/><path d=\"M20 60h80M30 60v40M90 60v40\" class=\"w43ks\" style=\"stroke-width:3\"/></svg><p>Büro · 7</p></div><div><svg viewBox=\"0 0 390 240\" width=\"390\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" style=\"display:block;transform:scaleX(-1)\"><rect width=\"390\" height=\"240\" class=\"w43k2\"/><rect x=\"0\" y=\"150\" width=\"390\" height=\"90\" class=\"w43k1\"/><rect x=\"40\" y=\"26\" width=\"310\" height=\"44\" class=\"w43k3\"/><text x=\"195\" y=\"57\" text-anchor=\"middle\" class=\"w43k2\" style=\"font:700 24px var(--font-head);letter-spacing:4px\">BAR CENTRALE</text><path d=\"M70 118h34v18q0 12-12 12h-10q-12 0-12-12z\" class=\"w43k3\"/><ellipse cx=\"87\" cy=\"150\" rx=\"28\" ry=\"5\" class=\"w43k3\"/><path d=\"M170 140q40-46 80 0q-40-14-80 0z\" class=\"w43k4\"/><path d=\"M290 70v80M330 70v80\" class=\"w43ks\" style=\"stroke:var(--p3)\"/><rect x=\"280\" y=\"96\" width=\"60\" height=\"18\" class=\"w43k4\"/></svg><p>Bäckerei · 5</p></div><div class=\"d\">+ 12 Startpaket-Szenen<br>Café, Bahnhof, Arzt …</div></div></div><nav class=\"w43tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 76.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 76.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-3.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Nach Orten gruppiert",
+     "text": "Szenen nach Orten: Zuhause, Unterwegs, Bologna (Reise). Jeder Ort als Überschrift mit Linie, darunter Textzeilen mit Wortzahl und kleinem Fälligkeits-Strich. Ohne Bilder, sehr dicht.",
+     "html": "<div class=\"w44r\"><style>.w44r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w44r *{box-sizing:border-box;margin:0;padding:0}.w44sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w44lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w44h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w44h2{font:700 20px/1.15 var(--font-head)}.w44bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w44k1{fill:var(--p1)}.w44k2{fill:var(--p2)}.w44k3{fill:var(--p3)}.w44k4{fill:var(--ac2)}.w44ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w44ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w44tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w44tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w44tb b.on{color:var(--fg)}.w44tb b.on svg{stroke-width:2.4}.w44tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w44tb .cam{flex:0 0 78px;color:var(--fg)}.w44tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w44tb .cam svg{margin:0;stroke:var(--onac)}.w44w{padding:6px 20px}.w44o{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--line);margin-top:18px;padding-bottom:4px}.w44r2{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--rule);font:600 16px var(--font)}.w44r2 em{font:700 13px var(--font-mono);font-style:normal;color:var(--mute)}</style><div class=\"w44sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w44w\"><div class=\"w44h1\">Szenen</div><div class=\"w44o\"><span class=\"w44h2\">Zuhause</span><span class=\"w44lb\">2 Szenen</span></div><div class=\"w44r2\"><span>Meine Küche</span><em>8 W · 3 fällig</em></div><div class=\"w44r2\"><span>Schreibtisch</span><em>7 W</em></div><div class=\"w44o\"><span class=\"w44h2\">Unterwegs</span><span class=\"w44lb\">2 Szenen</span></div><div class=\"w44r2\"><span>Bäckerei Hauptstraße</span><em>5 W · 2 fällig</em></div><div class=\"w44r2\"><span>Bushaltestelle</span><em>4 W</em></div><div class=\"w44o\"><span class=\"w44h2\">Bologna · 12.04.2027</span><span class=\"w44lb\">Reise</span></div><div class=\"w44r2\"><span>Bar Centrale</span><em>6 W · 6 fällig</em></div><div class=\"w44r2\"><span>Startpaket Bahnhof</span><em>10 W</em></div><div class=\"w44r2\"><span>Startpaket Hotel</span><em>9 W</em></div></div><nav class=\"w44tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 5,
+       "C": 4,
+       "D": 4,
+       "E": 3,
+       "F": 5,
+       "summe": 82.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 82.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-4.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Szenen als Abfahrten",
+     "text": "Szenen wie Zeilen einer Abfahrtstafel: links die Zahl fälliger Wörter in einer Klappe, Mitte Name und Ort, rechts das letzte Übungsdatum. Das Startpaket als eigene Tafel darunter.",
+     "html": "<div class=\"w45r\"><style>.w45r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w45r *{box-sizing:border-box;margin:0;padding:0}.w45sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w45lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w45h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w45h2{font:700 20px/1.15 var(--font-head)}.w45bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w45k1{fill:var(--p1)}.w45k2{fill:var(--p2)}.w45k3{fill:var(--p3)}.w45k4{fill:var(--ac2)}.w45ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w45ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w45tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w45tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w45tb b.on{color:var(--fg)}.w45tb b.on svg{stroke-width:2.4}.w45tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w45tb .cam{flex:0 0 78px;color:var(--fg)}.w45tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w45tb .cam svg{margin:0;stroke:var(--onac)}.w45w{padding:6px 16px}.w45t{border:var(--bw) solid var(--line);background:var(--card);margin-top:10px}.w45ro{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px;border-bottom:var(--bw) solid var(--line)}.w45kl{height:44px;background:var(--fg);color:var(--bg);font:800 24px/44px var(--font-mono);text-align:center;position:relative}.w45kl:after{content:'';position:absolute;left:0;right:0;top:21px;height:2px;background:var(--bg)}.w45ro b{font:800 17px var(--font-head);text-transform:uppercase}.w45ro p{font:400 13px var(--font);color:var(--mute)}.w45ro em{font:700 13px var(--font-mono);font-style:normal}</style><div class=\"w45sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w45w\"><div class=\"w45h1\">Szenen</div><div class=\"w45lb\" style=\"margin-top:8px\">Eigene · fällige Wörter</div><div class=\"w45t\"><div class=\"w45ro\"><span class=\"w45kl\">6</span><div><b>Bar Centrale</b><p>Bologna · 6 Wörter</p></div><em>Reise</em></div><div class=\"w45ro\"><span class=\"w45kl\">3</span><div><b>Meine Küche</b><p>Zuhause · 8 Wörter</p></div><em>12.12.</em></div><div class=\"w45ro\"><span class=\"w45kl\">2</span><div><b>Bäckerei</b><p>Hauptstraße · 5 Wörter</p></div><em>05.12.</em></div></div><div class=\"w45lb\" style=\"margin-top:16px\">Startpaket · 12 Szenen</div><div class=\"w45t\"><div class=\"w45ro\"><span class=\"w45kl\">9</span><div><b>Café</b><p>9 Wörter</p></div><em>›</em></div><div class=\"w45ro\"><span class=\"w45kl\">10</span><div><b>Bahnhof</b><p>10 Wörter</p></div><em>›</em></div></div></div><nav class=\"w45tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 78.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 78.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-5.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    }
+   ],
+   "abstand": {
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    },
+    "aufbau_anders": "6/6",
+    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+   }
+  },
+  {
+   "titel": "Wörter (Sammlung + Wiederholungsplan)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Üben-Reiter mit Wortliste",
+     "text": "Nachzeichnung des Üben-Reiters: Kopfzeile, große runde Karte „Persönliche Übung“ mit Knopf, darunter Zeile „Wörter“ mit Zahl, dann Wortliste mit rundem Lautsprecher je Zeile.",
+     "html": "<div class=\"w51r\"><style>.w51r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w51r *{box-sizing:border-box;margin:0;padding:0}.w51sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w51lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w51h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w51h2{font:700 20px/1.15 var(--font-head)}.w51bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w51k1{fill:var(--p1)}.w51k2{fill:var(--p2)}.w51k3{fill:var(--p3)}.w51k4{fill:var(--ac2)}.w51ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w51ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w51dt{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:2px solid var(--rule);display:flex;justify-content:space-around;padding:10px 10px 0}.w51dt span{width:54px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid transparent;color:var(--mute)}.w51dt span.on{border-color:var(--c4);background:var(--card);color:var(--fg)}.w51dt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.w51dh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;border-bottom:2px solid var(--rule);font:800 16px var(--font-head)}.w51dh span{display:flex;align-items:center;gap:6px}.w51dh svg{width:24px;height:24px}.w51fl{width:34px;height:24px;border-radius:6px;border:2px solid var(--rule);display:flex;overflow:hidden}.w51fl i{flex:1}.w51d3{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ac);color:var(--onac);font:800 16px var(--font-head);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--line)}.w51c{margin:16px;border:2px solid var(--rule);border-radius:16px;padding:18px;box-shadow:0 3px 0 var(--rule)}.w51c b{display:block;font:800 22px var(--font-head);margin-bottom:6px}.w51r2{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:2px solid var(--rule)}.w51r2 i{width:38px;height:38px;border-radius:50%;background:var(--c4);display:flex;align-items:center;justify-content:center}.w51r2 b{font:800 17px var(--font-head);display:block}</style><div class=\"w51sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w51dh\"><span class=\"w51fl\"><i style=\"background:var(--c2)\"></i><i style=\"background:var(--c5)\"></i><i style=\"background:var(--c3)\"></i></span><span style=\"color:var(--ac2)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-3 2-5 3-8 1 2 2 3 4 2z\"/></svg>12</span><span style=\"color:var(--c4)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6 4h12l4 6-10 11L2 10z\"/></svg>450</span><span style=\"color:var(--ac)\"><svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg>25</span></div><div class=\"w51c\"><b>Persönliche Übung</b><p style=\"color:var(--mute);margin-bottom:14px\">Wiederhole deine Fehler und schwierige Wörter.</p><div class=\"w51d3\">Los geht’s</div></div><div class=\"w51r2\" style=\"justify-content:space-between;font:800 18px var(--font-head)\"><span>Wörter</span><span style=\"color:var(--mute)\">131 ›</span></div><div class=\"w51r2\"><i><svg class=\"w51ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>la tazza</b>die Tasse</div></div><div class=\"w51r2\"><i><svg class=\"w51ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>il cucchiaio</b>der Löffel</div></div><div class=\"w51r2\"><i><svg class=\"w51ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>il cornetto</b>das Hörnchen</div></div><div class=\"w51r2\"><i><svg class=\"w51ic\" viewBox=\"0 0 24 24\"><path d=\"M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12\"/></svg></i><div><b>la finestra</b>das Fenster</div></div><nav class=\"w51dt\"><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11 12 4l9 7v9H3z\"/></svg></span><span class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3zM3 9l2-5h14l2 5M10 12h4\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 15-5 16 0\"/></svg></span></nav></div>",
+     "marke": "marktfuehrer",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 3,
+       "D": 5,
+       "E": 1,
+       "F": 4,
+       "summe": 67.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 67.0,
+      "sperre": "Nachzeichnung, wird nie gebaut"
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-1.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Merktreppe + Plan",
+     "text": "Das Fortschrittsbild groß: die Merktreppe mit fünf Stufen 1–3–7–14–30 Tage, auf jeder Stufe ein Band mit der Wortzahl. Darunter eine Zeile „heute 14 · morgen 9 · diese Woche 41“, dann die Wortliste mit Fach und nächstem Termin; unsichere Wörter gestempelt.",
+     "html": "<div class=\"w52r\"><style>.w52r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w52r *{box-sizing:border-box;margin:0;padding:0}.w52sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w52lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w52h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w52h2{font:700 20px/1.15 var(--font-head)}.w52bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w52k1{fill:var(--p1)}.w52k2{fill:var(--p2)}.w52k3{fill:var(--p3)}.w52k4{fill:var(--ac2)}.w52ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w52ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w52tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w52tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w52tb b.on{color:var(--fg)}.w52tb b.on svg{stroke-width:2.4}.w52tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w52tb .cam{flex:0 0 78px;color:var(--fg)}.w52tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w52tb .cam svg{margin:0;stroke:var(--onac)}.w52tr{display:flex;align-items:flex-end;border-bottom:var(--bw) solid var(--line)}.w52tr div{flex:1;border:var(--bw) solid var(--line);border-bottom:0;margin-left:calc(var(--bw)*-1);background:var(--card);display:flex;flex-direction:column;align-items:center}.w52tr b{display:block;align-self:stretch;margin:-1px -1px 0;padding:3px 0;text-align:center;font:400 22px/1 var(--font-head);color:var(--onac);background:var(--ac);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}.w52tr div.t b{background:var(--ac2)}.w52tr small{font:700 11px/1.2 var(--font);color:var(--mute);margin-top:5px;text-align:center}.w52trl{display:flex;justify-content:space-between;font:700 11px var(--font);color:var(--mute);margin-top:4px}.w52pf{display:inline-block;border:2px solid var(--ac2);color:var(--ac2);font:700 11px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;padding:1px 5px;transform:rotate(-3deg)}.w52w{padding:6px 16px}.w52pl{display:flex;border:var(--bw) solid var(--line);margin:12px 0 10px;background:var(--card)}.w52pl div{flex:1;padding:6px 8px;border-right:var(--bw) solid var(--line)}.w52pl div:last-child{border:0}.w52pl b{font:800 22px var(--font-head);display:block}.w52ro{display:grid;grid-template-columns:1fr auto;padding:7px 0;border-bottom:1px solid var(--line)}.w52ro b{font:800 16px var(--font-mono)}.w52ro span{font:400 13px var(--font);color:var(--mute)}.w52ro em{font:700 12px var(--font-mono);font-style:normal;text-align:right}</style><div class=\"w52sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w52w\"><div style=\"display:flex;justify-content:space-between;align-items:baseline\"><span class=\"w52h1\">Wörter</span><span class=\"w52lb\">131 gesammelt</span></div><div style=\"margin-top:10px\"><div class=\"w52tr\"><div class=\"t\" style=\"height:87px\"><b>14</b><small>Stufe 1<br>morgen</small></div><div class=\"\" style=\"height:113px\"><b>22</b><small>Stufe 2<br>3 Tage</small></div><div class=\"\" style=\"height:138px\"><b>31</b><small>Stufe 3<br>7 Tage</small></div><div class=\"\" style=\"height:164px\"><b>18</b><small>Stufe 4<br>14 Tage</small></div><div class=\"\" style=\"height:190px\"><b>46</b><small>Stufe 5<br>30 Tage</small></div></div><div class=\"w52trl\"><span>↑ fällig heute: 14</span><span>oben = sitzt</span></div></div><div class=\"w52pl\"><div><span class=\"w52lb\">heute</span><b>14</b></div><div><span class=\"w52lb\">morgen</span><b>9</b></div><div><span class=\"w52lb\">diese Woche</span><b>41</b></div></div><div class=\"w52ro\"><div><b>la tazza</b> <span>die Tasse</span></div><em>Stufe 3 · 21.12.</em></div><div class=\"w52ro\"><div><b>il cornetto</b> <span>das Hörnchen</span></div><em>Stufe 1 · heute</em></div><div class=\"w52ro\"><div><b>il cucchiaio</b> <span>der Löffel</span></div><em>Stufe 2 · 17.12.</em></div><div class=\"w52ro\"><div><b>il binario</b> <span>das Gleis</span></div><em>Stufe 5 · 13.01.</em></div><div class=\"w52ro\"><div><b>il barattolo</b> <span class=\"w52pf\">bitte prüfen</span></div><em>Stufe 1 · heute</em></div></div><nav class=\"w52tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 92.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 92.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-2.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": true
+    },
+    {
+     "name": "Fälligkeits-Streifen 30 Tage",
+     "text": "Ein waagerechter Streifen über die nächsten 30 Tage: je Tag ein senkrechter Strich, so hoch wie die Zahl fälliger Wörter; heute markiert. Darunter die Wörter nach Termin gruppiert.",
+     "html": "<div class=\"w53r\"><style>.w53r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w53r *{box-sizing:border-box;margin:0;padding:0}.w53sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w53lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w53h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w53h2{font:700 20px/1.15 var(--font-head)}.w53bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w53k1{fill:var(--p1)}.w53k2{fill:var(--p2)}.w53k3{fill:var(--p3)}.w53k4{fill:var(--ac2)}.w53ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w53ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w53tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w53tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w53tb b.on{color:var(--fg)}.w53tb b.on svg{stroke-width:2.4}.w53tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w53tb .cam{flex:0 0 78px;color:var(--fg)}.w53tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w53tb .cam svg{margin:0;stroke:var(--onac)}.w53w{padding:6px 18px}.w53str{display:flex;gap:3px;align-items:flex-end;height:120px;border-bottom:var(--bw) solid var(--line);margin-top:14px}.w53str i{flex:1;background:var(--fg)}.w53str i.t{background:var(--ac);border:var(--bw) solid var(--line)}.w53ax{display:flex;justify-content:space-between;font:700 11px var(--font-mono);color:var(--mute);margin-top:4px}.w53gh{font:700 13px var(--font-mono);text-transform:uppercase;margin-top:16px;border-bottom:var(--bw) solid var(--line);padding-bottom:3px}.w53ro{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--rule);font:600 15px var(--font)}</style><div class=\"w53sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w53w\"><div class=\"w53h1\">Wörter</div><div class=\"w53lb\" style=\"margin-top:4px\">131 Wörter · nächste 30 Tage</div><div class=\"w53str\"><i class=\"t\" style=\"height:84px\"></i><i class=\"\" style=\"height:54px\"></i><i class=\"\" style=\"height:30px\"></i><i class=\"\" style=\"height:66px\"></i><i class=\"\" style=\"height:40px\"></i><i class=\"\" style=\"height:22px\"></i><i class=\"\" style=\"height:6px\"></i><i class=\"\" style=\"height:70px\"></i><i class=\"\" style=\"height:30px\"></i><i class=\"\" style=\"height:18px\"></i><i class=\"\" style=\"height:44px\"></i><i class=\"\" style=\"height:12px\"></i><i class=\"\" style=\"height:8px\"></i><i class=\"\" style=\"height:36px\"></i><i class=\"\" style=\"height:60px\"></i><i class=\"\" style=\"height:10px\"></i><i class=\"\" style=\"height:6px\"></i><i class=\"\" style=\"height:24px\"></i><i class=\"\" style=\"height:14px\"></i><i class=\"\" style=\"height:8px\"></i><i class=\"\" style=\"height:30px\"></i><i class=\"\" style=\"height:50px\"></i><i class=\"\" style=\"height:8px\"></i><i class=\"\" style=\"height:6px\"></i><i class=\"\" style=\"height:20px\"></i><i class=\"\" style=\"height:12px\"></i><i class=\"\" style=\"height:8px\"></i><i class=\"\" style=\"height:40px\"></i><i class=\"\" style=\"height:16px\"></i><i class=\"\" style=\"height:10px\"></i></div><div class=\"w53ax\"><span>heute 14</span><span>21.12.</span><span>28.12.</span><span>13.01.</span></div><div class=\"w53gh\">Heute · 14</div><div class=\"w53ro\"><span>il cornetto</span><span>das Hörnchen</span></div><div class=\"w53ro\"><span>la spremuta</span><span>der Saft</span></div><div class=\"w53gh\">Morgen · 9</div><div class=\"w53ro\"><span>il cucchiaio</span><span>der Löffel</span></div><div class=\"w53ro\"><span>la finestra</span><span>das Fenster</span></div></div><nav class=\"w53tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 78.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 78.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-3.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Wörterbuch A–Z mit Daumenregister",
+     "text": "Alle Wörter alphabetisch in zwei Spalten wie ein Wörterbuch, am rechten Rand ein Daumenregister A–Z. Hinter jedem Wort ein kleiner Punkt-Code für die Stufe (1–5).",
+     "html": "<div class=\"w54r\"><style>.w54r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w54r *{box-sizing:border-box;margin:0;padding:0}.w54sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w54lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w54h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w54h2{font:700 20px/1.15 var(--font-head)}.w54bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w54k1{fill:var(--p1)}.w54k2{fill:var(--p2)}.w54k3{fill:var(--p3)}.w54k4{fill:var(--ac2)}.w54ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w54ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w54tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w54tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w54tb b.on{color:var(--fg)}.w54tb b.on svg{stroke-width:2.4}.w54tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w54tb .cam{flex:0 0 78px;color:var(--fg)}.w54tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w54tb .cam svg{margin:0;stroke:var(--onac)}.w54w{padding:6px 44px 0 16px}.w54cl{columns:2;column-gap:14px;column-rule:1px solid var(--line);margin-top:10px}.w54e{break-inside:avoid;padding:4px 0;font:400 13px var(--font)}.w54e b{font:800 15px var(--font-mono);display:block}.w54lt{font:800 26px var(--font-head);color:var(--ac2);border-bottom:var(--bw) solid var(--line);margin:4px 0}.w54dr{position:absolute;right:0;top:110px;width:30px;display:flex;flex-direction:column}.w54dr b{height:26px;background:var(--fg);color:var(--bg);font:700 12px/26px var(--font-mono);text-align:center;border-bottom:1px solid var(--bg)}.w54dr b.on{background:var(--ac);color:var(--onac)}</style><div class=\"w54sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w54w\"><div class=\"w54h1\">Wörter</div><div class=\"w54lb\">131 · Stufe ●○○○○</div><div class=\"w54cl\"><div class=\"w54lt\">B</div><div class=\"w54e\"><b>il barattolo</b>Glas, Dose ●○○○○</div><div class=\"w54e\"><b>il bicchiere</b>Glas ●●●○○</div><div class=\"w54e\"><b>il binario</b>Gleis ●●●●●</div><div class=\"w54e\"><b>la brioche</b>Hörnchen ●●○○○</div><div class=\"w54lt\">C</div><div class=\"w54e\"><b>il caffè</b>Kaffee ●●●●○</div><div class=\"w54e\"><b>il cassetto</b>Schublade ●●○○○</div><div class=\"w54e\"><b>il conto</b>Rechnung ●●●○○</div><div class=\"w54e\"><b>il cornetto</b>Hörnchen ●○○○○</div><div class=\"w54e\"><b>il cucchiaio</b>Löffel ●●○○○</div><div class=\"w54e\"><b>la ciotola</b>Schüssel ●○○○○</div><div class=\"w54e\"><b>il coperto</b>Gedeck ●○○○○</div></div></div><div class=\"w54dr\"><b class=\"\">A</b><b class=\"\">B</b><b class=\"on\">C</b><b class=\"\">D</b><b class=\"\">F</b><b class=\"\">G</b><b class=\"\">L</b><b class=\"\">M</b><b class=\"\">P</b><b class=\"\">S</b><b class=\"\">T</b></div><nav class=\"w54tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 3,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 67.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 67.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-4.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Etiketten-Wand",
+     "text": "Wörter als Prägeband-Etiketten in fließender Anordnung; die Bandfarbe zeigt die Stufe (1 bis 5), die Länge ergibt sich aus dem Wort. Oben ein Filter nach Szene, unten die Zahl fälliger Wörter mit Knopf.",
+     "html": "<div class=\"w55r\"><style>.w55r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w55r *{box-sizing:border-box;margin:0;padding:0}.w55sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w55lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w55h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w55h2{font:700 20px/1.15 var(--font-head)}.w55bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w55k1{fill:var(--p1)}.w55k2{fill:var(--p2)}.w55k3{fill:var(--p3)}.w55k4{fill:var(--ac2)}.w55ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w55ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w55tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w55tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w55tb b.on{color:var(--fg)}.w55tb b.on svg{stroke-width:2.4}.w55tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w55tb .cam{flex:0 0 78px;color:var(--fg)}.w55tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w55tb .cam svg{margin:0;stroke:var(--onac)}.w55w{padding:6px 16px}.w55f{display:flex;gap:6px;margin:10px 0}.w55f span{border:var(--bw) solid var(--line);padding:4px 9px;font:700 13px var(--font)}.w55f span.on{background:var(--fg);color:var(--bg)}.w55wl{display:flex;flex-wrap:wrap;gap:8px}.w55tp{color:var(--onac);font:700 17px var(--font-mono);letter-spacing:.05em;padding:6px 12px;text-transform:uppercase;border:var(--bw) solid var(--line);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}.w55lg{display:flex;gap:10px;margin-top:16px;font:700 12px var(--font-mono)}.w55lg i{display:inline-block;width:14px;height:10px;margin-right:3px;border:1px solid var(--line)}</style><div class=\"w55sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w55w\"><div class=\"w55h1\">Wörter</div><div class=\"w55f\"><span class=\"on\">Alle 131</span><span>Küche</span><span>Bar Centrale</span><span>Bahnhof</span></div><div class=\"w55wl\"><span class=\"w55tp\" style=\"background:var(--c3);\">la tazza</span><span class=\"w55tp\" style=\"background:var(--c1);\">il cornetto</span><span class=\"w55tp\" style=\"background:var(--c2);color:var(--fg)\">il cucchiaio</span><span class=\"w55tp\" style=\"background:var(--c4);\">la finestra</span><span class=\"w55tp\" style=\"background:var(--c5);color:var(--fg)\">il binario</span><span class=\"w55tp\" style=\"background:var(--c1);\">lo scaffale</span><span class=\"w55tp\" style=\"background:var(--c3);\">il conto</span><span class=\"w55tp\" style=\"background:var(--c1);\">la ciotola</span><span class=\"w55tp\" style=\"background:var(--c2);color:var(--fg)\">il piattino</span><span class=\"w55tp\" style=\"background:var(--c1);\">la spremuta</span><span class=\"w55tp\" style=\"background:var(--c4);\">il treno</span><span class=\"w55tp\" style=\"background:var(--c3);\">il biglietto</span><span class=\"w55tp\" style=\"background:var(--c5);color:var(--fg)\">il caffè</span><span class=\"w55tp\" style=\"background:var(--c2);color:var(--fg)\">il cassetto</span><span class=\"w55tp\" style=\"background:var(--c4);\">l’acqua</span><span class=\"w55tp\" style=\"background:var(--c3);\">il bicchiere</span></div><div class=\"w55lg\"><span><i style=\"background:var(--c1)\"></i>1 T</span><span><i style=\"background:var(--c2)\"></i>3 T</span><span><i style=\"background:var(--c3)\"></i>7 T</span><span><i style=\"background:var(--c4)\"></i>14 T</span><span><i style=\"background:var(--c5)\"></i>30 T</span></div><div class=\"w55bt\" style=\"margin-top:18px\">14 fällige üben</div></div><nav class=\"w55tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 3,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 73.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 73.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-5.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    }
+   ],
+   "abstand": {
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "aufbau_anders": "5/6",
+    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+   }
+  },
+  {
+   "titel": "Ich (Profil, Sprache, Serie)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Profil mit Statistik-Kacheln",
+     "text": "Nachzeichnung des Profils: große Fläche mit Profilbild oben, Name, Nutzername und „Dabei seit“, Folge-Zahlen, dann „Statistik“ als 2×2-Kacheln (Serie, XP, Liga, Top-3), darunter Erfolge mit Balken. Sprachwahl versteckt in den Einstellungen (Zahnrad).",
+     "html": "<div class=\"w61r\"><style>.w61r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w61r *{box-sizing:border-box;margin:0;padding:0}.w61sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w61lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w61h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w61h2{font:700 20px/1.15 var(--font-head)}.w61bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w61k1{fill:var(--p1)}.w61k2{fill:var(--p2)}.w61k3{fill:var(--p3)}.w61k4{fill:var(--ac2)}.w61ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w61ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w61dt{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:2px solid var(--rule);display:flex;justify-content:space-around;padding:10px 10px 0}.w61dt span{width:54px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid transparent;color:var(--mute)}.w61dt span.on{border-color:var(--c4);background:var(--card);color:var(--fg)}.w61dt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.w61dh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;border-bottom:2px solid var(--rule);font:800 16px var(--font-head)}.w61dh span{display:flex;align-items:center;gap:6px}.w61dh svg{width:24px;height:24px}.w61fl{width:34px;height:24px;border-radius:6px;border:2px solid var(--rule);display:flex;overflow:hidden}.w61fl i{flex:1}.w61d3{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ac);color:var(--onac);font:800 16px var(--font-head);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--line)}.w61av{height:190px;background:var(--c4);display:flex;align-items:center;justify-content:center;position:relative}.w61av i{width:110px;height:110px;border-radius:50%;background:var(--bg);border:3px dashed var(--line)}.w61w{padding:14px 18px}.w61g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.w61g div{border:2px solid var(--rule);border-radius:14px;padding:12px}.w61g b{font:800 20px var(--font-head);display:block}.w61g span{color:var(--mute);font:600 13px var(--font)}.w61pb{height:12px;border-radius:6px;background:var(--rule);margin-top:6px}.w61pb i{display:block;height:100%;width:60%;border-radius:6px;background:var(--ac)}</style><div class=\"w61sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w61av\"><i></i><span style=\"position:absolute;right:18px;top:14px;font-size:22px\">⚙</span></div><div class=\"w61w\"><div class=\"w61h2\" style=\"font-size:24px\">Lena</div><div style=\"color:var(--mute);font:600 14px var(--font)\">lena_lernt · Dabei seit Dezember 2026</div><div style=\"margin:8px 0;font:700 14px var(--font)\">3 Folge ich · 5 Follower</div><div class=\"w61h2\" style=\"margin-top:14px\">Statistik</div><div class=\"w61g\"><div><b>12</b><span>Tage-Serie</span></div><div><b>1.240</b><span>Gesamt-XP</span></div><div><b>Bronze</b><span>Aktuelle Liga</span></div><div><b>0</b><span>Top-3-Platzierungen</span></div></div><div class=\"w61h2\" style=\"margin-top:16px\">Erfolge</div><div style=\"margin-top:8px;font:700 15px var(--font)\">Feuerfest · Stufe 2</div><div class=\"w61pb\"><i></i></div></div><nav class=\"w61dt\"><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11 12 4l9 7v9H3z\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg></span><span class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3zM3 9l2-5h14l2 5M10 12h4\"/></svg></span><span class=\"on\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 15-5 16 0\"/></svg></span></nav></div>",
+     "marke": "marktfuehrer",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 3,
+       "D": 5,
+       "E": 1,
+       "F": 4,
+       "summe": 62.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 62.0,
+      "sperre": "Nachzeichnung, wird nie gebaut"
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-1.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Lernausweis",
+     "text": "Oben ein Lernausweis: Lernsprache, Niveau, Anlass mit Reisedatum, Minuten je Tag. Darunter die Serie als 7 Kästchen der Woche mit dem freien Tag (1 je Woche, ohne Bezahlen). Dann die App-Sprache direkt sichtbar: „Wie das iPhone“ + 8 Sprachen in zwei Spalten. Zuletzt Datenschutz-Zeile.",
+     "html": "<div class=\"w62r\"><style>.w62r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w62r *{box-sizing:border-box;margin:0;padding:0}.w62sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w62lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w62h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w62h2{font:700 20px/1.15 var(--font-head)}.w62bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w62k1{fill:var(--p1)}.w62k2{fill:var(--p2)}.w62k3{fill:var(--p3)}.w62k4{fill:var(--ac2)}.w62ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w62ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w62tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w62tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w62tb b.on{color:var(--fg)}.w62tb b.on svg{stroke-width:2.4}.w62tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w62tb .cam{flex:0 0 78px;color:var(--fg)}.w62tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w62tb .cam svg{margin:0;stroke:var(--onac)}.w62w{padding:4px 16px}.w62id{background:var(--card);border:var(--bw) solid var(--line);border-top:5px solid var(--ac2);display:grid;grid-template-columns:1fr 1fr}.w62id div{padding:7px 10px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}.w62id b{display:block;font:800 16px var(--font-mono)}.w62wk{display:flex;gap:4px;margin-top:6px}.w62wk span{flex:1;height:46px;border:var(--bw) solid var(--line);font:700 11px var(--font-mono);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card)}.w62wk span.x{background:var(--fg);color:var(--bg)}.w62wk span.f{background:var(--c2)}.w62wk span.t{background:var(--ac);color:var(--onac)}.w62sp{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:4px}.w62sp span{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule);font:600 14px var(--font)}.w62sp i{width:14px;height:14px;border:var(--bw) solid var(--line)}.w62sp i.on{background:var(--fg);box-shadow:inset 0 0 0 3px var(--card)}</style><div class=\"w62sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w62w\"><div class=\"w62h1\" style=\"margin-bottom:8px\">Ich</div><div class=\"w62id\"><div><span class=\"w62lb\">Lerne</span><b>Italienisch</b></div><div><span class=\"w62lb\">Niveau</span><b>A2 (selbst)</b></div><div><span class=\"w62lb\">Anlass</span><b>Reise Bologna</b></div><div><span class=\"w62lb\">Abreise</span><b>12.04.2027</b></div><div style=\"border-bottom:0\"><span class=\"w62lb\">Pro Tag</span><b>5 Minuten</b></div><div style=\"border-bottom:0\"><span class=\"w62lb\">Erinnerung</span><b>19:30</b></div></div><div style=\"display:flex;justify-content:space-between;margin-top:14px\"><span class=\"w62lb\">Serie · 12 Tage</span><span class=\"w62lb\">1 freier Tag je Woche</span></div><div class=\"w62wk\"><span class=\"x\">MO<b>✓</b></span><span class=\"x\">DI<b>✓</b></span><span class=\"x\">MI<b>✓</b></span><span class=\"f\">DO<b>frei</b></span><span class=\"x\">FR<b>✓</b></span><span class=\"x\">SA<b>✓</b></span><span class=\"t\">SO<b>heute</b></span></div><div class=\"w62lb\" style=\"margin-top:14px\">App-Sprache</div><div class=\"w62sp\"><span><i class=\"on\"></i>Wie das iPhone</span><span><i class=\"\"></i>Deutsch</span><span><i class=\"\"></i>English</span><span><i class=\"\"></i>Français</span><span><i class=\"\"></i>Español</span><span><i class=\"\"></i>Italiano</span><span><i class=\"\"></i>Português</span><span><i class=\"\"></i>Nederlands</span><span><i class=\"\"></i>Polski</span><span><i></i>Lernsprache ändern ›</span></div><p style=\"font:400 13px var(--font);color:var(--mute);margin-top:10px\">Wörter, Fotos und Serie bleiben nur auf diesem iPhone. Nur das Foto geht kurz zur Auswertung.</p></div><nav class=\"w62tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 92.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 92.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-2.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": true
+    },
+    {
+     "name": "Einstellungs-Liste mit Kopfzahl",
+     "text": "Oben groß die Serie als Zahl mit Satz „davon 1 freier Tag diese Woche noch offen“; darunter eine dichte Einstellungs-Liste mit Werten rechts (Lernsprache, App-Sprache, Niveau, Minuten, Reise, Daten).",
+     "html": "<div class=\"w63r\"><style>.w63r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w63r *{box-sizing:border-box;margin:0;padding:0}.w63sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w63lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w63h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w63h2{font:700 20px/1.15 var(--font-head)}.w63bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w63k1{fill:var(--p1)}.w63k2{fill:var(--p2)}.w63k3{fill:var(--p3)}.w63k4{fill:var(--ac2)}.w63ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w63ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w63tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w63tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w63tb b.on{color:var(--fg)}.w63tb b.on svg{stroke-width:2.4}.w63tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w63tb .cam{flex:0 0 78px;color:var(--fg)}.w63tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w63tb .cam svg{margin:0;stroke:var(--onac)}.w63w{padding:6px 20px}.w63big{font:800 96px/0.9 var(--font-head)}.w63ro{display:flex;justify-content:space-between;padding:13px 0;border-bottom:var(--bw) solid var(--line);font:600 16px var(--font)}.w63ro b{font:700 15px var(--font-mono)}</style><div class=\"w63sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w63w\"><div class=\"w63lb\">Serie</div><div style=\"display:flex;align-items:flex-end;gap:12px;margin:4px 0 6px\"><span class=\"w63big\">12</span><span class=\"w63h2\">Tage<br>am Stück</span></div><p style=\"font:400 14px var(--font);color:var(--mute);margin-bottom:16px\">Diese Woche ist noch 1 freier Tag offen – ohne Bezahlen.</p><div class=\"w63ro\"><span>Lernsprache</span><b>Italienisch ›</b></div><div class=\"w63ro\"><span>App-Sprache</span><b>Wie das iPhone ›</b></div><div class=\"w63ro\"><span>Niveau</span><b>A2 ›</b></div><div class=\"w63ro\"><span>Minuten am Tag</span><b>5 ›</b></div><div class=\"w63ro\"><span>Reise</span><b>Bologna · 12.04.2027 ›</b></div><div class=\"w63ro\"><span>Erinnerung</span><b>19:30 ›</b></div><div class=\"w63ro\"><span>Wortfang Voll</span><b>testen ›</b></div><div class=\"w63ro\"><span>Daten</span><b>nur auf dem iPhone ›</b></div></div><nav class=\"w63tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 5,
+       "C": 4,
+       "D": 5,
+       "E": 2,
+       "F": 5,
+       "summe": 80.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 80.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-3.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Sprachen-Tafel",
+     "text": "Die Sprachwahl als Tafel aus 9 Klappen (Wie das iPhone + 8), die gewählte gelb. Darüber Lernsprache und Serie in einer Zeile, darunter Reise-Modus und Daten. Für Menschen, die häufig umstellen.",
+     "html": "<div class=\"w64r\"><style>.w64r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w64r *{box-sizing:border-box;margin:0;padding:0}.w64sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w64lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w64h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w64h2{font:700 20px/1.15 var(--font-head)}.w64bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w64k1{fill:var(--p1)}.w64k2{fill:var(--p2)}.w64k3{fill:var(--p3)}.w64k4{fill:var(--ac2)}.w64ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w64ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w64tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w64tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w64tb b.on{color:var(--fg)}.w64tb b.on svg{stroke-width:2.4}.w64tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w64tb .cam{flex:0 0 78px;color:var(--fg)}.w64tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w64tb .cam svg{margin:0;stroke:var(--onac)}.w64w{padding:6px 16px}.w64kl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.w64kl span{height:58px;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px var(--font-mono);text-transform:uppercase;position:relative;border-radius:var(--radius)}.w64kl span.on{background:var(--ac);color:var(--onac)}.w64ln{display:flex;justify-content:space-between;border-bottom:var(--bw) solid var(--line);padding:11px 0;font:600 15px var(--font)}</style><div class=\"w64sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w64w\"><div class=\"w64h1\">Ich</div><div class=\"w64ln\" style=\"margin-top:10px\"><span>Italienisch · A2</span><b>Serie 12 · 1 frei</b></div><div class=\"w64lb\" style=\"margin-top:16px\">App-Sprache</div><div class=\"w64kl\"><span class=\"\">Wie das iPhone</span><span class=\"on\">Deutsch</span><span class=\"\">English</span><span class=\"\">Français</span><span class=\"\">Español</span><span class=\"\">Italiano</span><span class=\"\">Português</span><span class=\"\">Nederlands</span><span class=\"\">Polski</span></div><div class=\"w64ln\"><span>Reise-Modus</span><b>Bologna 12.04.2027</b></div><div class=\"w64ln\"><span>Minuten am Tag</span><b>5</b></div><div class=\"w64ln\"><span>Daten</span><b>nur auf diesem iPhone</b></div></div><nav class=\"w64tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 76.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 76.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-4.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Jahres-Kalenderblatt",
+     "text": "Die Serie als Kalenderblatt Dezember: geübte Tage schwarz, freier Tag schraffiert, heute gelb. Darunter Profil-Zeilen und die Sprachwahl als aufklappbare Zeile.",
+     "html": "<div class=\"w65r\"><style>.w65r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w65r *{box-sizing:border-box;margin:0;padding:0}.w65sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w65lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w65h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w65h2{font:700 20px/1.15 var(--font-head)}.w65bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w65k1{fill:var(--p1)}.w65k2{fill:var(--p2)}.w65k3{fill:var(--p3)}.w65k4{fill:var(--ac2)}.w65ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w65ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w65tb{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:var(--bw) solid var(--line);display:flex;align-items:flex-start;padding:9px 4px 0}.w65tb b{flex:1;text-align:center;font:700 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.w65tb b.on{color:var(--fg)}.w65tb b.on svg{stroke-width:2.4}.w65tb svg{display:block;margin:0 auto 5px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.w65tb .cam{flex:0 0 78px;color:var(--fg)}.w65tb .cam i{display:flex;width:64px;height:48px;margin:-3px auto 5px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center}.w65tb .cam svg{margin:0;stroke:var(--onac)}.w65w{padding:6px 18px}.w65cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.w65cal span{height:34px;border:var(--bw) solid var(--line);font:700 12px/32px var(--font-mono);text-align:center}.w65cal .x{background:var(--fg);color:var(--bg)}.w65cal .f{background:repeating-linear-gradient(45deg,var(--card) 0 3px,var(--line) 3px 4px)}.w65cal .t{background:var(--ac);color:var(--onac)}.w65ln{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 0;font:600 15px var(--font)}</style><div class=\"w65sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w65w\"><div class=\"w65h1\">Dezember</div><div class=\"w65lb\" style=\"margin-top:4px\">12 Tage Serie · freier Tag am Do</div><div class=\"w65cal\"><span class=\"\">1</span><span class=\"x\">2</span><span class=\"x\">3</span><span class=\"x\">4</span><span class=\"x\">5</span><span class=\"x\">6</span><span class=\"x\">7</span><span class=\"x\">8</span><span class=\"x\">9</span><span class=\"f\">10</span><span class=\"x\">11</span><span class=\"x\">12</span><span class=\"x\">13</span><span class=\"t\">14</span><span class=\"\">15</span><span class=\"\">16</span><span class=\"\">17</span><span class=\"\">18</span><span class=\"\">19</span><span class=\"\">20</span><span class=\"\">21</span><span class=\"\">22</span><span class=\"\">23</span><span class=\"\">24</span><span class=\"\">25</span><span class=\"\">26</span><span class=\"\">27</span><span class=\"\">28</span><span class=\"\">29</span><span class=\"\">30</span><span class=\"\">31</span></div><div style=\"margin-top:14px\"><div class=\"w65ln\"><span>Lernsprache</span><b>Italienisch</b></div><div class=\"w65ln\"><span>App-Sprache</span><b>Wie das iPhone ▾</b></div><div class=\"w65ln\"><span>Niveau</span><b>A2</b></div><div class=\"w65ln\"><span>Minuten am Tag</span><b>5</b></div><div class=\"w65ln\"><span>Daten</span><b>nur auf dem iPhone</b></div></div></div><nav class=\"w65tb\"><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v13H3zM3 10h18M7 14h8\"/></svg>Heute</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Szenen</b><b class=\"cam\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Fangen</b><b class=\"\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11h18v9H3zM6 11V5h12v6M9 8h6\"/></svg>Wörter</b><b class=\"on\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 5h18v14H3z\"/><circle cx=\"9\" cy=\"11\" r=\"2.5\"/><path d=\"M5.5 17c1-2.5 6-2.5 7 0M15 10h4M15 14h3\"/></svg>Ich</b></nav></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 80.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 80.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-5.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    }
+   ],
+   "abstand": {
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "anders"
+    },
+    "aufbau_anders": "5/6",
+    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+   }
+  },
+  {
+   "titel": "Bezahlseite",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Super-Angebot mit Vergleichstabelle",
+     "text": "Nachzeichnung: farbige Vollfläche, großer Titel „7 Tage kostenlos testen“, Vergleichstabelle Gratis gegen Abo mit Häkchen, Zeitleiste Heute/Tag 5/Tag 7, großer Knopf unten, darunter klein „Nein danke“.",
+     "html": "<div class=\"w71r\"><style>.w71r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w71r *{box-sizing:border-box;margin:0;padding:0}.w71sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w71lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w71h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w71h2{font:700 20px/1.15 var(--font-head)}.w71bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w71k1{fill:var(--p1)}.w71k2{fill:var(--p2)}.w71k3{fill:var(--p3)}.w71k4{fill:var(--ac2)}.w71ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w71ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w71dt{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--bg);border-top:2px solid var(--rule);display:flex;justify-content:space-around;padding:10px 10px 0}.w71dt span{width:54px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid transparent;color:var(--mute)}.w71dt span.on{border-color:var(--c4);background:var(--card);color:var(--fg)}.w71dt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.w71dh{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px;border-bottom:2px solid var(--rule);font:800 16px var(--font-head)}.w71dh span{display:flex;align-items:center;gap:6px}.w71dh svg{width:24px;height:24px}.w71fl{width:34px;height:24px;border-radius:6px;border:2px solid var(--rule);display:flex;overflow:hidden}.w71fl i{flex:1}.w71d3{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ac);color:var(--onac);font:800 16px var(--font-head);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--line)}.w71r{background:var(--c4)}.w71t{font:800 30px/1.1 var(--font-head);text-align:center;padding:28px 24px 18px}.w71tb2{margin:0 18px;background:var(--bg);border-radius:16px;padding:6px 14px}.w71tr{display:grid;grid-template-columns:1fr 56px 56px;padding:10px 0;border-bottom:2px solid var(--rule);font:700 15px var(--font);text-align:center}.w71tr span:first-child{text-align:left}.w71tl{margin:18px 30px;border-left:4px solid var(--bg);padding-left:16px;font:700 15px var(--font)}.w71tl p{margin-bottom:12px}</style><div class=\"w71sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w71t\">7 Tage kostenlos testen</div><div class=\"w71tb2\"><div class=\"w71tr\" style=\"color:var(--mute)\"><span></span><span>Gratis</span><span>Super</span></div><div class=\"w71tr\"><span>Unbegrenzte Energie</span><span>–</span><span>✓</span></div><div class=\"w71tr\"><span>Keine Werbung</span><span>–</span><span>✓</span></div><div class=\"w71tr\"><span>Persönliche Übung</span><span>–</span><span>✓</span></div><div class=\"w71tr\"><span>Lektionen</span><span>✓</span><span>✓</span></div></div><div class=\"w71tl\"><p>Heute · volle Funktionen</p><p>Tag 5 · Erinnerung</p><p>Tag 7 · Abo beginnt</p></div><div class=\"w71d3\" style=\"position:absolute;left:20px;right:20px;bottom:76px\">Kostenlos testen</div><div style=\"position:absolute;left:0;right:0;bottom:36px;text-align:center;font:800 15px var(--font-head);text-transform:uppercase\">Nein danke</div></div>",
+     "marke": "marktfuehrer",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 2,
+       "D": 5,
+       "E": 1,
+       "F": 4,
+       "summe": 64.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 64.0,
+      "sperre": "Nachzeichnung, wird nie gebaut"
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-1.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Beleg mit Abbuchungstag",
+     "text": "Ruhige Seite wie ein Beleg: oben, was gratis bleibt (zuerst!), dann was „Voll“ dazu bringt; zwei Preis-Zeilen (Jahr vorausgewählt mit Monatswert, Monat); darunter der Ablauf mit echten Daten: heute 0,00 €, Erinnerung am 19.12., Abbuchung am 21.12.2026. Breiter Knopf, Kündigen-Hinweis, Wiederherstellen.",
+     "html": "<div class=\"w72r\"><style>.w72r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w72r *{box-sizing:border-box;margin:0;padding:0}.w72sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w72lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w72h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w72h2{font:700 20px/1.15 var(--font-head)}.w72bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w72k1{fill:var(--p1)}.w72k2{fill:var(--p2)}.w72k3{fill:var(--p3)}.w72k4{fill:var(--ac2)}.w72ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w72ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w72w{padding:4px 18px}.w72x{position:absolute;right:18px;top:52px}.w72cl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.w72cl div{border-top:3px solid var(--line);padding-top:4px}.w72cl p{font:400 13px/1.35 var(--font);margin-top:3px}.w72pr{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;border:var(--bw) solid var(--line);background:var(--card);padding:10px 12px;margin-top:6px}.w72pr i{width:18px;height:18px;border:var(--bw) solid var(--line);border-radius:50%}.w72pr.on{border-width:3px}.w72pr.on i{background:var(--fg);box-shadow:inset 0 0 0 3px var(--card)}.w72pr b{font:800 17px var(--font)}.w72pr span{font:400 13px var(--font);color:var(--mute)}.w72pr em{font:800 18px var(--font-mono);font-style:normal}.w72bg{background:var(--card);border:var(--bw) dashed var(--line);margin-top:12px;padding:8px 12px}.w72bg div{display:flex;justify-content:space-between;font:700 14px var(--font-mono);padding:4px 0}.w72sm{font:400 12px var(--font);color:var(--mute);text-align:center;margin-top:8px}</style><div class=\"w72sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><span class=\"w72x\"><svg class=\"w72ic\" viewBox=\"0 0 24 24\"><path d=\"M5 5l14 14M19 5L5 19\"/></svg></span><div class=\"w72w\"><div class=\"w72lb\">Wortfang Voll</div><div class=\"w72h1\" style=\"margin-top:4px\">Ehrlich gerechnet.</div><div class=\"w72cl\"><div><span class=\"w72lb\">Bleibt gratis</span><p>Startpaket mit 12 Szenen</p><p>3 Fotos am Tag fangen</p><p>Tagesrunde und Serie</p><p>Alle gefangenen Wörter behalten</p></div><div><span class=\"w72lb\">Voll bringt dazu</span><p>Unbegrenzt Fotos und Text-Fotos</p><p>Reise-Modus mit Datum</p><p>Alle 8 Lernsprachen</p><p>Keine Werbung – nie, auch gratis nicht</p></div></div><div class=\"w72pr on\"><i></i><div><b>Jahr</b><br><span>entspricht 4,17 € im Monat · 53 % günstiger</span></div><em>49,99 €</em></div><div class=\"w72pr\"><i></i><div><b>Monat</b><br><span>monatlich kündbar</span></div><em>8,99 €</em></div><div class=\"w72bg\"><div><span>Heute, 14.12.</span><span>0,00 €</span></div><div><span>19.12. Erinnerung</span><span>Mitteilung</span></div><div style=\"border-top:var(--bw) solid var(--line)\"><span>21.12.2026 Abbuchung</span><span>49,99 €</span></div></div><div class=\"w72bt\" style=\"margin-top:12px\">7 Tage kostenlos testen</div><p class=\"w72sm\">Bis 20.12. in den iPhone-Einstellungen kündigen – dann kostet es nichts.<br>Käufe wiederherstellen · Bedingungen · Datenschutz</p></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 92.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 92.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-2.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": true
+    },
+    {
+     "name": "Zwei Spalten gratis/voll",
+     "text": "Zwei gleich breite Spalten nebeneinander: links „gratis“, rechts „Voll“, jede mit ihrer Liste; darunter die Preise als zwei Knöpfe nebeneinander und eine Zeile mit Abbuchungstag.",
+     "html": "<div class=\"w73r\"><style>.w73r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w73r *{box-sizing:border-box;margin:0;padding:0}.w73sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w73lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w73h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w73h2{font:700 20px/1.15 var(--font-head)}.w73bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w73k1{fill:var(--p1)}.w73k2{fill:var(--p2)}.w73k3{fill:var(--p3)}.w73k4{fill:var(--ac2)}.w73ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w73ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w73w{padding:8px 18px}.w73two{display:flex;border:var(--bw) solid var(--line);margin-top:14px}.w73two div{flex:1;padding:12px}.w73two div+div{border-left:var(--bw) solid var(--line);background:var(--card)}.w73two p{font:400 14px var(--font);padding:5px 0;border-bottom:1px solid var(--rule)}.w73pp{display:flex;gap:10px;margin-top:16px}.w73pp div{flex:1;border:var(--bw) solid var(--line);padding:12px;text-align:center}.w73pp b{display:block;font:800 22px var(--font-head)}.w73pp div.on{background:var(--ac);color:var(--onac);border-width:3px}</style><div class=\"w73sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w73w\"><div class=\"w73h1\">Gratis oder Voll?</div><div class=\"w73two\"><div><span class=\"w73lb\">gratis</span><p>Startpaket mit 12 Szenen</p><p>3 Fotos am Tag fangen</p><p>Tagesrunde und Serie</p><p>Alle gefangenen Wörter behalten</p></div><div><span class=\"w73lb\">Voll</span><p>Unbegrenzt Fotos und Text-Fotos</p><p>Reise-Modus mit Datum</p><p>Alle 8 Lernsprachen</p><p>plus alles aus „gratis“</p></div></div><div class=\"w73pp\"><div class=\"on\"><b>49,99 €</b>im Jahr</div><div><b>8,99 €</b>im Monat</div></div><p style=\"font:600 14px var(--font);margin-top:14px\">7 Tage gratis. Erste Abbuchung am 21.12.2026, Erinnerung zwei Tage vorher.</p><div class=\"w73bt\" style=\"position:absolute;left:18px;right:18px;bottom:60px\">Test starten</div><p style=\"position:absolute;left:0;right:0;bottom:30px;text-align:center;font:400 12px var(--font);color:var(--mute)\">Kündigen in den iPhone-Einstellungen · Wiederherstellen</p></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 3,
+       "F": 4,
+       "summe": 79.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 79.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-3.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Zeitleiste zuerst",
+     "text": "Die Seite beginnt mit dem Ablauf als senkrechter Linie: heute, 19.12. Erinnerung, 21.12. Abbuchung. Danach erst Preise und was gratis bleibt; für Menschen, die Abo-Fallen fürchten.",
+     "html": "<div class=\"w74r\"><style>.w74r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w74r *{box-sizing:border-box;margin:0;padding:0}.w74sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w74lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w74h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w74h2{font:700 20px/1.15 var(--font-head)}.w74bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w74k1{fill:var(--p1)}.w74k2{fill:var(--p2)}.w74k3{fill:var(--p3)}.w74k4{fill:var(--ac2)}.w74ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w74ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w74w{padding:8px 20px}.w74tl{border-left:3px solid var(--line);margin:18px 0 18px 8px;padding-left:18px}.w74tl div{position:relative;padding-bottom:18px}.w74tl div:before{content:'';position:absolute;left:-27px;top:2px;width:14px;height:14px;background:var(--bg);border:3px solid var(--line)}.w74tl div.on:before{background:var(--ac)}.w74tl b{font:800 18px var(--font-head);display:block}.w74tl span{font:400 14px var(--font);color:var(--mute)}.w74ro{display:flex;justify-content:space-between;border-top:var(--bw) solid var(--line);padding:10px 0;font:700 16px var(--font)}</style><div class=\"w74sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w74w\"><div class=\"w74h1\">So läuft der Test</div><div class=\"w74tl\"><div class=\"on\"><b>Heute, 14.12.</b><span>Alles frei, 0,00 €</span></div><div><b>19.12.</b><span>Wir erinnern dich per Mitteilung</span></div><div style=\"padding-bottom:0\"><b>21.12.2026</b><span>49,99 € fürs Jahr – außer du kündigst vorher</span></div></div><div class=\"w74ro\"><span>Jahr</span><span>49,99 € · 4,17 €/Monat</span></div><div class=\"w74ro\"><span>Monat</span><span>8,99 €</span></div><div class=\"w74ro\" style=\"font-weight:400;font-size:14px\"><span>Gratis bleibt</span><span>Startpaket · 3 Fotos/Tag · Tagesrunde</span></div><div class=\"w74bt\" style=\"margin-top:16px\">7 Tage testen</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 5,
+       "C": 5,
+       "D": 3,
+       "E": 4,
+       "F": 5,
+       "summe": 87.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 87.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-4.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    },
+    {
+     "name": "Preisschild-Etiketten",
+     "text": "Die beiden Preise als große Etiketten (Prägeband), daneben in einem Satz, was sie bedeuten. Oben eine Liste „gratis für immer“, unten Abbuchungstag und Knopf.",
+     "html": "<div class=\"w75r\"><style>.w75r{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font)}.w75r *{box-sizing:border-box;margin:0;padding:0}.w75sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 34px;font:700 15px var(--font)}.w75lb{font:700 11px/1.2 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.w75h1{font:800 32px/1.02 var(--font-head);letter-spacing:-.01em}.w75h2{font:700 20px/1.15 var(--font-head)}.w75bt{display:flex;align-items:center;justify-content:center;height:54px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);border-radius:var(--radius);font:800 17px var(--font-head)}.w75k1{fill:var(--p1)}.w75k2{fill:var(--p2)}.w75k3{fill:var(--p3)}.w75k4{fill:var(--ac2)}.w75ks{fill:none;stroke:var(--p2);stroke-width:5;stroke-linecap:round}.w75ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.w75w{padding:8px 18px}.w75tp{display:inline-block;background:var(--ac);color:var(--onac);font:800 30px var(--font-mono);padding:8px 18px;border:var(--bw) solid var(--line);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}.w75tp.b{background:var(--card);color:var(--fg)}.w75pr{display:flex;align-items:center;gap:14px;margin-top:12px}.w75pr p{font:400 14px var(--font)}.w75g p{font:600 15px var(--font);border-bottom:1px solid var(--rule);padding:6px 0}</style><div class=\"w75sb\"><span>9:41</span><span style=\"font-size:12px;letter-spacing:2px\">▪▪▪ ▬</span></div><div class=\"w75w\"><div class=\"w75lb\">gratis für immer</div><div class=\"w75g\" style=\"margin:6px 0 20px\"><p>Startpaket mit 12 Szenen</p><p>3 Fotos am Tag fangen</p><p>Tagesrunde und Serie</p><p>Alle gefangenen Wörter behalten</p></div><div class=\"w75h2\">Wortfang Voll</div><div class=\"w75pr\"><span class=\"w75tp\">49,99 €</span><p>pro Jahr,<br>4,17 € im Monat</p></div><div class=\"w75pr\"><span class=\"w75tp b\">8,99 €</span><p>pro Monat,<br>monatlich kündbar</p></div><p style=\"font:400 14px var(--font);margin-top:18px\">7 Tage gratis · Abbuchung am 21.12.2026 · Erinnerung am 19.12.</p><div class=\"w75bt\" style=\"margin-top:14px\">Test starten</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 78.0
+      },
+      "pruefer": "ausstehend",
+      "mittel": 78.0
+     },
+     "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-5.jpg",
+     "zweig": "claude/sprachen-leitbild",
+     "platz1": false
+    }
+   ],
+   "abstand": {
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "aufbau_anders": "4/6",
+    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+   }
+  }
+ ],
+ "bewertung": [
+  {
+   "bildschirm": "Heute (Start)",
+   "platz1": "Runde oben, Merktreppe, Foto-Szenen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Lernpfad",
+     "claude": 64.0,
+     "pruefer": null,
+     "mittel": 64.0
+    },
+    {
+     "name": "Runde oben, Merktreppe, Foto-Szenen",
+     "claude": 92.0,
+     "pruefer": null,
+     "mittel": 92.0
+    },
+    {
+     "name": "Abfahrtstafel",
+     "claude": 83.0,
+     "pruefer": null,
+     "mittel": 83.0
+    },
+    {
+     "name": "Foto zuerst",
+     "claude": 76.0,
+     "pruefer": null,
+     "mittel": 76.0
+    },
+    {
+     "name": "Wochenzettel",
+     "claude": 78.0,
+     "pruefer": null,
+     "mittel": 78.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Tagesrunde (eine Aufgabe)",
+   "platz1": "Karte aus der eigenen Küche",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Satz übersetzen",
+     "claude": 64.0,
+     "pruefer": null,
+     "mittel": 64.0
+    },
+    {
+     "name": "Karte aus der eigenen Küche",
+     "claude": 92.0,
+     "pruefer": null,
+     "mittel": 92.0
+    },
+    {
+     "name": "Satz aus Prägeband legen",
+     "claude": 78.0,
+     "pruefer": null,
+     "mittel": 78.0
+    },
+    {
+     "name": "Karte umdrehen",
+     "claude": 89.0,
+     "pruefer": null,
+     "mittel": 89.0
+    },
+    {
+     "name": "Hören und Lücke",
+     "claude": 80.0,
+     "pruefer": null,
+     "mittel": 80.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Fangen (Ergebnis nach dem Foto)",
+   "platz1": "Nummern am Foto + Wortliste",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Neue-Wörter-Liste",
+     "claude": 59.0,
+     "pruefer": null,
+     "mittel": 59.0
+    },
+    {
+     "name": "Nummern am Foto + Wortliste",
+     "claude": 92.0,
+     "pruefer": null,
+     "mittel": 92.0
+    },
+    {
+     "name": "Etiketten am Bild",
+     "claude": 81.0,
+     "pruefer": null,
+     "mittel": 81.0
+    },
+    {
+     "name": "Text-Foto: Speisekarte Zeile für Zeile",
+     "claude": 81.0,
+     "pruefer": null,
+     "mittel": 81.0
+    },
+    {
+     "name": "Wörterbuch-Einträge",
+     "claude": 81.0,
+     "pruefer": null,
+     "mittel": 81.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Szenen (eigene + Startpaket)",
+   "platz1": "Registerkarten + Szenen-Liste",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Abschnitte-Übersicht",
+     "claude": 62.0,
+     "pruefer": null,
+     "mittel": 62.0
+    },
+    {
+     "name": "Registerkarten + Szenen-Liste",
+     "claude": 89.0,
+     "pruefer": null,
+     "mittel": 89.0
+    },
+    {
+     "name": "Kontaktbogen",
+     "claude": 76.0,
+     "pruefer": null,
+     "mittel": 76.0
+    },
+    {
+     "name": "Nach Orten gruppiert",
+     "claude": 82.0,
+     "pruefer": null,
+     "mittel": 82.0
+    },
+    {
+     "name": "Szenen als Abfahrten",
+     "claude": 78.0,
+     "pruefer": null,
+     "mittel": 78.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Wörter (Sammlung + Wiederholungsplan)",
+   "platz1": "Merktreppe + Plan",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Üben-Reiter mit Wortliste",
+     "claude": 67.0,
+     "pruefer": null,
+     "mittel": 67.0
+    },
+    {
+     "name": "Merktreppe + Plan",
+     "claude": 92.0,
+     "pruefer": null,
+     "mittel": 92.0
+    },
+    {
+     "name": "Fälligkeits-Streifen 30 Tage",
+     "claude": 78.0,
+     "pruefer": null,
+     "mittel": 78.0
+    },
+    {
+     "name": "Wörterbuch A–Z mit Daumenregister",
+     "claude": 67.0,
+     "pruefer": null,
+     "mittel": 67.0
+    },
+    {
+     "name": "Etiketten-Wand",
+     "claude": 73.0,
+     "pruefer": null,
+     "mittel": 73.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Ich (Profil, Sprache, Serie)",
+   "platz1": "Lernausweis",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Profil mit Statistik-Kacheln",
+     "claude": 62.0,
+     "pruefer": null,
+     "mittel": 62.0
+    },
+    {
+     "name": "Lernausweis",
+     "claude": 92.0,
+     "pruefer": null,
+     "mittel": 92.0
+    },
+    {
+     "name": "Einstellungs-Liste mit Kopfzahl",
+     "claude": 80.0,
+     "pruefer": null,
+     "mittel": 80.0
+    },
+    {
+     "name": "Sprachen-Tafel",
+     "claude": 76.0,
+     "pruefer": null,
+     "mittel": 76.0
+    },
+    {
+     "name": "Jahres-Kalenderblatt",
+     "claude": 80.0,
+     "pruefer": null,
+     "mittel": 80.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Bezahlseite",
+   "platz1": "Beleg mit Abbuchungstag",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Duolingo): Super-Angebot mit Vergleichstabelle",
+     "claude": 64.0,
+     "pruefer": null,
+     "mittel": 64.0
+    },
+    {
+     "name": "Beleg mit Abbuchungstag",
+     "claude": 92.0,
+     "pruefer": null,
+     "mittel": 92.0
+    },
+    {
+     "name": "Zwei Spalten gratis/voll",
+     "claude": 79.0,
+     "pruefer": null,
+     "mittel": 79.0
+    },
+    {
+     "name": "Zeitleiste zuerst",
+     "claude": 87.0,
+     "pruefer": null,
+     "mittel": 87.0
+    },
+    {
+     "name": "Preisschild-Etiketten",
+     "claude": 78.0,
+     "pruefer": null,
+     "mittel": 78.0
+    }
+   ]
+  }
+ ],
+ "abstand": {
+  "sichtbar": {
+   "farbwelt": "anders",
+   "schrift": "anders",
+   "formen": "anders",
+   "symbole": "anders",
+   "startanordnung": "anders",
+   "wortwahl": "anders"
+  },
+  "sichtbar_text": {
+   "Farbwelt": "anders (Kühlgrau, Tinte, Prägeband-Blau und -Rot statt Weiß mit kräftigem Grün)",
+   "Schrift": "anders (Staatliches als geprägte Schmalschrift + Heebo statt runder fetter Grotesk)",
+   "Formen": "anders (3-px-Ecken, 2-px-Tinte-Linien, Bandstreifen mit schrägem Anschnitt statt runder Knöpfe mit Unterkante)",
+   "Symbole": "anders (eigene Strich-Symbole: Tageskarte, Bildrahmen, Sucher-Ecken, Wortkasten, Ausweis; kein Haus/Schild/Truhe)",
+   "Startanordnung": "anders (Tagesrunde-Block + Merktreppe + Foto-Szenen + Reise-Streifen statt Lernpfad aus Stationen)",
+   "Wortwahl": "anders (Tagesrunde, Fangen, Szenen, Stufe, fällig, Voll statt Lektion, XP, Liga, Edelsteine, Energie)"
+  },
+  "sichtbar_anders": "6/6",
+  "bildschirme": [
+   {
+    "bildschirm": "Heute (Start)",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    },
+    "gegenprobe": "ausstehend"
+   },
+   {
+    "bildschirm": "Tagesrunde (eine Aufgabe)",
+    "aufbau": {
+     "a": "anders",
+     "b": "gleich",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "ausstehend"
+   },
+   {
+    "bildschirm": "Fangen (Ergebnis nach dem Foto)",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "anders"
+    },
+    "gegenprobe": "ausstehend"
+   },
+   {
+    "bildschirm": "Szenen (eigene + Startpaket)",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    },
+    "gegenprobe": "ausstehend"
+   },
+   {
+    "bildschirm": "Wörter (Sammlung + Wiederholungsplan)",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "ausstehend"
+   },
+   {
+    "bildschirm": "Ich (Profil, Sprache, Serie)",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "anders"
+    },
+    "gegenprobe": "ausstehend"
+   },
+   {
+    "bildschirm": "Bezahlseite",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "ausstehend"
+   }
+  ],
+  "markenzeichen": [
+   "Merktreppe als Fortschrittsbild: fünf nach rechts ansteigende Stufen (1–3–7–14–30 Tage), auf jeder ein Prägeband mit der Wortzahl; oben angekommen sitzt das Wort – statt Pfad, Ring oder Balken",
+   "Eigene Foto-Szenen auf dem Start („Meine Küche“, „Bar Centrale“) mit Wort-Etiketten an den Dingen, dazu der Reise-Streifen „Bologna · 12.04.2027 · noch 119 Tage“"
+  ],
+  "gegenprobe_gesamt": "ausstehend",
+  "ki_look": "Agentur (Selbstprüfung); blinder Prüfer ausstehend"
+ },
+ "vorschau": [
+  "Apps/Wortfang/entwuerfe/bilder/stil-1.jpg",
+  "Apps/Wortfang/entwuerfe/bilder/stil-2.jpg",
+  "Apps/Wortfang/entwuerfe/bilder/stil-3.jpg",
+  "Apps/Wortfang/entwuerfe/bilder/stil-4.jpg",
+  "Apps/Wortfang/entwuerfe/bilder/stil-5.jpg"
+ ],
+ "bewertung_datei": "Apps/Wortfang/entwuerfe/bewertung.md (Zweig claude/sprachen-leitbild)"
+}
