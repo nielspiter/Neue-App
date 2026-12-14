@@ -156,3 +156,14 @@ go-go-gaia.com, designerdigital.uk, pregnancyapp.com, webmd.com/women/estimate-d
 ## 5. Was daraus folgt (Kurzfassung für das Soll)
 Menü wie Pregnancy+ (Heute · Woche/Zeitleiste · Werkzeuge · Profil) mit unserem großen Knopf für die Essens-Prüfung; Werkzeuge wie Nara schnell
 eintragbar; ehrlicher Preis mit Einmalkauf-Gedanken (Nara, PregnancyPlate) – bis der Kern Einmalkauf kann: Jahr und Monat. Alles ohne Konto.
+
+## 6. Bestätigung durch Videos (14.12.2026, `docs/leitbild/videos/Bauchgefuehl/`, 11 Auswertungen, maschinell)
+- **Menü Pregnancy+ (neuere Fassung, DE „Schwangerschaft+“):** Heute · Baby · Ich · Premium/Suche · Mehr (Vid 3, 7, 8). Ältere Fassung 4 Reiter
+  Today · Baby · Me · More. Unser Menü Heute · Woche · [Essen prüfen] · Werkzeuge · Ich bildet Heute/Baby/Ich nach; „Premium“ entfällt als Reiter (ehrliche Bezahlseite).
+- **Startseite (bestätigt):** Datum + Begrüßung mit Namen, Avatar oben rechts; Fortschritt „Tag 121 · 17 Wochen, 2 Tage · 2. Trimester“; Termin und Countdown
+  „Noch 22 Wochen, 5 Tage“; großes 3D-Bild in der Mitte; Größenvergleich mit umschaltbaren Kategorien (Obst, Süßes, Tiere); Tagesartikel mit Daumen; Kacheln.
+- **Werkzeuge (bestätigt):** Geburtsplan mit Kategorien (Umgebung, Begleitung, Überwachung, Fotos, Einleitung); Namen nach Jungen/Mädchen; „My Bump“; To-do mit
+  Reitern „Vorschläge“ (je Woche) und „Meine Aufgaben“; Gewicht mit „Gewicht hinzufügen“. Wehen-Timer, Tritte, Kliniktasche, Geburtsplan hinter Premium-Schloss
+  (Vid 8 08:55) – meistgenannte Beschwerde („gesperrte Kern-Werkzeuge“). Unser Soll (gratis) ist damit bestätigt.
+- **Einstieg:** im Video nur bei iMama (letzte Periode + Zykluslänge 28 Tage). Übernahme für später: Termin aus letzter Periode im Profil-Rechner.
+- **Ideen für die nächste Runde:** Wochen-To-dos mit Vorschlägen; Geburtsplan in Kategorien; Namen nach Mädchen/Jungen; Kurzfassung „Das Wichtigste der Woche“.
