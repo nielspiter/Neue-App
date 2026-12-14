@@ -16,10 +16,10 @@
   "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 2)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
   "ampel": "gruen",
   "fortschritt": 62,
-  "stand": "Entwürfe v3 ohne KI-Look fertig, Astra-Abstimmung läuft; Testversion 2 auf TestFlight.",
+  "stand": "Neues Aussehen v3 gebaut und geprüft (grün), Testversion 3 lädt zu TestFlight; Astra-Abstimmung läuft.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
-  "naechstes": "Astra-Ergebnis abwarten (Runde 1–3), parallel Platz 1 v3 bauen (eigene Schriften, Fangliste-Tabelle, Messbrett, Stempel).",
+  "naechstes": "Astra-Bewertung + Astra-Entwürfe auswerten, Runde 2 (alle Entwürfe blind), Platz 1 bei Änderung sofort einbauen.",
   "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
   "meilensteine": [
     {
@@ -424,8 +424,8 @@
       "titel": "Design-Abstimmung mit Astra + Blindprüfung „Kein KI-Look“, Platz 1 bauen",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "v2 fiel bei „Kein KI-Look“ durch; Entwürfe v3 neu (Chartreuse und Tusche, Messbrett, Fangliste-Tabelle, Stempel). Platz 1 Claude: überall Variante 2. Astra Runde 1 angefragt, wartet in der Warteschlange.",
-      "link": "Apps/Fangbuch/entwuerfe/auswahl-v3.html (Zweig claude/fangbuch-leitbild)",
+      "ergebnis": "Entwürfe v3 ohne KI-Look; Platz 1 v3 (Chartreuse und Tusche) gebaut, Prüflauf grün (44 Tests); Testversion 3 lädt zu TestFlight. Astra-Bewertung und Astra-Entwürfe angefragt (Warteschlange).",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49329268587",
       "stunden": 4
     },
     {
@@ -585,6 +585,6 @@
     "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
     "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
   },
-  "aktualisiert": "2026-12-14 16:45 Wien",
+  "aktualisiert": "2026-12-14 17:40 Wien",
   "von": "Konto 2 · Fangbuch (Teil 2)"
 }
