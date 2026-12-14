@@ -32,7 +32,7 @@ enum RecipeReader {
             guard let data = block.data(using: .utf8),
                   let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
                   let recipe = findRecipe(json) else { continue }
-            var draft = draft(from: recipe)
+            var draft = Self.draft(from: recipe)
             draft.sourceURL = url?.absoluteString
             draft.sourceName = host
             draft.origin = isSocial(host) ? "social" : "web"

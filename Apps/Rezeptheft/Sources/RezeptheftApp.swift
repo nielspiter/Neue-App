@@ -4,9 +4,13 @@ import PhotoCore
 
 @main
 struct RezeptheftApp: App {
-    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    @State private var core: CoreServices
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLanguage.key) private var language = ""
+
+    init() {
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
+    }
 
     var body: some Scene {
         WindowGroup {

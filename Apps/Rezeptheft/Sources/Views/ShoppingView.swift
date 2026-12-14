@@ -52,7 +52,7 @@ struct ShoppingView: View {
         let done = checkedKeys
         var result: [Item] = lines.map { line in
             Item(id: "line:" + line.id, source: .line(line),
-                 amount: line.quantity.map { q in [Quantity.format(q), line.unit?.label].compactMap { $0 }.joined(separator: " ") } ?? "",
+                 amount: Self.amountText(line),
                  name: line.name, recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
                  checked: done.contains(line.id))
         }
@@ -61,6 +61,13 @@ struct ShoppingView: View {
                  unmerged: [], aisle: Aisle(rawValue: extra.aisle) ?? .other, checked: extra.checked)
         }
         return result
+    }
+
+    /// Menge mit Einheit, z. B. „1,2 kg“; ohne Menge leer.
+    private static func amountText(_ line: ShoppingLine) -> String {
+        guard let q = line.quantity else { return "" }
+        let parts: [String?] = [Quantity.format(q), line.unit?.label]
+        return parts.compactMap { $0 }.joined(separator: " ")
     }
 
     var body: some View {

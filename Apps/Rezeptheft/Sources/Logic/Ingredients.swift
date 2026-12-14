@@ -40,12 +40,14 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
     var label: String { T("unit.\(rawValue)") }
 
     /// Einheiten aus mehreren Wörtern (längste zuerst), z. B. „c. à s.“, „colher de sopa“, „fl oz“.
-    static let phrases: [(String, MeasureUnit)] = [
+    static let phrases: [(String, MeasureUnit)] = phraseList.sorted { $0.0.count > $1.0.count }
+
+    private static let phraseList: [(String, MeasureUnit)] = [
         ("colheres de sopa", .tbsp), ("colheres de chá", .tsp), ("colher de sopa", .tbsp), ("colher de chá", .tsp),
         ("cuillères à soupe", .tbsp), ("cuillères à café", .tsp), ("cuillère à soupe", .tbsp), ("cuillère à café", .tsp),
         ("c. à s.", .tbsp), ("c. à c.", .tsp), ("c. sopa", .tbsp), ("c. chá", .tsp), ("c.s.", .tbsp), ("c.c.", .tsp),
         ("fl. oz", .floz), ("fl oz", .floz)
-    ].sorted { $0.0.count > $1.0.count }
+    ]
 
     /// Wörter, die als Einheit erkannt werden (klein geschrieben, ohne Punkt). Mehrsprachig, häufigste Formen.
     static let words: [String: MeasureUnit] = {
@@ -402,7 +404,9 @@ enum ShoppingMerger {
             // Verschiedene Einheiten derselben Art → Grundeinheit.
             let base = items.reduce(0.0) { $0 + ($1.line.quantity ?? 0) * ($1.line.unit?.toBase ?? 1) }
             let kind = items.first?.line.unit?.kind ?? .mass
-            (quantity, unit) = bestUnit(base: base, kind: kind)
+            let best = bestUnit(base: base, kind: kind)
+            quantity = best.0
+            unit = best.1
         }
         if let u = unit, u == .g || u == .ml, quantity >= 1000 {
             quantity /= 1000

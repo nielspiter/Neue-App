@@ -24,8 +24,9 @@ enum Importer {
         request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
                          forHTTPHeaderField: "User-Agent")
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
-        guard let (data, response) = try? await URLSession.shared.data(for: request) else { return .failure(.network) }
-        let finalURL = response.url ?? url
+        guard let loaded = try? await URLSession.shared.data(for: request) else { return .failure(.network) }
+        let data = loaded.0
+        let finalURL = loaded.1.url ?? url
         let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
         guard var draft = RecipeReader.parseHTML(html, url: finalURL) else { return .failure(.noRecipe) }
         if let imageURL = draft.imageURL.flatMap({ URL(string: $0, relativeTo: finalURL) }) {
@@ -36,7 +37,7 @@ enum Importer {
 
     /// Bild laden und verkleinern (spart Platz auf dem iPhone).
     static func loadImage(_ url: URL) async -> Data? {
-        guard let (data, _) = try? await URLSession.shared.data(from: url), let image = UIImage(data: data) else { return nil }
+        guard let loaded = try? await URLSession.shared.data(from: url), let image = UIImage(data: loaded.0) else { return nil }
         return shrink(image)
     }
 
