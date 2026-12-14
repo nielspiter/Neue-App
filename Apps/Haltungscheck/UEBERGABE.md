@@ -20,7 +20,7 @@
   Ergebnis dann `docs/qualitaet/gegenlesen/frage-name-satzbuch-1.md` → Runde 2: beide Namenslisten + Symbole blind an Astra (ohne Herkunft), Bewertung A–D + „passt zu Markenidee“.
 - **Symbole Claude:** `marke/symbole-claude/s1-platelog.svg`, `s2-pondo.svg`, `s3-barlo.svg`, Probe `probe-60px.png` (60 px und 30 px gut erkennbar).
 - Neue Aufträge seit 20:00 (auftraege.md): 19:50 „Vollgas“ (Videos bis 45/75, Bildschirm-Katalog, Nachbesserung nach SOLL.md 23:40), 23:40 Dauerregel Recherche — noch nicht begonnen.
-- Wecker: alte für Teil 4 (trig_01PiFGYP7bPHpBk9yx2ER19e, trig_01MnFryDLzZmML2XmUYn4J4S) werden für Teil 5 abgeschaltet/neu angelegt (siehe VERLAUF).
+- **Teil 5 = session_017o49zAoGRYgkUspNRApSJx.** Wecker trig_01T2miRCQef8mAs7fyh1Jfi3 (xx:46) weckt Teil 5; die Teil-4-Wecker trig_01PiFGYP7bPHpBk9yx2ER19e und trig_01MnFryDLzZmML2XmUYn4J4S sind abgeschaltet.
 
 ## Stand 14.12.2026 ca. 17:55 Wien (Teil 4)
 - **Name (SOLL.md 19:40/19:50):** „Satzbuch“ ist deutsch → neuer internationaler Name. Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Platelog, 2 Pondo, 3 Barlo).
