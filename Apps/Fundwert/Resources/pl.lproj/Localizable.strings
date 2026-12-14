@@ -946,3 +946,29 @@
 "inv.market.patient.d" = "Dobre ogłoszenie, aukcja online";
 "inv.market.dealer" = "U antykwariusza";
 "inv.market.dealer.d" = "Cena w sklepie, którą byś tam zapłacił(a)";
+
+// Abstimmung mit Astra, Runde 1 (14.12.2026)
+"inv.start.title" = "Co udało ci się znaleźć?";
+"inv.start.lead" = "Jedno zdjęcie wystarczy do pierwszej wyceny.";
+"inv.start.capture" = "Sfotografuj przedmiot";
+"inv.start.capture.d" = "Kolejne zdjęcia są opcjonalne";
+"inv.start.flea" = "Sprawdź cenę na straganie";
+"inv.start.all" = "Zobacz wszystkie przedmioty (%d)";
+"inv.start.footer" = "Szacunki na podstawie zdjęć, nie ekspertyzy.";
+"inv.tool.guides.d" = "Sygnatury, style, pielęgnacja";
+"inv.first.label" = "Co powie ci jedno zdjęcie";
+"inv.first.what" = "Czym jest przedmiot i z czego jest zrobiony";
+"inv.first.age" = "Ile ma mniej więcej lat";
+"inv.first.value" = "Przedział wartości wraz z pewnością";
+"inv.first.mark" = "Czy może to być oryginał, czy kopia";
+"inv.origin.flea" = "Pchli targ";
+"inv.section.why" = "Po czym rozpoznano?";
+"inv.section.age" = "Wiek i pochodzenie";
+"inv.section.sell" = "Pielęgnacja i sprzedaż";
+"inv.section.open" = "rozwinięte";
+"inv.section.closed" = "zwinięte";
+"inv.basis.private" = "Szacowana sprzedaż prywatna";
+"inv.result.addphoto" = "Dodaj zdjęcie spodu";
+"inv.result.period" = "Prawdopodobnie %@";
+"inv.ask.field" = "Co chcesz wiedzieć o tym przedmiocie?";
+"inv.ask.other" = "Wybierz inny przedmiot";

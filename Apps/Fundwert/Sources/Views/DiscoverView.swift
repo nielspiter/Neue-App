@@ -22,48 +22,70 @@ struct DiscoverView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(finds.isEmpty ? T("home.lead.empty") : T("inv.box.count", finds.count))
-                        .font(finds.isEmpty ? InvFont.text(17, relativeTo: .body) : InvFont.mono(12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    // Genau ein Aufnahme-Knopf, fest im Inhalt: breiter Tinten-Balken, Gratis-Rest rechts darin.
-                    captureBar
-                    // Markenzeichen: das zuletzt eingeordnete Stück als Karteikarte mit Stempel und Wert-Lineal.
+                    // Platz 1 nach Abstimmung mit Astra (entwuerfe/abstimmung.md): Fundbuch-Aufbau.
+                    // Oben die Frage und genau ein großer Aufnahme-Knopf, darunter „Standpreis prüfen“ als zweite Handlung.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("inv.start.title")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(T("inv.start.lead")).font(InvFont.text(16)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        captureBar
+                        Button(action: onFlea) {
+                            HStack {
+                                Text(T("inv.start.flea")).font(InvFont.text(16, weight: .bold))
+                                Spacer()
+                                Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
+                            }
+                            .foregroundStyle(Inv.blue)
+                            .padding(.vertical, 14)
+                            .frame(minHeight: 48)
+                            .contentShape(Rectangle())
+                            .overlay(alignment: .bottom) { Rectangle().fill(Inv.ink).frame(height: 1) }
+                        }
+                        .buttonStyle(.plain)
+                    }
                     if let latest = finds.first {
-                        InvLabel(T("inv.latest"))
+                        // Fundbuch: der letzte Fund als Inventarkarte mit Stempel, darunter höchstens zwei weitere.
+                        InvLabel(T("home.recent"))
                         NavigationLink { FindDetailView(find: latest) } label: {
                             KarteiKarte(find: latest, nummer: Inventar.nummer(latest, in: finds))
                         }
                         .buttonStyle(.plain)
+                        VStack(spacing: 0) {
+                            ForEach(finds.dropFirst().prefix(2)) { find in
+                                NavigationLink { FindDetailView(find: find) } label: { FundZeile(find: find) }
+                                    .buttonStyle(.plain)
+                            }
+                        }
+                        if finds.count > 3 {
+                            Button(action: onCollection) {
+                                Text(T("inv.start.all", finds.count)).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.blue)
+                                    .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } else {
+                        erstesStueck
                     }
-                    // Werkzeug als Registerliste A–D (kein Kachelraster).
+                    nextCheck
+                    // Weitere Werkzeuge als Registerliste (kein Kachelraster), unter dem Fundbuch.
                     VStack(alignment: .leading, spacing: 0) {
                         InvLabel(T("home.tools"))
-                        RegisterRow(key: "A", title: T("home.mode.flea"), detail: T("inv.tool.flea.d"), action: onFlea)
-                        RegisterRow(key: "B", title: T("collection.furniture"), detail: T("inv.tool.furniture.d"), action: onFurniture)
-                        RegisterRow(key: "C", title: T("home.mode.mark"), detail: T("inv.tool.mark.d"), action: onMark)
-                        RegisterRow(key: "D", title: T("home.tool.condition"), detail: T("inv.tool.condition.d")) {
+                        RegisterRow(key: "A", title: T("collection.furniture"), detail: T("inv.tool.furniture.d"), action: onFurniture)
+                        RegisterRow(key: "B", title: T("home.mode.mark"), detail: T("inv.tool.mark.d"), action: onMark)
+                        RegisterRow(key: "C", title: T("home.tool.condition"), detail: T("inv.tool.condition.d")) {
                             if let find = Valuation.nextUp(finds) ?? finds.first(where: \.inCollection) { conditionFind = find } else { onScan() }
                         }
-                    }
-                    cabinet
-                    nextCheck
-                    NavigationLink { AntiqueGuidesView() } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "book.closed").foregroundStyle(theme.accent).frame(width: 28)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("guide.row")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.primary)
-                                Text(T("guide.row.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        NavigationLink { AntiqueGuidesView() } label: {
+                            RegisterLabel(key: "D", title: T("guide.row"), detail: T("inv.tool.guides.d"))
                         }
-                        .padding(16)
-                        .frame(minHeight: 44)
-                        .cardSurface()
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
-                    if !finds.isEmpty { recent }
+                    if totals.count > 0 { cabinet }
+                    Text(T("inv.start.footer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -86,8 +108,8 @@ struct DiscoverView: View {
             HStack(spacing: 12) {
                 Image(systemName: "camera.fill").font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("inv.capture")).font(InvFont.text(17, weight: .bold))
-                    Text(T("inv.capture.d")).font(InvFont.text(12, relativeTo: .caption)).opacity(0.75)
+                    Text(T("inv.start.capture")).font(InvFont.text(18, weight: .bold))
+                    Text(T("inv.start.capture.d")).font(InvFont.text(13, relativeTo: .caption)).opacity(0.8)
                 }
                 Spacer(minLength: 8)
                 if !core.purchases.hasAccess {
@@ -96,7 +118,7 @@ struct DiscoverView: View {
             }
             .foregroundStyle(Inv.paper)
             .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
             .background(Inv.ink)
             .contentShape(Rectangle())
         }
@@ -149,15 +171,26 @@ struct DiscoverView: View {
                 }
             }
             .buttonStyle(.plain)
-        } else if finds.isEmpty {
-            Card {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(T("next.label")).font(theme.font(.caption, weight: .bold)).foregroundStyle(AppRecipe.brass)
-                    Text(T("next.first.title")).font(theme.heading(.headline))
-                    Text(T("next.first.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        }
+    }
+
+    /// Erster Start ohne Funde: zeigen, was ein Foto bestimmen kann (keine erfundenen Funde).
+    private var erstesStueck: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            InvLabel(T("inv.first.label"))
+            ForEach(["inv.first.what", "inv.first.age", "inv.first.value", "inv.first.mark"], id: \.self) { key in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Rectangle().fill(Inv.stamp).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text(T(key)).font(InvFont.text(16)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            Text(T("next.first.body")).font(InvFont.text(14, relativeTo: .footnote)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Inv.card)
+        .overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
     }
 
     private func nextTitle(_ find: Find) -> String {
@@ -170,20 +203,6 @@ struct DiscoverView: View {
         }
     }
 
-    private var recent: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            CatalogHeading(T("home.recent"))
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(finds.prefix(8)) { find in
-                        NavigationLink { FindDetailView(find: find) } label: { RecentCard(find: find) }
-                            .buttonStyle(.plain)
-                    }
-                }
-                .padding(.vertical, 2)
-            }
-        }
-    }
 }
 
 /// Feldname in Mono, wie auf einer Karteikarte (ohne Großbuchstaben als Schmuck, Leitfaden).
@@ -209,7 +228,18 @@ private struct RegisterRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: action) { RegisterLabel(key: key, title: title, detail: detail) }
+            .buttonStyle(.plain)
+    }
+}
+
+/// Inhalt einer Register-Zeile (auch für Navigationslinks).
+private struct RegisterLabel: View {
+    let key: String
+    let title: String
+    let detail: String
+
+    var body: some View {
             HStack(spacing: 12) {
                 Text(key)
                     .font(InvFont.mono(12, bold: true))
@@ -225,8 +255,6 @@ private struct RegisterRow: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
             .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -283,21 +311,34 @@ private struct KarteiKarte: View {
     }
 }
 
-/// Karte wie ein Etikett in der Vitrine.
-private struct RecentCard: View {
-    @Environment(\.theme) private var theme
+/// Weitere Funde im Fundbuch: Foto, Name, Herkunft, Spanne in Mono.
+private struct FundZeile: View {
     let find: Find
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 128)
-            Text(find.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
-                .multilineTextAlignment(.leading)
-            if let value = find.analysis?.value {
-                Text(Money.range(value)).font(theme.font(.caption, weight: .bold)).foregroundStyle(theme.accent).monospacedDigit()
+        HStack(spacing: 12) {
+            FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 52)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(find.title).font(InvFont.text(16, weight: .bold)).foregroundStyle(Inv.ink).lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Text(herkunft).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            if let analysis = find.analysis, !Valuation.isValueUnclear(analysis) {
+                Text(Money.range(analysis.value.normalized)).font(InvFont.mono(14, bold: true)).foregroundStyle(Inv.stamp)
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
         }
-        .frame(width: 128, alignment: .leading)
+        .padding(.vertical, 10)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
+    }
+
+    private var herkunft: String {
+        let ort = find.askingPrice > 0 ? T("inv.origin.flea") : (find.analysis?.object.categoryTitle ?? "")
+        let tag = find.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(FundLanguage.locale))
+        return [ort, tag].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

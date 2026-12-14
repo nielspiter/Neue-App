@@ -946,3 +946,29 @@
 "inv.market.patient.d" = "Goede advertentie, online veiling";
 "inv.market.dealer" = "Bij een handelaar";
 "inv.market.dealer.d" = "Winkelprijs die je daar zou betalen";
+
+// Abstimmung mit Astra, Runde 1 (14.12.2026)
+"inv.start.title" = "Wat heb je gevonden?";
+"inv.start.lead" = "Eén foto is genoeg voor een eerste inschatting.";
+"inv.start.capture" = "Stuk fotograferen";
+"inv.start.capture.d" = "Meer foto's zijn optioneel";
+"inv.start.flea" = "Kraamprijs controleren";
+"inv.start.all" = "Alle %d stukken bekijken";
+"inv.start.footer" = "Schattingen op basis van foto's, geen taxaties.";
+"inv.tool.guides.d" = "Merken, stijlen, onderhoud";
+"inv.first.label" = "Dit vertelt één foto je";
+"inv.first.what" = "Wat het stuk is en waarvan het gemaakt is";
+"inv.first.age" = "Hoe oud het ongeveer is";
+"inv.first.value" = "Een waardebereik met de zekerheid erbij";
+"inv.first.mark" = "Of het origineel of een namaak kan zijn";
+"inv.origin.flea" = "Rommelmarkt";
+"inv.section.why" = "Waaraan herkend?";
+"inv.section.age" = "Leeftijd en herkomst";
+"inv.section.sell" = "Onderhoud en verkoop";
+"inv.section.open" = "uitgeklapt";
+"inv.section.closed" = "ingeklapt";
+"inv.basis.private" = "Geschatte particuliere verkoop";
+"inv.result.addphoto" = "Foto van de onderkant toevoegen";
+"inv.result.period" = "Waarschijnlijk %@";
+"inv.ask.field" = "Wat wil je over dit stuk weten?";
+"inv.ask.other" = "Ander stuk kiezen";

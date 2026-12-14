@@ -85,9 +85,9 @@ struct WertLineal: View {
                 axis.move(to: CGPoint(x: left, y: base))
                 axis.addLine(to: CGPoint(x: right, y: base))
                 context.stroke(axis, with: .color(Inv.ink), lineWidth: 1)
-                // Teilstriche: 20 kleine, jeder fünfte lang.
-                for i in 0...20 {
-                    let tx = left + CGFloat(i) / 20 * (right - left)
+                // Teilstriche: 10 kleine, die Mitte und die Enden lang (Astra: weniger Striche, ruhiger).
+                for i in 0...10 {
+                    let tx = left + CGFloat(i) / 10 * (right - left)
                     var tick = Path()
                     tick.move(to: CGPoint(x: tx, y: base))
                     tick.addLine(to: CGPoint(x: tx, y: base + (i % 5 == 0 ? 8 : 4)))
@@ -113,7 +113,7 @@ struct WertLineal: View {
                 Spacer()
                 Text(Money.format(maxValue, currency: value.currency))
             }
-            .font(InvFont.mono(10))
+            .font(InvFont.mono(12))
             .foregroundStyle(.secondary)
             if asking > 0 {
                 Text(T("inv.ruler.asking", Money.format(asking, currency: value.currency)))
@@ -214,5 +214,62 @@ struct DreiMaerkte: View {
         .padding(.horizontal, 12)
         .background(Inv.card)
         .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+    }
+}
+
+/// Zeile direkt unter der Spanne: wofür die Spanne gilt (Privatverkauf) und wie sicher sie ist.
+struct BezugsZeile: View {
+    let certainty: Certainty
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(T("inv.basis.private")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.ink)
+            Text("·").foregroundStyle(.secondary).accessibilityHidden(true)
+            Label(certainty.title, systemImage: certainty.symbol)
+                .font(InvFont.text(15, weight: .semibold)).foregroundStyle(certainty.color)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Aufklappbarer Abschnitt des Ergebnisses: Überschrift mit Pfeil, Linie darunter, Inhalt erst nach Tippen.
+struct InvAbschnitt<Content: View>: View {
+    let title: String
+    let startsOpen: Bool
+    let content: () -> Content
+    @State private var open: Bool?
+
+    init(title: String, startsOpen: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.startsOpen = startsOpen
+        self.content = content
+    }
+
+    var body: some View {
+        let isOpen = open ?? startsOpen
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { open = !isOpen }
+            } label: {
+                HStack {
+                    Text(title).font(InvFont.head(19, relativeTo: .title3)).foregroundStyle(Inv.ink)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down").font(.subheadline.weight(.bold)).foregroundStyle(Inv.ink)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                }
+                .padding(.vertical, 14)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isOpen ? T("inv.section.open") : T("inv.section.closed"))
+            if isOpen {
+                VStack(alignment: .leading, spacing: 16) { content() }
+                    .padding(.bottom, 14)
+            }
+        }
+        .overlay(alignment: .top) { Rectangle().fill(Inv.ink).frame(height: 1) }
     }
 }

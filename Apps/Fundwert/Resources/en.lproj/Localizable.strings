@@ -946,3 +946,29 @@
 "inv.market.patient.d" = "Good listing, online auction";
 "inv.market.dealer" = "At a dealer";
 "inv.market.dealer.d" = "Shop price you would pay there";
+
+// Abstimmung mit Astra, Runde 1 (14.12.2026)
+"inv.start.title" = "What have you found?";
+"inv.start.lead" = "One photo is enough for a first estimate.";
+"inv.start.capture" = "Photograph a piece";
+"inv.start.capture.d" = "More photos are optional";
+"inv.start.flea" = "Check a stall price";
+"inv.start.all" = "See all %d pieces";
+"inv.start.footer" = "Estimates from photos, not appraisals.";
+"inv.tool.guides.d" = "Marks, styles, care";
+"inv.first.label" = "What one photo tells you";
+"inv.first.what" = "What the piece is and what it's made of";
+"inv.first.age" = "Roughly how old it is";
+"inv.first.value" = "A value range with its certainty";
+"inv.first.mark" = "Whether it may be original or a reproduction";
+"inv.origin.flea" = "Flea market";
+"inv.section.why" = "How was it identified?";
+"inv.section.age" = "Age and origin";
+"inv.section.sell" = "Care and selling";
+"inv.section.open" = "expanded";
+"inv.section.closed" = "collapsed";
+"inv.basis.private" = "Estimated private sale";
+"inv.result.addphoto" = "Add a photo of the base";
+"inv.result.period" = "Probably %@";
+"inv.ask.field" = "What would you like to know about this piece?";
+"inv.ask.other" = "Choose another piece";

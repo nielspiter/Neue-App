@@ -946,3 +946,29 @@
 "inv.market.patient.d" = "Bom anúncio, leilão online";
 "inv.market.dealer" = "Num antiquário";
 "inv.market.dealer.d" = "Preço de loja que pagarias lá";
+
+// Abstimmung mit Astra, Runde 1 (14.12.2026)
+"inv.start.title" = "O que encontraste?";
+"inv.start.lead" = "Uma foto chega para uma primeira estimativa.";
+"inv.start.capture" = "Fotografar uma peça";
+"inv.start.capture.d" = "Mais fotos são opcionais";
+"inv.start.flea" = "Verificar um preço de banca";
+"inv.start.all" = "Ver as %d peças";
+"inv.start.footer" = "Estimativas a partir de fotos, não avaliações oficiais.";
+"inv.tool.guides.d" = "Marcas, estilos, cuidados";
+"inv.first.label" = "O que uma foto te diz";
+"inv.first.what" = "O que é a peça e de que é feita";
+"inv.first.age" = "Que idade tem, aproximadamente";
+"inv.first.value" = "Um intervalo de valor com o grau de certeza";
+"inv.first.mark" = "Se pode ser original ou uma reprodução";
+"inv.origin.flea" = "Feira da ladra";
+"inv.section.why" = "Como foi reconhecido?";
+"inv.section.age" = "Idade e origem";
+"inv.section.sell" = "Cuidados e venda";
+"inv.section.open" = "aberto";
+"inv.section.closed" = "fechado";
+"inv.basis.private" = "Venda particular estimada";
+"inv.result.addphoto" = "Adicionar uma foto da base";
+"inv.result.period" = "Provavelmente %@";
+"inv.ask.field" = "O que queres saber sobre esta peça?";
+"inv.ask.other" = "Escolher outra peça";

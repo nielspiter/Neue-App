@@ -113,15 +113,24 @@ struct FindResultView: View {
                 if markLookup { markFirst }
                 titleBlock
                 valueBlock.id("value")
-                // Entwurf Platz 1 (14.12.2026): „Original oder Nachbau?“ direkt unter der Spanne, wie beim Leitbild die Einstufung.
+                // Platz 1 nach Abstimmung mit Astra: „Original oder Nachbau?“ immer sichtbar, dann „Was hilft jetzt?“,
+                // alles Weitere in aufklappbaren Abschnitten.
                 AuthenticityCard(risk: analysis.reproductionRisk, signals: analysis.authenticitySignals)
                 RecommendationCard(recommendation: Valuation.recommendation(for: analysis, asking: askingPrice))
                 if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                 if !isFlea && !undetermined { NextStepShare(analysis: analysis) }
-                if !markLookup { MarksSection(marks: analysis.marks) }
-                checklistPreview
-                ConditionCard(condition: analysis.condition)
-                adviceBlock.id("advice")
+                VStack(spacing: 0) {
+                    InvAbschnitt(title: T("inv.section.why"), startsOpen: markLookup) {
+                        if !markLookup { MarksSection(marks: analysis.marks) }
+                        checklistPreview
+                        ConditionCard(condition: analysis.condition)
+                    }
+                    InvAbschnitt(title: T("inv.section.age")) { periodBlock }
+                    InvAbschnitt(title: T("inv.section.sell")) {
+                        if !undetermined { DreiMaerkte(analysis: analysis) }
+                        adviceBlock.id("advice")
+                    }
+                }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -183,6 +192,9 @@ struct FindResultView: View {
             if !analysis.object.material.isEmpty {
                 Text(analysis.object.material).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
+            if !analysis.period.label.isEmpty {
+                Text(T("inv.result.period", analysis.period.label)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
             if let identification = analysis.identification { IdentityNote(identification: identification) }
             AlternativesNote(alternatives: analysis.alternatives ?? [])
             if !isFlea {
@@ -206,7 +218,11 @@ struct FindResultView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(theme.accent)
             }
-            CatalogHeading(T("result.period"))
+        }
+    }
+
+    private var periodBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(analysis.period.label).font(theme.heading(.title3))
                 Spacer()
@@ -236,9 +252,10 @@ struct FindResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 ValueRange(estimate: value)
+                // Direkt unter der Spanne: wofür sie gilt und wie sicher sie ist (Astra Runde 1, Ergebnis Nr. 1).
+                BezugsZeile(certainty: Certainty(analysis.valueConfidence))
                 // Markenzeichen Wert-Lineal: Spanne auf einer Skala, am Flohmarkt mit Standpreis-Dreieck.
                 WertLineal(estimate: value, asking: isFlea ? askingPrice : 0)
-                DreiMaerkte(analysis: analysis)
                 ValueEvidence(analysis: analysis, showsDealer: false)
                 Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -290,6 +307,16 @@ struct FindResultView: View {
                     Label(T("result.undetermined.retake"), systemImage: "camera.fill")
                 }
                 .buttonStyle(.primary)
+            }
+            if !undetermined && !isFlea && Certainty(analysis.valueConfidence) == .low {
+                Button {
+                    _ = insertFind()
+                    evaluate()
+                    showRefine = true
+                } label: {
+                    Label(T("inv.result.addphoto"), systemImage: "camera.badge.ellipsis")
+                }
+                .buttonStyle(.secondary)
             }
             if isFlea {
                 Button {

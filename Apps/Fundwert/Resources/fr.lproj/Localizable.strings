@@ -946,3 +946,29 @@
 "inv.market.patient.d" = "Bonne annonce, enchère en ligne";
 "inv.market.dealer" = "Chez un marchand";
 "inv.market.dealer.d" = "Prix en boutique que tu y paierais";
+
+// Abstimmung mit Astra, Runde 1 (14.12.2026)
+"inv.start.title" = "Qu'as-tu trouvé ?";
+"inv.start.lead" = "Une photo suffit pour une première estimation.";
+"inv.start.capture" = "Photographier un objet";
+"inv.start.capture.d" = "D'autres photos sont facultatives";
+"inv.start.flea" = "Vérifier un prix de stand";
+"inv.start.all" = "Voir les %d objets";
+"inv.start.footer" = "Estimations d'après photos, pas des expertises.";
+"inv.tool.guides.d" = "Marques, styles, entretien";
+"inv.first.label" = "Ce qu'une photo t'apprend";
+"inv.first.what" = "Ce qu'est l'objet et sa matière";
+"inv.first.age" = "Son âge approximatif";
+"inv.first.value" = "Une fourchette de valeur avec son degré de certitude";
+"inv.first.mark" = "S'il peut être original ou une reproduction";
+"inv.origin.flea" = "Brocante";
+"inv.section.why" = "Comment l'a-t-on reconnu ?";
+"inv.section.age" = "Âge et provenance";
+"inv.section.sell" = "Entretien et vente";
+"inv.section.open" = "ouvert";
+"inv.section.closed" = "fermé";
+"inv.basis.private" = "Vente entre particuliers estimée";
+"inv.result.addphoto" = "Ajouter une photo du dessous";
+"inv.result.period" = "Probablement %@";
+"inv.ask.field" = "Que veux-tu savoir sur cet objet ?";
+"inv.ask.other" = "Choisir un autre objet";

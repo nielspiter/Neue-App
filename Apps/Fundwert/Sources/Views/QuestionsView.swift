@@ -30,10 +30,10 @@ struct QuestionsView: View {
                     if collection.isEmpty {
                         empty
                     } else {
-                        Button { choosing = true } label: {
-                            Label(T("questions.new"), systemImage: "plus.bubble")
+                        // Platz 1 nach Abstimmung mit Astra: Anfragezettel je Stück, freie Eingabe sofort erreichbar.
+                        if let current = withQuestions.first ?? collection.first {
+                            zettel(current)
                         }
-                        .buttonStyle(.primary)
                         if withQuestions.isEmpty {
                             CatalogHeading(T("questions.suggestions"))
                             FlowChips(keys: AskSheet.suggestions) { _ in choosing = true }
@@ -56,6 +56,46 @@ struct QuestionsView: View {
         }
     }
 
+    /// Anfragezettel: Foto und Name des Stücks, darunter das Eingabefeld (öffnet das Gespräch mit Tastatur).
+    private func zettel(_ find: Find) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 64)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(find.title).font(InvFont.head(19, relativeTo: .title3)).foregroundStyle(Inv.ink).lineLimit(2)
+                    Text("INV. \(Inventar.nummer(find, in: finds))").font(InvFont.mono(11)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 4)
+            }
+            Button { asking = find } label: {
+                HStack {
+                    Text(T("inv.ask.field")).font(InvFont.text(16)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "square.and.pencil").foregroundStyle(Inv.blue)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .background(Inv.paper)
+                .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("inv.ask.field"))
+            .accessibilityHint(find.title)
+            if collection.count > 1 {
+                Button { choosing = true } label: {
+                    Text(T("inv.ask.other")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.blue)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(14)
+        .background(Inv.card)
+        .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+    }
+
     private var empty: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("questions.empty")).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
@@ -70,14 +110,14 @@ struct QuestionsView: View {
     private func row(_ find: Find) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("INV. \(Inventar.nummer(find, in: finds)) · \(find.title)").lineLimit(1)
+                Text(find.title).lineLimit(1)
                 Spacer(minLength: 8)
                 Text(T("questions.count", find.questions.count))
             }
-            .font(InvFont.mono(11))
+            .font(InvFont.text(13, relativeTo: .footnote, weight: .semibold))
             .foregroundStyle(.secondary)
             HStack(spacing: 12) {
-                FindThumb(data: find.photo, size: 52)
+                FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 52)
                 Text(find.questions.last?.question ?? "")
                     .font(InvFont.text(16, weight: .semibold)).foregroundStyle(Inv.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)

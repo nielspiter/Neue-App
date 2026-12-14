@@ -946,3 +946,29 @@
 "inv.market.patient.d" = "Gutes Inserat, Online-Auktion";
 "inv.market.dealer" = "Beim Händler";
 "inv.market.dealer.d" = "Ladenpreis, den du dort zahlen würdest";
+
+// Abstimmung mit Astra, Runde 1 (14.12.2026)
+"inv.start.title" = "Was hast du gefunden?";
+"inv.start.lead" = "Ein Foto genügt für eine erste Einschätzung.";
+"inv.start.capture" = "Stück fotografieren";
+"inv.start.capture.d" = "Weitere Fotos sind freiwillig";
+"inv.start.flea" = "Standpreis prüfen";
+"inv.start.all" = "Alle %d Stücke ansehen";
+"inv.start.footer" = "Schätzungen aus Fotos, keine Gutachten.";
+"inv.tool.guides.d" = "Marken, Stile, Pflege";
+"inv.first.label" = "Das zeigt dir ein Foto";
+"inv.first.what" = "Was das Stück ist und woraus";
+"inv.first.age" = "Wie alt es ungefähr ist";
+"inv.first.value" = "Eine Wertspanne mit Sicherheit";
+"inv.first.mark" = "Ob Original oder Nachbau möglich ist";
+"inv.origin.flea" = "Flohmarkt";
+"inv.section.why" = "Woran erkannt?";
+"inv.section.age" = "Alter und Herkunft";
+"inv.section.sell" = "Pflege und Verkauf";
+"inv.section.open" = "aufgeklappt";
+"inv.section.closed" = "zugeklappt";
+"inv.basis.private" = "Geschätzter Privatverkauf";
+"inv.result.addphoto" = "Bodenfoto ergänzen";
+"inv.result.period" = "Vermutlich %@";
+"inv.ask.field" = "Was möchtest du zu diesem Stück wissen?";
+"inv.ask.other" = "Anderes Stück wählen";
