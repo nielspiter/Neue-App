@@ -51,3 +51,16 @@ Nächste Schritte:
 | Server + Moderation (nach Ja des Inhabers, H2) | 15.01.2027 | ja |
 | Einreichen bei Apple (nach Hürden H1–H5 und Ja) | 31.01.2027 | ja |
 | Veröffentlichung im App Store | 15.02.2027 | ja |
+
+
+## Stand 14.12.2026 20:50 UTC (Übergabe an „1 App-Programmierung › Partnersuche (Teil 2)“)
+- Erste App-Fassung gebaut (5e47c7d2, Hilfs-Agent): alle Bildschirme Platz 1, 8 Sprachen, Beispiel-Dienst, Proxy-Rezept `verabredet` (Tests 95/95), check_strings grün.
+  Unsichere APIs: siehe Abschnitt des Bau-Agenten oben bzw. APP.md (Selfie-Picker + ScanFlowView presetImages, Task.sleep beim Wiederholen, DM Sans variabel, mehrere fullScreenCover).
+- Prüflauf: Wegwerf-Zweig `claude/partnersuche-lauf` (scripts/aktive_apps.txt = Verabredet; nie einmischen). Lauf 49340891066 nach 1:50 Std. ohne Mac-Rechner
+  abgebrochen (Warteschlange); neu gestartet: Lauf 49388539449. Neu starten: Zweig auf aktuellen Stand bringen (git checkout -B claude/partnersuche-lauf
+  origin/claude/partnersuche-leitbild; echo Verabredet > scripts/aktive_apps.txt; Commit [skip ci]; push -f) und
+  gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/partnersuche-lauf.
+- Astra: Zeilen frage-design-verabredet-entwurf-1 und frage-name-verabredet-1 in anfrage.txt noch offen (lange Warteschlange). Ergebnisse unter
+  docs/qualitaet/gegenlesen/<name>.md auf cznay1. Dann: Astra-HTML rendern (entwuerfe/astra/), gemeinsame blinde Wahl (Name, dann Entwürfe), Logo je ≥ 3 Symbole.
+- Hilfszweig `claude/partnersuche-blind` ließ sich nicht löschen (Proxy), an Steuerung gemeldet.
+- Neue Aufträge seit 19:50: auftraege.md 23:40 „Dauerregel Recherche + Nachbesserung“ (Variante C: 75 Videos, Design-/Namens-/Logo-Team) – noch nicht gelesen/umgesetzt.
