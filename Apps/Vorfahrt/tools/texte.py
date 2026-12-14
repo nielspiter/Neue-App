@@ -183,7 +183,7 @@ SIGNS = {
 "720":["Grünpfeil","Green arrow","Flèche verte","Flecha verde","Freccia verde","Seta verde","Groene pijl","Zielona strzałka"],
 }
 for k,v in SIGNS.items(): S["sign."+k]=v
-INFO = {"CFBundleDisplayName":["Vorfahrt"]*8,
+INFO = {"CFBundleDisplayName":["Etavo"]*8,
  "NSCameraUsageDescription":["Zum Fotografieren eines Verkehrszeichens, das du erklärt haben möchtest.","To photograph a traffic sign you want explained.","Pour photographier un panneau que tu veux comprendre.","Para fotografiar una señal que quieres entender.","Per fotografare un cartello che vuoi capire.","Para fotografar um sinal que queres perceber.","Om een verkeersbord te fotograferen dat je uitgelegd wilt krijgen.","Aby sfotografować znak, który chcesz zrozumieć."],
  "NSPhotoLibraryUsageDescription":["Zum Auswählen eines Fotos von einem Verkehrszeichen.","To choose a photo of a traffic sign.","Pour choisir une photo d’un panneau.","Para elegir una foto de una señal.","Per scegliere la foto di un cartello.","Para escolher uma foto de um sinal.","Om een foto van een verkeersbord te kiezen.","Aby wybrać zdjęcie znaku."]}
 def esc(s): return s.replace("\\","\\\\").replace('"','\\"')

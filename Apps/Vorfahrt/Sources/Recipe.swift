@@ -45,7 +45,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Vorfahrt",
+        displayName: "Etavo",
         theme: theme,
         freeScans: FreeLimits.signPhotos,
         subscriptions: SubscriptionConfig(oneTime: OneTimeOffers(lifetimeID: "vorfahrt.bis.zur.pruefung", listedFirst: true)),

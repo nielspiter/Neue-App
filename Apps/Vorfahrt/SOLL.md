@@ -75,6 +75,15 @@ Fragen: **Fassung 1 mit selbst geschriebenen Übungsfragen** nach StVO/FeV (kein
 - Reihenfolge: Name (Claude + Astra, Auftrag frage-name-fuehrerschein-1) → Markenidee in einem Satz → App-Symbol → Grundstile aus derselben Markenidee
   → Bildschirm-Varianten. Der bisher gebaute Stil „Leitlinie“ bleibt, bis Name und Markenidee feststehen; dann prüfen, ob er dazu passt.
 - 8 Sprachen und Sprachumschalter in der App (vorhanden). Ergebnisse in `marke/`.
+- **Festgelegt 14.12.2026:** Name **Etavo** (von „Etappe“), Symbol **Etappen-E** (Feinschliff: 2 Fahrbahn-Lücken, breitere Senkrechte;
+  App-Icon hell/dunkel/getönt). Store-Titel „Etavo: Führerschein Theorie“, Untertitel „Täglich üben für Klasse B“.
+  Markenidee: *Jeden Tag eine Etappe – bis zur bestandenen Prüfung.* Ordner/Zweig bleiben „Vorfahrt“.
+
+## 9d. Grundstil leicht und modern (Pflicht, koordination/SOLL.md 22:55/23:00/23:05)
+- Vorbild Cal AI: hell, luftig, viel Weißraum, moderne Grotesk, leichte große Zahlen, feine Linien, wenige Akzente.
+- Verboten: schwer, dunkle Flächen/Bänder, Stempel/Papier/Retro, Beige/Creme/Erdtöne, Buch-Serifen, KI-/Claude-Look.
+- Folge: Der dunkle Stil „Leitlinie“ (Asphalt) fällt durch → alte Entwürfe nach entwuerfe/alt/, neue Grundstile (Claude ≥ 3, Astra ≥ 3)
+  und Bildschirm-Varianten, Abstimmung bis 3 Runden, Platz 1 einbauen. Markenfarben aus dem Symbol (Signalgelb + Asphaltschwarz) nur als Akzent.
 
 ## 9c. Abgleich mit 18 Video-Auswertungen (14.12.2026, docs/leitbild/videos/Vorfahrt/ZUSAMMENFASSUNG.md auf cznay1)
 Übernommen: Filter „Zahlenfragen“ und „noch nie gesehen“ in Themen (gebaut), gemerkte/unsichere Fragen (vorhanden), Lernkasten sichtbar (vorhanden,

@@ -28,3 +28,8 @@ Name Platz 1 **Etavo** (Etappe), 2 Gradino, 3 Passora. Symbole `logo-astra-1..3(
 Claude-Blindbewertung: `bewertung-blind.md` (Unter-Agent, Namen N1–N6, Symbole S1–S6 in `bilder/blind-symbole.png`;
 Zuordnung S1=claude-1, S2=astra-2, S3=claude-3, S4=astra-1, S5=claude-2, S6=astra-3). Astra-Blindbewertung: frage-name-fuehrerschein-2 (anfrage.txt).
 Wenn beide denselben Platz 1 nennen → übernehmen (project.yml-Name, InfoPlist, Texte „app.name“, Symbol als App-Icon). Sonst Runde 3.
+
+## Ergebnis (14.12.2026, übernommen)
+**Etavo** + **Etappen-E** (Claude-Blind 17/20, Astra Runde 1 Platz 1). Feinschliff: `logo-platz1-etappen-e(-dunkel|-getoent).svg`
+(2 längere/breitere Lücken, Senkrechte 240 statt 200). App-Icon: `node marke/render_appicon.js` (danach RGB ohne Alpha). Probe 29/60/120 px:
+`bilder/probe-29-60-120.png` – auf 29 px klar lesbar. Astra Runde 2 nur noch Bestätigung.
