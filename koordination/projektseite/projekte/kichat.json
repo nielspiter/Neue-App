@@ -9,9 +9,9 @@
   "von": "1 App-Programmierung › KI-Chat (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 50,
-  "stand": "45 Videos ausgewertet, App um Erklärseite vor der Mikrofon-Abfrage und Abo-Hinweis ergänzt. Bau-Prüflauf wartet auf einen freien Mac-Rechner; Astra-Runden (Design, Name) in der Warteschlange.",
+  "stand": "45 Videos ausgewertet; Erklärseite vor der Mikrofon-Abfrage, Abo-Hinweis, Store-Texte in 8 Sprachen und Datenschutz-/Hilfeseite fertig. Bau-Prüflauf wartet auf einen freien Mac-Rechner (lange Warteschlange).",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten, Platz-1-Aussehen einbauen, Astra-Abstimmung, dann TestFlight (ca. 21.12.)",
+  "naechstes": "Bau-Prüflauf auswerten und Fehler beheben, dann Testversion (TestFlight); Astra-Ergebnisse zu Aussehen, Name und Store-Texten einarbeiten.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -252,9 +252,9 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Store-Texte 8 Sprachen (Apps/Nachgefragt/STORE.md), Astra liest gegen; Datenschutz-/Hilfeseite docs/nachgefragt/ (Name/E-Mail des Verantwortlichen fehlt noch); Bildschirmfotos nach grünem Bau",
       "link": ""
     },
     {
