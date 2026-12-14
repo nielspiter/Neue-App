@@ -9,3 +9,4 @@
 - 14.12.2026 17:10 Konto 1: Leitbild Bedienung Catch, Umsatz Settlemate; Arbeitsname „Mitklage“; Fokus Verbandsklagen DE (Soll Entwurf 1).
 - 14.12.2026 17:15 Annahme (Konto 2): zweites Modul „Fahrgastrechte“ (VO 261/2004, VO 2021/782, VO 181/2011; Berechnung auf dem Gerät, Anschreiben schickt der Nutzer selbst), weil Verbandsklagen allein zu selten für tägliche Nutzung sind. Vorbild Selbsthilfe ohne Provision: Flugärger (VZ NRW).
 - 14.12.2026 17:15 Annahme (Konto 2): EU-Fassung zuerst, US-Katalog als zweiter Länder-Katalog (nur Link zum offiziellen Formular). Preis bleibt Vorschlag Konto 1 (2,99 €/Monat, 19,99 €/Jahr).
+- 14.12.2026 23:15 Einigung Claude + Astra (Runde 1/2): Name **Restitu** (Claude Restituo, Astra Restitu); übernommen ohne Rückfrage (SOLL.md 19:40/19:50). Design nach DESIGN_STANDARD.md neu; Stempel-Stil entfällt.
