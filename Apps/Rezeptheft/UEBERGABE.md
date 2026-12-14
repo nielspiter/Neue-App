@@ -1,4 +1,4 @@
-# Übergabe Rezeptheft (Chat „1 App-Programmierung › Rezepte & Wochenplan“, Konto 1) · Stand 14.12.2026
+# Übergabe Rezeptheft (Chat „1 App-Programmierung › Rezepte & Wochenplan“, ab 14.12. 16:15 Wien Konto 2) · Stand 14.12.2026
 
 Auftrag: Startauftrag `koordination/start/rezepte.md` (cznay1) von „0 Projektsteuerung“ im Auftrag des Inhabers (14.12.2026).
 Rezepte & Wochenplan, Rang 18 der Rangliste ohne Kapital, Projekt-id `rezepte` auf der Projektseite
@@ -23,7 +23,22 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - Annahmen (Alles auf Auto): Bau mit Platz 1; keine KI für Video-Links; Teilen-Erweiterung erst Fassung 2.
 - Aufgabe beim Inhaber: App-Eintrag bei Apple (`koordination/projektseite/fragen/rezepte-appstore-eintrag.json`), sonst kein TestFlight.
 
-## Nächster Schritt (Stand 14.12. 15:35 UTC, für Konto 2 übernahmefertig)
+## Stand Konto 2 (14.12.2026, ab 16:15 Wien)
+- Übernahme gemeldet (VERLAUF.md, `koordination/meldungen/an-steuerung.md`). Startauftrag `koordination/start-konto2/rezepte.md` (cznay1). Wecker „Wecker › Rezepte & Wochenplan (stündlich)“ (Minute 17).
+- Erster Prüflauf (Run 49300067646) war ohne Rechner abgebrochen → neu angestoßen, wartet in der Warteschlange (Mac-Rechner knapp).
+- Design-Neuentwurf nach SOLL.md 15:40–18:35 in `entwuerfe/v2/` (5 Grundstile, 8 Bildschirme × 5 Varianten, Bilder, `bewertung.md`, Zweitprüfer `bewerter2.md`).
+  Empfehlung: Grundstil **Bonschiene** (Bonrot #D2241A auf Edelstahlgrau, JetBrains Mono + Atkinson Hyperlegible, 0 px Ecken, Zackenkante), Platz 1 überall Variante 2.
+  Zweitprüfer: Speichern und Einkauf wirkten in Graustufen wie Kopie → werden im Aufbau umgebaut; Stile 4/5 ersetzt (Register-Konflikt).
+- Astra: `frage-design-rezepte-1` (blind, 11 Bildtafeln; Schlüssel der gemischten Reihenfolge in `entwuerfe/v2/astra-schluessel.json`) und
+  `frage-design-rezepte-entwurf-1` (Astra entwirft selbst, SOLL.md 18:35) in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1) eingereiht.
+- Einbau Bonschiene in Swift läuft (zentrale Stil-Werte `Palette`/`Typo`, Schriften als TTF in `Resources/Fonts`, `UIAppFonts`).
+
+## Nächster Schritt (Konto 2)
+1. Astra-Ergebnisse lesen (`docs/qualitaet/gegenlesen/frage-design-rezepte-1.md`, `…-entwurf-1.md`), Astra-HTML rendern nach `entwuerfe/astra/`, Runde 2 (Erwiderung) bis Einigung, `entwuerfe/abstimmung.md`.
+2. Ergebnis in die App, Entwurfs-Frage `koordination/projektseite/fragen/rezepte-entwuerfe.json` als „erledigt – vorab freigegeben“, Stilregister-Zeilen eintragen.
+3. Prüflauf abwarten, Fehler beheben, dann TestFlight (App-Eintrag bei Apple nötig: Frage `rezepte-appstore-eintrag`).
+
+## Nächster Schritt laut Konto 1 (älter, 15:35 UTC)
 1. Prüflauf 49300067646 (Commit 672a5a0b8): Bau-Job nie gestartet, nach 45 Min Mac-Wartezeit abgebrochen (kein Code-Fehler).
    Sobald die Mac-Warteschlange kurz ist (≤ 3 wartende Läufe): `gh api -X POST repos/nielspiter/Neue-App/actions/runs/49300067646/rerun-failed-jobs`.
    Rote Stellen beheben (höchstens ein Reparaturlauf), dann TestFlight (`testflight.yml`, App `Rezeptheft`), sobald der App-Eintrag besteht.

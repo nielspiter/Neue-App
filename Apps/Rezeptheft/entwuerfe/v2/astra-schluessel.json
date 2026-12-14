@@ -1,0 +1,62 @@
+{
+ "varianten": {
+  "start": {
+   "A": 4,
+   "B": 3,
+   "C": 2,
+   "D": 5
+  },
+  "speichern": {
+   "A": 4,
+   "B": 2,
+   "C": 5,
+   "D": 3
+  },
+  "pruefen": {
+   "A": 2,
+   "B": 5,
+   "C": 3,
+   "D": 4
+  },
+  "rezept": {
+   "A": 3,
+   "B": 4,
+   "C": 2,
+   "D": 5
+  },
+  "kochmodus": {
+   "A": 2,
+   "B": 3,
+   "C": 5,
+   "D": 4
+  },
+  "plan": {
+   "A": 3,
+   "B": 2,
+   "C": 5,
+   "D": 4
+  },
+  "einkauf": {
+   "A": 2,
+   "B": 4,
+   "C": 3,
+   "D": 5
+  },
+  "kochbuecher": {
+   "A": 5,
+   "B": 4,
+   "C": 2,
+   "D": 3
+  }
+ },
+ "grau": {
+  "start": "ME",
+  "speichern": "ME",
+  "pruefen": "EM",
+  "rezept": "ME",
+  "kochmodus": "ME",
+  "plan": "ME",
+  "einkauf": "ME",
+  "kochbuecher": "EM"
+ }
+}
