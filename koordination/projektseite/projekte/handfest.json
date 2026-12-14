@@ -304,11 +304,12 @@
       "nr": 13.5,
       "phase": "Marke",
       "titel": "Internationaler Name: je ≥ 8 Vorschläge Claude und Astra, Prüfung Marken/App Store/Domains/8 Sprachen, gemeinsame Wahl",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "Vorschläge: Claude Fakto, Astra Sumivo. Blinder Prüfer: Fakto 19, Riveto 18, Metriva 18 – Fakto evtl. zu beschreibend, Sumivo nah an SumUp. Astras blinde Bewertung läuft.",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gewählt: Metriva (höchster Schnitt beider blinder Bewertungen: Claude-Prüfer 18, Astra 20). Ersatz: Ofero/Duonota. Markenprüfung vor Veröffentlichung (Hürde).",
       "link": "",
-      "stunden": 4
+      "stunden": 4,
+      "stunden_ist": 3
     },
     {
       "nr": 13.6,
@@ -433,11 +434,12 @@
       "nr": 19.7,
       "phase": "Marke",
       "titel": "Internationaler Name + Logo mit Astra (ersetzt „Handfest“)",
-      "status": "in Arbeit",
-      "datum": "2026-12-15",
-      "ergebnis": "Vorschläge: Claude Fakto, Astra Sumivo. Blinder Prüfer: Fakto 19, Riveto 18, Metriva 18 – Fakto evtl. zu beschreibend, Sumivo nah an SumUp. Astras blinde Bewertung läuft.",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gewählt: Metriva (höchster Schnitt beider blinder Bewertungen: Claude-Prüfer 18, Astra 20). Ersatz: Ofero/Duonota. Markenprüfung vor Veröffentlichung (Hürde).",
       "link": "",
-      "stunden": 3
+      "stunden": 3,
+      "stunden_ist": 3
     },
     {
       "nr": 19.8,
@@ -459,6 +461,16 @@
       "ergebnis": "",
       "link": "",
       "stunden": 3
+    },
+    {
+      "nr": 19.95,
+      "phase": "Design",
+      "titel": "Design nach Projektstandard 23:25 (leicht, weiß, feine Karten, SF Pro, Akzent Limette) – Claude + Astra",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "Akzent Limette reserviert; Umbau beginnt.",
+      "link": "",
+      "stunden": 6
     },
     {
       "nr": 20,
@@ -770,5 +782,6 @@
     "sitzung": "session_017o49zAt49mvAUZNzm8Ebmg",
     "zeit": "2026-12-14 22:40 Wien",
     "wecker": "trig_011vFUrk9xrt651vszEQcJmp"
-  }
+  },
+  "name_neu": "Metriva"
 }
