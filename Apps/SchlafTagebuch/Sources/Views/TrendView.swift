@@ -13,7 +13,9 @@ struct TrendView: View {
     private var hasAccess: Bool { core.purchases.hasAccess }
 
     private var range: [Night] {
-        let start = Calendar.current.date(byAdding: .day, value: -days, to: .now) ?? .now
+        // Ab Mitternacht vor (days - 1) Tagen: jeder Wochentag höchstens einmal in der 7-Tage-Ansicht.
+        let calendar = Calendar.current
+        let start = calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: .now)) ?? .now
         return nights.filter { ($0.wakeTime ?? .distantPast) >= start }
     }
 
@@ -113,11 +115,12 @@ struct TrendView: View {
                         y: .value(T("trend.axis.day"), span.label),
                         height: .fixed(days <= 7 ? 4 : 3))
                     .foregroundStyle(span.isLast ? Palette.mint : Palette.muted)
-                    .accessibilityLabel(span.label)
-                    .accessibilityValue("\(Self.clock(span.start)) – \(Self.clock(span.end))")
+                    .accessibilityLabel(Text(span.label))
+                    .accessibilityValue(Text("\(Self.clock(span.start)) – \(Self.clock(span.end))"))
                 RuleMark(x: .value("0", 6.0)).foregroundStyle(Palette.line).lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
             }
-            .chartXScale(domain: 3...16)
+            .chartXScale(domain: chartDomain)
+            .chartPlotStyle { $0.clipped() }
             .chartXAxis {
                 AxisMarks(values: [4.0, 6.0, 9.0, 12.0, 15.0]) { value in
                     AxisGridLine().foregroundStyle(Palette.line)
@@ -137,6 +140,13 @@ struct TrendView: View {
             Text(T("trend.spans.note")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
         }
         .nachtCard(padding: 14)
+    }
+
+    /// Zeitachse mindestens 21:00–10:00, bei Schichtarbeit so weit wie nötig (keine Striche über den Rand).
+    private var chartDomain: ClosedRange<Double> {
+        let low = min(3.0, (spans.map(\.start).min() ?? 3).rounded(.down))
+        let high = max(16.0, (spans.map(\.end).max() ?? 16).rounded(.up))
+        return low...high
     }
 
     /// Uhrzeit aus „Stunden seit 18:00“.
