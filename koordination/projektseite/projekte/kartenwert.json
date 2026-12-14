@@ -14,7 +14,7 @@
   "stand": "2026-12-14"
  },
  "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
- "aktualisiert": "2026-12-14T15:25:00Z",
+ "aktualisiert": "2026-12-14",
  "von": "1 App-Programmierung › Kartenwert (Konto 1)",
  "links": [
   {
@@ -41,10 +41,10 @@
  ],
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Bau fertig, 8 Sprachen mit Sprachauswahl, Prüflauf grün, Testversion auf TestFlight hochgeladen. Als Nächstes Design-Nachprüfung (Abstand zum Marktführer) und Bildschirmfotos in 8 Sprachen.",
+ "stand": "Testversion auf TestFlight. Neuer eigener Stil „Grading-Etikett“ mit 7×5 Entwürfen, blind geprüft (klar andere App als der Marktführer, kein KI-Look); Abstimmung mit Astra läuft, danach Umbau der App.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
- "naechstes": "Design-Nachprüfung und Astra-Abstimmung (ca. 16.12.), dann Store-Texte und Bildschirmfotos in 8 Sprachen (ca. 18.12.).",
+ "naechstes": "Astra-Ergebnis einarbeiten, App auf Platz 1 umbauen, Prüflauf, neue Testversion.",
  "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
  "meilensteine": [
   {
@@ -164,6 +164,13 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49307337960",
    "beschreibung": "Bau und Tests grün"
+  },
+  {
+   "titel": "Entwürfe Fassung 2: 5 Grundstile, 7×5 Bildschirme (Empfehlung Grading-Etikett)",
+   "repo_pfad": "Apps/Kartenwert/entwuerfe/bilder/",
+   "zweig": "claude/kartenwert-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "2"
   }
  ],
  "aufgaben": [
@@ -510,6 +517,38 @@
    "ergebnis": "",
    "link": "",
    "stunden": 2
+  },
+  {
+   "nr": 33,
+   "titel": "Eigene Grundstile (5) und Entwurfs-Frage neu: 7 Bildschirme × 5 Varianten mit Marktführer-Nachzeichnung (Nachträge 15:40/16:30)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Empfehlung Grading-Etikett (Signalrot auf Acrylgrau, Encode Sans); fragen/kartenwert-entwuerfe.json, Stilregister eingetragen",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 34,
+   "titel": "Bewertung A–F, Mindestabstand (4/6 sichtbar, 3/6 Aufbau), kein KI-Look, blinde Gegenprobe Claude-Unter-Agent",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 je Bildschirm bestätigt (Schnitt 82 gegen 64 Marktführer), „Agentur statt KI-Standard“; Apps/Kartenwert/entwuerfe/abstimmung.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 35,
+   "titel": "Astra-Abstimmung Runde 1 (blind) bis 3 Runden; Astra-Entwürfe (Nachtrag 18:35)",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "stunden": 1
+  },
+  {
+   "nr": 36,
+   "titel": "App auf den abgestimmten Platz 1 umbauen (Stil Grading-Etikett, eigene Schrift, Bausteine), Prüflauf, TestFlight",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "stunden": 4
   }
  ]
 }
