@@ -1,0 +1,117 @@
+[
+ {
+  "name": "Sparbuch",
+  "marke": "empfehlung",
+  "inspiration": "Sparbuch und Kontoauszug der Hausbank: gedruckte Buchungszeilen, Linierung, doppelte Summenlinie, violetter Bankstempel, Beleg-Abriss",
+  "text": "Passt, weil Einsteiger und Ältere im DACH-Raum das Sparbuch als Inbegriff von sicherem, ruhigem Geld kennen: Buchungszeilen statt Kacheln, Summen mit doppelter Linie wie in der Bankbuchhaltung, gedeckte Petrol-Tinte statt Börsen-Grün/Rot. Eigen: Festbreiten-Ziffern in Geist Mono wie vom Sparbuchdrucker, Stempelviolett nur für „bitte prüfen“, 4-px-Ecken, Linien statt Schatten. Empfohlen wegen Vertrauen, Ruhe und höchster Lesbarkeit (Text 14,7:1).",
+  "vars": {
+   "--bg": "#E9EEEE",
+   "--fg": "#0F1D22",
+   "--mute": "#33464C",
+   "--ac": "#0B4A5A",
+   "--ac2": "#5A3D8A",
+   "--card": "#FAFBF9",
+   "--line": "#9FB1B5",
+   "--radius": "4px",
+   "--font": "'Geist', sans-serif",
+   "--font-head": "'Geist Mono', monospace",
+   "--onac": "#FFFFFF",
+   "--lw": "1.5px",
+   "--pos": "#134E41",
+   "--neg": "#8C2F1F"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap"
+ },
+ {
+  "name": "Aktien-Urkunde",
+  "marke": "",
+  "inspiration": "Alte Aktien-Urkunde mit Guilloche-Rahmen, Dividendenkupons zum Abtrennen, Prägesiegel",
+  "text": "Erinnert an das Papier, das früher eine Beteiligung war: feierliche Display-Serife nur für Titel und Beträge, sonst klare Nunito Sans. Eigen: kühles Sicherheitspapier-Grau statt Creme, Bordeaux-Tinte, dunkles Siegelgold nur für Hinweise, 2-px-Ecken, 1-px-Haarlinien (Guilloche-Rand und Kupon-Abriss wären Zusatzbausteine, in den Entwürfen nicht gezeichnet).",
+  "vars": {
+   "--bg": "#EEF0F4",
+   "--fg": "#1B1420",
+   "--mute": "#463B48",
+   "--ac": "#74203A",
+   "--ac2": "#5E4712",
+   "--card": "#FFFFFF",
+   "--line": "#B7AEB9",
+   "--radius": "2px",
+   "--font": "'Nunito Sans', sans-serif",
+   "--font-head": "'DM Serif Display', serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--pos": "#24543F",
+   "--neg": "#8E2433"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=DM+Serif+Display&display=swap"
+ },
+ {
+  "name": "Zählwerk",
+  "marke": "",
+  "inspiration": "Mechanische Rechenmaschine (Sprossenrad) und Rollzählwerk: schwarze Ziffernfenster, weiße Trommelziffern, bernsteinfarbene Hebelknöpfe",
+  "text": "Macht die Freibetrag-Uhr zur Hauptfigur: dunkles Gehäuse, Ziffern wie auf Trommeln, Bernstein nur für den einen wichtigen Knopf. Eigen: dunkler Grundton ohne Leuchten, Ubuntu Sans Mono für alle Zahlen, 8-px-Gehäuseecken, 2-px-Kanten statt Schatten.",
+  "vars": {
+   "--bg": "#1B1D1F",
+   "--fg": "#F3F1EA",
+   "--mute": "#C4BFB3",
+   "--ac": "#F2B33D",
+   "--ac2": "#8FC3D3",
+   "--card": "#26292C",
+   "--line": "#4A4E52",
+   "--radius": "8px",
+   "--font": "'Ubuntu Sans', sans-serif",
+   "--font-head": "'Ubuntu Sans Mono', monospace",
+   "--onac": "#1B1D1F",
+   "--lw": "2px",
+   "--pos": "#A3D9B4",
+   "--neg": "#F4A799"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;600;700&family=Ubuntu+Sans+Mono:wght@400;500;600;700&display=swap"
+ },
+ {
+  "name": "Abfahrtsplakat",
+  "marke": "",
+  "inspiration": "Gelber Abfahrtsplan am Bahnsteig und Schweizer Fahrplan-Typografie: Zeit-Spalten, schwarze Linien, sachliche Groteske",
+  "text": "Fahrplan-Klarheit für Geld: jede Zahl in ihrer Spalte, nichts Verspieltes, sehr hoher Kontrast auf Signalgelb. Eigen: ganze Fläche gelb, Schwarz als einzige Akzentfarbe, 0-px-Ecken, 2-px-Linien, Funnel Display für Titel.",
+  "vars": {
+   "--bg": "#FFE24A",
+   "--fg": "#111111",
+   "--mute": "#3A3420",
+   "--ac": "#111111",
+   "--ac2": "#2B2B2B",
+   "--card": "#FFF4B8",
+   "--line": "#111111",
+   "--radius": "0px",
+   "--font": "'Funnel Sans', sans-serif",
+   "--font-head": "'Funnel Display', sans-serif",
+   "--onac": "#FFE24A",
+   "--lw": "2px",
+   "--pos": "#0F4D2E",
+   "--neg": "#8F1A1A"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500;600;700&family=Funnel+Display:wght@500;600;700;800&display=swap"
+ },
+ {
+  "name": "Kursteil",
+  "marke": "",
+  "inspiration": "Lachsrosa Wirtschaftszeitung: Kursteil mit Spaltensatz, Haarlinien, Rubriken und Zeitungs-Serife",
+  "text": "Spricht Leser an, die ihre Kurse jahrzehntelang aus der Zeitung hatten: lachsfarbenes Papier, Spaltensatz, Merriweather für Überschriften und Beträge. Eigen: Marine-Tinte und Ziegelrot statt Ultramarin, 0-px-Ecken, Haarlinien, keine Laufband-Optik (klar abgegrenzt von „Kursblatt“).",
+  "vars": {
+   "--bg": "#F7E2D3",
+   "--fg": "#1C1714",
+   "--mute": "#45382F",
+   "--ac": "#253A6B",
+   "--ac2": "#7A2612",
+   "--card": "#FBEDE3",
+   "--line": "#CDB2A0",
+   "--radius": "0px",
+   "--font": "'Merriweather Sans', sans-serif",
+   "--font-head": "'Merriweather', serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--pos": "#194C36",
+   "--neg": "#7E2418"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@400;600;700&family=Merriweather:wght@400;700;900&display=swap"
+ }
+]

@@ -1,0 +1,254 @@
+[
+ {
+  "bildschirm": 1,
+  "titel": "Depot (Start)",
+  "varianten": [
+   {
+    "datei": "html/s1-v1.html",
+    "name": "So macht es der Marktführer",
+    "text": "Großer Depotwert, Linienchart mit Zeitraum-Chips, Positionsliste mit Logo-Kreisen.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s1-v2.html",
+    "name": "Kontobuch",
+    "text": "Statt Chart: Freibetrag-Rollzählwerk und Kosten-Beleg unter dem Wert, Positionen als linierte Buchungszeilen mit Stand-Datum.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s1-v3.html",
+    "name": "Beleg zuerst",
+    "text": "Der Kosten-Beleg ist Hauptelement, Positionen nach Fonds/Aktien gruppiert, Erfassen-Knopf oben rechts.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s1-v4.html",
+    "name": "Zählwerk mittig",
+    "text": "Großes Freibetrag-Zählwerk in der Mitte, Gewicht der Positionen als Waagen-Balken, breiter Foto-Knopf unten.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s1-v5.html",
+    "name": "In einem Satz",
+    "text": "Das Depot als ausgeschriebener Satz mit Zahlen, darunter Freibetrag und Kosten nebeneinander und Anteils-Striche.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 2,
+  "titel": "Erfassen (Abrechnung prüfen)",
+  "varianten": [
+   {
+    "datei": "html/s2-v1.html",
+    "name": "So macht es der Marktführer",
+    "text": "Leeres Formular „Transaktion hinzufügen“ mit Kauf/Verkauf, Datum, Stück, Preis, Gebühren.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s2-v2.html",
+    "name": "Gelesene Zeilen",
+    "text": "Statt Formular: die aus dem Foto gelesenen Zeilen mit Haken, eine Zeile „bitte prüfen“, Rechenprobe und Speichern unten.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s2-v3.html",
+    "name": "Papier neben App",
+    "text": "Zweispaltig: links der Wortlaut der Abrechnung, rechts der übernommene Wert, Speichern oben.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s2-v4.html",
+    "name": "Eine Frage je Zeile",
+    "text": "Je Bildschirm eine Zeile groß zur Bestätigung mit Ja/Ändern, Fortschritt als 8 Kästchen.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s2-v5.html",
+    "name": "Markiertes Dokument",
+    "text": "Das Foto groß mit nummerierten Markierungen, Legende darunter.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 3,
+  "titel": "Menüleiste (auf „Wissen“)",
+  "varianten": [
+   {
+    "datei": "html/s3-v1.html",
+    "name": "So macht es der Marktführer",
+    "text": "Vier Symbol-Reiter unten (Home, Analyse, Entdecken, Profil) auf einer Entdecken-Seite mit Suche und Beiträgen.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s3-v2.html",
+    "name": "Register unten",
+    "text": "Fünf Reiter mit ausgeschriebenen Wörtern, der aktive Reiter ragt wie ein Register heraus; Seite zeigt Wörter aus den eigenen Unterlagen.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s3-v3.html",
+    "name": "Karteireiter oben",
+    "text": "Menü als Karteireiter oben statt unten, nur Text, A–Z-Sprungtasten.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s3-v4.html",
+    "name": "Erfassen in der Mitte",
+    "text": "Erfassen als großer erhöhter Knopf in der Mitte, die übrigen Reiter nur als Wörter.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s3-v5.html",
+    "name": "Leiste links",
+    "text": "Senkrechte Leiste links mit großen Symbolen und Wörtern.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 4,
+  "titel": "Position (Vanguard FTSE All-World)",
+  "varianten": [
+   {
+    "datei": "html/s4-v1.html",
+    "name": "So macht es der Marktführer",
+    "text": "Kurs groß, Tageschart mit Chips, Reiter, Kennzahlen-Raster, Knopf „Transaktion hinzufügen“.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s4-v2.html",
+    "name": "Erklärt und belegt",
+    "text": "Statt Kurschart: „Was ist das?“, Bezahlt/Zuwachs als Waagen-Balken, Kosten-Beleg und Käufe als Buchungszeilen.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s4-v3.html",
+    "name": "Zeitleiste",
+    "text": "Die Geschichte der Position als senkrechte Zeitleiste aus Käufen und Ausschüttungen.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s4-v4.html",
+    "name": "Steckbrief",
+    "text": "Ausweis-artiger Steckbrief mit Feldern, Bestand darunter, zwei Knöpfe für Käufe und Ausschüttungen.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s4-v5.html",
+    "name": "Vier Fragen",
+    "text": "Antworten auf vier Alltagsfragen in großer Schrift, Inhalt des Fonds als Waagen-Balken.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 5,
+  "titel": "Auswertung (Streuung & Kosten)",
+  "varianten": [
+   {
+    "datei": "html/s5-v1.html",
+    "name": "So macht es der Marktführer",
+    "text": "Donut-Diagramme für Sektoren und Länder mit Umschalter und Legende.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s5-v2.html",
+    "name": "Waage und Beleg",
+    "text": "Drei gestapelte Waagen-Balken (Länder, Branchen, Anbieter), ein Feststellungs-Kasten ohne Rat und der Kosten-Beleg.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s5-v3.html",
+    "name": "Kosten-Röntgen",
+    "text": "Kosten zuerst als langer Beleg mit Einzelposten, Streuung nur als Kurzliste.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s5-v4.html",
+    "name": "Skalenzeilen",
+    "text": "Je Land eine Skala 0–100 % mit Zeiger wie am Rechenschieber, Register oben.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s5-v5.html",
+    "name": "Von 100 Euro",
+    "text": "100 Kästchen zeigen, wo je 100 € liegen, Kosten als „0,30 € von 100 €“.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 6,
+  "titel": "Ausschüttungen",
+  "varianten": [
+   {
+    "datei": "html/s6-v1.html",
+    "name": "So macht es der Marktführer",
+    "text": "Senkrechte Monatsbalken, Jahres-Chips, Liste erhaltener Dividenden mit Logo-Kreisen.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s6-v2.html",
+    "name": "Zwölf Monatsstreifen",
+    "text": "Zwölf waagerechte Monatsstreifen mit Betrag, Summe und einbehaltene Steuer nebeneinander, letzte Gutschriften.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s6-v3.html",
+    "name": "Kontoauszug",
+    "text": "Gutschriften als Buchungsliste mit Steuer-Spalte und Summenlinie, Monate nur als schmales Band.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s6-v4.html",
+    "name": "Wer zahlt wann?",
+    "text": "Raster Zahler × Monat mit Kästchen je Gutschrift, Summen je Zahler.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s6-v5.html",
+    "name": "Summen-Zählwerk",
+    "text": "Jahressumme als großes Rollzählwerk, Monate als zwölf Füllstände, Steuer in Worten erklärt.",
+    "marke": ""
+   }
+  ]
+ },
+ {
+  "bildschirm": 7,
+  "titel": "Ich (Profil)",
+  "varianten": [
+   {
+    "datei": "html/s7-v1.html",
+    "name": "So macht es der Marktführer",
+    "text": "Profilbild, Name und Follower, Premium-Banner, gruppierte Einstellungslisten.",
+    "marke": "marktfuehrer"
+   },
+   {
+    "datei": "html/s7-v2.html",
+    "name": "Auf diesem iPhone",
+    "text": "Kein Profilbild: zuerst „Nur auf diesem iPhone“, Steuerland als großer Umschalter, Freistellungsauftrag, Löschen und Hinweis.",
+    "marke": "empfehlung"
+   },
+   {
+    "datei": "html/s7-v3.html",
+    "name": "Fragen",
+    "text": "Einstellungen als drei Fragen mit großen Antwort-Knöpfen.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s7-v4.html",
+    "name": "Was die App weiß",
+    "text": "Datenblatt als Tabelle mit Sichern/Löschen, Einstellungen darunter.",
+    "marke": ""
+   },
+   {
+    "datei": "html/s7-v5.html",
+    "name": "Formular",
+    "text": "Angaben als Formular mit beschrifteten Feldern und Hinweis-Kasten.",
+    "marke": ""
+   }
+  ]
+ }
+]
