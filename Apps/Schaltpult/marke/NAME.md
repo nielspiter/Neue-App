@@ -30,3 +30,11 @@ Grundstil „Stellwerk“ passt unverändert (Meldelampe #FFC61A ist schon das H
 Logo: Entwürfe A–F in `logo/` (A, B für Lampio; C, D für Zaply; E, F für Panelo), Astra-Auftrag `frage-logo-schaltpult-1`.
 Vorläufige Claude-Empfehlung: **A** (Lampe über eckigem Steuerkreuz) – sagt Fernbedienung und Lampe zugleich, auf 29 px klar.
 Offen (Hürde): Markenregister EUIPO/USPTO/DPMA und Domains lampio.app/.com von Hand prüfen.
+
+## Logo-Entscheidung (14.12.2026 23:10 Wien, Claude + Astra)
+- Astra `frage-logo-schaltpult-1` (docs/qualitaet/gegenlesen/ auf cznay1): Platz 1 eigener Entwurf „Meldelicht“ 24/25 (vier Richtungstasten um
+  eine gelbe Lampe), Platz 2 „Doppelsteuerung“ 23/25, Platz 3 C „Z mit Endpunkt“ 21/25.
+- Claude: Vergleich bei 29/60 px (`marke/logo/vergleich-J-G-klein.png`) – Meldelicht als Steuerkreuz sofort erkennbar, Z mit gelbem Block wird klein unruhig.
+  → Einig: **Meldelicht** = App-Symbol. Umgesetzt mit Astras Verbesserung 1 (Tasten außen 304 statt 272 breit): `marke/logo/logo-J-meldelicht-{dunkel,hell}.svg`.
+- Folge (Astra): „Eine Lampe, eine Bedeutung: hier geht es weiter“ – Gelb nur für die nächste Handlung; Ergebnisse immer im Klartext.
+  Gleiche Geometrie für die OK-Taste im Pult prüfen (nächster Schritt).

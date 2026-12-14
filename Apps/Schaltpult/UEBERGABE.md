@@ -37,7 +37,7 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   `gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/fernbedienung-leitbild&per_page=3"`. Mac-Warteschlange lang (~30 Läufe).
 - Google TV Texteingabe gebaut (`ATVMessage.imeText`, Feld 21; Zähler aus Feld 20/21 in der Empfangsschleife; Funktion IME=4 angemeldet), Test
   `testImeTextAndCounters`, Hinweis `kb.atvHint` (8 Sprachen): erst Suchfeld am Fernseher öffnen.
-- App-Symbol vorläufig = Logo G (Z aus Gleislinien, gelber Schaltpunkt), 1024er PNG ohne Transparenz aus SVG gerendert. Nach Astra
+- App-Symbol ENTSCHIEDEN (23:10, Claude + Astra): „Meldelicht“ `marke/logo/logo-J-meldelicht-*.svg` (Begründung marke/NAME.md). Davor vorläufig Logo G (Z aus Gleislinien, gelber Schaltpunkt), 1024er PNG ohne Transparenz aus SVG gerendert. Nach Astra
   `frage-logo-schaltpult-1` ggf. tauschen (Skript: Playwright, svg → png, dann RGB).
 - Befund (3) „volles Gelb nur für die Hauptaktion“ umgesetzt (Commit [skip ci], noch nicht kompiliert – im nächsten Code-Prüflauf mit drin):
   PultKey hat `selected` (gelber Rahmen 2 pt); Zahlenblock-Taste, Geräte-Wahl im Pult, Sperrband der Tafel nur noch Rahmen. Volles Gelb: OK, Senden.
