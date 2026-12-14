@@ -118,15 +118,41 @@ struct PultView: View {
     }
 
     private var digits: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-            ForEach([1, 2, 3, 4, 5, 6, 7, 8, 9], id: \.self) { n in
-                PultKey("\(n)", height: 52) { store.press(.digit(n)) }
+        VStack(spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                ForEach([1, 2, 3, 4, 5, 6, 7, 8, 9], id: \.self) { n in
+                    PultKey("\(n)", height: 52) { store.press(.digit(n)) }
+                }
+                PultKey("", symbol: "info.circle", height: 52) { store.press(.info) }.accessibilityLabel(T("key.info"))
+                PultKey("0", height: 52) { store.press(.digit(0)) }
+                PultKey("", symbol: "line.3.horizontal", height: 52) { store.press(.menu) }.accessibilityLabel(T("key.menu"))
             }
-            PultKey("", symbol: "info.circle", height: 52) { store.press(.info) }.accessibilityLabel(T("key.info"))
-            PultKey("0", height: 52) { store.press(.digit(0)) }
-            PultKey("", symbol: "line.3.horizontal", height: 52) { store.press(.menu) }.accessibilityLabel(T("key.menu"))
+            .font(StyleFont.number(20))
+            if store.current?.brand != .roku { colorKeys }
         }
-        .font(StyleFont.number(20))
+    }
+
+    private struct ColorKey: Identifiable {
+        let key: TVKey
+        let color: Color
+        let label: String
+        var id: String { key.rawValue }
+    }
+
+    /// Farbtasten für Videotext und Mediatheken: flache Leisten in Signalfarben, Reihenfolge wie auf jeder Fernbedienung.
+    private var colorKeys: some View {
+        let keys = [ColorKey(key: .red, color: Color(red: 0.85, green: 0.20, blue: 0.18), label: "key.red"),
+                    ColorKey(key: .green, color: Color(red: 0.20, green: 0.62, blue: 0.30), label: "key.green"),
+                    ColorKey(key: .yellow, color: Palette.accent, label: "key.yellow"),
+                    ColorKey(key: .blue, color: Color(red: 0.20, green: 0.42, blue: 0.80), label: "key.blue")]
+        return HStack(spacing: 6) {
+            ForEach(keys) { c in
+                PultKey(height: 34, action: { store.press(c.key) }) {
+                    Rectangle().fill(c.color).frame(height: 10).padding(.horizontal, 8)
+                }
+                .accessibilityLabel(T(c.label))
+            }
+        }
     }
 
     private func probe() async {

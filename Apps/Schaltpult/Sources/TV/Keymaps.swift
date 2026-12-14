@@ -25,6 +25,10 @@ enum Keymap {
         case .pause: "KEY_PAUSE"
         case .rewind: "KEY_REWIND"
         case .forward: "KEY_FF"
+        case .red: "KEY_RED"
+        case .green: "KEY_GREEN"
+        case .yellow: "KEY_YELLOW"
+        case .blue: "KEY_CYAN"
         default: TVKey.digits.firstIndex(of: k).map { "KEY_\($0)" }
         }
     }
@@ -76,6 +80,10 @@ enum Keymap {
         case .rewind: "REWIND"
         case .forward: "FASTFORWARD"
         case .power, .source: nil
+        case .red: "RED"
+        case .green: "GREEN"
+        case .yellow: "YELLOW"
+        case .blue: "BLUE"
         default: TVKey.digits.firstIndex(of: k).map { "\($0)" }
         }
     }
@@ -113,6 +121,10 @@ enum Keymap {
         case .digit7: "AAAAAQAAAAEAAAAGAw=="
         case .digit8: "AAAAAQAAAAEAAAAHAw=="
         case .digit9: "AAAAAQAAAAEAAAAIAw=="
+        case .red: "AAAAAgAAAJcAAAAlAw=="
+        case .green: "AAAAAgAAAJcAAAAmAw=="
+        case .yellow: "AAAAAgAAAJcAAAAnAw=="
+        case .blue: "AAAAAgAAAJcAAAAkAw=="
         }
     }
 
@@ -139,6 +151,10 @@ enum Keymap {
         case .pause: "Pause"
         case .rewind: "Rewind"
         case .forward: "FastForward"
+        case .red: "RedColour"
+        case .green: "GreenColour"
+        case .yellow: "YellowColour"
+        case .blue: "BlueColour"
         default: TVKey.digits.firstIndex(of: k).map { "Digit\($0)" }
         }
     }
@@ -166,6 +182,10 @@ enum Keymap {
         case .pause: 127
         case .rewind: 89
         case .forward: 90
+        case .red: 183
+        case .green: 184
+        case .yellow: 185
+        case .blue: 186
         default: TVKey.digits.firstIndex(of: k).map { 7 + $0 }
         }
     }

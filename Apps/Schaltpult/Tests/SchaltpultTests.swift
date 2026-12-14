@@ -5,7 +5,7 @@ final class TVLogicTests: XCTestCase {
     func testEveryKeyHasSamsungRokuSonyPhilipsCode() {
         for k in TVKey.allCases {
             XCTAssertNotNil(Keymap.samsung(k), "Samsung \(k)")
-            XCTAssertNotNil(Keymap.roku(k), "Roku \(k)")
+            if !TVKey.colors.contains(k) { XCTAssertNotNil(Keymap.roku(k), "Roku \(k)") }
             XCTAssertNotNil(Keymap.sony(k), "Sony \(k)")
             XCTAssertNotNil(Keymap.philips(k), "Philips \(k)")
         }
@@ -142,6 +142,9 @@ final class AndroidTVTests: XCTestCase {
         for k in TVKey.allCases { XCTAssertNotNil(Keymap.androidTV(k), "Android \(k)") }
         XCTAssertEqual(Keymap.androidTV(.digit0), 7)
         XCTAssertEqual(Keymap.androidTV(.digit9), 16)
+        XCTAssertEqual(Keymap.androidTV(.blue), 186)
+        XCTAssertEqual(Keymap.samsung(.blue), "KEY_CYAN")
+        XCTAssertNil(Keymap.roku(.red), "Roku hat keine Farbtasten")
         XCTAssertTrue(TVBrand.androidTV.supported)
         XCTAssertTrue(TVFinder.probes.contains(.androidTV))
     }
@@ -152,5 +155,10 @@ final class AndroidTVTests: XCTestCase {
                     FoundTV(host: "192.168.1.3", brand: .lg, name: "", model: "")]
         XCTAssertEqual(TVFinder.sortFound(list, prefer: .samsung).map(\.host), ["192.168.1.20", "192.168.1.3", "192.168.1.5"])
         XCTAssertEqual(TVFinder.sortFound(list, prefer: nil).map(\.host), ["192.168.1.3", "192.168.1.5", "192.168.1.20"])
+    }
+
+    func testAppLinkMessage() {
+        XCTAssertEqual(ATVMessage.appLink("spotify://").map { String(format: "%02x", $0) }.joined(), "d2050c0a0a73706f746966793a2f2f")
+        XCTAssertFalse(ATVMessage.commonApps.isEmpty)
     }
 }

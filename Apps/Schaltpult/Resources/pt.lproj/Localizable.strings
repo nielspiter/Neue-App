@@ -176,3 +176,8 @@
 "tafel.toggleLock" = "Bloquear / desbloquear";
 "tafel.unlocked" = "Desbloqueado – toque num canal para o alterar";
 "devices.search.for" = "Procura-se primeiro: %@";
+"apps.android.note" = "O Google TV não revela a sua lista de aplicações. Estas aplicações abrem diretamente; se uma não estiver instalada, abre-se a Play Store.";
+"key.red" = "Vermelho";
+"key.green" = "Verde";
+"key.yellow" = "Amarelo";
+"key.blue" = "Azul";

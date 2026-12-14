@@ -176,3 +176,8 @@
 "tafel.toggleLock" = "Vergrendelen / ontgrendelen";
 "tafel.unlocked" = "Ontgrendeld – tik op een zender om hem te wijzigen";
 "devices.search.for" = "Eerst wordt gezocht naar: %@";
+"apps.android.note" = "Google TV geeft zijn app-lijst niet vrij. Deze apps starten direct; is er een niet geïnstalleerd, dan opent de Play Store.";
+"key.red" = "Rood";
+"key.green" = "Groen";
+"key.yellow" = "Geel";
+"key.blue" = "Blauw";

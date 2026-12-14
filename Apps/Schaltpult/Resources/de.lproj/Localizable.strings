@@ -176,3 +176,8 @@
 "tafel.toggleLock" = "Sperre umschalten";
 "tafel.unlocked" = "Offen – Sender antippen zum Ändern";
 "devices.search.for" = "Gesucht wird zuerst: %@";
+"apps.android.note" = "Google TV verrät seine App-Liste nicht. Diese Apps starten direkt; ist eine nicht installiert, öffnet sich der Play Store.";
+"key.red" = "Rot";
+"key.green" = "Grün";
+"key.yellow" = "Gelb";
+"key.blue" = "Blau";

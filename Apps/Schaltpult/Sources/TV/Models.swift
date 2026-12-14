@@ -60,9 +60,12 @@ enum TVKey: String, Codable, CaseIterable, Identifiable {
     case power, up, down, left, right, ok, back, home, menu
     case volumeUp, volumeDown, mute, channelUp, channelDown, source, info
     case play, pause, rewind, forward
+    case red, green, yellow, blue
     case digit0, digit1, digit2, digit3, digit4, digit5, digit6, digit7, digit8, digit9
     var id: String { rawValue }
 
+    /// Farbtasten (Videotext, Mediatheken/HbbTV). Roku hat keine.
+    static let colors: [TVKey] = [.red, .green, .yellow, .blue]
     static let digits: [TVKey] = [.digit0, .digit1, .digit2, .digit3, .digit4, .digit5, .digit6, .digit7, .digit8, .digit9]
     static func digit(_ n: Int) -> TVKey { digits[max(0, min(9, n))] }
 

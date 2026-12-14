@@ -176,3 +176,8 @@
 "tafel.toggleLock" = "Toggle lock";
 "tafel.unlocked" = "Unlocked – tap a channel to change it";
 "devices.search.for" = "Looking for: %@ first";
+"apps.android.note" = "Google TV does not share its app list. These apps start directly; if one is not installed, the Play Store opens.";
+"key.red" = "Red";
+"key.green" = "Green";
+"key.yellow" = "Yellow";
+"key.blue" = "Blue";

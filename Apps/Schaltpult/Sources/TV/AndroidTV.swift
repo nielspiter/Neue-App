@@ -134,6 +134,19 @@ enum ATVMessage {
     /// Kurzer Tastendruck (Richtung SHORT = 3).
     static func key(_ code: Int) -> Data { Proto.bytes(10, Proto.int(1, code) + Proto.int(2, 3)) }
 
+    /// App per Link starten (RemoteAppLinkLaunchRequest).
+    static func appLink(_ link: String) -> Data { Proto.bytes(90, Proto.string(1, link)) }
+
+    /// Bekannte Apps mit Start-Link. Google TV gibt keine App-Liste heraus; nicht installierte Apps öffnen den Play Store.
+    static let commonApps: [(name: String, link: String)] = [
+        ("YouTube", "https://www.youtube.com"),
+        ("Netflix", "https://www.netflix.com/title"),
+        ("Prime Video", "https://app.primevideo.com"),
+        ("Disney+", "https://www.disneyplus.com"),
+        ("Spotify", "spotify://"),
+        ("Play Store", "market://details?id=com.google.android.tvlauncher"),
+    ]
+
     enum Remote: Equatable { case configure, setActive, ping(UInt64), error, other }
     static func remoteKind(_ d: Data) -> Remote {
         if Proto.message(in: d, 1) != nil { return .configure }
@@ -507,6 +520,12 @@ final class AndroidTVClient: TVClient {
             disconnect()
             throw TVError.notReachable
         }
+    }
+
+    func launch(link url: String) async throws {
+        if link == nil { try await connect() }
+        guard let l = link else { throw TVError.notReachable }
+        try await l.send(ATVMessage.appLink(url))
     }
 
     /// Texteingabe läuft bei Google TV über die Bildschirmtastatur des Fernsehers (folgt).

@@ -176,3 +176,8 @@
 "tafel.toggleLock" = "Verrouiller / déverrouiller";
 "tafel.unlocked" = "Déverrouillé – touchez une chaîne pour la modifier";
 "devices.search.for" = "Recherche en priorité : %@";
+"apps.android.note" = "Google TV ne communique pas sa liste d'applications. Ces applications démarrent directement ; si l'une n'est pas installée, le Play Store s'ouvre.";
+"key.red" = "Rouge";
+"key.green" = "Vert";
+"key.yellow" = "Jaune";
+"key.blue" = "Bleu";

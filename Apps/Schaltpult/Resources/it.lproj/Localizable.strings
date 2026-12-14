@@ -176,3 +176,8 @@
 "tafel.toggleLock" = "Blocca / sblocca";
 "tafel.unlocked" = "Sbloccato – tocchi un canale per cambiarlo";
 "devices.search.for" = "Si cerca prima: %@";
+"apps.android.note" = "Google TV non rivela l'elenco delle sue app. Queste app si avviano direttamente; se una non è installata, si apre il Play Store.";
+"key.red" = "Rosso";
+"key.green" = "Verde";
+"key.yellow" = "Giallo";
+"key.blue" = "Blu";
