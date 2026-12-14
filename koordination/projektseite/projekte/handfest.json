@@ -152,6 +152,16 @@
    "stunden_ist": 0.5
   },
   {
+   "nr": 5.95,
+   "phase": "Leitbild",
+   "titel": "Variante C: 75 Videos auswerten (45 Invoice Simple, 15 sevdesk, 15 Invoice2go) – Video-Chat",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen",
@@ -182,6 +192,16 @@
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
    "stunden": 2,
    "stunden_ist": 1
+  },
+  {
+   "nr": 8.5,
+   "phase": "Leitbild",
+   "titel": "Bildschirm-Katalog der drei Marktführer aus den Videos",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 9,
@@ -269,6 +289,36 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1.5
+  },
+  {
+   "nr": 13.4,
+   "phase": "Entwürfe",
+   "titel": "Nachbesserung bei 30/45/75 Videos: Funktionen, Bedienwege, Designvorlagen, Platz 1 erneut prüfen (Claude + Astra, bis 3 Runden)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 13.5,
+   "phase": "Marke",
+   "titel": "Internationaler Name: je ≥ 8 Vorschläge Claude und Astra, Prüfung Marken/App Store/Domains/8 Sprachen, gemeinsame Wahl",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 13.6,
+   "phase": "Marke",
+   "titel": "Markenidee und Logo: je ≥ 3 Symbole Claude und Astra, gemeinsame Wahl, in App-Symbol umsetzen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 14,
@@ -496,6 +546,16 @@
    "stunden": 6
   },
   {
+   "nr": 26.5,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe-Sperre prüfen: Variante C ausgewertet, Bildschirm-Katalog fertig, Design/Name/Logo mit Astra abgestimmt",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
    "nr": 27,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
@@ -680,6 +740,6 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-14T19:20:00Z",
+ "aktualisiert": "2026-12-14T19:50:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 4)"
 }
