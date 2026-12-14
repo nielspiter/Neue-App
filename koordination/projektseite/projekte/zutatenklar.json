@@ -32,9 +32,8 @@
   },
   {
    "titel": "Video-Auswertung (Video-Chat)",
-   "datum": "2026-12-16",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-14",
+   "status": "erledigt"
   },
   {
    "titel": "Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight)",
@@ -127,9 +126,9 @@
    "nr": 5.1,
    "phase": "Leitbild",
    "titel": "Video How To Use The Yuka App (2026)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (Video-Chat)",
    "link": "https://www.youtube.com/watch?v=zmAdUV_lB3c",
    "stunden": 0.3
   },
@@ -137,9 +136,9 @@
    "nr": 5.2,
    "phase": "Leitbild",
    "titel": "Video Yuka App Tutorial",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (Video-Chat)",
    "link": "https://www.youtube.com/watch?v=F_ZPJGx1nnc",
    "stunden": 0.3
   },
@@ -147,9 +146,9 @@
    "nr": 5.3,
    "phase": "Leitbild",
    "titel": "Video Yuka-App kurz erklärt (deutsch)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (Video-Chat)",
    "link": "https://www.youtube.com/watch?v=tZuhsBt4EFM",
    "stunden": 0.3
   },
@@ -157,9 +156,9 @@
    "nr": 5.4,
    "phase": "Leitbild",
    "titel": "Video Download & Install Yuka (2026)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (Video-Chat)",
    "link": "https://www.youtube.com/watch?v=oV-cSyxQ8zI",
    "stunden": 0.3
   },
@@ -167,11 +166,12 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "wartet auf den Video-Chat",
-   "link": "",
-   "stunden": 1
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "33 Videos ausgewertet: Yuka-Leiste History·Recs·Scan·Top·Search, Erkennung ohne Tipp mit Ergebnis-Blatt, Anmelde-Pflicht, Bezahlen nach Wahl. In LEITBILD.md 4a.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.3
   },
   {
    "nr": 7,
