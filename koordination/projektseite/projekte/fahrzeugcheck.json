@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
   "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
-  "aktualisiert": "2026-12-14 22:02 Wien",
+  "aktualisiert": "2026-12-14 23:03 Wien",
   "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
   "ampel": "gruen",
   "fortschritt": 60,
-  "stand": "Prüflauf 2 wartet auf einen freien Mac bei GitHub. Neu: Fahrgestellnummer per Kamera scannen, Beispiel-Ergebnis in 8 Sprachen, Zahlen-Liste mit Quellen. 44 Videos ausgewertet. Astra (Name, Entwürfe) in der Warteschlange.",
+  "stand": "Neue Regel „leicht und modern“: 3 helle Grundstile entworfen, App auf „Frischluft“ (Mint) umgestellt; Prüfer verlangt noch 6 Erleichterungen. Prüflauf 3 (mit Kamera-Scan der Fahrgestellnummer) wartet auf einen freien Mac.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf 2 auswerten, danach ein Lauf mit Kamera-Scan; TestFlight; Astra-Ergebnisse einarbeiten.",
+  "naechstes": "Runde v2.2 (6 Erleichterungen), Astra-Stile einarbeiten; Prüflauf 3 auswerten, TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -246,6 +246,36 @@
       "stunden_ist": 0.5
     },
     {
+      "nr": 40,
+      "phase": "Design",
+      "titel": "Varianten überarbeiten nach „leicht und modern“ (Runde v2): 3 neue helle Grundstile, alle Bildschirme, alte in entwuerfe/alt",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Signal, Glasklar, Frischluft; blinder Prüfer: Frischluft am besten, alle noch zu schwer (6 Punkte in entwuerfe/bewertung-v2.md); App auf Frischluft umgestellt",
+      "link": "",
+      "stunden": 3.0
+    },
+    {
+      "nr": 41,
+      "phase": "Design",
+      "titel": "Runde v2.2: 6 Verbesserungen des Prüfers einbauen (feine Balken, FIN ohne Kästchen, Mint/Rot trennen, flache Menüleiste, mehr Weißraum)",
+      "status": "offen",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4.0
+    },
+    {
+      "nr": 42,
+      "phase": "Design",
+      "titel": "Astra: 3 eigene leichte Grundstile + blinde Bewertung aller 6 (frage-design-autolupe-v2-1)",
+      "status": "offen",
+      "datum": "2026-12-14",
+      "ergebnis": "Auftrag eingereiht",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
       "nr": 23,
       "phase": "Test",
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
@@ -423,6 +453,10 @@
   "verlauf": [
     {
       "datum": "2026-12-14",
+      "text": "Entwürfe nach „leicht und modern“ neu (3 Stile), blinde Prüfung, App auf Frischluft; Frage …-entwuerfe-v2 und Astra-Auftrag angelegt."
+    },
+    {
+      "datum": "2026-12-14",
       "text": "Fahrgestellnummer per Kamera scannen eingebaut (3 Tests, 8 Sprachen), Beispiel-Ergebnis übersetzt, Zahlen-Liste mit Quellen angelegt."
     },
     {
@@ -447,6 +481,13 @@
     }
   ],
   "ergebnisse": [
+    {
+      "titel": "Entwürfe Runde v2 (leicht und modern)",
+      "fassung": "v2",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Autolupe/entwuerfe/bilder/stile.jpg",
+      "zweig": "claude/fahrzeugcheck-leitbild"
+    },
     {
       "titel": "Leitbild carVertical",
       "repo_pfad": "Apps/Autolupe/LEITBILD.md",
