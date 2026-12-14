@@ -291,7 +291,7 @@ frage-name-fangbuch-2: docs/qualitaet/gegenlesen/eingabe/name-fangbuch-2/auftrag
 frage-design-wortlaut-2: docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Abschrift.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Aufnahme-A.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Aufnahme-B.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Bezahl-A.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Bezahl-B.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Ich-A.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Ich-B.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Ordner-A.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Ordner-B.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Start.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Suche-A.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/Suche-B.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/stil-X.jpg docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2/stil-Y.jpg 
 
 # Lauf: Name + Symbol Wegbuch/Kilovia Runde 2, nur Text, Konto 2
-frage-name-wegbuch-2: docs/qualitaet/gegenlesen/eingabe/name-wegbuch-runde2-auftrag.md docs/qualitaet/gegenlesen/eingabe/name-wegbuch-abstimmung-r1.md
+# erledigt: frage-name-wegbuch-2: docs/qualitaet/gegenlesen/eingabe/name-wegbuch-runde2-auftrag.md docs/qualitaet/gegenlesen/eingabe/name-wegbuch-abstimmung-r1.md
 frage-name-handfest-2: docs/qualitaet/gegenlesen/eingabe/name-handfest-blind-auftrag.md
 # Lauf: PlanDuo/Verabredet (Partnersuche) – Name Runde 2, Konto 2
 frage-name-verabredet-2: docs/qualitaet/gegenlesen/eingabe/name-verabredet-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-verabredet-soll.md
