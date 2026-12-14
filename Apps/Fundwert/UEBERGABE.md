@@ -74,7 +74,15 @@ Start Nr. 2 Karteikasten · Aufnahme Nr. 3 Schritt für Schritt („Foto 2 von 4
 - Offen in 14.6: Aufnahme „Foto 2 von 4: Boden“ (Kern-`ScanFlowView`, nur über Texte der `ExtraShot`s machbar), Profil Stammblatt (Kern-Profil).
 
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
-0. (Teil 2) Lauf 49322723320 prüfen; lokal liegen danach 2 Commits (Fragen, Drei Märkte) zum Pushen. Punkte 1 und 3 unten gelten weiter, Punkt 2 ist erledigt.
+0. (Teil 3) Lauf 49322723320 („App bauen (Fundwert)“, Job 151771218666) prüfen: Fehler beheben (Logs: gh api repos/nielspiter/neue-app/actions/jobs/<id>/logs).
+   Die Commits „Fragen“ und „Drei Märkte“ sind gepusht, aber mit [skip ci] dahinter → nach dem Lauf einen Push OHNE [skip ci] machen, damit sie gebaut werden.
+   Ein Push mit [skip ci] bricht keinen laufenden Bau ab (es entsteht kein neuer Lauf); ein Push ohne [skip ci] schon.
+0b. Neue Aufträge 19:15–19:50 (auftraege.md, SOLL.md cznay1): (a) Marke und Gestaltung: Abschnitt „Marke und Gestaltung“ in SOLL.md; Name „Fundwert“
+   ist deutsch → internationalen Namen suchen (je ≥ 8 Namen + ≥ 3 Symbole von Claude und Astra, Prüfung Marken/App Store/Domains/8 Sprachen,
+   blinde Bewertung, bis 3 Runden, Ergebnis ohne Rückfrage übernehmen; Ablage Apps/Fundwert/marke/; Astra-Rahmen gesamt 80 $).
+   (b) Recherche-Mindestumfang (≥ 15 Videos, App Store DE/US, ≥ 40 Bewertungen, Hilfeartikel, Funktionsliste) prüfen und nachholen.
+   (c) Hürden als To-do in koordination/HUERDEN.md, nie anhalten.
+Punkte 1 und 3 unten gelten weiter, Punkt 2 ist erledigt.
 1. Astra-Ergebnis lesen (`git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-design-fundwert-1.md`), Abweichungen in `entwuerfe/abstimmung.md` mit
    Stellungnahme; bei Abweichung Runde 2 (Zeile `frage-design-fundwert-2: <stellungnahme.md> <bilder>`), höchstens 3 Runden; Kosten in docs/qualitaet/kosten.md prüfen.
 2. Bau Aufgabe 14.5 (Grundstil):
