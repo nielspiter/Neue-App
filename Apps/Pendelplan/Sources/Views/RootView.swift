@@ -4,7 +4,8 @@ import PhotoCore
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
-    @State private var tab = "today"
+    // Bleibt beim Sprachwechsel erhalten (die Oberfläche wird dann neu aufgebaut).
+    @SceneStorage("pendelplan.tab") private var tab = "today"
     @State private var showScan = false
 
     private static let tabIDs: Set<String> = ["today", "plan", "expenses", "children", "me"]
