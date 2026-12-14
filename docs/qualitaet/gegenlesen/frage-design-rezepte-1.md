@@ -1,712 +1,589 @@
 # Gegenlesen: frage-design-rezepte-1
 
-Stand: 2026-12-14 18:44 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-rezepte-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-1.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-2.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-3.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-4.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-5.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-6.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-7.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-8.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-stile.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-grau-2.jpg · geschätzte Kosten: 0.71 $
+Stand: 2026-12-14 19:23 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-rezepte-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-1.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-2.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-3.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-4.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-5.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-6.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-7.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-8.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-stile.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-grau-1.jpg docs/qualitaet/gegenlesen/eingabe/design-rezepte/rezepte-grau-2.jpg · geschätzte Kosten: 0.70 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
 # Design-Prüfung „Rezeptheft – Rezepte & Wochenplan“
 
-**Gesamteindruck vorab:** Die Entwürfe sind deutlich eigenständiger als der Durchschnitt generischer Abo-App-Entwürfe. Insbesondere die Kombination aus Wochenplanung, Kassenbon-Ästhetik und nachvollziehbarer Zutatenaggregation hat Potenzial für eine eigene Designsprache. Allerdings ist der Abstand zum Marktführer an einigen Stellen geringer, als die auffällige Gestaltung zunächst vermuten lässt.
+## 1. Einzelbewertungen der Bildschirme 1–8
 
-Mein größter Einwand: **Die bisherigen Entwürfe optimieren stellenweise stärker auf gestalterische Eigenständigkeit als auf die tatsächliche Benutzung in einer Küche.** Besonders die kleine Typografie, die zahlreichen Versalien und einige überambitionierte Darstellungsformen sind problematisch.
+**Bewertungsgrundlage und Sicherheit:**
 
-### Bewertungsgrundlage
+- **Sicher:** die auf den Bildern erkennbaren Elemente, deren Anordnung, Beschriftung und Unterschiede sowie die rechnerischen Punktesummen.
+- **Erfahrungswissen:** allgemeine Grundsätze zu Bedienbarkeit, visueller Hierarchie, Barrierefreiheit, Lokalisierung und Vertrauen in Abo-Apps.
+- **Einschätzung:** sämtliche vergebenen Punkte, Ähnlichkeitsurteile, die erwartete Wirkung auf Nutzer und die Bewertung der Baubarkeit. Das sind Expertenurteile, keine Ergebnisse eines Nutzertests.
+- **Nicht überprüfbar:** tatsächliche Schriftgrößen, Trefferflächen, Kontrastwerte, Verhalten bei großer Systemschrift, Animationen, technische Importqualität und die tatsächliche Verarbeitung auf dem Gerät.
 
-- **Sicher:** Auf den gelieferten Bildern sichtbare Elemente, Texte, Anordnungen, Unterschiede und die rechnerischen Ergebnisse der Gewichtung.
-- **Aus dem Gedächtnis:** Allgemeine iOS-Designkonventionen, Erfahrungen mit Bedienbarkeit, Barrierefreiheit, Lokalisierung und typischen App-Abläufen. Keine aktuelle externe Überprüfung vorgenommen.
-- **Geschätzt:** Sämtliche qualitativen Punktbewertungen, Sperrentscheidungen, erwartete Nutzerreaktionen und Einschätzungen der gestalterischen Eigenständigkeit.
-- **Nicht überprüfbar:** Tatsächliche Schriftgrößen in Punkten, Berührungsflächen, Dynamic-Type-Verhalten, Animationen, technische Importqualität und die Wirkung mit echten Rezeptfotos.
+Ich bewerte ausschließlich die abgebildete Nachzeichnung M als Vergleichsmaßstab, nicht eine aus dem Gedächtnis rekonstruierte aktuelle Version von ReciMe.
 
-Ich bewerte ausdrücklich die gelieferte Nachzeichnung M, nicht eine extern überprüfte aktuelle Version von ReciMe. Die einheitliche Gestaltung von M und A–D erschwert insbesondere die Beurteilung des visuellen Abstands.
+### Bewertungsverfahren
 
----
-
-# 1. Bewertung aller acht Bildschirme und Varianten
-
-## Bewertungsmaßstab
-
-| Kriterium | Gewicht | Bedeutung |
+| Kriterium | Gewicht | Bewertungsmaßstab |
 |---|---:|---|
-| A | 25 % | Hauptaufgabe schnell erledigt |
-| B | 20 % | Lesbarkeit im tatsächlichen Einsatz |
-| C | 15 % | Ehrlichkeit und Vertrauenswürdigkeit |
-| D | 10 % | Vertrautheit des Ablaufs |
-| E | 20 % | Gestalterische Eigenständigkeit |
-| F | 10 % | Baubarkeit und Robustheit |
+| A – Hauptaufgabe | 25 % | Verständlichkeit, Geschwindigkeit, unnötige Schritte |
+| B – Lesbarkeit | 20 % | Küche, Abstand, Supermarkt, ältere Nutzer |
+| C – Vertrauen | 15 % | Transparenz, Fehlerbehandlung, verständliche Konsequenzen |
+| D – Vertrautheit | 10 % | Anschlussfähigkeit an bekannte Bedienabläufe |
+| E – Eigenständigkeit | 20 % | Wiedererkennbarkeit, Abstand zur Konkurrenz und zu Standardvorlagen |
+| F – Robustheit | 10 % | Übersetzungen, große Schrift, kleine Displays, Entwicklungsaufwand |
 
-**Berechnung:** `0,25 A + 0,20 B + 0,15 C + 0,10 D + 0,20 E + 0,10 F`
+**Summe = 0,25A + 0,20B + 0,15C + 0,10D + 0,20E + 0,10F**
 
-5 = ausgezeichnet, 4 = gut, 3 = brauchbar mit Schwächen, 2 = problematisch, 1 = grundlegender Mangel.
+5 = ausgezeichnet, 4 = gut, 3 = brauchbar, 2 = erhebliche Schwäche, 1 = ungeeignet.
 
-Die Sperrregeln aus Aufgabe 2 sind bereits in die Tabellen integriert. Ihre genaue Auslegung und die Grenzfälle erläutere ich anschließend.
-
-**Legende KI-Muster:**
-
-- **U:** wiederkehrendes Schema aus Titel und grauem Untertitel
-- **G:** schematisch gleichförmige Abstände und Wiederholungen
-- **–:** kein eindeutig erkennbares verbotenes Muster
-
-Eine normale Zutatenliste mit gleich hohen Zeilen ist für sich genommen noch kein KI-Muster.
-
-## 1.1 Startseite – rezepte-1.jpg
-
-| Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 3 | 2 | 4 | 4 | 4 | 2 | 3,15 | 2/6 | 3/6 | 1 – U | Nein |
-| B | 4 | 5 | 4 | 3 | 3 | 4 | 3,90 | 4/6 | 4/6 | 0 – | Ja |
-| **C** | **4** | **3** | **5** | **4** | **5** | **3** | **4,05** | **4/6** | **5/6** | **0 –** | **Ja** |
-| D | 2 | 4 | 3 | 2 | 4 | 4 | 3,15 | 4/6 | 5/6 | 0 – | Ja |
-
-- **A:** Die seitlichen Register sind originell, aber unbequem zu lesen und schlecht lokalisierbar. Die Rezepte wirken wie Einträge in einer Verwaltungssoftware. Die Suche des Marktführers entfällt ersatzlos.
-- **B:** Die unmittelbar verständlichste Startseite. Große Schrift, klares Foto, klarer Einstieg. Allerdings dominiert „Heute Abend“ selbst dann, wenn der Nutzer morgens lediglich ein Rezept speichern oder suchen möchte.
-- **C:** Die beste Darstellung des gesamten Produktversprechens. Woche, heutiges Gericht, zusammengezählte Zutaten und gespeicherte Rezepte ergeben eine nachvollziehbare Einheit. Zu viele Informationen werden allerdings sehr klein dargestellt.
-- **D:** Verkauft die App als Einkaufsliste statt als Rezept-App. Die riesige 14 ist visuell eindrucksvoll, aber nicht automatisch die wichtigste Information des Tages.
-
-**Kritischer gemeinsamer Fehler:** Keine der vier eigenen Varianten bietet eine unmittelbar erkennbare allgemeine Rezeptsuche auf der Startseite. Für eine App, deren erste Kernfunktion das Sammeln von Rezepten ist, ist das eine erhebliche Schwäche.
+Die Sperrregeln sind bereits in den folgenden Tabellen berücksichtigt. Ihre ausführliche Auswertung folgt unter Punkt 2.
 
 ---
 
-## 1.2 Rezept speichern – rezepte-2.jpg
+### Bildschirm 1 – Startseite
+
+Hauptaufgabe: schnell zum heutigen Essen, zu gespeicherten Rezepten oder zur nächsten sinnvollen Aktion gelangen.
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 3 | 4 | 3 | 4 | 3 | 4 | 3,40 | 4/6 | 3/6 | 0 – | Ja |
-| **B** | **5** | **4** | **4** | **5** | **4** | **3** | **4,25** | **4/6** | **5/6** | **1 – U** | **Ja** |
-| C | 3 | 3 | 3 | 3 | 4 | 2 | 3,10 | 4/6 | 4/6 | 0 – | Ja |
-| D | 4 | 3 | 3 | 3 | 4 | 2 | 3,35 | 4/6 | 4/6 | 1 – U | Ja |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 3 | 3 | 4 | 4 | 3 | 2 | 3,15 | 3/6 | 3/6 | 1 | Nein |
+| B | 4 | 5 | 4 | 3 | 3 | 4 | **3,90** | 4/6 | 4/6 | 0 | Ja |
+| C | 4 | 3 | 4 | 4 | 5 | 3 | **3,90** | 4/6 | 5/6 | 0 | Ja |
+| D | 2 | 4 | 2 | 2 | 4 | 4 | 3,00 | 5/6 | 5/6 | 0 | Ja |
 
-- **A:** Erklärt den Vorgang, bevor der Nutzer überhaupt etwas tun kann. Für die erste Benutzung brauchbar, für die fünfzigste unnötig. „So geht es am schnellsten“ ist fragwürdig, wenn direktes Teilen an die App möglich ist.
-- **B:** Ein bereits erkannter Link wird zur unmittelbar ausführbaren Hauptaktion. Das ist die einzige Variante, die den aktuellen Nutzungskontext wirklich ausnutzt. Auch die Kennzeichnung kostenloser und kostenpflichtiger Funktionen ist grundsätzlich positiv.
-- **C:** Instagram, TikTok, Webseite und YouTube sind Quellen, keine grundsätzlich unterschiedlichen Eingabemethoden. Der Nutzer soll eine Klassifikation vornehmen, die die App vielfach selbst übernehmen könnte.
-- **D:** Die zwei großen Flächen sind gut erreichbar. Aber ein Bildschirmfoto zu importieren und eine Kochbuchseite zu fotografieren sind unterschiedliche Vorgänge. „Fotografieren“ ist dafür keine saubere Sammelbezeichnung.
+**Strenge Beurteilung:**
 
-**Zum Abo:** B ist am ehrlichsten angelegt, aber „PLUS“, „FREI“ und „3 von 5 frei“ erklären noch nicht ausreichend, welche Aktion tatsächlich ein Importkontingent verbraucht. Das muss vor der jeweiligen Aktion eindeutig sein.
+- **A:** Die seitlichen Register sind eine interessante Heftmetapher, aber gedrehte Beschriftungen sind schlecht lesbar. In acht Sprachen wird das schwierig. Zu viel ungenutzte Fläche.
+- **B:** Am besten aus der Entfernung verständlich. Die große Rezeptfläche kann mit echten Fotos hochwertig wirken. Allerdings fehlt eine überzeugende Antwort darauf, was man sieht, wenn noch nichts geplant wurde. Als Markenauftritt eher gewöhnlich.
+- **C:** Die einzige Variante, die das gesamte Produktversprechen auf einen Blick vermittelt: planen, kochen, einkaufen und sammeln. Allerdings auch die dichteste. Zu viele kleine sekundäre Texte.
+- **D:** Macht aus einer Rezept-App eine Einkaufslisten-App. „14 Zutaten fehlen“ behauptet mehr, als die App ohne verlässliche Vorratskenntnis wissen kann. Zudem beginnt die Nutzung mit einem Defizit statt mit einem positiven Nutzen.
+
+**Wichtiger gemeinsamer Fehler:** Keine der vier Varianten bietet auf der Startseite eine unmittelbar erkennbare Rezeptsuche. Gerade bei einer wachsenden Sammlung ist das ein echter Funktionsnachteil gegenüber M.
 
 ---
 
-## 1.3 Rezept nach Import prüfen – rezepte-3.jpg
+### Bildschirm 2 – Rezept speichern / Plus-Blatt
+
+Hauptaufgabe: ein Rezept aus einer externen Quelle möglichst direkt und mit verständlichen Kosten übernehmen.
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **A** | **5** | **3** | **3** | **5** | **5** | **3** | **4,10** | **4/6** | **4/6** | **0 –** | **Ja** |
-| B | 3 | 4 | 3 | 4 | 4 | 4 | 3,60 | 3/6 | 4/6 | 0 – | Nein |
-| C | 4 | 2 | 5 | 3 | 5 | 2 | 3,65 | 3/6 | 4/6 | 0 – | Nein |
-| D | 4 | 5 | 2 | 3 | 5 | 4 | 4,00 | 3/6 | 4/6 | 0 – | Nein |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 3 | 4 | 3 | 4 | 3 | 4 | 3,40 | 4/6 | 3/6 | 0 | Ja |
+| B | 5 | 4 | 4 | 5 | 4 | 3 | **4,25** | 5/6 | 5/6 | 1 | Ja |
+| C | 3 | 4 | 3 | 3 | 4 | 2 | 3,30 | 4/6 | 4/6 | 0 | Ja |
+| D | 4 | 4 | 3 | 4 | 4 | 2 | 3,65 | 5/6 | 4/6 | 0 | Ja |
 
-- **A:** Das stärkste Gesamtkonzept. Problematische Stellen werden hervorgehoben, die übrigen Zutaten bleiben sichtbar, und das Einsortieren ist integriert.
-- **B:** Die linierte Karteikarte passt ausgezeichnet zum Namen Rezeptheft. Funktional ist sie aber zu passiv. „Einsortieren“ lässt insbesondere die Frage offen, ob das Rezept bereits gespeichert wurde.
-- **C:** Der beste Ansatz für Nachvollziehbarkeit. Original und Ergebnis nebeneinander zu zeigen, ist insbesondere bei Übersetzungen wertvoll. Auf kleinen Geräten wird diese Darstellung jedoch schnell unleserlich.
-- **D:** Konzentriert sich vorbildlich auf eine einzelne Entscheidung. Aber die angebotenen **100 g Feta stehen nicht im Originaltext**. Eine solche scheinpräzise Zahl ist ausgesprochen riskant für das Vertrauen in die App.
+**Strenge Beurteilung:**
 
-**Grundsätzlicher fachlicher Fehler:** „Etwas Feta nach Geschmack“ ist nicht notwendigerweise ein Erkennungsfehler. Das kann eine vollständig und korrekt erkannte Rezeptangabe sein. Die App muss zwischen *unsicher erkannt* und *nicht numerisch zusammenzählbar* unterscheiden.
+- **A:** Zeigt eine Anleitung, obwohl der Nutzer eine Aktion ausführen möchte. Beim ersten Import hilfreich, beim fünfzigsten störend. Außerdem sollte die App nicht unnötig den Umweg über „Link kopieren“ lehren, wenn direktes Teilen möglich ist.
+- **B:** Erkennt die wahrscheinliche Nutzerabsicht und priorisiert sie. Das ist gutes Produktdesign. Importkontingent und kostenpflichtige Funktionen werden wenigstens sichtbar gemacht. Allerdings ist „PLUS“ noch keine hinreichende Erklärung, was genau kostenpflichtig ist.
+- **C:** Die Auswahl der Plattform ist meistens eine unnötige Vorentscheidung. Bei einem Link kennt die App die Quelle häufig bereits. Die acht Auswahlfelder erzeugen zusätzliche Arbeit und Übersetzungsprobleme.
+- **D:** Gute grobe Reduktion, aber die Kategorien sind semantisch unsauber. Ein vorhandenes Bildschirmfoto wird nicht „fotografiert“. Außerdem sind die zwei nebeneinanderstehenden Hauptflächen für lange Übersetzungen ungünstig.
 
-Auch „10/11 sicher“ ist nur dann vertretbar, wenn die zugrunde liegende Erkennung diese Aussage tatsächlich zuverlässig tragen kann.
+**Produktkritik:** Ein Nutzer sollte nicht erst die technische Importmethode verstehen müssen. Er möchte ein Rezept retten, das er gerade entdeckt hat.
 
 ---
 
-## 1.4 Rezept-Ansicht – rezepte-4.jpg
+### Bildschirm 3 – Rezept nach dem Import prüfen
+
+Hauptaufgabe: Importfehler erkennen und korrigieren, ohne das gesamte Rezept erneut abschreiben zu müssen.
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 3 | 2 | 4 | 3 | 4 | 1 | 2,95 | 3/6 | 5/6 | 0 – | Nein |
-| B | 4 | 4 | 4 | 3 | 4 | 4 | 3,90 | 3/6 | 4/6 | 0 – | Nein |
-| **C** | **5** | **4** | **4** | **5** | **5** | **3** | **4,45** | **4/6** | **5/6** | **0 –** | **Ja** |
-| D | 3 | 4 | 3 | 4 | 4 | 3 | 3,50 | 2/6 | 2/6 | 0 – | Nein |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 5 | 4 | 4 | 4 | 5 | 3 | **4,35** | 4/6 | 4/6 | 0 | Ja |
+| B | 3 | 4 | 3 | 3 | 4 | 4 | 3,50 | 3/6 | 4/6 | 0 | Nein |
+| C | 4 | 3 | 5 | 3 | 5 | 2 | 3,85 | 4/6 | 4/6 | 0 | Ja |
+| D | 4 | 5 | 2 | 3 | 5 | 4 | 4,00 | 4/6 | 4/6 | 0 | Ja |
 
-- **A:** Zutaten und Arbeitsschritte nebeneinander sind auf Papier oder einem iPad attraktiv. Auf dem iPhone ist diese Lösung zu eng. Lange Zutatenbezeichnungen und größere Schrift werden die Darstellung schnell zerstören.
-- **B:** Zutaten direkt beim zugehörigen Schritt sind ein echter funktionaler Vorteil. Vor dem Kochen möchte ich allerdings häufig alle Zutaten auf einmal überprüfen. Dafür fehlt ein sichtbarer Einstieg.
-- **C:** Die mit Abstand rundeste Rezept-Ansicht. Portionen verändern, Zutaten prüfen, Zubereitung ansehen und anschließend planen oder kochen – die Aufgaben sind sinnvoll angeordnet.
-- **D:** Der rote, leicht schräge Titelstreifen ist ein gutes Gestaltungselement. Die grundlegende Architektur bleibt trotzdem sehr nah an M. Zudem fehlt eine sichtbare Zubereitungsübersicht.
+**Strenge Beurteilung:**
 
-**Besonders positiv bei C:** Die Grafik wird der eigentlichen Aufgabe untergeordnet. Das ist für ein bereits gespeichertes Rezept sinnvoll.
+- **A:** Sehr gute Priorisierung. Die problematische Stelle steht oben, der Rest bleibt kontrollierbar. Mengen und Zutaten sind sauber getrennt. Die Kochbuchzuordnung direkt vor dem Speichern ist sinnvoll.
+- **B:** Die linierte Karte hat Charakter. Funktional ist sie schwächer: Der Fehler steht am Ende, die Korrekturmöglichkeit ist nicht offensichtlich und „Einsortieren“ erklärt die Speicheraktion nicht eindeutig.
+- **C:** Die transparenteste Variante. Der direkte Vergleich von Original und Ergebnis schafft Vertrauen. Allerdings sind zwei nebeneinanderliegende Textspalten auf kleinen iPhones und bei langen Zutatenbezeichnungen kaum dauerhaft tragfähig.
+- **D:** Sehr guter Ansatz, nur die Ausnahme statt des gesamten Ergebnisses zu prüfen. Aber der vorgeschlagene Wert „100 g“ ist ein schwerwiegendes Vertrauensproblem, wenn er nicht aus der Quelle stammt.
 
-**Aber:** Die App darf bei Einheitenumrechnungen keine universelle Genauigkeit vortäuschen. Gramm und Volumen sind nicht bei jeder Zutat ohne weitere Informationen ineinander umrechenbar.
+**Besonders wichtig:** „Etwas Feta nach Geschmack“ ist nicht zwingend ein Lesefehler. Das kann eine vollkommen korrekte Rezeptangabe sein. Die App muss zwischen **unsicherer Erkennung**, **fehlender Mengenangabe** und **bewusst unbestimmter Menge** unterscheiden.
+
+Auch „10/11 sicher“ ist nur vertretbar, wenn diese Aussage technisch belastbar ist. Eine hübsch dargestellte Scheingenauigkeit ist schlechter als eine ehrliche Unsicherheitskennzeichnung.
 
 ---
 
-## 1.5 Kochmodus – rezepte-5.jpg
+### Bildschirm 4 – Rezeptansicht
+
+Hauptaufgabe: Rezept überblicken, Zutaten und Mengen prüfen, Portionen anpassen und mit dem Kochen beginnen.
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 5 | 5 | 5 | 5 | 4 | 3 | **4,60** | 3/6 | 4/6 | 0 – | Nein |
-| **B** | **5** | **5** | **4** | **4** | **4** | **4** | **4,45** | **4/6** | **3/6** | **0 –** | **Ja** |
-| C | 3 | 3 | 4 | 3 | 4 | 3 | 3,35 | 4/6 | 5/6 | 0 – | Ja |
-| D | 3 | 3 | 4 | 2 | 4 | 3 | 3,25 | 3/6 | 5/6 | 0 – | Nein |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 3 | 2 | 4 | 3 | 4 | 1 | 2,95 | 3/6 | 4/6 | 0 | Nein |
+| B | 3 | 4 | 4 | 3 | 4 | 4 | 3,65 | 3/6 | 3/6 | 0 | Nein |
+| C | 5 | 4 | 4 | 5 | 4 | 3 | **4,25** | 4/6 | 4/6 | 0 | Ja |
+| D | 3 | 4 | 3 | 4 | 3 | 3 | 3,30 | 2/6 | 2/6 | 0 | Nein |
 
-- **A:** Funktional die beste Variante. Große Schrift, direkt erkennbare Zutatenmenge, nächster Schritt und zwei große Navigationstasten. Besteht bei mir trotzdem die visuelle Abstandssperre nicht.
-- **B:** Hervorragende Konzentration auf den aktuellen Arbeitsschritt. Die sehr großen unteren Bedienflächen sind in der Küche wertvoll. Die Beschriftungen selbst könnten allerdings erheblich größer sein. Eine sichtbare Möglichkeit zum Verlassen fehlt.
-- **C:** Verwechselt Zutatenvorbereitung mit dem eigentlichen Kochen. Die Zutatencheckliste nimmt gerade dort Platz weg, wo die Anweisung möglichst gut lesbar sein sollte.
-- **D:** Checklisten sind für Überblick und Vorbereitung gut. Während des Kochens entstehen zu viele kleine Ziele, und die abgeschlossenen beziehungsweise zukünftigen Schritte konkurrieren mit dem aktuellen.
+**Strenge Beurteilung:**
 
-**Entscheidender Robustheitsfehler bei A:** Die nummerierte Leiste funktioniert im Beispiel mit fünf Schritten. Bei einem Rezept mit 17 Schritten kann sie nicht unverändert bestehen bleiben.
+- **A:** Auf dem Papier originell, auf dem Telefon zu klein. Zwei parallele Textspalten sind hier ein deutlicher Fehler. Besonders schwierig bei langen Zubereitungsschritten und vergrößerter Schrift.
+- **B:** Zutaten unmittelbar unter den entsprechenden Schritten sind ausgezeichnet für die Zubereitung. Als normale Rezeptansicht fehlt aber die schnell erfassbare vollständige Zutatenliste.
+- **C:** Die beste funktionale Hierarchie. Kleine Bildfläche, große Portionssteuerung, klar ausgerichtete Mengen, vollständige Zutatenliste und sichtbarer Einstieg in die Zubereitung.
+- **D:** Der schräge rote Titelstreifen ist ein grafisches Motiv, aber kein eigenständiges Bedienkonzept. Das Grundgerüst ist M weiterhin sehr ähnlich. Zudem verdrängt die große Bildfläche nützliche Informationen.
 
-**Mein Urteil:** B ist der regelkonforme Sieger. A ist der bessere funktionale Ausgangspunkt für die Weiterentwicklung von B.
+**Produktkritik an C:** Der Umschalter „g/ml – US“ sieht einfacher aus, als die dahinterliegende fachliche Aufgabe ist. Volumen und Gewicht sind nicht für jede Zutat ohne zusätzliche Informationen umrechenbar. Die Oberfläche darf keine universell zuverlässige Umrechnung suggerieren.
 
 ---
 
-## 1.6 Wochenplan – rezepte-6.jpg
+### Bildschirm 5 – Kochmodus
+
+Hauptaufgabe: aus etwas Entfernung den aktuellen Arbeitsschritt und die benötigte Menge erkennen und mit möglichst wenig präzisen Berührungen weiterkommen.
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 2 | 1 | 3 | 2 | 4 | 1 | 2,25 | 4/6 | 5/6 | 0 – | Ja |
-| **B** | **5** | **4** | **4** | **5** | **4** | **3** | **4,25** | **4/6** | **3/6** | **0 –** | **Ja** |
-| C | 3 | 4 | 4 | 4 | 3 | 4 | 3,55 | 4/6 | 3/6 | 0 – | Ja |
-| D | 4 | 5 | 3 | 3 | 3 | 5 | 3,85 | 3/6 | 3/6 | 0 – | Nein |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 5 | 5 | 4 | 5 | 4 | 3 | **4,45** | 3/6 | 3/6 | 0 | Nein |
+| B | 4 | 5 | 4 | 4 | 4 | 5 | 4,30 | 4/6 | 3/6 | 0 | Ja |
+| C | 4 | 4 | 4 | 4 | 4 | 3 | 3,90 | 5/6 | 3/6 | 0 | Ja |
+| D | 3 | 3 | 4 | 3 | 4 | 3 | 3,35 | 4/6 | 4/6 | 0 | Ja |
 
-- **A:** Sieht aus der Entfernung nach einer vollständigen Wochenplanung aus. Tatsächlich muss man die Rezepte einzeln öffnen, um sie zu identifizieren. Die Farbfelder beziehungsweise kleinen Bildausschnitte reichen nicht. Die Erklärung der Zeilen unterhalb der Matrix ist ein Warnsignal.
-- **B:** Beste Verbindung aus Wochenübersicht, konkreten Gerichten, freien Zeitfenstern und resultierender Einkaufsliste. Zeigt unmittelbar, wozu das Planen gut ist.
-- **C:** Angenehm ruhig, aber die Zeitleiste kostet Platz. Es sind weder sieben Tage noch eine eindeutige Navigation zwischen Wochen sichtbar.
-- **D:** Extrem effizient für Menschen, die hauptsächlich Abendessen planen. Die Beschränkung könnte als einstellbare Ansicht sinnvoll sein. Als vollständiger Wochenplan ist sie zu eingeschränkt.
+**Strenge Beurteilung:**
 
-**B ist ein wichtiger Produktbildschirm:** Die Verbindung „sechs Rezepte → gleiche Zutaten zusammengezählt → Einkaufsliste“ vermittelt den Mehrwert besser als eine abstrakte Beschreibung der Funktion.
+- **A:** Funktional der stärkste Entwurf. Großer Arbeitsschritt, klare Mengen, Vorschau des nächsten Schritts, beschriftete Navigation. Allerdings bleibt die Gesamtanordnung von M erhalten: oben Fortschritt, dann Anweisung, dann Zutaten, unten Navigation. Die gestalterischen Änderungen reichen nach der vorgegebenen Sperrregel nicht ganz.
+- **B:** Hervorragende Konzentration auf eine Aufgabe. Die untere Fläche eignet sich für große Berührungsziele. Allerdings fehlen ein erkennbarer Ausgang und der Rezeptkontext. Die Zutatenmenge ist gegenüber der Hauptanweisung unnötig schwach dargestellt.
+- **C:** Die Zutatenkontrolle ist nützlich für die Vorbereitung, konkurriert aber während des eigentlichen Kochens mit der Hauptanweisung.
+- **D:** Funktioniert eher als abhakbare Arbeitsliste. Die vielen gleichzeitig sichtbaren Schritte sind bei Abstand störend. Darüber hinaus ist unklar, wie der Nutzer zwischen Schritten navigiert oder versehentlich gesetzte Haken korrigiert.
+
+**Wichtig:** Im Kochmodus ist eine eigenständige Optik weniger wert als sichere Bedienbarkeit. Hier kollidiert die Sperrregel besonders deutlich mit der tatsächlichen Produktqualität.
 
 ---
 
-## 1.7 Einkaufsliste – rezepte-7.jpg
+### Bildschirm 6 – Wochenplan
+
+Hauptaufgabe: erkennen, was wann gekocht wird, Lücken schließen und daraus den Einkauf ableiten.
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 5 | 4 | 5 | 5 | 4 | 3 | **4,40** | 3/6 | 2/6 | 1 – U | Nein |
-| B | 2 | 4 | 4 | 5 | 2 | 4 | 3,20 | 2/6 | 1/6 | 0 – | Nein |
-| C | 4 | 3 | 3 | 2 | 4 | 3 | 3,35 | 4/6 | 4/6 | 0 – | Ja |
-| **D** | **3** | **5** | **4** | **2** | **5** | **4** | **3,95** | **4/6** | **4/6** | **0 –** | **Ja** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 2 | 2 | 3 | 2 | 4 | 1 | 2,45 | 3/6 | 5/6 | 0 | Nein |
+| B | 5 | 4 | 4 | 5 | 4 | 3 | **4,25** | 4/6 | 3/6 | 0 | Ja |
+| C | 3 | 4 | 4 | 4 | 3 | 4 | 3,55 | 3/6 | 3/6 | 0 | Nein |
+| D | 4 | 5 | 3 | 3 | 3 | 4 | 3,75 | 4/6 | 3/6 | 0 | Ja |
 
-- **A:** Die beste Einkaufsliste der gesamten Vorlage. Zusammengezählte Mengen, Herkunft, offene Unsicherheiten, eigene Einträge und ausgeblendete Vorräte. Das ist funktional deutlich besser als M. Die grundlegende Bildschirmarchitektur ist jedoch zu ähnlich.
-- **B:** Das Produkt verliert seinen entscheidenden Vorteil. Statt drei Zitronen zu sehen, muss der Nutzer wieder einzelne Rezeptmengen im Kopf addieren. Als zusätzliche Rezeptansicht sinnvoll, als Standardansicht falsch.
-- **C:** Eigenständig und kompakt, aber die unterschiedlich breiten Schaltflächen führen zu unruhigen Blickbewegungen. Es ist außerdem nicht unmittelbar klar, wie abgeschlossene Einträge aussehen oder wie sie zurückgeholt werden.
-- **D:** Der große aktuelle Artikel ist im Supermarkt hervorragend lesbar. Problematisch ist die implizite Annahme, dass der Nutzer die Artikel in einer festen Reihenfolge einsammelt.
+**Strenge Beurteilung:**
 
-**Hier widerspreche ich ausdrücklich der Konsequenz der Sperrregeln:** D gewinnt formal. Ich würde D trotzdem nicht als alleinige Einkaufsliste veröffentlichen.
+- **A:** Sieben schmale Spalten mit Farbflächen ohne lesbare Rezeptnamen. Der Nutzer sieht die Belegung, aber nicht den eigentlichen Plan. Er muss zusätzliche Berührungen ausführen, um die wichtigste Information zu erhalten.
+- **B:** Überzeugendste Verbindung aus Kalender, Rezepten und Einkaufsliste. Alle sieben Tage sind sichtbar, freie Plätze verständlich und mehrere Mahlzeiten pro Tag grundsätzlich berücksichtigt.
+- **C:** Angenehm lesbare Zeitleiste, aber visuell und strukturell noch relativ nah an M. Die Wochenorientierung und die Navigation zwischen Wochen fehlen im gezeigten Zustand.
+- **D:** Sehr gute Lesbarkeit, aber ohne Datum und Kalenderwoche besteht ein erhebliches Orientierungsproblem. Die Trennung nach Mahlzeiten ist für manche Haushalte sinnvoll, erschwert aber den Gesamtüberblick.
 
-Im Supermarkt muss man häufig mehrere Artikel gleichzeitig überblicken, einen Eintrag überspringen oder am Ende des Gangs zurückgehen. Eine einzelne dominierende Position darf die Gesamtübersicht nicht verdrängen.
+**Größtes Risiko bei B:** Das Samstag-Beispiel mit zwei nebeneinanderstehenden Mahlzeiten wird bei langen Rezeptnamen und großer Schrift schnell unbrauchbar. Das ist kein Randfall, sondern ein zu erwartender Normalfall.
 
 ---
 
-## 1.8 Kochbücher und Sammlungen – rezepte-8.jpg
+### Bildschirm 7 – Einkaufsliste
+
+Hauptaufgabe: zusammengefasste Zutaten im Supermarkt schnell finden, Mengen erfassen und Einkäufe zuverlässig abhaken.
 
 | Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A | 3 | 4 | 4 | 3 | 4 | 4 | 3,65 | 2/6 | 3/6 | 0 – | Nein |
-| B | 3 | 4 | 4 | 3 | 3 | 2 | 3,25 | 3/6 | 5/6 | 1 – U | Nein |
-| **C** | **5** | **4** | **5** | **5** | **4** | **4** | **4,50** | **4/6** | **4/6** | **1 – U** | **Ja** |
-| D | 2 | 1 | 4 | 2 | 5 | 1 | 2,60 | 3/6 | 4/6 | 0 – | Nein |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 5 | 4 | 5 | 5 | 4 | 3 | **4,40** | 3/6 | 3/6 | 1 | Nein |
+| B | 3 | 4 | 4 | 5 | 2 | 4 | 3,45 | 1/6 | 2/6 | 0 | Nein |
+| C | 4 | 4 | 3 | 3 | 4 | 3 | 3,65 | 4/6 | 4/6 | 0 | Ja |
+| D | 3 | 5 | 4 | 2 | 5 | 4 | 3,95 | 4/6 | 4/6 | 0 | Ja |
 
-- **A:** Der Karteikasten ist konzeptionell passend. Allerdings fehlen eine unmittelbar sichtbare Suche und eine gut erkennbare Möglichkeit, ein neues Kochbuch anzulegen.
-- **B:** Geeignet für drei Sammlungen. Bei zwölf oder zwanzig Sammlungen wird die horizontale Navigation mühsam. Das Problem verschärft sich bei langen Namen und Übersetzungen.
-- **C:** Suche nach Titel oder Zutat, „Alle Rezepte“, Anzahl der enthaltenen Rezepte, letzter Eintrag und verständliches Anlegen einer Sammlung. Funktional die ausgereifteste Variante.
-- **D:** Die Buchrücken sind eine ausgesprochen gute Illustration und eine ausgesprochen schlechte Hauptnavigation. Gedrehte Schrift, unterschiedliche Höhen und lange Sammlungsnamen machen die Benutzung unnötig schwer.
+**Strenge Beurteilung:**
 
-**Positiv bei C:** „Ein Rezept kann in mehreren Kochbüchern stehen“ erklärt eine wichtige Produkteigenschaft verständlich. Das ist nützlicher als dekorative Mikrotexte oder eine allgemeine Begrüßung.
+- **A:** Die mit Abstand beste fachliche Lösung. Zusammengezählte Mengen, Herkunft aus mehreren Rezepten, erkennbare Restunsicherheit, manuelle Einträge und ausgeblendete Vorräte. Leider sind die grundlegende Listenanordnung und der Umschalter weiterhin zu nah an M.
+- **B:** Im Wesentlichen die bekannte nach Rezept gruppierte Liste. Der entscheidende Produktvorteil der zusammengezählten Zutaten wird in diesem Zustand kaum sichtbar. Zwei Zitroneneinträge bleiben getrennt.
+- **C:** Die umfließenden Zutatenfelder sind originell und grundsätzlich schnell antippbar. Die wechselnden Zeilenpositionen erschweren beim Einkaufen jedoch das Wiederfinden. Lange Bezeichnungen und Mengen verschärfen das Problem.
+- **D:** Sehr deutliche Einzelaktion, hervorragend lesbar und eigenständig. Aber der Supermarkt ist kein linearer Arbeitsablauf. Niemand kauft zuverlässig in der Reihenfolge ein, die eine App vorgibt. Die restliche Liste ist zu stark untergeordnet.
+
+**Mein deutlichster Widerspruch zum Bewertungssystem:** A wäre ohne die Abstandssperre klar mein Produktfavorit. D gewinnt formal, aber nicht aufgrund des besseren Einkaufsablaufs. Ich würde A eigenständiger gestalten, statt den Nutzer für die gewünschte Originalität bezahlen zu lassen.
 
 ---
 
-# 2. Sperrregeln
+### Bildschirm 8 – Kochbücher und Sammlungen
 
-## 2.1 Auslegung
+Hauptaufgabe: Rezepte wiederfinden und Sammlungen aufbauen, auch bei zahlreichen gespeicherten Rezepten.
 
-Ich habe bewusst streng gezählt. Ein anderer Inhalt ist nicht automatisch eine andere Bildschirmarchitektur. Und ein eckiger statt eines runden Plusknopfes ist nicht automatisch ein neues Symbolsystem.
+| Variante | A | B | C | D | E | F | Summe | Sichtbar | Aufbau | KI-Muster | Besteht |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 3 | 4 | 4 | 3 | 3 | 4 | 3,45 | 3/6 | 4/6 | 0 | Nein |
+| B | 3 | 4 | 4 | 3 | 3 | 2 | 3,25 | 3/6 | 4/6 | 1 | Nein |
+| C | 5 | 4 | 5 | 5 | 4 | 4 | **4,50** | 4/6 | 4/6 | 1 | Ja |
+| D | 2 | 2 | 3 | 3 | 5 | 1 | 2,75 | 4/6 | 4/6 | 0 | Ja |
 
-### Sichtbarer Abstand
+**Strenge Beurteilung:**
 
-| Kürzel | Merkmal | Wann ich einen Unterschied anrechne |
+- **A:** Solides Register, aber Suche, „Alle Rezepte“ und eindeutig erkennbare Neuanlage fehlen. Die letzte Zeile hat ohne ersichtlichen Grund eine andere Informationsdichte.
+- **B:** Zeigt bereits den Inhalt einer Sammlung statt einer überzeugenden Sammlungsübersicht. Das horizontale Register skaliert schlecht mit vielen Kochbüchern und langen Namen.
+- **C:** Sehr stark. Suche nach Titel oder Zutat, Gesamtbestand, Sammlungen mit Beispielrezept, erkennbare Neuanlage und verständlicher Hinweis auf Mehrfachzuordnung. Der Nutzer versteht das Organisationsmodell.
+- **D:** Der originellste Einfall, aber eine schlechte primäre Oberfläche. Gedrehte Schrift, begrenzte Anzahl sichtbarer Bücher und problematische Skalierung. Unterschiedliche Buchhöhen könnten zudem eine mengenbezogene Bedeutung suggerieren, die zu den angezeigten Zahlen nicht passt.
+
+**D ist ein gutes Beispiel dafür, dass Eigenständigkeit allein kein gutes Design ergibt.** Die Regalmetapher wäre als Illustration für einen ersten leeren Zustand wesentlich besser eingesetzt.
+
+---
+
+## 2. Sperrregeln je Variante
+
+### 2.1 Auslegung der Regeln
+
+Ich wende die Regeln bewusst streng an. Ein bloßer Wechsel von einem runden zu einem rechteckigen Plusknopf macht aus einem ähnlichen Produkt noch keinen eigenständigen Entwurf.
+
+**Abstand sichtbar:**
+
+| Kürzel | Merkmal | Wann ich einen Unterschied anerkenne |
 |---|---|---|
-| P | Farbwelt | Erkennbar andere dominante Farbgestaltung, nicht lediglich mehr oder weniger Rot |
-| T | Schrift | Andere prägende Schriftgestaltung, nicht nur größere oder fettere Texte |
-| F | Formen | Andere prägende Flächen, Konturen, Register, Bonkanten oder Bedienelementformen |
-| S | Symbole | Veränderte Handlungs- oder Statuszeichen beziehungsweise Ersatz eines ganzen Symbolsystems |
-| E | Startanordnung | Anderer Aufbau des ersten inhaltlichen Bildschirmbereichs |
-| W | Wortwahl | Andere prägende Sprache und Handlungsbezeichnungen, nicht bloß andere Rezeptnamen |
+| F | Farbwelt | Tatsächlich andere dominante Farbwirkung, nicht nur anders eingesetztes Rot |
+| S | Schrift | Erheblich andere typografische Hierarchie oder prägende Schriftverwendung |
+| K | Formen | Eigenständige Formensprache, beispielsweise Abrisskante oder Register |
+| Z | Symbole | Erkennbar anderes Symbolsystem oder andere funktionale Zeichen |
+| P | Startanordnung | Anderer visueller Einstieg und andere erste Blickführung |
+| W | Wortwahl | Deutlich anderes sprachliches Bedienkonzept, nicht bloß verkürzte Wörter |
 
-### Abstand des Aufbaus
+**Abstand Aufbau:**
 
 | Kürzel | Merkmal |
 |---|---|
-| a | Hauptelement |
-| b | Anordnung |
-| c | Diagramm- beziehungsweise Darstellungsart |
-| d | Lage oder Form der Hauptknöpfe |
-| e | Gruppierung oder Menge |
-| f | Aufteilung der Inhalte auf Ansichten oder Bildschirme |
+| a | Anderes Hauptelement |
+| b | Andere Anordnung der Inhalte |
+| c | Andere Diagramm- oder Fortschrittsdarstellung |
+| d | Andere Lage oder Form wesentlicher Bedienelemente |
+| e | Andere Gruppierung oder Informationsmenge |
+| f | Andere Aufteilung auf mehrere Bildschirme |
 
-Nicht sichtbare Folgebildschirme rechne ich nicht als Unterschied an. Ebenso wenig unterstelle ich, dass ein fehlendes Bedienelement lediglich außerhalb des Bildausschnitts liegt.
+Nicht vorhandene Diagramme werte ich nicht als Unterschied. Eine andere Aufteilung auf mehrere Bildschirme ist anhand einzelner Standbilder kaum nachweisbar. Deshalb vergebe ich dafür hier keine spekulativen Punkte.
 
-## 2.2 Nachweis der gezählten Unterschiede
+Die folgenden Merkmalszuordnungen sind **meine visuelle Einschätzung**. Bei der Schrift bewerte ich die sichtbare typografische Gestaltung; die tatsächlich verwendeten Schriftdateien lassen sich nicht sicher bestimmen.
 
-Je Zelle: **sichtbare Unterschiede / Aufbauunterschiede**. Die Kürzel beziehen sich auf die beiden vorherigen Tabellen.
+### 2.2 Nachweis der Abstände für alle Varianten
+
+Je Zelle: **sichtbare Unterschiede / strukturelle Unterschiede**. Durchgefallene Varianten sind mit ❌ gekennzeichnet.
 
 | Bildschirm | A | B | C | D |
 |---|---|---|---|---|
-| 1 Start | FE / abe | FSEW / abde | FSEW / abcde | FSEW / abcde |
-| 2 Speichern | FSEW / abe | FSEW / abcde | FSEW / abde | FSEW / abde |
-| 3 Prüfen | FSEW / abde | FEW / abde | FEW / abde | FEW / abde |
-| 4 Rezept | FEW / abdef | SEW / abef | FSEW / abdef | FW / de |
-| 5 Kochmodus | FSW / bcde | PFEW / cde | FSEW / abcde | FSE / abcde |
-| 6 Wochenplan | FSEW / abcde | FSEW / bde | FSEW / bcd | FEW / bde |
-| 7 Einkauf | FSW / de | FS / e | FSEW / abde | FSEW / abde |
-| 8 Kochbücher | FE / abe | FEW / abdef | FSEW / abde | FEW / abde |
+| 1 Start | SKP / abe ❌ | SKPW / abde | SKPW / abcde | SKZPW / abcde |
+| 2 Speichern | KZPW / abe | SKZPW / abcde | KZPW / abde | SKZPW / abde |
+| 3 Prüfen | SKPW / abde | KPW / abde ❌ | SKPW / abde | SKPW / abde |
+| 4 Rezept | SKP / abde ❌ | SKP / abe ❌ | SKZP / abde | SK / de ❌ |
+| 5 Kochmodus | SKW / cde ❌ | FSKP / bde | SKZPW / bde | SKZP / abde |
+| 6 Wochenplan | KPW / abcde ❌ | SKPW / bde | KPW / bcd ❌ | SKPW / bde |
+| 7 Einkauf | SKW / bde ❌ | K / de ❌ | SKPW / abde | SKPW / abde |
+| 8 Kochbücher | SKP / abde ❌ | SKP / abde ❌ | SKPW / abde | SKPW / abde |
 
-**Ergebnis: 16 von 32 Varianten bestehen alle drei Sperren nach meiner Auslegung.**
+**Ergebnis: 20 von 32 Varianten bestehen alle drei Sperrregeln.**
 
-Dabei sind die vier Punkte beim sichtbaren Abstand mehrfach knapp erreicht. Da die Grundschrift und Farbwelt in den Vorlagen absichtlich weitgehend identisch sind, müssen fast alle verbleibenden Merkmale verändert sein.
+### 2.3 KI-Look
 
-### Wichtigste Grenzfälle
+Die Entwürfe vermeiden einen Großteil der ausdrücklich verbotenen Muster. Das ist positiv.
 
-| Variante | Entscheidung | Begründung |
+| Erkanntes Muster | Betroffene Varianten | Begründung |
 |---|---|---|
-| 1C | Knapp bestanden | Wochenstatus, Bonformen, neuer Einstieg und andere Aufgabenbezeichnungen tragen den Abstand. Farbwelt und Schrift tragen ihn nicht. |
-| 3D | Knapp gescheitert | Erstaunlich eigenständiger Ablauf, aber kaum eigenständige Symbolik. Die visuelle Sperre ist hier strenger als der tatsächliche Gesamteindruck. |
-| 4D | Gescheitert | Großes Foto, Titel, Metadaten, Zutatenliste, Hauptaktion unten: der Grundaufbau von M bleibt erhalten. |
-| 5A | Gescheitert | Schließen, Fortschritt, aktueller Schritt, Zutaten und Navigation erscheinen in praktisch derselben Reihenfolge wie bei M. |
-| 5B | Knapp bestanden | Der kontrastreiche Vollbildmodus und die zweigeteilte untere Bedienfläche schaffen den notwendigen Abstand. |
-| 6B | Knapp bestanden | Der zusätzliche Einkaufsbezug und die Datumsspalte unterscheiden die Darstellung, die chronologische Liste bleibt vertraut. |
-| 7A | Gescheitert | Überschrift, Ansichtsumschalter, Ganggruppen, Abhakfelder und Zutatenzeilen entsprechen strukturell weitgehend M. |
-| 8C | Knapp bestanden | Große Sammlungszahlen, Bonliste, Suchformulierung und neuer Einstieg unterscheiden sich deutlich vom Bilderraster. |
+| Wiederkehrend Titel und grauer Untertitel | 1A | Fast vollständige Liste aus Rezeptname und Metadaten |
+| Wiederkehrend Titel und grauer Untertitel | 2B | Importoptionen mit weitgehend gleicher zweizeiliger Hierarchie |
+| Wiederkehrend Titel und grauer Untertitel | 7A | Wiederholte Herkunftsangaben unter den Zutaten |
+| Wiederkehrend Titel und grauer Untertitel | 8B, 8C | Wiederkehrende Rezept- beziehungsweise Sammlungsinformationen |
+| Weitere eindeutig verbotene Muster | Keine sicher festgestellt | Insbesondere keine ausgeprägten Schattenkarten, Verläufe, Fortschrittsringe oder KI-Symbole |
 
-## 2.3 KI-Muster
+Gleichmäßige Abstände innerhalb einer funktionalen Zutatenliste zähle ich nicht automatisch als das verbotene Muster „gleiche Abstände überall“. Sonst würde die Regel auch gute tabellarische Gestaltung bestrafen.
 
-Die Entwürfe vermeiden die meisten ausdrücklich verbotenen Muster überzeugend.
+Ebenso ist nicht sicher feststellbar, ob ausschließlich Systemschriften verwendet werden.
 
-| Verbotenes Muster | Befund |
+**Keine Variante fällt allein wegen der KI-Muster durch.**
+
+### 2.4 Schwächen der Sperrregeln selbst
+
+Hier würde ich dem Auftraggeber ausdrücklich widersprechen.
+
+| Problem | Auswirkung |
 |---|---|
-| Gleich runde Karten mit weichem Schatten | In A–D nicht prägend vorhanden |
-| 2×2-Kacheln mit Zahl und grauem Untertitel | Nicht vorhanden |
-| Symbol im farbigen Kreis vor jeder Zeile | Bei M auf Bildschirm 2, nicht bei den eigenen Hauptvarianten |
-| „Guten Morgen, …“-Kopf | Nicht vorhanden |
-| Fortschrittsring als Hauptelement | Nicht vorhanden |
-| Verläufe oder Glas | Nicht erkennbar |
-| Emoji | Nicht vorhanden |
-| Funkel-/KI-Symbole | Nicht vorhanden |
-| Nur Systemschrift | Für die gezeigten Entwürfe nicht naheliegend; exakte Schriftfamilien nicht überprüfbar |
-| Überall Titel und grauer Untertitel | Insbesondere 1A, 2B, 2D, 7A, 8B und 8C |
-| Gleiche Abstände überall | Stellenweise gleichförmig, aber nicht eindeutig als durchgängiges Muster |
-| Zentrierte Leerzustände | Nicht beurteilbar: Es wurden keine entsprechenden Zustände gezeigt |
-| Creme mit Grün/Rost | Nicht vorhanden |
-| Jede Seite nach derselben Schablone | Noch nicht durchgängig vorhanden; Risiko bei zu häufiger Wiederholung des Bonmotivs |
+| M und die Entwürfe verwenden weitgehend dieselbe Farbwelt | Ein wichtiges Abstandskriterium ist praktisch von Anfang an verloren. |
+| Die typografische Grundsprache ähnelt sich ebenfalls | Unterschiede müssen künstlich über andere Merkmale hergestellt werden. |
+| Viele Bildschirme benötigen kein Diagramm | Die strukturelle Hürde ist für einfache Funktionsseiten unverhältnismäßig hoch. |
+| Ähnliche Bedienabläufe werden gleichzeitig belohnt und bestraft | Besonders sichtbar bei 5A und 7A. |
+| Die KI-Liste misst bestimmte Gestaltungstrends, nicht Gestaltungsqualität | Eine schlechte Oberfläche kann problemlos alle Muster vermeiden. |
 
-**Keine Variante scheitert allein an der KI-Muster-Sperre.**
-
-Das bedeutet ausdrücklich nicht, dass alle Varianten gestalterisch hochwertig sind. Die Wochenmatrix 6A und das Bücherregal 8D zeigen, dass man sämtliche typischen KI-Muster vermeiden und trotzdem eine schlechte Benutzeroberfläche gestalten kann.
-
-## 2.4 Meine Kritik an den Sperrregeln selbst
-
-Die Regeln sind als Kontrollinstrument nützlich, aber als alleinige Freigabekriterien zu mechanisch.
-
-Drei Probleme:
-
-1. **Farbwelt und Schrift sind in diesem Test weitgehend kontrollierte Konstanten.** Dadurch müssen vier der vier übrigen sichtbaren Merkmale verändert werden. Das produziert teilweise künstliche Unterschiede.
-2. **Eigenständigkeit kann eine schlechtere Bedienung belohnen.** Besonders offensichtlich bei der Einkaufsliste.
-3. **Die Gesamtarchitektur wird zu wenig berücksichtigt.** Die untere Navigation ist bei M und den eigenen Entwürfen fast identisch: Start, Kochbücher, mittiges Plus, Plan, Einkauf. Die leicht veränderte Form des Plusknopfes beseitigt diese Ähnlichkeit nicht.
-
-Die Regeln sind außerdem **kein belastbarer Nachweis rechtlicher oder App-Store-seitiger Unbedenklichkeit**. Sie sind eine interne Designprüfung.
+**Die Regeln eignen sich als interne Gestaltungsdisziplin, aber nicht als Nachweis rechtlicher Eigenständigkeit oder als Garantie gegen eine App-Store-Beanstandung.** Eine solche verbindliche numerische Abstandsregel ist mir aus den App-Store-Vorgaben nicht bekannt.
 
 ---
 
-# 3. Platz 1 je Bildschirm mit konkreten Verbesserungen
+## 3. Platz 1 je Bildschirm und konkrete Verbesserungen
 
-Ich halte mich hier an die Sperrregeln. Der jeweilige Sieger ist nicht notwendigerweise die Variante mit der höchsten unbereinigten Punktzahl.
+Ich halte mich bei der Auswahl an die Sperrregeln. Eine durchgefallene Variante erhält auch dann keinen ersten Platz, wenn sie die höchste Punktesumme besitzt.
 
-| Bildschirm | Platz 1 | Punkte | Konkrete Verbesserungen |
+| Bildschirm | Platz 1 | Punkte | Entscheidung |
 |---|---|---:|---|
-| 1 Start | **C** | 4,05 | ① Direkt erreichbare Rezeptsuche ergänzen. ② Importkontingent aus dem Bereich „Zuletzt gespeichert“ entfernen. ③ Wochenleiste und Zutatenmengen größer darstellen. |
-| 2 Speichern | **B** | 4,25 | ① Linkerkennung nur mit nachvollziehbarer Nutzerhandlung beziehungsweise über direktes Teilen. ② Kontingent eindeutig als „Noch 3 kostenlose Importe diese Woche“ formulieren, sofern das Modell so gilt. ③ Selten genutzte Eingabemethoden kompakter darstellen. |
-| 3 Prüfen | **A** | 4,10 | ① „Nicht sicher gelesen“ und „Keine genaue Menge angegeben“ unterscheiden. ② Originaltext jeder erkannten Zeile aufrufbar machen. ③ Statt „10/11 sicher“ bevorzugt „1 Angabe prüfen“. |
-| 4 Rezept | **C** | 4,45 | ① Zutaten und Zubereitung in einer durchgehenden, gut lesbaren Ansicht anbieten. ② Portionensteuerung bei großer Schrift umbrechen lassen. ③ Einheitenumrechnung aus der Hauptansicht nehmen, wenn sie nicht häufig gebraucht wird. |
-| 5 Kochmodus | **B** | 4,45 | ① Verlassen und Status „Bildschirm bleibt an“ sichtbar machen. ② Zutatenmenge und Beschriftungen der Navigation deutlich vergrößern. ③ Optional den nächsten Schritt aus A als kleine Vorschau ergänzen. |
-| 6 Wochenplan | **B** | 4,25 | ① Mehrere Mahlzeiten eines Tages bei Platzmangel untereinander darstellen. ② Belegte Tage ebenfalls um weitere Mahlzeiten ergänzbar machen. ③ Einkaufsblock kompakter halten und aktuelle Datumsangabe stärker betonen. |
-| 7 Einkauf | **D** | 3,95 | ① Jeden der nachfolgenden Artikel direkt auswählbar machen. ② Unter dem Fokusartikel eine vollständig abhakbare Gesamtübersicht anbieten. ③ Herkunft und unsichere Mengen aus A übernehmen. |
-| 8 Kochbücher | **C** | 4,50 | ① Letztes Rezept als optionale Information behandeln, nicht als Pflichtuntertitel. ② Sammlungstitel vollständig umbrechen lassen. ③ „Alle Rezepte“ und Suche dauerhaft leicht erreichbar halten. |
+| 1 Start | **C** | 3,90 | Punktgleich mit B, aber eigenständiger und vollständiger |
+| 2 Speichern | **B** | 4,25 | Direkteste Übernahme und transparentestes Kontingent |
+| 3 Prüfen | **A** | 4,35 | Beste Verbindung von Fehlerkorrektur und Übersicht |
+| 4 Rezept | **C** | 4,25 | Beste funktionale Nutzung der verfügbaren Fläche |
+| 5 Kochmodus | **B** | 4,30 | Höchste zulässige Bewertung, sehr gut aus der Entfernung |
+| 6 Wochenplan | **B** | 4,25 | Überzeugendste Verbindung von Planung und Einkauf |
+| 7 Einkauf | **D** | 3,95 | Eigenständiger und zugelassener Entwurf, aber erheblicher Änderungsbedarf |
+| 8 Kochbücher | **C** | 4,50 | Vollständigstes und verständlichstes Organisationsmodell |
 
-## Wesentliche Entscheidungen hinter dieser Auswahl
+### 1 – Start: C
 
-### Startseite: C statt B
+1. **Rezeptsuche sichtbar machen.** Das kontobezogen wirkende Personensymbol oben rechts durch eine Suche ersetzen. Einstellungen separat und verständlich zugänglich machen.
+2. Die Einkaufsdarstellung von drei Beispielpositionen auf höchstens zwei reduzieren und den gesamten Block als erkennbares Ziel gestalten. Dadurch entsteht Platz für größere Schrift.
+3. „3 von 5 Importen frei“ von der Startseite entfernen und beim Import anzeigen. Die Startseite sollte Nutzen vermitteln, nicht permanent an die Abo-Grenze erinnern.
 
-B ist für das unmittelbare Kochen besser. C ist für das **gesamte Produkt** besser.
+### 2 – Speichern: B
 
-Die Startseite muss auch dann funktionieren, wenn der Nutzer gerade nicht kocht:
+1. Den vorhandenen Link nur im passenden, nachvollziehbaren Kontext anbieten. Ohne bereitgestellten Link eine klare Hauptaktion „Link einfügen“ zeigen. Direktes Teilen an Rezeptheft als bevorzugten Importweg unterstützen.
+2. „Rezept lesen“ durch **„Rezept einlesen“** ersetzen. Darunter knapp erklären, ob und wann ein Import angerechnet wird.
+3. Das Kontingent unmissverständlich darstellen: **„Noch 3 kostenlose Importe bis Sonntag“**, sofern das tatsächlich dem Geschäftsmodell entspricht. Die Bedeutung von „PLUS“ vor der kostenpflichtigen Handlung erklären.
 
-- Was habe ich für heute eingeplant?
-- Was fehlt mir noch?
-- Was habe ich gestern auf Instagram gespeichert?
-- Was mache ich am Mittwoch?
-- Wo finde ich mein bestimmtes Rezept?
+### 3 – Prüfen: A
 
-C kann daraus ein zusammenhängendes Produkt machen. B wirkt eher wie eine Startseite für den nächsten Kochvorgang.
+1. „10/11 sicher“ durch **„1 Angabe prüfen“** ersetzen, sofern die App keine belastbare Genauigkeitsaussage liefern kann.
+2. Bei unbestimmten Mengen drei klare Möglichkeiten anbieten: „So übernehmen“, „Menge ergänzen“, „Original ansehen“. Keine erfundenen Grammwerte.
+3. Die erkannten Zubereitungsschritte vor dem Speichern aufklappbar machen. Die Aussage „5 Schritte gelesen“ allein genügt nicht zur Kontrolle.
 
-### Kochmodus: B mit funktionalen Eigenschaften aus A
+### 4 – Rezept: C
 
-Der Kochmodus darf deutlich anders aussehen als der Rest der App. Das ist kein Bruch der Designsprache, sondern ein sinnvoller Wechsel in einen anderen Nutzungszustand.
+1. Die Portionsänderung mit gut erreichbaren Plus-/Minusflächen beibehalten. Bei großer Schrift die Einheitenauswahl darunter statt daneben anordnen.
+2. Zubereitung und vollständige Zutatenliste zuverlässig zugänglich machen. Die Zubereitung nicht so weit unter die Liste verdrängen, dass sie auf den ersten Blick verloren wirkt.
+3. Einheitenumrechnung nur dort anbieten, wo sie fachlich sinnvoll ist. Nicht umrechenbare oder ungenaue Mengen nachvollziehbar kennzeichnen.
 
-Hier sollte **Lesbarkeit Vorrang vor der Bon-Ästhetik** haben.
+### 5 – Kochmodus: B
 
-Aus dem Gedächtnis: Apple empfiehlt üblicherweise Berührungsflächen von mindestens 44 × 44 pt. Für die zentralen Vor- und Zurück-Aktionen in einer Küche würde ich bewusst großzügiger planen. Ob die gezeigten Entwürfe bestimmte Maße tatsächlich erreichen, lässt sich aus den Bildern nicht feststellen.
+1. Einen deutlich sichtbaren Ausgang und einen kompakten Rezeptnamen ergänzen. Verlassen und späteres Fortsetzen dürfen nicht zum Verlust des aktuellen Schritts führen.
+2. Mengen stärker hervorheben: **„1 l Gemüsebrühe, heiß“** als gut lesbare zweite Informationsebene, nicht als schwacher grauer Zusatz.
+3. Große untere Berührungsflächen behalten, aber „Weiter“ visuell stärker gewichten. Die konkrete Dauer „18 Minuten“ als direkt bedienbaren Timer anbieten, sofern die Funktion umgesetzt wird.
 
-### Einkaufsliste: D nicht unverändert bauen
+**Alternative für die nächste Runde:** 5A gezielt eigenständiger gestalten, beispielsweise durch einen grundlegend anderen Einstieg mit zentraler Mengenanzeige und integriertem nächsten Arbeitsschritt. Danach erneut gegen die Sperrregeln prüfen.
 
-Meine bevorzugte Weiterentwicklung wäre kein reiner Fokusmodus, sondern eine eigene **Einkaufsbon-Ansicht**:
+### 6 – Wochenplan: B
 
-```text
-OBST & GEMÜSE                         4 offen
-────────────────────────────────────────────
-□    3    Zitronen
-          Ofengemüse + Zitronen-Risotto
+1. Mehrere Mahlzeiten eines Tages untereinander darstellen, wenn der Platz nicht ausreicht. Keine erzwungenen schmalen Doppelspalten.
+2. Kalenderwoche und Datum gemeinsam gut lesbar anzeigen. „14.–20. Dezember“ ist für die meisten Haushalte unmittelbar verständlicher als „Woche 51“ allein.
+3. Beim Übergang zur Einkaufsliste klar unterscheiden, ob die App eine bestehende Liste öffnet, aktualisiert oder neu erzeugt. Unbeabsichtigte doppelte Zutaten vermeiden.
 
-□    2    rote Paprika
-□    2    Zwiebeln
-□    1    Zucchini
-────────────────────────────────────────────
+### 7 – Einkauf: D
 
-KÜHLREGAL                             2 offen
-────────────────────────────────────────────
-□    6    Eier
-□  200 g  Feta
-          zusätzlich: etwas nach Geschmack
-────────────────────────────────────────────
+1. Die große Einzelposition als **optionalen Einkaufsfokus** behandeln. Darunter eine vollständige, frei bedienbare Liste mit allen offenen Positionen anbieten.
+2. Jede Position unabhängig von der Reihenfolge abhaken können. Nach „Im Wagen“ eine leicht erreichbare Rückgängig-Funktion anbieten.
+3. Den fachlichen Vorteil von A übernehmen: zusammengefasste Mengen, aufklappbare Herkunft und gesonderte Hinweise für unbestimmte Zutatenmengen.
 
-          8 erledigt · Rückgängig
-```
+**Meine eigentliche Entwicklungsempfehlung:** Parallel 7A überarbeiten. Die beiden dominanten Umschaltflächen „nach Gang / nach Rezept“ durch eine kompakte Sortierauswahl ersetzen und die zusammengefasste Mengenübersicht zum eigenständigen Einstieg machen. Damit könnte A die Abstandssperre überwinden, ohne die gute Einkaufsfunktion zu verlieren.
 
-Die feste Mengenspalte, die nachvollziehbare Aggregation, eigene Gangüberschriften und ein optionaler Fokusmodus könnten den Abstand zu M erhöhen, ohne die praktische Qualität von 7A aufzugeben.
+### 8 – Kochbücher: C
 
-Diese Weiterentwicklung müsste anschließend erneut gegen die Sperrregeln geprüft werden.
+1. Die Suche nach Titel und Zutat als dauerhaft gut erreichbare Hauptfunktion erhalten.
+2. Die wiederholten grauen Untertitel „zuletzt: …“ reduzieren, beispielsweise nur bei zuletzt verwendeten Kochbüchern anzeigen. Das verbessert Lesbarkeit und Eigenständigkeit.
+3. Bei größerer Schrift die Zahl und den Kochbuchnamen flexibel anordnen. Lange Namen müssen umbrechen dürfen und dürfen nicht abgeschnitten werden.
 
 ---
 
-# 4. Rangfolge der fünf Grundstile
+## 4. Grundstile – Rangfolge der fünf Stile
 
-## Gesamtwertung
+Hier bewerte ich bewusst die Gestaltung und nicht erneut das identische Funktionskonzept der Startseite.
 
-| Rang | Stil | Eigenständigkeit | Alltagstauglichkeit | Urteil |
+| Rang | Stil | Stärken | Schwächen | Generik / Ähnlichkeit |
 |---:|---|---|---|---|
-| **1** | **Stil 1** | Sehr hoch | Gut | Beste Grundlage für eine eigene Rezeptheft-Marke |
-| **2** | **Stil 4** | Mittel bis hoch | Sehr gut | Beste sachliche Alternative, aber zu technisch |
-| **3** | **Stil 5** | Mittel | Gut | Angenehm und glaubwürdig, etwas austauschbar |
-| **4** | **Stil 3** | Hoch | Mittel | Auffällig, aber zu verspielt und flächenintensiv |
-| **5** | **Stil 2** | Mittel | Mittel | Attraktiver Einzelentwurf, falscher Grundcharakter für diese App |
+| **1** | **Stil 1** | Prägnante Typografie, hoher Kontrast, Abrisskante, klare Aktionsfarbe, glaubwürdige Papiermetapher | Teilweise zu technisch, zu viele Versalien und kleine Beschriftungen | Niedrige KI-Generik, aber im Grundstil noch relativ nah an M |
+| **2** | **Stil 5** | Freundlicher, redaktioneller Charakter; Serifenschrift und Papierlinien passen zu einem Rezeptheft | Kleine Serifenschrift und feine Linien können im Küchenbetrieb leiden | Eigenständiger als 4, teilweise ähnlich klassischen digitalen Notizbüchern |
+| **3** | **Stil 4** | Sehr sachlich, übersichtlich, verständliche Hierarchie | Kühl, funktional, wenig emotional; Hintergrundraster erzeugt Unruhe | Erinnert stark an allgemeine Produktivitäts- und Planungs-Apps |
+| **4** | **Stil 3** | Hoher Wiedererkennungswert, freundlich, starke Konturen | Dicke Rahmen und sehr kräftige Schrift verbrauchen Fläche; bereits sichtbare Textkürzung | Trendhafte Retro-/Neo-Brutalismus-Gestaltung |
+| **5** | **Stil 2** | Auffällig, kontrastreich, gute Grundlage für einen dunklen Kochmodus | Sehr breite Überschriften, viel dunkle Kartenfläche, Orange als dominanter Akzent, geringe Informationsdichte | Wirkt am stärksten wie ein austauschbares Dashboard-Design |
 
-## Platz 1 – Stil 1: Rezeptheft als gedrucktes Alltagswerkzeug
+### Stil 1 – Klare Empfehlung
 
-**Meine klare Empfehlung.**
+Der Stil hat als einziger eine wirklich durchgängige Verbindung zwischen **Produktname, Inhalt und visueller Metapher**.
 
-Stärken:
+- Rezeptheft → Papier.
+- Zutaten → gesetzte Mengen- und Textspalten.
+- Einkauf → Kassenbon.
+- Wochenplanung → Kalenderstreifen.
+- Quelle → Stempel.
+- Rezept hinzufügen → rotes Register.
 
-- Abrisskanten und punktierte Trennlinien haben einen nachvollziehbaren Bezug zum Produkt.
-- Die typografische Mischung aus kompakten Überschriften, tabellarischen Mengen und normal lesbarem Fließtext kann eine eigene Identität tragen.
-- Rot, Schwarz und Papierweiß erzeugen eine klare Hierarchie.
-- Die Gestaltung funktioniert auch ohne dominierende Rezeptfotografie.
-- Die Marke kann sich über konkrete Produktfunktionen ausdrücken, nicht nur über Dekoration.
+Das ist ein belastbares Gestaltungssystem und nicht bloß eine Farbpalette.
 
-Schwächen:
+Allerdings wirkt Stil 1 stellenweise stärker wie ein industrielles Warenwirtschaftssystem als wie eine App für Menschen, die gerne kochen. Die technische Wirkung sollte durch normale Schreibweise bei Rezeptnamen und etwas ruhigere Fließtexte abgemildert werden.
 
-- Die kleinen Versalien wirken teilweise wie technische Kennzeichnungen.
-- Der graue Hintergrund vermittelt wenig Wärme und Genuss.
-- Das kräftige Rot konkurriert mit tatsächlichen Warnungen.
-- Zu viele gestrichelte Linien können die App wie einen Verwaltungsbeleg wirken lassen.
+### Stil 5 – Ernst zu nehmender Herausforderer
 
-**Gestalterische Richtung:** gedrucktes Rezeptheft und Einkaufszettel, nicht Kassensoftware oder Industrieterminal.
+Stil 5 transportiert das Gefühl eines persönlichen Rezeptbuchs besser. Besonders für eine langfristig gepflegte private Sammlung ist das attraktiv.
 
----
+Der linke Randstrich und die Serifenschrift schaffen einen redaktionellen Charakter, ohne sich auf die üblichen kulinarischen Farben zu verlassen.
 
-## Platz 2 – Stil 4: Kariertes Planungsheft
+Ich würde einzelne Elemente von Stil 5 als Gegenentwurf testen. Ich würde jedoch nicht einfach Stil 1 und Stil 5 vollständig vermischen. Das könnte die Klarheit beider Richtungen zerstören.
 
-Sehr gute Grundlage für ein übersichtliches Organisationswerkzeug.
+### Stil 4 – Gut, aber austauschbar
 
-Stärken:
+Der offensichtlichste Kandidat für eine technisch saubere, aber wenig erinnerungswürdige App.
 
-- Ruhige visuelle Hierarchie.
-- Gute Trennung der Inhalte.
-- Das Karopapier ist eine verständliche und passende Metapher.
-- Weniger aggressive Gestaltung als Stil 1.
+Ein Nutzer könnte diese Oberfläche ebenso gut bei einem Haushaltsplaner, einer Aufgabenverwaltung oder einer Tabellen-App antreffen. Das ist für die Bedienbarkeit nicht unbedingt schlecht, aber für eine zahlungspflichtige Verbrauchermarke schwach.
 
-Schwächen:
+### Stil 3 – Auffällig, aber gestalterisch überaktiv
 
-- Wirkt eher wie eine Planungs-, Tabellen- oder Notiz-App.
-- Blau und die sachliche Typografie sind wenig emotional.
-- Das Hintergrundraster kann bei längerer Benutzung unnötige visuelle Unruhe erzeugen.
+Die schweren Konturen, die versetzten Schatten und die markante Schrift wirken absichtlich gestaltet. Gleichzeitig konkurrieren zu viele Elemente um Aufmerksamkeit.
 
-**Ähnlichkeit:** Stil 4 ist Stil 1 strukturell am nächsten. Er ersetzt die markante Druckästhetik durch eine technischere Notizbuchästhetik.
+Bereits im gezeigten deutschen Beispiel ist „Tomaten (Dos...“ abgeschnitten. Das ist ein konkretes Warnsignal für die geplanten acht Sprachen.
 
----
+### Stil 2 – Als Hauptstil nicht empfehlenswert
 
-## Platz 3 – Stil 5: Digitales Kochbuch mit Editorial-Anmutung
+Erinnert mich gestalterisch eher an Fitness-, Finanz- oder Leistungs-Dashboards als an ein persönliches Rezeptheft.
 
-Die Serifenschrift passt grundsätzlich gut zu Rezepten und Kochbüchern.
+Der dunkle Modus selbst ist nicht das Problem. Problematisch ist die Kombination aus dunklen abgerundeten Karten, breiter Displayschrift, orangefarbenen Bedienelementen und vielen kleinen Statusinformationen.
 
-Stärken:
+**Als spezieller Kochmodus kann eine dunkle Darstellung hervorragend funktionieren. Als durchgehende Produktidentität würde ich sie hier nicht wählen.**
 
-- Ruhiger und etwas erwachsener als Stil 3.
-- Das Motiv der Randlinie passt zum Heftgedanken.
-- Die Überschriften vermitteln stärker den Eindruck eines redaktionellen Produkts.
+### Welche Stile sind einander zu ähnlich?
 
-Schwächen:
+| Kombination | Einschätzung |
+|---|---|
+| 1 und 4 | Sehr ähnliche Grundgeometrie und Informationsarchitektur. Blau und Raster allein schaffen keine neue Produktidentität. |
+| 4 und 5 | Eng verwandte helle, papierartige Produktivitätsoberflächen. Stil 5 besitzt durch Schrift und Randlinie mehr Charakter. |
+| 2 und 3 | Trotz stark unterschiedlicher Farben ähnliche Dominanz großer typografischer Akzente und gerundeter Flächen. |
+| 1 und 5 | Verwandte Papiermetapher, aber hinreichend unterschiedliche Markenwirkung. |
 
-- Violett als primäre Aktionsfarbe und helle neutrale Karten wirken relativ austauschbar.
-- Der Kontrast zwischen literarischer Überschrift und technischer Wochenübersicht ist nicht vollständig aufgelöst.
-- Die Kombination könnte auch zu einer Lese-, Lern- oder Tagebuch-App gehören.
-
-**Ähnlichkeit:** Besonders nahe an Stil 4. Ohne Serifenschrift und Farbwechsel wären die beiden schwer als grundsätzlich unterschiedliche Designrichtungen zu verteidigen.
+**Empfehlung:** Stil 1 weiterentwickeln. Stil 5 als echte alternative Markenrichtung behalten. Stile 2–4 nicht parallel weiterverfolgen.
 
 ---
 
-## Platz 4 – Stil 3: Verspieltes, plakatives Rezeptbuch
+## 5. Graustufen-Bilder – Marktführer und wahrgenommene Ähnlichkeit
 
-Eine erkennbare gestalterische Haltung, aber nicht meine Wahl für die langfristige Nutzung.
+Die Zuordnung des Marktführers lässt sich durch den Vergleich mit den farbigen Vorlagen sicher bestimmen. Die erwartete Nutzerwahrnehmung ist hingegen eine Einschätzung, kein empirischer Nachweis.
 
-Stärken:
+Ich unterscheide dabei:
 
-- Hoher Wiedererkennungswert.
-- Freundlichere und emotionalere Wirkung.
-- Deutliche Konturen und klare Aktionen.
+- **Dieselbe App:** wirkt wie ein anderer Zustand oder ein Redesign desselben Produkts.
+- **Eine Kopie:** erkennbar andere Ausführung, aber auffällig übernommenes Grundgerüst.
+- **Eine klar andere App:** eigenständige visuelle und strukturelle Identität.
 
-Schwächen:
-
-- Die starke Rundung und die dunklen Konturen beanspruchen viel Platz.
-- Die dekorative Schrift erschwert längere und fremdsprachige Begriffe.
-- Bereits im Beispiel ist „Tomaten (Dos…“ sichtbar abgeschnitten.
-- Die Gestaltung konkurriert mit dem eigentlichen Inhalt.
-
-**Generisches Risiko:** Verspielter Neo-Brutalismus und auffällige Pastell-/Pink-Kombinationen sind als Designrichtung nicht automatisch eigenständig. Der Stil hat Charakter, aber noch keinen überzeugenden Bezug zu genau dieser Rezept-App.
-
----
-
-## Platz 5 – Stil 2: Dunkle Premium-App
-
-Für eine einzelne Marketingabbildung kann dieser Stil attraktiv sein. Als durchgängige Produktgestaltung halte ich ihn für die schwächste Wahl.
-
-Stärken:
-
-- Starke visuelle Präsenz.
-- Gute Hervorhebung der orangefarbenen Hauptaktion.
-- Interessant für einen optionalen Kochmodus.
-
-Schwächen:
-
-- Die sehr breite Anzeigeschrift verbraucht unverhältnismäßig viel Platz.
-- Runde dunkle Karten und orange Schaltflächen erinnern an generische Fitness-, Finanz- oder Tracking-Produkte.
-- Die primäre Gestaltung vermittelt wenig vom Sammeln und Aufbewahren persönlicher Familienrezepte.
-- Das dunkle Erscheinungsbild allein ist kein Garant für gute Lesbarkeit unter wechselnden Lichtbedingungen.
-
-**Am generischsten als Gesamtstil:** Stil 2.
-
-**Am ähnlichsten untereinander:** Stil 4 und Stil 5.
-
-**Wichtig:** Alle fünf Bilder verwenden fast dieselbe Informationsarchitektur. Deshalb beurteilt dieser Vergleich überwiegend die grafische Gestaltung, nicht fünf wirklich unterschiedliche Produktkonzepte.
-
----
-
-# 5. Graustufen-Bilder
-
-## 5.1 Identifikation und erwartete Nutzerwahrnehmung
-
-Die Zuordnung des Marktführers ist durch den Abgleich mit den farbigen Vorlagen möglich. Die Einschätzung der Nutzerwahrnehmung ist eine Schätzung, kein Ergebnis eines Nutzertests.
-
-| Bildschirm | Marktführer | Eigener Entwurf | Erwartete Wahrnehmung | Begründung |
+| Bildschirm | Marktführer | Entwurf | Erwartete Wahrnehmung | Begründung |
 |---|---|---|---|---|
-| 1 Start | **X** | Y = 1C | **Eine klar andere App** | Bilderraster und Suche gegenüber Wochenstreifen, Tagesgericht und Einkaufsbon. |
-| 2 Speichern | **X** | Y = 2B | **Eine klar andere App** | Der erkannte Link und das Importkontingent erzeugen eine andere Hierarchie. |
-| 3 Prüfen | **Y** | X = 3A | **Eine klar andere App** | Rezeptvorschau mit großem Bild gegenüber prüfbarer Zutatenübernahme und Warnhinweis. |
-| 4 Rezept | **X** | Y = 4C | **Eine klar andere App** | Bild und Nährwertblock gegenüber Portionssteuerung und Zutatenbon. |
-| 5 Kochmodus | **X** | Y = 5A | **Eine Kopie** | Fast identische Informationsreihenfolge; andere Knopfformen und zusätzliche Vorschau ändern den Gesamteindruck nur teilweise. |
-| 6 Wochenplan | **X** | Y = 6B | **Eine Kopie** | Gleiche chronologische Wochenliste und sehr ähnliche Navigation, trotz anderer Datums- und Einkaufsdarstellung. |
-| 7 Einkauf | **X** | Y = 7A | **Dieselbe App** | Ansichtsumschalter, Warengruppen, Abhakfelder, Einträge und untere Navigation wirken wie zwei Versionen desselben Produkts. |
-| 8 Kochbücher | **Y** | X = 8C | **Eine klar andere App** | Bildorientierte Sammlungen gegenüber einem mengenorientierten Inhaltsverzeichnis. |
+| Start | **X** | Y = 1C | **Eine klar andere App** | Bilderraster und Suche gegenüber Wochenstreifen, Rezeptbon und Einkaufsauszug |
+| Speichern | **X** | Y = 2B | **Eine klar andere App** | Gleichförmige Quellenliste gegenüber kontextbezogenem Linkimport und Kontingent |
+| Prüfen | **Y** | X = 3A | **Eine klar andere App** | Große Bildfläche gegenüber Prüfbeleg mit Fehlerblock und Mengenstruktur |
+| Rezept | **X** | Y = 4C | **Eine klar andere App** | Bilddominanz und Nährwertfelder gegenüber Portionssteuerung und Zutatenbeleg |
+| Kochmodus | **X** | Y = 5A | **Eine Kopie** | Gleiche grundlegende Leserichtung, Fortschritt oben, Schritt und Zutaten in der Mitte, Navigation unten |
+| Wochenplan | **X** | Y = 6B | **Eine klar andere App** | Wiederholte Tagesabschnitte mit Fotos gegenüber kompaktem Wochenregister mit Einkaufsverknüpfung |
+| Einkauf | **X** | Y = 7A | **Eine Kopie** | Sehr ähnliche Überschrift, identischer Umschalter, vergleichbare Kategorien und Abhakliste |
+| Kochbücher | **Y** | X = 8C | **Eine klar andere App** | Fotokacheln gegenüber typografischem Sammlungsverzeichnis |
 
-## 5.2 Zusammenfassung
+### Besonders kritisch: Kochmodus
 
-| Wahrnehmung | Anzahl |
+Die Kochmodi sind keine pixelgenauen Kopien. Die Verbesserung gegenüber M ist sogar deutlich sichtbar.
+
+Trotzdem würde ich die beiden Ansichten ohne die Farben als eng verwandt beurteilen. Die Nummernleiste ersetzt im Wesentlichen die Fortschrittsbalken, die beschrifteten unteren Knöpfe ersetzen die Pfeile.
+
+Das ist noch keine grundlegend anders gedachte Oberfläche.
+
+### Besonders kritisch: Einkaufsliste
+
+Hier ist die Nähe am stärksten.
+
+Wenn ich bei beiden Bildern die Texte leicht unscharf betrachte, bleiben nahezu dieselben großen Formen erhalten:
+
+1. Überschrift.
+2. Zweigeteilter Umschalter.
+3. Warengruppen.
+4. Vertikale Abhakliste.
+5. Schwarze untere Navigation.
+
+Die eigenständige Mengenberechnung ist fachlich wertvoll, verändert aber den ersten visuellen Eindruck nicht ausreichend.
+
+### Gesamtergebnis der Graustufenprüfung
+
+| Wahrnehmung | Paare |
 |---|---:|
-| Eine klar andere App | 5 von 8 |
+| Dieselbe App | 0 von 8 |
 | Eine Kopie | 2 von 8 |
-| Dieselbe App | 1 von 8 |
+| Eine klar andere App | 6 von 8 |
 
-Das sind meine acht Einzelentscheidungen, keine empirischen Nutzeranteile.
+Das ist meine Einschätzung für die vorliegenden Paare, keine vorhergesagte Nutzerquote.
 
-### Was der Graustufentest besonders deutlich macht
+**Übergreifender Schwachpunkt:** Die schwarze untere Navigation mit fünf Positionen, mittigem Plus, ähnlichen Symbolen und weitgehend gleicher Beschriftung erzeugt auf mehreren Seiten unnötig viel Verwandtschaft mit M.
 
-**Die größte Ähnlichkeit liegt in den alltäglichen Funktionsbildschirmen, nicht auf der Startseite.**
+Ein rechteckiges statt eines runden Pluszeichens reicht als Unterscheidung nicht aus.
 
-Das ist problematisch, weil regelmäßige Nutzer einen erheblichen Teil ihrer tatsächlichen Nutzung gerade dort verbringen dürften:
-
-- Woche planen,
-- einkaufen,
-- kochen.
-
-Eine eigenständige Startseite allein reicht nicht, wenn die restliche App nach einem umgestalteten Wettbewerber aussieht.
-
-### Die untere Navigation ist ein unterschätztes Problem
-
-Bei den verglichenen Hauptbildschirmen stimmen zahlreiche Merkmale überein:
-
-- identische Anzahl der Navigationsbereiche,
-- dieselbe Reihenfolge,
-- dieselbe mittige Hauptaktion,
-- sehr ähnliche Symbole,
-- fast identische Beschriftungen,
-- schwarzer Hintergrund.
-
-Ein quadratischer Plusknopf mit der Beschriftung „Rezept“ ist keine grundlegende visuelle Abgrenzung.
-
-Ich würde die Navigationsarchitektur nicht nur aus kosmetischen Gründen vollständig verändern. Aber ich würde mindestens eine Alternative mit vier gleichwertigen Zielen und einer kontextbezogenen Speicheraktion prototypisch prüfen.
-
-### Einschränkung des Blindtests
-
-Die Graustufenprüfung ist hier keine vollkommen unabhängige Blindprüfung, weil die farbigen Referenzen einschließlich M ebenfalls vorliegen. Die Zuordnung X/Y kann deshalb durch strukturellen Abgleich erfolgen.
-
-Die Einschätzung, ob normale Nutzer beide Entwürfe verwechseln würden, bleibt unabhängig davon eine qualitative Prognose.
+Ich würde die vertrauten Navigationsziele beibehalten, aber die gesamte untere Navigation in der eigenen Register- und Papierlogik neu gestalten. Ein solcher Eingriff könnte den wahrgenommenen Abstand auf mehreren Seiten gleichzeitig verbessern.
 
 ---
 
-# 6. Gesamturteil
+## 6. Gesamturteil
 
-## 6.1 Vibe-coded oder von einer Design-Agentur gestaltet?
+### Wirkt die App wie mit KI-Standard gebaut oder wie von einer Design-Agentur gestaltet?
 
-**Mein Urteil: eher ein bewusst gestaltetes Agenturkonzept als eine typische vibe-coded Abo-App – aber noch kein fertig ausgearbeitetes Agenturprodukt.**
+**Mein Urteil: deutlich näher an einer bewusst gestalteten Agenturarbeit als an einer typischen KI-Standard-App – allerdings noch keine durchgehend ausgereifte Agenturarbeit.**
 
-Das ist ein wichtiger Unterschied.
+Als rein subjektive Einordnung:
 
-Die Entwürfe haben eine erkennbare Idee, eine visuelle Haltung und mehrere produktbezogene Gestaltungselemente. Sie wirken nicht wie ein beliebiger, aus einem Standardprompt erzeugter Kartenstapel.
-
-Gleichzeitig sehe ich mehrere Eigenschaften, die auf eine noch nicht ausreichend überprüfte Konzeptphase hindeuten.
-
-| Dimension | Mein Urteil |
+| Dimension | Einschätzung |
 |---|---|
-| Eigenständige Art Direction | Stark |
-| Wiedererkennbare visuelle Sprache | Stark |
-| Bezug zwischen Gestaltung und Produkt | Stark |
-| Informationsarchitektur | Gut, aber uneinheitlich |
-| Lesbarkeit in der Küche | Verbesserungsbedürftig |
-| Bedienung im Supermarkt | Teilweise sehr gut, teilweise zu konzeptionell |
-| Barrierefreiheit und große Schrift | Nicht ausreichend nachgewiesen |
-| Robustheit in acht Sprachen | Kritisch bei mehreren Varianten |
-| Vertrauenswürdigkeit des Importablaufs | Vielversprechend, aber fachlich noch unsauber |
-| Abstand zum Marktführer | Auf einigen Bildschirmen gut, auf anderen unzureichend |
-| Produktionsreife | Noch nicht erreicht |
+| Eigenständige Art Direction | 8/10 |
+| Konsistenz der Gestaltung | 8/10 |
+| Markencharakter | 7/10 |
+| Funktionale Detailgestaltung | 7/10 |
+| Alltagstauglichkeit in der Küche | 7/10 |
+| Barrierefreiheit und Lokalisierungsrobustheit | 5/10 |
+| Abstand zur gezeigten Konkurrenz | 7/10 |
+| Gesamtwirkung | **7/10** |
 
-### Was gegen einen typischen KI-Standard spricht
+Diese Bewertung ist eine qualitative Einschätzung, keine weitere gewichtete Berechnung aus den Einzelnoten.
 
-- Das Bonmotiv ist funktional begründet.
-- Die Gestaltung verwendet nicht einfach überall dieselbe abgerundete Karte.
-- Zutatenmengen werden als eigenständige typografische Information behandelt.
-- Unsichere Importergebnisse werden überhaupt thematisiert.
-- Die App versucht, Rezeptimport, Wochenplanung und Einkauf zu einem zusammenhängenden Ablauf zu verbinden.
-- Die Varianten stellen echte Alternativen dar und sind nicht bloße Farbwechsel.
+### Was für eine professionelle Gestaltung spricht
 
-### Was noch nach einem nicht ausgereiften Entwurf aussieht
+1. **Erkennbares Gestaltungskonzept.** Papier, Register, Abrisskanten, Belege, Stempel und typografische Mengenangaben bilden eine zusammenhängende visuelle Sprache.
+2. **Funktional begründete Gestaltung.** Besonders die Gegenüberstellung von erkannten und unsicheren Zutaten sowie die Zusammenfassung beim Einkauf zeigen Produktverständnis.
+3. **Verzicht auf dekorative Standardmuster.** Keine beliebigen Verläufe, keine omnipräsenten Schattenkarten, keine künstliche Personalisierung.
+4. **Unterschiedliche Lösungen für unterschiedliche Aufgaben.** Der Import muss nicht aussehen wie der Wochenplan und der Kochmodus nicht wie die Sammlung. Das ist richtig.
+5. **Glaubwürdiges Differenzierungspotenzial.** Fehlertransparenz und nachvollziehbare Zutatenaggregation sind mehr als kosmetische Abweichungen.
 
-**1. Die Beispiele sind zu perfekt.**
+### Was noch nach einem generierten Designkonzept wirkt
 
-Fünf Kochschritte, kurze Rezeptnamen, überschaubare Zutaten, wenige Sammlungen, eine passende Woche.
+1. **Zu viel typografische Inszenierung.** Versalien, Monospace-Anmutung und kleine technische Beschriftungen werden stellenweise um ihrer selbst willen eingesetzt.
+2. **Zu viele perfekte Beispieldaten.** Kurze Rezeptnamen, überschaubare Zutatenmengen, ein einziger Importfehler und sauber passende Texte. Die Wirklichkeit wird wesentlich unordentlicher sein.
+3. **Zu wenig sichtbare Ausnahmezustände.** Leere Sammlung, fehlgeschlagener Import, nicht erreichbare Quelle, unvollständiges Rezept und problematische Mengenumrechnung sind gestalterisch noch nicht gelöst.
+4. **Uneinheitliche Produktversprechen.** „Alles bleibt auf dem Gerät“ steht einem optisch kontobezogenen Profilsymbol gegenüber. Verschiedene Importvarianten kommunizieren unterschiedliche Zugangs- und Kostenmodelle.
+5. **Teilweise Design vor Gebrauchswert.** Das Regal mit gedrehten Buchrücken, der schmale Wochenkalender und die doppelte Rezeptspalte sind typische Beispiele.
 
-Interessant wird das Design erst bei:
+Professionelles Design zeigt sich nicht hauptsächlich darin, dass die acht idealen Bildschirmfotos gut aussehen. Es zeigt sich darin, dass das System auch mit schlechten Importen, langen Texten, großen Schriften und unvollständigen Daten gut funktioniert.
 
-- 24 Zutaten,
-- 17 Arbeitsschritten,
-- drei Mahlzeiten pro Tag,
-- langen deutschen und fremdsprachigen Rezeptnamen,
-- 30 Kochbüchern,
-- fehlenden Fotos,
-- unvollständigen Importen,
-- großen Systemschriftgrößen.
+### Die zwei stärksten eigenen Markenzeichen auf der Startseite
 
-**2. Kleine technische Schrift wird zu oft mit gestalterischer Qualität verwechselt.**
+Bezogen auf **Startseite C in Stil 1**:
 
-Die vielen kleinen Versalien, Herkunftsstempel und Metadaten sehen in einer Designübersicht sehr präzise aus. Auf einem echten iPhone in der Küche können sie zum Problem werden.
+#### 1. Der Rezept- und Einkaufsbon mit Abrisskante
 
-**3. Das Produkt wirkt noch nicht appetitlich genug.**
+**Das stärkste vorhandene Markenzeichen.**
 
-Die Platzhalter erlauben keine abschließende Bewertung der späteren Fotowirkung. Aber die derzeitige Entwurfsrichtung läuft Gefahr, Rezeptverwaltung besser zu visualisieren als die Freude am Kochen.
+Die Kombination aus:
 
-Ein Rezeptheft sollte nicht wie ein Warenwirtschaftssystem wirken.
-
-**4. Mehrere Vertrauensaussagen sind noch unbelegt.**
-
-Dazu gehören:
-
-- „10/11 sicher“,
-- „Bildschirm bleibt an“,
-- „Immer frei, ohne Grenze“,
-- die implizite Verlässlichkeit der Zutatenaggregation.
-
-Solche Aussagen müssen durch die tatsächliche Funktion und das tatsächliche Geschäftsmodell gedeckt sein.
-
-Dasselbe gilt für das Produktversprechen „alles bleibt auf dem Gerät“. Ein Webseiten- oder Social-Media-Import kann technisch Netzwerkzugriffe erfordern. Ob dennoch sämtliche persönlichen Rezeptdaten ausschließlich lokal gespeichert und verarbeitet werden, lässt sich aus den Entwürfen nicht ableiten.
-
-**5. Das Personensymbol ist bei einer App ohne Konto erklärungsbedürftig.**
-
-Auf mehreren Startentwürfen befindet sich oben rechts ein Profilsymbol. Bei einer ausdrücklich kontofreien App könnte das die falsche Erwartung wecken.
-
-Wenn sich dahinter Einstellungen befinden, würde ich Einstellungen darstellen. Wenn es um persönliche Rezeptdaten geht, sollte die Bezeichnung dafür eindeutig sein.
-
----
-
-## 6.2 Die zwei stärksten eigenen Markenzeichen der Startseite
-
-### Markenzeichen 1: Der Wochenstreifen als Speiseplan
-
-**Vorhanden in 1C und besonders wirksam in Stil 1.**
-
-Der Streifen mit sieben Tagen, dem hervorgehobenen heutigen Datum, bereits geplanten Gerichten und sichtbaren freien Tagen kann zu einem sehr starken Wiedererkennungsmerkmal werden.
-
-Warum er funktioniert:
-
-- Er zeigt den Produktnutzen unmittelbar.
-- Er braucht keinen erklärenden Werbetext.
-- Er ist kompakt.
-- Er verbindet Rezepte mit tatsächlicher Alltagsplanung.
-- Er kann als wiederkehrendes Element in Startseite und Wochenplan eingesetzt werden.
-
-**Bedingung:** Die farbigen beziehungsweise fotografischen Miniaturen dürfen nicht die einzige Information über den Planungsstatus sein. Auch ohne Farbe muss verständlich sein, welche Tage belegt und welche frei sind.
-
-### Markenzeichen 2: Der Zutatenbon
-
-**Vorhanden in 1C, 3A, 4C und 7A.**
-
-Das ist für mich das stärkste gestalterische Element der gesamten Vorlage.
-
-Nicht allein die gezackte Papierkante macht ihn eigenständig, sondern die Kombination aus:
-
-- fester Mengenspalte,
-- präziser Ausrichtung,
-- Zutatenbezeichnung,
-- nachvollziehbarer Herkunft,
+- weißem Papier,
+- gezackter Unterkante,
 - gestrichelten Trennlinien,
-- erkennbar zusammengezählten Mengen.
+- typografisch ausgerichteten Mengen,
+- kompakten Herkunfts- und Statusstempeln
 
-Der Bon vermittelt eine Produktleistung, die unmittelbar verständlich ist:
+hat eine nachvollziehbare Verbindung zu Küche, Rezeptzetteln und Einkauf.
 
-> Aus mehreren Rezepten wird ein einziger, nachvollziehbarer Einkaufszettel.
+Die Abrisskante allein ist nicht besonders originell. Die konsequente Verbindung mit der fachlichen Darstellung macht sie interessant.
 
-Genau darin steckt ein überzeugender funktionaler und potenziell auch kommerzieller Unterschied.
+**Empfehlung:** Als wiederkehrendes Markenelement an drei bis vier inhaltlich passenden Stellen einsetzen – nicht wahllos auf jeder Fläche.
 
-Die Abrisskante sollte allerdings gezielt eingesetzt werden. Wenn jeder Einstellungsbereich, jede Fehlermeldung und jede beliebige Liste wie ein Bon aussieht, wird das Markenzeichen zur Schablone.
+#### 2. Der kompakte Wochenstreifen als persönliches Küchenregister
 
----
+Die sieben Tagesfelder mit Datum, aktueller Markierung, Belegungsinformation und kleinen Rezeptvorschauen sind ein guter zweiter Wiedererkennungspunkt.
 
-## 6.3 Abschließende Empfehlung
+Der Streifen beantwortet unmittelbar die Frage: **Was essen wir diese Woche?**
 
-| Entscheidung | Empfehlung |
+Er ist funktionaler als ein gewöhnlicher dekorativer Startkopf und passt zur Heftmetapher.
+
+**Einschränkung:** Als eigenständiges Markenzeichen ist er noch nicht stark genug. Kalenderstreifen sind ein bekanntes Muster. Seine konkrete grafische Ausführung muss deshalb gemeinsam mit dem Rezeptbon und der Typografie unverwechselbarer werden. Mit echten Rezeptfotos statt der farbigen Platzhalter muss die Wirkung erneut geprüft werden.
+
+### Abschließende Entscheidung
+
+| Bereich | Empfehlung |
 |---|---|
-| Grundstil | **Stil 1** |
+| Grundstil | **Stil 1 weiterentwickeln** |
 | Startseite | **1C** |
 | Rezept speichern | **2B** |
-| Rezept prüfen | **3A** |
-| Rezept-Ansicht | **4C** |
-| Kochmodus | **5B**, funktional ergänzt aus 5A |
+| Import prüfen | **3A** |
+| Rezeptansicht | **4C** |
+| Kochmodus | **5B, zusätzlich 5A überarbeiten** |
 | Wochenplan | **6B** |
-| Einkaufsliste | **7D als Ausgangspunkt für eine überarbeitete Kombination mit 7A** |
+| Einkaufsliste | **7D formal, 7A als überarbeitete Produktlösung bevorzugen** |
 | Kochbücher | **8C** |
-| Primäres Markenzeichen | Zutatenbon |
-| Sekundäres Markenzeichen | Wochenstreifen |
+| Untere Navigation | Eigenständiger gestalten |
+| Hauptmarkenzeichen | Rezeptbon und Wochenregister |
 
-**Meine Freigabeentscheidung: Weiterentwickeln – noch nicht unverändert bauen.**
+**Mein Schlussurteil:** Die Entwurfsrichtung ist gut genug, um weiterentwickelt zu werden. Ich würde sie nicht verwerfen und auch keinen komplett neuen Stil suchen. Ich würde sie aber in diesem Zustand noch nicht zur vollständigen Umsetzung freigeben.
 
-Die gestalterische Richtung ist gut genug, um sich auf einen Grundstil festzulegen. Ich würde keine weitere Runde mit fünf vollkommen neuen Stilwelten finanzieren.
+Der größte verbleibende Fehler wäre, jetzt weitere dekorative Originalität hinzuzufügen, statt die bestehenden funktionalen Schwächen zu beseitigen.
 
-Stattdessen würde ich die nächste Designrunde auf drei Punkte konzentrieren:
-
-1. **Lesbarkeit und Bedienbarkeit unter realen Bedingungen:** kleine iPhones, große Schrift, längere Texte, Benutzung aus der Entfernung.
-2. **Eigenständigkeit der Funktionsbildschirme:** insbesondere Einkaufsliste, Wochenplan und Navigation.
-3. **Vertrauen in die eigentliche Produktleistung:** korrekte Importprüfung, ehrliche Mengenaggregation und verständliche Abo-Grenzen.
-
-Die stärkste Positionierung ist nicht „noch eine schön gestaltete Rezeptsammlung“. Sie ist **ein persönliches Rezeptheft, das aus gespeicherten Rezepten einen praktikablen Wochenplan und eine verlässliche Einkaufsliste macht.**
-
-Genau das sollte man bereits auf dem ersten Bildschirm erkennen können.
+Die App sollte am Ende nicht deshalb eigenständig wirken, weil sie anders aussieht als ReciMe, sondern weil sie ein erkennbar anderes Produktversprechen überzeugend einlöst: **ein privates, zuverlässiges Rezeptheft, das aus gesammelten Rezepten einen tatsächlich benutzbaren Wochenplan und einen nachvollziehbaren gemeinsamen Einkauf macht.**
