@@ -1,0 +1,86 @@
+{
+ "heute": {
+  "paar": {
+   "links": "P1",
+   "rechts": "MF"
+  },
+  "varianten": {
+   "A": 5,
+   "B": 3,
+   "C": 4,
+   "D": 2
+  }
+ },
+ "runde": {
+  "paar": {
+   "links": "MF",
+   "rechts": "P1"
+  },
+  "varianten": {
+   "A": 4,
+   "B": 3,
+   "C": 2,
+   "D": 5
+  }
+ },
+ "fangen": {
+  "paar": {
+   "links": "P1",
+   "rechts": "MF"
+  },
+  "varianten": {
+   "A": 4,
+   "B": 2,
+   "C": 3,
+   "D": 5
+  }
+ },
+ "szenen": {
+  "paar": {
+   "links": "MF",
+   "rechts": "P1"
+  },
+  "varianten": {
+   "A": 2,
+   "B": 3,
+   "C": 5,
+   "D": 4
+  }
+ },
+ "woerter": {
+  "paar": {
+   "links": "P1",
+   "rechts": "MF"
+  },
+  "varianten": {
+   "A": 2,
+   "B": 5,
+   "C": 4,
+   "D": 3
+  }
+ },
+ "ich": {
+  "paar": {
+   "links": "P1",
+   "rechts": "MF"
+  },
+  "varianten": {
+   "A": 3,
+   "B": 2,
+   "C": 4,
+   "D": 5
+  }
+ },
+ "bezahl": {
+  "paar": {
+   "links": "MF",
+   "rechts": "P1"
+  },
+  "varianten": {
+   "A": 2,
+   "B": 4,
+   "C": 5,
+   "D": 3
+  }
+ }
+}
