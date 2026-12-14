@@ -2,7 +2,7 @@
 
 Stand 14.12.2026 ca. 23:40 Wien · Konto 2 · Chat „1 App-Programmierung › Sammelklagen“ → Nachfolger „1 App-Programmierung › Sammelklagen (Teil 2)“
 Zweig `claude/sammelklagen-leitbild` (von hebc7k). Ordner bleibt `Apps/Sammelklagen` (für den Bau: `Apps/Restitu` anlegen).
-Wecker „Wecker › Sammelklagen (stündlich)“ (trig_01Dgvnmx5dXmgU1hBegHZKfp) zeigt auf den Nachfolger. Verboten: send_message, send_later, ArtifactData, Workflow.
+Wecker „Wecker › Sammelklagen (stündlich)“ neu: trig_018V1Zfa6vBo8bzPc73bYahn → Teil 2 (session_017o49zCK7JmW9FPBbFmLj6a). Der alte Wecker trig_01Dgvnmx5dXmgU1hBegHZKfp weckt noch Teil 1 (Löschen wurde nicht freigegeben); Teil 1 endet dann still. Verboten: send_message, send_later, ArtifactData, Workflow.
 
 ## Erledigt
 - Leitbild (Konto 1: Catch/Settlemate, Verbandsklagen DE; Konto 2: Settlemate-Klagen, Flugärger/Flightright) – `LEITBILD.md` §1–7 (inkl. 19 Videos).
