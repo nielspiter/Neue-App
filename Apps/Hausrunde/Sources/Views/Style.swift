@@ -2,9 +2,10 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Zentrale Stil-Werte, Grundstil „Startnummer“ (Platz 1, `entwuerfe/stile.json`): kühles Asphaltgrau, weiße Startnummer-Flächen
-/// mit 3-pt-Tuschekante und Nadellöchern, Startblock-Blau nur für Kopfstreifen und Start, Reflexgelb nur für die Zielfahne.
-/// Ein Stilwechsel passiert nur hier (Inhaber 14.12. 17:00: Stil-Werte zentral halten).
+/// Zentrale Stil-Werte. Grundstil „Leicht“ (Inhaber 14.12. 22:55/23:00: leicht und modern, Vorbild Cal AI, kein Beige):
+/// kühles, sehr helles Grau als Grund, weiße Flächen mit weichem Schatten und feiner Linie, sanft gerundet,
+/// große leichte Zahlen in Jost Light, ein frisches Blau als Akzent, Minze nur für „Bestzeit-Ich“ und Gewinne.
+/// Die Abläufe und Aufbauten aus Platz 1 bleiben; ein Stilwechsel passiert nur hier.
 enum S {
     private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -14,41 +15,44 @@ enum S {
         })
     }
 
-    static let bg = dyn(0xE6E8EB, 0x101216)
-    static let card = dyn(0xFFFFFF, 0x1A1D23)
-    static let ink = dyn(0x0B0C0F, 0xF1F2F4)
-    static let sub = dyn(0x4A505A, 0xA9B0BC)
-    /// Tuschekante der Startnummern.
-    static let edge = dyn(0x0B0C0F, 0x5A616D)
-    static let hair = dyn(0xC3C8CF, 0x333842)
-    static let ac = dyn(0x2433E8, 0x7E89FF)
+    static let bg = dyn(0xF4F6F9, 0x0D0F12)
+    static let card = dyn(0xFFFFFF, 0x181B20)
+    static let ink = dyn(0x111318, 0xF2F4F7)
+    static let sub = dyn(0x5B6270, 0xA3AAB6)
+    /// Feine Linie um Flächen.
+    static let edge = dyn(0xE3E7ED, 0x2A2F37)
+    static let hair = dyn(0xE3E7ED, 0x2A2F37)
+    static let ac = dyn(0x2F5BFF, 0x7C96FF)
     static let onAc = Color.white
-    /// Reflexgelb: nur Zielfahne und „Bestzeit-Ich“.
-    static let flag = Color(hex: 0xE4FF2E)
-    static let warn = dyn(0xD3202F, 0xFF6B74)
-    static let ok = dyn(0x0B8A4A, 0x4FD08A)
-    static let tint = dyn(0xD5DAE6, 0x232838)
+    /// Minze: „Bestzeit-Ich“, Zielmarke, Gewinn.
+    static let flag = dyn(0x12B886, 0x3DD9A6)
+    static let warn = dyn(0xE5484D, 0xFF6B70)
+    static let ok = dyn(0x0F9F74, 0x3DD9A6)
+    /// Sehr helle Akzent-Tönung für Flächen.
+    static let tint = dyn(0xEAF0FF, 0x1C2440)
 
-    static let radius: CGFloat = 2
-    static let rule: CGFloat = 3
+    static let radius: CGFloat = 18
+    static let rule: CGFloat = 1
 
-    // Schriften: Oswald (Ziffern, Köpfe), Jost (Text). Feste Schnitte aus den Google-Fonts-Dateien (OFL).
+    // Schrift: Jost (moderne Grotesk, OFL). Große Zahlen leicht, Text normal bis halbfett.
     static func num(_ size: CGFloat, bold: Bool = true) -> Font {
-        .custom(bold ? "Oswald-Bold" : "Oswald-Medium", size: size, relativeTo: size > 40 ? .largeTitle : .title2)
+        let name: String
+        if size >= 40 { name = "Jost-Light" } else { name = bold ? "Jost-Medium" : "Jost-Regular" }
+        return .custom(name, size: size, relativeTo: size > 40 ? .largeTitle : .title2)
     }
-    static func head(_ size: CGFloat = 22) -> Font { .custom("Oswald-Bold", size: size, relativeTo: .title2) }
+    static func head(_ size: CGFloat = 22) -> Font { .custom("Jost-SemiBold", size: size, relativeTo: .title2) }
     static func text(_ size: CGFloat = 16, weight: Font.Weight = .regular) -> Font {
         let name: String
         switch weight {
-        case .bold, .heavy, .black: name = "Jost-Bold"
-        case .semibold: name = "Jost-SemiBold"
+        case .bold, .heavy, .black: name = "Jost-SemiBold"
+        case .semibold: name = "Jost-Medium"
         case .medium: name = "Jost-Medium"
         default: name = "Jost-Regular"
         }
         return .custom(name, size: size, relativeTo: size >= 17 ? .body : .subheadline)
     }
-    /// Kleine Großbuchstaben-Zeile über Abschnitten („HAUSRUNDEN“).
-    static let label = Font.custom("Jost-SemiBold", size: 12, relativeTo: .caption)
+    /// Kleine Zeile über Abschnitten.
+    static let label = Font.custom("Jost-Medium", size: 13, relativeTo: .caption)
 }
 
 extension View {
@@ -56,119 +60,110 @@ extension View {
     func hrScreen() -> some View {
         background(S.bg.ignoresSafeArea())
     }
+
+    /// Weiche Fläche: gerundet, feine Linie, leichter Schatten.
+    func hrCardEdge() -> some View {
+        clipShape(RoundedRectangle(cornerRadius: S.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: S.radius, style: .continuous).strokeBorder(S.edge, lineWidth: 0.75))
+            .shadow(color: Color.black.opacity(0.05), radius: 14, x: 0, y: 6)
+    }
 }
 
-/// Abschnitts-Überschrift in Großbuchstaben mit Sperrung.
+/// Abschnitts-Überschrift.
 struct SectionLabel: View {
     let text: String
     var trailing: String?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(text.uppercased()).font(S.label).tracking(1.4).foregroundStyle(S.sub)
+            Text(text).font(S.label).foregroundStyle(S.sub)
             Spacer()
-            if let trailing { Text(trailing).font(S.text(13, weight: .medium)).foregroundStyle(S.sub) }
+            if let trailing { Text(trailing).font(S.text(13)).foregroundStyle(S.sub) }
         }
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Startnummer-Fläche: weiß, harte Tuschekante, vier Nadellöcher, optional farbiger Kopfstreifen.
+/// Weiße Fläche mit optionaler kleiner Überschrift in Akzentfarbe (früher „Startnummer“).
 struct Bib<Content: View>: View {
     var header: String?
     var headerColor: Color = S.ac
-    var holes = true
+    var holes = false
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 6) {
             if let header {
-                Text(header.uppercased())
-                    .font(S.text(12, weight: .semibold)).tracking(1.4)
-                    .foregroundStyle(S.onAc)
-                    .padding(.horizontal, 14).padding(.vertical, 6)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(headerColor)
+                Text(header)
+                    .font(S.text(14, weight: .medium))
+                    .foregroundStyle(headerColor)
             }
             content
-                .padding(.horizontal, holes ? 22 : 14)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(S.card)
-        .overlay { if holes { PinHoles() } }
-        .overlay(RoundedRectangle(cornerRadius: S.radius).strokeBorder(S.edge, lineWidth: S.rule))
-        .clipShape(RoundedRectangle(cornerRadius: S.radius))
+        .hrCardEdge()
     }
 }
 
-/// Vier Sicherheitsnadel-Löcher in den Ecken.
+/// Früher Nadellöcher; im leichten Stil leer (bleibt, damit ältere Aufrufe gelten).
 struct PinHoles: View {
-    var body: some View {
-        GeometryReader { geo in
-            let d: CGFloat = 7, inset: CGFloat = 9
-            ForEach(0..<4, id: \.self) { i in
-                Circle()
-                    .fill(S.bg)
-                    .overlay(Circle().strokeBorder(S.edge, lineWidth: 1.2))
-                    .frame(width: d, height: d)
-                    .position(x: i % 2 == 0 ? inset + d / 2 : geo.size.width - inset - d / 2,
-                              y: i < 2 ? inset + d / 2 + (geo.size.height > 80 ? 22 : 0) : geo.size.height - inset - d / 2)
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
+    var body: some View { EmptyView() }
 }
 
-/// Haupt-Knopf: Blau, eckig, Oswald in Großbuchstaben.
+/// Haupt-Knopf: Akzent, weich gerundet.
 struct StartButtonStyle: ButtonStyle {
     var color: Color = S.ac
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(S.head(20)).tracking(0.8)
-            .textCase(.uppercase)
+            .font(S.text(17, weight: .medium))
             .foregroundStyle(S.onAc)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(color.opacity(configuration.isPressed ? 0.8 : 1))
-            .clipShape(RoundedRectangle(cornerRadius: S.radius))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
-/// Zweiter Knopf: Umriss mit Tuschekante.
+/// Zweiter Knopf: weiße Fläche mit feiner Linie.
 struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(S.text(16, weight: .semibold))
+            .font(S.text(16, weight: .medium))
             .foregroundStyle(S.ink)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .background(S.card.opacity(configuration.isPressed ? 0.6 : 1))
-            .overlay(RoundedRectangle(cornerRadius: S.radius).strokeBorder(S.edge, lineWidth: 2))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(S.edge, lineWidth: 1))
     }
 }
 
-/// Segment-Wahl als eckige Reiter (Alle · Lauf · Rad).
+/// Segment-Wahl als helle Kapsel mit weißem Schieber.
 struct SegmentRow: View {
     let items: [(id: String, title: String)]
     @Binding var selection: String
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 2) {
             ForEach(items, id: \.id) { item in
                 Button {
                     selection = item.id
                     Haptics.tick()
                 } label: {
                     Text(item.title)
-                        .font(S.text(14, weight: .semibold))
-                        .foregroundStyle(selection == item.id ? S.bg : S.ink)
-                        .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(selection == item.id ? S.ink : Color.clear)
+                        .font(S.text(14, weight: .medium))
+                        .foregroundStyle(selection == item.id ? S.ink : S.sub)
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                        .background(
+                            Capsule().fill(selection == item.id ? S.card : Color.clear)
+                                .shadow(color: Color.black.opacity(selection == item.id ? 0.06 : 0), radius: 4, y: 1)
+                        )
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selection == item.id ? .isSelected : [])
             }
         }
-        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: 2))
+        .padding(3)
+        .background(Capsule().fill(S.edge.opacity(0.7)))
     }
 }

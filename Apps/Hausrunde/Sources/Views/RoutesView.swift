@@ -20,7 +20,7 @@ struct RoutesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("routes.title").uppercased()).font(S.head(30)).foregroundStyle(S.ink)
+                        Text(T("routes.title")).font(S.head(30)).foregroundStyle(S.ink)
                             .accessibilityAddTraits(.isHeader)
                         Text(T("routes.summary", routes.count, activities.filter { $0.routeID != nil }.count))
                             .font(S.text(14)).foregroundStyle(S.sub)
@@ -97,9 +97,8 @@ struct Strokes: View {
                 ForEach(Array(times.enumerated()), id: \.offset) { _, t in
                     let f = hi > lo ? 1 - (t - lo) / (hi - lo) : 1
                     Rectangle()
-                        .fill(t == lo ? S.flag : S.ink)
-                        .overlay(Rectangle().strokeBorder(t == lo ? S.edge : .clear, lineWidth: 1))
-                        .frame(width: 6, height: max(4, geo.size.height * (0.3 + 0.7 * f)))
+                        .fill(t == lo ? S.flag : S.ac.opacity(0.3))
+                        .frame(width: 5, height: max(4, geo.size.height * (0.3 + 0.7 * f)))
                 }
             }
             .frame(maxHeight: .infinity, alignment: .bottom)
@@ -134,7 +133,7 @@ struct RouteDetailView: View {
                             Spacer()
                             if a.id == best?.id {
                                 Text(T("routes.best")).font(S.text(11, weight: .semibold)).foregroundStyle(S.ink)
-                                    .padding(.horizontal, 6).padding(.vertical, 2).background(S.flag)
+                                    .padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(S.flag.opacity(0.18)))
                             }
                             Text(RouteMath.durationText(a.moving)).font(S.num(18)).foregroundStyle(S.ink).monospacedDigit()
                         }

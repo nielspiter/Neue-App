@@ -21,15 +21,15 @@ struct MeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("tab.me").uppercased()).font(S.head(30)).foregroundStyle(S.ink)
+                    Text(T("tab.me")).font(S.head(30)).foregroundStyle(S.ink)
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: 8) {
                         Image(systemName: "lock.fill").font(.system(size: 13, weight: .bold))
                         Text(T("me.private")).font(S.text(14, weight: .medium))
                     }
                     .foregroundStyle(S.ink)
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(S.tint)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(Capsule().fill(S.tint))
 
                     goalBib
                     settings
@@ -68,8 +68,8 @@ struct MeView: View {
             Haptics.tick()
         } label: {
             Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(S.ink)
-                .frame(width: 48, height: 48)
-                .overlay(Rectangle().strokeBorder(S.edge, lineWidth: 2))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(S.bg))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -101,7 +101,7 @@ struct MeView: View {
             rowContent(T("me.health"), detail: T("me.health.later"), chevron: false)
         }
         .background(S.card)
-        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+        .hrCardEdge()
     }
 
     private var line: some View { Rectangle().fill(S.hair).frame(height: 1) }
@@ -135,7 +135,7 @@ struct MeView: View {
     }
 
     private var plusBib: some View {
-        Bib(header: core.purchases.hasAccess ? T("me.plus.active") : T("plus.title"), headerColor: S.ink) {
+        Bib(header: core.purchases.hasAccess ? T("me.plus.active") : T("plus.title"), headerColor: S.ac) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("me.plus.body")).font(S.text(15)).foregroundStyle(S.ink)
                 if !core.purchases.hasAccess {
@@ -158,7 +158,7 @@ struct MeView: View {
 
     private func price(_ value: String, _ per: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(value).font(S.num(28)).foregroundStyle(S.ink)
+            Text(value).font(S.num(28, bold: false)).foregroundStyle(S.ink)
             Text(per).font(S.text(13)).foregroundStyle(S.sub)
         }
     }

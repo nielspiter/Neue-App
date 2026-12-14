@@ -21,19 +21,18 @@ struct WeekBandView: View {
                 let cell = w / 7
                 ZStack(alignment: .leading) {
                     // Grundlinie
-                    Rectangle().fill(S.hair).frame(height: 2).position(x: w / 2, y: h / 2)
+                    Rectangle().fill(S.hair).frame(height: 1).position(x: w / 2, y: h / 2)
                     // Tagesbalken, symmetrisch um die Mitte
                     ForEach(0..<7, id: \.self) { i in
                         let t = band.thickness[i]
-                        Rectangle()
-                            .fill(i == today ? S.ac : S.ink)
-                            .frame(width: cell - 3, height: max(t * h, t > 0 ? 6 : 0))
+                        Capsule()
+                            .fill(i == today ? S.ac : S.ac.opacity(0.35))
+                            .frame(width: min(cell - 6, 22), height: max(CGFloat(t) * h, t > 0 ? 6 : 0))
                             .position(x: cell * (CGFloat(i) + 0.5), y: h / 2)
                     }
                     // Zielfahne: wie weit das Wochenziel erreicht ist (Anteil der Breite)
                     let x = max(4, min(w - 4, w * band.goalShare))
-                    Rectangle().fill(S.flag).frame(width: 6, height: h + 8)
-                        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: 1.5))
+                    Capsule().fill(S.flag).frame(width: 3, height: h + 8)
                         .position(x: x, y: h / 2)
                 }
             }
@@ -58,7 +57,7 @@ struct WeekBandView: View {
 struct RouteGlyph: View {
     let points: [GeoPoint]
     var lineWidth: CGFloat = 3
-    var color: Color = S.ink
+    var color: Color = S.ac
     var showsStart = true
 
     var body: some View {
@@ -72,7 +71,6 @@ struct RouteGlyph: View {
                 let r = lineWidth * 1.8
                 let dot = Path(ellipseIn: CGRect(x: s.x - r, y: s.y - r, width: 2 * r, height: 2 * r))
                 ctx.fill(dot, with: .color(S.flag))
-                ctx.stroke(dot, with: .color(S.edge), lineWidth: 1.2)
             }
         }
         .accessibilityHidden(true)
@@ -112,7 +110,7 @@ struct ElevationView: View {
             area.addLine(to: CGPoint(x: 0, y: size.height))
             area.closeSubpath()
             ctx.fill(area, with: .color(S.tint))
-            ctx.stroke(line, with: .color(S.ink), lineWidth: 2)
+            ctx.stroke(line, with: .color(S.ac), lineWidth: 1.5)
         }
         .accessibilityHidden(true)
     }
@@ -127,15 +125,16 @@ struct GapTrack: View {
         GeometryReader { geo in
             let w = geo.size.width
             ZStack(alignment: .leading) {
-                Rectangle().fill(S.hair).frame(height: 6)
-                Rectangle().fill(S.ink).frame(width: max(0, min(1, progress)) * w, height: 6)
-                Rectangle().fill(S.flag)
-                    .frame(width: 10, height: 22)
-                    .overlay(Rectangle().strokeBorder(S.edge, lineWidth: 1.5))
-                    .offset(x: max(0, min(1, bestProgress)) * w - 5)
-                Rectangle().fill(S.ink)
-                    .frame(width: 10, height: 22)
-                    .offset(x: max(0, min(1, progress)) * w - 5)
+                Capsule().fill(S.hair).frame(height: 4)
+                Capsule().fill(S.ac).frame(width: max(0, min(1, progress)) * w, height: 4)
+                Circle().fill(S.flag)
+                    .frame(width: 16, height: 16)
+                    .overlay(Circle().strokeBorder(S.card, lineWidth: 2))
+                    .offset(x: max(0, min(1, bestProgress)) * w - 8)
+                Circle().fill(S.ac)
+                    .frame(width: 16, height: 16)
+                    .overlay(Circle().strokeBorder(S.card, lineWidth: 2))
+                    .offset(x: max(0, min(1, progress)) * w - 8)
             }
             .frame(height: 22)
         }
@@ -156,8 +155,8 @@ struct DeviationBar: View {
             ZStack(alignment: .leading) {
                 Rectangle().fill(S.hair).frame(width: 1.5).offset(x: half)
                 Rectangle()
-                    .fill(seconds > 0 ? S.warn : S.ok)
-                    .frame(width: abs(f) * half, height: 10)
+                    .fill(seconds > 0 ? S.warn.opacity(0.8) : S.ok.opacity(0.8))
+                    .frame(width: abs(f) * half, height: 6)
                     .offset(x: f > 0 ? half : half + f * half)
             }
             .frame(maxHeight: .infinity)

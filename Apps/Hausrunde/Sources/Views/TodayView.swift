@@ -33,8 +33,8 @@ struct TodayView: View {
         let route = likelyRoute(sport)
         return Button { onStart(sport, nil) } label: {
             HStack(spacing: 0) {
-                Text(sport.title.uppercased())
-                    .font(S.head(30)).foregroundStyle(S.ink)
+                Text(sport.title)
+                    .font(S.num(30, bold: false)).foregroundStyle(S.ink)
                     .frame(width: 112, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(route.map { T("today.likely", $0.name) } ?? T("today.noRoute"))
@@ -53,13 +53,12 @@ struct TodayView: View {
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(S.onAc)
                     .frame(width: 40, height: 40)
-                    .background(S.ac)
+                    .background(Circle().fill(S.ac))
                     .padding(.leading, 8)
             }
             .padding(.leading, 18).padding(.trailing, 10).padding(.vertical, 12)
             .background(S.card)
-            .overlay(PinHoles())
-            .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+            .hrCardEdge()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("today.start.a11y", sport.title))
@@ -83,7 +82,7 @@ struct TodayView: View {
                 SectionLabel(text: T("today.week"))
                 Spacer()
                 Text("\(Units.distance(band.total * Units.unitMeters)) / \(Units.distance(band.goalKm * Units.unitMeters)) \(Units.distanceUnit)")
-                    .font(S.num(20)).foregroundStyle(S.ink)
+                    .font(S.num(20, bold: false)).foregroundStyle(S.ink)
                     .monospacedDigit()
             }
             WeekBandView(band: band, today: todayIndex)
@@ -107,7 +106,7 @@ struct TodayView: View {
                     }
                 }
                 .background(S.card)
-                .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+                .hrCardEdge()
             }
         }
     }

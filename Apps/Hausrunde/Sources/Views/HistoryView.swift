@@ -20,7 +20,7 @@ struct HistoryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("history.title").uppercased()).font(S.head(30)).foregroundStyle(S.ink)
+                    Text(T("history.title")).font(S.head(30)).foregroundStyle(S.ink)
                         .accessibilityAddTraits(.isHeader)
                     if let first = activities.last {
                         Text(T("history.summary", activities.count,
@@ -75,7 +75,7 @@ struct HistoryView: View {
             }
             .padding(12)
             .background(S.card)
-            .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+            .hrCardEdge()
 
             ForEach(weekStarts, id: \.self) { start in
                 let items = activities.filter { cal.isDate($0.start, equalTo: start, toGranularity: .weekOfYear) }
@@ -146,7 +146,7 @@ struct HistoryView: View {
                         Text("\(Units.distance(total)) \(Units.distanceUnit)").font(S.num(20)).foregroundStyle(S.ink).monospacedDigit()
                     }
                     GeometryReader { geo in
-                        Rectangle().fill(S.ink).frame(width: geo.size.width * total / max(maxKm, 1), height: 8)
+                        Capsule().fill(S.ac.opacity(0.7)).frame(width: geo.size.width * total / max(maxKm, 1), height: 6)
                     }
                     .frame(height: 8)
                     Text(T("history.periodLine", items.count, RouteMath.durationText(items.reduce(0) { $0 + $1.moving }),
@@ -158,6 +158,6 @@ struct HistoryView: View {
             }
         }
         .background(S.card)
-        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+        .hrCardEdge()
     }
 }

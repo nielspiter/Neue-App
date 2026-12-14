@@ -45,12 +45,12 @@ struct RecordView: View {
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("rec.minimize"))
-            Text(rec.sport.title.uppercased()).font(S.label).tracking(1.4).foregroundStyle(S.sub)
+            Text(rec.sport.title).font(S.label).foregroundStyle(S.sub)
             Spacer()
             HStack(spacing: 3) {
                 Text("GPS").font(S.text(12, weight: .semibold)).foregroundStyle(S.sub)
                 ForEach(0..<3, id: \.self) { i in
-                    Rectangle().fill(i < rec.gpsQuality ? S.ink : S.hair).frame(width: 6, height: 6 + CGFloat(i) * 3)
+                    Capsule().fill(i < rec.gpsQuality ? S.ok : S.hair).frame(width: 5, height: 6 + CGFloat(i) * 3)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -60,23 +60,23 @@ struct RecordView: View {
 
     private func routeHeader(_ target: RouteTarget) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text((rec.recognizedLive ? T("rec.recognized", target.name) : target.name).uppercased())
-                .font(S.text(13, weight: .semibold)).tracking(1.2)
-                .foregroundStyle(S.onAc)
+            Text((rec.recognizedLive ? T("rec.recognized", target.name) : target.name))
+                .font(S.text(13, weight: .semibold))
+                .foregroundStyle(S.ac)
                 .lineLimit(1)
             Spacer()
             Text("\(Units.distanceLive(rec.distance)) / \(Units.distance(target.length)) \(Units.distanceUnit)")
-                .font(S.num(16, bold: false)).foregroundStyle(S.onAc).monospacedDigit()
+                .font(S.num(16, bold: false)).foregroundStyle(S.ac).monospacedDigit()
         }
-        .padding(.horizontal, 12).padding(.vertical, 8)
-        .background(S.ac)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(Capsule().fill(S.tint))
     }
 
     /// Größte Zahl: Abstand zur Bestzeit (mit Plus) oder die Zeit.
     @ViewBuilder private var hero: some View {
         if let target = rec.target, core.purchases.hasAccess || DemoData.requested, let gap = rec.gap {
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("rec.vsYou").uppercased()).font(S.label).tracking(1.4).foregroundStyle(S.sub)
+                Text(T("rec.vsYou")).font(S.label).foregroundStyle(S.sub)
                 Text(Units.gap(gap))
                     .font(S.num(112)).foregroundStyle(gap > 0 ? S.ink : S.ok)
                     .minimumScaleFactor(0.5).lineLimit(1).monospacedDigit()
@@ -96,7 +96,7 @@ struct RecordView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("rec.time").uppercased()).font(S.label).tracking(1.4).foregroundStyle(S.sub)
+                Text(T("rec.time")).font(S.label).foregroundStyle(S.sub)
                 Text(RouteMath.durationText(rec.moving))
                     .font(S.num(112)).foregroundStyle(S.ink)
                     .minimumScaleFactor(0.5).lineLimit(1).monospacedDigit()
@@ -114,7 +114,7 @@ struct RecordView: View {
 
     private func legend(color: Color, text: String) -> some View {
         HStack(spacing: 5) {
-            Rectangle().fill(color).frame(width: 10, height: 10).overlay(Rectangle().strokeBorder(S.edge, lineWidth: 1))
+            Circle().fill(color).frame(width: 9, height: 9)
             Text(text).font(S.text(12)).foregroundStyle(S.sub)
         }
     }
@@ -136,7 +136,7 @@ struct RecordView: View {
         }
         .padding(.vertical, 10)
         .background(S.card)
-        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+        .hrCardEdge()
     }
 
     private var divider: some View { Rectangle().fill(S.hair).frame(width: 1.5, height: 44) }
@@ -171,22 +171,22 @@ struct RecordView: View {
                 Label(rec.phase == .running ? T("rec.pause") : T("rec.resume"),
                       systemImage: rec.phase == .running ? "pause.fill" : "play.fill")
             }
-            .buttonStyle(StartButtonStyle(color: rec.phase == .running ? S.ink : S.ac))
+            .buttonStyle(StartButtonStyle(color: S.ac))
 
             VStack(spacing: 3) {
-                Text(T("rec.end")).font(S.head(20)).textCase(.uppercase).foregroundStyle(S.ink)
+                Text(T("rec.end")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
                 Text(T("rec.hold")).font(S.text(11)).foregroundStyle(S.sub)
             }
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(alignment: .leading) {
                 GeometryReader { geo in
-                    Rectangle().fill(S.warn.opacity(0.25))
+                    Rectangle().fill(S.warn.opacity(0.15))
                         .frame(width: holding ? geo.size.width : 0)
                         .animation(holding ? .linear(duration: 1.5) : .easeOut(duration: 0.2), value: holding)
                 }
             }
             .background(S.card)
-            .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+            .hrCardEdge()
             .contentShape(Rectangle())
             .onLongPressGesture(minimumDuration: 1.5, perform: end, onPressingChanged: { holding = $0 })
             .accessibilityElement(children: .combine)

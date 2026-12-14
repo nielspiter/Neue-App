@@ -149,7 +149,7 @@ struct SummaryView: View {
             }
         }
         .background(S.card)
-        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+        .hrCardEdge()
     }
 
     /// Abschnitte ohne Vergleich (gratis, oder ohne Runde).
@@ -234,7 +234,7 @@ struct FlowRow: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Text(item).font(S.num(16, bold: false)).foregroundStyle(S.ink).monospacedDigit()
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .overlay(Rectangle().strokeBorder(S.hair, lineWidth: 1.5))
+                    .background(Capsule().fill(S.card)).overlay(Capsule().strokeBorder(S.edge, lineWidth: 1))
             }
         }
     }

@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Das „Rezept“ dieser App: alles, was sie vom Kern unterscheidet.
 /// Hausrunde ist ein privates Lauf- und Rad-Tagebuch: GPS-Aufzeichnung auf dem Gerät, keine Foto-Auswertung, keine KI.
-/// Aussehen: Grundstil „Startnummer“ (Platz 1, `entwuerfe/abstimmung.md`), Werte zentral in `Views/Style.swift`.
+/// Aussehen: Grundstil „Leicht“ (SOLL 22:55, ersetzt „Startnummer“), Werte zentral in `Views/Style.swift`.
 enum AppRecipe {
     static let appID = "hausrunde"
 
@@ -16,11 +16,11 @@ enum AppRecipe {
             fontDesign: .default,
             cornerRadius: S.radius,
             scanSymbol: "play.fill",
-            surface: .outlined,
+            surface: .elevated,
             buttonShape: .block,
             buttonFill: .solid,
             backdrop: .plain,
-            headingWeight: .heavy,
+            headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .dock,
                 onboardingProgress: .counter,
