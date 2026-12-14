@@ -63,6 +63,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
 | Angabe | Wann | An wen | Wofür |
 | --- | --- | --- | --- |
 | Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+| Münzen (Stand 14.12.2026, Bau nach Platz 1): dieselben Angaben wie oben (Fotos Vorder-/Rückseite, Sprache/Land, optionaler Text, Korrekturen, Ziel `goal`), nur mit App-Kennung `coins` (eigenes Rezept `proxy/src/recipes/coins.ts`) | bei „Auswerten“ im Bereich Münze | Vermittler → KI-Dienst | Auswertung der Münze. Keine neuen Felder; geprüft in `Tests/LeitbildTests.swift` (noch nicht am gebauten Stand) |
 | Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
 | Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
 | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |

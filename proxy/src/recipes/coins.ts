@@ -69,7 +69,6 @@ Write all free text in ${languageName(language)}. Keep coin names and inscriptio
     ];
     if (ctx.description) lines.push(`The collector adds: "${ctx.description}".`);
     if (ctx.goal) lines.push(`The collector's goal: ${ctx.goal}.`);
-    if (ctx.focus === "condition") lines.push("The collector mainly wants the condition judged: look especially carefully at every visible flaw and explain the grade in plain words.");
     return lines.join("\n");
   },
 };

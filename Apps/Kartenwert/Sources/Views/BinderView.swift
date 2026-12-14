@@ -8,7 +8,10 @@ struct BinderView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Query(sort: \CollectedCard.createdAt, order: .reverse) private var cards: [CollectedCard]
+    @Query(sort: \CollectedCoin.createdAt, order: .reverse) private var coins: [CollectedCoin]
     let onScan: () -> Void
+    /// Sammlung A1 (Entwurf): „folders“ = Ordner-Karten (Liste), „pages“ = Ordnerseiten zu neun (Raster).
+    @AppStorage("kartenwert.binderLayout") private var layoutRaw = "folders"
 
     enum Sort: String, CaseIterable, Identifiable {
         case newest, value, name
@@ -52,9 +55,18 @@ struct BinderView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     valueHero
                     nextStep
-                    if cards.isEmpty {
+                    if cards.isEmpty && coins.isEmpty {
                         emptyBinder
+                    } else if layoutRaw == "folders" && gameFilter == nil && search.isEmpty {
+                        layoutPicker
+                        FolderGrid(cards: cards, coins: coins) { game in
+                            withAnimation(.spring(response: 0.3)) {
+                                gameFilter = game
+                                layoutRaw = "pages"
+                            }
+                        }
                     } else {
+                        layoutPicker
                         filters
                         if shown.isEmpty {
                             Text(T("binder.noMatch")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -307,6 +319,18 @@ struct BinderView: View {
         }
     }
 
+    /// Umschalter Liste (Ordner-Karten) · Raster (Ordnerseiten zu neun).
+    private var layoutPicker: some View {
+        Picker(T("binder.layout"), selection: $layoutRaw) {
+            Label(T("binder.layout.folders"), systemImage: "list.bullet.rectangle").tag("folders")
+            Label(T("binder.layout.pages"), systemImage: "square.grid.3x3").tag("pages")
+        }
+        .pickerStyle(.segmented)
+        .onChange(of: layoutRaw) { _, new in
+            if new == "folders" { gameFilter = nil }
+        }
+    }
+
     private func filterChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button {
             Haptics.tick()
@@ -407,5 +431,125 @@ struct BinderSlot: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(card.name), \(Valuation.priceText(Valuation.basis(of: card), currency: Valuation.currency(of: card)))")
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Ordner-Karten (Entwurf Sammlung A1): je Kartenart ein Ordner mit Anzahl, Wert und Füllstand der letzten Seite;
+/// Münzen als eigener Ordner. Antippen öffnet die Ordnerseiten bzw. die Münzliste.
+struct FolderGrid: View {
+    @Environment(\.theme) private var theme
+    let cards: [CollectedCard]
+    let coins: [CollectedCoin]
+    let onOpen: (CardGame) -> Void
+
+    private var games: [CardGame] { CardGame.allCases.filter { game in cards.contains { $0.gameKind == game } } }
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            ForEach(games) { game in
+                let inFolder = cards.filter { $0.gameKind == game }
+                let summary = Valuation.summary(of: inFolder)
+                Button { onOpen(game) } label: {
+                    FolderTile(title: game.title, systemImage: game.systemImage, count: summary.cardCount,
+                               value: Valuation.coarseRangeText(summary.low, summary.high),
+                               fill: Self.fill(inFolder.count), fillText: Self.fillText(inFolder.count))
+                }
+                .buttonStyle(.plain)
+            }
+            if !coins.isEmpty {
+                let range = CoinValuation.range(of: coins)
+                NavigationLink {
+                    CoinListView()
+                } label: {
+                    FolderTile(title: T("kind.coins"), systemImage: ItemKind.coin.systemImage, count: CoinValuation.count(of: coins),
+                               value: Valuation.coarseRangeText(range.low, range.high), fill: nil, fillText: nil)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// Füllstand der letzten Ordnerseite (neun Fächer), 0…1.
+    static func fill(_ unique: Int) -> Double {
+        guard unique > 0 else { return 0 }
+        let rest = unique % 9
+        return rest == 0 ? 1 : Double(rest) / 9
+    }
+
+    static func fillText(_ unique: Int) -> String {
+        let pages = max(1, Int((Double(unique) / 9).rounded(.up)))
+        let rest = unique % 9 == 0 ? 9 : unique % 9
+        return T("folder.fill", pages, rest)
+    }
+}
+
+struct FolderTile: View {
+    @Environment(\.theme) private var theme
+    let title: String
+    let systemImage: String
+    let count: Int
+    let value: String
+    let fill: Double?
+    let fillText: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: systemImage).font(.title3.weight(.bold)).foregroundStyle(theme.accent)
+                Spacer()
+                Text(T("folder.count", count)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            }
+            Text(title).font(theme.heading(.headline)).lineLimit(1)
+            Text(value).font(theme.font(.subheadline, weight: .bold)).monospacedDigit().foregroundStyle(theme.accent)
+            if let fill, let fillText {
+                ProgressView(value: fill).tint(AppRecipe.gold)
+                Text(fillText).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Münzen in der Sammlung: Liste mit Bild, Angaben und Spanne; offene Münzen ohne Preis (Messlatte Nr. 37).
+struct CoinListView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Query(sort: \CollectedCoin.createdAt, order: .reverse) private var coins: [CollectedCoin]
+
+    var body: some View {
+        List {
+            ForEach(coins) { coin in
+                HStack(spacing: 12) {
+                    Group {
+                        if let data = coin.photo, let image = UIImage(data: data) {
+                            Image(uiImage: image).resizable().scaledToFill()
+                        } else {
+                            Image(systemName: ItemKind.coin.systemImage).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(width: 48, height: 48)
+                    .clipShape(Circle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(coin.name).font(theme.font(.subheadline, weight: .semibold))
+                        Text(coin.analysis?.coin.issueLine ?? coin.country).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if coin.identityConfirmed, let price = coin.analysis?.price.normalized {
+                        Text(Valuation.coarseRangeText(price.low * Double(max(coin.quantity, 1)), price.high * Double(max(coin.quantity, 1)), currency: price.currency))
+                            .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                    } else {
+                        Text(T("basis.open")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .onDelete { offsets in
+                for index in offsets { context.delete(coins[index]) }
+                try? context.save()
+            }
+        }
+        .navigationTitle(T("kind.coins"))
     }
 }

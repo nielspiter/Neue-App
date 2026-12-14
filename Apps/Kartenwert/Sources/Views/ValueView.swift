@@ -163,7 +163,8 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            // Profil A3 (Entwurf): Abo-Karte oben (Plan, nächste Abbuchung, Kündigen), dann die Einstellungen der App.
+            CoreSettingsView(layout: CoreSettingsLayout(order: [.subscription, .app, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
                 Section {
                     Stepper(value: $gradingCost, in: 10...200, step: 5) {
                         HStack {
@@ -192,6 +193,7 @@ struct ProfileScreen: View {
 
     private func deleteAll() {
         try? context.delete(model: CollectedCard.self)
+        try? context.delete(model: CollectedCoin.self)
         try? context.save()
         badges.reset()
         gradingCost = Valuation.gradingCost

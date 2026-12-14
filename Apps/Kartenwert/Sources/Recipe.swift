@@ -66,10 +66,8 @@ enum AppRecipe {
         symbol: "sparkles.rectangle.stack.fill"
     )
 
-    /// Bevorzugte Sprache der Karten aus dem Profil („" = egal“), geht als Hinweis an die Auswertung.
-    static let cardLanguageKey = "kartenwert.cardLanguage"
-
-    /// Kamera für Karten. `focusCondition`: Weg „Zustand schätzen“ (Nahaufnahme zuerst angeboten, Hinweis an die Auswertung).
+    /// Kamera für Karten. `focusCondition`: Weg „Zustand schätzen“ (Nahaufnahme der Ecken zuerst angeboten). Es geht dabei
+    /// keine zusätzliche Angabe ins Netz (Datenblatt unverändert, neue Felder nur mit Ja des Inhabers).
     static func scanConfig(answers: OnboardingAnswers, focusCondition: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
             title: focusCondition ? T("scan.title.condition") : T("scan.title"),
@@ -85,9 +83,6 @@ enum AppRecipe {
             ],
             context: {
                 var context: [String: String] = [:]
-                if focusCondition { context["focus"] = "condition" }
-                let language = UserDefaults.standard.string(forKey: cardLanguageKey) ?? ""
-                if !language.isEmpty { context["card_language"] = language }
                 let collects = answers.list("collects").filter { $0 != "mixed" }
                 if !collects.isEmpty { context["collects"] = collects.joined(separator: ", ") }
                 switch answers["goal"] {
@@ -115,7 +110,6 @@ enum AppRecipe {
             recipeID: "coins",
             context: {
                 var context: [String: String] = [:]
-                if focusCondition { context["focus"] = "condition" }
                 if answers["goal"] == "sell" { context["goal"] = "selling some coins" }
                 return context
             }
