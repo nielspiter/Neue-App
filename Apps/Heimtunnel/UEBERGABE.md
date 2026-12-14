@@ -1,4 +1,4 @@
-# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:55 Wien (Übergabe Teil 3 → „1 App-Programmierung › VPN (Teil 4)“, Stand 15.12. ca. 00:20)
+# Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 00:50 Wien (Teil 4 arbeitet, session_017o49zB2KUwiErttTzaPxq7)
 
 Chat: „1 App-Programmierung › VPN (Teil 3)“ session_017o49zAdvr1tLyhSRizxfLW (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ = trig_01JzVU46vN2FLxdvedoFDfjp (weckt Teil 4, session_017o49zB2KUwiErttTzaPxq7) – keinen neuen anlegen. Alte Wecker trig_01RSjxZtpZnDfdurFJDeoZgt (Teil 1) und trig_01866guz9NthajWw4hSee66L (Teil 2) sind pausiert (Löschen vom Auto-Modus blockiert).
 Koordination (cznay1): koordination/entscheidungen/vpn.md, HUERDEN.md (5 vpn-Zeilen), projektseite/projekte/vpn.json, fragen/vpn-entwuerfe.json, STILREGISTER (5 Heimtunnel-Zeilen).
@@ -56,6 +56,20 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
   (generisch, Etikett `stand:` vs Methode `stand(s)`), Bausteine.swift ~183 lineWidth Int/CGFloat, EinrichtenAnsicht Text in ToolbarItem, StreckeAnsicht enum Halt.
   Nicht umgesetzt: Antwortzeit-Zahl (keine Messung), QR-Sucher (WireGuard Schritt 2), grüne Text-Wörter nur ~3:1 Kontrast → dunkleres Text-Grün in HTStyle ergänzen.
   26 neue Text-Schlüssel (texte_d.py); unbenutzt: pay.headline, pay.once.word, pay.once.detail, homes.count, homes.standard, homes.thisphone.
+
+## Teil 4 (ab 15.12. ca. 00:10 Wien, session_017o49zB2KUwiErttTzaPxq7) – erledigt
+- NEU bindend: koordination/DESIGN_STANDARD.md (auftraege.md 23:25) – Grün als Markenfarbe verboten → **Grundstil Stillgrau** eingebaut (HTStyle.aktiv = .stillgrau:
+  Weiß, Flächen #F6F7F9, Grafit #17181B, Limette #A6D93A nur Punkt, SF Pro über Schriftnamen „System-…“, Azeret Mono klein). Klarlicht bleibt umschaltbar.
+  Test `testMarkenfarbeErlaubt`, Schrift-Test erlaubt „System-…“. Strecke „Tunnel an“ jetzt Grafit, Schiebeschalter an = Grafit.
+- **Tagebuch F2** (Variante 2 + „Nach Orten“ aus 4; Logik `ausreisser`, `nachOrten`, `OrtZusammenfassung` + Test) und **Profil F2** (Kopf „Ich“ + Plus-Stand, Untertitel,
+  Pillen, Datenschutz-Satz) eingebaut; Texte texte/texte_e.py (gen_strings liest a–e).
+- **App-Symbol** = marke/logo/homevia-2-stillgrau.svg (Grafit, Limetten-Leuchte) → AppIcon/icon.png.
+- **WireGuard Schritt 2, Oberfläche**: Ansichten/WireGuardImport.swift (QR-Sucher VisionKit + Datei-Import + Prüfung), ausgeblendet (`WireGuardFreigabe.sichtbar = false`),
+  NSCameraUsageDescription + InfoPlist.strings 8 Sprachen, wg.*-Texte. Offen: Packet-Tunnel-Erweiterung + Go-Bau, Schlüssel in den Schlüsselbund, Einbau in Einrichten.
+- cznay1: Stilregister (Homevia Stillgrau, Akzent Schwarz/Monochrom reserviert; Klarlicht „ersetzt“), entscheidungen/vpn.md, meldungen, vpn.json; Astra-Aufträge
+  design-vpn-entwurf-auftrag.md / design-vpn-v2-auftrag.md um den Standard ergänzt. Astra-Ergebnisse Design/Store/Übersetzung lagen 00:50 noch NICHT vor.
+- Prüfläufe: c838e1b2 und 73534911 wurden ersetzt (nie gestartet, Warteschlange ~26 Läufe). **Aktueller Lauf 49406660681 (Commit a641d287) = alles zusammen
+  (c838 + Stillgrau + Tagebuch/Profil + WireGuard-Oberfläche)** – Ergebnis prüfen, Fehler beheben, ein Lauf je Korrektur.
 
 ## Läuft / Nächste Schritte (Teil 4)
 0. Abstimmung Fassung 2 (Runde 2 mit Astra; Tagebuch/Profil/Stil offen, danach Tagebuch + Profil in SwiftUI; ggf. Stil auf Stillgrau): Zweitprüfer + Astra (frage-design-vpn-v2-1, frage-prio-design-vpn-entwurf-2 → Astra-HTML nach entwuerfe/astra/ rendern) → bis 3 Runden →
