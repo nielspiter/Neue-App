@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Haltungscheck usa la fotocamera per foto e video del tuo esercizio. I video vengono analizzati solo sul tuo iPhone; una foto viene inviata per l'analisi e non viene conservata da noi.";
+"NSMicrophoneUsageDescription" = "Quando registri un video, iOS registra anche l'audio. Haltungscheck non analizza l'audio e il video non lascia mai il tuo iPhone.";
