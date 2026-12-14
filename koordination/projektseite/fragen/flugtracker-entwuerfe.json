@@ -1,0 +1,254 @@
+{
+ "id": "flugtracker-entwuerfe",
+ "projekt": "flugtracker",
+ "art": "entscheidung",
+ "frage": "Flug-Tracker: Welcher Grundstil und welche Variante je Bildschirm?",
+ "warum": "Erledigt – vorab freigegeben (Inhaber 14.12. 18:15): Platz 1 (Grundstil Bordkarte, je Bildschirm die Empfehlung) wird gebaut; Claude und blinder Prüfer einig, Astra-Runde läuft. Alle Entwürfe bleiben austauschbar.",
+ "stile": [
+  {
+   "name": "Bordkarte",
+   "marke": "empfehlung",
+   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-start.png",
+   "zweig": "claude/flugtracker-leitbild",
+   "text": "Altweiß, Marineblau, Signalrot für Verspätung und Geld; Perforation und Klappziffern."
+  },
+  {
+   "name": "Klappanzeige",
+   "marke": "",
+   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/klappanzeige-start.png",
+   "zweig": "claude/flugtracker-leitbild",
+   "text": "Abflugtafel: Bernstein auf Fast-Schwarz."
+  },
+  {
+   "name": "Flugschreiber",
+   "marke": "",
+   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/flugschreiber-start.png",
+   "zweig": "claude/flugtracker-leitbild",
+   "text": "Internationales Orange, Schablonenschrift."
+  },
+  {
+   "name": "Höhenkarte",
+   "marke": "",
+   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenkarte-start.png",
+   "zweig": "claude/flugtracker-leitbild",
+   "text": "Luftfahrtkarte: Magenta-Kurslinien auf blassem Grün."
+  },
+  {
+   "name": "Nachtflug",
+   "marke": "",
+   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/nachtflug-start.png",
+   "zweig": "claude/flugtracker-leitbild",
+   "text": "Cockpit bei Nacht: Mint auf Nachtblau."
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Start „Ihre Flüge“",
+   "varianten": [
+    {
+     "name": "So macht es Flighty",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-start-0.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Klappziffer + Bordkarte",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-start-1.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Abflugtafel zuerst",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-start-2.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    },
+    {
+     "name": "Reise als Fahrplan",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-start-3.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Flug hinzufügen",
+   "varianten": [
+    {
+     "name": "So macht es Flighty",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-add-0.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Nummer, Tag, fertig",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-add-1.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Strecke statt Nummer",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-add-2.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    },
+    {
+     "name": "Bordkarte scannen",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-add-3.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Flug-Detail",
+   "varianten": [
+    {
+     "name": "So macht es Flighty",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-detail-0.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Bordkarte mit Klappziffern",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-detail-1.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Große Kürzel, Tabelle",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-detail-2.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    },
+    {
+     "name": "Kurskarte",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-detail-3.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Fluggastrechte",
+   "varianten": [
+    {
+     "name": "So macht es Flighty",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-rechte-0.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Betrag mit Stempel",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-rechte-1.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Drei Fragen",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-rechte-2.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    },
+    {
+     "name": "Offene Ansprüche",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-rechte-3.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Logbuch",
+   "varianten": [
+    {
+     "name": "So macht es Flighty",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-logbuch-0.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Klappziffer-Zähler + Liste",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-logbuch-1.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Satz + Monats-Säulen",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-logbuch-2.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    },
+    {
+     "name": "Strecken-Stern",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-logbuch-3.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Bezahlseite",
+   "varianten": [
+    {
+     "name": "So macht es Flighty",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-plus-0.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Tabelle + Preis-Bordkarte",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-plus-1.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tabelle Gratis/Plus",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-plus-2.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    },
+    {
+     "name": "Rechnung + Test-Zeitleiste",
+     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/bordkarte-plus-3.png",
+     "zweig": "claude/flugtracker-leitbild",
+     "text": "",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlungen überall übernehmen",
+  "Ich wähle anders (im Kommentar)",
+  "Später"
+ ],
+ "empfehlung": "0",
+ "prio": "3",
+ "status": "erledigt",
+ "quelle": "Apps/Startbahn/entwuerfe/auswahl.html",
+ "erstellt": "2026-12-14T19:35:00Z"
+}

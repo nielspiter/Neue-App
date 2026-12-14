@@ -476,3 +476,9 @@ Diagrammarten (Ring, Balken, Verlauf), Bezahlseite (wann, Preise, Probezeit, Woc
 9. „2025 YNAB Getting Started Guide – Start To Finish“ – https://www.youtube.com/watch?v=hHTT-0EzsTc
 10. „The 5-Minute Guide to Setting Up YNAB on Your Phone! (2024)“ – https://www.youtube.com/watch?v=4lVv3qs9jQs
 Ablage: `docs/leitbild/videos/Monatsrest/`.
+
+## 2026-12-14 20:30 Wien · Startbahn (Flug-Tracker, Leitbild Flighty)
+Chat „1 App-Programmierung › Flug-Tracker“ (Konto 2, Zweig `claude/flugtracker-leitbild`). Bitte 3 aktuelle Videos selbst suchen: (1) Flighty-iPhone-Rundgang 2025/2026
+(Meine Flüge, Suche, Flug hinzufügen bis Speichern, Tipps zählen), (2) Flug-Detail mit „Where's my plane“, Verspätungs-Vorhersage, Live-Aktivität,
+(3) „Flighty Pro worth it“ (Bezahlseite, Gratis vs. Pro, Passport). Je Video: Menüleiste, Startseite, Tipps je Kernaufgabe, Stolpersteine. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Startbahn/`.

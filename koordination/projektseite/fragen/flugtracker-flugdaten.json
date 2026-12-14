@@ -1,0 +1,17 @@
+{
+ "id": "flugtracker-flugdaten",
+ "projekt": "flugtracker",
+ "art": "entscheidung",
+ "frage": "Flug-Tracker: Dürfen wir für echte Flugdaten einen kostenpflichtigen Anbieter nehmen?",
+ "warum": "Live-Zeiten, Gate und Zubringer gibt es nur von Datenanbietern; die kosten meist pro Abfrage oder Monat (Größenordnung ab ca. 10–100 € im Monat beim Start, ungeprüft). Bis zu Ihrer Antwort baue ich mit Beispieldaten und Eingabe per Hand weiter; der Anbieter ist später einfach austauschbar.",
+ "optionen": [
+  "Ja, günstigsten passenden Anbieter vorschlagen (mit Preisen)",
+  "Erst ohne Live-Daten veröffentlichen",
+  "Später"
+ ],
+ "empfehlung": "0",
+ "prio": "2",
+ "status": "offen",
+ "quelle": "koordination/HUERDEN.md",
+ "erstellt": "2026-12-14T19:35:00Z"
+}
