@@ -1,6 +1,6 @@
-# Übergabe Autolupe (Projekt fahrzeugcheck) – Konto 2 → „1 App-Programmierung › Fahrzeug-Check (Teil 3)“
+# Übergabe Rondaro (Ordner Autolupe, Projekt fahrzeugcheck) – Konto 2, „1 App-Programmierung › Fahrzeug-Check (Teil 3)“
 
-Stand 14.12.2026 ~23:45 Wien (Ende Teil 2). Zuerst koordination/WUENSCHE_INHABER.md (cznay1) lesen. Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
+Stand 15.12.2026 ~00:45 Wien (Teil 3 läuft). Zuerst koordination/WUENSCHE_INHABER.md (cznay1) lesen. Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
 Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`, dann
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
@@ -15,24 +15,24 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
 - Teil 2: Kamera-Scan der FIN (`Sources/Model/VinScan.swift` reine Logik + `Sources/Views/VinScannerView.swift` VisionKit DataScanner, Knopf in VinView,
   3 Tests), Beispiel-Bestand 8 Sprachen (`demo.N.t/r/q`), `ZAHLEN.md` (feste Zahlen mit Quelle/Stand). Noch NICHT im Lauf-Zweig (Lauf 2 läuft auf älterem Stand).
 
+## Teil 3 erledigt (15.12. ~00:45)
+- Stil v2.2 + v2.3 in App UND Entwürfen: `Lupe.warn/warnSoft` (Korall nur für Mängel), FIN ohne Kästen, feine Linien, flache Leiste ohne
+  schwebenden Knopf (Start = Hauptaktion Garage, laufender Rundgang als schmale Zeile), Garage leicht (Auto + große Zahl + Knopf, Rest „Einzelheiten“),
+  heller Sucher, Vergleich 3 Kennzahlen, Label 13 pt, Checkliste grau statt durchgestrichen. Neue Texte `garage.newCar`, `garage.details` (8 Sprachen).
+  Blinde Prüfung v2.2: 7/10 → Hinweise in v2.3 umgesetzt (bewertung-v2.md). **Ungeprüft kompiliert.**
+- Name **Rondaro** (marke/einigung-name.md): Anzeigename, Kamera-Text, alle Texte, PDF-Name. Ordner/Target/Bundle bleiben „Autolupe“.
+- cznay1: Frage fragen/fahrzeugcheck-entwuerfe-v2.json neu (v2.3-Bilder), Astra frage-symbol-rondaro-1 eingereiht, entwurf-1 überholt,
+  projekte/fahrzeugcheck.json, entscheidungen, WUENSCHE, an-steuerung.
+
 ## Sofort als Nächstes
-0. Auftrag 23:05 „Varianten überarbeiten“ (SOLL 22:55 leicht/modern, 23:00 kein Beige) läuft: alte Entwürfe in `entwuerfe/alt/`, neu 3 Stile in `entwuerfe/gen.py`
-   (Signal, Glasklar, Frischluft; `--ink/--onink/--draw/--lt` neu), Bilder `entwuerfe/bilder/`, Bewertung `entwuerfe/bewertung-v2.md`. App-Stil zentral in
-   `Sources/Style/Pruefbericht.swift`: neue Fälle `.signal/.glasklar/.frischluft`, Standard **.frischluft**, `light`-Modus (Systemschrift, keine Versalien, Zahlen mit
-   gleich breiten Ziffern), `Lupe.draw/ink/onInk`. **Ungeprüft kompiliert** (Lauf 3 enthält das noch nicht).
-   Nächster Schritt v2.2: die 6 Pflicht-Verbesserungen aus bewertung-v2.md in gen.py UND in den Swift-Bildschirmen (FinStrip ohne Kastengitter, Segmente fein,
-   Warnfarbe ≠ Mint: eigenes `warnHex` #FF5A4E für Befunde statt `Lupe.ac`, flache Menüleiste ohne schwebenden Knopf in RootView, Garage entschlacken),
-   neu rendern (`python3 gen.py && node render.js`), erneut blind prüfen (Unter-Agent), dann Frage `koordination/projektseite/fragen/fahrzeugcheck-entwuerfe-v2.json`
-   (cznay1) neu aus entwuerfe.json erzeugen. Astra-Auftrag `frage-design-autolupe-v2-1` steht in anfrage.txt; Ergebnis einarbeiten, gemeinsame Abstimmung ≤ 3 Runden.
-1. Prüflauf 3 = 49392083950 (Lauf-Zweig 5cdc8ecb, Kamera-Scan der FIN; Lauf 2 abgebrochen) auswerten: `gh api repos/nielspiter/Neue-App/actions/runs/<id>/jobs`,
-   Log „App bauen (Autolupe)“, `grep error:`. VinScannerView (VisionKit) ohne Mac geschrieben. Heute 3 Läufe verbraucht → nächster Lauf ab 15.12. (dann mit Stil v2.2).
-   Grün → TestFlight-Workflow (`testflight.yml`, Ordner Autolupe; App-Store-Connect-Eintrag fehlt evtl. → Hürde).
-2. Astra Name/Entwürfe v1 (`frage-name-autolupe-1`, `frage-design-autolupe-entwurf-1`): Ergebnisse `docs/qualitaet/gegenlesen/frage-*-autolupe-*.md` abholen
-   (Name gegen `marke/namen-claude.md`, Platz 1 Revisio); Einigung → Name, Markenidee, Logo, dann Ordner/Anzeigename. Läufe nie parallel dispatchen.
-3. Videos: 44 da, Auftrag 22:15 in docs/leitbild/videos/auftraege.md (Nr. 2 CARFAX, Nr. 3 „Gebrauchtwagen selbst besichtigen“). Neue video-47… einarbeiten.
-4. Offen im Code: ZAHLEN.md (WMI-Liste, VW-Werke, USA-Laufleistung offen; Diesel ≈ 17.000 km/Jahr → Spanne je Kraftstoff, Feld Kraftstoff fehlt);
-   Ampel-Statuskarten/Bericht-Reiter aus Videos prüfen; Datenschutzseite: Verantwortlicher/Kontakt fehlen (Hürde Inhaber).
-5. Freie Modelle (qa/frei_llm.py, Auftrag 23:15) für Übersetzungs-Gegenlesen nutzen.
+1. Prüflauf 3 = 49392083950 (stand „queued“) auswerten: `gh api repos/nielspiter/Neue-App/actions/runs/49392083950/jobs`, Log „App bauen (Autolupe)“,
+   `grep error:`. Ab 15.12. (neuer Tag, 3 Läufe): Lauf-Zweig mergen (`git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`)
+   und dispatchen – enthält dann Stil v2.3 + Name. Grün → testflight.yml (Ordner Autolupe; App-Store-Connect-Eintrag „Rondaro“ fehlt evtl. → Hürde).
+2. Astra-Ergebnisse abholen: `frage-design-autolupe-v2-1` (3 Astra-Grundstile → gemeinsame Abstimmung ≤ 3 Runden, ggf. Platz 1 tauschen) und
+   `frage-symbol-rondaro-1` (Logo: Claude-Idee Draufsicht-Kontur + 12-Punkte-Kreis; Einigung → Assets.xcassets AppIcon, icon_motif.py).
+3. Videos: 44 da; neue video-47… einarbeiten (Bildschirm-Katalog), Ampel-Statuskarten/Bericht-Reiter prüfen.
+4. Offen im Code: ZAHLEN.md (WMI-Liste, VW-Werke, USA-Laufleistung; Feld Kraftstoff fehlt → Spanne je Kraftstoff); Datenschutz: Verantwortlicher fehlt (Hürde).
+5. Freie Modelle (qa/frei_llm.py) für Übersetzungs-Gegenlesen (Aufgabe 21).
 
 ## Meilensteine (Schätzung)
 Testversion 1 TestFlight 18.12. (Stil v2.2) · Name+Logo mit Astra, Testversion 2 21.12. · Store-Texte 30.12. · Einreichen (nach Ja, Hürden erledigt) 8.1.2027 · Veröffentlichung 15.1.2027
