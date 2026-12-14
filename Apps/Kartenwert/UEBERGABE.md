@@ -1,4 +1,13 @@
-# Kartenwert – Übergabe (Stand 14.12.2026 ca. 14:15 Wien, Konto 1: Sprachauswahl + 8 Sprachen, Prüflauf läuft)
+# Kartenwert – Übergabe (Stand 14.12.2026 16:20 Wien: **Konto 2 übernimmt** bis Mi 16.12. 9:00 Wien)
+
+**Konto 2 (ab 14.12. 16:20 Wien, Startauftrag `koordination/start-konto2/kartenwert.md` auf cznay1):** Übernahme gemeldet. Nächste Arbeit in
+dieser Reihenfolge (aus `koordination/auftraege.md` 15:40–18:25 und Startauftrag Nr. 3): (a) SOLL.md-Nachträge 16:30–18:15 umsetzen –
+eigener Grundstil (eigenes Schriftpaar, Formensprache, kein KI-Look), Mindestabstand zum Marktführer (≥ 4/6 sichtbare, ≥ 3/6 Aufbau-Punkte)
+in `SOLL.md`/`entwuerfe/abstimmung.md` prüfen und belegen, Design-Abstimmung mit Astra (Ergebnis Platz 1 gilt als freigegeben, Vorab-Zusage
+18:15), Kostenrahmen 40 $ gesamt; Stil-Werte zentral in `Recipe.swift` (`theme`). (b) Mit dem abgestimmten Platz 1 fertig bauen. (c) Übrige
+Aufgaben bis zur Testversion (TestFlight-Lauf 49312954999 prüfen). Bau/Test über GitHub Actions erlaubt (Nachtrag 18:25), nie vom Mac abhängig.
+Jede Runde: `koordination/auftraege.md`, dann UEBERGABE.md, VERLAUF.md, `koordination/projektseite/projekte/kartenwert.json` (cznay1) nachziehen.
+
 
 **Neu (Konto 1, Chat „1 App-Programmierung › Kartenwert“, Startauftrag `koordination/start/kartenwert.md` auf cznay1):**
 - Sprachauswahl im Profil (`Sources/L10n.swift` `AppLang`, `ValueView.swift` `ProfileScreen`): Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL;

@@ -2,6 +2,7 @@
 
 Format: `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Anweisung (wörtlich) · Ergebnis`. Gültig ist immer die jüngste Anweisung des Inhabers.
 
+- 2026-12-14 16:20 Wien · Konto 2 · Wecker + Startauftrag koordination/start-konto2/kartenwert.md (Inhaber 14.12.: Konto 2 übernimmt alle Apps bis Mi 16.12. 9:00 Wien) · Ergebnis: Konto 2 übernimmt Kartenwert; Weiterarbeit im Nachfolger-Chat „1 App-Programmierung › Kartenwert (Teil 3)“.
 - 2026-12-14 16:40 Wien · Konto 1 · Ergebnis: Prüflauf grün (Bau + Tests, https://github.com/nielspiter/Neue-App/actions/runs/49307337960). Store-Texte in 8 Sprachen (STORE.md), Vorführ-Ergebnis Münze. TestFlight-Hochladen gestartet.
 
 - 2026-12-14 14:00 Wien · Konto 1 · Steuerung (Startauftrag koordination/start/kartenwert.md, im Auftrag des Inhabers): „weiter bis zur Veröffentlichungsreife; mehrsprachig mit Sprachauswahl in der App“, Grundregel „Alles auf Auto“ · Ergebnis: übernommen von Konto 2 (Teil 2). Sprachauswahl im Profil (Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL, sofort wirksam), Texte in 8 Sprachen, Prüflauf auf GitHub gestartet. Annahme zur Frage „Sprache der Karten“ in koordination/entscheidungen/kartenwert.md.
