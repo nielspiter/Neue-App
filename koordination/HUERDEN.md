@@ -17,8 +17,10 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | vpn | Berechtigung „Personal VPN“ und WLAN-Info im Apple-Entwicklerkonto für com.nielspiter.heimtunnel | Apple | beim Anlegen der App-ID ankreuzen | Inhaber/Chat | offen |
 | vpn | Werbeaussagen „Streaming im Ausland“ und Markenname FRITZ!Box nur beschreibend | Recht | Store-Texte vorsichtig, prüfen lassen | Inhaber | offen, vor Veröffentlichung |
 | flugtracker | Flugdaten-Schnittstelle | Geld/Vertrag | Anbieter auswählen | Inhaber | offen |
-| fuehrerschein | Amtlicher Fragenkatalog | Lizenz | Lizenz klären | Inhaber | offen |
 | boerse | Kursdaten-Lizenz (Fassung 1 ohne laufende Kurse); keine Anlageberatung (WpHG/KWG); Steuer-Übersicht keine Steuerberatung; Bank-Dokumente an KI nur geschwärzt mit Zustimmung | Lizenz/Recht/Daten | Rechtsprüfung der Texte vor Veröffentlichung; Kursquelle wählen, wenn laufende Kurse kommen | Inhaber | offen (Bau läuft) |
+| fuehrerschein | Amtlicher Fragenkatalog DE (TÜV|DEKRA arge tp 21; Bilder/Videos lizenziert) | Lizenz/Geld | Lizenz anfragen oder dauerhaft eigene Übungsfragen (Fassung 1: eigene, nie „amtlich“ genannt) | Inhaber | offen |
+| fuehrerschein | Österreich-Fragenkatalog | Lizenz | Quelle/Lizenz klären (Fassung 1 nur DE) | Inhaber | offen |
+| fuehrerschein | Schild-Foto an die KI | Daten verlassen das Handy | nur auf Knopfdruck, Datenblatt, Zustimmung | Chat | offen |
 | boerse | Kursdaten-Lizenz; keine Anlageberatung | Lizenz/Recht | klären | Inhaber | offen |
 | medizinwissen | Keine Diagnose, Haftung (Zweckbestimmung „Lernhilfe aus eigenem Material“) | Recht (Medizinprodukt) | Abgrenzung prüfen lassen | Inhaber | offen |
 | medizinwissen | Name „Lernvisite“ | Recht (Marke) | Markenrecherche | Inhaber | offen |
