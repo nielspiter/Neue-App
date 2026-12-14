@@ -36,6 +36,13 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Eigene Schriften (SIL OFL, Lizenz in Resources/Fonts): Staatliches (Titel, Bänder) und Assistant (Text; feste
+        # Schnitte 400/600/800 aus der variablen Schrift von google/fonts erzeugt). Namen in Sources/Stil.swift (`Schrift`).
+        UIAppFonts:
+          - Staatliches-Regular.ttf
+          - Assistant-Regular.ttf
+          - Assistant-SemiBold.ttf
+          - Assistant-ExtraBold.ttf
         NSCameraUsageDescription: "Wortfang fotografiert Dinge und Schilder um dich herum und macht daraus Wörter zum Lernen."
         NSMicrophoneUsageDescription: "Wortfang hört beim Nachsprechen zu, damit du deine Aussprache üben kannst."
         NSSpeechRecognitionUsageDescription: "Wortfang erkennt beim Nachsprechen auf dem iPhone, welches Wort du gesagt hast."
