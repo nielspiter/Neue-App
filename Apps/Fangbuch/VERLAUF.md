@@ -1,0 +1,7 @@
+# Gesprächsbuch Fangbuch
+
+Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
+
+- 2026-12-14 14:00 Wien · Konto 1 · Steuerung (Startauftrag koordination/start/fangbuch.md): „Aussehen nach Platz 1 gebaut; Prüflauf ist gedeckt – sofort starten.“ und Sprachauswahl (SOLL.md 04:30/04:40) · Ergebnis: Sprachauswahl im Profil („Wie das iPhone“ + DE, EN, FR, ES, IT, PT, NL, PL, sofort wirksam), Texte in 8 Sprachen, Fangbuch in die Bau-Liste der Prüfläufe (scripts/aktive_apps.txt, nur auf diesem Zweig), erster Prüflauf gestartet.
+- 2026-12-14 01:38 Wien · Konto 2 · Steuerung: bis zur Wahl mit Platz 1 weiterbauen · Ergebnis: Start, Fang, Fangbuch, Statistik, Ich nach Platz 1 umgebaut (siehe UEBERGABE.md).
+- 2026-12-14 01:05 Wien · Konto 1 · Leitbild Fishbrain, Entwurfsseite https://claude.ai/artifact/CoWm8N6rVBrknyTmrjRSYR, Menü nach Leitbild.

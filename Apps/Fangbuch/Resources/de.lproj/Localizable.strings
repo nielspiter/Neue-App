@@ -418,3 +418,7 @@
 
 "stats.species" = "Arten";
 "stats.title" = "Statistik";
+
+/* Sprachauswahl */
+"settings.language" = "Sprache";
+"settings.language.system" = "Wie das iPhone";

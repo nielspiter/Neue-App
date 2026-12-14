@@ -58,7 +58,7 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -69,7 +69,7 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"), freeValue: "✓")
         ],
         symbol: "fish.fill"
-    )
+    ) }
 
     static func scanConfig(profile: AnglerProfile) -> ScanFlowConfig {
         ScanFlowConfig(
@@ -85,7 +85,7 @@ enum AppRecipe {
         )
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_catch", title: T("badge.first_catch"), detail: T("badge.first_catch.d"), systemImage: "fish.fill"),
         Badge(id: "measured", title: T("badge.measured"), detail: T("badge.measured.d"), systemImage: "ruler.fill"),
         Badge(id: "species_5", title: T("badge.species_5"), detail: T("badge.species_5.d"), systemImage: "square.grid.3x3.fill"),
@@ -93,7 +93,7 @@ enum AppRecipe {
         Badge(id: "release_10", title: T("badge.release_10"), detail: T("badge.release_10.d"), systemImage: "arrow.uturn.backward.circle.fill"),
         Badge(id: "record", title: T("badge.record"), detail: T("badge.record.d"), systemImage: "trophy.fill"),
         Badge(id: "waters_3", title: T("badge.waters_3"), detail: T("badge.waters_3.d"), systemImage: "water.waves")
-    ]
+    ] }
 
     /// Fragebogen kurz: Begrüßung, Bundesland (Regeln), Zielfische (Erinnerungen). Mehr nicht.
     static var questions: [OnboardingQuestion] {

@@ -13,6 +13,7 @@ struct ProfileScreen: View {
     @State private var path: [MeLink] = []
     @Environment(BadgeStore.self) private var badges
     @AppStorage(SeasonReminders.enabledKey) private var remindersOn = false
+    @AppStorage(AppLanguage.key) private var language = ""
     @State private var profile = AnglerProfile(answers: OnboardingStore.load())
     @State private var remindersDenied = false
     let onScan: () -> Void
@@ -54,6 +55,14 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
                     summaryHeader
+                }
+                Section {
+                    Picker(selection: $language) {
+                        Text(T("settings.language.system")).tag("")
+                        ForEach(AppLanguage.codes, id: \.self) { Text(AppLanguage.nativeName($0)).tag($0) }
+                    } label: {
+                        Label(T("settings.language"), systemImage: "character.bubble")
+                    }
                 }
                 Section {
                     Picker(T("profile.region"), selection: $profile.region) {
