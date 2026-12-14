@@ -47,3 +47,10 @@ Einrichten session_01MbRKuECY512QtnkcxVMTt6 · Rezepte session_01MbRKuBdXu2WEjpr
 Schwangerschaft session_01MbRKuEb6Q2x7pXKaK3XHq2 · Wiederwert session_01MbRKuDXfV4g4rgN44wMM37 · Jagd-Karte session_01MbRKuD4WMiMZiRC4pmz2we ·
 Bibel session_01MbRKuBfgsn73cTBWKd57y5 · Angebote & E-Rechnung session_01MbRKuF5sWBFtVBvitdYU1x · Fahrtenbuch session_01MbRKuEPJjMahCdPhwYtBP4.
 Freigabeliste liegt auf allen App-Zweigen (14.12. 14:05). Blockiert ein Chat trotzdem: per create_session ersetzen, alten umbenennen.
+
+## Nachtrag 14.12.2026 ca. 15:00 Wien
+- Inhaber sieht die App-Chats in der Claude-Code-Liste nicht immer (vermutlich unter dem startenden Chat einsortiert oder nach unten geschoben). Dauerlösung: Die Projektseite hat je Projekt
+  „Chat öffnen“ (Spalte „Chat“ und Knopf im Projekt). Die Zuordnung steht in der Seite in `CHATS` (Projekt-id → session-id) bzw. im Feld `chat` eines Projekts.
+  Wird ein Chat ersetzt: `chat` im Projekt (Datenablage) auf die neue session-id setzen (geht ohne Neuveröffentlichen) und den Wecker (Name „Wecker › <App> (stündlich)“) per update_trigger nicht möglich → neuen Wecker anlegen, alten löschen.
+- Stündliche Wecker je App-Chat (create_trigger mit persistent_session_id) laufen; send_later/send_message/ArtifactData/Workflow sind in Projekt-Chats verboten.
+- Mac-Chat „4 Technik › Mac: selbstständig arbeiten“ session_01MbRKuEhJCchXL1F3i94cgX wartet auf ein „Ja, setzen“ des Inhabers (bypassPermissions in ~/.claude/settings.json).
