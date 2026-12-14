@@ -1,4 +1,4 @@
-/* Handfest – Angebote & E-Rechnung */
+/* Metriva – Angebote & E-Rechnung */
 "tab.invoices" = "Factures";
 "tab.offers" = "Devis";
 "tab.customers" = "Clients";
@@ -283,7 +283,7 @@
 "plan.step.2.sub" = "Avec le bouton plus – ou des lignes issues d’une photo";
 "plan.step.3" = "Vérifier et envoyer";
 "plan.step.3.sub" = "La liste de contrôle indique ce qui manque ; partagez le PDF et la XRechnung";
-"plan.einvoice" = "Pour les clients professionnels, Handfest crée la facture électronique au format XRechnung.";
+"plan.einvoice" = "Pour les clients professionnels, Metriva crée la facture électronique au format XRechnung.";
 "plan.start" = "C’est parti";
 "q.welcome.title" = "Devis et factures en quelques minutes";
 "q.welcome.sub" = "Pour les artisans et les petites entreprises";
@@ -314,7 +314,7 @@
 "q.clients.mixed" = "Les deux";
 "q.clients.mixed.sub" = "Particuliers, entreprises, gestionnaires immobiliers";
 "q.einvoice.title" = "La facture électronique simplifiée";
-"q.einvoice.sub" = "Ce que Handfest fait pour vous";
+"q.einvoice.sub" = "Ce que Metriva fait pour vous";
 "q.einvoice.b1" = "Crée une XRechnung (EN 16931) en plus de la facture PDF";
 "q.einvoice.b2" = "La liste de contrôle signale toute information manquante avant l’envoi";
 "q.einvoice.b3" = "Votre conseiller fiscal répond aux questions fiscales";
@@ -399,13 +399,13 @@
 "quote.item.material" = "Matériaux";
 "quote.item.vat" = "TVA";
 "quote.missing" = "Absent du devis : %@. Demandez si cela sera ajouté.";
-"quote.neutral" = "Handfest ne vous oriente vers aucune entreprise et ne touche rien des artisans. La fourchette est une estimation à partir de votre photo.";
+"quote.neutral" = "Metriva ne vous oriente vers aucune entreprise et ne touche rien des artisans. La fourchette est une estimation à partir de votre photo.";
 "quote.items.title" = "Que contient le devis ?";
 "quote.items.footer" = "Cochez ce que le devis mentionne explicitement. Vous verrez alors ce qui manque.";
-"quote.read.title" = "Laisser Handfest lire le devis";
+"quote.read.title" = "Laisser Metriva lire le devis";
 "quote.read.photo" = "Choisir une photo ou une capture d’écran";
 "quote.read.pdf" = "Choisir un PDF";
-"quote.read.footer" = "Handfest lit le montant, l’entreprise et chaque ligne, et explique chacune en une phrase. Jusqu’à quatre pages. Nous ne conservons pas les images et ne les utilisons pas pour l’entraînement ; le service d’IA peut conserver brièvement les requêtes.";
+"quote.read.footer" = "Metriva lit le montant, l’entreprise et chaque ligne, et explique chacune en une phrase. Jusqu’à quatre pages. Nous ne conservons pas les images et ne les utilisons pas pour l’entraînement ; le service d’IA peut conserver brièvement les requêtes.";
 "quote.read.working" = "Lecture du devis …";
 "quote.read.lines" = "%d lignes expliquées";
 "quote.read.missing" = "Absent du devis";

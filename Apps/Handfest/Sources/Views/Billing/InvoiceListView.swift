@@ -50,9 +50,9 @@ struct InvoiceListView: View {
                                             Label(T("invoices.remind"), systemImage: "bell")
                                                 .font(.subheadline.weight(.bold))
                                                 .foregroundStyle(.primary)
-                                                .padding(.horizontal, 10)
-                                                .padding(.vertical, 6)
-                                                .overlay(Rectangle().stroke(.primary, lineWidth: 1.5))
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 7)
+                                                .background(Color(.tertiarySystemFill), in: Capsule())
                                         }
                                         .buttonStyle(.borderless)
                                         .accessibilityHint(doc.customer.name)
@@ -120,12 +120,12 @@ struct InvoiceListView: View {
 
     private func groupHeader(_ group: StatusGroup) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(group.filter.title.uppercased() + " · \(group.docs.count)")
-                .font(.footnote.weight(.heavy))
+            Text(group.filter.title + " · \(group.docs.count)")
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(group.filter == .overdue ? Color.red : group.filter == .paid ? Color.green : Color.primary)
             Spacer()
             Text(group.sumCents.euro)
-                .font(.footnote.weight(.heavy))
+                .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(.primary)
         }
@@ -136,8 +136,7 @@ struct InvoiceListView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(store.invoices.isEmpty ? T("invoices.empty.title") : T("invoices.none"))
-                .font(.title3.weight(.heavy).width(.condensed))
-                .textCase(.uppercase)
+                .font(.title3.weight(.semibold))
             if store.invoices.isEmpty {
                 Text(T("invoices.empty.message"))
                     .font(.subheadline)
@@ -270,14 +269,14 @@ struct OfferListView: View {
                             navigator.open(invoice)
                         }
                     } label: {
-                        Text(T("offer.partial30")).underline().font(.subheadline.weight(.semibold))
+                        Text(T("offer.partial30")).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
                 }
                 Button {
                     navigator.offerPath.append(DocRoute(id: doc.id))
                 } label: {
-                    Text(T("offers.open")).font(.subheadline.weight(.heavy)).textCase(.uppercase)
+                    Text(T("offers.open")).font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.plain)
             }

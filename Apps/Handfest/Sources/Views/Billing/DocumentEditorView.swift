@@ -319,8 +319,7 @@ struct DocumentEditorView: View {
                 Spacer(minLength: 0)
             }
             .buttonStyle(.borderless)
-            .font(.subheadline.weight(.semibold))
-            .underline()
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(.primary)
             .listRowBackground(Color.clear)
         } header: {
@@ -407,11 +406,10 @@ struct LineItemRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 if item.isSuggestion {
                     Text(T("item.suggestion"))
-                        .font(.caption2.weight(.heavy))
-                        .textCase(.uppercase)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .overlay(Rectangle().stroke(.primary, lineWidth: 1))
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(AppRecipe.lime.opacity(0.35), in: Capsule())
                 }
                 Text(item.title.isEmpty ? T("item.untitled") : item.title)
                     .foregroundStyle(.primary)

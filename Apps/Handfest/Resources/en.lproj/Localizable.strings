@@ -1,4 +1,4 @@
-/* Handfest – Angebote & E-Rechnung */
+/* Metriva – Angebote & E-Rechnung */
 "tab.invoices" = "Invoices";
 "tab.offers" = "Quotes";
 "tab.customers" = "Clients";
@@ -283,7 +283,7 @@
 "plan.step.2.sub" = "With the plus button – or line items from a photo";
 "plan.step.3" = "Check and send";
 "plan.step.3.sub" = "The checklist shows what's missing; share PDF and XRechnung";
-"plan.einvoice" = "For business clients Handfest creates the e-invoice as XRechnung.";
+"plan.einvoice" = "For business clients Metriva creates the e-invoice as XRechnung.";
 "plan.start" = "Let's go";
 "q.welcome.title" = "Quotes and invoices in minutes";
 "q.welcome.sub" = "For trades and small businesses";
@@ -314,7 +314,7 @@
 "q.clients.mixed" = "Both";
 "q.clients.mixed.sub" = "Private, businesses, property managers";
 "q.einvoice.title" = "E-invoices made simple";
-"q.einvoice.sub" = "What Handfest does for you";
+"q.einvoice.sub" = "What Metriva does for you";
 "q.einvoice.b1" = "Creates an XRechnung (EN 16931) alongside the PDF invoice";
 "q.einvoice.b2" = "The checklist shows any missing detail before you send";
 "q.einvoice.b3" = "Your tax adviser answers tax questions";
@@ -399,13 +399,13 @@
 "quote.item.material" = "Material";
 "quote.item.vat" = "VAT";
 "quote.missing" = "Not in the quote: %@. Ask whether this will be added.";
-"quote.neutral" = "Handfest doesn't refer you to companies and earns nothing from tradespeople. The range is an estimate from your photo.";
+"quote.neutral" = "Metriva doesn't refer you to companies and earns nothing from tradespeople. The range is an estimate from your photo.";
 "quote.items.title" = "What's in the quote?";
 "quote.items.footer" = "Tick what the quote explicitly lists. Then you'll see what's missing.";
-"quote.read.title" = "Let Handfest read the quote";
+"quote.read.title" = "Let Metriva read the quote";
 "quote.read.photo" = "Choose a photo or screenshot";
 "quote.read.pdf" = "Choose a PDF";
-"quote.read.footer" = "Handfest reads the amount, the company and every line and explains each in one sentence. Up to four pages. We do not store the images or use them for training; the AI service may keep requests briefly.";
+"quote.read.footer" = "Metriva reads the amount, the company and every line and explains each in one sentence. Up to four pages. We do not store the images or use them for training; the AI service may keep requests briefly.";
 "quote.read.working" = "Reading the quote …";
 "quote.read.lines" = "%d lines explained";
 "quote.read.missing" = "Missing from the quote";

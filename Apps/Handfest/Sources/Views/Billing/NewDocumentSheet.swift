@@ -25,15 +25,12 @@ struct NewDocumentSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("new.title"))
-                .font(.system(size: 30, weight: .heavy, design: .default).width(.condensed))
-                .textCase(.uppercase)
+                .font(.title2.weight(.semibold))
                 .padding(.top, 28)
                 .padding(.bottom, 16)
-            Rectangle().fill(.primary).frame(height: 2)
             row(.invoice, title: T("new.invoice"), detail: T("new.invoice.sub"))
-            Rectangle().fill(.primary.opacity(0.25)).frame(height: 1)
+            Divider()
             row(.offer, title: T("new.offer"), detail: T("new.offer.sub"))
-            Rectangle().fill(.primary.opacity(0.25)).frame(height: 1)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 20)
@@ -53,13 +50,12 @@ struct NewDocumentSheet: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.system(size: 22, weight: .bold).width(.condensed))
-                        .textCase(.uppercase)
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(.primary)
                     Text(detail).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)
-                Text("→").font(.title3.weight(.bold)).foregroundStyle(.primary)
+                Image(systemName: "chevron.right").font(.body.weight(.semibold)).foregroundStyle(.tertiary)
             }
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)

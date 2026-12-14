@@ -1,4 +1,4 @@
-/* Handfest – Angebote & E-Rechnung */
+/* Metriva – Angebote & E-Rechnung */
 "tab.invoices" = "Facturas";
 "tab.offers" = "Presupuestos";
 "tab.customers" = "Clientes";
@@ -283,7 +283,7 @@
 "plan.step.2.sub" = "Con el botón más, o con partidas a partir de una foto";
 "plan.step.3" = "Revisar y enviar";
 "plan.step.3.sub" = "La lista de control muestra lo que falta; comparte PDF y XRechnung";
-"plan.einvoice" = "Para clientes empresariales, Handfest crea la factura electrónica como XRechnung.";
+"plan.einvoice" = "Para clientes empresariales, Metriva crea la factura electrónica como XRechnung.";
 "plan.start" = "Vamos";
 "q.welcome.title" = "Presupuestos y facturas en minutos";
 "q.welcome.sub" = "Para oficios y pequeñas empresas";
@@ -314,7 +314,7 @@
 "q.clients.mixed" = "Ambos";
 "q.clients.mixed.sub" = "Particulares, empresas, administradores de fincas";
 "q.einvoice.title" = "Facturas electrónicas sin complicaciones";
-"q.einvoice.sub" = "Lo que Handfest hace por ti";
+"q.einvoice.sub" = "Lo que Metriva hace por ti";
 "q.einvoice.b1" = "Crea una XRechnung (EN 16931) junto con la factura en PDF";
 "q.einvoice.b2" = "La lista de control muestra cualquier dato que falte antes de enviar";
 "q.einvoice.b3" = "Tu asesor fiscal responde a las dudas fiscales";
@@ -399,13 +399,13 @@
 "quote.item.material" = "Material";
 "quote.item.vat" = "IVA";
 "quote.missing" = "No figura en el presupuesto: %@. Pregunta si se añadirá.";
-"quote.neutral" = "Handfest no te deriva a empresas y no gana nada de los profesionales. El rango es una estimación a partir de tu foto.";
+"quote.neutral" = "Metriva no te deriva a empresas y no gana nada de los profesionales. El rango es una estimación a partir de tu foto.";
 "quote.items.title" = "¿Qué incluye el presupuesto?";
 "quote.items.footer" = "Marca lo que el presupuesto indica explícitamente. Así verás lo que falta.";
-"quote.read.title" = "Que Handfest lea el presupuesto";
+"quote.read.title" = "Que Metriva lea el presupuesto";
 "quote.read.photo" = "Elegir una foto o captura";
 "quote.read.pdf" = "Elegir un PDF";
-"quote.read.footer" = "Handfest lee el importe, la empresa y cada línea, y explica cada una en una frase. Hasta cuatro páginas. No guardamos las imágenes ni las usamos para entrenar; el servicio de IA puede conservar las solicitudes brevemente.";
+"quote.read.footer" = "Metriva lee el importe, la empresa y cada línea, y explica cada una en una frase. Hasta cuatro páginas. No guardamos las imágenes ni las usamos para entrenar; el servicio de IA puede conservar las solicitudes brevemente.";
 "quote.read.working" = "Leyendo el presupuesto …";
 "quote.read.lines" = "%d líneas explicadas";
 "quote.read.missing" = "Falta en el presupuesto";

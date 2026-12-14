@@ -25,24 +25,23 @@ struct MoreView: View {
                     Image(uiImage: logo).resizable().scaledToFit().frame(width: 52, height: 52)
                 } else {
                     Text(initials(p.name))
-                        .font(.system(size: 20, weight: .heavy).width(.condensed))
+                        .font(.system(size: 19, weight: .semibold, design: .rounded))
                         .foregroundStyle(theme.onAccent)
                         .frame(width: 52, height: 52)
-                        .background(theme.accent, in: Rectangle())
+                        .background(theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(p.name.isEmpty ? T("more.company.missing") : p.name)
-                        .font(.system(size: 22, weight: .heavy).width(.condensed))
-                        .textCase(.uppercase)
+                        .font(.title3.weight(.semibold))
                         .lineLimit(2)
                     if !p.contactPerson.isEmpty {
                         Text(p.contactPerson).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }
-            Rectangle().fill(.primary).frame(height: 2)
+            Divider()
             VStack(alignment: .leading, spacing: 3) {
-                ForEach(lines, id: \.self) { Text($0).font(.footnote.monospacedDigit()) }
+                ForEach(lines, id: \.self) { Text($0).font(.footnote.monospacedDigit()).foregroundStyle(.secondary) }
             }
         }
         .padding(.vertical, 6)
@@ -67,8 +66,7 @@ struct MoreView: View {
                         CompanyForm()
                     } label: {
                         Text(T("more.letterhead.edit"))
-                            .font(.subheadline.weight(.heavy))
-                            .textCase(.uppercase)
+                            .font(.subheadline.weight(.semibold))
                     }
                 } header: {
                     Text(T("more.letterhead"))

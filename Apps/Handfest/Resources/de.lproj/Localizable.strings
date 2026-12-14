@@ -1,4 +1,4 @@
-/* Handfest – Angebote & E-Rechnung */
+/* Metriva – Angebote & E-Rechnung */
 "tab.invoices" = "Rechnungen";
 "tab.offers" = "Angebote";
 "tab.customers" = "Kunden";
@@ -283,7 +283,7 @@
 "plan.step.2.sub" = "Mit dem Plus unten – oder Positionen aus einem Foto";
 "plan.step.3" = "Prüfen und senden";
 "plan.step.3.sub" = "Prüfliste zeigt, was fehlt; PDF und XRechnung teilen";
-"plan.einvoice" = "Für Firmenkunden erzeugt Handfest die E-Rechnung als XRechnung.";
+"plan.einvoice" = "Für Firmenkunden erzeugt Metriva die E-Rechnung als XRechnung.";
 "plan.start" = "Los geht's";
 "q.welcome.title" = "Angebote und Rechnungen in Minuten";
 "q.welcome.sub" = "Für Handwerk und kleine Betriebe";
@@ -314,7 +314,7 @@
 "q.clients.mixed" = "Beides";
 "q.clients.mixed.sub" = "Privat, Firmen, Hausverwaltungen";
 "q.einvoice.title" = "E-Rechnung ohne Umweg";
-"q.einvoice.sub" = "Was Handfest dafür tut";
+"q.einvoice.sub" = "Was Metriva dafür tut";
 "q.einvoice.b1" = "Erzeugt zur PDF-Rechnung eine XRechnung nach EN 16931";
 "q.einvoice.b2" = "Prüfliste zeigt vor dem Senden, welche Angabe fehlt";
 "q.einvoice.b3" = "Steuerliche Fragen klärt Ihr Steuerberater";
@@ -399,13 +399,13 @@
 "quote.item.material" = "Material";
 "quote.item.vat" = "Mehrwertsteuer";
 "quote.missing" = "Nicht im Angebot: %@. Frag nach, ob das noch dazukommt.";
-"quote.neutral" = "Handfest vermittelt keine Betriebe und verdient nichts an Handwerkern. Die Spanne ist eine Schätzung aus deinem Foto.";
+"quote.neutral" = "Metriva vermittelt keine Betriebe und verdient nichts an Handwerkern. Die Spanne ist eine Schätzung aus deinem Foto.";
 "quote.items.title" = "Was steht im Angebot?";
 "quote.items.footer" = "Hake ab, was ausdrücklich im Angebot steht. Dann siehst du, was fehlt.";
 "quote.read.title" = "Angebot lesen lassen";
 "quote.read.photo" = "Foto oder Bildschirmfoto wählen";
 "quote.read.pdf" = "PDF wählen";
-"quote.read.footer" = "Handfest liest Betrag, Firma und jede Zeile und erklärt sie in einem Satz. Bis zu vier Seiten. Die Bilder werden von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
+"quote.read.footer" = "Metriva liest Betrag, Firma und jede Zeile und erklärt sie in einem Satz. Bis zu vier Seiten. Die Bilder werden von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "quote.read.working" = "Ich lese das Angebot …";
 "quote.read.lines" = "%d Zeilen erklärt";
 "quote.read.missing" = "Fehlt im Angebot";

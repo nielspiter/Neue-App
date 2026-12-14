@@ -1,4 +1,4 @@
-/* Handfest – Angebote & E-Rechnung */
+/* Metriva – Angebote & E-Rechnung */
 "tab.invoices" = "Faktury";
 "tab.offers" = "Oferty";
 "tab.customers" = "Klienci";
@@ -283,7 +283,7 @@
 "plan.step.2.sub" = "Przyciskiem plus – lub pozycje ze zdjęcia";
 "plan.step.3" = "Sprawdź i wyślij";
 "plan.step.3.sub" = "Lista kontrolna pokazuje, czego brakuje; udostępnij PDF i XRechnung";
-"plan.einvoice" = "Dla klientów biznesowych Handfest tworzy e-fakturę w formacie XRechnung.";
+"plan.einvoice" = "Dla klientów biznesowych Metriva tworzy e-fakturę w formacie XRechnung.";
 "plan.start" = "Zaczynamy";
 "q.welcome.title" = "Oferty i faktury w kilka minut";
 "q.welcome.sub" = "Dla rzemieślników i małych firm";
@@ -314,7 +314,7 @@
 "q.clients.mixed" = "Obie grupy";
 "q.clients.mixed.sub" = "Prywatni, firmy, zarządcy nieruchomości";
 "q.einvoice.title" = "E-faktury bez kłopotu";
-"q.einvoice.sub" = "Co Handfest robi dla Ciebie";
+"q.einvoice.sub" = "Co Metriva robi dla Ciebie";
 "q.einvoice.b1" = "Tworzy XRechnung (EN 16931) obok faktury PDF";
 "q.einvoice.b2" = "Lista kontrolna pokazuje brakujące dane przed wysyłką";
 "q.einvoice.b3" = "Na pytania podatkowe odpowie Twój doradca podatkowy";
@@ -399,13 +399,13 @@
 "quote.item.material" = "Materiał";
 "quote.item.vat" = "VAT";
 "quote.missing" = "Brak w ofercie: %@. Zapytaj, czy zostanie to dodane.";
-"quote.neutral" = "Handfest nie kieruje Cię do firm i nic nie zarabia na fachowcach. Przedział to szacunek na podstawie Twojego zdjęcia.";
+"quote.neutral" = "Metriva nie kieruje Cię do firm i nic nie zarabia na fachowcach. Przedział to szacunek na podstawie Twojego zdjęcia.";
 "quote.items.title" = "Co zawiera oferta?";
 "quote.items.footer" = "Zaznacz to, co oferta wyraźnie wymienia. Zobaczysz wtedy, czego brakuje.";
-"quote.read.title" = "Niech Handfest przeczyta ofertę";
+"quote.read.title" = "Niech Metriva przeczyta ofertę";
 "quote.read.photo" = "Wybierz zdjęcie lub zrzut ekranu";
 "quote.read.pdf" = "Wybierz plik PDF";
-"quote.read.footer" = "Handfest odczytuje kwotę, firmę i każdą pozycję, a każdą wyjaśnia jednym zdaniem. Do czterech stron. Nie zapisujemy obrazów ani nie używamy ich do trenowania; usługa AI może krótko przechowywać zapytania.";
+"quote.read.footer" = "Metriva odczytuje kwotę, firmę i każdą pozycję, a każdą wyjaśnia jednym zdaniem. Do czterech stron. Nie zapisujemy obrazów ani nie używamy ich do trenowania; usługa AI może krótko przechowywać zapytania.";
 "quote.read.working" = "Odczytywanie oferty …";
 "quote.read.lines" = "Wyjaśnione pozycje: %d";
 "quote.read.missing" = "Brak w ofercie";

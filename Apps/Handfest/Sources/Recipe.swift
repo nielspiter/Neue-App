@@ -2,30 +2,32 @@ import SwiftUI
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
-/// Handfest: Angebote und Rechnungen für Handwerker, mit E-Rechnung (XRechnung) und Positionen „Aus Foto“.
+/// Metriva (intern Handfest): Angebote und Rechnungen für Handwerker, mit E-Rechnung (XRechnung) und Positionen „Aus Foto“.
 enum AppRecipe {
-    /// Hauptfarbe: hell = fast Schwarz (gut lesbar auf Weiß, in der Sonne), dunkel = Zollstock-Gelb.
-    static let zollstockInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 1, green: 0.816, blue: 0, alpha: 1) : UIColor(red: 0.067, green: 0.067, blue: 0.067, alpha: 1) })
-    /// Schrift auf der Hauptfarbe: hell = Gelb auf Schwarz, dunkel = Schwarz auf Gelb.
-    static let zollstockOnInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.067, green: 0.067, blue: 0.067, alpha: 1) : UIColor(red: 1, green: 0.816, blue: 0, alpha: 1) })
+    /// Projektstandard Design 23:25 („leicht“): Hauptknopf und Text-Akzent Schwarz (hell) bzw. Limette (dunkel);
+    /// Limette #A3E635 nur als Fläche/Markierung, nie als Schrift auf Weiß. Stilregister: „Metriva leicht“.
+    static let ink = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.639, green: 0.902, blue: 0.208, alpha: 1) : UIColor(red: 0.067, green: 0.071, blue: 0.078, alpha: 1) })
+    /// Schrift auf der Hauptfarbe: hell = Weiß auf Schwarz, dunkel = Schwarz auf Limette.
+    static let onInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.067, green: 0.071, blue: 0.078, alpha: 1) : .white })
+    static let lime = Color(hex: 0xA3E635)
 
     /// Kennung beim Proxy: „Aus Foto“ nutzt die Auswertung `repair` (Arbeit und Kostenposten aus einem Foto).
     static let appID = "repair"
 
     static let theme = Theme(
-        accent: zollstockInk,  // Grundstil „Zollstock“ (Empfehlung, entwuerfe/auswahl.html): Schwarz/Gelb wie der Meterstab
-        accentSecondary: Color(hex: 0xFFD000),
-        onAccent: zollstockOnInk,
+        accent: ink,  // Projektstandard 23:25: weiß/kühles Grau, feine Karten, SF Pro, schwarze Pillenknöpfe, Akzent Limette
+        accentSecondary: lime,
+        onAccent: onInk,
         fontDesign: .default,
-        cornerRadius: 3,
+        cornerRadius: 20,
         scanSymbol: "plus",
         surface: .elevated,
-        buttonShape: .block,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .bar,
@@ -41,7 +43,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Handfest",
+        displayName: "Metriva",
         theme: theme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(

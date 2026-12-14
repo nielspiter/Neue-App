@@ -40,6 +40,10 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
   **49330093142** (workflow_dispatch, Commit 0f14659e, enthält Astra-Runde-1-Umbau) steht in der Schlange – während er läuft nicht pushen.
 - Prüflauf 49330093142 grün (Bau + Tests); Konto 1 hat daraus 1.0.0 (2) auf TestFlight geladen. Danach (Konto 2, 20:40 UTC): Rechnung-Formular
   nach Astra – „+ Position“ als Hauptknopf, Artikel/Foto als Textverweise, Belegkopf als Datenzeile (Prüflauf neu gestartet).
+- **Neu 14.12. 23:45 Wien:** Name **Metriva** (blinde Abstimmung: Schnitt 19,0, Astra 20/Claude-Prüfer 18; Protokoll `marke/abstimmung-name.md`),
+  Anzeigename + Texte umgestellt (Ordner/Bundle bleiben „Handfest“). **Projektstandard Design 23:25** (koordination/DESIGN_STANDARD.md) ersetzt
+  „Zollstock“: Akzent Limette #A3E635 reserviert (Gelb war vergeben), Theme Radius 20, schwarze Pillenknöpfe, Systemschrift, keine Großbuchstaben/
+  Stempelrahmen mehr. Offen: Entwürfe v2 (HTML) im neuen Stil + Blindtest Claude/Astra, App-Symbol Metriva (Astra-SVG „Faltmaß-M“ als Basis).
 - Astra Design Runde 2: **Einigung** (alle 7 Bildschirme). Ablauf-Einwände: 1 Senden, 3 Zustände, 4 Doppel-Umwandeln/Schlussrechnung,
   5 Firmendaten festschreiben erledigt; offen nur 2 (XML mit KoSIT-Prüfer prüfen). Besitzer-Eintrag in projekte/handfest.json (SOLL 22:40).
 - **Name (SOLL 19:40/19:50):** „Handfest“ ist deutsch → neuer internationaler Name. Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Fakto,
