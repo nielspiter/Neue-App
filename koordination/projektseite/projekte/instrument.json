@@ -8,10 +8,10 @@
  "aktualisiert": "2026-12-14 Teil 2",
  "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
  "ampel": "gelb",
- "fortschritt": 62,
- "stand": "Platz 1 eingebaut (Abschnitte auf dem Notenfoto, Üben mit Foto-Ausschnitt), Countdown, Zustände mit Zeichen. Prüflauf 49341410118 wartet auf macOS. Name: Ripeto/Takto, Astra-Lauf läuft.",
+ "fortschritt": 66,
+ "stand": "Prüflauf grün (Bau + Tests) mit eingebautem Platz 1. Astra-Lauf (Entwürfe, Name/Logo) arbeitet die Warteschlange ab. 40 weitere Videos bestellt (Variante C).",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Astra-Ergebnis Name/Logo/Entwürfe abstimmen, Namen übernehmen, TestFlight ca. 18.12.",
+ "naechstes": "Astra-Ergebnis abstimmen, Name + Logo übernehmen, TestFlight-Testversion ca. 18.12.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -68,9 +68,9 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "35 Videos ausgewertet (ZUSAMMENFASSUNG.md); 40 weitere für Variante C beim Video-Chat bestellt",
    "link": ""
   },
   {
@@ -233,9 +233,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 49341410118 (Commit 76a77a52, mit Platz-1-Bildschirmen) wartet auf macOS",
+   "ergebnis": "CI 49341410118 grün: Bau + Tests (Commit 76a77a52, mit Platz-1-Bildschirmen)",
    "link": "Zweig claude/instrument-leitbild, Apps/Notenpult"
   },
   {
@@ -378,6 +378,16 @@
    "ergebnis": "Rezept erweitert (page, y_top, y_bottom), Tests grün; ohne Veröffentlichung fällt die App auf die Notenlinien-Leiste zurück",
    "link": "proxy/src/recipes/sheetmusic.ts",
    "stunden": 0.5
+  },
+  {
+   "nr": 39,
+   "phase": "Recherche",
+   "titel": "Variante C: 75 Videos (40 weitere bestellt), danach Entwürfe/Name/Logo gegen Bildschirm-Katalog prüfen",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "",
+   "link": "docs/leitbild/videos/auftraege.md",
+   "stunden": 4
   }
  ],
  "meilensteine": [
@@ -426,6 +436,10 @@
   {
    "datum": "2026-12-14",
    "text": "Teil 2: Platz 1 der Bildschirme eingebaut, Countdown und Zustands-Zeichen, Namensprüfung und 3 Logo-Entwürfe; Prüflauf gestartet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün; Video-Zusammenfassung (35) gelesen, 40 weitere Videos bestellt."
   }
  ],
  "ergebnisse": [

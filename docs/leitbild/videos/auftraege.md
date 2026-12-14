@@ -657,3 +657,16 @@ Verkauf), was Nutzer stört, welche Angaben sie vor dem Kauf/Verkauf wirklich br
 
 Hinweis zum Nachtrag Fundwert (Konto 1): In `docs/leitbild/videos/Fundwert/` sind schon 17 Videos ausgewertet (u. a. Nr. 9–14 oben). Neu auszuwerten sind nur:
 Blg7cHBySYU, IoR2zdEWvp0, 0Ks6QXuc8hE, NCXs2c7gzhk, OC8vNvwr1v8, T0tyyzNNYwM, SLsDuuzt0Tw (und Nr. 1 Hp0pGZiK4zY, falls noch offen). Bereits ausgewertete bitte nicht doppelt.
+
+## 2026-12-14 | Instrument lernen (Ordner Notenpult) | Nachtrag Variante C: 40 weitere Videos (SOLL.md 23:40, jetzt 35 → 75)
+
+Chat „1 App-Programmierung › Instrument lernen (Teil 2)“ (Konto 2, Zweig `claude/instrument-leitbild`). Die Websuche hier liefert keine YouTube-Links; bitte selbst suchen
+(echte Treffer, 2024–2026). Ablage weiter in `docs/leitbild/videos/Notenpult/` (Nummern ab 36). Schwerpunkt jetzt: Apps, die mit EIGENEN Noten üben lassen – genau unser Ansatz:
+- Simply Piano „Teach Me“/„Full Sheet“/Speed-Knöpfe (5 Videos): Abschnitte, Tempo 0.6x–1.2x, automatische Verlangsamung – Tipp-Zahl je Schritt.
+- Modacity (5): „Deliberate Practice“, Stücke/Abschnitte anlegen, Aufnahme und Vergleich, Statistik, Bezahlseite.
+- Tonal Energy (4): Metronom, Stimmgerät, Aufnahme-Analyse, Bedienung mit Instrument in der Hand.
+- forScore / Newzik / Piascore (6): Notenfoto/PDF importieren, Markierungen auf dem Notenblatt, Wiederholungen/Sprünge.
+- Andante, Practice Bird, nkoda, Musora (6): Übe-Tagebuch, Serien, Lehrer-Notizen, Notenansicht.
+- Übe-Methode „chunking“ / „slow practice metronome ladder“ / „practice smarter not harder“ (8, Lehrer-Videos): was gute Lehrer empfehlen (Tempo-Treppe, sauber in Folge).
+- Yousician, flowkey Übe-Modus „Wait/Loop“ (6): Schleife über Takte, Tempo stufenweise.
+Je Video: Menüleiste, Weg zum Kernablauf mit Tipp-Zahl, wie Abschnitte/Takte markiert werden, wie das Tempo gesteigert wird, Aufnahme, Bezahlseite (Preise, Testzeit). Keine Bilder übernehmen.
