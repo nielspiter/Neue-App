@@ -14,3 +14,4 @@
 - 14.12.2026 18:10 Annahme: Erinnerungen (Check-in 24 h, 3 h vor Abflug) und Logbuch-Export nur mit Plus; Rechte-Prüfer, Logbuch und 3 kommende Flüge gratis.
 - 14.12.2026 18:10 Annahme Rechner: Frist nach deutschem Recht (3 Jahre zum Jahresende) angezeigt, mit Hinweis „andere Länder andere Fristen“; Grund unbekannt → „voraussichtlich, je nach Grund“ und das Schreiben fragt den Grund ab.
 - 14.12.2026 18:10 Annahme: Schriften als feste Schnitte (Hepta Slab ExtraBold, Geist 400/600/800, Geist Mono 700) aus den OFL-Dateien von Google Fonts erzeugt, damit iOS sie sicher findet.
+- 14.12.2026 21:55 Annahme: Arbeitsname „Startbahn“ fällt nach SOLL.md 19:50 (nicht international). Claude-Runde 1: Platz 1 Paxly, 2 Boarda, 3 Volaro (ungeprüft); Astra-Auftrag frage-name-flugtracker-1. Ergebnis wird nach gemeinsamer Bewertung ohne Rückfrage übernommen.
