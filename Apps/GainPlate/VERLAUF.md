@@ -1,0 +1,11 @@
+# Gesprächsbuch GainPlate (Kalorama)
+
+Regel (Inhaber 14.12.2026, über die Steuerung): Nach jeder Anweisung des Inhabers und jedem fertigen Schritt oben eine Zeile,
+sofort pushen. Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
+Format: `Zeit Wien · Konto · Anweisung (wörtlich bzw. Quelle) · Ergebnis`
+
+## Einträge (neueste zuerst)
+- 14.12. 01:55 · Konto 1 · Steuerung: Projektseite nachziehen, Fragen nur dort · Schreiben in die Datenablage ohne Freigabe abgewiesen, zurückgestellt; Frage „Sollbereich ab Werk?“ steht dort schon (INFO in an-steuerung.md).
+- 14.12. 01:45 · Konto 1 · Steuerung: Freigabeliste vom Sammelzweig übernehmen · nicht übernommen (Rechte-Änderung nur mit Ja des Inhabers direkt im Bau-Chat), INFO gemeldet.
+- 14.12. 01:10 · Konto 1 · Steuerung: Rückmeldungen nur über koordination/meldungen/an-steuerung.md · FERTIG- und FRAGE-Zeile (Sollbereich) eingetragen.
+- 14.12. 00:50 · Konto 1 · Auswahl des Inhabers 13.12. (docs/auftraege/gainplate-auswahl-2026-12-13.md, Punkte 1–8) bauen · gebaut auf claude/gp-0356-auswahl @ 678888b9a; kernimport 756/0, quellwaechter_gp 308/0, check_strings OK; kein Lauf, nicht kompiliert. Auslegung: Name Kalorama, Kalender Woche→Monat→Jahr→Woche, Fortschritt Platz 1 oben + fünf Streifen + Alle Zahlen, Profil Häufiges zuerst, „Kreide und Kobalt“ ab Werk (Stufe 2).
