@@ -406,3 +406,11 @@ reingehe … maximale Autonomie bei der Erarbeitung aller Projekte. Du hast alle
 - Was er beim Hineinschauen sehen will (Projektseite + Kopf jeder Chat-Antwort): je Projekt Meilensteine bis zum Endziel mit Datum (Schätzung als „ca.“):
   Apps = Veröffentlichung im App Store; Programme (z. B. Milchglas) = Verkauf im (Mac) App Store; Apotheken-Gehirn und KI-Baukasten = Einsatz im
   Unternehmen. Dazu die Fragen dieses Projekts bzw. gesammelt in der Steuerung.
+
+## Nachtrag 14.12.2026 ca. 03:00 Wien: Entscheidungen zentral je Projekt (Inhaber, bindend)
+
+Inhaber: „Alle Dinge, die entschieden werden, werden zentral abgelegt, unabhängig von irgendwelchen Chats, sondern den Projekten immer zugeordnet.“
+- Ort: `koordination/entscheidungen/<projekt>.md` auf claude/project-thread-cznay1 (eine Datei je Projekt, neueste oben). Jeder Chat beider Konten
+  trägt jede Entscheidung dort sofort ein, egal wo sie gefallen ist (Projekt-Chat, Steuerung, Projektseite), und liest die Datei vor jeder Arbeit.
+  Die Projektseite (festlegungen) und VERLAUF.md spiegeln sie nur.
+- Die bisherigen Entscheidungen aus SOLL.md, UEBERGABE.md und der Projektseite überträgt jeder Projekt-Chat bei seiner nächsten Runde in seine Datei.
