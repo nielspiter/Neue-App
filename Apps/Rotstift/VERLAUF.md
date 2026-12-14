@@ -7,3 +7,4 @@
 | 2026-12-14 18:20 (Systemuhr Wien) | 2 | Stündliche Runde | 15 Video-Auswertungen eingearbeitet (Bedienwege, Funktionsliste Gauth gegen Rotstift) |
 | 2026-12-14 21:15 Wien | 2 | Stündliche Runde; Auftrag 19:50 „Vollgas“ | Astra-Lauf gestartet (keiner lief); Entwürfe Runde 1 (5 Stile × 3 Bildschirme × 5 Varianten), Bewertung, Astra-Entwurfsauftrag |
 | 2026-12-14 22:30 Wien | 2 | Stündliche Runde | 8 Sprachen + Sprachauswahl, Grundstil Heftrand zentral, Prüflauf 49394562015 gestartet; Astra-Lauf läuft (Name, Entwürfe in der Schlange) |
+| 2026-12-14 23:25 Wien | 2 | Stündliche Runde | Bau grün; Name Runde 1 ausgewertet (Margino vs. Rivisto), Runde 2 eingereiht; Übergabe an Teil 2 |
