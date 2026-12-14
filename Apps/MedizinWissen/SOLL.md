@@ -54,3 +54,8 @@ Je Bildschirm 5 Varianten (1 Marktführer-Nachzeichnung, 4 eigene, 1 Empfehlung)
 ## 8. Annahmen (koordination/entscheidungen/medizinwissen.md)
 A1 Zielgruppe Studierende/Azubis statt fertiger Ärzte (keine Behandlungs-Nutzung). A2 Name „Lernvisite“ vorläufig (Markenprüfung = Hürde). A3 Preise wie oben.
 A4 Erzeugung über den bestehenden Proxy (Rezept `proxy/src/recipes/medizinwissen.ts`).
+
+## 9. Marke und Gestaltung (Nachtrag 19:50)
+Internationaler Name für alle Länder (≤ 12 Zeichen, sprechbar in DE, EN, FR, ES, IT, PT, NL, PL, Marke EU/USA frei, App-Store-Name frei); Untertitel je Sprache.
+„Lernvisite“ fällt durch (deutsch) → Namenswahl Claude + Astra (marke/namen.md, vorläufig „Recallo“). Reihenfolge: Name → Markenidee → Logo → Grundstile → Bildschirm-Varianten,
+alles aus derselben Markenidee; jede Stufe Claude + Astra, bis 3 Runden, dann übernehmen. Sprachumschalter von Anfang an (Profil → Sprache).
