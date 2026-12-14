@@ -17,7 +17,7 @@
   "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
   "ampel": "gruen",
   "fortschritt": 65,
-  "stand": "Prüflauf grün (Bau + Tests). Zwei weitere Stilrunden blind geprüft (Plenarprotokoll verbessert, neuer Stil „Sprecherspur“): noch zu nah am KI-Standard. Vorläufig gilt Sprecherspur; als Nächstes internationaler Name, Markenidee und Logo, daraus der endgültige Stil. TestFlight, sobald der App-Eintrag bei Apple da ist.",
+  "stand": "Prüflauf grün (Bau + Tests). Design vorläufig „Sprecherspur“. Internationaler Name: Vorschläge im App Store geprüft – „Verba“ ist schon von einer fast gleichen App belegt; vorläufiger Favorit „Ipsis“ (lateinisch „mit genau diesen Worten“), Markenprüfung und Astra-Runde folgen.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
   "naechstes": "Astra-Urteil auswerten, Platz 1 festlegen, App darauf umbauen.",
@@ -587,6 +587,6 @@
       "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/VERLAUF.md"
     }
   ],
-  "aktualisiert": "2026-12-14 18:05",
+  "aktualisiert": "2026-12-14 21:45",
   "von": "Konto 2 · 1 App-Programmierung › Mitschrift (Wortlaut)"
 }
