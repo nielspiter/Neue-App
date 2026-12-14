@@ -1,0 +1,80 @@
+# Satzbuch: App-Store-Texte, Português (pt-PT)
+
+Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+
+## Name
+
+```text
+Satzbuch – Diário de treino
+```
+
+## Untertitel / Subtitle
+
+```text
+Musculação, sem conta
+```
+
+## Werbetext / Promotional text
+
+```text
+Regista séries, kg e repetições em poucos toques, vê os valores da última vez e usa o temporizador de descanso. Histórico completo sempre grátis, sem conta.
+```
+
+## Schlüsselwörter / Keywords
+
+```text
+ginásio,fitness,pesos,força,rotina,exercícios,descanso,temporizador,técnica,progresso,halteres
+```
+
+## Beschreibung / Description
+
+```text
+O Satzbuch é um diário de treino de força, sem treinador e sem conta. Registas séries, peso e repetições em poucos toques, vês o que fizeste da última vez e acompanhas o teu progresso.
+
+REGISTA O TEU TREINO
+• Começa um treino vazio com um toque ou abre uma rotina.
+• Em cada série: valores da última vez, kg, repetições, visto. Um toque nos valores anteriores copia-os.
+• O temporizador de descanso arranca quando marcas uma série, ±15 segundos, com notificação se quiseres.
+• «Subir?»: se da última vez completaste todas as séries, o Satzbuch sugere um pouco mais e diz porquê.
+
+ROTINAS E EXERCÍCIOS
+• As tuas rotinas, organizadas em pastas.
+• 6 planos para principiantes, p. ex. corpo inteiro, em casa sem equipamento ou circuito de máquinas.
+• 61 exercícios com pesquisa e filtro por grupo muscular, e ainda os teus próprios exercícios.
+
+PROGRESSO
+• Histórico de todos os treinos com sequência semanal e calendário.
+• Estatísticas: volume por semana, séries por grupo muscular, recordes pessoais com data.
+• Registo do peso corporal.
+• Exporta todos os treinos como tabela (CSV).
+
+VERIFICA A TUA TÉCNICA
+A página de cada exercício tem o separador «Técnica» para agachamento, peso morto, flexões, prancha de antebraços, afundos e press militar:
+• Verificação por vídeo: o iPhone estima os ângulos das articulações ao longo do movimento e conta as repetições. O vídeo é analisado apenas no teu iPhone. Sempre grátis.
+• Verificação por foto: uma foto de lado é enviada a um serviço de IA para análise. Recebes no máximo três indicações, cada uma com uma dica para a próxima série. Não guardamos a foto. Antes da primeira foto, a app pede o teu consentimento.
+
+PRIVACIDADE
+Sem conta. O teu diário, o histórico e os vídeos ficam no teu iPhone. Só a verificação por foto envia uma foto, que não guardamos. Sem anúncios, sem rastreio. Apagas todos os dados em Eu → Definições.
+
+GRÁTIS E SUBSCRIÇÃO
+Sempre grátis: registar treinos, todo o histórico e todos os gráficos, todos os planos para principiantes, 3 rotinas próprias, 7 exercícios próprios, 3 verificações por foto com IA e a verificação por vídeo.
+A subscrição desbloqueia rotinas e exercícios próprios ilimitados e mais verificações por foto com IA: 2,99 € por mês ou 21,99 € por ano com 7 dias grátis. Noutros países, a App Store mostra o preço na tua moeda.
+O pagamento é cobrado no teu ID Apple. A subscrição renova-se automaticamente, a menos que a canceles pelo menos 24 horas antes do fim do período atual. Cancela quando quiseres em Definições do iPhone → o teu nome → Subscrições.
+
+Termos de utilização (EULA padrão da Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacidade: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
+
+O Satzbuch destina-se a maiores de 16 anos. Dá indicações sobre a técnica e não substitui um treinador nem aconselhamento médico. Se sentires dor, para o exercício.
+```
+
+## Neu in 1.0 / What's New in 1.0
+
+```text
+Primeira versão do Satzbuch: regista treinos depressa com os valores anteriores e temporizador de descanso, rotinas e planos para principiantes, estatísticas, calendário e recordes, e ainda a verificação da técnica por foto ou vídeo.
+```
+
+## Zeichenzahlen / Character counts
+
+Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
+
+Name 27/30 · Untertitel 21/30 · Werbetext 156/170 · Schlüsselwörter 94/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2899/4000 · Neu in 1.0 233/4000

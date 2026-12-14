@@ -1,0 +1,80 @@
+# Satzbuch: App-Store-Texte, English (en-US / en-GB)
+
+Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+
+## Name
+
+```text
+Satzbuch – Workout Log
+```
+
+## Untertitel / Subtitle
+
+```text
+Strength training, no account
+```
+
+## Werbetext / Promotional text
+
+```text
+Log sets, kg and reps in a few taps, see last time's numbers and run a rest timer. Your full history is always free, with no account.
+```
+
+## Schlüsselwörter / Keywords
+
+```text
+gym,fitness,lifting,weightlifting,tracker,planner,routine,rest,timer,technique,progress,diary,sets
+```
+
+## Beschreibung / Description
+
+```text
+Satzbuch is a training log for strength training, without a coach and without an account. Log sets, weight and reps in a few taps, see what you did last time and keep an eye on your progress.
+
+LOG YOUR WORKOUT
+• Start an empty workout with one tap or open a routine.
+• Each set: last time's numbers, kg, reps, check mark. Tap last time's numbers to copy them.
+• The rest timer starts when you check off a set, ±15 seconds, with a notification if you like.
+• "Go up?": if you hit every set last time, Satzbuch suggests a little more and tells you why.
+
+ROUTINES AND EXERCISES
+• Your own routines, sorted into folders.
+• 6 beginner plans, e.g. full body, at home with no equipment, or a machine circuit.
+• 61 exercises with search and a muscle-group filter, plus your own exercises.
+
+PROGRESS
+• History of all workouts with weekly streak and calendar.
+• Statistics: volume per week, sets per muscle group, personal records with dates.
+• Track your body weight.
+• Export all workouts as a table (CSV).
+
+CHECK YOUR TECHNIQUE
+The exercise page has a "Technique" tab for squat, deadlift, push-up, forearm plank, lunge and overhead press:
+• Video check: your iPhone estimates joint angles across the movement and counts reps. The video is analysed only on your iPhone. Always free.
+• Photo check: a side-view photo is sent to an AI service for analysis. You get up to three pointers, each with a cue for your next set. We do not store the photo. The app asks for your consent before the first photo.
+
+PRIVACY
+No account. Your log, history and videos stay on your iPhone. Only the photo check sends a photo; we do not store it. No ads, no tracking. Delete all data under Me → Settings.
+
+FREE AND SUBSCRIPTION
+Always free: logging workouts, your full history and all charts, all beginner plans, 3 own routines, 7 own exercises, 3 AI photo checks and the video check.
+The subscription unlocks unlimited own routines and exercises plus more AI photo checks: €2.99 a month or €21.99 a year with a 7-day free trial. In other countries the App Store shows the price in your currency.
+Payment is charged to your Apple ID. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Cancel anytime in iPhone Settings → your name → Subscriptions.
+
+Terms of use (Apple standard EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy policy: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
+
+Satzbuch is for ages 16 and up. It gives pointers on technique and does not replace a coach or medical advice. If something hurts, stop the exercise.
+```
+
+## Neu in 1.0 / What's New in 1.0
+
+```text
+The first version of Satzbuch: fast workout logging with last time's numbers and a rest timer, routines and beginner plans, statistics, calendar and records, plus the technique check by photo or video.
+```
+
+## Zeichenzahlen / Character counts
+
+Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
+
+Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2616/4000 · Neu in 1.0 201/4000
