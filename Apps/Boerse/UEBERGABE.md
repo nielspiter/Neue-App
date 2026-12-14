@@ -1,4 +1,4 @@
-# Übergabe Börse / Depotlupe (Konto 2) – Stand 14.12.2026 23:00 Wien
+# Übergabe Börse / Depotlupe (Konto 2) – Stand 14.12.2026 23:30 Wien (Teil 2)
 
 Zweig: `claude/boerse-leitbild` (von hebc7k). Koordination: cznay1 (`koordination/projektseite/projekte/boerse.json`, `koordination/entscheidungen/boerse.md`).
 Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlegen).
@@ -9,6 +9,13 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Entwürfe: entwuerfe/stile.json (5 Stile, Empfehlung „Sparbuch“), html/s1..7-v1..5 (v1 = getquin-Nachzeichnung), bilder/, auswahl.html; Stilregister eingetragen.
 - Bewertung Runde 1 blind (entwuerfe/bewertung.md, bewertung-unteragent.md): vorläufig S1 v4, S2 v5, S3 v4, S4 v5, S5 v3, S6 v2, S7 v2.
 - Grundgerüst App (Sources, Resources 8 Sprachen, Tests); scripts/aktive_apps.txt auf diesem Zweig um Boerse ergänzt.
+
+## Teil 2 (14.12. 23:30)
+- Namensprüfung Claude Runde 1: Nummo, Orvio, Ledgo raus, Clarivo heikel; engere Wahl Folivo, Belego, Kapira (marke/name-claude.md).
+- docs/depotlupe/privacy.html + support.html angelegt (nach Namenswahl Ordner und Texte umbenennen).
+- Aufbau-Variante an die Steuerung gemeldet; Hürde Markenregister in HUERDEN.md.
+- Übersetzungs-Gegenlesen (Astra sprachen-boerse-1) erst NACH der Namenswahl stellen (Name steckt in den Texten).
+- Prüflauf 49335283530 stand um 23:30 noch in der Warteschlange (Mac-Rechner knapp).
 
 ## Offen (Reihenfolge)
 0. Name/Marke (SOLL §10): Astra-Lauf frage-name-boerse-1 abholen, eigene 8 Namen (marke/name-claude.md) prüfen (Websuche App Store/Marken/Domains), blind gemeinsam bewerten, übernehmen; danach Symbol und Stil abstimmen; Anzeigename in project.yml/Recipe/Texten ersetzen.
