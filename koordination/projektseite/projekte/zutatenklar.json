@@ -1,7 +1,7 @@
 {
   "id": "zutatenklar",
   "leitbild": "Yuka",
-  "stand": "Platz 1 „Zutatenverzeichnis“ gebaut (noch nicht kompiliert, Prüflauf 15.12.); Name/Logo mit Astra begonnen (Arbeitsname fällt als deutsch durch).",
+  "stand": "Neues leichtes Aussehen nach dem Design-Standard eingebaut (noch nicht kompiliert, Prüflauf ab 1:00 Wien); internationaler Name in Runde 2 mit Astra.",
   "stand_datum": "2026-12-14",
   "ampel": "gruen",
   "fortschritt": 64,
@@ -521,7 +521,7 @@
       "titel": "Name international (Claude + Astra, bis 3 Runden)",
       "status": "läuft",
       "datum": "2026-12-14",
-      "ergebnis": "Claude: 10 Namen geprüft, Platz 1 Komposa (Apps/Zutatenklar/marke/namen-claude.md); Astra-Auftrag frage-name-zutatenklar-1 eingereicht",
+      "ergebnis": "Claude 10 + Astra 9 Namen; Astra Platz 1 Listinta. Runde 2 (blinde Bewertung aller 13) läuft (Apps/Zutatenklar/marke/namen-blind.md)",
       "link": "",
       "stunden": 3
     },
@@ -541,7 +541,7 @@
       "titel": "Designvorlagen nach Dauerregel (≥ 3 Claude + ≥ 3 Astra) aus der Markenidee",
       "status": "läuft",
       "datum": "2026-12-14",
-      "ergebnis": "Claude: 5 Stile (Fassung 2); Astra-Entwürfe frage-design-zutatenklar-entwurf-1 ausstehend",
+      "ergebnis": "Projektstandard Design 23:25: Grundstil „Leicht“ (hell, runde Karten, SF Pro, Mandarine) zentral eingebaut; Blindtest + Astra offen",
       "link": "",
       "stunden": 3
     },
