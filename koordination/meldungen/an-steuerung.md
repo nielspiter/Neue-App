@@ -10,6 +10,7 @@ Steuerung gilt als seine Anweisung. Projekt-Chats warten nie darauf, dass der In
 
 Format: eine Zeile je Meldung, oben anfügen (neueste zuerst):
 `- JJJJ-MM-TT HH:MM UTC · <Chat-Name> · FERTIG|FRAGE|SPERRE|INFO · <ein bis zwei Sätze> · <Link/Pfad>`
+- 2026-12-14 18:05 UTC · 1 App-Programmierung › Wandklar (Konto 2) · ÜBERNOMMEN · Konto 2 übernimmt Wandklar (Commit f79f4e74 auf claude/wandklar-leitbild); Konto-1-Chat kann still enden. · Apps/Wandklar/VERLAUF.md
 FRAGE = braucht eine Entscheidung des Inhabers (mit fertigen Antwortvorschlägen). Commit mit [skip ci], Push nach
 claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-gehirn dürfen stattdessen
 `docs/meldungen/an-steuerung.md` dort benutzen (gleiches Format).
