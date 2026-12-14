@@ -2,3 +2,9 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+
+- 2026-12-14 15:30 Wien · Annahme: Gestaltung nach Platz 1 „Tinte & Papier“ (Satz B Welt 1) für alle Bildschirme, bis der Inhaber auf der Entwurfsseite https://claude.ai/artifact/JCZWKYbUDB1g8kooBXbzPZ anders wählt. Grund: Grundregel „Alles auf Auto“, Platz 1 passt zum Soll. · Chat „1 App-Programmierung › Mitschrift (Wortlaut)“ Konto 1
+- 2026-12-14 15:30 Wien · Annahme: Sprache der App (Ich › „Sprache der App“: Wie das iPhone, DE, EN, FR, ES, IT, PT, NL, PL) ist getrennt von der Sprache der Spracherkennung (Ich › „Sprache der Erkennung“). Grund: man will z. B. ein englisches Gespräch abschreiben und die App auf Deutsch bedienen. Erkennung zusätzlich pt-PT, nl-NL, pl-PL. · dito
+- 2026-12-14 15:30 Wien · Annahme: Prüflauf ohne Rückfrage (SOLL.md Nachtrag 14:00). Dafür baut die CI auf dem App-Zweig nur Wortlaut (scripts/aktive_apps.txt nur auf claude/mitschrift-leitbild geändert; vor dem Einmischen in den Sammelzweig zurücksetzen). · dito
+- 2026-12-14 15:30 Wien · Annahme: Aufnahmen werden nicht von der iCloud-Sicherung des iPhones ausgenommen (Sicherung gehört dem Nutzer, Wortlaut selbst überträgt nichts). Frage dazu auf der Projektseite. · dito
+- 2026-12-14 15:30 Wien · Annahme: Gratis 3 Gespräche je Woche, beliebig lang; Wortlaut Plus (Abo) für unbegrenzt, mehr als 2 Ordner, PDF/SRT, Zusammenfassung. Preise nach Handbuch Teil E, endgültig vor dem Einreichen. · dito

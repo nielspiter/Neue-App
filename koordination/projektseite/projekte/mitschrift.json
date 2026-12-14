@@ -1,0 +1,492 @@
+{
+ "name": "Wortlaut (Gesprächs-Mitschrift)",
+ "kurz": "Gespräche aufnehmen und auf dem iPhone abschreiben lassen, mit Sprechern, Suche, Ordnern und Teilen. Ton und Text verlassen das iPhone nicht.",
+ "leitbild": "Otter",
+ "leitbild_info": {
+  "apple_login": "ja (Anmeldung mit Apple, Google, Microsoft)",
+  "icloud": "nein (eigenes Otter-Konto gleicht ab)",
+  "web": "ja (otter.ai)",
+  "weitere_geraete": "iPhone, iPad, Android, Web, Chrome-Erweiterung",
+  "quellen": [
+   "https://otter.ai",
+   "https://help.otter.ai"
+  ],
+  "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
+  "stand": "2026-12-14"
+ },
+ "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
+ "ampel": "gruen",
+ "fortschritt": 55,
+ "stand": "Erste Fassung gebaut (Platz 1 „Tinte & Papier“); Sprachauswahl mit 8 Sprachen eingebaut, Übersetzungen laufen; als Nächstes erster Prüflauf auf GitHub.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Alle Bildschirme des Solls gebaut; noch nicht vom Compiler geprüft.",
+ "naechstes": "Prüflauf auf GitHub (Bau und Tests), Fehler beheben, dann Testversion.",
+ "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "soll": "Otter erforscht, Soll fertig",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "8 Bildschirme, Satz A + B",
+   "ist": "veröffentlicht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Erste Fassung gebaut",
+   "soll": "Gespräche, Ordner, Aufnehmen, Suche, Ich",
+   "ist": "gebaut, noch nicht übersetzt (kein Mac)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "8 Sprachen + Sprachauswahl",
+   "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
+   "ist": "Auswahl fertig, Texte in Arbeit",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Prüflauf auf GitHub grün",
+   "soll": "Bau und Tests ohne Fehler",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "auf Ihrem iPhone",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Store-Texte, Fotos, Datenschutz in 8 Sprachen",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-13",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe und Einreichen",
+   "soll": "Messlatte + Ihr Ja",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-20",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-27",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer Otter, Vergleich Whisper Notes und Apple Sprachmemos.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Auftritt von Otter ausgewertet.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten von Otter gelesen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob: Genauigkeit, Suche; Klage: Cloud-Zwang, Abo-Druck.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Video-Links an den Video-Chat (docs/leitbild/videos/auftraege.md).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Auswertung durch den Video-Chat steht aus.",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste mit Quellen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü, Abläufe, Bezahlseite beschrieben.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: Aufnahme und Abschrift nur auf dem iPhone, kein Proxy.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/SOLL.md",
+   "stunden": 1.5,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Leiste mit Aufnahme-Knopf in der Mitte (.dock), direkt zur Aufnahme.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/SOLL.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "16 Entwürfe Satz A (Konto 1).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/entwuerfe/quellen/a/satz-a.html",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Satz B von Konto 2, zwei Welten.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/entwuerfe/quellen/b/satz-b.html",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Entwurfsseite veröffentlicht, Platz 1 „Tinte & Papier“.",
+   "link": "https://claude.ai/artifact/JCZWKYbUDB1g8kooBXbzPZ",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Bis zu Ihrer Wahl wird mit Platz 1 gebaut (Annahme).",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Ordner, project.yml, Rezept.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/Sources/Recipe.swift",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gespräche-Liste und Leiste.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/Sources/Views/ConversationsView.swift",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Aufnahme mit Abschrift auf dem Gerät, Abschrift-Ansicht mit Sprechern, Markieren, Teilen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/Sources/Views/TranscriptView.swift",
+   "stunden": 6,
+   "stunden_ist": 6
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Ordner, Suche, Ich mit Datenblatt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/Sources/Views/ProfileView.swift",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gratis 3 Gespräche/Woche, Bezahlseite einmal nach erster Abschrift.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/Sources/Views/RootView.swift",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Sprachauswahl eingebaut (Ich › Sprache der App), Texte FR/ES/IT/PT/NL/PL in Arbeit.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/Sources/L10n.swift",
+   "stunden": 3
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Gegenlesen durch zweites Modell folgt nach den Übersetzungen.",
+   "link": "",
+   "nr": 21,
+   "stunden": 1
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Durchsicht durch zweiten Agenten, 3 Laufzeitfehler behoben.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/UEBERGABE.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Otter",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/LEITBILD.md",
+   "beschreibung": "Menü, Abläufe, Funktionsliste, Bezahlseite"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "art": "Konzept",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/SOLL.md",
+   "beschreibung": "Aufnahme und Abschrift nur auf dem iPhone"
+  },
+  {
+   "titel": "Entwurfsseite",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/JCZWKYbUDB1g8kooBXbzPZ",
+   "beschreibung": "8 Bildschirme, Satz A und B, Platz 1–4"
+  },
+  {
+   "titel": "App-Quelltext erste Fassung",
+   "art": "App",
+   "version": "1.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/mitschrift-leitbild/Apps/Wortlaut",
+   "beschreibung": "Alle Bildschirme, Sprachauswahl, noch nicht kompiliert"
+  }
+ ],
+ "festlegungen": [
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Gestaltung Platz 1 „Tinte & Papier“ bis zu Ihrer Wahl."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Sprache der App getrennt von der Sprache der Spracherkennung."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Gratis 3 Gespräche je Woche; Abo für unbegrenzt, Ordner, PDF/SRT, Zusammenfassung."
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Konto 1: Leitbild Otter, Soll, Entwürfe Satz A."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Konto 2: Entwürfe Satz B, Entwurfsseite, erste vollständige App-Fassung."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Konto 1 (Nachfolger): Sprachauswahl und 8 Sprachen, Prüflauf vorbereitet."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Übergabe",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/UEBERGABE.md"
+  },
+  {
+   "titel": "Gesprächsbuch",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/VERLAUF.md"
+  }
+ ],
+ "aktualisiert": "2026-12-14",
+ "von": "Konto 1 · 1 App-Programmierung › Mitschrift (Wortlaut)"
+}

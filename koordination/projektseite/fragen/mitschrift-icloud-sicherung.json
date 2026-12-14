@@ -1,0 +1,18 @@
+{
+ "id": "mitschrift-icloud-sicherung",
+ "projekt": "mitschrift",
+ "art": "entscheidung",
+ "frage": "Sollen Ihre Aufnahmen in Wortlaut bei der iCloud-Sicherung des iPhones mitgesichert werden?",
+ "warum": "Mit Sicherung gehen Aufnahmen bei einem neuen iPhone nicht verloren. Ohne Sicherung liegen sie wirklich nur auf diesem einen Gerät. Wortlaut selbst schickt nichts weg.",
+ "optionen": [
+  "Ja, mitsichern (so ist es gebaut)",
+  "Nein, von der Sicherung ausnehmen",
+  "Als Schalter unter „Ich“ anbieten"
+ ],
+ "empfehlung": 0,
+ "anleitung": [],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Chat 1 App-Programmierung › Mitschrift (Wortlaut), Annahme in koordination/entscheidungen/wortlaut.md",
+ "erstellt": "2026-12-14"
+}

@@ -1,0 +1,18 @@
+{
+ "id": "mitschrift-entwuerfe",
+ "projekt": "mitschrift",
+ "art": "entscheidung",
+ "frage": "Welches Aussehen soll Wortlaut haben?",
+ "warum": "Auf der Entwurfsseite https://claude.ai/artifact/JCZWKYbUDB1g8kooBXbzPZ stehen je Bildschirm vier Entwürfe. Gebaut wird mit Platz 1, bis Sie anders wählen.",
+ "optionen": [
+  "Platz 1 „Tinte & Papier“ passt",
+  "Lieber „Nacht & Bernstein“ (dunkel)",
+  "Ich wähle je Bildschirm auf der Entwurfsseite"
+ ],
+ "empfehlung": 0,
+ "anleitung": [],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Chat 1 App-Programmierung › Mitschrift (Wortlaut)",
+ "erstellt": "2026-12-14"
+}
