@@ -3,3 +3,4 @@
 | Zeit | Konto | Anweisung (wörtlich) | Ergebnis |
 |---|---|---|---|
 | 14.12.2026 ~17:40 Wien | Konto 1 | „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch.“ (Startauftrag eltern.md) | Zweig `claude/eltern-leitbild`, Leitbild OFW, Soll-Konzept, Arbeitsname Pendelplan |
+| 2026-12-14 21:50 | Konto 2 | Startauftrag eltern.md / Wecker | Übernahme; Recherche, Name, 40 Entwürfe, Zweitprüfer, Proxy-Rezept, App erste Fassung, Prüflauf gestartet |
