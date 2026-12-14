@@ -35,7 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [FunnelDisplay-Variable.ttf, FunnelSans-Variable.ttf, SometypeMono-Variable.ttf]
+        UIAppFonts: [HubotSans-Variable.ttf, PathwayExtreme-Variable.ttf, VictorMono-Variable.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.nielspiter.preiswacht.refresh]

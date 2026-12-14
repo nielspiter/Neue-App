@@ -32,12 +32,14 @@ struct AddWatchView: View {
     @State private var working = false
     @State private var message = ""
     @State private var consent = false
+    @State private var clipHasURL = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(T("add.title")).font(Typo.head(34)).foregroundStyle(Palette.ink)
+                    if clipHasURL { clipBox }
                     picker
                     switch way {
                     case .photo: photoPart
@@ -58,7 +60,11 @@ struct AddWatchView: View {
             }
             .background(Palette.paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } } }
-            .onAppear { consent = AIConsent.isGiven(for: core.config.aiService) }
+            .onAppear {
+                consent = AIConsent.isGiven(for: core.config.aiService)
+                // Nur prüfen, OB ein Link kopiert ist (ohne Einfüge-Rückfrage); gelesen wird erst beim Tippen auf „Einfügen“.
+                clipHasURL = UIPasteboard.general.hasURLs
+            }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 Task {
@@ -70,6 +76,30 @@ struct AddWatchView: View {
                 CameraPicker { data in Task { await read(data) } }.ignoresSafeArea()
             }
         }
+    }
+
+    /// „Link erkannt“-Kasten (aus Entwurf V4 übernommen): ein kopierter Link wird mit einem Tipp bewacht.
+    private var clipBox: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("add.clip.title").upper).font(Typo.label).foregroundStyle(Palette.muted)
+            Text(T("add.clip.hint")).font(Typo.text(15, .medium)).foregroundStyle(Palette.ink)
+            PasteButton(payloadType: URL.self) { urls in
+                guard let url = urls.first else { return }
+                Task { @MainActor in
+                    link = url.absoluteString
+                    way = .link
+                    clipHasURL = false
+                    await fetchLink()
+                }
+            }
+            .buttonBorderShape(.roundedRectangle(radius: Palette.radius))
+            .tint(Palette.accent)
+            .labelStyle(.titleAndIcon)
+            .accessibilityIdentifier("pasteLink")
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(Rectangle().stroke(Palette.ink, lineWidth: Palette.rule))
     }
 
     /// Drei Wege als eckige Schalter mit Unterstrich (keine Standard-Segmente).

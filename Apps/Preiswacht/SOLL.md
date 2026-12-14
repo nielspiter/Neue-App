@@ -52,3 +52,12 @@ Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Clo
   Nutzer gespeicherter Seiten in Nutzerfrequenz (≤ 1×/Std.) ist wie ein Browserbesuch.
 - Recht: Preisangaben ohne Gewähr, Hinweis in der App. Markennamen der Shops nur als Text (Domain), keine Logos.
 - Daten: Foto an KI (Datenblatt).
+
+## 11. Marke und Gestaltung (Nachtrag 19:50, Reihenfolge Name → Idee → Logo → Grundstil → Bildschirme)
+- Name: **Lowtag** („low price tag“), in allen 8 Sprachen sprechbar; Websuche ohne gleichnamige Marke (marke/NAMEN.md). Amtliche Recherche = Hürde.
+- Markenidee: Das Preisschild, das sich merkt, wie tief der Preis fallen soll – Anhänger mit gelber Kerbe auf Wunschpreis-Höhe. Ruhig, wachsam, sachlich.
+- Logo: „Kerbe“ (marke/logo/a-kerbe.svg), Platz 1 Claude + blind; App-Symbol gesetzt.
+- Grundstil folgt der Idee: „Pegellatte“ bleibt (Petrol = Schild-Grund, Signalgelb ausschließlich Wunschpreis-Kerbe/-Linie, Tusche für Zahlen).
+  Formen aus dem Logo: spitz zulaufende Anhänger-Form für Wache-Karten-Kopf, Lochkreis als Status-Punkt, waagrechte Kerbe als Zielband im Diagramm.
+- Sprachumschalter von Anfang an (Profil → Sprache, 8 Sprachen).
+- Offen: Astra-Runde zu Name/Logo/Stil (bis 3 Runden), sobald OpenAI-Guthaben da ist; Ergebnis übernimmt ohne Rückfrage.

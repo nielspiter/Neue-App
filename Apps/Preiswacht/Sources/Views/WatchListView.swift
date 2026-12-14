@@ -22,7 +22,19 @@ struct WatchListView: View {
                     if watches.isEmpty {
                         intro
                     } else {
-                        ForEach(watches) { w in
+                        if let top = watches.first {
+                            NavigationLink(value: top.uuid) { NextHitHero(watch: top) }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button(role: .destructive) { delete(top) } label: { Label(T("action.delete"), systemImage: "trash") }
+                                }
+                        }
+                        if watches.count > 1 {
+                            Text(T("list.others").upper).font(Typo.label).foregroundStyle(Palette.muted)
+                                .padding(.top, 22).padding(.bottom, 4)
+                            GaugeRule()
+                        }
+                        ForEach(watches.dropFirst()) { w in
                             NavigationLink(value: w.uuid) { WatchRow(watch: w) }
                                 .buttonStyle(.plain)
                                 .contextMenu {
@@ -48,7 +60,10 @@ struct WatchListView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("tab.watch")).font(Typo.head(44)).foregroundStyle(Palette.ink)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                TagMark(width: watches.isEmpty ? 22 : 16)
+                Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
+            }
             let reached = watches.filter { PriceRules.gap(current: $0.current, target: $0.targetPrice) == 0 }.count
             Text(T("list.summary", watches.count, reached))
                 .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
@@ -86,21 +101,21 @@ struct WatchRow: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(watch.displayShop.upper).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
-                    Text(watch.title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text(watch.title).font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     HStack(spacing: 6) {
                         TrendMark(trend: watch.trend)
                         Text(watch.current.map { $0.money(watch.currency) } ?? "–")
-                            .font(Typo.price(24)).foregroundStyle(Palette.ink)
+                            .font(Typo.price(18)).foregroundStyle(Palette.ink)
                     }
                     status
                 }
             }
-            PegelBar(fill: PriceRules.fill(current: watch.current, target: watch.targetPrice), height: 10)
+            PegelBar(fill: PriceRules.fill(current: watch.current, target: watch.targetPrice), height: 6)
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -117,5 +132,50 @@ struct WatchRow: View {
         } else if !watch.lastError.isEmpty {
             Text(PriceRules.errorText(watch.lastError)).font(Typo.text(12.5, .medium, .caption)).foregroundStyle(Palette.up)
         }
+    }
+}
+
+/// Entwurf „Nächster Treffer“ (Platz 1, Runde 1): die Wache, die dem Wunschpreis am nächsten ist, riesig mit Preistreppe;
+/// alle übrigen als schmale Zeilen darunter – bewusste Ungleichheit statt gleich großer Karten.
+struct NextHitHero: View {
+    let watch: Watch
+
+    private var reached: Bool { PriceRules.gap(current: watch.current, target: watch.targetPrice) == 0 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("list.next").upper).font(Typo.label).foregroundStyle(Palette.muted)
+            Text(watch.title).font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(watch.current.map { $0.money(watch.currency) } ?? "–")
+                    .font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+                    .minimumScaleFactor(0.5).lineLimit(1)
+                if reached {
+                    Text(T("status.reached").upper).font(Typo.label).foregroundStyle(Palette.onMark)
+                        .padding(.horizontal, 6).padding(.vertical, 3).background(Palette.mark)
+                } else {
+                    TrendMark(trend: watch.trend)
+                }
+            }
+            Group {
+                if let target = watch.targetPrice {
+                    Text(T("list.next.target", target.money(watch.currency), watch.displayShop))
+                } else {
+                    Text(watch.displayShop)
+                }
+            }
+            .font(Typo.text(14, .medium)).foregroundStyle(Palette.muted)
+            if let gap = PriceRules.gap(current: watch.current, target: watch.targetPrice), gap > 0 {
+                Text(T("detail.gap", gap.money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
+            }
+            if !watch.marks.isEmpty {
+                PriceStairs(watch: watch).frame(height: 130).padding(.top, 10)
+            } else {
+                PegelBar(fill: PriceRules.fill(current: watch.current, target: watch.targetPrice)).padding(.top, 10)
+            }
+        }
+        .padding(.top, 18)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

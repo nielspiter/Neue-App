@@ -33,19 +33,19 @@ enum Palette {
     }
 }
 
-/// Schrift-Rangordnung: Funnel Display für Titel, Funnel Sans für Text, Sometype Mono für Preise und Messwerte.
+/// Schrift-Rangordnung: Hubot Sans (schmal) für Titel, Pathway Extreme für Text, Victor Mono für Preise und Messwerte.
 enum Typo {
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("Funnel Display", size: size, relativeTo: style).weight(.heavy)
+        .custom("Hubot Sans", size: size, relativeTo: style).weight(.heavy)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .custom("Funnel Sans", size: size, relativeTo: style).weight(weight)
+        .custom("Pathway Extreme", size: size, relativeTo: style).weight(weight)
     }
 
     /// Preise und Zahlen, gleich breite Ziffern.
     static func price(_ size: CGFloat, _ weight: Font.Weight = .bold, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Sometype Mono", size: size, relativeTo: style).weight(weight)
+        .custom("Victor Mono", size: size, relativeTo: style).weight(weight)
     }
 
     /// Kleine Bezeichnung in Großbuchstaben (wie die Beschriftung einer Messlatte).
@@ -118,6 +118,39 @@ struct TrendMark: View {
         .stroke(trend == .down ? Palette.down : trend == .up ? Palette.up : Palette.muted, style: StrokeStyle(lineWidth: 2.5, lineCap: .square))
         .frame(width: 14, height: 14)
         .accessibilityLabel(T(trend == .down ? "trend.down" : trend == .up ? "trend.up" : "trend.flat"))
+    }
+}
+
+/// Umriss des Lowtag-Anhängers: Rechteck, unten spitz zulaufend (Logo „Kerbe“).
+struct TagOutline: Shape {
+    func path(in r: CGRect) -> Path {
+        let tip = r.width * 0.42
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - tip))
+        p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - tip))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Kleines Markenzeichen wie das App-Symbol: Anhänger mit Lochkreis und gelber Wunschpreis-Kerbe.
+struct TagMark: View {
+    var width: CGFloat = 18
+
+    var body: some View {
+        let h = width * 1.73
+        ZStack(alignment: .top) {
+            TagOutline().fill(Palette.accent)
+            Circle().fill(Palette.paper).frame(width: width * 0.24, height: width * 0.24)
+                .padding(.top, width * 0.2)
+            Rectangle().fill(Palette.mark).frame(width: width * 1.3, height: width * 0.16)
+                .padding(.top, h * 0.56)
+        }
+        .frame(width: width, height: h)
+        .accessibilityHidden(true)
     }
 }
 

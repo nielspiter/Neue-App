@@ -1,6 +1,6 @@
 # Übergabe Preiswacht (Projekt preisalarme) – Konto 2
 
-Stand 14.12.2026 ca. 21:00 Wien · Zweig `claude/preisalarme-leitbild` (von hebc7k) · Prüflauf-Zweig `claude/preisalarme-leitbild-lauf`
+Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` (von hebc7k) · Prüflauf-Zweig `claude/preisalarme-leitbild-lauf`
 (nur `scripts/aktive_apps.txt` = Preiswacht, damit die CI nur diese App baut; nie einmischen).
 
 ## Stand
@@ -8,19 +8,37 @@ Stand 14.12.2026 ca. 21:00 Wien · Zweig `claude/preisalarme-leitbild` (von hebc
 - Erste Fassung gebaut (noch nicht kompiliert gesehen – Prüflauf gestartet): Wache-Liste, Hinzufügen (Foto per KI / Link / Hand),
   Detail mit Preistreppe (Stufen-Diagramm), Wunschpreis, Messpunkte löschen, Nachkauf-Wache „Gekauft“ (Kassenbon), Profil mit
   Sprache (8), Alarme, Aussehen, Datenblatt. Hintergrundprüfung (BGAppRefresh, nur Plus). Proxy-Rezept `proxy/src/recipes/preiswacht.ts` + Test.
-- Grundstil vorläufig „Pegellatte“ (Petrol #007C89, Tusche, Signalgelb nur Wunschpreis; Funnel Display/Sans + Sometype Mono), alle Werte in
+- Grundstil vorläufig „Pegellatte“ (Petrol #007C89, Tusche, Signalgelb nur Wunschpreis; Hubot Sans + Pathway Extreme + Victor Mono), alle Werte in
   `Sources/Views/Brand.swift`. Noch NICHT durch Entwürfe/Astra gewählt.
 
-## Nächste Schritte (in dieser Reihenfolge)
-1. Prüflauf auswerten (gh api repos/nielspiter/Neue-App/actions/runs?branch=claude/preisalarme-leitbild-lauf), Fehler beheben, auf beiden Zweigen.
-2. Entwürfe nach SOLL.md 15:40/16:30/17:15/17:30/18:15B: 5 Grundstile (Vorschläge unten), je Bildschirm (Wache, Hinzufügen, Detail, Gekauft, Profil,
-   Leiste, Willkommen) Marktführer-Nachzeichnung (idealo) + 4 eigene; Stilregister eintragen; Astra-Auftrag (qa/anfrage.txt, design-preiswacht-entwurf-auftrag.md);
-   Abstimmung bis 3 Runden; Platz 1 sofort einbauen.
-3. Store-Texte 8 Sprachen (STORE.md), Bildschirmfoto-Liste, Übersetzungen gegenlesen lassen.
-4. Prüflauf + TestFlight (testflight.yml), Hürden (HUERDEN.md) vor Veröffentlichung.
+## Erledigt in Teil 2 (14.12. ca. 23:50)
+- Platz 1 eingebaut (Commit d0a6355f, noch nicht kompiliert): Wache „Nächster Treffer“ (`NextHitHero` in WatchListView), Gekauft „Summe zuerst“ +
+  `ClaimButton` „Zurückholen“ (Text in Zwischenablage + Shop öffnen, ohne Link teilen), Ich „Datenblatt zuerst“, Hinzufügen mit „Link erkannt“-Kasten
+  (`PasteButton`, nur `hasURLs` beim Öffnen), Zielband im Diagramm beschriftet (`chart.target`), Willkommen-Text V2, eigene Leisten-Symbole (`TabGlyph`).
+  Neue Texte in allen 8 Sprachen, check_strings grün.
+- STORE.md: Langbeschreibungen FR–PL ergänzt.
+- Astra blockiert: OpenAI-Guthaben leer (HTTP 429, Hürde in HUERDEN.md bekannt). Entwurfs-Astra-Runde und Gegenlesen warten.
+- Name: „Preiswacht“ fällt durch (deutsch). Runde 1 Claude + blind: Platz 1 **Lowtag** vorläufig (marke/NAMEN.md); Astra-Auftrag
+  frage-design-preiswacht-name-1 eingereiht.
 
-Grundstil-Ideen (nicht im Stilregister belegt): Pegellatte (Petrol/Signalgelb, Funnel), Fallblatt-Anzeige (Tafelschwarz, Klappziffern, Sometype Mono/Geologica),
-Wächteruhr (Graphit + Stempel-Magenta, Fragment Mono/Reddit Sans), Tiefenmesser (Tiefsee #062C43 + Leuchtkoralle, Krona One/Host Grotesk), Coupon-Schere (Kobalt, Strichlinien).
+## Erledigt in Teil 3 (14.12.)
+- Prüflauf 49332429589 geprüft: weiter in der Mac-Warteschlange (queued, nur Bau-Job offen; Übersetzungen/Proxy grün).
+- Markenprüfung Lowtag (Websuche): keine gleichnamige Marke/App; nah nur LOTAG (US, Ladegeräte) → Lowtag hält (marke/NAMEN.md).
+- Markenidee festgehalten; 3 Logo-SVGs (marke/logo/), blind + Claude: Platz 1 „A Kerbe“ → als App-Symbol (icon.png) eingesetzt.
+- Umbenennung sichtbar: CFBundleDisplayName, alle Localizable-Texte, Recipe.displayName, STORE.md → „Lowtag“ (Ordner, Zweig, Typnamen bleiben).
+
+- Wecker 16:53 UTC: Astra wieder da (Auftrag 20:20). Zeilen frage-design-preiswacht-entwurf-1 und -name-1 in anfrage.txt offen; Lauf 49339915189 lief schon → keinen parallel starten.
+  Ergebnisse dann in docs/qualitaet/gegenlesen/frage-design-preiswacht-*.md (cznay1). Logo-Form `TagMark` + `TagOutline` (Brand.swift) im Start-Kopf eingebaut (nicht kompiliert).
+
+## Nächste Schritte (Teil 3, in dieser Reihenfolge)
+1. Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
+   Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,
+   -leitbild in -lauf mergen (aktive_apps.txt bleibt „Preiswacht“), Push OHNE [skip ci] → neuer Lauf mit Platz-1-Fassung.
+2. ERLEDIGT (Teil 3): Markenprüfung Lowtag/Lowmark (Websuche EUIPO/USPTO, Domains), Ergebnis in marke/NAMEN.md. Hält Lowtag: Markenidee + ≥ 3 Logo-SVGs (marke/), Blindbewertung,
+   dann Umbenennung (CFBundleDisplayName in Resources/*/InfoPlist.strings, Texte mit „Preiswacht“, STORE.md; Ordner/Zweig bleiben).
+3. Astra-Antworten abholen (Guthaben seit 20:20 Wien da; Ergebnis-Dateien auf cznay1 prüfen, ggf. Lauf starten wenn keiner läuft) (frage-design-preiswacht-entwurf-1, -name-1): Abstimmung bis 3 Runden, Ergebnis entwuerfe/abstimmung.md.
+4. Grundstil aus Markenidee ableiten (SOLL 19:50 Nr. 3d); Abschnitt „Marke und Gestaltung“ in SOLL.md ergänzen.
+5. Prüflauf grün → TestFlight (testflight.yml), Bildschirmfotos, Projektseite + Meldung.
 
 ## Aufgaben (Projektseite projekte/preisalarme.json)
 | Nr | Aufgabe | Status |
@@ -28,7 +46,11 @@ Wächteruhr (Graphit + Stempel-Magenta, Fragment Mono/Reddit Sans), Tiefenmesser
 | 1–9 | Leitbild, Videos-Auftrag, Soll | erledigt 14.12. |
 | 10 | Aufbau-Variante: quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel | erledigt 14.12. |
 | 15–20 | App-Ordner, Bau, 8 Sprachen | erste Fassung 14.12. |
-| 11–14 | Entwürfe + Astra | offen |
+| 11–13 | Entwürfe Runde 1 (30 Bildschirme, 5 Stile), blinde Bewertung | erledigt 14.12. |
+| 14 | Platz 1 eingebaut; Astra-Abstimmung wartet auf Guthaben | in Arbeit |
+| 26 | Store-Texte 8 Sprachen vollständig (Bildschirmfotos offen) | in Arbeit |
+| 33 | Internationaler Name (Runde 1: Lowtag), Logo | in Arbeit |
+| 34 | Hürde: Astra-Guthaben leer | offen |
 | 21–29 | Gegenlesen, Prüflauf, TestFlight, Store, Hürden, Einreichen | offen |
 
 ## Meilensteine
