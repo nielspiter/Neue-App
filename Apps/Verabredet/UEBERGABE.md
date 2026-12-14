@@ -64,3 +64,10 @@ Nächste Schritte:
   docs/qualitaet/gegenlesen/<name>.md auf cznay1. Dann: Astra-HTML rendern (entwuerfe/astra/), gemeinsame blinde Wahl (Name, dann Entwürfe), Logo je ≥ 3 Symbole.
 - Hilfszweig `claude/partnersuche-blind` ließ sich nicht löschen (Proxy), an Steuerung gemeldet.
 - Neue Aufträge seit 19:50: auftraege.md 23:40 „Dauerregel Recherche + Nachbesserung“ (Variante C: 75 Videos, Design-/Namens-/Logo-Team) – noch nicht gelesen/umgesetzt.
+
+## Stand 14.12.2026 22:10 Wien (Teil 2, Sitzung session_017o49zCy4LbVu49vGPLdcUj)
+- Prüflauf 49388539449 (Zweig `claude/partnersuche-lauf`): Übersetzungen/Proxy grün, „App bauen (Verabredet)“ und Kern-Tests warten auf Mac-Rechner.
+- Astra: Lauf 49385352801 arbeitet die ganze Warteschlange ab; `frage-design-verabredet-entwurf-1`, `frage-name-verabredet-1` noch offen.
+  Neu eingereiht: `frage-logo-verabredet-1` (Eingaben `docs/qualitaet/gegenlesen/eingabe/logo-verabredet*` auf cznay1; startet nach dem laufenden Lauf).
+- Symbol: 5 Claude-Entwürfe `marke/logo/` + `marke/logo-claude.md` (Platz 1 A Zeiger-V). Blindblatt = `entwuerfe/astra-eingabe/`.
+- Offen nach Astra-Namensergebnis: Namen Runde 2 (blinde gemeinsame Bewertung Claude- + Astra-Namen; der Namensauftrag Runde 1 hatte keinen Blindteil).
