@@ -1,4 +1,4 @@
-"""Motiv für das App-Symbol von Depotlupe: Lupe über einem Abrechnungs-Beleg mit drei Zeilen."""
+"""Motiv für das App-Symbol von Belego: Lupe über einem Abrechnungs-Beleg mit drei Zeilen."""
 
 
 def draw(d, S, W):

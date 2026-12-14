@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: was Depotlupe für dieses Land und Ziel zeigt, dazu der Pflicht-Hinweis.
+/// Nach dem Fragebogen: was Belego für dieses Land und Ziel zeigt, dazu der Pflicht-Hinweis.
 struct StartplanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void

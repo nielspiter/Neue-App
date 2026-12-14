@@ -1,10 +1,10 @@
-/* Depotlupe – Texte (nl) */
+/* Belego – Texte (nl) */
 "tab.depot" = "Depot";
 "tab.capture" = "Invoeren";
 "tab.payouts" = "Uitkeringen";
 "tab.knowledge" = "Begrippen";
 "tab.me" = "Ik";
-"disclaimer.first" = "Depotlupe toont uw eigen gegevens en legt begrippen uit. Geen beleggings- of belastingadvies.";
+"disclaimer.first" = "Belego toont uw eigen gegevens en legt begrippen uit. Geen beleggings- of belastingadvies.";
 "disclaimer.short" = "Overzicht van uw eigen gegevens. Geen beleggings- of belastingadvies.";
 "q.welcome.title" = "Uw depot, helder uitgelegd";
 "q.welcome.b1" = "Fotografeer een transactienota of kies een pdf";
@@ -26,7 +26,7 @@
 "q.goal.payouts" = "Wanneer komen uitkeringen binnen?";
 "q.goal.overview" = "Gewoon overzicht";
 "q.finish" = "Verder";
-"plan.title" = "Zo helpt Depotlupe";
+"plan.title" = "Zo helpt Belego";
 "plan.step1" = "Fotografeer een nota of kies een pdf – u controleert elke herkende regel.";
 "plan.goal.costs" = "Kostenbon: lopende kosten per jaar in euro, los van eenmalige kosten.";
 "plan.goal.allowance" = "Vrijstellingsteller: hoeveel dit jaar al is gebruikt.";
@@ -105,7 +105,7 @@
 "glossary.acc.t" = "Herbeleggend";
 "glossary.acc.x" = "Het fonds belegt opbrengsten automatisch opnieuw in plaats van ze uit te keren. Er komt niets op uw rekening, de waarde per deel groeit.";
 "glossary.dist.t" = "Uitkerend";
-"glossary.dist.x" = "Het fonds keert opbrengsten regelmatig uit, vaak per kwartaal. U ziet de bijschrijving op uw rekening en in Depotlupe onder Uitkeringen.";
+"glossary.dist.x" = "Het fonds keert opbrengsten regelmatig uit, vaak per kwartaal. U ziet de bijschrijving op uw rekening en in Belego onder Uitkeringen.";
 "glossary.prepay.t" = "Voorafbelasting (Duitsland)";
 "glossary.prepay.x" = "In Duitsland wordt bij herbeleggende fondsen elk jaar een kleine opbrengst verondersteld en belast, meestal begin januari. Die telt mee voor de vrijstelling.";
 "glossary.exemption.t" = "Vrijstellingsopdracht (Duitsland)";
@@ -115,7 +115,7 @@
 "glossary.isin.t" = "ISIN";
 "glossary.isin.x" = "De wereldwijd unieke code van een effect van 12 tekens, bijvoorbeeld IE00BK5BQT80. De eerste twee letters noemen het land.";
 "glossary.spread.t" = "Spreiding";
-"glossary.spread.x" = "Hoe uw geld verdeeld is over landen, sectoren en afzonderlijke effecten. Depotlupe toont de verdeling, maar beoordeelt die niet.";
+"glossary.spread.x" = "Hoe uw geld verdeeld is over landen, sectoren en afzonderlijke effecten. Belego toont de verdeling, maar beoordeelt die niet.";
 "art.etf" = "ETF";
 "art.fonds" = "Fonds";
 "art.aktie" = "Aandeel";
@@ -158,7 +158,7 @@
 "position.delete" = "Positie verwijderen";
 "position.delete.confirm" = "Deze positie verwijderen? Transacties blijven bestaan.";
 "capture.title" = "Invoeren";
-"capture.intro" = "Kies een nota of creditnota van uw bank. Depotlupe leest die op deze iPhone, u controleert elke regel.";
+"capture.intro" = "Kies een nota of creditnota van uw bank. Belego leest die op deze iPhone, u controleert elke regel.";
 "capture.camera" = "Document fotograferen";
 "capture.photos" = "Kiezen uit foto’s";
 "capture.pdf" = "Pdf of afbeelding uit Bestanden";
@@ -187,7 +187,7 @@
 "common.save" = "Bewaren";
 "common.close" = "Sluiten";
 "common.done" = "Gereed";
-"paywall.headline" = "Depotlupe Plus";
+"paywall.headline" = "Belego Plus";
 "paywall.sub" = "Laat al uw papieren lezen en zie wat uw depot kost.";
 "paywall.b.manual" = "Handmatige invoer";
 "paywall.b.glossary" = "Begrippenlijst";
@@ -227,8 +227,8 @@
 "profile.delete" = "Alle depotgegevens wissen";
 "profile.delete.confirm" = "Alle posities en transacties op deze iPhone wissen?";
 
-"lock.reason" = "Depotlupe ontgrendelen";
-"lock.title" = "Depotlupe is vergrendeld";
+"lock.reason" = "Belego ontgrendelen";
+"lock.title" = "Belego is vergrendeld";
 "lock.unlock" = "Ontgrendel";
 "profile.lock" = "App-slot (Face ID of code)";
 "profile.lock.footer" = "Bij openen vraagt de app om Face ID, Touch ID of uw toegangscode. Handig als anderen uw iPhone vasthouden.";

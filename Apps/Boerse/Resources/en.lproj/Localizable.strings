@@ -1,10 +1,10 @@
-/* Depotlupe – Texte (en) */
+/* Belego – Texte (en) */
 "tab.depot" = "Portfolio";
 "tab.capture" = "Add";
 "tab.payouts" = "Payouts";
 "tab.knowledge" = "Glossary";
 "tab.me" = "Me";
-"disclaimer.first" = "Depotlupe shows your own data and explains terms. No investment or tax advice.";
+"disclaimer.first" = "Belego shows your own data and explains terms. No investment or tax advice.";
 "disclaimer.short" = "A view of your own data. No investment or tax advice.";
 "q.welcome.title" = "Your portfolio, clearly explained";
 "q.welcome.b1" = "Photograph a trade confirmation or pick a PDF";
@@ -26,7 +26,7 @@
 "q.goal.payouts" = "When do payouts arrive?";
 "q.goal.overview" = "Just an overview";
 "q.finish" = "Continue";
-"plan.title" = "How Depotlupe helps";
+"plan.title" = "How Belego helps";
 "plan.step1" = "Photograph a confirmation or pick a PDF – you check every recognised line.";
 "plan.goal.costs" = "Cost receipt: running costs per year in euros, separate from one-off fees.";
 "plan.goal.allowance" = "Allowance counter: how much has been used this year.";
@@ -105,7 +105,7 @@
 "glossary.acc.t" = "Accumulating";
 "glossary.acc.x" = "The fund reinvests income automatically instead of paying it out. Nothing arrives in your account; the value of each unit grows.";
 "glossary.dist.t" = "Distributing";
-"glossary.dist.x" = "The fund pays out income regularly, often quarterly. You see the credit in your account and in Depotlupe under Payouts.";
+"glossary.dist.x" = "The fund pays out income regularly, often quarterly. You see the credit in your account and in Belego under Payouts.";
 "glossary.prepay.t" = "Advance lump sum (Germany)";
 "glossary.prepay.x" = "In Germany a small notional income is assumed and taxed each year for accumulating funds, usually in early January. It counts towards the allowance.";
 "glossary.exemption.t" = "Exemption order (Germany)";
@@ -115,7 +115,7 @@
 "glossary.isin.t" = "ISIN";
 "glossary.isin.x" = "The worldwide unique 12-character code of a security, for example IE00BK5BQT80. The first two letters name the country.";
 "glossary.spread.t" = "Diversification";
-"glossary.spread.x" = "How your money is spread across countries, sectors and individual securities. Depotlupe shows the split but does not judge it.";
+"glossary.spread.x" = "How your money is spread across countries, sectors and individual securities. Belego shows the split but does not judge it.";
 "art.etf" = "ETF";
 "art.fonds" = "Fund";
 "art.aktie" = "Share";
@@ -158,7 +158,7 @@
 "position.delete" = "Delete holding";
 "position.delete.confirm" = "Delete this holding? Transactions remain.";
 "capture.title" = "Add";
-"capture.intro" = "Pick a confirmation or credit note from your bank. Depotlupe reads it on this iPhone and you check every line.";
+"capture.intro" = "Pick a confirmation or credit note from your bank. Belego reads it on this iPhone and you check every line.";
 "capture.camera" = "Photograph document";
 "capture.photos" = "Choose from photos";
 "capture.pdf" = "PDF or image from Files";
@@ -187,7 +187,7 @@
 "common.save" = "Save";
 "common.close" = "Close";
 "common.done" = "Done";
-"paywall.headline" = "Depotlupe Plus";
+"paywall.headline" = "Belego Plus";
 "paywall.sub" = "Have all your documents read and see what your portfolio costs.";
 "paywall.b.manual" = "Manual entry";
 "paywall.b.glossary" = "Glossary";
@@ -227,8 +227,8 @@
 "profile.delete" = "Delete all portfolio data";
 "profile.delete.confirm" = "Delete all holdings and transactions on this iPhone?";
 
-"lock.reason" = "Unlock Depotlupe";
-"lock.title" = "Depotlupe is locked";
+"lock.reason" = "Unlock Belego";
+"lock.title" = "Belego is locked";
 "lock.unlock" = "Unlock";
 "profile.lock" = "App lock (Face ID or passcode)";
 "profile.lock.footer" = "When opened, the app asks for Face ID, Touch ID or your passcode. Helpful when others hold your iPhone.";

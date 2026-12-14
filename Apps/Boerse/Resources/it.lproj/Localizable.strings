@@ -1,10 +1,10 @@
-/* Depotlupe – Texte (it) */
+/* Belego – Texte (it) */
 "tab.depot" = "Portafoglio";
 "tab.capture" = "Inserisci";
 "tab.payouts" = "Distribuzioni";
 "tab.knowledge" = "Glossario";
 "tab.me" = "Io";
-"disclaimer.first" = "Depotlupe mostra i tuoi dati e spiega i termini. Nessuna consulenza finanziaria o fiscale.";
+"disclaimer.first" = "Belego mostra i tuoi dati e spiega i termini. Nessuna consulenza finanziaria o fiscale.";
 "disclaimer.short" = "Panoramica dei tuoi dati. Nessuna consulenza finanziaria o fiscale.";
 "q.welcome.title" = "Il tuo portafoglio, spiegato con chiarezza";
 "q.welcome.b1" = "Fotografa un fissato bollato o scegli un PDF";
@@ -26,7 +26,7 @@
 "q.goal.payouts" = "Quando arrivano le distribuzioni?";
 "q.goal.overview" = "Solo una panoramica";
 "q.finish" = "Continua";
-"plan.title" = "Come ti aiuta Depotlupe";
+"plan.title" = "Come ti aiuta Belego";
 "plan.step1" = "Fotografa un documento o scegli un PDF: controlli ogni riga riconosciuta.";
 "plan.goal.costs" = "Scontrino dei costi: costi correnti annui in euro, separati dalle commissioni una tantum.";
 "plan.goal.allowance" = "Contatore della franchigia: quanto è già stato usato quest’anno.";
@@ -105,7 +105,7 @@
 "glossary.acc.t" = "Ad accumulazione";
 "glossary.acc.x" = "Il fondo reinveste automaticamente i proventi invece di pagarli. Sul conto non arriva nulla, cresce il valore della quota.";
 "glossary.dist.t" = "A distribuzione";
-"glossary.dist.x" = "Il fondo paga i proventi regolarmente, spesso ogni trimestre. Vedi l’accredito sul conto e in Depotlupe sotto Distribuzioni.";
+"glossary.dist.x" = "Il fondo paga i proventi regolarmente, spesso ogni trimestre. Vedi l’accredito sul conto e in Belego sotto Distribuzioni.";
 "glossary.prepay.t" = "Imposta anticipata forfettaria (Germania)";
 "glossary.prepay.x" = "In Germania ogni anno si presume e tassa un piccolo reddito sui fondi ad accumulazione, di solito a inizio gennaio. Rientra nella franchigia.";
 "glossary.exemption.t" = "Ordine di esenzione (Germania)";
@@ -115,7 +115,7 @@
 "glossary.isin.t" = "ISIN";
 "glossary.isin.x" = "Il codice univoco mondiale di un titolo, di 12 caratteri, per esempio IE00BK5BQT80. Le prime due lettere indicano il paese.";
 "glossary.spread.t" = "Diversificazione";
-"glossary.spread.x" = "Come il tuo denaro si distribuisce tra paesi, settori e singoli titoli. Depotlupe mostra la ripartizione senza giudicarla.";
+"glossary.spread.x" = "Come il tuo denaro si distribuisce tra paesi, settori e singoli titoli. Belego mostra la ripartizione senza giudicarla.";
 "art.etf" = "ETF";
 "art.fonds" = "Fondo";
 "art.aktie" = "Azione";
@@ -158,7 +158,7 @@
 "position.delete" = "Elimina posizione";
 "position.delete.confirm" = "Eliminare questa posizione? I movimenti restano.";
 "capture.title" = "Inserisci";
-"capture.intro" = "Scegli un fissato bollato o un accredito della tua banca. Depotlupe lo legge su questo iPhone e tu controlli ogni riga.";
+"capture.intro" = "Scegli un fissato bollato o un accredito della tua banca. Belego lo legge su questo iPhone e tu controlli ogni riga.";
 "capture.camera" = "Fotografa il documento";
 "capture.photos" = "Scegli da Foto";
 "capture.pdf" = "PDF o immagine da File";
@@ -187,7 +187,7 @@
 "common.save" = "Salva";
 "common.close" = "Chiudi";
 "common.done" = "Fine";
-"paywall.headline" = "Depotlupe Plus";
+"paywall.headline" = "Belego Plus";
 "paywall.sub" = "Fai leggere tutti i documenti e scopri quanto costa il portafoglio.";
 "paywall.b.manual" = "Inserimento manuale";
 "paywall.b.glossary" = "Glossario";
@@ -227,8 +227,8 @@
 "profile.delete" = "Elimina tutti i dati";
 "profile.delete.confirm" = "Eliminare tutte le posizioni e i movimenti su questo iPhone?";
 
-"lock.reason" = "Sblocca Depotlupe";
-"lock.title" = "Depotlupe è bloccata";
+"lock.reason" = "Sblocca Belego";
+"lock.title" = "Belego è bloccata";
 "lock.unlock" = "Sblocca";
 "profile.lock" = "Blocco app (Face ID o codice)";
 "profile.lock.footer" = "All’apertura l’app chiede Face ID, Touch ID o il codice. Utile quando altri hanno in mano il suo iPhone.";

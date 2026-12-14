@@ -5,7 +5,7 @@ import PhotoCore
 
 /// „Ich“: Land, Freistellungsauftrag, Depotgebühr, Sprache, Abo, Export, Daten löschen, Hinweise.
 /// Eigene Liste statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto-Übertragung an einen KI-Dienst beschreibt,
-/// die es in Depotlupe nicht gibt (Texterkennung auf dem Gerät).
+/// die es in Belego nicht gibt (Texterkennung auf dem Gerät).
 struct ProfilView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -183,7 +183,7 @@ struct ProfilView: View {
         for position in positionen { namen[position.isin] = position.name }
         for buchung in buchungen where namen[buchung.isin] == nil { namen[buchung.isin] = buchung.name }
         let text = Rechner.csv(positionen: positionen.map(\.daten), buchungen: buchungen.map(\.daten), namen: namen)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Depotlupe.csv")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Belego.csv")
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
             exportURL = url

@@ -1,10 +1,10 @@
-/* Depotlupe – Texte (es) */
+/* Belego – Texte (es) */
 "tab.depot" = "Cartera";
 "tab.capture" = "Añadir";
 "tab.payouts" = "Repartos";
 "tab.knowledge" = "Glosario";
 "tab.me" = "Yo";
-"disclaimer.first" = "Depotlupe muestra sus propios datos y explica los términos. No es asesoramiento de inversión ni fiscal.";
+"disclaimer.first" = "Belego muestra sus propios datos y explica los términos. No es asesoramiento de inversión ni fiscal.";
 "disclaimer.short" = "Vista de sus propios datos. No es asesoramiento de inversión ni fiscal.";
 "q.welcome.title" = "Su cartera, explicada con claridad";
 "q.welcome.b1" = "Fotografíe una liquidación o elija un PDF";
@@ -26,7 +26,7 @@
 "q.goal.payouts" = "¿Cuándo llegan los repartos?";
 "q.goal.overview" = "Solo una visión general";
 "q.finish" = "Continuar";
-"plan.title" = "Cómo le ayuda Depotlupe";
+"plan.title" = "Cómo le ayuda Belego";
 "plan.step1" = "Fotografíe una liquidación o elija un PDF: usted revisa cada línea reconocida.";
 "plan.goal.costs" = "Recibo de costes: costes corrientes al año en euros, separados de las comisiones puntuales.";
 "plan.goal.allowance" = "Contador de exención: cuánto se ha usado ya este año.";
@@ -105,7 +105,7 @@
 "glossary.acc.t" = "De acumulación";
 "glossary.acc.x" = "El fondo reinvierte los rendimientos automáticamente en lugar de pagarlos. No llega nada a su cuenta; crece el valor de la participación.";
 "glossary.dist.t" = "De distribución";
-"glossary.dist.x" = "El fondo paga los rendimientos con regularidad, a menudo cada trimestre. Ve el abono en su cuenta y en Depotlupe, en Repartos.";
+"glossary.dist.x" = "El fondo paga los rendimientos con regularidad, a menudo cada trimestre. Ve el abono en su cuenta y en Belego, en Repartos.";
 "glossary.prepay.t" = "Tributación anticipada (Alemania)";
 "glossary.prepay.x" = "En Alemania, cada año se presupone y grava un pequeño rendimiento en los fondos de acumulación, normalmente a principios de enero. Cuenta para la exención.";
 "glossary.exemption.t" = "Orden de exención (Alemania)";
@@ -115,7 +115,7 @@
 "glossary.isin.t" = "ISIN";
 "glossary.isin.x" = "El código único mundial de un valor, de 12 caracteres, por ejemplo IE00BK5BQT80. Las dos primeras letras indican el país.";
 "glossary.spread.t" = "Diversificación";
-"glossary.spread.x" = "Cómo se reparte su dinero entre países, sectores y valores. Depotlupe muestra el reparto, pero no lo valora.";
+"glossary.spread.x" = "Cómo se reparte su dinero entre países, sectores y valores. Belego muestra el reparto, pero no lo valora.";
 "art.etf" = "ETF";
 "art.fonds" = "Fondo";
 "art.aktie" = "Acción";
@@ -158,7 +158,7 @@
 "position.delete" = "Eliminar posición";
 "position.delete.confirm" = "¿Eliminar esta posición? Los movimientos se conservan.";
 "capture.title" = "Añadir";
-"capture.intro" = "Elija una liquidación o abono de su banco. Depotlupe la lee en este iPhone y usted revisa cada línea.";
+"capture.intro" = "Elija una liquidación o abono de su banco. Belego la lee en este iPhone y usted revisa cada línea.";
 "capture.camera" = "Fotografiar documento";
 "capture.photos" = "Elegir de Fotos";
 "capture.pdf" = "PDF o imagen de Archivos";
@@ -187,7 +187,7 @@
 "common.save" = "Guardar";
 "common.close" = "Cerrar";
 "common.done" = "Listo";
-"paywall.headline" = "Depotlupe Plus";
+"paywall.headline" = "Belego Plus";
 "paywall.sub" = "Haga leer todos sus documentos y vea cuánto cuesta su cartera.";
 "paywall.b.manual" = "Entrada manual";
 "paywall.b.glossary" = "Glosario";
@@ -227,8 +227,8 @@
 "profile.delete" = "Borrar todos los datos";
 "profile.delete.confirm" = "¿Borrar todas las posiciones y movimientos de este iPhone?";
 
-"lock.reason" = "Desbloquear Depotlupe";
-"lock.title" = "Depotlupe está bloqueada";
+"lock.reason" = "Desbloquear Belego";
+"lock.title" = "Belego está bloqueada";
 "lock.unlock" = "Desbloquear";
 "profile.lock" = "Bloqueo (Face ID o código)";
 "profile.lock.footer" = "Al abrirla, la app pide Face ID, Touch ID o su código. Útil cuando otras personas tienen su iPhone.";

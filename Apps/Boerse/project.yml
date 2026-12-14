@@ -29,13 +29,13 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Depotlupe
+        CFBundleDisplayName: Belego
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
-        NSCameraUsageDescription: Depotlupe fotografiert Ihre Wertpapier-Abrechnung, um Wertpapier, Stückzahl, Kurs, Gebühren und Steuern auf dem iPhone auszulesen.
-        NSFaceIDUsageDescription: Depotlupe nutzt Face ID nur, um die App für Sie zu entsperren. Nichts verlässt das iPhone.
+        NSCameraUsageDescription: Belego fotografiert Ihre Wertpapier-Abrechnung, um Wertpapier, Stückzahl, Kurs, Gebühren und Steuern auf dem iPhone auszulesen.
+        NSFaceIDUsageDescription: Belego nutzt Face ID nur, um die App für Sie zu entsperren. Nichts verlässt das iPhone.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false

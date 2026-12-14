@@ -1,10 +1,10 @@
-/* Depotlupe – Texte (pl) */
+/* Belego – Texte (pl) */
 "tab.depot" = "Portfel";
 "tab.capture" = "Dodaj";
 "tab.payouts" = "Wypłaty";
 "tab.knowledge" = "Słowniczek";
 "tab.me" = "Ja";
-"disclaimer.first" = "Depotlupe pokazuje Twoje własne dane i wyjaśnia pojęcia. To nie jest doradztwo inwestycyjne ani podatkowe.";
+"disclaimer.first" = "Belego pokazuje Twoje własne dane i wyjaśnia pojęcia. To nie jest doradztwo inwestycyjne ani podatkowe.";
 "disclaimer.short" = "Prezentacja Twoich własnych danych. To nie jest doradztwo inwestycyjne ani podatkowe.";
 "q.welcome.title" = "Twój portfel, jasno wyjaśniony";
 "q.welcome.b1" = "Zrób zdjęcie potwierdzenia transakcji lub wybierz PDF";
@@ -26,7 +26,7 @@
 "q.goal.payouts" = "Kiedy przychodzą wypłaty?";
 "q.goal.overview" = "Po prostu przegląd";
 "q.finish" = "Dalej";
-"plan.title" = "Jak pomaga Depotlupe";
+"plan.title" = "Jak pomaga Belego";
 "plan.step1" = "Zrób zdjęcie dokumentu lub wybierz PDF – sprawdzasz każdy rozpoznany wiersz.";
 "plan.goal.costs" = "Paragon kosztów: koszty bieżące rocznie w euro, osobno od opłat jednorazowych.";
 "plan.goal.allowance" = "Licznik ulgi: ile wykorzystano już w tym roku.";
@@ -105,7 +105,7 @@
 "glossary.acc.t" = "Akumulujący";
 "glossary.acc.x" = "Fundusz automatycznie reinwestuje dochody zamiast je wypłacać. Na konto nic nie wpływa, rośnie wartość jednostki.";
 "glossary.dist.t" = "Dystrybuujący";
-"glossary.dist.x" = "Fundusz regularnie wypłaca dochody, często co kwartał. Wpływ widzisz na koncie i w Depotlupe w zakładce Wypłaty.";
+"glossary.dist.x" = "Fundusz regularnie wypłaca dochody, często co kwartał. Wpływ widzisz na koncie i w Belego w zakładce Wypłaty.";
 "glossary.prepay.t" = "Ryczałt zaliczkowy (Niemcy)";
 "glossary.prepay.x" = "W Niemczech od funduszy akumulujących co roku przyjmuje się i opodatkowuje niewielki dochód, zwykle na początku stycznia. Wlicza się do ulgi.";
 "glossary.exemption.t" = "Zlecenie zwolnienia (Niemcy)";
@@ -115,7 +115,7 @@
 "glossary.isin.t" = "ISIN";
 "glossary.isin.x" = "Unikalny na świecie 12-znakowy kod papieru wartościowego, np. IE00BK5BQT80. Pierwsze dwie litery oznaczają kraj.";
 "glossary.spread.t" = "Dywersyfikacja";
-"glossary.spread.x" = "Jak Twoje pieniądze rozkładają się na kraje, branże i pojedyncze walory. Depotlupe pokazuje podział, ale go nie ocenia.";
+"glossary.spread.x" = "Jak Twoje pieniądze rozkładają się na kraje, branże i pojedyncze walory. Belego pokazuje podział, ale go nie ocenia.";
 "art.etf" = "ETF";
 "art.fonds" = "Fundusz";
 "art.aktie" = "Akcja";
@@ -158,7 +158,7 @@
 "position.delete" = "Usuń pozycję";
 "position.delete.confirm" = "Usunąć tę pozycję? Transakcje pozostaną.";
 "capture.title" = "Dodaj";
-"capture.intro" = "Wybierz rozliczenie lub uznanie z banku. Depotlupe odczyta je na tym iPhonie, a Ty sprawdzisz każdy wiersz.";
+"capture.intro" = "Wybierz rozliczenie lub uznanie z banku. Belego odczyta je na tym iPhonie, a Ty sprawdzisz każdy wiersz.";
 "capture.camera" = "Zrób zdjęcie dokumentu";
 "capture.photos" = "Wybierz ze zdjęć";
 "capture.pdf" = "PDF lub obraz z Plików";
@@ -187,7 +187,7 @@
 "common.save" = "Zapisz";
 "common.close" = "Zamknij";
 "common.done" = "Gotowe";
-"paywall.headline" = "Depotlupe Plus";
+"paywall.headline" = "Belego Plus";
 "paywall.sub" = "Odczytuj wszystkie dokumenty i zobacz, ile kosztuje portfel.";
 "paywall.b.manual" = "Wpis ręczny";
 "paywall.b.glossary" = "Słowniczek";
@@ -227,8 +227,8 @@
 "profile.delete" = "Usuń wszystkie dane portfela";
 "profile.delete.confirm" = "Usunąć wszystkie pozycje i transakcje z tego iPhone’a?";
 
-"lock.reason" = "Odblokuj Depotlupe";
-"lock.title" = "Depotlupe jest zablokowana";
+"lock.reason" = "Odblokuj Belego";
+"lock.title" = "Belego jest zablokowana";
 "lock.unlock" = "Odblokuj";
 "profile.lock" = "Blokada aplikacji (Face ID lub kod)";
 "profile.lock.footer" = "Przy otwarciu aplikacja prosi o Face ID, Touch ID lub kod. Przydatne, gdy ktoś inny trzyma Pana/Pani iPhone’a.";

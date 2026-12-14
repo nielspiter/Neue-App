@@ -1,6 +1,6 @@
-# Depotlupe (Projekt boerse) – Steckbrief
+# Belego (Projekt boerse) – Steckbrief
 
-**Zweck in einem Satz:** Depotlupe liest die Abrechnungen und Gutschriften der eigenen Bank (Foto oder PDF) auf dem iPhone und
+**Zweck in einem Satz:** Belego liest die Abrechnungen und Gutschriften der eigenen Bank (Foto oder PDF) auf dem iPhone und
 erklärt das eigene Depot in einfachen Worten: was es im Jahr kostet, wie viel Freibetrag verbraucht ist, wann Ausschüttungen kommen
 und wo zu viel Gewicht liegt. Keine Anlage- oder Steuerberatung.
 
@@ -12,7 +12,7 @@ Nutzer ohnehin bekommt. Kosten-Beleg, Freibetrag-Zählwerk, 12 Monatsstreifen, K
 | Angabe | Wert |
 |---|---|
 | Ordner | `Apps/Boerse` |
-| Anzeigename | Depotlupe |
+| Anzeigename | Belego |
 | Bundle-ID | `com.nielspiter.depotlupe` |
 | App-ID (Proxy) | `depot` (Fassung 1 nutzt den Proxy nicht) |
 | Abo Jahr | `depotlupe.plus.yearly` – Vorschlag 19,99 €/Jahr, 7 Tage gratis |
@@ -39,12 +39,12 @@ CH einbehaltene Verrechnungssteuer (35 %), teils rückforderbar. Nur Übersicht.
 
 **Kosten:** „Kostet mich im Jahr“ = Depotgebühr + Summe(Wert × TER). Ordergebühren der letzten 12 Monate getrennt als „Einmalige Gebühren“.
 
-**Hinweise:** Pflicht-Hinweis im Erststart, im Startplan und im Profil: „Depotlupe zeigt Ihre eigenen Daten und erklärt Begriffe.
+**Hinweise:** Pflicht-Hinweis im Erststart, im Startplan und im Profil: „Belego zeigt Ihre eigenen Daten und erklärt Begriffe.
 Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentlichung.
 
 **Offene Punkte:**
 - `scripts/aktive_apps.txt` (Pause des Inhabers) enthält Boerse nicht: Die CI baut die App erst, wenn sie dort eingetragen wird.
-- Datenschutz- und Hilfeseiten `docs/depotlupe/privacy.html` und `support.html` fehlen noch.
+- Datenschutz- und Hilfeseiten `docs/belego/privacy.html` und `support.html` fehlen noch.
 - Eintrag der Aufbau-Variante in `docs/VARIANTEN.md` (führender Strang).
 - Verkaufsgewinne und Vorabpauschale zählen noch nicht zum Freibetrag.
 - Optionale KI-Auswertung schwer lesbarer Dokumente (mit Schwärzen und Zustimmung) erst in einem späteren Schritt.

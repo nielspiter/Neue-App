@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Das „Rezept“ dieser App: alles, was sie vom Kern unterscheidet. Depotlupe liest Wertpapier-Abrechnungen auf dem Gerät
+/// Das „Rezept“ dieser App: alles, was sie vom Kern unterscheidet. Belego liest Wertpapier-Abrechnungen auf dem Gerät
 /// (Apple Vision) und erklärt das eigene Depot: Kosten, Freibetrag, Ausschüttungen, Streuung. Keine Anlage- oder Steuerberatung.
 enum AppRecipe {
     static let appID = "depot"
@@ -46,7 +46,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Depotlupe",
+        displayName: "Belego",
         theme: theme,
         freeScans: gratisDokumente,
         subscriptions: SubscriptionConfig(
@@ -60,9 +60,9 @@ enum AppRecipe {
             sampleMonthlyPrice: 2.99
         ),
         legal: LegalLinks(
-            privacy: URL(string: "https://nielspiter.github.io/Neue-App/depotlupe/privacy.html")!,
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/belego/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
-            support: URL(string: "https://nielspiter.github.io/Neue-App/depotlupe/support.html")
+            support: URL(string: "https://nielspiter.github.io/Neue-App/belego/support.html")
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,

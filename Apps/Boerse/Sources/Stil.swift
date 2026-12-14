@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Der ganze Grundstil von Depotlupe an einer Stelle: Farben, Schriften, Radien, Linienstärken und Abstände.
+/// Der ganze Grundstil von Belego an einer Stelle: Farben, Schriften, Radien, Linienstärken und Abstände.
 /// Ein späterer Wechsel des Grundstils (nach der Design-Wahl des Inhabers) ändert nur diese Datei.
 ///
 /// Vorläufige Werte: ruhiges Tintenblau #1F2A44 auf Papierweiß #F7F7F4, Akzent Messing #B08D3C.

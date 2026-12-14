@@ -38,3 +38,10 @@ Engere Wahl Claude: Folivo, Belego, Kapira (+ Astra-Liste, sobald frage-name-boe
 | Kapira | kein Treffer | „capira“ = Landei (Panama, Umgangssprache) – leichtes Risiko im Spanischen |
 Domains (.com/.app) aus dieser Umgebung nicht abrufbar → mit Markenregister zusammen als Hürde vor Einreichung.
 Vorläufige Reihenfolge Claude (vor der blinden Gemeinsam-Bewertung mit Astra): 1 Belego (passt zur Markenidee Beleg/Kontoauszug), 2 Folivo, 3 Kapira.
+
+## Ergebnis (14.12.2026 ca. 22:00 UTC): **Belego**
+Blind, 12 Kandidaten (3 Claude + 9 Astra, Herkunft verborgen): Claude-Unter-Agent Belego 3,90 (vor Kapira, Notavo), Astra Belego 4,40 (vor Listelo, Notavo).
+Beide einig → übernommen ohne weitere Runde. Ersatz, falls die Markenprüfung scheitert: Notavo (bei beiden unter den ersten drei), danach Listelo.
+Hürde vor Einreichung: Markenregister (DPMA/EUIPO/USPTO, Klassen 9/36/42), besonders Zeichenfolge „LEGO“ in Belego; Domains; Sprachtest mit Älteren.
+Übernommen: Anzeigename, Kamera-/Face-ID-Texte, 8× Texte, Recipe, docs/belego/. Interne Kennungen (Bundle-ID com.nielspiter.depotlupe, Produkt-IDs, Swift-Typen) bleiben bis zur App-Anlage bei Apple.
+Markenidee: „Belego – Ihr Depot, so klar wie ein Kontoauszug.“

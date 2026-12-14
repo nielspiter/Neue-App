@@ -1,10 +1,10 @@
-/* Depotlupe – Texte (fr) */
+/* Belego – Texte (fr) */
 "tab.depot" = "Portefeuille";
 "tab.capture" = "Saisir";
 "tab.payouts" = "Distributions";
 "tab.knowledge" = "Lexique";
 "tab.me" = "Moi";
-"disclaimer.first" = "Depotlupe affiche vos propres données et explique les termes. Aucun conseil en investissement ni conseil fiscal.";
+"disclaimer.first" = "Belego affiche vos propres données et explique les termes. Aucun conseil en investissement ni conseil fiscal.";
 "disclaimer.short" = "Présentation de vos propres données. Aucun conseil en investissement ni conseil fiscal.";
 "q.welcome.title" = "Votre portefeuille, expliqué clairement";
 "q.welcome.b1" = "Photographiez un avis d’opéré ou choisissez un PDF";
@@ -26,7 +26,7 @@
 "q.goal.payouts" = "Quand arrivent les distributions ?";
 "q.goal.overview" = "Simplement une vue d’ensemble";
 "q.finish" = "Continuer";
-"plan.title" = "Comment Depotlupe vous aide";
+"plan.title" = "Comment Belego vous aide";
 "plan.step1" = "Photographiez un avis ou choisissez un PDF – vous vérifiez chaque ligne reconnue.";
 "plan.goal.costs" = "Ticket des frais : frais courants par an en euros, séparés des frais ponctuels.";
 "plan.goal.allowance" = "Compteur d’abattement : combien a déjà été utilisé cette année.";
@@ -105,7 +105,7 @@
 "glossary.acc.t" = "Capitalisant";
 "glossary.acc.x" = "Le fonds réinvestit automatiquement les revenus au lieu de les verser. Rien n’arrive sur votre compte, la valeur de la part augmente.";
 "glossary.dist.t" = "Distribuant";
-"glossary.dist.x" = "Le fonds verse régulièrement les revenus, souvent chaque trimestre. Vous voyez le crédit sur votre compte et dans Depotlupe sous Distributions.";
+"glossary.dist.x" = "Le fonds verse régulièrement les revenus, souvent chaque trimestre. Vous voyez le crédit sur votre compte et dans Belego sous Distributions.";
 "glossary.prepay.t" = "Forfait anticipé (Allemagne)";
 "glossary.prepay.x" = "En Allemagne, un petit revenu fictif est imposé chaque année sur les fonds capitalisants, en général début janvier. Il compte dans l’abattement.";
 "glossary.exemption.t" = "Ordre d’exonération (Allemagne)";
@@ -115,7 +115,7 @@
 "glossary.isin.t" = "ISIN";
 "glossary.isin.x" = "Le code unique au monde d’un titre, en 12 caractères, par exemple IE00BK5BQT80. Les deux premières lettres indiquent le pays.";
 "glossary.spread.t" = "Diversification";
-"glossary.spread.x" = "Comment votre argent se répartit entre pays, secteurs et titres. Depotlupe montre la répartition sans la juger.";
+"glossary.spread.x" = "Comment votre argent se répartit entre pays, secteurs et titres. Belego montre la répartition sans la juger.";
 "art.etf" = "ETF";
 "art.fonds" = "Fonds";
 "art.aktie" = "Action";
@@ -158,7 +158,7 @@
 "position.delete" = "Supprimer la position";
 "position.delete.confirm" = "Supprimer cette position ? Les opérations restent.";
 "capture.title" = "Saisir";
-"capture.intro" = "Choisissez un avis ou un avis de crédit de votre banque. Depotlupe le lit sur cet iPhone, vous vérifiez chaque ligne.";
+"capture.intro" = "Choisissez un avis ou un avis de crédit de votre banque. Belego le lit sur cet iPhone, vous vérifiez chaque ligne.";
 "capture.camera" = "Photographier le document";
 "capture.photos" = "Choisir dans Photos";
 "capture.pdf" = "PDF ou image depuis Fichiers";
@@ -187,7 +187,7 @@
 "common.save" = "Enregistrer";
 "common.close" = "Fermer";
 "common.done" = "OK";
-"paywall.headline" = "Depotlupe Plus";
+"paywall.headline" = "Belego Plus";
 "paywall.sub" = "Faites lire tous vos documents et voyez ce que coûte votre portefeuille.";
 "paywall.b.manual" = "Saisie manuelle";
 "paywall.b.glossary" = "Lexique";
@@ -227,8 +227,8 @@
 "profile.delete" = "Supprimer toutes les données";
 "profile.delete.confirm" = "Supprimer toutes les positions et opérations sur cet iPhone ?";
 
-"lock.reason" = "Déverrouiller Depotlupe";
-"lock.title" = "Depotlupe est verrouillée";
+"lock.reason" = "Déverrouiller Belego";
+"lock.title" = "Belego est verrouillée";
 "lock.unlock" = "Déverrouiller";
 "profile.lock" = "Verrouillage (Face ID ou code)";
 "profile.lock.footer" = "À l’ouverture, l’app demande Face ID, Touch ID ou votre code. Utile quand d’autres tiennent votre iPhone.";
