@@ -1552,3 +1552,8 @@
 "ww.window.field.description" = "Opis";
 "ww.window.field.price" = "Cena";
 "ww.window.field.photos" = "Zdjęcia";
+"ww277.offer.check.count" = "Ogłoszenia";
+"ww277.offer.check.scope" = "Rzeczy: %1$d · Platformy: %2$d";
+"ww277.offer.check.open" = "Do uzupełnienia (%d)";
+"ww277.offer.check.ready" = "Gotowe (%d)";
+"ww277.offer.check.a11y" = "Ogłoszenia: %1$d, gotowe: %2$d";

@@ -228,6 +228,17 @@ enum Video12Offer {
         }
     }
 
+    /// Prüfliste (Design-Abstimmung 14.12.2026, Platz 1 „erst was fehlt“): oben die Inserate, denen noch eine Angabe fehlt,
+    /// darunter die fertigen; innerhalb beider Gruppen bleibt die gegebene Reihenfolge.
+    static func checklist(_ cells: [BoardCell], needsWork: (BoardCell) -> Bool) -> (open: [BoardCell], ready: [BoardCell]) {
+        (cells.filter(needsWork), cells.filter { !needsWork($0) })
+    }
+
+    /// „2 Teile × 2 Börsen“: verschiedene Teile und verschiedene Börsen der Inserate.
+    static func scope(_ cells: [BoardCell]) -> (items: Int, boersen: Int) {
+        (Set(cells.map(\.itemID)).count, Set(cells.map(\.boerse)).count)
+    }
+
     /// Noch zu veröffentlichen (Stand „vorbereitet“).
     static func isOpen(_ status: BoerseListing.Status?) -> Bool { status == nil || status == .prepared }
 
@@ -286,6 +297,7 @@ enum Video12Offer {
         "ww277.offer.state.listed", "ww277.offer.state.sold", "ww277.offer.state.removed", "ww277.publish.title",
         "ww277.publish.progress", "ww277.publish.handOver", "ww277.publish.handOver.note", "ww277.publish.opened.app",
         "ww277.publish.opened.web", "ww277.publish.opened.failed", "ww277.publish.ebay", "ww277.publish.next",
-        "ww277.publish.finish", "ww277.publish.done",
+        "ww277.publish.finish", "ww277.publish.done", "ww277.offer.check.count", "ww277.offer.check.scope",
+        "ww277.offer.check.open", "ww277.offer.check.ready", "ww277.offer.check.a11y",
     ]
 }

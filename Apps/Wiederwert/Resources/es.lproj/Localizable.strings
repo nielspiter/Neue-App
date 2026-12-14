@@ -1552,3 +1552,8 @@
 "ww.window.field.description" = "Descripción";
 "ww.window.field.price" = "Precio";
 "ww.window.field.photos" = "Fotos";
+"ww277.offer.check.count" = "Anuncios";
+"ww277.offer.check.scope" = "Artículos: %1$d · Marketplaces: %2$d";
+"ww277.offer.check.open" = "Falta completar (%d)";
+"ww277.offer.check.ready" = "Listos (%d)";
+"ww277.offer.check.a11y" = "Anuncios: %1$d, listos: %2$d";

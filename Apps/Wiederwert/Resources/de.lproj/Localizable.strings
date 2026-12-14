@@ -1552,3 +1552,8 @@
 "ww.window.field.description" = "Beschreibung";
 "ww.window.field.price" = "Preis";
 "ww.window.field.photos" = "Fotos";
+"ww277.offer.check.count" = "Inserate";
+"ww277.offer.check.scope" = "Teile: %1$d · Börsen: %2$d";
+"ww277.offer.check.open" = "Fehlt noch (%d)";
+"ww277.offer.check.ready" = "Fertig (%d)";
+"ww277.offer.check.a11y" = "Inserate: %1$d, davon fertig: %2$d";

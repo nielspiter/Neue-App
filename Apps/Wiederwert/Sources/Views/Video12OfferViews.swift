@@ -117,16 +117,25 @@ struct OfferListSection: View {
             }
             Card(padding: 16) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(T("ww277.offer.list.title"))
-                        .font(theme.font(.body, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+                    let list = Video12Offer.checklist(cells, needsWork: needsWork)
+                    header(cells: cells, ready: Set(list.ready))
                     Text(T("ww277.offer.list.lead"))
                         .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
-                    ForEach(cells, id: \.self) { cell in
-                        row(cell)
-                        Divider()
+                    // Prüfliste: erst was fehlt, dann was fertig ist (Design Platz 1, 14.12.2026).
+                    if !list.open.isEmpty {
+                        groupTitle(T("ww277.offer.check.open", list.open.count))
+                        ForEach(list.open, id: \.self) { cell in
+                            row(cell)
+                            Divider()
+                        }
+                    }
+                    if !list.ready.isEmpty {
+                        groupTitle(T("ww277.offer.check.ready", list.ready.count))
+                        ForEach(list.ready, id: \.self) { cell in
+                            row(cell)
+                            Divider()
+                        }
                     }
                     Button {
                         publishing = chosen
@@ -150,6 +159,71 @@ struct OfferListSection: View {
     }
 
     private func itemFor(_ cell: BoardCell) -> ClosetItem? { items.first { $0.id == cell.itemID } }
+
+    /// Fehlt diesem Inserat noch eine Angabe der Börse?
+    private func needsWork(_ cell: BoardCell) -> Bool {
+        guard let item = itemFor(cell) else { return false }
+        let steps = Video12Offer.steps(for: item, boerse: cell.boerse, showPrice: showPrice)
+        return !BoerseDrafts.missing(steps, boerse: Boerse.find(cell.boerse)).isEmpty
+    }
+
+    /// Kopf der Prüfliste: „2 Teile × 2 Börsen“, groß die Zahl der Inserate, daneben je Inserat ein Kästchen
+    /// (gefüllt = fertig, leer = es fehlt noch etwas).
+    private func header(cells: [BoardCell], ready: Set<BoardCell>) -> some View {
+        let scope = Video12Offer.scope(cells)
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("ww277.offer.check.scope", scope.items, scope.boersen))
+                .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .lastTextBaseline, spacing: 12) {
+                    countTitle(cells.count)
+                    boxes(cells: cells, ready: ready, style: style)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    countTitle(cells.count)
+                    boxes(cells: cells, ready: ready, style: style)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("ww277.offer.check.a11y", cells.count, ready.count))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func countTitle(_ count: Int) -> some View {
+        // Wort und Zahl getrennt (keine Mehrzahl-Formen nötig): „Inserate 4“, die Zahl wie vom Auszeichner.
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(T("ww277.offer.check.count"))
+                .font(WWFont.head(28, relativeTo: .title))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: String(count))
+                .font(WWFont.figure(28, relativeTo: .title))
+        }
+    }
+
+    private func boxes(cells: [BoardCell], ready: Set<BoardCell>, style: SurfaceStyle) -> some View {
+        HStack(spacing: 4) {
+            ForEach(cells.prefix(12), id: \.self) { cell in
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(ready.contains(cell) ? theme.accent : Color.clear)
+                    .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous)
+                        .strokeBorder(style.lineColor.color, lineWidth: max(style.lineWidth, 1)))
+                    .frame(width: 18, height: 18)
+            }
+        }
+        .padding(.bottom, 4)
+    }
+
+    private func groupTitle(_ text: String) -> some View {
+        Text(text)
+            .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.quietText)
+            .textCase(.uppercase)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
 
     private func status(_ cell: BoardCell) -> BoerseListing.Status? { itemFor(cell)?.listing(on: cell.boerse)?.status }
 
