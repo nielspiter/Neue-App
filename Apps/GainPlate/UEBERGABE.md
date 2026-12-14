@@ -3,6 +3,11 @@
 Stand: 14.12.2026 ca. 14:10 Wien · Chat „1 App-Programmierung › GainPlate (Kalorama)“ (Konto 1) · Arbeitszweig `claude/gp-0356-auswahl`
 Leitbild: Cal AI. Regeln: koordination/SOLL.md (Nachtrag 14:00 „Alles auf Auto“), koordination/entscheidungen/gainplate.md (cznay1).
 
+## Für den nächsten Chat (auch Konto 2, Lastverteilung bis 16.12. 9:00)
+1. Entwurfsseite `entwuerfe/auswahl.html` nach SOLL.md 15:40–18:15 überarbeiten (kein KI-Look, Agentur-Merkmale), dann Astra-Abstimmung (auftraege.md 17:45/18:15); Platz 1 gilt als freigegeben und wird gebaut.
+2. Store-Texte STORE_SPRACHEN.md gegenlesen; Datenschutz-Angaben (STORE.md) vorbereiten.
+3. Rückmeldung des Inhabers zu Testversion 143 umsetzen.
+
 ## Ergebnis 14.12.
 - Testversion 143 auf TestFlight, CI 49293086989 grün (2.742 Tests). Entwurfsseite: entwuerfe/auswahl.html.
 - Hinweis: Mac-Rechner bei GitHub stark ausgelastet; wartende Test-Jobs wurden zweimal nach ca. 30–40 Min. abgebrochen, „rerun-failed-jobs“ hilft.
