@@ -22,6 +22,9 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 > MarketWindow.swift) scheitern müssen. Behoben; `claude/wiederwert-lauf` neu = e4wcma (Design Platz 1 + WW-0083) @ 46e8de93, ein gemeinsamer Lauf.
 > Grün → TestFlight mit beidem. Bitte keinen zweiten Lauf parallel starten.
 
+> 14.12. 19:21 UTC: **Testversion 157** auf TestFlight (Prüflauf 49363734254 grün, Upload 49369296632) = e4wcma @ e90f3caa:
+> Design Platz 1 (Konto 2) + WW-0083 + Archiv „Angebot prüfen“. Nächstes: Rückmeldung des Inhabers zum Fenster (welche Felder leer bleiben).
+
 ## Fenster der Börse in der App (WW-0083, 14.12.2026, Inhaber nach Test 147)
 - Befund des Inhabers: „An willhaben übergeben“ öffnet willhaben, füllt aber nichts aus (so gebaut: Fotos in Fotos, Text kopiert).
 - Neu: `Sources/MarketWindow.swift` (WKWebView mit dauerhafter Anmeldung auf diesem iPhone), Knopf auf „Veröffentlichen“
