@@ -87,6 +87,14 @@ Knappste: Stilfaden (7). Geprüft mit Skript (Abstand je Zeile), Meldung zum Ein
 - Abstimmung mit Astra (bis 3 Runden), Ergebnis `entwuerfe/abstimmung.md`; Ergebnis gilt als vorab freigegeben, alle anderen Entwürfe bleiben erhalten.
 - Umsetzung: alle Farben, Schriften, Ecken nur über zentrale Stil-Werte (`Palette`/Theme in `Recipe.swift`), damit ein Stilwechsel ohne Umbau geht.
 
+## 15. Marke und Gestaltung (Inhaber 14.12.2026, SOLL.md Nachträge 19:40 und 19:50 auf cznay1)
+- Internationaler Name: ein Name für alle Länder, nicht deutsch, kein Wortspiel nur einer Sprache, leicht in DE EN FR ES IT PT NL PL, nichts Unpassendes,
+  Marke in EU/USA frei, App-Store-Name weltweit frei; Untertitel je Sprache übersetzt. Arbeitsname „Zyklusbuch“ fällt durch (deutsch) → neuer Name.
+- Reihenfolge: Name → Markenidee (ein Satz) → App-Symbol → Grundstile aus derselben Idee → Bildschirm-Varianten. Name, Symbol und Design gehören sichtbar zusammen.
+- Jede Stufe: Claude und Astra unabhängig, blinde gemeinsame Bewertung, bis 3 Runden, dann übernommen. Zusatzkriterium „passt zu Name und Markenidee“.
+- 8 Sprachen + Sprachumschalter (Ich → Sprache) sind gebaut; App-Store-Texte und Bildschirmfotos je Sprache folgen.
+- Ergebnis in Apps/Zyklus/marke/ (Name, Markenidee, Symbol-Dateien, abgeleitete Grundstile, verworfene Vorschläge).
+
 ## 13. Verlauf der Runden
 - 14.12.2026: Entwurfsseite Platz 1–4 (https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc); gebaut wird mit Platz 1 bis zur Wahl des Inhabers.
   Menüleiste nach Kern-`floating`: Pille Heute · Kalender · Verlauf · Ich, Eintragen-Knopf rechts daneben (Entwurf Leiste-A2).
