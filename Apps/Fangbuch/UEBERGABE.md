@@ -6,6 +6,19 @@ Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbu
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
 
+## STAND TEIL 4 (14.12. ~23:45 Wien, Teil 4 läuft) – hier anfangen
+- Name FERTIG: **Finmetra** (marke/NAME.md „Ergebnis Runde 2“), Symbol S4 umgefärbt `marke/logo/finmetra-symbol.svg` → `AppIcon/icon.png`.
+  Eingebaut: project.yml, InfoPlist.strings 8 Sprachen, Recipe `displayName`, App-Texte (DE: nur wo die App spricht), STORE.md. Kauf-Kennungen bleiben.
+  Hürde Markenprüfung in koordination/HUERDEN.md (cznay1).
+- Grundstil Messbrett (v4 A) VORLÄUFIG eingebaut (3b11a001, **nicht kompiliert**): `FangStyle` weiß/Petrol/SF Pro (alte Namen paper/ink/chartreuse
+  bleiben als Aliase: chartreuse = Petrol-Fläche #0A7F8A, neu `petrol`, `petrolSoft`), Ecken 10/16/20, Linien 1 pt; Knöpfe als Pille;
+  `VerdictStamp` = Pille mit Ampelpunkt (keine Drehung); Großbuchstaben/Sperrung überall entfernt; Schonzeit-Band als leise Fläche;
+  Schriften (Sofia/Atkinson) und `UIAppFonts` entfernt. Kern-Theme: Akzent Petrol, capsule, semibold.
+- Offen Design: Astra `frage-prio-design-fangbuch-entwurf-2` (cznay1 anfrage.txt Z. 339) → Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-fangbuch-entwurf-2.md;
+  HTML nach `entwuerfe/v4/astra/` rendern (werkzeug/shot.js), Blindtest Claude-Unter-Agent + Astra (DESIGN_STANDARD §4), Platz 1 bauen,
+  Frage `koordination/projektseite/fragen/fangbuch-entwuerfe-v2.json`. Dann EIN Prüflauf ohne [skip ci] (bricht 49385033035 ab und testet alles zusammen).
+- Prüflauf 49385033035 (Befund 2c): Mac-Job noch „queued“ (Mac-Schlange sehr voll, ~20 Läufe).
+
 ## STAND FÜR TEIL 4 (14.12. ~23:45 Wien, von Teil 3) – hier anfangen
 - NEU und vorrangig: Projektstandard Design (cznay1 koordination/DESIGN_STANDARD.md, auftraege 23:05/23:25): ALLES leicht/hell wie Cal AI neu,
   „Chartreuse und Tusche“ (Stempel, Papier, dunkle Bänder) ist jetzt VERBOTEN. Akzent Fangbuch = Petrol-Türkis #0E9AA7 (STILREGISTER reserviert).
