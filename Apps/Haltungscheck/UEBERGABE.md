@@ -1,5 +1,17 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 21:45 Wien (Teil 4 → Teil 5)
+- Runden 18:33–21:33 ausgefallen (Arbeitsprozess der Sitzung wurde mehrfach neu gestartet); jetzt nachgeholt.
+- **CI 49336222737 (fd87aeb2) ist NICHT fehlgeschlagen beim Übersetzen**, sondern „App bauen“ wurde nach 24 Min abgebrochen (von außen). **Neuer Prüflauf 49386343522** (213ee9e7) läuft.
+  → Ergebnis prüfen; bei Fehlern im neuen Code: `Sources/Log/Brand.swift`, `MeScreen.swift` (RegisterRow, Zahlenregister), `HistoryScreen.swift` (BarbellGoal im Band).
+- Store-Fotos auf dem Zweig (a67920ff, 213ee9e7, Läufe der Steuerung) zeigen noch das ALTE Aussehen (Ring, Kacheln, Systemschrift) → nach grünem Prüflauf
+  Fotos neu (`gh api -X POST repos/nielspiter/Neue-App/actions/workflows/screenshots.yml/dispatches -f ref=claude/training-leitbild -f apps=Haltungscheck`) und TestFlight 3 (testflight.yml).
+- **Name:** Astra-Zeile `frage-name-satzbuch-1` (anfrage.txt Zeile ~189, cznay1) noch offen; Konzept-Gegenlesen-Lauf 49385352801 wartet (nicht parallel starten).
+  Ergebnis dann `docs/qualitaet/gegenlesen/frage-name-satzbuch-1.md` → Runde 2: beide Namenslisten + Symbole blind an Astra (ohne Herkunft), Bewertung A–D + „passt zu Markenidee“.
+- **Symbole Claude:** `marke/symbole-claude/s1-platelog.svg`, `s2-pondo.svg`, `s3-barlo.svg`, Probe `probe-60px.png` (60 px und 30 px gut erkennbar).
+- Neue Aufträge seit 20:00 (auftraege.md): 19:50 „Vollgas“ (Videos bis 45/75, Bildschirm-Katalog, Nachbesserung nach SOLL.md 23:40), 23:40 Dauerregel Recherche — noch nicht begonnen.
+- Wecker: alte für Teil 4 (trig_01PiFGYP7bPHpBk9yx2ER19e, trig_01MnFryDLzZmML2XmUYn4J4S) werden für Teil 5 abgeschaltet/neu angelegt (siehe VERLAUF).
+
 ## Stand 14.12.2026 ca. 17:55 Wien (Teil 4)
 - **Name (SOLL.md 19:40/19:50):** „Satzbuch“ ist deutsch → neuer internationaler Name. Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Platelog, 2 Pondo, 3 Barlo).
   Astra-Auftrag `docs/qualitaet/gegenlesen/eingabe/name-satzbuch-auftrag.md`, Zeile `frage-name-satzbuch-1` in anfrage.txt (cznay1). NICHT selbst gestartet
