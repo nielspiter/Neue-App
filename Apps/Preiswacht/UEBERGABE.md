@@ -1,6 +1,6 @@
 # Übergabe Preiswacht (Projekt preisalarme) – Konto 2
 
-Stand 14.12.2026 ca. 21:00 Wien · Zweig `claude/preisalarme-leitbild` (von hebc7k) · Prüflauf-Zweig `claude/preisalarme-leitbild-lauf`
+Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` (von hebc7k) · Prüflauf-Zweig `claude/preisalarme-leitbild-lauf`
 (nur `scripts/aktive_apps.txt` = Preiswacht, damit die CI nur diese App baut; nie einmischen).
 
 ## Stand
@@ -11,17 +11,25 @@ Stand 14.12.2026 ca. 21:00 Wien · Zweig `claude/preisalarme-leitbild` (von hebc
 - Grundstil vorläufig „Pegellatte“ (Petrol #007C89, Tusche, Signalgelb nur Wunschpreis; Hubot Sans + Pathway Extreme + Victor Mono), alle Werte in
   `Sources/Views/Brand.swift`. Noch NICHT durch Entwürfe/Astra gewählt.
 
-## Nächste Schritte (Teil 2, in dieser Reihenfolge)
-1. Prüflauf 49332429589 (Zweig claude/preisalarme-leitbild-lauf, wartete auf Mac-Rechner) auswerten:
-   gh api repos/nielspiter/Neue-App/actions/runs/49332429589/jobs. Fehler beheben (auf -leitbild UND -lauf; -lauf = -leitbild + aktive_apps.txt „Preiswacht“,
-   neue Commits per cherry-pick/merge rüberholen, Push OHNE [skip ci] startet Lauf). Achtung: Lauf baut noch die alten Funnel-Schriften – egal für Kompilieren.
-2. Platz 1 einbauen (entwuerfe/bewertung.md, vorab freigegeben): Wache V3 (nächster Treffer riesig + Treppe, Rest schmal), Hinzufügen V1 + „Link erkannt“-Kasten,
-   Detail V1 + Zielband beschriften, Gekauft V3 (Summe groß oben, großer Knopf „Zurückholen“ → öffnet Shop/Teilen), Ich V4 (Datenblatt-Block oben),
-   Willkommen V2 (geht über Fragebogen-Info des Kerns nur begrenzt: Text/Symbol anpassen), Menüleiste mit eigenen Symbolen.
-3. Astra-Antwort lesen (docs/qualitaet/gegenlesen/frage-design-preiswacht-entwurf-1.md auf cznay1), Astra-HTML rendern nach entwuerfe/astra/,
-   Abstimmung bis 3 Runden (Auftrag mit unseren Bildern an Astra), Ergebnis in entwuerfe/abstimmung.md, Platz 1 einbauen.
-4. Übersetzungen + STORE.md gegenlesen lassen (zweites Modell), Langbeschreibungen FR–PL ergänzen.
-5. Prüflauf grün → TestFlight (testflight.yml), Bildschirmfoto-Liste, Projektseite + Meldung.
+## Erledigt in Teil 2 (14.12. ca. 23:50)
+- Platz 1 eingebaut (Commit d0a6355f, noch nicht kompiliert): Wache „Nächster Treffer“ (`NextHitHero` in WatchListView), Gekauft „Summe zuerst“ +
+  `ClaimButton` „Zurückholen“ (Text in Zwischenablage + Shop öffnen, ohne Link teilen), Ich „Datenblatt zuerst“, Hinzufügen mit „Link erkannt“-Kasten
+  (`PasteButton`, nur `hasURLs` beim Öffnen), Zielband im Diagramm beschriftet (`chart.target`), Willkommen-Text V2, eigene Leisten-Symbole (`TabGlyph`).
+  Neue Texte in allen 8 Sprachen, check_strings grün.
+- STORE.md: Langbeschreibungen FR–PL ergänzt.
+- Astra blockiert: OpenAI-Guthaben leer (HTTP 429, Hürde in HUERDEN.md bekannt). Entwurfs-Astra-Runde und Gegenlesen warten.
+- Name: „Preiswacht“ fällt durch (deutsch). Runde 1 Claude + blind: Platz 1 **Lowtag** vorläufig (marke/NAMEN.md); Astra-Auftrag
+  frage-design-preiswacht-name-1 eingereiht.
+
+## Nächste Schritte (Teil 3, in dieser Reihenfolge)
+1. Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
+   Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,
+   -leitbild in -lauf mergen (aktive_apps.txt bleibt „Preiswacht“), Push OHNE [skip ci] → neuer Lauf mit Platz-1-Fassung.
+2. Markenprüfung Lowtag/Lowmark (Websuche EUIPO/USPTO, Domains), Ergebnis in marke/NAMEN.md. Hält Lowtag: Markenidee + ≥ 3 Logo-SVGs (marke/), Blindbewertung,
+   dann Umbenennung (CFBundleDisplayName in Resources/*/InfoPlist.strings, Texte mit „Preiswacht“, STORE.md; Ordner/Zweig bleiben).
+3. Astra-Antworten nachholen, sobald Guthaben da (frage-design-preiswacht-entwurf-1, -name-1): Abstimmung bis 3 Runden, Ergebnis entwuerfe/abstimmung.md.
+4. Grundstil aus Markenidee ableiten (SOLL 19:50 Nr. 3d); Abschnitt „Marke und Gestaltung“ in SOLL.md ergänzen.
+5. Prüflauf grün → TestFlight (testflight.yml), Bildschirmfotos, Projektseite + Meldung.
 
 ## Aufgaben (Projektseite projekte/preisalarme.json)
 | Nr | Aufgabe | Status |
@@ -30,8 +38,10 @@ Stand 14.12.2026 ca. 21:00 Wien · Zweig `claude/preisalarme-leitbild` (von hebc
 | 10 | Aufbau-Variante: quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel | erledigt 14.12. |
 | 15–20 | App-Ordner, Bau, 8 Sprachen | erste Fassung 14.12. |
 | 11–13 | Entwürfe Runde 1 (30 Bildschirme, 5 Stile), blinde Bewertung | erledigt 14.12. |
-| 14 | Astra-Abstimmung, Platz 1 einbauen | in Arbeit |
-| 26 | Store-Texte 8 Sprachen (Grundfassung STORE.md) | in Arbeit |
+| 14 | Platz 1 eingebaut; Astra-Abstimmung wartet auf Guthaben | in Arbeit |
+| 26 | Store-Texte 8 Sprachen vollständig (Bildschirmfotos offen) | in Arbeit |
+| 33 | Internationaler Name (Runde 1: Lowtag), Logo | in Arbeit |
+| 34 | Hürde: Astra-Guthaben leer | offen |
 | 21–29 | Gegenlesen, Prüflauf, TestFlight, Store, Hürden, Einreichen | offen |
 
 ## Meilensteine
