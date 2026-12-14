@@ -23,7 +23,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Jede App: internationaler Name, 8 Sprachen (DE EN FR ES IT PT NL PL) mit Sprachumschalter, eigener Nutzen (Apple 4.3).
 
 ## Recherche
-- Je App 75 Videos (45 Marktführer + 15 Nr. 2 + 15 Nr. 3), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).
+- Videos: Bremse 250 $ bleibt (14.12. 23:10) – alle bisher ausgewerteten Videos (meist 30–53 je App) reichen; Lücken kostenlos per Internet-Recherche. (Früher: 75 je App), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).
 - Marktführer = Vorlage für Funktionen und Abläufe; belegt bessere Ideen von Nr. 2/3 übernehmen. Mehr Videos → Nachbesserung bei 30/45/75.
 
 ## Design, Name, Logo

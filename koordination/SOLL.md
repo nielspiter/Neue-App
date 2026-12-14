@@ -878,3 +878,16 @@ Inhaber: „Free LLM API … einrichten … für alle Dinge, die ich mit Claude 
 3. Nie: Fotos oder Daten echter Nutzer, Geheimnisse, Apotheken-/Patientendaten, Einsatz in Apps oder Diensten für Kunden (AGB der Gratis-Kontingente), Ersatz für
    Claude oder Astra bei Entscheidungen (Design, Platz 1, Name, Logo bleiben Claude + Astra).
 4. Fällt ein Anbieter aus, einfach weiter mit dem nächsten oder ohne – nie deswegen anhalten.
+
+## Nachtrag 14.12.2026 ca. 23:10 Wien: Video-Kostenbremse bleibt bei 250 $ – Recherche reicht mit dem jetzigen Stand + kostenloser Ergänzung (Inhaber, bindend)
+Inhaber: „Nein, die Kostenbremse will ich nicht weiter anheben. Zur Not die Anzahl der Videos leicht reduzieren oder wir lassen es erstmal so, wie es ist, aber sehen, dass es ausreicht.“
+1. Gemini-Videos: keine weiteren kostenpflichtigen Auswertungen über 250 $ (Schätzung in kosten.csv). Stand 14.12. 23:00: 1.489 Videos, die meisten Apps 30–53 Videos
+   (≈ 92–97 % der Erkenntnisse nach Messung Flo). Ziel ist damit „alle bisher ausgewerteten Videos“; 75 je App entfällt. Ändert Dauerregel (LEITBILD_VERFAHREN) und
+   Nachträge 19:30/23:40 entsprechend.
+2. Apps mit weniger als 30 Videos (Wiederwert 0, Einrichten 15, Wandklar 16, Führerschein 18, Sammelklagen 19, Fangbuch 21, Schwangerschaft/Paket/Haushaltsbuch 23,
+   GainPlate 25): Lücke KOSTENLOS schließen – Internet-Recherche durch den App-Chat (App-Store-Seiten und -Bilder DE/US, alle Hilfeartikel, ≥ 40 Bewertungen,
+   Testberichte, Foren, Video-Titel/Beschreibungen/Kapitel), Zusammenfassen mit freien KI-Modellen (qa/frei_llm.py) erlaubt. Ergebnis in ZUSAMMENFASSUNG.md der App.
+3. Bildschirm-Katalog (BILDSCHIRME.md) aus den vorhandenen Videos erstellen (Werkzeug bildschirme.py) – das ist reine Textarbeit; nur wenn es Gemini-Aufrufe braucht und
+   die Bremse erreicht ist, stattdessen von Claude aus den vorhandenen video-*.md schreiben lassen.
+4. Nachbesserung (23:40) gilt weiter, aber mit „allen vorhandenen Videos“ statt 30/45/75; Freigabe-Sperre verlangt „alle vorhandenen Videos + Internet-Recherche +
+   Katalog“, nicht 75.
