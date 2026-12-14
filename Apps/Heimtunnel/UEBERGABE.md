@@ -1,6 +1,6 @@
 # Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:55 Wien (Übergabe Teil 3 → „1 App-Programmierung › VPN (Teil 4)“, Stand 15.12. ca. 00:20)
 
-Chat: „1 App-Programmierung › VPN (Teil 3)“ session_017o49zAdvr1tLyhSRizxfLW (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ = trig_01CDWpmipA7Kaiq3KcdVxozL (weckt Teil 3) – keinen neuen anlegen. Alte Wecker trig_01RSjxZtpZnDfdurFJDeoZgt (Teil 1) und trig_01866guz9NthajWw4hSee66L (Teil 2) sind pausiert (Löschen vom Auto-Modus blockiert).
+Chat: „1 App-Programmierung › VPN (Teil 3)“ session_017o49zAdvr1tLyhSRizxfLW (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ = trig_01JzVU46vN2FLxdvedoFDfjp (weckt Teil 4, session_017o49zB2KUwiErttTzaPxq7) – keinen neuen anlegen. Alte Wecker trig_01RSjxZtpZnDfdurFJDeoZgt (Teil 1) und trig_01866guz9NthajWw4hSee66L (Teil 2) sind pausiert (Löschen vom Auto-Modus blockiert).
 Koordination (cznay1): koordination/entscheidungen/vpn.md, HUERDEN.md (5 vpn-Zeilen), projektseite/projekte/vpn.json, fragen/vpn-entwuerfe.json, STILREGISTER (5 Heimtunnel-Zeilen).
 cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-thread-cznay1`; Anhänge-Konflikte (meldungen, auftraege, anfrage.txt, STILREGISTER) beide Seiten behalten.
 
