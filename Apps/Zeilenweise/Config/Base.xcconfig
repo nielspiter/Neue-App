@@ -1,0 +1,7 @@
+// Grundeinstellungen. Echte Werte kommen beim Cloud-Build aus den GitHub-Geheimnissen
+// und werden in Secrets.xcconfig geschrieben (nie ins Repo hochladen).
+// Ohne Proxy-Adresse zeigt die App Beispiel-Ergebnisse (Demo-Modus).
+PROXY_BASE_URL =
+APP_SHARED_SECRET =
+APPLE_TEAM_ID =
+#include? "Secrets.xcconfig"

@@ -1,4 +1,14 @@
-import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { arr, bool, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+
+/** Die acht Sprachen der App (eigene Liste, weil die gemeinsame Liste NL und PL nicht kennt). */
+export const LANGUAGES: Record<string, string> = {
+  de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish",
+};
+
+/** Name der Sprache für die KI; unbekannte Codes werden Englisch. */
+export function targetName(code: string | undefined): string {
+  return LANGUAGES[(code ?? "").toLowerCase().slice(0, 2)] ?? "English";
+}
 
 /** Schriften, die die App mit eigenem Namen anzeigt. */
 export const SCRIPTS = [
@@ -58,7 +68,7 @@ You get one to four photos of ONE document (pages in order).
 Your job, line by line:
 - original: transcribe exactly what is written, letter by letter, keeping old spelling, abbreviations and punctuation. Mark unreadable characters with [?] and unreadable words with [...]. Never modernise here.
 - modern: the same line in today's spelling of the SAME language, abbreviations expanded in brackets (e.g. "Anno Domini" stays, "d. 14. Mart." -> "den 14. März").
-- translation: the line translated into ${languageName(language)}. If the source language already is ${languageName(language)}, repeat the modern line.
+- translation: the line translated into the TARGET LANGUAGE named in the user message. If the source language already is the target language, repeat the modern line.
 - page and line: page number (1-4) and line number on that page, starting at 1. top and bottom: vertical position of the line on that page as a fraction 0..1 of the image height, so the app can cut out the strip of the original line.
 - legibility: "sure" if every word is clear, "unsure" if one or more words are uncertain, "illegible" if most of the line cannot be read.
 - uncertain_words: every word you are not sure about, with 1 or 2 possible readings and a confidence each. term: a short explanation if it is an old word (profession, unit, disease, Latin formula), else "".
@@ -78,9 +88,10 @@ Also return:
 - summary: 2 or 3 plain sentences what the document is about.
 - note: one short sentence about damage, missing pages, faded ink, or "".
 
-Write modern in the source language. Write translation, terms[].meaning, people[].role, summary and note in ${languageName(language)}.`,
-  userText: (ctx) => {
-    const lines = ["Read this handwritten document line by line."];
+Write modern in the source language. Write translation in the TARGET LANGUAGE. Write terms[].meaning, people[].role, summary and note in ${targetName(language)} (the language of the app).`,
+  userText: (ctx, language) => {
+    const target = targetName(ctx.target_language ?? language);
+    const lines = ["Read this handwritten document line by line.", `TARGET LANGUAGE for translation: ${target}.`];
     if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
     return lines.join("\n");
   },

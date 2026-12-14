@@ -14,6 +14,15 @@ test("zeilenweise: schema lists all scripts and event kinds the app knows", () =
 test("zeilenweise: prompt forbids invented names and targets the chosen language", () => {
   assert.match(recipe.system("de"), /Never invent names, dates or places/);
   assert.match(recipe.system("en"), /English/);
+  assert.match(recipe.userText(cleanContext({}), "en"), /English/);
   const text = recipe.userText(cleanContext({ description: "Brief meiner Urgroßmutter" }), "de");
   assert.match(text, /Urgroßmutter/);
+});
+
+test("zeilenweise: translation target comes from the app's choice, also Dutch and Polish", () => {
+  assert.match(recipe.userText(cleanContext({ target_language: "pl" }), "de"), /TARGET LANGUAGE for translation: Polish/);
+  assert.match(recipe.userText(cleanContext({ target_language: "nl" }), "de"), /Dutch/);
+  assert.match(recipe.userText(cleanContext({}), "fr"), /TARGET LANGUAGE for translation: French/);
+  assert.match(recipe.system("pl"), /summary and note in Polish/);
+  assert.doesNotMatch(recipe.system("de"), /undefined/);
 });

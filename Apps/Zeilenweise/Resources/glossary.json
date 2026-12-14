@@ -1,0 +1,562 @@
+[
+{
+"term": "Hufner",
+"also": "Hüfner, Hufener",
+"latin": "colonus",
+"cat": "job",
+"meaning": {
+"de": "Bauer mit eigenem Hof und einer vollen Hufe Land.",
+"en": "Farmer owning his farm and a full hide of land."
+},
+"today": {
+"de": "Landwirt mit Vollhof",
+"en": "full-holding farmer"
+}
+},
+{
+"term": "Kätner",
+"also": "Kätener, Köthner",
+"latin": "casarius",
+"cat": "job",
+"meaning": {
+"de": "Besitzer einer kleinen Kate mit wenig Land; meist Tagelöhner nebenbei.",
+"en": "Owner of a small cottage with little land, often also a day labourer."
+},
+"today": {
+"de": "Kleinbauer",
+"en": "smallholder"
+}
+},
+{
+"term": "Inste",
+"also": "Instmann, Insten",
+"latin": "inquilinus",
+"cat": "job",
+"meaning": {
+"de": "Landarbeiter ohne eigenes Haus, wohnte zur Miete auf einem Hof.",
+"en": "Farm labourer without a house of his own, lodging on a farm."
+},
+"today": {
+"de": "Landarbeiter",
+"en": "farm labourer"
+}
+},
+{
+"term": "Böttcher",
+"also": "Büttner, Küfer",
+"latin": "doliarius",
+"cat": "job",
+"meaning": {
+"de": "Stellte Fässer und Bottiche aus Holz her.",
+"en": "Made wooden barrels and tubs."
+},
+"today": {
+"de": "Fassbauer",
+"en": "cooper"
+}
+},
+{
+"term": "Häusler",
+"also": "Büdner, Brinksitzer",
+"latin": "",
+"cat": "job",
+"meaning": {
+"de": "Besaß ein Haus, aber kaum Land; lebte von Lohnarbeit.",
+"en": "Owned a house but hardly any land; lived on wage work."
+},
+"today": {
+"de": "Kleinstellenbesitzer",
+"en": "cottager"
+}
+},
+{
+"term": "Tagelöhner",
+"also": "Taglöhner",
+"latin": "operarius",
+"cat": "job",
+"meaning": {
+"de": "Arbeiter, der tageweise bezahlt wurde.",
+"en": "Worker paid by the day."
+},
+"today": {
+"de": "Gelegenheitsarbeiter",
+"en": "day labourer"
+}
+},
+{
+"term": "Knecht",
+"also": "Großknecht",
+"latin": "servus",
+"cat": "job",
+"meaning": {
+"de": "Männlicher Dienstbote auf einem Hof.",
+"en": "Male farm servant."
+},
+"today": {
+"de": "Landarbeiter",
+"en": "farmhand"
+}
+},
+{
+"term": "Magd",
+"also": "Dienstmagd",
+"latin": "ancilla",
+"cat": "job",
+"meaning": {
+"de": "Weibliche Dienstbotin auf Hof oder im Haus.",
+"en": "Female servant on a farm or in a household."
+},
+"today": {
+"de": "Hauswirtschafterin",
+"en": "maid"
+}
+},
+{
+"term": "Küster",
+"also": "Kirchendiener, Sigrist",
+"latin": "aedituus",
+"cat": "job",
+"meaning": {
+"de": "Kirchendiener; oft zugleich Lehrer und Schreiber der Kirchenbücher.",
+"en": "Sexton; often also teacher and keeper of the parish registers."
+},
+"today": {
+"de": "Kirchendiener",
+"en": "sexton"
+}
+},
+{
+"term": "Schulmeister",
+"also": "Schulhalter",
+"latin": "ludimagister",
+"cat": "job",
+"meaning": {
+"de": "Lehrer der Dorfschule.",
+"en": "Village schoolteacher."
+},
+"today": {
+"de": "Lehrer",
+"en": "teacher"
+}
+},
+{
+"term": "Krüger",
+"also": "Kretschmer, Wirt",
+"latin": "caupo",
+"cat": "job",
+"meaning": {
+"de": "Gastwirt einer Dorfschänke.",
+"en": "Keeper of a village inn."
+},
+"today": {
+"de": "Gastwirt",
+"en": "innkeeper"
+}
+},
+{
+"term": "Morgen",
+"also": "Tagwerk, Joch",
+"latin": "",
+"cat": "measure",
+"meaning": {
+"de": "Flächenmaß: was ein Gespann an einem Vormittag pflügt, je nach Land 0,25–0,6 ha.",
+"en": "Area a team could plough in a morning, 0.25–0.6 ha depending on region."
+},
+"today": {
+"de": "etwa 0,25–0,6 Hektar",
+"en": "about 0.25–0.6 hectares"
+}
+},
+{
+"term": "Hufe",
+"also": "Hube, Hufen",
+"latin": "mansus",
+"cat": "measure",
+"meaning": {
+"de": "Bauernstelle mit so viel Land, wie eine Familie ernährt; oft 7–15 ha.",
+"en": "Holding large enough to feed a family; often 7–15 ha."
+},
+"today": {
+"de": "etwa 7–15 Hektar",
+"en": "about 7–15 hectares"
+}
+},
+{
+"term": "Elle",
+"also": "",
+"latin": "ulna",
+"cat": "measure",
+"meaning": {
+"de": "Längenmaß, je nach Ort 55–80 cm.",
+"en": "Measure of length, 55–80 cm depending on the town."
+},
+"today": {
+"de": "etwa 55–80 cm",
+"en": "about 55–80 cm"
+}
+},
+{
+"term": "Scheffel",
+"also": "",
+"latin": "modius",
+"cat": "measure",
+"meaning": {
+"de": "Hohlmaß für Getreide, in Preußen knapp 55 Liter.",
+"en": "Dry measure for grain, about 55 litres in Prussia."
+},
+"today": {
+"de": "etwa 55 Liter",
+"en": "about 55 litres"
+}
+},
+{
+"term": "Klafter",
+"also": "",
+"latin": "",
+"cat": "measure",
+"meaning": {
+"de": "Maß für Holz oder Tiefe: Spannweite der Arme, etwa 1,8–1,9 m.",
+"en": "Fathom: arm span, about 1.8–1.9 m; also a stack of firewood."
+},
+"today": {
+"de": "etwa 1,8 m",
+"en": "about 1.8 m"
+}
+},
+{
+"term": "Taler",
+"also": "Thaler, Rthlr.",
+"latin": "",
+"cat": "measure",
+"meaning": {
+"de": "Silbermünze; 1 Taler = 30 Silbergroschen (Preußen ab 1821).",
+"en": "Silver coin; 1 thaler = 30 silver groschen (Prussia from 1821)."
+},
+"today": {
+"de": "Währung bis 1873",
+"en": "currency until 1873"
+}
+},
+{
+"term": "Groschen",
+"also": "Sgr., gr.",
+"latin": "",
+"cat": "measure",
+"meaning": {
+"de": "Kleinere Münze, meist 1/24 oder 1/30 Taler.",
+"en": "Smaller coin, usually 1/24 or 1/30 of a thaler."
+},
+"today": {
+"de": "Kleingeld",
+"en": "small coin"
+}
+},
+{
+"term": "Schilling",
+"also": "ß, Sch.",
+"latin": "solidus",
+"cat": "measure",
+"meaning": {
+"de": "Münze in Norddeutschland; 48 Schilling = 1 Reichstaler (Hamburg).",
+"en": "Coin in northern Germany; 48 schillings = 1 thaler (Hamburg)."
+},
+"today": {
+"de": "Kleingeld",
+"en": "small coin"
+}
+},
+{
+"term": "Lot",
+"also": "Loth",
+"latin": "",
+"cat": "measure",
+"meaning": {
+"de": "Gewicht, etwa 1/30 bis 1/32 Pfund (rund 15 g).",
+"en": "Weight, about 1/30 to 1/32 pound (about 15 g)."
+},
+"today": {
+"de": "etwa 15 g",
+"en": "about 15 g"
+}
+},
+{
+"term": "Auszehrung",
+"also": "Schwindsucht, Abzehrung",
+"latin": "phthisis",
+"cat": "illness",
+"meaning": {
+"de": "Langsames Abmagern, meist Tuberkulose.",
+"en": "Slow wasting away, mostly tuberculosis."
+},
+"today": {
+"de": "Tuberkulose",
+"en": "tuberculosis"
+}
+},
+{
+"term": "Nervenfieber",
+"also": "hitziges Fieber",
+"latin": "typhus",
+"cat": "illness",
+"meaning": {
+"de": "Fieber mit Verwirrtheit, meist Typhus oder Fleckfieber.",
+"en": "Fever with confusion, mostly typhoid or typhus."
+},
+"today": {
+"de": "Typhus",
+"en": "typhoid fever"
+}
+},
+{
+"term": "Stickhusten",
+"also": "Keuchhusten",
+"latin": "pertussis",
+"cat": "illness",
+"meaning": {
+"de": "Krampfartiger Husten, gefährlich für Kleinkinder.",
+"en": "Convulsive cough, dangerous for small children."
+},
+"today": {
+"de": "Keuchhusten",
+"en": "whooping cough"
+}
+},
+{
+"term": "Wassersucht",
+"also": "",
+"latin": "hydrops",
+"cat": "illness",
+"meaning": {
+"de": "Schwellungen durch Wasser im Körper, oft Herz- oder Nierenleiden.",
+"en": "Swelling from fluid in the body, often heart or kidney disease."
+},
+"today": {
+"de": "Ödeme, Herzschwäche",
+"en": "oedema, heart failure"
+}
+},
+{
+"term": "Kindbettfieber",
+"also": "Puerperalfieber",
+"latin": "febris puerperalis",
+"cat": "illness",
+"meaning": {
+"de": "Infektion nach der Geburt, häufige Todesursache junger Mütter.",
+"en": "Infection after childbirth, a common cause of death of young mothers."
+},
+"today": {
+"de": "Wochenbettinfektion",
+"en": "puerperal fever"
+}
+},
+{
+"term": "Schlagfluss",
+"also": "Schlag, Apoplexie",
+"latin": "apoplexia",
+"cat": "illness",
+"meaning": {
+"de": "Plötzlicher Tod oder Lähmung, meist Schlaganfall.",
+"en": "Sudden death or paralysis, mostly a stroke."
+},
+"today": {
+"de": "Schlaganfall",
+"en": "stroke"
+}
+},
+{
+"term": "Bräune",
+"also": "häutige Bräune",
+"latin": "angina",
+"cat": "illness",
+"meaning": {
+"de": "Halsentzündung mit Atemnot, oft Diphtherie.",
+"en": "Throat infection with breathlessness, often diphtheria."
+},
+"today": {
+"de": "Diphtherie",
+"en": "diphtheria"
+}
+},
+{
+"term": "Altersschwäche",
+"also": "Entkräftung",
+"latin": "senectus",
+"cat": "illness",
+"meaning": {
+"de": "Tod im hohen Alter ohne genannte Krankheit.",
+"en": "Death in old age without a named illness."
+},
+"today": {
+"de": "Altersschwäche",
+"en": "old age"
+}
+},
+{
+"term": "d.",
+"also": "",
+"latin": "",
+"cat": "abbr",
+"meaning": {
+"de": "„den“, „der“ oder „dem“ vor Datum und Namen.",
+"en": "“the” (den/der/dem) before dates and names."
+},
+"today": {
+"de": "den",
+"en": "the"
+}
+},
+{
+"term": "u.",
+"also": "",
+"latin": "",
+"cat": "abbr",
+"meaning": {
+"de": "„und“.",
+"en": "“and”."
+},
+"today": {
+"de": "und",
+"en": "and"
+}
+},
+{
+"term": "sel.",
+"also": "seel.",
+"latin": "",
+"cat": "abbr",
+"meaning": {
+"de": "„selig“: bereits verstorben.",
+"en": "“blessed”: already deceased."
+},
+"today": {
+"de": "verstorben",
+"en": "deceased"
+}
+},
+{
+"term": "geb.",
+"also": "",
+"latin": "nata",
+"cat": "abbr",
+"meaning": {
+"de": "„geboren“ oder „geborene“ (Mädchenname).",
+"en": "“born” or “née” (maiden name)."
+},
+"today": {
+"de": "geboren",
+"en": "born / née"
+}
+},
+{
+"term": "ux.",
+"also": "uxor",
+"latin": "uxor",
+"cat": "abbr",
+"meaning": {
+"de": "Ehefrau.",
+"en": "Wife."
+},
+"today": {
+"de": "Ehefrau",
+"en": "wife"
+}
+},
+{
+"term": "fil.",
+"also": "filius, filia",
+"latin": "filius",
+"cat": "abbr",
+"meaning": {
+"de": "Sohn (filius) oder Tochter (filia).",
+"en": "Son (filius) or daughter (filia)."
+},
+"today": {
+"de": "Sohn/Tochter",
+"en": "son/daughter"
+}
+},
+{
+"term": "cop.",
+"also": "copulati",
+"latin": "copulati",
+"cat": "abbr",
+"meaning": {
+"de": "Getraut (Heiratseintrag).",
+"en": "Married (marriage entry)."
+},
+"today": {
+"de": "getraut",
+"en": "married"
+}
+},
+{
+"term": "bapt.",
+"also": "baptizatus",
+"latin": "baptizatus",
+"cat": "abbr",
+"meaning": {
+"de": "Getauft.",
+"en": "Baptised."
+},
+"today": {
+"de": "getauft",
+"en": "baptised"
+}
+},
+{
+"term": "sep.",
+"also": "sepultus",
+"latin": "sepultus",
+"cat": "abbr",
+"meaning": {
+"de": "Begraben.",
+"en": "Buried."
+},
+"today": {
+"de": "begraben",
+"en": "buried"
+}
+},
+{
+"term": "NN",
+"also": "N. N.",
+"latin": "nomen nescio",
+"cat": "abbr",
+"meaning": {
+"de": "Name unbekannt.",
+"en": "Name unknown."
+},
+"today": {
+"de": "unbekannt",
+"en": "unknown"
+}
+},
+{
+"term": "p. m.",
+"also": "post mortem",
+"latin": "",
+"cat": "abbr",
+"meaning": {
+"de": "Nach dem Tod (z. B. Kind nach dem Tod des Vaters geboren).",
+"en": "After death (e.g. child born after the father died)."
+},
+"today": {
+"de": "nach dem Tod",
+"en": "after death"
+}
+},
+{
+"term": "Feldpost",
+"also": "",
+"latin": "",
+"cat": "abbr",
+"meaning": {
+"de": "Post von und zu Soldaten im Krieg, portofrei befördert.",
+"en": "Mail to and from soldiers in wartime, sent free of charge."
+},
+"today": {
+"de": "Soldatenpost",
+"en": "forces mail"
+}
+}
+]

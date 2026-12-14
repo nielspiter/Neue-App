@@ -15,8 +15,9 @@ Großeltern lesen möchten.
 |---|---|
 | Ordner / Anzeigename | `Apps/Zeilenweise` / „Zeilenweise“ |
 | Bundle-ID (Vorschlag) | `com.nielspiter.zeilenweise` |
-| Proxy-Rezept | `proxy/src/recipes/zeilenweise.ts` (noch nicht gebaut) |
-| Abos (Annahme A4) | Monat 6,99 €, Jahr 39,99 €, 7 Tage gratis; kein Wochenabo |
+| Proxy-Rezept | `proxy/src/recipes/zeilenweise.ts` (Zielsprache aus `target_language`, 8 Sprachen) |
+| Abos (Annahme A4) | `zeilenweise.premium.monthly` 6,99 €, `zeilenweise.premium.yearly` 39,99 €, 7 Tage gratis; kein Wochenabo |
+| Einmalkauf | `zeilenweise.pages50`: 50 Seiten, 9,99 € (für Erben, die einmal eine Kiste lesen) |
 | Gratis | 3 Seiten |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil |
 
@@ -28,5 +29,20 @@ Großeltern lesen möchten.
 Begründung: beschrifteter Foto-Knopf (Zielgruppe 45–75), sofort zur ersten Seite (3 gratis), kein Rahmen (Briefe haben jedes Format),
 Scan-Strahl passt zum zeilenweisen Lesen; Kombination ist in VARIANTEN.md noch frei. Farben/Schriften kommen aus dem gewählten Grundstil (Theme zentral).
 
+## Bau (Stand 14.12.2026)
+Grundstil „Lichttisch“ zentral in `Sources/Style.swift` (Farben `Ink`, Schriften `Typo`: Alegreya Sans + SC, Sometype Mono, alle SIL OFL,
+in `Resources/Fonts`). Bildschirme nach Platz 1 (x-2): Lesen (`HomeView`), Ergebnis zeilenweise (`ReadingView`), Wort-Detail (`WordDetailView`),
+Mappe mit Personen-Reitern (`FolderView`), Wörterbuch mit Daumenindex (`DictionaryView`, 40 Begriffe offline, `Resources/glossary.json`),
+Ich als Formblatt mit Sprachauswahl (`MeView`). Beispielseite „Feldpost 1916“ erfunden, erzeugt mit `beispielseite.py`.
+Pflicht-Verbesserungen aus `entwuerfe/abstimmung.md` 1–5 eingebaut (Muster statt nur Farbe, ≥ 15 pt, Original einklappbar, umbrechende Reiter,
+einheitlicher Fotosatz, Start ohne leere Fläche).
+
+## Offene Punkte
+- Wörterbuch-Bedeutungen nur DE + EN; FR, ES, IT, PT, NL, PL zeigen Englisch (Übersetzung nachziehen).
+- Name „Zeilenweise“ ist Arbeitsname: Namens- und Logo-Abstimmung (Auftrag 19:40/19:50) steht aus; Symbol ist Platzhalter.
+- Schärfere Fotos (`sendsFineDetail`) an: Kosten je Seite messen (Hürde H4).
+
 ## Wünsche an den Kern
-- Bildausschnitt einer Zeile aus dem Originalfoto (top/bottom-Anteil) als wiederverwendbare Ansicht – bis dahin in der App gelöst.
+- Bildausschnitt einer Zeile aus dem Originalfoto (top/bottom-Anteil) als wiederverwendbare Ansicht – bis dahin in der App gelöst (`LineStrip`, `StripCache`).
+- Sprachauswahl für Kern-Texte zur Laufzeit (Schnittstelle, über die die App ihre Sprache an den Kern gibt). Bis dahin wechseln Kern-Texte erst beim nächsten Start (`AppleLanguages`).
+- `languageName` in `proxy/src/recipes/types.ts` kennt NL und PL nicht (fällt auf Englisch); im Rezept selbst gelöst.

@@ -1,0 +1,15 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-zielsprache -shotStage 0 -shotQuestion 1
+3-start -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -qaPhoto demo-feldpost.jpg
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-feldpost.jpg
+4b-wort -shotStage 2 -seedDemo YES -shotScan YES -shotWord YES -qaPhoto demo-feldpost.jpg
+5-mappe -shotStage 2 -seedDemo YES -startTab folder
+6-woerterbuch -shotStage 2 -seedDemo YES -startTab dictionary
+7-ich -shotStage 2 -seedDemo YES -startTab me
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+0-start-leer -shotStage 2
+dark
+8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-feldpost.jpg
