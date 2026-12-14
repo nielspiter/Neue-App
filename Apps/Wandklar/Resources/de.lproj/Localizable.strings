@@ -1,6 +1,6 @@
 /* Wandklar */
-"tab.home" = "Heute";
-"tab.spots" = "Stellen";
+"tab.home" = "Prüfen";
+"tab.spots" = "Verlauf";
 "tab.air" = "Lüften";
 "tab.profile" = "Profil";
 "common.close" = "Schließen";
@@ -431,3 +431,22 @@
 "profile.limits.1" = "Aus einem Foto ist Schimmel immer nur ein Verdacht. Sicher ist erst eine Prüfung vor Ort.";
 "profile.limits.2" = "Die Größe aus Fotos ist grob. Für genaue Zahlen selbst nachmessen.";
 "profile.limits.3" = "Bei Beschwerden wie Husten oder Atemnot ersetzt die App keinen Arzt.";
+"lang.title" = "Sprache";
+"lang.system" = "Wie das iPhone";
+"lang.footer" = "Gilt sofort für diese App. Einige gemeinsame Bildschirme folgen der Sprache des iPhones.";
+"home.title" = "Fleck prüfen";
+"home.lead" = "Foto der verdächtigen Stelle machen oder wählen.";
+"home.camera" = "Foto aufnehmen";
+"home.camera.sub" = "Am besten bei Tageslicht";
+"home.library" = "Aus Fotos wählen";
+"home.library.sub" = "Ein vorhandenes Bild";
+"home.recent" = "Zuletzt geprüft";
+"spots.watching" = "%@ Stellen unter Beobachtung";
+"spots.compare" = "Früher und heute vergleichen";
+"spots.pdf" = "PDF-Bericht für Vermieter";
+"block.see" = "Was ich sehe";
+"block.urgency" = "Wie dringend";
+"block.size" = "Größe und Ausbreitung";
+"block.todo" = "Was jetzt tun";
+"a11y.expanded" = "aufgeklappt";
+"a11y.collapsed" = "zugeklappt";

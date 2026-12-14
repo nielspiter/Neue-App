@@ -69,6 +69,23 @@ struct UrgencyLine: View {
     }
 }
 
+/// Stufe als kleines, kantiges Schild.
+struct UrgencyPill: View {
+    @Environment(\.theme) private var theme
+    let level: Urgency
+
+    var body: some View {
+        Text(level.title)
+            .font(theme.font(.caption2, weight: .bold))
+            .foregroundStyle(level.tint)
+            .lineLimit(2)
+            .multilineTextAlignment(.trailing)
+            .padding(.horizontal, 7).padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 4).fill(level.tint.opacity(0.12)))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Fläche mit Leiste bis zur 0,5-m²-Grenze.
 struct AreaMeter: View {
     @Environment(\.theme) private var theme
@@ -302,6 +319,10 @@ struct SpotRow: View {
                 }
             }
             Spacer(minLength: 0)
+            // Stufe rechts wie im gewählten Entwurf (Start B1, Verlauf B1): „Beobachten“, „Bald handeln“, „Jetzt handeln“.
+            if !spot.isResolved, let analysis = spot.latestAnalysis {
+                UrgencyPill(level: Rules.urgency(analysis, sensitive: AppRecipe.isSensitive))
+            }
             Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
         }
         .padding(12)

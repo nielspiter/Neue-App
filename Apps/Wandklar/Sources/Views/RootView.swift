@@ -6,19 +6,22 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "home"
+    /// Bleibt beim Sprachwechsel (die App wird dann neu gezeichnet) auf dem offenen Bereich.
+    @SceneStorage("wandklar.tab") private var tab = "home"
     @State private var showScan = false
     /// Stelle, die gerade erneut fotografiert wird.
     @State private var scanTarget: Spot?
     @State private var openSpot: Spot?
+    /// Foto aus der Mediathek (Startseite „Aus Fotos wählen“), mit dem die Prüfung sofort beginnt.
+    @State private var presetPhoto: UIImage?
 
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { startScan(nil) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onAir: { tab = "air" })
+                ShellTab(id: "home", title: T("tab.home"), systemImage: "magnifyingglass") {
+                    HomeView(onScan: { startScan(nil) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onPhoto: { startScan(nil, photo: $0) })
                 },
-                ShellTab(id: "spots", title: T("tab.spots"), systemImage: "square.grid.2x2") {
+                ShellTab(id: "spots", title: T("tab.spots"), systemImage: "clock.arrow.circlepath") {
                     SpotsView(openSpot: $openSpot, onScan: { startScan(nil) }, onRecheck: { startScan($0) })
                 },
                 ShellTab(id: "air", title: T("tab.air"), systemImage: "wind") {
@@ -46,9 +49,10 @@ struct RootView: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $showScan, onDismiss: { scanTarget = nil }) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: { scanTarget = nil; presetPhoto = nil }) {
             ScanFlowView<MoldAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(spot: scanTarget),
+                presetImages: presetPhoto.map { [$0] } ?? [],
                 // Nachkontrollen sind über `isFreeOfCharge` in der ScanFlowConfig frei (siehe Recipe.scanConfig).
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
@@ -73,8 +77,9 @@ struct RootView: View {
         }
     }
 
-    private func startScan(_ spot: Spot?) {
+    private func startScan(_ spot: Spot?, photo: UIImage? = nil) {
         scanTarget = spot
+        presetPhoto = photo
         showScan = true
     }
 

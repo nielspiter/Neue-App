@@ -1,6 +1,6 @@
 /* Wandklar */
-"tab.home" = "Today";
-"tab.spots" = "Spots";
+"tab.home" = "Check";
+"tab.spots" = "History";
 "tab.air" = "Airing";
 "tab.profile" = "Profile";
 "common.close" = "Close";
@@ -431,3 +431,22 @@
 "profile.limits.1" = "From a photo, mould is always only a suspicion. Only an on-site inspection is certain.";
 "profile.limits.2" = "Size from photos is rough. Measure yourself for exact numbers.";
 "profile.limits.3" = "If you have symptoms such as coughing or shortness of breath, the app does not replace a doctor.";
+"lang.title" = "Language";
+"lang.system" = "Same as iPhone";
+"lang.footer" = "Applies to this app right away. Some shared screens follow the iPhone language.";
+"home.title" = "Check a stain";
+"home.lead" = "Take or choose a photo of the suspicious spot.";
+"home.camera" = "Take photo";
+"home.camera.sub" = "Best in daylight";
+"home.library" = "Choose from Photos";
+"home.library.sub" = "A picture you already have";
+"home.recent" = "Recently checked";
+"spots.watching" = "%@ spots being watched";
+"spots.compare" = "Compare then and now";
+"spots.pdf" = "PDF report for the landlord";
+"block.see" = "What I see";
+"block.urgency" = "How urgent";
+"block.size" = "Size and spread";
+"block.todo" = "What to do now";
+"a11y.expanded" = "expanded";
+"a11y.collapsed" = "collapsed";

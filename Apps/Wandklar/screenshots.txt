@@ -17,3 +17,4 @@
 10b-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+11-start-franzoesisch -shotStage 2 -seedDemo YES -wandklar.language fr

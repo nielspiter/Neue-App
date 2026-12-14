@@ -48,6 +48,9 @@ struct FindingResultView: View {
         CauseCheck.rank(ai: analysis.causes, answers: target?.causeAnswers ?? [:])
     }
 
+    /// Offene Blöcke des Befunds; „Größe“ startet zu, der Rest offen (Sicherheit und nächste Schritte sofort sichtbar).
+    @State private var openBlocks: Set<String> = ["see", "urgency", "todo"]
+
     var body: some View {
         NavigationStack {
             Group {
@@ -114,31 +117,42 @@ struct FindingResultView: View {
                         }
                     }
                 }
-                if !analysis.alternatives.isEmpty { alternativesCard }
-                UrgencyLine(level: urgency, reason: Rules.urgencyReason(analysis, sensitive: sensitive))
-                if let target, let previous = target.latest {
-                    CompareCard(previous: previous, nowImage: images.first, nowArea: analysis.areaCm2, nowMeasured: analysis.isMeasured)
+                // Gewählter Entwurf Befund B1 (Annahme Platz 1): vier aufklappbare Blöcke wie beim Leitbild.
+                FoldBlock(id: "see", title: T("block.see"), systemImage: "eye", open: $openBlocks) {
+                    if !analysis.alternatives.isEmpty { alternativesCard }
+                    if !ranked.isEmpty { causeCard }
                 }
-                if analysis.areaCm2 > 0 || analysis.moldLikely {
-                    ReportCard(title: T("result.area")) {
-                        if analysis.areaCm2 > 0 { AreaMeter(areaCm2: analysis.areaCm2, measured: analysis.isMeasured) }
-                        Button { showMeasure = true } label: {
-                            Label(analysis.isMeasured ? T("measure.again") : T("measure.open"), systemImage: "ruler")
+                FoldBlock(id: "urgency", title: T("block.urgency"), systemImage: "exclamationmark.circle", open: $openBlocks) {
+                    UrgencyLine(level: urgency, reason: Rules.urgencyReason(analysis, sensitive: sensitive))
+                    healthCard
+                }
+                if target?.latest != nil || analysis.areaCm2 > 0 || analysis.moldLikely {
+                    FoldBlock(id: "size", title: T("block.size"), systemImage: "ruler", open: $openBlocks) {
+                        if let target, let previous = target.latest {
+                            CompareCard(previous: previous, nowImage: images.first, nowArea: analysis.areaCm2, nowMeasured: analysis.isMeasured)
                         }
-                        .font(theme.font(.footnote, weight: .semibold))
-                        .tint(theme.accent)
+                        if analysis.areaCm2 > 0 || analysis.moldLikely {
+                            ReportCard(title: T("result.area")) {
+                                if analysis.areaCm2 > 0 { AreaMeter(areaCm2: analysis.areaCm2, measured: analysis.isMeasured) }
+                                Button { showMeasure = true } label: {
+                                    Label(analysis.isMeasured ? T("measure.again") : T("measure.open"), systemImage: "ruler")
+                                }
+                                .font(theme.font(.footnote, weight: .semibold))
+                                .tint(theme.accent)
+                            }
+                        }
                     }
                 }
-                if !ranked.isEmpty { causeCard }
-                if !analysis.immediateSteps.isEmpty {
-                    ReportCard(title: T("result.today")) { NumberedList(items: analysis.immediateSteps) }
-                }
-                healthCard
-                decisionCard
-                if AppRecipe.isTenant && !analysis.tenantNote.isEmpty {
-                    ReportCard(title: T("result.tenant")) {
-                        Text(analysis.tenantNote).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-                        Text(T("result.tenant.legal")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                FoldBlock(id: "todo", title: T("block.todo"), systemImage: "checklist", open: $openBlocks) {
+                    if !analysis.immediateSteps.isEmpty {
+                        ReportCard(title: T("result.today")) { NumberedList(items: analysis.immediateSteps) }
+                    }
+                    decisionCard
+                    if AppRecipe.isTenant && !analysis.tenantNote.isEmpty {
+                        ReportCard(title: T("result.tenant")) {
+                            Text(analysis.tenantNote).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                            Text(T("result.tenant.legal")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 if !analysis.note.isEmpty {
@@ -560,6 +574,47 @@ struct SaveSpotSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+            }
+        }
+    }
+}
+
+/// Aufklappbarer Block des Befunds (Kopfzeile mit Symbol, Titel und Pfeil).
+struct FoldBlock<Content: View>: View {
+    @Environment(\.theme) private var theme
+    let id: String
+    let title: String
+    let systemImage: String
+    @Binding var open: Set<String>
+    @ViewBuilder let content: () -> Content
+
+    private var isOpen: Bool { open.contains(id) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    if isOpen { open.remove(id) } else { open.insert(id) }
+                }
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: systemImage).font(.system(size: 16, weight: .bold)).frame(width: 24)
+                        .accessibilityHidden(true)
+                    Text(title).font(theme.heading(.headline)).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(.caption.weight(.bold))
+                        .rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
+                }
+                .foregroundStyle(theme.accent)
+                .padding(.vertical, 12).padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 6).fill(theme.accent.opacity(0.08)))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isOpen ? T("a11y.expanded") : T("a11y.collapsed"))
+            if isOpen {
+                content()
             }
         }
     }

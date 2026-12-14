@@ -7,6 +7,7 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query private var spots: [Spot]
+    @AppStorage(AppLanguage.key) private var language = ""
 
     var body: some View {
         NavigationStack {
@@ -20,6 +21,19 @@ struct ProfileScreen: View {
                     Text(T("profile.home"))
                 } footer: {
                     Text(T("profile.home.footer"))
+                }
+                // Sprache der App, sofort wirksam (koordination/SOLL.md, Nachtrag 04:40).
+                Section {
+                    Picker(selection: $language) {
+                        Text(T("lang.system")).tag("")
+                        ForEach(AppLanguage.codes, id: \.self) { code in
+                            Text(AppLanguage.nativeName(code)).tag(code)
+                        }
+                    } label: {
+                        Label(T("lang.title"), systemImage: "globe")
+                    }
+                } footer: {
+                    Text(T("lang.footer"))
                 }
                 // Was gespeichert ist, auf einen Blick (alles nur auf diesem iPhone).
                 Section {

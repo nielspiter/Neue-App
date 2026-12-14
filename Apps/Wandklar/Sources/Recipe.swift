@@ -53,7 +53,7 @@ enum AppRecipe {
     )
 
     /// Ehrlich: Ohne Abo geht alles außer unbegrenzten Einschätzungen.
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -64,7 +64,7 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "envelope.fill", text: T("paywall.b.letter"), freeValue: "✓")
         ],
         symbol: "house.and.flag.fill"
-    )
+    ) }
 
     /// - Parameter spot: Stelle, die erneut fotografiert wird (für den Vergleich), sonst nil.
     static func scanConfig(spot: Spot?) -> ScanFlowConfig {
@@ -113,7 +113,7 @@ enum AppRecipe {
     static var isTenant: Bool { OnboardingStore.load()["housing"] == "rent" }
     static var isSensitive: Bool { Rules.isSensitive(OnboardingStore.load()) }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_spot", title: T("badge.first_spot"), detail: T("badge.first_spot.d"), systemImage: "viewfinder"),
         Badge(id: "detective", title: T("badge.detective"), detail: T("badge.detective.d"), systemImage: "magnifyingglass"),
         Badge(id: "recheck", title: T("badge.recheck"), detail: T("badge.recheck.d"), systemImage: "photo.stack"),
@@ -122,7 +122,7 @@ enum AppRecipe {
         Badge(id: "letter", title: T("badge.letter"), detail: T("badge.letter.d"), systemImage: "envelope.fill"),
         Badge(id: "resolved", title: T("badge.resolved"), detail: T("badge.resolved.d"), systemImage: "checkmark.seal.fill"),
         Badge(id: "shrinking", title: T("badge.shrinking"), detail: T("badge.shrinking.d"), systemImage: "arrow.down.right.circle.fill")
-    ]
+    ] }
 
     /// Drei Seiten, dann direkt das erste Foto.
     static var questions: [OnboardingQuestion] {

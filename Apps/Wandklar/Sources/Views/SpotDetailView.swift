@@ -31,6 +31,8 @@ struct SpotDetailView: View {
 
     @Bindable var spot: Spot
     let onRecheck: () -> Void
+    /// Aus dem Verlauf geöffnet mit „Früher und heute vergleichen“ (`compare`) oder „PDF-Bericht“ (`pdf`).
+    var start: String? = nil
 
     @State private var showCause = false
     @State private var showLetter = false
@@ -68,7 +70,7 @@ struct SpotDetailView: View {
         }
         .task {
             // Nur für Bildschirmfotos (`-shotFocus compare`): zum Vergleich der Fotos rollen.
-            guard ScreenshotSupport.focus == "compare" else { return }
+            guard ScreenshotSupport.focus == "compare" || start == "compare" else { return }
             try? await Task.sleep(for: .milliseconds(400))
             reader.scrollTo("compare", anchor: .top)
         }
@@ -99,6 +101,7 @@ struct SpotDetailView: View {
         .sheet(isPresented: $showGuide) { RemovalGuideView(analysis: spot.latestAnalysis) }
         .onAppear {
             selected = spot.latest
+            if start == "pdf" { showLetter = true }
             // Nur für Bildschirmfotos (`-openSheet cause|guide|letter|pdf`).
             if let sheet = ScreenshotSupport.openSheet {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {

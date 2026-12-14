@@ -1,27 +1,47 @@
 # Wandklar – Übergabe (Stand 14.12.2026)
 
-Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: „1 App-Programmierung › Kartenwert (Konto 2)“
-(Wandklar wurde vor Kartenwert fertig gemacht, Anweisung des Inhabers 14.12.). Startsatz für einen Nachfolger:
+Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: „1 App-Programmierung › Wandklar“ (beide Konten;
+Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
-## Stand: FERTIG bis zur Auswahl des Inhabers
+## Stand 14.12.2026 ca. 16:00 Wien (Konto 1, Chat „1 App-Programmierung › Wandklar“)
 
-Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `cznay1`) Schritte 1–4 erledigt:
+Leitbild-Verfahren Schritte 1–4 erledigt (Branchenführer **Mold Finder AI**, `LEITBILD.md`, 42 Entwürfe,
+Entwurfsseite https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM). **Schritt 5 (Bau) läuft mit der Annahme Platz 1**
+(Grundregel „Alles auf Auto“, `koordination/entscheidungen/wandklar.md` auf `cznay1`):
 
-1. Branchenführer: **Mold Finder AI** (US-Store 4,8 Sterne bei 114 Bewertungen; einziger Schimmel-Foto-Prüfer mit nennenswert Bewertungen).
-2. Leitbild beschrieben: `Apps/Wandklar/LEITBILD.md` (Menü, Startseite, Kernablauf, Befund in vier Blöcken, Verlauf, PDF, Bezahlseite, Lob/Ärger).
-3. Soll: `Apps/Wandklar/LEITBILD.md` Abschnitt 3 (gleich wie Leitbild / anders und eigen); älteres Soll-Konzept `Apps/Wandklar/SOLL.md`.
-4. **Entwurfsseite veröffentlicht (privat):** https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM
-   „Wandklar – Entwürfe je Bildschirm“: 7 Bildschirme × (Satz A + Satz B, je 3) = 42 Entwürfe, Auswahlseite mit Platz 1–4
-   und je einem Satz Begründung. Öffnet direkt auf der Auswahl. Angelegt 14.12.2026 aus Konto 2.
-   Hinweis: Die Seite ist privat; andere (z. B. Konto 1) sehen sie erst, wenn der Inhaber sie über „Teilen“ freigibt.
+| Bildschirm | Platz 1 | Umsetzung |
+|---|---|---|
+| Start | B1: ein Satz, zwei große Knöpfe, zuletzt geprüft mit Stufe | `HomeView`: „Fleck prüfen“, Foto aufnehmen / Aus Fotos wählen (Mediathek startet die Prüfung direkt), fällige Kontrollfotos, Zeilen mit Stufen-Schild; Lüften-Karten nur noch im Bereich Lüften |
+| Kernablauf | A2: Scan-Strahl mit Schritten | schon so (`discovery: .beam`, vier Schritte) |
+| Menüleiste | A1: Symbole mit Wörtern, kantiger Mittelknopf | `shell: .dock`, Knöpfe „block“; Bereiche jetzt **Prüfen · Verlauf · [Kamera] · Lüften · Profil** |
+| Verlauf | B1: Zeilen mit Stufe, Vergleichen, PDF für Vermieter | `SpotsView`: „N Stellen unter Beobachtung“, Stufen-Schild je Zeile, Knöpfe „Früher und heute vergleichen“ und „PDF-Bericht für Vermieter“ |
+| Befund | B1: vier aufklappbare Blöcke + Sicherheit, zweite Erklärung, kein Gutachten | `FindingResultView`: Was ich sehe · Wie dringend · Größe und Ausbreitung · Was jetzt tun (`FoldBlock`) |
+| Profil | A1: gruppierte Zeilen, Wohnsituation oben | schon so; neu Zeile **Sprache** |
+| Gesamtbild | A1: hell und ruhig | schon so (`backdrop: .plain`) |
 
-## Was als Nächstes kommt
+**Sprachen:** Sprachauswahl in der App (Profil → Sprache: Wie das iPhone, Deutsch, English, Français, Español, Italiano,
+Português, Nederlands, Polski), sofort wirksam (`Sources/L10n.swift`, `AppLanguage`). Texte in 8 Sprachen
+(`Resources/<sprache>.lproj`). Grenzen bis zur zentralen Kern-Aufgabe: Kern-Bildschirme (Fragebogen, Bezahlseite,
+Kamera) und KI-Antworten folgen der Sprache des iPhones; Bezahlseite und Abzeichen-Namen wechseln erst beim nächsten Start;
+der Proxy kennt NL/PL noch nicht (Antworten dann englisch, gemeldet von Fundwert).
 
-- **Wartet auf den Inhaber:** Wahl je Bildschirm (Platz 1–4 oder eigener Wunsch). Ohne Wahl wird nicht gebaut.
-- Wandklar ruht laut Rangliste (Ersatzliste, `docs/LEITBILD_VERFAHREN.md`). Bau erst, wenn die Steuerung Wandklar wieder einplant.
-- Bau dann nach Schritt 5 des Verfahrens: Menüleiste Prüfen · Verlauf · [Kamera] · Lüften · Profil (Aufbau-Variante „Wandklar“,
-  `docs/VARIANTEN.md`), offline prüfen (kernimport, Quelltext-Wächter, `scripts/check_strings.py`), ein Prüflauf nur mit Ja des Inhabers.
+**Prüflauf:** `scripts/aktive_apps.txt` enthält auf diesem App-Zweig zusätzlich `Wandklar` (beim Einmischen in den
+Sammelzweig NICHT übernehmen). Ein Push ohne `[skip ci]` startet den einen Prüflauf. Danach TestFlight
+(`testflight.yml`, app=Wandklar).
+
+## Meilensteine (Schätzungen)
+
+| Meilenstein | Datum | Stand |
+|---|---|---|
+| Leitbild, Soll, 42 Entwürfe, Entwurfsseite | 14.12.2026 | erledigt |
+| Bau nach Platz 1 + 8 Sprachen + Sprachauswahl | 14.12.2026 | erledigt, Prüflauf läuft |
+| Prüflauf grün | 15.12.2026 | offen |
+| Testversion auf TestFlight | 16.12.2026 | offen |
+| Rückmeldung des Inhabers eingearbeitet | 23.12.2026 | offen |
+| App-Store-Texte und Bildschirmfotos in 8 Sprachen | 30.12.2026 | offen |
+| Freigabe nach Messlatte + Ja des Inhabers | 8.1.2027 | offen |
+| Veröffentlichung im App Store (Endziel) | 15.1.2027 | offen |
 
 ## Dateien
 
@@ -41,3 +61,4 @@ Seite ändern: Datei unter `entwuerfe/project/` bearbeiten und mit dem Artifact-
 
 - 2026-12-13 Konto 1: Leitbild, Soll, 42 Entwürfe, Rangliste (Commit 83d56a46); Veröffentlichung im Chat angehalten.
 - 2026-12-14 Konto 2: Übernommen; Entwurfsseite veröffentlicht, Übergabe angelegt, gemeldet.
+- 2026-12-14 Konto 1: Bau nach Platz 1 (Annahme), Sprachauswahl, 8 Sprachen, Prüflauf gestartet.

@@ -6,6 +6,8 @@ import PhotoCore
 struct WandklarApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    /// Sprache aus Profil → Sprache; leer = wie das iPhone. Ein Wechsel zeichnet die App sofort neu.
+    @AppStorage(AppLanguage.key) private var language = ""
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoMold", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -26,6 +28,8 @@ struct WandklarApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppLanguage.locale)
+            .id(language)
         }
         .modelContainer(for: [Spot.self, SpotCheck.self, ClimateReading.self])
     }

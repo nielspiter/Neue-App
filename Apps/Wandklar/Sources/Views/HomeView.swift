@@ -1,20 +1,20 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import PhotoCore
 
-/// Start: Wohnklima heute, fällige Nachkontrollen und der Stand aller Stellen.
+/// Start (Prüfen): ein Satz, Foto aufnehmen oder wählen, fällige Kontrollfotos und die zuletzt geprüften Stellen.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Query(sort: \Spot.createdAt, order: .reverse) private var spots: [Spot]
-    @Query(sort: \ClimateReading.date, order: .reverse) private var readings: [ClimateReading]
-    @AppStorage(AiringLog.activeKey) private var airingActive = false
-    @State private var refresh = 0
+    @State private var pickerItem: PhotosPickerItem?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     let onScan: () -> Void
     let onRecheck: (Spot) -> Void
     let onOpen: (Spot) -> Void
-    let onAir: () -> Void
+    /// Foto aus der Mediathek: startet die Prüfung direkt mit diesem Bild.
+    let onPhoto: (UIImage) -> Void
 
     private var open: [Spot] { spots.filter { !$0.isResolved } }
     private var due: [Spot] { open.filter(\.isCheckDue) }
@@ -23,62 +23,83 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
+                // Gewählter Entwurf Start B1 (Annahme Platz 1): ein Satz, zwei große Knöpfe, darunter die zuletzt geprüften Stellen.
                 VStack(alignment: .leading, spacing: 18) {
                     greeting
-                    if spots.isEmpty {
-                        firstSpot
+                    // Fällige Kontrollfotos zuerst: das ist heute zu tun.
+                    ForEach(due) { spot in dueRow(spot) }
+                    bigButton(title: T("home.camera"), sub: T("home.camera.sub"), systemImage: "camera.fill", primary: true, action: onScan)
+                    PhotosPicker(selection: $pickerItem, matching: .images) {
+                        bigLabel(title: T("home.library"), sub: T("home.library.sub"), systemImage: "photo.on.rectangle", primary: false)
                     }
-                    // Was heute zu tun ist, steht direkt unter der Überschrift; Zahlen nur klein als eine Zeile.
-                    if !due.isEmpty {
-                        ForEach(due) { spot in dueRow(spot) }
-                    }
-                    if !spots.isEmpty { statusLine }
-                    airCard
+                    .buttonStyle(.plain)
                     if !open.isEmpty {
-                        ReportLabel(text: T("home.open"))
+                        ReportLabel(text: T("home.recent"))
                         ForEach(open.prefix(4)) { spot in
                             Button { onOpen(spot) } label: { SpotRow(spot: spot) }.buttonStyle(.plain)
                         }
+                        statusLine
                     }
-                    if let reading = readings.first { climateCard(reading) }
                     Text(T("home.privacy")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
             .screenBackground()
-            .navigationTitle("Wandklar")
+            .navigationTitle(T("tab.home"))
+            .onChange(of: pickerItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        onPhoto(image)
+                    }
+                    pickerItem = nil
+                }
+            }
         }
     }
 
     private var greeting: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            Text(headline).font(theme.heading(.title2)).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("home.title")).font(theme.heading(.largeTitle)).fixedSize(horizontal: false, vertical: true)
+            Text(T("home.lead")).font(theme.font(.body)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.top, 4)
     }
 
-    private var headline: String {
-        if spots.isEmpty { return T("home.headline.empty") }
-        if due.count == 1 { return T("home.headline.due.one") }
-        if !due.isEmpty { return T("home.headline.due", "\(due.count)") }
-        if open.isEmpty { return T("home.headline.clear") }
-        return T("home.headline.open", "\(open.count)")
+    private func bigButton(title: String, sub: String, systemImage: String, primary: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { bigLabel(title: title, sub: sub, systemImage: systemImage, primary: primary) }
+            .buttonStyle(.plain)
     }
 
-    private var firstSpot: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 12) {
-                Image(systemName: "viewfinder").font(.system(size: 34, weight: .bold)).foregroundStyle(theme.accent)
-                    .accessibilityHidden(true)
-                Text(T("home.first.title")).font(theme.heading(.headline))
-                Text(T("home.first.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
-                    .buttonStyle(.primary)
+    /// Großer, kantiger Knopf mit Unterzeile (Aufbau-Variante: Ecken „block“).
+    private func bigLabel(title: String, sub: String, systemImage: String, primary: Bool) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: systemImage).font(.system(size: 24, weight: .bold)).frame(width: 34)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(theme.heading(.title3))
+                Text(sub).font(theme.font(.subheadline)).opacity(0.8)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
+        .foregroundStyle(primary ? theme.onAccent : theme.accent)
+        .padding(.horizontal, 18).padding(.vertical, 18)
+        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(primary ? theme.accent : theme.accent.opacity(0.1))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .stroke(theme.accent, lineWidth: primary ? 0 : 1.5)
+        )
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     /// Drei Zahlen klein in einer Zeile: offen, wird kleiner, erledigt.
@@ -86,65 +107,6 @@ struct HomeView: View {
         Text(T("home.status", "\(open.count)", "\(improving)", "\(spots.filter(\.isResolved).count)"))
             .font(theme.font(.footnote)).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func slotButton(_ hour: Int, done: Set<Int>, plan: AiringPlan) -> some View {
-        let isDone = done.contains(hour)
-        return Button {
-            AiringLog.toggle(hour: hour, plan: plan)
-            Haptics.tick()
-            refresh += 1
-        } label: {
-            VStack(spacing: 4) {
-                Image(systemName: isDone ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 18, weight: .semibold))
-                Text(String(format: "%02d:00", hour)).font(theme.font(.caption, weight: .semibold)).monospacedDigit()
-            }
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .foregroundStyle(isDone ? theme.onAccent : theme.accent)
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(isDone ? theme.accent : theme.accent.opacity(0.1))
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("a11y.air.slot", String(format: "%02d:00", hour)))
-        .accessibilityAddTraits(isDone ? .isSelected : [])
-    }
-
-    private var airCard: some View {
-        let plan = AiringLog.plan
-        let done = AiringLog.doneHours()
-        let _ = refresh
-        return ReportCard(title: T("home.air")) {
-            if airingActive {
-                // Bei sehr großer Schrift untereinander und in zwei Spalten, sonst ragt die Zeile über den Rand.
-                let progress = Text(T("home.air.progress", "\(done.intersection(plan.hours).count)", "\(plan.perDay)"))
-                    .font(theme.heading(.title3))
-                let minutes = Text(T("air.minutes", "\(plan.minutes)")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 4) { progress; minutes }
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                        ForEach(plan.hours, id: \.self) { hour in slotButton(hour, done: done, plan: plan) }
-                    }
-                } else {
-                    HStack(alignment: .firstTextBaseline) { progress; Spacer(); minutes }
-                    HStack(spacing: 8) {
-                        ForEach(plan.hours, id: \.self) { hour in slotButton(hour, done: done, plan: plan) }
-                    }
-                }
-                let streak = Streaks.compute(dates: AiringLog.fullDays()).current
-                if streak > 0 {
-                    Label(T("home.air.streak", "\(streak)"), systemImage: "flame.fill")
-                        .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
-                }
-            } else {
-                Text(T("home.air.off")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: onAir) { Label(T("home.air.start"), systemImage: "wind") }
-                    .buttonStyle(.secondary)
-            }
-        }
     }
 
     private func dueRow(_ spot: Spot) -> some View {
@@ -182,20 +144,4 @@ struct HomeView: View {
         .cardSurface()
     }
 
-    private func climateCard(_ reading: ClimateReading) -> some View {
-        let rating = Climate.rating(temperature: reading.temperature, humidity: reading.humidity)
-        return ReportCard(title: T("home.climate")) {
-            HStack(alignment: .firstTextBaseline, spacing: 14) {
-                Text("\(reading.humidity.whole) %").font(theme.heading(.title2)).monospacedDigit()
-                Text("\(reading.temperature.oneDecimal) °C").font(theme.font(.headline)).foregroundStyle(.secondary).monospacedDigit()
-                Spacer()
-                Label(rating.title, systemImage: "circle.fill")
-                    .font(theme.font(.caption, weight: .bold)).foregroundStyle(rating.tint)
-            }
-            Text(T("home.climate.sub", reading.room.title, reading.date.formatted(date: .abbreviated, time: .shortened)))
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
-            Button(action: onAir) { Text(T("home.climate.more")) }
-                .font(theme.font(.subheadline, weight: .semibold))
-        }
-    }
 }
