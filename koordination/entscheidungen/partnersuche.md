@@ -10,3 +10,6 @@
 | 2026-12-14 19:30 | Chat | A3: Bis der Server steht, Beispiel-Dienst auf dem Gerät, damit alle Abläufe in TestFlight testbar sind | Annahme |
 | 2026-12-14 19:30 | Chat | A4: Preis gratis 1 Plan + 2 Bewerbungen/Woche; Plus 9,99 €/Monat, 59,99 €/Jahr; kein Wochenabo, kein Boost | Annahme |
 | 2026-12-14 19:30 | Chat | A5: Nur ab 18, Stadtteil statt genauer Standort | Annahme |
+| 2026-12-14 23:55 | Claude + Astra | Name **PlanDuo** (Runde 1 gemeinsamer Platz 1, Runde 2 von Astra bestätigt; Ersatz Randevo). Vor Veröffentlichung Markenprüfung + Verständnistest (Hürde) | Abstimmung |
+| 2026-12-14 23:55 | Claude + Astra | Symbol **P-Monogramm mit zwei Punkten** (B, 45 Punkte vor Astras „Gegenüber“ 44), mit Astras Verbesserungen | Abstimmung |
+| 2026-12-14 23:10 | Inhaber-Regel 22:55/23:00 | Grundstil „Programmheft“ abgelöst; vorläufig „Minze“ (Claude-Platz 1 v2), Astra-Abstimmung läuft | Annahme |

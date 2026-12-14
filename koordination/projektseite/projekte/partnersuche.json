@@ -1,15 +1,15 @@
 {
   "id": "partnersuche",
-  "name": "PlanDuo (Arbeitsname Verabredet)",
+  "name": "PlanDuo",
   "bereich_id": "apps",
   "zustaendig": "Konto 2",
   "leitbild": "Tinder (Abgleich Hinge)",
   "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
-  "aktualisiert": "2026-12-15T00:20:00+01:00",
+  "aktualisiert": "2026-12-15T00:00:00+01:00",
   "von": "1 App-Programmierung › Partnersuche (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 40,
-  "stand": "Name PlanDuo (Claude + Astra) eingebaut; Grundstil v2 „Minze“ (leicht & modern) vorläufig eingebaut, Astra-Grundstile + Symbol in der Warteschlange; Prüflauf wartet auf Mac.",
+  "stand": "Name PlanDuo und Symbol (P mit zwei Punkten) mit Astra entschieden und eingebaut; Grundstil „Minze“ vorläufig, Astra-Grundstile offen; Prüflauf wartet auf Mac.",
   "stand_datum": "2026-12-14",
   "naechstes": "Grundstile v2 (leicht, modern) mit Astra abstimmen, Bildschirme neu, Platz 1 einbauen; Prüflauf auswerten; TestFlight.",
   "niels_muss": "",
@@ -373,21 +373,23 @@
       "nr": 35,
       "phase": "Entwürfe",
       "titel": "Name international (Claude + Astra, bis 3 Runden)",
-      "status": "läuft",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "Runde 1: gemeinsamer Platz 1 PlanDuo (Claude+Astra 44 Punkte), eingebaut; Runde 2 an Astra",
+      "ergebnis": "PlanDuo (Claude + Astra, 2 Runden), Ersatz Randevo; eingebaut",
       "link": "Apps/Verabredet/marke/namen-abstimmung.md",
-      "stunden": 2
+      "stunden": 2,
+      "stunden_ist": 2
     },
     {
       "nr": 36,
       "phase": "Entwürfe",
       "titel": "Logo/App-Symbol (je ≥ 3 Symbole Claude + Astra)",
-      "status": "läuft",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "5 neue Symbole leicht/modern für PlanDuo (Claude-Platz 1 P-Monogramm), Astra frage-logo-verabredet-2",
-      "link": "Apps/Verabredet/marke/logo-claude.md",
-      "stunden": 2
+      "ergebnis": "P-Monogramm mit zwei Punkten (45 vs. 44 Punkte), App-Symbol",
+      "link": "Apps/Verabredet/marke/logo-abstimmung.md",
+      "stunden": 2,
+      "stunden_ist": 2
     },
     {
       "nr": 37,
@@ -398,6 +400,16 @@
       "ergebnis": "4 Grundstile v2 (Claude-Platz 1 Minze, vorläufig eingebaut), Astra frage-design-verabredet-stil-2",
       "link": "Apps/Verabredet/entwuerfe/v2/README.md",
       "stunden": 2
+    },
+    {
+      "nr": 38,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Markenprüfung PlanDuo + Verständnistest (gegen Randevo)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md",
+      "stunden": 3
     }
   ],
   "meilensteine": [
@@ -495,6 +507,6 @@
     "konto": 2,
     "chat": "1 App-Programmierung › Partnersuche (Teil 2)",
     "sitzung": "session_017o49zCy4LbVu49vGPLdcUj",
-    "zeit": "2026-12-14T23:50:00+01:00"
+    "zeit": "2026-12-15T00:00:00+01:00"
   }
 }
