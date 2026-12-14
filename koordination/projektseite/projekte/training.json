@@ -579,7 +579,7 @@
       "titel": "Nachbesserung nach Video-Katalog (46 Videos): fehlende Funktionen",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "Übung tauschen im Training und Scheibenrechner (gratis, bei Strong nur im Abo) eingebaut, 8 Sprachen, Tests; Prüfung durch den Compiler läuft. Als Nächstes: Supersätze, Warnung bei sehr kurzer Dauer, offene Sätze beim Beenden.",
+      "ergebnis": "Übung tauschen, Scheibenrechner (gratis, bei Strong nur im Abo), Nachfrage bei offenen Sätzen beim Beenden, freies Training als Routine speichern; 8 Sprachen, 4 Tests. Prüfung durch den Compiler wartet auf einen Rechner. Als Nächstes: Supersätze, Aufwärm-Rechner.",
       "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/Sources/Log",
       "stunden": 4
     }
@@ -738,6 +738,6 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T20:45:00Z",
+  "aktualisiert": "2026-12-14T20:52:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 5)"
 }
