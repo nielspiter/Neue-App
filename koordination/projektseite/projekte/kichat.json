@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "ChatGPT (OpenAI): ca. 2,8–3,4 Mrd. $ App-Umsatz 2025, 4,8 ★ (ca. 10 Mio. Bewertungen weltweit)",
  "kurz": "KI-Helfer für Menschen ab 60: Frage sprechen oder Foto zeigen, kurze große vorgelesene Antwort, Betrugs-Check für verdächtige Nachrichten. Ohne Konto.",
- "aktualisiert": "2026-12-14 20:20 Wien",
+ "aktualisiert": "2026-12-14 21:35 Wien",
  "von": "1 App-Programmierung › KI-Chat (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Leitbild (ChatGPT) und Soll fertig: eigene Nische Ältere + Betrugs-Check (gegen Apple 4.3). Video-Auftrag gestellt. Als Nächstes Entwürfe mit Astra.",
+ "fortschritt": 45,
+ "stand": "Entwürfe fertig (Platz 1 „Rätselheft“, zwei Bewerter einig), App-Gerüst mit 8 Sprachen gebaut, erster Prüflauf läuft. Astra-Runde ausstehend.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile + 5 Varianten je Bildschirm, Astra entwirft mit (bis 16.12.)",
+ "naechstes": "Prüflauf auswerten, Platz-1-Aussehen einbauen, Astra-Abstimmung, dann TestFlight (ca. 21.12.)",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -117,91 +117,91 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile (Empfehlung Rätselheft), je Bildschirm 5 Varianten inkl. ChatGPT-Nachzeichnung",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweitbewertung blind durch Unter-Agent; Astra-Entwürfe angefragt (anfrage.txt)",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 überall V2, Mittel 4,53–4,70; Graustufen „klar andere App“, KI-Look „Agentur“",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vorab freigegeben (Inhaber 18:15 A)",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Nachgefragt: project.yml, Recipe, 8 Sprachen",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü (Fragen · Prüfen · Meine Zettel), Fragen-Bildschirm",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fragen + Betrugs-Check, Antwort-Zettel mit Vorlesen",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Meine Zettel, Profil (Sprache, Tempo, Schrift, Vertrauensperson)",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Bezahlseite, Zustimmung KI, 3 Gratis-Fragen/Tag",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "151 Schlüssel in DE EN FR ES IT PT NL PL",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "phase": "Bau",
@@ -216,18 +216,18 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, kernimport 0 auffällig",
+   "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf auf GitHub angestoßen (Commit 3e1d6466)",
    "link": ""
   },
   {
@@ -358,6 +358,10 @@
   {
    "datum": "2026-12-14",
    "text": "Leitbild ChatGPT und Soll-Konzept fertig (Konto 2)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe v1 + Platz 1 (V2, Rätselheft) + App-Gerüst; erster Prüflauf."
   }
  ],
  "ergebnisse": [
@@ -371,6 +375,20 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Nachgefragt/SOLL.md",
+   "zweig": "claude/kichat-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe v1 (Auswahlseite)",
+   "repo_pfad": "Apps/Nachgefragt/entwuerfe/v1/auswahl.html",
+   "zweig": "claude/kichat-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Bewertung beider Prüfer",
+   "repo_pfad": "Apps/Nachgefragt/entwuerfe/v1/bewertung.md",
    "zweig": "claude/kichat-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
