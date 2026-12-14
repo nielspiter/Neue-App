@@ -8,7 +8,7 @@ Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `c
 Dieser Chat hat auf Anweisung des Inhabers (an-zweiten-zugang.md 17:55/18:25) 10 neue App-Chats angelegt und allen 21 Konto-2-Chats
 (20 Apps + Videos) je einen stündlichen Wecker gegeben; die Wecker schaltet eine einmalige Runde Mi 16.12. 9:00 Wien ab
 (trig_015u4GiZSb4dS7XEFEA2juuL). Liste: koordination/konto2-chats.md, Startaufträge: koordination/start-konto2/ (cznay1).
-Eigener Wecker: „Wecker › Schlaf-Tagebuch (stündlich)“ trig_01UeFxyf9ZyB5jGqjuo5Huu1 (:59). Startauftrag: koordination/start-konto2/schlaf.md.
+Eigener Wecker: „Wecker › Schlaf-Tagebuch (stündlich)“ trig_01HmzwBgiRyrpH6b7fd7f3o3 (Teil 2; alter Wecker trig_01UeFxyf9ZyB5jGqjuo5Huu1 gehörte Teil 1). Startauftrag: koordination/start-konto2/schlaf.md.
 
 ## Stand (14.12.2026)
 - Ruhepause der Steuerung beendet („Weiter“, ca. 00:54 UTC).
@@ -54,7 +54,7 @@ Eigener Wecker: „Wecker › Schlaf-Tagebuch (stündlich)“ trig_01UeFxyf9ZyB5
 ## Nächster Schritt
 1. Astra-Ergebnis frage-design-nachtbuch-1.md (cznay1) lesen, Astra-HTML zu Bildern (entwuerfe/astra/), alle Entwürfe bewerten
    (Claude + Unter-Agent blind), Runde 2 falls keine Einigung, Ergebnis in entwuerfe/abstimmung.md, Platz 1 sofort einbauen.
-   Auch prüfen: „Guten Morgen!“ als Kopf des Morgen-Eintrags ist ein verbotenes KI-Muster (SOLL 18:15 B) – ersetzen.
+   (Erledigt 17:30: Kopf des Morgen-Eintrags „Guten Morgen!“ → „Vergangene Nacht“, 8 Sprachen, KI-Muster vermieden.)
 2. Bildschirmfotos prüfen (Nacht, Morgen-Eintrag, Tagebuch, Verlauf, Ich, Nachtbildschirm), gegen Platz 1 vergleichen.
 3. Wahl des Inhabers auf der Entwurfsseite abholen und einarbeiten.
 4. Danach: Bewertungshinweis für Apple (Hintergrund-Audio nur in der Nacht), App Store Connect (Inhaber), Testversion.

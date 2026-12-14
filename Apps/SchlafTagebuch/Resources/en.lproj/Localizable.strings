@@ -49,7 +49,7 @@
 "morning.times.bed" = "Went to bed";
 "morning.times.hint" = "Change times";
 "morning.times.wake" = "Got up";
-"morning.title" = "Good morning!";
+"morning.title" = "Last night";
 "morning.wakeups" = "Woke up";
 "night.alarm" = "Alarm %@";
 "night.awake" = "I'm awake";
