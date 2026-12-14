@@ -180,3 +180,4 @@ frage-design-preiswacht-name-1: docs/qualitaet/gegenlesen/eingabe/design-preiswa
 frage-design-autolupe-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-autolupe-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-autolupe-soll.md docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-1.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-2.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-3.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-4.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-5.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-6.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-7.jpg
 # Lauf: Name und Symbol Kartenwert (SOLL.md 19:40/19:50), nur Text, Konto 2
 frage-name-kartenwert-1: docs/qualitaet/gegenlesen/eingabe/name-kartenwert-auftrag.md
+frage-name-handfest-1: docs/qualitaet/gegenlesen/eingabe/name-handfest-auftrag.md

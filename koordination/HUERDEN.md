@@ -8,6 +8,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fahrtenbuch | Neuer internationaler App-Name (ersetzt „Wegbuch“): Marken EU/USA, App-Store-Name | Recht (Marke) | DPMA/EUIPO/USPTO-Suche vor Veröffentlichung | Chat + Inhaber | offen |
 | fahrtenbuch | Nie „vom Finanzamt anerkannt“/„GoBD-konform“ werben; Österreich-Regeln (BMF) gesondert | Recht | Texte vor Veröffentlichung prüfen lassen | Inhaber | offen |
 | fahrtenbuch | Finanzamt-Anforderungen an ein elektronisches Fahrtenbuch | Recht | Steuerberater prüft vor Veröffentlichung | Inhaber | offen |
+| handfest | Neuer internationaler App-Name (ersetzt „Handfest“): App-Store-Name, Domains, Marken EU/USA – Prüfung aus der Arbeitsumgebung gesperrt (itunes.apple.com, rdap.org) | Recht (Marke) | DPMA/EUIPO/USPTO-Suche und App-Store-Suche vor Veröffentlichung | Chat + Inhaber | offen |
 | handfest | Werbung mit „E-Rechnung“ (welche Formate/Pflichten) | Recht | Formulierung prüfen lassen | Inhaber | offen |
 | blutdruck | Keine Diagnose, Leitlinien-Farben | Recht (Medizinprodukt) | Abgrenzung prüfen | Inhaber | offen |
 | paket | Sendungsnummern an Paketdienste/Schnittstellen | Daten verlassen das Handy | erlaubt (Inhaber 14.12.), Datenblatt; Schnittstellen-AGB prüfen | Chat | offen |
