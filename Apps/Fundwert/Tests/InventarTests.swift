@@ -19,7 +19,7 @@ final class InventarTests: XCTestCase {
     func testInventarKeysExistInAllLanguages() {
         let keys = ["inv.box.count", "inv.latest", "inv.capture", "inv.capture.d", "inv.free", "inv.tool.flea.d",
                     "inv.tool.furniture.d", "inv.tool.mark.d", "inv.tool.condition.d", "inv.stamp.estimated",
-                    "inv.ruler.asking", "inv.ruler.a11y", "inv.ruler.a11y.asking"]
+                    "inv.ruler.asking", "inv.ruler.a11y", "inv.ruler.a11y.asking", "questions.count"]
         for option in FundLanguage.options {
             UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
             for key in keys {

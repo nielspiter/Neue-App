@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Precio pedido %@";
 "inv.ruler.a11y" = "Regla de valor: rango estimado %@";
 "inv.ruler.a11y.asking" = "Regla de valor: rango estimado %1$@, precio pedido %2$@";
+"questions.count" = "%d preguntas";

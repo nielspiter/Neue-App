@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Prix demandé %@";
 "inv.ruler.a11y" = "Règle de valeur : fourchette estimée %@";
 "inv.ruler.a11y.asking" = "Règle de valeur : fourchette estimée %1$@, prix demandé %2$@";
+"questions.count" = "%d questions";

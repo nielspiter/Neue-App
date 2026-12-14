@@ -48,7 +48,7 @@ struct QuestionsView: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("tab.questions"))
             .solidHeader()
             .sheet(item: $asking) { AskSheet(find: $0) }
@@ -66,22 +66,31 @@ struct QuestionsView: View {
         .cardSurface()
     }
 
+    /// Gespräch je Stück als Karteikarte: Inventarnummer und Zahl der Fragen in Mono, letzte Frage als Titel.
     private func row(_ find: Find) -> some View {
-        HStack(spacing: 12) {
-            FindThumb(data: find.photo, size: 52)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(find.questions.last?.question ?? "")
-                    .font(theme.font(.body, weight: .semibold)).foregroundStyle(.primary)
-                    .lineLimit(2).multilineTextAlignment(.leading)
-                Text(T("questions.row.meta", find.title, find.questions.count))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary).lineLimit(1)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("INV. \(Inventar.nummer(find, in: finds)) · \(find.title)").lineLimit(1)
+                Spacer(minLength: 8)
+                Text(T("questions.count", find.questions.count))
             }
-            Spacer(minLength: 4)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            .font(InvFont.mono(11))
+            .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                FindThumb(data: find.photo, size: 52)
+                Text(find.questions.last?.question ?? "")
+                    .font(InvFont.text(16, weight: .semibold)).foregroundStyle(Inv.ink)
+                    .lineLimit(2).multilineTextAlignment(.leading)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
         }
         .padding(12)
         .frame(minHeight: 44)
-        .cardSurface()
+        .background(Inv.card)
+        .overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("questions.row.meta", find.title, find.questions.count) + ". " + (find.questions.last?.question ?? ""))
     }
 
     /// Stück wählen, zu dem die neue Frage gehört.

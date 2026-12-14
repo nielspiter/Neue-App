@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Prezzo richiesto %@";
 "inv.ruler.a11y" = "Righello del valore: intervallo stimato %@";
 "inv.ruler.a11y.asking" = "Righello del valore: intervallo stimato %1$@, prezzo richiesto %2$@";
+"questions.count" = "%d domande";

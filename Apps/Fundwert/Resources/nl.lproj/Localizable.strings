@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Vraagprijs %@";
 "inv.ruler.a11y" = "Waardeliniaal: geschatte bandbreedte %@";
 "inv.ruler.a11y.asking" = "Waardeliniaal: geschatte bandbreedte %1$@, vraagprijs %2$@";
+"questions.count" = "%d vragen";

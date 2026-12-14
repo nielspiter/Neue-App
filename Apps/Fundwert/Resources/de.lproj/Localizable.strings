@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Standpreis %@";
 "inv.ruler.a11y" = "Wert-Lineal: geschätzte Spanne %@";
 "inv.ruler.a11y.asking" = "Wert-Lineal: geschätzte Spanne %1$@, Standpreis %2$@";
+"questions.count" = "%d Fragen";

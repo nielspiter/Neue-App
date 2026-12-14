@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Preço pedido %@";
 "inv.ruler.a11y" = "Régua de valor: faixa estimada %@";
 "inv.ruler.a11y.asking" = "Régua de valor: faixa estimada %1$@, preço pedido %2$@";
+"questions.count" = "%d perguntas";

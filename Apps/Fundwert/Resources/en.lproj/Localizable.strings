@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Asking price %@";
 "inv.ruler.a11y" = "Value ruler: estimated range %@";
 "inv.ruler.a11y.asking" = "Value ruler: estimated range %1$@, asking price %2$@";
+"questions.count" = "%d questions";

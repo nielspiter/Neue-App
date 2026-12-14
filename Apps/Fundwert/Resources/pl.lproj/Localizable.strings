@@ -938,3 +938,4 @@
 "inv.ruler.asking" = "▼ Cena na stoisku %@";
 "inv.ruler.a11y" = "Linijka wartości: szacowany zakres %@";
 "inv.ruler.a11y.asking" = "Linijka wartości: szacowany zakres %1$@, cena na stoisku %2$@";
+"questions.count" = "Pytania: %d";
