@@ -1,10 +1,10 @@
 {
  "id": "schwangerschaft",
- "stand": "Leitbild und Soll fertig; Entwürfe (Satz A und B) werden gezeichnet; danach Bau mit Platz 1.",
+ "stand": "Leitbild, Soll und Entwurfsseite fertig; Bau mit Platz 1 läuft (Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Bericht, Sprachwahl), Übersetzungen in 7 Sprachen laufen.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 15,
- "naechstes": "Entwurfsseite Platz 1–4 (14.12.), dann Bau bis zur ersten Testversion (ca. 21.12.)",
+ "fortschritt": 35,
+ "naechstes": "Übersetzungen prüfen, Aussehen nach Platz 1, Prüfungen ohne Mac; danach ein Prüflauf und Testversion (ca. 22.12.)",
  "niels_muss": [],
  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
  "leitbild_info": {
@@ -28,8 +28,7 @@
   {
    "titel": "Entwurfsseite Platz 1–4",
    "datum": "2026-12-14",
-   "status": "laeuft",
-   "schaetzung": true
+   "status": "erledigt"
   },
   {
    "titel": "Erste Fassung gebaut (Platz 1, 8 Sprachen)",
@@ -175,72 +174,78 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "Satz A: 14 Entwürfe in den Markenfarben Rosé/Apricot.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/README.md",
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "Satz B vom zweiten Modell: 14 Entwürfe in Terrakotta mit Serifen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/README.md",
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rangliste Platz 1–4 je Bildschirm; Platz 1 überall Satz A (Satz B gleicht farblich dem Nachtbuch).",
+   "link": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "wartet",
+   "datum": "2026-12-14",
+   "ergebnis": "Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut.",
+   "link": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx"
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
    "link": ""
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
    "link": ""
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
    "link": ""
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
    "link": ""
   },
   {
@@ -256,9 +261,9 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Deutsch fertig (ca. 800 Texte), 7 Sprachen in Arbeit.",
    "link": ""
   },
   {
@@ -369,6 +374,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/SOLL.md",
    "beschreibung": "Menü, Abläufe, Preis, Datenblatt"
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
+   "beschreibung": "7 Bildschirme je 4 Entwürfe (Satz A und B) mit Rangliste"
   }
  ],
  "festlegungen": [
@@ -380,9 +393,13 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen; Übersetzungen in Arbeit."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T13:30:00Z",
+ "aktualisiert": "2026-12-14T15:00:00Z",
  "von": "1 App-Programmierung › Schwangerschaft"
 }

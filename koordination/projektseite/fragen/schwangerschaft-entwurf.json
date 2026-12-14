@@ -1,0 +1,22 @@
+{
+ "id": "schwangerschaft-entwurf",
+ "projekt": "schwangerschaft",
+ "art": "entscheidung",
+ "frage": "Welches Aussehen soll die Schwangerschafts-App „Bauchgefühl“ bekommen? Auf der Entwurfsseite stehen je Bildschirm vier Entwürfe (Platz 1 bis 4).",
+ "warum": "Danach richte ich Farben und Anordnung der ersten Testversion aus. Bis zu Ihrer Antwort baue ich mit Platz 1.",
+ "optionen": [
+  "Überall Platz 1 (Rosé und Apricot, wie empfohlen)",
+  "Lieber die Terrakotta-Entwürfe (Satz B, Platz 2)",
+  "Gemischt – ich schreibe je Bildschirm die Nummer"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Entwurfsseite öffnen: https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
+  "Je Bildschirm die vier Bilder ansehen.",
+  "Hier eine Antwort wählen oder unter „Eigene Antwort“ z. B. „Start 1, Wehen 2, Woche 1 …“ schreiben."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "1 App-Programmierung › Schwangerschaft",
+ "erstellt": "2026-12-14"
+}
