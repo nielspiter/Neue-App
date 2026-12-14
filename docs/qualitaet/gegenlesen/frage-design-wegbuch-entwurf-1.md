@@ -1,900 +1,1035 @@
 # Gegenlesen: frage-design-wegbuch-entwurf-1
 
-Stand: 2026-12-14 16:38 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-wegbuch-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-wegbuch-soll.md · geschätzte Kosten: 0.94 $
+Stand: 2026-12-14 17:37 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-wegbuch-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-wegbuch-soll.md · geschätzte Kosten: 1.03 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
 ## 1. Grundstil
 
-### Wegbuch — Randspur
+# Streckensatz
 
-**Inspiration:** Die präzisen Spalten eines gedruckten Fahrtenbuchs treffen auf die kräftige Typografie von Bahnhofsbeschilderungen und die farbigen Fristmarken einer Papierregistratur.
+**Inspiration:** Deutsche Streckenfahrpläne, Kilometersteine und die Typografie gedruckter Fahrtenbücher – mit der Präzision eines Messinstruments, aber ohne die Optik einer Behördenanwendung.
 
-| Merkmal | Entscheidung |
+| Eigenschaft | Entscheidung |
 |---|---|
-| Hauptschrift | **IBM Plex Sans** – 400, 500, 600, 700 |
-| Zweitschrift | **IBM Plex Mono** – 400, 500, 600, 700 |
-| Herkunft | Beide Google Fonts, aus dem Gedächtnis; für die App lokal einbinden. |
-| Grundfläche | Kühles Papiergrau, fast schwarze Aubergine als Druckfarbe |
-| Aktionsfarbe | Kräftiges Violett, sparsam eingesetzt |
-| Signalfläche | Leuchtendes Zitronengelb mit dunkler Schrift |
-| Typografie | Überschriften 30–38 px, Hauptinformationen 20–26 px, Bedienung 16–19 px, Metadaten 13–15 px |
-| Formensprache | Satzspiegel, Trennstriche, Randmarken, versetzte Ortsnamen, fast rechtwinklige Flächen |
-| Datenvisualisierung | Fristlineal, Kilometerketten, längenproportionale Streckenbalken |
-| Navigation | Durchgehender dunkler Fußstreifen; aktiver Reiter gelb, Plus als typografisches Zeichen |
+| Hauptschrift | **IBM Plex Sans**, 400, 500, 600, 700 – sachlich, gut unterscheidbare Zeichen, belastbar bei längeren Beschriftungen |
+| Überschriften | **Barlow Condensed**, 600, 700 – schmal, charakteristisch, ermöglicht große Schrift auf wenig Fläche |
+| Zahlen | IBM Plex Sans mit `font-variant-numeric:tabular-nums` |
+| Grundfarbe | Sehr helles, kühles Fliedergrau statt Reinweiß |
+| Druckfarbe | Fast schwarzes Aubergine |
+| Bedienfarbe | Sattes Violett |
+| Signalfarbe | Leuchtendes Zitronengelb, ausschließlich mit dunkler Schrift |
+| Geometrie | Angeschnittene Flächen, durchgehende Trennlinien, wenige kleine Ecken, keine Schatten |
+| Typografische Hierarchie | 42–64 px für Schlüsselwerte, 26–36 px für Überschriften, 16–19 px für Inhalte, 14–15 px für ergänzende Angaben |
 
 ```css
 :root {
-  --bg: #F1F0F4;
+  --bg: #F3F2F7;
   --card: #FFFFFF;
-  --ink: #241C30;
-  --sub: #62596E;
-  --line: #C8C3D0;
-  --hair: 1px solid var(--line);
-  --ac: #5528A6;
+  --ink: #24192F;
+  --sub: #594F65;
+  --line: #82758F;
+  --hair: #D1CADB;
+  --ac: #5222A5;
   --onac: #FFFFFF;
-  --ac2: #FFE34D;
-  --warn: #972441;
-  --ok: #176044;
-  --tint: #E8E0F8;
-  --radius: 4px;
-  --rule: 3px solid var(--ink);
+  --ac2: #E3F64B;
+  --warn: #A20E40;
+  --ok: #006449;
+  --tint: #EAE3FA;
+  --radius: 6px;
+  --rule: 2px;
   --font: 'IBM Plex Sans', sans-serif;
-  --font-head: 'IBM Plex Sans', sans-serif;
-  --font-num: 'IBM Plex Mono', monospace;
+  --font-head: 'Barlow Condensed', sans-serif;
+  --font-num: 'IBM Plex Sans', sans-serif;
 }
 ```
 
+Die beiden Schriftfamilien sind vor der Darstellung der HTML-Entwürfe einzubinden. Für die fertige App würde ich die Schriftdateien lokal mitliefern.
+
 ### Eigene Markenzeichen
 
-| Markenzeichen | Umsetzung | Funktion |
+| Markenzeichen | Gestaltung | Funktion |
 |---|---|---|
-| **Fristfahne** | Gelbe Fläche mit schwerem schwarzem Anstrich und monospazierter Fristangabe | Dringlichkeit ist vor dem Lesen der Strecke erkennbar. |
-| **Streckenbruch** | Ausgangsort links, Zielort eine Zeile tiefer und eingerückt, verbunden durch ein violettes ↘ | Start und Ziel bleiben auch bei langen Ortsnamen unterscheidbar. |
-| **Kilometernaht** | Der Endstand einer Fahrt bildet unmittelbar den Anfang der nächsten Zeile. | Lücken werden räumlich sichtbar, nicht bloß durch eine Warnmeldung. |
-| **Buchungsschnitt** | Eine kräftige horizontale Linie trennt Eingabe, Ergebnis und verbindliche Aktion. | Wiedererkennbarkeit ohne wiederkehrende Kartenlandschaft. |
+| **Fristlineal** | Sieben aufeinanderfolgende Tagesfelder, mit dunkler Achse und hervorgehobenen Fälligkeiten | Zeigt nicht bloß die Anzahl offener Fahrten, sondern wann tatsächlich Arbeit anfällt. |
+| **Kilometerfahne** | Leicht schräg gestellte, zitronengelbe Fläche mit dunkler Kilometerzahl | Wiedererkennbarer Anker jeder Fahrt; die Entfernung ist auf einen Blick auffindbar. |
+| **Buchkante** | Durchgehende senkrechte Linie zwischen aufeinanderfolgenden Tachoständen, unterbrochen bei einer Lücke | Macht die rechnerische Anschlussfähigkeit unmittelbar sichtbar. |
+| **Wischsaum** | Ausgeschriebene Richtungsangaben an den äußeren Kanten einer Fahrt | Erklärt die Bedienung ohne Einführungstour und bietet eine sichtbare Alternative zur Geste. |
 
-Die ersten beiden Markenzeichen erscheinen auf **beiden Startvarianten**.
+**Bewusst nicht:** Gelb als allgemeine Hauptknopffarbe. Es bezeichnet im Fahrtenbuch vor allem Kilometer und wichtige Messwerte. Violett bezeichnet Bedienhandlungen. Rot bezeichnet einen konkreten Handlungsbedarf, nicht bloß eine baldige Fälligkeit.
 
-### Verlässlichkeit und notwendige Widersprüche
+### Aussagegrenzen und Annahmen
 
-- **Sicher aus dem Auftrag:** Funktionsumfang, Zielgruppe, gewünschte Navigation, Ausschlüsse und die gelieferte Beschreibung des Wettbewerbers.
-- **Nicht unabhängig überprüft:** Tatsächliche Bildschirmgestaltung, aktuelle Marktführerpreise, genaue Positionen der Bedienelemente und Wettbewerberfunktionen. Ohne Screenshots lässt sich die geforderte Abweichung in mindestens drei Aufbaupunkten konzeptionell entwerfen, aber nicht abschließend nachweisen. Die folgenden Überschriften nennen jeweils mindestens drei beabsichtigte Unterschiede.
-- **Aus dem Gedächtnis:** Beide Schriftfamilien besitzen eine gute Auswahl an Schriftschnitten. Die Abdeckung der acht konkret vorgesehenen Sprachen muss trotzdem geprüft werden.
-- **Entwurfsannahme:** Alle Fahrten, Firmen, Entfernungen, Kilometerstände und Berechnungsbeispiele sind fiktive Beispieldaten. Die Entwürfe zeigen den Zielzustand einschließlich späterer Funktionen. Tacho-Foto und Steuervergleich gehören nicht automatisch in die erste Testversion.
-- **Widerspruch:** Sieben Tage sind als produktspezifische Prüffrist gestaltbar, aber keine pauschale Garantie steuerlicher Ordnungsmäßigkeit. Ein Geschäftswisch darf fehlende Pflichtangaben nicht stillschweigend ersetzen. „Alle bestätigen“ bedeutet deshalb: vollständige Vorschläge bestätigen, andernfalls zur Nachbearbeitung führen.
-- **Widerspruch:** Eigenständige Gestaltung und zusätzliche Funktionen begründen keine sichere Freigabe nach Apples Richtlinien. Ebenso ist eine lokale Prüfsummenkette allein kein Beweis für Manipulationssicherheit.
+- **Sicher aus dem Auftrag:** Funktionsumfang, Zielgruppe, untere Navigation, gewünschte Abläufe und die beschriebenen Merkmale des Leitbilds.
+- **Nicht sicher:** Die tatsächliche Gestaltung von Driversnote. Es fehlen Bildschirmbilder. Die geforderten drei Aufbauunterschiede kann ich gegen den beschriebenen Aufbau entwerfen, nicht gegenüber der unbekannten tatsächlichen Oberfläche zertifizieren. Besonders bei Mehr und Ersteinrichtung ist die Vergleichsgrundlage dünn.
+- **Aus dem Gedächtnis:** Die genannten Schriftfamilien sind bei Google Fonts verfügbar. Bei iPhone-Bedienelementen gelten ungefähr 44 × 44 Punkte als sinnvolle Mindestzielfläche. Die aktuelle Apple-Dokumentation habe ich hier nicht nachgeprüft.
+- **Entwurfsannahmen:** Sämtliche Fahrten, Namen, Kilometerstände, Fristenanzeigen und Rechenbeispiele sind illustrativ. Die Beispiele zeigen den Stand vom 14. Dezember 2026; die einzelnen Bildschirme bilden teilweise unterschiedliche Bearbeitungsstände ab.
+- **Wichtiger Widerspruch zum Soll:** Eine Sieben-Tage-Anzeige ist eine Produktfunktion, keine bescheinigte steuerliche Rechtssicherheit. Ebenso beweist eine Prüfsummenkette allein keine Unveränderbarkeit. Bei fehlenden Pflichtangaben darf ein Wisch nur die Einordnung vorbereiten, nicht den Eintrag als vollständig bestätigen.
+- **Umfang:** Die HTMLs zeigen das Zielprodukt einschließlich späterer Funktionen. Tacho-Foto, automatische Erfassung und Vergleichsrechner sind deshalb nicht automatisch Bestandteil der ersten Veröffentlichung. Die acht Sprachen sind nicht benannt; die Entwürfe berücksichtigen Textreserven, ersetzen aber keine Lokalisierungsprüfung.
+- **Darstellung:** Statische Ansichten mit reserviertem Raum für die iPhone-Systembereiche. Keine simulierten Systemleisten, keine versteckten Skripte. In der Umsetzung müssen die Inhalte vertikal scrollbar und die Schriftgrößen skalierbar sein.
 
-## 2. Bildschirmentwürfe
+## 2. Bildschirmvarianten
 
-Die Blöcke verwenden die gemeinsamen CSS-Variablen aus Abschnitt 1. Die Schriften müssen im umgebenden Dokument bereitstehen. Die reservierten Flächen oben und unten berücksichtigen das iPhone-Format. Es handelt sich um statische Entwürfe, nicht um funktionsfähige oder bereits auf einem Gerät getestete Oberflächen.
-
-### 1-a Fristenregister: Statt Erfassungsschalter und chronologischer Kartenliste bestimmen Fristgruppen, versetzte Streckenzeilen und eine feststehende Abschlussleiste den Aufbau.
+### 1-a Fristfahrplan: Statt Erfassungsschalter und gleichwertiger Fahrtenkarten bestimmen ein siebentägiger Fristfahrplan, chronologische Buchzeilen und eine feste untere Bestätigung den Aufbau.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 21px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center;font:500 14px var(--font-num)">
-      <span>MO · 14.12.2026</span><span style="color:var(--ok)">Erfassung an</span>
+  <div style="padding:52px 20px 18px;background:var(--ink);color:var(--onac)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 42px/1 var(--font-head)">Eingang</b>
+      <span style="font-size:16px;color:var(--ac2)">2 Fahrten offen</span>
     </div>
-    <div style="display:flex;align-items:baseline;justify-content:space-between;margin:8px 0 14px">
-      <b style="font:700 36px/1.1 var(--font-head)">Eingang</b>
-      <b style="font:600 21px var(--font-num)">02 offen</b>
+    <div style="display:flex;justify-content:space-between;margin:19px 0 9px;font-size:14px">
+      <span>FÄLLIG IM DEZEMBER</span><span>Heute, 14.12.</span>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;border-top:var(--rule);padding:12px 0;font-size:16px">
-      <b>← Privat</b><span style="color:var(--sub);font-size:14px">Wischen</span><b style="color:var(--ac)">Geschäftlich →</b>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font:600 18px/1.5 var(--font-num);border-top:var(--rule) solid var(--line)">
+      <div style="background:var(--ac2);color:var(--ink);padding:5px 0">14<br><b>1</b></div>
+      <div style="padding:5px 0">15<br>–</div>
+      <div style="padding:5px 0;background:var(--ac);color:var(--onac)">16<br>1</div>
+      <div style="padding:5px 0">17<br>–</div>
+      <div style="padding:5px 0">18<br>–</div>
+      <div style="padding:5px 0">19<br>–</div>
+      <div style="padding:5px 0">20<br>–</div>
     </div>
-    <div style="background:var(--card);padding:15px 15px 13px">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <b style="background:var(--ac2);border-left:var(--rule);padding:6px 10px;font:700 15px var(--font-num)">HEUTE FÄLLIG</b>
-        <span style="font:500 14px var(--font-num)">07.12. · 16:10</span>
-      </div>
-      <div style="margin-top:14px;font-size:21px;line-height:1.3">Büro · München</div>
-      <div style="font-size:23px;line-height:1.35;font-weight:700"><span style="color:var(--ac);margin-right:9px">↘</span>Isarbau · Garching</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
-        <b style="font:600 20px var(--font-num)">18 km</b><span style="color:var(--sub);font-size:15px">16:10–16:42</span>
-      </div>
-      <div style="border-top:var(--hair);margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;font-size:16px">
-        <span><b style="color:var(--ac)">Geschäftlich</b> · Abnahme</span><b style="color:var(--ac)">Ändern</b>
-      </div>
+  </div>
+  <div style="padding:16px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font:700 26px var(--font-head);color:var(--warn)">Heute fällig</b>
+      <span style="font-size:15px;color:var(--sub)">M-WB 72</span>
     </div>
-    <div style="margin-top:15px;border-top:var(--rule);padding:13px 15px;background:var(--card)">
+    <div style="padding:13px 0;border-top:var(--rule) solid var(--ink);margin-top:6px">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font:600 15px var(--font-num)">MORGEN FÄLLIG</b>
-        <span style="font:500 14px var(--font-num)">08.12. · 18:20</span>
+        <span style="font-size:15px;color:var(--sub)">Mo, 7.12. · 08:14–08:49</span>
+        <b style="background:var(--ac2);padding:5px 10px;transform:skewX(-8deg);font:700 18px var(--font-num)">27 km</b>
       </div>
-      <div style="margin-top:12px;font-size:21px">Pasing · Zuhause</div>
-      <div style="font-size:23px;font-weight:700;line-height:1.4"><span style="color:var(--ac);margin-right:9px">↘</span>Starnberg</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-        <b style="font:600 20px var(--font-num)">26 km</b><span style="font-size:15px;color:var(--sub)">18:20–18:58</span>
-      </div>
-      <div style="border-top:var(--hair);margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;font-size:16px">
-        <b>Privat</b><b style="color:var(--ac)">Ändern</b>
+      <div style="font:700 27px/1.2 var(--font-head);margin:6px 0">Sendling → Garching</div>
+      <div style="font-size:16px">Anlagenprüfung · Isarwerk GmbH</div>
+      <div style="font-size:14px;color:var(--sub);margin-top:4px">Vorschlag: geschäftlich</div>
+      <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600;padding:12px 0 4px">
+        <span>← Privat</span><span>Geschäftlich →</span>
       </div>
     </div>
-    <div style="font-size:14px;color:var(--sub);margin-top:13px">Prüffrist: 7 Tage ab Fahrtende.</div>
-  </div>
-  <div style="position:absolute;bottom:103px;left:21px;right:21px">
-    <div style="display:flex;justify-content:space-between;margin-bottom:9px;font-size:15px">
-      <span>2 vollständige Vorschläge</span><b style="font-family:var(--font-num)">44 km</b>
+    <div style="display:flex;justify-content:space-between;align-items:center;border-top:var(--rule) solid var(--hair);padding-top:11px">
+      <b style="font:700 23px var(--font-head)">Noch 2 Tage</b>
+      <span style="font-size:14px;color:var(--sub)">Bis 16.12.</span>
     </div>
-    <div style="padding:16px;background:var(--ac);color:var(--onac);border-radius:var(--radius);font-size:19px;text-align:center;font-weight:600">Alle bestätigen</div>
+    <div style="padding-top:9px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:15px;color:var(--sub)">Mi, 9.12. · 17:36–17:54</span>
+        <b style="background:var(--ac2);padding:5px 10px;transform:skewX(-8deg);font:700 18px var(--font-num)">6 km</b>
+      </div>
+      <div style="font:700 26px var(--font-head);margin:5px 0">Schwabing → Haidhausen</div>
+      <div style="font-size:15px;color:var(--sub)">Vorschlag: privat · Zuhause</div>
+      <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600;padding:12px 0">
+        <span>← Privat</span><span>Geschäftlich →</span>
+      </div>
+    </div>
   </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <b style="color:var(--ac2)">Eingang 2</b><span>Fahrten</span><b style="font-size:34px">＋</b><span>Bericht</span><span>Mehr</span>
+  <div style="position:absolute;bottom:97px;left:20px;right:20px">
+    <div style="text-align:center;font-size:14px;color:var(--sub);margin-bottom:8px">2 vollständige Vorschläge · vor Abschluss prüfen</div>
+    <div style="background:var(--ac);color:var(--onac);padding:15px;text-align:center;border-radius:var(--radius);font-weight:600;font-size:18px">Alle bestätigen (2)</div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <b style="color:var(--ac)">Eingang 2</b><span>Fahrten</span><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><span>Bericht</span><span>Mehr</span>
+  </nav>
+</div>
+```
+
+### 1-b Abreißblatt: Eine einzelne dringende Fahrt erhält die Hauptfläche, weitere Fälligkeiten bilden eine schmale Terminspur, und die Sammelaktion wird bewusst der Einzelentscheidung untergeordnet.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:52px 20px 15px;display:flex;justify-content:space-between;align-items:baseline">
+    <b style="font:700 40px var(--font-head)">Eingang</b>
+    <span style="font-size:16px;color:var(--ac);font-weight:600">Alle bestätigen (2)</span>
+  </div>
+  <div style="display:grid;grid-template-columns:65px 1fr;margin:0 14px 0 0">
+    <div style="text-align:center;padding-top:14px;font:600 16px var(--font-num)">
+      <div style="background:var(--ink);color:var(--ac2);padding:12px 0;font-size:21px">14<br><span style="font-size:13px">DEZ</span></div>
+      <div style="padding:17px 0;border-right:var(--rule) solid var(--hair)">15</div>
+      <div style="background:var(--tint);color:var(--ac);padding:17px 0;border-right:var(--rule) solid var(--ac)">16</div>
+      <div style="padding:17px 0;border-right:var(--rule) solid var(--hair)">17</div>
+      <div style="padding:17px 0;border-right:var(--rule) solid var(--hair)">18</div>
+      <div style="padding:17px 0;border-right:var(--rule) solid var(--hair)">19</div>
+      <div style="padding:17px 0;border-right:var(--rule) solid var(--hair)">20</div>
+    </div>
+    <div style="background:var(--card);border-top:var(--rule) solid var(--ink);padding:19px 16px 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:var(--warn);font-size:17px">Heute fällig</b>
+        <span style="font-size:14px;color:var(--sub)">1 von 2</span>
+      </div>
+      <div style="margin-top:18px;color:var(--sub);font-size:15px">Mo, 7. Dezember · M-WB 72</div>
+      <div style="margin-top:16px;font:700 37px/1.05 var(--font-head)">
+        <div>Sendling</div>
+        <div style="font:500 16px/2 var(--font);color:var(--sub)">08:14 Uhr ↓ 35 Minuten</div>
+        <div>Garching</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <span style="font-size:15px;color:var(--sub)">Ankunft 08:49</span>
+        <b style="display:inline-block;transform:skewX(-8deg);background:var(--ac2);padding:5px 12px;font:700 23px var(--font-num)">27 km</b>
+      </div>
+      <div style="border-top:var(--rule) solid var(--hair);margin-top:16px;padding-top:13px">
+        <div style="font-size:14px;color:var(--sub)">VORSCHLAG · GESCHÄFTLICH</div>
+        <div style="font-size:18px;font-weight:600;margin-top:4px">Anlagenprüfung</div>
+        <div style="font-size:16px">Isarwerk GmbH</div>
+        <div style="color:var(--ac);font-size:16px;font-weight:600;margin-top:13px">Angaben bearbeiten →</div>
+      </div>
+      <div style="display:flex;margin-top:20px;gap:7px;text-align:center;font-weight:600">
+        <div style="padding:14px 9px;flex:1;background:var(--tint);color:var(--ac);border-radius:var(--radius)">← Privat</div>
+        <div style="padding:14px 9px;flex:1.5;background:var(--ac);color:var(--onac);border-radius:var(--radius)">Geschäftlich →</div>
+      </div>
+      <div style="text-align:center;font-size:14px;margin-top:10px;color:var(--sub)">Wischen oder antippen</div>
+    </div>
+  </div>
+  <div style="margin:19px 20px 0 65px;padding:12px 0;border-top:var(--rule) solid var(--ink)">
+    <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--sub)"><span>ALS NÄCHSTES</span><span>16. Dezember</span></div>
+    <div style="font:700 23px var(--font-head);margin-top:5px">Schwabing → Haidhausen</div>
+    <div style="font-size:15px;color:var(--sub)">6 km · Privat vorgeschlagen</div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <b style="color:var(--ac)">Eingang 2</b><span>Fahrten</span><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><span>Bericht</span><span>Mehr</span>
+  </nav>
+</div>
+```
+
+### 2-a Fahrtbeleg: Statt einer Auswahl mit nachgelagerten optionalen Angaben verbindet ein horizontaler Fahrtartenwechsel die Streckenkopfzeile, einen sichtbaren Pflichtangabenblock und eine feste Abschlussaktion.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:52px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="color:var(--ac);font-size:17px">‹ Eingang</b>
+      <span style="color:var(--warn);font-size:15px;font-weight:600">Heute fällig</span>
+    </div>
+    <div style="font:700 40px var(--font-head);margin:17px 0 10px">Fahrt einordnen</div>
+  </div>
+  <div style="background:var(--ink);color:var(--onac);padding:15px 20px 17px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:15px">7.12.2026 · 08:14–08:49</span>
+      <b style="transform:skewX(-8deg);background:var(--ac2);color:var(--ink);padding:4px 10px;font:700 19px var(--font-num)">27 km</b>
+    </div>
+    <div style="font:700 28px var(--font-head);margin:7px 0">Sendling → Garching</div>
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span>M-WB 72</span><span>42.180 → 42.207 km</span></div>
+  </div>
+  <div style="padding:18px 20px">
+    <div style="display:grid;grid-template-columns:1.35fr .8fr 1.2fr;align-items:center;text-align:center;font:600 16px var(--font);background:var(--card);border-radius:var(--radius)">
+      <div style="background:var(--ac);color:var(--onac);padding:14px 0;border-radius:var(--radius)">Geschäftlich</div>
+      <div>Privat</div><div>Arbeitsweg</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:22px;align-items:baseline">
+      <b style="font:700 24px var(--font-head)">Pflichtangaben</b>
+      <span style="font-size:14px;color:var(--ok);font-weight:600">3 von 3 ausgefüllt</span>
+    </div>
+    <div style="border-top:var(--rule) solid var(--ink);margin-top:7px;padding:12px 0">
+      <div style="color:var(--sub);font-size:14px">Reiseziel</div>
+      <div style="font-size:18px;font-weight:600;margin-top:4px">Dieselstraße 6, 85748 Garching</div>
+    </div>
+    <div style="border-top:var(--rule) solid var(--hair);padding:12px 0">
+      <div style="color:var(--sub);font-size:14px">Zweck der Fahrt</div>
+      <div style="font-size:18px;font-weight:600;margin-top:4px">Anlagenprüfung</div>
+    </div>
+    <div style="border-top:var(--rule) solid var(--hair);padding:12px 0;border-bottom:var(--rule) solid var(--hair)">
+      <div style="color:var(--sub);font-size:14px">Geschäftspartner</div>
+      <div style="font-size:18px;font-weight:600;margin-top:4px">Isarwerk GmbH</div>
+    </div>
+    <div style="padding-top:16px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Notiz ergänzen</span>
+      <span style="font-size:14px;color:var(--sub)">Optional</span>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:39px;left:20px;right:20px">
+    <div style="color:var(--sub);font-size:15px;margin-bottom:13px">Angaben vom gespeicherten Ort übernommen. Bitte vor dem Eintragen prüfen.</div>
+    <div style="background:var(--ac);color:var(--onac);font-weight:600;font-size:18px;text-align:center;padding:16px;border-radius:var(--radius)">Geschäftlich eintragen</div>
   </div>
 </div>
 ```
 
-### 1-b Fristschieber: Eine einzelne priorisierte Fahrt ersetzt die gleichrangige Liste, ein Sieben-Tage-Lineal strukturiert den Kopf und die Einordnung erhält zwei direkte Flächen unter der Strecke.
+### 2-b Satzprotokoll: Anstelle eines üblichen Detailformulars steht der spätere Buchungstext im Mittelpunkt, mit editierbaren Satzteilen, vertikaler Fahrtartenauswahl und einer konkreten Fehlstelle vor dem Abschluss.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ink);color:var(--card);padding:54px 22px 23px">
+  <div style="padding:52px 20px 19px;background:var(--card)">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-size:16px;font-weight:600"><span>‹ Zurück</span><span>Fahrtdaten ändern</span></div>
+    <div style="font:700 36px var(--font-head);margin-top:18px">Was war der Anlass?</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+      <span style="font-size:16px">7. Dezember · M-WB 72</span>
+      <b style="background:var(--ac2);padding:5px 10px;transform:skewX(-8deg);font:700 18px var(--font-num)">27 km</b>
+    </div>
+  </div>
+  <div style="padding:4px 20px 0">
+    <div style="display:flex;justify-content:space-between;padding:15px 0;border-bottom:var(--rule) solid var(--ac);color:var(--ac);font-size:18px;font-weight:700"><span>Geschäftlich</span><span>Ausgewählt</span></div>
+    <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:var(--rule) solid var(--hair);font-size:17px"><span>Privat</span><span style="color:var(--sub)">›</span></div>
+    <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:var(--rule) solid var(--hair);font-size:17px"><span>Arbeitsweg</span><span style="color:var(--sub)">›</span></div>
+    <div style="font:700 24px var(--font-head);margin:21px 0 7px">Eintrag im Fahrtenbuch</div>
+  </div>
+  <div style="margin-left:20px;background:var(--card);border-left:5px solid var(--ac);padding:15px 18px 17px">
+    <div style="font-size:15px;color:var(--sub);margin-bottom:7px">08:14 Uhr · München-Sendling</div>
+    <div style="font-size:20px;line-height:1.55">
+      Fahrt nach<br>
+      <b style="color:var(--ac);border-bottom:var(--rule) solid var(--ac)">Dieselstraße 6, Garching</b><br>
+      zur <b style="color:var(--ac);border-bottom:var(--rule) solid var(--ac)">Anlagenprüfung</b><br>
+      bei
+    </div>
+    <div style="margin-top:8px;border-bottom:var(--rule) solid var(--warn);color:var(--warn);font-size:18px;padding:7px 0;font-weight:600">Geschäftspartner ergänzen</div>
+    <div style="font:500 15px var(--font-num);margin-top:13px;color:var(--sub)">08:49 Uhr · 42.207 km</div>
+  </div>
+  <div style="margin:16px 20px;color:var(--ac);font-size:16px;font-weight:600">Vorschlag übernehmen: Isarwerk GmbH</div>
+  <div style="position:absolute;bottom:39px;left:20px;right:20px">
+    <div style="font-size:15px;color:var(--warn);font-weight:600;margin-bottom:10px">Eine Pflichtangabe fehlt noch.</div>
+    <div style="background:var(--ac);color:var(--onac);padding:16px;text-align:center;font-size:18px;font-weight:600;border-radius:var(--radius)">Geschäftspartner eintragen</div>
+    <div style="text-align:center;color:var(--ac);margin-top:15px;font-size:16px;font-weight:600">Später im Eingang bearbeiten</div>
+  </div>
+</div>
+```
+
+### 3-a Fahrpult: Statt unmittelbar die manuelle Fahrterfassung zu öffnen bietet Plus einen fahrzeugbezogenen Messstand, zwei beschriftete Erfassungszeilen und eine separate, daumennah platzierte Startfläche.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="background:var(--ink);color:var(--onac);padding:53px 20px 25px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font:700 40px var(--font-head)">Erfassen</b>
+      <span style="font-size:17px">Schließen</span>
+    </div>
+    <div style="margin-top:24px;display:flex;justify-content:space-between;font-size:17px">
+      <b>Golf Variant</b><span>M-WB 72 ▾</span>
+    </div>
+    <div style="margin-top:23px;font-size:14px">LETZTER BESTÄTIGTER TACHOSTAND</div>
+    <div style="display:flex;align-items:baseline;gap:9px;margin-top:2px">
+      <b style="font:700 57px/1.2 var(--font-num);font-variant-numeric:tabular-nums;color:var(--ac2)">42.238</b>
+      <span style="font-size:23px">km</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;color:var(--onac);font-size:15px;margin-top:7px">
+      <span>11. Dezember · 18:22</span><span>Von Hand</span>
+    </div>
+  </div>
+  <div style="margin:22px 20px">
+    <div style="font:700 25px var(--font-head);padding-bottom:8px;border-bottom:var(--rule) solid var(--ink)">Nachtragen</div>
+    <div style="display:grid;grid-template-columns:1fr 24px;align-items:center;padding:17px 0;border-bottom:var(--rule) solid var(--hair)">
+      <div><b style="font-size:20px">Fahrt von Hand</b><div style="color:var(--sub);font-size:15px;margin-top:4px">Start, Ziel und Zeitpunkt wählen</div></div>
+      <b style="font-size:24px;color:var(--ac)">→</b>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 24px;align-items:center;padding:17px 0;border-bottom:var(--rule) solid var(--hair)">
+      <div><b style="font-size:20px">Kilometerstand</b><div style="color:var(--sub);font-size:15px;margin-top:4px">Zahl eingeben oder Tacho fotografieren</div></div>
+      <b style="font-size:24px;color:var(--ac)">→</b>
+    </div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:106px">
+    <div style="font:700 25px var(--font-head)">Jetzt unterwegs?</div>
+    <div style="margin:6px 0 17px;font-size:16px;color:var(--sub);line-height:1.4">Vor der Abfahrt starten. Die Fahrt landet nach dem Beenden im Eingang.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ac);color:var(--onac);padding:18px;border-radius:var(--radius)">
+      <b style="font:700 26px var(--font-head)">Fahrt starten</b>
+      <span style="font-size:17px">M-WB 72 →</span>
+    </div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><span>Fahrten</span><b style="font:600 30px/48px var(--font-head);background:var(--ink);color:var(--onac);border-radius:var(--radius)">×</b><span>Bericht</span><span>Mehr</span>
+  </nav>
+</div>
+```
+
+### 3-b Laufzettel: Eine laufende Fahrt wird als Zeit- und Streckenprotokoll mit großer Beenden-Aktion dargestellt, während manuelle Erfassung und Tachostand in einer nachgeordneten Werkzeugleiste verbleiben.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:52px 20px 15px;display:flex;justify-content:space-between;align-items:center">
+    <b style="font:700 36px var(--font-head)">Fahrt läuft</b>
+    <span style="font-size:16px;color:var(--ac);font-weight:600">Schließen</span>
+  </div>
+  <div style="padding:18px 20px 20px;background:var(--tint);border-top:var(--rule) solid var(--ink)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:18px">Golf Variant</b>
+      <span style="font-size:16px">M-WB 72</span>
+    </div>
+    <div style="margin-top:22px;font:700 62px/1 var(--font-num);font-variant-numeric:tabular-nums">00:23:16</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px">
+      <span style="font-size:15px;color:var(--sub)">Bisherige Fahrzeit</span>
+      <b style="font:700 24px var(--font-num);background:var(--ac2);padding:4px 11px;transform:skewX(-8deg)">18,6 km</b>
+    </div>
+  </div>
+  <div style="margin:25px 20px;display:grid;grid-template-columns:67px 1fr">
+    <div style="font:600 16px var(--font-num);padding-top:3px">08:14</div>
+    <div style="border-left:4px solid var(--ac);padding:0 0 24px 15px">
+      <div style="font-size:15px;color:var(--sub)">Gestartet in</div>
+      <b style="font-size:19px">München-Sendling</b>
+      <div style="font-size:15px;color:var(--sub);margin-top:4px">Tacho zu Beginn: 42.238 km</div>
+    </div>
+    <div style="font:600 16px var(--font-num);padding-top:2px;color:var(--ac)">Jetzt</div>
+    <div style="border-left:4px solid var(--line);padding:0 0 3px 15px">
+      <b style="font-size:19px">Unterwegs</b>
+      <div style="font-size:15px;color:var(--sub);margin-top:4px">Strecke wird aufgezeichnet.</div>
+    </div>
+  </div>
+  <div style="margin:20px">
+    <div style="background:var(--ink);color:var(--onac);padding:17px;text-align:center;font:700 26px var(--font-head);border-radius:var(--radius)">Fahrt beenden</div>
+    <div style="font-size:15px;color:var(--sub);margin-top:9px">Erst nach dem Anhalten bedienen. Die Einordnung erfolgt anschließend.</div>
+  </div>
+  <div style="position:absolute;bottom:104px;left:20px;right:20px;border-top:var(--rule) solid var(--ink)">
+    <div style="display:flex;justify-content:space-between;padding:15px 0;border-bottom:var(--rule) solid var(--hair);font-size:17px;font-weight:600"><span>Fahrt von Hand</span><span style="color:var(--ac)">Nachtragen →</span></div>
+    <div style="display:flex;justify-content:space-between;padding:15px 0;font-size:17px;font-weight:600"><span>Kilometerstand</span><span style="color:var(--ac)">Erfassen →</span></div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><span>Fahrten</span><b style="font:600 30px/48px var(--font-head);background:var(--ink);color:var(--onac);border-radius:var(--radius)">×</b><span>Bericht</span><span>Mehr</span>
+  </nav>
+</div>
+```
+
+### 4-a Kilometerbuch: Statt einer allgemeinen Fahrtenliste mit Unterreiter führt eine fortlaufende Tachospalte durch den Monat, unterbricht sich an Lücken und ordnet Korrekturen unmittelbar ihrer Fahrt zu.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:50px 20px 14px">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font:700 32px var(--font-head)">Eingang</b>
-      <span style="font:500 16px var(--font-num)">01 / 02</span>
+      <b style="font:700 40px var(--font-head)">Fahrten</b>
+      <b style="font-size:16px;color:var(--ac)">M-WB 72 ▾</b>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px">
-      <b style="background:var(--ac2);color:var(--ink);border-left:var(--rule);padding:7px 12px;font:700 17px var(--font-num)">HEUTE FÄLLIG</b>
-      <span style="font-size:15px">bis 16:42 Uhr</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px">
+      <span style="font-size:24px;color:var(--ac)">‹</span>
+      <b style="font:700 26px var(--font-head)">Dezember 2026</b>
+      <span style="font-size:24px;color:var(--ac)">›</span>
     </div>
-    <div style="display:flex;gap:5px;height:12px;margin-top:16px">
-      <i style="flex:1;background:var(--card)"></i><i style="flex:1;background:var(--card)"></i><i style="flex:1;background:var(--card)"></i><i style="flex:1;background:var(--card)"></i><i style="flex:1;background:var(--card)"></i><i style="flex:1;background:var(--card)"></i><i style="flex:1;background:var(--ac2)"></i>
-    </div>
-    <div style="display:flex;justify-content:space-between;margin-top:6px;font:400 13px var(--font-num)"><span>07.12. · Fahrt</span><span>14.12. · Frist</span></div>
   </div>
-  <div style="padding:22px">
+  <div style="background:var(--ink);color:var(--onac);display:flex;justify-content:space-between;align-items:center;padding:13px 20px">
+    <span style="font-size:16px">3 Fahrten · 45 km</span>
+    <b style="color:var(--ac2);font-size:16px">13 km ungeklärt</b>
+  </div>
+  <div style="margin:16px 17px 0">
+    <div style="display:grid;grid-template-columns:92px 1fr;font-size:14px;color:var(--sub);padding-bottom:8px;border-bottom:var(--rule) solid var(--ink)">
+      <span>TACHO · KM</span><span>FAHRT / VERLAUF</span>
+    </div>
+    <div style="display:grid;grid-template-columns:92px 1fr;padding-top:12px">
+      <div style="font:600 17px var(--font-num);font-variant-numeric:tabular-nums">42.180</div>
+      <div style="border-left:4px solid var(--ac);padding:0 0 13px 12px">
+        <div style="font-size:14px;color:var(--sub)">7.12. · 08:14–08:49</div>
+        <b style="font:700 23px var(--font-head)">Sendling → Garching</b>
+        <div style="font-size:16px;margin-top:3px">Anlagenprüfung</div>
+        <div style="display:flex;justify-content:space-between;margin-top:7px;font-size:15px">
+          <span>Geschäftlich</span><b>27 km</b>
+        </div>
+      </div>
+      <b style="font:600 17px var(--font-num)">42.207</b>
+      <div style="border-left:4px dashed var(--warn);background:var(--card);padding:9px 9px 11px 12px">
+        <b style="color:var(--warn);font-size:17px">13 km fehlen</b>
+        <div style="font-size:14px;color:var(--sub);margin-top:3px">Zwischen 7. und 9.12.</div>
+        <div style="font-weight:600;font-size:16px;color:var(--ac);margin-top:6px">Lücke klären →</div>
+      </div>
+      <b style="font:600 17px var(--font-num);padding-top:10px">42.220</b>
+      <div style="border-left:4px solid var(--ac);padding:10px 0 12px 12px">
+        <div style="font-size:14px;color:var(--sub)">9.12. · 17:36–17:54</div>
+        <b style="font:700 22px var(--font-head)">Schwabing → Haidhausen</b>
+        <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:5px"><span>Privat</span><b>6 km</b></div>
+      </div>
+      <b style="font:600 17px var(--font-num)">42.226</b>
+      <div style="border-left:4px solid var(--ac);padding:0 0 10px 12px">
+        <div style="font-size:14px;color:var(--sub)">11.12. · 17:50–18:22</div>
+        <b style="font:700 23px var(--font-head)">Haidhausen → Pasing</b>
+        <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:5px"><span>Geschäftlich · Aufmaß</span><b>12 km</b></div>
+        <div style="background:var(--tint);padding:8px;margin-top:8px;font-size:14px">
+          <b>Geändert am 14.12. · +3 Tage</b><br>
+          Zweck: Akquise → Aufmaß<br>
+          <b style="color:var(--ac)">Verlauf ansehen →</b>
+        </div>
+      </div>
+      <b style="font:600 17px var(--font-num)">42.238</b>
+      <div style="border-top:var(--rule) solid var(--ink);padding:6px 0 0 14px;font-size:14px;color:var(--sub)">Letzter bestätigter Stand</div>
+    </div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><b style="color:var(--ac)">Fahrten</b><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><span>Bericht</span><span>Mehr</span>
+  </nav>
+</div>
+```
+
+### 4-b Monatsabgleich: Ein maßstäblicher Kilometerstreifen und ein vorangestellter Abgleich ersetzen die reine Fahrtenübersicht, darunter stehen die Fahrten als kompaktes Journal mit integriertem Änderungsnachweis.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:51px 20px 20px;background:var(--ink);color:var(--onac)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font:700 38px var(--font-head)">Dezember 2026 ▾</b>
+      <span style="font-size:16px">M-WB 72 ▾</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:23px;font:600 17px var(--font-num)">
+      <span>42.180 km</span><span>42.238 km</span>
+    </div>
+    <div style="display:flex;height:24px;margin-top:8px;gap:2px">
+      <div style="flex:27;background:var(--onac)"></div>
+      <div style="flex:13;background:var(--ac2)"></div>
+      <div style="flex:6;background:var(--onac)"></div>
+      <div style="flex:12;background:var(--onac)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:9px">
+      <span>45 km eingetragen</span><b style="color:var(--ac2)">13 km Lücke</b>
+    </div>
+  </div>
+  <div style="padding:15px 20px;background:var(--card);border-bottom:var(--rule) solid var(--hair)">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <span style="font:500 15px var(--font-num)">16:10–16:42</span>
-      <b style="font:700 31px var(--font-num)">18 km</b>
+      <b style="font-size:18px;color:var(--warn)">Anschluss fehlt</b>
+      <b style="color:var(--ac);font-size:16px">Prüfen →</b>
     </div>
-    <div style="font-size:24px;margin-top:14px">Büro · München</div>
-    <div style="font-size:26px;font-weight:700;margin-top:4px"><span style="color:var(--ac);margin-right:8px">↘</span>Isarbau · Garching</div>
-    <div style="margin:20px 0 14px;border-top:var(--rule);padding-top:13px">
-      <div style="font-size:14px;color:var(--sub)">Vorschlag aus gespeichertem Ort</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px"><b style="font-size:18px">Bauabnahme</b><b style="font-size:16px;color:var(--ac)">Details ›</b></div>
-      <div style="font-size:16px;margin-top:4px">Isarbau GmbH</div>
+    <div style="font-size:15px;margin-top:5px">42.207 bis 42.220 km · 7.–9. Dezember</div>
+  </div>
+  <div style="padding:18px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 29px var(--font-head)">Fahrtenjournal</b>
+      <span style="font-size:15px;color:var(--ac);font-weight:600">Änderungen (1)</span>
     </div>
-    <div style="font-size:14px;color:var(--sub);margin-bottom:8px">Wischen oder antippen</div>
-    <div style="display:flex;gap:8px;font-weight:600;font-size:17px">
-      <div style="flex:4;padding:16px 4px;text-align:center;background:var(--card);border:var(--hair);border-radius:var(--radius)">← Privat</div>
-      <div style="flex:6;padding:16px 4px;text-align:center;background:var(--ac);color:var(--onac);border-radius:var(--radius)">Geschäftlich →</div>
+    <div style="border-top:var(--rule) solid var(--ink);margin-top:10px;padding:13px 0">
+      <div style="display:flex;justify-content:space-between;font-size:15px;color:var(--sub)"><span>07.12. · Geschäftlich</span><b>27 km</b></div>
+      <div style="font:700 24px var(--font-head);margin:4px 0">Sendling → Garching</div>
+      <div style="display:flex;justify-content:space-between;font-size:15px"><span>42.180 → 42.207</span><span>Anlagenprüfung</span></div>
     </div>
-    <div style="padding:13px 0;color:var(--ac);font-weight:600;font-size:16px">Als Arbeitsweg einordnen</div>
-    <div style="border-top:var(--hair);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
-      <div><div style="font:500 13px var(--font-num);color:var(--sub)">DANACH · MORGEN</div><b style="font-size:17px">Pasing ↘ Starnberg</b></div>
-      <b style="font:500 17px var(--font-num)">26 km ›</b>
+    <div style="border-top:var(--rule) solid var(--hair);padding:13px 0">
+      <div style="display:flex;justify-content:space-between;font-size:15px;color:var(--sub)"><span>09.12. · Privat</span><b>6 km</b></div>
+      <div style="font:700 24px var(--font-head);margin:4px 0">Schwabing → Haidhausen</div>
+      <div style="font-size:15px">42.220 → 42.226</div>
+    </div>
+    <div style="border-top:var(--rule) solid var(--hair);padding:13px 0">
+      <div style="display:flex;justify-content:space-between;font-size:15px;color:var(--sub)"><span>11.12. · Geschäftlich</span><b>12 km</b></div>
+      <div style="font:700 24px var(--font-head);margin:4px 0">Haidhausen → Pasing</div>
+      <div style="display:flex;justify-content:space-between;font-size:15px"><span>42.226 → 42.238</span><span>Aufmaß</span></div>
+      <div style="border-left:4px solid var(--ac);padding:7px 11px;margin-top:10px;background:var(--tint);font-size:14px;line-height:1.4">
+        <b>14.12. · Zweck korrigiert (+3 Tage)</b><br>
+        Vorher: Akquise · Jetzt: Aufmaß
+      </div>
     </div>
   </div>
-  <div style="position:absolute;bottom:104px;left:22px;right:22px;border-top:var(--rule);display:flex;align-items:center;justify-content:space-between;padding-top:13px">
-    <span style="font-size:15px">2 Vorschläge</span><b style="color:var(--ac);font-size:18px">Alle bestätigen →</b>
-  </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <b style="color:var(--ac2)">Eingang 2</b><span>Fahrten</span><b style="font-size:34px">＋</b><span>Bericht</span><span>Mehr</span>
-  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><b style="color:var(--ac)">Fahrten</b><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><span>Bericht</span><span>Mehr</span>
+  </nav>
 </div>
 ```
 
-### 2-a Buchungsbeleg: Ein ausgefüllter Beleg mit vorangestellter Strecke, direkt sichtbarer Dreifachauswahl und abgesetztem Pflichtangabenblock ersetzt den schrittweisen Zweckdialog.
+### 5-a Druckfahne: Statt eines Berichtserstellungsdialogs mit anschließendem Speichern stehen eine unmittelbar aktualisierte Dokumentvorschau, direkte Formataktionen und ein separater Jahresstreifen auf derselben Seite.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 21px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px">
-      <b style="color:var(--ac)">‹ Eingang</b><span style="font:500 14px var(--font-num)">07.12.2026</span>
+  <div style="padding:50px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 40px var(--font-head)">Bericht</b>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">M-WB 72 ▾</span>
     </div>
-    <div style="font:700 34px/1.2 var(--font-head);margin-top:16px">Einordnen</div>
-    <div style="border-top:var(--rule);margin-top:13px;padding:15px 0;display:flex;justify-content:space-between;align-items:center">
-      <div style="font-size:18px;line-height:1.45">Büro · München<br><b><span style="color:var(--ac)">↘</span> Garching</b></div>
-      <div style="text-align:right"><b style="font:700 25px var(--font-num)">18 km</b><div style="font-size:14px;color:var(--sub)">16:10–16:42</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:13px 0 15px;border-bottom:var(--rule) solid var(--ink);padding-bottom:10px">
+      <b style="font:700 26px var(--font-head)">November 2025</b>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Zeitraum ändern</span>
     </div>
-    <div style="font-size:15px;font-weight:600;margin:5px 0 8px">Fahrtart</div>
-    <div style="display:flex;background:var(--card);border:var(--hair);border-radius:var(--radius);font-size:16px;font-weight:600;align-items:stretch">
-      <div style="background:var(--ac);color:var(--onac);padding:14px 10px;flex:5;text-align:center">Geschäftlich</div>
-      <div style="padding:14px 7px;flex:3;text-align:center">Privat</div>
-      <div style="padding:14px 8px;flex:5;text-align:center;border-left:var(--hair)">Arbeitsweg</div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:23px 0 10px">
-      <b style="font-size:20px">Pflichtangaben</b>
-      <span style="font-size:14px;color:var(--ok)">Vollständig</span>
-    </div>
-    <div style="background:var(--card);padding:0 15px;border-top:var(--rule)">
-      <div style="padding:12px 0;border-bottom:var(--hair)">
-        <div style="font-size:14px;color:var(--sub)">Reiseziel</div>
-        <div style="font-size:18px;font-weight:600;margin-top:4px">Zeppelinstraße 6</div>
-        <div style="font-size:17px">85748 Garching b. München</div>
-      </div>
-      <div style="padding:12px 0;border-bottom:var(--hair)">
-        <div style="font-size:14px;color:var(--sub)">Zweck der Fahrt</div>
-        <div style="font-size:18px;font-weight:600;margin-top:4px">Bauabnahme Halle 2</div>
-      </div>
-      <div style="padding:12px 0">
-        <div style="font-size:14px;color:var(--sub)">Geschäftspartner</div>
-        <div style="font-size:18px;font-weight:600;margin-top:4px">Isarbau GmbH</div>
-      </div>
-    </div>
-    <div style="display:flex;justify-content:space-between;padding:16px 0 13px;border-bottom:var(--hair);font-size:16px">
-      <span>Fahrzeug</span><b style="font-family:var(--font-num)">M WB 314 ›</b>
-    </div>
-    <div style="padding-top:14px;font-weight:600;color:var(--ac);font-size:16px">＋ Notiz ergänzen</div>
   </div>
-  <div style="position:absolute;bottom:39px;left:21px;right:21px">
-    <div style="margin-bottom:11px;color:var(--sub);font-size:14px">Vorschlag aus dem Ort „Isarbau“</div>
-    <div style="background:var(--ac);color:var(--onac);padding:17px;text-align:center;border-radius:var(--radius);font-weight:600;font-size:19px">Geschäftlich bestätigen</div>
+  <div style="margin:0 20px;background:var(--card);padding:15px 16px;border-top:5px solid var(--ink)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 24px var(--font-head)">Fahrtenbuch</b>
+      <span style="font-size:14px;color:var(--sub)">Seite 1 von 3</span>
+    </div>
+    <div style="font-size:14px;color:var(--sub);margin-top:3px">01.–30.11.2025 · Golf Variant · M-WB 72</div>
+    <div style="display:grid;grid-template-columns:57px 1fr 55px;font-size:14px;margin-top:13px;border-bottom:var(--rule) solid var(--ink);padding-bottom:5px;font-weight:600"><span>Datum</span><span>Strecke</span><span style="text-align:right">km</span></div>
+    <div style="display:grid;grid-template-columns:57px 1fr 55px;font-size:14px;padding:8px 0;border-bottom:var(--rule) solid var(--hair)"><span>03.11.</span><span>München – Freising</span><span style="text-align:right">38</span></div>
+    <div style="display:grid;grid-template-columns:57px 1fr 55px;font-size:14px;padding:8px 0;border-bottom:var(--rule) solid var(--hair)"><span>04.11.</span><span>Freising – München</span><span style="text-align:right">38</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:15px;font-weight:600"><span>12 Fahrten · 412 km</span><span style="color:var(--ac)">Vorschau →</span></div>
+    <div style="margin-top:9px;font-size:14px;color:var(--ok)">Keine Kilometerlücke · Protokoll enthalten</div>
   </div>
+  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:15px 20px">
+    <div style="background:var(--ac);color:var(--onac);font-size:17px;font-weight:600;text-align:center;padding:15px 0;border-radius:var(--radius)">PDF teilen</div>
+    <div style="background:var(--tint);color:var(--ac);font-size:17px;font-weight:600;text-align:center;padding:15px 0;border-radius:var(--radius)">CSV teilen</div>
+  </div>
+  <div style="margin:18px 20px 0;border-top:var(--rule) solid var(--ink);padding-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 26px var(--font-head)">Jahr 2025</b>
+      <b style="font:600 17px var(--font-num)">18.000 km</b>
+    </div>
+    <div style="display:flex;height:17px;margin:10px 0 8px">
+      <div style="width:80%;background:var(--ac)"></div>
+      <div style="width:20%;background:var(--ac2)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:15px">
+      <span><b>80 %</b> geschäftlich</span><span><b>20 %</b> privat</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font:500 15px var(--font-num);color:var(--sub);margin-top:3px"><span>14.400 km</span><span>3.600 km</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--tint);margin-top:15px;padding:12px">
+      <div><b style="font-size:16px">Vergleich mit der 1-%-Regel</b><div style="font-size:14px;color:var(--sub);margin-top:4px">DE · Vereinfachte Modellrechnung</div></div>
+      <b style="font-size:23px;color:var(--ac)">→</b>
+    </div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><span>Fahrten</span><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><b style="color:var(--ac)">Bericht</b><span>Mehr</span>
+  </nav>
 </div>
 ```
 
-### 2-b Prüfseite: Die vorgeschlagene Fahrtart steht als große Aussage im Kopf, alternative Einordnungen bilden eine zweite Zeile und die Angaben erscheinen als nummeriertes Prüfprotokoll mit eigener Abschlusszone.
+### 5-b Jahreskonto: Eine geteilte Ansicht kombiniert einen kompakten Monatsabschluss mit einem unmittelbar sichtbaren Jahresvergleich zweier Rechenwege statt einer mehrstufigen Exportstrecke.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ac);color:var(--onac);padding:54px 22px 22px">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px"><b>‹ Zurück</b><span style="font:500 15px var(--font-num)">18 km</span></div>
-    <div style="font-size:15px;margin-top:20px">Vorgeschlagene Fahrtart</div>
-    <div style="font:700 35px/1.2 var(--font-head);margin-top:3px">Geschäftlich</div>
-    <div style="display:flex;gap:24px;margin-top:16px;font-size:16px">
-      <b style="border-bottom:var(--hair);padding-bottom:5px">Privat wählen</b>
-      <b style="border-bottom:var(--hair);padding-bottom:5px">Arbeitsweg wählen</b>
+  <div style="padding:51px 20px 19px;background:var(--ink);color:var(--onac)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 38px var(--font-head)">Bericht</b>
+      <span style="font-size:16px">M-WB 72 ▾</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
+      <b style="font:700 27px var(--font-head)">November 2025 ▾</b>
+      <span style="font-size:15px;color:var(--ac2)">12 Fahrten</span>
+    </div>
+    <div style="font:700 43px var(--font-num);margin-top:5px">412 km</div>
+    <div style="font-size:15px;margin-top:4px">320 km geschäftlich · 92 km privat</div>
+  </div>
+  <div style="padding:14px 20px 16px;background:var(--card)">
+    <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:600">
+      <span>Vorschau · 3 Seiten</span><span style="color:var(--ac)">Öffnen →</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin:10px 0 13px;padding:8px 0;font-size:14px;border-top:var(--rule) solid var(--hair);border-bottom:var(--rule) solid var(--hair)">
+      <span>03.11. · München – Freising</span><b>38 km</b>
+    </div>
+    <div style="display:flex;gap:9px;font-size:17px;font-weight:600;text-align:center">
+      <div style="flex:1;background:var(--ac);color:var(--onac);padding:13px 0;border-radius:var(--radius)">PDF teilen</div>
+      <div style="flex:1;color:var(--ac);border:var(--rule) solid var(--ac);padding:11px 0;border-radius:var(--radius)">CSV teilen</div>
     </div>
   </div>
-  <div style="padding:19px 22px">
-    <div style="font:500 14px var(--font-num);color:var(--sub)">07.12.2026 · 16:10–16:42</div>
-    <div style="font-size:21px;margin-top:8px">Büro · München</div>
-    <div style="font-size:23px;font-weight:700"><span style="color:var(--ac);margin-right:9px">↘</span>Isarbau · Garching</div>
-    <div style="display:flex;justify-content:space-between;margin-top:19px;align-items:baseline;border-bottom:var(--rule);padding-bottom:10px">
-      <b style="font-size:21px">Angaben prüfen</b><span style="font-size:14px;color:var(--sub)">3 Pflichtfelder</span>
+  <div style="padding:17px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 28px var(--font-head)">Jahresvergleich 2025</b>
+      <span style="font-size:15px;color:var(--ac)">DE ▾</span>
     </div>
-    <div style="display:flex;gap:13px;border-bottom:var(--hair);padding:14px 0">
-      <b style="font:600 17px var(--font-num);color:var(--ac)">01</b>
-      <div style="flex:1"><div style="font-size:14px;color:var(--sub)">Reiseziel</div><b style="font-size:18px">Zeppelinstraße 6</b><div style="font-size:16px">85748 Garching b. München</div></div>
-      <b style="color:var(--ac);font-size:22px">›</b>
-    </div>
-    <div style="display:flex;gap:13px;border-bottom:var(--hair);padding:14px 0">
-      <b style="font:600 17px var(--font-num);color:var(--ac)">02</b>
-      <div style="flex:1"><div style="font-size:14px;color:var(--sub)">Zweck</div><b style="font-size:18px">Bauabnahme Halle 2</b></div>
-      <b style="color:var(--ac);font-size:22px">›</b>
-    </div>
-    <div style="display:flex;gap:13px;border-bottom:var(--hair);padding:14px 0">
-      <b style="font:600 17px var(--font-num);color:var(--ac)">03</b>
-      <div style="flex:1"><div style="font-size:14px;color:var(--sub)">Geschäftspartner</div><b style="font-size:18px">Isarbau GmbH</b></div>
-      <b style="color:var(--ac);font-size:22px">›</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:15px;font-size:16px"><span style="font-family:var(--font-num)">M WB 314</span><b style="color:var(--ac)">Fahrzeug · Notiz ›</b></div>
+    <div style="font-size:15px;margin-top:5px">14.400 km geschäftlich · 3.600 km privat</div>
+    <div style="margin-top:13px;padding-top:10px;border-top:var(--rule) solid var(--ink);font-size:14px;color:var(--sub)">GESCHÄTZTER PRIVATNUTZUNGSWERT</div>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:16px"><b>Fahrtenbuch</b><b>1.440 €</b></div>
+    <div style="height:14px;background:var(--ac);width:33.333%;margin:6px 0 11px"></div>
+    <div style="display:flex;justify-content:space-between;font-size:16px"><b>1-%-Regel</b><b>4.320 €</b></div>
+    <div style="height:14px;background:var(--ink);margin:6px 0 10px"></div>
+    <div style="font-size:14px;color:var(--sub);line-height:1.4">7.200 € Jahreskosten · 36.000 € Listenpreis.<br>Ohne Arbeitsweg oder Sonderfälle. Keine Steuerersparnisberechnung.</div>
+    <div style="margin-top:10px;font-size:16px;font-weight:600;color:var(--ac)">Annahmen und Rechenweg ändern →</div>
   </div>
-  <div style="position:absolute;bottom:39px;left:22px;right:22px">
-    <div style="background:var(--tint);padding:12px 14px;font-size:15px;margin-bottom:10px">Alle Pflichtfelder sind ausgefüllt.</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:17px;background:var(--ink);color:var(--card);font-weight:600;font-size:18px;border-radius:var(--radius)"><span>Fahrt bestätigen</span><span style="color:var(--ac2)">→</span></div>
-  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><span>Fahrten</span><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><b style="color:var(--ac)">Bericht</b><span>Mehr</span>
+  </nav>
 </div>
 ```
 
-### 3-a Werkzeugfach: Eine eigene Arbeitsfläche mit großem Kilometerstand, gewichteter Hauptaktion und getrenntem Bereich für laufende Fahrten ersetzt den Einstieg über eine einzelne Plus-Aktion.
+### 6-a Registerbuch: Drei typografisch getrennte Arbeitsbereiche mit sichtbaren Einstellungswerten, einem lokalen Datenhinweis und einer eigenen Tarifzeile ersetzen die kontozentrierte Einstellungsstruktur.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:50px 20px 14px;display:flex;justify-content:space-between;align-items:baseline">
+    <b style="font:700 40px var(--font-head)">Mehr</b>
+    <span style="font-size:15px;color:var(--sub)">Ohne Konto</span>
+  </div>
+  <div style="padding:12px 20px;background:var(--ink);color:var(--onac)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font:700 23px var(--font-head)">Auf diesem iPhone</b>
+      <span style="color:var(--ac2);font-size:15px">Lokal gespeichert</span>
+    </div>
+    <div style="font-size:14px;margin-top:4px">Sicherung selbst erstellen und aufbewahren.</div>
+  </div>
+  <div style="margin:14px 20px 0;font-size:17px">
+    <div style="font:700 23px var(--font-head);border-bottom:var(--rule) solid var(--ink);padding-bottom:5px">Fahrten vorbereiten</div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:var(--rule) solid var(--hair)"><span>Fahrzeuge</span><span style="color:var(--sub)">M-WB 72 ›</span></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:var(--rule) solid var(--hair)"><span>Gespeicherte Orte</span><span style="color:var(--sub)">6 Orte ›</span></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0"><span>Arbeitszeiten</span><span style="color:var(--sub)">Mo–Fr ›</span></div>
+    <div style="font:700 23px var(--font-head);border-bottom:var(--rule) solid var(--ink);padding:8px 0 5px">Erfassung und Fristen</div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:var(--rule) solid var(--hair)"><span>Auto-Erfassung</span><b style="color:var(--ac)">Aus ›</b></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0"><span>Erinnerungen</span><span style="color:var(--sub)">18:00 Uhr ›</span></div>
+    <div style="font:700 23px var(--font-head);border-bottom:var(--rule) solid var(--ink);padding:8px 0 5px">App und Daten</div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:var(--rule) solid var(--hair)"><span>Sprache</span><span style="color:var(--sub)">Deutsch ›</span></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:var(--rule) solid var(--hair)"><span>Sicherung</span><b style="color:var(--ac)">Erstellen ›</b></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0"><span>Datenschutz</span><span style="color:var(--ac)">Öffnen ›</span></div>
+  </div>
+  <div style="position:absolute;bottom:99px;left:20px;right:20px;background:var(--tint);padding:13px 12px">
+    <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:600">
+      <span>Gratis-Tarif</span><span style="color:var(--ac)">Abo ansehen →</span>
+    </div>
+    <div style="font-size:14px;margin-top:4px">Berichte für bis zu 15 Fahrten pro Monat</div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><span>Fahrten</span><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><span>Bericht</span><b style="color:var(--ac)">Mehr</b>
+  </nav>
+</div>
+```
+
+### 6-b Betriebsblatt: Ein kompakter Fahrzeugkopf, eine zusammengefasste Erfassungskonfiguration und ein nummeriertes Datenregister gliedern die Einstellungen nach Arbeitsabläufen statt nach einzelnen Kontomenüs.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:51px 20px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 39px var(--font-head)">Mehr</b>
+      <span style="font-size:15px;color:var(--sub)">Deutsch ▾</span>
+    </div>
+  </div>
+  <div style="background:var(--ink);color:var(--onac);padding:18px 20px">
+    <div style="display:flex;justify-content:space-between;font-size:15px">
+      <span>AKTIVES FAHRZEUG</span><span style="color:var(--ac2)">Fahrzeuge →</span>
+    </div>
+    <div style="font:700 40px var(--font-head);margin-top:5px">M-WB 72</div>
+    <div style="display:flex;justify-content:space-between;font-size:16px;margin-top:7px">
+      <span>Golf Variant</span><span>42.238 km</span>
+    </div>
+  </div>
+  <div style="padding:18px 20px;background:var(--card)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 25px var(--font-head)">Erfassung</b>
+      <b style="font-size:16px;color:var(--ac)">Auto-Erfassung: aus</b>
+    </div>
+    <div style="font-size:15px;color:var(--sub);margin:6px 0 12px">Fahrten derzeit von Hand starten oder nachtragen.</div>
+    <div style="display:flex;justify-content:space-between;border-top:var(--rule) solid var(--hair);padding:12px 0;font-size:17px"><span>Arbeitszeiten</span><span>Mo–Fr, 8–17 Uhr ›</span></div>
+    <div style="display:flex;justify-content:space-between;border-top:var(--rule) solid var(--hair);padding:12px 0;font-size:17px"><span>Orte</span><span>6 gespeichert ›</span></div>
+    <div style="display:flex;justify-content:space-between;border-top:var(--rule) solid var(--hair);padding:12px 0 0;font-size:17px"><span>Erinnerungen</span><span>Täglich 18:00 ›</span></div>
+  </div>
+  <div style="padding:18px 20px 0">
+    <div style="font:700 25px var(--font-head);padding-bottom:6px;border-bottom:var(--rule) solid var(--ink)">Daten und Tarif</div>
+    <div style="display:grid;grid-template-columns:39px 1fr 22px;align-items:center;padding:11px 0;border-bottom:var(--rule) solid var(--hair)">
+      <b style="font:600 17px var(--font-num);color:var(--sub)">01</b>
+      <div><b style="font-size:17px">Sicherung</b><div style="font-size:14px;color:var(--sub)">Noch keine Datei erstellt</div></div>
+      <span style="color:var(--ac)">→</span>
+    </div>
+    <div style="display:grid;grid-template-columns:39px 1fr 22px;align-items:center;padding:11px 0;border-bottom:var(--rule) solid var(--hair)">
+      <b style="font:600 17px var(--font-num);color:var(--sub)">02</b>
+      <div><b style="font-size:17px">Datenschutz</b><div style="font-size:14px;color:var(--sub)">Lokale Daten, kein Nutzerkonto</div></div>
+      <span style="color:var(--ac)">→</span>
+    </div>
+    <div style="display:grid;grid-template-columns:39px 1fr 22px;align-items:center;padding:11px 0">
+      <b style="font:600 17px var(--font-num);color:var(--sub)">03</b>
+      <div><b style="font-size:17px">Abo und Gratis-Tarif</b><div style="font-size:14px;color:var(--sub)">15 Fahrten je Monatsbericht gratis</div></div>
+      <span style="color:var(--ac)">→</span>
+    </div>
+  </div>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1.3fr 1fr 56px 1fr .85fr;align-items:center;text-align:center;padding:8px 7px 25px;background:var(--card);border-top:var(--rule) solid var(--ink);font:600 15px var(--font)">
+    <span>Eingang 2</span><span>Fahrten</span><b style="font:600 34px/48px var(--font-head);background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋</b><span>Bericht</span><b style="color:var(--ac)">Mehr</b>
+  </nav>
+</div>
+```
+
+### 7-a Erste Buchzeile: Anstelle einer Konto- und Berechtigungsabfolge beginnt die Einrichtung mit einem einzigen Fahrzeugformular, einer sichtbaren Anfangsbuchung und dem direkten Übergang ins Fahrtenbuch.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
   <div style="padding:54px 22px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font:700 34px var(--font-head)">Hinzufügen</b><b style="font-size:26px;color:var(--ac)">×</b>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;border-top:var(--rule);padding:14px 0;margin-top:13px">
-      <span style="font-size:17px">Škoda Octavia</span><b style="font:600 17px var(--font-num)">M WB 314 ›</b>
-    </div>
-    <div style="background:var(--ac);color:var(--onac);padding:20px 17px 22px;border-radius:var(--radius);margin-top:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font:600 24px var(--font-head)">Fahrt von Hand</b><b style="font-size:29px">→</b>
-      </div>
-      <div style="margin-top:9px;font-size:16px;line-height:1.4">Start und Ziel wählen, Strecke prüfen und eintragen.</div>
-    </div>
-    <div style="font-size:14px;color:var(--sub);margin:14px 0 6px">Zuletzt verwendete Strecke</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px">
-      <b>Büro ↘ Isarbau</b><b style="color:var(--ac)">Übernehmen</b>
-    </div>
-    <div style="margin-top:25px;border-top:var(--rule);padding-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:22px">Kilometerstand</b><span style="font-size:14px;color:var(--sub)">zuletzt 06.12.</span>
-      </div>
-      <div style="font:600 36px var(--font-num);margin-top:9px;letter-spacing:1px">40.486 <span style="font-size:18px;letter-spacing:0">km</span></div>
-      <div style="display:flex;margin-top:14px;gap:9px;font-weight:600;font-size:17px">
-        <div style="background:var(--card);border:var(--hair);padding:14px 8px;text-align:center;flex:1;border-radius:var(--radius);color:var(--ac)">Zahl eintippen</div>
-        <div style="background:var(--card);border:var(--hair);padding:14px 8px;text-align:center;flex:1;border-radius:var(--radius);color:var(--ac)">Tacho-Foto</div>
-      </div>
-    </div>
-    <div style="margin-top:26px;border-top:var(--rule);padding-top:15px">
-      <div style="font-size:15px;color:var(--sub);margin-bottom:9px">Keine manuelle Aufzeichnung aktiv</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--card);padding:17px;border-radius:var(--radius)">
-        <b style="font-size:19px">Fahrt starten</b><b style="color:var(--ac2);font-size:20px">→</b>
-      </div>
-      <div style="font-size:14px;margin-top:10px;color:var(--sub)">Nach der Ankunft hier wieder beenden.</div>
-    </div>
-  </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><span>Fahrten</span><b style="font-size:34px;color:var(--ac2)">＋</b><span>Bericht</span><span>Mehr</span>
-  </div>
-</div>
-```
-
-### 3-b Fahrtpult: Eine laufende Aufzeichnung dominiert als Live-Instrument den oberen Teil, während ein breiter Stoppknopf und ein zweigeteiltes Werkzeugverzeichnis die übrigen Aktionen ordnen.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ink);color:var(--card);padding:54px 22px 25px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:19px">Aufzeichnung</b><span style="font:500 16px var(--font-num)">M WB 314</span>
-    </div>
-    <div style="margin-top:24px;display:flex;justify-content:space-between;align-items:center">
-      <b style="background:var(--ac2);color:var(--ink);font:600 14px var(--font-num);padding:6px 10px">FAHRT LÄUFT</b>
-      <span style="font-size:15px">seit 09:12 Uhr</span>
-    </div>
-    <div style="font:600 48px/1.2 var(--font-num);margin-top:13px">00:28:41</div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:13px">
-      <span style="font-size:16px">Ab Büro · München</span><b style="font:600 21px var(--font-num)">14,6 km</b>
-    </div>
-    <div style="background:var(--ac2);color:var(--ink);font-size:20px;font-weight:700;text-align:center;padding:17px;margin-top:24px;border-radius:var(--radius)">Fahrt beenden</div>
-    <div style="font-size:14px;margin-top:12px">Anschließend im Eingang einordnen.</div>
-  </div>
-  <div style="padding:22px">
-    <div style="font:700 26px var(--font-head);margin-bottom:14px">Weitere Einträge</div>
-    <div style="border-top:var(--rule);padding:17px 0 16px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:21px">Kilometerstand</b><span style="font:500 16px var(--font-num)">40.486 km</span>
-      </div>
-      <div style="font-size:14px;color:var(--sub);margin-top:5px">Letzter bestätigter Stand · 06.12.</div>
-      <div style="display:flex;gap:24px;align-items:center;color:var(--ac);font-weight:600;font-size:17px;margin-top:15px">
-        <span>Zahl eingeben ›</span><span>Tacho-Foto ›</span>
-      </div>
-    </div>
-    <div style="border-top:var(--hair);padding:15px 0">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:21px">Fahrt von Hand</b><b style="font-size:22px;color:var(--ac)">→</b>
-      </div>
-      <div style="font-size:16px;color:var(--sub);margin-top:6px;line-height:1.35">Eine frühere oder fehlende Fahrt nachtragen.</div>
-    </div>
-    <div style="border-top:var(--hair);padding-top:13px;color:var(--sub);font-size:14px">Ein neuer manueller Start ist nach dem Beenden möglich.</div>
-  </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><span>Fahrten</span><b style="font-size:34px;color:var(--ac2)">＋</b><span>Bericht</span><span>Mehr</span>
-  </div>
-</div>
-```
-
-### 4-a Kilometernaht: Eine fortlaufende Tachospalte ersetzt die gewöhnliche Fahrtenliste, Lücken unterbrechen die Kilometerkette räumlich und Korrekturen stehen unmittelbar bei der betroffenen Buchung.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 19px 0">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font:700 33px var(--font-head)">Fahrten</b>
-      <b style="font:600 16px var(--font-num);color:var(--ac)">M WB 314 ›</b>
+      <b style="font:700 23px var(--font-head)">WEGBUCH</b>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Deutsch ▾</span>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 0;border-top:var(--rule);border-bottom:var(--hair)">
-      <b style="font-size:25px;color:var(--ac)">‹</b>
-      <b style="font-size:22px">November 2026</b>
-      <b style="font-size:25px;color:var(--ac)">›</b>
+    <div style="font:700 44px/1.05 var(--font-head);margin-top:29px">Das erste Fahrzeug</div>
+    <div style="font-size:17px;line-height:1.45;color:var(--sub);margin-top:12px">Zwei Angaben für den Anfang. Kein Konto und keine Standortfreigabe nötig.</div>
+    <div style="margin-top:25px">
+      <label style="display:block;font-size:16px;font-weight:600;margin-bottom:8px">Kennzeichen</label>
+      <div style="display:flex;background:var(--card);border:var(--rule) solid var(--line);border-radius:var(--radius);align-items:center">
+        <span style="font-size:18px;padding:15px 13px;border-right:var(--rule) solid var(--hair);color:var(--ac);font-weight:600">DE ▾</span>
+        <input readonly value="M-WB 72" style="min-width:0;width:210px;border:0;background:var(--card);color:var(--ink);font:700 28px var(--font-num);padding:10px 15px">
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:13px 0 17px">
-      <span style="font-size:15px">18 Fahrten · 1 Korrektur</span><b style="background:var(--ac2);padding:5px 9px;font-size:15px">1 Lücke ›</b>
+    <div style="margin-top:23px">
+      <label style="display:block;font-size:16px;font-weight:600;margin-bottom:8px">Aktueller Kilometerstand</label>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:var(--rule) solid var(--ac);border-radius:var(--radius);padding:4px 14px">
+        <input readonly value="42.180" style="min-width:0;width:225px;border:0;background:var(--card);color:var(--ink);font:700 35px var(--font-num);padding:7px 0;font-variant-numeric:tabular-nums">
+        <span style="font-size:19px;color:var(--sub)">km</span>
+      </div>
+      <div style="font-size:15px;color:var(--sub);margin-top:7px">Gesamtkilometer vom Tacho, nicht den Tageszähler.</div>
     </div>
-    <div style="display:flex;justify-content:space-between;font:500 13px var(--font-num);color:var(--sub);margin-bottom:8px">
-      <span>TACHO / KM</span><span>MO · 16. NOVEMBER</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:17px 0;margin-top:9px;border-bottom:var(--rule) solid var(--hair)">
+      <span style="font-size:16px">Stand abgelesen am</span><b style="color:var(--ac);font-size:16px">07.12.2026 ▾</b>
     </div>
-    <div style="display:flex;gap:13px;align-items:center">
-      <b style="font:600 19px var(--font-num)">40.210</b><div style="flex:1;border-top:var(--hair)"></div>
-    </div>
-    <div style="margin-left:38px;border-left:var(--rule);padding:7px 0 8px 49px">
-      <div style="display:flex;justify-content:space-between"><b style="font-size:18px">Büro ↘ Isarbau</b><b style="font:600 16px var(--font-num)">18 km</b></div>
-      <div style="font-size:15px;margin-top:4px">08:10 · Geschäftlich</div>
-      <div style="font-size:15px;color:var(--sub);margin-top:3px">Bauabnahme Halle 2</div>
-      <div style="font-size:14px;color:var(--ac);font-weight:600;margin-top:7px">Zweck geändert · +3 Tage ›</div>
-    </div>
-    <div style="display:flex;gap:13px;align-items:center">
-      <b style="font:600 19px var(--font-num)">40.228</b><div style="flex:1;border-top:var(--hair)"></div>
-    </div>
-    <div style="margin-left:38px;border-left:var(--rule);padding:8px 0 10px 49px">
-      <div style="display:flex;justify-content:space-between"><b style="font-size:18px">Isarbau ↘ Büro</b><b style="font:600 16px var(--font-num)">19 km</b></div>
-      <div style="font-size:15px;margin-top:5px">11:40 · Geschäftlich</div>
-      <div style="font-size:15px;color:var(--sub);margin-top:3px">Rückfahrt vom Kunden</div>
-    </div>
-    <div style="display:flex;gap:13px;align-items:center">
-      <b style="font:600 19px var(--font-num)">40.247</b><div style="flex:1;border-top:var(--hair)"></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:13px;background:var(--ac2);margin:8px 0;padding:12px 10px;border-left:var(--rule)">
-      <b style="font:700 20px var(--font-num)">+6 km</b>
-      <div style="flex:1"><b style="font-size:17px">Strecke fehlt</b><div style="font-size:14px">Lücke prüfen ›</div></div>
-    </div>
-    <div style="display:flex;gap:13px;align-items:center">
-      <b style="font:600 19px var(--font-num)">40.253</b><div style="flex:1;border-top:var(--hair)"></div>
-    </div>
-    <div style="margin-left:38px;border-left:var(--rule);padding:8px 0 10px 49px">
-      <div style="display:flex;justify-content:space-between"><b style="font-size:18px">Büro ↘ Pasing</b><b style="font:600 16px var(--font-num)">9 km</b></div>
-      <div style="font-size:15px;margin-top:4px">18:05 · Arbeitsweg</div>
-    </div>
-    <div style="display:flex;gap:13px;align-items:center">
-      <b style="font:600 19px var(--font-num)">40.262</b><div style="flex:1;border-top:var(--hair)"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;margin-top:16px;color:var(--ac);font-size:16px;font-weight:600"><span>Zum Monatsanfang</span><span>Protokoll ›</span></div>
   </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><b style="color:var(--ac2)">Fahrten</b><b style="font-size:34px">＋</b><span>Bericht</span><span>Mehr</span>
+  <div style="margin:20px 22px 0;background:var(--ink);color:var(--onac);padding:14px 16px">
+    <div style="font-size:14px">ERSTE ZEILE IM FAHRTENBUCH</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">
+      <b style="font-size:18px">M-WB 72</b>
+      <b style="font:700 25px var(--font-num);color:var(--ac2)">42.180 km</b>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:39px;left:22px;right:22px">
+    <div style="font-size:15px;color:var(--sub);margin-bottom:12px">Deine Einträge werden auf diesem iPhone gespeichert.</div>
+    <div style="padding:17px;background:var(--ac);color:var(--onac);text-align:center;font-size:18px;font-weight:600;border-radius:var(--radius)">Fahrtenbuch anlegen</div>
+    <div style="font-size:14px;text-align:center;margin-top:13px;color:var(--ac)">Datenschutz und Bedingungen</div>
   </div>
 </div>
 ```
 
-### 4-b Doppelblatt: Eine kompakte Buchungstabelle belegt die obere Hälfte, eine separate Kontrollzeile bündelt Abweichungen und ein aufgeklappter Vorher-Nachher-Vergleich ersetzt den ausschließlich externen Änderungsanhang.
+### 7-b Nullpunkt: Der Tachostand bildet als großer Ausgangswert den Einstieg, während Kennzeichen und Ablesedatum darunter angeordnet und Berechtigungen ausdrücklich auf später verschoben werden.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 20px 0">
+  <div style="padding:53px 21px 23px;background:var(--ink);color:var(--onac)">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font:700 32px var(--font-head)">Fahrten</b><b style="font:600 16px var(--font-num);color:var(--ac)">M WB 314 ›</b>
+      <b style="font:700 23px var(--font-head)">WEGBUCH</b>
+      <span style="font-size:16px">Deutsch ▾</span>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0">
-      <b style="font-size:22px">November 2026 ›</b><span style="font-size:15px;color:var(--sub)">18 Fahrten</span>
+    <div style="margin-top:32px;font:700 40px/1.05 var(--font-head)">Wo beginnt dein Buch?</div>
+    <div style="font-size:16px;margin-top:15px;line-height:1.4">Lies den gesamten Kilometerstand deines Fahrzeugs ab.</div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:24px;padding-bottom:9px;border-bottom:var(--rule) solid var(--ac2)">
+      <input readonly value="42.180" style="background:var(--ink);color:var(--ac2);font:700 58px/1 var(--font-num);font-variant-numeric:tabular-nums;min-width:0;width:270px;border:0;padding:0">
+      <span style="font-size:23px">km</span>
     </div>
-    <div style="display:flex;justify-content:space-between;padding:12px 11px;background:var(--ac2);border-left:var(--rule);font-size:16px">
-      <b>6 km ungeklärt</b><b>Prüfen →</b>
-    </div>
-    <div style="font:600 14px var(--font-num);margin-top:20px">MO · 16.11.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;text-align:right;gap:4px;padding:9px 0;border-bottom:var(--rule);font-size:14px;color:var(--sub)">
-      <span style="text-align:left">Fahrt</span><span>Tacho von</span><span>bis / km</span>
-    </div>
-    <div style="background:var(--tint);padding:11px 7px;border-bottom:var(--hair)">
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:right;font:600 16px var(--font-num)">
-        <span style="text-align:left">08:10</span><span>40.210</span><span>40.228</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:16px"><b>Büro ↘ Isarbau</b><b style="color:var(--ac)">+3 Tage</b></div>
-    </div>
-    <div style="padding:11px 7px;border-bottom:var(--hair)">
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;text-align:right;font:500 16px var(--font-num)">
-        <span style="text-align:left">11:40</span><span>40.228</span><span>40.247</span>
-      </div>
-      <div style="margin-top:5px;font-size:16px">Isarbau ↘ Büro · 19 km</div>
-    </div>
-    <div style="padding:9px 7px;font:600 14px var(--font-num);color:var(--warn);border-bottom:var(--hair)">40.247 → 40.253 · 6 km fehlen</div>
-    <div style="padding:11px 7px">
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;text-align:right;font:500 16px var(--font-num)">
-        <span style="text-align:left">18:05</span><span>40.253</span><span>40.262</span>
-      </div>
-      <div style="margin-top:5px;font-size:16px">Büro ↘ Pasing · 9 km</div>
+    <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:16px">
+      <span>Von Hand eingegeben</span><b style="color:var(--ac2)">Tacho-Foto →</b>
     </div>
   </div>
-  <div style="position:absolute;bottom:84px;left:0;right:0;background:var(--card);border-top:var(--rule);padding:15px 20px 20px">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Änderungsverlauf</b><b style="color:var(--ac);font-size:19px">×</b></div>
-    <div style="font:500 14px var(--font-num);color:var(--sub);margin-top:7px">19.11. · 10:14 · +3 Tage</div>
-    <div style="display:grid;grid-template-columns:69px 1fr;gap:8px;margin-top:13px;font-size:16px;line-height:1.35">
-      <span style="color:var(--sub)">Vorher</span><span>Kundentermin</span>
-      <span style="color:var(--sub)">Danach</span><b>Bauabnahme Halle 2</b>
+  <div style="padding:24px 21px 0">
+    <div style="font:700 27px var(--font-head)">Welches Fahrzeug?</div>
+    <div style="display:flex;align-items:center;margin-top:14px;padding:12px 0;border-bottom:var(--rule) solid var(--ink)">
+      <div style="width:90px;font-size:18px;color:var(--ac);font-weight:600">DE ▾</div>
+      <input readonly value="M-WB 72" style="background:var(--bg);color:var(--ink);font:700 29px var(--font-num);border:0;width:230px;padding:0">
     </div>
-    <div style="border-top:var(--hair);padding-top:11px;margin-top:13px;font-size:16px;color:var(--ac);font-weight:600">Vollständigen Eintrag öffnen →</div>
-  </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><b style="color:var(--ac2)">Fahrten</b><b style="font-size:34px">＋</b><span>Bericht</span><span>Mehr</span>
-  </div>
-</div>
-```
-
-### 5-a Drucktisch: Eine unmittelbar sichtbare Dokumentvorschau ersetzt den Erstellungsassistenten, Zeitraum und Fahrzeug stehen darüber und zwei direkte Exportflächen führen vor der Jahresauswertung zum Teilen.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font:700 33px var(--font-head)">Bericht</b><b style="font-size:16px;color:var(--ac)">Optionen ›</b>
+    <div style="display:flex;justify-content:space-between;font-size:16px;margin-top:8px;color:var(--sub)">
+      <span>Land</span><span>Kennzeichen</span>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;border-top:var(--rule);padding:14px 0;margin-top:12px">
-      <b style="font-size:20px">Oktober 2026 ›</b><b style="font:600 16px var(--font-num);color:var(--ac)">M WB 314 ›</b>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:24px;padding:15px 0;border-top:var(--rule) solid var(--hair);border-bottom:var(--rule) solid var(--hair)">
+      <span style="font-size:17px">Ablesedatum</span><b style="color:var(--ac);font-size:17px">7. Dezember 2026 ▾</b>
     </div>
-    <div style="background:var(--card);border:var(--hair);padding:15px 16px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:19px">Fahrtenbuch</b><span style="font:500 13px var(--font-num)">01 / 03</span>
-      </div>
-      <div style="font-size:14px;margin-top:4px">01.–31.10.2026 · Škoda Octavia</div>
-      <div style="border-top:var(--rule);padding:10px 0;margin-top:10px;display:flex;justify-content:space-between;font:500 15px var(--font-num)">
-        <span>39.840 → 40.200</span><b>360 km</b>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr auto;gap:5px;font-size:15px">
-        <span>Geschäftlich</span><b style="font-family:var(--font-num)">246 km</b>
-        <span>Privat</span><b style="font-family:var(--font-num)">84 km</b>
-        <span>Arbeitsweg</span><b style="font-family:var(--font-num)">30 km</b>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-top:var(--hair);margin-top:10px;padding-top:10px;font-size:14px">
-        <span>12 Fahrten · 1 Korrektur</span><b style="color:var(--ac)">Vorschau ›</b>
-      </div>
-    </div>
-    <div style="display:flex;gap:9px;margin-top:13px;font-size:17px;font-weight:600">
-      <div style="background:var(--ac);color:var(--onac);border-radius:var(--radius);flex:6;text-align:center;padding:16px 4px">PDF teilen</div>
-      <div style="background:var(--card);color:var(--ac);border:var(--hair);border-radius:var(--radius);flex:4;text-align:center;padding:16px 4px">CSV teilen</div>
-    </div>
-    <div style="font-size:14px;color:var(--sub);margin-top:9px">Inklusive Änderungsprotokoll.</div>
-    <div style="border-top:var(--rule);margin-top:20px;padding-top:13px;display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:21px">Jahr 2026 ›</b><b style="font:600 18px var(--font-num)">9.600 km</b>
-    </div>
-    <div style="display:flex;height:19px;margin-top:12px">
-      <div style="width:62.5%;background:var(--ac)"></div><div style="width:25%;background:var(--ink)"></div><div style="width:12.5%;background:var(--ac2)"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:5px;margin-top:11px;font-size:15px">
-      <b style="color:var(--ac)">Geschäftlich</b><span style="font-family:var(--font-num)">6.000 km</span>
-      <b>Privat</b><span style="font-family:var(--font-num)">2.400 km</span>
-      <span>Arbeitsweg</span><span style="font-family:var(--font-num)">1.200 km</span>
-    </div>
-    <div style="border-top:var(--hair);margin-top:14px;padding-top:13px">
-      <div style="display:flex;justify-content:space-between;font-size:18px;color:var(--ac);font-weight:600"><span>Mit der 1-%-Regel vergleichen</span><span>›</span></div>
-      <div style="font-size:14px;color:var(--sub);margin-top:5px">Deutschland · Kosten und Listenpreis ergänzen</div>
+    <div style="margin-top:19px;border-left:5px solid var(--ac);padding:4px 0 4px 13px">
+      <b style="font-size:17px">Ohne Konto starten</b>
+      <div style="font-size:15px;color:var(--sub);line-height:1.4;margin-top:4px">Standort und Bewegung werden erst benötigt, wenn du die automatische Erfassung einschaltest.</div>
     </div>
   </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><span>Fahrten</span><b style="font-size:34px">＋</b><b style="color:var(--ac2)">Bericht</b><span>Mehr</span>
-  </div>
-</div>
-```
-
-### 5-b Jahresabrechnung: Eine horizontale Zeitraumsauswahl, ein kompakter Exportstreifen und ein unmittelbar lesbarer Vergleich zweier Jahreswerte ersetzen den mehrstufigen Dokumentdialog.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 21px 0">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font:700 32px var(--font-head)">Bericht</b><b style="font:600 16px var(--font-num);color:var(--ac)">M WB 314 ›</b>
+  <div style="position:absolute;bottom:40px;left:21px;right:21px">
+    <div style="font-size:15px;margin-bottom:12px;color:var(--sub)">Bitte prüfe den Anfangsstand vor dem Speichern.</div>
+    <div style="padding:17px;background:var(--ac);color:var(--onac);display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:600;border-radius:var(--radius)">
+      <span>Fahrzeug speichern</span><span>→</span>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:17px;border-bottom:var(--rule);font-size:16px">
-      <span style="padding:12px 7px">Monat</span><b style="background:var(--ink);color:var(--card);padding:12px 19px">Jahr 2025</b><span style="padding:12px 5px">Zeitraum ›</span>
-    </div>
-    <div style="background:var(--card);padding:15px;margin-top:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">01.01.–31.12.2025</b><b style="color:var(--ac);font-size:16px">Vorschau ›</b></div>
-      <div style="font-size:15px;color:var(--sub);margin-top:7px">312 Fahrten · 4 Änderungen · 28 Seiten</div>
-      <div style="display:flex;align-items:center;margin-top:13px;gap:16px">
-        <b style="background:var(--ac);color:var(--onac);padding:13px 19px;border-radius:var(--radius);font-size:17px">PDF teilen</b>
-        <b style="color:var(--ac);font-size:17px">CSV teilen →</b>
-      </div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:21px">
-      <b style="font-size:21px">Fahrleistung</b><b style="font:600 20px var(--font-num)">10.000 km</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:12px"><b>Geschäftlich</b><span style="font-family:var(--font-num)">7.500 km · 75 %</span></div>
-    <div style="height:12px;background:var(--line);margin-top:5px"><div style="height:100%;width:75%;background:var(--ac)"></div></div>
-    <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:11px"><b>Privat</b><span style="font-family:var(--font-num)">2.500 km · 25 %</span></div>
-    <div style="height:12px;background:var(--line);margin-top:5px"><div style="height:100%;width:25%;background:var(--ink)"></div></div>
-    <div style="font-size:14px;color:var(--sub);margin-top:9px">Arbeitsweg: 0 km</div>
-    <div style="border-top:var(--rule);margin-top:18px;padding-top:12px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:21px">Privatnutzung</b><b style="font-size:15px;color:var(--ac)">Annahmen ›</b></div>
-      <div style="font-size:14px;color:var(--sub);margin-top:4px">DE · Dienstwagen · Jahresmodell</div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-bottom:8px;border-bottom:var(--hair)">
-        <span style="font-size:17px">Fahrtenbuch</span><b style="font:600 22px var(--font-num);color:var(--ac)">2.400 €</b>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:9px">
-        <span style="font-size:17px">1-%-Regel</span><b style="font:600 22px var(--font-num)">3.600 €</b>
-      </div>
-      <div style="font-size:14px;background:var(--tint);padding:10px 11px;line-height:1.35;margin-top:11px">Geldwerter Vorteil, nicht Steuerersparnis. Vereinfachte Beispielrechnung.</div>
-    </div>
-  </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><span>Fahrten</span><b style="font-size:34px">＋</b><b style="color:var(--ac2)">Bericht</b><span>Mehr</span>
-  </div>
-</div>
-```
-
-**Zur Rechnung in 5-b:** Fiktiver deutscher Arbeitnehmer-Dienstwagen, konventioneller Antrieb, volles Nutzungsjahr, keine Fahrten zur ersten Tätigkeitsstätte, vereinfachend 9.600 € berücksichtigungsfähige Jahreskosten und 30.000 € Bruttolistenpreis. Rechenweg: 25 % × 9.600 € = 2.400 € gegenüber 12 × 1 % × 30.000 € = 3.600 €. Die Arithmetik ist sicher; die steuerliche Anwendbarkeit im Einzelfall ist hier nicht geprüft. Kein Übertragen dieses Vergleichs auf Österreich.
-
-### 6-a Sachregister: Ein typografisches Inhaltsverzeichnis mit drei nummerierten Funktionsgruppen, rechtsstehenden Istwerten und einer eigenständigen lokalen Datenzeile ersetzt die kontozentrierte Einstellungsstruktur.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 21px 0">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font:700 35px var(--font-head)">Mehr</b><span style="font-size:15px;color:var(--sub)">Ohne Konto</span>
-    </div>
-    <div style="display:flex;gap:13px;align-items:baseline;padding:11px 0 8px;border-top:var(--rule);margin-top:19px">
-      <b style="font:600 15px var(--font-num);color:var(--ac)">01</b><b style="font-size:21px">Grunddaten</b>
-    </div>
-    <div style="background:var(--card);padding:0 13px;font-size:17px">
-      <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:var(--hair)"><span>Fahrzeuge</span><b style="font:500 16px var(--font-num)">M WB 314 ›</b></div>
-      <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:var(--hair)"><span>Gespeicherte Orte</span><b style="color:var(--ac)">8 ›</b></div>
-      <div style="display:flex;justify-content:space-between;padding:12px 0"><span>Arbeitszeiten</span><span style="color:var(--sub)">Mo–Fr ›</span></div>
-    </div>
-    <div style="display:flex;gap:13px;align-items:baseline;padding:13px 0 8px;border-top:var(--rule);margin-top:15px">
-      <b style="font:600 15px var(--font-num);color:var(--ac)">02</b><b style="font-size:21px">Aufzeichnung</b>
-    </div>
-    <div style="font-size:17px">
-      <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:var(--hair)"><span>Auto-Erfassung</span><b style="color:var(--ok)">An ›</b></div>
-      <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:var(--hair)"><span>Erinnerungen</span><span style="color:var(--sub)">18:00 Uhr ›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:11px 0"><span>Berichtsoptionen</span><b style="color:var(--ac)">›</b></div>
-    </div>
-    <div style="display:flex;gap:13px;align-items:baseline;padding:12px 0 8px;border-top:var(--rule);margin-top:12px">
-      <b style="font:600 15px var(--font-num);color:var(--ac)">03</b><b style="font-size:21px">App und Daten</b>
-    </div>
-    <div style="font-size:17px">
-      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:var(--hair)"><span>Sprache</span><span style="color:var(--sub)">Deutsch ›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:var(--hair)"><span>Sicherung</span><b style="color:var(--ac)">Datei erstellen ›</b></div>
-      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:var(--hair)"><span>Abo verwalten</span><b>Gratis ›</b></div>
-      <div style="display:flex;justify-content:space-between;padding:10px 0"><span>Datenschutz</span><b style="color:var(--ac)">›</b></div>
-    </div>
-    <div style="font-size:14px;color:var(--sub);border-top:var(--hair);padding-top:11px">Dein Fahrtenbuch wird auf diesem iPhone geführt.</div>
-  </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><span>Fahrten</span><b style="font-size:34px">＋</b><span>Bericht</span><b style="color:var(--ac2)">Mehr</b>
-  </div>
-</div>
-```
-
-### 6-b Betriebszustand: Der tatsächliche Erfassungsstatus steht anstelle eines Profils im Vordergrund, häufige Einstellungen bilden eine Arbeitsgruppe und die Sicherung erhält eine eigene deutlich hervorgehobene Handlung.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:54px 21px 0">
-    <div style="display:flex;align-items:baseline;justify-content:space-between">
-      <b style="font:700 34px var(--font-head)">Mehr</b><b style="font:500 15px var(--font-num)">M WB 314</b>
-    </div>
-    <div style="border-top:var(--rule);margin-top:15px;padding-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:21px">Auto-Erfassung</b>
-        <b style="font:600 15px var(--font-num);background:var(--ac2);padding:6px 10px">AN</b>
-      </div>
-      <div style="font-size:15px;line-height:1.35;margin-top:7px">Standort und Bewegung freigegeben.</div>
-      <div style="font-size:16px;font-weight:600;color:var(--ac);margin-top:9px">Erfassung prüfen oder ausschalten ›</div>
-    </div>
-    <div style="margin-top:19px;background:var(--card);padding:0 14px;font-size:17px">
-      <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:var(--hair)"><b>Fahrzeuge</b><span style="color:var(--sub)">1 Fahrzeug ›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:var(--hair)"><b>Orte</b><span style="color:var(--sub)">8 gespeichert ›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:var(--hair)"><b>Arbeitszeiten</b><span style="color:var(--sub)">Mo–Fr ›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:13px 0"><b>Erinnerungen</b><span style="color:var(--sub)">18:00 Uhr ›</span></div>
-    </div>
-    <div style="margin-top:18px;border-top:var(--rule);padding-top:12px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:21px">Lokale Sicherung</b><span style="font-size:14px;color:var(--sub)">02.12.2026</span>
-      </div>
-      <div style="font-size:15px;line-height:1.35;margin-top:5px">Kein Wegbuch-Konto. Sichere deine Daten vor einem Gerätewechsel.</div>
-      <div style="background:var(--tint);color:var(--ac);padding:13px;margin-top:10px;font-size:17px;font-weight:600;display:flex;justify-content:space-between;border-radius:var(--radius)"><span>Sicherungsdatei erstellen</span><span>→</span></div>
-    </div>
-    <div style="margin-top:16px;border-top:var(--hair);font-size:17px">
-      <div style="padding:11px 0;display:flex;justify-content:space-between;border-bottom:var(--hair)"><span>Sprache</span><b>Deutsch ›</b></div>
-      <div style="padding:11px 0;display:flex;justify-content:space-between;border-bottom:var(--hair)"><span>Abo und Gratisumfang</span><b style="color:var(--ac)">Gratis ›</b></div>
-      <div style="padding:11px 0;display:flex;justify-content:space-between"><span>Datenschutz</span><b style="color:var(--ac)">›</b></div>
-    </div>
-  </div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 7px 24px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:space-around;font-size:15px">
-    <span>Eingang 2</span><span>Fahrten</span><b style="font-size:34px">＋</b><span>Bericht</span><b style="color:var(--ac2)">Mehr</b>
-  </div>
-</div>
-```
-
-### 7-a Erstes Blatt: Ein einziger Fahrzeugbeleg ersetzt die kontobasierte Einrichtung, der Anfangskilometerstand erhält die größte Eingabefläche und eine unmittelbar verfügbare Abschlussaktion trennt Einrichtung von Berechtigungen.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:57px 23px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font:600 16px var(--font-num);letter-spacing:1px">WEGBUCH</b><b style="font-size:16px;color:var(--ac)">Deutsch ›</b>
-    </div>
-    <div style="font:700 37px/1.05 var(--font-head);margin-top:28px">Dein erstes<br>Fahrzeug</div>
-    <div style="font-size:18px;line-height:1.4;margin-top:15px">Kennzeichen und Tacho ablesen. Damit beginnt dein Fahrtenbuch.</div>
-    <div style="border-top:var(--rule);margin-top:25px;padding-top:15px">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px">
-        <span>Land des Fahrtenbuchs</span><b style="color:var(--ac)">Deutschland ›</b>
-      </div>
-      <div style="font-size:16px;font-weight:600;margin-top:23px">Kennzeichen</div>
-      <div style="background:var(--card);border:var(--hair);border-radius:var(--radius);padding:15px;margin-top:7px;font:600 26px var(--font-num);letter-spacing:2px">M WB 314</div>
-      <div style="font-size:16px;font-weight:600;margin-top:22px">Aktueller Kilometerstand</div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;background:var(--card);border-bottom:var(--rule);padding:15px;margin-top:7px">
-        <b style="font:600 35px var(--font-num)">40.486</b>
-        <span style="font-size:20px;color:var(--sub)">km</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:15px">
-        <span style="color:var(--sub)">Stand vom 14.12.2026</span><b style="color:var(--ac)">Ändern</b>
-      </div>
-      <div style="font-size:16px;font-weight:600;color:var(--ac);padding-top:20px">＋ Fahrzeugname ergänzen</div>
-    </div>
-    <div style="border-top:var(--hair);margin-top:24px;padding-top:14px;font-size:15px;line-height:1.4;color:var(--sub)">Der Kilometerstand ist dein Anfangswert. Spätere Korrekturen bleiben im Verlauf sichtbar.</div>
-  </div>
-  <div style="position:absolute;bottom:40px;left:23px;right:23px">
-    <div style="font-size:15px;line-height:1.4;margin-bottom:13px"><b>Ohne Konto.</b> Deine Einträge liegen auf diesem iPhone.</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ac);color:var(--onac);padding:18px;border-radius:var(--radius);font-size:19px;font-weight:600"><span>Fahrzeug anlegen</span><span>→</span></div>
-    <div style="font-size:14px;color:var(--sub);margin-top:12px">Auto-Erfassung kannst du danach einschalten.</div>
-  </div>
-</div>
-```
-
-### 7-b Nullpunkt: Ein typografisches Tachoinstrument eröffnet die Einrichtung, die Kennzeichenzeile folgt als zweiter Schritt im selben Bildschirm und ein zusammengefasster Startbeleg bildet den Abschluss.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ink);color:var(--card);padding:55px 22px 25px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font:600 15px var(--font-num);letter-spacing:1px">WEGBUCH</b><span style="font-size:16px">Deutsch ›</span>
-    </div>
-    <div style="font:700 33px/1.15 var(--font-head);margin-top:25px">Wo beginnt<br>dein Fahrtenbuch?</div>
-    <div style="font-size:16px;margin-top:17px">Aktueller Kilometerstand</div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:var(--hair);padding:9px 0">
-      <b style="font:600 44px var(--font-num);color:var(--ac2)">40.486</b><b style="font-size:23px">km</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-top:13px">
-      <span>14.12.2026 · 09:12</span><b style="color:var(--ac2)">Stand ändern ›</b>
-    </div>
-  </div>
-  <div style="padding:23px 22px">
-    <div style="font:700 25px var(--font-head)">Welches Fahrzeug?</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:17px;font-size:16px">
-      <b>Kennzeichen</b><b style="color:var(--ac)">Deutschland ›</b>
-    </div>
-    <div style="padding:14px 15px;border:var(--hair);background:var(--card);font:600 27px var(--font-num);letter-spacing:2px;margin-top:8px;border-radius:var(--radius)">M WB 314</div>
-    <div style="margin-top:14px;padding:12px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;align-items:center;font-size:17px">
-      <span>Fahrzeugname</span><span style="color:var(--sub)">Optional ›</span>
-    </div>
-    <div style="margin-top:22px;display:flex;gap:13px;align-items:flex-start">
-      <b style="background:var(--ac2);border-left:var(--rule);padding:7px 9px;font:600 15px var(--font-num)">START</b>
-      <div style="font-size:16px;line-height:1.4">Erster Eintrag für <b>M WB 314</b> bei <b>40.486 km</b>. Diesen Wert bitte am Tacho prüfen.</div>
-    </div>
-  </div>
-  <div style="position:absolute;bottom:40px;left:22px;right:22px">
-    <div style="border-top:var(--rule);padding-top:14px;margin-bottom:15px;font-size:16px;line-height:1.4">Kein Konto erforderlich. Standortzugriff erst bei Einrichtung der Auto-Erfassung.</div>
-    <div style="background:var(--ac);color:var(--onac);text-align:center;border-radius:var(--radius);padding:18px;font-size:19px;font-weight:600">Fahrtenbuch beginnen</div>
+    <div style="font-size:14px;text-align:center;color:var(--ac);margin-top:14px">Datenschutz und Bedingungen</div>
   </div>
 </div>
 ```
 
 ## 3. Empfehlung je Bildschirm
 
-### Bewertungsmaßstab
+### Bewertungsverfahren
 
-**Wichtige Lücke im Auftrag:** Die Gewichte A–F stehen fest, die inhaltliche Definition der sechs Kriterien fehlt. Ich verwende deshalb folgende ausdrücklich eigene Arbeitsdefinition. Ohne die fehlende Bewertungsmatrix wäre eine Behauptung, exakt nach euren Kriterien bewertet zu haben, unseriös.
+**Die Gewichtungen A–F sind vorgegeben, ihre inhaltlichen Definitionen fehlen jedoch im Auftrag.** Ich kann deshalb keine Bewertung nach einer vermeintlich bekannten internen Bewertungsmatrix abgeben. Für eine entscheidungsfähige Empfehlung verwende ich folgende ausdrücklich eigene Zuordnung:
 
-| Kriterium | Gewicht | Arbeitsdefinition |
+| Kriterium | Gewicht | Bewertungsfrage |
 |---|---:|---|
-| **A** | 25 % | Aufgabenverständnis: Ist die wichtigste Handlung unmittelbar verständlich? |
-| **B** | 20 % | Bedienungsaufwand: Wie direkt gelingt die Kernaufgabe, auch bei täglicher Wiederholung? |
-| **C** | 15 % | Lesbarkeit: Hierarchie, Kontrast, Erfassbarkeit draußen und im stehenden Fahrzeug |
-| **D** | 10 % | Eigenständigkeit: erkennbare Produktidentität und struktureller Abstand zum beschriebenen Marktführer |
-| **E** | 20 % | Fehlervermeidung und Vertrauen: Datenqualität, Nachvollziehbarkeit, keine irreführenden Aussagen |
-| **F** | 10 % | Robustheit: lange Übersetzungen, größere Schrift, unterschiedliche Datenmengen und technische Umsetzbarkeit |
+| **A – Aufgabenerfüllung** | 25 % | Wie unmittelbar erreicht der Nutzer sein eigentliches Ziel? |
+| **B – Verständlichkeit und Lesbarkeit** | 20 % | Ist der Zustand auch bei kurzer Aufmerksamkeit und draußen verständlich? |
+| **C – Fehlersicherheit und Vertrauen** | 15 % | Verhindert die Gestaltung unvollständige, versehentliche oder missverständliche Einträge? |
+| **D – Internationalisierung** | 10 % | Wie gut verträgt der Aufbau längere Begriffe, andere Zahlenformate und größere Schrift? |
+| **E – Eigenständigkeit und Markenwirkung** | 20 % | Ist das ein eigenständiges Wegbuch oder lediglich eine anders eingefärbte Standard-App? |
+| **F – Umsetzbarkeit** | 10 % | Wie zuverlässig und wirtschaftlich lässt sich der Entwurf in der ersten Version umsetzen? |
 
-Bewertung von 1 bis 5. Sämtliche Einzelnoten sind **Designerschätzungen**, keine Nutzertestresultate. Die gewichteten Summen sind daraus berechnet.
+**Alle folgenden Bewertungen sind fachliche Schätzungen**, keine Ergebnisse von Nutzertests. Skala 1–5. Gesamtwert von 100, berechnet als `5A + 4B + 3C + 2D + 4E + 2F`.
 
-### 3.1 Gesamtbewertung aller Varianten
+### Bewertungsmatrix
 
-| Bildschirm | Variante | A | B | C | D | E | F | /100 |
+| Bildschirm | Variante | A | B | C | D | E | F | Gesamt |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Eingang | **1-a** | 5 | 5 | 4 | 5 | 5 | 4 | **95** |
-| | 1-b | 4 | 4 | 5 | 5 | 4 | 4 | 85 |
-| Einordnen | **2-a** | 5 | 5 | 4 | 4 | 5 | 4 | **93** |
-| | 2-b | 4 | 4 | 5 | 5 | 4 | 5 | 87 |
-| Plus-Menü | **3-a** | 5 | 5 | 5 | 4 | 4 | 5 | **94** |
-| | 3-b | 4 | 4 | 5 | 5 | 5 | 4 | 89 |
-| Fahrten | **4-a** | 5 | 4 | 4 | 5 | 5 | 4 | **91** |
-| | 4-b | 4 | 4 | 4 | 4 | 5 | 4 | 84 |
-| Bericht | **5-a** | 5 | 5 | 4 | 4 | 5 | 4 | **93** |
-| | 5-b | 4 | 5 | 4 | 5 | 4 | 3 | 84 |
-| Mehr | 6-a | 4 | 4 | 4 | 4 | 4 | 5 | 82 |
-| | **6-b** | 5 | 5 | 4 | 4 | 5 | 4 | **93** |
-| Ersteinrichtung | **7-a** | 5 | 5 | 5 | 4 | 5 | 4 | **96** |
-| | 7-b | 4 | 5 | 5 | 5 | 4 | 4 | 89 |
+| 1 Eingang | **a Fristfahrplan** | 5 | 5 | 4 | 4 | 5 | 4 | **93** |
+| | b Abreißblatt | 4 | 4 | 5 | 3 | 5 | 4 | 85 |
+| 2 Einordnen | **a Fahrtbeleg** | 5 | 5 | 5 | 4 | 4 | 5 | **94** |
+| | b Satzprotokoll | 4 | 4 | 4 | 2 | 5 | 3 | 78 |
+| 3 Plus | **a Fahrpult** | 5 | 5 | 4 | 5 | 4 | 5 | **93** |
+| | b Laufzettel | 4 | 5 | 5 | 4 | 5 | 3 | 89 |
+| 4 Fahrten | **a Kilometerbuch** | 5 | 4 | 5 | 4 | 5 | 4 | **92** |
+| | b Monatsabgleich | 4 | 5 | 4 | 4 | 5 | 4 | 88 |
+| 5 Bericht | **a Druckfahne** | 5 | 5 | 5 | 4 | 4 | 5 | **94** |
+| | b Jahreskonto | 4 | 4 | 3 | 4 | 5 | 3 | 79 |
+| 6 Mehr | **a Registerbuch** | 5 | 5 | 5 | 4 | 4 | 5 | **94** |
+| | b Betriebsblatt | 4 | 4 | 4 | 4 | 5 | 4 | 84 |
+| 7 Ersteinrichtung | **a Erste Buchzeile** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
+| | b Nullpunkt | 4 | 5 | 4 | 4 | 5 | 3 | 86 |
 
-### 3.2 Einzelentscheidungen
+### 1. Eingang – Empfehlung: a, Fristfahrplan
 
-#### 1. Eingang → a — Fristenregister
+Der wichtigste Bildschirm der App. Hier entscheidet sich, ob Wegbuch eine Gewohnheit wird oder eine weitere Anwendung, die am Monatsende Arbeit verursacht.
 
-| Kriterium | Urteil |
+| Kriterium | Begründung |
 |---|---|
-| A | Der Nutzer sieht sofort, was offen ist und welche Fahrt zuerst behandelt werden muss. |
-| B | Ein Wisch bleibt möglich, gleichzeitig sind mehrere Vorschläge vor einer Sammelbestätigung vergleichbar. |
-| C | Die gelbe Fristfahne ist schneller zu erfassen als ein ausschließlich numerischer Fristwert. Variante b ist bei genau einer Fahrt stärker. |
-| D | Fristfahne, Streckenbruch und Gruppierung nach Fälligkeit bilden bereits eine eigene Startseitenidentität. |
-| E | Die Zuordnung ist vor dem Bestätigen sichtbar. Das ist wichtiger als eine besonders spektakuläre Einzelansicht. |
-| F | Vertikale Gruppen vertragen mehr Fahrten, wechselnde Datumsformate und längere Ortsnamen. |
+| A | Mehrere Fahrten sind unmittelbar erfassbar. Nutzer können einzeln wischen oder vollständige Vorschläge gesammelt prüfen. |
+| B | Die Reihenfolge beantwortet drei Fragen: Wie viel ist offen? Was ist dringend? Was muss ich tun? |
+| C | Sichtbare Vorschläge sind besser als eine versteckte automatische Entscheidung. Allerdings bleibt das Risiko unaufmerksamer Sammelbestätigung. |
+| D | Ganze Fahrtenzeilen können über mehrere Zeilen wachsen. Die schmale Inhaltsspalte von b verträgt lange Ortsnamen schlechter. |
+| E | Fristlineal, Kilometerfahne und Wischsaum bilden zusammen die stärkste wiedererkennbare Oberfläche der App. |
+| F | Eine gruppierte Liste mit sieben Tagesfeldern ist überschaubarer als ein dynamisch aktualisierter Stapel einzelner Fahrten. |
 
-**Strenge Entscheidung:** Kein permanenter großer Auto-Erfassungsschalter auf dem Start. Ein deaktivierter oder gestörter Erfassungszustand muss allerdings unmittelbar sichtbar sein. „Erfassung an“ darf nicht mit „Erfassung funktioniert zuverlässig“ verwechselt werden.
+**Verbindliche Nachbesserungen:**
 
-Beim Wischen muss eine nicht farbabhängige Rückmeldung erscheinen. Zusätzlich eine unmittelbar erreichbare Rückgängig-Aktion; bereits verbindlich gespeicherte Änderungen müssen nachvollziehbar bleiben.
+- „Alle bestätigen“ öffnet zunächst eine konkrete Zusammenfassung: beispielsweise „1 geschäftlich, 1 privat“. Der zweite Tipp schließt ab.
+- Fehlen Reiseziele, Zwecke oder erforderliche Geschäftspartner, lautet die Aktion beispielsweise **„3 vollständige bestätigen“**, nicht „Alle“.
+- Ein Wisch muss kurzzeitig rückgängig gemacht werden können. Bei bereits protokollierten Einträgen ist das eine nachvollziehbare Gegenänderung, kein heimliches Entfernen.
+- Überfällige Fahrten erhalten eine eigene Gruppe **vor** dem Fristlineal. Sie dürfen nicht verschwinden, weil ihr Fälligkeitsdatum außerhalb der kommenden sieben Tage liegt.
+- Bei leerem Eingang kein riesiger Erfolgshaken. Links oben: „Keine offenen Fahrten“, darunter letzter geprüfter Kilometerstand und nächste sinnvolle Aufgabe.
 
-#### 2. Einordnen → a — Buchungsbeleg
+**Aufbauabweichungen:** Hauptelement, Anordnung, Diagrammart, Hauptaktion, Gruppierung, Bildschirmaufteilung.
 
-| Kriterium | Urteil |
+### 2. Einordnen – Empfehlung: a, Fahrtbeleg
+
+Hier gewinnt die konventionellere Variante. Das ist kein gestalterischer Unfall, sondern eine bewusste Entscheidung.
+
+| Kriterium | Begründung |
 |---|---|
-| A | Die drei Fahrtarten sind gleichberechtigt sichtbar. Niemand muss erst die vorgeschlagene Aussage gedanklich korrigieren. |
-| B | Ein falscher Vorschlag lässt sich direkt ändern; das Formular ist bereits ausgefüllt. |
-| C | Die klare Trennung zwischen Feldname und Inhalt funktioniert besser als ein langer Fließtext. |
-| D | Der Belegcharakter ist eigenständig, wenn auch weniger markant als der violette Kopf von b. |
-| E | Fehlende oder falsche Angaben lassen sich gezielt vor dem Speichern auffinden. |
-| F | Die Dreifachauswahl ist die Schwachstelle. Bei langen Übersetzungen auf mehrzeilige oder vertikale Auswahl wechseln. |
+| A | Alle erforderlichen Angaben sind gleichzeitig erreichbar. Keine unnötige Abfolge von Einzelfragen. |
+| B | Die Feldbezeichnungen entsprechen den Begriffen, die der Nutzer später im Fahrtenbuch sucht. |
+| C | Fehlende Angaben lassen sich einzeln kennzeichnen; Fahrzeug und Tachostände bleiben sichtbar. |
+| D | Das Satzprotokoll b wird wegen unterschiedlicher Satzstellung, Flexion und Präpositionen schnell zum Lokalisierungsproblem. |
+| E | Der dunkle Streckenbeleg und die Kilometerfahne übernehmen die eigenständige Formensprache des Eingangs. |
+| F | Standardisierte Eingabefelder lassen sich zuverlässiger validieren, fokussieren und mit Bildschirmleseprogrammen bedienen. |
 
-**Strenge Entscheidung:** Nicht bei jeder Fahrt alle Felder erzwingen. Privat, Arbeitsweg und geschäftliche Nutzung benötigen unterschiedliche Eingabelogik. Die sichtbaren Pflichtfelder folgen hier dem vorgegebenen Soll, nicht einer abschließend verifizierten länderübergreifenden Rechtsprüfung.
+**Verbindliche Nachbesserungen:**
 
-Ein gespeicherter Kundenort ist außerdem kein Beweis für den konkreten Reisezweck. „Bauabnahme“ darf vorgeschlagen, aber nicht erfunden werden.
+- Bei „Privat“ keine unnötigen Geschäftspartnerfelder anzeigen. Eine private Fahrt darf nicht implizit ein ausgefülltes Geschäftsprotokoll verlangen.
+- „Arbeitsweg“ nicht als Unterart von „geschäftlich“ verstecken.
+- Bei längerer Übersetzung oder großer Systemschrift die drei Fahrtarten untereinander statt in einer schmalen Segmentleiste darstellen.
+- Einen wiederkehrenden Geschäftspartner vorzuschlagen ist sinnvoll. Einen konkreten Geschäftszweck ohne Prüfung aus der Adresse abzuleiten ist riskant.
+- „3 von 3 ausgefüllt“ bedeutet ausschließlich Vollständigkeit der Eingabefelder, nicht sachliche oder steuerliche Richtigkeit.
 
-#### 3. Plus-Menü → a — Werkzeugfach
+**Aufbauabweichungen:** Hauptelement, Gruppierung der Pflichtangaben, Lage der Abschlussaktion, Bildschirmaufteilung.
 
-| Kriterium | Urteil |
+### 3. Plus – Empfehlung: a, Fahrpult; b als Betriebszustand übernehmen
+
+Hier ist eine reine Entweder-oder-Entscheidung produktseitig zu bequem. **Im Ruhezustand a, während einer laufenden Aufzeichnung die wesentlichen Elemente aus b.**
+
+| Kriterium | Begründung |
 |---|---|
-| A | Die drei Werkzeuge sind klar voneinander getrennt. |
-| B | Die letzte Strecke spart Eingaben; Zahl und Foto sind direkt erreichbar. |
-| C | Der letzte bestätigte Tachostand ist groß genug, um ihn mit dem Fahrzeug abzugleichen. |
-| D | Unterschiedlich gewichtete Aktionen statt eines generischen Menüs mit drei identischen Zeilen. |
-| E | Die aktive Aufzeichnung ist in b deutlich besser gelöst. |
-| F | Neue Erfassungsmethoden lassen sich ergänzen, ohne das gesamte Menü neu zu bauen. |
+| A | a erfüllt die eigentliche Aufgabe des Plus-Menüs: drei verschiedene Einstiege ohne Umweg. |
+| B | Der aktive Wagen ist unmittelbar erkennbar. Das senkt die Wahrscheinlichkeit einer Erfassung beim falschen Fahrzeug. |
+| C | b bietet die bessere Kontrolle, sobald eine Fahrt läuft. Ein zweiter Start muss dann ausgeschlossen sein. |
+| D | Zweizeilige Aktionszeilen sind für längere Übersetzungen erheblich robuster als kleine Schnellaktionsflächen. |
+| E | Der hervorgehobene letzte Tachostand macht das Menü zum fahrtenbuchspezifischen Werkzeug statt zu einem beliebigen Plus-Menü. |
+| F | a funktioniert bereits ohne Kameraerkennung und laufende Standortauswertung. |
 
-**Strenge Entscheidung:** Hier wäre ein ausschließliches Entweder-oder fachlich falsch. **3-a ist der Ruhezustand, 3-b der Betriebszustand.** Sobald eine manuelle Fahrt läuft, muss die Funktion zum Beenden Vorrang bekommen.
+**Verbindliche Nachbesserungen:**
 
-Für Testversion 1 die Fotoaktion vollständig entfernen, solange die Funktion nicht verfügbar ist. Keine ausgegrauten Zukunftsversprechen.
+- In Testversion 1 steht bei fehlender Fotofunktion ausschließlich „Kilometerstand eingeben“. Keine Attrappe einer zukünftigen Funktion.
+- Ist noch keine automatische Erfassung vorhanden, muss „Fahrt starten“ klar zwischen manueller Zeiterfassung und tatsächlicher Streckenaufzeichnung unterscheiden.
+- Bei laufender Fahrt wird „Fahrt starten“ durch „Fahrt beenden“ ersetzt. Dieser Zustand muss auch außerhalb des Plus-Menüs sichtbar sein.
+- Ein versehentliches Schließen der Ansicht beendet niemals automatisch die Fahrt.
+- Die geschätzte Strecke darf nicht als abgelesener Tachostand dargestellt werden.
 
-#### 4. Fahrten → a — Kilometernaht
+**Aufbauabweichungen:** Hauptelement, Gruppierung, Hauptknöpfe, horizontale und vertikale Aufteilung.
 
-| Kriterium | Urteil |
+### 4. Fahrten – Empfehlung: a, Kilometerbuch
+
+**Das ist für mich der stärkste eigenständige Produktentwurf der gesamten App.** Den würde ich nicht zugunsten einer optisch aufgeräumteren Standardliste aufgeben.
+
+| Kriterium | Begründung |
 |---|---|
-| A | Ein Fahrtenbuch ist mehr als ein Aktivitätenfeed. Die Kilometerkette zeigt unmittelbar die eigentliche Buchungslogik. |
-| B | Eine fehlende Strecke lässt sich an ihrer tatsächlichen Position untersuchen. |
-| C | Die gemeinsame Tachospalte hilft beim vertikalen Vergleich. Für fünf- und sechsstellige Kilometerstände muss ausreichend Breite reserviert bleiben. |
-| D | Die Kilometernaht ist aus meiner Sicht das stärkste eigenständige Gestaltungselement aller 14 Entwürfe. |
-| E | Abweichungen und Änderungen werden nicht hinter einem Export versteckt. |
-| F | Die Spalte bleibt stabil; Ortsnamen und Zwecke dürfen darunter umbrechen. |
+| A | Die zentrale Aufgabe ist nicht nur das Wiederfinden einer Fahrt, sondern das Prüfen eines zusammenhängenden Fahrtenbuchs. |
+| B | Die Tachospalte erfordert etwas mehr Aufmerksamkeit als eine normale Liste, macht danach aber die Logik unmittelbar verständlich. |
+| C | Ein fehlender Kilometerabschnitt erscheint genau dort, wo er entstanden ist. Änderungen stehen bei ihrer ursprünglichen Fahrt. |
+| D | Die räumliche Trennung von Zahl und Beschreibung erlaubt mehrzeilige Orts- und Zweckangaben. |
+| E | Buchkante, gemeinsame Tachostände und eingebettete Korrekturzeilen ergeben einen eigenständigen, fachlich begründeten Aufbau. |
+| F | Höherer Aufwand als eine gewöhnliche Liste. Die eigentliche Schwierigkeit liegt jedoch im Datenmodell, nicht in der Darstellung. |
 
-**Strenge Entscheidung:** Diese Ansicht ist ein stärkeres Verkaufsargument als der Steuervergleich.
+**Verbindliche Nachbesserungen:**
 
-Aber: Die App muss zwischen **abgelesenem, berechnetem und nachträglich korrigiertem Tachostand** unterscheiden. Das darf nicht im Detailbildschirm verschwinden. Eine Differenz kann aus einer fehlenden Fahrt, einem fehlerhaften Stand oder einer ungenauen Erfassung entstehen. Deshalb im echten Produkt besser „6 km ungeklärt“ als eine vorschnelle Tatsachenbehauptung.
+- Die Buchkante darf nicht bloß dekorativ sein. Jede Verbindung muss aus den gespeicherten Anfangs- und Endständen abgeleitet werden.
+- Eine Lücke braucht mindestens die Optionen „Fahrt nachtragen“, „Tachostand prüfen“ und „Unstimmigkeit erklären“. Einfaches Löschen ist keine saubere Lösung.
+- Auch Überschneidungen und rückläufige Kilometerstände müssen erkannt werden.
+- Die App muss Herkunft und Qualität eines Kilometerstands unterscheiden: **abgelesen, aus Foto bestätigt, berechnet, geschätzt**.
+- Das vollständige Änderungsprotokoll braucht Zeitpunkt, vorherigen Wert, neuen Wert und gegebenenfalls Änderungsgrund.
+- Der Kilometerabschnitt über eine Monatsgrenze hinweg darf bei der Monatsfilterung nicht aus der Prüfung fallen.
 
-Den Vorher-Nachher-Bereich von 4-b würde ich als aufgeklapptes Detail in 4-a übernehmen.
+Aus b würde ich den **Monatsabgleich** als aufklappbare Zusatzansicht übernehmen. Maßstäbliche Streifen sind zur Übersicht gut, aber schlecht darin, eine sehr kleine Lücke zwischen mehreren tausend Kilometern sichtbar zu machen.
 
-#### 5. Bericht → a — Drucktisch
+**Aufbauabweichungen:** Hauptelement, Anordnung, Diagrammart, Gruppierung, Bildschirmaufteilung.
 
-| Kriterium | Urteil |
+### 5. Bericht – Empfehlung: a, Druckfahne
+
+Der Nutzer möchte in erster Linie einen Bericht abgeben. Er möchte nicht jeden Monat ein Finanzdashboard bedienen.
+
+| Kriterium | Begründung |
 |---|---|
-| A | Der Bericht ist bereits da. Der Nutzer muss ihn nicht erst über einen Assistenten erzeugen. |
-| B | Reiter, Zeitraum, Teilen entspricht bei passenden Voreinstellungen dem angestrebten kurzen Ablauf. |
-| C | Die Vorschau zeigt die wichtigsten Zahlen ohne winzige Abbildung einer vollständigen DIN-A4-Seite. |
-| D | Dokument und Export stehen vor dem Diagramm. Das unterscheidet die Seite von einem gewöhnlichen Statistik-Dashboard. |
-| E | Der Steuervergleich verdrängt keine fehlenden Fahrten, ungeklärten Differenzen oder Exporthinweise. |
-| F | Neue Berichtsoptionen können hinter „Optionen“ ergänzt werden; das Hauptlayout bleibt stabil. |
+| A | Fahrzeug, Monat und PDF liegen unmittelbar vor. Bei passender Vorauswahl ist kein separater Erstellungsdialog nötig. |
+| B | Die Dokumentvorschau macht den Unterschied zwischen ausgewähltem Monat und Jahresstatistik deutlich. |
+| C | Kilometerlücken und Protokollumfang lassen sich am Exportpunkt sichtbar machen. Der Vergleichsrechner wird nicht mit dem eigentlichen Bericht verwechselt. |
+| D | Eine separate Berechnungsansicht hat ausreichend Platz für länderspezifische Begriffe und Annahmen. |
+| E | Die Druckfahne setzt das Motiv des materiellen Fahrtenbuchs fort, ohne Papieroptik nachzuahmen. |
+| F | Der Bericht ist unabhängig vom wesentlich aufwendigeren Steuervergleich veröffentlichbar. |
 
-**Strenge Entscheidung:** PDF ist das Produktversprechen. Der Steuervergleich ist ein Zusatznutzen, kein gleichrangiger Hauptzweck.
+**Verbindliche Nachbesserungen:**
 
-Drei verbindliche Produktentscheidungen:
+- Vorausgewählt wird der letzte sinnvoll abschließbare Monat, nicht zwangsläufig der aktuelle, noch unvollständige Monat.
+- Die Vorschau muss denselben Datenstand verwenden wie die tatsächlich exportierte Datei. Eine hübsche, aber unabhängige HTML-Vorschau reicht nicht.
+- Offene Fahrten, Lücken und nach dem Export vorgenommene Änderungen müssen vor dem Teilen eindeutig bezeichnet werden.
+- Ein Bericht mit ungeklärten Lücken darf als vorläufiger Export möglich sein, sollte aber nicht als vollständig erscheinen.
+- CSV und PDF müssen den Umfang ihres Änderungsprotokolls ausdrücklich erkennen lassen.
 
-1. **Keine veraltete Vorschau:** Wird eine Fahrt geändert, darf der nächste Export nicht unbeabsichtigt den alten Stand enthalten.
-2. **Keine stille Gratisbegrenzung:** Wenn beispielsweise 23 Fahrten erfasst wurden, dürfen niemals unbemerkt nur 15 Fahrten im Dokument erscheinen. Den Umfang vor dem Export eindeutig erklären.
-3. **Keine pauschale Steuerersparnis:** Geldwerter Vorteil, Betriebsausgaben und tatsächlich zu zahlende Steuer sind nicht dasselbe. Deutschland und Österreich benötigen getrennte fachliche Modelle.
+**Zum Vergleichsrechner:** Die Zahlen in Variante b sind bewusst vereinfachte Rechenbeispiele:
 
-#### 6. Mehr → b — Betriebszustand
+| Beispielannahme | Wert |
+|---|---:|
+| Jahresfahrleistung | 18.000 km |
+| Privatanteil | 3.600 km = 20 % |
+| Beispielhafte Jahreskosten | 7.200 € |
+| Beispielhafter Listenpreis | 36.000 € |
+| Vereinfachter anteiliger Kostenwert | 7.200 € × 20 % = 1.440 € |
+| Vereinfachter pauschaler Jahreswert | 36.000 € × 1 % × 12 = 4.320 € |
 
-| Kriterium | Urteil |
+Die Differenz von 2.880 € ist **keine errechnete Steuerersparnis**. Die Modellrechnung lässt unter anderem Arbeitswege, besondere Fahrzeugarten, steuerliche Voraussetzungen und individuelle Besteuerung außer Betracht. Die tatsächlichen Berechnungsregeln müssen vor Veröffentlichung fachlich und nach Rechtsstand geprüft werden.
+
+Für Österreich würde ich diese deutsche Vergleichsfunktion nicht einfach übersetzen und ausliefern.
+
+**Aufbauabweichungen:** Hauptelement, Anordnung, Diagrammart, Hauptknöpfe, Gruppierung, Bildschirmaufteilung.
+
+### 6. Mehr – Empfehlung: a, Registerbuch
+
+Einstellungen sollen auffindbar sein. Sie müssen nicht der kreativste Bildschirm des Produkts werden.
+
+| Kriterium | Begründung |
 |---|---|
-| A | Die wichtigste betriebliche Frage wird zuerst beantwortet: Kann die App meine Fahrten erfassen? |
-| B | Fahrzeuge, Orte, Arbeitszeiten und Erinnerungen sind unmittelbar erreichbar. |
-| C | Auf einen kleinteiligen Symbolkatalog wird verzichtet; Zustände und Bezeichnungen bleiben lesbar. |
-| D | Die Seite wirkt wie eine Betriebsverwaltung und nicht wie ein umgestaltetes Benutzerkonto. |
-| E | Die lokale Datensicherung erhält das Gewicht, das sie bei einer App ohne eigenes Konto benötigt. |
-| F | Die zusätzlichen Erklärungstexte brauchen bei Übersetzungen mehr Platz; vertikales Scrollen ist erforderlich. |
+| A | Jede im Soll wesentliche Einstellung ist unmittelbar erreichbar. |
+| B | Die aktuellen Werte stehen direkt neben den Einstellungen. Kein Rätselraten anhand dekorativer Symbole. |
+| C | Datensicherung und lokaler Speicherort sind sichtbar. Der Tarif ist auffindbar, ohne sämtliche Funktionen optisch zu überlagern. |
+| D | Zeilen können bei längeren Bezeichnungen auf zweizeilige Darstellung wechseln. |
+| E | Die Gliederung als Register passt zum Fahrtenbuch. b hat etwas mehr visuelle Eigenständigkeit, aber weniger Klarheit. |
+| F | Eine robuste Standardliste mit individuellen Abschnittsüberschriften ist einfach zu pflegen und barrierearm umsetzbar. |
 
-**Strenge Entscheidung:** „Alles bleibt auf dem iPhone“ ist nur dann überzeugend, wenn Geräteverlust, Gerätewechsel, Wiederherstellung und Export verstanden werden.
+**Verbindliche Nachbesserungen:**
 
-Eine manuelle Sicherungsdatei muss auch **wieder eingelesen** werden können. Sonst verkauft die Oberfläche eine Sicherheit, die das Produkt nicht liefert. Die Datenschutztexte müssen zudem korrekt zwischen lokaler Verarbeitung, selbst ausgelöstem Teilen, Sicherungsziel und etwaigen Betriebssystem-Backups unterscheiden.
+- Die Sicherung ist keine Nebensache. Bei rein lokaler Speicherung ist sie eine wesentliche Vertrauensfunktion.
+- Eine Wiederherstellung muss vor dem produktiven Einsatz getestet sein. „Sicherung erstellen“ ohne zuverlässige Wiederherstellung ist wertlos.
+- „Kein Konto“ und „keine eigene Cloud“ sind nicht gleichbedeutend mit der Garantie, dass Daten niemals in einer Gerätesicherung oder einer vom Nutzer gewählten externen Ablage landen. Die Datenschutzaussagen müssen der tatsächlichen Konfiguration entsprechen.
+- Abo-Verwaltung, Kaufwiederherstellung und Tarifbedingungen gehören an auffindbare Stellen.
+- Die Sprache darf bei der Ersteinrichtung nicht die steuerliche Länderzuordnung bestimmen.
 
-Das Abo gehört sichtbar hierher, aber nicht als dauernde Werbefläche über den sicherheitsrelevanten Einstellungen.
+**Zur Gratisgrenze widerspreche ich dem unpräzisen Soll ausdrücklich:** „15 Fahrten im Monat“ kann drei völlig verschiedene Geschäftsmodelle meinen.
 
-#### 7. Ersteinrichtung → a — Erstes Blatt
-
-| Kriterium | Urteil |
+| Modell | Urteil |
 |---|---|
-| A | Man erkennt unmittelbar, welche zwei wesentlichen Angaben benötigt werden. |
-| B | Kein Konto, kein vorgelagerter Funktionsrundgang und keine unnötige Fahrzeugkonfiguration. |
-| C | Kennzeichen und Kilometerstand haben ausreichend große, unterschiedlich gewichtete Eingabeflächen. |
-| D | Die Beleggestaltung passt zum späteren Fahrtenbuch. Variante b ist optisch auffälliger, aber nicht verständlicher. |
-| E | Der Nutzer versteht die Bedeutung des Anfangsstands, bevor er ihn speichert. |
-| F | Eingaben lassen sich untereinander umbrechen; die vollständige Ansicht muss mit eingeblendeter Tastatur scrollbar bleiben. |
+| Ab der 16. Fahrt keine Aufzeichnung mehr | Ablehnen. Gefährdet die Vollständigkeit des Fahrtenbuchs. |
+| Weitere Fahrten aufzeichnen, aber vollständigen Monatsbericht beschränken | Vertretbar, wenn vorab und verständlich kommuniziert. |
+| Eingetragene Daten nach Überschreiten der Grenze nicht mehr zugänglich machen | Ablehnen. Massiver Vertrauensverlust. |
 
-**Strenge Entscheidung:** Keine vier Berechtigungsdialoge vor dem ersten erkennbaren Nutzen. Erst Fahrzeug anlegen, anschließend Auto-Erfassung verständlich und mit einer manuellen Alternative anbieten.
+Meine Entwürfe unterstellen das zweite Modell. Die Grenze muss sich auf den **Kalendermonat der Fahrten** beziehen und darf nicht durch eine irreführende Formulierung als Grenze je erzeugter Datei erscheinen. Ob 15 der wirtschaftlich richtige Wert ist, lässt sich aus dem Wettbewerber allein nicht ableiten.
 
-Den Kilometerstand nicht ungeprüft vorbelegen. Die Beispielwerte in den Entwürfen zeigen den ausgefüllten Zustand, nicht die tatsächlichen Standardwerte einer Erstinstallation.
+**Aufbauabweichungen:** Hauptelement, Gruppierung, Datenstatus, Bildschirmaufteilung. Die tatsächliche Einstellungsoberfläche des Leitbilds ist allerdings nicht hinreichend dokumentiert, um diese Unterschiede visuell abschließend nachzuweisen.
 
-### 3.3 Endgültige Auswahl
+### 7. Ersteinrichtung – Empfehlung: a, Erste Buchzeile
 
-| Bildschirm | Bauen | Gezielt aus der zweiten Variante übernehmen |
+Das erste Erfolgserlebnis ist kein durchgeklickter Einführungstext. Es ist ein korrekt angelegtes Fahrzeug mit nachvollziehbarem Anfangsstand.
+
+| Kriterium | Begründung |
+|---|---|
+| A | Zwei wesentliche Eingaben, vorbesetztes Ablesedatum, eine Abschlussaktion. |
+| B | Die Reihenfolge Kennzeichen → Kilometerstand entspricht dem normalen Verständnis „Welches Fahrzeug, welcher Stand?“. |
+| C | Die Vorschau der ersten Buchzeile schafft eine zweite Kontrollmöglichkeit für den besonders wichtigen Anfangsstand. |
+| D | Vollbreite Felder vertragen unterschiedliche Kennzeichenformate, Zahlendarstellungen und Bezeichnungen. |
+| E | Die erste Buchzeile überträgt das zentrale Produktmotiv unmittelbar in die Einrichtung. |
+| F | Kein Kamera-, Konto- oder Berechtigungsablauf als Voraussetzung für den Einstieg. |
+
+**Verbindliche Nachbesserungen:**
+
+- Die Beispielwerte der Entwürfe dürfen in einer echten leeren Installation niemals als speicherbare Voreinstellungen erscheinen.
+- Die Tastatur für das Kennzeichen muss Buchstaben und Ziffern sinnvoll unterstützen; der Kilometerstand erhält eine numerische Eingabe.
+- Scheinbar ungewöhnliche, aber plausible Kilometerstände nicht starr verbieten. Stattdessen eine gezielte Kontrollfrage einbauen.
+- Das Ablesedatum ist erforderlich, sollte aber sinnvoll auf heute voreingestellt werden.
+- Kennzeichenland und steuerlich verwendetes Länderprofil sind unterschiedliche Sachverhalte. Nicht automatisch gleichsetzen.
+- Keine Standortabfrage beim ersten Start, solange die App auch ohne Standort sinnvoll verwendbar ist.
+- Keine Bezahlseite zwischen dem Speichern des Fahrzeugs und der ersten nutzbaren Fahrt.
+
+Den großen Tachowert aus b würde ich später für die **wiederkehrende Kilometerstandserfassung** einsetzen. Dort ist er fachlich noch besser aufgehoben als in der Ersteinrichtung.
+
+**Aufbauabweichungen:** Hauptelement, Eingabereihenfolge, Hauptaktion, Gruppierung, Bildschirmaufteilung. Der visuelle Vergleich bleibt mangels Originalansichten vorläufig.
+
+### Gesamtentscheidung
+
+| Bildschirm | Übernehmen | Aus der anderen Variante bewahren |
 |---|---|---|
-| Eingang | **1-a** | Fristlineal bei einer einzelnen dringenden Fahrt |
-| Einordnen | **2-a** | Deutliche Feldnavigation und Prüfgedanke aus 2-b |
-| Plus-Menü | **3-a** | 3-b vollständig als Zustand einer laufenden Fahrt |
-| Fahrten | **4-a** | Aufklappbarer Vorher-Nachher-Vergleich |
-| Bericht | **5-a** | Zwei getrennte Vergleichswerte aus 5-b erst in der späteren Rechneransicht |
-| Mehr | **6-b** | Berichtsoptionen aus 6-a ergänzen |
-| Ersteinrichtung | **7-a** | Explizite Zusammenfassung des Anfangsstands aus 7-b |
+| 1 Eingang | **1-a** | Große Einzelentscheidung bei besonders dringenden oder unvollständigen Fahrten |
+| 2 Einordnen | **2-a** | Konkrete Aufforderung zum Ergänzen einer fehlenden Angabe |
+| 3 Plus | **3-a** | Laufender Betriebszustand aus 3-b |
+| 4 Fahrten | **4-a** | Aufklappbarer Monatsabgleich aus 4-b |
+| 5 Bericht | **5-a** | Eigenständige Vergleichsseite aus 5-b für eine spätere Version |
+| 6 Mehr | **6-a** | Expliziter Sicherungsstatus aus 6-b |
+| 7 Ersteinrichtung | **7-a** | Große Tachoeingabe aus 7-b für spätere Kilometerstandserfassungen |
 
-**Mein Gesamturteil:** Wegbuch sollte nicht versuchen, die hübschere Version einer automatischen Fahrtenliste zu sein. Es sollte wie ein außergewöhnlich gut bedienbares, nachvollziehbares Buch aussehen. Die Fristfahne löst das tägliche Problem, die Kilometernaht das monatliche und die sichtbare Änderungshistorie das Vertrauensproblem.
+Dass siebenmal a gewinnt, liegt daran, dass ich jeweils die erste Variante als unmittelbar produktionsorientierten Entwurf und die zweite als bewusst stärker veränderte Alternative angelegt habe. Die Alternativen sind damit keine sieben gleichwertigen Experimente, sondern gezielte Gegenentwürfe. Die Punktzahlen sind entsprechend kein empirischer Beleg für eine Überlegenheit.
 
-Diese drei Eigenschaften würde ich gestalterisch und technisch vor dem Steuervergleich, dem Tacho-Foto und weiteren Komfortfunktionen absichern. Sie ergeben zusammen eine deutlich überzeugendere Produktidentität als der bloße Anspruch, günstiger als der Marktführer zu sein.
+**Meine strengste Produktentscheidung:** Ich würde Wegbuch nicht primär über den günstigeren Preis, die Zahl der Funktionen oder den späteren Steuerrechner positionieren. Das lässt sich zu leicht nachbauen.
+
+Ich würde **Fristfahrplan und Kilometerbuch** zum eigentlichen Produktkern machen: Der eine zeigt, was noch erledigt werden muss. Das andere zeigt, ob das Ergebnis tatsächlich zusammenpasst. Zusammen mit der nachvollziehbaren Änderungshistorie ergibt das eine verständliche, demonstrierbare Eigenständigkeit – technisch und visuell.
+
+Ob diese Eigenständigkeit für eine konkrete App-Store-Prüfung genügt, lässt sich daraus nicht garantieren. Die im Soll genannten Apple-Regelnummern und deren aktuelle Auslegung müssten vor Einreichung anhand der dann gültigen Richtlinien geprüft werden. Eine bestimmte Anzahl anders gestalteter Bildschirmelemente ist jedenfalls keine belastbare Zusage für eine Freigabe.

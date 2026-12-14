@@ -1,209 +1,180 @@
 # Gegenlesen: frage-design-schwangerschaft-1
 
-Stand: 2026-12-14 16:38 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-1.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-2.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-3.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-4.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-5.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-6.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/stile.jpg · geschätzte Kosten: 0.30 $
+Stand: 2026-12-14 17:37 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-1.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-2.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-3.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-4.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-5.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/bildschirm-6.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/stile.jpg · geschätzte Kosten: 0.28 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
 ## 1. Bewertung je Bildschirm
 
-**Bewertungsgrundlage:** Sicher sind die sichtbaren Gestaltungselemente und rechnerisch überprüfbare Widersprüche. Die Punkte sind meine fachliche Einschätzung anhand der Bilder, keine gemessenen Nutzungsdaten. Bedienbarkeit bei großer Schrift, Nachtmodus und Übersetzungen sind prognostiziert, nicht getestet. Aussagen über die tatsächliche Implementierung oder die verwendeten Schriftfamilien sind nicht möglich.
+**Bewertungsgrundlage:** Sicher beobachtbar sind die sichtbaren Gestaltungselemente und Texte. Die Punktwerte sind meine **Experteneinschätzung**, keine gemessenen Nutzertests. Insbesondere F ist eine Prognose anhand der Entwürfe. Gedächtniswissen über den tatsächlichen Marktführer fließt nicht ein – Referenz ist ausschließlich die linke Nachzeichnung.
 
-**Gewichtung:** A 25 %, B 20 %, C 15 %, D 10 %, E 20 %, F 10 %. Summe maximal 5,00.
+Gewichtete Summe = A × 0,25 + B × 0,20 + C × 0,15 + D × 0,10 + E × 0,20 + F × 0,10. Maximum: 5,00.
 
 | Bildschirm | Variante | A | B | C | D | E | F | Summe | Platz 1 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| 1 Start | **Mitte** | 5 | 4 | 2 | 4 | 5 | 3 | **4,05** | **Mitte** |
+| 1 · Start | **Mitte** | 5 | 4 | 2 | 4 | 5 | 3 | **4,05** | **Mitte** |
 | | Rechts | 4 | 3 | 3 | 5 | 1 | 2 | 2,95 | |
-| 2 Wehen-Timer | Mitte | 5 | 4 | 3 | 5 | 1 | 2 | 3,40 | |
-| | **Rechts** | 5 | 4 | 2 | 4 | 5 | 3 | **4,05** | **Rechts** |
-| 3 Woche | **Mitte** | 5 | 4 | 3 | 4 | 5 | 4 | **4,30** | **Mitte** |
+| 2 · Wehen-Timer | Mitte | 5 | 4 | 3 | 5 | 1 | 3 | 3,50 | |
+| | **Rechts** | 4 | 4 | 2 | 4 | 5 | 3 | **3,80** | **Rechts** |
+| 3 · Woche | **Mitte** | 4 | 4 | 3 | 4 | 5 | 3 | **3,95** | **Mitte** |
 | | Rechts | 4 | 4 | 4 | 5 | 2 | 3 | 3,60 | |
-| 4 Werkzeuge | Mitte | 4 | 3 | 4 | 5 | 1 | 2 | 3,10 | |
+| 4 · Werkzeuge | Mitte | 4 | 3 | 4 | 5 | 1 | 2 | 3,10 | |
 | | **Rechts** | 5 | 4 | 3 | 5 | 4 | 4 | **4,20** | **Rechts** |
-| 5 Profil | **Mitte** | 4 | 4 | 1 | 3 | 5 | 3 | **3,55** | **Mitte** |
+| 5 · Profil | **Mitte** | 4 | 4 | 1 | 3 | 5 | 3 | **3,55** | **Mitte** |
 | | Rechts | 5 | 4 | 1 | 5 | 1 | 3 | 3,20 | |
-| 6 Essens-Prüfung | Mitte | 4 | 3 | 1 | 5 | 2 | 2 | 2,85 | |
-| | **Rechts** | 4 | 4 | 1 | 4 | 5 | 2 | **3,55** | **Rechts** |
+| 6 · Essens-Prüfung | Mitte | 3 | 3 | 1 | 5 | 2 | 2 | 2,60 | |
+| | **Rechts** | 4 | 4 | 1 | 4 | 5 | 3 | **3,65** | **Rechts** |
 
-**Ergebnis: durchgehend die blau-orange Gestaltungsrichtung.** Das ist kein Plädoyer für Einheitlichkeit um jeden Preis. Sie gewinnt auf allen sechs Bildschirmen auch einzeln.
+**Ergebnis: Die blau-orange Gestaltungsfamilie gewinnt auf allen sechs Bildschirmen.** Das liegt nicht ausschließlich an der hohen Gewichtung der Eigenständigkeit.
 
-| Bildschirm | Ausschlaggebender Unterschied |
+| Bildschirm | Entscheidender Befund |
 |---|---|
-| 1 Start | Mitte hat eine eindeutige Informationshierarchie. Rechts ist ein überfülltes Dashboard mit zu vielen konkurrierenden Kleinstflächen. |
-| 2 Wehen-Timer | Rechts platziert die wichtigste Handlung unten in Daumenreichweite. Mitte übernimmt das Kreismotiv des Marktführers und ergänzt einen verbotenen Fortschrittsring. |
-| 3 Woche | Mitte stellt die Entwicklung des Kindes redaktionell in den Mittelpunkt, statt eine weitere Sammlung von Karten anzubieten. |
-| 4 Werkzeuge | Rechts erlaubt schnelles Überfliegen und zeigt nützliche Zustände direkt in der Liste. Das Dreispaltenraster der Mitte ist für acht Sprachen ungeeignet. |
-| 5 Profil | Mitte erklärt Preise und Leistungsumfang wesentlich besser. Rechts hat allerdings die vertrautere und eindeutigere Einstellungsbedienung. |
-| 6 Essens-Prüfung | Rechts trennt Ergebnis, Zutaten und Begründung besser. Inhaltlich sind beide Varianten noch nicht verantwortbar. |
+| 1 | Mitte hat eine ausgezeichnete Blickführung: Schwangerschaftsstand → Entwicklung → Termin → Aktionen. Rechts ist ein überladenes Gesundheits-Dashboard. Allerdings ist die Zeitrechnung in Mitte falsch. |
+| 2 | Rechts trennt Beobachtung, Verlauf und Bedienung sinnvoll. Mitte hat den unmittelbar verständlicheren Stop-Knopf, verliert aber durch den dominanten Fortschrittsring und die Ähnlichkeit zur Vorlage. |
+| 3 | Mitte liefert eine tatsächliche redaktionelle Aussage statt einer weiteren Größenvergleichskarte. Rechts ist verständlich, aber gestalterisch austauschbar. |
+| 4 | Rechts ist schneller durchsuchbar, zeigt bereits vorhandene Einträge und verträgt Übersetzungen besser. Mitte produziert eine Wand aus nahezu identischen Kacheln. |
+| 5 | Mitte zeigt Leistungen, beide Preise und kostenlose Funktionen erfreulich transparent. Rechts macht deutlicher, was antippbar ist. Beide widersprechen dem Datenschutzversprechen. |
+| 6 | Rechts vermittelt das Ergebnis wesentlich schneller. Beide Varianten behaupten jedoch Dinge, die sich aus einem Foto nicht zuverlässig ableiten lassen. |
 
-**Die niedrigen C-Werte sind Absicht.** Drei gravierende Widersprüche dürfen nicht als Platzhalterprobleme abgetan werden:
+**Drei sachliche Vertrauensprobleme, unabhängig vom Geschmack:**
 
-- **Start:** 23+4 bedeutet bei einem errechneten Termin von 40+0 noch 115 Tage, nicht 109. Auch die 116 Tage rechts stimmen damit nicht überein.
-- **Profil:** Beide Varianten widersprechen dem festen Produktversprechen, dass sämtliche Daten auf dem iPhone bleiben. Beide beschreiben eine Übermittlung des Essensfotos.
-- **Essens-Prüfung:** Ein Foto belegt weder rohes Ei in einer Creme noch gewaschenes Gemüse. Die gezeigten Ergebnisse behaupten Tatsachen, die sich aus dem Bild nicht zuverlässig ableiten lassen.
+- **Zeitrechnung:** Bei 23+4 sind bis 40+0 noch 115 Tage übrig, nicht 109 und auch nicht 116. Die Angaben in beiden Startvarianten sind inkonsistent.
+- **Datenschutz:** „Alle Daten bleiben auf dem iPhone“ widerspricht dem ausdrücklich beschriebenen Versand des Essensfotos in beiden Profilvarianten.
+- **Essens-Prüfung:** Gewaschenes Gemüse, rohes Ei, Alkoholgehalt oder sichere Zubereitung sind aus einem gewöhnlichen Essensfoto nicht zuverlässig feststellbar. Ein nachgeschobener Unsicherheitshinweis repariert keine definitive Freigabe.
 
-Die Bewertung A trennt bewusst die **Geschwindigkeit der Bedienung** von der **Verlässlichkeit des Inhalts** unter C. Ein schnell erfassbares falsches Ergebnis bleibt gefährlich.
+Diese Befunde sind anhand der Entwürfe beziehungsweise rechnerisch feststellbar. **Platz 1 bedeutet hier Designentscheidung, nicht Veröffentlichungsfreigabe.**
 
 ## 2. Prüfung der Sperrregeln 1–3
 
-### Sperrregel 1: mindestens vier von sechs sichtbaren Merkmalen anders
+### Sperrregel 1 – sichtbare Eigenständigkeit
 
-**A = anders, G = gleich beziehungsweise nicht hinreichend eigenständig.**
+Alle sechs Gewinner gehören derselben Gestaltungsfamilie an. Deshalb ist die Bewertung der gemeinsamen Merkmale weitgehend identisch.
 
-Die Startanordnung bewerte ich als Merkmal der gesamten Gestaltungsrichtung, nicht als künstlich neu bewertetes Merkmal jedes Unterbildschirms.
-
-| Bildschirm / Platz 1 | Farbwelt | Schriftbild | Formen | Symbole | Startanordnung | Wortwahl | Anders | Erfüllt |
-|---|---|---|---|---|---|---|---:|---|
-| 1 Mitte | A | A | A | A | A | A | 6/6 | Ja |
-| 2 Rechts | A | A | A | A | A | A | 6/6 | Ja |
-| 3 Mitte | A | A | A | A | A | A | 6/6 | Ja |
-| 4 Rechts | A | A | A | A | A | G | 5/6 | Ja |
-| 5 Mitte | A | A | A | A | A | A | 6/6 | Ja |
-| 6 Rechts | A | A | A | A | A | A | 6/6 | Ja |
-
-Das Schriftbild unterscheidet sich sichtbar in Gewicht, Proportionen und Hierarchie. Ob tatsächlich eine eigene Schriftfamilie eingesetzt wird, lässt sich aus den Bildern nicht sicher feststellen.
-
-### Sperrregel 2: mindestens drei von sechs Aufbau-Punkten anders
-
-- **a:** Hauptelement
-- **b:** Anordnung
-- **c:** Diagrammart
-- **d:** Lage/Form der Hauptknöpfe
-- **e:** Gruppierung/Menge
-- **f:** Aufteilung der Bildschirme
-
-Fehlt auf beiden Seiten ein Diagramm oder ist eine andere Bildschirmaufteilung nicht nachweisbar, vergebe ich konservativ keinen Unterschied.
-
-| Bildschirm / Platz 1 | a | b | c | d | e | f | Anders | Erfüllt |
-|---|---|---|---|---|---|---|---:|---|
-| 1 Mitte | A | A | A | A | A | G | 5/6 | Ja |
-| 2 Rechts | A | A | G | A | A | G | 4/6 | Ja |
-| 3 Mitte | A | A | G | A | A | A | 5/6 | Ja |
-| 4 Rechts | A | A | G | A | A | A | 5/6 | Ja |
-| 5 Mitte | A | G | G | A | A | G | 3/6 | Ja, knapp |
-| 6 Rechts | A | A | G | A | A | G | 4/6 | Ja* |
-
-| Bildschirm | Konkrete Aufbau-Unterschiede |
-|---|---|
-| 1 | Große Wochenzahl statt Baby-Kreis, segmentierte Zeitleiste und Maßstab, Terminblock und nummerierte Direktaktionen. |
-| 2 | Zusammenfassung oben, Messprotokoll mittig, laufende Zeit und rechteckiger Aktionsknopf unten statt zentraler Kreisbedienung. |
-| 3 | Redaktionelle Überschrift statt Baby-Abbildung, Inhaltsregister, Messwertezeile, integrierte Aufgabenliste. |
-| 4 | Durchgehendes Verzeichnis statt Mischform aus Kacheln und Premium-Liste; eigener Hauptbereich für Werkzeuge. |
-| 5 | Stammdatenblatt statt Kontokarte, ausführlicher Angebotskasten statt Premium-Banner, Datenverwaltung als eigener Schwerpunkt. Die vertikale Grundstruktur bleibt ähnlich. |
-| 6 | Ergebnisüberschrift statt Suchfeld, Zutatenvergleich statt Artikelsammlung, zwei abschließende Aktionen statt Kategorienavigation. |
-
-\* **Methodischer Einwand bei Bildschirm 6:** Links ist eine Lebensmittel-Suche mit Artikeln, rechts ein Fotoergebnis. Das sind unterschiedliche Prozessschritte. Die formale Sperrregel ist erfüllt, aber die tatsächliche Eigenständigkeit gegenüber dem entsprechenden Ergebnisbildschirm des Marktführers ist damit nicht belegt.
-
-### Sperrregel 3: Hauptaufgabe mindestens vier Punkte
-
-| Bildschirm | Platz 1 | Regel 1 | Regel 2 | Regel 3 | Gesamt |
-|---|---|---|---|---|---|
-| 1 Start | Mitte | Ja | Ja | 5/5 | Bestanden |
-| 2 Wehen-Timer | Rechts | Ja | Ja | 5/5 | Bestanden |
-| 3 Woche | Mitte | Ja | Ja | 5/5 | Bestanden |
-| 4 Werkzeuge | Rechts | Ja | Ja | 5/5 | Bestanden |
-| 5 Profil | Mitte | Ja | Ja | 4/5 | Bestanden |
-| 6 Essens-Prüfung | Rechts | Ja | Ja* | 4/5 | Formal bestanden |
-
-**Kritik am Bewertungsmodell:** Es fehlt eine Sperrregel für C. Bei einer Schwangerschafts-App würde ich **C unter 4 als Ausschlussgrund für die Veröffentlichung** definieren. Sonst können Eigenständigkeit und gute Bedienbarkeit eine irreführende Gesundheitsinformation rechnerisch ausgleichen. Genau das passiert hier.
-
-## 3. Blindfrage zur Gesamtheit der Platz-1-Auswahl
-
-# Agentur
-
-**Mein Eindruck:** Eine bewusst entwickelte visuelle Identität mit redaktioneller Typografie, dokumentartigen Elementen und einem wiedererkennbaren Informationssystem. Nicht die übliche KI-generierte Wellness-App.
-
-Das ist ein Urteil über die Wirkung, kein Nachweis über die tatsächliche Entstehung.
-
-| Noch sichtbares Standardmuster | Wo | Auffälligkeit |
+| Merkmal | Gegenüber Marktführer | Begründung |
 |---|---|---|
-| Drei gleichgewichtete Kennzahlen nebeneinander | Wehen-Timer, Woche | Mittel |
-| Wiederkehrende Kombination aus kleiner Versalüberschrift und großer fetter Aussage | Fast überall | Mittel |
-| Stark standardisierte Abstände und Trennlinien | Werkzeuge, Profil | Niedrig |
-| Wiederkehrende rechteckige Informationskästen | Start, Timer, Profil, Essen | Mittel |
-| Standardisierte Navigationssymbole | Untere Navigation | Niedrig |
-| Sehr schematische Lebensmittelillustration | Essens-Prüfung | Mittel |
+| Farbwelt | Anders | Marineblau, kühles Hellgrau, Signalorange statt Rosa und Beere |
+| Schrift | Anders | Markante, kompakte Überschriften, technische Ziffern, versale Rubriken statt weicher, rundlicher Typografie |
+| Formen | Anders | Linien, rechteckige Flächen, Stempel statt Rundkarten und Kreisen |
+| Symbole | Anders | Reduzierte, technische Strichsymbole; weitgehender Verzicht auf dekorative Symbolbehälter |
+| Startanordnung | Anders | Dominante Wochenzahl, Zeitskala und Termin statt zentraler Babyillustration |
+| Wortwahl | Anders | Sachlich-redaktionell, beispielsweise „Stammblatt“, „Ihr Körper“, „Wehe vorbei“ |
 
-Die ausdrücklich verbotenen dominanten Muster – Fortschrittsring, pastellige Kartenlandschaft, Farbkreise vor jeder Zeile, Begrüßungskopf, Emoji und Glasflächen – sehe ich bei der Gewinnerkombination nicht.
+**Ergebnis: 6/6 visuell unterscheidbar.** Selbst wenn man die Schrift mangels identifizierter Schriftdateien nicht anerkennt, bleiben 5/6.
 
-**Sperrregel 4: nach sichtbarem Gesamteindruck bestanden.**
+### Sperrregel 2 – Aufbau je Bildschirm
 
-Meine größere Sorge ist inzwischen eine andere: Der Entwurf kann von **eigenständig und kompetent** zu **behördlich und medizinisch autoritär** kippen. Besonders die schrägen Stempel suggerieren bei unsicheren Aussagen eine verbindliche Prüfung. Das ist beim errechneten Termin vertretbar, bei einer Fotoeinschätzung problematisch.
+a = Hauptelement, b = Anordnung, c = Diagrammart, d = Lage/Form der Hauptknöpfe, e = Gruppierung/Menge, f = Aufteilung der Bildschirme.
+
+**A = anders, G = gleich.** Fehlende Diagramme auf beiden Seiten zählen konservativ als gleich. Nicht sichtbare Folgeansichten rechne ich nicht als Unterschied an.
+
+| Bildschirm | Sieger | a | b | c | d | e | f | Anders | Regel 1 | Regel 2 | Regel 3 |
+|---|---|---|---|---|---|---|---|---:|---|---|---|
+| 1 · Start | Mitte | A | A | A | A | A | G | 5/6 | Ja | Ja | Ja, A=5 |
+| 2 · Wehen | Rechts | A | A | G | A | A | G | 4/6 | Ja | Ja | Ja, A=4 |
+| 3 · Woche | Mitte | A | A | G | A | A | A | 5/6 | Ja | Ja | Ja, A=4 |
+| 4 · Werkzeuge | Rechts | A | A | G | A | A | G | 4/6 | Ja | Ja | Ja, A=5 |
+| 5 · Profil | Mitte | A | A | G | A | A | G | 4/6 | Ja | Ja | Ja, A=4 |
+| 6 · Essen | Rechts | A | A | G | A | A | G | 4/6 | Ja | Ja* | Ja, A=4 |
+
+| Bildschirm | Konkrete Aufbauabweichung |
+|---|---|
+| 1 | Wochenzahl statt Babybild; horizontale Skalen; nummerierte Direktaktionen statt zweier Inhaltskarten. |
+| 2 | Messprotokoll oben, laufende Zeit und breiter Stop-Knopf unten statt zentralem Bedienkreis. |
+| 3 | Redaktionelle Überschrift statt Illustration; thematische Reiter und eingebundene Aufgabenliste statt separater Einstiegsknöpfe. |
+| 4 | Durchgehendes Verzeichnis mit aktuellen Werten statt Mischung aus Kachelraster und Premium-Liste. |
+| 5 | Tabellarisches Stammblatt und ausführlicher Tarifblock statt Kontokarte, Werbebanner und Einstellungsgruppen. |
+| 6 | Ergebnisüberschrift, Zutatenprüfung und Abschlussaktionen statt Suchfeld, Kategorien und Artikelangebot. |
+
+\* **Methodischer Einwand bei Bildschirm 6:** Links ist eine Lebensmittelsuche, rechts ein Prüfergebnis. Das sind unterschiedliche Aufgaben und Bildschirmzustände. Die sichtbaren Unterschiede erfüllen die formale Regel, beweisen aber keine eigenständige Gestaltung eines vergleichbaren Ergebnisses.
+
+## 3. Blindfrage zur Gesamtheit
+
+**Agentur.**
+
+Die Auswahl wirkt wie ein bewusst entwickeltes, redaktionelles Gestaltungssystem mit eigener visueller Grammatik. Die Kombination aus Wochenzahl, Messskalen, Stempeln, dünnen Trennlinien und sachlicher Typografie trägt über mehrere Bildschirmtypen hinweg.
+
+Die rosafarbene Alternative würde ich dagegen klar als **KI-Standard** einordnen.
+
+Noch sichtbare Standardmuster der Gewinner:
+
+| Muster | Wo | Kritikalität |
+|---|---|---|
+| Kennzahlen nebeneinander mit kleinen Beschriftungen | Wehen, Woche | Mittel – nahe am üblichen Dashboard-Muster, aber kein verbotenes 2×2-Raster |
+| Gleichmäßige Listenzeilen und Abstände | Werkzeuge, Profil | Niedrig – bei Verzeichnissen funktional begründet |
+| Überbetonter mittlerer Navigationsknopf | Alle | Mittel – typisches App-Muster, zudem unverständliches Kamerasymbol |
+| Wiederkehrende versale Kleinüberschriften | Fast alle | Mittel – drohen zum gestalterischen Automatismus zu werden |
+| Dekorativer Stempel als universelle Hervorhebung | Start, Profil, Essen | Mittel – bei medizinisch relevanten Aussagen besonders problematisch |
+
+**Sperrregel 4: bestanden.** Kein dominantes verbotenes KI-Muster in der Gewinnerauswahl. Allerdings ist die Eigenständigkeit kein Freibrief: Die Gestaltung kippt stellenweise von „sorgfältig gestaltet“ zu „amtlich beglaubigt“. Gerade die Essens-Prüfung darf nicht wie ein behördliches Prüfsiegel aussehen.
+
+Die tatsächliche verwendete Schriftfamilie lässt sich aus den Bildern nicht sicher bestimmen.
 
 ## 4. Grundstil
 
-| Rang | Stil | Urteil |
+**Platz 1: Mutterpass.** Deutlich vor den anderen vier.
+
+| Rang | Grundstil | Urteil |
 |---:|---|---|
-| **1** | **Mutterpass** | Beste Kombination aus Eigenständigkeit, Lesbarkeit, Kompetenz und Alltagstauglichkeit. |
-| 2 | Ultraschallbild | Sehr gute Grundlage für einen Nachtmodus. Als alleinige Identität zu technisch und kühl. |
-| 3 | Scherenschnitt | Charaktervoll und emotionaler, aber die extrem kontrastreiche Serifenschrift erschwert das schnelle Erfassen kleiner Informationen. |
-| 4 | Drehscheibe | Wirkt wie eine austauschbare, hochwertig gestaltete Wellness-App. Die breite Typografie verursacht bereits sichtbare Platzprobleme. |
-| 5 | Fotoalbum | Handschrift bei medizinisch relevanten Zahlen und Terminen ist die falsche Priorität. Zu dekorativ für den täglichen Einsatz. |
+| **1** | **Mutterpass** | Beste Kombination aus Eigenständigkeit, Lesbarkeit, Informationsdichte und Glaubwürdigkeit. Funktioniert für Messwerte ebenso wie für redaktionelle Inhalte. |
+| **2** | **Ultraschallbild** | Sehr gute Grundlage für einen Nachtmodus. Als alleiniger Grundstil zu technisch und durch die durchgehende Schreibmaschinenschrift unnötig anstrengend. |
+| **3** | **Scherenschnitt** | Eigenständig, emotionaler und hochwertig. Die ausdrucksstarke Serifenschrift konkurriert jedoch mit den medizinischen Informationen. Kleine Ziffern und Stempel werden schwierig. |
+| **4** | **Drehscheibe** | Am generischsten. Creme, Beere und breite Fettschrift erinnern an verbreitete Lifestyle- und Zyklus-Apps. Außerdem ist bereits im deutschen Entwurf Text am rechten Rand abgeschnitten. |
+| **5** | **Fotoalbum** | Für diese Zielgruppe und Nutzungssituation am wenigsten geeignet. Handschrift bei Datum, Termin und Messwerten erschwert schnelles Erfassen. Dunkelheit allein macht noch keinen guten Nachtmodus. |
 
-### Platz 1: Mutterpass
+**Meine Empfehlung:** Mutterpass als Grundsystem, Ultraschallbild als daraus abgeleitete Dunkeldarstellung. Keine zweite Typografie und kein zweites Bedienkonzept für die Nacht.
 
-- Die visuelle Sprache hat eine nachvollziehbare Verbindung zum tatsächlichen Alltag der Zielgruppe.
-- Die Wochenzahl funktioniert als prägnantes Markenelement.
-- Maßstab, Register, Linien und zurückhaltende Farbcodierung ergeben ein zusammenhängendes System.
-- Die Gestaltung funktioniert grundsätzlich auch für Partner und Hebammen, ohne deren Mitnutzung wie einen Fremdkörper wirken zu lassen.
-- Sie verzichtet auf die stereotype Gleichsetzung von Schwangerschaft mit rosa Wohlfühlästhetik.
+Den Namen „Mutterpass“ würde ich intern als gestalterische Referenz verwenden, nicht als öffentliches Leistungsversprechen. Die App ist kein offizielles medizinisches Dokument. Außerdem muss die Gestaltung in acht Sprachen funktionieren, nicht nur über die kulturelle Vertrautheit mit dem deutschen Mutterpass.
 
-**Generisch:** Drehscheibe. Die Farb- und Schriftkombination könnte ebenso zu einer Zyklus-, Ernährungs- oder Selbstfürsorge-App gehören.
+## 5. Konkrete Verbesserungen je Gewinner
 
-**Am wenigsten passend:** Fotoalbum. Nicht wegen mangelnder Emotionalität, sondern wegen der unnötigen Lesearbeit unter Müdigkeit und Stress.
+Gewicht **hoch** = vor Veröffentlichung beziehungsweise vor Festlegung des Designsystems lösen; **mittel** = vor breitem Nutzertest; **niedrig** = Feinschliff.
 
-**Empfehlung:** Mutterpass als Grundstil, Ultraschallbild als Ausgangspunkt für dessen Dunkelmodus. Dabei die gut lesbare Schrift des Mutterpass-Stils behalten. Kein Wechsel zur Schreibmaschinenästhetik und keine Nachahmung eines amtlichen Dokuments.
-
-## 5. Konkrete Verbesserungen je Platz 1
-
-Die Gewichte sind meine Priorisierung. Angaben zu möglichen Darstellungsgrößen sind Designempfehlungen, keine behaupteten App-Store-Vorschriften.
-
-### 1. Start – Mitte
+### Bildschirm 1 – Start · Mitte
 
 | Gewicht | Verbesserung |
 |---|---|
-| **Hoch** | **Datumslogik vereinheitlichen.** Wochenstand, Resttage, Termin und Wochenmarkierung aus derselben Berechnung erzeugen. Bei 23+4 verbleiben rechnerisch 115 Tage bis 40+0. |
-| **Hoch** | Den Kopf umbrechbar gestalten. Große Zahl links, vollständige Wochenbezeichnung bei Platzmangel darunter. Keine feste Breite für „Schwangerschaftswoche“, französisch „Semaine de grossesse“ oder polnisch „Tydzień ciąży“. |
-| **Mittel** | Maßstab und Wochenleiste vereinfachen. Winzige Skalenbeschriftungen entfernen, aktuelle Position durch Form und Farbe kennzeichnen. Im Nachtmodus Nebentexte aufhellen, nicht bloß den Hintergrund abdunkeln. |
+| **Hoch** | Schwangerschaftswoche, Resttage, errechneten Termin und Wochenmarkierung aus derselben Berechnung erzeugen. Bei 23+4 müssen bis 40+0 noch 115 Tage erscheinen. |
+| **Hoch** | Wochenzahl und Beschriftung flexibel umbrechen. Bei großer Schrift „Schwangerschaftswoche“ unter die Zahl setzen, Termin ebenfalls in eine eigene Zeile. Keine feste Dreispaltenkonstruktion. |
+| **Mittel** | Die beiden Skalen visuell entlasten. Winzige Linealziffern entfernen oder vergrößern, Textangabe priorisieren. Nachts kontrastreiche Beschriftungen statt dünner grauer Markierungen. |
 
-### 2. Wehen-Timer – Rechts
-
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | **5-1-1 nicht als Countdown oder Ziel darstellen.** „Fast 5 min“, „fast 1 min“ und „Ziel 60 min“ entfernen. Messwerte neutral anzeigen, Orientierung und medizinisch geprüfte Kontakt-Hinweise getrennt darstellen. Kein Eindruck, man müsse vor einem Anruf erst einen Zielwert erreichen. |
-| **Hoch** | Laufende Messung und Hauptknopf als feste untere Bedieneinheit gestalten: „Wehe läuft · 00:24“ und „Wehe beenden“. Während der Messung die normale Tab-Leiste ausblenden; insbesondere den konkurrierenden orangefarbenen Essensknopf entfernen. |
-| **Hoch** | Bei großer Schrift Kennzahlen untereinander statt in drei Spalten anzeigen. Protokollzeilen umbrechbar machen. Im Nachtmodus kräftige Hell-Dunkel-Kontraste und eine weniger leuchtende Aktionsfläche verwenden. |
-
-### 3. Woche – Mitte
+### Bildschirm 2 – Wehen-Timer · Rechts
 
 | Gewicht | Verbesserung |
 |---|---|
-| **Hoch** | **Wochenzählung eindeutig machen.** „24. Schwangerschaftswoche · 23+0 bis 23+6“ statt eines mehrdeutigen „Woche 24“. Startbildschirm, ausgewählte Woche und angezeigtes Datum müssen dieselbe Konvention verwenden. |
-| **Hoch** | Länge und Gewicht ausdrücklich als Richtwerte kennzeichnen. Keine scheinbar individuellen Messwerte anzeigen, wenn es allgemeine Entwicklungswerte sind. |
-| **Mittel** | Inhaltsregister bei großer Schrift horizontal scrollbar machen; die drei Messwertspalten in eine vertikale Liste umwandeln. Überschrift ohne feste Zeilenbegrenzung. |
+| **Hoch** | Laufende Zeit und primären Knopf als feste, zusammenhängende Bedienfläche am unteren Rand gestalten. Während der Messung die Tab-Leiste ausblenden und einen eindeutigen Rückweg anbieten. Knopf mit „Wehe beenden“ beschriften. |
+| **Hoch** | „Ziel 60 min“ entfernen. Die Faustregel darf nicht als zu erreichendes Ziel oder notwendige Wartezeit erscheinen. Warnhinweise und Kontaktmöglichkeit unabhängig von Messwerten sichtbar halten; medizinische Texte fachlich prüfen lassen. |
+| **Hoch** | Dreispaltige Messwertübersicht bei großer Schrift in beschriftete Zeilen umwandeln. „So seit“ durch „Seit Beginn“ beziehungsweise eine sachlich zutreffende Bezeichnung ersetzen. Laufzeit und Verlauf müssen rechnerisch konsistent sein. |
 
-### 4. Werkzeuge – Rechts
-
-| Gewicht | Verbesserung |
-|---|---|
-| **Hoch** | **Gewicht und Blutdruck trennen.** „Gewicht & Blutdruck – Mo 64,2“ ist mehrdeutig. Stattdessen zwei Zeilen mit eindeutigen Einheiten und Zeitangaben. |
-| **Hoch** | Rechte Statusspalte bei langen Texten unter die Funktionsbezeichnung verschieben. Keine Kürzung wichtiger Wörter oder Messwerte. Ganze Zeile antippbar machen. |
-| **Mittel** | Essens-Prüfung und Prüfverlauf im Werkzeugverzeichnis auffindbar machen. Die wiederholten orangefarbenen Gedankenstriche entfernen oder durch funktionale Zustandszeichen ersetzen. |
-
-### 5. Profil – Mitte
+### Bildschirm 3 – Woche · Mitte
 
 | Gewicht | Verbesserung |
 |---|---|
-| **Hoch** | **Datenschutzversprechen tatsächlich einhalten.** Fotoanalyse lokal ausführen und die gegenteilige Aussage entfernen. Falls technisch eine Übermittlung notwendig ist, muss stattdessen das gesamte Produktversprechen geändert werden. Nicht nur den Text beschönigen. |
-| **Hoch** | Bearbeitbare Stammdaten eindeutig kennzeichnen. Werte bei großer Schrift unter die Bezeichnung setzen. Schwangerschaft beenden und sämtliche Daten löschen als getrennte, bewusst bestätigte Vorgänge anbieten. |
-| **Hoch** | Abo-Kasten mit eindeutiger Aktion versehen, etwa „Plus ansehen“. Probezeit eindeutig dem tatsächlich verfügbaren Tarif zuordnen und den anschließenden Preis verständlich nennen. Den schrägen Gratis-Stempel nicht als einzige Erklärung verwenden. |
+| **Hoch** | Vollendete Wochen und laufende Schwangerschaftswoche eindeutig unterscheiden: beispielsweise „24. Schwangerschaftswoche · 23+0 bis 23+6“. Auswahl, Datum und Startbildschirm synchronisieren. |
+| **Hoch** | Wochenleiste horizontal scrollbar machen. Reiter und Aufgaben müssen bei großen Schriftgrößen mehrzeilig funktionieren; insbesondere französische und polnische Bezeichnungen nicht durch Schriftverkleinerung einpassen. |
+| **Mittel** | Länge und Gewicht ausdrücklich als ungefähre Entwicklungswerte kennzeichnen. Die Darstellung „30 cm / 650 g“ wirkt sonst wie ein individueller Messbefund. Fließtext gegenüber den kleinen Rubriküberschriften stärker gewichten. |
 
-### 6. Essens-Prüfung – Rechts
+### Bildschirm 4 – Werkzeuge · Rechts
 
 | Gewicht | Verbesserung |
 |---|---|
-| **Hoch** | **„Der Rest passt“ streichen.** Stattdessen: „Möglicherweise roher Lachs – Zubereitung prüfen.“ Sichtbare Merkmale, vermutete Zutaten und nicht erkennbare Eigenschaften ausdrücklich unterscheiden. Keine Behauptung wie „gewaschen“ aus einem Foto ableiten. |
-| **Hoch** | „Zutaten prüfen“ zur Hauptaktion machen, Speichern zur Nebenaktion. Unsichere Zutaten und Zubereitungsarten bestätigen oder korrigieren lassen. Die dreiteilige Sicherheitsanzeige entfernen, solange ihre Aussagekraft nicht belastbar begründet ist. |
-| **Hoch** | Dreispaltige Tabelle bei großer Schrift durch Zutatenblöcke mit Beurteilung und Begründung ersetzen. Bildfläche verkleinern, Einschränkungen und nachvollziehbare Quellen direkt beim jeweiligen Ergebnis anzeigen. Warnungen nie allein über Rot, Gelb oder Grün vermitteln. |
+| **Hoch** | „Gewicht & Blutdruck – Mo 64,2“ auflösen. Entweder getrennte Zeilen oder eindeutig beschriftete Messwerte mit Einheiten. Derzeit ist die Zuordnung unnötig unklar. |
+| **Hoch** | Bei langen Bezeichnungen und großer Schrift den letzten Eintrag unter die Funktionsbezeichnung verschieben. Keine Kollision zwischen Übersetzung und rechtsbündigem Wert. Gesamte Zeile antippbar machen. |
+| **Mittel** | Die funktionslosen orangefarbenen Striche entfernen. Stattdessen interaktive Zeilen eindeutig kennzeichnen und „Plus“ auch ohne Farberkennung verständlich machen. Den gewonnenen Platz für größere Beschriftungen nutzen. |
 
-**Gesamturteil:** Die Designrichtung ist deutlich genug differenziert, um sie weiterzuverfolgen. Ich würde keine weitere Runde mit fünf neuen Stilrichtungen finanzieren. Die nächste Runde sollte den Mutterpass-Stil unter realistischen Bedingungen prüfen: kleines iPhone, große Schrift, Französisch, Polnisch und Nachtbetrieb. Vor allem müssen die widersprüchlichen Daten, die Datenschutzarchitektur und die überzogenen Aussagen der Essens-Prüfung gelöst werden. Das sind derzeit die größeren Produktprobleme als die Gestaltung.
+### Bildschirm 5 – Profil · Mitte
+
+| Gewicht | Verbesserung |
+|---|---|
+| **Hoch** | Datenschutzversprechen technisch einhalten: Essensfoto lokal auswerten, wenn alle Daten auf dem Gerät bleiben sollen. Andernfalls muss der gesamte Produktanspruch geändert werden. Datensicherung, Export und Löschung nachvollziehbar zugänglich machen. |
+| **Hoch** | Tarifblock mit eindeutigem Einstieg „Plus ansehen“ versehen. Probezeit dem tatsächlich berechtigten Tarif zuordnen; anschließend fälligen Preis und Verlängerung eindeutig erklären. Den schrägen Gratis-Stempel nicht als Ersatz dafür verwenden. |
+| **Hoch** | Bearbeitbare Stammblattfelder als solche kennzeichnen. Bei großer Schrift Wert unter die Bezeichnung setzen. „Schwangerschaft beenden“ sprachlich von einer medizinischen Handlung unterscheiden, etwa „Schwangerschaft in der App abschließen“, mit sensibler Bestätigung. |
+
+### Bildschirm 6 – Essens-Prüfung · Rechts
+
+| Gewicht | Verbesserung |
+|---|---|
+| **Hoch** | Definitive Freigabe „Der Rest passt“ streichen. Stattdessen beispielsweise: „Möglicherweise roher Lachs – besser weglassen. Die übrigen Zutaten lassen sich anhand des Fotos nicht sicher beurteilen.“ Unsicherheit unmittelbar beim Ergebnis anzeigen. |
+| **Hoch** | Unbekannte Zubereitung ausdrücklich als unbekannt behandeln. Nicht „gewaschen“ behaupten. „Zutaten und Zubereitung prüfen“ zur Hauptaktion machen, Speichern nachordnen. Quellen nur für tatsächlich belegte Aussagen anführen. |
+| **Hoch** | Die dreispaltige Tabelle bei großer Schrift in einzelne Zutatenabschnitte mit Zutat, Einschätzung und Begründung umwandeln. Status immer mit Text vermitteln. Den dekorativen Vorsichtsstempel und die nicht erläuterte Sicherheitsanzeige entfernen. |
+
+**Gesamturteil:** Das Mutterpass-System ist die richtige Designentscheidung. Die größten verbleibenden Risiken liegen nicht in der ästhetischen Qualität, sondern in der vorgetäuschten Präzision, der widersprüchlichen Datenverarbeitung und der zu selbstsicheren Essensbewertung. Gerade weil die Gestaltung professionell und vertrauenswürdig wirkt, müssen diese drei Probleme vor Veröffentlichung gelöst werden.
