@@ -2,7 +2,8 @@
 
 Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koordination/start/haushaltsbuch.md` auf cznay1) · Zweig `claude/haushaltsbuch-leitbild` (von `claude/project-thread-hebc7k`)
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
-Stündlicher Wecker „Wecker › Haushaltsbuch (stündlich)“ besteht (von der Steuerung angelegt) – keinen weiteren anlegen.
+Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
+Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten und grün machen.
 
 ## Stand (neueste oben)
 - 14.12.2026 ca. 21:50 Wien: **Erster Stand gebaut** (nicht kompiliert): eigene Menüleiste, Monat (Tagesstreifen), Tippen (3 Tipps + Rückgängig),
