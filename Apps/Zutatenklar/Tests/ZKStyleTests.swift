@@ -1,27 +1,23 @@
 import XCTest
 @testable import Zutatenklar
 
-/// Grundstil „Zutatenverzeichnis“ (SOLL.md Abschnitt 16): Schriften liegen im App-Paket, Linien in drei Stärken, keine Rundungen.
+/// Grundstil „Leicht“ nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md): runde Karten, feine Linien, Pillen-Knöpfe.
 final class ZKStyleTests: XCTestCase {
-    func testFontFilesAreBundled() {
-        for name in ZKStyle.fontFiles {
-            XCTAssertNotNil(Bundle(for: AppBundleMarker.self).url(forResource: name, withExtension: "ttf")
-                            ?? Bundle.main.url(forResource: name, withExtension: "ttf"), "Schrift fehlt: \(name)")
-        }
+    func testCardsAreRoundedWithinStandard() {
+        XCTAssertGreaterThanOrEqual(ZKStyle.corner, 16)
+        XCTAssertLessThanOrEqual(ZKStyle.corner, 24)
     }
 
-    func testRulesHaveThreeDistinctWeights() {
-        XCTAssertGreaterThan(ZKStyle.ruleHeavy, ZKStyle.ruleMedium)
-        XCTAssertGreaterThan(ZKStyle.ruleMedium, ZKStyle.ruleHair)
-        XCTAssertEqual(ZKStyle.corner, 0)
+    func testLinesAreFine() {
+        XCTAssertLessThanOrEqual(ZKStyle.ruleHeavy, 1)
+        XCTAssertLessThanOrEqual(ZKStyle.ruleMedium, 1)
+        XCTAssertLessThanOrEqual(ZKStyle.ruleHair, ZKStyle.ruleMedium)
     }
 
     func testThemeUsesStyleValues() {
         let theme = AppRecipe.makeTheme(shell: .dock)
         XCTAssertEqual(theme.cornerRadius, ZKStyle.corner)
-        XCTAssertEqual(theme.buttonShape, .block)
+        XCTAssertEqual(theme.buttonShape, .capsule)
         XCTAssertEqual(theme.buttonFill, .solid)
     }
 }
-
-private final class AppBundleMarker {}

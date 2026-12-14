@@ -131,21 +131,24 @@ struct ZKChoiceRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
-                Rectangle().strokeBorder(ZKStyle.ink, lineWidth: 2)
-                if selected {
-                    if square {
-                        Rectangle().fill(ZKStyle.ink)
-                        Image(systemName: "checkmark").font(.system(size: 15, weight: .heavy)).foregroundStyle(ZKStyle.onInk)
-                    } else {
-                        Rectangle().fill(ZKStyle.ink).padding(6)
+                if square {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(selected ? ZKStyle.accent : Color.clear)
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(selected ? ZKStyle.accent : ZKStyle.mute.opacity(0.5), lineWidth: 1.5)
+                    if selected {
+                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
                     }
+                } else {
+                    Circle().strokeBorder(selected ? ZKStyle.accent : ZKStyle.mute.opacity(0.5), lineWidth: 1.5)
+                    if selected { Circle().fill(ZKStyle.accent).padding(6) }
                 }
             }
             .frame(width: 26, height: 26)
             .padding(.top, 1)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(ZKStyle.text(16, weight: .bold))
+                Text(title).font(ZKStyle.text(16, weight: .semibold))
                 Text(detail).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -100,7 +100,7 @@ struct ShelfView: View {
     /// Kasten „Warten auf Antwort“: offene Herstellerfragen zuerst; Tippen öffnet das Produkt zum Eintragen der Antwort.
     private func waitingBox(_ open: [Check]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("shelf.waiting", open.count)).font(ZKStyle.text(16, weight: .bold))
+            Text(T("shelf.waiting", open.count)).font(ZKStyle.text(16, weight: .semibold))
             ForEach(open.prefix(3)) { check in
                 NavigationLink { CheckDetailView(check: check) } label: {
                     VStack(alignment: .leading, spacing: 2) {
@@ -111,7 +111,7 @@ struct ShelfView: View {
                         }
                         if let asked = check.askedMakerAt {
                             Text(T("shelf.asked.since", asked.formatted(.dateTime.day().month())) + " · " + T("shelf.waiting.enter"))
-                                .font(ZKStyle.text(13, weight: .semibold)).underline()
+                                .font(ZKStyle.text(13, weight: .semibold))
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -122,8 +122,7 @@ struct ShelfView: View {
         .foregroundStyle(ZKStyle.ink)
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleMedium))
-        .overlay(alignment: .top) { ZKRule(weight: ZKStyle.ruleHeavy) }
+        .zkCard()
     }
 
     /// Zutaten, nach denen gefragt wurde (fraglich für das eigene Profil), als kurze Zeile.
@@ -146,7 +145,7 @@ struct ShelfView: View {
                             Text(String(repeating: "|", count: min(n, 12))).font(ZKStyle.head(18)).tracking(2)
                                 .foregroundStyle(s.color).lineLimit(1)
                         }
-                        Text(s.word).font(ZKStyle.label(11)).tracking(0.8).textCase(.uppercase)
+                        Text(s.word).font(ZKStyle.label(11))
                             .foregroundStyle(s.color).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(ZKStyle.ink)
@@ -155,7 +154,7 @@ struct ShelfView: View {
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .background(filter == s ? ZKStyle.marker.opacity(0.6) : Color.clear)
                     .overlay(alignment: .leading) {
-                        if index > 0 { Rectangle().fill(ZKStyle.ink).frame(width: ZKStyle.ruleMedium) }
+                        if index > 0 { Rectangle().fill(ZKStyle.line).frame(width: 1) }
                     }
                     .contentShape(Rectangle())
                 }

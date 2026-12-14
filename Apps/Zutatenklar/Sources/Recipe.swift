@@ -10,7 +10,7 @@ enum AppRecipe {
     /// Zutatenverzeichnis der Packung, Textmarker-Gelb als einzige Schmuckfarbe. Vorher „Klar und kühl“ (Kobaltblau/Gelb, Fassung 1).
     static let ink = ZKStyle.ink
     /// Textmarker-Gelb (nur Zweitfarbe, nie Schrift auf Weiß).
-    static let signal = ZKStyle.marker
+    static let signal = ZKStyle.accent
 
     /// Menüleiste: ab Werk wie bisher (`.classic`); hinter dem Schalter `NewSurface` die Leiste mit Kamera-Knopf
     /// in der Mitte (`.dock`), damit kein schwebender Knopf Lexikon, Regal oder Profil verdeckt (Paket ZK-0005).
@@ -28,9 +28,9 @@ enum AppRecipe {
         cornerRadius: ZKStyle.corner,
         scanSymbol: "text.viewfinder",
         surface: .outlined,
-        buttonShape: .block,
+        buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .plain,
+        backdrop: .grouped,
         headingWeight: .bold,
         layout: LayoutVariants(
             shell: shell,

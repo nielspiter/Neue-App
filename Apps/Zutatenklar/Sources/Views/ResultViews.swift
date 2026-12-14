@@ -265,13 +265,12 @@ struct CheckResultContent: View {
         let status = Rules.status(reading, overrides: check.overrides, profile: profile)
         let name = check.productName.isEmpty ? T("product.unknown") : check.productName
         VStack(alignment: .leading, spacing: 6) {
-            ZKRule(weight: ZKStyle.ruleHeavy)
             Text(check.brand.isEmpty ? name : "\(name) · \(check.brand)")
-                .font(ZKStyle.text(12)).tracking(0.8).textCase(.uppercase).foregroundStyle(ZKStyle.mute)
+                .font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
                 .padding(.top, 4)
                 .accessibilityAddTraits(.isHeader)
             Text(status.word)
-                .font(ZKStyle.head(40)).textCase(.uppercase).foregroundStyle(status.color)
+                .font(ZKStyle.head(40, relativeTo: .largeTitle)).foregroundStyle(status.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(T("result.hero.for", profile.diets.map(\.title).joined(separator: " · ")) + ": " + status.word)
             // Astra Runde 1: Ergebnis je Ernährungsweise untereinander (auch bei vier Ernährungsweisen und großer Schrift lesbar).
@@ -418,7 +417,7 @@ struct CheckResultContent: View {
             ZKLabel(T("result.next"))
             if reading.readable != .full, worst != .conflicts {
                 // Nr. 37: auch im Regal nie „keine fragliche Zutat“, solange die Liste nicht ganz gelesen ist.
-                Text(T("result.next.partial")).font(ZKStyle.text(17, weight: .bold))
+                Text(T("result.next.partial")).font(ZKStyle.text(17, weight: .semibold))
                 Text(T("result.next.partial.d")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
                 if let onRetake {
                     Button { onRetake() } label: { Label(T("result.next.partial.button"), systemImage: "camera.viewfinder") }
@@ -427,7 +426,7 @@ struct CheckResultContent: View {
                     Toggle(T("result.shelf"), isOn: $check.onShelf).font(ZKStyle.text(15))
                 }
             } else if worst == .unclear, !questions.isEmpty {
-                Text(T("result.next.ask", questions.count)).font(ZKStyle.text(17, weight: .bold))
+                Text(T("result.next.ask", questions.count)).font(ZKStyle.text(17, weight: .semibold))
                 if onRetake == nil {
                     // Im Prüf-Ablauf steht der Knopf unten; hier im Verlauf direkt im Kasten.
                     Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
@@ -437,17 +436,16 @@ struct CheckResultContent: View {
                     Text(T("ask.done.hint")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
                 }
             } else if worst == .conflicts {
-                Text(T("result.next.conflicts")).font(ZKStyle.text(17, weight: .bold))
+                Text(T("result.next.conflicts")).font(ZKStyle.text(17, weight: .semibold))
                 Text(T("result.next.conflicts.d")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
             } else {
-                Text(T("result.next.fits")).font(ZKStyle.text(17, weight: .bold))
+                Text(T("result.next.fits")).font(ZKStyle.text(17, weight: .semibold))
                 Toggle(T("result.shelf"), isOn: $check.onShelf).font(ZKStyle.text(15))
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleMedium))
-        .overlay(alignment: .top) { ZKRule(weight: ZKStyle.ruleHeavy) }
+        .zkCard()
     }
 
     private var footer: some View {
@@ -497,7 +495,7 @@ struct FootnoteRow: View {
             Text("\(number)").font(ZKStyle.head(18)).foregroundStyle(result.worst.color).frame(minWidth: 16, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(result.displayName).font(ZKStyle.text(16, weight: .bold))
+                    Text(result.displayName).font(ZKStyle.text(16, weight: .semibold))
                     VerdictWord(text: result.worst.word, color: result.worst.color, size: 12)
                 }
                 if diets.count > 1 {

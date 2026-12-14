@@ -54,26 +54,31 @@ struct HomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("home.title")).font(ZKStyle.head(34)).textCase(.uppercase)
+            Text(T("home.title")).font(ZKStyle.head(34))
                 .foregroundStyle(ZKStyle.ink).accessibilityAddTraits(.isHeader)
             Text(T("home.subtitle")).font(ZKStyle.text(16, weight: .semibold))
                 .foregroundStyle(ZKStyle.ink)
         }
     }
 
-    // MARK: Etikett-Rahmen = Kamera-Knopf (Markenzeichen 1)
+    // MARK: Kamera-Karte mit Mandarinen-Fläche (Markenzeichen 1)
 
     private var labelFrame: some View {
         Button(action: onScan) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("home.frame.label")).font(ZKStyle.head(22)).textCase(.uppercase)
+                Text(T("home.frame.label")).font(ZKStyle.label(15))
                 // Astra Runde 1: kein innerer Strich-Rahmen mehr, eine große eindeutige Aktion; die ganze Fläche ist der Knopf.
-                HStack(spacing: 12) {
-                    Image(systemName: "camera.viewfinder").font(.system(size: 30, weight: .regular))
-                    Text(T("home.frame.tap")).font(ZKStyle.text(21, weight: .bold)).multilineTextAlignment(.leading)
+                HStack(spacing: 14) {
+                    Image(systemName: "camera.viewfinder").font(.system(size: 28, weight: .regular))
+                        .foregroundStyle(ZKStyle.accent)
+                        .frame(width: 56, height: 56)
+                        .background(ZKStyle.card, in: Circle())
+                    Text(T("home.frame.tap")).font(ZKStyle.text(20, weight: .semibold)).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(16)
                 .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
+                .background(ZKStyle.marker.opacity(0.55), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 Text(T("home.frame.hint")).font(ZKStyle.text(15))
                 if !core.purchases.hasAccess {
                     Text(core.gate.freeScansLeft == 1 ? T("home.free.one") : T("home.free", core.gate.freeScansLeft))
@@ -81,13 +86,9 @@ struct HomeView: View {
                 }
             }
             .foregroundStyle(ZKStyle.ink)
-            .padding(.horizontal, 14)
-            .padding(.top, 12)
-            .padding(.bottom, 16)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ZKStyle.paper)
-            .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleMedium))
-            .overlay(alignment: .top) { ZKRule(weight: ZKStyle.ruleHeavy) }
+            .zkCard()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -100,22 +101,20 @@ struct HomeView: View {
     private var checkedForStrip: some View {
         Button(action: onShowProfile) {
             HStack(spacing: 0) {
-                Text(T("home.checkedfor")).font(ZKStyle.label(11)).tracking(1.2).textCase(.uppercase)
-                    .foregroundStyle(ZKStyle.onInk)
-                    .padding(.horizontal, 10)
-                    .frame(maxHeight: .infinity)
-                    .background(ZKStyle.ink)
+                Text(T("home.checkedfor")).font(ZKStyle.label(12))
+                    .foregroundStyle(ZKStyle.mute)
+                    .padding(.leading, 14)
                 Text(profile.diets.map(\.title).joined(separator: " · "))
-                    .font(ZKStyle.text(16, weight: .bold)).lineLimit(2).minimumScaleFactor(0.8)
+                    .font(ZKStyle.text(16, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
                     .padding(.horizontal, 10)
                 Spacer(minLength: 6)
-                Text(profile.strictness.title + " ›").font(ZKStyle.text(14)).lineLimit(1)
-                    .padding(.trailing, 10)
+                Text(profile.strictness.title + " ›").font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute).lineLimit(1)
+                    .padding(.trailing, 14)
             }
             .foregroundStyle(ZKStyle.ink)
-            .frame(minHeight: 44)
+            .frame(minHeight: 52)
             .fixedSize(horizontal: false, vertical: true)
-            .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleMedium))
+            .zkCard()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -161,7 +160,7 @@ struct HomeView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(index + 1)").font(ZKStyle.head(20))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T(step.0)).font(ZKStyle.text(16, weight: .bold))
+                        Text(T(step.0)).font(ZKStyle.text(16, weight: .semibold))
                         Text(T(step.1)).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute)
                     }
                 }
@@ -185,7 +184,7 @@ struct HomeView: View {
                 ZKRule(weight: ZKStyle.ruleHair)
             }
             Button(action: onShowShelf) {
-                Text(T("home.all") + " ›").font(ZKStyle.text(15, weight: .semibold)).underline()
+                Text(T("home.all") + " ›").font(ZKStyle.text(15, weight: .semibold))
                     .foregroundStyle(ZKStyle.ink).frame(minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -207,9 +206,9 @@ struct HomeView: View {
                     .onSubmit(submitLookup)
                     .padding(.horizontal, 10)
                     .frame(minHeight: 44)
-                    .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleHair))
+                    .overlay(RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous).strokeBorder(ZKStyle.line, lineWidth: 1))
                 Button(action: submitLookup) {
-                    Text(T("home.lookup.go")).font(ZKStyle.label(13)).tracking(1.0).textCase(.uppercase)
+                    Text(T("home.lookup.go")).font(ZKStyle.label(13))
                         .foregroundStyle(ZKStyle.onInk).padding(.horizontal, 14).frame(minHeight: 44)
                         .background(ZKStyle.ink)
                 }
@@ -266,7 +265,7 @@ struct VerdictWord: View {
     var size: CGFloat = 13
 
     var body: some View {
-        Text(text).font(ZKStyle.label(size)).tracking(0.8).textCase(.uppercase)
+        Text(text).font(ZKStyle.label(size))
             .foregroundStyle(color).multilineTextAlignment(.trailing)
     }
 }

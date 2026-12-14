@@ -1,60 +1,64 @@
 import SwiftUI
 import UIKit
-import CoreText
 
-/// Grundstil „Zutatenverzeichnis“ (Platz 1 der Entwurfs-Fassung 2 vom 14.12.2026, `entwuerfe/gen_frage2.py`, SOLL.md Abschnitt 16).
-/// Vorbild ist die Packung selbst: Schwarz auf Weiß, Balkenlinien in drei Stärken wie die Nährwerttabelle,
-/// schmale Großbuchstaben-Titel (Archivo Narrow), Text in Libre Franklin, Textmarker-Gelb nur für angestrichene Zutaten.
-/// Alle Werte liegen hier zentral, damit ein anderer Grundstil (Kassenbon, Kreidetafel, …) ohne Umbau der Abläufe möglich bleibt.
+/// Grundstil „Leicht“ nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md, Inhaber 14.12.2026 23:25, Vorrang vor allen älteren Stilen).
+/// Kühl-heller Grund, weiße Karten mit feiner Linie (Radius 20), iOS-Systemschrift, ein schwarzer Pillen-Hauptknopf,
+/// eine eigene Akzentfarbe „Mandarine“ (Stilregister). Markenzeichen: angestrichene Zutaten in Mandarinen-Tönung mit Fußnoten-Zahlen.
+/// Ersetzt „Zutatenverzeichnis“ (dicke Linien, schmale Großbuchstaben – fällt nach dem Standard durch).
+/// Alle Werte liegen hier zentral, damit ein anderer Grundstil ohne Umbau der Abläufe möglich bleibt.
 enum ZKStyle {
     // MARK: Farben (hell / dunkel)
-    static let ink = dyn(0x111111, 0xF2F2F2)          // Schrift, Linien, Hauptknopf
-    static let paper = dyn(0xFFFFFF, 0x0E0E0E)        // Hintergrund
-    static let mute = dyn(0x4A4A4A, 0xB4B4B4)         // Nebentext (dunkel genug für Ladenlicht)
-    static let marker = dyn(0xFFE14D, 0x8A6E00)       // Textmarker-Gelb, nur für angestrichene Zutaten
-    static let onInk = dyn(0xFFFFFF, 0x111111)        // Schrift auf dem Hauptknopf
+    static let ink = dyn(0x111318, 0xF2F3F5)          // Schrift, Hauptknopf
+    static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Hintergrund (kühles Hellgrau / echtes Dunkel)
+    static let card = dyn(0xFFFFFF, 0x17181D)         // Karten
+    static let line = dyn(0xECEDF0, 0x2A2B31)         // feine Linien
+    static let mute = dyn(0x6B7280, 0x9CA3AF)         // Nebentext
+    static let accent = dyn(0xF2610D, 0xFF7A33)       // Mandarine: Kamera-Rahmen, Auswahl, Fußnoten
+    static let marker = dyn(0xFFE2CC, 0x5A2A0E)       // Mandarinen-Tönung, nur hinter angestrichenen Zutaten
+    static let onInk = dyn(0xFFFFFF, 0x111318)        // Schrift auf dem Hauptknopf
 
-    // MARK: Linien wie die Nährwerttabelle
-    static let ruleHeavy: CGFloat = 8
-    static let ruleMedium: CGFloat = 3
-    static let ruleHair: CGFloat = 1
-    static let corner: CGFloat = 0
+    // MARK: Linien und Formen (fein, rund)
+    static let ruleHeavy: CGFloat = 1
+    static let ruleMedium: CGFloat = 1
+    static let ruleHair: CGFloat = 0.5
+    static let corner: CGFloat = 20
+    static let smallCorner: CGFloat = 12
 
-    // MARK: Schriften (drei klar verschiedene Stufen)
-    static let headFamily = "Archivo Narrow"
-    static let textFamily = "Libre Franklin"
-
-    /// Titel: schmale Großbuchstaben, groß.
+    // MARK: Schriften: iOS-Systemschrift (SF Pro), wächst mit der Schriftgröße des iPhones mit
+    /// Titel: semibold.
     static func head(_ size: CGFloat = 34, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        custom(headFamily, size: size, relativeTo: style, weight: .bold)
+        system(size, relativeTo: style, weight: .semibold)
     }
-    /// Etikett-Beschriftung: klein, gesperrt, Großbuchstaben (mit `.tracking(1.2)` und `.textCase(.uppercase)` verwenden).
-    static func label(_ size: CGFloat = 12) -> Font {
-        custom(headFamily, size: size, relativeTo: .caption, weight: .bold)
+    /// Kleine Abschnitts-Beschriftung in normaler Schreibweise (grau, semibold).
+    static func label(_ size: CGFloat = 13) -> Font {
+        system(size, relativeTo: .footnote, weight: .semibold)
     }
     /// Lesetext.
     static func text(_ size: CGFloat = 16, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        custom(textFamily, size: size, relativeTo: style, weight: weight)
+        system(size, relativeTo: style, weight: weight)
+    }
+    /// Große Zahl, leicht (SF Pro Rounded).
+    static func number(_ size: CGFloat = 44) -> Font {
+        .system(size: UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: size), weight: .light, design: .rounded)
     }
 
-    private static func custom(_ family: String, size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight) -> Font {
-        registerFonts()
-        guard UIFont(name: family, size: size) != nil || !UIFont.fontNames(forFamilyName: family).isEmpty else {
-            return .system(style, design: .default, weight: weight)   // Rückfall, falls die Datei fehlt
-        }
-        return Font.custom(family, size: size, relativeTo: style).weight(weight)
+    private static func system(_ size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight) -> Font {
+        .system(size: UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size), weight: weight)
     }
 
-    // MARK: Schriften aus dem App-Paket anmelden (ohne Info.plist-Eintrag)
-    static let fontFiles = ["ArchivoNarrow-Variable", "LibreFranklin-Variable"]
-    private static var registered = false
-    static func registerFonts(bundle: Bundle = .main) {
-        guard !registered else { return }
-        registered = true
-        for name in fontFiles {
-            if let url = bundle.url(forResource: name, withExtension: "ttf") {
-                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-            }
+    private static func uiStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
+        switch style {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
         }
     }
 
@@ -67,20 +71,35 @@ enum ZKStyle {
     }
 }
 
-/// Balkenlinie wie in der Nährwerttabelle (schwer, mittel, fein).
+/// Feine Trennlinie.
 struct ZKRule: View {
-    var weight: CGFloat = ZKStyle.ruleHeavy
+    var weight: CGFloat = ZKStyle.ruleHair
     var body: some View {
-        Rectangle().fill(ZKStyle.ink).frame(height: weight).accessibilityHidden(true)
+        Rectangle().fill(ZKStyle.line).frame(height: max(weight, 0.5)).accessibilityHidden(true)
     }
 }
 
-/// Kleine Etikett-Beschriftung über einem Abschnitt („ZULETZT GEPRÜFT“).
+/// Kleine Abschnitts-Beschriftung („Zuletzt geprüft“), normale Schreibweise.
 struct ZKLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(ZKStyle.label()).tracking(1.2).textCase(.uppercase)
-            .foregroundStyle(ZKStyle.ink).accessibilityAddTraits(.isHeader)
+        Text(text).font(ZKStyle.label()).foregroundStyle(ZKStyle.mute).accessibilityAddTraits(.isHeader)
     }
+}
+
+/// Weiße Karte mit Radius 20 und feiner Linie (statt Schatten).
+struct ZKCard: ViewModifier {
+    var radius: CGFloat = ZKStyle.corner
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return content
+            .background(ZKStyle.card, in: shape)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(ZKStyle.line, lineWidth: 1))
+    }
+}
+
+extension View {
+    func zkCard(radius: CGFloat = ZKStyle.corner) -> some View { modifier(ZKCard(radius: radius)) }
 }
