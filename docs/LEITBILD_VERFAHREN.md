@@ -35,7 +35,7 @@ der Inhaber richtet nichts ein.
   und deutlich unterschieden (sonst Gefahr Apple 4.3, zu ähnliche Apps). Rotstift bleibt ausgenommen (Rechtsfrage), Fahrtenbuch
   braucht die Steuerberater-Prüfung.
 - Gleichzeitig höchstens zwei Apps je Zugang in Arbeit (Verbrauch, Reserve Konto 1 ca. 20 %). **Geändert 14.12.2026 (Inhaber: „die Arbeiten insgesamt intensivieren … beide Accounts ausnutzen“): bis zu fünf Leitbild-/Bau-Chats auf Konto 1 gleichzeitig, solange Konto 1 unter ca. 80 % Wochenverbrauch liegt; die 20-%-Reserve bleibt.** Videos: Chat „2 Apps · Videos · Gemini“ (bezahltes Google-Projekt, Inhaber hat am 14.12. ca. 70 nachgeladen); Aufträge in docs/leitbild/videos/auftraege.md.
-- **Neu ab 13.12. ~20:10 UTC (Inhaber): die 10 erfolgversprechendsten Apps zuerst, auch ohne Foto-KI.** Grundlage ist die
+- **Erweitert 14.12. ~03:35 Wien (Inhaber): bis zu 20 Apps, Liste in koordination/SOLL.md Nachtrag 03:35.** **Neu ab 13.12. ~20:10 UTC (Inhaber): die 10 erfolgversprechendsten Apps zuerst, auch ohne Foto-KI.** Grundlage ist die
   „Rangliste ohne Kapital“ (`koordination/projektordner/branchenreport/rangliste-ohne-kapital.json`, Stand 4.12., Plätze 1–10).
   Das ersetzt die Champion-Liste als Startreihenfolge. Wörtlich: „mit diesen erfolgversprechendsten Apps anfängst. Müssen auch
   nicht diese Foto-KI-Apps sein … mach mal so, dass du 10 Apps dort baust“.

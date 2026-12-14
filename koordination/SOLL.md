@@ -414,3 +414,18 @@ Inhaber: „Alle Dinge, die entschieden werden, werden zentral abgelegt, unabhä
   trägt jede Entscheidung dort sofort ein, egal wo sie gefallen ist (Projekt-Chat, Steuerung, Projektseite), und liest die Datei vor jeder Arbeit.
   Die Projektseite (festlegungen) und VERLAUF.md spiegeln sie nur.
 - Die bisherigen Entscheidungen aus SOLL.md, UEBERGABE.md und der Projektseite überträgt jeder Projekt-Chat bei seiner nächsten Runde in seine Datei.
+
+## Nachtrag 14.12.2026 ca. 03:35 Wien: 20 Apps, Schlaf-Tagebuch weiterbauen, Branchenführer in jeder Übersicht (Inhaber, bindend)
+
+Inhaber: „Es soll das Schlaftagebuch weitergebaut werden, und übrigens soll diese App-Programmierung auf die 20 erfolgreichsten oder am
+erfolgversprechendsten Apps ausgedehnt werden. Nicht nur 10, sondern bis 20. Und bei jeder Übersicht der Projektsteuerung soll angegeben werden,
+auf welchen Branchenführer sich die App bezieht, wenn es die Funktionalität weitgehend nachbaut.“
+- Liste der 20 (Rangliste ohne Kapital, ohne die Neins Getrennte Eltern/Familie orten und ohne Rotstift wegen Rechtsfrage): bisherige 10
+  (Kartenwert, Blutdruck, GainPlate/Kalorama, Wortlaut, Trainings-Tagebuch, Jagd-Karte, Bibel & Glaube, Fangbuch, Angebote & E-Rechnung, Schlaf-Tagebuch)
+  + Wiederwert (Rang 16) + Wandklar (Ersatzliste, weit fortgeschritten) + neu: Zyklus & Baby (14, Vorbild Flo), Fundwert/Antiquitäten (15, WorthPoint),
+  Einrichten mit KI (17, AI Decor), Rezepte & Wochenplan (18, ReciMe), Zutatenklar (19, Yuka), Schwangerschaft/Bauchgefühl (20, Nara; Geschwister von
+  Zyklus & Baby, erst danach und deutlich anders), Paket-Verfolgung (21, pkge), Fahrtenbuch (22; vor dem Bau Steuerberater-Prüfung, bis dahin nur Leitbild und Soll).
+  Reihenfolge des Starts: nach Rang, sobald ein Platz frei ist (Verteilungsregel SOLL.md 02:00).
+- Projektseite: Feld `leitbild` je Projekt (Branchenführer, dessen Funktionen nachgebaut werden; eigene Idee = „kein Nachbau“), Spalte in der Übersicht
+  und Zeile im Soll-Konzept. Jeder Projekt-Chat hält es aktuell.
+- Schlaf-Tagebuch („Nachtbuch“, Vorbild Sleep Cycle) wird weitergebaut (Konto 2, Zweig claude/schlaf-leitbild).
