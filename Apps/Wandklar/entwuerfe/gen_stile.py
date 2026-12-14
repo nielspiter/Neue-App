@@ -31,7 +31,7 @@ STILE = [
          form="0–2 px Ecken, 1,5 px Haarlinien, handgezogene Kreidekreise um Fotos, gedrehte Stempel, große Zahl als Kopf",
          hauptfarbe="#3346E0", hintergrund="#ECEEEC", schrift="Bricolage Grotesque / Atkinson Hyperlegible", mono="IBM Plex Mono",
          fonts=gf("Bricolage Grotesque", "Atkinson Hyperlegible", "IBM Plex Mono"),
-         vars={"--bg": "#ECEEEC", "--fg": "#17191A", "--mute": "#5D6466", "--ac": "#3346E0", "--onac": "#FFFFFF", "--ac2": "#F2C230",
+         vars={"--bg": "#ECEEEC", "--fg": "#17191A", "--mute": "#454C4E", "--ac": "#3346E0", "--onac": "#FFFFFF", "--ac2": "#F2C230",
                "--card": "#F7F8F7", "--line": "#BFC5C4", "--radius": "2px", "--stroke": "1.5px",
                "--font": "'Atkinson Hyperlegible',sans-serif", "--font-head": "'Bricolage Grotesque',sans-serif",
                "--mono": "'IBM Plex Mono',monospace", "--ok": "#2E7D4F", "--warn": "#C25E00", "--bad": "#B3261E"}),
@@ -88,7 +88,7 @@ CSS = """<style>
 .ph *{box-sizing:border-box;margin:0;padding:0}
 .sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}
 .pd{padding:0 22px}
-.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.lab{font:600 12.5px/1.3 var(--mono);letter-spacing:.01em;color:var(--mute)}
 .h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}
 .h2{font:700 20px/1.15 var(--font-head)}
 .big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}
@@ -96,12 +96,12 @@ CSS = """<style>
 .hr{border-top:var(--stroke) solid var(--line)}
 .btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}
 .btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}
-.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}
+.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius)}
 .ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}
 .photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}
 .row{display:flex;gap:14px;align-items:center}
 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}
-.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}
+.tb span{font:600 11px var(--font);color:var(--mute);text-align:center}
 .tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}
 .ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}
 </style>"""
@@ -116,17 +116,21 @@ def ph(body, tb=""):
     return f'<div class="ph">{CSS}<div class="sb"><span>9:41</span><span>●●● ▮</span></div>{body}{tb}</div>'
 
 def photo(w, h, circle=True, extra=""):
+    ring = ""
+    if circle:  # Kreidekreis nur um die Fundstelle (Fleck-Mitte), nicht um das ganze Foto
+        cw, chh = int(w * .56), int(h * .5)
+        ring = f'<div style="position:absolute;left:{int(w*.2)}px;top:{int(h*.2)}px;width:{cw}px;height:{chh}px">{chalk(cw, chh, -3)}</div>'
     return (f'<div class="photo" style="width:{w}px;height:{h}px;border-radius:var(--radius);flex:none;overflow:visible">'
-            f'{chalk(w, h) if circle else ""}{extra}</div>')
+            f'{ring}{extra}</div>')
 
 # ---------- Menüleisten ----------
 TABS = ["Prüfen", "Verlauf", "Lüften", "Profil"]
 
 def tb_own(active=0):
-    t = [f'<span class="{"on" if i == active else ""}" style="padding:4px 2px 6px">{x}</span>' for i, x in enumerate(TABS)]
+    t = [f'<span class="{"on" if i == active else ""}" style="padding:0 2px 6px"><i class="ic" style="border-radius:var(--radius);width:22px;height:22px"></i>{x}</span>' for i, x in enumerate(TABS)]
     mid = ('<span style="margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);'
-           'display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em">'
-           '<b style="font:800 26px/1 var(--font-head)">+</b>MARKIEREN</span>')
+           'display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10.5px var(--font)">'
+           '<b style="font:800 26px/1 var(--font-head)">+</b>Neue Stelle</span>')
     return '<div class="tb">' + "".join(t[:2]) + mid + "".join(t[2:]) + "</div>"
 
 def tb_leader(active=0):
@@ -138,6 +142,12 @@ SPOTS = [("Bad", "Fensterlaibung", "so", "Bald handeln", "17 cm", "+3 cm"),
          ("Schlafzimmer", "Außenwandecke", "ob", "Beobachten", "9 cm", "gleich"),
          ("Keller", "Hinter dem Regal", "fa", "Fachleute nötig", "48 cm", "+11 cm")]
 CLS = {"ob": "ok", "so": "wa", "fa": "ba"}
+NUM = {"ob": 1, "so": 2, "fa": 3}
+
+def stufe(k, h=14):
+    bars = "".join(f'<i style="display:inline-block;width:7px;height:{h*(i+1)//3+3}px;margin-right:2px;vertical-align:bottom;'
+                   f'{"background:currentColor" if i < NUM[k] else "border:1.5px solid currentColor"}"></i>' for i in range(3))
+    return f'<span class="{CLS[k]}" style="white-space:nowrap">{bars}<b class="mono" style="font-size:11px;margin-left:4px">Stufe {NUM[k]}/3</b></span>'
 
 # ---------- Bildschirme ----------
 def start_vars():
@@ -149,14 +159,15 @@ def start_vars():
     rows = "".join(
         f'<div class="row" style="padding:14px 0;border-bottom:var(--stroke) solid var(--line)">{photo(64, 64)}'
         f'<div style="flex:1;margin-left:6px"><div style="font:700 17px var(--font-head)">{r}</div><div class="mu sm">{s}</div>'
-        f'<div class="{CLS[k]}" style="margin-top:6px"><span class="stamp">{st}</span></div></div>'
+        f'<div style="margin-top:6px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><span class="{CLS[k]}"><span class="stamp">{st}</span></span>{stufe(k)}</div></div>'
         f'<div style="text-align:right"><div class="mono" style="font-size:15px;font-weight:600">{cm}</div><div class="mu sm mono">{d}</div></div></div>'
         for r, s, k, st, cm, d in SPOTS)
     ticks = "".join(f'<i style="flex:1;height:{26 if i == 0 else 12}px;margin-right:3px;background:{"var(--ac)" if i in (0, 6, 9) else "var(--line)"}"></i>' for i in range(14))
     v2 = ph('<div class="pd" style="padding-top:6px"><div class="lab">Wohnung · 3 Stellen · 14. Dez.</div>'
             '<div class="row" style="align-items:flex-end;margin:10px 0 4px"><div class="big ac">1</div>'
             '<div class="h1" style="padding-bottom:4px">Stelle<br>wächst.</div></div>'
-            '<p class="sm" style="margin-bottom:12px">Bad, Fensterlaibung: heute Kontrollfoto machen.</p>'
+            '<p class="sm" style="margin-bottom:10px">Bad, Fensterlaibung: heute Kontrollfoto machen.</p>'
+            '<div class="btn" style="margin-bottom:14px;padding:13px">Kontrollfoto Bad jetzt</div>'
             f'<div class="hr"></div>{rows}'
             '<div class="lab" style="margin:14px 0 6px">Kontrollfotos · nächste 14 Tage</div>'
             f'<div style="display:flex;align-items:flex-end">{ticks}</div>'
@@ -221,8 +232,9 @@ def ablauf_vars():
     ]
 
 def bg_dim():
-    return ('<div class="pd" style="opacity:.35"><div class="lab">Wohnung · 3 Stellen</div><div class="h1" style="margin:10px 0">1 Stelle wächst.</div>'
-            + "".join('<div class="hr" style="height:84px"></div>' for _ in range(5)) + "</div>")
+    """Echter Start-Inhalt (Platz 1) über der Leiste, damit die Gegenprobe nur die Leiste vergleicht."""
+    h = start_vars()[1][2]
+    return h.split('<span>●●● ▮</span></div>', 1)[1].rsplit('<div class="tb">', 1)[0]
 
 def leiste_vars():
     v1 = ph(bg_dim(), tb_leader(0))
@@ -252,7 +264,7 @@ def verlauf_vars():
         mx = 50
         cells = "".join(f'<div style="flex:1"><div class="photo" style="height:52px;border-radius:var(--radius)"></div>'
                         f'<div style="height:6px;margin-top:6px;background:var(--line)"><div class="{CLS[k]}" style="height:6px;width:{int(s/mx*100)}%;background:currentColor"></div></div>'
-                        f'<div class="mono" style="font-size:11px;margin-top:3px">{s} cm · {d}</div></div>' for s, d in sizes)
+                        f'<div class="mono" style="font-size:12px;margin-top:3px"><b>{s} cm</b><br>{d}</div></div>' for s, d in sizes)
         return f'<div style="display:flex;gap:6px">{cells}</div>'
     g = ""
     for (r, sp, k, st, cm, dd), sizes in zip(SPOTS, [[(12, "1.12."), (14, "6.12."), (14, "10.12."), (17, "14.12.")],
@@ -260,7 +272,7 @@ def verlauf_vars():
                                                      [(30, "20.11."), (37, "1.12."), (48, "13.12.")]]):
         g += (f'<div style="padding:12px 0;border-bottom:var(--stroke) solid var(--line)"><div class="row" style="justify-content:space-between;margin-bottom:8px">'
               f'<b style="font:700 16px var(--font-head)">{r} · {sp}</b><span class="{CLS[k]}"><span class="stamp">{st}</span></span></div>{strip(sizes, k)}</div>')
-    v2 = ph('<div class="pd"><div class="lab">Verlauf · Wachstumsmaß je Stelle</div><div class="h1" style="margin:6px 0 8px">3 Stellen</div>'
+    v2 = ph('<div class="pd"><div class="lab">Verlauf · Balken = Größe der Stelle (voll = 50 cm)</div><div class="h1" style="margin:6px 0 8px">3 Stellen</div>'
             f'{g}<div class="row" style="margin-top:14px"><div class="btn2" style="flex:1">Früher ↔ heute</div><div class="btn2" style="flex:1">PDF für Vermieter</div></div></div>', tb_own(1))
     cal = "".join(f'<span class="mono" style="width:14.28%;text-align:center;padding:9px 0;{"color:var(--ac);font-weight:700;text-decoration:underline" if d in (1, 6, 10, 12, 13, 14) else ""}">{d}</span>' for d in range(1, 32))
     v3 = ph('<div class="pd"><div class="lab">Dezember 2026</div><div class="h1" style="margin:6px 0 12px">Kalender</div>'
@@ -290,7 +302,7 @@ def befund_vars():
                     for i, t in enumerate(["Heute 3× 10 Min. stoßlüften, Heizung nicht unter 18 °C.", "Möbel 10 cm von der Außenwand abrücken.", "In 7 Tagen Kontrollfoto – Wandklar erinnert."], 1))
     v2 = ph('<div class="pd"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lab">Bad · Fensterlaibung · 14.12.</div>'
             '<div class="wa" style="margin:12px 0 6px"><span class="stamp" style="font-size:17px;padding:6px 12px;border-width:3px">Bald handeln</span></div>'
-            '<p class="sm">Sicherheit der Einschätzung: <b>mittel</b></p></div>'
+            f'<div style="margin-bottom:6px">{stufe("so", 18)}</div><p class="sm">Sicherheit: <b>mittel</b> – das Foto zeigt typische Flecken, aber Kondenswasser sieht ähnlich aus.</p></div>'
             f'<div style="position:relative;margin:8px 6px 0 0">{photo(96, 96)}<p class="mono" style="font-size:10.5px;margin-top:8px;text-align:center">≈ 12 × 8 cm</p></div></div>'
             f'<div class="lab" style="margin:16px 0 2px">Heute tun</div>{steps}'
             '<div style="border:var(--stroke) dashed var(--fg);padding:10px 12px;margin:14px 0"><div class="lab">Könnte auch sein</div>'
