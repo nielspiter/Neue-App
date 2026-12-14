@@ -1,7 +1,8 @@
 import Foundation
 
 /// Schalter für die neue Oberfläche von Zutatenklar (Paket ZK-0004).
-/// Ab Werk AUS: ohne Startargument sieht die App aus wie bisher. Zum Ansehen: Startargument `-newSurface YES`.
+/// Ab 14.12.2026 ab Werk AN (Leitbild Yuka, Platz 1 der Entwurfsseite: Kamera-Knopf in der Mitte der Leiste).
+/// Zurück zur alten Oberfläche nur noch zum Vergleich: Startargument `-newSurface NO`.
 /// Den Ab-Werk-Wert kennt nur diese Datei; andere Stellen fragen `NewSurface.isOn`, nie den Schlüssel roh ab
 /// (Lehre aus GainPlate: rohes Lesen ließ Stellen ab Werk falsch stehen).
 enum NewSurface {
@@ -9,7 +10,7 @@ enum NewSurface {
     /// Freigabe für alle. Bis dahin nur über das Startargument.
     static let released = false
     /// Ab-Werk-Wert, wenn nichts gespeichert ist.
-    static let factoryDefault = false
+    static let factoryDefault = true
 
     static var isOn: Bool { isOn(defaults: .standard) }
 

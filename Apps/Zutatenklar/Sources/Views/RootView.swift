@@ -12,21 +12,24 @@ struct RootView: View {
     @State private var shotCard: Check?
     @State private var shotList = false
     @State private var lexiconQuery = ""
+    /// Sprache gewechselt (Profil → Sprache): Menüleiste und alle Reiter neu zeichnen, der gewählte Reiter bleibt.
+    @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
     var body: some View {
         TabShell(
             tabs: [
+                // Reihenfolge nach dem Leitbild (LEITBILD.md F1/F7): Prüfen mit Kamera zuerst, Verlauf als zweiter Reiter.
                 ShellTab(id: "check", title: T("tab.check"), systemImage: "text.viewfinder") {
                     HomeView(onScan: { showScan = true }, onLookup: { query in
                         lexiconQuery = query
                         tab = "lexicon"
                     }, onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" })
                 },
+                ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "clock.arrow.circlepath") {
+                    ShelfView(onScan: { showScan = true })
+                },
                 ShellTab(id: "lexicon", title: T("tab.lexicon"), systemImage: "books.vertical") {
                     LexiconView(query: $lexiconQuery)
-                },
-                ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "square.grid.3x2") {
-                    ShelfView(onScan: { showScan = true })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -39,6 +42,7 @@ struct RootView: View {
             hidesScanButtonOn: ["check", "shelf"],
             onScan: { showScan = true }
         )
+        .id(language)
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }

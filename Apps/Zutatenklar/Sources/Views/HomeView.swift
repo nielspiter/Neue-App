@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: eigenes Prüfprofil, großer Prüf-Knopf, schnelles Nachschlagen einer E-Nummer, zuletzt geprüft.
+/// Start (Leitbild F1, Platz 1 der Entwurfsseite): oben die große Kamera-Fläche – ein Tipp bis zur Kamera –,
+/// darunter das eigene Prüfprofil, schnelles Nachschlagen einer E-Nummer und zuletzt geprüft.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
@@ -24,8 +25,8 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    profileCard
                     scanCard
+                    profileCard
                     lookupCard
                     if !openQuestions.isEmpty { questionsCard }
                     if checks.isEmpty {
@@ -66,22 +67,45 @@ struct HomeView: View {
         .accessibilityHint(T("home.profile.hint"))
     }
 
+    /// Große Kamera-Fläche: die ganze Fläche ist der Knopf (ein Tipp bis zur Kamera).
     private var scanCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("home.scan.title")).font(theme.heading(.title2))
-            Text(T("home.scan.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            Button(action: onScan) {
-                Label(T("scan.button"), systemImage: "text.viewfinder")
+        Button(action: onScan) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("home.scan.title")).font(theme.heading(.title2)).foregroundStyle(.white)
+                        Text(T("home.scan.sub")).font(theme.font(.subheadline)).foregroundStyle(.white.opacity(0.85))
+                    }
+                    Spacer(minLength: 8)
+                }
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+                        .foregroundStyle(.white.opacity(0.55))
+                    VStack(spacing: 8) {
+                        Image(systemName: "text.viewfinder").font(.system(size: 44, weight: .regular))
+                        Text(T("scan.button")).font(theme.font(.headline, weight: .semibold))
+                    }
+                    .foregroundStyle(.white)
+                }
+                .frame(height: 150)
+                if !core.purchases.hasAccess {
+                    Text(core.gate.freeScansLeft == 1 ? T("home.free.one") : T("home.free", core.gate.freeScansLeft))
+                        .font(theme.font(.footnote)).foregroundStyle(.white.opacity(0.8))
+                }
             }
-            .buttonStyle(.primary)
-            if !core.purchases.hasAccess {
-                Text(core.gate.freeScansLeft == 1 ? T("home.free.one") : T("home.free", core.gate.freeScansLeft))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Immer dunkles Tintenblau (auch im Dunkelmodus), damit weiße Schrift gut lesbar bleibt.
+            .background(Color(hex: 0x243B5A).gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                Circle().fill(theme.accentSecondary).frame(width: 12, height: 12).padding(16).accessibilityHidden(true)
             }
+            .contentShape(Rectangle())
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("scan.button"))
+        .accessibilityHint(T("home.scan.sub"))
     }
 
     private var lookupCard: some View {

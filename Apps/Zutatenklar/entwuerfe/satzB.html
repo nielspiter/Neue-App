@@ -1,0 +1,203 @@
+<style>
+figure.mock .b-s{--bg:#F6F2EA;--card:#FFFDF8;--ink:#1E2A3A;--mut:#66707C;--pri:#243B5A;--on:#fff;--amb:#D99A2B;--line:#E3DCCD;--soft:#ECE6D8;--ok:#4F8A5E;--okb:#E2EEE3;--mid:#C48A1C;--midb:#F7EBCF;--no:#B14A40;--nob:#F4DEDA;position:absolute;inset:0;background:var(--bg);color:var(--ink);font:12px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:hidden}
+figure.mock .b-dk{--bg:#131B27;--card:#1D2735;--ink:#E8EDF3;--mut:#9AA8B8;--pri:#9DB4D1;--on:#131B27;--line:#2C3949;--soft:#263243;--ok:#6DB07C;--okb:#1F3328;--mid:#E0A83A;--midb:#3A2F17;--no:#E07A6E;--nob:#3C2321}
+.b-s *{box-sizing:border-box;margin:0}
+.b-ser{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+.b-sb{height:26px;display:flex;justify-content:space-between;align-items:center;padding:5px 20px 0;font-size:11px;font-weight:600}
+.b-tab{position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:flex-start;padding-top:6px}
+.b-ti{flex:1;text-align:center;font-size:10px;color:var(--mut)}
+.b-ti i{display:block;font-style:normal;font-size:16px;line-height:20px}
+.b-ti.on{color:var(--pri);font-weight:700}
+.b-dk .b-ti.on{color:var(--amb)}
+.b-cm{flex:1;display:flex;justify-content:center}
+.b-cm span{width:46px;height:40px;border-radius:12px;background:var(--amb);color:#2B1D00;font-size:19px;line-height:40px;text-align:center;margin-top:-10px;box-shadow:0 2px 6px rgba(36,59,90,.3)}
+.b-card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 12px 8px;padding:9px 10px}
+.b-row{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 12px 5px;padding:6px 9px;display:flex;align-items:center;gap:8px}
+.b-f{flex:1;min-width:0}
+.b-r1{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-r2{font-size:10px;color:var(--mut);line-height:1.3}
+.b-lab{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);padding:4px 14px 4px}
+.b-d{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.b-d.g{background:var(--ok)}.b-d.a{background:var(--mid)}.b-d.r{background:var(--no)}
+.b-w{font-size:11px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.b-w.g{color:var(--ok)}.b-w.a{color:var(--mid)}.b-w.r{color:var(--no)}
+.b-btn{background:var(--pri);color:var(--on);border-radius:11px;padding:10px;text-align:center;font-weight:700;font-size:13px}
+.b-btn.am{background:var(--amb);color:#2B1D00}
+.b-btn.gh{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+.b-dk .b-btn.gh{color:var(--ink);border-color:var(--mut)}
+.b-sr{margin:0 12px 6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--mut);font-size:12px;display:flex;gap:7px}
+.b-ch{display:inline-block;border-radius:12px;padding:3px 9px;font-size:10px;font-weight:700;background:var(--soft);color:var(--pri);margin:0 3px 4px 0;white-space:nowrap}
+.b-dk .b-ch{color:var(--ink)}
+.b-ch.on{background:var(--pri);color:var(--on)}
+.b-ch.am{background:var(--midb);color:var(--mid)}
+.b-th{width:34px;height:34px;border-radius:8px;flex:none;text-align:center;line-height:34px;font-size:15px;color:#fff}
+.b-pin{position:absolute;width:18px;height:18px;border:3px solid var(--amb)}
+.b-ln{height:4px;background:rgba(255,255,255,.55);border-radius:2px;margin:5px 0}
+.b-tg{width:34px;height:20px;border-radius:10px;background:var(--soft);position:relative;flex:none}
+.b-tg:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.b-tg.on{background:var(--pri)}.b-tg.on:after{left:16px}
+.b-sg{display:flex;gap:4px}.b-sg div{flex:1;text-align:center;padding:7px 2px;border-radius:9px;background:var(--soft);font-weight:700;font-size:11px;color:var(--mut)}
+.b-sg div.on{background:var(--pri);color:var(--on)}
+.b-note{font-size:10px;color:var(--mut);padding:0 14px;line-height:1.35}
+.b-dim{position:absolute;inset:0;background:rgba(19,27,39,.6)}
+</style>
+<figure class="mock" data-screen="start" data-id="B1"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 14px 8px"><span class="b-ser" style="font-size:19px;font-weight:700;color:var(--pri)">Zutatenklar</span><span class="b-ch on" style="margin:0">☺ Halal · üblich</span></div>
+<div style="margin:0 12px 8px;background:var(--pri);border-radius:14px;padding:12px;color:#fff;position:relative;height:186px">
+<div class="b-ser" style="font-size:20px;line-height:1.15;font-weight:700">Zutatenliste<br>fotografieren</div>
+<div style="position:absolute;right:12px;top:12px;width:88px;height:64px;border-radius:6px;background:rgba(255,255,255,.1);padding:8px"><div class="b-ln"></div><div class="b-ln" style="width:70%"></div><div class="b-ln"></div><div class="b-ln" style="width:50%"></div></div>
+<div style="font-size:11px;margin-top:10px;color:#D8E1EC">Ein Tipp, dann Foto. Das Urteil kommt in Sekunden.</div>
+<div class="b-btn am" style="position:absolute;left:12px;right:12px;bottom:12px;font-size:14px">◉ Kamera öffnen</div></div>
+<div style="padding:0 12px 6px"><span class="b-ch am">✓ Auch Importware</span><span class="b-ch am">✓ Ohne Barcode</span><span class="b-ch am">✓ Kein Konto</span></div>
+<div class="b-sr"><span>⌕</span><span>E-Nummer oder Zutat suchen …</span></div>
+<div style="padding:0 12px 4px"><span class="b-ch">E 120</span><span class="b-ch">E 471</span><span class="b-ch">E 441</span><span class="b-ch">E 904</span><span class="b-ch">E 322</span></div>
+<div class="b-lab">Zuletzt geprüft</div>
+<div class="b-row"><span class="b-d a"></span><div class="b-f"><div class="b-r1">Waldbeer-Fruchtgummi</div><div class="b-r2">Beispielmarke · heute</div></div><span class="b-w a">Fraglich</span></div>
+<div class="b-row"><span class="b-d g"></span><div class="b-f"><div class="b-r1">Sesamriegel (Import)</div><div class="b-r2">Beispielmarke · gestern</div></div><span class="b-w g">Passt</span></div>
+<div class="b-tab"><div class="b-ti on"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B1</b> Kamera-Karte – Große tintenblaue Karte mit Knopf „Kamera öffnen“, Vorsprung-Chips, Schnellsuche mit E-Nummern.</figcaption></figure>
+
+<figure class="mock" data-screen="start" data-id="B2"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="b-ser" style="font-size:21px;font-weight:700;padding:0 14px 2px;line-height:1.15;color:var(--pri)">Was steht auf<br>der Packung?</div>
+<div class="b-sub" style="font-size:11px;color:var(--mut);padding:0 14px 8px">Liste einrahmen, Foto machen, fertig.</div>
+<div style="margin:0 12px 8px;height:182px;border-radius:14px;background:#2E3D4F;position:relative;overflow:hidden">
+<div class="b-pin" style="left:14px;top:14px;border-right:0;border-bottom:0"></div><div class="b-pin" style="right:14px;top:14px;border-left:0;border-bottom:0"></div><div class="b-pin" style="left:14px;bottom:56px;border-right:0;border-top:0"></div><div class="b-pin" style="right:14px;bottom:56px;border-left:0;border-top:0"></div>
+<div style="position:absolute;left:34px;right:34px;top:34px"><div class="b-ln"></div><div class="b-ln" style="width:80%"></div><div class="b-ln"></div><div class="b-ln" style="width:60%"></div></div>
+<div style="position:absolute;left:0;right:0;bottom:10px;text-align:center"><span class="b-btn am" style="display:inline-block;padding:9px 26px">◉ Foto aufnehmen</span></div></div>
+<div style="margin:0 12px 8px;border-left:4px solid var(--amb);background:var(--midb);border-radius:6px;padding:7px 9px;font-size:11px"><b>Importware, kein Strichcode?</b><br><span style="color:var(--mut)">Kein Problem: wir lesen die Zutatenliste selbst.</span></div>
+<div class="b-card" style="display:flex;align-items:center;gap:8px"><span class="b-ic" style="width:26px;height:26px;border-radius:8px;background:var(--pri);color:#fff;text-align:center;line-height:26px">☺</span><div class="b-f"><div class="b-r1">Geprüft für: Halal, Vegetarisch</div><div class="b-r2">Strenge: üblich</div></div><span style="color:var(--pri);font-weight:700;font-size:11px">Ändern</span></div>
+<div class="b-sr" style="margin-bottom:4px"><span>⌕</span><span>Lexikon: E 471, Karmin, Gelatine …</span></div>
+<div class="b-note">Lexikon: ohne Netz, immer gratis.</div>
+<div class="b-tab"><div class="b-ti on"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B2</b> Sucher im Vordergrund – Der Kamera-Sucher füllt den Start, darunter ein Amber-Hinweis für Importware und die Profilzeile.</figcaption></figure>
+
+<figure class="mock" data-screen="ergebnis" data-id="B1"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div style="display:flex;justify-content:space-between;padding:0 14px 4px;font-size:12px;color:var(--pri);font-weight:600"><span>‹ Verlauf</span><span>Teilen ⇪</span></div>
+<div style="padding:0 14px 6px"><div class="b-ser" style="font-size:15px;font-weight:700">Waldbeer-Fruchtgummi</div><div class="b-r2">Beispielmarke · für Halal, üblich</div></div>
+<div style="margin:0 12px 6px;background:var(--midb);border-left:6px solid var(--mid);border-radius:10px;padding:8px 12px"><div class="b-ser" style="font-size:30px;font-weight:700;color:var(--mid);line-height:1.05">? Fraglich</div><div style="font-size:11px;margin-top:3px">3 von 9 Zutaten brauchen eine Antwort.</div></div>
+<div class="b-lab">Darauf achten · 3</div>
+<div class="b-row" style="padding:5px 9px"><span class="b-d a"></span><div class="b-f"><div class="b-r1">Gelatine</div><div class="b-r2">Tierart nicht angegeben · Tabelle</div></div><span style="color:var(--mut)">›</span></div>
+<div class="b-row" style="padding:5px 9px"><span class="b-d a"></span><div class="b-f"><div class="b-r1">E 120 Karmin</div><div class="b-r2">wird unterschiedlich gesehen</div></div><span style="color:var(--mut)">›</span></div>
+<div class="b-row" style="padding:5px 9px"><span class="b-d a"></span><div class="b-f"><div class="b-r1">E 471 Mono- und Diglyceride</div><div class="b-r2">pflanzlich oder tierisch? Packung schweigt</div></div><span style="color:var(--mut)">›</span></div>
+<div class="b-lab">Unbedenklich für dein Profil · 6</div>
+<div class="b-card" style="padding:7px 10px 3px;font-size:11px"><span style="margin-right:8px;white-space:nowrap"><span class="b-d g"></span> Zucker</span><span style="margin-right:8px;white-space:nowrap"><span class="b-d g"></span> Glukosesirup</span><span style="margin-right:8px;white-space:nowrap"><span class="b-d g"></span> Citronensäure</span><span style="margin-right:8px;white-space:nowrap"><span class="b-d g"></span> Fruchtsaft</span><span style="margin-right:8px;white-space:nowrap"><span class="b-d g"></span> Aroma</span><span style="white-space:nowrap"><span class="b-d g"></span> Carnaubawachs</span></div>
+<div style="padding:0 12px"><div class="b-btn am" style="font-size:12px;padding:9px">✉ Frage an den Hersteller</div></div>
+<div class="b-note" style="padding-top:6px">Kein religiöses Urteil. Wir zeigen, was die Packung sagt und was offen ist.</div>
+<div class="b-tab"><div class="b-ti on"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B1</b> Wort mit Farbstreifen – Urteil „Fraglich“ als großes Serifenwort auf Bernstein, dann drei Zutaten mit Punkt und eine Punkt-Wolke für Unbedenkliches.</figcaption></figure>
+
+<figure class="mock" data-screen="ergebnis" data-id="B2"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div style="padding:0 14px 5px"><div class="b-ser" style="font-size:14px;font-weight:700">Waldbeer-Fruchtgummi</div><div class="b-r2">Beispielmarke · Prüfung von heute, 9:38</div></div>
+<div style="display:flex;gap:4px;padding:0 12px 6px"><div class="b-ch" style="flex:1;text-align:center;margin:0;padding:4px 0"><span class="b-d a" style="width:8px;height:8px"></span> Halal</div><div class="b-ch on" style="flex:1;text-align:center;margin:0;padding:4px 0">Vegan</div><div class="b-ch" style="flex:1;text-align:center;margin:0;padding:4px 0"><span class="b-d r" style="width:8px;height:8px"></span> Vegetarisch</div></div>
+<div style="margin:0 12px 6px;background:var(--no);border-radius:10px;padding:10px 12px;color:#fff"><div style="font-size:10px;letter-spacing:.6px;text-transform:uppercase;opacity:.85">Für dein Profil Vegan</div><div class="b-ser" style="font-size:28px;font-weight:700;line-height:1.1">✕ Passt nicht</div><div style="font-size:11px;margin-top:2px">2 Zutaten sind tierisch.</div></div>
+<div class="b-card" style="padding:4px 10px"><div class="b-lab" style="padding:4px 0 2px">Darauf achten</div>
+<div style="display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><span class="b-d r"></span><div class="b-f"><b>Gelatine</b> <span class="b-r2">aus Knochen und Haut</span></div></div>
+<div style="display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><span class="b-d r"></span><div class="b-f"><b>E 120 Karmin</b> <span class="b-r2">aus Schildläusen</span></div></div>
+<div style="display:flex;gap:7px;align-items:center;padding:4px 0"><span class="b-d a"></span><div class="b-f"><b>E 471</b> <span class="b-r2">Herkunft unklar</span></div></div></div>
+<div class="b-card" style="padding:4px 10px"><div class="b-lab" style="padding:4px 0 2px">Unbedenklich für dein Profil</div>
+<div style="font-size:11px;padding-bottom:4px"><span class="b-d g"></span> Zucker <span class="b-d g"></span> Glukosesirup <span class="b-d g"></span> Citronensäure <span class="b-d g"></span> Fruchtsaft <span class="b-d g"></span> Aroma <span class="b-d g"></span> Carnaubawachs</div></div>
+<div class="b-card" style="background:var(--soft);padding:7px 10px"><div class="b-r2" style="color:var(--ink)">„Guten Tag, ist die Gelatine in Ihrem Waldbeer-Fruchtgummi tierischen Ursprungs?“</div><div style="font-size:11px;font-weight:700;color:var(--pri);padding-top:3px">Kopieren · Teilen · Erinnerung in 7 Tagen</div></div>
+<div class="b-note">Kein religiöses Urteil, nur die Angaben der Packung.</div>
+<div class="b-tab"><div class="b-ti on"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B2</b> Ein Profil pro Reiter – Rotes Urteilsfeld für Vegan, Umschalter zeigt die Stufe der anderen Profile, Herstellerfrage als fertiger Text.</figcaption></figure>
+
+<figure class="mock" data-screen="menue" data-id="B1"><div class="phone"><div class="b-s" style="background:#0F1620;color:#fff;--card:#1D2735;--line:#2C3949;--mut:#9AA8B8"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div style="display:flex;justify-content:space-between;padding:2px 14px 6px;font-size:13px"><span>✕</span><b>Zutatenliste</b><span style="opacity:.6">Blitz ϟ</span></div>
+<div style="margin:0 12px;height:300px;border-radius:12px;background:#2A3747;position:relative">
+<div class="b-pin" style="left:12px;top:12px;border-right:0;border-bottom:0"></div><div class="b-pin" style="right:12px;top:12px;border-left:0;border-bottom:0"></div><div class="b-pin" style="left:12px;bottom:12px;border-right:0;border-top:0"></div><div class="b-pin" style="right:12px;bottom:12px;border-left:0;border-top:0"></div>
+<div style="position:absolute;left:30px;right:30px;top:50px"><div class="b-ln"></div><div class="b-ln" style="width:85%"></div><div class="b-ln"></div><div class="b-ln" style="width:70%"></div><div class="b-ln"></div><div class="b-ln" style="width:90%"></div><div class="b-ln" style="width:40%"></div></div>
+<div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#D8E1EC">Zutatenliste ganz ins Bild, gerade halten</div></div>
+<div style="display:flex;gap:6px;padding:10px 12px 8px">
+<div style="flex:1;border:1.5px solid var(--amb);border-radius:9px;padding:5px;text-align:center;font-size:10px"><b style="color:var(--amb)">1 Liste ✓</b><br>aufgenommen</div>
+<div style="flex:1;border:1.5px dashed #6B7A8B;border-radius:9px;padding:5px;text-align:center;font-size:10px"><b>2 Rest ＋</b><br>falls sie weiterläuft</div>
+<div style="flex:1;border:1.5px dashed #6B7A8B;border-radius:9px;padding:5px;text-align:center;font-size:10px"><b>3 Siegel ＋</b><br>falls vorhanden</div></div>
+<div style="display:flex;align-items:center;gap:12px;padding:0 14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--amb);color:#2B1D00;text-align:center;line-height:56px;font-size:26px;flex:none">◉</span><div class="b-btn am" style="flex:1;font-size:12px">Prüfen (1 Foto)</div></div>
+<div style="text-align:center;font-size:10px;color:#9AA8B8;padding-top:8px">Bis zu 3 Fotos · Zustimmung zur Auswertung vor dem Senden</div></div></div><figcaption><b>B1</b> Kamera mit Foto-Fächern – Kamera-Bildschirm ohne Leiste: Sucher, drei Fächer (Liste, Rest, Siegel), Auslöser und „Prüfen“.</figcaption></figure>
+
+<figure class="mock" data-screen="menue" data-id="B2"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="b-ser" style="font-size:19px;font-weight:700;padding:2px 14px;color:var(--pri)">Zutatenklar</div>
+<div style="margin:6px 12px;background:var(--pri);height:110px;border-radius:14px"></div><div class="b-sr"><span>⌕</span><span>E-Nummer suchen …</span></div>
+<div class="b-dim"></div>
+<div style="position:absolute;left:0;right:0;bottom:60px;background:var(--card);border-radius:18px 18px 0 0;padding:8px 14px 12px">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px"></div>
+<div class="b-ser" style="font-size:16px;font-weight:700">Was nehmen wir auf?</div><div class="b-r2" style="margin-bottom:6px">Bis zu 3 Fotos pro Prüfung</div>
+<div class="b-row" style="margin:0 0 4px"><span class="b-th" style="background:var(--pri)">1</span><div class="b-f"><div class="b-r1">Zutatenliste</div><div class="b-r2">Pflicht · wichtigstes Foto</div></div><span class="b-w g">✓</span></div>
+<div class="b-row" style="margin:0 0 4px"><span class="b-th" style="background:var(--mut)">2</span><div class="b-f"><div class="b-r1">Rest der Liste</div><div class="b-r2">wenn sie um die Ecke weiterläuft</div></div><span style="color:var(--pri);font-weight:700">＋</span></div>
+<div class="b-row" style="margin:0 0 8px"><span class="b-th" style="background:var(--mut)">3</span><div class="b-f"><div class="b-r1">Siegel</div><div class="b-r2">„gesehen, nicht von uns geprüft“</div></div><span style="color:var(--pri);font-weight:700">＋</span></div>
+<div style="display:flex;gap:6px"><div class="b-btn am" style="flex:1;font-size:12px">◉ Kamera</div><div class="b-btn gh" style="flex:1;font-size:12px">▣ Aus Fotos</div></div></div>
+<div class="b-tab"><div class="b-ti on"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B2</b> Auswahl-Blatt – Mittlerer Kamera-Knopf öffnet ein Blatt mit den drei Foto-Arten als Liste, darunter Kamera oder Fotomediathek.</figcaption></figure>
+
+<figure class="mock" data-screen="verlauf" data-id="B1"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="b-ser" style="font-size:22px;font-weight:700;padding:2px 14px 6px;color:var(--pri)">Verlauf</div>
+<div style="padding:0 12px 4px"><span class="b-ch on">Alle 14</span><span class="b-ch am">⏳ Warten auf Antwort 2</span><span class="b-ch">★ Gemerkt 5</span></div>
+<div class="b-row"><span class="b-th" style="background:#8E5B8F">▦</span><div class="b-f"><div class="b-r1">Waldbeer-Fruchtgummi</div><div class="b-r2">Beispielmarke · heute</div></div><span class="b-w a"><span class="b-d a"></span>Fraglich</span></div>
+<div class="b-row"><span class="b-th" style="background:#B9803A">▦</span><div class="b-f"><div class="b-r1">Sesamriegel (Import)</div><div class="b-r2">Beispielmarke · gestern</div></div><span class="b-w g"><span class="b-d g"></span>Passt</span></div>
+<div class="b-row"><span class="b-th" style="background:#5C7F9A">▦</span><div class="b-f"><div class="b-r1">Joghurtdrops</div><div class="b-r2">Beispielmarke · Mo</div></div><span class="b-w r"><span class="b-d r"></span>Passt nicht</span></div>
+<div class="b-row" style="border-color:var(--amb)"><span class="b-th" style="background:#A5645A">▦</span><div class="b-f"><div class="b-r1">Schoko-Waffel</div><div class="b-r2">⏳ Antwort seit 5 Tagen offen</div></div><span class="b-w a"><span class="b-d a"></span>Fraglich</span></div>
+<div class="b-row"><span class="b-th" style="background:#6E8F6A">▦</span><div class="b-f"><div class="b-r1">Gemüsebrühe-Würfel</div><div class="b-r2">Beispielmarke · 8.12.</div></div><span class="b-w g"><span class="b-d g"></span>Passt</span></div>
+<div class="b-row"><span class="b-th" style="background:#7A6AA0">▦</span><div class="b-f"><div class="b-r1">Hähnchen-Marinade</div><div class="b-r2">Beispielmarke · 6.12.</div></div><span class="b-w r"><span class="b-d r"></span>Passt nicht</span></div>
+<div class="b-row"><span class="b-th" style="background:#4F7D8C">▦</span><div class="b-f"><div class="b-r1">Reiscracker</div><div class="b-r2">Beispielmarke · 3.12.</div></div><span class="b-w g"><span class="b-d g"></span>Passt</span></div>
+<div class="b-note" style="padding-top:4px">Wischen: ★ merken · Löschen. Alles nur auf diesem iPhone.</div>
+<div class="b-tab"><div class="b-ti"><i>◉</i>Prüfen</div><div class="b-ti on"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B1</b> Liste mit Filter-Chips – Filter „Warten auf Antwort“ in Amber, jede Zeile mit Packungsbild, Name, Punkt und Wort.</figcaption></figure>
+
+<figure class="mock" data-screen="verlauf" data-id="B2"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:2px 14px 6px"><span class="b-ser" style="font-size:22px;font-weight:700;color:var(--pri)">Verlauf</span><span style="font-size:11px;color:var(--pri);font-weight:700">Export</span></div>
+<div class="b-card" style="border-color:var(--amb);background:var(--midb);padding:7px 10px"><div style="font-weight:700;font-size:12px">⏳ Warten auf Antwort · 2</div>
+<div class="b-r2" style="color:var(--ink);padding-top:2px">Schoko-Waffel · seit 5 Tagen <b>Erinnern</b><br>Hafer-Kekse · seit 2 Tagen <b>Antwort eintragen</b></div></div>
+<div class="b-sg" style="margin:0 12px 4px"><div class="on">Alle</div><div><span class="b-d g"></span> 6</div><div><span class="b-d a"></span> 5</div><div><span class="b-d r"></span> 3</div></div>
+<div class="b-lab">Heute</div>
+<div class="b-row"><span class="b-th" style="background:#8E5B8F">▦</span><div class="b-f"><div class="b-r1">Waldbeer-Fruchtgummi</div><div class="b-r2">3 Zutaten offen</div></div><div style="text-align:right"><span class="b-d a"></span><div class="b-w a">Fraglich</div></div></div>
+<div class="b-lab">Gestern</div>
+<div class="b-row"><span class="b-th" style="background:#B9803A">▦</span><div class="b-f"><div class="b-r1">Sesamriegel (Import)</div><div class="b-r2">Siegel gesehen, nicht geprüft</div></div><div style="text-align:right"><span class="b-d g"></span><div class="b-w g">Passt</div></div></div>
+<div class="b-row"><span class="b-th" style="background:#5C7F9A">▦</span><div class="b-f"><div class="b-r1">Joghurtdrops</div><div class="b-r2">Gelatine, E 120</div></div><div style="text-align:right"><span class="b-d r"></span><div class="b-w r">Passt nicht</div></div></div>
+<div class="b-lab">Diese Woche</div>
+<div class="b-row"><span class="b-th" style="background:#6E8F6A">▦</span><div class="b-f"><div class="b-r1">Gemüsebrühe-Würfel</div><div class="b-r2">alle Zutaten unauffällig</div></div><div style="text-align:right"><span class="b-d g"></span><div class="b-w g">Passt</div></div></div>
+<div class="b-row"><span class="b-th" style="background:#7A6AA0">▦</span><div class="b-f"><div class="b-r1">Hähnchen-Marinade</div><div class="b-r2">Alkohol im Aroma</div></div><div style="text-align:right"><span class="b-d r"></span><div class="b-w r">Passt nicht</div></div></div>
+<div class="b-tab"><div class="b-ti"><i>◉</i>Prüfen</div><div class="b-ti on"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B2</b> Nach Tagen gegliedert – Amber-Kasten „Warten auf Antwort“ oben, Stufen-Zähler als Filter, rechts Punkt über Wort.</figcaption></figure>
+
+<figure class="mock" data-screen="profil" data-id="B1"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="b-ser" style="font-size:22px;font-weight:700;padding:2px 14px 6px;color:var(--pri)">Profil</div>
+<div class="b-lab">Ich achte auf</div>
+<div class="b-card" style="padding:2px 10px"><div style="display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><span class="b-f" style="font-weight:600">Halal</span><span class="b-tg on"></span></div><div style="display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><span class="b-f" style="font-weight:600">Koscher</span><span class="b-tg"></span></div><div style="display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><span class="b-f" style="font-weight:600">Vegetarisch</span><span class="b-tg"></span></div><div style="display:flex;align-items:center;padding:7px 0"><span class="b-f" style="font-weight:600">Vegan</span><span class="b-tg"></span></div></div>
+<div class="b-lab">Strenge</div>
+<div class="b-card"><div class="b-sg"><div class="on">Üblich</div><div>Streng</div></div><div class="b-r2" style="padding-top:5px">Streng wertet auch Alkohol im Aroma und Karmin härter.</div></div>
+<div class="b-lab">App</div>
+<div class="b-card" style="display:flex;align-items:center"><span class="b-f" style="font-weight:600">Sprache</span><span class="b-r2" style="font-size:11px">Wie das iPhone ›</span></div>
+<div class="b-card" style="display:flex;gap:8px;background:var(--soft);border-color:transparent"><span style="font-size:16px">⌂</span><div class="b-r2" style="color:var(--ink)"><b>Bleibt auf diesem iPhone.</b> Dein Profil wird nie verschickt. Kein Konto.</div></div>
+<div class="b-note">Kein religiöses Urteil. Du entscheidest, wie streng.</div>
+<div class="b-tab"><div class="b-ti"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti on"><i>☺</i>Profil</div></div></div></div><figcaption><b>B1</b> Schalter-Liste – Vier Ernährungsweisen als Schalter, Strenge als Zweier-Wahl, Sprachzeile und Datenschutz-Kasten.</figcaption></figure>
+
+<figure class="mock" data-screen="profil" data-id="B2"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div class="b-ser" style="font-size:19px;font-weight:700;padding:0 14px 5px;color:var(--pri)">Dein Prüfprofil</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 6px">
+<div style="background:var(--pri);color:#fff;border-radius:10px;padding:8px 10px"><b>✓ Halal</b><div style="font-size:10px;opacity:.8">aktiv</div></div>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px"><b>Koscher</b><div class="b-r2">aus</div></div>
+<div style="background:var(--pri);color:#fff;border-radius:10px;padding:8px 10px"><b>✓ Vegetarisch</b><div style="font-size:10px;opacity:.8">aktiv</div></div>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px"><b>Vegan</b><div class="b-r2">aus</div></div></div>
+<div class="b-lab">Strenge</div>
+<div style="display:flex;gap:6px;padding:0 12px 6px"><div style="flex:1;border:2px solid var(--amb);background:var(--midb);border-radius:10px;padding:6px 8px"><b style="font-size:11px">Üblich ✓</b><div class="b-r2">gängige Auslegung</div></div><div style="flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px"><b style="font-size:11px">Streng</b><div class="b-r2">im Zweifel „fraglich“</div></div></div>
+<div class="b-lab">Sprache</div>
+<div class="b-card" style="padding:7px 8px 3px"><span class="b-ch on">✓ Wie das iPhone</span><span class="b-ch">Deutsch</span><span class="b-ch">English</span><span class="b-ch">Français</span><span class="b-ch">Español</span><span class="b-ch">Italiano</span><span class="b-ch">Português</span><span class="b-ch">Nederlands</span><span class="b-ch">Polski</span></div>
+<div class="b-card" style="display:flex;gap:8px;border-left:4px solid var(--pri)"><span style="font-size:16px">⌂</span><div class="b-r2" style="color:var(--ink)">Alles <b>bleibt auf diesem iPhone</b>. Nur das Foto geht zur Auswertung, nie dein Profil.</div></div>
+<div class="b-tab"><div class="b-ti"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti on"><i>☺</i>Profil</div></div></div></div><figcaption><b>B2</b> Kacheln und Sprachwahl – 2×2-Kacheln für Ernährungsweisen, Strenge als zwei Karten mit Erklärung, alle acht Sprachen als Chips.</figcaption></figure>
+
+<figure class="mock" data-screen="gesamt" data-id="B1"><div class="phone"><div class="b-s b-dk"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div style="display:flex;justify-content:space-between;padding:0 14px 4px;font-size:12px;color:var(--pri);font-weight:600"><span>‹ Ergebnis</span><span>Dunkelmodus</span></div>
+<div style="padding:0 14px 6px"><div class="b-ser" style="font-size:20px;font-weight:700">E 120 Karmin</div><div class="b-r2">rotes Färbemittel aus Schildläusen · in Waldbeer-Fruchtgummi</div></div>
+<div class="b-card" style="background:var(--midb);border-color:var(--mid)"><div style="display:flex;justify-content:space-between;align-items:center"><span class="b-ser" style="font-size:22px;font-weight:700;color:var(--mid)">? Fraglich</span><span class="b-r2">für Halal, üblich</span></div></div>
+<div class="b-lab">Warum</div>
+<div class="b-card" style="font-size:11px">Weil Karmin aus Insekten gewonnen wird und Gelehrte das verschieden sehen.</div>
+<div class="b-lab">Woher die Einstufung kommt</div>
+<div class="b-card" style="display:flex;gap:8px;align-items:center"><span class="b-chip" style="background:var(--soft);border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700">Tabelle</span><div class="b-r2">Zutaten-Tabelle, Stand 12/2026. Nicht die KI.</div></div>
+<div class="b-card" style="border-left:4px solid var(--amb);padding:7px 10px"><b style="font-size:11px">Wird unterschiedlich gesehen</b><div class="b-r2" style="padding-top:2px">Bei „streng“ wäre es: <b style="color:var(--no)">Passt nicht</b>.</div></div>
+<div style="padding:0 12px 5px"><div class="b-btn am" style="font-size:12px;padding:9px">✉ Frage an den Hersteller</div></div>
+<div style="padding:0 12px"><div class="b-btn gh" style="font-size:12px;padding:8px">Nachfragen zu dieser Zutat</div></div>
+<div class="b-tab"><div class="b-ti on"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B1</b> Dunkelmodus, Zutatenseite – Karmin im Detail: Grund, Herkunft der Einstufung, „unterschiedlich gesehen“ und Herstellerfrage in dunklem Gewand.</figcaption></figure>
+
+<figure class="mock" data-screen="gesamt" data-id="B2"><div class="phone"><div class="b-s"><div class="b-sb"><span>9:41</span><span>▮▮▮ ◔ ▭</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:2px 14px 4px"><span class="b-ser" style="font-size:22px;font-weight:700;color:var(--pri)">Lexikon</span><span class="b-ch am" style="margin:0">Ohne Netz · gratis</span></div>
+<div class="b-sr" style="border-color:var(--pri)"><span>⌕</span><span style="color:var(--ink)">E 12<span style="color:var(--amb)">|</span></span></div>
+<div style="margin:0 12px 6px;background:var(--pri);color:#fff;border-radius:12px;padding:10px 12px"><div style="font-size:10px;letter-spacing:.6px;text-transform:uppercase;opacity:.8">Gefunden</div><div class="b-ser" style="font-size:30px;font-weight:700;line-height:1.1">E 120</div><div style="font-size:12px">Karmin · Farbstoff, aus Schildläusen</div><div style="font-size:11px;margin-top:5px;color:#E7C57E"><span class="b-d a" style="vertical-align:middle"></span> Halal: Fraglich · Vegan: Passt nicht</div></div>
+<div class="b-lab">Weitere Treffer</div>
+<div class="b-row"><div class="b-f"><div class="b-r1">E 122 Azorubin</div><div class="b-r2">synthetischer Farbstoff</div></div><span class="b-w g"><span class="b-d g"></span>Passt</span></div>
+<div class="b-row"><div class="b-f"><div class="b-r1">E 123 Amaranth</div><div class="b-r2">synthetischer Farbstoff</div></div><span class="b-w g"><span class="b-d g"></span>Passt</span></div>
+<div class="b-row"><div class="b-f"><div class="b-r1">E 124 Cochenillerot A</div><div class="b-r2">synthetischer Farbstoff</div></div><span class="b-w g"><span class="b-d g"></span>Passt</span></div>
+<div class="b-row"><div class="b-f"><div class="b-r1">E 127 Erythrosin</div><div class="b-r2">synthetischer Farbstoff</div></div><span class="b-w g"><span class="b-d g"></span>Passt</span></div>
+<div class="b-note" style="padding-top:4px">Stand 12/2026 · Namen nach EU-Zusatzstoffliste · Einstufung nach deinem Profil Halal, üblich.</div>
+<div class="b-tab"><div class="b-ti"><i>◉</i>Prüfen</div><div class="b-ti"><i>☰</i>Verlauf</div><div class="b-cm"><span>◉</span></div><div class="b-ti on"><i>⌕</i>Lexikon</div><div class="b-ti"><i>☺</i>Profil</div></div></div></div><figcaption><b>B2</b> Lexikon im Hellmodus – Tippt man „E 12“, erscheint die Zutat groß in Tintenblau, darunter Treffer mit Stufe fürs eigene Profil.</figcaption></figure>

@@ -10,8 +10,9 @@ final class ShellChoiceTests: XCTestCase {
         return defaults
     }
 
-    func testClassicWithoutSwitch() throws {
-        XCTAssertEqual(AppRecipe.shell(defaults: try freshDefaults("zk.shell.off")), .classic)
+    /// Ab Werk die Leiste mit Kamera-Knopf in der Mitte (Platz 1, 14.12.2026).
+    func testDockWithoutSwitch() throws {
+        XCTAssertEqual(AppRecipe.shell(defaults: try freshDefaults("zk.shell.off")), .dock)
         XCTAssertEqual(AppRecipe.makeTheme(shell: .classic).layout.shell, .classic)
     }
 

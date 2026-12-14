@@ -4,7 +4,7 @@
 "common.done" = "Done";
 "tab.check" = "Check";
 "tab.lexicon" = "Lexicon";
-"tab.shelf" = "Shelf";
+"tab.shelf" = "History";
 "tab.profile" = "Profile";
 "q.welcome.title" = "Check ingredients, line by line";
 "q.welcome.sub" = "Photograph the ingredient list. Zutatenklar shows which ingredients fit your diet and where the origin is unclear.";
@@ -46,7 +46,7 @@
 "plan.kosher" = "Note on kosher: whether a product counts as kosher also depends on production and supervision. That is not on the ingredient list; Zutatenklar only finds ingredients that do not fit.";
 "privacy.title" = "What happens to your data";
 "privacy.photo" = "The photo of the ingredient list is sent to an AI service to be read. We do not store it and it is not used for training. The AI service may keep requests briefly.";
-"privacy.profile" = "Everything else stays on your iPhone: your profile, your checks, your shelf.";
+"privacy.profile" = "Your profile, your checks and your history stay on your iPhone.";
 "plan.price.title" = "What it costs";
 "plan.price.both" = "%d checks are free, the lexicon is always free. After that %@ per year or %@ per month, cancel anytime.";
 "plan.price.yearly" = "%d checks are free, the lexicon is always free. After that %@ per year, cancel anytime.";
@@ -71,7 +71,7 @@
 "home.questions.hint" = "Got an answer? Open the product and tap “I know more” on the ingredient.";
 "home.how" = "How it works";
 "home.recent" = "Recently checked";
-"home.all" = "See all on the shelf";
+"home.all" = "See full history";
 "scan.title" = "Photograph the ingredient list";
 "scan.button" = "Check ingredients";
 "scan.tip.1" = "Get the whole list in the frame, from “Ingredients” to the last word.";
@@ -102,7 +102,7 @@
 "result.next.conflicts.d" = "At least one ingredient does not fit your profile. The reasons are below.";
 "result.next.fits" = "No questionable ingredient found. Keep it for later?";
 "result.shelf" = "Keep on my shelf";
-"result.flagged" = "What matters here";
+"result.flagged" = "Worth a closer look";
 "result.because" = "Because: %@";
 "result.overridden" = "Rechecked with your information";
 "result.knowmore" = "I know more";
@@ -321,3 +321,10 @@
 "badge.shelf_5.d" = "Kept five products.";
 "badge.abroad" = "Abroad";
 "badge.abroad.d" = "Checked an ingredient list in another language.";
+
+/* Ergebnis: großes Urteil und zweite Gruppe; Sprachauswahl (14.12.2026) */
+"result.okGroup" = "Nothing questionable for your profile";
+"result.hero.for" = "Checked for: %@";
+"language.title" = "Language";
+"language.system" = "Same as iPhone";
+"language.footer" = "Applies to this app’s texts right away. Some shared screens follow the next time you open the app. Your choice stays on this iPhone.";

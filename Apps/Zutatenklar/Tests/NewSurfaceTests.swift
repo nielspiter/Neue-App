@@ -1,7 +1,7 @@
 import XCTest
 @testable import Zutatenklar
 
-/// Paket ZK-0004: Schalter für die neue Oberfläche, ab Werk aus.
+/// Paket ZK-0004: Schalter für die neue Oberfläche, ab 14.12.2026 ab Werk an (Platz 1 der Entwurfsseite).
 final class NewSurfaceTests: XCTestCase {
     private func freshDefaults(_ name: String) throws -> UserDefaults {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
@@ -9,10 +9,10 @@ final class NewSurfaceTests: XCTestCase {
         return defaults
     }
 
-    func testOffWithoutArgument() throws {
+    func testOnWithoutArgument() throws {
         XCTAssertFalse(NewSurface.released)
-        XCTAssertFalse(NewSurface.factoryDefault)
-        XCTAssertFalse(NewSurface.isOn(defaults: try freshDefaults("zk.newSurface.off")))
+        XCTAssertTrue(NewSurface.factoryDefault)
+        XCTAssertTrue(NewSurface.isOn(defaults: try freshDefaults("zk.newSurface.off")))
     }
 
     /// Startargument `-newSurface YES` landet als Text im Speicher und muss einschalten.

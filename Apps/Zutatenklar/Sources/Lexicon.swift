@@ -54,7 +54,8 @@ struct LexiconEntry: Codable, Identifiable, Equatable {
         }
     }
 
-    private static var isGerman: Bool { (Locale.current.language.languageCode?.identifier ?? "de") == "de" }
+    /// Die Tabelle hat Deutsch und Englisch; andere App-Sprachen zeigen bis zur Übersetzung der Tabelle Englisch.
+    private static var isGerman: Bool { AppLanguageChoice.current == "de" }
     var name: String { Self.isGerman ? de : en }
     var why: String { Self.isGerman ? whyDe : whyEn }
     var ask: String { Self.isGerman ? askDe : askEn }

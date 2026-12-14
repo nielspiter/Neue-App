@@ -6,6 +6,8 @@ import PhotoCore
 struct ZutatenklarApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    /// Gewählte Sprache (Profil → Sprache): setzt Zahlen- und Datumsformat; die Texte zeichnet `RootView` neu.
+    @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -26,6 +28,7 @@ struct ZutatenklarApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, language.isEmpty ? AppLanguageChoice.locale : Locale(identifier: language))
         }
         .modelContainer(for: Check.self)
     }
@@ -40,7 +43,7 @@ enum Achievements {
         badges.evaluate("asked", when: checks.contains { $0.askedMakerAt != nil })
         badges.evaluate("answered", when: checks.contains { $0.makerAnswered })
         badges.evaluate("shelf_5", when: checks.filter(\.onShelf).count >= 5)
-        let device = Locale.current.language.languageCode?.identifier ?? "de"
+        let device = AppLanguageChoice.current
         badges.evaluate("abroad", when: checks.contains { check in
             let code = check.reading?.product.labelLanguage.lowercased().prefix(2) ?? ""
             return !code.isEmpty && code != device.prefix(2)

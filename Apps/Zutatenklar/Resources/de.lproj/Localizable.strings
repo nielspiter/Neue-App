@@ -4,7 +4,7 @@
 "common.done" = "Fertig";
 "tab.check" = "Prüfen";
 "tab.lexicon" = "Lexikon";
-"tab.shelf" = "Regal";
+"tab.shelf" = "Verlauf";
 "tab.profile" = "Profil";
 "q.welcome.title" = "Zutaten prüfen, Zeile für Zeile";
 "q.welcome.sub" = "Fotografiere die Zutatenliste. Zutatenklar zeigt dir, welche Zutaten zu deiner Ernährung passen und wo die Herkunft unklar ist.";
@@ -46,7 +46,7 @@
 "plan.kosher" = "Hinweis zu koscher: Ob ein Produkt koscher ist, hängt auch von Herstellung und Aufsicht ab. Das steht nicht auf der Zutatenliste; Zutatenklar findet nur Zutaten, die nicht passen.";
 "privacy.title" = "Was mit deinen Daten passiert";
 "privacy.photo" = "Das Foto der Zutatenliste wird zum Lesen an einen KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten.";
-"privacy.profile" = "Alles andere bleibt auf deinem iPhone: dein Profil, deine Prüfungen, dein Regal.";
+"privacy.profile" = "Dein Profil, deine Prüfungen und dein Verlauf bleiben auf deinem iPhone.";
 "plan.price.title" = "Was es kostet";
 "plan.price.both" = "%d Prüfungen sind gratis, das Lexikon ist immer frei. Danach %@ im Jahr oder %@ im Monat, jederzeit kündbar.";
 "plan.price.yearly" = "%d Prüfungen sind gratis, das Lexikon ist immer frei. Danach %@ im Jahr, jederzeit kündbar.";
@@ -71,7 +71,7 @@
 "home.questions.hint" = "Antwort bekommen? Öffne das Produkt und tippe bei der Zutat auf „Ich weiß mehr“.";
 "home.how" = "So geht es";
 "home.recent" = "Zuletzt geprüft";
-"home.all" = "Alle im Regal ansehen";
+"home.all" = "Ganzen Verlauf ansehen";
 "scan.title" = "Zutatenliste fotografieren";
 "scan.button" = "Zutaten prüfen";
 "scan.tip.1" = "Die ganze Liste ins Bild, von „Zutaten“ bis zum letzten Wort.";
@@ -102,7 +102,7 @@
 "result.next.conflicts.d" = "Mindestens eine Zutat passt nicht zu deinem Profil. Die Gründe stehen unten.";
 "result.next.fits" = "Keine fragliche Zutat gefunden. Für später merken?";
 "result.shelf" = "Im Regal merken";
-"result.flagged" = "Darauf kommt es an";
+"result.flagged" = "Darauf achten";
 "result.because" = "Weil: %@";
 "result.overridden" = "Mit deiner Angabe neu abgeglichen";
 "result.knowmore" = "Ich weiß mehr";
@@ -321,3 +321,10 @@
 "badge.shelf_5.d" = "Fünf Produkte gemerkt.";
 "badge.abroad" = "Unterwegs";
 "badge.abroad.d" = "Eine Zutatenliste in einer anderen Sprache geprüft.";
+
+/* Ergebnis: großes Urteil und zweite Gruppe; Sprachauswahl (14.12.2026) */
+"result.okGroup" = "Nichts Fragliches für dein Profil";
+"result.hero.for" = "Geprüft für: %@";
+"language.title" = "Sprache";
+"language.system" = "Wie das iPhone";
+"language.footer" = "Gilt sofort für die Texte dieser App. Einige gemeinsame Bildschirme folgen nach dem nächsten Öffnen der App. Die Wahl bleibt auf diesem iPhone.";

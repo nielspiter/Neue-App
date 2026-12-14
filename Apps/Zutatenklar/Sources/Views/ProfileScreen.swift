@@ -7,6 +7,7 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @State private var profile = DietProfile.load()
+    @State private var language = AppLanguageChoice.stored()
 
     var body: some View {
         NavigationStack {
@@ -55,6 +56,15 @@ struct ProfileScreen: View {
                     }
                 }
                 Section {
+                    Picker(T("language.title"), selection: $language) {
+                        ForEach(AppLanguageChoice.allCases) { Text($0.title).tag($0) }
+                    }
+                } header: {
+                    Text(T("language.title"))
+                } footer: {
+                    Text(T("language.footer"))
+                }
+                Section {
                     BadgeGrid(store: badges)
                 } header: {
                     Text(T("profile.badges"))
@@ -63,6 +73,7 @@ struct ProfileScreen: View {
             .contentMargins(.bottom, 96, for: .scrollContent)
             .navigationTitle(T("tab.profile"))
             .onChange(of: profile) { _, new in new.save() }
+            .onChange(of: language) { _, new in AppLanguageChoice.save(new) }
         }
     }
 

@@ -388,3 +388,22 @@ Widersprüche zwischen alter Fassung, Leitbild-Inventar und `APP.md` sind mit **
 | Verlauf der Runden ohne Spalte „Fassung“ | mit Spalte „Fassung“; neue Runde 10 | Vorlage |
 | – | **neu:** Abschnitt 12 „Nie ähnlich“ | Paket A-2026-12-05-11 |
 | – | **neu:** offene Punkte 3 (Leitbild bestätigen, Allergene) und 7 (frische Marktzahlen) | Leitbild-Inventar Abschnitt 4; **Widerspruch**: alte Fassung nennt „Aussagen zu Halal und Allergenen“ rechtlich, Zutatenklar hat aber kein Allergen-Profil |
+
+## 15. Nachtrag 14.12.2026: Leitbild Yuka, Platz 1, acht Sprachen und Sprachauswahl
+
+Quelle: `LEITBILD.md` (Yuka für Aufbau und Bedienung, TagHalal nur fachlich), Inhaber-Nachträge 14.12.2026 04:30 und 04:40
+(koordination/SOLL.md auf `cznay1`). Bis zur Antwort auf die Frage `zutatenklar-leitbild` gilt diese Empfehlung.
+
+| Nr | Soll | Stand im Code (Zweig `claude/zutatenklar-leitbild`) |
+|---|---|---|
+| S15.1 | Start = große Kamera-Fläche oben, ein Tipp bis zur Kamera, Vorsprung „auch Importware, kein Barcode“ sichtbar (F1) | `HomeView.scanCard` (ganze Fläche ist der Knopf), darunter Profil, Nachschlagen, Fragen, zuletzt geprüft |
+| S15.2 | Menüleiste Prüfen · Verlauf · Lexikon · Profil, Kamera-Knopf in der Mitte (F7) | `RootView` (Reihenfolge), `NewSurface.factoryDefault = true` → Leiste `.dock`; alte Oberfläche nur noch mit `-newSurface NO` |
+| S15.3 | Ergebnis: ein großes Urteil oben (Zeichen + Wort + Farbe), keine Punktzahl, eigene Wörter (F3) | `VerdictHero` mit `CheckStatus.word` („nichts Fragliches gefunden“ / „fraglich“ / „nicht vollständig gelesen“ / „passt nicht“) |
+| S15.4 | Zwei Gruppen „Darauf achten“ und „Nichts Fragliches für dein Profil“ mit farbigem Punkt je Zutat (F4) | `result.flagged` umbenannt, neue Gruppe `unremarkableGroup` (eingeklappt) |
+| S15.5 | Acht Sprachen DE, EN, FR, ES, IT, PT, NL, PL (Inhaber 04:30) | `Resources/<code>.lproj` für alle acht, `CFBundleLocalizations` in `project.yml`; Gegenlesen durch ein zweites Modell offen (Aufgabe 21) |
+| S15.6 | Sprachauswahl in der App: Profil → Sprache, „Wie das iPhone“ + acht Sprachen im eigenen Namen, sofort wirksam, Wahl nur lokal (Inhaber 04:40) | `AppLanguageChoice` in `L10n.swift`, Abschnitt „Sprache“ in `ProfileScreen`, Neuzeichnen über `.id(language)` in `RootView`; setzt zusätzlich `AppleLanguages` der App, damit Kern-Bildschirme und die Antwortsprache der KI nach dem nächsten Öffnen folgen (Kern bleibt unverändert) |
+| S15.7 | Zutaten-Tabelle (Lexikon, 96 Einträge) hat Deutsch und Englisch; andere Sprachen zeigen bis zur Übersetzung der Tabelle Englisch | offen: Übersetzung der Tabelle in die sechs weiteren Sprachen vor der Einreichung |
+| S15.8 | Kein Konto, keine Webversion: Yuka verlangt ein Konto; Abgleich über die eigene iCloud des Nutzers erst als 2. Schritt prüfen | `leitbild_info` auf der Projektseite |
+
+Nicht übernommen (unverändert): Barcode, Punktzahl, Alternativen, Kosmetik, Konto, Nutzerbewertungen (F2, F6, F12, F13, F15).
+Entwürfe: https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5, Quelle `entwuerfe/index.html` (Satz A eigene Entwürfe, Satz B zweites Modell, Platz 1–4 je Bildschirm); gebaut wird mit Platz 1.

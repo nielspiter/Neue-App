@@ -147,6 +147,9 @@ struct CheckResultContent: View {
     private var results: [IngredientResult] { Rules.results(for: reading, overrides: check.overrides, profile: profile) }
     private var products: [ProductResult] { profile.diets.map { Rules.product($0, results: results, reading: reading) } }
     private var flagged: [IngredientResult] { results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst } }
+    /// Zweite Gruppe (Leitbild F4): Zutaten ohne Fragliches für das eigene Profil.
+    private var unremarkable: [IngredientResult] { results.filter { $0.worst == .fits } }
+    @State private var showUnremarkable = false
     private var questions: [String] { MakerQuestion.uniqueQuestions(results) }
 
     var body: some View {
@@ -155,6 +158,7 @@ struct CheckResultContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                VerdictHero(status: Rules.status(reading, overrides: check.overrides, profile: profile), diets: profile.diets)
                 if SettingsImpact.shouldShowBehindSwitch(reading: reading, overrides: check.overrides, profile: profile) {
                     settingsLine
                 }
@@ -176,6 +180,7 @@ struct CheckResultContent: View {
                                        onAsk: isDemo ? nil : { questioning = item })
                     }
                 }
+                if !unremarkable.isEmpty { unremarkableGroup }
                 readText(results: results)
                 if !reading.mayContain.isEmpty {
                     Label(T("result.traces", reading.mayContain.joined(separator: ", ")), systemImage: "info.circle")
@@ -308,6 +313,36 @@ struct CheckResultContent: View {
         .cardSurface(selected: true)
     }
 
+    /// Zweite Gruppe unter „Darauf achten“: eingeklappt, je Zutat grüner Punkt; Tippen öffnet „Ich weiß mehr“.
+    private var unremarkableGroup: some View {
+        DisclosureGroup(isExpanded: $showUnremarkable) {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(unremarkable) { item in
+                    Button { editing = item } label: {
+                        HStack(spacing: 10) {
+                            Circle().fill(Verdict.fits.color).frame(width: 9, height: 9)
+                            Text(item.displayName).font(theme.font(.subheadline))
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(item.displayName): \(item.worst.word)")
+                }
+            }
+            .padding(.top, 8)
+        } label: {
+            HStack {
+                Text(T("result.okGroup")).font(theme.font(.headline, weight: .semibold))
+                Spacer()
+                Text("\(unremarkable.count)").font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(16)
+        .cardSurface()
+    }
+
     /// B2.1 / P2: gelesener Text, jede Zutat farbig markiert, zum Vergleich mit der Packung; berichtigbar.
     private func readText(results: [IngredientResult]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -356,6 +391,39 @@ extension LabelReading {
     static let empty = LabelReading(isIngredientList: false, readable: .unreadable,
                                     product: ProductInfo(name: "", brand: "", labelLanguage: ""),
                                     rawText: "", ingredients: [], seals: [], mayContain: [], photoTip: "")
+}
+
+/// Ein großes Urteil oben (Leitbild F3): Zeichen und Wort in der Stufenfarbe, darunter, wofür geprüft wurde.
+/// Eigene Wörter, keine Punktzahl, nie „ist halal“ (Stufe „nichts Fragliches gefunden“).
+struct VerdictHero: View {
+    @Environment(\.theme) private var theme
+    let status: CheckStatus
+    let diets: [Diet]
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: status.symbol)
+                .font(.system(size: 46, weight: .semibold))
+                .foregroundStyle(status.color)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(status.word.prefix(1).uppercased() + status.word.dropFirst())
+                    .font(theme.heading(.title2))
+                    .foregroundStyle(status.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("result.hero.for", diets.map(\.title).joined(separator: " · ")))
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(status.color.opacity(0.13), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).strokeBorder(status.color.opacity(0.45), lineWidth: 1.5)
+        )
+        .accessibilityElement(children: .combine)
+    }
 }
 
 /// Stufe für eine Ernährungsweise mit Überschrift und Hinweisen.
