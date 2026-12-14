@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Taguno – Einmal, mehrfach</title>
+  <desc id="desc">
+    Zwei aufgefächerte Preisetiketten mit gemeinsamer
+    Lochung und einer großen geometrischen Eins.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#FFF1DE"/>
+
+  <g transform="rotate(-22 512 302)">
+    <path fill="#F63F83"
+          d="
+            M 432 156
+            H 592
+            Q 610 156 624 170
+            L 702 248
+            Q 716 262 716 282
+            V 792
+            Q 716 824 684 824
+            H 340
+            Q 308 824 308 792
+            V 282
+            Q 308 262 322 248
+            L 400 170
+            Q 414 156 432 156
+            Z
+          "/>
+  </g>
+
+  <g transform="rotate(18 512 302)">
+    <path fill="#231827"
+          d="
+            M 432 156
+            H 592
+            Q 610 156 624 170
+            L 702 248
+            Q 716 262 716 282
+            V 792
+            Q 716 824 684 824
+            H 340
+            Q 308 824 308 792
+            V 282
+            Q 308 262 322 248
+            L 400 170
+            Q 414 156 432 156
+            Z
+          "/>
+
+    <path fill="#FFF1DE"
+          d="
+            M 390 489
+            L 477 413
+            H 559
+            V 664
+            H 629
+            V 741
+            H 395
+            V 664
+            H 465
+            V 522
+            L 433 549
+            Z
+          "/>
+  </g>
+
+  <circle cx="512" cy="302" r="55" fill="#FFF1DE"/>
+</svg>

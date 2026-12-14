@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Etikami – Das ausgestanzte E</title>
+  <desc id="desc">
+    Pinkes, leicht geneigtes Preisetikett in Form eines E
+    mit runder Lochung auf dunkelviolettem Grund.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#231827"/>
+
+  <g transform="rotate(-10 512 512)">
+    <path fill="#FF5798"
+          fill-rule="evenodd"
+          d="
+            M 365 246
+            H 827
+            Q 851 246 851 270
+            V 344
+            Q 851 368 827 368
+            H 520
+            V 451
+            H 761
+            Q 785 451 785 475
+            V 549
+            Q 785 573 761 573
+            H 520
+            V 656
+            H 827
+            Q 851 656 851 680
+            V 754
+            Q 851 778 827 778
+            H 365
+            Q 341 778 324 761
+            L 151 588
+            Q 134 571 134 547
+            V 477
+            Q 134 453 151 436
+            L 324 263
+            Q 341 246 365 246
+            Z
+
+            M 380 512
+            A 66 66 0 1 0 248 512
+            A 66 66 0 1 0 380 512
+            Z
+          "/>
+  </g>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Valisto – Das Wertzeichen</title>
+  <desc id="desc">
+    Zwei massive, pinke und dunkelviolette Etikettenstreifen
+    bilden ein V mit gemeinsamer runder Lochung.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#FFF1DE"/>
+
+  <g transform="rotate(-25 512 720)">
+    <path fill="#F63F83"
+          d="
+            M 425 142
+            H 599
+            Q 624 142 624 167
+            V 765
+            Q 624 781 612 793
+            L 564 841
+            Q 553 852 537 852
+            H 487
+            Q 471 852 460 841
+            L 412 793
+            Q 400 781 400 765
+            V 167
+            Q 400 142 425 142
+            Z
+          "/>
+  </g>
+
+  <g transform="rotate(25 512 720)">
+    <path fill="#231827"
+          d="
+            M 425 142
+            H 599
+            Q 624 142 624 167
+            V 765
+            Q 624 781 612 793
+            L 564 841
+            Q 553 852 537 852
+            H 487
+            Q 471 852 460 841
+            L 412 793
+            Q 400 781 400 765
+            V 167
+            Q 400 142 425 142
+            Z
+          "/>
+  </g>
+
+  <circle cx="512" cy="720" r="51" fill="#FFF1DE"/>
+</svg>

@@ -1,0 +1,28 @@
+{
+ "namen_reihenfolge": [
+  "Etiqo",
+  "Listalto",
+  "Fotondo",
+  "Valisto",
+  "Etikami",
+  "Resello",
+  "Taggo",
+  "Tagora",
+  "Duolist",
+  "Prezilo",
+  "Pricetto",
+  "Rebono",
+  "Vendora",
+  "Relisto",
+  "Taguno",
+  "Flipari"
+ ],
+ "symbole": {
+  "symbol-1.png": "astra-3",
+  "symbol-2.png": "astra-1",
+  "symbol-3.png": "claude-1",
+  "symbol-4.png": "astra-2",
+  "symbol-5.png": "claude-2",
+  "symbol-6.png": "claude-3"
+ }
+}
