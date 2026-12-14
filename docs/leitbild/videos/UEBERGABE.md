@@ -1,6 +1,12 @@
 # Übergabe: Hilfsmittel „Videos der Marktführer lesen“ (Projekt-id videos)
 
-## STAND 14.12.2026 ~19:35 UTC (Teil 3) – GELÖST
+## STAND 14.12.2026 ~18:20 UTC (Teil 3) – KORREKTUR: NICHT GELÖST
+
+- Der AI-Studio-Weg lief nur ~18:00–18:10 UTC (67 Videos), dann bei jedem Aufruf 402 „Your prepayment credits are depleted“.
+  Projekt „Apps“ ist mit „My Billing Account“ verbunden, rechnet aber per Vorauszahlung ab. Frage an Niels erneuert (Umstellung auf Nachzahlung).
+  Selbstlauf trig_01MNwT8SwsbwUwdWWDEFcAvV prüft stündlich und startet lauf.py, sobald der Test nicht mehr 402 liefert. Die 539 abgelehnten Links bleiben offen (werden nachgeholt).
+
+## (überholt) STAND 14.12.2026 ~19:35 UTC (Teil 3)
 
 - Zugang geht: Projekt „Apps“ ist in AI Studio an „My Billing Account“ gebunden (Preisstufe 1, Nachzahlung). Weg =
   https://generativelanguage.googleapis.com/v1beta/openai/chat/completions mit „Authorization: Bearer proxy-injected“ (Proxy setzt Schlüssel ein).

@@ -3,13 +3,13 @@
  "kurz": "Liest YouTube-Videos der Branchenführer mit Google Gemini und beschreibt Menüs, Abläufe und Bezahlseiten für die App-Chats.",
  "leitbild": "–",
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
- "ampel": "gruen",
+ "ampel": "rot",
  "fortschritt": 90,
- "stand": "Zugang wieder da: Gemini über AI Studio, abgerechnet über „My Billing Account“. Lauf Ziel 45 je App läuft (10 gleichzeitig, Bremse 250 $). 485 neue Links für Nummer 2/3 und Apotheke/Friseur/Kern eingetragen.",
+ "stand": "Korrektur: Google lief nur kurz (67 Videos), seit ~18:10 UTC wieder Fehler 402 „Vorauszahlung aufgebraucht“. Projekt „Apps“ rechnet noch per Vorauszahlung ab, nicht über das Cloud-Guthaben.",
  "stand_datum": "2026-12-14",
  "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Lauf bis 45 je App fertig; restliche Links Nr. 2/3 suchen (Suchgrenze je Runde erreicht); dann Lauf mit Ziel 75, BILDSCHIRME.md und Zusammenfassungen.",
- "niels_muss": "Nichts.",
+ "niels_muss": "In AI Studio Projekt „Apps“ auf Nachzahlung umstellen (Frage videos-google-zugang).",
  "meilensteine": [
   {
    "titel": "Probelauf und Kosten",
@@ -431,8 +431,12 @@
   {
    "datum": "2026-12-14",
    "text": "Google-Zugang gelöst (AI Studio + Cloud-Rechnungskonto); Lauf Ziel 45 gestartet; 485 neue Links."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Korrektur: nach 67 Videos wieder 402 (Vorauszahlung leer); Frage an Niels erneuert."
   }
  ],
- "aktualisiert": "2026-12-14T19:35:00Z",
+ "aktualisiert": "2026-12-14T18:20:00Z",
  "von": "Konto 1 · Videos (Teil 3)"
 }

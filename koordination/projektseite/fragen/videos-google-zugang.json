@@ -2,33 +2,23 @@
  "id": "videos-google-zugang",
  "projekt": "videos",
  "art": "aufgabe",
- "frage": "Das Video-Lesen steht still: Google nimmt den neuen Schlüssel nicht an. Können Sie einen von zwei Wegen erledigen (ca. 5–10 Minuten)? Weg A ist der einfachere.",
- "warum": "Test am 14.12.2026 ~19:00 UTC, vier Wege, alle abgelehnt: (a) Vertex AI mit gemini-3.5-flash: Fehler 401 „API keys are not supported by this API“; (b) dasselbe mit gemini-2.5-flash: gleicher Fehler; (c) Vertex v1beta1: gleicher Fehler; (d) alter AI-Studio-Weg: Fehler 401 „API_KEY_SERVICE_BLOCKED“ (der Schlüssel dort darf diesen Dienst nicht mehr nutzen). Ohne Zugang kann ich keine weiteren Videos auswerten; Links suche ich in der Zwischenzeit weiter (kostet nichts).",
+ "frage": "Google stoppt die Video-Auswertung wieder: „Vorauszahlung aufgebraucht“. Bitte stellen Sie das Projekt „Apps“ in AI Studio von Vorauszahlung auf Nachzahlung um (ca. 3 Minuten). Erst dann wird Ihr Cloud-Guthaben genutzt.",
+ "warum": "Am 14.12. ab ~18:00 UTC liefen 67 Videos durch, danach meldet Google bei jedem Video Fehler 402 „Your prepayment credits are depleted“ (Stand 18:15 UTC, 539 Videos abgelehnt). Das Projekt ist zwar mit „My Billing Account“ verbunden, rechnet aber noch über Vorauszahlung ab – und die ist leer. Das Cloud-Guthaben wird so nicht angerührt.",
  "optionen": [
-  "Weg A erledigt",
-  "Weg B erledigt",
+  "Auf Nachzahlung umgestellt",
   "Geht nicht – ich schicke ein Bildschirmfoto",
   "Später"
  ],
  "empfehlung": 0,
  "anleitung": [
-  "WEG A (empfohlen): AI Studio auf Nachzahlung über Ihr Cloud-Rechnungskonto umstellen.",
-  "A1. Am Computer https://aistudio.google.com/apikey öffnen und mit Ihrem Google-Konto anmelden. Sie erkennen die Seite an der Überschrift „API Keys“ und einer Tabelle mit Ihren Schlüsseln.",
-  "A2. In der Tabelle die Zeile mit dem Projekt „Apps“ suchen. In der Spalte „Billing“ (Abrechnung) steht vermutlich „Prepay“ oder ein Hinweis auf leeres Guthaben. Auf diesen Eintrag bzw. den Link „Set up billing“ / „Manage billing“ klicken.",
-  "A3. Es öffnet sich die Abrechnungsseite. Dort „Change billing account“ (Rechnungskonto ändern) bzw. „Link a billing account“ wählen und „My Billing Account“ auswählen. Falls gefragt wird zwischen „Prepay“ (Vorauszahlung) und „Postpay“ (Nachzahlung): „Postpay“ wählen. Mit „Confirm“ bzw. „Set account“ bestätigen.",
-  "A4. Zurück auf https://aistudio.google.com/apikey: In der Zeile „Apps“ sollte jetzt „Paid“ oder „Postpay“ stehen und kein Hinweis auf leeres Guthaben.",
-  "A5. Wichtig: Den Schlüssel NICHT neu anlegen und nicht ändern – der hinterlegte Schlüssel soll weiter gelten. Falls Sie in der Google Cloud Console bei diesem Schlüssel Beschränkungen gesetzt haben: unter https://console.cloud.google.com/apis/credentials (oben Projekt „Apps“ gewählt) den Schlüssel anklicken, bei „API restrictions“ muss „Generative Language API“ erlaubt sein, dann „Save“.",
-  "WEG B: Eigenen Vertex-Schlüssel anlegen und in der Umgebung hinterlegen.",
-  "B1. https://console.cloud.google.com/apis/credentials öffnen. Oben links neben „Google Cloud“ muss das Projekt „Apps“ stehen (sonst dort anklicken und „Apps“ wählen). Seite erkennbar an „Credentials“ / „Anmeldedaten“.",
-  "B2. Oben auf „+ Create credentials“ (Anmeldedaten erstellen) → „API key“ klicken.",
-  "B3. Im Fenster den Haken bei „Authenticate API calls through a service account“ setzen und das Dienstkonto „ais-gemini-key-…“ wählen. Bei „API restrictions“ → „Restrict key“ → „Vertex AI API“ anhaken. „Create“ klicken und den Schlüssel kopieren (beginnt mit „AQ.“).",
-  "B4. https://console.cloud.google.com/iam-admin/iam öffnen: Beim Dienstkonto „ais-gemini-key-…“ muss die Rolle „Vertex AI User“ stehen. Fehlt sie: Stift-Symbol rechts → „+ Add another role“ → „Vertex AI User“ → „Save“.",
-  "B5. In claude.ai/code links unten die Umgebung dieses Chats öffnen (Zahnrad bei der Umgebung) → Abschnitt Netzwerk-Secrets → den Eintrag für „aiplatform.googleapis.com“ bearbeiten: Kopfzeile „x-goog-api-key“, ohne Präfix, als Wert den neuen Schlüssel einfügen, speichern.",
-  "KONTROLLE: Antworten Sie hier mit „Weg A erledigt“ oder „Weg B erledigt“ – ich teste sofort mit einem einzelnen Aufruf (kostet unter 1 Cent). Wenn eine Seite anders aussieht als beschrieben: bitte ein Bildschirmfoto schicken, nichts raten."
+  "1. Am Mac oben neben den Tabs auf + klicken, in die Adresszeile https://aistudio.google.com/projects eingeben, Enter. Richtig, wenn groß „Projekte“ (Projects) dasteht und darunter eine Liste mit „Apps“.",
+  "2. In der Zeile „Apps“ ganz rechts auf das Symbol mit den drei Punkten (⋮) bzw. in der Spalte „Abrechnung“ auf den Eintrag klicken.",
+  "3. Auf der Abrechnungsseite nach „Vorauszahlung“ (Prepay) und „Nachzahlung“ / „Postpay“ / „Abrechnungsart ändern“ suchen und „Nachzahlung“ (Postpay) wählen. Mit „Bestätigen“ (Confirm) abschließen.",
+  "4. Gibt es KEINE Möglichkeit, auf Nachzahlung umzustellen: bitte NICHT nachladen, sondern ein Bildschirmfoto dieser Abrechnungsseite schicken.",
+  "5. Kontrolle: Seite neu laden (Cmd + R). Bei „Apps“ steht keine Vorauszahlung und kein Hinweis auf leeres Guthaben mehr. Dann hier „Auf Nachzahlung umgestellt“ wählen – der stündliche Selbstlauf prüft und startet die Auswertung von allein."
  ],
  "prio": 1,
- "status": "erledigt",
+ "status": "offen",
  "quelle": "docs/leitbild/videos/UEBERGABE.md, Abschnitt STAND 14.12.2026",
- "erstellt": "2026-12-14T19:05:00Z",
- "antwort": "14.12. ~19:30 UTC: Projekt „Apps“ läuft in AI Studio über „My Billing Account“ (Preisstufe 1, Bildschirmfoto des Inhabers). AI-Studio-Weg (OpenAI-Form) antwortet wieder; Lauf gestartet."
+ "erstellt": "2026-12-14T18:20:00Z"
 }
