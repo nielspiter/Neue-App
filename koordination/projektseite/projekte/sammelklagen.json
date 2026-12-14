@@ -5,7 +5,7 @@
  "zustaendig": "Konto 2",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-14 18:15 Wien",
+ "aktualisiert": "2026-12-14 18:20 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 22,
@@ -137,8 +137,8 @@
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "eigene Rangliste in entwuerfe/bewertung.md; zweiter Prüfer und Astra fehlen",
-   "link": ""
+   "ergebnis": "Claude + blinder Zweitprüfer einig: Platz 1 = Variante 2 auf allen 7 Bildschirmen, Grundstil „Eingangsstempel“; Hängeregister fällt (KI-Look). Astra-Runde ausstehend.",
+   "link": "Apps/Sammelklagen/entwuerfe/bewertung-blind.md"
   },
   {
    "nr": 14,
