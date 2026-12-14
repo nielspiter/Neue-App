@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-14 ~21:00 Wien · Konto 1 · Wecker (auftraege 18:05: „Sonst weiterarbeiten … sparsam, ein Arbeitsschritt je Wecker“) · Fahrzeug wechseln bei bestehenden Fahrten.
 - 2026-12-14 abends Wien · Konto 2 (Teil 2) · Wecker: „Lies Apps/Wegbuch/UEBERGABE.md … und mach weiter“ · Rückfahrt anlegen und Fahrt aufteilen gebaut (Regeln, Blatt, 8 Sprachen, 4 Tests); Astra-Lauf läuft noch.
 - 2026-12-14 17:49 Wien · Konto 2 · Wecker-Runde (Startauftrag, auftraege.md 19:15–20:00) · Recherche fertig, Auto-Erkennung gebaut, Astra gesperrt (Guthaben) → Name Kilovia als Annahme eingesetzt, Warteschlange bereinigt.
 - 2026-12-14 17:29 Wien · Konto 2 · auftraege.md 19:15–19:50 („Hürden merken … Name + Logo im Team Claude + Astra … internationaler Name … Recherche-Mindestumfang“) · Hürden eingetragen, Astra-Auftrag Name+Symbol gestellt, Claude-Namensfindung und Recherche (≥ 40 Bewertungen, ≥ 15 Videos) laufen, SOLL Abschnitt 10.

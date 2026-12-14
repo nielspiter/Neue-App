@@ -51,7 +51,8 @@ struct TripEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if isNew && store.vehicles.count > 1 {
+                // Fahrzeug auch nachträglich wechseln (Fahrt beim falschen Auto erfasst); beim Ändern mit Grund protokolliert.
+                if store.vehicles.count > 1 {
                     Picker(T("trips.vehicle"), selection: $trip.vehicleID) {
                         ForEach(store.vehicles) { Text($0.name).tag($0.id) }
                     }

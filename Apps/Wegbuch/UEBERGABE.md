@@ -4,6 +4,7 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 ~21:00 Wien (Konto 1, ein Schritt nach Regel 18:05, Konto 2 seit 3 h ohne Commit): **Fahrzeug wechseln** – Fahrzeugwahl im Fahrt-Blatt jetzt auch beim Ändern/Einordnen (vorher nur bei neuer Fahrt); Änderung wird wie jede andere mit Grund protokolliert. Offen aus RECHERCHE.md: Berichts-Erinnerung, Kurzbefehle.
 - 14.12.2026 (Konto 2, Teil 2): **Rückfahrt und Fahrt aufteilen gebaut** (nicht kompiliert): Regeln `Rules.returnTrip` / `Rules.split` (Logbook.swift),
   `LogbookStore.split` (erster Teil Korrekturzeile „Aufgeteilt“, zweiter Teil offen im Eingang), Knöpfe im Fahrt-Blatt (Ändern + Einordnen),
   Blatt `SplitTripView` (TripEditorView.swift), 8 neue Texte in 8 Sprachen, 4 neue Tests. Astra: Lauf „Konzept-Gegenlesen“ läuft gerade (anderer Chat),
