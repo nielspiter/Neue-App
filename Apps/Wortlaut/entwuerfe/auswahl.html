@@ -36,7 +36,7 @@ h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:0 0 6px;letter-spacin
 .switch .in{max-width:1640px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
 @media (min-width:760px){.switch .in{padding:10px 32px}}
 .switch .in::-webkit-scrollbar{display:none}
-.switch .lbl{font-size:13px;color:var(--pg-mu);white-space:nowrap;margin-right:4px}
+.switch .lbl{flex:none;font-size:13px;color:var(--pg-mu);white-space:nowrap;margin-right:4px}
 .sw{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);font:600 13px/1 system-ui,sans-serif;padding:8px 12px 8px 8px;border-radius:999px;cursor:pointer}
 .sw[aria-pressed="true"]{border-color:var(--pg-ink);box-shadow:0 0 0 1.5px var(--pg-ink)}
 .sw .sq{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--bg) 0 50%,var(--rec) 50% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
@@ -68,7 +68,7 @@ h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:0 0 6px;letter-spacin
 /* Varianten-Reihen */
 .vrow{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .v{flex:0 0 300px;width:300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
-.vh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:30px}
+.vh{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:62px}
 .vn{font-weight:700;font-size:14px}
 .vc{font-size:14px;margin:0;color:var(--pg-mu)}
 .vc b{color:var(--pg-ink)}
@@ -114,7 +114,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
 .row{display:flex;align-items:center;gap:8px}
 .row.top{align-items:flex-start}
 .sp{flex:1}
-.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--pill);background:var(--tint);font-size:10.5px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.chip{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--pill);background:var(--tint);font-size:10.5px;font-weight:500;white-space:nowrap;color:var(--ink)}
 .chip.on{background:var(--accent);color:var(--accent-ink)}
 .chip.ol{background:transparent;border:1px solid var(--line)}
 .chips{display:flex;gap:6px;overflow:hidden}
@@ -151,7 +151,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
 .tg.on{background:var(--accent)}.tg.on::after{left:15px}
 .d-protokoll .tg,.d-protokoll .tg::after{border-radius:2px}
 .seg{display:flex;background:var(--surface2);border-radius:var(--btn-r);padding:2px;gap:2px}
-.seg span{flex:1;text-align:center;padding:5px 2px;border-radius:calc(var(--btn-r) - 2px);font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg span{flex:1 1 auto;text-align:center;padding:5px 6px;border-radius:calc(var(--btn-r) - 2px);font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .seg span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .under{display:flex;gap:16px;border-bottom:1px solid var(--line)}
 .under span{padding:6px 0;font-weight:600;font-size:11.5px;color:var(--muted)}
@@ -289,6 +289,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
   <div class="cap">Gestern</div>
   <div class="lst" style="margin-top:-6px">
     <div class="it"><span class="dot" style="--c:var(--sp3);margin-top:4px"></span><div class="sp"><div class="row"><span class="ttl sp">Interview Bürgermeisterin</span><span class="sm mu tm">32:15</span></div><div class="sm mu clip">Der Radweg kommt, aber erst nach dem Haushalt …</div></div></div>
+    <div class="it"><span class="dot" style="--c:var(--accent);margin-top:4px"></span><div class="sp"><div class="row"><span class="ttl sp">Vorlesung Arbeitsrecht</span><span class="sm mu tm">1:21:05</span></div><div class="sm mu clip">Der Kündigungsschutz greift ab dem siebten Monat …</div></div></div>
   </div>
 </div>
 <nav class="dock" data-on="home"></nav><span class="home"></span></div></div>
@@ -419,7 +420,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
   <div class="card" style="display:flex;align-items:center;gap:6px;padding:6px;margin-bottom:28px;border-radius:var(--pill)">
     <span class="ibtn tn" style="width:42px;height:42px"><svg class="ic"><use href="#i-mark"/></svg></span>
     <span class="ibtn tn" style="width:42px;height:42px"><svg class="ic"><use href="#i-pause"/></svg></span>
-    <span class="btn rec sp" style="height:42px;border-radius:var(--pill)"><svg class="ic f s"><use href="#i-stop"/></svg>Beenden</span>
+    <span class="btn rec" style="flex:1;height:42px;border-radius:var(--pill)"><svg class="ic f s"><use href="#i-stop"/></svg>Beenden</span>
   </div>
 </div>
 <span class="home"></span></div></div>
@@ -451,7 +452,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
 <div class="bd">
   <div class="row" style="padding-bottom:8px;border-bottom:1px solid var(--line)"><span class="dot" style="--c:var(--rec)"></span><span class="b tm" style="font-size:15px">12:48</span><span class="sp"></span><span class="ibtn tn"><svg class="ic s"><use href="#i-pause"/></svg></span><span class="btn rec" style="height:32px;padding:0 14px;font-size:12px">Fertig</span></div>
   <div class="t2">Arzttermin Dr. Brandt</div>
-  <div style="display:grid;grid-template-columns:34px 1fr;gap:8px 8px;font-size:12.5px;line-height:1.45;flex:1;overflow:hidden">
+  <div style="display:grid;grid-template-columns:34px 1fr;gap:10px 8px;align-content:start;font-size:12.5px;line-height:1.45;flex:1;overflow:hidden">
     <span class="xs mu tm">11:02</span><p style="margin:0">Ihre Blutwerte sind soweit unauffällig, nur das Eisen ist etwas niedrig.</p>
     <span class="xs tm b" style="color:var(--rec)">★ 11:40</span><p style="margin:0;padding-left:8px;border-left:3px solid var(--rec)">Drei Monate Eisentabletten, dann noch einmal messen.</p>
     <span class="xs mu tm">12:21</span><p style="margin:0">Gut, und wenn mir davon schwindelig wird?</p>
@@ -481,6 +482,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
   <div class="row top"><span class="av" style="--c:var(--sp1)">DB</span><div class="sp"><div class="sm"><b>Dr. Brandt</b> <span class="mu tm">0:00</span></div><div>Guten Morgen, Frau Weber. Ihre Blutwerte sind soweit unauffällig, nur das Eisen ist etwas niedrig.</div></div></div>
   <div class="row top"><span class="av" style="--c:var(--sp2)">FW</span><div class="sp"><div class="sm"><b>Frau Weber</b> <span class="mu tm">0:21</span></div><div>Muss ich da etwas <span class="hl">einnehmen</span> oder reicht die Ernährung?</div></div></div>
   <div class="row top"><span class="av" style="--c:var(--sp1)">DB</span><div class="sp"><div class="sm"><b>Dr. Brandt</b> <span class="mu tm">0:34</span></div><div>Ich würde zunächst drei Monate Eisentabletten empfehlen.</div></div></div>
+  <div class="row top"><span class="av" style="--c:var(--sp2)">FW</span><div class="sp"><div class="sm"><b>Frau Weber</b> <span class="mu tm">0:52</span></div><div>Und wann soll ich wiederkommen?</div></div></div>
 </div>
 <div style="position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px 26px">
   <div class="trk"><b style="width:22%"></b><u style="left:22%"></u></div>
@@ -500,6 +502,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
   <div><div class="row"><span class="spk" style="--c:var(--sp1)">Dr. Brandt</span><span class="xs mu tm">00:00</span></div><div style="margin-top:3px">Guten Morgen, Frau Weber. Ihre Blutwerte sind soweit unauffällig, nur das Eisen ist etwas niedrig.</div></div>
   <div><div class="row"><span class="spk" style="--c:var(--sp2)">Ich</span><span class="xs mu tm">00:21</span></div><div style="margin-top:3px">Muss ich da etwas <span class="hl">einnehmen</span> oder reicht die Ernährung?</div></div>
   <div style="border-left:3px solid var(--rec);padding-left:8px"><div class="row"><span class="chip ol" style="border-style:dashed">Sprecher wählen ›</span><span class="xs mu tm">00:34</span><span class="sp"></span><svg class="ic s" style="color:var(--rec);fill:currentColor"><use href="#i-mark"/></svg></div><div style="margin-top:3px">Ich würde zunächst drei Monate Eisentabletten empfehlen und dann noch einmal messen.</div></div>
+  <div><div class="row"><span class="spk" style="--c:var(--sp2)">Ich</span><span class="xs mu tm">00:52</span></div><div style="margin-top:3px">Und wann soll ich wiederkommen?</div></div>
 </div>
 <div class="card" style="position:absolute;left:10px;right:10px;bottom:24px;z-index:3;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.14)">
   <div class="trk"><b style="width:22%"></b><i style="left:3%"></i><i style="left:61%"></i><u style="left:22%"></u></div>
@@ -607,6 +610,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
     <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--sp1) 16%,var(--surface));color:var(--sp1);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Gesundheit</div><div class="xs mu">14 Gespräche · 4 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
     <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Schule &amp; Kita</div><div class="xs mu">9 Gespräche · 3 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
     <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--muted) 16%,var(--surface));color:var(--muted);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Interviews</div><div class="xs mu">7 Gespräche · 4 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--sp2) 10%,var(--surface));color:var(--sp2);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Behörden</div><div class="xs mu">5 Gespräche · 1 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
   </div>
   <div class="sm mu" style="text-align:center">Ohne Ordner: 6</div>
 </div>
@@ -696,6 +700,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
   <div class="xs mu">3 Treffer · Tipp springt an die Stelle</div>
   <div class="card pad"><div class="row"><span class="ttl sp">Arzttermin Dr. Brandt</span><span class="xs mu">Heute</span></div><div class="sm" style="margin:4px 0">„… ich stelle Ihnen gleich eine <span class="hl">Überweisung</span> zum Radiologen aus.“</div><div class="row xs"><span class="lnk"><svg class="ic s f"><use href="#i-play"/></svg> bei 11:30</span><span class="mu">· Gesundheit</span></div></div>
   <div class="card pad"><div class="row"><span class="ttl sp">Beratung Elternzeit</span><span class="xs mu">10. Dez.</span></div><div class="sm" style="margin:4px 0">„… Sie brauchen die <span class="hl">Überweisung</span> bis zum 15. des Monats.“</div><div class="row xs"><span class="lnk"><svg class="ic s f"><use href="#i-play"/></svg> bei 07:05</span><span class="mu">· Behörden</span></div></div>
+  <div class="card pad"><div class="row"><span class="ttl sp">Vorlesung Zivilrecht</span><span class="xs mu">3. Dez.</span></div><div class="sm" style="margin:4px 0">„… die <span class="hl">Überweisung</span> gilt als Erfüllung, sobald …“</div><div class="row xs"><span class="lnk"><svg class="ic s f"><use href="#i-play"/></svg> bei 52:48</span><span class="mu">· Studium</span></div></div>
 </div>
 <nav class="dock" data-on="search"></nav><span class="home"></span></div></div>
 <p class="vc"><b>Anders als Otter:</b> eigener Reiter „Suche“, Filter-Marken unter dem Feld, jeder Treffer ist der gefundene Satz mit markiertem Wort und „▶ bei 11:30“ statt nur der Gesprächstitel.</p>
@@ -730,6 +735,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
   <div class="row"><span class="cap sp">3 Treffer</span><span class="xs mu">Tipp springt an die Stelle</span></div>
   <div class="card pad row top" style="margin-top:-4px"><div class="sp"><div class="ttl">Arzttermin Dr. Brandt</div><div class="sm" style="margin:3px 0">„… gleich eine <span class="hl">Überweisung</span> zum Radiologen aus.“</div><div class="xs mu">Heute · bei 11:30 · Gesundheit</div></div><span class="ibtn" style="background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span></div>
   <div class="card pad row top"><div class="sp"><div class="ttl">Beratung Elternzeit</div><div class="sm" style="margin:3px 0">„… die <span class="hl">Überweisung</span> bis zum 15. des Monats.“</div><div class="xs mu">10. Dez. · bei 07:05 · Behörden</div></div><span class="ibtn" style="background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span></div>
+  <div class="card pad row top"><div class="sp"><div class="ttl">Vorlesung Zivilrecht</div><div class="sm" style="margin:3px 0">„… die <span class="hl">Überweisung</span> gilt als Erfüllung …“</div><div class="xs mu">3. Dez. · bei 52:48 · Studium</div></div><span class="ibtn" style="background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span></div>
 </div>
 <div style="position:absolute;left:12px;right:12px;bottom:86px;z-index:4" class="field on"><svg class="ic s"><use href="#i-search"/></svg><span class="sp">Überweisung</span><svg class="ic s mu"><use href="#i-x"/></svg></div>
 <nav class="dock" data-on="search"></nav><span class="home"></span></div></div>
@@ -798,7 +804,7 @@ table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--
     <div style="display:grid;grid-template-columns:1fr 52px 52px;gap:0;align-items:center">
       <span class="xs mu" style="padding:4px 0"></span><span class="xs b" style="text-align:center">Gratis</span><span class="xs b" style="text-align:center;color:var(--accent)">Plus</span>
       <span style="padding:4px 0;border-top:1px solid var(--line)">Gespräche je Woche</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">3</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">alle</span>
-      <span style="padding:4px 0;border-top:1px solid var(--line)">Länge je Gespräch</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">frei</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">frei</span>
+      <span style="padding:4px 0;border-top:1px solid var(--line)">Länge je Gespräch</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">beliebig</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">beliebig</span>
       <span style="padding:4px 0;border-top:1px solid var(--line)">Lesen, Suche, Text</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">✓</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">✓</span>
       <span style="padding:4px 0;border-top:1px solid var(--line)">PDF und Untertitel</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="mu">–</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">✓</span>
       <span style="padding:4px 0;border-top:1px solid var(--line)">Eigene Ordner</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">2</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">alle</span>
