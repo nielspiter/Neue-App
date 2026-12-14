@@ -15,12 +15,13 @@ Stand 14.12.2026 ca. 23:15 Wien · Konto 2 · Chat „1 App-Programmierung › F
   Farbmischkopf.swift (alle Stilwerte zentral), Werkstatt.swift (Wochenkontingent 5 gratis, Laden/Richten/Sichern als Kopie, Archiv-Modell Abzug, Beispielbild),
   Views: Licht (Befund-Zettel), Probestreifen, Serie (Filmstreifen bis 50, nur Voll), Archiv, Profil (Sprache). 128 Texte in 8 Sprachen, check_strings grün.
   Tests: BefundTests + WerkstattTests. `scripts/aktive_apps.txt` auf diesem Zweig um Lichtprobe ergänzt (sonst baut die CI die App nicht!).
-- Prüflauf: CI-Lauf 49335104114 (Commit 77e4ca6e) – Ergebnis prüfen. (Lauf 49334627774 war grün, hat die App aber wegen aktive_apps.txt nicht gebaut.)
+- Prüflauf: GRÜN – CI-Lauf 49345355539 (Commit f9ff45e7, 2. Versuch), 13 Tests ohne Fehler. Vorher: Filtername straighten() berichtigt.
+- TestFlight: Lauf 49398806171 gestartet (14.12. ca. 22:10 Wien) – Ergebnis prüfen; fehlt der App-Eintrag in App Store Connect (com.nielspiter.lichtprobe), als Hürde eintragen.
 - Name: „Lichtprobe“ fällt nach SOLL.md 19:50 durch. Claude-Liste: marke/namen-claude.md (Platz 1 Aplomb). Astra-Auftrag frage-name-lichtprobe-1 in anfrage.txt (cznay1).
 - Astra: OpenAI-Guthaben leer (HUERDEN.md „alle Apps (Astra)“) – Entwurfs- und Namensläufe brechen ab. Nach Aufladen: gegenlesen.yml per workflow_dispatch auf cznay1 starten.
 
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Prüflauf 49335104114 auswerten; Fehler beheben (Swift nur in der CI). Dann TestFlight (testflight.yml, docs/BAUHANDBUCH.md).
+1. TestFlight-Lauf 49398806171 auswerten (höchstens 1 Upload je Tag).
 2. Eigene Bezahlseite „Preiszettel“ (Platz 1, entwuerfe/bilder/5-2.jpg) statt Kern-Bezahlseite; Schriften Sometype Mono + Hanken Grotesk mit OFL-Lizenz einbinden.
 3. Name: sobald Astra wieder läuft, Ergebnis frage-name-lichtprobe-1 abholen, blind gemeinsam bewerten (bis 3 Runden), Marken-/App-Store-/Domain-Prüfung,
    dann Name zentral tauschen (AppRecipe.displayName, project.yml CFBundleDisplayName, InfoPlist.strings, Texte mit „Lichtprobe“), Symbol (icon_motif.py) neu.
