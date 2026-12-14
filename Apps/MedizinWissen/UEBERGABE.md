@@ -1,6 +1,6 @@
 # Übergabe Medizin-Wissen (für Nachfolger-Chat oder Konto 1)
 
-Stand 14.12.2026 ~19:45 Wien, Konto 2, Chat „1 App-Programmierung › Medizin-Wissen“.
+Stand 14.12.2026 ~20:35 Wien, Konto 2, Chat „1 App-Programmierung › Medizin-Wissen“.
 Zweig: claude/medizinwissen-leitbild (von claude/project-thread-hebc7k). Ordner Apps/MedizinWissen. Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
 Wecker „Wecker › Medizin-Wissen (stündlich)“ besteht (von der Steuerung angelegt) – keinen weiteren anlegen.
 
@@ -8,10 +8,15 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ besteht (von der Steuerung a
 - Leitbild AMBOSS bestimmt (LEITBILD.md, Quellen mit Datum), Funktionsliste F1–F10.
 - Soll Fassung 1 (SOLL.md): Nische „aus dem eigenen Skript werden Prüfungsfragen“, Grenzen (keine Diagnose, Quellen), Kein KI-Look, Abstand, Markenzeichen.
 - Video-Auftrag gestellt (docs/leitbild/videos/auftraege.md auf cznay1).
+- Entwürfe v1: entwuerfe/v1.json, quellen/, bilder/ (gen_v1.py, render_v1.js); Bewertung zweier Bewerter in entwuerfe/bewertung.md.
+  Platz 1 vorläufig: Grundstil 4 „Antwortbogen“; Start 2, Ablauf 2, Lernen 2, Menü 3 (Lernen·Skripte·Ich), Analyse 2, Profil 2.
+- Stilregister eingetragen; Astra-Entwurfsauftrag: docs/qualitaet/gegenlesen/eingabe/design-medizinwissen-entwurf-auftrag.md, Zeile in anfrage.txt (Lauf startet per Push).
+- Entwurfs-Frage koordination/projektseite/fragen/medizinwissen-entwuerfe.json (nur zum Ansehen, vorab freigegeben).
+- Proxy-Rezept proxy/src/recipes/medizinwissen.ts + test/medizinwissen.test.ts (5 grün, tsc sauber).
 
 ## Nächste Schritte (in dieser Reihenfolge)
-1. STILREGISTER lesen, ≥ 5 Grundstile + 7 Bildschirme × 5 Varianten als HTML (entwuerfe/v1.json, quellen/, bilder/ per Playwright), Marktführer-Nachzeichnung je Bildschirm.
-2. Astra-Auftrag design-medizinwissen-entwurf-auftrag.md (≥ 2 Varianten/Bildschirm + 1 Grundstil), Anfrage-Zeile in docs/qualitaet/gegenlesen/anfrage.txt.
+1. Astra-Ergebnis abholen (docs/qualitaet/gegenlesen/ auf cznay1, frage-design-medizinwissen-entwurf-1*), HTML nach entwuerfe/astra/ rendern (Astra-Variablen --ink/--sub auf --fg/--mute abbilden).
+2. Umsetzpunkte aus bewertung.md (v2: Blister-Stil ersetzen, Lernen-Bildschirm weiter weg vom Marktführer).
 3. Bewertung A–F, Abstand, KI-Look-Prüfung (Unter-Agent), Abstimmung bis 3 Runden → entwuerfe/bewertung.md, abstimmung.md; Entwurfs-Frage fragen/medizinwissen-entwuerfe.json.
 4. Aufbau-Zeile vorschlagen (docs/VARIANTEN.md, ≥ 7/15 anders) → Meldung an Konto 1.
 5. Bau nach Vorlage Apps/SchlafTagebuch (Zweig claude/schlaf-leitbild): project.yml, Recipe.swift, L10n.swift (8 Sprachen + Sprachauswahl), Palette, Views; Proxy-Rezept medizinwissen.ts.
