@@ -97,9 +97,9 @@
 "item.price" = "Preço unitário (líquido)";
 "item.tax" = "IVA";
 "item.netPreview" = "Líquido desta linha: %@";
-"item.invalid" = "Introduza quantidade e preço como números, p. ex. 2.5 e 65.00.";
+"item.invalid" = "Introduza quantidade e preço como números, p. ex. 2,5 e 65,00.";
 "item.remember" = "Guardar como artigo";
-"item.new" = "Novo artigo";
+"item.new" = "Nova linha";
 "tax.percent" = "%@ %%";
 "tax.zero" = "0 % (p. ex. painéis solares)";
 "tax.exempt19" = "isento (pequena empresa)";
@@ -128,7 +128,7 @@
 "pay.amount" = "Valor";
 "pay.date" = "Recebido em";
 "pay.note" = "Nota (opcional)";
-"common.done" = "Concluir";
+"common.done" = "OK";
 "common.edit" = "Editar";
 "customer.new" = "Novo cliente";
 "customer.use" = "Usar este cliente";
@@ -137,7 +137,7 @@
 "customer.newInvoice" = "Nova fatura";
 "customer.newOffer" = "Novo orçamento";
 "customer.documents" = "Orçamentos e faturas";
-"customer.form.footer" = "Normalmente, só precisa do NIF ou do número de IVA do cliente no caso de empresas.";
+"customer.form.footer" = "Normalmente, só precisa do n.º fiscal ou do n.º de IVA do cliente no caso de empresas.";
 "customers.empty.title" = "Ainda sem clientes";
 "customers.empty.message" = "Os clientes aparecem aqui automaticamente assim que criar um orçamento ou uma fatura.";
 "customers.none" = "Nenhum cliente encontrado";
@@ -209,7 +209,7 @@
 "check.serviceDate.fix" = "Escolha a data do serviço no documento";
 "check.items" = "Linhas verificadas";
 "check.items.fix" = "Pelo menos uma linha; aceite ou elimine todas as sugestões";
-"check.taxNote" = "Nota fiscal";
+"check.taxNote" = "Menção sobre o IVA";
 "check.taxNote.fix" = "Para pequena empresa ou autoliquidação, adicione uma nota";
 "check.sellerEmail" = "O seu e-mail (fatura eletrónica)";
 "check.sellerEmail.fix" = "Em Mais › Empresa e contacto";
@@ -226,7 +226,7 @@
 "pdf.number" = "Número";
 "pdf.date" = "Data";
 "pdf.serviceDate" = "Data do serviço";
-"pdf.due" = "Pagar até";
+"pdf.due" = "Pagável até";
 "pdf.validUntil" = "Válido até";
 "pdf.reference" = "A sua referência";
 "pdf.col.item" = "Descrição";
@@ -234,7 +234,7 @@
 "pdf.col.price" = "Preço €";
 "pdf.col.tax" = "IVA";
 "pdf.col.net" = "Líquido €";
-"pdf.payTo" = "Transfira %@ para a conta %@ com a referência %@.";
+"pdf.payTo" = "Agradecemos a transferência de %@ para a conta %@, com a referência %@.";
 "pdf.taxNumber" = "N.º fiscal";
 "pdf.vatID" = "N.º de IVA";
 "pdf.title.offer" = "Orçamento";
@@ -254,7 +254,7 @@
 "photo.extra.close.hint" = "Material, placa de características ou dano de perto";
 "photo.extra.wide" = "Vista geral";
 "photo.extra.wide.hint" = "Toda a divisão ou superfície";
-"photo.range" = "Estimativa da IA €%@–%@";
+"photo.range" = "Estimativa da IA %@–%@ €";
 "photo.items" = "Linhas sugeridas";
 "photo.footer" = "Sugestão – verifique. Os preços são estimativas aproximadas; os seus preços têm prioridade.";
 "photo.add" = "Adicionar como sugestões";
@@ -284,7 +284,7 @@
 "plan.step.3" = "Verificar e enviar";
 "plan.step.3.sub" = "A lista de verificação mostra o que falta; partilhe PDF e XRechnung";
 "plan.einvoice" = "Para clientes empresariais, o Handfest cria a fatura eletrónica como XRechnung.";
-"plan.start" = "Vamos a isso";
+"plan.start" = "Começar";
 "q.welcome.title" = "Orçamentos e faturas em minutos";
 "q.welcome.sub" = "Para ofícios e pequenas empresas";
 "q.welcome.b1" = "Crie um orçamento e converta-o em fatura com um toque";
@@ -359,7 +359,7 @@
 "step.secure" = "Garantir a segurança";
 "step.landlord" = "Avisar o senhorio";
 "step.landlord.d" = "Comunique o problema por escrito antes de reparar ou contratar alguém.";
-"step.decide" = "Eu mesmo ou um profissional?";
+"step.decide" = "Faço eu ou chamo um profissional?";
 "step.decide.d" = "Compare custo e esforço e decida.";
 "step.quotes" = "Pedir dois orçamentos";
 "step.quotes.d" = "Pergunte a pelo menos duas empresas (%@) e introduza os preços.";
@@ -399,7 +399,7 @@
 "quote.item.material" = "Material";
 "quote.item.vat" = "IVA";
 "quote.missing" = "Não consta do orçamento: %@. Pergunte se será acrescentado.";
-"quote.neutral" = "O Handfest não o encaminha para empresas e não recebe nada de profissionais. O intervalo é uma estimativa feita a partir da sua foto.";
+"quote.neutral" = "O Handfest não recomenda empresas e não recebe nada de profissionais. O intervalo é uma estimativa feita a partir da sua foto.";
 "quote.items.title" = "O que consta do orçamento?";
 "quote.items.footer" = "Assinale o que o orçamento indica expressamente. Assim vê o que falta.";
 "quote.read.title" = "Deixe o Handfest ler o orçamento";
@@ -415,8 +415,8 @@
 "quote.read.failed" = "Não foi possível ler o orçamento agora. Tente novamente mais tarde.";
 "quote.ask.title" = "Perguntas para a empresa";
 "quote.ask.share" = "Partilhar perguntas";
-"quote.ask.greeting" = "Boa tarde,";
-"quote.ask.greeting.named" = "Boa tarde, equipa %@,";
+"quote.ask.greeting" = "Bom dia,";
+"quote.ask.greeting.named" = "Bom dia, cara equipa %@,";
 "quote.ask.intro" = "obrigado pelo vosso orçamento. Antes de o aceitar, tenho algumas perguntas:";
 "quote.ask.closing" = "Obrigado e com os melhores cumprimentos";
 "quote.lines.summary" = "Linhas explicadas: %d, a esclarecer: %d";

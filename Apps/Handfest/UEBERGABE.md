@@ -34,6 +34,18 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Handfest nicht gibt (kein `DataSheetTests`) → 0 echte Treffer.
 - Netz: `apps.apple.com`, `invoicesimple.com`, `download.swift.org` gesperrt; kein Swift-Compiler in der Umgebung.
 
+## Stand (14.12.2026, Teil 3, Konto 1)
+- **Sprachauswahl** (Auftrag 04:40): `Sources/L10n.swift` (`LanguageSettings`, `AppLanguageChoice`), Mehr → „Sprache“ (`LanguageView` in
+  `MoreView.swift`): Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL, sofort wirksam (Observation: `T()` liest `bundle`), Beträge/Datum
+  über `LanguageSettings.shared.locale`. Kern-Bildschirme und KI-Sprache folgen ab dem nächsten Start (App setzt `AppleLanguages`).
+  `project.yml`: `CFBundleLocalizations` mit allen 8 Sprachen.
+- **Texte** FR/ES/IT/PT/NL/PL (422 Schlüssel je Sprache), übersetzt mit Sonnet, gegengelesen mit Opus (FR/ES/IT 51, PT/NL/PL 56 Korrekturen).
+  Offen: `status.sent`/`row.draft` gelten für Angebot und Rechnung; in FR/ES/IT weiblich (passt nicht zu „Angebot“) → getrennte Schlüssel je Dokumentart.
+- Soll Abschnitt 0: Sprachen und 2. Schritt (Webversion + Apple-ID + iCloud-Abgleich, weil Invoice Simple Web + Konto-Abgleich hat).
+- `scripts/aktive_apps.txt` (nur auf diesem Zweig): Handfest ergänzt, damit der Prüflauf die App baut.
+- **Prüflauf** der ersten Testversion gestartet (Commit ohne [skip ci]); Ergebnis: GitHub Actions, Zweig `claude/handfest-erechnung`.
+- Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
+
 ## Nächste Schritte (für den Nachfolger)
 1. Gegenlese erledigt: Namensgleichheit `Money` (App) mit `PhotoCore.Money` behoben (Planner, Test qualifiziert), lange Textkette entschärft, „Aus Foto“ öffnet erst nach dem Blatt, leerer Entwurf wird beim Kamera-Öffnen nicht gelöscht.
 2. Meldung „bereit für Prüflauf“ an die Steuerung ist geschickt; **Mac-/CI-Lauf nur mit deren Ja**. Danach rote Stellen beheben
