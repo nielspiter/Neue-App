@@ -63,6 +63,8 @@ Stufen, Preise, Obergrenzen, Testzeit), Einstieg/Fragebogen. Keine Bilder übern
 | 4 | Pkge.net - tracking parcels and postal items | https://www.youtube.com/watch?v=9zGXNbEkT9U | Darstellung des Anbieters, Web + App |
 | 5 | Parcel for iOS, Know Where Your Deliveries Are and When They Will Arrive | https://www.youtube.com/watch?v=bPQtJnv3GJ8 | Abgleich iPhone-App Parcel |
 | 6 | Sendungsverfolgung auf dem iPhone und Mac mit der Parcel App | https://www.youtube.com/watch?v=wYPf2u97tdQ | Abgleich deutsch, Menüs |
+| 7 | The best delivery app for iOS (Nachsuche Videos-Chat 14.12.) | https://www.youtube.com/watch?v=9YHvKmVrmcs | Ersatz: Video 1 gesperrt, 2/3 ohne App-Bild |
+| 8 | Best Way To track Packages on Your Phone - Package Tracking App Review (Nachsuche 14.12.) | https://www.youtube.com/watch?v=Emi-rCG_R1E | Ersatz: Marktüberblick Paket-Apps |
 
 ## 2026-12-14 | Fahrtenbuch (Ordner Wegbuch) | Leitbild Driversnote, Abgleich MileIQ und Vimcar
 
@@ -293,3 +295,6 @@ Einstieg/Fragebogen und Bezahlseite (wann sie erscheint, Stufen, Preise, Testzei
 | 5 | Transforming Our Home with Remodel AI App | https://www.youtube.com/watch?v=DuQAGZyVFG4 | Abgleich Remodel AI, Ablauf im Alltag |
 | 6 | Home Design AI Vs Remodel AI Review 2025 | https://www.youtube.com/watch?v=3RaRStNNOyI | Abgleich zweier Apps |
 | 7 | Best Interior Design Apps 2026 (Free & AI): Which One Should You Use? | https://www.youtube.com/watch?v=-eiA8dqkvdI | Marktüberblick, Gratis-Grenzen |
+| 8 | Home AI how to use (Nachsuche Videos-Chat 14.12.) | https://www.youtube.com/watch?v=ZPz1-2u2KA8 | Ersatz: Video 1 zeigt nur eine Web-Plattform, Video 4 gesperrt |
+| 9 | Télécharger HOME AI App (französisch, Nachsuche 14.12.) | https://www.youtube.com/watch?v=QBLWt5S8EVs | Ersatz: Einstieg, Bezahlseite |
+

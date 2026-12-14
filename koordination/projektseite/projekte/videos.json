@@ -1,0 +1,401 @@
+{
+ "name": "Hilfsmittel: Videos der Marktführer lesen",
+ "kurz": "Liest YouTube-Videos der Branchenführer mit Google Gemini und beschreibt Menüs, Abläufe und Bezahlseiten für die App-Chats.",
+ "leitbild": "–",
+ "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
+ "ampel": "gruen",
+ "fortschritt": 90,
+ "stand": "Alle 15 Video-Aufträge ausgewertet: 98 Videos, je App eine Zusammenfassung. Kosten bisher ca. 7,70 $.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Soll: alle beauftragten Videos lesen. Ist: 98 von 104 (6 von Google gesperrt, 3 Ersatz gefunden).",
+ "naechstes": "Neue Aufträge sofort auswerten; weitere Videos mit der echten iPhone-App bei pkge, Invoice Simple, Yuka suchen.",
+ "niels_muss": "Nichts.",
+ "meilensteine": [
+  {
+   "titel": "Probelauf und Kosten",
+   "soll": "1 App",
+   "ist": "0,37 $ für 5 Videos",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Alle Aufträge ausgewertet",
+   "soll": "15 Apps",
+   "ist": "98 Videos, 15 Zusammenfassungen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Lücken geschlossen",
+   "soll": "jede App mit Video der echten iPhone-App",
+   "ist": "pkge fehlt noch",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Start",
+   "titel": "Regeln und Aufträge lesen, Gemini-Zugang prüfen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "gemini-3.5-flash über Google-Endpunkt nutzbar",
+   "stunden": 0.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 2,
+   "phase": "Start",
+   "titel": "Probelauf mit einer App (Blutdruck, 5 Videos), Kosten messen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "0,37 $ für 5 Videos, gute Qualität",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Blutdruck/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 3,
+   "phase": "Auswertung",
+   "titel": "Schwangerschaft: Videos auswerten (Pregnancy+ (Schwangerschaft+), Abgleich Nara, What to Expect, BabyCenter)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "11 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Bauchgefuehl/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 4,
+   "phase": "Auswertung",
+   "titel": "Bibel & Glaube: Videos auswerten (YouVersion)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "4 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/BibelGlaube/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 5,
+   "phase": "Auswertung",
+   "titel": "Blutdruck- und Werte-Tagebuch: Videos auswerten (SmartBP, Abgleich Marktüberblick)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Blutdruck/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 6,
+   "phase": "Auswertung",
+   "titel": "Fundwert: Videos auswerten (AntiqSnap, Abgleich Curio und WorthPoint)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Fundwert/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 7,
+   "phase": "Auswertung",
+   "titel": "Trainings-Tagebuch: Videos auswerten (Hevy, Abgleich Strong)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Haltungscheck/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 8,
+   "phase": "Auswertung",
+   "titel": "Angebote & E-Rechnung: Videos auswerten (Invoice Simple)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Handfest/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 9,
+   "phase": "Auswertung",
+   "titel": "Jagd-Karte: Videos auswerten (Jagdgefährte (DACH), Abgleich onX Hunt (US))",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/JagdKarte/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 10,
+   "phase": "Auswertung",
+   "titel": "Kartenwert: Videos auswerten (CoinSnap, Abgleich Collectr)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Kartenwert/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 11,
+   "phase": "Auswertung",
+   "titel": "Gesprächs-Mitschrift: Videos auswerten (Otter, Abgleich Whisper Notes und Apple Sprachmemos)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Mitschrift/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 12,
+   "phase": "Auswertung",
+   "titel": "Paket-Verfolgung: Videos auswerten (pkge, Abgleich Parcel)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Paketlotse/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 13,
+   "phase": "Auswertung",
+   "titel": "Rezepte & Wochenplan: Videos auswerten (ReciMe)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Rezeptheft/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 14,
+   "phase": "Auswertung",
+   "titel": "Fahrtenbuch: Videos auswerten (Driversnote, Abgleich MileIQ und Vimcar)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "9 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Wegbuch/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 15,
+   "phase": "Auswertung",
+   "titel": "Einrichten mit KI: Videos auswerten (Home AI (HUBX), Abgleich AI Decor, DecAI, Remodel AI)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Wohnidee/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 16,
+   "phase": "Auswertung",
+   "titel": "Zutatenklar: Videos auswerten (Yuka)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "3 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Zutatenklar/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 17,
+   "phase": "Auswertung",
+   "titel": "Zyklus & Baby: Videos auswerten (Flo, Abgleich Clue)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "10 Videos + Zusammenfassung",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Zyklus/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 18,
+   "phase": "Nachsuche",
+   "titel": "Ersatzvideos für pkge und Home AI suchen und auswerten",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "3 Ersatzvideos, Home AI (HubX) belegt; pkge-App weiter ohne Video",
+   "stunden": 0.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 19,
+   "phase": "Nachsuche",
+   "titel": "Weitere Videos mit der echten iPhone-App (pkge, Invoice Simple, Yuka, Bibel) suchen und auswerten",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "stunden": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Dauer",
+   "titel": "Neue Aufträge aus auftraege.md laufend auswerten",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "stunden": 2
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Übersicht aller Video-Auswertungen",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/UEBERGABE.md",
+   "beschreibung": "Tabelle je App mit Links, Hinweise, Kosten"
+  },
+  {
+   "titel": "Leitbild aus Videos: Schwangerschaft",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Bauchgefuehl/ZUSAMMENFASSUNG.md",
+   "beschreibung": "11 Videos, Leitbild Pregnancy+ (Schwangerschaft+), Abgleich Nara, What to Expect, BabyCenter"
+  },
+  {
+   "titel": "Leitbild aus Videos: Bibel & Glaube",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/BibelGlaube/ZUSAMMENFASSUNG.md",
+   "beschreibung": "4 Videos, Leitbild YouVersion"
+  },
+  {
+   "titel": "Leitbild aus Videos: Blutdruck- und Werte-Tagebuch",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Blutdruck/ZUSAMMENFASSUNG.md",
+   "beschreibung": "5 Videos, Leitbild SmartBP, Abgleich Marktüberblick"
+  },
+  {
+   "titel": "Leitbild aus Videos: Fundwert",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Fundwert/ZUSAMMENFASSUNG.md",
+   "beschreibung": "6 Videos, Leitbild AntiqSnap, Abgleich Curio und WorthPoint"
+  },
+  {
+   "titel": "Leitbild aus Videos: Trainings-Tagebuch",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Haltungscheck/ZUSAMMENFASSUNG.md",
+   "beschreibung": "6 Videos, Leitbild Hevy, Abgleich Strong"
+  },
+  {
+   "titel": "Leitbild aus Videos: Angebote & E-Rechnung",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Handfest/ZUSAMMENFASSUNG.md",
+   "beschreibung": "5 Videos, Leitbild Invoice Simple"
+  },
+  {
+   "titel": "Leitbild aus Videos: Jagd-Karte",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/JagdKarte/ZUSAMMENFASSUNG.md",
+   "beschreibung": "6 Videos, Leitbild Jagdgefährte (DACH), Abgleich onX Hunt (US)"
+  },
+  {
+   "titel": "Leitbild aus Videos: Kartenwert",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Kartenwert/ZUSAMMENFASSUNG.md",
+   "beschreibung": "6 Videos, Leitbild CoinSnap, Abgleich Collectr"
+  },
+  {
+   "titel": "Leitbild aus Videos: Gesprächs-Mitschrift",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Mitschrift/ZUSAMMENFASSUNG.md",
+   "beschreibung": "6 Videos, Leitbild Otter, Abgleich Whisper Notes und Apple Sprachmemos"
+  },
+  {
+   "titel": "Leitbild aus Videos: Paket-Verfolgung",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Paketlotse/ZUSAMMENFASSUNG.md",
+   "beschreibung": "7 Videos, Leitbild pkge, Abgleich Parcel"
+  },
+  {
+   "titel": "Leitbild aus Videos: Rezepte & Wochenplan",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Rezeptheft/ZUSAMMENFASSUNG.md",
+   "beschreibung": "7 Videos, Leitbild ReciMe"
+  },
+  {
+   "titel": "Leitbild aus Videos: Fahrtenbuch",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Wegbuch/ZUSAMMENFASSUNG.md",
+   "beschreibung": "9 Videos, Leitbild Driversnote, Abgleich MileIQ und Vimcar"
+  },
+  {
+   "titel": "Leitbild aus Videos: Einrichten mit KI",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Wohnidee/ZUSAMMENFASSUNG.md",
+   "beschreibung": "7 Videos, Leitbild Home AI (HUBX), Abgleich AI Decor, DecAI, Remodel AI"
+  },
+  {
+   "titel": "Leitbild aus Videos: Zutatenklar",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Zutatenklar/ZUSAMMENFASSUNG.md",
+   "beschreibung": "3 Videos, Leitbild Yuka"
+  },
+  {
+   "titel": "Leitbild aus Videos: Zyklus & Baby",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Zyklus/ZUSAMMENFASSUNG.md",
+   "beschreibung": "10 Videos, Leitbild Flo, Abgleich Clue"
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Gemini 3.5 Flash, Video als YouTube-Link; Ergebnisse unter docs/leitbild/videos/<Ordner>/ auf cznay1.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/entscheidungen/videos.md"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Gestartet; alle Aufträge ausgewertet (98 Videos, ca. 7,70 $)."
+  }
+ ],
+ "aktualisiert": "2026-12-14T14:30:00Z",
+ "von": "Konto 1 · Videos"
+}

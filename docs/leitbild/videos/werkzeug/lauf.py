@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Wertet alle Videos aus docs/leitbild/videos/auftraege.md mit Gemini aus.
+Aufruf: lauf.py <repo-wurzel> [ordner ...]  (ohne Ordner: alle)."""
+import json, re, sys, time, urllib.request, urllib.error, os, concurrent.futures as cf
+
+ROOT = sys.argv[1]
+NUR = set(sys.argv[2:])
+MODEL = os.environ.get("MODEL", "gemini-3.5-flash")
+BASE = os.path.join(ROOT, "docs/leitbild/videos")
+LOG = os.path.join(BASE, "kosten.csv")
+
+text = open(os.path.join(BASE, "auftraege.md")).read()
+blocks = re.split(r"\n(?=## 2026)", text)
+jobs = []
+for b in blocks:
+    m = re.match(r"## (\S+) \| (.+?) \(Ordner (\w+)\) \| (.+)", b)
+    if not m:
+        continue
+    datum, app, ordner, leitbild = m.groups()
+    if NUR and ordner not in NUR:
+        continue
+    teil = b.split("\n|")[0]
+    auftrag = "\n".join(l for l in teil.splitlines()[1:]).strip()
+    rows = [l for l in b.splitlines() if l.startswith("|") and "youtube.com" in l]
+    for r in rows:
+        cells = [c.strip() for c in r.strip("|").split("|")]
+        nr = cells[0]
+        url = next(c for c in cells if "youtube.com" in c)
+        idx = cells.index(url)
+        titel = cells[1]
+        wozu = cells[idx + 1] if idx + 1 < len(cells) else ""
+        vid = re.search(r"(?:v=|shorts/)([\w-]+)", url).group(1)
+        jobs.append(dict(app=app, ordner=ordner, leitbild=leitbild, auftrag=auftrag, nr=nr, url=url, titel=titel, wozu=wozu, vid=vid))
+
+FRAGE = """Du wertest ein öffentliches YouTube-Video für eine Produktrecherche aus (App-Entwicklung, eigene App mit eigenem Aussehen; nichts wird kopiert).
+App-Projekt: {app}. Leitbild-App(s): {leitbild}.
+Video Nr. {nr}: „{titel}“ – wozu es dient: {wozu}.
+
+Auftrag des Projekt-Chats (bitte alle Punkte abarbeiten, die im Video vorkommen):
+{auftrag}
+
+Regeln:
+- Antworte auf Deutsch, sachlich, in Markdown.
+- Nur beschreiben, was im Video wirklich zu sehen oder zu hören ist. Was nicht vorkommt: „nicht im Video“. Nichts erfinden, nichts aus Allgemeinwissen ergänzen. Bei Unsicherheit „(unsicher)“ dazuschreiben.
+- Zu jeder Angabe die Zeitmarke (mm:ss).
+- Wörtliche Bildschirm-Texte (Reiternamen, Knöpfe, Überschriften) in Anführungszeichen in der Originalsprache, dahinter deutsche Bedeutung.
+- Bei Abläufen jeden Schritt nummerieren und die Zahl der Tipps zählen (geschätzt, wenn nicht eindeutig).
+- Preise genau mit Währung und Zeitraum, wie gezeigt.
+
+Aufbau der Antwort:
+## Steckbrief
+Länge, Sprache, Art (Rundgang/Test/Werbung/Vergleich), sichtbares Datum oder App-Fassung, Gerät (iPhone/Android/Web), welche App(s) gezeigt werden.
+## Prüfung
+Die ersten drei sichtbaren Dinge mit Zeitmarke (damit klar ist, dass das richtige Video ausgewertet wurde).
+## Befunde
+Je Punkt des Auftrags eine Unterüberschrift mit den Befunden.
+## Was für unsere App wichtig ist
+3–7 Stichpunkte: Muster, Stärken, Schwächen, Beschwerden, die man beim Nachbauen der Menüführung beachten sollte.
+"""
+
+def call(job):
+    out = os.path.join(BASE, job["ordner"], f"video-{int(job['nr']):02d}-{job['vid']}.md")
+    if os.path.exists(out):
+        return job, "schon da", 0, 0
+    prompt = FRAGE.format(**job)
+    body = {"model": MODEL, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": prompt},
+        {"type": "image_url", "image_url": {"url": job["url"]}}]}]}
+    last = ""
+    for versuch in range(5):
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer proxy-injected"})
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r:
+                d = json.load(r)
+            txt = d["choices"][0]["message"]["content"]
+            u = d.get("usage", {})
+            pin, pout = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(out, "w") as f:
+                f.write(f"# {job['app']} · Video {job['nr']}: {job['titel']}\n\n")
+                f.write(f"Link: {job['url']} · Zweck: {job['wozu']} · ausgewertet {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())} "
+                        f"mit {MODEL} (Google, Video direkt über den Link) · Tokens {pin} ein / {pout} aus.\n"
+                        f"Hinweis: Maschinelle Auswertung; Zeitmarken und wörtliche Texte vor Übernahme ins Soll stichprobenartig prüfen. Keine Bilder, Logos oder Texte des Leitbilds übernehmen.\n\n")
+                f.write(txt.strip() + "\n")
+            with open(LOG, "a") as f:
+                f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())},{job['ordner']},{job['nr']},{job['vid']},{MODEL},{pin},{pout}\n")
+            return job, "ok", pin, pout
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}: {e.read().decode()[:300]}"
+            if e.code in (429, 500, 502, 503, 504):
+                time.sleep(30 * (versuch + 1)); continue
+            break
+        except Exception as e:
+            last = repr(e); time.sleep(20); continue
+    with open(os.path.join(BASE, "fehler.log"), "a") as f:
+        f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {job['ordner']} {job['nr']} {job['url']} {last}\n")
+    return job, "FEHLER " + last[:200], 0, 0
+
+if not os.path.exists(LOG):
+    open(LOG, "w").write("zeit,ordner,nr,video,modell,tokens_ein,tokens_aus\n")
+print(f"{len(jobs)} Videos", flush=True)
+with cf.ThreadPoolExecutor(int(os.environ.get("PAR", "6"))) as ex:
+    for job, st, pin, pout in ex.map(call, jobs):
+        print(job["ordner"], job["nr"], job["vid"], st, pin, pout, flush=True)
