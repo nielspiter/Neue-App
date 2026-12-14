@@ -2,12 +2,13 @@
  "id": "mitschrift-entwuerfe",
  "projekt": "mitschrift",
  "art": "entscheidung",
- "frage": "Welches Aussehen soll Wortlaut haben?",
- "warum": "Auf der Entwurfsseite https://claude.ai/artifact/JCZWKYbUDB1g8kooBXbzPZ stehen je Bildschirm vier Entwürfe. Gebaut wird mit Platz 1, bis Sie anders wählen.",
+ "frage": "Welches Grunddesign und welche Bildschirm-Varianten soll Wortlaut bekommen?",
+ "warum": "Die neue Entwurfsseite (Datei Apps/Wortlaut/entwuerfe/auswahl.html, Zweig claude/mitschrift-leitbild) zeigt oben 5 Grunddesigns und je Bildschirm 5 Varianten, eine davon wie bei Otter. Gebaut wird mit den Empfehlungen, bis Sie anders wählen.",
  "optionen": [
-  "Platz 1 „Tinte & Papier“ passt",
-  "Lieber „Nacht & Bernstein“ (dunkel)",
-  "Ich wähle je Bildschirm auf der Entwurfsseite"
+  "Empfehlungen passen (Grunddesign „Graphit“)",
+  "Lieber „Nachtschicht“ (dunkel)",
+  "Lieber „Funke“ (Violett, jung)",
+  "Ich wähle selbst auf der Entwurfsseite"
  ],
  "empfehlung": 0,
  "anleitung": [],
