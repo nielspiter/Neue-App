@@ -53,3 +53,10 @@ DE, EN, FR, ES, IT, PT, NL, PL, Sprachauswahl im Profil (Nachtrag 04:40). Musikb
 ## 8. Zweiter Schritt (später)
 
 Abgleich über iCloud, Apple-Watch-Metronom (Vibration), MIDI-Eingang.
+
+## 9. Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50)
+
+1. Internationaler Name: „Notenpult“ ist deutsch und nur Arbeitsname. Claude (marke/namen-claude.md, Platz 1 „Ripeto“) und Astra (frage-name-instrument-1)
+   schlagen unabhängig vor; gemeinsame Wahl bis 3 Runden, dann übernommen. Marken-/App-Store-/Domain-Prüfung vor Veröffentlichung (Hürde).
+2. Mehrsprachig: 8 Sprachen und Sprachumschalter im Profil (vorhanden), Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee → Logo/App-Symbol → Grundstil (Stichplatte wird auf den Namen geprüft) → Bildschirme. Ergebnis in marke/.
