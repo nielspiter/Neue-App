@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 23:20 Wien",
- "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 2)",
+ "aktualisiert": "2026-12-14 23:45 Wien",
+ "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 38,
- "stand": "Prüflauf: App mit 8 Sprachen und Stil Heftrand baut erfolgreich (Lauf 49394562015, Bau grün). Name Runde 1: Claude Margino, Astra Rivisto (US-Marke REVISTO klingt fast gleich) – Runde 2 läuft, Arbeitsname Margino.",
+ "fortschritt": 40,
+ "stand": "Design neu nach Projektstandard (leicht, hell, wie Cal AI): 3 neue Grundstile, je Bildschirm 5 Entwürfe; Platz 1 Grundstil „Graphit + Marker“ (Weiß, schwarzer Knopf, Textmarker-Gelb unter Fehlern), Start „Heute in einem Blick“, Ergebnis „Korrigiert, mit Randspalte“, Lernstand „Fehler-Strichliste“ (Claude + blinder Zweitprüfer einig). App umgestellt (keine Serifen, kein Rot, kein Stempel). Astra entwirft mit und bewertet (Auftrag eingereiht). Name Runde 2 läuft, Arbeitsname Margino.",
  "stand_datum": "2026-12-14",
- "naechstes": "Name Runde 2 auswerten; Astra-Entwürfe abholen; Bildschirme Start/Ergebnis/Lernstand nach Variante A umbauen.",
+ "naechstes": "Astra-Ergebnis Design v2 und Name Runde 2 auswerten; Bildschirme Start/Ergebnis/Lernstand nach Platz 1 umbauen (Fehler nach oben, Foto-Ausschnitt je Aufgabe); Prüflauf.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -323,7 +323,7 @@
    "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Auftrag frage-design-hausaufgaben-entwurf-1 eingereiht.",
+   "ergebnis": "Alter Auftrag (Heftrand) ersetzt durch frage-prio-design-hausaufgaben-entwurf-2 (leicht und modern + blinde Bewertung)",
    "link": "",
    "stunden": 3
   },
@@ -346,6 +346,16 @@
    "ergebnis": "",
    "link": "koordination/HUERDEN.md",
    "stunden": 1
+  },
+  {
+   "nr": 37,
+   "phase": "Design",
+   "titel": "Design v2 nach Projektstandard 23:25 (Grundstile + alle Bildschirme leicht und modern, Claude + Astra, bis 3 Runden)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude 3 Grundstile + 12 eigene Varianten, Zweitprüfer blind: Graphit + Marker, Platz 1 A/A/A; Theme eingebaut; Astra läuft",
+   "link": "Apps/Rotstift/entwuerfe/bewertung.md",
+   "stunden": 4
   }
  ],
  "meilensteine": [
@@ -406,6 +416,10 @@
   {
    "datum": "2026-12-14",
    "text": "Konto 2 übernimmt: Soll ergänzt (Marke, Kein KI-Look), Namensvorschläge + Symbole, Astra angefragt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Teil 2: Design nach Projektstandard neu (Graphit + Marker), App umgestellt, Astra-Auftrag v2 eingereiht, alte Entwürfe in entwuerfe/alt/."
   }
  ],
  "ergebnisse": [
@@ -429,7 +443,15 @@
    "zweig": "claude/hausaufgaben-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe v2 leicht und modern (Auswahlseite)",
+   "repo_pfad": "Apps/Rotstift/entwuerfe/auswahl.html",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-14"
   }
  ],
- "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich"
+ "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich",
+ "besitzer": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)"
 }

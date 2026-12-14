@@ -1,0 +1,184 @@
+{
+ "id": "hausaufgaben-entwuerfe-v2",
+ "projekt": "hausaufgaben",
+ "titel": "Hausaufgaben-Hilfe: neue leichte Grundstile und Bildschirme (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern, Vorbild Cal AI, kein Rot, keine Serifen“ ganz neu: 3 helle Grundstile (Lila Stift, Leuchtorange, Graphit + Marker) und je Bildschirm 5 Entwürfe (der erste zeigt zum Vergleich den Marktführer Gauth, er wird nie gebaut). Ein unabhängiger Prüfer, der nur die Bilder sah, fand dieselben Bildschirme am besten wie ich und beim Grundstil „Graphit + Marker“ (Weiß, schwarzer Knopf, Textmarker-Gelb unter Fehlern) – Lila wirke wie eine typische KI-App. Die App ist darauf umgestellt. Zwei Markenzeichen: Korrekturzeichen sitzen in einer feinen Randspalte, Fehlerarten erscheinen als Strichliste. Astra entwirft gerade selbst mit und bewertet dieselben Bilder; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Lila Stift",
+   "marke": "",
+   "inspiration": "Der lila Korrekturstift, mit dem viele Schulen freundlich statt rot korrigieren",
+   "text": "Weiß, kühlgraue Karten, Lila-Pink #A62BD0 als einziger Akzent, SF Pro, große Zahlen leicht, Radius 20.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--card": "#F6F7F9",
+    "--fg": "#111318",
+    "--mute": "#6B7280",
+    "--ac": "#A62BD0"
+   }
+  },
+  {
+   "name": "Leuchtorange",
+   "marke": "",
+   "inspiration": "Orangefarbener Leuchtmarker für „nochmal ansehen“",
+   "text": "Kühles Hellgrau, weiße schwebende Karten, Orange #F2600C nur als Markierung, Plus Jakarta Sans, Radius 18.",
+   "vars": {
+    "--bg": "#F6F7F9",
+    "--card": "#FFFFFF",
+    "--fg": "#0F1115",
+    "--mute": "#6B7280",
+    "--ac": "#F2600C"
+   }
+  },
+  {
+   "name": "Graphit + Marker",
+   "marke": "empfehlung",
+   "inspiration": "Bleistift-Graphit und gelber Textmarker – so streichen Eltern an",
+   "text": "Weiß, Graphit-Schwarz, schwarzer Pillenknopf, Textmarker-Gelb #FFE45C nur unter Fehlern und Wichtigem, Manrope/SF Pro, Radius 16. Vom Zweitprüfer als am nächsten an Cal AI und „wie vom Studio“ bewertet.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--card": "#F5F6F7",
+    "--fg": "#111317",
+    "--mute": "#6B7280",
+    "--ac": "#111317",
+    "--hl": "#FFE45C"
+   }
+  }
+ ],
+ "stile_bild": {
+  "bild_repo": "Apps/Rotstift/entwuerfe/bilder/grundstile.jpg",
+  "zweig": "claude/hausaufgaben-leitbild"
+ },
+ "zweig": "claude/hausaufgaben-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Start (Heute)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Gauth)",
+     "text": "Vollbild-Kamera, Fächer-Karussell, runder Auslöser.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s1-v1.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Heute in einem Blick",
+     "text": "Letzte geprüfte Arbeit als große leichte Zahl „5 von 8“, drei Nachbereitungs-Punkte, ein Knopf „Arbeit prüfen“.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s1-v2.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Woche als Leiste",
+     "text": "Feine Wochenleiste mit Punkten, Arbeiten als ruhige Liste, runder Kamera-Knopf.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s1-v3.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kamera im Rahmen",
+     "text": "Kamera gleich auf dem Start, hell gerahmt, Seitenzähler 1–4.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s1-v4.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Was prüfen wir?",
+     "text": "Drei große Zeilen: Hausaufgabe, Test, Diktat.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s1-v5.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "2 Ergebnis (Korrektur)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Gauth)",
+     "text": "Foto, fette Lösung, Schritte, Chatzeile – rechnet vor statt zu prüfen.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s2-v1.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Korrigiert, mit Randspalte",
+     "text": "Aufgaben untereinander, Zeichen in der Randspalte, Punkte rechts, große Zahl oben, „Für mich / Fürs Kind“.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s2-v2.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Foto mit Zeichen",
+     "text": "Echtes Foto groß, Zeichen am Rand eingeblendet.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s2-v3.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Erst die Fehler",
+     "text": "Nur die Stellen zum Ansehen groß, richtige als eine Zeile.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s2-v4.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Zwei Spalten",
+     "text": "Antwort und Prüfung nebeneinander als Tabelle.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s2-v5.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 Lernstand",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Gauth)",
+     "text": "Kein Lernstand, nur Verlauf gelöster Fragen.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s3-v1.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Fehler-Strichliste",
+     "text": "Fehlerarten als feine Fünferstriche, je Zeile ein Übungsvorschlag.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s3-v2.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Fächer mit feinen Balken",
+     "text": "Punktequote je Fach als dünner Balken mit Pfeil.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s3-v3.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Wochenlinie",
+     "text": "Eine feine Linie über 8 Wochen, darunter „Besser geworden / Noch üben“.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s3-v4.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kalender-Punkte",
+     "text": "Monatsraster mit einem Punkt je Arbeit.",
+     "bild_repo": "Apps/Rotstift/entwuerfe/bilder/s3-v5.jpg",
+     "zweig": "claude/hausaufgaben-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung so lassen (Graphit + Marker, je Bildschirm die Empfehlung)",
+  "Grundstil Lila Stift",
+  "Grundstil Leuchtorange",
+  "Andere Wahl (bitte im Freitext)"
+ ],
+ "empfehlung": "Empfehlung so lassen (Graphit + Marker, je Bildschirm die Empfehlung)",
+ "status": "offen",
+ "datum": "2026-12-14"
+}
