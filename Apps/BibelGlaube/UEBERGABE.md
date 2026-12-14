@@ -79,7 +79,12 @@ Kern-Bildschirme (Fragebogen, Bezahlseite, Profil-Blöcke) nutzen Systemschrift 
   Zweiter Bewerter Claude-Unter-Agent ohne Vorwissen → `entwuerfe/abstimmung.md`.
 - Stilregister (cznay1) um Startaufbau und Diagrammart ergänzt; SOLL.md Punkt 9 „Kein KI-Look“.
 - CI-Lauf 49318433968 (Laudes-Fassung, Zweig claude/bibel-lauf, von Konto 1 gestartet) wartet in der Schlange.
-Nächste Schritte: Urteile beider Prüfer → abstimmung.md + `bewertung`/`abstand`/`einigung` in frage-entwuerfe.json; bei Abweichung
+~17:00: **Einigung Claude ⇄ Astra in Runde 2** (entwuerfe/abstimmung.md mit Ergebnistabelle und Bedingungen). Gebaut: Tag geschafft = Stiller Abschluss
+  (`DayDoneView`, Gedanke als Notiz am 1. Vers, Gratis-Grenze), „Heute lesen“, Ausgabe am Tagesvers. Astra-Runde-1-Zeile auf „# erledigt“, neuer Auftrag
+  `frage-design-bibel-entwurf-1` (Astra entwirft selbst, 18:35) eingereicht → HTML aus docs/qualitaet/gegenlesen/frage-design-bibel-entwurf-1.md
+  rendern (Apps/BibelGlaube/entwuerfe/astra/), dann Runde 3 über alle Entwürfe.
+Nächste Schritte: offene Bedingungen aus abstimmung.md bauen (Lesen-Liste bei großer Schrift, Eingabefeld Stelle, Ich-Zugänge, Gebete kompakt auf Heute),
+neuer CI-Lauf nach Lauf 49318433968; früher: Urteile beider Prüfer → abstimmung.md + `bewertung`/`abstand`/`einigung` in frage-entwuerfe.json; bei Abweichung
 Runde 2 (Stellungnahme + Astra-Erwiderung, höchstens 3); Ergebnis bauen; CI-Ergebnis prüfen; NL/PL-Bibeltext (Aufgabe 30).
 
 ## Nächste Schritte (ältere Liste)
