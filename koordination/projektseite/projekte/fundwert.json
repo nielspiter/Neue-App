@@ -294,9 +294,9 @@
       "nr": 14.6,
       "phase": "Bau",
       "titel": "Bildschirme nach Platz 1 umbauen (Aufnahme, Ergebnis, Sammlung mit Registern, Fragen je Stück, Stammblatt)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Sammlung mit Karteireitern, Fragen als Karteikarten, Ergebnis mit Drei Märkten gebaut; Aufnahme und Profil offen.",
       "link": "",
       "stunden": 4.0
     },
@@ -469,7 +469,7 @@
       "stunden": 1.5
     }
   ],
-  "aktualisiert": "2026-12-14T15:35:00Z",
+  "aktualisiert": "2026-12-14T16:20:00Z",
   "von": "1 App-Programmierung › Fundwert (Antiquitäten) (Konto 2)",
   "links": [
     {
@@ -493,10 +493,10 @@
   ],
   "ampel": "gruen",
   "fortschritt": 55,
-  "stand": "Grundstil „Inventarkarte“ ist in die App eingebaut (Startseite als Karteikasten, Wert-Lineal, eigene Schriften); Prüflauf läuft. Astra-Ergebnis steht noch aus.",
+  "stand": "Grundstil „Inventarkarte“, Sammlung mit Registern, Fragen als Karteikarten und „Drei Märkte“ im Ergebnis gebaut. Erster echter Bau der App wartet auf den Mac (frühere Prüfläufe hatten die App übersprungen).",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
-  "naechstes": "Prüflauf prüfen, dann übrige Bildschirme nach Platz 1 umbauen (Aufgabe 14.6), Astra-Ergebnis einarbeiten",
+  "naechstes": "Bau-Ergebnis prüfen und Fehler beheben; internationaler Name und Logo mit Astra (Auftrag 19:40/19:50)",
   "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
   "meilensteine": [
     {
@@ -604,6 +604,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Sammlung, Fragen und Ergebnis im neuen Stil; erster echter Bau angestoßen."
+    },
     {
       "datum": "2026-12-14",
       "text": "Grundstil „Inventarkarte“ in die App gebaut (Aufgabe 14.5), Prüflauf gestartet."
