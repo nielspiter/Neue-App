@@ -65,6 +65,7 @@ Stufen, Preise, Obergrenzen, Testzeit), Einstieg/Fragebogen. Keine Bilder übern
 | 6 | Sendungsverfolgung auf dem iPhone und Mac mit der Parcel App | https://www.youtube.com/watch?v=wYPf2u97tdQ | Abgleich deutsch, Menüs |
 | 7 | The best delivery app for iOS (Nachsuche Videos-Chat 14.12.) | https://www.youtube.com/watch?v=9YHvKmVrmcs | Ersatz: Video 1 gesperrt, 2/3 ohne App-Bild |
 | 8 | Best Way To track Packages on Your Phone - Package Tracking App Review (Nachsuche 14.12.) | https://www.youtube.com/watch?v=Emi-rCG_R1E | Ersatz: Marktüberblick Paket-Apps |
+| 9 | Pkge.net Seguimiento de envíos nueva app (spanisch, Nachsuche 14.12.) | https://www.youtube.com/watch?v=mZTY6pa9vGA | Ersatz: pkge-App selbst |
 
 ## 2026-12-14 | Fahrtenbuch (Ordner Wegbuch) | Leitbild Driversnote, Abgleich MileIQ und Vimcar
 
@@ -142,6 +143,8 @@ Tipps, Angebot → Rechnung umwandeln, „Bezahlt“/Teilzahlung, Erinnerungen, 
 | 3 | Invoice Simple Review (Read the Invoice Cap Before You Subscribe) | ? | https://www.youtube.com/watch?v=3WypP_-raew | Bezahlseite, Obergrenzen |
 | 4 | Create & Send Invoices in Minutes - Invoice Simple App Demo | ? | https://www.youtube.com/watch?v=PUYIZJnXYRU | Kernablauf mit Tipps |
 | 5 | How to Use Invoice Simple App, Tutorial for Beginners (Full Guide) | ? | https://www.youtube.com/watch?v=K8lGkBKJTt4 | Einstellungen, Angebote |
+| 6 | Estimating & Invoicing on Your iPhone (Nachsuche Videos-Chat 14.12.) | ? | https://www.youtube.com/watch?v=uwnHq23l2oQ | Ersatz: iPhone-App statt Web |
+
 ## 2026-12-14 | Kartenwert (Ordner Kartenwert) | Leitbild CoinSnap, Abgleich Collectr
 
 Chat „1 App-Programmierung › Kartenwert (Konto 2)“ (Zweig `claude/kartenwert-leitbild`). Links aus echter Websuche (2026-12-14 00:38 UTC).
@@ -257,6 +260,9 @@ Ablage: `docs/leitbild/videos/Zutatenklar/`.
 | 2 | Yuka App Tutorial | https://www.youtube.com/watch?v=F_ZPJGx1nnc | Reiter, Scan-Ablauf |
 | 3 | Yuka-App „kurz“ erklärt (soloony, deutsch) | https://www.youtube.com/watch?v=tZuhsBt4EFM | deutsche Oberfläche, Wörter |
 | 4 | How to Download & Install Yuka (2026) | https://www.youtube.com/watch?v=oV-cSyxQ8zI | Erststart, Konto, Bezahlseite |
+| 5 | Explanation & Review of The Yuka App (Nachsuche Videos-Chat 14.12.) | https://www.youtube.com/watch?v=B13GqsbveBU | Ersatz für Nr. 1 (gesperrt): Rundgang, Ergebnis |
+| 6 | Yuka App Review 2026 Pros and Cons (Nachsuche 14.12.) | https://www.youtube.com/watch?v=uZ5sLAwjnFU | Stand 2026, Bezahlseite |
+| 7 | Yuka Food Scanner App Review 2025 (Nachsuche 14.12.) | https://www.youtube.com/watch?v=Jkui-IrQoE0 | Abgleich |
 
 ## 2026-12-14 | Fundwert (Ordner Fundwert) | Leitbild AntiqSnap, Abgleich Curio und WorthPoint
 

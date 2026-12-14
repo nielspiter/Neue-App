@@ -1,153 +1,146 @@
 # Leitbild aus Videos: Zutatenklar
 
-Grundlage: 3 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 13:17 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 5 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 13:55 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-## Kurzurteil (3 Sätze)
-Die ausgewerteten Videos beschreiben die App „Yuka“ als ein unabhängiges Analyse-Werkzeug für Lebensmittel und Kosmetik, das Produkte auf Basis einer 100-Punkte-Skala und Ampelfarben bewertet. Das Kernkonzept verbindet einen schnellen Barcode-Scan mit übersichtlichen Detailseiten (getrennt nach Vor- und Nachteilen sowie Zusatzstoff-Analysen) und schlägt direkt gesündere Alternativen vor. Während die Barcode-Scanfunktion kostenfrei ist, werden erweiterte Funktionen wie eine Freitextsuche oder ein Offline-Modus über ein freiwilliges Jahresbeitrags-Modell („Pay what you want“) monetarisiert.
+Hier ist die zusammengefasste Leitbild-Beschreibung der Yuka-App auf Basis der vorliegenden Video-Auswertungen für das Projekt **Zutatenklar** (Ablagepfad: `docs/leitbild/videos/Zutatenklar/`).
 
 ---
 
-## Menüleiste (Tabelle: Position, Name original, deutsch, Inhalt; Quelle Video-Nr.)
+## Kurzurteil
+Die analysierte App (Yuka) bewertet Lebensmittel und Kosmetika anhand eines transparenten 0–100-Punktesystems, das mit Ampelfarben und klaren Textbewertungen kombiniert wird. Der Kernablauf basiert auf einem schnellen Barcode-Scan mit direkter Bottom-Sheet-Vorschau, detaillierten Positiv-/Negativ-Listen, wissenschaftlich belegten Zusatzstoff-Informationen und gesünderen Produktalternativen. Während ältere App-Fassungen die Menüleiste am oberen Bildschirmrand führten, zeigt die neuere Fassung eine 4-teilige Fußleiste (inklusive Profil-Reiter), wobei die Monopolisierung der Textsuche und des Offline-Modus hinter einer flexiblen Pay-what-you-want-Schranke erfolgt.
 
-In den ausgewerteten Videos wird die Hauptmenüleiste ausschließlich in Video 2 (Android-Version) detailliert am oberen Bildschirmrand gezeigt. Video 3 zeigt nur Listenausschnitte; Video 4 zeigt den Erststart ohne Menüleiste.
+---
+
+## Menüleiste
+
+Es besteht ein Versionsunterschied zwischen der älteren Fassung (Video 2: Stand Sep. 27, Android, Menüleiste oben) und der neueren Fassung (Video 6: Stand 2026/App Store, iOS, Menüleiste unten). Die neuere Fassung gilt als maßgeblich.
 
 | Position | Name original | Deutsch | Inhalt | Quelle Video-Nr. |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Karotten-Icon | Verlauf / Historie | Chronologische Liste aller bisher gescannten Produkte | Video 2 (00:21) |
-| 2 | Zwei-Pfeile-Icon (horizontal gegeneinander) | Alternativen / Gegenüberstellung | Liste gescannter Produkte im direkten Vergleich mit gesünderen Alternativen | Video 2 (04:04) |
-| 3 | Drei-Balken / Diagramm-Icon | Bestenlisten / Top-Produkte | Übersicht von Produktkategorien und Bestenlisten („Top Products“) | Video 2 (04:30) |
-| 4 | Lupen-Icon | Produktsuche | Suchmaske zur manuellen Produktrecherche per Text | Video 2 (06:50) |
-| Oben rechts | Drei-Punkte-Menü | Weitere Optionen | Weitere In-App-Einstellungen (im Video nicht angeklickt) | Video 2 (00:21) |
+| **1 (Neu)** / 1 (Alt) | History / Karotten-Icon | Verlauf / Historie | Chronologische Liste aller gescannten Produkte | Video 6 (00:21), Video 2 (00:21) |
+| **2 (Neu)** / - | Scan / Barcode-Icon | Scanner | Direkter Aufruf der Barcode-Kamera | Video 6 (00:21) |
+| **3 (Neu)** / 4 (Alt) | Search / Lupen-Icon | Suche | Manuelle Produktsuche in der Datenbank | Video 6 (00:21), Video 2 (06:50) |
+| **4 (Neu)** / - | Profile / Person-Icon | Profil | Profil und Benutzereinstellungen | Video 6 (00:21) |
+| *Veraltet (Oben 2)* | Zwei-Pfeile-Icon | Alternativen | Direktvergleich gescannter Produkte mit Alternativen | Video 2 (04:04) |
+| *Veraltet (Oben 3)* | Top Products / Diagramm | Bestenlisten | Kategoriereine Produkt-Bestenlisten | Video 2 (04:30) |
+| *Veraltet (Oben R)*| 3-Punkte-Menü | Weitere Optionen | Zusatzmenü oben rechts | Video 2 (00:21) |
 
-*Abweichungen & Fassungsvergleich:*
-Ein dedizierter Reiter für Profil oder persönliche Vorlieben existiert in der gezeigten oberen Menüleiste von Video 2 (Android, Sep 27) nicht.
+**Widersprüche zwischen den Videos:**
+*   **Position der Menüleiste:** Video 2 (00:21, 04:01) zeigt eine obere Kopf-Navigationsleiste. Video 6 (00:21–01:40) zeigt eine untere Fuß-Navigationsleiste (Bottom Navigation). Die neuere Fassung (Video 6) ersetzt die obere Leiste.
+*   **Profil-Reiter:** In Video 2 (00:21) fehlt ein Profil-Reiter in der Menüleiste komplett. In Video 6 (00:21) ist der Profil-Reiter an 4. Stelle fest integriert.
 
 ---
 
 ## Startseite (von oben nach unten)
 
-- **Kamera-Start:** Die App öffnet beim Start **nicht** direkt die Kamera, sondern den ersten Reiter (Verlauf/Historie) mit den zuletzt gescannten Produkten (Video 2, 00:21).
-- **Aufbau von oben nach unten (Video 2, 00:21):**
-  1. **Obere Menüleiste:** Karotten-Icon, Zwei-Pfeile-Icon, Diagramm-Icon, Lupen-Icon sowie das Drei-Punkte-Menü ganz rechts.
-  2. **Inhaltsbereich:** Chronologische Verlaufsliste gescannter Produkte (mit Produktbild, Name, Marke, Bewertung und Zeitstempel).
-  3. **Unten rechts (Floating Action Button):** Ein schwebender, grüner runder Knopf mit einem Barcode-Scanner-Symbol zum Auslösen der Kamera (Video 2, 00:35).
+Je nach App-Fassung und Startzustand unterscheidet sich die Startseite:
+1.  **Onboarding-Ersteinstieg (Video 4, 01:08):** Karotten-Logo mit Häkchen $\rightarrow$ Überschrift „Welcome!“ $\rightarrow$ Unabhängigkeitserklärung („Yuka is a completely independent app...“) $\rightarrow$ Aktionsaufruf „Slide to continue >“.
+2.  **Standard-Startbildschirm (Video 2, 00:21):** Öffnet auf Reiter 1 (Verlauf) mit der Verlaufsliste. Die Kamera öffnet sich **nicht** automatisch beim Start. Unten rechts schwebt ein grüner Auslöser-Knopf (Floating Action Button) mit Scanner-Symbol.
+3.  **Kamera-Direktstart (Video 5, 01:21):** Die App öffnet direkt im Vollbild-Kameramodus mit einem zentralen Rechteck-Sucher zur Barcode-Erfassung.
 
 ---
 
-## Kernabläufe (je Ablauf nummerierte Schritte, Zahl der Tipps, Quelle)
+## Kernabläufe
 
-### Ablauf 1: Erststart und App-Installation
-1. Öffnen des Apple App Store auf dem Smartphone [1 Tipp] (Video 4, 00:27).
-2. Tippen auf den Reiter „Search“ unten rechts [1 Tipp] (Video 4, 00:32).
-3. Tippen in das Suchfeld oben [1 Tipp] (Video 4, 00:36).
-4. Eingabe von „Yuka“ und Bestätigen der Schaltfläche „Get“ / „Laden“ [1–2 Tipps] (Video 4, 00:38–00:46).
-5. System-Installation per Seitentaste / Face ID bestätigen [1 Interaktion] (Video 4, 00:50).
-6. Tippen auf „Open“ / „Öffnen“ nach Fertigstellung [1 Tipp] (Video 4, 01:01).
-- **Gesamtzahl der Interaktionen:** ca. 6. 
-- **Ergebnis:** Öffnen des Willkommens-Bildschirms („Welcome! Yuka is a completely independent app... Slide to continue >“) (Video 4, 01:08).
+### Ablauf 1: „Scan $\rightarrow$ Ergebnis“
+*   **Ablauf A (mit Floating Button, Video 2, 00:40–00:50) – 2 Tipps:**
+    1. Tippen auf den grünen Scanner-Knopf unten rechts (*1. Tipp*, 00:40).
+    2. Kamera fokussiert das Produkt-Barcode-Rechteck; automatische Erfassung (*0 Tipps*, 00:45).
+    3. Eine Vorschau-Karte schiebt sich von unten hinein (Bild, Name, Marke, Note z. B. „35/100“, Wort z. B. „Poor“) (*0 Tipps*, 00:46).
+    4. Tippen/Hochziehen der Vorschau-Karte öffnet das Detail-Ergebnis (*2. Tipp*, 00:50).
+*   **Ablauf B (Direktstart Kamera, Video 5, 01:21–01:29) – 1 Tipp / 0 Klicks bis Vorschau:**
+    1. Barcode in den Sucher halten; automatische Erfassung (*0 Tipps*, 01:21).
+    2. Ergebnis-Vorschaukarte poppt am unteren Rand auf (*0 Tipps*, 01:22).
+    3. Hochziehen/Tippen der Karte öffnet die Ergebnisseite im Vollbild (*1 Tipp*, 01:29).
 
-### Ablauf 2: Scan → Ergebnis
-1. Tippen auf den grünen, schwebenden Scanner-Knopf unten rechts auf der Startseite [1. Tipp] (Video 2, 00:40).
-2. Die Kameraansicht öffnet sich mit einem zentralen Sucher-Rechteck („Scanning by SCANBOT“) (Video 2, 00:41).
-3. Barcode des Produkts in das Sucher-Rechteck halten [0 Tipps, automatische Erfassung] (Video 2, 00:45).
-4. Am unteren Bildschirmrand erscheint ein Vorschau-Kärtchen mit Produktbild, Name, Marke, Note und Farblabel (Video 2, 00:46).
-5. Tippen auf das Vorschau-Kärtchen oder Hochwischen öffnet die vollständige Detail-Ergebnisseite [2. Tipp] (Video 2, 00:50).
-- **Gesamtzahl der Tipps:** ca. 2 Tipps vom Startbildschirm bis zum Detailergebnis.
-
-### Ablauf 3: Zusatzstoff-Drilldown
-1. Auf der Ergebnisseite im Bereich „Additives“ / Zusatzstoffe auf das Feld tippen [1. Tipp] (Video 2, 02:14) → öffnet die Übersicht „List of additives“.
-2. In der Liste einen spezifischen Zusatzstoff (z. B. „E621 Monosodium glutamate“) anwählen [2. Tipp] (Video 2, 02:19) → öffnet die Detailseite mit E-Nummer, Risikostufe, Kategorie, Erklärtext und Beleg-Knöpfen („LEARN MORE“, „SCIENTIFIC SOURCES“).
-- **Gesamtzahl der Tipps:** 2 Tipps von der Ergebnisseite bis zum Zusatzstoff-Detail.
+### Ablauf 2: „Zusatzstoff-Drilldown“ (Video 2, 02:07–02:37; Video 5, 03:00, 07:06)
+1. Auf der Ergebnisseite unter „Additives“ auf die Zusammenfassung tippen (*1. Tipp*).
+2. Übersicht „List of additives“ öffnet sich mit Risikoeinstufung (rot, orange, gelb, grün) (*0 Tipps*).
+3. Tippen auf einen spezifischen Zusatzstoff (z. B. „E621 Monosodium glutamate“) (*2. Tipp*).
+4. Detailseite des Zusatzstoffs öffnet sich: Name, E-Nummer, Risikostufe, Kategorie (z. B. Geschmacksverstärker), Erläuterungstext zu Risiken (z. B. „Suspected carcinogen“) sowie Schaltflächen für „LEARN MORE“ und „SCIENTIFIC SOURCES“ (*0 Tipps*).
 
 ---
 
-## Weitere Bildschirme (je Punkt des Auftrags)
+## Weitere Bildschirme
 
-### Aufbau der Ergebnisseite
-- **Reihenfolge der Blöcke (Video 2, 00:51–01:29):**
-  1. **Header / Produktkarte:** Bild, Produktname, Marke, Punktebewertung (0–100), farbiger Indikatorpunkt und Bewertungswort.
-  2. **„Negatives“ / Nachteile:** Untereinander gelistete unvorteilhafte Nährwerte oder Eigenschaften (z. B. hoher Salz- oder Kaloriengehalt).
-  3. **„Positives“ / Vorteile:** Untereinander gelistete vorteilhafte Nährwerte oder Eigenschaften (z. B. Eiweißgehalt, fehlende gesättigte Fette, niedriger Zuckergehalt, unbedenkliche Zusatzstoffe).
-  4. **„Recommendations“ / Empfehlungen:** Karussell mit gesünderen Ausweichprodukten derselben Kategorie.
-- **Note, Farbstufen und Wörter:**
-  - Bewertungsskala von **0 bis 100 Punkten** (0 = am ungesündesten, 100 = am gesündesten).
-  - *Englische Fassung (Video 2, 00:51–05:03):*
-    - **Rot:** „Bad“ (0/100) / „Poor“ (35/100).
-    - **Orange / Gelb:** Mittlere Stufen („In-between“).
-    - **Grün:** „Good“ (65/100) / „Excellent“ (84/100 bis 100/100).
-  - *Deutsche Fassung (Video 3, 02:08–02:14):*
-    - **Rot:** „Schlecht“ (0/100).
-    - **Orange / Gelb:** „Mittelmäßig“ (33/100).
-    - **Grün:** „Gut“ (72/100 bis 100/100).
-- **Zusatzstoff-Detail:**
-  - Zusammenfassung auf der Detailseite nach Risikoklassen: Rot für „Hazardous“ (Gefährlich), Orange für „Limited risk“ (Begrenztes Risiko), Grün für „No risk“ (Kein Risiko) (Video 2, 02:12).
-  - Detailansicht zeigt Name, E-Nummer, Risikokategorie, gesundheitliche Auswirkungen sowie Buttons für wissenschaftliche Quellen („SCIENTIFIC SOURCES“) (Video 2, 02:19).
+### Aufbau der Ergebnisseite (von oben nach unten)
+1.  **Kopfbereich / Produktkarte:** Produktbild, Produktname, Marke/Hersteller, Punktewert (0–100), Farbindikator-Punkt und Bewertungswort (Video 2, 00:51; Video 5, 01:29; Video 6, 00:21).
+2.  **Hauptblock 1 (Nährwerte / Nachteile & Vorteile):**
+    *   **Nachteile („Negatives“):** Rot/orange markierte Zeilen für kritische Werte (z. B. Natrium, Kalorien, gesättigte Fette, Zucker) inklusive Ampel-Balkenskalen (Video 2, 00:51; Video 5, 04:38).
+    *   **Vorteile („Positives“):** Grün markierte Zeilen für gute Werte (z. B. Proteine, Ballaststoffe, Gemüseanteil) (Video 2, 01:13; Video 5, 05:52).
+3.  **Hauptblock 2 (Inhaltsstoffe / Zusatzstoffe):**
+    *   Lebensmittel: „Additives“-Zeile mit Anzahl und Risikopunkten (Video 2, 02:07; Video 6, 00:21).
+    *   Kosmetika: „Ingredients“-Block mit Farb-Kategorisierung aller Inhaltsstoffe nach Risiko (Video 5, 02:23).
+4.  **Empfehlungsblock („Recommendations“):** Karussell/Liste gesünderer Alternativen derselben Produktkategorie (Video 2, 01:29; Video 5, 03:29; Video 6, 00:46).
+
+### Note, Farbstufen und Wörter
+*   **Punktsystem:** 0 bis 100 Punkte (100 = optimal, 0 = sehr schlecht) (Video 2, 00:54; Video 3, 02:08).
+*   **Farbstufen & Bewertungswörter:**
+    *   **Dunkelrot / Rot:** `0/100` bis `35/100` $\rightarrow$ Englisch: „Bad“ / „Poor“ $\mid$ Deutsch: „Schlecht“ (Video 2, 00:51; Video 3, 02:14; Video 5, 07:29; Video 6, 00:21).
+    *   **Orange / Gelb:** ca. `33/100` bis `60/100` $\rightarrow$ Englisch: „In-between“ / „Moderate risk“ $\mid$ Deutsch: „Mittelmäßig“ (Video 2, 03:38; Video 3, 02:14; Video 5, 06:02).
+    *   **Hellgrün / Grün:** `65/100` bis `100/100` $\rightarrow$ Englisch: „Good“ / „Excellent“ $\mid$ Deutsch: „Gut“ / „Super“ / „Ausgezeichnet“ (Video 2, 01:39; Video 3, 02:14; Video 5, 01:29; Video 6, 00:21).
 
 ### Alternativen
-- **Im Detail-Ergebnis (Video 2, 01:29):** Unter „Recommendations“ werden höher bewertete Produkte der gleichen Kategorie mit Bild, Marke und Score eingeblendet (inkl. Button „SEE ALL“).
-- **Im Reiter Gegenüberstellung (Video 2, 04:04):** Eine Übersicht vergleicht schlechte gescannte Produkte (rotes X) direkt mit einer besseren Alternative (grüner Haken).
+*   **Im Detail-Ergebnis:** Wischbares Horizontal-Karussell („Recommendations“) am Ende der Seite mit Foto, Name, Punkteanzahl und Schnelllink zum Alternativprodukt (Video 2, 01:29; Video 5, 03:29).
+*   **Im Verlaufs-Reiter (nur ältere Fassung):** Direktvergleichs-Liste (gescannte Produkte mit rotem X direkt gegenübergestellt mit grüner Alternative) (Video 2, 04:04).
 
 ### Verlauf (Liste, Filter)
-- **Liste (Video 2, 00:21; Video 3, 02:14):** Vertikale Liste mit Produktbild, Produktname, Marke, Farblabel/Punkte-Score sowie Zeitangabe des Scans (z. B. „2 hours ago“).
-- **Filter:** In keinem der Videos wird eine Filter- oder Sortierfunktion für den Verlauf gezeigt.
+*   Vertikal chronologische Liste gescannter Produkte (Lebensmittel und Kosmetik).
+*   **Eintragszeile:** Produktbild, Produktname, Marke, farbiger Punkte-Kreis (`X/100`), Textbewertung („Schlecht“, „Gut“) und Zeitstempel (z. B. „2 hours ago“) (Video 2, 00:21; Video 3, 02:14; Video 6, 00:21).
+*   Eine Such-/Filterleiste im Verlauf ist im Screenshot in Video 6 (00:21) angedeutet, spezifische Filterfunktionen werden in keinem Video aktiv vorgeführt.
 
 ### Suche
-- **Produktsuche (Video 2, 06:50):** Vierter Reiter mit Text-Suchmaske und Bildschirmtastatur. Suchergebnisse unterteilen sich in „History“ (zuvor gescannte Produkte) und „Others products“ aus der Online-Datenbank.
-- **Paywall-Hinweis:** Die Freitext-Produktsuche ist Teil der gebührenpflichtigen Premium-Funktion (Video 2, 06:49; Video 3, 04:27).
+*   Eigener Menüreiter (Lupe) öffnet eine Suchmaske mit Tastatur (Video 2, 06:50; Video 6, 00:21).
+*   Ergebnisse gliedern sich in „History“ (bereits gescannte Produkte) und „Others products“ (Datenbank-Treffer) mit Bild, Name, Marke und Punktwert (Video 2, 07:01).
 
 ### Profil / Vorlieben und Warnungen
-- Werden in keinem der Videos gezeigt.
+*   **Fehlende Personalisierung:** Laut Video 6 (01:06–01:16) bietet die App **keine** Möglichkeit zur Anpassung an persönliche Gesundheitsbedürfnisse, Allergenfilter oder Diäten (z. B. kein Filter für Glutenfrei oder Low-FODMAP).
 
 ---
 
-## Einstieg und Bezahlseite (wann, Stufen, Preise mit Währung, Testzeit, Gratis-Grenze; Quelle)
+## Einstieg und Bezahlseite
 
-- **Erststart & Konto:**
-  - Beim allerersten Start erscheint eine Informationskarte: Yuka-Logo, Überschrift „Welcome!“, Text „Yuka is a completely independent app that helps you choose the right products.“ und der Aufruf „Slide to continue >“ (Video 4, 01:08).
-  - Eine Registrierungs- oder Kontoerstellungs-Maske wird in den Videos nicht gezeigt.
-- **Bezahlmodell & Preise (Video 2, 06:14–06:28; Video 3, 04:10):**
-  - **Bezahlseite / UI:** Eine In-App-Bezahlmaske wird in den Videos nicht direkt aufgerufen (im App Store steht lediglich der Hinweis „Offers In-App Purchases“, Video 4, 00:42).
-  - **Modell:** „Pay what you want“ (Zahle, was du willst) über einen Schieberegler (Slider) im Rahmen eines Jahresbeitrags (Video 2, 06:26).
-  - **Preise:** Mündlich erwähnte Beispiele liegen bei **10 $ bis 20 $ pro Jahr** (Video 2, 06:28).
-  - **Gratis-Grenze:** Das physische Barcode-Scannen und das Einsehen von Produktbewertungen/Alternativen sind komplett kostenlos (Video 2; Video 3, 04:15).
-  - **Kostenpflichtige Mehrwerte:** Freischaltung der Freitext-Produktsuche (Video 2, 06:49; Video 3, 04:27) und Bereitstellung eines Offline-Modus durch Download der Produktdatenbank (Video 2, 06:34).
-  - **Testzeit / Probezeit:** Nicht erwähnt / in keinem Video gezeigt.
+*   **Erststart & Konto:** Installation aus dem App Store umfasst ca. 6 Schritte (Video 4, 00:27–01:01). Die App betont sofort ihre Unabhängigkeit (Video 4, 01:08). Ein Registrierungs- oder Login-Zwang wird nicht gezeigt.
+*   **Monetarisierungsmodell:** „Pay what you want“ (Zahle, was du willst) über einen wählbaren Schieberegler (Video 2, 06:26).
+*   **Preise & Währung:** Der Sprecher nennt Beispiele von **10 $ bis 20 $ pro Jahr** ( Video 2, 06:28). In Video 3 (04:10), Video 5 (03:09) und Video 6 (01:31) wird das kostenpflichtige Abo mündlich bestätigt.
+*   **Gratis-Grenze vs. Premium-Features:**
+    *   *Gratis:* Barcode-Scan an physischen Produkten und Anzeige der Detailseite/Alternativen (Video 2, 06:14; Video 3, 04:15).
+    *   *Premium (kostenpflichtig):* Freischaltung der manuellen Freitext-Suche in der Datenbank (Video 2, 06:49; Video 3, 04:27) sowie des Offline-Scannens ohne Mobilfunknetz (Video 2, 06:34; Video 6, 01:31).
+*   **Probezeit / Bezahlbildschirm:** Eine konkrete Paywall-Seite oder Testphasen werden in keinem Video aufgerufen.
 
 ---
 
 ## Stärken und Beschwerden laut Videos
 
 ### Stärken
-- **Sofortige Verständlichkeit:** Kombinierte Darstellung aus 100-Punkte-Wert, Ampelfarbe und klaren Wörtern („Schlecht“, „Gut“) vereinfacht die Orientierung (Video 2, Video 3).
-- **Strukturierte Detailanalyse:** Die klare Trennung der Produktdaten in positive und negative Nährwerte/Eigenschaften schafft schnelle Übersicht (Video 2).
-- **Wissenschaftliche Rückendeckung:** Detaillierte Zusatzstoff-Erklärungen inklusive Quellenverweisen („SCIENTIFIC SOURCES“) fördern das Vertrauen (Video 2).
-- **Faires Bezahlsystem:** Das Schieberegler-Modell („Pay what you want“) und die Positionierung als unabhängige Finanzierung werden von Nutzern positiv aufgenommen (Video 2, Video 3).
-- **Vertrauensbildung beim Erststart:** Früher Hinweis auf vollständige Unabhängigkeit im Onboarding (Video 4).
+1.  **Glaubwürdigkeit & Unabhängigkeit:** Frühzeitige Kommunikation der Unabhängigkeit baut Nutzervertrauen auf (Video 4, 01:08; Video 6, 00:00).
+2.  **Wissenschaftliche Fundierung:** Direkte Verlinkung von Zusatzstoffen zu wissenschaftlichen Studien („SCIENTIFIC SOURCES“) und klare Ausweisung von Risiken (z. B. Karzinogene) (Video 2, 02:19; Video 5, 07:06).
+3.  **Schnelligkeit im Ablauf:** Instant-Vorschaukarte als Bottom-Sheet nach dem Scan spart Klicks (Video 5, 01:22).
+4.  **Faires Preismodell:** Das freiwillige Jahres-Abo per Preisregler („Pay what you want“) zur Unterstützung der Entwickler wird positiv wahrgenommen (Video 2, 06:26; Video 3, 04:10).
 
-### Beschwerden / Nachteile laut Videos
-- **Gesperrte Freitextsuche:** Die Einschränkung der manuellen Textsuche auf die Bezahlversion wird als Barriere empfunden, wenn kein Barcode zur Hand ist (Video 2, Video 3).
-- **Bewertungsunterschiede:** Nutzer vergleichen Ergebnisse kritisch mit anderen Bewertungs-Apps wie CodeCheck oder Öko-Test (Video 3).
+### Beschwerden / Nachteile
+1.  **Keine Diät- und Allergieanpassung:** Hauptkritikpunkt ist das Fehlen von Filtern für persönliche Unverträglichkeiten (z. B. Glutenfrei, FODMAP) (Video 6, 01:06).
+2.  **Eingeschränkte Datenbank / Produktkategorien:** Bestimmte Nischen- oder Spezialprodukte (z. B. Proteinpulver) werden von der App nicht bewertet („does not rate this type of product“) (Video 5, 05:25).
+3.  **Kostenpflichtige Textsuche:** Die Sperre der manuellen Texteingabe in der Gratisversion wird als Einschränkung empfunden (Video 2, 06:49; Video 3, 04:27).
 
 ---
 
-## Empfehlungen für unsere App (5–10 Punkte, eigene Gestaltung, nichts kopieren)
+## Empfehlungen für unsere App (Zutatenklar)
 
-1. **Dreistufige Bewertungsskala nutzen:** Verbinde Punkte (0–100), Ampelfarben (Rot, Gelb, Grün) und einfache Textbegriffe, um wissenschaftliche Komplexität auf den ersten Blick verständlich zu machen.
-2. **Schnellstart-Scanner per Floating Button:** Integriere ein dauerhaft schwebendes Kamera-Icon auf der Hauptseite, damit der Scanvorgang aus jeder Ansicht mit genau einem Tipp ausgelöst werden kann.
-3. **Konsequente Unterteilung in Vor- und Nachteile:** Gliedere die Produktdetailseite strikt in zwei visuell getrennte Blöcke (Nachteile oben, Vorteile darunter), um Kaufentscheidungen zu beschleunigen.
-4. **Mehrstufige Zusatzstoff-Aufschlüsselung mit Belegen:** Ermögliche einen Drilldown von der Gefahrenstufe (z. B. „Hazardous“) über die Funktionsklasse bis hin zu wissenschaftlichen Primärquellen.
-5. **Direkter Vergleich mit gesünderen Alternativen:** Zeige bei schlecht bewerteten Artikeln im Detailfenster und im Verlauf unmittelbar bessere Ausweichprodukte aus der gleichen Lebensmittelkategorie an.
-6. **Eindeutige Unabhängigkeitsbotschaft beim Erststart:** Kommuniziere auf dem ersten Onboarding-Bildschirm klar und prominent die Werbefreiheit und Unabhängigkeit der Datenbasis.
-7. **Kostenfreie Kernfunktion erhalten:** Belasse das Barcode-Scannen unbegrenzt gratis und verknüpfe Bezahlmodelle ausschließlich mit Komfortfunktionen wie der Freitextsuche oder Offline-Nutzung.
-8. **Transparente Preismodelle:** Nutze ein flexibles Beitragsmodell oder faire Jahrespreise, um die Hürde für den Einstieg in Premium-Funktionen gering zu halten.
+1.  **Konfigurierbare Allergen- und Diät-Filter:** Nutzen der größten Lücke des Mitbewerbers durch Implementierung eigener Filter (z. B. Laktose, Gluten, Vegan, FODMAP), die Produkte anhand des Benutzerprofils individuell als „Ungeeignet“ warnen.
+2.  **Bottom-Sheet-Vorschau nach Scan:** Beibehalten des unterbrechungsfreien Ablaufs: Barcode scannen $\rightarrow$ sofortige Ergebnis-Karte am unteren Rand einblenden, ohne den Kamerabildschirm vollständig zu verlassen.
+3.  **Dreistufiger Zusatzstoff-Drilldown mit Evidenz:** Aufbau der Zusatzstoff-Details in der Struktur: *Zusammenfassung $\rightarrow$ Zusatzstoff-Liste mit Ampelfarben $\rightarrow$ Detailseite mit Funktionsklasse und wissenschaftlichen Quellenangaben*.
+4.  **Visuelle Nährwert-Grenzwerte:** Einsatz von farbigen Skalenbalken für Nährwerte (Salz, Zucker, Fette), damit Laien sofort erkennen, wo ein Wert im roten Bereich liegt.
+5.  **Transparente Fehlerbehandlung:** Bei nicht in der Datenbank vorhandenen oder nicht bewertbaren Produktkategorien eine klare Hinweiskarte anzeigen (statt Absturz oder Endlosschleife).
+6.  **Kontextuelle Alternativen-Vorschläge:** Direkt auf der Ergebnisseite schlechter Produkte mindestens 2–3 höher bewertete Alternativen der gleichen Kategorie anzeigen.
+7.  **Transparente Haltung zur Unabhängigkeit:** Bereits im ersten Onboarding-Bildschirm klar zur Unabhängigkeit von Herstellern und Werbefreiheit Stellung beziehen.
 
 ---
 
 ## Lücken (was kein Video zeigt)
 
-- **Kontoerstellung / Registrierung:** Keines der Videos zeigt die Registrierung, den Login oder die Verwaltung eines Nutzerkontos.
-- **Profil & Allergiewarnungen:** Einstellungen zu persönlichen Vorlieben, Unverträglichkeiten, Diäten oder Warnmeldungen werden in keinem Video aufgerufen.
-- **Verlaufs-Filter:** Die Möglichkeit, den Verlauf zu filtern, zu sortieren oder nach Kategorien zu durchsuchen, wird nicht demonstriert.
-- **Echte Bezahlseite (Paywall-UI):** Der eigentliche In-App-Bezahlbildschirm (mit dem Schieberegler oder Kaufen-Button) wird in keinem Video visuell gezeigt (nur mündlich erklärt bzw. im App Store angedeutet).
-- **Testphase / Probezeit:** Es gibt keine Informationen zu möglichen Testzeiträumen für Premium-Funktionen.
-- **Drei-Punkte-Menü:** Das Menü oben rechts in der Kopfzeile wird in keinem Video angeklickt oder inhaltlich aufgedeckt.
+*   **Der tatsächliche Bezahlbildschirm (Paywall):** Kein Video zeigt das visuelle UI des Bezahlablaufs oder des Schiebereglers („Pay what you want“) auf dem Gerät.
+*   **Probezeit / Gratis-Testphase:** Ob es einen kostenlosen Testzeitraum (Free Trial) für Premium-Funktionen gibt, wird in keinem Video gezeigt.
+*   **Nutzer-Erfassung neuer Produkte:** Der Prozess, wie Nutzer fehlende Produkte oder Barcodes selbst einreichen/fotografieren können, ist in keinem Video zu sehen.
+*   **Filteroptionen im Verlauf:** Wie die gescannten Produkte im Verlaufs-Reiter gefiltert oder sortiert werden können, wird nicht vorgeführt.
+*   **Details der Profil-Einstellungen:** Die genaue Maske des Profil-Reiters (aus Video 6) wird nicht in ihren Untermenüs gezeigt.

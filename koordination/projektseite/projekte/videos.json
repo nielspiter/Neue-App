@@ -5,9 +5,9 @@
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
  "ampel": "gruen",
  "fortschritt": 90,
- "stand": "Alle 15 Video-Aufträge ausgewertet: 98 Videos, je App eine Zusammenfassung. Kosten bisher ca. 7,70 $.",
+ "stand": "Alle 15 Video-Aufträge ausgewertet: 101 Videos, je App eine Zusammenfassung; Nachsuche für Invoice Simple und Yuka erledigt. Kosten bisher ca. 7,90 $.",
  "stand_datum": "2026-12-14",
- "soll_ist": "Soll: alle beauftragten Videos lesen. Ist: 98 von 104 (6 von Google gesperrt, 3 Ersatz gefunden).",
+ "soll_ist": "101 Videos gelesen; 8 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Neue Aufträge sofort auswerten; weitere Videos mit der echten iPhone-App bei pkge, Invoice Simple, Yuka suchen.",
  "niels_muss": "Nichts.",
  "meilensteine": [
@@ -240,9 +240,11 @@
    "nr": 19,
    "phase": "Nachsuche",
    "titel": "Weitere Videos mit der echten iPhone-App (pkge, Invoice Simple, Yuka, Bibel) suchen und auswerten",
-   "status": "offen",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "stunden": 1
+   "stunden": 1,
+   "ergebnis": "Invoice Simple iPhone (1), Yuka (2) ergänzt; pkge-Ersatz gesperrt",
+   "stunden_ist": 0.4
   },
   {
    "nr": 20,
@@ -394,8 +396,12 @@
   {
    "datum": "2026-12-14",
    "text": "Gestartet; alle Aufträge ausgewertet (98 Videos, ca. 7,70 $)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Nachsuche: 3 weitere Videos (Invoice Simple iPhone, Yuka), Zusammenfassungen erneuert."
   }
  ],
- "aktualisiert": "2026-12-14T14:30:00Z",
+ "aktualisiert": "2026-12-14T14:10:00Z",
  "von": "Konto 1 · Videos"
 }

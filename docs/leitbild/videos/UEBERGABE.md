@@ -4,7 +4,7 @@ Stand 2026-12-14 ~15:30 Wien · Chat „1 App-Programmierung › Hilfsmittel: Vi
 
 ## Ergebnis dieser Runde
 
-Alle Aufträge aus `auftraege.md` (15 Apps) sind ausgewertet: **98 Videos** mit Gemini, je App eine `ZUSAMMENFASSUNG.md`
+Alle Aufträge aus `auftraege.md` (15 Apps) sind ausgewertet: **101 Videos** mit Gemini, je App eine `ZUSAMMENFASSUNG.md`
 (Menüleiste als Tabelle, Startseite, Kernabläufe mit Tipps, Bezahlseite mit Preisen, Stärken/Beschwerden, Empfehlungen, Lücken).
 
 | Ordner | App | Leitbild | Videos ausgewertet | Lesen |
@@ -14,15 +14,15 @@ Alle Aufträge aus `auftraege.md` (15 Apps) sind ausgewertet: **98 Videos** mit 
 | Blutdruck | Blutdruck-Tagebuch | SmartBP | 5/5 | `Blutdruck/ZUSAMMENFASSUNG.md` |
 | Fundwert | Fundwert | AntiqSnap | 6/7 (Nr. 1 gesperrt) | `Fundwert/ZUSAMMENFASSUNG.md` |
 | Haltungscheck | Trainings-Tagebuch | Hevy | 6/6 | `Haltungscheck/ZUSAMMENFASSUNG.md` |
-| Handfest | Angebote & E-Rechnung | Invoice Simple | 5/5 (meist Web-Fassung gezeigt) | `Handfest/ZUSAMMENFASSUNG.md` |
+| Handfest | Angebote & E-Rechnung | Invoice Simple | 6/6 (meist Web-Fassung; Nr. 6 iPhone-App, Nachsuche) | `Handfest/ZUSAMMENFASSUNG.md` |
 | JagdKarte | Jagd-Karte | Jagdgefährte | 6/6 | `JagdKarte/ZUSAMMENFASSUNG.md` |
 | Kartenwert | Kartenwert | CoinSnap | 6/6 | `Kartenwert/ZUSAMMENFASSUNG.md` |
 | Mitschrift | Gesprächs-Mitschrift | Otter | 6/6 | `Mitschrift/ZUSAMMENFASSUNG.md` |
-| Paketlotse | Paket-Verfolgung | pkge | 7/8 (Nr. 1 gesperrt; 7, 8 Nachsuche) | `Paketlotse/ZUSAMMENFASSUNG.md` |
+| Paketlotse | Paket-Verfolgung | pkge | 7/9 (Nr. 1, 9 gesperrt; 7, 8 Nachsuche) | `Paketlotse/ZUSAMMENFASSUNG.md` |
 | Rezeptheft | Rezepte & Wochenplan | ReciMe | 7/7 | `Rezeptheft/ZUSAMMENFASSUNG.md` |
 | Wegbuch | Fahrtenbuch | Driversnote | 9/9 | `Wegbuch/ZUSAMMENFASSUNG.md` |
 | Wohnidee | Einrichten mit KI | Home AI (HubX) | 7/9 (Nr. 4, 9 gesperrt; 8 Nachsuche) | `Wohnidee/ZUSAMMENFASSUNG.md` |
-| Zutatenklar | Zutatenklar | Yuka | 3/4 (Nr. 1 gesperrt) | `Zutatenklar/ZUSAMMENFASSUNG.md` |
+| Zutatenklar | Zutatenklar | Yuka | 5/7 (Nr. 1, 7 gesperrt; 5, 6 Nachsuche) | `Zutatenklar/ZUSAMMENFASSUNG.md` |
 | Zyklus | Zyklus & Baby | Flo | 10/10 | `Zyklus/ZUSAMMENFASSUNG.md` |
 
 ## Wichtige Hinweise für die App-Chats
@@ -35,7 +35,7 @@ Alle Aufträge aus `auftraege.md` (15 Apps) sind ausgewertet: **98 Videos** mit 
 - **Angebote & E-Rechnung:** Die meisten Videos zeigen die Web-Fassung von Invoice Simple, nicht die iPhone-App.
 - **Schwangerschaft:** Nr. 5 zeigt keine App (Philips-Zukunftskonzept); Nr. 10 zeigt vor allem „Vivi Baby“ statt Nara.
 - **Jagd-Karte:** Nr. 6 zeigt Google Maps/My Maps, nicht Jagdgefährte.
-- Gesperrte Videos (Google antwortet „keine Berechtigung“, auch beim zweiten Versuch): Paketlotse 1, BibelGlaube 4, Zutatenklar 1, Fundwert 1, Wohnidee 4 und 9.
+- Gesperrte Videos (Google antwortet „keine Berechtigung“, auch beim zweiten Versuch): Paketlotse 1 und 9, BibelGlaube 4, Zutatenklar 1 und 7, Fundwert 1, Wohnidee 4 und 9.
 - Alles ist maschinell ausgewertet: Zeitmarken und wörtliche Texte vor der Übernahme ins Soll stichprobenartig prüfen. Keine Bilder, Logos, Texte oder Namen des Leitbilds übernehmen.
 
 ## Werkzeug und Kosten

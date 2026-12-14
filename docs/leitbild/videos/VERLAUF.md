@@ -9,3 +9,4 @@ Zeit · Konto · Anweisung (wörtlich, gekürzt) · Ergebnis. Neueste unten.
 - 2026-12-14 ~15:15 Wien · Konto 1 · Hauptlauf fertig · 93 weitere Videos ausgewertet; 5 Videos von Google gesperrt („keine Berechtigung“, auch beim zweiten Versuch).
 - 2026-12-14 ~15:20 Wien · Konto 1 · Zusammenfassung je App · 15 Dateien ZUSAMMENFASSUNG.md.
 - 2026-12-14 ~15:25 Wien · Konto 1 · Lücken pkge und Home AI · Nachsuche, 4 Ersatzvideos in auftraege.md ergänzt, 3 ausgewertet (eins gesperrt); Home AI von HubX jetzt belegt. Gesamt 98 Videos, ca. 7,70 $.
+- 2026-12-14 ~15:10 Wien · Konto 1 · Stündlicher Wecker der Steuerung ("Arbeite weiter … send_later verboten") · keine neuen Aufträge; Nachsuche: Invoice Simple iPhone (Handfest 6), Yuka (Zutatenklar 5, 6) ausgewertet, Zusammenfassungen erneuert; pkge-Ersatz (Paketlotse 9) und Zutatenklar 7 gesperrt. Kein eigener Wecker mehr (send_later verboten).

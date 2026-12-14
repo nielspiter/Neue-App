@@ -1,186 +1,209 @@
 # Leitbild aus Videos: Handfest
 
-Grundlage: 5 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 13:09 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 6 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 13:54 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-Hier ist die zusammengefasste Leitbild-Beschreibung auf Basis der ausgewerteten YouTube-Videos zur App *Invoice Simple*.
+## Kurzurteil (3 Sätze)
 
----
-
-## Kurzurteil
-
-*Invoice Simple* ist ein fokussiertes Abrechnungswerkzeug für Web-Browser und Mobilgeräte, das auf eine direkte WYSIWYG-Dokumentenbearbeitung mit seitlichen bzw. integrierten Konfigurationsleisten setzt. Das Geschäftsmodell basiert auf einer strikten Begrenzung der monatlich erstellbaren Rechnungen, wobei der PDF-Export oder E-Mail-Versand ohne kostenpflichtiges Abonnement durch harte Bezahlschranken blockiert wird. Während die schnelle Erstellung und intuitive Formularstruktur gelobt werden, führen nachträgliche Tarifdeckelungen, Abo-Abbuchungsprobleme und fehlende Exportmöglichkeiten in der Gratis-Fassung zu deutlicher Kritik.
+Das analysierte Anwendungskonzept von Invoice Simple basiert auf einer Formular- und Dashboard-Struktur für Web und Mobile, die eine schnelle Rechnungs- und Angebotserstellung im Live-Layout ermöglicht.
+Während die Bedienung durch WYSIWYG-Editoren, direkte Vorschaufunktionen und flexible Stammdatenintegration im Workflow überzeugt, zeigen neuere Fassungen deutliche Änderungen in der Menüstruktur sowie strittige Einschränkungen bei Gratis-Kontingenten und Abo-Obergrenzen.
+Aus der Gegenüberstellung der Video-Auswertungen ergeben sich klare Hinweise für ein transparentes Preismodell, eine plattformübergreifend konsistente Nutzerführung und den Verzicht auf aggressive Export-Paywalls.
 
 ---
 
 ## Menüleiste
 
-Die Menüstruktur unterscheidet sich zwischen der Desktop-Webanwendung und der Android-App sowie im Zeitverlauf der Web-Versionen:
+Die Videos zeigen Unterschiede zwischen Desktop-Web- und Mobile-Oberflächen sowie zwischen älteren und neueren Software-Ständen.
+* **Web-App-Widerspruch:** In älteren App-Fassungen (Video 1 [00:47], Video 5 [05:53]) besteht das Hauptmenü aus 6 bis 8 festen Reitern (`Invoices`, `Estimates`, `Clients`, `Items`, `[Payments]`, `Reports`, `Settings`). In der neueren Web-Fassung (Video 2 [07:01]) wurden die Reiter auf 5 reduziert (`Invoices`, `Estimates`, `Expenses`, `Reports`, `More`), während `Settings` in den rechten Kopfbereich verlegt wurde.
+* **Mobile-App-Widerspruch:** Die ältere iOS-Fassung (Video 6 [00:01], Stand 2017) nutzt eine Aufteilung in eine untere Hauptleiste (`Projects`, `Clients`, `My Items`, `Settings`) und obere Status-Reiter (`Estimates`, `Invoices`, `Paid`). Die neuste Android-Fassung (Video 4 [00:08], Stand 2025) nutzt eine 6-teilige untere Hauptleiste (`Invoices`, `Estimates`, `Expenses`, `Clients`, `Items`, `Settings`).
 
-| Position | Name original | Deutsch | Inhalt | Quelle |
+Gemäß Vorgabe gilt für die Leitbild-Beschreibung die neuere Fassung (Web: Video 2; Mobile: Video 4).
+
+### Neuere Web-Hauptmenüleiste (Video 2 [07:01])
+
+| Position | Name original | Deutsch | Inhalt | Quelle Video-Nr. |
 | :--- | :--- | :--- | :--- | :--- |
-| **Desktop Web (Fassung 2023)** | | | | |
-| 1 | Invoices | Rechnungen | Rechnungsliste, Filter, Erstellung | Video 1 (00:47), Video 5 (05:53) |
-| 2 | Estimates | Angebote | Angebotsliste und Erstellung | Video 1 (00:54), Video 5 (05:53) |
-| 3 | Clients | Kunden | Kundenliste und Kundenanmeldung | Video 1 (00:55), Video 5 (05:53) |
-| 4 | Items | Artikel | Artikel- und Dienstleistungsliste | Video 1 (00:56), Video 5 (05:53) |
-| 5 | Payments | Zahlungen *(nur Video 5)* | Übersicht der Zahlungseingänge | Video 5 (05:53) |
-| 6 | Reports | Berichte | Auswertungen nach Jahr/Kunden/Artikeln | Video 1 (00:57), Video 5 (05:53) |
-| 7 | Settings | Einstellungen | Firmendaten, Steuer, Vorlagen | Video 1 (00:57), Video 5 (05:53) |
-| **Desktop Web (Fassung 2024)** | | | | |
-| 1 | Invoices | Rechnungen | Rechnungsübersicht | Video 2 (07:01) |
-| 2 | Estimates | Angebote | Angebotsübersicht | Video 2 (07:13) |
-| 3 | Expenses | Ausgaben | Ausgaben-Tracker | Video 2 (07:17) |
-| 4 | Reports | Berichte | Berichts-Dashboard | Video 2 (07:16) |
-| 5 | More | Mehr | Dropdown für weitere Menüpunkte | Video 2 (07:01) |
-| *Kopf rechts*| Settings / Logout / Upgrade | Einstellungen / Abmelden / Upgrade | Profil, Einstellungen, Paywall | Video 2 (07:01) |
-| **Android Mobile App** | | | | |
-| 1 (Unten) | Invoices (`INV`) | Rechnungen | Hauptliste der Rechnungen | Video 4 (00:08) |
-| 2 (Unten) | Estimates (`EST`) | Angebote | Liste der Angebote | Video 4 (01:42) |
-| 3 (Unten) | Expenses | Ausgaben | Ausgaben-Tracker & Scannen | Video 4 (01:24) |
-| 4 (Unten) | Clients | Kunden | Kontakte & Kundenverwaltung | Video 4 (00:08) |
-| 5 (Unten) | Items | Artikel | Gespeicherte Artikel | Video 4 (00:08) |
-| 6 (Unten) | Settings (`...`) | Einstellungen | System- & Formular-Optionen | Video 4 (01:44) |
+| 1 | Invoices | Rechnungen | Rechnungsübersicht, Statusfilter und Tabellenliste | Video 2 |
+| 2 | Estimates | Angebote | Übersicht ersteller Angebote und Kostenvoranschläge | Video 2 |
+| 3 | Expenses | Ausgaben | Erfassung und Auflistung von Geschäftsausgaben | Video 2 |
+| 4 | Reports | Berichte | Geschäftsberichte und Einnahmenauswertungen | Video 2 |
+| 5 | More | Mehr | Dropdown-Menü für weitere Unterpunkte | Video 2 |
+| (Kopf rechts) | Settings | Einstellungen | App-Konfiguration, Vorlagen und Unternehmensdaten | Video 2 |
+| (Kopf rechts) | Logout | Abmelden | Abmelden aus dem Benutzerkonto | Video 2 |
+| (Kopf rechts) | Upgrade Now | Jetzt upgraden | Auffälliger Button zur Abo-Erweiterung | Video 2 |
 
-*Widerspruch/Entwicklung in der Navigationsleiste:* 
-In der Desktop-Webfassung von 2023 (Video 1, 00:47 & Video 5, 05:53) waren „Clients“ und „Items“ direkt in der Hauptmenüleiste platziert. In der neueren Web-Fassung von 2024 (Video 2, 07:01) wurden diese Reiter durch „Expenses“ und ein Dropdown-Menü „More“ ersetzt. In der Mobil-App (Video 4, 00:08) bleiben alle 6 Symbole in einer unteren Fußleiste erhalten.
+### Neuere Mobile-Hauptmenüleiste (Video 4 [00:08])
+
+| Position | Name original | Deutsch | Inhalt | Quelle Video-Nr. |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Invoices (INV) | Rechnungen | Liste und Erstellung von Rechnungen | Video 4 |
+| 2 | Estimates (EST) | Angebote | Liste und Erstellung von Angeboten | Video 4 |
+| 3 | Expenses | Ausgaben | Beleg-Scan und Ausgaben-Tracker | Video 4 |
+| 4 | Clients | Kunden | Verwaltung der Kundenkontakte | Video 4 |
+| 5 | Items | Artikel | Produkt- und Dienstleistungskatalog | Video 4 |
+| 6 | Settings (...) | Einstellungen | App-, Steuer-, Vorlagen- und Exportoptionen | Video 4 |
 
 ---
 
 ## Startseite (von oben nach unten)
 
-1. **Kopfbereich / Status-Banner:**
-   - In der Gratis-Fassung Einblendung von Hinweisen zum Restkontingent, z. B. „You can create 2 free documents“ (Video 4, 00:08) oder Testphasen-Aufforderungen (Video 5, 03:37).
-   - Schaltflächen zum direkten Erstellen: „New Invoice“ (schwarzer Button oben rechts in Web-Listen, Video 2, 07:01; Video 5, 04:07) bzw. blauer Plus-Button (`+`) unten rechts in der Mobil-App (Video 4, 00:23).
-2. **Filter-Reiter:**
-   - Rechnungsfilter: „All Invoices“ / „ALL“ (*Alle*), „Outstanding“ / „OUTSTANDING“ (*Offen*), „Paid“ / „PAID“ (*Bezahlt*) (Video 1, 00:47; Video 2, 07:01; Video 4, 00:08; Video 5, 04:07).
-   - Angebotsfilter: „ALL“, „OPEN“, „CLOSED“ (Video 4, 01:42).
-3. **Suchfeld:**
-   - Eingabefeld „Search by Client Name“ (*Nach Kundenname suchen*) oben rechts in der Tabellenansicht (Video 1, 00:47; Video 2, 07:01; Video 5, 04:07).
-4. **Rechnungsliste / Tabelle:**
-   - *Web-Spalten:* „Invoice“ (*Nummer*), „Client“ (*Kunde*), „Date“ (*Datum*), „Balance Due“ (*Fälliger Betrag*) bzw. „Total“ (Video 1, 00:47; Video 2, 07:02; Video 5, 04:07).
-   - *Mobil-Listenansicht:* Gruppierung nach Jahr (z. B. „2025“) mit Jahressumme; einzelne Zeilen enthalten Kundenname, Rechnungsnummer und Fälligkeitsdatum (Video 4, 01:17).
-   - *Zeilen-Aktionen:* Drei-Punkte-Menü an jeder Zeile mit Optionen wie „Mark Paid“, „View History“, „Get Link“, „Email“, „Print“, „Delete“ (Video 2, 07:04).
-5. **Summenanzeige (Listenende):**
-   - Anzeige der Gesamtsumme ausstehender Beträge unter der Tabelle, z. B. „Balance Due $450.00“ (Video 1, 07:15) oder „Balance Due ₱2,530.00“ (Video 5, 04:07).
+Die Startseite (Haupt-Dashboard im Reiter „Rechnungen“) gliedert sich vertikal wie folgt:
+
+1. **Kopfbereich & System-Banner:**
+   * **Web:** Schwarze/dunkle Navigationsleiste mit Logo, Hauptreitern, Profilnamen, Abmelde-Knopf und dem farblich hervorgehobenen Button „Upgrade Now“ (Video 1 [00:47], Video 2 [07:01], Video 5 [05:53]).
+   * **Mobile:** Oberer Hinweis-Banner zum Testkontingent („You can create 2 free documents. Subscribe to create and send more“, Video 4 [00:08]).
+2. **Aktions- & Filterzeile:**
+   * **Filter-Reiter:** 
+     * Web: „All Invoices“ (*Alle Rechnungen*), „Outstanding“ (*Offen*), „Paid“ (*Bezahlt*) (Video 1 [00:47], Video 2 [07:01], Video 5 [04:07]).
+     * Mobile: „ALL“, „OUTSTANDING“, „PAID“ (Video 4 [00:08]).
+   * **Suchfeld:** Suchmaske „Search by Client Name“ (Video 1 [00:47], Video 2 [07:01], Video 5 [04:07]).
+   * **Haupt-Button:** Button „New Invoice“ / „+“ zur Neuerstellung (Video 2 [07:01], Video 4 [00:23], Video 5 [04:07], Video 6 [00:02]).
+3. **Haupt-Rechnungsliste:**
+   * **Leerzustand:** Anzeige von Vorlagen-Hinweisen („Your invoices will show up here...“, Video 4 [00:08]).
+   * **Gefüllter Zustand:** 
+     * **Web-Tabelle:** Spalten „Invoice“ (*Rechnungsnummer*), „Client“ (*Kunde*), „Date“ (*Datum*), „Balance Due“ (*Fälliger Betrag*) bzw. „Total“ (*Gesamtsumme*) (Video 1 [00:47], Video 2 [07:02], Video 5 [04:07]).
+     * **Zeilen-Aktionen:** Drei-Punkte-Menü am Zeilenende mit den Aktionen „Mark Paid“, „View History“, „Get Link“, „Email“, „Print“, „Delete“ (Video 2 [07:04]).
+     * **Mobile-Liste:** Gruppierung nach Kalenderjahren mit Summenanzeige im Header (z. B. „2025“ mit „$500.00“, Video 4 [01:17] oder „2017“ mit „$23,591.94“, Video 6 [00:01]). Listeneinträge zeigen Kundenname, Rechnungsnummer, Fälligkeit und Betrag.
+4. **Fußbereich / Summenanzeige:**
+   * Am Ende der Liste wird der Gesamtsummen-Betrag ausgewiesen (z. B. „Balance Due $450.00“, Video 1 [07:15], Video 5 [04:07]).
 
 ---
 
 ## Kernabläufe
 
-### Ablauf „Rechnung erstellen & senden“
-Der Ablauf umfasst im Schnitt **3 bis 9 Klicks/Tipps** (Video 1: 5 Tipps; Video 2: 3 Tipps/Workarounds; Video 4: 9 Klicks/Tipps; Video 5: 5 Tipps):
+### Ablauf 1: Standard-Rechnungserstellung (Plus → Kunde → Position → Rabatt/Steuer → Unterschrift/Foto → Vorschau → Senden)
 
-1. **Erstellung starten:** Klick auf „+“ (Video 4, 00:23) oder „New Invoice“ (Video 2, 07:01; Video 5, 07:26).
-2. **Rechnungsbezeichnung & Nummer:** Rechnungs-Titel anpassen („Invoice 1“ / „DD Invoice# 0001“) sowie Rechnungsnummer (`INV0001`), Ausstellungsdatum und Fälligkeit/Zahlungsziel („Terms“, z. B. *Due On Receipt* oder *7 Days*) festlegen (Video 1, 02:08–02:41; Video 2, 01:58–03:04; Video 5, 02:18).
-3. **Absender („From“):** Eintragen von Name, E-Mail, Adresse, Telefonnummer, Steuernummer/Business Number und Hinzufügen eines Firmenlogos über „+ Add your logo“ (Video 1, 02:12–02:21; Video 2, 02:04; Video 5, 01:28).
-4. **Empfänger („Bill To“ / „To“):** Kunden aus gespeicherter Liste wählen (Video 1, 02:30), manuell ausfüllen (Video 2, 02:39; Video 5, 01:48) oder über Smartphone-Kontakte importieren („Import from contacts“, Video 4, 00:27).
-5. **Positionen hinzufügen („Add Item“):** Eingabe von Beschreibung („Description“), Einzelpreis („Rate“ / „Unit Cost“), Menge („QTY“) und Einheit („Unit“, z. B. `hours`, `20`) (Video 1, 03:03; Video 4, 00:35; Video 5, 02:29). Neue Zeilen werden über ein Plus-Symbol `+` hinzugefügt.
-6. **Rabatt, Steuer & Währung:**
-   - Steuer („TAX“): Modi *None*, *On Total*, *Deducted*, *Per Item* wählen, Label festlegen und Prozentsatz eingeben (Video 1, 04:41; Video 2, 05:27; Video 5, 04:25).
-   - Rabatt („DISCOUNT“): Prozentsatz (*Percent*) oder Festbetrag wählen (Video 1, 04:54; Video 2, 05:44).
-   - Währung („CURRENCY“): Live-Umschaltung im Editor (z. B. USD, PHP, JPY) mit automatischer Neuberechnung aller Beträge (Video 1, 03:41; Video 5, 04:25).
-7. **Unterschrift & Foto / Anhang:** Unterschriftsfeld („Signature +“) zum digitalen Signieren direkt auf dem Bildschirm (Video 1, 04:08; Video 2, 03:58) sowie Foto-Anhang („Add Photo“) für Belege (Video 1, 04:16; Video 2, 05:04).
-8. **Vorschau („Preview“):** Wechsel in die Live-Dokumentenansicht über den Reiter „PREVIEW“ (Video 1, 05:24; Video 2, 06:01; Video 4, 00:59; Video 5, 05:13).
-9. **Versenden / Export:** Versand per „Email Invoice“ (E-Mail-Dialog), Abrufen eines Direktlinks („Get Link“), PDF-Download oder Drucken („Print Invoice“) (Video 1, 05:36–06:05; Video 2, 05:06; Video 4, 01:03; Video 5, 05:24).
+Der Ablauf umfasst 10 nummerierte Hauptschritte und beinhaltet je nach Video-Fassung 3 bis 9 Klicks/Tipps:
 
-### Angebot → Rechnung umwandeln
-- Im Bearbeitungsmenü eines Angebots („Estimates“) ist eine Schaltfläche **„Make Invoice“** (*Rechnung erstellen*) vorhanden (Video 1, 06:27).
-- In der Mobil-App weist ein Text darauf hin, dass Angebote später in Rechnungen umgewandelt werden können (Video 4, 01:42).
-- *Lücke:* Der exakte interaktive Klick-Ablauf der Umwandlung wird in keinem der Videos vollständig vorgeführt.
+1. **Erstellung starten:** Klick auf das Plus-Symbol `+` bzw. „New Invoice“ / „add your first invoice“ (Video 1 [01:48], Video 2 [07:01], Video 4 [00:23], Video 6 [00:02]).
+2. **Kopfdaten & Absender:** Eingabe/Prüfung des Dokumententitels („Invoice 1“ / „DD Invoice# 0001“) sowie der Absenderdaten im Feld „From“ (Name, E-Mail, Adresse, Telefon, Business Number / Steuernummer) (Video 1 [02:21], Video 2 [01:58], Video 5 [01:28]). *(Tipp 1: Absender-Kürzel/Logos erhöhen die Wiedererkennung, Video 1 [02:13], Video 2 [02:04]).*
+3. **Kunde festlegen:** Tippen auf „To“ / „Bill To“. Auswahl eines gespeicherten Kunden oder Neueingabe. Auf Mobilgeräten Option „Import from contacts“ (Video 1 [02:30], Video 2 [02:39], Video 4 [00:27], Video 5 [01:48]). *(Tipp 2: Gespeicherte Kunden sparen Zeit beim Ausfüllen, Video 1 [02:35]).*
+4. **Rechnungsdetails:** Eingabe von Rechnungsnummer („Number“), Ausstellungsdatum („Date“) und Zahlungsziel („Terms“, z. B. „Due On Receipt“, „7 Days“) (Video 1 [02:41], Video 2 [03:04], Video 5 [02:18]).
+5. **Positionen hinzufügen:** Eingabe unter „DESCRIPTION“, Einzelpreis („RATE“ / „Unit Cost“), Menge („QTY“) und Einheit („Unit“). Hinzufügen weiterer Zeilen über `+`. Auf Mobilgeräten Schalter „Save to 'My Items'“ (Video 1 [03:03], Video 2 [03:27], Video 4 [00:35], Video 5 [02:29], Video 6 [00:05]).
+6. **Rabatt & Steuer konfigurieren:** Einstellung in der Seitenleiste/Formular:
+   * **Steuer („TAX“):** Modi „None“, „On Total“, „Deducted“, „Per Item“ sowie Eingabe von Label und Prozentwert (Video 1 [04:41], Video 2 [05:27], Video 5 [04:25], Video 6 [00:06]).
+   * **Rabatt („DISCOUNT“):** Typ „Percent“ oder „Flat Amount“ (Video 1 [04:54], Video 2 [05:44]). *(Tipp 3: Währung und Steuer-Neuberechnungen erfolgen live, Video 1 [05:07], Video 5).*
+7. **Zusatzfelder (Notizen, Unterschrift, Foto):** Freitext in „Notes“ eingeben. Tipp auf „Signature +“ (Zeichenfenster zum Signieren). Tipp auf „Add Photo“ bzw. „Scan Receipt“ zum Anfügen von Belegen (Video 1 [03:57], Video 2 [03:58], Video 4 [01:24], Video 5 [03:12], Video 6 [00:13]).
+8. **Farbe / Design wählen:** Anpassen der Farbe/Vorlage unter „COLOR“ / „TEMPLATE“ / „Change theme“ (Video 1 [04:31], Video 2 [05:23], Video 5 [03:21], Video 6 [00:14]).
+9. **Vorschau prüfen:** Umschalten auf den Reiter „Preview“ / „Vorschau“ im Formular-Header, um das gerenderte PDF zu prüfen (Video 1 [05:24], Video 2 [01:45], Video 4 [00:59], Video 5 [05:13], Video 6 [00:14]). *(Tipp 4: Vor dem Versand eine Test-E-Mail über „PREVIEW VIA EMAIL“ nutzen, Video 5).*
+10. **Versenden / Exportieren:** Klick auf „Email Invoice“, „PDF“, „Get Link“ (Web-Link erzeugen) oder Teilen per SMS/Share-Dialog (Video 1 [05:36], Video 2 [05:06], Video 4 [01:03], Video 5 [05:24], Video 6 [00:15]). *(Tipp 5: Link-Sharing ermöglicht Teilen ohne E-Mail-Programm, Video 1 [06:08]).*
 
-### „Bezahlt“ / Teilzahlung
-- **Zahlung erfassen:** Über die Schaltfläche **„Record Payment“** im Rechnungs-Header öffnet sich eine Eingabemaske für Betrag („Amount“), Datum („Date“), Zahlungsart („Method“: *Cash*, *Check*, *Bank Transfer*, *Credit Card*, *PayPal*, *Other*) und Notizen (Video 1, 05:28; Video 5, 08:33).
-- **Status & Verlauf:** Nach dem Speichern verringert sich der offene Betrag („BALANCE DUE“) im Formular; im Dokument erscheint ein Bereich „PAID“ und der Eintrag wird unter „Payment History“ hinterlegt (Video 5, 08:46–09:01). Über das Drei-Punkte-Menü in der Liste kann eine Rechnung direkt als „Mark Paid“ markiert werden (Video 2, 07:04).
-- **Teilzahlung / Anzahlung:** Durch freie Betragseingabe beim Verbuchen („Amount“) sind Teilzahlungen möglich (Video 5, 08:33). Zudem existieren Konfigurationsfelder für Anzahlungen („DEPOSIT“, Video 2, 05:08) und Zahlungspläne („Payment Scheduling“, Video 4, 00:24).
+*Gesamtzahl der Tipps/Schritte laut Videos:* Video 1 (5 Tipps / 17 Schritte), Video 2 (3 Tipps/Workarounds / 10 Schritte), Video 4 (ca. 9 Klicks), Video 5 (5 Tipps / 12 Schritte), Video 6 (ca. 6 Klicks).
 
-### Erinnerungen
-- Im Editor existiert die Option „Due in 7 Days / Send Reminder“ (Video 2, 05:06).
-- Die Anwendung unterstützt automatische Echtzeit-Benachrichtigungen („real-time notifications“) und Lesebestätigungen („read receipts“), die informieren, wenn Kunden Rechnungen öffnen, bezahlen oder diese überfällig („overdue“) werden (Video 3, 01:08; Video 4, 01:08–01:12).
-- *Lücke:* Die Konfigurationsmaske zur Einrichtung automatischer Mahnabläufe wird in keinem Video im Detail durchgeklickt.
+---
+
+### Ablauf 2: Angebot → Rechnung umwandeln
+
+1. Reiter **„Estimates“** (*Angebote*) in der Menüleiste aufrufen (Video 1 [06:27], Video 2 [07:13], Video 4 [01:42], Video 5 [05:53], Video 6 [00:20]).
+2. Vorhandenes Angebot (z. B. `EST0018`) auswählen und öffnen (Video 6 [00:20]).
+3. Auf die Schaltfläche **„Make Invoice“** (*Rechnung erstellen*) im Kopfmenü (Web, Video 1 [06:27]) bzw. am Ende des Formulars (Mobile, Video 6 [00:22]) klicken.
+4. Das Dokument wechselt den Typ unmittelbar zu **„Invoice“** unter Übernahme aller Positionen, Kundendaten, Rabatte und Steuern (Video 6 [00:23]).
+
+*Hinweis zu Abweichungen:* Während Video 1, 2, 4 und 5 das Umwandlungs-Feature nur erwähnen oder die Schaltfläche zeigen, wird der aktive Klick-Ablauf ausschließlich in Video 6 [00:22] live demonstriert.
 
 ---
 
 ## Weitere Bildschirme
 
-### Kundenliste („Clients“)
-- Übersichtstabelle mit den Spalten: „Name“, „Email“, „Address“, „Phone“, „Total Billed“ (Video 1, 01:03; Video 5, 06:01).
-- Button „New Client“ öffnet eine Eingabemaske mit Feldern für Name, E-Mail, Zweit-E-Mail, Hauptadresse, Festnetz, Mobilnummer und Fax (Video 1, 01:13; Video 4, 00:27).
-- In der Mobil-App steht die Funktion „Import from contacts“ zur Verfügung (Video 4, 00:27).
+### „Bezahlt“ / Teilzahlung
+* **Status Bezahlt:** Filter-Reiter „Paid“ in der Liste (Video 1 [07:23], Video 2 [07:01], Video 4 [00:19], Video 5 [04:07], Video 6 [00:01]). Schnell-Markierung über das Drei-Punkte-Menü („Mark Paid“, Video 2 [07:04]) oder im Formular („Mark paid“, Video 6 [00:14]).
+* **Zahlung erfassen („Record Payment“):** Button im Editor-Header (Video 1 [05:28], Video 2 [01:45], Video 5 [08:31]). Öffnet eine Eingabemaske mit den Feldern „Amount“ (*Betrag*), „Date“ (*Datum*), „Method“ (*Zahlungsart*: Cash, Check, Bank Transfer, Credit Card, PayPal, Other) und „Notes“ (Video 5 [08:33]).
+* **Teilzahlung & Anzahlung:** In der rechten Seitenleiste existiert das Feld „DEPOSIT“ (*Anzahlung*) mit den Einstellungen „None“, „Percent“, „Flat Amount“ (Video 2 [05:08]). In Video 4 [00:24] ist die Option „Payment Scheduling“ enthalten. Teilzahlungen werden durch freie Eingabe eines Teilbetrags im Fenster „Record Payment“ verbucht; der verbleibende Restbetrag („BALANCE DUE“) aktualisiert sich automatisch (Video 5 [09:01]).
 
-### Artikelliste („Items“)
-- Übersichtstabelle mit Spalten: „Description“, „Additional details“, „Rate“, „Taxable“ (Video 1, 06:52; Video 5, 06:09).
-- Button „New Item“ öffnet Eingabemaske für Beschreibung, Einzelpreis, Einheit („Unit“, z. B. `hours`, `days`) und Zusatzdetails mit Kontrollkästchen für Steuerpflicht („Taxable“) (Video 1, 06:55).
-- Artikel können beim Schreiben einer Rechnung über den Schalter „Save to 'My Items'“ direkt aus dem Editor in die Stammdaten übernommen werden (Video 4, 00:49).
+### Erinnerungen
+* In der Rechnungs-Seitenleiste ist die Option „Due in X Days / Send Reminder“ vorhanden (Video 2 [05:06]).
+* Lesebestätigungen („Read receipts“) zeigen an, wenn der Kunde ein Dokument öffnet (Video 3 [01:08]).
+* Echtzeit-Benachrichtigungen informieren den Nutzer, wenn Kunden Dokumente öffnen, bezahlen oder diese überfällig („overdue“) werden (Video 4 [01:08–01:12]).
+* Das Feature „Due date reminders“ ist in der Leistungsübersicht enthalten (Video 3 [03:08]); ein interaktiver Einstellungsdialog für Mahnläufe wird in keinem Video gezeigt.
 
-### Berichte („Reports“)
-- Die Web-App bietet drei Berichts-Unterreiter: „Paid“ (*Bezahlt*), „Clients“ (*Kunden*), „Items“ (*Artikel*) (Video 1, 07:47).
-- Ansicht „Paid“ zeigt Jahrestabellen (z. B. Steuerjahr 2023), aufgeschlüsselt nach Monaten mit Spalten für Kunden, Rechnungsanzahl und bezahlte Summen (Video 1, 07:50).
-- Die Mobil-App bietet Exportfunktionen unter Einstellungen: „Export Expense Summary“ und „Export as Spreadsheet“ (Video 4, 01:48).
+### Kunden- und Artikelliste
+* **Kundenliste („Clients“):**
+  * Reiter in Web und Mobile (Video 1 [01:03], Video 4 [00:08], Video 5 [06:01], Video 6 [00:01]).
+  * Tabelle mit Spalten: „Name“, „Email“, „Address“, „Phone“, „Total Billed“ (Video 1 [01:03], Video 5 [06:01]).
+  * Maske „New Client“ mit Feldern für Name, E-Mail, Adresse, Mobil, Fax sowie Import-Funktion aus Smartphone-Kontakten („Import from contacts“, Video 1 [01:13], Video 4 [00:29]).
+* **Artikelliste („Items“ / „My Items“):**
+  * Reiter in Web und Mobile (Video 1 [06:52], Video 4 [00:08], Video 5 [06:09], Video 6 [00:04]).
+  * Tabelle mit Spalten: „Description“, „Additional details“, „Rate“, „Taxable“ (Video 1 [06:52], Video 5 [06:09]).
+  * Maske „New Item“ (Description, Rate, Unit, Taxable-Checkbox) sowie Schalter „Save to 'My Items'“ direkt im Rechnungseseditor (Video 1 [06:55], Video 4 [00:49]).
+* **Widerspruch:** In Video 2 fehlen eigene Stammdaten-Reiter für Kunden und Artikel vollständig; Daten werden dort ausschließlich direkt in das Rechnungsformular eingetippt.
 
-### Einstellungen („Settings“)
-In den Einstellungen (Video 4, 01:44–01:51) konfigurierbar:
-- **Firmendaten:** „Business Details“ (Logo, Absenderadresse, Kontaktdaten).
-- **Steuer:** Zentrale Steuereinstellungen („Tax“).
-- **Vorlagen & Design:** Design-Stile („Classic“, „Sharp“, „Redmond“, „Clean“, „Bold“, „Wave“) und Akzentfarben über Farbraster oder Hex-Code („Custom Color“) (Video 1, 04:31; Video 2, 05:23; Video 4, 01:09).
-- **Nummernkreise:** Startwerte für „Invoice Number“ (z. B. `INV0001`) und „Estimate Number“ (z. B. `EST0000`) (Video 4, 01:50).
-- **Weitere Optionen:** PayPal-Anbindung („Invoice Simple PAYMENTS“), Freigabe von Angebots-Unterschriften („Request clients to sign estimates“), Standard-Notizen („Default Notes“) und Standard-E-Mail-Texte.
+### Berichte
+* Reiter **„Reports“** in der Hauptleiste vorhanden (Video 1 [07:47], Video 2 [07:01], Video 5 [05:53]).
+* Beinhaltet drei Unter-Reiter: „Paid“, „Clients“, „Items“ (Video 1 [07:47]).
+* Die Ansicht „Paid“ zeigt eine Jahresübersicht nach Monaten mit den Spalten „Clients“, „Invoices“, „Paid“ und erlaubt das Umschalten des Steuerjahres (Video 1 [07:50]).
+* Exportfunktionen: „Export Expense Summary“ und „Export as Spreadsheet“ (Video 4 [01:48]).
+
+### Einstellungen (Firmendaten, Steuer, Vorlagen)
+* **Firmendaten:** Konfigurierbar im Bereich „Business Details“ (Video 4 [01:44]) oder direkt auf dem Formular im Feld „From“ (Name, E-Mail, Adresse, Telefon, Business Number, Logo) (Video 1 [02:21], Video 2 [02:15], Video 5 [01:28]).
+* **Steuer:** Einstellbar im Menü (Video 4 [01:46]) oder in der Formular-Seitenleiste („TAX“: None, On Total, Deducted, Per Item, Prozentwert) (Video 1 [04:41], Video 2 [05:28], Video 5 [04:25]). Steuerpflichtigkeit einzelner Artikel über „Taxable?“-Toggle (Video 6 [00:06]).
+* **Vorlagen / Design:** Menüpunkt „Template“ (Video 4 [01:45]). Bietet Farbpaletten („COLOR“ / „Custom Color“) sowie Design-Stile („Classic“, „Sharp“, „Redmond“, „Clean“, „Bold“, „Wave“) (Video 4 [01:09]). Layout-Wechsel im Formular über „Change theme“ (Video 6 [00:14]).
+* **Weitere Einstellungen:** Nummernkreis-Definition („Invoice Number“: INV0001 / EST0000), PayPal-Anbindung („Invoice Simple PAYMENTS“), Unterschriften-Anforderung für Angebote („Request clients to sign estimates“), Standard-Notizen („Default Notes“) und Standard-E-Mail-Texte (Video 4 [01:44–01:51]).
 
 ---
 
 ## Einstieg und Bezahlseite
 
-- **Auslösung der Bezahlschranke:** Beim Versuch, Dokumente als PDF zu exportieren oder per E-Mail zu senden (Video 2, 05:54; Video 5, 05:30), bei Klick auf „Accept Online Payments“ (Video 5, 03:37) oder über den dauerhaften Button „Upgrade Now“ (Video 1, 00:47; Video 2, 07:01; Video 5, 06:24).
-- **Gratis-Grenze / Testzeit:**
-  - In der Mobil-App können maximal 2 Dokumente kostenlos erstellt/gesendet werden (Video 4, 00:08).
-  - Im Web-Generator können Rechnungen ohne Konto ausgefüllt werden; der Export provoziert jedoch eine Registrierungs-/Paywall-Aufforderung (Video 2, 01:28, 05:54). In der kostenlosen Testversion sind nur 1 bis 3 Rechnungen frei (Video 5, 06:46). Es gibt keine kostenlose Testphase für die kostenpflichtigen Abos selbst (Video 2, 01:23).
+### Auslöser (Wann gezeigt)
+Die Bezahlseite bzw. Upgrade-Aufforderung wird aufgerufen über:
+* Den Button „Upgrade Now“ oben rechts (Video 1 [00:47], Video 2 [07:01], Video 5 [06:24]).
+* Aufruf von `invoicesimple.com/pricing` (Video 2 [00:44], Video 3 [01:42]).
+* Versuchten Export (PDF / E-Mail) ohne aktives Abo/Konto (Video 2 [05:54], Video 5 [05:30]).
+* Aktivierung von Online-Zahlungen („Accept Online Payments“, Video 5 [03:37]).
 
-### Tarifstufen und Preise
+### Gratis-Grenze & Testzeit
+* **Mobil-App:** Ein Banner gewährt **2 kostenlose Dokumente** („You can create 2 free documents“, Video 4 [00:08], Video 4 [01:34]).
+* **Web-Generator:** Anmeldefreier Test im Browser möglich, jedoch wird der Export/Versand ohne Registrierung/Abo blockiert (Video 2 [01:28], Video 5 [06:46]).
+* **Testzeitraum:** Laut Video 2 [01:23] existiert keine kostenlose Testphase für die kostenpflichtigen Tarife. In Video 3 [01:42] und Video 5 [06:46] wird eine eingeschränkte „Free Trial“ mit 1 bis max. 3 freien Rechnungen genannt.
 
-*Abwägung älterer vs. neuerer Fassungen:*
-In älteren Screenshots aus 2023 und 2024 (Video 2, 00:44; Video 5, 06:31) betrugen die Monatspreise: Essentials $6.99 / Plus $13.49 / Premium $19.99. Laut der neueren Überprüfung aus **August 2026** (Video 3, 01:42) gelten folgende aktualisierte Monatspreise (bei jährlicher Zahlung gibt es 2 Monate gratis):
+### Tarifstufen, Preise & Obergrenzen
+Die Preisgestaltung unterscheidet zwischen monatlicher und jährlicher Abrechnung („2 Months Free!“ bei jährlicher Zahlung, Video 2 [00:44], Video 3 [01:42]). 
 
-1. **„Essentials“:** **$6.99 / Monat**
-   - *Obergrenze:* Bis zu **3 Rechnungen pro Monat** (Video 2, 00:44; Video 3, 01:42; Video 5, 06:31). Unbegrenzte Angebote (Video 5, 06:31).
-2. **„Plus“:** **$14.99 / Monat** *(in älteren Video 2/5 noch $13.49)*
-   - *Obergrenze:* Bis zu **10 Rechnungen pro Monat** (Video 2, 00:44; Video 3, 01:42; Video 5, 06:31). Unbegrenzte Angebote (Video 5, 06:31).
-3. **„Premium“:** **$21.99 / Monat** *(in älteren Video 2/5 noch $19.99)*
-   - *Obergrenze:* **Unbegrenzte Rechnungen** pro Monat (Video 2, 00:44; Video 3, 01:42; Video 5, 06:31).
+Unter Abwägung der Fassungen gilt der **neuere Preisstand aus Video 3 (August 2026)** gegenüber älteren Ständen (Video 2 / Video 5):
+
+| Tarifstufe | Preis monatlich (Video 3, Stand Aug 2026) | Älterer Preis (Video 2 & 5, 2023/2024) | Rechnungs-Obergrenze (Volume Cap) | Angebote-Obergrenze | Quelle |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Essentials** | **$6.99 / Monat** | $6.99 / Monat | Bis zu **3 Rechnungen** pro Monat | Unbegrenzt | Video 2, 3, 5 |
+| **Plus** | **$14.99 / Monat** | $13.49 / Monat | Bis zu **10 Rechnungen** pro Monat | Unbegrenzt | Video 2, 3, 5 |
+| **Premium** | **$21.99 / Monat** | $19.99 / Monat | **Unbegrenzte Rechnungen** | Unbegrenzt | Video 2, 3, 5 |
+
+*Transaktionsgebühren:* Bei Nutzung der integrierten PayPal-Zahlung fallen Gebühren von `2.9% + $0.30` pro Zahlung an (Video 4 [01:28]).
 
 ---
 
 ## Stärken und Beschwerden laut Videos
 
 ### Stärken
-- **Nahtlose WYSIWYG-Formularansicht:** Bearbeitung erfolgt direkt im optischen Endlayout des Dokuments (Video 1, 02:21; Video 5, 01:06).
-- **Effiziente In-Place-Erfassung:** Neue Artikel oder Kunden können während der Rechnungserstellung eingegeben und per Häkchen („Save to My Items“) direkt in die Stammdaten übernommen werden (Video 4, 00:49).
-- **Echtzeit-Berechnung & Multi-Währung:** Sofortige Neuberechnung aller Summen, Steuern und Rabatte bei Änderung der Währung im laufenden Formular (Video 1, 03:41; Video 5, 04:25).
-- **Zahlungstracking am Dokument:** Übersichtliche Erfassung von Teil- und Vollzahlungen mit Zahlungsart und Historie direkt auf dem Beleg (Video 5, 08:33).
+1. **WYSIWYG-Editor:** Bearbeitung im echten Dokumenten-Layout vermittelt unmittelbare visuelle Kontrolle (Video 1, 5).
+2. **Kontextuelle Seitenleiste:** Steuern, Rabatte, Währungen und Farben sind direkt neben dem Formular gebündelt (Video 1, 2, 5).
+3. **In-Place Stammdaten-Erfassung:** Kunden und Artikel können direkt im Rechnungseditor neu angelegt und gespeichert werden (Video 4 [00:49], Video 5).
+4. **Schnelle Umwandlung:** Angebote lassen sich mit einem Klick („Make Invoice“) in Rechnungen überführen (Video 6 [00:22]).
+5. **Flexible Zahlungsaufzeichnung:** „Record Payment“-Funktion erlaubt das Erfassen verschiedener Zahlungsarten und Anzahlungen inklusive Restwertberechnung (Video 4 [00:24], Video 5 [08:33]).
 
-### Beschwerden & Kritikpunkte
-- **Nachträgliche Vertragsänderungen / Tarifdeckelung:** Nutzer berichten in Reviews, dass unbegrenzte Jahresabos mitten in der Laufzeit nachträglich auf 10 Rechnungen pro Monat limitiert wurden („Capped mid contract“, Video 3, 03:33).
-- **Abrechnungs- und Kündigungsprobleme:** Weiterlaufende Abbuchungen nach Kündigung sowie versehentliche Upgrades durch Klicks in der App (Video 3, 04:34).
-- **Strikte Paywall & Exporthürden:** PDF- und E-Mail-Export ohne kostenpflichtiges Abo komplett gesperrt, was Nutzer zu Behelfslösungen wie Screenshots veranlasst (Video 2, 06:01; Video 5, 05:30).
-- **Technische Mängel:** Synchronisationsfehler zwischen Browser und Mobil-App, über zwei Wochen fehlerhafte Foto-Anhänge sowie unklare Icon-Beschriftungen in der Navigationsleiste (Video 3, 05:03).
+### Beschwerden & Schwächen
+1. **Nachträgliche Tarif-Deckelung:** Nutzer beschweren sich über nachträglich eingeführte Rechnungs-Limits mitten in laufenden Jahresabos („Capped mid contract“, Video 3 [03:33]).
+2. **Kündigungs- & Abbuchungsprobleme:** Berichte über Weiternutzung/-abbuchung nach Kündigung sowie automatische Upgrades bei Versehen („Charged after cancelling“, Video 3 [04:34]).
+3. **Harte Paywall provoziert Workarounds:** Da PDF-/E-Mail-Exports ohne Abo blockiert werden, nutzen Anwender Screenshots der Vorschau als kostenlosen Behelf (Video 2 [06:01], Video 5 [05:30]).
+4. **Aufdringliche In-App-Werbung:** Upgrade-Popups werden selbst Nutzern mit aktivem Premium-Abo angezeigt (Video 3 [05:03]).
+5. **Technische Mängel & Usability:** Synchronisationsprobleme zwischen Geräten, fehlerhafte Foto-Anhänge und langes Formular-Scrollen auf Smartphones, da Speicher-/Sende-Buttons ganz unten stehen (Video 3 [05:03–05:25], Video 6 [00:14]).
 
 ---
 
 ## Empfehlungen für unsere App
 
-1. **WYSIWYG-Editor beibehalten, Paywall fair gestalten:** Die direkte Eingabe im Papierdokument ist extrem benutzerfreundlich. Um Screenshot-Workarounds wie bei *Invoice Simple* zu vermeiden, sollte ein faires Gratis-Kontingent mit klarem Wasserzeichen statt einer harten Exportsperre geboten werden.
-2. **Volumenbasierte Limits vermeiden oder garantieren:** Vertraglich zugesicherte Rechnungs-Volumina dürfen bei laufenden Abos nicht nachträglich reduziert werden, um massiven Vertrauensverlust zu verhindern.
-3. **Fließende Stammdaten-Speicherung („In-Place“):** Beim Tippen von Kundendaten oder Rechnungspositionen sollte eine direkte Option zum Abspeichern in die Stammdaten vorhanden sein, ohne dass der Editor verlassen werden muss.
-4. **Mehrwerte beim Umwandeln von Angebot in Rechnung bieten:** Da Mitbewerber die Umwandlung im Video nicht demonstrieren, sollte ein transparenter 1-Klick-Workflow (Angebot -> Rechnung) mit Übernahme von Positionen und Restbeträgen als Kern-Feature hervorgehoben werden.
-5. **Kompakte Seitenleiste für Berechnungslogik:** Rabatte, Steuersätze, Währungsauswahl und Anzahlungen gehören in eine übersichtliche Werkzeugleiste direkt neben das Formular, damit Summenänderungen in Echtzeit sichtbar bleiben.
-6. **Integrierte Zahlungsverfolgung (Record Payment):** Teilzahlungen und Zahlungsarten (Bar, Überweisung, Karte) sollten direkt an der Rechnung verbuchbar sein und eine automatisierte Restbetragsanzeige ausweisen.
-7. **Eindeutige Icon- und Menü-Beschriftungen:** Funktions-Icons im Formular-Header (z. B. E-Mail vs. Link-Generierung) müssen eindeutig benannt sein, um Fehlbedienungen zu vermeiden.
-8. **Drei-Reiter-Struktur für die Belegerstellung:** Die Trennung des Bearbeitungsbildschirms in `EDIT` (Bearbeiten), `PREVIEW` (Vorschau) und `HISTORY` (Verlauf) bietet eine ideale Balance aus schneller Eingabe und Kontrolle.
+1. **Hybrides Formular- und Live-Vorschau-Design:** Den Editor als optische Dokumentenansicht auslegen, kombiniert mit einer schnellen Konfigurations-Seitenleiste für Steuern, Rabatte und Währung.
+2. **Nahtlose 1-Klick-Umwandlung:** Angebote über einen prominent platzierten Button („In Rechnung umwandeln“) ohne Datenverlust direkt in Rechnungen überführen.
+3. **In-Line Stammdaten-Übernahme:** Eine Option („Als Artikel/Kunde speichern“) im Erstellungsformular anbieten, damit Nutzer Datensätze ohne Wechsel in Stammdatenlisten anlegen können.
+4. **Fixed-Positioning für Mobil-Aktionen:** Haupt-Aktionen (Speichern, Vorschau, Senden) auf Smartphones in einer feststehenden Fuß- oder Kopfleiste verankern, um langes Scrollen zu vermeiden.
+5. **Transparente Zahlungs- & Anzahlungserfassung:** Eine einfache Dialogmaske („Zahlung erfassen“) mit Teilbetragseingabe, Zahlungsart-Auswahl und automatischer Restbetrag-Aktualisierung integrieren.
+6. **Eindeutige Icon- und Button-Beschriftungen:** Export- und Sende-Aktionen (E-Mail, PDF, Web-Link) im Header klar mit Text-Labels oder eindeutigen Symbolen kennzeichnen.
+7. **Verlässliche Vertragstreue & faire Testmodelle:** Keine nachträglichen Limitierungen in laufenden Abos durchführen und eine faire Gratis-Nutzung ohne versteckte Export-Paywalls anbieten.
+8. **Integrierte Status-Verfolgung:** Lesebestätigungen und Fälligkeits-Updates direkt in einer Dokumenten-Historie („History“) anzeigen.
 
 ---
 
 ## Lücken (was kein Video zeigt)
 
-- **Vollständiger Umwandlungsprozess:** Keines der Videos zeigt den kompletten interaktiven Klick-Ablauf, wie ein Angebot („Estimate“) Schritt für Schritt in eine fertige Rechnung („Invoice“) umgewandelt und verbucht wird.
-- **Detaillierte Mahn- und Erinnerungseinstellungen:** Das konkrete Konfigurationsmenü für automatisierte Zahlungserinnerungen (Intervalle, Texte, Eskalationsstufen) wird in keinem Video bedient.
-- **Live-Zeichnen der Unterschrift:** Das interaktive Aufzeichnen einer Unterschrift im Unterschriften-Pop-up wird nicht live vorgeführt (es werden nur die Schaltflächen gezeigt).
-- **System-Einstellungen im Web-Desktop:** Der Menüpunkt „Settings“ in der Web-Version (Video 1, 00:47; Video 2, 07:01; Video 5, 05:53) wird von keinem Erklärer angeklickt; Einstellungen werden nur in der Mobil-App (Video 4) oder direkt im Formular gezeigt.
-- **Mobil-Berichte:** Eine spezifische Berichts- und Statistikansicht auf dem Smartphone-Bildschirm wird nicht vorgeführt (nur Export-Buttons).
+* **Rechtssichere Korrekturworkflows:** Kein Video demonstriert die GoBD-/DSGVO-konforme Stornierung oder die Erstellung von Korrekturrechnungen / Gutschriften.
+* **E-Rechnungs-Standards:** Der Export strukturierter E-Rechnungsformate (wie ZUGFeRD, XRechnung oder EU-XML-Standards) wird in keinem Video gezeigt.
+* **Mehrbenutzer- & Rechteverwaltung:** Konfigurationen für mehrere Mitarbeiter, Rollenrechte oder unterschiedliche Zugriffsstufen sind nicht zu sehen.
+* **Mahnlauf-Konfiguration:** Die genaue Einrichtung und Terminierung automatisierter Mahnstufen und Zahlungserinnerungsschreiben wird nicht vorgeführt.
+* **Vollständiges Ausgaben-Tracking:** Die detaillierte funktionale Tiefe des Ausgaben-Reiters („Expenses“) über den Beleg-Scan hinaus wird in den Videos nicht behandelt.
