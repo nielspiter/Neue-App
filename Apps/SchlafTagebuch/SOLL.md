@@ -1,0 +1,58 @@
+# Soll-Konzept: Nachtbuch (Schlaf-Tagebuch und sanfter Wecker)
+
+Stand: 14.12.2026 · Leitbild: Sleep Cycle (`LEITBILD.md`) · Code-Stand: noch kein Code · Punktzahl: keine (prüft Zugang 1) ·
+Vermerk: Vorsprung ungeprüft
+
+## 1. Anspruch
+Wer abends kurz einträgt und morgens sanft geweckt werden will, führt mit Nachtbuch in unter 30 Sekunden pro Tag ein
+vollständiges Schlaf-Tagebuch, das beim Arzttermin als Protokoll vorliegt, ohne dass Daten das iPhone verlassen.
+Stärkste Alternativen: Sleep Cycle (misst, aber fast alles Abo), der eingebaute iPhone-Wecker (gratis, kein Tagebuch),
+ein Papier-Schlaftagebuch vom Arzt.
+
+## 2. Bedarfsblatt
+| Wer zahlt | Moment | Wie oft | Heutige Alternative | Modell | Beleg |
+| --- | --- | --- | --- | --- | --- |
+| Erwachsene mit unruhigem Schlaf, Schichtarbeit, „will regelmäßiger schlafen“ | Morgens nach schlechter Nacht; vor dem Arzttermin | täglich | Sleep Cycle 39,99 €/Jahr (vermutet), Papier | Abo Jahr/Monat | mittel (Leitbild verkauft seit Jahren) |
+
+Zurückstellen, wenn nach 4 Wochen Test weniger als 20 % der Testnutzer an 5 von 7 Tagen eintragen.
+
+## 3. Freigabetest (keine Foto-KI)
+- Die App misst nichts; sie zeigt nur, was der Nutzer einträgt, und Zeiten aus Start/Stopp der Nacht.
+- Schluss: Durchschnitte und Vergleiche („Nächte mit Kaffee: Gefühl 2,9 statt 3,8“) mit dem Satz „Zusammenhang, keine Ursache“.
+- Nie: Diagnose, „Schlafstörung“, „Schlafapnoe“, Schlafphasen, Gesundheitswert. Hinweis „bei anhaltenden Beschwerden ärztlich
+  abklären“ im Profil und im PDF.
+- Sperrfehler: Wecker klingelt nicht (siehe Pflicht 2).
+
+## 4. Konkurrenz
+| App oder Weg | Stärke | Schwäche | Beleg |
+| --- | --- | --- | --- |
+| Sleep Cycle | Wecker im Fenster, Verlauf, bekannt | gratis kaum nutzbar, Wecker-Ausfälle, viel Werbung fürs Abo | LEITBILD.md |
+| iPhone-Wecker + Schlafen-Fokus | gratis, zuverlässig | kein Tagebuch, keine Auswertung | – |
+| Papier-Schlaftagebuch | vom Arzt verlangt | lästig, keine Auswertung | – |
+
+## 5. Pflicht
+| Nr. | Punkt | Woran ein Test es erkennt |
+| --- | --- | --- |
+| P1 | Menü wie Leitbild: Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich | Bildschirmfoto Leiste |
+| P2 | Wecker zuverlässig: sanft ansteigend im Fenster bei offener App; Sicherungs-Wecker des Systems zur Weckzeit (iOS 26 AlarmKit, sonst Mitteilung mit Ton) | Test Wecker-Planer; Hinweis „Sicherung aktiv“ auf dem Nachtbildschirm |
+| P3 | „Gute Nacht“ in höchstens 2 Tipps ab Start | Zählung |
+| P4 | Morgen-Eintrag in höchstens 4 Tipps | Zählung |
+| P5 | Tagebuch je Nacht, Verlauf mit Woche/Monat | Bildschirmfotos |
+| P6 | Ehrliche Bezahlseite, Jahr + Monat, kein Wochenabo, 7 Tage Test | Bildschirmfoto |
+
+## 6. Vorsprung
+| Nr. | Punkt | Woran ein Test es erkennt |
+| --- | --- | --- |
+| V1 | Schlafprotokoll als PDF (14 Nächte, Abend- und Morgenfragen) für den Arzttermin | PDF-Test |
+| V2 | Gratis bleibt brauchbar: Wecker, Tagebuch, 7 Tage Verlauf; Abo für ganzen Verlauf, Notizen-Vergleich, PDF | Bezahlseite „was gratis bleibt“ |
+| V3 | Notizen-Vergleich mit ehrlichem Satz | Verlauf-Foto |
+
+## 7. Vermeiden
+Wecker ohne Sicherung; Abo-Werbung bei jedem Öffnen; Gesundheitsversprechen; Meditations-/Geräusch-Inhalte; Daten in der Cloud.
+
+## 8. Datenblatt
+Nichts verlässt das iPhone. Keine KI, kein Proxy-Rezept. Mitteilungen/Wecker nur lokal. PDF nur, wenn der Nutzer teilt.
+
+## 9. Preis (Preis-Regel Teil E)
+Marktführer Sleep Cycle DE: 39,99 € (vermutlich Jahr), Monat vermutlich 9,99 €. Vorschlag: **35,99 €/Jahr, 8,99 €/Monat**,
+7 Tage Test. Am iPhone nachprüfen; der Inhaber kann widersprechen.

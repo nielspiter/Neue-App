@@ -4,21 +4,26 @@ Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-th
 Rahmen: Schlaf-Tagebuch, sanfter Wecker, Verlauf; keine Meditations-Inhalte, keine Diagnose (kein Medizinprodukt),
 Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `claude/project-thread-hebc7k`), Commits nur `[skip ci]`.
 
-## Stand
-- Regeln gelesen (ERSTER_TAG, SOLL-Nachträge 14.12., LEITBILD_VERFAHREN, NEUE_APP_HINZUFUEGEN, BAUHANDBUCH Teil E, PROJEKTSEITEN).
-- Vorbild für Ablauf und Form: Fangbuch (`claude/fangbuch-leitbild`: `LEITBILD.md`, `entwuerfe/` mit Satz A/B,
-  Bilder `platz-1..7.jpg`, `auswahl.html`, Artefakt-Seite).
-- **Ruht seit 14.12.** auf Anweisung der Steuerung Konto 2 (höchstens 6 Bau-Chats, begonnene Apps zuerst). Weiter erst nach „Weiter“.
-- Noch keine App-Dateien angelegt.
+## Stand (14.12.2026)
+- Ruhepause der Steuerung beendet („Weiter“, ca. 00:54 UTC).
+- Schritt 1–2: `LEITBILD.md` fertig (Leitbild **Sleep Cycle**; App Store/Hilfeseiten gesperrt → Teile „vermutet“).
+- Schritt 3: `SOLL.md` (Arbeitsname **Nachtbuch**; Menü Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich; keine Messung,
+  keine Diagnose, nichts verlässt das iPhone; Vorsprung: Schlafprotokoll als PDF für den Arzttermin; Preis 35,99 €/Jahr, 8,99 €/Monat).
+- Schritt 4: Entwurfsseite **https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ** (Quelle `entwuerfe/auswahl.html`, Text `entwuerfe/README.md`;
+  Satz A dieser Chat in `quellen/a/` (Generator lag im Scratchpad, Ergebnis-HTML im Repo), Satz B zweites Modell in `quellen/b/`).
+  Platz 1: Start-B1, Ablauf-B1, Leiste-A1 (in den Farben von B1), Tagebuch-B1, Verlauf-B1, Profil-B1, Gesamtbild-B1
+  (Creme #FBF3E8, Terrakotta #C4552B, Salbei #4F7F68, Nachtkarte #3A2630, Serifen-Überschriften). Wahl des Inhabers steht aus.
+- FRAGE Mikrofon-Messung gemeldet (Empfehlung: nein, nur Tagebuch + Wecker) → so wird gebaut.
+- Aufbau-Variante (Vorschlag, mind. 8 von 15 anders als jede vergebene Zeile): dock · segments · tiles · mittig · planThenMain ·
+  calm · rings · none · stepper · outlined · rounded, solid · grouped · default/serif, heavy. Eintrag in VARIANTEN.md macht Zugang 1.
 
-## Nächster Schritt (nach „Weiter“)
-1. Branchenführer: Vorschlag **Sleep Cycle** (sanfter Wecker mit Weckfenster, Schlaf-Notizen, Verlauf; Kernleistung deckt sich).
-   Calm/Headspace sind Meditation (ausgeschlossen), Napper ist Baby-Schlaf. Abgleich: Pillow, ShutEye, SleepScore, AutoSleep.
-   Quelle Rangliste: `koordination/projektordner/branchenreport/rangliste-ohne-kapital.json` Schlüssel `schlaf`.
-2. `Apps/SchlafTagebuch/LEITBILD.md` (Menüleiste, Start, Wecker stellen, Morgen-Eintrag, Verlauf, Bezahlseite, Preise DE mit Datum).
-3. `SOLL.md`, dann Entwurfsseite (Satz A eigener Chat, Satz B zweites Modell, Platz 1–4 je Bildschirm), Link hier und in der Meldungsdatei.
-4. Bauen mit Platz 1 als vorläufiger Wahl (Vorlage Restlos → `.premium` + `textRole`), Jahr- und Monatsabo, kein Wochenabo.
+## Nächster Schritt
+1. Bauen mit Platz 1 (Ordner `Apps/SchlafTagebuch`, Anzeigename Nachtbuch, Bundle `com.nielspiter.nachtbuch`): Recipe, Modelle,
+   Wecker (Ton sanft ansteigend bei offener App + Mitteilung als Sicherung; AlarmKit ab iOS 26 später), Morgen-Eintrag, Tagebuch,
+   Verlauf, Ich mit PDF-Protokoll, Tests, Texte DE/EN, screenshots.txt, Symbol, Datenschutzseiten.
+2. Offline prüfen (check_strings), Push mit [skip ci]. Ein Prüflauf erst für die fertige Testversion (Ja der Steuerung).
 
 ## Offene Fragen / Gedanken
-- Messung des Schlafs per Mikrofon wie beim Leitbild wäre groß und nahe an Gesundheitsaussagen → Vorschlag: erste Fassung
-  nur Tagebuch + Wecker + Verlauf, optional Schlafzeiten aus Apple Health lesen (bleibt auf dem Gerät). Noch nicht entschieden.
+- Mikrofon-Messung (FRAGE 14.12., Empfehlung nein).
+- Menünamen und deutsche Preise von Sleep Cycle am echten iPhone prüfen.
+- Sicherungs-Wecker: AlarmKit (iOS 26) wäre zuverlässiger als eine Mitteilung; API-Stand in der CI-Xcode-Fassung erst prüfen.
