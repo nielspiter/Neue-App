@@ -48,6 +48,18 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, XRechnung mit KoSIT-Prüfer (Erinnerung erledigt: SendView-Abschnitt „Zahlungserinnerung“ bei Überfälligkeit, Text in 8 Sprachen, PDF hängt an; noch nicht kompiliert); Rückmeldung des Inhabers einarbeiten.
 - Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
 
+## Stand (14.12.2026, Teil 4, Konto 1)
+- **Entwurfsseite neu** (SOLL.md 14:40/14:50/15:00): `entwuerfe/auswahl.html` – oben 5 Grunddesigns (Empfehlung „Kobalt & Signalgelb“
+  #1D3FCF/#FFD21F, eckig), darunter 7 Bildschirme × 5 Varianten (Variante 1 = Nachzeichnung Invoice Simple zum Vergleich, Empfehlung
+  jeweils Variante 2 = heutiger Bau). Klick auf ein Grunddesign färbt alle Bildschirme um. Alte Bilder in `bilder/`, `quellen/` = Vorrunde.
+- **App auf Empfehlung umgestellt:** `Recipe.swift` Kobalt/Signalgelb, Ecken 6, Knöpfe einfarbig; AccentColor; neues Symbol
+  (`icon_motif.py`: Rechnungsblatt + gelber Haken).
+- **Logo im PDF** (Firma → Logo), **Fotos (bis 6) und Unterschrift** im Formular (`AttachmentsSection.swift`, PencilKit), im PDF als
+  Anhang-Seiten (`DocumentPDF.decorate`, Kern unverändert). Bilder in `ImageStore` (Application Support, nur Gerät), werden beim
+  Löschen mitgelöscht. `Company` lädt ältere Daten ohne Logo (eigener Decoder). Tests ergänzt. Build 2.
+- **Zahlungserinnerung** bei überfälligen Rechnungen (Senden-Bildschirm, 8 Sprachen).
+- Annahmen statt offener Fragen (Grundregel 14:00): E-Rechnung-Werbung (a), Preis-Vorschlag, Bau mit den Empfehlungen.
+
 ## Nächste Schritte (für den Nachfolger)
 1. Gegenlese erledigt: Namensgleichheit `Money` (App) mit `PhotoCore.Money` behoben (Planner, Test qualifiziert), lange Textkette entschärft, „Aus Foto“ öffnet erst nach dem Blatt, leerer Entwurf wird beim Kamera-Öffnen nicht gelöscht.
 2. Meldung „bereit für Prüflauf“ an die Steuerung ist geschickt; **Mac-/CI-Lauf nur mit deren Ja**. Danach rote Stellen beheben

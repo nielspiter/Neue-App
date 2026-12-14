@@ -8,15 +8,15 @@ enum AppRecipe {
     static let appID = "repair"
 
     static let theme = Theme(
-        accent: Color(hex: 0xE2570F),
-        accentSecondary: Color(hex: 0xF2A516),
+        accent: Color(hex: 0x1D3FCF),  // Grunddesign „Kobalt & Signalgelb“ (Empfehlung, entwuerfe/auswahl.html)
+        accentSecondary: Color(hex: 0xFFD21F),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 12,
+        cornerRadius: 6,
         scanSymbol: "plus",
         surface: .elevated,
         buttonShape: .block,
-        buttonFill: .gradient,
+        buttonFill: .solid,
         backdrop: .grouped,
         headingWeight: .bold,
         layout: LayoutVariants(
