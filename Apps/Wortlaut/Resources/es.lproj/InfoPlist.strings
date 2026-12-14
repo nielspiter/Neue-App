@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Wortlaut graba conversaciones para que pueda leerlas más tarde. El audio permanece en este iPhone.";
+"NSSpeechRecognitionUsageDescription" = "Wortlaut transcribe sus grabaciones con el reconocimiento de voz de este iPhone. No se envía nada.";
