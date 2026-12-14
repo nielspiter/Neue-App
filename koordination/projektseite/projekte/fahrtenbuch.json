@@ -675,8 +675,19 @@
       "nr": "M4",
       "phase": "Marke",
       "titel": "App-Symbol „Straßenbuch“ einsetzen (hell, dunkel, getönt)",
-      "status": "offen",
-      "stunden": 1
+      "status": "erledigt",
+      "stunden": 1,
+      "datum": "2026-12-15",
+      "stunden_ist": 0.3,
+      "ergebnis": "Symbol „Straßenbuch“ als App-Symbol (hell, dunkel, getönt); Reiter Eingang als offenes Buch mit Mittelstreifen.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/marke"
+    },
+    {
+      "nr": "13.6",
+      "phase": "Bau",
+      "titel": "Abstimmung Runde 1b einbauen: Einordnen C5 „Vorschlag mit Begründung“, Mehr als Betriebsblatt mit Fahrzeugtafel",
+      "status": "laeuft",
+      "stunden": 3
     }
   ],
   "meilensteine": [
@@ -768,10 +779,10 @@
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut: Platz-1-Design, Fahrterkennung, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung (nicht kompiliert). Name Kilovia bestätigt, Symbol Straßenbuch. Astra Runde 2 (Design, Name) läuft.",
-  "stand_datum": "2026-12-14",
+  "stand": "Gebaut: Platz-1-Design, Fahrterkennung, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung, neues App-Symbol (nicht kompiliert). Umbau Einordnen und Mehr läuft. Astra Runde 2 (Design, Name) läuft.",
+  "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "App-Symbol tauschen, Video-Lücken bauen, Stil Straßenatlas nach Astra Runde 2; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
+  "naechstes": "Einordnen und Mehr nach Abstimmung fertig, dann Video-Lücken (Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl); Stil Straßenatlas nach Astra Runde 2.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -791,6 +802,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Neues App-Symbol „Straßenbuch“ eingesetzt (Straße im aufgeschlagenen Buch)."
+    },
     {
       "datum": "2026-12-14",
       "text": "Fahrzeug einer Fahrt lässt sich nachträglich wechseln (protokolliert)."
@@ -840,8 +855,8 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-14T21:36:29Z",
-  "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
+  "aktualisiert": "2026-12-14T23:10:00Z",
+  "von": "1 App-Programmierung › Fahrtenbuch (Teil 3, Konto 2)",
   "ergebnisse": [
     {
       "titel": "Entwürfe neu (5 Grundstile, 7×5 Varianten, Bewertung)",
