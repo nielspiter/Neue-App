@@ -149,7 +149,7 @@ struct Labor {
     func anwenden(_ k: Korrektur, auf bild: CIImage) -> CIImage {
         var out = bild
         if k.drehungGrad != 0 {
-            let f = CIFilter.straightenFilter()
+            let f = CIFilter.straighten()
             f.inputImage = out
             f.angle = Float(k.drehungGrad * .pi / 180)
             out = f.outputImage?.cropped(to: bild.extent) ?? out
