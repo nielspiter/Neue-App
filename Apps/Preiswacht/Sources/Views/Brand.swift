@@ -33,19 +33,19 @@ enum Palette {
     }
 }
 
-/// Schrift-Rangordnung: Funnel Display für Titel, Funnel Sans für Text, Sometype Mono für Preise und Messwerte.
+/// Schrift-Rangordnung: Hubot Sans (schmal) für Titel, Pathway Extreme für Text, Victor Mono für Preise und Messwerte.
 enum Typo {
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("Funnel Display", size: size, relativeTo: style).weight(.heavy)
+        .custom("Hubot Sans", size: size, relativeTo: style).weight(.heavy)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .custom("Funnel Sans", size: size, relativeTo: style).weight(weight)
+        .custom("Pathway Extreme", size: size, relativeTo: style).weight(weight)
     }
 
     /// Preise und Zahlen, gleich breite Ziffern.
     static func price(_ size: CGFloat, _ weight: Font.Weight = .bold, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Sometype Mono", size: size, relativeTo: style).weight(weight)
+        .custom("Victor Mono", size: size, relativeTo: style).weight(weight)
     }
 
     /// Kleine Bezeichnung in Großbuchstaben (wie die Beschriftung einer Messlatte).

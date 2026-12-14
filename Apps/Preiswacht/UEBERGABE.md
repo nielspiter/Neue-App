@@ -8,7 +8,7 @@ Stand 14.12.2026 ca. 21:00 Wien · Zweig `claude/preisalarme-leitbild` (von hebc
 - Erste Fassung gebaut (noch nicht kompiliert gesehen – Prüflauf gestartet): Wache-Liste, Hinzufügen (Foto per KI / Link / Hand),
   Detail mit Preistreppe (Stufen-Diagramm), Wunschpreis, Messpunkte löschen, Nachkauf-Wache „Gekauft“ (Kassenbon), Profil mit
   Sprache (8), Alarme, Aussehen, Datenblatt. Hintergrundprüfung (BGAppRefresh, nur Plus). Proxy-Rezept `proxy/src/recipes/preiswacht.ts` + Test.
-- Grundstil vorläufig „Pegellatte“ (Petrol #007C89, Tusche, Signalgelb nur Wunschpreis; Funnel Display/Sans + Sometype Mono), alle Werte in
+- Grundstil vorläufig „Pegellatte“ (Petrol #007C89, Tusche, Signalgelb nur Wunschpreis; Hubot Sans + Pathway Extreme + Victor Mono), alle Werte in
   `Sources/Views/Brand.swift`. Noch NICHT durch Entwürfe/Astra gewählt.
 
 ## Nächste Schritte (in dieser Reihenfolge)
