@@ -29,3 +29,30 @@ Blindurteil Astra: „bewusst gestaltetes Marken- und Produktkonzept, kein typis
 ## Weitere Runden
 Keine Runde 2 für die eigenen Entwürfe nötig (Einigung). Offen: Astras eigene Entwürfe (`frage-design-wiederwert-entwurf-1`, SOLL 18:35) –
 nach Eingang rendern (`entwuerfe/astra/`), alle Entwürfe gemeinsam bewerten; nur bei neuem Platz 1 umbauen.
+
+## Runde 2 (blind, je Bildschirm 3 Kandidaten: unser Platz 1 + Astras eigene a/b; Zuordnung `astra-zuordnung-2.json`)
+
+Astras eigene Empfehlung (Entwurfsauftrag, ohne unsere zu kennen): 1-a, 2-a, 3-a, 4-a, 5-b, 6-a; Grundstil „Doppelfalz“ (Literata + Source Sans 3, Violett/Gelb).
+
+Claude-Unter-Agent (ohne Vorwissen, 14.12. 21:30 UTC):
+
+| Bildschirm | Platz 1 (Datei → Entwurf) | Summe | 2. | Unser Platz 1 aus Runde 1 |
+|---|---|---:|---|---:|
+| Start | start-r2-2 → Astra 1-a „Arbeitsbuch“ | 4,25 | r2-3 (unser E) 3,75 | 3,75 |
+| Fotos | fotos-r2-2 → **unser E** Fotokiste | 4,35 | Astra 2-a 4,00 | 4,35 |
+| Inserate | inserate-r2-2 → Astra 3-b „Aufgabenliste“ | 4,15 | Astra 3-a 4,00 | 3,75 |
+| Inserat | inserat-r2-1 → Astra 4-a „Prüfblatt“ | 4,40 | unser E 3,90 | 3,90 |
+| Veröffentlichen | veroeffentlichen-r2-1 → Astra 5-b „Übergabezettel“ | 4,15 | unser E 4,10 | 4,10 |
+| Profil | profil-r2-3 → Astra 6-b „Verkaufsregeln“ | 4,15 | Astra 6-a 3,95 | 3,55 |
+
+Stil-Urteil Unter-Agent: Astras violetter Serifen-Stil passt für die Zielgruppe bis 60+ am besten (ruhig, lesbar, vertrauenswürdig); übernehmen sollte er vom
+Preisauszeichner: feste breite Hauptknöpfe unten, Menüleiste unten, das Preisschild. DM Mono (durchgestrichene Null) und kleine graue Versal-Etiketten sind für Ältere zu schwer lesbar
+(deckt sich mit Astras Kritik in Runde 1).
+
+Stimme App-Chat (Claude): schließt sich dem Unter-Agenten an, mit Zusammenführung: Fotos bleibt unser E; Inserat = Astra 4-a + Börsen-Reiter aus unserem E;
+Veröffentlichen = Astra 5-b + Bündeln je Börse aus unserem E, ohne Vorausfüll-Zusage. Grundstil: Tendenz „Doppelfalz“ mit Preisschild-Motiv und festen Knöpfen unten.
+Einigung zwischen Claude-Stimmen und Astras Entwurfsempfehlung schon jetzt bei Start (1-a), Inserat (4-a), Veröffentlichen (5-b).
+
+Entscheidung: erst nach Astras Runde-2-Stimme (`frage-design-wiederwert-2`). Weicht sie ab → Runde 3 mit Stellungnahme. Bis dahin bleibt der gebaute Stand (Testversion 157).
+Umbau-Folge, falls Astras Stil gewinnt: Stil-Werte zentral (`SurfaceStyle`, `WWFont`) auf Literata/Source Sans 3 + Violett/Gelb, dann die Bildschirme in der Reihenfolge
+Inserat → Veröffentlichen → Start → Inserate → Profil.

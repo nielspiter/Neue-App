@@ -68,7 +68,8 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Astra Runde 1 ERLEDIGT: Einigung auf allen 6 Bildschirmen + Grundstil (`entwuerfe/abstimmung.md`, dort auch die späteren Verbesserungen). Lauf-Zweig jetzt eef426c4.
 - Astras eigene Entwürfe sind da und gerendert (`entwuerfe/astra/`, Grundstil „Doppelfalz“). Runde 2 blind über je 3 Kandidaten (unser Platz 1 + Astra a/b,
   Zuordnung `entwuerfe/astra-zuordnung-2.json`): Astra-Zeile `frage-design-wiederwert-2` (cznay1), Claude-Unter-Agent bewertet dieselben 18 Bilder blind.
-  Ergebnis in `entwuerfe/abstimmung.md` (Runde 2); nur bei neuem gemeinsamen Platz 1 umbauen; Bildschirmfotos der gebauten App mit Entwürfen vergleichen.
+  Claude-Unter-Agent ist fertig: 5/6 für Astras Entwürfe + Astras Stil (Details `entwuerfe/abstimmung.md` Runde 2). Astras Runde-2-Stimme fehlt noch;
+  danach entscheiden (Umbau-Folge steht in abstimmung.md); Bildschirmfotos der gebauten App mit Entwürfen vergleichen.
 - Prüflauf: Konto 1 hat einen fehlenden `import PhotoCore` in MarketWindow.swift behoben und `claude/wiederwert-lauf` = 46e8de93 neu gestartet (Lauf 49332544916,
   App-Bau wartet auf Mac). KEINEN zweiten Lauf parallel starten. Grün → TestFlight (enthält Design Platz 1 + WW-0083).
 - Marke (SOLL 19:40/19:50, `SOLL.md` Abschnitt 19): „Wiederwert“ fällt als deutscher Name durch. Claude-Vorschläge `marke/namen-claude.md` (Etiqo, Tagora, Relisto),
