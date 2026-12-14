@@ -354,6 +354,14 @@
    "stunden": 2
   },
   {
+   "nr": "13.35",
+   "phase": "Entwurf",
+   "titel": "Astra entwirft selbst: 1 Grundstil + 2 Varianten je Bildschirm (SOLL 18:35)",
+   "status": "laeuft",
+   "stunden": 1,
+   "ergebnis": "Auftrag docs/qualitaet/gegenlesen/eingabe/design-wegbuch-entwurf-auftrag.md gestellt"
+  },
+  {
    "nr": "13.4",
    "phase": "Entwurf",
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben (SOLL 17:45/18:15)",
@@ -702,6 +710,6 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T15:14:50Z",
+ "aktualisiert": "2026-12-14T15:28:22Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)"
 }
