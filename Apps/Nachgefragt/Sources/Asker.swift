@@ -36,6 +36,8 @@ final class Asker {
     var errorMessage: String? = nil
     /// Zustimmungs-Seite zeigen (vor der ersten Frage).
     var showsConsent = false
+    /// Wunsch, im Menü unten einen Bereich zu öffnen (z. B. „Neue Nachricht“ auf dem Betrugs-Ergebnis). RootView setzt ihn zurück.
+    var openTab: MainTab? = nil
 
     @ObservationIgnored private var pending: (request: AskRequest, style: AnswerStyle, replacing: UUID?)? = nil
     /// Fotos und Text der Fragen dieser Sitzung, damit „Nochmal einfacher“ dasselbe noch einmal fragen kann.

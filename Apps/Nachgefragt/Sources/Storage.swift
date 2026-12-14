@@ -152,6 +152,20 @@ enum ReadingRate: String, CaseIterable, Identifiable {
         case .fast: return 1.15
         }
     }
+
+    /// Nächstlangsameres Tempo (`nil` = schon am langsamsten). Für „Langsamer“ im Profil.
+    var slower: ReadingRate? {
+        let all = Self.allCases
+        guard let index = all.firstIndex(of: self), index > all.startIndex else { return nil }
+        return all[all.index(before: index)]
+    }
+
+    /// Nächstschnelleres Tempo (`nil` = schon am schnellsten). Für „Schneller“ im Profil.
+    var faster: ReadingRate? {
+        let all = Self.allCases
+        guard let index = all.firstIndex(of: self), all.index(after: index) < all.endIndex else { return nil }
+        return all[all.index(after: index)]
+    }
 }
 
 /// Grundgröße der Schrift. Ab Werk groß (SOLL.md: größte Schrift ab Werk).
@@ -167,6 +181,19 @@ enum TextSize: String, CaseIterable, Identifiable {
         case .larger: return .accessibility1
         case .largest: return .accessibility3
         }
+    }
+
+    /// Reihenfolge für „Kleiner“ / „Größer“ im Profil: wie das iPhone, groß, sehr groß, am größten.
+    static let ladder: [TextSize] = [.system, .large, .larger, .largest]
+
+    var smaller: TextSize? {
+        guard let index = Self.ladder.firstIndex(of: self), index > 0 else { return nil }
+        return Self.ladder[index - 1]
+    }
+
+    var larger: TextSize? {
+        guard let index = Self.ladder.firstIndex(of: self), index + 1 < Self.ladder.count else { return nil }
+        return Self.ladder[index + 1]
     }
 }
 

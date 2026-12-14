@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 import PhotoCore
 @testable import Nachgefragt
 
@@ -243,5 +244,72 @@ final class NachgefragtTests: XCTestCase {
         AppRecipe.apply(OnboardingAnswers(values: ["textSize": "largest", "readAloud": "no"]), defaults: defaults)
         XCTAssertEqual(defaults.string(forKey: Prefs.textSize), "largest")
         XCTAssertEqual(defaults.object(forKey: Prefs.readAloud) as? Bool, false)
+    }
+
+    // MARK: Meine Zettel: nach Tagen, Suche, Filter
+
+    func testNotesGroupedByDayNewestFirst() {
+        let note = HelperNote(title: "t", shortAnswer: "a")
+        let a = Zettel(date: date(2026, 12, 14, 10, 12), mode: .question, question: "a", photoCount: 0, note: note)
+        let b = Zettel(date: date(2026, 12, 14, 9, 30), mode: .question, question: "b", photoCount: 0, note: note)
+        let c = Zettel(date: date(2026, 12, 13, 18, 4), mode: .scam, question: "c", photoCount: 1, note: note)
+        let d = Zettel(date: date(2026, 12, 8, 11), mode: .question, question: "d", photoCount: 0, note: note)
+        let groups = [d, b, c, a].groupedByDay(calendar: calendar)
+        XCTAssertEqual(groups.count, 3)
+        XCTAssertEqual(groups.map { $0.notes.map(\.question) }, [["a", "b"], ["c"], ["d"]])
+        XCTAssertEqual(groups[0].day, calendar.startOfDay(for: a.date))
+        XCTAssertTrue([Zettel]().groupedByDay(calendar: calendar).isEmpty)
+    }
+
+    func testNotesSearchAndCheckFilter() {
+        let paket = Zettel(date: date(2026, 12, 13, 18), mode: .scam, question: "SMS Paket wartet", photoCount: 1,
+                           note: HelperNote(mode: "scam", title: "SMS „Paket wartet“", shortAnswer: "Vorsicht."))
+        let handy = Zettel(date: date(2026, 12, 14, 10), mode: .question, question: "Wie stelle ich mein Handy lauter?", photoCount: 0,
+                           note: HelperNote(title: "Handy lauter stellen", shortAnswer: "Obere Taste drücken."))
+        let all = [handy, paket]
+        XCTAssertEqual(all.matching("", onlyChecks: false).count, 2)
+        XCTAssertEqual(all.matching("  ", onlyChecks: true).map(\.id), [paket.id])
+        // Groß-/Kleinschreibung und Umlaute egal, alle Wörter müssen vorkommen.
+        XCTAssertEqual(all.matching("HANDY taste", onlyChecks: false).map(\.id), [handy.id])
+        XCTAssertEqual(all.matching("drucken", onlyChecks: false).map(\.id), [handy.id])
+        XCTAssertTrue(all.matching("handy", onlyChecks: true).isEmpty)
+        XCTAssertTrue(all.matching("Wecker", onlyChecks: false).isEmpty)
+    }
+
+    // MARK: Profil: je zwei Knöpfe (Kleiner/Größer, Langsamer/Schneller)
+
+    func testTextSizeSteps() {
+        XCTAssertNil(TextSize.system.smaller)
+        XCTAssertEqual(TextSize.system.larger, .large)
+        XCTAssertEqual(TextSize.large.smaller, .system)
+        XCTAssertEqual(TextSize.large.larger, .larger)
+        XCTAssertEqual(TextSize.largest.smaller, .larger)
+        XCTAssertNil(TextSize.largest.larger)
+        XCTAssertEqual(Set(TextSize.ladder), Set(TextSize.allCases))
+    }
+
+    func testReadingRateSteps() {
+        XCTAssertNil(ReadingRate.slow.slower)
+        XCTAssertEqual(ReadingRate.slow.faster, .normal)
+        XCTAssertEqual(ReadingRate.normal.slower, .slow)
+        XCTAssertEqual(ReadingRate.normal.faster, .fast)
+        XCTAssertNil(ReadingRate.fast.faster)
+    }
+
+    func testVerdictScaleShowsAllThreeLevels() {
+        XCTAssertEqual(ScamVerdict.scale, [.caution, .unclear, .likelyHarmless])
+        XCTAssertEqual(ScamVerdict.none.scaleLevel, .unclear)
+        XCTAssertEqual(ScamVerdict.caution.scaleLevel, .caution)
+    }
+
+    // MARK: Schriften des Grundstils (Resources/Fonts, project.yml → UIAppFonts)
+
+    func testBundledFontsAreRegistered() {
+        for name in ["InclusiveSans-Regular", "InclusiveSans-Bold", "Arvo-Bold"] {
+            XCTAssertNotNil(Bundle.main.url(forResource: name, withExtension: "ttf"), name)
+            XCTAssertNotNil(UIFont(name: name, size: 17), "Schrift nicht geladen: \(name)")
+        }
+        XCTAssertTrue(Look.hasTextFont)
+        XCTAssertTrue(Look.hasHeadFont)
     }
 }

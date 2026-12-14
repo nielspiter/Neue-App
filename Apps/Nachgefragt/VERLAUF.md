@@ -5,3 +5,4 @@
 | 14.12.2026 ~19:00 | Konto 2 | „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch.“ | Startauftrag koordination/start/kichat.md |
 | 14.12.2026 ~20:00 | Konto 2 | (Startauftrag befolgt) | Zweig claude/kichat-leitbild; LEITBILD.md (ChatGPT), SOLL.md (Nische Ältere + Betrugs-Check), APP.md |
 | 14.12.2026 abends | Konto 2 | App-Gerüst nach SOLL.md | Apps/Nachgefragt: XcodeGen, Rezept, 3 Bereiche, Zettel, Betrugs-Check, Sprechen/Vorlesen, 8 Sprachen, Tests |
+| 14.12.2026 abends | Konto 2 | Platz-1-Aussehen „Rätselheft“ in die App übertragen (vorab freigegeben) | Style.swift (Farben, 3-pt-Linien, 0-pt-Ecken, Arvo + Inclusive Sans mit Rückfall auf Systemschrift, Dynamic Type), Parts.swift (Lochrand-Zettel, Stempel, Stufenleiste), Bildschirme F2/A2/B5+B2/M2/P2, Menü „Fragen · Prüfen · Meine Zettel“ in 8 Sprachen, Schriften unter Resources/Fonts (OFL) |

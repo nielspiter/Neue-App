@@ -151,3 +151,39 @@ struct Zettel: Codable, Identifiable, Equatable, Sendable {
         self.note = note
     }
 }
+
+/// Zettel eines Tages (für „Meine Zettel“, nach Tagen gruppiert).
+struct ZettelDay: Identifiable, Equatable {
+    /// Beginn des Tages (Mitternacht im Kalender des iPhones).
+    let day: Date
+    var notes: [Zettel]
+    var id: Date { day }
+}
+
+extension Array where Element == Zettel {
+    /// Nach Tagen gruppiert, neuester Tag zuerst; innerhalb eines Tages neueste zuerst.
+    func groupedByDay(calendar: Calendar = .current) -> [ZettelDay] {
+        var days: [ZettelDay] = []
+        for zettel in sorted(by: { $0.date > $1.date }) {
+            let day = calendar.startOfDay(for: zettel.date)
+            if let last = days.indices.last, days[last].day == day {
+                days[last].notes.append(zettel)
+            } else {
+                days.append(ZettelDay(day: day, notes: [zettel]))
+            }
+        }
+        return days
+    }
+
+    /// Suche in Überschrift, Frage und Kurzantwort (ohne Groß-/Kleinschreibung und Akzente);
+    /// `onlyChecks` zeigt nur Betrugs-Checks.
+    func matching(_ search: String, onlyChecks: Bool) -> [Zettel] {
+        let words = search.split(whereSeparator: \.isWhitespace).map(String.init)
+        return filter { zettel in
+            if onlyChecks && zettel.mode != .scam { return false }
+            guard !words.isEmpty else { return true }
+            let haystack = [zettel.note.title, zettel.question, zettel.note.shortAnswer].joined(separator: " ")
+            return words.allSatisfy { haystack.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        }
+    }
+}

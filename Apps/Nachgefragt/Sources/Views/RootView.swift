@@ -6,11 +6,21 @@ enum MainTab: String, CaseIterable, Identifiable {
     case ask, scam, notes
     var id: String { rawValue }
 
+    /// Wort im Menü unten (kurz, eine Zeile).
     var title: String {
         switch self {
         case .ask: return T("tab.ask")
         case .scam: return T("tab.scam")
         case .notes: return T("tab.notes")
+        }
+    }
+
+    /// Überschrift in der Kopfzeile (darf länger sein als das Menüwort).
+    var headerTitle: String {
+        switch self {
+        case .ask: return T("app.name")
+        case .scam: return T("scam.title")
+        case .notes: return T("notes.title")
         }
     }
 }
@@ -33,7 +43,7 @@ struct RootView: View {
                 header
                 Group {
                     switch tab {
-                    case .ask: AskView(onShowNotes: { tab = .notes })
+                    case .ask: AskView(onShowScam: { tab = .scam })
                     case .scam: ScamView()
                     case .notes: NotesView()
                     }
@@ -66,6 +76,11 @@ struct RootView: View {
         .onChange(of: asker.path) { _, path in
             if path.isEmpty { reader.stop() }
         }
+        .onChange(of: asker.openTab) { _, wanted in
+            guard let wanted else { return }
+            tab = wanted
+            asker.openTab = nil
+        }
         .onAppear {
             ScreenshotSupport.seedIfRequested(store: store)
             if let start = ScreenshotSupport.startTab { tab = start }
@@ -79,25 +94,15 @@ struct RootView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Look.tight) {
-            Text(tab == .ask ? T("app.name") : tab.title)
-                .font(Look.screenTitle)
+        HStack(alignment: .center, spacing: Look.tight) {
+            Text(tab.headerTitle)
+                .font(Look.headerTitle)
                 .foregroundStyle(Look.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Look.tight)
-            Button {
-                asker.path = [.profile]
-            } label: {
-                Text(T("profile.button"))
-                    .font(Look.bodyStrong)
-                    .foregroundStyle(Look.ink)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 48)
-                    .overlay(RoundedRectangle(cornerRadius: Look.radius).stroke(Look.rule, lineWidth: Look.border))
-            }
-            .buttonStyle(.plain)
+            ProfileButton { asker.path = [.profile] }
         }
         .padding(.horizontal, Look.gutter)
         .padding(.top, Look.tight)
@@ -105,7 +110,32 @@ struct RootView: View {
     }
 }
 
-/// Menü unten: drei gleich breite Felder mit Wort, das aktive Feld gefüllt. Keine Symbole ohne Wort.
+/// Knopf „Profil“ oben rechts: Wort im 3-pt-Rahmen.
+struct ProfileButton: View {
+    let action: () -> Void
+
+    init(action: @escaping () -> Void) {
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Text(T("profile.button"))
+                .font(Look.bodyStrong)
+                .foregroundStyle(Look.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 48)
+                .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Menü unten: drei Wörter in einer Zeile, der gewählte Punkt schwarz mit blauem Balken darüber.
+/// Keine Symbole ohne Wort. Die Wörter wachsen nur bis „xxLarge“ mit, damit sie in einer Zeile bleiben;
+/// bei größerer Schrift zeigt langes Drücken das Wort groß (Large Content Viewer).
 struct BottomMenu: View {
     @Binding var selection: MainTab
 
@@ -118,54 +148,65 @@ struct BottomMenu: View {
                 } label: {
                     Text(tab.title)
                         .font(Look.tab)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(isSelected ? Look.onAccent : Look.ink)
-                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .foregroundStyle(isSelected ? Look.ink : Look.mute)
                         .padding(.horizontal, 4)
-                        .background(isSelected ? Look.accent : Look.paper)
+                        .frame(maxWidth: .infinity, minHeight: 60)
+                        .overlay(alignment: .top) {
+                            if isSelected {
+                                Rectangle().fill(Look.accent).frame(height: Look.menuMarker)
+                            }
+                        }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityShowsLargeContentViewer()
                 .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
-                if tab != MainTab.allCases.last {
-                    Rectangle().fill(Look.rule).frame(width: Look.border)
-                }
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, 6)
         .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.border) }
         .background(Look.paper.ignoresSafeArea(edges: .bottom))
     }
 }
 
-/// Kopfzeile von Unterseiten: „Zurück“ als Wort.
+/// Kopfzeile von Unterseiten: „‹ Zurück“ als Wort, rechts wahlweise eine Überschrift in der Titelschrift.
 struct BackBar: View {
     @Environment(\.dismiss) private var dismiss
-    var title: String?
+    let title: String?
+
+    init(title: String? = nil) {
+        self.title = title
+    }
 
     var body: some View {
         HStack(spacing: Look.tight) {
             Button {
                 dismiss()
             } label: {
-                Text(T("common.back"))
-                    .font(Look.bodyStrong)
-                    .foregroundStyle(Look.ink)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 48)
-                    .overlay(RoundedRectangle(cornerRadius: Look.radius).stroke(Look.rule, lineWidth: Look.border))
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left")
+                        .font(Look.bodyStrong)
+                        .accessibilityHidden(true)
+                    Text(T("common.back"))
+                        .font(Look.bodyStrong)
+                }
+                .foregroundStyle(Look.ink)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            Spacer(minLength: Look.tight)
             if let title {
                 Text(title)
-                    .font(Look.sectionTitle)
+                    .font(Look.headerTitle)
                     .foregroundStyle(Look.ink)
                     .lineLimit(2)
+                    .multilineTextAlignment(.trailing)
                     .accessibilityAddTraits(.isHeader)
             }
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, Look.gutter)
         .padding(.vertical, Look.tight)

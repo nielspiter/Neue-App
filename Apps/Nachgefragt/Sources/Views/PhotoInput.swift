@@ -9,6 +9,8 @@ struct PhotoInput: View {
     @Binding var images: [UIImage]
     let cameraTitle: String
     let libraryTitle: String
+    /// `true`: zwei große Knöpfe untereinander, eigene Bilder zuerst und blau (Betrugs-Check: „Bildschirmfoto zeigen“).
+    let stacked: Bool
 
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showsCamera = false
@@ -16,28 +18,26 @@ struct PhotoInput: View {
 
     static let maxPhotos = 4
 
+    init(images: Binding<[UIImage]>, cameraTitle: String, libraryTitle: String, stacked: Bool = false) {
+        _images = images
+        self.cameraTitle = cameraTitle
+        self.libraryTitle = libraryTitle
+        self.stacked = stacked
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Look.tight) {
-            HStack(spacing: Look.tight) {
-                Button(cameraTitle) {
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        showsCamera = true
-                    } else {
-                        cameraMissing = true
-                    }
+            if stacked {
+                VStack(spacing: Look.tight) {
+                    libraryButton.buttonStyle(.word)
+                    cameraButton
                 }
-                .buttonStyle(.wordOutlined)
-                .disabled(images.count >= Self.maxPhotos)
-
-                PhotosPicker(
-                    selection: $pickerItems,
-                    maxSelectionCount: max(1, Self.maxPhotos - images.count),
-                    matching: .images
-                ) {
-                    Text(libraryTitle)
+            } else {
+                ButtonPair {
+                    cameraButton
+                } second: {
+                    libraryButton.buttonStyle(.wordOutlined)
                 }
-                .buttonStyle(.wordOutlined)
-                .disabled(images.count >= Self.maxPhotos)
             }
             if cameraMissing {
                 NoticeLine(text: T("photo.noCamera"), color: Look.mute)
@@ -90,6 +90,35 @@ struct PhotoInput: View {
                 pickerItems = []
             }
         }
+    }
+
+    private var cameraButton: some View {
+        Button {
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                showsCamera = true
+            } else {
+                cameraMissing = true
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "camera")
+                    .accessibilityHidden(true)
+                Text(cameraTitle)
+            }
+        }
+        .buttonStyle(.wordOutlined)
+        .disabled(images.count >= Self.maxPhotos)
+    }
+
+    private var libraryButton: some View {
+        PhotosPicker(
+            selection: $pickerItems,
+            maxSelectionCount: max(1, Self.maxPhotos - images.count),
+            matching: .images
+        ) {
+            Text(libraryTitle)
+        }
+        .disabled(images.count >= Self.maxPhotos)
     }
 
     /// Fotos zum Senden vorbereiten (verkleinert, ohne Standort- und Kameradaten).

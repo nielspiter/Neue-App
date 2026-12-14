@@ -42,6 +42,13 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
+        # Schriften des Grundstils „Rätselheft“ (SIL OFL 1.1, Lizenzen: Resources/Fonts/OFL-*.txt).
+        # Arvo-Bold unverändert aus google/fonts (ofl/arvo); Inclusive Sans Regular/Bold als feste Schnitte (wght 400/700)
+        # aus der variablen Datei ofl/inclusivesans/InclusiveSans[wght].ttf erzeugt. Namen = PostScript-Namen in Sources/Style.swift.
+        UIAppFonts:
+          - InclusiveSans-Regular.ttf
+          - InclusiveSans-Bold.ttf
+          - Arvo-Bold.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.nachgefragt
