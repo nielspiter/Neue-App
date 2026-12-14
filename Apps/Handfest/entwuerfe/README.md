@@ -1,27 +1,30 @@
 # Handfest „Angebote & E-Rechnung“: Design-Auswahl
 
-Stand 14.12.2026 · Leitbild: `Apps/Handfest/LEITBILD.md` (Invoice Simple) · Soll: `Apps/Handfest/SOLL.md` Abschnitt 0.
+Stand 14.12.2026 (16:45) · Leitbild: `Apps/Handfest/LEITBILD.md` (Invoice Simple) · Soll: `Apps/Handfest/SOLL.md` Abschnitt 0.
+Quelle der Seite: die Frage `koordination/projektseite/fragen/handfest-entwuerfe.json` (Zweig `claude/project-thread-cznay1`);
+`auswahl.html` wird daraus erzeugt (gleiche Stile, gleiche Bildschirme, nach SOLL-Nachtrag 14.12. 15:40 und 16:30).
 
 Die Seite `auswahl.html` (eine Datei, im Browser öffnen) zeigt:
 
-1. **Grunddesign wählen:** fünf Farbwelten mit eigener Schrift, eigenen Ecken und eigenen Symbolen. Ein Klick färbt sofort
-   alle Handy-Bilder der Seite um; die Wahl merkt sich der Browser.
-2. **Sieben Bildschirme mit je fünf Entwürfen**, als Handy-Bilder nebeneinander (auf dem Handy seitlich wischen).
-   Entwurf 1 ist immer **„So macht es der Marktführer (Invoice Simple)“**: nur nachgezeichnet zum Vergleich, wird nie gebaut
-   (ohne fremde Logos, Bilder oder Texte, in den gewählten Farben). **„Empfehlung“** = damit bauen wir, bis der Inhaber anders wählt.
-3. **Ihre Wahl:** der Inhaber schreibt in den Chat, z. B. „Grunddesign 2, Start 3, Rechnung 2 …“. Was offen bleibt, wird mit der Empfehlung gebaut.
+1. **Grundstil wählen:** fünf Stile aus der Welt der Handwerker, jeder mit eigener Schrift und Formensprache. Ein Klick färbt
+   sofort alle Handy-Bilder um; die Wahl merkt sich der Browser.
+2. **Sieben Bildschirme mit je fünf Varianten** (auf dem Handy seitlich wischen). Gestrichelt umrandet:
+   **„So macht es der Marktführer (Invoice Simple)“**, nur nachgezeichnet, wird nie gebaut. Grün umrandet: **„Empfehlung“** = heutiger Bau.
+3. **Ihre Wahl:** z. B. „Stil 3, Start 4, Senden 2“. Was offen bleibt, wird mit der Empfehlung gebaut.
 
-Alle Namen, Firmen und Beträge sind ausgedacht. Die Bilder in `bilder/` und `quellen/` stammen aus der vorigen Runde (Signal-Orange, je vier Entwürfe).
+Alle Namen, Firmen und Beträge sind ausgedacht. Die Bilder in `bilder/` und `quellen/` stammen aus einer früheren Runde.
 
-## Grunddesigns
+## Grundstile
 
-| Nr. | Name | Hauptfarbe · Akzent | Schrift | Ecken · Symbole | Mark |
+| Nr. | Name | Inspiration | Hauptfarbe · Hintergrund | Schrift (Text / Titel) | Mark |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Kobalt & Signalgelb | #1D3FCF · #FFD21F | Barlow Semi Condensed + Barlow | eckig 4 px · kräftig, kantig | **Empfehlung**: draußen in der Sonne am besten lesbar, wirkt wie Profi-Werkzeug, mit Gelb und Ecken klar anders als das runde Blau des Marktführers |
-| 2 | Graphit-Nacht | #101216 · #3DD6F5 | Space Grotesk + IBM Plex Sans | weich 14 px · dünn, rund | für den Abend am Schreibtisch |
-| 3 | Papier & Tinte | #14213D · #B8232A | Source Serif 4 + Source Sans 3 | fast eckig 2 px · fein | seriös wie ein Briefbogen |
-| 4 | Farbkasten | #6A2BFF · #FF5C93 | Bricolage Grotesque + DM Sans | rund 16 px, Pillen · rund, kräftig | auffällig, mutig |
-| 5 | Schwarz-Weiß-Rot | #0A0A0A · #E10600 | Inter + JetBrains Mono (Zahlen) | spitz 0 px · kantig | nüchtern wie ein Datenblatt |
+| 1 | Zollstock | gelber Gliedermaßstab | #FFD000 + #111111 · Weiß | Saira / Saira Extra Condensed | **Empfehlung**: stärkster Kontrast in der Sonne, große harte Flächen für Handschuhe |
+| 2 | Baustellenschild | Absperrbake, Warnschraffur | #FF6A13 · #121212 | Barlow Semi Condensed / Anton | dunkel, brutalistisch |
+| 3 | Durchschreibeblock | Quittungsblock mit Durchschlag | #3A2D9C (+ Rot #C0263F) · Rosa #F7DCE3 | Overpass / Courier Prime | vertraut wie der Block im Bus |
+| 4 | Innungssiegel | Meisterbrief, Kammerstempel | #9E1B32 · #EDEFF2 | Libre Franklin / Cinzel | seriös, Vertrauen beim Senden |
+| 5 | Kanaldeckel | gusseiserner Schachtdeckel | #C9A227 (Messing) · #1D1F21 | Chivo / Big Shoulders Display | dunkel-edel für den Abend |
+
+Die früheren Grunddesigns (Kobalt & Signalgelb u. a.) sind ersetzt: Kobalt + Gelb + Inter belegt Zutatenklar.
 
 ## Bildschirme (je 5 Entwürfe)
 
@@ -55,14 +58,14 @@ Alle Namen, Firmen und Beträge sind ausgedacht. Die Bilder in `bilder/` und `qu
 
 **5 · Senden und E-Rechnung**
 - Senden 1 · Marktführer (nur Vergleich): PDF-Vorschau und Auswahl E-Mail/Nachricht/Link, keine Prüfliste.
-- Senden 2 · **Empfehlung**: PDF-Karte, Prüfliste Pflichtangaben (7 von 8), Schalter „XRechnung (EN 16931)“, Hinweis Steuerberater, großer Teilen-Knopf, „Als gesendet markieren“ (heutiger Bau).
+- Senden 2 · **Empfehlung**: PDF-Karte, Prüfliste Pflichtangaben (7 von 8), Schalter „XRechnung (EN 16931)“, Hinweis Steuerberater, großer Teilen-Knopf, „Als gesendet markieren“, „Zahlungserinnerung“ bei Überfälligkeit (heutiger Bau).
 - Senden 3: zwei Dateikarten (PDF, XRechnung) und drei Wege als Kacheln.
 - Senden 4: Umschalter „Nur PDF / PDF + E-Rechnung“ mit Erklärung, wer was braucht.
 - Senden 5: Ring „7 von 8 fertig“, fehlende Angabe gleich eintragen.
 
 **6 · Mehr**
 - Mehr 1 · Marktführer (nur Vergleich): lange, ungruppierte Einstellungsliste.
-- Mehr 2 · **Empfehlung**: Gruppen Betrieb (Firma, Steuer, Bank, § 19, Zahlungsziel), Arbeiten (Artikel, Übersicht), Sprache, Konto (Abo); „Ihre Daten bleiben auf diesem iPhone“ (heutiger Bau).
+- Mehr 2 · **Empfehlung**: Gruppen Betrieb (Firma, Logo, Steuer, Bank, § 19, Zahlungsziel), Arbeiten (Artikel, Übersicht), Sprache, Konto (Abo); „Ihre Daten bleiben auf diesem iPhone“ (heutiger Bau).
 - Mehr 3: Briefkopf-Karte mit allen Pflichtdaten oben.
 - Mehr 4: Kacheln mit kleiner Umsatz-Übersicht.
 - Mehr 5: Suche und Karte „Bereit für E-Rechnung“.

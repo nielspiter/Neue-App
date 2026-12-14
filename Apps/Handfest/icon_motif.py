@@ -1,18 +1,20 @@
-"""App-Symbol-Motiv für Handfest (Angebote & E-Rechnung): Rechnungsblatt mit Zeilen und gelbem Haken.
-Grunddesign „Kobalt & Signalgelb“ (entwuerfe/auswahl.html). Aufruf über scripts/make_icon.py mit #1D3FCF #142C9A."""
+"""App-Symbol-Motiv für Handfest (Angebote & E-Rechnung), Grundstil „Zollstock“:
+schwarzes Rechnungsblatt mit gelben Zeilen und Meterstab-Teilstrichen auf Gelb.
+Aufruf über scripts/make_icon.py mit #FFD000 #F5B400."""
 
 
 def draw(d, S, W):
-    cut = (29, 63, 207, 255)       # Kobalt (Zeilen ausgestanzt)
-    yellow = (255, 210, 31, 255)   # Signalgelb
+    ink = (17, 17, 17, 255)
+    yellow = (255, 208, 0, 255)
     # Blatt mit umgeknickter Ecke oben rechts
-    d.polygon([(250, 170), (640, 170), (770, 300), (770, 850), (250, 850)], fill=W)
-    d.polygon([(640, 170), (640, 300), (770, 300)], fill=(200, 210, 245, 255))
+    d.polygon([(250, 150), (650, 150), (774, 274), (774, 874), (250, 874)], fill=ink)
+    d.polygon([(650, 150), (650, 274), (774, 274)], fill=(70, 70, 70, 255))
     # Zeilen
-    for y, w in ((340, 300), (420, 380), (500, 340), (580, 380)):
-        d.rounded_rectangle((320, y, 320 + w, y + 34), radius=12, fill=cut)
-    # Summenbalken
-    d.rounded_rectangle((470, 680, 700, 730), radius=14, fill=cut)
-    # Gelber Kreis mit Haken unten rechts
-    d.ellipse((600, 640, 880, 920), fill=yellow)
-    d.line([(668, 780), (725, 840), (822, 720)], fill=cut, width=48, joint="curve")
+    for y, w in ((330, 300), (410, 400), (490, 340)):
+        d.rectangle((318, y, 318 + w, y + 36), fill=yellow)
+    # Summe rechts
+    d.rectangle((520, 600, 706, 660), fill=yellow)
+    # Meterstab-Teilstriche unten
+    for i, x in enumerate(range(318, 712, 28)):
+        h = 70 if i % 5 == 0 else 40
+        d.rectangle((x, 806 - h, x + 10, 806), fill=yellow)

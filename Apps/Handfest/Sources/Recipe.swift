@@ -4,21 +4,28 @@ import PhotoCore
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
 /// Handfest: Angebote und Rechnungen für Handwerker, mit E-Rechnung (XRechnung) und Positionen „Aus Foto“.
 enum AppRecipe {
+    /// Hauptfarbe: hell = fast Schwarz (gut lesbar auf Weiß, in der Sonne), dunkel = Zollstock-Gelb.
+    static let zollstockInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 1, green: 0.816, blue: 0, alpha: 1) : UIColor(red: 0.067, green: 0.067, blue: 0.067, alpha: 1) })
+    /// Schrift auf der Hauptfarbe: hell = Gelb auf Schwarz, dunkel = Schwarz auf Gelb.
+    static let zollstockOnInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.067, green: 0.067, blue: 0.067, alpha: 1) : UIColor(red: 1, green: 0.816, blue: 0, alpha: 1) })
+
     /// Kennung beim Proxy: „Aus Foto“ nutzt die Auswertung `repair` (Arbeit und Kostenposten aus einem Foto).
     static let appID = "repair"
 
     static let theme = Theme(
-        accent: Color(hex: 0x1D3FCF),  // Grunddesign „Kobalt & Signalgelb“ (Empfehlung, entwuerfe/auswahl.html)
-        accentSecondary: Color(hex: 0xFFD21F),
-        onAccent: .white,
+        accent: zollstockInk,  // Grundstil „Zollstock“ (Empfehlung, entwuerfe/auswahl.html): Schwarz/Gelb wie der Meterstab
+        accentSecondary: Color(hex: 0xFFD000),
+        onAccent: zollstockOnInk,
         fontDesign: .default,
-        cornerRadius: 6,
+        cornerRadius: 3,
         scanSymbol: "plus",
         surface: .elevated,
         buttonShape: .block,
         buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .bold,
+        headingWeight: .heavy,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .bar,
