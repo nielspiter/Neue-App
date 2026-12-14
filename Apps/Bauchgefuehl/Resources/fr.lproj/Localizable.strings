@@ -1,5 +1,5 @@
 /* Général */
-"app.name" = "Bauchgefühl";
+"app.name" = "Mamora";
 "common.close" = "Fermer";
 "common.done" = "Terminé";
 "tab.home" = "Aujourd'hui";
@@ -9,7 +9,7 @@
 
 /* Questionnaire (trois pages au maximum avant la première photo) */
 "q.welcome.title" = "Puis-je manger ça ?";
-"q.welcome.sub" = "Photographie ton plat, un emballage ou le menu. Bauchgefühl te dit si cela convient pendant la grossesse.";
+"q.welcome.sub" = "Photographie ton plat, un emballage ou le menu. Mamora te dit si cela convient pendant la grossesse.";
 "q.welcome.b1" = "Un feu tricolore par ingrédient, avec la raison et une alternative";
 "q.welcome.b2" = "Compteur de caféine et rappel d'acide folique";
 "q.welcome.b3" = "D'après Gesund ins Leben. Pas de médicaments ; pour les questions de santé, vois ta sage-femme ou ton médecin";
@@ -53,7 +53,7 @@
 "result.safe.title" = "Pour réduire le risque";
 "result.check.title" = "À vérifier toi-même";
 "result.good.title" = "Bien pour toi";
-"result.stricter" = "Bauchgefühl a classé plus strictement : dans le doute, mieux vaut être prudente.";
+"result.stricter" = "Mamora a classé plus strictement : dans le doute, mieux vaut être prudente.";
 "result.alcohol" = "Contient de l'alcool";
 "result.caffeine.title" = "Caféine";
 "result.caffeine.body" = "Environ %d mg dans cette portion. Déjà %d mg aujourd'hui ; le maximum conseillé est de %d mg par jour.";
@@ -140,7 +140,7 @@
 /* Liste */
 "lexicon.search" = "Chercher un aliment";
 "lexicon.all" = "Tout";
-"lexicon.none" = "Pas dans la liste ? Photographie-le simplement, et Bauchgefühl vérifie chaque ingrédient.";
+"lexicon.none" = "Pas dans la liste ? Photographie-le simplement, et Mamora vérifie chaque ingrédient.";
 "lexicon.scan" = "Vérifier avec une photo";
 "cat.dairy" = "Lait et fromage";
 "cat.meat" = "Viande et charcuterie";
@@ -427,9 +427,9 @@
 "lex.tofu" = "Tofu, boissons végétales";
 "lex.tofu.d" = "Conviennent. Choisis des boissons végétales enrichies en calcium.";
 "share.button" = "Partager le résultat";
-"share.footer" = "Vérifié avec Bauchgefühl. Une estimation, pas un avis médical.";
+"share.footer" = "Vérifié avec Mamora. Une estimation, pas un avis médical.";
 "history.export" = "Exporter l'historique";
-"history.export.title" = "Mon historique dans Bauchgefühl";
+"history.export.title" = "Mon historique dans Mamora";
 "history.export.week" = "SA %d";
 
 /* Tour 4 : liste élargie */
@@ -825,7 +825,7 @@
 "report.title" = "Rapport pour ta sage-femme ou ton médecin";
 "report.created" = "Créé le %@";
 "report.due" = "Terme : %@ · %@";
-"report.note" = "Saisi par toi-même avec l'appli Bauchgefühl. Pas un diagnostic.";
+"report.note" = "Saisi par toi-même avec l'appli Mamora. Pas un diagnostic.";
 "report.file" = "Bauchgefuehl-Rapport";
 "report.footer" = "Les 4 dernières semaines. Le PDF est créé sur ton iPhone et ne le quitte que si tu le partages.";
 "paywall.b.report" = "Rapport en PDF pour ta sage-femme ou ton médecin";

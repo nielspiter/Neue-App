@@ -1,5 +1,5 @@
 /* Allgemein */
-"app.name" = "Bauchgefühl";
+"app.name" = "Mamora";
 "common.close" = "Schließen";
 "common.done" = "Fertig";
 "tab.home" = "Heute";
@@ -9,7 +9,7 @@
 
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Darf ich das essen?";
-"q.welcome.sub" = "Fotografiere dein Essen, eine Packung oder die Speisekarte. Bauchgefühl sagt dir, ob es in der Schwangerschaft passt.";
+"q.welcome.sub" = "Fotografiere dein Essen, eine Packung oder die Speisekarte. Mamora sagt dir, ob es in der Schwangerschaft passt.";
 "q.welcome.b1" = "Ampel je Zutat, mit Grund und Alternative";
 "q.welcome.b2" = "Koffein-Zähler und Folsäure-Erinnerung";
 "q.welcome.b3" = "Nach Gesund ins Leben. Keine Medikamente; Gesundheitsfragen an Hebamme oder Ärztin";
@@ -53,7 +53,7 @@
 "result.safe.title" = "So sinkt das Risiko";
 "result.check.title" = "Bitte selbst prüfen";
 "result.good.title" = "Gut für dich";
-"result.stricter" = "Bauchgefühl hat strenger eingestuft: im Zweifel lieber vorsichtig.";
+"result.stricter" = "Mamora hat strenger eingestuft: im Zweifel lieber vorsichtig.";
 "result.alcohol" = "Enthält Alkohol";
 "result.caffeine.title" = "Koffein";
 "result.caffeine.body" = "Etwa %d mg in dieser Portion. Heute schon %d mg, empfohlen sind höchstens %d mg am Tag.";
@@ -140,7 +140,7 @@
 /* Liste */
 "lexicon.search" = "Lebensmittel suchen";
 "lexicon.all" = "Alle";
-"lexicon.none" = "Nicht in der Liste? Fotografiere es einfach, dann prüft Bauchgefühl jede Zutat.";
+"lexicon.none" = "Nicht in der Liste? Fotografiere es einfach, dann prüft Mamora jede Zutat.";
 "lexicon.scan" = "Mit Foto prüfen";
 "cat.dairy" = "Milch & Käse";
 "cat.meat" = "Fleisch & Wurst";
@@ -427,9 +427,9 @@
 "lex.tofu" = "Tofu, Pflanzendrinks";
 "lex.tofu.d" = "Passt. Pflanzendrinks mit Calcium angereichert wählen.";
 "share.button" = "Ergebnis teilen";
-"share.footer" = "Geprüft mit Bauchgefühl. Eine Einschätzung, keine medizinische Beratung.";
+"share.footer" = "Geprüft mit Mamora. Eine Einschätzung, keine medizinische Beratung.";
 "history.export" = "Verlauf exportieren";
-"history.export.title" = "Mein Verlauf in Bauchgefühl";
+"history.export.title" = "Mein Verlauf in Mamora";
 "history.export.week" = "SSW %d";
 
 /* Runde 4: Liste erweitert */
@@ -825,7 +825,7 @@
 "report.title" = "Bericht für Hebamme oder Ärztin";
 "report.created" = "Erstellt am %@";
 "report.due" = "Termin: %@ · %@";
-"report.note" = "Selbst eingetragen mit der App Bauchgefühl. Keine Diagnose.";
+"report.note" = "Selbst eingetragen mit der App Mamora. Keine Diagnose.";
 "report.file" = "Bauchgefuehl-Bericht";
 "report.footer" = "Die letzten 4 Wochen. Das PDF entsteht auf deinem iPhone und verlässt es nur, wenn du es teilst.";
 "paywall.b.report" = "Bericht als PDF für Hebamme oder Ärztin";

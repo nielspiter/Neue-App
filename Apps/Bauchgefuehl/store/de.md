@@ -1,13 +1,13 @@
 # App-Store-Texte · Deutsch (de-DE)
 
-Name (max. 30): Bauchgefühl: Schwangerschaft
+Name (max. 30): Mamora: Schwangerschaft
 Untertitel (max. 30): Woche für Woche, ohne Konto
 Werbetext (max. 170): Deine Schwangerschaft Woche für Woche: Größe des Babys, Tritte, Wehen-Timer, Termine – und per Foto prüfen, ob ein Essen gerade passt. Ohne Konto, ohne Werbung.
 Stichwörter (max. 100, Komma ohne Leerzeichen): ssw,wehen,tritte,mutterpass,hebamme,vorsorge,kliniktasche,geburtsplan,essen,koffein,folsäure
 Neu in dieser Version: Neu: Woche für Woche, Tritte zählen, Wehen-Timer, Gewicht und Werte, Termine mit Erinnerung, Kliniktasche, Bericht für die Hebamme und 8 Sprachen.
 
 ## Beschreibung (max. 4000)
-Bauchgefühl begleitet dich durch die Schwangerschaft – ruhig, klar und ohne Konto.
+Mamora begleitet dich durch die Schwangerschaft – ruhig, klar und ohne Konto.
 
 DEINE WOCHE
 • Schwangerschaftswoche, Drittel und Tage bis zum Termin auf einen Blick
@@ -25,7 +25,7 @@ WERKZEUGE – GRATIS
 • Koffein-Zähler und Folsäure/Jod abhaken
 
 ESSEN PRÜFEN
-Fotografiere Essen, Packung oder Speisekarte: Bauchgefühl zeigt je Zutat „Passt“, „Kommt darauf an“ oder „Lieber nicht“, mit Grund und besserer Alternative – nach den deutschen Empfehlungen (Gesund ins Leben). Wo das Foto etwas nicht zeigen kann, fragt die App nach, statt zu raten. Dazu eine Lebensmittel-Liste, die ohne Internet funktioniert.
+Fotografiere Essen, Packung oder Speisekarte: Mamora zeigt je Zutat „Passt“, „Kommt darauf an“ oder „Lieber nicht“, mit Grund und besserer Alternative – nach den deutschen Empfehlungen (Gesund ins Leben). Wo das Foto etwas nicht zeigen kann, fragt die App nach, statt zu raten. Dazu eine Lebensmittel-Liste, die ohne Internet funktioniert.
 
 BAUCHGEFÜHL PLUS
 Unbegrenzt Essen prüfen, Bericht als PDF für Hebamme oder Ärztin, Geburtsplan, Namensliste und Bauchfotos Woche für Woche. 7 Tage gratis, danach 29,99 € im Jahr oder 5,99 € im Monat, jederzeit kündbar. Kein Wochenabo.
@@ -34,6 +34,6 @@ DEINE DATEN
 Kein Konto, keine Werbung. Termin, Werte, Einträge und Bauchfotos speichert die App in sich auf deinem iPhone. Nur das Foto der Essens-Prüfung geht – nach deiner Zustimmung – zur Auswertung an einen KI-Dienst und wird dort nicht gespeichert.
 
 WICHTIG
-Bauchgefühl ist kein Medizinprodukt und ersetzt keine Beratung durch Hebamme oder Ärztin. Bei Blutung, Fruchtwasser, starken Schmerzen oder Sorge ruf sofort deine Klinik oder Hebamme an.
+Mamora ist kein Medizinprodukt und ersetzt keine Beratung durch Hebamme oder Ärztin. Bei Blutung, Fruchtwasser, starken Schmerzen oder Sorge ruf sofort deine Klinik oder Hebamme an.
 
 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.

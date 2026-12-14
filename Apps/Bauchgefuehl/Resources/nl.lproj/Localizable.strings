@@ -1,5 +1,5 @@
 /* Allgemein */
-"app.name" = "Bauchgefühl";
+"app.name" = "Mamora";
 "common.close" = "Sluiten";
 "common.done" = "Klaar";
 "tab.home" = "Vandaag";
@@ -9,7 +9,7 @@
 
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Mag ik dit eten?";
-"q.welcome.sub" = "Maak een foto van je eten, een verpakking of de menukaart. Bauchgefühl vertelt je of het past bij je zwangerschap.";
+"q.welcome.sub" = "Maak een foto van je eten, een verpakking of de menukaart. Mamora vertelt je of het past bij je zwangerschap.";
 "q.welcome.b1" = "Stoplicht per ingrediënt, met reden en alternatief";
 "q.welcome.b2" = "Cafeïneteller en herinnering voor foliumzuur";
 "q.welcome.b3" = "Volgens Gesund ins Leben. Geen medicijnen; vragen over je gezondheid stel je aan je verloskundige of arts";
@@ -53,7 +53,7 @@
 "result.safe.title" = "Zo verklein je het risico";
 "result.check.title" = "Zelf even nakijken";
 "result.good.title" = "Goed voor jou";
-"result.stricter" = "Bauchgefühl heeft strenger beoordeeld: twijfel je, kies dan liever voorzichtig.";
+"result.stricter" = "Mamora heeft strenger beoordeeld: twijfel je, kies dan liever voorzichtig.";
 "result.alcohol" = "Bevat alcohol";
 "result.caffeine.title" = "Cafeïne";
 "result.caffeine.body" = "Ongeveer %d mg in deze portie. Vandaag al %d mg; aanbevolen is hooguit %d mg per dag.";
@@ -140,7 +140,7 @@
 /* Liste */
 "lexicon.search" = "Eten zoeken";
 "lexicon.all" = "Alles";
-"lexicon.none" = "Staat het er niet bij? Maak gewoon een foto, dan kijkt Bauchgefühl elk ingrediënt na.";
+"lexicon.none" = "Staat het er niet bij? Maak gewoon een foto, dan kijkt Mamora elk ingrediënt na.";
 "lexicon.scan" = "Checken met foto";
 "cat.dairy" = "Melk en kaas";
 "cat.meat" = "Vlees en vleeswaren";
@@ -427,9 +427,9 @@
 "lex.tofu" = "Tofu, plantaardige dranken";
 "lex.tofu.d" = "Past. Kies plantaardige dranken met toegevoegd calcium.";
 "share.button" = "Uitslag delen";
-"share.footer" = "Gecheckt met Bauchgefühl. Een inschatting, geen medisch advies.";
+"share.footer" = "Gecheckt met Mamora. Een inschatting, geen medisch advies.";
 "history.export" = "Geschiedenis exporteren";
-"history.export.title" = "Mijn geschiedenis in Bauchgefühl";
+"history.export.title" = "Mijn geschiedenis in Mamora";
 "history.export.week" = "Week %d";
 
 /* Runde 4: Liste erweitert */
@@ -825,7 +825,7 @@
 "report.title" = "Rapport voor verloskundige of arts";
 "report.created" = "Gemaakt op %@";
 "report.due" = "Uitgerekend: %@ · %@";
-"report.note" = "Zelf ingevuld met de app Bauchgefühl. Geen diagnose.";
+"report.note" = "Zelf ingevuld met de app Mamora. Geen diagnose.";
 "report.file" = "Bauchgefuehl-Rapport";
 "report.footer" = "De laatste 4 weken. De PDF wordt op je iPhone gemaakt en verlaat hem alleen als je hem deelt.";
 "paywall.b.report" = "Rapport als PDF voor verloskundige of arts";

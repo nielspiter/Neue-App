@@ -5,7 +5,7 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "pregnancy"
 
-    /// Zeile „Bauchgefühl“ in docs/VARIANTEN.md (Welle 2).
+    /// Zeile „Mamora“ in docs/VARIANTEN.md (Welle 2).
     /// Grundstil „Mutterpass“ (entwuerfe/stile-neu.json): Tinte-Blau, Stempelrot, fast eckig, keine Verläufe.
     /// App-eigene Bildschirme nehmen Farben und Schriften aus `Pass` (Style.swift); der Kern nimmt diese Werte.
     static let theme = Theme(
@@ -37,7 +37,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Bauchgefühl",
+        displayName: "Mamora",
         theme: theme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(

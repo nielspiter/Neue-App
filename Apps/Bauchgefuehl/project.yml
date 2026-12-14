@@ -29,7 +29,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: "Bauchgefühl"
+        CFBundleDisplayName: "Mamora"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -37,7 +37,7 @@ targets:
         UILaunchScreen: {}
         UIAppFonts: [Epilogue-ExtraBold.ttf, AtkinsonHyperlegible-Regular.ttf, AtkinsonHyperlegible-Bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Bauchgefühl fotografiert Essen, Getränke und Etiketten, damit du einschätzen kannst, ob sie in der Schwangerschaft passen."
+        NSCameraUsageDescription: "Mamora fotografiert Essen, Getränke und Etiketten, damit du einschätzen kannst, ob sie in der Schwangerschaft passen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

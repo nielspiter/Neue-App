@@ -1,5 +1,7 @@
 # Übergabe Schwangerschaft (Bauchgefühl) · Stand 14.12.2026 ca. 20:30 Wien (Konto 2)
 
+## Marke (14.12. ca. 17:30 UTC): Name jetzt **Mamora** (Annahme nach 19:40/19:50, `marke/README.md`), Symbol Stempel-„M“ eingebaut. Astra gesperrt: OpenAI-Guthaben leer (gemeldet von Instrument lernen); Astra-Runden für Design, Name und Logo nachholen, sobald es wieder Guthaben gibt.
+
 ## NEU 14.12. abends · Konto 2 hat übernommen (Startauftrag koordination/start-konto2/schwangerschaft.md)
 - Design nach SOLL.md (cznay1) 16:30–18:15: neuer Platz 1 **„Mutterpass“** (Tinte-Blau #17324F, Stempelrot #D9533A, Epilogue / Atkinson Hyperlegible,
   Formularlinien, Stempel, Gravidogramm-Streifen, Maßband). Entwürfe `entwuerfe/platz1-neu.html`, 5 Grundstile `entwuerfe/stile-neu.json`, Bilder `entwuerfe/bilder-neu/`,

@@ -391,3 +391,8 @@ gelaufen ist und die Fotos die Punkte bestätigen, gilt die Rechnung darunter (F
 - Startbildschirm: riesige Wochenzahl, Wochen-Streifen (Gravidogramm, 40 Säulen) und Maßband für die Babygröße als Markenzeichen; Termin als Stempel; Schnellwege als nummerierte Liste.
 - Diagramme aus der Sache: Gravidogramm-Streifen, Maßband, 5-1-1-Feldleiste beim Wehen-Timer; Urteil der Essens-Prüfung als Stempel + Tabelle.
 - Prüfung: Claude-Unter-Agent blind „Agentur“ (14.12.); Astra Runde 1 siehe `entwuerfe/abstimmung.md`. Alle früheren Entwürfe bleiben austauschbar erhalten.
+
+## Marke und Gestaltung (SOLL.md cznay1 Nachträge 19:40/19:50)
+- Internationaler Name **Mamora** (8 Sprachen gleich, 6 Zeichen), Untertitel im App Store je Sprache übersetzt. Herleitung und alle Vorschläge: `marke/README.md`.
+- Markenidee: persönliches Vorsorgeheft für 40 Wochen, ruhig, genau, warm. Logo: Stempel-Oval mit „M“. Grundstil „Mutterpass“ ist aus derselben Idee abgeleitet.
+- 8 Sprachen und Sprachumschalter (Ich → Sprache) sind vorhanden. Marken- und App-Store-Prüfung vor der Veröffentlichung (koordination/HUERDEN.md).

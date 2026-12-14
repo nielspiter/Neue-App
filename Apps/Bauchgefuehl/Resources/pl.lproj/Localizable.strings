@@ -1,5 +1,5 @@
 /* Allgemein */
-"app.name" = "Bauchgefühl";
+"app.name" = "Mamora";
 "common.close" = "Zamknij";
 "common.done" = "Gotowe";
 "tab.home" = "Dziś";
@@ -9,7 +9,7 @@
 
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Czy mogę to zjeść?";
-"q.welcome.sub" = "Zrób zdjęcie jedzenia, opakowania albo menu. Bauchgefühl powie ci, czy pasuje w ciąży.";
+"q.welcome.sub" = "Zrób zdjęcie jedzenia, opakowania albo menu. Mamora powie ci, czy pasuje w ciąży.";
 "q.welcome.b1" = "Światła dla każdego składnika, z powodem i alternatywą";
 "q.welcome.b2" = "Licznik kofeiny i przypomnienie o kwasie foliowym";
 "q.welcome.b3" = "Według Gesund ins Leben. Bez leków; pytania o zdrowie kieruj do położnej lub lekarza";
@@ -53,7 +53,7 @@
 "result.safe.title" = "Jak zmniejszyć ryzyko";
 "result.check.title" = "Sprawdź sama";
 "result.good.title" = "Dobre dla ciebie";
-"result.stricter" = "Bauchgefühl ocenił surowiej: w razie wątpliwości lepiej ostrożnie.";
+"result.stricter" = "Mamora ocenił surowiej: w razie wątpliwości lepiej ostrożnie.";
 "result.alcohol" = "Zawiera alkohol";
 "result.caffeine.title" = "Kofeina";
 "result.caffeine.body" = "Około %d mg w tej porcji. Dziś już %d mg, zalecane jest najwyżej %d mg dziennie.";
@@ -140,7 +140,7 @@
 /* Liste */
 "lexicon.search" = "Szukaj produktów";
 "lexicon.all" = "Wszystkie";
-"lexicon.none" = "Nie ma na liście? Po prostu zrób zdjęcie, a Bauchgefühl sprawdzi każdy składnik.";
+"lexicon.none" = "Nie ma na liście? Po prostu zrób zdjęcie, a Mamora sprawdzi każdy składnik.";
 "lexicon.scan" = "Sprawdź ze zdjęciem";
 "cat.dairy" = "Mleko i ser";
 "cat.meat" = "Mięso i wędliny";
@@ -427,9 +427,9 @@
 "lex.tofu" = "Tofu, napoje roślinne";
 "lex.tofu.d" = "Pasuje. Wybieraj napoje roślinne wzbogacone w wapń.";
 "share.button" = "Udostępnij wynik";
-"share.footer" = "Sprawdzone w Bauchgefühl. To ocena, a nie porada medyczna.";
+"share.footer" = "Sprawdzone w Mamora. To ocena, a nie porada medyczna.";
 "history.export" = "Eksportuj historię";
-"history.export.title" = "Moja historia w Bauchgefühl";
+"history.export.title" = "Moja historia w Mamora";
 "history.export.week" = "Tydz. %d";
 
 /* Runde 4: Liste erweitert */
@@ -825,7 +825,7 @@
 "report.title" = "Raport dla położnej lub lekarza";
 "report.created" = "Utworzono: %@";
 "report.due" = "Termin porodu: %@ · %@";
-"report.note" = "Wpisane samodzielnie w aplikacji Bauchgefühl. To nie jest diagnoza.";
+"report.note" = "Wpisane samodzielnie w aplikacji Mamora. To nie jest diagnoza.";
 "report.file" = "Bauchgefuehl-Raport";
 "report.footer" = "Ostatnie 4 tygodnie. PDF powstaje na twoim iPhonie i opuszcza go tylko wtedy, gdy go udostępnisz.";
 "paywall.b.report" = "Raport w PDF dla położnej lub lekarza";

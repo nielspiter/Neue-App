@@ -1,16 +1,11 @@
-"""App-Symbol-Motiv für Bauchgefühl: weißes Herz mit einer kleinen Ampel (grün, gelb, rot)."""
-import math
+"""App-Symbol-Motiv für Mamora (Arbeitsordner Bauchgefuehl): Stempel-Oval in Stempelrot mit „M“ in Tinte-Blau.
+Das fertige Symbol liegt als Resources/Assets.xcassets/AppIcon.appiconset/icon.png vor (aus marke/logo-1-stempel.svg mit der Schrift Epilogue).
+Diese Datei zeichnet nur eine Näherung ohne eigene Schrift, falls scripts/make_icon.py neu erzeugt."""
 
 
 def draw(d, S, W):
-    # Herz als glatte Kurve
-    points = []
-    for i in range(360):
-        t = math.radians(i)
-        x = 16 * math.sin(t) ** 3
-        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
-        points.append((512 + x * 19, 500 - y * 19))
-    d.polygon(points, fill=W)
-    # Ampel-Punkte
-    for x, color in ((392, (46, 158, 106, 255)), (512, (229, 154, 28, 255)), (632, (214, 69, 93, 255))):
-        d.ellipse((x - 46, 420, x + 46, 512), fill=color)
+    d.rectangle((0, 0, 1024, 1024), fill=(241, 244, 246, 255))
+    d.ellipse((182, 122, 842, 902), outline=(217, 83, 58, 255), width=44)
+    d.ellipse((242, 182, 782, 842), outline=(217, 83, 58, 255), width=12)
+    ink = (23, 50, 79, 255)
+    d.polygon([(330, 690), (330, 340), (420, 340), (512, 520), (604, 340), (694, 340), (694, 690), (610, 690), (610, 500), (540, 640), (484, 640), (414, 500), (414, 690)], fill=ink)

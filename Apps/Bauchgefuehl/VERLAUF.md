@@ -14,3 +14,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-14 16:22 Wien · Konto 2 · Startauftrag Konto 2, Vorrang (a)+(b) · Neuer Platz 1 „Mutterpass“ (kein KI-Look, 5 eigene Grundstile, blinde Gegenprobe bestanden), Startbildschirm und Theme gebaut, Schriften eingebunden; Prüflauf gestartet.
 - 2026-12-14 16:29 Wien · Konto 2 · (Vorrang b) · Woche, Werkzeuge, Wehen-Timer, Ich, Essens-Ergebnis im Mutterpass-Stil gebaut; Astra-Auftrag in der Warteschlange; Prüflauf wartet auf Rechner.
 - 2026-12-14 16:31 Wien · Konto 2 · Wecker-Runde; Auftrag 18:35 („Astra entwirft immer mit“) · Astra-Entwurfsauftrag eingereicht; Prüflauf wartet weiter auf einen Mac-Rechner.
+- 2026-12-14 17:25 Wien · Konto 2 · Wecker-Runde; Nachträge 19:40/19:50 (internationaler Name, Logo) · Name „Mamora“ (Annahme), Markenidee, 3 Logo-Entwürfe, Symbol eingebaut; Astra gesperrt (kein OpenAI-Guthaben, schon gemeldet); Prüflauf wartet weiter.

@@ -1,5 +1,5 @@
 /* Allgemein */
-"app.name" = "Bauchgefühl";
+"app.name" = "Mamora";
 "common.close" = "Fechar";
 "common.done" = "Concluído";
 "tab.home" = "Hoje";
@@ -9,7 +9,7 @@
 
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Posso comer isto?";
-"q.welcome.sub" = "Fotografa a tua comida, uma embalagem ou a ementa. O Bauchgefühl diz-te se é adequado na gravidez.";
+"q.welcome.sub" = "Fotografa a tua comida, uma embalagem ou a ementa. O Mamora diz-te se é adequado na gravidez.";
 "q.welcome.b1" = "Semáforo por ingrediente, com motivo e alternativa";
 "q.welcome.b2" = "Contador de cafeína e lembrete de ácido fólico";
 "q.welcome.b3" = "Segundo a Gesund ins Leben. Sem medicamentos; dúvidas de saúde com a tua enfermeira obstetra ou médica";
@@ -53,7 +53,7 @@
 "result.safe.title" = "Como reduzir o risco";
 "result.check.title" = "Verifica tu mesma";
 "result.good.title" = "Bom para ti";
-"result.stricter" = "O Bauchgefühl classificou de forma mais rigorosa: na dúvida, mais vale ter cuidado.";
+"result.stricter" = "O Mamora classificou de forma mais rigorosa: na dúvida, mais vale ter cuidado.";
 "result.alcohol" = "Contém álcool";
 "result.caffeine.title" = "Cafeína";
 "result.caffeine.body" = "Cerca de %d mg nesta porção. Hoje já tomaste %d mg; o recomendado é no máximo %d mg por dia.";
@@ -140,7 +140,7 @@
 /* Liste */
 "lexicon.search" = "Procurar alimentos";
 "lexicon.all" = "Todos";
-"lexicon.none" = "Não está na lista? Fotografa-o e o Bauchgefühl verifica cada ingrediente.";
+"lexicon.none" = "Não está na lista? Fotografa-o e o Mamora verifica cada ingrediente.";
 "lexicon.scan" = "Verificar com foto";
 "cat.dairy" = "Leite e queijo";
 "cat.meat" = "Carne e enchidos";
@@ -427,9 +427,9 @@
 "lex.tofu" = "Tofu, bebidas vegetais";
 "lex.tofu.d" = "Está bem. Escolhe bebidas vegetais enriquecidas com cálcio.";
 "share.button" = "Partilhar resultado";
-"share.footer" = "Verificado com o Bauchgefühl. Uma avaliação, não aconselhamento médico.";
+"share.footer" = "Verificado com o Mamora. Uma avaliação, não aconselhamento médico.";
 "history.export" = "Exportar histórico";
-"history.export.title" = "O meu histórico no Bauchgefühl";
+"history.export.title" = "O meu histórico no Mamora";
 "history.export.week" = "Sem. %d";
 
 /* Runde 4: Liste erweitert */
@@ -825,7 +825,7 @@
 "report.title" = "Relatório para a enfermeira obstetra ou médica";
 "report.created" = "Criado em %@";
 "report.due" = "Data prevista: %@ · %@";
-"report.note" = "Registado por ti com a app Bauchgefühl. Não é um diagnóstico.";
+"report.note" = "Registado por ti com a app Mamora. Não é um diagnóstico.";
 "report.file" = "Bauchgefuehl-Relatorio";
 "report.footer" = "As últimas 4 semanas. O PDF é criado no teu iPhone e só sai dele se o partilhares.";
 "paywall.b.report" = "Relatório em PDF para a enfermeira obstetra ou médica";

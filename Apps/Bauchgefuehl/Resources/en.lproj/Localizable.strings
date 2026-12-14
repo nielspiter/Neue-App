@@ -1,5 +1,5 @@
 /* General */
-"app.name" = "Bauchgefühl";
+"app.name" = "Mamora";
 "common.close" = "Close";
 "common.done" = "Done";
 "tab.home" = "Today";
@@ -9,7 +9,7 @@
 
 /* Questions (at most three pages before the first photo) */
 "q.welcome.title" = "Can I eat this?";
-"q.welcome.sub" = "Take a photo of your meal, a package or the menu. Bauchgefühl tells you whether it suits your pregnancy.";
+"q.welcome.sub" = "Take a photo of your meal, a package or the menu. Mamora tells you whether it suits your pregnancy.";
 "q.welcome.b1" = "Traffic light per ingredient, with reason and alternative";
 "q.welcome.b2" = "Caffeine counter and folic acid reminder";
 "q.welcome.b3" = "Based on Gesund ins Leben. No medication checks; health questions go to your midwife or doctor";
@@ -53,7 +53,7 @@
 "result.safe.title" = "How to lower the risk";
 "result.check.title" = "Please check yourself";
 "result.good.title" = "Good for you";
-"result.stricter" = "Bauchgefühl rated this more strictly: when in doubt, better be careful.";
+"result.stricter" = "Mamora rated this more strictly: when in doubt, better be careful.";
 "result.alcohol" = "Contains alcohol";
 "result.caffeine.title" = "Caffeine";
 "result.caffeine.body" = "About %d mg in this serving. Already %d mg today, the recommended maximum is %d mg a day.";
@@ -140,7 +140,7 @@
 /* Food list */
 "lexicon.search" = "Search foods";
 "lexicon.all" = "All";
-"lexicon.none" = "Not on the list? Just take a photo and Bauchgefühl checks every ingredient.";
+"lexicon.none" = "Not on the list? Just take a photo and Mamora checks every ingredient.";
 "lexicon.scan" = "Check with a photo";
 "cat.dairy" = "Milk & cheese";
 "cat.meat" = "Meat & cold cuts";
@@ -427,9 +427,9 @@
 "lex.tofu" = "Tofu, plant milks";
 "lex.tofu.d" = "Fine. Choose plant milks fortified with calcium.";
 "share.button" = "Share result";
-"share.footer" = "Checked with Bauchgefühl. An estimate, not medical advice.";
+"share.footer" = "Checked with Mamora. An estimate, not medical advice.";
 "history.export" = "Export history";
-"history.export.title" = "My Bauchgefühl history";
+"history.export.title" = "My Mamora history";
 "history.export.week" = "Week %d";
 
 /* Runde 4: Liste erweitert */
@@ -825,7 +825,7 @@
 "report.title" = "Report for your midwife or doctor";
 "report.created" = "Created on %@";
 "report.due" = "Due: %@ · %@";
-"report.note" = "Entered by yourself in the Bauchgefühl app. Not a diagnosis.";
+"report.note" = "Entered by yourself in the Mamora app. Not a diagnosis.";
 "report.file" = "Bauchgefuehl-Report";
 "report.footer" = "The last 4 weeks. The PDF is created on your iPhone and only leaves it if you share it.";
 "paywall.b.report" = "Report as a PDF for your midwife or doctor";

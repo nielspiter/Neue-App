@@ -1,0 +1,26 @@
+# Marke · Mamora (Arbeitsordner `Apps/Bauchgefuehl`) · 14.12.2026, Konto 2
+
+Nach SOLL.md (cznay1) Nachträge 19:40 und 19:50. Der alte Name „Bauchgefühl“ ist deutsch und fällt bei Punkt 1 (international) durch.
+
+## Name: **Mamora** (Annahme, gebaut; Astra-Runde ausstehend, weil das OpenAI-Guthaben leer ist)
+- Claude (App-Chat) und ein Claude-Unter-Agent ohne Vorwissen schlugen unabhängig je 8 Namen vor und bewerteten die gemischte Liste blind.
+  Beide Platz 1: Mamora (Unter-Agent 22/30). Klingt in allen 8 Sprachen nach „Mama“ und „amor/amour/amore“, kein Wortspiel nur einer Sprache, 6 Zeichen.
+- Vorschläge App-Chat: Gravida, Belora, Mamora, Nidora, Ovelle, Ninelle, Gestara, Navelle. Unter-Agent: Natilo, Ovalo, Mavela, Nolia, Kalea, Tavia, Amelo, Natifolio.
+  Punkte des Unter-Agenten (von 30): Mamora 22, Natilo 21, Ovalo 21, Gravida 20, Natifolio 20, Kalea 19, Gestara 18, Belora/Ninelle/Navelle/Nolia/Tavia 17,
+  Nidora/Mavela/Amelo 16, Ovelle 14. Verworfen u. a.: Nidora (Pokémon „Nidoran“, Nestlé „Nido“), Amelo (Anklang an „Amelie“, eine Fehlbildung), Ovelle (ES/PT „Schaf“),
+  Gravida (Gattungswort, kaum schützbar).
+- Schnellprüfung per Websuche (14.12.): keine App, Marke oder Firma „Mamora“ gefunden (Mamora ist ein Waldgebiet in Marokko). Ovalo ist als Marke der OVALO GmbH
+  eingetragen (Maschinen); Natilo liegt nahe an „Natilik“ (eingetragene Marke). Die App-Store-Suche ist von hier gesperrt; EUIPO/DPMA/USPTO und die Domains sind
+  noch nicht geprüft → koordination/HUERDEN.md.
+- Gebaut: Name auf dem iPhone, in allen Texten (8 Sprachen) und App-Store-Texten „Mamora“; Ordner, Bundle-ID und Abo-Kennungen bleiben (`bauchgefuehl`).
+
+## Markenidee (ein Satz)
+Mamora ist das persönliche Vorsorgeheft für 40 Wochen: ruhig, genau und warm, wie ein Pass, in den jede Woche ein Stempel kommt.
+Abgeleitet: Tinte-Blau und Stempelrot, Stempel und Formularlinien, Wochen-Streifen, Maßband, Tonfall sachlich-warm (Grundstil „Mutterpass“, `entwuerfe/`).
+
+## Logo / App-Symbol
+- 1 Stempel-Oval mit „M“ (`logo-1-stempel.svg`) → **gewählt** (Annahme): passt zu Name und Stempel-Sprache, auf 60 px klar. Ist eingebaut als `AppIcon/icon.png`.
+- 2 Wochen-Streifen (`logo-2-wochenstreifen.svg`): wirkt in klein wie ein Signal- oder Börsensymbol.
+- 3 Maßband-Bogen (`logo-3-massband.svg`): wirkt wie ein Tachometer.
+Probebild: `logos-probe.png`. Offen: Astra-Vorschläge und blinde Bewertung (bis 3 Runden), sobald Astra wieder läuft. Das „M“ im eingebauten Symbol nutzt noch
+eine Ersatzschrift statt Epilogue; das wird beim nächsten Symbol-Lauf korrigiert.
