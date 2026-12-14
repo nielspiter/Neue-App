@@ -16,7 +16,7 @@
   "stand": "2026-12-14"
  },
  "ampel": "gelb",
- "fortschritt": 74,
+ "fortschritt": 44,
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
@@ -432,9 +432,9 @@
    "nr": 32,
    "phase": "Bau",
    "titel": "Einrichtung auf der Karte verschieben, Abschuss bearbeiten, Sicherung einlesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Abschuss bearbeiten und Sicherung einlesen (mit Test) fertig; Einrichtung verschieben offen",
    "link": "",
    "stunden": 4
   },
@@ -442,12 +442,11 @@
    "nr": 33,
    "phase": "Zweiter Schritt",
    "titel": "Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Abschuss bearbeiten und Sicherung einlesen (mit Test); Verschieben offen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
    "link": "",
-   "stunden": 40,
-   "stunden_ist": 2
+   "stunden": 40
   },
   {
    "nr": 34,
