@@ -1,0 +1,49 @@
+# GainPlate: eine Astra-Anfrage sofort ausführen (die gemeinsame Warteschlange arbeitet nur die ersten 8 Zeilen ab).
+# Start: Zeile „name: dateien…“ in Apps/GainPlate/tools/astra-anfrage.txt (letzte Nicht-Kommentarzeile) hochladen, Commit OHNE [skip ci].
+# Ergebnis: docs/qualitaet/gegenlesen/<name>.md auf claude/project-thread-cznay1 (Commit mit [skip ci]).
+name: GainPlate Astra
+
+on:
+  push:
+    branches:
+      - "claude/gp-*"
+    paths:
+      - "Apps/GainPlate/tools/astra-anfrage.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gp-astra
+  cancel-in-progress: false
+
+jobs:
+  astra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-cznay1
+          path: cz
+      - name: Anfrage ausführen
+        working-directory: cz
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          export GEGENLESE_ZEILE="$(grep -vE '^\s*(#|$)' ../app/Apps/GainPlate/tools/astra-anfrage.txt | tail -1)"
+          echo "Zeile: $GEGENLESE_ZEILE"
+          python3 qa/gegenlesen.py
+      - name: Ergebnis ablegen
+        if: always()
+        working-directory: cz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet
+          git diff --cached --quiet && exit 0
+          git commit -m "GainPlate Astra: Bericht [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin claude/project-thread-cznay1 && git push origin HEAD:claude/project-thread-cznay1 && break; sleep $((RANDOM % 20 + 5)); done

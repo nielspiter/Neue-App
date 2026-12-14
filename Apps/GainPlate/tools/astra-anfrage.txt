@@ -1,0 +1,2 @@
+# GainPlate: Astra-Anfragen (letzte Zeile wird ausgeführt, .github/workflows/gp-astra.yml)
+frage-name-kalorama-1: docs/qualitaet/gegenlesen/eingabe/name-kalorama-auftrag.md
