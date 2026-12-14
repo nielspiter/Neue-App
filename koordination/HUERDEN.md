@@ -114,3 +114,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | pflanzen | Preise/Abo (3,99 €/Monat, 24,99 €/Jahr) | Geld | Ja des Inhabers | Inhaber | vor Veröffentlichung |
 | pflanzen | Gift-/Pflegeangaben aus KI: Quelle und Haftung (Hinweis Giftnotruf, keine Essbarkeit, keine Pilze) | Recht | Hinweistexte prüfen lassen | Inhaber | vor Veröffentlichung |
 | alle Apps (Astra) | OpenAI-Guthaben aufgebraucht: Astra-Läufe (gegenlesen.yml) brechen mit HTTP 429 „credit_balance_exhausted“ ab (z. B. Lauf 49333060401, 14.12. 16:19 UTC) | Geld | Guthaben beim OpenAI-Konto aufladen (Rahmen 60 $ laut SOLL 18:35) oder Astra über OpenRouter umleiten | Inhaber | offen |
+| schwangerschaft | Name „Mamora“ und Logo (Stempel-M): Markenprüfung EU/USA, App-Store-Name, Domains | Recht | EUIPO/DPMA/USPTO und App-Store-Suche vor dem Store-Eintrag (Websuche 14.12.: nichts gefunden) | Chat/Inhaber | offen |
+| schwangerschaft | Schriften Epilogue, Atkinson Hyperlegible | Lizenz | SIL Open Font License, Lizenztext in Resources/Fonts | Chat | erledigt 14.12. |
+| schwangerschaft | Gesundheitsinhalte (Wochentexte, Essens-Urteile, Wehen-Faustregel): keine Diagnose, Quellen | Recht (Medizinprodukt) | Abgrenzung prüfen; fachliches Gegenlesen durch Hebamme (Kosten) | Inhaber | offen |

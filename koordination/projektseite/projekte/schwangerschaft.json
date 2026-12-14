@@ -1,6 +1,6 @@
 {
  "id": "schwangerschaft",
- "stand": "Neues Aussehen „Mutterpass“ ist in den Hauptbildschirmen gebaut; Prüflauf wartet auf einen Rechner. Astra prüft und entwirft selbst mit.",
+ "stand": "App heißt jetzt Mamora (international), neues Symbol und neues Aussehen „Mutterpass“ eingebaut; Prüflauf wartet auf einen Rechner. Astra pausiert (kein OpenAI-Guthaben).",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
@@ -422,6 +422,13 @@
    "status": "in Arbeit",
    "datum": "2026-12-14",
    "ergebnis": "Auftrag frage-design-schwangerschaft-entwurf-1 eingereicht"
+  },
+  {
+   "titel": "Internationaler Name, Markenidee und Logo (SOLL.md 19:40/19:50)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Name Mamora, Logo Stempel-M, Markenidee Vorsorgeheft; Astra-Runde und Markenprüfung offen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/marke/README.md"
   }
  ],
  "ergebnisse": [
