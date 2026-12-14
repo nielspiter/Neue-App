@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Finanzguru (DE: 4,7 bei ca. 115–127 Tsd. Bewertungen, ca. 3/4 der Kategorie; Umsatz 2025 ca. 40 Mio €); Hand-Eingabe: Money Manager (Realbyte)",
  "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
- "aktualisiert": "2026-12-14 20:15 Wien",
+ "aktualisiert": "2026-12-14 20:40 Wien",
  "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Leitbild (Finanzguru + Money Manager) und Soll fertig; Kassenbon-KI-Rezept und Rechenlogik mit Tests gebaut; Entwürfe laufen, Astra entwirft mit.",
+ "fortschritt": 20,
+ "stand": "Entwürfe fertig: 5 Grundstile (Empfehlung „Überweisungsträger“: Rotorange #E0521F, Geologica/Reddit Sans, 0-px-Ecken, Ziffern-Kästchen), 7 Bildschirme × 5. Astra Runde 1 und Astra-Entwürfe angefragt; Bau mit Platz 1 beginnt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe fertig (5 Grundstile, 7 Bildschirme × 5), zweite Bewertung, Astra-Abstimmung, dann Platz 1 bauen.",
+ "naechstes": "Zweitbewertung blind, Astra-Abstimmung, Platz 1 bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -117,11 +117,12 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm Marktführer-Nachzeichnung und 4 eigene Varianten (Stilregister, kein KI-Look)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "entwuerfe/entwuerfe.json, index.html, 35 Bilder, bewertung.md",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 12,
@@ -376,6 +377,12 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Monatsrest/SOLL.md",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe (Stilwahl + 7×5 Bildschirme)",
+   "repo_pfad": "Apps/Monatsrest/entwuerfe/index.html",
    "zweig": "claude/haushaltsbuch-leitbild",
    "datum": "2026-12-14"
   }
