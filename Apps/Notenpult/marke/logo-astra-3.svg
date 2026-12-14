@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Taktino</title>
+  <desc id="desc">
+    Ein kräftiger zinnoberroter Takt mit weiß ausgespartem T
+    steht zwischen zwei schwarzen Notensystemabschnitten.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Notenlinien vor und nach dem aktuellen Takt -->
+  <g fill="#171513">
+    <rect x="128" y="306" width="768" height="28"/>
+    <rect x="128" y="402" width="768" height="28"/>
+    <rect x="128" y="498" width="768" height="28"/>
+    <rect x="128" y="594" width="768" height="28"/>
+    <rect x="128" y="690" width="768" height="28"/>
+
+    <!-- Äußere Taktstriche -->
+    <rect x="128" y="274" width="42" height="476"/>
+    <rect x="854" y="274" width="42" height="476"/>
+  </g>
+
+  <!-- Freistellung des aktiven Takts -->
+  <rect x="272" y="192" width="480" height="640"
+        fill="#FFFFFF"/>
+
+  <!-- Aktiver Takt mit negativ ausgespartem T -->
+  <path fill="#D9381E"
+        fill-rule="evenodd"
+        d="M 296 216
+           H 728
+           V 808
+           H 296
+           Z
+
+           M 352 316
+           H 672
+           V 420
+           H 570
+           V 708
+           H 454
+           V 420
+           H 352
+           Z"/>
+</svg>

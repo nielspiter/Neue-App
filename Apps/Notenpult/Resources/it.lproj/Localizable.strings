@@ -15,7 +15,7 @@
 "counts.line" = "%1$d puliti · %2$d incerti · %3$d da studiare";
 "date.sheet.label" = "Data";
 "date.sheet.remove" = "Rimuovi data";
-"date.sheet.text" = "Saggio, concerto, esame o la prossima lezione: Notenpult pianifica i giorni fino ad allora.";
+"date.sheet.text" = "Saggio, concerto, esame o la prossima lezione: NotaVolta pianifica i giorni fino ad allora.";
 "date.sheet.title" = "Esibizione";
 "demo.first" = "Inizia dal tema a ♩ = 72, mano destra da sola.";
 "demo.h1.how" = "Variare il ritmo: puntato, poi puntato al contrario.";
@@ -42,7 +42,7 @@
 "demo.title" = "Sonatina op. 36 n. 1, 1º movimento";
 "diary.add" = "Voce o nota dell’insegnante";
 "diary.delete" = "Elimina voce";
-"diary.empty" = "Ancora nessuna voce. Dopo ogni studio, Notenpult annota qui minuti e tempo.";
+"diary.empty" = "Ancora nessuna voce. Dopo ogni studio, NotaVolta annota qui minuti e tempo.";
 "diary.entries" = "Sessioni";
 "diary.minutes" = "%d min";
 "diary.progress" = "Progressi";
@@ -100,7 +100,7 @@
 "paywall.b.plan" = "Piano fino all’esibizione";
 "paywall.b.tuner" = "Accordatore";
 "paywall.free" = "Un brano tuo, metronomo, accordatore e diario restano sempre gratuiti.";
-"paywall.headline" = "Notenpult Plus";
+"paywall.headline" = "NotaVolta Plus";
 "paywall.sub" = "Per tutti i brani sul tuo leggio, con un piano fino all’esibizione.";
 "piece.bars" = "%d battute";
 "piece.delete" = "Elimina brano";
@@ -118,7 +118,7 @@
 "pieces.add" = "Fotografa un nuovo brano";
 "pieces.empty" = "Ancora nessun brano. Fotografa i tuoi spartiti.";
 "pieces.title" = "Brani";
-"plan.locked" = "Con Plus, Notenpult distribuisce le sezioni aperte sui giorni fino all’esibizione, con un giorno per suonare tutto.";
+"plan.locked" = "Con Plus, NotaVolta distribuisce le sezioni aperte sui giorni fino all’esibizione, con un giorno per suonare tutto.";
 "plan.more" = "e altri %d giorni";
 "plan.page.free" = "Un brano tuo, metronomo, accordatore e diario sono gratuiti.";
 "plan.page.go" = "Vai al leggio";
@@ -154,7 +154,7 @@
 "profile.instrument" = "Strumento";
 "profile.instrument.footer" = "Lo strumento viene inviato con la foto così i consigli sono adatti.";
 "profile.language" = "Lingua";
-"profile.language.footer" = "Vale subito per Notenpult. Questionario, pagina dell’abbonamento e analisi seguono dopo il riavvio dell’app.";
+"profile.language.footer" = "Vale subito per NotaVolta. Questionario, pagina dell’abbonamento e analisi seguono dopo il riavvio dell’app.";
 "profile.minutes" = "Obiettivo: %d minuti al giorno";
 "profile.reminder" = "Promemoria giornaliero";
 "profile.reminder.time" = "Ora";
@@ -164,7 +164,7 @@
 "progress.streak" = "%d giorni di fila";
 "progress.week" = "Ultimi sette giorni";
 "pult.empty.scan" = "Fotografa lo spartito";
-"pult.empty.text" = "Fotografa lo spartito che stai studiando. Notenpult divide il brano in sezioni e propone un tempo iniziale lento.";
+"pult.empty.text" = "Fotografa lo spartito che stai studiando. NotaVolta divide il brano in sezioni e propone un tempo iniziale lento.";
 "pult.empty.title" = "Il leggio è vuoto.";
 "pult.example" = "Esempio";
 "pult.ladder" = "Scala del tempo";
@@ -174,7 +174,7 @@
 "pult.line.shaky" = "%1$@ ancora incerte – oggi a %2$d.";
 "pult.performance" = "Esibizione";
 "pult.performance.days" = "Mancano %1$d giorni al %2$@.";
-"pult.performance.none" = "Nessuna data. Con una data, Notenpult distribuisce le sezioni sui giorni che mancano.";
+"pult.performance.none" = "Nessuna data. Con una data, NotaVolta distribuisce le sezioni sui giorni che mancano.";
 "pult.performance.perDay" = "Cioè %d sezioni al giorno.";
 "pult.performance.set" = "Imposta una data";
 "pult.performance.today" = "Oggi c’è l’esibizione. Buon divertimento!";
@@ -206,7 +206,7 @@
 "q.minutes.sub" = "Poco e spesso rende più di tanto e raramente.";
 "q.minutes.title" = "Quanto tempo hai al giorno?";
 "q.minutes.value" = "%d minuti";
-"q.welcome.b1" = "Fotografa lo spartito: Notenpult divide il brano in sezioni.";
+"q.welcome.b1" = "Fotografa lo spartito: NotaVolta divide il brano in sezioni.";
 "q.welcome.b2" = "Inizia piano, 4 battiti più veloce dopo ogni passaggio pulito.";
 "q.welcome.b3" = "Metronomo, accordatore e diario sempre a portata di mano.";
 "q.welcome.sub" = "Per ogni strumento e voce. Lezioni, orchestra, coro o ritorno alla musica.";
@@ -245,7 +245,7 @@
 "scan.extra.3" = "Pagina 3";
 "scan.extra.4" = "Pagina 4";
 "scan.extra.hint" = "Facoltativo: pagina successiva dello stesso brano";
-"scan.privacy" = "Solo le foto dello spartito vanno al servizio di IA per l’analisi, che non le salva. Notenpult salva diario, registrazioni e una copia delle foto per la vista di studio solo sul tuo iPhone.";
+"scan.privacy" = "Solo le foto dello spartito vanno al servizio di IA per l’analisi, che non le salva. NotaVolta salva diario, registrazioni e una copia delle foto per la vista di studio solo sul tuo iPhone.";
 "scan.short" = "Spartito";
 "scan.step.1" = "Leggo titolo e armatura";
 "scan.step.2" = "Conto le battute";

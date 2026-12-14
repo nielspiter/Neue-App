@@ -15,7 +15,7 @@
 "counts.line" = "%1$d czysto · %2$d chwiejnie · %3$d nowe";
 "date.sheet.label" = "Data";
 "date.sheet.remove" = "Usuń datę";
-"date.sheet.text" = "Popis, koncert, egzamin lub następna lekcja: Notenpult zaplanuje dni do tego czasu.";
+"date.sheet.text" = "Popis, koncert, egzamin lub następna lekcja: NotaVolta zaplanuje dni do tego czasu.";
 "date.sheet.title" = "Występ";
 "demo.first" = "Zacznij od tematu w tempie ♩ = 72, prawa ręka osobno.";
 "demo.h1.how" = "Zmieniaj rytm: z kropką, potem odwrotnie.";
@@ -42,7 +42,7 @@
 "demo.title" = "Sonatina op. 36 nr 1, cz. I";
 "diary.add" = "Wpis lub notatka nauczyciela";
 "diary.delete" = "Usuń wpis";
-"diary.empty" = "Brak wpisów. Po każdym ćwiczeniu Notenpult zapisze tu minuty i tempo.";
+"diary.empty" = "Brak wpisów. Po każdym ćwiczeniu NotaVolta zapisze tu minuty i tempo.";
 "diary.entries" = "Sesje";
 "diary.minutes" = "%d min";
 "diary.progress" = "Postępy";
@@ -100,7 +100,7 @@
 "paywall.b.plan" = "Plan do występu";
 "paywall.b.tuner" = "Stroik";
 "paywall.free" = "Jeden własny utwór, metronom, stroik i dziennik są zawsze darmowe.";
-"paywall.headline" = "Notenpult Plus";
+"paywall.headline" = "NotaVolta Plus";
 "paywall.sub" = "Dla wszystkich utworów na pulpicie – z planem do występu.";
 "piece.bars" = "%d taktów";
 "piece.delete" = "Usuń utwór";
@@ -118,7 +118,7 @@
 "pieces.add" = "Sfotografuj nowy utwór";
 "pieces.empty" = "Brak utworów. Sfotografuj swoje nuty.";
 "pieces.title" = "Utwory";
-"plan.locked" = "Z Plus Notenpult rozłoży otwarte fragmenty na dni do występu, z jednym dniem na zagranie całości.";
+"plan.locked" = "Z Plus NotaVolta rozłoży otwarte fragmenty na dni do występu, z jednym dniem na zagranie całości.";
 "plan.more" = "i jeszcze %d dni";
 "plan.page.free" = "Jeden własny utwór, metronom, stroik i dziennik są darmowe.";
 "plan.page.go" = "Do pulpitu";
@@ -154,7 +154,7 @@
 "profile.instrument" = "Instrument";
 "profile.instrument.footer" = "Instrument jest wysyłany ze zdjęciem, by wskazówki pasowały.";
 "profile.language" = "Język";
-"profile.language.footer" = "Działa od razu w Notenpult. Ankieta, strona subskrypcji i analiza zmienią się po ponownym uruchomieniu aplikacji.";
+"profile.language.footer" = "Działa od razu w NotaVolta. Ankieta, strona subskrypcji i analiza zmienią się po ponownym uruchomieniu aplikacji.";
 "profile.minutes" = "Cel: %d minut dziennie";
 "profile.reminder" = "Codzienne przypomnienie";
 "profile.reminder.time" = "Godzina";
@@ -164,7 +164,7 @@
 "progress.streak" = "%d dni z rzędu";
 "progress.week" = "Ostatnie siedem dni";
 "pult.empty.scan" = "Sfotografuj nuty";
-"pult.empty.text" = "Sfotografuj nuty, które teraz ćwiczysz. Notenpult podzieli utwór na fragmenty i zaproponuje wolne tempo startowe.";
+"pult.empty.text" = "Sfotografuj nuty, które teraz ćwiczysz. NotaVolta podzieli utwór na fragmenty i zaproponuje wolne tempo startowe.";
 "pult.empty.title" = "Pulpit jest pusty.";
 "pult.example" = "Przykład";
 "pult.ladder" = "Drabina tempa";
@@ -174,7 +174,7 @@
 "pult.line.shaky" = "%1$@ jeszcze chwiejne – dziś w tempie %2$d.";
 "pult.performance" = "Występ";
 "pult.performance.days" = "Jeszcze %1$d dni do %2$@.";
-"pult.performance.none" = "Brak daty. Z datą Notenpult rozłoży fragmenty na dni do występu.";
+"pult.performance.none" = "Brak daty. Z datą NotaVolta rozłoży fragmenty na dni do występu.";
 "pult.performance.perDay" = "To %d fragmenty dziennie.";
 "pult.performance.set" = "Ustaw datę";
 "pult.performance.today" = "Dziś występ. Powodzenia!";
@@ -206,7 +206,7 @@
 "q.minutes.sub" = "Krótko i regularnie daje więcej niż długo i rzadko.";
 "q.minutes.title" = "Ile masz czasu dziennie?";
 "q.minutes.value" = "%d minut";
-"q.welcome.b1" = "Sfotografuj nuty: Notenpult podzieli utwór na fragmenty.";
+"q.welcome.b1" = "Sfotografuj nuty: NotaVolta podzieli utwór na fragmenty.";
 "q.welcome.b2" = "Zacznij powoli, po każdym czystym przejściu o 4 uderzenia szybciej.";
 "q.welcome.b3" = "Metronom, stroik i dziennik zawsze pod ręką.";
 "q.welcome.sub" = "Dla każdego instrumentu i głosu. Lekcje, orkiestra, chór lub powrót do grania.";
@@ -245,7 +245,7 @@
 "scan.extra.3" = "Strona 3";
 "scan.extra.4" = "Strona 4";
 "scan.extra.hint" = "Opcjonalnie: następna strona tego utworu";
-"scan.privacy" = "Tylko zdjęcia nut trafiają do usługi AI do analizy, która ich nie przechowuje. Notenpult zapisuje dziennik, nagrania i kopię zdjęć nut do widoku ćwiczenia tylko na Twoim iPhonie.";
+"scan.privacy" = "Tylko zdjęcia nut trafiają do usługi AI do analizy, która ich nie przechowuje. NotaVolta zapisuje dziennik, nagrania i kopię zdjęć nut do widoku ćwiczenia tylko na Twoim iPhonie.";
 "scan.short" = "Nuty";
 "scan.step.1" = "Czytam tytuł i znaki przykluczowe";
 "scan.step.2" = "Liczę takty";

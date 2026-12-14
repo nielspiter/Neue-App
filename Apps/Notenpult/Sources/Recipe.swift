@@ -48,7 +48,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Notenpult",
+        displayName: "NotaVolta",
         theme: theme,
         freeScans: 1,
         subscriptions: SubscriptionConfig(

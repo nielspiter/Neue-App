@@ -60,3 +60,8 @@ Abgleich über iCloud, Apple-Watch-Metronom (Vibration), MIDI-Eingang.
    schlagen unabhängig vor; gemeinsame Wahl bis 3 Runden, dann übernommen. Marken-/App-Store-/Domain-Prüfung vor Veröffentlichung (Hürde).
 2. Mehrsprachig: 8 Sprachen und Sprachumschalter im Profil (vorhanden), Store-Texte und Bildschirmfotos je Sprache.
 3. Reihenfolge: Name → Markenidee → Logo/App-Symbol → Grundstil (Stichplatte wird auf den Namen geprüft) → Bildschirme. Ergebnis in marke/.
+
+## Marke und Gestaltung (Stand 14.12.2026)
+- Name: **NotaVolta** (Einigung Claude + Astra, entwuerfe/abstimmung.md). Markenidee (Astra): „NotaVolta macht aus dem eigenen Notenblatt einen verlässlichen Weg
+  durch das Stück – jede bewusst gespielte Wiederholung verändert etwas.“ Grundstil Stichplatte passt (gestochene Notenausgabe, Zinnober).
+- Logo: Notenlinien + Wiederholungszeichen + Zinnober-Tempo-Treppe (marke/logo-gemeinsam-1.svg), vorläufig bis Astra Runde 2.

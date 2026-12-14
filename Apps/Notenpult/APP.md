@@ -1,4 +1,4 @@
-# Notenpult (Ordner `Notenpult`, Projekt „instrument“)
+# NotaVolta (Arbeitsname Notenpult; Ordner `Notenpult`, Projekt „instrument“)
 
 **Zweck:** Der Übe-Begleiter für die eigenen Noten. Notenblatt fotografieren, Notenpult teilt das Stück in Abschnitte
 und schlägt ein langsames Starttempo vor; dann Abschnitt für Abschnitt üben mit Metronom und Tempo-Leiter

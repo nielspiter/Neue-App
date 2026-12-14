@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024"
+     role="img" aria-labelledby="title desc">
+  <title id="title">NotaVolta</title>
+  <desc id="desc">
+    Fünf schwarze Notenlinien mit Wiederholungspunkten
+    und einem roten Taktstrich, der nach links zurückführt.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Notensystem -->
+  <g fill="#171513">
+    <rect x="148" y="388" width="664" height="24"/>
+    <rect x="148" y="496" width="664" height="24"/>
+    <rect x="148" y="604" width="664" height="24"/>
+    <rect x="148" y="712" width="664" height="24"/>
+    <rect x="148" y="820" width="664" height="24"/>
+
+    <!-- Innerer Taktstrich -->
+    <rect x="654" y="388" width="36" height="456"/>
+
+    <!-- Wiederholungspunkte -->
+    <circle cx="538" cy="562" r="32"/>
+    <circle cx="538" cy="670" r="32"/>
+  </g>
+
+  <!-- Der äußere Taktstrich wird zum Rückweg -->
+  <path fill="#D9381E"
+        d="M 768 844
+           V 262
+           H 464
+           V 328
+           L 304 212
+           L 464 96
+           V 162
+           H 868
+           V 844
+           Z"/>
+</svg>

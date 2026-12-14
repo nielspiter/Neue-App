@@ -15,7 +15,7 @@
 "counts.line" = "%1$d clean · %2$d shaky · %3$d not started";
 "date.sheet.label" = "Date";
 "date.sheet.remove" = "Remove date";
-"date.sheet.text" = "Recital, concert, exam or your next lesson: Notenpult plans the days until then.";
+"date.sheet.text" = "Recital, concert, exam or your next lesson: NotaVolta plans the days until then.";
 "date.sheet.title" = "Performance";
 "demo.first" = "Start with the theme at ♩ = 72, right hand alone.";
 "demo.h1.how" = "Vary the rhythm: dotted, then reverse dotted.";
@@ -42,7 +42,7 @@
 "demo.title" = "Sonatina Op. 36 No. 1, 1st movement";
 "diary.add" = "Entry or teacher note";
 "diary.delete" = "Delete entry";
-"diary.empty" = "No entries yet. After each practice, Notenpult adds minutes and tempo here.";
+"diary.empty" = "No entries yet. After each practice, NotaVolta adds minutes and tempo here.";
 "diary.entries" = "Sessions";
 "diary.minutes" = "%d min";
 "diary.progress" = "Progress";
@@ -100,7 +100,7 @@
 "paywall.b.plan" = "Plan up to the performance";
 "paywall.b.tuner" = "Tuner";
 "paywall.free" = "One piece of your own, metronome, tuner and diary are always free.";
-"paywall.headline" = "Notenpult Plus";
+"paywall.headline" = "NotaVolta Plus";
 "paywall.sub" = "For every piece on your stand – with a plan up to the performance.";
 "piece.bars" = "%d bars";
 "piece.delete" = "Delete piece";
@@ -118,7 +118,7 @@
 "pieces.add" = "Photograph a new piece";
 "pieces.empty" = "No pieces yet. Photograph your sheet music.";
 "pieces.title" = "Pieces";
-"plan.locked" = "With Plus, Notenpult spreads the open sections over the days up to the performance, with one day for a full run-through.";
+"plan.locked" = "With Plus, NotaVolta spreads the open sections over the days up to the performance, with one day for a full run-through.";
 "plan.more" = "and %d more days";
 "plan.page.free" = "One piece of your own, metronome, tuner and diary are free.";
 "plan.page.go" = "Go to the stand";
@@ -154,7 +154,7 @@
 "profile.instrument" = "Instrument";
 "profile.instrument.footer" = "Your instrument is sent with the photo so the practice tips fit.";
 "profile.language" = "Language";
-"profile.language.footer" = "Applies to Notenpult at once. Questionnaire, subscription page and analysis follow after restarting the app.";
+"profile.language.footer" = "Applies to NotaVolta at once. Questionnaire, subscription page and analysis follow after restarting the app.";
 "profile.minutes" = "Goal: %d minutes a day";
 "profile.reminder" = "Daily practice reminder";
 "profile.reminder.time" = "Time";
@@ -164,7 +164,7 @@
 "progress.streak" = "%d days in a row";
 "progress.week" = "Last seven days";
 "pult.empty.scan" = "Photograph sheet music";
-"pult.empty.text" = "Photograph the music you are practising. Notenpult splits the piece into sections and suggests a slow starting tempo.";
+"pult.empty.text" = "Photograph the music you are practising. NotaVolta splits the piece into sections and suggests a slow starting tempo.";
 "pult.empty.title" = "The stand is empty.";
 "pult.example" = "Example";
 "pult.ladder" = "Tempo ladder";
@@ -174,7 +174,7 @@
 "pult.line.shaky" = "%1$@ still shaky – today at %2$d.";
 "pult.performance" = "Performance";
 "pult.performance.days" = "%1$d days until %2$@.";
-"pult.performance.none" = "No date set. With a date, Notenpult spreads the sections over the days until then.";
+"pult.performance.none" = "No date set. With a date, NotaVolta spreads the sections over the days until then.";
 "pult.performance.perDay" = "That means %d sections a day.";
 "pult.performance.set" = "Set a date";
 "pult.performance.today" = "The performance is today. Enjoy it!";
@@ -206,7 +206,7 @@
 "q.minutes.sub" = "Short and regular beats long and rare.";
 "q.minutes.title" = "How much time do you have each day?";
 "q.minutes.value" = "%d minutes";
-"q.welcome.b1" = "Photograph the music: Notenpult splits the piece into sections.";
+"q.welcome.b1" = "Photograph the music: NotaVolta splits the piece into sections.";
 "q.welcome.b2" = "Start slowly, 4 beats faster after every clean run.";
 "q.welcome.b3" = "Metronome, tuner and diary always at hand.";
 "q.welcome.sub" = "For every instrument and voice. Lessons, orchestra, choir or coming back to music.";
@@ -245,7 +245,7 @@
 "scan.extra.3" = "Page 3";
 "scan.extra.4" = "Page 4";
 "scan.extra.hint" = "Optional: next page of the same piece";
-"scan.privacy" = "Only the photos of your sheet music go to the AI service for analysis, which does not store them. Notenpult saves your diary, recordings and a copy of the sheet photos for the practice view only on your iPhone.";
+"scan.privacy" = "Only the photos of your sheet music go to the AI service for analysis, which does not store them. NotaVolta saves your diary, recordings and a copy of the sheet photos for the practice view only on your iPhone.";
 "scan.short" = "Music";
 "scan.step.1" = "Reading title and key signature";
 "scan.step.2" = "Counting the bars";

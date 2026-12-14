@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- NotaVolta, Runde 2 (Claude): Astras Tempo-Leiter + Wiederholungszeichen („volta“): jede saubere Wiederholung eine Stufe höher -->
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <g fill="#171513">
+    <rect x="96" y="218" width="832" height="28"/>
+    <rect x="96" y="358" width="832" height="28"/>
+    <rect x="96" y="498" width="832" height="28"/>
+    <rect x="96" y="638" width="832" height="28"/>
+    <rect x="96" y="778" width="832" height="28"/>
+    <rect x="96" y="218" width="56" height="588"/>
+    <rect x="180" y="218" width="18" height="588"/>
+    <circle cx="250" cy="442" r="34"/>
+    <circle cx="250" cy="582" r="34"/>
+  </g>
+  <path d="M 312 792 H 436 V 652 H 560 V 512 H 684 V 372 H 808 V 232 H 928" fill="none" stroke="#FFFFFF" stroke-width="144" stroke-linejoin="miter"/>
+  <path d="M 312 792 H 436 V 652 H 560 V 512 H 684 V 372 H 808 V 232 H 928" fill="none" stroke="#D9381E" stroke-width="96" stroke-linejoin="miter"/>
+</svg>

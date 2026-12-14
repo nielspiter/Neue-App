@@ -15,7 +15,7 @@
 "counts.line" = "%1$d sauber · %2$d wackelig · %3$d offen";
 "date.sheet.label" = "Datum";
 "date.sheet.remove" = "Datum entfernen";
-"date.sheet.text" = "Vorspiel, Konzert, Prüfung oder die nächste Stunde: Notenpult plant die Tage bis dahin.";
+"date.sheet.text" = "Vorspiel, Konzert, Prüfung oder die nächste Stunde: NotaVolta plant die Tage bis dahin.";
 "date.sheet.title" = "Auftritt";
 "demo.first" = "Beginne mit dem Thema bei ♩ = 72, rechte Hand allein.";
 "demo.h1.how" = "Rhythmisch variieren: punktiert, dann umgekehrt punktiert.";
@@ -42,7 +42,7 @@
 "demo.title" = "Sonatine op. 36 Nr. 1, 1. Satz";
 "diary.add" = "Eintrag oder Lehrer-Notiz";
 "diary.delete" = "Eintrag löschen";
-"diary.empty" = "Noch keine Einträge. Nach jedem Üben trägt Notenpult Minuten und Tempo hier ein.";
+"diary.empty" = "Noch keine Einträge. Nach jedem Üben trägt NotaVolta Minuten und Tempo hier ein.";
 "diary.entries" = "Einheiten";
 "diary.minutes" = "%d Min.";
 "diary.progress" = "Fortschritt";
@@ -100,7 +100,7 @@
 "paywall.b.plan" = "Fahrplan bis zum Auftritt";
 "paywall.b.tuner" = "Stimmgerät";
 "paywall.free" = "Ein eigenes Stück, Metronom, Stimmgerät und Tagebuch bleiben immer gratis.";
-"paywall.headline" = "Notenpult Plus";
+"paywall.headline" = "NotaVolta Plus";
 "paywall.sub" = "Für alle Stücke auf deinem Pult – mit Fahrplan bis zum Auftritt.";
 "piece.bars" = "%d Takte";
 "piece.delete" = "Stück löschen";
@@ -118,7 +118,7 @@
 "pieces.add" = "Neues Stück fotografieren";
 "pieces.empty" = "Noch keine Stücke. Fotografiere deine Noten.";
 "pieces.title" = "Stücke";
-"plan.locked" = "Mit Plus verteilt Notenpult die offenen Abschnitte auf die Tage bis zum Auftritt, mit einem Tag zum Durchspielen.";
+"plan.locked" = "Mit Plus verteilt NotaVolta die offenen Abschnitte auf die Tage bis zum Auftritt, mit einem Tag zum Durchspielen.";
 "plan.more" = "und %d weitere Tage";
 "plan.page.free" = "Ein eigenes Stück, Metronom, Stimmgerät und Tagebuch sind gratis.";
 "plan.page.go" = "Zum Pult";
@@ -154,7 +154,7 @@
 "profile.instrument" = "Instrument";
 "profile.instrument.footer" = "Das Instrument geht mit dem Foto zur Auswertung, damit die Übe-Tipps passen.";
 "profile.language" = "Sprache";
-"profile.language.footer" = "Gilt sofort für Notenpult. Fragebogen, Bezahlseite und Auswertung folgen nach einem Neustart der App.";
+"profile.language.footer" = "Gilt sofort für NotaVolta. Fragebogen, Bezahlseite und Auswertung folgen nach einem Neustart der App.";
 "profile.minutes" = "Ziel: %d Minuten am Tag";
 "profile.reminder" = "Täglich ans Üben erinnern";
 "profile.reminder.time" = "Uhrzeit";
@@ -164,7 +164,7 @@
 "progress.streak" = "%d Tage in Folge";
 "progress.week" = "Letzte sieben Tage";
 "pult.empty.scan" = "Noten fotografieren";
-"pult.empty.text" = "Fotografiere die Noten, die du gerade übst. Notenpult teilt das Stück in Abschnitte und schlägt ein langsames Starttempo vor.";
+"pult.empty.text" = "Fotografiere die Noten, die du gerade übst. NotaVolta teilt das Stück in Abschnitte und schlägt ein langsames Starttempo vor.";
 "pult.empty.title" = "Das Pult ist leer.";
 "pult.example" = "Beispiel";
 "pult.ladder" = "Tempo-Leiter";
@@ -174,7 +174,7 @@
 "pult.line.shaky" = "%1$@ noch wackelig – heute bei %2$d.";
 "pult.performance" = "Auftritt";
 "pult.performance.days" = "Noch %1$d Tage bis zum %2$@.";
-"pult.performance.none" = "Kein Datum eingetragen. Mit einem Datum verteilt Notenpult die Abschnitte auf die Tage bis dahin.";
+"pult.performance.none" = "Kein Datum eingetragen. Mit einem Datum verteilt NotaVolta die Abschnitte auf die Tage bis dahin.";
 "pult.performance.perDay" = "Dafür %d Abschnitte pro Tag.";
 "pult.performance.set" = "Datum eintragen";
 "pult.performance.today" = "Heute ist der Auftritt. Viel Freude!";
@@ -206,7 +206,7 @@
 "q.minutes.sub" = "Kurz und regelmäßig bringt mehr als selten und lang.";
 "q.minutes.title" = "Wie viel Zeit hast du am Tag?";
 "q.minutes.value" = "%d Minuten";
-"q.welcome.b1" = "Notenblatt fotografieren: Notenpult teilt das Stück in Abschnitte.";
+"q.welcome.b1" = "Notenblatt fotografieren: NotaVolta teilt das Stück in Abschnitte.";
 "q.welcome.b2" = "Langsam beginnen, nach jedem sauberen Durchgang 4 Schläge schneller.";
 "q.welcome.b3" = "Metronom, Stimmgerät und Tagebuch immer griffbereit.";
 "q.welcome.sub" = "Für jedes Instrument und jede Stimme. Ob Unterricht, Orchester, Chor oder Wiedereinstieg.";
@@ -245,7 +245,7 @@
 "scan.extra.3" = "Seite 3";
 "scan.extra.4" = "Seite 4";
 "scan.extra.hint" = "Optional: nächste Seite desselben Stücks";
-"scan.privacy" = "Nur die Fotos der Noten gehen zur Auswertung an den KI-Dienst, der sie nicht speichert. Tagebuch, Aufnahmen und eine Kopie der Notenfotos für den Übe-Ausschnitt speichert Notenpult nur auf deinem iPhone.";
+"scan.privacy" = "Nur die Fotos der Noten gehen zur Auswertung an den KI-Dienst, der sie nicht speichert. Tagebuch, Aufnahmen und eine Kopie der Notenfotos für den Übe-Ausschnitt speichert NotaVolta nur auf deinem iPhone.";
 "scan.short" = "Noten";
 "scan.step.1" = "Lese Titel und Vorzeichen";
 "scan.step.2" = "Zähle die Takte";
@@ -267,7 +267,7 @@
 "tab.pult" = "Pult";
 "takes.compare.locked" = "%d frühere Aufnahmen vergleichen – mit Plus";
 "takes.delete" = "Aufnahme löschen";
-"takes.denied" = "Für Aufnahmen braucht Notenpult das Mikrofon.";
+"takes.denied" = "Für Aufnahmen braucht NotaVolta das Mikrofon.";
 "takes.failed" = "Die Aufnahme ließ sich nicht starten.";
 "takes.meta" = "♩ %1$d · %2$@";
 "takes.private" = "Aufnahmen werden nur auf diesem iPhone gespeichert und nie gesendet.";
@@ -278,7 +278,7 @@
 "tool.tuner" = "Stimmgerät";
 "tuner.a4" = "Kammerton A";
 "tuner.a4.value" = "A = %d Hz";
-"tuner.denied" = "Für das Stimmgerät braucht Notenpult das Mikrofon. Du kannst es in den Einstellungen erlauben.";
+"tuner.denied" = "Für das Stimmgerät braucht NotaVolta das Mikrofon. Du kannst es in den Einstellungen erlauben.";
 "tuner.high" = "%d Cent zu hoch";
 "tuner.hz" = "%@ Hz";
 "tuner.inTune" = "Stimmt.";
