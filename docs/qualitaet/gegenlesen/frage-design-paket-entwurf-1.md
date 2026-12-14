@@ -1,879 +1,944 @@
 # Gegenlesen: frage-design-paket-entwurf-1
 
-Stand: 2026-12-14 17:37 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-paket-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-paket-soll.md docs/qualitaet/gegenlesen/eingabe/design-paket/m-1-start.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-2-add.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-3-detail.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-4-pickup.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-5-returns.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-6-profile.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-7-welcome.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-8-menu.jpg · geschätzte Kosten: 0.95 $
+Stand: 2026-12-14 18:09 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-paket-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-paket-soll.md docs/qualitaet/gegenlesen/eingabe/design-paket/m-1-start.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-2-add.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-3-detail.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-4-pickup.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-5-returns.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-6-profile.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-7-welcome.jpg docs/qualitaet/gegenlesen/eingabe/design-paket/m-8-menu.jpg · geschätzte Kosten: 0.98 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
-## 1. Eigener Grundstil
+# 1. Eigener Grundstil: „Taktzettel“
 
-### „Einsatz“
+**Inspiration:** Die typografische Ordnung eines gedruckten Fahrplans trifft auf die Randregister eines persönlichen Terminkalenders – entscheidend ist nicht, wie viele Pakete unterwegs sind, sondern was als Nächstes zu tun ist.
 
-**Inspiration:** Das Regiebuch eines Theaters, in dem eine schmale Stichwortspalte, kräftige Einsatzzeichen und präzise gesetzte Zeitangaben sofort erkennen lassen, wer wann etwas tun muss.
+**Schriftpaar:** IBM Plex Sans für Lesetext und Bedienung, Barlow Condensed für Überschriften, Tageszahlen, Beträge und Abholcodes. Beide sind Google Fonts; für die App würde ich sie lokal einbinden.
 
-**Schriftpaar:** Barlow Condensed (600, 700) für Überschriften und Einsatzwörter, IBM Plex Sans (400, 500, 600, 700) für Inhalte und Zahlen. Beide nach meinem Kenntnisstand bei Google Fonts erhältlich.
-
-**Kennzeichnung der Verlässlichkeit:**
-
-- **[Sicher]** Aus dem gelieferten Auftrag, dem Soll-Konzept oder den sichtbaren Vergleichsbildern unmittelbar ableitbar.
-- **[Gedächtnis]** Fachwissen ohne aktuelle externe Überprüfung.
-- **[Entwurf]** Eigene gestalterische Entscheidung; keine empirisch nachgewiesene Überlegenheit.
-- **[Schätzung]** Bewertungsurteil ohne Nutzertest.
-
-[Sicher] Die acht Vergleichsbilder sind Nachzeichnungen. Sie erlauben einen Aufbauvergleich mit diesen Darstellungen, aber keinen verlässlichen Vergleich mit der gegenwärtigen Original-App. Insbesondere der vermutete Einstieg von pkge ist kein gesicherter Ist-Zustand.
-
-[Entwurf] Ich verwende bewusst **nicht** den bereits im Soll-Konzept beschriebenen Briefmarkenstil. Keine Abrisskante, keine Briefmarkenzacken, kein Wochenband. Auch die vorgeschlagenen Einstellungen `tiles`, `cards` und `gradient` übernehme ich nicht: Sie widersprechen teilweise den verbindlichen Gestaltungsregeln.
+Ich würde den im Soll genannten Stil „Briefmarke“ bewusst **nicht** weiterentwickeln. Insbesondere verzichte ich auf Zackenrand, Abrisskante und Briefmarkenästhetik. Sonst wäre das hier keine unabhängige gestalterische Alternative.
 
 ```css
 :root {
-  --bg: #F3F2F6;
+  --bg: #F4F2F8;
   --card: #FFFFFF;
-  --ink: #21192D;
-  --sub: #574E63;
-  --line: #A69CAF;
+  --ink: #211A30;
+  --sub: #595267;
+  --line: #CBC5D5;
   --hair: 1px solid var(--line);
-  --ac: #6023A5;
+  --ac: #5725A5;
   --onac: #FFFFFF;
-  --ac2: #94F1D3;
-  --warn: #991C49;
-  --ok: #00634F;
-  --tint: #E8DEF6;
-  --radius: 6px;
-  --rule: 3px solid var(--ink);
-  --font: "IBM Plex Sans", system-ui, sans-serif;
+  --ac2: #D9C3FF;
+  --warn: #922451;
+  --ok: #17604F;
+  --tint: #E9E0FA;
+  --radius: 5px;
+  --rule: 5px double var(--ac);
+  --font: "IBM Plex Sans", sans-serif;
   --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --font-num: "IBM Plex Sans", system-ui, sans-serif;
+  --font-num: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
 ```
 
-### Gestaltungsprinzipien
+### Gestalterische Handschrift
 
-| Element | Entscheidung [Entwurf] |
-|---|---|
-| Erstes Markenzeichen | **Einsatzspalte:** links stehen Handlungen wie HOLEN, PRÜFEN, WARTEN statt Paketdienstlogos. |
-| Zweites Markenzeichen | **Doppelstrich:** zwei versetzte Schrägstriche kennzeichnen den nächsten relevanten Einsatz. |
-| Drittes Markenzeichen | **Datumsnotation:** kompakte, typografisch eingeklammerte Datumsangaben statt farbiger Statuspillen. |
-| Farbe | Dunkles Violett für Aktionen, nahezu schwarzes Aubergine für Text und Menü, helles Mint ausschließlich als Signal auf dunklem Grund. |
-| Schriftgrößen | 42–54 px für den Fokus, 26–34 px für Abschnitte, 16–19 px für Nutzinhalt, 13–15 px für Metadaten. |
-| Flächen | Durchgehende Satzflächen, Linien und harte Farbwechsel. Keine Schatten. Kleine Radien nur bei Bedienelementen. |
-| Diagramme | Ereignisprotokoll, nach Datum sortiertes Aufgabenregister und Erstattungsbuch statt abstrakter Fortschrittsanzeigen. |
-| Internationalisierung | Einsatzspalten dürfen wachsen; Bezeichnungen dürfen umbrechen. Beträge und Codes bleiben zusammen. Keine Bedeutung ausschließlich durch Farbe. |
+| Element | Festlegung | Zweck |
+|---|---|---|
+| Tagesstempel | Große schmale Tageszahl neben Monat und Wochentag | Wiedererkennung; Orientierung im heutigen Tag |
+| Randregister | Senkrechte, ausgeschriebene Tätigkeiten am linken Satzrand | Unterscheidung von Zustellung, Abholung und Erstattung ohne Symbolsammlung |
+| Doppelregel | Zwei schmale violette Linien an entscheidenden inhaltlichen Übergängen | Wiederkehrendes typografisches Markenzeichen |
+| Schriftstufen | 54–76 px für Schlüsseldaten, 30–42 px für Titel, 17–21 px für Inhalte, 14–16 px für Kontext | Blickführung |
+| Farbe | Aubergine, kräftiges Violett, kühles Papierweiß | Abstand zu den Paketdienstfarben |
+| Flächen | Durchgehende Satzspalten und offene Tabellen; gefüllte Flächen nur mit funktionalem Grund | Keine austauschbare Karten-App |
+| Navigation | Kompakte, schwebende Satzleiste mit deutlich erkennbarem mittlerem Plus | Kurzer Daumenweg |
 
-[Gedächtnis] Für die Umsetzung würde ich mindestens 44 × 44 pt große Bedienflächen anstreben. Die kompakte iPhone-Menüleiste mit fünf Einträgen und dem langen Wort „Rücksendungen“ ist dabei die schwierigste Vorgabe.
+**Kennzeichnung des Wissensstands für alle nachfolgenden Entwürfe:**
 
-[Sicher] Sämtliche folgenden Sendungen, Codes, Adressen, Ereignisse und Beträge sind **fiktive Demonstrationsdaten**. Sie behaupten weder eine tatsächlich erfolgte Paketdienstabfrage noch die Gültigkeit eines Codes. Die Schriften müssen im umgebenden Dokument verfügbar sein. Die HTML-Blöcke sind statische Entwürfe, keine Funktions- oder Laufzeittests.
+- **[Sicher]** Die acht gelieferten Nachzeichnungen und die Anforderungen des Soll-Konzepts sind meine Vergleichsgrundlage. Die Unterschiede beziehen sich auf diese Nachzeichnungen, nicht auf eine selbst geprüfte aktuelle pkge-Version.
+- **[Gedächtnis]** Die beiden Schriftfamilien sind über Google Fonts erhältlich. Die Eignung für sämtliche benötigten Schriftzeichen muss anhand der acht tatsächlich vorgesehenen Sprachen geprüft werden.
+- **[Entwurf]** Namen, Sendungsnummern, Beträge, Codes, Orte und Ereignisse sind zusammenhängende Beispieldaten, keine echten Tracking-Auskünfte. Auch der dargestellte automatische Status ist ein Zielzustand nach P8.
+- **[Schätzung]** Die Gebrauchstauglichkeit und die Bewertungen unter Punkt 3 sind Expertenurteile, keine Testergebnisse. Die HTML-Entwürfe sind statisch; ich habe sie nicht auf einem iPhone gerendert oder vermessen.
 
-## 2. Bildschirmvarianten
+**Zum Rendern:** Die CSS-Variablen und beide Schriftfamilien einmal im umgebenden Dokument bereitstellen (IBM Plex Sans 400/500/600/700, Barlow Condensed 500/600/700). Die einzelnen Blöcke benötigen keine weiteren Klassenregeln. Der obere Systembereich und der untere Gestenbereich bleiben frei.
 
-### 1-a Einsatzliste: Statt einer gleichförmigen Sendungsliste führt eine Einsatzspalte durch die heute notwendigen Handlungen, getrennt von rein informativen Sendungsständen.
+# 2. Sechzehn Bildschirmvarianten
+
+### 1-a Tagesregister: Statt Suchfeld, gleichförmiger Paketliste und Werbefläche bestimmen Tagesstempel, senkrechte Tätigkeitsregister und eine nach Handlungsbedarf gegliederte Zeitungsspalte den Start.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
-      <b style="letter-spacing:1px">PAKETLOTSE</b>
-      <span style="color:var(--ac);font-weight:600">Archiv ↗</span>
+  <div style="padding:53px 20px 0">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="font:700 76px/.9 var(--font-num);color:var(--ac)">14</div>
+      <div style="font:600 20px/1.1 var(--font-head);letter-spacing:1px">MONTAG<br>DEZEMBER</div>
+      <div style="margin-left:auto;text-align:right;color:var(--ac);font-size:15px;font-weight:600">Archiv<br><span style="color:var(--sub);font-weight:400">Suchen</span></div>
     </div>
-    <div style="display:flex;align-items:end;justify-content:space-between;margin:17px 0 14px">
-      <div style="font:700 50px/1 var(--font-head)">Heute</div>
-      <b style="font:600 20px var(--font-head);letter-spacing:1px">[ MO 14 DEZ ]</b>
+    <div style="border-top:var(--rule);margin-top:17px;padding-top:12px">
+      <div style="font:700 35px/1.06 var(--font-head)">Das steht heute an.</div>
+      <div style="font-size:15px;color:var(--sub);margin-top:6px">3 Sendungen · 2 offene Erstattungen</div>
     </div>
-    <div style="background:var(--ac);color:var(--onac);padding:17px 16px 19px;display:flex;gap:14px">
-      <div style="font:700 48px/1 var(--font-head);color:var(--ac2);letter-spacing:-3px">//</div>
-      <div>
-        <div style="font:600 17px var(--font-head);letter-spacing:1px;color:var(--ac2)">ZUERST ERLEDIGEN</div>
-        <div style="font:700 29px/1.1 var(--font-head);margin:5px 0">Leselampe abholen</div>
-        <div style="font-size:16px">Frist heute · Kiosk am Park</div>
-        <div style="margin-top:14px;font-weight:700">Abholcode zeigen →</div>
+    <div style="display:grid;grid-template-columns:32px 1fr;margin-top:21px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;background:var(--ac);color:var(--onac);font:600 16px var(--font-head);letter-spacing:1.5px;padding:6px">ANKUNFT</div>
+      <div style="padding:12px 0 15px 14px;border-top:var(--hair)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:21px">Sneaker</b><b style="color:var(--ac);font-size:16px">Heute erwartet</b></div>
+        <div style="font-size:16px;margin-top:5px">DHL · In Zustellung</div>
+        <div style="font-size:14px;color:var(--sub);margin-top:5px">Laut DHL, Stand 08:14 Uhr</div>
       </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:end;margin-top:22px;padding-bottom:9px;border-bottom:var(--rule)">
-      <b style="font:700 26px var(--font-head)">Weitere Einsätze</b>
-      <span style="font-size:14px;color:var(--sub)">3 Einträge</span>
+    <div style="display:grid;grid-template-columns:32px 1fr;margin-top:12px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;background:var(--ink);color:var(--card);font:600 16px var(--font-head);letter-spacing:1.5px;padding:6px">ABHOLEN</div>
+      <div style="padding:12px 0 13px 14px;border-top:var(--hair)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:21px">Kopfhörer</b><b style="color:var(--warn);font-size:16px">Bis morgen</b></div>
+        <div style="font-size:16px;margin-top:5px">Paketshop · Kiosk am Park</div>
+        <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:10px">Abholcode zeigen →</div>
+      </div>
     </div>
-    <div style="display:grid;grid-template-columns:82px 1fr;gap:10px;padding:16px 0;border-bottom:var(--hair)">
-      <b style="font:700 20px var(--font-head);color:var(--warn)">PRÜFEN</b>
-      <div><b style="font-size:18px">Mantel · 64,90 €</b><div style="margin-top:4px;color:var(--sub);font-size:15px">Erstattung bis heute erwartet</div></div>
+    <div style="display:grid;grid-template-columns:32px 1fr;margin-top:12px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;background:var(--tint);color:var(--ac);font:600 16px var(--font-head);letter-spacing:1px;padding:6px">PRÜFEN</div>
+      <div style="padding:10px 0 12px 14px;border-top:var(--hair)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:21px">Erstattungen</b><b style="font:700 30px var(--font-num)">84,90 €</b></div>
+        <div style="font-size:16px;margin-top:3px">Mantel · 64,90 € heute erwartet</div>
+        <div style="font-size:14px;color:var(--sub);margin-top:5px">Außerdem offen: Buch · 20,00 €</div>
+      </div>
     </div>
-    <div style="display:grid;grid-template-columns:82px 1fr;gap:10px;padding:16px 0;border-bottom:var(--hair)">
-      <b style="font:700 20px var(--font-head);color:var(--ac)">WARTEN</b>
-      <div><b style="font-size:18px">Kopfhörer</b><div style="margin-top:4px;color:var(--sub);font-size:15px">DHL · In Zustellung</div></div>
+    <div style="margin-top:24px;border-top:var(--rule);padding-top:11px">
+      <div style="color:var(--sub);font:600 16px var(--font-head);letter-spacing:1px">NOCH OHNE TERMIN</div>
+      <div style="display:flex;justify-content:space-between;margin-top:9px;font-size:17px"><b>Kaffeemühle</b><span>GLS · Unterwegs</span></div>
     </div>
-    <div style="display:grid;grid-template-columns:82px 1fr;gap:10px;padding:16px 0;border-bottom:var(--hair)">
-      <b style="font:700 20px var(--font-head)">SENDEN</b>
-      <div><b style="font-size:18px">Wanderschuhe</b><div style="margin-top:4px;color:var(--sub);font-size:15px">Rücksendefrist: Mi, 16.12.</div></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 0">
-      <b style="font-size:17px">Alle offenen Sendungen</b><b style="color:var(--ac)">4 ansehen →</b>
-    </div>
-    <div style="font-size:14px;color:var(--sub)">Letzte Aktualisierung: heute, 08:14 Uhr</div>
   </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <b style="color:var(--ac2)">Sendungen</b><span>Abholen</span>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <span>Rücksendungen</span><span>Ich</span>
-  </nav>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span style="color:var(--ac2)">Sendungen</span><span>Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span>Rücksendungen</span><span>Ich</span>
+  </div>
 </div>
 ```
 
-### 1-b Datumsregie: Statt nach Sendungen ist der Start nach Fälligkeit gegliedert, mit einem eigenen Geldstreifen und einem chronologischen Aufgabenregister.
+### 1-b Terminspalte: Anstelle der Paketliste stehen ein zweispaltiger Terminsatz mit dominanten Datumszahlen, ein separates Geldregister und ein eigener Bereich für undatierte Sendungen.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ink);color:var(--onac);padding:52px 20px 20px">
-    <div style="display:flex;justify-content:space-between;font-size:15px"><b>PAKETLOTSE</b><span style="color:var(--ac2)">Archiv ↗</span></div>
-    <div style="font:700 43px/1 var(--font-head);margin:20px 0 13px"><span style="color:var(--ac2)">//</span> Was ansteht</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;border-top:var(--hair);padding-top:14px">
-      <div style="font-size:15px">Erstattungen<br>noch offen</div>
-      <b style="font:600 32px var(--font-num);color:var(--ac2)">84,90 € ↗</b>
+  <div style="padding:54px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 39px var(--font-head)">Sendungen</b>
+      <span style="font-size:15px;color:var(--ac);font-weight:600">Suchen · Archiv</span>
     </div>
-  </div>
-  <div style="padding:19px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
-      <b style="font:700 25px var(--font-head)">Nach Datum</b>
-      <span style="color:var(--ac);font-size:15px;font-weight:600">Nach Sendung ⇄</span>
-    </div>
-    <div style="display:grid;grid-template-columns:76px 1fr;border-top:var(--rule)">
-      <div style="padding-top:13px;color:var(--ac)">
-        <b style="font:700 29px var(--font-head)">[14]</b>
-        <div style="font-size:14px;font-weight:700">HEUTE</div>
+    <div style="border-top:var(--rule);margin-top:12px;display:grid;grid-template-columns:78px 1fr">
+      <div style="padding-top:15px;color:var(--ac)">
+        <div style="font:700 62px/.95 var(--font-num)">14</div>
+        <div style="font:600 17px var(--font-head)">MO · DEZ</div>
       </div>
-      <div>
-        <div style="padding:14px 0;border-bottom:var(--hair)">
-          <b style="font-size:18px">Leselampe abholen</b>
-          <div style="color:var(--warn);font-weight:600;margin-top:4px">Letzter Abholtag</div>
-          <div style="margin-top:7px;color:var(--ac);font-weight:600">Zum Code →</div>
-        </div>
-        <div style="padding:13px 0;border-bottom:var(--hair)">
-          <b>Mantel · 64,90 €</b>
-          <div style="font-size:15px;margin-top:4px;color:var(--sub)">Erstattung erwartet</div>
-        </div>
-        <div style="padding:13px 0"><b>Kopfhörer</b><div style="font-size:15px;color:var(--sub);margin-top:4px">DHL · In Zustellung</div></div>
+      <div style="padding:16px 0 17px 14px;border-left:var(--hair)">
+        <div style="font:600 17px var(--font-head);color:var(--ac);letter-spacing:1px">HEUTE ERWARTET</div>
+        <div style="font-size:23px;font-weight:700;margin-top:5px">Sneaker</div>
+        <div style="font-size:16px;margin-top:5px">DHL · In Zustellung</div>
+        <div style="margin-top:15px;padding-top:12px;border-top:var(--hair);font-size:17px"><b>Mantel · 64,90 €</b></div>
+        <div style="color:var(--sub);font-size:15px;margin-top:4px">Erstattung laut eigener Angabe</div>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:76px 1fr;border-top:var(--rule);padding:13px 0">
-      <div><b style="font:700 29px var(--font-head)">[16]</b><div style="font-size:14px">MI</div></div>
-      <div><b>Wanderschuhe</b><div style="font-size:15px;color:var(--sub);margin-top:4px">Letzter Rücksendetag</div></div>
+    <div style="display:grid;grid-template-columns:78px 1fr;border-top:var(--hair)">
+      <div style="padding-top:15px">
+        <div style="font:700 55px/.95 var(--font-num)">15</div>
+        <div style="font:600 17px var(--font-head)">DI · DEZ</div>
+      </div>
+      <div style="padding:15px 0 18px 14px;border-left:var(--hair)">
+        <div style="color:var(--warn);font:600 17px var(--font-head);letter-spacing:1px">LETZTER ABHOLTAG</div>
+        <div style="font-size:21px;font-weight:700;margin-top:5px">Kopfhörer</div>
+        <div style="font-size:16px;margin-top:5px">Kiosk am Park</div>
+        <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:9px">Code öffnen →</div>
+      </div>
     </div>
-    <div style="display:grid;grid-template-columns:76px 1fr;border-top:var(--hair);padding:13px 0">
-      <div><b style="font:700 29px var(--font-head)">[17]</b><div style="font-size:14px">DO</div></div>
-      <div><b>Bettwäsche</b><div style="font-size:15px;color:var(--sub);margin-top:4px">Abholfrist im Paketshop</div></div>
+    <div style="display:grid;grid-template-columns:78px 1fr;border-top:var(--hair)">
+      <div style="padding-top:13px">
+        <div style="font:700 45px/1 var(--font-num)">18</div>
+        <div style="font:600 16px var(--font-head)">FR · DEZ</div>
+      </div>
+      <div style="padding:15px 0 15px 14px;border-left:var(--hair)">
+        <b style="font-size:18px">Buch · 20,00 €</b>
+        <div style="color:var(--sub);font-size:15px;margin-top:5px">Erstattung erwartet</div>
+      </div>
     </div>
+    <div style="display:grid;grid-template-columns:28px 1fr;margin-top:18px;background:var(--tint)">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);padding:7px;text-align:center;color:var(--ac);font:600 14px var(--font-head)">GELD</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 13px 10px 5px">
+        <span style="font-size:16px;font-weight:600">Noch offen</span><b style="font:700 32px var(--font-num);color:var(--ac)">84,90 €</b>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding-top:15px;font-size:16px"><span>Kaffeemühle · GLS</span><span style="color:var(--sub)">Ohne Termin</span></div>
   </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <b style="color:var(--ac2)">Sendungen</b><span>Abholen</span>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <span>Rücksendungen</span><span>Ich</span>
-  </nav>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span style="color:var(--ac2)">Sendungen</span><span>Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span>Rücksendungen</span><span>Ich</span>
+  </div>
 </div>
 ```
 
-### 2-a Sofortscan: Anstelle des mehrteiligen Eingabeformulars öffnet das Plus unmittelbar einen großen Scanner mit anschließendem kompaktem Prüfabschnitt.
+### 2-a Nummernprüfung: Statt eines vollständigen Eingabeformulars mit Tastatur, Premium-Schalter und doppelter Speicheraktion zeigt eine Prüfseite die übernommene Nummer, den erkannten Dienst und genau eine abschließende Hauptaktion.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ink);color:var(--onac);padding:52px 20px 25px">
+  <div style="padding:54px 22px 0">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:16px">Abbrechen</b><span style="font-size:14px;color:var(--ac2)">Kamera aktiv</span>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Abbrechen</span>
+      <span style="font:600 16px var(--font-head);letter-spacing:1px;color:var(--sub)">NEUE SENDUNG</span>
     </div>
-    <div style="font:700 39px/1.1 var(--font-head);margin-top:23px">Nummer scannen</div>
-    <div style="font-size:15px;margin-top:9px">Sendungsnummer in den Rahmen halten.</div>
-    <div style="margin:29px 0 20px;border:var(--rule);border-color:var(--ac2);height:133px;display:flex;align-items:center;justify-content:center">
-      <div style="background:var(--card);color:var(--ink);padding:14px 10px;transform:rotate(-3deg);text-align:left">
-        <div style="font-size:12px;font-weight:600;letter-spacing:1px">SENDUNGSNUMMER</div>
-        <div style="font:600 19px var(--font-num);margin-top:5px">00340434161234567890</div>
+    <div style="font:700 43px/1.03 var(--font-head);margin-top:34px">Stimmt der<br>Paketdienst?</div>
+    <div style="margin-top:25px;border-top:var(--rule);padding-top:13px">
+      <div style="display:flex;justify-content:space-between;font-size:15px;color:var(--sub)">
+        <span>Aus Zwischenablage</span><span style="color:var(--ac);font-weight:600">Ändern</span>
       </div>
+      <div style="font:600 33px/1.25 var(--font-num);letter-spacing:1px;margin-top:8px;overflow-wrap:anywhere">00340434161234567890</div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:16px">
-      <b style="color:var(--ac2)">// Erfasst</b><b>Stattdessen einfügen</b>
-    </div>
-  </div>
-  <div style="padding:23px 20px">
-    <div style="font:700 31px var(--font-head)">Kurz prüfen</div>
-    <div style="margin-top:15px;font:600 20px var(--font-num);font-variant-numeric:tabular-nums">00340434161234567890</div>
-    <div style="padding:17px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;align-items:center">
-      <div><b style="font-size:19px">DHL</b><div style="color:var(--ok);font-size:14px;margin-top:3px">Am Nummernmuster erkannt</div></div>
-      <b style="color:var(--ac)">Ändern</b>
-    </div>
-    <div style="padding:17px 0;border-bottom:var(--hair);color:var(--ac);font-weight:600">+ Namen ergänzen, falls gewünscht</div>
-    <div style="font-size:14px;color:var(--sub);line-height:1.4;margin-top:17px">Das Kamerabild bleibt auf diesem iPhone.</div>
-  </div>
-  <div style="position:absolute;bottom:42px;left:20px;right:20px">
-    <div style="background:var(--ac);color:var(--onac);padding:18px;border-radius:var(--radius);font-size:19px;font-weight:700;display:flex;justify-content:space-between">
-      <span>Sendung speichern</span><span>→</span>
-    </div>
-  </div>
-</div>
-```
-
-### 2-b Nummernwerkstatt: Die Nummer selbst ist das Hauptelement, und bei uneindeutiger Erkennung wird die Dienstwahl unmittelbar mit dem Speichern verbunden.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--ac)">← Zurück</b><span style="font-size:14px;color:var(--sub)">Neue Sendung</span></div>
-    <div style="font:700 44px/1 var(--font-head);margin-top:28px">Welche Nummer?</div>
-    <div style="display:flex;gap:12px;align-items:center;margin:23px 0 16px">
-      <div style="background:var(--ac);color:var(--onac);padding:15px 20px;border-radius:var(--radius);font-weight:700">Einfügen</div>
-      <div style="padding:14px 18px;color:var(--ac);font-weight:700">Scannen ↗</div>
-    </div>
-    <div style="background:var(--card);padding:17px 13px 20px;border-bottom:var(--rule)">
-      <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--sub)"><span>Aus der Zwischenablage</span><b style="color:var(--ac)">Bearbeiten</b></div>
-      <div style="font:600 27px var(--font-num);margin-top:13px;letter-spacing:0.5px">123456789012</div>
-    </div>
-    <div style="margin-top:28px;display:flex;gap:13px">
-      <b style="font:700 40px/1 var(--font-head);color:var(--warn)">//</b>
+    <div style="background:var(--tint);padding:20px 16px;margin-top:22px;display:grid;grid-template-columns:1fr auto;align-items:center">
       <div>
-        <div style="font:700 29px/1.1 var(--font-head)">Dienst nicht eindeutig.</div>
-        <div style="font-size:16px;line-height:1.4;margin-top:8px">Welcher Paketdienst steht in deiner Versandmail?</div>
+        <div style="color:var(--ok);font-size:15px;font-weight:600">Am Nummernmuster erkannt</div>
+        <div style="font:700 46px/1 var(--font-head);margin-top:5px">DHL</div>
       </div>
+      <div style="font-size:16px;color:var(--ac);font-weight:600">Ändern →</div>
     </div>
-    <div style="margin-top:22px;border-top:var(--rule)">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:19px 0;border-bottom:var(--hair)">
-        <b style="font-size:20px">DHL</b><b style="color:var(--ac)">Als DHL speichern →</b>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:19px 0;border-bottom:var(--hair)">
-        <b style="font-size:20px">FedEx</b><b style="color:var(--ac)">Als FedEx speichern →</b>
-      </div>
-      <div style="padding:18px 0;color:var(--ac);font-weight:600">Anderen Paketdienst wählen</div>
+    <div style="margin-top:28px;border-top:var(--hair);padding:17px 0;display:flex;justify-content:space-between">
+      <span style="font-size:17px;font-weight:600">Name hinzufügen</span>
+      <span style="color:var(--sub);font-size:16px">Optional</span>
     </div>
-    <div style="margin-top:15px;color:var(--sub);font-size:15px;line-height:1.45">Du kannst der Sendung nach dem Speichern einen Namen geben.</div>
+    <div style="border-top:var(--hair);border-bottom:var(--hair);padding:17px 0;display:flex;justify-content:space-between">
+      <span style="font-size:17px;font-weight:600">Erinnerung</span>
+      <span style="color:var(--ac);font-size:16px">Später</span>
+    </div>
+    <div style="font-size:15px;line-height:1.45;color:var(--sub);margin-top:23px">Die Erkennung erfolgt auf diesem iPhone. Für die Statusabfrage werden nur Nummer und Paketdienst übermittelt.</div>
   </div>
-  <div style="position:absolute;bottom:40px;left:20px;right:20px;border-top:var(--hair);padding-top:13px;color:var(--sub);font-size:14px">Keine automatische Auswahl bei Zweifeln.</div>
+  <div style="position:absolute;bottom:40px;left:22px;right:22px">
+    <div style="display:flex;justify-content:space-between;font-weight:600;color:var(--ac);font-size:16px;padding:14px 2px">Erneut scannen<span>Andere Nummer</span></div>
+    <div style="background:var(--ac);color:var(--onac);border-radius:var(--radius);text-align:center;padding:17px;font-size:19px;font-weight:600">Sendung speichern</div>
+  </div>
 </div>
 ```
 
-### 3-a Ereignisprotokoll: Statt Statuskarte, Kartenplatzhalter und Punktzeitleiste erhält die Sendung einen groß gesetzten Ist-Stand und ein nach Tagen gegliedertes Ereignisprotokoll.
+### 2-b Dienstentscheid: Statt stiller automatischer Zuordnung und eines langen Formulars strukturiert eine nummernbezogene Entscheidungstabelle die Auswahl bei mehreren möglichen Diensten.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="color:var(--ac)">← Sendungen</b><b style="font-size:17px">Bearbeiten</b>
+  <div style="background:var(--ink);color:var(--card);padding:54px 22px 25px">
+    <div style="display:flex;justify-content:space-between;font-size:16px;color:var(--ac2)">
+      <span>Abbrechen</span><span>Neu scannen</span>
     </div>
-    <div style="margin-top:28px;font-size:19px;font-weight:600">Kopfhörer · DHL</div>
-    <div style="font:700 47px/1 var(--font-head);color:var(--ac);margin-top:9px">In Zustellung</div>
-    <div style="margin-top:11px;font-size:16px">Heute erwartet · Angabe von DHL</div>
-    <div style="margin-top:19px;display:flex;justify-content:space-between;align-items:center;border-top:var(--hair);border-bottom:var(--hair);padding:14px 0">
-      <span style="font:500 16px var(--font-num)">00340434161234567890</span><b style="color:var(--ac);font-size:14px">Kopieren</b>
-    </div>
-    <div style="color:var(--ac);font-weight:700;padding:17px 0;font-size:17px">Beim Paketdienst ansehen ↗</div>
-    <div style="display:flex;justify-content:space-between;align-items:end;border-bottom:var(--rule);padding-bottom:8px;margin-top:9px">
-      <b style="font:700 28px var(--font-head)">Verlauf</b>
-      <span style="font-size:14px;color:var(--sub)">Quelle: DHL</span>
-    </div>
-    <div style="font:700 18px var(--font-head);letter-spacing:1px;margin-top:13px;color:var(--ac)">[ MO 14 DEZ ]</div>
-    <div style="display:grid;grid-template-columns:68px 1fr;padding:12px 0;border-bottom:var(--hair)">
-      <b style="font:600 16px var(--font-num)">08:14</b>
-      <div><b>In Zustellung</b><div style="font-size:14px;color:var(--sub)">Köln</div></div>
-    </div>
-    <div style="display:grid;grid-template-columns:68px 1fr;padding:12px 0;border-bottom:var(--hair)">
-      <span>05:02</span><div>Im Zustellzentrum<div style="font-size:14px;color:var(--sub)">Köln</div></div>
-    </div>
-    <div style="font:700 18px var(--font-head);letter-spacing:1px;margin-top:13px">[ SO 13 DEZ ]</div>
-    <div style="display:grid;grid-template-columns:68px 1fr;padding:12px 0;border-bottom:var(--hair)">
-      <span>22:40</span><div>Im Paketzentrum bearbeitet<div style="font-size:14px;color:var(--sub)">Hagen</div></div>
-    </div>
-    <div style="padding-top:14px;color:var(--ac);font-weight:600">Frühere Ereignisse anzeigen</div>
+    <div style="font:600 16px var(--font-head);letter-spacing:1.5px;margin-top:31px;color:var(--ac2)">GESCANNTE NUMMER</div>
+    <div style="font:700 43px/1.15 var(--font-num);letter-spacing:2px;margin-top:7px">123456789012</div>
+    <div style="margin-top:12px;font-size:15px">Nummer bearbeiten →</div>
   </div>
-  <div style="position:absolute;left:20px;right:20px;bottom:40px">
-    <div style="font-size:14px;color:var(--sub);margin-bottom:10px">Schon angekommen?</div>
-    <div style="background:var(--ac);color:var(--onac);padding:17px;border-radius:var(--radius);font-weight:700;display:flex;justify-content:space-between">
+  <div style="padding:26px 22px 0">
+    <div style="font:700 35px/1.05 var(--font-head)">Wer befördert<br>das Paket?</div>
+    <div style="color:var(--sub);font-size:16px;line-height:1.4;margin-top:12px">Das Nummernmuster ist nicht eindeutig. Bitte mit der Versandmail vergleichen.</div>
+    <div style="border-top:var(--rule);margin-top:23px">
+      <div style="display:grid;grid-template-columns:42px 1fr auto;align-items:center;padding:16px 0;border-bottom:var(--hair)">
+        <span style="font:600 23px var(--font-num);color:var(--sub)">01</span>
+        <b style="font-size:20px">DHL</b>
+        <span style="font-size:16px;color:var(--ac);font-weight:600">Auswählen</span>
+      </div>
+      <div style="display:grid;grid-template-columns:42px 1fr auto;align-items:center;padding:16px 0;border-bottom:var(--hair)">
+        <span style="font:600 23px var(--font-num);color:var(--sub)">02</span>
+        <b style="font-size:20px">FedEx</b>
+        <span style="font-size:16px;color:var(--ac);font-weight:600">Auswählen</span>
+      </div>
+      <div style="display:grid;grid-template-columns:42px 1fr auto;align-items:center;padding:16px 0;border-bottom:var(--hair)">
+        <span style="font:600 23px var(--font-num);color:var(--sub)">03</span>
+        <span style="font-size:17px;font-weight:600">Anderer Paketdienst</span>
+        <span style="font-size:17px;color:var(--ac)">→</span>
+      </div>
+    </div>
+    <div style="margin-top:20px;color:var(--ac);font-size:16px;font-weight:600">Name ergänzen · optional</div>
+  </div>
+  <div style="position:absolute;bottom:40px;left:22px;right:22px">
+    <div style="font-size:15px;color:var(--sub);margin-bottom:12px">Noch kein Paketdienst gewählt.</div>
+    <div style="background:var(--line);color:var(--sub);border-radius:var(--radius);padding:17px;text-align:center;font-size:19px;font-weight:600">Sendung speichern</div>
+  </div>
+</div>
+```
+
+**Widerspruch zu P2:** Drei Tipps sind für den eindeutigen Normalfall erreichbar: Plus → Scannen/Einfügen → Speichern. Bei einem mehrdeutigen Muster ist eine zusätzliche bewusste Auswahl sinnvoll und möglicherweise erforderlich. Ich würde niemals den Sperrfehler aus dem Freigabetest riskieren, um eine pauschale Drei-Tipps-Behauptung zu retten. Die konkreten Nummernmuster im Entwurf sind illustrative Testdaten, keine validierte Erkennungslogik.
+
+### 3-a Laufzettel: Statt Statuskarte, Kartenplatzhalter und vertikaler Punktlinie führt ein typografisches Ereignisprotokoll mit eigenen Zeitspalten und einer festen Bearbeitungsleiste durch die Sendung.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:53px 20px 0">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-size:16px;font-weight:600">
+      <span>← Sendungen</span><span>Bearbeiten</span>
+    </div>
+    <div style="font:700 42px/1 var(--font-head);margin-top:24px">Sneaker</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px">
+      <span style="font:600 20px var(--font-num);letter-spacing:.5px">DHL · 00340434161234567890</span>
+      <span style="color:var(--ac);font-size:14px">Kopieren</span>
+    </div>
+    <div style="margin-top:24px;border-top:var(--rule);padding-top:15px">
+      <div style="font:700 35px/1.1 var(--font-head);color:var(--ac)">In Zustellung</div>
+      <div style="font-size:17px;margin-top:6px">Heute erwartet · laut DHL</div>
+      <div style="font-size:14px;color:var(--sub);margin-top:5px">Letzte Abfrage heute um 09:32 Uhr</div>
+    </div>
+    <div style="background:var(--tint);padding:14px 13px;font-size:16px;font-weight:600;color:var(--ac);margin-top:18px;display:flex;justify-content:space-between">
+      <span>Beim Paketdienst ansehen</span><span>↗</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:24px">
+      <b style="font:700 26px var(--font-head)">Verlauf</b><span style="color:var(--sub);font-size:14px">Neueste zuerst</span>
+    </div>
+    <div style="border-top:var(--hair);margin-top:9px">
+      <div style="display:grid;grid-template-columns:85px 1fr;padding:12px 0;border-bottom:var(--hair)">
+        <div style="font:700 23px var(--font-num);color:var(--ac)">08:14</div>
+        <div style="font-size:16px"><b>In Zustellung</b><div style="color:var(--sub);font-size:14px;margin-top:3px">Heute · Köln</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:85px 1fr;padding:12px 0;border-bottom:var(--hair)">
+        <div style="font:600 23px var(--font-num)">05:02</div>
+        <div style="font-size:16px"><b>Im Zustellzentrum</b><div style="color:var(--sub);font-size:14px;margin-top:3px">Heute · Köln</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:85px 1fr;padding:12px 0;border-bottom:var(--hair)">
+        <div style="font:600 23px var(--font-num)">22:40</div>
+        <div style="font-size:16px"><b>Im Paketzentrum</b><div style="color:var(--sub);font-size:14px;margin-top:3px">13. Dez. · Hagen</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:85px 1fr;padding:12px 0">
+        <div style="font:600 23px var(--font-num)">16:31</div>
+        <div style="font-size:16px"><b>Elektronisch angekündigt</b><div style="color:var(--sub);font-size:14px;margin-top:3px">12. Dez. · DHL</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:39px;left:20px;right:20px;display:grid;grid-template-columns:1fr 112px;gap:10px">
+    <div style="background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:16px 5px;text-align:center;font-size:17px;font-weight:600">Stand eintragen</div>
+    <div style="background:var(--tint);color:var(--ac);border-radius:var(--radius);padding:16px 5px;text-align:center;font-size:17px;font-weight:600">Erinnern</div>
+  </div>
+</div>
+```
+
+### 3-b Stationssatz: Anstelle einer Kartenfläche und eines einzigen senkrechten Verlaufs verbinden ein horizontaler Ortsvergleich, ein nach Tagen gruppiertes Logbuch und eine direkt sichtbare manuelle Statusaktion die Informationen.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:54px 20px 0">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600;font-size:16px"><span>← Zur Liste</span><span>Mehr</span></div>
+    <div style="font-size:17px;font-weight:600;margin-top:24px">Sneaker · DHL</div>
+    <div style="font:700 43px/1.05 var(--font-head);margin-top:5px">Heute erwartet.</div>
+    <div style="font-size:16px;color:var(--sub);margin-top:6px">In Zustellung seit 08:14 Uhr · laut DHL</div>
+    <div style="background:var(--ink);color:var(--card);padding:18px 16px;margin-top:22px">
+      <div style="font:600 16px var(--font-head);letter-spacing:1px;color:var(--ac2)">LETZTE GEMELDETE ORTE</div>
+      <div style="display:grid;grid-template-columns:1fr 45px 1fr;align-items:center;margin-top:15px">
+        <div><b style="font:700 33px var(--font-head)">Hagen</b><div style="font-size:14px;margin-top:4px">13.12. · 22:40</div></div>
+        <span style="font-size:30px;color:var(--ac2)">→</span>
+        <div><b style="font:700 33px var(--font-head);color:var(--ac2)">Köln</b><div style="font-size:14px;margin-top:4px">14.12. · 08:14</div></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:17px;color:var(--ac);font-size:16px;font-weight:600">
+      <span>Beim Paketdienst ansehen ↗</span><span>Nummer</span>
+    </div>
+    <div style="margin-top:26px;border-top:var(--rule);display:grid;grid-template-columns:65px 1fr;padding-top:14px">
+      <div style="font:700 29px var(--font-num)">14.12.</div>
+      <div style="border-left:var(--hair);padding-left:13px">
+        <div style="font-size:16px"><b>08:14</b> · In Zustellung</div>
+        <div style="font-size:16px;margin-top:14px"><b>05:02</b> · Zustellzentrum Köln</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:65px 1fr;border-top:var(--hair);margin-top:17px;padding-top:13px">
+      <div style="font:700 27px var(--font-num)">13.12.</div>
+      <div style="border-left:var(--hair);padding:4px 0 4px 13px;font-size:16px"><b>22:40</b> · Paketzentrum Hagen</div>
+    </div>
+    <div style="display:grid;grid-template-columns:65px 1fr;border-top:var(--hair);margin-top:17px;padding-top:13px">
+      <div style="font:700 27px var(--font-num)">12.12.</div>
+      <div style="border-left:var(--hair);padding:4px 0 4px 13px;font-size:16px"><b>16:31</b> · Angekündigt</div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:40px;left:20px;right:20px">
+    <div style="font-size:15px;color:var(--sub);margin-bottom:10px">Eigene Angabe, nicht vom Paketdienst</div>
+    <div style="background:var(--tint);color:var(--ac);padding:16px 14px;display:flex;justify-content:space-between;font-size:17px;font-weight:600;border-radius:var(--radius)">
       <span>Als zugestellt markieren</span><span>→</span>
     </div>
   </div>
 </div>
 ```
 
-### 3-b Stationswechsel: Ein kontrastreicher Statuskopf und eine horizontale Gegenüberstellung tatsächlicher Stationen ersetzen die große Karte und die durchgehend vertikale Darstellung.
+### 4-a Vorzeigefläche: Statt einer gewöhnlichen Sendungsdetailseite stehen ein großformatiges Zahlenfeld, eine getrennte Ortsanschrift und eine eigenständige Friststeuerung im Mittelpunkt.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ink);color:var(--onac);padding:52px 20px 25px">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b>← Zurück</b><span>Ändern</span></div>
-    <div style="margin-top:25px;font:700 42px/1 var(--font-head)">Kopfhörer</div>
-    <div style="margin-top:8px;color:var(--ac2);font:600 27px var(--font-head)">// In Zustellung</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;border-top:var(--hair);padding-top:15px;margin-top:20px;font-size:15px">
-      <span>DHL · 00340434161234567890</span><b style="color:var(--ac2)">Kopie</b>
+  <div style="padding:53px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 39px var(--font-head)">Abholen</b>
+      <span style="color:var(--ac);font-size:16px;font-weight:600">Bearbeiten</span>
     </div>
-  </div>
-  <div style="padding:22px 20px 0">
-    <div style="font:700 28px var(--font-head)">Letzte Stationen</div>
-    <div style="display:grid;grid-template-columns:1fr 35px 1fr;align-items:center;margin-top:18px">
-      <div style="border-top:var(--rule);padding-top:12px">
-        <div style="font-size:14px;color:var(--sub)">So, 13.12.</div>
-        <b style="font-size:22px">Hagen</b>
-        <div style="font-size:15px;margin-top:5px">Paketzentrum</div>
+    <div style="font-size:17px;margin-top:6px">Kopfhörer · Paketshop</div>
+    <div style="margin-top:22px;background:var(--card);padding:18px 16px 17px;border-top:var(--rule)">
+      <div style="display:flex;justify-content:space-between;color:var(--sub);font-size:15px">
+        <span>Abholcode</span><span>Selbst eingetragen</span>
       </div>
-      <b style="text-align:center;font-size:23px;color:var(--ac)">→</b>
-      <div style="border-top:var(--rule);border-color:var(--ac);padding-top:12px">
-        <div style="font-size:14px;color:var(--sub)">Mo, 14.12.</div>
-        <b style="font-size:22px;color:var(--ac)">Köln</b>
-        <div style="font-size:15px;margin-top:5px">Zustellung</div>
+      <div style="font:700 75px/1.15 var(--font-num);letter-spacing:3px;margin-top:10px;text-align:center">482 619</div>
+      <div style="color:var(--ac);font-size:16px;font-weight:600;text-align:center;padding-top:13px;border-top:var(--hair);margin-top:12px">Im Vollbild zeigen</div>
+    </div>
+    <div style="display:grid;grid-template-columns:32px 1fr;margin-top:23px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);background:var(--ink);color:var(--card);text-align:center;padding:7px;font:600 16px var(--font-head);letter-spacing:1px">ORT</div>
+      <div style="padding:3px 0 5px 14px">
+        <div style="font-size:22px;font-weight:700">Kiosk am Park</div>
+        <div style="font-size:16px;margin-top:5px">Parkweg 8 · 50667 Köln</div>
+        <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:9px">Route öffnen ↗</div>
       </div>
     </div>
-    <div style="background:var(--tint);padding:16px;margin-top:24px">
-      <b style="font-size:18px">Heute erwartet</b>
-      <div style="font-size:14px;margin-top:5px">Angabe von DHL · kein Zeitfenster</div>
+    <div style="display:grid;grid-template-columns:32px 1fr;margin-top:20px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);background:var(--tint);color:var(--ac);text-align:center;padding:7px;font:600 16px var(--font-head);letter-spacing:1px">FRIST</div>
+      <div style="padding:3px 0 5px 14px">
+        <div style="font:700 30px var(--font-head);color:var(--warn)">Bis morgen, 15. Dez.</div>
+        <div style="font-size:16px;margin-top:4px">Erinnerung heute um 17:00 Uhr</div>
+        <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:8px">Erinnerung ändern</div>
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:end;margin-top:23px;padding-bottom:9px;border-bottom:var(--rule)">
-      <b style="font:700 25px var(--font-head)">Heute in Köln</b>
-      <span style="font-size:14px">14.12.</span>
-    </div>
-    <div style="display:flex;gap:20px;padding:13px 0;border-bottom:var(--hair)"><b>08:14</b><b>In Zustellung</b></div>
-    <div style="display:flex;gap:20px;padding:13px 0;border-bottom:var(--hair)"><span>05:02</span><span>Im Zustellzentrum</span></div>
-    <div style="padding:15px 0;font-weight:600;color:var(--ac)">Gesamte Zeitleiste →</div>
+    <div style="margin-top:22px;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:16px;text-align:center;font-size:18px;font-weight:600">Als abgeholt markieren</div>
+    <div style="font-size:14px;color:var(--sub);margin-top:10px;line-height:1.35">Falls verlangt: Ausweis oder Originalnachricht mitbringen.</div>
   </div>
-  <div style="position:absolute;bottom:40px;left:20px;right:20px">
-    <div style="color:var(--ac);font-weight:700;padding:15px 0">Beim Paketdienst ansehen ↗</div>
-    <div style="padding:16px;border:var(--rule);border-color:var(--ac);color:var(--ac);font-weight:700;border-radius:var(--radius)">Als zugestellt markieren</div>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span>Sendungen</span><span style="color:var(--ac2)">Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span>Rücksendungen</span><span>Ich</span>
   </div>
 </div>
 ```
 
-### 4-a Vorzeigen: Statt eines verkürzten Sendungsverlaufs stehen der groß gesetzte persönliche Abholcode, die heutige Frist und der konkrete Abholort im Vordergrund.
+### 4-b Abholrunde: Statt eines einzelnen Paketverlaufs organisiert eine nach Abholorten gegliederte Arbeitsliste mehrere Fristen, eine aufgeklappte Codezeile und ortsbezogene Aktionen.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div style="font:700 42px/1 var(--font-head)">Abholen</div>
-      <span style="font-size:16px;color:var(--ac);font-weight:600">2 bereit</span>
+  <div style="padding:54px 20px 0">
+    <div style="font:700 38px/1.04 var(--font-head)">Zwei Wege<br>zum Abholen.</div>
+    <div style="margin-top:10px;color:var(--sub);font-size:16px">Nach letzter Abholmöglichkeit sortiert</div>
+    <div style="border-top:var(--rule);margin-top:22px;display:grid;grid-template-columns:70px 1fr;padding-top:14px">
+      <div style="color:var(--warn)">
+        <div style="font:700 49px/.95 var(--font-num)">15</div>
+        <div style="font:600 17px var(--font-head)">DI · DEZ</div>
+      </div>
+      <div style="border-left:var(--hair);padding-left:14px">
+        <div style="font-size:21px;font-weight:700">Kiosk am Park</div>
+        <div style="font-size:16px;margin-top:4px">Parkweg 8 · Köln</div>
+        <div style="font-size:15px;color:var(--sub);margin-top:5px">Kopfhörer · Paketshop</div>
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding:12px 0;border-top:var(--rule);border-bottom:var(--hair)">
-      <b style="font-size:19px">Leselampe</b><b style="color:var(--warn)">Nur bis heute</b>
+    <div style="background:var(--ink);color:var(--card);padding:15px 16px;margin-top:17px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span style="color:var(--ac2)">Ihr Abholcode</span><span>Vergrößern</span>
+      </div>
+      <div style="font:700 62px/1.1 var(--font-num);letter-spacing:4px;margin-top:6px">482 619</div>
     </div>
+    <div style="font-size:16px;margin-top:13px;display:flex;justify-content:space-between">
+      <span>Heute, 17:00 Uhr erinnern</span><span style="color:var(--ok);font-weight:600">Aktiv</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-size:16px;font-weight:600;padding:16px 0;border-bottom:var(--hair)">
+      <span>Route öffnen ↗</span><span>Abgeholt</span>
+    </div>
+    <div style="display:grid;grid-template-columns:70px 1fr;margin-top:20px">
+      <div><div style="font:700 44px/.95 var(--font-num)">18</div><div style="font:600 17px var(--font-head)">FR · DEZ</div></div>
+      <div style="border-left:var(--hair);padding-left:14px">
+        <div style="font-size:20px;font-weight:700">Filiale am Markt</div>
+        <div style="font-size:16px;margin-top:4px">Marktstraße 12 · Köln</div>
+        <div style="font-size:15px;color:var(--sub);margin-top:5px">Bettwäsche · Filiale</div>
+        <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:12px">Abholhinweise öffnen →</div>
+      </div>
+    </div>
+    <div style="margin-top:23px;border-top:var(--hair);padding-top:12px;color:var(--sub);font-size:14px;line-height:1.4">Codes und Hinweise stammen aus Ihren eigenen Einträgen.</div>
   </div>
-  <div style="margin-top:18px;padding:20px;background:var(--ink);color:var(--onac)">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="color:var(--ac2);font:700 20px var(--font-head);letter-spacing:1px">// DEIN ABHOLCODE</b>
-      <span style="font-size:14px">Ausblenden</span>
-    </div>
-    <div style="font:700 56px/1.4 var(--font-num);letter-spacing:3px;font-variant-numeric:tabular-nums">M7K 48P</div>
-    <div style="font-size:14px">Von dir eingetragen · Zum Vorzeigen</div>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span>Sendungen</span><span style="color:var(--ac2)">Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span>Rücksendungen</span><span>Ich</span>
   </div>
-  <div style="padding:20px 20px 0">
-    <div style="font:700 29px var(--font-head)">Kiosk am Park</div>
-    <div style="font-size:17px;margin-top:5px">Neusser Straße 180, Köln</div>
-    <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:13px">Weg anzeigen ↗</div>
-    <div style="margin-top:21px;padding:14px 0;border-top:var(--hair);border-bottom:var(--hair);display:flex;justify-content:space-between;align-items:center">
-      <div><b>Erinnerung</b><div style="font-size:14px;color:var(--sub);margin-top:4px">Heute um 16:00 Uhr</div></div>
-      <b style="color:var(--ac)">Ändern</b>
-    </div>
-    <div style="background:var(--ac);color:var(--onac);font-weight:700;padding:16px;border-radius:var(--radius);margin-top:16px;display:flex;justify-content:space-between">
-      <span>Als abgeholt markieren</span><span>→</span>
-    </div>
-    <div style="margin-top:21px;padding-top:12px;border-top:var(--rule);display:flex;justify-content:space-between;align-items:center">
-      <div><b>Bettwäsche</b><div style="font-size:14px;color:var(--sub);margin-top:3px">Paketshop · bis Do, 17.12.</div></div>
-      <b style="color:var(--ac)">Code →</b>
-    </div>
-  </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <span>Sendungen</span><b style="color:var(--ac2)">Abholen</b>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <span>Rücksendungen</span><span>Ich</span>
-  </nav>
 </div>
 ```
 
-### 4-b Ortsregister: Statt einer einzelnen Sendungsdetailseite bündelt ein nach Abholorten sortiertes Register mehrere Sendungen und zeigt Codes erst innerhalb des ausgewählten Ortes.
+**Produktgrenze:** Ein selbst eingetragener Zahlen- oder Textcode ist nicht automatisch ein gültiger Ersatz für einen dynamischen Code, einen erforderlichen Barcode oder eine Freigabe in der Original-App. Deshalb enthält 4-b ausdrücklich auch Abholhinweise ohne darstellbaren Code. Ein generischer Barcode aus einer geratenen Kodierung wäre ein gefährlicher Produktfehler.
+
+### 5-a Erstattungsbuch: Statt eines Archivs zugestellter Pakete stehen ein offener Geldsaldo, eine kaufmännische Betragsaufstellung und ein getrenntes Register noch abzusendender Retouren im Vordergrund.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="font-size:15px;color:var(--sub);font-weight:600">ABHOLEN · 2 ORTE</div>
-    <div style="font:700 42px/1.05 var(--font-head);margin-top:12px">Wohin musst du?</div>
-    <div style="display:flex;justify-content:space-between;margin-top:19px;font-size:15px"><b style="color:var(--ac)">Nach Frist</b><span>Nach Ort sortieren</span></div>
-    <div style="padding:15px 0;border-top:var(--rule);margin-top:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font:700 24px var(--font-head);color:var(--warn)">[ HEUTE ]</b>
-        <b style="color:var(--ac)">Route ↗</b>
-      </div>
-      <div style="font:700 29px var(--font-head);margin-top:7px">Kiosk am Park</div>
-      <div style="font-size:16px;margin-top:4px">Neusser Straße 180, Köln</div>
+  <div style="padding:53px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 36px var(--font-head)">Rücksendungen</b>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Neu</span>
     </div>
-    <div style="border-left:var(--rule);border-color:var(--ac);padding:4px 0 5px 15px">
-      <div style="display:flex;justify-content:space-between">
-        <b style="font-size:18px">Leselampe</b><span style="font-size:14px;color:var(--sub)">Hermes</span>
-      </div>
-      <div style="background:var(--card);padding:12px 13px;margin-top:12px">
-        <div style="font-size:14px;color:var(--sub)">Dein eingetragener Code</div>
-        <div style="font:700 43px/1.35 var(--font-num);letter-spacing:2px">M7K 48P</div>
-        <b style="font-size:15px;color:var(--ac)">Code ausblenden</b>
-      </div>
-      <div style="margin-top:15px;display:flex;justify-content:space-between;align-items:center;font-size:15px">
-        <span>Erinnerung: 16:00</span><b style="color:var(--ac)">Ändern</b>
-      </div>
-      <div style="margin-top:17px;font-weight:700;color:var(--ac)">Abholung bestätigen →</div>
+    <div style="border-top:var(--rule);margin-top:15px;padding-top:15px">
+      <div style="font-size:17px;font-weight:600">Noch offen</div>
+      <div style="font:700 69px/1 var(--font-num);color:var(--ac);margin-top:4px">84,90 €</div>
+      <div style="font-size:15px;color:var(--sub);margin-top:8px">2 abgeschickte Rücksendungen</div>
     </div>
-    <div style="border-top:var(--rule);margin-top:20px;padding-top:13px">
-      <b style="font:700 20px var(--font-head)">[ DO 17 DEZ ]</b>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
-        <div><b style="font-size:18px">Paketshop am Ring</b><div style="color:var(--sub);font-size:15px;margin-top:5px">Bettwäsche · 1 Sendung</div></div>
-        <b style="color:var(--ac)">Öffnen</b>
+    <div style="display:flex;justify-content:space-between;margin-top:24px;font:600 16px var(--font-head);letter-spacing:1px;color:var(--sub);padding-bottom:8px;border-bottom:var(--hair)">
+      <span>ERSTATTUNG ERWARTET</span><span>BETRAG</span>
+    </div>
+    <div style="padding:13px 0;border-bottom:var(--hair)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b style="font-size:20px">Mantel</b><b style="font:700 28px var(--font-num)">64,90 €</b>
+      </div>
+      <div style="margin-top:3px;font-size:15px;color:var(--sub)">Abgeschickt am 3. Dezember</div>
+      <div style="display:flex;justify-content:space-between;margin-top:9px;font-size:16px;font-weight:600">
+        <span style="color:var(--warn)">Bis heute erwartet</span><span style="color:var(--ac)">Prüfen →</span>
       </div>
     </div>
+    <div style="padding:13px 0;border-bottom:var(--hair)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b style="font-size:20px">Buch</b><b style="font:700 28px var(--font-num)">20,00 €</b>
+      </div>
+      <div style="margin-top:3px;font-size:15px;color:var(--sub)">Abgeschickt am 8. Dezember</div>
+      <div style="display:flex;justify-content:space-between;margin-top:9px;font-size:16px">
+        <span>Bis 18. Dez. erwartet</span><span style="color:var(--ac);font-weight:600">Ändern</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:30px 1fr;margin-top:20px;background:var(--tint)">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;padding:6px;font:600 15px var(--font-head);color:var(--ac)">FRIST</div>
+      <div style="padding:14px 13px 14px 8px">
+        <div style="font-size:18px;font-weight:700">Gürtel noch absenden</div>
+        <div style="font-size:16px;margin-top:4px">Rücksendefrist: 16. Dezember</div>
+        <div style="font-size:16px;font-weight:600;color:var(--ac);margin-top:9px">Als abgeschickt markieren →</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:15px;color:var(--ac);font-weight:600"><span>Erledigte Rücksendungen</span><span>Erinnerungen</span></div>
   </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <span>Sendungen</span><b style="color:var(--ac2)">Abholen</b>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <span>Rücksendungen</span><span>Ich</span>
-  </nav>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span>Sendungen</span><span>Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span style="color:var(--ac2)">Rücksendungen</span><span>Ich</span>
+  </div>
 </div>
 ```
 
-### 5-a Erstattungsbuch: An die Stelle des Archivs tritt ein rechnerisch nachvollziehbares Erstattungsbuch mit getrennten Bereichen für ausstehendes Geld und noch nicht abgeschickte Ware.
+### 5-b Fristenkalender: Anders als die Archivliste des Vergleichs ordnet ein gemeinsamer Datumsplan Versand- und Erstattungsaufgaben chronologisch und weist den offenen Geldbetrag in einem eigenen Kopfband aus.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="font:700 32px var(--font-head)">Rücksendungen</span>
-      <b style="color:var(--ac);font-size:15px">+ Erfassen</b>
+  <div style="padding:53px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 35px var(--font-head)">Rücksendungen</b>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Neu</span>
     </div>
-    <div style="margin-top:24px;background:var(--ink);color:var(--onac);padding:17px 16px 19px">
-      <div style="font-size:16px;font-weight:600;color:var(--ac2)">// NOCH OFFEN</div>
-      <div style="font:700 45px/1.35 var(--font-num);font-variant-numeric:tabular-nums">84,90 €</div>
-      <div style="font-size:15px">2 abgeschickte Rücksendungen</div>
+    <div style="margin-top:16px;background:var(--ink);color:var(--card);display:flex;justify-content:space-between;align-items:center;padding:16px">
+      <div style="font-size:16px;line-height:1.4">Noch offen<br><span style="color:var(--ac2);font-size:14px">2 Erstattungen</span></div>
+      <b style="font:700 46px var(--font-num)">84,90 €</b>
     </div>
-    <div style="font:700 27px var(--font-head);margin-top:21px;border-bottom:var(--rule);padding-bottom:8px">Geld ausstehend</div>
-    <div style="padding:14px 0;border-bottom:var(--hair)">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:19px">Mantel</b><b style="font:600 20px var(--font-num)">64,90 €</b>
+    <div style="margin-top:23px;font:700 30px var(--font-head)">Was wird wann fällig?</div>
+    <div style="display:grid;grid-template-columns:72px 1fr;border-top:var(--rule);margin-top:12px;padding:14px 0">
+      <div style="color:var(--warn)">
+        <div style="font:700 48px/.95 var(--font-num)">14</div>
+        <div style="font:600 17px var(--font-head)">HEUTE</div>
       </div>
-      <div style="font-size:15px;color:var(--sub);margin-top:5px">Abgeschickt am 02.12.</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-        <b style="color:var(--warn);font-size:15px">Bis heute erwartet</b>
-        <b style="color:var(--ac);font-size:15px">Prüfen →</b>
+      <div style="border-left:var(--hair);padding-left:13px">
+        <div style="font:600 16px var(--font-head);color:var(--warn);letter-spacing:1px">GELDEINGANG PRÜFEN</div>
+        <div style="font-size:20px;font-weight:700;margin-top:5px">Mantel · 64,90 €</div>
+        <div style="font-size:15px;color:var(--sub);margin-top:4px">Am 3. Dez. abgeschickt</div>
+        <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:10px">Erstattung eintragen →</div>
       </div>
     </div>
-    <div style="padding:14px 0;border-bottom:var(--hair)">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:19px">Gürtel</b><b style="font:600 20px var(--font-num)">20,00 €</b>
-      </div>
-      <div style="font-size:15px;color:var(--sub);margin-top:5px">Abgeschickt am 08.12.</div>
-      <div style="font-size:15px;margin-top:8px">Bis 21.12. erwartet</div>
-    </div>
-    <div style="font:700 27px var(--font-head);margin-top:20px;border-bottom:var(--rule);padding-bottom:8px">Noch abschicken</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0">
-      <div><b style="font-size:18px">Wanderschuhe</b><div style="color:var(--sub);font-size:15px;margin-top:4px">Frist: Mi, 16.12.</div></div>
-      <b style="color:var(--ac)">Erledigen →</b>
-    </div>
-    <div style="font-size:14px;color:var(--sub);margin-top:7px">Beträge und Termine von dir eingetragen.</div>
-  </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <span>Sendungen</span><span>Abholen</span>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <b style="color:var(--ac2)">Rücksendungen</b><span>Ich</span>
-  </nav>
-</div>
-```
-
-### 5-b Fälligkeitsregie: Statt einer historischen Liste führt die nächste konkrete Entscheidung durch ein chronologisches Register von Erstattungen und Rücksendefristen.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:15px;letter-spacing:0.5px">RÜCKSENDUNGEN</b>
-      <b style="color:var(--ac)">+ Erfassen</b>
-    </div>
-    <div style="font:700 39px/1.05 var(--font-head);margin:24px 0 17px">Ist das Geld<br>schon da?</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:var(--rule);border-bottom:var(--hair)">
-      <span style="font-weight:600">Insgesamt noch offen</span>
-      <b style="font:700 25px var(--font-num);color:var(--ac)">84,90 €</b>
-    </div>
-    <div style="margin-top:19px;display:grid;grid-template-columns:72px 1fr;gap:8px">
-      <div style="color:var(--warn)"><b style="font:700 33px var(--font-head)">[14]</b><div style="font-size:14px;font-weight:700">HEUTE</div></div>
+    <div style="display:grid;grid-template-columns:72px 1fr;border-top:var(--hair);padding:15px 0">
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Mantel</b><b style="font:600 18px var(--font-num)">64,90 €</b></div>
-        <div style="font-size:15px;line-height:1.4;margin-top:6px">Am 02.12. abgeschickt.<br>Erstattung bis heute erwartet.</div>
-        <div style="background:var(--ac);color:var(--onac);padding:14px 12px;border-radius:var(--radius);font-weight:700;margin-top:14px">Als erstattet markieren</div>
-        <div style="color:var(--ac);font-weight:600;margin-top:13px">Später erinnern</div>
+        <div style="font:700 48px/.95 var(--font-num)">16</div>
+        <div style="font:600 17px var(--font-head)">MI · DEZ</div>
+      </div>
+      <div style="border-left:var(--hair);padding-left:13px">
+        <div style="font:600 16px var(--font-head);color:var(--ac);letter-spacing:1px">SPÄTESTENS ABSENDEN</div>
+        <div style="font-size:20px;font-weight:700;margin-top:5px">Gürtel</div>
+        <div style="font-size:15px;color:var(--sub);margin-top:4px">Erinnerung morgen um 10:00 Uhr</div>
+        <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:10px">Versand erfassen →</div>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:72px 1fr;gap:8px;margin-top:19px;padding:15px 0;border-top:var(--rule)">
-      <div><b style="font:700 30px var(--font-head)">[16]</b><div style="font-size:14px">MI</div></div>
-      <div><b style="font-size:18px">Wanderschuhe</b><div style="margin-top:5px;font-size:15px">Letzter Tag zum Abschicken</div><div style="margin-top:9px;font-weight:600;color:var(--ac)">Versand eintragen →</div></div>
-    </div>
-    <div style="display:grid;grid-template-columns:72px 1fr;gap:8px;padding:15px 0;border-top:var(--hair)">
-      <div><b style="font:700 30px var(--font-head)">[21]</b><div style="font-size:14px">MO</div></div>
+    <div style="display:grid;grid-template-columns:72px 1fr;border-top:var(--hair);padding:15px 0">
       <div>
-        <div style="display:flex;justify-content:space-between"><b style="font-size:18px">Gürtel</b><b>20,00 €</b></div>
-        <div style="font-size:15px;color:var(--sub);line-height:1.45;margin-top:5px">Abgeschickt am 08.12.<br>Erstattung bis 21.12. erwartet.</div>
+        <div style="font:700 48px/.95 var(--font-num)">18</div>
+        <div style="font:600 17px var(--font-head)">FR · DEZ</div>
+      </div>
+      <div style="border-left:var(--hair);padding-left:13px">
+        <div style="font:600 16px var(--font-head);letter-spacing:1px;color:var(--sub)">ERSTATTUNG ERWARTET</div>
+        <div style="font-size:20px;font-weight:700;margin-top:5px">Buch · 20,00 €</div>
+        <div style="font-size:15px;color:var(--sub);margin-top:4px">Am 8. Dez. abgeschickt</div>
       </div>
     </div>
-    <div style="color:var(--sub);font-size:14px">Alle Termine von dir eingetragen.</div>
+    <div style="font-size:15px;color:var(--ac);font-weight:600;border-top:var(--hair);padding-top:15px">Erledigte Vorgänge ansehen →</div>
   </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <span>Sendungen</span><span>Abholen</span>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <b style="color:var(--ac2)">Rücksendungen</b><span>Ich</span>
-  </nav>
-</div>
-```
-
-### 6-a Mein Bestand: Statt eines Premium-Werbeblocks über Einstellungen beginnt die Seite mit dem tatsächlichen Nutzungsumfang und den lokal verwalteten Daten.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="font:700 44px/1 var(--font-head)">Mein Paketlotse</div>
-    <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:end;border-bottom:var(--rule);padding-bottom:12px">
-      <div><b style="font:700 27px var(--font-head)">Gratis</b><div style="font-size:15px;color:var(--sub);margin-top:4px">Ohne Konto · ohne Werbung</div></div>
-      <b style="color:var(--ac)">Plus ansehen</b>
-    </div>
-    <div style="padding:17px 0">
-      <div style="display:flex;align-items:baseline;gap:11px">
-        <b style="font:700 35px var(--font-num)">4 von 5</b>
-        <span style="font-size:16px">Sendungen offen</span>
-      </div>
-      <div style="display:flex;gap:5px;margin-top:10px">
-        <div style="height:9px;flex:1;background:var(--ac)"></div>
-        <div style="height:9px;flex:1;background:var(--ac)"></div>
-        <div style="height:9px;flex:1;background:var(--ac)"></div>
-        <div style="height:9px;flex:1;background:var(--ac)"></div>
-        <div style="height:9px;flex:1;background:var(--tint)"></div>
-      </div>
-    </div>
-    <div style="font:700 25px var(--font-head);margin-top:10px;padding-bottom:8px;border-bottom:var(--rule)">Auf diesem iPhone</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:var(--hair)"><b>Archiv</b><span style="color:var(--ac)">18 Sendungen →</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:var(--hair)"><b>Erinnerungen</b><span style="color:var(--ac)">Verwalten →</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:var(--hair)"><b>Automatische Abfrage</b><span style="color:var(--sub)">Aus</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:var(--hair)"><b>Sprache</b><span style="color:var(--ac)">Deutsch →</span></div>
-    <div style="margin-top:21px;font:700 25px var(--font-head);padding-bottom:8px;border-bottom:var(--rule)">Daten &amp; Hilfe</div>
-    <div style="font-size:15px;line-height:1.45;color:var(--sub);margin-top:12px">Namen, Beträge und Abholcodes bleiben auf deinem iPhone.</div>
-    <div style="display:flex;justify-content:space-between;margin-top:15px;color:var(--ac);font-weight:600;font-size:15px"><span>Datenschutz →</span><span>Hilfe &amp; Kontakt →</span></div>
-  </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <span>Sendungen</span><span>Abholen</span>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <span>Rücksendungen</span><b style="color:var(--ac2)">Ich</b>
-  </nav>
-</div>
-```
-
-### 6-b Kontrollpult: Statt Kontofunktionen und einer einheitlichen Einstellungsliste stehen die tatsächlich eingerichteten Erinnerungen in einem eigenen Steuerbereich über dem Tarif.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="background:var(--ink);color:var(--onac);padding:52px 20px 23px">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">ICH</b><span style="color:var(--ac2)">Hilfe ↗</span></div>
-    <div style="font:700 38px/1.08 var(--font-head);margin-top:22px">Woran soll ich<br>dich erinnern?</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:16px;margin-top:18px;border-top:var(--hair)">
-      <span style="font-size:15px;color:var(--ac2)">Mitteilungen erlaubt</span><b>Ändern →</b>
-    </div>
-  </div>
-  <div style="padding:10px 20px 0">
-    <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:var(--hair)">
-      <b>Liefertag</b><span style="color:var(--ok);font-weight:600">08:00 Uhr</span>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:var(--hair)">
-      <b>Abholfrist</b><span style="color:var(--ok);font-weight:600">1 Tag vorher</span>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:var(--hair)">
-      <b>Rücksendefrist</b><span style="color:var(--ok);font-weight:600">2 Tage vorher</span>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:var(--hair)">
-      <b>Erstattung</b><span style="color:var(--ok);font-weight:600">Am Fälligkeitstag</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-bottom:10px;border-bottom:var(--rule)">
-      <b style="font:700 25px var(--font-head)">Dein Tarif</b><b style="color:var(--ac)">Vergleichen →</b>
-    </div>
-    <div style="margin-top:13px;font-size:17px"><b>Gratis</b> · 4 von 5 Sendungen offen</div>
-    <div style="margin-top:7px;color:var(--sub);font-size:15px">Plus: 9,99 € im Jahr oder 1,99 € im Monat</div>
-    <div style="margin-top:21px;border-top:var(--rule);display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:var(--hair)">
-      <b>Archiv &amp; Daten</b><b style="color:var(--ac)">Öffnen →</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:15px;color:var(--ac);font-weight:600">
-      <span>Sprache</span><span>Datenschutz</span><span>Abfrage</span>
-    </div>
-  </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <span>Sendungen</span><span>Abholen</span>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <span>Rücksendungen</span><b style="color:var(--ac2)">Ich</b>
-  </nav>
-</div>
-```
-
-### 7-a Erst der Nutzen: Statt einer vorgeschalteten Bezahlseite beginnt der Einstieg mit einer unmittelbar nutzbaren Eingabe und einem beispielhaften Anwendungsfall.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:55px 22px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:15px;letter-spacing:1px">PAKETLOTSE</b>
-      <span style="color:var(--ac);font-size:15px;font-weight:600">Überspringen</span>
-    </div>
-    <div style="font:700 51px/1.02 var(--font-head);margin-top:35px">Was kommt?<br>Was muss weg?<br><span style="color:var(--ac)">Was fehlt?</span></div>
-    <div style="font-size:18px;line-height:1.4;margin-top:16px">Deine Lieferungen, Abholfristen und Rückzahlungen an einem Ort.</div>
-    <div style="margin-top:25px;border-top:var(--rule);padding-top:12px">
-      <div style="font-size:14px;color:var(--sub);letter-spacing:1px">SO SIEHT DAS AUS · BEISPIEL</div>
-      <div style="display:grid;grid-template-columns:77px 1fr;gap:9px;padding:14px 0;border-bottom:var(--hair)">
-        <b style="color:var(--ac);font:700 20px var(--font-head)">HEUTE</b>
-        <div><b>Leselampe abholen</b><div style="color:var(--sub);font-size:15px;margin-top:4px">Code direkt zur Hand</div></div>
-      </div>
-      <div style="display:grid;grid-template-columns:77px 1fr;gap:9px;padding:14px 0;border-bottom:var(--hair)">
-        <b style="color:var(--ac);font:700 20px var(--font-head)">OFFEN</b>
-        <div><b>64,90 € für den Mantel</b><div style="color:var(--sub);font-size:15px;margin-top:4px">Erstattung im Blick behalten</div></div>
-      </div>
-    </div>
-    <div style="margin-top:20px;font-size:16px;line-height:1.5"><b>Kein Konto. Keine Werbung.</b><br>Bis zu fünf offene Sendungen gratis.</div>
-  </div>
-  <div style="position:absolute;left:22px;right:22px;bottom:39px">
-    <div style="background:var(--ac);color:var(--onac);padding:18px;border-radius:var(--radius);font-weight:700;font-size:19px;display:flex;justify-content:space-between">
-      <span>Erste Sendung scannen</span><span>→</span>
-    </div>
-    <div style="padding:15px 0;color:var(--ac);font-size:17px;font-weight:700">Nummer einfügen</div>
-    <div style="font-size:14px;color:var(--sub);line-height:1.35">Die Kamera wird erst beim Scannen benötigt.</div>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span>Sendungen</span><span>Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span style="color:var(--ac2)">Rücksendungen</span><span>Ich</span>
   </div>
 </div>
 ```
 
-### 7-b Offener Tarifvergleich: Statt eines Premium-Vollbilds mit Werbegrafik und Vorteilscheckliste stehen kostenloser Einstieg und vollständige Abo-Kosten gleichberechtigt im Satzspiegel.
+**Produktentscheid:** Der Gürtel gehört in beiden Varianten ausdrücklich **nicht** in die 84,90 €. Eine Rücksendeabsicht ist keine offene Erstattung. Die App sollte fehlende Beträge ebenfalls nicht als null Euro behandeln, sondern beispielsweise „84,90 € + 1 Betrag fehlt“ ausweisen. Das ist wesentlicher für das Vertrauen als jede grafische Darstellung der Summe.
+
+### 6-a Datenblatt: Statt eines Premium-Werbeblocks über einer Sammlung gleichförmiger Einstellungsgruppen stehen Speicherort, tatsächliche Datenübermittlung und ein kompaktes Funktionsverzeichnis im Vordergrund.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:15px;letter-spacing:1px">PAKETLOTSE</b>
-      <b style="color:var(--ac);font-size:16px">Schließen</b>
+  <div style="padding:54px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 40px var(--font-head)">Ich</b>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Hilfe &amp; Kontakt</span>
     </div>
-    <div style="font:700 40px/1.05 var(--font-head);margin-top:24px">Wie viele Pakete<br>hast du unterwegs?</div>
-    <div style="margin-top:21px;padding:14px 0;border-top:var(--rule);border-bottom:var(--hair)">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font:700 25px var(--font-head)">Bis zu fünf offene</b><b style="font-size:19px">0 €</b>
+    <div style="margin-top:19px;border-top:var(--rule);padding-top:14px">
+      <div style="font:700 32px/1.05 var(--font-head)">Auf diesem iPhone.<br>Ohne Konto.</div>
+      <div style="font-size:16px;line-height:1.4;margin-top:10px;color:var(--sub)">Namen, Notizen, Beträge und Abholcodes bleiben auf dem Gerät.</div>
+    </div>
+    <div style="margin-top:17px;background:var(--tint);padding:14px">
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:600">
+        <span>Statusabfrage</span><span style="color:var(--ac)">Manuell</span>
       </div>
-      <div style="font-size:15px;margin-top:6px">Sendungen, Abholcodes und Fristen.</div>
-      <div style="font-weight:700;color:var(--ac);margin-top:13px;font-size:17px">Gratis starten →</div>
+      <div style="font-size:15px;line-height:1.4;margin-top:7px">Bei automatischer Abfrage werden Nummer und Dienst übermittelt.</div>
+      <div style="margin-top:9px;color:var(--ac);font-size:15px;font-weight:600">Datenblatt ansehen →</div>
     </div>
-    <div style="margin-top:18px;font:700 28px var(--font-head)">Paketlotse Plus</div>
-    <div style="font-size:16px;line-height:1.4;margin-top:6px">Unbegrenzt offene Sendungen und die Summe deiner ausstehenden Erstattungen.</div>
-    <div style="background:var(--tint);border-left:var(--rule);border-color:var(--ac);padding:13px;margin-top:15px">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b>Jahresabo</b><b style="font:700 20px var(--font-num)">9,99 €/Jahr</b></div>
-      <div style="font-size:14px;color:var(--ac);font-weight:600;margin-top:4px">Ausgewählt · 7 Tage gratis testen</div>
+    <div style="display:grid;grid-template-columns:31px 1fr;margin-top:22px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);background:var(--ink);color:var(--card);text-align:center;font:600 16px var(--font-head);letter-spacing:1px;padding:6px">APP</div>
+      <div style="padding-left:13px">
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:var(--hair);font-size:16px"><b>Erinnerungen</b><span style="color:var(--ac)">Verwalten</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:var(--hair);font-size:16px"><b>Archiv</b><span style="color:var(--ac)">Öffnen</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:var(--hair);font-size:16px"><b>Sprache</b><span>Deutsch</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:16px"><b>Darstellung</b><span>System</span></div>
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:15px 13px;border-bottom:var(--hair)">
-      <b>Monatsabo</b><b style="font:600 18px var(--font-num)">1,99 €/Monat</b>
+    <div style="border-top:var(--rule);padding-top:12px;margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">Paketlotse Gratis</b><span style="font-size:15px;color:var(--sub)">3 von 5 offen</span></div>
+      <div style="color:var(--ac);font-weight:600;font-size:16px;margin-top:9px">Plus und Preise ansehen →</div>
     </div>
-    <div style="margin-top:15px;font-size:14px;line-height:1.4">Nach 7 Tagen 9,99 € pro Jahr. Das Abo verlängert sich automatisch, bis du es kündigst. Verwaltung im App Store.</div>
-    <div style="background:var(--ac);color:var(--onac);font-weight:700;font-size:17px;padding:16px;border-radius:var(--radius);margin-top:15px;display:flex;justify-content:space-between">
-      <span>7 Tage gratis testen</span><span>→</span>
-    </div>
-    <div style="margin-top:16px;color:var(--ac);font-size:15px;font-weight:600">Käufe wiederherstellen</div>
-    <div style="display:flex;gap:23px;margin-top:13px;color:var(--ac);font-size:14px"><span>Datenschutz</span><span>Nutzungsbedingungen</span></div>
+    <div style="display:flex;justify-content:space-between;color:var(--sub);margin-top:18px;font-size:14px"><span>Datenschutz</span><span>Nutzungsbedingungen</span></div>
+  </div>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span>Sendungen</span><span>Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span>Rücksendungen</span><span style="color:var(--ac2)">Ich</span>
   </div>
 </div>
 ```
 
-### 8-a Schwebende Setzleiste: Eine dunkle, vom Bildschirmrand abgesetzte Wortleiste mit erhöhtem Plus ersetzt die feststehende Symbolnavigation und den Hinzufügen-Knopf oben rechts.
+### 6-b Nutzungsübersicht: Anstelle eines Werbekopfs und gruppierter Einstellungszellen zeigt ein fünfteiliger Kapazitätsmaßstab die Gratisgrenze, gefolgt von einem gezielten Tarifvergleich und einer zweispaltigen Verwaltung.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:15px;letter-spacing:1px">SENDUNGEN</b>
-      <b style="color:var(--ac)">Bearbeiten</b>
+  <div style="padding:54px 20px 0">
+    <div style="font:700 40px var(--font-head)">Meine Nutzung</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:21px">
+      <div style="font:700 42px var(--font-num);color:var(--ac)">3 von 5</div>
+      <span style="font-size:16px;font-weight:600">offene Sendungen</span>
     </div>
-    <div style="font:700 43px var(--font-head);margin-top:18px">Dein Bestand</div>
-    <div style="display:flex;gap:25px;margin-top:17px;padding-bottom:13px;border-bottom:var(--rule);font-size:17px">
-      <b style="color:var(--ac)">Offen · 4</b><span>Archiv · 18</span>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;height:17px;margin-top:8px">
+      <div style="background:var(--ac)"></div><div style="background:var(--ac)"></div><div style="background:var(--ac)"></div><div style="background:var(--line)"></div><div style="background:var(--line)"></div>
     </div>
-    <div style="padding:15px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:var(--hair)">
-      <div><b style="font-size:18px">Leselampe</b><div style="font-size:15px;color:var(--sub);margin-top:4px">Hermes · Abholbereit</div></div>
-      <b style="color:var(--warn);font:700 20px var(--font-head)">[ HEUTE ]</b>
+    <div style="font-size:15px;color:var(--sub);margin-top:11px">Gratis bleiben noch zwei Plätze frei.</div>
+    <div style="border-top:var(--rule);margin-top:25px;padding-top:13px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b style="font:700 28px var(--font-head)">Paketlotse Plus</b>
+        <span style="font:600 23px var(--font-num)">9,99 € / Jahr</span>
+      </div>
+      <div style="font-size:16px;line-height:1.45;margin-top:7px">Unbegrenzt viele Sendungen und alle offenen Erstattungen auf einen Blick.</div>
+      <div style="font-size:15px;color:var(--sub);margin-top:8px">Alternativ 1,99 € pro Monat</div>
+      <div style="margin-top:15px;background:var(--tint);color:var(--ac);font-weight:600;font-size:17px;padding:14px;border-radius:var(--radius);display:flex;justify-content:space-between"><span>Tarife vergleichen</span><span>→</span></div>
     </div>
-    <div style="padding:15px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:var(--hair)">
-      <div><b style="font-size:18px">Kopfhörer</b><div style="font-size:15px;color:var(--sub);margin-top:4px">DHL · In Zustellung</div></div>
-      <b style="font:700 20px var(--font-head)">[ 14 DEZ ]</b>
+    <div style="margin-top:24px;font:700 26px var(--font-head)">Verwalten</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px;border-top:var(--hair);font-size:16px">
+      <div style="padding:13px 10px 13px 0;border-bottom:var(--hair)">Erinnerungen</div>
+      <div style="padding:13px 0 13px 13px;border-left:var(--hair);border-bottom:var(--hair)">Archiv</div>
+      <div style="padding:13px 10px 13px 0;border-bottom:var(--hair)">Sprache</div>
+      <div style="padding:13px 0 13px 13px;border-left:var(--hair);border-bottom:var(--hair)">Darstellung</div>
+      <div style="padding:13px 10px 13px 0">Datenschutz</div>
+      <div style="padding:13px 0 13px 13px;border-left:var(--hair)">Hilfe &amp; Kontakt</div>
     </div>
-    <div style="padding:15px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:var(--hair)">
-      <div><b style="font-size:18px">Bettwäsche</b><div style="font-size:15px;color:var(--sub);margin-top:4px">Paketshop · Abholbereit</div></div>
-      <b style="font:700 20px var(--font-head)">[ 17 DEZ ]</b>
-    </div>
-    <div style="padding:15px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:var(--hair)">
-      <div><b style="font-size:18px">Bücherregal</b><div style="font-size:15px;color:var(--sub);margin-top:4px">GLS · Angekündigt</div></div>
-      <span style="font-size:14px;color:var(--sub)">Kein Termin</span>
-    </div>
-    <div style="margin-top:30px;padding-top:15px;border-top:var(--rule)">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 25px var(--font-head)">Zuletzt zugestellt</b><b style="color:var(--ac)">Archiv →</b></div>
-      <div style="margin-top:13px;font-size:16px"><b>Roman „Der Schwarm“</b></div>
-      <div style="font-size:15px;margin-top:5px;color:var(--sub)">Gestern zugestellt · Deutsche Post</div>
-      <div style="display:flex;gap:22px;margin-top:17px;font-size:15px;font-weight:600"><span style="color:var(--ac)">Wiederherstellen</span><span style="color:var(--warn)">Löschen</span></div>
+    <div style="margin-top:17px;padding-top:13px;border-top:var(--rule);font-size:15px;line-height:1.4">
+      <b>Kein Konto. Keine Werbung.</b><br>
+      <span style="color:var(--sub)">Lokaler Speicher · </span><span style="color:var(--ac);font-weight:600">Datenblatt öffnen</span>
     </div>
   </div>
-  <nav style="position:absolute;bottom:32px;left:12px;width:366px;height:62px;display:grid;grid-template-columns:84px 73px 52px 111px 46px;align-items:center;text-align:center;background:var(--ink);color:var(--onac);border-radius:var(--radius);font-size:13px">
-    <b style="color:var(--ac2)">Sendungen</b><span>Abholen</span>
-    <b style="position:relative;top:-9px;background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 36px/60px var(--font)">+</b>
-    <span>Rücksendungen</span><span>Ich</span>
-  </nav>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span>Sendungen</span><span>Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span>Rücksendungen</span><span style="color:var(--ac2)">Ich</span>
+  </div>
 </div>
 ```
 
-### 8-b Einzugsfach: Das mittige Plus öffnet unmittelbar einen integrierten Eingabebereich über einer zweigeteilten schwebenden Navigation, statt zum oberen Bildschirmrand zu führen.
+### 7-a Erste echte Sendung: Statt einer vorgeschalteten Bezahlseite mit Illustration und Vorteilsaufzählung beginnt der Einstieg mit einem beschrifteten Arbeitsbeispiel, zwei gleich zugänglichen Eingabewegen und einem kostenlosen Ausweg.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:52px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:15px;letter-spacing:1px">PAKETLOTSE</b><span style="color:var(--ac)">Archiv ↗</span>
+  <div style="padding:58px 23px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font:700 25px var(--font-head);letter-spacing:.5px;color:var(--ac)">Paketlotse</span>
+      <span style="font-size:16px;color:var(--ac);font-weight:600">Überspringen</span>
     </div>
-    <div style="font:700 43px var(--font-head);margin-top:15px">Unterwegs</div>
-    <div style="margin-top:16px;border-top:var(--rule);padding:16px 0;border-bottom:var(--hair);display:grid;grid-template-columns:80px 1fr;gap:8px">
-      <b style="font:700 20px var(--font-head);color:var(--ac)">HEUTE</b>
-      <div><b style="font-size:18px">Kopfhörer</b><div style="color:var(--sub);font-size:15px;margin-top:4px">DHL · In Zustellung</div></div>
+    <div style="font:700 47px/1.01 var(--font-head);margin-top:35px">Was kommt?<br>Was muss weg?<br>Was fehlt noch?</div>
+    <div style="font-size:17px;line-height:1.4;margin-top:16px">Sendungen, Abholfristen und Rückzahlungen an einem Ort.</div>
+    <div style="border-top:var(--rule);margin-top:27px;padding-top:12px">
+      <div style="font:600 16px var(--font-head);letter-spacing:1px;color:var(--sub)">BEISPIEL FÜR EINEN MONTAG</div>
+      <div style="display:grid;grid-template-columns:71px 1fr;margin-top:17px">
+        <div style="color:var(--ac)">
+          <div style="font:700 61px/.9 var(--font-num)">14</div>
+          <div style="font:600 17px var(--font-head);margin-top:4px">MO · DEZ</div>
+        </div>
+        <div style="border-left:var(--hair);padding-left:13px">
+          <div style="font-size:16px;padding:3px 0 11px"><b>Sneaker</b> · heute erwartet</div>
+          <div style="font-size:16px;padding:11px 0;border-top:var(--hair)"><b>Kopfhörer</b> · bis morgen abholen</div>
+          <div style="font-size:16px;padding:11px 0;border-top:var(--hair)"><b>Mantel</b> · 64,90 € offen</div>
+        </div>
+      </div>
     </div>
-    <div style="padding:16px 0;border-bottom:var(--hair);display:grid;grid-template-columns:80px 1fr;gap:8px">
-      <b style="font:700 20px var(--font-head);color:var(--warn)">HOLEN</b>
-      <div><b style="font-size:18px">Leselampe</b><div style="color:var(--sub);font-size:15px;margin-top:4px">Noch bis heute</div></div>
+    <div style="margin-top:24px;font-size:16px;line-height:1.4;color:var(--sub)">Kein Konto. Keine Werbung.<br>Bis zu fünf offene Sendungen gratis.</div>
+  </div>
+  <div style="position:absolute;left:23px;right:23px;bottom:41px">
+    <div style="font:700 25px var(--font-head);margin-bottom:12px">Erste Sendung hinzufügen</div>
+    <div style="background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 16px;display:flex;justify-content:space-between;font-size:18px;font-weight:600"><span>Nummer scannen</span><span>→</span></div>
+    <div style="background:var(--tint);color:var(--ac);border-radius:var(--radius);padding:17px 16px;display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin-top:10px"><span>Nummer einfügen</span><span>→</span></div>
+    <div style="text-align:left;font-size:14px;margin-top:13px;color:var(--sub)">Kamerazugriff erst beim Scannen.</div>
+  </div>
+</div>
+```
+
+### 7-b Offener Tarifentscheid: Im Unterschied zur illustrativen Premium-Sperre vergleicht eine sachliche Leistungstabelle Gratis und Plus, stellt vollständige Abrechnungsbeträge nebeneinander und bietet eine ausdrückliche Gratisfortsetzung.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:53px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font:700 24px var(--font-head);color:var(--ac)">Paketlotse</span>
+      <span style="color:var(--ac);font-size:16px;font-weight:600">Schließen</span>
+    </div>
+    <div style="font:700 37px/1.05 var(--font-head);margin-top:22px">Wie viel verfolgen Sie?</div>
+    <div style="font-size:16px;color:var(--sub);margin-top:8px">Beide Tarife ohne Konto und Werbung.</div>
+    <div style="margin-top:18px;border-top:var(--rule);display:grid;grid-template-columns:1fr 62px 95px;align-items:center;font-size:15px">
+      <div style="padding:10px 0;font-weight:600">Leistung</div><b style="text-align:center">Gratis</b><b style="text-align:right;color:var(--ac)">Plus</b>
+      <div style="padding:10px 0;border-top:var(--hair)">Offene Sendungen</div><div style="padding:10px 0;text-align:center;border-top:var(--hair)">5</div><div style="padding:10px 0;text-align:right;border-top:var(--hair)">Unbegrenzt</div>
+      <div style="padding:10px 0;border-top:var(--hair)">Abholfristen</div><div style="padding:10px 0;text-align:center;border-top:var(--hair)">Ja</div><div style="padding:10px 0;text-align:right;border-top:var(--hair)">Ja</div>
+      <div style="padding:10px 0;border-top:var(--hair)">Erstattungssumme</div><div style="padding:10px 0;text-align:center;border-top:var(--hair)">Nein</div><div style="padding:10px 0;text-align:right;border-top:var(--hair)">Ja</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px">
+      <div style="background:var(--ac);color:var(--onac);padding:13px;border-radius:var(--radius)">
+        <div style="font-size:15px;font-weight:600">Jahr · gewählt</div>
+        <div style="font:700 35px/1.15 var(--font-num);margin-top:5px">9,99 €</div>
+        <div style="font-size:14px;margin-top:5px">pro Jahr</div>
+      </div>
+      <div style="background:var(--card);color:var(--ink);padding:13px;border:var(--hair);border-radius:var(--radius)">
+        <div style="font-size:15px;font-weight:600">Monat</div>
+        <div style="font:700 35px/1.15 var(--font-num);margin-top:5px">1,99 €</div>
+        <div style="font-size:14px;margin-top:5px">pro Monat</div>
+      </div>
+    </div>
+    <div style="margin-top:18px;font-size:16px;line-height:1.4"><b>7 Tage kostenlos testen.</b><br>Danach 9,99 € pro Jahr. Automatische Verlängerung, bis Sie kündigen.</div>
+    <div style="font-size:14px;line-height:1.4;color:var(--sub);margin-top:9px">Kündigung über die Apple-Abonnements. Vor Ablauf der Probezeit kündigen, um eine Zahlung zu vermeiden.</div>
+    <div style="background:var(--ac);color:var(--onac);padding:16px 10px;margin-top:17px;border-radius:var(--radius);text-align:center;font-size:17px;font-weight:600">7 Tage gratis, dann 9,99 €/Jahr</div>
+    <div style="text-align:center;font-size:17px;color:var(--ac);font-weight:600;padding:15px 0">Gratis weitermachen</div>
+    <div style="border-top:var(--hair);padding-top:13px;font-size:15px;color:var(--ac);font-weight:600">Käufe wiederherstellen</div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-top:13px"><span>Datenschutz</span><span>Nutzungsbedingungen</span></div>
+  </div>
+</div>
+```
+
+**Einordnung der Bezahlseite:**
+
+- **[Sicher, Soll]** 9,99 €/Jahr, 1,99 €/Monat und sieben Tage Test sind vorgeschlagen, nicht als tatsächlich eingerichtete Store-Produkte belegt.
+- **[Gedächtnis]** Für eine iOS-Abooberfläche sind insbesondere verständliche Leistung, Laufzeit, vollständiger Preis, automatische Verlängerung, Wiederherstellung sowie erreichbare Datenschutz- und Nutzungsbedingungen relevant. Ich habe die am 14.12.2026 gültigen Apple-Vorgaben nicht live geprüft.
+- **[Entwurf]** 7-b zeigt den Zustand „Jahrestarif gewählt, für Testangebot berechtigt“. Ohne Berechtigung muss die Testaussage verschwinden. Beim Wechsel zum Monat müssen Preis, Abrechnungstext, Angebot und Kaufknopf gemeinsam wechseln. Die tatsächlich angezeigten Preise müssen vom Store kommen.
+- **[Empfehlung]** 7-b nicht als obligatorischen ersten Bildschirm einsetzen. Über „Ich“ oder beim Erreichen einer verständlichen Nutzungsgrenze öffnen. Ein Abo verkaufen zu wollen, bevor der Kunde überhaupt eine einzige Nummer erfolgreich übernommen hat, halte ich hier für die falsche Priorität.
+
+### 8-a Einzugsfach: Statt dreier fester Reiter und eines Pluszeichens am oberen Rand öffnet das mittlere Plus der schwebenden Fünferleiste ein direkt darüberliegendes Eingabefach mit zwei großen Aktionen.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:54px 20px 0">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="font:700 69px/.9 var(--font-num);color:var(--ac)">14</div>
+      <div style="font:600 19px/1.1 var(--font-head);letter-spacing:1px">MONTAG<br>DEZEMBER</div>
+      <span style="margin-left:auto;font-size:16px;color:var(--ac);font-weight:600">Archiv</span>
+    </div>
+    <div style="margin-top:17px;border-top:var(--rule);padding-top:13px;font:700 34px var(--font-head)">Das steht heute an.</div>
+    <div style="display:grid;grid-template-columns:31px 1fr;margin-top:19px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;background:var(--ac);color:var(--onac);font:600 15px var(--font-head);padding:6px">ANKUNFT</div>
+      <div style="margin-left:13px;padding:10px 0;border-top:var(--hair)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">Sneaker</b><span style="color:var(--ac);font-size:16px;font-weight:600">Heute erwartet</span></div>
+        <div style="margin-top:6px;font-size:16px">DHL · In Zustellung</div>
+        <div style="margin-top:4px;font-size:14px;color:var(--sub)">Stand 08:14 Uhr</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:31px 1fr;margin-top:14px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;background:var(--ink);color:var(--card);font:600 15px var(--font-head);padding:6px">ABHOLEN</div>
+      <div style="margin-left:13px;padding:10px 0;border-top:var(--hair)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">Kopfhörer</b><span style="color:var(--warn);font-size:16px;font-weight:600">Bis morgen</span></div>
+        <div style="margin-top:6px;font-size:16px">Kiosk am Park</div>
+        <div style="margin-top:5px;font-size:15px;color:var(--ac)">Abholcode zeigen</div>
+      </div>
     </div>
   </div>
-  <div style="position:absolute;bottom:120px;left:12px;right:12px;background:var(--ink);color:var(--onac);padding:20px 17px;border-radius:var(--radius)">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font:700 28px var(--font-head)">Neue Sendung</b>
+  <div style="position:absolute;left:10px;right:10px;bottom:103px;background:var(--card);border-top:var(--rule);padding:17px 16px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 30px var(--font-head)">Neue Sendung</b>
+      <span style="font-size:15px;color:var(--ac);font-weight:600">Schließen</span>
+    </div>
+    <div style="margin-top:13px;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:16px 14px;display:flex;justify-content:space-between;font-size:18px;font-weight:600">
+      <span>Nummer scannen</span><span>→</span>
+    </div>
+    <div style="margin-top:9px;background:var(--tint);color:var(--ac);border-radius:var(--radius);padding:16px 14px;display:flex;justify-content:space-between;font-size:18px;font-weight:600">
+      <span>Nummer einfügen</span><span>→</span>
+    </div>
+    <div style="margin-top:13px;color:var(--ac);font-size:16px;font-weight:600;padding:4px 0">Von Hand eingeben</div>
+  </div>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--ink);color:var(--card);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span style="color:var(--ac2)">Sendungen</span><span>Abholen</span><span style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);font:600 35px/48px var(--font-head)">＋</span><span>Rücksendungen</span><span>Ich</span>
+  </div>
+</div>
+```
+
+### 8-b Doppelweg: Im Unterschied zur oberen Hinzufügen-Aktion und unteren Dreiernavigation bilden zwei gleichrangige Eingabespalten und ein erhöhtes mittleres Plus eine gemeinsame helle Daumenleiste.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:54px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:700 39px var(--font-head)">Sendungen</b>
+      <span style="color:var(--ac);font-weight:600;font-size:16px">Archiv</span>
+    </div>
+    <div style="border-top:var(--rule);padding-top:14px;margin-top:14px;display:grid;grid-template-columns:72px 1fr">
+      <div style="color:var(--ac)"><div style="font:700 57px/.95 var(--font-num)">14</div><div style="font:600 17px var(--font-head)">MO · DEZ</div></div>
+      <div style="padding-left:13px;border-left:var(--hair)">
+        <div style="font-size:20px;font-weight:700">Sneaker</div>
+        <div style="font-size:16px;margin-top:6px">Heute erwartet · DHL</div>
+        <div style="padding-top:14px;margin-top:14px;border-top:var(--hair);font-size:17px;font-weight:600">Mantel · 64,90 €</div>
+        <div style="font-size:15px;margin-top:5px;color:var(--sub)">Erstattung erwartet</div>
+      </div>
+    </div>
+    <div style="border-top:var(--hair);padding-top:15px;margin-top:18px;display:grid;grid-template-columns:72px 1fr">
+      <div><div style="font:700 50px/.95 var(--font-num)">15</div><div style="font:600 17px var(--font-head)">DI · DEZ</div></div>
+      <div style="padding-left:13px;border-left:var(--hair)">
+        <div style="font-size:20px;font-weight:700">Kopfhörer</div>
+        <div style="font-size:16px;margin-top:5px">Bis morgen abholen</div>
+        <div style="font-size:15px;margin-top:8px;color:var(--ac);font-weight:600">Code zeigen →</div>
+      </div>
+    </div>
+    <div style="border-top:var(--hair);margin-top:21px;padding-top:13px;font-size:16px;display:flex;justify-content:space-between"><b>Kaffeemühle</b><span style="color:var(--sub)">GLS · Ohne Termin</span></div>
+  </div>
+  <div style="position:absolute;bottom:115px;left:12px;right:12px;background:var(--ink);color:var(--card);padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font:700 27px var(--font-head)">Nummer übernehmen</span>
       <span style="font-size:15px;color:var(--ac2)">Schließen</span>
     </div>
-    <div style="margin-top:14px;font-size:15px">Nummer in den Rahmen halten.</div>
-    <div style="border:var(--rule);border-color:var(--ac2);height:118px;margin-top:13px;display:flex;align-items:center;justify-content:center">
-      <div style="background:var(--card);color:var(--ink);padding:12px;transform:rotate(-3deg)">
-        <div style="font-size:12px;letter-spacing:1px">SENDUNGSNUMMER</div>
-        <b style="font:600 18px var(--font-num)">00340434161234567890</b>
+    <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="padding:14px 12px;background:var(--ac2);color:var(--ink);border-radius:var(--radius)">
+        <div style="font:700 25px var(--font-head)">Scannen</div>
+        <div style="font-size:14px;margin-top:6px">Etikett oder Brief</div>
+      </div>
+      <div style="padding:14px 12px;background:var(--card);color:var(--ink);border-radius:var(--radius)">
+        <div style="font:700 25px var(--font-head)">Einfügen</div>
+        <div style="font-size:14px;margin-top:6px">Kopierte Nummer</div>
       </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:15px">
-      <div><b style="color:var(--ac2)">DHL erkannt</b><div style="font-size:14px;margin-top:4px">Dienst ändern</div></div>
-      <b style="font-size:15px">Einfügen</b>
-    </div>
-    <div style="background:var(--ac2);color:var(--ink);border-radius:var(--radius);padding:15px;margin-top:18px;font-weight:700;display:flex;justify-content:space-between">
-      <span>Sendung speichern</span><span>→</span>
-    </div>
+    <div style="font-size:15px;margin-top:15px;color:var(--ac2);font-weight:600">Nummer selbst eintippen →</div>
   </div>
-  <nav style="position:absolute;bottom:32px;left:12px;right:12px;display:grid;grid-template-columns:151px 54px 151px;gap:5px;align-items:center;font-size:13px">
-    <div style="height:62px;background:var(--card);border-radius:var(--radius);display:flex;justify-content:space-evenly;align-items:center">
-      <b style="color:var(--ac)">Sendungen</b><span>Abholen</span>
-    </div>
-    <div style="height:70px;background:var(--ac);color:var(--onac);text-align:center;border-radius:var(--radius)">
-      <div style="font:600 33px/43px var(--font)">+</div><b style="font-size:13px">Neu</b>
-    </div>
-    <div style="height:62px;background:var(--card);border-radius:var(--radius);display:flex;justify-content:space-evenly;align-items:center">
-      <span>Rücksendungen</span><span>Ich</span>
-    </div>
-  </nav>
+  <div style="position:absolute;bottom:30px;left:10px;right:10px;height:64px;background:var(--card);border:var(--hair);color:var(--ink);border-radius:var(--radius);display:grid;grid-template-columns:86px 68px 48px 116px 44px;justify-content:center;align-items:center;text-align:center;font:600 16px var(--font-head)">
+    <span style="color:var(--ac)">Sendungen</span><span>Abholen</span><span style="background:var(--ac);color:var(--onac);border-radius:var(--radius);font:600 35px/56px var(--font-head);position:relative;bottom:12px">＋</span><span>Rücksendungen</span><span>Ich</span>
+  </div>
 </div>
 ```
 
-## 3. Empfehlung je Bildschirm
+**Kontrolle der strukturellen Eigenständigkeit**
 
-### Bewertungsmaßstab
+Die sechs Aufbaupunkte kürze ich hier mit H = Hauptelement, A = Anordnung, D = Diagrammart, K = Hauptknöpfe, G = Gruppierung und T = Bildschirm-Aufteilung ab. Ein bloßer Farbwechsel zählt nicht. Ein fehlendes Diagramm gegenüber einem ebenfalls fehlenden Diagramm ebenfalls nicht.
 
-[Sicher] Der Auftrag nennt die Gewichte A–F, aber **keine ausdrücklichen Definitionen der sechs Buchstaben**. Ich ordne ihnen deshalb die sechs genannten Aufbau-Punkte in ihrer vorgegebenen Reihenfolge zu. Falls intern ein anderer Kriterienkatalog gemeint ist, müssten die Bewertungen neu berechnet werden.
+| Bildschirm | Variante a: erkennbare Änderungen | Variante b: erkennbare Änderungen |
+|---|---|---|
+| 1 Start | H, A, K, G, T · 5/6 | H, A, D, K, G, T · 6/6 |
+| 2 Hinzufügen | H, A, K, G, T · 5/6 | H, A, K, G, T · 5/6 |
+| 3 Detail | H, A, D, K, G, T · 6/6 | H, A, D, K, G, T · 6/6 |
+| 4 Abholen | H, A, D, K, G, T · 6/6 | H, A, D, K, G, T · 6/6 |
+| 5 Rücksendungen | H, A, K, G, T · 5/6 | H, A, D, K, G, T · 6/6 |
+| 6 Ich | H, A, K, G, T · 5/6 | H, A, D, K, G, T · 6/6 |
+| 7 Einstieg | H, A, K, G, T · 5/6 | H, A, K, G, T · 5/6 |
+| 8 Menüleiste/Plus | H, A, K, G, T · 5/6 | H, A, K, G, T · 5/6 |
+
+Das ist meine gestalterische Eigenprüfung anhand der Vorlagen, **kein unabhängiger Blindtest**. Beide Startentwürfe besitzen Tagesstempel, Doppelregel und mindestens ein senkrechtes Randregister.
+
+# 3. Empfehlung je Bildschirm nach A–F
+
+Im Auftrag sind die Gewichtungen genannt, aber die **Definitionen von A–F fehlen**. Ich erfinde keine angeblich vorhandene interne Bewertungsordnung. Für eine trotzdem vollständige Empfehlung verwende ich folgende ausdrücklich vorläufige Definitionen.
 
 | Kriterium | Gewicht | Meine Arbeitsdefinition |
 |---|---:|---|
-| A | 25 % | Hauptelement: richtige Information im Mittelpunkt, eigenständiger Fokus |
-| B | 20 % | Anordnung: Blickführung, Lesbarkeit, sinnvolle Reihenfolge |
-| C | 15 % | Diagrammart: sachgerechte Informationsdarstellung; auch bewusster Verzicht auf unnötige Diagramme |
-| D | 10 % | Lage und Form der Hauptknöpfe: Erreichbarkeit, Eindeutigkeit, Handlungsweg |
-| E | 20 % | Gruppierung: fachlich richtige Zusammenfassung und Trennung |
-| F | 10 % | Bildschirm-Aufteilung: eigenständige, nutzbare Flächenverteilung |
+| A | 25 % | Erfüllung der wichtigsten Nutzeraufgabe |
+| B | 20 % | Lesbarkeit, Bedienbarkeit und Alltagstauglichkeit |
+| C | 15 % | Eigenständigkeit gegenüber der gelieferten Konkurrenz |
+| D | 10 % | Wiedererkennbarkeit und gestalterische Qualität |
+| E | 20 % | Vertrauen, Fehlervermeidung und ehrliche Monetarisierung |
+| F | 10 % | Realisierbarkeit, Lokalisierung und Robustheit |
 
-[Schätzung] Je Kriterium 1–5 Punkte. Die gewichtete Gesamtpunktzahl entspricht `5A + 4B + 3C + 2D + 4E + 2F`. Maximal 100 Punkte. Es sind Entwurfsurteile, **keine gemessenen Nutzungswerte**.
+Bewertung jeweils 1–5. Ergebnis auf 100 normiert. Alle folgenden Punktwerte sind **[Schätzung]**, keine empirischen Messungen. Eine Differenz von zwei Punkten ist keine belastbare Überlegenheit.
 
-### Bewertung aller 16 Varianten
+## Bewertungsmatrix
 
-| Bildschirm | Variante | A | B | C | D | E | F | Gesamt |
+| Bildschirm | Variante | A | B | C | D | E | F | Gesamt / 100 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 Start | **a** | 5 | 5 | 4 | 4 | 5 | 5 | **95** |
-| | b | 4 | 5 | 4 | 4 | 4 | 5 | 86 |
-| 2 Hinzufügen | a | 5 | 4 | 4 | 5 | 4 | 4 | 87 |
-| | **b** | 5 | 5 | 4 | 5 | 5 | 4 | **95** |
-| 3 Detail | **a** | 5 | 5 | 5 | 5 | 5 | 4 | **98** |
-| | b | 5 | 4 | 3 | 5 | 4 | 4 | 84 |
-| 4 Abholen | **a** | 5 | 5 | 4 | 5 | 5 | 5 | **97** |
-| | b | 4 | 4 | 5 | 4 | 5 | 4 | 87 |
-| 5 Rücksendungen | a | 5 | 4 | 5 | 4 | 5 | 4 | 92 |
-| | **b** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
-| 6 Ich | **a** | 5 | 5 | 4 | 4 | 5 | 4 | **93** |
-| | b | 4 | 4 | 4 | 5 | 4 | 5 | 84 |
-| 7 Einstieg | **a** | 5 | 5 | 4 | 5 | 5 | 5 | **97** |
-| | b | 3 | 4 | 4 | 4 | 4 | 4 | 75 |
-| 8 Menüleiste | **a** | 5 | 5 | 4 | 5 | 5 | 5 | **97** |
-| | b | 4 | 4 | 4 | 5 | 4 | 5 | 84 |
+| 1 Start | **a** | 5 | 5 | 5 | 5 | 5 | 4 | **98** |
+| | b | 4 | 4 | 5 | 5 | 4 | 4 | 85 |
+| 2 Hinzufügen | **a** | 5 | 5 | 4 | 4 | 5 | 5 | **95** |
+| | b | 4 | 4 | 5 | 5 | 5 | 4 | 89 |
+| 3 Detail | **a** | 5 | 5 | 5 | 4 | 5 | 5 | **98** |
+| | b | 4 | 4 | 5 | 5 | 4 | 3 | 83 |
+| 4 Abholen | **a** | 5 | 5 | 5 | 5 | 5 | 4 | **98** |
+| | b | 4 | 4 | 5 | 5 | 4 | 4 | 85 |
+| 5 Rücksendungen | **a** | 5 | 5 | 5 | 5 | 5 | 4 | **98** |
+| | b | 5 | 4 | 5 | 4 | 5 | 4 | 92 |
+| 6 Ich | **a** | 5 | 5 | 5 | 4 | 5 | 5 | **98** |
+| | b | 4 | 4 | 4 | 4 | 4 | 4 | 80 |
+| 7 Einstieg | **a** | 5 | 5 | 5 | 5 | 5 | 5 | **100** |
+| | b | 3 | 4 | 4 | 4 | 5 | 3 | 77 |
+| 8 Menüleiste | **a** | 5 | 5 | 5 | 4 | 5 | 4 | **96** |
+| | b | 5 | 4 | 5 | 5 | 5 | 3 | 92 |
 
-### Empfehlungen mit Begründung nach A–F
+Die hohe Punktzahl von 7-a bedeutet vollständige Erfüllung meiner Entwurfskriterien, **nicht** bewiesene perfekte Conversion oder Nutzbarkeit.
 
-| Nr. | Wahl | A – Hauptelement | B – Anordnung | C – Darstellung |
+## Begründung nach Bildschirm
+
+| Nr. | Wahl | A – Aufgabe | B – Bedienung | C – Eigenständigkeit |
 |---|---|---|---|---|
-| 1 | **a** | Die dringendste Handlung gewinnt, nicht die zuletzt hinzugefügte Sendung. | Erst Frist, dann übrige Aufgaben, dann Bestand. | Einsatzspalte funktioniert ohne zusätzliche Symbolsprache. |
-| 2 | **b** | Die Nummer bleibt der Gegenstand der Handlung. | Eingabe vor Dienstwahl, keine unnötigen Formularfelder. | Eine Unsicherheit wird als Auswahl dargestellt, nicht als vermeintliche Gewissheit. |
-| 3 | **a** | Der tatsächliche Status steht vor Herkunft und Verlauf. | Chronologie ist sofort verständlich. | Das Ereignisprotokoll ist genauer als eine angedeutete Route. |
-| 4 | **a** | Der Code ist am Schalter die wichtigste Information. | Code, Ort, Erinnerung und Bestätigung stehen in Gebrauchsreihenfolge. | Große Zeichen statt einer irrelevanten Transportchronologie. |
-| 5 | **b** | Die nächste Geld- oder Versandentscheidung ist zentral. | Fälligkeiten bestimmen die Reihenfolge. | Der Kalenderindex bildet konkrete Termine statt geschätzter Fortschritte ab. |
-| 6 | **a** | Tarif und tatsächliche Nutzung sind sichtbar, ohne dass ein Kauf dominiert. | Verwaltung vor Hilfe und Rechtstexten. | Die fünf Kapazitätssegmente entsprechen einer tatsächlich endlichen Menge. |
-| 7 | **a** | Der Produktnutzen kommt vor dem Kauf. | Erklärung, Demonstration, erste Handlung. | Ein echtes Anwendungsbeispiel erklärt mehr als Premium-Häkchen. |
-| 8 | **a** | Die mittige Hinzufügen-Funktion ist unverwechselbar. | Ein stabiler Navigationsort bleibt über alle Hauptbereiche erhalten. | Wörter reichen; fünf zusätzliche Symbole würden keinen ausreichenden Nutzen bringen. |
+| 1 | **a** | Trennt Ankunft, Abholung und Geld sofort | Handlungsbedarf vor Kalenderlogik | Randregister statt Paketverzeichnis |
+| 2 | **a** | Kürzester eindeutiger Normalfall | Eine abschließende Hauptaktion | Prüfseite statt Formular |
+| 3 | **a** | Status, Quelle und Verlauf direkt sichtbar | Feste Zeitspalte ist schnell vergleichbar | Ereignisprotokoll statt Karte und Punktlinie |
+| 4 | **a** | Code ist die entscheidende Information | Große Ziffern für die Situation am Schalter | Vorzeigemodus statt Sendungsverlauf |
+| 5 | **a** | Offener Betrag wird zur Hauptaussage | Beträge lassen sich untereinander vergleichen | Eigenständiges Erstattungsbuch |
+| 6 | **a** | Beantwortet Datenschutz- und Verwaltungsfragen | Einspaltige Verwaltung ist leichter zu erfassen | Datenblatt statt Premium-Schaufenster |
+| 7 | **a** | Führt direkt zur ersten Sendung | Kein Kaufentscheid vor der Nutzung | Arbeitsbeispiel statt Verkaufsillustration |
+| 8 | **a** | Plus führt zu beiden wichtigen Eingabewegen | Große, übereinanderliegende Ziele | Eingabefach als Teil der Navigation |
 
-| Nr. | Wahl | D – Hauptknöpfe | E – Gruppierung | F – Aufteilung |
+| Nr. | Wahl | D – Marke | E – Vertrauen | F – Realisierung |
 |---|---|---|---|---|
-| 1 | **a** | Direkter Sprung zum Abholcode. | Handlungsbedarf getrennt von Information. | Ungleichgewicht zugunsten des wichtigsten Einsatzes. |
-| 2 | **b** | Dienstwahl und Speichern können zusammenfallen. | Erfassung und Klärung bleiben getrennt. | Keine dauerhaft raumgreifende Tastatur oder Kamera. |
-| 3 | **a** | Manuelle Bestätigung unten, offizielle Quelle oben. | Tagesgruppen statt zusammenhangloser Ereignisse. | Keine künstlich freigehaltene Kartenfläche. |
-| 4 | **a** | Abholung unten bestätigen; Code ohne Scrollen. | Ort, Frist und Code gehören zu genau einer Sendung. | Dunkle Vorzeigefläche bildet einen eigenen Gebrauchszustand. |
-| 5 | **b** | Geld als erhalten markieren oder später erinnern. | Unterschiedliche Vorgänge könnten noch deutlicher gekennzeichnet werden. | Der nächste Termin erhält mehr Raum als spätere Termine. |
-| 6 | **a** | Plus ist auffindbar, aber nicht aufdringlich. | Lokale Daten, Einstellungen und Tarif sind getrennt. | Kapazitätsanzeige bleibt kompakt. |
-| 7 | **a** | Sofort beginnen statt erst einen Kaufdialog schließen. | Produktbeispiel ist vom eigenen Datenbestand getrennt. | Keine Werbeillustration nimmt den Platz der ersten Handlung ein. |
-| 8 | **a** | Plus dauerhaft erreichbar und deutlich abgesetzt. | Die fünf Bereiche bilden eine zusammenhängende Navigation. | Eine Leiste verbraucht weniger Platz als das aufgeklappte Einzugsfach. |
+| 1 | **a** | Stärkste Kombination aller drei Markenzeichen | Quellen, Fristen und Erwartungen unterscheidbar | Randregister benötigt Sonderbehandlung für lange Übersetzungen |
+| 2 | **a** | Bewusst sachliche Prüfseite | Erkannter Dienst bleibt sichtbar und korrigierbar | Keine dauerhaft eingeblendete Tastatur nötig |
+| 3 | **a** | Typografisch konsistent, nicht ornamental | Dienststatus und eigene Eingabe klar getrennt | Funktioniert auch ohne Ortsinformationen |
+| 4 | **a** | Wiedererkennbare Codefläche | Keine Behauptung, der Code ersetze jede Original-App | Unterschiedliche Codeformate bleiben Entwicklungsaufwand |
+| 5 | **a** | Große Summe als visuelles Alleinstellungsmerkmal | Noch nicht versendete Retoure nicht eingerechnet | Teilrückzahlungen und fehlende Beträge müssen modelliert werden |
+| 6 | **a** | Datenschutz als sichtbarer Produktbestandteil | Kein künstlicher Verkaufsdruck | Weniger Umbruchprobleme als zweispaltige Verwaltung |
+| 7 | **a** | Zeigt die tatsächliche Produktästhetik | Kostenlose Nutzung unmittelbar verständlich | Keine Angebots- oder Berechtigungslogik beim Erststart |
+| 8 | **a** | Ruhiger als der erhöhte Plusknopf | Kein automatisches Lesen der Zwischenablage erforderlich | Besser für lange Aktionsbeschriftungen; Menütexte bleiben kritisch |
 
-### Prüfung der vorgeschriebenen Eigenständigkeit
+## Meine verbindliche Entwurfsentscheidung
 
-[Entwurf] Die folgende Tabelle zählt nur strukturelle Abweichungen, nicht bloße Farb- oder Schriftwechsel. Ein fehlender Diagrammtyp wird nicht automatisch als Unterschied gewertet.
+**Bauen würde ich 1-a · 2-a · 3-a · 4-a · 5-a · 6-a · 7-a · 8-a.** Nicht weil „a“ grundsätzlich besser ist, sondern weil diese Kombination die konsistenteste, auf konkrete Tätigkeiten ausgerichtete Produktoberfläche ergibt. Ich würde keine schwächere Variante auswählen, nur um die Buchstaben gleichmäßiger zu verteilen.
 
-**H** = Hauptelement · **A** = Anordnung · **D** = Diagrammart · **K** = Knöpfe · **G** = Gruppierung · **F** = Bildschirm-Aufteilung.
+Drei b-Varianten sind trotzdem zu wertvoll, um sie zu verwerfen:
 
-| Variante | H | A | D | K | G | F | Anders | Wesentlicher Unterschied zur Nachzeichnung |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|---:|---|
-| 1-a | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5/6 | Einsatzregie statt Suchfeld und Paketliste |
-| 1-b | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Datumsregister mit Erstattungskopf |
-| 2-a | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5/6 | Scanner statt Formular |
-| 2-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5/6 | Entscheidungsfläche statt Eingabemaske |
-| 3-a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Tagesprotokoll statt Karte und Punktverlauf |
-| 3-b | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Stationsvergleich statt Kartenplatzhalter |
-| 4-a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Codefläche statt Sendungschronologie |
-| 4-b | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Ortsregister statt einzelner Sendung |
-| 5-a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Finanzbuch statt Archiv |
-| 5-b | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Fälligkeiten statt abgeschlossener Lieferungen |
-| 6-a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Nutzungsstand statt Premium-Werbekopf |
-| 6-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5/6 | Erinnerungssteuerung statt Kontomenü |
-| 7-a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6/6 | Nutzungsbeispiel statt Bezahlseite |
-| 7-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5/6 | Gratisoption als eigener Tarifabschnitt |
-| 8-a | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5/6 | Schwebende Wortleiste mit Mittelaktion |
-| 8-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5/6 | Integriertes Eingabefach und geteilte Navigation |
-
-**Beide Startvarianten erfüllen die Vorgabe von mindestens zwei Markenzeichen:**
-
-- **1-a:** Doppelstrich, Einsatzspalte, geklammerte Datumsnotation.
-- **1-b:** Doppelstrich, geklammerter Datumsindex, typografischer Geldstreifen.
-
-Das ist eine eigene Strukturprüfung, kein bestandener Blindtest. Ohne gerenderte Ansichten, unabhängige Beurteiler und Nutzer kann ich den geforderten Eindruck „klar andere App“ nicht als nachgewiesen ausgeben.
-
-### Strenges Gesamturteil
-
-**Meine Produktionsauswahl: 1-a · 2-b · 3-a · 4-a · 5-b · 6-a · 7-a · 8-a.**
-
-Einige Entscheidungen des Soll-Konzepts würde ich vor der Umsetzung ausdrücklich korrigieren:
-
-| Punkt | Urteil und Konsequenz |
+| Variante | Tatsächlicher Einsatz |
 |---|---|
-| Drei Tipps | **[Sicher]** Im Normalfall ist `Plus → Einfügen → Speichern` darstellbar. Bei Uneindeutigkeit kann 2-b Auswahl und Speichern verbinden. Berechtigungsdialoge, abgelehnte Kamerafreigabe und eine Dienstsuche sprengen jedoch unter Umständen die drei Tipps. Den Normalfall messen, Ausnahmefälle separat ausweisen. |
-| Scanner als zwangsläufiger Einstieg | **[Schätzung]** Eine Paketnummer aus einer Versandmail auf demselben iPhone lässt sich nicht mit dessen eigener Kamera vom Display scannen. Deshalb gewinnt 2-b. Scannen muss verfügbar sein, aber Einfügen ist mindestens gleich wichtig. |
-| Automatische Erkennung | **[Sicher]** Die dargestellten Zuordnungen sind Beispiele, keine geprüften Nummernmuster. Vor allem Amazon und überlappende Nummernbereiche müssen mit echten Testfällen geprüft werden. Erkennung ist kein Zustellstatus. |
-| Abholcode | **[Gedächtnis]** Ein statisch gespeicherter Code ist nicht bei jedem Paketdienst ein gültiger Abholnachweis. Manche Verfahren verwenden dynamische Codes oder eine eigene App. Keine universelle Abholfähigkeit versprechen. 4-a sollte im Alltag zunächst einen ausdrücklichen „Code zeigen“-Zustand besitzen. |
-| Rücksende-Wächter | **[Entwurf]** Das ist die stärkste eigenständige Produktidee. Die Summe muss aus tatsächlich offenen Rückzahlungen entstehen, nicht aus sämtlichen erfassten Warenwerten. Teilrückzahlungen und abweichende Erstattungsbeträge gehören ins Datenmodell. |
-| Fünf Gratis-Sendungen | **[Schätzung]** Eine plausible Testhypothese, kein validierter Preisanker. Es muss eindeutig festgelegt sein, ob Rücksendungen mitzählen. Bereits gespeicherte Fristen und Codes dürfen bei erreichtem Limit nicht unzugänglich werden. |
-| Preis | **[Sicher]** 1,99 € × 12 sind 23,88 €. Das Jahresabo für 9,99 € liegt damit rund 58 % darunter. Das ist ein erheblicher Abstand, aber kein Beweis für optimale Zahlungsbereitschaft. Ich würde die vorgeschlagenen Preise zunächst testen und nicht mit ungeprüften Konkurrenzpreisen rechtfertigen. |
-| Bezahlseite | **[Entwurf]** 7-b nicht verwerfen, sondern als freiwillig aufgerufene Bezahlseite hinter „Plus ansehen“ verwenden. Die erste Begegnung bleibt 7-a. Die spätere automatische Abfrage nicht als bereits kaufbaren Vorteil darstellen. |
-| App-Store-Umsetzung | **[Gedächtnis]** Laufzeit, tatsächlich berechneter Preis, Verlängerung, Wiederherstellung, Datenschutz und Nutzungsbedingungen klar darstellen. Den Testzeitraum nur bei tatsächlicher Berechtigung anbieten. Preise und Angebotsdaten aus StoreKit beziehen. Die aktuellen Apple-Vorgaben vor Einreichung prüfen. |
-| Datenschutz | **[Sicher]** Die Inhaberfreigabe für das Datenblatt ist kein technischer Nachweis der Nicht-Speicherung durch externe Abfragedienste. Erst Verträge, Protokollierung und tatsächliche Datenflüsse prüfen; vorher keine absolute Zusicherung veröffentlichen. |
-| Acht Sprachen | **[Entwurf]** Die Menüleiste ist die größte noch offene gestalterische Schwachstelle. Die vorliegenden deutschen 390-px-Entwürfe sind nicht automatisch für längere Übersetzungen oder große Bedienungshilfenschriften geeignet. Umbruch, dynamische Breiten und eine angepasste Navigationsdarstellung müssen real getestet werden. |
+| **2-b** | Verpflichtender Ausnahmezustand bei mehrdeutiger Diensterkennung |
+| **4-b** | Übersichtsmodus, sobald mehrere Abholorte gleichzeitig relevant sind |
+| **7-b** | Separate Bezahlseite nach bewusster Tarifauswahl oder bei erreichter Gratisgrenze |
 
-**Entscheidend ist nicht, ob Paketlotse schöner als pkge aussieht.** Der neue Aufbau muss im Alltag schneller beantworten, was heute erledigt werden muss und welches Geld noch fehlt. Dafür halte ich die Kombination aus Einsatzliste, Abholcode und Fälligkeitsregie für deutlich überzeugender als eine weitere hübsch gestaltete Paketliste.
+## Was ich vor der Designfreigabe noch ändern würde
+
+### 1. Die Menüleiste ist das größte gestalterische Risiko
+
+**[Schätzung]** Die vorgeschriebene Fünferleiste ist auf 390 px mit schmaler Schrift in Deutsch plausibel. Eine robuste Lösung für acht Sprachen ist damit nicht bewiesen. Insbesondere „Rücksendungen“ beansprucht unverhältnismäßig viel Platz. Eine noch kleinere Schrift wäre keine gute Lösung.
+
+Ich würde vor der Freigabe alle acht Sprachen mit den tatsächlichen Übersetzungen, größeren Systemschriftstufen und schmaleren iPhones prüfen. Falls nötig, sind kurze, verständliche lokalisierte Navigationsbegriffe oder zweizeilige Beschriftungen vorzusehen. Die fünf Bereiche und ihre Reihenfolge bleiben erhalten.
+
+### 2. Die Statusquelle gehört zum Produkt, nicht ins Kleingedruckte
+
+**[Sicher, Soll]** Der Schlüssel für die automatische Abfrage liegt laut Konzept noch nicht vor. Deshalb darf der dargestellte Zielzustand aus 1-a und 3-a nicht unverändert als verfügbare Leistung verkauft werden.
+
+| Zustand | Sichtbare Formulierung |
+|---|---|
+| Nutzereintrag | „Von Ihnen eingetragen“ |
+| Dienst meldet einen Stand | „Laut DHL · Stand 08:14 Uhr“ |
+| Dienst meldet einen Termin | „Heute erwartet · laut DHL“ |
+| Abfrage fehlgeschlagen | „Abruf fehlgeschlagen · letzter Stand gestern, 18:20 Uhr“ |
+| Keine Abfrage eingerichtet | „Noch kein Stand eingetragen“ |
+
+Kein erfundener Fortschritt, keine vermeintliche Echtzeit und keine aus der bisherigen Laufzeit abgeleitete Ankunftszeit.
+
+### 3. Der Rücksende-Wächter ist der eigentliche Kaufgrund
+
+**[Schätzung]** Die attraktivste Differenzierung ist nicht „unbegrenzt viele Pakete“. Das ist eine Kapazitätsgrenze. Die konkrete Aussage **„Dir fehlen noch 84,90 €“** beschreibt dagegen einen nachvollziehbaren Nutzen.
+
+Ich würde deshalb die kostenlose Erfassung einzelner Rücksendungen und Fristen ermöglichen. Plus verkauft die vollständige Erstattungsübersicht, zusammengefasste offene Beträge und die unbegrenzte Nutzung. Nicht verkaufbar wären für mich die Zuverlässigkeit einer bereits eingerichteten Erinnerung oder der Zugriff auf bereits erfasste eigene Daten.
+
+Den Vorschlag **9,99 €/Jahr beziehungsweise 1,99 €/Monat** würde ich als erste Preishypothese stehen lassen, aber keinesfalls als validierten Marktpreis behandeln. Die vorgelegten Vergleichspreise, insbesondere ein Dollarpreis mit unklarer Laufzeit, tragen diese Schlussfolgerung nicht.
+
+### 4. Der Freigabetest ist wichtiger als die Stilwertung
+
+**[Sicher, Soll]** Ein falsch zugeordneter Paketdienst und eine ausgebliebene Fristerinnerung sind Sperrfehler. Ein wunderschöner Screenshot kann keinen der beiden ausgleichen.
+
+Meine Reihenfolge für den ersten echten Nutzertest wäre deshalb:
+
+1. Nummer übernehmen, Dienst prüfen, speichern.
+2. Bei Mehrdeutigkeit eine falsche Zuordnung verhindern.
+3. Abholcode unmittelbar vorzeigen.
+4. Rücksendung abschicken und eine offene Erstattung korrekt wiederfinden.
+5. Erinnerung unter realen iPhone-Bedingungen prüfen, einschließlich fehlender Mitteilungsberechtigung.
+6. Erst danach Tarifverständnis und Zahlungsbereitschaft testen.
+
+**Schlussurteil:** „Taktzettel“ sollte keine schönere Paketliste werden. Die gestalterische und wirtschaftliche Chance liegt in einer persönlichen Arbeitsübersicht für Bestellungen, Fristen und ausstehendes Geld. Genau dafür würde ich die großen Tageszahlen, die Tätigkeitsregister und das Erstattungsbuch verteidigen – und dafür auf fast jede dekorative Zusatzfunktion verzichten.

@@ -1,30 +1,39 @@
 # Gegenlesen: frage-design-wiederwert-entwurf-1
 
-Stand: 2026-12-14 17:37 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-wiederwert-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/wiederwert-design/start-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/fotos-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/inserate-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/inserat-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/veroeffentlichen-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/profil-0-marktfuehrer.jpg · geschätzte Kosten: 0.89 $
+Stand: 2026-12-14 18:09 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-wiederwert-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/wiederwert-design/start-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/fotos-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/inserate-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/inserat-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/veroeffentlichen-0-marktfuehrer.jpg docs/qualitaet/gegenlesen/eingabe/wiederwert-design/profil-0-marktfuehrer.jpg · geschätzte Kosten: 0.91 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
-## 1. Grundstil: „Stapelwerk“
+## 1. Grundstil
 
-**Inspiration:** Ein gut gesetztes Warenverzeichnis aus einer Druckerei, kombiniert mit den nummerierten Abrisszetteln eines Flohmarkts.
+**Name: Druckbogen**
 
-**Schriftpaar:** Source Sans 3 für Bedienung und Lesetext, Bitter für Überschriften, Beträge und Artikelnummern. Beide sind Google Fonts.
+**Inspiration:** Ein gut gesetztes Warenverzeichnis aus einer Druckerei: kräftige Überschriften, unterschiedlich starke Trennlinien, handfeste Preisangaben und ein gelber Registerstreifen, der die nächste wichtige Stelle kennzeichnet.
+
+**Schriftpaar (Google Fonts):**
+
+| Schrift | Verwendung | Schnitte |
+|---|---|---|
+| **Source Sans 3** | Bedienung, Beschreibungen, Eingaben, Erläuterungen | 400, 600, 700 |
+| **Bitter** | Überschriften, Artikelbezeichnungen, Geldbeträge | 600, 700, 800 |
+
+Bitter bringt Eigenständigkeit, ohne die gesamte Bedienoberfläche mit einer Serifenschrift zu belasten. Beträge erhalten Tabellenziffern.
 
 ```css
 :root {
-  --bg: #F7F6FA;
+  --bg: #F8F8FB;
   --card: #FFFFFF;
-  --ink: #211B30;
-  --sub: #554F63;
-  --line: #ADA6BB;
-  --hair: 1px;
-  --ac: #542298;
+  --ink: #20192C;
+  --sub: #595366;
+  --line: 2px solid #20192C;
+  --hair: 1px solid #BEB9CA;
+  --ac: #542398;
   --onac: #FFFFFF;
-  --ac2: #FFDB55;
-  --warn: #992E19;
-  --ok: #14543E;
-  --tint: #EDE6FB;
-  --radius: 5px;
+  --ac2: #FFE36A;
+  --warn: #9C3025;
+  --ok: #135C50;
+  --tint: #EDE7F8;
+  --radius: 4px;
   --rule: 3px;
   --font: "Source Sans 3", sans-serif;
   --font-head: "Bitter", serif;
@@ -32,622 +41,693 @@ Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was ve
 }
 ```
 
-| Gestaltungsmittel | Festlegung |
+### Gestaltungsprinzipien
+
+| Merkmal | Festlegung |
 |---|---|
-| Markenzeichen 1 | **Drucksteg:** dunkler waagerechter Balken mit zwei unterschiedlich breiten gelben Unterbrechungen. |
-| Markenzeichen 2 | **Nummernfahne:** gelber, rechts unten angeschnittener Artikelzettel. Dieselbe Artikelnummer begleitet ein Teil durch alle Börsen. |
-| Typografie | 32–36 px für Hauptüberschriften, 21–25 px für Teile und Abschnitte, 18–19 px für Bedienung, 16 px für ergänzende Angaben. Ausgangsgrößen, keine Obergrenzen. |
-| Farbe | Violett bedeutet Aktion, Gelb kennzeichnet Gegenstände und Aufmerksamkeit, Dunkelgrün bedeutet bestätigt. Fehler und fehlende Angaben werden zusätzlich ausgeschrieben. |
-| Flächen | Zusammenhängende Papierflächen, Register, Einzüge und Trennlinien statt Kartenstapel. Keine Schatten. |
-| Bedienung | Beschriftete Handlungen statt rätselhafter Symbole. Zielgröße mindestens 44 × 44 pt in der späteren iPhone-Umsetzung. |
-| Große Schrift | Umbrechende Zeilen, wachsende Abschnitte, vertikales Scrollen. Keine abgeschnittenen Artikeltitel. Bei großen Schriftstufen wechseln zweispaltige Angaben untereinander. |
+| **Markenzeichen 1: Doppelsteg** | Zwei unterschiedlich lange, gegeneinander versetzte Druckstriche in Violett und Gelb. Auf dem Start als Absender, nicht als Dekoration vor jeder Zeile. |
+| **Markenzeichen 2: Wertreiter** | Kräftiger Betrag mit leicht hochgestelltem Währungszeichen auf gelbem Grund. Für Einnahmen und bewusst hervorgehobene Preise. |
+| **Markenzeichen 3: Arbeitskante** | Eine violette Linie entlang des aktuell zu bearbeitenden Abschnitts. Keine Schattenkarte. |
+| Farbdisziplin | Violett für Handlungen, Gelb für ausgewählte Informationen, Dunkelrot für fehlende Angaben, Dunkelpetrol für bestätigte Zustände. Status zusätzlich immer als Text. |
+| Schriftstufen | 28–32 px Seitentitel, 20–24 px Abschnittstitel, 18 px Bedienung und Inhalt, 16 px Erläuterungen. Keine winzigen Feldbeschriftungen. |
+| Flächen | Zusammengehöriges durch Abstand und Linien organisieren. Weiß nur dort einsetzen, wo es etwas vom Arbeitsgrund abhebt. |
+| Bedienung | Wichtige Aktionen mit ausgeschriebenem Verb. Kein rätselhaftes Plus als einzige Möglichkeit, ein Teil anzulegen. |
+| Große Schrift | Reihen dürfen umbrechen, Zahlen unter Bezeichnungen wandern, Inhalte vertikal wachsen. Keine Informationsvermittlung ausschließlich über Position oder Farbe. |
+| Lokalisierung | Keine fest eingebauten Textbreiten für Schaltflächen. Währung, Zahlen und Datumsformat abhängig vom Markt. Die Beispiele zeigen Deutschland. |
 
-**Einordnung der Gewissheit:**
+**Einordnung der Aussagen:**
 
-- **Sicher:** Die sechs gelieferten Referenzen zeigen überwiegend abgerundete Listen beziehungsweise Karten, konventionelle Formularfelder, pinkfarbene Aktionen und eine weitgehend gleichartige Informationshierarchie.
-- **Aus dem Gedächtnis:** Apples Empfehlungen zu Dynamic Type und ausreichend großen Bedienflächen sowie die Verfügbarkeit der beiden Google Fonts. Nicht live nachgeprüft.
-- **Entwurfsentscheidung:** Farbwelt, Typografie, konkrete Anordnung, Beispielzustände und sämtliche Bewertungen unten. Keine davon ist das Ergebnis eines Nutzertests.
+- **Sicher:** Die sechs vorgelegten Vergleichsbilder zeigen die beschriebenen Kachel-, Karten-, Formular- und Navigationsmuster. Die folgenden Entwürfe ändern deren Aufbau ausdrücklich.
+- **Aus dem Gedächtnis, nicht aktuell nachgeschlagen:** Apple empfiehlt für interaktive Elemente grundsätzlich ausreichend große Berührungsflächen; 44 × 44 pt ist die bekannte Richtgröße. Für die native Umsetzung würde ich Dynamic Type und VoiceOver vorsehen.
+- **Entwurfsannahme:** Sämtliche Artikelzustände, Beträge, Konten, Preisbegründungen und Bearbeitungsstände unten sind Beispieldaten, keine erhobenen Marktdaten.
+- **Nicht verifiziert:** Die aktuellen Pflichtfelder, Übergabemöglichkeiten und Freigabeschritte der einzelnen Börsen. Die Entwürfe dürfen keine technische Unterstützung versprechen, die die jeweilige Integration nicht tatsächlich bietet.
 
-Zwei fachliche Entscheidungen vorweg:
+**Wichtiger Widerspruch zum bequemen Produktansatz:** Wiederwert sollte weder auf dem Start noch beim Veröffentlichen eine einzige große Zahl „Online“ führen, wenn der Zustand nur aus der Übergabe an eine fremde App abgeleitet wurde. *Übergeben*, *vom Nutzer als veröffentlicht bestätigt* und *von der Börse bestätigt* sind unterschiedliche Zustände.
 
-1. **Ein Teil ist nicht dasselbe wie ein Inserat.** Die Oberfläche muss diese beiden Ebenen konsequent auseinanderhalten. Drei Gegenstände können fünf Inserate ergeben, aber niemals fünf verkaufbare Gegenstände.
-2. **„Veröffentlichen“ ist nicht dasselbe wie „Übergeben“.** Ein gemeinsamer Knopf, der für alle Börsen dieselbe Wirkung suggeriert, wäre bequem zu gestalten, aber sachlich falsch.
+## 2. Die zwölf Bildschirmvarianten
 
-## 2. Statische HTML-Entwürfe
+Die HTML-Blöcke setzen die Variablen aus Abschnitt 1 und die beiden geladenen Schriftfamilien voraus. Die Fahrradzeichnungen sind eigenständige Inline-SVG-Platzhalter für Nutzerfotos. Die Ansichten sind statisch; Texteingaben, Navigation, Auswahlzustände und Schaltflächen zeigen den beabsichtigten Zustand.
 
-Die Blöcke verwenden die Variablen aus Abschnitt 1. Die beiden Schriftfamilien müssen im umgebenden Dokument geladen sein. Die eingebetteten SVG-Zeichnungen vertreten ausschließlich die späteren Nutzerfotos; sie sind keine vorgeschlagene Illustration anstelle echter Produktfotos.
+Die Beispieldaten bilden einen gemeinsamen Stapel mit drei Teilen und sechs Inseraten. Die Bildschirme 4 und 5 zeigen spätere Bearbeitungsschritte.
 
-Alle Inhalte einschließlich Kontonamen, Preisbegründungen und Verkaufsbeträgen sind Beispieldaten. Börsenspezifische Pflichtfelder und technische Übergabemöglichkeiten müssen vor der Umsetzung anhand der tatsächlichen Schnittstellen geprüft werden.
-
-### 1-a Arbeitsregister: Anstelle von Kennzahlenkacheln und einer schwebenden Plus-Taste stehen ein nummerierter Warenbestand und die jeweils nächste Aufgabe im Mittelpunkt.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:48px 21px 34px;font-size:1.125rem;line-height:1.28;overflow-wrap:anywhere">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <strong style="font:800 2rem/1.15 var(--font-head);letter-spacing:-1px">Wiederwert</strong>
-      <b style="color:var(--ac);padding:10px 0">Profil</b>
-    </div>
-    <div style="height:8px;background:var(--ink);display:flex;gap:5px;margin:10px 0 21px">
-      <span style="margin-left:68%;width:31px;background:var(--ac2)"></span>
-      <span style="width:9px;background:var(--ac2)"></span>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
-      <strong style="font:700 1.65rem var(--font-head)">Mein Stapel</strong>
-      <b style="color:var(--ac)">Suchen</b>
-    </div>
-    <div style="color:var(--sub);margin:4px 0 17px">3 Teile · 5 Inserate</div>
-    <div style="background:var(--ac);color:var(--onac);padding:15px 17px;border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:1.22rem">
-      <span>Teil fotografieren</span><span style="font-size:1.5rem;line-height:1">＋</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:25px;padding-bottom:8px;border-bottom:var(--rule) solid var(--ink);font-size:1rem;color:var(--sub)">
-      <b>Zuletzt bearbeitet</b><span>Entwurfspreise</span>
-    </div>
-    <div style="padding:17px 0;border-bottom:var(--hair) solid var(--line)">
-      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
-        <b style="background:var(--ac2);padding:4px 11px 4px 6px;clip-path:polygon(0 0,100% 0,100% 72%,84% 100%,0 100%);font:700 1rem var(--font-num)">07</b>
-        <b style="flex:1 1 165px;font-size:1.22rem">Kinderfahrrad 16 Zoll</b>
-        <strong style="font:700 1.22rem var(--font-num)">60 €</strong>
-      </div>
-      <div style="margin:7px 0 0 41px;color:var(--warn);font-weight:700">Versand fehlt bei Kleinanzeigen ›</div>
-    </div>
-    <div style="padding:17px 0;border-bottom:var(--hair) solid var(--line)">
-      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
-        <b style="background:var(--ac2);padding:4px 11px 4px 6px;clip-path:polygon(0 0,100% 0,100% 72%,84% 100%,0 100%);font:700 1rem var(--font-num)">08</b>
-        <b style="flex:1 1 165px;font-size:1.22rem">Lego Feuerwehr</b>
-        <strong style="font:700 1.22rem var(--font-num)">25 €</strong>
-      </div>
-      <div style="margin:7px 0 0 41px;color:var(--warn);font-weight:700">Zustand fehlt bei eBay ›</div>
-    </div>
-    <div style="padding:17px 0;border-bottom:var(--hair) solid var(--line)">
-      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
-        <b style="background:var(--ac2);padding:4px 11px 4px 6px;clip-path:polygon(0 0,100% 0,100% 72%,84% 100%,0 100%);font:700 1rem var(--font-num)">09</b>
-        <b style="flex:1 1 165px;font-size:1.22rem">Winterjacke Gr. 40</b>
-        <strong style="font:700 1.22rem var(--font-num)">18 €</strong>
-      </div>
-      <div style="margin:7px 0 0 41px;color:var(--ok);font-weight:700">Bereit für Vinted ›</div>
-    </div>
-    <div style="color:var(--ac);padding:17px 0;font-size:1.2rem;font-weight:700">Alle 5 Inserate ansehen →</div>
-    <div style="background:var(--tint);padding:17px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div><b>Verkäufe &amp; Einnahmen</b><div style="font-size:1rem;color:var(--sub)">Bisher als verkauft markiert</div></div>
-      <strong style="font:700 1.6rem var(--font-num)">85 €</strong>
-    </div>
-  </div>
-</div>
-```
-
-### 1-b Wiedereinstieg: Statt einer vollständigen gleichförmigen Artikelliste erhält die zuletzt unterbrochene Arbeit eine große, bebilderte Bühne vor dem übrigen Stapel.
+### 1-a Arbeitszettel: Statt Kennzahlenkacheln und einer Artikelliste führt eine konkrete nächste Aufgabe in den Stapel, während Einnahmen und Neuerfassung eigene Arbeitsbereiche erhalten.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:48px 21px 34px;font-size:1.125rem;line-height:1.28;overflow-wrap:anywhere">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <strong style="font:800 2rem var(--font-head);letter-spacing:-1px">Wiederwert</strong>
-      <b style="color:var(--ac);padding:10px 0">Profil</b>
-    </div>
-    <div style="height:8px;background:var(--ink);display:flex;gap:5px;margin:9px 0 20px">
-      <span style="margin-left:68%;width:31px;background:var(--ac2)"></span><span style="width:9px;background:var(--ac2)"></span>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-      <b style="font:700 1.38rem var(--font-head)">Hier weiterarbeiten</b>
-      <b style="color:var(--ac)">Suchen</b>
-    </div>
-    <div style="background:var(--tint);position:relative">
-      <svg viewBox="0 0 330 155" style="width:100%;display:block" aria-label="Beispielfoto Kinderfahrrad">
-        <path d="M25 134H305" style="stroke:var(--line);stroke-width:var(--hair)"/>
-        <g style="fill:none;stroke:var(--ink);stroke-width:var(--rule)">
-          <circle cx="88" cy="96" r="37"/><circle cx="244" cy="96" r="37"/>
-          <path d="M88 96L132 44L163 96H88L213 52L163 96M132 44L213 52L244 96" style="stroke:var(--ac);stroke-width:6"/>
-          <path d="M132 44L126 29M110 29H143M213 52L207 23H231M163 96L175 107H186"/>
-          <circle cx="163" cy="96" r="11"/>
-        </g>
-      </svg>
-      <b style="position:absolute;top:12px;left:0;background:var(--ac2);padding:6px 17px 6px 10px;clip-path:polygon(0 0,100% 0,100% 74%,85% 100%,0 100%);font:700 1.1rem var(--font-num)">Nr. 07</b>
-    </div>
-    <div style="background:var(--card);padding:15px 15px 17px;border-bottom:var(--rule) solid var(--ink)">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:700 1.25rem var(--font-head)">
-        <span>Kinderfahrrad 16 Zoll</span><span>60 €</span>
-      </div>
-      <div style="margin:7px 0 13px;color:var(--sub)">Bei Kleinanzeigen fehlt noch die Angabe zum Versand.</div>
-      <div style="display:inline-block;padding:13px 18px;background:var(--ac);color:var(--onac);font-weight:700;border-radius:var(--radius)">Versand ergänzen →</div>
-    </div>
-    <div style="margin-top:22px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <strong style="font:700 1.4rem var(--font-head)">Im Stapel</strong><b style="color:var(--ac)">5 Inserate ›</b>
-    </div>
-    <div style="padding:13px 0;border-bottom:var(--hair) solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <div><b>Lego Feuerwehr</b><div style="color:var(--warn);font-size:1rem">Zustand ergänzen</div></div><b style="font-family:var(--font-num)">25 €</b>
-    </div>
-    <div style="padding:13px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <div><b>Winterjacke Gr. 40</b><div style="color:var(--ok);font-size:1rem">Bereit für Vinted</div></div><b style="font-family:var(--font-num)">18 €</b>
-    </div>
-    <div style="background:var(--ac2);padding:15px 17px;margin-top:7px;font-size:1.2rem;font-weight:700;display:flex;justify-content:space-between;gap:8px">
-      <span>Neues Teil aufnehmen</span><span>＋</span>
-    </div>
-    <div style="color:var(--ac);font-weight:700;padding:17px 0">Verkäufe &amp; Einnahmen · 85 € ›</div>
-  </div>
-</div>
-```
-
-### 2-a Fototisch: Ein großes Titelbild und eine prüfbare Börsenliste ersetzen kleine Fotoplatzhalter, vorzeitige Formularfelder und eng gesetzte Auswahlchips.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.25;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Stapel</b>
-      <span style="color:var(--sub)">Neues Teil</span>
-    </div>
-    <div style="font:800 1.85rem/1.15 var(--font-head);margin:7px 0 13px">Fotos auswählen</div>
-    <div style="background:var(--tint);position:relative;border-bottom:var(--rule) solid var(--ink)">
-      <svg viewBox="0 0 348 157" style="width:100%;display:block" aria-label="Beispielfoto Kinderfahrrad">
-        <path d="M24 138H324" style="stroke:var(--line);stroke-width:var(--hair)"/>
-        <g style="fill:none;stroke:var(--ink);stroke-width:var(--rule)">
-          <circle cx="95" cy="98" r="38"/><circle cx="253" cy="98" r="38"/>
-          <path d="M95 98L138 45L167 98H95L221 50L167 98M138 45L221 50L253 98" style="stroke:var(--ac);stroke-width:6"/>
-          <path d="M138 45L132 29M114 29H148M221 50L215 20H239M167 98L180 111H191"/>
-          <circle cx="167" cy="98" r="11"/>
-        </g>
-      </svg>
-      <b style="position:absolute;top:10px;left:0;background:var(--ac2);padding:5px 13px;font-size:1rem">Titelbild</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0">
-      <b>1 von 4 Fotos</b><b style="color:var(--ac)">Entfernen</b>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <b style="padding:12px 15px;background:var(--ac);color:var(--onac);border-radius:var(--radius)">＋ Foto machen</b>
-      <b style="padding:12px 5px;color:var(--ac)">Mediathek</b>
-    </div>
-    <div style="font:700 1.42rem var(--font-head);margin-top:21px;padding-bottom:9px;border-bottom:var(--rule) solid var(--ink)">Für welche Börsen?</div>
-    <div style="background:var(--card)">
-      <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 11px;background:var(--tint);border-bottom:var(--hair) solid var(--line);font-weight:700">Kleinanzeigen<input type="checkbox" checked style="width:24px;height:24px;margin:0;accent-color:var(--ac)"></label>
-      <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 11px;background:var(--tint);border-bottom:var(--hair) solid var(--line);font-weight:700">eBay<input type="checkbox" checked style="width:24px;height:24px;margin:0;accent-color:var(--ac)"></label>
-      <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border-bottom:var(--hair) solid var(--line)">Vinted<input type="checkbox" style="width:24px;height:24px;margin:0;accent-color:var(--ac)"></label>
-      <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border-bottom:var(--hair) solid var(--line)">willhaben<input type="checkbox" style="width:24px;height:24px;margin:0;accent-color:var(--ac)"></label>
-      <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 11px">Ricardo<input type="checkbox" style="width:24px;height:24px;margin:0;accent-color:var(--ac)"></label>
-    </div>
-    <div style="margin:13px 0 10px;color:var(--sub);font-size:1rem">Noch wird nichts veröffentlicht.</div>
-    <div style="background:var(--ac2);padding:15px 17px;display:flex;justify-content:space-between;gap:10px;font-size:1.2rem;font-weight:700">
-      <span>2 Entwürfe erstellen</span><span>→</span>
-    </div>
-  </div>
-</div>
-```
-
-### 2-b Aufnahmezettel: Die vorausgewählten Börsen stehen vor dem Aufnahmebereich, während ein Kontaktbogen die unterschiedlichen Ansichten desselben Gegenstands zeigt.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.3;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Stapel</b><span style="color:var(--sub)">Neues Teil</span>
-    </div>
-    <div style="font:800 2rem/1.15 var(--font-head);margin:7px 0 17px">Wohin damit?</div>
-    <div style="border-left:var(--rule) solid var(--ac);padding-left:15px">
-      <div style="color:var(--sub);font-size:1rem">Aus deinen Voreinstellungen</div>
-      <label style="display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:var(--hair) solid var(--line)">
-        <input type="checkbox" checked style="width:24px;height:24px;accent-color:var(--ac);margin:0"><b>Kleinanzeigen</b>
-      </label>
-      <label style="display:flex;align-items:center;gap:13px;padding:11px 0">
-        <input type="checkbox" checked style="width:24px;height:24px;accent-color:var(--ac);margin:0"><b>eBay</b>
-      </label>
-      <div style="color:var(--ac);font-weight:700;padding:9px 0">Weitere Börsen auswählen ›</div>
-    </div>
-    <div style="margin-top:23px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:var(--rule) solid var(--ink);padding-bottom:9px">
-      <strong style="font:700 1.5rem var(--font-head)">Deine Fotos</strong>
-      <b style="font-family:var(--font-num)">2 / 4</b>
-    </div>
-    <div style="display:flex;gap:8px;margin:13px 0">
-      <div style="flex:1.65;background:var(--tint)">
-        <svg viewBox="0 0 210 146" style="display:block;width:100%" aria-label="Beispielfoto Fahrrad">
-          <g style="fill:none;stroke:var(--ink);stroke-width:var(--rule)">
-            <circle cx="50" cy="94" r="29"/><circle cx="159" cy="94" r="29"/>
-            <path d="M50 94L79 51L104 94H50L138 53L104 94M79 51L138 53L159 94" style="stroke:var(--ac);stroke-width:5"/>
-            <path d="M79 51L74 36M61 36H87M138 53L134 29H152M104 94L118 106"/>
-            <circle cx="104" cy="94" r="8"/>
-          </g>
-        </svg>
-        <div style="padding:7px 10px;background:var(--ac2);font-weight:700;font-size:1rem">1 · Titelbild</div>
-      </div>
-      <div style="flex:1;background:var(--card);display:flex;flex-direction:column;justify-content:space-between">
-        <svg viewBox="0 0 125 145" style="display:block;width:100%" aria-label="Beispielfoto Detail">
-          <g style="fill:none;stroke:var(--ink);stroke-width:var(--rule)">
-            <circle cx="81" cy="94" r="45"/>
-            <path d="M-10 35L54 52L81 94M-8 109L54 52" style="stroke:var(--ac);stroke-width:6"/>
-            <path d="M54 52L47 18H81M70 18H90"/>
-            <circle cx="81" cy="94" r="5"/>
-          </g>
-        </svg>
-        <div style="padding:7px 8px;background:var(--ink);color:var(--onac);font-size:1rem">2 · Detail</div>
-      </div>
-    </div>
-    <div style="color:var(--sub);font-size:1rem">Bis zu vier Fotos vom selben Teil. Das erste Foto wird das Titelbild.</div>
-    <div style="display:flex;gap:17px;align-items:center;flex-wrap:wrap;margin:11px 0 20px">
-      <b style="color:var(--ac);padding:12px 0">＋ Foto hinzufügen</b>
-      <b style="color:var(--ac);padding:12px 0">Bearbeiten</b>
-    </div>
-    <div style="background:var(--ink);color:var(--onac);padding:17px 16px">
-      <div style="font-size:1rem">2 Fotos für 2 Börsen</div>
-      <div style="margin-top:10px;background:var(--ac2);color:var(--ink);padding:13px 15px;font-weight:700;font-size:1.2rem">Entwürfe erstellen →</div>
-      <div style="font-size:1rem;margin-top:10px">Du prüfst sie vor dem Veröffentlichen.</div>
-    </div>
-  </div>
-</div>
-```
-
-### 3-a Teilregister: Statt jedes Inserat als eigenständige Karte zu wiederholen, fasst ein hierarchisches Register die Börsen unter dem jeweiligen Gegenstand zusammen.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.28;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Stapel</b><b style="color:var(--ac)">Suchen</b>
-    </div>
-    <div style="font:800 2rem/1.15 var(--font-head);margin:8px 0 5px">5 Inserate</div>
-    <div style="color:var(--sub)">3 Teile · 2 Angaben fehlen noch</div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:21px;border-bottom:var(--hair) solid var(--line);margin:14px 0 19px;font-weight:700">
-      <span style="padding:11px 0;border-bottom:var(--rule) solid var(--ac);color:var(--ac)">Alle 5</span>
-      <span style="padding:11px 0">Offen 2</span><span style="padding:11px 0">Bereit 3</span>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:9px;border-bottom:var(--rule) solid var(--ink)">
-      <b style="font:700 1rem var(--font-num);background:var(--ac2);padding:5px 12px 5px 7px;clip-path:polygon(0 0,100% 0,100% 70%,82% 100%,0 100%)">07</b>
-      <strong style="font:700 1.23rem var(--font-head)">Kinderfahrrad 16 Zoll</strong>
-    </div>
-    <div style="margin-left:16px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:13px 0;border-bottom:var(--hair) solid var(--line)"><span>Kleinanzeigen</span><b style="color:var(--warn)">Versand fehlt ›</b></div>
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:13px 0"><span>eBay</span><b style="color:var(--ok)">Bereit · 60 € ›</b></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 9px;border-bottom:var(--rule) solid var(--ink)">
-      <b style="font:700 1rem var(--font-num);background:var(--ac2);padding:5px 12px 5px 7px;clip-path:polygon(0 0,100% 0,100% 70%,82% 100%,0 100%)">08</b>
-      <strong style="font:700 1.23rem var(--font-head)">Lego Feuerwehr</strong>
-    </div>
-    <div style="margin-left:16px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:13px 0;border-bottom:var(--hair) solid var(--line)"><span>Kleinanzeigen</span><b style="color:var(--ok)">Bereit · 25 € ›</b></div>
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:13px 0"><span>eBay</span><b style="color:var(--warn)">Zustand fehlt ›</b></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 9px;border-bottom:var(--rule) solid var(--ink)">
-      <b style="font:700 1rem var(--font-num);background:var(--ac2);padding:5px 12px 5px 7px;clip-path:polygon(0 0,100% 0,100% 70%,82% 100%,0 100%)">09</b>
-      <strong style="font:700 1.23rem var(--font-head)">Winterjacke Gr. 40</strong>
-    </div>
-    <div style="margin-left:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:13px 0"><span>Vinted</span><b style="color:var(--ok)">Bereit · 18 € ›</b></div>
-    <div style="background:var(--tint);margin-top:18px;padding:15px">
-      <div style="font-size:1rem;margin-bottom:10px">Bereit heißt vollständig, nicht veröffentlicht.</div>
-      <div style="background:var(--ac);color:var(--onac);padding:14px;border-radius:var(--radius);font-weight:700">3 Inserate zur Freigabe →</div>
-    </div>
-  </div>
-</div>
-```
-
-### 3-b Lücken zuerst: Statt nach Gegenständen sortierter Entwurfskarten trennt eine Arbeitsliste die konkret fehlenden Angaben von bereits vollständigen Inseraten.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.3;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Stapel</b><span style="color:var(--sub)">5 Inserate</span>
-    </div>
-    <div style="display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;margin:12px 0 7px">
-      <strong style="font:800 3.5rem/1 var(--font-num);color:var(--warn)">2</strong>
-      <strong style="font:800 1.65rem/1.15 var(--font-head);flex:1 1 200px">Angaben fehlen</strong>
-    </div>
-    <div style="color:var(--sub);margin-bottom:19px">Ergänze nur das, was noch offen ist.</div>
-    <div style="border-top:var(--rule) solid var(--ink);background:var(--card);padding:16px 14px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
-        <b style="font-size:1.2rem">Kinderfahrrad 16 Zoll</b>
-        <span style="font-family:var(--font-num)">60 €</span>
-      </div>
-      <div style="color:var(--sub);margin:3px 0 12px">Kleinanzeigen</div>
-      <div style="background:var(--ac2);padding:13px 12px;font-weight:700">Versand angeben →</div>
-      <div style="margin:17px 0;border-top:var(--hair) solid var(--line)"></div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
-        <b style="font-size:1.2rem">Lego Feuerwehr</b>
-        <span style="font-family:var(--font-num)">25 €</span>
-      </div>
-      <div style="color:var(--sub);margin:3px 0 12px">eBay</div>
-      <div style="background:var(--ac2);padding:13px 12px;font-weight:700">Zustand auswählen →</div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:26px;padding-bottom:9px;border-bottom:var(--rule) solid var(--ink)">
-      <strong style="font:700 1.45rem var(--font-head)">3 sind bereit</strong>
-      <span style="color:var(--ok);font-size:1rem">Vollständig</span>
-    </div>
-    <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)">
-      <b>Kinderfahrrad 16 Zoll</b>
-      <div style="font-size:1rem;color:var(--sub)">eBay · 60 €</div>
-    </div>
-    <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)">
-      <b>Lego Feuerwehr</b>
-      <div style="font-size:1rem;color:var(--sub)">Kleinanzeigen · 25 €</div>
-    </div>
-    <div style="padding:11px 0">
-      <b>Winterjacke Gr. 40</b>
-      <div style="font-size:1rem;color:var(--sub)">Vinted · 18 €</div>
-    </div>
-    <div style="color:var(--ac);font-weight:700;padding:13px 0;font-size:1.2rem">Zur Freigabe der 3 Inserate →</div>
-    <div style="font-size:1rem;color:var(--sub)">Noch keines wurde abgeschickt.</div>
-  </div>
-</div>
-```
-
-### 4-a Preisblatt: Statt eines langen Formulars mit gleichwertigen Eingabefeldern ordnet ein redaktionell gesetztes Datenblatt den gewählten Preis, seine Schätzung und die fehlende Pflichtangabe nach Bedeutung.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.28;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Inserate</b><b>Kleinanzeigen</b>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;flex-wrap:wrap">
-      <span style="color:var(--sub);font-size:1rem">Titel</span><b style="color:var(--ac);font-size:1rem">2 Fotos bearbeiten ›</b>
-    </div>
-    <div style="font:800 1.7rem/1.2 var(--font-head);padding:5px 0 13px;border-bottom:var(--rule) solid var(--ink)">Kinderfahrrad 16 Zoll</div>
-    <div style="background:var(--tint);padding:14px 15px;margin-top:15px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <div>
-          <div style="font-size:1rem">Dein Angebotspreis</div>
-          <strong style="font:800 2.15rem var(--font-num)">60 €</strong>
-          <b style="margin-left:5px">VB</b>
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:48px 21px 36px;font-size:18px;line-height:1.28;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:35px">
+          <div style="height:7px;background:var(--ac);width:31px"></div>
+          <div style="height:7px;background:var(--ac2);width:25px;margin:4px 0 0 9px"></div>
         </div>
-        <b style="color:var(--ac);padding:12px 0">Ändern ›</b>
+        <strong style="font:800 22px var(--font-head)">Wiederwert</strong>
       </div>
-      <div style="border-top:var(--hair) solid var(--line);padding-top:10px;margin-top:9px">
-        <b>Schätzung: 50–70 €</b>
-        <div style="font-size:1rem;margin-top:4px;color:var(--sub)">16 Zoll, guter Zustand. Kratzer am Rahmen können den Preis mindern.</div>
+      <span style="color:var(--ac);font-weight:600">Profil</span>
+    </div>
+    <div style="margin:29px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+      <strong style="font:700 30px/1.15 var(--font-head)">Mein Stapel</strong>
+      <span style="color:var(--ac);font-weight:600">Suchen</span>
+    </div>
+    <div style="border-top:var(--line);padding:11px 0;color:var(--sub)">3 Teile · 6 Inserate · 2 Angaben offen</div>
+    <section style="background:var(--tint);border-left:var(--rule) solid var(--ac);padding:15px 15px 17px;margin:5px 0 21px">
+      <div style="font-size:16px;color:var(--ac);font-weight:700;letter-spacing:.045em">ALS NÄCHSTES</div>
+      <div style="font:700 22px/1.23 var(--font-head);margin:8px 0 5px">Kinderfahrrad 16 Zoll</div>
+      <div>Bei eBay fehlt noch der Versand.</div>
+      <div style="margin-top:15px;display:inline-block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:12px 19px;font-weight:700">Versand ergänzen →</div>
+    </section>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px">
+      <strong style="font:700 21px var(--font-head)">Alle drei Teile</strong>
+      <span style="font-size:16px;color:var(--sub)">Preisvorschlag</span>
+    </div>
+    <div style="margin-top:9px;border-top:var(--line)">
+      <div style="padding:12px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;gap:8px">
+        <div><b>Kinderfahrrad 16 Zoll</b><br><span style="color:var(--warn);font-size:16px">Versand fehlt · eBay</span></div>
+        <b style="font:700 21px var(--font-num);white-space:nowrap">60 €</b>
+      </div>
+      <div style="padding:12px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;gap:8px">
+        <div><b>Lego Feuerwehr</b><br><span style="color:var(--ok);font-size:16px">Beide Inserate geprüft</span></div>
+        <b style="font:700 21px var(--font-num);white-space:nowrap">25 €</b>
+      </div>
+      <div style="padding:12px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;gap:8px">
+        <div><b>Winterjacke Gr. 40</b><br><span style="color:var(--warn);font-size:16px">Material fehlt · Vinted</span></div>
+        <b style="font:700 21px var(--font-num);white-space:nowrap">18 €</b>
       </div>
     </div>
-    <div style="padding:13px 0;border-bottom:var(--hair) solid var(--line)">
-      <div style="font-size:1rem;color:var(--sub)">Kategorie</div>
-      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><b>Fahrräder &amp; Zubehör</b><b style="color:var(--ac)">›</b></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0;gap:10px;flex-wrap:wrap">
+      <div><b>Einnahmen im Juni</b><br><span style="color:var(--sub);font-size:16px">2 verkaufte Teile · Ansehen</span></div>
+      <div style="font:800 29px var(--font-num);font-variant-numeric:tabular-nums">72 <sup style="background:var(--ac2);font-size:17px;padding:1px 5px">€</sup></div>
     </div>
-    <div style="padding:13px 0;border-bottom:var(--hair) solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span style="color:var(--sub)">Zustand</span><b>Gut <span style="color:var(--ac)">›</span></b>
+    <div style="border-top:var(--line);padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span style="color:var(--ac);font-weight:700">Alle Inserate</span>
+      <div style="background:var(--ac);color:var(--onac);padding:14px 20px;border-radius:var(--radius);font-weight:700">Teil aufnehmen</div>
     </div>
-    <div style="padding:13px 0;border-bottom:var(--hair) solid var(--line)">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:1rem">
-        <span style="color:var(--sub)">Beschreibung</span><b style="color:var(--ac)">Bearbeiten</b>
-      </div>
-      <div style="margin-top:5px">Kinderfahrrad mit 16-Zoll-Reifen. Kleine Kratzer am Rahmen.</div>
-    </div>
-    <div style="border-left:var(--rule) solid var(--warn);padding:3px 0 3px 13px;margin-top:16px">
-      <b style="color:var(--warn)">Versand fehlt noch</b>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
-        <b style="background:var(--card);border:var(--hair) solid var(--ac);color:var(--ac);padding:12px 10px;border-radius:var(--radius)">Nur Abholung</b>
-        <b style="background:var(--card);border:var(--hair) solid var(--ac);color:var(--ac);padding:12px 10px;border-radius:var(--radius)">Versand möglich</b>
-      </div>
-    </div>
-    <div style="margin-top:18px;background:var(--ac);color:var(--onac);font-weight:700;padding:15px 16px;border-radius:var(--radius)">Entwurf speichern</div>
-    <div style="font-size:1rem;color:var(--sub);margin-top:9px">Speichern veröffentlicht nichts.</div>
   </div>
 </div>
 ```
 
-### 4-b Prüffahne: Die offene Frage steht vor einer lesbaren Inseratvorschau, sodass der Nutzer zunächst die Lücke schließen und anschließend den vorgeschlagenen Text kontrollieren kann.
+### 1-b Verkaufsbuch: Statt einer gleich gewichteten Startübersicht öffnet sich ein Verkaufsbuch mit Einnahmenzeile, Arbeitsregistern und nach Bearbeitungsstand gegliederten Einträgen.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.3;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Inserate</b><b>Kleinanzeigen</b>
-    </div>
-    <div style="margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <b style="background:var(--ac2);padding:5px 13px 5px 8px;font:700 1rem var(--font-num);clip-path:polygon(0 0,100% 0,100% 70%,82% 100%,0 100%)">07</b>
-      <b>Kinderfahrrad 16 Zoll</b>
-    </div>
-    <div style="background:var(--ink);color:var(--onac);padding:18px 16px;margin:16px 0 23px">
-      <b style="color:var(--ac2);font-size:1rem">Noch eine Pflichtangabe</b>
-      <div style="font:700 1.55rem/1.2 var(--font-head);margin:8px 0 15px">Wie möchtest du das Rad übergeben?</div>
-      <div style="padding:13px 14px;background:var(--ac2);color:var(--ink);font-weight:700;display:flex;justify-content:space-between;gap:8px">
-        <span>Nur Abholung</span><span>→</span>
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.3;overflow-wrap:anywhere">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:34px"><div style="height:7px;width:30px;background:var(--ac)"></div><div style="height:7px;width:24px;background:var(--ac2);margin:4px 0 0 9px"></div></div>
+        <b style="font:800 22px var(--font-head)">Wiederwert</b>
       </div>
-      <div style="padding:13px 14px;margin-top:8px;border:var(--hair) solid var(--onac);font-weight:700;display:flex;justify-content:space-between;gap:8px">
-        <span>Versand anbieten</span><span>→</span>
+      <span style="color:var(--ac);font-weight:600">Profil</span>
+    </div>
+    <div style="margin-top:23px;border-top:var(--line);border-bottom:var(--hair);padding:15px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><div style="font-weight:700">Im Juni eingenommen</div><div style="color:var(--sub);font-size:16px">2 Verkäufe ansehen →</div></div>
+      <div style="font:800 36px var(--font-num);font-variant-numeric:tabular-nums">72 <sup style="background:var(--ac2);padding:1px 5px;font-size:19px">€</sup></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin:24px 0 16px">
+      <b style="font:700 28px var(--font-head)">Verkaufsbuch</b>
+      <div style="padding:12px 14px;background:var(--ac);color:var(--onac);font-weight:700;border-radius:var(--radius)">Neues Teil</div>
+    </div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap;border-bottom:var(--hair);font-weight:600">
+      <span style="padding:8px 0;color:var(--ac);border-bottom:var(--rule) solid var(--ac)">Stapel 3</span>
+      <span style="padding:8px 0">Inserate 6</span>
+      <span style="padding:8px 0">Verkauft 2</span>
+    </div>
+    <div style="margin:18px 0 20px;padding:11px 0;border-bottom:var(--hair);color:var(--sub)">Teil oder Börse suchen</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+      <b style="font:700 21px var(--font-head);color:var(--warn)">Noch zu prüfen</b>
+      <span style="font-size:16px;color:var(--sub)">Schätzung</span>
+    </div>
+    <div style="margin-top:10px;border-top:var(--line)">
+      <div style="padding:14px 0;display:flex;gap:13px;border-bottom:var(--hair)">
+        <span style="font:700 18px var(--font-num);color:var(--sub)">01</span>
+        <div style="flex:1;min-width:0"><b>Kinderfahrrad 16 Zoll</b><div style="font-size:16px;margin-top:4px">eBay: Versand fehlt</div><div style="font-size:16px;color:var(--ok)">Kleinanzeigen: geprüft</div></div>
+        <b style="white-space:nowrap;font:700 20px var(--font-num)">60 €</b>
+      </div>
+      <div style="padding:14px 0;display:flex;gap:13px;border-bottom:var(--hair)">
+        <span style="font:700 18px var(--font-num);color:var(--sub)">02</span>
+        <div style="flex:1;min-width:0"><b>Winterjacke Gr. 40</b><div style="font-size:16px;margin-top:4px">Vinted: Material fehlt</div><div style="font-size:16px;color:var(--ok)">eBay: geprüft</div></div>
+        <b style="white-space:nowrap;font:700 20px var(--font-num)">18 €</b>
       </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:var(--rule) solid var(--ink);padding-bottom:8px">
-      <strong style="font:700 1.4rem var(--font-head)">Dein Entwurf</strong>
-      <b style="color:var(--ac)">Bearbeiten ›</b>
+    <div style="margin-top:23px;font:700 21px var(--font-head)">Bereit zur Freigabe</div>
+    <div style="border-top:var(--line);margin-top:10px;padding:14px 0;display:flex;gap:13px">
+      <span style="font:700 18px var(--font-num);color:var(--sub)">03</span>
+      <div style="flex:1"><b>Lego Feuerwehr</b><div style="font-size:16px;color:var(--ok);margin-top:4px">2 geprüfte Inserate</div></div>
+      <b style="white-space:nowrap;font:700 20px var(--font-num)">25 €</b>
     </div>
-    <div style="background:var(--card);padding:15px 13px 17px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--sub);font-size:1rem">
-        <span>2 Fotos</span><span>Fahrräder &amp; Zubehör</span>
-      </div>
-      <div style="font:700 1.33rem var(--font-head);margin-top:9px">Kinderfahrrad 16 Zoll</div>
-      <div style="font:800 1.6rem var(--font-num);margin-top:5px">60 € VB</div>
-      <div style="margin:8px 0;color:var(--sub)">Zustand: Gut</div>
-      <div>Kinderfahrrad mit 16-Zoll-Reifen. Kleine Kratzer am Rahmen.</div>
-    </div>
-    <div style="margin:15px 0;border-left:var(--rule) solid var(--ac);padding-left:13px">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <b>Geschätzt: 50–70 €</b><b style="color:var(--ac)">Preis ändern</b>
-      </div>
-      <div style="font-size:1rem;color:var(--sub);margin-top:5px">Größe und Zustand sprechen für diese Spanne. Kratzer mindern den Wert.</div>
-    </div>
-    <div style="border-top:var(--hair) solid var(--line);padding:15px 0;color:var(--ac);font-weight:700;font-size:1.2rem">Entwurf speichern &amp; zurück</div>
-    <div style="font-size:1rem;color:var(--sub)">Du entscheidest später über die Veröffentlichung.</div>
+    <div style="color:var(--ac);font-weight:700;padding:14px 0">Geprüfte Inserate ansehen →</div>
   </div>
 </div>
 ```
 
-### 5-a Übergabezettel: Anstelle einer Schalterliste mit Fortschrittsring zeigt die Seite genau eine aktive Börse, die erforderlichen Handgriffe und die tatsächliche Grenze der Übergabe.
+### 2-a Fototisch: Statt eines vollständigen Eingabeformulars mit kleinen Fotokacheln stehen ein großes Titelbild, eindeutige Fotoaktionen und eine angekreuzte Börsenliste im Vordergrund.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.3;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Inserate</b>
-      <b style="font-family:var(--font-num)">Börse 1 von 2</b>
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 35px;font-size:18px;line-height:1.27;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600"><span>‹ Stapel</span><span>Abbrechen</span></div>
+    <div style="font:700 29px/1.2 var(--font-head);margin:19px 0 13px">Teil aufnehmen</div>
+    <div style="background:var(--tint);position:relative;border-bottom:var(--line)">
+      <svg viewBox="0 0 340 165" style="display:block;width:100%;height:166px" role="img" aria-label="Beispielfoto eines Kinderfahrrads">
+        <path d="M0 128H340V165H0Z" fill="var(--card)"/>
+        <g fill="none" stroke="var(--sub)" stroke-width="var(--rule)">
+          <circle cx="87" cy="108" r="41"/><circle cx="253" cy="108" r="41"/>
+          <path d="M46 108H128M87 67V149M212 108H294M253 67V149"/>
+        </g>
+        <g fill="none" stroke="var(--ink)" stroke-width="var(--rule)">
+          <circle cx="87" cy="108" r="45"/><circle cx="253" cy="108" r="45"/>
+          <path d="M87 108L129 52L157 109H87M157 109L222 55L129 52M253 108L214 35L231 26H246M129 52L123 38M108 38H137"/>
+        </g>
+        <path d="M129 52L140 53L160 99L218 51L225 57L157 117Z" fill="var(--ac)"/>
+        <circle cx="157" cy="109" r="10" fill="var(--ac2)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+        <path d="M157 109L170 126H183" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"/>
+      </svg>
+      <span style="position:absolute;left:10px;top:10px;background:var(--ac2);padding:4px 9px;font-weight:700;font-size:16px">Titelbild</span>
     </div>
-    <div style="display:flex;gap:5px;margin:8px 0 18px">
-      <span style="height:7px;flex:1;background:var(--ac)"></span>
-      <span style="height:7px;flex:1;background:var(--line)"></span>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0">
+      <b>1 von 4 Fotos</b><span style="color:var(--ac);font-weight:600">Foto ändern</span>
     </div>
-    <div style="font:800 1.88rem/1.15 var(--font-head)">Kleinanzeigen</div>
-    <div style="color:var(--warn);font-weight:700;margin:6px 0 15px">Noch nicht veröffentlicht</div>
-    <div style="background:var(--card);padding:13px 14px;border-top:var(--rule) solid var(--ink)">
-      <div style="display:flex;gap:9px;align-items:baseline;flex-wrap:wrap">
-        <b style="font-size:1.2rem;flex:1 1 175px">Kinderfahrrad 16 Zoll</b>
-        <strong style="font:700 1.25rem var(--font-num)">60 € VB</strong>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:120px;padding:12px 8px;border:var(--rule) solid var(--ac);border-radius:var(--radius);color:var(--ac);font-weight:700;text-align:center">Noch ein Foto</div>
+      <div style="flex:1;min-width:120px;padding:12px 8px;border:var(--hair);border-radius:var(--radius);font-weight:600;text-align:center">Aus Fotos</div>
+    </div>
+    <div style="font:700 23px/1.2 var(--font-head);margin:23px 0 9px">Wo möchtest du verkaufen?</div>
+    <div style="border-top:var(--line)">
+      <label style="display:flex;align-items:center;gap:13px;min-height:46px;border-bottom:var(--hair)">
+        <input type="checkbox" checked style="width:23px;height:23px;accent-color:var(--ac);margin:0"><b>Kleinanzeigen</b>
+      </label>
+      <label style="display:flex;align-items:center;gap:13px;min-height:46px;border-bottom:var(--hair)">
+        <input type="checkbox" checked style="width:23px;height:23px;accent-color:var(--ac);margin:0"><b>eBay</b><span style="color:var(--sub);margin-left:auto;font-size:16px">Verbunden</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:13px;min-height:46px;border-bottom:var(--hair)">
+        <input type="checkbox" style="width:23px;height:23px;accent-color:var(--ac);margin:0">Vinted
+      </label>
+      <label style="display:flex;align-items:center;gap:13px;min-height:46px;border-bottom:var(--hair)">
+        <input type="checkbox" style="width:23px;height:23px;accent-color:var(--ac);margin:0">willhaben
+      </label>
+    </div>
+    <div style="padding:12px 0;color:var(--ac);font-weight:600">Weitere Börsen anzeigen</div>
+    <div style="margin:3px 0 11px;color:var(--sub);font-size:16px">Du prüfst beide Entwürfe vor dem Veröffentlichen.</div>
+    <div style="background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:15px 17px;font-weight:700;display:flex;justify-content:space-between;gap:10px">
+      <span>2 Inserate vorbereiten</span><span>→</span>
+    </div>
+  </div>
+</div>
+```
+
+### 2-b Aufnahmeauftrag: Statt einer festen Formularfolge trennt ein nummerierter Aufnahmeauftrag die Börsenwahl von der Fotografie und ermöglicht die frühe Kontrolle der Zielbörsen.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 35px;font-size:18px;line-height:1.3;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600"><span>‹ Übersicht</span><span>Verwerfen</span></div>
+    <div style="font:700 29px/1.2 var(--font-head);margin:18px 0 20px">Ein neues Teil</div>
+    <div style="display:flex;gap:13px;align-items:baseline;border-top:var(--line);padding-top:12px">
+      <b style="font:700 24px var(--font-num);color:var(--ac)">01</b>
+      <b style="font:700 22px var(--font-head)">Börsen auswählen</b>
+    </div>
+    <div style="margin:8px 0 9px 42px;color:var(--sub);font-size:16px">Aus deiner Vorauswahl übernommen</div>
+    <div style="background:var(--card);padding:0 13px">
+      <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:49px;border-bottom:var(--hair)">
+        <b>Kleinanzeigen</b><input type="checkbox" checked style="width:24px;height:24px;accent-color:var(--ac)">
+      </label>
+      <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:49px">
+        <b>eBay</b><input type="checkbox" checked style="width:24px;height:24px;accent-color:var(--ac)">
+      </label>
+    </div>
+    <div style="padding:13px 0;color:var(--ac);font-weight:600">Vinted, willhaben, Ricardo und weitere</div>
+    <div style="display:flex;align-items:baseline;gap:13px;margin:16px 0 14px;border-top:var(--line);padding-top:13px">
+      <b style="font:700 24px var(--font-num);color:var(--ac)">02</b>
+      <b style="font:700 22px var(--font-head)">Fotos aufnehmen</b>
+    </div>
+    <div style="display:flex;gap:14px;align-items:stretch;flex-wrap:wrap">
+      <div style="flex:1;min-width:142px;background:var(--tint)">
+        <svg viewBox="0 0 170 150" style="width:100%;height:146px;display:block" role="img" aria-label="Beispielfoto Kinderfahrrad">
+          <path d="M0 113H170V150H0Z" fill="var(--card)"/>
+          <g stroke="var(--ink)" stroke-width="var(--rule)" fill="none">
+            <circle cx="39" cy="98" r="29"/><circle cx="131" cy="98" r="29"/>
+            <path d="M39 98L62 57L79 98H39M79 98L112 57H62M131 98L106 39H124M62 57L58 46H48M48 46H68"/>
+          </g>
+          <path d="M62 57L69 57L81 91L109 53L114 60L79 103Z" fill="var(--ac)"/>
+          <circle cx="79" cy="98" r="7" fill="var(--ac2)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+        </svg>
+        <div style="background:var(--ac2);font-weight:700;padding:5px 10px;font-size:16px">1 · Titelbild</div>
       </div>
-      <div style="color:var(--sub);margin-top:4px;font-size:1rem">Nur Abholung · 2 Fotos</div>
+      <div style="flex:1;min-width:135px;padding-top:3px">
+        <b style="font:700 22px var(--font-head)">1 von 4</b>
+        <div style="margin-top:9px;padding:12px 0;border-top:var(--hair);color:var(--ac);font-weight:700">Fotografieren</div>
+        <div style="padding:12px 0;border-top:var(--hair);color:var(--ac);font-weight:700">Auswählen</div>
+        <div style="padding:10px 0;border-top:var(--hair);color:var(--sub)">Entfernen</div>
+      </div>
     </div>
-    <div style="padding:16px 0 10px;font:700 1.3rem var(--font-head)">1. Angaben mitnehmen</div>
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:11px 0;border-bottom:var(--hair) solid var(--line)">
-      <span>Titel</span><b style="color:var(--ac)">Titel kopieren</b>
+    <div style="margin:14px 0 24px;font-size:16px;color:var(--sub)">Zeig auch Gebrauchsspuren. So lässt sich der Zustand besser einschätzen.</div>
+    <div style="border-top:var(--line);padding-top:15px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><b>2 Entwürfe</b><div style="font-size:16px;color:var(--sub)">Noch nicht online</div></div>
+        <div style="background:var(--ac);color:var(--onac);padding:15px 19px;border-radius:var(--radius);font-weight:700">Vorbereiten →</div>
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:11px 0;border-bottom:var(--hair) solid var(--line)">
-      <span>Beschreibung</span><b style="color:var(--ac)">Text kopieren</b>
+  </div>
+</div>
+```
+
+### 3-a Teileverzeichnis: Statt gleichartiger Karten je Inserat erscheint jedes Teil genau einmal mit seinen zugehörigen Börsen und deren konkreten Bearbeitungsständen.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.28;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600"><span>‹ Stapel</span><span>Suchen</span></div>
+    <div style="font:700 30px/1.2 var(--font-head);margin:20px 0 7px">Meine Inserate</div>
+    <div style="color:var(--sub)">3 Teile · 6 Inserate</div>
+    <div style="margin-top:18px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;border-bottom:var(--hair)">
+      <b style="color:var(--ac);border-bottom:var(--rule) solid var(--ac);padding:9px 0">Alle 6</b>
+      <span style="padding:9px 0">Offen 2</span>
+      <span style="padding:9px 0">Geprüft 4</span>
     </div>
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:11px 0">
-      <span>2 Fotos</span><b style="color:var(--ac)">Fotos sichern</b>
+    <div style="margin:19px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <b style="font:700 21px/1.25 var(--font-head)">Kinderfahrrad 16 Zoll</b>
+      <span style="font:700 19px var(--font-num)">60 €</span>
     </div>
-    <div style="padding:10px 0 7px;font:700 1.3rem var(--font-head)">2. Bei der Börse abschicken</div>
-    <div style="color:var(--sub);margin-bottom:13px">Dort einfügen, Fotos auswählen und selbst veröffentlichen.</div>
-    <div style="padding:15px 16px;background:var(--ac);color:var(--onac);font-weight:700;border-radius:var(--radius);display:flex;justify-content:space-between;gap:10px">
+    <div style="border-top:var(--line)">
+      <div style="border-left:var(--rule) solid var(--ac);background:var(--tint);padding:13px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <b>eBay</b><b style="color:var(--warn)">Versand fehlt →</b>
+      </div>
+      <div style="padding:13px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:var(--hair)">
+        <span>Kleinanzeigen</span><span style="color:var(--ok);font-weight:600">Geprüft</span>
+      </div>
+    </div>
+    <div style="margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <b style="font:700 21px var(--font-head)">Lego Feuerwehr</b>
+      <span style="font:700 19px var(--font-num)">25 €</span>
+    </div>
+    <div style="border-top:var(--line)">
+      <div style="padding:13px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:var(--hair)">
+        <span>eBay</span><span style="color:var(--ok);font-weight:600">Geprüft</span>
+      </div>
+      <div style="padding:13px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:var(--hair)">
+        <span>Kleinanzeigen</span><span style="color:var(--ok);font-weight:600">Geprüft</span>
+      </div>
+    </div>
+    <div style="margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <b style="font:700 21px var(--font-head)">Winterjacke Gr. 40</b>
+      <span style="font:700 19px var(--font-num)">18 €</span>
+    </div>
+    <div style="border-top:var(--line)">
+      <div style="padding:13px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:var(--hair)">
+        <b>Vinted</b><b style="color:var(--warn)">Material fehlt →</b>
+      </div>
+      <div style="padding:13px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:var(--hair)">
+        <span>eBay</span><span style="color:var(--ok);font-weight:600">Geprüft</span>
+      </div>
+    </div>
+    <div style="font-size:16px;color:var(--sub);margin:13px 0">Preise sind Vorschläge. Noch nichts veröffentlicht.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-weight:600;color:var(--ac)">Offene zuerst</span>
+      <div style="background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:14px 16px;font-weight:700">4 zur Freigabe →</div>
+    </div>
+  </div>
+</div>
+```
+
+### 3-b Prüfliste: Statt einer langen Folge von Entwurfskarten werden zuerst ausschließlich die fehlenden Angaben bearbeitet, darunter folgt ein getrenntes Verzeichnis der freigabefähigen Inserate.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 35px;font-size:18px;line-height:1.28;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;gap:12px;color:var(--ac);font-weight:600">
+      <span>‹ Übersicht</span><span>Nach Teil sortieren</span>
+    </div>
+    <div style="font:700 30px/1.15 var(--font-head);margin:22px 0 8px">Inserate prüfen</div>
+    <div style="color:var(--sub)">6 Inserate für 3 Teile</div>
+    <div style="display:flex;margin:17px 0 9px;gap:4px" aria-label="Vier von sechs Inseraten geprüft">
+      <div style="height:8px;flex:4;background:var(--ac)"></div>
+      <div style="height:8px;flex:2;background:var(--ac2)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:10px;font-size:16px">
+      <b>4 geprüft</b><b style="color:var(--warn)">2 Angaben fehlen</b>
+    </div>
+    <div style="margin:26px 0 10px;font:700 23px var(--font-head)">Noch zu ergänzen</div>
+    <div style="border-top:var(--line);background:var(--card)">
+      <div style="padding:14px 13px;border-left:var(--rule) solid var(--ac)">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <b>Kinderfahrrad 16 Zoll</b><span style="font-size:16px;color:var(--sub)">eBay</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <b style="color:var(--warn)">Versand fehlt</b>
+          <div style="padding:11px 16px;background:var(--ac);color:var(--onac);font-weight:700;border-radius:var(--radius)">Ergänzen →</div>
+        </div>
+      </div>
+      <div style="border-top:var(--hair);padding:14px 13px">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <b>Winterjacke Gr. 40</b><span style="font-size:16px;color:var(--sub)">Vinted</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <b style="color:var(--warn)">Material fehlt</b>
+          <span style="color:var(--ac);font-weight:700;padding:9px 0">Ergänzen →</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin:25px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <b style="font:700 22px var(--font-head)">Bereit zur Freigabe</b>
+      <b style="background:var(--ac2);padding:1px 8px">4</b>
+    </div>
+    <div style="border-top:var(--line)">
+      <div style="padding:11px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+        <div><b>Kinderfahrrad 16 Zoll</b><br><span style="font-size:16px;color:var(--sub)">Kleinanzeigen</span></div>
+        <b style="font:700 19px var(--font-num);white-space:nowrap">60 €</b>
+      </div>
+      <div style="padding:11px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+        <div><b>Lego Feuerwehr</b><br><span style="font-size:16px;color:var(--sub)">Kleinanzeigen und eBay</span></div>
+        <b style="font:700 19px var(--font-num);white-space:nowrap">25 €</b>
+      </div>
+      <div style="padding:11px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+        <div><b>Winterjacke Gr. 40</b><br><span style="font-size:16px;color:var(--sub)">eBay</span></div>
+        <b style="font:700 19px var(--font-num);white-space:nowrap">18 €</b>
+      </div>
+    </div>
+    <div style="font-size:16px;color:var(--sub);margin:12px 0">Geprüft heißt noch nicht veröffentlicht.</div>
+    <div style="border-top:var(--rule) solid var(--ac);padding:13px 0;color:var(--ac);font-weight:700;display:flex;justify-content:space-between">
+      <span>4 Inserate zur Freigabe</span><span>→</span>
+    </div>
+  </div>
+</div>
+```
+
+### 4-a Korrekturbogen: Statt einer großen Fotofläche über gleichartigen Eingabefeldern stehen die fehlende Angabe und die nachvollziehbare Preisschätzung vor einem kompakten Feldverzeichnis.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.27;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <span style="color:var(--ac);font-weight:600">‹ Inserate</span>
+      <b style="background:var(--tint);padding:6px 12px">eBay</b>
+    </div>
+    <div style="margin:17px 0 5px;font:700 26px/1.2 var(--font-head)">Kinderfahrrad 16 Zoll</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--ac);font-weight:600;font-size:16px">
+      <span>Titel bearbeiten</span><span>1 Foto ansehen</span>
+    </div>
+    <div style="margin:18px 0;border-left:var(--rule) solid var(--warn);background:var(--card);padding:13px 14px">
+      <div style="font-weight:700;color:var(--warn)">Versand fehlt noch</div>
+      <div style="margin:5px 0 10px;font-size:16px">Möchtest du das Fahrrad verschicken?</div>
+      <div style="background:var(--ac);color:var(--onac);font-weight:700;border-radius:var(--radius);padding:13px 15px;display:flex;justify-content:space-between;gap:8px">
+        <span>Versand festlegen</span><span>→</span>
+      </div>
+    </div>
+    <div style="border-top:var(--line);padding-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <b style="font:700 22px var(--font-head)">Dein Angebotspreis</b>
+        <span style="font-size:16px;color:var(--ac);font-weight:600">Ändern</span>
+      </div>
+      <div style="margin:8px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <div style="font:800 32px var(--font-num)">60 <sup style="font-size:18px;background:var(--ac2);padding:1px 5px">€</sup></div>
+        <div style="color:var(--sub);font-size:16px">Schätzung<br><b style="color:var(--ink)">50–70 €</b></div>
+      </div>
+      <div style="font-size:16px;color:var(--sub)">16 Zoll und guter Zustand sprechen dafür. Gebrauchsspuren am Lenker mindern den Wert.</div>
+      <div style="margin:8px 0 16px;font-size:16px;font-weight:600;color:var(--ac)">Wie wurde das geschätzt?</div>
+    </div>
+    <div style="border-top:var(--line)">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:var(--hair)">
+        <span style="color:var(--sub)">Kategorie</span><b>Fahrräder › Kinder</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:var(--hair)">
+        <span style="color:var(--sub)">Zustand</span><b>Gebraucht</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:var(--hair)">
+        <span style="color:var(--sub)">Angebotsformat</span><b>Festpreis</b>
+      </div>
+      <div style="padding:12px 0">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <span style="color:var(--sub)">Beschreibung</span>
+          <span style="color:var(--ac);font-weight:600">Bearbeiten</span>
+        </div>
+        <div style="margin-top:6px">Gut erhaltenes Kinderfahrrad mit 16-Zoll-Rädern. Kleine Gebrauchsspuren am Lenker.</div>
+      </div>
+    </div>
+    <div style="border-top:var(--hair);padding:12px 0;color:var(--ac);font-weight:600">Weitere eBay-Angaben ansehen →</div>
+    <div style="font-size:16px;color:var(--sub)">Entwurf gespeichert. Noch nicht veröffentlicht.</div>
+  </div>
+</div>
+```
+
+### 4-b Anzeigenabzug: Statt eines durchgehenden Formulars wird das Inserat als lesbare Anzeige mit einzeln bearbeitbaren Textabschnitten und einem getrennten Preis- und Versandbereich dargestellt.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.3;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;gap:12px;color:var(--ac);font-weight:600">
+      <span>‹ Alle Inserate</span><span>Fotos ändern</span>
+    </div>
+    <div style="margin:20px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <b style="font:700 24px var(--font-head)">Entwurf für eBay</b>
+      <span style="font-size:16px;color:var(--warn);font-weight:700">1 Angabe offen</span>
+    </div>
+    <article style="background:var(--card);border-top:var(--line);padding:15px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span style="color:var(--sub);font-size:16px">Fahrräder › Kinder</span>
+        <span style="font-size:16px;color:var(--ac);font-weight:600">Ändern</span>
+      </div>
+      <div style="font:700 25px/1.24 var(--font-head);margin:12px 0 7px">Kinderfahrrad 16 Zoll</div>
+      <div style="color:var(--ac);font-size:16px;font-weight:600">Titel bearbeiten</div>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:15px 0">
+        <strong style="font:800 30px var(--font-num)">60 €</strong>
+        <span style="color:var(--sub)">Festpreis · Gebraucht</span>
+      </div>
+      <div style="border-top:var(--hair);padding-top:12px">
+        Gut erhaltenes Kinderfahrrad mit 16-Zoll-Rädern. Kleine Gebrauchsspuren am Lenker.
+      </div>
+      <div style="font-size:16px;color:var(--ac);font-weight:600;margin-top:9px">Beschreibung bearbeiten</div>
+    </article>
+    <div style="background:var(--tint);padding:14px 15px;border-left:var(--rule) solid var(--ac)">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">
+        <b>Preisschätzung</b><b style="font:700 22px var(--font-num)">50–70 €</b>
+      </div>
+      <div style="font-size:16px;margin:7px 0">16 Zoll, guter Zustand, mit leichten Gebrauchsspuren. Kein garantierter Verkaufspreis.</div>
+      <div style="display:flex;gap:17px;flex-wrap:wrap;color:var(--ac);font-weight:600;font-size:16px">
+        <span>Preis ändern</span><span>Begründung ansehen</span>
+      </div>
+    </div>
+    <div style="margin:20px 0 9px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+      <b style="font:700 22px var(--font-head)">Versand</b>
+      <span style="color:var(--warn);font-size:16px;font-weight:700">Bitte auswählen</span>
+    </div>
+    <div style="border-top:var(--line)">
+      <label style="display:flex;align-items:center;gap:12px;min-height:47px;border-bottom:var(--hair)">
+        <input type="radio" name="versand4b" style="width:23px;height:23px;accent-color:var(--ac);margin:0">Nur Abholung
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;min-height:47px;border-bottom:var(--hair)">
+        <input type="radio" name="versand4b" style="width:23px;height:23px;accent-color:var(--ac);margin:0">Versand einrichten
+      </label>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0">
+      <span style="color:var(--ac);font-weight:600">Alle Felder</span>
+      <div style="padding:13px 17px;background:var(--ac);color:var(--onac);font-weight:700;border-radius:var(--radius)">Entwurf speichern</div>
+    </div>
+    <div style="color:var(--sub);font-size:16px">Speichern veröffentlicht nichts.</div>
+  </div>
+</div>
+```
+
+### 5-a Übergabezettel: Statt eines Fortschrittsrings mit Börsenschaltern erklärt eine einzelne aktive Übergabe, was vorbereitet ist und welchen Schritt der Nutzer selbst bei der Börse ausführt.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.3;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;gap:12px;color:var(--ac);font-weight:600"><span>‹ Inserate</span><span>Später fortsetzen</span></div>
+    <div style="font:700 29px/1.2 var(--font-head);margin:21px 0 8px">Veröffentlichen</div>
+    <div style="color:var(--sub)">Kinderfahrrad 16 Zoll · 60 €</div>
+    <div style="display:flex;margin:22px 0 23px;gap:13px;align-items:stretch">
+      <div style="flex:1;border-top:var(--rule) solid var(--ac);padding-top:9px">
+        <b style="font-size:16px;color:var(--ac)">1 · Jetzt</b><div style="font-weight:700;margin-top:3px">Kleinanzeigen</div>
+      </div>
+      <div style="flex:1;border-top:var(--hair);padding-top:11px">
+        <span style="font-size:16px;color:var(--sub)">2 · Danach</span><div style="margin-top:3px">eBay</div>
+      </div>
+    </div>
+    <div style="font:700 25px/1.2 var(--font-head)">Bei Kleinanzeigen öffnen</div>
+    <div style="margin:12px 0 17px;padding:13px 14px;background:var(--tint);border-left:var(--rule) solid var(--ac)">
+      <b>Du schickst das Inserat dort ab.</b>
+      <div style="margin-top:5px;font-size:16px">Wiederwert kann die Veröffentlichung bei Kleinanzeigen nicht selbst bestätigen.</div>
+    </div>
+    <div style="font:700 20px var(--font-head);margin-bottom:9px">Zum Übernehmen</div>
+    <div style="border-top:var(--line)">
+      <div style="padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:var(--hair)">
+        <div><span style="font-size:16px;color:var(--sub)">Titel</span><br><b>Kinderfahrrad 16 Zoll</b></div>
+        <span style="color:var(--ac);font-weight:600">Kopieren</span>
+      </div>
+      <div style="padding:13px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:var(--hair)">
+        <span>Beschreibung</span><span style="color:var(--ac);font-weight:600">Kopieren</span>
+      </div>
+      <div style="padding:13px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:var(--hair)">
+        <span>1 Foto · 60 € · Abholung</span><span style="color:var(--ac);font-weight:600">Ansehen</span>
+      </div>
+    </div>
+    <div style="margin:15px 0 13px;color:var(--sub);font-size:16px">Übernimm fehlende Angaben in der Börse und prüfe dort noch einmal alle Felder.</div>
+    <div style="padding:16px 17px;background:var(--ac);color:var(--onac);font-weight:700;border-radius:var(--radius);display:flex;justify-content:space-between;gap:10px">
       <span>Kleinanzeigen öffnen</span><span>↗</span>
     </div>
-    <div style="margin-top:20px;padding:14px;background:var(--tint)">
+    <div style="margin:21px 0 0;padding-top:14px;border-top:var(--line)">
       <b>Schon dort veröffentlicht?</b>
-      <div style="margin:5px 0 11px;font-size:1rem;color:var(--sub)">Wir können das nicht selbst feststellen.</div>
-      <div style="border:var(--hair) solid var(--ac);padding:12px;color:var(--ac);font-weight:700;border-radius:var(--radius)">Ja, als veröffentlicht markieren</div>
+      <div style="color:var(--ac);font-weight:600;padding:10px 0">Ja, als veröffentlicht markieren</div>
     </div>
-    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:17px 0">
-      <span style="color:var(--sub)">Danach: eBay</span><b style="color:var(--ac)">Überspringen ›</b>
-    </div>
+    <div style="color:var(--sub);font-size:16px">Oder diese Börse überspringen und mit eBay fortfahren.</div>
   </div>
 </div>
 ```
 
-### 5-b Freigabefolge: Ein verbindlicher Prüfbeleg für das aktuelle eBay-Inserat und eine getrennte Warteliste ersetzen den pauschalen Veröffentlichungsbefehl.
+### 5-b Freigabeprotokoll: Statt eines gemeinsamen Veröffentlichungsknopfs dokumentiert ein chronologisches Protokoll den Zustand jeder Börse und stellt die nächste direkte Freigabe gesondert heraus.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.3;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Inserate</b><span style="color:var(--sub)">1 von 2 Börsen</span>
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.28;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600;gap:12px">
+      <span>‹ Zurück</span><span>Unterbrechen</span>
     </div>
-    <div style="font:800 1.86rem/1.15 var(--font-head);margin:10px 0 15px">Letzte Prüfung</div>
-    <div style="background:var(--ink);color:var(--onac);padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <strong style="font:800 1.55rem var(--font-head)">eBay</strong>
-      <span style="color:var(--ac2);font-weight:700">Direkt verbunden</span>
+    <div style="font:700 29px/1.2 var(--font-head);margin:21px 0 9px">Freigabe je Börse</div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:15px;border-bottom:var(--line)">
+      <b>Kinderfahrrad 16 Zoll</b><b style="font:700 21px var(--font-num)">60 €</b>
     </div>
-    <div style="background:var(--card);padding:16px">
-      <div style="font-size:1rem;color:var(--sub)">Verkäuferkonto: radkeller07</div>
-      <div style="font:700 1.37rem/1.2 var(--font-head);margin:13px 0">Kinderfahrrad 16 Zoll</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:var(--hair) solid var(--line)">
-        <span>Festpreis</span><strong style="font:800 1.65rem var(--font-num)">60 €</strong>
+    <div style="display:flex;gap:15px;padding:17px 0;border-bottom:var(--hair)">
+      <span style="font:700 22px var(--font-num);color:var(--sub)">01</span>
+      <div style="flex:1">
+        <b style="font:700 20px var(--font-head)">Kleinanzeigen</b>
+        <div style="margin:5px 0;color:var(--warn);font-weight:600">Übergeben · Veröffentlichung offen</div>
+        <div style="font-size:16px;color:var(--sub)">Du hast die Börse geöffnet. Ist das Inserat dort jetzt online?</div>
+        <div style="margin-top:10px;display:flex;gap:18px;flex-wrap:wrap;color:var(--ac);font-weight:600">
+          <span>Ja, bestätigen</span><span>Erneut öffnen</span>
+        </div>
       </div>
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:var(--hair) solid var(--line)">
-        <span>Zustand</span><b>Gebraucht</b>
+    </div>
+    <div style="margin:22px 0 12px;display:flex;gap:15px;align-items:baseline">
+      <span style="font:700 22px var(--font-num);color:var(--ac)">02</span>
+      <b style="font:700 24px var(--font-head)">eBay direkt</b>
+    </div>
+    <div style="border-left:var(--rule) solid var(--ac);background:var(--card);padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:9px;flex-wrap:wrap">
+        <span style="font-size:16px;color:var(--sub)">Verbundenes Konto</span><b>meinrad27</b>
       </div>
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:var(--hair) solid var(--line)">
+      <div style="padding:12px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;gap:10px">
+        <span>Festpreis</span><b style="font:700 22px var(--font-num)">60 €</b>
+      </div>
+      <div style="padding:12px 0;border-bottom:var(--hair);display:flex;justify-content:space-between;gap:10px">
         <span>Übergabe</span><b>Nur Abholung</b>
       </div>
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:var(--hair) solid var(--line)">
-        <span>Fotos</span><b>2</b>
-      </div>
-      <div style="color:var(--ac);font-weight:700;padding:9px 0">Alle Angaben prüfen &amp; ändern ›</div>
+      <div style="color:var(--ac);font-weight:600;padding:13px 0 2px">Vollständiges Inserat prüfen →</div>
     </div>
-    <div style="padding:15px 0 12px">
-      <b>Du gibst nur dieses Inserat frei.</b>
-      <div style="font-size:1rem;color:var(--sub);margin-top:5px">Mit dem nächsten Tippen senden wir es über deine Verbindung an eBay.</div>
+    <div style="margin:17px 0 12px">
+      <b style="background:var(--ac2);padding:2px 5px">Vor der Freigabe</b>
+      <div style="margin-top:9px">Prüfe die Bedingungen und mögliche Gebühren bei eBay.</div>
     </div>
-    <div style="background:var(--ac);color:var(--onac);font-size:1.15rem;font-weight:700;padding:16px 14px;border-radius:var(--radius)">Jetzt bei eBay veröffentlichen →</div>
-    <div style="margin-top:22px;padding-top:12px;border-top:var(--rule) solid var(--ink)">
-      <div style="color:var(--sub);font-size:1rem">Danach · noch nicht begonnen</div>
-      <div style="display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-top:5px">
-        <strong style="font:700 1.25rem var(--font-head)">Kleinanzeigen</strong>
-        <b style="color:var(--ac)">Vorziehen ›</b>
-      </div>
-      <div style="color:var(--sub);font-size:1rem;margin-top:5px">Übergabe an die Börse. Dort schickst du das Inserat selbst ab.</div>
+    <div style="background:var(--ac);color:var(--onac);padding:16px 17px;font-weight:700;border-radius:var(--radius);display:flex;justify-content:space-between;gap:10px">
+      <span>Zur eBay-Freigabe</span><span>→</span>
     </div>
-    <div style="color:var(--ac);font-weight:700;padding:16px 0">Später weitermachen</div>
+    <div style="margin-top:11px;color:var(--sub);font-size:16px">Erst deine abschließende Bestätigung löst die Veröffentlichung aus.</div>
+    <div style="margin-top:15px;border-top:var(--hair);padding:13px 0;color:var(--ac);font-weight:600">Diese Börse überspringen</div>
   </div>
 </div>
 ```
 
-### 6-a Verbindungsblatt: Statt hinter einem Profilbild und allgemeinen Menüzeilen verborgener Einstellungen zeigt die Seite den tatsächlichen Verbindungsstatus und die wichtigsten Vorgaben unmittelbar.
+### 6-a Verbindungsregister: Statt eines Avatars mit allgemeiner Menüliste stehen die tatsächlichen Verbindungen, ihre Möglichkeiten und die wichtigsten Vorgaben unmittelbar im Profil.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.3;overflow-wrap:anywhere">
-    <div style="color:var(--ac);font-weight:700;padding:10px 0">‹ Stapel</div>
-    <div style="font:800 2rem/1.15 var(--font-head);margin:8px 0 20px">Profil</div>
-    <div style="font:700 1.4rem var(--font-head);padding-bottom:8px;border-bottom:var(--rule) solid var(--ink)">Deine Börsen</div>
-    <div style="background:var(--tint);padding:16px 14px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
-        <strong style="font:700 1.4rem var(--font-head)">eBay</strong>
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.28;overflow-wrap:anywhere">
+    <div style="color:var(--ac);font-weight:600">‹ Übersicht</div>
+    <div style="font:700 30px var(--font-head);margin:19px 0 22px">Profil &amp; Börsen</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px">
+      <b style="font:700 22px var(--font-head)">Direkte Verbindung</b>
+      <span style="font-size:16px;color:var(--sub)">1 Konto</span>
+    </div>
+    <div style="background:var(--card);border-top:var(--line);border-left:var(--rule) solid var(--ac);padding:14px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">
+        <b style="font:700 22px var(--font-head)">eBay</b>
         <b style="color:var(--ok)">Verbunden</b>
       </div>
-      <div style="margin:5px 0 8px">Konto: radkeller07</div>
-      <div style="color:var(--sub);font-size:1rem">Direkt veröffentlichen, aber nur nach deiner Freigabe.</div>
-      <div style="color:var(--ac);font-weight:700;padding:12px 0 3px">Verbindung verwalten ›</div>
+      <div style="margin:6px 0 12px">Konto: meinrad27</div>
+      <div style="color:var(--ac);font-weight:600">Verbindung verwalten →</div>
     </div>
-    <div style="padding:14px 0">
-      <b>Übergabe ohne Verbindung</b>
-      <div style="margin-top:5px">Kleinanzeigen, Vinted, willhaben und Ricardo</div>
-      <div style="color:var(--sub);font-size:1rem;margin-top:7px">Die Anmeldung erfolgt bei der Börse. Wiederwert braucht kein Passwort.</div>
+    <div style="margin:12px 0 20px;color:var(--sub);font-size:16px">Die Anmeldung erfolgt bei eBay. Wiederwert fragt nie nach deinem Börsenpasswort.</div>
+    <div style="font:700 21px var(--font-head);margin-bottom:9px">Übergabe an die Börse</div>
+    <div style="border-top:var(--line)">
+      <div style="padding:12px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:var(--hair)">
+        <b>Kleinanzeigen</b><span style="color:var(--sub)">App oder Website</span>
+      </div>
+      <div style="padding:12px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:var(--hair)">
+        <b>Vinted</b><span style="color:var(--sub)">App oder Website</span>
+      </div>
+      <div style="padding:12px 0;color:var(--ac);font-weight:600">Weitere Börsen ansehen →</div>
     </div>
-    <div style="font:700 1.4rem var(--font-head);margin-top:11px;padding-bottom:8px;border-bottom:var(--rule) solid var(--ink)">Voreinstellungen</div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:var(--hair) solid var(--line)">
-      <span>Neue Teile</span><b style="color:var(--ac)">2 Börsen ›</b>
+    <div style="margin:16px 0 9px;font:700 21px var(--font-head)">Voreinstellungen</div>
+    <div style="border-top:var(--line)">
+      <div style="padding:13px 0;border-bottom:var(--hair)">
+        <div style="color:var(--sub);font-size:16px">Börsen für neue Teile</div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px;flex-wrap:wrap">
+          <b>Kleinanzeigen, eBay</b><span style="color:var(--ac);font-weight:600">Ändern</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:var(--hair);flex-wrap:wrap">
+        <span>Land</span><b style="color:var(--ac)">Deutschland ›</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:var(--hair);flex-wrap:wrap">
+        <span>Sprache</span><b style="color:var(--ac)">Deutsch ›</b>
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:var(--hair) solid var(--line)">
-      <span>Versand</span><b style="color:var(--ac)">Immer fragen ›</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:var(--hair) solid var(--line)">
-      <span>Sprache</span><b style="color:var(--ac)">Deutsch ›</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:var(--hair) solid var(--line)">
-      <span>Region</span><b style="color:var(--ac)">Deutschland · € ›</b>
-    </div>
-    <div style="margin-top:19px;background:var(--card);padding:14px;border-left:var(--rule) solid var(--ac);color:var(--ac);font-weight:700">Abo verwalten ›</div>
-    <div style="display:flex;flex-wrap:wrap;gap:21px;color:var(--ac);font-weight:700;padding:16px 0">
-      <span>Hilfe</span><span>Datenschutz</span><span>Impressum</span>
+    <div style="display:flex;gap:19px;flex-wrap:wrap;margin-top:20px;color:var(--ac);font-weight:600">
+      <span>Abo verwalten</span><span>Datenschutz</span><span>Hilfe</span>
     </div>
   </div>
 </div>
 ```
 
-### 6-b Standardzettel: Anstelle einer abstrakten Kontomenüliste erklärt ein zusammenhängender Einstellungsbeleg in Alltagssprache, wie das nächste Teil vorbereitet wird.
+### 6-b Verkaufsprofil: Statt einer Kontomenüliste bildet ein direkt veränderbarer Satz von Verkaufsvorgaben den Einstieg, während Verbindungen und Vertragsverwaltung getrennt darunterliegen.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:46px 21px 34px;font-size:1.125rem;line-height:1.35;overflow-wrap:anywhere">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <b style="color:var(--ac);padding:10px 0">‹ Stapel</b>
-      <b style="color:var(--ac)">Deutsch ›</b>
+  <div style="height:100%;overflow:auto;box-sizing:border-box;padding:47px 21px 36px;font-size:18px;line-height:1.28;overflow-wrap:anywhere">
+    <div style="display:flex;justify-content:space-between;color:var(--ac);font-weight:600">
+      <span>‹ Stapel</span><span>Hilfe</span>
     </div>
-    <div style="font:800 2rem/1.15 var(--font-head);margin:8px 0 19px">Dein Profil</div>
-    <div style="background:var(--ac2);padding:12px 15px;font:700 1.35rem var(--font-head)">Für jedes neue Teil</div>
-    <div style="background:var(--card);padding:16px 15px;border-bottom:var(--rule) solid var(--ink)">
-      <div style="font-size:1.15rem">
-        Ich erstelle Inserate für
-        <b style="color:var(--ac);border-bottom:var(--hair) solid var(--ac)">Kleinanzeigen und eBay</b>.
-      </div>
-      <div style="font-size:1.15rem;margin-top:17px">
-        Beim Versand soll Wiederwert
-        <b style="color:var(--ac);border-bottom:var(--hair) solid var(--ac)">jedes Mal fragen</b>.
-      </div>
-      <div style="font-size:1.15rem;margin-top:17px">
-        Meine Region ist
-        <b style="color:var(--ac);border-bottom:var(--hair) solid var(--ac)">Deutschland</b>.
-        Beträge sehe ich in <b>Euro</b>.
-      </div>
-      <div style="margin-top:18px;padding:13px 14px;background:var(--ac);color:var(--onac);border-radius:var(--radius);font-weight:700">Voreinstellungen ändern</div>
-      <div style="font-size:1rem;color:var(--sub);margin-top:10px">Bestehende Inserate bleiben unverändert.</div>
+    <div style="font:700 29px/1.2 var(--font-head);margin:20px 0 7px">Mein Verkaufsprofil</div>
+    <div style="color:var(--sub);font-size:16px">Diese Vorgaben kannst du je Teil ändern.</div>
+    <div style="margin:20px 0 13px;border-top:var(--line);padding-top:13px">
+      <b style="font:700 22px var(--font-head)">Neue Teile</b>
     </div>
-    <div style="font:700 1.4rem var(--font-head);margin:24px 0 12px">Kontoverbindungen</div>
-    <div style="border-left:var(--rule) solid var(--ok);padding-left:13px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
-        <b>eBay · radkeller07</b><b style="color:var(--ok)">Verbunden</b>
-      </div>
-      <div style="color:var(--ac);font-weight:700;padding:11px 0">Verbindung verwalten ›</div>
+    <div style="background:var(--tint);padding:15px 15px 5px">
+      <div style="font-weight:700;margin-bottom:6px">Börsen vorauswählen</div>
+      <label style="display:flex;gap:13px;align-items:center;min-height:45px;border-bottom:var(--hair)">
+        <input type="checkbox" checked style="width:23px;height:23px;margin:0;accent-color:var(--ac)">Kleinanzeigen
+      </label>
+      <label style="display:flex;gap:13px;align-items:center;min-height:45px;border-bottom:var(--hair)">
+        <input type="checkbox" checked style="width:23px;height:23px;margin:0;accent-color:var(--ac)">eBay
+      </label>
+      <label style="display:flex;gap:13px;align-items:center;min-height:45px;border-bottom:var(--hair)">
+        <input type="checkbox" style="width:23px;height:23px;margin:0;accent-color:var(--ac)">Vinted
+      </label>
+      <div style="color:var(--ac);font-weight:600;padding:12px 0">Alle Börsen auswählen …</div>
     </div>
-    <div style="margin-top:10px;color:var(--sub);font-size:1rem">Bei Kleinanzeigen, Vinted, willhaben und Ricardo meldest du dich direkt bei der Börse an. Kein Passwort in Wiederwert.</div>
-    <div style="margin-top:22px;border-top:var(--rule) solid var(--ink)">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:var(--hair) solid var(--line)">
-        <b>Abo</b><b style="color:var(--ac)">Verwalten ›</b>
+    <div style="margin:18px 0;display:flex;gap:13px;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px;border-bottom:var(--hair);padding:4px 0 11px">
+        <div style="font-size:16px;color:var(--sub)">Land</div>
+        <b style="display:block;margin-top:5px;color:var(--ac)">Deutschland ›</b>
       </div>
-      <div style="display:flex;gap:19px;flex-wrap:wrap;padding:15px 0;color:var(--ac);font-weight:700">
-        <span>Hilfe</span><span>Datenschutz</span><span>Impressum</span>
+      <div style="flex:1;min-width:140px;border-bottom:var(--hair);padding:4px 0 11px">
+        <div style="font-size:16px;color:var(--sub)">Sprache</div>
+        <b style="display:block;margin-top:5px;color:var(--ac)">Deutsch ›</b>
+      </div>
+    </div>
+    <div style="border-top:var(--line);padding-top:13px">
+      <div style="font:700 22px var(--font-head)">Verbindung zu eBay</div>
+      <div style="margin:12px 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <b>meinrad27</b><b style="color:var(--ok)">Verbunden</b>
+      </div>
+      <div style="color:var(--sub);font-size:16px">Anmeldung ausschließlich bei der Börse. Andere Börsen öffnest du zur Übergabe selbst.</div>
+      <div style="padding:13px 0;color:var(--ac);font-weight:600">Konto wechseln oder trennen →</div>
+    </div>
+    <div style="margin-top:11px;border-top:var(--line);padding-top:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <b style="font:700 21px var(--font-head)">Mein Abo</b>
+        <div style="color:var(--ac);border:var(--rule) solid var(--ac);border-radius:var(--radius);padding:10px 16px;font-weight:700">Verwalten</div>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:17px;color:var(--ac);font-weight:600;font-size:16px">
+        <span>Datenschutz</span><span>Impressum</span><span>Über Wiederwert</span>
       </div>
     </div>
   </div>
@@ -656,212 +736,218 @@ Alle Inhalte einschließlich Kontonamen, Preisbegründungen und Verkaufsbeträge
 
 ## 3. Empfehlung je Bildschirm
 
-**Bewertungsverfahren:** Eigene fachliche Einschätzung auf einer Skala von 1 (schwach) bis 5 (sehr gut). Keine gemessenen Nutzerwerte. Gesamtpunktzahl aus den vorgegebenen Gewichten, auf 100 normiert:
+### Bewertungsverfahren
 
-**Gesamt = 5A + 4B + 3C + 2D + 4E + 2F**
+**Schätzung und fachliches Urteil, keine Testergebnisse.** Je Kriterium 1 bis 5 Punkte. 5 bedeutet sehr gute Erfüllung des konkreten Auftrags, nicht nachgewiesene Überlegenheit gegenüber existierenden Apps.
 
-| Nr. | Variante | A 25 % | B 20 % | C 15 % | D 10 % | E 20 % | F 10 % | Gesamt |
+| Kürzel | Kriterium | Gewicht |
+|---|---|---:|
+| A | Hauptaufgabe schnell erledigen | 25 % |
+| B | Lesbarkeit und Zugänglichkeit | 20 % |
+| C | Ehrliche Darstellung von Preis, Zustand und Handlung | 15 % |
+| D | Vertrauter Ablauf | 10 % |
+| E | Eigenständigkeit, kein KI-Look | 20 % |
+| F | Baubarkeit und Robustheit | 10 % |
+
+Gewichtete Gesamtpunktzahl: `5A + 4B + 3C + 2D + 4E + 2F`, maximal 100.
+
+### Gesamtwertung
+
+| Bildschirm | Variante | A | B | C | D | E | F | Gesamt |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | **a Arbeitsregister** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
-| 1 | b Wiedereinstieg | 4 | 4 | 5 | 4 | 5 | 4 | 87 |
-| 2 | **a Fototisch** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
-| 2 | b Aufnahmezettel | 4 | 4 | 4 | 4 | 5 | 4 | 84 |
-| 3 | **a Teilregister** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
-| 3 | b Lücken zuerst | 5 | 4 | 5 | 4 | 5 | 4 | 92 |
-| 4 | a Preisblatt | 4 | 5 | 5 | 5 | 4 | 5 | 91 |
-| 4 | **b Prüffahne** | 5 | 4 | 5 | 4 | 5 | 4 | **92** |
-| 5 | **a Übergabezettel** | 5 | 5 | 5 | 4 | 4 | 5 | **94** |
-| 5 | b Freigabefolge | 4 | 4 | 5 | 5 | 5 | 4 | 89 |
-| 6 | **a Verbindungsblatt** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
-| 6 | b Standardzettel | 4 | 4 | 5 | 4 | 5 | 3 | 85 |
+| 1 Start | **a Arbeitszettel** | 5 | 5 | 5 | 4 | 5 | 4 | **96** |
+| | b Verkaufsbuch | 4 | 4 | 5 | 5 | 5 | 5 | 91 |
+| 2 Fotos | **a Fototisch** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
+| | b Aufnahmeauftrag | 4 | 4 | 5 | 4 | 5 | 4 | 87 |
+| 3 Inserate | a Teileverzeichnis | 4 | 5 | 5 | 5 | 4 | 5 | 91 |
+| | **b Prüfliste** | 5 | 5 | 5 | 4 | 5 | 4 | **96** |
+| 4 Einzelinserat | **a Korrekturbogen** | 5 | 5 | 5 | 5 | 4 | 4 | **94** |
+| | b Anzeigenabzug | 4 | 4 | 5 | 4 | 5 | 4 | 87 |
+| 5 Veröffentlichen | **a Übergabezettel** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
+| | b Freigabeprotokoll | 4 | 4 | 5 | 4 | 5 | 4 | 87 |
+| 6 Profil | **a Verbindungsregister** | 5 | 5 | 5 | 5 | 4 | 5 | **96** |
+| | b Verkaufsprofil | 4 | 5 | 5 | 4 | 5 | 4 | 91 |
 
-Die Punktabstände sind keine statistische Aussage. Insbesondere bei Bildschirm 4 ist die Entscheidung knapp genug, dass ein kleiner qualitativer Nutzertest sie umkehren könnte.
-
-### 3.1 Start – Empfehlung 1a
+### 1. Start – Empfehlung a: Arbeitszettel
 
 | Kriterium | Begründung |
 |---|---|
-| A – Hauptaufgabe | Fotografieren und Weiterarbeiten sind gleich auf der ersten Ansicht erreichbar. Kein zuletzt bearbeitetes Teil blockiert den Rest. |
-| B – Lesbarkeit | Artikeltitel, Betrag und fehlende Angabe haben unterschiedliche typografische Rollen. Die Gegenstände lassen sich zeilenweise überfliegen. |
-| C – Ehrlichkeit | Entwurfspreise und tatsächliche Verkaufseinnahmen sind getrennt. Es gibt keine erfundene Erfolgskennzahl. |
-| D – Vertrautheit | Eine Bestandsliste versteht man auch ohne Einführung. |
-| E – Eigenständigkeit | Drucksteg, Nummernfahnen und handlungsorientierte Unterzeilen schaffen eine erkennbare Identität. |
-| F – Robustheit | Funktioniert mit drei ebenso wie mit vierzig Teilen. Erweiterbar um Suche, Filter und Sortierung. |
+| **A** | Ein Tipp führt direkt zum fehlenden Versand. Der Nutzer muss nicht erst einen Statusfilter öffnen und anschließend den richtigen Artikel finden. |
+| **B** | Klare Reihenfolge: nächste Aufgabe, Teile, Einnahmen, Neuerfassung. Weniger konkurrierende Register als in b. |
+| **C** | Preisvorschläge und tatsächlich erzielte Einnahmen sind getrennt. Keine Addition geschätzter Verkaufspreise zu vermeintlichem Guthaben. |
+| **D** | Die Liste ist vertraut. Die vorangestellte Arbeitsaufforderung ist ungewöhnlicher als ein klassisches Verkaufsbuch. |
+| **E** | Doppelsteg, Wertreiter und Arbeitskante bilden eine wiedererkennbare eigene Gestalt. |
+| **F** | Die Auswahl der nächsten Aufgabe braucht eine nachvollziehbare Priorisierung; das ist zusätzlicher Produktaufwand gegenüber b. |
 
-**Strenge Einschränkung:** Die Nummernfahne darf nicht zur bloßen Dekoration verkommen. Artikelnummern müssen dauerhaft und eindeutig sein. Werden sie bei jeder Sortierung neu vergeben, ist das Markenzeichen funktional wertlos.
+**Strenge Auflage:** Bei 40 Teilen darf der Start nicht alle 40 zeigen. Als Startwert würde ich höchstens drei bis fünf relevante Teile und anschließend „Alle 40 Teile“ testen. Keine endlose Übersicht, die die Einnahmen und das Aufnehmen eines neuen Teils verdrängt.
 
-Bei größeren Stapeln würde ich zusätzlich eine dauerhaft erreichbare Filterleiste für **Offen · Bereit · Online · Verkauft** vorsehen, aber ausdrücklich keine vier Kennzahlenkacheln.
+Die nächste Aufgabe sollte zunächst regelbasiert bestimmt werden:
 
-### 3.2 Fotos und Börsen – Empfehlung 2a
+1. Unterbrochene Veröffentlichung fortsetzen.
+2. Bereits begonnene Prüfung fortsetzen.
+3. Fehlende Pflichtangabe ergänzen.
+4. Geprüfte Inserate freigeben.
+5. Neues Teil aufnehmen.
 
-| Kriterium | Begründung |
-|---|---|
-| A | Das erste Foto führt unmittelbar zur Auswahl der gewünschten Börsen. Keine vorzeitige Dateneingabe. |
-| B | Alle fünf Beispielbörsen sind ausgeschrieben und haben eigene Bedienzeilen. |
-| C | „2 Entwürfe erstellen“ beschreibt die tatsächliche Wirkung deutlich besser als „Weiter“. |
-| D | Fotoaufnahme, Mediathek und Mehrfachauswahl sind vertraute Bedienmuster. |
-| E | Das große Titelbild mit Druckkante und die gelbe Ergebnisaktion unterscheiden sich von der Referenz. |
-| F | Zusätzliche Börsen lassen sich als weitere Zeilen ergänzen. Lange Übersetzungen benötigen keine horizontal scrollenden Auswahlchips. |
+Das ist eine vorgeschlagene Priorität, keine empirisch ermittelte optimale Reihenfolge.
 
-2b ist für häufige Verkäufer attraktiv, weil es Voreinstellungen nutzt. Trotzdem würde ich die Börsenauswahl nicht standardmäßig hinter einer weiteren Aktion verstecken.
-
-**Von 2b übernehmen:** den Kontaktbogen, sobald mehrere Fotos vorliegen. Zusätzlich muss ein Nutzer das Titelbild wechseln, Fotos entfernen und die Reihenfolge korrigieren können.
-
-**Wichtig:** Vier Fotos sind die Obergrenze laut Auftrag. Die Referenzangaben „5 Fotos“ dürfen nicht versehentlich in die eigene Gestaltung wandern.
-
-### 3.3 Inserate – Empfehlung 3a
+### 2. Fotos und Börsen – Empfehlung a: Fototisch
 
 | Kriterium | Begründung |
 |---|---|
-| A | Der Nutzer findet sowohl einen Gegenstand als auch die zugehörigen problematischen Inserate unmittelbar. |
-| B | Die Hierarchie Teil → Börse → Angabe ist klar. Der Produkttitel wird nicht viermal wiederholt. |
-| C | Vollständigkeit und Veröffentlichung sind getrennte Zustände. |
-| D | Aufklappbare bzw. gruppierte Listen sind vertraut. |
-| E | Nummeriertes Warenregister statt einer Sammlung unabhängiger Entwurfskarten. |
-| F | Eine gemeinsame Artikelidentität mit mehreren Börseneinträgen ist auch technisch die robustere Grundlage. |
+| **A** | Das Foto steht zuerst. Die nächste Aufnahme und die Übernahme vorhandener Fotos sind sofort erreichbar. |
+| **B** | Große Bildkontrolle und ausgeschriebene Börsennamen. Keine kleinen Auswahlchips mit geringer Trefferfläche. |
+| **C** | „Inserate vorbereiten“ beschreibt das Ergebnis. Es wird nicht suggeriert, dass bereits veröffentlicht wird. |
+| **D** | Fotografieren, auswählen, weiter: vertrauter Ablauf. |
+| **E** | Das breite Titelbild und die darunterliegende Auswahlliste unterscheiden sich deutlich von Fotoquadraten und Eingabeformular. |
+| **F** | Eine vertikale Liste wächst zuverlässig mit Börsenzahl und Schriftgröße. Die zweispaltige Fotoanordnung in b ist anfälliger. |
 
-**Das ist die wichtigste strukturelle Entscheidung des gesamten Produkts.**
+**Widerspruch zum Marktführer:** Titel, Preis, Kategorie und Zustand gehören hier nicht als leere Pflichtfelder hinein. Genau diese Arbeit soll Wiederwert abnehmen.
 
-Bei 40 Teilen und vier Börsen entstehen rechnerisch bis zu 160 Inserate. Eine flache Liste mit 160 fast gleichartigen Karten wäre ein erheblicher Bedienfehler.
+**Vor dem Bau ergänzen:** Bei mehreren Bildern braucht a eine sichtbare Bildfolge mit eindeutiger Möglichkeit, das Titelbild zu wechseln, ein Foto zu entfernen und ein weiteres aufzunehmen. Kein unbeschriftetes Wischen als einzige Bedienmöglichkeit.
 
-3b ist trotzdem wertvoll: Ich würde seine Aufgabenstruktur als Inhalt des Filters **„Offen“** aus 3a übernehmen.
+Die Vorauswahl aus b würde ich trotzdem übernehmen. Sie darf die Börsen nur vorselektieren, niemals die Prüfung oder Freigabe ersetzen.
 
-| Zustand | Darstellung |
-|---|---|
-| Ein Teil, vier Börsen, alle vollständig | Kompakte Artikelzeile mit „4 bereit“, bei Bedarf ausklappen. |
-| Ein Teil, vier Börsen, eine Angabe fehlt | Betroffene Börse und konkrete Lücke unmittelbar zeigen. |
-| Ein Teil auf zwei Börsen veröffentlicht | „2 online“ am Gegenstand, einzelne Börsen darunter. |
-| Teil verkauft | Einnahme einmal erfassen; offene und veröffentlichte Inserate desselben Gegenstands zur Nachbearbeitung vorlegen. |
-
-Das letzte Verhalten ist besonders wichtig: **Ein Verkauf darf nicht viermal als Einnahme gezählt werden.** Ebenso wenig darf Wiederwert behaupten, fremde Inserate beendet zu haben, wenn lediglich eine Erinnerung oder Übergabe möglich ist.
-
-### 3.4 Ein Inserat – Empfehlung 4b
+### 3. Inserate – Empfehlung b: Prüfliste
 
 | Kriterium | Begründung |
 |---|---|
-| A | Die noch offene Pflichtangabe steht vor dem bereits automatisch ausgefüllten Rest. |
-| B | Die Vorschau ist verständlich; das Preisblatt 4a ist bei umfangreichen Änderungen allerdings übersichtlicher. |
-| C | Gewählter Preis und geschätzte Spanne sind ausdrücklich getrennt. |
-| D | Die Vorschau ist vertraut, die vorgeschaltete Einzelfrage weniger konventionell. |
-| E | Das Zusammenspiel aus direkter Frage, Inseratvorschau und Preisbegründung vermittelt einen eigenen Produktcharakter. |
-| F | Die dynamische Auswahl der nächsten Pflichtfrage ist anspruchsvoller als ein statisch aufgebautes Formular. |
+| **A** | Offene Angaben stehen unabhängig von der Größe des Stapels zuerst. Das vermeidet die Suche zwischen bereits erledigten Inseraten. |
+| **B** | Konkrete Fehlertexte schlagen abstrakte Statussymbole. Die fertigen Inserate sind optisch nachgeordnet. |
+| **C** | „Geprüft“, „bereit“ und „veröffentlicht“ bleiben getrennt. Die Freigabehandlung ist eindeutig als nächster Schritt formuliert. |
+| **D** | Das Teileverzeichnis a ist vertrauter. Deshalb bleibt es als alternative Sortierung erreichbar. |
+| **E** | Die Verbindung aus Aufgabenliste und Freigabeverzeichnis ist für diesen konkreten Mehrbörsenfall charakteristisch. |
+| **F** | Erfordert eine zuverlässige Zuordnung fehlender Angaben zu Teil, Börse und Feld. Dafür ist die gleiche Datenstruktur ohnehin Voraussetzung. |
 
-Ich würde 4b als **Prüfmodus** und die Feldstruktur aus 4a als **Bearbeitungsmodus** verwenden.
+**Das ist der wichtigste Bildschirm des Produkts.** Hier entscheidet sich, ob Wiederwert bei einem größeren Stapel tatsächlich Arbeit spart oder lediglich sechs einzelne Formulare schöner darstellt.
 
-Ein wichtiger Einwand gegen die Produktidee: Automatisches Ausfüllen ist nur dann wertvoll, wenn der Nutzer auch erkennt, **was die App nicht sicher weiß**.
+Bei 40 Teilen mit vier Börsen entstehen rechnerisch bis zu **160 Inserate**. Eine Kartenliste mit 160 Einträgen halte ich für das falsche Grundmodell.
 
-| Feld | Empfohlenes Verhalten |
+Die tatsächliche Umsetzung sollte zusätzlich folgende Fälle behandeln:
+
+| Fall | Richtige Darstellung |
 |---|---|
-| Titel | Vorschlag erstellen, direkt änderbar. |
-| Beschreibung | Keine nicht erkennbaren Eigenschaften behaupten. |
-| Zustand | Vorschlagen, aber bei Unsicherheit ausdrücklich bestätigen lassen. |
-| Kategorie | Tatsächliche Kategorie der jeweiligen Börse verwenden. |
-| Preis | Angebotspreis getrennt von Schätzspanne und Begründung. |
-| Versand | Nicht allein aus einem Foto ableiten. |
-| Börsenspezifische Pflichtfelder | Nur die für die konkrete Kategorie und Börse benötigten Angaben anfordern. |
+| Dasselbe Material fehlt bei drei Börsen | Eine gemeinsame Aufgabe anbieten, sofern Bedeutung und zulässige Werte tatsächlich übereinstimmen. |
+| Eine Börse verlangt einen abweichenden Zustand | Eigene Aufgabe für diese Börse. |
+| Drei Pflichtfelder fehlen bei einem Inserat | „3 Angaben fehlen“, darunter die konkreten Felder. |
+| Ein Teil ist bereits auf einer Börse veröffentlicht | Veröffentlichten Zustand erhalten; nicht wieder pauschal als Entwurf behandeln. |
+| Teil wurde verkauft | Offene Inserate auf anderen Börsen zur Beendigung vorlegen. Nicht behaupten, sie seien bereits beendet. |
 
-Die Beispielspanne 50–70 € ist **keine Marktpreisauskunft**. Für das echte Produkt muss die Begründung aus der tatsächlich verfügbaren Preisgrundlage entstehen. Wenn keine belastbaren Vergleichsdaten vorliegen, darf die App nicht „ähnliche Verkäufe“ als Quelle erfinden.
+**Ein entscheidender Unterschied:** Eine Menge von 160 Inseraten bedeutet nicht automatisch 160 getrennte Bearbeitungsaufgaben. Zulässige gemeinsame Änderungen sind ein wesentliches Produktmerkmal.
 
-Außerdem würde ich 4b vor der Umsetzung an einem Punkt korrigieren: „Nur Abholung“ und „Versand anbieten“ sollten bei unbekannter Präferenz optisch gleichwertig sein. Die gelbe Hervorhebung des ersten Weges im Entwurf ist zwar gestalterisch wirksam, kann aber eine sachlich unbegründete Vorauswahl suggerieren.
-
-### 3.5 Veröffentlichen – Empfehlung 5a
+### 4. Einzelinserat – Empfehlung a: Korrekturbogen
 
 | Kriterium | Begründung |
 |---|---|
-| A | Es ist immer erkennbar, welche Börse gerade bearbeitet wird und was der Nutzer als Nächstes tun muss. |
-| B | Einzelne Handlungen, nummerierte Abschnitte und große beschriftete Aktionen sind verständlicher als ein abstrakter Fortschrittsring. |
-| C | Der Unterschied zwischen Öffnen, Übergeben und tatsächlichem Veröffentlichen bleibt sichtbar. |
-| D | Der Wechsel zwischen Apps ist weniger bequem, entspricht aber dem gegebenen Ablauf. |
-| E | Die Übergabe als schrittweiser Arbeitszettel hebt sich deutlich von der Schalterliste ab. |
-| F | Die Gestaltung setzt keinen universellen Veröffentlichungsmechanismus voraus. |
+| **A** | Das tatsächlich fehlende Feld kommt zuerst. Der Nutzer muss es nicht zwischen vorhandenen Angaben suchen. |
+| **B** | Klar getrennte Abschnitte und eine große Preisangabe. Lange beschreibende Texte können normal umbrechen. |
+| **C** | Angebotspreis, Schätzung, Spanne und Begründung sind unterscheidbar. |
+| **D** | Beschriftete Formularzeilen sind vertrauter als die Bearbeitung eines Anzeigenabzugs. |
+| **E** | Die Gewichtung von Korrektur und Preis statt der Fotofläche schafft Eigenständigkeit. |
+| **F** | Dynamische Felder und wechselnde Börsenanforderungen machen einen flexiblen Aufbau nötig. Der Anzeigenabzug b löst das nicht besser. |
 
-**Hier wäre eine dogmatische Entscheidung zwischen a und b fachlich falsch.**
+**Nicht verhandelbar:** Die Beispielbegründung zum Fahrrad darf nur erscheinen, wenn die genannten Produktmerkmale tatsächlich festgestellt oder vom Nutzer bestätigt wurden.
 
-Die Gestaltung muss vom technischen Veröffentlichungsweg abhängen. 5a ist mein Grundmuster für die Abfolge. Der Freigabebeleg von 5b gehört zwingend in den direkt verbundenen eBay-Weg.
+Eine optisch überzeugende, aber erfundene Preisbegründung wäre schlimmer als gar keine.
 
-| Tatsächlicher Vorgang | Zulässige Beschriftung | Nicht verwenden |
+| Datengrundlage | Zulässige Darstellung |
+|---|---|
+| Nur allgemeine Schätzung anhand von Foto und Angaben | „Grobe Schätzung anhand deiner Angaben“ |
+| Tatsächlich ausgewertete aktive Vergleichsangebote | „Vergleich mit angebotenen Artikeln“ |
+| Tatsächlich verfügbare abgeschlossene Verkäufe | „Vergleich mit erzielten Verkaufspreisen“ |
+| Zu wenig belastbare Informationen | „Für eine verlässliche Schätzung fehlen Angaben.“ |
+| Nutzer verändert den vorgeschlagenen Preis | „Dein Angebotspreis“ getrennt von der unveränderten ursprünglichen Schätzung |
+
+Eine Angebotsspanne ist kein statistisches Konfidenzintervall. Ich würde deshalb weder eine scheinpräzise Trefferwahrscheinlichkeit noch eine erfundene Genauigkeitsanzeige ergänzen.
+
+Die in 4-a dargestellte Feldliste ist außerdem **kein verbindliches eBay-Feldschema**. Dieses muss für Kategorie, Angebotsformat, Land und tatsächliche Schnittstelle bestimmt werden. Pflichtfelder dürfen nicht hinter „Weitere Angaben“ versteckt sein.
+
+### 5. Veröffentlichen – Empfehlung a: Übergabezettel
+
+| Kriterium | Begründung |
+|---|---|
+| **A** | Genau eine Börse und eine unmittelbar ausführbare Hauptaktion. |
+| **B** | Der nächste Schritt ist ausgeschrieben. Es gibt keine unklare Kreisgrafik oder mehrere gleich gewichtete Schalter. |
+| **C** | Die fremde Börse bestätigt den Versand des Inserats. Wiederwert verwechselt das Öffnen der Börse nicht mit erfolgreicher Veröffentlichung. |
+| **D** | Die schrittweise Übergabe entspricht dem vertrauten Wechsel zwischen Apps. |
+| **E** | Der Übergabezettel ist eine eigene, sachbezogene Darstellungsform. |
+| **F** | Funktioniert auch mit eingeschränkten Übergabemöglichkeiten und ohne sichere Rückmeldung der Fremd-App. |
+
+**Aber:** Die direkte eBay-Freigabe aus b muss als eigener Zustand in den Ablauf von a übernommen werden. Die beiden Varianten zeigen bewusst unterschiedliche Phasen. Es wäre falsch, für alle Börsen denselben Veröffentlichungsknopf zu verwenden.
+
+| Tatsächliche Funktion | Passender Hauptknopf | Danach zulässiger Status |
 |---|---|---|
-| Daten lokal vorbereitet | „Bereit zur Übergabe“ | „Veröffentlicht“ |
-| Fremde App geöffnet | „Kleinanzeigen geöffnet“ | „Inserat online“ |
-| Nutzer meldet Erfolg zurück | „Als veröffentlicht markiert“ | „Von Kleinanzeigen bestätigt“ |
-| Direkte eBay-Freigabe | „Jetzt bei eBay veröffentlichen“ | „Alle veröffentlichen“ |
-| Bestätigte erfolgreiche Veröffentlichung | „Bei eBay veröffentlicht“ | Vorzeitig angezeigter Erfolg |
-| Unklarer Übermittlungsstatus | „Status prüfen“ | Blindes erneutes Absenden |
+| Fremde Börse öffnen | „Kleinanzeigen öffnen“ | Geöffnet bzw. Übergabe begonnen |
+| Text in Zwischenablage übertragen | „Beschreibung kopieren“ | Kopiert |
+| Nutzer bestätigt Veröffentlichung selbst | „Als veröffentlicht markieren“ | Vom Nutzer bestätigt |
+| Direkte eBay-Freigabe vorbereiten | „Zur eBay-Freigabe“ | Freigabe ausstehend |
+| Technisch wirksame direkte Veröffentlichung nach Prüfung | „Jetzt auf eBay veröffentlichen“ | Wird übermittelt |
+| Erfolgreiche Rückmeldung der Börse | Keine weitere Freigabe | Von eBay bestätigt |
+| Rückmeldung bleibt aus | „Status prüfen“ | Status unbekannt |
 
-**Technische Einschränkung von 5a:** Die einzeln gezeigten Kopierhandlungen sind eine konservative Rückfalllösung, nicht das gewünschte Komfortniveau. Wo eine unterstützte strukturierte Übergabe möglich ist, sollte diese bevorzugt werden.
+Der letzte Fall ist besonders wichtig. Bei einem Zeitüberschreitungsfehler darf Wiederwert nicht blind ein zweites Inserat erzeugen.
 
-Außerdem überschreibt ein weiterer Kopiervorgang den vorherigen Inhalt der üblichen Systemzwischenablage. Zwei Knöpfe „Titel kopieren“ und „Text kopieren“ dürfen deshalb nicht den Eindruck erwecken, man könne beides nacheinander kopieren und anschließend unabhängig einfügen. Die endgültige Interaktion muss das berücksichtigen.
+**Ich würde „Alle veröffentlichen“ aus dem vorgeschlagenen Produktvokabular streichen.** Es klingt schnell, verschleiert aber die Unterschiede zwischen den Börsen. „4 Inserate zur Freigabe“ ist ehrlicher und lässt trotzdem Stapelverarbeitung zu.
 
-Ob und wie sich konkrete Börsen vorbefüllen lassen, ist hier **nicht verifiziert**.
-
-### 3.6 Profil – Empfehlung 6a
+### 6. Profil – Empfehlung a: Verbindungsregister
 
 | Kriterium | Begründung |
 |---|---|
-| A | Konto, Verbindungszustand, Sprache und Voreinstellungen sind unmittelbar erreichbar. |
-| B | Werte stehen direkt neben oder unter ihren Bezeichnungen. |
-| C | Eine echte Kontoverbindung wird sichtbar von einer reinen Übergabe unterschieden. |
-| D | Die Einstellungsliste entspricht vertrauten iPhone-Konventionen. |
-| E | Das Verbindungsblatt und die typografischen Kapitel bilden eine eigenständige Alternative zum Avatar-Menü. |
-| F | Einzelne Einstellungen lassen sich unabhängig übersetzen, erweitern und testen. |
+| **A** | Der Nutzer erkennt sofort, welches Konto verbunden ist und welche Börsen nur übergeben werden. |
+| **B** | Einspaltige Abschnitte mit klaren Überschriften funktionieren auch bei langen Übersetzungen. |
+| **C** | Verbindung, externe Anmeldung und einfache Übergabe werden nicht gleichgesetzt. |
+| **D** | Kontoverwaltung und Voreinstellungen bleiben an vertrauten Stellen. |
+| **E** | Keine austauschbare Avatarseite, sondern ein Funktionsverzeichnis der tatsächlich nutzbaren Börsen. |
+| **F** | Zusätzliche Börsen und Verbindungszustände lassen sich als Zeilen und Abschnitte ergänzen. |
 
-6b sieht interessanter aus, ist aber für acht Sprachen die riskantere Entscheidung. Veränderliche Satzteile, grammatische Fälle und eingebettete Bedienelemente werden bei Übersetzungen schnell zu einem Wartungsproblem.
+**Nicht übernehmen:** Ein ausgegrautes „Nicht verbunden“ hinter jeder Börse, für die es grundsätzlich keine direkte Verbindung gibt. Das wirkt wie ein Defekt, obwohl die App bestimmungsgemäß funktioniert.
 
-**Ein Profilbild würde ich nicht einführen.** Die App verkauft keine soziale Identität. Ohne konkrete Funktion verbraucht ein Avatar nur die wertvollste Bildschirmfläche.
+Die direkte Bearbeitung der Börsenvorauswahl aus 6-b würde ich als Unterseite von 6-a verwenden.
 
-Bei Sprache und Region würde ich zudem drei Dinge technisch getrennt halten:
+Für das Abo gilt als Produktentscheidung: **„Abo verwalten“ muss zuverlässig auffindbar bleiben.** Die Profilseite darf nicht zur permanenten Verkaufsfläche werden. Der Auftrag enthält keine Tarif- oder Kaufstruktur; deshalb ist hier bewusst weder ein fiktiver Abopreis noch eine erfundene Restlaufzeit eingesetzt.
 
-- Sprache der App.
-- Sprache des Inserats.
-- Markt beziehungsweise Währung der ausgewählten Börse.
+### Kontrolle der verbindlichen Gestaltungsabstände
 
-Ein deutschsprachiger Schweizer Nutzer braucht nicht automatisch Europreise. Eine Änderung der Oberflächensprache darf keine bereits vorbereiteten Inserate stillschweigend umschreiben.
+Die folgende Prüfung ist mein Entwurfsurteil anhand der gelieferten Vergleichsbilder, keine gemessene visuelle Ähnlichkeitsanalyse.
 
-### 3.7 Abgleich mit den verbindlichen Gestaltungsregeln
+**Aufbau:** H = Hauptelement, A = Anordnung, D = Diagrammart, K = Hauptknöpfe, G = Gruppierung, T = Bildschirmaufteilung.
 
-Eigene visuelle Prüfung der Entwürfe gegen die gelieferten Bilder, keine unabhängige Designprüfung. Die Zahlen sind meine konservative Einordnung der erkennbaren Abweichungen.
+| Entwurf | Geänderte Aufbaupunkte | Anzahl | Besonders sichtbarer Unterschied |
+|---|---|---:|---|
+| 1-a | H, A, K, G, T | 5/6 | Arbeitsauftrag statt Statuskacheln |
+| 1-b | H, A, K, G, T | 5/6 | Verkaufsbuch mit Einnahmenkopf und Registern |
+| 2-a | H, A, K, G, T | 5/6 | Großes Titelbild und vertikale Börsenwahl |
+| 2-b | H, A, K, G, T | 5/6 | Nummerierte Aufträge und seitliche Fotoaktionen |
+| 3-a | H, A, K, G, T | 5/6 | Teil als Überschrift, Börsen als Unterzeilen |
+| 3-b | H, A, D, K, G, T | 6/6 | Aufgabenliste mit linearem Bearbeitungsstand |
+| 4-a | H, A, K, G, T | 5/6 | Fehlendes Feld vor Preis und Feldverzeichnis |
+| 4-b | H, A, K, G, T | 5/6 | Anzeigenabzug statt Eingabestapel |
+| 5-a | H, A, D, K, G, T | 6/6 | Einzelschritt statt Fortschrittsring |
+| 5-b | H, A, D, K, G, T | 6/6 | Chronologisches Freigabeprotokoll |
+| 6-a | H, A, K, G, T | 5/6 | Verbindungsregister statt Avatar und Menü |
+| 6-b | H, A, K, G, T | 5/6 | Direkt bearbeitbare Verkaufsvorgaben |
 
-**Aufbau:** H = Hauptelement, A = Anordnung, D = Diagrammart, K = Knöpfe, G = Gruppierung, T = Bildschirmaufteilung.
+Bei allen zwölf Varianten sind mindestens diese fünf sichtbaren Merkmale absichtlich geändert:
 
-**Sichtbar:** F = Farbwelt, S = Schrift, O = Formen, I = Symbole, A = Startanordnung, W = Wortwahl.
+1. **Farbwelt:** Druckviolett und Gelb statt der Akzentwelt der Vorlagen.
+2. **Schrift:** Kombination aus betonter Serifenschrift und humanistischer Bedienungsschrift.
+3. **Formen:** Linien, Druckflächen und kleine Ecken statt gleichmäßig gerundeter Karten und Pillen.
+4. **Startanordnung:** Jeweils anderer Einstieg in die eigentliche Aufgabe.
+5. **Wortwahl:** Konkrete Handlungen und Bearbeitungszustände statt allgemeiner Sammelbegriffe.
 
-| Variante | Aufbau anders | Anzahl | Sichtbar anders | Anzahl |
-|---|---|---:|---|---:|
-| 1a | H, A, K, G, T | 5/6 | F, S, O, I, A, W | 6/6 |
-| 1b | H, A, K, G, T | 5/6 | F, S, O, I, A, W | 6/6 |
-| 2a | H, A, K, G, T | 5/6 | F, S, O, I, A, W | 6/6 |
-| 2b | H, A, K, G, T | 5/6 | F, S, O, I, A, W | 6/6 |
-| 3a | H, A, K, G, T | 5/6 | F, S, O, A, W | 5/6 |
-| 3b | H, A, K, G, T | 5/6 | F, S, O, A, W | 5/6 |
-| 4a | H, A, K, G, T | 5/6 | F, S, O, A, W | 5/6 |
-| 4b | H, A, K, G, T | 5/6 | F, S, O, A, W | 5/6 |
-| 5a | H, A, D, K, G, T | 6/6 | F, S, O, I, A, W | 6/6 |
-| 5b | H, A, D, K, G, T | 6/6 | F, S, O, I, A, W | 6/6 |
-| 6a | H, A, K, G, T | 5/6 | F, S, O, I, A, W | 6/6 |
-| 6b | H, A, K, G, T | 5/6 | F, S, O, I, A, W | 6/6 |
+Die Symbole werte ich vorsichtshalber nicht pauschal als sechsten Unterschied, weil auch die Vergleichsbilder teilweise kaum Symbole enthalten.
 
-Die Diagrammart habe ich bewusst nur bei Bildschirm 5 als Abweichung gezählt. Wo weder Referenz noch Entwurf ein Diagramm besitzen, gibt es auch keinen Punkt für eine angeblich andere Diagrammart.
+**Noch nicht nachgewiesen** sind die tatsächliche Darstellung mit geladenen Schriften, der Umbruch in allen acht Sprachen, die Bedienbarkeit bei maximaler Schriftvergrößerung und die Lesbarkeit unter direkter Sonne. Die statischen Entwürfe sind dafür eine Grundlage, aber kein Ersatz für gerenderte Ansichten und Gerätetests.
 
-Beide Startvarianten tragen den Drucksteg und die angeschnittene Nummernfahne.
-
-Noch wichtiger: Das Erfüllen dieser formalen Abweichungsregeln ist **kein Nachweis** für gute Bedienbarkeit oder eine erfolgreiche App-Store-Prüfung.
-
-### 3.8 Abschließende Bauentscheidung
+### Endauswahl
 
 | Bildschirm | Bauen | Aus der anderen Variante übernehmen |
 |---|---|---|
-| 1 Start | **1a** | Wiedereinstieg als kompakter Hinweis bei unterbrochener Arbeit. |
-| 2 Fotos | **2a** | Kontaktbogen bei mehreren Fotos. |
-| 3 Inserate | **3a** | Aufgabenansicht von 3b im Filter „Offen“. |
-| 4 Einzelinserat | **4b** | Preisblatt und vollständige Feldbearbeitung aus 4a. |
-| 5 Veröffentlichen | **5a** | Verbindlicher Prüfbeleg von 5b bei direkter eBay-Veröffentlichung. |
-| 6 Profil | **6a** | Hinweis, dass geänderte Vorgaben bestehende Entwürfe nicht verändern. |
+| 1 Start | **1-a Arbeitszettel** | Arbeitsregister aus b für den vollständigen Stapel |
+| 2 Fotos | **2-a Fototisch** | Gespeicherte Börsenvorauswahl aus b |
+| 3 Inserate | **3-b Prüfliste** | Teileverzeichnis aus a als alternative Ansicht |
+| 4 Einzelinserat | **4-a Korrekturbogen** | Direkt auswählbare Versandoptionen aus b |
+| 5 Veröffentlichen | **5-a Übergabezettel** | Protokoll und direkte eBay-Freigabe aus b |
+| 6 Profil | **6-a Verbindungsregister** | Bearbeitbare Voreinstellungen aus b als Unterseite |
 
-**Vor Freigabe der Gestaltung würde ich vier Prüfungen verbindlich verlangen:**
-
-1. **Stapeltest:** 40 Teile mit jeweils vier Inseraten, gemischten Zuständen und ähnlich benannten Artikeln.
-2. **Lesbarkeitstest:** große iOS-Schriftstufen, längste tatsächlich unterstützte Übersetzungen, Tageslicht und kleine Bildschirmbreiten. Die statischen 390-px-Entwürfe allein belegen diese Eigenschaften nicht.
-3. **Veröffentlichungstest:** Nutzer müssen ohne Erklärung sagen können, ob ein Inserat gerade vorbereitet, übergeben oder tatsächlich online ist.
-4. **Verkaufstest:** Ein Gegenstand wird auf einer Börse verkauft, ist aber auf zwei anderen noch aktiv. Der Nutzer muss verstehen, welche weiteren Handlungen nötig sind und warum nur ein Verkauf verbucht wird.
-
-Meine klare Position: **Wiederwert sollte wie ein verlässliches Werkzeug für einen ganzen Haushalt aussehen, nicht wie eine einzelne Marktplatz-App mit automatischer Texterstellung.** Der größte eigenständige Produktwert liegt in der Verwaltung vieler Gegenstände über mehrere Börsen hinweg. Genau das muss bereits auf dem ersten Bildschirm erkennbar sein.
+**Mein Gesamturteil:** Die stärkste Eigenständigkeit von Wiederwert entsteht nicht durch die violette Farbe oder die Serifenschrift. Sie entsteht dadurch, dass die App viele Teile und viele Börsen als zusammenhängende Verkaufsarbeit organisiert. Der Nutzer soll nicht 40 Anzeigen verwalten müssen, sondern beispielsweise drei fehlende Angaben ergänzen, sieben Inserate freigeben und zwei Verkäufe abschließen. Genau diesen Unterschied muss die Oberfläche auf den ersten Blick sichtbar machen.
