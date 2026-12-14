@@ -81,6 +81,13 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 14.12. ~21:00 Wien (Konto 1, Wecker, Konto 2 seit 3 h ohne Commit): Prüflauf 49375734932 auf 5db41e5f gestartet – **wieder ohne Ergebnis**:
   „Kern-Tests“ und „App bauen“ bekamen 15 Min. lang keinen macOS-Rechner (GitHub „capacity constraints“), kein Fehler der App. Letzter grüner Bau
   bleibt 54a4932b (49290279717). Neu starten, sobald GitHub wieder Mac-Rechner hat (oder Mac-Bauer „[mac]“, wenn der Mac des Inhabers an ist).
+- 14.12. ~21:45 Wien (Konto 2, Teil 2, nach Neustart des Arbeitsrechners): Astra-Warteschlange: `qa/gegenlesen.py` nimmt nur die ersten 8 nicht
+  auskommentierten Zeilen von anfrage.txt und überspringt erledigte NICHT → 7 Zeilen mit vorhandenem Bericht als „# erledigt:“ markiert (cznay1 89aed6ff,
+  Lauf 49385352801). Unsere Zeile `frage-design-jagdkarte-entwurf-1` steht jetzt an Platz 12 (zweiter Lauf), `…-name-1` weiter hinten.
+  **Aufgabe 40 begonnen (nicht kompiliert, GitHub hat zurzeit keine macOS-Rechner):** `Views/Hint.swift` (`JKHint` mit Absperrband-Kante ersetzt beide
+  `StateNotice`-Leer-Zustände), Plus-Menü neu nach Platz 1 „Daumen-Raster“ (Abschuss als großer Signal-Block unten, übrige als große Zeilen ohne Untertitel,
+  3-px-Linien), `AppRecipe.onSignal` (Schrift auf Signal-Flächen, Kontrast geprüft). Offen in 40: Karte (Wind-Kopf + Sitz-Ampel-Reihe + 2 große Knöpfe),
+  Abschuss-Daumen-Seite, Strecke große Zahlen/Striche, Ansitz Ampel groß, Ich mit Revierkarte.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –

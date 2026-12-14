@@ -129,7 +129,7 @@ struct SitView: View {
         VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
             Text(T("sit.which")).font(JKFont.heading(22))
             if seats.isEmpty {
-                StateNotice(.empty, title: T("sit.noSeats.title"), message: T("sit.noSeats.message"), symbol: "chair.lounge")
+                JKHint(title: T("sit.noSeats.title"), message: T("sit.noSeats.message"))
             } else {
                 GroupedSection {
                     ForEach(Array(seats.enumerated()), id: \.element.id) { index, f in

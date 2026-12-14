@@ -40,7 +40,7 @@ struct LogView: View {
                 if showSightings { sightingRows } else { harvestRows }
                 if (showSightings ? yearSightings.isEmpty : yearHarvests.isEmpty) {
                     Section {
-                        StateNotice(.empty, title: T("log.empty.title"), message: T("log.empty.message"), symbol: "scope")
+                        JKHint(title: T("log.empty.title"), message: T("log.empty.message"))
                     }
                     .listRowBackground(Color.clear)
                 }

@@ -63,7 +63,7 @@ struct RootView: View {
                 pendingKind = kind
                 showMenu = false
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.medium, .large])
         }
         .sheet(item: $request) { req in
             EntryForm(request: req)
@@ -105,32 +105,49 @@ struct RootView: View {
     }
 }
 
-/// Auswahl hinter dem Plus.
+/// Auswahl hinter dem Plus (Entwurf „Plus als Daumen-Raster“, Platz 1 in `entwuerfe/bewertung.md`):
+/// Abschuss als großer Signal-Block unten in der Daumenzone, die übrigen Einträge als schlichte große Zeilen
+/// ohne Untertitel und ohne Symbol-Spalte (SOLL.md 6a „Kein KI-Look“). Getrennt durch 3-px-Linien wie beim Grundstil.
 struct EntryMenu: View {
     let onPick: (EntryKind) -> Void
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            List {
-                ForEach(EntryKind.allCases) { kind in
-                    Button { onPick(kind) } label: {
-                        HStack(spacing: PremiumMetrics.row) {
-                            Image(systemName: kind.symbol)
-                                .font(.title3)
-                                .foregroundStyle(AppRecipe.signal)
-                                .frame(width: 32)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
-                                Text(kind.detail).jkRole(.note).foregroundStyle(.secondary)
-                            }
-                        }
-                        .frame(minHeight: 52)
-                    }
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(T("entry.title")).jkRole(.note).textCase(.uppercase).foregroundStyle(.secondary)
+                Spacer()
+                Button(T("common.close")) { dismiss() }.jkRole(.bodyStrong)
             }
-            .navigationTitle(T("entry.title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(.bottom, 8)
+            ForEach([EntryKind.sighting, .facility, .revier]) { kind in
+                Button { onPick(kind) } label: {
+                    HStack {
+                        Text(kind.title).font(JKFont.heading(24)).foregroundStyle(.primary)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.body.weight(.bold)).foregroundStyle(.secondary)
+                    }
+                    .frame(minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Rectangle().fill(AppRecipe.ink).frame(height: 3).accessibilityHidden(true)
+            }
+            Spacer(minLength: 12)
+            Button { onPick(.harvest) } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(EntryKind.harvest.title).font(JKFont.display(34))
+                    Text(EntryKind.harvest.detail).jkRole(.note)
+                }
+                .foregroundStyle(AppRecipe.onSignal)
+                .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+                .padding(.horizontal, 16)
+                .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: 2))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(EntryKind.harvest.detail)
         }
+        .padding(16)
     }
 }
 

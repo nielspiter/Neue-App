@@ -13,6 +13,8 @@ enum AppRecipe {
             ? UIColor(red: 0xFF / 255, green: 0x7A / 255, blue: 0x26 / 255, alpha: 1)
             : UIColor(red: 0xC8 / 255, green: 0x4A / 255, blue: 0x00 / 255, alpha: 1)
     })
+    /// Schrift auf Signal-Flächen: hell Weiß (Kontrast 4,6:1 auf #C84A00), dunkel Schwarz (auf #FF7A26 über 7:1).
+    static let onSignal = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
     static let ink = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0x9D / 255, green: 0xAE / 255, blue: 0xF0 / 255, alpha: 1)
