@@ -330,3 +330,16 @@ geschrieben und mit dem Nächsten weitergemacht. (3) Was die Plattform bei jeder
 Schlüssel eintragen, Mac/Computer verbinden, Repo-Vertrauen), sammelt nur die Steuerung und legt es gebündelt und selten vor.
 (4) Geld, Recht, Apple, Daten vom Handy bleiben Entscheidungen des Inhabers, aber als Frage in der Steuerung, nie als Freigabe-Fenster.
 Nachfolger der Steuerung: „0 Projektsteuerung“ session_01MbRKuC6Vsrue96xsRrZpYA (Vorgänger heißt jetzt „Z Archiv › Projektsteuerung Teil 1“).
+
+## Nachtrag 14.12.2026 ca. 02:00 Wien: Fragen und Zeitplan nur noch auf der Projektseite (Inhaber, bindend)
+
+Inhaber: „Ich möchte dieses nicht hier im Chat mit A, B, C, sondern als grafische Darstellung … mit Vorauswahl von dir mit einem freien
+Feld … für jeden einzelnen Chat und auch für die Projektsteuerung … und einen Konzeptplan … wann was gemacht wird und wann was zu
+erwarten ist … den ich immer mit den Ergebnissen erneuere … angeheftet, dass ich das immer sehe.“
+- Ort: die Seite „Projektsteuerung“ https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii (in claude.ai angeheftet). Fragen mit Empfehlung,
+  Antwortknöpfen und freiem Feld = Sammlung `fragen`; Konzeptplan mit Zeitleiste = `projekte/<id>.meilensteine` (Anleitung koordination/PROJEKTSEITEN.md).
+- Kein Chat stellt dem Inhaber Fragen mehr als A/B/C im Chat-Text. Jede Frage kommt auf die Seite; im Chat höchstens ein Satz mit dem Link.
+- Jeder Chat hält Zeitleiste und Stand seines Projekts nach jedem Schritt aktuell (zusammen mit seiner UEBERGABE.md).
+- Konto 2 kann die Datenablage der Seite nicht erreichen: Konto-2-Chats schreiben FRAGE-Zeilen (mit Antwortvorschlägen und Empfehlung) und
+  Stand in koordination/meldungen/an-steuerung.md; die Steuerung in Konto 1 überträgt sie auf die Seite und schreibt Antworten zurück
+  nach docs/abstimmung/an-zweiten-zugang.md.
