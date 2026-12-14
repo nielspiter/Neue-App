@@ -1,11 +1,14 @@
 {
  "id": "schwangerschaft",
- "stand": "Erste Fassung gebaut (8 Sprachen, gegengelesen); Prüflauf auf GitHub läuft.",
+ "stand": "Testversion auf TestFlight hochgeladen (8 Sprachen, alle Tests grün). Wartet auf Ihre Rückmeldung und Ihre Wahl der Entwürfe.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 55,
- "naechstes": "Übersetzungen prüfen, Aussehen nach Platz 1, Prüfungen ohne Mac; danach ein Prüflauf und Testversion (ca. 22.12.)",
- "niels_muss": [],
+ "fortschritt": 65,
+ "naechstes": "Ihre Rückmeldung zur Testversion einarbeiten (geplant bis 8.1.2027)",
+ "niels_muss": [
+  "Testversion in der TestFlight-App ansehen und Rückmeldung geben",
+  "Aussehen wählen (Frage schwangerschaft-entwurf)"
+ ],
  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
  "leitbild_info": {
   "apple_login": "nein (Konto über E-Mail o. a.)",
@@ -37,9 +40,8 @@
   },
   {
    "titel": "Prüflauf und Testversion auf TestFlight",
-   "datum": "2026-12-22",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-14",
+   "status": "erledigt"
   },
   {
    "titel": "Ihre Rückmeldung eingearbeitet",
@@ -314,27 +316,31 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf auf GitHub gestartet.",
-   "link": ""
+   "ergebnis": "Prüflauf grün: Bau und alle Tests (zweiter Versuch, erster ohne freien Mac).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49295106530",
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Testversion 1.0.0 zu TestFlight hochgeladen (Apple bereitet sie auf, danach in der TestFlight-App sichtbar).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49304390930",
+   "stunden": 1,
+   "stunden_ist": 0.3
   },
   {
    "nr": 25,
    "phase": "Test",
    "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
+   "status": "wartet",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Wartet auf Ihre Rückmeldung (Video oder Stichpunkte).",
    "link": ""
   },
   {
@@ -398,6 +404,14 @@
    "datum": "2026-12-14",
    "url": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
    "beschreibung": "7 Bildschirme je 4 Entwürfe (Satz A und B) mit Rangliste"
+  },
+  {
+   "titel": "Testversion 1.0.0 (Fassung 2)",
+   "art": "Testversion",
+   "version": "1.0.0",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49304390930",
+   "beschreibung": "In der TestFlight-App auf dem iPhone, sobald Apple sie aufbereitet hat"
   }
  ],
  "festlegungen": [
@@ -407,6 +421,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün, Testversion auf TestFlight hochgeladen."
+  },
   {
    "datum": "2026-12-14",
    "text": "Erste Fassung fertig gebaut, Übersetzungen gegengelesen, Prüflauf gestartet."
@@ -420,6 +438,6 @@
    "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T16:10:00Z",
+ "aktualisiert": "2026-12-14T14:30:00Z",
  "von": "1 App-Programmierung › Schwangerschaft"
 }
