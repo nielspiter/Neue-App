@@ -13,7 +13,7 @@ text = open(os.path.join(BASE, "auftraege.md")).read()
 blocks = re.split(r"\n(?=## 2026)", text)
 jobs = []
 for b in blocks:
-    m = re.match(r"## (\S+) \| (.+?) \(Ordner (\w+)\) \| (.+)", b)
+    m = re.match(r"## (\S+) \| (.+?) \(Ordner (\w+)[^)]*\) \| (.+)", b)
     if not m:
         continue
     datum, app, ordner, leitbild = m.groups()

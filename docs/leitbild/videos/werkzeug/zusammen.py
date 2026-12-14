@@ -30,7 +30,7 @@ Auswertungen:
 for o in ordner:
     files = sorted(glob.glob(os.path.join(BASE, o, "video-*.md")))
     if not files: continue
-    m = re.search(r"## 2026\S* \| (.+?) \(Ordner " + o + r"\) \| .+?\n(.*?)\n\|", auftr, re.S)
+    m = re.search(r"## 2026\S* \| (.+?) \(Ordner " + o + r"[^)]*\) \| .+?\n(.*?)\n\|", auftr, re.S)
     auftrag = m.group(2).strip() if m else ""
     texte = "\n\n---\n\n".join(open(f).read() for f in files)
     body = {"model": MODEL, "messages": [{"role": "user", "content": FRAGE.format(auftrag=auftrag, texte=texte)}]}

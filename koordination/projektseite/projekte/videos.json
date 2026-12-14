@@ -5,9 +5,9 @@
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
  "ampel": "gruen",
  "fortschritt": 90,
- "stand": "Alle 15 Video-Aufträge ausgewertet: 101 Videos, je App eine Zusammenfassung; Nachsuche für Invoice Simple und Yuka erledigt. Kosten bisher ca. 7,90 $.",
+ "stand": "Alle 16 Video-Aufträge ausgewertet (neu: Schlaf-Tagebuch/Sleep Cycle): 107 Videos, je App eine Zusammenfassung. Kosten bisher ca. 8.63 $.",
  "stand_datum": "2026-12-14",
- "soll_ist": "101 Videos gelesen; 8 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
+ "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Neue Aufträge sofort auswerten; weitere Videos mit der echten iPhone-App bei pkge, Invoice Simple, Yuka suchen.",
  "niels_muss": "Nichts.",
  "meilensteine": [
@@ -23,7 +23,7 @@
   {
    "titel": "Alle Aufträge ausgewertet",
    "soll": "15 Apps",
-   "ist": "98 Videos, 15 Zusammenfassungen",
+   "ist": "107 Videos, 16 Zusammenfassungen",
    "status": "erledigt",
    "datum": "2026-12-14",
    "schaetzung": false,
@@ -253,6 +253,17 @@
    "status": "laeuft",
    "datum": "2026-12-14",
    "stunden": 2
+  },
+  {
+   "nr": 21,
+   "phase": "Auswertung",
+   "titel": "Schlaf-Tagebuch: Videos auswerten (Sleep Cycle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos + Zusammenfassung (Nr. 7 gesperrt)",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/SchlafTagebuch/ZUSAMMENFASSUNG.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.2
   }
  ],
  "ergebnisse": [
@@ -383,6 +394,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/Zyklus/ZUSAMMENFASSUNG.md",
    "beschreibung": "10 Videos, Leitbild Flo, Abgleich Clue"
+  },
+  {
+   "titel": "Leitbild aus Videos: Schlaf-Tagebuch",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/SchlafTagebuch/ZUSAMMENFASSUNG.md",
+   "beschreibung": "6 Videos, Leitbild Sleep Cycle"
   }
  ],
  "festlegungen": [
@@ -400,8 +419,12 @@
   {
    "datum": "2026-12-14",
    "text": "Nachsuche: 3 weitere Videos (Invoice Simple iPhone, Yuka), Zusammenfassungen erneuert."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Neuer Auftrag Schlaf-Tagebuch (Sleep Cycle) ausgewertet: 6 Videos."
   }
  ],
- "aktualisiert": "2026-12-14T14:10:00Z",
+ "aktualisiert": "2026-12-14T14:35:00Z",
  "von": "Konto 1 · Videos"
 }

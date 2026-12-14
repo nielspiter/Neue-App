@@ -4,11 +4,12 @@ Stand 2026-12-14 ~15:30 Wien · Chat „1 App-Programmierung › Hilfsmittel: Vi
 
 ## Ergebnis dieser Runde
 
-Alle Aufträge aus `auftraege.md` (15 Apps) sind ausgewertet: **101 Videos** mit Gemini, je App eine `ZUSAMMENFASSUNG.md`
+Alle Aufträge aus `auftraege.md` (15 Apps) sind ausgewertet: **107 Videos** (16 Apps) mit Gemini, je App eine `ZUSAMMENFASSUNG.md`
 (Menüleiste als Tabelle, Startseite, Kernabläufe mit Tipps, Bezahlseite mit Preisen, Stärken/Beschwerden, Empfehlungen, Lücken).
 
 | Ordner | App | Leitbild | Videos ausgewertet | Lesen |
 |---|---|---|---|---|
+| SchlafTagebuch | Schlaf-Tagebuch (Nachtbuch) | Sleep Cycle | 6/7 (Nr. 7 gesperrt) | `SchlafTagebuch/ZUSAMMENFASSUNG.md` |
 | Bauchgefuehl | Schwangerschaft | Pregnancy+ | 11/11 | `Bauchgefuehl/ZUSAMMENFASSUNG.md` |
 | BibelGlaube | Bibel & Glaube | YouVersion | 4/5 (Nr. 4 gesperrt) | `BibelGlaube/ZUSAMMENFASSUNG.md` |
 | Blutdruck | Blutdruck-Tagebuch | SmartBP | 5/5 | `Blutdruck/ZUSAMMENFASSUNG.md` |
@@ -35,7 +36,7 @@ Alle Aufträge aus `auftraege.md` (15 Apps) sind ausgewertet: **101 Videos** mit
 - **Angebote & E-Rechnung:** Die meisten Videos zeigen die Web-Fassung von Invoice Simple, nicht die iPhone-App.
 - **Schwangerschaft:** Nr. 5 zeigt keine App (Philips-Zukunftskonzept); Nr. 10 zeigt vor allem „Vivi Baby“ statt Nara.
 - **Jagd-Karte:** Nr. 6 zeigt Google Maps/My Maps, nicht Jagdgefährte.
-- Gesperrte Videos (Google antwortet „keine Berechtigung“, auch beim zweiten Versuch): Paketlotse 1 und 9, BibelGlaube 4, Zutatenklar 1 und 7, Fundwert 1, Wohnidee 4 und 9.
+- Gesperrte Videos (Google antwortet „keine Berechtigung“, auch beim zweiten Versuch): Paketlotse 1 und 9, BibelGlaube 4, Zutatenklar 1 und 7, Fundwert 1, Wohnidee 4 und 9, SchlafTagebuch 7.
 - Alles ist maschinell ausgewertet: Zeitmarken und wörtliche Texte vor der Übernahme ins Soll stichprobenartig prüfen. Keine Bilder, Logos, Texte oder Namen des Leitbilds übernehmen.
 
 ## Werkzeug und Kosten
