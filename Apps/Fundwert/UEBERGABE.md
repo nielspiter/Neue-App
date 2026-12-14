@@ -100,6 +100,10 @@ Teil 2 tut bei diesen Weckern nichts mehr.
   Karteireiter → Pillen, Kartenkanten entfernt, „INV.“ → „#“; `Recipe.swift` Theme Radius 20, elevated, capsule, grouped. Stilregister eingetragen. SOLL.md Abschnitt
   „Marke und Gestaltung“ oben. Schriftdateien Archivo/Plex liegen noch drin (UIAppFonts + Test), werden nicht mehr benutzt → später entfernen (Test anpassen).
 
+### Teil 4 (ab 14.12.2026 23:15 Wien)
+Chat session_017o49zEa4XheZUZHeFZq3Jh, Wecker „Wecker › Fundwert (Antiquitäten) (Teil 4) (stündlich)“ (trig_01YcV6KUuxd2nfHUHxvpWT2z, :11).
+Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Löschen wurde nicht zugelassen. Teil 3 tut bei diesem Wecker nichts mehr.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
 1. Lauf 49406218641 prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
 2. Entwürfe v2 nach DESIGN_STANDARD §5: Start, Aufnahme, Ergebnis, Sammlung, Fragen, Profil im Stil „Galerie“ als HTML (390×844) + PNG unter
