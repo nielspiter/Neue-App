@@ -1,5 +1,4 @@
 # Pause des Inhabers (30.11.2026, erneuert 4.12.2026): nur diese Apps werden in der CI gebaut, auch bei Kern-Änderungen.
-# Seit 9.12.2026: GainPlate und Wiederwert (Pause Wiederwert beendet). Zutatenklar bleibt pausiert.
-# Datei leeren oder löschen hebt die Pause auf.
-GainPlate
-Wiederwert
+# NUR AUF DEM ZWEIG claude/blutdruck-leitbild (14.12.2026): Prüflauf Pulsbuch. Vor dem Einmischen in den Sammelzweig
+# auf den Stand des Sammelzweigs zurücksetzen (GainPlate, Wiederwert).
+Pulsbuch
