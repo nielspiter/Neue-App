@@ -212,3 +212,22 @@ Ablage: `docs/leitbild/videos/Zutatenklar/`.
 | 2 | Yuka App Tutorial | https://www.youtube.com/watch?v=F_ZPJGx1nnc | Reiter, Scan-Ablauf |
 | 3 | Yuka-App „kurz“ erklärt (soloony, deutsch) | https://www.youtube.com/watch?v=tZuhsBt4EFM | deutsche Oberfläche, Wörter |
 | 4 | How to Download & Install Yuka (2026) | https://www.youtube.com/watch?v=oV-cSyxQ8zI | Erststart, Konto, Bezahlseite |
+
+## 2026-12-14 | Fundwert (Ordner Fundwert) | Leitbild AntiqSnap, Abgleich Curio und WorthPoint
+
+Chat „1 App-Programmierung › Fundwert (Antiquitäten)“ (Konto 1, Zweig `claude/fundwert-leitbild`). Links aus echter Websuche (14.12.2026,
+Domäne youtube.com; Konkurrenz-Erfassung 4.12.). Bitte je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge der Reiter, schwebender
+Kamera-Knopf), Startseite (Karten, Werkzeugkasten, Lernartikel), Ablauf „Kamera → Foto → Auswertung → Ergebnis → Zur Sammlung“ mit Zahl der
+Tipps, Aufbau des Ergebnisses von oben nach unten (Wert, Seltenheit, Geschichte, ähnliche Stücke), Helfer-Chat, Zustand prüfen, Sammlung
+(Gesamtwert, Filter, Export), Einstellungen (Sprache, Währung), Einstieg und Bezahlseite (wann, Stufen, Preise, Probezeit), Genauigkeit der Werte
+laut Tester. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Fundwert/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | AntiqSnap Review: What Nobody Tells You About This Antique App (2026) | https://www.youtube.com/watch?v=Hp0pGZiK4zY | Rundgang, Bezahlseite, Menüleiste |
+| 2 | I Tried AntiqSnap Antique Identifier At a Flea Market - Is It Any Good? | https://www.youtube.com/watch?v=3Ck9IgI4cgA | Kernablauf mit Tipps, Genauigkeit |
+| 3 | Curio-Test deutsch (Just My Typewriter) | https://www.youtube.com/watch?v=mJhoL0Ag_0Q | Abgleich Curio, deutscher Wortlaut |
+| 4 | Curio „How to use“ | https://www.youtube.com/watch?v=e5dhWpedvaQ | Abgleich Ergebnis, Angaben ergänzen |
+| 5 | How to Use WorthPoint All Access: Price Guide, MARKS & Library Walkthrough | https://www.youtube.com/watch?v=RHUCAjLmYlQ | Marken-Suche (WorthPoint) |
+| 6 | How to use Worthpoint to Value Vintage & Antiques | https://www.youtube.com/watch?v=qqvi42YMsuk | Preisführer-Ablauf |
+| 7 | Relic-Test (Simple Flow) | https://www.youtube.com/watch?v=dxSY6gkR4Xo | Abgleich weiterer Foto-App |
