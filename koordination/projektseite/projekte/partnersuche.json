@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Tinder (Abgleich Hinge)",
  "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
- "aktualisiert": "2026-12-14 20:15 Wien",
+ "aktualisiert": "2026-12-14 17:50 UTC",
  "von": "1 App-Programmierung › Partnersuche (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 22,
- "stand": "Entwürfe Runde 1 fertig: 5 Grundstile (Empfehlung „Programmheft“), 7 Bildschirme × 5; Platz 1 von zwei Bewertern bestätigt. Astra-Entwürfe angefragt.",
+ "stand": "Entwürfe Runde 1 fertig; internationaler Name gesucht (Favorit „Venio“), Astra-Aufträge für Entwürfe und Namen eingereiht; App-Bau erste Fassung läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Entwürfe auswerten, Abstimmung; parallel App-Bau mit Platz 1 (Beispiel-Dienst auf dem Gerät).",
+ "naechstes": "Astra-Ergebnisse auswerten (Name, Entwürfe), Logo, dann Prüflauf der ersten Fassung.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -361,6 +361,36 @@
    "ergebnis": "",
    "link": "koordination/HUERDEN.md",
    "stunden": 2
+  },
+  {
+   "nr": 35,
+   "phase": "Entwürfe",
+   "titel": "Name international (Claude + Astra, bis 3 Runden)",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Namen Claude, Favorit Venio; Astra angefragt",
+   "link": "Apps/Verabredet/marke/namen-claude.md",
+   "stunden": 2
+  },
+  {
+   "nr": 36,
+   "phase": "Entwürfe",
+   "titel": "Logo/App-Symbol (je ≥ 3 Symbole Claude + Astra)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Verabredet/marke/namen-claude.md",
+   "stunden": 2
+  },
+  {
+   "nr": 37,
+   "phase": "Entwürfe",
+   "titel": "Grundstile an Name und Markenidee abgleichen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Verabredet/marke/namen-claude.md",
+   "stunden": 2
   }
  ],
  "meilensteine": [
@@ -433,6 +463,13 @@
   {
    "titel": "Entwürfe Runde 1 (Auswahlseite)",
    "repo_pfad": "Apps/Verabredet/entwuerfe/auswahl.html",
+   "zweig": "claude/partnersuche-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Namensvorschläge Runde 1",
+   "repo_pfad": "Apps/Verabredet/marke/namen-claude.md",
    "zweig": "claude/partnersuche-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
