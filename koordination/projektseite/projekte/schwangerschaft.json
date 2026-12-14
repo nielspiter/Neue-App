@@ -429,6 +429,24 @@
    "datum": "2026-12-14",
    "ergebnis": "Name Mamora, Logo Stempel-M, Markenidee Vorsorgeheft; Astra-Runde und Markenprüfung offen",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/marke/README.md"
+  },
+  {
+   "titel": "Bildschirm-Katalog (23 Videos) und Vorsorge-Fahrplan als fehlende Hauptfunktion",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "docs/leitbild/videos/Bauchgefuehl/BILDSCHIRME.md; Fahrplan gebaut, Prüflauf wartet"
+  },
+  {
+   "titel": "Name und Logo mit Astra abstimmen (Runde 1)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag frage-name-schwangerschaft-1 eingereicht"
+  },
+  {
+   "titel": "Testversion Mamora auf TestFlight",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf 49390601843 wartet auf Mac-Rechner"
   }
  ],
  "ergebnisse": [
