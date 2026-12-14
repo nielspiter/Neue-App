@@ -1,0 +1,21 @@
+{
+ "id": "wandklar-entwuerfe",
+ "projekt": "wandklar",
+ "art": "entscheidung",
+ "frage": "Für Wandklar gibt es je Bildschirm vier Entwürfe mit Platz 1 bis 4. Möchten Sie etwas anders als Platz 1?",
+ "warum": "Gebaut ist Platz 1 (Start, Ablauf, Leiste, Verlauf, Befund, Profil, Gesamtbild). Eine andere Wahl lässt sich vor der Testversion noch leicht umsetzen.",
+ "optionen": [
+  "Platz 1 überall ist gut",
+  "Ich wähle einzelne Bildschirme anders (bitte im Feld „Eigene Antwort“, z. B. „Befund: Platz 3“)",
+  "Ich schaue es mir später an"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Entwurfsseite öffnen: https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM",
+  "Die Seite öffnet auf der Auswahl; je Bildschirm stehen Platz 1 bis 4 mit einem Satz Begründung."
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Wandklar/entwuerfe/rank.json",
+ "erstellt": "2026-12-14T15:00:00Z"
+}

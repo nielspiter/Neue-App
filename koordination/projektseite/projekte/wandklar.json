@@ -1,0 +1,448 @@
+{
+ "name": "Wandklar",
+ "kurz": "Foto eines Flecks an Wand oder Decke rein, Einschätzung (Schimmel, Feuchte, Bauschaden) mit Stufe, Fotoverlauf je Stelle, Lüftungsplan und Mängelanzeige für den Vermieter raus.",
+ "leitbild": "Mold Finder AI",
+ "leitbild_info": {
+  "apple_login": "unklar (nicht belegt)",
+  "icloud": "nein (nicht belegt)",
+  "web": "nein (nicht belegt)",
+  "weitere_geraete": "iPhone",
+  "quellen": [
+   "Apps/Wandklar/LEITBILD.md"
+  ],
+  "folge": "keine Webfassung nötig; Daten bleiben auf dem iPhone",
+  "stand": "2026-12-14"
+ },
+ "zustaendig": "Konto 1 (Konto 2 gleichnamig)",
+ "ampel": "gruen",
+ "fortschritt": 55,
+ "stand": "Gebaut nach Platz 1 (Annahme): Start mit zwei großen Knöpfen, Verlauf mit Stufen, Vergleich und PDF, Befund in vier aufklappbaren Blöcken; Sprachauswahl im Profil mit 8 Sprachen. Prüflauf läuft.",
+ "stand_datum": "2026-12-14",
+ "naechstes": "Prüflauf grün, dann Testversion auf TestFlight (ca. 16.12.).",
+ "niels_muss": "Nichts. Wenn Sie wollen: Entwürfe auf der Entwurfsseite ansehen und anders wählen.",
+ "meilensteine": [
+  {
+   "titel": "Leitbild, Soll, 42 Entwürfe, Entwurfsseite",
+   "soll": "Schritte 1–4",
+   "ist": "erledigt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Bau nach Platz 1 + 8 Sprachen + Sprachauswahl",
+   "soll": "Schritt 5",
+   "ist": "gebaut",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Prüflauf grün",
+   "soll": "ein Lauf",
+   "ist": "läuft",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Testversion auf TestFlight",
+   "soll": "für Ihr iPhone",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-16",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Ihre Rückmeldung eingearbeitet",
+   "soll": "nächste Runde",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": "Testversion ansehen"
+  },
+  {
+   "titel": "App-Store-Texte und Bildschirmfotos in 8 Sprachen",
+   "soll": "Schritt 26",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-30",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe nach Messlatte und Ihr Ja",
+   "soll": "Schritt 27",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "Mold Finder AI (US 4,8★, 114 Bewertungen)",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "LEITBILD.md",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "LEITBILD.md",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "LEITBILD.md (Lob/Ärger)",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Videos zu Mold Finder AI noch nicht ausgewertet (Fassung 2)",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "LEITBILD.md",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "LEITBILD.md",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "LEITBILD.md Abschnitt 3",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "Variante Wandklar (docs/VARIANTEN.md)",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "setA.html",
+   "link": "",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-13",
+   "ergebnis": "setB.html",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM",
+   "link": "https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Annahme Platz 1, Frage wandklar-entwuerfe",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Wandklar",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Start B1, Leiste A1",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Ablauf A2 (Scan-Strahl)",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Verlauf B1, Befund B1, Profil A1",
+   "link": "",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ehrliche Bezahlseite (kein Wochenabo)",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Sprachen + Sprachauswahl",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21,
+   "stunden": 1
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf gestartet (Commit 00739c72)",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Entwurfsseite (42 Entwürfe, Platz 1–4)",
+   "link": "https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Leitbild Mold Finder AI",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/wandklar-leitbild/Apps/Wandklar/LEITBILD.md",
+   "fassung": "1",
+   "datum": "2026-12-13"
+  },
+  {
+   "titel": "Bau Platz 1 + 8 Sprachen (Quelltext)",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/wandklar-leitbild/Apps/Wandklar",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "festlegungen": [
+  "Entwürfe: Platz 1 je Bildschirm (Annahme, änderbar)",
+  "Menü: Prüfen · Verlauf · [Kamera] · Lüften · Profil",
+  "Sprachen: DE, EN, FR, ES, IT, PT, NL, PL mit Auswahl im Profil",
+  "Keine Schimmelart, kein „giftig“, immer zweite Erklärung; feste Grenze zum Fachbetrieb entscheidet die App",
+  "Ehrliche Bezahlseite: kein Wochenabo, 3 Einschätzungen frei"
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Bau nach Platz 1, Sprachauswahl, 8 Sprachen, Prüflauf gestartet"
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite veröffentlicht (Konto 2)"
+  },
+  {
+   "datum": "2026-12-13",
+   "text": "Leitbild Mold Finder AI, Soll, 42 Entwürfe (Konto 1)"
+  }
+ ]
+}
