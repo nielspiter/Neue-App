@@ -264,11 +264,11 @@
    "nr": 19,
    "phase": "Marke",
    "titel": "Name „Kalorama“ international prüfen (Marken, App Store, Domains, 8 Sprachen) mit Claude + Astra; bei Treffer Alternativen (SOLL 19:40/19:50)",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "",
+   "ergebnis": "Astra-Auftrag frage-name-kalorama-1 eingereiht (docs/qualitaet/gegenlesen)",
    "stunden": 2,
-   "stunden_ist": 0
+   "stunden_ist": 0.3
   },
   {
    "nr": 20,
@@ -364,6 +364,6 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T16:15:00Z",
+ "aktualisiert": "2026-12-14T17:15:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)"
 }
