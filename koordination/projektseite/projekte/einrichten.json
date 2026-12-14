@@ -623,6 +623,17 @@
    "stunden": 1.0
   },
   {
+   "nr": 32.1,
+   "phase": "Entwürfe",
+   "titel": "Astra-Entwürfe (Webkante, 14 Varianten) einbinden und ALLE 42 Entwürfe blind bewerten (Claude-Unter-Agent + Astra)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude blind: Platz 1 Start/Stil/Ergebnis/Fahrplan = Astra, Leiste/Räume/Profil = eigene; Astra-Urteil eingereiht.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/entwuerfe/abstimmung.md",
+   "stunden": 2,
+   "stunden_ist": 0.8
+  },
+  {
    "nr": 33,
    "phase": "Bau",
    "titel": "App auf Grundriss-Stil umbauen (alle Bildschirme, Funktionen bleiben)",
@@ -729,6 +740,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Astra-Entwürfe eingebunden; Blindbewertung aller 42 Entwürfe (Claude fertig, Astra eingereiht)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Auswahl-Frage mit Bildern, Store-Texte in 8 Sprachen, Datenschutz- und Hilfe-Seite."
   },
   {
@@ -776,6 +791,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T15:27Z",
+ "aktualisiert": "2026-12-14T20:00:00Z",
  "von": "Einrichten mit KI (Konto 2)"
 }
