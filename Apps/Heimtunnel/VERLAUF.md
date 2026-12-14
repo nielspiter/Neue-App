@@ -12,3 +12,5 @@
 | 14.12.2026 ~22:20 Wien | Konto 2 (VPN Teil 2) | Nachbesserung B10 | Pause mit Zeitwahl (15 Min./1 Std./24 Std.) + Mitteilung, Pause übersteht Neustart; 3 Tests; Prüflauf |
 | 14.12.2026 ~22:55 Wien | Konto 2 (VPN Teil 2) | Astra Runde 1 Name/Logo; Auftrag 23:05 (leicht und modern) | Einigung Homevia + homevia-2; Übergabe an Teil 3 mit Neuentwurf der Grundstile als höchste Priorität |
 | 14.12.2026 ~23:00 Wien | Konto 2 (VPN Teil 2) | Prüflauf | CI 49390973259: Heimtunnel Bau + 45 Tests grün |
+| 15.12.2026 ~02:00 Wien | Konto 2 (VPN Teil 5) | Astra-Entwürfe Runde 2 + blinder Zweitprüfer | Stillgrau bleibt (Astras Farben vergeben); Platz 1 neu: Astra bei Start, Einrichten, Tagebuch, Profil, Bezahlen; Claude bei WLAN, Zuhause. Umbau läuft |
+| 15.12.2026 ~02:30 Wien | Konto 2 (VPN Teil 5) | WireGuard Schritt 2 Nr. 2 | Packet-Tunnel-Erweiterung + Go-Brücke + Verwaltung + 4 Tests (ausgeblendet); Prüflauf folgt mit dem Umbau |
