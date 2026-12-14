@@ -36,3 +36,7 @@ zusammengelegt oder zurückgestellt sind und welche die Pilot-App ist: `docs/POR
 
 Zweiter Zugang (zweites Abo, eigenes Projekt am selben Repo): zuerst `koordination/SOLL.md` und `koordination/STATUS.md`, dann `docs/ERSTER_TAG.md` und `docs/UEBERGABE.md`. Absprache zwischen den Zugängen über `koordination/` (Pakete, Lebenszeichen) und `docs/abstimmung/` (Meldungen); beides liegt nur auf `claude/project-thread-cznay1`.
 Regelwerke liegen auf `claude/project-thread-cznay1`; nur lesen (`git show origin/claude/project-thread-cznay1:docs/BAUHANDBUCH.md`), nie in App-Zweige einmischen.
+
+
+## Gedächtnis des Inhabers (zuerst lesen)
+Alle festen Wünsche des Inhabers in Kurzform: `koordination/WUENSCHE_INHABER.md` auf `claude/project-thread-cznay1` (`git fetch origin claude/project-thread-cznay1 && git show FETCH_HEAD:koordination/WUENSCHE_INHABER.md`). Neue Wünsche dort sofort ergänzen.

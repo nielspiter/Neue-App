@@ -1,0 +1,39 @@
+# Gedächtnis: Wünsche und feste Regeln des Inhabers (Niels) – zuerst lesen, nie erneut erfragen
+
+Jeder Chat (beide Konten, alle Repos) liest diese Datei zu Beginn. Hier steht in Kurzform alles, was der Inhaber festgelegt hat, damit er nichts zweimal sagen muss.
+Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFAHREN.md (Dauerregel). Neue Wünsche: sofort hier als Zeile ergänzen (Datum, Kurzform, Verweis).
+
+## Umgang
+- Deutsch, Sie-Form, einfach, ohne Fachwörter. Er schaut ca. zweimal pro Woche hinein. Nie zwischen 22 und 7 Uhr Wien unaufgefordert schreiben.
+- Nie etwas bestätigen lassen, keine Erlauben-Fenster (verboten: send_message, send_later, ArtifactData schreiben, Workflow, get_environment in Unter-Chats).
+- Fragen nur auf der Projektseite (https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii) mit Vorauswahl, Freitext, Diktat, Bildern direkt in der Frage; nie A/B/C im Chat.
+- Klick-Anleitungen immer exakt (Startlink, jeder Knopf, Kontrolle am Ende).
+
+## Arbeitsweise
+- Volle Autonomie, alles mit Annahmen, nie anhalten, nie warten. Neueste Anweisung gilt.
+- Hürden (Recht, Geld, Daten, Lizenzen) nur merken (koordination/HUERDEN.md), nie deswegen anhalten; nur Einreichen bei Apple/Geld/Verträge warten.
+- Arbeit läuft auch bei zugeklapptem Computer: Cloud-Chats, GitHub Actions, Wecker-Ordnung (ein Besitzer je App, ein Wecker je Chat).
+- „Stau zuerst“: knappe Mittel dorthin, wo am meisten Arbeit wartet; Ziel alles möglichst schnell fertig.
+- Konto 2 macht bis Mi 16.12. 9:00 Wien die Hauptarbeit; Konto 1 sparsam (über 85 %).
+- Projektseite: Fortschritt in %, Stunden, Recherche-Spalte, Aufgaben, Ergebnisse, Branchenführer, Apple-Login/iCloud/Web; regelmäßig aktualisieren.
+
+## Apps (43) und Projekte
+- 20 + 23 Apps aus dem Branchenreport, gleiches Verfahren; „Familie orten“ ausgenommen; Getrennte Eltern nur Daten auf dem Gerät.
+- Milchglas wie die Apps. Apotheken-Gehirn und KI-Baukasten: Design bleibt, nur Funktionslogik recherchieren/nachbauen; Baukasten nur Apotheke + Friseur (Elektro pausiert).
+- Jede App: internationaler Name, 8 Sprachen (DE EN FR ES IT PT NL PL) mit Sprachumschalter, eigener Nutzen (Apple 4.3).
+
+## Recherche
+- Je App 75 Videos (45 Marktführer + 15 Nr. 2 + 15 Nr. 3), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).
+- Marktführer = Vorlage für Funktionen und Abläufe; belegt bessere Ideen von Nr. 2/3 übernehmen. Mehr Videos → Nachbesserung bei 30/45/75.
+
+## Design, Name, Logo
+- Grundstil LEICHT und MODERN, Vorbild Cal AI: hell, luftig, viel Weißraum, moderne Grotesk, leichte große Zahlen, feine Linien, wenige Akzente.
+- Verboten: schwer, klobig, altbacken, PowerPoint-Optik, dunkle Bänder, Stempel/Papier/Etiketten/Retro, Beige/Creme/Papyrus/Erdtöne, Buch-Serifen, KI-/Claude-Look.
+- Eigenständig gegenüber Marktführer (≥ 4 von 6 sichtbaren, ≥ 3 von 6 Aufbau-Punkten je Bildschirm, 2 Markenzeichen), keine Ähnlichkeit zu anderen eigenen Apps (Stilregister).
+- Claude UND Astra (gpt-6.3-astra) entwerfen beide (≥ 3 + ≥ 3 Grundstile, Bildschirme, Namen, Logos), bewerten blind, bis 3 Runden, beste Lösung für beide gewinnt.
+- Platz 1 wird ohne Rückfrage gebaut (vorab freigegeben); alle anderen Entwürfe bleiben austauschbar erhalten. Reihenfolge Name → Markenidee → Logo → Grundstil → Bildschirme.
+
+## Werkzeuge und Geld
+- OpenAI (Astra): 200 € aufgeladen, Rahmen ca. 215 $; Google Cloud (Gemini/Vertex) für Videos, Grenze 250 $; nie AI-Studio-Guthaben kaufen.
+- Freie KI-Modelle (qa/frei_llm.py) als kostenlose Zusatzhilfe, nur intern, nie Nutzer-/Patientendaten.
+- Geld, Verträge, Recht, Geheimnisse, Einreichen bei Apple, Daten, die das Handy verlassen: nur mit seinem Ja (seine Anweisung zählt als Ja). Keine Schlüssel in Chat/Repo.
