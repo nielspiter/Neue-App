@@ -65,4 +65,6 @@ Kein Mac in der Arbeitsumgebung: Swift ist nur offline geprüft, der erste CI-La
 - Nie kompiliert: Tippfehler in Typen/Argumenten möglich; besonders `@Observable`-Speicher (`WortSpeicher`), generische `RundenPlan.baue(…, rng:)`,
   `ScanFlowView<CaptureResult, CatchResultView>`, `FlowLayout` aus dem Kern, `Section`-Kopf/Fuß-Schreibweise.
 - Tests lesen `Startpaket.json`/`DemoFang.json` aus `Bundle.main` (gehostete Tests wie bei Menüwahl).
-- Achtung Zweig: Der Entwurfs-Commit 1123a10d hatte die Proxy-Dateien versehentlich gelöscht; mit 46aab916 wiederhergestellt.
+- Achtung Zweig: Die Entwurfs-Commits 1123a10d und baeba4a8 haben Code, Proxy-Rezept und den CI-Eintrag versehentlich gelöscht
+  (wiederhergestellt mit 46aab916 und 16d6d298). Vor jedem Entwurfs-Commit nur `Apps/Wortfang/entwuerfe/` aufnehmen
+  (`git commit -- Apps/Wortfang/entwuerfe`) und danach prüfen: `git ls-tree -r --name-only HEAD Apps/Wortfang/Sources | wc -l` muss 19 sein.
