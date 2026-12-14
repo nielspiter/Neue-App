@@ -3,3 +3,5 @@
 | Zeit | Konto | Anweisung (wörtlich) | Ergebnis |
 |---|---|---|---|
 | 14.12.2026 ca. 19:45 Wien | 2 | Start: „übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“ (Startauftrag koordination/start/scanner.md) | Zweig claude/scanner-leitbild; Leitbild CamScanner; Soll „Hausakte“ (Ablage + Fristen + Notfallmappe) |
+| 14.12.2026 ca. 20:40 Wien | 2 | Startauftrag weiter (Aufbau, Entwürfe, Astra) | Aufbau-Variante; Entwürfe v1 (5 Stile, 35 Varianten); Astra-Entwurf eingereiht |
+| 14.12.2026 ca. 18:00 UTC | 2 | Stündlicher Wecker | Übergabe an „… (Teil 2)“ wegen Gesprächslänge; neue Aufträge 19:40/19:50/20:20 (Name, Marke) in UEBERGABE.md |

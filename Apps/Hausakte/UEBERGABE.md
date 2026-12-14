@@ -11,6 +11,14 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - Eigene Entwürfe v1 fertig: Apps/Hausakte/entwuerfe/ (entwuerfe.json, auswahl.html, bewertung.md, bilder/, generator/*.py zum Neu-Erzeugen). Empfehlung Stil „Registratur“ (Graphit + Zinnober-Reiter, Hanken Grotesk / Big Shoulders Display / JetBrains Mono). Platz 1: Akte „Regal mit Fristenleiste“ 92, Scannen „Kamera mit Seitenstreifen“ 89, Ablegen „Laufzettel“ 94, Dokument „Deckblatt“ 90, Fristen „Senkrechter Zeitstrahl“ 90, Notfallmappe „Ankreuzen mit Inhaltsverzeichnis“ 88, Ich „Haushaltsblatt“ 87. Frage koordination/projektseite/fragen/scanner-entwuerfe.json (offen). Stilregister eingetragen.
 - Offen aus den Entwürfen: zweiter Bewerter ohne Vorwissen + Graustufen-Gegenprobe (in bewertung.md „steht aus“).
 
+## Neu seit 20:20 Wien (auftraege.md) – zuerst erledigen
+- 19:40/19:50: **Name + Marke zuerst** (SOLL.md Nachträge 19:40, 19:50): „Hausakte“ ist nur Arbeitsname und nicht international. Je ≥ 8 Namen + ≥ 3 Symbole
+  von Claude und Astra, Prüfung (Marken, App Store, Domains, 8 Sprachen), blinde gemeinsame Bewertung bis 3 Runden, Ergebnis ohne Rückfrage übernehmen;
+  Ablage Apps/Hausakte/marke/. Reihenfolge Name → Markenidee → Logo → Grundstile → Bildschirm-Varianten; Entwürfe v1 danach an die Markenidee anpassen
+  (Generator Apps/Hausakte/entwuerfe/generator/build.py). Abschnitt „Marke und Gestaltung“ in SOLL.md aufnehmen. Ordnername bleibt bis zum Bau.
+- 20:20: Astra wieder da. Läufe nie parallel: nur dispatchen (gh api …/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1), wenn kein
+  Konzept-Gegenlesen-Lauf läuft und offene Zeilen da sind. Unsere Zeile frage-design-hausakte-entwurf-1 ist noch offen (Lauf 49341054840 war 17:55 Wien pending).
+
 ## Nächste Schritte
 1. (erledigt) Aufbau-Variante: classic · counter · rows · straightToScan · calm · stepper · serif.
 2. Astra-Ergebnis frage-design-hausakte-entwurf-1 in docs/qualitaet/gegenlesen/ (cznay1) holen, HTML nach Apps/Hausakte/entwuerfe/astra/ rendern, gemeinsame Bewertung (Auftrag design-hausakte-abstimmung, bis 3 Runden), Platz 1 sofort bauen. (Ursprünglich: STILREGISTER lesen, 5 Grundstile (Registratur, …), je Bildschirm Marktführer-Nachzeichnung + 4 eigene; Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil)
