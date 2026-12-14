@@ -32,24 +32,29 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
-## Stand Teil 3 (22:45 Wien)
-- Name vorläufig (Claude): **Lampio** vor Zaply und Panelo; Kanalo (= bestehende IPTV-App), Tivola, Telino, Dialto fallen durch (`marke/NAME.md`).
-  App heißt im Code weiter „Schaltpult“, bis Astra (`frage-name-schaltpult-1`) geantwortet hat.
-- Logo: 6 Entwürfe A–F (`marke/logo/`, SVG hell/dunkel + Startbildschirm-Bilder); Astra-Auftrag `frage-logo-schaltpult-1` eingereiht (cznay1).
-  Vorläufige Empfehlung A (Lampe über eckigem Steuerkreuz).
-- Google TV / Android TV gebaut: `Sources/TV/AndroidTV.swift` (Protokoll v2: eigenes Gerätezertifikat im Schlüsselbund, Kopplung Port 6467 mit
-  6-stelligem Hex-Code und Prüfbyte, Steuerung Port 6466 mit Ping-Antworten, Android-Tastencodes), Suche erkennt Port 6466, Kopplungs-Ablauf in
-  Store/DevicesView (erst verbinden, dann Code abfragen), Texte 8 Sprachen. Texteingabe bei Google TV noch nicht (wirft „Taste nicht unterstützt“).
-  Nur am echten Gerät prüfbar (Hürde: Inhaber-Test).
+## Stand Teil 3 (23:30 Wien)
+- **Name entschieden: „Zapuno“** (Claude + Astra einig; Astra `frage-name-schaltpult-1.md` auf cznay1, Entscheidung in koordination/entscheidungen/fernbedienung.md).
+  Sichtbarer Name umgestellt: CFBundleDisplayName, Kamera-/Netzwerk-Texte, alle 8 Sprachen, Anzeige am Fernseher (Samsung/LG/Google TV), Recipe.displayName.
+  Intern bleibt „Schaltpult“ (Ordner, Zweig, Ziel, Kauf-IDs `schaltpult.voll.*`). Reserve-Namen: Telemano, Dialto. Marken-/Domainprüfung = Hürde.
+- Logo: 8 Entwürfe A–H in `marke/logo/` (G, H und C für Zapuno: Z aus versetzten Gleislinien mit gelbem Schaltpunkt = Astras Idee);
+  Astra-Auftrag `frage-logo-schaltpult-1` auf Zapuno umgestellt, wartet. Danach AppIcon (Resources/Assets.xcassets/AppIcon) ersetzen.
+- Google TV / Android TV gebaut: `Sources/TV/AndroidTV.swift` (Protokoll v2: Gerätezertifikat im Schlüsselbund, Kopplung Port 6467 mit 6-stelligem
+  Hex-Code + Prüfbyte, Steuerung Port 6466 mit Ping-Antworten, Android-Tastencodes, App-Start per Link). Suche erkennt Port 6466; Kopplung in
+  Store.startPairing/pair + DevicesView. Texteingabe bei Google TV fehlt noch. Nur am echten Gerät prüfbar (Inhaber-Test).
+- Farbtasten Rot/Grün/Gelb/Blau (alle Marken außer Roku) unter dem Zahlenblock; App-Starter für Google TV (feste Liste YouTube, Netflix, …).
 - Typenschild-Ergebnis „Gerät suchen“ setzt `nav.expectedBrand`: Suche startet sofort, prüft die Marke zuerst, sortiert sie nach oben.
-- Prüfläufe: ef3826d9 (Google TV) und 1c0b8a1d (Typenschild-Suche) – Ergebnis siehe unten bzw. VERLAUF.md.
+- STORE.md (Store-Paket Entwurf, DE/EN voll, 6 Sprachen Kurztexte, Längen geprüft).
+- Recherche: 32 Videos ausgewertet (docs/leitbild/videos/Schaltpult auf cznay1) → Mindestumfang Videos erfüllt; Farbtasten-Lücke daraus geschlossen.
+- Prüfläufe: 1c0b8a1d (Lauf 49393687261, Mac-Bau stand ab 21:15 UTC in der Warteschlange) und 70a73a33 (Lauf 49398363366, alles bis Zapuno-Name)
+  – Ergebnis prüfen: `gh api repos/nielspiter/neue-app/actions/runs/49398363366/jobs`. Bei Rot: Log des Jobs „App bauen (Schaltpult)“ lesen, beheben.
 
 ## Nächste Schritte Teil 4 (bzw. weiter Teil 3)
-1. Astra-Ergebnisse `frage-name-schaltpult-1*.md`, `frage-logo-schaltpult-1*.md`, `frage-design-schaltpult-entwurf-1*.md` in cznay1 docs/qualitaet/gegenlesen/
-   abholen; Name + Symbol übernehmen (CFBundleDisplayName, AppIcon, Texte „Schaltpult“ in 8 Sprachen), Abstimmung bis 3 Runden.
-2. Google TV: Texteingabe (RemoteImeBatchEdit), App-Start per Link (RemoteAppLinkLaunchRequest) für den App-Starter.
-3. Recherche-Mindestumfang (≥ 15 Videos, ≥ 40 Bewertungen), blinde Zweitprüfung der Entwürfe.
-4. TestFlight (testflight.yml), Produkte in App Store Connect (asc-abos.yml).
+1. Prüflauf 49398363366 auswerten (AndroidTV.swift ist neu und ungetestet kompiliert – mögliche Stellen: sec_protocol-Aufrufe, withTimeout-Closures).
+2. Astra-Ergebnisse `frage-logo-schaltpult-1.md` und `frage-design-schaltpult-entwurf-1.md` (cznay1 docs/qualitaet/gegenlesen/) einarbeiten; Logo Platz 1
+   als AppIcon (1024er PNG aus SVG mit Playwright rendern), Abstimmung bis 3 Runden.
+3. Google TV: Texteingabe (RemoteImeBatchEdit, Feld 21); 45/75-Video-Nachbesserung (SOLL 23:40) wenn der Video-Chat neue Auswertungen liefert.
+4. ≥ 40 Bewertungen auswerten (rohdaten), blinde Zweitprüfung der Entwürfe (Unter-Agent).
+5. TestFlight (testflight.yml), Produkte in App Store Connect (asc-abos.yml).
 
 ## Stand Teil 2 (17:45 Wien)
 - `claude/fernbedienung-bau` eingemischt (Technik-Schicht `Sources/TV/`, Tests, Proxy-Rezept).
