@@ -1,6 +1,6 @@
 # Übergabe Fangbuch (Bau-Chat) · Stand 14.12.2026
 
-Zuständig seit 14.12.2026 ca. 14:00 Wien: **Konto 1** (Startauftrag der Steuerung); davor Konto 2 (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
+Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (koordination/start-konto2/fangbuch.md, bis Mi 16.12. 9:00 Wien), davor ab ca. 14:00 Konto 1; davor Konto 2 (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
 (Anweisung des Inhabers 14.12. 01:50, `koordination/SOLL.md` auf cznay1). Konto 1 hatte kein „ÜBERGEBEN“ gemeldet.
 
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
@@ -57,7 +57,8 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
   Lastverteilung 18:05: Konto 1 sparsam, ein Schritt je Wecker; Konto 2 darf jederzeit übernehmen (dann hier „ÜBERNOMMEN“ eintragen).
 
 ## Offen (nächste Schritte, in dieser Reihenfolge)
-1. Ergebnis Testversion 2 und Fotolauf prüfen (Fotos in docs/screenshots/, Sprachen sichtbar?).
+1. Testversion 2 ist auf TestFlight (Lauf 49309863113 erfolgreich, 15:12 UTC). Fotolauf 49311404075 wartet seit 14:52 UTC in der
+   Warteschlange (vermutlich kein freier Mac-Läufer/Budget) – Ergebnis prüfen, wenn er läuft (Fotos in docs/screenshots/, Sprachen sichtbar?).
 2. Design-Abstimmung mit Astra (SOLL.md 17:45) inkl. Blindprüfung „Kein KI-Look“ (18:15 B, Punkt in SOLL.md); Platz 1 sofort bauen.
 3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
