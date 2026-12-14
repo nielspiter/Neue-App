@@ -1,0 +1,93 @@
+{
+  "id": "partnersuche-entwuerfe-v2",
+  "projekt": "partnersuche",
+  "art": "entscheidung",
+  "titel": "PlanDuo: Name, Symbol und Grundstile v2 (leicht & modern)",
+  "text": "Neuer Name nach Abstimmung Claude + Astra: PlanDuo („Erst der Plan. Dann die Person.“), Runde 2 läuft. Nach Ihren Vorgaben vom 14.12. (22:55 leicht und modern wie Cal AI, 23:00 kein Beige/Papier) sind alle Grundstile neu: 4 von Claude, Astra entwirft mindestens 3 eigene und bewertet blind mit. Bis zur gemeinsamen Wahl ist Claudes Platz 1 „Minze“ eingebaut, App-Symbol P-Monogramm. Die Bildschirm-Varianten folgen nach der Grundstil-Wahl. Alte Entwürfe liegen in Apps/Verabredet/entwuerfe/alt/.",
+  "frage": "Zum Ansehen (vorab freigegeben): Passt die Richtung – Name PlanDuo, Stil „Minze“, Symbol P-Monogramm?",
+  "optionen": [
+    "Passt, weiter so (Empfehlung)",
+    "Anderen Stil oder anderes Symbol (bitte im Kommentar nennen)"
+  ],
+  "empfehlung": 0,
+  "prio": 3,
+  "status": "offen",
+  "quelle": "Apps/Verabredet/entwuerfe/v2/README.md",
+  "erstellt": "2026-12-14T22:20:00Z",
+  "zweig": "claude/partnersuche-leitbild",
+  "bildschirme": [
+    {
+      "titel": "Grundstile v2 (Startbildschirm)",
+      "varianten": [
+        {
+          "name": "Grundstil A „Minze“",
+          "bild_repo": "Apps/Verabredet/entwuerfe/v2/stil-A.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Frisch und ruhig: Minzgrün für Zusagen, ein Hauch Pfirsich für „diese Woche“. Weiße Fläche, Karten mit weichem Schatten, große leichte Uhrzeiten. Schrift Manrope, Akzent #0FB39C, Hintergrund #FFFFFF.",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Grundstil B „Himbeere“",
+          "bild_repo": "Apps/Verabredet/entwuerfe/v2/stil-B.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Warm, aber modern: Himbeerrot als einziges Signal, kühles Grau als Fläche, runde Formen, Zahlen in Leichtgewicht. Schrift Plus Jakarta Sans, Akzent #E2456F, Hintergrund #FFFFFF.",
+          "marke": ""
+        },
+        {
+          "name": "Grundstil C „Kobalt“",
+          "bild_repo": "Apps/Verabredet/entwuerfe/v2/stil-C.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Klar und selbstbewusst: Kobaltblau, ein kleiner Limetten-Punkt für „neu“. Geometrische Schrift, viel Luft, Ringe statt Balken. Schrift Sora, Akzent #3552F2, Hintergrund #FFFFFF.",
+          "marke": ""
+        },
+        {
+          "name": "Grundstil D „Lagune“",
+          "bild_repo": "Apps/Verabredet/entwuerfe/v2/stil-D.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Leicht wie Wasser: Lagunenblau, Abendorange nur für die Uhrzeit des nächsten Treffens. Sehr runde Karten, feine Linien. Schrift Outfit, Akzent #0A9BD6, Hintergrund #FAFCFD.",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "App-Symbol für PlanDuo",
+      "varianten": [
+        {
+          "name": "A Bogen",
+          "bild_repo": "Apps/Verabredet/marke/logo/p1-bogen.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Zwei Punkte, ein gemeinsamer Bogen zum Plan.",
+          "marke": ""
+        },
+        {
+          "name": "B P-Monogramm",
+          "bild_repo": "Apps/Verabredet/marke/logo/p2-p-monogramm.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "„P“ in feiner Linie, im Bauch zwei Punkte (Plan + Duo).",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "C Ringe mit Uhr",
+          "bild_repo": "Apps/Verabredet/marke/logo/p3-ringe-uhr.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Zwei überlappende Ringe, in der Mitte ein Uhrzeiger.",
+          "marke": ""
+        },
+        {
+          "name": "D Kalender-Duo",
+          "bild_repo": "Apps/Verabredet/marke/logo/p4-kalender-duo.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Kalender-Kachel, ein Tag mit zwei Punkten.",
+          "marke": ""
+        },
+        {
+          "name": "E Doppelpunkt",
+          "bild_repo": "Apps/Verabredet/marke/logo/p5-doppelpunkt.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Doppelpunkt aus zwei Farbkreisen (Uhrzeit, zwei Menschen).",
+          "marke": ""
+        }
+      ]
+    }
+  ]
+}
