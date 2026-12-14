@@ -6,3 +6,4 @@
 | 14.12.2026 ~21:15 Wien | Konto 2 | (Wecker/Startauftrag) | Aufbau-Variante, Proxy-Rezept, eigene Entwürfe, blinde Zweitbewertung einig (7/7), Astra-Auftrag in Warteschlange; Übergabe an Teil 2 |
 
 | 14.12.2026 ~24:00 | Konto 2 (Teil 2) | Startauftrag Teil 2: „Bau mit Platz 1 … 8 Sprachen mit Sprachauswahl, Theme zentral“ | Fassung 1 gebaut und hochgeladen (b8a37720), Prüflauf läuft, Projektseite + Meldung aktualisiert |
+| 14.12.2026 ~18:05 | Konto 2 (Teil 2) | Wecker: „nächsten Arbeitsschritt erledigen“ | CI-Bau Zeilenweise noch in der Schlange; Namensrunde 1 (Claude) + Astra-Namensauftrag gestellt; Übergabe an Teil 3 |
