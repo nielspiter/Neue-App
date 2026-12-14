@@ -1,0 +1,449 @@
+{
+ "stand": "Entwurfsseite mit Platz 1–4 je Bildschirm fertig; Bau mit Platz 1 begonnen (Vorausschau-Rechnung, Datenmodell, Tests).",
+ "stand_datum": "2026-12-14",
+ "ampel": "gruen",
+ "fortschritt": 22,
+ "naechstes": "Erste Fassung mit Platz 1 bauen (Heute, Kalender, Eintragen, Verlauf, Ich, Bericht), ca. 18.12.",
+ "niels_muss": "Auf der Entwurfsseite je Bildschirm einen Platz wählen (freiwillig, bis dahin gilt Platz 1).",
+ "leitbild": "Flo",
+ "leitbild_info": {
+  "apple_login": "ja (Anmeldung mit Apple möglich, Suchauszug)",
+  "icloud": "nein, eigenes Flo-Konto mit Abgleich über Flo-Server",
+  "web": "nein (nur Inhalte/Hilfe im Netz)",
+  "weitere_geraete": "Apple Watch (vermutet)",
+  "quellen": [
+   "https://flo.health"
+  ],
+  "folge": "Kein 2. Schritt mit Webversion; Abgleich später höchstens über die eigene iCloud der Nutzerin (Daten bleiben bei ihr).",
+  "stand": "2026-12-14"
+ },
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "soll": "2026-12-14",
+   "ist": "2026-12-14",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": false
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "2026-12-15",
+   "ist": "2026-12-14",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": false
+  },
+  {
+   "titel": "Video-Auswertung eingearbeitet",
+   "soll": "2026-12-16",
+   "ist": "",
+   "status": "wartet",
+   "datum": "2026-12-16",
+   "schaetzung": true,
+   "niels": false
+  },
+  {
+   "titel": "Erste Fassung gebaut (Platz 1), offline geprüft",
+   "soll": "2026-12-18",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-18",
+   "schaetzung": true,
+   "niels": false
+  },
+  {
+   "titel": "Prüflauf GitHub + Testversion TestFlight",
+   "soll": "2026-12-21",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-21",
+   "schaetzung": true,
+   "niels": false
+  },
+  {
+   "titel": "Ihre Rückmeldung eingearbeitet",
+   "soll": "2027-01-08",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": true
+  },
+  {
+   "titel": "App-Store-Texte, Bilder, Datenschutz (8 Sprachen)",
+   "soll": "2027-01-15",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": false
+  },
+  {
+   "titel": "Freigabe nach Messlatte + Ihr Ja",
+   "soll": "2027-01-22",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-22",
+   "schaetzung": true,
+   "niels": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "2027-01-31",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-31",
+   "schaetzung": true,
+   "niels": true
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer Flo bestätigt (DE 4,7 bei ca. 198.000 Bewertungen, Umsatz 2023 112 Mio. $); Abgleich Deutschland: Clue.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App Store hier gesperrt; Beschreibung, Bewertungen und Preise aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten (Periode eintragen/bearbeiten, Kalender-Vorausschau, Ziele) über Suchauszüge ausgewertet.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob: einfach, genaue Vorausschau; Klagen: Datenschutz, Abo-Druck, Kaufaufforderungen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "10 Video-Links an den Video-Chat (docs/leitbild/videos/auftraege.md).",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "wartet",
+   "datum": "2026-12-16",
+   "ergebnis": "Wartet auf die Auswertung des Video-Chats.",
+   "link": ""
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste F1–F19 mit jetzt/später/nie.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menüleiste, Startseite, Kernabläufe und Tipps je Aufgabe beschrieben; Menü/Bezahlseite teils vermutet bis zur Video-Auswertung.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: Heute · Kalender · Eintragen · Verlauf · Ich; nichts verlässt das iPhone; Abgrenzung zur App Schwangerschaft.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/SOLL.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Variante floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards · outlined · capsule, solid · tinted · default, semibold.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/SOLL.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "14 Entwürfe Satz A (7 Bildschirme × 2).",
+   "link": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "14 Entwürfe Satz B von einem zweiten Modell, unabhängig.",
+   "link": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rangliste Platz 1–4 je Bildschirm, Entwurfsseite veröffentlicht.",
+   "link": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "Frage zyklus-entwurf auf der Projektseite; bis dahin Platz 1.",
+   "link": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc"
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorausschau-Rechnung, Datenmodell und 13 Tests geschrieben.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/Sources/CycleMath.swift",
+   "stunden": 4
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21,
+   "stunden": 4
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Flo",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/LEITBILD.md",
+   "beschreibung": "Branchenführer, Abläufe, Funktionsliste F1–F19."
+  },
+  {
+   "titel": "Soll-Konzept",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/SOLL.md",
+   "beschreibung": "Menü, Abläufe, Preis, Variante, Abgrenzung zu Schwangerschaft."
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc",
+   "beschreibung": "7 Bildschirme × 4 Entwürfe (Satz A und Satz B) mit Rangfolge."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Entwurfsseite",
+   "url": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite Platz 1–4 veröffentlicht, Bau mit Platz 1 begonnen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
+  }
+ ],
+ "aktualisiert": "2026-12-14T06:00:00Z",
+ "von": "1 App-Programmierung › Zyklus & Baby"
+}

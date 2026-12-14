@@ -1,0 +1,21 @@
+{
+ "id": "zyklus-entwurf",
+ "projekt": "zyklus",
+ "art": "entscheidung",
+ "frage": "Zyklusbuch: Welches Aussehen gefällt Ihnen? Auf der Entwurfsseite stehen je Bildschirm vier Entwürfe mit Platz 1 bis 4.",
+ "warum": "Danach richtet sich die erste Testversion. Bis zu Ihrer Wahl baue ich mit Platz 1 weiter.",
+ "optionen": [
+  "Überall Platz 1 nehmen",
+  "Ich wähle je Bildschirm (bitte unter „Eigene Antwort“, z. B. „Start Platz 2“)",
+  "Ganz andere Farbwelt gewünscht"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Öffnen Sie https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc",
+  "Schauen Sie je Bildschirm die vier Bilder an (Platz 1 steht links)."
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Zyklus/entwuerfe/README.md",
+ "erstellt": "2026-12-14"
+}
