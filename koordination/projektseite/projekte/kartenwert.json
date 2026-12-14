@@ -14,7 +14,7 @@
   "stand": "2026-12-14"
  },
  "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
- "aktualisiert": "2026-12-14T14:35:00Z",
+ "aktualisiert": "2026-12-14T15:40:00Z",
  "von": "1 App-Programmierung › Kartenwert (Konto 1)",
  "links": [
   {
@@ -41,7 +41,7 @@
  ],
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Bau fertig (Platz 1 je Bildschirm), Sprachauswahl und 8 Sprachen drin; Prüflauf auf GitHub läuft.",
+ "stand": "Bau fertig, 8 Sprachen mit Sprachauswahl, Prüflauf grün. Als Nächstes Testversion auf TestFlight.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
  "naechstes": "Testversion auf TestFlight (ca. 15.12.), dann Store-Texte und Bildschirmfotos in 8 Sprachen (ca. 18.12.).",
@@ -77,10 +77,10 @@
   {
    "titel": "Prüflauf grün",
    "soll": "Bau und Tests auf GitHub",
-   "ist": "läuft",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "grün",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
@@ -148,6 +148,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/Apps/Kartenwert/LEITBILD.md",
    "beschreibung": "Menü, Abläufe, Funktionsliste des Branchenführers"
+  },
+  {
+   "titel": "Prüflauf GitHub",
+   "art": "Bericht",
+   "version": "1.0.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49307337960",
+   "beschreibung": "Bau und Tests grün"
   }
  ],
  "aufgaben": [
@@ -396,10 +404,10 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf auf GitHub läuft (nur Kartenwert).",
-   "link": "",
+   "ergebnis": "Prüflauf grün: Bau und Tests.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49307337960",
    "stunden": 2
   },
   {
