@@ -37,3 +37,20 @@ Wecker: „Wecker › Pflanzen bestimmen (stündlich)“ zeigt jetzt auf Teil 2.
 - `scripts/aktive_apps.txt` nur auf diesem Zweig um „Blattkunde“ ergänzt (sonst baut die CI die App nicht). Beim Einmischen in den Sammelzweig weglassen.
 - Prüflauf: Commit OHNE [skip ci] auf diesem Zweig baut nur Blattkunde (workflow_dispatch würde auch GainPlate/Wiederwert bauen).
 - Offen: Prüflauf-Ergebnis, Lichtmesser (P7), iCloud (P11), Astra-Ergebnisse, Videos 15+, Store-Texte 8 Sprachen, TestFlight.
+
+## Übergabe Teil 2 → Teil 3 (14.12.2026 ~23:55 Wien, Konto 2)
+- Testversion vollständig: Recipe, Models, Garden, L10n, Views; Tests; DemoPlant.json (Bestimmen + Doktor); 8 Sprachen über `texte/de_en.py` + `texte/<sprache>.json`
+  → `python3 Apps/Blattkunde/texte/build.py`; check_strings grün. Proxy `pflanzen.ts` + `pflanzen-doktor.ts`, `proxy/test/pflanzen.test.ts` (95 Tests grün).
+- Auftrag 23:25 umgesetzt: Stil „Herbarbeleg“ verworfen; Projektstandard Design zentral in `Sources/Views/Herbar.swift` (Namen aus Fassung 1: `violet` = Akzent,
+  `ochre` = Tönung, `night` = Hauptknopf). Schriften entfernt (SF Pro). Neues App-Symbol (Linien-Blatt auf Weiß).
+- Aufbau-Variante: dock|segments|tiles|links|straightToScan|calm|checklist|corners|stepper|filled|capsule,solid|grouped|default,semibold (Abstand 7).
+- Prüflauf CI 49405366420 (Commit 90ba0597) gestartet; nicht auf den Zweig pushen, solange er läuft.
+
+## Stand Teil 3 (14.12.2026 ~23:40 Wien, Konto 2)
+- **Name Sepalio** gewählt (blinde gemeinsame Bewertung Claude + Astra, `marke/abstimmung-name.md`), eingebaut: CFBundleDisplayName, AppRecipe.displayName,
+  Kamera-Text 8 Sprachen, Erinnerungs-Titel. Ordner/Ziel heißen noch „Blattkunde“ → einmalig umbenennen NACH grünem Prüflauf (project.yml, aktive_apps.txt, Pfade).
+- **Akzent Veilchen-Violett #6A4BE0** (Tönung #F0ECFD, dunkel #A48BFF/#241B45) statt Petrol-Türkis: Fangbuch hatte Petrol 22 s früher reserviert. Symbol umgefärbt,
+  AccentColor angepasst, Stilregister auf cznay1 geändert.
+- Astra-Entwürfe Fassung 2 eingereiht: `frage-prio-design-pflanzen-entwurf-2` (anfrage.txt auf cznay1). Ergebnis rendern (entwuerfe/astra/), blind bewerten
+  (Blindtest „menschlich, leicht“), bis 3 Runden, Platz 1 einbauen, Entwurfs-Frage `fragen/pflanzen-entwuerfe-v2.json` mit Bildschirmen.
+- Commit 1aea8390 (Name + Farbe) liegt lokal bzw. wird nach Ende des Prüflaufs gepusht.
