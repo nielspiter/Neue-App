@@ -5,7 +5,7 @@
   "zustaendig": "Konto 2",
   "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
   "kurz": "Lichtung (Arbeitsname): ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte, kein Wochenabo.",
-  "aktualisiert": "2026-12-14T22:05",
+  "aktualisiert": "2026-12-14T23:00",
   "von": "1 App-Programmierung › Handy-Speicher aufräumen (Teil 2)",
   "ampel": "gelb",
   "fortschritt": 66,
@@ -358,7 +358,7 @@
       "titel": "Internationaler Name + Symbol im Team Claude + Astra (Regel 19:40/19:50), bis zu 3 Runden",
       "status": "läuft",
       "datum": "",
-      "ergebnis": "Claude: 8 Namen (1 Fewer, 2 Tria, 3 Ordo) + 3 Symbole in Apps/Lichtung/marke/; Markenidee im Soll Abschnitt 15; Astra-Antwort frage-name-lichtung-1 offen",
+      "ergebnis": "Runde 1: Claude 8 + Astra 9 Namen (Astra-Favorit Kadruno, Claude Fewer/Tria); Runde 2 blind mit 15 Namen läuft (frage-name-lichtung-2)",
       "link": "",
       "stunden": 2
     },
@@ -368,7 +368,7 @@
       "titel": "Recherche Variante C (45 + 15 + 15 Videos, SOLL.md 23:40) und Bildschirm-Katalog",
       "status": "läuft",
       "datum": "",
-      "ergebnis": "Nachtrag Video-Auftrag: 10 weitere Cleanup-, 4 Swipewipe-, 6 AI-Cleaner-Videos; Lücke zu 45 benannt (Websuche findet nicht mehr)",
+      "ergebnis": "40 Videos ausgewertet (Ziel 75), Zusammenfassung da; Nachbesserung bei 30 als nächster Schritt",
       "link": "",
       "stunden": 3
     }
