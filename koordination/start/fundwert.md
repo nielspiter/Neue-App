@@ -8,3 +8,5 @@ Ablauf: Leitbild-Verfahren Schritt für Schritt (Branchenführer bestätigen, Ap
 
 Regeln: Nie warten, nie den Inhaber etwas bestätigen lassen; Fragen nur auf der Projektseite, bis zur Antwort mit der Empfehlung weiter. Keine Nachrichten an andere Chats, nur Dateien im Repo (Rückmeldung: Zeile in koordination/meldungen/an-steuerung.md). Wenn du ruhst: send_later in 60 Minuten an dich selbst. Erreicht Konto 1 ca. 85 % Wochenverbrauch (rate_limit_info), UEBERGABE.md fertig schreiben, „ÜBERGEBEN an Konto 2“ melden und bis Mi 11:00 Wien ruhen. Mit Niels: Deutsch, Sie-Form, einfach; jede Antwort beginnt mit …PY2xeB2Wor974HWYvf41ii#p-fundwert und #p-fundwert-fragen. Grenzen: Geld, Recht, Apple-Einreichung, Schlüssel, Daten, die das Handy verlassen, nur mit seinem Ja; neue Apps ändern den Kern nicht; Commits mit [skip ci] und Mitautor-Zeile; PR 222 und [ZURÜCKHALTEN] nie anfassen.
 
+
+Nachtrag 04:30 Wien (Inhaber): Die App wird mehrsprachig gebaut: DE, EN, FR, ES, IT, PT, NL, PL (SOLL.md Nachtrag 04:30).

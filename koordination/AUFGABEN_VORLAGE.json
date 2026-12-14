@@ -173,14 +173,23 @@
  {
   "nr": 20,
   "phase": "Bau",
-  "titel": "Alle Texte Deutsch und Englisch, Datenblatt der App",
+  "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
   "status": "offen",
   "datum": "",
   "ergebnis": "",
   "link": ""
  },
  {
-  "nr": 21,
+  "phase": "Bau",
+  "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+  "status": "offen",
+  "datum": "",
+  "ergebnis": "",
+  "link": "",
+  "nr": 21
+ },
+ {
+  "nr": 22,
   "phase": "Bau",
   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
   "status": "offen",
@@ -189,7 +198,7 @@
   "link": ""
  },
  {
-  "nr": 22,
+  "nr": 23,
   "phase": "Test",
   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
   "status": "offen",
@@ -198,7 +207,7 @@
   "link": ""
  },
  {
-  "nr": 23,
+  "nr": 24,
   "phase": "Test",
   "titel": "Testversion auf TestFlight für Ihr iPhone",
   "status": "offen",
@@ -207,7 +216,7 @@
   "link": ""
  },
  {
-  "nr": 24,
+  "nr": 25,
   "phase": "Test",
   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
   "status": "offen",
@@ -216,18 +225,9 @@
   "link": ""
  },
  {
-  "nr": 25,
-  "phase": "Veröffentlichung",
-  "titel": "App-Store-Texte, Bildschirmfotos, Datenschutzangaben",
-  "status": "offen",
-  "datum": "",
-  "ergebnis": "",
-  "link": ""
- },
- {
   "nr": 26,
   "phase": "Veröffentlichung",
-  "titel": "Freigabe nach der Messlatte und Ihr Ja",
+  "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
   "status": "offen",
   "datum": "",
   "ergebnis": "",
@@ -236,7 +236,7 @@
  {
   "nr": 27,
   "phase": "Veröffentlichung",
-  "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+  "titel": "Freigabe nach der Messlatte und Ihr Ja",
   "status": "offen",
   "datum": "",
   "ergebnis": "",
@@ -244,6 +244,15 @@
  },
  {
   "nr": 28,
+  "phase": "Veröffentlichung",
+  "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+  "status": "offen",
+  "datum": "",
+  "ergebnis": "",
+  "link": ""
+ },
+ {
+  "nr": 29,
   "phase": "Veröffentlichung",
   "titel": "Veröffentlichung im App Store",
   "status": "offen",

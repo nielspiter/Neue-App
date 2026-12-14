@@ -11,3 +11,5 @@ Regeln: Nie warten, nie den Inhaber etwas bestätigen lassen; Fragen nur auf der
 
 
 Nachtrag 04:00 Wien (Inhaber): siehe koordination/entscheidungen/fahrtenbuch.md – mit Annahmen sofort bauen, Steuerberater erst vor der Veröffentlichung.
+
+Nachtrag 04:30 Wien (Inhaber): Die App wird mehrsprachig gebaut: DE, EN, FR, ES, IT, PT, NL, PL (SOLL.md Nachtrag 04:30).

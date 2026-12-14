@@ -440,3 +440,15 @@ wird und dass dort die Aufgaben auch parallel abgearbeitet werden, ohne Unterbre
   Zutatenklar, Schwangerschaft, Paket-Verfolgung, Fahrtenbuch) am 14.12. je einen Chat gestartet. Konto 2 baut weiter die übrigen.
   Diese Anweisung ist jünger als die 60-%-Grenze (Nachtrag 02:00) und geht ihr vor; die feste Reserve für die Steuerung (ab ca. 85 % Konto 1) bleibt:
   dann übergeben die Konto-1-Bau-Chats per UEBERGABE.md an Konto 2 und ruhen, bis Konto 1 wieder frei ist (Mi 11:00 Wien).
+
+## Nachtrag 14.12.2026 ca. 04:30 Wien: Alle Apps mehrsprachig (Inhaber, bindend)
+
+Inhaber: „Ein wichtiger Punkt, sehe bei allen Apps eine mehrsprachige Version, also mehrere Sprachen vor für die Version.“
+- Erste Fassung jeder App in 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch
+  (passt zur Länderplanung der Rangliste: DACH, GB/IE, Süden FR/IT/ES/PT, übriges Europa). Weitere europäische Sprachen (z. B. Schwedisch, Dänisch,
+  Norwegisch, Finnisch, Tschechisch) im zweiten Schritt. USA bleibt laut Inhaber vom 14.12. außen vor; Englisch gilt für GB/IE.
+- Je App: Apps/<Name>/Resources/<sprache>.lproj/Localizable.strings und InfoPlist.strings für alle 8 Sprachen (scripts/check_strings.py prüft alle
+  vorhandenen Sprachen auf gleiche Schlüssel und Platzhalter), App-Store-Texte und Bildschirmfotos je Sprache. Übersetzungen liest ein zweites Modell gegen.
+- Der Kern (Packages/PhotoCore) hat heute nur de/en: Die Kern-Übersetzungen in die 6 weiteren Sprachen sind eine eigene zentrale Aufgabe (nicht in App-Chats,
+  Regel „neue Apps ändern den Kern nicht“); bis sie da ist, zeigen Kern-Bildschirme Englisch.
+- Aufgabenvorlage ergänzt (koordination/AUFGABEN_VORLAGE.json, jetzt 29 Schritte).
