@@ -1,5 +1,15 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
+## Teil 2 (Konto 2), Stand 2026-12-14 ca. 23:45 Wien
+- Design-Standard 23:25 umgesetzt: alte Entwürfe → `entwuerfe/alt/`; neu `entwuerfe/auswahl.html` (3 Grundstile Lila Stift / Leuchtorange / Graphit + Marker,
+  je Bildschirm Gauth + 4 eigene), Bilder `entwuerfe/bilder/`, Bewertung `entwuerfe/bewertung.md`. Platz 1: Graphit + Marker, A/A/A (Claude + blinder Zweitprüfer).
+- App umgestellt: Recipe.swift (Graphit, im Dunkelmodus fast Weiß; Marker-Gelb `AppRecipe.marker`), Serifen raus, Notenstempel → feiner Ring, Zeichen ✕/½ auf Gelb.
+- Frage `fragen/hausaufgaben-entwuerfe-v2.json`, Stilregister, Meldung, Entscheidung auf cznay1 gepusht.
+- Astra: `frage-prio-design-hausaufgaben-entwurf-2` eingereiht (ersetzt den veralteten entwurf-1), Name Runde 2 `frage-name-hausaufgaben-2` weiter offen.
+- Nächste Schritte: (1) Prüflauf-Ergebnis prüfen; (2) Astra-Ergebnisse abholen (Name 2, Design v2) und abstimmen; (3) Bildschirme nach Platz 1 umbauen
+  (Fehler nach oben, Foto-Ausschnitt je Aufgabe, Fehler-Strichliste im Lernstand, Start „Heute in einem Blick“); (4) Name übernehmen; dann alte Liste unten (4)–(6).
+
+
 Stand 2026-12-14 ca. 18:20 Wien (Konto 2, Runde 1; Konto 1 hatte die erste Runde). Zweig `claude/hausaufgaben-leitbild` (von hebc7k, settings.json übernommen).
 - Erledigt: Branchenführer **Gauth** → `LEITBILD.md`; direkte Nachbarn RedMarker, SnapGrade, Click&Correct ergänzt.
 - Erledigt: `SOLL.md` Abschnitte „Marke und Gestaltung“ und „Kein KI-Look“.

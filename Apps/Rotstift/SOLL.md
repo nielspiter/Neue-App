@@ -190,6 +190,12 @@ fürs Kind“, Erinnerung zum Wiederholen.
 3. **Reihenfolge:** Name → Markenidee („die zweite Meinung am Heftrand“) → Symbol (`marke/symbole/`) → Grundstile aus derselben Bildwelt
    (Heftrand, Korrekturzeichen, Tinte rot/blau, Papierlinien) → Bildschirm-Varianten. Zusatzkriterium jeder Stufe: passt zu Name und Markenidee.
 
+## Grundstil leicht und modern (Projektstandard Design, cznay1 koordination/DESIGN_STANDARD.md, 14.12. 22:55/23:00/23:25)
+- Ersetzt die Bildwelt „Heftrand, Tinte rot/blau, Papierlinien“ aus dem Abschnitt oben: kein Papier, keine Serifen, kein Rot, keine Stempel.
+- Weiß/kühles Hellgrau, feine Karten (Radius 16), SF Pro bzw. Manrope, große Zahlen leicht, ein schwarzer Pillenknopf.
+- Eigene Akzentfarbe: Graphit + Textmarker-Gelb #FFE45C (nur unter Fehlern und Wichtigem). Markenzeichen: Randspalte und Strichliste.
+- Prüfung: Claude + blinder Zweitprüfer (entwuerfe/bewertung.md), Astra Runde 1 in Arbeit; Blindtest „leicht wie Cal AI / Studio statt KI / keine Gauth-Kopie“.
+
 ## Kein KI-Look (SOLL.md cznay1, Nachtrag 18:15 B)
 
 - Verboten (höchstens eins, begründet): runde Karten mit weichem Schatten, 2×2-Kacheln mit Zahl + grauem Untertitel, Symbol im farbigen Kreis vor jeder Zeile,

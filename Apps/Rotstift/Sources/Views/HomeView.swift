@@ -89,7 +89,7 @@ struct HomeView: View {
             ForEach(1...3, id: \.self) { index in
                 HStack(alignment: .top, spacing: 14) {
                     Text("\(index)")
-                        .font(.system(.title3, design: .serif).weight(.semibold))
+                        .font(.system(.title3, design: .default).weight(.semibold))
                         .foregroundStyle(theme.accent)
                         .frame(width: 30)
                     VStack(alignment: .leading, spacing: 2) {

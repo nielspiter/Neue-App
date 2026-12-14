@@ -105,7 +105,7 @@ struct SourceCompareSheet: View {
                     .gesture(MagnificationGesture().onChanged { zoom = min(max($0, 1), 4) })
                     Text(T("source.transcript")).font(.system(.headline))
                     if !text.isEmpty {
-                        Text(text).font(.system(.body, design: .serif)).textSelection(.enabled)
+                        Text(text).font(.system(.body, design: .default)).textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in

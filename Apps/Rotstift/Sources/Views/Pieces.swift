@@ -7,17 +7,13 @@ enum Audience: String, CaseIterable {
     var title: String { T("audience.\(rawValue)") }
 }
 
-/// Farbe passend zur Note: von Rot (schwach) über Orange zu Grün (sehr gut).
+/// Farbe passend zur Note (Design-Standard 23:25: keine Ampel als Markenfarbe): immer Graphit,
+/// schwächere Ergebnisse werden stattdessen mit Textmarker-Gelb hinterlegt (siehe Aufrufer).
 func gradeColor(_ quality: Double) -> Color {
-    switch quality {
-    case ..<0.3: return Color(hex: 0xC62F3A)
-    case ..<0.55: return Color(hex: 0xD9822B)
-    case ..<0.75: return Color(hex: 0x6E9E2F)
-    default: return Color(hex: 0x2E8B57)
-    }
+    Color.primary
 }
 
-/// Note wie ein Stempel der Lehrkraft: Kreis aus Rotstift, leicht schräg.
+/// Notenvorschlag als feiner Ring (Design-Standard 23:25: leicht, kein Stempel).
 struct GradeStamp: View {
     @Environment(\.theme) private var theme
     let grade: Grade
@@ -26,15 +22,15 @@ struct GradeStamp: View {
     var body: some View {
         ZStack {
             Circle()
-                .strokeBorder(theme.accent, style: StrokeStyle(lineWidth: size * 0.045, lineCap: .round, dash: [size * 0.9, size * 0.02]))
+                .strokeBorder(Color.primary.opacity(0.15), lineWidth: max(1.5, size * 0.014))
             VStack(spacing: 0) {
                 Text(grade.short)
-                    .font(.system(size: size * (grade.short.count > 2 ? 0.32 : 0.4), weight: .semibold, design: .serif))
+                    .font(.system(size: size * (grade.short.count > 2 ? 0.32 : 0.4), weight: .light, design: .rounded))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 if size >= 80 {
                     Text(grade.word)
-                        .font(.system(size: size * 0.11, weight: .medium, design: .serif))
+                        .font(.system(size: size * 0.11, weight: .medium, design: .default))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -43,7 +39,6 @@ struct GradeStamp: View {
             .padding(size * 0.12)
         }
         .frame(width: size, height: size)
-        .rotationEffect(.degrees(-8))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("a11y.grade", grade.short, grade.word))
     }
@@ -56,7 +51,7 @@ struct GradeBadge: View {
 
     var body: some View {
         Text(grade.short)
-            .font(.system(.headline, design: .serif).weight(.semibold))
+            .font(.system(.headline, design: .default).weight(.semibold))
             .monospacedDigit()
             .foregroundStyle(theme.accent)
             .frame(minWidth: 40, minHeight: 40)
@@ -116,8 +111,9 @@ struct SheetThumb: View {
     }
 }
 
-/// Zeichen am Rand wie mit dem Rotstift: Haken, halber Haken, Kreuz, Strich.
+/// Zeichen in der Randspalte (Markenzeichen): Haken schlicht in Graphit, halber Haken und Kreuz auf Textmarker-Gelb.
 struct VerdictMark: View {
+    @Environment(\.theme) private var theme
     let verdict: Verdict
     /// Offen (unsicher gelesen, noch nicht bewertet): gelbes Fragezeichen statt Haken oder Kreuz.
     var isOpen = false
@@ -126,14 +122,14 @@ struct VerdictMark: View {
         let (symbol, color): (String, Color) = {
             if isOpen { return ("questionmark", Color(hex: 0xB86E00)) }
             switch verdict {
-            case .correct: return ("checkmark", Color(hex: 0x2E8B57))
-            case .partly: return ("checkmark", Color(hex: 0xD9822B))
-            case .wrong: return ("xmark", Color(hex: 0xC62F3A))
+            case .correct: return ("checkmark", Color.primary)
+            case .partly: return ("checkmark", Color(hex: 0x111317))
+            case .wrong: return ("xmark", Color(hex: 0x111317))
             case .unanswered: return ("minus", .secondary)
             }
         }()
         ZStack {
-            Circle().fill(color.opacity(0.13))
+            Circle().fill((verdict == .wrong || verdict == .partly) && !isOpen ? AppRecipe.marker : color.opacity(0.08))
             Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(color)
             if verdict == .partly && !isOpen {
                 Text("½").font(.system(size: 10, weight: .bold)).foregroundStyle(color).offset(x: 11, y: 10)
@@ -411,7 +407,7 @@ struct PracticeCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
                 Text("\(index + 1)")
-                    .font(.system(.subheadline, design: .serif).weight(.bold))
+                    .font(.system(.subheadline, design: .default).weight(.bold))
                     .foregroundStyle(theme.accentSecondary)
                     .frame(width: 26, height: 26)
                     .background(Circle().strokeBorder(theme.accentSecondary.opacity(0.5), lineWidth: 1.2))
@@ -527,7 +523,7 @@ struct TextReviewCard: View {
                         .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color(hex: 0xB86E00))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(marked)
-                        .font(.system(.body, design: .serif))
+                        .font(.system(.body, design: .default))
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                     if let top = review.kindCounts.first, review.corrections.count > 1 {
@@ -600,7 +596,7 @@ struct TextReviewCard: View {
                     .accessibilityLabel(T("text.copy"))
                 }
                 Text(text)
-                    .font(.system(.body, design: .serif))
+                    .font(.system(.body, design: .default))
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
@@ -614,7 +610,7 @@ struct TextReviewCard: View {
                 Image(systemName: "arrow.right").font(.caption).foregroundStyle(Color.subtleText)
                 Text(correction.corrected).bold().foregroundStyle(green)
             }
-            .font(.system(.subheadline, design: .serif))
+            .font(.system(.subheadline, design: .default))
             Text(correction.errorKind.title + (correction.rule.isEmpty ? "" : " · " + correction.rule))
                 .font(.system(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
             if !correction.explanation.isEmpty {

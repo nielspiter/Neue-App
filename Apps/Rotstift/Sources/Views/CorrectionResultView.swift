@@ -265,7 +265,7 @@ struct CorrectionResultView: View {
                         } else {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(analysis.pointsAwarded.points)
-                                .font(.system(size: 40, weight: .semibold, design: .serif)).monospacedDigit()
+                                .font(.system(size: 40, weight: .semibold, design: .default)).monospacedDigit()
                             Text(T("result.of.points", analysis.pointsMax.points))
                                 .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         }

@@ -5,20 +5,29 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "correction"
 
-    /// Grundstil „Heftrand“ (Platz 1 Entwürfe Runde 1, entwuerfe/bewertung.md): Korrekturrot, Tintenblau, gerade Kanten wie eine Heftseite.
-    /// Zentrale Stil-Werte – andere Grundstile (Füller-Königsblau, Karopapier, Nachttinte, Textmarker) siehe entwuerfe/auswahl.html.
+    /// Grundstil „Graphit + Marker“ (Entwürfe v2 nach Projektstandard Design 14.12. 23:25, entwuerfe/bewertung.md):
+    /// Weiß, kühlgraue Flächen, Graphit-Schwarz als Akzent (schwarzer Pillenknopf), Textmarker-Gelb nur unter Fehlern und Wichtigem,
+    /// Systemschrift, große Zahlen leicht, Radius 16. Andere Grundstile (Lila Stift, Leuchtorange) siehe entwuerfe/auswahl.html;
+    /// alter Stil „Heftrand“ in entwuerfe/alt/.
+    static let marker = Color(hex: 0xFFE45C)
+    /// Graphit im hellen, fast Weiß im dunklen Modus (sonst verschwände der schwarze Knopf auf dunklem Grund).
+    static let graphite = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.96, green: 0.96, blue: 0.97, alpha: 1)
+        : UIColor(red: 0x11 / 255, green: 0x13 / 255, blue: 0x17 / 255, alpha: 1) })
+    static let onGraphite = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
+
     static let theme = Theme(
-        accent: Color(hex: 0xD2232A),
-        accentSecondary: Color(hex: 0x1F3A8A),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 0,
+        accent: graphite,
+        accentSecondary: Color(hex: 0xFFE45C),
+        onAccent: onGraphite,
+        fontDesign: .default,
+        cornerRadius: 16,
         scanSymbol: "checkmark",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .filled,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
-        headingWeight: .bold,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .classic,
             onboardingProgress: .segments,

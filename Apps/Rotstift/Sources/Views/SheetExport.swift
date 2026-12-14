@@ -57,7 +57,7 @@ struct CorrectionSheetPage: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(analysis.openCount > 0 ? T("sheet.title.draft") : T("sheet.title")).font(.system(size: 22, weight: .semibold, design: .serif))
+                    Text(analysis.openCount > 0 ? T("sheet.title.draft") : T("sheet.title")).font(.system(size: 22, weight: .semibold, design: .default))
                     Text("\(analysis.subjectKind.title) · \(analysis.topic)").font(.system(size: 12))
                     Text(date.formatted(date: .long, time: .omitted)).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
                 }
@@ -66,7 +66,7 @@ struct CorrectionSheetPage: View {
                     Text(analysis.openCount > 0
                          ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
                          : T("task.points", analysis.pointsAwarded.points, analysis.pointsMax.points))
-                        .font(.system(size: 16, weight: .semibold, design: .serif))
+                        .font(.system(size: 16, weight: .semibold, design: .default))
                     Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(red)
                         .multilineTextAlignment(.trailing)
                     if let note = analysis.excludedNote {

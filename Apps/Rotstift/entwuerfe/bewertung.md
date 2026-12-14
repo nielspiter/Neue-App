@@ -1,23 +1,35 @@
-# Bewertung Entwürfe Runde 1 (Claude, 2026-12-14) · Hausaufgaben-Hilfe (Arbeitsname Margino)
+# Bewertung Entwürfe v2 (leicht und modern, Projektstandard Design 14.12. 23:25) · Hausaufgaben-Hilfe (Arbeitsname Margino)
 
-Gewichte (SOLL.md 17:15): A Klarheit/Nutzen 25 · B Bedienung 20 · C Lesbarkeit 15 · D Vollständigkeit 10 · E Eigenständigkeit inkl. Kein KI-Look/Marke 20 · F Machbarkeit 10. Punkte 1–10.
-Abstand zu Gauth: sichtbar (Farbe, Schrift, Formen, Symbole, Startanordnung, Wortwahl) ≥ 4/6, Aufbau (Hauptelement, Anordnung, Diagrammart, Knöpfe, Gruppierung, Aufteilung) ≥ 3/6.
+Alte Entwürfe (Heftrand, Serifen, Rot, Stempel) fallen durch den Standard → `alt/`. Neu: 3 Grundstile, je Bildschirm 1 Gauth-Nachzeichnung + 4 eigene (`auswahl.html`, Bilder `bilder/`).
+Gewichte: A Klarheit/Nutzen 25 · B Bedienung 20 · C Lesbarkeit 15 · D Vollständigkeit 10 · E Eigenständigkeit/kein KI-Look 20 · F Machbarkeit 10.
 
-| Bildschirm | Variante | A | B | C | D | E | F | Summe (gewichtet) | Abstand sichtbar / Aufbau |
-|---|---|---|---|---|---|---|---|---|---|
-| Start | A Heftseite „Heute“ | 9 | 8 | 8 | 8 | 9 | 9 | **8,55** | 6/6 · 5/6 |
-| Start | B Stapel der Woche | 7 | 6 | 7 | 6 | 8 | 7 | 6,9 | 6/6 · 5/6 |
-| Start | C Kamera mit Heftrand | 6 | 9 | 7 | 5 | 6 | 8 | 6,85 | 4/6 · 2/6 (durchgefallen Aufbau) |
-| Start | D Fragezettel | 7 | 7 | 8 | 5 | 8 | 9 | 7,3 | 6/6 · 4/6 |
-| Ergebnis | A Korrigierte Heftseite | 10 | 8 | 8 | 9 | 9 | 8 | **8,85** | 6/6 · 5/6 |
-| Ergebnis | B Foto mit Randzeichen | 8 | 7 | 6 | 7 | 8 | 5 | 7,0 | 5/6 · 4/6 |
-| Ergebnis | C Fehler zuerst | 9 | 8 | 8 | 7 | 7 | 9 | 8,1 | 5/6 · 4/6 |
-| Ergebnis | D Zeugnis-Streifen | 6 | 6 | 7 | 6 | 7 | 7 | 6,45 | 5/6 · 4/6 |
-| Lernstand | A Fehler-Strichliste | 9 | 8 | 8 | 8 | 10 | 8 | **8,65** | 6/6 · 6/6 |
-| Lernstand | B Fächer-Register | 7 | 8 | 8 | 7 | 7 | 8 | 7,4 | 6/6 · 5/6 |
-| Lernstand | C Wochenheft | 7 | 6 | 7 | 6 | 8 | 8 | 7,0 | 6/6 · 6/6 |
-| Lernstand | D Lehrerkalender | 6 | 6 | 6 | 6 | 7 | 7 | 6,3 | 6/6 · 6/6 |
+| Bildschirm | Variante | Claude | Zweitprüfer (blind, Unter-Agent) |
+|---|---|---|---|
+| Start | A Heute in einem Blick | **8,6** | **8,60** |
+| Start | B Woche als Leiste | 7,1 | 7,15 |
+| Start | C Kamera im Rahmen | 6,9 (Aufbau zu nah an Gauth) | 7,15 |
+| Start | D Was prüfen wir? | 7,4 | 7,30 |
+| Ergebnis | A Korrigiert, mit Randspalte | **8,7** | **8,55** |
+| Ergebnis | B Foto mit Zeichen | 7,2 | 7,35 |
+| Ergebnis | C Erst die Fehler | 8,2 | 8,40 |
+| Ergebnis | D Zwei Spalten | 6,8 | 6,85 |
+| Lernstand | A Fehler-Strichliste | **8,7** | **8,55** |
+| Lernstand | B Fächer mit feinen Balken | 7,0 | 7,05 |
+| Lernstand | C Wochenlinie | 7,3 | 7,30 |
+| Lernstand | D Kalender-Punkte | 6,2 | 6,05 |
 
-Grundstile: Platz 1 **Heftrand** (stärkste Verbindung zu Name/Markenidee, Randlinie = Name), 2 Füller-Königsblau, 3 Karopapier, 4 Nachttinte (für Dunkelmodus nutzbar), 5 Textmarker.
-KI-Look-Selbstprüfung: keine runden Schatten-Karten, keine 2×2-Kacheln, keine Symbole in Kreisen, keine Verläufe/Emoji; einziges Muster mit Nähe: Leiste unten mit 4 Reitern (Pflicht der Plattform).
-Offen: Blindprüfung durch Claude-Unter-Agent und Astra; Astra-Entwürfe (Auftrag design-hausaufgaben-entwurf).
+Platz 1 je Bildschirm: einig (A/A/A).
+
+Grundstil: Claude zuerst „Lila Stift“, Zweitprüfer „Graphit + Marker“ (Lila wirke wie typische KI-App-Farbe; Graphit/Gelb am nächsten an Cal AI und „Studio“).
+Da „kein KI-Look“ Vorrang hat, übernimmt Claude das Argument: **vorläufiger Platz 1 Graphit + Marker** (Weiß, Graphit-Pillenknopf, Textmarker-Gelb #FFE45C nur unter Fehlern/Wichtigem, Manrope bzw. SF Pro, Radius 16). Astra entscheidet mit (Runde 1).
+
+Blindtest Zweitprüfer: Lila – leicht ja mit Abstrichen / eher KI-Standard / keine Gauth-Kopie; Orange – teils / eher Studio / nein; Graphit – ja, am nächsten an Cal AI / Studio / nein.
+Abstand zu Gauth (Platz 1): sichtbar 6/6 (Farbe, Schrift, Formen, Symbole, Startanordnung, Wortwahl), Aufbau Start 5/6, Ergebnis 5/6, Lernstand 6/6.
+Markenzeichen: Randspalte (Korrekturzeichen im Rand), Strichliste (Fehlerarten als Fünferstriche).
+
+Verbesserungen für die nächste Runde (Zweitprüfer):
+1. ✕ muss sich deutlich von ✓ abheben → umgesetzt: ✕ und ½ auf Textmarker-Gelb, ✓ schlicht.
+2. Im Ergebnis Fehler nach oben (Element aus C „Erst die Fehler“), richtige Aufgaben als eine Zeile.
+3. Je Aufgabe kleiner Foto-Ausschnitt zum Abgleichen; Kamera-Symbol auf „Arbeit prüfen“; echte Symbole in der Menüleiste.
+
+Eingebaut (App): Recipe.swift Grundstil Graphit + Marker (Dunkelmodus: Graphit wird fast Weiß), Serifen entfernt, Notenstempel → feiner Ring ohne Schräglage, Ampelfarben → Graphit + Marker.

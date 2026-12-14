@@ -502,7 +502,7 @@ struct GradingKeyView: View {
         let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
         let label = HStack {
             Text("\(grade.value)")
-                .font(.system(.body, design: .serif).weight(.semibold))
+                .font(.system(.body, design: .default).weight(.semibold))
                 .frame(width: 32, alignment: .leading)
             Text(scale == .points ? T("grade.points", grade.value) : grade.word)
             Spacer()
