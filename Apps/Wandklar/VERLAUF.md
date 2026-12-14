@@ -1,0 +1,8 @@
+# Wandklar – Gesprächsbuch (neueste Zeile oben)
+
+Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis
+
+- 14.12. 01:55 · Konto 1 · (Steuerung) „Apps/Wandklar/UEBERGABE.md … aktuell und gepusht, ÜBERGEBEN an Konto 2, danach ruhen“ · Übergabe von Konto 2 übernommen (Seite https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM), Meldung geschrieben; Konto 1 wartet auf Ansprache des Inhabers.
+- 14.12. 01:00 · Konto 1 · (Koordinator) „Wandklar ruht, Stand pushen, weiter mit Kartenwert“ · Stand gepusht (83d56a46); Kartenwert nicht begonnen, weil laut LEITBILD_VERFAHREN.md Konto 2 zugeteilt.
+- 13.12. 21:10 · Konto 1 · (Anlegen der Entwurfsseite) · im Chat abgelehnt; Dateien stattdessen ins Repo gelegt (Apps/Wandklar/entwuerfe/project/).
+- 13.12. 21:00 · Konto 1 · (Koordinator, Auftrag des Inhabers vom 13.12.) „alle Apps nach dem Leitbild-Verfahren weiterführen“, Wandklar Schritte 1–4 · Leitbild Mold Finder AI, Soll, 42 Entwürfe (Satz A eigen, Satz B zweites Modell), Auswahl Platz 1–4.
