@@ -17,10 +17,10 @@
   "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Neues Aussehen „Wettkampfscheibe“ eingebaut, Prüflauf läuft (der vorige wurde von außen abgebrochen). Internationaler Name: 8 Vorschläge und 3 Symbole von Claude fertig, Astra-Vorschläge stehen in der Warteschlange.",
+  "stand": "Neues Aussehen „Wettkampfscheibe“ eingebaut; nach den Video-Auswertungen zwei Funktionen ergänzt (Übung im Training tauschen, Scheibenrechner gratis). Prüflauf wartet auf einen Rechner. Internationaler Name: Claude-Vorschläge fertig, Astra folgt.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Prüflauf auswerten, dann Testversion 3 und neue Store-Fotos; Namens-Abstimmung mit Astra.",
+  "naechstes": "Prüflauf auswerten, dann Testversion 3 und neue Store-Fotos; weitere Lücken aus den Videos schließen; Namens-Abstimmung mit Astra.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -572,6 +572,16 @@
       "ergebnis": "",
       "link": "",
       "stunden": 0.5
+    },
+    {
+      "nr": 44,
+      "phase": "Bau",
+      "titel": "Nachbesserung nach Video-Katalog (46 Videos): fehlende Funktionen",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Übung tauschen im Training und Scheibenrechner (gratis, bei Strong nur im Abo) eingebaut, 8 Sprachen, Tests; Prüfung durch den Compiler läuft. Als Nächstes: Supersätze, Warnung bei sehr kurzer Dauer, offene Sätze beim Beenden.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/Sources/Log",
+      "stunden": 4
     }
   ],
   "ergebnisse": [
@@ -729,5 +739,5 @@
     }
   ],
   "aktualisiert": "2026-12-14T20:45:00Z",
-  "von": "Konto 2 · Trainings-Tagebuch (Teil 4)"
+  "von": "Konto 2 · Trainings-Tagebuch (Teil 5)"
 }
