@@ -5,14 +5,14 @@
   "zustaendig": "Konto 2",
   "leitbild": "NordVPN",
   "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
-  "aktualisiert": "2026-12-15T00:40:00+01:00",
-  "von": "1 App-Programmierung › VPN (Teil 2, Konto 2)",
+  "aktualisiert": "2026-12-15T02:45:00+01:00",
+  "von": "1 App-Programmierung › VPN (Teil 5, Konto 2)",
   "ampel": "gelb",
-  "fortschritt": 55,
-  "stand": "Design nach dem neuen Projektstandard umgestellt: Grundstil „Stillgrau“ (Weiß, Grafit, Systemschrift, kein Grün mehr als Markenfarbe) ist eingebaut, dazu Tagebuch und Profil in der neuen Fassung und das neue App-Symbol (Haus-Dach über Router, eine Limetten-Leuchte). Prüflauf läuft. Astra bewertet noch mit. TestFlight wartet auf den App-Eintrag in App Store Connect (Ihre Aufgabe).",
+  "fortschritt": 60,
+  "stand": "Astras Entwürfe sind da und blind bewertet: Grundstil Stillgrau bleibt (Astras Farben sind schon an andere Apps vergeben). Bei Start, Einrichten, Tagebuch, Profil und Bezahlen gewinnen Astras Bildschirme, bei WLAN-Prüfung und Meine Zuhause bleiben unsere. Der Umbau läuft. WireGuard: der eigentliche Tunnel-Baustein ist gebaut (noch ausgeblendet), Prüflauf folgt. TestFlight wartet auf den App-Eintrag in App Store Connect.",
   "stand_datum": "2026-12-15",
-  "naechstes": "Grundstil leicht und modern neu (Claude + Astra), einbauen; Name Homevia in die App; WireGuard-Erweiterung.",
-  "niels_muss": "App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel, Name vorläufig Homevia.",
+  "naechstes": "Umbau der 5 Bildschirme + WireGuard gemeinsam prüfen (Prüflauf), dann WireGuard im Einrichten freischalten.",
+  "niels_muss": "App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel, Name vorläufig Homevia. Neu: zusätzlich die Kennung com.nielspiter.heimtunnel.tunnel (für WireGuard) – legt das Einrichtungs-Skript an, wenn es läuft.",
   "aufgaben": [
     {
       "nr": 1,
@@ -406,11 +406,21 @@
       "nr": 43,
       "phase": "Entwürfe",
       "titel": "Abstimmung Fassung 2 mit Astra (bis 3 Runden), danach Platz 1 je Bildschirm in die Ansichten einbauen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "Runde 2: Astra 5 Bildschirme, Claude 2; Stillgrau bleibt",
       "link": "",
       "stunden": 10
+    },
+    {
+      "nr": 44,
+      "phase": "Technik",
+      "titel": "WireGuard Schritt 2: Packet-Tunnel-Erweiterung, Go-Brücke, Schlüsselbund, Prüflauf",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "Erweiterung gebaut, noch ausgeblendet",
+      "link": "",
+      "stunden": 6
     }
   ],
   "meilensteine": [
