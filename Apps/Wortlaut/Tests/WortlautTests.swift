@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 @testable import Wortlaut
 
 final class WortlautTests: XCTestCase {
@@ -81,7 +82,10 @@ final class WortlautTests: XCTestCase {
         XCTAssertEqual(TitleSuggestion.make(from: [], date: .now, fallback: "X"), "X")
     }
 
-    func testSegmentsRoundTrip() {
+    func testSegmentsRoundTrip() throws {
+        let container = try ModelContainer(for: Conversation.self, Folder.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        defer { _ = container }
         let conversation = Conversation(title: "T", segments: [Segment(start: 1, end: 2, text: "a", speaker: "Ich", marked: true)])
         XCTAssertEqual(conversation.segments.first?.speaker, "Ich")
         XCTAssertEqual(conversation.markedCount, 1)

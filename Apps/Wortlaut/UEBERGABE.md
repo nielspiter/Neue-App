@@ -33,6 +33,9 @@ Alle Dateien angelegt (kein Mac/Swift in der Umgebung; Code von Hand gegen die K
   Markieren, Korrigieren, Teilen, Zusammenfassung, Abspielleiste), `FoldersView` (Ordner-B1), `SearchView` (Suche nach
   Ordner-B2 in Welt-1-Farben), `ProfileView` (Ich-B1 + Datenblatt; eigene Seite statt `CoreSettingsView`).
 - `Tests/WortlautTests.swift`: Absätze, Zeittexte, Suche, Gratis-Grenze, Export, Dateiname, Titel, Speicherung.
+- Unabhängige Durchsicht (zweiter Agent, 14.12. ~04:00 UTC): kein sicherer Übersetzungs- oder Testfehler gefunden; drei mögliche
+  Laufzeitfehler behoben (Test mit eigenem Speicher, Löschen erst nach dem Schließen der Ansicht, Aufnahme startet nicht mehr
+  nach Stopp während der Berechtigungsfrage). Bekannte Warnung: `.allowBluetooth` im iOS-26-SDK veraltet.
 - Geprüft: `python3 scripts/check_strings.py` OK (Wortlaut ohne Warnung; „unbenutzt“ = dynamische Schlüssel).
 - Gratis/Abo: 3 Gespräche je Woche frei, beliebig lang, Text/Ton teilen; Abo: unbegrenzt, mehr als 2 Ordner, PDF/SRT,
   Zusammenfassung.

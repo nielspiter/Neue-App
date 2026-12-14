@@ -26,7 +26,7 @@ struct RootView: View {
                     SearchView()
                 },
                 ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
-                    ProfileView()
+                    ProfileView(onBeforeDeleteAll: { homePath = [] })
                 }
             ],
             selection: $tab,

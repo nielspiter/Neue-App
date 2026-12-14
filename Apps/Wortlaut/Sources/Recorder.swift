@@ -71,11 +71,15 @@ final class Recorder {
     func start() async {
         guard phase == .idle, !isDemo else { return }
         phase = .preparing
-        guard await AVAudioApplication.requestRecordPermission() else {
+        let micAllowed = await AVAudioApplication.requestRecordPermission()
+        // Wurde in der Zwischenzeit Stopp oder Verwerfen getippt, nicht mehr starten.
+        guard phase == .preparing else { return }
+        guard micAllowed else {
             phase = .failed(T("rec.error.mic"))
             return
         }
         let speechStatus = await Self.requestSpeechAuthorization()
+        guard phase == .preparing else { return }
         let recognizer = SFSpeechRecognizer(locale: Locale(identifier: languageCode))
         transcribes = speechStatus == .authorized && (recognizer?.supportsOnDeviceRecognition ?? false)
         self.recognizer = transcribes ? recognizer : nil

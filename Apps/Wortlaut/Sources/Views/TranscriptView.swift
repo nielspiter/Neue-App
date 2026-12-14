@@ -285,12 +285,18 @@ struct TranscriptView: View {
         }
     }
 
+    /// Erst die Ansicht schließen, dann löschen: SwiftData stürzt ab, wenn eine sichtbare Ansicht ein gelöschtes Objekt liest.
     private func deleteConversation() {
         player.stop()
-        if let url = conversation.audioURL { try? FileManager.default.removeItem(at: url) }
-        context.delete(conversation)
-        try? context.save()
+        let audio = conversation.audioURL
+        let target = conversation
         dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            if let audio { try? FileManager.default.removeItem(at: audio) }
+            context.delete(target)
+            try? context.save()
+        }
     }
 }
 

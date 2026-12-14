@@ -8,6 +8,8 @@ import PhotoCore
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
 struct ProfileView: View {
+    /// Schließt offene Abschriften, bevor alles gelöscht wird.
+    var onBeforeDeleteAll: () -> Void = {}
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -148,6 +150,14 @@ struct ProfileView: View {
     }
 
     private func deleteAll() {
+        onBeforeDeleteAll()
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            reallyDeleteAll()
+        }
+    }
+
+    private func reallyDeleteAll() {
         try? context.delete(model: Conversation.self)
         try? context.delete(model: Folder.self)
         try? context.save()
