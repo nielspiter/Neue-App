@@ -1,7 +1,7 @@
 # Kartenwert – Übergabe (Stand 14.12.2026 ca. 17:50 Wien, Konto 2 Teil 3, Übernahme bis Mi 16.12. 9:00 Wien)
 
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
-TestFlight-Lauf für diese Fassung gestartet (Lauf-Nr. siehe Actions „TestFlight“, Zweig claude/kartenwert-leitbild). Sonst nichts geändert.
+TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
 **Teil 4 (Konto 2, ab 14.12. ca. 17:00 UTC), Stand jetzt:**
 - Prüflauf CI 49327906086 (Commit ce92b49c) steht noch in der Warteschlange (über 20 Läufe warten, macOS knapp). Nächste Runde: Ergebnis prüfen, Fehler beheben, TestFlight.
