@@ -3,3 +3,7 @@
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 
 - 2026-12-14 13:45 Wien · Konto 1 · Startauftrag `koordination/start/schwangerschaft.md` („Leitbild-Verfahren Schritt für Schritt … dann Bau mit Platz 1 bis zur ersten Testversion“) · Zweig `claude/schwangerschaft-leitbild` angelegt; Weiterbau auf `Apps/Bauchgefuehl`; Recherche Nara gestartet; Sprachauswahl in `Sources/L10n.swift` angelegt (8 Sprachen, „Wie das iPhone“).
+- 2026-12-14 14:10 Wien · Konto 1 · (Startauftrag, Leitbild-Verfahren Schritt 1–2) · Nara geprüft, Hauptleitbild Pregnancy+; LEITBILD.md; 11 Videos bestellt.
+- 2026-12-14 14:30 Wien · Konto 1 · (Schritt 3) · SOLL.md neu (oberer Teil).
+- 2026-12-14 15:30 Wien · Konto 1 · (Schritt 4) · Entwürfe A (dieser Chat) und B (zweites Modell), Rangliste, Entwurfsseite https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx; Frage auf der Projektseite.
+- 2026-12-14 16:30 Wien · Konto 1 · (Schritt 5, Bau mit Platz 1) · Fassung 2 gebaut (Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Sprachwahl), Texte in 8 Sprachen, Tests; noch ohne CI.

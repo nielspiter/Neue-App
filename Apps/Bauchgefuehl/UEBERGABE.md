@@ -1,12 +1,30 @@
-# Übergabe Schwangerschaft (Bauchgefühl) · Stand 14.12.2026 13:50 Wien
+# Übergabe Schwangerschaft (Bauchgefühl) · Stand 14.12.2026 ca. 16:30 Wien
 
 Chat „1 App-Programmierung › Schwangerschaft“ (Konto 1). Zweig `claude/schwangerschaft-leitbild` (von `claude/project-thread-hebc7k`), Commits `[skip ci]`.
-Projekt-id „schwangerschaft“, Leitbild (vorläufig) Nara Baby & Pregnancy Tracker. Entscheidungen: `koordination/entscheidungen/schwangerschaft.md` (cznay1).
+Projekt-id „schwangerschaft“. Entscheidungen: `koordination/entscheidungen/schwangerschaft.md` (cznay1). Projektseite nur über
+`koordination/projektseite/projekte/schwangerschaft.json` (cznay1) – nie ArtifactData, nie send_message.
 
 ## Stand
-- Weiterbau auf der vorhandenen App `Apps/Bauchgefuehl` (Essens-Prüfung per Foto bleibt eigener Nutzen).
-- `Sources/L10n.swift`: Sprachauswahl (Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL); Texte für FR–PL folgen, Profil-Zeile folgt.
-- Leitbild-Recherche Nara läuft.
+- **Leitbild** (`LEITBILD.md`): Nara geprüft → führt nur beim Baby-Tracking. Hauptleitbild **Pregnancy+ / Schwangerschaft+**, dazu Nara;
+  Abgleich What to Expect, BabyCenter. App Store/Hilfeseiten gesperrt → Teile „vermutet“. 11 Videos beim Video-Chat bestellt (Ablage `docs/leitbild/videos/Bauchgefuehl/`).
+- **Soll** (`SOLL.md`, oberer Teil): Menü Heute · Woche · [Essen prüfen] · Werkzeuge · Ich; Essens-Prüfung bleibt; alles auf dem iPhone; Preis wie APP.md.
+- **Entwürfe**: https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx (Quelle `entwuerfe/auswahl.html`, Text `entwuerfe/README.md`). Platz 1 überall Satz A
+  (Rosé/Apricot); Satz B (Terrakotta) gleicht dem Nachtbuch. Frage `schwangerschaft-entwurf` auf der Projektseite (Empfehlung Platz 1).
+- **Bau (Fassung 2, noch nicht von der CI übersetzt):**
+  - `Sources/L10n.swift` Sprachwahl (Wie das iPhone + 8), `Weeks.swift` (Wochen 4–42, Größen, Meilensteine), `Tracking.swift` (SwiftData: KickSession,
+    Contraction, HealthValue, SymptomLog, Appointment, ListItem, BumpPhoto; ContractionMath 5-1-1), `Report.swift` (PDF).
+  - `Views/`: HomeView (Start-A1), WeekView (Woche-A1), ToolsView (Werkzeuge), TimerTools (Tritte, Wehen), EntryTools (Werte, Beschwerden, Termine mit
+    Erinnerung, Listen, Bauchfotos), RootView (neues Menü), ProfileScreen (Sprache, Schwangerschaft beenden). Lexikon/Verlauf jetzt unter Werkzeuge.
+  - Plus: Bericht, Geburtsplan, Namen, Bauchfotos, unbegrenzte Prüfungen. Gratis: Woche, Tritte, Wehen, Werte, Termine, Kliniktasche, Liste, Koffein.
+  - Texte: 801 Schlüssel in de, en, fr, es, it, pt, nl, pl; `check_strings.py` grün. Tests: `Tests/SchwangerschaftTests.swift`.
+  - `screenshots.txt`: 5-woche, 6-werkzeuge statt Liste/Verlauf.
 
 ## Nächste Schritte
-1. LEITBILD.md (Nara), Video-Auftrag, Funktionsliste. 2. SOLL.md. 3. Entwurfsseite Platz 1–4. 4. Bau mit Platz 1, Übersetzungen, Prüfungen ohne Mac. 5. Ein Prüflauf, Testversion.
+1. Code-Gegenlesen (läuft), Übersetzungen gegenlesen lassen (zweites Modell, sicherheitsrelevante Texte zuerst).
+2. Ein Prüflauf (Push ohne [skip ci]) – erlaubt nach LEITBILD_VERFAHREN Schritt 6, ein Lauf je fertiger Testversion; Fehler beheben.
+3. Testversion TestFlight; Antwort auf die Entwurfs-Frage abholen (`koordination/projektseite/antworten/`).
+4. Variante: Steuerung soll Einstieg planThenMain in VARIANTEN.md nachziehen (gemeldet).
+
+## Offen / Gedanken
+- Menü des Leitbilds am Gerät bzw. per Video bestätigen. Fachliches Gegenlesen der Wochentexte durch eine Hebamme (Kosten → Inhaber).
+- Kern-Bildschirme (Abo, Einstellungen) bleiben bis zur Kern-Übersetzung in de/en.
