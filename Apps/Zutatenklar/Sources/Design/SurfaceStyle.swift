@@ -75,9 +75,9 @@ struct SurfaceStyle: Equatable {
 
     /// Die Fassung der neuen Oberfläche.
     static let standard = SurfaceStyle(
-        // Aus dem Rezept: Tintenblau (hell/dunkel wie `AppRecipe.ink`), Bernstein, Weiß auf Tintenblau.
-        accent: SurfaceColor(light: 0x243B5A, dark: 0x7E9ECF),
-        accentSecondary: SurfaceColor(light: 0xD99A2B, dark: 0xD99A2B),
+        // Aus dem Rezept (Stil „Klar und kühl“): Kobaltblau (hell/dunkel wie `AppRecipe.ink`), Gelb wie `AppRecipe.signal`.
+        accent: SurfaceColor(light: 0x1F4FD8, dark: 0x6B8CFF),
+        accentSecondary: SurfaceColor(light: 0xB58000, dark: 0xFFC414),
         onAccent: SurfaceColor(light: 0xFFFFFF, dark: 0x0B1626),
         // Aus `Verdict.color` (0,18/0,52/0,33 usw. in Hex).
         fits: SurfaceColor(light: 0x2E8554, dark: 0x2E8554),

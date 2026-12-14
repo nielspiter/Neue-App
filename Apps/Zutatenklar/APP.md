@@ -14,8 +14,8 @@ Hersteller, wenn die Herkunft unklar ist.
 | Proxy-ID | `halal` (`proxy/src/recipes/halal.ts`) |
 | Abos | `zutatenklar.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `zutatenklar.premium.monthly` (2,99 €). **Kein Wochenabo.** |
 | Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Regal immer frei |
-| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Kacheln, Titel links, Fragen → Prüfprofil → App, Bezahlseite „Zeitleiste“, Analyse als Liste zum Abhaken, kein Kamerarahmen, Fahrplan als Punkte-Leiste, Karten mit Schatten, Knöpfe abgerundet mit Verlauf, Hintergrund schlicht, Schrift mit Serifen/halbfett |
-| Farben | Tintenblau `#243B5A`, Bernstein `#D99A2B` |
+| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Kacheln, Titel links, Fragen → Prüfprofil → App, Bezahlseite „Zeitleiste“, Analyse als Liste zum Abhaken, kein Kamerarahmen, Fahrplan als Punkte-Leiste, Karten mit Schatten, Knöpfe abgerundet mit Verlauf, Hintergrund schlicht, Schrift serifenlos/halbfett, Menüleiste mit Kamera-Knopf in der Mitte |
+| Farben | Grundstil „Klar und kühl“ (Empfehlung 14.12.2026): Kobaltblau `#1F4FD8`, Gelb `#FFC414` (als Schrift auf Weiß `#B58000`), serifenlose Schrift; Symbol noch Tintenblau/Bernstein |
 
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,

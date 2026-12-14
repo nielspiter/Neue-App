@@ -6,14 +6,20 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "halal"
 
-    /// Tintenblau und Bernstein, Schrift mit Serifen: ruhig und sachlich wie ein Nachschlagewerk,
+    /// Grundstil „Klar und kühl“ (Empfehlung der Entwurfs-Frage, 14.12.2026, bis zur Wahl des Inhabers):
+    /// Kobaltblau und Gelb, serifenlose Schrift – im grellen Supermarktlicht gut lesbar, sachlich wie ein Prüfgerät,
     /// ohne religiöse Symbole oder Klischee-Farben (für alle vier Profile gleich neutral).
-    /// Tintenblau; in der dunklen Ansicht heller, damit Knöpfe und Links auf Schwarz lesbar bleiben
-    /// (Gegenprüfung 3.0: "Schließen", "Ins Regal", "Ich weiß mehr" waren dunkelblau auf Schwarz).
+    /// Kobaltblau; in der dunklen Ansicht heller, damit Knöpfe und Links auf Schwarz lesbar bleiben.
     static let ink = Color(UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x7E / 255, green: 0x9E / 255, blue: 0xCF / 255, alpha: 1)
-            : UIColor(red: 0x24 / 255, green: 0x3B / 255, blue: 0x5A / 255, alpha: 1)
+            ? UIColor(red: 0x6B / 255, green: 0x8C / 255, blue: 0xFF / 255, alpha: 1)
+            : UIColor(red: 0x1F / 255, green: 0x4F / 255, blue: 0xD8 / 255, alpha: 1)
+    })
+    /// Gelb als Akzent; hell etwas dunkler, damit es als Schrift auf Weiß lesbar bleibt.
+    static let signal = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xFF / 255, green: 0xC4 / 255, blue: 0x14 / 255, alpha: 1)
+            : UIColor(red: 0xB5 / 255, green: 0x80 / 255, blue: 0x00 / 255, alpha: 1)
     })
 
     /// Menüleiste: ab Werk wie bisher (`.classic`); hinter dem Schalter `NewSurface` die Leiste mit Kamera-Knopf
@@ -26,9 +32,9 @@ enum AppRecipe {
     static func makeTheme(shell: LayoutVariants.Shell) -> Theme {
         Theme(
         accent: ink,
-        accentSecondary: Color(hex: 0xD99A2B),
+        accentSecondary: signal,
         onAccent: .white,
-        fontDesign: .serif,
+        fontDesign: .default,
         cornerRadius: 14,
         scanSymbol: "text.viewfinder",
         surface: .elevated,

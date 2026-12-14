@@ -39,7 +39,7 @@ final class NewSurfaceTests: XCTestCase {
         XCTAssertEqual(style.spacing.scale, style.spacing.scale.sorted())
         XCTAssertEqual(style.buttonShape, .rounded)
         XCTAssertEqual(style.buttonRadius, 14)
-        XCTAssertEqual(style.accent, SurfaceColor(light: 0x243B5A, dark: 0x7E9ECF))
+        XCTAssertEqual(style.accent, SurfaceColor(light: 0x1F4FD8, dark: 0x6B8CFF))
         XCTAssertGreaterThan(style.cardRadius, style.buttonRadius)
     }
 }

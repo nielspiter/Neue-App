@@ -96,8 +96,8 @@ struct HomeView: View {
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Immer dunkles Tintenblau (auch im Dunkelmodus), damit weiße Schrift gut lesbar bleibt.
-            .background(Color(hex: 0x243B5A).gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous))
+            // Immer kräftiges Kobaltblau (auch im Dunkelmodus), damit weiße Schrift gut lesbar bleibt.
+            .background(Color(hex: 0x1F4FD8).gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Circle().fill(theme.accentSecondary).frame(width: 12, height: 12).padding(16).accessibilityHidden(true)
             }

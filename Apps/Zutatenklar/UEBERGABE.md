@@ -13,8 +13,14 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Videos beauftragt: `docs/leitbild/videos/auftraege.md` (cznay1), Block „Zutatenklar“ (4 Links). Auswertung kommt nach `docs/leitbild/videos/Zutatenklar/`.
 - Offene Frage an Niels: `fragen/zutatenklar-leitbild` (Empfehlung gilt bis zur Antwort).
 
+## Stand 14.12.2026 ca. 16:00 Wien
+- Prüflauf grün (Lauf 49297224991: App gebaut, 175 Tests bestanden). `scripts/aktive_apps.txt` auf diesem Zweig = Zutatenklar (nicht in den Sammelzweig übernehmen).
+- Entwurfs-Frage nach SOLL.md 15:40: `koordination/projektseite/fragen/zutatenklar-entwuerfe.json` (cznay1), erzeugt mit `entwuerfe/gen_frage.py`,
+  Vorschau `entwuerfe/auswahl.html` (Stil umschaltbar). Empfehlung: Stil „Klar und kühl“, Varianten = bisheriger Platz 1.
+- Stil „Klar und kühl“ als Theme umgesetzt (Recipe.swift `ink`/`signal`, serifenlos, AccentColor), noch ohne Prüflauf. App-Symbol noch alte Farben.
+
 ## Nächste Schritte
-1. Prüflauf (CI) dieses Stands auswerten, Fehler beheben (Swift nur in der CI).
+1. Prüflauf für den neuen Stil (nächster Bau-Tag, höchstens 3 Läufe am Tag), danach TestFlight (testflight.yml, App „Zutatenklar“).
 2. Kamera: Fächer „① Liste ② Rest ③ Siegel“ aus Entwurf B1 (menue) übernehmen, soweit der Kern es ohne Änderung erlaubt.
 3. Übersetzungen von einem zweiten Modell gegenlesen lassen; Zutaten-Tabelle (Lexicon.json, 96 Einträge) in FR/ES/IT/PT/NL/PL.
 4. Video-Auswertung (docs/leitbild/videos/Zutatenklar/) einarbeiten, sobald da.
