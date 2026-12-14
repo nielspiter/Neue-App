@@ -906,3 +906,20 @@
 "mark.scan.extra" = "Das ganze Stück";
 "mark.scan.extra.hint" = "Freiwillig: macht die Bestimmung sicherer.";
 "mark.result.note" = "Marken werden oft nachgemacht. „Ähnelt“ heißt: Form passt, echt ist es damit noch nicht.";
+
+/* Leitbild-Menü und Sprachauswahl (14.12.2026) */
+"tab.start" = "Start";
+"tab.questions" = "Fragen";
+"questions.lead" = "Frag etwas zu einem deiner Stücke. Die Antwort bezieht sich auf dessen Fotos und deine Angaben; die Einschätzung bleibt unverändert.";
+"questions.new" = "Neue Frage";
+"questions.suggestions" = "Zum Beispiel";
+"questions.recent" = "Deine Fragen";
+"questions.empty" = "Fragen gehören immer zu einem Stück. Bestimme zuerst ein Stück, dann kannst du hier alles dazu fragen.";
+"questions.row.meta" = "%@ · %d Fragen";
+"questions.choose" = "Zu welchem Stück?";
+"profile.language" = "Sprache";
+"profile.language.system" = "Wie das iPhone";
+"profile.language.footer" = "Wirkt sofort. Einige allgemeine Seiten (Bezahlseite, Fragebogen) folgen vorerst der Sprache des iPhones.";
+"home.tools" = "Werkzeugkasten";
+"home.tool.condition" = "Zustand prüfen";
+"home.tool.condition.d" = "Merkmale Schritt für Schritt abhaken";

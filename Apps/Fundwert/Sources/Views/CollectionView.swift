@@ -468,6 +468,13 @@ struct ProfileScreen: View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 Section {
+                    LanguagePicker()
+                } header: {
+                    Text(T("profile.language"))
+                } footer: {
+                    Text(T("profile.language.footer"))
+                }
+                Section {
                     Button(T("profile.redo")) { OnboardingStore.reset() }
                 } header: {
                     Text(T("profile.app"))

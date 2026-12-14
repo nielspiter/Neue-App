@@ -13,6 +13,8 @@ struct DiscoverView: View {
     var onFurniture: () -> Void = {}
     var onMark: () -> Void = {}
     @State private var showGuides = false
+    /// Werkzeug „Zustand prüfen“: öffnet die Merkmal-Checkliste des nächsten Stücks.
+    @State private var conditionFind: Find?
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
@@ -37,13 +39,18 @@ struct DiscoverView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.top, -8)
                     }
+                    // Leitbild: Werkzeugkasten direkt unter der Bestimmen-Taste, vier Werkzeuge.
+                    CatalogHeading(T("home.tools"))
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "tag.fill", action: onFlea)
+                        ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
+                        ModeTile(title: T("home.mode.mark"), detail: T("home.mode.mark.d"), symbol: "seal.fill", action: onMark)
+                        ModeTile(title: T("home.tool.condition"), detail: T("home.tool.condition.d"), symbol: "checklist") {
+                            if let find = Valuation.nextUp(finds) ?? finds.first(where: \.inCollection) { conditionFind = find } else { onScan() }
+                        }
+                    }
                     cabinet
                     nextCheck
-                    HStack(spacing: 12) {
-                        ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "cart.fill", action: onFlea)
-                        ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
-                    }
-                    ModeTile(title: T("home.mode.mark"), detail: T("home.mode.mark.d"), symbol: "seal.fill", action: onMark)
                     NavigationLink { AntiqueGuidesView() } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "book.closed").foregroundStyle(theme.accent).frame(width: 28)
@@ -68,6 +75,7 @@ struct DiscoverView: View {
             .navigationTitle("Fundwert")
             .solidHeader()
             .navigationDestination(isPresented: $showGuides) { AntiqueGuidesView() }
+            .navigationDestination(item: $conditionFind) { FindDetailView(find: $0) }
             .onAppear {
                 // Nur für automatische Bildschirmfotos: `-shotGuides YES` öffnet die Leitfäden.
                 if UserDefaults.standard.bool(forKey: "shotGuides") { showGuides = true }
@@ -190,7 +198,7 @@ private struct ModeTile: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
             .cardSurface()
         }
         .buttonStyle(.plain)

@@ -906,3 +906,20 @@
 "mark.scan.extra" = "The whole piece";
 "mark.scan.extra.hint" = "Optional: makes the identification more reliable.";
 "mark.result.note" = "Marks are often copied. “Resembles” means the shape fits, not that it is genuine.";
+
+/* Leitbild-Menü und Sprachauswahl (14.12.2026) */
+"tab.start" = "Home";
+"tab.questions" = "Questions";
+"questions.lead" = "Ask something about one of your pieces. The answer refers to its photos and your details; the estimate stays unchanged.";
+"questions.new" = "New question";
+"questions.suggestions" = "For example";
+"questions.recent" = "Your questions";
+"questions.empty" = "Questions always belong to a piece. Identify a piece first, then you can ask anything about it here.";
+"questions.row.meta" = "%@ · %d questions";
+"questions.choose" = "Which piece?";
+"profile.language" = "Language";
+"profile.language.system" = "Same as iPhone";
+"profile.language.footer" = "Takes effect immediately. Some general screens (subscription, questionnaire) follow the iPhone language for now.";
+"home.tools" = "Toolbox";
+"home.tool.condition" = "Check condition";
+"home.tool.condition.d" = "Tick off the features step by step";

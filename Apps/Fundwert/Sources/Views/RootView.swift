@@ -18,22 +18,20 @@ struct RootView: View {
     @State private var furnitureRequest = ScanRequest()
     /// Faire Grenze im Abo erreicht: Satz dazu (`FairUse`).
     @State private var fairUseMessage: String?
+    /// Flohmarkt-Preis prüfen: Werkzeug auf Start (Leitbild: Werkzeugkasten), als eigenes Blatt.
+    @State private var showFlea = false
 
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "discover", title: T("tab.discover"), systemImage: "sparkle.magnifyingglass") {
-                    DiscoverView(onScan: startScan, onFlea: { tab = "flea" }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() }, onMark: startMark)
+                ShellTab(id: "discover", title: T("tab.start"), systemImage: "house") {
+                    DiscoverView(onScan: startScan, onFlea: { showFlea = true }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() }, onMark: startMark)
+                },
+                ShellTab(id: "questions", title: T("tab.questions"), systemImage: "bubble.left.and.text.bubble.right") {
+                    QuestionsView(onScan: startScan)
                 },
                 ShellTab(id: "collection", title: T("tab.collection"), systemImage: "building.columns") {
                     CollectionView(onScan: startScan, onFurniture: { startFurniture() })
-                },
-                ShellTab(id: "flea", title: T("tab.flea"), systemImage: "cart") {
-                    FleaMarketView(onCheck: { price in
-                        guard allowsAI() else { return }
-                        askingPrice = price
-                        showScan = true
-                    })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -41,11 +39,19 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Kein schwebender Knopf über Inhalt: Start hat den Aufnahme-Knopf oben im Inhalt, Sammlung oben in der
-            // Leiste, Flohmarkt einen eigenen Prüf-Knopf, Profil braucht keinen. Genau ein Aufnahme-Knopf je Seite.
-            hidesScanButtonOn: ["discover", "collection", "flea", "profile"],
+            // Leitbild: runder Kamera-Knopf in der Mitte der Leiste, auf allen Seiten gleich (Recipe: shell .dock).
+            labelsAllTabs: true,
             onScan: startScan
         )
+        .sheet(isPresented: $showFlea) {
+            FleaMarketView(onCheck: { price in
+                guard allowsAI() else { return }
+                askingPrice = price
+                showFlea = false
+                // Erst das Blatt schließen, dann die Kamera öffnen (zwei Blätter gleichzeitig gehen nicht).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { showScan = true }
+            })
+        }
         .badgeCelebration(store: badges)
         .alert(T("fair.title"), isPresented: Binding(get: { fairUseMessage != nil }, set: { if !$0 { fairUseMessage = nil } })) {
             Button(T("fair.ok"), role: .cancel) {}
@@ -53,7 +59,9 @@ struct RootView: View {
             Text(fairUseMessage ?? "")
         }
         .onAppear {
-            if let start = ScreenshotSupport.startTab { tab = start }
+            if let start = ScreenshotSupport.startTab {
+                if start == "flea" { showFlea = true } else { tab = start }
+            }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             ScreenshotSupport.seedPieces(context: context)
         }
@@ -73,7 +81,10 @@ struct RootView: View {
                     markLookup: markLookup,
                     onRetake: scan.retake,
                     onDone: { destination in
-                        if let destination { tab = destination }
+                        if destination == "flea" {
+                            tab = "discover"
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showFlea = true }
+                        } else if let destination { tab = destination }
                         scan.close()
                     }
                 )
