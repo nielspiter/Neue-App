@@ -1,0 +1,19 @@
+{
+ "id": "fahrtenbuch-steuerberater",
+ "projekt": "fahrtenbuch",
+ "art": "entscheidung",
+ "frage": "Vor der Veröffentlichung sollte ein Steuerberater kurz prüfen, ob unser Fahrtenbuch die Regeln des Finanzamts erfüllt (vor allem: Einträge nur auf dem iPhone, Änderungen sichtbar). Wie möchten Sie das machen?",
+ "warum": "Die App wird jetzt mit Annahmen gebaut. Bevor sie verkauft wird, braucht es eine fachliche Bestätigung; sonst darf im Store nichts zum Finanzamt stehen.",
+ "optionen": [
+  "Ich frage meinen eigenen Steuerberater (Unterlagen bereitet Claude vor)",
+  "Claude sucht einen Online-Steuerberater mit Festpreis heraus, ich entscheide dann",
+  "Ohne Prüfung veröffentlichen, ohne jede Aussage zum Finanzamt",
+  "Später entscheiden"
+ ],
+ "empfehlung": 0,
+ "anleitung": [],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "Apps/Wegbuch/ANNAHMEN.md",
+ "erstellt": "2026-12-14T04:15:00Z"
+}

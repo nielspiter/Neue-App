@@ -1,0 +1,646 @@
+{
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer Driversnote (DE-Store 4,7 / 1.798, meistbewertete reine Handy-App); Abgleich MileIQ (US, ca. 128.000 Bewertungen) und Vimcar.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (14 €/Monat, 150 €/Jahr) und Bewertungszahl aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "22 Hilfe-Artikel über Suchauszüge ausgewertet: Posteingang, Alle prüfen, Fahrt von Hand, Kilometerstand, Bericht, Änderungsprotokoll DE.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt: einfache Bedienung, Auto-Erfassung. Beklagt: Akku, Preis, Abo statt Einmalkauf.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "9 Video-Links (5 Driversnote, 2 MileIQ, Vimcar, Steuerberater-Test) an den Video-Chat.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5.1,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Auto-Erfassung",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.2,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Fahrten einordnen",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.3,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Rundgang",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.4,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Bericht",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.5,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Einstieg Gratisversion",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.6,
+   "phase": "Leitbild",
+   "titel": "Video MileIQ Wisch-Einordnung",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.7,
+   "phase": "Leitbild",
+   "titel": "Video MileIQ Einstieg",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.8,
+   "phase": "Leitbild",
+   "titel": "Video Vimcar Test 2025",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.9,
+   "phase": "Leitbild",
+   "titel": "Video Steuerberatung testet Fahrtenbuch-Apps",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "Wartet auf die Auswertung des Video-Chats.",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste mit Quelle je Funktion in LEITBILD.md Abschnitt 2 und 3.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 7.1,
+   "phase": "Leitbild",
+   "titel": "Funktion Posteingang + Alle bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.2,
+   "phase": "Leitbild",
+   "titel": "Funktion Einordnen (Wisch, Arbeitszeit, Orte)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.3,
+   "phase": "Leitbild",
+   "titel": "Funktion Fahrt von Hand",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.4,
+   "phase": "Leitbild",
+   "titel": "Funktion Kilometerstand mit Unstimmigkeit",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.5,
+   "phase": "Leitbild",
+   "titel": "Funktion Bericht PDF/CSV mit Änderungsprotokoll",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.6,
+   "phase": "Leitbild",
+   "titel": "Funktion 7-Tage-Erinnerung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.7,
+   "phase": "Leitbild",
+   "titel": "Funktion Fahrzeuge und Orte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.8,
+   "phase": "Leitbild",
+   "titel": "Funktion Auto-Erfassung im Hintergrund",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menüleiste (vermutet 4 Reiter + Plus), Posteingang, 4 Kernabläufe mit Tipps, Bezahlseite beschrieben.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: Eingang · Fahrten · ＋ · Bericht · Mehr; Konto/Cloud weggelassen; eigener Nutzen Prüfsummen-Kette, Tacho-Foto, 1-%-Vergleich. Annahmen zum Finanzamt in ANNAHMEN.md.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md",
+   "stunden": 3,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 9.1,
+   "phase": "Soll",
+   "titel": "Annahmen zu den Finanzamt-Anforderungen mit Quellen (ANNAHMEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "11 Annahmen, unsicherste: rein lokale Speicherung ohne fremden Zeitstempel",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/ANNAHMEN.md",
+   "stunden": 1
+  },
+  {
+   "nr": 9.2,
+   "phase": "Soll",
+   "titel": "Steuerberater prüft die Annahmen (vor der Veröffentlichung)",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Variante dock/bar/tiles/links/planThenMain/timeline/calm/none/cards/filled/block-solid/tinted/default-semibold, Abstand mindestens 8 von 15.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 16
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 12
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21,
+   "stunden": 3
+  },
+  {
+   "nr": 21.1,
+   "phase": "Bau",
+   "titel": "Sprachauswahl im Profil („Sprache“: Wie das iPhone + 8 Sprachen), sofort wirksam (L10n.swift)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0
+  }
+ ],
+ "meilensteine": [
+  {
+   "titel": "Leitbild, Annahmen, Soll",
+   "soll": "Driversnote erforscht, Soll und Annahmen",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Bau erster Stand",
+   "soll": "Eingang, Fahrten, Bericht, Kette, Frist",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-21",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "auf Ihrem iPhone",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": "ausprobieren, im Auto testen"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Steuerberater-Prüfung der Annahmen",
+   "soll": "Annahmen bestätigt oder korrigiert",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": "Steuerberater beauftragen (Geld)"
+  },
+  {
+   "titel": "Store-Texte, Fotos, Datenschutz",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-20",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe und Einreichen",
+   "soll": "Messlatte + Ihr Ja",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-27",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-02-03",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "ampel": "gruen",
+ "fortschritt": 12,
+ "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
+ "zustaendig": "Konto 1",
+ "name": "Fahrtenbuch",
+ "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
+ "stand": "Leitbild Driversnote, Annahmen zum Finanzamt (11, mit Quellen) und Soll fertig; 9 Videos beim Video-Chat; Entwurfsseite in Arbeit.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Soll steht, noch nichts gebaut.",
+ "naechstes": "Entwurfsseite Platz 1–4, dann Bau mit Platz 1 (8 Sprachen, Sprachauswahl im Profil).",
+ "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
+ "festlegungen": [
+  {
+   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+  },
+  {
+   "text": "Inhaber: „Kannst du nicht bei Fahrtenbuch auch mit Annahmen arbeiten?“ → Bau mit Annahmen, Steuerberater vor der Veröffentlichung.",
+   "datum": "2026-12-14",
+   "quelle": "0 Projektsteuerung"
+  },
+  {
+   "text": "Inhaber 14.12.: App-Programmierung auf die 20 erfolgversprechendsten Apps ausdehnen.",
+   "datum": "2026-12-14",
+   "quelle": "0 Projektsteuerung"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild Driversnote, Annahmen, Soll fertig; 9 Videos beauftragt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "In die Liste der 20 Apps aufgenommen."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md"
+  },
+  {
+   "titel": "Annahmen Finanzamt",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/ANNAHMEN.md"
+  }
+ ],
+ "quellen": [
+  "Apps/Wegbuch/LEITBILD.md",
+  "Apps/Wegbuch/SOLL.md",
+  "Apps/Wegbuch/ANNAHMEN.md",
+  "koordination/entscheidungen/fahrtenbuch.md"
+ ],
+ "aktualisiert": "2026-12-14T12:50:00Z",
+ "von": "1 App-Programmierung › Fahrtenbuch"
+}

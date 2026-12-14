@@ -2,6 +2,8 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 13:50 Wien · Projektseite nur noch über Dateien `koordination/projektseite/` (Steuerung 05:00, kein ArtifactData aus Projekt-Chats) · koordination/auftraege.md
+- 2026-12-14 04:30/04:40 Wien · Inhaber: jede App in DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil („Wie das iPhone“ + 8 Sprachen), sofort wirksam · koordination/SOLL.md
 - 2026-12-14 ~05:00 Wien · Leitbild ist Driversnote (meistbewertete reine Handy-Fahrtenbuch-App im deutschen Store); Abgleich MileIQ (Wisch-Einordnung) und Vimcar (7-Tage-Sperre). Übernommen wird der Ablauf Posteingang → einordnen → bestätigen → Bericht; nicht übernommen: Konto, Cloud, Teams, Bluetooth-Plakette · Chat „1 App-Programmierung › Fahrtenbuch“, Apps/Wegbuch/LEITBILD.md
 - 2026-12-14 ~05:00 Wien · App-Ordner `Apps/Wegbuch` (Arbeitsname aus der Entscheidung vom 4.12.); Annahmen zum Finanzamt in `Apps/Wegbuch/ANNAHMEN.md` · Chat „1 App-Programmierung › Fahrtenbuch“
 - 2026-12-14 04:00 Wien · Inhaber: „Kannst du nicht bei Fahrtenbuch auch mit Annahmen arbeiten?“ → Ja: Bau läuft sofort mit dokumentierten Annahmen zu den Anforderungen des Finanzamts (öffentliche Quellen, z. B. Vorgaben für ein ordnungsgemäßes Fahrtenbuch: zeitnah, vollständig, nachträglich nicht unbemerkt änderbar). Annahmen in Apps/<Name>/ANNAHMEN.md mit Quelle. Die Steuerberater-Prüfung kommt vor der Veröffentlichung, nicht vor dem Bau. · 0 Projektsteuerung
