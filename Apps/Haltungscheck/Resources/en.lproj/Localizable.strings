@@ -668,3 +668,8 @@
 "dplan.how.1" = "Start a routine or an empty workout";
 "dplan.how.2" = "Enter weight and reps, check off the set: the rest timer runs";
 "dplan.how.3" = "Next time you'll see last time's numbers and when to go up";
+
+/* Sprache */
+"me.language" = "Language";
+"lang.system" = "Same as iPhone";
+"lang.footer" = "Takes effect immediately, no restart needed. Some general screens (e.g. the subscription page) follow the iPhone language for now.";

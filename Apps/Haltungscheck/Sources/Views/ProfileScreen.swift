@@ -116,7 +116,7 @@ struct ProfileScreen: View {
             drillReminder = false
             return
         }
-        await Reminders.scheduleDaily(id: "haltungscheck.drill", hour: 18, minute: 0, title: "Haltungscheck", body: T("rem.drill"))
+        await Reminders.scheduleDaily(id: "haltungscheck.drill", hour: 18, minute: 0, title: AppRecipe.config.displayName, body: T("rem.drill"))
     }
 
     private func updateRecheckReminder(_ on: Bool) async {
@@ -127,7 +127,7 @@ struct ProfileScreen: View {
             return
         }
         // Samstag 10 Uhr: Zeit für eine neue Aufnahme der wichtigsten Übung.
-        await Reminders.scheduleWeekly(id: "haltungscheck.recheck", weekday: 7, hour: 10, title: "Haltungscheck", body: T("rem.recheck"))
+        await Reminders.scheduleWeekly(id: "haltungscheck.recheck", weekday: 7, hour: 10, title: AppRecipe.config.displayName, body: T("rem.recheck"))
     }
 
     private func deleteAll() {

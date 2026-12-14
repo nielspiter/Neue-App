@@ -490,7 +490,7 @@ struct TechniqueResultView: View {
     private func scheduleRecheck() async {
         guard await Reminders.requestPermission() else { return }
         await Reminders.scheduleOnce(id: "haltungscheck.recheck.\(exercise.rawValue)", afterDays: 7,
-                                     title: "Haltungscheck", body: T("rem.recheckOne", exercise.title))
+                                     title: AppRecipe.config.displayName, body: T("rem.recheckOne", exercise.title))
         reminderSet = true
         Haptics.success()
     }

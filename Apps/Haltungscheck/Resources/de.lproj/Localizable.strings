@@ -668,3 +668,8 @@
 "dplan.how.1" = "Routine starten oder leeres Training beginnen";
 "dplan.how.2" = "Gewicht und Wiederholungen eintragen, Satz abhaken: die Pause läuft";
 "dplan.how.3" = "Beim nächsten Mal steht der Vorwert da, mit Hinweis, wann du steigern kannst";
+
+/* Sprache */
+"me.language" = "Sprache";
+"lang.system" = "Wie das iPhone";
+"lang.footer" = "Gilt sofort, ohne Neustart. Einige allgemeine Bildschirme (z. B. Bezahlseite) folgen vorerst der Sprache des iPhones.";

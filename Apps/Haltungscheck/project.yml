@@ -29,15 +29,15 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Haltungscheck
+        CFBundleDisplayName: Satzbuch
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Haltungscheck nutzt die Kamera für Fotos und Videos deiner Übung. Videos werden nur auf deinem iPhone ausgewertet; ein Foto wird zur Auswertung übertragen und von uns nicht gespeichert."
-        NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Haltungscheck wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."
+        NSCameraUsageDescription: "Satzbuch nutzt die Kamera für Fotos und Videos deiner Übung. Videos werden nur auf deinem iPhone ausgewertet; ein Foto wird zur Auswertung übertragen und von uns nicht gespeichert."
+        NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Satzbuch wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

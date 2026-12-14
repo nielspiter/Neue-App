@@ -9,6 +9,8 @@ struct HaltungscheckApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     @State private var session = WorkoutSession()
     @State private var launcher = TechniqueLauncher()
+    /// Sprachauswahl (leer = wie das iPhone); ein Wechsel zeichnet alles in der neuen Sprache neu.
+    @AppStorage(AppLanguage.storageKey) private var language = ""
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoTechnique", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -40,6 +42,8 @@ struct HaltungscheckApp: App {
             .environment(session)
             .environment(launcher)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppLanguage.locale)
+            .id(language)
         }
         .modelContainer(for: [TechniqueCheck.self, DrillLog.self, Workout.self, Routine.self, CustomLift.self, BodyMeasure.self])
     }

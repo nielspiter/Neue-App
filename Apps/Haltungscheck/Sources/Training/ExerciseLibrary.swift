@@ -205,9 +205,14 @@ enum ExerciseLibrary {
     }
 }
 
-/// Wählt DE oder EN nach der Sprache, in der die App gerade läuft (gleiche Wahl wie bei Localizable.strings).
+/// Wählt den Namen nach der Sprache, in der die App gerade läuft (gleiche Wahl wie bei Localizable.strings):
+/// DE und EN stehen hier, die übrigen Sprachen in Resources/<sprache>.lproj/Exercises.strings (Schlüssel = englischer Name).
 enum LibraryText {
     static func pick(de: String, en: String) -> String {
-        (Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("de") ? de : en
+        switch AppLanguage.effective {
+        case "de": return de
+        case "en": return en
+        default: return AppLanguage.bundle.localizedString(forKey: en, value: en, table: "Exercises")
+        }
     }
 }

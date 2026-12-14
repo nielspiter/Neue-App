@@ -42,6 +42,7 @@ struct MeScreen: View {
                     if let exportURL {
                         ShareLink(item: exportURL) { row(T("me.export"), "tablecells") }
                     }
+                    NavigationLink { LanguageScreen() } label: { row(T("me.language"), "globe") }
                     Button { sheet = .settings } label: { row(T("me.settings"), "gearshape.fill") }
                     if !core.purchases.hasAccess {
                         Button { core.isPaywallPresented = true } label: { row(T("me.plus"), "sparkles") }

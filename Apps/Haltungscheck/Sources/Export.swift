@@ -75,7 +75,7 @@ final class CueSpeaker {
     func speak(_ text: String) {
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: Locale.current.language.languageCode?.identifier ?? "de")
+        utterance.voice = AVSpeechSynthesisVoice(language: AppLanguage.effective)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
         synthesizer.speak(utterance)
     }

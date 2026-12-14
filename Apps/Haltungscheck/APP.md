@@ -11,7 +11,7 @@ Fortschritt je Übung. Keine Note für die Person.
 |---|---|
 | Bundle-ID | `com.nielspiter.haltungscheck` |
 | Proxy-ID | `exercise` (`proxy/src/recipes/exercise.ts`) |
-| Abos | `haltungscheck.premium.yearly` (32,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (8,99 €); kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
+| Abos | `haltungscheck.premium.yearly` (21,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (2,99 €) – Annahme 14.12.2026, siehe unten; kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
 | Gratis | 3 Technik-Checks mit KI-Fehlerliste; Video-Auswertung auf dem iPhone immer gratis |
 | Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund, Schrift normal/fett |
 | Farben | Fuchsia `#C026D3`, Violett `#6D28D9` |
@@ -68,7 +68,7 @@ Nie übertragen: Videos (außer dem einen Standbild oben, auch nicht vom Selbsta
   Trainerstunde (etwa 40 bis 80 €), FormLab (Einmalkauf etwa 3,99 $), FormCheck AI (Abo).
 - **Preisform (entschieden, Niels 28.11.2026):** 7 Tage gratis, danach Abo; kein Wochenabo, kein Einmalkauf. Preis etwa
   10 % unter der Konkurrenz: FormCheck AI Monat 9,99 $, Jahr bis 39,99 $; FormCheck Bar Path Tracker Jahr 35,99 $
-  (`docs/branche/03-koerper-aussehen.md`) → **Monat 8,99 €, Jahr 32,99 €**. Preis und Datum der ersten Abbuchung zeigt die
+  (`docs/branche/03-koerper-aussehen.md`) → damals **Monat 8,99 €, Jahr 32,99 €**. **Annahme 14.12.2026 (Grundregel „Alles auf Auto“):** Die App ist jetzt ein Trainings-Tagebuch mit Leitbild Hevy (Pro 2,99–3,99 $/Monat, 23,99 $/Jahr); dieselbe Regel des Inhabers (etwa 10 % unter der Konkurrenz) ergibt **Monat 2,99 €, Jahr 21,99 €**, 7 Tage gratis bleiben. Änderbar, Frage auf der Projektseite. Preis und Datum der ersten Abbuchung zeigt die
   Bezahlseite aus dem Kern.
 - **Zurückstellen, wenn:** der Freigabetest (SOLL.md) die Sperrfehler nicht vermeidet oder echte Nutzer den Foto-Weg
   gegenüber „Video an ChatGPT“ nicht als hilfreicher einstufen.

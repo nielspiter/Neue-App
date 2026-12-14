@@ -1,4 +1,4 @@
-# Soll-Konzept: Trainings-Tagebuch (App-Ordner Haltungscheck, Arbeitsname „Satzbuch“)
+# Soll-Konzept: Trainings-Tagebuch (App-Ordner Haltungscheck, Name „Satzbuch“, Annahme 14.12.)
 
 Stand: 14.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Bau mit Platz 1 läuft (Zweig `claude/training-leitbild`) · Punktzahl: nicht neu bewertet ·
 Vermerk: Vorsprung ungeprüft. Neuer Zuschnitt nach `LEITBILD.md` Abschnitt 3 (Leitbild Hevy, Abgleich Strong): **Tagebuch zuerst,
@@ -22,7 +22,7 @@ Stärkste Alternative: Hevy gratis (4,9 Sterne, über 18 Mio. Nutzer), Strong; o
 | Moment | nach 2 bis 4 Wochen Tagebuch, wenn Routinen und Diagramme wichtig werden; vor einem neuen schweren Block (Technik) |
 | Wie oft | Tagebuch 2–5× pro Woche, Technik-Check etwa monatlich |
 | Heutige Alternative | Hevy Pro 23,99 $/Jahr, Strong 29,99 $/Jahr, Fitbod 95,99 $/Jahr; Trainer-Stunde 50–80 € |
-| Modell | Abo (Jahr mit 7 Tagen gratis, Monat); kein Wochen-Abo. Preis: FRAGE an den Inhaber (Empfehlung 24,99 €/Jahr, 3,99 €/Monat), bis dahin `APP.md` |
+| Modell | Abo (Jahr mit 7 Tagen gratis, Monat); kein Wochen-Abo. Preis (Annahme 14.12.): 21,99 €/Jahr, 2,99 €/Monat (Regel des Inhabers: etwa 10 % unter Hevy Pro); Frage auf der Projektseite |
 | Belegstärke | mittel (Nutzerzahlen und Preise des Leitbilds belegt, eigene Zahlungsbereitschaft nicht gemessen) |
 | Zurückstellen, wenn | Technik-Baustein im Freigabetest durchfällt und das Tagebuch allein keinen eigenen Nutzen gegenüber Hevy zeigt (Apple 4.3) |
 
@@ -382,7 +382,7 @@ Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ stat
 3. Nachträglich Übung und Moment ändern (A11).
 4. Testfotos: angeschnitten, von vorn, leerer Raum, je Übung (P4, P7, A10); zweimal auswerten (A9).
 5. Umriss der Skizze im Kamerabild, sobald der Kern das erlaubt (B3.1).
-6. Preise in App Store Connect auf 8,99 € Monat / 32,99 € Jahr setzen (Entscheidung Niels: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz).
+6. Preise in App Store Connect auf 2,99 € Monat / 21,99 € Jahr setzen (Annahme 14.12. nach der Regel des Inhabers: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz, jetzt Hevy).
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
