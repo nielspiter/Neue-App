@@ -41,7 +41,7 @@ struct DocumentEditorView: View {
         }
         .onDisappear {
             // Ein nie ausgefülltes neues Dokument nicht als leere Leiche liegen lassen.
-            if !showSend, let doc, doc.items.isEmpty, doc.customer.name.isEmpty, doc.sentAt == nil { store.delete(doc.id) }
+            if !showSend, !showScan, let doc, doc.items.isEmpty, doc.customer.name.isEmpty, doc.sentAt == nil { store.delete(doc.id) }
         }
     }
 
@@ -388,6 +388,13 @@ struct LineItemRow: View {
     let item: LineItem
     let isSmallBusiness: Bool
 
+    private var detailLine: String {
+        let quantity: String = Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit)
+        let price: String = quantity + " × " + item.unitPriceCents.euro
+        if isSmallBusiness { return price }
+        return price + " · " + T("item.taxShort", item.tax.percentText)
+    }
+
     var body: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
@@ -398,8 +405,7 @@ struct LineItemRow: View {
                 }
                 Text(item.title.isEmpty ? T("item.untitled") : item.title)
                     .foregroundStyle(.primary)
-                Text(Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit) + " × " + item.unitPriceCents.euro
-                     + (isSmallBusiness ? "" : " · " + T("item.taxShort", item.tax.percentText)))
+                Text(detailLine)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 if !item.detail.isEmpty {

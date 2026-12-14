@@ -76,7 +76,7 @@ final class HandfestTests: XCTestCase {
         let range = try XCTUnwrap(analysis.savingsRange)
         XCTAssertEqual(range.low, 110 - 35)
         XCTAssertEqual(range.high, 260 - 15)
-        XCTAssertEqual(Euro.approx(166), T("approx", Money.format(170, currency: "EUR")))
+        XCTAssertEqual(Euro.approx(166), T("approx", PhotoCore.Money.format(170, currency: "EUR")))
     }
 
     func testQuoteMissingItems() throws {

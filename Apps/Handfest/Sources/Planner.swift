@@ -149,16 +149,16 @@ enum Ledger {
 /// Euro-Beträge kurz, z. B. "120 €" oder "80–150 €".
 enum Euro {
     static func amount(_ value: Double, currency: String = "EUR") -> String {
-        Money.format(value, currency: currency)
+        PhotoCore.Money.format(value, currency: currency)
     }
 
     static func range(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
-        Money.range(PriceEstimate(low: low, typical: (low + high) / 2, high: high, currency: currency))
+        PhotoCore.Money.range(PriceEstimate(low: low, typical: (low + high) / 2, high: high, currency: currency))
     }
 
     /// Ungefährer Betrag, gerundet auf 10, z. B. "etwa 170 €".
     static func approx(_ value: Double, currency: String = "EUR") -> String {
-        T("approx", Money.format((value / 10).rounded() * 10, currency: currency))
+        T("approx", PhotoCore.Money.format((value / 10).rounded() * 10, currency: currency))
     }
 
     static func duration(minutes: Int) -> String {

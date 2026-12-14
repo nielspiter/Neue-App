@@ -35,7 +35,7 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - Netz: `apps.apple.com`, `invoicesimple.com`, `download.swift.org` gesperrt; kein Swift-Compiler in der Umgebung.
 
 ## Nächste Schritte (für den Nachfolger)
-1. Ergebnis der Gegenlese (Übersetzungsfehler ohne Compiler) einarbeiten, falls noch nicht geschehen (siehe Commit-Log).
+1. Gegenlese erledigt: Namensgleichheit `Money` (App) mit `PhotoCore.Money` behoben (Planner, Test qualifiziert), lange Textkette entschärft, „Aus Foto“ öffnet erst nach dem Blatt, leerer Entwurf wird beim Kamera-Öffnen nicht gelöscht.
 2. Meldung „bereit für Prüflauf“ an die Steuerung ist geschickt; **Mac-/CI-Lauf nur mit deren Ja**. Danach rote Stellen beheben
    (höchstens ein Reparaturlauf, dann wieder fragen).
 3. Fehlt noch aus Rechnung-B1: Fotos und Unterschrift im Dokument (`photoFileNames`, `hasSignature` sind im Modell, Oberfläche fehlt);

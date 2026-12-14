@@ -89,7 +89,11 @@ struct RootView: View {
 
     private func startPhoto() {
         guard NewDocument.mayCreate(store: store, core: core) else { return }
-        showScan = true
+        // Erst öffnen, wenn das Blatt „Was möchten Sie schreiben?“ zu ist (sonst geht die Kamera beim Schließen verloren).
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            showScan = true
+        }
     }
 }
 
