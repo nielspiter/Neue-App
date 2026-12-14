@@ -293,3 +293,11 @@ Inhaber: „beide Zugänge sollen alle Softwareprojekte selbst steuern können �
 - Übernahme: Ist ein Zugang leer (Wochengrenze) oder meldet er sich über 12 Stunden nicht in koordination/meldungen/an-steuerung.md, übernimmt der andere seine Projekte: neuer Chat je Projekt mit Startsatz „Lies Apps/<Name>/UEBERGABE.md und mach weiter“. Ist der erste wieder da, gibt der andere zurück (Zeile in der Meldungsdatei).
 - Pflicht dafür: Jeder Projekt-Chat hält Apps/<Name>/UEBERGABE.md (bzw. die Übergabe-Datei seines Projekts) nach jedem Arbeitsschritt aktuell. Alles Wissen liegt im Repo, nichts nur im Chat.
 - Beide Zugänge haben eine eigene Projektsteuerung („0 Projektsteuerung“), beide lesen dieselbe Meldungsdatei und dieselben Projektseiten. Chats des anderen Kontos sind nur sichtbar, wenn es wirklich dasselbe Konto ist; der Austausch läuft deshalb immer über das Repo.
+
+## Nachtrag 14.12.2026 ca. 01:40 Wien: Gleiche Chat-Liste in beiden Konten (Inhaber, bindend)
+
+Inhaber: „Ich will, dass es immer gleich ist, dass die Chats gleich sein sollen.“ Die Chat-Listen zweier Konten lassen sich technisch nicht zusammenlegen. Deshalb Spiegel-Chats:
+- Jede Projektsteuerung legt in ihrem Konto für JEDES Projekt des Baums (siehe Nachtrag „Baumstruktur“) einen Chat mit genau demselben Titel an, auch für die Projekte des anderen Kontos. Gleiche Nummern, gleiche Namen, gleiche Reihenfolge.
+- Projekte des anderen Kontos: Der Spiegel-Chat liest beim Start Apps/<Name>/UEBERGABE.md bzw. die Projektdatei und die Meldungsdatei, schreibt dem Inhaber den Stand in zwei Sätzen und ruht dann (kostet nichts). Wird übernommen (Regel „Beide Zugänge steuern alles“), arbeitet der Spiegel-Chat dort weiter.
+- Wird im einen Konto ein Projekt neu angelegt oder umbenannt, trägt die Steuerung es in die Liste unten ein; die andere Steuerung legt den Spiegel bei ihrer nächsten Runde an.
+- Liste der Chat-Titel (beide Konten): 0 Projektsteuerung · 0 Projektsteuerung › Projektseiten · 1 App-Programmierung › Kartenwert / Blutdruck-Tagebuch / GainPlate / Mitschrift / Trainings-Tagebuch / Jagd-Karte / Bibel & Glaube / Fangbuch / Angebote & E-Rechnung / Schlaf-Tagebuch / Hilfsmittel: Videos der Marktführer lesen · 2 Business-Steuerung mit KI › Apotheken-Gehirn + KI-Baukasten · 3 Sonstige Programme › Milchglas (Mac-App, dann iPhone) · 4 Technik › Mac Bau-Rechner
