@@ -3,6 +3,22 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Pflanzen bestimmen (Ordner Blattkunde) | Leitbild PictureThis
+
+Chat „1 App-Programmierung › Pflanzen bestimmen“ (Konto 1, Zweig `claude/pflanzen-leitbild`). Links aus der echten Websuche (14.12.2026).
+Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge), Startseite, Ablauf „Bestimmen“ mit Zahl der Tipps (Kamera, mehrere Fotos, Ergebnis-Abschnitte,
+Sicherheit/Alternativen, Giftigkeit), „Diagnose“ (Fotos, Ergebnis, Behandlung), Mein Garten + Erinnerungen, Lichtmesser, Einstieg/Fragebogen, Bezahlseite
+(wann, Stufen, Preise, Testzeit), Konto/Anmeldung/Sicherung. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Blattkunde/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | PictureThis App Review 2025 | ? | https://www.youtube.com/watch?v=Fh4R5HgdTSA | aktueller Rundgang, Bezahlseite |
+| 2 | Best AI Plant Care App in 2026? I Tested 5 | ? | https://www.youtube.com/watch?v=qhQsg_NEuK4 | Vergleich Planta/PlantIn/Greg, Preise |
+| 3 | Identify Any Plant With This App! Picture This App Review | ? | https://www.youtube.com/watch?v=U59WI6h77AQ | Bestimmen, Ergebnisseite |
+| 4 | PictureThis App Review | ? | https://www.youtube.com/watch?v=sQ-gI0Jd19U | Diagnose, Garten |
+| 5 | Apps im Unterricht: Picture This identifiziert Pflanzen per Foto | ? | https://www.youtube.com/watch?v=ovKeVZapMMw | deutsche Oberfläche |
+| 6 | PictureThis - Plant Identifier - App Preview | ? | https://www.youtube.com/watch?v=PKMqmXHCr9o | offizielle Vorschau, Menü |
+
 ## 2026-12-14 | Schlaf-Tagebuch (Ordner SchlafTagebuch, App „Nachtbuch“) | Leitbild Sleep Cycle
 
 Chat „1 App-Programmierung › Schlaf-Tagebuch“ (Konto 1, Zweig `claude/schlaf-leitbild`). Links aus der echten Websuche (14.12.2026).

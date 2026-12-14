@@ -3,61 +3,66 @@
  "name": "Pflanzen bestimmen",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
+ "leitbild": "PictureThis (Glority)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "aktualisiert": "2026-12-14 21:30 Wien",
+ "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 5,
+ "stand": "Leitbild PictureThis aus Websuche geschrieben (Apps/Blattkunde/LEITBILD.md); Videos beauftragt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Video-Auswertung lesen, Funktionsliste, SOLL.md mit „Kein KI-Look“.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "PictureThis bestätigt (DE+US-Führer, ~1,1–2 Mio Bewertungen 4,7–4,8★, Schätzung 1–9 Mio $/Monat)",
+   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Nur über Websuche (App Store gesperrt): Preise 7 Tage gratis, 39,99 $/Jahr, DE 24,99–34,99 €",
+   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Teilweise über Websuche (FAQ, Anleitungen): Reiter, Kamera, Diagnose 3 Fotos, Lichtmesser",
+   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob/Klage ausgewertet: Abo-Abbuchung häufigste Klage, falsche Bestimmung zweite",
+   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+   "stunden_ist": 0.2
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Videos beim Video-Chat beauftragt (docs/leitbild/videos/auftraege.md)",
+   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+   "stunden_ist": 0.1
   },
   {
    "nr": 6,
@@ -276,7 +281,38 @@
    "link": ""
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll fertig",
+   "datum": "2026-12-17",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Entwürfe + Astra-Wahl, Platz 1",
+   "datum": "2026-12-20",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Erste Testversion (TestFlight), 8 Sprachen",
+   "datum": "2027-01-05",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Rückmeldung Inhaber eingearbeitet",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-31",
+   "schaetzung": true,
+   "status": "offen"
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
@@ -284,5 +320,19 @@
   }
  ],
  "verlauf": [],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild PictureThis",
+   "repo_pfad": "Apps/Blattkunde/LEITBILD.md",
+   "zweig": "claude/pflanzen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "wahrscheinlich (nicht belegt)",
+  "icloud_abgleich": "Konto-Sicherung beim Anbieter (Fotos in „Me“)",
+  "webversion": "nur Enzyklopädie im Netz",
+  "soll_schritt_2": "Abgleich über iCloud des Nutzers"
+ }
 }

@@ -84,3 +84,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | wandklar | „PDF für Vermieter“ / Mängelanzeige: keine Rechtsberatung | Recht (Mietrecht) | Formulierung der Vorlage prüfen | Inhaber | offen |
 | wandklar | Fotos gehen zur KI-Auswertung (Proxy, nicht gespeichert) | Daten verlassen das Handy | im Datenblatt und in der Zustimmung ausweisen | Chat | offen |
 | wandklar | Schriften Bricolage Grotesque, Atkinson Hyperlegible, IBM Plex Mono in der App | Lizenz | OFL-Lizenztexte beilegen | Chat | offen |
+| pflanzen | Foto der Pflanze geht zur KI | Daten verlassen das Handy | Kernfunktion, im Datenblatt ausweisen (Steuerung 14.12.) | Chat | offen |
+| pflanzen | Giftigkeits-Angaben (Kinder/Haustiere) können falsch sein | Recht/Haftung | Hinweis „kein Ersatz für Giftnotruf/Tierarzt“, Notrufnummern; prüfen lassen | Inhaber | offen, vor Veröffentlichung |
+| pflanzen | App-Store-/Hilfe-Seiten des Branchenführers aus der Cloud gesperrt (apps.apple.com, itunes.apple.com) | Technik | Leitbild aus Websuche; Videos über Video-Chat | Chat | umgangen |
