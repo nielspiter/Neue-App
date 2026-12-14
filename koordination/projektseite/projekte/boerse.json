@@ -1,498 +1,505 @@
 {
- "id": "boerse",
- "name": "Börse",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
- "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
- "aktualisiert": "2026-12-14 23:30 Wien",
- "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
- "ampel": "gruen",
- "fortschritt": 45,
- "stand": "Video-Auswertung (45 Videos) eingearbeitet: Freibetrag zählt jetzt auch Verkaufsgewinne, App-Sperre mit Face ID, Beträge ausblenden, Ausschüttungen mit „wer hat gezahlt“, Erwartung wie im Vorjahr und Kennzahlen. „Kosten-Röntgen“ heißt jetzt „Kosten-Beleg“ (Abstand zu Parqet). Prüflauf wartet auf einen Mac-Rechner; Astra-Namen und -Entwürfe stehen aus.",
- "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten; mehrere Dokumente auf einmal, Kapitalmaßnahmen, einfachere Handeingabe; Name und Entwürfe mit Astra.",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "",
-   "ergebnis": "Auftrag an Video-Chat (3 Videos) in docs/leitbild/videos/auftraege.md",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse/SOLL.md Fassung 1: Depotlupe – Depot-Begleiter, Erfassung über Foto/PDF der Abrechnung, Kosten-Röntgen, Freibetrag-Uhr, Ausschüttungs-Kalender, keine Beratung, alles auf dem Gerät",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Eigene Aufbau-Variante: Dokument zuerst (Erfassen in der Menüleiste), Start mit Freibetrag-Uhr + Kosten-Beleg",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile (Empfehlung „Sparbuch“: Petrol auf Leinengrau, Geist/Geist Mono) + 7 Bildschirme × 5 Varianten (v1 getquin-Nachzeichnung), Apps/Boerse/entwuerfe/auswahl.html",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Astra entwirft mit: eigener Grundstil + je Bildschirm 2 Varianten (SOLL.md 18:35)",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Lauf frage-design-boerse-entwurf-1 eingereicht",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Gemeinsame Bewertung Claude + Unter-Agent + Astra (A–F, Abstand, KI-Look), bis 3 Runden, Platz 1 je Bildschirm",
-   "status": "in_arbeit",
-   "datum": "",
-   "ergebnis": "Runde 1 blind (Unter-Agent): Platz 1 vorläufig S1 v4, S2 v5, S3 v4, S4 v5, S5 v3, S6 v2, S7 v2; Astra folgt. Apps/Boerse/entwuerfe/bewertung.md",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Platz 1 gilt als vorab freigegeben (SOLL.md 18:15 A) – Ergebnis als erledigte Frage mit Bildern",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Boerse: project.yml, Rezept, 13 Swift-Dateien, 12 Tests",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "226 Schlüssel in DE EN FR ES IT PT NL PL",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21,
-   "stunden": 1
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "check_strings grün; Parser in Python nachgeprüft",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Erster Prüflauf Grundgerüst gestartet",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 30,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Keine Anlageberatung – Rechtsprüfung der Texte und Hinweise (WpHG/KWG, BaFin)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 31,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Kursdaten-Lizenz für laufende Kurse (Geld/Vertrag; Fassung 1 kommt ohne aus)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Steuer-Übersicht (Pauschbetrag, KESt) als „keine Steuerberatung“ prüfen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: KI-Auswertung von Bank-Dokumenten – Schwärzen, Zustimmung, Datenblatt",
-   "status": "erledigt",
-   "datum": "",
-   "ergebnis": "AppSprache: Wie das iPhone + 8 Sprachen",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 34,
-   "phase": "Bau",
-   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen), L10n.swift",
-   "status": "in_arbeit",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 35,
-   "phase": "Bau",
-   "titel": "Dokument-Erkennung auf dem Gerät (Vision) mit Prüf-Bildschirm",
-   "status": "erledigt",
-   "datum": "",
-   "ergebnis": "Rechner.swift: laufende Kosten getrennt von Ordergebühren; Steuer-Zählwerk je Land DE/AT/CH; Tests",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 36,
-   "phase": "Bau",
-   "titel": "Freibetrag-Uhr und Kosten-Röntgen rechnen + Tests",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 37,
-   "phase": "Soll",
-   "titel": "Internationaler Name, Markenidee, App-Symbol (Claude + Astra, SOLL.md 19:40/19:50)",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "8 Claude-Vorschläge in Apps/Boerse/marke/name-claude.md; Astra-Lauf frage-name-boerse-1 eingereicht",
-   "link": "",
-   "stunden": 3
+  "id": "boerse",
+  "name": "Börse",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
+  "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
+  "aktualisiert": "2026-12-14T22:10:00Z",
+  "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
+  "ampel": "gruen",
+  "fortschritt": 45,
+  "stand": "Alle 9 Punkte aus der Video-Auswertung sind eingebaut: jetzt auch mehrere Abrechnungen auf einmal einlesen, Aktiensplits und Ein-/Ausbuchungen, schnellere Handeingabe („Speichern und nächste“) und eine Liste der verkauften Positionen. Ein neuer Prüflauf auf dem aktuellen Stand läuft. Namensvorschläge von Claude stehen (engere Wahl Belego, Folivo, Kapira); Astras Namen und Entwürfe stehen in der Warteschlange.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Prüflauf auswerten und Fehler beheben; Name gemeinsam mit Astra wählen und übernehmen; Platz 1 der Entwürfe einbauen.",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "",
+      "ergebnis": "Auftrag an Video-Chat (3 Videos) in docs/leitbild/videos/auftraege.md",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "45 Videos → SOLL §11 (9 Punkte), alle 9 eingebaut",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse/SOLL.md Fassung 1: Depotlupe – Depot-Begleiter, Erfassung über Foto/PDF der Abrechnung, Kosten-Röntgen, Freibetrag-Uhr, Ausschüttungs-Kalender, keine Beratung, alles auf dem Gerät",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Eigene Aufbau-Variante: Dokument zuerst (Erfassen in der Menüleiste), Start mit Freibetrag-Uhr + Kosten-Beleg",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile (Empfehlung „Sparbuch“: Petrol auf Leinengrau, Geist/Geist Mono) + 7 Bildschirme × 5 Varianten (v1 getquin-Nachzeichnung), Apps/Boerse/entwuerfe/auswahl.html",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Astra entwirft mit: eigener Grundstil + je Bildschirm 2 Varianten (SOLL.md 18:35)",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra-Lauf frage-design-boerse-entwurf-1 eingereicht",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Gemeinsame Bewertung Claude + Unter-Agent + Astra (A–F, Abstand, KI-Look), bis 3 Runden, Platz 1 je Bildschirm",
+      "status": "in_arbeit",
+      "datum": "",
+      "ergebnis": "Runde 1 blind (Unter-Agent): Platz 1 vorläufig S1 v4, S2 v5, S3 v4, S4 v5, S5 v3, S6 v2, S7 v2; Astra folgt. Apps/Boerse/entwuerfe/bewertung.md",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Platz 1 gilt als vorab freigegeben (SOLL.md 18:15 A) – Ergebnis als erledigte Frage mit Bildern",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Boerse: project.yml, Rezept, 13 Swift-Dateien, 12 Tests",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "226 Schlüssel in DE EN FR ES IT PT NL PL",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21,
+      "stunden": 1
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "check_strings grün; Parser in Python nachgeprüft",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Erster Prüflauf Grundgerüst gestartet",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 30,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Keine Anlageberatung – Rechtsprüfung der Texte und Hinweise (WpHG/KWG, BaFin)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 31,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Kursdaten-Lizenz für laufende Kurse (Geld/Vertrag; Fassung 1 kommt ohne aus)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Steuer-Übersicht (Pauschbetrag, KESt) als „keine Steuerberatung“ prüfen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: KI-Auswertung von Bank-Dokumenten – Schwärzen, Zustimmung, Datenblatt",
+      "status": "erledigt",
+      "datum": "",
+      "ergebnis": "AppSprache: Wie das iPhone + 8 Sprachen",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 34,
+      "phase": "Bau",
+      "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen), L10n.swift",
+      "status": "in_arbeit",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 35,
+      "phase": "Bau",
+      "titel": "Dokument-Erkennung auf dem Gerät (Vision) mit Prüf-Bildschirm",
+      "status": "erledigt",
+      "datum": "",
+      "ergebnis": "Rechner.swift: laufende Kosten getrennt von Ordergebühren; Steuer-Zählwerk je Land DE/AT/CH; Tests",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 36,
+      "phase": "Bau",
+      "titel": "Freibetrag-Uhr (mit Verkaufsgewinnen) und Kosten-Beleg rechnen + Tests",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 37,
+      "phase": "Soll",
+      "titel": "Internationaler Name, Markenidee, App-Symbol (Claude + Astra, SOLL.md 19:40/19:50)",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "8 Claude-Vorschläge in Apps/Boerse/marke/name-claude.md; Astra-Lauf frage-name-boerse-1 eingereicht",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "titel": "Nachbesserung nach 45 Videos (SOLL §11): mehrere Dokumente auf einmal, Kapitalmaßnahme, Handeingabe eingeklappt + „Speichern und nächste“, Verkaufte Positionen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "stunden": 3,
+      "stunden_ist": 1.5
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll fertig",
+      "datum": "2026-12-15",
+      "status": "in_arbeit",
+      "schaetzung": true
+    },
+    {
+      "titel": "Entwürfe + Abstimmung mit Astra, Platz 1 gewählt",
+      "datum": "2026-12-16",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "datum": "2026-12-20",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Alle 8 Sprachen und App-Store-Texte",
+      "datum": "2026-12-23",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Hürden geklärt (Recht: keine Anlageberatung, Kursdaten)",
+      "datum": "2027-01-10",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-01-20",
+      "status": "offen",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Keine Anlageberatung (Recht); Kursdaten-Lizenz kann Geld kosten → Frage."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme: Fassung 1 ohne laufende Kursdaten (keine Lizenzkosten); Werte aus Dokumenten oder von Hand."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme: Nische Depot-Begleiter für Einsteiger/Ältere DACH statt Chart-App (Apple 4.3)."
+    }
+  ],
+  "verlauf": [],
+  "ergebnisse": [
+    {
+      "titel": "Soll-Konzept Fassung 1",
+      "repo_pfad": "Apps/Boerse/SOLL.md",
+      "zweig": "claude/boerse-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Leitbild TradingView/getquin/Parqet",
+      "repo_pfad": "Apps/Boerse/LEITBILD.md",
+      "zweig": "claude/boerse-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Entwürfe: 5 Grundstile, 7 Bildschirme × 5 Varianten",
+      "repo_pfad": "Apps/Boerse/entwuerfe/auswahl.html",
+      "zweig": "claude/boerse-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Datenschutz- und Hilfeseite (Arbeitsname)",
+      "repo_pfad": "docs/depotlupe/privacy.html",
+      "zweig": "claude/boerse-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Namensprüfung Claude Runde 1",
+      "repo_pfad": "Apps/Boerse/marke/name-claude.md",
+      "zweig": "claude/boerse-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Soll §11 Nachbesserung nach 45 Videos",
+      "repo_pfad": "Apps/Boerse/SOLL.md",
+      "zweig": "claude/boerse-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1.1"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id_anmeldung": "TradingView ja; getquin/Parqet ja (Konto Pflicht)",
+    "icloud_abgleich": "nein, eigene Server-Konten",
+    "webversion": "ja (alle drei)",
+    "folge_fuer_uns": "Webversion + Apple-ID + iCloud-Abgleich als 2. Schritt im Soll vermerkt; Fassung 1 ohne Konto"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll fertig",
-   "datum": "2026-12-15",
-   "status": "in_arbeit",
-   "schaetzung": true
-  },
-  {
-   "titel": "Entwürfe + Abstimmung mit Astra, Platz 1 gewählt",
-   "datum": "2026-12-16",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-20",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Alle 8 Sprachen und App-Store-Texte",
-   "datum": "2026-12-23",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Hürden geklärt (Recht: keine Anlageberatung, Kursdaten)",
-   "datum": "2027-01-10",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-01-20",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Keine Anlageberatung (Recht); Kursdaten-Lizenz kann Geld kosten → Frage."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme: Fassung 1 ohne laufende Kursdaten (keine Lizenzkosten); Werte aus Dokumenten oder von Hand."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme: Nische Depot-Begleiter für Einsteiger/Ältere DACH statt Chart-App (Apple 4.3)."
-  }
- ],
- "verlauf": [],
- "ergebnisse": [
-  {
-   "titel": "Soll-Konzept Fassung 1",
-   "repo_pfad": "Apps/Boerse/SOLL.md",
-   "zweig": "claude/boerse-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Leitbild TradingView/getquin/Parqet",
-   "repo_pfad": "Apps/Boerse/LEITBILD.md",
-   "zweig": "claude/boerse-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Entwürfe: 5 Grundstile, 7 Bildschirme × 5 Varianten",
-   "repo_pfad": "Apps/Boerse/entwuerfe/auswahl.html",
-   "zweig": "claude/boerse-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Datenschutz- und Hilfeseite (Arbeitsname)",
-   "repo_pfad": "docs/depotlupe/privacy.html",
-   "zweig": "claude/boerse-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Namensprüfung Claude Runde 1",
-   "repo_pfad": "Apps/Boerse/marke/name-claude.md",
-   "zweig": "claude/boerse-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Soll §11 Nachbesserung nach 45 Videos",
-   "repo_pfad": "Apps/Boerse/SOLL.md",
-   "zweig": "claude/boerse-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1.1"
-  }
- ],
- "leitbild_info": {
-  "apple_id_anmeldung": "TradingView ja; getquin/Parqet ja (Konto Pflicht)",
-  "icloud_abgleich": "nein, eigene Server-Konten",
-  "webversion": "ja (alle drei)",
-  "folge_fuer_uns": "Webversion + Apple-ID + iCloud-Abgleich als 2. Schritt im Soll vermerkt; Fassung 1 ohne Konto"
- }
 }
