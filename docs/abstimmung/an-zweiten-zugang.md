@@ -276,7 +276,7 @@ Inhaber: „hier habe ich 66 % ausgelastet und heute ist Sonntag … bei dem and
 - Ab Mittwoch 11:00 (Konto 1 wieder voll) teilen sich beide wieder nach Verbrauch; wer weniger verbraucht hat, baut mehr.
 
 ## Aufträge der Steuerung an Konto 2
-- 2026-12-14 01:50 Wien · offen · Übernimm die Apps laut Nachtrag „Konto 2 übernimmt die Hauptarbeit“. Lege den stündlichen Wecker an. Melde jede übernommene App in koordination/meldungen/an-steuerung.md.
+- 2026-12-14 01:50 Wien · erledigt 14.12. 00:40 UTC (Steuerung Konto 2: 9 Apps übernommen bzw. eingereiht, stündlicher Wecker an) · Übernimm die Apps laut Nachtrag „Konto 2 übernimmt die Hauptarbeit“. Lege den stündlichen Wecker an. Melde jede übernommene App in koordination/meldungen/an-steuerung.md.
 
 ## Nachtrag 14.12.2026 ca. 02:00 Wien: Dauerregel Verteilung zwischen Konto 1 und Konto 2 (Inhaber, bindend)
 

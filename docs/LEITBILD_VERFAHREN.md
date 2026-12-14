@@ -42,16 +42,16 @@ der Inhaber richtet nichts ein.
 
   | Rang | App (Arbeitsname) | Stand / Zuteilung |
   |---|---|---|
-  | 1 | Kartenwert (Sammelkarten & Münzen) | Zugang 1, ab 13.12. (statt Wandklar) |
-  | 2 | Blutdruck- und Werte-Tagebuch (neu, nur Tagebuch, keine Diagnose) | Zugang 1 ab 14.12. (Zugang 2 läuft noch nicht) |
+  | 1 | Kartenwert (Sammelkarten & Münzen) | **Konto 2** ab 14.12. 01:50 (zuerst Wandklar fertig), Chat „1 App-Programmierung › Kartenwert“ |
+  | 2 | Blutdruck- und Werte-Tagebuch (neu, nur Tagebuch, keine Diagnose) | **Konto 2** ab 14.12. (übernommen, Apps/Pulsbuch) |
   | 3 | GainPlate (Kalorien) | läuft (Bau Teil 2) |
-  | 4 | Gesprächs-Mitschrift auf dem Gerät (neu) | Zugang 1 ab 14.12. |
-  | 5 | Trainings-Tagebuch (neu, Haltungscheck wird Baustein) | Zugang 1 ab 14.12. |
-  | 6 | Jagd-Karte (neu, Apple-Karten, ohne Flurstücke) | danach |
-  | 7 | ~~Getrennte Eltern~~ → **Bibel & Glaube** (Rang 12, neu; günstiger Versuch, YouVersion ist gratis) | Inhaber 13.12.: Nein zum Teilen über iCloud |
-  | 8 | Fangbuch (Angeln) | Zugang 1, läuft seit 13.12. |
-  | 9 | Angebote & E-Rechnung (Umbau Handfest) | danach |
-  | 10 | ~~Familie orten~~ → **Schlaf-Tagebuch und Wecker** (Rang 13, neu; ohne Meditations-Inhalte) | Inhaber 13.12.: Nein zum Teilen des Standorts |
+  | 4 | Gesprächs-Mitschrift auf dem Gerät (neu) | **Konto 2** ab 14.12. (übernommen, Apps/Wortlaut) |
+  | 5 | Trainings-Tagebuch (neu, Haltungscheck wird Baustein) | **Konto 2** (Warteschlange, sobald Zweig claude/training-leitbild übergeben ist) |
+  | 6 | Jagd-Karte (neu, Apple-Karten, ohne Flurstücke) | **Konto 2** ab 14.12. |
+  | 7 | ~~Getrennte Eltern~~ → **Bibel & Glaube** (Rang 12, neu; günstiger Versuch, YouVersion ist gratis) | Inhaber 13.12.: Nein zum Teilen über iCloud · **Konto 2** ab 14.12. |
+  | 8 | Fangbuch (Angeln) | **Konto 2** ab 14.12. (übernommen) |
+  | 9 | Angebote & E-Rechnung (Umbau Handfest) | **Konto 2** (Warteschlange) |
+  | 10 | ~~Familie orten~~ → **Schlaf-Tagebuch und Wecker** (Rang 13, neu; ohne Meditations-Inhalte) | Inhaber 13.12.: Nein zum Teilen des Standorts · **Konto 2** (Warteschlange) |
 
   Der Inhaber hat am 13.12. ~20:35 UTC „nein“ zu Getrennte Eltern und Familie orten gesagt (Daten verlassen das Handy); dafür rücken Bibel & Glaube (12) und Schlaf-Tagebuch (13) nach. Getrennte Eltern und Familie orten nicht wieder vorschlagen; Hausaufgaben-Hilfe (11, Rotstift) bleibt
   wegen der Rechtsfrage ausgenommen. Wiederwert wird nur fertig gemacht (Testlinks), Zutatenklar ebenso, wenn Platz frei ist.
