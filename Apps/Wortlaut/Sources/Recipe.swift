@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
-/// Aussehen nach der Empfehlung der Entwurfsseite (`entwuerfe/auswahl.html`): Grunddesign „Graphit“.
+/// Aussehen nach Platz 1 der Entwurfsseite (`entwuerfe/auswahl.html`): Grundstil „Hellzeile“ v10.
 enum AppRecipe {
     /// Kein Proxy-Rezept: Wortlaut schickt nichts an einen KI-Dienst.
     static let appID = "wortlaut"
@@ -15,32 +15,51 @@ enum AppRecipe {
         })
     }
 
-    /// Farben der Welt „Graphit“: kühles Hellgrau, fast schwarze Schrift, Korallenrot nur für Aufnehmen,
-    /// Marker-Gelb für das gespielte Wort. Im Dunkeln: fast schwarzer Grund mit warmem Weiß.
-    /// (Namen der Farben aus der ersten Fassung beibehalten, damit sich wenig ändert.)
+    /// Farben der Welt „Hellzeile“ (Fassung v10, entwuerfe/abstimmung.md): fast weiß, Haarlinien statt Schatten,
+    /// fast schwarze Schrift, EINE Akzentfarbe „Kopiertinte“ (Purpur) für Aufnahme, Hauptknöpfe, Zeitspalte und Sprecherspur.
+    /// Im Dunkeln echtes Dunkel. (Namen der Farben aus der ersten Fassung beibehalten, damit sich wenig ändert.)
     enum Palette {
         /// Hintergrund der Seiten.
-        static let paper = AppRecipe.dynamic(0xF2F3F5, 0x0E0F13)
+        static let paper = AppRecipe.dynamic(0xFAFAFB, 0x0B0B0F)
         /// Karten und Listenzeilen.
-        static let card = AppRecipe.dynamic(0xFFFFFF, 0x1A1C22)
+        static let card = AppRecipe.dynamic(0xFFFFFF, 0x16171C)
         /// Schrift.
-        static let ink = AppRecipe.dynamic(0x14161B, 0xF3F1EB)
-        /// Nebensächliche Schrift.
-        static let muted = AppRecipe.dynamic(0x5B606B, 0xA3A6AE)
-        /// Feine Linien und Ränder.
-        static let line = AppRecipe.dynamic(0xE3E5EA, 0x2A2D35)
-        /// Koralle: nur für Aufnehmen und Wichtiges (Markierungen).
-        static let brick = AppRecipe.dynamic(0xEE4B3B, 0xFF5A4C)
-        /// Graphit: Fläche für Hauptknöpfe und die Vertrauens-Karte, immer mit heller Schrift (`onFir`).
-        static let fir = AppRecipe.dynamic(0x14161B, 0x2A2D35)
-        /// Schrift auf Graphit.
-        static let onFir = AppRecipe.dynamic(0xFFFFFF, 0xF3F1EB)
-        /// Marker-Gelb: gespieltes Wort, Fundstelle.
-        static let marker = AppRecipe.dynamic(0xFFE38A, 0x5A4A12)
+        static let ink = AppRecipe.dynamic(0x111827, 0xF3F4F6)
+        /// Nebensächliche Schrift (mindestens 4,5 : 1 auf dem Grund).
+        static let muted = AppRecipe.dynamic(0x5B6270, 0xA1A6B0)
+        /// Feine Linien und Ränder (Haarlinie statt Schatten).
+        static let line = AppRecipe.dynamic(0xE6E7EB, 0x2A2D35)
+        /// Kopiertinte: Aufnehmen, Hauptknöpfe, Zeitspalte, Sprecherspur, Markierungen.
+        static let brick = AppRecipe.dynamic(0x8C1C9A, 0xD37BE0)
+        /// Fast schwarz: Nebenknöpfe, immer mit heller Schrift (`onFir`).
+        static let fir = AppRecipe.dynamic(0x111827, 0x2A2D35)
+        /// Schrift auf `fir`.
+        static let onFir = AppRecipe.dynamic(0xFFFFFF, 0xF3F4F6)
+        /// Helle Tönung der Kopiertinte: gespieltes Wort, Fundstelle.
+        static let marker = AppRecipe.dynamic(0xF6E3F8, 0x4A1F52)
+        /// Zweite Stimme in der Sprecherspur (die erste ist Kopiertinte), dritte und unbekannte Stimme grau.
+        static let voice2 = AppRecipe.dynamic(0x111827, 0xF3F4F6)
+        static let voice3 = AppRecipe.dynamic(0xC3C7CF, 0x5B6270)
+        /// Löschen: Rot, nie Kopiertinte.
+        static let danger = AppRecipe.dynamic(0xD92D20, 0xFF6B5E)
+    }
+
+    /// Eigene Schrift Gantari (OFL, Resources/Fonts, `UIAppFonts` in project.yml). Wächst mit der Textgröße mit.
+    enum Typo {
+        static func gantari(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
+            let name: String
+            switch weight {
+            case .light, .thin, .ultraLight: name = "Gantari-Light"
+            case .medium: name = "Gantari-Medium"
+            case .semibold, .bold, .heavy, .black: name = "Gantari-SemiBold"
+            default: name = "Gantari-Regular"
+            }
+            return Font.custom(name, size: size, relativeTo: style)
+        }
     }
 
     /// Ecken aller Karten und Knöpfe.
-    static let radius: CGFloat = 14
+    static let radius: CGFloat = 18
 
     static let theme: Theme = {
         var theme = Theme(
@@ -48,7 +67,7 @@ enum AppRecipe {
             accentSecondary: Palette.fir,
             onAccent: .white,
             fontDesign: .default,
-            cornerRadius: 14,
+            cornerRadius: 18,
             scanSymbol: "mic.fill",
             surface: .outlined,
             buttonShape: .capsule,
@@ -154,16 +173,16 @@ enum AppRecipe {
     }
 }
 
-/// Bausteine der Welt „Graphit“ (Namen aus der ersten Fassung beibehalten): Systemschrift ohne Serifen,
-/// Überschriften halbfett, Karten weiß mit feinem Rand und Ecken 14.
+/// Bausteine der Welt „Hellzeile“ (Namen aus der ersten Fassung beibehalten): Gantari für Überschriften,
+/// Systemschrift für Fließtext, Karten weiß mit Haarlinie und Ecken 18.
 extension View {
     /// Große Seitenüberschrift.
     func paperTitle() -> some View {
-        font(.system(.largeTitle, design: .default, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
+        font(AppRecipe.Typo.gantari(34, .semibold, relativeTo: .largeTitle)).foregroundStyle(AppRecipe.Palette.ink)
     }
 
     func paperHeading() -> some View {
-        font(.system(.title3, design: .default, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
+        font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3)).foregroundStyle(AppRecipe.Palette.ink)
     }
 
     /// Karte: helle Fläche, feiner Rand.
