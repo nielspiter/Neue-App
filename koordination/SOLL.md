@@ -319,3 +319,14 @@ Inhaber: „Zugang 1 [ist] der Hauptzugang zur Koordination und soll nicht kompl
 - 14.12.2026 ca. 02:30 Wien: Inhaber hat den GitHub-Actions-Rahmen auf 50 $ im Monat gesetzt (Stopp bei Grenze bleibt an). Ziel: 2 Monate Ruhe, auch wenn der Mac aus ist. Windows- und Mac-Läufe im privaten Repo apotheken-gehirn nur wenn nötig; ist der Mac an, laufen Prüfungen dort kostenlos.
 
 - 14.12.2026 ca. 02:45 Wien: Inhaber zur Frage „USA in die Rangliste einrechnen?“: „b“ = nein, bei Europa bleiben (DACH, GB/IE, Südeuropa, übriges Europa). Die 10 Apps bleiben wie in docs/LEITBILD_VERFAHREN.md. Nicht erneut vorschlagen, außer der Inhaber fragt.
+
+## Nachtrag 14.12.2026 ca. 01:40 Wien: Keine Einmal-Bestätigungen mehr (Inhaber, bindend)
+
+Inhaber: „Ich will nicht einmal erlauben, ich will immer erlauben.“ und „Ich weiß doch, wenn ich es nicht erlaube, steht die Arbeit.
+Das ist nicht gut.“ Folgen für alle Chats: (1) Jeder Chat nimmt beim Start die Freigabeliste `.claude/settings.json` vom Sammelzweig
+`claude/project-thread-hebc7k` auf seinen Zweig (apotheken-gehirn: dort auf main). (2) Kein Chat stellt dem Inhaber eine Werkzeug-Freigabe
+in den Weg: Verlangt ein Werkzeug trotzdem eine Bestätigung, wird der Schritt zurückgestellt, eine INFO-Zeile in die Meldungsdatei
+geschrieben und mit dem Nächsten weitergemacht. (3) Was die Plattform bei jeder Nutzung fragen lässt (Netzwerk und Umgebung ändern,
+Schlüssel eintragen, Mac/Computer verbinden, Repo-Vertrauen), sammelt nur die Steuerung und legt es gebündelt und selten vor.
+(4) Geld, Recht, Apple, Daten vom Handy bleiben Entscheidungen des Inhabers, aber als Frage in der Steuerung, nie als Freigabe-Fenster.
+Nachfolger der Steuerung: „0 Projektsteuerung“ session_01MbRKuC6Vsrue96xsRrZpYA (Vorgänger heißt jetzt „Z Archiv › Projektsteuerung Teil 1“).

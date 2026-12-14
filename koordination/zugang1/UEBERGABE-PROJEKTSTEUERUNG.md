@@ -1,6 +1,6 @@
 # Übergabe „0 Projektsteuerung“ (Stand 14.12.2026 ca. 01:15 Wien)
 
-Vorgänger: session_01MbRKuBkEy8VzVofEastSnz (fast voll). Erst lesen: koordination/SOLL.md (Nachträge 13./14.12., besonders
+Aktiv: „0 Projektsteuerung“ session_01MbRKuC6Vsrue96xsRrZpYA (seit 14.12. 01:30). Vorgänger: session_01MbRKuBkEy8VzVofEastSnz („Z Archiv › Projektsteuerung Teil 1“). Erst lesen: koordination/SOLL.md (Nachträge 13./14.12., besonders
 „Baumstruktur, zentrale Steuerung“), docs/LEITBILD_VERFAHREN.md, koordination/meldungen/an-steuerung.md, im Repo apotheken-gehirn
 docs/KONZEPT_BETRIEB.md und docs/meldungen/an-steuerung.md.
 
