@@ -108,3 +108,5 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
    Nachzeichnung + 4 eigene im gewählten Stil; Astra ≥ 2 je Bildschirm), Abstimmung, Platz 1 einbauen; Frage v2 um `bildschirme` ergänzen.
 3. Prüflauf grün → TestFlight (`gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/partnersuche-leitbild -f inputs[app]=Verabredet`).
 4. Nachbesserung bei 45/75 Videos (`docs/leitbild/videos/Verabredet/`, jetzt 32) – `entwuerfe/abstimmung.md`.
+- 23:55 Wien: Teil 3 angelegt (session_017o49zB8BxXwh2doYWmtrAD), Start aber wegen Sitzungs-Grenze verweigert (läuft erst, wenn eine Nachricht/Wecker ihn
+  startet). Wecker `trig_01MxTAF4MFgZT3vjgr7U6oL7` bleibt deshalb vorerst auf Teil 2 (arbeitet mit zusammengefasstem Gedächtnis weiter). Umstellen, sobald Teil 3 läuft.
