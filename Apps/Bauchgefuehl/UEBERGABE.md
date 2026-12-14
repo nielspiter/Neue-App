@@ -11,7 +11,7 @@
 - Gebaut im Mutterpass-Stil (noch ohne CI-Ergebnis, Lauf auf 5091f840): Heute, Wehen-Timer (Notfall-Band, Feldleiste, Tabelle, Knopf unten), Woche (Registerleiste,
   Schlagzeile „So groß wie …“, Text-Reiter, Messzeile), Werkzeuge (Register in 3 Gruppen), Ich (Hintergrund/Tönung; Liste bleibt Apple-Standard aus dem Kern),
   Essens-Ergebnis (Stempel-Urteil, Warnsatz „Schätzung aus dem Foto …“, eckige Marken). Titelschrift Epilogue (Bricolage war im Register mit Blau+Rot belegt).
-- Als Nächstes: CI prüfen und Fehler beheben; Astra-Urteil (frage-design-schwangerschaft-1) abholen → abstimmung.md, ggf. Runde 2; übrige Bildschirme (Tritte, Werte,
+- Als Nächstes: CI prüfen und Fehler beheben; Astra-Entwürfe (frage-design-schwangerschaft-entwurf-1) rendern nach entwuerfe/astra/ und gemeinsam bewerten (SOLL 18:35); Astra-Urteil (frage-design-schwangerschaft-1) abholen → abstimmung.md, ggf. Runde 2; übrige Bildschirme (Tritte, Werte,
   Termine, Listen, Verlauf, Lexikon) im Stil nachziehen; Bildschirmfotos; TestFlight 1.0.1.
 
 
