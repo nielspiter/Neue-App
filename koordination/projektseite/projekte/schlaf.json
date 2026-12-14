@@ -16,8 +16,8 @@
  },
  "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/schlaf-leitbild)",
  "ampel": "gruen",
- "fortschritt": 55,
- "stand": "Erste Fassung gebaut; Sprachauswahl mit 8 Sprachen eingebaut; erster Prüflauf auf GitHub läuft.",
+ "fortschritt": 60,
+ "stand": "Erste Fassung mit 8 Sprachen; Entwurfsseite v2 mit Grunddesign; App im empfohlenen Grunddesign „Morgenröte“; Prüflauf mit Bildschirmfotos läuft.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
  "naechstes": "Prüflauf grün machen, Bildschirmfotos prüfen, dann Testversion (TestFlight).",
@@ -262,7 +262,7 @@
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Ihre Wahl offen – gebaut mit Platz 1",
+   "ergebnis": "Frage mit Bildern (Grunddesign + 7 Bildschirme × 5 Varianten) auf der Projektseite; gebaut wird mit der Empfehlung.",
    "link": "",
    "stunden": 0
   },
@@ -335,12 +335,13 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Gegenlesen durch zweites Modell läuft",
+   "ergebnis": "Zweites Modell hat FR/ES/IT/PT/NL/PL gegengelesen (~90 Verbesserungen).",
    "link": "",
    "nr": 21,
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 22,
@@ -359,7 +360,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf läuft (GitHub)",
+   "ergebnis": "Lauf 1: Bau grün, 10/11 Tests; Test-Erwartung korrigiert; Lauf mit Bildschirmfotos läuft.",
    "link": "",
    "stunden": 2
   },
@@ -422,6 +423,78 @@
    "ergebnis": "",
    "link": "",
    "stunden": 0
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite v2: 5 Grunddesigns, je Bildschirm 5 Varianten inkl. Marktführer-Nachzeichnung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Veröffentlicht; Empfehlung Grunddesign „Morgenröte“.",
+   "link": "https://claude.ai/artifact/JPgGNn5o9GH9XZttqpfxdw",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 31,
+   "phase": "Bau",
+   "titel": "App auf empfohlenes Grunddesign „Morgenröte“ umstellen (Farben, Schrift, Ecken)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Palette und Überschriften umgestellt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Palette.swift",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Bau",
+   "titel": "App-Symbol im Grunddesign Morgenröte neu",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 33,
+   "phase": "Test",
+   "titel": "Bildschirmfotos prüfen (auch Französisch/Polnisch) und mit der Empfehlung vergleichen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 34,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen Sleep Cycle einarbeiten (7 Videos beauftragt)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "2. Schritt: Abgleich iPhone/iPad über die eigene iCloud",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Wecker-Sicherung mit AlarmKit (iOS 26) prüfen und einbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
   }
  ],
  "ergebnisse": [
@@ -440,6 +513,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/SOLL.md",
    "beschreibung": "mit Sprachen und 2. Schritt iCloud"
+  },
+  {
+   "titel": "Entwurfsseite v2 (Grunddesign + 5 Varianten)",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/JPgGNn5o9GH9XZttqpfxdw",
+   "beschreibung": "5 Grunddesigns, 7 Bildschirme × 5 Varianten inkl. Marktführer"
   },
   {
    "titel": "Entwurfsseite",
@@ -483,6 +564,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwurfsseite v2 (5 Grunddesigns, 5 Varianten je Bildschirm), App auf „Morgenröte“ umgestellt; Prüflauf 1: Bau grün, ein Test korrigiert."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Sprachauswahl (Wie das iPhone + 8 Sprachen) eingebaut, erster Prüflauf gestartet."
   },
   {
@@ -500,6 +585,6 @@
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
   }
  ],
- "aktualisiert": "2026-12-14 13:55",
+ "aktualisiert": "2026-12-14 15:45",
  "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
 }
