@@ -56,7 +56,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
    ausschließen“ (Rules.swift, Tests, Texte) – nach grünem Prüflauf.
-3. SOLL.md Nachtrag 18:35 (cznay1): Astra-Entwurfsauftrag `docs/qualitaet/gegenlesen/eingabe/design-zutatenklar-entwurf-auftrag.md`
+3. (eingereicht 18:45 UTC durch Konto 1: Zeile `frage-design-zutatenklar-entwurf-1` in anfrage.txt, Auftrag + Soll-Kurzfassung in eingabe/; ein Gegenlesen-Lauf lief schon, darum kein eigener Start – Antwort kommt nach `docs/qualitaet/gegenlesen/frage-design-zutatenklar-entwurf-1.md`.) SOLL.md Nachtrag 18:35 (cznay1): Astra-Entwurfsauftrag `docs/qualitaet/gegenlesen/eingabe/design-zutatenklar-entwurf-auftrag.md`
    (≥ 2 eigene HTML-Varianten je Bildschirm + 1 Grundstil, ohne unsere Entwürfe, mit Soll, Marktführer-Bildern, Regeln 16:30/17:15/17:30/18:15 B),
    Zeile in `docs/qualitaet/gegenlesen/anfrage.txt`; Antwort rendern nach `entwuerfe/astra/`, dann gemeinsame Bewertung aller Entwürfe.
    Kostenrahmen 60 $ gesamt (docs/qualitaet/kosten.md). Vorbilder anderer Apps: `docs/qualitaet/gegenlesen/eingabe/design-*-entwurf-auftrag.md` (cznay1). Danach Aufträge 19:30 (Recherche-Mindestumfang), 19:40/19:50 (Name, Logo, Marke mit Astra) lesen und einplanen.
