@@ -74,8 +74,16 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Hürden in koordination/HUERDEN.md (fruchtbare Tage, Marke, Datenschutz-Angaben).
 - Inhaber-Auftrag 14.12.: 23 neue App-Chats + Wecker gestartet, 10 Wecker umgestellt (koordination/konto2-chats.md).
 
+## Stand 14.12. ca. 23:15 Wien (Konto 2)
+- Design-Abstimmung mit Astra: Einigung 2–2–2–4–3 (entwuerfe/abstimmung.md), eingebaut (d62d4213b), Prüflauf 3 läuft (Lauf 49396126317, claude/zyklus-lauf d5dd2f803).
+- NEU bindend: koordination/DESIGN_STANDARD.md (23:25) – hell wie Cal AI, SF Pro, feine Karten, eine Akzentfarbe. Taschenkalender (Papier/Stempel/Rot) ist damit verboten.
+  Akzent Koralle #F2655A im Stilregister reserviert. Entwürfe v3 laufen (Helfer → entwuerfe/v3/), danach App-Umbau (Palette/Typo in Recipe.swift + Taschenkalender.swift ersetzen,
+  eigene Schriften Schibsted/Sofia aus Resources/Fonts + UIAppFonts entfernen, SF Pro nutzen), Astra bewertet v3 + entwirft mit (frage-design-zyklus-3 anlegen).
+- Name: Astra Runde 1 = Ritmera, Kaleno, Orbinota; Claude = Calendula, Prevista, Ciclara. Runde 2 blind gemeinsam angemeldet (frage-name-zyklus-2, cznay1).
+  Danach Symbol im neuen Standard (Koralle auf Weiß), Namen in AppConfig.displayName + Texte, Hürde Marke.
+
 ## Nächster Schritt
-1. ERLEDIGT: Prüflauf 49327815107 grün (Bau + 13 Tests). TestFlight: Start von „Apple einrichten“ aus diesem Chat abgelehnt → Steuerung/Inhaber gemeldet; App-Eintrag in App Store Connect fehlt (Hürde „alle Apps“). Danach `testflight.yml` mit app=Zyklus auf claude/zyklus-lauf.
-   Recherche (recherche/) und Marke (marke/, Empfehlung Calendula + Stempel „1“) fertig; 20 Videos beim Video-Chat beantragt.
-2. Recherche + Marke der Helfer committen; Video-Links eintragen; Astra-Ergebnisse einarbeiten (Runde 2 als frage-design-zyklus-2 mit Stellungnahme).
-3. Danach TestFlight (testflight.yml), App-Store-Texte 8 Sprachen.
+1. Ergebnis Prüflauf 3 auswerten / Fehler beheben.
+2. Entwürfe v3 prüfen, committen, Astra-Auftrag frage-design-zyklus-3 (v3-Bilder bewerten + eigene Variante), Frage fragen/zyklus-entwuerfe-v2.json (vorab freigegeben).
+3. App auf v3 umbauen, Prüflauf 4; Name/Symbol nach Runde 2 einbauen.
+4. TestFlight wartet auf App-ID + App-Eintrag (Inhaber/Steuerung).
