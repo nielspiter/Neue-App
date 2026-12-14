@@ -82,3 +82,46 @@ enum PDFMaker {
         return p.thumbnail(of: CGSize(width: width, height: height), for: .mediaBox)
     }
 }
+
+/// Gescannte Seiten sofort sichern, bevor die Erkennung läuft: Bricht die App ab, öffnet der Laufzettel beim
+/// nächsten Start wieder mit denselben Seiten (nur auf dem Gerät, `Application Support/Inbox`).
+enum ScanInbox {
+    static var directory: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent("Inbox", isDirectory: true)
+    }
+
+    static func save(_ images: [UIImage], in dir: URL = directory) {
+        clear(in: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for (i, image) in images.enumerated() {
+            guard let data = image.jpegData(compressionQuality: 0.9) else { continue }
+            let url = dir.appendingPathComponent(String(format: "page-%03d.jpg", i + 1))
+            try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        }
+    }
+
+    static func load(from dir: URL = directory) -> [UIImage] {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        return files.filter { $0.hasSuffix(".jpg") }.sorted()
+            .compactMap { UIImage(contentsOfFile: dir.appendingPathComponent($0).path) }
+    }
+
+    static func clear(in dir: URL = directory) {
+        try? FileManager.default.removeItem(at: dir)
+    }
+}
+
+extension DocStore {
+    /// Texterkennung für ein schon abgelegtes Papier im Hintergrund zu Ende führen (Teilen und Ansehen warten nie darauf).
+    func recognizeLater(_ id: UUID, pages: [UIImage]) {
+        Task { @MainActor in
+            let texts = await TextRecognizer.recognize(pages: pages)
+            guard var doc = docs.first(where: { $0.id == id }) else { return }
+            doc.pageTexts = texts
+            if doc.deadline == nil, let hit = DeadlineFinder.find(pages: texts) { doc.deadline = hit.deadline }
+            update(doc)
+        }
+    }
+}

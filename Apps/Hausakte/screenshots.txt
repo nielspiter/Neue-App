@@ -1,0 +1,10 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
+1-begruessung -shotStage 0
+2-akte -shotStage 2 -seedDemo YES -startTab archive
+3-fristen -shotStage 2 -seedDemo YES -startTab deadlines
+4-notfallmappe -shotStage 2 -seedDemo YES -startTab emergency
+5-ich -shotStage 2 -seedDemo YES -startTab me
+6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+7-akte-dunkel -shotStage 2 -seedDemo YES -startTab archive dark
+8-en-akte -shotStage 2 -seedDemo YES -startTab archive -app.language en
+9-en-fristen -shotStage 2 -seedDemo YES -startTab deadlines -app.language en

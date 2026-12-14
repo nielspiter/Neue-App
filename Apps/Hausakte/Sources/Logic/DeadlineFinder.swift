@@ -81,6 +81,11 @@ enum DeadlineFinder {
                 if let months = monthOffset(in: line) {
                     if kind == .cancelBy {
                         date = calendar.date(byAdding: .month, value: -months, to: date) ?? date
+                        // Ohne Jahr im Papier: Ist die Kündigungsfrist dieses Jahr schon vorbei, gilt die nächste.
+                        if !found.hasYear, date < calendar.startOfDay(for: now) {
+                            let end = calendar.date(byAdding: .year, value: 1, to: found.date) ?? found.date
+                            date = calendar.date(byAdding: .month, value: -months, to: end) ?? date
+                        }
                     } else if kind == .warrantyEnd {
                         date = calendar.date(byAdding: .month, value: months, to: date) ?? date
                     }

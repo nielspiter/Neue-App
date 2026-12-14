@@ -18,7 +18,7 @@ struct FilingDraft {
         let text = pageTexts.joined(separator: "\n")
         let suggestion = Classifier.suggest(text: text)
         let hit = DeadlineFinder.find(pages: pageTexts, now: now)
-        return FilingDraft(title: Classifier.title(for: text, kind: suggestion.kind), kind: suggestion.kind,
+        return FilingDraft(title: pageTexts.isEmpty ? "" : Classifier.title(for: text, kind: suggestion.kind), kind: suggestion.kind,
                            folder: suggestion.folder, folderCertainty: suggestion.certainty, personID: nil,
                            deadline: hit?.deadline, pageTexts: pageTexts, pdf: pdf, pageCount: pageCount)
     }
@@ -34,6 +34,11 @@ struct FilingView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft: FilingDraft?
+    /// Texterkennung läuft noch; Ablegen geht trotzdem (die Erkennung läuft dann im Hintergrund weiter).
+    @State private var recognizing = true
+    /// Felder, die der Nutzer selbst geändert hat; die Erkennung überschreibt sie nicht.
+    @State private var touched: Set<String> = []
+    @State private var titleParts: [String] = []
     @State private var editDeadline = false
     @State private var saveFailed = false
 
@@ -58,6 +63,7 @@ struct FilingView: View {
             if let draft {
                 DeadlineEditor(deadline: draft.deadline, suggestedKind: draft.kind.usualDeadline) { new in
                     self.draft?.deadline = new
+                    touched.insert("deadline")
                 }
             }
         }
@@ -79,6 +85,7 @@ struct FilingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(d)
+                titleChips
                 slip(d)
                 if [.idCard, .passport, .driverLicense].contains(d.kind) {
                     Text(T("filing.idNote")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
@@ -119,15 +126,58 @@ struct FilingView: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 TextField(T("filing.titlePlaceholder"), text: Binding(
-                    get: { draft?.title ?? "" }, set: { draft?.title = $0 }))
+                    get: { draft?.title ?? "" }, set: { draft?.title = $0; touched.insert("title") }))
                     .font(Typo.head(30, .title))
                     .textInputAutocapitalization(.words)
                     .foregroundStyle(Palette.ink)
                 Text(T("filing.pages", d.pageCount)).font(Typo.text(15)).foregroundStyle(Palette.sub)
-                Text(T("filing.recognizedHere")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                if recognizing {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small).tint(Palette.ink)
+                        Text(T("filing.recognizing")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                    }
+                } else {
+                    Text(T("filing.recognizedHere")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                }
             }
         }
         .padding(.horizontal, 20).padding(.top, 8)
+    }
+
+    /// Titel-Bausteine aus dem erkannten Text (Art, Aussteller, Datum) zum Antippen.
+    @ViewBuilder private var titleChips: some View {
+        if !titleParts.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(titleParts, id: \.self) { part in
+                        let on = (draft?.title ?? "").contains(part)
+                        Button {
+                            toggleTitlePart(part)
+                        } label: {
+                            Text(on ? "✓ " + part : "+ " + part).font(Typo.text(14, .semibold, .subheadline))
+                                .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                                .padding(.horizontal, 9).padding(.vertical, 5)
+                                .background(on ? Palette.ink : Color.clear)
+                                .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+            .padding(.top, 10)
+            .accessibilityLabel(T("filing.titleParts"))
+        }
+    }
+
+    private func toggleTitlePart(_ part: String) {
+        guard var d = draft else { return }
+        var parts = titleParts.filter { d.title.contains($0) }
+        if let i = parts.firstIndex(of: part) { parts.remove(at: i) } else { parts.append(part) }
+        let ordered = titleParts.filter { parts.contains($0) }
+        d.title = ordered.joined(separator: " · ")
+        draft = d
+        touched.insert("title")
     }
 
     private func slip(_ d: FilingDraft) -> some View {
@@ -144,6 +194,7 @@ struct FilingView: View {
                 Menu {
                     ForEach(DocKind.allCases) { kind in
                         Button(kind.title) {
+                            touched.insert("kind")
                             draft?.kind = kind
                             if let f = kind.folder { draft?.folder = f; draft?.folderCertainty = .manual }
                             if draft?.title.isEmpty ?? true || DocKind.allCases.map(\.title).contains(draft?.title ?? "") {
@@ -166,7 +217,7 @@ struct FilingView: View {
             } change: {
                 Menu {
                     ForEach(Folder.allCases) { folder in
-                        Button(folder.title) { draft?.folder = folder; draft?.folderCertainty = .manual }
+                        Button(folder.title) { draft?.folder = folder; draft?.folderCertainty = .manual; touched.insert("folder") }
                     }
                 } label: { changeLabel }
             }
@@ -247,23 +298,44 @@ struct FilingView: View {
         days % 30 == 0 && days >= 60 ? T("lead.months", days / 30) : days % 7 == 0 ? T("lead.weeks", days / 7) : T("lead.days", days)
     }
 
+    /// Erst die PDF (sofort ansehbar und ablegbar), dann die Texterkennung; ihr Ergebnis füllt nur Felder,
+    /// die der Nutzer nicht selbst geändert hat.
     private func process() async {
         guard draft == nil else { return }
-        let texts = await TextRecognizer.recognize(pages: pages)
         let pdf = PDFMaker.pdf(from: pages)
-        draft = FilingDraft.make(pageTexts: texts, pdf: pdf, pageCount: pages.count)
+        draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: pages.count)
+        let texts = await TextRecognizer.recognize(pages: pages)
+        let fresh = FilingDraft.make(pageTexts: texts, pdf: pdf, pageCount: pages.count)
+        guard var d = draft else { return }
+        d.pageTexts = texts
+        if !touched.contains("kind") && !touched.contains("folder") {
+            d.kind = fresh.kind
+            d.folder = fresh.folder
+            d.folderCertainty = fresh.folderCertainty
+        }
+        if !touched.contains("deadline") { d.deadline = fresh.deadline }
+        titleParts = Classifier.titleParts(text: texts.joined(separator: "\n"), kind: d.kind)
+        if !touched.contains("title") {
+            d.title = titleParts.prefix(2).joined(separator: " · ")
+            if d.title.isEmpty { d.title = fresh.title }
+        }
+        draft = d
+        recognizing = false
     }
 
     private func file() {
         guard let d = draft else { return }
         let doc = Doc(title: d.title.isEmpty ? d.kind.title : d.title, kind: d.kind, folder: d.folder, personID: d.personID,
                       pageCount: d.pageCount, pageTexts: d.pageTexts, deadline: d.deadline)
+        let saved: Doc
         do {
-            try store.add(doc, pdf: d.pdf)
+            saved = try store.add(doc, pdf: d.pdf)
         } catch {
             saveFailed = true
             return
         }
+        // Erkennung noch nicht fertig: im Hintergrund zu Ende führen, das Papier ist schon abgelegt.
+        if recognizing { store.recognizeLater(saved.id, pages: pages) }
         Haptics.success()
         core.notePositiveMoment()
         if doc.deadline?.remind == true {

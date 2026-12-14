@@ -125,6 +125,46 @@ enum Classifier {
         kind == .other ? (firstLine(of: text) ?? kind.title) : kind.title
     }
 
+    /// Wörter, an denen man einen Aussteller erkennt (Firmenform, Behörde, Versicherer, Bank) – 8 Sprachen.
+    static let issuerWords = ["ag", "gmbh", "se", "kg", "ug", "versicherung", "versicherungen", "bank", "sparkasse", "krankenkasse",
+                              "stadt", "amt", "ltd", "inc", "plc", "insurance", "assurance", "assurances", "sa", "sas", "seguros",
+                              "spa", "srl", "assicurazioni", "lda", "bv", "nv", "verzekeringen", "sp. z o.o.", "ubezpieczenia"]
+
+    private static let issuerRegex: NSRegularExpression? = {
+        let alternation = issuerWords.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        return try? NSRegularExpression(pattern: "(?<![\\p{L}\\p{N}])(?:" + alternation + ")(?![\\p{L}\\p{N}])")
+    }()
+
+    /// Aussteller: erste kurze Zeile mit einem Aussteller-Wort („Nordstern Versicherung AG“).
+    static func issuer(in text: String) -> String? {
+        guard let regex = issuerRegex else { return nil }
+        for raw in text.components(separatedBy: .newlines).prefix(40) {
+            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard (3...42).contains(line.count) else { continue }
+            let folded = TextFold.fold(line)
+            if regex.firstMatch(in: folded, range: NSRange(location: 0, length: (folded as NSString).length)) != nil {
+                return line
+            }
+        }
+        return nil
+    }
+
+    /// Bausteine für den Titel (zum Antippen auf dem Laufzettel): Art, Aussteller, erstes Datum im Text.
+    static func titleParts(text: String, kind: DocKind) -> [String] {
+        var parts: [String] = []
+        if kind != .other { parts.append(kind.title) }
+        if let issuer = issuer(in: text) { parts.append(issuer) }
+        for line in text.components(separatedBy: .newlines) {
+            if let first = DateScan.scan(TextFold.fold(line)).first(where: { $0.hasYear }) {
+                parts.append(first.date.numeric)
+                break
+            }
+        }
+        if parts.isEmpty, let line = firstLine(of: text) { parts.append(line) }
+        var seen = Set<String>()
+        return parts.filter { seen.insert($0).inserted }
+    }
+
     private static func firstLine(of text: String) -> String? {
         text.components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }

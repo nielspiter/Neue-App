@@ -91,7 +91,7 @@ struct EmergencyView: View {
             .padding(.bottom, 24)
         }
         .background(Palette.paper.ignoresSafeArea())
-        .sheet(item: $shared) { file in ShareSheet(items: [file.url]).ignoresSafeArea() }
+        .sheet(item: $shared) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
         .sheet(isPresented: $editContacts) { ContactsEditor() }
     }
 
@@ -249,7 +249,7 @@ struct ContactsEditor: View {
 }
 
 /// Teilen-Menü von iOS (Mail, AirDrop, Dateien, Drucken …).
-struct ShareSheet: UIViewControllerRepresentable {
+struct ActivitySheet: UIViewControllerRepresentable {
     let items: [Any]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {

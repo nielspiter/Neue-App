@@ -73,3 +73,10 @@ extension Date {
         formatted(.dateTime.year().locale(AppLang.locale))
     }
 }
+
+extension Double {
+    /// Betrag in Euro, z. B. „9,99 €“ (nur für den Beispielpreis, echte Preise kommen von Apple).
+    func money(_ currency: String = "EUR") -> String {
+        formatted(.currency(code: currency).locale(AppLang.locale))
+    }
+}

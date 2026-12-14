@@ -49,14 +49,17 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showCamera) {
             DocumentCamera { images in
                 showCamera = false
-                if !images.isEmpty { scanned = ScannedPages(images: images) }
+                if !images.isEmpty { receive(images) }
             }
             .ignoresSafeArea()
         }
         .photosPicker(isPresented: $showPicker, selection: $pickerItems, maxSelectionCount: 10, matching: .images)
         .onChange(of: pickerItems) { _, items in loadPicked(items) }
         .fullScreenCover(item: $scanned) { pages in
-            FilingView(pages: pages.images) { scanned = nil }
+            FilingView(pages: pages.images) {
+                ScanInbox.clear()
+                scanned = nil
+            }
                 .environment(store)
                 .environment(core)
                 .environment(nav)
@@ -161,8 +164,14 @@ struct RootView: View {
                 }
             }
             pickerItems = []
-            if !images.isEmpty { scanned = ScannedPages(images: images) }
+            if !images.isEmpty { receive(images) }
         }
+    }
+
+    /// Seiten zuerst sichern, dann den Laufzettel öffnen.
+    private func receive(_ images: [UIImage]) {
+        ScanInbox.save(images)
+        scanned = ScannedPages(images: images)
     }
 
     private func unlock() {
@@ -179,6 +188,10 @@ struct RootView: View {
             DemoData.seed(into: store)
         }
         if locked { unlock() }
+        if !defaults.bool(forKey: "seedDemo"), scanned == nil {
+            let pending = ScanInbox.load()
+            if !pending.isEmpty { scanned = ScannedPages(images: pending) }
+        }
         replan(store.docs)
     }
 
