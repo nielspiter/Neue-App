@@ -25,14 +25,18 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
-## Stand Teil 3 (15.12. ~00:15 Wien)
-- Erledigt: Name **Etavo** + App-Symbol „Etappen-E“ eingebaut (marke/logo-platz1-etappen-e*.svg, render_appicon.js, AppIcon hell/dunkel/getönt,
-  CFBundleDisplayName, Recipe displayName). SOLL 9c gebaut: Fragensuche (Themen), Abgabe-Bestätigung (Übungsprüfung), „Kurz gesagt“-Tipp + „Ganze Erklärung“
-  (+ Tests). Store-Texte 8 Sprachen (store/texte.md), Astra-Gegenlesen frage-store-fuehrerschein-1 eingereiht.
-- Auftrag 23:05 (leicht und modern): dunkler Stil „Leitlinie“ fällt durch. Claude-Entwürfe v2 (3 helle Grundstile Etappe/Grüne Welle/Morgenfahrt,
-  6 Bildschirme × V1 Marktführer + V2–V4) entstehen in entwuerfe/ (alt → entwuerfe/alt/). Astra: frage-prio-design-fuehrerschein-entwurf-2 (ersetzt -1).
-  Danach: Platz 1 nach Sources/Views/Style.swift übertragen (nur Palette/AppFont/Bausteine), Prüflauf, Frage koordination/projektseite/fragen/fuehrerschein-entwuerfe-v2.json.
-- Läufe: TestFlight 49390486075 und Prüflauf 49390977284 stehen weiter in der Warteschlange (Mac-Rechner aus). Nicht neu starten.
+## Stand Teil 3 (15.12. ~00:50 Wien)
+- Erledigt: Name **Etavo** + App-Symbol „Etappen-E“ (marke/logo-platz1-etappen-e*.svg, render_appicon.js, AppIcon hell/dunkel/getönt).
+  SOLL 9c: Fragensuche, Abgabe-Bestätigung, „Kurz gesagt“-Tipp (+ Tests). 160 Übungsfragen (Sie-Form wie die Prüfung). Store-Texte 8 Sprachen (store/texte.md).
+- Grundstil Fassung 2 (Auftrag 23:05): Entwürfe in entwuerfe/ (quelle/build.py erzeugt alles; alt/ = dunkle Fassung 1). Platz 1 Stil **„Etappe“**
+  (Weiß, Tinte #121417, Leuchtstift #FFD23F nur Markierung, Haarlinien #E6E8EB, Pillen-Knöpfe, Nata Sans 300/400/600) **eingebaut** in Style.swift
+  (Palette/Radius/AppFont), Recipe-Theme (Radius 16, Kapsel-Knöpfe). Frage koordination/projektseite/fragen/fuehrerschein-entwuerfe-v2.json.
+- Astra (anfrage.txt auf cznay1): frage-prio-design-fuehrerschein-entwurf-2 (3 Stile + 12 Bildschirme), frage-store-fuehrerschein-1, frage-name-fuehrerschein-2 (Bestätigung).
+  Ergebnisse in docs/qualitaet/gegenlesen/<id>.md abholen; Design: Astra-HTML rendern, blind gegen unsere V2 abstimmen (bis 3 Runden), ggf. Platz 1 tauschen.
+- Läufe: neuer Prüflauf **49405825338** (heller Stil, Lauf-Zweig neu gesetzt). Alte TestFlight 49390486075 / Prüflauf 49390977284 (dunkler Stand) – Abbruch
+  wurde mir verweigert, Steuerung gebeten. Nach Grün: TestFlight neu anstoßen (testflight.yml, App „Vorfahrt“).
+- Hürde Marke: „Letavo“ UK-Anmeldung Kl. 9 (marke/LIESMICH.md).
+- Nächste Schritte: Prüflauf auswerten/beheben; Astra-Ergebnisse; Bildschirmfotos für den Store (nach grünem Lauf); Themen-Netzdiagramm prüfen (SOLL 9c).
 
 ## Für den Nachfolger „… (Teil 3)“ (Stand 14.12. ~23:15 Wien)
 1. NAME + LOGO ÜBERNEHMEN: Claude-Blindbewertung (marke/bewertung-blind.md) = **Etavo** (17/20) + Symbol S4 = logo-astra-1 „Etappen-E“ (17/20);

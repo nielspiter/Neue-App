@@ -9,3 +9,4 @@
 | 14.12.2026 ~22:15 | 2 | (Wecker) Auftrag 23:40/„Vollgas“: Videos abholen, Nachbesserung | 18 Video-Auswertungen abgeglichen (SOLL 9c), Filter Zahlenfragen/noch nie gesehen gebaut; neuer Prüflauf |
 | 14.12.2026 ~23:15 | 2 | (Wecker) | Astra Runde 1 abgeholt (Etavo), Claude-Blindbewertung → Etavo + Etappen-E; Astra Runde 2 beauftragt; Übergabe an Teil 3 |
 | 15.12.2026 ~00:15 | 2 | (Wecker, Teil 3 übernimmt) | Etavo + App-Symbol eingebaut; Suche/Abgabe-Bestätigung/Kurz-Tipp; Store-Texte 8 Sprachen; helle Entwürfe v2 begonnen, Astra v2 eingereiht |
+| 15.12.2026 ~00:50 | 2 | (Fortsetzung Teil 3) | 160 Fragen; helle Entwürfe Fassung 2, Platz 1 „Etappe“ eingebaut (Nata Sans); Prüflauf 49405825338 |
