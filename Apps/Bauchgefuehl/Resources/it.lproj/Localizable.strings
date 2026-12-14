@@ -225,7 +225,7 @@
 "lex.herbaltea" = "Tisana alle erbe (finocchio, salvia, menta)";
 "lex.herbaltea.d" = "In quantità normali va bene. Alterna le varietà e non berne litri della stessa.";
 "lex.water" = "Acqua, succo diluito con acqua";
-"lex.water.d" = "Meglio bere distribuendo durante il giorno, bene 1,5 litri.";
+"lex.water.d" = "Meglio bere distribuendo durante il giorno, almeno un litro e mezzo abbondante.";
 "lex.baggedsalad" = "Insalata confezionata e tagliata";
 "lex.baggedsalad.d" = "L'insalata già tagliata può contenere listeria. Meglio lavarla e tagliarla tu, fresca.";
 "lex.sprouts" = "Germogli crudi";
@@ -323,7 +323,7 @@
 "answer.was.no" = "La tua risposta: no";
 "source.gil" = "Gesund ins Leben, edizione 2018, da verificare entro fine 2027";
 "source.efsa" = "EFSA, edizione 2015, da verificare entro fine 2027";
-"lexicon.depends" = "Dipende da:";
+"lexicon.depends" = "Dipende:";
 "lexq.softcheese" = "È da latte pastorizzato e lo mangi senza crosta (o gratinato caldo)?";
 "lexq.bluecheese" = "È ben cotto in una salsa o in forno?";
 "lexq.feta" = "Sulla confezione c'è scritto “pastorizzato” o “da latte trattato termicamente”?";
@@ -566,7 +566,7 @@
 "wk.30.you" = "La stanchezza può tornare.";
 "wk.30.tip" = "Tra la settimana 29 e la 32 di solito c'è la terza ecografia importante.";
 "wk.31.baby" = "Il bambino gira la testa da un lato all'altro.";
-"wk.31.you" = "Le contrazioni di assestamento, quando la pancia si indurisce per un attimo, sono frequenti e di solito irregolari.";
+"wk.31.you" = "Le contrazioni preparatorie, quando la pancia si indurisce per un attimo, sono frequenti e di solito irregolari.";
 "wk.31.tip" = "Con il timer delle contrazioni puoi vedere se diventano regolari.";
 "wk.32.baby" = "Le unghie di mani e piedi sono cresciute.";
 "wk.32.you" = "Da ora di solito i controlli sono ogni due settimane.";
@@ -576,7 +576,7 @@
 "wk.33.tip" = "Il calore e un dolce dondolio a quattro zampe fanno bene a molte.";
 "wk.34.baby" = "I polmoni sono già abbastanza sviluppati.";
 "wk.34.you" = "In Germania il congedo di maternità di solito inizia sei settimane prima della data presunta.";
-"wk.34.tip" = "Chiarisci per tempo congedo di maternità ed Elterngeld con il datore di lavoro e la cassa.";
+"wk.34.tip" = "Chiarisci per tempo congedo di maternità ed Elterngeld con il datore di lavoro e l'assicurazione sanitaria.";
 "wk.35.baby" = "Non resta molto spazio per girarsi e i movimenti sono più spinte che calci.";
 "wk.35.you" = "Torna il bisogno frequente di fare pipì.";
 "wk.35.tip" = "Prepara ora del tutto la borsa per l'ospedale.";
@@ -591,7 +591,7 @@
 "wk.38.tip" = "Avvia il timer delle contrazioni appena diventano regolari.";
 "wk.39.baby" = "Il bambino è pronto per il mondo.";
 "wk.39.you" = "Aspettare fa parte del gioco.";
-"wk.39.tip" = "Pochi bambini nascono proprio alla data presunta: due settimane prima o dopo è normale.";
+"wk.39.tip" = "Pochi bambini nascono proprio alla data presunta: due settimane prima o dopo è frequente.";
 "wk.40.baby" = "È arrivata la data presunta del parto.";
 "wk.40.you" = "Da ora di solito si fa un controllo ogni due o tre giorni.";
 "wk.40.tip" = "Fai attenzione ai movimenti; meno del solito? Allora chiama, per favore.";
@@ -660,7 +660,7 @@
 "week.you" = "Tu";
 "week.tip" = "Consiglio";
 "week.a11y" = "Settimana %d";
-"week.source" = "Dimensioni e peso sono valori indicativi approssimativi. Ogni bambino cresce con il suo ritmo. Le domande è meglio parlarne con la tua ostetrica o il tuo medico.";
+"week.source" = "Dimensioni e peso sono valori indicativi approssimativi. Ogni bambino cresce con il suo ritmo. Per qualsiasi domanda è meglio parlarne con la tua ostetrica o il tuo medico.";
 "size.like" = "Grande come";
 "size.mm" = "circa %d mm";
 "size.cm" = "circa %@ cm";
@@ -708,7 +708,7 @@
 "kick.finish" = "Fatto";
 "kick.footer" = "Molte contano fino a sentire 10 movimenti. Se senti nettamente meno movimenti del solito, chiama per favore la tua ostetrica o l'ospedale.";
 "kick.history" = "Finora";
-"kick.empty" = "Ancora nessun giro contato.";
+"kick.empty" = "Ancora nessuna sessione contata.";
 "kick.row" = "%d calci · %@";
 "kick.manual" = "Aggiungi dopo";
 "kick.manual.tag" = "aggiunto dopo";
@@ -739,7 +739,7 @@
 "measure.kind" = "Tipo";
 "measure.date" = "Momento";
 "measure.empty" = "Ancora nessun valore inserito.";
-"measure.footer" = "L'app non valuta i valori. Che cosa significano i tuoi valori lo parli con la tua ostetrica o il tuo medico.";
+"measure.footer" = "L'app non valuta i valori. Che cosa significano i tuoi valori, parlane con la tua ostetrica o il tuo medico.";
 "measure.kg" = "%@ kg";
 "measure.kg.field" = "Peso in kg";
 "measure.upper" = "Valore massimo";
@@ -835,12 +835,12 @@
 "profile.language" = "Lingua";
 "profile.language.header" = "Lingua";
 "profile.language.footer" = "Vale subito. Alcune schermate dell'app (abbonamento, impostazioni) seguono ancora la lingua dell'iPhone.";
-"profile.end" = "Concludi la gravidanza";
+"profile.end" = "Chiudi il diario della gravidanza";
 "profile.end.footer" = "Dopo il parto, o se la gravidanza finisce in modo diverso da come speravi. Decidi tu se le tue annotazioni restano.";
-"profile.end.q" = "Concludere la gravidanza?";
+"profile.end.q" = "Chiudere il diario della gravidanza?";
 "profile.end.msg" = "La data presunta viene rimossa e i promemoria vengono spenti. Abbi cura di te.";
-"profile.end.keep" = "Concludi e conserva le annotazioni";
-"profile.end.delete" = "Concludi ed elimina tutto";
+"profile.end.keep" = "Chiudi e conserva le annotazioni";
+"profile.end.delete" = "Chiudi ed elimina tutto";
 "home.trimester.long" = "%d° trimestre di gravidanza";
 "home.percent" = "%d %% fatto";
 "week.section" = "Sezione";

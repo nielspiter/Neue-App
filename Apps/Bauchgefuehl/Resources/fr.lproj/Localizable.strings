@@ -21,7 +21,7 @@
 "q.finish" = "Vérifier un premier repas";
 "diet.mixed" = "De tout";
 "diet.pescetarian" = "Avec du poisson, sans viande";
-"diet.vegetarian" = "Végétarien";
+"diet.vegetarian" = "Végétarienne";
 "diet.vegan" = "Végane";
 
 /* Appareil photo et analyse */
@@ -42,7 +42,7 @@
 "verdict.ok" = "Rien à signaler";
 "verdict.ok.short" = "Convient";
 "verdict.caution" = "Ça dépend";
-"verdict.caution.short" = "Selon";
+"verdict.caution.short" = "Ça dépend";
 "verdict.avoid" = "Mieux vaut éviter";
 "verdict.avoid.short" = "Mieux vaut éviter";
 "verdict.unclear" = "Refais la photo, s'il te plaît";
@@ -153,15 +153,15 @@
 "lex.rawmilkcheese" = "Fromage au lait cru (pâte molle)";
 "lex.rawmilkcheese.d" = "Si « au lait cru » est écrit sur l'étiquette, mieux vaut éviter. Exception : fromage à pâte dure longuement affiné, sans la croûte.";
 "lex.softcheese" = "Brie, camembert (pasteurisé)";
-"lex.softcheese.d" = "Ça dépend du lait et de la croûte. Au lait pasteurisé, frais et sans la croûte, il convient. Gratiné jusqu'à ce qu'il soit chaud, aussi.";
+"lex.softcheese.d" = "Ça dépend du lait et de la croûte. Au lait pasteurisé, frais et sans la croûte, il convient. Gratiné jusqu'à être brûlant, aussi.";
 "lex.bluecheese" = "Fromage à pâte persillée (gorgonzola, roquefort)";
 "lex.bluecheese.d" = "Ça dépend de la préparation. Froid, mieux vaut éviter ; bien chauffé dans une sauce, il convient.";
 "lex.hardcheese" = "Fromage à pâte dure (gouda, emmental, parmesan)";
 "lex.hardcheese.d" = "Il convient, mais ne mange pas la croûte. Le fromage râpé en sachet, mieux vaut le chauffer.";
 "lex.mozzarella" = "Mozzarella, fromage frais, fromage blanc";
-"lex.mozzarella.d" = "Au lait pasteurisé, il convient. Consomme l'emballage vite une fois ouvert.";
+"lex.mozzarella.d" = "Au lait pasteurisé, il convient. Une fois le paquet ouvert, termine-le vite.";
 "lex.feta" = "Feta, fromage de brebis";
-"lex.feta.d" = "Pasteurisé, c'est bon. Ouvert au comptoir ou au lait cru, mieux vaut éviter.";
+"lex.feta.d" = "Pasteurisé, c'est bon. À la coupe au comptoir ou au lait cru, mieux vaut éviter.";
 "lex.yogurt" = "Yaourt, lait pasteurisé";
 "lex.yogurt.d" = "Convient et apporte du calcium et de l'iode.";
 "lex.softice" = "Glace à l'italienne, glace en vrac";
@@ -173,7 +173,7 @@
 "lex.rawham" = "Jambon cru (Parme, serrano)";
 "lex.rawham.d" = "Séché à l'air et non chauffé. Le jambon cuit est un meilleur choix.";
 "lex.cookedham" = "Jambon cuit, blanc de dinde";
-"lex.cookedham.d" = "Cuit, il convient. Fais-le trancher à la demande ou consomme l'emballage vite.";
+"lex.cookedham.d" = "Cuit, il convient. Fais-le trancher à la demande ou termine vite le paquet.";
 "lex.steakrare" = "Steak saignant ou rosé";
 "lex.steakrare.d" = "Pas cuit à cœur. Demande-le « bien cuit », sans parties roses.";
 "lex.steakdone" = "Viande bien cuite à cœur";
@@ -189,7 +189,7 @@
 "lex.smokedsalmon" = "Saumon fumé, saumon gravlax";
 "lex.smokedsalmon.d" = "Fumé à froid ou mariné, il est cru. Bien chauffé à cœur au four ou à la poêle, il convient.";
 "lex.hotsmoked" = "Poisson fumé à chaud (maquereau, truite)";
-"lex.hotsmoked.d" = "Il peut quand même contenir des listéria. Rechauffé à nouveau correctement, il convient.";
+"lex.hotsmoked.d" = "Il peut quand même contenir des listéria. Réchauffé à nouveau correctement, il convient.";
 "lex.tuna" = "Thon en boîte";
 "lex.tuna.d" = "Peut contenir du mercure. De temps en temps, une petite portion, c'est bon.";
 "lex.salmoncooked" = "Saumon, hareng, colin cuits";
@@ -332,7 +332,7 @@
 "lexq.doener" = "La viande est-elle coupée fraîche et bien chaude ?";
 "lexq.smokedsalmon" = "Est-il bien chauffé à cœur au four ou à la poêle ?";
 "lexq.hotsmoked" = "Est-il de nouveau bien chauffé avant d'être mangé ?";
-"lexq.tiramisu" = "Est-il sûr qu'il est fait sans œuf cru ?";
+"lexq.tiramisu" = "Es-tu sûre qu'il est fait sans œuf cru ?";
 "lexq.sprouts" = "Sont-elles cuites ou poêlées ?";
 "lexq.frozenberries" = "Sont-ils bouillis avant d'être mangés ?";
 "lexq.delisalad" = "Est-elle faite maison et gardée au frais en continu ?";
@@ -378,7 +378,7 @@
 "lex.butter" = "Beurre, crème, crème épaisse";
 "lex.butter.d" = "Au lait pasteurisé, convient.";
 "lex.kefir" = "Kéfir, lait ribot, skyr";
-"lex.kefir.d" = "Du rayon frais, convient. Consomme l'emballage assez vite une fois ouvert.";
+"lex.kefir.d" = "Du rayon frais, convient. Une fois ouvert, termine-le assez vite.";
 "lex.processedcheese" = "Fromage fondu";
 "lex.processedcheese.d" = "Fabriqué avec une forte chaleur, convient.";
 "lex.bakedcheese" = "Fromage gratiné bien chaud";
@@ -453,7 +453,7 @@
 "lex.roe" = "Caviar, œufs de poisson";
 "lex.roe.d" = "Crus, non chauffés. Mieux vaut s'en passer.";
 "lex.surimi" = "Surimi";
-"lex.surimi.d" = "Fabriqué à partir de pâte de poisson chauffée, convient. Consomme l'emballage assez vite.";
+"lex.surimi.d" = "Fabriqué à partir de pâte de poisson chauffée, convient. Termine le paquet assez vite.";
 "lex.whitefish" = "Poisson poêlé ou cuit à la vapeur";
 "lex.whitefish.d" = "Bien cuit à cœur, il convient et apporte de l'iode.";
 "lex.eggliqueur" = "Liqueur d'œuf (advocaat)";
@@ -576,7 +576,7 @@
 "wk.33.tip" = "La chaleur et de doux cercles du bassin à quatre pattes font du bien à beaucoup de femmes.";
 "wk.34.baby" = "Les poumons sont déjà assez bien développés.";
 "wk.34.you" = "En Allemagne, le congé maternité commence en général six semaines avant le terme.";
-"wk.34.tip" = "Clarifie à temps le congé maternité et l'allocation parentale (Elterngeld) avec ton employeur et ta caisse.";
+"wk.34.tip" = "Clarifie à temps le congé maternité et l'allocation parentale (Elterngeld) avec ton employeur et ta caisse d'assurance maladie.";
 "wk.35.baby" = "Il ne reste plus beaucoup de place pour se retourner, les mouvements sont plus des poussées que des coups de pied.";
 "wk.35.you" = "Les envies fréquentes d'uriner sont de retour.";
 "wk.35.tip" = "Finis maintenant de préparer ta valise de maternité.";
@@ -599,7 +599,7 @@
 "wk.41.you" = "Les contrôles sont maintenant rapprochés.";
 "wk.41.tip" = "Parle avec ta sage-femme ou la maternité de la suite à donner.";
 "wk.42.baby" = "Au plus tard maintenant, la naissance est en général déclenchée avec un suivi médical.";
-"wk.42.you" = "Tu as presque réussi.";
+"wk.42.you" = "Tu y es presque.";
 "wk.42.tip" = "Suis les conseils de ta maternité.";
 "size.poppy" = "une graine de pavot";
 "size.sesame" = "une graine de sésame";
@@ -661,7 +661,7 @@
 "week.tip" = "Conseil";
 "week.a11y" = "Semaine %d";
 "week.source" = "La taille et le poids sont des repères approximatifs. Chaque bébé grandit à son rythme. Le mieux est d'en parler avec ta sage-femme ou ton médecin.";
-"size.like" = "Aussi grand qu'";
+"size.like" = "Aussi grand que";
 "size.mm" = "env. %d mm";
 "size.cm" = "env. %@ cm";
 "size.cm.g" = "env. %@ cm · env. %d g";
@@ -835,12 +835,12 @@
 "profile.language" = "Langue";
 "profile.language.header" = "Langue";
 "profile.language.footer" = "S'applique tout de suite. Certaines pages de l'appli (abonnement, réglages) suivent encore la langue de l'iPhone.";
-"profile.end" = "Terminer la grossesse";
+"profile.end" = "Clôturer le suivi de grossesse";
 "profile.end.footer" = "Après la naissance, ou si la grossesse se termine autrement que tu l'espérais. C'est toi qui décides si tes saisies restent.";
-"profile.end.q" = "Terminer la grossesse ?";
+"profile.end.q" = "Clôturer le suivi de grossesse ?";
 "profile.end.msg" = "Le terme sera supprimé et les rappels désactivés. Prends bien soin de toi.";
-"profile.end.keep" = "Terminer, garder les saisies";
-"profile.end.delete" = "Terminer et tout supprimer";
+"profile.end.keep" = "Clôturer, garder les saisies";
+"profile.end.delete" = "Clôturer et tout supprimer";
 "home.trimester.long" = "%de trimestre de grossesse";
 "home.percent" = "%d %% accompli";
 "week.section" = "Rubrique";

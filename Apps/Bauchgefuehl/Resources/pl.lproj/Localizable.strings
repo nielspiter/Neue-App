@@ -40,7 +40,7 @@
 
 /* Ampel */
 "verdict.ok" = "Nic niepokojącego";
-"verdict.ok.short" = "Pasuje";
+"verdict.ok.short" = "W porządku";
 "verdict.caution" = "To zależy";
 "verdict.caution.short" = "Zależy";
 "verdict.avoid" = "Lepiej nie";
@@ -86,7 +86,7 @@
 "home.nodue.title" = "Kiedy masz termin?";
 "home.nodue.button" = "Wpisz termin";
 "home.scan.title" = "Czy mogę to zjeść?";
-"home.scan.body" = "Dotknij na dole okrągłego przycisku i zrób zdjęcie talerza, opakowania albo menu. Bez zdjęcia pomoże lista.";
+"home.scan.body" = "Dotknij okrągłego przycisku na dole i zrób zdjęcie talerza, opakowania albo menu. Bez zdjęcia pomoże lista.";
 "home.scan.button" = "Sprawdź jedzenie";
 "home.lexicon.button" = "Sprawdź na liście bez zdjęcia";
 "home.caffeine.title" = "Kofeina dziś";
@@ -123,7 +123,7 @@
 "tip.t2.3" = "Żelazo jest w roślinach strączkowych, płatkach owsianych i mięsie. Z witaminą C, na przykład z papryką, lepiej się wchłania.";
 "tip.t3.1" = "W ostatnim trymestrze zaleca się około 500 kcal więcej dziennie. Kilka małych posiłków jest często wygodniejsze.";
 "tip.t3.2" = "Jodu potrzebujesz do końca karmienia piersią. Sól jodowana w kuchni pomaga, o tabletkach porozmawiaj z lekarzem.";
-"tip.t3.3" = "Pij dużo: wodę i niesłodzone herbaty. Zioła lepiej zmieniać i nie pić litrami jednego rodzaju.";
+"tip.t3.3" = "Pij dużo: wodę i niesłodzone herbaty. Herbatki ziołowe lepiej zmieniać i nie pić litrami jednego rodzaju.";
 
 /* Fahrplan */
 "road.title" = "Twoja droga przez trymestry";
@@ -132,7 +132,7 @@
 "road.t2" = "Drugi trymestr (od 13+0 do 27+6)";
 "road.t2.d" = "Około 250 kcal więcej dziennie. Ryba dobrze przyrządzona raz lub dwa razy w tygodniu.";
 "road.t3" = "Ostatni trymestr (od 28+0)";
-"road.t3.d" = "Około 500 kcal więcej dziennie, chętnie rozłożone na kilka małych posiłków.";
+"road.t3.d" = "Około 500 kcal więcej dziennie, najlepiej rozłożone na kilka małych posiłków.";
 "road.after" = "Po porodzie";
 "road.after.d" = "W czasie karmienia piersią nadal dbaj o jod. Wiele rzeczy, które teraz są zakazane, potem znów będzie można.";
 "road.action" = "Sprawdź produkty";
@@ -175,7 +175,7 @@
 "lex.cookedham" = "Szynka gotowana, pierś z indyka";
 "lex.cookedham.d" = "Ugotowana, pasuje. Poproś o świeże krojenie albo szybko zużyj opakowanie.";
 "lex.steakrare" = "Stek różowy lub krwisty";
-"lex.steakrare.d" = "W środku niedogotowany. Zamów „well done”, bez różowych miejsc.";
+"lex.steakrare.d" = "W środku niedogotowany. Zamów „dobrze wysmażony”, bez różowych miejsc.";
 "lex.steakdone" = "Mięso całkowicie wysmażone";
 "lex.steakdone.d" = "Pasuje i dostarcza żelazo.";
 "lex.liver" = "Wątróbka, pasztet z wątróbki";
@@ -193,7 +193,7 @@
 "lex.tuna" = "Tuńczyk z puszki";
 "lex.tuna.d" = "Może zawierać rtęć. Od czasu do czasu mała porcja jest w porządku.";
 "lex.salmoncooked" = "Łosoś, śledź, czarniak (ugotowane)";
-"lex.salmoncooked.d" = "Dobrze przyrządzone raz lub dwa razy w tygodniu: dają omega-3 i jod.";
+"lex.salmoncooked.d" = "Zalecane, dobrze przyrządzone, raz lub dwa razy w tygodniu: dostarczają omega-3 i jod.";
 "lex.oysters" = "Ostrygi, surowe owoce morza";
 "lex.oysters.d" = "Na surowo lepiej nie. Krewetki i małże dobrze ugotowane są w porządku.";
 "lex.swordfish" = "Miecznik, rekin, makrela królewska";
@@ -208,7 +208,7 @@
 "lex.jarmayo.d" = "Robi się go z podgrzanego jajka i pasuje.";
 "lex.tiramisu" = "Tiramisu, mus czekoladowy";
 "lex.tiramisu.d" = "Zależy od jajka. Zwykle z surowym jajkiem, wtedy lepiej nie. Zrobione bez surowego jajka, na przykład ze śmietanką, pasuje.";
-"lex.dough" = "Surowe ciasto lub ciasteczka";
+"lex.dough" = "Surowe ciasto (na ciasto lub ciasteczka)";
 "lex.dough.d" = "Surowe jajko i surowa mąka mogą zawierać drobnoustroje. Skosztuj dopiero po upieczeniu.";
 "lex.liquorice" = "Lukrecja";
 "lex.liquorice.d" = "Większych ilości lepiej unikaj. Od czasu do czasu kawałek jest w porządku.";
@@ -225,7 +225,7 @@
 "lex.herbaltea" = "Herbata ziołowa (koper włoski, szałwia, mięta)";
 "lex.herbaltea.d" = "W zwykłych ilościach w porządku. Zmieniaj rodzaje, nie pij litrami jednego.";
 "lex.water" = "Woda, sok z wodą";
-"lex.water.d" = "Najlepiej pić rozłożone na cały dzień, dobre 1,5 litra.";
+"lex.water.d" = "Najlepiej pić rozłożone na cały dzień, co najmniej 1,5 litra.";
 "lex.baggedsalad" = "Sałata pakowana, już pokrojona";
 "lex.baggedsalad.d" = "Wcześniej pokrojona sałata może zawierać listerię. Lepiej sama świeżo umyj i pokrój.";
 "lex.sprouts" = "Surowe kiełki";
@@ -237,7 +237,7 @@
 "lex.delisalad" = "Sałatki gotowe (makaronowa, ziemniaczana)";
 "lex.delisalad.d" = "Z lady trudno ocenić. Domowa i schłodzona to lepszy wybór.";
 "lex.honey" = "Miód";
-"lex.honey.d" = "Dla ciebie w porządku. Dopiero niemowlętom poniżej roku nie wolno dawać miodu.";
+"lex.honey.d" = "Dla ciebie w porządku. Tylko niemowlętom poniżej roku nie wolno dawać miodu.";
 
 /* Verlauf */
 "history.empty.title" = "Jeszcze nic nie sprawdzono";
@@ -354,7 +354,7 @@
 "verdict.moderate" = "W umiarze";
 "disclaimer.noMedication" = "Leków i suplementów nie sprawdzamy. Zapytaj o nie lekarza lub w aptece.";
 "confirm.title" = "Czy składniki się zgadzają?";
-"confirm.sub" = "Widzę: %@. Zanim ocenię, sprawdź krótko, czy lista pasuje.";
+"confirm.sub" = "Widzę: %@. Zanim ocenię, sprawdź krótko, czy lista się zgadza.";
 "confirm.why" = "To, czego nie widać na zdjęciu (sos, nadzienie, stopień wysmażenia), mogę uwzględnić tylko z twoją pomocą.";
 "confirm.yes" = "Tak, zgadza się: pokaż ocenę";
 "confirm.change" = "Zmień składniki";
@@ -455,7 +455,7 @@
 "lex.surimi" = "Surimi";
 "lex.surimi.d" = "Wyrabiane z podgrzanej masy rybnej, pasuje. Szybko zużyj opakowanie.";
 "lex.whitefish" = "Ryba smażona lub duszona";
-"lex.whitefish.d" = "Dobrze wysmażona pasuje i dostarcza jod.";
+"lex.whitefish.d" = "Dobrze przyrządzona pasuje i dostarcza jod.";
 "lex.eggliqueur" = "Adwokat (likier jajeczny)";
 "lex.eggliqueur.d" = "Zawiera alkohol. Dla alkoholu w ciąży nie ma ilości bez ryzyka.";
 "lex.alcfreewine" = "Wino i szampan bezalkoholowe";
@@ -476,7 +476,7 @@
 "lex.avocado.d" = "Pasuje.";
 "lex.seeds" = "Nasiona i pestki";
 "lex.seeds.d" = "Pasują i dostarczają błonnik.";
-"demo.s.salad" = "Kolorowa sałatka, sama myta";
+"demo.s.salad" = "Kolorowa sałatka, umyta w domu";
 "demo.s.salad.r" = "Świeżo umyte warzywa: nic niepokojącego.";
 "demo.s.toast" = "Tost z owocami i serkiem śmietankowym";
 "demo.s.toast.r" = "Pasteryzowany serek śmietankowy i umyte owoce: nic niepokojącego.";
@@ -488,9 +488,9 @@
 "wk.4.you" = "Może akurat nie ma miesiączki, a test pokazuje dwie kreski.";
 "wk.4.tip" = "Codziennie bierz kwas foliowy, najlepiej już od czasu starań o dziecko.";
 "wk.5.baby" = "Zaczyna się tworzyć serce, a także początek mózgu i rdzenia kręgowego.";
-"wk.5.you" = "Tkliwe piersi, zmęczenie albo częste oddawanie moczu są teraz częste.";
+"wk.5.you" = "Tkliwe piersi, zmęczenie albo częste oddawanie moczu zdarzają się teraz często.";
 "wk.5.tip" = "Umów pierwszą wizytę w gabinecie ginekologicznym albo u położnej.";
-"wk.6.baby" = "Na USG często widać już małe, szybkie migotanie serca.";
+"wk.6.baby" = "Na USG często widać już małe, szybkie bicie serca.";
 "wk.6.you" = "U wielu osób w tym czasie zaczynają się nudności, często nie tylko rano.";
 "wk.6.tip" = "Małe posiłki rozłożone na cały dzień pomagają wielu osobom przy nudnościach.";
 "wk.7.baby" = "Ręce i nogi zaczynają rosnąć jako małe pączki.";
@@ -516,7 +516,7 @@
 "wk.13.tip" = "Używaj soli jodowanej i uzupełniaj jod po uzgodnieniu.";
 "wk.14.baby" = "Rosną delikatne włoski, dziecko potrafi marszczyć czoło.";
 "wk.14.you" = "U wielu osób wraca apetyt.";
-"wk.14.tip" = "W drugim trymestrze organizm potrzebuje tylko trochę więcej energii – mniej więcej jednej kanapki dziennie.";
+"wk.14.tip" = "W drugim trymestrze organizm potrzebuje tylko trochę więcej energii – mniej więcej tyle, co jedna kanapka dziennie.";
 "wk.15.baby" = "Dziecko dostrzega światło przez ścianę brzucha jako poświatę.";
 "wk.15.you" = "Okrągły brzuch powoli się pokazuje.";
 "wk.15.tip" = "Wygodne ubrania z miękkim paskiem przynoszą ulgę.";
@@ -576,7 +576,7 @@
 "wk.33.tip" = "Ciepło i delikatne kołysanie w klęku podpartym pomagają wielu osobom.";
 "wk.34.baby" = "Płuca są już dość dobrze rozwinięte.";
 "wk.34.you" = "W Niemczech urlop macierzyński zaczyna się zwykle sześć tygodni przed terminem.";
-"wk.34.tip" = "Urlop macierzyński i zasiłek dla rodziców załatw z pracodawcą i kasą w porę.";
+"wk.34.tip" = "Urlop macierzyński i zasiłek dla rodziców załatw w porę z pracodawcą i ubezpieczycielem.";
 "wk.35.baby" = "Nie ma już wiele miejsca na obracanie się, ruchy są raczej pchaniem niż kopaniem.";
 "wk.35.you" = "Częste parcie na mocz wróciło.";
 "wk.35.tip" = "Spakuj teraz do końca torbę do szpitala.";
@@ -599,7 +599,7 @@
 "wk.41.you" = "Kontrole są teraz częste.";
 "wk.41.tip" = "Porozmawiaj z położną lub szpitalem o dalszym postępowaniu.";
 "wk.42.baby" = "Najpóźniej teraz poród zwykle wywołuje się pod opieką lekarzy.";
-"wk.42.you" = "Prawie ci się udało.";
+"wk.42.you" = "Już prawie koniec.";
 "wk.42.tip" = "Postępuj zgodnie z radą swojego szpitala.";
 "size.poppy" = "ziarenko maku";
 "size.sesame" = "ziarenko sezamu";
@@ -739,7 +739,7 @@
 "measure.kind" = "Rodzaj";
 "measure.date" = "Czas";
 "measure.empty" = "Nie wpisano jeszcze żadnej wartości.";
-"measure.footer" = "Aplikacja nie ocenia wartości. Co oznaczają twoje wartości, omów z położną lub lekarzem.";
+"measure.footer" = "Aplikacja nie ocenia wartości. Znaczenie swoich wartości omów z położną lub lekarzem.";
 "measure.kg" = "%@ kg";
 "measure.kg.field" = "Waga w kg";
 "measure.upper" = "Wartość górna";
@@ -749,7 +749,7 @@
 "measure.chart.a11y" = "Przebieg: %@";
 "sym.today" = "Dziś";
 "sym.mood" = "Nastrój";
-"sym.note" = "Notatka (dobrowolnie)";
+"sym.note" = "Notatka (opcjonalnie)";
 "sym.history" = "Dotychczas";
 "sym.empty" = "Jeszcze nic nie wpisano.";
 "sym.nausea" = "Nudności";
@@ -758,7 +758,7 @@
 "sym.tired" = "Zmęczenie";
 "sym.swelling" = "Spuchnięte stopy";
 "sym.headache" = "Ból głowy";
-"sym.sleep" = "Zły sen";
+"sym.sleep" = "Słabo spałam";
 "sym.cramps" = "Skurcze łydek";
 "sym.constipation" = "Zaparcia";
 "sym.cravings" = "Napady głodu";
@@ -835,12 +835,12 @@
 "profile.language" = "Język";
 "profile.language.header" = "Język";
 "profile.language.footer" = "Obowiązuje od razu. Niektóre strony aplikacji (subskrypcja, ustawienia) nadal korzystają z języka iPhone'a.";
-"profile.end" = "Zakończ ciążę";
-"profile.end.footer" = "Po porodzie – albo gdy ciąża kończy się inaczej, niż się miało nadzieję. Ty decydujesz, czy twoje wpisy zostaną.";
-"profile.end.q" = "Zakończyć ciążę?";
+"profile.end" = "Zamknij śledzenie ciąży";
+"profile.end.footer" = "Po porodzie – albo gdy ciąża kończy się inaczej, niż miałaś nadzieję. Ty decydujesz, czy twoje wpisy zostaną.";
+"profile.end.q" = "Zamknąć śledzenie ciąży?";
 "profile.end.msg" = "Termin zostanie usunięty, a przypomnienia wyłączone. Dbaj o siebie.";
-"profile.end.keep" = "Zakończ, zachowaj wpisy";
-"profile.end.delete" = "Zakończ i usuń wszystko";
+"profile.end.keep" = "Zamknij, zachowaj wpisy";
+"profile.end.delete" = "Zamknij i usuń wszystko";
 "home.trimester.long" = "Trymestr ciąży: %d";
 "home.percent" = "Ukończono: %d %%";
 "week.section" = "Część";

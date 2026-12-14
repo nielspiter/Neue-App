@@ -42,7 +42,7 @@
 "verdict.ok" = "Niets bijzonders";
 "verdict.ok.short" = "Past";
 "verdict.caution" = "Hangt ervan af";
-"verdict.caution.short" = "Soms";
+"verdict.caution.short" = "Hangt af";
 "verdict.avoid" = "Liever niet";
 "verdict.avoid.short" = "Liever niet";
 "verdict.unclear" = "Maak een nieuwe foto";
@@ -221,7 +221,7 @@
 "lex.energy" = "Energiedrankjes";
 "lex.energy.d" = "Veel cafeïne en andere werkzame stoffen. Niet aanbevolen tijdens de zwangerschap.";
 "lex.tonic" = "Tonic, bitter lemon";
-"lex.tonic.d" = "Bevatten kinine. Vermijd het tijdens de zwangerschap.";
+"lex.tonic.d" = "Bevatten kinine. Vermijd ze tijdens de zwangerschap.";
 "lex.herbaltea" = "Kruidenthee (venkel, salie, pepermunt)";
 "lex.herbaltea.d" = "In gebruikelijke hoeveelheden goed. Wissel van soort, drink niet liters van één soort.";
 "lex.water" = "Water, appelsap met water";
@@ -234,10 +234,10 @@
 "lex.frozenberries.d" = "Kook ze voor het eten even op, bijvoorbeeld voor compote of saus.";
 "lex.fruit" = "Fruit en groente, goed gewassen";
 "lex.fruit.d" = "Sterk aanbevolen. Goed wassen, om aarde en bacteriën te verwijderen.";
-"lex.delisalad" = "Gekoelde salades (pasta-, aardappelsalade)";
+"lex.delisalad" = "Kant-en-klare salades (pasta-, aardappelsalade)";
 "lex.delisalad.d" = "Van de toonbank is dit moeilijk in te schatten. Zelfgemaakt en gekoeld is de betere keuze.";
 "lex.honey" = "Honing";
-"lex.honey.d" = "Voor jou is het goed. Pas baby’s onder een jaar mogen geen honing krijgen.";
+"lex.honey.d" = "Voor jou is het goed. Alleen baby’s jonger dan een jaar mogen geen honing krijgen.";
 
 /* Verlauf */
 "history.empty.title" = "Nog niets gecheckt";
@@ -282,7 +282,7 @@
 "paywall.sub" = "Check elke maaltijd, elke verpakking en elke menukaart, zo vaak je wilt.";
 "paywall.b.checks" = "Fotochecks: 3 gratis, met abonnement onbeperkt";
 "paywall.b.label" = "Etiket en ingrediëntenlijst ook checken";
-"paywall.b.lexicon" = "Etenslijst zonder internet (altijd gratis)";
+"paywall.b.lexicon" = "Voedingslijst zonder internet (altijd gratis)";
 "paywall.b.caffeine" = "Cafeïneteller (altijd gratis)";
 "paywall.b.reminder" = "Herinnering voor foliumzuur en jodium (altijd gratis)";
 
@@ -321,8 +321,8 @@
 "answer.unknown" = "Weet ik niet: blijft geel";
 "answer.was.yes" = "Jouw antwoord: ja";
 "answer.was.no" = "Jouw antwoord: nee";
-"source.gil" = "Gesund ins Leben, stand 2018, te controleren tot eind 2027";
-"source.efsa" = "EFSA, stand 2015, te controleren tot eind 2027";
+"source.gil" = "Gesund ins Leben, versie 2018, te herzien vóór eind 2027";
+"source.efsa" = "EFSA, versie 2015, te herzien vóór eind 2027";
 "lexicon.depends" = "Hangt ervan af:";
 "lexq.softcheese" = "Is hij van gepasteuriseerde melk en eet je hem zonder korst (of heet overbakken)?";
 "lexq.bluecheese" = "Is hij in een saus of in de oven goed verhit?";
@@ -346,7 +346,7 @@
 "risk.vitamin_a" = "Risico: te veel vitamine A";
 "risk.herbal" = "Risico: kruiden en werkzame stoffen";
 "risk.sweetener" = "Risico: zoetstof";
-"home.caffeine.source" = "Richtwaarde hooguit 200 mg per dag (EFSA, stand 2015, te controleren tot eind 2027). Hoeveelheden per drankje zijn gemiddelden.";
+"home.caffeine.source" = "Richtwaarde hooguit 200 mg per dag (EFSA, versie 2015, te herzien vóór eind 2027). Hoeveelheden per drankje zijn gemiddelden.";
 "consent.title.own" = "Voordat je je eerste maaltijd checkt";
 "consent.note" = "Met de foto gaan zonder naam mee: je zwangerschapsweek, je gegevens over toxoplasmose en voeding en je cafeïne van vandaag. Daarvan wordt niets opgeslagen.";
 
@@ -498,7 +498,7 @@
 "wk.7.tip" = "Genoeg drinken: water of ongezoete thee.";
 "wk.8.baby" = "Vingers en tenen tekenen zich af, het gezichtje krijgt vorm.";
 "wk.8.you" = "De baarmoeder groeit, trekkerige gevoelens in de onderbuik komen vaak voor.";
-"wk.8.tip" = "Vermijd nu kaas van rauwe melk, rauw vlees en rauwe vis – in de etenslijst lees je waarom.";
+"wk.8.tip" = "Vermijd nu kaas van rauwe melk, rauw vlees en rauwe vis – in de voedingslijst lees je waarom.";
 "wk.9.baby" = "Alle belangrijke organen zijn aangelegd en groeien nu verder.";
 "wk.9.you" = "Veel vrouwen hebben nu stemmingswisselingen.";
 "wk.9.tip" = "Tussen week 9 en 12 is meestal de eerste grote echo.";
@@ -517,7 +517,7 @@
 "wk.14.baby" = "Fijne haartjes groeien, de baby kan het voorhoofd fronsen.";
 "wk.14.you" = "Bij veel vrouwen komt de eetlust terug.";
 "wk.14.tip" = "In het tweede trimester heeft je lichaam maar weinig meer energie nodig – ongeveer een boterham per dag.";
-"wk.15.baby" = "De baby ziet licht door de buikwand als een schemering.";
+"wk.15.baby" = "De baby ziet licht door de buikwand als een zacht schijnsel.";
 "wk.15.you" = "Langzaam zie je een ronde buik.";
 "wk.15.tip" = "Comfortabele kleding met een zachte tailleband is prettig.";
 "wk.16.baby" = "Rug- en nekspieren worden sterker, het hoofdje komt omhoog.";
@@ -540,7 +540,7 @@
 "wk.21.tip" = "Noteer de schopjes als je wilt – zo leer je het ritme van je baby kennen.";
 "wk.22.baby" = "Wenkbrauwen en wimpers zijn er.";
 "wk.22.you" = "Striemen kunnen verschijnen; dat zit in de aanleg, het is niet jouw schuld.";
-"wk.22.tip" = "Insmeren voelt goed, ook al voorkomt het striemen niet zeker.";
+"wk.22.tip" = "Insmeren voelt goed, ook al voorkomt het striemen niet altijd.";
 "wk.23.baby" = "Het gehoor is al goed ontwikkeld, harde geluiden doen de baby opschrikken.";
 "wk.23.you" = "Voeten en enkels zwellen ’s avonds vaker op.";
 "wk.23.tip" = "Benen omhoog en veel drinken helpt veel vrouwen tegen dikke voeten.";
@@ -561,7 +561,7 @@
 "wk.28.tip" = "In het laatste trimester heeft je lichaam iets meer energie nodig – eet gevarieerd, niet voor twee.";
 "wk.29.baby" = "Spieren en longen rijpen verder, de schopjes worden krachtiger.";
 "wk.29.you" = "Kortademigheid komt voor, omdat de baarmoeder omhoog drukt.";
-"wk.29.tip" = "Sta langzaam op, vooral als je ligt.";
+"wk.29.tip" = "Sta langzaam op, vooral als je hebt gelegen.";
 "wk.30.baby" = "Het beenmerg maakt nu bloedcellen aan.";
 "wk.30.you" = "Moeheid kan terugkomen.";
 "wk.30.tip" = "Tussen week 29 en 32 is meestal de derde grote echo.";
@@ -660,7 +660,7 @@
 "week.you" = "Jij";
 "week.tip" = "Tip";
 "week.a11y" = "Week %d";
-"week.source" = "Grootte en gewicht zijn ongeveer. Elke baby groeit in zijn eigen tempo. Vragen bespreek je het best met je verloskundige of arts.";
+"week.source" = "Grootte en gewicht zijn richtwaarden bij benadering. Elke baby groeit in zijn eigen tempo. Vragen bespreek je het best met je verloskundige of arts.";
 "size.like" = "Zo groot als";
 "size.mm" = "ca. %d mm";
 "size.cm" = "ca. %@ cm";
@@ -695,7 +695,7 @@
 "tool.names.sub" = "Jullie lievelingsnamen";
 "tool.bump" = "Buikfoto’s";
 "tool.bump.sub" = "Een foto per week";
-"tool.lexicon" = "Etenslijst";
+"tool.lexicon" = "Voedingslijst";
 "tool.lexicon.sub" = "Wat past, wat niet";
 "tool.checks" = "Gecheckt eten";
 "tool.checks.sub" = "Je fotochecks";
@@ -749,7 +749,7 @@
 "measure.chart.a11y" = "Verloop: %@";
 "sym.today" = "Vandaag";
 "sym.mood" = "Stemming";
-"sym.note" = "Notitie (vrijwillig)";
+"sym.note" = "Notitie (optioneel)";
 "sym.history" = "Tot nu toe";
 "sym.empty" = "Nog niets ingevuld.";
 "sym.nausea" = "Misselijkheid";
@@ -761,7 +761,7 @@
 "sym.sleep" = "Slecht geslapen";
 "sym.cramps" = "Kuitkrampen";
 "sym.constipation" = "Verstopping";
-"sym.cravings" = "Hunkeringen";
+"sym.cravings" = "Trek in eten";
 "mood.1" = "Slecht";
 "mood.2" = "Eerder slecht";
 "mood.3" = "Gaat wel";
@@ -826,7 +826,7 @@
 "report.created" = "Gemaakt op %@";
 "report.due" = "Uitgerekend: %@ · %@";
 "report.note" = "Zelf ingevuld met de app Bauchgefühl. Geen diagnose.";
-"report.file" = "Bauchgefuehl-Bericht";
+"report.file" = "Bauchgefuehl-Rapport";
 "report.footer" = "De laatste 4 weken. De PDF wordt op je iPhone gemaakt en verlaat hem alleen als je hem deelt.";
 "paywall.b.report" = "Rapport als PDF voor verloskundige of arts";
 "paywall.b.lists" = "Ziekenhuistas, geboorteplan, namen";
@@ -835,12 +835,12 @@
 "profile.language" = "Taal";
 "profile.language.header" = "Taal";
 "profile.language.footer" = "Geldt meteen. Sommige pagina’s van de app (abonnement, instellingen) volgen nog de taal van de iPhone.";
-"profile.end" = "Zwangerschap beëindigen";
+"profile.end" = "Zwangerschap afsluiten";
 "profile.end.footer" = "Na de bevalling – of als de zwangerschap anders eindigt dan gehoopt. Jij bepaalt of je invoer blijft.";
-"profile.end.q" = "Zwangerschap beëindigen?";
+"profile.end.q" = "Zwangerschap afsluiten?";
 "profile.end.msg" = "De datum wordt verwijderd en herinneringen worden uitgezet. Zorg goed voor jezelf.";
-"profile.end.keep" = "Beëindigen, invoer bewaren";
-"profile.end.delete" = "Beëindigen en alles verwijderen";
+"profile.end.keep" = "Afsluiten, invoer bewaren";
+"profile.end.delete" = "Afsluiten en alles verwijderen";
 "home.trimester.long" = "Trimester %d van je zwangerschap";
 "home.percent" = "%d %% gedaan";
 "week.section" = "Onderdeel";

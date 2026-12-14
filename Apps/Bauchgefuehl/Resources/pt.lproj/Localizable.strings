@@ -40,7 +40,7 @@
 
 /* Ampel */
 "verdict.ok" = "Nada a assinalar";
-"verdict.ok.short" = "Pode ser";
+"verdict.ok.short" = "Está bem";
 "verdict.caution" = "Depende";
 "verdict.caution.short" = "Conforme";
 "verdict.avoid" = "Melhor não";
@@ -159,7 +159,7 @@
 "lex.hardcheese" = "Queijo duro (Gouda, Emmental, Parmesão)";
 "lex.hardcheese.d" = "Está bem, mas não comas a casca. O queijo ralado de pacote é melhor aquecer.";
 "lex.mozzarella" = "Mozzarella, queijo creme, queijo fresco";
-"lex.mozzarella.d" = "Feito com leite pasteurizado, está bem. Depois de aberta, consome a embalagem depressa.";
+"lex.mozzarella.d" = "Feito com leite pasteurizado, está bem. Depois de aberta a embalagem, consome-o depressa.";
 "lex.feta" = "Feta, queijo de ovelha";
 "lex.feta.d" = "Pasteurizado, está bem. Solto, do balcão, ou de leite cru, melhor não.";
 "lex.yogurt" = "Iogurte, leite pasteurizado";
@@ -168,13 +168,13 @@
 "lex.softice.d" = "Das máquinas podem vir micróbios. O gelado embalado do supermercado é a melhor escolha.";
 "lex.mett" = "Carne picada crua, tártaro, carpaccio";
 "lex.mett.d" = "A carne crua pode conter toxoplasma e salmonela. Evita na gravidez.";
-"lex.salami" = "Salame, chouriço fresco, enchidos crus";
+"lex.salami" = "Salame, chouriço, enchidos crus";
 "lex.salami.d" = "Frio, é curado sem cozedura, por isso melhor não. Cozido na pizza e bem quente, está bem.";
 "lex.rawham" = "Presunto cru (Parma, Serrano)";
 "lex.rawham.d" = "Seco ao ar e não aquecido. O fiambre cozido é a melhor escolha.";
 "lex.cookedham" = "Fiambre cozido, peito de peru";
-"lex.cookedham.d" = "Cozinhado, está bem. Manda cortar na hora ou consome a embalagem depressa.";
-"lex.steakrare" = "Bife mal passado ou sangrento";
+"lex.cookedham.d" = "Cozinhado, está bem. Manda cortar na hora ou, depois de aberta a embalagem, consome-o depressa.";
+"lex.steakrare" = "Bife médio ou mal passado";
 "lex.steakrare.d" = "Não está cozinhado por dentro. Pede-o “bem passado”, sem zonas rosadas.";
 "lex.steakdone" = "Carne bem cozinhada";
 "lex.steakdone.d" = "Está bem e dá ferro.";
@@ -234,7 +234,7 @@
 "lex.frozenberries.d" = "Antes de comer, leva-os a ferver um pouco, por exemplo para compota ou molho.";
 "lex.fruit" = "Fruta e legumes, bem lavados";
 "lex.fruit.d" = "Muito recomendado. Lava bem, para tirar a terra e os micróbios.";
-"lex.delisalad" = "Saladas de charcutaria (de massa, de batata)";
+"lex.delisalad" = "Saladas prontas (de massa, de batata)";
 "lex.delisalad.d" = "Do balcão, é difícil de avaliar. Feita em casa e mantida fria, é a melhor escolha.";
 "lex.honey" = "Mel";
 "lex.honey.d" = "Para ti está bem. Só os bebés com menos de um ano não devem receber mel.";
@@ -278,7 +278,7 @@
 "badge.caffeine_calm.d" = "Sete dias abaixo de 200 mg de cafeína";
 
 /* Bezahlseite */
-"paywall.headline" = "Come com boa disposição";
+"paywall.headline" = "Come com tranquilidade";
 "paywall.sub" = "Verifica cada refeição, cada embalagem e cada ementa, as vezes que quiseres.";
 "paywall.b.checks" = "Verificações por foto: 3 grátis, com subscrição ilimitadas";
 "paywall.b.label" = "Verificar também o rótulo e a lista de ingredientes";
@@ -328,7 +328,7 @@
 "lexq.bluecheese" = "Está bem aquecido num molho ou no forno?";
 "lexq.feta" = "A embalagem diz “pasteurizado” ou “de leite tratado termicamente”?";
 "lexq.softice" = "É gelado embalado do supermercado?";
-"lexq.salami" = "Está cozido na pizza e bem quente?";
+"lexq.salami" = "Está cozido e bem quente, por exemplo na pizza?";
 "lexq.doener" = "A carne foi cortada na hora e está quente?";
 "lexq.smokedsalmon" = "Vai ser bem aquecido no forno ou na frigideira?";
 "lexq.hotsmoked" = "Vai ser aquecido outra vez como deve ser antes de comer?";
@@ -378,18 +378,18 @@
 "lex.butter" = "Manteiga, natas, natas azedas";
 "lex.butter.d" = "De leite pasteurizado, está bem.";
 "lex.kefir" = "Kefir, leitelho, skyr";
-"lex.kefir.d" = "Do frigorífico do supermercado, está bem. Depois de aberta, consome a embalagem em breve.";
+"lex.kefir.d" = "Do frigorífico do supermercado, está bem. Depois de aberto, consome-o em breve.";
 "lex.processedcheese" = "Queijo fundido";
 "lex.processedcheese.d" = "Feito a alta temperatura, está bem.";
 "lex.bakedcheese" = "Queijo gratinado a ferver";
 "lex.bakedcheese.d" = "Gratinado por inteiro e a ferver, qualquer queijo está bem.";
 "lex.chicken" = "Frango, peru (bem cozinhados)";
 "lex.chicken.d" = "Bem cozinhado, está bem. Não deixes a carne crua tocar na salada.";
-"lex.mince" = "Carne picada, bem frita";
-"lex.mince.d" = "Bem frita, sem zonas rosadas, está bem.";
+"lex.mince" = "Carne picada, bem cozinhada";
+"lex.mince.d" = "Bem cozinhada, sem zonas rosadas, está bem.";
 "lex.sausage" = "Salsichas, salsichas cozidas";
 "lex.sausage.d" = "Das embalagens, é melhor comê-las aquecidas; assim estão bem.";
-"lexq.sausage" = "Vai ser aquecida antes de comer?";
+"lexq.sausage" = "Vão ser aquecidas antes de comer?";
 "lex.bratwurst" = "Salsicha para grelhar, bem passada";
 "lex.bratwurst.d" = "Bem passada, está bem.";
 "lex.cannedfish" = "Peixe de conserva (exceto atum)";
@@ -451,9 +451,9 @@
 "lex.broth" = "Sopa, guisado, goulash (cozinhados)";
 "lex.broth.d" = "Bem cozinhado, está bem.";
 "lex.roe" = "Caviar, ovas de peixe";
-"lex.roe.d" = "Cru, não aquecido. Melhor deixar de fora.";
+"lex.roe.d" = "Cruas, não aquecidas. Melhor deixar de fora.";
 "lex.surimi" = "Surimi";
-"lex.surimi.d" = "Feito de pasta de peixe aquecida, está bem. Consome a embalagem depressa.";
+"lex.surimi.d" = "Feito de pasta de peixe aquecida, está bem. Consome-o depressa.";
 "lex.whitefish" = "Peixe frito ou cozido a vapor";
 "lex.whitefish.d" = "Bem cozinhado, está bem e dá iodo.";
 "lex.eggliqueur" = "Licor de ovos";
@@ -485,12 +485,12 @@
 
 /* Woche für Woche */
 "wk.4.baby" = "O óvulo fecundado fixou-se no útero. Dele vão nascer o bebé e a placenta.";
-"wk.4.you" = "Talvez a menstruação esteja a falhar e um teste mostre dois traços.";
+"wk.4.you" = "Talvez a menstruação esteja atrasada e um teste mostre dois traços.";
 "wk.4.tip" = "Toma ácido fólico todos os dias, o melhor é desde que pensaste em ter um bebé.";
 "wk.5.baby" = "O coração começa a formar-se, tal como o início do cérebro e da medula.";
 "wk.5.you" = "Seios sensíveis, cansaço ou vontade frequente de urinar são agora comuns.";
 "wk.5.tip" = "Marca uma primeira consulta de ginecologia e obstetrícia ou com uma enfermeira obstetra.";
-"wk.6.baby" = "Na ecografia vê-se muitas vezes um pequeno e rápido bruxuleio do coração.";
+"wk.6.baby" = "Na ecografia vê-se muitas vezes um pequeno e rápido bater do coração.";
 "wk.6.you" = "Muitas mulheres começam agora a sentir enjoos, muitas vezes não só de manhã.";
 "wk.6.tip" = "Refeições pequenas ao longo do dia ajudam muitas mulheres com os enjoos.";
 "wk.7.baby" = "Braços e pernas começam a crescer como pequenos botões.";
@@ -536,7 +536,7 @@
 "wk.20.you" = "O útero chega mais ou menos ao umbigo.";
 "wk.20.tip" = "Procura já o curso de preparação para o parto e uma enfermeira obstetra para o pós-parto – as vagas são muitas vezes poucas.";
 "wk.21.baby" = "O bebé tem fases de sono e de vigília.";
-"wk.21.you" = "Algumas mulheres têm cãibras nas pernas, sobretudo à noite.";
+"wk.21.you" = "Algumas mulheres têm cãibras na barriga das pernas, sobretudo à noite.";
 "wk.21.tip" = "Se quiseres, anota os pontapés – assim vais conhecendo o ritmo do bebé.";
 "wk.22.baby" = "As sobrancelhas e as pestanas já lá estão.";
 "wk.22.you" = "Podem aparecer estrias; é de família, não é culpa tua.";
@@ -560,8 +560,8 @@
 "wk.28.you" = "Bem-vinda ao último trimestre. As consultas de vigilância passam a ser mais frequentes.";
 "wk.28.tip" = "No último trimestre o corpo precisa de um pouco mais de energia – come de forma equilibrada, não por dois.";
 "wk.29.baby" = "Os músculos e os pulmões continuam a amadurecer e os pontapés ficam mais fortes.";
-"wk.29.you" = "Falta de ar acontece, porque o útero empurra para cima.";
-"wk.29.tip" = "Levanta-te devagar, sobretudo quando estás deitada.";
+"wk.29.you" = "Pode haver falta de ar, porque o útero empurra para cima.";
+"wk.29.tip" = "Levanta-te devagar, sobretudo depois de estares deitada.";
 "wk.30.baby" = "A medula óssea passa agora a produzir células do sangue.";
 "wk.30.you" = "O cansaço pode voltar.";
 "wk.30.tip" = "Entre a semana 29 e a 32 costuma fazer-se a terceira ecografia grande.";
@@ -584,7 +584,7 @@
 "wk.36.you" = "A barriga pode descer um pouco e respirar fica mais fácil.";
 "wk.36.tip" = "Esclarece antes a inscrição na maternidade e o caminho até lá.";
 "wk.37.baby" = "O bebé treina a respiração, a sucção e a preensão.";
-"wk.37.you" = "As contrações podem começar a qualquer momento.";
+"wk.37.you" = "A partir de agora, as contrações podem começar a qualquer momento.";
 "wk.37.tip" = "Com perda de líquido amniótico, sangramento ou preocupação, liga sempre logo para a maternidade ou para a enfermeira obstetra.";
 "wk.38.baby" = "O bebé continua a ganhar gordura, que o mantém quente depois do nascimento.";
 "wk.38.you" = "Dormir custa muitas vezes – pausas de descanso durante o dia ajudam.";
@@ -660,7 +660,7 @@
 "week.you" = "Tu";
 "week.tip" = "Dica";
 "week.a11y" = "Semana %d";
-"week.source" = "O tamanho e o peso são valores aproximados. Cada bebé cresce ao seu ritmo. As dúvidas falam-se melhor com a enfermeira obstetra ou com a médica.";
+"week.source" = "O tamanho e o peso são valores aproximados. Cada bebé cresce ao seu ritmo. O melhor é falar das dúvidas com a enfermeira obstetra ou com a médica.";
 "size.like" = "Do tamanho de";
 "size.mm" = "cerca de %d mm";
 "size.cm" = "cerca de %@ cm";
@@ -718,8 +718,8 @@
 "ctr.idle" = "Toca no botão quando começar uma contração.";
 "ctr.during" = "Contração em curso";
 "ctr.since" = "desde a última contração";
-"ctr.start" = "Contração começa";
-"ctr.stop" = "Contração acaba";
+"ctr.start" = "Começa a contração";
+"ctr.stop" = "Acaba a contração";
 "ctr.hour" = "Última hora";
 "ctr.count" = "Contrações";
 "ctr.avg.duration" = "Duração média";
@@ -739,7 +739,7 @@
 "measure.kind" = "Tipo";
 "measure.date" = "Momento";
 "measure.empty" = "Ainda nenhum valor registado.";
-"measure.footer" = "A app não avalia valores. O que os teus valores significam, falas com a enfermeira obstetra ou com a médica.";
+"measure.footer" = "A app não avalia valores. Fala com a enfermeira obstetra ou com a médica sobre o que significam os teus valores.";
 "measure.kg" = "%@ kg";
 "measure.kg.field" = "Peso em kg";
 "measure.upper" = "Valor máximo";
@@ -759,7 +759,7 @@
 "sym.swelling" = "Pés inchados";
 "sym.headache" = "Dor de cabeça";
 "sym.sleep" = "Dormi mal";
-"sym.cramps" = "Cãibras nas pernas";
+"sym.cramps" = "Cãibras na barriga da perna";
 "sym.constipation" = "Prisão de ventre";
 "sym.cravings" = "Desejos";
 "mood.1" = "Mau";
@@ -826,7 +826,7 @@
 "report.created" = "Criado em %@";
 "report.due" = "Data prevista: %@ · %@";
 "report.note" = "Registado por ti com a app Bauchgefühl. Não é um diagnóstico.";
-"report.file" = "Bauchgefuehl-Bericht";
+"report.file" = "Bauchgefuehl-Relatorio";
 "report.footer" = "As últimas 4 semanas. O PDF é criado no teu iPhone e só sai dele se o partilhares.";
 "paywall.b.report" = "Relatório em PDF para a enfermeira obstetra ou médica";
 "paywall.b.lists" = "Mala da maternidade, plano de parto, nomes";
@@ -835,12 +835,12 @@
 "profile.language" = "Idioma";
 "profile.language.header" = "Idioma";
 "profile.language.footer" = "Vale logo. Algumas páginas da app (subscrição, definições) ainda seguem o idioma do iPhone.";
-"profile.end" = "Terminar a gravidez";
+"profile.end" = "Encerrar o acompanhamento da gravidez";
 "profile.end.footer" = "Depois do parto – ou se a gravidez terminar de modo diferente do esperado. Tu decides se os teus registos ficam.";
-"profile.end.q" = "Terminar a gravidez?";
+"profile.end.q" = "Encerrar o acompanhamento da gravidez?";
 "profile.end.msg" = "A data prevista é removida e os lembretes são desligados. Cuida bem de ti.";
-"profile.end.keep" = "Terminar, manter registos";
-"profile.end.delete" = "Terminar e apagar tudo";
+"profile.end.keep" = "Encerrar e manter registos";
+"profile.end.delete" = "Encerrar e apagar tudo";
 "home.trimester.long" = "%dº trimestre da gravidez";
 "home.percent" = "%d %% concluído";
 "week.section" = "Secção";

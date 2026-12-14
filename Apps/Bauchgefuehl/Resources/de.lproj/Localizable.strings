@@ -835,9 +835,9 @@
 "profile.language" = "Sprache";
 "profile.language.header" = "Sprache";
 "profile.language.footer" = "Gilt sofort. Manche Seiten der App (Abo, Einstellungen) folgen noch der Sprache des iPhones.";
-"profile.end" = "Schwangerschaft beenden";
+"profile.end" = "Schwangerschafts-Begleitung beenden";
 "profile.end.footer" = "Nach der Geburt – oder wenn die Schwangerschaft anders endet als erhofft. Du entscheidest, ob deine Einträge bleiben.";
-"profile.end.q" = "Schwangerschaft beenden?";
+"profile.end.q" = "Begleitung beenden?";
 "profile.end.msg" = "Der Termin wird entfernt und Erinnerungen werden ausgeschaltet. Pass gut auf dich auf.";
 "profile.end.keep" = "Beenden, Einträge behalten";
 "profile.end.delete" = "Beenden und alles löschen";

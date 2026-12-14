@@ -153,18 +153,18 @@
 "lex.rawmilkcheese" = "Queso de leche cruda (blando)";
 "lex.rawmilkcheese.d" = "Si en la etiqueta pone “de leche cruda”, mejor no. Excepción: queso duro muy curado y sin corteza.";
 "lex.softcheese" = "Brie, camembert (pasteurizado)";
-"lex.softcheese.d" = "Depende de la leche y de la corteza. Si es de leche pasteurizada, fresco y sin corteza, va bien. Gratinado hasta que esté caliente, también.";
+"lex.softcheese.d" = "Depende de la leche y de la corteza. Si es de leche pasteurizada, fresco y sin corteza, va bien. Gratinado hasta que esté muy caliente, también.";
 "lex.bluecheese" = "Queso azul (gorgonzola, roquefort)";
 "lex.bluecheese.d" = "Depende de cómo se prepare. Frío, mejor no; muy caliente dentro de una salsa, va bien.";
 "lex.hardcheese" = "Queso duro (gouda, emmental, parmesano)";
 "lex.hardcheese.d" = "Va bien, pero no te comas la corteza. El queso rallado de bolsa, mejor calentarlo.";
 "lex.mozzarella" = "Mozzarella, queso fresco, quark";
-"lex.mozzarella.d" = "Si es de leche pasteurizada, va bien. Consume el envase pronto después de abrirlo.";
+"lex.mozzarella.d" = "Si es de leche pasteurizada, va bien. Una vez abierto el envase, consúmelo pronto.";
 "lex.feta" = "Feta, queso de oveja";
 "lex.feta.d" = "Pasteurizado está bien. A granel del mostrador o de leche cruda, mejor no.";
 "lex.yogurt" = "Yogur, leche pasteurizada";
 "lex.yogurt.d" = "Va bien y aporta calcio y yodo.";
-"lex.softice" = "Helado de máquina, helado abierto";
+"lex.softice" = "Helado de máquina, helado a granel";
 "lex.softice.d" = "En las máquinas pueden aparecer gérmenes. El helado envasado del supermercado es mejor opción.";
 "lex.mett" = "Carne picada cruda, tartar, carpaccio";
 "lex.mett.d" = "La carne cruda puede contener toxoplasma y salmonela. Evítala durante el embarazo.";
@@ -173,7 +173,7 @@
 "lex.rawham" = "Jamón crudo (Parma, serrano)";
 "lex.rawham.d" = "Curado al aire y sin calentar. El jamón cocido es mejor opción.";
 "lex.cookedham" = "Jamón cocido, pechuga de pavo";
-"lex.cookedham.d" = "Cocinado, va bien. Que te lo corten al momento o consume el envase pronto.";
+"lex.cookedham.d" = "Cocinado, va bien. Que te lo corten al momento o, una vez abierto el envase, consúmelo pronto.";
 "lex.steakrare" = "Filete poco hecho o al punto";
 "lex.steakrare.d" = "No está hecho del todo por dentro. Pídelo “muy hecho”, sin partes rosadas.";
 "lex.steakdone" = "Carne bien hecha";
@@ -223,9 +223,9 @@
 "lex.tonic" = "Agua tónica, bitter lemon";
 "lex.tonic.d" = "Contienen quinina. Evítalas durante el embarazo.";
 "lex.herbaltea" = "Infusión de hierbas (hinojo, salvia, menta)";
-"lex.herbaltea.d" = "En cantidades normales está bien. Alterna las clases y no bebas litros de una sola.";
+"lex.herbaltea.d" = "En cantidades normales está bien. Alterna los tipos y no bebas litros de uno solo.";
 "lex.water" = "Agua, zumo con agua";
-"lex.water.d" = "Lo mejor es beber repartido durante el día, bien 1,5 litros.";
+"lex.water.d" = "Lo mejor es beber repartido durante el día, algo más de 1,5 litros.";
 "lex.baggedsalad" = "Ensalada envasada y cortada";
 "lex.baggedsalad.d" = "La ensalada ya cortada puede contener listeria. Mejor lavarla y cortarla tú, fresca.";
 "lex.sprouts" = "Brotes y germinados crudos";
@@ -234,7 +234,7 @@
 "lex.frozenberries.d" = "Antes de comerlos, hiérvelos un momento, por ejemplo para una compota o una salsa.";
 "lex.fruit" = "Fruta y verdura, bien lavadas";
 "lex.fruit.d" = "Muy recomendadas. Lávalas a fondo para quitar tierra y gérmenes.";
-"lex.delisalad" = "Ensaladas de charcutería (de pasta, de patata)";
+"lex.delisalad" = "Ensaladas preparadas (de pasta, de patata)";
 "lex.delisalad.d" = "Del mostrador es difícil de valorar. Hecha en casa y bien fría es mejor opción.";
 "lex.honey" = "Miel";
 "lex.honey.d" = "Para ti está bien. Solo los bebés menores de un año no deben tomar miel.";
@@ -278,7 +278,7 @@
 "badge.caffeine_calm.d" = "Siete días por debajo de 200 mg de cafeína";
 
 /* Bezahlseite */
-"paywall.headline" = "Come con buena sensación";
+"paywall.headline" = "Come con tranquilidad";
 "paywall.sub" = "Revisa cada comida, cada envase y cada carta, tantas veces como quieras.";
 "paywall.b.checks" = "Revisiones con foto: 3 gratis, ilimitadas con suscripción";
 "paywall.b.label" = "Revisar también la etiqueta y la lista de ingredientes";
@@ -321,11 +321,11 @@
 "answer.unknown" = "No lo sé: se queda en amarillo";
 "answer.was.yes" = "Tu respuesta: sí";
 "answer.was.no" = "Tu respuesta: no";
-"source.gil" = "Gesund ins Leben, versión de 2018, a revisar hasta finales de 2027";
-"source.efsa" = "EFSA, versión de 2015, a revisar hasta finales de 2027";
-"lexicon.depends" = "Depende de:";
+"source.gil" = "Gesund ins Leben, versión de 2018, a revisar antes de finales de 2027";
+"source.efsa" = "EFSA, versión de 2015, a revisar antes de finales de 2027";
+"lexicon.depends" = "Depende:";
 "lexq.softcheese" = "¿Es de leche pasteurizada y lo comes sin corteza (o gratinado caliente)?";
-"lexq.bluecheese" = "¿Está muy caliente dentro de una salsa o del horno?";
+"lexq.bluecheese" = "¿Se ha calentado bien en una salsa o en el horno?";
 "lexq.feta" = "¿Pone “pasteurizado” o “de leche tratada térmicamente” en el envase?";
 "lexq.softice" = "¿Es helado envasado del supermercado?";
 "lexq.salami" = "¿Está horneado y bien caliente, por ejemplo en la pizza?";
@@ -346,7 +346,7 @@
 "risk.vitamin_a" = "Riesgo: exceso de vitamina A";
 "risk.herbal" = "Riesgo: hierbas y sustancias activas";
 "risk.sweetener" = "Riesgo: edulcorante";
-"home.caffeine.source" = "Valor orientativo: como máximo 200 mg al día (EFSA, versión de 2015, a revisar hasta finales de 2027). Las cantidades por bebida son valores medios.";
+"home.caffeine.source" = "Valor orientativo: como máximo 200 mg al día (EFSA, versión de 2015, a revisar antes de finales de 2027). Las cantidades por bebida son valores medios.";
 "consent.title.own" = "Antes de revisar tu primera comida";
 "consent.note" = "Con la foto viajan, sin nombre: tu semana de embarazo, tus datos sobre toxoplasmosis y alimentación y tu cafeína de hoy. No se guarda nada de eso.";
 
@@ -378,7 +378,7 @@
 "lex.butter" = "Mantequilla, nata, nata agria";
 "lex.butter.d" = "De leche pasteurizada, va bien.";
 "lex.kefir" = "Kéfir, suero de mantequilla, skyr";
-"lex.kefir.d" = "De la nevera del súper, va bien. Consume el envase pronto después de abrirlo.";
+"lex.kefir.d" = "De la nevera del súper, va bien. Una vez abierto, consúmelo pronto.";
 "lex.processedcheese" = "Queso fundido";
 "lex.processedcheese.d" = "Se elabora con mucho calor, va bien.";
 "lex.bakedcheese" = "Queso gratinado caliente";
@@ -423,7 +423,7 @@
 "lex.grains" = "Pan, copos de avena, arroz, pasta, patatas";
 "lex.grains.d" = "Va bien; los integrales aportan fibra.";
 "lex.nuts" = "Frutos secos, almendras";
-"lex.nuts.d" = "Va bien. No existe prevención de alergias dejando de comerlos.";
+"lex.nuts.d" = "Va bien. Dejar de comerlos no previene las alergias.";
 "lex.tofu" = "Tofu, bebidas vegetales";
 "lex.tofu.d" = "Va bien. Elige bebidas vegetales enriquecidas con calcio.";
 "share.button" = "Compartir resultado";
@@ -453,7 +453,7 @@
 "lex.roe" = "Caviar, huevas de pescado";
 "lex.roe.d" = "Crudas, sin calentar. Mejor evitarlas.";
 "lex.surimi" = "Surimi";
-"lex.surimi.d" = "Se elabora con pasta de pescado calentada, va bien. Consume el envase pronto.";
+"lex.surimi.d" = "Se elabora con pasta de pescado calentada, va bien. Consúmelo pronto.";
 "lex.whitefish" = "Pescado a la plancha o al vapor";
 "lex.whitefish.d" = "Bien hecho, va bien y aporta yodo.";
 "lex.eggliqueur" = "Licor de huevo";
@@ -566,7 +566,7 @@
 "wk.30.you" = "El cansancio puede volver.";
 "wk.30.tip" = "Entre la semana 29 y la 32 suele ser la tercera ecografía importante.";
 "wk.31.baby" = "El bebé gira la cabeza de un lado a otro.";
-"wk.31.you" = "Las contracciones de práctica, cuando la barriga se pone dura un momento, son frecuentes y suelen ser irregulares.";
+"wk.31.you" = "Las contracciones de Braxton Hicks, cuando la barriga se pone dura un momento, son frecuentes y suelen ser irregulares.";
 "wk.31.tip" = "Con el temporizador de contracciones puedes ver si se vuelven regulares.";
 "wk.32.baby" = "Las uñas de las manos y de los pies han crecido.";
 "wk.32.you" = "A partir de ahora, las revisiones suelen ser cada dos semanas.";
@@ -739,7 +739,7 @@
 "measure.kind" = "Tipo";
 "measure.date" = "Momento";
 "measure.empty" = "Todavía no has anotado ningún valor.";
-"measure.footer" = "La app no valora los valores. Lo que significan tus valores lo hablas con tu matrona o tu médico.";
+"measure.footer" = "La app no interpreta tus valores. Lo que significan, háblalo con tu matrona o tu médico.";
 "measure.kg" = "%@ kg";
 "measure.kg.field" = "Peso en kg";
 "measure.upper" = "Valor superior";
@@ -759,7 +759,7 @@
 "sym.swelling" = "Pies hinchados";
 "sym.headache" = "Dolor de cabeza";
 "sym.sleep" = "Dormí mal";
-"sym.cramps" = "Calambres en las piernas";
+"sym.cramps" = "Calambres en los gemelos";
 "sym.constipation" = "Estreñimiento";
 "sym.cravings" = "Antojos";
 "mood.1" = "Mal";
@@ -818,7 +818,7 @@
 "plan.9" = "¿Qué es importante para ti en una cesárea?";
 "plan.10" = "¿Hay miedos que el equipo deba conocer?";
 "bump.add" = "Añadir foto";
-"bump.empty" = "Todavía no hay foto de la barriga. Una foto por semana mostrará después lo bonito que ha crecido tu barriga.";
+"bump.empty" = "Todavía no hay foto de la barriga. Una foto por semana mostrará después cómo ha crecido tu barriga.";
 "bump.week" = "Semana %d";
 "bump.a11y" = "Foto de la barriga de la semana %d";
 "bump.footer" = "Las fotos de la barriga se quedan en la app, en tu iPhone, y no se suben a ningún sitio.";
@@ -835,12 +835,12 @@
 "profile.language" = "Idioma";
 "profile.language.header" = "Idioma";
 "profile.language.footer" = "Se aplica al instante. Algunas pantallas de la app (suscripción, ajustes) siguen todavía el idioma del iPhone.";
-"profile.end" = "Terminar el embarazo";
+"profile.end" = "Cerrar el seguimiento del embarazo";
 "profile.end.footer" = "Después del parto, o si el embarazo termina de otra forma a la esperada. Tú decides si se quedan tus anotaciones.";
-"profile.end.q" = "¿Terminar el embarazo?";
+"profile.end.q" = "¿Cerrar el seguimiento del embarazo?";
 "profile.end.msg" = "Se quitará la fecha prevista y se apagarán los recordatorios. Cuídate mucho.";
-"profile.end.keep" = "Terminar y conservar anotaciones";
-"profile.end.delete" = "Terminar y borrar todo";
+"profile.end.keep" = "Cerrar y conservar anotaciones";
+"profile.end.delete" = "Cerrar y borrar todo";
 "home.trimester.long" = "%dº trimestre del embarazo";
 "home.percent" = "%d %% completado";
 "week.section" = "Apartado";
