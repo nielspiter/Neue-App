@@ -47,6 +47,20 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
   Schlange staut (14 Zeilen, je Lauf 8) – an Steuerung gemeldet.
 - Offen danach: Hinzufügen (Stempel „Erkannt“), Ich-Bildschirm, Einstieg; Bildschirmfotos neu.
 
+## Stand 14.12.2026 17:30 Wien (Konto 2) – HIER WEITERMACHEN
+1. **Astra Runde 1 ist da** (Bericht `docs/qualitaet/gegenlesen/frage-design-paket-1.md` auf cznay1, Zeile auf `# erledigt` gesetzt):
+   Gesamtsieger unser Entwurf A „Briefmarke“, aber „zur Überarbeitung freigegeben“. Einigung + vollständige **Bau-Liste: `entwuerfe/stil2/abstimmung.md`**
+   (9 Punkte: Start konkrete heutige Sendungen, Hinzufügen „Ändern“, Detail Quelle/Abrufzeit, Abholen Datum + Vollbild, Retouren ohne Lineal mit zwei Summen
+   und nächster Handlung, Ich/Einstieg Wortwahl und ehrlicher Datensatz, Plus als Aktionsblatt, Zackenrand sparsamer).
+   → Diese Liste zuerst in `entwuerfe/stil2/gen_stil2.py` (Entwurf) UND in der App umsetzen; dann Runde 2 an Astra (mit Astras eigenen Entwürfen).
+2. **Astra-Entwürfe** (18:35): Zeile `frage-design-paket-entwurf-1` wartet in der Schlange (staut, gemeldet). Bericht → HTML nach `entwuerfe/astra/`, rendern, blind mitbewerten.
+3. **NEU SOLL.md 19:40/19:50 (Marke und Gestaltung):** „Paketlotse“ ist ein deutscher Name → fällt durch. Reihenfolge: internationaler Name (Claude + Astra,
+   SOLL.md 19:40 lesen) → Markenidee → Logo → Grundstile daraus → Bildschirme. Abschnitt „Marke und Gestaltung“ in SOLL.md anlegen, Ergebnis in `marke/`.
+   Funktionen und Abläufe bleiben; Briefmarke-Aufbau bleibt Grundlage, Farben/Schrift ggf. an die Markenidee anpassen (nur `Palette`/`Typo`).
+4. **Prüflauf 9c1a3594** (CI-Lauf 49321111581 auf `claude/paket-lauf`): wartete lange auf einen Mac. Ergebnis prüfen
+   (`gh api repos/nielspiter/Neue-App/actions/runs/49321111581/jobs`); bei Fehlern Logs lesen. Danach neuen Prüflauf mit dem Detail-Umbau
+   (Baum von claude/paket-leitbild per `git commit-tree` auf paket-lauf, dort `scripts/aktive_apps.txt` = nur Paketlotse, Commit ohne [skip ci]).
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |
