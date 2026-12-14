@@ -103,3 +103,4 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fotobearbeitung | Abo-Produkte (3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal) in App Store Connect anlegen | Geld | Preise bestätigen, Produkte anlegen | Inhaber | offen |
 | fotobearbeitung | Schriften Hanken Grotesk + Sometype Mono in der App | Lizenz | OFL-Lizenztexte beilegen | Chat | offen |
 | fotobearbeitung | Schreiben in die Fotomediathek (PhotoKit, Bearbeitung nicht-zerstörend) | Daten | Zugriffs-Texte (NSPhotoLibrary…) ehrlich formulieren, nichts verlässt das Handy | Chat | offen |
+| astrologie | Apple 4.3: Astrologie/Wahrsagen gilt als volle Kategorie (4.3(b) seit 6/2026 strenger) | Apple-Regel | eigenen Nutzen klar belegen (Gerät-only, Himmel per Kamera, Foto-Tagebuch), Prüfnotiz für Apple | Chat/Inhaber | offen |

@@ -513,3 +513,19 @@ Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Lichtprobe/`.
 | 3 | How to Adjust Brightness & Contrast in CapCut Mobile (Color Grade Guide) | ? | https://www.youtube.com/watch?v=5Yh9zsoEb6w | Handy, Regler-Reihe |
 | 4 | Lesson 16 CapCut Mobile Tutorial | ? | https://www.youtube.com/watch?v=opEbzlPaq50 | Menü, Werkzeugleiste |
 | 5 | CapCut Color Correction Tutorial | ? | https://www.youtube.com/watch?v=c_AGRXeHFEQ | Farbe, Export |
+## 2026-12-14 | Astrologie (Ordner Astrologie) | Leitbild Co–Star, Vergleich Nebula
+
+Chat „1 App-Programmierung › Astrologie“ (Konto 1, Zweig `claude/astrologie-leitbild`). Links aus echter Websuche (14.12.2026).
+Je Video: Menüleiste (Zahl, Namen, Reihenfolge), Startseite (Tagessatz, Tun/Lassen), Einstieg (Geburtsdatum/-zeit/-ort, Schritte, Konto/Telefonnummer),
+Geburtshoroskop-Ansicht, Freunde/Kompatibilität (Tipps), Frage stellen/KI, Bezahlseite (wann, Stufen, Preise, Testzeit). Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Astrologie/`.
+
+| Nr. | Link | Wozu |
+|---|---|---|
+| 1 | https://www.youtube.com/watch?v=YICC-W8dLLs | Rundgang Co–Star |
+| 2 | https://www.youtube.com/watch?v=cbz1k2TRzks | Rundgang/Review |
+| 3 | https://www.youtube.com/watch?v=KjtlWZsLI7k | Review |
+| 4 | https://www.youtube.com/watch?v=MvOYqZy3C0U | Review |
+| 5 | https://www.youtube.com/watch?v=yO6lAJlejkw | Abläufe |
+| 6 | https://www.youtube.com/watch?v=liPaAdOt34s | Abläufe |
+| 7 | https://www.youtube.com/watch?v=aN0AtSHxN6Q | Vergleich/Bezahlseite |

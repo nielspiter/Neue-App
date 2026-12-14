@@ -3,61 +3,61 @@
  "name": "Astrologie",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
+ "leitbild": "Co–Star (Vergleich: Nebula)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "aktualisiert": "2026-12-14 Wien",
+ "von": "1 App-Programmierung › Astrologie (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 6,
+ "stand": "Leitbild fertig (Co–Star, Vergleich Nebula), Videos beauftragt. Zweig claude/astrologie-leitbild.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Soll-Konzept mit eigenem Nutzen gegen Apple 4.3 (alles auf dem Gerät, Himmel per Kamera, Foto-Tagebuch mit Transiten).",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Co–Star Branchenführer (ca. 4,3 Mio. aktive Nutzer, Marke); Nebula Vergleich (Umsatzführer)",
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "aus Suchauszügen; App Store selbst nicht abrufbar – Menü/Preise ungeprüft",
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "FAQ zusammengefasst in LEITBILD.md",
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "je 5 Lob-/Kritikpunkte in LEITBILD.md",
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Videos beauftragt (docs/leitbild/videos/auftraege.md)",
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
   },
   {
    "nr": 6,
@@ -72,10 +72,10 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste in LEITBILD.md Abschnitt 6",
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
   },
   {
    "nr": 8,
@@ -284,5 +284,13 @@
   }
  ],
  "verlauf": [],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Astrologie (Co–Star)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Astrologie/LEITBILD.md",
+   "zweig": "claude/astrologie-leitbild"
+  }
+ ]
 }
