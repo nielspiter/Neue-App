@@ -71,6 +71,12 @@ final class LearningStore {
         return rec
     }
 
+    /// „Alle Daten löschen“ aus den Einstellungen des Kerns.
+    func deleteAll() {
+        data = LearningData()
+        if let url { try? FileManager.default.removeItem(at: url) }
+    }
+
     func setExamDate(_ d: Date?) { data.examDate = d; save() }
     func useSignPhoto() { data.signPhotosUsed += 1; save() }
 

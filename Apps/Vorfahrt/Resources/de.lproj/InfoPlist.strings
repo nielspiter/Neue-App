@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Vorfahrt";
+"NSCameraUsageDescription" = "Zum Fotografieren eines Verkehrszeichens, das du erklärt haben möchtest.";
+"NSPhotoLibraryUsageDescription" = "Zum Auswählen eines Fotos von einem Verkehrszeichen.";
