@@ -21,6 +21,7 @@ struct CarFormView: View {
     @State private var km = ""
     @State private var isSaving = false
     @State private var loaded = false
+    @State private var showScanner = false
 
     private static let draftKey = "al.draft"
 
@@ -46,6 +47,15 @@ struct CarFormView: View {
                         field(T("form.place"), text: $car.place, prompt: "Leipzig")
                     }
                     field(T("form.vin"), text: $car.vin, prompt: "WVWZZZAUZGW123456", mono: true)
+                    if VinScannerView.isAvailable {
+                        Button { showScanner = true } label: {
+                            HStack(spacing: 8) {
+                                Glyph(kind: .camera, size: 18)
+                                Text(T("vin.scan"))
+                            }
+                        }
+                        .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
+                    }
                     if !car.vin.isEmpty {
                         FinStrip(vin: VIN(car.vin))
                     }
@@ -67,6 +77,9 @@ struct CarFormView: View {
                     Button(T("common.close")) { dismiss() }
                 }
             }
+        }
+        .sheet(isPresented: $showScanner) {
+            VinScannerView { found in car.vin = found.text }
         }
         .onAppear(perform: load)
         .onChange(of: car) { _, _ in saveDraft() }
