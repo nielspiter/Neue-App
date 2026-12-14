@@ -8,15 +8,16 @@ struct LogView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @State private var speciesFilter: String?
+    @State private var search = ""
     @State private var showManual = false
     let onScan: () -> Void
     /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
 
     private var filtered: [Catch] {
-        guard let speciesFilter else { return catches }
         // Gleiche Gruppen wie in den Rekorden (unbestätigte Arten bilden eine eigene Gruppe).
-        return catches.filter { CatchInsights.groupKey($0) == speciesFilter }
+        let bySpecies = speciesFilter.map { key in catches.filter { CatchInsights.groupKey($0) == key } } ?? catches
+        return CatchInsights.search(bySpecies, for: search)
     }
 
     private struct Day: Identifiable {
@@ -56,7 +57,6 @@ struct LogView: View {
                     Button { showManual = true } label: { Label(T("manual.title"), systemImage: "plus") }
                 }
                 if !catches.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) { filterMenu }
                     ToolbarItem(placement: .topBarTrailing) {
                         ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
                             Label(T("log.export"), systemImage: "square.and.arrow.up")
@@ -77,6 +77,9 @@ struct LogView: View {
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
+                filterChips
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
             ForEach(days) { group in
                 let items = group.items
@@ -86,11 +89,10 @@ struct LogView: View {
                     }
                     .onDelete { offsets in delete(offsets.map { items[$0] }) }
                 } header: {
-                    HStack {
-                        Text(group.id.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        Spacer()
-                        Text(waters(items)).lineLimit(1)
-                    }
+                    // Entwurf Fangbuch-A1: „Sonntag, 13. Dezember · Ammersee“.
+                    Text([group.id.formatted(.dateTime.weekday(.wide).day().month(.wide)), waters(items)]
+                        .filter { !$0.isEmpty }.joined(separator: " · "))
+                        .lineLimit(1)
                 }
             }
             Section {
@@ -102,38 +104,38 @@ struct LogView: View {
             Color.clear.frame(height: 72).listRowBackground(Color.clear)
         }
         .scrollContentBackground(.hidden)
+        .searchable(text: $search, prompt: T("log.search"))
         .onAppear {
             if ScreenshotSupport.shotFocus == "logEnd" { proxy.scrollTo("logEnd", anchor: .bottom) }
         }
         }
     }
 
-    private var filterMenu: some View {
-        Menu {
-            Button {
-                speciesFilter = nil
-            } label: {
-                menuLabel(T("log.filter.all"), selected: speciesFilter == nil)
-            }
-            ForEach(CatchInsights.records(catches)) { record in
-                Button {
-                    speciesFilter = record.key
-                } label: {
-                    menuLabel("\(record.name) (\(record.count))", selected: speciesFilter == record.key)
+    /// Entwurf Fangbuch-A1: Filter als Reihe „Alle 41 · Hecht 9 · Barsch 14 …“ statt eines Menüs.
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(T("log.chip.all") + " \(catches.count)", selected: speciesFilter == nil) { speciesFilter = nil }
+                ForEach(CatchInsights.records(catches)) { record in
+                    chip("\(record.name) \(record.count)", selected: speciesFilter == record.key) {
+                        speciesFilter = speciesFilter == record.key ? nil : record.key
+                    }
                 }
             }
-        } label: {
-            Label(T("log.filter"), systemImage: speciesFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+            .padding(.vertical, 4)
         }
     }
 
-    @ViewBuilder
-    private func menuLabel(_ text: String, selected: Bool) -> some View {
-        if selected {
-            Label(text, systemImage: "checkmark")
-        } else {
+    private func chip(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             Text(text)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .foregroundStyle(selected ? theme.onAccent : Color.primary)
+                .background(selected ? theme.accent : Color.secondary.opacity(0.12), in: Capsule())
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func waters(_ items: [Catch]) -> String {

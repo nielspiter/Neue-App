@@ -407,3 +407,14 @@
 "me.badges.count" = "%d von %d";
 "me.summary" = "%d Fänge · %d Arten · seit %@";
 "me.summary.empty" = "Noch kein Fang. Der erste kommt über den Knopf in der Mitte.";
+
+/* Fang eintragen nach Entwurf Fang-B2 */
+"result.step.species" = "1 · Art";
+"result.step.length" = "2 · Länge";
+"result.step.log" = "3 · Eintrag";
+
+"log.search" = "Art oder Gewässer suchen";
+"log.chip.all" = "Alle";
+
+"stats.species" = "Arten";
+"stats.title" = "Statistik";

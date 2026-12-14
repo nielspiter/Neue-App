@@ -434,6 +434,17 @@ enum CatchInsights {
         Set(catches.map { calendar.startOfDay(for: $0.date) }).count
     }
 
+    /// Suche im Fangbuch (Entwurf Fangbuch-A1): Art, Gewässer, Köder oder Notiz, ohne Groß-/Kleinschreibung und Akzente.
+    static func search(_ catches: [Catch], for text: String) -> [Catch] {
+        let query = text.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return catches }
+        return catches.filter { item in
+            [item.displaySpecies, item.water, item.bait.title, item.note].contains {
+                $0.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+            }
+        }
+    }
+
     static func waters(_ catches: [Catch]) -> [String] {
         let names = catches.map { $0.water.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         var seen = Set<String>()

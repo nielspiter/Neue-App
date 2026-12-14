@@ -31,6 +31,13 @@ struct RecordsView: View {
                                        actionTitle: T("scan.button"), action: onScan)
                             .padding(.top, 40)
                     } else {
+                        // Entwurf Statistik-B1 (Platz 1): oben drei Zahlen, dann Rekorde je Art als Balken, Köder, Beißzeit, Monate.
+                        HStack(spacing: 10) {
+                            StatTile(value: "\(catches.count)", label: T("water.today.count"), systemImage: "fish.fill")
+                            StatTile(value: "\(records.count)", label: T("stats.species"), systemImage: "square.grid.3x3.fill")
+                            StatTile(value: "\(catches.filter(\.released).count)", label: T("water.today.released"),
+                                     systemImage: "arrow.uturn.backward")
+                        }
                         recordSection
                         baitSection
                         BiteSection(catches: catches).id("bite")
@@ -48,7 +55,7 @@ struct RecordsView: View {
             }
             }
             .screenBackground()
-            .navigationTitle(T("tab.records"))
+            .navigationTitle(T("stats.title"))
     }
 
     // MARK: Rekorde
@@ -95,14 +102,30 @@ struct RecordsView: View {
         }
     }
 
+    /// Längster Rekord aller Arten: Maßstab für die Balken.
+    private var longestOverall: Double { records.map { max($0.longestCm, $0.estimatedCm) }.max() ?? 0 }
+
     private func recordRow(_ record: SpeciesRecord) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(record.name).font(theme.font(.body, weight: .semibold))
                 Text(record.averageCm > 0 ? T("records.row.detail", record.count, CatchInsights.cm(record.averageCm))
                                           : T("records.row.count", record.count))
                     .font(theme.font(.caption))
                     .foregroundStyle(.secondary)
+                let value = record.longestMeasured ? record.longestCm : record.estimatedCm
+                if value > 0, longestOverall > 0 {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.secondary.opacity(0.12))
+                            // Geschätzte Längen nur blass: sie zählen nicht als Rekord.
+                            Capsule().fill(record.longestMeasured ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.35)))
+                                .frame(width: max(geo.size.width * CGFloat(value / longestOverall), 6))
+                        }
+                    }
+                    .frame(height: 6)
+                    .accessibilityHidden(true)
+                }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {

@@ -482,6 +482,19 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(text.contains(day(3, 5).formatted(.dateTime.month(.wide).year())), text)
     }
 
+    /// Fangbuch-Suche (Entwurf Fangbuch-A1).
+    func testLogSearch() throws {
+        let a = Catch(analysis: try demo().cleaned, species: .pike, region: .by, lengthCm: 60, measured: true, bait: .softbait,
+                      water: "Ammersee", released: true, photo: nil)
+        let b = Catch(analysis: try demo().cleaned, species: .perch, region: .by, lengthCm: 25, measured: true, bait: .spinner,
+                      water: "Alte Isar", released: false, photo: nil)
+        XCTAssertEqual(CatchInsights.search([a, b], for: "  ").count, 2)
+        XCTAssertEqual(CatchInsights.search([a, b], for: "ammer").map(\.water), ["Ammersee"])
+        XCTAssertEqual(CatchInsights.search([a, b], for: "ISAR").map(\.water), ["Alte Isar"])
+        XCTAssertEqual(CatchInsights.search([a, b], for: FishSpecies.perch.title).map(\.water), ["Alte Isar"])
+        XCTAssertTrue(CatchInsights.search([a, b], for: "Zzz").isEmpty)
+    }
+
     func testLengthText() {
         XCTAssertTrue(CatchInsights.cm(64).hasPrefix("64"))
         XCTAssertNil(CatchInsights.weight(0))

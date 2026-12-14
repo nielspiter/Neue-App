@@ -89,14 +89,18 @@ struct CatchResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Entwurf Fang-B2 (Platz 1): das Urteil ganz oben, dann nummeriert Art, Länge, Eintrag auf einer Seite.
                 VerdictBanner(verdict: verdict, areaNote: outcome.areaNote, lookalike: outcome.lookalike)
                     .animation(.easeInOut, value: verdict)
-                measureCard
                 header
+                SectionHeader(T("result.step.species"))
                 speciesCard
+                SectionHeader(T("result.step.length"))
                 boardCard
-                rulesCard
+                measureCard
+                SectionHeader(T("result.step.log"))
                 logCard
+                rulesCard
                 extras
                 if isDemo { DemoPill() }
             }
@@ -112,7 +116,7 @@ struct CatchResultView: View {
         ZStack(alignment: .bottomLeading) {
             Image(uiImage: image)
                 .resizable().scaledToFill()
-                .frame(height: 180)
+                .frame(height: 150)
                 .frame(maxWidth: .infinity)
                 .clipped()
                 .accessibilityHidden(true)

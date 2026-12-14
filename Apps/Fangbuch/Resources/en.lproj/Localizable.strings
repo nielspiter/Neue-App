@@ -407,3 +407,14 @@
 "me.badges.count" = "%d of %d";
 "me.summary" = "%d catches · %d species · since %@";
 "me.summary.empty" = "No catch yet. The first one starts with the button in the middle.";
+
+/* Log a catch after design Fang-B2 */
+"result.step.species" = "1 · Species";
+"result.step.length" = "2 · Length";
+"result.step.log" = "3 · Entry";
+
+"log.search" = "Search species or water";
+"log.chip.all" = "All";
+
+"stats.species" = "Species";
+"stats.title" = "Statistics";
