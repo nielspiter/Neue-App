@@ -1,0 +1,216 @@
+import Foundation
+
+/// Erzeugt eine E-Rechnung nach EN 16931 im Format XRechnung 3.0 (Syntax UN/CEFACT CII).
+/// Nur Rechnungen, keine Angebote. Was fehlt, zeigt `Checklist` vorher an.
+enum XRechnungCII {
+    static let customizationID = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+    static let profileID = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+
+    static func xml(for source: BillingDocument, company: Company) -> String {
+        var doc = source
+        doc.items = doc.items.filter { !$0.isSuggestion }
+        if company.isSmallBusiness {
+            for i in doc.items.indices { doc.items[i].tax = .smallBusiness }
+        }
+        let totals = doc.totals
+        let seller = company.party, buyer = doc.customer
+        var x = XMLWriter()
+        x.raw("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
+        x.open("rsm:CrossIndustryInvoice", attrs: [
+            ("xmlns:rsm", "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"),
+            ("xmlns:ram", "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"),
+            ("xmlns:qdt", "urn:un:unece:uncefact:data:standard:QualifiedDataType:100"),
+            ("xmlns:udt", "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100")
+        ])
+        x.open("rsm:ExchangedDocumentContext")
+        x.open("ram:BusinessProcessSpecifiedDocumentContextParameter"); x.leaf("ram:ID", profileID); x.close()
+        x.open("ram:GuidelineSpecifiedDocumentContextParameter"); x.leaf("ram:ID", customizationID); x.close()
+        x.close()
+
+        x.open("rsm:ExchangedDocument")
+        x.leaf("ram:ID", doc.number)
+        x.leaf("ram:TypeCode", doc.kind.typeCode)
+        x.date("ram:IssueDateTime", doc.issueDate)
+        if !doc.note.isEmpty { x.open("ram:IncludedNote"); x.leaf("ram:Content", doc.note); x.close() }
+        x.close()
+
+        x.open("rsm:SupplyChainTradeTransaction")
+        for (index, item) in doc.items.enumerated() {
+            x.open("ram:IncludedSupplyChainTradeLineItem")
+            x.open("ram:AssociatedDocumentLineDocument"); x.leaf("ram:LineID", String(index + 1)); x.close()
+            x.open("ram:SpecifiedTradeProduct")
+            x.leaf("ram:Name", item.title)
+            if !item.detail.isEmpty { x.leaf("ram:Description", item.detail) }
+            x.close()
+            x.open("ram:SpecifiedLineTradeAgreement")
+            x.open("ram:NetPriceProductTradePrice"); x.leaf("ram:ChargeAmount", Money.xml(item.unitPriceCents)); x.close()
+            x.close()
+            x.open("ram:SpecifiedLineTradeDelivery")
+            x.leaf("ram:BilledQuantity", Money.quantityXML(item.quantityMilli), attrs: [("unitCode", item.unit.rawValue)])
+            x.close()
+            x.open("ram:SpecifiedLineTradeSettlement")
+            x.open("ram:ApplicableTradeTax")
+            x.leaf("ram:TypeCode", "VAT")
+            x.leaf("ram:CategoryCode", item.tax.category.rawValue)
+            x.leaf("ram:RateApplicablePercent", item.tax.percentText)
+            x.close()
+            x.open("ram:SpecifiedTradeSettlementLineMonetarySummation"); x.leaf("ram:LineTotalAmount", Money.xml(item.netCents)); x.close()
+            x.close()
+            x.close()
+        }
+
+        x.open("ram:ApplicableHeaderTradeAgreement")
+        x.leaf("ram:BuyerReference", doc.buyerReference)
+        x.open("ram:SellerTradeParty")
+        x.leaf("ram:Name", seller.name)
+        x.open("ram:DefinedTradeContact")
+        x.leaf("ram:PersonName", seller.contactPerson)
+        x.open("ram:TelephoneUniversalCommunication"); x.leaf("ram:CompleteNumber", seller.phone); x.close()
+        x.open("ram:EmailURIUniversalCommunication"); x.leaf("ram:URIID", seller.email); x.close()
+        x.close()
+        address(&x, seller)
+        x.open("ram:URIUniversalCommunication"); x.leaf("ram:URIID", seller.email, attrs: [("schemeID", "EM")]); x.close()
+        if !seller.vatID.isEmpty {
+            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", seller.vatID, attrs: [("schemeID", "VA")]); x.close()
+        }
+        if !seller.taxNumber.isEmpty {
+            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", seller.taxNumber, attrs: [("schemeID", "FC")]); x.close()
+        }
+        x.close()
+        x.open("ram:BuyerTradeParty")
+        x.leaf("ram:Name", buyer.name)
+        address(&x, buyer)
+        if !buyer.email.isEmpty {
+            x.open("ram:URIUniversalCommunication"); x.leaf("ram:URIID", buyer.email, attrs: [("schemeID", "EM")]); x.close()
+        }
+        if !buyer.vatID.isEmpty {
+            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", buyer.vatID, attrs: [("schemeID", "VA")]); x.close()
+        }
+        x.close()
+        x.close()
+
+        x.open("ram:ApplicableHeaderTradeDelivery")
+        if let service = doc.serviceDate {
+            x.open("ram:ActualDeliverySupplyChainEvent"); x.date("ram:OccurrenceDateTime", service); x.close()
+        }
+        x.close()
+
+        x.open("ram:ApplicableHeaderTradeSettlement")
+        x.leaf("ram:InvoiceCurrencyCode", "EUR")
+        if !company.iban.isEmpty {
+            x.open("ram:SpecifiedTradeSettlementPaymentMeans")
+            x.leaf("ram:TypeCode", "58")
+            x.open("ram:PayeePartyCreditorFinancialAccount"); x.leaf("ram:IBANID", company.iban.replacingOccurrences(of: " ", with: "")); x.close()
+            x.close()
+        }
+        for part in totals.breakdown {
+            x.open("ram:ApplicableTradeTax")
+            x.leaf("ram:CalculatedAmount", Money.xml(part.taxCents))
+            x.leaf("ram:TypeCode", "VAT")
+            if let reason = exemptionReason(part.rate.category) { x.leaf("ram:ExemptionReason", reason) }
+            x.leaf("ram:BasisAmount", Money.xml(part.basisCents))
+            x.leaf("ram:CategoryCode", part.rate.category.rawValue)
+            x.leaf("ram:RateApplicablePercent", part.rate.percentText)
+            x.close()
+        }
+        for part in totals.breakdown where part.allowanceCents != 0 {
+            x.open("ram:SpecifiedTradeAllowanceCharge")
+            x.open("ram:ChargeIndicator"); x.leaf("udt:Indicator", "false"); x.close()
+            x.leaf("ram:ActualAmount", Money.xml(part.allowanceCents))
+            x.leaf("ram:Reason", "Rabatt")
+            x.open("ram:CategoryTradeTax")
+            x.leaf("ram:TypeCode", "VAT")
+            x.leaf("ram:CategoryCode", part.rate.category.rawValue)
+            x.leaf("ram:RateApplicablePercent", part.rate.percentText)
+            x.close()
+            x.close()
+        }
+        x.open("ram:SpecifiedTradePaymentTerms")
+        if let due = doc.dueDate {
+            x.leaf("ram:Description", "Zahlbar ohne Abzug bis " + germanDate(due))
+            x.date("ram:DueDateDateTime", due)
+        } else {
+            x.leaf("ram:Description", "Zahlbar sofort ohne Abzug")
+        }
+        x.close()
+        x.open("ram:SpecifiedTradeSettlementHeaderMonetarySummation")
+        x.leaf("ram:LineTotalAmount", Money.xml(totals.lineNetCents))
+        if totals.allowanceCents != 0 { x.leaf("ram:AllowanceTotalAmount", Money.xml(totals.allowanceCents)) }
+        x.leaf("ram:TaxBasisTotalAmount", Money.xml(totals.taxBasisCents))
+        x.leaf("ram:TaxTotalAmount", Money.xml(totals.taxCents), attrs: [("currencyID", "EUR")])
+        x.leaf("ram:GrandTotalAmount", Money.xml(totals.grossCents))
+        if totals.prepaidCents != 0 { x.leaf("ram:TotalPrepaidAmount", Money.xml(totals.prepaidCents)) }
+        x.leaf("ram:DuePayableAmount", Money.xml(totals.dueCents))
+        x.close()
+        x.close()
+        x.close()
+        x.close()
+        return x.text
+    }
+
+    static func exemptionReason(_ category: TaxCategory) -> String? {
+        switch category {
+        case .exempt: "Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG"
+        case .reverseCharge: "Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)"
+        case .standard, .zeroRated: nil
+        }
+    }
+
+    private static func address(_ x: inout XMLWriter, _ p: Party) {
+        x.open("ram:PostalTradeAddress")
+        x.leaf("ram:PostcodeCode", p.postcode)
+        x.leaf("ram:LineOne", p.street)
+        x.leaf("ram:CityName", p.city)
+        x.leaf("ram:CountryID", p.countryCode)
+        x.close()
+    }
+
+    static func germanDate(_ date: Date) -> String {
+        let c = Calendar(identifier: .gregorian).dateComponents(in: TimeZone(identifier: "Europe/Berlin")!, from: date)
+        return String(format: "%02d.%02d.%04d", c.day ?? 1, c.month ?? 1, c.year ?? 2000)
+    }
+
+    static func fileName(for doc: BillingDocument) -> String {
+        "XRechnung-" + doc.number.replacingOccurrences(of: "/", with: "-") + ".xml"
+    }
+}
+
+/// Kleiner XML-Schreiber mit Einrückung und Maskierung.
+struct XMLWriter {
+    private(set) var text = ""
+    private var stack: [String] = []
+
+    mutating func raw(_ line: String) { text += line + "\n" }
+
+    mutating func open(_ name: String, attrs: [(String, String)] = []) {
+        text += indent + "<" + name + attributes(attrs) + ">\n"
+        stack.append(name)
+    }
+
+    mutating func close() {
+        let name = stack.removeLast()
+        text += indent + "</" + name + ">\n"
+    }
+
+    mutating func leaf(_ name: String, _ value: String, attrs: [(String, String)] = []) {
+        text += indent + "<" + name + attributes(attrs) + ">" + Self.escape(value) + "</" + name + ">\n"
+    }
+
+    mutating func date(_ name: String, _ date: Date) {
+        let c = Calendar(identifier: .gregorian).dateComponents(in: TimeZone(identifier: "Europe/Berlin")!, from: date)
+        open(name)
+        leaf("udt:DateTimeString", String(format: "%04d%02d%02d", c.year ?? 2000, c.month ?? 1, c.day ?? 1), attrs: [("format", "102")])
+        close()
+    }
+
+    private var indent: String { String(repeating: "  ", count: stack.count) }
+
+    private func attributes(_ attrs: [(String, String)]) -> String {
+        attrs.map { " \($0.0)=\"\(Self.escape($0.1))\"" }.joined()
+    }
+
+    static func escape(_ s: String) -> String {
+        s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
+    }
+}
