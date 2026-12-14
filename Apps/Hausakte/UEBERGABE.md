@@ -19,7 +19,16 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - 20:20: Astra wieder da. Läufe nie parallel: nur dispatchen (gh api …/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1), wenn kein
   Konzept-Gegenlesen-Lauf läuft und offene Zeilen da sind. Unsere Zeile frage-design-hausakte-entwurf-1 ist noch offen (Lauf 49341054840 war 17:55 Wien pending).
 
-## Stand 22:45 UTC (Teil 2) – ZUERST LESEN
+## Stand 22:58 UTC (Teil 3) – ZUERST LESEN
+- **Name: Folenda** (Astra 26/30 + Claude-Unter-Agent 25/30, beide Platz 1) – eingebaut in Config/Base.xcconfig, Recipe.swift AppBrand, docs/hausakte/*.html. Ordner/IDs bleiben „Hausakte“.
+- **Aussehen nach Projektstandard Design (cznay1 koordination/DESIGN_STANDARD.md)**: Palette in Recipe.swift (Grund #F6F7F9, Karten weiß, Linien #ECEDF0, Akzent Amethyst #9A3BD9, Radius 20),
+  Typo in Views/Brand.swift = Systemschrift (Zahlen gerundet), keine Versal-Titel, Karten mit feiner Linie + leichtem Schatten, Pillenknöpfe, Scannen-Knopf Amethyst. Commit 9ba7dbeb (auf scanner-lauf), Prüflauf 49411368164.
+  Rest: Notfallmappen-PDF nutzt noch Big Shoulders/Hanken/JetBrains (EmergencyBinder.swift) → bei nächster Runde auf Systemschrift; MeView „Stempel“ entschärfen.
+- Logo: alte L1–L7 fallen durch den Standard. Neu: marke/logo-v2 (K1 F mit Reiter, K2 Mappe mit Uhr, K3 Blatt mit Markierung) + Astra frage-logo-folenda-1 (eingereiht 22:55).
+- Astra-Entwurf frage-design-hausakte-entwurf-1 **ersetzt** durch frage-design-folenda-2 (neuer Standard). Beide in cznay1 anfrage.txt; Lauf 49411215003 lief gerade → nicht parallel dispatchen, beim nächsten Wecker prüfen und ggf. dispatchen.
+- Danach: Astra-Ergebnisse abholen → blinde Abstimmung (Logo, Grundstil, Bildschirme) → Platz 1 einbauen → App-Symbol (Assets) aus Logo-Platz-1 → Bildschirmfotos → Übersetzungen gegenlesen → TestFlight.
+
+## Stand 22:45 UTC (Teil 2)
 - **Bau Runde 1 fertig, Prüflauf grün:** CI-Lauf 49393067677 auf Wegwerf-Zweig `claude/scanner-lauf` (Commit f9e558e2 = Code 3d250acd + scripts/aktive_apps.txt nur „Hausakte“; NIE einmischen) – App bauen ok, 19 Tests, 0 Fehler. Auf `scanner-leitbild` wird die App nicht gebaut (aktive_apps.txt), deshalb Prüfläufe immer über `scanner-lauf` (Code dorthin nachziehen: rebase/cherry-pick, aktive_apps-Commit oben behalten).
 - Inhalt: Menü Akte·Fristen·[Scannen]·Notfallmappe·Ich; VisionKit, Vision-Texterkennung, Fristen mit Textstelle (8 Sprachen, nie raten), PDFKit, lokaler Speicher, Notfallmappe „Für wen?“ mit Inhaltsverzeichnis, Face ID, Sprachauswahl 8 Sprachen, Bezahlseite gratis 15 Papiere / Jahr 9,99 € (+ lifetime 19,99 € vorbereitet), Seiten sofort gesichert, Erkennung im Hintergrund, Titel-Bausteine.
 - Anzeigename an einer Stelle: Config/Base.xcconfig APP_DISPLAY_NAME + Recipe.swift AppBrand.displayName (vorläufig „Clasio“ → nach Namensentscheid tauschen, wahrscheinlich „Folenda“).
