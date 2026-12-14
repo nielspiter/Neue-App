@@ -28,6 +28,10 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 - **Nicht kompiliert** (kein Mac, CI-App-Bau pausiert durch scripts/aktive_apps.txt, Commits [skip ci]). Unter-Agent hat den Code gelesen: alle Kern-Aufrufe passen, Tests von Hand nachgerechnet, nur `Self.` in Eu261 ergänzt. Erster echter Bau: Prüflauf (Schritt 5 unten).
 - Astra `frage-design-flugtracker-1`: Lauf 49339915189 wurde abgebrochen; Lauf 49337277988 läuft, 49342735267 wartet → Ergebnis-Datei abwarten, nicht parallel starten.
 
+## Stand 14.12.2026 21:55 Wien
+- Astra-Design-Ergebnis noch nicht da (Läufe 49385352801 läuft, 49389332431 wartet). Nicht parallel starten.
+- Marke begonnen: `marke/namen.md` (8 Namen, vorläufig Platz 1 Paxly, 2 Boarda, 3 Volaro, ungeprüft). Astra-Auftrag `frage-name-flugtracker-1` in anfrage.txt (cznay1).
+
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Astra-Ergebnis lesen (`docs/qualitaet/gegenlesen/frage-design-flugtracker-1.md`), Runde 2 falls nötig, `abstimmung.md`; Änderungen in `Palette`/Bildschirme übernehmen.
 2. Marke (SOLL.md Nachtrag 19:40/19:50 auf cznay1): Name „Startbahn“ international prüfen (8 Sprachen, Marken, App Store), ≥ 8 Namen + ≥ 3 Symbole mit Astra, Abschnitt „Marke und Gestaltung“ in SOLL.md.

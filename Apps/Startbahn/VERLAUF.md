@@ -7,3 +7,4 @@
 | 14.12.2026 ~20:35 | Konto 2 | Startauftrag | Entwürfe Runde 1, Blindprüfung, Astra-Anfrage, Projektseite/Fragen/Hürden auf cznay1 |
 | 14.12.2026 ~17:55 | Konto 2 | Wecker-Runde | Übergabe an Teil 2 (Token-Grenze) |
 | 14.12.2026 18:10 | Konto 2 (Teil 2) | Steuerung: „alle Apps bauen wie bisher“ | App-Gerüst Apps/Startbahn mit Beispieldaten, EU-261-Rechner + Tests, 6 Bildschirme, 8 Sprachen mit Sprachauswahl, Grundstil Bordkarte |
+| 14.12.2026 21:55 | Konto 2 (Teil 2) | Wecker-Runde | Marke Runde 1 (marke/namen.md), Namens-Auftrag an Astra; Astra-Design-Ergebnis steht noch aus |
