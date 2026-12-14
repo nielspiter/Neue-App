@@ -370,3 +370,13 @@ ein Chat gehört immer zu einem Konto. Deshalb so umgesetzt:
 - Gültig ist immer die jüngste Anweisung des Inhabers zu diesem Projekt, egal in welchem Chat, welchem Konto oder in der Projektsteuerung.
   Die Steuerung schreibt ihre Aufträge an ein Projekt ebenfalls in dessen VERLAUF.md.
 - Pausieren und Übernehmen wie im Nachtrag 02:10; der pausierte Chat zeigt beim nächsten Öffnen den Stand des anderen.
+
+## Nachtrag 14.12.2026 ca. 02:30 Wien: Projektseite auch in jedem Projekt-Chat (Inhaber, bindend)
+
+Inhaber: „die Sollkonzepte bzw. Fragenläufe, die sich auf das Einzelprojekt beziehen, die brauche ich dann in den einzelnen Chats. Und es ist egal,
+ob ich mich dazu äußere in den einzelnen Chats … oder in der zentralen Steuerung.“
+- Jeder Projekt-Chat beginnt jede Antwort an den Inhaber mit zwei Links auf die angeheftete Seite: Soll-Konzept
+  `https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-<id>` und Fragen `…#p-<id>-fragen` (die Steuerung: `#steuerung`).
+- Beantwortet der Inhaber eine Frage im Chat statt auf der Seite, trägt der Chat die Antwort sofort auf der Seite ein
+  (`antworten/<frage-id>` mit `abgeholt: true`, Frage `erledigt`) und ins VERLAUF.md. Beide Wege zählen gleich; die jüngste Äußerung gilt.
+- Konto-2-Chats geben die Antwort als Zeile in die Meldungsdatei; die Steuerung Konto 1 trägt sie ein.
