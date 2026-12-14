@@ -19,12 +19,37 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   Vorschau `entwuerfe/auswahl.html` (Stil umschaltbar). Empfehlung: Stil „Klar und kühl“, Varianten = bisheriger Platz 1.
 - Stil „Klar und kühl“ als Theme umgesetzt (Recipe.swift `ink`/`signal`, serifenlos, AccentColor), noch ohne Prüflauf. App-Symbol noch alte Farben.
 
+## Stand 14.12.2026 ca. 16:50 Wien (Konto 2 hat übernommen)
+- Konto 2 übernimmt bis Mi 16.12. 9:00 Wien (Startauftrag `koordination/start-konto2/zutatenklar.md`, cznay1). Stündlicher Wecker
+  „Wecker › Zutatenklar (stündlich)“ (trig_012dVNb8kEE7UeqKSU8DqSkn) zeigt auf den jeweils aktiven Konto-2-Chat.
+- Entwürfe Fassung 2 nach SOLL.md 16:30–18:15: `entwuerfe/gen_frage2.py` → `auswahl2.html`, Bilder `entwuerfe/bilder2/`, Frage
+  `koordination/projektseite/fragen/zutatenklar-entwuerfe.json` (cznay1). 5 eigene Stile (Zutatenverzeichnis = Empfehlung, Kassenbon, Kreidetafel,
+  Prüfstempel, Gewürzregal), im Stilregister eingetragen. Fassung 1 (`gen_frage.py`) bleibt erhalten.
+- Platz 1 (Mittel Claude + blinder Unter-Agent, `entwuerfe/bewertung.md`): Start „Etikett-Rahmen“, Ergebnis „Angestrichene Zutatenliste“,
+  Verlauf „Antworten zuerst mit Zählleiste“, Profil „Prüfauftrag als Formular“. Gegenproben: „klar andere App“, „Agentur“.
+- Astra Runde 1 eingereicht (`frage-design-zutatenklar-1`, Antwort kommt nach `docs/qualitaet/gegenlesen/frage-design-zutatenklar-1.md` auf cznay1;
+  Buchstaben-Zuordnung `entwuerfe/astra-zuordnung.json`; Verlauf-Bild dort ist noch die Fassung vor der Zählleiste). Protokoll `entwuerfe/abstimmung.md`.
+- Code: `Sources/Design/ZKStyle.swift` (Farben, Linien 8/3/1, Schriften Archivo Narrow + Libre Franklin, Anmeldung zur Laufzeit, `ZKRule`, `ZKLabel`),
+  Schriften in `Resources/Fonts/` (OFL), Theme in `Recipe.swift` auf Stil umgestellt (schwarz, 0 px, Linien statt Schatten, Block-Knöpfe, einfarbig),
+  AccentColor schwarz/hell, Test `Tests/ZKStyleTests.swift`. NOCH NICHT KOMPILIERT (heute 3 Prüfläufe erreicht).
+
 ## Nächste Schritte
-1. Prüflauf für den neuen Stil (nächster Bau-Tag, höchstens 3 Läufe am Tag), danach TestFlight (testflight.yml, App „Zutatenklar“).
-2. Kamera: Fächer „① Liste ② Rest ③ Siegel“ aus Entwurf B1 (menue) übernehmen, soweit der Kern es ohne Änderung erlaubt.
-3. Übersetzungen von einem zweiten Modell gegenlesen lassen; Zutaten-Tabelle (Lexicon.json, 96 Einträge) in FR/ES/IT/PT/NL/PL.
-4. Video-Auswertung (docs/leitbild/videos/Zutatenklar/) einarbeiten, sobald da.
-5. Testversion zu TestFlight (testflight.yml, App „Zutatenklar“).
+1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben.
+2. Astra-Antwort lesen (sobald `frage-design-zutatenklar-1.md` auf cznay1 liegt): Buchstaben über `astra-zuordnung.json` zurückübersetzen,
+   in `abstimmung.md` eintragen; bei Abweichung Stellungnahme oder Entwurf verbessern und Runde 2 (Zeile `frage-design-zutatenklar-2` mit
+   Stellungnahme-Datei unter docs/qualitaet/gegenlesen/ → Erwiderung), höchstens 3 Runden; Ergebnis in Frage-JSON (`einigung`, `bewertung.astra`).
+3. Bildschirme auf Platz 1 umbauen (Ablauf bleibt, nur Aussehen/Anordnung, Werte aus `ZKStyle`):
+   - `Views/HomeView.swift`: Titel „Was steht drin?“ (ZKStyle.head), Etikett-Rahmen „Zutaten:“ mit schwerer Oberlinie als Kamera-Knopf,
+     Prüfstreifen „Geprüft für: …“ (schwarzes Etikett links), „Zuletzt geprüft“ als Textzeilen mit Urteilswort rechts (keine Bilder, keine Karten).
+   - `Views/ResultViews.swift`: großes Urteilswort in Stufenfarbe, je Ernährungsweise „nein/fraglich/ja“, gelesene Zutatenliste mit Textmarker
+     (AttributedString, Hintergrund ZKStyle.marker) und Fußnoten 1–n, Fußnoten-Liste mit Grund, Wort „fraglich“ zusätzlich zur Farbe,
+     unten zwei Knöpfe „Hersteller fragen“ (Rahmen) / „Nächstes Produkt“ (schwarz).
+   - `Views/ShelfView.swift` (Verlauf): Kasten „Warten auf Antwort“ (Eintragen, Erinnern), Zählleiste je Urteil als Filter, Tabelle mit Datumsspalte.
+   - `Views/ProfileScreen.swift`: Formular „Ich prüfe für“ mit Ankreuzfeldern (≥ 44 pt), Strenge als Zweiwahl mit Erklärsatz, Abo-, Sprach-Zeile, Datensatz.
+   - Keine Emoji, keine Symbol-Kreise, keine runden Schatten-Karten (SOLL.md Abschnitt 16). Neue Texte DE+EN+6 Sprachen, `scripts/check_strings.py`.
+4. Offene Punkte aus der Zweitprüfung: App-Symbol mit Textmarker-Motiv (`icon_motif.py`), Textmarker-Bewegung beim Auswerten, leere untere Hälften,
+   dunkle Ansicht und große Schrift prüfen.
+5. Danach Prüflauf grün → TestFlight (testflight.yml, App „Zutatenklar“). Video-Auswertung einarbeiten, sobald da.
 
 ## Meilensteine bis zur Veröffentlichung (Schätzungen „ca.“)
 | Meilenstein | Datum | Status |
@@ -32,7 +57,8 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 | Leitbild mit Funktionsliste | 14.12.2026 | erledigt |
 | Video-Auswertung (Video-Chat) | ca. 16.12.2026 | wartet auf Video-Chat |
 | Soll-Nachtrag + Entwurfsseite Platz 1–4 | 14.12.2026 | erledigt |
-| Bau Platz 1 mit 8 Sprachen und Sprachauswahl bis erste Testversion (TestFlight) | ca. 17.12.2026 | läuft (Code steht, Prüflauf) |
+| Entwürfe Fassung 2 + Abstimmung mit Astra | 14.–15.12.2026 | läuft (Runde 1 eingereicht) |
+| Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight) | ca. 17.12.2026 | läuft (Theme steht, Bildschirme folgen) |
 | Rückmeldung Inhaber am iPhone, zweite Runde | ca. 23.12.2026 | offen |
 | Fachkundiges Gegenlesen Lexikon halal/koscher | ca. 08.01.2027 | offen (braucht Ja des Inhabers, ggf. Kosten) |
 | Einreichung bei Apple (nur mit Ja des Inhabers) | ca. 15.01.2027 | offen |

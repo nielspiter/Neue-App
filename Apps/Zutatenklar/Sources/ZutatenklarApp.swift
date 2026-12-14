@@ -10,6 +10,7 @@ struct ZutatenklarApp: App {
     @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
     init() {
+        ZKStyle.registerFonts()
         let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }

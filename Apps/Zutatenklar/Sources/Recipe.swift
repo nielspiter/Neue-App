@@ -6,21 +6,11 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "halal"
 
-    /// Grundstil „Klar und kühl“ (Empfehlung der Entwurfs-Frage, 14.12.2026, bis zur Wahl des Inhabers):
-    /// Kobaltblau und Gelb, serifenlose Schrift – im grellen Supermarktlicht gut lesbar, sachlich wie ein Prüfgerät,
-    /// ohne religiöse Symbole oder Klischee-Farben (für alle vier Profile gleich neutral).
-    /// Kobaltblau; in der dunklen Ansicht heller, damit Knöpfe und Links auf Schwarz lesbar bleiben.
-    static let ink = Color(UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x6B / 255, green: 0x8C / 255, blue: 0xFF / 255, alpha: 1)
-            : UIColor(red: 0x1F / 255, green: 0x4F / 255, blue: 0xD8 / 255, alpha: 1)
-    })
-    /// Gelb als Akzent; hell etwas dunkler, damit es als Schrift auf Weiß lesbar bleibt.
-    static let signal = Color(UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xFF / 255, green: 0xC4 / 255, blue: 0x14 / 255, alpha: 1)
-            : UIColor(red: 0xB5 / 255, green: 0x80 / 255, blue: 0x00 / 255, alpha: 1)
-    })
+    /// Grundstil „Zutatenverzeichnis“ (Entwurfs-Fassung 2, 14.12.2026; Werte in `ZKStyle`): Schwarz auf Weiß wie das
+    /// Zutatenverzeichnis der Packung, Textmarker-Gelb als einzige Schmuckfarbe. Vorher „Klar und kühl“ (Kobaltblau/Gelb, Fassung 1).
+    static let ink = ZKStyle.ink
+    /// Textmarker-Gelb (nur Zweitfarbe, nie Schrift auf Weiß).
+    static let signal = ZKStyle.marker
 
     /// Menüleiste: ab Werk wie bisher (`.classic`); hinter dem Schalter `NewSurface` die Leiste mit Kamera-Knopf
     /// in der Mitte (`.dock`), damit kein schwebender Knopf Lexikon, Regal oder Profil verdeckt (Paket ZK-0005).
@@ -33,15 +23,15 @@ enum AppRecipe {
         Theme(
         accent: ink,
         accentSecondary: signal,
-        onAccent: .white,
+        onAccent: ZKStyle.onInk,
         fontDesign: .default,
-        cornerRadius: 14,
+        cornerRadius: ZKStyle.corner,
         scanSymbol: "text.viewfinder",
-        surface: .elevated,
-        buttonShape: .rounded,
-        buttonFill: .gradient,
+        surface: .outlined,
+        buttonShape: .block,
+        buttonFill: .solid,
         backdrop: .plain,
-        headingWeight: .semibold,
+        headingWeight: .bold,
         layout: LayoutVariants(
             shell: shell,
             onboardingProgress: .segments,
