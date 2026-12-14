@@ -72,7 +72,24 @@ Links nur aus der echten Websuche vom 14.12.2026:
 2. Yuka App Tutorial – https://www.youtube.com/watch?v=F_ZPJGx1nnc
 3. Yuka-App „kurz“ erklärt (deutsch, soloony) – https://www.youtube.com/watch?v=tZuhsBt4EFM
 4. How to Download & Install Yuka (2026) – https://www.youtube.com/watch?v=oV-cSyxQ8zI
-Offen bis zur Auswertung: Namen und Reihenfolge der Reiter unten, genaue Farb-Stufen, Aufbau der Bezahlseite, Zahl der Tipps.
+Auswertung da: siehe 4a.
+
+### 4a Ergebnis der Video-Auswertung (14.12.2026, 33 Videos, `docs/leitbild/videos/Zutatenklar/ZUSAMMENFASSUNG.md` auf cznay1, maschinell)
+Bestätigt bzw. berichtigt gegenüber Abschnitt 1–3:
+- **Menüleiste Yuka (aktuell, ab 2024 unten, 5 Reiter):** History · Recs (Alternativen) · Scan (Mitte, hervorgehoben) · Top (Bestenlisten) · Search (Premium) – V28, V33.
+- **Start:** App öffnet im Kamera-Sucher (Blitz oben, Rahmen in der Mitte), Erkennung **ohne Tipp**; das Ergebnis erscheint als **halboffenes Blatt unten**
+  (Bild, Name, Note, Wort), ein Wisch/Tipp öffnet die ganze Seite – V5, V20, V28. Bei leerem Verlauf: Bild mit Karotte und Knopf „Scan a product“ (nie übernehmen).
+- **Noten:** 75–100 Excellent (dunkelgrün), 50–74 Good (hellgrün), 25–49 Poor (orange), 0–24 Bad (rot) – V19. Ein Hoch-Risiko-Zusatzstoff deckelt auf 49 – V28.
+- **Ergebnisseite:** Reihenfolge je nach Note (schlecht: „Negatives“ zuerst, gut: „Positives“ zuerst) – V23; Zusatzstoff-Detail mit 4 Risikostufen und Quellen – V2, V5.
+- **Hersteller ansprechen:** E-Mail-Vorlage bzw. kopierter Text an den Hersteller („Call out the brand“) – V12, V28. Bei uns: sachliche Frage zur Herkunft (F6 bleibt eigen).
+- **Verlauf:** Umschalter Favoriten / Verlauf oben, zeitlich gegliedert, Papierkorb – V8, V18.
+- **Erststart:** 3–4 Wisch-Seiten, dann **Anmelde-Pflicht** (E-Mail oder Facebook) – V10, V20. Bei uns kein Konto (F13).
+- **Bezahlseite:** „Zahle, was du willst“ per Schieberegler, 10–20 $ bzw. ca. 15 € im Jahr, keine Probezeit erwähnt; Scannen, Verlauf, Alternativen gratis,
+  Suche, Offline und Diät-Warnungen nur Premium – V2, V8, V20.
+- **Kritik in Videos:** Note zu pauschal, Dosis ignoriert, Datenfehler, unerreichbare Alternativen, Diät-/Allergen-Warnungen hinter Bezahlschranke – V24, V28–V30.
+**Folgen für Zutatenklar (Vorschläge, Soll entscheidet):** (1) Prüfung je Ernährungsweise bleibt **immer gratis** im Rahmen der Gratis-Prüfungen –
+genau die Kritik „Diät-Warnungen nur Premium“ ist unser Vorsprung; (2) halboffenes Ergebnis-Blatt nach dem Foto prüfen (schnelle Folge im Laden, ohne
+Nachahmung des Aussehens); (3) Begründung je Zutat mit Quelle (Tabelle/EU-Liste) sichtbar halten; (4) Reiter bei uns eigen (Prüfen · Verlauf · Kamera · Lexikon · Profil).
 
 ## 5 Funktionsliste des Leitbilds mit Entscheidung für Zutatenklar (Schritt 7)
 
