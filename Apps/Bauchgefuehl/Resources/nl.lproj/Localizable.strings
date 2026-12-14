@@ -854,3 +854,4 @@
 "ctr.col.start" = "Begin";
 "ctr.col.duration" = "Duur";
 "ctr.col.interval" = "Tussentijd";
+"week.headline" = "Zo groot als %@";

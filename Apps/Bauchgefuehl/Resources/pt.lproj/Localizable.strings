@@ -854,3 +854,4 @@
 "ctr.col.start" = "Início";
 "ctr.col.duration" = "Duração";
 "ctr.col.interval" = "Intervalo";
+"week.headline" = "Do tamanho de %@";

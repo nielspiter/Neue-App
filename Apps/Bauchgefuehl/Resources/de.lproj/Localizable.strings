@@ -854,3 +854,4 @@
 "ctr.col.start" = "Beginn";
 "ctr.col.duration" = "Dauer";
 "ctr.col.interval" = "Abstand";
+"week.headline" = "So groß wie %@";

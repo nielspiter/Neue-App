@@ -854,3 +854,4 @@
 "ctr.col.start" = "Inizio";
 "ctr.col.duration" = "Durata";
 "ctr.col.interval" = "Intervallo";
+"week.headline" = "Grande come %@";
