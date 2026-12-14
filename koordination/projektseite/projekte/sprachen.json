@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Duolingo (Abgleich Babbel)",
  "kurz": "Wortfang: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
- "aktualisiert": "2026-12-14 17:35 Wien",
+ "aktualisiert": "2026-12-14 21:55 Wien",
  "von": "1 App-Programmierung › Sprachen lernen (Konto 2)",
  "ampel": "grün",
- "fortschritt": 40,
- "stand": "Entwürfe fertig (Platz 1 „Prägeband“, blinde Gegenprobe bestanden), erste Code-Fassung steht; erster Prüflauf und Astra-Entwürfe laufen.",
+ "fortschritt": 50,
+ "stand": "Erste Code-Fassung baut grün bei GitHub (Bau + Tests). Einbau des Platz-1-Designs „Prägeband“ läuft; Astra-Entwürfe und Name (Vorschlag Etiqo) in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Platz-1-Design einbauen, Astra-Abstimmung (bis 16.12.).",
+ "naechstes": "Design einbauen, zweiter Prüflauf, dann TestFlight; Astra-Ergebnisse (Entwurf, Name) abholen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -58,9 +58,9 @@
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "Websuche fand keine Video-Links; Auftrag an den Video-Chat mit Suchbitte gestellt.",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "35 Videos ausgewertet (Ziel Variante C: 75), Zusammenfassung docs/leitbild/videos/Wortfang/",
    "link": "",
    "stunden": 1
   },
@@ -68,9 +68,9 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Zusammenfassung gelesen: Menü 2026 5–6 Reiter, Fehler-Schleife am Ende, Freitext-Aufgabe, Handbuch/Grammatik schwach → Freitext, Sprechen, Spickzettel werden eingebaut.",
    "link": "",
    "stunden": 1
   },
@@ -238,9 +238,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Erster Prüflauf 49336086454 gestartet",
+   "ergebnis": "CI-Lauf 49336086454: „App bauen (Wortfang)“ grün (Bau + Tests) beim ersten Versuch; Lauf rot nur wegen abgebrochener Fremd-Apps.",
    "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
@@ -338,9 +338,9 @@
    "nr": 33,
    "phase": "Bau",
    "titel": "Platz-1-Design (Prägeband) in Stil.swift und alle Bildschirme einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Einbau Prägeband + Merktreppe läuft",
    "link": "",
    "stunden": 2
   },
@@ -348,8 +348,8 @@
    "nr": 34,
    "phase": "Bau",
    "titel": "Sprechen-Aufgabe (Spracherkennung auf dem Gerät)",
-   "status": "offen",
-   "datum": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": "",
    "stunden": 2
@@ -358,8 +358,8 @@
    "nr": 35,
    "phase": "Bau",
    "titel": "Startpaket Portugiesisch, Niederländisch, Polnisch",
-   "status": "offen",
-   "datum": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": "",
    "stunden": 2
@@ -426,6 +426,10 @@
   {
    "datum": "2026-12-14",
    "text": "Entwürfe, blinde Gegenprobe, erste Code-Fassung; Prüflauf und Astra gestartet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Erster Prüflauf grün; Name international: Vorschlag Etiqo; Design-Einbau gestartet."
   }
  ],
  "ergebnisse": [
