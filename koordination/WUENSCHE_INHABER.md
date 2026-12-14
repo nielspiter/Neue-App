@@ -39,3 +39,4 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - OpenAI (Astra): 200 € aufgeladen, Rahmen ca. 215 $; Google Cloud (Gemini/Vertex) für Videos, Grenze 250 $; nie AI-Studio-Guthaben kaufen.
 - Freie KI-Modelle (qa/frei_llm.py) als kostenlose Zusatzhilfe, nur intern, nie Nutzer-/Patientendaten.
 - Geld, Verträge, Recht, Geheimnisse, Einreichen bei Apple, Daten, die das Handy verlassen: nur mit seinem Ja (seine Anweisung zählt als Ja). Keine Schlüssel in Chat/Repo.
+- 15.12.2026 ~00:30 Konto 2 · Fahrzeug-Check heißt jetzt **Rondaro** (Einigung Claude + Astra, ersetzt Arbeitsname Autolupe); Stil Frischluft v2.3 eingebaut.

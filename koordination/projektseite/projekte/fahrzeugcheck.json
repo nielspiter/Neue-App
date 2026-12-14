@@ -1,17 +1,17 @@
 {
   "id": "fahrzeugcheck",
-  "name": "Fahrzeug-Check (Autolupe)",
+  "name": "Fahrzeug-Check (Rondaro)",
   "bereich_id": "apps",
   "zustaendig": "Konto 2",
   "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
   "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
-  "aktualisiert": "2026-12-14 23:03 Wien",
-  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
+  "aktualisiert": "2026-12-15 00:40 Wien",
+  "von": "1 App-Programmierung › Fahrzeug-Check (Teil 3, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 60,
-  "stand": "Neue Regel „leicht und modern“: 3 helle Grundstile entworfen, App auf „Frischluft“ (Mint) umgestellt; Prüfer verlangt noch 6 Erleichterungen. Prüflauf 3 (mit Kamera-Scan der Fahrgestellnummer) wartet auf einen freien Mac.",
-  "stand_datum": "2026-12-14",
-  "naechstes": "Runde v2.2 (6 Erleichterungen), Astra-Stile einarbeiten; Prüflauf 3 auswerten, TestFlight.",
+  "fortschritt": 64,
+  "stand": "Name gefunden: „Rondaro“ (Einigung mit Astra, „ronda“ = Rundgang), in der App in 8 Sprachen eingesetzt. Stil „leicht und modern“ in zwei Runden nachgeschärft (unabhängiger Prüfer jetzt 7/10, alle Hinweise umgesetzt): Startseite nur Auto + eine Zahl + ein Knopf, flache Leiste, helle Kamera, Korall nur für Mängel. Prüflauf 3 wartet noch auf einen freien Mac-Rechner.",
+  "stand_datum": "2026-12-15",
+  "naechstes": "Logo mit Astra (Auftrag eingereiht), Astra-Grundstile einarbeiten; Prüflauf 3 auswerten, am 15.12. neuer Bau mit Stil v2.3 und Name, dann TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -249,9 +249,9 @@
       "nr": 40,
       "phase": "Design",
       "titel": "Varianten überarbeiten nach „leicht und modern“ (Runde v2): 3 neue helle Grundstile, alle Bildschirme, alte in entwuerfe/alt",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Signal, Glasklar, Frischluft; blinder Prüfer: Frischluft am besten, alle noch zu schwer (6 Punkte in entwuerfe/bewertung-v2.md); App auf Frischluft umgestellt",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "3 Grundstile, Platz 1 Frischluft, alte Entwürfe in entwuerfe/alt/",
       "link": "",
       "stunden": 3.0
     },
@@ -259,9 +259,9 @@
       "nr": 41,
       "phase": "Design",
       "titel": "Runde v2.2: 6 Verbesserungen des Prüfers einbauen (feine Balken, FIN ohne Kästchen, Mint/Rot trennen, flache Menüleiste, mehr Weißraum)",
-      "status": "offen",
-      "datum": "2026-12-14",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "v2.2 + v2.3 in gen.py und App; blinde Prüfung 7/10 (entwuerfe/bewertung-v2.md)",
       "link": "",
       "stunden": 4.0
     },
@@ -281,7 +281,7 @@
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
       "status": "in Arbeit",
       "datum": "2026-12-14",
-      "ergebnis": "",
+      "ergebnis": "Lauf 3 (49392083950) wartet in der Warteschlange; nächster Bau 15.12. mit Stil v2.3",
       "link": ""
     },
     {
@@ -367,7 +367,7 @@
     },
     {
       "phase": "Veröffentlichung",
-      "titel": "Hürde: Markenprüfung Name „Autolupe“",
+      "titel": "Hürde: Markenprüfung Name „Rondaro“ (EUIPO, DPMA, USPTO, WIPO Kl. 9/42; App-Store-Name, Domain)",
       "nr": 33,
       "status": "offen",
       "datum": "",
@@ -398,7 +398,7 @@
       "status": "in Arbeit",
       "datum": "2026-12-14",
       "nr": 36,
-      "ergebnis": "",
+      "ergebnis": "Name Rondaro (Astra + blinder Prüfer Platz 1, marke/einigung-name.md), Logo-Auftrag frage-symbol-rondaro-1 eingereiht",
       "link": ""
     }
   ],
@@ -451,6 +451,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Name Rondaro (Einigung mit Astra); Stil v2.2/v2.3 nach blinder Prüfung in Entwürfen und App"
+    },
     {
       "datum": "2026-12-14",
       "text": "Entwürfe nach „leicht und modern“ neu (3 Stile), blinde Prüfung, App auf Frischluft; Frage …-entwuerfe-v2 und Astra-Auftrag angelegt."
@@ -515,6 +519,20 @@
       "zweig": "claude/fahrzeugcheck-leitbild",
       "fassung": "1 (noch nicht kompiliert)",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe Runde v2.3 (leicht und modern, 7 Bildschirme × 5)",
+      "repo_pfad": "Apps/Autolupe/entwuerfe/bilder/",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "v2.3",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "Namens-Einigung Rondaro",
+      "repo_pfad": "Apps/Autolupe/marke/einigung-name.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-15"
     }
   ],
   "leitbild_info": {

@@ -178,7 +178,7 @@ frage-design-wortfang-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-wortfa
 # Lauf: Preiswacht Name + Symbol (SOLL.md 19:40/19:50), Astra unabhängig, Konto 2 (wartet auf OpenAI-Guthaben)
 # erledigt: frage-design-preiswacht-name-1: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-name-auftrag.md
 # Lauf: Astra-Entwürfe Autolupe/Fahrzeug-Check (SOLL.md 18:35), unabhängig, 7 Marktführer-Bilder, Konto 2
-frage-design-autolupe-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-autolupe-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-autolupe-soll.md docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-1.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-2.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-3.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-4.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-5.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-6.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-7.jpg
+# überholt (Stil v1 ersetzt durch v2, 15.12.): frage-design-autolupe-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-autolupe-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-autolupe-soll.md docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-1.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-2.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-3.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-4.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-5.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-6.jpg docs/qualitaet/gegenlesen/eingabe/design-autolupe/m-7.jpg
 # Lauf: Name und Symbol Kartenwert (SOLL.md 19:40/19:50), nur Text, Konto 2
 # erledigt: frage-name-kartenwert-1: docs/qualitaet/gegenlesen/eingabe/name-kartenwert-auftrag.md
 # erledigt: frage-name-handfest-1: docs/qualitaet/gegenlesen/eingabe/name-handfest-auftrag.md
@@ -344,3 +344,4 @@ frage-prio-abstimmung-boerse-1: docs/qualitaet/gegenlesen/eingabe/design-boerse-
 frage-name-astrologie-2: docs/qualitaet/gegenlesen/eingabe/name-astrologie-2-auftrag.md
 # Lauf: Hausaufgaben-Hilfe – Name Runde 2 (blind gemeinsam, 19:40 Nr. 3), nur Text, Konto 2
 frage-name-hausaufgaben-2: docs/qualitaet/gegenlesen/eingabe/name-hausaufgaben-runde2-auftrag.md
+frage-symbol-rondaro-1: docs/qualitaet/gegenlesen/eingabe/symbol-rondaro-auftrag.md
