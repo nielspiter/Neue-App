@@ -19,3 +19,15 @@ EUIPO/DPMA, Domains .app/.com) – Konflikte unten nur nach Wissen.
 
 Platz 1 Claude: **Ripeto** (Üben = Wiederholen, Abschnitt für Abschnitt; passt zu Takt-Streifen und Tempo-Leiter; Stichplatte passt: gestochen, ruhig, italienischer Musikbegriff).
 Platz 2: Takto. Platz 3: Stavo. Markenidee Ripeto: „Jede saubere Wiederholung ist eine Stufe höher – das Notenblatt auf dem Pult wird Takt für Takt zum eigenen Stück.“
+
+## Prüfung 14.12.2026 (Teil 2, Websuche App Store/Marken)
+- **Ripeto**: keine App und keine Marke gleichen Namens gefunden. ABER: Sprachlern-App „Repeto“ (iOS, Wiederholungslernen) – ein Buchstabe
+  Unterschied, gleiche Klasse (Lern-Software) → Verwechslungsgefahr, Marken-Risiko mittel. Quelle: iphoneaddict.fr/apps/education/repeto-42.html
+- **Takto**: keine App, keine Marke „TAKTO“ gefunden; nahe: TAKKO (Software für Inhalte, US 2020), TAKT (Analyse-App). Risiko gering bis mittel.
+- Folge: Platz 1 und 2 rücken zusammen. Endgültig nach Astras blinder Bewertung (frage-name-instrument-1 im laufenden Astra-Lauf).
+  Annahme bis dahin: Arbeitsname bleibt „Notenpult“ in der App; Logo-Entwürfe Claude für Ripeto in marke/logo-claude-1..3 (Nr. 1 passt auch zu Takto).
+
+## Logo-Entwürfe Claude (marke/logo-claude-*.svg/.png)
+1. **Wiederholung + Tempo-Treppe** (Empfehlung): Notenlinien, Wiederholungszeichen links, drei Zinnober-Stufen steigen – „jede saubere Wiederholung eine Stufe höher“. Auf 60 px klar, kein Notenschlüssel-Klischee, passt zu jedem Namen.
+2. **R mit Wiederholungspunkten**: Bodoni-R auf Zinnober, rechts die zwei Punkte des Wiederholungszeichens – nur für Ripeto.
+3. **Takt-Rahmen**: dunkles Feld, Notenlinien, ein Takt als Zinnober-Rahmen (wie die Abschnitte auf dem Foto in der App).

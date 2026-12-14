@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#F4F1EA"/>
+<g stroke="#1A1714" stroke-width="10">
+<line x1="150" y1="352" x2="874" y2="352"/><line x1="150" y1="432" x2="874" y2="432"/><line x1="150" y1="512" x2="874" y2="512"/><line x1="150" y1="592" x2="874" y2="592"/><line x1="150" y1="672" x2="874" y2="672"/></g>
+<!-- Wiederholungszeichen: dicker + dünner Strich, zwei Punkte -->
+<rect x="190" y="352" width="44" height="320" fill="#1A1714"/><rect x="262" y="352" width="12" height="320" fill="#1A1714"/>
+<circle cx="318" cy="472" r="22" fill="#1A1714"/><circle cx="318" cy="552" r="22" fill="#1A1714"/>
+<!-- Tempo-Treppe in Zinnober -->
+<rect x="390" y="602" width="120" height="30" fill="#E0401F"/><rect x="530" y="522" width="120" height="30" fill="#E0401F"/><rect x="670" y="442" width="120" height="30" fill="#E0401F"/>
+<rect x="822" y="352" width="12" height="320" fill="#1A1714"/></svg>

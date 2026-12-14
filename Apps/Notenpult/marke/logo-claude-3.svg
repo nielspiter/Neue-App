@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#1A1714"/>
+<g stroke="#F4F1EA" stroke-width="8" opacity="0.9">
+<line x1="120" y1="392" x2="904" y2="392"/><line x1="120" y1="452" x2="904" y2="452"/><line x1="120" y1="512" x2="904" y2="512"/><line x1="120" y1="572" x2="904" y2="572"/><line x1="120" y1="632" x2="904" y2="632"/></g>
+<g fill="#F4F1EA"><rect x="320" y="392" width="10" height="240"/><rect x="520" y="392" width="10" height="240"/><rect x="720" y="392" width="10" height="240"/></g>
+<!-- ein Abschnitt (Takt) als Zinnober-Rahmen, wie in der App -->
+<rect x="340" y="350" width="170" height="324" fill="none" stroke="#E0401F" stroke-width="22"/>
+<circle cx="296" cy="482" r="16" fill="#F4F1EA"/><circle cx="296" cy="542" r="16" fill="#F4F1EA"/></svg>

@@ -12,6 +12,17 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Stand Teil 2 (14.12.2026, später Abend)
+- Platz 1 eingebaut (Commit 76a77a52): Auswertung = Abschnitte als Rahmen auf dem eigenen Notenfoto (`Views/SheetMarks.swift`, gestrichelt = schwer),
+  Kästchen Tonart/Takt/Tempo/Takte, Satz „Wir schlagen N Abschnitte vor“; Üben = Foto-Ausschnitt des Abschnitts, große Tempo-Ziffer, Protokoll der
+  Durchgänge, große Knöpfe unten (`PracticeView`). Fotos verkleinert nur auf dem iPhone (`PagePhotos.swift`, Ordner Pages, mit dem Stück gelöscht).
+- Proxy-Rezept `sheetmusic` liefert je Abschnitt `page`, `y_top`, `y_bottom` (Prozent). Noch NICHT veröffentlicht (proxy.yml); bis dahin zeigt die App
+  die Notenlinien-Leiste statt der Rahmen (kein Fehler).
+- Verbesserungen Zweitprüfer: Countdown-Ziffer auf dem Pult, Zustände mit Zeichen (Haken/Welle/Kreis). Rückfrage bei unsicheren Werten: über „Angaben korrigieren“.
+- Prüflauf CI 49341410118 (Commit 76a77a52) gestartet; alter Lauf 49336762261 abgebrochen (veralteter Stand).
+- Name: Websuche – Ripeto hat Verwechslungsgefahr mit Sprachlern-App „Repeto“; Takto frei gefunden. Beide gleichauf, Entscheidung nach Astra
+  (frage-name-instrument-1 im laufenden Astra-Lauf 49337277988, Zeile 193 von ~208). Claude-Logos marke/logo-claude-1..3 (Empfehlung 1).
+
 ## Stand 14.12.2026 ~22:00 Wien (Übergabe an Teil 2)
 - Astra wieder da (SOLL 20:20, 200 € aufgeladen). Offene Astra-Zeilen von uns in anfrage.txt (cznay1): frage-design-instrument-entwurf-1 und frage-name-instrument-1.
   Ergebnisse erscheinen als docs/qualitaet/gegenlesen/<name>.md auf cznay1. Läufe nie parallel; nur per dispatch starten, wenn keiner läuft und Zeilen offen sind.
@@ -21,9 +32,10 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - Koordinations-Worktree: git worktree add <pfad> origin/claude/project-thread-cznay1; bei Push-Konflikten in Anhänge-Dateien beide Seiten behalten.
 
 ## Nächste Schritte
-1. CI-Ergebnis prüfen, Fehler beheben (ein Lauf je Testversion; Korrektur-Läufe sparsam).
-2. Bildschirme an Platz 1 angleichen: Auswertung V4 (Abschnitte auf dem Notenfoto), Üben V5 (Foto-Ausschnitt, Protokoll, große Knöpfe aus V4).
-3. Verbesserungen Zweitprüfer: Zustände zusätzlich mit Zeichen, Countdown bis Vorspiel auf dem Pult, Rückfrage bei unsicheren Werten.
+1. CI 49341410118 prüfen, Fehler beheben (Korrektur-Läufe sparsam).
+2. Astra-Ergebnisse abholen (docs/qualitaet/gegenlesen/frage-design-instrument-entwurf-1.md, frage-name-instrument-1.md auf cznay1), blind
+   gemeinsam bewerten, Name + Logo festlegen und übernehmen (CFBundleDisplayName, Texte mit „Notenpult“, AppIcon aus SVG), abstimmung.md.
+3. Proxy-Rezept veröffentlichen (proxy.yml, Rahmen auf dem Foto).
 4. VARIANTEN.md-Zeile für Notenpult (Vorschlag in APP.md) an Steuerung melden; Kern-Wünsche (Sprachwahl für Kern-Texte, Bezahlseite aus Blättern) in APP.md.
 5. TestFlight (testflight.yml), App-Store-Texte 8 Sprachen, Impressum in docs/notenpult/*.html.
 
