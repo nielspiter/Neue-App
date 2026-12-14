@@ -1,10 +1,10 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Konto 2 baut. Stil „Zutatenverzeichnis“ und Platz 1 jetzt in allen vier Hauptbildschirmen der App (Start mit Etikett-Rahmen, Ergebnis mit angestrichener Zutatenliste, Verlauf mit Zählleiste, Profil als Formular), in 8 Sprachen. Nächstes: Prüflauf am 15.12., dann TestFlight. Astra-Abstimmung läuft.",
+ "stand": "Konto 2 baut. Design-Abstimmung fertig: Claude und Astra haben unabhängig dieselben Entwürfe gewählt. Diese sind mit Astras Verbesserungen in allen vier Hauptbildschirmen eingebaut, in 8 Sprachen. Nächstes: Prüflauf am 15.12., dann Testversion.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 62,
+ "fortschritt": 64,
  "naechstes": "Prüflauf (Bau + Tests) am 15.12., Fehler beheben, dann Testversion auf TestFlight",
  "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
  "leitbild_info": {
@@ -254,9 +254,9 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "Neue Frage nach Nachtrag 15:40: 5 Grundstile, je Bildschirm 5 Varianten inkl. „So macht es der Marktführer (Yuka)“; gebaut wird mit den Empfehlungen.",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Entschieden durch Inhaber-Vorgabe (SOLL 17:00/18:15 A) und Einigung Claude + Astra.",
    "link": "",
    "stunden": 0.2
   },
@@ -429,9 +429,9 @@
    "nr": 23.95,
    "phase": "Entwurf",
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1 eingereicht (frage-design-zutatenklar-1).",
+   "ergebnis": "Einigung in Runde 1 auf allen vier Bildschirmen (Astra 4,10 / 4,05 / 3,70 / 4,10 von 5); Verbesserungen eingebaut.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/abstimmung.md",
    "stunden": 2
   },

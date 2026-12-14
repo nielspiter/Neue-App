@@ -769,7 +769,22 @@
  ],
  "empfehlung": 0,
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Zutatenklar/entwuerfe/gen_frage2.py (Zweig claude/zutatenklar-leitbild)",
- "erstellt": "2026-12-14T15:40:00Z"
+ "erstellt": "2026-12-14T15:40:00Z",
+ "einigung": {
+  "runde": 1,
+  "datum": "2026-12-14",
+  "ergebnis": "Claude und Astra wählen unabhängig dieselbe Variante auf allen vier Bildschirmen: Start „Etikett-Rahmen“, Ergebnis „Angestrichene Zutatenliste“, Verlauf „Antworten zuerst mit Zählleiste“, Profil „Prüfauftrag als Formular“; Stil „Zutatenverzeichnis“. Gilt als vom Inhaber vorab freigegeben (SOLL.md 18:15 A) und ist in der App eingebaut.",
+  "quelle": "docs/qualitaet/gegenlesen/frage-design-zutatenklar-1.md; Apps/Zutatenklar/entwuerfe/abstimmung.md (Zweig claude/zutatenklar-leitbild)"
+ },
+ "bewertung": {
+  "astra": {
+   "start-etikett": 4.1,
+   "erg-markiert": 4.05,
+   "verl-wartet": 3.7,
+   "prof-formular": 4.1,
+   "skala": "von 5, Gewichte A25 B20 C15 D10 E20 F10"
+  }
+ }
 }
