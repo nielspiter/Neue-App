@@ -1,0 +1,20 @@
+{
+ "id": "einrichten-entwurf",
+ "projekt": "einrichten",
+ "art": "entscheidung",
+ "frage": "Für Wohnidee gibt es je Bildschirm vier Entwürfe mit Rangliste (Link unten). Gebaut wird mit Platz 1. Möchten Sie etwas anders?",
+ "warum": "Sie entscheiden das Aussehen; bis dahin läuft der Bau mit Platz 1 weiter.",
+ "optionen": [
+  "Platz 1 überall passt",
+  "Ich möchte bei einzelnen Bildschirmen tauschen (bitte in „Eigene Antwort“ nennen, z. B. Ergebnis-B2)",
+  "Später ansehen"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Entwurfsseite öffnen: https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa"
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Wohnidee/entwuerfe/README.md",
+ "erstellt": "2026-12-14T16:30:00Z"
+}

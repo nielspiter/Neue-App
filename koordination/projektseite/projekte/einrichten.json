@@ -2,7 +2,7 @@
  "name": "Einrichten mit KI",
  "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 12,
+ "fortschritt": 35,
  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -18,10 +18,10 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Leitbild (Home AI statt AI Decor als Führer), Soll, Steckbrief fertig; 7 Videos beim Video-Chat; Entwurfsseite als Nächstes.",
+ "stand": "Leitbild, Soll, Entwurfsseite (Platz 1–4) fertig; erster Bau mit 8 Sprachen geschrieben, offline geprüft. Prüflauf wartet auf Aufnahme in die CI-Liste.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Entwurfsseite Platz 1–4, dann Bau mit Platz 1 (8 Sprachen, Sprachauswahl im Profil).",
+ "naechstes": "Gegenlesen der Übersetzungen, Prüflauf auf GitHub, dann Testversion.",
  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
  "meilensteine": [
   {
@@ -36,17 +36,17 @@
   {
    "titel": "Entwurfsseite Platz 1–4",
    "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "veröffentlicht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
   },
   {
    "titel": "Bau erster Stand",
    "soll": "Werkzeuge, Kernablauf, Meine Räume, Fahrplan, 8 Sprachen",
-   "ist": "",
-   "status": "offen",
+   "ist": "Kernablauf, Räume, Fahrplan, Profil, 8 Sprachen geschrieben; Prüflauf fehlt",
+   "status": "laeuft",
    "datum": "2026-12-19",
    "schaetzung": true,
    "niels": ""
@@ -299,108 +299,117 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Bildschirme × 2 Entwürfe (Satz A, dieser Chat).",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 1.5
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Bildschirme × 2 Entwürfe von einem zweiten Modell, unabhängig gezeichnet.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 1
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rangliste Platz 1–4 je Bildschirm, Entwurfsseite veröffentlicht; Platz 1 meist Satz B.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Frage einrichten-entwurf auf der Projektseite; gebaut wird mit Platz 1.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
    "stunden": 2.5
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Wohnidee mit project.yml, Recipe.swift (Variante 9 von 15 Abstand), App-Symbol.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Recipe.swift",
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Schwebende Leiste Ideen · Meine Räume · Kamera · Fahrplan · Profil, Startseite mit 5 Werkzeugen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/IdeasView.swift",
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Stil (16) + Budget → Kamera → Vorschlag mit „bleibt erhalten“, Farben, Preisliste; Proxy-Rezept interior mit 3 Tests.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/ProposalView.swift",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Meine Räume, Raum mit Fahrplan zum Abhaken und Nachher-Foto, Profil mit Sprachauswahl.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/RoomsView.swift",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite „Vergleich“ aus dem Kern: 3 Vorschläge gratis, Jahr/Monat, kein Wochenabo.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Recipe.swift",
+   "stunden": 4,
+   "stunden_ist": 0.2
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App; Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "133 Texte in DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil sofort wirksam; Datenblatt in APP.md.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/qa/strings_gen.py",
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
    "status": "offen",
    "datum": "2026-12-19",
-   "ergebnis": "",
+   "ergebnis": "Gegenlesen der 7 Fremdsprachen durch ein zweites Modell steht aus.",
    "link": "",
    "nr": 21,
    "stunden": 4
@@ -409,11 +418,12 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Import 12 Dateien ohne Befund, Texte geprüft (check_strings OK), Proxy-Tests 95/95.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/",
+   "stunden": 4,
+   "stunden_ist": 0.3
   },
   {
    "nr": 22.1,
@@ -429,9 +439,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
+   "status": "wartet",
    "datum": "2026-12-22",
-   "ergebnis": "",
+   "ergebnis": "CI baut zurzeit nur GainPlate und Wiederwert (scripts/aktive_apps.txt); Aufnahme bei der Steuerung angefragt.",
    "link": "",
    "stunden": 2
   },
@@ -512,6 +522,22 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md",
    "beschreibung": "Übernommen, weggelassen, eigene Zusätze; Stufen 1 und 2"
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "beschreibung": "8 Bildschirme, je 4 Entwürfe aus zwei Sätzen, Rangliste mit Begründung"
+  },
+  {
+   "titel": "Erster Bau (Quelltext)",
+   "art": "Bericht",
+   "version": "0.1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/",
+   "beschreibung": "App-Ordner mit Kernablauf, Räumen, Fahrplan, Profil, 8 Sprachen; noch nicht kompiliert"
   }
  ],
  "festlegungen": [
@@ -527,6 +553,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite veröffentlicht, erster Bau mit Platz 1 und 8 Sprachen geschrieben."
+  },
   {
    "datum": "2026-12-14",
    "text": "Leitbild Home AI, Soll und Steckbrief fertig; 7 Videos beauftragt; Frage zu Bild-Kosten gestellt."
@@ -548,6 +578,10 @@
   {
    "titel": "Steckbrief",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/APP.md"
+  },
+  {
+   "titel": "Entwurfsseite",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa"
   }
  ],
  "quellen": [
@@ -556,6 +590,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T14:30:00Z",
+ "aktualisiert": "2026-12-14T16:30:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI"
 }
