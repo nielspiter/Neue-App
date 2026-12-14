@@ -7,3 +7,4 @@
 | 14.12.2026 abends | Konto 2 (Bau-Helfer) | Erste Fassung nach Platz 1 bauen (SOLL §5), ohne Kern-Änderung | App-Ordner, Rezept `autolupe`, Tests, Datenschutz/Hilfe; Offline-Prüfungen grün (siehe UEBERGABE) |
 | 14.12.2026 ~22:15 | Konto 2 | Wecker-Runden; Prüflauf 1 rot (nur Tests), behoben, Lauf 2 gestartet | Übergabe an Teil 2 |
 | 14.12.2026 ~22:05 | Konto 2 (Teil 2) | Wecker: „UEBERGABE.md Abschnitt Sofort als Nächstes abarbeiten“ | Lauf 2 noch in der Warteschlange; FIN-Kamera-Scan, Beispiel 8 Sprachen, ZAHLEN.md gebaut und gepusht |
+| 14.12.2026 ~23:45 | Konto 2 (Teil 2) | Auftrag 23:05 „Hierzu die Varianten überarbeiten“ (leicht und modern, kein Beige) | 3 neue helle Stile, alte nach entwuerfe/alt, blinde Prüfung (Frischluft am besten, 6 Erleichterungen offen), App auf Frischluft; Astra-Auftrag v2; Übergabe an Teil 3 |

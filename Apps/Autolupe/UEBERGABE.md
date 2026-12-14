@@ -1,6 +1,6 @@
-# Übergabe Autolupe (Projekt fahrzeugcheck) – Konto 2 → „1 App-Programmierung › Fahrzeug-Check (Teil 2)“
+# Übergabe Autolupe (Projekt fahrzeugcheck) – Konto 2 → „1 App-Programmierung › Fahrzeug-Check (Teil 3)“
 
-Stand 14.12.2026 ~22:05 Wien (Teil 2). Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
+Stand 14.12.2026 ~23:45 Wien (Ende Teil 2). Zuerst koordination/WUENSCHE_INHABER.md (cznay1) lesen. Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
 Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`, dann
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
@@ -16,21 +16,26 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
   3 Tests), Beispiel-Bestand 8 Sprachen (`demo.N.t/r/q`), `ZAHLEN.md` (feste Zahlen mit Quelle/Stand). Noch NICHT im Lauf-Zweig (Lauf 2 läuft auf älterem Stand).
 
 ## Sofort als Nächstes
-1. Prüflauf 3 = 49392083950 (Lauf-Zweig 5cdc8ecb, enthält Kamera-Scan; Lauf 2 wurde dadurch abgelöst) auswerten (`gh api repos/nielspiter/Neue-App/actions/runs/<id>/jobs`, Log des Jobs „App bauen (Autolupe)“, `grep error:`), Fehler beheben.
-   VisionKit-Code (VinScannerView) ist ohne Mac geschrieben → zuerst auf `error:` darin achten. Heute 3. Lauf – weitere erst morgen.
-   Grün → TestFlight-Workflow (`testflight.yml`, Ordner Autolupe; vorher Handbuch-Schritt TestFlight lesen; App-Store-Connect-Eintrag fehlt evtl. → Hürde „alle Apps“).
-2. Astra (Guthaben wieder da, SOLL 20:20): Zeilen `frage-design-autolupe-entwurf-1` und `frage-name-autolupe-1` stehen in docs/qualitaet/gegenlesen/anfrage.txt (cznay1).
-   Ergebnisse `docs/qualitaet/gegenlesen/frage-*-autolupe-*.md` abholen; Astra-HTML nach `entwuerfe/astra/` rendern (Muster `entwuerfe/render.js`), alle Entwürfe blind
-   gemeinsam bewerten (bis 3 Runden), Platz 1 bauen. Name: Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Revisio) gegen Astras; Einigung → Name, Markenidee, Logo
-   (`marke/`), dann Ordner/Anzeigename umstellen (Name steht fest im Code; Werkzeug zum Tauschen fehlt). Lauf nur dispatchen, wenn kein Konzept-Gegenlesen-Lauf läuft.
-3. Videos (SOLL 23:40, Variante C 45+15+15): 44 da; Auftrag 22:15 in docs/leitbild/videos/auftraege.md (Nr. 2 CARFAX, Nr. 3 „Gebrauchtwagen selbst besichtigen“).
-   Neue video-47… abholen und in SOLL/Rundgang-Stationen einarbeiten. Bei 45/75 Videos + BILDSCHIRME.md: Funktionsliste, Bedienwege, Stile, Platz 1, Name, Logo nachprüfen (Notiz entwuerfe/abstimmung.md).
-   Aus Videos schon sichtbar: Barcode-Scan der Fahrgestellnummer (bei uns fehlt Kamera-Scan → einbauen), Ampel-Statuskarten, Bericht-Reiterleiste.
-4. Offen im Code: Kamera-Scan auch im Auto-Formular (CarFormView) anbieten; ZAHLEN.md: Profil + KBA belegt; offen WMI-Liste, VW-Werke, USA-Laufleistung; Diesel fahren ≈ 17.000 km/Jahr → Kilometer-Spanne je Kraftstoff (Feld Kraftstoff fehlt im Auto); Ampel-Statuskarten/Bericht-Reiter
-   aus den Videos prüfen; Datenschutzseite: Verantwortlicher/Kontakt fehlen (Hürde Inhaber). VARIANTEN.md-Zeile ist bei der Steuerung gemeldet.
+0. Auftrag 23:05 „Varianten überarbeiten“ (SOLL 22:55 leicht/modern, 23:00 kein Beige) läuft: alte Entwürfe in `entwuerfe/alt/`, neu 3 Stile in `entwuerfe/gen.py`
+   (Signal, Glasklar, Frischluft; `--ink/--onink/--draw/--lt` neu), Bilder `entwuerfe/bilder/`, Bewertung `entwuerfe/bewertung-v2.md`. App-Stil zentral in
+   `Sources/Style/Pruefbericht.swift`: neue Fälle `.signal/.glasklar/.frischluft`, Standard **.frischluft**, `light`-Modus (Systemschrift, keine Versalien, Zahlen mit
+   gleich breiten Ziffern), `Lupe.draw/ink/onInk`. **Ungeprüft kompiliert** (Lauf 3 enthält das noch nicht).
+   Nächster Schritt v2.2: die 6 Pflicht-Verbesserungen aus bewertung-v2.md in gen.py UND in den Swift-Bildschirmen (FinStrip ohne Kastengitter, Segmente fein,
+   Warnfarbe ≠ Mint: eigenes `warnHex` #FF5A4E für Befunde statt `Lupe.ac`, flache Menüleiste ohne schwebenden Knopf in RootView, Garage entschlacken),
+   neu rendern (`python3 gen.py && node render.js`), erneut blind prüfen (Unter-Agent), dann Frage `koordination/projektseite/fragen/fahrzeugcheck-entwuerfe-v2.json`
+   (cznay1) neu aus entwuerfe.json erzeugen. Astra-Auftrag `frage-design-autolupe-v2-1` steht in anfrage.txt; Ergebnis einarbeiten, gemeinsame Abstimmung ≤ 3 Runden.
+1. Prüflauf 3 = 49392083950 (Lauf-Zweig 5cdc8ecb, Kamera-Scan der FIN; Lauf 2 abgebrochen) auswerten: `gh api repos/nielspiter/Neue-App/actions/runs/<id>/jobs`,
+   Log „App bauen (Autolupe)“, `grep error:`. VinScannerView (VisionKit) ohne Mac geschrieben. Heute 3 Läufe verbraucht → nächster Lauf ab 15.12. (dann mit Stil v2.2).
+   Grün → TestFlight-Workflow (`testflight.yml`, Ordner Autolupe; App-Store-Connect-Eintrag fehlt evtl. → Hürde).
+2. Astra Name/Entwürfe v1 (`frage-name-autolupe-1`, `frage-design-autolupe-entwurf-1`): Ergebnisse `docs/qualitaet/gegenlesen/frage-*-autolupe-*.md` abholen
+   (Name gegen `marke/namen-claude.md`, Platz 1 Revisio); Einigung → Name, Markenidee, Logo, dann Ordner/Anzeigename. Läufe nie parallel dispatchen.
+3. Videos: 44 da, Auftrag 22:15 in docs/leitbild/videos/auftraege.md (Nr. 2 CARFAX, Nr. 3 „Gebrauchtwagen selbst besichtigen“). Neue video-47… einarbeiten.
+4. Offen im Code: ZAHLEN.md (WMI-Liste, VW-Werke, USA-Laufleistung offen; Diesel ≈ 17.000 km/Jahr → Spanne je Kraftstoff, Feld Kraftstoff fehlt);
+   Ampel-Statuskarten/Bericht-Reiter aus Videos prüfen; Datenschutzseite: Verantwortlicher/Kontakt fehlen (Hürde Inhaber).
+5. Freie Modelle (qa/frei_llm.py, Auftrag 23:15) für Übersetzungs-Gegenlesen nutzen.
 
 ## Meilensteine (Schätzung)
-Testversion 1 TestFlight 17.12. · Name+Logo mit Astra, Testversion 2 21.12. · Store-Texte 30.12. · Einreichen (nach Ja, Hürden erledigt) 8.1.2027 · Veröffentlichung 15.1.2027
+Testversion 1 TestFlight 18.12. (Stil v2.2) · Name+Logo mit Astra, Testversion 2 21.12. · Store-Texte 30.12. · Einreichen (nach Ja, Hürden erledigt) 8.1.2027 · Veröffentlichung 15.1.2027
 
 ## Werkzeuge (Scratchpad geht verloren – neu anlegen)
 cznay1 als Worktree: `git worktree add <pfad> origin/claude/project-thread-cznay1`, dort Commits mit [skip ci], vor Push `git fetch` + `git rebase`; Konflikte in
