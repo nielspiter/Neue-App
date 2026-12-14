@@ -858,3 +858,5 @@
 "tools.group.count" = "Contar y medir";
 "tools.group.plan" = "Planificar y recordar";
 "tools.group.food" = "Comida e informes";
+"result.estimate" = "Estimación a partir de la foto";
+"result.estimate.note" = "Estimación a partir de la foto, puede equivocarse. Si tienes dudas, pregunta a tu matrona o a tu médico.";

@@ -858,3 +858,5 @@
 "tools.group.count" = "Count & measure";
 "tools.group.plan" = "Plan & remind";
 "tools.group.food" = "Food & reports";
+"result.estimate" = "Estimate from the photo";
+"result.estimate.note" = "Estimate from the photo, it can be wrong. If in doubt, ask your midwife or doctor.";

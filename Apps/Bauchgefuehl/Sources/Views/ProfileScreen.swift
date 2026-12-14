@@ -97,6 +97,9 @@ struct ProfileScreen: View {
             } message: {
                 Text(T("profile.end.msg"))
             }
+            .scrollContentBackground(.hidden)
+            .background(Pass.background.ignoresSafeArea())
+            .tint(Pass.ink)
             .navigationTitle(T("tab.profile"))
         }
     }

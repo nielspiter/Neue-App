@@ -858,3 +858,5 @@
 "tools.group.count" = "Liczyć i mierzyć";
 "tools.group.plan" = "Planować i przypominać";
 "tools.group.food" = "Jedzenie i raporty";
+"result.estimate" = "Szacunek na podstawie zdjęcia";
+"result.estimate.note" = "Szacunek na podstawie zdjęcia, może być błędny. W razie wątpliwości zapytaj położną lub lekarza.";

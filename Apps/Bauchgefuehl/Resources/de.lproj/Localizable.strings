@@ -858,3 +858,5 @@
 "tools.group.count" = "Zählen & messen";
 "tools.group.plan" = "Planen & erinnern";
 "tools.group.food" = "Essen & Berichte";
+"result.estimate" = "Schätzung aus dem Foto";
+"result.estimate.note" = "Schätzung aus dem Foto, kann sich irren. Im Zweifel Hebamme oder Praxis fragen.";

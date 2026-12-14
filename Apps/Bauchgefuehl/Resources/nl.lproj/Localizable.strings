@@ -858,3 +858,5 @@
 "tools.group.count" = "Tellen & meten";
 "tools.group.plan" = "Plannen & herinneren";
 "tools.group.food" = "Eten & verslagen";
+"result.estimate" = "Schatting op basis van de foto";
+"result.estimate.note" = "Schatting op basis van de foto, kan fout zijn. Twijfel je, vraag het je verloskundige of arts.";

@@ -858,3 +858,5 @@
 "tools.group.count" = "Contare e misurare";
 "tools.group.plan" = "Pianificare e ricordare";
 "tools.group.food" = "Cibo e resoconti";
+"result.estimate" = "Stima dalla foto";
+"result.estimate.note" = "Stima dalla foto, può sbagliare. Nel dubbio chiedi all’ostetrica o al medico.";

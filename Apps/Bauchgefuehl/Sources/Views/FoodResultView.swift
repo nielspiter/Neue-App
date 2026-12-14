@@ -242,44 +242,47 @@ struct CheckDetailContent: View {
         }
     }
 
+    /// Grundstil „Mutterpass“: Foto randlos mit Urteil als Stempel, darunter Gericht als Feldname und Urteil als Schlagzeile (linksbündig).
     private var header: some View {
-        VStack(spacing: 14) {
-            ZStack(alignment: .bottom) {
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .bottomTrailing) {
                 Group {
                     if let photo {
                         Image(uiImage: photo).resizable().scaledToFill()
                     } else {
-                        LinearGradient(colors: [verdict.color.opacity(0.5), verdict.color.opacity(0.15)], startPoint: .top, endPoint: .bottom)
-                            .overlay(Image(systemName: "fork.knife").font(.system(size: 44)).foregroundStyle(.white.opacity(0.8)))
+                        Pass.ink.overlay(Image(systemName: "fork.knife").font(.system(size: 44)).foregroundStyle(Color.white.opacity(0.7)))
                     }
                 }
-                .frame(height: 190)
+                .frame(height: 200)
                 .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                TrafficLight(verdict: verdict, size: 24)
-                    .offset(y: 22)
+                .clipped()
+                VerdictStamp(verdict: verdict)
+                    .padding(14)
             }
-            .padding(.bottom, 18)
+            .clipShape(RoundedRectangle(cornerRadius: Pass.corner))
             .accessibilityHidden(true)
+            PassCaption(analysis.dishName + " · " + T("result.estimate")).padding(.top, 6)
             Text(verdict.title)
-                .font(.system(.largeTitle, design: theme.fontDesign, weight: .bold))
-                .foregroundStyle(verdict.color)
-                .multilineTextAlignment(.center)
-            Text(analysis.dishName)
-                .font(theme.heading(.title3))
-                .multilineTextAlignment(.center)
+                .font(Pass.head(28, relativeTo: .largeTitle))
+                .foregroundStyle(Pass.ink)
             Text(verdict == .ok && answers.isEmpty ? T("result.ok.sub") : analysis.verdictReason)
-                .font(theme.font(.body))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+                .font(Pass.body(16))
+                .foregroundStyle(Pass.ink)
             HStack(spacing: 8) {
-                InfoPill(T("confidence.\(analysis.shownConfidence)"), systemImage: "gauge.with.dots.needle.33percent", tint: .secondary)
+                InfoPill(T("confidence.\(analysis.shownConfidence)"), systemImage: "gauge.with.dots.needle.33percent", tint: Pass.mute)
                 if analysis.containsAlcohol {
                     InfoPill(T("result.alcohol"), systemImage: "wineglass", tint: Verdict.avoid.color)
                 }
             }
+            Text(T("result.estimate.note"))
+                .font(Pass.body(13, relativeTo: .footnote))
+                .foregroundStyle(Pass.ink)
+                .padding(.horizontal, 10).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Pass.paper)
+                .overlay(alignment: .leading) { Rectangle().fill(Pass.blue).frame(width: 4) }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
