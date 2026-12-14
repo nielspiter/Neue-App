@@ -13,6 +13,10 @@ Wecker „Wecker › Sammelklagen (stündlich)“ (von der Steuerung angelegt; k
 - Astra in der Warteschlange (koordination docs/qualitaet/gegenlesen/anfrage.txt): frage-design-sammelklagen-entwurf-1, frage-name-sammelklagen-1.
   Antworten erscheinen als docs/qualitaet/gegenlesen/frage-design-sammelklagen-entwurf-1.md bzw. frage-name-sammelklagen-1.md auf cznay1.
 
+- Blinde Zweitbewertung (entwuerfe/bewertung-blind.md): gleicher Platz 1 (Variante 2) auf allen 7 Bildschirmen (86,5–88,5), Grundstil „Eingangsstempel“ Platz 1 (88);
+  Grundstil 4 „Hängeregister“ fällt in der KI-Look-Prüfung durch. Hinweise für Runde 2: Stempel nur noch auf Fristen und Prüfen (sonst Masche),
+  „Geprüft 10.12.“ auf „Ich“ umformulieren (kein fremdes Prüfsiegel), Bezahlseite eigenständiger gestalten.
+
 ## Nächste Schritte
 1. Videos (≥ 15) über den Video-Chat; Astra liest die Funktionsliste gegen.
 2. Zweiter blinder Prüfer (Claude-Unter-Agent ohne Vorwissen): KI-Look und Platz 1 je Bildschirm.
