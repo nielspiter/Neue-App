@@ -24,6 +24,10 @@ Bilder neu, Stellungnahme als eigene Datei `docs/qualitaet/gegenlesen/stellungna
 Zusätzlich Nachtrag 18:35: Astra-Entwurfsauftrag `design-wandklar-entwurf-auftrag.md` (Vorbild: andere Apps in anfrage.txt, z. B. design-paket-entwurf).
 Hürden stehen in koordination/HUERDEN.md (4 Zeilen wandklar). Warteschlange in anfrage.txt ist lang (max. 8 Zeilen je Lauf) – eigene Zeile nach Ergebnis auskommentieren.
 
+**Stand 14.12. ca. 17:35 UTC:** Runde-2-Entwürfe fertig (V6, abstimmung.md). Eingereiht in anfrage.txt: `frage-design-wandklar-entwurf-1` (Astra entwirft
+selbst, 14 HTML + 1 Stil) und `frage-name-wandklar-1` (Name + 3 SVG-Symbole). Wenn da: Astras HTML nach `entwuerfe/astra/` legen, mit unseren rendern,
+alle blind bewerten lassen (Claude-Unter-Agent + Astra-Erwiderung), Name/Symbol gemeinsam wählen (marke/), dann Bau. Eigene Zeilen nach Ergebnis mit `# erledigt:` auskommentieren.
+
 Nächste Schritte (in dieser Reihenfolge):
 1. Astra-Ergebnis lesen, in `abstimmung.md` eintragen. Bei Abweichung: Stellungnahme schreiben oder Entwurf verbessern, Runde 2 an Astra
    (neue Bilder aus `stile/bilder/` + `grau-*.png` nach `docs/qualitaet/gegenlesen/eingabe/design-wandklar/` auf cznay1, neue Zeile
