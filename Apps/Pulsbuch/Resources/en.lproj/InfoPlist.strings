@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Pulsbuch";
+"NSCameraUsageDescription" = "Pulsbuch does not use the camera. You enter all readings yourself.";

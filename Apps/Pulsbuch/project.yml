@@ -37,6 +37,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "Pulsbuch nutzt die Kamera nicht. Alle Werte tragen Sie selbst ein."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.pulsbuch

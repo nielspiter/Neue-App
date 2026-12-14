@@ -128,7 +128,7 @@ enum Insights {
 
     /// Tabelle zum Teilen (CSV, Semikolon wegen deutscher Tabellenprogramme, Datum ISO).
     static func csv(_ readings: [ReadingValue], calendar: Calendar = .current) -> String {
-        var lines = ["Datum;Uhrzeit;Oben (mmHg);Unten (mmHg);Puls (/min);Gewicht (kg);Stichworte;Notiz"]
+        var lines = [T("csv.header")]
         let day = DateFormatter()
         day.calendar = calendar
         day.locale = Locale(identifier: "en_US_POSIX")

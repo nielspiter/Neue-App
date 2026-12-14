@@ -168,3 +168,4 @@
 "unit.perMinute" = "/min";
 "unit.pulse.short" = "pulse";
 "veryhigh.text" = "Very high reading. If you feel unwell call emergency services (112), otherwise discuss it with your doctor.";
+"csv.header" = "Date;Time;Systolic (mmHg);Diastolic (mmHg);Pulse (/min);Weight (kg);Tags;Note";

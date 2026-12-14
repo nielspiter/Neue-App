@@ -88,6 +88,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(v.meanArterialPressure, 100, accuracy: 0.01)
     }
 
+    @MainActor
     func testAutoAdvance() {
         XCTAssertFalse(EntryView.isComplete("13", field: .systolic))
         XCTAssertTrue(EntryView.isComplete("132", field: .systolic))
