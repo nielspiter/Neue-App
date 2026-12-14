@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14T18:15",
+ "aktualisiert": "2026-12-14T21:15",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 40,
- "stand": "Erste Fassung gebaut: Lernen, Skripte, Ich, Ergebnis, Lernplan, 8 Sprachen, App-Symbol. Prüflauf auf GitHub läuft. Astra-Läufe (Entwürfe, Name, Symbole) in der Warteschlange.",
+ "fortschritt": 45,
+ "stand": "Erste Fassung gebaut und mit der Video-Auswertung verbessert (zweite Chance bei Fallfragen, Antworten durchstreichen, Export für Anki); Übersetzungen gegengelesen. Prüflauf wartet auf einen Mac-Rechner. Astra-Läufe in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf grün machen, dann TestFlight; Astra-Ergebnisse (Name, Logo, Entwürfe) einarbeiten.",
+ "naechstes": "Prüflauf grün, dann TestFlight; Astra-Ergebnisse (Name, Logo, Entwürfe) einarbeiten.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -73,11 +73,12 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "45 Videos gelesen; übernommen: zweite Chance bei Fallfragen, Durchstreichen, Export für Anki (SOLL.md Nachtrag 21:15)",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 7,
@@ -234,12 +235,13 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweiter Prüfer las alle 7 Fremdsprachen; PL-Zahlformen und einheitliche Begriffe korrigiert",
    "link": "",
    "nr": 21,
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
@@ -258,7 +260,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "in_arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 49343632171 gestartet (Commit edd83bca)",
+   "ergebnis": "Lauf 1 bekam keinen Mac-Rechner (abgebrochen); Lauf 49382158936 wartet",
    "link": "",
    "stunden": 4
   },
@@ -486,6 +488,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Video-Auswertung eingearbeitet, Übersetzungen verbessert, neuer Prüflauf."
+  },
   {
    "datum": "2026-12-14",
    "text": "Bau erste Fassung: alle Bildschirme, Texte in 8 Sprachen, App-Symbol; erster Prüflauf."
