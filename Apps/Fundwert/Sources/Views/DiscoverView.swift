@@ -22,30 +22,27 @@ struct DiscoverView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(finds.isEmpty ? T("home.lead.empty") : T("home.lead"))
-                        .font(theme.font(.title3))
+                    Text(finds.isEmpty ? T("home.lead.empty") : T("inv.box.count", finds.count))
+                        .font(finds.isEmpty ? InvFont.text(17, relativeTo: .body) : InvFont.mono(12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    // Genau ein Aufnahme-Knopf, fest im Inhalt (kein schwebender Knopf über Kacheln).
-                    Button(action: onScan) {
-                        Label(T("scan.button"), systemImage: "camera.fill")
+                    // Genau ein Aufnahme-Knopf, fest im Inhalt: breiter Tinten-Balken, Gratis-Rest rechts darin.
+                    captureBar
+                    // Markenzeichen: das zuletzt eingeordnete Stück als Karteikarte mit Stempel und Wert-Lineal.
+                    if let latest = finds.first {
+                        InvLabel(T("inv.latest"))
+                        NavigationLink { FindDetailView(find: latest) } label: {
+                            KarteiKarte(find: latest, nummer: Inventar.nummer(latest, in: finds))
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.primary)
-                    // Gratis-Rest als ruhige Zeile unter der Taste (ein Symbol oben rechts sah wie eine Suche aus).
-                    if !core.purchases.hasAccess {
-                        Text(T("home.free.line", core.gate.freeScansLeft))
-                            .font(theme.font(.footnote))
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, -8)
-                    }
-                    // Leitbild: Werkzeugkasten direkt unter der Bestimmen-Taste, vier Werkzeuge.
-                    CatalogHeading(T("home.tools"))
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "tag.fill", action: onFlea)
-                        ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
-                        ModeTile(title: T("home.mode.mark"), detail: T("home.mode.mark.d"), symbol: "seal.fill", action: onMark)
-                        ModeTile(title: T("home.tool.condition"), detail: T("home.tool.condition.d"), symbol: "checklist") {
+                    // Werkzeug als Registerliste A–D (kein Kachelraster).
+                    VStack(alignment: .leading, spacing: 0) {
+                        InvLabel(T("home.tools"))
+                        RegisterRow(key: "A", title: T("home.mode.flea"), detail: T("inv.tool.flea.d"), action: onFlea)
+                        RegisterRow(key: "B", title: T("collection.furniture"), detail: T("inv.tool.furniture.d"), action: onFurniture)
+                        RegisterRow(key: "C", title: T("home.mode.mark"), detail: T("inv.tool.mark.d"), action: onMark)
+                        RegisterRow(key: "D", title: T("home.tool.condition"), detail: T("inv.tool.condition.d")) {
                             if let find = Valuation.nextUp(finds) ?? finds.first(where: \.inCollection) { conditionFind = find } else { onScan() }
                         }
                     }
@@ -71,7 +68,7 @@ struct DiscoverView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
+            .background(Inv.paper.ignoresSafeArea())
             .navigationTitle("Fundwert")
             .solidHeader()
             .navigationDestination(isPresented: $showGuides) { AntiqueGuidesView() }
@@ -83,38 +80,50 @@ struct DiscoverView: View {
         }
     }
 
-    /// Vitrine: Gesamtwert als Spanne, in Messing auf Ochsenblut.
-    private var cabinet: some View {
-        Button(action: onCollection) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Label(T("home.cabinet"), systemImage: "building.columns.fill")
-                        .font(theme.font(.subheadline, weight: .bold))
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold))
+    /// Breiter Aufnahme-Balken in Tinte; rechts der Gratis-Rest.
+    private var captureBar: some View {
+        Button(action: onScan) {
+            HStack(spacing: 12) {
+                Image(systemName: "camera.fill").font(.title2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("inv.capture")).font(InvFont.text(17, weight: .bold))
+                    Text(T("inv.capture.d")).font(InvFont.text(12, relativeTo: .caption)).opacity(0.75)
                 }
-                .foregroundStyle(.secondary)
-                Text(totals.count == 0 ? T("home.cabinet.empty") : T("home.cabinet.pieces", totals.count))
-                    .font(.system(.title2, design: .serif, weight: .bold))
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(2)
-                    .foregroundStyle(.primary)
-                if totals.count > 0 {
-                    Text(T("home.cabinet.range", Money.range(totals.estimate)))
-                        .font(theme.font(.subheadline))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                if !core.purchases.hasAccess {
+                    Text(T("inv.free", core.gate.freeScansLeft)).font(InvFont.mono(11)).opacity(0.75)
                 }
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Ruhige Vitrine: neutrale Fläche mit feinem Messing-Rahmen (Leitfaden: eine Akzentfarbe nur für die Hauptaktion).
-            .cardSurface()
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                    .strokeBorder(AppRecipe.brass.opacity(0.55), lineWidth: 1)
-                    .padding(5)
-            )
+            .foregroundStyle(Inv.paper)
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(Inv.ink)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(core.purchases.hasAccess ? "" : T("home.free.line", core.gate.freeScansLeft))
+    }
+
+    /// Bestand: eine Zeile mit Kartenzahl und grober Gesamtspanne.
+    private var cabinet: some View {
+        Button(action: onCollection) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("home.cabinet")).font(InvFont.text(16, weight: .bold)).foregroundStyle(Inv.ink)
+                    Text(totals.count == 0 ? T("home.cabinet.empty") : T("home.cabinet.pieces", totals.count))
+                        .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                if totals.count > 0 {
+                    Text(Money.range(totals.estimate)).font(InvFont.mono(14, bold: true)).foregroundStyle(Inv.stamp)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(Inv.card)
+            .overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -177,31 +186,100 @@ struct DiscoverView: View {
     }
 }
 
-/// Großer Einstieg: "Stück einschätzen" oder "Flohmarkt-Modus".
-private struct ModeTile: View {
-    @Environment(\.theme) private var theme
+/// Feldname in Mono, wie auf einer Karteikarte (ohne Großbuchstaben als Schmuck, Leitfaden).
+struct InvLabel: View {
+    let title: String
+    init(_ title: String) { self.title = title }
+
+    var body: some View {
+        Text(title)
+            .font(InvFont.mono(11))
+            .tracking(0.7)
+            .foregroundStyle(.secondary)
+            .padding(.top, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Register-Zeile: Buchstabe im Kästchen, Titel, kurze Angabe rechts.
+private struct RegisterRow: View {
+    let key: String
     let title: String
     let detail: String
-    let symbol: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: symbol)
-                    .font(.title2)
-                    .foregroundStyle(theme.accent)
-                    .frame(width: 44, height: 44, alignment: .leading)
-                Text(title).font(theme.heading(.headline)).multilineTextAlignment(.leading)
-                Text(detail).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+            HStack(spacing: 12) {
+                Text(key)
+                    .font(InvFont.mono(12, bold: true))
+                    .frame(width: 24, height: 24)
+                    .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+                    .accessibilityHidden(true)
+                Text(title).font(InvFont.text(16, weight: .semibold)).multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Text(detail).font(InvFont.mono(11)).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-            .cardSurface()
+            .foregroundStyle(Inv.ink)
+            .padding(.vertical, 12)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Karteikarte des zuletzt eingeordneten Stücks: zwei Kartenkanten dahinter, Nummer, Titel, Spanne mit Stempel, Wert-Lineal.
+private struct KarteiKarte: View {
+    let find: Find
+    let nummer: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("INV. \(nummer) · \(find.createdAt.formatted(.dateTime.day().month(.twoDigits).year().locale(FundLanguage.locale)))")
+                Spacer()
+                if let category = find.analysis?.object.categoryTitle { Text(category) }
+            }
+            .font(InvFont.mono(11))
+            .foregroundStyle(.secondary)
+            HStack(alignment: .center, spacing: 12) {
+                FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 64)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(find.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
+                        .lineLimit(2).multilineTextAlignment(.leading)
+                    if let period = find.analysis?.period.label, !period.isEmpty {
+                        Text(period).font(InvFont.text(12, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+            }
+            if let analysis = find.analysis, !Valuation.isValueUnclear(analysis) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(Money.range(analysis.value.normalized))
+                        .font(InvFont.mono(24, relativeTo: .title2, bold: true))
+                        .foregroundStyle(Inv.stamp)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Stempel(text: T("inv.stamp.estimated"))
+                }
+                WertLineal(estimate: analysis.value, asking: find.askingPrice)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Inv.card)
+        .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+        .background(alignment: .top) {
+            // Zwei Kartenkanten dahinter: der Karteikasten.
+            ZStack(alignment: .top) {
+                Rectangle().fill(Inv.card).overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
+                    .frame(height: 20).padding(.leading, 14).padding(.trailing, -4).offset(y: -14)
+                Rectangle().fill(Inv.card).overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
+                    .frame(height: 20).padding(.leading, 7).padding(.trailing, 2).offset(y: -7)
+            }
+        }
+        .padding(.top, 14)
+        .accessibilityElement(children: .combine)
     }
 }
 

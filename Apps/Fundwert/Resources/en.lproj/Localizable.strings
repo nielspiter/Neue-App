@@ -923,3 +923,18 @@
 "home.tools" = "Toolbox";
 "home.tool.condition" = "Check condition";
 "home.tool.condition.d" = "Tick off the features step by step";
+
+/* Grundstil Inventarkarte (14.12.2026) */
+"inv.box.count" = "Box: %d cards";
+"inv.latest" = "Last filed";
+"inv.capture" = "Add a new piece";
+"inv.capture.d" = "up to 4 photos · base and mark help";
+"inv.free" = "%d free";
+"inv.tool.flea.d" = "Asking price → verdict";
+"inv.tool.furniture.d" = "incl. restoring";
+"inv.tool.mark.d" = "Base, hallmark";
+"inv.tool.condition.d" = "Step by step";
+"inv.stamp.estimated" = "estimated";
+"inv.ruler.asking" = "▼ Asking price %@";
+"inv.ruler.a11y" = "Value ruler: estimated range %@";
+"inv.ruler.a11y.asking" = "Value ruler: estimated range %1$@, asking price %2$@";

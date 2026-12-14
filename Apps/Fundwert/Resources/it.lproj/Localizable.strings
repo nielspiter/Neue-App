@@ -923,3 +923,18 @@
 "home.tools" = "Cassetta degli attrezzi";
 "home.tool.condition" = "Controlla le condizioni";
 "home.tool.condition.d" = "Spunta le caratteristiche passo dopo passo";
+
+/* Grundstil Inventarkarte (14.12.2026) */
+"inv.box.count" = "Schedario: %d schede";
+"inv.latest" = "Ultima scheda archiviata";
+"inv.capture" = "Aggiungi un oggetto";
+"inv.capture.d" = "fino a 4 foto · fondo e marchio aiutano";
+"inv.free" = "%d gratis";
+"inv.tool.flea.d" = "Prezzo richiesto → giudizio";
+"inv.tool.furniture.d" = "con restauro";
+"inv.tool.mark.d" = "Fondo, punzone";
+"inv.tool.condition.d" = "Passo dopo passo";
+"inv.stamp.estimated" = "stimato";
+"inv.ruler.asking" = "▼ Prezzo richiesto %@";
+"inv.ruler.a11y" = "Righello del valore: intervallo stimato %@";
+"inv.ruler.a11y.asking" = "Righello del valore: intervallo stimato %1$@, prezzo richiesto %2$@";

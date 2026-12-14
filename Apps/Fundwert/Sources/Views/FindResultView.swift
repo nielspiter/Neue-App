@@ -236,7 +236,8 @@ struct FindResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 ValueRange(estimate: value)
-                if isFlea { AskingBar(range: value, asking: askingPrice) }
+                // Markenzeichen Wert-Lineal: Spanne auf einer Skala, am Flohmarkt mit Standpreis-Dreieck.
+                WertLineal(estimate: value, asking: isFlea ? askingPrice : 0)
                 ValueEvidence(analysis: analysis)
                 Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -923,3 +923,18 @@
 "home.tools" = "Gereedschapskist";
 "home.tool.condition" = "Staat controleren";
 "home.tool.condition.d" = "Kenmerken stap voor stap afvinken";
+
+/* Grundstil Inventarkarte (14.12.2026) */
+"inv.box.count" = "Bak: %d kaarten";
+"inv.latest" = "Laatst ingedeeld";
+"inv.capture" = "Nieuw stuk vastleggen";
+"inv.capture.d" = "tot 4 foto’s · onderkant en merk helpen";
+"inv.free" = "%d gratis";
+"inv.tool.flea.d" = "Vraagprijs → oordeel";
+"inv.tool.furniture.d" = "met opknappen";
+"inv.tool.mark.d" = "Onderkant, keurmerk";
+"inv.tool.condition.d" = "Stap voor stap";
+"inv.stamp.estimated" = "geschat";
+"inv.ruler.asking" = "▼ Vraagprijs %@";
+"inv.ruler.a11y" = "Waardeliniaal: geschatte bandbreedte %@";
+"inv.ruler.a11y.asking" = "Waardeliniaal: geschatte bandbreedte %1$@, vraagprijs %2$@";

@@ -54,6 +54,15 @@ Meldung ÜBERNOMMEN steht in `koordination/meldungen/an-steuerung.md`.
 Start Nr. 2 Karteikasten · Aufnahme Nr. 3 Schritt für Schritt („Foto 2 von 4: Boden“) · Ergebnis Nr. 5 Drei Märkte + Sicherheit je Zeile + „Original oder Nachbau?“
 + Wert-Lineal · Sammlung Nr. 2 Karteikasten mit waagrechten Registern · Fragen Nr. 3 Gespräch je Stück · Profil Nr. 2 Stammblatt. Details und Abstand in `bewertung.md`.
 
+### Teil 2 (Konto 2, 14.12.2026)
+- Astra Runde 1 (`frage-design-fundwert-1.md`) lag beim Start noch nicht vor → mit Platz 1 weitergebaut (vorab freigegeben, Auftrag 18:15).
+- Aufgabe 14.5 Grundstil gebaut: `Sources/Views/Inventar.swift` (`Inv`, `InvFont`, `Stempel`, `WertLineal`, `Inventar.nummer`), `Recipe.swift` Theme
+  (Stempelrot/Tintenblau, Ecken 2, Rand-Karten, Block-Knöpfe, `brass`/`oxblood` zeigen jetzt auf Tintenblau/Stempelrot), `DiscoverView` neu
+  (Aufnahme-Balken, Karteikarte „Zuletzt eingeordnet“, Register A–D, Bestand-Zeile), `ValueRange` und `CatalogHeading` in Mono,
+  `FindResultView` Wert-Lineal statt `AskingBar` (Struktur noch vorhanden, unbenutzt). `project.yml`: `UIAppFonts`, 8 `CFBundleLocalizations`.
+  Großbuchstaben nur im Stempel (Leitfaden verbietet Großbuchstaben als Schmuck; Feldnamen darum in normaler Schreibung).
+- Test `Tests/InventarTests.swift` (Schriften geladen, neue Texte in 8 Sprachen). Prüflauf: siehe VERLAUF.md / CI des Zweigs.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
 1. Astra-Ergebnis lesen (`git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-design-fundwert-1.md`), Abweichungen in `entwuerfe/abstimmung.md` mit
    Stellungnahme; bei Abweichung Runde 2 (Zeile `frage-design-fundwert-2: <stellungnahme.md> <bilder>`), höchstens 3 Runden; Kosten in docs/qualitaet/kosten.md prüfen.

@@ -923,3 +923,18 @@
 "home.tools" = "Werkzeugkasten";
 "home.tool.condition" = "Zustand prüfen";
 "home.tool.condition.d" = "Merkmale Schritt für Schritt abhaken";
+
+/* Grundstil Inventarkarte (14.12.2026) */
+"inv.box.count" = "Kasten: %d Karten";
+"inv.latest" = "Zuletzt eingeordnet";
+"inv.capture" = "Neues Stück aufnehmen";
+"inv.capture.d" = "bis 4 Fotos · Boden und Marke helfen";
+"inv.free" = "%d frei";
+"inv.tool.flea.d" = "Standpreis → Urteil";
+"inv.tool.furniture.d" = "mit Herrichten";
+"inv.tool.mark.d" = "Boden, Punze";
+"inv.tool.condition.d" = "Schritt für Schritt";
+"inv.stamp.estimated" = "geschätzt";
+"inv.ruler.asking" = "▼ Standpreis %@";
+"inv.ruler.a11y" = "Wert-Lineal: geschätzte Spanne %@";
+"inv.ruler.a11y.asking" = "Wert-Lineal: geschätzte Spanne %1$@, Standpreis %2$@";

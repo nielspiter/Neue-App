@@ -5,18 +5,20 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "antique"
 
-    /// Ochsenblut und Messing: Farben von Auktionskatalog und Vitrine.
+    /// Grundstil „Inventarkarte“ (SOLL.md): Papier, Tinte, Stempelrot, Tintenblau; flache Karten mit Rand, eckige Knöpfe.
+    /// Werte zentral in `Inv` (Views/Inventar.swift).
     static let theme = Theme(
-        accent: AppRecipe.oxblood,
-        accentSecondary: Color(hex: 0xB8862E),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 12,
-        scanSymbol: "magnifyingglass",
-        surface: .filled,
-        buttonShape: .rounded,
+        accent: Inv.stamp,
+        accentSecondary: Inv.blue,
+        // Auf dem hellen Stempelrot im dunklen Modus ist dunkle Schrift lesbarer als weiße.
+        onAccent: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: 0x12161B)) : .white }),
+        fontDesign: .default,
+        cornerRadius: 2,
+        scanSymbol: "camera.fill",
+        surface: .outlined,
+        buttonShape: .block,
         buttonFill: .solid,
-        backdrop: .tinted,
+        backdrop: .plain,
         headingWeight: .heavy,
         layout: LayoutVariants(
             shell: .dock,
@@ -31,15 +33,11 @@ enum AppRecipe {
         )
     )
 
-    /// Messington für Akzente (Zahlen, Marken), gut lesbar auf hell und dunkel.
-    static let brass = Color(hex: 0xB8862E)
+    /// Zweite Akzentfarbe (früher Messing, jetzt Tintenblau). Name bleibt, weil viele Stellen ihn nutzen.
+    static let brass = Inv.blue
 
-    /// Ochsenblut; im dunklen Modus heller, damit Zahlen, Links und Knöpfe lesbar bleiben.
-    static let oxblood = Color(UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.85, green: 0.45, blue: 0.51, alpha: 1)
-            : UIColor(red: 0.478, green: 0.157, blue: 0.212, alpha: 1)
-    })
+    /// Hauptakzent (früher Ochsenblut, jetzt Stempelrot). Name bleibt, weil viele Stellen ihn nutzen.
+    static let oxblood = Inv.stamp
 
     static let config = AppConfig(
         id: appID,

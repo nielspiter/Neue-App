@@ -36,10 +36,10 @@ struct ValueRange: View {
     var body: some View {
         let value = estimate.normalized
         VStack(alignment: .leading, spacing: 2) {
+            // Grundstil Inventarkarte: Werte in Mono SemiBold, Stempelrot.
             Text(Money.range(value))
-                .font(.system(large ? .largeTitle : .headline, design: .serif, weight: .heavy))
-                .monospacedDigit()
-                .foregroundStyle(theme.accent)
+                .font(large ? InvFont.mono(34, relativeTo: .largeTitle, bold: true) : InvFont.mono(17, relativeTo: .headline, bold: true))
+                .foregroundStyle(Inv.stamp)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             if large {
@@ -231,11 +231,13 @@ struct CatalogHeading: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            // Ruhige Abschnittsüberschrift: keine Großbuchstaben als Schmuck (Leitfaden, Verbotsliste).
+            // Feldname in Mono wie auf einer Karteikarte, dahinter eine Linie (Grundstil Inventarkarte).
+            // Keine Großbuchstaben als Schmuck (Leitfaden, Verbotsliste).
             Text(title)
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(InvFont.mono(11, relativeTo: .subheadline))
+                .tracking(0.7)
                 .foregroundStyle(.secondary)
-            Rectangle().fill(Color.secondary.opacity(0.25)).frame(height: 1)
+            Rectangle().fill(Inv.line).frame(height: 1)
         }
         .padding(.top, 6)
         .accessibilityAddTraits(.isHeader)

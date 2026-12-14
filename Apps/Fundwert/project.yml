@@ -33,8 +33,10 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
+        # Grundstil Inventarkarte: Schriften unter SIL Open Font License (Resources/Fonts).
+        UIAppFonts: [Archivo-Variable.ttf, IBMPlexMono-Regular.ttf, IBMPlexMono-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Fundwert fotografiert dein Fundstück, um Epoche, Merkmale und einen groben Wert zu schätzen."
         ITSAppUsesNonExemptEncryption: false

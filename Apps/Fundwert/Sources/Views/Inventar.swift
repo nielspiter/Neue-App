@@ -1,0 +1,138 @@
+import SwiftUI
+import PhotoCore
+
+/// Grundstil „Inventarkarte“ (SOLL.md Nachtrag, Platz 1 der Entwurfsrunde 2): Papier, Tinte, Stempelrot, Tintenblau.
+/// Alle Stil-Werte stehen hier zentral, damit ein späterer Wechsel des Grundstils nur diese Datei betrifft.
+enum Inv {
+    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { traits in
+            UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))
+        })
+    }
+
+    /// Hintergrund der Bildschirme (Papier).
+    static let paper = dynamic(0xE8ECEE, 0x12161B)
+    /// Fläche einer Karteikarte.
+    static let card = dynamic(0xF7F9FA, 0x1A1F26)
+    /// Schrift und Rahmen.
+    static let ink = dynamic(0x14171C, 0xE6EAEE)
+    /// Feine Linien und Teilstriche.
+    static let line = dynamic(0xA9B3BC, 0x3A434E)
+    /// Stempelrot: Werte und Stempel.
+    static let stamp = dynamic(0xD0312D, 0xFF6B66)
+    /// Tintenblau: zweite Akzentfarbe (Hinweise, Marken).
+    static let blue = dynamic(0x1F3A93, 0x8FA6F0)
+}
+
+/// Schriften des Grundstils: Archivo für Überschriften und Text, IBM Plex Mono für Nummern, Werte und Feldnamen.
+/// Beide unter SIL Open Font License (Texte in Resources/Fonts). Fehlt eine Schrift, nimmt iOS die Systemschrift.
+enum InvFont {
+    static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title2) -> Font {
+        Font.custom("Archivo", size: size, relativeTo: style).weight(.heavy)
+    }
+
+    static func text(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
+        Font.custom("Archivo", size: size, relativeTo: style).weight(weight)
+    }
+
+    static func mono(_ size: CGFloat, relativeTo style: Font.TextStyle = .footnote, bold: Bool = false) -> Font {
+        Font.custom(bold ? "IBMPlexMono-SemiBold" : "IBMPlexMono-Regular", size: size, relativeTo: style)
+    }
+}
+
+/// Markenzeichen 1: schräger Stempel mit Rahmen (z. B. „geschätzt“, „geprüft“).
+struct Stempel: View {
+    let text: String
+    var color: Color = Inv.stamp
+    var angle: Double = -6
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(InvFont.mono(11, bold: true))
+            .tracking(0.9)
+            .foregroundStyle(color)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .overlay(Rectangle().strokeBorder(color, lineWidth: 2))
+            .rotationEffect(.degrees(angle))
+            .accessibilityLabel(text)
+    }
+}
+
+/// Markenzeichen 2: Wert-Lineal. Die Spanne liegt als Band auf einer Skala mit Teilstrichen,
+/// ein Standpreis (Flohmarkt) erscheint als Dreieck darüber.
+struct WertLineal: View {
+    let estimate: PriceEstimate
+    var asking: Double = 0
+
+    /// Skala: von 0 bis zu einem runden Wert über dem höchsten Punkt.
+    private var scaleMax: Double {
+        let top = max(estimate.normalized.high, asking, 1) * 1.25
+        let magnitude = pow(10, floor(log10(top)))
+        let step = magnitude / 2
+        return (top / step).rounded(.up) * step
+    }
+
+    var body: some View {
+        let value = estimate.normalized
+        let maxValue = scaleMax
+        VStack(alignment: .leading, spacing: 2) {
+            Canvas { context, size in
+                let left: CGFloat = 4, right = size.width - 4
+                let x: (Double) -> CGFloat = { left + CGFloat($0 / maxValue) * (right - left) }
+                let base: CGFloat = 26
+                var axis = Path()
+                axis.move(to: CGPoint(x: left, y: base))
+                axis.addLine(to: CGPoint(x: right, y: base))
+                context.stroke(axis, with: .color(Inv.ink), lineWidth: 1)
+                // Teilstriche: 20 kleine, jeder fünfte lang.
+                for i in 0...20 {
+                    let tx = left + CGFloat(i) / 20 * (right - left)
+                    var tick = Path()
+                    tick.move(to: CGPoint(x: tx, y: base))
+                    tick.addLine(to: CGPoint(x: tx, y: base + (i % 5 == 0 ? 8 : 4)))
+                    context.stroke(tick, with: .color(Inv.ink), lineWidth: 1)
+                }
+                let band = CGRect(x: x(value.low), y: base - 12, width: max(x(value.high) - x(value.low), 3), height: 12)
+                context.fill(Path(band), with: .color(Inv.stamp))
+                if asking > 0 {
+                    let ax = x(asking)
+                    var tri = Path()
+                    tri.move(to: CGPoint(x: ax, y: base - 13))
+                    tri.addLine(to: CGPoint(x: ax - 6, y: base - 21))
+                    tri.addLine(to: CGPoint(x: ax + 6, y: base - 21))
+                    tri.closeSubpath()
+                    context.fill(tri, with: .color(Inv.ink))
+                }
+            }
+            .frame(height: 36)
+            HStack {
+                Text(Money.format(0, currency: value.currency))
+                Spacer()
+                Text(Money.format(maxValue / 2, currency: value.currency))
+                Spacer()
+                Text(Money.format(maxValue, currency: value.currency))
+            }
+            .font(InvFont.mono(10))
+            .foregroundStyle(.secondary)
+            if asking > 0 {
+                Text(T("inv.ruler.asking", Money.format(asking, currency: value.currency)))
+                    .font(InvFont.mono(11))
+                    .foregroundStyle(Inv.ink)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(asking > 0
+            ? T("inv.ruler.a11y.asking", Money.range(value), Money.format(asking, currency: value.currency))
+            : T("inv.ruler.a11y", Money.range(value)))
+    }
+}
+
+/// Inventarnummern: fortlaufend nach Aufnahmezeit, vierstellig („0042“).
+enum Inventar {
+    static func nummer(_ find: Find, in finds: [Find]) -> String {
+        let sorted = finds.sorted { $0.createdAt < $1.createdAt }
+        let rank = (sorted.firstIndex { $0.id == find.id } ?? sorted.count) + 1
+        return String(format: "%04d", rank)
+    }
+}
