@@ -17,14 +17,14 @@ Sperrregeln für Platz 1: (1) mindestens 4 von 6 sichtbaren Punkten anders (Farb
 | Variante | A | B | C | D | E | F | Summe |
 |---|---|---|---|---|---|---|---|
 | A · Fotokarten im 2er-Raster (Marktführer) | 4 | 3 | 3 | 5 | 1 | 4 | 3.15 |
-| B · Bonschiene der Woche **(Empfehlung)** | 5 | 5 | 5 | 4 | 4 | 4 | 4.60 |
+| B · Bonschiene der Woche **(Empfehlung)** | 5 | 5 | 5 | 4 | 5 | 4 | 4.80 |
 | C · Heute groß, drei Wege | 5 | 5 | 4 | 3 | 3 | 5 | 4.25 |
 | D · Register am Rand | 3 | 4 | 4 | 3 | 4 | 3 | 3.55 |
 | E · Großer Einkaufszähler | 4 | 5 | 4 | 3 | 4 | 4 | 4.10 |
 
 Sperrregel Platz 1 (B): sichtbar Farbwelt anders, Schrift anders, Formen anders, Symbole anders, Anordnung anders, Wortwahl anders → **6/6 anders**; Aufbau a anders, b anders, c anders, d anders, e anders, f gleich → **5/6 anders**; A = 5 → bestanden.
 
-Platz 1: **B · Bonschiene der Woche** (4.60). B ist der einzige Entwurf, der Woche, heute und Einkauf zugleich zeigt; „Kochen“ ist 1 Tipp, Speichern 1 Tipp (Plus-Block). C ist noch schneller für „heute“, verliert aber die Woche und wirkt wie ein Startmenü (E 3).
+Platz 1: **B · Bonschiene der Woche** (4.80). B (Runde 2: Suche + Zahnrad statt Personensymbol, Importzähler entfernt, Einkaufsbon mit 2 Posten, Bon-Menüleiste) ist der einzige Entwurf, der Woche, heute und Einkauf zugleich zeigt; „Kochen“ ist 1 Tipp, Speichern 1 Tipp (Plus-Block). C ist noch schneller für „heute“, verliert aber die Woche und wirkt wie ein Startmenü (E 3).
 
 ### Rezept speichern (Plus-Blatt)
 
@@ -73,14 +73,14 @@ Platz 1: **B · Rezept als Bon** (4.80). B: Portionen-Knöpfe 56 px, Mengen rech
 | Variante | A | B | C | D | E | F | Summe |
 |---|---|---|---|---|---|---|---|
 | A · Schrittansicht mit Punkte-Leiste (Marktführer) | 4 | 4 | 4 | 5 | 1 | 4 | 3.50 |
-| B · Ein Bon pro Schritt **(Empfehlung)** | 5 | 5 | 5 | 4 | 4 | 4 | 4.60 |
+| B · Große Tippflächen mit Ausgang **(Empfehlung)** | 5 | 5 | 5 | 4 | 5 | 4 | 4.80 |
 | C · Ganze Fläche zum Tippen | 5 | 5 | 4 | 2 | 4 | 3 | 4.15 |
-| D · Alle Schritte als Abhakliste | 4 | 4 | 4 | 3 | 4 | 4 | 3.90 |
+| D · Nummernfelder-Bon (alte Empfehlung) | 5 | 5 | 5 | 4 | 3 | 4 | 4.40 |
 | E · Zutaten oben festgepinnt | 4 | 4 | 4 | 3 | 4 | 4 | 3.90 |
 
-Sperrregel Platz 1 (B): sichtbar Farbwelt anders, Schrift anders, Formen anders, Symbole anders, Anordnung gleich, Wortwahl anders → **5/6 anders**; Aufbau a anders, b gleich, c anders, d anders, e anders, f gleich → **4/6 anders**; A = 5 → bestanden.
+Sperrregel Platz 1 (B): sichtbar Farbwelt anders, Schrift anders, Formen anders, Symbole anders, Anordnung anders, Wortwahl anders → **6/6 anders**; Aufbau a anders, b anders, c anders, d anders, e anders, f gleich → **5/6 anders**; A = 5 → bestanden.
 
-Platz 1: **B · Ein Bon pro Schritt** (4.60). B: 31-px-Schritttext, 76-px-Knöpfe, Nummernfelder statt Linie, „Danach“-Vorschau. C (ganze Fläche tippen) ist für nasse Hände stark, aber ungewohnt (D 2) und zeigt keine Vorschau.
+Platz 1: **B · Große Tippflächen mit Ausgang** (4.80). B (Runde 2, neu): Zusammenführung aus C (große Tippflächen) und Astras Punkten – sichtbarer Ausgang mit Rezeptnamen, Schrittzahl groß und gemerkt, Menge des Schritts als zweite große Ebene, Timer 18 Min, Weiter breit mit „Danach“. Die alte Empfehlung steht jetzt als D und ist für Platz 1 gesperrt (wirkt in Graustufen wie der Marktführer).
 
 ### Wochenplan
 
@@ -101,14 +101,14 @@ Platz 1: **B · Wochenschiene** (4.60). B: eine Zeile je Tag, nur Geplantes, fre
 | Variante | A | B | C | D | E | F | Summe |
 |---|---|---|---|---|---|---|---|
 | A · Liste nach Gang, nicht zusammengezählt (Marktführer) | 3 | 3 | 3 | 5 | 1 | 4 | 2.90 |
-| B · Einkaufsbon mit Summenkopf **(Empfehlung)** | 5 | 5 | 5 | 4 | 5 | 4 | 4.80 |
+| B · Einkaufsbon mit Laden-Knopf **(Empfehlung)** | 5 | 5 | 5 | 4 | 5 | 4 | 4.80 |
 | C · Regal-Wand mit Etiketten | 4 | 4 | 3 | 3 | 4 | 4 | 3.75 |
 | D · Nach Rezept gruppiert | 3 | 4 | 4 | 4 | 3 | 4 | 3.55 |
 | E · Im Laden: eins nach dem anderen | 4 | 5 | 4 | 2 | 4 | 4 | 4.00 |
 
 Sperrregel Platz 1 (B): sichtbar Farbwelt anders, Schrift anders, Formen anders, Symbole anders, Anordnung anders, Wortwahl anders → **6/6 anders**; Aufbau a anders, b anders, c anders, d anders, e anders, f gleich → **5/6 anders**; A = 5 → bestanden.
 
-Platz 1: **B · Einkaufsbon mit Summenkopf** (4.80). B (umgebaut nach Bewerter 2): kein Umschalter oben, dunkler Bon-Kopf mit Woche und Summenzeile „23 Posten aus 5 Rezepten“, Gänge als Bon-Trenner, Herkunft je Zeile; „nach Rezept“ nur als Textknopf. Vorsprung V1 und V3 direkt sichtbar; Haken 32 px eckig. E (eins nach dem anderen) ist im Laden gut, aber ohne Überblick.
+Platz 1: **B · Einkaufsbon mit Laden-Knopf** (4.80). B (Runde 2: plus Knopf „Im Laden ›“ für die Einzelansicht wie E, Herkunft aufklappbar, unbestimmte Mengen gesondert, Rückgängig; umgebaut nach Bewerter 2): kein Umschalter oben, dunkler Bon-Kopf mit Woche und Summenzeile „23 Posten aus 5 Rezepten“, Gänge als Bon-Trenner, Herkunft je Zeile; „nach Rezept“ nur als Textknopf. Vorsprung V1 und V3 direkt sichtbar; Haken 32 px eckig. E (eins nach dem anderen) ist im Laden gut, aber ohne Überblick.
 
 ### Kochbücher (Sammlungen)
 
@@ -165,6 +165,26 @@ Platz 1: **B · Register mit großen Zahlen** (4.90). B: große Anzahl und Name 
 | Jede Seite nach derselben Schablone | nein – der Bon-Gedanke ist durchgehend, aber jede Seite hat ein eigenes Hauptelement (Schiene, Korrekturbon, Nummernfelder, Kassenbon, Register) |
 
 Ergebnis: 1 Muster, begründet (erlaubt: höchstens 1).
+
+## Runde 2 (nach Astra)
+
+Astra (GPT-6.3) hat Runde 1 blind auf der **ersten** Fassung bewertet (`docs/qualitaet/gegenlesen/frage-design-rezepte-1.md` auf cznay1). Einig bei 6 von 8
+Bildschirmen (Start, Speichern, Prüfen, Rezept, Plan, Kochbücher: jeweils unsere Variante B) und beim Grundstil Bonschiene. Abweichend: Kochmodus
+(Astra: unsere C) und Einkauf (Astra: unsere E). Übergreifend: die schwarze Menüleiste mit fünf gleichen Feldern und rundem/mittigem Plus macht alle Seiten dem
+Marktführer ähnlich. Geändert in Runde 2:
+
+- **Menüleiste (alle B, dazu Einkauf E):** hell auf Edelstahl, oben eine 6-pt-Schiene, vier ungleich breite Bon-Reiter (aktiver Reiter als weißer Bon mit
+  rotem Strich), rechts ein breiter Bon-Knopf „+ Rezept“. Nicht schwarz, nicht fünf gleiche Felder, kein mittiges Plus.
+- **Kochmodus B neu:** große Tippflächen unten (Zurück schmal, Weiter breit mit Vorschau), sichtbarer Ausgang mit Rezeptnamen, Schrittzahl groß „wird gemerkt“,
+  Menge des Schritts als zweite große Ebene, Timer „18 Min“ antippbar (Timer ist eine neue Funktion, muss gebaut werden). Alte B → Variante D.
+- **Einkauf B:** Knopf „Im Laden ›“ im Bon-Kopf öffnet die Einzelansicht (Astras Wahl E), Herkunft je Zeile aufklappbar, Abschnitt „Ohne feste Menge“,
+  Leiste „abgehakt · Rückgängig“.
+- **Kleinpunkte:** Start (Suche + Zahnrad, kein Importzähler, 2 Posten), Speichern („Rezept einlesen“, „Noch 3 kostenlose Importe bis Sonntag“, Plus erklärt,
+  „zählt nur, wenn das Einlesen klappt“), Prüfen („1 Angabe prüfen“, Knöpfe „So übernehmen / Menge ergänzen / Original ansehen“, Schritte aufklappbar),
+  Plan („14.–20. Dezember · KW 51“, Mahlzeiten untereinander, „Einkaufsliste aktualisieren · nur Neues kommt dazu“), Kochbücher („zuletzt benutzt“ nur einmal).
+
+Neue Punkte Bewerter 1 (Runde 2): Start 4,80 · Speichern 4,80 · Prüfen 4,60 · Rezept 4,80 · Kochmodus 4,80 · Plan 4,60 · Einkauf 4,80 · Kochbücher 4,90.
+Astra-Runde 2 bekommt die Tafeln aus dem Scratchpad (`astra/r2/`). Verlauf und Stellungnahme: `../abstimmung.md`.
 
 ## Gegenproben
 
