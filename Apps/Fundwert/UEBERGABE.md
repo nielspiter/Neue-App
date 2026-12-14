@@ -54,6 +54,11 @@ Meldung ÜBERNOMMEN steht in `koordination/meldungen/an-steuerung.md`.
 Start Nr. 2 Karteikasten · Aufnahme Nr. 3 Schritt für Schritt („Foto 2 von 4: Boden“) · Ergebnis Nr. 5 Drei Märkte + Sicherheit je Zeile + „Original oder Nachbau?“
 + Wert-Lineal · Sammlung Nr. 2 Karteikasten mit waagrechten Registern · Fragen Nr. 3 Gespräch je Stück · Profil Nr. 2 Stammblatt. Details und Abstand in `bewertung.md`.
 
+### Teil 3 (ab 14.12.2026 17:12 Wien)
+Chat session_017o49zB27pywNAN6YCpBWCr, Wecker „Wecker › Fundwert (Antiquitäten) (Teil 3) (stündlich)“ (trig_01FuxN6Ln8bcNAbzMeThnXe2, :11).
+Die alten Wecker von Teil 2 (trig_01717LDDQRBYygG5Wb6m8iRM, trig_01Hhdt5hnYRSwWkvfCjTcXSR) wecken noch Teil 2; Löschen wurde dort nicht zugelassen.
+Teil 2 tut bei diesen Weckern nichts mehr.
+
 ### Teil 2 (Konto 2, 14.12.2026)
 - Astra Runde 1 (`frage-design-fundwert-1.md`) lag beim Start noch nicht vor → mit Platz 1 weitergebaut (vorab freigegeben, Auftrag 18:15).
 - Aufgabe 14.5 Grundstil gebaut: `Sources/Views/Inventar.swift` (`Inv`, `InvFont`, `Stempel`, `WertLineal`, `Inventar.nummer`), `Recipe.swift` Theme
