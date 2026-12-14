@@ -170,7 +170,7 @@
 "paywall.b.export" = "Udostępnianie jako PDF i napisy";
 "paywall.b.summary" = "Podsumowanie, jeśli iPhone to obsługuje";
 "paywall.freeNote" = "Za darmo zostaje: 3 rozmowy tygodniowo, dowolnej długości, czytanie i wyszukiwanie.";
-"q.welcome.title" = "Rozmowy zapisane same";
+"q.welcome.title" = "Rozmowy zapisane automatycznie";
 "q.welcome.sub" = "Wortlaut nagrywa i zapisuje tekst, tylko na tym iPhonie.";
 "q.welcome.b1" = "Jedno dotknięcie: nagrywaj i od razu czytaj";
 "q.welcome.b2" = "Później przeszukuj i udostępniaj jako dokument";
@@ -186,8 +186,8 @@
 "q.consent.b2" = "Wystarczy krótkie pytanie: „Czy mogę to nagrać i zapisać?”";
 "q.finish" = "Rozpocznij pierwsze nagranie";
 "demo.1.title" = "Wizyta u dr Brandt";
-"demo.1.lines" = "Dr Brandt#Dzień dobry. Wyniki krwi są w zasadzie w normie, tylko żelazo jest nieco za niskie.|Ja#Czy muszę coś brać, czy wystarczy dieta?|Dr Brandt#Na początek zalecam trzy miesiące tabletek z żelazem, a potem ponowny pomiar.|Dr Brandt#Proszę brać tabletki rano, pół godziny przed śniadaniem.|Ja#A jeśli będę mieć od nich zawroty głowy?|Dr Brandt#Wtedy proszę do mnie zadzwonić. Najpóźniej za trzy miesiące, w czwartek, widzimy się ponownie.";
-"demo.1.summary" = "• Wyniki krwi w normie, żelazo nieco za niskie\n• Trzy miesiące tabletek z żelazem, rano przed śniadaniem\n• Przy zawrotach głowy zadzwonić\nZadanie: umówić wizytę kontrolną za trzy miesiące";
+"demo.1.lines" = "Dr Brandt#Dzień dobry. Wyniki badania krwi są w zasadzie w normie, tylko żelazo jest nieco za niskie.|Ja#Czy muszę coś brać, czy wystarczy dieta?|Dr Brandt#Na początek zalecam trzy miesiące tabletek z żelazem, a potem ponowny pomiar.|Dr Brandt#Proszę brać tabletki rano, pół godziny przed śniadaniem.|Ja#A jeśli będę mieć od nich zawroty głowy?|Dr Brandt#Wtedy proszę do mnie zadzwonić. Najpóźniej za trzy miesiące, w czwartek, widzimy się ponownie.";
+"demo.1.summary" = "• Wyniki badania krwi w normie, żelazo nieco za niskie\n• Trzy miesiące tabletek z żelazem, rano przed śniadaniem\n• Przy zawrotach głowy zadzwonić\nZadanie: umówić wizytę kontrolną za trzy miesiące";
 "demo.2.title" = "Spotkanie zespołu w poniedziałek";
 "demo.2.lines" = "Pani Köhler#Oferty dla nowego klienta wyślemy do piątku.|Ja#Zajmiesz się cenami, a ja tekstem?|Pani Köhler#Tak, a dostawę planujemy na trzeci tydzień.";
 "demo.3.title" = "Wykład z prawa pracy";

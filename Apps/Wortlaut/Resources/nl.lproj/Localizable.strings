@@ -8,7 +8,7 @@
 "common.cancel" = "Annuleren";
 "common.more" = "Meer";
 "common.ok" = "OK";
-"common.save" = "Bewaar";
+"common.save" = "Bewaren";
 "badge.onDevice" = "Alleen op deze iPhone";
 "consent.alert.title" = "Iedereen akkoord?";
 "consent.alert.body" = "Vraag alle betrokkenen om toestemming voordat u opneemt. De opname blijft op deze iPhone.";
@@ -186,7 +186,7 @@
 "q.consent.b2" = "Een korte zin is genoeg: “Mag ik dit laten uitschrijven?”";
 "q.finish" = "Eerste opname starten";
 "demo.1.title" = "Afspraak bij dr. Brandt";
-"demo.1.lines" = "Dr. Brandt#Goedemorgen. Uw bloedwaarden zijn verder in orde, alleen het ijzer is wat laag.|Ik#Moet ik daar iets voor innemen, of is mijn voeding genoeg?|Dr. Brandt#Ik zou eerst drie maanden ijzertabletten aanraden en dan opnieuw meten.|Dr. Brandt#Neem de tabletten ’s ochtends in, een half uur voor het ontbijt.|Ik#En als ik er duizelig van word?|Dr. Brandt#Bel me dan alstublieft. Uiterlijk op een donderdag over drie maanden zien we elkaar weer.";
+"demo.1.lines" = "Dr. Brandt#Goedemorgen. Uw bloedwaarden zijn verder in orde, alleen het ijzer is wat laag.|Ik#Moet ik daar iets voor innemen, of is mijn voeding genoeg?|Dr. Brandt#Ik zou eerst drie maanden ijzertabletten aanraden en dan opnieuw meten.|Dr. Brandt#Neem de tabletten ’s ochtends in, een half uur voor het ontbijt.|Ik#En als ik er duizelig van word?|Dr. Brandt#Bel me dan alstublieft. Uiterlijk donderdag over drie maanden zien we elkaar weer.";
 "demo.1.summary" = "• Bloedwaarden in orde, ijzer wat laag\n• Drie maanden ijzertabletten, ’s ochtends voor het ontbijt\n• Bij duizeligheid bellen\nTaak: over drie maanden een controleafspraak maken";
 "demo.2.title" = "Teamoverleg maandag";
 "demo.2.lines" = "Mevr. Köhler#De offertes voor de nieuwe klant gaan vóór vrijdag de deur uit.|Ik#Doe jij de prijzen, dan schrijf ik de tekst?|Mevr. Köhler#Ja, en de levering plannen we voor week drie.";

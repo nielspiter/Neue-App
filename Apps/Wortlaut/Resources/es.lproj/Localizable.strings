@@ -154,7 +154,7 @@
 "data.speech" = "Reconocimiento de voz";
 "data.speech.body" = "La transcripción usa el reconocimiento de voz de Apple en modo “solo en el dispositivo”. Si un idioma no está cargado para ello, Wortlaut no transcribe en lugar de enviar el audio a Internet.";
 "data.share" = "Compartir";
-"data.share.body" = "Solo cuando usted toca “Compartir”, un archivo va adonde usted lo envía.";
+"data.share.body" = "Un archivo solo sale de aquí cuando usted toca “Compartir”, y únicamente hacia el destino que usted elija.";
 "kern.paywall.calm.free" = "Sin suscripción, %d conversaciones por semana siguen siendo gratis, sin límite de duración.";
 "kern.paywall.calm.charge" = "%d días gratis. Primer cargo el %@; antes no paga nada.";
 "kern.paywall.calm.cancel" = "Puede cancelar en cualquier momento directamente con Apple, incluso durante los días gratis.";
@@ -186,7 +186,7 @@
 "q.consent.b2" = "Basta una frase: “¿Le importa si lo transcribo?”";
 "q.finish" = "Empezar la primera grabación";
 "demo.1.title" = "Cita con la Dra. Brandt";
-"demo.1.lines" = "Dra. Brandt#Buenos días. Sus análisis de sangre son normales, solo el hierro está algo bajo.|Yo#¿Tengo que tomar algo o basta con la alimentación?|Dra. Brandt#Le recomendaría primero tres meses de pastillas de hierro y luego volver a medir.|Dra. Brandt#Tome las pastillas por la mañana, media hora antes del desayuno.|Yo#¿Y si me mareo?|Dra. Brandt#Entonces llámeme, por favor. Nos vemos de nuevo un jueves dentro de tres meses, como muy tarde.";
+"demo.1.lines" = "Dra. Brandt#Buenos días. Sus análisis de sangre son normales, solo el hierro está algo bajo.|Yo#¿Tengo que tomar algo o basta con la alimentación?|Dra. Brandt#Le recomendaría primero tres meses de pastillas de hierro y luego volver a medir.|Dra. Brandt#Tome las pastillas por la mañana, media hora antes del desayuno.|Yo#¿Y si me mareo?|Dra. Brandt#Entonces llámeme, por favor. Nos vemos de nuevo, como muy tarde, el jueves dentro de tres meses.";
 "demo.1.summary" = "• Análisis de sangre normales, hierro algo bajo\n• Tres meses de pastillas de hierro, por la mañana antes del desayuno\n• Llamar si hay mareos\nTarea: pedir cita de control en tres meses";
 "demo.2.title" = "Reunión de equipo del lunes";
 "demo.2.lines" = "Sra. Köhler#Los presupuestos para el nuevo cliente salen antes del viernes.|Yo#¿Te encargas de los precios y yo del texto?|Sra. Köhler#Sí, y planificamos la entrega para la semana tres.";

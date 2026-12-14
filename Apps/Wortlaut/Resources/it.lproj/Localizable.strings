@@ -154,7 +154,7 @@
 "data.speech" = "Riconoscimento vocale";
 "data.speech.body" = "La trascrizione usa il riconoscimento vocale di Apple in modalità “solo sul dispositivo”. Se una lingua non è scaricata a questo scopo, Wortlaut non trascrive, invece di inviare l’audio su Internet.";
 "data.share" = "Condivisione";
-"data.share.body" = "Solo quando tocca Lei stesso “Condividi”, un file va dove decide di inviarlo.";
+"data.share.body" = "Un file viene inviato solo quando tocca Lei “Condividi”, e solo dove decide di inviarlo.";
 "kern.paywall.calm.free" = "Senza abbonamento restano gratuite %d conversazioni a settimana, di qualsiasi durata.";
 "kern.paywall.calm.charge" = "%d giorni gratis. Primo addebito il %@, prima non si paga nulla.";
 "kern.paywall.calm.cancel" = "Può disdire in qualsiasi momento direttamente con Apple, anche durante i giorni gratuiti.";

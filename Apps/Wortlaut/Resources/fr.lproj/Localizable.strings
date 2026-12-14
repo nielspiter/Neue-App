@@ -186,7 +186,7 @@
 "q.consent.b2" = "Une phrase suffit : « Je peux enregistrer pour prendre des notes ? »";
 "q.finish" = "Démarrer le premier enregistrement";
 "demo.1.title" = "Rendez-vous avec le Dr Brandt";
-"demo.1.lines" = "Dr Brandt#Bonjour. Vos analyses de sang sont plutôt normales, seul le fer est un peu bas.|Moi#Dois-je prendre quelque chose ou l’alimentation suffit-elle ?|Dr Brandt#Je vous conseillerais d’abord trois mois de comprimés de fer, puis une nouvelle mesure.|Dr Brandt#Prenez les comprimés le matin, une demi-heure avant le petit-déjeuner.|Moi#Et si j’ai des vertiges ?|Dr Brandt#Alors appelez-moi. Nous nous revoyons au plus tard un jeudi dans trois mois.";
+"demo.1.lines" = "Dr Brandt#Bonjour. Vos analyses de sang sont plutôt normales, seul le fer est un peu bas.|Moi#Dois-je prendre quelque chose ou l’alimentation suffit-elle ?|Dr Brandt#Je vous conseillerais d’abord trois mois de comprimés de fer, puis une nouvelle mesure.|Dr Brandt#Prenez les comprimés le matin, une demi-heure avant le petit-déjeuner.|Moi#Et si j’ai des vertiges ?|Dr Brandt#Alors appelez-moi. Nous nous revoyons au plus tard jeudi dans trois mois.";
 "demo.1.summary" = "• Analyses de sang normales, fer un peu bas\n• Trois mois de comprimés de fer, le matin avant le petit-déjeuner\n• Appeler en cas de vertiges\nÀ faire : prendre un rendez-vous de contrôle dans trois mois";
 "demo.2.title" = "Réunion d’équipe du lundi";
 "demo.2.lines" = "Mme Köhler#Les devis pour le nouveau client partent d’ici vendredi.|Moi#Tu t’occupes des prix et moi du texte ?|Mme Köhler#Oui, et nous prévoyons la livraison pour la semaine trois.";
