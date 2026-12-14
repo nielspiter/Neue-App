@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
  "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
- "aktualisiert": "2026-12-14 20:20 Wien",
+ "aktualisiert": "2026-12-14 20:50 Wien",
  "von": "1 App-Programmierung › Übersetzer (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 12,
- "stand": "Leitbild iTranslate und Soll-Konzept fertig; Nische alte Handschrift gewählt (Annahme). Weiter: Video-Auftrag, Aufbau-Variante, Entwürfe mit Astra.",
+ "fortschritt": 22,
+ "stand": "Leitbild, Soll, Aufbau-Variante, Proxy-Rezept und eigene Entwürfe fertig (Empfehlung Stil „Lichttisch“). Astra-Entwürfe laufen; danach gemeinsame Wahl und Bau.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile + je Bildschirm Marktführer + 4 eigene, Astra entwirft mit.",
+ "naechstes": "Astra-Entwürfe einlesen, Blindbewertung, Platz 1 bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -107,37 +107,40 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Aufbau-Variante classic/counter/rows/straightToScan/comparison/beam (APP.md)",
+   "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 1
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten (Empfehlung Stil Lichttisch)",
+   "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 1
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Entwurfsauftrag in der Warteschlange (Konzept-Gegenlesen)",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 je Bildschirm nach A–F (92–96 Punkte), bewertung.md",
+   "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 1
   },
   {
    "nr": 14,
@@ -152,9 +155,9 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Proxy-Rezept zeilenweise.ts mit Tests fertig (94/94 grün); App-Ordner folgt",
    "link": ""
   },
   {
@@ -384,6 +387,13 @@
    "fassung": "1",
    "datum": "2026-12-14",
    "repo_pfad": "Apps/Zeilenweise/SOLL.md",
+   "zweig": "claude/uebersetzer-leitbild"
+  },
+  {
+   "titel": "Entwürfe (Auswahlseite)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Zeilenweise/entwuerfe/auswahl.html",
    "zweig": "claude/uebersetzer-leitbild"
   }
  ],
