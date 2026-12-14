@@ -39,6 +39,7 @@ targets:
         NSCameraUsageDescription: "Notenpult fotografiert dein Notenblatt, um Tonart, Tempo und Abschnitte für deinen Übeplan zu erkennen."
         NSMicrophoneUsageDescription: "Notenpult hört über das Mikrofon zu, damit das Stimmgerät die Tonhöhe erkennt und du einen Durchgang aufnehmen kannst. Das bleibt auf deinem iPhone."
         ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: [BodoniModa.ttf, HankenGrotesk.ttf]
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:

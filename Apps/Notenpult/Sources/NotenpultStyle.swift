@@ -35,6 +35,9 @@ struct NotenpultStyle {
     var textDesign: Font.Design
     /// Ziffern (Tempo, Minuten).
     var figureDesign: Font.Design
+    /// Eigene Schriften des Grundstils (PostScript-Namen, in Resources/Fonts, UIAppFonts). nil = Systemschrift.
+    var titleFamily: String? = nil
+    var textFamily: String? = nil
 
     // MARK: Formen
     /// Ecken aller Flächen und Knöpfe (0 bis 2 pt).
@@ -52,13 +55,37 @@ struct NotenpultStyle {
     var buttonHeight: CGFloat
 
     // MARK: Schrift-Rollen (wachsen mit der eingestellten Schriftgröße)
-    func title(_ style: Font.TextStyle = .largeTitle) -> Font { .system(style, design: titleDesign, weight: titleWeight) }
-    func text(_ style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font { .system(style, design: textDesign, weight: weight) }
+    func title(_ style: Font.TextStyle = .largeTitle) -> Font {
+        if let f = titleFamily { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).weight(titleWeight) }
+        return .system(style, design: titleDesign, weight: titleWeight)
+    }
+    func text(_ style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
+        if let f = textFamily { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).weight(weight) }
+        return .system(style, design: textDesign, weight: weight)
+    }
     func figure(_ style: Font.TextStyle = .largeTitle, weight: Font.Weight = .regular) -> Font {
-        Font.system(style, design: figureDesign, weight: weight).monospacedDigit()
+        if let f = titleFamily { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).weight(weight).monospacedDigit() }
+        return Font.system(style, design: figureDesign, weight: weight).monospacedDigit()
     }
     /// Kleine Überschrift über einem Abschnitt (wie eine Satzbezeichnung im Notentext).
-    var label: Font { .system(.caption, design: textDesign, weight: .semibold) }
+    var label: Font { text(.caption, weight: .semibold) }
+
+    /// Grundgrößen der Apple-Textstile (Standard-Schriftgröße), wachsen über `relativeTo` mit.
+    static func baseSize(_ style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .headline, .body: return 17
+        case .callout: return 16
+        case .subheadline: return 15
+        case .footnote: return 13
+        case .caption: return 12
+        case .caption2: return 11
+        @unknown default: return 17
+        }
+    }
 
     /// Vorläufiger Grundstil (14.12.2026): weißes Papier, fast schwarze Schrift, Zinnoberrot, dünne Linien, fast eckig.
     static let vorlaeufig = NotenpultStyle(
@@ -85,8 +112,20 @@ struct NotenpultStyle {
         buttonHeight: 50
     )
 
+    /// Grundstil „Stichplatte“ (Platz 1 der Abstimmung 14.12.2026, Apps/Notenpult/entwuerfe/bewertung.md):
+    /// reines Papierweiß, Notenlinien, Zinnober #D9381E, Titel Bodoni Moda, Text Hanken Grotesk, eckig.
+    static let stichplatte: NotenpultStyle = {
+        var s = vorlaeufig
+        s.accent = .np(0xD9381E, 0xFF6A4A)
+        s.accentFill = .np(0xC2301A, 0xD9381E)
+        s.titleFamily = "BodoniModa-Regular"
+        s.textFamily = "HankenGrotesk-Regular"
+        s.corner = 0
+        return s
+    }()
+
     /// Gültiger Stil. Grundstil später nur hier austauschen.
-    static let current = vorlaeufig
+    static let current = stichplatte
 }
 
 /// Kurzer Zugriff für alle Ansichten.
