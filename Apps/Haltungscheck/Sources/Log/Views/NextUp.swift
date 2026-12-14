@@ -4,7 +4,7 @@ import PhotoCore
 /// Schrift für große Zahlen im Grunddesign „Nachtstudio“: kräftig und schmal (entwuerfe/empfehlung.json).
 extension Theme {
     func number(_ style: Font.TextStyle) -> Font {
-        Font.system(style, design: fontDesign, weight: .heavy).width(.condensed)
+        Brand.number(style)
     }
 }
 
@@ -113,7 +113,7 @@ struct OnAccentButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(theme.font(.headline, weight: .bold))
+            .font(Brand.font(.headline, weight: .bold))
             .foregroundStyle(theme.accent)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -136,7 +136,7 @@ struct SmallChip: View {
             if let systemImage {
                 Image(systemName: systemImage).font(.caption2.weight(.bold))
             }
-            Text(text).font(theme.font(.caption, weight: .bold)).lineLimit(1)
+            Text(text).font(Brand.font(.caption, weight: .bold)).lineLimit(1)
         }
         .foregroundStyle(highlighted ? theme.accent : Color.secondary)
         .padding(.horizontal, 8)

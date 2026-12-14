@@ -230,7 +230,7 @@ struct ExercisePickerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("picker.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("picker.sub")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(ordered) { exercise in
                             tile(exercise)
@@ -239,7 +239,7 @@ struct ExercisePickerSheet: View {
                     SectionHeader(T("picker.setup"))
                     Card { SetupGuide(exercise: selected) }
                     Label(T("privacy.photo"), systemImage: "lock.shield")
-                        .font(theme.font(.footnote))
+                        .font(Brand.font(.footnote))
                         .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
@@ -346,7 +346,7 @@ struct ExercisePickerSheet: View {
                         FaultCountBadge(count: last.faultCount, size: 30)
                     }
                 }
-                Text(exercise.title).font(theme.font(.headline)).foregroundStyle(.primary)
+                Text(exercise.title).font(Brand.font(.headline)).foregroundStyle(.primary)
                 Text(last.map { T("picker.last", $0.date.formatted(.relative(presentation: .named))) } ?? T("picker.new"))
                     .font(.caption)
                     .foregroundStyle(.secondary)

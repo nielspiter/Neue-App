@@ -36,12 +36,12 @@ struct FaultsView: View {
                         }
                     } else {
                         filterBar
-                        Text(T("faults.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("faults.intro")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         SectionHeader(T("faults.open"), trailing: "\(open.count)")
                         if open.isEmpty {
                             Card {
                                 Label(T("faults.none"), systemImage: "checkmark.seal.fill")
-                                    .font(theme.font(.subheadline, weight: .semibold))
+                                    .font(Brand.font(.subheadline, weight: .semibold))
                                     .foregroundStyle(.green)
                             }
                         }
@@ -73,7 +73,7 @@ struct FaultsView: View {
                                         HStack(spacing: 12) {
                                             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.title3)
                                             VStack(alignment: .leading, spacing: 2) {
-                                                Text(status.fault.title).font(theme.font(.subheadline, weight: .semibold))
+                                                Text(status.fault.title).font(Brand.font(.subheadline, weight: .semibold))
                                                 Text(Exercise.title(for: status.exercise)).font(.caption).foregroundStyle(.secondary)
                                             }
                                         }

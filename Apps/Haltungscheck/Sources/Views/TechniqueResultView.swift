@@ -88,8 +88,8 @@ struct TechniqueResultView: View {
                         Label(T("notjudge.title"), systemImage: "questionmark.circle.fill")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.orange)
-                        Text(localized("notjudge.\(reason)")).font(theme.heading(.title3))
-                        Text(T("result.notCounted")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(localized("notjudge.\(reason)")).font(Brand.heading(.title3))
+                        Text(T("result.notCounted")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.top, 20)
@@ -103,7 +103,7 @@ struct TechniqueResultView: View {
                         }
                         ForEach(Array(retakeTips(reason).enumerated()), id: \.offset) { index, tip in
                             Label {
-                                Text(tip).font(theme.font(.subheadline))
+                                Text(tip).font(Brand.font(.subheadline))
                             } icon: {
                                 Image(systemName: "\(index + 1).circle.fill").foregroundStyle(theme.accent)
                             }
@@ -111,7 +111,7 @@ struct TechniqueResultView: View {
                     }
                 }
                 if !analysis.safetyNote.isEmpty {
-                    Text(analysis.safetyNote).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(analysis.safetyNote).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 }
                 PainLine()
             }
@@ -146,13 +146,13 @@ struct TechniqueResultView: View {
             Image(uiImage: images[0]).resizable().scaledToFill()
                 .frame(width: 150, height: 200)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            Text(issueTitle).font(theme.heading(.title2)).multilineTextAlignment(.center)
+            Text(issueTitle).font(Brand.heading(.title2)).multilineTextAlignment(.center)
             Text(analysis.issue == "looks_underage" ? T("issue.underage.d") : T("issue.generic.d"))
-                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(Brand.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if !analysis.safetyNote.isEmpty {
-                Text(analysis.safetyNote).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(analysis.safetyNote).font(Brand.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
-            Text(T("result.notCounted")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Text(T("result.notCounted")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
             Spacer()
             if analysis.issue != "looks_underage" {
                 Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
@@ -208,7 +208,7 @@ struct TechniqueResultView: View {
                 } else if !detecting {
                     // Keine sichere Messung: keine Gradzahlen, nur die Einschätzung in Worten (Bauvorgabe F3).
                     Label(analysis.view == "side" ? T("result.noPose") : T("result.notSide"), systemImage: "angle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 }
                 if !analysis.sortedFaults.isEmpty, !analysis.painFlag {
                     SectionHeader(T("result.faults"), trailing: T("result.faults.kind"))
@@ -218,7 +218,7 @@ struct TechniqueResultView: View {
                 } else if analysis.sortedFaults.isEmpty {
                     Card {
                         Label(T("result.noFaults"), systemImage: "eye")
-                            .font(theme.font(.subheadline))
+                            .font(Brand.font(.subheadline))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -234,7 +234,7 @@ struct TechniqueResultView: View {
                         Label {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(T("result.change")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                                Text(analysis.changeVsPrevious).font(theme.font(.subheadline))
+                                Text(analysis.changeVsPrevious).font(Brand.font(.subheadline))
                             }
                         } icon: {
                             Image(systemName: "arrow.left.arrow.right").foregroundStyle(theme.accent)
@@ -242,7 +242,7 @@ struct TechniqueResultView: View {
                     }
                 }
                 if isDemo { DemoPill() }
-                Text(T("result.estimate")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("result.estimate")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 MedicalDisclaimer(text: T("disclaimer"))
                 // Bei sehr großer Schrift stehen die Knöpfe am Ende statt fest unten, damit sie nicht ein Drittel verdecken.
                 if typeSize.isAccessibilitySize { actions }
@@ -264,7 +264,7 @@ struct TechniqueResultView: View {
     private var topBar: some View {
         HStack {
             Label(exercise.title, systemImage: exercise.symbol)
-                .font(theme.font(.headline))
+                .font(Brand.font(.headline))
                 .foregroundStyle(theme.accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -335,8 +335,8 @@ struct TechniqueResultView: View {
             Card {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(question, systemImage: "questionmark.bubble.fill")
-                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
-                    Text(answer).font(theme.font(.subheadline))
+                        .font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
+                    Text(answer).font(Brand.font(.subheadline))
                 }
             }
         }
@@ -385,12 +385,12 @@ struct TechniqueResultView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     // Nie ein grünes Gesamturteil aus einem Foto: höchstens „in diesem Moment nichts Auffälliges“.
                     Text(analysis.sortedFaults.isEmpty ? T("result.clean") : T("result.toImprove", analysis.sortedFaults.count))
-                        .font(theme.heading(.title2))
+                        .font(Brand.heading(.title2))
                     if analysis.sortedFaults.isEmpty {
-                        Text(T("result.clean.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("result.clean.d")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                     }
                     if !analysis.summary.isEmpty {
-                        Text(analysis.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(analysis.summary).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                     }
                     FlowLayout(spacing: 6) {
                         InfoPill(T("result.judged", phaseText), systemImage: "camera.metering.spot")
@@ -435,7 +435,7 @@ struct TechniqueResultView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("result.cue")).font(.caption.weight(.bold)).foregroundStyle(theme.onAccent.opacity(0.85))
             HStack(alignment: .top) {
-                Text(analysis.mainCue).font(theme.heading(.title3)).foregroundStyle(theme.onAccent)
+                Text(analysis.mainCue).font(Brand.heading(.title3)).foregroundStyle(theme.onAccent)
                 Spacer(minLength: 8)
                 Button {
                     CueSpeaker.shared.speak(analysis.mainCue)

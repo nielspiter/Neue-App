@@ -35,6 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
+        UIAppFonts: [Teko-Medium.ttf, Teko-SemiBold.ttf, Archivo-Regular.ttf, Archivo-SemiBold.ttf, Archivo-Bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Satzbuch nutzt die Kamera für Fotos und Videos deiner Übung. Videos werden nur auf deinem iPhone ausgewertet; ein Foto wird zur Auswertung übertragen und von uns nicht gespeichert."
         NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Satzbuch wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."

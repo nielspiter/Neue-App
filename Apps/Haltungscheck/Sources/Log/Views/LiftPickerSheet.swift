@@ -113,7 +113,7 @@ struct LiftPickerSheet: View {
             muscle = value
         } label: {
             Text(title)
-                .font(theme.font(.subheadline, weight: active ? .semibold : .regular))
+                .font(Brand.font(.subheadline, weight: active ? .semibold : .regular))
                 .foregroundStyle(active ? theme.onAccent : Color.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)

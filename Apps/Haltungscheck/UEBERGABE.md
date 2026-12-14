@@ -1,5 +1,27 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 16:40 Wien (Konto 2, Teil 4, session_017o49zExiZKfz5Ps2AYiuw5)
+- **Wecker geordnet:** eigener Wecker trig_01PiFGYP7bPHpBk9yx2ER19e (xx:46, weckt Teil 4). Alte Wecker trig_01Uh5tTcQAnbCeLaJgtk7QCf (Teil 3)
+  und trig_01J8UwJofN81A77nhbrNbeNH (Teil 2) abgeschaltet (nicht gelöscht). Der Hinweis unten („Umhängen abgelehnt“) ist damit erledigt.
+- **Platz 1 „Wettkampfscheibe“ in die App gebaut (NICHT kompiliert, Commit [skip ci]):**
+  - `Sources/Log/Brand.swift`: alle Stil-Werte zentral (Gelb #F5C400, Rot #E0262B, Graphit, 3-px-Ecken), Schriften `Brand.font` (Archivo),
+    `Brand.heading`/`Brand.number` (Teko, mit Rückfall auf Systemschrift), `BarbellGoal` (Hantel-Wochenziel als Canvas).
+  - Schriften statisch aus den Google-Fonts-Quellen (OFL) erzeugt: `Resources/Fonts/` (Teko Medium/SemiBold, Archivo Regular/SemiBold/Bold + OFL-Texte),
+    `project.yml` → `UIAppFonts`. Postscript-Namen: Teko-Medium, Teko-SemiBold, ArchivoRoman-Regular/-SemiBold/-Bold.
+  - Alle `theme.font(`/`theme.heading(` in App-Quellen → `Brand.…` (17 Dateien); `theme.number` (NextUp.swift) → `Brand.number`.
+  - Ich: Ring (GoalRing, gelöscht) → Hantel + Tafel-Zahl; Verlauf-Band: Mini-Balken → Hantel in Tintenfarbe.
+  - `Recipe.swift`: Theme auf Brand-Farben, Ecken 3, Knöpfe `.block`.
+  - Nicht gebaut (bräuchte Kern): Menüleiste mit Strich, Graphit statt Schwarz als Grundfläche der Kern-Bildschirme, Schriften in Kern-Bildschirmen.
+- **Prüflauf noch NICHT gestartet:** CI-Lauf 49316594890 (Konto 1, „[fotos]“) wartet noch; ein neuer Lauf auf dem Zweig würde ihn abbrechen
+  (concurrency `cancel-in-progress`). Sobald er fertig ist: Prüflauf per `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/training-leitbild`.
+- Astra Runde 1: Ergebnisdatei `docs/qualitaet/gegenlesen/frage-design-satzbuch-1.md` (cznay1) gibt es noch nicht.
+
+## Nächste Schritte (Teil 4)
+1. Wenn 49316594890 fertig: Prüflauf starten, Fehler beheben (Font.custom, Canvas, `.width(.condensed)` sind iOS 16+, passt zu iOS 17).
+2. Astra-Ergebnis eintragen; Runde 2 mit den offenen Punkten aus `bewertung.md` (Pause in Fokus-Karte, Zahlenspalten, Ampel mit Formen, kein violetter Schimmer)
+   und Auftrag 18:35 (≥ 2 eigene Astra-Varianten je Bildschirm).
+3. Ich-3 vollständig: Kacheln → Werte-Liste (Entwurf), danach TestFlight 3 und Store-Fotos neu.
+
 ## Stand 14.12.2026 ca. 16:35 Wien (Konto 2, Teil 3, session_017o49zAPVS2R1mBgfQNNWv4)
 - **Grundstile neu** nach SOLL.md 16:30 in `entwuerfe/bauen2.py` (ids bleiben): Platz 1 **Wettkampfscheibe** (Gelb #F5C400 / Rot #E0262B auf Graphit #111214,
   Teko + Archivo, 3-px-Ecken, Scheiben-Punkte), Trainingskarte, Kreidetafel, Gummiboden, Vereinsheft. Im Stilregister (cznay1) eingetragen.

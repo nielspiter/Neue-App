@@ -41,12 +41,12 @@ struct PlanRevealView: View {
                 Image(systemName: "angle").font(.system(size: 38, weight: .bold)).foregroundStyle(theme.accent)
             }
             .frame(width: 110, height: 110)
-            Text(T("plan.building")).font(theme.heading(.title2))
+            Text(T("plan.building")).font(Brand.heading(.title2))
             VStack(alignment: .leading, spacing: 10) {
                 ForEach([T("plan.building.1"), T("plan.building.2"), T("plan.building.3")], id: \.self) { line in
                     Label(line, systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.secondary)
-                        .font(theme.font(.subheadline))
+                        .font(Brand.font(.subheadline))
                 }
             }
             Spacer()
@@ -59,9 +59,9 @@ struct PlanRevealView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("plan.title")).font(theme.heading(.largeTitle))
+                    Text(T("plan.title")).font(Brand.heading(.largeTitle))
                     Text(T("plan.subtitle", plan.experienceTitle, plan.blockEnd.formatted(.dateTime.day().month(.wide))))
-                        .font(theme.font(.title3))
+                        .font(Brand.font(.title3))
                         .foregroundStyle(.secondary)
                 }
                 .padding(.top, 28)
@@ -72,9 +72,9 @@ struct PlanRevealView: View {
                         Label(T("plan.first.step"), systemImage: "1.circle.fill")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(theme.onAccent.opacity(0.9))
-                        Text(T("plan.first.title", first.title)).font(theme.heading(.title2)).foregroundStyle(theme.onAccent)
-                        Text(first.checkpoint).font(theme.font(.subheadline)).foregroundStyle(theme.onAccent.opacity(0.9))
-                        Text(T("plan.first.week", plan.weeklyDrillGoal)).font(theme.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.85))
+                        Text(T("plan.first.title", first.title)).font(Brand.heading(.title2)).foregroundStyle(theme.onAccent)
+                        Text(first.checkpoint).font(Brand.font(.subheadline)).foregroundStyle(theme.onAccent.opacity(0.9))
+                        Text(T("plan.first.week", plan.weeklyDrillGoal)).font(Brand.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.85))
                     }
                     .padding(18)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,7 +83,7 @@ struct PlanRevealView: View {
 
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("plan.yours")).font(theme.heading(.headline))
+                        Text(T("plan.yours")).font(Brand.heading(.headline))
                         FlowLayout(spacing: 8) {
                             ForEach(plan.exercises) { Chip($0.title, systemImage: $0.symbol) }
                         }

@@ -84,12 +84,27 @@ struct MeScreen: View {
         let done = WeeklyGoal.doneThisWeek(workouts)
         let left = max(goal - done, 0)
         let streak = LogMath.weekStreak(workouts)
-        return AdaptiveStack(spacing: 16) {
-            GoalRing(done: done, goal: goal)
-                .frame(width: 112, height: 112)
+        return VStack(alignment: .leading, spacing: 12) {
+            // Hantel-Wochenziel (Grundstil Wettkampfscheibe, SOLL.md 7b): je Training eine Scheibe, dazu die Tafel-Zahl.
+            HStack(alignment: .center, spacing: 12) {
+                BarbellGoal(done: done, goal: goal)
+                    .frame(height: 58)
+                    .frame(maxWidth: 240)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(verbatim: "\(done)/\(goal)")
+                        .font(Brand.number(.title))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(T("me.goal.week").uppercased())
+                        .font(Brand.label())
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("me.goal")).font(theme.heading(.headline))
+                    Text(T("me.goal")).font(Brand.heading(.headline))
                     Spacer(minLength: 4)
                     Menu {
                         Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
@@ -106,12 +121,12 @@ struct MeScreen: View {
                     .accessibilityLabel(T("me.goal.change"))
                 }
                 Text(goalText(left: left))
-                    .font(theme.font(.subheadline))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SmallChip(text: streak == 1 ? T("streak.one") : T("streak.many", streak), systemImage: "flame.fill")
                 Text(T("me.total", workouts.count))
-                    .font(theme.font(.caption, weight: .semibold))
+                    .font(Brand.font(.caption, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
         }
@@ -188,7 +203,7 @@ struct MeScreen: View {
                 .foregroundStyle(theme.accent)
                 .frame(width: 28)
             Text(title)
-                .font(theme.font(.body))
+                .font(Brand.font(.body))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 4)
@@ -210,7 +225,7 @@ struct MeScreen: View {
             HStack(spacing: 8) {
                 Image(systemName: "sparkles").foregroundStyle(theme.accent)
                 Text(T("me.plus.line"))
-                    .font(theme.font(.footnote, weight: .semibold))
+                    .font(Brand.font(.footnote, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 4)
@@ -221,38 +236,6 @@ struct MeScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("me.plus"))
-    }
-}
-
-/// Fortschrittsring für das Wochenziel: „3/4“ und „Woche“ in der Mitte.
-struct GoalRing: View {
-    @Environment(\.theme) private var theme
-    let done: Int
-    let goal: Int
-
-    var body: some View {
-        let share = min(Double(done) / Double(max(goal, 1)), 1)
-        ZStack {
-            Circle()
-                .stroke(Color.secondary.opacity(0.2), lineWidth: 12)
-            Circle()
-                .trim(from: 0, to: share)
-                .stroke(theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .butt))
-                .rotationEffect(.degrees(-90))
-            VStack(spacing: 0) {
-                Text(verbatim: "\(done)/\(goal)")
-                    .font(theme.number(.title))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(T("me.goal.week"))
-                    .font(theme.font(.caption, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .padding(14)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("me.goal.a11y", done, goal))
     }
 }
 
@@ -272,12 +255,12 @@ struct MeTile: View {
                 .frame(width: 36, height: 36)
                 .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             Text(title)
-                .font(theme.font(.subheadline, weight: .bold))
+                .font(Brand.font(.subheadline, weight: .bold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Text(detail)
-                .font(theme.font(.caption, weight: highlighted ? .bold : .regular))
+                .font(Brand.font(.caption, weight: highlighted ? .bold : .regular))
                 .foregroundStyle(highlighted ? theme.accent : Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -355,7 +338,7 @@ struct VolumeCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("stats.volume.t")).font(theme.font(.headline))
+                    Text(T("stats.volume.t")).font(Brand.font(.headline))
                     Spacer(minLength: 4)
                     if let change {
                         SmallChip(text: T("stats.change", change), highlighted: !change.hasPrefix("-") && !change.hasPrefix("−"))
@@ -409,7 +392,7 @@ struct MuscleCard: View {
         let totalSets = max(muscles.reduce(0) { $0 + $1.sets }, 1)
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("stats.muscles")).font(theme.font(.headline))
+                Text(T("stats.muscles")).font(Brand.font(.headline))
                 if muscles.isEmpty {
                     Text(T("liftpage.empty.msg")).foregroundStyle(.secondary)
                 } else {
@@ -424,10 +407,10 @@ struct MuscleCard: View {
     private func muscleRow(_ muscle: MuscleGroup, sets: Int, share: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(muscle.title).font(theme.font(.subheadline))
+                Text(muscle.title).font(Brand.font(.subheadline))
                 Spacer()
                 Text(T("stats.sets.share", sets, Int((share * 100).rounded())))
-                    .font(theme.font(.subheadline, weight: .bold))
+                    .font(Brand.font(.subheadline, weight: .bold))
                     .monospacedDigit()
             }
             GeometryReader { geo in
@@ -457,7 +440,7 @@ struct RecordsCard: View {
             .sorted { ($0.records.heaviestDate ?? .distantPast) > ($1.records.heaviestDate ?? .distantPast) }
         Card {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("stats.records")).font(theme.font(.headline))
+                Text(T("stats.records")).font(Brand.font(.headline))
                 if bests.isEmpty {
                     Text(T("liftpage.empty.msg")).foregroundStyle(.secondary).padding(.top, 6)
                 }
@@ -480,7 +463,7 @@ struct RecordsCard: View {
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LiftLibrary.lift(liftID, custom: custom).name)
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(Brand.font(.subheadline, weight: .semibold))
                     .foregroundStyle(.primary)
                 if let date {
                     Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
@@ -552,13 +535,13 @@ struct CalendarScreen: View {
                     Button { shift(-1) } label: { Image(systemName: "chevron.left") }
                         .accessibilityLabel(T("calendar.prev"))
                     Spacer()
-                    Text(month.formatted(.dateTime.month(.wide).year())).font(theme.heading(.title3))
+                    Text(month.formatted(.dateTime.month(.wide).year())).font(Brand.heading(.title3))
                     Spacer()
                     Button { shift(1) } label: { Image(systemName: "chevron.right") }
                         .accessibilityLabel(T("calendar.next"))
                 }
                 Card { MonthGrid(month: month, trainedDays: Set(inMonth.map { calendar.startOfDay(for: $0.start) })) }
-                Text(T("calendar.count", inMonth.count)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("calendar.count", inMonth.count)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 ForEach(inMonth) { workout in
                     WorkoutCard(workout: workout, custom: custom)
                 }
@@ -598,7 +581,7 @@ struct MonthGrid: View {
                     let date = calendar.date(byAdding: .day, value: cell - leading, to: month) ?? month
                     let trained = trainedDays.contains(calendar.startOfDay(for: date))
                     Text("\(cell - leading + 1)")
-                        .font(theme.font(.subheadline, weight: trained ? .bold : .regular))
+                        .font(Brand.font(.subheadline, weight: trained ? .bold : .regular))
                         .foregroundStyle(trained ? theme.onAccent : Color.primary)
                         .frame(maxWidth: .infinity, minHeight: 32)
                         .background(trained ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.clear), in: Circle())

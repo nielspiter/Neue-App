@@ -66,11 +66,11 @@ struct TrainingScreen: View {
                             newRoutine()
                         } label: {
                             Label(T("train.routine.new"), systemImage: "plus")
-                                .font(theme.font(.subheadline, weight: .bold))
+                                .font(Brand.font(.subheadline, weight: .bold))
                         }
                     }
                     if routines.isEmpty {
-                        Text(T("train.routines.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("train.routines.empty")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                     }
                     ForEach(folders, id: \.self) { folder in
                         routineGroup(folder)
@@ -139,14 +139,14 @@ struct TrainingScreen: View {
         AccentBand {
             VStack(alignment: .leading, spacing: 4) {
                 Text(next.positionText.uppercased())
-                    .font(theme.font(.caption, weight: .bold))
+                    .font(Brand.font(.caption, weight: .bold))
                     .opacity(0.8)
                 Text(next.routine.name)
                     .font(theme.number(.largeTitle))
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                 Text(next.detailText)
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(Brand.font(.subheadline, weight: .semibold))
                     .opacity(0.85)
             }
             .accessibilityElement(children: .combine)
@@ -169,12 +169,12 @@ struct TrainingScreen: View {
                 .frame(width: 40, height: 40)
                 .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             Text(title)
-                .font(theme.font(.headline, weight: .bold))
+                .font(Brand.font(.headline, weight: .bold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
             Text(detail)
-                .font(theme.font(.caption))
+                .font(Brand.font(.caption))
                 .foregroundStyle(.secondary)
                 .lineLimit(3)
         }
@@ -192,9 +192,9 @@ struct TrainingScreen: View {
             if !folder.isEmpty {
                 HStack(spacing: 10) {
                     Image(systemName: "folder.fill").foregroundStyle(theme.accent)
-                    Text(folder).font(theme.font(.subheadline, weight: .bold))
+                    Text(folder).font(Brand.font(.subheadline, weight: .bold))
                     Spacer()
-                    Text("\(list.count)").font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text("\(list.count)").font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -215,9 +215,9 @@ struct TrainingScreen: View {
         let items = routine.items
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(routine.name).font(theme.font(.headline)).lineLimit(2)
+                Text(routine.name).font(Brand.font(.headline)).lineLimit(2)
                 Text(items.map { LiftLibrary.lift($0.liftID, custom: custom).name }.joined(separator: ", "))
-                    .font(theme.font(.subheadline))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -258,11 +258,11 @@ struct TrainingScreen: View {
     private func starterChip(_ plan: StarterPlan) -> some View {
         HStack(spacing: 6) {
             Text(plan.title)
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(Brand.font(.subheadline, weight: .semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
             Text("\(plan.items.count)")
-                .font(theme.font(.caption, weight: .bold))
+                .font(Brand.font(.caption, weight: .bold))
                 .foregroundStyle(theme.accent)
         }
         .padding(.horizontal, 12)

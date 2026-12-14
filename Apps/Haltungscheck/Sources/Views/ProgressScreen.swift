@@ -59,9 +59,9 @@ struct ProgressScreen: View {
                         .font(.system(size: 56, weight: .heavy, design: theme.fontDesign).monospacedDigit())
                         .foregroundStyle(theme.accent)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(T("progress.fixed.big")).font(theme.heading(.title3))
+                        Text(T("progress.fixed.big")).font(Brand.heading(.title3))
                         Text(fixed.isEmpty ? T("progress.fixed.none") : fixed.prefix(3).map(\.fault.title).joined(separator: ", "))
-                            .font(theme.font(.footnote))
+                            .font(Brand.font(.footnote))
                             .foregroundStyle(.secondary)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     }
@@ -148,7 +148,7 @@ struct ExerciseProgressCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: exercise.symbol).foregroundStyle(theme.accent).font(.title3)
-                    Text(exercise.title).font(theme.font(.headline))
+                    Text(exercise.title).font(Brand.font(.headline))
                     Spacer()
                     if let stats = ProgressMath.stats(for: exercise.rawValue, in: checks) {
                         if stats.count > 1 {
@@ -216,7 +216,7 @@ struct ExerciseDetailView: View {
                     if checks.count >= 2 {
                         Card {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(T("chart.title")).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("chart.title")).font(Brand.font(.subheadline, weight: .semibold))
                                 FaultBars(checks: Array(checks.reversed()), height: 180, showsAxis: true)
                                 Text(T("chart.caption")).font(.caption2).foregroundStyle(.secondary)
                             }
@@ -235,7 +235,7 @@ struct ExerciseDetailView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 ForEach(frequentFaults) { item in
                                     HStack {
-                                        Text(item.title).font(theme.font(.subheadline))
+                                        Text(item.title).font(Brand.font(.subheadline))
                                         Spacer()
                                         Text(T("detail.times", item.count)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                                     }
@@ -300,7 +300,7 @@ struct ExerciseDetailView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
+                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(Brand.font(.subheadline, weight: .semibold))
                     if check.source == "video" {
                         Label(T("detail.video"), systemImage: "video.fill").font(.caption2.weight(.bold)).foregroundStyle(theme.accent)
                     }

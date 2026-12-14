@@ -119,7 +119,7 @@ struct ActiveWorkoutView: View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(current.title.uppercased())
-                    .font(theme.font(.caption, weight: .bold))
+                    .font(Brand.font(.caption, weight: .bold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -187,11 +187,11 @@ struct ActiveWorkoutView: View {
                 .frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(lift.name)
-                        .font(theme.font(.headline))
+                        .font(Brand.font(.headline))
                         .foregroundStyle(finished ? Color.secondary : Color.primary)
                         .lineLimit(2)
                     Text(collapsedDetail(entry))
-                        .font(theme.font(.subheadline))
+                        .font(Brand.font(.subheadline))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
@@ -236,7 +236,7 @@ struct ActiveWorkoutView: View {
                 Spacer(minLength: 0)
             }
             if !entry.note.isEmpty {
-                Text(entry.note).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(entry.note).font(Brand.font(.footnote)).foregroundStyle(.secondary)
             }
             if let index = currentIndex {
                 FocusSetPanel(set: entry.sets[index],
@@ -246,7 +246,7 @@ struct ActiveWorkoutView: View {
                               onDone: { complete($0, in: entry.id) })
                 .id(entry.sets[index].id)
             } else {
-                Text(T("focus.alldone.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("focus.alldone.d")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 addSetButton(entry)
             }
             if let advice {
@@ -260,7 +260,7 @@ struct ActiveWorkoutView: View {
             } label: {
                 Label(showsTable ? T("focus.table.hide") : T("focus.table.show"),
                       systemImage: showsTable ? "chevron.up" : "list.number")
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(Brand.font(.subheadline, weight: .semibold))
                     .foregroundStyle(theme.accent)
                     .frame(maxWidth: .infinity, minHeight: 36)
             }
@@ -291,7 +291,7 @@ struct ActiveWorkoutView: View {
     private func focusTitle(_ entry: LoggedExercise, lift: Lift) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(lift.name)
-                .font(theme.heading(.title2))
+                .font(Brand.heading(.title2))
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Spacer()
@@ -350,7 +350,7 @@ struct ActiveWorkoutView: View {
             session.addSet(to: entry.id)
         } label: {
             Label(T("workout.addset"), systemImage: "plus")
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(Brand.font(.subheadline, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -364,7 +364,7 @@ struct ActiveWorkoutView: View {
             picking = true
         } label: {
             Label(T("workout.add"), systemImage: "plus")
-                .font(theme.font(.headline, weight: .bold))
+                .font(Brand.font(.headline, weight: .bold))
                 .foregroundStyle(theme.accent)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .overlay {
@@ -475,7 +475,7 @@ struct FocusSetPanel: View {
                 onDone(filled)
             } label: {
                 Label(T("set.done"), systemImage: "checkmark")
-                    .font(theme.font(.title3, weight: .heavy))
+                    .font(Brand.font(.title3, weight: .heavy))
                     .foregroundStyle(theme.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(theme.accent.opacity(filled.reps == nil ? 0.4 : 1),
@@ -488,9 +488,9 @@ struct FocusSetPanel: View {
 
     private func lastTimeRow(_ previous: LoggedSet) -> some View {
         HStack(spacing: 8) {
-            Text(T("focus.last")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            Text(T("focus.last")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
             Text(SetText.short(previous, measure: lift.measure))
-                .font(theme.font(.subheadline, weight: .bold))
+                .font(Brand.font(.subheadline, weight: .bold))
                 .monospacedDigit()
             Spacer(minLength: 4)
             Button {
@@ -501,7 +501,7 @@ struct FocusSetPanel: View {
                 Haptics.tick()
             } label: {
                 Text(T("focus.use"))
-                    .font(theme.font(.subheadline, weight: .bold))
+                    .font(Brand.font(.subheadline, weight: .bold))
                     .foregroundStyle(theme.accent)
                     .frame(minHeight: 36)
             }
@@ -528,7 +528,7 @@ struct StepCounter: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(theme.font(.subheadline, weight: .bold))
+                .font(Brand.font(.subheadline, weight: .bold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(minWidth: 38, alignment: .leading)
@@ -589,7 +589,7 @@ struct SetRow: View {
                 Button(role: .destructive, action: onDelete) { Label(T("set.delete"), systemImage: "trash") }
             } label: {
                 Text(set.kind.short ?? "\(number)")
-                    .font(theme.font(.subheadline, weight: .bold))
+                    .font(Brand.font(.subheadline, weight: .bold))
                     .foregroundStyle(set.kind == .normal ? Color.primary : theme.accent)
                     .frame(width: 34, height: 36, alignment: .leading)
             }
@@ -604,7 +604,7 @@ struct SetRow: View {
                 Haptics.tick()
             } label: {
                 Text(previous.map { SetText.short($0, measure: measure) } ?? "–")
-                    .font(theme.font(.subheadline))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -703,7 +703,7 @@ struct AdviceLine: View {
         let c = content
         let highlight = c.2
         Label(c.0, systemImage: c.1)
-            .font(theme.font(.footnote, weight: .medium))
+            .font(Brand.font(.footnote, weight: .medium))
             .foregroundStyle(highlight ? theme.accent : Color.secondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
@@ -747,7 +747,7 @@ struct RestBar: View {
                     HStack(spacing: 8) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("rest.title"))
-                                .font(theme.font(.caption, weight: .bold))
+                                .font(Brand.font(.caption, weight: .bold))
                                 .foregroundStyle(.secondary)
                             Text(LogMath.clock(TimeInterval(left)))
                                 .font(theme.number(.title))
@@ -764,7 +764,7 @@ struct RestBar: View {
                             session.stopRest()
                         } label: {
                             Text(T("rest.skip"))
-                                .font(theme.font(.headline, weight: .heavy))
+                                .font(Brand.font(.headline, weight: .heavy))
                                 .foregroundStyle(theme.onAccent)
                                 .lineLimit(1)
                                 .padding(.horizontal, 16)

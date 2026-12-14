@@ -86,13 +86,13 @@ struct AngleRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(result.joint.title).font(theme.font(.subheadline, weight: .semibold))
+                    Text(result.joint.title).font(Brand.font(.subheadline, weight: .semibold))
                     Text(result.measured ? T("angle.measured") : T("angle.estimated"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(result.measured ? theme.accent : .secondary)
                 }
                 Spacer()
-                Text(T("angle.about", result.rangeText)).font(theme.heading(.title3).monospacedDigit())
+                Text(T("angle.about", result.rangeText)).font(Brand.heading(.title3).monospacedDigit())
                 if let status = result.status {
                     Image(systemName: status.symbol).foregroundStyle(status.color).font(.title3)
                 }
@@ -119,7 +119,7 @@ struct AngleRow: View {
                     .foregroundStyle(.secondary)
             }
             if !result.comment.isEmpty {
-                Text(result.comment).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(result.comment).font(Brand.font(.footnote)).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -155,9 +155,9 @@ struct FaultCard: View {
                             .background(theme.accent, in: Circle())
                     }
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(fault.title).font(theme.heading(.headline))
+                        Text(fault.title).font(Brand.heading(.headline))
                         if !fault.why.isEmpty {
-                            Text(fault.why).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            Text(fault.why).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         }
                     }
                     Spacer(minLength: 0)
@@ -172,7 +172,7 @@ struct FaultCard: View {
                 if !fault.cue.isEmpty {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "quote.opening").foregroundStyle(theme.accent)
-                        Text(fault.cue).font(theme.font(.subheadline, weight: .semibold))
+                        Text(fault.cue).font(Brand.font(.subheadline, weight: .semibold))
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -180,7 +180,7 @@ struct FaultCard: View {
                 }
                 if !fault.drill.isEmpty {
                     Label {
-                        Text(fault.drill).font(theme.font(.footnote))
+                        Text(fault.drill).font(Brand.font(.footnote))
                     } icon: {
                         Image(systemName: "figure.cooldown").foregroundStyle(theme.accentSecondary)
                     }
@@ -265,8 +265,8 @@ struct PainCard: View {
                 .font(.title2)
                 .foregroundStyle(.red)
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("pain.title")).font(theme.heading(.headline))
-                Text(text).font(theme.font(.subheadline))
+                Text(T("pain.title")).font(Brand.heading(.headline))
+                Text(text).font(Brand.font(.subheadline))
             }
         }
         .padding(16)
@@ -282,7 +282,7 @@ struct PainLine: View {
 
     var body: some View {
         Label(T("pain.line"), systemImage: "hand.raised.fill")
-            .font(theme.font(.footnote, weight: .semibold))
+            .font(Brand.font(.footnote, weight: .semibold))
             .foregroundStyle(.red)
     }
 }
@@ -316,7 +316,7 @@ struct SetupGuide: View {
 
     private func step(_ icon: String, _ text: String) -> some View {
         Label {
-            Text(text).font(theme.font(.subheadline))
+            Text(text).font(Brand.font(.subheadline))
         } icon: {
             Image(systemName: icon).foregroundStyle(theme.accent)
         }
@@ -356,9 +356,9 @@ struct DepthLine: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol).font(.title3).foregroundStyle(color)
-            Text(T("depth.title")).font(theme.font(.headline))
+            Text(T("depth.title")).font(Brand.font(.headline))
             Spacer()
-            Text(T("depth.\(depth.rawValue)")).font(theme.heading(.headline)).foregroundStyle(color)
+            Text(T("depth.\(depth.rawValue)")).font(Brand.heading(.headline)).foregroundStyle(color)
         }
         .padding(14)
         .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))

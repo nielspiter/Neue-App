@@ -98,15 +98,16 @@ struct StreakBand: View {
                         .font(theme.number(.largeTitle))
                         .monospacedDigit()
                     Text(streak == 1 ? T("band.weeks.one") : T("band.weeks"))
-                        .font(theme.font(.subheadline, weight: .bold))
+                        .font(Brand.font(.subheadline, weight: .bold))
                     Text(T("band.week", thisWeek, goal))
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(Brand.font(.caption, weight: .semibold))
                         .opacity(0.8)
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 8)
-                MiniWeekBars(weeks: LogMath.weeklyVolume(workouts, weeks: 12).map { $0.count })
-                    .frame(width: 118, height: 52)
+                // Hantel-Wochenziel statt Mini-Balken (Entwurf Verlauf-3, SOLL.md 7b).
+                BarbellGoal(done: thisWeek, goal: goal, color: theme.onAccent)
+                    .frame(width: 150, height: 52)
             }
             Rectangle()
                 .fill(theme.onAccent.opacity(0.25))
@@ -121,13 +122,13 @@ struct StreakBand: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("next.title").uppercased())
-                        .font(theme.font(.caption2, weight: .bold))
+                        .font(Brand.font(.caption2, weight: .bold))
                         .opacity(0.8)
                     Text(next.routine.name)
-                        .font(theme.font(.headline, weight: .heavy))
+                        .font(Brand.font(.headline, weight: .heavy))
                         .lineLimit(1)
                     Text(T("starter.count", next.routine.items.count))
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(Brand.font(.caption, weight: .semibold))
                         .opacity(0.8)
                 }
                 .accessibilityElement(children: .combine)
@@ -144,7 +145,7 @@ struct StreakBand: View {
         } else {
             HStack(spacing: 12) {
                 Text(T("next.none"))
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(Brand.font(.subheadline, weight: .semibold))
                 Spacer(minLength: 8)
                 Button(T("tab.training"), action: onOpenTraining)
                     .buttonStyle(OnAccentButtonStyle())
@@ -184,7 +185,7 @@ struct TimelineRow: View {
         HStack(spacing: 14) {
             VStack(spacing: 0) {
                 Text(workout.start.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                    .font(theme.font(.caption2, weight: .bold))
+                    .font(Brand.font(.caption2, weight: .bold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Text(workout.start.formatted(.dateTime.day()))
@@ -199,11 +200,11 @@ struct TimelineRow: View {
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 4) {
                 Text(workout.title)
-                    .font(theme.font(.headline))
+                    .font(Brand.font(.headline))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                 Text(T("history.line", LogMath.duration(workout.duration), LogMath.volume(workout.volume), workout.doneSetCount))
-                    .font(theme.font(.subheadline))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
                 if records > 0 {
@@ -243,16 +244,16 @@ struct ResumeCard: View {
                         .frame(width: 44, height: 44)
                         .background(theme.accent, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("resume.title")).font(theme.font(.headline))
+                        Text(T("resume.title")).font(Brand.font(.headline))
                         TimelineView(.periodic(from: .now, by: 1)) { context in
                             Text(T("resume.detail", current.title, LogMath.clock(context.date.timeIntervalSince(current.start))))
-                                .font(theme.font(.subheadline))
+                                .font(Brand.font(.subheadline))
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
                         }
                     }
                     Spacer()
-                    Text(T("resume.cta")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
+                    Text(T("resume.cta")).font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
                 }
                 .padding(14)
                 .cardSurface(selected: true)
@@ -274,10 +275,10 @@ struct WorkoutCard: View {
         let entries = workout.entries
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(workout.title).font(theme.font(.headline)).foregroundStyle(.primary)
+                Text(workout.title).font(Brand.font(.headline)).foregroundStyle(.primary)
                 Spacer()
                 Text(workout.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                    .font(theme.font(.subheadline))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 14) {
@@ -287,7 +288,7 @@ struct WorkoutCard: View {
                     Label(T("history.records", records), systemImage: "trophy.fill").foregroundStyle(theme.accent)
                 }
             }
-            .font(theme.font(.subheadline))
+            .font(Brand.font(.subheadline))
             .foregroundStyle(.secondary)
             .labelStyle(.titleAndIcon)
             Divider()
@@ -296,13 +297,13 @@ struct WorkoutCard: View {
                     let lift = LiftLibrary.lift(entry.liftID, custom: custom)
                     HStack {
                         Text(T("history.sets", entry.doneSets.count, lift.name))
-                            .font(theme.font(.subheadline))
+                            .font(Brand.font(.subheadline))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                         Spacer()
                         if let best = entry.doneSets.max(by: { ($0.kg ?? 0) < ($1.kg ?? 0) }) {
                             Text(SetText.short(best, measure: lift.measure))
-                                .font(theme.font(.subheadline))
+                                .font(Brand.font(.subheadline))
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
                         }
@@ -364,7 +365,7 @@ struct WorkoutDetailView: View {
                     ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
                         HStack {
                             Text(set.kind.short ?? "\(index + 1)")
-                                .font(theme.font(.subheadline, weight: .semibold))
+                                .font(Brand.font(.subheadline, weight: .semibold))
                                 .foregroundStyle(set.kind == .normal ? Color.secondary : theme.accent)
                                 .frame(width: 28, alignment: .leading)
                             Text(SetText.short(set, measure: lift.measure)).monospacedDigit()

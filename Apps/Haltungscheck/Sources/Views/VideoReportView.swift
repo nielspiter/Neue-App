@@ -63,8 +63,8 @@ struct VideoReportView: View {
     private var working: some View {
         VStack(spacing: 18) {
             ProgressView().controlSize(.large)
-            Text(T("video.working")).font(theme.heading(.title3))
-            Text(T("video.working.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(T("video.working")).font(Brand.heading(.title3))
+            Text(T("video.working.d")).font(Brand.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -73,9 +73,9 @@ struct VideoReportView: View {
     private func failed(_ failure: VideoAnalyzer.Failure) -> some View {
         VStack(spacing: 18) {
             Image(systemName: "video.slash.fill").font(.system(size: 44)).foregroundStyle(.orange)
-            Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read")).font(theme.heading(.title3))
+            Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read")).font(Brand.heading(.title3))
                 .multilineTextAlignment(.center)
-            Text(T("video.fail.tip")).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(T("video.fail.tip")).font(Brand.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.primary)
             Button(T("common.close"), action: close).buttonStyle(.secondary)
         }
@@ -119,7 +119,7 @@ struct VideoReportView: View {
                             .frame(width: 110)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(T("video.start")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(T("video.start")).font(Brand.font(.subheadline, weight: .semibold))
                             Text(T("video.start.d", String(format: "%.1f", start.time))).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
@@ -130,8 +130,8 @@ struct VideoReportView: View {
                     HStack(spacing: 16) {
                         FaultCountBadge(count: findings.count, size: 72)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(findings.isEmpty ? T("video.head.clean") : T("video.head.count", findings.count)).font(theme.heading(.title3))
-                            Text(T("video.head.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(findings.isEmpty ? T("video.head.clean") : T("video.head.count", findings.count)).font(Brand.heading(.title3))
+                            Text(T("video.head.d")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                             FlowLayout(spacing: 6) {
                                 InfoPill(T("video.frames", output.samples.count), systemImage: "square.stack.3d.down.right")
                                 if reps > 0 { InfoPill(T("video.reps", reps), systemImage: "repeat") }
@@ -162,7 +162,7 @@ struct VideoReportView: View {
                     Card {
                         // Kein grünes Gesamturteil (Urteil Runde 1, Nr. 3), nur die Aussage zu den Winkeln.
                         Label(T("video.allGood"), systemImage: "eye")
-                            .font(theme.font(.subheadline))
+                            .font(Brand.font(.subheadline))
                             .foregroundStyle(.secondary)
                     }
                 } else {
@@ -172,8 +172,8 @@ struct VideoReportView: View {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: finding.status.symbol).foregroundStyle(finding.status.color).font(.title3)
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(findingTitle(finding)).font(theme.font(.headline))
-                                    Text(findingDetail(finding)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                    Text(findingTitle(finding)).font(Brand.font(.headline))
+                                    Text(findingDetail(finding)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -183,8 +183,8 @@ struct VideoReportView: View {
                 // Die Fehlerliste mit Merksätzen kommt von der KI und braucht ein Foto.
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
-                        Label(T("video.ai.title"), systemImage: "list.bullet.clipboard").font(theme.heading(.headline))
-                        Text(T("video.ai.body", exercise.checkpoint)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Label(T("video.ai.title"), systemImage: "list.bullet.clipboard").font(Brand.heading(.headline))
+                        Text(T("video.ai.body", exercise.checkpoint)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         if let onAnalyzeStill {
                             Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(.primary)
                             Text(T("privacy.photo")).font(.caption).foregroundStyle(.secondary)
@@ -192,7 +192,7 @@ struct VideoReportView: View {
                         Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.secondary)
                     }
                 }
-                Text(T("video.privacy")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("video.privacy")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 MedicalDisclaimer(text: T("disclaimer"))
             }
             .padding(.horizontal, 20)

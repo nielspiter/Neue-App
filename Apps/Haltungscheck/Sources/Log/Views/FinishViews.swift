@@ -108,9 +108,9 @@ struct WorkoutSummaryView: View {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 54, weight: .semibold))
                     .foregroundStyle(theme.gradient)
-                Text(T("summary.number", number)).font(theme.heading(.title2)).multilineTextAlignment(.center)
+                Text(T("summary.number", number)).font(Brand.heading(.title2)).multilineTextAlignment(.center)
                 Text(streak == 1 ? T("streak.one") : T("streak.many", streak))
-                    .font(theme.font(.subheadline))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
@@ -136,7 +136,7 @@ struct WorkoutSummaryView: View {
                     }
                 }
             } else if number > 1 {
-                Text(T("summary.norecords")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("summary.norecords")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
             }
 
             SectionHeader(T("summary.exercises"))

@@ -79,7 +79,7 @@ struct LiftDetailView: View {
             Card {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(lift.measure == .weightReps ? T("liftpage.chart.kg") : T("liftpage.chart.reps"))
-                        .font(theme.font(.headline))
+                        .font(Brand.font(.headline))
                     Chart(Array(points.enumerated()), id: \.offset) { _, point in
                         let y = lift.measure == .weightReps ? point.kg : Double(point.reps)
                         LineMark(x: .value(T("detail.date"), point.date), y: .value(T("set.col.kg"), y))
@@ -91,7 +91,7 @@ struct LiftDetailView: View {
                     .accessibilityLabel(T("liftpage.chart.a11y", points.count))
                     if let last = points.last {
                         Text(T("liftpage.last", last.date.formatted(date: .abbreviated, time: .omitted), LogMath.kg(last.kg), last.reps))
-                            .font(theme.font(.footnote))
+                            .font(Brand.font(.footnote))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -117,10 +117,10 @@ struct LiftDetailView: View {
                 Card {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text(workout.title).font(theme.font(.headline))
+                            Text(workout.title).font(Brand.font(.headline))
                             Spacer()
                             Text(workout.start.formatted(date: .abbreviated, time: .omitted))
-                                .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                .font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         }
                         ForEach(Array(entry.doneSets.enumerated()), id: \.element.id) { index, set in
                             HStack {
@@ -132,7 +132,7 @@ struct LiftDetailView: View {
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
-                            .font(theme.font(.subheadline))
+                            .font(Brand.font(.subheadline))
                         }
                     }
                 }
@@ -151,15 +151,15 @@ struct LiftDetailView: View {
             if let last = mineChecks.first {
                 lastCheck(last, exercise: exercise)
                 if mineChecks.count > 1 {
-                    Text(T("liftpage.tech.count", mineChecks.count)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("liftpage.tech.count", mineChecks.count)).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 }
             } else {
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
                         Label(T("liftpage.tech.title"), systemImage: "figure.strengthtraining.functional")
-                            .font(theme.font(.headline))
-                        Text(T("liftpage.tech.d", exercise.checkpoint)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        Label(T("liftpage.tech.video"), systemImage: "video.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .font(Brand.font(.headline))
+                        Text(T("liftpage.tech.d", exercise.checkpoint)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                        Label(T("liftpage.tech.video"), systemImage: "video.fill").font(Brand.font(.footnote)).foregroundStyle(.secondary)
                         Button {
                             checkAgain(exercise)
                         } label: {
@@ -173,9 +173,9 @@ struct LiftDetailView: View {
         } else {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label(T("liftpage.tech.unavailable"), systemImage: "info.circle").font(theme.font(.headline))
+                    Label(T("liftpage.tech.unavailable"), systemImage: "info.circle").font(Brand.font(.headline))
                     Text(T("liftpage.tech.available", Exercise.allCases.map(\.title).joined(separator: ", ")))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 }
             }
         }
@@ -209,13 +209,13 @@ struct LiftDetailView: View {
             Card {
                 HStack(spacing: 12) {
                     FaultCountBadge(count: 0, size: 40)
-                    Text(T("liftpage.tech.none")).font(theme.font(.headline))
+                    Text(T("liftpage.tech.none")).font(Brand.font(.headline))
                 }
             }
         } else {
             Card {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(T("liftpage.tech.faults", last.faultCount)).font(theme.font(.headline))
+                    Text(T("liftpage.tech.faults", last.faultCount)).font(Brand.font(.headline))
                     ForEach(faults) { fault in
                         HStack(alignment: .top, spacing: 10) {
                             Circle()
@@ -224,9 +224,9 @@ struct LiftDetailView: View {
                                 .padding(.top, 4)
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(fault.title).font(theme.font(.subheadline, weight: .bold))
+                                Text(fault.title).font(Brand.font(.subheadline, weight: .bold))
                                 if !fault.cue.isEmpty {
-                                    Text(fault.cue).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                    Text(fault.cue).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -322,13 +322,13 @@ struct LiftDetailView: View {
     private func recordRow(_ title: String, _ value: String, _ date: Date?) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(theme.font(.subheadline))
+                Text(title).font(Brand.font(.subheadline))
                 if let date {
                     Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
-            Text(value).font(theme.font(.headline)).monospacedDigit()
+            Text(value).font(Brand.font(.headline)).monospacedDigit()
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
@@ -346,7 +346,7 @@ struct AngleSpanScale: View {
         let range = TechniqueMath.displayRange(result.degrees)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(result.joint.title).font(theme.font(.subheadline, weight: .bold))
+                Text(result.joint.title).font(Brand.font(.subheadline, weight: .bold))
                 Spacer()
                 Text(T("angle.about", result.rangeText))
                     .font(theme.number(.title2))
@@ -389,7 +389,7 @@ struct AngleSpanScale: View {
                     .foregroundStyle(.secondary)
             }
             if !result.comment.isEmpty {
-                Text(result.comment).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(result.comment).font(Brand.font(.footnote)).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)

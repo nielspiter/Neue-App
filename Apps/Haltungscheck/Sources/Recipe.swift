@@ -5,17 +5,18 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "exercise"
 
-    /// Grunddesign „Nachtstudio“ (Empfehlung der Entwurfsseite 14.12.2026, entwuerfe/empfehlung.json; Annahme bis zur Wahl des Inhabers):
-    /// Signalgelb auf Graphit, dunkel, hoher Kontrast für kurze Blicke zwischen den Sätzen. Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
+    /// Grundstil „Wettkampfscheibe“ (Platz 1 nach Bewertung A–F, entwuerfe/bewertung.md; Stilregister cznay1):
+    /// Scheiben-Gelb und Rekord-Rot auf Graphit, knappe 3-px-Ecken, Schriften Teko/Archivo in den eigenen Bildschirmen (Brand.swift).
+    /// Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
     static let theme = Theme(
-        accent: Color(hex: 0xFACC15),
-        accentSecondary: Color(hex: 0xFB7185),
-        onAccent: Color(hex: 0x0E0E11),
+        accent: Brand.plateYellow,
+        accentSecondary: Brand.plateRed,
+        onAccent: Brand.ink,
         fontDesign: .default,
-        cornerRadius: 8,
+        cornerRadius: Brand.corner,
         scanSymbol: "figure.strengthtraining.functional",
         surface: .outlined,
-        buttonShape: .rounded,
+        buttonShape: .block,
         buttonFill: .solid,
         backdrop: .grouped,
         headingWeight: .heavy,

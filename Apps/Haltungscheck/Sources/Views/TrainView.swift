@@ -44,7 +44,7 @@ struct TrainView: View {
                                 ForEach(others) { exercise in
                                     Button { onCheck(exercise) } label: {
                                         Label(exercise.title, systemImage: exercise.symbol)
-                                            .font(theme.font(.subheadline, weight: .semibold))
+                                            .font(Brand.font(.subheadline, weight: .semibold))
                                             .padding(.horizontal, 14)
                                             .padding(.vertical, 10)
                                             .cardSurface()
@@ -66,7 +66,7 @@ struct TrainView: View {
 
     private var header: some View {
         Text(T("train.greeting"))
-            .font(theme.font(.subheadline))
+            .font(Brand.font(.subheadline))
             .foregroundStyle(.secondary)
     }
 
@@ -80,8 +80,8 @@ struct TrainView: View {
                     .frame(width: 54, height: 54)
                     .background(.white, in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(T("train.record")).font(theme.heading(.title3)).foregroundStyle(theme.onAccent)
-                    Text(T("train.record.d")).font(theme.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.9))
+                    Text(T("train.record")).font(Brand.heading(.title3)).foregroundStyle(theme.onAccent)
+                    Text(T("train.record.d")).font(Brand.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !typeSize.isAccessibilitySize {
@@ -103,8 +103,8 @@ struct TrainView: View {
                 Image(systemName: "camera.viewfinder")
                     .font(.system(size: 34, weight: .semibold))
                     .foregroundStyle(theme.accent)
-                Text(T("train.first.title")).font(theme.heading(.title3))
-                Text(T("train.first.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("train.first.title")).font(Brand.heading(.title3))
+                Text(T("train.first.body")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 Button(T("train.first.cta")) { onCheck(myExercises.first) }
                     .buttonStyle(.primary)
             }
@@ -121,13 +121,13 @@ struct TrainView: View {
                 Text(Exercise.title(for: focus.exercise)).font(.caption.weight(.semibold))
             }
             .foregroundStyle(theme.accent)
-            Text(focus.fault.title).font(theme.heading(.title2)).foregroundStyle(.primary)
+            Text(focus.fault.title).font(Brand.heading(.title2)).foregroundStyle(.primary)
             if !focus.fault.cue.isEmpty {
-                Text("„\(focus.fault.cue)“").font(theme.font(.body, weight: .semibold)).foregroundStyle(theme.accent)
+                Text("„\(focus.fault.cue)“").font(Brand.font(.body, weight: .semibold)).foregroundStyle(theme.accent)
             }
             if !focus.fault.drill.isEmpty {
                 Label(focus.fault.drill, systemImage: "figure.cooldown")
-                    .font(theme.font(.subheadline))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 10) {
@@ -160,9 +160,9 @@ struct TrainView: View {
                 ProgressRing(progress: min(Double(done) / Double(max(goal, 1)), 1), lineWidth: 8)
                     .frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(T("train.week", min(done, goal), goal)).font(theme.font(.headline))
+                    Text(T("train.week", min(done, goal), goal)).font(Brand.font(.headline))
                     Text(done >= goal ? T("train.week.done") : T("train.week.body"))
-                        .font(theme.font(.footnote))
+                        .font(Brand.font(.footnote))
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -188,7 +188,7 @@ struct TrainView: View {
                         .background(theme.accent.opacity(0.12), in: Circle())
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(exercise.title).font(theme.font(.headline)).foregroundStyle(.primary)
+                    Text(exercise.title).font(Brand.font(.headline)).foregroundStyle(.primary)
                     Group {
                         if let last {
                             Text(T("train.row.last", last.date.formatted(.relative(presentation: .named)), openCount))

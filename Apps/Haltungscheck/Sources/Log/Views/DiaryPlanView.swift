@@ -29,16 +29,16 @@ struct DiaryPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("dplan.title")).font(theme.heading(.largeTitle))
-                    Text(T("dplan.sub", plan?.sessionsPerWeek ?? 3)).font(theme.font(.title3)).foregroundStyle(.secondary)
+                    Text(T("dplan.title")).font(Brand.heading(.largeTitle))
+                    Text(T("dplan.sub", plan?.sessionsPerWeek ?? 3)).font(Brand.font(.title3)).foregroundStyle(.secondary)
                 }
                 .padding(.top, 28)
 
                 ForEach(plans) { starter in
                     Card {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(starter.title).font(theme.heading(.headline))
-                            Text(starter.detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            Text(starter.title).font(Brand.heading(.headline))
+                            Text(starter.detail).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                             FlowLayout(spacing: 8) {
                                 ForEach(starter.items) { Chip(LiftLibrary.lift($0.liftID).name) }
                             }
@@ -46,7 +46,7 @@ struct DiaryPlanView: View {
                     }
                 }
                 if plans.count > 1 {
-                    Text(T("dplan.alternate")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("dplan.alternate")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 }
                 Toggle(T("dplan.save"), isOn: $saveRoutines).tint(theme.accent)
 
@@ -56,7 +56,7 @@ struct DiaryPlanView: View {
                     Label(T("dplan.how.2"), systemImage: "2.circle.fill")
                     Label(T("dplan.how.3"), systemImage: "3.circle.fill")
                 }
-                .font(theme.font(.subheadline))
+                .font(Brand.font(.subheadline))
 
                 if plan?.painCaution == true {
                     PainCard(text: T("pain.onboarding"))
