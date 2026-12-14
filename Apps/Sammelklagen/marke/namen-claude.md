@@ -21,3 +21,9 @@ Bewertung: A merkbar · B sagt den Nutzen · C unterscheidbar (Catch, Settlemate
 ## Markenidee (Platz 1)
 „Restituo“ – was Ihnen zusteht, kommt zurück: ruhig, sachlich, auf Ihrer Seite; Bildwelt Akte, Eingangsstempel, Frist-Zettel, Rückgabe-Pfeil als Stempel.
 Passt zum bisherigen Stil-Thema „Akte/Mahnbuch“ des Soll (Abschnitt 9/10); die Grundstile werden nach der Namenswahl darauf abgestimmt.
+
+## App-Symbole Claude (zu Platz 1 „Restituo“, Grundstil „Eingangsstempel“) – Vorschau `logos-claude.png` (180 px und 60 px)
+1. `logo-claude-1.svg` **Empfehlung** – gedrehter Doppelrahmen-Eingangsstempel mit Rückgabe-Pfeil, gelbe Mappenkante: verbindet „Geld kommt zurück“ mit der Akte; auf 60 px als Stempel lesbar.
+2. `logo-claude-2.svg` – Aktendeckel mit Eselsohr und großem „R“: klar als Marke, aber Buchstaben-Symbol ist austauschbarer.
+3. `logo-claude-3.svg` – Tage-Lineal mit Rückpfeil und roter Fristlinie: greift das Start-Markenzeichen auf, auf 60 px etwas fein.
+Kein Paragraf, keine Waage, kein Geldschein (Klischees vermieden).
