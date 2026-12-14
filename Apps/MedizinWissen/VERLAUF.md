@@ -9,3 +9,4 @@
 | 14.12.2026 ~21:15 | 2 | „Ich habe mein Nutzungslimit erreicht … Bitte mache dort weiter, wo du aufgehört hast.“ | Prüflauf neu, Übersetzungen verbessert, Video-Auswertung eingearbeitet (zweite Chance, Durchstreichen, Anki-Export) |
 | 14.12.2026 ~21:55 | 2 | Wecker-Runde | Prüflauf neu angestoßen (kein Mac frei), Fachbegriffe je Stapel, Entscheidungen nachgetragen |
 | 14.12.2026 ~23:00 | 2 | Wecker-Runde | Astra-Namen gelesen, belegte Namen geprüft, Name TintaTempo + Symbol Astra B übernommen (beide Platz 1) |
+| 14.12.2026 ~23:10 | 2 | (Prüflauf fertig) | Prüflauf grün; TestFlight gestartet; Frage App-Eintrag an den Inhaber |

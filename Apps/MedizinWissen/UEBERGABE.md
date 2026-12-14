@@ -45,8 +45,12 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oK
   (project.yml, Recipe, Texte, AppIcon). marke/ABSTIMMUNG.md, marke/logo/astra/, vergleich-blind*.png. Astra-Entwurfsergebnis (frage-design-medizinwissen-entwurf-1) noch offen.
   Prüflauf 49382158936 (Rerun) wartet weiter auf Mac.
 
+- Teil 3 (14.12. ~23:10 Wien): PRÜFLAUF GRÜN (49382158936, Commit 3cfe3fe2, Bau + Tests). TestFlight-Lauf 49403485895 gestartet (gh api …/workflows/testflight.yml/dispatches
+  -f ref=claude/medizinwissen-leitbild -f inputs[app]=MedizinWissen). Braucht App-Eintrag bei Apple → Frage fragen/medizinwissen-appstore-eintrag.json, Hürde eingetragen.
+  Proxy wird nur von hebc7k veröffentlicht → Rezept erst nach Einmischen live (Meldung an Steuerung); bis dahin Demo-Ergebnis.
+
 ## Nächste Schritte (in dieser Reihenfolge)
-A. Prüflauf 49382158936 ansehen (bei „cancelled“ ohne Schritte = kein Mac frei: rerun-failed-jobs) (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
+A. (ERLEDIGT, grün) Prüflauf 49382158936 ansehen. A2. TestFlight 49403485895 prüfen; scheitert es am fehlenden App-Eintrag, Antwort in koordination/projektseite/antworten/ abwarten und neu starten. Nach Namenswechsel (TintaTempo) beim nächsten Code-Push einen Prüflauf ohne [skip ci]. (bei „cancelled“ ohne Schritte = kein Mac frei: rerun-failed-jobs) (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
 
 B. (ERLEDIGT bis auf Prüflauf, siehe oben) BAU fortsetzen (parallel zu Astra): MedizinWissenApp.swift (Vorlage Briefklar/BriefklarApp.swift + Schlaf NachtbuchApp: CoreRoot, demoResult aus DemoStudy.json,
    .environment(\.locale), .id(language), .modelContainer(for: [Deck.self, StudyCard.self])); Views: RootView (Menü 3: Lernen·Skripte·Ich, TabShell + ScanFlowView<StudyAnalysis, AnyView>
