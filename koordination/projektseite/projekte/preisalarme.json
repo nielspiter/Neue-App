@@ -9,9 +9,9 @@
   "von": "Preisalarme (Teil 3)",
   "ampel": "gelb",
   "fortschritt": 50,
-  "stand": "Erste Fassung baut fehlerfrei (Prüflauf grün). Platz-1-Fassung mit Name Lowtag und Logo im neuen Prüflauf. Astra-Aufträge in der Warteschlange, Video-Abgleich läuft.",
+  "stand": "Erste Fassung grün. Nachbesserung aus 45 Videos gebaut: Versandkosten, Wunschpreis per Tipp (−5/−10/−15 %), Durchschnitt/Tief/Hoch, Diagramm zum Anfassen, Hinweis bei abgeschalteten Mitteilungen, „Gespart“ im Profil. Prüflauf Platz-1/Lowtag wartet auf Mac.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Neuen Prüflauf auswerten; Lücken aus den Videos einbauen; Astra-Ergebnisse abstimmen; dann TestFlight.",
+  "naechstes": "Prüflauf auswerten, Video-Verbesserungen in den nächsten Prüflauf; Astra-Abstimmung (Entwürfe, Name/Logo) sobald Ergebnis da; dann TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -339,6 +339,16 @@
       "ergebnis": "OpenAI aufgeladen (Nachtrag 20:20); Astra-Aufträge entwurf-1 und name-1 in der Warteschlange.",
       "link": "",
       "stunden": 0
+    },
+    {
+      "nr": 35,
+      "phase": "Bau",
+      "titel": "Nachbesserung aus Videos/Bildschirm-Katalog (Auftrag 19:50/23:40)",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Top 5 + Profil gebaut (Commit 87585362), Prüflauf folgt; 4 Punkte später (mehrere Shops, lieferbar, Notiz, Shop-Hinweis).",
+      "link": "Apps/Preiswacht/LUECKEN_VIDEOS.md",
+      "stunden": 4
     }
   ],
   "meilensteine": [
@@ -443,6 +453,13 @@
       "fassung": "1",
       "datum": "2026-12-14",
       "repo_pfad": "Apps/Preiswacht/marke/logo/uebersicht.png",
+      "zweig": "claude/preisalarme-leitbild"
+    },
+    {
+      "titel": "Lückenliste aus 45 Videos (idealo, Keepa, Geizhals)",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Preiswacht/LUECKEN_VIDEOS.md",
       "zweig": "claude/preisalarme-leitbild"
     }
   ],
