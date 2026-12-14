@@ -408,9 +408,12 @@ enum WeekLabel {
     static func range(_ start: Date, calendar: Calendar = .current) -> String {
         let end = calendar.date(byAdding: .day, value: 6, to: start) ?? start
         guard end > start else { return start.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)) }
-        // Sprachrichtig zusammengefasst, z. B. „14.–20. Dezember“ bzw. „December 14 – 20“.
-        let style = Date.IntervalFormatStyle(locale: AppLanguage.locale, calendar: calendar).day().month(.wide)
-        return (start..<end).formatted(style)
+        // Sprachrichtig zusammengefasst über DateIntervalFormatter, z. B. „14.–20. Dezember“ bzw. „December 14 – 20“.
+        let formatter = DateIntervalFormatter()
+        formatter.locale = AppLanguage.locale
+        formatter.calendar = calendar
+        formatter.dateTemplate = "dMMMM"
+        return formatter.string(from: start, to: end)
     }
 }
 
