@@ -1,13 +1,12 @@
 {
  "id": "schwangerschaft",
- "stand": "Testversion auf TestFlight hochgeladen (8 Sprachen, alle Tests grün). Wartet auf Ihre Rückmeldung und Ihre Wahl der Entwürfe.",
+ "stand": "Konto 2 hat übernommen. Neues, eigenständiges Aussehen „Mutterpass“ entworfen (kein KI-Look, blinde Prüfung bestanden) und im Bau; Zweitprüfung durch Astra folgt.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
- "naechstes": "Ihre Rückmeldung zur Testversion einarbeiten (geplant bis 8.1.2027)",
+ "naechstes": "Übrige Bildschirme im neuen Aussehen bauen, Astra-Urteil einarbeiten, neue Testversion",
  "niels_muss": [
-  "Testversion in der TestFlight-App ansehen und Rückmeldung geben",
-  "Aussehen wählen (Frage schwangerschaft-entwurf)"
+  "Nichts – das neue Aussehen gilt nach Ihrer Vorab-Zusage als freigegeben; Testversion folgt"
  ],
  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
  "leitbild_info": {
@@ -393,6 +392,30 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "titel": "Neue Grundstile nach Vorgabe 16:30 (5 eigene Stilwelten, Stilregister)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Bauchgefuehl/entwuerfe/bewertung.md"
+  },
+  {
+   "titel": "Feste Bewertung A–F und Abstand zum Marktführer (17:00–17:30), blinde Gegenprobe kein KI-Look (18:15)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Bauchgefuehl/entwuerfe/bewertung.md"
+  },
+  {
+   "titel": "Design-Abstimmung mit Astra (17:45), bis 3 Runden",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": ""
+  },
+  {
+   "titel": "Neues Aussehen „Mutterpass“ in der App bauen (Start fertig, übrige Bildschirme folgen)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": ""
   }
  ],
  "ergebnisse": [
@@ -437,6 +460,11 @@
    "repo_pfad": "Apps/Bauchgefuehl/entwuerfe/auswahl.html",
    "zweig": "claude/schwangerschaft-leitbild",
    "beschreibung": "5 Grundstile zum Umschalten, je Bildschirm 5 Varianten mit Marktführer und Empfehlung"
+  },
+  {
+   "titel": "Neuer Platz 1 „Mutterpass“ (6 Bildschirme)",
+   "repo_pfad": "Apps/Bauchgefuehl/entwuerfe/bilder-neu/platz1-alle.jpg",
+   "zweig": "claude/schwangerschaft-leitbild"
   }
  ],
  "festlegungen": [
