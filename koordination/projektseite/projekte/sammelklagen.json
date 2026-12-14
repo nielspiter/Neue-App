@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-14 20:40 Wien",
+ "aktualisiert": "2026-12-14 21:15 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Konto 2 übernimmt. Leitbild und Soll ergänzt: zweites Modul Fahrgastrechte (Flug/Bahn) neben Verbandsklagen, Fristen-Wache als Start.",
+ "fortschritt": 15,
+ "stand": "Aufbau-Variante eingetragen; eigene Entwürfe und Recherche-Nachholung laufen; Astra-Entwurfs- und Namensauftrag gestellt. Name „Mitklage“ fällt nach 19:50 durch (deutsch) → Namenswahl läuft (Vorschlag Claude: Restituo).",
  "stand_datum": "2026-12-14",
- "naechstes": "Recherche-Mindestumfang nachholen (40 Bewertungen, 15 Videos), Aufbau-Variante, dann Entwürfe mit Astra.",
+ "naechstes": "Namenswahl mit Astra, dann Logo, Grundstile aus der Markenidee, Abstimmung, Platz 1 bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -106,27 +106,28 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "docs/VARIANTEN.md: quiet · segments · rows · mittig · straightToScan · timeline · calm · rounded · timeline · elevated · capsule solid · grouped · default semibold (≥ 8 Punkte Abstand zu allen)",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "eigene Grundstile und 7 Bildschirme × 5 Varianten in Arbeit",
    "link": ""
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Auftrag frage-design-sammelklagen-entwurf-1 in der Warteschlange",
    "link": ""
   },
   {
@@ -346,6 +347,16 @@
    "datum": "",
    "ergebnis": "",
    "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 37,
+   "phase": "Entwürfe",
+   "titel": "Marke: internationaler Name (Claude + Astra, bis 3 Runden), Markenidee, Logo",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "„Mitklage“ fällt durch; Claude Platz 1 Restituo (Apps/Sammelklagen/marke/namen-claude.md); Astra-Auftrag frage-name-sammelklagen-1",
+   "link": "Apps/Sammelklagen/marke/namen-claude.md",
+   "stunden": 2
   }
  ],
  "meilensteine": [
