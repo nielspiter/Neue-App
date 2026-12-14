@@ -3,52 +3,56 @@
  "name": "Börse",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (Reserve).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
+ "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
+ "aktualisiert": "2026-12-14 20:10 Wien",
+ "von": "1 App-Programmierung › Börse (Konto 2)",
+ "ampel": "gruen",
+ "fortschritt": 8,
+ "stand": "Soll Fassung 1 fertig (Nische: Depot-Begleiter über eigene Unterlagen, alles auf dem Gerät). Leitbild-Recherche und Entwürfe laufen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe fertig, Astra entwirft mit, gemeinsame Wahl, dann Bau.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 5,
@@ -57,7 +61,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 6,
@@ -66,79 +71,88 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Boerse/SOLL.md Fassung 1: Depotlupe – Depot-Begleiter, Erfassung über Foto/PDF der Abrechnung, Kosten-Röntgen, Freibetrag-Uhr, Ausschüttungs-Kalender, keine Beratung, alles auf dem Gerät",
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eigene Aufbau-Variante: Dokument zuerst (Erfassen in der Menüleiste), Start mit Freibetrag-Uhr + Kosten-Beleg",
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile + 7 Bildschirme × 5 Varianten (1 Marktführer-Nachzeichnung getquin) in Arbeit",
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "titel": "Astra entwirft mit: eigener Grundstil + je Bildschirm 2 Varianten (SOLL.md 18:35)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "titel": "Gemeinsame Bewertung Claude + Unter-Agent + Astra (A–F, Abstand, KI-Look), bis 3 Runden, Platz 1 je Bildschirm",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "titel": "Platz 1 gilt als vorab freigegeben (SOLL.md 18:15 A) – Ergebnis als erledigte Frage mit Bildern",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 15,
@@ -147,7 +161,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 16,
@@ -156,7 +171,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 17,
@@ -165,7 +181,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 6
   },
   {
    "nr": 18,
@@ -174,7 +191,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 6
   },
   {
    "nr": 19,
@@ -183,7 +201,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 20,
@@ -192,7 +211,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "phase": "Bau",
@@ -201,7 +221,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 1
   },
   {
    "nr": 22,
@@ -210,7 +231,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 23,
@@ -219,7 +241,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 24,
@@ -228,7 +251,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 25,
@@ -237,7 +261,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 26,
@@ -246,7 +271,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 27,
@@ -255,7 +281,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 28,
@@ -264,7 +291,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 29,
@@ -273,16 +301,140 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Keine Anlageberatung – Rechtsprüfung der Texte und Hinweise (WpHG/KWG, BaFin)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Kursdaten-Lizenz für laufende Kurse (Geld/Vertrag; Fassung 1 kommt ohne aus)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Steuer-Übersicht (Pauschbetrag, KESt) als „keine Steuerberatung“ prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: KI-Auswertung von Bank-Dokumenten – Schwärzen, Zustimmung, Datenblatt",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 34,
+   "phase": "Bau",
+   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen), L10n.swift",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Dokument-Erkennung auf dem Gerät (Vision) mit Prüf-Bildschirm",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Freibetrag-Uhr und Kosten-Röntgen rechnen + Tests",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll fertig",
+   "datum": "2026-12-15",
+   "status": "in_arbeit",
+   "schaetzung": true
+  },
+  {
+   "titel": "Entwürfe + Abstimmung mit Astra, Platz 1 gewählt",
+   "datum": "2026-12-16",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-20",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Alle 8 Sprachen und App-Store-Texte",
+   "datum": "2026-12-23",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Hürden geklärt (Recht: keine Anlageberatung, Kursdaten)",
+   "datum": "2027-01-10",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-20",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Keine Anlageberatung (Recht); Kursdaten-Lizenz kann Geld kosten → Frage."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Fassung 1 ohne laufende Kursdaten (keine Lizenzkosten); Werte aus Dokumenten oder von Hand."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Nische Depot-Begleiter für Einsteiger/Ältere DACH statt Chart-App (Apple 4.3)."
   }
  ],
  "verlauf": [],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Soll-Konzept Fassung 1",
+   "repo_pfad": "Apps/Boerse/SOLL.md",
+   "zweig": "claude/boerse-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  }
+ ]
 }
