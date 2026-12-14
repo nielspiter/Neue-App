@@ -6,11 +6,11 @@ Stand 14.12.2026 · Regeln: koordination/SOLL.md Nachträge 15:40–18:35 · Lei
 
 | Nr. | Stil | Hauptfarbe | Schrift | Formensprache | Marke |
 |---|---|---|---|---|---|
-| 1 | Prägeband | #1747A6 Prägeband-Blau (+ #D7261E Rot) | Host Grotesk / Bebas Neue | Bandstreifen mit schrägem Anschnitt, Versalien in Schmalschrift, 3 px Ecken, dicke Tinte-Linien, Etiketten auf Fotos | empfehlung |
-| 2 | Wörterbuch-Druck | #C8202F Stichwort-Rot | Alegreya / Alegreya Sans SC | 0 px Ecken, Haarlinien und Spaltenlinien, Daumenregister-Reiter am rechten Rand, zweispaltiger Satz, Kapitälchen-Etiketten | – |
+| 1 | Prägeband | #1747A6 Prägeband-Blau (+ #D7261E Rot) | Heebo / Staatliches | Bandstreifen mit schrägem Anschnitt, Versalien in Schmalschrift, 3 px Ecken, dicke Tinte-Linien, Etiketten auf Fotos | empfehlung |
+| 2 | Wörterbuch-Druck | #C8202F Stichwort-Rot | Gelasio / Signika | 0 px Ecken, Haarlinien und Spaltenlinien, Daumenregister-Reiter am rechten Rand, zweispaltiger Satz, Kapitälchen-Etiketten | – |
 | 3 | Vokabelheft | #2340C8 Kuli-Blau (+ #E0393E Heftrand-Rot) | PT Sans / Patrick Hand | 0 px Ecken, Karo-Raster als Grund, roter Randstrich links, doppelte Unterstreichung statt Flächen, Kästchen zum Abhaken, Kuli-Blau als einzige Farbe neben Rot | – |
 | 4 | Comicheft | #FFE600 Druckgelb (+ #00A3E0 Cyan, #E6007E Magenta) | Comic Neue / Bangers | Panels mit 3-px-Kontur und 4-px-Ecken, ungleich große Bildfelder, Sprechblasen mit Zipfel für Beispielsätze, Versalien-Titel, harte Farbflächen | – |
-| 5 | Ansichtskarte | #1B6CCB Adria-Blau (+ #FFD447 Sonnengelb) | Josefin Sans / Yellowtail | Vollfläche Meerblau, Briefmarken mit Zackenrand, runde Stempel, 10 px Ecken, Schwung-Titel, weiße Haarlinien | – |
+| 5 | Ansichtskarte | #1B6CCB Adria-Blau (+ #FFD447 Sonnengelb) | Sarabun / Yellowtail | Vollfläche Meerblau, Briefmarken mit Zackenrand, runde Stempel, 10 px Ecken, Schwung-Titel, weiße Haarlinien | – |
 
 Vorschau je Stil: `bilder/stil-1.jpg` … `bilder/stil-5.jpg` (Startbildschirm Platz 1).
 

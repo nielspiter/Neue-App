@@ -4,7 +4,7 @@
   "name": "Prägeband",
   "marke": "empfehlung",
   "inspiration": "Handprägegerät für Etiketten (Prägeband in Blau, Rot, Schwarz mit weiß hervortretenden Buchstaben), wie man Dinge im Haushalt beschriftet",
-  "text": "Wortfang beschriftet den eigenen Alltag – wie ein Etikett auf der Kaffeedose. Übernommen: Bandstreifen mit geprägten Versalien, schräg abgeschnittene Bandenden, drei Bandfarben. Bewusst eigen: keine Markenfarben eines Herstellers, helles Kühlgrau als Grund, Prägeband nur für Wörter und Knöpfe, Fließtext ruhig in Host Grotesk. Wortfang beschriftet die eigene Küche, die Bar, den Bahnhof – das Etikett am Ding ist das Markenzeichen der App (Foto mit Wort-Etiketten) und das Gegenteil des runden, knallgrünen Marktführers.",
+  "text": "Wortfang beschriftet den eigenen Alltag – wie ein Etikett auf der Kaffeedose. Übernommen: Bandstreifen mit geprägten Versalien, schräg abgeschnittene Bandenden, drei Bandfarben. Bewusst eigen: keine Markenfarben eines Herstellers, helles Kühlgrau als Grund, Prägeband nur für Wörter und Knöpfe, Fließtext ruhig in Heebo, Titel in der Schmalschrift Staatliches. Wortfang beschriftet die eigene Küche, die Bar, den Bahnhof – das Etikett am Ding ist das Markenzeichen der App (Foto mit Wort-Etiketten) und das Gegenteil des runden, knallgrünen Marktführers.",
   "form": "Bandstreifen mit schrägem Anschnitt, Versalien in Schmalschrift, 3 px Ecken, dicke Tinte-Linien, Etiketten auf Fotos",
   "vars": {
    "--bg": "#EDEEF0",
@@ -18,9 +18,9 @@
    "--rule": "#C9CCD1",
    "--radius": "3px",
    "--bw": "2px",
-   "--font": "'Host Grotesk', 'Arial', sans-serif",
-   "--font-head": "'Bebas Neue', 'Arial Narrow', sans-serif",
-   "--font-mono": "'Host Grotesk', 'Arial', sans-serif",
+   "--font": "'Heebo', 'Arial', sans-serif",
+   "--font-head": "'Staatliches', 'Arial Narrow', sans-serif",
+   "--font-mono": "'Heebo', 'Arial', sans-serif",
    "--p1": "#C4C9D0",
    "--p2": "#7D8590",
    "--p3": "#F7F7F7",
@@ -30,17 +30,17 @@
    "--c4": "#2F8F5B",
    "--c5": "#F0B323"
   },
-  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Host+Grotesk:wght@400;600;800&display=swap\" rel=\"stylesheet\">",
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Staatliches&display=swap\" rel=\"stylesheet\">",
   "hauptfarbe": "#1747A6 Prägeband-Blau (+ #D7261E Rot)",
   "hintergrund": "#EDEEF0 Kühlgrau",
-  "schrift": "Host Grotesk / Bebas Neue"
+  "schrift": "Heebo / Staatliches"
  },
  {
   "id": "woerterbuch",
   "name": "Wörterbuch-Druck",
   "marke": "",
   "inspiration": "Gedrucktes Taschenwörterbuch: Stichwort fett, Lautschrift in Klammern, Tilde, Daumenregister am Seitenrand, zweispaltiger Satz",
-  "text": "Jedes gefangene Wort ist ein Wörterbuch-Eintrag: Artikel, Mehrzahl, Beispielsatz. Übernommen: Stichwort-Hierarchie, Lautschrift, Daumenregister als Navigation, dünne Spaltenlinien. Bewusst eigen: reines Weiß statt vergilbtem Papier, Stichwort-Rot als einzige Farbe, Kapitälchen für Etiketten; keine Verlagsfarben eines echten Wörterbuchs.",
+  "text": "Jedes gefangene Wort ist ein Wörterbuch-Eintrag: Artikel, Mehrzahl, Beispielsatz. Übernommen: Stichwort-Hierarchie, Lautschrift, Daumenregister als Navigation, dünne Spaltenlinien. Bewusst eigen: reines Weiß statt vergilbtem Papier, Stichwort-Rot als einzige Farbe, Versalien in Signika für Etiketten; keine Verlagsfarben eines echten Wörterbuchs.",
   "form": "0 px Ecken, Haarlinien und Spaltenlinien, Daumenregister-Reiter am rechten Rand, zweispaltiger Satz, Kapitälchen-Etiketten",
   "vars": {
    "--bg": "#FFFFFF",
@@ -54,9 +54,9 @@
    "--rule": "#D6D6D6",
    "--radius": "0px",
    "--bw": "1px",
-   "--font": "'Alegreya', 'Georgia', serif",
-   "--font-head": "'Alegreya Sans SC', 'Arial', sans-serif",
-   "--font-mono": "'Alegreya Sans SC', 'Arial', sans-serif",
+   "--font": "'Gelasio', 'Georgia', serif",
+   "--font-head": "'Signika', 'Arial', sans-serif",
+   "--font-mono": "'Signika', 'Arial', sans-serif",
    "--p1": "#D9D9D9",
    "--p2": "#8C8C8C",
    "--p3": "#FFFFFF",
@@ -66,10 +66,10 @@
    "--c4": "#D9D9D9",
    "--c5": "#FFFFFF"
   },
-  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans+SC:wght@500;800&display=swap\" rel=\"stylesheet\">",
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,700;1,400&family=Signika:wght@500;700&display=swap\" rel=\"stylesheet\">",
   "hauptfarbe": "#C8202F Stichwort-Rot",
   "hintergrund": "#FFFFFF",
-  "schrift": "Alegreya / Alegreya Sans SC"
+  "schrift": "Gelasio / Signika"
  },
  {
   "id": "schulheft",
@@ -148,7 +148,7 @@
   "name": "Ansichtskarte",
   "marke": "",
   "inspiration": "Urlaubs-Ansichtskarte von der Adria: kräftiges Meerblau, Sonnengelb, Briefmarken-Zacken, runder Poststempel, geschwungene Schriftzüge",
-  "text": "Für den Anlass „Reise“: die App fühlt sich an wie Post aus dem Urlaub. Übernommen: Zackenrand der Briefmarke, Poststempel mit Datum, Schwung-Schriftzug für Titel. Bewusst eigen: keine Tourismus-Fotos, Szenen als eigene Briefmarken, Meerblau als ganze Fläche statt weißer Karten; kräftig-bunt, aber ohne Verläufe.",
+  "text": "Für den Anlass „Reise“: die App fühlt sich an wie Post aus dem Urlaub. Übernommen: Zackenrand der Briefmarke, Poststempel mit Datum, Schwung-Schriftzug für Titel. Bewusst eigen: keine Tourismus-Fotos, Szenen als eigene Briefmarken, Meerblau als ganze Fläche statt weißer Karten; kräftig-bunt, aber ohne Verläufe. Abgleich Register: „Postkarte“ bei Verabredet ist Stempelblau auf Hellgrau mit Vollkorn – hier Adria-Vollfläche, Briefmarken als Szenen, Schwung-Titel.",
   "form": "Vollfläche Meerblau, Briefmarken mit Zackenrand, runde Stempel, 10 px Ecken, Schwung-Titel, weiße Haarlinien",
   "vars": {
    "--bg": "#1B6CCB",
@@ -162,9 +162,9 @@
    "--rule": "#4C8BD8",
    "--radius": "10px",
    "--bw": "1.5px",
-   "--font": "'Josefin Sans', 'Arial', sans-serif",
+   "--font": "'Sarabun', 'Arial', sans-serif",
    "--font-head": "'Yellowtail', 'Georgia', cursive",
-   "--font-mono": "'Josefin Sans', 'Arial', sans-serif",
+   "--font-mono": "'Sarabun', 'Arial', sans-serif",
    "--p1": "#7FB2EA",
    "--p2": "#0F4A92",
    "--p3": "#FFF6D6",
@@ -174,9 +174,9 @@
    "--c4": "#7FB2EA",
    "--c5": "#0F4A92"
   },
-  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Yellowtail&display=swap\" rel=\"stylesheet\">",
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Yellowtail&display=swap\" rel=\"stylesheet\">",
   "hauptfarbe": "#1B6CCB Adria-Blau (+ #FFD447 Sonnengelb)",
   "hintergrund": "#1B6CCB",
-  "schrift": "Josefin Sans / Yellowtail"
+  "schrift": "Sarabun / Yellowtail"
  }
 ]

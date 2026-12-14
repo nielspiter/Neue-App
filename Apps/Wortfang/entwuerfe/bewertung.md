@@ -2,7 +2,7 @@
 
 Regeln: koordination/SOLL.md Nachträge 15:40–18:35 (Zweig `claude/project-thread-cznay1`). Punkte 1–5 je Kriterium, Gewichte A25 B20 C15 D10 E20 F10 %, Summe = Σ Punkte × Gewicht / 5 (höchstens 100). Variante 1 je Bildschirm = Nachzeichnung des Marktführers (Duolingo, nur Aufbau, keine Figur, kein Logo, kein Name) – nie Platz 1, wird nie gebaut.
 
-Grundstil Platz 1: **Prägeband** (Kühlgrau #EDEEF0, Tinte #141414, Prägeband-Blau #1747A6, Rot #D7261E; Host Grotesk / Bebas Neue; 3-px-Ecken, 2-px-Linien statt Schatten, Bandstreifen mit schrägem Anschnitt). Alle Bilder in `bilder/` sind mit diesem Stil gerendert; `bilder/stil-1.jpg` … `stil-5.jpg` zeigen den Startbildschirm in allen 5 Stilen.
+Grundstil Platz 1: **Prägeband** (Kühlgrau #EDEEF0, Tinte #141414, Prägeband-Blau #1747A6, Rot #D7261E; Heebo / Staatliches; 3-px-Ecken, 2-px-Linien statt Schatten, Bandstreifen mit schrägem Anschnitt). Alle Bilder in `bilder/` sind mit diesem Stil gerendert; `bilder/stil-1.jpg` … `stil-5.jpg` zeigen den Startbildschirm in allen 5 Stilen.
 
 ## Übersicht
 
@@ -21,7 +21,7 @@ Werte: Mittel beider Bewerter (Claude/Prüfer). Solange der Prüfer aussteht, st
 ## Sichtbarer Abstand (6 Punkte, gilt für alle Platz-1-Bildschirme)
 
 - **Farbwelt:** anders (Kühlgrau, Tinte, Prägeband-Blau und -Rot statt Weiß mit kräftigem Grün)
-- **Schrift:** anders (Bebas Neue als geprägte Schmalschrift + Host Grotesk statt runder fetter Grotesk)
+- **Schrift:** anders (Staatliches als geprägte Schmalschrift + Heebo statt runder fetter Grotesk)
 - **Formen:** anders (3-px-Ecken, 2-px-Tinte-Linien, Bandstreifen mit schrägem Anschnitt statt runder Knöpfe mit Unterkante)
 - **Symbole:** anders (eigene Strich-Symbole: Tageskarte, Bildrahmen, Sucher-Ecken, Wortkasten, Ausweis; kein Haus/Schild/Truhe)
 - **Startanordnung:** anders (Tagesrunde-Block + Merktreppe + Foto-Szenen + Reise-Streifen statt Lernpfad aus Stationen)

@@ -23,7 +23,7 @@ AUFBAU = {
 }
 SICHTBAR = {
  "Farbwelt": "anders (Kühlgrau, Tinte, Prägeband-Blau und -Rot statt Weiß mit kräftigem Grün)",
- "Schrift": "anders (Bebas Neue als geprägte Schmalschrift + Host Grotesk statt runder fetter Grotesk)",
+ "Schrift": "anders (Staatliches als geprägte Schmalschrift + Heebo statt runder fetter Grotesk)",
  "Formen": "anders (3-px-Ecken, 2-px-Tinte-Linien, Bandstreifen mit schrägem Anschnitt statt runder Knöpfe mit Unterkante)",
  "Symbole": "anders (eigene Strich-Symbole: Tageskarte, Bildrahmen, Sucher-Ecken, Wortkasten, Ausweis; kein Haus/Schild/Truhe)",
  "Startanordnung": "anders (Tagesrunde-Block + Merktreppe + Foto-Szenen + Reise-Streifen statt Lernpfad aus Stationen)",
