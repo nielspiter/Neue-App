@@ -64,3 +64,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | scanner | Apple 4.3: Scanner-Kategorie voll, Scanner im iPhone eingebaut; Abgrenzung zu Briefklar | Apple | Nische Ablage + Fristen + Notfallmappe im Prüfhinweis begründen | Chat | offen |
 | scanner | Ausweis-Kopien (Personalausweisgesetz) | Recht | Hinweis in der App, Schwärzen; prüfen lassen | Inhaber | offen |
 | scanner | Seitenbild an KI-Anbieter (nur auf Wunsch) | Daten verlassen das Handy | Datenblatt, Zustimmung | Chat | offen |
+| uebersetzer | Apple 4.3: Übersetzer-Kategorie voll, Apple Übersetzen gratis | Apple | Nische alte Handschrift begründen (Apps/Zeilenweise/SOLL.md 3), Prüfnotiz | Chat | offen |
+| uebersetzer | Fotos privater Briefe/Urkunden gehen an KI-Anbieter | Daten verlassen das Handy | Kernfunktion, Datenblatt, Zustimmung (Kern) | Chat | offen |
+| uebersetzer | Erkennungsgüte Kurrent/Latein unbelegt | Qualität | Probe mit gemeinfreien Beispielseiten vor TestFlight | Chat | offen |
+| uebersetzer | Kosten je Seite (Bildgröße, Modell) gegen Abopreis | Geld | Probe messen, Preis ggf. anpassen | Chat / Inhaber | offen |

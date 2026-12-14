@@ -387,3 +387,9 @@ Ordner/Sortierung, Ausweis-Scan, Bezahlseite (wann, Stufen, Preise, Probezeit, W
 | Nr. | Titel | Kanal | Link | Wozu |
 |---|---|---|---|---|
 | 1 | How to Scan Documents with CamScanner (2025 UPDATED) | ? | https://www.youtube.com/watch?v=9ffwvddR-vA | aktueller Scan-Ablauf |
+## 2026-12-14 | Übersetzer (Ordner Zeilenweise) | Leitbild iTranslate, Nische alte Handschrift
+
+Chat „1 App-Programmierung › Übersetzer“ (Konto 2, Zweig `claude/uebersetzer-leitbild`). Keine prüfbaren Links gefunden (YouTube hier gesperrt).
+Bitte 2–3 aktuelle Rundgänge zu iTranslate (2025/2026) und 1–2 Vorführungen „Kurrent/Sütterlin mit Transkribus oder KI lesen“ suchen.
+Je Video: Menüleiste (Reiter, Reihenfolge), Start, Kamera-Übersetzung Schritt für Schritt mit Zahl der Tipps, Ergebnis-Darstellung
+(über dem Bild oder als Liste), Umgang mit unsicheren Wörtern, Bezahlseite (wann, Preise). Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Zeilenweise/`.

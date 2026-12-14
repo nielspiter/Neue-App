@@ -1,63 +1,68 @@
 {
  "id": "uebersetzer",
- "name": "Übersetzer",
+ "name": "Zeilenweise (Übersetzer für alte Handschrift)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (Apple gratis)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
+ "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
+ "aktualisiert": "2026-12-14 20:20 Wien",
+ "von": "1 App-Programmierung › Übersetzer (Konto 2)",
+ "ampel": "gruen",
+ "fortschritt": 12,
+ "stand": "Leitbild iTranslate und Soll-Konzept fertig; Nische alte Handschrift gewählt (Annahme). Weiter: Video-Auftrag, Aufbau-Variante, Entwürfe mit Astra.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe: 5 Grundstile + je Bildschirm Marktführer + 4 eigene, Astra entwirft mit.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "iTranslate: US-Führer und DE-Platz 1, Markt US 90,4 Mio. $, DE 95.089 Bewertungen (Kategorie)",
+   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "nur über Suchauszüge (Store gesperrt): 200 Mio. Downloads, Pro 9,99 $/Monat, 99,99 $/Jahr",
+   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe/Testberichte: Pro sperrt Offline, Gespräch, Webseiten",
+   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Beklagt: Abo-Sperren, Preiserhöhungen, Abbuchungsstreit, Kamera liest falsch",
+   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag an Video-Chat gestellt",
+   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 6,
@@ -72,28 +77,31 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste in LEITBILD.md 3",
+   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menüleiste, Start, Kamera, Bezahlseite in LEITBILD.md 3",
+   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Nische alte Handschrift, Pflicht P1–P10, Vorsprung V1–V4, Kein KI-Look",
+   "link": "Apps/Zeilenweise/SOLL.md (Zweig claude/uebersetzer-leitbild)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 10,
@@ -274,15 +282,115 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 4.3 – Übersetzer-Kategorie voll, Nische begründen (Prüfnotiz)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Fotos privater Briefe an KI-Anbieter (Datenblatt, Zustimmung)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Erkennungsgüte Kurrent/Latein mit Beispielseiten belegen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Kosten je Seite gegen Preis prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt",
+   "schaetzung": false
+  },
+  {
+   "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
+   "datum": "2026-12-17",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erkennungs-Probe Kurrent/Latein",
+   "datum": "2026-12-18",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-22",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Einreichen bei Apple (nach Hürden und Ja)",
+   "datum": "2027-01-15",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-25",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Nische gegenüber Apple Übersetzen nötig."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Nische alte Handschrift lesen und übersetzen; Arbeitsname Zeilenweise"
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "verlauf": [
+  {
+   "datum": "2026-12-14 20:20",
+   "text": "Gestartet: Leitbild iTranslate, Soll-Konzept, Hürden eingetragen"
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild und Soll",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Zeilenweise/SOLL.md",
+   "zweig": "claude/uebersetzer-leitbild"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id": "Konto optional (vermutet)",
+  "icloud_abgleich": "Verlauf/Favoriten über Konto (vermutet)",
+  "webversion": "ja (Text-Übersetzer)",
+  "folge": "2. Schritt: Mappe über iCloud des Nutzers; Web nur bei Nachfrage"
+ }
 }
