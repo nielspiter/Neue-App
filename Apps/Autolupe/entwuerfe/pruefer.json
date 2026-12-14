@@ -1,0 +1,696 @@
+{
+ "art": "blinder Unter-Agent ohne Vorwissen (eigener `claude -p`-Lauf, nur Lese-Werkzeug); Runde 1: alle 35 Varianten + 7 Graustufen + Stile; Runde 2 (frischer Prüfer): Bildschirme 4, 6, 7 nach Verbesserung; Runde 3/4 (frische Prüfer): nur Grundstile mit Bildvergleich zu Wegbuch",
+ "bewertung": {
+  "1C": {
+   "A": 2,
+   "B": 4,
+   "C": 2,
+   "D": 5,
+   "E": 1,
+   "F": 4,
+   "ki_look": "KI-Standard"
+  },
+  "1D": {
+   "A": 5,
+   "B": 3,
+   "C": 5,
+   "D": 4,
+   "E": 5,
+   "F": 2,
+   "ki_look": "Agentur"
+  },
+  "1B": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "1E": {
+   "A": 4,
+   "B": 4,
+   "C": 3,
+   "D": 3,
+   "E": 4,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "1A": {
+   "A": 4,
+   "B": 4,
+   "C": 3,
+   "D": 3,
+   "E": 5,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "2B": {
+   "A": 4,
+   "B": 4,
+   "C": 3,
+   "D": 5,
+   "E": 1,
+   "F": 5,
+   "ki_look": "KI-Standard"
+  },
+  "2A": {
+   "A": 5,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 5,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "2E": {
+   "A": 4,
+   "B": 5,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "2D": {
+   "A": 3,
+   "B": 3,
+   "C": 3,
+   "D": 3,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "2C": {
+   "A": 5,
+   "B": 4,
+   "C": 3,
+   "D": 5,
+   "E": 4,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "3B": {
+   "A": 3,
+   "B": 4,
+   "C": 2,
+   "D": 5,
+   "E": 1,
+   "F": 4,
+   "ki_look": "KI-Standard"
+  },
+  "3C": {
+   "A": 5,
+   "B": 3,
+   "C": 5,
+   "D": 3,
+   "E": 5,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "3D": {
+   "A": 3,
+   "B": 3,
+   "C": 4,
+   "D": 3,
+   "E": 4,
+   "F": 2,
+   "ki_look": "Agentur"
+  },
+  "3A": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 5,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "3E": {
+   "A": 5,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 5,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "4S": {
+   "A": 1,
+   "B": 3,
+   "C": 2,
+   "D": 4,
+   "E": 1,
+   "F": 4,
+   "ki_look": "KI-Standard"
+  },
+  "4T": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "4R": {
+   "A": 5,
+   "B": 4,
+   "C": 4,
+   "D": 3,
+   "E": 4,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "4Q": {
+   "A": 3,
+   "B": 3,
+   "C": 4,
+   "D": 2,
+   "E": 4,
+   "F": 2,
+   "ki_look": "Agentur"
+  },
+  "4P": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 3,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "5C": {
+   "A": 2,
+   "B": 4,
+   "C": 2,
+   "D": 5,
+   "E": 1,
+   "F": 5,
+   "ki_look": "KI-Standard"
+  },
+  "5B": {
+   "A": 5,
+   "B": 3,
+   "C": 5,
+   "D": 4,
+   "E": 5,
+   "F": 2,
+   "ki_look": "Agentur"
+  },
+  "5D": {
+   "A": 4,
+   "B": 4,
+   "C": 3,
+   "D": 5,
+   "E": 3,
+   "F": 5,
+   "ki_look": "Agentur"
+  },
+  "5E": {
+   "A": 4,
+   "B": 4,
+   "C": 3,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "5A": {
+   "A": 3,
+   "B": 4,
+   "C": 3,
+   "D": 4,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "6P": {
+   "A": 2,
+   "B": 4,
+   "C": 2,
+   "D": 4,
+   "E": 1,
+   "F": 4,
+   "ki_look": "KI-Standard"
+  },
+  "6Q": {
+   "A": 4,
+   "B": 3,
+   "C": 5,
+   "D": 4,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "6R": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 3,
+   "E": 4,
+   "F": 2,
+   "ki_look": "Agentur"
+  },
+  "6S": {
+   "A": 5,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 5,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "6T": {
+   "A": 5,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "7T": {
+   "A": 2,
+   "B": 4,
+   "C": 1,
+   "D": 4,
+   "E": 1,
+   "F": 4,
+   "ki_look": "KI-Standard"
+  },
+  "7Q": {
+   "A": 4,
+   "B": 3,
+   "C": 5,
+   "D": 4,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "7S": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 5,
+   "E": 2,
+   "F": 5,
+   "ki_look": "KI-Standard"
+  },
+  "7R": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 5,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "7P": {
+   "A": 3,
+   "B": 4,
+   "C": 3,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "ki_look": "Agentur"
+  }
+ },
+ "gegenprobe": {
+  "garage": {
+   "urteil": "klar andere App",
+   "begruendung": "Links ist das Hauptelement ein Fahrzeug-Schema mit Befundliste und Fortschrittsleiste, rechts ein Eingabefeld mit Symbol-Liste in einer Schattenkarte. Auch Menüleiste (5 Tabs mit Mittelknopf vs. 3 Tabs) und Typografie unterscheiden sich.",
+   "runde": 1
+  },
+  "rundgang": {
+   "urteil": "klar andere App",
+   "begruendung": "Gleich ist nur die gestrichelte Kotflügel-Schablone im dunklen Feld. Links gibt es einen Sucher im Vollbild mit Stationskarte, Segmentleiste, Prüfpunkten und rundem Auslöser, rechts einen Schritt-Assistenten mit Fortschrittsbalken, Hinweiskarte und breitem Knopf.",
+   "runde": 1
+  },
+  "bericht": {
+   "urteil": "klar andere App",
+   "begruendung": "Links stehen ein Urteils-Satz, Balken für Spanne, Reifen und Kilometer sowie Befunde mit Preisen. Rechts gibt es ein Liniendiagramm in einer Karte und gestapelte Kartenzeilen mit Symbolkreisen und Pfeilen.",
+   "runde": 1
+  },
+  "menue": {
+   "urteil": "klar andere App",
+   "begruendung": "A hat eine Abhak-Liste mit Reitern, Fortschrittssegmenten, eckigen Rahmen, schmaler Großbuchstaben-Überschrift und 5 Reitern mit mittigem Startknopf. B ist eine einfache FAQ-Liste mit abgerundeter Karte und 3 Reitern (Start, Meine Berichte, Konto); auch Aufbau und Hauptelement sind anders.",
+   "runde": 2
+  },
+  "berichte": {
+   "urteil": "klar andere App",
+   "begruendung": "Links ein Vergleich in drei Spalten mit Fahrzeug-Schemata und Werttabelle, rechts eine einfache Kartenliste mit Fahrgestellnummer und 'Bericht ansehen'. Gruppierung und Hauptelement sind grundverschieden.",
+   "runde": 1
+  },
+  "fin": {
+   "urteil": "klar andere App",
+   "begruendung": "A entschlüsselt die Nummer in Einzelzeichen-Kästchen, gleicht sie mit dem Inserat ab und führt mit einem großen Knopf direkt zum Rundgang. B ist ein Bezahlschranken-Teaser mit Schloss-Symbolen, schwebender Fahrzeugkarte und 'Bericht holen'. Hauptelement, Handlungsziel und Menüleiste unterscheiden sich.",
+   "runde": 2
+  },
+  "profil": {
+   "urteil": "klar andere App",
+   "begruendung": "A stellt 'Kein Konto' als Schlagzeile an den Anfang, zeigt Abo-Optionen in einem gerahmten Kasten und hat einen km/Meilen-Umschalter. B ist eine klassische Kontoseite mit Avatar-Kreis, E-Mail-Adresse, Guthaben-Karte und Abmelden. Die Gruppierung und das Datenschutz-Versprechen widersprechen sich sogar.",
+   "runde": 2
+  }
+ },
+ "beste": {
+  "garage": {
+   "nr": 2,
+   "vorschlag": "Die Legende zur Fahrgestellnummer hinter einen Tipp legen und die gewonnene Fläche für größere Befundzeilen nutzen. Die 400–700 € ausdrücklich als 'geschätzt' kennzeichnen."
+  },
+  "rundgang": {
+   "nr": 2,
+   "vorschlag": "Die Liste 'Worauf achten' auf mindestens 17 pt vergrößern und 'Foto 1 von bis zu 4' durch eine klare Angabe wie '1 von 4 Fotos' ersetzen. Den Auslöser auf großen Displays näher an den Daumen rücken."
+  },
+  "bericht": {
+   "nr": 2,
+   "vorschlag": "Reifen- und Kilometer-Balken einklappbar machen, damit die Befunde mit größerer Mindestschrift oben bleiben. Den Hinweis 'Einschätzung, kein Gutachten' direkt an die Verhandlungsspanne setzen."
+  },
+  "menue": {
+   "nr": 2,
+   "vorschlag": "Der mittige Knopf 'Besichtigung starten' ist schon auf Deutsch randvoll und bricht in Sprachen mit langen Wörtern. Besser: ein festes Symbol mit kurzem Wort ('Start') oder ein breiterer Knopf, dessen Schrift bei großer Systemschrift schrumpfen darf; dazu den aktiven Reiter deutlicher markieren als nur mit der dünnen roten Linie."
+  },
+  "berichte": {
+   "nr": 2,
+   "vorschlag": "Bei kleinen iPhones und großer Schrift auf zwei Spalten plus seitliches Wischen umschalten, statt drei Spalten zu quetschen. Die Zeile 'Realistisch €' als Schätzung mit Begründung kennzeichnen."
+  },
+  "fin": {
+   "nr": 2,
+   "vorschlag": "Der Inhalt ist sehr dicht, und die kleinen grauen Texte ('Inserat: VW', die Hinweise unter KBA) sind draußen in der Sonne kaum lesbar. Gegenprobe und KBA-Rückrufe als aufklappbare Zeile hinter die Abgleichstabelle legen und die Nebentexte auf mindestens 13 pt mit stärkerem Kontrast setzen."
+  },
+  "profil": {
+   "nr": 2,
+   "vorschlag": "Die Preisknöpfe in der Festbreitenschrift sehen wie Eingabefelder aus, und der Kündigungstext ist zu klein. Die Knöpfe als klar auswählbare Optionen mit Gesamtpreis und Probezeit in normaler Textgröße zeigen und 'Alles löschen' deutlich abgesetzt ganz ans Ende rücken."
+  }
+ },
+ "runde1": {
+  "menue-1": {
+   "A": 1,
+   "B": 4,
+   "C": 2,
+   "D": 4,
+   "E": 1,
+   "F": 5,
+   "ki_look": "KI-Standard"
+  },
+  "menue-2": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 5,
+   "E": 3,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "menue-3": {
+   "A": 5,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "menue-4": {
+   "A": 4,
+   "B": 3,
+   "C": 3,
+   "D": 2,
+   "E": 3,
+   "F": 1,
+   "ki_look": "Agentur"
+  },
+  "menue-5": {
+   "A": 3,
+   "B": 4,
+   "C": 3,
+   "D": 3,
+   "E": 5,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "fin-1": {
+   "A": 3,
+   "B": 4,
+   "C": 1,
+   "D": 5,
+   "E": 1,
+   "F": 4,
+   "ki_look": "KI-Standard"
+  },
+  "fin-2": {
+   "A": 4,
+   "B": 3,
+   "C": 5,
+   "D": 3,
+   "E": 5,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "fin-3": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "fin-4": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 5,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "fin-5": {
+   "A": 5,
+   "B": 5,
+   "C": 5,
+   "D": 4,
+   "E": 5,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "profil-1": {
+   "A": 2,
+   "B": 4,
+   "C": 2,
+   "D": 5,
+   "E": 1,
+   "F": 5,
+   "ki_look": "KI-Standard"
+  },
+  "profil-2": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 5,
+   "F": 3,
+   "ki_look": "Agentur"
+  },
+  "profil-3": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 5,
+   "E": 3,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "profil-4": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 5,
+   "F": 4,
+   "ki_look": "Agentur"
+  },
+  "profil-5": {
+   "A": 3,
+   "B": 4,
+   "C": 3,
+   "D": 4,
+   "E": 2,
+   "F": 4,
+   "ki_look": "Agentur"
+  }
+ },
+ "ki_look_gesamt": {
+  "runde1": {
+   "urteil": "Agentur",
+   "muster": [
+    "Eckige Rahmen statt Schattenkarten in der Hauptfamilie",
+    "Schmale Versal-Überschriften und Monospace-Zahlen",
+    "Fahrzeug-Schema mit nummerierten Stationen als wiederkehrendes Hauptelement",
+    "Segment-Fortschrittsleiste statt Fortschrittsring",
+    "Konkurrenz-Familie: runde Schattenkarten, Symbol im grauen Kreis, Chevron-Listen, 3-Tab-Leiste, Liniendiagramm in Karte"
+   ],
+   "begruendung": "Die Hauptfamilie wirkt durch eigenes Bildelement, Typo-Kontrast, Zollstock-/Etiketten-Raster und klare Datensprache gestaltet. Typische KI-Muster wie Verläufe, 2x2-Kacheln oder Fortschrittsringe fehlen. Nur die erkennbar nachgezeichnete Konkurrenz-Variante zeigt den generischen Karten-und-Symbolkreis-Look."
+  },
+  "runde2": {
+   "urteil": "Agentur",
+   "muster": [
+    "runde Schattenkarten (nur in 4S, 6P, 7T)",
+    "Initialen-Avatar im farbigen Kreis (7T)",
+    "schwebende weiße Karte auf Grau (6P, 7T)",
+    "Statistik-Kachel mit großen Zahlen (7R, Ansatz)",
+    "gruppierte Einstellungslisten im iOS-Stil (7S)",
+    "keine Verläufe, keine 2x2-Kacheln, kein Fortschrittsring"
+   ],
+   "begruendung": "Die meisten Varianten setzen auf harte 1-px-Rahmen, schmale Großbuchstaben-Überschriften, Einzelzeichen-Kästchen für die Fahrgestellnummer, Segment-Fortschritt und einen einzigen Signalfarbton. Das wirkt wie eine bewusste Entscheidung, nicht wie eine Standard-Vorlage. Typische KI-Muster tauchen fast nur in der nachgezeichneten Konkurrenz-Variante (Start/Meine Berichte/Konto) und vereinzelt in 7S und 7R auf. Als Schwäche wiederholt sich der Mittelknopf mit Textumbruch."
+  },
+  "urteil": "Agentur",
+  "muster": [
+   "Eckige Rahmen statt Schattenkarten in der Hauptfamilie",
+   "Schmale Versal-Überschriften und Monospace-Zahlen",
+   "Fahrzeug-Schema mit nummerierten Stationen als wiederkehrendes Hauptelement",
+   "Segment-Fortschrittsleiste statt Fortschrittsring",
+   "Konkurrenz-Familie: runde Schattenkarten, Symbol im grauen Kreis, Chevron-Listen, 3-Tab-Leiste, Liniendiagramm in Karte",
+   "runde Schattenkarten (nur in 4S, 6P, 7T)",
+   "Initialen-Avatar im farbigen Kreis (7T)",
+   "schwebende weiße Karte auf Grau (6P, 7T)",
+   "Statistik-Kachel mit großen Zahlen (7R, Ansatz)",
+   "gruppierte Einstellungslisten im iOS-Stil (7S)",
+   "keine Verläufe, keine 2x2-Kacheln, kein Fortschrittsring"
+  ],
+  "begruendung": "Die Hauptfamilie wirkt durch eigenes Bildelement, Typo-Kontrast, Zollstock-/Etiketten-Raster und klare Datensprache gestaltet. Typische KI-Muster wie Verläufe, 2x2-Kacheln oder Fortschrittsringe fehlen. Nur die erkennbar nachgezeichnete Konkurrenz-Variante zeigt den generischen Karten-und-Symbolkreis-Look. / Runde 2: Die meisten Varianten setzen auf harte 1-px-Rahmen, schmale Großbuchstaben-Überschriften, Einzelzeichen-Kästchen für die Fahrgestellnummer, Segment-Fortschritt und einen einzigen Signalfarbton. Das wirkt wie eine bewusste Entscheidung, nicht wie eine Standard-Vorlage. Typische KI-Muster tauchen fast nur in der nachgezeichneten Konkurrenz-Variante (Start/Meine Berichte/Konto) und vereinzelt in 7S und 7R auf. Als Schwäche wiederholt sich der Mittelknopf mit Textumbruch."
+ },
+ "stile": {
+  "1": [
+   {
+    "runde": "R1",
+    "generisch": false,
+    "aehnelt": "d",
+    "satz": "Grau mit Signal-Orange und schmaler Versal-Schrift wirkt eigenständig und werkzeughaft, nahe am Leitplanken-Stil."
+   },
+   {
+    "runde": "R2",
+    "generisch": false,
+    "aehnelt": "d",
+    "satz": "Rot-Orange auf hellem Grau mit schmaler League-Gothic-artiger Schrift – eigenständig und gut lesbar, aber sehr nah am vorhandenen Leitplanken-Stil."
+   },
+   {
+    "runde": "R3",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Signalrot auf hellem Grau mit fetter Condensed-Grotesk und eckigen Kästen wirkt eigenständig. Am nächsten kommt das Grading-Etikett (Signalrot + Blau auf Acrylgrau, Encode Sans), dort fehlt aber das Blau, und Kassenbuch ist zwar rot, hat aber eine andere, nicht schmale Schrift."
+   },
+   {
+    "runde": "R4",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Stil 1 hat ein rotes Signal-Orange auf hellem Grau und eine schmale, fette Grotesk mit harten Kanten; er erinnert an „Leitplanke“, dort ist die Farbe aber klar Orange statt Rot, und der Grading-Etikett-Stil kombiniert Rot mit Blau, beides reicht nach der Regel nicht für eine Verwechslung."
+   }
+  ],
+  "2": [
+   {
+    "runde": "R1",
+    "generisch": false,
+    "aehnelt": "a",
+    "satz": "Schwarz mit Gelb und breiter technischer Schrift erinnert an einen Zollstock. Stark bei Sonne, abends aber etwas grell."
+   },
+   {
+    "runde": "R2",
+    "generisch": false,
+    "aehnelt": "a",
+    "satz": "Schwarz mit Signalgelb und breiter technischer Schrift: stark für abends in der Garage, deckt sich aber fast mit dem Zollstock-Stil."
+   },
+   {
+    "runde": "R3",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Gelb auf Schwarz mit breit gesperrter, geometrischer Versalschrift ist kein Zufallstreffer. Mit Zollstock (Schwarz auf Weiß), Straßenatlas (hell, Condensed) und Paketstation (Limette statt Gelb) passt jeweils nur ein Merkmal, nie alle drei zugleich."
+   },
+   {
+    "runde": "R4",
+    "generisch": true,
+    "aehnelt": "",
+    "satz": "Stil 2 ist ein Dunkelmodus mit gelbem Akzent und breiter, gesperrter Versal-Überschrift, die übliche „Werkstatt-Dark-Mode“-Vorlage; die Farbe ist dieselbe wie beim Zollstock, durch den schwarzen Hintergrund und die andere Schrift wird er aber nicht verwechselt."
+   }
+  ],
+  "3": [
+   {
+    "runde": "R1",
+    "generisch": false,
+    "aehnelt": "e",
+    "satz": "Pink mit kursiver, verspielter Grotesk und Pillen-Knopf ist auffällig, wirkt aber am stärksten trendig und am wenigsten nach Werkzeug."
+   },
+   {
+    "runde": "R2",
+    "generisch": false,
+    "aehnelt": "e",
+    "satz": "Pink mit kursiver, eigenwilliger Grotesk und rosa gefülltem Auto, verspielt und markant, für einen ehrlichen Prüfbericht aber etwas zu verspielt."
+   },
+   {
+    "runde": "R3",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Pink auf Weiß gehört zur selben Farbfamilie wie die Etiketten-App, aber die schwere, kursive Display-Schrift und die runden Pillen-Buttons unterscheiden sich deutlich von Bricolage Grotesque. Daher besteht keine Verwechslungsgefahr, die Farbnähe sollte man aber im Blick behalten."
+   },
+   {
+    "runde": "R4",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Stil 3 hat dieselbe Farbfamilie wie die Etiketten-Pink-App (Pink auf Weiß), unterscheidet sich aber deutlich durch die schwere, kursive Display-Schrift und die abgerundeten Pillen-Buttons statt Bricolage Grotesque."
+   }
+  ],
+  "4": [
+   {
+    "runde": "R1",
+    "generisch": false,
+    "aehnelt": "f",
+    "satz": "Breite, gedehnte Versalien mit rotem Magenta wirken wie ein Grading-Etikett, kosten aber viel Platz für lange Modellnamen."
+   },
+   {
+    "runde": "R2",
+    "generisch": true,
+    "aehnelt": "",
+    "satz": "Sehr breite Display-Schrift mit Magenta auf blassblauem Grund wirkt wie ein beliebiges Startup-Theme; die Überschrift bricht schon auf Deutsch auf zwei Zeilen."
+   },
+   {
+    "runde": "R3",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Das Karopapier als Hintergrund und die geometrische Futura-artige Schrift machen den Stil eigenständig. Pink auf Weiß teilt er zwar mit der Etiketten-App, Schrift und Formensprache sind aber anders."
+   },
+   {
+    "runde": "R4",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Stil 4 hat Magenta auf Karopapier mit dünner, weit gesperrter geometrischer Versalschrift, eine eigene Messblatt-Anmutung; trotz der Pink-Nähe zur Etiketten-App fehlen ähnliche Schrift und ähnliche Formen."
+   }
+  ],
+  "5": [
+   {
+    "runde": "R1",
+    "generisch": false,
+    "aehnelt": "b",
+    "satz": "Kräftiges Blau mit schmaler Grotesk erinnert an Autobahn-Wegweiser und ist vertrauenswürdig, liegt aber nah an üblichen Blau-Apps."
+   },
+   {
+    "runde": "R2",
+    "generisch": false,
+    "aehnelt": "b",
+    "satz": "Wegweiser-Blau mit schmaler Grotesk auf blaugrauem Grund – ruhig und vertrauenswürdig, entspricht aber dem vorhandenen Autobahn-Stil."
+   },
+   {
+    "runde": "R3",
+    "generisch": false,
+    "aehnelt": "Wegweiser",
+    "satz": "Kräftiges Blau auf hellem Grund, eine fette Condensed-Grotesk und harte, eckige Rahmen entsprechen fast genau dem Fahrtenbuch-Stil Wegweiser. Zusätzlich liegt er nah an der Versandetikett-App (Ultramarin, Archivo Narrow), es treffen also Farbe, Schrift und Form zugleich zu."
+   },
+   {
+    "runde": "R4",
+    "generisch": false,
+    "aehnelt": "",
+    "satz": "Stil 5 hat Ultramarin auf Weiß wie die Versandetikett-App, nutzt aber eine extrabreite, eckige Schrift statt der schmalen Archivo Narrow und unterscheidet sich auch von „Wegweiser“ durch Schrift und Formen."
+   }
+  ]
+ }
+}
