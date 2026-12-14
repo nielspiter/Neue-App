@@ -4,3 +4,5 @@
 - 14.12.2026 19:00 Steuerung: Keine Diagnose (Recht, Medizinprodukt); Quellen belegen.
 - 14.12.2026 19:45 Annahme (Chat): Leitbild AMBOSS (DE-Führer, US Ø 4,9). Eigene Nische: Lernhilfe aus dem eigenen Lernmaterial (Foto → Karteikarten + Prüfungsfragen mit Quelle), keine eigene Bibliothek, keine Diagnose, keine Patientenfragen. Grund: Haftung, Lizenzen, Apple 4.3.
 - 14.12.2026 19:45 Annahme: Zielgruppe Medizin-/Pflege-Studierende und Azubis; Arbeitsname „Lernvisite“ (Markenprüfung = Hürde); Preise 6,99 €/Monat, 39,99 €/Jahr (Hürde Geld); Fotos an die KI = Kernfunktion, im Datenblatt.
+- 14.12.2026 21:15 Annahme (Chat Teil 3): Aus der Video-Auswertung (45 Videos) übernommen: Fallfragen zweistufig (zweite Chance, Lösung bleibt nach Fehler verdeckt), Antworten durchstreichen, Export der eigenen Stapel für Anki (Textdatei, nur auf dem Gerät erzeugt), Fachbegriffe je Stapel. Nicht übernommen: Bibliothek, Arzneimittel-Werkzeuge, KI-Chat (Nische, Recht).
+- 14.12.2026 21:15 Annahme: App-Symbol vorläufig Logo C („R aus Antwortkästchen“), bis Name/Logo mit Astra abgestimmt sind.
