@@ -201,9 +201,13 @@ final class BillingStore {
         persist()
     }
 
+    /// Firmendaten, mit denen ein Dokument gezeigt und erzeugt wird: festgeschrieben ab dem Versand, sonst die aktuellen.
+    func issuer(for doc: BillingDocument) -> Company { doc.issuer ?? company }
+
     func markSent(_ id: UUID, date: Date = .now) {
         guard let index = data.documents.firstIndex(where: { $0.id == id }) else { return }
         data.documents[index].sentAt = date
+        if data.documents[index].issuer == nil { data.documents[index].issuer = company }
         persist()
     }
 

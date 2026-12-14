@@ -135,7 +135,7 @@ struct DocumentEditorView: View {
             }
         }
         .sheet(isPresented: $showPreview) {
-            PDFPreviewSheet(doc: value, company: store.company)
+            PDFPreviewSheet(doc: value, company: store.issuer(for: value))
         }
         .sheet(isPresented: $showPayment) {
             PaymentSheet(dueCents: value.totals.dueCents) { payment in

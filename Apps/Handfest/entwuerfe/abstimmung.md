@@ -65,7 +65,9 @@ sichtbarer Mindestabstand bei Rechnung und Mehr mit neutraler Nachzeichnung erf�
 Verbleibende Einwände „hoch“ betreffen Abläufe (nicht das Aussehen) → Aufgaben:
 1. Senden: gewählte E-Rechnung nicht still durch PDF ersetzen → **erledigt** (Hauptknopf „Fehlende Angabe ergänzen“, „Nur PDF teilen“ als bewusste Wahl).
 2. XML technisch prüfen (KoSIT-Prüfer) statt nur Vollständigkeit → offen (Aufgabe 25.1).
-3. Zustandsregeln Entwurf/gesendet/bezahlt, „Erinnern“ nur für gesendete überfällige Rechnungen → offen.
+3. Zustandsregeln: „Überfällig“ (und damit „Erinnern“) gibt es nur für als gesendet markierte Rechnungen (`DocumentStatus.of`: ohne `sentAt` → Entwurf);
+   Entwürfe zählen nicht in die offene Summe; Teilen allein setzt keinen Status → **erfüllt**.
 4. Doppelabrechnung/Abschläge → **erledigt** (zweites Umwandeln öffnet die vorhandene Rechnung; mit Abschlägen entsteht eine Schlussrechnung, die
    Abschläge abzieht; nach der Schlussrechnung kein weiterer Abschlag; Tests).
-5. Ausgestellte Rechnungen dürfen sich durch spätere Firmenänderungen nicht ändern → offen (Firmendaten beim Senden ins Dokument festschreiben).
+5. Ausgestellte Rechnungen ändern sich nicht durch spätere Firmenänderungen → **erledigt** („Als gesendet markieren“ schreibt die Firmendaten ins
+   Dokument, PDF/XRechnung/Vorschau nutzen sie; Test `testSentInvoiceKeepsCompanyData`).

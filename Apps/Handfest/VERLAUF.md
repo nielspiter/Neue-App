@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-14 22:45 · Konto 2 · Wecker-Runde, Aufträge 22:00–22:40 (Engstellen zuerst, Besitzer je App) · Besitzer eingetragen; Design-Einigung mit Astra; Ablauf-Einwände 1/3/4/5 erledigt (Tests); Namens-Abstimmung Runde 2 (blind) läuft.
 - 2026-12-14 21:40 · Konto 2 · Wecker-Runde · Prüflauf grün, Commit hochgeladen; Rechnung-Formular nach Astra (+ Position zuerst, Belegkopf-Zeile), neuer Prüflauf. Astra-Antworten (Design Runde 2, Name) stehen in der Schlange.
 - 2026-12-14 20:20 · Konto 1 · Stündlicher Wecker (Konto 2 seit > 2 Std. ohne Commit → ein sparsamer Schritt) · Testversion 1.0.0 (2) zu TestFlight hochgeladen (Run 49364250034).
 - 2026-12-14 17:40 · Konto 2 · Wecker-Runde, Aufträge 19:40/19:50 (Name + Logo mit Astra, internationaler Name) · Soll „Marke und Gestaltung“, 10 Claude-Namen (Platz 1 Fakto), Astra-Auftrag gestellt, Hürde Namensprüfung; vorher Astra-Runde 1 Design umgesetzt, Prüflauf 49330093142 wartet auf Mac.

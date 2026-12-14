@@ -24,7 +24,7 @@ struct SendView: View {
     }
 
     private func content(_ doc: BillingDocument) -> some View {
-        let company = store.company
+        let company = store.issuer(for: doc)
         let isInvoice = doc.kind.isInvoice
         let checks = Checklist.check(doc, company: company).filter { isInvoice && withXRechnung ? true : !$0.eInvoiceOnly }
         let okCount = checks.filter(\.ok).count

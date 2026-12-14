@@ -40,6 +40,8 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
   **49330093142** (workflow_dispatch, Commit 0f14659e, enthält Astra-Runde-1-Umbau) steht in der Schlange – während er läuft nicht pushen.
 - Prüflauf 49330093142 grün (Bau + Tests); Konto 1 hat daraus 1.0.0 (2) auf TestFlight geladen. Danach (Konto 2, 20:40 UTC): Rechnung-Formular
   nach Astra – „+ Position“ als Hauptknopf, Artikel/Foto als Textverweise, Belegkopf als Datenzeile (Prüflauf neu gestartet).
+- Astra Design Runde 2: **Einigung** (alle 7 Bildschirme). Ablauf-Einwände: 1 Senden, 3 Zustände, 4 Doppel-Umwandeln/Schlussrechnung,
+  5 Firmendaten festschreiben erledigt; offen nur 2 (XML mit KoSIT-Prüfer prüfen). Besitzer-Eintrag in projekte/handfest.json (SOLL 22:40).
 - **Name (SOLL 19:40/19:50):** „Handfest“ ist deutsch → neuer internationaler Name. Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Fakto,
   2 Ofero), Astra-Auftrag `frage-name-handfest-1` (cznay1, mit 3 Symbolen). Danach: blinde gemeinsame Bewertung, Markenidee, Symbol, Stil prüfen.
   App-Store-/Domain-Prüfung hier gesperrt → Hürde in HUERDEN.md.

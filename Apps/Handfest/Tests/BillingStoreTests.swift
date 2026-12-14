@@ -84,6 +84,20 @@ final class BillingStoreTests: XCTestCase {
         XCTAssertEqual(final.totals.dueCents, 14_994)
     }
 
+    func testSentInvoiceKeepsCompanyData() throws {
+        let store = BillingStore(fileURL: nil)
+        var company = store.company
+        company.party.name = "Maler Alt"
+        store.saveCompany(company)
+        let invoice = try XCTUnwrap(store.convertToInvoice(offer(in: store).id, date: date(2026, 12, 5)))
+        store.markSent(invoice.id, date: date(2026, 12, 6))
+        company.party.name = "Maler Neu"
+        store.saveCompany(company)
+        let sent = try XCTUnwrap(store.document(invoice.id))
+        XCTAssertEqual(store.issuer(for: sent).party.name, "Maler Alt")
+        XCTAssertEqual(store.issuer(for: store.draft(.invoice)).party.name, "Maler Neu")
+    }
+
     func testSmallBusinessForcesExemptTax() {
         let store = BillingStore(fileURL: nil)
         var company = store.company

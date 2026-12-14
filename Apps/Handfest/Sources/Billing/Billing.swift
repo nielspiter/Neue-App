@@ -180,6 +180,9 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var hasSignature = false
     /// Nur bei Angeboten: angenommen oder abgelehnt (nil = noch offen).
     var decision: OfferDecision?
+    /// Firmendaten zum Zeitpunkt des Versands (Astra Runde 2): ausgestellte Dokumente ändern sich nicht mehr,
+    /// wenn später Firma, Bank oder Steuernummer geändert werden. nil = Entwurf, es gelten die aktuellen Firmendaten.
+    var issuer: Company?
 
     var totals: Totals { Totals(items: items.filter { !$0.isSuggestion }, discountBasisPoints: discountBasisPoints, prepaidCents: prepaidCents + payments.reduce(0) { $0 + $1.amountCents }) }
 }
@@ -266,6 +269,7 @@ enum Conversion {
         invoice.sentAt = nil
         invoice.payments = []
         invoice.convertedFrom = offer.id
+        invoice.issuer = nil
         invoice.decision = nil
         // Die Unterschrift gehört zum Angebot (Datei je Dokument); Fotos werden mitgenommen.
         invoice.hasSignature = false
