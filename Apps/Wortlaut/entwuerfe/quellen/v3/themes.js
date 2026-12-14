@@ -2,22 +2,22 @@
 module.exports = [
   {
     id: "hell", name: "Hellzeile", marke: "empfehlung",
-    inspiration: "Projektstandard Design 14.12. (Cal AI / GainPlate): weiß, luftig, moderne Grotesk, eine frische Akzentfarbe – hier Aufnahme-Orange als Zeichen für „live“",
-    text: "Leicht und hell nach dem Projektstandard: kühles Hellgrau mit weißen, fein beschatteten Karten, Systemschrift (SF Pro, in den Entwürfen Inter), große leichte Zeit-Ziffern, Pillen-Knöpfe in Schwarz. Eine Akzentfarbe: Aufnahme-Orange – Aufnahmeknopf, Live-Zeile und die feine Zeitspalte links neben jeder Abschrift (Markenzeichen 1). Markenzeichen 2: der Satz, der gerade gesprochen wird, groß und leicht. Kein Blau wie Otter, keine Serifen, keine Stempel, keine Erdtöne.",
-    hauptfarbe_hex: "#FF6B1A", hintergrund_hex: "#F6F7F9", schriften: "SF Pro (Entwurf: Inter)",
-    formensprache: "20-px-Karten weiß mit sehr leichtem Schatten, Pillen-Knöpfe, feine Linien #ECEDF0, feine orange Zeitspalte",
-    hauptelement_start: "Große weiße Aufnahmekarte mit orangem Knopf, darunter zuletzt aufgenommene Gespräche",
-    diagrammart: "feine Zeitleiste mit Sprechermarken, leichter Pegel",
-    fonts: "Inter:wght@300;400;500;600;700",
+    inspiration: "Projektstandard Design 14.12. (Cal AI / GainPlate) + Name Fonotinta („Ton wird Tinte“): fast weiß, Haarlinien statt Schatten, eine Tinten-Akzentfarbe",
+    text: "Fassung v9 (15.12.): fast weißer Grund #FAFAFB, weiße Flächen mit 1-px-Haarlinie statt Schatten, eigene Schrift Gantari (Titel halbfett, große Zahlen leicht). Akzent Tintenlila #8A2BD1 – die Farbe der Kopiertinte, passend zu Fonotinta; Orange ist im Stilregister schon an Estimaro vergeben. Markenzeichen 1: die feine lila Zeitspalte mit Uhrzeiten auf jedem Bildschirm. Markenzeichen 2: das Zeilen-Zeichen (senkrechter Strich + Punkt) im Aufnahmeknopf, in der Menüleiste und im Logo. Löschen rot, nie lila. Kein Blau wie Otter, keine Serifen, keine Erdtöne.",
+    hauptfarbe_hex: "#8A2BD1", hintergrund_hex: "#FAFAFB", schriften: "Gantari (App: als TTF eingebunden, OFL)",
+    formensprache: "Flächen weiß mit 1-px-Haarlinie #E6E7EB, Radius 18, Pillen-Knöpfe schwarz, Aufnahmeknopf Radius 14 mit Zeilen-Zeichen, feine lila Zeitspalte",
+    hauptelement_start: "Aufnahmefläche mit Zeilen-Zeichen, darunter die letzten Gespräche an der Zeitspalte",
+    diagrammart: "Zeitspalte mit Uhrzeiten, feine Pegellinie",
+    fonts: "Gantari:wght@300;400;500;600;700",
     vars: {
-      "--bg": "#F6F7F9", "--fg": "#0F1115", "--mute": "#6B7280", "--ac": "#0F1115", "--ac-ink": "#FFFFFF", "--ac2": "#FF6B1A",
-      "--card": "#FFFFFF", "--card2": "#EEF0F3", "--line": "#ECEDF0", "--rule": "#FF6B1A", "--rw": "1.5px",
-      "--rec": "#FF6B1A", "--rec-ink": "#FFFFFF", "--hl": "#FFE4D3", "--sp1": "#FF6B1A", "--sp2": "#0F1115", "--sp3": "#9CA3AF",
-      "--radius": "20px", "--radius-s": "10px", "--btn-r": "999px", "--rec-r": "999px", "--dot-r": "50%", "--bw": "1px",
-      "--font": "-apple-system,\"SF Pro Text\",Inter,sans-serif", "--font-head": "-apple-system,\"SF Pro Display\",Inter,sans-serif", "--font-lab": "-apple-system,Inter,sans-serif", "--font-mono": "-apple-system,Inter,sans-serif",
-      "--hw": "600", "--hs": "100%", "--hls": "-.02em", "--lw": "500", "--lls": "0", "--q": "normal",
-      "--sw": "1.6", "--cap": "round", "--join": "round", "--shadow": "0 4px 16px rgba(0,0,0,.05)", "--tab-bg": "#FFFFFF", "--tab-fg": "#9CA3AF", "--tab-on": "#0F1115", "--rot": "0deg",
-      "--ruled": "none", "--sb": "#0F1115"
+      "--bg": "#FAFAFB", "--fg": "#111827", "--mute": "#5B6270", "--ac": "#111827", "--ac-ink": "#FFFFFF", "--ac2": "#8A2BD1",
+      "--card": "#FFFFFF", "--card2": "#F1F2F4", "--line": "#E6E7EB", "--rule": "#8A2BD1", "--rw": "1.5px",
+      "--rec": "#8A2BD1", "--rec-ink": "#FFFFFF", "--hl": "#F1E4FB", "--sp1": "#8A2BD1", "--sp2": "#111827", "--sp3": "#9CA3AF",
+      "--radius": "18px", "--radius-s": "10px", "--btn-r": "999px", "--rec-r": "14px", "--dot-r": "50%", "--bw": "1px",
+      "--font": "Gantari,-apple-system,sans-serif", "--font-head": "Gantari,-apple-system,sans-serif", "--font-lab": "Gantari,-apple-system,sans-serif", "--font-mono": "Gantari,-apple-system,sans-serif",
+      "--hw": "600", "--hs": "100%", "--hls": "-.02em", "--lw": "600", "--lls": "0", "--q": "normal",
+      "--sw": "1.6", "--cap": "round", "--join": "round", "--shadow": "none", "--tab-bg": "#FFFFFF", "--tab-fg": "#5B6270", "--tab-on": "#111827", "--rot": "0deg",
+      "--ruled": "none", "--sb": "#111827"
     }
   },
   {

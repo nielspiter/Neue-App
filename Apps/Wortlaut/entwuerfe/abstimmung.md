@@ -39,3 +39,18 @@ Orange passt – aber Löschen nie orange (rot oder neutral); Ordnerstreifen-Bed
 Nächste Fassung (v8) – zu tun: eigene Zeichen stärker (Zeitspalte + „gesprochener Satz groß“ überall gleich, Datenkarte als Vertrauenszeichen), Ordner-Kürzel „GE/ST“ raus
 (Symbole), Dauer „18 Min.“ statt „18:42“, Mindestschrift 15 pt (Sprecher, Zeitmarken, Menüleiste 12 pt+ dunkler), Aufnahme v4 + letzte zwei Sätze groß,
 Beispieldaten stimmig (38 Gespräche = Summe Ordner; 09:10–09:28 = 18 Min.; Zitat in Suche wörtlich wie Abschrift; Speicherbalken 2,1/128 GB; „€“ nicht umbrechen).
+
+## Hellzeile v8 (Teil 4, 14.12. ~23:55 Wien, `bilder-v8/`)
+To-do-Liste aus v7 umgesetzt: Zeitspalte mit Uhrzeiten auf Start/Aufnahme/Abschrift/Suche, Aufnahme v4 mit den letzten zwei Sätzen groß, Ordner-Symbole statt Kürzel,
+Dauer „18 Min.“, Mindestschrift 15 (Sprecher, Zeitmarken), Menüleiste 12 dunkler, Löschen rot, Beispieldaten stimmig (Ordner-Summe 38, 09:10–09:29, Zitat wörtlich).
+Claude-Blindtest v8: (a) eher ja · (b) **gemischt** (Standard-Grotesk, Hellgrau + weiße Schattenkarten, „Signal-Orange“, Kreis-im-Kreis-Knopf, unterstrichene Links)
+· (c) nicht Otter. Noten Start 4 · Aufnahme 4 · Abschrift 4 · Ordner 3 · Suche 4 · Bezahl 3 · Ich 4.
+
+## Hellzeile v9 (Teil 4, 15.12. ~00:15 Wien, `bilder-v9/`, themes.js `hell` ★)
+- **Akzent Tintenlila #8A2BD1** statt Orange: Orange ist im Stilregister schon an Estimaro (Fundwert, #E5470F, früher eingetragen) vergeben – Doppelung verboten
+  (DESIGN_STANDARD §2). Lila = Farbe der Kopiertinte → passt zu Fonotinta („Ton wird Tinte“). Kontrast 6,0:1 auf Weiß.
+- Eigene Schrift **Gantari** (OFL, kommt im Bau als TTF), fast weißer Grund #FAFAFB, Haarlinien #E6E7EB statt Schatten, Text #111827, Grau #5B6270 (≥ 4,5:1).
+- Markenzeichen 2 **Zeilen-Zeichen** (senkrechter Strich + Punkt) im Aufnahmeknopf (Radius 14 statt rund) und in der Menüleiste; Stopp schwarz.
+- Aufnahme: Pegel in Lila füllt die Leere; Bezahl: vier Leistungen mit Symbol und Nutzensatz; Ich: „Wortlaut belegt 2,1 GB“ statt irreführendem Speicherbalken.
+- Fehler aus v8 behoben: Namen einheitlich „Übergabe Lindenstraße“, drei Markierungen auf der Zeitleiste, Umbrüche, Links ohne Unterstrich.
+- Logo-Entwürfe Claude A–D (`marke/logo/`) auf Tintenlila; Astra `frage-logo-wortlaut-1` eingereiht (cznay1).

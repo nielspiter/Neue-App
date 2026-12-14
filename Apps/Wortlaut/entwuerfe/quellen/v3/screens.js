@@ -33,7 +33,7 @@ const S = [];
 S.push({
   nr: 1, key: "start", name: "Start: Gespräche", kurz: "Start",
   intro: "Der erste Bildschirm nach dem Öffnen. Hauptaufgaben: mit einem Tipp aufnehmen, das letzte Gespräch wiederfinden.",
-  empf: 2,
+  empf: 3,
   varianten: [
     { name: "Gesprächskarten mit rundem Mikrofon", marke: "marktfuehrer",
       text: "Nachzeichnung Otter: Menü-Knopf, Suchfeld, Werbekarte „Freunde einladen“, runde Karten mit Avatar-Kreisen und ein schwebender runder Mikrofon-Knopf.",
@@ -47,7 +47,7 @@ S.push({
 <div class="card opad"><div class="row"><span class="av s" style="--c:var(--sp3)">FK</span><div class="sp"><div class="h3">Elterngespräch Klasse 3b</div><div class="xs mu">16:30 · 24 Min.</div></div></div><div class="sm mu clip2" style="margin-top:6px">Mia liest inzwischen flüssig, beim Rechnen brauchen wir noch …</div></div>
 <div class="card opad"><div class="row"><span class="av s" style="--c:var(--sp2)">S1</span><div class="sp"><div class="h3">Vorlesung Statistik</div><div class="xs mu">10:15 · 81 Min.</div></div></div></div>
 </div>${OTAB("h")}`) },
-    { name: "Stenoblock-Rand", marke: "empfehlung",
+    { name: "Stenoblock-Rand", marke: "",
       text: "Statt Karten eine Liste wie ein Stenoblock: Uhrzeit und Dauer stehen in der Randspalte vor der roten Linie, Sprecher-Streifen zeigen, wer wie viel gesagt hat; Aufnehmen ist die eckige Taste in der Leiste, „Weiter mitschreiben“ steht ganz oben.",
       html: scr(`<div class="bd">
 <div class="row" style="align-items:flex-end"><div class="sp"><div class="lab">Montag, 14. Dezember</div><h1 class="h1">Mitschriften</h1></div><span class="stamp">Nur auf <br>diesem iPhone</span></div>
@@ -55,20 +55,24 @@ S.push({
 <div class="mgl">
 <div class="mg day"><div class="l"></div><div class="c"><span class="lab">Heute</span><span class="xs mu">2 Gespräche · 31 Min.</span></div></div>
 <div class="mg"><div class="l"><b class="num">09:10</b><span class="num">18:42</span></div><div class="c"><div class="h3">Arzttermin Dr. Yilmaz – Knie</div><div class="q clip2">„Das MRT zeigt eine leichte Reizung am Innenmeniskus, nichts Gerissenes …“</div><div class="row meta">${spk([[35, 2], [65, 1]])}<span class="xs mu">Ich · Dr. Yilmaz</span><span class="fl" style="--c:var(--sp1)">Gesundheit</span></div></div></div>
-<div class="mg"><div class="l"><b class="num">07:45</b><span class="num">12:18</span></div><div class="c"><div class="h3">Wohnungsübergabe Lindenstr. 12</div><div class="q clip1">„Der Kratzer am Parkett war schon beim Einzug da …“</div><div class="row meta">${spk([[50, 2], [30, 1], [20, 3]])}<span class="fl" style="--c:var(--sp3)">Wohnung</span></div></div></div>
+<div class="mg"><div class="l"><b class="num">07:45</b><span class="num">12:18</span></div><div class="c"><div class="h3">Übergabe Lindenstraße 12</div><div class="q clip1">„Der Kratzer am Parkett war schon beim Einzug da …“</div><div class="row meta">${spk([[50, 2], [30, 1], [20, 3]])}<span class="fl" style="--c:var(--sp3)">Wohnung</span></div></div></div>
 <div class="mg day"><div class="l"></div><div class="c"><span class="lab">Gestern</span></div></div>
 <div class="mg"><div class="l"><b class="num">16:30</b><span class="num">24:05</span></div><div class="c"><div class="h3">Elterngespräch Klasse 3b</div><div class="q clip1">„Mia liest inzwischen flüssig, beim Rechnen …“</div><div class="row meta">${spk([[25, 2], [60, 1], [15, 3]])}<span class="fl" style="--c:var(--sp2)">Schule</span></div></div></div>
 <div class="mg day"><div class="l"></div><div class="c"><span class="lab">Freitag, 11. Dez.</span></div></div>
 <div class="mg"><div class="l"><b class="num">10:15</b><span class="num">1:21:40</span></div><div class="c"><div class="h3">Vorlesung Statistik – Kapitel 4</div><div class="q clip1">„Heute geht es um den Median und warum …“</div><div class="row meta">${spk([[92, 1], [8, 2]])}<span class="fl" style="--c:var(--sp2)">Studium</span></div></div></div>
 </div></div>${TAB("g")}`) },
-    { name: "Großes Aufnahmefeld oben", marke: "",
+    { name: "Großes Aufnahmefeld oben", marke: "empfehlung",
       text: "Die obere Hälfte ist ein einziges breites Aufnahmefeld mit Einwilligungs-Satz; darunter nur die drei letzten Gespräche als kurze Zeilen statt Karten.",
       html: scr(`<div class="bd">
 <div class="row"><h2 class="h2 sp">Wortlaut</h2><span class="xs mu">38 Gespräche</span></div>
 <div class="bigrec"><div class="lab" style="color:inherit;opacity:.8">Bereit · Deutsch · auf dem Gerät</div><div class="h1" style="font-size:34px">Aufnahme<br>beginnen</div><span class="bigkey"><i></i></span><div class="sm" style="opacity:.85">Vorher alle Beteiligten fragen, ob sie einverstanden sind.</div></div>
 <div class="lab">Zuletzt</div>
-<div class="lines"><div class="row"><span class="sp h3">Arzttermin Dr. Yilmaz – Knie</span><span class="num sm mu">18:42</span></div><div class="row"><span class="sp h3">Wohnungsübergabe Lindenstr. 12</span><span class="num sm mu">12:18</span></div><div class="row"><span class="sp h3">Elterngespräch Klasse 3b</span><span class="num sm mu">24:05</span></div></div>
-<div class="sm" style="text-decoration:underline">Alle 38 Gespräche ansehen</div>
+<div class="mgl rmg">
+<div class="mg"><div class="l"><b>09:10</b>heute</div><div class="c"><div class="h3">Arzttermin Dr. Yilmaz – Knie</div><div class="xs mu">18 Min. · 2 Sprecher · Gesundheit</div></div></div>
+<div class="mg"><div class="l"><b>07:45</b>heute</div><div class="c"><div class="h3">Übergabe Lindenstraße 12</div><div class="xs mu">12 Min. · 3 Sprecher · Wohnung</div></div></div>
+<div class="mg"><div class="l"><b>17:30</b>gestern</div><div class="c"><div class="h3">Elterngespräch Klasse 3b</div><div class="xs mu">24 Min. · 3 Sprecher · Schule</div></div></div>
+</div>
+<div class="row"><span class="trust sp">${I("lock")}Nur auf diesem iPhone</span><span class="sm" style="text-decoration:underline">Alle ansehen</span></div>
 </div>${TAB("g")}`) },
     { name: "Wochenstapel", marke: "",
       text: "Oben ein Wochenstreifen, in dem jedes Gespräch ein Block in der Länge seiner Dauer ist; darunter die Gespräche des gewählten Tages mit Uhrzeit von–bis.",
@@ -76,7 +80,7 @@ S.push({
 <div><div class="lab">KW 51 · 3 Std. 12 Min. mitgeschrieben</div><h1 class="h1">Diese Woche</h1></div>
 <div class="week">${[["Mo", [18, 12], 1], ["Di", [], 0], ["Mi", [42], 0], ["Do", [8, 20, 6], 0], ["Fr", [81], 0], ["Sa", [], 0], ["So", [24], 0]].map(([d, b, on]) => `<div class="${on ? "on" : ""}"><span class="stk">${b.map(m => `<i style="height:${Math.max(4, Math.round(m * 1.1))}px"></i>`).join("")}</span><span class="xs">${d}</span></div>`).join("")}</div>
 <div class="row"><span class="lab sp">Montag, 14.12.</span><span class="xs mu">2 Gespräche</span></div>
-<div class="lines tall"><div><div class="row"><span class="num sm">09:10–09:28</span><span class="fl" style="--c:var(--sp1)">Gesundheit</span></div><div class="h3">Arzttermin Dr. Yilmaz – Knie</div><div class="sm mu clip1">Das MRT zeigt eine leichte Reizung …</div></div><div><div class="row"><span class="num sm">07:45–07:57</span><span class="fl" style="--c:var(--sp3)">Wohnung</span></div><div class="h3">Wohnungsübergabe Lindenstr. 12</div><div class="sm mu clip1">Der Kratzer am Parkett war schon …</div></div></div>
+<div class="lines tall"><div><div class="row"><span class="num sm">09:10–09:28</span><span class="fl" style="--c:var(--sp1)">Gesundheit</span></div><div class="h3">Arzttermin Dr. Yilmaz – Knie</div><div class="sm mu clip1">Das MRT zeigt eine leichte Reizung …</div></div><div><div class="row"><span class="num sm">07:45–07:57</span><span class="fl" style="--c:var(--sp3)">Wohnung</span></div><div class="h3">Übergabe Lindenstraße 12</div><div class="sm mu clip1">Der Kratzer am Parkett war schon …</div></div></div>
 </div>${TAB("g")}`) },
     { name: "Ordner-Reiter oben", marke: "",
       text: "Ordner stehen als Karteireiter direkt über der Liste, ein Tipp filtert; die Liste zeigt Titel, Tag und Dauer, das Suchfeld ist eine schmale Zeile.",
@@ -86,7 +90,7 @@ S.push({
 <div class="sline">${I("lupe")}<span class="mu sm">In allen Abschriften suchen</span></div>
 <div class="lines tall">
 <div><div class="h3">Arzttermin Dr. Yilmaz – Knie</div><div class="row xs mu"><span>Heute 09:10</span><span class="num">18:42</span><span>· Gesundheit</span></div></div>
-<div><div class="h3">Wohnungsübergabe Lindenstr. 12</div><div class="row xs mu"><span>Heute 07:45</span><span class="num">12:18</span><span>· Wohnung</span></div></div>
+<div><div class="h3">Übergabe Lindenstraße 12</div><div class="row xs mu"><span>Heute 07:45</span><span class="num">12:18</span><span>· Wohnung</span></div></div>
 <div><div class="h3">Elterngespräch Klasse 3b</div><div class="row xs mu"><span>Gestern 16:30</span><span class="num">24:05</span><span>· Schule</span></div></div>
 <div><div class="h3">Vorlesung Statistik – Kapitel 4</div><div class="row xs mu"><span>Fr 10:15</span><span class="num">1:21:40</span><span>· Studium</span></div></div>
 <div><div class="h3">Kundentermin Bäckerei Ostermann</div><div class="row xs mu"><span>Do 14:00</span><span class="num">37:52</span><span>· Arbeit</span></div></div>
@@ -108,7 +112,7 @@ const LIVE = [
 S.push({
   nr: 2, key: "aufnahme", name: "Aufnahme läuft", kurz: "Aufnahme",
   intro: "Während das Gespräch läuft. Wichtig: sehen, dass aufgenommen wird, mitlesen, mit einem Tipp beenden.",
-  empf: 3,
+  empf: 4,
   varianten: [
     { name: "Mitlesen mit runden Knöpfen", marke: "marktfuehrer",
       text: "Nachzeichnung Otter: Kopf mit Zeit, Abschnitte mit Avatar-Kreis und „Sprecher 1/2“, unten Wellenlinie und runde Pause- und Stopp-Knöpfe.",
@@ -133,7 +137,7 @@ ${lvl(46, 5)}
 <div class="consent">Nur auf diesem iPhone · Alle Beteiligten einverstanden?</div>
 <div class="keys3"><span>${I("flag")}Markieren</span><span>${I("pause")}Pause</span><span class="stop">${I("stop", "f")}Stopp</span></div>
 </div>`) },
-    { name: "Randzeit mit Zeigerpegel", marke: "empfehlung",
+    { name: "Randzeit mit Zeigerpegel", marke: "",
       text: "Große Zeit links, daneben ein Zeiger-Pegel wie am Aufnahmegerät statt Wellenlinie; die Abschrift steht auf Linien mit Uhrzeit und Sprecher in der Randspalte; unten eine breite Stopp-Leiste statt runder Knöpfe.",
       html: scr(`<div class="bd">
 <div class="row"><span class="recl"><i></i>Aufnahme läuft</span><span class="sp"></span><span class="stamp" style="font-size:9px">Nur auf diesem iPhone</span></div>
@@ -143,14 +147,16 @@ ${lvl(46, 5)}
 <div class="consent">${I("lock")}Alle Beteiligten einverstanden? Bitte selbst kurz fragen.</div>
 <div class="row ctl"><span class="sq">${I("flag")}<small>Markieren</small></span><span class="sq">${I("pause")}<small>Pause</small></span><span class="stopbar">${I("stop", "f")}Stopp</span></div>
 </div>`) },
-    { name: "Hosentasche", marke: "",
+    { name: "Hosentasche", marke: "empfehlung",
       text: "Für Gespräche, bei denen das iPhone auf dem Tisch liegt: riesige Zeit, nur der letzte Satz, ein Stopp-Feld über die ganze Breite und unten zwei kleine Tasten.",
       html: scr(`<div class="bd">
 <div class="row"><span class="recl"><i></i>Läuft</span><span class="sp"></span><span class="xs mu">Deutsch · auf dem Gerät</span></div>
-<div class="num" style="font-size:88px;line-height:.95;font-weight:600;letter-spacing:-.04em;margin-top:24px">07:42</div>
-<div class="lab">Zuletzt gehört</div>
-<div class="h2" style="font-family:var(--font);font-weight:500;font-size:20px;line-height:1.3">„… Ich schreibe Ihnen eine Überweisung“</div>
-<div style="flex:1"></div>
+<div class="num" style="font-size:88px;line-height:.95;font-weight:600;letter-spacing:-.04em;margin-top:18px">07:42</div>
+<div class="mgl live" style="margin-top:6px">
+<div class="mg prev"><div class="l"><b>07:31</b>${who(2, "Ich")}</div><div class="c">Muss ich das operieren lassen?</div></div>
+<div class="mg"><div class="l"><b>07:36</b>${who(1, "Dr. Y.")}</div><div class="c">Nein, erst einmal Physiotherapie. Ich schreibe Ihnen eine Überweisung …</div></div>
+</div>
+<div style="flex:1"></div>${lvl(46, 7, "ac")}<div style="height:8px"></div>
 <div class="row" style="gap:8px"><span class="btn o sp">${I("flag")}Markieren</span><span class="btn o sp">${I("pause")}Pause</span></div>
 <div class="stopfield">${I("stop", "f")}Stopp</div>
 <div class="consent">Alle Beteiligten einverstanden?</div>
@@ -199,8 +205,8 @@ S.push({
       text: "Der Spieler ist ein schmales Band oben mit sichtbaren Markierungen; Uhrzeit und Sprecher-Etikett stehen in der Randspalte, das gespielte Wort ist gelb markiert, Reiter sind Wörter statt Umschalter.",
       html: scr(`<div class="bd">
 <div class="row"><span class="ib">${I("back")}</span><span class="lab sp">Gesundheit</span><span class="tbtn">${I("share")}Teilen</span></div>
-<div><h1 class="h1" style="font-size:25px">Arzttermin Dr. Yilmaz – Knie</h1><div class="xs mu num" style="margin-top:3px">Mo 14.12. · 09:10–09:28 · 2 Sprecher</div></div>
-<div>${tape(41, [18, 41, 77])}<div class="row" style="margin-top:8px"><span class="sq s">${I("play", "f")}</span><span>${I("b15")}</span><span>${I("f15")}</span><span class="sp"></span><span class="num sm">07:36 / 18:42</span><span class="xs tagb">1,0×</span></div></div>
+<div><h1 class="h1" style="font-size:24px">Arzttermin Dr. Yilmaz – Knie</h1><div class="xs mu num" style="margin-top:3px">Mo 14.12. · 09:10–09:29 · 2 Sprecher</div></div>
+<div>${tape(41, [18, 60, 77])}<div class="row" style="margin-top:8px"><span class="sq s">${I("play", "f")}</span><span>${I("b15")}</span><span>${I("f15")}</span><span class="sp"></span><span class="num sm">07:36 / 18:42</span><span class="xs tagb">1,0×</span></div></div>
 <div class="wtabs"><span class="on">Abschrift</span><span>Wichtige Sätze</span><span>Markiert 3</span></div>
 <div class="mgl ruled">
 <div class="mg"><div class="l"><b class="num">07:12</b>${who(1, "Dr. Y.")}</div><div class="c">Die Reizung kommt vom Laufen auf hartem Boden, das sieht man oft.</div></div>
@@ -244,11 +250,12 @@ S.push({
 });
 
 /* ============ 4 ORDNER ============ */
-const FOLD = [["Gesundheit", 4, "2 Std. 10 Min.", "heute", 1, "Arzttermin Dr. Yilmaz – Knie", 26], ["Studium", 23, "31 Std.", "Freitag", 2, "Vorlesung Statistik – Kapitel 4", 100], ["Schule", 6, "2 Std. 25 Min.", "gestern", 3, "Elterngespräch Klasse 3b", 30], ["Arbeit", 11, "6 Std. 40 Min.", "Donnerstag", 2, "Kundentermin Bäckerei Ostermann", 48], ["Wohnung", 3, "41 Min.", "heute", 1, "Wohnungsübergabe Lindenstr. 12", 10]];
+const FIC = { Gesundheit: "heart", Studium: "cap", Schule: "pencil", Arbeit: "case", Wohnung: "home" };
+const FOLD = [["Gesundheit", 4, "2 Std. 10 Min.", "heute", 1, "Arzttermin Dr. Yilmaz – Knie", 26], ["Studium", 14, "19 Std.", "Freitag", 2, "Vorlesung Statistik – Kapitel 4", 100], ["Schule", 6, "2 Std. 25 Min.", "gestern", 3, "Elterngespräch Klasse 3b", 30], ["Arbeit", 11, "6 Std. 40 Min.", "Donnerstag", 2, "Kundentermin Bäckerei Ostermann", 48], ["Wohnung", 3, "41 Min.", "heute", 1, "Wohnungsübergabe Lindenstr. 12", 10]];
 S.push({
   nr: 4, key: "ordner", name: "Ordner", kurz: "Ordner",
   intro: "Gespräche sortieren. Beim Marktführer ist „Ordner anlegen“ schwer zu finden (Kritik im Leitbild).",
-  empf: 2,
+  empf: 4,
   varianten: [
     { name: "Seitenmenü mit Ordnern", marke: "marktfuehrer",
       text: "Nachzeichnung Otter: Ordner liegen in einem Seitenmenü über der abgedunkelten Startseite, kleines „+“ oben, dazu die Minuten-Anzeige.",
@@ -259,7 +266,7 @@ S.push({
 <div class="row" style="margin-top:8px"><span class="xs mu sp" style="font-weight:600">ORDNER</span><span class="xs">${I("plus")}</span></div>
 ${FOLD.map(f => `<div class="dl">${I("kartei")}<span class="sp">${f[0]}</span><span class="xs mu">${f[1]}</span></div>`).join("")}
 <div style="flex:1"></div><div class="xs mu">212 von 300 Minuten genutzt</div><div class="otrk"><b style="width:70%"></b></div></div>`) },
-    { name: "Karteikasten", marke: "empfehlung",
+    { name: "Karteikasten", marke: "",
       text: "Ordner sind gestaffelte Karteikarten mit Reiter, Zahl, Gesamtdauer und zuletzt hinzugefügtem Gespräch; „Neuer Ordner“ ist eine breite gestrichelte Leiste ganz oben statt eines kleinen Plus.",
       html: scr(`<div class="bd">
 <div><div class="lab">5 Ordner · 47 Gespräche</div><h1 class="h1">Ordner</h1></div>
@@ -273,11 +280,11 @@ ${FOLD.map(f => `<div class="dl">${I("kartei")}<span class="sp">${f[0]}</span><s
 <div class="xs mu">Länge des Bandes = aufgenommene Zeit</div>
 ${FOLD.map(f => `<div class="blen"><div class="row"><span class="h3 sp">${f[0]}</span><span class="sm mu">${f[1]} Gespräche</span></div><div class="row"><span class="bl" style="width:${f[6]}%;background:var(--sp${f[4]})"></span><span class="num xs">${f[2]}</span></div></div>`).join("")}
 </div>${TAB("o")}`) },
-    { name: "Etiketten-Liste", marke: "",
+    { name: "Etiketten-Liste", marke: "empfehlung",
       text: "Kompakte Liste mit farbigem Etikett je Ordner; Bearbeiten und Neu oben rechts, alles auf einen Blick ohne Blättern.",
       html: scr(`<div class="bd">
 <div class="row"><h1 class="h1 sp">Ordner</h1><span class="sm" style="text-decoration:underline">Bearbeiten</span></div>
-<div class="lines tall">${FOLD.map(f => `<div class="row"><span class="etk" style="--c:var(--sp${f[4]})">${f[0].slice(0, 2).toUpperCase()}</span><div class="sp"><div class="h3">${f[0]}</div><div class="xs mu">${f[1]} Gespräche · ${f[2]}</div></div>${I("chev")}</div>`).join("")}<div class="row mu">${I("plus")}<span class="h3">Neuer Ordner</span></div></div>
+<div class="lines tall">${FOLD.map(f => `<div class="row"><span class="ficon">${I(FIC[f[0]])}</span><div class="sp"><div class="h3">${f[0]}</div><div class="xs mu">${f[1]} Gespräche · ${f[2]}</div></div>${I("chev")}</div>`).join("")}<div class="row mu">${I("plus")}<span class="h3">Neuer Ordner</span></div></div>
 </div>${TAB("o")}`) },
     { name: "Ordner mit Vorschau", marke: "",
       text: "Jeder Ordner zeigt seine zwei neuesten Gespräche direkt darunter; ein Tipp auf ein Gespräch öffnet es, ohne erst in den Ordner zu wechseln.",
@@ -298,7 +305,7 @@ ${FOLD.map(f => `<div class="blen"><div class="row"><span class="h3 sp">${f[0]}<
 S.push({
   nr: 5, key: "suche", name: "Suche", kurz: "Suche",
   intro: "Ein Wort in allen Abschriften finden und direkt an die Stelle springen.",
-  empf: 2,
+  empf: 5,
   varianten: [
     { name: "Ergebniskarten", marke: "marktfuehrer",
       text: "Nachzeichnung Otter: rundes Suchfeld, runde Filter-Chips, Ergebnisse als Karten mit Titel, Datum und markiertem Wort.",
@@ -308,9 +315,9 @@ S.push({
 <div class="xs mu">3 Gespräche</div>
 <div class="card opad"><div class="h3">Arzttermin Dr. Yilmaz</div><div class="xs mu">14. Dez. · 18 Min.</div><div class="sm" style="margin-top:6px">… schreibe ich Ihnen eine <span class="omark">Überweisung</span> zum Orthopäden …</div></div>
 <div class="card opad"><div class="h3">Hausarzt Blutwerte</div><div class="xs mu">3. Feb. · 9 Min.</div><div class="sm" style="margin-top:6px">… die <span class="omark">Überweisung</span> gilt ein Quartal …</div></div>
-<div class="card opad"><div class="h3">Wohnungsübergabe Lindenstr. 12</div><div class="xs mu">14. Dez. · 12 Min.</div><div class="sm" style="margin-top:6px">… die Kaution kommt per <span class="omark">Überweisung</span> zurück …</div></div>
+<div class="card opad"><div class="h3">Übergabe Lindenstraße 12</div><div class="xs mu">14. Dez. · 12 Min.</div><div class="sm" style="margin-top:6px">… die Kaution kommt per <span class="omark">Überweisung</span> zurück …</div></div>
 </div>${OTAB("s")}`) },
-    { name: "Fundstellen mit Randzeit", marke: "empfehlung",
+    { name: "Fundstellen mit Randzeit", marke: "",
       text: "Treffer sind nach Gespräch gruppiert, jede Fundstelle hat ihre Uhrzeit in der Randspalte und „Zur Stelle“ springt direkt in die Abschrift; oben steht die Zahl der Stellen statt einer Kartenliste.",
       html: scr(`<div class="bd">
 <div class="sfield">${I("lupe")}<b>Überweisung</b><span class="sp"></span>${I("x")}</div>
@@ -346,17 +353,17 @@ S.push({
 <div class="lab">Ordner</div>
 <div class="row" style="flex-wrap:wrap;gap:6px"><span class="fl" style="--c:var(--sp1)">Gesundheit</span><span class="fl" style="--c:var(--sp2)">Studium</span><span class="fl" style="--c:var(--sp3)">Schule</span></div>
 </div>${TAB("s")}`) },
-    { name: "Satzliste", marke: "",
+    { name: "Satzliste", marke: "empfehlung",
       text: "Nur die gefundenen Sätze untereinander, neuester zuerst, die Quelle klein darunter; sehr dicht, gut zum Überfliegen.",
       html: scr(`<div class="bd">
 <div class="sfield">${I("lupe")}<b>Überweisung</b><span class="sp"></span><span class="xs mu">5</span></div>
-<div class="lines tall">
-<div><div class="sm">„… schreibe ich Ihnen eine <span class="hl">Überweisung</span> zum Orthopäden.“</div><div class="xs mu">Arzttermin · heute · <span class="num">07:36</span></div></div>
-<div><div class="sm">„Brauche ich für die Physio auch eine <span class="hl">Überweisung</span>?“</div><div class="xs mu">Arzttermin · heute · <span class="num">16:02</span></div></div>
-<div><div class="sm">„Die Kaution kommt per <span class="hl">Überweisung</span> zurück.“</div><div class="xs mu">Wohnungsübergabe · heute · <span class="num">10:05</span></div></div>
-<div><div class="sm">„Die <span class="hl">Überweisung</span> gilt ein Quartal.“</div><div class="xs mu">Hausarzt · 3. Feb. · <span class="num">04:51</span></div></div>
-<div><div class="sm">„Ohne <span class="hl">Überweisung</span> zahlen Sie selbst.“</div><div class="xs mu">Hausarzt · 3. Feb. · <span class="num">06:20</span></div></div>
-</div></div>${TAB("s")}`) }
+<div class="mgl rmg">
+<div class="mg"><div class="l"><b>07:36</b></div><div class="c"><div>„… Ich schreibe Ihnen eine <span class="hl">Überweisung</span> zum Orthopäden.“</div><div class="xs mu">Arzttermin · heute</div></div></div>
+<div class="mg"><div class="l"><b>16:02</b></div><div class="c"><div>„Brauche ich für die Physio auch eine <span class="hl">Überweisung</span>?“</div><div class="xs mu">Arzttermin · heute</div></div></div>
+<div class="mg"><div class="l"><b>10:05</b></div><div class="c"><div>„Die Kaution kommt per <span class="hl">Überweisung</span> zurück.“</div><div class="xs mu">Übergabe Lindenstraße · heute</div></div></div>
+<div class="mg"><div class="l"><b>04:51</b></div><div class="c"><div>„Die <span class="hl">Überweisung</span> gilt ein Quartal.“</div><div class="xs mu">Hausarzt · 3. Feb.</div></div></div>
+<div class="mg"><div class="l"><b>06:20</b></div><div class="c"><div>„Ohne <span class="hl">Überweisung</span> zahlen Sie selbst.“</div><div class="xs mu">Hausarzt · 3. Feb.</div></div></div>
+</div></div></div>${TAB("s")}`) }
   ],
   abstand: { sichtbar: { Farbwelt: "anders", Schrift: "anders", Formen: "anders", Symbole: "anders", Startanordnung: "anders", Wortwahl: "anders" },
     aufbau: { a: "anders", b: "anders", c: "gleich", d: "anders", e: "anders", f: "anders" },
@@ -368,7 +375,7 @@ const ROWS = [["Aufnehmen und Abschrift", "✓", "✓"], ["Gespräche je Woche",
 S.push({
   nr: 6, key: "bezahl", name: "Bezahlseite", kurz: "Bezahl",
   intro: "Erscheint erst nach der ersten fertigen Abschrift. Ehrlich: was gratis bleibt, was das Abo kostet, wann abgebucht wird.",
-  empf: 2,
+  empf: 5,
   varianten: [
     { name: "Upgrade-Seite mit Vorteilsliste", marke: "marktfuehrer",
       text: "Nachzeichnung Otter: großer Titel, Vorteile mit Häkchen, runder Umschalter Monat/Jahr, großer runder Knopf „Kostenlos testen“, Kleingedrucktes unten.",
@@ -383,7 +390,7 @@ S.push({
 <div class="obtn">Kostenlos testen</div>
 <div class="xs mu" style="text-align:center;margin-bottom:22px">Abo verlängert sich automatisch. Nutzungsbedingungen · Datenschutz</div>
 </div>`) },
-    { name: "Gegenüberstellung mit Erinnerungsband", marke: "empfehlung",
+    { name: "Gegenüberstellung mit Erinnerungsband", marke: "",
       text: "Eine Tabelle „Bleibt gratis | Mit Plus“ statt Vorteilsliste, darunter ein Band Heute – Erinnerung – erste Abbuchung; Jahr und Monat als eckige Wahlzeilen, „Gratis weiter“ ist ein gleich großer Knopf.",
       html: scr(`<div class="bd" style="gap:10px">
 <div class="row"><span class="lab sp">Wortlaut Plus</span><span class="sm" style="text-decoration:underline">Schließen</span></div>
@@ -421,13 +428,13 @@ S.push({
 <span class="btn">7 Tage testen</span>
 <div class="xs mu" style="margin-bottom:20px">Erinnerung an Tag 5, Abbuchung an Tag 7. Beispielpreise.</div>
 </div>`) },
-    { name: "Preis-Etiketten", marke: "",
+    { name: "Preis-Etiketten", marke: "empfehlung",
       text: "Zwei große Preis-Etiketten nebeneinander (Jahr, Monat), darunter drei Zeilen, was Plus dazugibt; der Test-Ablauf steht direkt auf dem Knopf.",
       html: scr(`<div class="bd">
 <div class="row"><span class="sp"></span><span class="ib">${I("x")}</span></div>
 <h1 class="h1" style="font-size:30px">Wortlaut Plus</h1>
-<div class="row" style="gap:10px;align-items:stretch"><div class="ptag on"><span class="lab">Jahr</span><span class="num big">39,99</span><span class="xs">€ · 3,33 € im Monat</span></div><div class="ptag"><span class="lab">Monat</span><span class="num big">5,99</span><span class="xs">€ im Monat</span></div></div>
-<div class="lines"><div>Unbegrenzte Gespräche (gratis: 3 je Woche)</div><div>Export als PDF, Text und Untertitel</div><div>Ordner ohne Grenze</div></div>
+<div class="row" style="gap:10px;align-items:stretch"><div class="ptag on"><span class="lab">Jahr</span><span class="num big" style="white-space:nowrap">39,99<small>€</small></span><span class="xs">3,33 € im Monat</span></div><div class="ptag"><span class="lab">Monat</span><span class="num big" style="white-space:nowrap">5,99<small>€</small></span><span class="xs">pro Monat</span></div></div>
+<div><div class="ben">${I("pad")}<div>Unbegrenzt viele Gespräche<small>gratis: 3 pro Woche</small></div></div><div class="ben">${I("share")}<div>Export als PDF, Text und Untertitel<small>mit Sprechern und Zeitmarken</small></div></div><div class="ben">${I("kartei")}<div>Ordner ohne Grenze<small>gratis: 2 Ordner</small></div></div><div class="ben">${I("lock")}<div>Bleibt alles auf Ihrem iPhone<small>auch mit Plus – nichts wird hochgeladen</small></div></div></div>
 <div style="flex:1"></div>
 <div class="xs" style="margin-bottom:6px">7 Tage kostenlos, danach 39,99 € pro Jahr. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.</div><span class="btn" style="height:58px;flex-direction:column;gap:0">7 Tage testen<small class="xs" style="font-weight:500">Erinnerung an Tag 5</small></span>
 <div class="sm" style="text-align:center;text-decoration:underline;margin-bottom:20px">Gratis weiter nutzen</div>
@@ -456,14 +463,15 @@ S.push({
       text: "Statt Avatar und Minutenbalken steht oben ein Datenblatt „Wohin gehen Ihre Gespräche? Nirgendwohin.“ mit 0 Byte übertragen, darunter ein geteilter Speicherstreifen und Einstellungen mit Randspalten-Etiketten.",
       html: scr(`<div class="bd">
 <h1 class="h1">Ich</h1>
-<div class="sheet"><div class="lab">Wohin gehen Ihre Gespräche?</div><div class="h2" style="font-size:24px">Nirgendwohin.</div><div class="sr"><span>Ton</span><b>auf diesem iPhone</b></div><div class="sr"><span>Abschrift</span><b>auf diesem iPhone</b></div><div class="sr"><span>Übertragen</span><b class="num">0 Byte</b></div><span class="stamp corner">Geprüft</span></div>
-<div><div class="row"><span class="lab sp">Speicher</span><span class="num xs">2,1 GB von 128 GB</span></div><div class="stor"><i style="flex:15;background:var(--fg)"></i><i style="flex:1.2;background:var(--ac)"></i><i style="flex:84;background:var(--card2)"></i></div><div class="row xs mu" style="gap:12px;margin-top:3px"><span>■ Ton 2,1 GB</span><span style="color:var(--ac)">■ Text 18 MB</span><span>38 Gespräche</span></div></div>
+<div class="sheet"><div class="trust">${I("lock")}Wohin gehen Ihre Gespräche?</div><div class="h2" style="font-size:24px">Nirgendwohin.</div><div class="sr"><span>Ton</span><b>auf diesem iPhone</b></div><div class="sr"><span>Abschrift</span><b>auf diesem iPhone</b></div><div class="sr"><span>Übertragen</span><b class="num">0 Byte</b></div><span class="stamp corner">Geprüft</span></div>
+<div class="row" style="padding:2px 2px 0"><span class="lab sp">Speicher</span><span class="sm">Wortlaut belegt <b class="num">2,1 GB</b></span></div>
+<div class="row xs mu" style="gap:12px;margin-top:-4px;padding:0 2px"><span>Ton 2,1 GB</span><span>Text 18 MB</span><span>38 Gespräche</span></div>
 <div class="mgl set">
 <div class="mg"><div class="l lab">Erkennung</div><div class="c row"><span class="sp">Deutsch · geladen</span>${I("chev")}</div></div>
-<div class="mg"><div class="l lab">Export</div><div class="c row"><span class="sp">PDF · Sprecher · Zeitmarken</span>${I("chev")}</div></div>
+<div class="mg"><div class="l lab">Export</div><div class="c row"><span class="sp">PDF mit Zeitmarken</span>${I("chev")}</div></div>
 <div class="mg"><div class="l lab">Hinweis</div><div class="c row"><span class="sp">Vor jeder Aufnahme an Einwilligung erinnern</span><span class="tg on"></span></div></div>
 <div class="mg"><div class="l lab">Abo</div><div class="c row"><span class="sp">Gratis · 2 von 3 diese Woche</span>${I("chev")}</div></div>
-<div class="mg"><div class="l lab">Löschen</div><div class="c row" style="color:var(--rec)"><span class="sp">Alle Gespräche löschen</span></div></div>
+<div class="mg"><div class="l lab">Löschen</div><div class="c row danger"><span class="sp">Alle Gespräche löschen</span></div></div>
 </div></div>${TAB("i")}`) },
     { name: "Gruppierte Einstellungen", marke: "",
       text: "Aufgebaut wie die iPhone-Einstellungen: Gruppen mit Überschrift, Schalter direkt in der Zeile; vertraut, aber ohne eigenes Gesicht.",

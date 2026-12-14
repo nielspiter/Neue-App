@@ -16,6 +16,10 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 <symbol id="i-lupe" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z"/><path d="M15.5 15.5 21 21"/></symbol>
 <symbol id="i-ich" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" style="fill:none;stroke:currentColor;stroke-width:2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2.2 8 2.2 11 0v-4.5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-case" viewBox="0 0 24 24"><path d="M3.5 8h17v11h-17z"/><path d="M9 8V5.5h6V8"/><path d="M3.5 13h17"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/></symbol>
@@ -294,6 +298,48 @@ const PHONE_CSS = `
 .s-hell .bd:not(.ot) .h1,.s-hell .bd:not(.ot) .h2{text-wrap:balance}
 .s-hell .bd:not(.ot) .mg .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .s-hell .tb{border-top:1px solid var(--line)}.s-hell .tb a{font-size:11.5px}
+/* ======== Hellzeile v8: Blindtest 15.12. – Zeitspalte überall, Mindestschrift 15, Symbole statt Kürzel ======== */
+.s-hell{--tab-fg:#6B7280}
+.s-hell .tb a{font-size:12px}
+.s-hell .bd:not(.ot) .mg>.l{font-size:15px}.s-hell .bd:not(.ot) .mg>.l b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.s-hell .bd:not(.ot) .mg{grid-template-columns:62px 1fr}
+.s-hell .bd:not(.ot) .who{font-size:15px;font-weight:500;color:var(--mute);border-left:0;padding:0;background:none}
+.s-hell .bd:not(.ot) .who.me{color:var(--fg)}
+.s-hell .bd:not(.ot) .xs{font-size:14px}
+.s-hell .bd:not(.ot) .ficon{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--fg)}
+.s-hell .bd:not(.ot) .ficon .ic{width:21px;height:21px}
+.s-hell .bd:not(.ot) .live .mg>.c{font-size:21px;line-height:1.35;font-weight:400;letter-spacing:-.01em;padding-top:6px;padding-bottom:14px}
+.s-hell .bd:not(.ot) .live .mg.prev>.c{color:var(--mute);font-size:19px}
+.s-hell .bd:not(.ot) .live .mg>.l{padding-top:9px}
+.s-hell .bd:not(.ot) .rmg .mg>.c{padding-top:10px;padding-bottom:10px}
+.s-hell .bd:not(.ot) .rmg .mg>.l{padding-top:12px}
+.s-hell .bd:not(.ot) .danger{color:#D92D20}
+.s-hell .bd:not(.ot) .ptag .big small{font-size:20px;font-weight:400;margin-left:3px}
+.s-hell .bd:not(.ot) .set .mg{grid-template-columns:84px 1fr}.s-hell .bd:not(.ot) .set .mg>.l{font-size:14px;padding-top:12px}
+.s-hell .bd:not(.ot) .trust{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.s-hell .bd:not(.ot) .trust .ic{width:16px;height:16px;color:var(--ac2)}
+/* ======== Hellzeile v9: Tintenlila, Gantari, Haarlinien, Zeilen-Zeichen (Blindtest v8) ======== */
+.s-hell .bd:not(.ot) :is(.cont,.box,.sheet,.grp,.plan,.ptag,.qbtn,.sfield,.sq,.bigrec,.deck){box-shadow:none!important;border:1px solid var(--line)!important}
+.s-hell .bd:not(.ot) .ptag.on,.s-hell .bd:not(.ot) .plan.on{border:2px solid var(--fg)!important}
+.s-hell .bd:not(.ot) .lab{font-size:15px;font-weight:600;color:var(--fg)}
+.s-hell .bd:not(.ot) .bigrec .lab{font-size:14px;font-weight:500;color:var(--mute)!important}
+.s-hell .bd:not(.ot) [style*="underline"]{text-decoration:none!important;color:var(--ac2);font-weight:600}
+.s-hell .bd:not(.ot) .bigkey,.s-hell .tb .key{border-radius:var(--rec-r)}
+.s-hell .bd:not(.ot) .bigkey i,.s-hell .tb .key i,.s-hell .bd:not(.ot) .recl i{border-radius:2px;width:4px;height:22px;background:var(--rec-ink);position:relative;margin-right:10px}
+.s-hell .bd:not(.ot) .bigkey i::after,.s-hell .tb .key i::after{content:"";position:absolute;left:9px;bottom:0;width:7px;height:7px;border-radius:50%;background:var(--rec-ink)}
+.s-hell .tb .key i{height:16px;width:3px;margin-right:7px}.s-hell .tb .key i::after{width:5px;height:5px;left:6px}
+.s-hell .bd:not(.ot) .recl{font-size:15px;text-transform:none;letter-spacing:0;font-weight:600}
+.s-hell .bd:not(.ot) .recl i{background:var(--rec);height:14px;width:3px;margin-right:2px}
+.s-hell .bd:not(.ot) .consent{font-size:14px;color:var(--mute);border-top:0}
+.s-hell .bd:not(.ot) .stopfield{height:76px;font-size:21px;font-weight:600;background:var(--fg)}
+.s-hell .bd:not(.ot) .lvl.ac i{background:var(--ac2);opacity:.85}
+.s-hell .bd:not(.ot) .h1,.s-hell .bd:not(.ot) .h2,.s-hell .bd:not(.ot) .h3{font-family:var(--font-head)}
+.s-hell .bd:not(.ot) .num,.s-hell .bd:not(.ot) .mg>.l b{font-variant-numeric:tabular-nums}
+.s-hell .bd:not(.ot) .ben{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.s-hell .bd:not(.ot) .ben .ic{width:22px;height:22px;color:var(--ac2);flex:none;margin-top:1px}
+.s-hell .bd:not(.ot) .ben small{display:block;font-size:14px;color:var(--mute)}
+.s-hell .bd:not(.ot) .ficon{background:var(--card);border:1px solid var(--line)}
+.s-hell .bd:not(.ot) .hl{background:var(--hl);color:var(--fg)}
 /* ======== Stenoblock beruhigt (v6): Astra Runde 1 + Claude-Blindprüfungen ======== */
 .s-steno{--ruled:none;--line:#D3DDD8;--rule:#2D4E86;--rw:2px}
 .s-steno .scr{font-size:16.5px;line-height:1.45}
@@ -506,7 +552,7 @@ fs.writeFileSync(path.join(OUT, "stile.json"), JSON.stringify(stile, null, 1));
 const varianten = {
   app: "Wortlaut", marktfuehrer: "Otter (Otter.ai)", empfohlener_stil: rec.name,
   markenzeichen: B.markenzeichen, ki_muster_genutzt: B.ki_muster_genutzt,
-  bildschirme: S.map(s => ({ nr: s.nr, name: s.name, varianten: s.varianten.map((v, i) => ({ nr: i + 1, name: v.name, text: v.text, marke: v.marke, bild: `bilder-v3/${s.nr}-${s.kurz}-v${i + 1}.jpg`, html: v.html, bewertung: B.screens[s.key][i + 1] || null })), abstand_platz1: { variante: s.empf, sichtbar: s.abstand.sichtbar, aufbau: s.abstand.aufbau, notiz: s.abstand.notiz } }))
+  bildschirme: S.map(s => ({ nr: s.nr, name: s.name, varianten: s.varianten.map((v, i) => ({ nr: i + 1, name: v.name, text: v.text, marke: v.marke, bild: `bilder-v8/${s.nr}-${s.kurz}-v${i + 1}.jpg`, html: v.html, bewertung: B.screens[s.key][i + 1] || null })), abstand_platz1: { variante: s.empf, sichtbar: s.abstand.sichtbar, aufbau: s.abstand.aufbau, notiz: s.abstand.notiz } }))
 };
 fs.writeFileSync(path.join(OUT, "varianten.json"), JSON.stringify(varianten, null, 1));
 // Größen je Bildschirm-HTML
