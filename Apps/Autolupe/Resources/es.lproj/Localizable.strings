@@ -46,6 +46,8 @@
 "garage.empty.title" = "Aún no hay coches en el garaje";
 "garage.empty.text" = "Ponte delante del coche e inicia la inspección. Los datos del anuncio son opcionales.";
 "garage.saved" = "Guardados";
+"garage.newCar" = "Coche nuevo";
+"garage.details" = "Detalles";
 "ms.vin" = "VIN";
 "ms.walk" = "Vuelta";
 "ms.drive" = "Prueba";

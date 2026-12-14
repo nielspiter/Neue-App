@@ -46,6 +46,8 @@
 "garage.empty.title" = "Noch kein Auto in der Garage";
 "garage.empty.text" = "Stell dich vor das Auto und starte die Besichtigung. Angaben aus dem Inserat sind freiwillig.";
 "garage.saved" = "Gemerkt";
+"garage.newCar" = "Neues Auto";
+"garage.details" = "Einzelheiten";
 "ms.vin" = "FIN";
 "ms.walk" = "Rundgang";
 "ms.drive" = "Probefahrt";

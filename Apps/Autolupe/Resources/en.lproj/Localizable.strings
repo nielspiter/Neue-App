@@ -46,6 +46,8 @@
 "garage.empty.title" = "No car in the garage yet";
 "garage.empty.text" = "Stand in front of the car and start the inspection. Details from the ad are optional.";
 "garage.saved" = "Saved";
+"garage.newCar" = "New car";
+"garage.details" = "Details";
 "ms.vin" = "VIN";
 "ms.walk" = "Walk-round";
 "ms.drive" = "Test drive";

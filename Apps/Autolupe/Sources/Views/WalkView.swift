@@ -78,21 +78,22 @@ struct WalkView: View {
 
     private func viewfinder(_ inspection: Inspection) -> some View {
         Button { open(current) } label: {
+            // v2.2 (bewertung-v2.md Nr. 6): im leichten Stil heller Sucher mit grauer Zeichnung statt Schwarzfläche.
             ZStack(alignment: .topLeading) {
-                Lupe.cam
+                Lupe.light ? Lupe.soft : Lupe.cam
                 StationTemplate(station: current)
-                    .stroke(Lupe.onCam, style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
+                    .stroke(Lupe.light ? Lupe.draw : Lupe.onCam, style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
                     .padding(.horizontal, 48)
                     .padding(.top, 70)
                     .padding(.bottom, 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("walk.station", current.number)).lupe(.label).foregroundStyle(Lupe.ac)
+                    Text(T("walk.station", current.number)).lupe(.label).foregroundStyle(Lupe.light ? Lupe.onInk : Lupe.ac)
                     Text(current.title).lupe(.head).foregroundStyle(Lupe.fg)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
-                .background(Lupe.card)
+                .background(Lupe.light ? Lupe.bg : Lupe.card, in: RoundedRectangle(cornerRadius: Lupe.light ? 12 : 0, style: .continuous))
                 .padding(.leading, Lupe.margin)
                 .padding(.trailing, 90)
                 .padding(.top, 8)
@@ -101,7 +102,7 @@ struct WalkView: View {
                         Spacer()
                         TopViewDamageMap(inspection: inspection, width: 52, showsNumbers: false, current: current)
                             .padding(6)
-                            .background(Lupe.card)
+                            .background(Lupe.light ? Lupe.bg : Lupe.card, in: RoundedRectangle(cornerRadius: Lupe.light ? 12 : 0, style: .continuous))
                     }
                     Spacer()
                     HStack(spacing: 8) {
@@ -109,13 +110,15 @@ struct WalkView: View {
                         Text(T("walk.tapToShoot")).lupe(.noteStrong)
                         Spacer()
                     }
-                    .foregroundStyle(Lupe.onCam)
+                    .foregroundStyle(Lupe.light ? Lupe.fg : Lupe.onCam)
                 }
                 .padding(.horizontal, Lupe.margin)
                 .padding(.vertical, 10)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 300)
+            .clipShape(RoundedRectangle(cornerRadius: Lupe.light ? Lupe.radius : 0, style: .continuous))
+            .padding(.horizontal, Lupe.light ? Lupe.margin : 0)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("walk.shoot.a11y", current.number, current.title))

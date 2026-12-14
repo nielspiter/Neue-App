@@ -46,6 +46,8 @@
 "garage.empty.title" = "Ainda sem carros na garagem";
 "garage.empty.text" = "Coloque-se à frente do carro e inicie a inspeção. Os dados do anúncio são opcionais.";
 "garage.saved" = "Guardados";
+"garage.newCar" = "Novo carro";
+"garage.details" = "Detalhes";
 "ms.vin" = "VIN";
 "ms.walk" = "Volta";
 "ms.drive" = "Test drive";

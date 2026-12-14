@@ -57,10 +57,10 @@ struct StationDot: View {
         ZStack {
             switch state {
             case .flag:
-                Circle().fill(Lupe.ac)
+                Circle().fill(Lupe.warn)
             case .check:
                 Circle().fill(Lupe.card)
-                Circle().strokeBorder(Lupe.ac, style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
+                Circle().strokeBorder(Lupe.warn, style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
             case .clear:
                 Circle().fill(Lupe.card)
                 Circle().strokeBorder(Lupe.fg, lineWidth: 1)
@@ -72,7 +72,7 @@ struct StationDot: View {
             }
             if showsNumber {
                 Text("\(station.number)")
-                    .font(.system(size: size * 0.5, weight: .bold, design: .monospaced))
+                    .font(.system(size: size * 0.5, weight: Lupe.light ? .semibold : .bold, design: Lupe.light ? .default : .monospaced).monospacedDigit())
                     .foregroundStyle(state == .flag ? Lupe.onAc : Lupe.fg)
                     .minimumScaleFactor(0.5)
             }

@@ -180,6 +180,10 @@ struct LupeStyle: Sendable {
     /// Gefüllte Hervorhebung (statt dunkler Bänder); `nil` = Textfarbe auf Grund.
     var inkHex: LupeHex?
     var onInkHex: LupeHex?
+    /// Warnfarbe für echte Mängel (v2.2: getrennt vom Marken-Akzent); `nil` = Akzent.
+    var warnHex: LupeHex?
+    /// Zarte Fläche zur Warnfarbe (Spannen, Zonen); `nil` = `soft`.
+    var warnSoftHex: LupeHex?
     /// Tabellenlinien.
     let hairline: CGFloat = 1
     /// Strichstärke der eigenen Symbole.
@@ -200,6 +204,8 @@ struct LupeStyle: Sendable {
     var draw: Color { (drawHex ?? fgHex).color }
     var ink: Color { (inkHex ?? fgHex).color }
     var onInk: Color { (onInkHex ?? bgHex).color }
+    var warn: Color { (warnHex ?? acHex).color }
+    var warnSoft: Color { (warnSoftHex ?? softHex).color }
 
     /// Gewählter Grundstil (einmal beim Start gelesen).
     static let current = LupeStyle.make(LupeStil.current)
@@ -263,7 +269,8 @@ struct LupeStyle: Sendable {
                 lineHex: LupeHex(0xE3E6EB, 0x2A303B), softHex: LupeHex(0xEEF0F3, 0x222833), camHex: LupeHex(0x0E1116, 0x000000),
                 onCamHex: LupeHex(0xFFFFFF),
                 bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 18, border: 1,
-                light: true, drawHex: LupeHex(0xA7AFBD, 0x5C6575), inkHex: LupeHex(0xFFEDEA, 0x3A1A14), onInkHex: LupeHex(0xB4260F, 0xFFB4A6)
+                light: true, drawHex: LupeHex(0xA7AFBD, 0x5C6575), inkHex: LupeHex(0xFFEDEA, 0x3A1A14), onInkHex: LupeHex(0xB4260F, 0xFFB4A6),
+                warnHex: LupeHex(0xC8321E, 0xFF7A66), warnSoftHex: LupeHex(0xFFE7E3, 0x3A1A14)
             )
         case .glasklar:
             return LupeStyle(
@@ -273,7 +280,8 @@ struct LupeStyle: Sendable {
                 lineHex: LupeHex(0xE2E5F1, 0x2B2E48), softHex: LupeHex(0xECEFF8, 0x23263D), camHex: LupeHex(0x0E1116, 0x000000),
                 onCamHex: LupeHex(0xFFFFFF),
                 bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 20, border: 1,
-                light: true, drawHex: LupeHex(0xA5AACB, 0x5A5F80), inkHex: LupeHex(0xEEEBFF, 0x26215A), onInkHex: LupeHex(0x3A28C9, 0xC9C1FF)
+                light: true, drawHex: LupeHex(0xA5AACB, 0x5A5F80), inkHex: LupeHex(0xEEEBFF, 0x26215A), onInkHex: LupeHex(0x3A28C9, 0xC9C1FF),
+                warnHex: LupeHex(0xD33A2F, 0xFF6F63), warnSoftHex: LupeHex(0xFFE9E7, 0x3A1C1A)
             )
         case .frischluft:
             return LupeStyle(
@@ -283,7 +291,9 @@ struct LupeStyle: Sendable {
                 lineHex: LupeHex(0xE4E9E8, 0x283535), softHex: LupeHex(0xEEF3F3, 0x1F2B2B), camHex: LupeHex(0x0E1116, 0x000000),
                 onCamHex: LupeHex(0xFFFFFF),
                 bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 16, border: 1,
-                light: true, drawHex: LupeHex(0x9DB3AF, 0x55706B), inkHex: LupeHex(0xE3F6F2, 0x123A33), onInkHex: LupeHex(0x006B5A, 0x9FE8DA)
+                light: true, drawHex: LupeHex(0x9DB3AF, 0x55706B), inkHex: LupeHex(0xE3F6F2, 0x123A33), onInkHex: LupeHex(0x006B5A, 0x9FE8DA),
+                // Korall #FF5A4E (bewertung-v2.md Nr. 4), für Text auf Weiß auf ≥ 4,5:1 abgedunkelt.
+                warnHex: LupeHex(0xD9392D, 0xFF6F63), warnSoftHex: LupeHex(0xFFE9E7, 0x3A1C1A)
             )
         case .pruefbericht:
             return LupeStyle(

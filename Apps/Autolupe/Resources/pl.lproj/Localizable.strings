@@ -46,6 +46,8 @@
 "garage.empty.title" = "Garaż jest jeszcze pusty";
 "garage.empty.text" = "Stań przed autem i rozpocznij oględziny. Dane z ogłoszenia są opcjonalne.";
 "garage.saved" = "Zapisane";
+"garage.newCar" = "Nowe auto";
+"garage.details" = "Szczegóły";
 "ms.vin" = "VIN";
 "ms.walk" = "Obchód";
 "ms.drive" = "Jazda próbna";

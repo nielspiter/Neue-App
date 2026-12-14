@@ -193,7 +193,7 @@ struct ReportView: View {
             }
             .tint(Lupe.ac)
             Button(role: .destructive) { confirmDelete = true } label: {
-                Text(T("report.delete")).lupe(.noteStrong).foregroundStyle(Lupe.ac)
+                Text(T("report.delete")).lupe(.noteStrong).foregroundStyle(Lupe.warn)
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)

@@ -46,6 +46,8 @@
 "garage.empty.title" = "Aucune voiture au garage";
 "garage.empty.text" = "Placez-vous devant la voiture et lancez l'inspection. Les infos de l'annonce sont facultatives.";
 "garage.saved" = "Enregistrées";
+"garage.newCar" = "Nouvelle voiture";
+"garage.details" = "Détails";
 "ms.vin" = "VIN";
 "ms.walk" = "Tour";
 "ms.drive" = "Essai";
