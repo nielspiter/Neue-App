@@ -44,7 +44,7 @@
   "stand": "Testversion auf TestFlight. App auf den eigenen Stil „Grading-Etikett“ umgebaut (blind geprüft: klar andere App als der Marktführer, kein KI-Look); Prüflauf läuft, Astra-Abstimmung in der Warteschlange.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "Astra-Ergebnis einarbeiten, App auf Platz 1 umbauen, Prüflauf, neue Testversion.",
+  "naechstes": "Prüflauf 49394069791 abwarten, dann TestFlight; Astra Runde 2 (Grundstil) und Name/Logo auswerten und einbauen.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -579,9 +579,10 @@
     {
       "nr": 39,
       "titel": "Ergebnis Astra Runde 1 einbauen (Menü breiter Knopf, Ausgabe Frage für Frage, Etikett entschärft), Prüflauf, TestFlight",
-      "status": "offen",
+      "status": "laeuft",
       "datum": "2026-12-15",
-      "stunden": 3
+      "stunden": 3,
+      "ergebnis": "Eingebaut 14.12. 22:35 (Commit a04c7242): Menü breiter Knopf über vier Reitern, Ausgabe Frage für Frage, Etikett entschärft (8 Sprachen). Prüflauf CI 49394069791 läuft, danach TestFlight."
     }
   ]
 }
