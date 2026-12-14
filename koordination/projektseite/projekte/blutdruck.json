@@ -16,7 +16,7 @@
  },
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Prüflauf mit 8 Sprachen grün. Neue Entwürfe mit 5 eigenen Grundstilen; Abstimmung mit Astra: Runde 1 ausgewertet (einig bei 4 von 6 Bildschirmen, Grundstil „Praxisblatt“), verbesserte Fassung in Runde 2.",
+ "stand": "Abgestimmter Grundstil „Praxisblatt“ wird eingebaut: Menüleiste mit vier Wort-Reitern und neue Startseite mit Messsäule fertig, Prüflauf läuft. Astra-Runde 2 wartet auf Guthaben.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
  "naechstes": "Astra Runde 2 auswerten, Bildschirme auf Platz 1 umbauen, dann Name und Logo mit Astra, Prüflauf und TestFlight.",
@@ -432,9 +432,9 @@
    "nr": 32,
    "phase": "Bau",
    "titel": "Bildschirme auf abgestimmten Platz 1 umbauen (Satz C Runde 2, Stil Praxisblatt)",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Stil Praxisblatt, Menüleiste und Startseite umgebaut; Eintragen, Verlauf, Bericht, Ich folgen; Prüflauf 49387738971 läuft",
    "link": "",
    "stunden": 4
   }
