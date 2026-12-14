@@ -1,6 +1,6 @@
 # Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 21:50 UTC (Übergabe an „1 App-Programmierung › VPN (Teil 2)“)
 
-Chat: „1 App-Programmierung › VPN“ (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ existiert (trig_01RSjxZtpZnDfdurFJDeoZgt) – keinen neuen anlegen.
+Chat: „1 App-Programmierung › VPN“ (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ = trig_01866guz9NthajWw4hSee66L (weckt Teil 2, session_017o49zCWWujjF5sm5K1s5Cz) – keinen neuen anlegen. Alter Wecker trig_01RSjxZtpZnDfdurFJDeoZgt (Teil 1) ist pausiert; Löschen wurde vom Auto-Modus blockiert, darf so bleiben.
 Koordination (cznay1): koordination/entscheidungen/vpn.md, HUERDEN.md (5 vpn-Zeilen), projektseite/projekte/vpn.json, fragen/vpn-entwuerfe.json, STILREGISTER (5 Heimtunnel-Zeilen).
 cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-thread-cznay1`; Anhänge-Konflikte (meldungen, auftraege, anfrage.txt, STILREGISTER) beide Seiten behalten.
 
