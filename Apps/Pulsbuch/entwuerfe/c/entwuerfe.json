@@ -1,0 +1,860 @@
+{
+ "stile": [
+  {
+   "id": "saeule",
+   "name": "Quecksilbersäule",
+   "marke": "empfehlung",
+   "inspiration": "Klassisches Quecksilber-Blutdruckgerät nach Riva-Rocci (Glasröhre mit mm-Hg-Skala, Messingfuß, Etikett der Praxis)",
+   "text": "Übernommen vom Messgerät: die senkrechte mm-Hg-Skala mit Teilstrichen als Markenzeichen (Startseite, Diagramm), schmale Zahlen wie auf der Skala, Etiketten statt Karten. Bewusst eigen: Pflaume statt Quecksilber-Silber als Hauptfarbe, Honig nur für die eine Handlung je Bildschirm, kühles Hellgrau statt Creme. Warum passend: Zielgruppe 50+ misst morgens und abends; große, ruhige Zahlen, Kontrast über 11:1, nichts Rotes, das erschreckt. Weit weg vom Blau-Rot des Marktführers.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Schibsted+Grotesk:wght@400;500;700&family=Azeret+Mono:wght@500;700&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#EEF0F2",
+    "--fg": "#15171A",
+    "--mute": "#545A62",
+    "--ac": "#5B2A6E",
+    "--ac2": "#F2A93B",
+    "--onac": "#FFFFFF",
+    "--onac2": "#1E1206",
+    "--card": "#FFFFFF",
+    "--line": "#15171A",
+    "--soft": "#D9DCE1",
+    "--radius": "3px",
+    "--bw": "1.5px",
+    "--font": "'Schibsted Grotesk', Arial, sans-serif",
+    "--font-head": "'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif",
+    "--font-num": "'Azeret Mono', ui-monospace, monospace",
+    "--tt": "uppercase",
+    "--hw": "800",
+    "--tick": "repeating-linear-gradient(0deg,#15171A 0 1px,transparent 1px 8px)"
+   }
+  },
+  {
+   "id": "praxis",
+   "name": "Praxisblatt",
+   "marke": "",
+   "inspiration": "Blutdruck-Protokollblatt der Hausarztpraxis (vorgedruckte Tabelle, Durchschlag, Kugelschreiber-Einträge)",
+   "text": "Übernommen: Tabellenlinien, Spalten Morgen/Abend, Einträge wie mit Kugelschreiber in Tintenblau-Schwarz. Bewusst eigen: Kopierstift-Grünblau nur für Linien, Senf als Markierung über dem Zielbereich, Schreibmaschinen-Titel. Warum passend: genau dieses Blatt kennen Patienten vom Arzt, der Bericht sieht danach aus.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;600;800&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#1B2330",
+    "--mute": "#5A6472",
+    "--ac": "#1D5E73",
+    "--ac2": "#E0B000",
+    "--onac": "#FFFFFF",
+    "--onac2": "#1B2330",
+    "--card": "#F6F8FA",
+    "--line": "#9DB3BF",
+    "--soft": "#E3EAEE",
+    "--radius": "0px",
+    "--bw": "1px",
+    "--font": "'Public Sans', Arial, sans-serif",
+    "--font-head": "'Courier Prime', 'Courier New', monospace",
+    "--font-num": "'Courier Prime', 'Courier New', monospace",
+    "--tt": "none",
+    "--hw": "700",
+    "--tick": "repeating-linear-gradient(0deg,#9DB3BF 0 1px,transparent 1px 24px)"
+   }
+  },
+  {
+   "id": "abend",
+   "name": "Abendmessung",
+   "marke": "",
+   "inspiration": "Nachttischlampe und Leuchtziffern eines Radioweckers: gemessen wird abends im Halbdunkel",
+   "text": "Übernommen: dunkler Grund, warm leuchtende Ziffern, eine einzige Lichtquelle (Bernstein). Bewusst eigen: Aubergine statt Schwarz, Ziffern in Segment-naher Monospace, keine Verläufe, kein Glas. Warum passend: blendet abends nicht, Zahlen bleiben riesig.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Display:wght@700;900&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#1A1320",
+    "--fg": "#F3E9DA",
+    "--mute": "#A99BB1",
+    "--ac": "#FFB547",
+    "--ac2": "#FFB547",
+    "--onac": "#1A1320",
+    "--onac2": "#1A1320",
+    "--card": "#251C2D",
+    "--line": "#4A3C55",
+    "--soft": "#2F2438",
+    "--radius": "10px",
+    "--bw": "1px",
+    "--font": "'Red Hat Text', Arial, sans-serif",
+    "--font-head": "'Red Hat Display', Arial, sans-serif",
+    "--font-num": "'Red Hat Mono', ui-monospace, monospace",
+    "--tt": "none",
+    "--hw": "900",
+    "--tick": "repeating-linear-gradient(0deg,#4A3C55 0 1px,transparent 1px 8px)"
+   }
+  },
+  {
+   "id": "dose",
+   "name": "Wochendose",
+   "marke": "",
+   "inspiration": "Tabletten-Wochendose mit sieben farbigen Fächern und Klappdeckeln",
+   "text": "Übernommen: sieben Fächer als Wochenstreifen, Deckel-Farben je Tageszeit, runde Kunststoff-Kanten. Bewusst eigen: nur zwei Deckelfarben (Morgen Koralle, Abend Mitternacht), Rest weiß, keine Pastell-Verläufe. Warum passend: die Dose steht neben dem Messgerät; die App erinnert an dieselbe Routine.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&family=Lexend+Zetta:wght@700&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#1C2340",
+    "--mute": "#5D6380",
+    "--ac": "#1C2340",
+    "--ac2": "#FF6F59",
+    "--onac": "#FFFFFF",
+    "--onac2": "#1C2340",
+    "--card": "#F2F3F7",
+    "--line": "#1C2340",
+    "--soft": "#E4E6EE",
+    "--radius": "18px",
+    "--bw": "2px",
+    "--font": "'Lexend', Arial, sans-serif",
+    "--font-head": "'Lexend Zetta', Arial, sans-serif",
+    "--font-num": "'Lexend', Arial, sans-serif",
+    "--tt": "none",
+    "--hw": "700",
+    "--tick": "repeating-linear-gradient(90deg,#1C2340 0 2px,transparent 2px 14px)"
+   }
+  },
+  {
+   "id": "ekg",
+   "name": "Messstreifen",
+   "marke": "",
+   "inspiration": "Thermo-Druckstreifen eines Praxis-Messgeräts (Millimeter-Raster, Nadeldruck, abgerissene Kante)",
+   "text": "Übernommen: Millimeter-Raster in zartem Zinnoberrosa, Nadeldruck-Ziffern, gezackte Abrisskante als Trenner. Bewusst eigen: Schwarz als Hauptfarbe, Zinnober nur im Raster, keine Herzkurve als Kitsch. Warum passend: wirkt wie ein echtes Messprotokoll, sachlich und prüfbar.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=DotGothic16&family=Instrument+Sans:wght@400;600;700&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#FFF8F6",
+    "--fg": "#111111",
+    "--mute": "#5E5552",
+    "--ac": "#111111",
+    "--ac2": "#E8553D",
+    "--onac": "#FFFFFF",
+    "--onac2": "#FFFFFF",
+    "--card": "#FFFFFF",
+    "--line": "#111111",
+    "--soft": "#F6D9D2",
+    "--radius": "0px",
+    "--bw": "2px",
+    "--font": "'Instrument Sans', Arial, sans-serif",
+    "--font-head": "'Instrument Sans', Arial, sans-serif",
+    "--font-num": "'DotGothic16', ui-monospace, monospace",
+    "--tt": "uppercase",
+    "--hw": "700",
+    "--tick": "repeating-linear-gradient(0deg,#F2C2B7 0 1px,transparent 1px 6px),repeating-linear-gradient(90deg,#F2C2B7 0 1px,transparent 1px 6px)"
+   }
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Startseite „Heute“",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (SmartBP)",
+     "marke": "marktfuehrer",
+     "text": "Nachgezeichnet: farbige Kopfleiste, großer Knopf „Messung hinzufügen“ oben, Karte „Letzte Messung“ mit Farbband nach Leitlinie, kleines Liniendiagramm, Liste der letzten Werte, rundes Plus. Nur zum Vergleich, wird nie gebaut.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"background:var(--ac);color:var(--onac);padding:12px 20px 16px;font:700 22px var(--font)\">Zusammenfassung</div><div style=\"margin:14px 16px;background:var(--ac);color:var(--onac);border-radius:12px;padding:14px;text-align:center;font:700 18px var(--font)\">+ Messung hinzufügen</div><div style=\"margin:0 16px;background:var(--card);border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)\"><div style=\"font-size:13px;color:var(--mute)\">Letzte Messung · Heute 7:12</div><div style=\"display:flex;align-items:center;gap:12px;margin-top:6px\"><div style=\"width:8px;height:54px;background:#E5B300;border-radius:4px\"></div><div style=\"font:700 40px var(--font)\">128/82</div><div style=\"font-size:14px;color:var(--mute)\">Puls 64<br>Erhöht</div></div></div><div style=\"margin:14px 16px;background:var(--card);border-radius:12px;height:150px;box-shadow:0 2px 8px rgba(0,0,0,.12);position:relative\"><svg width=\"358\" height=\"150\"><polyline points=\"20,60 70,40 120,70 170,50 220,75 270,45 330,62\" fill=\"none\" stroke=\"var(--ac)\" stroke-width=\"3\"/><polyline points=\"20,110 70,100 120,115 170,105 220,118 270,102 330,110\" fill=\"none\" stroke=\"var(--mute)\" stroke-width=\"3\"/></svg></div><div style=\"margin:0 16px;font:700 16px var(--font)\">Neueste</div><div style=\"margin:6px 16px;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--soft)\"><span>Mo</span><span>131/84</span></div><div style=\"margin:6px 16px;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--soft)\"><span>Di</span><span>138/87</span></div><div style=\"margin:6px 16px;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--soft)\"><span>Mi</span><span>129/83</span></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-22px;display:grid;place-items:center;font-size:30px\">+</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>"
+    },
+    {
+     "name": "Säule und Tagesetiketten",
+     "marke": "",
+     "text": "Der letzte Wert steht auf einer senkrechten mm-Hg-Skala neben dem eigenen Zielbereich (Markenzeichen 1), daneben die Zahlen groß. Darunter zwei Etiketten „Morgen erledigt / Abend offen“ (Markenzeichen 2) und ein breiter Knopf unten statt rundem Plus.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Heute</div><div style=\"font-size:15px;color:var(--mute);margin-top:4px\">Montag, 14. Dezember</div></div><div style=\"position:relative;height:360px\"><div style=\"position:absolute;left:22px;top:8px;width:64px;height:340px\"><div style=\"position:absolute;left:50px;top:0;width:14px;height:340px;background:var(--tick)\"></div><div style=\"position:absolute;left:0;top:332.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">60</div><div style=\"position:absolute;left:0;top:275.3333333333333px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">80</div><div style=\"position:absolute;left:0;top:218.66666666666669px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">100</div><div style=\"position:absolute;left:0;top:162.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">120</div><div style=\"position:absolute;left:0;top:105.33333333333334px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">140</div><div style=\"position:absolute;left:0;top:48.66666666666663px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">160</div><div style=\"position:absolute;left:0;top:-8.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">180</div><div style=\"position:absolute;left:66px;top:127.5px;width:18px;height:212.5px;background:var(--soft);border-left:var(--bw) solid var(--line)\"></div><div style=\"position:absolute;left:72px;top:147.33333333333334px;width:6px;height:130.33333333333334px;background:var(--ac)\"></div><div style=\"position:absolute;left:48px;top:145.33333333333334px;width:44px;height:4px;background:var(--ac)\"></div><div style=\"position:absolute;left:48px;top:275.6666666666667px;width:44px;height:4px;background:var(--ac)\"></div></div><div style=\"position:absolute;left:142px;top:16px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Morgens · 7:12</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:64px;font-weight:700;line-height:1.05\">128</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:64px;font-weight:700;line-height:1.05;color:var(--mute)\">82</div><div style=\"font-size:15px;margin-top:6px\">mm Hg · Puls <b style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">64</b></div><div style=\"margin-top:14px;border-left:4px solid var(--ac);padding-left:10px;font-size:15px\">Im eigenen Zielbereich<br><span style=\"color:var(--mute)\">unter 135 zu 85</span></div></div></div><div style=\"display:flex;gap:10px;padding:4px 18px\"><div style=\"flex:1;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:10px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Morgen</div><div style=\"font:700 18px var(--font)\">&#10003; erledigt</div></div><div style=\"flex:1;border:var(--bw) dashed var(--line);border-radius:var(--radius);padding:10px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Abend</div><div style=\"font:700 18px var(--font)\">offen · 20:00</div></div></div><div style=\"position:absolute;left:18px;right:18px;bottom:96px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Wert eintragen</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 4.2
+      },
+      "zweit": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 3,
+       "summe": 3.9
+      },
+      "mittel": 4.05
+     }
+    },
+    {
+     "name": "Wochenstreifen zuerst",
+     "marke": "",
+     "text": "Hauptelement ist die Woche: je Tag zwei Spannen (morgens, abends). Der letzte Wert steht klein darüber; Eintragen über das Etikett in der Leiste.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Diese Woche</div><div style=\"font-size:15px;color:var(--mute);margin-top:4px\">7 Tage · 13 Messungen</div></div><div style=\"padding:4px 22px;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700\">128/82 <span style=\"font:500 14px var(--font);color:var(--mute)\">heute 7:12</span></div><div style=\"display:flex;padding:12px 18px 0\"><div style=\"flex:1;text-align:center\"><div style=\"height:150px;position:relative;border-left:var(--bw) solid var(--soft)\"><div style=\"position:absolute;left:30%;width:8px;top:61.25px;height:58.75px;background:var(--ac)\"></div><div style=\"position:absolute;left:58%;width:8px;top:70.0px;height:56.25px;background:var(--ac2)\"></div></div><div style=\"font:600 13px var(--font);margin-top:4px\">Mo</div></div><div style=\"flex:1;text-align:center\"><div style=\"height:150px;position:relative;border-left:var(--bw) solid var(--soft)\"><div style=\"position:absolute;left:30%;width:8px;top:52.5px;height:63.75px;background:var(--ac)\"></div><div style=\"position:absolute;left:58%;width:8px;top:67.5px;height:57.5px;background:var(--ac2)\"></div></div><div style=\"font:600 13px var(--font);margin-top:4px\">Di</div></div><div style=\"flex:1;text-align:center\"><div style=\"height:150px;position:relative;border-left:var(--bw) solid var(--soft)\"><div style=\"position:absolute;left:30%;width:8px;top:63.75px;height:57.5px;background:var(--ac)\"></div><div style=\"position:absolute;left:58%;width:8px;top:73.75px;height:55.0px;background:var(--ac2)\"></div></div><div style=\"font:600 13px var(--font);margin-top:4px\">Mi</div></div><div style=\"flex:1;text-align:center\"><div style=\"height:150px;position:relative;border-left:var(--bw) solid var(--soft)\"><div style=\"position:absolute;left:30%;width:8px;top:58.75px;height:60.0px;background:var(--ac)\"></div><div style=\"position:absolute;left:58%;width:8px;top:65.0px;height:58.75px;background:var(--ac2)\"></div></div><div style=\"font:600 13px var(--font);margin-top:4px\">Do</div></div><div style=\"flex:1;text-align:center\"><div style=\"height:150px;position:relative;border-left:var(--bw) solid var(--soft)\"><div style=\"position:absolute;left:30%;width:8px;top:66.25px;height:56.25px;background:var(--ac)\"></div><div style=\"position:absolute;left:58%;width:8px;top:76.25px;height:53.75px;background:var(--ac2)\"></div></div><div style=\"font:600 13px var(--font);margin-top:4px\">Fr</div></div><div style=\"flex:1;text-align:center\"><div style=\"height:150px;position:relative;border-left:var(--bw) solid var(--soft)\"><div style=\"position:absolute;left:30%;width:8px;top:55.0px;height:62.5px;background:var(--ac)\"></div><div style=\"position:absolute;left:58%;width:8px;top:68.75px;height:56.25px;background:var(--ac2)\"></div></div><div style=\"font:600 13px var(--font);margin-top:4px\">Sa</div></div><div style=\"flex:1;text-align:center\"><div style=\"height:150px;position:relative;border-left:var(--bw) solid var(--soft)\"><div style=\"position:absolute;left:30%;width:8px;top:65.0px;height:57.5px;background:var(--ac)\"></div></div><div style=\"font:600 13px var(--font);margin-top:4px\">So</div></div></div><div style=\"padding:12px 22px;font-size:14px;color:var(--mute)\">&#9632; morgens &nbsp; <span style=\"color:var(--ac2)\">&#9632;</span> abends</div><div style=\"margin:6px 22px;border-top:var(--bw) solid var(--line);padding-top:10px\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Mittel morgens</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">132/84</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Mittel abends</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">124/79</span></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 3.65
+      },
+      "zweit": {
+       "A": 2,
+       "B": 3,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 3,
+       "summe": 2.9
+      },
+      "mittel": 3.27
+     }
+    },
+    {
+     "name": "Protokollblatt mit heutiger Zeile",
+     "marke": "empfehlung",
+     "text": "Oben die heutige Zeile des Protokolls zum Ausfüllen (Morgen/Abend), darunter die letzten Tage als Tabelle wie beim Arzt.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Protokoll</div></div><div style=\"margin:6px 18px;border:var(--bw) solid var(--line);border-radius:var(--radius)\"><div style=\"display:flex\"><div style=\"flex:1;padding:12px;border-right:var(--bw) solid var(--line)\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Heute morgen</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700\">128/82</div></div><div style=\"flex:1;padding:12px;background:var(--soft)\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Heute abend</div><div style=\"font:700 20px var(--font);margin-top:6px\">+ eintragen</div></div></div></div><table style=\"margin:14px 22px;width:346px;border-collapse:collapse;font-size:16px\"><tr style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\"><td>Tag</td><td>Morgen</td><td>Abend</td></tr><tr><td style=\"padding:7px 0\">So</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">128/82</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">—</td></tr><tr><td style=\"padding:7px 0\">Sa</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">136/86</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">125/80</td></tr><tr><td style=\"padding:7px 0\">Fr</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">127/82</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">119/76</td></tr><tr><td style=\"padding:7px 0\">Do</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">133/85</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">128/81</td></tr><tr><td style=\"padding:7px 0\">Mi</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">129/83</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">121/77</td></tr><tr><td style=\"padding:7px 0\">Di</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">138/87</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums\">126/80</td></tr></table><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.4
+      },
+      "zweit": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.4
+      },
+      "mittel": 4.4
+     }
+    },
+    {
+     "name": "Ein Satz statt Kacheln",
+     "marke": "",
+     "text": "Die Woche in einem großen Satz mit drei Schriftstufen, darunter nur der letzte Wert und der Knopf. Sehr ruhig, wenig Zahlen.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:30px 24px 0\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Woche bis heute</div><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:44px;line-height:1.02;margin-top:8px\">Ihr Mittel: <span style=\"color:var(--ac)\">129 zu 82</span>. Im eigenen Zielbereich.</div><div style=\"font-size:16px;color:var(--mute);margin-top:12px\">13 Messungen, 2 über 135 zu 85 (Di, Sa morgens).</div></div><div style=\"margin:30px 24px;border-top:var(--bw) solid var(--line);padding-top:12px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Zuletzt · heute 7:12</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:40px;font-weight:700\">128/82 <span style=\"font-size:18px\">&#9829; 64</span></div></div><div style=\"position:absolute;left:18px;right:18px;bottom:96px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Wert eintragen</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 3,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 3.4
+      },
+      "zweit": {
+       "A": 3,
+       "B": 4,
+       "C": 2,
+       "D": 3,
+       "E": 4,
+       "F": 2,
+       "summe": 3.15
+      },
+      "mittel": 3.27
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Wert eintragen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (SmartBP)",
+     "marke": "marktfuehrer",
+     "text": "Nachgezeichnet: Formular mit Datum/Uhrzeit, drei Drehräder für oben/unten/Puls, Notizfeld, „Sichern“ oben rechts in der Kopfleiste.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"background:var(--ac);color:var(--onac);padding:12px 20px 16px;display:flex;justify-content:space-between;font:700 18px var(--font)\"><span>Abbrechen</span><span>Neue Messung</span><span>Sichern</span></div><div style=\"margin:14px 16px;background:var(--card);border-radius:12px;padding:0 14px\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Datum</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">14.12.2026</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Uhrzeit</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">07:12</span></div></div><div style=\"margin:0 16px;background:var(--card);border-radius:12px;height:220px;display:flex;justify-content:space-around;align-items:center;font:600 24px var(--font)\"><div style=\"text-align:center;color:var(--mute)\">127<br><span style=\"color:var(--fg);font-size:34px\">128</span><br>129<div style=\"font-size:13px\">Systolisch</div></div><div style=\"text-align:center;color:var(--mute)\">81<br><span style=\"color:var(--fg);font-size:34px\">82</span><br>83<div style=\"font-size:13px\">Diastolisch</div></div><div style=\"text-align:center;color:var(--mute)\">63<br><span style=\"color:var(--fg);font-size:34px\">64</span><br>65<div style=\"font-size:13px\">Puls</div></div></div><div style=\"margin:14px 16px;background:var(--card);border-radius:12px;padding:14px;color:var(--mute)\">Notizen …</div></div>"
+    },
+    {
+     "name": "Drei Felder, springt selbst weiter, Etiketten",
+     "marke": "empfehlung",
+     "text": "Drei Zahlenfelder nebeneinander, nach drei Ziffern springt der Zeiger weiter; Tageszeit wird als Etikett gesetzt, Stichworte als Etiketten, breiter Knopf „Speichern“. 3 Zahlen + 1 Tipp.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Eintragen</div><div style=\"font-size:15px;color:var(--mute);margin-top:4px\">heute · 7:12 · Etikett „Morgen“ gesetzt</div></div><div style=\"display:flex;gap:14px;padding:6px 22px\"><div style=\"flex:1;border-bottom:var(--bw) solid var(--line);padding:6px 4px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Oben</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:44px;font-weight:700;\">128</div></div><div style=\"flex:1;border-bottom:var(--bw) solid var(--line);padding:6px 4px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Unten</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:44px;font-weight:700;\">82</div></div><div style=\"flex:1;border-bottom:4px solid var(--ac);padding:6px 4px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Puls</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:44px;font-weight:700;\">6</div></div></div><div style=\"padding:14px 22px 4px\"><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:var(--ac);color:var(--onac);border-color:var(--ac)\">Morgen</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">Abend</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">Nach Tablette</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">Stress</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">Kaffee</span></div><div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 22px\"><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">1</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">2</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">3</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">4</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">5</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">6</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">7</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">8</div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">9</div><div></div><div style=\"background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:13px 0;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px\">0</div><div style=\"padding:13px 0;text-align:center;font-size:22px\">&#9003;</div></div><div style=\"position:absolute;left:18px;right:18px;bottom:24px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Speichern</div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 4,
+       "D": 5,
+       "E": 4,
+       "F": 4,
+       "summe": 4.35
+      },
+      "zweit": {
+       "A": 5,
+       "B": 4,
+       "C": 4,
+       "D": 5,
+       "E": 3,
+       "F": 4,
+       "summe": 4.15
+      },
+      "mittel": 4.25
+     }
+    },
+    {
+     "name": "Eine Zahl nach der anderen an der Säule",
+     "marke": "",
+     "text": "Riesige Einzelzahl, links wandert die Marke an der mm-Hg-Säule mit; für sehr große Schrift. Ein Schritt je Zahl.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Oberer Wert</div><div style=\"font-size:15px;color:var(--mute);margin-top:4px\">Schritt 1 von 3</div></div><div style=\"position:relative;height:380px\"><div style=\"position:absolute;left:24px;top:10px;width:64px;height:360px\"><div style=\"position:absolute;left:50px;top:0;width:14px;height:360px;background:var(--tick)\"></div><div style=\"position:absolute;left:0;top:352.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">60</div><div style=\"position:absolute;left:0;top:292.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">80</div><div style=\"position:absolute;left:0;top:232.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">100</div><div style=\"position:absolute;left:0;top:172.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">120</div><div style=\"position:absolute;left:0;top:112.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">140</div><div style=\"position:absolute;left:0;top:52.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">160</div><div style=\"position:absolute;left:0;top:-8.0px;width:46px;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute)\">180</div><div style=\"position:absolute;left:66px;top:135.0px;width:18px;height:225.0px;background:var(--soft);border-left:var(--bw) solid var(--line)\"></div><div style=\"position:absolute;left:72px;top:156.0px;width:6px;height:0.0px;background:var(--ac)\"></div><div style=\"position:absolute;left:48px;top:154.0px;width:44px;height:4px;background:var(--ac)\"></div><div style=\"position:absolute;left:48px;top:154.0px;width:44px;height:4px;background:var(--ac)\"></div></div><div style=\"position:absolute;left:150px;top:90px;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:110px;font-weight:700\">128</div><div style=\"position:absolute;left:156px;top:230px;font-size:16px;color:var(--mute)\">mm Hg · danach unterer Wert</div></div><div style=\"position:absolute;left:18px;right:18px;bottom:24px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Weiter</div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 5,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 3.85
+      },
+      "zweit": {
+       "A": 2,
+       "B": 5,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 3.6
+      },
+      "mittel": 3.73
+     }
+    },
+    {
+     "name": "Schieben statt Tippen",
+     "marke": "",
+     "text": "Drei senkrechte Schieber nebeneinander wie drei kleine Säulen; Daumen zieht die Marke, Zahl erscheint darüber.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Eintragen</div></div><div style=\"display:flex;justify-content:space-around;padding:20px 10px\"><div style=\"text-align:center\"><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:36px;font-weight:700\">128</div><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Oben</div><div style=\"margin:10px auto;width:46px;height:380px;background:var(--soft);border-radius:var(--radius);position:relative\"><div style=\"position:absolute;left:0;right:0;bottom:0;height:57%;background:var(--ac);border-radius:var(--radius)\"></div><div style=\"position:absolute;left:-6px;right:-6px;bottom:calc(57% - 6px);height:12px;background:var(--fg);border-radius:var(--radius)\"></div></div></div><div style=\"text-align:center\"><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:36px;font-weight:700\">82</div><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Unten</div><div style=\"margin:10px auto;width:46px;height:380px;background:var(--soft);border-radius:var(--radius);position:relative\"><div style=\"position:absolute;left:0;right:0;bottom:0;height:37%;background:var(--ac);border-radius:var(--radius)\"></div><div style=\"position:absolute;left:-6px;right:-6px;bottom:calc(37% - 6px);height:12px;background:var(--fg);border-radius:var(--radius)\"></div></div></div><div style=\"text-align:center\"><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:36px;font-weight:700\">64</div><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Puls</div><div style=\"margin:10px auto;width:46px;height:380px;background:var(--soft);border-radius:var(--radius);position:relative\"><div style=\"position:absolute;left:0;right:0;bottom:0;height:30%;background:var(--ac);border-radius:var(--radius)\"></div><div style=\"position:absolute;left:-6px;right:-6px;bottom:calc(30% - 6px);height:12px;background:var(--fg);border-radius:var(--radius)\"></div></div></div></div><div style=\"position:absolute;left:18px;right:18px;bottom:24px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Speichern</div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 2,
+       "B": 3,
+       "C": 4,
+       "D": 2,
+       "E": 4,
+       "F": 3,
+       "summe": 3.0
+      },
+      "zweit": {
+       "A": 2,
+       "B": 3,
+       "C": 4,
+       "D": 2,
+       "E": 4,
+       "F": 3,
+       "summe": 3.0
+      },
+      "mittel": 3.0
+     }
+    },
+    {
+     "name": "Zettel mit Zeilen",
+     "marke": "",
+     "text": "Wie ein Zettel vom Arzt: Zeilen „oben / unten / Puls“ mit Linien, Werte stehen auf der Linie, Notiz als letzte Zeile. Tastatur des iPhones.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Neuer Eintrag</div><div style=\"font-size:15px;color:var(--mute);margin-top:4px\">14.12. · 7:12</div></div><div style=\"margin:8px 22px;background:var(--tick);background-size:100% 46px;padding-top:4px\"><div style=\"display:flex;justify-content:space-between;height:46px;align-items:flex-end;font-size:18px\"><span>oben</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700\">128</span></div><div style=\"display:flex;justify-content:space-between;height:46px;align-items:flex-end;font-size:18px\"><span>unten</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700\">82</span></div><div style=\"display:flex;justify-content:space-between;height:46px;align-items:flex-end;font-size:18px\"><span>Puls</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700\">64</span></div><div style=\"display:flex;justify-content:space-between;height:46px;align-items:flex-end;font-size:18px\"><span>Notiz</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700\"></span></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:290px;background:var(--soft)\"></div><div style=\"position:absolute;left:18px;right:18px;bottom:300px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Speichern</div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 2,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 3,
+       "summe": 2.95
+      },
+      "zweit": {
+       "A": 3,
+       "B": 1,
+       "C": 4,
+       "D": 2,
+       "E": 4,
+       "F": 2,
+       "summe": 2.75
+      },
+      "mittel": 2.85
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Menüleiste",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (SmartBP)",
+     "marke": "marktfuehrer",
+     "text": "Nachgezeichnet: fünf Reiter mit Symbolen (Übersicht, Verlauf, Diagramme, Berichte, Mehr), Hinzufügen als Knopf auf der Startseite.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"background:var(--ac);color:var(--onac);padding:12px 20px 16px;font:700 22px var(--font)\">Zusammenfassung</div><div style=\"padding:24px 22px\"><div style=\"height:60px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:220px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--soft);display:flex;justify-content:space-around;padding-top:10px;font-size:12px\"><div style=\"text-align:center;color:var(--ac)\"><div style=\"font-size:22px\">&#8962;</div>Übersicht</div><div style=\"text-align:center;color:var(--mute)\"><div style=\"font-size:22px\">&#9776;</div>Verlauf</div><div style=\"text-align:center;color:var(--mute)\"><div style=\"font-size:22px\">&#8599;</div>Diagramme</div><div style=\"text-align:center;color:var(--mute)\"><div style=\"font-size:22px\">&#9636;</div>Berichte</div><div style=\"text-align:center;color:var(--mute)\"><div style=\"font-size:22px\">&#8943;</div>Mehr</div></div></div>"
+    },
+    {
+     "name": "Textreiter mit Etikett „+ Eintragen“ in der Mitte",
+     "marke": "",
+     "text": "Reiter nur als Wort (große Schrift, keine Symbol-Rätsel), aktiver Reiter mit Strich oben; in der Mitte ein beschriftetes Etikett „+ Eintragen“ statt rundem Plus.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:24px 22px\"><div style=\"height:60px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:220px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 3,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 3,
+       "summe": 3.7
+      },
+      "zweit": {
+       "A": 4,
+       "B": 3,
+       "C": 4,
+       "D": 4,
+       "E": 3,
+       "F": 2,
+       "summe": 3.4
+      },
+      "mittel": 3.55
+     }
+    },
+    {
+     "name": "Rundes Plus in der Mitte",
+     "marke": "",
+     "text": "Wortreiter, aber das Plus als runder Knopf über der Leiste (bisheriger Bau).",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:24px 22px\"><div style=\"height:60px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:220px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-22px;display:grid;place-items:center;font-size:30px\">+</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 3,
+       "C": 4,
+       "D": 4,
+       "E": 2,
+       "F": 3,
+       "summe": 3.3
+      },
+      "zweit": {
+       "A": 4,
+       "B": 3,
+       "C": 4,
+       "D": 4,
+       "E": 2,
+       "F": 3,
+       "summe": 3.3
+      },
+      "mittel": 3.3
+     }
+    },
+    {
+     "name": "Breiter Knopf über drei Reitern",
+     "marke": "empfehlung",
+     "text": "Nur drei Reiter (Heute, Verlauf, Bericht; Ich oben rechts), darüber ein breiter Knopf „Wert eintragen“ fest am unteren Rand.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"position:absolute;right:22px;top:52px;font:700 15px var(--font)\">Ich</div><div style=\"padding:24px 22px\"><div style=\"height:60px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:220px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div></div><div style=\"position:absolute;left:18px;right:18px;bottom:92px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Wert eintragen</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:80px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;padding-top:16px;font:700 16px var(--font)\"><span style=\"color:var(--ac)\">Heute</span><span style=\"color:var(--mute)\">Verlauf</span><span style=\"color:var(--mute)\">Bericht</span></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.25
+      },
+      "zweit": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.0
+      },
+      "mittel": 4.12
+     }
+    },
+    {
+     "name": "Seitenleiste mit Reitern als Etiketten",
+     "marke": "",
+     "text": "Reiter als Karteikarten-Etiketten am rechten Rand (wie ein Ringbuch); eigenständig, aber ungewohnt.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:24px 22px\"><div style=\"height:60px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:220px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div><div style=\"height:40px;background:var(--soft);margin-bottom:14px;border-radius:var(--radius)\"></div></div><div style=\"position:absolute;right:0;top:120px;width:44px\"><div style=\"writing-mode:vertical-rl;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);padding:14px 10px;margin-bottom:6px;font:700 14px var(--font)\">Heute</div><div style=\"writing-mode:vertical-rl;background:var(--card);color:var(--fg);border:var(--bw) solid var(--line);padding:14px 10px;margin-bottom:6px;font:700 14px var(--font)\">Verlauf</div><div style=\"writing-mode:vertical-rl;background:var(--card);color:var(--fg);border:var(--bw) solid var(--line);padding:14px 10px;margin-bottom:6px;font:700 14px var(--font)\">+ Eintragen</div><div style=\"writing-mode:vertical-rl;background:var(--card);color:var(--fg);border:var(--bw) solid var(--line);padding:14px 10px;margin-bottom:6px;font:700 14px var(--font)\">Bericht</div><div style=\"writing-mode:vertical-rl;background:var(--card);color:var(--fg);border:var(--bw) solid var(--line);padding:14px 10px;margin-bottom:6px;font:700 14px var(--font)\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 2,
+       "C": 4,
+       "D": 1,
+       "E": 5,
+       "F": 1,
+       "summe": 2.95
+      },
+      "zweit": {
+       "A": 3,
+       "B": 2,
+       "C": 4,
+       "D": 1,
+       "E": 5,
+       "F": 1,
+       "summe": 2.95
+      },
+      "mittel": 2.95
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Verlauf",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (SmartBP)",
+     "marke": "marktfuehrer",
+     "text": "Nachgezeichnet: Liste aller Messungen, je Zeile Datum, Wert, Puls und Farbbalken nach Leitlinie links, Filter oben.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"background:var(--ac);color:var(--onac);padding:12px 20px 16px;font:700 22px var(--font)\">Verlauf</div><div style=\"margin:0 16px;display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)\"><div style=\"width:6px;height:40px;background:#3BA55C;border-radius:3px\"></div><div style=\"flex:1\"><div style=\"font:700 20px var(--font)\">128/82</div><div style=\"font-size:13px;color:var(--mute)\">So · 7:10</div></div><div>&#9829; 60</div><div style=\"color:var(--mute)\">&#8250;</div></div><div style=\"margin:0 16px;display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)\"><div style=\"width:6px;height:40px;background:#E5B300;border-radius:3px\"></div><div style=\"flex:1\"><div style=\"font:700 20px var(--font)\">136/86</div><div style=\"font-size:13px;color:var(--mute)\">Sa · 7:11</div></div><div>&#9829; 61</div><div style=\"color:var(--mute)\">&#8250;</div></div><div style=\"margin:0 16px;display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)\"><div style=\"width:6px;height:40px;background:#3BA55C;border-radius:3px\"></div><div style=\"flex:1\"><div style=\"font:700 20px var(--font)\">127/82</div><div style=\"font-size:13px;color:var(--mute)\">Fr · 7:12</div></div><div>&#9829; 62</div><div style=\"color:var(--mute)\">&#8250;</div></div><div style=\"margin:0 16px;display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)\"><div style=\"width:6px;height:40px;background:#E5B300;border-radius:3px\"></div><div style=\"flex:1\"><div style=\"font:700 20px var(--font)\">133/85</div><div style=\"font-size:13px;color:var(--mute)\">Do · 7:13</div></div><div>&#9829; 63</div><div style=\"color:var(--mute)\">&#8250;</div></div><div style=\"margin:0 16px;display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)\"><div style=\"width:6px;height:40px;background:#3BA55C;border-radius:3px\"></div><div style=\"flex:1\"><div style=\"font:700 20px var(--font)\">129/83</div><div style=\"font-size:13px;color:var(--mute)\">Mi · 7:14</div></div><div>&#9829; 64</div><div style=\"color:var(--mute)\">&#8250;</div></div><div style=\"margin:0 16px;display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)\"><div style=\"width:6px;height:40px;background:#E5B300;border-radius:3px\"></div><div style=\"flex:1\"><div style=\"font:700 20px var(--font)\">138/87</div><div style=\"font-size:13px;color:var(--mute)\">Di · 7:15</div></div><div>&#9829; 65</div><div style=\"color:var(--mute)\">&#8250;</div></div><div style=\"margin:0 16px;display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)\"><div style=\"width:6px;height:40px;background:#E5B300;border-radius:3px\"></div><div style=\"flex:1\"><div style=\"font:700 20px var(--font)\">131/84</div><div style=\"font-size:13px;color:var(--mute)\">Mo · 7:16</div></div><div>&#9829; 66</div><div style=\"color:var(--mute)\">&#8250;</div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Verlauf</div><div style=\"width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-22px;display:grid;place-items:center;font-size:30px\">+</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>"
+    },
+    {
+     "name": "Protokoll mit Spalten Morgen und Abend",
+     "marke": "empfehlung",
+     "text": "Wie das Blatt beim Arzt: je Tag eine Zeile mit Spalte Morgen und Abend; Werte über dem eigenen Zielbereich mit Honig unterstrichen (kein Ampelrot). Oben Zeitraum, Stichwort-Etiketten und das Mittel nur der Auswahl.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Verlauf</div></div><div style=\"padding:0 22px\"><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:var(--ac);color:var(--onac);border-color:var(--ac)\">7 Tage</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">30 Tage</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">Alle</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">Nach Tablette</span></div><div style=\"margin:6px 22px;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:10px 12px;display:flex;justify-content:space-between\"><span style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);align-self:center\">Mittel Auswahl</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:24px;font-weight:700\">129/82</span></div><table style=\"margin:8px 22px;width:346px;border-collapse:collapse\"><tr style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\"><td style=\"padding:6px 0\">Tag</td><td>Morgen</td><td>Abend</td></tr><tr style=\"border-bottom:var(--bw) solid var(--soft)\"><td style=\"padding:11px 0;font-weight:700\">So<br><span style=\"font:400 12px var(--font);color:var(--mute)\">14.12.</span></td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">128/82</td><td style=\"color:var(--mute)\">—</td></tr><tr style=\"border-bottom:var(--bw) solid var(--soft)\"><td style=\"padding:11px 0;font-weight:700\">Sa<br><span style=\"font:400 12px var(--font);color:var(--mute)\">13.12.</span></td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;box-shadow:inset 0 -5px 0 var(--ac2)\">136/86</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">125/80</td></tr><tr style=\"border-bottom:var(--bw) solid var(--soft)\"><td style=\"padding:11px 0;font-weight:700\">Fr<br><span style=\"font:400 12px var(--font);color:var(--mute)\">12.12.</span></td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">127/82</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">119/76</td></tr><tr style=\"border-bottom:var(--bw) solid var(--soft)\"><td style=\"padding:11px 0;font-weight:700\">Do<br><span style=\"font:400 12px var(--font);color:var(--mute)\">11.12.</span></td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;box-shadow:inset 0 -5px 0 var(--ac2)\">133/85</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">128/81</td></tr><tr style=\"border-bottom:var(--bw) solid var(--soft)\"><td style=\"padding:11px 0;font-weight:700\">Mi<br><span style=\"font:400 12px var(--font);color:var(--mute)\">10.12.</span></td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">129/83</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">121/77</td></tr><tr style=\"border-bottom:var(--bw) solid var(--soft)\"><td style=\"padding:11px 0;font-weight:700\">Di<br><span style=\"font:400 12px var(--font);color:var(--mute)\">9.12.</span></td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;box-shadow:inset 0 -5px 0 var(--ac2)\">138/87</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">126/80</td></tr><tr style=\"border-bottom:var(--bw) solid var(--soft)\"><td style=\"padding:11px 0;font-weight:700\">Mo<br><span style=\"font:400 12px var(--font);color:var(--mute)\">8.12.</span></td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">131/84</td><td style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;\">124/79</td></tr></table><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.15
+      },
+      "zweit": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 3,
+       "summe": 3.9
+      },
+      "mittel": 4.03
+     }
+    },
+    {
+     "name": "Zeitleiste mit Spannen",
+     "marke": "",
+     "text": "Senkrechte Zeitleiste; jede Messung als waagrechte Spanne von unten bis oben, so sieht man Ausreißer sofort.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Verlauf</div></div><div style=\"display:flex;align-items:center;gap:12px;height:52px;border-left:var(--bw) solid var(--line);margin-left:30px;padding-left:16px\"><div style=\"width:108.80000000000001px;position:relative;height:14px\"><div style=\"position:absolute;left:35.2px;right:0;height:14px;background:var(--ac);border-radius:var(--radius)\"></div></div><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px\">128/82</span><span style=\"font-size:13px;color:var(--mute)\">So</span></div><div style=\"display:flex;align-items:center;gap:12px;height:52px;border-left:var(--bw) solid var(--line);margin-left:30px;padding-left:16px\"><div style=\"width:121.60000000000001px;position:relative;height:14px\"><div style=\"position:absolute;left:41.6px;right:0;height:14px;background:var(--ac);border-radius:var(--radius)\"></div></div><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px\">136/86</span><span style=\"font-size:13px;color:var(--mute)\">Sa</span></div><div style=\"display:flex;align-items:center;gap:12px;height:52px;border-left:var(--bw) solid var(--line);margin-left:30px;padding-left:16px\"><div style=\"width:107.2px;position:relative;height:14px\"><div style=\"position:absolute;left:35.2px;right:0;height:14px;background:var(--ac);border-radius:var(--radius)\"></div></div><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px\">127/82</span><span style=\"font-size:13px;color:var(--mute)\">Fr</span></div><div style=\"display:flex;align-items:center;gap:12px;height:52px;border-left:var(--bw) solid var(--line);margin-left:30px;padding-left:16px\"><div style=\"width:116.80000000000001px;position:relative;height:14px\"><div style=\"position:absolute;left:40.0px;right:0;height:14px;background:var(--ac);border-radius:var(--radius)\"></div></div><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px\">133/85</span><span style=\"font-size:13px;color:var(--mute)\">Do</span></div><div style=\"display:flex;align-items:center;gap:12px;height:52px;border-left:var(--bw) solid var(--line);margin-left:30px;padding-left:16px\"><div style=\"width:110.4px;position:relative;height:14px\"><div style=\"position:absolute;left:36.800000000000004px;right:0;height:14px;background:var(--ac);border-radius:var(--radius)\"></div></div><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px\">129/83</span><span style=\"font-size:13px;color:var(--mute)\">Mi</span></div><div style=\"display:flex;align-items:center;gap:12px;height:52px;border-left:var(--bw) solid var(--line);margin-left:30px;padding-left:16px\"><div style=\"width:124.80000000000001px;position:relative;height:14px\"><div style=\"position:absolute;left:43.2px;right:0;height:14px;background:var(--ac);border-radius:var(--radius)\"></div></div><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px\">138/87</span><span style=\"font-size:13px;color:var(--mute)\">Di</span></div><div style=\"display:flex;align-items:center;gap:12px;height:52px;border-left:var(--bw) solid var(--line);margin-left:30px;padding-left:16px\"><div style=\"width:113.60000000000001px;position:relative;height:14px\"><div style=\"position:absolute;left:38.400000000000006px;right:0;height:14px;background:var(--ac);border-radius:var(--radius)\"></div></div><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px\">131/84</span><span style=\"font-size:13px;color:var(--mute)\">Mo</span></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 3,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 3.35
+      },
+      "zweit": {
+       "A": 2,
+       "B": 3,
+       "C": 4,
+       "D": 2,
+       "E": 4,
+       "F": 3,
+       "summe": 3.0
+      },
+      "mittel": 3.17
+     }
+    },
+    {
+     "name": "Monatsraster",
+     "marke": "",
+     "text": "Monat als Raster, je Tag zwei Punkte (morgens, abends); Tipp auf den Tag zeigt die Werte. Gut für Lücken, schlecht für Zahlen.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Dezember</div></div><div style=\"display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:6px 16px\"><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">1<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">2<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">3<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">4<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">5<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">6<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">7<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">8<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">9<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">10<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">11<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">12<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">13<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">14<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">15<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">16<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">17<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">18<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">19<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">20<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac2)\"></span></div></div><div style=\"height:44px;border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:3px;font-size:12px\">21<div style=\"display:flex;gap:3px;margin-top:6px\"><span style=\"width:9px;height:9px;border-radius:50%;background:var(--ac)\"></span></div></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 2,
+       "B": 2,
+       "C": 3,
+       "D": 3,
+       "E": 3,
+       "F": 2,
+       "summe": 2.45
+      },
+      "zweit": {
+       "A": 2,
+       "B": 2,
+       "C": 3,
+       "D": 3,
+       "E": 3,
+       "F": 2,
+       "summe": 2.45
+      },
+      "mittel": 2.45
+     }
+    },
+    {
+     "name": "Liste mit Stichworten",
+     "marke": "",
+     "text": "Klassische Liste nach Tagen, Stichworte als kleine Etiketten unter jedem Wert.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Verlauf</div></div><div style=\"padding:0 22px\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">128/82 · Puls 60<br><span style=\"font-size:13px;color:var(--mute)\">Nach Tablette</span></span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">So 7:10</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">136/86 · Puls 61<br><span style=\"font-size:13px;color:var(--mute)\">Kaffee · Stress</span></span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">Sa 7:11</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">127/82 · Puls 62<br><span style=\"font-size:13px;color:var(--mute)\">Nach Tablette</span></span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">Fr 7:12</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">133/85 · Puls 63<br><span style=\"font-size:13px;color:var(--mute)\">Kaffee · Stress</span></span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">Do 7:13</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">129/83 · Puls 64<br><span style=\"font-size:13px;color:var(--mute)\">Nach Tablette</span></span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">Mi 7:14</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">138/87 · Puls 65<br><span style=\"font-size:13px;color:var(--mute)\">Kaffee · Stress</span></span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">Di 7:15</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">131/84 · Puls 66<br><span style=\"font-size:13px;color:var(--mute)\">Nach Tablette</span></span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">Mo 7:16</span></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 3,
+       "C": 4,
+       "D": 4,
+       "E": 3,
+       "F": 3,
+       "summe": 3.25
+      },
+      "zweit": {
+       "A": 3,
+       "B": 3,
+       "C": 4,
+       "D": 4,
+       "E": 3,
+       "F": 3,
+       "summe": 3.25
+      },
+      "mittel": 3.25
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Bericht und Diagramm",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (SmartBP)",
+     "marke": "marktfuehrer",
+     "text": "Nachgezeichnet: Liniendiagramm oben/unten vor farbigen Leitlinien-Bändern, Umschalter Tag/Woche/Monat, Tabelle Min/Max/Mittel, Teilen oben rechts.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"background:var(--ac);color:var(--onac);padding:12px 20px 16px;display:flex;justify-content:space-between;font:700 22px var(--font)\"><span>Diagramme</span><span>&#8679;</span></div><div style=\"margin:12px 16px;display:flex;background:var(--soft);border-radius:8px;font-size:14px\"><span style=\"flex:1;text-align:center;padding:6px;\">Tag</span><span style=\"flex:1;text-align:center;padding:6px;background:var(--card);border-radius:8px;font-weight:700\">Woche</span><span style=\"flex:1;text-align:center;padding:6px;\">Monat</span><span style=\"flex:1;text-align:center;padding:6px;\">Jahr</span></div><div style=\"margin:0 16px;height:260px;background:linear-gradient(#F4C7C3 0 25%,#FCE8B2 25% 50%,#C7E8C9 50%);border-radius:12px\"><svg width=\"358\" height=\"260\"><polyline points=\"20,70 70,45 120,80 170,60 220,90 270,52 330,72\" fill=\"none\" stroke=\"var(--ac)\" stroke-width=\"3\"/><polyline points=\"20,170 70,160 120,178 170,165 220,182 270,162 330,170\" fill=\"none\" stroke=\"var(--fg)\" stroke-width=\"3\"/></svg></div><div style=\"margin:14px 16px;background:var(--card);border-radius:12px;padding:0 14px\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Mittel</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">131/83</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Höchster</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">138/87</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Niedrigster</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">119/76</span></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-22px;display:grid;place-items:center;font-size:30px\">+</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>"
+    },
+    {
+     "name": "Spannen-Diagramm mit Zielband und Praxisblatt-Knopf",
+     "marke": "",
+     "text": "Eigenes Diagramm: je Tag eine Säule von unten bis oben (voll = morgens, Rahmen = abends) vor dem eigenen Zielband mit Skala wie am Messgerät; darunter drei große Mittelwerte und der breite Knopf „Blatt für die Praxis (PDF)“. Gratis.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Bericht</div><div style=\"font-size:15px;color:var(--mute);margin-top:4px\">8. bis 14. Dezember</div></div><div style=\"padding:0 22px\"><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:var(--ac);color:var(--onac);border-color:var(--ac)\">7 Tage</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">30 Tage</span><span style=\"display:inline-block;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:5px 10px;font:600 14px var(--font);margin:0 6px 6px 0;background:transparent;color:var(--fg)\">90 Tage</span></div><div style=\"position:relative;height:330px;margin:4px 0\"><div style=\"position:absolute;left:52px;right:22px;top:135.0px;height:110.00000000000001px;background:var(--soft)\"></div><div style=\"position:absolute;left:52px;top:117.0px;font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">eigener Zielbereich</div><div style=\"position:absolute;left:22px;top:0;width:24px;height:300px;background:var(--tick)\"></div><div style=\"position:absolute;left:60px;top:143.79999999999998px;width:10px;height:103.4px;background:var(--ac)\"></div><div style=\"position:absolute;left:74px;top:159.2px;width:10px;height:99.00000000000001px;border:var(--bw) solid var(--ac);box-sizing:border-box\"></div><div style=\"position:absolute;left:60px;top:306px;font:600 12px var(--font)\">Mo</div><div style=\"position:absolute;left:104px;top:128.39999999999998px;width:10px;height:112.2px;background:var(--ac)\"></div><div style=\"position:absolute;left:118px;top:154.79999999999998px;width:10px;height:101.2px;border:var(--bw) solid var(--ac);box-sizing:border-box\"></div><div style=\"position:absolute;left:104px;top:306px;font:600 12px var(--font)\">Di</div><div style=\"position:absolute;left:148px;top:148.2px;width:10px;height:101.2px;background:var(--ac)\"></div><div style=\"position:absolute;left:162px;top:165.79999999999998px;width:10px;height:96.80000000000001px;border:var(--bw) solid var(--ac);box-sizing:border-box\"></div><div style=\"position:absolute;left:148px;top:306px;font:600 12px var(--font)\">Mi</div><div style=\"position:absolute;left:192px;top:139.39999999999998px;width:10px;height:105.60000000000001px;background:var(--ac)\"></div><div style=\"position:absolute;left:206px;top:150.39999999999998px;width:10px;height:103.4px;border:var(--bw) solid var(--ac);box-sizing:border-box\"></div><div style=\"position:absolute;left:192px;top:306px;font:600 12px var(--font)\">Do</div><div style=\"position:absolute;left:236px;top:152.6px;width:10px;height:99.00000000000001px;background:var(--ac)\"></div><div style=\"position:absolute;left:250px;top:170.2px;width:10px;height:94.60000000000001px;border:var(--bw) solid var(--ac);box-sizing:border-box\"></div><div style=\"position:absolute;left:236px;top:306px;font:600 12px var(--font)\">Fr</div><div style=\"position:absolute;left:280px;top:132.79999999999998px;width:10px;height:110.00000000000001px;background:var(--ac)\"></div><div style=\"position:absolute;left:294px;top:157.0px;width:10px;height:99.00000000000001px;border:var(--bw) solid var(--ac);box-sizing:border-box\"></div><div style=\"position:absolute;left:280px;top:306px;font:600 12px var(--font)\">Sa</div><div style=\"position:absolute;left:324px;top:150.39999999999998px;width:10px;height:101.2px;background:var(--ac)\"></div><div style=\"position:absolute;left:324px;top:306px;font:600 12px var(--font)\">So</div></div><div style=\"display:flex;gap:8px;padding:0 22px\"><div style=\"flex:1;border-top:4px solid var(--ac);padding-top:6px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Morgens</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:22px;font-weight:700\">132/84</div></div><div style=\"flex:1;border-top:4px solid var(--ac);padding-top:6px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Abends</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:22px;font-weight:700\">124/79</div></div><div style=\"flex:1;border-top:4px solid var(--ac);padding-top:6px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Puls</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:22px;font-weight:700\">65</div></div></div><div style=\"position:absolute;left:18px;right:18px;bottom:96px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Blatt für die Praxis (PDF)</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 5,
+       "F": 3,
+       "summe": 4.1
+      },
+      "zweit": {
+       "A": 4,
+       "B": 3,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 3,
+       "summe": 3.7
+      },
+      "mittel": 3.9
+     }
+    },
+    {
+     "name": "Vorschau des Arztblatts",
+     "marke": "empfehlung",
+     "text": "Zeigt das PDF-Blatt verkleinert, so wie der Arzt es bekommt; Knopf „Senden“ darunter. Diagramm klein.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Bericht</div></div><div style=\"margin:6px 40px;height:440px;background:var(--card);border:var(--bw) solid var(--line);padding:18px;font-size:11px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:20px\">Blutdruck-Protokoll</div>8.–14.12.2026 · Mittel 129/82<div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Mo</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">131/84</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Di</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">138/87</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Mi</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">129/83</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Do</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">133/85</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Fr</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">127/82</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Sa</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">136/86</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">So</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">128/82</span></div></div><div style=\"position:absolute;left:18px;right:18px;bottom:96px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">Senden</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 3,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 3.95
+      },
+      "zweit": {
+       "A": 4,
+       "B": 3,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 3.95
+      },
+      "mittel": 3.95
+     }
+    },
+    {
+     "name": "Wochenmuster Morgen/Abend",
+     "marke": "",
+     "text": "Zwei Reihen Felder (morgens, abends) je Tag; Honig = über dem eigenen Ziel. Zeigt Muster, aber keine Zahlen.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Muster</div></div><div style=\"display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px 22px\"><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac2);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac2);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--ac);opacity:1\"></div><div style=\"height:36px;background:var(--soft);opacity:0.5\"></div></div><div style=\"padding:0 22px\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Morgens öfter hoch</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">2 von 7</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Abends</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">0 von 6</span></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 2,
+       "B": 3,
+       "C": 3,
+       "D": 2,
+       "E": 4,
+       "F": 4,
+       "summe": 2.95
+      },
+      "zweit": {
+       "A": 2,
+       "B": 3,
+       "C": 3,
+       "D": 1,
+       "E": 4,
+       "F": 4,
+       "summe": 2.85
+      },
+      "mittel": 2.9
+     }
+    },
+    {
+     "name": "Zwei Zeiträume im Vergleich",
+     "marke": "",
+     "text": "Diese 30 Tage gegen die 30 davor als zwei große Zahlenpaare mit Pfeil; Diagramm erst beim Tippen.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Vergleich</div></div><div style=\"display:flex;padding:20px 22px;gap:14px\"><div style=\"flex:1;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:14px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Nov.</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:34px;font-weight:700\">134/86</div></div><div style=\"flex:1;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:14px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)\">Dez.</div><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:34px;font-weight:700\">129/82</div></div></div><div style=\"padding:0 22px;font-size:18px\">5 zu 4 niedriger als im November.</div><div style=\"position:absolute;left:18px;right:18px;bottom:96px;background:var(--ac2);color:var(--onac2);border-radius:var(--radius);padding:17px 0;text-align:center;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:24px\">PDF für die Praxis</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Bericht</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 2,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 3.35
+      },
+      "zweit": {
+       "A": 3,
+       "B": 4,
+       "C": 2,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 3.35
+      },
+      "mittel": 3.35
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Profil „Ich“",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (SmartBP)",
+     "marke": "marktfuehrer",
+     "text": "Nachgezeichnet: Reiter „Mehr“ als lange Einstellungsliste mit farbigen Symbolquadraten, Premium-Werbung oben.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"background:var(--ac);color:var(--onac);padding:12px 20px 16px;font:700 22px var(--font)\">Mehr</div><div style=\"margin:12px 16px;background:var(--ac2);color:var(--onac2);border-radius:12px;padding:14px;font-weight:700\">Premium holen – ohne Werbung</div><div style=\"margin:0 16px;background:var(--card);border-radius:12px;padding:0 12px\"><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Grenzwerte</span><span style=\"color:var(--mute)\">&#8250;</span></div><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Erinnerungen</span><span style=\"color:var(--mute)\">&#8250;</span></div><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Apple Health</span><span style=\"color:var(--mute)\">&#8250;</span></div><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Exportieren</span><span style=\"color:var(--mute)\">&#8250;</span></div><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Profile</span><span style=\"color:var(--mute)\">&#8250;</span></div><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Einheiten</span><span style=\"color:var(--mute)\">&#8250;</span></div><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Hilfe</span><span style=\"color:var(--mute)\">&#8250;</span></div><div style=\"display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)\"><span style=\"width:28px;height:28px;border-radius:7px;background:var(--ac)\"></span><span style=\"flex:1\">Datenschutz</span><span style=\"color:var(--mute)\">&#8250;</span></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-22px;display:grid;place-items:center;font-size:30px\">+</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Ich</div></div></div>"
+    },
+    {
+     "name": "Karteikarte oben, Linienliste darunter",
+     "marke": "empfehlung",
+     "text": "Oben eine Karteikarte mit dem, was der Arzt vorgibt (Zielbereich, Messzeiten, Erinnerungen) in großer Schrift; darunter schlichte Linien ohne Symbolquadrate: Daten, Sprache, Abo verwalten oder kündigen; Hinweis „misst nicht“ am Ende.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Ich</div></div><div style=\"margin:4px 18px;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:4px 14px 8px;background:var(--card)\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:8px\">Vom Arzt</div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Zielbereich</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">135/85</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Messzeiten</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">7:00 · 20:00</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Erinnerung</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">an</span></div></div><div style=\"padding:10px 22px\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Daten exportieren (CSV)</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Sprache</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">Wie das iPhone</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Abo verwalten oder kündigen</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Hilfe und Datenschutz</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div></div><div style=\"padding:4px 22px;font-size:13px;color:var(--mute)\">Pulsbuch misst nicht und ersetzt keinen Arzt. Ihre Werte bleiben auf diesem iPhone.</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.15
+      },
+      "zweit": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.15
+      },
+      "mittel": 4.15
+     }
+    },
+    {
+     "name": "Drei Fragen statt Einstellungen",
+     "marke": "",
+     "text": "Einstellungen als drei große Fragen („Wann messen Sie?“ …) mit Antwort darunter; alles andere unter „Weiteres“.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Ich</div></div><div style=\"padding:4px 22px\"><div style=\"padding:14px 0;border-bottom:var(--bw) solid var(--line)\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:26px\">Wann messen Sie?</div><div style=\"font-size:17px;color:var(--ac)\">7:00 und 20:00</div></div><div style=\"padding:14px 0;border-bottom:var(--bw) solid var(--line)\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:26px\">Welcher Zielbereich?</div><div style=\"font-size:17px;color:var(--ac)\">unter 135 zu 85</div></div><div style=\"padding:14px 0;border-bottom:var(--bw) solid var(--line)\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:26px\">Wer liest mit?</div><div style=\"font-size:17px;color:var(--ac)\">nur Sie · Daten auf dem iPhone</div></div></div><div style=\"padding:10px 22px;color:var(--mute)\">Weiteres &#8250;</div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 2,
+       "E": 5,
+       "F": 3,
+       "summe": 3.65
+      },
+      "zweit": {
+       "A": 3,
+       "B": 4,
+       "C": 5,
+       "D": 3,
+       "E": 5,
+       "F": 3,
+       "summe": 3.9
+      },
+      "mittel": 3.77
+     }
+    },
+    {
+     "name": "Kacheln 2 × 2",
+     "marke": "",
+     "text": "Vier Kacheln (Ziel, Erinnerungen, Export, Abo). Schnell, aber ein typisches KI-Standardmuster.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Ich</div></div><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 22px\"><div style=\"height:130px;background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:14px\"><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:24px;font-weight:700\">135/85</div><div style=\"color:var(--mute)\">Zielbereich</div></div><div style=\"height:130px;background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:14px\"><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:24px;font-weight:700\">2×</div><div style=\"color:var(--mute)\">Erinnerungen</div></div><div style=\"height:130px;background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:14px\"><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:24px;font-weight:700\">CSV</div><div style=\"color:var(--mute)\">Export</div></div><div style=\"height:130px;background:var(--card);border:var(--bw) solid var(--soft);border-radius:var(--radius);padding:14px\"><div style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:24px;font-weight:700\">Jahr</div><div style=\"color:var(--mute)\">Abo</div></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 3,
+       "C": 3,
+       "D": 4,
+       "E": 1,
+       "F": 4,
+       "summe": 2.8
+      },
+      "zweit": {
+       "A": 2,
+       "B": 4,
+       "C": 3,
+       "D": 2,
+       "E": 3,
+       "F": 2,
+       "summe": 2.75
+      },
+      "mittel": 2.77
+     }
+    },
+    {
+     "name": "Alles auf einer Seite mit Abschnittsköpfen",
+     "marke": "",
+     "text": "Lange Seite mit großen Abschnittsköpfen (Messen, Daten, Konto) und Linien; wie bisher gebaut.",
+     "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box\"><div style=\"display:flex;justify-content:space-between;padding:14px 28px 4px;font:600 15px var(--font)\"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div><div style=\"padding:10px 22px 6px\"><div style=\"font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:38px;line-height:1\">Ich</div></div><div style=\"padding:0 22px\"><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:14px\">Messen</div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Erinnerungen</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Zielbereich</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:14px\">Daten</div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Export</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Sprache</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div><div style=\"font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:14px\">Konto</div><div style=\"display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:var(--bw) solid var(--soft)\"><span style=\"font-size:16px;\">Abo verwalten</span><span style=\"font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:17px\">&#8250;</span></div></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:var(--bw) solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 13px var(--font)\"><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Heute</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Verlauf</div><div style=\"background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:9px 14px;margin-top:-2px;font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:.02em;font-size:17px\">+ Eintragen</div><div style=\"color:var(--mute);border-top:3px solid transparent;padding-top:6px\">Bericht</div><div style=\"color:var(--fg);border-top:3px solid var(--ac);padding-top:6px\">Ich</div></div></div>",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 5,
+       "E": 2,
+       "F": 5,
+       "summe": 3.8
+      },
+      "zweit": {
+       "A": 4,
+       "B": 4,
+       "C": 3,
+       "D": 5,
+       "E": 2,
+       "F": 5,
+       "summe": 3.65
+      },
+      "mittel": 3.72
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-# Übergabe Pulsbuch (Bau-Chat „1 App-Programmierung › Blutdruck-Tagebuch (Konto 2)“) · Stand 14.12.2026
+# Übergabe Pulsbuch (Bau-Chat „1 App-Programmierung › Blutdruck-Tagebuch (Konto 2, Teil 2)“) · Stand 14.12.2026 ~16:45 Wien
 
 Auftrag (Steuerung Konto 2, 14.12.2026, gilt als Anweisung des Inhabers): Blutdruck- und Werte-Tagebuch (Rang 2 der
 Rangliste ohne Kapital) nach `docs/LEITBILD_VERFAHREN.md` führen. Übernommen von Konto 1 (Nachtrag „Konto 2 übernimmt die
@@ -55,12 +55,26 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   `koordination/projektseite/fragen/blutdruck-appstore-eintrag.json`). STORE.md in 8 Sprachen (Entwurf). SOLL.md um „Kein KI-Look“
   ergänzt (Umbau der Bildschirme steht aus, Astra-Abstimmung Nachtrag 17:45). Konto 1 ruht.
 
+- 14.12. ~16:45 Wien (Konto 2, Teil 2): CI-Lauf 49307426179 (8 Sprachen + Pflaume & Honig) **grün**. **Entwurfssatz C** nach SOLL
+  15:40–18:15 fertig: `entwuerfe/gen_c.py` → `entwuerfe/c/entwuerfe.json` (5 eigene Grundstile, 6 Bildschirme × 5 Varianten inkl.
+  SmartBP-Nachzeichnung), Bilder `c/bilder` (Endung -E = Platz 1), Blätter für Prüfer `c/blatt`, Astra-Blätter `c/astra`.
+  Bewertung A–F mit blindem zweitem Bewerter: `entwuerfe/bewertung.md` (`bewertung_c.py`), Abstand + Gegenproben bestanden.
+  Grundstil-Empfehlung **Quecksilbersäule** (Pflaume + Honig auf Hellgrau, Sofia Sans Extra Condensed / Schibsted Grotesk /
+  Azeret Mono). Stilregister (cznay1) eingetragen. **Astra Runde 1** eingereicht (`frage-design-pulsbuch-1`), siehe `entwuerfe/abstimmung.md`.
+
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
    `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen, pushen. Vorrang laut Startauftrag: SOLL-Nachträge
    16:30–18:15 (eigene Grundstile, `koordination/STILREGISTER.md`, Mindestabstand/Aufbau-Abstand zum Marktführer, feste Bewertung
    A–F mit `entwuerfe/bewertung.md`, Design-Abstimmung mit Astra → `entwuerfe/abstimmung.md`, kein KI-Look, Kostenrahmen 40 $),
    dann mit Platz 1 fertig bauen, Prüflauf über GitHub (ohne Mac-Abhängigkeit), TestFlight.
+   **Jetzt:** (a) Astra-Ergebnis `docs/qualitaet/gegenlesen/frage-design-pulsbuch-1.md` (cznay1) auswerten → `abstimmung.md`,
+   bei Abweichung Stellungnahme + Runde 2 (`frage-design-pulsbuch-2`, höchstens 3 Runden). (b) Entwurfs-Frage
+   `koordination/projektseite/fragen/blutdruck-entwuerfe.json` (Format wie handfest-entwuerfe.json, aus `c/entwuerfe.json`)
+   schreiben, Status „erledigt – vorab freigegeben“. (c) SwiftUI auf Satz C umbauen: Theme-Werte Quecksilbersäule (Schriften
+   einbinden), Start = Protokollzeile + Tabelle, Leiste = Heute/Verlauf/Bericht/Ich + breiter Knopf „Wert eintragen“, Verlauf =
+   Tabelle Morgen/Abend, Bericht = Blatt-Vorschau, Ich = Karte „Mit dem Arzt vereinbart“; Hinweise aus `bewertung.md` (15 pt min.,
+   Monospace nur für Werte, Legende/Achsen). Dann Prüflauf + TestFlight.
 1. Prüflauf 49290794979 auswerten (baut noch den Stand vor der Sprachauswahl), Fehler beheben, dann ein Lauf mit Sprachauswahl
    und TestFlight (testflight.yml).
 2. Wahl des Inhabers auf der Entwurfsseite abholen und umsetzen.

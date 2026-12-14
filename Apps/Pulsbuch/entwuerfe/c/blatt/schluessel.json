@@ -1,0 +1,68 @@
+{
+ "1": [
+  "1M.png",
+  "1A-E.png",
+  "1D.png",
+  "1B.png",
+  "1C.png"
+ ],
+ "2": [
+  "2C.png",
+  "2D.png",
+  "2B.png",
+  "2M.png",
+  "2A-E.png"
+ ],
+ "3": [
+  "3D.png",
+  "3C.png",
+  "3A-E.png",
+  "3B.png",
+  "3M.png"
+ ],
+ "4": [
+  "4B.png",
+  "4C.png",
+  "4A-E.png",
+  "4M.png",
+  "4D.png"
+ ],
+ "5": [
+  "5B.png",
+  "5C.png",
+  "5M.png",
+  "5D.png",
+  "5A-E.png"
+ ],
+ "6": [
+  "6D.png",
+  "6M.png",
+  "6C.png",
+  "6A-E.png",
+  "6B.png"
+ ],
+ "grau1": [
+  "1A-E.png",
+  "1M.png"
+ ],
+ "grau2": [
+  "2M.png",
+  "2A-E.png"
+ ],
+ "grau3": [
+  "3A-E.png",
+  "3M.png"
+ ],
+ "grau4": [
+  "4M.png",
+  "4A-E.png"
+ ],
+ "grau5": [
+  "5A-E.png",
+  "5M.png"
+ ],
+ "grau6": [
+  "6M.png",
+  "6A-E.png"
+ ]
+}
