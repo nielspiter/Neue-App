@@ -6,3 +6,7 @@
 - 14.12.2026 20:00 Annahme (Chat): Eigener Nutzen = jeder Preis (Foto vom Preisschild/Bildschirmfoto per KI, beliebiger Shop-Link) + Nachkauf-Wache. Kein eigener Server.
 - 14.12.2026 20:00 Annahme (Chat): Preisabruf direkt vom iPhone nur für vom Nutzer gespeicherte Seiten, höchstens stündlich, aus Strukturdaten der Seite (wie ein Browserbesuch). AGB-Prüfung als Hürde vor Veröffentlichung.
 - 14.12.2026 20:00 Annahme (Chat): Preis 1,99 €/Monat, 12,99 €/Jahr, 7 Tage Probe; gratis 3 Wachen.
+- 14.12.2026 23:30 Annahme (Chat, Teil 2): Platz 1 aus Claude + blindem Zweitbewerter wird gebaut, solange Astra wegen leerem OpenAI-Guthaben ausfällt; Astra-Runde wird nachgeholt, sobald Guthaben da ist (Hürde in HUERDEN.md).
+- 14.12.2026 23:30 Annahme (Chat, Teil 2): Wartender Prüflauf 49332429589 wird nicht durch einen neuen ersetzt (sonst Ende der Mac-Warteschlange); neue Änderungen kommen nach seinem Ergebnis auf den Prüflauf-Zweig.
+- 14.12.2026 23:30 Annahme (Chat, Teil 2): „Zurückholen“ legt einen fertigen Nachfrage-Text in die Zwischenablage und öffnet die Shop-Seite; ohne Link wird der Text geteilt. Nichts wird an uns übertragen.
+- 14.12.2026 23:30 Annahme (Chat, Teil 2): „Link erkannt“ prüft nur, ob ein Link kopiert ist (ohne Einfüge-Rückfrage); gelesen wird erst nach Tippen auf den Apple-Knopf „Einfügen“.
