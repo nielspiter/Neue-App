@@ -25,6 +25,15 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
+## Stand Teil 3 (15.12. ~00:15 Wien)
+- Erledigt: Name **Etavo** + App-Symbol „Etappen-E“ eingebaut (marke/logo-platz1-etappen-e*.svg, render_appicon.js, AppIcon hell/dunkel/getönt,
+  CFBundleDisplayName, Recipe displayName). SOLL 9c gebaut: Fragensuche (Themen), Abgabe-Bestätigung (Übungsprüfung), „Kurz gesagt“-Tipp + „Ganze Erklärung“
+  (+ Tests). Store-Texte 8 Sprachen (store/texte.md), Astra-Gegenlesen frage-store-fuehrerschein-1 eingereiht.
+- Auftrag 23:05 (leicht und modern): dunkler Stil „Leitlinie“ fällt durch. Claude-Entwürfe v2 (3 helle Grundstile Etappe/Grüne Welle/Morgenfahrt,
+  6 Bildschirme × V1 Marktführer + V2–V4) entstehen in entwuerfe/ (alt → entwuerfe/alt/). Astra: frage-prio-design-fuehrerschein-entwurf-2 (ersetzt -1).
+  Danach: Platz 1 nach Sources/Views/Style.swift übertragen (nur Palette/AppFont/Bausteine), Prüflauf, Frage koordination/projektseite/fragen/fuehrerschein-entwuerfe-v2.json.
+- Läufe: TestFlight 49390486075 und Prüflauf 49390977284 stehen weiter in der Warteschlange (Mac-Rechner aus). Nicht neu starten.
+
 ## Für den Nachfolger „… (Teil 3)“ (Stand 14.12. ~23:15 Wien)
 1. NAME + LOGO ÜBERNEHMEN: Claude-Blindbewertung (marke/bewertung-blind.md) = **Etavo** (17/20) + Symbol S4 = logo-astra-1 „Etappen-E“ (17/20);
    Astra nannte in Runde 1 unabhängig dasselbe Paar → Übereinstimmung, gilt (Annahme, entscheidungen/fuehrerschein.md). Astra-Runde 2
