@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 14:55 · Konto 1 · (Schritt) · Ergebnis: Prüflauf grün (49 Tests), Übersetzungen gegengelesen (4 Korrekturen), TestFlight 1.0 (145) hochgeladen, App-Store-Texte 8 Sprachen, Datenschutz-/Hilfeseite, Store-Fotos je Sprache gestartet
 - 14.12. 14:45 · Konto 1 · Startauftrag koordination/start/training.md („weiter bis zur Veröffentlichungsreife; mehrsprachig mit Sprachauswahl“) · Ergebnis: Sprachauswahl + 8 Sprachen, Name Satzbuch und Preis 2,99/21,99 € als Annahme, Prüflauf 49292082874 gestartet, Projektseiten-Datei training.json
 - 14.12. 04:05 · Konto 2 · (Schritt) · Ergebnis: Fragebogen aufs Tagebuch umgestellt (Ort, Tage pro Woche statt Übungsauswahl); neue Seite „Dein Start“ (`DiaryPlanView`) schlägt Einsteiger-Pläne vor und legt sie auf Wunsch als Routinen an; FRAGE Mac-Prüflauf an die Steuerung (Empfehlung ja)
 - 14.12. 03:50 · Konto 2 · (Schritt) · Ergebnis: Unabhängige Durchsicht des unkompilierten Codes: keine Übersetzungsfehler mehr gefunden (einziger Fund, doppeltes `Equipment`, war schon behoben); eingearbeitet: Pausen-Uhr endet auch nach Rückkehr aus dem Hintergrund, Muskel-Filter gleich für eigene Übungen, Rekorde im Verlauf in einem Durchgang; dazu Pausen-Einstellungen, CSV-Export der Trainings, „Alle Daten löschen“ inkl. Tagebuch, Bildschirmfoto-Liste auf neue Reiter

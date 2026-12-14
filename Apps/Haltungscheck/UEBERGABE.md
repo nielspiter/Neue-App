@@ -8,12 +8,15 @@
   (Schlüssel = englischer Name). Test `Tests/LanguageTests.swift`. Kern-Bildschirme folgen bis zur Kern-Aufgabe der iPhone-Sprache.
 - **8 Sprachen** de, en, fr, es, it, pt, nl, pl (je 638 Einträge, check_strings OK). Gegenlesen durch zweites Modell erledigt: 4 Korrekturen (es tab.train, it/pt faults.fixed, pl video.start.d).
 - `scripts/aktive_apps.txt` (nur dieser Zweig): Haltungscheck ergänzt, sonst baut die CI die App nicht.
-- Prüflauf: https://github.com/nielspiter/Neue-App/actions/runs/49292082874 (Ergebnis in VERLAUF.md).
+- Prüflauf 49292082874: **grün** (Bau + 49 Tests). **TestFlight 1.0 (145)** hochgeladen (Lauf 49296969458).
+- App-Store-Texte 8 Sprachen: `store/<sprache>.md` (Grenzen geprüft mit `store/pruefen.py`); Datenschutz-/Hilfeseite `docs/haltungscheck/` auf Satzbuch + Tagebuch.
+- App-Store-Fotos je Sprache: Zeilen `s-<sprache>-…` in `screenshots.txt` (Startargument `-app.language`), Lauf 49300414632.
+- Offen aus der Durchsicht: Kern-Bildschirme (Bezahlseite, Einstellungen, „Alle Daten löschen“) zeigen in FR–PL Englisch bis zur Kern-Aufgabe; `APP.md` beschreibt noch die alte Foto-App (Datenblatt nachziehen); Platzhalter Name/Anschrift auf den Webseiten.
 
 ## Nächste Schritte
-1. Prüflauf grün machen (Fehler beheben, je Testversion ein Lauf).
-2. TestFlight (`testflight.yml`) für Haltungscheck, Link in projektseite/projekte/training.json → ergebnisse.
-3. App-Store-Texte und Bildschirmfotos in 8 Sprachen; Datenschutzseite.
+1. ~~Prüflauf~~, ~~TestFlight~~, ~~Store-Texte~~ erledigt. Store-Fotos prüfen und ablegen.
+2. `APP.md` auf Satzbuch/Tagebuch nachziehen (Datenblatt unverändert gültig prüfen).
+3. Rückmeldung des Inhabers zur Testversion einarbeiten.
 4. Video-Auswertungen (docs/leitbild/videos/Haltungscheck/) einarbeiten, sobald geliefert.
 5. Einreichen nur mit Ja des Inhabers (Frage als Datei).
 
