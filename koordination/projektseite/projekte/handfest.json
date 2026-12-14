@@ -16,7 +16,7 @@
   "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
   "ampel": "gruen",
   "fortschritt": 80,
-  "stand": "Konto 2 arbeitet. Testversion 1.0.0 (2) mit den neuen Bildschirmen ist auf TestFlight (Prüflauf grün). Rechnung-Formular nach Astra verbessert. Internationaler Name wird mit Astra gesucht (Vorschläge: Fakto, Ofero).",
+  "stand": "Konto 2 arbeitet. Design mit Astra abgestimmt (Einigung). Abläufe verbessert (E-Rechnung, Schlussrechnung). Namenswahl läuft (Kandidaten Fakto, Metriva, Riveto, Sumivo). Testversion 1.0.0 (2) auf TestFlight.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
   "naechstes": "Prüflauf + TestFlight Fassung 1.0.0 (2); danach XRechnung-Prüfung (KoSIT) und App-Store-Texte in 8 Sprachen.",
@@ -306,7 +306,7 @@
       "titel": "Internationaler Name: je ≥ 8 Vorschläge Claude und Astra, Prüfung Marken/App Store/Domains/8 Sprachen, gemeinsame Wahl",
       "status": "offen",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "Vorschläge: Claude Fakto, Astra Sumivo. Blinder Prüfer: Fakto 19, Riveto 18, Metriva 18 – Fakto evtl. zu beschreibend, Sumivo nah an SumUp. Astras blinde Bewertung läuft.",
       "link": "",
       "stunden": 4
     },
@@ -412,11 +412,12 @@
       "nr": 19.5,
       "phase": "Design",
       "titel": "Design-Abstimmung mit Astra (Aufbau-Abstand, kein KI-Look, bis 3 Runden)",
-      "status": "in Arbeit",
-      "datum": "2026-12-15",
-      "ergebnis": "Runde 1 fertig: Astras Wahl übernommen (Start nach Zustand gruppiert, Angebote aufklappbar, Mehr mit Briefkopf, Plus mit zwei Wegen) und gebaut; Runde 2 angefragt.",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Einigung nach Runde 2: Astra stimmt allen 7 Bildschirmen zu (vorab freigegeben). Offene Ablauf-Punkte als eigene Aufgaben.",
       "link": "",
-      "stunden": 4
+      "stunden": 4,
+      "stunden_ist": 4
     },
     {
       "nr": 19.6,
@@ -434,7 +435,28 @@
       "titel": "Internationaler Name + Logo mit Astra (ersetzt „Handfest“)",
       "status": "in Arbeit",
       "datum": "2026-12-15",
-      "ergebnis": "10 eigene Namen (Platz 1 Fakto, 2 Ofero); Astra-Vorschläge angefragt. Markenprüfung vor Veröffentlichung (Hürde).",
+      "ergebnis": "Vorschläge: Claude Fakto, Astra Sumivo. Blinder Prüfer: Fakto 19, Riveto 18, Metriva 18 – Fakto evtl. zu beschreibend, Sumivo nah an SumUp. Astras blinde Bewertung läuft.",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 19.8,
+      "phase": "Bau",
+      "titel": "Abläufe nach Astra: E-Rechnung nicht still durch PDF ersetzen, kein doppeltes Umwandeln, Schlussrechnung mit Abschlägen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut mit Tests; Prüflauf läuft.",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 19.9,
+      "phase": "Bau",
+      "titel": "Ausgestellte Rechnungen festschreiben (spätere Firmenänderung ändert alte Rechnung nicht); Zustandsregeln für Erinnern",
+      "status": "offen",
+      "datum": "2026-12-15",
+      "ergebnis": "",
       "link": "",
       "stunden": 3
     },
