@@ -13,8 +13,8 @@ Grundlage: Branchenreport 4.12. (Reserve, „Börse & Geldanlage-Info“, US ~95
 Keine weitere Chart- oder Handels-App. Depotlupe ist ein **Depot-Begleiter für Einsteiger und Ältere im DACH-Raum**, der die
 **eigenen Unterlagen** versteht: Abrechnung, Depotauszug oder Dividendengutschrift fotografieren oder als PDF teilen →
 die App liest Wertpapier, Stückzahl, Kurs, Gebühren, Steuern und Ausschüttungen heraus und erklärt in einfachen Worten:
-1. **Kosten-Röntgen**: Was kostet mich mein Depot im Jahr in Euro (Ordergebühren, Depotgebühr, laufende Fondskosten)?
-2. **Freibetrag-Uhr**: Wie viel vom Sparer-Pauschbetrag (DE 1.000 €/2.000 €) ist verbraucht? (AT: KESt-Übersicht, CH: Hinweis Verrechnungssteuer.)
+1. **Kosten-Röntgen**: Was kostet mich mein Depot laufend im Jahr in Euro (Depotgebühr + laufende Fondskosten/TER)? Einmalige Ordergebühren der letzten 12 Monate stehen getrennt daneben (Blindbewertung 14.12.: nicht vermischen).
+2. **Steuer-Zählwerk je Land**: DE Freibetrag-Uhr (Sparer-Pauschbetrag 1.000 €/2.000 € verbraucht), AT „KESt einbehalten dieses Jahr“, CH „Verrechnungssteuer einbehalten, teils rückforderbar“. Ziffern verkleinern sich ab 5 Stellen.
 3. **Ausschüttungs-Kalender** aus den echten Gutschriften, mit Monatsstreifen.
 4. **Klumpen-Blick**: Länder, Branchen, Anbieter und Einzelwerte, die zu viel Gewicht haben – als Feststellung, nie als Rat.
 5. **Wörterbuch** an jeder Zahl („TER“, „thesaurierend“, „Vorabpauschale“), 8 Sprachen.
