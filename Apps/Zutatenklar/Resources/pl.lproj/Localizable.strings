@@ -19,7 +19,7 @@
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Bez wieprzowiny, bez alkoholu, mięso tylko z właściwego uboju";
 "diet.halal.short" = "H";
-"diet.kosher" = "Koszerne";
+"diet.kosher" = "Koszerna";
 "diet.kosher.sub" = "Wykrywa niepasujące składniki; koszerność potwierdza tylko certyfikat";
 "diet.kosher.short" = "K";
 "diet.vegetarian" = "Wegetariańska";
@@ -75,13 +75,13 @@
 "scan.title" = "Sfotografuj listę składników";
 "scan.button" = "Sprawdź składniki";
 "scan.tip.1" = "Cała lista w kadrze, od „Składniki” do ostatniego słowa.";
-"scan.tip.2" = "Trzymaj prosto, bez odblasków. Wygładź wygięte opakowania.";
+"scan.tip.2" = "Trzymaj telefon prosto, bez odblasków. Wygładź wygięte opakowania.";
 "scan.tip.3" = "Zdjęcie trafia do usługi AI tylko do odczytu, nie jest przez nas przechowywane ani używane do trenowania. Twój profil zostaje na iPhonie.";
 "scan.step.1" = "Odczytywanie listy składników";
 "scan.step.2" = "Rozdzielanie składników i E-numerów";
 "scan.step.3" = "Rozpoznawanie pochodzenia i certyfikatów";
 "scan.step.4" = "Porównywanie z twoim profilem";
-"scan.consent.note" = "Twój profil (halal, koszerne, wegetariańska, wegańska) nie jest wysyłany. Porównanie odbywa się na twoim iPhonie.";
+"scan.consent.note" = "Twój profil (halal, koszerna, wegetariańska, wegańska) nie jest wysyłany. Porównanie odbywa się na twoim iPhonie.";
 "scan.extra.rest" = "Reszta listy";
 "scan.extra.rest.hint" = "Jeśli lista ciągnie się za rogiem opakowania.";
 "scan.extra.seal" = "Certyfikat lub logo";
@@ -110,7 +110,7 @@
 "result.read" = "Odczytany tekst";
 "result.raw" = "Cały tekst jak na opakowaniu";
 "result.edit" = "Popraw tekst i sprawdź ponownie";
-"result.traces" = "Może zawierać śladowe ilości: %@. Śladowe ilości nie są składnikiem; czy cię dotyczą, decydujesz sam.";
+"result.traces" = "Może zawierać śladowe ilości: %@. Śladowe ilości nie są składnikiem; czy cię dotyczą, to ty decydujesz.";
 "result.disclaimer" = "Zutatenklar nie wydaje orzeczeń religijnych. „Nie znaleziono wątpliwego składnika” oznacza tylko, że na liście nic temu nie przeczy. W razie wątpliwości liczy się certyfikat, producent lub twój autorytet religijny.";
 "result.source" = "Ocena z tabeli Zutatenklar (stan na %@, ważna do %@). Składniki, których nie ma w tabeli, są oznaczone jako „przypuszczenie AI”.";
 "product.unknown" = "Produkt bez nazwy";
@@ -134,7 +134,7 @@
 "topic.applied.line" = "Według twoich ustawień: ten wynik odbiega od typowej interpretacji.";
 "topic.applied.line.open" = "Zobacz w profilu";
 "profile.topics" = "Kwestie sporne";
-"profile.topics.footer" = "Tutaj interpretacje się różnią. Decydujesz sam; aplikacja nie wskazuje żadnej szkoły prawnej i nie wydaje ocen.";
+"profile.topics.footer" = "Tutaj interpretacje się różnią. To ty decydujesz; aplikacja nie wskazuje żadnej szkoły prawnej i nie wydaje ocen.";
 "result.share" = "Udostępnij wynik";
 "shelf.search" = "Szukaj produktu lub marki";
 "result.ask" = "Zapytaj";
@@ -145,7 +145,7 @@
 "followup.s.alcohol" = "Ile alkoholu zostaje w produkcie?";
 "followup.placeholder" = "Własne pytanie o ten składnik";
 "followup.send" = "Zapytaj";
-"followup.loading" = "Odpowiedź się pisze …";
+"followup.loading" = "Trwa pisanie odpowiedzi …";
 "followup.error" = "W tej chwili nie można odpowiedzieć. Spróbuj ponownie później.";
 "followup.answer" = "Odpowiedź";
 "followup.needs.maker" = "Wyjaśnić to może tylko producent. Gotowe pytanie znajdziesz w wyniku.";
@@ -157,7 +157,7 @@
 "q.welcome.l2" = "Karmin (E120): wątpliwe";
 "q.welcome.l2.detail" = "Z owadów, interpretacje się różnią";
 "q.welcome.l3" = "3 pytania do producenta";
-"q.welcome.l3.detail" = "Gotowe do wysłania, wysyłasz je sam";
+"q.welcome.l3.detail" = "Gotowe do wysłania, ty je wysyłasz";
 "q.welcome.foot" = "Przykład dla „Halal, typowa interpretacja”. 10 sprawdzeń za darmo, leksykon zawsze za darmo.";
 "demo.partial.tip" = "Reszta listy jest ucięta. Sfotografuj ją jeszcze raz.";
 "share.card" = "Udostępnij jako obraz";
@@ -177,7 +177,7 @@
 "readable.partial" = "Odczytano część listy";
 "readable.unreadable" = "Nieczytelne";
 "seal.seen" = "Widoczny certyfikat: %@";
-"seal.hint" = "Nadrukowany przez producenta, niesprawdzony przez Zutatenklar. Sam oceń, czy ufasz instytucji, która go wydała.";
+"seal.hint" = "Nadrukowany przez producenta, niesprawdzony przez Zutatenklar. Oceń we własnym zakresie, czy ufasz instytucji, która go wydała.";
 "basis.table" = "Z tabeli Zutatenklar";
 "basis.label" = "Pochodzenie podane na opakowaniu";
 "basis.user" = "Twoja informacja";
@@ -245,7 +245,7 @@
 "report.correct" = "Popraw samodzielnie";
 "report.correct.d" = "Źle odczytano? Popraw tekst, a Zutatenklar od razu sprawdzi ponownie.";
 "report.send" = "Wyślij uwagę do Zutatenklar";
-"report.send.d" = "Wysyłany jest tylko odczytany tekst z ocenami, bez zdjęcia i bez profilu. Sam wybierasz, jak go wyślesz.";
+"report.send.d" = "Wysyłany jest tylko odczytany tekst z ocenami, bez zdjęcia i bez profilu. To ty wybierasz, jak go wyślesz.";
 "report.support" = "Pomoc i kontakt";
 "report.subject" = "Zutatenklar: uwaga dotycząca oceny";
 "report.text.head" = "Uwaga dotycząca „%@”. Ta ocena jest moim zdaniem błędna:";
@@ -261,7 +261,7 @@
 "lex.footer" = "Stan na %@, wpisy: %d. Nazwy i numery według unijnego wykazu dodatków do żywności (rozporządzenie (WE) nr 1333/2008). Pochodzenie i ocenę zebrał Zutatenklar, bez gwarancji.";
 "lex.origin" = "Możliwe pochodzenie";
 "lex.rules" = "Ocena według diety";
-"lex.rules.footer" = "Pokazano dla twojego ustawienia „%@”. Czy tego przestrzegasz, decydujesz sam.";
+"lex.rules.footer" = "Pokazano dla twojego ustawienia „%@”. Czy tego przestrzegasz, to ty decydujesz.";
 "lex.disputed" = "typowo: %@ · rygorystycznie: %@";
 "lex.ask" = "Pytanie do producenta";
 "lex.copy" = "Kopiuj pytanie";

@@ -41,3 +41,21 @@ final class LanguageChoiceTests: XCTestCase {
         }
     }
 }
+
+/// Zutaten-Tabelle in den weiteren Sprachen: jede Datei deckt alle Einträge ab, E-Nummern bleiben Sache der Tabelle.
+final class LexiconTranslationTests: XCTestCase {
+    func testEveryExtraLanguageCoversAllEntries() {
+        let ids = Set(Lexicon.shared.entries.map(\.id))
+        for code in ["fr", "es", "it", "pt", "nl", "pl"] {
+            let table = LexiconTranslations.table(code)
+            XCTAssertEqual(Set(table.keys), ids, code)
+            XCTAssertTrue(table.values.allSatisfy { !$0.name.isEmpty && !$0.why.isEmpty }, code)
+        }
+    }
+
+    func testGermanAndEnglishUseTheTableItself() {
+        XCTAssertNil(LexiconTranslations.entry("e120", language: "de"))
+        XCTAssertNil(LexiconTranslations.entry("e120", language: "en"))
+        XCTAssertNotNil(LexiconTranslations.entry("e120", language: "fr"))
+    }
+}

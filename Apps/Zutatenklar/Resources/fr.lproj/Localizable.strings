@@ -75,7 +75,7 @@
 "scan.title" = "Photographier la liste des ingrédients";
 "scan.button" = "Vérifier les ingrédients";
 "scan.tip.1" = "Toute la liste dans l’image, de « Ingrédients » jusqu’au dernier mot.";
-"scan.tip.2" = "Tiens droit, sans reflet. Aplatis les emballages bombés.";
+"scan.tip.2" = "Tiens l’appareil bien droit, sans reflet. Aplatis les emballages bombés.";
 "scan.tip.3" = "La photo est envoyée au service d’IA uniquement pour être lue ; nous ne la conservons pas et elle n’est pas utilisée pour l’entraînement. Ton profil reste sur l’iPhone.";
 "scan.step.1" = "Lecture de la liste des ingrédients";
 "scan.step.2" = "Séparation des ingrédients et des numéros E";

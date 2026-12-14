@@ -157,7 +157,7 @@
 "q.welcome.l2" = "Carmín (E120): dudoso";
 "q.welcome.l2.detail" = "De insectos, las interpretaciones difieren";
 "q.welcome.l3" = "3 preguntas al fabricante";
-"q.welcome.l3.detail" = "Ya redactadas, tú mismo las envías";
+"q.welcome.l3.detail" = "Ya redactadas, las envías tú";
 "q.welcome.foot" = "Ejemplo para «Halal, interpretación habitual». 10 revisiones gratis, léxico siempre gratis.";
 "demo.partial.tip" = "El resto de la lista está cortado. Fotografíalo otra vez.";
 "share.card" = "Compartir como imagen";
@@ -177,7 +177,7 @@
 "readable.partial" = "Lista leída en parte";
 "readable.unreadable" = "Ilegible";
 "seal.seen" = "Sello visto: %@";
-"seal.hint" = "Impreso por el fabricante, no comprobado por Zutatenklar. Comprueba tú mismo si confías en la entidad.";
+"seal.hint" = "Impreso por el fabricante, no comprobado por Zutatenklar. Comprueba si confías en la entidad.";
 "basis.table" = "Según la tabla de Zutatenklar";
 "basis.label" = "Origen indicado en el envase";
 "basis.user" = "Tu dato";
@@ -242,7 +242,7 @@
 "edit.hint" = "Un ingrediente por línea, como en el envase. Zutatenklar revisa las líneas nuevas o cambiadas con su tabla; lo que no conoce se considera dudoso.";
 "edit.recheck" = "Revisar de nuevo";
 "report.button" = "Informar de un error";
-"report.correct" = "Corregir yo mismo";
+"report.correct" = "Corregirlo yo";
 "report.correct.d" = "¿Mal leído? Corrige el texto y Zutatenklar revisa de nuevo al instante.";
 "report.send" = "Enviar un aviso a Zutatenklar";
 "report.send.d" = "Solo se adjunta el texto leído con las clasificaciones, sin foto ni perfil. Tú eliges cómo enviarlo.";
@@ -313,7 +313,7 @@
 "badge.first_check.d" = "Primera lista de ingredientes revisada.";
 "badge.checks_10" = "Ojo atento";
 "badge.checks_10.d" = "Diez listas de ingredientes revisadas.";
-"badge.asked" = "Preguntón";
+"badge.asked" = "Consultado";
 "badge.asked.d" = "Primera pregunta a un fabricante.";
 "badge.answered" = "Aclarado";
 "badge.answered.d" = "Una respuesta introducida y revisada de nuevo.";

@@ -54,11 +54,13 @@ struct LexiconEntry: Codable, Identifiable, Equatable {
         }
     }
 
-    /// Die Tabelle hat Deutsch und Englisch; andere App-Sprachen zeigen bis zur Übersetzung der Tabelle Englisch.
+    /// Die Tabelle selbst hat Deutsch und Englisch; die übrigen App-Sprachen kommen aus `Resources/lexicon.<code>.json`
+    /// (nur Anzeige: Name, Grund, Frage). Fehlt dort etwas, gilt Englisch.
     private static var isGerman: Bool { AppLanguageChoice.current == "de" }
-    var name: String { Self.isGerman ? de : en }
-    var why: String { Self.isGerman ? whyDe : whyEn }
-    var ask: String { Self.isGerman ? askDe : askEn }
+    private var translated: LexiconTranslation? { LexiconTranslations.entry(id, language: AppLanguageChoice.current) }
+    var name: String { Self.isGerman ? de : (translated?.name.nonEmpty ?? en) }
+    var why: String { Self.isGerman ? whyDe : (translated?.why.nonEmpty ?? whyEn) }
+    var ask: String { Self.isGerman ? askDe : (translated.map(\.ask) ?? askEn) }
     var isAdditive: Bool { !e.isEmpty }
     var title: String { e.isEmpty ? name : "\(e) · \(name)" }
     /// Mehrere mögliche Herkünfte: Die Angabe auf der Packung entscheidet.
@@ -196,7 +198,41 @@ final class Lexicon {
             entry.e.lowercased().replacingOccurrences(of: " ", with: "").contains(q)
                 || Self.fold(entry.de).replacingOccurrences(of: " ", with: "").contains(q)
                 || Self.fold(entry.en).replacingOccurrences(of: " ", with: "").contains(q)
+                || Self.fold(entry.name).replacingOccurrences(of: " ", with: "").contains(q)
                 || entry.keys.contains { Self.fold($0).replacingOccurrences(of: " ", with: "").contains(q) }
         }
     }
+}
+
+
+/// Übersetzung eines Tabellen-Eintrags in eine weitere App-Sprache (FR, ES, IT, PT, NL, PL).
+struct LexiconTranslation: Codable, Equatable {
+    let name: String
+    let why: String
+    let ask: String
+}
+
+/// Lädt `Resources/lexicon.<code>.json` einmal je Sprache (nur Anzeige; die Einstufung bleibt in `Lexicon.json`).
+enum LexiconTranslations {
+    private static var cache: [String: [String: LexiconTranslation]] = [:]
+    private static let lock = NSLock()
+
+    static func entry(_ id: String, language: String, bundle: Bundle = .main) -> LexiconTranslation? {
+        guard language != "de", language != "en" else { return nil }
+        return table(language, bundle: bundle)[id]
+    }
+
+    static func table(_ language: String, bundle: Bundle = .main) -> [String: LexiconTranslation] {
+        lock.lock(); defer { lock.unlock() }
+        if let cached = cache[language] { return cached }
+        let loaded = bundle.url(forResource: "lexicon.\(language)", withExtension: "json")
+            .flatMap { try? Data(contentsOf: $0) }
+            .flatMap { try? JSONDecoder().decode([String: LexiconTranslation].self, from: $0) } ?? [:]
+        cache[language] = loaded
+        return loaded
+    }
+}
+
+private extension String {
+    var nonEmpty: String? { isEmpty ? nil : self }
 }
