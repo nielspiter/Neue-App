@@ -3,8 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
-/// Aussehen nach Platz 1 der Entwurfsseite (`entwuerfe/index.html`): Asphalt-Blaugrau, Signalgelb nur für Fristen,
-/// tabellarische Ziffern. Aufbau-Variante laut `SOLL.md` Abschnitt 6.
+/// Aussehen nach Platz 1 der Entwurfsrunde 14.12. (Grundstil „Wegweiser“, `entwuerfe/theme-platz1.md`): Schilderblau,
+/// Signalgelb nur für Fristen und Lücken, tabellarische Ziffern. Werte zentral in `Views/WegStyle.swift`. Aufbau-Variante laut `SOLL.md` Abschnitt 6.
 enum AppRecipe {
     /// Erster Stand ohne KI: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "wegbuch"
@@ -15,7 +15,7 @@ enum AppRecipe {
             accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
             fontDesign: .default,
-            cornerRadius: 8,
+            cornerRadius: W.radius,
             scanSymbol: "plus",
             surface: .filled,
             buttonShape: .block,
@@ -109,24 +109,15 @@ enum AppRecipe {
     }
 }
 
-/// Farben „Asphalt“, hell und dunkel. Gelb nur für Fristen und Warnungen.
+/// Farben für die Kern-Bausteine (Fragebogen, Bezahlseite, Profil). Kommen aus den zentralen Stil-Werten
+/// (`Views/WegStyle.swift`), damit ein Stilwechsel nur dort passiert. Gelb nur für Fristen und Lücken.
 enum Palette {
-    static let accent = dynamic(0x33414E, 0x9FB3C4)
-    static let onAccent = dynamic(0xFFFFFF, 0x11161B)
-    static let card = dynamic(0xFFFFFF, 0x1D252C)
-    static let muted = dynamic(0x5B6773, 0x9AA6B1)
-    static let line = dynamic(0xDDE3E9, 0x2A343D)
-    static let chip = dynamic(0xDDE3E9, 0x2A343D)
-    static let signal = Color(red: 0xF4 / 255, green: 0xB4 / 255, blue: 0)
-    static let signalSoft = dynamic(0xFFF8E1, 0x3A3115)
-    static let signalText = dynamic(0x7A5B00, 0xF4C94A)
-    static let ink = dynamic(0x1D252C, 0xE7EDF2)
-
-    static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(UIColor { traits in
-            let v = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
-                           blue: CGFloat(v & 0xFF) / 255, alpha: 1)
-        })
-    }
+    static var accent: Color { W.ac }
+    static var onAccent: Color { W.onAc }
+    static var card: Color { W.card }
+    static var muted: Color { W.mute }
+    static var line: Color { W.line }
+    static var chip: Color { W.bg }
+    static var signal: Color { W.ac2 }
+    static var ink: Color { W.fg }
 }

@@ -5,6 +5,10 @@ import PhotoCore
 enum Sheet: Identifiable {
     case plus
     case newTrip
+    /// Fahrt von Hand mit vorgewähltem Ziel (Etikett „Zuletzt:“ im Plus-Menü).
+    case newTripTo(String)
+    /// Lücke nachtragen: Fahrt von Hand mit Tacho von–bis.
+    case fillGap(Double, Double)
     case edit(Trip)
     case odometer
     case record
@@ -13,14 +17,24 @@ enum Sheet: Identifiable {
         switch self {
         case .plus: return "plus"
         case .newTrip: return "new"
+        case .newTripTo(let to): return "new-\(to)"
+        case .fillGap(let a, let b): return "gap-\(a)-\(b)"
         case .edit(let trip): return "edit-\(trip.id)"
         case .odometer: return "odo"
         case .record: return "record"
         }
     }
+
+    /// Legt eine neue Fahrt an (zählt für die Gratis-Grenze).
+    var addsTrip: Bool {
+        switch self {
+        case .newTrip, .newTripTo, .fillGap: return true
+        default: return false
+        }
+    }
 }
 
-/// Hauptbereich wie beim Leitbild: Eingang · Fahrten · ＋ · Bericht · Mehr.
+/// Hauptbereich wie beim Leitbild: Eingang · Fahrten · NEU · Bericht · Mehr, mit eigener Menüleiste („Dock“).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LogbookStore.self) private var store
@@ -29,33 +43,48 @@ struct RootView: View {
     @MainActor private static var didSeed = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "inbox", title: inboxTitle, systemImage: "tray") { InboxView(sheet: $sheet) },
-                ShellTab(id: "trips", title: T("tab.trips"), systemImage: "list.bullet.rectangle") { TripsView(sheet: $sheet) },
-                ShellTab(id: "report", title: T("tab.report"), systemImage: "doc.text") { ReportView() },
-                ShellTab(id: "more", title: T("tab.more"), systemImage: "ellipsis.circle") { MoreView() }
-            ],
-            selection: $tab,
-            scanLabel: T("plus.title"),
-            labelsAllTabs: true,
-            onScan: { sheet = .plus }
-        )
+        VStack(spacing: 0) {
+            TabView(selection: $tab) {
+                InboxView(sheet: $sheet)
+                    .tag("inbox")
+                    .toolbar(.hidden, for: .tabBar)
+                TripsView(sheet: $sheet)
+                    .tag("trips")
+                    .toolbar(.hidden, for: .tabBar)
+                ReportView()
+                    .tag("report")
+                    .toolbar(.hidden, for: .tabBar)
+                MoreView()
+                    .tag("more")
+                    .toolbar(.hidden, for: .tabBar)
+            }
+            WegDock(selection: $tab, openCount: store.openTrips.count) { sheet = .plus }
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .wegScreen()
         .sheet(item: $sheet) { item in
             switch item {
             case .plus:
-                PlusSheet { next in
+                PlusView { next in
                     sheet = nil
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(next) }
                 }
-                .presentationDetents([.medium])
+                .presentationDetents([.large])
             case .newTrip:
                 TripEditorView(mode: .new)
+            case .newTripTo(let to):
+                TripEditorView(mode: .new, presetTo: to)
+            case .fillGap(let a, let b):
+                TripEditorView(mode: .new, presetOdo: (a, b))
             case .edit(let trip):
-                TripEditorView(mode: trip.isOpen ? .classify(trip) : .edit(trip))
+                if trip.isOpen {
+                    ClassifyView(first: trip)
+                } else {
+                    TripEditorView(mode: .edit(trip))
+                }
             case .odometer:
                 OdometerSheet()
-                    .presentationDetents([.medium])
+                    .presentationDetents([.medium, .large])
             case .record:
                 RecordSheet()
                     .presentationDetents([.medium, .large])
@@ -65,21 +94,25 @@ struct RootView: View {
         .onAppear(perform: prepare)
     }
 
-    /// „Eingang 3“: Zahl der offenen Fahrten am Reiter (Wunsch W5 an den Kern: echtes Kennzeichen).
-    private var inboxTitle: String {
-        let count = store.openTrips.count
-        return count == 0 ? T("tab.inbox") : T("tab.inbox.count", count)
-    }
-
     /// Neue Fahrt nur innerhalb der Gratis-Grenze oder mit Abo; sonst ehrlich die Bezahlseite.
     private func open(_ next: Sheet) {
-        if case .newTrip = next, !core.purchases.hasAccess, store.tripsThisMonth() >= Rules.freeTripsPerMonth {
+        let overLimit = !core.purchases.hasAccess && store.tripsThisMonth() >= Rules.freeTripsPerMonth
+        if next.addsTrip, overLimit {
             core.isPaywallPresented = true
             return
         }
-        if case .record = next, store.running == nil, !core.purchases.hasAccess, store.tripsThisMonth() >= Rules.freeTripsPerMonth {
-            core.isPaywallPresented = true
-            return
+        if case .record = next, store.running == nil {
+            if overLimit {
+                core.isPaywallPresented = true
+                return
+            }
+            // „Startstand oben wird übernommen“: mit bekanntem Tachostand startet die Fahrt sofort.
+            if let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID) {
+                store.startRecording(odoStart: odo)
+                Haptics.success()
+                tab = "inbox"
+                return
+            }
         }
         sheet = next
     }
@@ -93,40 +126,247 @@ struct RootView: View {
     }
 }
 
-/// Mittelknopf: drei Wege wie beim Leitbild (von Hand, Kilometerstand, Fahrt starten).
-struct PlusSheet: View {
-    @Environment(LogbookStore.self) private var store
-    let choose: (Sheet) -> Void
+/// Eigene Menüleiste: fünf Plätze, aktiver Reiter mit 4-pt-Balken oben, „NEU“ als schwarzer Block (kein rundes Plus),
+/// Zähler offener Fahrten als gelbes Etikett am Eingang. Oben 2-pt-Linie.
+struct WegDock: View {
+    @Binding var selection: String
+    let openCount: Int
+    let onNew: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("plus.title")).textRole(.title).padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 8)
-            row(T("plus.manual"), T("plus.manual.sub"), "square.and.pencil") { choose(.newTrip) }
-            Divider().padding(.leading, 60)
-            row(T("plus.odometer"), T("plus.odometer.sub"), "gauge.with.dots.needle.33percent") { choose(.odometer) }
-            Divider().padding(.leading, 60)
-            row(store.running == nil ? T("plus.record") : T("plus.record.stop"), T("plus.record.sub"),
-                store.running == nil ? "play.circle" : "stop.circle") { choose(.record) }
-            Spacer()
+        VStack(spacing: 0) {
+            WegRule(thick: true, color: W.line)
+            HStack(alignment: .top, spacing: 0) {
+                item("inbox", T("tab.inbox"), .inbox, badge: openCount)
+                item("trips", T("tab.trips"), .trips)
+                newButton
+                item("report", T("tab.report"), .report)
+                item("more", T("tab.more"), .more)
+            }
+            .padding(.horizontal, 4)
+            .padding(.bottom, 2)
         }
+        .background(W.bg.ignoresSafeArea(edges: .bottom))
     }
 
-    private func row(_ title: String, _ subtitle: String, _ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: symbol).font(.title2).frame(width: 32).foregroundStyle(Palette.accent)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).textRole(.bodyStrong)
-                    Text(subtitle).textRole(.note).foregroundStyle(Palette.muted)
+    private var showsLabels: Bool { !typeSize.isAccessibilitySize }
+
+    private func item(_ id: String, _ title: String, _ glyph: WegGlyphKind, badge: Int = 0) -> some View {
+        let active = selection == id
+        return Button {
+            if selection != id { Haptics.tick() }
+            selection = id
+        } label: {
+            VStack(spacing: 4) {
+                Rectangle().fill(active ? W.ac : Color.clear).frame(height: 4)
+                WegIcon(kind: glyph, size: 22)
+                    .overlay(alignment: .topTrailing) {
+                        if badge > 0 {
+                            Text(verbatim: badge > 99 ? "99+" : String(badge))
+                                .weg(.noteStrong)
+                                .monospacedDigit()
+                                .padding(.horizontal, 3)
+                                .foregroundStyle(W.onAc2)
+                                .background(W.ac2)
+                                .fixedSize()
+                                .offset(x: 10, y: -6)
+                        }
+                    }
+                    .padding(.top, 4)
+                if showsLabels {
+                    Text(title)
+                        .weg(.tab)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.center)
                 }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
+            .foregroundStyle(active ? W.fg : W.mute)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(badge > 0 ? T("tab.inbox.count", badge) : title)
+        .accessibilityAddTraits(active ? [.isSelected] : [])
+    }
+
+    private var newButton: some View {
+        Button(action: {
+            Haptics.tap()
+            onNew()
+        }) {
+            HStack(spacing: 6) {
+                WegIcon(kind: .plus, size: 16, lineWidth: 2.6)
+                if showsLabels { Text(T("plus.title")).weg(.button).lineLimit(1).minimumScaleFactor(0.7) }
+            }
+            .foregroundStyle(W.bg)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(W.fg, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 4)
+        .padding(.top, 10)
+        .frame(minWidth: 76, maxWidth: .infinity)
+        .accessibilityLabel(T("plus.title"))
+    }
+}
+
+/// Plus-Menü als eigener Bildschirm: Kopf, Tacho laut Buch als Kilometer-Rolle, drei Tafeln.
+struct PlusView: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let choose: (Sheet) -> Void
+
+    var body: some View {
+        let vehicle = store.activeVehicle
+        let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                WegHeader(title: T("plus.header")) {
+                    Button { dismiss() } label: { WegIcon(kind: .close, size: 22).foregroundStyle(W.fg) }
+                        .buttonStyle(.plain)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .accessibilityLabel(T("common.close"))
+                }
+                VStack(spacing: 0) {
+                    WegRule(thick: true)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .center) { odoLabel(vehicle); Spacer(minLength: 8); KmRoll(value: odo) }
+                        VStack(alignment: .leading, spacing: 8) { odoLabel(vehicle); KmRoll(value: odo) }
+                    }
+                    .padding(.vertical, 10)
+                    WegRule(thick: true)
+                }
+                startPanel
+                manualPanel
+                odometerPanel
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 16)
+            .padding(.bottom, 24)
+        }
+        .wegScreen()
+    }
+
+    private var showsSubtitles: Bool { typeSize < .xxLarge }
+
+    private func odoLabel(_ vehicle: Vehicle?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("plus.odoByBook")).weg(.note).foregroundStyle(W.fg)
+            Text(vehicleLine(vehicle)).weg(.noteStrong).foregroundStyle(W.fg)
+        }
+    }
+
+    private func vehicleLine(_ vehicle: Vehicle?) -> String {
+        guard let vehicle else { return T("vehicle.default") }
+        return [vehicle.name, vehicle.plate].filter { !$0.trimmed.isEmpty }.joined(separator: " · ")
+    }
+
+    /// Tafel 1: das einzige Schild dieser Seite.
+    private var startPanel: some View {
+        let running = store.running != nil
+        return Button { choose(.record) } label: {
+            WegSign {
+                VStack(alignment: .leading, spacing: 10) {
+                    panelHead(glyph: running ? .stop : .play,
+                              title: running ? T("plus.record.stop") : T("plus.record"),
+                              sub: running ? T("plus.record.running", store.running?.start.timeShort ?? "") : T("plus.record.sub"),
+                              color: W.onAc)
+                    if showsSubtitles {
+                        WegRule(color: W.onAc)
+                        Text(running ? T("plus.record.footStop") : T("plus.record.foot")).weg(.note)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Tafel 2: Fahrt von Hand mit den letzten Zielen.
+    private var manualPanel: some View {
+        let recent = recentDestinations
+        return VStack(alignment: .leading, spacing: 10) {
+            Button { choose(.newTrip) } label: {
+                panelHead(glyph: .pencil, title: T("plus.manual"), sub: T("plus.manual.sub"), color: W.fg)
+            }
+            .buttonStyle(.plain)
+            if !recent.isEmpty {
+                WegRule()
+                FlowLayout(spacing: 6) {
+                    Text(T("plus.recent")).weg(.note).foregroundStyle(W.fg)
+                    ForEach(recent, id: \.self) { place in
+                        Button { choose(.newTripTo(place)) } label: {
+                            Text(place)
+                                .weg(.note)
+                                .lineLimit(1)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 3)
+                                .foregroundStyle(W.fg)
+                                .overlay(RoundedRectangle(cornerRadius: W.radius).strokeBorder(W.line, lineWidth: W.hairline))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("plus.recent.a11y", place))
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .wegFrame()
+    }
+
+    /// Tafel 3: Kilometerstand.
+    private var odometerPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { choose(.odometer) } label: {
+                panelHead(glyph: .gauge, title: T("plus.odometer"), sub: T("plus.odometer.sub"), color: W.fg)
+            }
+            .buttonStyle(.plain)
+            if showsSubtitles {
+                WegRule()
+                Text(lastReadingText).weg(.note).foregroundStyle(W.fg)
+            }
+        }
+        .padding(14)
+        .wegFrame()
+    }
+
+    private func panelHead(glyph: WegGlyphKind, title: String, sub: String, color: Color) -> some View {
+        HStack(alignment: .center, spacing: 14) {
+            WegIcon(kind: glyph, size: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).weg(.screenTitle)
+                if showsSubtitles { Text(sub).weg(.note) }
+            }
+            Spacer(minLength: 8)
+            WegIcon(kind: .arrowRight, size: 22)
+        }
+        .foregroundStyle(color)
+        .contentShape(Rectangle())
+    }
+
+    /// Letzte drei verschiedene Ziele des aktiven Fahrzeugs.
+    private var recentDestinations: [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for trip in store.trips where !trip.deleted && trip.vehicleID == store.activeVehicleID {
+            let to = trip.to.trimmed
+            guard !to.isEmpty, !seen.contains(to.lowercased()) else { continue }
+            seen.insert(to.lowercased())
+            result.append(to)
+            if result.count == 3 { break }
+        }
+        return result
+    }
+
+    private var lastReadingText: String {
+        let end = Calendar.current.dateInterval(of: .month, for: .now).map { $0.end.addingTimeInterval(-1) } ?? .now
+        guard let last = store.readings.first(where: { $0.vehicleID == store.activeVehicleID }) else {
+            return T("plus.odometer.none", end.dayMonth)
+        }
+        return T("plus.odometer.last", Date(timeIntervalSince1970: last.time).dayMonth, end.dayMonth)
     }
 }
 

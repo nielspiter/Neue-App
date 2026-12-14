@@ -1,10 +1,12 @@
 import SwiftUI
 import PhotoCore
 
-/// „Mehr“ (Entwurf Mehr A1): Fahrzeuge, Orte, Arbeitszeiten, Erinnerung, Sprache, Buch prüfen; darunter das Profil des Kerns
-/// (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
+/// „Mehr“ – Platz 1 „Fahrzeugschein oben“ (`entwuerfe/bilder/mehr-2.jpg`): Fahrzeug mit Kennzeichen und
+/// Kilometer-Rolle, Regeln „So ordnet Wegbuch vor“ als Sätze mit Schalter (an/aus), kleine Rahmen-Knöpfe, Stempel.
+/// Darunter das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("wb.remindersOn") private var remindersOn = true
     @AppStorage(WegLanguage.key) private var language = ""
     @State private var checkResult: String?
@@ -13,45 +15,206 @@ struct MoreView: View {
         NavigationStack {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: { store.deleteAll() }) {
                 Section {
-                    NavigationLink { VehiclesView() } label: {
-                        KeyValueRow(T("more.vehicles"), value: "\(store.vehicles.count)", systemImage: "car")
-                    }
-                    NavigationLink { PlacesView() } label: {
-                        KeyValueRow(T("more.places"), value: "\(store.places.count)", systemImage: "mappin.and.ellipse")
-                    }
-                    NavigationLink { WorkHoursView() } label: {
-                        KeyValueRow(T("more.hours"), value: hoursText, systemImage: "clock")
-                    }
-                    Toggle(isOn: $remindersOn) {
-                        Label(T("more.reminders"), systemImage: "bell")
-                    }
-                    .onChange(of: remindersOn) { _, _ in
-                        Task { await DeadlineReminders.refresh(open: store.openTrips) }
-                    }
-                    Picker(selection: $language) {
-                        ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
-                    } label: {
-                        Label(T("more.language"), systemImage: "globe")
-                    }
-                    Button {
-                        checkResult = store.chainProblem == nil ? T("more.check.ok", store.chain.entries.count) : T("error.chain")
-                    } label: {
-                        Label(T("more.check"), systemImage: "checkmark.seal")
-                    }
-                    if let checkResult { Text(checkResult).font(.footnote).foregroundStyle(Palette.muted) }
-                } header: {
-                    Text(T("more.title"))
-                } footer: {
-                    Text(T("more.local"))
+                    WegHeader(title: T("tab.more"))
+                        .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 4, trailing: 12))
+                    vehicleCard
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
+                    rules
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
+                    buttons
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
+                    stamp
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 12, trailing: 12))
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                // Mehrere Knöpfe je Zeile: jeder nur für sich antippbar (sonst löst die ganze Zeile alle aus).
+                .buttonStyle(.plain)
             }
+            .scrollContentBackground(.hidden)
+            .wegScreen()
+            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.more"))
         }
     }
 
-    private var hoursText: String {
-        let h = store.workHours
-        return h.enabled ? "\(h.startHour)–\(h.endHour)" : T("more.hours.off")
+    // MARK: Fahrzeug
+
+    private var vehicleCard: some View {
+        let vehicle = store.activeVehicle
+        let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
+        let plate = vehicle?.plate.trimmed ?? ""
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(vehicle?.name ?? T("vehicle.default")).weg(.screenTitle).foregroundStyle(W.fg)
+                    Text(sinceText).weg(.note).foregroundStyle(W.mute)
+                }
+                Spacer(minLength: 8)
+                NavigationLink { VehiclesView() } label: {
+                    Text(T("more.vehicle.switch")).weg(.noteStrong).underline().foregroundStyle(W.fg)
+                }
+            }
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    plateView(plate)
+                    KmRoll(value: odo, compact: true)
+                }
+            } else {
+                HStack(alignment: .center) {
+                    plateView(plate)
+                    Spacer(minLength: 8)
+                    KmRoll(value: odo, compact: true)
+                }
+            }
+        }
+        .padding(12)
+        .wegFrame()
+    }
+
+    /// Kennzeichen mit Länder-Streifen; ohne Kennzeichen ein Hinweis zum Eintragen.
+    @ViewBuilder
+    private func plateView(_ plate: String) -> some View {
+        if plate.isEmpty {
+            NavigationLink { VehiclesView() } label: {
+                Text(T("more.plate.add")).weg(.bodyStrong).underline().foregroundStyle(W.fg)
+            }
+        } else {
+            HStack(spacing: 0) {
+                Text(verbatim: "D")
+                    .weg(.noteStrong)
+                    .foregroundStyle(W.onAc)
+                    .frame(width: 16)
+                    .frame(maxHeight: .infinity)
+                    .background(W.ac)
+                Text(plate)
+                    .weg(.figure)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(W.fg)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 2)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .background(W.card)
+            .overlay(RoundedRectangle(cornerRadius: W.radius).strokeBorder(W.line, lineWidth: W.border))
+            .clipShape(RoundedRectangle(cornerRadius: W.radius))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("vehicle.plate") + ": " + plate)
+        }
+    }
+
+    /// „seit 1.1.2026 im Buch“: erste Zeile des Buchs.
+    private var sinceText: String {
+        guard let first = store.chain.entries.first?.date else { return T("more.since.none") }
+        return T("more.since", first.formatted(.dateTime.day().month(.defaultDigits).year().locale(WegLanguage.locale)))
+    }
+
+    // MARK: Regeln
+
+    private var rules: some View {
+        let hours = store.workHours
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("more.rules")).weg(.label).foregroundStyle(W.fg).padding(.bottom, 6)
+            WegRule(thick: true)
+            HStack(spacing: 8) {
+                NavigationLink { WorkHoursView() } label: {
+                    sentence(T("more.rule.hours"), T("more.rule.hours.link", hours.startHour, hours.endHour))
+                }
+                Toggle(isOn: Binding(get: { store.workHours.enabled }, set: { on in
+                    var next = store.workHours
+                    next.enabled = on
+                    store.saveWorkHours(next)
+                })) { EmptyView() }
+                .toggleStyle(WegToggleStyle())
+                .fixedSize()
+                .accessibilityLabel(T("hours.enabled"))
+            }
+            .padding(.vertical, 10)
+            WegRule()
+            NavigationLink { PlacesView() } label: {
+                HStack {
+                    sentence(T("more.rule.places"), T("more.rule.places.link", store.places.count))
+                    Spacer(minLength: 8)
+                    WegIcon(kind: .arrowRight, size: 18).foregroundStyle(W.fg)
+                }
+            }
+            .padding(.vertical, 10)
+            WegRule()
+            Toggle(isOn: $remindersOn) {
+                sentence(T("more.rule.remind"), T("more.rule.remind.days", Rules.deadlineDays - Rules.reminderLeadDays))
+            }
+            .toggleStyle(WegToggleStyle())
+            .onChange(of: remindersOn) { _, _ in
+                Task { await DeadlineReminders.refresh(open: store.openTrips) }
+            }
+            .padding(.vertical, 10)
+            WegRule()
+        }
+    }
+
+    /// Satz mit unterstrichenem, fettem Teil (der Teil öffnet die Einstellung). Vorlage enthält „%@“.
+    private func sentence(_ template: String, _ part: String) -> some View {
+        let pieces = template.components(separatedBy: "%@")
+        let before = pieces.first ?? ""
+        let after = pieces.count > 1 ? pieces[1...].joined(separator: "") : ""
+        return (Text(before) + Text(part).bold().underline() + Text(after))
+            .font(W.font(.body))
+            .foregroundStyle(W.fg)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Knöpfe und Stempel
+
+    private var buttons: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FlowLayout(spacing: 8) {
+                Menu {
+                    Picker(selection: $language) {
+                        ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
+                    } label: {
+                        EmptyView()
+                    }
+                } label: {
+                    smallFrame(T("more.language.value", WegLanguage.name(language)))
+                }
+                NavigationLink { VehiclesView() } label: {
+                    smallFrame(T("more.vehicles.count", store.vehicles.count))
+                }
+                NavigationLink { WorkHoursView() } label: { smallFrame(T("more.hours")) }
+                Button {
+                    checkResult = store.chainProblem == nil ? T("more.check.ok", store.chain.entries.count) : T("error.chain")
+                    Haptics.tick()
+                } label: {
+                    smallFrame(T("more.check"))
+                }
+                .buttonStyle(.plain)
+            }
+            if let checkResult { Text(checkResult).weg(.note).foregroundStyle(W.fg) }
+        }
+    }
+
+    private func smallFrame(_ title: String) -> some View {
+        Text(title)
+            .weg(.bodyStrong)
+            .foregroundStyle(W.fg)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 40)
+            .wegFrame()
+    }
+
+    private var stamp: some View {
+        HStack(alignment: .top, spacing: 12) {
+            WegIcon(kind: .lock, size: 20).foregroundStyle(W.fg)
+            Text(T("more.local")).weg(.body).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .wegFrame(fill: Color.clear, dashed: true)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -65,11 +228,11 @@ struct VehiclesView: View {
                 Button { editing = vehicle } label: {
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(vehicle.name).textRole(.bodyStrong)
-                            if !vehicle.plate.isEmpty { Text(vehicle.plate).font(.caption).foregroundStyle(Palette.muted) }
+                            Text(vehicle.name).weg(.bodyStrong).foregroundStyle(W.fg)
+                            if !vehicle.plate.isEmpty { Text(vehicle.plate).weg(.note).foregroundStyle(W.mute) }
                         }
                         Spacer()
-                        if vehicle.id == store.activeVehicleID { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                        if vehicle.id == store.activeVehicleID { WegIcon(kind: .check, size: 18).foregroundStyle(W.ac) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -80,8 +243,14 @@ struct VehiclesView: View {
                     Button(T("vehicle.use")) { store.selectVehicle(vehicle.id) }
                 }
             }
-            Button { editing = Vehicle(name: "", plate: "") } label: { Label(T("vehicle.add"), systemImage: "plus") }
+            Button { editing = Vehicle(name: "", plate: "") } label: {
+                HStack(spacing: 8) { WegIcon(kind: .plus, size: 16); Text(T("vehicle.add")).weg(.bodyStrong) }
+            }
         }
+        .scrollContentBackground(.hidden)
+        .wegScreen()
+        .tint(W.ac)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle(T("more.vehicles"))
         .sheet(item: $editing) { vehicle in
             VehicleForm(vehicle: vehicle)
@@ -124,21 +293,27 @@ struct PlacesView: View {
     var body: some View {
         List {
             if store.places.isEmpty {
-                Text(T("places.empty")).foregroundStyle(Palette.muted)
+                Text(T("places.empty")).weg(.body).foregroundStyle(W.mute)
             }
             ForEach(store.places) { place in
                 Button { editing = place } label: {
                     VStack(alignment: .leading) {
-                        Text(place.name).textRole(.bodyStrong)
+                        Text(place.name).weg(.bodyStrong).foregroundStyle(W.fg)
                         Text([place.address, place.purpose.map { T($0.titleKey) } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(.caption).foregroundStyle(Palette.muted)
+                            .weg(.note).foregroundStyle(W.mute)
                     }
                 }
                 .buttonStyle(.plain)
                 .swipeActions { Button(T("common.remove"), role: .destructive) { store.removePlace(place.id) } }
             }
-            Button { editing = Place(name: "", address: "") } label: { Label(T("places.add"), systemImage: "plus") }
+            Button { editing = Place(name: "", address: "") } label: {
+                HStack(spacing: 8) { WegIcon(kind: .plus, size: 16); Text(T("places.add")).weg(.bodyStrong) }
+            }
         }
+        .scrollContentBackground(.hidden)
+        .wegScreen()
+        .tint(W.ac)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle(T("more.places"))
         .sheet(item: $editing) { place in PlaceForm(place: place) }
     }
@@ -161,7 +336,7 @@ struct PlaceForm: View {
                 if place.purpose == .business {
                     TextField(T("field.partner"), text: $place.partner)
                 }
-                Text(T("places.hint")).font(.footnote).foregroundStyle(Palette.muted)
+                Text(T("places.hint")).weg(.note).foregroundStyle(W.mute)
             }
             .navigationTitle(T("more.places"))
             .navigationBarTitleDisplayMode(.inline)
@@ -196,8 +371,12 @@ struct WorkHoursView: View {
                     ))
                 }
             }
-            Text(T("hours.hint")).font(.footnote).foregroundStyle(Palette.muted)
+            Text(T("hours.hint")).weg(.note).foregroundStyle(W.mute)
         }
+        .scrollContentBackground(.hidden)
+        .wegScreen()
+        .tint(W.ac)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle(T("more.hours"))
         .onAppear { hours = store.workHours }
         .onChange(of: hours) { _, new in store.saveWorkHours(new) }
@@ -218,7 +397,7 @@ struct FirstSetupView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(T("setup.intro")).textRole(.body)
+                    Text(T("setup.intro")).weg(.body).foregroundStyle(W.fg)
                 }
                 Section(T("setup.vehicle")) {
                     TextField(T("vehicle.name"), text: $name)
@@ -226,12 +405,15 @@ struct FirstSetupView: View {
                     OdometerField(title: T("setup.odo"), value: $odo)
                 }
                 Section {
-                    BlockButton(title: T("setup.go"), systemImage: "arrow.right") { finish() }
+                    BlockButton(title: T("setup.go"), glyph: .arrowRight) { finish() }
                         .listRowBackground(Color.clear)
                 } footer: {
                     Text(T("more.local"))
                 }
             }
+            .scrollContentBackground(.hidden)
+            .wegScreen()
+            .tint(W.ac)
             .navigationTitle(T("setup.title"))
             .onAppear {
                 if let vehicle = store.activeVehicle {

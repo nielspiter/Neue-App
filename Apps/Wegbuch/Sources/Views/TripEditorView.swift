@@ -13,6 +13,7 @@ struct TripEditorView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
+    private let hasPresetOdo: Bool
 
     @State private var trip: Trip
     @State private var changeReason = ""
@@ -21,13 +22,16 @@ struct TripEditorView: View {
     @State private var confirmDelete = false
     @State private var showMissing = false
 
-    init(mode: Mode) {
+    /// Für „Fahrt von Hand“ mit vorgewähltem Ziel (`presetTo`) oder zum Nachtragen einer Lücke (`presetOdo`).
+    init(mode: Mode, presetTo: String = "", presetOdo: (Double, Double)? = nil) {
         self.mode = mode
+        self.hasPresetOdo = presetOdo != nil
         let initial: Trip
         switch mode {
         case .new:
             let now = Date()
-            initial = Trip(vehicleID: "", startTime: now.addingTimeInterval(-1800).timeIntervalSince1970, endTime: now.timeIntervalSince1970)
+            initial = Trip(vehicleID: "", startTime: now.addingTimeInterval(-1800).timeIntervalSince1970, endTime: now.timeIntervalSince1970,
+                           to: presetTo, odoStart: presetOdo?.0, odoEnd: presetOdo?.1)
         case .classify(let t), .edit(let t):
             initial = t
         }
@@ -65,9 +69,15 @@ struct TripEditorView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack {
                                 ForEach(store.places) { place in
-                                    Button(place.name) { pick(place) }
-                                        .buttonStyle(.bordered)
-                                        .font(.caption)
+                                    Button { pick(place) } label: {
+                                        Text(place.name)
+                                            .weg(.note)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .foregroundStyle(W.fg)
+                                            .overlay(RoundedRectangle(cornerRadius: W.radius).strokeBorder(W.line, lineWidth: W.hairline))
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
                         }
@@ -77,7 +87,11 @@ struct TripEditorView: View {
                     OdometerField(title: T("field.odoStart"), value: $trip.odoStart).listRowBackground(highlight(.odoStart))
                     OdometerField(title: T("field.odoEnd"), value: $trip.odoEnd).listRowBackground(highlight(.odoEnd))
                     if Rules.odometerProblem(trip) {
-                        Label(T("editor.odoProblem"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.signalText)
+                        Text(T("editor.odoProblem"))
+                            .weg(.noteStrong)
+                            .padding(6)
+                            .foregroundStyle(W.onAc2)
+                            .background(W.ac2)
                     } else if trip.distance > 0 {
                         KeyValueRow(T("field.km"), value: trip.distance.km)
                     }
@@ -105,9 +119,14 @@ struct TripEditorView: View {
                     }
                 }
             }
+            .font(W.font(.body))
+            .scrollContentBackground(.hidden)
+            .wegScreen()
+            .tint(W.ac)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) { Text(title).weg(.button).foregroundStyle(W.fg) }
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save"), action: save).disabled(isEdit && changeReason.trimmed.isEmpty)
@@ -135,12 +154,12 @@ struct TripEditorView: View {
     }
 
     private func highlight(_ field: MissingField) -> Color? {
-        showMissing && Rules.missing(trip).contains(field) ? Palette.signalSoft : nil
+        showMissing && Rules.missing(trip).contains(field) ? W.ac2.opacity(0.35) : nil
     }
 
     private func prefill() {
         if trip.vehicleID.isEmpty { trip.vehicleID = store.activeVehicleID }
-        if isNew, trip.odoStart == nil { trip.odoStart = store.suggestedOdoStart(vehicleID: trip.vehicleID) }
+        if isNew, !hasPresetOdo, trip.odoStart == nil { trip.odoStart = store.suggestedOdoStart(vehicleID: trip.vehicleID) }
         if case .classify = mode, trip.purpose == nil {
             let suggestion = store.suggestion(for: trip)
             trip.purpose = suggestion.purpose
@@ -192,12 +211,19 @@ struct OdometerSheet: View {
                     }
                 }
                 if let value, Rules.readingInconsistent(value, trips: store.trips, readings: store.readings, vehicleID: store.activeVehicleID) {
-                    Label(T("odo.inconsistent"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.signalText)
+                    Text(T("odo.inconsistent"))
+                        .weg(.noteStrong)
+                        .padding(6)
+                        .foregroundStyle(W.onAc2)
+                        .background(W.ac2)
                 }
                 Section {
-                    Text(T("odo.photoLater")).font(.footnote).foregroundStyle(Palette.muted)
+                    Text(T("odo.photoLater")).weg(.note).foregroundStyle(W.mute)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .wegScreen()
+            .tint(W.ac)
             .navigationTitle(T("plus.odometer"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -235,7 +261,7 @@ struct RecordSheet: View {
                         TextField(T("field.to"), text: $destination)
                     }
                     Section {
-                        BlockButton(title: T("record.stop"), systemImage: "stop.fill") {
+                        BlockButton(title: T("record.stop"), glyph: .stop) {
                             store.stopRecording(odoEnd: odo, to: destination)
                             Haptics.success()
                             dismiss()
@@ -252,7 +278,7 @@ struct RecordSheet: View {
                         Text(T("record.hint"))
                     }
                     Section {
-                        BlockButton(title: T("record.start"), systemImage: "play.fill") {
+                        BlockButton(title: T("record.start"), glyph: .play) {
                             store.startRecording(odoStart: odo)
                             Haptics.success()
                             dismiss()
@@ -260,6 +286,9 @@ struct RecordSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .wegScreen()
+            .tint(W.ac)
             .navigationTitle(store.running == nil ? T("plus.record") : T("plus.record.stop"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

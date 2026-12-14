@@ -39,6 +39,15 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
+        # Schriften „Wegweiser“ (Sofia Sans, OFL; Lizenz: Resources/Fonts/OFL.txt). Feste Schnitte aus der
+        # variablen Google-Fonts-Datei erzeugt, Namen = PostScript-Namen in Sources/Views/WegStyle.swift.
+        UIAppFonts:
+          - SofiaSans-Regular.ttf
+          - SofiaSans-SemiBold.ttf
+          - SofiaSans-Bold.ttf
+          - SofiaSans-ExtraBold.ttf
+          - SofiaSansExtraCondensed-Bold.ttf
+          - SofiaSansExtraCondensed-ExtraBold.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.wegbuch

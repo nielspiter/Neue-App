@@ -1,116 +1,221 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bericht“ (Entwurf Bericht A1): Zeitraum wählen, Aufteilung, PDF mit Änderungsprotokoll teilen, Tabelle als Zusatz.
-/// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo.
+/// „Bericht“ – Platz 1 „Monatsbogen mit Siegel“ (`entwuerfe/bilder/bericht-2.jpg`): Monatsumschalter, Streckenband
+/// mit Summen, Siegelkasten (Kette, Prüfsumme, Änderungen), Abgabe-Stand, Schild-Knopf „PDF teilen“, CSV als Rahmen-Knopf.
+/// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo. Monat → Teilen = drei Tipps (PDF liegt bereit).
 struct ReportView: View {
     @Environment(LogbookStore.self) private var store
-    @State private var choice = 0
+    @State private var choice: Int?
     @State private var pdfURL: URL?
     @State private var csvURL: URL?
+    @State private var isVisible = false
 
-    private var periods: [ReportBuilder.Period] {
+    /// Drei Vormonate, laufender Monat, Jahr.
+    private var periods: [(label: String, period: ReportBuilder.Period)] {
         let now = Date()
-        let last = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
-        let before = Calendar.current.date(byAdding: .month, value: -2, to: now) ?? now
-        return [ReportBuilder.month(containing: now), ReportBuilder.month(containing: last),
-                ReportBuilder.month(containing: before), ReportBuilder.year(containing: now)]
+        let cal = Calendar.current
+        var result: [(String, ReportBuilder.Period)] = []
+        for back in stride(from: 3, through: 0, by: -1) {
+            let date = cal.date(byAdding: .month, value: -back, to: now) ?? now
+            result.append((date.monthShort, ReportBuilder.month(containing: date)))
+        }
+        result.append((T("report.year"), ReportBuilder.year(containing: now)))
+        return result.map { (label: $0.0, period: $0.1) }
     }
 
     var body: some View {
-        let period = periods[min(choice, periods.count - 1)]
+        let all = periods
+        let index = min(choice ?? 3, all.count - 1)
+        let period = all[index].period
         let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
         let list = ReportBuilder.trips(store.trips, vehicleID: vehicle.id, period: period)
         let totals = Rules.totals(list, in: period.interval)
         let sum = totals.values.reduce(0, +)
         let open = list.filter(\.isOpen).count
+        let sorted = list.filter { !$0.deleted && $0.purpose != nil }.count
+        let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.contains(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(Array(periods.enumerated()), id: \.offset) { index, p in
-                                Button(p.title) {
-                                    choice = index
-                                    pdfURL = nil
-                                    csvURL = nil
-                                }
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(index == choice ? Palette.accent : Palette.chip, in: RoundedRectangle(cornerRadius: 6))
-                                .foregroundStyle(index == choice ? Palette.onAccent : Palette.ink)
-                            }
-                        }
+                VStack(alignment: .leading, spacing: 14) {
+                    WegHeader(title: T("tab.report"))
+                    periodBar(all.map { $0.label }, selected: index)
+                    summary(period: period, sorted: sorted, totals: totals, sum: sum, isYear: index == all.count - 1)
+                    seal
+                    VStack(spacing: 0) {
+                        checkLine(done: readingDone, text: T("report.check.reading", period.title))
+                        checkLine(done: open == 0, text: open == 0 ? T("report.check.allSorted") : T("report.openWarning", open))
                     }
-                    Card {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text("\(sum.km) km").textRole(.figure)
-                                Spacer()
-                                Text(T("report.trips", list.filter { !$0.deleted }.count)).textRole(.note).foregroundStyle(Palette.muted)
-                            }
-                            SplitBar(totals: totals, sum: sum)
-                            ForEach(Purpose.allCases) { purpose in
-                                KeyValueRow(T(purpose.titleKey), value: "\(totals[purpose, default: 0].km) km", systemImage: purpose.symbol)
-                            }
-                            if open > 0 {
-                                Label(T("report.openWarning", open), systemImage: "exclamationmark.triangle.fill")
-                                    .font(.footnote)
-                                    .foregroundStyle(Palette.signalText)
-                            }
-                        }
-                    }
-                    Card {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Label(T("report.pdf.title"), systemImage: "doc.richtext").textRole(.bodyStrong)
-                            Text(T("report.pdf.detail", vehicle.name)).textRole(.note).foregroundStyle(Palette.muted)
-                            chainLine
-                        }
-                    }
-                    if let pdfURL {
-                        ShareLink(item: pdfURL) {
-                            Label(T("report.share.pdf"), systemImage: "square.and.arrow.up")
-                                .fontWeight(.semibold)
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .foregroundStyle(Palette.onAccent)
-                                .background(Palette.accent, in: RoundedRectangle(cornerRadius: 8))
-                        }
-                    } else {
-                        BlockButton(title: T("report.make.pdf"), systemImage: "doc.richtext") {
-                            let data = ReportBuilder.pdf(store: store, vehicle: vehicle, period: period)
-                            pdfURL = ReportBuilder.file(data, name: fileName(period, "pdf"))
-                        }
-                    }
-                    if let csvURL {
-                        ShareLink(item: csvURL) {
-                            Label(T("report.share.csv"), systemImage: "tablecells")
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.accent, lineWidth: 1.5))
-                        }
-                    } else {
-                        BlockButton(title: T("report.make.csv"), systemImage: "tablecells", outlined: true) {
-                            csvURL = ReportBuilder.file(Data(ReportBuilder.csv(trips: list).utf8), name: fileName(period, "csv"))
-                        }
-                    }
-                    Text(T("report.disclaimer")).font(.caption).foregroundStyle(Palette.muted)
+                    Text(T("report.disclaimer")).weg(.note).foregroundStyle(W.mute)
+                        .padding(.top, 6)
+                    shareButtons(vehicle: vehicle)
                 }
-                .padding(16)
-                .padding(.bottom, 80)
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            .screenBackground()
+            .wegScreen()
+            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.report"))
+            // PDF und Tabelle vorbereiten, damit „Teilen“ sofort geht.
+            .onAppear {
+                isVisible = true
+                prepareFiles()
+            }
+            .onDisappear { isVisible = false }
+            .onChange(of: "\(index)-\(store.chain.entries.count)-\(vehicle.id)") { _, _ in
+                if isVisible { prepareFiles() } else { pdfURL = nil; csvURL = nil }
+            }
         }
     }
 
+    private func prepareFiles() {
+        let all = periods
+        let period = all[min(choice ?? 3, all.count - 1)].period
+        let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
+        let list = ReportBuilder.trips(store.trips, vehicleID: vehicle.id, period: period)
+        pdfURL = ReportBuilder.file(ReportBuilder.pdf(store: store, vehicle: vehicle, period: period), name: fileName(period, "pdf"))
+        csvURL = ReportBuilder.file(Data(ReportBuilder.csv(trips: list).utf8), name: fileName(period, "csv"))
+    }
+
+    // MARK: Teile
+
+    private func periodBar(_ labels: [String], selected: Int) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
+                Button {
+                    if choice != i { Haptics.tick() }
+                    choice = i
+                    pdfURL = nil
+                    csvURL = nil
+                } label: {
+                    Text(label)
+                        .weg(.label)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(i == selected ? W.bg : W.fg)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(i == selected ? W.fg : Color.clear)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(i == selected ? [.isSelected] : [])
+            }
+        }
+        .padding(W.border)
+        .wegFrame()
+    }
+
+    private func summary(period: ReportBuilder.Period, sorted: Int, totals: [Purpose: Double], sum: Double, isYear: Bool) -> some View {
+        let business = totals[.business, default: 0]
+        let share = sum > 0 ? Int((business / sum * 100).rounded()) : 0
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("report.sorted", period.title, sorted)).weg(.note).foregroundStyle(W.fg)
+                Spacer(minLength: 8)
+                Text(T("report.km", sum.kmShort)).weg(.noteStrong).monospacedDigit().foregroundStyle(W.fg)
+            }
+            SplitBar(totals: totals, sum: sum)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    figure(business, T("report.business.share", share), big: true)
+                    Spacer(minLength: 8)
+                    figure(totals[.commute, default: 0], T("purpose.commute"))
+                    Spacer(minLength: 8)
+                    figure(totals[.privat, default: 0], T("purpose.privat"), trailing: true)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    figure(business, T("report.business.share", share), big: true)
+                    figure(totals[.commute, default: 0], T("purpose.commute"))
+                    figure(totals[.privat, default: 0], T("purpose.privat"))
+                }
+            }
+            PurposeLegend(withOpen: false)
+        }
+        .padding(12)
+        .wegFrame()
+    }
+
+    private func figure(_ km: Double, _ label: String, big: Bool = false, trailing: Bool = false) -> some View {
+        VStack(alignment: trailing ? .trailing : .leading, spacing: 0) {
+            Text(km.kmShort).weg(big ? .figure : .cellFigure).monospacedDigit()
+            Text(label).weg(.note).foregroundStyle(W.mute)
+        }
+        .foregroundStyle(W.fg)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var seal: some View {
+        let entries = store.chain.entries
+        let changes = entries.filter { $0.corrects != nil && ($0.reason ?? "") != T("reason.classified") }.count
+        let hash = String(store.headHash.prefix(8)).uppercased()
+        let grouped = hash.count == 8 ? "\(hash.prefix(4)) \(hash.suffix(4))" : hash
+        return HStack(alignment: .center, spacing: 12) {
+            WegIcon(kind: .lock, size: 22)
+                .foregroundStyle(store.chainProblem == nil ? W.fg : W.danger)
+            VStack(alignment: .leading, spacing: 2) {
+                if store.chainProblem == nil {
+                    Text(T("report.seal.ok", entries.count)).weg(.noteStrong)
+                    Text(T("report.seal.hash", grouped, changes)).weg(.note).monospacedDigit()
+                } else {
+                    Text(T("error.chain")).weg(.noteStrong).foregroundStyle(W.danger)
+                }
+            }
+            .foregroundStyle(W.fg)
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .wegFrame(fill: Color.clear, dashed: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func checkLine(done: Bool, text: String) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                ZStack {
+                    Rectangle().fill(done ? W.fg : W.ac2)
+                    if done { WegIcon(kind: .check, size: 14, lineWidth: 2).foregroundStyle(W.bg) }
+                }
+                .frame(width: 18, height: 18)
+                .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.hairline))
+                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
+                Text(text).weg(.body).foregroundStyle(W.fg)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 8)
+            WegRule()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel((done ? T("a11y.done") : T("a11y.open")) + ": " + text)
+    }
+
     @ViewBuilder
-    private var chainLine: some View {
-        if store.chainProblem == nil {
-            Label(T("report.chain.ok", String(store.headHash.prefix(12))), systemImage: "checkmark.seal")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(Palette.muted)
-        } else {
-            Label(T("error.chain"), systemImage: "exclamationmark.octagon.fill").font(.caption).foregroundStyle(.red)
+    private func shareButtons(vehicle: Vehicle) -> some View {
+        VStack(spacing: 8) {
+            if let pdfURL {
+                ShareLink(item: pdfURL) {
+                    shareLabel(T("report.share.pdf.tax"), glyph: .share, style: .button)
+                }
+                .buttonStyle(WegButtonStyle(kind: .sign))
+            } else {
+                Button {} label: { shareLabel(T("report.preparing"), glyph: nil, style: .button) }
+                    .buttonStyle(WegButtonStyle(kind: .sign))
+                    .disabled(true)
+            }
+            if let csvURL {
+                ShareLink(item: csvURL) {
+                    shareLabel(T("report.share.csv.tax"), glyph: nil, style: .bodyStrong)
+                }
+                .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+            }
+            Text(T("report.pdf.detail", vehicle.name)).weg(.note).foregroundStyle(W.mute)
+        }
+    }
+
+    private func shareLabel(_ title: String, glyph: WegGlyphKind?, style: WegType) -> some View {
+        HStack(spacing: 10) {
+            if let glyph { WegIcon(kind: glyph, size: 20) }
+            Text(title).weg(style).multilineTextAlignment(.center)
         }
     }
 
@@ -120,7 +225,7 @@ struct ReportView: View {
     }
 }
 
-/// Aufteilung geschäftlich / Arbeitsweg / privat als Balken.
+/// Streckenband: dienstlich voll, Arbeitsweg Schraffur, privat hell (30 pt hoch, 2-pt-Rahmen).
 struct SplitBar: View {
     let totals: [Purpose: Double]
     let sum: Double
@@ -128,25 +233,17 @@ struct SplitBar: View {
     var body: some View {
         GeometryReader { geo in
             HStack(spacing: 0) {
-                ForEach(Purpose.allCases) { purpose in
+                ForEach([Purpose.business, .commute, .privat]) { purpose in
                     let share = sum > 0 ? totals[purpose, default: 0] / sum : 0
-                    Rectangle()
-                        .fill(color(purpose))
+                    PurposeFill(purpose: purpose)
                         .frame(width: geo.size.width * share)
                 }
             }
         }
-        .frame(height: 10)
-        .background(Palette.chip)
-        .clipShape(RoundedRectangle(cornerRadius: 3))
+        .frame(height: 30)
+        .background(W.bg)
+        .clipShape(RoundedRectangle(cornerRadius: W.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: W.radius, style: .continuous).strokeBorder(W.line, lineWidth: W.border))
         .accessibilityHidden(true)
-    }
-
-    private func color(_ purpose: Purpose) -> Color {
-        switch purpose {
-        case .business: return Palette.accent
-        case .commute: return Palette.accent.opacity(0.55)
-        case .privat: return Palette.muted.opacity(0.35)
-        }
     }
 }

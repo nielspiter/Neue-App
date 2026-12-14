@@ -1,134 +1,181 @@
 import SwiftUI
 import PhotoCore
 
+/// Text der Frist („noch 3 Tage“, „läuft heute ab“ …).
+enum DueText {
+    static func short(_ days: Int) -> String {
+        if days < 0 { return T("due.over") }
+        if days == 0 { return T("due.today") }
+        return days == 1 ? T("due.one") : T("due.days", days)
+    }
+
+    /// Text der Frist-Zelle links in der Eingangsliste („bis morgen“, „noch 3 Tage“).
+    static func cell(_ days: Int) -> String {
+        if days < 0 { return T("due.cell.over") }
+        if days == 0 { return T("due.cell.today") }
+        return days == 1 ? T("due.cell.tomorrow") : T("due.cell.days", days)
+    }
+}
+
 /// Fristmarke: Signalgelb nur, wenn die Frist bald endet oder abgelaufen ist.
 struct DueBadge: View {
     let trip: Trip
 
     var body: some View {
         let days = Rules.daysLeft(trip, now: .now)
-        let text: String = {
-            if days < 0 { return T("due.over") }
-            if days == 0 { return T("due.today") }
-            return days == 1 ? T("due.one") : T("due.days", days)
-        }()
+        let text = T("due.tag", DueText.short(days))
         let urgent = days <= 2
         Text(text)
-            .font(.caption2.weight(.bold))
+            .weg(.noteStrong)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(urgent ? Palette.signal : Palette.chip, in: RoundedRectangle(cornerRadius: 5))
-            .foregroundStyle(urgent ? Color.black : Palette.ink)
+            .foregroundStyle(urgent ? W.onAc2 : W.fg)
+            .background(urgent ? W.ac2 : W.card)
+            .overlay(Rectangle().strokeBorder(urgent ? W.ac2 : W.line, lineWidth: W.hairline))
             .accessibilityLabel(text)
     }
 }
 
-/// Zweck als kleine Marke.
+/// Zweck als kleine Marke (Fläche + Wort).
 struct PurposeTag: View {
     let purpose: Purpose
     var selected = true
 
     var body: some View {
-        Label(T(purpose.titleKey), systemImage: purpose.symbol)
-            .font(.caption.weight(.semibold))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(selected ? Palette.accent : Palette.chip, in: RoundedRectangle(cornerRadius: 5))
-            .foregroundStyle(selected ? Palette.onAccent : Palette.ink)
+        PurposeMark(purpose: purpose)
+            .opacity(selected ? 1 : 0.6)
     }
 }
 
-/// Eine Fahrt als Karte (Eingang, Fahrten).
+/// Frist-Zelle (76 pt, links in der Zeile; die dringendste gelb hinterlegt).
+struct DueCell: View {
+    let days: Int
+    let highlighted: Bool
+    @ScaledMetric(relativeTo: .headline) private var width: CGFloat = 76
+
+    var body: some View {
+        Text(DueText.cell(days))
+            .weg(.cellFigure)
+            .foregroundStyle(highlighted ? W.onAc2 : W.mute)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 12)
+            .frame(width: width, alignment: .topLeading)
+            .frame(maxHeight: .infinity, alignment: .topLeading)
+            .background(highlighted ? W.ac2 : Color.clear)
+    }
+}
+
+/// Eine Fahrt als Zeile ohne Karte (wird z. B. in der Detailansicht und als Rückfall genutzt).
 struct TripCard: View {
     let trip: Trip
     var showDue = false
     var suggested: Purpose?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(routeText)
-                    .textRole(.bodyStrong)
-                    .lineLimit(2)
+                Text(TripText.route(trip)).weg(.rowTitle).foregroundStyle(W.fg).lineLimit(2)
                 Spacer(minLength: 8)
-                Text(trip.distance > 0 ? "\(trip.distance.km) km" : "– km")
-                    .font(.headline.monospacedDigit())
+                Text(trip.distance > 0 ? trip.distance.kmShort : "–").weg(.figure).monospacedDigit().foregroundStyle(W.fg)
             }
             HStack {
-                Text("\(trip.start.dayShort) · \(trip.start.timeShort)–\(trip.end.timeShort)")
-                    .textRole(.note)
-                    .foregroundStyle(Palette.muted)
+                Text(TripText.when(trip)).weg(.note).foregroundStyle(W.mute)
                 Spacer()
                 if showDue { DueBadge(trip: trip) }
-            }
-            if let a = trip.odoStart {
-                Text(T("trip.odo", a.odo, trip.odoEnd?.odo ?? "–"))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(Palette.muted)
             }
             HStack(spacing: 6) {
                 if let purpose = trip.purpose {
                     PurposeTag(purpose: purpose)
                 } else if let suggested {
-                    Text(T("inbox.suggestion", T(suggested.titleKey)))
-                        .font(.caption)
-                        .foregroundStyle(Palette.muted)
+                    Text(T("inbox.suggestion", T(suggested.titleKey))).weg(.note).foregroundStyle(W.mute)
                 }
-                if trip.deleted { Text(T("trip.deleted")).font(.caption.weight(.semibold)).foregroundStyle(.red) }
-                if Rules.classifiedLate(trip) { Text(T("trip.late")).font(.caption).foregroundStyle(Palette.signalText) }
-                if !Rules.missing(trip).isEmpty && trip.purpose != nil && !trip.deleted {
-                    Label(T("trip.incomplete"), systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(Palette.signalText)
-                }
+                TripFlags(trip: trip)
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
+        .background(W.card)
         .accessibilityElement(children: .combine)
     }
+}
 
-    private var routeText: String {
+/// Vermerke an einer Fahrt: gelöscht, nach Frist, unvollständig.
+struct TripFlags: View {
+    let trip: Trip
+
+    var body: some View {
+        if trip.deleted { Text(T("trip.deleted")).weg(.noteStrong).foregroundStyle(W.danger) }
+        if Rules.classifiedLate(trip) { Text(T("trip.late")).weg(.note).foregroundStyle(W.mute) }
+        if !Rules.missing(trip).isEmpty && trip.purpose != nil && !trip.deleted {
+            Text(T("trip.incomplete"))
+                .weg(.noteStrong)
+                .padding(.horizontal, 4)
+                .foregroundStyle(W.onAc2)
+                .background(W.ac2)
+        }
+    }
+}
+
+/// Texte rund um eine Fahrt.
+enum TripText {
+    static func route(_ trip: Trip) -> String {
         let parts = [trip.from, trip.to].filter { !$0.trimmed.isEmpty }
         return parts.isEmpty ? T("trip.noRoute") : parts.joined(separator: " → ")
     }
-}
 
-/// Gelbe gestrichelte Zeile für eine Lücke in der Kilometerfolge (A6).
-struct GapRow: View {
-    let gap: OdometerGap
+    /// Ziel als Zeilentitel (sonst die Strecke).
+    static func destination(_ trip: Trip) -> String {
+        trip.to.trimmed.isEmpty ? route(trip) : trip.to
+    }
 
-    var body: some View {
-        Text(T("gap.text", gap.fromKm.odo, gap.toKm.odo, gap.km.km))
-            .font(.caption)
-            .foregroundStyle(Palette.signalText)
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.signalSoft, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.signal, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+    static func when(_ trip: Trip) -> String {
+        "\(trip.start.dayShort) · \(trip.start.timeShort)–\(trip.end.timeShort)"
     }
 }
 
-/// Großer Knopf im Stil „block, solid“.
+/// Lücke in der Kilometerfolge (A6): gelbe Zeile mit Rahmen, links „LÜCKE 51 KM“.
+struct GapRow: View {
+    let gap: OdometerGap
+    @ScaledMetric(relativeTo: .headline) private var left: CGFloat = 96
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("gap.title")).weg(.cellFigure)
+                Text(T("gap.km", gap.km.kmShort)).weg(.cellFigure).monospacedDigit()
+            }
+            .frame(width: left, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("gap.range", gap.fromKm.odo, gap.toKm.odo)).weg(.bodyStrong).monospacedDigit()
+                Text(T("gap.action")).weg(.note)
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(W.onAc2)
+        .padding(12)
+        .background(W.ac2)
+        .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.border))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Großer Knopf im Stil (schwarzer Block oder Rahmen).
 struct BlockButton: View {
     let title: String
-    var systemImage: String?
+    var glyph: WegGlyphKind?
     var outlined = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack {
-                if let systemImage { Image(systemName: systemImage) }
-                Text(title).fontWeight(.semibold)
+            HStack(spacing: 10) {
+                if let glyph { WegIcon(kind: glyph, size: 18) }
+                Text(title).weg(.button).multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .foregroundStyle(outlined ? Palette.accent : Palette.onAccent)
-            .background(outlined ? Color.clear : Palette.accent, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.accent, lineWidth: outlined ? 1.5 : 0))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(WegButtonStyle(kind: outlined ? .frame : .block))
     }
 }
 
@@ -139,13 +186,87 @@ struct OdometerField: View {
 
     var body: some View {
         HStack {
-            Text(title)
+            Text(title).weg(.body)
             Spacer()
             TextField("0", value: $value, format: .number.precision(.fractionLength(0)))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
-                .font(.body.monospacedDigit())
+                .font(W.font(.rowTitle).monospacedDigit())
                 .frame(maxWidth: 140)
+        }
+    }
+}
+
+/// Leitpfosten-Streifen: je Fahrt des Monats ein Pfosten (Höhe ∝ km, 5-pt-Kopf, offene Fahrt gelb).
+struct PostStrip: View {
+    let trips: [Trip]
+    var height: CGFloat = 40
+
+    var body: some View {
+        let maxKm = max(trips.map(\.distance).max() ?? 0, 1)
+        GeometryReader { geo in
+            let count = CGFloat(max(trips.count, 1))
+            let spacing = min(6, max(2, geo.size.width / count * 0.35))
+            let width = min(11, max(2, (geo.size.width - spacing * (count - 1)) / count))
+            HStack(alignment: .bottom, spacing: spacing) {
+                ForEach(trips) { trip in
+                    let share = trip.distance > 0 ? CGFloat(trip.distance / maxKm) : 0.15
+                    VStack(spacing: 0) {
+                        Rectangle().fill(trip.isOpen ? W.ac2 : W.fg).frame(height: 5)
+                        PurposeFill(purpose: trip.purpose)
+                            .frame(height: max(4, (height - 5) * share))
+                    }
+                    .frame(width: width)
+                }
+            }
+            .frame(width: geo.size.width, height: height, alignment: .bottomLeading)
+        }
+        .frame(height: height)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("strip.a11y", trips.count))
+    }
+}
+
+/// Legende zum Leitpfosten-Streifen und zum Streckenband.
+struct PurposeLegend: View {
+    var withOpen = true
+    var note: String?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                items
+                if let note { Spacer(minLength: 4); Text(note).weg(.note).foregroundStyle(W.mute) }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 10) { items }
+                if let note { Text(note).weg(.note).foregroundStyle(W.mute) }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                items
+                if let note { Text(note).weg(.note).foregroundStyle(W.mute) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var items: some View {
+        LegendItem(purpose: .business)
+        LegendItem(purpose: .privat)
+        LegendItem(purpose: .commute)
+        if withOpen { LegendItem(purpose: nil) }
+    }
+}
+
+private struct LegendItem: View {
+    let purpose: Purpose?
+    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 9
+
+    var body: some View {
+        HStack(spacing: 4) {
+            PurposeFill(purpose: purpose).frame(width: side, height: side)
+            Text(purpose.map { T($0.titleKey) } ?? T("legend.open")).weg(.note).foregroundStyle(W.mute)
         }
     }
 }

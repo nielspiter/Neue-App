@@ -136,6 +136,15 @@ struct OdometerGap: Equatable, Sendable {
     var km: Double { toKm - fromKm }
 }
 
+/// Grund eines Zweck-Vorschlags.
+enum SuggestionBasis: Equatable, Sendable {
+    case place(String)
+    case earlierTrip(String)
+    case inWorkHours(Int, Int)
+    case outsideWorkHours(Int, Int)
+    case noWorkHours
+}
+
 /// Reine Regeln, ohne Speicher; in den Tests geprüft.
 enum Rules {
     /// Frist für die Einordnung in Tagen (A3).
@@ -240,6 +249,25 @@ enum Rules {
         }
         if workHours.contains(trip.start, calendar: calendar) { return (.business, "", "") }
         return (.privat, "", "")
+    }
+
+    /// Woher der Zweck-Vorschlag kommt (für die Begründung „weil: …“ beim Einordnen). Gleiche Reihenfolge wie `suggestion`.
+    static func suggestionBasis(for trip: Trip, history: [Trip], places: [Place], workHours: WorkHours,
+                                calendar: Calendar = .current) -> SuggestionBasis {
+        let target = trip.to.trimmed.lowercased()
+        if !target.isEmpty, let place = places.first(where: {
+            $0.name.trimmed.lowercased() == target || $0.address.trimmed.lowercased() == target
+        }), place.purpose != nil {
+            return .place(place.name)
+        }
+        if !target.isEmpty, history.contains(where: {
+            !$0.deleted && $0.purpose != nil && $0.to.trimmed.lowercased() == target && $0.id != trip.id
+        }) {
+            return .earlierTrip(trip.to.trimmed)
+        }
+        guard workHours.enabled else { return .noWorkHours }
+        if workHours.contains(trip.start, calendar: calendar) { return .inWorkHours(workHours.startHour, workHours.endHour) }
+        return .outsideWorkHours(workHours.startHour, workHours.endHour)
     }
 
     /// Kilometer je Zweck im Zeitraum (gelöschte und offene Fahrten zählen nicht).

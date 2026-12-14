@@ -42,10 +42,18 @@ extension Double {
     var km: String { formatted(.number.precision(.fractionLength(1)).locale(WegLanguage.locale)) }
     /// Ganzer Tachostand mit Tausenderpunkt, z. B. "84.512".
     var odo: String { formatted(.number.precision(.fractionLength(0)).locale(WegLanguage.locale)) }
+    /// Kilometer knapp: ganze Zahl, Nachkommastelle nur wenn nötig, z. B. "62" oder "23,4".
+    var kmShort: String { formatted(.number.precision(.fractionLength(0...1)).locale(WegLanguage.locale)) }
 }
 
 extension Date {
     var dayShort: String { formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(WegLanguage.locale)) }
     var timeShort: String { formatted(.dateTime.hour().minute().locale(WegLanguage.locale)) }
     var monthYear: String { formatted(.dateTime.month(.wide).year().locale(WegLanguage.locale)) }
+    /// Monatsname allein („Dezember“).
+    var monthName: String { formatted(.dateTime.month(.wide).locale(WegLanguage.locale)) }
+    /// Kurzer Monatsname für Reiter („Dez“).
+    var monthShort: String { formatted(.dateTime.month(.abbreviated).locale(WegLanguage.locale)) }
+    /// Tag und Monat ohne Wochentag („12.12.“).
+    var dayMonth: String { formatted(.dateTime.day().month(.twoDigits).locale(WegLanguage.locale)) }
 }

@@ -1,101 +1,282 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Eingang“ (Entwurf Eingang A1, Einordnen A1): offene Fahrten nach Frist, Wisch zum Einordnen,
-/// „Alle bestätigen“ wie beim Leitbild („Alle prüfen“).
+/// Startseite „Eingang“ – Platz 1 „Fristen-Tafel mit Leitpfosten“ (`entwuerfe/bilder/eingang-2.jpg`):
+/// Schild-Kopf mit 7-Tage-Frist, Leitpfosten-Streifen des Monats, Fristliste (Frist links), Wisch zum Einordnen,
+/// „Alle … bestätigen“ unten breit. Läuft eine Fahrt, steht oben ein schwarzes Band.
 struct InboxView: View {
     @Environment(LogbookStore.self) private var store
     @Binding var sheet: Sheet?
     @State private var confirmedCount: Int?
+    @State private var explainDeadline = false
+    @AppStorage("wb.swipeHintSeen") private var swipeHintSeen = false
 
     var body: some View {
         let open = store.openTrips
+        let month = monthTrips
         NavigationStack {
             List {
-                Section {
-                    header(open)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
-                }
-                if let running = store.running {
-                    Section {
-                        Button { sheet = .record } label: {
-                            Label(T("inbox.running", running.start.timeShort), systemImage: "record.circle")
-                                .foregroundStyle(Palette.accent)
-                        }
+                Group {
+                    if let running = store.running {
+                        runningBand(running)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 0, trailing: 12))
                     }
+                    sign(open)
+                        .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 8, trailing: 12))
+                    monthBlock(month)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 10, trailing: 12))
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+
                 if open.isEmpty {
-                    Section {
-                        EmptyStateView(systemImage: "checkmark.circle", title: T("inbox.empty.title"),
-                                       message: T("inbox.empty.message"), actionTitle: T("plus.manual")) { sheet = .newTrip }
-                            .listRowBackground(Color.clear)
-                    }
+                    emptyRow
+                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 } else {
-                    Section {
-                        ForEach(open) { trip in
-                            let suggestion = store.suggestion(for: trip)
-                            Button { sheet = .edit(trip) } label: {
-                                TripCard(trip: trip, showDue: true, suggested: suggestion.purpose)
-                            }
-                            .buttonStyle(.plain)
+                    WegRule(thick: true)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    ForEach(Array(open.enumerated()), id: \.element.id) { index, trip in
+                        row(trip, index: index)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button { classify(trip, .privat) } label: { Label(T("purpose.privat"), systemImage: Purpose.privat.symbol) }
-                                    .tint(.gray)
-                                Button { classify(trip, .commute) } label: { Label(T("purpose.commute"), systemImage: Purpose.commute.symbol) }
-                                    .tint(Palette.muted)
+                                Button { classify(trip, .privat) } label: { Text(T("purpose.privat")) }
+                                    .tint(W.pv)
+                                Button { classify(trip, .commute) } label: { Text(T("purpose.commute")) }
+                                    .tint(W.mute)
                             }
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button { classify(trip, .business) } label: { Label(T("purpose.business"), systemImage: Purpose.business.symbol) }
-                                    .tint(Palette.accent)
+                                Button { classify(trip, .business) } label: { Text(T("purpose.business")) }
+                                    .tint(W.ac)
                             }
-                        }
-                    } footer: {
-                        Text(T("inbox.swipeHint")).font(.caption).foregroundStyle(Palette.muted)
-                    }
-                    Section {
-                        BlockButton(title: open.count == 1 ? T("inbox.confirmOne") : T("inbox.confirmAll", open.count),
-                                    systemImage: "checkmark") {
-                            confirmedCount = store.confirmAll()
-                            Haptics.success()
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
                     }
                 }
                 if let error = store.lastError {
-                    Section { Label(error, systemImage: "exclamationmark.octagon").foregroundStyle(.red) }
+                    Text(error)
+                        .weg(.bodyStrong)
+                        .foregroundStyle(W.danger)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .screenBackground()
+            .environment(\.defaultMinListRowHeight, 1)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !open.isEmpty { bottomBar(open) }
+            }
+            .wegScreen()
+            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.inbox"))
+            .alert(T("inbox.deadline.title"), isPresented: $explainDeadline) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("inbox.deadline.explain"))
+            }
         }
     }
 
-    @ViewBuilder
-    private func header(_ open: [Trip]) -> some View {
-        if let oldest = open.first {
-            let days = Rules.daysLeft(oldest, now: .now)
-            Text(open.count == 1 ? T("inbox.header.one", dueText(days)) : T("inbox.header", open.count, dueText(days)))
-                .textRole(.note)
-                .foregroundStyle(days <= 2 ? Palette.signalText : Palette.muted)
-        } else if let count = confirmedCount, count > 0 {
-            Text(T("inbox.confirmed", count)).textRole(.note).foregroundStyle(Palette.muted)
+    // MARK: Kopf
+
+    private func runningBand(_ running: Trip) -> some View {
+        Button { sheet = .record } label: {
+            HStack(spacing: 8) {
+                Rectangle().fill(W.bg).frame(width: 8, height: 8)
+                Text(T("inbox.running.band", running.start.timeShort)).weg(.noteStrong)
+                Spacer(minLength: 8)
+                Text(T("inbox.running.end")).weg(.noteStrong).underline()
+            }
+            .foregroundStyle(W.bg)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(W.fg)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("inbox.running", running.start.timeShort))
+    }
+
+    private func sign(_ open: [Trip]) -> some View {
+        let km = open.reduce(0.0) { $0 + $1.distance }
+        let line: String = {
+            if open.isEmpty {
+                if let count = confirmedCount, count > 0 { return T("inbox.confirmed", count) }
+                return T("inbox.empty.title")
+            }
+            return open.count == 1 ? T("inbox.sign.one", km.kmShort) : T("inbox.sign.many", open.count, km.kmShort)
+        }()
+        return WegSign {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("tab.inbox")).weg(.screenTitle)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(line).weg(.bodyStrong).monospacedDigit()
+                }
+                Spacer(minLength: 8)
+                Button { explainDeadline = true } label: {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text(T("inbox.deadline.short")).weg(.label)
+                        WegIcon(kind: .arrowRight, size: 24, lineWidth: 2.6)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("inbox.deadline.title"))
+            }
         }
     }
 
-    private func dueText(_ days: Int) -> String {
-        if days < 0 { return T("due.over") }
-        if days == 0 { return T("due.today") }
-        return days == 1 ? T("due.one") : T("due.days", days)
+    /// Fahrten des aktiven Fahrzeugs im laufenden Monat, älteste zuerst (je Fahrt ein Leitpfosten).
+    private var monthTrips: [Trip] {
+        let now = Date()
+        return store.trips
+            .filter { !$0.deleted && $0.vehicleID == store.activeVehicleID
+                && Calendar.current.isDate($0.start, equalTo: now, toGranularity: .month) }
+            .sorted { $0.startTime < $1.startTime }
+    }
+
+    private func monthBlock(_ month: [Trip]) -> some View {
+        let km = month.reduce(0.0) { $0 + $1.distance }
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("inbox.month", Date().monthName, month.count)).weg(.label).foregroundStyle(W.fg)
+                Spacer(minLength: 8)
+                Text(T("inbox.month.km", km.kmShort)).weg(.label).monospacedDigit().foregroundStyle(W.fg)
+            }
+            if month.isEmpty {
+                Text(T("inbox.month.none")).weg(.note).foregroundStyle(W.mute)
+            } else {
+                PostStrip(trips: month)
+                PurposeLegend(withOpen: true, note: T("strip.note"))
+            }
+        }
+    }
+
+    // MARK: Liste
+
+    private func row(_ trip: Trip, index: Int) -> some View {
+        let days = Rules.daysLeft(trip, now: .now)
+        let suggestion = store.suggestion(for: trip)
+        let basis = store.suggestionBasis(for: trip)
+        return Button { sheet = .edit(trip) } label: {
+            VStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 0) {
+                    DueCell(days: days, highlighted: index == 0 || days <= 1)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(TripText.when(trip)).weg(.note).foregroundStyle(W.mute)
+                        Text(TripText.destination(trip)).weg(.rowTitle).foregroundStyle(W.fg)
+                            .lineLimit(2)
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            PurposeMark(purpose: suggestion.purpose)
+                            Text("· " + BasisText.short(basis)).weg(.note).foregroundStyle(W.mute).lineLimit(2)
+                        }
+                    }
+                    .padding(.vertical, 10)
+                    .padding(.leading, 12)
+                    Spacer(minLength: 8)
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(trip.distance > 0 ? trip.distance.kmShort : "–").weg(.figure).monospacedDigit()
+                        Text(T("unit.km")).weg(.label).foregroundStyle(W.mute)
+                    }
+                    .foregroundStyle(W.fg)
+                    .padding(.vertical, 10)
+                    .padding(.trailing, 12)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                WegRule()
+            }
+            .background(W.card)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("inbox.row.hint"))
+    }
+
+    private var emptyRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            WegRule(thick: true)
+            Text(T("inbox.empty.message")).weg(.body).foregroundStyle(W.fg)
+            Button { sheet = .newTrip } label: {
+                HStack(spacing: 8) {
+                    WegIcon(kind: .pencil, size: 18)
+                    Text(T("plus.manual")).weg(.button)
+                }
+            }
+            .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func bottomBar(_ open: [Trip]) -> some View {
+        VStack(spacing: 8) {
+            if !swipeHintSeen {
+                HStack {
+                    Text(T("inbox.swipe.right")).weg(.note)
+                    Spacer(minLength: 8)
+                    Text(T("inbox.swipe.left")).weg(.note).multilineTextAlignment(.trailing)
+                }
+                .foregroundStyle(W.mute)
+            }
+            Button {
+                confirmedCount = store.confirmAll()
+                Haptics.success()
+            } label: {
+                HStack(spacing: 10) {
+                    WegIcon(kind: .check, size: 18, lineWidth: 2.6)
+                    Text(open.count == 1 ? T("inbox.confirmOne") : T("inbox.confirmAll", open.count))
+                        .weg(.button)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .buttonStyle(WegButtonStyle(kind: .block))
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .background(W.bg)
     }
 
     private func classify(_ trip: Trip, _ purpose: Purpose) {
-        if store.classify(trip, as: purpose) { Haptics.tick() }
+        if store.classify(trip, as: purpose) {
+            Haptics.tick()
+            swipeHintSeen = true
+        }
+    }
+}
+
+/// Begründung eines Vorschlags in Worten.
+enum BasisText {
+    /// Kurz für die Liste („gespeicherter Ort“, „in der Arbeitszeit“).
+    static func short(_ basis: SuggestionBasis) -> String {
+        switch basis {
+        case .place: return T("basis.place.short")
+        case .earlierTrip: return T("basis.earlier.short")
+        case .inWorkHours: return T("basis.inHours.short")
+        case .outsideWorkHours: return T("basis.outHours.short")
+        case .noWorkHours: return T("basis.none.short")
+        }
+    }
+
+    /// Ganzer Satz für „weil: …“ beim Einordnen.
+    static func long(_ basis: SuggestionBasis) -> String {
+        switch basis {
+        case .place(let name): return T("basis.place", name)
+        case .earlierTrip(let to): return T("basis.earlier", to)
+        case .inWorkHours(let a, let b): return T("basis.inHours", a, b)
+        case .outsideWorkHours(let a, let b): return T("basis.outHours", a, b)
+        case .noWorkHours: return T("basis.none")
+        }
+    }
+}
+
+extension LogbookStore {
+    func suggestionBasis(for trip: Trip) -> SuggestionBasis {
+        Rules.suggestionBasis(for: trip, history: trips, places: places, workHours: workHours)
     }
 }
