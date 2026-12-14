@@ -17,10 +17,10 @@
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
  "ampel": "gruen",
  "fortschritt": 65,
- "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Prüflauf auf GitHub grün (Bau + 10 Tests). Testversion für TestFlight wird hochgeladen.",
+ "stand": "Prüflauf grün (Bau + Tests). 5 neue, eigene Stilwelten und 7×5 Bildschirm-Varianten fertig; Zweitbewerter und Astra prüfen auf Eigenständigkeit und KI-Look. Danach Umbau auf den neuen Platz 1; TestFlight, sobald der App-Eintrag bei Apple da ist.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
- "naechstes": "Entwurfsseite neu (Grunddesign + 5 Varianten je Bildschirm), App nach den Empfehlungen umbauen; TestFlight sobald der App-Eintrag da ist.",
+ "naechstes": "Astra-Urteil auswerten, Platz 1 festlegen, App darauf umbauen.",
  "niels_muss": "App-Eintrag bei Apple anlegen (3 Minuten, Anleitung in der Frage), dann kommt die Testversion auf Ihr iPhone.",
  "meilensteine": [
   {
@@ -260,12 +260,54 @@
    "stunden_ist": 3
   },
   {
+   "nr": 13.6,
+   "phase": "Entwürfe",
+   "titel": "Eigene Grundstile (5 Stilwelten mit Vorbild und eigenem Schriftpaar), Stilregister, Abstand zu Otter, kein KI-Look",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Stenoblock, Tonband, Untertitel, Plenarprotokoll, Kassette; 7 Bildschirme × 5 Varianten; Graustufen-Probe: alle 7 klar andere App als Otter.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/entwuerfe/auswahl.html",
+   "stunden": 3,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 13.7,
+   "phase": "Entwürfe",
+   "titel": "Feste Bewertung A–F mit zweitem Bewerter",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweitbewerter: Plenarprotokoll und Tonband wirken wie von einer Agentur, Stenoblock noch wie KI-Standard.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/entwuerfe/bewertung.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 13.8,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Platz 1 gilt danach als freigegeben",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Runde 1 (blind) angefragt, wartet in der Warteschlange.",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 14.6,
+   "phase": "Bau",
+   "titel": "App auf den abgestimmten Platz 1 umbauen (eigene Schriften, Stil-Werte zentral), ein Prüflauf",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 5
+  },
+  {
    "nr": 14.5,
    "phase": "Bau",
    "titel": "App auf empfohlenes Grunddesign und empfohlene Varianten umbauen",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Graphit-Stand gebaut, Prüflauf 49320196847 grün (Bau + Tests). Wird nach der Astra-Abstimmung auf den neuen Platz 1 umgestellt.",
    "link": "",
    "stunden": 5
   },
@@ -273,9 +315,9 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
+   "status": "erledigt",
    "datum": "",
-   "ergebnis": "Bis zu Ihrer Wahl wird mit den Empfehlungen gebaut (Grunddesign Graphit).",
+   "ergebnis": "Vorab freigegeben: Platz 1 nach der Astra-Abstimmung (Inhaber 14.12. 18:15).",
    "link": "",
    "stunden": 0
   },
@@ -508,6 +550,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Konto 2: 5 eigene Stilwelten, 7×5 Varianten, Stilregister, Zweitbewertung; Astra Runde 1 angefragt; Prüflauf grün."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Konto 1: Leitbild Otter, Soll, Entwürfe Satz A."
   },
   {
@@ -537,6 +583,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14",
- "von": "Konto 1 · 1 App-Programmierung › Mitschrift (Wortlaut)"
+ "aktualisiert": "2026-12-14 17:15",
+ "von": "Konto 2 · 1 App-Programmierung › Mitschrift (Wortlaut)"
 }
