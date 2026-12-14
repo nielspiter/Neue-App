@@ -1,0 +1,23 @@
+{
+ "id": "schlaf-appstore-eintrag",
+ "projekt": "schlaf",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Nachtbuch“ auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Nur mit diesem Eintrag kann die Testversion zu TestFlight hochgeladen werden. Anlegen geht nur mit Ihrem Apple-Konto. Bis dahin arbeite ich weiter.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Nachtbuch: Schlaf-Tagebuch“ (falls vergeben: „Nachtbuch – Schlaf & Wecker“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.nachtbuch“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: nachtbuch. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "datum": "2026-12-14"
+}

@@ -1,0 +1,16 @@
+{
+ "id": "schlaf-entwuerfe",
+ "projekt": "schlaf",
+ "art": "auswahl",
+ "frage": "Nachtbuch (Schlaf-Tagebuch): Welche Entwürfe gefallen Ihnen je Bildschirm?",
+ "warum": "Ich baue mit Platz 1 (Creme, Terrakotta, Salbei). Wenn Sie etwas anderes wählen, baue ich um.",
+ "optionen": [
+  "Platz 1 passt",
+  "Ich wähle auf der Entwurfsseite"
+ ],
+ "empfehlung": 0,
+ "link": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
+ "prio": 3,
+ "status": "offen",
+ "datum": "2026-12-14"
+}

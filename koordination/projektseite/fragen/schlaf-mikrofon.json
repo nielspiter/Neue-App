@@ -1,0 +1,15 @@
+{
+ "id": "schlaf-mikrofon",
+ "projekt": "schlaf",
+ "art": "frage",
+ "frage": "Nachtbuch: Soll die App nachts über das Mikrofon Geräusche aufzeichnen und den Schlaf messen (wie Sleep Cycle)?",
+ "warum": "Empfehlung nein: nur Tagebuch und sanfter Wecker. Messen braucht das Mikrofon die ganze Nacht, rückt nahe an Gesundheitsaussagen und kostet Akku. So wird gebaut, bis Sie anders entscheiden.",
+ "optionen": [
+  "Nein, nur Tagebuch und Wecker",
+  "Ja, messen"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "datum": "2026-12-14"
+}
