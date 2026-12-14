@@ -18,6 +18,10 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Offene Zweige (nicht eingemischt): `claude/konto1-ww-0273` (`371c63477`, Scharfschalten Stufe A, braucht Ja des Inhabers und geprüfte Kategoriepfade, liegt auf altem Stand);
   `claude/konto1-ww-0276` (`8f04aec3a`, zurückgestellt, nicht weiterbauen).
 
+> 14.12. 16:25 UTC (Konto 1): Lauf 49330510670 von Konto 2 hätte an einem Konto-1-Fehler (fehlender `import PhotoCore` in
+> MarketWindow.swift) scheitern müssen. Behoben; `claude/wiederwert-lauf` neu = e4wcma (Design Platz 1 + WW-0083) @ 46e8de93, ein gemeinsamer Lauf.
+> Grün → TestFlight mit beidem. Bitte keinen zweiten Lauf parallel starten.
+
 ## Fenster der Börse in der App (WW-0083, 14.12.2026, Inhaber nach Test 147)
 - Befund des Inhabers: „An willhaben übergeben“ öffnet willhaben, füllt aber nichts aus (so gebaut: Fotos in Fotos, Text kopiert).
 - Neu: `Sources/MarketWindow.swift` (WKWebView mit dauerhafter Anmeldung auf diesem iPhone), Knopf auf „Veröffentlichen“
