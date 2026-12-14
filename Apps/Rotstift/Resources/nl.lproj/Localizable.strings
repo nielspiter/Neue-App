@@ -1,0 +1,431 @@
+/* Texte der App Rotstift (nl). */
+
+/* Menü und Allgemeines */
+"tab.home" = "Vandaag";
+"tab.folder" = "Map";
+"tab.progress" = "Voortgang";
+"tab.profile" = "Profiel";
+"common.close" = "Sluiten";
+"scan.button" = "Werk nakijken";
+
+/* Fragebogen */
+"q.welcome.title" = "Huiswerk fotograferen. Fouten begrijpen.";
+"q.welcome.sub" = "Foto van huiswerk, een toets of een paar zinnen: Rotstift kijkt na, legt uit en oefent met jullie. Jij beslist wat telt.";
+"q.welcome.b1" = "Rekenen, taal, Engels en meer: fouten gemarkeerd, verbeterd en uitgelegd";
+"q.welcome.b2" = "Fouten uitgelegd op kindniveau, met passende oefeningen";
+"q.welcome.l1" = "go → went";
+"q.welcome.l1.detail" = "Verleden tijd (simple past)";
+"q.welcome.l3" = "Waarom “went”?";
+"q.welcome.l3.detail" = "Vraag het, Rotstift legt het uit";
+"q.welcome.b3" = "3 keer gratis nakijken, geen account. Voordat er een foto wordt verstuurd, vraagt Rotstift het je en zegt waar hij heen gaat.";
+"q.role.title" = "Wie kijkt na?";
+"q.role.sub" = "Daar passen we de toon en uitleg op aan.";
+"q.role.parent" = "Ik ben ouder";
+"q.role.parent.sub" = "Huiswerk nakijken en samen oefenen";
+"q.role.teacher" = "Ik ben leerkracht";
+"q.role.teacher.sub" = "Puntenvoorstel controleren, aanpassen, nakijkblad delen";
+"q.role.tutor" = "Ik geef bijles";
+"q.role.tutor.sub" = "Hiaten vinden en gericht oefenen";
+"q.level.title" = "Welk schoolniveau?";
+"q.level.sub" = "Zodat uitleg en cijfersleutel kloppen. Later aan te passen in je profiel.";
+"q.level.primary" = "Basisschool";
+"q.level.primary.sub" = "Klas 1 tot 4";
+"q.level.secondary" = "Klas 5 tot 10";
+"q.level.secondary.sub" = "Middenbouw, alle schooltypes";
+"q.level.upper" = "Bovenbouw";
+"q.level.upper.sub" = "Klas 11 tot 13, punten 0 tot 15";
+"q.finish" = "Eerste werk fotograferen";
+
+/* Kamera */
+"scan.title" = "Werk fotograferen";
+"scan.tip.1" = "Hele pagina recht van boven, goed belicht";
+"scan.tip.2" = "Rotstift maakt naam en klas zwart vóór het versturen, je ziet eerst een voorbeeld";
+"scan.tip.3" = "Meerdere pagina's? Daarna gewoon verder fotograferen";
+"scan.describe" = "Optioneel: opmerking, bijv. “alleen opdracht 2 tot 5”";
+"scan.page.2" = "Pagina 2";
+"scan.page.3" = "Pagina 3";
+"scan.page.4" = "Pagina 4";
+"scan.page.hint" = "Volgende pagina fotograferen of tik op klaar";
+"scan.step.1" = "Opdrachten zoeken";
+"scan.step.2" = "Antwoorden lezen";
+"scan.step.3" = "Oplossingen controleren en punten geven";
+"scan.step.4" = "Uitleg en oefeningen schrijven";
+
+/* Ergebnis */
+"result.none.title" = "Geen schoolwerk herkend";
+"result.none.body" = "Fotografeer een werkblad, een toets of een schrift met goed leesbare opdrachten.";
+"result.none.free" = "Dit heeft geen gratis nakijkbeurt gekost.";
+"result.none.retake" = "Nieuwe foto";
+"audience.label" = "Weergave";
+"audience.adult" = "Voor mij";
+"audience.child" = "Voor het kind";
+"result.grade.caption" = "CIJFERVOORSTEL";
+"result.of.points" = "van %@ punten";
+"result.percent" = "%@ goed · %@";
+"result.points.estimated" = "Er stonden geen punten op het blad, ze zijn geschat.";
+"result.mainError" = "Meest voorkomende fout: %@";
+"result.child.count" = "%d van %d opdrachten goed!";
+"result.child.tap" = "Tik op een opdracht om de uitleg te zien.";
+"result.legibility" = "Sommige stukken waren moeilijk te lezen. Controleer de gemarkeerde opdrachten even zelf.";
+"result.tasks" = "Opdrachten";
+"result.tasks.count" = "%d/%d goed";
+"result.strengths" = "Kan al goed";
+"result.focus" = "Nog oefenen";
+"result.practice.title" = "%d oefenopdrachten wachten";
+"result.practice.body" = "Passend bij de fouten, met tip en oplossing.";
+"result.disclaimer" = "Voorstel van de AI, zonder garantie. De beoordeling van de leerkracht geldt.";
+"result.save" = "Opslaan en nabespreken";
+"learner.for" = "Voor:";
+
+/* Aufgaben */
+"task.number" = "Opdracht %@";
+"task.points" = "%@/%@ p.";
+"task.answer" = "Antwoord";
+"task.noAnswer" = "Niet gemaakt";
+"task.correct" = "Goed zou zijn";
+"task.correct.child" = "Zo is het goed";
+"verdict.correct" = "Goed";
+"verdict.partly" = "Gedeeltelijk goed";
+"verdict.wrong" = "Fout";
+"verdict.unanswered" = "Niet gemaakt";
+"a11y.grade" = "Cijfer %@, %@";
+"a11y.expand" = "Toont de uitleg";
+"a11y.collapse" = "Verbergt de uitleg";
+"practice.hint" = "Tip";
+"practice.answer" = "Oplossing tonen";
+"practice.done" = "Markeren als gelukt";
+"practice.undo" = "Toch niet gelukt";
+
+/* Fächer */
+"subject.math" = "Rekenen";
+"subject.german" = "Duits";
+"subject.english" = "Engels";
+"subject.french" = "Frans";
+"subject.science" = "Natuur & wetenschap";
+"subject.social" = "Geschiedenis & maatschappij";
+"subject.other" = "Overig";
+
+/* Fehlerarten */
+"error.none" = "Geen fout";
+"error.careless" = "Slordigheidsfout";
+"error.calculation" = "Rekenfout";
+"error.understanding" = "Nog niet begrepen";
+"error.spelling" = "Spelling";
+"error.grammar" = "Grammatica";
+"error.incomplete" = "Onvolledig";
+"error.method" = "Verkeerde aanpak";
+"error.none.advice" = "Ga zo door.";
+"error.careless.advice" = "Laat aan het eind elke opdracht nog één keer rustig narekenen of nalezen.";
+"error.calculation.advice" = "Korte dagelijkse rekenoefeningen en een schatting ter controle aanleren.";
+"error.understanding.advice" = "Het onderwerp nog eens uitleggen met tastbare voorbeelden, dan oefenen.";
+"error.spelling.advice" = "Foutwoorden verzamelen en een paar keer overschrijven of samen dicteren.";
+"error.grammar.advice" = "De regel samen toepassen in twee, drie eigen zinnen.";
+"error.incomplete.advice" = "Opdrachten goed lezen: wat wordt er gevraagd? Is alles beantwoord?";
+"error.method.advice" = "De juiste aanpak stap voor stap voordoen en laten nadoen.";
+
+/* Noten */
+"scale.germany" = "Cijfers 1 tot 6 (Duitsland)";
+"scale.austria" = "Cijfers 1 tot 5 (Oostenrijk)";
+"scale.points" = "Punten 0 tot 15 (bovenbouw)";
+"grade.de.1" = "zeer goed";
+"grade.de.2" = "goed";
+"grade.de.3" = "ruim voldoende";
+"grade.de.4" = "voldoende";
+"grade.de.5" = "onvoldoende";
+"grade.de.6" = "zeer onvoldoende";
+"grade.at.1" = "Zeer goed";
+"grade.at.2" = "Goed";
+"grade.at.3" = "Ruim voldoende";
+"grade.at.4" = "Voldoende";
+"grade.at.5" = "Onvoldoende";
+"grade.points" = "%d punten";
+"key.from" = "vanaf %@ %%";
+"key.below" = "onder %@ %%";
+"key.footer" = "Gangbaar voorstel, stand november 2026. Cijfersleutels verschillen per land, deelstaat, school en leerkracht; met “Eigen sleutel van mijn school” rekent Rotstift met jouw grenzen.";
+
+/* Nachbereitung */
+"follow.title" = "Nabespreken";
+"follow.discuss" = "Samen bekijken";
+"follow.discuss.d" = "Eerst prijzen wat goed ging. Dan de fouten rustig bespreken.";
+"follow.discuss.action" = "Hebben we besproken";
+"follow.understand" = "Fouten begrijpen";
+"follow.understand.d" = "%d opdrachten met fouten: lees de uitleg voor het kind samen.";
+"follow.understand.none" = "Geen fouten, alleen prijzen!";
+"follow.understand.action" = "Begrepen";
+"follow.practice" = "Oefenen";
+"follow.practice.d" = "%d van %d oefenopdrachten gelukt.";
+"follow.practice.action" = "Naar de oefeningen";
+"follow.repeat" = "Na een week herhalen";
+"follow.repeat.d" = "De oefeningen nog eens zonder tip maken. Zo blijft het hangen.";
+"follow.repeat.later" = "Vanaf %@ aan de beurt.";
+"follow.repeat.action" = "Herhaald";
+"detail.practice" = "Oefenopdrachten";
+"detail.practice.body" = "Eerst zelf proberen, dan tip of oplossing bekijken.";
+"detail.meta" = "%@ · %@ van %@ punten";
+"detail.delete" = "Werk verwijderen";
+"detail.delete.confirm" = "Dit werk echt verwijderen?";
+"detail.more" = "Meer";
+"detail.broken.title" = "Werk niet leesbaar";
+"detail.broken.body" = "De opgeslagen gegevens zijn beschadigd. Je kunt het werk verwijderen en opnieuw fotograferen.";
+
+/* Start */
+"home.free" = "Nog %d gratis";
+"home.first.title" = "Eerste werk nakijken";
+"home.first.body" = "Fotografeer huiswerk of een toets. Na een minuut zie je wat goed is en krijg je uitleg voor het kind.";
+"home.how" = "Zo werkt het";
+"home.how.1" = "Foto maken";
+"home.how.1.d" = "Tot vier pagina's. Dek de naam eerst af.";
+"home.how.2" = "Resultaat bekijken";
+"home.how.2.d" = "Punten, cijfervoorstel en uitleg voor het kind.";
+"home.how.3" = "Nabespreken";
+"home.how.3.d" = "Bespreken, oefenen en na een week herhalen.";
+"home.privacy" = "Geen account, geen namen nodig. Foto's gaan alleen voor de beoordeling naar de AI-dienst, Rotstift bewaart ze nergens behalve op je iPhone. Dek namen op het blad eerst af.";
+"next.label" = "Hierna";
+"next.discuss" = "Werk samen bekijken";
+"next.understand" = "Fouten begrijpen";
+"next.practice" = "Oefenopdrachten maken";
+"next.repeat" = "Oefeningen herhalen";
+"next.allDone" = "Alles nabesproken";
+"next.allDone.body" = "Niets open. Het volgende huiswerk mag komen.";
+"home.recent" = "Laatst nagekeken";
+"home.all" = "Alle";
+"home.tile.practice" = "Oefeningen open";
+"home.tile.week" = "Deze week";
+"home.tile.average" = "Gemiddelde recent";
+"paper.open" = "%d open";
+
+/* Mappe */
+"folder.empty.title" = "Nog geen werk";
+"folder.empty.body" = "Nagekeken werk komt hier terecht, gesorteerd per vak.";
+"row.done" = "nabesproken";
+"row.open" = "Nabespreken open";
+
+/* Lernprofile */
+"learner.hare" = "Haas";
+"learner.tortoise" = "Schildpad";
+"learner.bird" = "Vogel";
+"learner.fish" = "Vis";
+"learner.cat" = "Kat";
+"learner.dog" = "Hond";
+"learner.filter" = "Leerprofiel kiezen";
+"learner.all" = "Alle";
+
+/* Lernstand */
+"progress.empty.title" = "Voortgang heeft twee werken nodig";
+"progress.empty.body" = "Vanaf de tweede nakijkbeurt zie je hier het verloop, vakken en typische fouten.";
+"progress.chart" = "Resultaten in de tijd";
+"progress.date" = "Datum";
+"progress.percent" = "Procent";
+"progress.pass" = "Voldoendegrens";
+"progress.pass.caption" = "Gestreept: voldoendegrens (%@ %%)";
+"progress.subjects" = "Vakken";
+"progress.count" = "%d werken";
+"progress.count.one" = "1 werk";
+"progress.trend.up" = "%@ procentpunten meer";
+"progress.trend.down" = "%@ procentpunten minder";
+"progress.errors" = "Typische fouten";
+"progress.errors.tip" = "Tip tegen “%@”";
+"progress.badges" = "Badges";
+
+/* Profil */
+"profile.grading" = "Cijfersleutel";
+"profile.scale" = "Cijfersysteem";
+"profile.pass" = "Voldoendegrens";
+"profile.key" = "Hele sleutel bekijken";
+"profile.grading.footer" = "Rotstift berekent het cijfer op het apparaat uit de punten. De grenzen verschuiven met de voldoendegrens.";
+"profile.learners.header" = "Leerprofielen";
+"profile.learners" = "Aantal kinderen of klassen";
+"profile.learners.footer" = "Elk leerprofiel is een dierensymbool in plaats van een naam. Zo bewaart Rotstift geen namen van kinderen.";
+"profile.redo" = "Vragenlijst opnieuw invullen";
+
+/* Bezahlseite */
+"paywall.headline" = "Rotstift Premium";
+"paywall.sub" = "Onbeperkt nakijken, uitleggen en oefenen.";
+"paywall.b.scans" = "Nakijkbeurten";
+"paywall.b.pages" = "Tot 4 pagina's per werk";
+"paywall.b.child" = "Uitleg voor het kind";
+"paywall.b.practice" = "Passende oefenopdrachten";
+"paywall.b.progress" = "Voortgang en nabespreken";
+
+/* Abzeichen */
+"badge.first" = "Eerste nakijkbeurt";
+"badge.first.d" = "Het eerste werk is nagekeken.";
+"badge.five" = "Volle map";
+"badge.five.d" = "Vijf werken nagekeken.";
+"badge.discussed" = "Goed besproken";
+"badge.discussed.d" = "Een werk samen bekeken.";
+"badge.practice_1" = "Eerste oefening";
+"badge.practice_1.d" = "De eerste oefenopdracht gelukt.";
+"badge.practice_10" = "Oefenkampioen";
+"badge.practice_10.d" = "Tien oefenopdrachten gelukt.";
+"badge.followup" = "Helemaal nabesproken";
+"badge.followup.d" = "Alle vier stappen van een werk afgerond.";
+"badge.improved" = "Omhoog";
+"badge.improved.d" = "In een vak 10 procentpunten beter geworden.";
+"badge.perfect" = "Alles goed";
+"badge.perfect.d" = "Een werk zonder fouten.";
+
+/* Runde 1 Schleife */
+"task.check.badge" = "Controleer zelf";
+"task.reading" = "Moeilijk te lezen. Gelezen als: “%@”";
+"task.edit.points" = "Punten: %@";
+"task.edit.max" = "Maximum: %@";
+"task.check.ok" = "Klopt zo";
+"task.check.done" = "Door jou gecontroleerd";
+"hold.open.title" = "Tips in plaats van cijfer";
+"hold.open.body" = "Bij opstellen en vrije teksten geeft Rotstift tips, maar geen cijfer. Zulke teksten kan een mens het best beoordelen.";
+"hold.check.title" = "Eerst %d opdrachten controleren";
+"hold.check.title.one" = "Eerst 1 opdracht controleren";
+"hold.check.body" = "Hier was het handschrift moeilijk te lezen of is de beoordeling een kwestie van inschatting. Tik op de gemarkeerde opdrachten, controleer de punten en bevestig. Dan krijg je een cijfervoorstel.";
+"hold.points.title" = "Punten zijn geschat";
+"hold.points.body" = "Er stonden geen punten op het blad. Controleer de punten per opdracht, dan berekent Rotstift een cijfervoorstel.";
+"hold.points.confirm" = "Punten kloppen zo";
+"result.points.caption" = "PUNTEN";
+"result.tasks.edit" = "Tik op een opdracht om punten te wijzigen. Het cijfer wordt meteen herberekend.";
+"result.teacher.hint" = "Voor de les: of je AI-hulpmiddelen voor je werk mag gebruiken, bepalen school en land. Vraag het bij twijfel na. Fotografeer geen namen.";
+"reminder.repeat.title" = "Tijd om te herhalen";
+"reminder.repeat.body" = "Een week is om: maak de oefeningen bij “%@” nog eens zonder tip.";
+"sheet.share" = "Nakijkblad";
+"sheet.title" = "Nakijkblad";
+"sheet.filename" = "Nakijkblad %@";
+"sheet.answer" = "Antwoord: %@";
+"sheet.correct" = "Goed zou zijn: %@";
+"sheet.grade" = "Cijfervoorstel %@ (%@)";
+"sheet.footer" = "Gemaakt met Rotstift. Zonder namen, op de iPhone aangemaakt.";
+"key.custom" = "Eigen sleutel van mijn school";
+"key.custom.footer" = "Scholen, vakken en regio's gebruiken vaak andere grenzen. Zet dit aan en vul de procentgrenzen van je cijfersleutel in. Het cijfer rekent dan met jouw sleutel.";
+"scan.key" = "Antwoordblad (optioneel)";
+"scan.key.hint" = "Heb je de antwoorden uit het boek of van de leerkracht? Fotografeer ze mee, dan houdt Rotstift zich daaraan.";
+"text.title" = "Tekst en taal";
+"text.count" = "%d fouten";
+"text.limit" = "Bij handschrift kan de AI losse fouten missen, omdat hij bij het lezen gladstrijkt. Lees de tekst het best nog één keer zelf.";
+"text.marked" = "Fouten in de tekst";
+"text.mostly" = "Het vaakst: %@ (%d×)";
+"text.corrected" = "Goed geschreven";
+"text.improved" = "Zo klinkt het nog beter";
+"text.errors" = "Gevonden fouten uitgelegd";
+"text.copy" = "Kopiëren";
+"text.kind.spelling" = "Spelling";
+"text.kind.grammar" = "Grammatica";
+"text.kind.word_choice" = "Woordkeus";
+"text.kind.word_order" = "Zinsbouw";
+"text.kind.punctuation" = "Interpunctie";
+"text.kind.capitalization" = "Hoofdletters";
+"text.kind.tense" = "Werkwoordstijd";
+"text.kind.style" = "Formulering";
+"progress.recurring" = "Dit komt steeds terug";
+"progress.recurring.works" = "in %d werken";
+"progress.recurring.tip" = "Deze punten komen in meerdere werken voor. Hier loont gericht oefenen het meest.";
+"collection.title" = "Foutenverzameling";
+"collection.teaser" = "Alle fouten per vak, plus een oefenblad om te printen";
+"collection.subject" = "Vak";
+"collection.all" = "Alle";
+"collection.sheet.title" = "Oefenblad";
+"collection.sheet.body" = "Uit de fouten van de laatste werken: opdrachten om opnieuw te maken en passende oefeningen. Tips zonder oplossing, de oplossingen op een aparte pagina.";
+"collection.sheet.make" = "Oefenblad maken";
+"collection.sheet.share" = "Oefenblad delen of printen";
+"collection.empty" = "Nog geen fouten verzameld.";
+"collection.wrote" = "Geschreven: %@";
+"collection.right" = "Goed: %@";
+"collection.filename" = "Rotstift-Oefenblad-%@";
+"collection.fix" = "Verbeter: “%@”";
+"collection.hint" = "Tip: %@";
+"collection.sheet.heading" = "Oefenblad";
+"collection.solutions" = "Oplossingen";
+
+"ask.title" = "Vraag het";
+"ask.body" = "Iets onduidelijk? Stel Rotstift een vraag over precies dit werk. Het antwoord staat dan bovenaan bij het resultaat.";
+"ask.placeholder" = "bijv. Waarom is opdracht 3 fout?";
+"ask.send" = "Vraag versturen";
+"ask.left" = "Nog %d vragen over dit werk";
+"ask.none" = "Over dit werk kun je geen vragen meer stellen. Voor een nieuwe vraag gewoon opnieuw fotograferen.";
+"ask.suggest.why" = "Waarom is opdracht %@ fout?";
+"ask.suggest.rule" = "Leg me de regel bij “%@” uit";
+"ask.suggest.simpler" = "Leg het eenvoudiger uit, voor een kind";
+"ask.suggest.similar" = "Geef me drie vergelijkbare oefeningen";
+
+"shot.ask.question" = "Waarom is het “went” en niet “go”?";
+"sheet.preview.title" = "Nakijkblad";
+"task.origin.confirmed" = "Door jou gecontroleerd en bevestigd.";
+"task.origin.ai" = "Voorstel van de AI, zeker gelezen. %@";
+"task.origin.unsure" = "Voorstel van de AI, onzeker gelezen. %@";
+"task.origin.pointsPrinted" = "Maximum punten van het blad overgenomen.";
+"task.origin.pointsEstimated" = "Maximum punten geschat, omdat er geen op het blad stonden.";
+"state.open" = "open";
+"state.open.read" = "Lezing open";
+"state.notGraded" = "Nog niet beoordeeld";
+"state.notGraded.short" = "open";
+"child.open" = "Kijken we nog naar";
+"child.open.detail" = "Hier kon Rotstift niet zeker lezen wat je hebt geschreven. Dat bekijken we zo samen op het blad.";
+"child.open.summary" = "Eén plek kon Rotstift niet zeker lezen. Die bekijken we nog samen.";
+"task.unreadable.badge" = "Gemarkeerd als onleesbaar";
+"task.answer.read" = "Zo gelezen";
+"task.decide.title" = "Op het blad controleren: wat staat er?";
+"task.decide.correct" = "Is goed";
+"task.decide.wrong" = "Is fout";
+"task.decide.unreadable" = "Onleesbaar";
+"task.unreadable.body" = "Gemarkeerd als onleesbaar. De opdracht blijft open, daarom is er geen cijfer. Je kunt er altijd nog over beslissen.";
+"open.title" = "Eerst deze plek controleren";
+"open.title.many" = "Eerst %d plekken controleren";
+"open.read" = "Zo gelezen: %@";
+"open.body" = "Kijk op het blad. Is het antwoord goed, fout of onleesbaar? Tot dan zijn er hiervoor geen punten en geen cijfer.";
+"source.open" = "Blad bekijken";
+"source.compare" = "Foto en afschrift vergelijken";
+"source.title" = "Foto en afschrift";
+"source.hint" = "Het hele blad zoals het is verstuurd (zwartgemaakt). Daaronder staat wat Rotstift heeft gelezen. Knijp met twee vingers om te vergroten.";
+"source.transcript" = "Zo heeft Rotstift gelezen";
+"source.done" = "Klaar";
+"result.counts" = "%d goed · %d fout · %d open";
+"result.save.child" = "Samen oefenen";
+"sheet.title.draft" = "Nakijkblad (concept)";
+"sheet.open" = "Lezing open – nog niet beoordeeld";
+"ask.resend" = "Hiervoor worden de zwartgemaakte foto's van dit werk nog een keer naar de AI-dienst gestuurd.";
+"consent.note" = "Doel: alleen het nakijken van dit werk. Verstuurd wordt de zwartgemaakte foto zonder locatiegegevens. OpenAI kan verzoeken tot 30 dagen bewaren om misbruik te herkennen en gebruikt ze niet voor training. Bij “Vraag het” worden dezelfde zwartgemaakte foto's nog een keer verstuurd.";
+
+/* Runde 5: Wiederkehr */
+"home.scan" = "Nieuw werk fotograferen";
+"home.open.task" = "Lezing in opdracht %@ controleren";
+"collection.fix.sentence" = "Vind de fout en schrijf de zin goed: “%@”";
+"collection.solutions.next" = "De oplossingen staan op de volgende pagina.";
+"collection.pick" = "%d van %d opdrachten gekozen";
+"collection.sheet.make.one" = "Oefenblad met 1 opdracht maken";
+"collection.sheet.make.n" = "Oefenblad met %d opdrachten maken";
+"answer.more" = "Meer voorbeelden tonen";
+"answer.less" = "Minder tonen";
+
+/* Runde 5: Lernziel */
+"goal.title" = "Leerdoel tot het volgende werk";
+"goal.works.one" = "kwam voor in het laatste werk";
+"goal.works" = "kwam voor in %d werken";
+"goal.practice" = "Deze week oefenen";
+"goal.done" = "Geoefend";
+"goal.practiced" = "Geoefend op %@. Of het blijft hangen, laat het volgende werk zien.";
+"goal.remind" = "Over 7 dagen herinneren";
+"goal.remind.set" = "Herinnering over 7 dagen is ingesteld.";
+"goal.remind.denied" = "Meldingen staan uit. Je kunt ze toestaan in de iPhone-instellingen.";
+"goal.notify.title" = "Even herhalen";
+"goal.notify.body" = "Een week geleden geoefend: %@. Vijf minuten opfrissen?";
+"result.child.count.open" = "%d van %d opdrachten goed, naar %d kijken we nog";
+"child.summary.decided" = "Kijk naar de opdrachten met een kruisje. Die oefenen we samen.";
+"child.summary.allright" = "Alles goed gemaakt. Super gedaan!";
+
+/* Runde 6 (Urteil 2) */
+"collection.sheet.name" = "Naam:";
+"collection.sheet.date" = "Datum:";
+"task.decide.exclude" = "Zonder deze opdracht beoordelen";
+"task.excluded.body" = "Niet meegeteld: het cijfer komt uit de overige opdrachten. Je kunt altijd nog over deze opdracht beslissen.";
+"child.excluded.detail" = "Deze opdracht telt deze keer niet mee.";
+"excluded.one" = "1 opdracht niet meegeteld";
+"excluded.many" = "%d opdrachten niet meegeteld";
+"excluded.short" = "niet meegeteld";
+"progress.excluded" = "Bij werken met niet meegetelde opdrachten telt alleen de rest.";
+"folder.open" = "Lezing controleren (%d)";
+"result.next" = "Volgend werk fotograferen";
+"result.summary.decided" = "Beoordeeld: %d van %d opdrachten goed.";
+"result.summary.excluded" = "Opdracht %@ is niet meegeteld, omdat ze niet leesbaar was.";
+"scale.source.default" = "gangbare sleutel, stand 11/2026";
+"scale.source.custom" = "sleutel van je school";
+
+"profile.language" = "Taal";
+"profile.language.system" = "Zoals de iPhone";
+"profile.language.footer" = "Geldt meteen voor alle teksten in de app.";
