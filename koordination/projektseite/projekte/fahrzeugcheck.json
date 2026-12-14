@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
  "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
- "aktualisiert": "2026-12-14 17:08 Wien",
+ "aktualisiert": "2026-12-14 17:35 Wien",
  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 26,
- "stand": "Leitbild und Soll fertig (LEITBILD.md, SOLL.md auf claude/fahrzeugcheck-leitbild); Entwürfe laufen.",
+ "fortschritt": 37,
+ "stand": "Entwürfe fertig: Stil „Prüfbericht“ (Zinnober, Prüfprotokoll-Formular), Platz 1 je Bildschirm bewertet; Astra-Entwurfsauftrag gestellt.",
  "stand_datum": "2026-12-14",
- "naechstes": "5 Grundstile + 7 Bildschirme × 5 Varianten, Astra-Entwurfsauftrag.",
+ "naechstes": "Astra-Entwürfe einarbeiten und abstimmen; parallel Bau (App-Ordner, Rezept, Garage, Rundgang).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -108,36 +108,36 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "5 Grundstile (Empfehlung Prüfbericht #D9381E, Bai Jamjuree/Antonio), 7×5 Varianten inkl. Nachzeichnung carVertical",
    "link": ""
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Blinder Zweitprüfer (frische Läufe): Graustufen-Gegenprobe 7/7 „klar andere App“, KI-Look „Agentur“",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 überall Variante 2 (Summen 82–91), Apps/Autolupe/entwuerfe/bewertung.md",
    "link": ""
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorab freigegeben (18:15 A); Frage fahrzeugcheck-entwuerfe als erledigt mit Bildern",
    "link": ""
   },
   {
@@ -315,8 +315,8 @@
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit (≥ 1 Grundstil, je Bildschirm 2 Varianten) und Abstimmung bis zu 3 Runden, Platz 1 bauen",
    "nr": 34,
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -383,6 +383,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwürfe + blinde Zweitbewertung, Stilregister, Astra-Auftrag."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Leitbild (carVertical/CARFAX), Soll, Aufbau-Variante, Video-Auftrag."
   },
   {
@@ -401,6 +405,13 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Autolupe/SOLL.md",
+   "zweig": "claude/fahrzeugcheck-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe (5 Stile, 35 Bildschirme, Bewertung)",
+   "repo_pfad": "Apps/Autolupe/entwuerfe/",
    "zweig": "claude/fahrzeugcheck-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
