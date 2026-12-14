@@ -26,8 +26,22 @@ struct TopicsView: View {
                     legend.padding(.top, 10)
                     Text(T("topics.hint")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 6)
                     ForEach(Array(ordered.enumerated()), id: \.element) { i, t in row(t, first: i == 0).padding(.top, 18) }
+                    LaneDivider().padding(.vertical, 22)
+                    // Gezielte Filter (Video-Abgleich 14.12.: Zahlenfragen, noch nie gesehen)
+                    let numbers = store.bank.filter(\.isNumber)
+                    if !numbers.isEmpty {
+                        LaneButton(title: T("topics.numbers", numbers.count), systemImage: "number", filled: false) {
+                            nav.session = Session(kind: .retry, questions: numbers.shuffled())
+                        }
+                        .padding(.bottom, 10)
+                    }
+                    if !store.newQuestions.isEmpty {
+                        LaneButton(title: T("topics.unseen", store.newQuestions.count), systemImage: "eye.slash", filled: false) {
+                            nav.session = Session(kind: .retry, questions: store.newQuestions.shuffled())
+                        }
+                        .padding(.bottom, 10)
+                    }
                     if !store.flagged.isEmpty {
-                        LaneDivider().padding(.vertical, 22)
                         LaneButton(title: T("topics.flagged", store.flagged.count), systemImage: "bookmark", filled: false) {
                             nav.session = Session(kind: .flagged, questions: store.flagged)
                         }

@@ -6,3 +6,4 @@
 | 14.12.2026 ~21:30 | 2 | (Startauftrag, Fortsetzung) | Entwürfe v1, blinde Zweitbewertung, Fassung 1 gebaut (8 Sprachen), Proxy-Rezept, Prüflauf gestartet |
 | 14.12.2026 ~22:30 | 2 | „alle Apps übernehmen und die 23 neuen Apps abarbeiten wie alle anderen“ (Teil 2 übernimmt) | Claude-Seite Name + Logo (marke/: Zebro/Semaro/Kurso, 3 Symbole, Proben), Fragen 71 → 120 (Ziel erreicht); Prüflauf wartet auf Mac |
 | 14.12.2026 ~22:00 | 2 | (Wecker, stündliche Runde) | Prüflauf grün → TestFlight-Lauf 49390486075 angestoßen |
+| 14.12.2026 ~22:15 | 2 | (Wecker) Auftrag 23:40/„Vollgas“: Videos abholen, Nachbesserung | 18 Video-Auswertungen abgeglichen (SOLL 9c), Filter Zahlenfragen/noch nie gesehen gebaut; neuer Prüflauf |

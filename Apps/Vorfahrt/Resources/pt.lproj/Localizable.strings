@@ -168,7 +168,9 @@
 "topics.first" = "PRIMEIRO";
 "topics.flagged" = "%ld perguntas guardadas";
 "topics.hint" = "Primeiro o mais frágil. Toca = só este tema.";
+"topics.numbers" = "%ld perguntas numéricas";
 "topics.practiceShaky" = "Treinar %ld inseguras";
 "topics.shaky" = "%ld inseguras";
 "topics.solid" = "%ld/%ld seguras";
 "topics.sub" = "%ld áreas · %ld perguntas";
+"topics.unseen" = "%ld nunca vistas";

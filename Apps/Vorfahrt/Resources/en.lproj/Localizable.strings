@@ -168,7 +168,9 @@
 "topics.first" = "FIRST";
 "topics.flagged" = "%ld saved questions";
 "topics.hint" = "Shakiest first. Tap = drive only this topic.";
+"topics.numbers" = "%ld number questions";
 "topics.practiceShaky" = "Practise %ld shaky";
 "topics.shaky" = "%ld shaky";
 "topics.solid" = "%ld/%ld solid";
 "topics.sub" = "%ld areas · %ld questions";
+"topics.unseen" = "%ld never seen";

@@ -168,7 +168,9 @@
 "topics.first" = "PRIMA";
 "topics.flagged" = "%ld domande salvate";
 "topics.hint" = "Prima il più incerto. Tocca = solo questo argomento.";
+"topics.numbers" = "%ld domande numeriche";
 "topics.practiceShaky" = "Ripassa %ld incerte";
 "topics.shaky" = "%ld incerte";
 "topics.solid" = "%ld/%ld sicure";
 "topics.sub" = "%ld aree · %ld domande";
+"topics.unseen" = "%ld mai viste";

@@ -76,6 +76,13 @@ Fragen: **Fassung 1 mit selbst geschriebenen Übungsfragen** nach StVO/FeV (kein
   → Bildschirm-Varianten. Der bisher gebaute Stil „Leitlinie“ bleibt, bis Name und Markenidee feststehen; dann prüfen, ob er dazu passt.
 - 8 Sprachen und Sprachumschalter in der App (vorhanden). Ergebnisse in `marke/`.
 
+## 9c. Abgleich mit 18 Video-Auswertungen (14.12.2026, docs/leitbild/videos/Vorfahrt/ZUSAMMENFASSUNG.md auf cznay1)
+Übernommen: Filter „Zahlenfragen“ und „noch nie gesehen“ in Themen (gebaut), gemerkte/unsichere Fragen (vorhanden), Lernkasten sichtbar (vorhanden,
+4 Abschnitte statt 5 – bewusst einfacher), offline (vorhanden), Ankreuzen wie in der Prüfung + Zahlenfeld (vorhanden).
+Nächste Runde: Freitextsuche über alle Fragen; Prüfungsbogen erst abgeben, wenn jede Frage einmal geöffnet war; kurzer „Tipp“ vor der
+ausführlichen Erklärung; Themen-Stärken als Netzdiagramm prüfen (gegen Stil „Leitlinie“, keine Standard-Diagramme). Bewusst nicht:
+Memes bei Durchfallen, Abo, Fahrschul-Verwaltung, Online-Zwang. Videofragen (amtlich) erst mit Lizenz.
+
 ## 10. Zweiter Schritt (nach Fassung 1)
 Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Leitbild hat Web-Abgleich); weitere Klassen (A, AM, BE);
 amtlicher Katalog mit Lizenz; Österreich-Katalog; Fragesprachen.

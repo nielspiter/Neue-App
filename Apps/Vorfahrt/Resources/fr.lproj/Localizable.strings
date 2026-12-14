@@ -168,7 +168,9 @@
 "topics.first" = "D’ABORD";
 "topics.flagged" = "%ld questions marquées";
 "topics.hint" = "Le plus fragile d’abord. Touche = ce thème seulement.";
+"topics.numbers" = "%ld questions à chiffres";
 "topics.practiceShaky" = "Revoir %ld incertaines";
 "topics.shaky" = "%ld incertaines";
 "topics.solid" = "%ld/%ld acquises";
 "topics.sub" = "%ld domaines · %ld questions";
+"topics.unseen" = "%ld jamais vues";

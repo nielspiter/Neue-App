@@ -168,7 +168,9 @@
 "topics.first" = "EERST";
 "topics.flagged" = "%ld bewaarde vragen";
 "topics.hint" = "Wankelste eerst. Tik = alleen dit onderwerp.";
+"topics.numbers" = "%ld getalvragen";
 "topics.practiceShaky" = "%ld onzekere oefenen";
 "topics.shaky" = "%ld onzeker";
 "topics.solid" = "%ld/%ld zeker";
 "topics.sub" = "%ld gebieden · %ld vragen";
+"topics.unseen" = "%ld nooit gezien";

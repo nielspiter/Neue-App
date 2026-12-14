@@ -168,7 +168,9 @@
 "topics.first" = "NAJPIERW";
 "topics.flagged" = "%ld zapisanych pytań";
 "topics.hint" = "Najsłabsze najpierw. Dotknij = tylko ten temat.";
+"topics.numbers" = "%ld pytań liczbowych";
 "topics.practiceShaky" = "Ćwicz %ld niepewnych";
 "topics.shaky" = "%ld niepewnych";
 "topics.solid" = "%ld/%ld pewnych";
 "topics.sub" = "%ld działów · %ld pytań";
+"topics.unseen" = "%ld jeszcze niewidzianych";

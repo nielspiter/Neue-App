@@ -168,7 +168,9 @@
 "topics.first" = "ZUERST";
 "topics.flagged" = "%ld gemerkte Fragen";
 "topics.hint" = "Unsicherste zuerst. Antippen = nur dieses Thema fahren.";
+"topics.numbers" = "%ld Zahlenfragen";
 "topics.practiceShaky" = "%ld unsichere üben";
 "topics.shaky" = "%ld unsicher";
 "topics.solid" = "%ld/%ld sicher";
 "topics.sub" = "%ld Bereiche · %ld Fragen";
+"topics.unseen" = "%ld noch nie gesehen";
