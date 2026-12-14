@@ -18,10 +18,10 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Konto 2 hat übernommen. Entwürfe Fassung 4 fertig (Grundstil „Grundriss“, zwei Bewerter einig, keine Kopie, kein KI-Look); Astra-Runde 1 läuft; App wird auf den neuen Stil umgebaut.",
+ "stand": "Konto 2: Entwürfe Fassung 4 (Grundriss) fertig und eingebaut; Astra-Abstimmung und Astra-Entwürfe eingereiht (Warteschlange staut, gemeldet); Prüflauf wartet auf CI-Liste.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Astra-Ergebnis einarbeiten, Umbau prüfen und pushen, dann Prüflauf.",
+ "naechstes": "Astra-Antworten einarbeiten; Prüflauf, sobald Wohnidee in der CI-Liste steht.",
  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
  "meilensteine": [
   {
@@ -626,9 +626,9 @@
    "nr": 33,
    "phase": "Bau",
    "titel": "App auf Grundriss-Stil umbauen (alle Bildschirme, Funktionen bleiben)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "alle Bildschirme umgebaut, 8 Sprachen geprüft; Kompilieren im Prüflauf",
    "link": "Apps/Wohnidee/Sources/",
    "stunden": 3.0
   }
