@@ -19,3 +19,10 @@ Claudes Einwände für Runde 2: (1) „Duo“ = Maskottchen/Marke von Duolingo; 
 (3) Paar-Planer mit ähnlichem Namen (DuoDo, DuoMode) → Gefahr „Kalender für Paare“; (4) Websuche 14.12.: keine App „PlanDuo“ gefunden.
 Runde 2 an Astra: `frage-name-verabredet-2` (bestätigen oder auf Venio/Plado/Randevo wechseln). Eingebaut: `app.name`, `CFBundleDisplayName` (8 Sprachen).
 Bundle-ID bleibt `com.nielspiter.verabredet` bis der Name nach Runde 2/3 endgültig ist. Vor Veröffentlichung echte Markenprüfung (EUIPO/TMview, Klassen 9, 42, 45) – Hürde.
+
+## Runde 2 – 14.12.2026 (Astra: `frage-name-verabredet-2.md`, 0,20 $) → ENTSCHIEDEN
+Astra prüft Claudes Einwände (Duolingo-„Duo“, FR „plan“, Paar-Planer) und empfiehlt: **bei PlanDuo bleiben** („benennt den Mechanismus“), Ersatz bei
+gescheiterter Prüfung: **Randevo**. Claude stimmt zu → beide nennen PlanDuo = Platz 1, übernommen (SOLL 19:40: ohne Rückfrage).
+Store-Vorschlag Astra: Titel „PlanDuo – Dating für Singles“, Untertitel DE „Erst der Plan, dann das Date“, EN „Real plans. Real dates.“, Abo „PlanDuo Plus“.
+Vor Veröffentlichung (Hürde): Markenprüfung (PlanDuo, Plan Duo, DuoPlan; EUIPO/WIPO; Klassen 9, 42, 45), Verständnistest PlanDuo gegen Randevo
+(> 1/3 „Paar-Kalender“ = ernst), FR-Muttersprachler-Test.

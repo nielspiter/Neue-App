@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0F1115"/>
+  <g fill="none" stroke-width="56"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#E9EBF2"
+          d="M218 794 V436
+             Q218 382 272 382 H328
+             C405 382 458 435 458 512
+             C458 589 405 642 328 642 H218"/>
+    <path stroke="#8B8CFF"
+          transform="rotate(180 512 512)"
+          d="M218 794 V436
+             Q218 382 272 382 H328
+             C405 382 458 435 458 512
+             C458 589 405 642 328 642 H218"/>
+  </g>
+</svg>
