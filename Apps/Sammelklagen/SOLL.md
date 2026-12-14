@@ -55,3 +55,17 @@ alle Fristen-Wächter, Beleg-Mappe als PDF. Kein Wochenabo, keine Provision.
 ## 13. Aufbau-Variante (docs/VARIANTEN.md)
 Vorschlag: Einstieg „Aktenstapel“ (laufende Verfahren als Aktendeckel mit Frist-Stempel), Menüleiste 3 Reiter (Verfahren · Prüfen · Meine Akten),
 Fahrplan als Zeitstrahl Anmeldung → Urteil → Auszahlung. Wird in den Entwürfen gegen andere Aufbauten geprüft.
+
+## 14. Ergänzung Konto 2 (14.12.2026 ca. 20:30 Wien; Annahmen in koordination/entscheidungen/sammelklagen.md)
+**A-K2-1 Zweites Modul „Fahrgastrechte“:** Verbandsklagen allein sind in DE zu selten für tägliche Nutzung (wenige Verfahren je Jahr). Darum zusätzlich, mit
+demselben Foto-Ablauf: Bordkarte/Bahnticket fotografieren → Anspruch nach festen Sätzen **auf dem Gerät** berechnet (VO 261/2004: 250/400/600 € ab 3 h je
+Entfernung, Großkreis aus mitgelieferter Flughafenliste; VO 2021/782: 25 % ab 60 min, 50 % ab 120 min; Fernbus VO 181/2011) → Anschreiben, das der Nutzer
+selbst schickt → Fristen-Wache (Frist 1, Frist 2, Schlichtung söp). Vorbild für Selbsthilfe ohne Provision: Flugärger (VZ NRW). Name bleibt „Mitklage“ (A1),
+Unterzeile „Sammelklagen & Fahrgastrechte“.
+**A-K2-2 Länder-Katalog:** EU-Fassung zuerst; US-Fassung (Vergleiche aus öffentlichen Verwalter-Seiten) als zweiter Katalog, nur Link zum offiziellen Formular.
+**A-K2-3 Menüleiste (zu prüfen in den Entwürfen):** Fristen (Start) · Prüfen · Verfahren · Meine Akten · Ich.
+**Vorsprung zusätzlich:** V5 Fristen-Leiste als Start (nächste Frist groß); V6 „Ohne Provision“-Zeile („bei einem Inkasso-Portal hätten Sie X € abgegeben“);
+V7 Rückhol-Konto in Euro (zurückgeholt / offen / abgelehnt) als eigenes Diagramm, kein Ring.
+**Freigabetest zusätzlich:** 30 Testfälle Flug/Bahn mit bekanntem Ergebnis rechnen richtig; nie „Ihnen stehen 600 € zu“ ohne „kommt in Frage, wenn …“ + Quelle.
+**Hürden zusätzlich:** H-Haftung bei falscher Frist/Berechnung; H-US-Fassung (not legal advice, keine Einreichung für Dritte, Werberecht); H-Name Markenprüfung;
+H-Katalog-Quelle (BfJ-Register, US-Verwalter: Nutzungsrechte, Pflege).

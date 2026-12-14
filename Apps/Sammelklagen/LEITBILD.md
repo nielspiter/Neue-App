@@ -56,3 +56,17 @@ Weitere Länder: AT (VKI-Sammelaktionen), NL (WAMCA-Stiftungen), EU-Verbandsklag
 
 Websuche nach YouTube-Rundgängen zu Catch und Settlemate ergab keine echten Links (14.12.). Kein Video-Auftrag mit erfundenen Links;
 nächster Versuch über den Video-Chat (Gemini sucht selbst), Aufgabe 5 bleibt offen.
+
+## 6. Ergänzung Konto 2 (14.12.2026 ca. 20:30 Wien, Websuche gleicher Tag)
+
+- Settlemate-Zahlen widersprechen sich je Quelle: US-Store-Auszug 4,9 ★ bei ca. 49.000 Bewertungen (apps.apple.com/us/app/6737785495), Kanada 1.100 Bewertungen,
+  appfollow 76.100 / 4,8; justuseapp.com wertet die Texte zu 66,7 % negativ. Vor den Entwürfen am Video/Store nachprüfen.
+- Weitere Klagen (Trustpilot ca.trustpilot.com/review/www.settlemate.io, justuseapp.com): Jahresabo trotz sofortiger Kündigung abgebucht; Hänger auf dem
+  Mitteilungs-Bildschirm im Einstieg; „Applications for this settlement cannot be completed within Settlemate“; hunderte Tipps für einen 11-$-Fall;
+  nach Jahreskauf abgemeldet und erneuter Kauf verlangt. Gelobt: Formulare vorausgefüllt, Erinnerung an fehlende Belege (realreviews.io).
+- Europäischer Abgleich „Selbsthilfe ohne Provision“: **Flugärger** (Verbraucherzentrale NRW, gratis): Anspruch nach EU-Fluggastrechte-VO berechnen,
+  E-Mail an die Airline, zwei Zahlungsfristen je 1 Monat, Status in „Historie“, danach Weiterleitung an die Schlichtungsstelle; Gepäck: Belege und Ausgaben
+  (verbraucherzentrale.de …/flugaerger-mit-app-kostenlos-entschaedigung-berechnen-40119, FAQ …/faq-zur-app-flugaerger-40379).
+  **Flightright/AirHelp**: Inkasso, 20–30 % Provision + MwSt. (pcwelt.de/article/2429617). Verbraucherzentrale: Ablehnung durch ein Portal heißt nicht, dass kein Anspruch besteht.
+- Folgerung: Häufigster „Geld zurück“-Anlass in Europa sind Fahrgastrechte (Flug VO 261/2004, Bahn VO 2021/782), nicht Verbandsklagen (wenige Verfahren je Jahr).
+  → Soll-Ergänzung „Fahrgastrechte als zweites Modul“ (SOLL.md Abschnitt 14).
