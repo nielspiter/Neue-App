@@ -11,3 +11,4 @@
 | 14.12.2026 ~22:20 | Konto 2 (VPN Teil 2) | Store-Texte 8 Sprachen | STORE.md (Name, Untertitel, Werbetext, Stichwörter, Beschreibung je Sprache, Längen nachgezählt, Quelle texte/store_texte.py); Astra-Gegenlesen Store + App-Texte angemeldet |
 | 14.12.2026 ~22:20 Wien | Konto 2 (VPN Teil 2) | Nachbesserung B10 | Pause mit Zeitwahl (15 Min./1 Std./24 Std.) + Mitteilung, Pause übersteht Neustart; 3 Tests; Prüflauf |
 | 14.12.2026 ~22:55 Wien | Konto 2 (VPN Teil 2) | Astra Runde 1 Name/Logo; Auftrag 23:05 (leicht und modern) | Einigung Homevia + homevia-2; Übergabe an Teil 3 mit Neuentwurf der Grundstile als höchste Priorität |
+| 14.12.2026 ~23:00 Wien | Konto 2 (VPN Teil 2) | Prüflauf | CI 49390973259: Heimtunnel Bau + 45 Tests grün |
