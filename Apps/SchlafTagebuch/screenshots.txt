@@ -10,5 +10,7 @@
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9-nachtbildschirm -shotStage 2 -seedDemo YES -shotOpen night
+7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab me -app.language fr
+3-nacht-polnisch -shotStage 2 -seedDemo YES -app.language pl
 dark
 9-nacht-dunkel -shotStage 2 -seedDemo YES
