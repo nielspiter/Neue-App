@@ -1,0 +1,90 @@
+import XCTest
+@testable import Wortlaut
+
+final class WortlautTests: XCTestCase {
+    func testParagraphsSplitAfterPause() {
+        let words = [
+            Word(text: "Guten", start: 0, end: 0.4), Word(text: "Morgen.", start: 0.5, end: 1.0),
+            Word(text: "Hallo", start: 3.0, end: 3.4), Word(text: "zusammen.", start: 3.5, end: 4.0)
+        ]
+        let paragraphs = Paragraphs.build(words)
+        XCTAssertEqual(paragraphs.count, 2)
+        XCTAssertEqual(paragraphs[0].text, "Guten Morgen.")
+        XCTAssertEqual(paragraphs[1].start, 3.0)
+        XCTAssertEqual(paragraphs[1].end, 4.0)
+    }
+
+    func testParagraphsSplitWhenTooLong() {
+        let words = (0..<150).map { Word(text: "w\($0)", start: Double($0) * 0.3, end: Double($0) * 0.3 + 0.2) }
+        let paragraphs = Paragraphs.build(words, maxWords: 70)
+        XCTAssertEqual(paragraphs.count, 3)
+    }
+
+    func testCarryOverKeepsSpeakerAndMark() {
+        let old = [Segment(start: 0, end: 5, text: "a", speaker: "Frau Berger", marked: true)]
+        let new = [Segment(start: 1, end: 4, text: "a b")]
+        let result = Paragraphs.carryOver(from: old, to: new)
+        XCTAssertEqual(result[0].speaker, "Frau Berger")
+        XCTAssertTrue(result[0].marked)
+    }
+
+    func testTimeText() {
+        XCTAssertEqual(TimeText.clock(722), "12:02")
+        XCTAssertEqual(TimeText.clock(5480), "1:31:20")
+        XCTAssertEqual(TimeText.srt(62.5), "00:01:02,500")
+    }
+
+    func testSearchFindsSnippetAndTime() {
+        let source = TranscriptSearch.Source(id: UUID(), title: "Hausarzt", segments: [
+            Segment(start: 10, end: 20, text: "Wir starten mit Physio, zweimal die Woche."),
+            Segment(start: 30, end: 40, text: "Nichts Besonderes.")
+        ])
+        let hits = TranscriptSearch.run("physio", in: [source])
+        XCTAssertEqual(hits.count, 1)
+        XCTAssertEqual(hits[0].time, 10)
+        XCTAssertTrue(hits[0].snippet.contains("Physio"))
+        XCTAssertTrue(TranscriptSearch.run("p", in: [source]).isEmpty)
+    }
+
+    func testAllowance() {
+        let calendar = Calendar(identifier: .iso8601)
+        let now = Date(timeIntervalSince1970: 1_797_000_000)
+        XCTAssertTrue(Allowance.canRecord(dates: [], hasAccess: false, now: now, calendar: calendar))
+        let three = [now, now.addingTimeInterval(-60), now.addingTimeInterval(-120)]
+        XCTAssertFalse(Allowance.canRecord(dates: three, hasAccess: false, now: now, calendar: calendar))
+        XCTAssertTrue(Allowance.canRecord(dates: three, hasAccess: true, now: now, calendar: calendar))
+        let old = three.map { $0.addingTimeInterval(-8 * 86_400) }
+        XCTAssertTrue(Allowance.canRecord(dates: old, hasAccess: false, now: now, calendar: calendar))
+        XCTAssertEqual(Allowance.leftThisWeek(dates: [now], now: now, calendar: calendar), 2)
+    }
+
+    func testExportTextAndSubtitles() {
+        let segments = [Segment(start: 0, end: 2, text: "Hallo.", speaker: "Ich"), Segment(start: 2, end: 2, text: "Ja.")]
+        let text = Exporter.plainText(title: "T", date: "D", segments: segments, options: ExportOptions(speakers: true, timestamps: true))
+        XCTAssertTrue(text.contains("Ich · 0:00: Hallo."))
+        XCTAssertTrue(text.contains("0:02: Ja."))
+        let srt = Exporter.srt(segments: segments, options: ExportOptions(speakers: false, timestamps: false))
+        XCTAssertTrue(srt.hasPrefix("1\n00:00:00,000 --> 00:00:02,000\nHallo.\n"))
+        // Ein Absatz ohne Dauer bekommt mindestens eine halbe Sekunde.
+        XCTAssertTrue(srt.contains("00:00:02,000 --> 00:00:02,500"))
+    }
+
+    func testFileName() {
+        XCTAssertEqual(Exporter.fileName("Arzt/Termin: Knie"), "Arzt-Termin- Knie")
+        XCTAssertEqual(Exporter.fileName("///"), "---")
+        XCTAssertEqual(Exporter.fileName("  "), "Wortlaut")
+    }
+
+    func testTitleSuggestion() {
+        let segments = [Segment(start: 0, end: 1, text: "Guten Morgen Frau Weber, Ihre Blutwerte sind gut.")]
+        XCTAssertEqual(TitleSuggestion.make(from: segments, date: .now, fallback: "X"), "Guten Morgen Frau Weber, Ihre")
+        XCTAssertEqual(TitleSuggestion.make(from: [], date: .now, fallback: "X"), "X")
+    }
+
+    func testSegmentsRoundTrip() {
+        let conversation = Conversation(title: "T", segments: [Segment(start: 1, end: 2, text: "a", speaker: "Ich", marked: true)])
+        XCTAssertEqual(conversation.segments.first?.speaker, "Ich")
+        XCTAssertEqual(conversation.markedCount, 1)
+        XCTAssertEqual(conversation.preview, "„a“")
+    }
+}

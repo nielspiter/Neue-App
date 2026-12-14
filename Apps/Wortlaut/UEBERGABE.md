@@ -20,27 +20,29 @@ Commits nur `[skip ci]`; kein Mac-/CI-Lauf ohne Ja des Inhabers (Regel 10.12.); 
   Platz 1 überall Satz B Welt 1 („Tinte & Papier“, passt zum Soll): Start-B1, Aufnahme-B1, Abschrift-B1, Leiste-B1, Ordner-B1
   (Suche nach Ordner-B2 in Welt-1-Farben), Bezahl-B1, Ich-B1, Gesamt-B1. **Wahl des Inhabers steht aus; bis dahin Platz 1.**
 
-## Bau (läuft, Konto 2) – Platz 1 als vorläufige Wahl
-Angelegt (noch nicht kompiliert, kein Mac in der Umgebung):
-- `project.yml` (Mikrofon, Spracherkennung, Hintergrund-Ton; kein Proxy nötig), `Config/`, `Resources/` (InfoPlist DE/EN,
-  PrivacyInfo ohne gesammelte Daten), `Sources/L10n.swift`.
-- `Sources/Models.swift`: SwiftData `Conversation` (Absätze als JSON), `Folder`; `Storage` (Tondateien in Documents/Recordings,
-  Dateischutz `completeUnlessOpen`, damit bei gesperrtem Bildschirm weiter aufgenommen wird).
-- `Sources/Transcript.swift`: reine Logik (Absätze nach Pause, Zeittexte, Suche, Gratis-Grenze 3 Gespräche/Woche, Titelvorschlag).
-
-Plan der restlichen Dateien: `Recorder.swift` (AVAudioEngine → m4a + `SFSpeechAudioBufferRecognitionRequest` mit
-`requiresOnDeviceRecognition`, Aufgabe wird nach `isFinal` neu gestartet, Zeit-Versatz je Aufgabe), `Player.swift`
-(AVAudioPlayer), `Summary.swift` (FoundationModels nur iOS 26 + `#if canImport`), `Export.swift` (TXT, SRT, PDF über Kern
-`ReportPDF`, M4A), `Recipe.swift` (Theme Welt 1, `.dock`, `scanSymbol: mic.fill`), Ansichten je Platz 1, eigene Ich-Seite
-(statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und KI-Dienst spricht → Wunsch an den Kern in APP.md),
-Texte DE/EN, Tests, `APP.md`, `screenshots.txt`, Symbol, `docs/wortlaut/privacy.html`.
+## Bau (Konto 2) – Platz 1 als vorläufige Wahl · erste Fassung vollständig, **noch nie kompiliert**
+Alle Dateien angelegt (kein Mac/Swift in der Umgebung; Code von Hand gegen die Kern-Schnittstellen geprüft):
+- `project.yml`, `Config/`, `Resources/` (Texte DE/EN inkl. Kern-Überschreibungen `kern.paywall.*` in Sie-Form,
+  PrivacyInfo ohne gesammelte Daten, Symbol aus `icon_motif.py`), `APP.md`, `screenshots.txt`, `docs/wortlaut/`.
+- `Sources/`: `Models.swift` (SwiftData), `Transcript.swift` (reine Logik), `Recorder.swift` (AVAudioEngine + Erkennung
+  nur auf dem Gerät, Neustart nach `isFinal`, Abbruch nach 3 Fehlern; `Recorder.demo()` für Bildschirmfotos),
+  `Player.swift`, `Summary.swift` (FoundationModels, iOS 26), `Export.swift` (TXT/SRT/PDF über Kern `ReportPDF`/M4A),
+  `DemoData.swift`, `Recipe.swift` (Welt „Tinte & Papier“, `.dock`, `straightToScan`, `premium`), `WortlautApp.swift`.
+- `Sources/Views/`: `RootView` (Leiste, Gratis-Grenze, Speichern, Bezahlseite einmal nach erster Abschrift),
+  `ConversationsView` (Start-B1), `RecordView` (Aufnahme-B1), `TranscriptView` (Abschrift-B1 mit Sprecher-Auswahl,
+  Markieren, Korrigieren, Teilen, Zusammenfassung, Abspielleiste), `FoldersView` (Ordner-B1), `SearchView` (Suche nach
+  Ordner-B2 in Welt-1-Farben), `ProfileView` (Ich-B1 + Datenblatt; eigene Seite statt `CoreSettingsView`).
+- `Tests/WortlautTests.swift`: Absätze, Zeittexte, Suche, Gratis-Grenze, Export, Dateiname, Titel, Speicherung.
+- Geprüft: `python3 scripts/check_strings.py` OK (Wortlaut ohne Warnung; „unbenutzt“ = dynamische Schlüssel).
+- Gratis/Abo: 3 Gespräche je Woche frei, beliebig lang, Text/Ton teilen; Abo: unbegrenzt, mehr als 2 Ordner, PDF/SRT,
+  Zusammenfassung.
 
 ## Wichtig für den Prüflauf
 - `scripts/aktive_apps.txt` lässt die CI nur GainPlate und Wiederwert bauen. Für einen Prüflauf von Wortlaut muss die Steuerung
   (nicht dieser Chat, nichts unter scripts/ ändern) Wortlaut dort eintragen oder den Lauf anders freigeben. Kein Lauf ohne Ja.
 
 ## Offen (Reihenfolge)
-1. Restliche Dateien (s. o.), offline prüfen (check_strings).
+1. Prüflauf (nur mit Ja; vorher Wortlaut in `scripts/aktive_apps.txt` durch die Steuerung). Erwartung: erste Übersetzungsfehler beheben.
 2. Live-Aktivität/Widget/Action-Button-Kurzbefehl (eigenes Erweiterungs-Ziel) erst nach der ersten Testversion.
 3. Ab iOS 26 `SpeechAnalyzer` statt `SFSpeechRecognizer` (bessere lange Aufnahmen).
 4. Videos auswerten lassen (Reiter-Namen, Bezahlseite des Leitbilds), Preise nach Handbuch Teil E.

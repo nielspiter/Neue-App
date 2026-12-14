@@ -1,0 +1,13 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-einstieg -shotStage 0
+1-einstieg-nutzung -shotStage 0 -shotQuestion 1
+1-einstieg-einwilligung -shotStage 0 -shotQuestion 2
+3-start -shotStage 2 -seedDemo YES
+4-abschrift -shotStage 2 -seedDemo YES -openFirst YES
+5-ordner -shotStage 2 -seedDemo YES -startTab folders
+6-suche -shotStage 2 -seedDemo YES -startTab search
+7-ich -shotStage 2 -seedDemo YES -startTab me
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES
+dark
+9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
