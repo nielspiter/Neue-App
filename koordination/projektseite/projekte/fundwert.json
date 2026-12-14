@@ -296,7 +296,7 @@
       "titel": "Bildschirme nach Platz 1 umbauen (Aufnahme, Ergebnis, Sammlung mit Registern, Fragen je Stück, Stammblatt)",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "Start als Fundbuch, Ergebnis aufklappbar mit „Geschätzter Privatverkauf · Sicherheit“, Fragen als Anfragezettel gebaut (Lauf 49345759957 grün); offen: Aufnahme „Foto 2 · freiwillig“, Profil",
+      "ergebnis": "Start als Fundbuch, Ergebnis aufklappbar mit „Geschätzter Privatverkauf · Sicherheit“, Fragen als Anfragezettel gebaut (Lauf 49345759957 grün); offen: Aufnahme „Foto 2 · freiwillig“, Profil; Zusatzfotos „Foto 2 · freiwillig“, Antworten gegliedert (Rezept)",
       "link": "",
       "stunden": 4.0
     },
@@ -499,7 +499,7 @@
       "stunden": 1.5
     }
   ],
-  "aktualisiert": "2026-12-14 21:20 Wien",
+  "aktualisiert": "2026-12-14 22:20 Wien",
   "von": "1 App-Programmierung › Fundwert (Antiquitäten) (Konto 2)",
   "links": [
     {
@@ -523,7 +523,7 @@
   ],
   "ampel": "gruen",
   "fortschritt": 60,
-  "stand": "Erster echter Bau grün (Lauf 49345759957: App bauen + Tests). Design mit Astra in Runde 1 geeinigt; Start, Ergebnis und Fragen danach umgebaut. Name: „Fundwert“ ist deutsch, Vorschläge Valoro/Provena/Antiqo, Astra gefragt.",
+  "stand": "Bau 49345759957 grün. Zweiter Bau 49382143846 wartete auf einen freien Mac-Rechner und wurde abgebrochen (kein Code-Fehler), neu angestoßen. Antworten auf Fragen jetzt gegliedert. Name: Valoro/Provena/Antiqo, Astra-Antwort ausstehend.",
   "stand_datum": "14.12.2026",
   "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
   "naechstes": "Astra-Namensrunde auswerten und Namen übernehmen; Aufnahme „Foto 2 · freiwillig“ und Profil umbauen; dann TestFlight",
