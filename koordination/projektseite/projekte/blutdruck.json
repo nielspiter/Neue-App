@@ -16,10 +16,10 @@
  },
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Prüflauf mit 8 Sprachen grün. Neue Entwürfe nach den Design-Regeln vom 14.12.: 5 eigene Grundstile aus der Welt des Blutdruckmessens, je Bildschirm 5 Varianten; Platz 1 von zwei Prüfern bewertet, Abstimmung mit Astra läuft.",
+ "stand": "Prüflauf mit 8 Sprachen grün. Neue Entwürfe mit 5 eigenen Grundstilen; Abstimmung mit Astra: Runde 1 ausgewertet (einig bei 4 von 6 Bildschirmen, Grundstil „Praxisblatt“), verbesserte Fassung in Runde 2.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Astra-Ergebnis einarbeiten, dann Bildschirme auf Platz 1 umbauen, Prüflauf und Testversion auf TestFlight.",
+ "naechstes": "Astra Runde 2 auswerten, Bildschirme auf Platz 1 umbauen, dann Name und Logo mit Astra, Prüflauf und TestFlight.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
  "meilensteine": [
   {
@@ -424,14 +424,14 @@
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1 eingereicht (frage-design-pulsbuch-1)",
+   "ergebnis": "Runde 1 (0,58 $): einig bei 4 von 6 Bildschirmen, Astras Wahl bei Start, Bericht und Grundstil (Praxisblatt) übernommen, Fehler behoben; Runde 2 eingereicht",
    "link": "",
    "stunden": 1
   },
   {
    "nr": 32,
    "phase": "Bau",
-   "titel": "Bildschirme auf abgestimmten Platz 1 umbauen (Satz C, Stil Quecksilbersäule)",
+   "titel": "Bildschirme auf abgestimmten Platz 1 umbauen (Satz C Runde 2, Stil Praxisblatt)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
