@@ -15,3 +15,6 @@ Nachtrag 04:00 Wien (Inhaber): siehe koordination/entscheidungen/paket.md – Se
 Nachtrag 04:30 Wien (Inhaber): Die App wird mehrsprachig gebaut: DE, EN, FR, ES, IT, PT, NL, PL (SOLL.md Nachtrag 04:30).
 Nachtrag 04:40 Wien (Inhaber): Sprachauswahl in der App von Anfang an (Profil → Sprache), SOLL.md Nachtrag 04:40.
 Nachtrag 05:00 Wien: Nicht selbst in die Projektseite schreiben, sondern koordination/projektseite/LIESMICH.md befolgen.
+
+
+Wichtig (05:00 Wien): NIE ArtifactData benutzen (weder lesen noch schreiben) – das löst beim Inhaber ein Erlauben-Fenster aus. Projektseite nur über Dateien: koordination/projektseite/LIESMICH.md. Keine Nachrichten an andere Chats (send_message), keine Aktion, die den Inhaber etwas bestätigen lässt.
