@@ -17,7 +17,7 @@ Regel: höchstens 6 Bau-Chats gleichzeitig, Konto 2 bis ca. 90 % Wochenverbrauch
 | 1 App-Programmierung › Bibel & Glaube (Teil 2) | session_017o49zCqviE2DxRt32i94BC | wartet (Wahl + Bau-Ja des Inhabers; Teil 1 session_017o49zEPJd1Ua1xwiBbkYTL) | claude/bibel-leitbild · Apps/BibelGlaube |
 | 1 App-Programmierung › Fangbuch | session_017o49zEqvXA5w7TdE53Fh1M | wartet (Prüflauf braucht Ja des Inhabers, Platz frei) | claude/fangbuch-leitbild |
 | 1 App-Programmierung › Angebote & E-Rechnung (Teil 2) | session_017o49zEQ9jRNFa34JNJ5kHr | wartet (Wahl + Prüflauf-Ja des Inhabers; Teil 1 session_017o49zCmb2MPsZMqtdMgjJq voll) | claude/handfest-erechnung · Apps/Handfest |
-| 1 App-Programmierung › Schlaf-Tagebuch | session_017o49zErXj4gLRSN6dtQV8f | aktiv (geweckt 00:55 UTC) | claude/schlaf-leitbild · Apps/SchlafTagebuch |
+| 1 App-Programmierung › Schlaf-Tagebuch | session_017o49zErXj4gLRSN6dtQV8f | wartet (Wahl + Prüflauf-Ja des Inhabers; App „Nachtbuch“) | claude/schlaf-leitbild · Apps/SchlafTagebuch |
 | 1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen | session_017o49zCz9p5ZS6LZsnz84Ku | Spiegel | – |
 | 2 Business-Steuerung mit KI › Apotheken-Gehirn + KI-Baukasten | session_017o49zBUs9uVWsLNDTxvbe8 | Spiegel (umbenannt aus „Apotheke · Gehirn · Teil 4“) | apotheken-gehirn |
 | 3 Sonstige Programme › Milchglas (Mac-App, dann iPhone) | session_017o49zDvJvS6j79Uzy6NG7J | Spiegel | apotheken-gehirn |
