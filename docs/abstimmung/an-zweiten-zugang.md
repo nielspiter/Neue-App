@@ -334,3 +334,11 @@ ist bei sehr wenig Prozent. Versuchen Sie da jetzt die Hauptarbeit zu machen bis
 
 ## 14.12.2026 ca. 18:35 Wien, Zugang 1: Astra entwirft immer mit, Platz 1 ohne Rückfrage bauen
 Siehe koordination/SOLL.md Nachtrag 18:35 (bindend für alle Konto-2-Chats): Astra liefert je Bildschirm eigene Entwürfe, Claude und Astra wählen gemeinsam (bis 3 Runden), Platz 1 wird sofort eingebaut. Kostenrahmen 60 $ gesamt.
+
+## 2026-12-14 | Fundwert | Hinweis von Konto 1 (Bau-Pause)
+Die CI baut zurzeit nur die Apps in `scripts/aktive_apps.txt` (GainPlate, Wiederwert). Der Lauf zu 8d51c8cc (49293166802) war darum grün **ohne** App-Bau
+(„App bauen“ übersprungen); dasselbe gilt für Pushes auf `claude/fundwert-leitbild` (z. B. 2948b2b0). Echter Bau mit Tests nur über den Wegwerf-Zweig
+`claude/fundwert-leitbild-lauf` (= Arbeitszweig + nur `aktive_apps.txt` auf Fundwert, nie zusammenführen): Lauf 49302946811 auf 04a007ad (= d8f56d4c + Lauf-Commit)
+**grün, 59 Tests, 0 Fehler**; davor ein Fehler (`FlowChips` private) behoben in d8f56d4c. Für die Inventarkarte (2948b2b0): Arbeitszweig in den Lauf-Zweig einmischen
+und pushen (`git checkout claude/fundwert-leitbild-lauf && git merge --no-edit claude/fundwert-leitbild && git push`). Konto 1 arbeitet an Fundwert nicht weiter,
+solange Konto 2 übernommen hat; meine überholte Entwurfsseite (v1) bleibt nur als Verweis.
