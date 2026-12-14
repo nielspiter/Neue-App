@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Depotlupe";
 "NSCameraUsageDescription" = "Depotlupe fotografa il fissato bollato per leggere titolo, quantità, prezzo, commissioni e imposte sull’iPhone.";
+
+"NSFaceIDUsageDescription" = "Depotlupe usa Face ID solo per sbloccare l’app. Nulla lascia l’iPhone.";

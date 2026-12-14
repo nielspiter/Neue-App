@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Depotlupe";
 "NSCameraUsageDescription" = "Depotlupe fotografuje potwierdzenie transakcji, aby odczytać na iPhonie walor, liczbę sztuk, kurs, opłaty i podatki.";
+
+"NSFaceIDUsageDescription" = "Depotlupe używa Face ID tylko do odblokowania aplikacji. Nic nie opuszcza iPhone’a.";

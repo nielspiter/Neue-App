@@ -17,6 +17,7 @@ struct ProfilView: View {
     @AppStorage(DepotEinstellung.freistellungKey) private var freistellung = 1000.0
     @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
     @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(AppSperre.key) private var sperre = false
     @State private var freistellungText = ""
     @State private var depotgebuehrText = ""
     @State private var exportURL: URL?
@@ -50,6 +51,15 @@ struct ProfilView: View {
                     Text(T("profile.section.depot"))
                 } footer: {
                     Text(T("profile.depot.footer"))
+                }
+                if AppSperre.verfuegbar {
+                    Section {
+                        Toggle(isOn: $sperre) {
+                            Label(T("profile.lock"), systemImage: "lock")
+                        }
+                    } footer: {
+                        Text(T("profile.lock.footer"))
+                    }
                 }
                 Section {
                     Picker(selection: $language) {

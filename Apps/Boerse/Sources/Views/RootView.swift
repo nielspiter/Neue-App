@@ -37,6 +37,7 @@ struct RootView: View {
                 .environment(\.theme, AppRecipe.theme)
         }
         .onAppear(perform: vorbereiten)
+        .appSperre()
     }
 
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab ausschuettungen`, `-shotOpen erfassen`).

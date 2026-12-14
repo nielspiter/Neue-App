@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Depotlupe";
 "NSCameraUsageDescription" = "Depotlupe fotografeert uw transactienota om effect, aantal, koers, kosten en belasting op de iPhone uit te lezen.";
+
+"NSFaceIDUsageDescription" = "Depotlupe gebruikt Face ID alleen om de app te ontgrendelen. Niets verlaat de iPhone.";

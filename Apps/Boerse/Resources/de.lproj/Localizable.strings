@@ -226,3 +226,9 @@
 "profile.help" = "Hilfe und Kontakt";
 "profile.delete" = "Alle Depotdaten löschen";
 "profile.delete.confirm" = "Alle Positionen und Buchungen auf diesem iPhone löschen?";
+
+"lock.reason" = "Depotlupe entsperren";
+"lock.title" = "Depotlupe ist gesperrt";
+"lock.unlock" = "Entsperren";
+"profile.lock" = "App-Sperre (Face ID oder Code)";
+"profile.lock.footer" = "Beim Öffnen fragt die App nach Face ID, Touch ID oder Ihrem Gerätecode. Hilft, wenn andere Ihr iPhone in der Hand haben.";

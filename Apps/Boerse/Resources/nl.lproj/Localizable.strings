@@ -226,3 +226,9 @@
 "profile.help" = "Hulp en contact";
 "profile.delete" = "Alle depotgegevens wissen";
 "profile.delete.confirm" = "Alle posities en transacties op deze iPhone wissen?";
+
+"lock.reason" = "Depotlupe ontgrendelen";
+"lock.title" = "Depotlupe is vergrendeld";
+"lock.unlock" = "Ontgrendel";
+"profile.lock" = "App-slot (Face ID of code)";
+"profile.lock.footer" = "Bij openen vraagt de app om Face ID, Touch ID of uw toegangscode. Handig als anderen uw iPhone vasthouden.";

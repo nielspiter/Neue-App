@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Depotlupe";
 "NSCameraUsageDescription" = "Depotlupe fotografía su liquidación para leer el valor, los títulos, la cotización, las comisiones y los impuestos en el iPhone.";
+
+"NSFaceIDUsageDescription" = "Depotlupe usa Face ID solo para desbloquear la app. Nada sale del iPhone.";

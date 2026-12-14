@@ -226,3 +226,9 @@
 "profile.help" = "Ajuda e contacto";
 "profile.delete" = "Apagar todos os dados";
 "profile.delete.confirm" = "Apagar todas as posições e movimentos deste iPhone?";
+
+"lock.reason" = "Desbloquear Depotlupe";
+"lock.title" = "Depotlupe está bloqueada";
+"lock.unlock" = "Desbloquear";
+"profile.lock" = "Bloqueio (Face ID ou código)";
+"profile.lock.footer" = "Ao abrir, a app pede Face ID, Touch ID ou o seu código. Útil quando outras pessoas têm o seu iPhone.";

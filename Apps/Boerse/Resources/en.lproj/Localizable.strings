@@ -226,3 +226,9 @@
 "profile.help" = "Help and contact";
 "profile.delete" = "Delete all portfolio data";
 "profile.delete.confirm" = "Delete all holdings and transactions on this iPhone?";
+
+"lock.reason" = "Unlock Depotlupe";
+"lock.title" = "Depotlupe is locked";
+"lock.unlock" = "Unlock";
+"profile.lock" = "App lock (Face ID or passcode)";
+"profile.lock.footer" = "When opened, the app asks for Face ID, Touch ID or your passcode. Helpful when others hold your iPhone.";

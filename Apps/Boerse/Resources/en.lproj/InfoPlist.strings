@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Depotlupe";
 "NSCameraUsageDescription" = "Depotlupe photographs your trade confirmation to read the security, units, price, fees and taxes on the iPhone.";
+
+"NSFaceIDUsageDescription" = "Depotlupe uses Face ID only to unlock the app for you. Nothing leaves the iPhone.";

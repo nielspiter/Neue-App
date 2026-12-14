@@ -226,3 +226,9 @@
 "profile.help" = "Pomoc i kontakt";
 "profile.delete" = "Usuń wszystkie dane portfela";
 "profile.delete.confirm" = "Usunąć wszystkie pozycje i transakcje z tego iPhone’a?";
+
+"lock.reason" = "Odblokuj Depotlupe";
+"lock.title" = "Depotlupe jest zablokowana";
+"lock.unlock" = "Odblokuj";
+"profile.lock" = "Blokada aplikacji (Face ID lub kod)";
+"profile.lock.footer" = "Przy otwarciu aplikacja prosi o Face ID, Touch ID lub kod. Przydatne, gdy ktoś inny trzyma Pana/Pani iPhone’a.";
