@@ -32,22 +32,27 @@ enum CycleReport {
         let r = rows(logs: logs, limit: limit)
         let spans = CycleMath.spans(fromDays: Set(logs.filter(\.isPeriod).map(\.day)))
         let stats = CycleMath.stats(spans)
+        let avgCycle: String = stats.averageCycle.map { T("report.days", $0.oneDecimal) } ?? "–"
+        let avgPeriod: String = stats.averagePeriod.map { T("report.days", $0.oneDecimal) } ?? "–"
+        let spreadText: String = stats.spread.map { T("report.daysInt", $0) } ?? "–"
+        let columns: [ReportTable.Column] = [
+            ReportTable.Column(T("report.col.start"), share: 1.2),
+            ReportTable.Column(T("report.col.cycle"), share: 0.8, alignment: .right),
+            ReportTable.Column(T("report.col.period"), share: 0.8, alignment: .right),
+            ReportTable.Column(T("report.col.symptoms"), share: 2.4)
+        ]
+        let tableRows: [[String]] = r.map { row -> [String] in
+            let year = CycleMath.calendar.component(.year, from: row.start)
+            let start: String = "\(row.start.dayMonth) \(year)"
+            let cycle: String = row.cycleLength.map { "\($0)" } ?? T("report.running")
+            return [start, cycle, "\(row.periodLength)", row.topSymptoms.map(\.title).joined(separator: ", ")]
+        }
         var blocks: [ReportBlock] = [
-            .keyValues([
-                (T("report.avgCycle"), stats.averageCycle.map { T("report.days", $0.oneDecimal) } ?? "–"),
-                (T("report.avgPeriod"), stats.averagePeriod.map { T("report.days", $0.oneDecimal) } ?? "–"),
-                (T("report.spread"), stats.spread.map { T("report.daysInt", $0) } ?? "–"),
-                (T("report.count"), "\(r.count)")
-            ]),
+            .keyValues([(T("report.avgCycle"), avgCycle), (T("report.avgPeriod"), avgPeriod),
+                        (T("report.spread"), spreadText), (T("report.count"), "\(r.count)")]),
             .spacer(8),
             .heading(T("report.cycles")),
-            .table(ReportTable(
-                columns: [.init(T("report.col.start"), share: 1.2), .init(T("report.col.cycle"), share: 0.8, alignment: .right),
-                          .init(T("report.col.period"), share: 0.8, alignment: .right), .init(T("report.col.symptoms"), share: 2.4)],
-                rows: r.map { [$0.start.dayMonth + " " + String(CycleMath.calendar.component(.year, from: $0.start)),
-                               $0.cycleLength.map(String.init) ?? T("report.running"), "\($0.periodLength)",
-                               $0.topSymptoms.map(\.title).joined(separator: ", ")] }
-            ))
+            .table(ReportTable(columns: columns, rows: tableRows))
         ]
         let temps = logs.compactMap { l in l.temperature.map { (l.day, $0) } }.suffix(40)
         if !temps.isEmpty {

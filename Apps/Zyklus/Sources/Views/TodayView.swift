@@ -11,6 +11,7 @@ struct TodayView: View {
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @State private var settings = CycleSettings.load()
     @State private var pickFirst = false
+    @State private var endedTick = 0
     let onAdd: () -> Void
 
     private var today: Date { CycleMath.day(.now) }
@@ -108,10 +109,18 @@ struct TodayView: View {
 
     @ViewBuilder private var mainButton: some View {
         if let last = spans.last, forecast.periodDay != nil {
-            Button { Diary.endPeriod(startedOn: last.start); Haptics.tap() } label: {
-                Label(T("today.end"), systemImage: "checkmark")
+            if endedTick >= 0, Diary.endedFlag(last.start) {
+                // Ende eingetragen: kein Knopf mehr, nur die Bestätigung (ab morgen keine Fortführung).
+                Label(T("today.end"), systemImage: "checkmark.circle.fill")
+                    .textRole(.bodyStrong)
+                    .foregroundStyle(Palette.sageText)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            } else {
+                Button { Diary.endPeriod(startedOn: last.start); endedTick += 1; Haptics.tap() } label: {
+                    Label(T("today.end"), systemImage: "checkmark")
+                }
+                .buttonStyle(OutlineButtonStyle())
             }
-            .buttonStyle(OutlineButtonStyle())
         } else {
             Button {
                 Diary.startPeriod(on: today, in: context)
@@ -121,7 +130,7 @@ struct TodayView: View {
             } label: {
                 Label(T("today.start"), systemImage: "drop.fill")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(GarnetButtonStyle())
         }
     }
 
@@ -131,7 +140,7 @@ struct TodayView: View {
                 .overlay { Text(T("today.first.title")).textRole(.bodyStrong).multilineTextAlignment(.center).frame(width: 140) }
             Text(T("today.first.body")).textRole(.body).foregroundStyle(Color.readableSecondary).multilineTextAlignment(.center)
             Button { pickFirst = true } label: { Label(T("today.first.button"), systemImage: "calendar.badge.plus") }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(GarnetButtonStyle())
             Button { Diary.startPeriod(on: today, in: context); Haptics.success() } label: { Text(T("today.start")) }
                 .buttonStyle(OutlineButtonStyle())
         }

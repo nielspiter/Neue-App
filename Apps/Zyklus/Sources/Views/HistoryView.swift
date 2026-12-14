@@ -29,7 +29,7 @@ struct HistoryView: View {
                         if core.purchases.hasAccess { patterns } else { patternsLocked }
                     }
                     Button { showReport = true } label: { Label(T("hist.report"), systemImage: "doc.text") }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(GarnetButtonStyle())
                         .disabled(spans.isEmpty)
                 }
                 .padding(.horizontal, PremiumMetrics.outer)

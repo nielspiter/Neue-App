@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Hauptknopf (Granat, Kapsel, gefüllt) – Variante capsule, solid.
-struct PrimaryButtonStyle: ButtonStyle {
+struct GarnetButtonStyle: ButtonStyle {
     var color: Color = Palette.garnet
 
     func makeBody(configuration: Configuration) -> some View {

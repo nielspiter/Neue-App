@@ -136,7 +136,7 @@ struct EntryView: View {
         Button(action: save) {
             Label(draft.count > 0 ? T("entry.save.count", draft.count) : T("entry.save"), systemImage: "checkmark")
         }
-        .buttonStyle(PrimaryButtonStyle())
+        .buttonStyle(GarnetButtonStyle())
         .disabled(saving || draft.count == 0)
         .opacity(draft.count == 0 ? 0.5 : 1)
         .padding(.horizontal, PremiumMetrics.outer)

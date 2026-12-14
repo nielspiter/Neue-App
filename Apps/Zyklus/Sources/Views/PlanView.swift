@@ -18,7 +18,7 @@ struct PlanView: View {
                     RoadmapStep(id: "report", title: T("plan.s4"), detail: T("plan.s4.d"), state: .upcoming, systemImage: "doc.text")
                 ])
                 EstimateNote()
-                Button(T("plan.go"), action: onContinue).buttonStyle(PrimaryButtonStyle())
+                Button(T("plan.go"), action: onContinue).buttonStyle(GarnetButtonStyle())
             }
             .padding(PremiumMetrics.outer)
         }

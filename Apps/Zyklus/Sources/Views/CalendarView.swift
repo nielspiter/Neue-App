@@ -26,7 +26,7 @@ struct CalendarView: View {
                     if editing {
                         HStack(spacing: PremiumMetrics.row) {
                             Button(T("common.cancel")) { editing = false }.buttonStyle(OutlineButtonStyle(color: Palette.plum))
-                            Button(T("common.save")) { saveEdit() }.buttonStyle(PrimaryButtonStyle())
+                            Button(T("common.save")) { saveEdit() }.buttonStyle(GarnetButtonStyle())
                         }
                         Text(T("cal.edit.hint")).textRole(.note).foregroundStyle(Color.readableSecondary).multilineTextAlignment(.center)
                     } else {
