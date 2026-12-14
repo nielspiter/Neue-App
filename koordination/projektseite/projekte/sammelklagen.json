@@ -2,16 +2,16 @@
  "id": "sammelklagen",
  "name": "Restitu (Sammelklagen & Fahrgastrechte)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2 (Chat Teil 2)",
+ "zustaendig": "Konto 2 (Chat Teil 3)",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-14 23:40 Wien",
+ "aktualisiert": "2026-12-15 00:50 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 32,
- "stand": "Design v2 nach Projektstandard fertig: Empfehlung „Rückweg“ (Schwarz auf kühlem Weiß, SF Pro), Markenzeichen Fristfaden und Rückhol-Bogen, Logo nach Astras Idee. Blindtest und Astra-Abstimmung folgen; Übergabe an Chat Teil 2.",
+ "fortschritt": 38,
+ "stand": "Design bestanden: unabhängiger Blindtest in zwei Runden. Neuer Grundstil „Tinte“ (Weiß mit Tintenblau), Start beginnt mit einem Satz („Lufthansa hat noch 4 Tage, um Ihnen 400 € zu zahlen.“). Rechenregeln Flug/Bahn/Fernbus nach EU-Recht mit 37 Prüffällen geschrieben; Astra bewertet noch.",
  "stand_datum": "2026-12-14",
- "naechstes": "Blindtest v2 (Claude + Astra), Platz 1 bauen (Apps/Restitu), Prüflauf, TestFlight.",
+ "naechstes": "App Restitu fertig bauen (Bildschirme, 8 Sprachen), Prüflauf, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -153,7 +153,7 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
    "ergebnis": "",
    "link": ""
@@ -365,7 +365,7 @@
    "nr": 38,
    "phase": "Entwürfe",
    "titel": "Design v2 nach Projektstandard (DESIGN_STANDARD.md): Grundstile, alle Bildschirme, Logo; Blindtest Claude + Astra",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "4 Grundstile, 7×4 Varianten, Logo; Empfehlung „Rückweg“, Platz 1 = V2 (87–94); Blindtest offen",
    "link": "Apps/Sammelklagen/entwuerfe/v2/",
@@ -394,7 +394,7 @@
   },
   {
    "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
-   "datum": "2026-12-18",
+   "datum": "2026-12-16",
    "schaetzung": true
   },
   {
