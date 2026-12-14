@@ -1,0 +1,14 @@
+{
+ "id": "videos-kostenbremse",
+ "projekt": "videos",
+ "art": "entscheidung",
+ "frage": "Die Kostenbremse für die Video-Auswertung ist bald erreicht (Schätzung 220 von 250 $). Darf sie auf 450 $ (Schätzung) steigen, damit alle Apps ihre 75 Videos bekommen?",
+ "warum": "Meine Schätzung rechnet absichtlich hoch: Laut echter Google-Rechnung kostet ein Video etwa die Hälfte. 450 $ Schätzung entsprechen also grob 200–230 € echten Kosten insgesamt – ungefähr Ihr Cloud-Guthaben. Stand 14.12. abends: ca. 1.400 Videos ausgewertet, 13 Apps haben schon 45 Videos und einen Bildschirm-Katalog. Ohne Freigabe hält die Auswertung bei 250 $ an; Linksuche und Zusammenfassungen laufen kostenlos weiter.",
+ "optionen": ["Ja, bis 450 $ (Schätzung)", "Nein, bei 250 $ stoppen", "Erst echte Kosten zeigen"],
+ "empfehlung": 0,
+ "anleitung": ["Einfach eine der Antworten wählen. Mehr ist nicht nötig."],
+ "prio": 1,
+ "status": "offen",
+ "quelle": "docs/leitbild/videos/UEBERGABE.md, kosten.csv",
+ "erstellt": "2026-12-14T19:40:00Z"
+}
