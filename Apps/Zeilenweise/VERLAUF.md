@@ -8,3 +8,4 @@
 | 14.12.2026 ~24:00 | Konto 2 (Teil 2) | Startauftrag Teil 2: „Bau mit Platz 1 … 8 Sprachen mit Sprachauswahl, Theme zentral“ | Fassung 1 gebaut und hochgeladen (b8a37720), Prüflauf läuft, Projektseite + Meldung aktualisiert |
 | 14.12.2026 ~18:05 | Konto 2 (Teil 2) | Wecker: „nächsten Arbeitsschritt erledigen“ | CI-Bau Zeilenweise noch in der Schlange; Namensrunde 1 (Claude) + Astra-Namensauftrag gestellt; Übergabe an Teil 3 |
 | 14.12.2026 ~18:20 | Konto 2 (Teil 3) | Startauftrag Teil 3: „Prüflauf prüfen … Astra-Ergebnisse abholen … Wörterbuch-Bedeutungen in 6 weiteren Sprachen, Übersetzungen gegenlesen lassen“ | Wörterbuch 8 Sprachen, Astra-Auftrag Übersetzungen eingereiht; CI und Astra Name/Design warten noch |
+| 14.12.2026 ~22:10 | Konto 2 (Teil 3) | Wecker: „den nächsten Arbeitsschritt erledigen“ | Prüflauf 1 ohne Mac-Rechner abgebrochen → neuer Lauf 49392126209; Astra-Aufträge (Name, Entwürfe, Übersetzungen) warten in der Schlange |
