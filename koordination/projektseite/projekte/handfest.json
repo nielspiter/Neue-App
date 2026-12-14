@@ -16,7 +16,7 @@
   "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
   "ampel": "gruen",
   "fortschritt": 80,
-  "stand": "Konto 2 arbeitet. Design mit Astra abgestimmt (Einigung). Abläufe verbessert (E-Rechnung, Schlussrechnung). Namenswahl läuft (Kandidaten Fakto, Metriva, Riveto, Sumivo). Testversion 1.0.0 (2) auf TestFlight.",
+  "stand": "Konto 2 arbeitet (Teil 5). App heißt jetzt Metriva; Design wird nach dem neuen leichten Standard umgebaut (Akzent Limette). Design-Abläufe mit Astra abgestimmt. Testversion 1.0.0 (2) auf TestFlight.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
   "naechstes": "Prüflauf + TestFlight Fassung 1.0.0 (2); danach XRechnung-Prüfung (KoSIT) und App-Store-Texte in 8 Sprachen.",
@@ -778,10 +778,10 @@
   "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 4)",
   "besitzer": {
     "konto": "Konto 2",
-    "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 4)",
-    "sitzung": "session_017o49zAt49mvAUZNzm8Ebmg",
-    "zeit": "2026-12-14 22:40 Wien",
-    "wecker": "trig_011vFUrk9xrt651vszEQcJmp"
+    "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
+    "sitzung": "session_017o49zD4qbmoMMuTtGSx7ex",
+    "zeit": "2026-12-14 23:40 Wien",
+    "wecker": "trig_01F63s8YUkjHnFvKxoXg7HHd"
   },
   "name_neu": "Metriva"
 }
