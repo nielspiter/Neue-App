@@ -140,6 +140,14 @@ final class LogbookStore {
         return count
     }
 
+    /// Teilt eine Fahrt an einem Zwischenhalt: erster Teil als Korrekturzeile „Aufgeteilt“, zweiter Teil als neue, offene Fahrt.
+    @discardableResult
+    func split(_ trip: Trip, afterKm km: Double, at time: Date, stop: String, now: Date = .now) -> Bool {
+        guard let parts = Rules.split(trip, afterKm: km, at: time, stop: stop) else { return false }
+        guard update(parts.0, reason: T("reason.split"), now: now) else { return false }
+        return add(parts.1, now: now)
+    }
+
     /// Löschen bleibt sichtbar: Korrekturzeile mit Vermerk „gelöscht“.
     @discardableResult
     func delete(_ trip: Trip, reason: String, now: Date = .now) -> Bool {

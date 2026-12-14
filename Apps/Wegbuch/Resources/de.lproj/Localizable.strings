@@ -286,3 +286,13 @@
 "field.origin" = "Herkunft";
 "field.km.gps" = "Kilometer (Standort)";
 "paywall.b.auto" = "Fahrten automatisch erkennen";
+
+/* Rückfahrt und Aufteilen */
+"editor.returnTrip" = "Rückfahrt anlegen";
+"editor.split" = "Fahrt aufteilen";
+"editor.more.footer" = "Rückfahrt: Start und Ziel getauscht, Angaben übernommen. Aufteilen: z. B. privater Halt auf einer Dienstfahrt.";
+"split.km" = "Kilometer bis zum Halt";
+"split.time" = "Uhrzeit des Halts";
+"split.stop" = "Name des Halts";
+"split.footer" = "Der erste Teil bleibt mit Vermerk „Aufgeteilt“ im Buch, der zweite Teil kommt offen in den Eingang.";
+"reason.split" = "Aufgeteilt";

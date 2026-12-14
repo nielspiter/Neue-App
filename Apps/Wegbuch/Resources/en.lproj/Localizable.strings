@@ -286,3 +286,13 @@
 "field.origin" = "Source";
 "field.km.gps" = "Distance (location)";
 "paywall.b.auto" = "Detect trips automatically";
+
+/* Rückfahrt und Aufteilen */
+"editor.returnTrip" = "Add return trip";
+"editor.split" = "Split trip";
+"editor.more.footer" = "Return trip: start and destination swapped, details copied. Split: e.g. a private stop during a business trip.";
+"split.km" = "Kilometres to the stop";
+"split.time" = "Time of the stop";
+"split.stop" = "Name of the stop";
+"split.footer" = "The first part stays in the log marked “Split”, the second part goes to the inbox to be sorted.";
+"reason.split" = "Split";

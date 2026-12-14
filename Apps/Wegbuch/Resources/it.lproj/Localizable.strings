@@ -286,3 +286,13 @@
 "field.origin" = "Origine";
 "field.km.gps" = "Chilometri (posizione)";
 "paywall.b.auto" = "Rilevamento automatico dei viaggi";
+
+/* Rückfahrt und Aufteilen */
+"editor.returnTrip" = "Aggiungi ritorno";
+"editor.split" = "Dividi viaggio";
+"editor.more.footer" = "Ritorno: partenza e destinazione invertite, dati copiati. Dividi: ad es. una sosta privata durante un viaggio di lavoro.";
+"split.km" = "Chilometri fino alla sosta";
+"split.time" = "Ora della sosta";
+"split.stop" = "Nome della sosta";
+"split.footer" = "La prima parte resta nel registro con la nota «Diviso», la seconda va nella posta in arrivo da ordinare.";
+"reason.split" = "Diviso";

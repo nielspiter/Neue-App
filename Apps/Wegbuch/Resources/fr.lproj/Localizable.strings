@@ -286,3 +286,13 @@
 "field.origin" = "Origine";
 "field.km.gps" = "Kilomètres (position)";
 "paywall.b.auto" = "Détection automatique des trajets";
+
+/* Rückfahrt und Aufteilen */
+"editor.returnTrip" = "Ajouter le retour";
+"editor.split" = "Diviser le trajet";
+"editor.more.footer" = "Retour : départ et arrivée inversés, informations reprises. Diviser : p. ex. un arrêt privé pendant un trajet professionnel.";
+"split.km" = "Kilomètres jusqu’à l’arrêt";
+"split.time" = "Heure de l’arrêt";
+"split.stop" = "Nom de l’arrêt";
+"split.footer" = "La première partie reste dans le carnet avec la mention « Divisé », la seconde arrive à classer dans la boîte de réception.";
+"reason.split" = "Divisé";

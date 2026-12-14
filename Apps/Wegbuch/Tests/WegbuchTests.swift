@@ -347,4 +347,57 @@ final class WegbuchTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Rückfahrt und Aufteilen
+
+    func testReturnTripSwapsRouteAndContinuesOdometer() {
+        var t = trip(date(2026, 12, 7), minutes: 40, odo: (1000, 1042), purpose: .business, to: "Kunde")
+        t.reason = "Termin"
+        t.partner = "Firma X"
+        let r = Rules.returnTrip(of: t, now: date(2026, 12, 7, 15))
+        XCTAssertEqual(r.from, "Kunde")
+        XCTAssertEqual(r.to, "A")
+        XCTAssertEqual(r.purpose, .business)
+        XCTAssertEqual(r.reason, "Termin")
+        XCTAssertEqual(r.odoStart, 1042)
+        XCTAssertEqual(r.odoEnd, 1084)
+        XCTAssertEqual(r.endTime - r.startTime, 40 * 60, accuracy: 0.5)
+        XCTAssertNotEqual(r.id, t.id)
+        XCTAssertGreaterThanOrEqual(r.startTime, t.endTime)
+    }
+
+    func testSplitKeepsKilometresAndOpensSecondPart() {
+        let t = trip(date(2026, 12, 7), minutes: 60, odo: (1000, 1060), purpose: .business, to: "Kunde")
+        let mid = date(2026, 12, 7).addingTimeInterval(20 * 60)
+        guard let parts = Rules.split(t, afterKm: 25, at: mid, stop: " Bäcker ") else { return XCTFail() }
+        let (a, b) = parts
+        XCTAssertEqual(a.id, t.id)
+        XCTAssertEqual(a.odoEnd, 1025)
+        XCTAssertEqual(b.odoStart, 1025)
+        XCTAssertEqual(b.odoEnd, 1060)
+        XCTAssertEqual(a.distance + b.distance, t.distance, accuracy: 0.001)
+        XCTAssertEqual(a.to, "Bäcker")
+        XCTAssertEqual(b.from, "Bäcker")
+        XCTAssertEqual(a.purpose, .business)
+        XCTAssertNil(b.purpose)
+        XCTAssertTrue(b.isOpen)
+        XCTAssertNotEqual(a.id, b.id)
+    }
+
+    func testSplitOutsideTripIsRejected() {
+        let t = trip(date(2026, 12, 7), minutes: 60, odo: (1000, 1060))
+        let mid = date(2026, 12, 7).addingTimeInterval(20 * 60)
+        XCTAssertNil(Rules.split(t, afterKm: 0, at: mid, stop: "X"))
+        XCTAssertNil(Rules.split(t, afterKm: 60, at: mid, stop: "X"))
+        XCTAssertNil(Rules.split(t, afterKm: 10, at: date(2026, 12, 8), stop: "X"))
+    }
+
+    func testSplitWithoutOdometerUsesGpsKilometres() {
+        var t = trip(date(2026, 12, 7), minutes: 60)
+        t.gpsKm = 30
+        guard let parts = Rules.split(t, afterKm: 12, at: date(2026, 12, 7).addingTimeInterval(600), stop: "X") else { return XCTFail() }
+        let (a, b) = parts
+        XCTAssertEqual(a.distance, 12, accuracy: 0.001)
+        XCTAssertEqual(b.distance, 18, accuracy: 0.001)
+    }
 }

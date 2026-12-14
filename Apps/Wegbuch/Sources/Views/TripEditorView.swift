@@ -21,13 +21,18 @@ struct TripEditorView: View {
     @State private var end: Date
     @State private var confirmDelete = false
     @State private var showMissing = false
+    @State private var returnDraft: Trip?
+    @State private var splitting = false
 
     /// Für „Fahrt von Hand“ mit vorgewähltem Ziel (`presetTo`) oder zum Nachtragen einer Lücke (`presetOdo`).
-    init(mode: Mode, presetTo: String = "", presetOdo: (Double, Double)? = nil) {
+    /// `presetTrip`: vorbereiteter Entwurf (z. B. Rückfahrt), wird als neue Fahrt gespeichert.
+    init(mode: Mode, presetTo: String = "", presetOdo: (Double, Double)? = nil, presetTrip: Trip? = nil) {
         self.mode = mode
-        self.hasPresetOdo = presetOdo != nil
+        self.hasPresetOdo = presetOdo != nil || presetTrip?.odoStart != nil
         let initial: Trip
         switch mode {
+        case .new where presetTrip != nil:
+            initial = presetTrip!
         case .new:
             let now = Date()
             initial = Trip(vehicleID: "", startTime: now.addingTimeInterval(-1800).timeIntervalSince1970, endTime: now.timeIntervalSince1970,
@@ -106,6 +111,16 @@ struct TripEditorView: View {
                 Section(T("field.note")) {
                     TextField(T("field.note"), text: $trip.note, axis: .vertical)
                 }
+                if !isNew, let stored = store.trips.first(where: { $0.id == trip.id }) {
+                    Section {
+                        Button(T("editor.returnTrip")) { returnDraft = Rules.returnTrip(of: stored, now: Date()) }
+                        if stored.distance > 1 {
+                            Button(T("editor.split")) { splitting = true }
+                        }
+                    } footer: {
+                        Text(T("editor.more.footer"))
+                    }
+                }
                 if isEdit {
                     Section {
                         TextField(T("editor.changeReason"), text: $changeReason)
@@ -130,6 +145,14 @@ struct TripEditorView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save"), action: save).disabled(isEdit && changeReason.trimmed.isEmpty)
+                }
+            }
+            .sheet(item: $returnDraft) { draft in
+                TripEditorView(mode: .new, presetTrip: draft)
+            }
+            .sheet(isPresented: $splitting) {
+                if let stored = store.trips.first(where: { $0.id == trip.id }) {
+                    SplitTripView(trip: stored) { dismiss() }
                 }
             }
             .alert(T("editor.delete.confirm"), isPresented: $confirmDelete) {
@@ -296,6 +319,63 @@ struct RecordSheet: View {
             }
             .onAppear {
                 if store.running == nil { odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID) }
+            }
+        }
+    }
+}
+
+/// Fahrt aufteilen (z. B. privater Halt auf einer Dienstfahrt): Kilometer bis zum Halt, Uhrzeit und Name des Halts.
+/// Der erste Teil wird als Korrekturzeile „Aufgeteilt“ gespeichert, der zweite landet offen im Eingang.
+struct SplitTripView: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let trip: Trip
+    let onDone: () -> Void
+
+    @State private var km: Double?
+    @State private var time: Date
+    @State private var stop = ""
+
+    init(trip: Trip, onDone: @escaping () -> Void) {
+        self.trip = trip
+        self.onDone = onDone
+        _km = State(initialValue: (trip.distance / 2).rounded())
+        _time = State(initialValue: Date(timeIntervalSince1970: (trip.startTime + trip.endTime) / 2))
+    }
+
+    private var valid: Bool {
+        Rules.split(trip, afterKm: km ?? 0, at: time, stop: stop) != nil && !stop.trimmed.isEmpty
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    KeyValueRow(T("field.km"), value: trip.distance.km)
+                    OdometerField(title: T("split.km"), value: $km)
+                    DatePicker(T("split.time"), selection: $time, in: trip.start...max(trip.start, trip.end))
+                    TextField(T("split.stop"), text: $stop)
+                } footer: {
+                    Text(T("split.footer"))
+                }
+            }
+            .font(W.font(.body))
+            .scrollContentBackground(.hidden)
+            .wegScreen()
+            .tint(W.ac)
+            .navigationTitle(T("editor.split"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) {
+                        if store.split(trip, afterKm: km ?? 0, at: time, stop: stop) {
+                            Haptics.success()
+                            dismiss()
+                            onDone()
+                        }
+                    }.disabled(!valid)
+                }
             }
         }
     }

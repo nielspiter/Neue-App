@@ -286,3 +286,13 @@
 "field.origin" = "Źródło";
 "field.km.gps" = "Kilometry (lokalizacja)";
 "paywall.b.auto" = "Automatyczne wykrywanie przejazdów";
+
+/* Rückfahrt und Aufteilen */
+"editor.returnTrip" = "Dodaj powrót";
+"editor.split" = "Podziel przejazd";
+"editor.more.footer" = "Powrót: start i cel zamienione, dane skopiowane. Podział: np. prywatny postój w trakcie przejazdu służbowego.";
+"split.km" = "Kilometry do postoju";
+"split.time" = "Godzina postoju";
+"split.stop" = "Nazwa postoju";
+"split.footer" = "Pierwsza część zostaje w ewidencji z adnotacją „Podzielono”, druga trafia do skrzynki do przypisania.";
+"reason.split" = "Podzielono";

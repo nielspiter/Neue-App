@@ -295,6 +295,54 @@ enum Rules {
         let b = calendar.startOfDay(for: changedAt)
         return max(0, calendar.dateComponents([.day], from: a, to: b).day ?? 0)
     }
+
+    // MARK: Rückfahrt und Aufteilen (Lücken aus RECHERCHE.md)
+
+    /// Entwurf der Rückfahrt: Start und Ziel getauscht, gleicher Zweck, Anlass und Partner, gleiche Dauer.
+    /// Tachostand zu Beginn = Ende der Hinfahrt; Ende als Vorschlag mit gleicher Strecke (vor dem Speichern änderbar).
+    static func returnTrip(of trip: Trip, now: Date) -> Trip {
+        let duration = max(trip.endTime - trip.startTime, 0)
+        let end = max(now.timeIntervalSince1970, trip.endTime + duration)
+        var next = Trip(vehicleID: trip.vehicleID, startTime: end - duration, endTime: end,
+                        from: trip.to, to: trip.from, purpose: trip.purpose)
+        next.reason = trip.reason
+        next.partner = trip.partner
+        if let a = trip.odoEnd {
+            next.odoStart = a
+            if trip.odoStart != nil { next.odoEnd = a + trip.distance }
+        }
+        return next
+    }
+
+    /// Teilt eine Fahrt nach `km` Kilometern an einem Zwischenhalt `stop` zur Zeit `time`.
+    /// Erster Teil behält Zweck und Herkunft; der zweite Teil ist neu und offen (wird eigens eingeordnet).
+    /// `nil`, wenn der Punkt nicht echt innerhalb der Fahrt liegt.
+    static func split(_ trip: Trip, afterKm km: Double, at time: Date, stop: String) -> (Trip, Trip)? {
+        let total = trip.distance
+        let t = time.timeIntervalSince1970
+        guard km > 0, km < total, t >= trip.startTime, t <= trip.endTime else { return nil }
+        var first = trip
+        var second = trip
+        second.id = UUID()
+        second.purpose = nil
+        second.classifiedTime = nil
+        second.reason = ""
+        second.partner = ""
+        second.detour = ""
+        second.note = ""
+        first.endTime = t
+        second.startTime = t
+        first.to = stop.trimmed
+        second.from = stop.trimmed
+        if let a = trip.odoStart, trip.odoEnd != nil {
+            first.odoEnd = a + km
+            second.odoStart = a + km
+        } else {
+            first.gpsKm = km
+            second.gpsKm = total - km
+        }
+        return (first, second)
+    }
 }
 
 extension String {

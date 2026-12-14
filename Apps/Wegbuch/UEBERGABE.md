@@ -4,6 +4,10 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 (Konto 2, Teil 2): **Rückfahrt und Fahrt aufteilen gebaut** (nicht kompiliert): Regeln `Rules.returnTrip` / `Rules.split` (Logbook.swift),
+  `LogbookStore.split` (erster Teil Korrekturzeile „Aufgeteilt“, zweiter Teil offen im Eingang), Knöpfe im Fahrt-Blatt (Ändern + Einordnen),
+  Blatt `SplitTripView` (TripEditorView.swift), 8 neue Texte in 8 Sprachen, 4 neue Tests. Astra: Lauf „Konzept-Gegenlesen“ läuft gerade (anderer Chat),
+  Wegbuch-Zeilen noch offen → nächste Runde abholen bzw. Lauf starten, wenn keiner läuft. Offen aus RECHERCHE.md: Fahrzeug wechseln, Berichts-Erinnerung, Kurzbefehle.
 - 14.12.2026 spät (Konto 2, Teil 1 endet): App-Symbol „Kilometerstein“ eingesetzt (`Resources/Assets.xcassets/AppIcon.appiconset`, hell/dunkel/getönt,
   Quelle `marke/logo-claude-1*.svg`, Skript `marke/render_appicon.js`, `icon_motif.py` angepasst). Nachfolger „1 App-Programmierung › Fahrtenbuch (Teil 2)“
   übernimmt mit dem stündlichen Wecker. Arbeitsweise Teil 1: große Schritte an Hilfs-Agenten (Agent-Werkzeug) geben, eigene Arbeit = Repo-Pflege;

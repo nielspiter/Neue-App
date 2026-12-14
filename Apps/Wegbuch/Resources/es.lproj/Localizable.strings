@@ -286,3 +286,13 @@
 "field.origin" = "Origen";
 "field.km.gps" = "Kilómetros (ubicación)";
 "paywall.b.auto" = "Detección automática de viajes";
+
+/* Rückfahrt und Aufteilen */
+"editor.returnTrip" = "Añadir viaje de vuelta";
+"editor.split" = "Dividir viaje";
+"editor.more.footer" = "Vuelta: origen y destino intercambiados, datos copiados. Dividir: p. ej. una parada privada en un viaje de trabajo.";
+"split.km" = "Kilómetros hasta la parada";
+"split.time" = "Hora de la parada";
+"split.stop" = "Nombre de la parada";
+"split.footer" = "La primera parte queda en el libro con la nota «Dividido»; la segunda pasa a la bandeja de entrada para clasificarla.";
+"reason.split" = "Dividido";

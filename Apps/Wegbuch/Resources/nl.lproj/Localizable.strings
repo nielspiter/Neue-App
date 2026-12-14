@@ -286,3 +286,13 @@
 "field.origin" = "Herkomst";
 "field.km.gps" = "Kilometers (locatie)";
 "paywall.b.auto" = "Ritten automatisch herkennen";
+
+/* Rückfahrt und Aufteilen */
+"editor.returnTrip" = "Terugrit toevoegen";
+"editor.split" = "Rit splitsen";
+"editor.more.footer" = "Terugrit: vertrek en bestemming omgedraaid, gegevens overgenomen. Splitsen: bijv. een privéstop tijdens een zakelijke rit.";
+"split.km" = "Kilometers tot de stop";
+"split.time" = "Tijd van de stop";
+"split.stop" = "Naam van de stop";
+"split.footer" = "Het eerste deel blijft in het logboek met de vermelding ‘Gesplitst’, het tweede deel komt in de inbox om in te delen.";
+"reason.split" = "Gesplitst";
