@@ -1,0 +1,30 @@
+{
+ "namen": {
+  "N1": "Finlog",
+  "N2": "Mesura",
+  "N3": "Finmetra",
+  "N4": "Mezura",
+  "N5": "Lakebook",
+  "N6": "Finota",
+  "N7": "Finatlas",
+  "N8": "Pescanota",
+  "N9": "Hookline",
+  "N10": "Merilo",
+  "N11": "Pescala",
+  "N12": "Piscato",
+  "N13": "Catchmark",
+  "N14": "Mezuro",
+  "N15": "Rodlog",
+  "N16": "Tallyfin",
+  "N17": "Rivanota"
+ },
+ "symbole": {
+  "S1": "c1-messbrett",
+  "S2": "a1-pescala-fisch",
+  "S3": "c3-haken",
+  "S4": "a4-pescala-anschlag",
+  "S5": "a2-finota-liste",
+  "S6": "c2-stempel",
+  "S7": "a3-rivanota-buch"
+ }
+}

@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-14 22:45 Wien · Konto 2 (Teil 3) · Wecker/Startauftrag: „Befund 2c beheben, Astra-Ergebnisse abholen“ · Ergebnis: Artnamen in App-Sprache + Einzahl/Mehrzahl 8 Sprachen (7492cbbe; Prüflauf 49385033035: Mac-Rechner nicht verfügbar, neu angestoßen, wartet). Astra-Namen Runde 1 abgeholt (Pescala), Runde 2 blind angefragt (frage-name-fangbuch-2), blinde Claude-Bewertung: Pescanota + Symbol „Fisch im Messbrett“ (a4).
 - 2026-12-14 21:30 Wien · Konto 2 (Teil 2) · Wecker-Runden + SOLL 19:40/19:50/23:40 · Ergebnis: Name-Vorschläge + 3 Symbole (marke/), Astra-Entwürfe + Name angefragt, Testversion 3 auf TestFlight; Übergabe an Teil 3.
 - 2026-12-14 17:40 Wien · Konto 2 (Teil 2) · Vorab-Zusage 18:15 A / 18:35: „Platz 1 sofort einbauen“ · Ergebnis: Aussehen Platz 1 v3 (Chartreuse und Tusche, eigene Schriften, Messbrett, Fangliste-Tabelle, Stempel, Schonzeit-Band) gebaut, Prüflauf grün (https://github.com/nielspiter/Neue-App/actions/runs/49329268587, 44 Tests), TestFlight (Testversion 3) und Fotolauf gestartet; Astra-Entwürfe angefragt.
 - 2026-12-14 16:45 Wien · Konto 2 (Teil 2) · Steuerung: „Entwürfe nachprüfen + Design-Abstimmung mit Astra, dann Platz 1 bauen“ · Ergebnis: v2 fällt bei „Kein KI-Look“ durch → Entwürfe v3 neu (auswahl-v3.html, bilder/v3), Platz 1 Chartreuse und Tusche, überall V2 (bewertung.md), Astra Runde 1 angefragt (3 Teile).

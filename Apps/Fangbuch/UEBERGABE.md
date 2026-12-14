@@ -24,7 +24,8 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
   Offen dazu: KI-Antwort (Merkmale, Messhinweis) kommt in der iPhone-Sprache des Kerns, `DemoCatch.json` nur deutsch – Kern nicht änderbar, bleibt Hinweis.
 - Videos: 21 ausgewertet; Nr. 2/3 (Fishangler/FishVerify) und Aufstockung auf 45 sucht der Video-Chat selbst (docs/leitbild/videos/UEBERGABE.md Z. 33/85).
   BILDSCHIRME.md für Fangbuch entsteht dort bei 45 Videos; bis dahin keine Nachbesserungsrunde.
-- Astra 14.12. 20:25 UTC: Lauf 49381566512 läuft, 49384061533 wartet → keinen weiteren starten.
+- Astra: Name Runde 1 da (Pescala, `marke/NAME.md`); Runde 2 blind angefragt (`frage-name-fangbuch-2`, läuft automatisch vorrangig). Claude blind: Pescanota 25, Finmetra 24, Pescala 24; Symbol S4 = a4-pescala-anschlag (Schlüssel `runde2/schluessel.json`). Danach Namen festlegen und einbauen (Anzeigename, Store-Texte, Symbol). Design-Zeilen 1a–1c und Entwurf-1 noch offen.
+- Prüflauf 49385033035: Mac-Job wegen GitHub-Kapazität abgebrochen, neu angestoßen (rerun-failed-jobs), wartet in der Schlange.
 - Zwei Wecker zeigten auf Teil 2 (trig_016HAURp5UuJibz51EWR84VB, trig_01TW9iX6ysQE4ouGd4iQcXJb) – beide abgeschaltet; neuer Wecker „Wecker › Fangbuch (Teil 3)“.
 
 ## Erledigt
