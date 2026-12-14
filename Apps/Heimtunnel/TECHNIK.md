@@ -93,3 +93,7 @@ Startargumente: `-seedDemo YES`, `-plus YES`, `-startTab check|homes|diary|profi
 3. Oberfläche: Einrichten-Schritt 1 „Art“ bekommt „WireGuard (QR-Code der FRITZ!Box)“; QR-Sucher mit `DataScannerViewController` (VisionKit, nur Kamera am Gerät,
    nichts verlässt das Handy) oder Datei-Import; privater Schlüssel in den Schlüsselbund. Kamera-Begründung in 8 Sprachen.
 4. Tagebuch und Auto-Schutz gelten gleich (On-Demand-Regeln auf `NETunnelProviderManager`).
+- Stand 15.12. (Teil 4): Nr. 3 Oberfläche gebaut – `Ansichten/WireGuardImport.swift`: `WireGuardImportAnsicht` (QR-Code scannen oder Datei wählen, Prüfung mit
+  `WireGuardKonfig`, Zusammenfassung Router/Adresse/„geht über Zuhause“) und `WireGuardQRSucher` (DataScannerViewController, nur QR, auf dem Gerät).
+  Kamera-Begründung in 8 Sprachen (InfoPlist.strings über texte/gen_strings.py), 21 neue Texte (wg.*). Bis die Erweiterung (Nr. 2) gebaut ist, bleibt der Weg
+  ausgeblendet (`WireGuardFreigabe.sichtbar = false`), damit die App nichts verspricht, was sie noch nicht kann. Offen: Nr. 2 Erweiterung + Go-Bau, Schlüssel in den Schlüsselbund.

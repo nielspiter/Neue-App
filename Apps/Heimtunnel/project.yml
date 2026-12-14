@@ -36,6 +36,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # WireGuard Schritt 2: QR-Code der FRITZ!Box mit der Kamera lesen (VisionKit, Bild bleibt auf dem Gerät). Übersetzung: InfoPlist.strings.
+        NSCameraUsageDescription: "Homevia liest mit der Kamera nur den WireGuard-QR-Code deines Routers. Das Bild bleibt auf diesem iPhone."
         # Schriften der Stile „Klarlicht“ (SUSE, Azeret Mono) und „Statuslampen“ (OFL, Resources/Fonts; statische Schnitte
         # aus den variablen Google-Fonts-Dateien erzeugt). Fehlt eine, nimmt HTStyle die Systemschrift.
         UIAppFonts:

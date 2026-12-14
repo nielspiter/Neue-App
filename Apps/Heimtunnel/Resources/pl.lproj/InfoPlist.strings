@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Homevia";
+"NSCameraUsageDescription" = "Homevia używa aparatu tylko do odczytania kodu QR WireGuard z routera. Obraz zostaje na tym iPhonie.";
