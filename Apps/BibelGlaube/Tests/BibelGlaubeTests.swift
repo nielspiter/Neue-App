@@ -71,6 +71,39 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertEqual(caught.behind(now: now, calendar: cal), 0)
     }
 
+    /// „Heute fällig“: offen bis heute → fällig; vorgelesen → nicht fällig; fertig → nie fällig.
+    func testDueToday() {
+        let cal = Calendar(identifier: .gregorian)
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 10))!
+        let start = cal.date(byAdding: .day, value: -4, to: now)!
+        XCTAssertTrue(PlanProgress(length: 30, startDate: start, completed: [0, 1, 2, 3]).isDue(now: now, calendar: cal))
+        XCTAssertTrue(PlanProgress(length: 30, startDate: start, completed: [0, 1]).isDue(now: now, calendar: cal))
+        XCTAssertFalse(PlanProgress(length: 30, startDate: start, completed: [0, 1, 2, 3, 4]).isDue(now: now, calendar: cal))
+        XCTAssertFalse(PlanProgress(length: 3, startDate: start, completed: [0, 1, 2]).isDue(now: now, calendar: cal))
+    }
+
+    /// Ein Plan-Tag ist erst geschafft, wenn alle seine Kapitel einzeln abgehakt sind.
+    func testPlanPartsCompleteDay() {
+        let day = PlanDay(index: 4, chapters: [ChapterRef(book: "PSA", chapter: 21), ChapterRef(book: "PSA", chapter: 22)])
+        let first = PlanParts.key(day: 4, day.chapters[0])
+        let second = PlanParts.key(day: 4, day.chapters[1])
+        XCTAssertFalse(PlanParts.dayComplete(day, done: [first]))
+        XCTAssertTrue(PlanParts.dayComplete(day, done: [first, second]))
+        XCTAssertFalse(PlanParts.dayComplete(day, done: [PlanParts.key(day: 3, day.chapters[0]), second]))
+        XCTAssertFalse(PlanParts.dayComplete(PlanDay(index: 0, chapters: []), done: []))
+    }
+
+    func testPlanLengthBuckets() {
+        XCTAssertEqual(PlanLength.of(days: 5), .week)
+        XCTAssertEqual(PlanLength.of(days: 7), .week)
+        XCTAssertEqual(PlanLength.of(days: 21), .weeks)
+        XCTAssertEqual(PlanLength.of(days: 30), .month)
+        XCTAssertEqual(PlanLength.of(days: 365), .long)
+        for length in PlanLength.allCases {
+            XCTAssertFalse(PlanCatalog.all.filter { PlanLength.of(days: $0.length) == length }.isEmpty, "\(length)")
+        }
+    }
+
     func testFinishedPlan() {
         let p = PlanProgress(length: 3, startDate: .now, completed: [0, 1, 2])
         XCTAssertTrue(p.isFinished)

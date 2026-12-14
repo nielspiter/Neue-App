@@ -47,6 +47,8 @@ final class PlanEnrollment {
     /// Abgehakte Tage (0-basiert).
     var completedDays: [Int] = []
     var finishedAt: Date?
+    /// Einzeln abgehakte Kapitel („Tag:Buch:Kapitel“), damit ein Plan-Tag auf „Heute“ stückweise abgehakt werden kann.
+    var doneParts: [String] = []
 
     init(planID: String, startDate: Date = .now) {
         self.planID = planID
@@ -62,6 +64,34 @@ final class PlanEnrollment {
     func complete(day: Int) {
         if !completedDays.contains(day) { completedDays.append(day) }
         if progress.isFinished { finishedAt = .now }
+    }
+
+    /// Ist dieses Kapitel des Tages gelesen (einzeln abgehakt oder der ganze Tag fertig)?
+    func isPartDone(day: Int, _ ref: ChapterRef) -> Bool {
+        completedDays.contains(day) || doneParts.contains(PlanParts.key(day: day, ref))
+    }
+
+    /// Hakt ein Kapitel ab (oder wieder auf). `true`, wenn damit der ganze Tag geschafft ist.
+    @discardableResult
+    func togglePart(day: Int, _ ref: ChapterRef) -> Bool {
+        guard !completedDays.contains(day) else { return false }
+        let key = PlanParts.key(day: day, ref)
+        if let i = doneParts.firstIndex(of: key) {
+            doneParts.remove(at: i)
+            return false
+        }
+        return markPart(day: day, ref)
+    }
+
+    /// Hakt ein Kapitel ab. `true`, wenn damit der ganze Tag geschafft ist (der Tag wird dann abgehakt).
+    @discardableResult
+    func markPart(day: Int, _ ref: ChapterRef) -> Bool {
+        guard !completedDays.contains(day) else { return false }
+        let key = PlanParts.key(day: day, ref)
+        if !doneParts.contains(key) { doneParts.append(key) }
+        guard let planDay = plan?.days[safe: day], PlanParts.dayComplete(planDay, done: Set(doneParts)) else { return false }
+        complete(day: day)
+        return true
     }
 }
 

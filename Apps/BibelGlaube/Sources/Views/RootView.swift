@@ -3,6 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Hauptbereich: fünf Reiter wie beim Leitbild (Heute · Bibel · Pläne · Entdecken · Ich).
+/// Eigene Leiste „Lesebändchen“ (Entwurf Menüleiste, Empfehlung): über dem aktiven Platz hängt ein Band wie das
+/// Lesebändchen einer Bibel; darüber die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
 /// Eigene Leiste, weil `TabShell` des Kerns immer einen Kamera-Knopf hat (Wunsch an den Kern in APP.md).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -16,15 +18,14 @@ struct RootView: View {
         let id: String
         let titleKey: String
         let symbol: String
-        let selectedSymbol: String
     }
 
     private let items = [
-        TabItem(id: "today", titleKey: "tab.today", symbol: "sun.max", selectedSymbol: "sun.max.fill"),
-        TabItem(id: "bible", titleKey: "tab.bible", symbol: "book", selectedSymbol: "book.fill"),
-        TabItem(id: "plans", titleKey: "tab.plans", symbol: "calendar", selectedSymbol: "calendar"),
-        TabItem(id: "discover", titleKey: "tab.discover", symbol: "safari", selectedSymbol: "safari.fill"),
-        TabItem(id: "me", titleKey: "tab.me", symbol: "person", selectedSymbol: "person.fill")
+        TabItem(id: "today", titleKey: "tab.today", symbol: "sun.max"),
+        TabItem(id: "bible", titleKey: "tab.bible", symbol: "book"),
+        TabItem(id: "plans", titleKey: "tab.plans", symbol: "checklist"),
+        TabItem(id: "discover", titleKey: "tab.discover", symbol: "safari"),
+        TabItem(id: "me", titleKey: "tab.me", symbol: "person")
     ]
 
     var body: some View {
@@ -39,7 +40,10 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            bar
+            if nav.tab != "bible" {
+                continueRow
+                bar
+            }
         }
         .environment(nav)
         .paperBackground()
@@ -53,24 +57,56 @@ struct RootView: View {
         }
     }
 
-    /// Flache Leiste mit Strich über dem aktiven Platz (Entwurf Leiste-B1).
+    /// „Weiterlesen“: mit einem Tipp an die letzte Stelle.
+    private var continueRow: some View {
+        Button { nav.open(nav.reader) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "book").foregroundStyle(Palette.accent).accessibilityHidden(true)
+                Text(T("today.continue")).font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
+                Text(nav.reader.label).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Palette.tint)
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Fünf Plätze; über dem aktiven hängt das Lesebändchen in Indigo, die Beschriftung wird kräftig.
     private var bar: some View {
         HStack(spacing: 0) {
             ForEach(items) { item in
                 let on = nav.tab == item.id
                 Button {
                     if !on { Haptics.tick() }
-                    nav.tab = item.id
+                    nav.go(item.id)
                 } label: {
-                    VStack(spacing: 4) {
-                        Rectangle().fill(on ? Palette.accent : Color.clear).frame(width: 36, height: 2)
-                        Image(systemName: on ? item.selectedSymbol : item.symbol)
-                            .font(.system(size: 20, weight: .regular))
-                            .frame(height: 24)
-                        Text(T(item.titleKey)).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    VStack(spacing: 3) {
+                        if on {
+                            Ribbon()
+                                .fill(Palette.accent)
+                                .frame(width: 16, height: 22)
+                                .padding(.bottom, 4)
+                        } else {
+                            Image(systemName: item.symbol)
+                                .font(.system(size: 21, weight: .regular))
+                                .frame(height: 24)
+                                .padding(.top, 12)
+                                .foregroundStyle(Palette.muted)
+                        }
+                        Text(T(item.titleKey))
+                            .font(.caption2.weight(on ? .heavy : .medium))
+                            .foregroundStyle(on ? Palette.ink : Palette.muted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
-                    .foregroundStyle(on ? Palette.accent : Palette.muted)
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .top)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -94,6 +130,20 @@ struct RootView: View {
     }
 }
 
+/// Lesebändchen: Band mit Kerbe unten (wie `clip-path: polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)`).
+struct Ribbon: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.72))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
 /// Beispieldaten für Bildschirmfotos und den ersten Eindruck im Simulator.
 enum DemoData {
     @MainActor
@@ -106,6 +156,10 @@ enum DemoData {
 
         let psalms = PlanEnrollment(planID: "psalmen30", startDate: daysAgo(4))
         psalms.completedDays = [0, 1, 2, 3]
+        // Heutiger Tag halb gelesen: das erste Kapitel ist schon abgehakt (Kalenderblatt auf „Heute“).
+        if let first = psalms.plan?.days[safe: 4]?.chapters.first {
+            psalms.doneParts = [PlanParts.key(day: 4, first)]
+        }
         let john = PlanEnrollment(planID: "johannes21", startDate: daysAgo(12))
         john.completedDays = Array(0..<12)
         let year = PlanEnrollment(planID: "bibel365", startDate: daysAgo(42))

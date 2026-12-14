@@ -925,6 +925,141 @@
   "en": "Wrote ten notes."
  },
  {
+  "key": "today.inPlan",
+  "de": "Heute im Plan · Tag %1$d von %2$d",
+  "en": "Today's plan · day %1$d of %2$d"
+ },
+ {
+  "key": "today.nextInPlan",
+  "de": "Als Nächstes · Tag %1$d von %2$d",
+  "en": "Up next · day %1$d of %2$d"
+ },
+ {
+  "key": "reader.chapter",
+  "de": "Kapitel %d",
+  "en": "Chapter %d"
+ },
+ {
+  "key": "plans.due",
+  "de": "Heute fällig",
+  "en": "Due today"
+ },
+ {
+  "key": "plans.doneToday",
+  "de": "Heute schon gelesen",
+  "en": "Already read today"
+ },
+ {
+  "key": "plans.dayShort",
+  "de": "Tag %1$d/%2$d",
+  "en": "Day %1$d/%2$d"
+ },
+ {
+  "key": "plans.open",
+  "de": "%1$@ · %2$d Tage offen",
+  "en": "%1$@ · %2$d days open"
+ },
+ {
+  "key": "plans.backlog",
+  "de": "Kein Druck: Verschieben rückt den Plan um %d Tage nach hinten, oder du liest die offenen Tage nach.",
+  "en": "No pressure: moving the plan pushes it back by %d days, or you can read the open days."
+ },
+ {
+  "key": "plans.shift",
+  "de": "Plan verschieben",
+  "en": "Move plan"
+ },
+ {
+  "key": "plans.readMissed",
+  "de": "Nachlesen",
+  "en": "Read missed days"
+ },
+ {
+  "key": "plans.new",
+  "de": "Neuer Plan · nach Länge",
+  "en": "New plan · by length"
+ },
+ {
+  "key": "plans.len.week",
+  "de": "1 Woche",
+  "en": "1 week"
+ },
+ {
+  "key": "plans.len.weeks",
+  "de": "2–3 Wo.",
+  "en": "2–3 wks"
+ },
+ {
+  "key": "plans.len.month",
+  "de": "1 Monat",
+  "en": "1 month"
+ },
+ {
+  "key": "plans.len.long",
+  "de": "Länger",
+  "en": "Longer"
+ },
+ {
+  "key": "done.stamp",
+  "de": "Gelesen",
+  "en": "Read"
+ },
+ {
+  "key": "done.reminderOn",
+  "de": "Einschalten",
+  "en": "Turn on"
+ },
+ {
+  "key": "me.searchAll",
+  "de": "Notizen und Markierungen durchsuchen",
+  "en": "Search notes and highlights"
+ },
+ {
+  "key": "me.byBook",
+  "de": "Nach Buch",
+  "en": "By book"
+ },
+ {
+  "key": "me.byDate",
+  "de": "Nach Datum",
+  "en": "By date"
+ },
+ {
+  "key": "me.byColor",
+  "de": "Nach Farbe",
+  "en": "By colour"
+ },
+ {
+  "key": "me.entries",
+  "de": "%d Einträge",
+  "en": "%d entries"
+ },
+ {
+  "key": "me.prayersValue",
+  "de": "%1$d · %2$d erhört",
+  "en": "%1$d · %2$d answered"
+ },
+ {
+  "key": "me.settingsDetail",
+  "de": "Schrift, Sprache, Nachtmodus",
+  "en": "Text, language, night mode"
+ },
+ {
+  "key": "me.aboutShort",
+  "de": "Über die Texte",
+  "en": "About the texts"
+ },
+ {
+  "key": "me.publicDomain",
+  "de": "gemeinfrei",
+  "en": "public domain"
+ },
+ {
+  "key": "me.local",
+  "de": "Gespeichert nur auf diesem iPhone · ohne Konto",
+  "en": "Saved only on this iPhone · no account"
+ },
+ {
   "key": "demo.note",
   "de": "Gott schickt nicht, um zu richten. Das will ich mir merken.",
   "en": "God did not send to condemn. I want to remember that."

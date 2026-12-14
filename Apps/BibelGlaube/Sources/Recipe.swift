@@ -3,8 +3,9 @@ import UIKit
 import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
-/// Aussehen nach Platz 1 der Entwurfsseite („Papier & Tinte“, Gesamtbild-B1): Cremepapier, Tannengrün,
-/// Gold nur für Serie und Rückstand, Serifenschrift zum Lesen (`entwuerfe/README.md`).
+/// Aussehen nach dem empfohlenen Grundstil „Laudes – Morgenlicht“ (`entwuerfe/frage-entwuerfe.json`): kühler heller Grund,
+/// Nachtblau als Schrift, Indigo als Akzent, Gold nur für Serie und Markierung, fast eckige Formen (2 pt), Haarlinien,
+/// keine Schatten; Lesetext Literata, Titel Familjen Grotesk (`AppFont`).
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "bibelglaube"
@@ -15,7 +16,7 @@ enum AppRecipe {
             accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
             fontDesign: .serif,
-            cornerRadius: 8,
+            cornerRadius: 2,
             scanSymbol: "book.fill",
             surface: .outlined,
             buttonShape: .rounded,
@@ -129,18 +130,33 @@ enum AppRecipe {
     }
 }
 
-/// Farben „Papier & Tinte“, hell und dunkel.
+/// Farben „Laudes – Morgenlicht“, hell und dunkel (Nachtindigo). Kontrast nach WCAG, gerechnet:
+/// hell ink/paper 16,3:1, muted/paper 8,2:1, accent/paper 8,7:1; dunkel ink/paper 15,5:1, muted/paper 8,9:1, accent/paper 7,4:1.
 enum Palette {
-    static let paper = dynamic(0xF6F1E6, 0x141816)
-    static let card = dynamic(0xFFFCF5, 0x1D2320)
-    static let ink = dynamic(0x1D2A27, 0xEDE8DC)
-    static let muted = dynamic(0x59645F, 0xA9B2AD)
-    static let line = dynamic(0xD9D1BD, 0x333B37)
-    static let track = dynamic(0xE3DCC8, 0x2A312D)
-    static let accent = dynamic(0x1D5A4A, 0x7FC4AC)
-    static let onAccent = dynamic(0xFFFDF6, 0x0F1A16)
-    static let gold = dynamic(0x8A5E10, 0xE0B45E)
-    static let selection = dynamic(0xDCEBE4, 0x23362F)
+    /// Grund (--bg).
+    static let paper = dynamic(0xF2F5FA, 0x0E1220)
+    /// Flächen wie Menüleiste und Kalenderblatt (--card).
+    static let card = dynamic(0xE6ECF5, 0x161C2E)
+    /// Schrift (--fg).
+    static let ink = dynamic(0x0D1828, 0xE6EAF4)
+    /// Nebentext (--mute).
+    static let muted = dynamic(0x3D4A60, 0xAAB4C8)
+    /// Haarlinien (--line).
+    static let line = dynamic(0xBFCADB, 0x2E3754)
+    /// Leerer Teil von Balken (Schrift 14 % auf Grund).
+    static let track = dynamic(0xD2D6DD, 0x2C303E)
+    /// Indigo (--ac).
+    static let accent = dynamic(0x2D3A9E, 0x8E9BFF)
+    /// Schrift auf Indigo (--onac).
+    static let onAccent = dynamic(0xF2F5FA, 0x0E1220)
+    /// Sonnengold (--ac2): nur Serie und Markierung, nie für Text.
+    static let gold = dynamic(0xE2A23B, 0xE9B45A)
+    /// Gewählter Vers (Indigo 16 % auf Grund).
+    static let selection = dynamic(0xD2D7EB, 0x222844)
+    /// Zeile „Weiterlesen“ und Plan-Hinweis (Indigo 10 % auf Grund).
+    static let tint = dynamic(0xDEE2F1, 0x1B2036)
+    /// Hinweis auf offene Tage (Gold 22 % auf Grund).
+    static let goldTint = dynamic(0xEFE0C3, 0x2E2A24)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -151,14 +167,14 @@ enum Palette {
     }
 }
 
-/// Markierfarben (hell auf Papier, gedämpft im Dunkeln).
+/// Markierfarben: kühle, helle Töne auf dem hellen Grund, gedämpft im Dunkeln (Schrift darauf jeweils über 8:1).
 enum MarkColor {
     static let all: [Color] = [
-        Palette.dynamic(0xF4E3A1, 0x5C4E1E),
-        Palette.dynamic(0xCFE6C4, 0x2E4A2B),
-        Palette.dynamic(0xC9DDF2, 0x24394F),
-        Palette.dynamic(0xF2CFD8, 0x4F2A35),
-        Palette.dynamic(0xDCD0F0, 0x3A2F52)
+        Palette.dynamic(0xF0DDB5, 0x4D3D1A),
+        Palette.dynamic(0xD3E6D9, 0x223A2E),
+        Palette.dynamic(0xCDD3EE, 0x28305E),
+        Palette.dynamic(0xF1D5DE, 0x4B2837),
+        Palette.dynamic(0xDDD5F0, 0x3A2E58)
     ]
     static let nameKeys = ["color.yellow", "color.green", "color.blue", "color.pink", "color.violet"]
 }

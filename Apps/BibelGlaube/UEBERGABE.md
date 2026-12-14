@@ -49,6 +49,26 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
   = BibelGlaube, nie einmischen), Handstart CI, Lauf 49290702600.
 - Projektseite: `koordination/projektseite/projekte/bibel.json` (cznay1), Frage `fragen/bibel-appstore-eintrag.json` (App-Eintrag für TestFlight).
 
+## Stand 14.12.2026 abends · Grundstil Laudes (ungeprüft durch Compiler, CI-Lauf steht aus)
+Umgesetzt nach `entwuerfe/frage-entwuerfe.json`, je Bildschirm die Variante mit `marke: empfehlung` (gilt bis zur Wahl des Inhabers):
+- Stil „Laudes – Morgenlicht“: `Palette` in `Sources/Recipe.swift` (hell = Entwurfswerte, dunkel = Nachtindigo #0E1220,
+  Schrift #E6EAF4, Indigo #8E9BFF, Gold #E9B45A; Fließtext 15,5:1, Nebentext 8,9:1), Markierfarben neu, `AccentColor` Indigo,
+  Theme `cornerRadius: 2` (übrige Theme-Felder wie zuvor, damit die angefragte VARIANTEN-Zeile gleich bleibt).
+- Schriften: `Resources/Fonts/Literata-Variable.ttf`, `FamiljenGrotesk-Variable.ttf` (Google Fonts, OFL 1.1, Lizenz daneben
+  als `OFL-*.txt`), `UIAppFonts` in `project.yml`, Zugriff über `AppFont` (`Views/Components.swift`, PostScript-Namen
+  `Literata-Regular`, `FamiljenGrotesk-Regular`). Lesetext im Leser weiter über die Schriftgröße (Standard jetzt 18).
+- Menüleiste „Lesebändchen“ + Zeile „Weiterlesen“ (`RootView`); im Leser ausgeblendet, Zurück-Knopf führt zum vorigen Reiter (`AppNav.returnTab`).
+- Heute „Kalenderblatt“ (`TodayView`): Datum groß, Serie, Tagesvers mit Indigo-Strich, Kapitel des Plan-Tags einzeln abhakbar
+  (neu: `PlanEnrollment.doneParts`, `PlanParts`; letzter Haken → „Tag geschafft“).
+- Lesen „Leiste im Text“ (`ReaderView`): Werkzeuge unter dem gewählten Vers, unten Kapitel vor/zurück, Übersetzung als Zeile über dem Text.
+- Stelle wählen „Zwei Spalten“ (`PickerViews`), Pläne „Heute fällig“ (`PlansView`, neu `PlanProgress.isDue`, `PlanLength`),
+  Tag geschafft „Abgehaktes Kalenderblatt“ (`DayDoneView`), Ich „Suchen und nach Buch“ (`ProfileView`; Einstellungen samt
+  Kern-Blöcken jetzt auf eigener Seite `SettingsPage`).
+- 27 neue Texte in 8 Sprachen (`werkzeuge/texte.py` + `sprachen/*.json`), `check_strings.py` OK. 3 neue Tests (fällig, Teile, Längen).
+Offen: erster CI-Lauf (Kompilierung); ob `.weight(...)` bei den variablen Schriften greift (sonst nur Normalgewicht);
+Kern-Bildschirme (Fragebogen, Bezahlseite, Profil-Blöcke) nutzen Systemschrift und `backdrop: .plain` (Weiß statt #F2F5FA);
+„ca. N Min.“ und Plan-Bilder aus den Entwürfen bewusst weggelassen (keine belastbaren Zahlen).
+
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Wahl des Inhabers zur Entwurfsseite abwarten und einarbeiten (bis dahin gilt Platz 1).
 2. Ersten Bau nur mit Ja der Steuerung: die App steht nicht in `scripts/aktive_apps.txt` (darf von hier nicht geändert

@@ -3,15 +3,16 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Bibel lesen (Entwürfe Lesen-B1 und Leiste-B1): Kopf mit Stellenwahl, Übersetzung, Schrift und Suche;
-/// Vers antippen → flache Leiste mit fünf Farben und Notiz · Lesezeichen · Kopieren · Teilen.
+/// Bibel lesen (Entwurf „Leiste im Text“, Empfehlung): Die Menüleiste blendet sich aus; oben Zurück, Stelle und
+/// Werkzeuge, unten nur Kapitel vor/zurück. Vers antippen → die Werkzeuge (fünf Farben, Notiz · Lesezeichen ·
+/// Kopieren · Teilen) öffnen sich direkt unter dem Vers im Text und verdecken nichts.
 struct ReaderView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
-    @AppStorage(Prefs.fontSizeKey) private var fontSize = 19.0
+    @AppStorage(Prefs.fontSizeKey) private var fontSize = 18.0
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     @Query private var marks: [VerseMark]
     @Query private var enrollments: [PlanEnrollment]
@@ -42,21 +43,20 @@ struct ReaderView: View {
             if let plan = planBanner { plan }
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 6) {
-                        Text(ref.label)
-                            .font(.system(size: 26 * scale, weight: .medium, design: .serif))
-                            .foregroundStyle(Palette.ink)
-                            .padding(.bottom, 6)
-                            .id("top")
+                    LazyVStack(alignment: .leading, spacing: 4) {
+                        translationMenu.id("top")
                         let marksNow = chapterMarks
                         let lines = verses
+                        let toolsAfter = selected.max()
                         ForEach(lines.indices, id: \.self) { i in
                             verseRow(lines[i].0, lines[i].1, mark: marksNow[lines[i].0]).id(lines[i].0)
+                            if lines[i].0 == toolsAfter {
+                                inlineTools.transition(.opacity)
+                            }
                         }
-                        chapterNavigation.padding(.top, 20)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.vertical, 16)
+                    .padding(.bottom, 24)
                 }
                 .onChange(of: nav.reader, initial: true) { _, newRef in
                     selected = []
@@ -66,9 +66,9 @@ struct ReaderView: View {
                     if nav.focusVerse == nil { proxy.scrollTo("top", anchor: .top) }
                 }
             }
-            if !selected.isEmpty { actionBar.transition(.move(edge: .bottom).combined(with: .opacity)) }
+            chapterBar
         }
-        .animation(.easeOut(duration: 0.2), value: selected.isEmpty)
+        .animation(.easeOut(duration: 0.2), value: selected)
         .sheet(isPresented: $showPicker) { BookPickerView(current: ref) { nav.open($0) } }
         .sheet(isPresented: $showSearch) { SearchSheet() }
         .sheet(item: $noteTarget) { target in
@@ -82,44 +82,69 @@ struct ReaderView: View {
     // MARK: Kopf
 
     private var header: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
+            Button { nav.leaveReader() } label: {
+                HStack(spacing: 2) {
+                    Image(systemName: "chevron.left").font(.subheadline.weight(.semibold))
+                    Text(T("tab.\(nav.returnTab)")).lineLimit(1)
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 4)
             Button { showPicker = true } label: {
-                HStack(spacing: 6) {
-                    Text(ref.label).font(.system(.title3, design: .serif))
+                HStack(spacing: 4) {
+                    Text(ref.label)
+                        .font(AppFont.head(18, relativeTo: .headline).weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
                 }
-                .foregroundStyle(Palette.accent)
-                .padding(.horizontal, 12)
+                .foregroundStyle(Palette.ink)
                 .frame(minHeight: 44)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Palette.accent, lineWidth: 1))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(T("reader.choose", ref.label))
-            Menu {
-                Picker(T("settings.translation"), selection: $translationRaw) {
-                    ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
-                }
-            } label: {
-                Text(translation.short).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 8).frame(minHeight: 44)
-            }
-            .accessibilityLabel(T("settings.translation"))
-            Spacer()
+            Spacer(minLength: 4)
             Menu {
                 Button { fontSize = min(28, fontSize + 2) } label: { Label(T("reader.font.bigger"), systemImage: "plus") }
                 Button { fontSize = max(15, fontSize - 2) } label: { Label(T("reader.font.smaller"), systemImage: "minus") }
             } label: {
-                Image(systemName: "textformat.size").frame(width: 44, height: 44)
+                Text("Aa").font(.body.weight(.bold)).frame(width: 40, height: 44)
             }
             .accessibilityLabel(T("settings.font"))
             Button { showSearch = true } label: {
-                Image(systemName: "magnifyingglass").frame(width: 44, height: 44)
+                Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).frame(width: 40, height: 44)
             }
             .accessibilityLabel(T("search.title"))
         }
         .foregroundStyle(Palette.ink)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 4)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 4)
+        .hairlineBelow()
+    }
+
+    /// Übersetzung als leise Zeile über dem Text (antippen zum Wechseln).
+    private var translationMenu: some View {
+        Menu {
+            Picker(T("settings.translation"), selection: $translationRaw) {
+                ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(translation.title)
+                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+            }
+            .font(.caption)
+            .foregroundStyle(Palette.muted)
+            .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        .accessibilityLabel(T("settings.translation"))
+        .accessibilityValue(translation.title)
     }
 
     // MARK: Plan-Tag
@@ -140,6 +165,7 @@ struct ReaderView: View {
                     Button(T("reader.done")) { completeDay(ctx) }.buttonStyle(.ink)
                 } else {
                     Button(T("reader.next", chapters[index + 1].label)) {
+                        markPart(ctx)
                         nav.open(chapters[index + 1], plan: ctx)
                     }
                     .buttonStyle(.ink)
@@ -147,14 +173,27 @@ struct ReaderView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(Palette.selection)
+            .background(Palette.tint)
+            .hairlineBelow()
         )
     }
 
-    private func completeDay(_ ctx: AppNav.PlanContext) {
-        if let enrollment = enrollments.first(where: { $0.planID == ctx.planID && $0.finishedAt == nil }) {
-            enrollment.complete(day: ctx.day)
+    private func activeEnrollment(_ ctx: AppNav.PlanContext) -> PlanEnrollment? {
+        enrollments.first { $0.planID == ctx.planID && $0.finishedAt == nil }
+    }
+
+    /// Kapitel im Plan abhaken, bevor es zum nächsten geht (das Kalenderblatt auf „Heute“ zeigt es dann als gelesen).
+    private func markPart(_ ctx: AppNav.PlanContext) {
+        guard let enrollment = activeEnrollment(ctx) else { return }
+        if enrollment.markPart(day: ctx.day, ref) {
+            completeDay(ctx)
+        } else {
+            try? context.save()
         }
+    }
+
+    private func completeDay(_ ctx: AppNav.PlanContext) {
+        activeEnrollment(ctx)?.complete(day: ctx.day)
         ReadingDay.markToday(in: context)
         try? context.save()
         Haptics.success()
@@ -169,8 +208,8 @@ struct ReaderView: View {
     private func verseRow(_ number: Int, _ text: String, mark: VerseMark?) -> some View {
         let isSelected = selected.contains(number)
         let color = mark.flatMap { $0.isHighlighted ? MarkColor.all[min($0.colorIndex, MarkColor.all.count - 1)] : nil }
-        let numberText = Text("\(number) ").font(.system(size: 12 * scale, weight: .bold)).baselineOffset(6 * scale).foregroundColor(Palette.gold)
-        var line = numberText + Text(text).font(.system(size: fontSize * scale, design: .serif)).foregroundColor(Palette.ink)
+        let numberText = Text("\(number) ").font(.system(size: 12 * scale, weight: .bold)).baselineOffset(6 * scale).foregroundColor(Palette.accent)
+        var line = numberText + Text(text).font(AppFont.text(fontSize)).foregroundColor(Palette.ink)
         if mark?.hasNote == true {
             line = line + Text("  ") + Text(Image(systemName: "note.text")).foregroundColor(Palette.accent)
         }
@@ -178,18 +217,14 @@ struct ReaderView: View {
             line = line + Text("  ") + Text(Image(systemName: "bookmark.fill")).foregroundColor(Palette.gold)
         }
         return line
-            .lineSpacing(fontSize * 0.35)
+            .lineSpacing(fontSize * 0.4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 3)
-            .padding(.horizontal, 4)
-            .background(
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(color ?? (isSelected ? Palette.selection : Color.clear))
-            )
-            .overlay(alignment: .bottom) {
-                if isSelected {
-                    Rectangle().fill(Palette.accent).frame(height: 1.5).padding(.horizontal, 4)
-                }
+            .padding(.leading, isSelected ? 12 : 4)
+            .padding(.trailing, 4)
+            .background(isSelected ? Palette.selection : (color ?? Color.clear))
+            .overlay(alignment: .leading) {
+                if isSelected { Rectangle().fill(Palette.accent).frame(width: 4) }
             }
             .background(nav.focusVerse == number ? Palette.selection.opacity(0.6) : Color.clear)
             .contentShape(Rectangle())
@@ -203,18 +238,50 @@ struct ReaderView: View {
             .accessibilityHint(T("reader.verse.hint"))
     }
 
-    private var chapterNavigation: some View {
+    // MARK: Kapitel vor/zurück
+
+    private var chapterBar: some View {
         HStack {
             if let prev = neighbour(-1) {
-                Button { nav.open(prev) } label: { Label(prev.label, systemImage: "chevron.left") }
+                Button { nav.open(prev) } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left")
+                        Text(shortLabel(prev)).lineLimit(1)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(prev.label)
             }
-            Spacer()
+            Spacer(minLength: 8)
+            Text("\(ref.chapter) / \(Bible.book(ref.book)?.chapters ?? ref.chapter)")
+                .monospacedDigit()
+            Spacer(minLength: 8)
             if let next = neighbour(1) {
-                Button { nav.open(next) } label: { Label(next.label, systemImage: "chevron.right").labelStyle(TrailingIcon()) }
+                Button { nav.open(next) } label: {
+                    HStack(spacing: 4) {
+                        Text(shortLabel(next)).lineLimit(1)
+                        Image(systemName: "chevron.right")
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(next.label)
             }
         }
-        .font(.subheadline.weight(.semibold))
-        .tint(Palette.accent)
+        .font(.subheadline.weight(.bold))
+        .foregroundStyle(Palette.muted)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 4)
+        .background(Palette.paper)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    /// „Kapitel 4“ im selben Buch, sonst „Markus 1“.
+    private func shortLabel(_ other: ChapterRef) -> String {
+        other.book == ref.book ? T("reader.chapter", other.chapter) : other.label
     }
 
     private func neighbour(_ step: Int) -> ChapterRef? {
@@ -224,7 +291,7 @@ struct ReaderView: View {
         return all.indices.contains(j) ? all[j] : nil
     }
 
-    // MARK: Leiste für ausgewählte Verse
+    // MARK: Werkzeuge unter dem Vers
 
     private var selectedRefs: [VerseRef] {
         selected.sorted().map { VerseRef(book: ref.book, chapter: ref.chapter, verse: $0) }
@@ -240,29 +307,36 @@ struct ReaderView: View {
         return lines.joined(separator: " ") + "\n— \(label) (\(translation.title))"
     }
 
-    private var actionBar: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 10) {
-                Text(selected.count == 1 ? T("reader.verse", selected.first ?? 0) : T("reader.verses", selected.count))
-                    .font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(Palette.gold)
-                Spacer()
+    private var inlineTools: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 0) {
                 ForEach(MarkColor.all.indices, id: \.self) { i in
                     Button { setColor(i) } label: {
-                        Circle().fill(MarkColor.all[i]).frame(width: 34, height: 34)
+                        Circle().fill(MarkColor.all[i]).frame(width: 30, height: 30)
                             .overlay(Circle().stroke(Palette.line, lineWidth: 1))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
-                    .frame(width: 44, height: 44)
+                    .buttonStyle(.plain)
                     .accessibilityLabel(T(MarkColor.nameKeys[i]))
                 }
                 Button { setColor(-1) } label: {
-                    Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
-                        .frame(width: 34, height: 34)
+                    Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                        .frame(width: 30, height: 30)
                         .overlay(Circle().stroke(Palette.muted, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .frame(width: 44, height: 44)
+                .buttonStyle(.plain)
                 .accessibilityLabel(T("color.none"))
+                Spacer(minLength: 4)
+                Text(selected.count == 1 ? T("reader.verse", selected.first ?? 0) : T("reader.verses", selected.count))
+                    .font(.caption)
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(1)
+                    .fixedSize()
             }
-            HStack {
+            HStack(spacing: 0) {
                 barAction("note.text", T("action.note")) { openNote() }
                 barAction("bookmark", T("action.bookmark")) { toggleBookmark() }
                 barAction(copied ? "checkmark" : "doc.on.doc", T("action.copy")) {
@@ -277,24 +351,28 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Palette.card)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 8)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .padding(.top, 6)
+        .padding(.bottom, 10)
     }
 
     private func barAction(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { actionLabel(symbol, title) }
+            .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
     }
 
     private func actionLabel(_ symbol: String, _ title: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             Image(systemName: symbol).font(.system(size: 20))
-            Text(title).font(.caption.weight(.semibold))
+            Text(title).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .foregroundStyle(Palette.accent)
-        .frame(minWidth: 64, minHeight: 48)
+        .foregroundStyle(Palette.ink)
+        .frame(minWidth: 60, minHeight: 48)
+        .contentShape(Rectangle())
     }
 
     private func mark(for ref: VerseRef) -> VerseMark {
@@ -350,13 +428,6 @@ extension VerseRef: Identifiable {
     var id: String { "\(book).\(chapter).\(verse)" }
 }
 
-/// Beschriftung mit Symbol rechts (für „Weiter“).
-struct TrailingIcon: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 6) { configuration.title; configuration.icon }
-    }
-}
-
 /// Zuletzt gelesene Kapitel (für die Stellenwahl).
 enum RecentChapters {
     static let key = "bibel.recent"
@@ -393,7 +464,7 @@ struct NoteEditor: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
                 Text(Bible.text(translation)?.text(ref) ?? "")
-                    .font(.system(.body, design: .serif).italic())
+                    .font(AppFont.text(17))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 TextEditor(text: $draft)
@@ -401,10 +472,10 @@ struct NoteEditor: View {
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .frame(minHeight: 180)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line))
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 2))
+                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.line))
                     .accessibilityLabel(T("note.field"))
-                Text(T("note.private")).textRole(.note).foregroundStyle(Palette.muted)
+                Text(T("note.private")).font(.footnote).foregroundStyle(Palette.muted)
                 Spacer()
             }
             .padding(20)

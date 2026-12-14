@@ -1,108 +1,167 @@
 import SwiftUI
+import PhotoCore
 
-/// Stellenwahl (Entwurf Leiste-B1): Altes/Neues Testament, Buch, Kapitelraster, zuletzt gelesen.
+/// Stellenwahl (Entwurf „Zwei Spalten“, Empfehlung): Bücher links, Kapitel rechts gleichzeitig sichtbar, darüber die
+/// zuletzt gelesenen Stellen; jede Stelle in 2 Tipps, ohne Auf- und Zuklappen.
 struct BookPickerView: View {
     let current: ChapterRef
     let onPick: (ChapterRef) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var newTestament: Bool
-    @State private var openBook: String?
+    @State private var book: String
 
     init(current: ChapterRef, onPick: @escaping (ChapterRef) -> Void) {
         self.current = current
         self.onPick = onPick
         _newTestament = State(initialValue: Bible.book(current.book)?.isNewTestament ?? true)
-        _openBook = State(initialValue: current.book)
+        _book = State(initialValue: current.book)
     }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
+    private var books: [BookInfo] { newTestament ? Bible.newTestament : Bible.oldTestament }
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Picker("", selection: $newTestament) {
-                            Text(T("picker.ot")).tag(false)
-                            Text(T("picker.nt")).tag(true)
-                        }
-                        .pickerStyle(.segmented)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(T("picker.title"))
+                    .font(AppFont.head(22, relativeTo: .title2).weight(.bold))
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Palette.muted)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(T("common.close"))
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 12)
 
-                        let recent = RecentChapters.load()
-                        if !recent.isEmpty {
-                            SectionLabel(T("picker.recent"))
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(recent, id: \.self) { r in
-                                        Button(r.label) { pick(r) }
-                                            .font(.subheadline.weight(.semibold))
-                                            .foregroundStyle(Palette.ink)
-                                            .padding(.horizontal, 12)
-                                            .frame(minHeight: 40)
-                                            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.line))
-                                    }
-                                }
+            let recent = RecentChapters.load()
+            if !recent.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(recent, id: \.self) { r in
+                            Button { pick(r) } label: {
+                                Text(r.label)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Palette.ink)
+                                    .padding(.horizontal, 12)
+                                    .frame(minHeight: 36)
+                                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.line, lineWidth: 1))
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
-                        }
-
-                        VStack(spacing: 0) {
-                            ForEach(newTestament ? Bible.newTestament : Bible.oldTestament) { book in
-                                bookRow(book).id(book.code)
-                                Divider().overlay(Palette.line)
-                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                    .padding(20)
+                    .padding(.horizontal, 18)
                 }
-                .onAppear { proxy.scrollTo(current.book, anchor: .top) }
+                .accessibilityLabel(T("picker.recent"))
             }
-            .paperBackground()
-            .navigationTitle(T("picker.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+
+            HStack(spacing: 22) {
+                testamentTab(T("picker.ot"), on: !newTestament) { switchTestament(false) }
+                testamentTab(T("picker.nt"), on: newTestament) { switchTestament(true) }
+                Spacer()
             }
+            .padding(.horizontal, 18)
+            .hairlineBelow()
+
+            HStack(alignment: .top, spacing: 12) {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(books) { b in
+                                bookButton(b).id(b.code)
+                            }
+                        }
+                        .padding(.vertical, 10)
+                    }
+                    .onAppear { proxy.scrollTo(book, anchor: .center) }
+                }
+                .frame(width: 168)
+
+                ScrollView {
+                    chapterGrid.padding(.vertical, 16)
+                }
+            }
+            .padding(.horizontal, 18)
         }
+        .paperBackground()
         .tint(Palette.accent)
     }
 
-    @ViewBuilder
-    private func bookRow(_ book: BookInfo) -> some View {
-        let isOpen = openBook == book.code
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { openBook = isOpen ? nil : book.code }
-            } label: {
-                HStack {
-                    Text(book.name)
-                        .font(.system(.title3, design: .serif).weight(isOpen ? .semibold : .regular))
-                        .foregroundStyle(Palette.ink)
-                    Spacer()
-                    Text(T("picker.chapters", book.chapters)).font(.footnote).foregroundStyle(Palette.muted)
-                    Image(systemName: isOpen ? "chevron.up" : "chevron.down").font(.footnote).foregroundStyle(Palette.muted)
+    private func testamentTab(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(on ? Palette.ink : Palette.muted)
+                .padding(.vertical, 8)
+                .frame(minHeight: 44)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(on ? Palette.accent : Color.clear).frame(height: 3)
                 }
-                .frame(minHeight: 48)
                 .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if isOpen {
-                LazyVGrid(columns: columns, spacing: 8) {
-                    ForEach(1...book.chapters, id: \.self) { c in
-                        let on = current.book == book.code && current.chapter == c
-                        Button { pick(ChapterRef(book: book.code, chapter: c)) } label: {
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func bookButton(_ b: BookInfo) -> some View {
+        let on = b.code == book
+        return Button {
+            Haptics.tick()
+            book = b.code
+        } label: {
+            Text(b.name)
+                .font(AppFont.text(16).weight(on ? .bold : .regular))
+                .foregroundStyle(on ? Palette.paper : Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var chapterGrid: some View {
+        if let info = Bible.book(book) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(info.name.uppercased()) · \(info.chapters)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                LazyVGrid(columns: columns, spacing: 6) {
+                    ForEach(1...info.chapters, id: \.self) { c in
+                        let on = current.book == info.code && current.chapter == c
+                        Button { pick(ChapterRef(book: info.code, chapter: c)) } label: {
                             Text("\(c)")
-                                .font(.system(.body, design: .serif))
+                                .font(.body.weight(.semibold))
+                                .monospacedDigit()
                                 .frame(maxWidth: .infinity, minHeight: 46)
                                 .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                                .background(on ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(on ? Color.clear : Palette.line))
+                                .background(on ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(ChapterRef(book: book.code, chapter: c).label)
+                        .accessibilityLabel(ChapterRef(book: info.code, chapter: c).label)
                     }
                 }
-                .padding(.bottom, 12)
             }
+        }
+    }
+
+    private func switchTestament(_ nt: Bool) {
+        guard nt != newTestament else { return }
+        newTestament = nt
+        let list = nt ? Bible.newTestament : Bible.oldTestament
+        if !list.contains(where: { $0.code == book }) {
+            book = list.contains(where: { $0.code == current.book }) ? current.book : (list.first?.code ?? book)
         }
     }
 
@@ -161,7 +220,7 @@ struct SearchContent: View {
                         Button { onOpen(hit.0) } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(hit.0.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                                Text(hit.1).font(.system(.body, design: .serif)).foregroundStyle(Palette.ink).lineLimit(3)
+                                Text(hit.1).font(AppFont.text(17)).foregroundStyle(Palette.ink).lineLimit(3)
                             }
                             .padding(.vertical, 4)
                         }

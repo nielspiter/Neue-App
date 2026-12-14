@@ -122,10 +122,55 @@ struct PlanProgress: Sendable {
         return (0..<upTo).filter { !completed.contains($0) }.count
     }
 
+    /// „Heute fällig“: Der nächste offene Tag ist nach Kalender heute oder früher dran.
+    /// Wer schon vorgelesen hat, hat heute nichts mehr offen; ein fertiger Plan ist nie fällig.
+    func isDue(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard let day = currentDay else { return false }
+        return day <= scheduledDay(now: now, calendar: calendar)
+    }
+
     /// Neues Startdatum für „Aufholen“: Der nächste offene Tag wird der heutige Tag.
     func caughtUpStart(now: Date = .now, calendar: Calendar = .current) -> Date {
         let day = currentDay ?? max(0, length - 1)
         let today = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: -day, to: today) ?? today
     }
+}
+
+/// Einzelne Kapitel eines Plan-Tags abhaken (reine Rechnung, getestet).
+enum PlanParts {
+    static func key(day: Int, _ ref: ChapterRef) -> String { "\(day):\(ref.book):\(ref.chapter)" }
+
+    /// Sind alle Kapitel dieses Tages abgehakt?
+    static func dayComplete(_ day: PlanDay, done: Set<String>) -> Bool {
+        !day.chapters.isEmpty && day.chapters.allSatisfy { done.contains(key(day: day.index, $0)) }
+    }
+}
+
+/// Länge eines Plans für die Auswahl „Neuer Plan · nach Länge“.
+enum PlanLength: Int, CaseIterable, Sendable {
+    case week, weeks, month, long
+
+    var titleKey: String {
+        switch self {
+        case .week: return "plans.len.week"
+        case .weeks: return "plans.len.weeks"
+        case .month: return "plans.len.month"
+        case .long: return "plans.len.long"
+        }
+    }
+
+    /// Bis 7 Tage, bis 21 Tage, bis 45 Tage, länger.
+    static func of(days: Int) -> PlanLength {
+        switch days {
+        case ...7: return .week
+        case ...21: return .weeks
+        case ...45: return .month
+        default: return .long
+        }
+    }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }

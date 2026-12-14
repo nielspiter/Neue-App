@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Entdecken: Suche, Verse nach Thema und Gebetsliste.
+/// Entdecken: Suche, Verse nach Thema und Gebetsliste (im Grundstil Laudes; keine eigene Variante auf der Entwurfsseite).
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
     @State private var section = 0
@@ -10,7 +10,7 @@ struct DiscoverView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("tab.discover")).textRole(.title).foregroundStyle(Palette.ink)
+                Text(T("tab.discover")).font(AppFont.pageTitle).foregroundStyle(Palette.ink)
                     .padding(.horizontal, 20).padding(.top, 8)
                 Picker("", selection: $section) {
                     Text(T("discover.topics")).tag(0)
@@ -62,7 +62,7 @@ struct TopicList: View {
                         LineRow(symbol: topic.symbol, title: topic.title, value: T("topic.verses", topic.refs.count))
                     }
                     .buttonStyle(.plain)
-                    Divider().overlay(Palette.line)
+                    .hairlineBelow()
                 }
             }
             .padding(.horizontal, 20)
@@ -84,7 +84,7 @@ struct TopicDetail: View {
                     Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(Bible.text(translation)?.text(ref) ?? "")
-                                .font(.system(.body, design: .serif)).foregroundStyle(Palette.ink)
+                                .font(AppFont.text(17)).foregroundStyle(Palette.ink)
                                 .multilineTextAlignment(.leading)
                             Text(ref.label).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
                         }

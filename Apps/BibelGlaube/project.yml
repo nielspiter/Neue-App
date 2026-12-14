@@ -37,6 +37,9 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Grundstil „Laudes – Morgenlicht“: Literata (Lesetext) und Familjen Grotesk (Titel), beide SIL OFL 1.1
+        # (Lizenztexte in Resources/Fonts/OFL-*.txt). Fehlt eine Datei, nimmt iOS die Systemschrift.
+        UIAppFonts: [Literata-Variable.ttf, FamiljenGrotesk-Variable.ttf]
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:
