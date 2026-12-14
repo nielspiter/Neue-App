@@ -1,0 +1,46 @@
+{
+ "varianten": {
+  "1 Startseite": {
+   "A": "start-zeitung",
+   "B": "start-frage",
+   "C": "start-etikett",
+   "D": "start-sucher"
+  },
+  "2 Ergebnis": {
+   "A": "erg-spalten",
+   "B": "erg-markiert",
+   "C": "erg-band",
+   "D": "erg-stempel"
+  },
+  "3 Verlauf": {
+   "A": "verl-strich",
+   "B": "verl-regal",
+   "C": "verl-wartet",
+   "D": "verl-kalender"
+  },
+  "4 Profil": {
+   "A": "prof-satz",
+   "B": "prof-zettel",
+   "C": "prof-formular",
+   "D": "prof-liste"
+  }
+ },
+ "grau": {
+  "1 Startseite": {
+   "X": "start-yuka",
+   "Y": "start-etikett"
+  },
+  "2 Ergebnis": {
+   "X": "erg-yuka",
+   "Y": "erg-markiert"
+  },
+  "3 Verlauf": {
+   "X": "verl-yuka",
+   "Y": "verl-strich"
+  },
+  "4 Profil": {
+   "X": "prof-formular",
+   "Y": "prof-yuka"
+  }
+ }
+}

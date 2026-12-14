@@ -407,3 +407,16 @@ Quelle: `LEITBILD.md` (Yuka für Aufbau und Bedienung, TagHalal nur fachlich), I
 
 Nicht übernommen (unverändert): Barcode, Punktzahl, Alternativen, Kosmetik, Konto, Nutzerbewertungen (F2, F6, F12, F13, F15).
 Entwürfe: https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5, Quelle `entwuerfe/index.html` (Satz A eigene Entwürfe, Satz B zweites Modell, Platz 1–4 je Bildschirm); gebaut wird mit Platz 1.
+
+## 16. Nachtrag 14.12.2026 (Konto 2): Eigene Stilwelt, Abstand zu Yuka, Kein KI-Look (koordination/SOLL.md 16:30–18:15)
+- **Grundstil „Zutatenverzeichnis“** (Platz 1, Entwurfs-Fassung 2 `entwuerfe/gen_frage2.py`): Vorbild ist die Packung selbst – Schwarz auf Weiß,
+  Balkenlinien in drei Stärken wie die Nährwerttabelle, Archivo Narrow (Titel) + Libre Franklin (Text), Textmarker-Gelb #FFE14D nur für angestrichene
+  Zutaten, 0 px Ecken, Fußnoten-Zahlen statt Symbole. Vier weitere Stile (Kassenbon, Kreidetafel, Prüfstempel, Gewürzregal) bleiben austauschbar.
+- **Platz 1 je Bildschirm**: Start „Etikett-Rahmen“, Ergebnis „Angestrichene Zutatenliste“, Verlauf „Antworten zuerst mit Zählleiste“, Profil
+  „Prüfauftrag als Formular“. Abstand zu Yuka sichtbar 6/6, Aufbau 4–6/6 je Bildschirm (`entwuerfe/bewertung.md`); Graustufen-Gegenprobe: „klar andere App“.
+- **Markenzeichen auf dem Start**: Etikett-Rahmen „Zutaten:“ als Kamera-Knopf; Prüfstreifen „Geprüft für: …“. Im Ergebnis: Textmarker in der echten Liste + Fußnoten.
+- **Kein KI-Look (feste Anforderung)**: keine runden Karten mit weichem Schatten, keine 2×2-Kacheln, kein Symbol im farbigen Kreis vor Zeilen,
+  kein Fortschrittsring, keine Verläufe/Glas, keine Emoji (auch nicht als Produktbild-Ersatz), keine Funkel-/KI-Symbole, nicht nur Systemschrift.
+  Pflicht: Linien statt Karten, drei Schriftstufen (schmale Großbuchstaben-Titel, Text, kleine Etikett-Beschriftung), eigene Linien-Symbole,
+  echte Beispielinhalte, Textmarker-Bewegung nur beim Auswerten (Bedeutung: „wird gelesen“). Prüfung: Claude-Unter-Agent blind = „Agentur“; Astra folgt.
+- Umsetzung über zentrale Stil-Werte (`Sources/Design/ZKStyle.swift`, `Recipe.swift`), damit ein anderer Stil oder eine andere Variante ohne Umbau des Ablaufs geht.
