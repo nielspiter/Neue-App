@@ -113,3 +113,4 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 - 2026-12-14 · Wohnidee (Einrichten mit KI) · Name: neuer internationaler Name (Favorit Tracea) nur per Websuche geprüft; vor Veröffentlichung amtlich prüfen (DPMA/EUIPO/USPTO, App Store) · Apps/Wohnidee/marke/namen.md
 | pflanzen | Preise/Abo (3,99 €/Monat, 24,99 €/Jahr) | Geld | Ja des Inhabers | Inhaber | vor Veröffentlichung |
 | pflanzen | Gift-/Pflegeangaben aus KI: Quelle und Haftung (Hinweis Giftnotruf, keine Essbarkeit, keine Pilze) | Recht | Hinweistexte prüfen lassen | Inhaber | vor Veröffentlichung |
+| alle Apps (Astra) | OpenAI-Guthaben aufgebraucht: Astra-Läufe (gegenlesen.yml) brechen mit HTTP 429 „credit_balance_exhausted“ ab (z. B. Lauf 49333060401, 14.12. 16:19 UTC) | Geld | Guthaben beim OpenAI-Konto aufladen (Rahmen 60 $ laut SOLL 18:35) oder Astra über OpenRouter umleiten | Inhaber | offen |
