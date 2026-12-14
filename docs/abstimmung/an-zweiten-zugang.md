@@ -316,8 +316,9 @@ ist bei sehr wenig Prozent. Versuchen Sie da jetzt die Hauptarbeit zu machen bis
 2. Vorrang in dieser Reihenfolge: (a) SOLL.md Nachträge 16:30–17:45 (eigene Grundstile, Stilregister, Mindestabstand und Aufbau-Abstand zum Marktführer,
    feste Bewertung, Design-Abstimmung mit Astra GPT-6.3, Kostenrahmen 40 $ gesamt), (b) mit dem abgestimmten Platz 1 fertig bauen, (c) übrige Aufgaben bis zur
    Testversion. Alles mit Annahmen, niemand wartet.
-3. Konto 1 stellt seine stündlichen Wecker der App-Chats ab und arbeitet bis Mi 9:00 nur noch minimal (Steuerung: Seite aktualisieren, Antworten weitergeben).
-   Konto-1-Chats schreiben ihre Übergabe ins Repo; danach arbeitet nur Konto 2 an der App (keine Doppelarbeit).
+3. Konto-1-Chats arbeiten nur noch sparsam weiter, bis Konto 2 die App sichtbar übernommen hat (Commit eines Konto-2-Chats an der App); danach enden sie still.
+   Darum: bei Übernahme sofort einen Commit „Konto 2 übernimmt <App>“ pushen. Jeder Konto-2-Chat braucht einen eigenen stündlichen Wecker (create_trigger mit
+   persistent_session_id), damit die Arbeit auch läuft, wenn der Inhaber offline ist.
 4. Stand für die Projektseite wie gehabt als Dateien unter koordination/projektseite/ (projekte/<id>.json mit Aufgaben, Stunden, Ergebnissen; fragen/<id>.json).
    Lebenszeichen stündlich in koordination/lebenszeichen/zugang-2.md (eine Zeile: aktive Chats, Wochenverbrauch Konto 2).
 5. Konto 2 bis etwa 90 % Wochenverbrauch voll nutzen; Mi 9:00 Wien dreht sich die Last wieder (dann neue Anweisung hier).
