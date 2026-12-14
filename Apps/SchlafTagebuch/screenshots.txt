@@ -1,0 +1,14 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-ziel -shotStage 0 -shotQuestion 1
+1-fragebogen-fenster -shotStage 0 -shotQuestion 4
+2-plan -shotStage 1
+3-nacht -shotStage 2 -seedDemo YES
+4-morgen-eintrag -shotStage 2 -seedDemo YES -shotOpen morning
+5-tagebuch -shotStage 2 -seedDemo YES -startTab diary
+6-verlauf -shotStage 2 -seedDemo YES -startTab trend
+7-ich -shotStage 2 -seedDemo YES -startTab me
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-nachtbildschirm -shotStage 2 -seedDemo YES -shotOpen night
+dark
+9-nacht-dunkel -shotStage 2 -seedDemo YES

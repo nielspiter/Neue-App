@@ -17,13 +17,28 @@ Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `c
 - Aufbau-Variante (Vorschlag, mind. 8 von 15 anders als jede vergebene Zeile): dock · segments · tiles · mittig · planThenMain ·
   calm · rings · none · stepper · outlined · rounded, solid · grouped · default/serif, heavy. Eintrag in VARIANTEN.md macht Zugang 1.
 
+- Bau mit Platz 1 (14.12., noch nicht von der CI übersetzt): Ordner `Apps/SchlafTagebuch` (Xcode-Projekt/Schema `SchlafTagebuch`,
+  Anzeigename „Nachtbuch“, Bundle `com.nielspiter.nachtbuch`), `docs/nachtbuch/privacy.html` + `support.html`.
+  - `Sources/`: `Recipe.swift` (Theme premium, Variante, Abos 35,99/8,99 €, Fragebogen Ziel/Weckzeit/Schlafbedarf/Fenster),
+    `Models.swift` (SwiftData `Night`, Abend-Notizen, Einschlafstufen), `SleepMath.swift` (Rechnungen, `AlarmPlan`-Rampe),
+    `AlarmEngine.swift` (stiller Ton hält die App wach, Glockenton `Resources/morgenglocken.wav` selbst erzeugt, Sicherung über
+    drei Mitteilungen zur Weckzeit), `SleepProtocol.swift` (PDF 14 Nächte), `Palette.swift` (Farben B1, Gesichter), `DemoNights.swift`.
+  - `Views/`: `RootView` (Menü dock: Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich), `NightHomeView` (Start-B1),
+    `NightFlowView` (Abend-Notizen → Nachtbildschirm mit Schlummern/Aufstehen), `MorningEntryView` (Ablauf-B1),
+    `DiaryView` (Tagebuch-B1), `TrendView` (Verlauf-B1, Swift Charts), `ProfileScreen` (Profil-B1, eigene Liste statt
+    `CoreSettingsView`, weil dessen Datenschutz-Teil eine KI-Übertragung beschreibt), `AlarmSettingsSheet`, `PlanView`.
+  - Gratis: Wecker, Tagebuch, 7 Tage Verlauf. Plus: 30 Tage, Notizen-Vergleich, PDF.
+  - Offline geprüft: `scripts/check_strings.py` OK (193 Schlüssel DE/EN). Swift nur gelesen (kein Mac), Gegenlesen durch Helfer.
+
 ## Nächster Schritt
-1. Bauen mit Platz 1 (Ordner `Apps/SchlafTagebuch`, Anzeigename Nachtbuch, Bundle `com.nielspiter.nachtbuch`): Recipe, Modelle,
-   Wecker (Ton sanft ansteigend bei offener App + Mitteilung als Sicherung; AlarmKit ab iOS 26 später), Morgen-Eintrag, Tagebuch,
-   Verlauf, Ich mit PDF-Protokoll, Tests, Texte DE/EN, screenshots.txt, Symbol, Datenschutzseiten.
-2. Offline prüfen (check_strings), Push mit [skip ci]. Ein Prüflauf erst für die fertige Testversion (Ja der Steuerung).
+1. Ein CI-Lauf (Bau + Tests + Bildschirmfotos) erst mit Ja der Steuerung/des Inhabers (Regel 10.12.); Fehler beheben.
+   Beim Lauf: `scripts/aktive_apps.txt` nicht ändern; Push ohne [skip ci] löst den Bau dieser App aus.
+2. Bildschirmfotos prüfen (Nacht, Morgen-Eintrag, Tagebuch, Verlauf, Ich, Nachtbildschirm), gegen Platz 1 vergleichen.
+3. Wahl des Inhabers auf der Entwurfsseite abholen und einarbeiten.
+4. Danach: Bewertungshinweis für Apple (Hintergrund-Audio nur in der Nacht), App Store Connect (Inhaber), Testversion.
 
 ## Offene Fragen / Gedanken
+- Projektseite (Artefakt PY2xeB2Wor974HWYvf41ii) ist aus Konto 2 nicht erreichbar: die Steuerung muss die Zeile `schlaf` dort nachziehen.
 - Mikrofon-Messung (FRAGE 14.12., Empfehlung nein).
 - Menünamen und deutsche Preise von Sleep Cycle am echten iPhone prüfen.
 - Sicherungs-Wecker: AlarmKit (iOS 26) wäre zuverlässiger als eine Mitteilung; API-Stand in der CI-Xcode-Fassung erst prüfen.

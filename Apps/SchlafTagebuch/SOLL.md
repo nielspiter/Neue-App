@@ -34,7 +34,7 @@ Zurückstellen, wenn nach 4 Wochen Test weniger als 20 % der Testnutzer an 5 von
 | Nr. | Punkt | Woran ein Test es erkennt |
 | --- | --- | --- |
 | P1 | Menü wie Leitbild: Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich | Bildschirmfoto Leiste |
-| P2 | Wecker zuverlässig: sanft ansteigend im Fenster bei offener App; Sicherungs-Wecker des Systems zur Weckzeit (iOS 26 AlarmKit, sonst Mitteilung mit Ton) | Test Wecker-Planer; Hinweis „Sicherung aktiv“ auf dem Nachtbildschirm |
+| P2 | Wecker zuverlässig: sanft ansteigend im Fenster bei offener App; Sicherung über Mitteilungen mit Ton zur Weckzeit (AlarmKit ab iOS 26 als nächster Schritt) | Test Wecker-Planer; Hinweis „Sicherung aktiv“ auf dem Nachtbildschirm |
 | P3 | „Gute Nacht“ in höchstens 2 Tipps ab Start | Zählung |
 | P4 | Morgen-Eintrag in höchstens 4 Tipps | Zählung |
 | P5 | Tagebuch je Nacht, Verlauf mit Woche/Monat | Bildschirmfotos |
