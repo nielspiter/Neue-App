@@ -177,3 +177,6 @@
 "route.depot" = "Oddział";
 "route.out" = "W doręczeniu";
 "route.done" = "Jest";
+"ticket.until" = "do %@";
+"pickup.full.hint" = "Dotknij, aby pokazać kod na pełnym ekranie.";
+"action.close" = "Zamknij";

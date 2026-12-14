@@ -177,3 +177,6 @@
 "route.depot" = "Deposito";
 "route.out" = "In consegna";
 "route.done" = "Arrivato";
+"ticket.until" = "entro il %@";
+"pickup.full.hint" = "Tocca per mostrare il codice a schermo intero.";
+"action.close" = "Chiudi";

@@ -177,3 +177,6 @@
 "route.depot" = "Centro local";
 "route.out" = "Em entrega";
 "route.done" = "Chegou";
+"ticket.until" = "até %@";
+"pickup.full.hint" = "Toque para mostrar o código em ecrã inteiro.";
+"action.close" = "Fechar";

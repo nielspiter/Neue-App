@@ -177,3 +177,6 @@
 "route.depot" = "Depot";
 "route.out" = "In de bus";
 "route.done" = "Binnen";
+"ticket.until" = "tot %@";
+"pickup.full.hint" = "Tik om de code schermvullend te tonen.";
+"action.close" = "Sluiten";

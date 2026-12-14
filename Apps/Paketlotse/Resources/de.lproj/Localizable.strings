@@ -177,3 +177,6 @@
 "route.depot" = "Zustellbasis";
 "route.out" = "Im Wagen";
 "route.done" = "Da";
+"ticket.until" = "bis %@";
+"pickup.full.hint" = "Antippen zeigt den Code im Vollbild.";
+"action.close" = "Schließen";

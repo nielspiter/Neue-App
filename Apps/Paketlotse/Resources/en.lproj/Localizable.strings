@@ -177,3 +177,6 @@
 "route.depot" = "Local depot";
 "route.out" = "On the van";
 "route.done" = "Here";
+"ticket.until" = "until %@";
+"pickup.full.hint" = "Tap to show the code full screen.";
+"action.close" = "Close";

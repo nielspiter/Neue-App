@@ -60,6 +60,9 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 4. **Prüflauf grün** (14.12. 17:58 Wien, CI-Lauf 49339191382, Commit 34c8888d auf `claude/paket-lauf`): Bau + Tests mit Briefmarke-Umbau inkl. Sendungs-Bildschirm.
    Nächster Prüflauf genauso: Baum von claude/paket-leitbild per `git commit-tree` auf paket-lauf, dort `scripts/aktive_apps.txt` = nur Paketlotse, ohne [skip ci].
 
+## Konto 1, 14.12. 20:25 Wien (ein Schritt)
+- Bau-Liste Punkt 4 (Abholen) umgesetzt: `PickupFullscreen` in `Sources/Views/PickupView.swift`, Datum im `PickupTicket` (`Brand.swift`), 3 neue Texte in 8 Sprachen. **Noch nicht gebaut** – beim nächsten Prüflauf mitprüfen. Offene Punkte der Bau-Liste: 1–3, 5–9.
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |

@@ -73,3 +73,6 @@ default, heavy (unterscheidet sich in mind. 9 von 15 Einstellungen von jeder ver
 - Prüfung: blinder Unter-Agent („Agentur“, alle 8 Bildschirme „klar andere App“ als pkge) und Astra (`entwuerfe/stil2/abstimmung.md`).
 - Grundstil Platz 1: „Briefmarke“ (`entwuerfe/stil2/`); die übrigen Stile und alle früheren Entwürfe bleiben erhalten, Farben nur in `Palette`.
 
+
+## Nachtrag 14.12.2026 (Konto 1, aus Astra Runde 1 Punkt 4): Produktrisiko Abholcodes
+DHL zeigt für Packstationen teils dynamische Codes nur in der eigenen App (Post & DHL). Paketlotse speichert den Code, den der Nutzer einträgt; bei dynamischen Codes hilft nur der Weg „Beim Paketdienst ansehen“. Vor dem Einreichen prüfen und im Hilfetext erwähnen.
