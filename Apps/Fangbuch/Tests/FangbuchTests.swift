@@ -458,7 +458,7 @@ final class FangbuchTests: XCTestCase {
     /// Startseite „Heute“ (Entwurf Start-A1): Schonzeit-Hinweis nur aus der geprüften Tabelle.
     func testSeasonTodayHint() {
         let closed = SeasonToday.closed(targets: [.pike, .zander, .brown_trout, .carp], region: .by, now: day(1, 3), calendar: calendar)
-        XCTAssertEqual(Set(closed), [.pike, .brown_trout])
+        XCTAssertEqual(Set(closed), [.pike, .brown_trout, .zander]) // Bayern: Zander wie Hecht 15.2.–30.4.
         XCTAssertEqual(SeasonToday.closed(targets: [.pike], region: .by, now: day(1, 7), calendar: calendar), [])
         XCTAssertEqual(SeasonToday.closed(targets: [.pike], region: .other, now: day(1, 3), calendar: calendar), [])
         let all = SeasonToday.closed(targets: [], region: .by, now: day(1, 3), calendar: calendar)
