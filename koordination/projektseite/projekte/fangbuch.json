@@ -464,7 +464,7 @@
       "titel": "Internationaler Name, Markenidee, App-Symbol (Claude + Astra, bis 3 Runden), danach Design abstimmen",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "„Fangbuch“ fällt als deutscher Name durch. Claude-Vorschläge: Catchmark, Piscato, Mesura (Apps/Fangbuch/marke/NAME.md); Astra angefragt.",
+      "ergebnis": "„Fangbuch“ fällt als deutscher Name durch. Claude-Vorschläge: Catchmark, Piscato, Mesura (Apps/Fangbuch/marke/NAME.md); Astra angefragt. Drei Symbol-Entwürfe von Claude (Apps/Fangbuch/marke/logo/, Empfehlung Fisch auf Messbrett).",
       "link": "",
       "stunden": 3
     }
@@ -595,6 +595,6 @@
     "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
     "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
   },
-  "aktualisiert": "2026-12-14 17:40 Wien",
+  "aktualisiert": "2026-12-14 18:00 Wien",
   "von": "Konto 2 · Fangbuch (Teil 2)"
 }
