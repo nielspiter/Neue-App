@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
  "kurz": "Schaltpult: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
- "aktualisiert": "2026-12-14 20:10 Wien",
+ "aktualisiert": "2026-12-14 21:30 Wien",
  "von": "1 App-Programmierung › TV-Fernbedienung (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 12,
- "stand": "Leitbild und Soll-Konzept fertig (Zweig claude/fernbedienung-leitbild, Apps/Schaltpult). Nächster Schritt: Grundstile und Entwürfe mit Astra.",
+ "fortschritt": 25,
+ "stand": "Leitbild, Soll, Entwürfe (Empfehlung Stil „Stellwerk“) fertig; Technik-Schicht für Samsung, LG, Roku, Sony, Philips geschrieben. Astra entwirft mit. Weiter in Teil 2.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile, je Bildschirm Marktführer + 4 eigene, Astra-Entwürfe, Abstimmung (bis 17.12.)",
+ "naechstes": "Blinde Zweitprüfung, Astra-Abstimmung, App-Gerüst mit Platz 1, erster Prüflauf (bis 17.12.)",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -116,29 +116,31 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Aufbau nach Stil Stellwerk (Stelltisch, Gleisplan, Prüfschein); VARIANTEN-Zeile folgt mit dem Bau",
    "link": "",
-   "stunden": 1.0
+   "stunden": 1.0,
+   "stunden_ist": 0.5
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten (1 Marktführer + 4 eigene), Bilder",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/entwuerfe/auswahl.html",
+   "stunden": 1.0,
+   "stunden_ist": 4.0
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Astra-Entwurfsauftrag eingereiht (frage-design-schaltpult-entwurf-1)",
    "link": "",
    "stunden": 1.0
   },
@@ -146,10 +148,10 @@
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Platz 1 je Bildschirm (1 Bewerter); blinde Zweitprüfung und Astra-Abstimmung folgen",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/entwuerfe/bewertung.md",
    "stunden": 1.0
   },
   {
@@ -166,10 +168,10 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Technik-Schicht (5 Marken + Demo), Suche, Verbindungs-Prüfung, Proxy-Rezept auf claude/fernbedienung-bau",
+   "link": "claude/fernbedienung-bau:Apps/Schaltpult/Sources/TV",
    "stunden": 1.0
   },
   {
@@ -457,6 +459,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-14 21:30",
+   "text": "Entwürfe fertig, Technik-Schicht gebaut, Übergabe an Teil 2"
+  },
+  {
    "datum": "2026-12-14 20:10",
    "text": "Leitbild + Soll fertig, Hürden H1–H5 eingetragen"
   }
@@ -472,6 +478,13 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Schaltpult/SOLL.md",
+   "zweig": "claude/fernbedienung-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe (5 Grundstile, 7 Bildschirme)",
+   "repo_pfad": "Apps/Schaltpult/entwuerfe/auswahl.html",
    "zweig": "claude/fernbedienung-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
