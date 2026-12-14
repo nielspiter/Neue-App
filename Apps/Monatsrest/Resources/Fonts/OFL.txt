@@ -1,5 +1,6 @@
-Geologica: Copyright 2020 The Geologica Project Authors (https://github.com/googlefonts/geologica)
-Reddit Sans, Reddit Mono: Copyright (c) 2020-2023, Reddit, Inc. (https://github.com/reddit/redditsans)
+Onest: Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
+Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+(Statische Schnitte aus den variablen Google-Fonts-Dateien erzeugt, unverändert in Form und Namen.)
 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

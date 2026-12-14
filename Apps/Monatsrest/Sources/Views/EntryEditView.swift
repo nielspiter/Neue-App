@@ -72,7 +72,7 @@ struct EntryEditView: View {
             }
             .scrollContentBackground(.hidden)
             .mrScreen()
-            .tint(MR.ac)
+            .tint(MR.ink)
             .navigationTitle(isNew ? T("edit.titleNew") : T("edit.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

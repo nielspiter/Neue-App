@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Rezept der App: Aussehen der Kern-Bausteine, Abos, Bezahlseite, Fragebogen, Kamera.
-/// Aussehen nach Platz 1 der Entwurfsrunde 14.12. (Grundstil „Überweisungsträger“, `entwuerfe/theme-platz1.md`).
+/// Aussehen nach Platz 1 der Entwurfsrunde 2 vom 14.12. (Grundstil „Frühlicht“, `entwuerfe/theme-platz1-v2.md`).
 /// Alle Stil-Werte zentral in `Views/MRStyle.swift`. Aufbau-Variante laut `SOLL.md` Abschnitt 6.
 enum AppRecipe {
     /// Kennung für Kern (Speicher, Bezahlseite). Die Bon-Auswertung nennt ihr Rezept selbst (`ReceiptReading.recipeID`).
@@ -17,17 +17,18 @@ enum AppRecipe {
     static var theme: Theme {
         let style = MRStyle.make(MRStil.current)
         var theme = Theme(
-            accent: style.ac,
+            // Hauptknopf schwarz (`btn`), Signal Mohn-Koralle (`ac`).
+            accent: style.btn,
             accentSecondary: style.ac,
-            onAccent: style.onAc,
+            onAccent: style.onBtn,
             fontDesign: .default,
             cornerRadius: style.radius,
             scanSymbol: "camera",
             surface: .outlined,
-            buttonShape: .block,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .plain,
-            headingWeight: .heavy,
+            headingWeight: .medium,
             layout: LayoutVariants(
                 shell: .quiet,
                 onboardingProgress: .counter,

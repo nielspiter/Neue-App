@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fix“ – Platz 1 Variante 2 „Fixkosten-Kalender“ (`entwuerfe/bilder/fix-2.jpg`).
+/// „Fix“ – Platz 1 v2 „Monats-Linie + kommt noch/bezahlt“ (`entwuerfe/bilder/fix-2.jpg`).
 struct FixedView: View {
     @Environment(BudgetStore.self) private var store
     @State private var editing: FixedCost?
@@ -14,28 +14,23 @@ struct FixedView: View {
         let paid = dues.filter(\.booked)
         let monthly = store.fixed.filter { !$0.isIncome }.reduce(Decimal(0)) { $0 + $1.monthlyShare }
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("tab.fixed")).mr(.title).foregroundStyle(MR.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        (Text(monthly.money(store.currency)).font(MR.font(.moneyLarge)) + Text(" / " + T("fix.perMonth")).font(MR.font(.moneySmall)))
-                            .foregroundStyle(MR.ink)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    Text(T("fix.deducted")).mr(.note).foregroundStyle(MR.sub)
+            VStack(alignment: .leading, spacing: 22) {
+                MRHeader(title: T("tab.fixed"), subtitle: T("fix.deducted")) {
+                    Button { editing = newCost(name: "", category: .other, rhythm: .monthly) } label: { MRRoundIcon(glyph: .plus) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("fix.add"))
                 }
-                FixedCalendar(month: month, dues: dues, today: store.now())
-                section(T("fix.coming", open.reduce(Decimal(0)) { $0 + $1.cost.amount }.money(store.currency)), open, paid: false)
+                total(monthly)
+                FixedLine(month: month, dues: dues, today: store.now())
+                section(T("fix.section.coming"), open, paid: false)
                 if !paid.isEmpty {
-                    section(T("fix.paid", paid.reduce(Decimal(0)) { $0 + $1.cost.amount }.money(store.currency)), paid, paid: true)
+                    section(T("fix.section.paid"), paid, paid: true)
                 }
                 notThisMonth(dues)
-                quickButtons
+                suggestions
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .mrScreen()
@@ -62,42 +57,63 @@ struct FixedView: View {
         }
     }
 
+    // MARK: Summe
+
+    private func total(_ monthly: Decimal) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(monthly.money(store.currency)).mr(.figure).foregroundStyle(MR.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)
+            Text(T("fix.inMonth")).mr(.bodyLarge).foregroundStyle(MR.sub)
+                .lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Listen
 
     private func section(_ title: String, _ list: [FixedDue], paid: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MRField(title).padding(.bottom, 6)
-            MRRule(strong: true)
+        let sum = list.reduce(Decimal(0)) { $0 + $1.cost.amount }
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                MRField(title)
+                Spacer()
+                Text(sum.money(store.currency)).mr(.moneySmall).foregroundStyle(MR.sub)
+            }
+            .padding(.bottom, 8)
+            MRRule()
             if list.isEmpty {
-                Text(T("fix.none")).mr(.note).foregroundStyle(MR.sub).padding(.vertical, 10)
+                Text(T("fix.none")).mr(.note).foregroundStyle(MR.sub).padding(.vertical, 12)
             }
             ForEach(list) { due in
                 Button { asking = due } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(verbatim: "\(due.due.dayNumber).").mr(.moneyLarge).foregroundStyle(MR.ink)
-                            .frame(width: 40, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(due.cost.name).mr(.bodyBold).foregroundStyle(MR.ink)
-                            if let deadline = due.cost.noticeDeadline(), deadline > store.now() {
-                                Text(T("fix.notice", deadline.dayMonthYear)).mr(.noteStrong).foregroundStyle(MR.warn)
-                            } else {
-                                Text(T("rhythm.\(due.cost.rhythm.rawValue)")).mr(.note).foregroundStyle(MR.sub)
-                            }
-                        }
-                        Spacer(minLength: 6)
-                        Text(due.cost.amount.money(store.currency))
-                            .mr(.money)
-                            .strikethrough(paid)
-                            .foregroundStyle(paid ? MR.sub : MR.ink)
-                    }
-                    .padding(.vertical, 12)
-                    .contentShape(Rectangle())
+                    dueRow(due, paid: paid)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(paid ? T("fix.unbook") : T("fix.book.hint"))
                 MRRule()
             }
         }
+    }
+
+    private func dueRow(_ due: FixedDue, paid: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(verbatim: "\(due.due.dayNumber).").mr(.note).foregroundStyle(MR.mute)
+                .frame(width: 28, alignment: .leading)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(due.cost.name).mr(.body).foregroundStyle(MR.ink)
+                if let deadline = due.cost.noticeDeadline(), deadline > store.now() {
+                    Text(T("fix.notice", deadline.dayMonthYear)).mr(.note).foregroundStyle(MR.over)
+                } else {
+                    Text(T("rhythm.\(due.cost.rhythm.rawValue)")).mr(.note).foregroundStyle(MR.sub)
+                }
+            }
+            Spacer(minLength: 6)
+            Text(due.cost.amount.money(store.currency))
+                .mr(.money)
+                .foregroundStyle(paid ? MR.mute : MR.ink)
+        }
+        .padding(.vertical, 13)
+        .contentShape(Rectangle())
     }
 
     /// Fixkosten, die diesen Monat nicht fällig sind (z. B. Jahresverträge): „zurückgelegt“.
@@ -108,7 +124,7 @@ struct FixedView: View {
         if !rest.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("fix.reserved", rest.map { $0.name + " " + $0.monthlyShare.money(store.currency) }.joined(separator: " · ")))
-                    .mr(.note).foregroundStyle(MR.sub)
+                    .mr(.note).foregroundStyle(MR.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: 6) {
                     ForEach(rest) { cost in
@@ -122,24 +138,14 @@ struct FixedView: View {
         }
     }
 
-    // MARK: Knöpfe
+    // MARK: Vorschläge
 
-    private var quickButtons: some View {
+    private var suggestions: some View {
         FlowLayout(spacing: 8) {
-            Button { editing = newCost(name: "", category: .other, rhythm: .monthly) } label: {
-                HStack(spacing: 6) {
-                    MRIcon(glyph: .plus, size: 14)
-                    Text(T("fix.add")).mr(.bodyBold)
-                }
-                .foregroundStyle(MR.onAc)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)
-                .background(MR.ac, in: RoundedRectangle(cornerRadius: MR.radius, style: .continuous))
-            }
-            .buttonStyle(.plain)
             ForEach(FixedSuggestion.quick) { s in
                 Button { editing = newCost(name: s.title, category: s.category, rhythm: s.rhythm) } label: {
-                    MRChip(title: s.title).frame(minHeight: 44)
+                    MRPill(title: s.title, glyph: .plus)
+                        .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
             }
@@ -151,71 +157,100 @@ struct FixedView: View {
     }
 }
 
-/// Kalender des Abrechnungsmonats: Tage mit Abbuchung zeigen die Summe; bezahlt = Rahmen + durchgestrichen,
-/// kommt noch = `ac`-Fläche, heute 2-pt-Rahmen.
-struct FixedCalendar: View {
+/// Monats-Linie: waagrecht 1 pt `line`, bis heute 1,5 pt `ink`; Abbuchungstage als Kreis (ab 100 € größer):
+/// bezahlt gefüllt `ink`, kommend Umriss `over`; Heute-Strich `ac` mit „heute“; Tageszahlen darüber.
+struct FixedLine: View {
     let month: BudgetMonth
     let dues: [FixedDue]
     let today: Date
 
+    /// Ein Abbuchungstag mit Summe und Stand.
+    struct Mark {
+        let index: Int
+        let day: Int
+        let sum: Decimal
+        let paid: Bool
+    }
+
     var body: some View {
         let cal = Calendar.current
         let days = month.days()
-        let first = days.first ?? month.start
-        let lead = (cal.component(.weekday, from: first) - cal.firstWeekday + 7) % 7
-        let cells: [Date?] = Array(repeating: nil, count: lead) + days.map { Optional($0) }
         let todayStart = cal.startOfDay(for: today)
-        let symbols = weekdaySymbols(cal)
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
-        VStack(spacing: 4) {
-            LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in
-                    Text(s).mr(.field).foregroundStyle(MR.sub).lineLimit(1).minimumScaleFactor(0.6)
-                }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        cell(day, cal: cal, today: todayStart)
-                    } else {
-                        Color.clear.frame(height: 44)
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
+        let todayIndex = days.firstIndex(of: todayStart) ?? (todayStart < (days.first ?? todayStart) ? 0 : max(0, days.count - 1))
+        let marks = Self.marks(days: days, dues: dues, cal: cal)
+        FixedLineCanvas(count: days.count, todayIndex: todayIndex, marks: marks, todayLabel: T("pad.today"))
+            .frame(height: 64)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("tab.fixed"))
+            .accessibilityValue(dues.map { $0.due.dayMonth + " " + $0.cost.name }.joined(separator: ", "))
     }
 
-    /// Zweibuchstabige Wochentage in der gewählten Sprache, beginnend mit dem ersten Wochentag des iPhones.
-    private func weekdaySymbols(_ cal: Calendar) -> [String] {
-        var c = cal
-        c.locale = MRLanguage.locale
-        let symbols = c.shortWeekdaySymbols.map { String($0.prefix(2)) }
-        guard symbols.count == 7 else { return symbols }
-        let shift = min(max(cal.firstWeekday - 1, 0), 6)
-        return Array(symbols[shift...]) + Array(symbols[..<shift])
-    }
-
-    private func cell(_ day: Date, cal: Calendar, today: Date) -> some View {
-        let onDay = dues.filter { cal.isDate($0.due, inSameDayAs: day) }
-        let sum = onDay.reduce(Decimal(0)) { $0 + $1.cost.amount }
-        let allPaid = !onDay.isEmpty && onDay.allSatisfy(\.booked)
-        let coming = !onDay.isEmpty && !allPaid
-        let isToday = day == today
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "\(day.dayNumber)").mr(.moneySmall)
-            Spacer(minLength: 0)
-            if !onDay.isEmpty {
-                Text(sum.whole).mr(.moneySmall).bold()
-                    .strikethrough(allPaid)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-            }
+    private static func marks(days: [Date], dues: [FixedDue], cal: Calendar) -> [Mark] {
+        var out: [Mark] = []
+        for (i, day) in days.enumerated() {
+            let onDay = dues.filter { cal.isDate($0.due, inSameDayAs: day) }
+            guard !onDay.isEmpty else { continue }
+            let sum = onDay.reduce(Decimal(0)) { $0 + $1.cost.amount }
+            out.append(Mark(index: i, day: day.dayNumber, sum: sum, paid: onDay.allSatisfy(\.booked)))
         }
-        .foregroundStyle(coming ? MR.onAc : MR.ink)
-        .padding(4)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
-        .background(coming ? MR.ac : Color.clear)
-        .overlay(Rectangle().strokeBorder(isToday ? MR.ink : (allPaid ? MR.line : MR.hair), lineWidth: isToday ? 2 : (allPaid ? MR.border : 1)))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.dayMonth + (onDay.isEmpty ? "" : ": " + onDay.map(\.cost.name).joined(separator: ", ")))
+        return out
+    }
+}
+
+/// Zeichnung der Monats-Linie (eigene Ansicht, damit der Compiler den Ausdruck schnell prüft).
+struct FixedLineCanvas: View {
+    let count: Int
+    let todayIndex: Int
+    let marks: [FixedLine.Mark]
+    let todayLabel: String
+
+    var body: some View {
+        let style = MR
+        let ink = style.ink
+        let line = style.line
+        let over = style.over
+        let ac = style.ac
+        let bg = style.bg
+        let sub = style.sub
+        let small = style.font(.caption)
+        let strong = style.font(.captionStrong)
+        Canvas { ctx, size in
+            let pad: CGFloat = 7
+            let y: CGFloat = 30
+            let span = max(1, CGFloat(count - 1))
+            func x(_ i: Int) -> CGFloat { pad + (size.width - 2 * pad) * CGFloat(i) / span }
+            var base = Path()
+            base.move(to: CGPoint(x: pad, y: y))
+            base.addLine(to: CGPoint(x: size.width - pad, y: y))
+            ctx.stroke(base, with: .color(line), lineWidth: 1)
+            var done = Path()
+            done.move(to: CGPoint(x: pad, y: y))
+            done.addLine(to: CGPoint(x: x(todayIndex), y: y))
+            ctx.stroke(done, with: .color(ink), lineWidth: 1.5)
+            var lastLabel: CGFloat = -100
+            for mark in marks {
+                let cx = x(mark.index)
+                let r: CGFloat = mark.sum >= 100 ? 6 : 4
+                let circle = Path(ellipseIn: CGRect(x: cx - r, y: y - r, width: r * 2, height: r * 2))
+                if mark.paid {
+                    ctx.fill(circle, with: .color(ink))
+                } else {
+                    ctx.fill(circle, with: .color(bg))
+                    ctx.stroke(circle, with: .color(over), lineWidth: 1.25)
+                }
+                if cx - lastLabel >= 20 {
+                    ctx.draw(Text(verbatim: "\(mark.day).").font(small).foregroundColor(sub), at: CGPoint(x: cx, y: 10), anchor: .center)
+                    lastLabel = cx
+                }
+            }
+            let tx = x(todayIndex)
+            var todayLine = Path()
+            todayLine.move(to: CGPoint(x: tx, y: y - 12))
+            todayLine.addLine(to: CGPoint(x: tx, y: y + 10))
+            ctx.stroke(todayLine, with: .color(ac), lineWidth: 1.5)
+            let labelX = min(max(tx, 18), size.width - 18)
+            ctx.draw(Text(todayLabel).font(strong).foregroundColor(ink), at: CGPoint(x: labelX, y: y + 22), anchor: .center)
+        }
     }
 }
 
@@ -283,7 +318,7 @@ struct FixedEditView: View {
             }
             .scrollContentBackground(.hidden)
             .mrScreen()
-            .tint(MR.ac)
+            .tint(MR.ink)
             .navigationTitle(isNew ? T("fix.add") : T("fix.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

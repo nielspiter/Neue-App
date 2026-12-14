@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Töpfe“ – Platz 1 Variante 2 „Topf-Füllstand nebeneinander“ (`entwuerfe/bilder/toepfe-2.jpg`).
-/// Füllstand = was noch im Topf ist; der Heute-Strich zeigt, wo man bei gleichmäßigem Verbrauch heute stünde.
+/// „Töpfe“ – Platz 1 v2 „Gläser mit Heute-Strich“ (`entwuerfe/bilder/toepfe-2.jpg`).
+/// Füllung = was noch im Topf ist; der gestrichelte Heute-Strich zeigt, wo man bei gleichmäßigem Verbrauch heute stünde.
 struct PotsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BudgetStore.self) private var store
@@ -11,57 +11,77 @@ struct PotsView: View {
 
     var body: some View {
         let pots = store.pots
-        let total = pots.reduce(Decimal(0)) { $0 + $1.limit }
-        let free = pots.reduce(Decimal(0)) { $0 + max(0, store.remaining($1)) }
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("tab.pots")).mr(.title).foregroundStyle(MR.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        Text(T("pots.total", total.money(store.currency))).mr(.moneySmall).foregroundStyle(MR.sub)
-                    }
-                    (Text(T("pots.explain") + " ") + Text(free.money(store.currency)).bold() + Text(" " + T("pots.free")))
-                        .mr(.note).foregroundStyle(MR.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            VStack(alignment: .leading, spacing: 22) {
+                header(pots)
                 if pots.isEmpty {
                     Text(T("pots.empty")).mr(.body).foregroundStyle(MR.sub)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    LazyVGrid(columns: columns(pots.count), alignment: .leading, spacing: 18) {
-                        ForEach(pots) { pot in
-                            Button { editing = PotDraft(pot: pot) } label: {
-                                PotJar(pot: pot, remaining: store.remaining(pot), todayFraction: 1 - store.monthElapsedFraction,
-                                       currency: store.currency)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                    jars(pots)
+                    tightLine
                     table(pots)
                 }
-                Button {
-                    addPot()
-                } label: {
-                    HStack(spacing: 8) {
-                        MRIcon(glyph: .plus, size: 16)
-                        Text(T("pots.add"))
-                    }
-                }
-                .buttonStyle(MRButtonStyle(kind: .frame))
                 if !core.purchases.hasAccess {
-                    Text(T("pots.freeLimit", AppRecipe.freePots)).mr(.note).foregroundStyle(MR.sub)
+                    Text(T("pots.freeLimit", AppRecipe.freePots)).mr(.note).foregroundStyle(MR.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .mrScreen()
         .sheet(item: $editing) { draft in
             PotEditView(draft: draft)
                 .presentationDetents([.medium, .large])
+        }
+    }
+
+    // MARK: Kopf
+
+    private func header(_ pots: [Pot]) -> some View {
+        let total = pots.reduce(Decimal(0)) { $0 + $1.limit }
+        let free = pots.reduce(Decimal(0)) { $0 + max(0, store.remaining($1)) }
+        return MRHeader(title: T("tab.pots"),
+                        subtitle: T("pots.summary", total.money(store.currency), free.money(store.currency))) {
+            Button { addPot() } label: { MRRoundIcon(glyph: .plus) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("pots.add"))
+        }
+    }
+
+    // MARK: Gläser
+
+    private func jars(_ pots: [Pot]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            LazyVGrid(columns: columns(pots.count), alignment: .leading, spacing: 18) {
+                ForEach(pots) { pot in
+                    Button { editing = PotDraft(pot: pot) } label: {
+                        PotJar(pot: pot, remaining: store.remaining(pot), todayFraction: 1 - store.monthElapsedFraction,
+                               currency: store.currency)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Text(T("pots.legend")).mr(.note).foregroundStyle(MR.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Knappster Topf (unter 25 %): Hinweis mit Punkt in `over`.
+    @ViewBuilder
+    private var tightLine: some View {
+        if let pot = store.tightestPot {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Circle().fill(MR.over).frame(width: 6, height: 6)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] + 3 }
+                Text(T("month.tight", pot.category.title, max(0, store.remaining(pot)).money(store.currency),
+                       store.currentMonth.end.addingTimeInterval(-1).dayMonth))
+                    .mr(.note).foregroundStyle(MR.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -84,38 +104,46 @@ struct PotsView: View {
     // MARK: Tabelle
 
     private func table(_ pots: [Pot]) -> some View {
-        let left = store.summary().daysLeft
         let previous = store.currentMonth.shifted(by: -1)
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
-                MRField(T("pots.col.pot"))
+                Text(T("pots.col.pot")).mr(.section).foregroundStyle(MR.sub)
                 Spacer()
-                MRField(T("pots.col.perDay")).frame(width: 110, alignment: .trailing)
-                MRField(T("pots.col.previous")).frame(width: 96, alignment: .trailing)
+                Text(T("pots.col.perDay")).mr(.section).foregroundStyle(MR.sub)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: 104, alignment: .trailing)
+                Text(previous.start.monthName).mr(.section).foregroundStyle(MR.sub)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: 92, alignment: .trailing)
             }
-            .padding(.bottom, 6)
-            MRRule(strong: true)
+            .padding(.bottom, 10)
+            .accessibilityAddTraits(.isHeader)
+            MRRule()
             ForEach(pots) { pot in
-                let rest = max(0, store.remaining(pot))
-                let last = store.spent(pot.category, in: previous)
-                let over = last > pot.limit
-                HStack(alignment: .firstTextBaseline) {
-                    Text(pot.category.title).mr(.bodyStrong).foregroundStyle(MR.ink)
-                        .lineLimit(2).minimumScaleFactor(0.8)
-                    Spacer(minLength: 6)
-                    Text(T("pots.perDay", (rest / Decimal(left)).plain)).mr(.moneySmall).foregroundStyle(MR.sub)
-                        .frame(width: 110, alignment: .trailing)
-                    Text(previous.start.monthShort + " " + last.plain)
-                        .mr(over ? .money : .moneySmall)
-                        .foregroundStyle(over ? MR.ink : MR.sub)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(width: 96, alignment: .trailing)
-                }
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
+                tableRow(pot, previous: previous)
                 MRRule()
             }
         }
+    }
+
+    private func tableRow(_ pot: Pot, previous: BudgetMonth) -> some View {
+        let left = max(1, store.summary().daysLeft)
+        let rest = max(0, store.remaining(pot))
+        let last = store.spent(pot.category, in: previous)
+        let over = last > pot.limit
+        return HStack(alignment: .firstTextBaseline) {
+            Text(pot.category.title).mr(.body).foregroundStyle(MR.ink)
+                .lineLimit(2).minimumScaleFactor(0.8)
+            Spacer(minLength: 6)
+            Text((rest / Decimal(left)).money(store.currency)).mr(.money).foregroundStyle(MR.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 104, alignment: .trailing)
+            Text(last.plain).mr(.money).foregroundStyle(over ? MR.over : MR.mute)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 92, alignment: .trailing)
+        }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -126,76 +154,104 @@ struct PotDraft: Identifiable {
     var category: Category = .groceries
 }
 
-/// Glas: Deckel, Hals, Glas mit Füllung von unten (= Rest), Etikett mit Restbetrag, Heute-Strich.
+/// Umriss eines Glases: Hals, runde Schultern, Boden mit Radius 10.
+struct JarShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width
+        let h = rect.height
+        let neck = w * 0.18
+        let neckBottom = h * 0.12
+        let shoulderBottom = h * 0.22
+        let r = min(10, w / 4)
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + neck, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.minX + neck, y: rect.minY + neckBottom))
+        p.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.minY + shoulderBottom), control: CGPoint(x: rect.minX, y: rect.minY + neckBottom))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - r))
+        p.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.maxY), control: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY - r), control: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + shoulderBottom))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX - neck, y: rect.minY + neckBottom), control: CGPoint(x: rect.maxX, y: rect.minY + neckBottom))
+        p.addLine(to: CGPoint(x: rect.maxX - neck, y: rect.minY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Glas: Umriss 1,25 pt `line`, Füllung von unten (= Rest, 7 % `ink`) mit Füllstrich, knapp in `over`;
+/// Heute-Strich gestrichelt bei „so viel sollte heute noch drin sein“. Darunter Rest, Name, „von 420“.
 struct PotJar: View {
     let pot: Pot
     let remaining: Decimal
     /// Wo der Füllstand bei gleichmäßigem Verbrauch heute stünde (1 = Monatsanfang, 0 = Monatsende).
     let todayFraction: Double
     let currency: String
-    @ScaledMetric(relativeTo: .body) private var glassHeight: CGFloat = 142
+    @ScaledMetric(relativeTo: .body) private var glassHeight: CGFloat = 128
 
     var body: some View {
         let fraction = pot.limit > 0 ? min(1, max(0, (remaining / pot.limit).double)) : 0
         let low = fraction < 0.25
-        let shoulder = MR.radius + 12
-        VStack(spacing: 6) {
-            VStack(spacing: 0) {
-                // Deckel
-                Rectangle().fill(MR.ink).frame(height: 10).padding(.horizontal, 6)
-                // Glas
-                GeometryReader { geo in
-                    let h = geo.size.height
-                    ZStack(alignment: .bottom) {
-                        UnevenRoundedRectangle(topLeadingRadius: shoulder, bottomLeadingRadius: MR.radius,
-                                               bottomTrailingRadius: MR.radius, topTrailingRadius: shoulder, style: .continuous)
-                            .fill(MR.bg)
-                        Rectangle()
-                            .fill(low ? MR.ac2 : MR.ac)
-                            .frame(height: h * CGFloat(fraction))
-                        // Heute-Strich (gestrichelt)
-                        MRLineShape()
-                            .stroke(MR.ink, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
-                            .frame(height: 2)
-                            .offset(y: -h * CGFloat(min(1, max(0, todayFraction))) + 1)
-                        // Etikett
-                        Text(remaining > 0 ? remaining.whole + " " + MRCurrency.symbol(currency) : "0")
-                            .mr(.moneySmall).bold()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .foregroundStyle(MR.ink)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 3)
-                            .background(MR.bg)
-                            .overlay(Rectangle().strokeBorder(MR.line, lineWidth: 1))
-                            .padding(.horizontal, 6)
-                            .frame(maxHeight: .infinity, alignment: .center)
-                    }
-                    .clipShape(UnevenRoundedRectangle(topLeadingRadius: shoulder, bottomLeadingRadius: MR.radius,
-                                                      bottomTrailingRadius: MR.radius, topTrailingRadius: shoulder, style: .continuous))
-                    .overlay(
-                        UnevenRoundedRectangle(topLeadingRadius: shoulder, bottomLeadingRadius: MR.radius,
-                                               bottomTrailingRadius: MR.radius, topTrailingRadius: shoulder, style: .continuous)
-                            .stroke(MR.line, lineWidth: MR.border)
-                    )
-                }
-                .frame(height: glassHeight)
-            }
+        VStack(spacing: 3) {
+            JarGlass(fraction: fraction, todayFraction: todayFraction, low: low)
+                .frame(width: 56, height: glassHeight)
+                .padding(.bottom, 8)
+            Text(max(0, remaining).plain)
+                .mr(.money)
+                .foregroundStyle(low ? MR.over : MR.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(pot.category.title)
-                .mr(.noteStrong)
-                .foregroundStyle(low ? MR.warn : MR.ink)
+                .mr(.note)
+                .foregroundStyle(MR.ink)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("pots.of", pot.limit.whole + " " + MRCurrency.symbol(currency)))
-                .mr(.moneySmall).foregroundStyle(MR.sub)
+            Text(T("pots.of", pot.limit.whole))
+                .mr(.caption).foregroundStyle(MR.mute)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: 72)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("pots.a11y", pot.category.title, max(0, remaining).money(currency), pot.limit.money(currency)))
+    }
+}
+
+/// Das gezeichnete Glas (eigene Ansicht, damit der Compiler den Ausdruck schnell prüft).
+struct JarGlass: View {
+    let fraction: Double
+    let todayFraction: Double
+    let low: Bool
+
+    var body: some View {
+        let tone = low ? MR.over : MR.ink
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let fillHeight = h * CGFloat(fraction)
+            let planY = h * CGFloat(1 - min(1, max(0, todayFraction)))
+            ZStack(alignment: .topLeading) {
+                Rectangle()
+                    .fill(tone.opacity(low ? 0.14 : 0.07))
+                    .frame(width: w, height: fillHeight)
+                    .offset(y: h - fillHeight)
+                if fraction > 0 {
+                    Rectangle()
+                        .fill(tone)
+                        .frame(width: max(0, w - 16), height: 1.5)
+                        .offset(x: 8, y: max(0, h - fillHeight - 0.75))
+                }
+                MRLineShape()
+                    .stroke(MR.ink, style: StrokeStyle(lineWidth: 1, dash: [2, 2.5]))
+                    .frame(width: w, height: 1)
+                    .offset(y: planY)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+            .clipShape(JarShape())
+            .overlay(JarShape().stroke(MR.line, lineWidth: 1.25))
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -242,7 +298,7 @@ struct PotEditView: View {
             }
             .scrollContentBackground(.hidden)
             .mrScreen()
-            .tint(MR.ac)
+            .tint(MR.ink)
             .navigationTitle(isNew ? T("pots.add") : T("pots.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

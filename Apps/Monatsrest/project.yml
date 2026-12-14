@@ -41,19 +41,16 @@ targets:
         NSCameraUsageDescription: "Monatsrest fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
-        # Schriften „Überweisungsträger“ (Geologica, Reddit Sans, Reddit Mono; OFL, Lizenz: Resources/Fonts/OFL.txt).
+        # Schriften „Frühlicht“ (Onest, Figtree; OFL, Lizenz: Resources/Fonts/OFL.txt).
         # Namen = PostScript-Namen in Sources/Views/MRStyle.swift.
         UIAppFonts:
-          - Geologica-Regular.ttf
-          - Geologica-SemiBold.ttf
-          - Geologica-Bold.ttf
-          - Geologica-ExtraBold.ttf
-          - RedditSans-Regular.ttf
-          - RedditSans-SemiBold.ttf
-          - RedditSans-Bold.ttf
-          - RedditMono-Medium.ttf
-          - RedditMono-SemiBold.ttf
-          - RedditMono-Bold.ttf
+          - Onest-Light.ttf
+          - Onest-Regular.ttf
+          - Onest-Medium.ttf
+          - Onest-SemiBold.ttf
+          - Figtree-Regular.ttf
+          - Figtree-Medium.ttf
+          - Figtree-SemiBold.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.monatsrest

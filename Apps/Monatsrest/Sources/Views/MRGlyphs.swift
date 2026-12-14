@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Eigene Linien-Symbole (1,8 pt, eckige Enden), gezeichnet im 24×24-Raster.
+/// Eigene Linien-Symbole (1,5 pt, runde Enden), gezeichnet im 24×24-Raster (Formen aus `entwuerfe/gen.py → P`).
 enum MRGlyph {
     case month, bookings, pots, fixed
     case plus, camera, pencil, person, close
@@ -20,79 +20,91 @@ struct MRGlyphShape: Shape {
             CGRect(x: ox + x * s, y: oy + y * s, width: w * s, height: h * s)
         }
         var p = Path()
-        func line(_ pts: [(CGFloat, CGFloat)]) {
+        func line(_ pts: [(CGFloat, CGFloat)], closed: Bool = false) {
             guard let first = pts.first else { return }
             p.move(to: pt(first.0, first.1))
             for q in pts.dropFirst() { p.addLine(to: pt(q.0, q.1)) }
+            if closed { p.closeSubpath() }
+        }
+        func circle(_ cx: CGFloat, _ cy: CGFloat, _ radius: CGFloat) {
+            p.addEllipse(in: r(cx - radius, cy - radius, radius * 2, radius * 2))
         }
         switch glyph {
         case .month:
             // Säulen eines Tagesstreifens
-            line([(3, 21), (21, 21)])
-            line([(6, 18), (6, 11)])
-            line([(10, 18), (10, 5)])
-            line([(14, 18), (14, 13)])
-            line([(18, 18), (18, 8)])
+            line([(5, 19), (5, 12)])
+            line([(9.5, 19), (9.5, 7)])
+            line([(14, 19), (14, 14)])
+            line([(18.5, 19), (18.5, 9)])
         case .bookings:
-            // Zeilen mit Betragsspalte
-            for y in [6.0, 12.0, 18.0] as [CGFloat] {
-                line([(3, y), (13, y)])
-                line([(16, y), (21, y)])
-            }
+            line([(5, 7), (19, 7)])
+            line([(5, 12), (19, 12)])
+            line([(5, 17), (14, 17)])
         case .pots:
-            // Glas mit Deckel und Füllstand
-            p.addRect(r(7, 2.5, 10, 3))
-            line([(8, 5.5), (8, 7.5), (5, 10), (5, 21.5), (19, 21.5), (19, 10), (16, 7.5), (16, 5.5)])
-            line([(5, 15), (19, 15)])
+            // Glas mit Hals und runden Schultern
+            line([(8, 4), (16, 4)])
+            p.move(to: pt(9, 4))
+            p.addLine(to: pt(9, 7))
+            p.addLine(to: pt(7, 9.5))
+            p.addLine(to: pt(7, 19))
+            p.addQuadCurve(to: pt(8, 20), control: pt(7, 20))
+            p.addLine(to: pt(16, 20))
+            p.addQuadCurve(to: pt(17, 19), control: pt(17, 20))
+            p.addLine(to: pt(17, 9.5))
+            p.addLine(to: pt(15, 7))
+            p.addLine(to: pt(15, 4))
+            line([(7, 14), (17, 14)])
         case .fixed:
-            // Kalender mit Haken
-            p.addRect(r(3, 5, 18, 16))
-            line([(3, 9.5), (21, 9.5)])
-            line([(8, 2.5), (8, 6.5)])
-            line([(16, 2.5), (16, 6.5)])
-            line([(8, 15), (11, 18), (16, 12.5)])
+            // Kalenderblatt
+            p.addRoundedRect(in: r(5, 6, 14, 13), cornerSize: CGSize(width: 1.5 * s, height: 1.5 * s))
+            line([(5, 10), (19, 10)])
+            line([(9, 3.5), (9, 7.5)])
+            line([(15, 3.5), (15, 7.5)])
         case .plus:
-            line([(12, 4), (12, 20)])
-            line([(4, 12), (20, 12)])
+            line([(12, 5), (12, 19)])
+            line([(5, 12), (19, 12)])
         case .camera:
-            p.addRect(r(2.5, 7, 19, 13))
-            line([(8, 7), (9.5, 4), (14.5, 4), (16, 7)])
-            p.addEllipse(in: r(8.5, 9.5, 7, 7))
+            line([(4, 8.5), (7.2, 8.5), (9, 6), (15, 6), (16.8, 8.5), (20, 8.5), (20, 19), (4, 19)], closed: true)
+            circle(12, 13.3, 3.2)
         case .pencil:
-            line([(4, 20), (5, 15.5), (16, 4.5), (19.5, 8), (8.5, 19), (4, 20)])
-            line([(13.5, 7), (17, 10.5)])
+            line([(5, 19), (8.5, 19), (18, 9.5), (14.5, 6), (5, 15.5)], closed: true)
         case .person:
-            p.addEllipse(in: r(8, 3.5, 8, 8))
-            line([(4, 21), (4, 18), (7, 14.5), (17, 14.5), (20, 18), (20, 21)])
+            circle(12, 8, 3.5)
+            p.move(to: pt(5.5, 20))
+            p.addQuadCurve(to: pt(12, 15), control: pt(6.6, 15))
+            p.addQuadCurve(to: pt(18.5, 20), control: pt(17.4, 15))
         case .close:
-            line([(5, 5), (19, 19)])
-            line([(19, 5), (5, 19)])
+            line([(7, 7), (17, 17)])
+            line([(17, 7), (7, 17)])
         case .chevronRight:
-            line([(9, 5), (16, 12), (9, 19)])
+            line([(10, 7), (15, 12), (10, 17)])
         case .chevronLeft:
-            line([(15, 5), (8, 12), (15, 19)])
+            line([(14.5, 6.5), (9, 12), (14.5, 17.5)])
         case .chevronDown:
-            line([(6, 9), (12, 15), (18, 9)])
+            line([(7, 10), (12, 15), (17, 10)])
         case .lock:
-            p.addRect(r(5, 10.5, 14, 10))
-            line([(8, 10.5), (8, 7), (10, 4), (14, 4), (16, 7), (16, 10.5)])
+            p.addRoundedRect(in: r(7, 11, 10, 8), cornerSize: CGSize(width: 1.5 * s, height: 1.5 * s))
+            p.move(to: pt(9.5, 11))
+            p.addLine(to: pt(9.5, 8.5))
+            p.addQuadCurve(to: pt(12, 6), control: pt(9.5, 6))
+            p.addQuadCurve(to: pt(14.5, 8.5), control: pt(14.5, 6))
+            p.addLine(to: pt(14.5, 11))
         case .backspace:
-            line([(8, 5), (21, 5), (21, 19), (8, 19), (2.5, 12), (8, 5)])
-            line([(11.5, 9), (17, 15)])
-            line([(17, 9), (11.5, 15)])
+            line([(20, 7), (9.5, 7), (5, 12), (9.5, 17), (20, 17)], closed: true)
+            line([(12, 10), (16, 14)])
+            line([(16, 10), (12, 14)])
         case .search:
-            p.addEllipse(in: r(3.5, 3.5, 12, 12))
-            line([(14, 14), (20.5, 20.5)])
+            circle(10.8, 10.8, 6.2)
+            line([(19.5, 19.5), (15.2, 15.2)])
         case .check:
-            line([(4, 12.5), (9.5, 18), (20, 6.5)])
+            line([(6, 12.5), (10, 16.5), (18, 8)])
         case .share:
-            line([(12, 3), (12, 15)])
-            line([(7.5, 7.5), (12, 3), (16.5, 7.5)])
-            line([(8, 11), (4.5, 11), (4.5, 21), (19.5, 21), (19.5, 11), (16, 11)])
+            line([(12, 4), (12, 15)])
+            line([(8, 8), (12, 4), (16, 8)])
+            line([(6, 13), (6, 19), (18, 19), (18, 13)])
         case .doc:
-            line([(5, 2.5), (14.5, 2.5), (19, 7), (19, 21.5), (5, 21.5), (5, 2.5)])
-            line([(8.5, 12), (15.5, 12)])
-            line([(8.5, 16), (15.5, 16)])
+            line([(7, 4), (14, 4), (18, 8), (18, 20), (7, 20)], closed: true)
+            line([(14, 4), (14, 8), (18, 8)])
         }
         return p
     }
@@ -108,7 +120,7 @@ struct MRIcon: View {
     var body: some View {
         let side = size * min(scale, 1.5)
         MRGlyphShape(glyph: glyph)
-            .stroke(style: StrokeStyle(lineWidth: (lineWidth ?? MR.glyphStroke) * side / 24 * 1.2, lineCap: .square, lineJoin: .miter))
+            .stroke(style: StrokeStyle(lineWidth: (lineWidth ?? MR.glyphStroke) * side / 24 * 1.1, lineCap: .round, lineJoin: .round))
             .frame(width: side, height: side)
             .accessibilityHidden(true)
     }

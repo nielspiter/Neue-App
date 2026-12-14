@@ -119,6 +119,7 @@ struct RootView: View {
                     }
                 }
                 .presentationDetents([.height(320), .medium])
+                .presentationCornerRadius(20)
             case .edit(let entry):
                 EntryEditView(entry: entry, isNew: false)
             case .expense, .income:
@@ -205,10 +206,10 @@ struct RootView: View {
             .frame(minHeight: 44)
         }
         .foregroundStyle(MR.bg)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(MR.ink)
-        .padding(.horizontal, 12)
+        .background(MR.ink, in: RoundedRectangle(cornerRadius: MR.radiusSmall + 2, style: .continuous))
+        .padding(.horizontal, 20)
         .padding(.bottom, 8)
         .accessibilityElement(children: .contain)
     }
@@ -222,7 +223,7 @@ struct RootView: View {
     }
 }
 
-/// Eigene Menüleiste: fünf Plätze, aktiv = 3-pt-Strich oben in `ac` + fette Schrift, ＋ als Rechteck in `ac`.
+/// Eigene Menüleiste: fünf Plätze, oben 1 pt `hair`; aktiv = `ink` statt `mute`, ＋ als schwarze Fläche (52 × 40, Radius 14).
 struct MRDock: View {
     @Binding var selection: MRTab
     let onPlus: () -> Void
@@ -230,7 +231,7 @@ struct MRDock: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            MRRule(strong: true)
+            MRRule()
             HStack(alignment: .top, spacing: 0) {
                 item(.month)
                 item(.bookings)
@@ -239,6 +240,7 @@ struct MRDock: View {
                 item(.fixed)
             }
             .padding(.horizontal, 4)
+            .padding(.top, 8)
         }
         .background(MR.bg.ignoresSafeArea(edges: .bottom))
     }
@@ -252,17 +254,16 @@ struct MRDock: View {
             selection = tab
         } label: {
             VStack(spacing: 4) {
-                Rectangle().fill(active ? MR.ac : Color.clear).frame(height: 3)
-                MRIcon(glyph: tab.glyph, size: 22).padding(.top, 5)
+                MRIcon(glyph: tab.glyph, size: 22)
                 if showsLabels {
                     Text(T(tab.titleKey))
-                        .mr(active ? .noteStrong : .tab)
+                        .mr(.tab)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
             }
-            .foregroundStyle(active ? MR.ink : MR.sub)
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
+            .foregroundStyle(active ? MR.ink : MR.mute)
+            .frame(maxWidth: .infinity, minHeight: 46, alignment: .top)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -275,20 +276,19 @@ struct MRDock: View {
             Haptics.tap()
             onPlus()
         } label: {
-            MRIcon(glyph: .plus, size: 22, lineWidth: 2.4)
-                .foregroundStyle(MR.onAc)
-                .frame(width: 54, height: 40)
-                .background(MR.ac, in: RoundedRectangle(cornerRadius: MR.radius, style: .continuous))
+            MRIcon(glyph: .plus, size: 22, lineWidth: 1.8)
+                .foregroundStyle(MR.onBtn)
+                .frame(width: 52, height: 40)
+                .background(MR.btn, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.top, 9)
         .frame(maxWidth: .infinity)
         .accessibilityLabel(T("plus.title"))
     }
 }
 
-/// Menü hinter ＋: Bon fotografieren · Ausgabe tippen · Einnahme tippen.
+/// Menü hinter ＋: Bon fotografieren · Ausgabe tippen · Einnahme tippen (Blatt mit Radius 20 oben, feine Trennlinien).
 struct PlusMenu: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -299,23 +299,21 @@ struct PlusMenu: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(T("plus.title")).mr(.title).foregroundStyle(MR.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button { dismiss() } label: { MRIcon(glyph: .close, size: 22).foregroundStyle(MR.ink) }
+                Button { dismiss() } label: { MRRoundIcon(glyph: .close) }
                     .buttonStyle(.plain)
-                    .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel(T("common.close"))
             }
             .padding(.bottom, 8)
-            MRRule(strong: true)
             row(.camera, T("plus.scan"), T("plus.scan.sub", max(0, AppRecipe.freeReceiptsPerMonth - store.receiptsThisMonth)), action: onScan)
             MRRule()
             row(.pencil, T("plus.expense"), T("plus.expense.sub")) { choose(.expense) }
             MRRule()
             row(.plus, T("plus.income"), T("plus.income.sub")) { choose(.income) }
-            MRRule()
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
         .padding(.top, 18)
         .mrScreen()
     }
@@ -325,14 +323,14 @@ struct PlusMenu: View {
             HStack(spacing: 14) {
                 MRIcon(glyph: glyph, size: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).mr(.bodyBold)
+                    Text(title).mr(.bodyStrong)
                     Text(sub).mr(.note).foregroundStyle(MR.sub)
                 }
                 Spacer(minLength: 8)
-                MRIcon(glyph: .chevronRight, size: 16)
+                MRIcon(glyph: .chevronRight, size: 16).foregroundStyle(MR.mute)
             }
             .foregroundStyle(MR.ink)
-            .padding(.vertical, 12)
+            .padding(.vertical, 13)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
