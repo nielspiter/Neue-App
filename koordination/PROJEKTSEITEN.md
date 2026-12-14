@@ -117,3 +117,10 @@ Die Seite zeigt sie als Tabelle „Aufgaben im Einzelnen“ und in der Übersich
   eigene Zeile anhängen (alte bleiben), nach JEDEM Ergebnis sofort eintragen. Beispiele: Apotheken-Gehirn die Webseite, Milchglas der Download der App,
   Apps Bildschirmfotos (als Seite/Artefakt), Entwurfsseiten, Analysen, TestFlight-Hinweis. Reiter „Ergebnisse“ je Projekt (#p-<id>-ergebnisse) und Tabelle
   „Neueste Ergebnisse aller Projekte“ in der Übersicht. Jede Chat-Antwort an den Inhaber nennt zusätzlich den Link #p-<id>-ergebnisse.
+
+## Nachtrag 14.12.2026: Prozent bis Projektende und Arbeitsstunden (Inhaber)
+Die Seite rechnet je Projekt „Erledigt bis Projektende“ aus den Aufgaben: Stunden der erledigten Aufgaben (laufende halb) geteilt durch alle Stunden.
+Je Aufgabe darf `stunden` (geschätzte Arbeitsstunden) stehen; fehlt es, gilt je Abschnitt: Leitbild 1,5 · Soll 1,5 · Entwürfe 2,5 · Bau 4 · Test 2 ·
+Veröffentlichung 1,5 · sonst 2. Projekte ohne Aufgaben zeigen ihr `fortschritt`. Bitte `stunden` je Aufgabe ehrlich schätzen und bei Abschluss
+`stunden_ist` (tatsächlich) eintragen; Apotheken-Gehirn, KI-Baukasten, Milchglas und Mac legen ihre Aufgaben mit Stunden bis zum Endziel an.
+In der Übersicht: Summe der erledigten und aller Stunden und der Anteil in Prozent über alle Projekte.
