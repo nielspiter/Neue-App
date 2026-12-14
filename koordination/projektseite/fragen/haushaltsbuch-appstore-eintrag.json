@@ -1,0 +1,24 @@
+{
+ "id": "haushaltsbuch-appstore-eintrag",
+ "projekt": "haushaltsbuch",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Monatsrest“ (Haushaltsbuch) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Die App ist gebaut, der Prüflauf ist grün und das Hochladen ist bis zum letzten Schritt gelaufen (Lauf 49389842436: Apple kennt die App noch nicht). Anlegen kann den Eintrag nur Ihr Apple-Konto. Bis dahin baue ich das neue, leichte Aussehen ein.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Monatsrest: Haushaltsbuch“ (falls vergeben: „Monatsrest – Was bleibt“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.monatsrest“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: monatsrest. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
+ "erstellt": "2026-12-14T22:30:00Z"
+}
