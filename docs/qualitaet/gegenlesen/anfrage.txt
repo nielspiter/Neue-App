@@ -221,3 +221,6 @@ frage-name-wiederwert-1: docs/qualitaet/gegenlesen/eingabe/name-wiederwert-auftr
 frage-name-pflanzen-1: docs/qualitaet/gegenlesen/eingabe/name-pflanzen-auftrag.md
 # Lauf: Zeilenweise (Übersetzer) – Übersetzungen 8 Sprachen + Wörterbuch gegenlesen, nur Text, Konto 2
 sprachen-zeilenweise-1: docs/qualitaet/gegenlesen/eingabe/sprachen-zeilenweise-auftrag.md docs/qualitaet/gegenlesen/eingabe/sprachen-zeilenweise-texte.md
+# Wandklar: Astra-eigene Entwürfe (18:35) und Name/Symbol (19:40/19:50)
+frage-design-wandklar-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-wandklar-soll.md docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf/m-1.png docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf/m-2.png docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf/m-3.png docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf/m-4.png docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf/m-5.png docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf/m-6.png docs/qualitaet/gegenlesen/eingabe/design-wandklar-entwurf/m-7.png 
+frage-name-wandklar-1: docs/qualitaet/gegenlesen/eingabe/name-wandklar-auftrag.md
