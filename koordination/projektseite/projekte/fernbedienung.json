@@ -1,17 +1,17 @@
 {
   "id": "fernbedienung",
-  "name": "TV-Fernbedienung",
+  "name": "TV-Fernbedienung (Zapuno)",
   "bereich_id": "apps",
   "zustaendig": "Konto 2",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
-  "kurz": "Schaltpult: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-14T22:25:00+01:00",
+  "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
+  "aktualisiert": "2026-12-14T23:10:00+01:00",
   "von": "1 App-Programmierung › TV-Fernbedienung (Teil 3)",
   "ampel": "gruen",
   "fortschritt": 55,
-  "stand": "Teil 3: Namensprüfung (Websuche): Kanalo/Tivola/Telino/Dialto mit Konflikten; vorläufig Lampio (gelbe Meldelampe) vor Zaply und Panelo. 6 Logo-Entwürfe A–F, Astra-Auftrag frage-logo-schaltpult-1 eingereiht; Name und Entwürfe warten auf Astra.",
+  "stand": "Teil 3: Name „Zapuno“ entschieden (Claude + Astra). Google TV / Android TV gebaut (Kopplung mit Code, verschlüsselt), Farbtasten, App-Starter, Typenschild → Suche mit Marke; Prüflauf läuft. Logo-Runde mit Astra (8 Entwürfe) eingereiht.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Astra-Ergebnisse Name/Logo/Entwürfe einarbeiten, Google TV nachrüsten, TestFlight.",
+  "naechstes": "Logo mit Astra entscheiden, Namen in der App umstellen, TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -414,6 +414,27 @@
       "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/marke/NAME.md",
       "stunden": 1.0,
       "stunden_ist": 0.5
+    },
+    {
+      "nr": 40,
+      "phase": "Marke",
+      "titel": "Name mit Astra abstimmen und übernehmen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zapuno (beide Platz 1); Reserve Telemano, Dialto",
+      "link": "claude/project-thread-cznay1:koordination/entscheidungen/fernbedienung.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 41,
+      "phase": "Bau",
+      "titel": "Google TV / Android TV (Protokoll v2), Farbtasten, App-Starter Google TV",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "gebaut, Prüflauf läuft",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/Sources/TV/AndroidTV.swift",
+      "stunden": 3.0
     }
   ],
   "meilensteine": [

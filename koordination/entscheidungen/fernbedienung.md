@@ -8,3 +8,8 @@
 - 14.12.2026 20:10 Annahme A3 (Chat): Grundtasten gratis ohne Werbung; „Schaltpult Voll“ einmalig 9,99 € oder 4,99 €/Jahr; kein Wochenabo (Abweichung Messlatte Nr. 23 gemeldet).
 - 14.12.2026 20:10 Annahme (Chat): Nische gegen Apple 4.3 = Foto-Einrichtung vom Typenschild, Verbindungs-Prüfung im Klartext, Großtasten-Tafel mit Sperre. Apple TV ausgenommen.
 - 14.12.2026 20:10 Annahme (Chat): Gerätesuche ohne Multicast-Berechtigung (Bonjour + Unicast + IP von Hand), Berechtigung als Hürde H2 beantragen.
+
+- 2026-12-14 23:10 Wien · Entscheidung (Claude + Astra, Nachtrag 19:40: Ergebnis ohne Rückfrage übernehmen) · **App-Name „Zapuno“** (Zappen + uno),
+  Untertitel „Fernbedienung für deinen TV“. Astra Platz 1 (18/20, frage-name-schaltpult-1); Claude Runde 2: Kanalo fällt durch (bestehende IPTV-App „Kanalo“),
+  Lampio zu Recht kritisiert (klingt nach Lichtsteuerung) → Zapuno ebenfalls Platz 1. Websuche ohne Treffer; Marken-/Domainprüfung (EUIPO, DPMA, USPTO,
+  ÖPA, App Store) vor dem Einreichen = Hürde. Reserve: Telemano, Dialto. Arbeitsname „Schaltpult“ bleibt nur intern (Ordner, Zweig).
