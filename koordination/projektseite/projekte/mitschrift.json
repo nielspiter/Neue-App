@@ -20,8 +20,8 @@
  "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Prüflauf auf GitHub grün (Bau + 10 Tests). Testversion für TestFlight wird hochgeladen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
- "naechstes": "Testversion auf TestFlight, danach App-Store-Texte und Bildschirmfotos in 8 Sprachen.",
- "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
+ "naechstes": "Entwurfsseite neu (Grunddesign + 5 Varianten je Bildschirm), App nach den Empfehlungen umbauen; TestFlight sobald der App-Eintrag da ist.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (3 Minuten, Anleitung in der Frage), dann kommt die Testversion auf Ihr iPhone.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -71,11 +71,11 @@
   {
    "titel": "Erste Testversion (TestFlight)",
    "soll": "auf Ihrem iPhone",
-   "ist": "wird hochgeladen",
+   "ist": "gebaut; Hochladen wartet auf den App-Eintrag",
    "status": "laeuft",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": "App-Eintrag anlegen (3 Min.)"
   },
   {
    "titel": "Store-Texte, Fotos, Datenschutz in 8 Sprachen",
@@ -249,6 +249,26 @@
    "stunden_ist": 1
   },
   {
+   "nr": 13.5,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite neu: Grunddesign wählen (5 Farbwelten) + je Bildschirm 5 Varianten mit „So macht es Otter“ und Empfehlung",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 14.5,
+   "phase": "Bau",
+   "titel": "App auf empfohlenes Grunddesign und empfohlene Varianten umbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 5
+  },
+  {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
@@ -363,8 +383,8 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Hochladen läuft.",
-   "link": "",
+   "ergebnis": "Bau fertig; Hochladen braucht den App-Eintrag (Frage an Sie).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49301220227",
    "stunden": 2
   },
   {

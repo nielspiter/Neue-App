@@ -1,0 +1,24 @@
+{
+ "id": "mitschrift-appstore-eintrag",
+ "projekt": "mitschrift",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Wortlaut“ auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Der Prüflauf auf GitHub ist fehlerfrei (10 Tests bestanden), die App wurde fertig gebaut. Das Hochladen zu TestFlight scheiterte nur, weil der App-Eintrag fehlt – den kann nur Ihr Apple-Konto anlegen. Bis dahin arbeite ich weiter an der App.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Wortlaut: Mitschrift“ (falls vergeben: „Wortlaut – Gesprächsmitschrift“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.wortlaut“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: wortlaut. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; Lauf https://github.com/nielspiter/Neue-App/actions/runs/49301220227",
+ "erstellt": "2026-12-14T14:35:00Z"
+}
