@@ -618,3 +618,21 @@ eine andere App ist als die vom Marktführer.“
 5. Grenze nach unten: Eigenständigkeit darf die Bedienung nicht verschlechtern. Kriterium A (Hauptaufgabe schnell) darf durch den Umbau nicht unter 4 Punkte fallen.
 6. Nachprüfung jetzt in jedem App-Chat für alle Bildschirme; Durchfallende Bildschirme im Aufbau neu entwerfen (Ablauf und Funktionen bleiben). Ergebnis je Bildschirm
    in `abstand` (Aufbau-Punkte a–f gleich/anders, Ergebnis der Gegenprobe) und in Apps/<App>/entwuerfe/bewertung.md. Ohne Pause weiterbauen.
+
+## Nachtrag 14.12.2026 ca. 17:45 Wien: Design-Abstimmung Claude ⇄ Astra (GPT-6.3) für alle Entwurfs-Auswahlen (Inhaber, bindend, alle Apps)
+Inhaber: „… überarbeite nochmal alles … neue optimale Wahl … von 2 Prüfern durchgewunken … mit Astra, dem neuen Modell 6.3 … so lange miteinander diskutiert,
+bis ihr beide eine Auswahl habt, die ihr am besten findet nach allen Kriterien.“ Ziel: Platz 1 ist klar eigenständig UND besser, eindeutiger, verständlicher,
+leichter zu bedienen als der Marktführer.
+Ablauf je App (Konzept 15:40, 16:30, 17:00, 17:15, 17:30 muss vorher umgesetzt sein):
+1. Claude (App-Chat) überarbeitet alle Bildschirme und Grundstile nach allen Regeln, bewertet A–F und Abstand, wählt Platz 1 je Bildschirm.
+2. Astra-Runde 1 (blind): über qa/gegenlesen.py (Standardmodell jetzt gpt-6.3-astra) mit Auftrag docs/qualitaet/gegenlesen/eingabe/design-<app>-auftrag.md
+   und den Bildern aller Varianten + Marktführer (je Lauf höchstens 16 Bilder, sonst in Teile je Bildschirmgruppe). Astra bewertet A–F und Abstand OHNE unsere
+   Wahl zu kennen und nennt je Bildschirm seinen Platz 1 mit Verbesserungen.
+3. Runde 2–3 (Erwiderung): Bei Abweichung schreibt Claude eine Stellungnahme oder verbessert den Entwurf (oder übernimmt Astras Vorschlag); Astra antwortet.
+   Höchstens 3 Runden je App. Einig = beide nennen dieselbe Variante als beste und kein Einwand mit Gewicht „hoch“ bleibt.
+4. Keine Einigung nach 3 Runden: die Variante mit der höheren Durchschnitts-Summe beider Bewerter; Streitpunkt als Frage auf die Projektseite (mit Bildern),
+   gebaut wird trotzdem sofort mit diesem Ergebnis.
+5. Ergebnis: Apps/<App>/entwuerfe/abstimmung.md (Runden, Punkte beider, Einigung), Entwurfs-Frage mit `bewertung` (Claude, Astra), `abstand`, `einigung`.
+Kosten: Astra ca. 0,05–0,30 $ je Aufruf (8 $/40 $ je 1 Mio. Token, Quelle: Preislisten OpenRouter u. a., 14.12.2026). Rahmen für diese Abstimmung über alle Apps:
+höchstens 40 $ (Freigabe Inhaber durch seinen Auftrag 14.12.); jede Zeile in docs/qualitaet/kosten.md; bei 40 $ anhalten und als Frage melden.
+Reihenfolge der Läufe: Workflow „Konzept-Gegenlesen“ läuft nacheinander; jede App trägt ihre Zeile in docs/qualitaet/gegenlesen/anfrage.txt ein (fetch + rebase).

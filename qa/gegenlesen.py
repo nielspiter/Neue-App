@@ -21,9 +21,9 @@ MAX_BILDER_VIDEO = 480
 PAKET_VIDEO = 40
 MAX_ZEICHEN_VIDEO = 400000
 # Vorgabe des Inhabers (28.11.2026): nur das stärkste Modell, kein Rückfall auf ein schwächeres.
-MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra")]
+MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.3-astra")]
 STUFE = os.environ.get("GEGENLESE_STUFE", "high")
-PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
+PREISE = {"gpt-6.3-astra": (8.0, 40.0), "gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
 # Gutachter-Versuch (Niels 2.12.2026, einmalig, kein Dauerbetrieb): weitere Modelle über OpenRouter neben Astra.
 # GEGENLESE_ANBIETER=openrouter, GEGENLESE_MODELL=<Kennung>, GEGENLESE_ZEILE=<eine Anfrage-Zeile>,
 # GEGENLESE_OHNE_BILDER=1 wenn das Modell keine Bilder liest, GEGENLESE_PREIS_IN/OUT = Listenpreis je 1 Mio. Token.
