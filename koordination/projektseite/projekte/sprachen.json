@@ -3,61 +3,66 @@
  "name": "Sprachen lernen",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (Reserve).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "Duolingo (Abgleich Babbel)",
+ "kurz": "Wortfang: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
+ "aktualisiert": "2026-12-14 20:00 Wien",
+ "von": "1 App-Programmierung › Sprachen lernen (Konto 2)",
+ "ampel": "grün",
+ "fortschritt": 12,
+ "stand": "Leitbild (Duolingo) und Soll fertig; eigener Nutzen: eigene Fotos werden Lern-Szenen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe: 5 Grundstile + je Bildschirm 5 Varianten, Astra entwirft mit (Ziel 16.12.).",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Duolingo klarer Branchenführer: 1.037,6 Mio. $ Umsatz 2025, 56,5 Mio. tägl. Nutzer, 4,7★ bei ~5,4 Mio. (US). Abgleich Babbel. DE-Zahlen offen.",
+   "link": "Apps/Wortfang/LEITBILD.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Beschreibung/Preise ausgewertet (Super US 83,99 $/Jahr; Max wird eingestellt). Bildschirmfotos per Video nachholen.",
+   "link": "Apps/Wortfang/LEITBILD.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Blog: Pfad (2022), Reiter-Umbau (Feb. 2026), Energie statt Herzen, Üben-Reiter 2026.",
+   "link": "Apps/Wortfang/LEITBILD.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob: spielerisch, Serie. Klagen: Energie sperrt auch bei richtigen Antworten, Kurs-Umbauten, Abo/Kündigung, Werbung, Lehrbuch-Wortschatz.",
+   "link": "Apps/Wortfang/LEITBILD.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "Websuche fand keine Video-Links; Auftrag an den Video-Chat mit Suchbitte gestellt.",
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 6,
@@ -66,43 +71,48 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste mit Quellen in LEITBILD.md Abschnitt 5.",
+   "link": "Apps/Wortfang/LEITBILD.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md: Menüleiste, Pfad-Startseite, Lektion ~25–35 Tipps, Bezahlseite.",
+   "link": "Apps/Wortfang/LEITBILD.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Wortfang – eigene Fotos werden Szenen, Wiederholung nach Plan ohne Strafe, Text-Fotos, Startpaket; nur Foto verlässt das Handy (Kernfunktion).",
+   "link": "Apps/Wortfang/SOLL.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "floating · counter · tiles · links · calm · rings (frei).",
+   "link": "Apps/Wortfang/SOLL.md (claude/sprachen-leitbild)",
+   "stunden": 1
   },
   {
    "nr": 11,
@@ -111,7 +121,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 12,
@@ -120,7 +131,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 13,
@@ -129,7 +141,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 14,
@@ -138,7 +151,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 15,
@@ -147,7 +161,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 16,
@@ -156,7 +171,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 17,
@@ -165,7 +181,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 18,
@@ -174,7 +191,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 19,
@@ -183,7 +201,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 20,
@@ -192,7 +211,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "phase": "Bau",
@@ -201,7 +221,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 1
   },
   {
    "nr": 22,
@@ -210,7 +231,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 23,
@@ -219,7 +241,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 24,
@@ -228,7 +251,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 25,
@@ -237,7 +261,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 26,
@@ -246,7 +271,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 27,
@@ -255,7 +281,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 28,
@@ -264,7 +291,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 29,
@@ -273,11 +301,109 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Markenname „Wortfang“ prüfen (DPMA/EUIPO, App Store)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Fotos an KI-Anbieter – Datenblatt und Zustimmung vor dem ersten Foto",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: KI-Wortqualität – Prüfliste 200 Alltagswörter je Lernsprache vor Freigabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
   }
  ],
- "meilensteine": [],
- "festlegungen": [],
- "verlauf": [],
- "ergebnisse": []
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
+   "datum": "2026-12-16",
+   "schaetzung": true
+  },
+  {
+   "titel": "Bau erste Fassung (8 Sprachen)",
+   "datum": "2026-12-21",
+   "schaetzung": true
+  },
+  {
+   "titel": "Prüflauf + TestFlight",
+   "datum": "2026-12-23",
+   "schaetzung": true
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "datum": "2027-01-08",
+   "schaetzung": true
+  },
+  {
+   "titel": "App-Store-Texte und Bilder in 8 Sprachen",
+   "datum": "2027-01-15",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store (nach Ihrem Ja)",
+   "datum": "2027-01-29",
+   "schaetzung": true
+  }
+ ],
+ "festlegungen": [
+  {
+   "datum": "2026-12-14",
+   "text": "Arbeitsname Wortfang; Leitbild Duolingo; Foto verlässt das Handy nur zur KI-Auswertung (Kernfunktion, Datenblatt)."
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Start, Leitbild und Soll erstellt."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Duolingo",
+   "repo_pfad": "Apps/Wortfang/LEITBILD.md",
+   "zweig": "claude/sprachen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept Wortfang",
+   "repo_pfad": "Apps/Wortfang/SOLL.md",
+   "zweig": "claude/sprachen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_anmeldung": "ja",
+  "icloud_abgleich": "nein (eigenes Duolingo-Konto mit Server-Abgleich)",
+  "webversion": "ja (duolingo.com)",
+  "folge": "Soll Schritt 2: Abgleich über iCloud des Nutzers, Webversion nachrangig"
+ }
 }

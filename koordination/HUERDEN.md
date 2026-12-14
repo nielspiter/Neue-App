@@ -34,3 +34,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | instrument | Mikrofon (Stimmgerät, Aufnahme) und Kamera: Zweckangaben, Daten auf dem Gerät | Apple/Daten | Zweck-Texte in 8 Sprachen, Datenblatt | Chat | offen |
 | instrument | Preis und Abo-Stufen (Annahme 4,99 €/Monat, 29,99 €/Jahr) | Geld | Preis bestätigen | Inhaber | offen |
 | instrument | Apple 4.3: Kategorie Musik-Lernen voll | Apple | Nische „eigene Noten üben, jedes Instrument“ im Prüfhinweis begründen | Chat | offen |
+| sprachen | Markenname „Wortfang“ | Recht | DPMA/EUIPO/App Store prüfen | Chat, dann Inhaber | offen |
+| sprachen | Fotos an KI-Anbieter | Daten verlassen das Handy | Datenblatt + Zustimmung vor erstem Foto (Kernfunktion, erlaubt 19:00) | Chat | offen |
+| sprachen | Qualität KI-Wörter/Artikel | Qualität/Apple | Prüfliste 200 Wörter je Lernsprache | Chat | offen |
