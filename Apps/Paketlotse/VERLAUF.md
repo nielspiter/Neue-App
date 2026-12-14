@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-14 22:50 Wien · Konto 2 · Wecker + auftraege.md 22:00/22:10 („Engstellen zuerst: Name …“) · Ergebnis: 8 eigene Namen (Platz 1 Stampo), Astra-Auftrag Name + Symbol gestellt; Astras 16 Entwürfe abgelegt und gerendert (entwuerfe/astra).
 - 2026-12-14 21:55 Wien · Konto 2 · (Schritt) Bau-Liste Punkt 2 Hinzufügen · Ergebnis: Ändern/Einfügen/Abbrechen vorhanden; Stempel „Erkannt“ im Briefmarke-Stil. Prüflauf 1/4/5 fand keinen Mac, Bau neu angestoßen.
 - 2026-12-14 21:35 Wien · Konto 2 (wieder da nach Neustart des Chats) · (Schritt) Bau-Liste Punkt 1 Start · Ergebnis: heutige Sendungen direkt unter dem Satz, dann Abholscheine, Wochenband darunter (entfällt bei sehr großer Schrift), Stationen-Striche aus den Zeilen entfernt; danke an Konto 1 für Punkte 4 und 5.
 - 2026-12-14 21:25 Wien · Konto 1 (Wecker, Konto 2 ruhig) · (Schritt) Bau-Liste Punkt 5 Retouren · Ergebnis: zwei Summen („noch zurückzuschicken“ / „Erstattung ausstehend“), je Rücksendung die nächste Handlung, Frist-Lineal raus; Test. Offen aus Punkt 5: Zustand „angekommen“, Teilerstattung. Noch nicht gebaut.

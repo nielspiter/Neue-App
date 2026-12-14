@@ -63,6 +63,15 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 ## Konto 1, 14.12. 20:25 Wien (ein Schritt)
 - Bau-Liste Punkt 4 (Abholen) umgesetzt: `PickupFullscreen` in `Sources/Views/PickupView.swift`, Datum im `PickupTicket` (`Brand.swift`), 3 neue Texte in 8 Sprachen. **Noch nicht gebaut** – beim nächsten Prüflauf mitprüfen. Punkt 5 (Retouren: zwei Summen, nächste Handlung, Lineal raus; `Ledger.nextStep`) 21:25 umgesetzt, offen daraus: „angekommen“, Teilerstattung. Offene Punkte: 1–3, 6–9. Beides noch nicht gebaut.
 
+## Stand 14.12.2026 22:50 Wien (Konto 2)
+- Astra-Bau-Liste: 1 Start (Konto 2), 2 Hinzufügen (Konto 2), 4 Abholen und 5 Retouren (Konto 1, als Konto 2 3 h weg war) gebaut; offen 3 Detail-Feinheiten
+  (Quelle/Abrufzeit, „Als erhalten markieren“), 6 Ich, 7 Einstieg, 8 Plus-Aktionsblatt, 9 Zackenrand sparsamer. Prüflauf 9ff6ffb0 (1/4/5) bekam keinen Mac,
+  neu angestoßen (Lauf 49384767943).
+- Astras eigene Entwürfe: `entwuerfe/astra/` (16 Bilder). Nächster Schritt Design: blinde Runde 2 über ALLE (unsere überarbeiteten + Astras).
+- NAME hat Vorrang (SOLL.md 22:00): Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Stampo, 2 Paqo, 3 Colibox); Astra-Auftrag `frage-name-paket-1`
+  (cznay1, eigene 8 Namen + Bewertung aller + 3 SVG-Symbole). Danach: Name übernehmen (ohne Rückfrage), Markenidee, Symbol, Stil anpassen, `marke/` füllen,
+  Namensrisiko in koordination/HUERDEN.md.
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |
