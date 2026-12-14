@@ -39,13 +39,19 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
   (16 fehlen noch; wichtigste Lücken: Teilen-Erweiterung, Einkaufsliste teilen/exportieren, Sicherung/Import aus Paprika, Tags/Filter/Favoriten, „gekocht“-Anzeige
   und Plan verschieben). Achtung: ReciMe fasst Zutaten evtl. inzwischen zusammen (WhistleOut) → Vorsprung V1 prüfen (Video Nr. 14).
 
+## Stand 14.12. ca. 22:10 Wien
+- Astra Runde 1 (`docs/qualitaet/gegenlesen/frage-design-rezepte-1.md`): einig 6/8 + Grundstil; Runde 2 als `frage-design-rezepte-2` eingereiht (Tafeln `eingabe/design-rezepte/r2/`).
+  Runde 2 bereits in der App (Commit 5419cd05: Bon-Reiter-Menüleiste, Kochmodus mit Stand-Merken, Einkauf „Im Laden“, Kleinpunkte). `entwuerfe/abstimmung.md` führt die Runden.
+- Katalog-Abgleich `recherche/katalog-abgleich.md` (45 Videos): V1 vorläufig bestätigt; 8 Funktionen eingebaut (bcd4b2d6). Teilen-Erweiterung = Fassung 2 (Aufgabe 41).
+- Prüflauf 49387592778 (Stand 5419cd05) läuft – bei Rot Logs lesen, beheben.
+- Bekannte Kleinigkeit: „Rezept einlesen“ im Plus-Blatt liest die Zwischenablage direkt → iOS fragt „Einfügen erlauben?“ (bewusst; PasteButton nur auf „Anderen Link eintippen“).
+
 ## Nächster Schritt (Konto 2)
-1. Jede Runde: Prüflauf prüfen (`gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/rezepte-leitbild&per_page=1"`); bei Fehlern Logs lesen, beheben, EIN neuer Lauf.
-2. Astra-Ergebnisse lesen, sobald da: Design Runde 2 (Erwiderung, mit Astras eigenen Entwürfen, blind gemeinsam) → `entwuerfe/abstimmung.md`; Name: beide Listen
-   blind gemeinsam bewerten (Runde 2 an Astra), Ergebnis übernehmen → Markenidee → Symbol (Claude ≥ 3 SVG in `marke/`) → Stil an Marke anpassen.
-3. Entwurfs-Frage `fragen/rezepte-entwuerfe.json` angelegt (erledigt – vorab freigegeben); nach Astra-Ergebnis aktualisieren. Astra-Läufe: wenn offene Zeilen und kein Lauf „Konzept-Gegenlesen“ läuft, per workflow dispatch starten (SOLL.md 20:20).
-4. Lücken aus `recherche/funktionsliste.md` als Aufgaben auf die Projektseite, die wichtigsten in Fassung 1 einplanen.
-5. Danach TestFlight (App-Eintrag bei Apple nötig, Frage `rezepte-appstore-eintrag`).
+1. Prüflauf auswerten; Astra Runde 2 auswerten (Einigung? sonst Runde 3), `abstimmung.md` und Entwurfs-Frage aktualisieren.
+2. Name: sobald `frage-name-rezepte-1.md` da ist, Claude- und Astra-Namen blind gemeinsam bewerten (Runde 2 an Astra), übernehmen, Markenidee, Symbol (Claude ≥ 3 SVG + Astras), Stil prüfen.
+3. Astra-Entwürfe (`frage-design-rezepte-entwurf-1.md`) rendern nach `entwuerfe/astra/` und in die Abstimmung einbeziehen (SOLL.md 18:35).
+4. Videos bis 75 (Video-Chat), bei 75 erneut gegen Katalog prüfen (SOLL.md 23:40).
+5. TestFlight, sobald App-Eintrag bei Apple besteht (Frage `rezepte-appstore-eintrag`).
 
 ## Nächster Schritt laut Konto 1 (älter, 15:35 UTC)
 1. Prüflauf 49300067646 (Commit 672a5a0b8): Bau-Job nie gestartet, nach 45 Min Mac-Wartezeit abgebrochen (kein Code-Fehler).
