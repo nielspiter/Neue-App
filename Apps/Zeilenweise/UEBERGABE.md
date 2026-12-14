@@ -1,6 +1,6 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
-Stand 14.12.2026 ca. 21:00 Wien · Konto 2 · Chat „1 App-Programmierung › Übersetzer“ · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
+Stand 14.12.2026 ca. 24:00 Wien · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 2)“ · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 
 ## Erledigt
 - Leitbild iTranslate + Nischen-Abgleich Transkribus – `LEITBILD.md` (Aufgaben 1–4, 7, 8; App-Store-Seite nur über Suchauszüge).
@@ -16,17 +16,26 @@ Stand 14.12.2026 ca. 21:00 Wien · Konto 2 · Chat „1 App-Programmierung › �
   in anfrage.txt (cznay1). Ergebnis erscheint als `docs/qualitaet/gegenlesen/frage-design-zeilenweise-entwurf-1*.md`.
 - Blinde Zweitbewertung durch Claude-Unter-Agent: siehe `entwuerfe/abstimmung.md` (sobald da).
 
+- **Fassung 1 gebaut (Teil 2)**, Commit b8a37720: alle 7 Bildschirme nach Platz 1, Stil zentral (`Sources/Style.swift`), 8 Sprachen mit
+  Sprachauswahl (`Sources/L10n.swift`, sofort wirksam über `.id`), Wörterbuch 40 Begriffe, Demo „Feldpost 1916“ (`beispielseite.py`),
+  Tests (`Tests/ZeilenweiseTests.swift`), Bildschirmfoto-Liste, Symbol (Platzhalter), `docs/zeilenweise/privacy.html|support.html`.
+  Proxy-Rezept: `target_language` (Tests 95/95). `scripts/aktive_apps.txt` auf diesem Zweig = nur Zeilenweise.
+  Übersetzungen FR/ES/IT/PT/NL/PL von Unter-Agenten (Skripte im Scratchpad, nicht dauerhaft); zweites Gegenlesen steht noch aus.
+
 ## Nächste Schritte
 1. Astra-Ergebnis lesen, Astras HTML zu Bildern rendern (entwuerfe/astra/), alle Entwürfe gemeinsam bewerten, bis 3 Runden → Platz 1 (vorab freigegeben).
 2. (erledigt bis auf Astra) Entwürfe: STILREGISTER lesen; 5 eigene Grundstile (kein Sepia/Creme-Klischee); Bildschirme: Lesen (Start/Mappe-Übersicht), Fotografieren,
    Ergebnis zeilenweise, Wort-Detail, Wörterbuch, Ich/Sprache, Bezahlseite; je Bildschirm Marktführer-Nachzeichnung + 4 eigene;
    Astra-Entwürfe + Abstimmung (qa/gegenlesen.py, Workflow „Konzept-Gegenlesen“ – Zeile in docs/qualitaet/gegenlesen/anfrage.txt); Platz 1 bauen.
-3. Bau mit Platz 1 sofort beginnen (Stil Lichttisch, Empfehlungen x-2), nicht auf Astra warten: `cp -R Apps/Restlos Apps/Zeilenweise/…`-Muster
+3. (erledigt, Fassung 1) Bau mit Platz 1 sofort beginnen (Stil Lichttisch, Empfehlungen x-2), nicht auf Astra warten: `cp -R Apps/Restlos Apps/Zeilenweise/…`-Muster
    nach docs/NEUE_APP_HINZUFUEGEN.md (Restlos als Vorlage, `.premium` + `.textRole`), appID `zeilenweise`, Models.swift passend zum Proxy-Schema
    (lines[].top/bottom für den Zeilen-Streifen), Views: Lesen, Ergebnis zeilenweise, Wort-Detail, Mappe, Wörterbuch (lokale JSON-Liste), Ich mit
    Sprachauswahl (L10n.swift, 8 Sprachen), Demo-JSON (Feldpost 1916). Theme zentral, damit Grundstil/Varianten austauschbar bleiben.
 4. Erkennungs-Probe mit gemeinfreien Kurrent-/Latein-Seiten (H3), Kosten je Seite messen (H4).
-5. check_strings, Prüflauf (CI), TestFlight.
+5. check_strings (grün), Prüflauf (CI) läuft seit b8a37720 – Fehler beheben, bis grün; dann TestFlight (Workflow „TestFlight“, Ordner Zeilenweise,
+   höchstens 1×/Tag) und Bildschirmfotos (Commit mit `[fotos]`).
+6. Name + Logo (Aufträge 19:40/19:50): ≥ 8 Namen, ≥ 3 Symbole, Prüfung, Astra; „Zeilenweise“ ist deutsch und für 8 Sprachen fraglich.
+7. Wörterbuch-Bedeutungen in FR/ES/IT/PT/NL/PL; Übersetzungen gegenlesen lassen.
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum | Schätzung |

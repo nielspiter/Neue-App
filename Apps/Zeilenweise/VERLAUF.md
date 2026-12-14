@@ -4,3 +4,5 @@
 |---|---|---|---|
 | 14.12.2026 ~20:00 Wien | Konto 2 | „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch.“ (Startauftrag uebersetzer.md) | Zweig `claude/uebersetzer-leitbild`, Leitbild iTranslate, Nische alte Handschrift, Soll-Konzept |
 | 14.12.2026 ~21:15 Wien | Konto 2 | (Wecker/Startauftrag) | Aufbau-Variante, Proxy-Rezept, eigene Entwürfe, blinde Zweitbewertung einig (7/7), Astra-Auftrag in Warteschlange; Übergabe an Teil 2 |
+
+| 14.12.2026 ~24:00 | Konto 2 (Teil 2) | Startauftrag Teil 2: „Bau mit Platz 1 … 8 Sprachen mit Sprachauswahl, Theme zentral“ | Fassung 1 gebaut und hochgeladen (b8a37720), Prüflauf läuft, Projektseite + Meldung aktualisiert |
