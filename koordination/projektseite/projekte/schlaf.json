@@ -515,7 +515,8 @@
     {
       "titel": "Design-Abstimmung mit Astra (Runde 1 blind + Astra-Entwürfe), Platz 1 einbauen",
       "status": "laeuft",
-      "phase": "Entwürfe"
+      "phase": "Entwürfe",
+      "ergebnis": "Runde 1: Astra wählte A–D/Stil 5 (ohne eigene), Claude blind die Astra-Entwürfe/Stil 6 „Nachtdruck“; Runde 2 (frage-design-nachtbuch-2) angefragt, Ich + Nachtbildschirm von Claude in Nachtdruck ergänzt"
     }
   ],
   "ergebnisse": [
@@ -610,6 +611,6 @@
       "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
     }
   ],
-  "aktualisiert": "2026-12-14T16:20:00Z",
+  "aktualisiert": "2026-12-14T17:25:00Z",
   "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
 }
