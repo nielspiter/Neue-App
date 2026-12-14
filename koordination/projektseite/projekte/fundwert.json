@@ -1,5 +1,5 @@
 {
-  "name": "Fundwert (Antiquitäten)",
+  "name": "Estimaro (Antiquitäten, früher Fundwert)",
   "zustaendig": "Konto 1",
   "leitbild": "AntiqSnap (Abgleich Curio; WorthPoint nur Marken-Suche)",
   "leitbild_info": {
@@ -314,9 +314,9 @@
       "nr": "14.8",
       "phase": "Entwurf",
       "titel": "Internationaler Name + Logo (Claude + Astra, SOLL.md 19:40/19:50)",
-      "status": "laeuft",
-      "datum": "",
-      "ergebnis": "Claude: 8 Namen (Platz 1 Valoro), 3 Symbole (Apps/Fundwert/marke/); Astra-Auftrag frage-name-fundwert-1",
+      "status": "erledigt",
+      "datum": "14.12.2026",
+      "ergebnis": "Estimaro (Claude 18/20, Astra 17/20 Platz 1), Symbol messendes E monochrom, Apps/Fundwert/marke/NAME.md",
       "link": "",
       "stunden": 2
     },
@@ -339,6 +339,16 @@
       "ergebnis": "",
       "link": "",
       "stunden": 0.5
+    },
+    {
+      "nr": "14.11",
+      "phase": "Entwurf",
+      "titel": "Projektstandard Design (23:25): Grundstil umstellen, Entwürfe v2, Blindtest Claude + Astra",
+      "status": "laeuft",
+      "datum": "",
+      "ergebnis": "Grundstil „Galerie“ gebaut (Weiß, SF Pro, Monochrom); Entwürfe v2 und Blindtest offen",
+      "link": "",
+      "stunden": 3
     },
     {
       "nr": 15,
@@ -499,7 +509,7 @@
       "stunden": 1.5
     }
   ],
-  "aktualisiert": "2026-12-14 22:20 Wien",
+  "aktualisiert": "2026-12-14 23:45 Wien",
   "von": "1 App-Programmierung › Fundwert (Antiquitäten) (Konto 2)",
   "links": [
     {
@@ -523,10 +533,10 @@
   ],
   "ampel": "gruen",
   "fortschritt": 60,
-  "stand": "Bau 49345759957 grün. Zweiter Bau 49382143846 wartete auf einen freien Mac-Rechner und wurde abgebrochen (kein Code-Fehler), neu angestoßen. Antworten auf Fragen jetzt gegliedert. Name: Valoro/Provena/Antiqo, Astra-Antwort ausstehend.",
+  "stand": "Name Estimaro (Claude + Astra beide Platz 1), Symbol „messendes E“. Aussehen nach Projektstandard Design umgestellt (Weiß, feine Karten, Systemschrift, Schwarz als Akzent; Stempel/Papier entfernt). Prüflauf 49406218641 läuft.",
   "stand_datum": "14.12.2026",
   "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
-  "naechstes": "Astra-Namensrunde auswerten und Namen übernehmen; Aufnahme „Foto 2 · freiwillig“ und Profil umbauen; dann TestFlight",
+  "naechstes": "Prüflauf prüfen; Entwürfe v2 im neuen Standard + Blindtest (Claude-Unter-Agent, Astra); App-Symbol einbauen; TestFlight",
   "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
   "meilensteine": [
     {
