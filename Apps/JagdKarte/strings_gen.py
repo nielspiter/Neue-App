@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Erzeugt Resources/de.lproj und en.lproj/Localizable.strings der Jagd-Karte (eine Quelle für beide Sprachen).
-Aufruf aus dem App-Ordner: python3 strings_gen.py"""
+"""Erzeugt Resources/<sprache>.lproj/Localizable.strings und InfoPlist.strings der Jagd-Karte in 8 Sprachen.
+Quelle: DE/EN hier in S, die übrigen Sprachen in i18n/<sprache>.json (gleiche Schlüssel, übersetzt aus i18n/quelle.json,
+von einem zweiten Modell gegengelesen). Nach jeder Änderung an S: i18n/quelle.json neu schreiben (python3 strings_gen.py --quelle),
+die neuen Schlüssel in allen i18n/<sprache>.json ergänzen, dann python3 strings_gen.py. Aufruf aus dem App-Ordner."""
+import json
 import pathlib
+import re
+import sys
 
 S = {
  # Menü und Allgemeines
@@ -147,18 +152,52 @@ S = {
  "plan.s4": ("Strecke eintragen", "Log your harvest"), "plan.s4.d": ("Abschüsse und Sichtungen mit wenigen Tipps.", "Harvests and sightings in a few taps."),
  "plan.privacy": ("Alle Einträge werden nur auf diesem iPhone gespeichert. Keine Flurstücke, kein Konto.", "All entries are saved on this iPhone only. No parcels, no account."),
  "plan.go": ("Zur Karte", "Go to map"),
+ # Sprache (Inhaber 14.12.2026)
+ "me.language": ("Sprache", "Language"), "me.language.system": ("Wie das iPhone", "Same as iPhone"),
+ "me.language.footer": ("Gilt sofort für alle Texte dieser App.", "Applies at once to all texts in this app."),
 }
 
-def esc(s):
-    return s.replace("\\", "\\\\").replace('"', '\\"')
+PLIST = {
+ "NSLocationWhenInUseUsageDescription": ("Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
+                                         "Jagd-Karte shows your location on the map and uses it for new entries. It is saved on your iPhone only."),
+ "NSPhotoLibraryUsageDescription": ("Für Fotos zu einem Abschuss (nur auf deinem iPhone).", "For photos of a harvest (on your iPhone only)."),
+}
+LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+here = pathlib.Path(__file__).resolve().parent
+PH = re.compile(r"%(?:\d\$)?[@dfs%]")
 
-root = pathlib.Path(__file__).resolve().parent / "Resources"
-for i, lang in enumerate(["de", "en"]):
-    d = root / f"{lang}.lproj"
+
+def esc(s):
+    return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def table(lang):
+    if lang in ("de", "en"):
+        i = 0 if lang == "de" else 1
+        t = {k: v[i] for k, v in S.items()}
+        t.update({f"plist.{k}": v[i] for k, v in PLIST.items()})
+        return t
+    return json.loads((here / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+
+
+if "--quelle" in sys.argv:
+    q = {k: {"de": v[0], "en": v[1]} for k, v in S.items()}
+    q.update({f"plist.{k}": {"de": v[0], "en": v[1]} for k, v in PLIST.items()})
+    (here / "i18n" / "quelle.json").write_text(json.dumps(q, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    sys.exit(0)
+
+de = table("de")
+for lang in LANGS:
+    t = table(lang)
+    missing = set(de) - set(t)
+    extra = set(t) - set(de)
+    bad = [k for k in de if k in t and sorted(PH.findall(de[k])) != sorted(PH.findall(t[k]))]
+    if missing or extra or bad:
+        sys.exit(f"{lang}: fehlend {sorted(missing)[:5]}, zu viel {sorted(extra)[:5]}, Platzhalter falsch {bad[:5]}")
+    d = here / "Resources" / f"{lang}.lproj"
     d.mkdir(parents=True, exist_ok=True)
-    lines = [f'"{k}" = "{esc(v[i])}";' for k, v in S.items()]
+    lines = [f'"{k}" = "{esc(t[k])}";' for k in de if not k.startswith("plist.")]
     (d / "Localizable.strings").write_text("/* Erzeugt von strings_gen.py */\n" + "\n".join(lines) + "\n", encoding="utf-8")
-    perm = ("Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert."
-            if lang == "de" else "Jagd-Karte shows your location on the map and uses it for new entries. It is saved on your iPhone only.")
-    (d / "InfoPlist.strings").write_text(f'"NSLocationWhenInUseUsageDescription" = "{perm}";\n"NSPhotoLibraryUsageDescription" = "{"Für Fotos zu einem Abschuss (nur auf deinem iPhone)." if lang=="de" else "For photos of a harvest (on your iPhone only)."}";\n', encoding="utf-8")
-print(len(S), "Schlüssel")
+    plist = [f'"{k}" = "{esc(t["plist." + k])}";' for k in PLIST]
+    (d / "InfoPlist.strings").write_text("\n".join(plist) + "\n", encoding="utf-8")
+print(len(S), "Schlüssel,", len(LANGS), "Sprachen")

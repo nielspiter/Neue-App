@@ -1,0 +1,1142 @@
+{
+ "tab.map": {
+  "de": "Karte",
+  "en": "Map"
+ },
+ "tab.log": {
+  "de": "Strecke",
+  "en": "Harvest"
+ },
+ "tab.sit": {
+  "de": "Ansitz",
+  "en": "Hunt"
+ },
+ "tab.me": {
+  "de": "Ich",
+  "en": "Me"
+ },
+ "common.cancel": {
+  "de": "Abbrechen",
+  "en": "Cancel"
+ },
+ "common.close": {
+  "de": "Schließen",
+  "en": "Close"
+ },
+ "common.delete": {
+  "de": "Löschen",
+  "en": "Delete"
+ },
+ "common.done": {
+  "de": "Fertig",
+  "en": "Done"
+ },
+ "common.save": {
+  "de": "Sichern",
+  "en": "Save"
+ },
+ "entry.title": {
+  "de": "Eintragen",
+  "en": "Add"
+ },
+ "entry.harvest": {
+  "de": "Abschuss",
+  "en": "Harvest"
+ },
+ "entry.harvest.d": {
+  "de": "Ort, Zeit und Sitz werden übernommen",
+  "en": "Place, time and stand are filled in"
+ },
+ "entry.sighting": {
+  "de": "Sichtung",
+  "en": "Sighting"
+ },
+ "entry.sighting.d": {
+  "de": "Wild gesehen: Art, Anzahl, Uhrzeit",
+  "en": "Game seen: species, number, time"
+ },
+ "entry.facility": {
+  "de": "Einrichtung",
+  "en": "Facility"
+ },
+ "entry.facility.d": {
+  "de": "Hochsitz, Kanzel, Kirrung, Wildkamera …",
+  "en": "High seat, blind, bait site, trail camera …"
+ },
+ "entry.revier": {
+  "de": "Revier zeichnen",
+  "en": "Draw hunting ground"
+ },
+ "entry.revier.d": {
+  "de": "Grenze Punkt für Punkt auf der Karte",
+  "en": "Boundary point by point on the map"
+ },
+ "species.reh": {
+  "de": "Rehwild",
+  "en": "Roe deer"
+ },
+ "species.schwarzwild": {
+  "de": "Schwarzwild",
+  "en": "Wild boar"
+ },
+ "species.rotwild": {
+  "de": "Rotwild",
+  "en": "Red deer"
+ },
+ "species.damwild": {
+  "de": "Damwild",
+  "en": "Fallow deer"
+ },
+ "species.sikawild": {
+  "de": "Sikawild",
+  "en": "Sika deer"
+ },
+ "species.muffelwild": {
+  "de": "Muffelwild",
+  "en": "Mouflon"
+ },
+ "species.gamswild": {
+  "de": "Gamswild",
+  "en": "Chamois"
+ },
+ "species.fuchs": {
+  "de": "Fuchs",
+  "en": "Fox"
+ },
+ "species.dachs": {
+  "de": "Dachs",
+  "en": "Badger"
+ },
+ "species.waschbaer": {
+  "de": "Waschbär",
+  "en": "Raccoon"
+ },
+ "species.marderhund": {
+  "de": "Marderhund",
+  "en": "Raccoon dog"
+ },
+ "species.steinmarder": {
+  "de": "Steinmarder",
+  "en": "Stone marten"
+ },
+ "species.iltis": {
+  "de": "Iltis",
+  "en": "Polecat"
+ },
+ "species.nutria": {
+  "de": "Nutria",
+  "en": "Coypu"
+ },
+ "species.feldhase": {
+  "de": "Feldhase",
+  "en": "Brown hare"
+ },
+ "species.kaninchen": {
+  "de": "Wildkaninchen",
+  "en": "Rabbit"
+ },
+ "species.fasan": {
+  "de": "Fasan",
+  "en": "Pheasant"
+ },
+ "species.rebhuhn": {
+  "de": "Rebhuhn",
+  "en": "Grey partridge"
+ },
+ "species.stockente": {
+  "de": "Stockente",
+  "en": "Mallard"
+ },
+ "species.wildgans": {
+  "de": "Wildgans",
+  "en": "Wild goose"
+ },
+ "species.ringeltaube": {
+  "de": "Ringeltaube",
+  "en": "Wood pigeon"
+ },
+ "species.waldschnepfe": {
+  "de": "Waldschnepfe",
+  "en": "Woodcock"
+ },
+ "species.sonstige": {
+  "de": "Sonstige",
+  "en": "Other"
+ },
+ "sex.male": {
+  "de": "männlich",
+  "en": "male"
+ },
+ "sex.female": {
+  "de": "weiblich",
+  "en": "female"
+ },
+ "sex.unknown": {
+  "de": "offen",
+  "en": "n/a"
+ },
+ "age.young": {
+  "de": "Jungtier",
+  "en": "Young"
+ },
+ "age.yearling": {
+  "de": "Jährling",
+  "en": "Yearling"
+ },
+ "age.adult": {
+  "de": "mehrjährig",
+  "en": "Adult"
+ },
+ "age.unknown": {
+  "de": "offen",
+  "en": "n/a"
+ },
+ "age.kid": {
+  "de": "Kitz/Kalb",
+  "en": "Fawn/calf"
+ },
+ "age.piglet": {
+  "de": "Frischling",
+  "en": "Piglet"
+ },
+ "age.yearlingBoar": {
+  "de": "Überläufer",
+  "en": "Yearling"
+ },
+ "age.lamb": {
+  "de": "Lamm/Kitz",
+  "en": "Lamb/kid"
+ },
+ "name.rehbock": {
+  "de": "Rehbock",
+  "en": "Roebuck"
+ },
+ "name.ricke": {
+  "de": "Ricke",
+  "en": "Roe doe"
+ },
+ "name.schmalreh": {
+  "de": "Schmalreh",
+  "en": "Yearling doe"
+ },
+ "name.rehkitz": {
+  "de": "Rehkitz",
+  "en": "Roe fawn"
+ },
+ "name.frischling": {
+  "de": "Frischling",
+  "en": "Piglet"
+ },
+ "name.ueberlaeufer": {
+  "de": "Überläufer",
+  "en": "Yearling boar"
+ },
+ "name.keiler": {
+  "de": "Keiler",
+  "en": "Boar"
+ },
+ "name.bache": {
+  "de": "Bache",
+  "en": "Sow"
+ },
+ "name.kalb": {
+  "de": "%@, Kalb",
+  "en": "%@, calf"
+ },
+ "name.hirsch": {
+  "de": "%@, Hirsch",
+  "en": "%@, stag"
+ },
+ "name.tier": {
+  "de": "%@, Tier",
+  "en": "%@, hind"
+ },
+ "hunt.stand": {
+  "de": "Ansitz",
+  "en": "Stand"
+ },
+ "hunt.stalk": {
+  "de": "Pirsch",
+  "en": "Stalk"
+ },
+ "hunt.drive": {
+  "de": "Drückjagd",
+  "en": "Driven hunt"
+ },
+ "hunt.other": {
+  "de": "Sonstige",
+  "en": "Other"
+ },
+ "facility.highSeat": {
+  "de": "Hochsitz",
+  "en": "High seat"
+ },
+ "facility.pulpit": {
+  "de": "Kanzel",
+  "en": "Enclosed stand"
+ },
+ "facility.driveStand": {
+  "de": "Drückjagdbock",
+  "en": "Drive stand"
+ },
+ "facility.groundBlind": {
+  "de": "Erdsitz/Schirm",
+  "en": "Ground blind"
+ },
+ "facility.bait": {
+  "de": "Kirrung",
+  "en": "Bait site"
+ },
+ "facility.feeder": {
+  "de": "Fütterung",
+  "en": "Feeder"
+ },
+ "facility.saltLick": {
+  "de": "Salzlecke",
+  "en": "Salt lick"
+ },
+ "facility.camera": {
+  "de": "Wildkamera",
+  "en": "Trail camera"
+ },
+ "facility.trap": {
+  "de": "Falle",
+  "en": "Trap"
+ },
+ "facility.foodPlot": {
+  "de": "Wildacker",
+  "en": "Food plot"
+ },
+ "facility.water": {
+  "de": "Suhle/Wasser",
+  "en": "Wallow/water"
+ },
+ "facility.parking": {
+  "de": "Parkplatz",
+  "en": "Parking"
+ },
+ "facility.rescue": {
+  "de": "Rettungspunkt",
+  "en": "Rescue point"
+ },
+ "facility.name": {
+  "de": "Name, z. B. Eichenkanzel",
+  "en": "Name, e.g. Oak stand"
+ },
+ "facility.kind": {
+  "de": "Art",
+  "en": "Type"
+ },
+ "facility.winds": {
+  "de": "Gute Windrichtungen",
+  "en": "Good wind directions"
+ },
+ "facility.winds.footer": {
+  "de": "Woher der Wind kommen soll, damit dein Geruch nicht zum Wild zieht. Daraus wird jeden Tag „passt / knapp / heute nicht“.",
+  "en": "Where the wind should come from so your scent doesn't drift to the game. Each day this becomes “good / borderline / not today”."
+ },
+ "facility.checked": {
+  "de": "Zuletzt kontrolliert",
+  "en": "Last checked"
+ },
+ "facility.lastCheck": {
+  "de": "Datum",
+  "en": "Date"
+ },
+ "facility.edit": {
+  "de": "Einrichtung bearbeiten",
+  "en": "Edit facility"
+ },
+ "facility.delete.q": {
+  "de": "Einrichtung löschen?",
+  "en": "Delete facility?"
+ },
+ "wind.n": {
+  "de": "N",
+  "en": "N"
+ },
+ "wind.ne": {
+  "de": "NO",
+  "en": "NE"
+ },
+ "wind.e": {
+  "de": "O",
+  "en": "E"
+ },
+ "wind.se": {
+  "de": "SO",
+  "en": "SE"
+ },
+ "wind.s": {
+  "de": "S",
+  "en": "S"
+ },
+ "wind.sw": {
+  "de": "SW",
+  "en": "SW"
+ },
+ "wind.w": {
+  "de": "W",
+  "en": "W"
+ },
+ "wind.nw": {
+  "de": "NW",
+  "en": "NW"
+ },
+ "wind.choose": {
+  "de": "Wind wählen",
+  "en": "Set wind"
+ },
+ "wind.title": {
+  "de": "Wind heute",
+  "en": "Wind today"
+ },
+ "wind.from": {
+  "de": "Wind kommt aus",
+  "en": "Wind from"
+ },
+ "wind.footer": {
+  "de": "Gilt bis Mitternacht. Die Vorhersage aus Apple Wetter folgt in einer späteren Fassung.",
+  "en": "Valid until midnight. A forecast from Apple Weather will follow in a later version."
+ },
+ "wind.strength": {
+  "de": "Stärke: %d Bft",
+  "en": "Strength: %d Bft"
+ },
+ "wind.bft": {
+  "de": "%d Bft · von Hand",
+  "en": "%d Bft · set by hand"
+ },
+ "fit.good": {
+  "de": "passt",
+  "en": "good"
+ },
+ "fit.borderline": {
+  "de": "knapp",
+  "en": "borderline"
+ },
+ "fit.bad": {
+  "de": "heute nicht",
+  "en": "not today"
+ },
+ "fit.unknown": {
+  "de": "offen",
+  "en": "open"
+ },
+ "region.bw": {
+  "de": "Baden-Württemberg",
+  "en": "Baden-Württemberg"
+ },
+ "region.by": {
+  "de": "Bayern",
+  "en": "Bavaria"
+ },
+ "region.be": {
+  "de": "Berlin",
+  "en": "Berlin"
+ },
+ "region.bb": {
+  "de": "Brandenburg",
+  "en": "Brandenburg"
+ },
+ "region.hb": {
+  "de": "Bremen",
+  "en": "Bremen"
+ },
+ "region.hh": {
+  "de": "Hamburg",
+  "en": "Hamburg"
+ },
+ "region.he": {
+  "de": "Hessen",
+  "en": "Hesse"
+ },
+ "region.mv": {
+  "de": "Mecklenburg-Vorpommern",
+  "en": "Mecklenburg-Vorpommern"
+ },
+ "region.ni": {
+  "de": "Niedersachsen",
+  "en": "Lower Saxony"
+ },
+ "region.nw": {
+  "de": "Nordrhein-Westfalen",
+  "en": "North Rhine-Westphalia"
+ },
+ "region.rp": {
+  "de": "Rheinland-Pfalz",
+  "en": "Rhineland-Palatinate"
+ },
+ "region.sl": {
+  "de": "Saarland",
+  "en": "Saarland"
+ },
+ "region.sn": {
+  "de": "Sachsen",
+  "en": "Saxony"
+ },
+ "region.st": {
+  "de": "Sachsen-Anhalt",
+  "en": "Saxony-Anhalt"
+ },
+ "region.sh": {
+  "de": "Schleswig-Holstein",
+  "en": "Schleswig-Holstein"
+ },
+ "region.th": {
+  "de": "Thüringen",
+  "en": "Thuringia"
+ },
+ "region.at": {
+  "de": "Österreich",
+  "en": "Austria"
+ },
+ "region.ch": {
+  "de": "Schweiz",
+  "en": "Switzerland"
+ },
+ "map.kind": {
+  "de": "Kartenart",
+  "en": "Map type"
+ },
+ "map.kind.standard": {
+  "de": "Standard",
+  "en": "Standard"
+ },
+ "map.kind.hybrid": {
+  "de": "Hybrid",
+  "en": "Hybrid"
+ },
+ "map.kind.imagery": {
+  "de": "Satellit",
+  "en": "Satellite"
+ },
+ "map.layers": {
+  "de": "Ebenen",
+  "en": "Layers"
+ },
+ "map.layer.facilities": {
+  "de": "Einrichtungen",
+  "en": "Facilities"
+ },
+ "map.layer.harvests": {
+  "de": "Abschüsse",
+  "en": "Harvests"
+ },
+ "map.layer.sightings": {
+  "de": "Sichtungen",
+  "en": "Sightings"
+ },
+ "map.noRevier": {
+  "de": "Kein Revier",
+  "en": "No hunting ground"
+ },
+ "map.empty": {
+  "de": "Erstes Revier zeichnen",
+  "en": "Draw your first hunting ground"
+ },
+ "map.seatsGood": {
+  "de": "Heute passen %d Sitze zum Wind",
+  "en": "%d stands fit today's wind"
+ },
+ "map.press.title": {
+  "de": "Hier eintragen",
+  "en": "Add here"
+ },
+ "seat.checked": {
+  "de": "kontrolliert %@",
+  "en": "checked %@"
+ },
+ "seat.rings": {
+  "de": "Ringe 100–300 m",
+  "en": "Rings 100–300 m"
+ },
+ "seat.harvest": {
+  "de": "Abschuss hier",
+  "en": "Harvest here"
+ },
+ "seat.noWinds": {
+  "de": "Noch keine guten Windrichtungen eingetragen.",
+  "en": "No good wind directions yet."
+ },
+ "seat.goodWinds": {
+  "de": "Gute Windrichtungen: %@",
+  "en": "Good wind directions: %@"
+ },
+ "seat.scentOnly": {
+  "de": "Wind %1$@ · dein Geruch zieht nach %2$@",
+  "en": "Wind %1$@ · your scent drifts %2$@"
+ },
+ "seat.windText": {
+  "de": "Wind %1$@ · dein Geruch zieht nach %2$@ · gut bei %3$@",
+  "en": "Wind %1$@ · your scent drifts %2$@ · good with %3$@"
+ },
+ "seat.lastHarvest": {
+  "de": "Zuletzt: %1$@ am %2$@",
+  "en": "Last: %1$@ on %2$@"
+ },
+ "seat.lastSighting": {
+  "de": "%1$d × %2$@ gesehen am %3$@",
+  "en": "%1$d × %2$@ seen on %3$@"
+ },
+ "draw.title": {
+  "de": "Revier zeichnen",
+  "en": "Draw hunting ground"
+ },
+ "draw.hint": {
+  "de": "Tippe die Ecken der Grenze nacheinander an. Punkte: %d",
+  "en": "Tap the corners of the boundary in order. Points: %d"
+ },
+ "draw.undo": {
+  "de": "Zurück",
+  "en": "Undo"
+ },
+ "draw.done": {
+  "de": "Fertig",
+  "en": "Done"
+ },
+ "draw.name.title": {
+  "de": "Name des Reviers",
+  "en": "Name of the hunting ground"
+ },
+ "draw.name.placeholder": {
+  "de": "z. B. Hirschberg",
+  "en": "e.g. Deer Hill"
+ },
+ "draw.name.message": {
+  "de": "Etwa %@ ha",
+  "en": "About %@ ha"
+ },
+ "draw.defaultName": {
+  "de": "Revier %d",
+  "en": "Ground %d"
+ },
+ "form.species": {
+  "de": "Wildart",
+  "en": "Species"
+ },
+ "form.more": {
+  "de": "Mehr …",
+  "en": "More …"
+ },
+ "form.sexAge": {
+  "de": "Geschlecht und Alter",
+  "en": "Sex and age"
+ },
+ "form.sex": {
+  "de": "Geschlecht",
+  "en": "Sex"
+ },
+ "form.age": {
+  "de": "Altersklasse",
+  "en": "Age class"
+ },
+ "form.weight": {
+  "de": "Gewicht aufgebrochen",
+  "en": "Field-dressed weight"
+ },
+ "form.kg": {
+  "de": "%@ kg",
+  "en": "%@ kg"
+ },
+ "form.optional": {
+  "de": "optional",
+  "en": "optional"
+ },
+ "form.date": {
+  "de": "Datum, Uhrzeit",
+  "en": "Date, time"
+ },
+ "form.seat": {
+  "de": "Sitz",
+  "en": "Stand"
+ },
+ "form.none": {
+  "de": "keiner",
+  "en": "none"
+ },
+ "form.hunt": {
+  "de": "Jagdart",
+  "en": "Hunt type"
+ },
+ "form.place": {
+  "de": "Ort",
+  "en": "Place"
+ },
+ "form.place.footer": {
+  "de": "Vom Sitz oder vom eigenen Standort übernommen. Lange auf die Karte drücken, um genau dort einzutragen.",
+  "en": "Taken from the stand or your location. Long-press the map to add exactly there."
+ },
+ "form.photo": {
+  "de": "Foto hinzufügen",
+  "en": "Add photo"
+ },
+ "form.photo.change": {
+  "de": "Foto ändern",
+  "en": "Change photo"
+ },
+ "form.photo.footer": {
+  "de": "Fotos werden nur auf diesem iPhone gespeichert.",
+  "en": "Photos are saved on this iPhone only."
+ },
+ "form.note": {
+  "de": "Notiz",
+  "en": "Note"
+ },
+ "form.save.harvest": {
+  "de": "Abschuss sichern",
+  "en": "Save harvest"
+ },
+ "form.count": {
+  "de": "Anzahl: %d",
+  "en": "Number: %d"
+ },
+ "log.harvests.count": {
+  "de": "Abschüsse · %d",
+  "en": "Harvests · %d"
+ },
+ "log.sightings.count": {
+  "de": "Sichtungen · %d",
+  "en": "Sightings · %d"
+ },
+ "log.year": {
+  "de": "Jagdjahr",
+  "en": "Hunting year"
+ },
+ "log.allSpecies": {
+  "de": "Alle Wildarten",
+  "en": "All species"
+ },
+ "log.pieces": {
+  "de": "Stück",
+  "en": "head"
+ },
+ "log.year.footer": {
+  "de": "Jagdjahr %@ (1. April bis 31. März)",
+  "en": "Hunting year %@ (1 April to 31 March)"
+ },
+ "log.empty.title": {
+  "de": "Noch nichts eingetragen",
+  "en": "Nothing added yet"
+ },
+ "log.empty.message": {
+  "de": "Über das Plus unten trägst du Abschüsse und Sichtungen ein.",
+  "en": "Use the plus below to add harvests and sightings."
+ },
+ "log.sighting.title": {
+  "de": "%1$d × %2$@",
+  "en": "%1$d × %2$@"
+ },
+ "log.share": {
+  "de": "Streckenliste teilen",
+  "en": "Share harvest list"
+ },
+ "log.csv": {
+  "de": "Tabelle",
+  "en": "Table"
+ },
+ "log.share.title": {
+  "de": "Streckenliste Jagdjahr %@",
+  "en": "Harvest list, hunting year %@"
+ },
+ "log.share.total": {
+  "de": "Gesamt: %d Stück",
+  "en": "Total: %d head"
+ },
+ "log.share.note": {
+  "de": "Vorlage für die eigene Meldung; die App meldet nichts an Behörden.",
+  "en": "Template for your own report; the app reports nothing to authorities."
+ },
+ "csv.species": {
+  "de": "Wildart",
+  "en": "Species"
+ },
+ "csv.sex": {
+  "de": "Geschlecht",
+  "en": "Sex"
+ },
+ "csv.age": {
+  "de": "Altersklasse",
+  "en": "Age class"
+ },
+ "csv.count": {
+  "de": "Stück",
+  "en": "Head"
+ },
+ "csv.total": {
+  "de": "Gesamt",
+  "en": "Total"
+ },
+ "sit.title": {
+  "de": "Ansitz heute",
+  "en": "Hunt today"
+ },
+ "sit.light": {
+  "de": "Büchsenlicht (Richtwert)",
+  "en": "Shooting light (guide)"
+ },
+ "sit.noLight": {
+  "de": "Heute keine Dämmerung berechenbar",
+  "en": "No twilight can be calculated today"
+ },
+ "sit.sunrise": {
+  "de": "Aufgang",
+  "en": "Sunrise"
+ },
+ "sit.sunset": {
+  "de": "Untergang",
+  "en": "Sunset"
+ },
+ "sit.night": {
+  "de": "Nachtzeit ab",
+  "en": "Night from"
+ },
+ "sit.wind": {
+  "de": "Wind %@",
+  "en": "Wind %@"
+ },
+ "sit.wind.manual": {
+  "de": "Tippen zum Wählen",
+  "en": "Tap to set"
+ },
+ "sit.moonLit": {
+  "de": "%d %% beleuchtet",
+  "en": "%d %% lit"
+ },
+ "sit.which": {
+  "de": "Welcher Sitz passt heute?",
+  "en": "Which stand fits today?"
+ },
+ "sit.noSeats.title": {
+  "de": "Noch keine Sitze",
+  "en": "No stands yet"
+ },
+ "sit.noSeats.message": {
+  "de": "Setze Hochsitze über das Plus oder mit langem Druck auf die Karte.",
+  "en": "Add high seats with the plus or by long-pressing the map."
+ },
+ "sit.reason.noWinds": {
+  "de": "Gute Windrichtungen fehlen noch",
+  "en": "Good wind directions missing"
+ },
+ "sit.reason.good": {
+  "de": "Wind %1$@ passt (gut bei %2$@)",
+  "en": "Wind %1$@ fits (good with %2$@)"
+ },
+ "sit.reason.borderline": {
+  "de": "Knapp daneben, gut bei %@",
+  "en": "Just off, good with %@"
+ },
+ "sit.reason.bad": {
+  "de": "Geruch zieht nach %1$@ (gut bei %2$@)",
+  "en": "Scent drifts %1$@ (good with %2$@)"
+ },
+ "sit.perSeat": {
+  "de": "Strecke je Sitz",
+  "en": "Harvest per stand"
+ },
+ "sit.perSeat.empty": {
+  "de": "Noch keine Abschüsse an Sitzen.",
+  "en": "No harvests at stands yet."
+ },
+ "sit.perSeat.locked": {
+  "de": "Mit Premium: Strecke je Sitz",
+  "en": "With Premium: harvest per stand"
+ },
+ "sit.footer": {
+  "de": "Büchsenlicht als Richtwert aus der bürgerlichen Dämmerung, auf dem iPhone gerechnet. Nachtzeit nach § 19 BJagdG: 1,5 Stunden nach Sonnenuntergang. Maßgeblich sind Sicht und Landesrecht.",
+  "en": "Shooting light is a guide based on civil twilight, calculated on this iPhone. Night time per German hunting law: 1.5 hours after sunset. Visibility and local law decide."
+ },
+ "moon.new": {
+  "de": "Neumond",
+  "en": "New moon"
+ },
+ "moon.waxingCrescent": {
+  "de": "zunehmende Sichel",
+  "en": "Waxing crescent"
+ },
+ "moon.firstQuarter": {
+  "de": "erstes Viertel",
+  "en": "First quarter"
+ },
+ "moon.waxingGibbous": {
+  "de": "zunehmend",
+  "en": "Waxing gibbous"
+ },
+ "moon.full": {
+  "de": "Vollmond",
+  "en": "Full moon"
+ },
+ "moon.waningGibbous": {
+  "de": "abnehmend",
+  "en": "Waning gibbous"
+ },
+ "moon.lastQuarter": {
+  "de": "letztes Viertel",
+  "en": "Last quarter"
+ },
+ "moon.waningCrescent": {
+  "de": "abnehmende Sichel",
+  "en": "Waning crescent"
+ },
+ "me.reviere": {
+  "de": "Reviere",
+  "en": "Grounds"
+ },
+ "me.facilities": {
+  "de": "Einrichtungen",
+  "en": "Facilities"
+ },
+ "me.entries": {
+  "de": "Einträge",
+  "en": "Entries"
+ },
+ "me.section.reviere": {
+  "de": "Meine Reviere",
+  "en": "My hunting grounds"
+ },
+ "me.facilityCount": {
+  "de": "%d Einr.",
+  "en": "%d fac."
+ },
+ "me.hectares": {
+  "de": "etwa %@ ha",
+  "en": "about %@ ha"
+ },
+ "me.noReviere": {
+  "de": "Noch kein Revier. Zeichne es auf der Karte.",
+  "en": "No hunting ground yet. Draw it on the map."
+ },
+ "me.rename": {
+  "de": "Revier umbenennen",
+  "en": "Rename hunting ground"
+ },
+ "me.section.hunt": {
+  "de": "Jagd",
+  "en": "Hunting"
+ },
+ "me.region": {
+  "de": "Bundesland/Land",
+  "en": "State/country"
+ },
+ "me.backup": {
+  "de": "Daten sichern",
+  "en": "Back up data"
+ },
+ "me.backup.name": {
+  "de": "Jagd-Karte Sicherung",
+  "en": "Jagd-Karte backup"
+ },
+ "me.backup.footer": {
+  "de": "Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.",
+  "en": "The backup is a text file with all grounds, facilities and entries (without photos). Save it in Files."
+ },
+ "me.section.abo": {
+  "de": "Abo",
+  "en": "Subscription"
+ },
+ "me.premium.active": {
+  "de": "Premium ist aktiv",
+  "en": "Premium is active"
+ },
+ "me.premium.show": {
+  "de": "Premium ansehen",
+  "en": "See Premium"
+ },
+ "me.manage": {
+  "de": "Abo verwalten oder kündigen",
+  "en": "Manage or cancel subscription"
+ },
+ "me.restore": {
+  "de": "Käufe wiederherstellen",
+  "en": "Restore purchases"
+ },
+ "me.restore.ok": {
+  "de": "Käufe wiederhergestellt.",
+  "en": "Purchases restored."
+ },
+ "me.restore.none": {
+  "de": "Kein Kauf gefunden.",
+  "en": "No purchase found."
+ },
+ "me.abo.footer": {
+  "de": "Kündigen jederzeit in den Einstellungen deines iPhones unter Apple-ID, Abonnements.",
+  "en": "Cancel any time in your iPhone settings under Apple ID, Subscriptions."
+ },
+ "me.section.privacy": {
+  "de": "Datenschutz",
+  "en": "Privacy"
+ },
+ "me.privacy": {
+  "de": "Datenschutzerklärung",
+  "en": "Privacy policy"
+ },
+ "me.support": {
+  "de": "Hilfe und Kontakt",
+  "en": "Help and contact"
+ },
+ "me.privacy.footer": {
+  "de": "Kein Konto, keine Analyse-Dienste. Reviere, Einrichtungen, Strecke und Sichtungen werden nur auf diesem iPhone gespeichert.",
+  "en": "No account, no analytics. Grounds, facilities, harvests and sightings are saved on this iPhone only."
+ },
+ "me.deleteAll": {
+  "de": "Alle Daten löschen",
+  "en": "Delete all data"
+ },
+ "me.deleteAll.q": {
+  "de": "Alle Reviere, Einrichtungen und Einträge löschen?",
+  "en": "Delete all grounds, facilities and entries?"
+ },
+ "paywall.headline": {
+  "de": "Jagd-Karte Premium",
+  "en": "Jagd-Karte Premium"
+ },
+ "paywall.sub": {
+  "de": "Alle Reviere und Sitze auf einer Karte, jeden Tag der passende Sitz zum Wind.",
+  "en": "All grounds and stands on one map, the right stand for the wind every day."
+ },
+ "paywall.b.reviere": {
+  "de": "Reviere",
+  "en": "Hunting grounds"
+ },
+ "paywall.b.facilities": {
+  "de": "Einrichtungen",
+  "en": "Facilities"
+ },
+ "paywall.b.wind": {
+  "de": "Strecke je Sitz",
+  "en": "Harvest per stand"
+ },
+ "paywall.b.export": {
+  "de": "Streckenliste als Tabelle",
+  "en": "Harvest list as table"
+ },
+ "paywall.b.log": {
+  "de": "Strecke und Sichtungen unbegrenzt",
+  "en": "Unlimited harvests and sightings"
+ },
+ "paywall.free": {
+  "de": "Gratis bleiben ein Revier, acht Einrichtungen, Strecke, Sichtungen und „Welcher Sitz passt heute?“. Das Kartenbild kommt von Apple-Karten und braucht Netz; deine Einträge gehen immer auch ohne Netz.",
+  "en": "Free forever: one ground, eight facilities, harvests, sightings and “Which stand fits today?”. Map imagery comes from Apple Maps and needs a connection; your entries always work offline."
+ },
+ "q.welcome.title": {
+  "de": "Dein Revier auf einer Karte",
+  "en": "Your hunting ground on one map"
+ },
+ "q.welcome.sub": {
+  "de": "Grenze, Hochsitze, Strecke und Sichtungen – ohne Konto.",
+  "en": "Boundary, stands, harvests and sightings – no account."
+ },
+ "q.welcome.b1": {
+  "de": "Revier zeichnen und Sitze setzen",
+  "en": "Draw your ground and place stands"
+ },
+ "q.welcome.b2": {
+  "de": "Vor dem Ansitz sehen, welcher Sitz zum Wind passt",
+  "en": "See which stand fits the wind before you go"
+ },
+ "q.welcome.b3": {
+  "de": "Streckenliste zum Jagdjahresende teilen",
+  "en": "Share the harvest list at the end of the season"
+ },
+ "q.region.title": {
+  "de": "Wo jagst du?",
+  "en": "Where do you hunt?"
+ },
+ "q.region.sub": {
+  "de": "Für Altersklassen und spätere Jagdzeiten.",
+  "en": "For age classes and, later, hunting seasons."
+ },
+ "q.role.title": {
+  "de": "Wie jagst du?",
+  "en": "How do you hunt?"
+ },
+ "q.role.sub": {
+  "de": "Damit die App passend startet.",
+  "en": "So the app starts the right way."
+ },
+ "q.role.tenant": {
+  "de": "Eigenes Revier (Pacht)",
+  "en": "Own ground (lease)"
+ },
+ "q.role.guest": {
+  "de": "Begehungsschein",
+  "en": "Guest permit"
+ },
+ "q.role.new": {
+  "de": "Jungjäger",
+  "en": "New hunter"
+ },
+ "q.finish": {
+  "de": "Weiter",
+  "en": "Continue"
+ },
+ "plan.title": {
+  "de": "So startest du",
+  "en": "How to start"
+ },
+ "plan.sub": {
+  "de": "Vier Schritte, dann weißt du vor jedem Ansitz, welcher Sitz zum Wind passt.",
+  "en": "Four steps and you know before every hunt which stand fits the wind."
+ },
+ "plan.s1": {
+  "de": "Revier zeichnen",
+  "en": "Draw your ground"
+ },
+ "plan.s1.d": {
+  "de": "Ecken der Grenze auf der Karte antippen.",
+  "en": "Tap the boundary corners on the map."
+ },
+ "plan.s2": {
+  "de": "Sitze setzen",
+  "en": "Place stands"
+ },
+ "plan.s2.d": {
+  "de": "Für jeden Sitz die guten Windrichtungen wählen.",
+  "en": "Choose the good wind directions for each stand."
+ },
+ "plan.s3": {
+  "de": "Wind wählen",
+  "en": "Set the wind"
+ },
+ "plan.s3.d": {
+  "de": "Die Karte färbt jeden Sitz grün, gelb oder rot.",
+  "en": "The map colours every stand green, yellow or red."
+ },
+ "plan.s4": {
+  "de": "Strecke eintragen",
+  "en": "Log your harvest"
+ },
+ "plan.s4.d": {
+  "de": "Abschüsse und Sichtungen mit wenigen Tipps.",
+  "en": "Harvests and sightings in a few taps."
+ },
+ "plan.privacy": {
+  "de": "Alle Einträge werden nur auf diesem iPhone gespeichert. Keine Flurstücke, kein Konto.",
+  "en": "All entries are saved on this iPhone only. No parcels, no account."
+ },
+ "plan.go": {
+  "de": "Zur Karte",
+  "en": "Go to map"
+ },
+ "me.language": {
+  "de": "Sprache",
+  "en": "Language"
+ },
+ "me.language.system": {
+  "de": "Wie das iPhone",
+  "en": "Same as iPhone"
+ },
+ "me.language.footer": {
+  "de": "Gilt sofort für alle Texte dieser App.",
+  "en": "Applies at once to all texts in this app."
+ },
+ "plist.NSLocationWhenInUseUsageDescription": {
+  "de": "Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
+  "en": "Jagd-Karte shows your location on the map and uses it for new entries. It is saved on your iPhone only."
+ },
+ "plist.NSPhotoLibraryUsageDescription": {
+  "de": "Für Fotos zu einem Abschuss (nur auf deinem iPhone).",
+  "en": "For photos of a harvest (on your iPhone only)."
+ }
+}

@@ -1,0 +1,9 @@
+# Gesprächsbuch Jagd-Karte
+
+Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der Steuerung) · Ergebnis. Neueste unten.
+Ältere Schritte (Konto 2, 14.12. 01:31–02:15 Wien) stehen in `UEBERGABE.md` und in `koordination/meldungen/an-steuerung.md` (cznay1).
+
+- 14.12.2026 01:31 · Konto 2 · Steuerung Konto 2: Jagd-Karte nach `docs/LEITBILD_VERFAHREN.md` führen · Zweig angelegt, Leitbild Jagdgefährte (Abgleich onX Hunt, Gegner Waidly), Soll.
+- 14.12.2026 01:44 · Konto 2 · (wie oben) · Entwürfe Satz A/B, Rangliste, Entwurfsseite https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT (privat Konto 2).
+- 14.12.2026 02:00 · Konto 2 · (wie oben) · Erste Fassung nach Platz 1 gebaut (Karte, Strecke, Ansitz, Ich, Formulare; DE/EN; Tests), gegengelesen, nie kompiliert.
+- 14.12.2026 · Konto 1 · Startauftrag `koordination/start/jagdkarte.md`: „Leitbild-Verfahren bis zur ersten Testversion und weiter bis zur Veröffentlichung; mehrsprachig mit Sprachauswahl in der App (SOLL.md 04:30/04:40).“ · Sprachauswahl im Profil („Wie das iPhone“ + 8 Sprachen, sofort wirksam), Texte in FR, ES, IT, PT, NL, PL ergänzt; Soll um Sprachen und 2. Schritt (Webversion + Apple-ID + iCloud-Abgleich) ergänzt.

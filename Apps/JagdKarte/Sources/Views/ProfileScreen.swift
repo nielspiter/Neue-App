@@ -54,6 +54,11 @@ struct ProfileScreen: View {
                     }
                 }
                 Section {
+                    LanguagePicker()
+                } footer: {
+                    Text(T("me.language.footer"))
+                }
+                Section {
                     Picker(T("me.region"), selection: $regionRaw) {
                         ForEach(HuntingRegion.allCases) { Text($0.title).tag($0.rawValue) }
                     }

@@ -7,6 +7,7 @@ struct JagdKarteApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
     @State private var wind = WindStore()
     @State private var location = LocationProvider()
+    @AppStorage(LanguageChoice.storageKey) private var language = ""
 
     var body: some Scene {
         WindowGroup {
@@ -21,6 +22,8 @@ struct JagdKarteApp: App {
             .environment(wind)
             .environment(location)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, LanguageChoice.locale)
+            .id(language)
         }
         .modelContainer(for: [Revier.self, Facility.self, Harvest.self, Sighting.self])
     }

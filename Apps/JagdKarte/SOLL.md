@@ -73,5 +73,17 @@ Leitbild Jagdgefährte PLUS 24,99 €/Jahr (hunterco.de/pricing, 14.12.2026); Um
 Vorschlag bis 10 % darunter: **22,99 €/Jahr** (7 Tage gratis) und **2,99 €/Monat**. Kein Wochenabo. Der Inhaber kann widersprechen.
 Premium: unbegrenzt Reviere und Einrichtungen, „Welcher Sitz heute?“ mit Vorhersage, Heatmap, Streckenliste als CSV.
 
+## 9a. Sprachen (Inhaber 14.12.2026, SOLL-Nachträge 04:30/04:40, bindend)
+Erste Fassung in 8 Sprachen: DE, EN, FR, ES, IT, PT, NL, PL (`Resources/<sprache>.lproj`, Quelle `strings_gen.py` + `i18n/`).
+Profil „Ich“ → „Sprache“: „Wie das iPhone“ (Standard) oder eine der 8 Sprachen im eigenen Namen; wirkt sofort, lokal gespeichert.
+Übersetzungen von einem zweiten Modell gegengelesen (Jagd-Fachwörter je Land). App-Store-Texte und Bildschirmfotos je Sprache.
+Kern-Bildschirme (Bezahlseite, Fragebogen) zeigen bis zur zentralen Kern-Aufgabe die iPhone-Sprache (de oder en).
+
+## 9b. Zweiter Schritt: Webversion und Abgleich (Auftrag 14.12.2026 04:15)
+Das Leitbild Jagdgefährte hat Konto, Abgleich zwischen Geräten und Web-Zugang (hunterco.de). Darum als 2. Schritt nach der
+Veröffentlichung: Webversion + Anmeldung mit Apple-ID + Abgleich über die **iCloud des Nutzers** (CloudKit, privater Bereich).
+So bleiben die Daten beim Nutzer (kein eigener Server, keine Weitergabe); Teilen mit Mitjägern erst danach und nur mit Ja des Inhabers.
+
 ## 10. Verlauf
 - 14.12.2026: Leitbild und Soll (dieser Chat). Nächster Schritt: Entwürfe Platz 1–4 je Bildschirm.
+- 14.12.2026 (Konto 1): 8 Sprachen mit Sprachauswahl im Profil; 2. Schritt Webversion + Apple-ID + iCloud-Abgleich eingetragen.

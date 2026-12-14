@@ -1,17 +1,71 @@
 import Foundation
+import SwiftUI
 
-/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
+/// Sprachauswahl in der App (Inhaber 14.12.2026, SOLL-Nachtrag 04:40): „Wie das iPhone“ oder eine der 8 Sprachen.
+/// Die Wahl liegt nur lokal (UserDefaults) und wirkt sofort: `T()` liest aus dem passenden `<sprache>.lproj`,
+/// die Wurzel der App wird über `.id(code)` neu gezeichnet.
+enum LanguageChoice {
+    static let storageKey = "jk.language"
+    /// Leer = wie das iPhone.
+    static let codes = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    /// Name jeder Sprache in ihr selbst (Deutsch, English, Français …).
+    static func ownName(_ code: String) -> String {
+        Locale(identifier: code).localizedString(forLanguageCode: code)?.capitalized(with: Locale(identifier: code)) ?? code
+    }
+
+    /// Gewählter Code oder leer.
+    static var stored: String { UserDefaults.standard.string(forKey: storageKey) ?? "" }
+
+    /// Tatsächlich verwendete Sprache: Wahl, sonst die erste unterstützte Sprache des iPhones, sonst Englisch.
+    static var effective: String {
+        let s = stored
+        if codes.contains(s) { return s }
+        for pref in Locale.preferredLanguages {
+            let c = String(pref.prefix(2))
+            if codes.contains(c) { return c }
+        }
+        return "en"
+    }
+
+    static var locale: Locale { stored.isEmpty ? .autoupdatingCurrent : Locale(identifier: effective) }
+
+    private static var cache: (code: String, bundle: Bundle)?
+    static var bundle: Bundle {
+        let code = effective
+        if let c = cache, c.code == code { return c.bundle }
+        let b = Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+        cache = (code, b)
+        return b
+    }
+}
+
+/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
-    NSLocalizedString(key, comment: "")
+    let text = LanguageChoice.bundle.localizedString(forKey: key, value: nil, table: nil)
+    if text != key { return text }
+    return Bundle.main.localizedString(forKey: key, value: nil, table: nil)
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: NSLocalizedString(key, comment: ""), locale: Locale.current, arguments: args)
+    String(format: T(key), locale: LanguageChoice.locale, arguments: args)
 }
 
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0))) }
+    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(LanguageChoice.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1))) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(LanguageChoice.locale)) }
+}
+
+/// Zeile „Sprache“ im Profil.
+struct LanguagePicker: View {
+    @AppStorage(LanguageChoice.storageKey) private var code = ""
+
+    var body: some View {
+        Picker(T("me.language"), selection: $code) {
+            Text(T("me.language.system")).tag("")
+            ForEach(LanguageChoice.codes, id: \.self) { Text(LanguageChoice.ownName($0)).tag($0) }
+        }
+    }
 }
