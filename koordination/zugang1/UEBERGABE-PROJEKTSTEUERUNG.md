@@ -27,3 +27,13 @@ Einrichten mit KI session_01MbRKuBnZdfeGVsVi72Yjt9 · Rezepte session_01MbRKuC16
 Schwangerschaft session_01MbRKuCtFhhmaxazV5Lzfnn · Paket-Verfolgung session_01MbRKuE4PwQrRqN21haujyZ · Fahrtenbuch session_01MbRKuEPJjMahCdPhwYtBP4.
 GainPlate heißt „1 App-Programmierung › GainPlate (Kalorama)“. Apotheken-Chat session_01MbRKuDcB76VhDrj5xKAzwG war 03:00 inaktiv (Tagesrunde prüft).
 Einzelnachrichten an Chats lösen beim Inhaber Bestätigungsfenster aus → nicht verwenden. Offen: Mac-„nie fragen“-Frage auf der Seite.
+
+## Nachtrag 14.12.2026 ca. 13:50 Wien
+send_message und ArtifactData aus Projekt-Chats lösen beim Inhaber Erlauben-Fenster aus → verboten (SOLL.md 13:45). Projektseite nur über
+koordination/projektseite/ (Steuerung überträgt stündlich per send_later an sich selbst). Konto-1-Chats für alle 20 Apps (neu gestartet 12:43 UTC):
+Zyklus session_01MbRKuAnnFF5rfFmUDCDjuX · Fundwert session_01MbRKuDMuccVboX7unh1cno · Einrichten session_01MbRKuECY512QtnkcxVMTt6 ·
+Rezepte session_01MbRKuBdXu2WEjpr9i1VMqe · Zutatenklar session_01MbRKuAtNbQyRLnEwX9hwsQ · Schwangerschaft session_01MbRKuEb6Q2x7pXKaK3XHq2 ·
+Wiederwert session_01MbRKuDXfV4g4rgN44wMM37 · Jagd-Karte session_01MbRKuD4WMiMZiRC4pmz2we · Bibel session_01MbRKuBfgsn73cTBWKd57y5 ·
+Angebote & E-Rechnung session_01MbRKuF5sWBFtVBvitdYU1x · Schlaf session_01MbRKuBN4ySq6d1tP5Bh5rB · Wandklar session_01MbRKuCTywrWbD9KSsJJRBr ·
+Paket session_01MbRKuE4PwQrRqN21haujyZ · Fahrtenbuch session_01MbRKuEPJjMahCdPhwYtBP4 (beide weiterlaufend). Angehaltene Vorgänger heißen „Z Archiv › … (angehalten)“.
+Weiter wie bisher: Kartenwert, Blutdruck, GainPlate (Kalorama), Mitschrift/Wortlaut, Training, Fangbuch.
