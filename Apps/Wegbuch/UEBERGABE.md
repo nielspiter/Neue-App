@@ -46,3 +46,11 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
 
 ## Offene Fragen (Projektseite)
 - `fahrtenbuch-steuerberater`: Wer prüft die Annahmen vor der Veröffentlichung? (Empfehlung: ein Steuerberater, ca. 1 Stunde)
+
+## Hinweis von Konto 1 (14.12.2026 ~17:00 Wien, Übergabe nach Regel 18:05)
+- Konto 1 endet hier; Konto 2 führt. Ein paralleler Konto-1-Entwurf (5 Stile, nicht hochgeladen) wurde verworfen, um den Umbau nicht zu stören.
+- Eigene Schriften lassen sich hier laden: `curl -A "curl/8" "https://fonts.googleapis.com/css2?family=<Name>:wght@…"` liefert `.ttf`-Adressen auf
+  fonts.gstatic.com (erreichbar); Dateien nach `Resources/Fonts/`, in `project.yml` unter `UIAppFonts` eintragen, Lizenz (OFL) beilegen,
+  im Code `.custom("<PostScript-Name>", size:, relativeTo:)`.
+- Code-Gegenlesen (14.12.): kein sicherer Kompilierfehler; `AppLanguage` hieß wie ein Kern-Typ → in `WegLanguage` umbenannt.
+- Für den Prüflauf fehlt weiter `Wegbuch` in `scripts/aktive_apps.txt` (Bitte an die Steuerung steht in an-steuerung.md).
