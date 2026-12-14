@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metriva Entwürfe v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Projektstandard Design 23:25 (koordination/DESIGN_STANDARD.md): Weiß / kühles Grau, Karten Radius 20, feine Linie,
+   SF Pro (hier Inter als Ersatz), schwarze Pillenknöpfe, Limette #A3E635 nur als Fläche/Markierung. */
+:root{
+  --bg:#F6F7F9; --card:#FFFFFF; --line:#ECEDF0; --ink:#0B0B0F; --muted:#6B7280; --faint:#9CA3AF;
+  --lime:#A3E635; --lime-soft:#EEFAD6; --red:#E5484D; --red-soft:#FDECEC; --blue:#3B6FF5;
+  --page:#E9EBEF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --page:#0B0B0F; }
+}
+:root[data-theme="dark"]{ --page:#0B0B0F; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);font-family:"Inter",-apple-system,"SF Pro Text",system-ui,sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased;padding:32px 16px}
+.wrap{display:flex;flex-wrap:wrap;gap:40px;justify-content:center}
+.item{width:390px;max-width:100%}
+.item h2{font-size:15px;font-weight:600;margin:0 0 10px 4px;color:#3a3d45}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .item h2{color:#c9ccd3} }
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 10px #111,0 20px 50px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.status{height:50px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font-size:15px;font-weight:600}
+.status .dots{display:flex;gap:5px;align-items:center}
+.status .dots i{display:block;width:17px;height:10px;border-radius:3px;background:var(--ink)}
+.status .dots b{display:block;width:24px;height:11px;border-radius:3px;border:1.5px solid var(--ink)}
+.screen{flex:1;overflow:hidden;padding:6px 20px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 18px}
+.title{font-size:30px;font-weight:700;letter-spacing:-.6px}
+.iconbtn{width:38px;height:38px;border-radius:19px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.iconbtn svg{width:18px;height:18px}
+.card{background:var(--card);border-radius:20px;border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.04)}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.num{font-variant-numeric:tabular-nums}
+/* Markenzeichen 1: Limetten-Marker unter dem wichtigsten Betrag (wie ein Textmarker-Strich, flach, nicht als Schrift) */
+.mark{background:linear-gradient(transparent 58%,var(--lime) 58%,var(--lime) 92%,transparent 92%);padding:0 2px}
+/* Markenzeichen 2: Faltmaß-Leiste – Bezahlt-Anteil als feine Segmentleiste */
+.ruler{display:flex;gap:3px;height:6px;margin-top:12px}
+.ruler span{flex:1;border-radius:3px;background:#E6E8EC}
+.ruler span.on{background:var(--ink)}
+.ruler span.lime{background:var(--lime)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;background:var(--ink);color:#fff;
+  font-weight:600;font-size:16px;padding:0 24px}
+.pill.light{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.pill.sm{height:34px;border-radius:17px;font-size:13px;padding:0 14px}
+.chip{display:inline-flex;align-items:center;height:24px;border-radius:12px;padding:0 10px;font-size:12px;font-weight:500;background:#F1F2F4;color:#3a3d45}
+.chip.lime{background:var(--lime-soft);color:#3F6212}
+.chip.red{background:var(--red-soft);color:#B4232A}
+.chip.dark{background:var(--ink);color:#fff}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px;font-size:14px;font-weight:600}
+.sec .muted{font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:10px}
+.row + .row{border-top:1px solid var(--line)}
+.row .name{font-size:16px;font-weight:500}
+.row .sub{font-size:13px;color:var(--muted);margin-top:3px}
+.row .amt{font-size:16px;font-weight:500;text-align:right;white-space:nowrap}
+/* Leiste unten */
+.tabbar{height:88px;background:rgba(255,255,255,.94);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--faint);width:64px}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tab.on{color:var(--ink)}
+.tab.plus .disc{width:48px;height:48px;border-radius:24px;background:var(--ink);display:grid;place-items:center;margin-top:-6px}
+.tab.plus .disc svg{stroke:var(--lime);stroke-width:2.4;width:22px;height:22px}
+.tab.plus{color:var(--ink)}
+.bottom{padding:12px 20px 30px;background:linear-gradient(rgba(246,247,249,0),var(--bg) 30%)}
+.field{display:flex;flex-direction:column;gap:2px}
+.field small{font-size:12px;color:var(--muted)}
+.field b{font-size:15px;font-weight:500}
+.check{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:14px}
+.check svg{width:18px;height:18px;flex:none}
+.toggle{width:51px;height:31px;border-radius:16px;background:var(--lime);position:relative;flex:none}
+.toggle:after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.dim{position:absolute;inset:0;background:rgba(11,11,15,.28)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:10px 20px 36px}
+.grab{width:38px;height:5px;border-radius:3px;background:#D5D8DE;margin:0 auto 18px}
+.big{font-size:44px;font-weight:300;letter-spacing:-1.2px}
+.legend{font-size:12.5px;line-height:1.45;color:var(--muted);margin:12px 4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1 START (V4: nach Zustand gruppiert, „Erinnern“) -->
+<div class="item"><h2>1 · Start „Rechnungen“</h2>
+<div class="phone" id="s1">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Rechnungen</div>
+      <div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="#0B0B0F" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div></div>
+    <div class="card" style="padding:18px 18px 16px">
+      <div class="muted" style="font-size:13px">Noch offen</div>
+      <div class="big num" style="margin-top:2px"><span class="mark">8.154,92 €</span></div>
+      <div class="ruler"><span class="on"></span><span class="on"></span><span class="on"></span><span class="lime"></span><span class="lime"></span><span></span><span></span><span></span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:8px" class="muted"><span>Bezahlt im Dezember 5.650 €</span><span>2 überfällig</span></div>
+    </div>
+    <div class="sec"><span>Überfällig</span><span class="muted num">3.570,00 €</span></div>
+    <div class="card">
+      <div class="row"><div><div class="name">Familie Brandt</div><div class="sub">RE-2026-117 · 6 Tage über Ziel</div></div>
+        <div style="text-align:right"><div class="amt num">2.380,00 €</div><span class="pill sm light" style="margin-top:6px">Erinnern</span></div></div>
+      <div class="row"><div><div class="name">Bäckerei Hölzl</div><div class="sub">RE-2026-114 · 12 Tage über Ziel</div></div>
+        <div style="text-align:right"><div class="amt num">1.190,00 €</div><span class="pill sm light" style="margin-top:6px">Erinnern</span></div></div>
+    </div>
+    <div class="sec"><span>Offen</span><span class="muted num">4.584,92 €</span></div>
+    <div class="card">
+      <div class="row"><div><div class="name">Hausverwaltung Ahornweg</div><div class="sub">RE-2026-118 · fällig 28.12.</div></div><div class="amt num">1.469,42 €</div></div>
+      <div class="row"><div><div class="name">Sanitär Kraus GmbH</div><div class="sub">RE-2026-116 · fällig 24.12.</div></div><div class="amt num">3.115,50 €</div></div>
+    </div>
+    <div class="sec"><span>Bezahlt im Dezember</span><span class="muted num">5.650,00 €</span></div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Rechnungen</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Angebote</div>
+    <div class="tab plus"><div class="disc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5M16 5.5a3 3 0 010 6M18 15c1.6.7 2.6 2.4 3 5"/></svg>Kunden</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mehr</div>
+  </div>
+</div></div>
+
+<!-- 2 RECHNUNG (V2: Formular, Belegkopf als Datenzeile, „+ Position“ als Hauptaktion) -->
+<div class="item"><h2>2 · Rechnung schreiben</h2>
+<div class="phone" id="s2">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top" style="margin-bottom:12px"><span class="muted" style="font-size:16px">Abbrechen</span><span style="font-weight:600">Neue Rechnung</span><span style="font-weight:600">Vorschau</span></div>
+    <div class="card" style="padding:16px">
+      <div class="muted" style="font-size:12px">Kunde</div>
+      <div style="font-size:17px;font-weight:600;margin-top:2px">Hausverwaltung Ahornweg GmbH</div>
+      <div class="muted" style="font-size:13px;margin-top:2px">Ahornweg 12 · 28203 Bremen</div>
+      <div style="display:flex;gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+        <div class="field"><small>Nummer</small><b class="num">RE-2026-118</b></div>
+        <div class="field"><small>Leistung</small><b>02.–11.12.</b></div>
+        <div class="field"><small>Ziel</small><b>14 Tage</b></div>
+      </div>
+    </div>
+    <div class="sec"><span>Positionen</span><span class="muted">3</span></div>
+    <div class="card">
+      <div class="row"><div><div class="name">Wände streichen, weiß</div><div class="sub num">86 m² × 9,50 € · 19 %</div></div><div class="amt num">817,00 €</div></div>
+      <div class="row"><div><div class="name">Decke spachteln (Q3)</div><div class="sub num">24 m² × 14,00 € · 19 %</div></div><div class="amt num">336,00 €</div></div>
+      <div class="row"><div><div class="name">Abdecken und Abkleben</div><div class="sub num">pauschal · 19 %</div></div><div class="amt num">120,00 €</div></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin:12px 0 0">
+      <span class="pill" style="flex:1;height:48px">+ Position</span>
+    </div>
+    <div style="display:flex;justify-content:center;gap:18px;margin-top:10px;font-size:13.5px;font-weight:500">
+      <span>Aus Artikelliste</span><span class="faint">·</span><span>Positionen aus Foto</span></div>
+    <div class="card" style="margin-top:16px;padding:14px 16px">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px" class="muted"><span>Rabatt 3 % · MwSt. 19 %</span><span class="num">−38,19 € · 234,61 €</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span style="font-weight:600">Gesamt</span><span class="num" style="font-size:26px;font-weight:400"><span class="mark">1.469,42 €</span></span></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:14px">
+      <i style="width:30px;height:30px;border-radius:8px;background:#DCE3EA;display:block"></i><i style="width:30px;height:30px;border-radius:8px;background:#E6E1DA;display:block"></i>
+      <span class="muted">2 Fotos</span><span style="flex:1"></span>
+      <svg viewBox="0 0 120 34" style="width:74px;height:24px"><path d="M4 24c10-14 16-16 18-8s-6 10 0 6 10-16 16-10-2 12 6 8 12-12 20-6 10 4 20 0" fill="none" stroke="#0B0B0F" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="muted">Unterschrift</span></div>
+  </div>
+  <div class="bottom" style="display:flex;gap:10px"><span class="pill" style="flex:1">Weiter zum Senden</span></div>
+</div></div>
+
+<!-- 3 LEISTE + NEU (V2 vereinfacht: zwei Wege) -->
+<div class="item"><h2>3 · Leiste und „Neu“</h2>
+<div class="phone" id="s3">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Rechnungen</div></div>
+    <div class="card">
+      <div class="row"><div><div class="name">Hausverwaltung Ahornweg</div><div class="sub">RE-2026-118</div></div><div class="amt num">1.469,42 €</div></div>
+      <div class="row"><div><div class="name">Familie Brandt</div><div class="sub">RE-2026-117</div></div><div class="amt num">2.380,00 €</div></div>
+      <div class="row"><div><div class="name">Sanitär Kraus GmbH</div><div class="sub">RE-2026-116</div></div><div class="amt num">3.115,50 €</div></div>
+    </div>
+  </div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div style="font-size:22px;font-weight:600;margin:4px 0 14px">Was möchten Sie schreiben?</div>
+    <div class="row" style="padding:18px 0"><div><div style="font-size:19px;font-weight:600">Rechnung</div><div class="sub">Für erledigte Arbeit</div></div><svg width="10" height="16" viewBox="0 0 10 16"><path d="M2 2l6 6-6 6" stroke="#9CA3AF" stroke-width="2" fill="none"/></svg></div>
+    <div class="row" style="padding:18px 0"><div><div style="font-size:19px;font-weight:600">Angebot</div><div class="sub">Bevor Sie anfangen</div></div><svg width="10" height="16" viewBox="0 0 10 16"><path d="M2 2l6 6-6 6" stroke="#9CA3AF" stroke-width="2" fill="none"/></svg></div>
+    <div class="legend" style="margin:14px 0 0">Positionen aus einem Foto übernehmen Sie danach im Formular.</div>
+  </div>
+</div></div>
+
+<!-- 4 ANGEBOTE (V4: Aufklappen in der Zeile) -->
+<div class="item"><h2>4 · Angebote und Umwandeln</h2>
+<div class="phone" id="s4">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Angebote</div>
+      <div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="#0B0B0F" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div></div>
+    <div class="card">
+      <div class="row"><div><div class="name">Café Möwe</div><div class="sub">AN-2026-042 · Gastraum lackieren</div></div><div style="text-align:right"><div class="amt num">2.140,00 €</div><span class="chip" style="margin-top:6px">Entwurf</span></div></div>
+      <div class="row"><div><div class="name">Wohnbau Kranich eG</div><div class="sub">AN-2026-041 · Treppenhaus</div></div><div style="text-align:right"><div class="amt num">6.420,00 €</div><span class="chip" style="margin-top:6px">Gesendet</span></div></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:16px">
+      <div style="display:flex;justify-content:space-between"><div><div class="name" style="font-size:16px;font-weight:600">Familie Brandt</div><div class="sub" style="font-size:13px;color:var(--muted);margin-top:3px">AN-2026-040 · Fassade Nordseite</div></div>
+        <div style="text-align:right"><div class="num" style="font-size:16px;font-weight:600">10.430,35 €</div><span class="chip lime" style="margin-top:6px">Angenommen</span></div></div>
+      <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.9" class="num">
+        <div style="display:flex;justify-content:space-between"><span class="muted">Gerüst stellen</span><span>2.150,00 €</span></div>
+        <div style="display:flex;justify-content:space-between"><span class="muted">Fassade reinigen, grundieren</span><span>2.520,00 €</span></div>
+        <div style="display:flex;justify-content:space-between"><span class="muted">Fassadenfarbe, 2 Anstriche</span><span>4.095,00 €</span></div>
+      </div>
+      <span class="pill" style="width:100%;margin-top:14px;height:48px">In Rechnung umwandeln</span>
+      <div style="text-align:center;margin-top:10px;font-size:14px;font-weight:500">Nur Abschlag 30 % abrechnen</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><div><div class="name">Sanitär Kraus GmbH</div><div class="sub">AN-2026-039 · Badsanierung</div></div><div style="text-align:right"><div class="amt num">3.115,50 €</div><span class="chip dark" style="margin-top:6px">Abgerechnet</span></div></div>
+      <div class="row"><div><div class="name">Praxis Dr. Seidel</div><div class="sub">AN-2026-038 · Wartezimmer</div></div><div style="text-align:right"><div class="amt num faint">1.380,00 €</div><span class="chip red" style="margin-top:6px">Abgelehnt</span></div></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Rechnungen</div>
+    <div class="tab on"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Angebote</div>
+    <div class="tab plus"><div class="disc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5M16 5.5a3 3 0 010 6M18 15c1.6.7 2.6 2.4 3 5"/></svg>Kunden</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mehr</div>
+  </div>
+</div></div>
+
+<!-- 5 SENDEN (V2: Prüfliste, Schalter XRechnung, ein großer Knopf) -->
+<div class="item"><h2>5 · Senden und E-Rechnung</h2>
+<div class="phone" id="s5">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top" style="margin-bottom:12px"><span style="font-size:16px;font-weight:500">‹ Zurück</span><span style="font-weight:600">Senden</span><span style="width:50px"></span></div>
+    <div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:14px">
+      <div style="width:42px;height:52px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:10px;font-weight:600" class="muted">PDF</div>
+      <div style="flex:1"><div style="font-weight:600">RE-2026-118</div><div class="muted" style="font-size:13px;margin-top:2px">Hausverwaltung Ahornweg · <span class="num">1.469,42 €</span></div></div>
+      <span style="font-weight:500;font-size:14px">Ansehen</span>
+    </div>
+    <div class="card" style="margin-top:12px;padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div><div class="muted" style="font-size:13px">Pflichtangaben</div><div class="num" style="font-size:34px;font-weight:300;letter-spacing:-.8px;margin-top:2px">7 von 8</div></div>
+        <span class="muted" style="font-size:13px">Alle anzeigen</span></div>
+      <div class="ruler" style="margin-top:10px"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span style="background:var(--red-soft);outline:1px solid #F5C2C4"></span></div>
+      <div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--red-soft);display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div style="font-size:14px"><b style="font-weight:600">Käuferreferenz fehlt</b><div style="font-size:12.5px;color:#8A2A2E;margin-top:2px">Nötig für die XRechnung an Ämter</div></div>
+        <span class="pill sm">Ergänzen</span></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:16px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:600">XRechnung (EN 16931)</div><div class="muted" style="font-size:13px;margin-top:2px">Zusätzliche Datei für Firmen und Ämter</div></div>
+      <div class="toggle"></div></div>
+    <div class="legend">Steuerliche Fragen klärt Ihr Steuerberater.</div>
+  </div>
+  <div class="bottom">
+    <span class="pill" style="width:100%">Fehlende Angabe ergänzen</span>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:14px;font-weight:500;padding:0 6px"><span>Nur PDF teilen</span><span>Als gesendet markieren</span></div>
+  </div>
+</div></div>
+
+<!-- 6 MEHR (V3: Briefkopf oben) -->
+<div class="item"><h2>6 · Mehr (Firma, Sprache, Abo)</h2>
+<div class="phone" id="s6">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Mehr</div></div>
+    <div class="muted" style="font-size:13px;margin:0 4px 8px">So steht es auf Ihren Rechnungen</div>
+    <div class="card" style="padding:18px">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--lime);display:grid;place-items:center;font-weight:700">ML</div>
+        <div><div style="font-weight:600;font-size:17px">Malerbetrieb Lindner</div><div class="muted" style="font-size:13px">Inh. Jana Lindner</div></div></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.65" class="num">
+        Werkhofweg 7 · 28217 Bremen<br><span class="muted">Steuernummer</span> 60/123/45678 · <span class="muted">USt-IdNr.</span> DE000000000<br>
+        <span class="muted">IBAN</span> DE00 1234 5678 9012 3440 21<br><span class="muted">Zahlungsziel</span> 14 Tage · <span class="muted">§ 19</span> nein</div>
+      <span class="pill light" style="width:100%;margin-top:14px;height:44px;font-size:15px">Briefkopf bearbeiten</span>
+    </div>
+    <div class="card" style="margin-top:12px;padding:16px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:600">Metriva Plus <span class="chip lime" style="margin-left:6px">Aktiv</span></div><div class="muted" style="font-size:13px;margin-top:4px">verlängert am 13.01.2027 · 12,99 € im Monat</div></div>
+      <svg width="10" height="16" viewBox="0 0 10 16"><path d="M2 2l6 6-6 6" stroke="#9CA3AF" stroke-width="2" fill="none"/></svg></div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><span>Artikel</span><span class="muted">23 ›</span></div>
+      <div class="row"><span>Sprache</span><span class="muted">Wie das iPhone ›</span></div>
+      <div class="row"><span>Datenschutz und Hilfe</span><span class="muted">›</span></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Rechnungen</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Angebote</div>
+    <div class="tab plus"><div class="disc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5M16 5.5a3 3 0 010 6M18 15c1.6.7 2.6 2.4 3 5"/></svg>Kunden</div>
+    <div class="tab on"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mehr</div>
+  </div>
+</div></div>
+
+<!-- 7 GESAMTBILD (V2 mit Start V4: Ablauf als Plakat) -->
+<div class="item"><h2>7 · Gesamtbild (Ablauf)</h2>
+<div class="phone" id="s7" style="background:#fff">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen" style="padding-top:20px">
+    <div style="font-size:13px" class="muted">Metriva</div>
+    <div style="font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1.15;margin-top:4px">Vom Auftrag<br>zur bezahlten Rechnung</div>
+    <div style="margin-top:28px;position:relative">
+      <div style="position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:var(--line)"></div>
+      <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:26px;position:relative">
+        <div style="width:40px;height:40px;border-radius:20px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;flex:none">1</div>
+        <div><div style="font-weight:600;font-size:17px">Angebot schreiben</div><div class="muted" style="font-size:14px;margin-top:3px;line-height:1.4">Plus „Neu“ → Angebot. Positionen tippen oder aus einem Foto vorschlagen lassen.</div></div></div>
+      <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:26px;position:relative">
+        <div style="width:40px;height:40px;border-radius:20px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;flex:none">2</div>
+        <div><div style="font-weight:600;font-size:17px">Mit einem Tipp umwandeln</div><div class="muted" style="font-size:14px;margin-top:3px;line-height:1.4">Angenommen? Zeile aufklappen, ganz oder als Abschlag abrechnen.</div></div></div>
+      <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:26px;position:relative">
+        <div style="width:40px;height:40px;border-radius:20px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;flex:none">3</div>
+        <div><div style="font-weight:600;font-size:17px">Prüfen und senden</div><div class="muted" style="font-size:14px;margin-top:3px;line-height:1.4">Prüfliste zeigt, was fehlt. PDF und XRechnung zusammen teilen.</div></div></div>
+      <div style="display:flex;gap:16px;align-items:flex-start;position:relative">
+        <div style="width:40px;height:40px;border-radius:20px;background:var(--lime);display:grid;place-items:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7" stroke="#0B0B0F" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></div>
+        <div><div style="font-weight:600;font-size:17px">Im Blick behalten</div><div class="muted" style="font-size:14px;margin-top:3px;line-height:1.4">Start zeigt Überfällig, Offen, Bezahlt – mit „Erinnern“.</div></div></div>
+    </div>
+    <div class="card" style="margin-top:30px;padding:16px;background:var(--bg);box-shadow:none">
+      <div class="muted" style="font-size:13px">Am Ende in der Übersicht</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-weight:600">Bezahlt im Dezember</span><span class="num" style="font-size:24px;font-weight:300"><span class="mark">5.650 €</span></span></div>
+      <div class="ruler"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="lime"></span><span class="lime"></span><span></span></div>
+    </div>
+  </div>
+</div></div>
+
+</div>
+</body>
+</html>

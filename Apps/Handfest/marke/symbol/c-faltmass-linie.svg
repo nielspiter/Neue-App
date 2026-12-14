@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Metriva C – Faltmaß-Linie als M auf Limette (Claude)</title>
+<rect width="1024" height="1024" fill="#A3E635"/>
+<polyline points="232,780 232,300 512,600 792,300 792,780" fill="none" stroke="#0B0B0F" stroke-width="112" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#A3E635"><circle cx="232" cy="300" r="24"/><circle cx="512" cy="600" r="24"/><circle cx="792" cy="300" r="24"/></g>
+</svg>

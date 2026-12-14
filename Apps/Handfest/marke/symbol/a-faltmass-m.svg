@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Metriva A – Faltmaß-M (Astra, Projektstandard: Schwarz auf Weiß, Gelenke Limette)</title>
+<rect width="1024" height="1024" fill="#FFFFFF"/>
+<g transform="translate(512 512) scale(.78) translate(-512 -512)">
+<path fill="#0B0B0F" d="M 148 840 V 236 L 200 184 H 302 L 512 394 L 722 184 H 824 L 876 236 V 840 H 708 V 436 L 512 632 L 316 436 V 840 Z"/>
+<g fill="#A3E635"><circle cx="232" cy="278" r="38"/><circle cx="512" cy="512" r="38"/><circle cx="792" cy="278" r="38"/></g>
+<g fill="#FFFFFF"><rect x="148" y="548" width="80" height="30"/><rect x="148" y="632" width="52" height="30"/><rect x="148" y="716" width="80" height="30"/>
+<rect x="796" y="548" width="80" height="30"/><rect x="824" y="632" width="52" height="30"/><rect x="796" y="716" width="80" height="30"/></g>
+</g></svg>
