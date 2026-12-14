@@ -1,0 +1,54 @@
+# Soll-Konzept Preiswacht (preisalarme)
+
+Stand 14.12.2026 · Grundlage LEITBILD.md · Vorlage docs/SOLL_VORLAGE.md (gekürzt).
+
+## 1. Versprechen
+„Jeder Preis, den Sie finden, wird bewacht – im Laden, im Netz, auch nach dem Kauf.“
+
+## 2. Zielgruppe
+Sparsame Käufer in DACH/EU, die größere Anschaffungen planen (Technik, Haushalt, Kinder, Sport) und nicht nur bei einem Händler kaufen.
+
+## 3. Kernfunktionen (Menüführung wie Leitbild, eigenes Aussehen)
+| Nr | Funktion | Leitbild | Unser Soll |
+|---|---|---|---|
+| P1 | Produkt anlegen | Suche/Barcode im Katalog | **Foto** (Preisschild, Bildschirmfoto) → KI liest Name, Preis, Laden; **Link** einfügen/teilen; Hand-Eingabe |
+| P2 | Aktueller Preis | Angebotsliste | Preis je gespeichertem Angebot (mehrere Läden je Produkt), günstigstes oben, Versand optional |
+| P3 | Wunschpreis-Alarm | Preiswecker | Zielpreis (Vorschlag −10 %), Mitteilung bei Erreichen; Prüfung im Hintergrund (BackgroundTasks) und beim Öffnen |
+| P4 | Preisverlauf | Linie | eigene Darstellung „Preistreppe“ (Stufen statt Linie, Tiefpunkt markiert) aus selbst erfassten Messpunkten |
+| P5 | Merkliste | Merkzettel | „Wache“-Liste: Abstand zum Wunschpreis als Hauptinfo |
+| P6 | Nachkauf-Wache (eigen) | – | gekauft am, Preis, Frist (Rückgabe/Preisgarantie) → Alarm bei Preissenkung, Erinnerung vor Fristende |
+| P7 | Fehler melden (Wunsch der Bewertungen) | fehlt | Preis von Hand korrigieren, Messpunkt löschen |
+
+Menüleiste (4): Wache · Hinzufügen (Mitte, Kamera) · Gekauft (Nachkauf-Wache) · Profil.
+
+## 4. Daten, die das Handy verlassen (Kernfunktion, Inhaber 14.12. 19:00)
+- Foto zum Auslesen → Proxy → KI (wie alle Foto-Apps), nichts gespeichert. Datenblatt: „Fotos (zur Auswertung)“.
+- Preisabruf: das iPhone ruft **nur die vom Nutzer gespeicherten Produktseiten** direkt beim Shop ab (wie Safari), liest den Preis aus den
+  Strukturdaten der Seite (schema.org Offer / Open-Graph), kein eigener Server, keine Weitergabe. Datenblatt: keine Erhebung durch uns.
+- Alles andere (Liste, Verlauf, Fristen) nur auf dem Gerät.
+
+## 5. Eigener Nutzen gegen Apple 4.3
+Keine Katalog-App: Preiswacht arbeitet mit beliebigen Läden und Ladenpreisen per Foto und hat die Nachkauf-Wache (Geld zurück bei Preissenkung).
+Unterschied zur Familien-App Kaufradar (Gebrauchtpreis fair?): Kaufradar bewertet einen Preis einmal, Preiswacht beobachtet über Zeit.
+
+## 6. Kein KI-Look (Nachtrag 18:15 B, feste Anforderung)
+- Verbotene Muster vermeiden (Karten mit weichem Schatten, 2×2-Kacheln, Symbolkreise, Ring, Verläufe, Emoji, Funkel-Symbole, Creme+Grün).
+- Pflicht: ungleiches Raster (Preis riesig, Rest klein), 3 Schriftstufen mit eigenem Schriftpaar, eigene Symbole (Preisschild-Lochung, Stempel),
+  Diagramm „Preistreppe“ statt Standardlinie, echte Beispielprodukte, Tonfall: knapp, schlau-sparsam („Noch 23 € bis zu Ihrem Preis“).
+- Details mit Absicht: Preisschild-Ecken mit Lochung, Durchstreich-Preise, Kassenbon-Kanten bei der Nachkauf-Wache.
+- Blindprüfung durch Unter-Agent und Astra (Agentur? / ähnelt anderer App?).
+
+## 7. Sprachen
+DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil (Wie das iPhone + 8), sofort wirksam; Store-Texte je Sprache.
+
+## 8. Bezahlmodell (ehrlich)
+Gratis: 3 Wachen. Plus: unbegrenzt, Nachkauf-Wache, Hintergrundprüfung stündlich. 1,99 €/Monat, 12,99 €/Jahr, 7 Tage Probe.
+
+## 9. Zweiter Schritt (leitbild_info: idealo hat Web + Konto)
+Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (CloudKit privat). Nicht im ersten Bau.
+
+## 10. Hürden (koordination/HUERDEN.md, nie anhalten)
+- Recht: AGB einzelner Shops untersagen teils automatisiertes Auslesen (Amazon u. a.) → Prüfung vor Veröffentlichung; Annahme: Abruf einzelner, vom
+  Nutzer gespeicherter Seiten in Nutzerfrequenz (≤ 1×/Std.) ist wie ein Browserbesuch.
+- Recht: Preisangaben ohne Gewähr, Hinweis in der App. Markennamen der Shops nur als Text (Domain), keine Logos.
+- Daten: Foto an KI (Datenblatt).
