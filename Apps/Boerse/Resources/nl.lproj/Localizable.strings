@@ -262,3 +262,17 @@
 "sold.proceeds" = "Opbrengst %@";
 "sold.sum" = "Resultaat over het jaar";
 "sold.note" = "Resultaat = opbrengst na kosten min het deel van de aankoopwaarde (gemiddelde van alle aankopen). Verkopen zonder vastgelegde aankoop ontbreken hier. Vaststelling uit uw documenten, geen belastingberekening.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "controleren";
+"check.read" = "gelezen";
+"check.math.title" = "Rekencontrole";
+"check.math.ok" = "Aantal × koers = %@ – klopt met de afrekening.";
+"check.math.off" = "Aantal × koers = %@, de afrekening noemt %@. Controleer dit.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "Uw portefeuille is ";
+"depot.sentence.post" = " waard.";
+"depot.sentence.paid" = "U betaalde %@.";
+"depot.sentence.free" = "Belastingvrij in %@: nog %@.";
+"depot.sum" = "Totaal";

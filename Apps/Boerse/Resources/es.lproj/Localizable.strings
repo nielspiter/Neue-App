@@ -262,3 +262,17 @@
 "sold.proceeds" = "Importe %@";
 "sold.sum" = "Resultado del año";
 "sold.note" = "Resultado = importe tras comisiones menos la parte del coste (media de todas las compras). Las ventas sin compra registrada no aparecen. Dato de sus documentos, no un cálculo de impuestos.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "revisar";
+"check.read" = "leído";
+"check.math.title" = "Comprobación";
+"check.math.ok" = "Títulos × precio = %@: coincide con la liquidación.";
+"check.math.off" = "Títulos × precio = %@, la liquidación indica %@. Revíselo.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "Su cartera vale ";
+"depot.sentence.post" = ".";
+"depot.sentence.paid" = "Usted pagó %@.";
+"depot.sentence.free" = "Exento de impuestos en %@: quedan %@.";
+"depot.sum" = "Total";

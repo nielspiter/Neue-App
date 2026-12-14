@@ -52,14 +52,14 @@ struct StartplanView: View {
             }
             .padding(stil.rand)
         }
-        .papierGrund()
+        .grundFlaeche()
     }
 
     private func zeile(_ nummer: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(nummer)
                 .font(stil.zahl)
-                .foregroundStyle(stil.messing)
+                .foregroundStyle(stil.akzent)
                 .frame(width: 22)
             Text(text)
                 .font(stil.text)

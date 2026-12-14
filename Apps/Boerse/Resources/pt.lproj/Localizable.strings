@@ -262,3 +262,17 @@
 "sold.proceeds" = "Valor recebido %@";
 "sold.sum" = "Resultado do ano";
 "sold.note" = "Resultado = valor recebido após comissões menos a parte do custo (média de todas as compras). Vendas sem compra registada não aparecem. Constatação a partir dos seus documentos, não um cálculo de impostos.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "verificar";
+"check.read" = "lido";
+"check.math.title" = "Verificação";
+"check.math.ok" = "Quantidade × preço = %@ – confere com a nota.";
+"check.math.off" = "Quantidade × preço = %@, a nota indica %@. Verifique.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "A sua carteira vale ";
+"depot.sentence.post" = ".";
+"depot.sentence.paid" = "Pagou %@.";
+"depot.sentence.free" = "Isento de impostos em %@: restam %@.";
+"depot.sum" = "Total";

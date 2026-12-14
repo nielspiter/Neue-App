@@ -40,7 +40,7 @@ struct SperrSchicht: ViewModifier {
                         .tint(stil.tinte)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(stil.papier.ignoresSafeArea())
+                .background(stil.grund.ignoresSafeArea())
             }
         }
         .task { if aktiv { await entsperren() } }

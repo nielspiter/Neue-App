@@ -33,7 +33,7 @@ struct AusschuettungenView: View {
                 }
                 .padding(stil.rand)
             }
-            .papierGrund()
+            .grundFlaeche()
             .navigationTitle(T("tab.payouts"))
         }
     }
@@ -147,11 +147,11 @@ struct MonatsStreifen: View {
                             Rectangle().fill(stil.linie).frame(height: 1)
                             if erwartet[index] > 0 {
                                 Rectangle()
-                                    .stroke(stil.messing, style: StrokeStyle(lineWidth: stil.linieFein, dash: [3, 2]))
+                                    .stroke(stil.akzent, style: StrokeStyle(lineWidth: stil.linieFein, dash: [3, 2]))
                                     .frame(width: max(3, geo.size.width * CGFloat(erwartet[index] / groesster)), height: stil.streifenHoehe)
                             }
                             Rectangle()
-                                .fill(stil.messing)
+                                .fill(stil.akzent)
                                 .frame(width: monate[index] > 0 ? max(3, geo.size.width * CGFloat(monate[index] / groesster)) : 0,
                                        height: stil.streifenHoehe)
                         }

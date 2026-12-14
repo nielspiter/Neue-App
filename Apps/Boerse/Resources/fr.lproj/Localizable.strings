@@ -262,3 +262,17 @@
 "sold.proceeds" = "Produit %@";
 "sold.sum" = "Résultat de l’année";
 "sold.note" = "Résultat = produit après frais moins la part du coût (moyenne de tous les achats). Les ventes sans achat enregistré n’apparaissent pas. Constat tiré de vos documents, pas un calcul d’impôt.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "à vérifier";
+"check.read" = "lu";
+"check.math.title" = "Contrôle de calcul";
+"check.math.ok" = "Quantité × cours = %@ – conforme à l’avis.";
+"check.math.off" = "Quantité × cours = %@, l’avis indique %@. Veuillez vérifier.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "Votre portefeuille vaut ";
+"depot.sentence.post" = ".";
+"depot.sentence.paid" = "Vous avez payé %@.";
+"depot.sentence.free" = "Exonéré d’impôt en %@ : encore %@.";
+"depot.sum" = "Total";

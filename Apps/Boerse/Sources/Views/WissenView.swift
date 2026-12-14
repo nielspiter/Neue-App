@@ -45,7 +45,7 @@ struct WissenView: View {
                                     Spacer()
                                     Image(systemName: offen.contains(begriff.id) ? "minus" : "plus")
                                         .font(stil.notiz)
-                                        .foregroundStyle(stil.messing)
+                                        .foregroundStyle(stil.akzent)
                                 }
                                 .contentShape(Rectangle())
                             }
@@ -68,7 +68,7 @@ struct WissenView: View {
                 }
                 .padding(stil.rand)
             }
-            .papierGrund()
+            .grundFlaeche()
             .navigationTitle(T("tab.knowledge"))
         }
     }

@@ -30,29 +30,20 @@ struct DepotView: View {
                     } else {
                         kopf
                         if Zugang.plus(core) {
-                            FreibetragUhr(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
-                                          jahr: jahr, freistellung: freistellung)
-                            KostenBeleg(kosten: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
-                                                                     depotgebuehr: depotgebuehr, stichtag: .now),
-                                        depotwert: Rechner.depotwert(daten))
+                            VStack(alignment: .leading, spacing: 18) {
+                                FreibetragUhr(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
+                                              jahr: jahr, freistellung: freistellung)
+                                Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+                                KostenBeleg(kosten: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
+                                                                         depotgebuehr: depotgebuehr, stichtag: .now),
+                                            depotwert: Rechner.depotwert(daten))
+                            }
+                            .schwebeKarte()
                         } else {
                             PlusHinweis(titel: T("depot.locked.title"), text: T("depot.locked.text")) {
                                 core.isPaywallPresented = true
                             }
                         }
-                        NavigationLink {
-                            AuswertungView()
-                        } label: {
-                            HStack {
-                                Label(T("analysis.open"), systemImage: "chart.bar.xaxis")
-                                    .font(stil.textStark)
-                                    .foregroundStyle(stil.tinte)
-                                Spacer()
-                                Image(systemName: "chevron.right").foregroundStyle(stil.gedaempft)
-                            }
-                            .depotKarte()
-                        }
-                        .buttonStyle(.plain)
                         liste
                     }
                     let anzahlVerkauft = Rechner.verkaeufe(buchungsDaten).count
@@ -77,7 +68,7 @@ struct DepotView: View {
                 }
                 .padding(stil.rand)
             }
-            .papierGrund()
+            .grundFlaeche()
             .navigationTitle(T("tab.depot"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -88,51 +79,68 @@ struct DepotView: View {
                     }
                     .accessibilityLabel(T(betraegeAus ? "amounts.show" : "amounts.hide"))
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onErfassen) {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel(T("tab.capture"))
+                }
             }
+            .tint(stil.tinte)
         }
     }
 
     // MARK: Teile
 
+    /// Kopf in einem Satz (Platz 1 Bildschirm 1, v5): „Ihr Depot ist … wert. Bezahlt haben Sie … Steuerfrei sind … noch …“
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Marke(T("depot.total"))
-            Text(Rechner.depotwert(daten).geld)
-                .font(stil.gesamtwert)
+        let wert = Rechner.depotwert(daten)
+        let freibetrag = Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr)
+        var zweiter = T("depot.sentence.paid", Rechner.einstand(daten).geld)
+        if land == .de, Zugang.plus(core), let rest = freibetrag.rest {
+            zweiter += " " + T("depot.sentence.free", String(jahr), rest.geld)
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            if let stand = Rechner.stand(daten) {
+                StandPille(text: T("depot.asof", stand.local(date: .abbreviated, time: .omitted)))
+                    .padding(.bottom, 2)
+            }
+            (Text(T("depot.sentence.pre")).font(stil.gesamtwert)
+             + Text(wert.geld).font(stil.gesamtwertStark)
+             + Text(T("depot.sentence.post")).font(stil.gesamtwert))
                 .monospacedDigit()
                 .foregroundStyle(stil.tinte)
                 .minimumScaleFactor(0.6)
-                .lineLimit(1)
-            if let stand = Rechner.stand(daten) {
-                Text(T("depot.asof", stand.local(date: .abbreviated, time: .omitted)))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-            }
-            gewinnZeile
+                .fixedSize(horizontal: false, vertical: true)
+            Text(zweiter)
+                .font(stil.text)
+                .monospacedDigit()
+                .foregroundStyle(stil.gedaempft)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var gewinnZeile: some View {
-        let gewinn = Rechner.gewinn(daten)
-        let prozent = Rechner.gewinnProzent(daten)
-        return HStack(spacing: 6) {
-            Text(T("depot.sincebuy"))
-                .foregroundStyle(stil.gedaempft)
-            Text((gewinn >= 0 ? "+" : "−") + abs(gewinn).geld)
-                .foregroundStyle(gewinn >= 0 ? stil.plus : stil.minus)
-            if let prozent {
-                Text("(" + (prozent >= 0 ? "+" : "−") + abs(prozent).prozent + ")")
-                    .foregroundStyle(gewinn >= 0 ? stil.plus : stil.minus)
-            }
-        }
-        .font(stil.zahl)
-    }
-
     private var liste: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Marke(T("depot.positions"))
-                .padding(.bottom, 8)
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("depot.positions"))
+                    .font(stil.abschnitt)
+                    .foregroundStyle(stil.tinte)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                NavigationLink {
+                    AuswertungView()
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(T("analysis.open"))
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                    }
+                    .font(stil.textStark)
+                    .foregroundStyle(stil.akzent)
+                }
+            }
+            .padding(.bottom, 6)
             ForEach(positionen) { position in
                 NavigationLink {
                     PositionView(position: position)
@@ -140,12 +148,16 @@ struct DepotView: View {
                     PositionsZeile(position: position)
                 }
                 .buttonStyle(.plain)
-                if position.id != positionen.last?.id {
-                    Divider().overlay(stil.linie)
-                }
+                Rectangle().fill(stil.linie).frame(height: stil.linieFein)
             }
+            HStack {
+                Text(T("depot.sum")).font(stil.textStark).foregroundStyle(stil.tinte)
+                Spacer()
+                Text(Rechner.depotwert(daten).geld).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
+            }
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
         }
-        .depotKarte(innen: 14)
     }
 
     private var leer: some View {
@@ -185,11 +197,12 @@ struct PositionsZeile: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(position.wert.geld)
                     .font(stil.zahl)
+                    .monospacedDigit()
                     .foregroundStyle(stil.tinte)
-                Text((gewinn >= 0 ? "+" : "−") + abs(gewinn).geld)
+                Text(T("depot.sincebuy") + " " + (gewinn >= 0 ? "+" : "−") + abs(gewinn).geld)
                     .font(stil.notiz)
                     .monospacedDigit()
-                    .foregroundStyle(gewinn >= 0 ? stil.plus : stil.minus)
+                    .foregroundStyle(stil.gedaempft)
             }
         }
         .padding(.vertical, 10)
@@ -237,8 +250,9 @@ struct FreibetragUhr: View {
             case .de:
                 Skala(anteil: freibetrag.anteil ?? 0)
                 Text(T("allowance.left", (freibetrag.rest ?? 0).geld))
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
+                    .font(stil.textStark)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.akzent)
                 if freibetrag.ausVerkaeufen > 0 {
                     Text(T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld))
                         .font(stil.notiz)
@@ -262,11 +276,10 @@ struct FreibetragUhr: View {
                 .font(stil.notiz)
                 .foregroundStyle(stil.gedaempft)
         }
-        .depotKarte()
     }
 }
 
-/// Ziffern in einzelnen Fenstern wie bei einem mechanischen Zählwerk.
+/// Zählwerk: große, leichte Ziffern, die beim Ändern weiterrollen (ohne Fenster, leicht statt mechanisch).
 struct Zaehlwerk: View {
     let wert: Int
     var stellen: Int = 4
@@ -280,7 +293,7 @@ struct Zaehlwerk: View {
     }
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 0) {
             ForEach(Array(ziffern.enumerated()), id: \.offset) { eintrag in
                 Text(eintrag.element)
                     .font(stil.zaehlwerk)
@@ -288,10 +301,7 @@ struct Zaehlwerk: View {
                     .lineLimit(1)
                     .minimumScaleFactor(ziffern.count >= 5 ? 0.55 : 0.8)
                     .contentTransition(.numericText())
-                    .frame(minWidth: ziffern.count >= 5 ? 18 : 26, minHeight: ziffern.count >= 5 ? 30 : 38)
-                    .background(stil.messingHell, in: RoundedRectangle(cornerRadius: stil.radiusZiffer, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: stil.radiusZiffer, style: .continuous)
-                        .stroke(stil.messing, lineWidth: stil.linieFein))
+                    .frame(minWidth: ziffern.count >= 5 ? 16 : 20)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -299,30 +309,23 @@ struct Zaehlwerk: View {
     }
 }
 
-/// Schmale Skala 0 … Grenze mit Messing-Füllung und Teilstrichen.
+/// Schmale Skala 0 … Grenze: feine Spur, Füllung im Akzent, runde Enden.
 struct Skala: View {
     let anteil: Double
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Rectangle().fill(stil.linie)
-                Rectangle().fill(stil.messing).frame(width: geo.size.width * CGFloat(min(1, max(0, anteil))))
-                HStack(spacing: 0) {
-                    ForEach(1..<4) { _ in
-                        Spacer()
-                        Rectangle().fill(stil.karte).frame(width: stil.linieFein)
-                    }
-                    Spacer()
-                }
+                Capsule().fill(stil.linie)
+                Capsule().fill(stil.akzent).frame(width: geo.size.width * CGFloat(min(1, max(0, anteil))))
             }
         }
-        .frame(height: 6)
+        .frame(height: 4)
         .accessibilityHidden(true)
     }
 }
 
-/// Kosten im Jahr als Beleg-Streifen mit gestrichelter Kante.
+/// Kosten im Jahr als ruhige Buchungszeilen (in der Hauptkarte des Starts).
 struct KostenBeleg: View {
     let kosten: Rechner.Kosten
     let depotwert: Double
@@ -333,9 +336,8 @@ struct KostenBeleg: View {
             BelegZeile(titel: T("costs.custody"), wert: kosten.depotgebuehr)
             BelegZeile(titel: T("costs.funds"), wert: kosten.fondskosten)
             Rectangle()
-                .stroke(style: StrokeStyle(lineWidth: stil.linieFein, dash: stil.belegStrich))
-                .frame(height: 1)
-                .foregroundStyle(stil.gedaempft)
+                .fill(stil.linie)
+                .frame(height: stil.linieFein)
             BelegZeile(titel: T("costs.sum"), wert: kosten.laufend, stark: true)
             if let anteil = kosten.anteil(am: depotwert) {
                 Text(T("costs.share", anteil.prozent))
@@ -349,10 +351,7 @@ struct KostenBeleg: View {
                 .font(stil.notiz)
                 .foregroundStyle(stil.gedaempft)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(stil.karte)
-        .overlay(Rectangle().stroke(style: StrokeStyle(lineWidth: stil.linieFein, dash: stil.belegStrich)).foregroundStyle(stil.linie))
     }
 }
 
@@ -368,8 +367,8 @@ struct BelegZeile: View {
                 .foregroundStyle(stil.tinte)
             Spacer(minLength: 12)
             Text(wert.geld)
-                .font(stil.zahl)
-                .fontWeight(stark ? .semibold : .regular)
+                .font(stark ? stil.textStark : stil.zahl)
+                .monospacedDigit()
                 .foregroundStyle(stil.tinte)
         }
     }

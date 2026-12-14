@@ -262,3 +262,17 @@
 "sold.proceeds" = "Przychód %@";
 "sold.sum" = "Wynik za rok";
 "sold.note" = "Wynik = przychód po opłatach minus część kosztu zakupu (średnia ze wszystkich zakupów). Sprzedaże bez zapisanego zakupu nie są tu ujęte. Stwierdzenie na podstawie Twoich dokumentów, nie obliczenie podatku.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "sprawdź";
+"check.read" = "odczytano";
+"check.math.title" = "Kontrola obliczeń";
+"check.math.ok" = "Liczba × kurs = %@ – zgadza się z rozliczeniem.";
+"check.math.off" = "Liczba × kurs = %@, rozliczenie podaje %@. Proszę sprawdzić.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "Twój portfel jest wart ";
+"depot.sentence.post" = ".";
+"depot.sentence.paid" = "Zapłacono %@.";
+"depot.sentence.free" = "Wolne od podatku w %@: zostało %@.";
+"depot.sum" = "Suma";

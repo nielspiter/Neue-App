@@ -16,9 +16,9 @@ enum AppRecipe {
 
     private static let baseTheme = Theme(
         accent: stil.taste,
-        accentSecondary: stil.messing,
+        accentSecondary: stil.pruefen,
         onAccent: stil.aufTaste,
-        fontDesign: .rounded,
+        fontDesign: .default,
         cornerRadius: stil.radiusKarte,
         scanSymbol: "doc.viewfinder",
         surface: .filled,

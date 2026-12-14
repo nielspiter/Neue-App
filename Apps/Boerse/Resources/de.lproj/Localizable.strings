@@ -262,3 +262,17 @@
 "sold.proceeds" = "Erlös %@";
 "sold.sum" = "Ergebnis im Jahr";
 "sold.note" = "Ergebnis = Erlös nach Gebühren minus anteiliger Einstand (Durchschnitt aller Käufe). Verkäufe ohne erfassten Kauf fehlen hier. Feststellung aus Ihren Belegen, keine Steuerberechnung.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "bitte prüfen";
+"check.read" = "gelesen";
+"check.math.title" = "Rechenprobe";
+"check.math.ok" = "Stück × Kurs = %@ – passt zur Abrechnung.";
+"check.math.off" = "Stück × Kurs = %@, die Abrechnung nennt %@. Bitte prüfen.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "Ihr Depot ist ";
+"depot.sentence.post" = " wert.";
+"depot.sentence.paid" = "Bezahlt haben Sie %@.";
+"depot.sentence.free" = "Steuerfrei sind %@ noch %@.";
+"depot.sum" = "Summe";

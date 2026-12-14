@@ -121,7 +121,7 @@ struct PositionView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .papierGrund()
+        .grundFlaeche()
         .navigationTitle(position.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

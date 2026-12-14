@@ -262,3 +262,17 @@
 "sold.proceeds" = "Ricavo %@";
 "sold.sum" = "Risultato dell’anno";
 "sold.note" = "Risultato = ricavo al netto delle commissioni meno la quota del costo (media di tutti gli acquisti). Le vendite senza acquisto registrato non compaiono. Constatazione dai tuoi documenti, non un calcolo fiscale.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "da controllare";
+"check.read" = "letto";
+"check.math.title" = "Verifica del calcolo";
+"check.math.ok" = "Quantità × prezzo = %@ – corrisponde al fissato bollato.";
+"check.math.off" = "Quantità × prezzo = %@, il documento indica %@. Controlli.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "Il suo portafoglio vale ";
+"depot.sentence.post" = ".";
+"depot.sentence.paid" = "Ha pagato %@.";
+"depot.sentence.free" = "Esente da imposte nel %@: restano %@.";
+"depot.sum" = "Totale";

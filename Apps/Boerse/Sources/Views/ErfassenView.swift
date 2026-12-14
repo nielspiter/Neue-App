@@ -42,7 +42,7 @@ struct ErfassenView: View {
                     auswahl
                 }
             }
-            .papierGrund()
+            .grundFlaeche()
             .navigationTitle(T("capture.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -387,6 +387,15 @@ struct EntwurfFormular: View {
             } footer: {
                 if massnahme { Text(T("capture.corporate.footer")) }
             }
+            if let probe = rechenprobe {
+                Section {
+                    Label(probe.text, systemImage: probe.passt ? "checkmark.circle" : "exclamationmark.circle")
+                        .font(stil.notiz)
+                        .foregroundStyle(probe.passt ? stil.akzent : stil.pruefen)
+                } header: {
+                    Text(T("check.math.title"))
+                }
+            }
             Section {
                 if nochOffen > 0 {
                     Button(T("capture.save.continue", String(nochOffen))) { onSpeichern(entwurf, true) }
@@ -405,9 +414,33 @@ struct EntwurfFormular: View {
         .scrollContentBackground(.hidden)
     }
 
+    /// Rechenprobe bei Kauf/Verkauf: Stück × Kurs gegen den Betrag der Abrechnung (mit oder ohne Gebühren).
+    private var rechenprobe: (passt: Bool, text: String)? {
+        guard entwurf.quelle == .dokument, entwurf.art == .kauf || entwurf.art == .verkauf,
+              let st = DokumentLeser.zahl(entwurf.stueck), let k = DokumentLeser.zahl(entwurf.kurs),
+              let b = DokumentLeser.zahl(entwurf.betrag), st > 0, k > 0, b > 0 else { return nil }
+        let kurswert = Rechner.runde(st * k)
+        let g = DokumentLeser.zahl(entwurf.gebuehren) ?? 0
+        let passt = [b, b - g, b + g].contains { abs($0 - kurswert) <= 0.05 }
+        return (passt, passt ? T("check.math.ok", kurswert.geld) : T("check.math.off", kurswert.geld, b.geld))
+    }
+
     private func feld(_ titel: String, text: Binding<String>, tastatur: UIKeyboardType) -> some View {
         HStack {
             Text(titel).foregroundStyle(stil.gedaempft)
+            if entwurf.quelle == .dokument {
+                if text.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Label(T("check.field"), systemImage: "circle.fill")
+                        .labelStyle(PruefMarke())
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.pruefen)
+                } else {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(stil.akzent)
+                        .accessibilityLabel(T("check.read"))
+                }
+            }
             Spacer(minLength: 12)
             TextField(titel, text: text)
                 .keyboardType(tastatur)
@@ -454,6 +487,16 @@ struct DokumentKamera: UIViewControllerRepresentable {
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
             onFertig([])
+        }
+    }
+}
+
+/// „bitte prüfen“: kleiner Punkt + Wort, keine Fläche.
+struct PruefMarke: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon.font(.system(size: 6))
+            configuration.title
         }
     }
 }

@@ -1,88 +1,98 @@
 import SwiftUI
 import UIKit
+import CoreText
 
 /// Der ganze Grundstil von Belego an einer Stelle: Farben, Schriften, Radien, Linienstärken und Abstände.
-/// Ein späterer Wechsel des Grundstils (nach der Design-Wahl des Inhabers) ändert nur diese Datei.
+/// Ein späterer Wechsel des Grundstils ändert nur diese Datei.
 ///
-/// Vorläufige Werte: ruhiges Tintenblau #1F2A44 auf Papierweiß #F7F7F4, Akzent Messing #B08D3C.
+/// Grundstil „Lagune“ (SOLL §12, leicht und modern; blinde Abstimmung entwuerfe/abstimmung.md):
+/// reines Weiß #FFFFFF, Karten zart wassergrün #F1F7F8 ohne Rahmen, Tinte #0C1A1E, ein Akzent Petrol #005C6F
+/// (nicht für Gewinne), Magenta #9C2C63 nur für „bitte prüfen“. Zahlen und Titel in Sora (Strichstärke 300),
+/// Text in Figtree, 26-pt-Rundung. Kein Beige, keine Buch-Serifen, keine Versal-Etiketten.
 /// Jede Farbe hat eine Fassung für den dunklen Modus.
 struct Stil {
     // MARK: Farben
 
-    /// Haupttext, Kennzahlen, Haupttaste.
-    var tinte: Color = Stil.farbe(0x1F2A44, 0xE9ECF3)
-    /// Hintergrund der Bildschirme.
-    var papier: Color = Stil.farbe(0xF7F7F4, 0x12151C)
-    /// Fläche von Karten und Belegen.
-    var karte: Color = Stil.farbe(0xFFFFFF, 0x1C2029)
-    /// Akzent: Zählwerk, Markierungen, kleine Hervorhebungen.
-    var messing: Color = Stil.farbe(0xB08D3C, 0xD2B26A)
-    /// Helle Messing-Fläche (Hintergrund des Zählwerks).
-    var messingHell: Color = Stil.farbe(0xF1EAD9, 0x2E2A1F)
-    /// Nebentext (mindestens 4,5:1 auf Papier).
-    var gedaempft: Color = Stil.farbe(0x5A6274, 0xA9B0C0)
-    /// Feine Trennlinien und Ränder.
-    var linie: Color = Stil.farbe(0xDCDDD6, 0x2F3441)
-    /// Gewinn seit Kauf.
-    var plus: Color = Stil.farbe(0x2E6B4E, 0x7FC6A1)
-    /// Verlust seit Kauf.
-    var minus: Color = Stil.farbe(0x9A3B2E, 0xE79A8C)
+    /// Haupttext, Kennzahlen.
+    var tinte: Color = Stil.farbe(0x0C1A1E, 0xEEF5F6)
+    /// Hintergrund der Bildschirme (reines Weiß, kein Papierton).
+    var grund: Color = Stil.farbe(0xFFFFFF, 0x0E1014)
+    /// Fläche von Karten (zart wassergrün getönt).
+    var karte: Color = Stil.farbe(0xF1F7F8, 0x172326)
+    /// Der eine Akzent: Zählwerk-Skala, aktive Reiter, Links, Haupttaste.
+    var akzent: Color = Stil.farbe(0x005C6F, 0x5CC3D6)
+    /// Zarte Akzent-Fläche (aktiver Reiter, Auswahl).
+    var akzentHell: Color = Stil.farbe(0xDDEFF2, 0x15343B)
+    /// Nur für „bitte prüfen“ (unsichere gelesene Werte).
+    var pruefen: Color = Stil.farbe(0x9C2C63, 0xF08DBC)
+    /// Fenster der Zählwerk-Ziffern.
+    var zifferFlaeche: Color = Stil.farbe(0xE6F0F2, 0x203034)
+    /// Nebentext (mindestens 7:1 auf Weiß).
+    var gedaempft: Color = Stil.farbe(0x43555A, 0xA3B5BA)
+    /// Feine Trennlinien.
+    var linie: Color = Stil.farbe(0xDAE6E8, 0x263538)
+    /// Gewinn (nur in Auswertungen, nie auf dem Start: „seit Kauf“ steht in Tinte).
+    var plus: Color = Stil.farbe(0x0F6A43, 0x6CCB98)
+    /// Verlust und Fehler.
+    var minus: Color = Stil.farbe(0xA0282D, 0xF08A8D)
     /// Haupttaste: Fläche und Schrift darauf.
-    var taste: Color = Stil.farbe(0x1F2A44, 0xD2B26A)
-    var aufTaste: Color = Stil.farbe(0xFFFFFF, 0x12151C)
-    /// Farben der Abschnitte im Streuungs-Balken (ruhig, gut unterscheidbar, Reihenfolge fest).
+    var taste: Color = Stil.farbe(0x005C6F, 0x5CC3D6)
+    var aufTaste: Color = Stil.farbe(0xFFFFFF, 0x0E1014)
+    /// Farben der Abschnitte im Streuungs-Balken (kühl, gut unterscheidbar, Reihenfolge fest).
     var streuung: [Color] = [
-        Stil.farbe(0x1F2A44, 0xC9D1E3),
-        Stil.farbe(0xB08D3C, 0xD2B26A),
-        Stil.farbe(0x5E7A8C, 0x8FB0C4),
-        Stil.farbe(0x8C6A5E, 0xC49F92),
-        Stil.farbe(0x6F7D5A, 0xA8B98E),
-        Stil.farbe(0xA7A9A1, 0x5F6470)
+        Stil.farbe(0x005C6F, 0x5CC3D6),
+        Stil.farbe(0x3C7DBF, 0x7FB2E6),
+        Stil.farbe(0x9C2C63, 0xF08DBC),
+        Stil.farbe(0x7FB3BC, 0x4E8A94),
+        Stil.farbe(0x9AA6B8, 0x6E7889),
+        Stil.farbe(0xCDD3DC, 0x454C58)
     ]
 
-    // MARK: Schriften (Rangordnung: Gesamtwert groß, Titel, Abschnitt, Text, Notiz)
+    // MARK: Schriften (Sora für Zahlen/Titel, Figtree für Text; Rangordnung: Gesamtwert groß und leicht, Titel, Abschnitt, Text, Notiz)
 
-    /// Gesamtwert des Depots (die eine große Zahl).
-    var gesamtwert: Font = .system(.largeTitle, design: .serif, weight: .semibold)
+    /// Gesamtwert des Depots (die eine große, leichte Zahl).
+    var gesamtwert: Font = Stil.schrift(.sora, .light, 32, .largeTitle)
+    /// Betrag im Kopfsatz (etwas kräftiger als der Satz).
+    var gesamtwertStark: Font = Stil.schrift(.sora, .semibold, 32, .largeTitle)
     /// Titel einer Ansicht.
-    var titel: Font = .system(.title, design: .serif, weight: .semibold)
+    var titel: Font = Stil.schrift(.sora, .semibold, 24, .title)
     /// Überschrift eines Abschnitts.
-    var abschnitt: Font = .system(.headline, design: .default, weight: .semibold)
+    var abschnitt: Font = Stil.schrift(.sora, .regular, 19, .headline)
     /// Fließtext.
-    var text: Font = .system(.body, design: .default, weight: .regular)
+    var text: Font = Stil.schrift(.figtree, .regular, 16, .body)
     /// Betonter Text in Zeilen.
-    var textStark: Font = .system(.body, design: .default, weight: .semibold)
+    var textStark: Font = Stil.schrift(.figtree, .semibold, 16, .body)
     /// Kleine Zusätze, Stand-Datum, Hinweise.
-    var notiz: Font = .system(.footnote, design: .default, weight: .regular)
-    /// Zahlen in Zeilen und auf dem Beleg (Festbreiten-Ziffern).
-    var zahl: Font = .system(.body, design: .monospaced, weight: .regular)
-    /// Ziffern des Zählwerks der Freibetrag-Uhr.
-    var zaehlwerk: Font = .system(.title2, design: .monospaced, weight: .semibold)
-    /// Kleine Beschriftung über Abschnitten (Versalien).
-    var marke: Font = .system(.caption, design: .default, weight: .semibold)
+    var notiz: Font = Stil.schrift(.figtree, .regular, 13, .footnote)
+    /// Zahlen in Zeilen (gleich breite Ziffern über .monospacedDigit()).
+    var zahl: Font = Stil.schrift(.figtree, .medium, 16, .body)
+    /// Ziffern des Zählwerks der Freibetrag-Uhr (leicht, groß).
+    var zaehlwerk: Font = Stil.schrift(.sora, .light, 30, .title2)
+    /// Überschrift über einem Abschnitt (Satzschreibung, keine Versalien).
+    var marke: Font = Stil.schrift(.figtree, .semibold, 17, .headline)
 
     // MARK: Radien
 
-    var radiusKarte: CGFloat = 14
-    var radiusKlein: CGFloat = 6
-    var radiusZiffer: CGFloat = 4
-    var radiusTaste: CGFloat = 12
+    var radiusKarte: CGFloat = 26
+    var radiusKlein: CGFloat = 12
+    var radiusZiffer: CGFloat = 8
+    var radiusTaste: CGFloat = 25
 
     // MARK: Linienstärken
 
     var linieFein: CGFloat = 1
     var linieStark: CGFloat = 2
-    /// Strichelung des Kosten-Belegs.
-    var belegStrich: [CGFloat] = [4, 3]
-    /// Höhe des gestapelten Streuungs-Balkens und der Monatsstreifen.
-    var balkenHoehe: CGFloat = 22
-    var streifenHoehe: CGFloat = 10
+    /// Strichelung (nur noch für „erwartet“ in den Ausschüttungen).
+    var belegStrich: [CGFloat] = [3, 3]
+    /// Höhe des Streuungs-Balkens und der Monatsstreifen.
+    var balkenHoehe: CGFloat = 14
+    var streifenHoehe: CGFloat = 8
 
-    // MARK: Abstände
+    // MARK: Abstände (viel Weißraum)
 
-    var rand: CGFloat = 16
-    var abstandAbschnitt: CGFloat = 24
-    var abstandZeile: CGFloat = 10
+    var rand: CGFloat = 20
+    var abstandAbschnitt: CGFloat = 28
+    var abstandZeile: CGFloat = 12
 
     /// Der Stil, den die App gerade benutzt.
     static let aktuell = Stil()
@@ -95,43 +105,101 @@ struct Stil {
                            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
         })
     }
+
+    // MARK: Schriften Sora und Figtree (SIL Open Font License, Resources/Fonts/OFL-*.txt)
+
+    enum Familie: String { case sora = "Sora", figtree = "Figtree" }
+
+    enum Schnitt: String {
+        case light = "Light", regular = "Regular", medium = "Medium", semibold = "SemiBold"
+    }
+
+    /// Schrift in festem Schnitt, wächst mit der Textgröße des iPhones. Fehlt die Datei, nimmt iOS die Systemschrift.
+    static func schrift(_ familie: Familie, _ schnitt: Schnitt, _ groesse: CGFloat, _ bezug: Font.TextStyle) -> Font {
+        _ = registriereSchriften
+        return .custom("\(familie.rawValue)-\(schnitt.rawValue)", size: groesse, relativeTo: bezug)
+    }
+
+    /// UIKit-Fassung (für die Navigationsleiste).
+    static func uiSchrift(_ familie: Familie, _ schnitt: Schnitt, _ groesse: CGFloat) -> UIFont {
+        _ = registriereSchriften
+        return UIFont(name: "\(familie.rawValue)-\(schnitt.rawValue)", size: groesse) ?? .systemFont(ofSize: groesse)
+    }
+
+    /// Meldet die mitgelieferten Schriftdateien einmal bei iOS an (unabhängig vom Ordner im Bundle).
+    static let registriereSchriften: Void = {
+        let dateien = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
+        let unterordner = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: "Fonts") ?? []
+        for url in dateien + unterordner {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+    }()
+
+    /// Navigationsleiste in Sora: großer Titel normal, kleiner Titel halbfett.
+    static func richteLeisteEin() {
+        let leiste = UINavigationBar.appearance()
+        leiste.largeTitleTextAttributes = [.font: uiSchrift(.sora, .regular, 30)]
+        leiste.titleTextAttributes = [.font: uiSchrift(.sora, .semibold, 17)]
+    }
 }
 
 /// Kurzform für alle Ansichten.
 let stil = Stil.aktuell
 
 extension View {
-    /// Karte im Stil der App: Papierfläche mit feinem Rand.
-    func depotKarte(innen: CGFloat = 16) -> some View {
+    /// Karte im Stil der App: kühlgraue Fläche, große Rundung, kein Rahmen.
+    func depotKarte(innen: CGFloat = 18) -> some View {
         self.padding(innen)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(stil.karte, in: RoundedRectangle(cornerRadius: stil.radiusKarte, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: stil.radiusKarte, style: .continuous).stroke(stil.linie, lineWidth: stil.linieFein))
     }
 
-    /// Papierweißer Hintergrund über die ganze Fläche.
-    func papierGrund() -> some View {
-        background(stil.papier.ignoresSafeArea())
+    /// Schwebende Karte: weiße Fläche mit zartem Schatten (Hauptkarte auf dem Start).
+    func schwebeKarte(innen: CGFloat = 18) -> some View {
+        self.padding(innen)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(stil.grund, in: RoundedRectangle(cornerRadius: stil.radiusKarte, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: stil.radiusKarte, style: .continuous).stroke(stil.linie, lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.06), radius: 16, x: 0, y: 6)
+    }
+
+    /// Weißer Hintergrund über die ganze Fläche.
+    func grundFlaeche() -> some View {
+        background(stil.grund.ignoresSafeArea())
     }
 }
 
-/// Kleine Beschriftung über einem Abschnitt, z. B. „FREIBETRAG 2026“.
+/// Überschrift über einem Abschnitt, z. B. „Freibetrag 2026“ (Satzschreibung, keine Versal-Etiketten).
 struct Marke: View {
     let text: String
 
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
             .font(stil.marke)
-            .tracking(0.8)
-            .foregroundStyle(stil.gedaempft)
+            .foregroundStyle(stil.tinte)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Haupttaste im Stil der App (eine je Bildschirm).
+/// Kleine Hinweis-Pille, z. B. „Stand 30.11.2026 · Depotauszug“.
+struct StandPille: View {
+    let text: String
+    var symbol = "doc.text"
+
+    var body: some View {
+        Label(text, systemImage: symbol)
+            .font(stil.notiz)
+            .foregroundStyle(stil.gedaempft)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(stil.karte, in: Capsule())
+    }
+}
+
+/// Haupttaste im Stil der App (eine je Bildschirm): flache Pille im Akzent.
 struct HauptTaste: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -144,7 +212,7 @@ struct HauptTaste: ButtonStyle {
     }
 }
 
-/// Zweite Taste: nur Rand, keine Fläche.
+/// Zweite Taste: zarte graue Fläche, kein Rahmen.
 struct NebenTaste: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -152,7 +220,7 @@ struct NebenTaste: ButtonStyle {
             .foregroundStyle(stil.tinte)
             .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, stil.rand)
-            .overlay(RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous).stroke(stil.tinte, lineWidth: stil.linieFein))
+            .background(stil.karte, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }

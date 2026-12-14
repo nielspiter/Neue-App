@@ -31,7 +31,7 @@ struct AuswertungView: View {
             }
             .padding(stil.rand)
         }
-        .papierGrund()
+        .grundFlaeche()
         .navigationTitle(T("analysis.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -103,7 +103,7 @@ struct AuswertungView: View {
                     }
                     GeometryReader { geo in
                         Rectangle()
-                            .fill(stil.messing)
+                            .fill(stil.akzent)
                             .frame(width: geo.size.width * CGFloat(teil.wert / groesster))
                     }
                     .frame(height: stil.streifenHoehe)

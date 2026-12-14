@@ -262,3 +262,17 @@
 "sold.proceeds" = "Proceeds %@";
 "sold.sum" = "Result for the year";
 "sold.note" = "Result = proceeds after fees minus the share of your cost (average of all purchases). Sales without a recorded purchase are missing here. A statement from your documents, not a tax calculation.";
+
+/* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
+"check.field" = "please check";
+"check.read" = "read";
+"check.math.title" = "Cross-check";
+"check.math.ok" = "Shares × price = %@ – matches the statement.";
+"check.math.off" = "Shares × price = %@, the statement says %@. Please check.";
+
+/* Start: Kopf in einem Satz, Summenzeile */
+"depot.sentence.pre" = "Your portfolio is worth ";
+"depot.sentence.post" = ".";
+"depot.sentence.paid" = "You paid %@.";
+"depot.sentence.free" = "Tax-free in %@: %@ left.";
+"depot.sum" = "Total";

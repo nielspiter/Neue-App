@@ -8,6 +8,10 @@ struct DepotlupeApp: App {
     /// Gewählte Sprache (Profil → Sprache); ein Wechsel zeichnet alles neu.
     @AppStorage(AppSprache.key) private var language = ""
 
+    init() {
+        Stil.richteLeisteEin()
+    }
+
     var body: some Scene {
         WindowGroup {
             CoreRoot(

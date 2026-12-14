@@ -32,7 +32,7 @@ struct VerkaufteView: View {
             }
             .padding(stil.rand)
         }
-        .papierGrund()
+        .grundFlaeche()
         .navigationTitle(T("sold.title"))
     }
 

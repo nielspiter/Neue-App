@@ -140,7 +140,7 @@ struct ProfilView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .papierGrund()
+            .grundFlaeche()
             .manageSubscriptionsSheet(isPresented: $showManage)
             .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("profile.delete"), role: .destructive, action: allesLoeschen)
