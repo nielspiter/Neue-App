@@ -3,6 +3,34 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Zyklus & Baby (Ordner Zyklus) | Nachtrag: 20 weitere Videos (SOLL.md Nachtrag 19:30, Ziel ≥ 15 je App)
+
+Chat „1 App-Programmierung › Zyklus & Baby“ (Konto 2, Zweig `claude/zyklus-leitbild`). Links aus echter Websuche (14.12.2026), Liste mit Begründung und Reserve: Apps/Zyklus/recherche/VIDEOS-NEU.md.
+Hauptabläufe Bild für Bild: Einstieg/Fragebogen, Periode und Beschwerden eintragen, Vorausschau/Kalender, Auswertung/Verlauf, Bezahlseite (Preise, Testzeit), Ziel wechseln, Kündigen. Ablage: `docs/leitbild/videos/Zyklus/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 11 | How to Set Up Flo App [2026 Full Guide] | ? | https://www.youtube.com/watch?v=Yz2DN95fzTg | Fragebogen Seite für Seite, Bezahlseite nach dem Fragebogen (Preise, Testzeit-Schalter, Familie), Stand 2026 |
+| 12 | How To Use Flo App For Free | ? | https://www.youtube.com/watch?v=8NG_G8KQBlE | Bezahlseite wegklicken, was gratis bleibt, Pop-ups beim Öffnen |
+| 13 | How To Log Symptoms on Flo App (Quick Tutorial) | ? | https://www.youtube.com/watch?v=rb_s7kLXd9Y | Symptome eintragen, alle Gruppen, Tipp-Zahl, Speichern |
+| 14 | How to Track Ovulation on Flo App (Step-by-Step Fertility Guide for Beginners) | ? | https://www.youtube.com/watch?v=gWApJwO2JYo | Kinderwunsch: LH-Test, Basaltemperatur, Eisprung-Anzeige, Tipp-Zahl |
+| 15 | How to View Your Fertility Window on Flo App (Step-by-Step Guide for Beginners) | ? | https://www.youtube.com/watch?v=UJPTtzXEB3M | fruchtbares Fenster im Kreis und Kalender, Zeichen/Legende |
+| 16 | How to See Flo Health Insights! (Easy Step by Step Guide 2026) | ? | https://www.youtube.com/watch?v=jJYuUwz6C-4 | Auswertung/Einblicke, Zyklustrends, wo Premium-Schranke kommt |
+| 17 | How to Use Health Assistant Chat in Flo | ? | https://www.youtube.com/watch?v=R6EJTwPKVuU | Assistent: Einstieg, Fragen, Antworten, Grenze gratis/Premium |
+| 18 | How to Activate Pregnancy Mode on Flo in 2026 | ? | https://www.youtube.com/watch?v=9jdm5E_h164 | Ziel wechseln (Menü → Ziel), Fragen beim Wechsel, Abgrenzung Kinderwunsch → Schwangerschaft |
+| 19 | How to Cancel Flo Premium on iPhone - Step by Step | ? | https://www.youtube.com/watch?v=_VZogeVt_VI | Abo-Verwaltung, Kündigungsweg, Tipp-Zahl, Hinweise der App |
+| 20 | I Ranked 6 Popular Period Tracking Apps (2025): Privacy, Accuracy, Value & Red Flags | ? | https://www.youtube.com/watch?v=P2UnmdM1Iuk | Vergleich Flo/Clue/weitere, Datenschutz, Preis-Wert, Urteil |
+| 21 | How to Use Flo App | ? | https://www.youtube.com/watch?v=CUcIaqzk5Y4 | Rundgang, Menüleiste, Heute von oben nach unten (Abgleich zu Video 1) |
+| 22 | How to Link Your Partner on Flo App (2025) | ? | https://www.youtube.com/watch?v=6bkJHopK8Iw | Partner-Modus (nur zur Abgrenzung, bauen wir nicht), Code-Ablauf |
+| 23 | Welcome To Flo Anonymous Mode | ? | https://www.youtube.com/shorts/0-krakV4_0g | anonymer Modus, Versprechen und Wortwahl (Vergleich zu „kein Konto“) |
+| 24 | Best Period Tracker To Get Pregnant - Tested & Compared | ? | https://youtube.com/watch?v=92hLs-CxUWs | Kinderwunsch-Vergleich mehrerer Apps, Genauigkeit |
+| 25 | Is Flo the Best Period Tracker App? Flo App Review | ? | https://www.youtube.com/watch?v=kWxuMgm6-OQ | Testbericht, Stärken/Schwächen, Bezahlseite |
+| 26 | Flo App Review in 60 Seconds | ? | https://www.youtube.com/watch?v=2rx7lnA0gD4 | Ärztinnen-Sicht: medizinische Verlässlichkeit, Datenschutz |
+| 27 | NEW! How to Use the Clue App to Track Menstrual Cycle | ? | https://www.youtube.com/watch?v=IBHXdIh-N1Q | Clue (Nr. 2): Menü, Heute, Periode und Symptome eintragen, Tipp-Zahl |
+| 28 | Clue Period Tracker App Review | ? | https://www.youtube.com/watch?v=zvhyW0lwgaE | Clue: Bewertung, Clue Plus, Bezahlseite, Unterschiede zu Flo |
+| 29 | How to SHARE PERIOD TRACKER in Clue (Step by Step) 2025 | ? | https://www.youtube.com/watch?v=P_7uiA8Y7Lo | Clue: Bericht/Teilen mit Ärztin, Weg und Tipp-Zahl (Vorbild für unseren Bericht) |
+| 30 | Using Natural Cycles to GET PREGNANT | ? | https://www.youtube.com/watch?v=YlbCd9iV28M | Natural Cycles (Nr. 3): Kinderwunsch-Modus, Temperatur eintragen, Tagesanzeige grün/rot, Abo |
+
 ## 2026-12-14 | Pflanzen bestimmen (Ordner Blattkunde) | Leitbild PictureThis
 
 Chat „1 App-Programmierung › Pflanzen bestimmen“ (Konto 1, Zweig `claude/pflanzen-leitbild`). Links aus der echten Websuche (14.12.2026).
