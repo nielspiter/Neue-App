@@ -143,17 +143,35 @@ final class BillingStore {
     @discardableResult
     func convertToInvoice(_ offerID: UUID, date: Date = .now) -> BillingDocument? {
         guard let offer = document(offerID) else { return nil }
-        let invoice = Conversion.invoice(from: offer, number: nextNumber(for: .invoice, date: date), date: date, paymentDays: company.paymentDays)
+        // Kein doppeltes Abrechnen (Astra Runde 2): gibt es schon die Rechnung zum Angebot, wird sie geöffnet statt neu erzeugt.
+        if let existing = finalInvoice(for: offerID) { return existing }
+        var invoice = Conversion.invoice(from: offer, number: nextNumber(for: .invoice, date: date), date: date, paymentDays: company.paymentDays)
+        // Gab es Abschläge, wird daraus die Schlussrechnung: bereits gestellte Abschläge (brutto) werden abgezogen.
+        let partials = partialInvoices(for: offerID)
+        if !partials.isEmpty {
+            invoice.kind = .finalInvoice
+            invoice.prepaidCents = partials.reduce(0) { $0 + $1.totals.grossCents }
+        }
         data.documents.append(invoice)
         setDecision(.accepted, for: offerID)
         persist()
         return invoice
     }
 
-    /// Abschlagsrechnung über einen Anteil des Angebots (z. B. 30 %).
+    /// Rechnung oder Schlussrechnung, die schon aus diesem Angebot entstanden ist.
+    func finalInvoice(for offerID: UUID) -> BillingDocument? {
+        data.documents.first { $0.convertedFrom == offerID && ($0.kind == .invoice || $0.kind == .finalInvoice) }
+    }
+
+    /// Abschlagsrechnungen zu diesem Angebot.
+    func partialInvoices(for offerID: UUID) -> [BillingDocument] {
+        data.documents.filter { $0.convertedFrom == offerID && $0.kind == .partialInvoice }
+    }
+
+    /// Abschlagsrechnung über einen Anteil des Angebots (z. B. 30 %). Nach der Schlussrechnung kein weiterer Abschlag.
     @discardableResult
     func partialInvoice(from offerID: UUID, basisPoints: Int, date: Date = .now) -> BillingDocument? {
-        guard let offer = document(offerID) else { return nil }
+        guard let offer = document(offerID), finalInvoice(for: offerID) == nil else { return nil }
         let invoice = Conversion.partial(from: offer, basisPoints: basisPoints, number: nextNumber(for: .invoice, date: date),
                                          date: date, paymentDays: company.paymentDays)
         data.documents.append(invoice)

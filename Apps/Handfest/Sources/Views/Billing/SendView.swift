@@ -12,6 +12,8 @@ struct SendView: View {
     @State private var showPreview = false
     @State private var showCompany = false
     @State private var buyerReference = ""
+    @FocusState private var buyerReferenceFocused: Bool
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         if let doc = store.document(documentID) {
@@ -26,8 +28,7 @@ struct SendView: View {
         let isInvoice = doc.kind.isInvoice
         let checks = Checklist.check(doc, company: company).filter { isInvoice && withXRechnung ? true : !$0.eInvoiceOnly }
         let okCount = checks.filter(\.ok).count
-        // Astra Runde 1 (Senden, Einwand „hoch“): Fehlt eine Pflichtangabe der E-Rechnung, wird nur das PDF geteilt,
-        // bis sie ergänzt ist – nie ein gelber Knopf „PDF und XRechnung“ neben einer Fehlermeldung.
+        // Fehlt eine Pflichtangabe der E-Rechnung, wird keine XML-Datei erzeugt; der Hauptknopf führt zur Lücke (siehe unten).
         let eInvoiceReady = Checklist.readyForEInvoice(doc, company: company)
         let shareXML = isInvoice && withXRechnung && eInvoiceReady
         return List {
@@ -71,6 +72,7 @@ struct SendView: View {
                 if isInvoice && withXRechnung && doc.buyerReference.isEmpty {
                     HStack {
                         TextField(T("send.buyerRef.placeholder"), text: $buyerReference)
+                            .focused($buyerReferenceFocused)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                             .submitLabel(.done)
@@ -107,6 +109,24 @@ struct SendView: View {
             Section {
                 if files.isEmpty {
                     ProgressView().frame(maxWidth: .infinity)
+                } else if isInvoice && withXRechnung && !eInvoiceReady {
+                    // Astra Runde 2 (Einwand „hoch“ 1): die gewählte E-Rechnung bleibt gewählt. Der Hauptknopf führt zur fehlenden
+                    // Angabe; „Nur PDF teilen“ ist eine bewusste zweite Wahl, kein stiller Ersatz.
+                    Button {
+                        fixMissing(doc, checks: checks)
+                    } label: {
+                        Label(T("send.fixMissing"), systemImage: "exclamationmark.triangle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.primary)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    ShareLink(items: files) {
+                        Text(T("send.share.pdfOnly")).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.secondary)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .listRowBackground(Color.clear)
                 } else {
                     ShareLink(items: files) {
                         Label(shareXML ? T("send.share.both") : T("send.share.pdf"), systemImage: "square.and.arrow.up")
@@ -161,6 +181,19 @@ struct SendView: View {
         }
         .sheet(isPresented: $showCompany) {
             NavigationStack { CompanyForm() }
+        }
+    }
+
+    /// Führt zur ersten fehlenden Angabe: Käuferreferenz hier, Firmendaten im Firmenblatt, sonst zurück ins Formular.
+    private func fixMissing(_ doc: BillingDocument, checks: [ChecklistItem]) {
+        let missing = Set(checks.filter { !$0.ok }.map(\.key))
+        let companyKeys: Set<ChecklistItem.Key> = [.sellerName, .sellerAddress, .sellerTaxID, .sellerEmail, .sellerContact, .iban]
+        if missing.contains(.buyerReference) {
+            buyerReferenceFocused = true
+        } else if !missing.isDisjoint(with: companyKeys) {
+            showCompany = true
+        } else {
+            dismiss()
         }
     }
 

@@ -187,7 +187,7 @@
 "send.fixCompany" = "Bedrijfsgegevens aanvullen";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Voegt de e-factuur toe als XML-bestand voor bedrijven en overheden";
-"send.xrechnung.incomplete" = "Voor de e-factuur ontbreken nog gegevens (zie de lijst). Tot ze zijn aangevuld, wordt alleen de pdf gedeeld.";
+"send.xrechnung.incomplete" = "Voor de e-factuur ontbreken nog gegevens (zie de lijst). Vul ze aan – of deel bewust alleen de pdf.";
 "send.share.both" = "PDF en XRechnung delen";
 "send.share.pdf" = "PDF delen";
 "send.markSent" = "Markeren als verstuurd";
@@ -461,3 +461,5 @@
 "offers.collapse" = "Inklappen";
 "offers.expand" = "Uitklappen";
 "offers.open" = "Offerte openen";
+"send.fixMissing" = "Ontbrekend gegeven aanvullen";
+"send.share.pdfOnly" = "Alleen pdf delen (zonder e-factuur)";

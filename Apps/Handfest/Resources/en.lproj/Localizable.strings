@@ -187,7 +187,7 @@
 "send.fixCompany" = "Complete company details";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Adds the e-invoice as an XML file for businesses and public bodies";
-"send.xrechnung.incomplete" = "Some details for the e-invoice are still missing (see checklist). Until they are added, only the PDF is shared.";
+"send.xrechnung.incomplete" = "Some details for the e-invoice are still missing (see checklist). Add them – or choose to share the PDF only.";
 "send.share.both" = "Share PDF and XRechnung";
 "send.share.pdf" = "Share PDF";
 "send.markSent" = "Mark as sent";
@@ -461,3 +461,5 @@
 "offers.collapse" = "Collapse";
 "offers.expand" = "Expand";
 "offers.open" = "Open quote";
+"send.fixMissing" = "Add missing detail";
+"send.share.pdfOnly" = "Share PDF only (no e-invoice)";

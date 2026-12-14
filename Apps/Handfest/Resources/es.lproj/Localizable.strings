@@ -187,7 +187,7 @@
 "send.fixCompany" = "Completar datos de la empresa";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Añade la factura electrónica como archivo XML para empresas y organismos públicos";
-"send.xrechnung.incomplete" = "Aún faltan datos para la factura electrónica (ver la lista). Hasta completarlos, solo se comparte el PDF.";
+"send.xrechnung.incomplete" = "Aún faltan datos para la factura electrónica (ver la lista). Complételos o comparta solo el PDF.";
 "send.share.both" = "Compartir PDF y XRechnung";
 "send.share.pdf" = "Compartir PDF";
 "send.markSent" = "Marcar como enviada";
@@ -461,3 +461,5 @@
 "offers.collapse" = "Plegar";
 "offers.expand" = "Desplegar";
 "offers.open" = "Abrir presupuesto";
+"send.fixMissing" = "Completar dato que falta";
+"send.share.pdfOnly" = "Compartir solo el PDF (sin factura electrónica)";

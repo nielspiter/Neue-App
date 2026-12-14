@@ -55,3 +55,17 @@ Sichtbarer Abstand 3/6: Ursache war die Nachzeichnung des Marktführers im Zolls
 
 Stellungnahme: `docs/qualitaet/gegenlesen/stellungnahme-design-handfest-1.md` (cznay1). Ergebnis: `docs/qualitaet/gegenlesen/design-handfest-2.md`.
 Hinweis: Die Anfrage-Liste hatte viele Einträge anderer Apps (höchstens 8 je Lauf) – Ergebnis kann einige Läufe dauern.
+
+## Runde 2 · Ergebnis Astra (`docs/qualitaet/gegenlesen/design-handfest-2.md`) – EINIGUNG zum Design
+
+Astra stimmt allen 7 gemeinsamen Wahlen zu (Start V4, Rechnung V2, Neu V2 vereinfacht, Angebote V4, Senden V2, Mehr V3, Gesamtbild V2 mit Start V4);
+sichtbarer Mindestabstand bei Rechnung und Mehr mit neutraler Nachzeichnung erfüllt. „Eine weitere breite Variantenrunde halte ich nicht für erforderlich.“
+→ Design-Auswahl abgeschlossen und nach SOLL.md 18:15 A vorab freigegeben. Alle anderen Entwürfe bleiben in `auswahl.html`/`bilder/`.
+
+Verbleibende Einwände „hoch“ betreffen Abläufe (nicht das Aussehen) → Aufgaben:
+1. Senden: gewählte E-Rechnung nicht still durch PDF ersetzen → **erledigt** (Hauptknopf „Fehlende Angabe ergänzen“, „Nur PDF teilen“ als bewusste Wahl).
+2. XML technisch prüfen (KoSIT-Prüfer) statt nur Vollständigkeit → offen (Aufgabe 25.1).
+3. Zustandsregeln Entwurf/gesendet/bezahlt, „Erinnern“ nur für gesendete überfällige Rechnungen → offen.
+4. Doppelabrechnung/Abschläge → **erledigt** (zweites Umwandeln öffnet die vorhandene Rechnung; mit Abschlägen entsteht eine Schlussrechnung, die
+   Abschläge abzieht; nach der Schlussrechnung kein weiterer Abschlag; Tests).
+5. Ausgestellte Rechnungen dürfen sich durch spätere Firmenänderungen nicht ändern → offen (Firmendaten beim Senden ins Dokument festschreiben).

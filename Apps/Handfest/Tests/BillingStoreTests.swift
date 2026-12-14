@@ -62,6 +62,28 @@ final class BillingStoreTests: XCTestCase {
         XCTAssertEqual(partial.totals.grossCents, 6_426)
     }
 
+    func testConvertTwiceReturnsSameInvoice() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        let first = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 5)))
+        let second = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 6)))
+        XCTAssertEqual(first.id, second.id)
+        XCTAssertEqual(store.invoices.count, 1)
+        XCTAssertNil(store.partialInvoice(from: source.id, basisPoints: 3000, date: date(2026, 12, 7)))
+    }
+
+    func testFinalInvoiceDeductsPartials() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        let partial = try XCTUnwrap(store.partialInvoice(from: source.id, basisPoints: 3000, date: date(2026, 12, 5)))
+        let final = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 20)))
+        XCTAssertEqual(final.kind, .finalInvoice)
+        XCTAssertEqual(final.prepaidCents, partial.totals.grossCents)
+        // 180 € netto + 19 % = 214,20 €, abzüglich Abschlag 64,26 € = 149,94 € offen.
+        XCTAssertEqual(final.totals.grossCents, 21_420)
+        XCTAssertEqual(final.totals.dueCents, 14_994)
+    }
+
     func testSmallBusinessForcesExemptTax() {
         let store = BillingStore(fileURL: nil)
         var company = store.company

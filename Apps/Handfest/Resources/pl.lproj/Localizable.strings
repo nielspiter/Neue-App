@@ -187,7 +187,7 @@
 "send.fixCompany" = "Uzupełnij dane firmy";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Dołącza e-fakturę jako plik XML dla firm i urzędów";
-"send.xrechnung.incomplete" = "Do e-faktury brakuje jeszcze danych (zob. listę). Dopóki ich nie uzupełnisz, udostępniany jest tylko PDF.";
+"send.xrechnung.incomplete" = "Do e-faktury brakuje jeszcze danych (zob. listę). Uzupełnij je albo świadomie udostępnij tylko PDF.";
 "send.share.both" = "Udostępnij PDF i XRechnung";
 "send.share.pdf" = "Udostępnij PDF";
 "send.markSent" = "Oznacz jako wysłaną";
@@ -461,3 +461,5 @@
 "offers.collapse" = "Zwiń";
 "offers.expand" = "Rozwiń";
 "offers.open" = "Otwórz ofertę";
+"send.fixMissing" = "Uzupełnij brakujące dane";
+"send.share.pdfOnly" = "Udostępnij tylko PDF (bez e-faktury)";

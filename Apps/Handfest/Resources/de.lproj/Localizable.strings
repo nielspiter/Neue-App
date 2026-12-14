@@ -187,7 +187,7 @@
 "send.fixCompany" = "Firmendaten ergänzen";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Zusätzlich die E-Rechnung als XML-Datei für Firmen und Behörden";
-"send.xrechnung.incomplete" = "Für die E-Rechnung fehlen noch Angaben (siehe Prüfliste). Bis sie ergänzt sind, wird nur das PDF geteilt.";
+"send.xrechnung.incomplete" = "Für die E-Rechnung fehlen noch Angaben (siehe Prüfliste). Ergänzen Sie sie – oder teilen Sie bewusst nur das PDF.";
 "send.share.both" = "PDF und XRechnung teilen";
 "send.share.pdf" = "PDF teilen";
 "send.markSent" = "Als gesendet markieren";
@@ -461,3 +461,5 @@
 "offers.collapse" = "Zuklappen";
 "offers.expand" = "Aufklappen";
 "offers.open" = "Angebot öffnen";
+"send.fixMissing" = "Fehlende Angabe ergänzen";
+"send.share.pdfOnly" = "Nur PDF teilen (ohne E-Rechnung)";
