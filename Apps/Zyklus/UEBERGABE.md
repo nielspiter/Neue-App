@@ -54,8 +54,16 @@ Stand bei Übernahme (aus VERLAUF.md und Commits): Video-Auswertung eingearbeite
 noch nicht umgesetzt: SOLL.md Nachträge 15:40–18:15 (5 eigene Grundstile, je Bildschirm 5 Varianten mit Marktführer, Bewertung A–F, Abstand,
 Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → noch nie übersetzt.
 
+## Stand Konto 2 (14.12. abends)
+- Entwürfe v2 fertig: `entwuerfe/v2/` (5 Stile, 5×5 Varianten, Bilder, Graustufen-Bogen). Platz 1: Stil Taschenkalender, jeweils Variante 2
+  (`entwuerfe/bewertung.md`, zwei Bewerter; Graustufen: klar andere App). Stilregister + Frage `fragen/zyklus-entwuerfe.json` (erledigt, vorab freigegeben) auf cznay1.
+- Astra Runde 1 angemeldet: `frage-design-zyklus-1` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1), Bilder unter `eingabe/zyklus/`.
+  Ergebnis kommt nach `docs/qualitaet/gegenlesen/frage-design-zyklus-1.md` (Lauf nimmt je 8 Aufträge; Warteschlange lang). Dann Runde 2/3 → `entwuerfe/abstimmung.md`.
+- Erster Prüflauf: Zweig `claude/zyklus-lauf` (nur Bau-Liste, NIE einmischen), Lauf 49319633276. Für neue Läufe: App-Zweig in zyklus-lauf übernehmen
+  (`git merge`/reset auf zyklus-leitbild + Bau-Liste-Commit), pushen, kein zweiter Push während ein Bau läuft.
+- Umbau der App auf Taschenkalender läuft (Palette, eigene Schriften Schibsted Grotesk / Sofia Sans Extra Condensed, 5 Bildschirme).
+
 ## Nächster Schritt
-1. Design neu nach SOLL.md 15:40–18:15: 5 Grundstile + 5 Varianten je Bildschirm (`entwuerfe/v2/`), Bewertung A–F (2 Bewerter), Abstand,
-   Stilregister, Entwurfs-Frage `koordination/projektseite/fragen/zyklus-entwuerfe.json`, Astra-Runde 1–3 (`entwuerfe/abstimmung.md`).
-2. Theme der App auf den abgestimmten Platz 1 umstellen (zentrale Stil-Werte), SOLL.md Punkt „Kein KI-Look“.
-3. Prüflauf GitHub (Bau + Tests) – Aufnahme in die Bau-Liste über die Steuerung.
+1. Ergebnis Prüflauf 49319633276 auswerten, Fehler beheben, Umbau committen, neuer Lauf auf zyklus-lauf.
+2. Astra-Ergebnis einarbeiten (Runde 2 Erwiderung als `frage-design-zyklus-2` mit Stellungnahme), abstimmung.md.
+3. Danach Testversion TestFlight (testflight.yml), App-Store-Texte 8 Sprachen.
