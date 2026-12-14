@@ -1,63 +1,68 @@
 {
  "id": "scanner",
- "name": "Scanner & PDF",
+ "name": "Scanner & PDF (Hausakte)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (gesättigt)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
+ "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
+ "aktualisiert": "2026-12-14 20:00 Wien",
+ "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
+ "ampel": "gruen",
+ "fortschritt": 12,
+ "stand": "Leitbild CamScanner und Soll „Hausakte“ fertig (eigene Nische gegen Apple 4.3: Ablage + Fristen + Notfallmappe, kein Wasserzeichen, keine Wolke). Video-Auftrag gestellt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Aufbau-Variante, dann Entwürfe mit Astra (5 Grundstile, je Bildschirm 5 Varianten).",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "CamScanner: US-Führer (548,9 Mio. $ Markt), ca. 12 Mio. Bewertungen 4,87; Umsatz ≥ 1 Mio. $/Monat (Schätzung)",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Auszüge: Preise Woche 4,99 $, Monat 9,99 $; Funktionen; Bildschirmfotos nicht abrufbar",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "teilweise",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seite nicht gefunden; Entwickler-Antworten: CS sync, Webversion",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Klagen: Wasserzeichen, Werbung, Abo-Fallen, Datenschutz",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 6,
@@ -66,34 +71,38 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "9 Funktionen mit Quelle in LEITBILD.md",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md (Menü als Annahme bis Videos)",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Hausakte, Ablage + Fristen + Notfallmappe, Daten auf dem Gerät",
+   "link": "Apps/Hausakte/LEITBILD.md · Zweig claude/scanner-leitbild",
+   "stunden": 2
   },
   {
    "nr": 10,
@@ -102,7 +111,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 11,
@@ -111,7 +121,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 12,
@@ -120,7 +131,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 13,
@@ -129,7 +141,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 14,
@@ -138,7 +151,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 15,
@@ -147,7 +161,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 16,
@@ -156,7 +171,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 17,
@@ -165,7 +181,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 18,
@@ -174,7 +191,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 19,
@@ -183,7 +201,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 20,
@@ -192,7 +211,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "phase": "Bau",
@@ -201,7 +221,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 2
   },
   {
    "nr": 22,
@@ -210,7 +231,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 23,
@@ -219,7 +241,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 24,
@@ -228,7 +251,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 25,
@@ -237,7 +261,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 26,
@@ -246,7 +271,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 27,
@@ -255,7 +281,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 28,
@@ -264,7 +291,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 29,
@@ -273,16 +301,117 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 4.3 – Scanner-Kategorie voll, Abgrenzung zu Briefklar begründen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Ausweis-Kopien – Hinweis Personalausweisgesetz, Schwärzen (Recht)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Seitenbild an KI-Anbieter nur auf Wunsch – Datenblatt, Zustimmung",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Einmalkauf im Kern (bis dahin Jahresabo)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
+   "datum": "2026-12-16",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-21",
+   "schaetzung": true
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "datum": "2027-01-08",
+   "schaetzung": true
+  },
+  {
+   "titel": "Einreichen bei Apple (nach Hürden und Ja)",
+   "datum": "2027-01-25",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-02-05",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Apple 4.3: klare Nische und eigener Nutzen nötig."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Arbeitsname „Hausakte“, Nische Ablage + Fristen + Notfallmappe (nicht Briefe erklären wie Briefklar)."
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Start Konto 2; Leitbild CamScanner und Soll Hausakte."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild CamScanner",
+   "repo_pfad": "Apps/Hausakte/LEITBILD.md",
+   "zweig": "claude/scanner-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept Hausakte",
+   "repo_pfad": "Apps/Hausakte/SOLL.md",
+   "zweig": "claude/scanner-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_anmeldung": "nicht belegt (eigenes Konto)",
+  "icloud": "nein, eigene Wolke „CS sync“",
+  "webversion": "ja"
+ }
 }

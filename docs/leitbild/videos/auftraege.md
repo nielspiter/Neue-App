@@ -377,3 +377,13 @@ Chat „1 App-Programmierung › Börse“ (Konto 2, Zweig `claude/boerse-leitbi
 (1) https://www.youtube.com/watch?v=DotWV538Ki4 TradingView App 2026, (2) https://www.youtube.com/watch?v=trhLVzKyJ7g getquin Anfänger,
 (3) https://www.youtube.com/watch?v=RBVqxaxlrDE Parqet Tutorial. Je Video: Menüleiste (Reiter-Namen), Startseite, Zahl der Tipps für Depot anlegen /
 Buchung erfassen / PDF-Import, Dividenden-Ansicht, Bezahlseite. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Depotlupe/`.
+## 2026-12-14 | Scanner & PDF (Ordner Hausakte) | Leitbild CamScanner
+
+Chat „1 App-Programmierung › Scanner & PDF“ (Konto 2, Zweig `claude/scanner-leitbild`). Link aus der echten Websuche (14.12.2026); die Video-ID stammt aus
+letsplayindex.com. Bitte weitere aktuelle Rundgänge (Kanal @CamScanner_Official) selbst suchen. Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge),
+Startseite (Liste, Werkzeugreihe, Suche), Scan-Ablauf mit Zahl der Tipps bis zur PDF (Modi, Kanten, Filter, Speichern), Dokument-Ansicht (OCR, Unterschrift),
+Ordner/Sortierung, Ausweis-Scan, Bezahlseite (wann, Stufen, Preise, Probezeit, Wasserzeichen). Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Hausakte/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | How to Scan Documents with CamScanner (2025 UPDATED) | ? | https://www.youtube.com/watch?v=9ffwvddR-vA | aktueller Scan-Ablauf |
