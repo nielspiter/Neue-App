@@ -56,8 +56,13 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   trig_01VDeWK6xs7bdxAj1nFctsAy weckt ihn stündlich. Der alte Wecker trig_01AYhwPVcZ7AZwfJxFg1VD7g (an den Vorgänger gebunden) ließ sich
   nicht löschen (Erlaubnis verweigert) – **Steuerung bitte löschen**; der Vorgänger endet bei jedem Wecken still, Teil 2 arbeitet.
 
+- 14.12. ~16:45 Wien (Konto 2, Teil 2): **Aufgabe 37 erledigt** – `entwuerfe/bewertung.md`. Zwei Bewerter (dieser Chat + Unter-Agent ohne Vorwissen)
+  nennen auf allen 6 Bildschirmen dieselbe beste Variante = bisherige Empfehlung (Mittel: Karte 86,5 · Abschuss 88 · Plus 86 · Strecke 86,5 · Ansitz 91 · Ich 78).
+  Sichtbar 6/6 anders, Aufbau 3–5/6 anders (Ich knapp 3/6), Graustufen-Gegenprobe (`v3/pruefung/graustufen_x_y.jpg`): „klar andere App“, Eindruck „Agentur“.
+  Markenzeichen: Wind-Kopf „SW 2 · 1 Sitz passt“ mit Büchsenlicht-Countdown; Sitz-Ampel mit Witterungsfahnen. Schwächste: Ich (6), Strecke (4) → in Aufgabe 39.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
-1. **Aufgabe 37 – Bewertung und Abstand** (SOLL.md 17:00/17:15/17:30 auf cznay1): je Bildschirm der v3-Entwürfe (`entwuerfe/v3/`) Punkte A–F
+1. ~~Aufgabe 37~~ erledigt (siehe Stand). Alte Beschreibung: **Bewertung und Abstand** (SOLL.md 17:00/17:15/17:30 auf cznay1): je Bildschirm der v3-Entwürfe (`entwuerfe/v3/`) Punkte A–F
    (Gewichte A25 B20 C15 D10 E20 F10), Abstand zu Jagdgefährte (6 sichtbare Punkte, ≥ 4 anders; 6 Aufbau-Punkte a–f, ≥ 3 anders), 2 Markenzeichen auf dem
    Start (Vorschlag: Sitz-Ampel „Welcher Sitz passt heute?“ und Witterungspfeil/Ringe am Sitz), zweiter Bewerter = Unter-Agent ohne Vorwissen,
    Graustufen-Gegenprobe „klar andere App?“. Ergebnis `entwuerfe/bewertung.md` und Felder `bewertung`/`abstand` in
