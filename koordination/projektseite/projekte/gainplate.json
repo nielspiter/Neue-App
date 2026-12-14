@@ -183,11 +183,12 @@
    "nr": 11,
    "phase": "Entwurf",
    "titel": "Entwurfsseite neu: Grunddesign wählen (5) + je Bildschirm 5 Varianten inkl. „So macht es Cal AI“ (Apps/GainPlate/entwuerfe/auswahl.html)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "5 Grunddesigns (Empfehlung Kreide und Kobalt), 7 Bildschirme × 5 Varianten; Empfehlung = Ihre Wahl vom 13.12.",
    "stunden": 3,
-   "stunden_ist": 0
+   "stunden_ist": 1,
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/gp-0356-auswahl/Apps/GainPlate/entwuerfe/auswahl.html"
   },
   {
    "nr": 12,
@@ -243,6 +244,12 @@
  "ergebnisse": [
   {
    "datum": "2026-12-14",
+   "text": "Entwurfsseite neu: Grunddesign wählen + 5 Varianten je Bildschirm (mit Cal-AI-Vergleich)",
+   "repo_pfad": "Apps/GainPlate/entwuerfe/auswahl.html",
+   "zweig": "claude/gp-0356-auswahl"
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Testversion 143 auf TestFlight."
   },
   {
@@ -283,6 +290,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwurfsseite nach den neuen Regeln (Grunddesign + 5 Varianten) im Repo."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Testversion 143 hochgeladen."
   },
   {
@@ -309,6 +320,6 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T14:20:00Z",
+ "aktualisiert": "2026-12-14T14:35:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)"
 }
