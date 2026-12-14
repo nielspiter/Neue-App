@@ -2,7 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Regal: alle geprüften Produkte, oben die offenen Fragen an Hersteller, dann nach Stufe sortiert.
+/// Verlauf (Platz 1 der Entwürfe Fassung 2: „Antworten zuerst mit Zählleiste“, Stil „Zutatenverzeichnis“):
+/// oben der Kasten „Warten auf Antwort“, darunter eine Zählleiste je Urteil (zugleich Filter), dann die Tabelle
+/// mit Datumsspalte, Name und Urteilswort. Wischen: behalten, löschen, auf die Einkaufsliste.
 struct ShelfView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -11,13 +13,15 @@ struct ShelfView: View {
     @State private var onlyShelf = false
     @State private var search = ""
     @State private var showList = false
+    @State private var filter: CheckStatus?
 
     @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
     private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
 
     private var visible: [Check] {
-        let base = onlyShelf ? checks.filter(\.onShelf) : checks
+        var base = onlyShelf ? checks.filter(\.onShelf) : checks
+        if let filter { base = base.filter { status($0) == filter } }
         let query = Lexicon.fold(search.trimmingCharacters(in: .whitespaces))
         guard !query.isEmpty else { return base }
         return base.filter { Lexicon.fold($0.displayName + " " + $0.brand).contains(query) }
@@ -35,7 +39,7 @@ struct ShelfView: View {
                     list
                 }
             }
-            .screenBackground()
+            .background(ZKStyle.paper.ignoresSafeArea())
             .contentMargins(.bottom, 24, for: .scrollContent)
             .navigationTitle(T("tab.shelf"))
             .searchable(text: $search, prompt: T("shelf.search"))
@@ -63,31 +67,92 @@ struct ShelfView: View {
     }
 
     private var list: some View {
-        let open = visible.filter { $0.askedMakerAt != nil && !$0.makerAnswered }
-        let rest = visible.filter { !($0.askedMakerAt != nil && !$0.makerAnswered) }
-        let grouped = Dictionary(grouping: rest, by: { status($0) })
+        let open = checks.filter { $0.askedMakerAt != nil && !$0.makerAnswered }
+        let counts = Dictionary(grouping: checks, by: { status($0) }).mapValues(\.count)
         return List {
-            Section {
-                Toggle(T("shelf.only"), isOn: $onlyShelf)
-                HStack(spacing: 12) {
-                    StatTile(value: "\(checks.count)", label: T("shelf.stat.checked"))
-                    StatTile(value: "\(checks.filter(\.onShelf).count)", label: T("shelf.stat.kept"))
-                    StatTile(value: "\(checks.filter(\.makerAnswered).count)", label: T("shelf.stat.answers"))
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            }
             if !open.isEmpty {
-                Section(T("shelf.section.asked")) { rows(open) }
+                waitingBox(open)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(ZKStyle.paper)
             }
-            ForEach(CheckStatus.allCases, id: \.self) { s in
-                if let items = grouped[s], !items.isEmpty {
-                    Section(T("shelf.section.\(s.key)")) { rows(items) }
+            tally(counts)
+                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
+                .listRowSeparator(.hidden)
+                .listRowBackground(ZKStyle.paper)
+            Toggle(T("shelf.only"), isOn: $onlyShelf)
+                .font(ZKStyle.text(15))
+                .tint(ZKStyle.ink)
+                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                .listRowSeparator(.hidden)
+                .listRowBackground(ZKStyle.paper)
+            ZKRule(weight: ZKStyle.ruleMedium)
+                .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
+                .listRowSeparator(.hidden)
+                .listRowBackground(ZKStyle.paper)
+            rows(visible)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 1)
+    }
+
+    /// Kasten „Warten auf Antwort“: offene Herstellerfragen zuerst; Tippen öffnet das Produkt zum Eintragen der Antwort.
+    private func waitingBox(_ open: [Check]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("shelf.waiting", open.count)).font(ZKStyle.text(16, weight: .bold))
+            ForEach(open.prefix(3)) { check in
+                NavigationLink { CheckDetailView(check: check) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(check.displayName).font(ZKStyle.text(15)).lineLimit(1)
+                        if let asked = check.askedMakerAt {
+                            Text(T("shelf.asked.since", asked.formatted(.dateTime.day().month())) + " · " + T("shelf.waiting.enter"))
+                                .font(ZKStyle.text(13, weight: .semibold)).underline()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
+                .buttonStyle(.plain)
             }
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
+        .foregroundStyle(ZKStyle.ink)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleMedium))
+        .overlay(alignment: .top) { ZKRule(weight: ZKStyle.ruleHeavy) }
+    }
+
+    /// Zählleiste: je Urteil Striche, Zahl und Wort; Tippen filtert die Tabelle (noch einmal tippen: alle).
+    private func tally(_ counts: [CheckStatus: Int]) -> some View {
+        let shown = CheckStatus.allCases.reversed().filter { (counts[$0] ?? 0) > 0 }
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(Array(shown.enumerated()), id: \.element) { index, s in
+                let n = counts[s] ?? 0
+                Button { filter = filter == s ? nil : s } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("\(n)").font(ZKStyle.head(24))
+                            Text(String(repeating: "|", count: min(n, 12))).font(ZKStyle.head(18)).tracking(2)
+                                .foregroundStyle(s.color).lineLimit(1)
+                        }
+                        Text(s.word).font(ZKStyle.label(11)).tracking(0.8).textCase(.uppercase)
+                            .foregroundStyle(s.color).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(ZKStyle.ink)
+                    .padding(.leading, index == 0 ? 0 : 10)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .background(filter == s ? ZKStyle.marker.opacity(0.6) : Color.clear)
+                    .overlay(alignment: .leading) {
+                        if index > 0 { Rectangle().fill(ZKStyle.ink).frame(width: ZKStyle.ruleMedium) }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(n) \(s.word)")
+                .accessibilityAddTraits(filter == s ? .isSelected : [])
+            }
+        }
     }
 
     @ViewBuilder private func rows(_ items: [Check]) -> some View {
@@ -95,6 +160,9 @@ struct ShelfView: View {
             NavigationLink { CheckDetailView(check: check) } label: {
                 ShelfRow(check: check, status: status(check))
             }
+            .listRowBackground(ZKStyle.paper)
+            .listRowSeparatorTint(ZKStyle.ink)
+            .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
             .swipeActions {
                 Button(role: .destructive) {
                     context.delete(check)
@@ -120,35 +188,33 @@ struct ShelfView: View {
 }
 
 struct ShelfRow: View {
-    @Environment(\.theme) private var theme
     let check: Check
     let status: CheckStatus
 
     var body: some View {
-        HStack(spacing: 12) {
-            ProductThumb(data: check.photo, status: status, size: 56)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(check.displayName).font(theme.font(.subheadline, weight: .semibold))
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                    if check.onShelf { Image(systemName: "bookmark.fill").font(.caption2).foregroundStyle(theme.accentSecondary) }
-                    if check.onList { Image(systemName: "cart.fill").font(.caption2).foregroundStyle(theme.accent) }
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(check.date.formatted(.dateTime.day().month())).font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
+                .frame(width: 46, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(check.displayName + (check.onShelf ? " ★" : "") + (check.onList ? " ☐" : ""))
+                    .font(ZKStyle.text(16, weight: .semibold))
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                if !subtitle.isEmpty {
+                    Text(subtitle).font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute).lineLimit(1)
                 }
-                Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
-                StatusMark(status: status)
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: 6)
+            VerdictWord(text: status.word, color: status.color, size: 12)
         }
+        .foregroundStyle(ZKStyle.ink)
+        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
 
     private var subtitle: String {
-        let date = check.date.formatted(.dateTime.day().month().year())
-        if check.makerAnswered { return "\(date) · \(T("shelf.answered"))" }
-        if let asked = check.askedMakerAt {
-            return "\(date) · \(T("shelf.asked.since", asked.formatted(.dateTime.day().month())))"
-        }
-        return date
+        if check.makerAnswered { return T("shelf.answered") }
+        if let asked = check.askedMakerAt { return T("shelf.asked.since", asked.formatted(.dateTime.day().month())) }
+        return ""
     }
 }
 

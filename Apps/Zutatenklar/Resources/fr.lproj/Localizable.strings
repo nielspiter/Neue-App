@@ -328,3 +328,12 @@
 "language.title" = "Langue";
 "language.system" = "Comme l’iPhone";
 "language.footer" = "S’applique tout de suite aux textes de cette app. Certains écrans communs suivent à la prochaine ouverture de l’app. Ton choix reste sur cet iPhone.";
+"home.title" = "Qu’y a-t-il dedans ?";
+"home.subtitle" = "Photographier la liste d’ingrédients · sans code-barres";
+"home.frame.label" = "Ingrédients :";
+"home.frame.tap" = "Touche ici et photographie la liste";
+"home.frame.hint" = "Tenir le dos à plat · produits importés aussi · 1 à 4 photos";
+"home.checkedfor" = "Vérifié pour";
+"result.read.marked" = "Ingrédients, tels que lus";
+"shelf.waiting" = "En attente de réponse · %d";
+"shelf.waiting.enter" = "Saisir la réponse";

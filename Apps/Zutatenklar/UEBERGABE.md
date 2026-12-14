@@ -35,22 +35,30 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   Schriften in `Resources/Fonts/` (OFL), Theme in `Recipe.swift` auf Stil umgestellt (schwarz, 0 px, Linien statt Schatten, Block-Knöpfe, einfarbig),
   AccentColor schwarz/hell, Test `Tests/ZKStyleTests.swift`. NOCH NICHT KOMPILIERT (heute 3 Prüfläufe erreicht).
 
+## Stand 14.12.2026 ca. 17:00 Wien (Konto 2, Teil 2)
+- Bildschirme auf Platz 1 umgebaut (Ablauf unverändert, nur Aussehen/Anordnung, Werte aus `ZKStyle`), NOCH NICHT KOMPILIERT:
+  - `HomeView.swift`: Titel „Was steht drin?“, Etikett-Rahmen „Zutaten:“ (schwere Oberlinie) als Kamera-Knopf, Prüfstreifen „Geprüft für“,
+    offene Herstellerfragen, „Zuletzt geprüft“ als Textzeilen (`CheckLine`, `VerdictWord`), E-Nummer-Suche unten. Navigationsleiste ausgeblendet.
+  - `ResultViews.swift`: großes Urteilswort, je Ernährungsweise ein Wort, angestrichene Liste (`markedText`: Text-Verkettung, Textmarker als
+    AttributedString-Hintergrund, Fußnoten hochgestellt, Tippen auf Zutat = „Ich weiß mehr“ über Link-Schema `zutatenklar-zutat://<index>`),
+    Fußnoten (`FootnoteRow`), Kasten „Nächster Schritt“, unten „Hersteller fragen“ (Rahmen) / „Nächstes Produkt prüfen“ (schwarz).
+    `VerdictHero`, `DietVerdictCard`, `IngredientCard` entfernt.
+  - `ShelfView.swift`: Kasten „Warten auf Antwort“, Zählleiste je Urteil als Filter, Tabelle mit Datumsspalte (`ShelfRow` neu), Wischen bleibt.
+  - `ProfileScreen.swift`: Ankreuzfelder / Zweiwahl (`ZKChoiceRow`), Hintergrund Papier.
+  - Neu `Sources/Design/ZKButtons.swift` (`ZKBlockButtonStyle`, `ZKLinkButtonStyle`). Neue Texte in 8 Sprachen, `check_strings.py` grün.
+- Mögliche Baufehler beim ersten Prüflauf: `word.backgroundColor = marker` (AttributedString, SwiftUI-Bereich; bei Mehrdeutigkeit
+  `AttributeContainer().backgroundColor` oder `word[AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self]` nehmen).
+
 ## Nächste Schritte
-1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben.
+1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. Astra-Antwort lesen (sobald `frage-design-zutatenklar-1.md` auf cznay1 liegt): Buchstaben über `astra-zuordnung.json` zurückübersetzen,
-   in `abstimmung.md` eintragen; bei Abweichung Stellungnahme oder Entwurf verbessern und Runde 2 (Zeile `frage-design-zutatenklar-2` mit
-   Stellungnahme-Datei unter docs/qualitaet/gegenlesen/ → Erwiderung), höchstens 3 Runden; Ergebnis in Frage-JSON (`einigung`, `bewertung.astra`).
-3. Bildschirme auf Platz 1 umbauen (Ablauf bleibt, nur Aussehen/Anordnung, Werte aus `ZKStyle`):
-   - `Views/HomeView.swift`: Titel „Was steht drin?“ (ZKStyle.head), Etikett-Rahmen „Zutaten:“ mit schwerer Oberlinie als Kamera-Knopf,
-     Prüfstreifen „Geprüft für: …“ (schwarzes Etikett links), „Zuletzt geprüft“ als Textzeilen mit Urteilswort rechts (keine Bilder, keine Karten).
-   - `Views/ResultViews.swift`: großes Urteilswort in Stufenfarbe, je Ernährungsweise „nein/fraglich/ja“, gelesene Zutatenliste mit Textmarker
-     (AttributedString, Hintergrund ZKStyle.marker) und Fußnoten 1–n, Fußnoten-Liste mit Grund, Wort „fraglich“ zusätzlich zur Farbe,
-     unten zwei Knöpfe „Hersteller fragen“ (Rahmen) / „Nächstes Produkt“ (schwarz).
-   - `Views/ShelfView.swift` (Verlauf): Kasten „Warten auf Antwort“ (Eintragen, Erinnern), Zählleiste je Urteil als Filter, Tabelle mit Datumsspalte.
-   - `Views/ProfileScreen.swift`: Formular „Ich prüfe für“ mit Ankreuzfeldern (≥ 44 pt), Strenge als Zweiwahl mit Erklärsatz, Abo-, Sprach-Zeile, Datensatz.
-   - Keine Emoji, keine Symbol-Kreise, keine runden Schatten-Karten (SOLL.md Abschnitt 16). Neue Texte DE+EN+6 Sprachen, `scripts/check_strings.py`.
+   in `abstimmung.md` eintragen; bei Abweichung Stellungnahme oder Entwurf verbessern und Runde 2, höchstens 3 Runden; Ergebnis in Frage-JSON.
+3. SOLL.md Nachtrag 18:35 (cznay1): Astra-Entwurfsauftrag `docs/qualitaet/gegenlesen/eingabe/design-zutatenklar-entwurf-auftrag.md`
+   (≥ 2 eigene HTML-Varianten je Bildschirm + 1 Grundstil, ohne unsere Entwürfe, mit Soll, Marktführer-Bildern, Regeln 16:30/17:15/17:30/18:15 B),
+   Zeile in `docs/qualitaet/gegenlesen/anfrage.txt`; Antwort rendern nach `entwuerfe/astra/`, dann gemeinsame Bewertung aller Entwürfe.
+   Kostenrahmen 60 $ gesamt (docs/qualitaet/kosten.md). Noch kein Vorbild einer anderen App gefunden (Stand 17:00).
 4. Offene Punkte aus der Zweitprüfung: App-Symbol mit Textmarker-Motiv (`icon_motif.py`), Textmarker-Bewegung beim Auswerten, leere untere Hälften,
-   dunkle Ansicht und große Schrift prüfen.
+   dunkle Ansicht und große Schrift prüfen; Bildkarte zum Teilen (`ShareCard`) und Lexikon-/Blatt-Ansichten noch im alten Stil.
 5. Danach Prüflauf grün → TestFlight (testflight.yml, App „Zutatenklar“). Video-Auswertung einarbeiten, sobald da.
 
 ## Meilensteine bis zur Veröffentlichung (Schätzungen „ca.“)
@@ -60,7 +68,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 | Video-Auswertung (Video-Chat) | ca. 16.12.2026 | wartet auf Video-Chat |
 | Soll-Nachtrag + Entwurfsseite Platz 1–4 | 14.12.2026 | erledigt |
 | Entwürfe Fassung 2 + Abstimmung mit Astra | 14.–15.12.2026 | läuft (Runde 1 eingereicht) |
-| Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight) | ca. 17.12.2026 | läuft (Theme steht, Bildschirme folgen) |
+| Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight) | ca. 17.12.2026 | läuft (Theme + 4 Hauptbildschirme umgebaut, Prüflauf 15.12.) |
 | Rückmeldung Inhaber am iPhone, zweite Runde | ca. 23.12.2026 | offen |
 | Fachkundiges Gegenlesen Lexikon halal/koscher | ca. 08.01.2027 | offen (braucht Ja des Inhabers, ggf. Kosten) |
 | Einreichung bei Apple (nur mit Ja des Inhabers) | ca. 15.01.2027 | offen |

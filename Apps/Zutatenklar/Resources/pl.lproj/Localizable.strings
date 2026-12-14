@@ -328,3 +328,12 @@
 "language.title" = "Język";
 "language.system" = "Jak w iPhonie";
 "language.footer" = "Działa od razu dla tekstów tej aplikacji. Niektóre wspólne ekrany zmienią się po następnym otwarciu aplikacji. Wybór zostaje na tym iPhonie.";
+"home.title" = "Co jest w środku?";
+"home.subtitle" = "Sfotografuj skład · bez kodu kreskowego";
+"home.frame.label" = "Składniki:";
+"home.frame.tap" = "Dotknij tutaj i sfotografuj skład";
+"home.frame.hint" = "Trzymaj tył płasko · także import · 1–4 zdjęcia";
+"home.checkedfor" = "Sprawdzane dla";
+"result.read.marked" = "Składniki, jak odczytano";
+"shelf.waiting" = "Czeka na odpowiedź · %d";
+"shelf.waiting.enter" = "Wpisz odpowiedź";

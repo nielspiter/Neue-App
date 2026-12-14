@@ -328,3 +328,12 @@
 "language.title" = "Language";
 "language.system" = "Same as iPhone";
 "language.footer" = "Applies to this app’s texts right away. Some shared screens follow the next time you open the app. Your choice stays on this iPhone.";
+"home.title" = "What's in it?";
+"home.subtitle" = "Photograph the ingredient list · no barcode needed";
+"home.frame.label" = "Ingredients:";
+"home.frame.tap" = "Tap here and photograph the list";
+"home.frame.hint" = "Hold the back flat · imported goods too · 1–4 photos";
+"home.checkedfor" = "Checked for";
+"result.read.marked" = "Ingredients, as read";
+"shelf.waiting" = "Waiting for a reply · %d";
+"shelf.waiting.enter" = "Enter the reply";

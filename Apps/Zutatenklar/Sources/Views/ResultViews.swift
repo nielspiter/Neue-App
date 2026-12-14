@@ -29,21 +29,11 @@ struct ScanResultScreen: View {
                                    actionTitle: T("result.none.retake"), action: onRetake)
                 } else if let check {
                     CheckResultContent(check: check, isDemo: isDemo, onRetake: onRetake, previous: previous)
-                        .safeAreaInset(edge: .bottom) {
-                            // Tempo im Laden: gleich das nächste Produkt, die Kamera öffnet sofort wieder.
-                            Button { onRetake() } label: {
-                                Label(T("result.nextProduct"), systemImage: "camera.fill").frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.primary)
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 10)
-                            .background(.bar)
-                        }
                 } else {
                     ProgressView()
                 }
             }
-            .screenBackground()
+            .background(ZKStyle.paper.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(false) }
@@ -97,7 +87,7 @@ struct CheckDetailView: View {
 
     var body: some View {
         CheckResultContent(check: check, isDemo: false, onRetake: nil)
-            .screenBackground()
+            .background(ZKStyle.paper.ignoresSafeArea())
             .navigationTitle(check.productName.isEmpty ? T("product.unknown") : check.productName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -120,10 +110,11 @@ struct CheckDetailView: View {
     }
 }
 
-/// Das Ergebnis: je Ernährungsweise eine Stufe, darunter die Zutaten, auf die es ankommt, mit Grund
-/// und fertiger Frage an den Hersteller, dann der gelesene Text zum Vergleich mit der Packung.
+/// Das Ergebnis (Platz 1 der Entwürfe Fassung 2: „Angestrichene Zutatenliste“, Stil „Zutatenverzeichnis“, SOLL.md Abschnitt 16):
+/// oben das große Urteilswort in Stufenfarbe und je Ernährungsweise ein Wort, darunter die ganze gelesene Liste mit Textmarker
+/// und Fußnoten 1–n, dann die Fußnoten mit Grund und Wegen („Ich weiß mehr“, Lexikon, Nachfragen), dann der nächste Schritt.
+/// Im Prüf-Ablauf unten zwei Knöpfe „Hersteller fragen“ (Rahmen) und „Nächstes Produkt“ (schwarz).
 struct CheckResultContent: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Bindable var check: Check
@@ -146,7 +137,8 @@ struct CheckResultContent: View {
     private var reading: LabelReading { check.reading ?? LabelReading.empty }
     private var results: [IngredientResult] { Rules.results(for: reading, overrides: check.overrides, profile: profile) }
     private var products: [ProductResult] { profile.diets.map { Rules.product($0, results: results, reading: reading) } }
-    private var flagged: [IngredientResult] { results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst } }
+    /// Angestrichene Zutaten in Lese-Reihenfolge; ihre Position ergibt die Fußnoten-Nummer.
+    private var flagged: [IngredientResult] { results.filter { $0.worst != .fits } }
     /// Zweite Gruppe (Leitbild F4): Zutaten ohne Fragliches für das eigene Profil.
     private var unremarkable: [IngredientResult] { results.filter { $0.worst == .fits } }
     @State private var showUnremarkable = false
@@ -155,41 +147,63 @@ struct CheckResultContent: View {
     var body: some View {
         let results = self.results
         let products = self.products
+        let flagged = self.flagged
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                header
-                VerdictHero(status: Rules.status(reading, overrides: check.overrides, profile: profile), diets: profile.diets)
+                verdictBlock(products: products)
                 if SettingsImpact.shouldShowBehindSwitch(reading: reading, overrides: check.overrides, profile: profile) {
                     settingsLine
                 }
-                ForEach(products, id: \.diet) { product in DietVerdictCard(product: product) }
                 if !reading.seals.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(reading.seals, id: \.self) { SealRow(seal: $0) }
                     }
-                    .padding(14)
-                    .cardSurface()
                 }
-                nextStep(products: products)
+                markedList(results: results, flagged: flagged)
                 if !flagged.isEmpty {
-                    SectionHeader(T("result.flagged"), trailing: "\(flagged.count)")
-                    ForEach(flagged) { item in
-                        IngredientCard(result: item, diets: profile.diets,
-                                       onKnowMore: { editing = item },
-                                       onLexicon: lexiconAction(for: item),
-                                       onAsk: isDemo ? nil : { questioning = item })
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(flagged.enumerated()), id: \.element.id) { number, item in
+                            FootnoteRow(number: number + 1, result: item, diets: profile.diets,
+                                        onKnowMore: { editing = item },
+                                        onLexicon: lexiconAction(for: item),
+                                        onAsk: isDemo ? nil : { questioning = item })
+                            ZKRule(weight: ZKStyle.ruleHair)
+                        }
                     }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(T("result.flagged"))
                 }
                 if !unremarkable.isEmpty { unremarkableGroup }
-                readText(results: results)
+                nextStep(products: products)
                 if !reading.mayContain.isEmpty {
-                    Label(T("result.traces", reading.mayContain.joined(separator: ", ")), systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("result.traces", reading.mayContain.joined(separator: ", ")))
+                        .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
                 }
                 footer
                 if isDemo { DemoPill() }
             }
-            .padding(20)
+            .foregroundStyle(ZKStyle.ink)
+            .padding(.horizontal, 20)
+            .padding(.top, 6)
+            .padding(.bottom, 20)
+        }
+        .tint(ZKStyle.ink)
+        .safeAreaInset(edge: .bottom) {
+            if let onRetake {
+                HStack(spacing: 12) {
+                    if !isDemo, !questions.isEmpty {
+                        Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
+                            .buttonStyle(ZKBlockButtonStyle(filled: false))
+                    }
+                    // Tempo im Laden: gleich das nächste Produkt, die Kamera öffnet sofort wieder.
+                    Button { onRetake() } label: { Text(T("result.nextProduct")) }
+                        .buttonStyle(ZKBlockButtonStyle())
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(ZKStyle.paper)
+                .overlay(alignment: .top) { ZKRule(weight: ZKStyle.ruleHair) }
+            }
         }
         .sheet(item: $questioning) { item in
             AskIngredientSheet(result: item, reading: reading, onKnowMore: { editing = item })
@@ -233,20 +247,62 @@ struct CheckResultContent: View {
         }
     }
 
+    // MARK: Urteil oben
+
+    private static func word(for product: ProductResult) -> (String, Color) {
+        if product.incomplete && product.verdict != .conflicts { return (CheckStatus.incomplete.word, CheckStatus.incomplete.color) }
+        return (product.verdict.word, product.verdict.color)
+    }
+
+    @ViewBuilder private func verdictBlock(products: [ProductResult]) -> some View {
+        let status = Rules.status(reading, overrides: check.overrides, profile: profile)
+        let name = check.productName.isEmpty ? T("product.unknown") : check.productName
+        VStack(alignment: .leading, spacing: 6) {
+            ZKRule(weight: ZKStyle.ruleHeavy)
+            Text(check.brand.isEmpty ? name : "\(name) · \(check.brand)")
+                .font(ZKStyle.text(12)).tracking(0.8).textCase(.uppercase).foregroundStyle(ZKStyle.mute)
+                .padding(.top, 4)
+                .accessibilityAddTraits(.isHeader)
+            Text(status.word)
+                .font(ZKStyle.head(40)).textCase(.uppercase).foregroundStyle(status.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(T("result.hero.for", profile.diets.map(\.title).joined(separator: " · ")) + ": " + status.word)
+            FlowLayout(spacing: 14) {
+                ForEach(products, id: \.diet) { product in
+                    let shown = Self.word(for: product)
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text(product.diet.title).font(ZKStyle.text(15, weight: .semibold))
+                        VerdictWord(text: shown.0, color: shown.1, size: 13)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            ForEach(products, id: \.diet) { product in
+                ForEach(product.notes, id: \.self) { note in
+                    Text(note).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                }
+            }
+            if products.contains(where: { $0.diet == .kosher }) {
+                Text(T("note.kosher")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+            }
+            if let previous {
+                let old = Rules.status(previous, profile: profile)
+                Text(T("result.previous", previous.date.formatted(.dateTime.day().month().year()), old.word))
+                    .font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(old.color)
+            }
+            Text([reading.readable.title,
+                  reading.ingredients.count == 1 ? T("result.count.one") : T("result.count", reading.ingredients.count),
+                  T("result.local")].joined(separator: " · "))
+                .font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
+        }
+    }
+
     /// ZK-0006 (nur hinter dem Schalter): ruhige Zeile mit Weg ins Profil.
     private var settingsLine: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label(T("topic.applied.line"), systemImage: "slider.horizontal.3")
-                .font(theme.font(.footnote, weight: .semibold))
-                .foregroundStyle(.secondary)
-            Button { showProfile = true } label: {
-                Text(T("topic.applied.line.open"))
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(theme.accent)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("topic.applied.line")).font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(ZKStyle.mute)
+            Button { showProfile = true } label: { Text(T("topic.applied.line.open")) }
+                .buttonStyle(ZKLinkButtonStyle())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -256,133 +312,138 @@ struct CheckResultContent: View {
         return { lexiconEntry = entry }
     }
 
-    private var header: some View {
+    // MARK: Angestrichene Zutatenliste (Markenzeichen)
+
+    /// B2.1 / P2: die ganze gelesene Liste als Fließtext; fragliche und unpassende Zutaten mit Textmarker
+    /// und hochgestellter Fußnoten-Nummer. Tippen auf eine Zutat öffnet „Ich weiß mehr“.
+    static func markedText(_ results: [IngredientResult], flagged: [IngredientResult]) -> Text {
+        var numbers: [Int: Int] = [:]
+        for (n, item) in flagged.enumerated() { numbers[item.index] = n + 1 }
+        var out = Text(verbatim: "")
+        for (i, item) in results.enumerated() {
+            if i > 0 { out = out + Text(verbatim: ", ") }
+            var word = AttributedString(item.ingredient.printed.isEmpty ? item.ingredient.name : item.ingredient.printed)
+            word.link = URL(string: "zutatenklar-zutat://\(item.index)")
+            let marked = item.worst != .fits
+            if marked {
+                let marker: Color = ZKStyle.marker
+                word.backgroundColor = marker
+            }
+            out = out + (marked ? Text(word).fontWeight(.semibold) : Text(word))
+            if let n = numbers[item.index] {
+                out = out + Text(verbatim: "\(n)").font(ZKStyle.label(11)).baselineOffset(6).foregroundStyle(item.worst.color)
+            }
+        }
+        if !results.isEmpty { out = out + Text(verbatim: ".") }
+        return out
+    }
+
+    private func markedList(results: [IngredientResult], flagged: [IngredientResult]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(check.productName.isEmpty ? T("product.unknown") : check.productName).font(theme.heading(.title))
-            if !check.brand.isEmpty {
-                Text(check.brand).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            ZKRule(weight: ZKStyle.ruleMedium)
+            ZKLabel(T("result.read.marked"))
+            Text(Self.markedText(results, flagged: flagged))
+                .font(ZKStyle.text(16))
+                .lineSpacing(6)
+                .foregroundStyle(ZKStyle.ink)
+                .tint(ZKStyle.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .environment(\.openURL, OpenURLAction { url in
+                    if url.scheme == "zutatenklar-zutat", let index = Int(url.host() ?? ""),
+                       let item = results.first(where: { $0.index == index }) {
+                        editing = item
+                        return .handled
+                    }
+                    return .systemAction
+                })
+                .accessibilityLabel(results.map { "\($0.ingredient.printed): \($0.worst.word)" }.joined(separator: ", "))
+            DisclosureGroup(isExpanded: $showAll) {
+                Text(reading.rawText).font(ZKStyle.text(13)).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 6)
+            } label: {
+                Text(T("result.raw")).font(ZKStyle.text(14))
             }
-            if let previous {
-                let status = Rules.status(previous, profile: profile)
-                Label(T("result.previous", previous.date.formatted(.dateTime.day().month().year()), status.word),
-                      systemImage: "clock.arrow.circlepath")
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .foregroundStyle(status.color)
-            }
-            FlowLayout(spacing: 8) {
-                ReadabilityPill(readable: reading.readable)
-                InfoPill(reading.ingredients.count == 1 ? T("result.count.one") : T("result.count", reading.ingredients.count), systemImage: "list.bullet", tint: .secondary)
-                InfoPill(T("result.local"), systemImage: "iphone", tint: .secondary)
-            }
+            Button { editText = true } label: { Text(T("result.edit")) }
+                .buttonStyle(ZKLinkButtonStyle())
+            ZKRule(weight: ZKStyle.ruleHair)
         }
     }
 
-    /// A14: genau ein Hauptschritt.
-    @ViewBuilder private func nextStep(products: [ProductResult]) -> some View {
-        let worst = products.map(\.verdict).max() ?? .unclear
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("result.next")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-            if reading.readable != .full, worst != .conflicts {
-                // Nr. 37: auch im Regal nie „keine fragliche Zutat“, solange die Liste nicht ganz gelesen ist.
-                Text(T("result.next.partial")).font(theme.font(.headline, weight: .semibold))
-                Text(T("result.next.partial.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                if let onRetake {
-                    Button { onRetake() } label: { Label(T("result.next.partial.button"), systemImage: "camera.viewfinder") }
-                        .buttonStyle(.primary)
-                } else {
-                    Toggle(T("result.shelf"), isOn: $check.onShelf).font(theme.font(.subheadline))
-                }
-            } else if worst == .unclear, !questions.isEmpty {
-                Text(T("result.next.ask", questions.count)).font(theme.font(.headline, weight: .semibold))
-                Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
-                    .buttonStyle(.primary)
-                if check.askedMakerAt != nil {
-                    Text(T("ask.done.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-            } else if worst == .conflicts {
-                Text(T("result.next.conflicts")).font(theme.font(.headline, weight: .semibold))
-                Text(T("result.next.conflicts.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            } else {
-                Text(T("result.next.fits")).font(theme.font(.headline, weight: .semibold))
-                Toggle(T("result.shelf"), isOn: $check.onShelf)
-                    .font(theme.font(.subheadline))
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface(selected: true)
-    }
-
-    /// Zweite Gruppe unter „Darauf achten“: eingeklappt, je Zutat grüner Punkt; Tippen öffnet „Ich weiß mehr“.
+    /// Zweite Gruppe: eingeklappt, Zutaten ohne Fragliches; Tippen öffnet „Ich weiß mehr“.
     private var unremarkableGroup: some View {
         DisclosureGroup(isExpanded: $showUnremarkable) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(unremarkable) { item in
                     Button { editing = item } label: {
-                        HStack(spacing: 10) {
-                            Circle().fill(Verdict.fits.color).frame(width: 9, height: 9)
-                            Text(item.displayName).font(theme.font(.subheadline))
+                        HStack {
+                            Text(item.displayName).font(ZKStyle.text(15))
                             Spacer(minLength: 0)
                         }
-                        .frame(minHeight: 32)
+                        .frame(minHeight: 40)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(item.displayName): \(item.worst.word)")
+                    ZKRule(weight: ZKStyle.ruleHair)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, 6)
         } label: {
-            HStack {
-                Text(T("result.okGroup")).font(theme.font(.headline, weight: .semibold))
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("result.okGroup")).font(ZKStyle.text(15, weight: .semibold))
                 Spacer()
-                Text("\(unremarkable.count)").font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text("\(unremarkable.count)").font(ZKStyle.head(18))
             }
         }
-        .padding(16)
-        .cardSurface()
     }
 
-    /// B2.1 / P2: gelesener Text, jede Zutat farbig markiert, zum Vergleich mit der Packung; berichtigbar.
-    private func readText(results: [IngredientResult]) -> some View {
+    // MARK: Nächster Schritt (A14: genau ein Hauptschritt)
+
+    @ViewBuilder private func nextStep(products: [ProductResult]) -> some View {
+        let worst = products.map(\.verdict).max() ?? .unclear
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("result.read"))
-            FlowLayout(spacing: 6) {
-                ForEach(results) { item in
-                    Button { editing = item } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: item.worst.symbol).font(.caption2)
-                            Text(item.ingredient.printed).font(theme.font(.footnote))
-                        }
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .foregroundStyle(item.worst == .fits ? Color.primary : item.worst.color)
-                        .background(item.worst.color.opacity(item.worst == .fits ? 0.08 : 0.16), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(item.ingredient.printed): \(item.worst.word)")
+            ZKLabel(T("result.next"))
+            if reading.readable != .full, worst != .conflicts {
+                // Nr. 37: auch im Regal nie „keine fragliche Zutat“, solange die Liste nicht ganz gelesen ist.
+                Text(T("result.next.partial")).font(ZKStyle.text(17, weight: .bold))
+                Text(T("result.next.partial.d")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                if let onRetake {
+                    Button { onRetake() } label: { Label(T("result.next.partial.button"), systemImage: "camera.viewfinder") }
+                        .buttonStyle(ZKBlockButtonStyle())
+                } else {
+                    Toggle(T("result.shelf"), isOn: $check.onShelf).font(ZKStyle.text(15))
                 }
+            } else if worst == .unclear, !questions.isEmpty {
+                Text(T("result.next.ask", questions.count)).font(ZKStyle.text(17, weight: .bold))
+                if onRetake == nil {
+                    // Im Prüf-Ablauf steht der Knopf unten; hier im Verlauf direkt im Kasten.
+                    Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
+                        .buttonStyle(ZKBlockButtonStyle())
+                }
+                if check.askedMakerAt != nil {
+                    Text(T("ask.done.hint")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                }
+            } else if worst == .conflicts {
+                Text(T("result.next.conflicts")).font(ZKStyle.text(17, weight: .bold))
+                Text(T("result.next.conflicts.d")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+            } else {
+                Text(T("result.next.fits")).font(ZKStyle.text(17, weight: .bold))
+                Toggle(T("result.shelf"), isOn: $check.onShelf).font(ZKStyle.text(15))
             }
-            DisclosureGroup(isExpanded: $showAll) {
-                Text(reading.rawText).font(theme.font(.footnote)).textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 6)
-            } label: {
-                Text(T("result.raw")).font(theme.font(.subheadline))
-            }
-            Button { editText = true } label: { Label(T("result.edit"), systemImage: "pencil") }
-                .buttonStyle(.secondary)
         }
-        .padding(16)
-        .cardSurface()
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleMedium))
+        .overlay(alignment: .top) { ZKRule(weight: ZKStyle.ruleHeavy) }
     }
 
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Text(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–")).font(theme.font(.caption)).foregroundStyle(.secondary)
-            Button { reporting = true } label: { Label(T("report.button"), systemImage: "exclamationmark.bubble") }
-                .font(theme.font(.subheadline, weight: .semibold))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("result.disclaimer")).font(ZKStyle.text(13))
+            Text(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–")).font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
+            Button { reporting = true } label: { Text(T("report.button")) }
+                .buttonStyle(ZKLinkButtonStyle())
         }
     }
 }
@@ -393,77 +454,10 @@ extension LabelReading {
                                     rawText: "", ingredients: [], seals: [], mayContain: [], photoTip: "")
 }
 
-/// Ein großes Urteil oben (Leitbild F3): Zeichen und Wort in der Stufenfarbe, darunter, wofür geprüft wurde.
-/// Eigene Wörter, keine Punktzahl, nie „ist halal“ (Stufe „nichts Fragliches gefunden“).
-struct VerdictHero: View {
-    @Environment(\.theme) private var theme
-    let status: CheckStatus
-    let diets: [Diet]
-
-    var body: some View {
-        HStack(spacing: 16) {
-            Image(systemName: status.symbol)
-                .font(.system(size: 46, weight: .semibold))
-                .foregroundStyle(status.color)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(status.word.prefix(1).uppercased() + status.word.dropFirst())
-                    .font(theme.heading(.title2))
-                    .foregroundStyle(status.color)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("result.hero.for", diets.map(\.title).joined(separator: " · ")))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(status.color.opacity(0.13), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).strokeBorder(status.color.opacity(0.45), lineWidth: 1.5)
-        )
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Stufe für eine Ernährungsweise mit Überschrift und Hinweisen.
-struct DietVerdictCard: View {
-    @Environment(\.theme) private var theme
-    let product: ProductResult
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: product.incomplete && product.verdict != .conflicts ? "text.badge.xmark" : product.verdict.symbol)
-                .font(.title)
-                .foregroundStyle(product.verdict.color)
-                .frame(width: 34)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(product.diet.title.uppercased()).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                Text(product.headline).font(theme.font(.headline, weight: .semibold))
-                ForEach(product.notes, id: \.self) { note in
-                    Text(note).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                if product.diet == .kosher {
-                    Text(T("note.kosher")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .leading) {
-            UnevenRoundedRectangle(topLeadingRadius: theme.cornerRadius, bottomLeadingRadius: theme.cornerRadius)
-                .fill(product.verdict.color)
-                .frame(width: 5)
-        }
-        .cardSurface()
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Eine auffällige Zutat: Stufe je Ernährungsweise, Grund, woher die Einstufung kommt, und was man tun kann.
-struct IngredientCard: View {
-    @Environment(\.theme) private var theme
+/// Eine Fußnote zur angestrichenen Liste: Nummer in Stufenfarbe, Zutat fett, Stufenwort (zusätzlich zur Farbe), Grund,
+/// woher die Einstufung kommt, und die Wege „Ich weiß mehr“, „Im Lexikon“, „Nachfragen“.
+struct FootnoteRow: View {
+    let number: Int
     let result: IngredientResult
     let diets: [Diet]
     let onKnowMore: () -> Void
@@ -487,44 +481,39 @@ struct IngredientCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(result.displayName).font(theme.font(.headline, weight: .semibold))
-                Spacer(minLength: 8)
-                VerdictMark(verdict: result.worst, compact: true)
-            }
-            if diets.count > 1 {
-                FlowLayout(spacing: 6) {
-                    ForEach(diets) { diet in
-                        if let v = result.perDiet[diet] { DietDot(diet: diet, verdict: v.verdict, showsDiet: true) }
-                    }
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("\(number)").font(ZKStyle.head(18)).foregroundStyle(result.worst.color).frame(minWidth: 16, alignment: .leading)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(result.displayName).font(ZKStyle.text(16, weight: .bold))
+                    VerdictWord(text: result.worst.word, color: result.worst.color, size: 12)
                 }
-            }
-            ForEach(reasons, id: \.self) { line in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("result.because", line.text)).font(theme.font(.subheadline))
-                    HStack(spacing: 8) {
-                        Text(line.basis)
-                        if line.disputed { Text("· " + T("rule.disputed")) }
-                    }
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                if diets.count > 1 {
+                    Text(diets.compactMap { diet in result.perDiet[diet].map { "\(diet.title): \($0.verdict.word)" } }.joined(separator: " · "))
+                        .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
                 }
+                ForEach(reasons, id: \.self) { line in
+                    Text(line.text).font(ZKStyle.text(15))
+                    Text(line.disputed ? "\(line.basis) · \(T("rule.disputed"))" : line.basis)
+                        .font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
+                }
+                if !result.ingredient.note.isEmpty {
+                    Text(result.ingredient.note).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                }
+                if result.overridden {
+                    Text(T("result.overridden")).font(ZKStyle.text(13, weight: .semibold))
+                }
+                HStack(spacing: 18) {
+                    Button(T("result.knowmore"), action: onKnowMore)
+                    if let onLexicon { Button(T("result.lexicon"), action: onLexicon) }
+                    if let onAsk { Button(T("result.ask"), action: onAsk) }
+                }
+                .buttonStyle(ZKLinkButtonStyle())
             }
-            if !result.ingredient.note.isEmpty {
-                Text(result.ingredient.note).font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-            if result.overridden {
-                Label(T("result.overridden"), systemImage: "person.fill.checkmark").font(theme.font(.caption)).foregroundStyle(theme.accent)
-            }
-            HStack(spacing: 16) {
-                Button(T("result.knowmore"), action: onKnowMore)
-                if let onLexicon { Button(T("result.lexicon"), action: onLexicon) }
-                if let onAsk { Button(T("result.ask"), action: onAsk) }
-            }
-            .font(theme.font(.subheadline, weight: .semibold))
+            Spacer(minLength: 0)
         }
-        .padding(16)
-        .cardSurface()
+        .foregroundStyle(ZKStyle.ink)
+        .padding(.vertical, 10)
     }
 }
 

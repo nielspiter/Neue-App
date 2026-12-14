@@ -328,3 +328,12 @@
 "language.title" = "Taal";
 "language.system" = "Zoals de iPhone";
 "language.footer" = "Geldt meteen voor de teksten van deze app. Sommige gedeelde schermen volgen na de volgende keer dat je de app opent. Je keuze blijft op deze iPhone.";
+"home.title" = "Wat zit erin?";
+"home.subtitle" = "Fotografeer de ingrediëntenlijst · geen barcode nodig";
+"home.frame.label" = "Ingrediënten:";
+"home.frame.tap" = "Tik hier en fotografeer de lijst";
+"home.frame.hint" = "Houd de achterkant vlak · ook importproducten · 1–4 foto’s";
+"home.checkedfor" = "Gecontroleerd voor";
+"result.read.marked" = "Ingrediënten, zoals gelezen";
+"shelf.waiting" = "Wacht op antwoord · %d";
+"shelf.waiting.enter" = "Antwoord invoeren";

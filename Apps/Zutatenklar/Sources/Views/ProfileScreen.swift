@@ -2,7 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Ernährungsweisen und Strenge ändern (gleicht sofort alle Prüfungen neu ab), dazu die gemeinsamen Einstellungen.
+/// Profil (Platz 1 der Entwürfe Fassung 2: „Prüfauftrag als Formular“, Stil „Zutatenverzeichnis“):
+/// Ernährungsweisen als Ankreuzfelder (≥ 44 pt), Auslegung als Zweiwahl mit Erklärsatz, strittige Punkte, Sprache,
+/// dazu die gemeinsamen Einstellungen (Abo, Datensatz). Änderungen gleichen sofort alle Prüfungen neu ab.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -14,14 +16,12 @@ struct ProfileScreen: View {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 Section {
                     ForEach(Diet.allCases) { diet in
-                        Toggle(isOn: binding(for: diet)) {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(diet.title)
-                                    Text(diet.subtitle).font(.caption).foregroundStyle(.secondary)
-                                }
-                            } icon: { Image(systemName: diet.symbol) }
+                        let on = profile.diets.contains(diet)
+                        Button { binding(for: diet).wrappedValue = !on } label: {
+                            ZKChoiceRow(title: diet.title, detail: diet.subtitle, selected: on, square: true)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? [.isSelected] : [])
                     }
                 } header: {
                     Text(T("profile.section.diets"))
@@ -29,11 +29,14 @@ struct ProfileScreen: View {
                     Text(T("profile.diets.footer"))
                 }
                 Section {
-                    Picker(T("profile.strict"), selection: $profile.strictness) {
-                        ForEach(Strictness.allCases) { Text($0.title).tag($0) }
+                    ForEach(Strictness.allCases) { strictness in
+                        let on = profile.strictness == strictness
+                        Button { profile.strictness = strictness } label: {
+                            ZKChoiceRow(title: strictness.title, detail: strictness.subtitle, selected: on, square: false)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? [.isSelected] : [])
                     }
-                    .pickerStyle(.segmented)
-                    Text(profile.strictness.subtitle).font(.footnote).foregroundStyle(.secondary)
                 } header: {
                     Text(T("profile.strict"))
                 }
@@ -71,6 +74,9 @@ struct ProfileScreen: View {
                 }
             }
             .contentMargins(.bottom, 96, for: .scrollContent)
+            .scrollContentBackground(.hidden)
+            .background(ZKStyle.paper.ignoresSafeArea())
+            .tint(ZKStyle.ink)
             .navigationTitle(T("tab.profile"))
             .onChange(of: profile) { _, new in new.save() }
             .onChange(of: language) { _, new in AppLanguageChoice.save(new) }
@@ -111,5 +117,43 @@ struct ProfileScreen: View {
         badges.reset()
         UserDefaults.standard.removeObject(forKey: DietProfile.dietsKey)
         UserDefaults.standard.removeObject(forKey: DietProfile.strictKey)
+    }
+}
+
+/// Eine Zeile im Prüfauftrag: Ankreuzfeld (eckig) oder Auswahlfeld (Zweiwahl), Titel fett, Erklärsatz darunter.
+struct ZKChoiceRow: View {
+    let title: String
+    let detail: String
+    let selected: Bool
+    /// `true` = Ankreuzfeld (mehrere wählbar), `false` = Zweiwahl (genau eine).
+    let square: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                Rectangle().strokeBorder(ZKStyle.ink, lineWidth: 2)
+                if selected {
+                    if square {
+                        Rectangle().fill(ZKStyle.ink)
+                        Image(systemName: "checkmark").font(.system(size: 15, weight: .heavy)).foregroundStyle(ZKStyle.onInk)
+                    } else {
+                        Rectangle().fill(ZKStyle.ink).padding(6)
+                    }
+                }
+            }
+            .frame(width: 26, height: 26)
+            .padding(.top, 1)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(ZKStyle.text(16, weight: .bold))
+                Text(detail).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(ZKStyle.ink)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
