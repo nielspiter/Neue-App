@@ -79,7 +79,7 @@ Teil 2 tut bei diesen Weckern nichts mehr.
 - Offen in 14.6: Aufnahme „Foto 2 von 4: Boden“ (Kern-`ScanFlowView`, nur über Texte der `ExtraShot`s machbar), Profil Stammblatt (Kern-Profil).
 
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
-0. (Teil 3) Lauf 49322723320 („App bauen (Fundwert)“, Job 151771218666) prüfen: Fehler beheben (Logs: gh api repos/nielspiter/neue-app/actions/jobs/<id>/logs).
+0. (Teil 3) HINWEIS Teil 2, 16:15 UTC: Job „App bauen (Fundwert)“ in Lauf 49322723320 wurde in der Warteschlange ABGEBROCHEN (cancelled, nicht von uns) → neuen Lauf mit Push ohne [skip ci] starten. Lauf 49322723320 („App bauen (Fundwert)“, Job 151771218666) prüfen: Fehler beheben (Logs: gh api repos/nielspiter/neue-app/actions/jobs/<id>/logs).
    Die Commits „Fragen“ und „Drei Märkte“ sind gepusht, aber mit [skip ci] dahinter → nach dem Lauf einen Push OHNE [skip ci] machen, damit sie gebaut werden.
    Ein Push mit [skip ci] bricht keinen laufenden Bau ab (es entsteht kein neuer Lauf); ein Push ohne [skip ci] schon.
 0b. Neue Aufträge 19:15–19:50 (auftraege.md, SOLL.md cznay1): (a) Marke und Gestaltung: Abschnitt „Marke und Gestaltung“ in SOLL.md; Name „Fundwert“
