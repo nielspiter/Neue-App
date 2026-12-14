@@ -16,7 +16,12 @@ Alle Vorschläge bleiben hier liegen, auch verworfene.
 | `bilder/startbildschirm-claude-<n>[-dunkel].png` | Probebild iPhone-Startbildschirm: Symbol zwischen 11 neutralen Platzhaltern, Beschriftung „Kilovia“ |
 | `bilder/vergleich-claude-symbole.png` | alle drei Symbole in 180/60/40/29 px, hell und dunkel |
 
-## Ergebnis Claude-Seite
+## Stand nach Abstimmung (Astra Runde 1b, 14.12.2026)
+- **Name: Kilovia** (bleibt). **Symbol: „Straßenbuch“** (Astra-Geometrie, Straßenatlas-Farben): `logo-platz1-strassenbuch*.svg`,
+  seit 15.12.2026 als App-Symbol eingesetzt (`render_appicon.js`). Begründung: `abstimmung-name.md`.
+- Markenidee jetzt: „Kilovia: jeder Kilometer auf dem Weg, sauber im Buch“ (Straße im aufgeschlagenen Buch, Mittelstreifen).
+
+## Ergebnis Claude-Seite (Runde 1, überholt)
 - **Name Platz 1: Kilovia** (16/20), Platz 2 Etapo (15), Platz 3 Balizo (14). Begründung und Prüfungen in `namen-claude.md`.
 - **Symbol-Empfehlung: Symbol 1 „Kilometerstein“** – am eigenständigsten (kein Auto, keine Stecknadel), trägt Name und Markenidee direkt,
   auf 60 px klar (gelbe Kappe + Haken). Eigene Selbstkritik für die Blindprüfung: könnte flüchtig als Wahlurne/Grabstein gelesen werden

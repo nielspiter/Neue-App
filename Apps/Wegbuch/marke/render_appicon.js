@@ -1,5 +1,5 @@
 // Erzeugt das App-Symbol (AppIcon) aus den SVG-Quellen in diesem Ordner.
-// Quelle: logo-claude-1.svg (hell), logo-claude-1-dunkel.svg (dunkel), logo-claude-1-getoent.svg (getönt, iOS 18).
+// Quelle: logo-platz1-strassenbuch.svg (hell), -dunkel.svg (dunkel), -getoent.svg (getönt, iOS 18). Symbol „Straßenbuch“ (Astra, Runde 1b).
 // Aufruf: node Apps/Wegbuch/marke/render_appicon.js
 // Danach Alphakanal entfernen (Apple verlangt RGB ohne Transparenz):
 //   python3 -c "from PIL import Image;import glob;[Image.open(p).convert('RGB').save(p) for p in glob.glob('Apps/Wegbuch/Resources/Assets.xcassets/AppIcon.appiconset/*.png')]"
@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const dir = __dirname;
 const ziel = path.join(dir, '..', 'Resources', 'Assets.xcassets', 'AppIcon.appiconset');
-const paare = [['logo-claude-1.svg', 'icon.png'], ['logo-claude-1-dunkel.svg', 'icon-dark.png'], ['logo-claude-1-getoent.svg', 'icon-tinted.png']];
+const paare = [['logo-platz1-strassenbuch.svg', 'icon.png'], ['logo-platz1-strassenbuch-dunkel.svg', 'icon-dark.png'], ['logo-platz1-strassenbuch-getoent.svg', 'icon-tinted.png']];
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });

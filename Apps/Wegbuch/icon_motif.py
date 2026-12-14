@@ -1,6 +1,6 @@
-"""App-Symbol Kilovia (Ordner Wegbuch): „Kilometerstein“ mit gelber Kappe und Haken am Fahrbahnrand.
+"""App-Symbol Kilovia (Ordner Wegbuch): „Straßenbuch“ – Straße mit Mittelstreifen im aufgeschlagenen Buch (Astra, Runde 1b).
 
-QUELLE IST JETZT DIE SVG: Apps/Wegbuch/marke/logo-claude-1.svg (hell), -dunkel.svg, -getoent.svg.
+QUELLE IST JETZT DIE SVG: Apps/Wegbuch/marke/logo-platz1-strassenbuch.svg (hell), -dunkel.svg, -getoent.svg.
 Das App-Symbol (icon.png, icon-dark.png, icon-tinted.png) entsteht mit
     node Apps/Wegbuch/marke/render_appicon.js
 (danach Alphakanal entfernen, siehe Kopf dieser Datei dort).

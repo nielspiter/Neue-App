@@ -3,7 +3,7 @@ import SwiftUI
 /// Eigene Symbole von Wegbuch (Strich 2,2 pt, eckige Enden, offene Pfeilspitzen). Keine Systemsymbole im Kreis.
 /// Gezeichnet auf einem 24er-Raster und auf die Rahmengröße skaliert.
 enum WegGlyphKind: Sendable {
-    /// Reiter Eingang: Wegweiser-Tafel mit Pfeilspitze am Pfosten.
+    /// Reiter Eingang: aufgeschlagenes Buch mit Mittelstreifen (Markenzeichen „Straßenbuch“).
     case inbox
     /// Reiter Fahrten: Leitpfosten mit Rückstrahler-Band.
     case trips
@@ -40,9 +40,10 @@ struct WegGlyph: Shape {
         }
         switch kind {
         case .inbox:
-            poly([(3, 4), (17, 4), (21, 8.5), (17, 13), (3, 13)], closed: true)
-            poly([(8, 13), (8, 21)])
-            poly([(5, 21), (11, 21)])
+            poly([(3, 5), (10.5, 6), (10, 20), (3, 19)], closed: true)
+            poly([(21, 5), (13.5, 6), (14, 20), (21, 19)], closed: true)
+            poly([(12, 7), (12, 10)])
+            poly([(12, 13), (12, 17.5)])
         case .trips:
             poly([(8.5, 21), (10, 3), (14, 3), (15.5, 21)], closed: true)
             poly([(9.6, 8), (14.4, 8)])

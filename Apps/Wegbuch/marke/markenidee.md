@@ -3,7 +3,11 @@
 Stand 14.12.2026 · Reihenfolge nach Nachtrag 19:50: Name → Markenidee → Logo → Grundstil. Grundstil heute: „Wegweiser“ (Autobahnschild-Blau
 `#1450A0`, Fristen-Gelb `#F6C200`, Sofia Sans Extra Condensed, Leitpfosten-Streifen, Fristen-Tafel; `entwuerfe/theme-platz1.md`).
 
-## 1. Kilovia
+## Gültig seit Abstimmung (Runde 1b): Kilovia – „jeder Kilometer auf dem Weg, sauber im Buch“
+Bild: Straße mit Mittelstreifen im aufgeschlagenen Buch (Symbol „Straßenbuch“). Grundstil Straßenatlas (Gelb/Schwarz, Blau als Mittelstreifen).
+In der App: App-Symbol getauscht, Reiter-Symbol „Eingang“ als offenes Buch mit Mittelstreifen. Der Kilometerstein unten ist überholt.
+
+## 1. Kilovia (Runde 1, überholt)
 **Markenidee:** Kilovia ist der Kilometerstein am Rand deines Weges – jeder Kilometer steht an seinem Platz, ruhig und amtlich verlässlich,
 und die gelbe Kappe zeigt, was vor der Frist noch offen ist (Bildwelt: Kilometersteine, Leitpfosten, Ausfahrt-Tafeln, Fahrbahnränder).
 **Passt „Wegweiser“?** Ja, fast unverändert: Blau, Gelb, Schmalschrift und Leitpfosten bleiben. Ändern: (1) der Kilometerstein wird drittes
