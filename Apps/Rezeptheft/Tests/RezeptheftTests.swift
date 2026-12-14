@@ -37,6 +37,14 @@ final class IngredientParserTests: XCTestCase {
         XCTAssertEqual(l.name, "flour")
     }
 
+    func testMultiWordUnits() {
+        let pt = IngredientParser.parse("2 c. sopa azeite")
+        XCTAssertEqual(pt.unit, .tbsp)
+        XCTAssertEqual(pt.name, "azeite")
+        XCTAssertEqual(IngredientParser.parse("1 c. à c. cumin").unit, .tsp)
+        XCTAssertEqual(IngredientParser.parse("1 colher de chá de sal").name, "sal")
+    }
+
     func testRangeTakesUpperValue() {
         XCTAssertEqual(IngredientParser.parse("2-3 Knoblauchzehen").quantity, 3)
         XCTAssertEqual(IngredientParser.parse("1 bis 2 Zwiebeln").quantity, 2)

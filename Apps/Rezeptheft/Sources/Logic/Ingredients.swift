@@ -39,6 +39,14 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
     /// Kurzform für die Anzeige (übersetzt).
     var label: String { T("unit.\(rawValue)") }
 
+    /// Einheiten aus mehreren Wörtern (längste zuerst), z. B. „c. à s.“, „colher de sopa“, „fl oz“.
+    static let phrases: [(String, MeasureUnit)] = [
+        ("colheres de sopa", .tbsp), ("colheres de chá", .tsp), ("colher de sopa", .tbsp), ("colher de chá", .tsp),
+        ("cuillères à soupe", .tbsp), ("cuillères à café", .tsp), ("cuillère à soupe", .tbsp), ("cuillère à café", .tsp),
+        ("c. à s.", .tbsp), ("c. à c.", .tsp), ("c. sopa", .tbsp), ("c. chá", .tsp), ("c.s.", .tbsp), ("c.c.", .tsp),
+        ("fl. oz", .floz), ("fl oz", .floz)
+    ].sorted { $0.0.count > $1.0.count }
+
     /// Wörter, die als Einheit erkannt werden (klein geschrieben, ohne Punkt). Mehrsprachig, häufigste Formen.
     static let words: [String: MeasureUnit] = {
         var map: [String: MeasureUnit] = [:]
@@ -129,9 +137,9 @@ enum IngredientParser {
         if quantity != nil {
             let trimmed = rest.drop(while: { $0 == " " })
             let lower = trimmed.lowercased()
-            if lower.hasPrefix("fl oz") || lower.hasPrefix("fl. oz") {
-                unit = .floz
-                rest = trimmed.dropFirst(lower.hasPrefix("fl oz") ? 5 : 6)
+            if let match = MeasureUnit.phrases.first(where: { lower.hasPrefix($0.0 + " ") || lower == $0.0 }) {
+                unit = match.1
+                rest = trimmed.dropFirst(match.0.count)
             } else {
                 let (word, after) = firstWord(trimmed)
                 if let w = word {
