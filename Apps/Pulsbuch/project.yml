@@ -38,6 +38,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: "Pulsbuch nutzt die Kamera nicht. Alle Werte tragen Sie selbst ein."
+        UIAppFonts: [PublicSans-Regular.ttf, PublicSans-SemiBold.ttf, PublicSans-Bold.ttf, AzeretMono-Regular.ttf, AzeretMono-SemiBold.ttf, AzeretMono-Bold.ttf, CourierPrime-Regular.ttf, CourierPrime-Bold.ttf]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.pulsbuch

@@ -172,3 +172,12 @@
 "me.language" = "Sprache";
 "me.language.system" = "Wie das iPhone";
 "me.language.section" = "Sprache";
+"today.latest" = "Zuletzt · %@";
+"value.top" = "Oben";
+"value.bottom" = "Unten";
+"value.pulse" = "Puls";
+"today.goal" = "mmHg · Ihr eingetragenes Ziel: %@";
+"today.goal.none" = "mmHg · Kein Ziel eingetragen";
+"today.done" = "Eingetragen %@";
+"today.reminderAt" = "Erinnerung %@";
+"today.open" = "noch offen";

@@ -172,3 +172,12 @@
 "me.language" = "Język";
 "me.language.system" = "Jak w iPhonie";
 "me.language.section" = "Język";
+"today.latest" = "Ostatni · %@";
+"value.top" = "Górne";
+"value.bottom" = "Dolne";
+"value.pulse" = "Tętno";
+"today.goal" = "mmHg · Twój wpisany cel: %@";
+"today.goal.none" = "mmHg · Nie wpisano celu";
+"today.done" = "Wpisano %@";
+"today.reminderAt" = "Przypomnienie %@";
+"today.open" = "jeszcze nie";

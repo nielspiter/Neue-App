@@ -172,3 +172,12 @@
 "me.language" = "Taal";
 "me.language.system" = "Zoals de iPhone";
 "me.language.section" = "Taal";
+"today.latest" = "Laatste · %@";
+"value.top" = "Boven";
+"value.bottom" = "Onder";
+"value.pulse" = "Pols";
+"today.goal" = "mmHg · Uw ingevoerde doel: %@";
+"today.goal.none" = "mmHg · Geen doel ingevoerd";
+"today.done" = "Ingevoerd %@";
+"today.reminderAt" = "Herinnering %@";
+"today.open" = "nog open";

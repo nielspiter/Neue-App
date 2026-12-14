@@ -172,3 +172,12 @@
 "me.language" = "Idioma";
 "me.language.system" = "Como no iPhone";
 "me.language.section" = "Idioma";
+"today.latest" = "Última · %@";
+"value.top" = "Máxima";
+"value.bottom" = "Mínima";
+"value.pulse" = "Pulso";
+"today.goal" = "mmHg · A sua meta registada: %@";
+"today.goal.none" = "mmHg · Nenhuma meta registada";
+"today.done" = "Registado %@";
+"today.reminderAt" = "Lembrete %@";
+"today.open" = "por fazer";

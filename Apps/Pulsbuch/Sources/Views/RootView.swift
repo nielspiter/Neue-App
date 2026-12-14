@@ -2,7 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü wie im Leitbild, eigene Namen: Heute · Verlauf · [+ Eintragen] · Bericht · Ich (Entwurf Leiste-A1, Beschriftung aus Leiste-B1).
+/// Menüleiste nach Design-Abstimmung (Astra Runde 1, Bildschirm 3 Variante 4): nur Wort-Reiter Heute · Verlauf · Bericht · Ich,
+/// kein Mittel-Plus. Eintragen ist eine Handlung (Knopf auf Heute und Verlauf), kein Bereich. Eigene Leiste statt `TabShell`,
+/// weil der Kern-Leiste immer ein Kamera-/Plus-Knopf gehört.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -10,27 +12,24 @@ struct RootView: View {
     @State private var tab = "today"
     @State private var showEntry = false
 
+    private var tabs: [(id: String, title: String)] {
+        [("today", T("tab.today")), ("history", T("tab.history")), ("report", T("tab.report")), ("me", T("tab.me"))]
+    }
+
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
-                    TodayView(onAdd: { showEntry = true })
-                },
-                ShellTab(id: "history", title: T("tab.history"), systemImage: "list.bullet") {
-                    HistoryView()
-                },
-                ShellTab(id: "report", title: T("tab.report"), systemImage: "chart.xyaxis.line") {
-                    ReportView()
-                },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
-                    MeView()
+        VStack(spacing: 0) {
+            Group {
+                switch tab {
+                case "history": HistoryView(onAdd: { showEntry = true })
+                case "report": ReportView()
+                case "me": MeView()
+                default: TodayView(onAdd: { showEntry = true })
                 }
-            ],
-            selection: $tab,
-            scanLabel: T("entry.add"),
-            scanTitle: T("tab.add"),
-            onScan: { showEntry = true }
-        )
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            wordBar
+        }
+        .background(Praxis.paper)
         .badgeCelebration(store: badges)
         .sheet(isPresented: $showEntry) {
             EntryView(existing: nil) { tab = "today" }
@@ -41,6 +40,34 @@ struct RootView: View {
             if UserDefaults.standard.string(forKey: "shotOpen") == "entry" { showEntry = true }
         }
         .reviewPrompt(core: core, isBusy: showEntry)
+    }
+
+    private var wordBar: some View {
+        HStack(spacing: 0) {
+            ForEach(tabs, id: \.id) { item in
+                let on = item.id == tab
+                Button {
+                    tab = item.id
+                } label: {
+                    Text(item.title)
+                        .font(Praxis.text(17, on ? .bold : .semibold, relativeTo: .callout))
+                        .foregroundStyle(on ? Praxis.ink : Praxis.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.top, 10)
+                        .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
+                        .overlay(alignment: .top) {
+                            Rectangle().fill(on ? Praxis.accent : Color.clear).frame(height: 4)
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? [.isSelected] : [])
+                .accessibilityIdentifier("tab.\(item.id)")
+            }
+        }
+        .padding(.horizontal, 8)
+        .background(Praxis.card)
+        .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: Praxis.border) }
     }
 }
 

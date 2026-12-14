@@ -4,6 +4,8 @@ import PhotoCore
 
 /// Verlauf (Entwurf Verlauf-A1): Zeitraum, Stichwort-Filter, Mittel nur der Auswahl, Messungen nach Tagen; antippen = bearbeiten.
 struct HistoryView: View {
+    /// Öffnet „Wert eintragen“ (Knopf auf dieser Seite, Design-Abstimmung Runde 2).
+    var onAdd: () -> Void = {}
     @Query(sort: \Reading.date, order: .reverse) private var readings: [Reading]
     @State private var period: Period = .month
     @State private var daypart: Daypart?

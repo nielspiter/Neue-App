@@ -2,7 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“ (Entwurf Start-A1): Knopf ganz oben, letzter Wert groß, Morgen-/Abend-Mittel, nächste Erinnerung.
+/// Startseite „Heute“ nach Design-Abstimmung (Astra Runde 1/2, `entwuerfe/c2`): Messsäule mit dem letzten Wert und dem
+/// eingetragenen Ziel, Zahlen beschriftet (Oben, Unten, Puls), darunter Morgens/Abends als Protokollzeilen und der eine
+/// Knopf „Wert eintragen“. Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
 struct TodayView: View {
     let onAdd: () -> Void
     @Query(sort: \Reading.date, order: .reverse) private var readings: [Reading]
@@ -10,94 +12,95 @@ struct TodayView: View {
     @State private var plan = ReminderPlan.load()
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                    Button(action: onAdd) {
-                        Label(T("entry.add"), systemImage: "plus")
-                    }
-                    .buttonStyle(ApricotButtonStyle())
-                    .accessibilityIdentifier("today.add")
-
+                VStack(alignment: .leading, spacing: 16) {
+                    PraxisTitle(text: T("tab.today"), sub: Date.now.shown(date: .complete, time: .omitted))
                     if let last = readings.first?.value {
-                        lastCard(last)
+                        latest(last)
                         if Insights.isVeryHigh(last) { VeryHighNotice() }
-                        averages
                     } else {
-                        EmptyStateView(systemImage: "heart.text.square", title: T("today.empty.title"),
-                                       message: T("today.empty.message"))
+                        emptyState
                     }
-                    reminderCard
-                    NotADoctorLine().padding(.top, PremiumMetrics.tight)
+                    dayRows
+                    NotADoctorLine().padding(.top, 4)
                 }
-                .padding(PremiumMetrics.outer)
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.today"))
-            .onAppear {
-                target = TargetRange.load()
-                plan = ReminderPlan.load()
-            }
+            Button(action: onAdd) { Text(T("entry.add")) }
+                .buttonStyle(ActionButtonStyle())
+                .accessibilityIdentifier("today.add")
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.vertical, 10)
+        }
+        .background(Praxis.paper)
+        .onAppear {
+            target = TargetRange.load()
+            plan = ReminderPlan.load()
         }
     }
 
-    private func lastCard(_ last: ReadingValue) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-                Text(T("today.last", last.date.shown(date: .abbreviated, time: .shortened)))
-                    .textRole(.note).foregroundStyle(Color.readableSecondary)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(last.systolic)/\(last.diastolic)")
-                        .font(.system(size: 52, weight: .semibold, design: .rounded)).monospacedDigit()
-                        .minimumScaleFactor(0.6).lineLimit(1)
-                    Text("mmHg").textRole(.body).foregroundStyle(Color.readableSecondary)
-                }
-                .accessibilityElement(children: .combine)
-                HStack(spacing: PremiumMetrics.row) {
-                    Label(T("today.pulse", last.pulse), systemImage: "heart")
-                        .textRole(.body)
-                    if let target { TargetPill(inTarget: target.contains(last)) }
-                }
-                Text(target.map { T("today.target", $0.text) } ?? T("today.target.none"))
-                    .textRole(.note).foregroundStyle(Color.readableSecondary)
-            }
-        }
-    }
-
-    private var averages: some View {
-        let me = Insights.morningEvening(readings.map(\.value))
-        return HStack(spacing: PremiumMetrics.row) {
-            averageTile(T("today.avg.morning"), "sunrise", me.morning)
-            averageTile(T("today.avg.evening"), "moon", me.evening)
-        }
-    }
-
-    private func averageTile(_ title: String, _ symbol: String, _ avg: Average?) -> some View {
-        Card {
+    private func latest(_ last: ReadingValue) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            MeasureColumn(systolic: last.systolic, diastolic: last.diastolic, target: target)
+                .frame(height: 300)
             VStack(alignment: .leading, spacing: 4) {
-                Label(title, systemImage: symbol).textRole(.note).foregroundStyle(Color.readableSecondary)
-                Text(avg?.text ?? "–").textRole(.figure)
-                Text(avg.map { T("today.count", $0.count) } ?? T("today.count.none"))
-                    .textRole(.note).foregroundStyle(Color.readableSecondary)
+                Text(T("today.latest", last.date.shown(date: .omitted, time: .shortened)))
+                    .font(Praxis.text(15, .bold, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
+                valueLine(T("value.top"), "\(last.systolic)", size: 60)
+                valueLine(T("value.bottom"), "\(last.diastolic)", size: 60)
+                valueLine(T("value.pulse"), "\(last.pulse)", size: 34)
+                Text(target.map { T("today.goal", $0.text) } ?? T("today.goal.none"))
+                    .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func valueLine(_ label: String, _ value: String, size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(label).font(Praxis.text(16, .semibold, relativeTo: .callout)).foregroundStyle(Praxis.ink)
+                .frame(minWidth: 52, alignment: .leading)
+            Text(value).font(Praxis.number(size, relativeTo: .largeTitle)).foregroundStyle(Praxis.ink)
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("today.empty.title")).font(Praxis.text(22, .bold, relativeTo: .title2)).foregroundStyle(Praxis.ink)
+            Text(T("today.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+        }
+        .padding(.vertical, 12)
+    }
+
+    /// Morgens/Abends heute: „Eingetragen 7:12“ (nur was die App weiß) oder „Erinnerung 20:00“ bzw. „noch offen“.
+    private var dayRows: some View {
+        let today = readings.map(\.value).filter { Calendar.current.isDateInToday($0.date) }
+        return VStack(spacing: 0) {
+            Rectangle().fill(Praxis.ink).frame(height: Praxis.border)
+            ForEach([Daypart.morning, Daypart.evening], id: \.self) { part in
+                LedgerRow(label: part.title) {
+                    Text(status(for: part, today: today))
+                        .font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                }
             }
         }
     }
 
-    private var reminderCard: some View {
-        Card {
-            HStack(spacing: PremiumMetrics.row) {
-                Image(systemName: "bell").foregroundStyle(AppRecipe.theme.accent).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("today.reminder")).textRole(.bodyStrong)
-                    if let next = plan.next() {
-                        Text("\(next.date.shown(date: .omitted, time: .shortened)) · \(next.daypart.title)")
-                            .textRole(.note).foregroundStyle(Color.readableSecondary)
-                    } else {
-                        Text(T("today.reminder.off")).textRole(.note).foregroundStyle(Color.readableSecondary)
-                    }
-                }
-                Spacer()
-            }
+    private func status(for part: Daypart, today: [ReadingValue]) -> String {
+        if let done = today.filter({ $0.daypart == part }).max(by: { $0.date < $1.date }) {
+            return T("today.done", done.date.shown(date: .omitted, time: .shortened))
         }
+        let on = part == .morning ? plan.morningOn : plan.eveningOn
+        guard on else { return T("today.open") }
+        let hour = part == .morning ? plan.morningHour : plan.eveningHour
+        let minute = part == .morning ? plan.morningMinute : plan.eveningMinute
+        let time = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now
+        return T("today.reminderAt", time.shown(date: .omitted, time: .shortened))
     }
 }
