@@ -5,14 +5,14 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14T23:00",
+ "aktualisiert": "2026-12-14T23:10",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 50,
+ "fortschritt": 55,
  "stand": "Name „TintaTempo“ und App-Symbol mit Astra abgestimmt und eingebaut. App mit allen Bildschirmen, 8 Sprachen, Verbesserungen aus 45 Videos. Prüflauf wartet auf einen Mac-Rechner; Astra-Entwürfe der Bildschirme stehen noch aus.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf grün, dann TestFlight; Astra-Bildschirmentwürfe abstimmen.",
- "niels_muss": "",
+ "naechstes": "Testversion auf TestFlight (wartet auf den App-Eintrag); Astra-Bildschirmentwürfe abstimmen.",
+ "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
  "aufgaben": [
   {
    "nr": 1,
@@ -258,19 +258,20 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 1 bekam keinen Mac-Rechner (abgebrochen); Lauf 49382158936 wartet",
+   "ergebnis": "Lauf 49382158936 grün: App gebaut, alle Tests bestanden (im 3. Versuch, vorher kein Mac frei)",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "TestFlight-Lauf 49403485895 gestartet; App-Eintrag bei Apple nötig (Frage medizinwissen-appstore-eintrag)",
    "link": "",
    "stunden": 4
   },
@@ -490,6 +491,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün; TestFlight gestartet, App-Eintrag bei Apple angefragt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Name TintaTempo und App-Symbol (Astra B) gemeinsam mit Astra gewählt."
