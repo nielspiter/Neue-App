@@ -181,3 +181,12 @@
 "today.done" = "Registado %@";
 "today.reminderAt" = "Lembrete %@";
 "today.open" = "por fazer";
+"settings.open" = "Definições";
+"me.selfentered" = "Registado por si.";
+"report.count" = "%d medições";
+"report.chart.span" = "Cada barra vai da mínima à máxima de uma medição (mmHg).";
+"report.target.top" = "A sua meta máxima: abaixo de %d";
+"report.target.bottom" = "A sua meta mínima: abaixo de %d";
+"report.avg.row" = "Média %@ · %d medições";
+"report.preview" = "PDF para o consultório · Pré-visualização";
+"report.share" = "Partilhar";

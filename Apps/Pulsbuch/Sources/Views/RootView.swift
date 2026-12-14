@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menüleiste nach Design-Abstimmung (Astra Runde 1, Bildschirm 3 Variante 4): nur Wort-Reiter Heute · Verlauf · Bericht · Ich,
-/// kein Mittel-Plus. Eintragen ist eine Handlung (Knopf auf Heute und Verlauf), kein Bereich. Eigene Leiste statt `TabShell`,
+/// Menüleiste nach Design-Abstimmung (Astra Runde 2, Änderung 2): unten nur Heute · Verlauf · Bericht, „Einstellungen“ oben
+/// rechts auf jeder Hauptseite (öffnet „Ich“), kein Mittel-Plus. Eintragen ist eine Handlung (Knopf auf Heute und Verlauf), kein Bereich. Eigene Leiste statt `TabShell`,
 /// weil der Kern-Leiste immer ein Kamera-/Plus-Knopf gehört.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -11,18 +11,27 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "today"
     @State private var showEntry = false
+    @State private var showSettings = false
 
     private var tabs: [(id: String, title: String)] {
-        [("today", T("tab.today")), ("history", T("tab.history")), ("report", T("tab.report")), ("me", T("tab.me"))]
+        [("today", T("tab.today")), ("history", T("tab.history")), ("report", T("tab.report"))]
     }
 
     var body: some View {
         VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Button(T("settings.open")) { showSettings = true }
+                    .font(Praxis.text(17, .semibold, relativeTo: .callout))
+                    .foregroundStyle(Praxis.accent)
+                    .frame(minHeight: 44)
+                    .padding(.horizontal, Praxis.gutter)
+                    .accessibilityIdentifier("settings.open")
+            }
             Group {
                 switch tab {
                 case "history": HistoryView(onAdd: { showEntry = true })
                 case "report": ReportView()
-                case "me": MeView()
                 default: TodayView(onAdd: { showEntry = true })
                 }
             }
@@ -31,11 +40,14 @@ struct RootView: View {
         }
         .background(Praxis.paper)
         .badgeCelebration(store: badges)
+        .sheet(isPresented: $showSettings) { MeView() }
         .sheet(isPresented: $showEntry) {
             EntryView(existing: nil) { tab = "today" }
         }
         .onAppear {
-            if let start = UserDefaults.standard.string(forKey: "startTab") { tab = start }
+            if let start = UserDefaults.standard.string(forKey: "startTab") {
+                if start == "me" { showSettings = true } else { tab = start }
+            }
             DemoData.seedIfRequested(context: context)
             if UserDefaults.standard.string(forKey: "shotOpen") == "entry" { showEntry = true }
         }

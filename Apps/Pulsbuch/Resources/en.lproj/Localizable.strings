@@ -181,3 +181,12 @@
 "today.done" = "Entered %@";
 "today.reminderAt" = "Reminder %@";
 "today.open" = "not yet";
+"settings.open" = "Settings";
+"me.selfentered" = "Entered by you.";
+"report.count" = "%d readings";
+"report.chart.span" = "Each bar runs from the lower to the upper value of one reading (mmHg).";
+"report.target.top" = "Your upper goal: below %d";
+"report.target.bottom" = "Your lower goal: below %d";
+"report.avg.row" = "Average %@ · %d readings";
+"report.preview" = "PDF for your doctor · Preview";
+"report.share" = "Share";

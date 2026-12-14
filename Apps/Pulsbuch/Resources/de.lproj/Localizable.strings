@@ -181,3 +181,12 @@
 "today.done" = "Eingetragen %@";
 "today.reminderAt" = "Erinnerung %@";
 "today.open" = "noch offen";
+"settings.open" = "Einstellungen";
+"me.selfentered" = "Von Ihnen selbst eingetragen.";
+"report.count" = "%d Messungen";
+"report.chart.span" = "Jeder Balken reicht vom unteren bis zum oberen Wert einer Messung (mmHg).";
+"report.target.top" = "Ihr Ziel oberer Wert: unter %d";
+"report.target.bottom" = "Ihr Ziel unterer Wert: unter %d";
+"report.avg.row" = "Durchschnitt %@ · %d Messungen";
+"report.preview" = "PDF für die Praxis · Vorschau";
+"report.share" = "Teilen";

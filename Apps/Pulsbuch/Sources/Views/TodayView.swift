@@ -49,9 +49,9 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("today.latest", last.date.shown(date: .omitted, time: .shortened)))
                     .font(Praxis.text(15, .bold, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
-                valueLine(T("value.top"), "\(last.systolic)", size: 60)
-                valueLine(T("value.bottom"), "\(last.diastolic)", size: 60)
-                valueLine(T("value.pulse"), "\(last.pulse)", size: 34)
+                valueLine(T("value.top"), "\(last.systolic)", unit: "mmHg", size: 60)
+                valueLine(T("value.bottom"), "\(last.diastolic)", unit: "mmHg", size: 60)
+                valueLine(T("value.pulse"), "\(last.pulse)", unit: T("unit.perMinute"), size: 34)
                 Text(target.map { T("today.goal", $0.text) } ?? T("today.goal.none"))
                     .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -61,12 +61,13 @@ struct TodayView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func valueLine(_ label: String, _ value: String, size: CGFloat) -> some View {
+    private func valueLine(_ label: String, _ value: String, unit: String, size: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label).font(Praxis.text(16, .semibold, relativeTo: .callout)).foregroundStyle(Praxis.ink)
                 .frame(minWidth: 52, alignment: .leading)
             Text(value).font(Praxis.number(size, relativeTo: .largeTitle)).foregroundStyle(Praxis.ink)
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+            Text(unit).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
     }
 

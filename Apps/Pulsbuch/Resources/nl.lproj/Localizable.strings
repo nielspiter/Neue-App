@@ -181,3 +181,12 @@
 "today.done" = "Ingevoerd %@";
 "today.reminderAt" = "Herinnering %@";
 "today.open" = "nog open";
+"settings.open" = "Instellingen";
+"me.selfentered" = "Door uzelf ingevoerd.";
+"report.count" = "%d metingen";
+"report.chart.span" = "Elke balk loopt van de onder- tot de bovendruk van één meting (mmHg).";
+"report.target.top" = "Uw doel bovendruk: onder %d";
+"report.target.bottom" = "Uw doel onderdruk: onder %d";
+"report.avg.row" = "Gemiddelde %@ · %d metingen";
+"report.preview" = "PDF voor de praktijk · Voorbeeld";
+"report.share" = "Delen";

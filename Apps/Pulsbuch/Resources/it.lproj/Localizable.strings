@@ -181,3 +181,12 @@
 "today.done" = "Inserita %@";
 "today.reminderAt" = "Promemoria %@";
 "today.open" = "ancora da fare";
+"settings.open" = "Impostazioni";
+"me.selfentered" = "Inserito da lei.";
+"report.count" = "%d misurazioni";
+"report.chart.span" = "Ogni barra va dalla minima alla massima di una misurazione (mmHg).";
+"report.target.top" = "Il suo obiettivo massima: sotto %d";
+"report.target.bottom" = "Il suo obiettivo minima: sotto %d";
+"report.avg.row" = "Media %@ · %d misurazioni";
+"report.preview" = "PDF per lo studio medico · Anteprima";
+"report.share" = "Condividi";

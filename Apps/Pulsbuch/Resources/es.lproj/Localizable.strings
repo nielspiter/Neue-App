@@ -181,3 +181,12 @@
 "today.done" = "Anotado %@";
 "today.reminderAt" = "Recordatorio %@";
 "today.open" = "pendiente";
+"settings.open" = "Ajustes";
+"me.selfentered" = "Anotado por usted.";
+"report.count" = "%d mediciones";
+"report.chart.span" = "Cada barra va del valor bajo al valor alto de una medición (mmHg).";
+"report.target.top" = "Su objetivo alta: menos de %d";
+"report.target.bottom" = "Su objetivo baja: menos de %d";
+"report.avg.row" = "Media %@ · %d mediciones";
+"report.preview" = "PDF para la consulta · Vista previa";
+"report.share" = "Compartir";

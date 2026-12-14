@@ -97,15 +97,22 @@ struct HistoryView: View {
                 .padding(.top, 10)
             ForEach(items) { item in
                 Button { editing = item } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("\(Daypart(date: item.date).title) \(item.date.shown(date: .omitted, time: .shortened))")
-                            .font(Praxis.text(16)).foregroundStyle(Praxis.mute)
-                            .frame(minWidth: 120, alignment: .leading)
-                        Text("\(item.systolic)/\(item.diastolic)").font(Praxis.number(21)).foregroundStyle(Praxis.ink)
-                        Text(T("today.pulse", item.pulse)).font(Praxis.text(16)).foregroundStyle(Praxis.mute)
-                        Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("\(Daypart(date: item.date).title) \(item.date.shown(date: .omitted, time: .shortened))")
+                                .font(Praxis.text(16)).foregroundStyle(Praxis.mute)
+                                .frame(minWidth: 120, alignment: .leading)
+                            Text("\(item.systolic)/\(item.diastolic)").font(Praxis.number(21)).foregroundStyle(Praxis.ink)
+                            Text(T("today.pulse", item.pulse)).font(Praxis.text(16)).foregroundStyle(Praxis.mute)
+                            Spacer(minLength: 0)
+                            Text("›").font(Praxis.text(22, .semibold)).foregroundStyle(Praxis.mute).accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44)
+                        if !detail(item).isEmpty {
+                            Text(detail(item)).font(Praxis.text(15, relativeTo: .footnote))
+                                .foregroundStyle(Praxis.mute).lineLimit(2).padding(.bottom, 4)
+                        }
                     }
-                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -114,6 +121,11 @@ struct HistoryView: View {
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) { Rectangle().fill(Praxis.soft).frame(height: 1) }
+    }
+
+    /// Stichworte und Notiz einer Messung, sonst leer.
+    private func detail(_ item: Reading) -> String {
+        (ReadingTag.allCases.filter(item.tags.contains).map(\.title) + (item.note.isEmpty ? [] : [item.note])).joined(separator: " · ")
     }
 
     private func etikett(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {

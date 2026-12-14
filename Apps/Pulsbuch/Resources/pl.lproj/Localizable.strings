@@ -181,3 +181,12 @@
 "today.done" = "Wpisano %@";
 "today.reminderAt" = "Przypomnienie %@";
 "today.open" = "jeszcze nie";
+"settings.open" = "Ustawienia";
+"me.selfentered" = "Wpisane przez Ciebie.";
+"report.count" = "Pomiary: %d";
+"report.chart.span" = "Każdy słupek sięga od dolnej do górnej wartości jednego pomiaru (mmHg).";
+"report.target.top" = "Twój cel górne: poniżej %d";
+"report.target.bottom" = "Twój cel dolne: poniżej %d";
+"report.avg.row" = "Średnia %@ · pomiary: %d";
+"report.preview" = "PDF dla lekarza · Podgląd";
+"report.share" = "Udostępnij";

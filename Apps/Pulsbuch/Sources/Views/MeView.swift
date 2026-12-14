@@ -20,7 +20,7 @@ struct MeView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(T("me.measure")) {
+                Section {
                     Toggle(T("me.morning"), isOn: $plan.morningOn)
                     if plan.morningOn { timePicker(T("me.morning.time"), hour: $plan.morningHour, minute: $plan.morningMinute) }
                     Toggle(T("me.evening"), isOn: $plan.eveningOn)
@@ -32,7 +32,7 @@ struct MeView: View {
                             Text(target?.text ?? T("me.target.none")).foregroundStyle(Color.readableSecondary)
                         }
                     }
-                }
+                } header: { Text(T("me.measure")) } footer: { Text(T("me.selfentered")) }
                 Section(T("me.language.section")) {
                     LanguagePicker()
                 }

@@ -181,3 +181,12 @@
 "today.done" = "Saisi %@";
 "today.reminderAt" = "Rappel %@";
 "today.open" = "pas encore";
+"settings.open" = "Réglages";
+"me.selfentered" = "Saisi par vous-même.";
+"report.count" = "%d mesures";
+"report.chart.span" = "Chaque barre va de la valeur basse à la valeur haute d’une mesure (mmHg).";
+"report.target.top" = "Votre objectif haut : moins de %d";
+"report.target.bottom" = "Votre objectif bas : moins de %d";
+"report.avg.row" = "Moyenne %@ · %d mesures";
+"report.preview" = "PDF pour le cabinet · Aperçu";
+"report.share" = "Partager";
