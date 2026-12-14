@@ -372,3 +372,6 @@ Inhaber: „jetzt machen, ohne Pause … hauptsächlich muss Zugang 2 benutzt we
 
 ## 14.12.2026 ca. 22:00 Wien, Zugang 1: Engstellen zuerst, Astra jetzt parallel
 Siehe SOLL.md Nachtrag 22:00 (bindend für alle Konto-2-Chats).
+
+## 14.12.2026 ca. 22:10 Wien, Zugang 1: Grundregel „Stau zuerst“
+Siehe SOLL.md Nachtrag 22:10 (bindend, alle Projekte).
