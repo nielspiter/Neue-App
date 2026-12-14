@@ -137,11 +137,11 @@ struct WeekStrip: View {
                         if done { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Palette.onAccent) }
                     }
                     .frame(width: 34, height: 34)
-                    Text(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale))).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale))).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLanguage.locale))) + Text(done ? ", " + T("week.read") : ""))
+                .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLang.locale))) + Text(done ? ", " + T("week.read") : ""))
             }
         }
     }

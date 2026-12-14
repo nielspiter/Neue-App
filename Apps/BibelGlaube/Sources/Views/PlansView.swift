@@ -44,7 +44,7 @@ struct PlansView: View {
                         SectionLabel(T("plans.finished")).padding(.top, 8)
                         ForEach(finished) { e in
                             LineRow(symbol: "checkmark.seal", title: e.plan?.title ?? e.planID,
-                                    detail: e.finishedAt?.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLanguage.locale)), chevron: false)
+                                    detail: e.finishedAt?.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)), chevron: false)
                         }
                     }
                 }

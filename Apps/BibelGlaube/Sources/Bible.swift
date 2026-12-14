@@ -11,7 +11,7 @@ struct BookInfo: Identifiable, Hashable, Sendable {
 
     /// Name in der gewählten Sprache (Deutsch/Englisch hier, übrige Sprachen aus Localizable.strings „book.<Kürzel>“).
     var name: String {
-        switch AppLanguage.current {
+        switch AppLang.current {
         case "de": return german
         case "en": return english
         default: return T("book.\(code)")
@@ -128,10 +128,10 @@ final class BibleText: @unchecked Sendable {
 /// Zugriff auf Bücher und geladene Texte.
 enum Bible {
     /// Deutsch gewählt (oder iPhone auf Deutsch): Voreinstellung Luther 1912.
-    static var prefersGerman: Bool { AppLanguage.current == "de" }
+    static var prefersGerman: Bool { AppLang.current == "de" }
 
     /// Stellenangabe mit Komma (Johannes 3,16) statt Doppelpunkt (John 3:16).
-    static var commaSeparator: Bool { ["de", "it", "pl"].contains(AppLanguage.current) }
+    static var commaSeparator: Bool { ["de", "it", "pl"].contains(AppLang.current) }
 
     /// Lädt eine Übersetzung einmal und hält sie im Speicher.
     static func text(_ translation: Translation) -> BibleText? {

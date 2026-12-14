@@ -86,16 +86,16 @@ final class BibelGlaubeTests: XCTestCase {
     /// Sprachauswahl: Wahl wirkt sofort, „Wie das iPhone“ fällt auf eine der 8 Sprachen zurück.
     func testLanguageChoice() {
         let d = UserDefaults.standard
-        let before = d.string(forKey: AppLanguage.key)
-        defer { d.set(before, forKey: AppLanguage.key) }
-        d.set("fr", forKey: AppLanguage.key)
-        XCTAssertEqual(AppLanguage.current, "fr")
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        d.set("fr", forKey: AppLang.key)
+        XCTAssertEqual(AppLang.current, "fr")
         XCTAssertEqual(Bible.book("JHN")?.name, T("book.JHN"))
         XCTAssertNotEqual(T("tab.today"), "tab.today", "fr.lproj fehlt im App-Paket")
-        d.set("de", forKey: AppLanguage.key)
+        d.set("de", forKey: AppLang.key)
         XCTAssertEqual(Bible.book("JHN")?.name, "Johannes")
         XCTAssertEqual(VerseRef(book: "JHN", chapter: 3, verse: 16).label, "Johannes 3,16")
-        d.set("", forKey: AppLanguage.key)
-        XCTAssertTrue(AppLanguage.codes.contains(AppLanguage.current))
+        d.set("", forKey: AppLang.key)
+        XCTAssertTrue(AppLang.codes.contains(AppLang.current))
     }
 }

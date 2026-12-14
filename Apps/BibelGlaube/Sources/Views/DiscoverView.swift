@@ -150,8 +150,8 @@ struct PrayerList: View {
                     .foregroundStyle(p.answeredAt == nil ? Palette.muted : Palette.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(p.text).foregroundStyle(Palette.ink)
-                    Text(p.answeredAt.map { T("prayer.answeredOn", $0.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLanguage.locale))) }
-                         ?? T("prayer.since", p.created.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLanguage.locale))))
+                    Text(p.answeredAt.map { T("prayer.answeredOn", $0.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale))) }
+                         ?? T("prayer.since", p.created.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale))))
                         .font(.caption).foregroundStyle(Palette.muted)
                 }
             }

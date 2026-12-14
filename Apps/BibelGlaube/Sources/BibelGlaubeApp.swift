@@ -7,7 +7,7 @@ struct BibelGlaubeApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
     @State private var badges = BadgeStore(badges: Achievements.badges)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
-    @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(AppLang.key) private var language = ""
 
     var body: some Scene {
         WindowGroup {
@@ -30,7 +30,7 @@ struct BibelGlaubeApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppLanguage.locale)
+            .environment(\.locale, AppLang.locale)
             .id(language)
             .onChange(of: language) { _, _ in
                 badges = BadgeStore(badges: Achievements.badges)

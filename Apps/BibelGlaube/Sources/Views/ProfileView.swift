@@ -18,7 +18,7 @@ struct ProfileView: View {
     @AppStorage(Prefs.reminderHourKey) private var reminderHour = 7
     @AppStorage(Prefs.reminderMinuteKey) private var reminderMinute = 0
     @AppStorage("bibel.appearance") private var appearance = 0
-    @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(AppLang.key) private var language = ""
 
     private var highlights: [VerseMark] { marks.filter(\.isHighlighted).sorted { $0.ref < $1.ref } }
     private var notes: [VerseMark] { marks.filter(\.hasNote).sorted { $0.updated > $1.updated } }
@@ -65,7 +65,7 @@ struct ProfileView: View {
                 Section(T("me.settings")) {
                     Picker(selection: $language) {
                         Text(T("settings.language.system")).tag("")
-                        ForEach(AppLanguage.codes, id: \.self) { Text(AppLanguage.nativeName($0)).tag($0) }
+                        ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
                     } label: {
                         Label(T("settings.language"), systemImage: "character.bubble")
                     }

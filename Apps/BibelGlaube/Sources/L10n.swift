@@ -2,7 +2,7 @@ import Foundation
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
-enum AppLanguage {
+enum AppLang {
     static let key = "app.language"
     /// Reihenfolge wie in der Auswahl.
     static let codes = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
@@ -40,16 +40,16 @@ enum AppLanguage {
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
-    AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
+    AppLang.bundle.localizedString(forKey: key, value: nil, table: nil)
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: AppLanguage.locale, arguments: args)
+    String(format: T(key), locale: AppLang.locale, arguments: args)
 }
 
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)) }
+    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.locale)) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLang.locale)) }
 }
