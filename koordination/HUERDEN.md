@@ -37,3 +37,5 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | kichat | KI-Antworten zu Gesundheit, Geld, Recht (Haftung, Hinweise) | Recht | Hinweistexte und Abgrenzung prüfen lassen | Inhaber | offen (vor Veröffentlichung) |
 | kichat | Fragen und Fotos gehen an den KI-Anbieter | Daten verlassen das Handy | erlaubt als Kernfunktion (Inhaber 14.12. 19:00); Datenblatt, Auftragsverarbeitung mit Anbieter | Inhaber | offen (vor Veröffentlichung) |
 | kichat | Apple 4.3 (volle Kategorie KI-Chat) | Apple | eigene Nische Ältere + Betrugs-Check im Prüfhinweis belegen | Chat | offen (vor Veröffentlichung) |
+| preisalarme | AGB der Shops zum automatischen Preisabruf (z. B. Amazon) | Recht | AGB prüfen, ggf. Shops ausnehmen oder nur Abruf beim Öffnen | Inhaber/Chat | offen (vor Veröffentlichung) |
+| preisalarme | Preisangaben ohne Gewähr, Shop-Namen nur als Text, keine Logos | Recht/Marken | Hinweis in App und Store-Text | Chat | offen (vor Veröffentlichung) |

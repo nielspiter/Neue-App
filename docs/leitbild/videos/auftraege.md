@@ -337,3 +337,6 @@ Bezahlseite (wann, Stufen, Preise). Wo haben Ältere Mühe (Schrift, Symbole, Fa
 | 1 | How to Use ChatGPT on iPhone: Beginner’s Guide for Seniors | https://www.youtube.com/watch?v=zOetZN8TMNs | Zielgruppe Ältere: Hürden, Ablauf |
 | 2 | How to Use ChatGPT on iPhone (Complete Beginner Guide 2026) | https://www.youtube.com/watch?v=O8r9jcHj9vc | Rundgang 2026, Menü, Sprachmodus, Bezahlseite |
 | 3 | ChatGPT For Beginners (iPhone Tutorial) | https://www.youtube.com/watch?v=Yh8599fkHi8 | Kernabläufe mit Tipps |
+## 2026-12-14 | Preisalarme (Ordner Preiswacht) | Leitbild idealo (Preiswecker), Abgleich Keepa
+Bitte passende öffentliche Videos suchen (Videos-Chat, echte Suchergebnisse): „idealo App Preiswecker einrichten“, „idealo App Tutorial“, „Keepa app tutorial price watch“.
+Gesucht: Menüleiste, Weg zum Preiswecker (Tipps zählen), Preisverlauf-Darstellung, Mitteilungen, Merkzettel. Ergebnis nach docs/leitbild/videos/Preiswacht/.

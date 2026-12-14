@@ -1,62 +1,66 @@
 {
  "id": "preisalarme",
- "name": "Preisalarme",
+ "name": "Preisalarme (App „Preiswacht“)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (Reserve).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
+ "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
+ "aktualisiert": "2026-12-14 20:00 Wien",
+ "von": "1 App-Programmierung › Preisalarme (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 12,
+ "stand": "Leitbild und Soll fertig (Apps/Preiswacht auf claude/preisalarme-leitbild). Bau der ersten Fassung beginnt; Entwürfe mit Astra folgen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "App-Gerüst bauen (Wache-Liste, Hinzufügen per Foto/Link, Wunschpreis-Alarm), parallel Entwürfe + Astra.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "idealo (DE) und Keepa (US/Amazon) bestimmt, LEITBILD.md §1",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Store-Seiten ausgewertet, LEITBILD.md §2–3",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe/Berichte (dealdoktor) gelesen, LEITBILD.md §2",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md §4",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md (Block Preiswacht)",
    "link": ""
   },
   {
@@ -72,35 +76,38 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md §5",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md §2",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/SOLL.md (P1–P7, Kein KI-Look, 4.3, Datenblatt)",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -274,15 +281,107 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: AGB der Shops zum automatischen Preisabruf prüfen (Recht)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Datenblatt – Foto an KI, Preisabruf direkt beim Shop",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Preisangaben ohne Gewähr, keine Shop-Logos (Recht/Marken)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Erste Fassung gebaut (8 Sprachen)",
+   "datum": "2026-12-16",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Entwürfe + Astra-Abstimmung, Platz 1 eingebaut",
+   "datum": "2026-12-17",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Testversion auf TestFlight",
+   "datum": "2026-12-18",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Hürden erledigt (AGB, Datenblatt)",
+   "datum": "2027-01-08",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-20",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Preisabfragen verlassen das Handy – Kernfunktion; AGB der Shops prüfen (Recht)."
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild (idealo, Keepa) und Soll geschrieben; App heißt Preiswacht."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild",
+   "repo_pfad": "Apps/Preiswacht/LEITBILD.md",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Preiswacht/SOLL.md",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "ja (idealo-Konto mit Apple/Google/E-Mail)",
+  "icloud_abgleich": "ja (Merkzettel/Preiswecker über idealo-Konto)",
+  "webversion": "ja (idealo.de)",
+  "folge": "Soll 9: 2. Schritt Webversion + Apple-ID + iCloud-Abgleich"
+ }
 }
