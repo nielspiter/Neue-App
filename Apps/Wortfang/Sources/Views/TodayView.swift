@@ -1,10 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// „Heute“: Serie, die Tagesrunde mit einem Tipp, der Karteikasten (Fortschrittsbild) und die letzten eigenen Szenen.
+/// „Heute“ (Entwurf Heute V2, Platz 1): Kopf mit Datum, Lernsprache und Serie als 7 Kästchen; die Tagesrunde oben in
+/// einem Tipp; die Merktreppe als Fortschrittsbild; eigene Foto-Szenen mit Wort-Etiketten; der Reise-Streifen.
 struct TodayView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
+    @AppStorage(Reise.ortKey) private var reiseOrt = ""
+    @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
     let onRound: () -> Void
     let onCatch: () -> Void
     let onOpenScene: (SceneEntry) -> Void
@@ -17,195 +20,230 @@ struct TodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+            VStack(alignment: .leading, spacing: 18) {
                 kopf
                 runde
-                Karteikasten(faecher: Wiederholung.faecher(words))
-                fangen
-                if !ownScenes.isEmpty { letzteSzenen }
+                VStack(alignment: .leading, spacing: 6) {
+                    Etikett(T("stair.label", words.count))
+                    MerktreppeBild(stufen: Merktreppe.stufen(words), faellig: due)
+                }
+                szenen
+                reise
             }
             .padding(.horizontal, Stil.rand)
-            .padding(.vertical, Stil.rand)
+            .padding(.vertical, 12)
         }
         .wortGrund()
     }
 
+    // MARK: Kopf
+
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("today.title"))
-                .textRole(.title)
-                .foregroundStyle(Stil.tinte)
-            HStack(spacing: 6) {
-                Text(Lernsprache.name(target))
-                Text("·").accessibilityHidden(true)
-                let serie = store.streak(now: now)
-                Text(serie == 1 ? T("today.streak.one") : T("today.streak", serie))
-                    .foregroundStyle(serie > 0 ? Stil.signal : Stil.leise)
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 4) {
+                Etikett(now.local(.dateTime.weekday(.abbreviated).day().month(.twoDigits)) + " · " + Lernsprache.name(target))
+                Text(verbatim: "Wortfang")
+                    .schrift(.titel)
+                    .foregroundStyle(Stil.tinte)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .textRole(.note)
-            .foregroundStyle(Stil.leise)
+            Spacer(minLength: 8)
+            let serie = store.streak(now: now)
+            VStack(alignment: .trailing, spacing: 4) {
+                HStack(alignment: .lastTextBaseline, spacing: 4) {
+                    Text("\(serie)")
+                        .schrift(.bandZahl)
+                        .foregroundStyle(Stil.tinte)
+                    Etikett(serie == 1 ? T("today.streak.day") : T("today.streak.days"))
+                }
+                WochenKaestchen(woche: Serie.woche(runden: store.rounds, heute: now), gross: false)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(serie == 1 ? T("today.streak.one") : T("today.streak", serie))
         }
     }
+
+    // MARK: Tagesrunde
 
     /// Die Runde: groß, mit einem Tipp startbar (SOLL P2: höchstens 2 Tipps ab Start).
     private var runde: some View {
-        VStack(alignment: .leading, spacing: Stil.abstand) {
-            Text(doneToday ? T("today.round.done") : T("today.round.title"))
-                .textRole(.bodyStrong)
+        let anzahl = RundenPlan.auswahl(words, now: now).count
+        return VStack(alignment: .leading, spacing: 6) {
+            Etikett(T("today.round.label"))
+            Text(doneToday ? T("today.round.done") : (due > 0 ? T("today.round.due", due) : T("today.round.new", anzahl)))
+                .schrift(.kopf)
                 .foregroundStyle(Stil.tinte)
-            Text(doneToday ? T("today.round.doneSub") : rundenText)
-                .textRole(.body)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(doneToday ? T("today.round.doneSub") : rundenText(anzahl: anzahl))
+                .schrift(.notiz)
                 .foregroundStyle(Stil.leise)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 6)
             Button(action: onRound) {
                 Text(doneToday ? T("today.round.again") : T("today.round.start"))
             }
-            .buttonStyle(WortTaste())
+            .buttonStyle(WortTaste(aktiv: words.count >= 4))
             .disabled(words.count < 4)
-            Text(T("today.round.nopenalty"))
-                .textRole(.note)
-                .foregroundStyle(Stil.leise)
         }
-        .padding(Stil.rand)
-        .wortFlaeche()
+        .padding(.horizontal, 14)
+        .padding(.top, 17)
+        .padding(.bottom, 14)
+        .wortBlock()
     }
 
-    private var rundenText: String {
-        let anzahl = RundenPlan.auswahl(words, now: now).count
-        return due > 0 ? T("today.round.sub", anzahl, due) : T("today.round.subNew", anzahl)
-    }
-
-    private var fangen: some View {
-        Button(action: onCatch) {
-            HStack(spacing: Stil.abstand) {
-                Image(systemName: "camera.viewfinder")
-                    .font(.title2)
-                    .foregroundStyle(Stil.akzent)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("today.catch.title")).textRole(.bodyStrong).foregroundStyle(Stil.tinte)
-                    Text(T("today.catch.sub")).textRole(.note).foregroundStyle(Stil.leise)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(Stil.leise).accessibilityHidden(true)
-            }
-            .padding(Stil.rand)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .wortFlaeche()
-            .contentShape(Rectangle())
+    /// „aus „Meine Küche“ und „Bar Centrale“ · ca. 4 Min. · ohne Strafpunkte“
+    private func rundenText(anzahl: Int) -> String {
+        var teile: [String] = []
+        let quellen: [String] = store.sceneList(language: target)
+            .map { ($0.displayTitle, $0.dueCount(now: now)) }
+            .filter { $0.1 > 0 }
+            .sorted { $0.1 > $1.1 }
+            .prefix(2)
+            .map { $0.0 }
+        if quellen.count == 2 {
+            teile.append(T("today.round.from2", quellen[0], quellen[1]))
+        } else if let eine = quellen.first {
+            teile.append(T("today.round.from1", eine))
         }
-        .buttonStyle(.plain)
+        teile.append(T("today.round.minutes", RundenPlan.minuten(aufgaben: anzahl + anzahl / 4)))
+        teile.append(T("today.round.nopenalty"))
+        return teile.joined(separator: " · ")
     }
 
-    private var letzteSzenen: some View {
-        VStack(alignment: .leading, spacing: Stil.abstand) {
-            Text(T("today.recent")).textRole(.bodyStrong).foregroundStyle(Stil.tinte)
-            ForEach(ownScenes.prefix(3)) { scene in
-                Button { onOpenScene(scene) } label: {
-                    SceneRow(scene: scene, now: now)
+    // MARK: Eigene Szenen
+
+    @ViewBuilder
+    private var szenen: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Etikett(T("today.scenes"))
+            if ownScenes.isEmpty {
+                Button(action: onCatch) {
+                    HStack(spacing: Stil.abstand) {
+                        Image(systemName: "viewfinder")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(Stil.tinte)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("today.catch.title")).schrift(.textStark).foregroundStyle(Stil.tinte)
+                            Text(T("today.catch.sub")).schrift(.notiz).foregroundStyle(Stil.leise)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(Stil.abstand)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(Rectangle().strokeBorder(Stil.linie, style: StrokeStyle(lineWidth: Stil.strich, dash: [5, 4])))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-            }
-        }
-    }
-}
-
-/// Fortschrittsbild statt Ring (SOLL Abschnitt 12): fünf Fächer eines Karteikastens, je Fach ein Stapel Karten.
-/// Links die frischen Wörter (morgen wieder dran), rechts die sicheren (in 30 Tagen).
-struct Karteikasten: View {
-    let faecher: [Int]
-
-    private var groesster: Int { max(faecher.max() ?? 0, 1) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Stil.abstand) {
-            Text(T("box.title")).textRole(.bodyStrong).foregroundStyle(Stil.tinte)
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(Array(faecher.enumerated()), id: \.offset) { index, zahl in
-                    VStack(spacing: 6) {
-                        Text("\(zahl)")
-                            .textRole(.bodyStrong)
-                            .foregroundStyle(zahl > 0 ? Stil.tinte : Stil.leise)
-                        stapel(zahl: zahl, fach: index)
-                        Text(index == 0 ? T("box.day.one") : T("box.days", Wiederholung.abstaende[index]))
-                            .font(.caption2)
-                            .foregroundStyle(Stil.leise)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+            } else {
+                HStack(spacing: 8) {
+                    ForEach(ownScenes.prefix(2)) { scene in
+                        Button { onOpenScene(scene) } label: { szenenKachel(scene) }
+                            .buttonStyle(.plain)
                     }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("box.a11y", zahl, Wiederholung.abstaende[index]))
                 }
             }
-            Text(T("box.caption"))
-                .textRole(.note)
-                .foregroundStyle(Stil.leise)
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(Stil.rand)
-        .wortFlaeche()
     }
 
-    /// Bis zu 10 Kartenkanten übereinander, Höhe nach Anzahl; leeres Fach als gestrichelter Boden.
-    private func stapel(zahl: Int, fach: Int) -> some View {
-        let kanten = zahl == 0 ? 0 : max(1, Int((Double(zahl) / Double(groesster) * 10).rounded()))
-        return VStack(spacing: 3) {
-            ForEach(0..<kanten, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(fach == Wiederholung.letztesFach ? Stil.akzent : Stil.akzent.opacity(0.35 + 0.12 * Double(fach)))
-                    .frame(height: 5)
+    private func szenenKachel(_ scene: SceneEntry) -> some View {
+        VStack(spacing: 0) {
+            SzenenFoto(bild: store.photo(for: scene),
+                       woerter: scene.words.map { (text: $0.display, lage: $0.lage) })
+            Text(scene.displayTitle + " · \(scene.words.count)")
+                .schrift(.notizStark)
+                .foregroundStyle(Stil.tinte)
+                .lineLimit(1)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Stil.karte)
+                .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
+        }
+        .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(scene.displayTitle + ", " + T("scene.words", scene.words.count))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: Reise
+
+    @ViewBuilder
+    private var reise: some View {
+        if reiseDatum > 0 {
+            let datum = Date(timeIntervalSince1970: reiseDatum)
+            let tage = Reise.tageBis(datum, now: now)
+            HStack(spacing: 0) {
+                Text(reiseOrt.isEmpty ? T("trip.default") : reiseOrt)
+                    .schrift(.band)
+                    .foregroundStyle(Stil.papier)
+                    .lineLimit(1)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 9)
+                    .background(Stil.tinte)
+                Text(datum.local(date: .numeric, time: .omitted) + " · " + T("trip.left", tage))
+                    .schrift(.notizStark)
+                    .foregroundStyle(Stil.tinte)
+                    .lineLimit(2)
+                    .padding(.horizontal, 10)
+                Spacer(minLength: 0)
             }
+            .overlay(Rectangle().strokeBorder(Stil.linie, style: StrokeStyle(lineWidth: Stil.strich, dash: [5, 4])))
+            .accessibilityElement(children: .combine)
         }
-        .frame(height: 80, alignment: .bottom)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Stil.linie).frame(height: 1)
-        }
-        .padding(.horizontal, 6)
     }
 }
 
-/// Zeile einer Szene (Foto oder Symbol, Titel, Zahl der Wörter, fällig).
+/// Zeile einer Szene (Foto-Ausschnitt, Name, Wortzahl, fällig, Datum, Mini-Stapel) – Szenen-Liste (Entwurf Szenen V2).
 struct SceneRow: View {
     @Environment(WortSpeicher.self) private var store
     let scene: SceneEntry
     let now: Date
 
     var body: some View {
+        let faellig = scene.dueCount(now: now)
         HStack(spacing: Stil.abstand) {
             Group {
                 if let photo = store.photo(for: scene) {
-                    Image(uiImage: photo).resizable().scaledToFill()
+                    Color.clear.background { Image(uiImage: photo).resizable().scaledToFill() }
                 } else {
-                    Image(systemName: scene.symbol)
-                        .font(.title3)
-                        .foregroundStyle(Stil.akzent)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Stil.hauch)
+                    Stil.fotoGrund.overlay {
+                        Image(systemName: scene.symbol)
+                            .font(.title3)
+                            .foregroundStyle(Stil.tinte)
+                    }
                 }
             }
-            .frame(width: 52, height: 52)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .frame(width: 72, height: 52)
+            .clipped()
+            .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(scene.displayTitle).textRole(.bodyStrong).foregroundStyle(Stil.tinte).lineLimit(1)
-                Text(scene.words.prefix(3).map(\.display).joined(separator: " · "))
-                    .textRole(.note)
-                    .foregroundStyle(Stil.leise)
-                    .lineLimit(1)
+                Text(scene.displayTitle)
+                    .schrift(.textStark)
+                    .foregroundStyle(Stil.tinte)
+                    .lineLimit(2)
+                Text(unterzeile(faellig: faellig))
+                    .schrift(.notizStark)
+                    .foregroundStyle(faellig > 0 ? Stil.tinte : Stil.leise)
+                    .lineLimit(2)
             }
             Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(T("scene.words", scene.words.count)).textRole(.note).foregroundStyle(Stil.leise)
-                let faellig = scene.dueCount(now: now)
-                if faellig > 0 {
-                    Text(T("scene.due", faellig)).textRole(.note).foregroundStyle(Stil.signal)
-                }
-            }
+            MiniStapel(zahl: faellig)
         }
-        .padding(Stil.abstand)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .wortFlaeche()
         .contentShape(Rectangle())
+    }
+
+    private func unterzeile(faellig: Int) -> String {
+        var teile = [T("scene.words", scene.words.count), T("scene.dueShort", faellig)]
+        if scene.trip == true { teile.append(T("scenes.tab.trip")) }
+        if !scene.isStarter { teile.append(scene.date.local(.dateTime.day().month(.twoDigits))) }
+        return teile.joined(separator: " · ")
     }
 }

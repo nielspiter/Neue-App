@@ -1,8 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// Tagesrunde: 10 bis 15 Aufgaben aus fälligen Wörtern. Ein Fehler holt das Wort am Ende der Runde noch einmal
-/// (die Übung wird länger), nie eine Sperre. Schließen geht jederzeit; Beantwortetes ist schon gespeichert.
+/// Tagesrunde (Entwurf Tagesrunde V2, Platz 1: „Karte aus der eigenen Küche“): Zähler „5/14“ mit Bandleiste,
+/// das eigene Foto mit Markierung am Ding, Antwort-Streifen mit Artikel in eigener Spalte, „Prüfen“.
+/// Aufgaben im Wechsel: Bild/Bedeutung, Hören, Satz legen, Tippen, Sprechen, dazu Paare.
+/// Fehler: kein Abzug – das Wort kommt am Ende der Runde noch einmal und morgen wieder. Schließen geht jederzeit.
 struct RoundView: View {
     @Environment(WortSpeicher.self) private var store
     @Environment(CoreServices.self) private var core
@@ -24,21 +26,26 @@ struct RoundView: View {
                 abschluss
             } else if index < aufgaben.count {
                 let aufgabe = aufgaben[index]
+                let umfeld = kontext(aufgabe.ziel)
                 Group {
                     switch aufgabe.art {
                     case .satz:
                         SatzAufgabe(aufgabe: aufgabe, onDone: weiter)
                     case .paare:
                         PaarAufgabe(aufgabe: aufgabe, onDone: weiter)
+                    case .tippen:
+                        TippAufgabe(aufgabe: aufgabe, szene: umfeld.szene, onDone: weiter)
+                    case .sprechen:
+                        SprechAufgabe(aufgabe: aufgabe, onDone: weiter, onSkip: ueberspringen)
                     case .bedeutung, .hoeren:
-                        WahlAufgabe(aufgabe: aufgabe, onDone: weiter)
+                        WahlAufgabe(aufgabe: aufgabe, bild: umfeld.bild, szene: umfeld.szene, onDone: weiter)
                     }
                 }
                 .id(aufgabe.id)
                 .transition(.opacity)
             } else {
                 Spacer()
-                Text(T("round.empty")).textRole(.body).foregroundStyle(Stil.leise).padding(Stil.rand)
+                Text(T("round.empty")).schrift(.text).foregroundStyle(Stil.leise).padding(Stil.rand)
                 Spacer()
             }
         }
@@ -47,9 +54,9 @@ struct RoundView: View {
         .onDisappear { Aussprache.shared.stopp() }
     }
 
-    /// Schließen-Knopf und Zähler „3 / 12“ (Aufbau-Variante counter).
+    /// Schließen, Zähler „5/14“ und Bandleiste mit einem Feld je Aufgabe (erledigt Tinte, offen Blau).
     private var kopf: some View {
-        HStack {
+        HStack(spacing: 10) {
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.body.weight(.semibold))
@@ -57,28 +64,42 @@ struct RoundView: View {
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("common.close"))
-            Spacer()
             if !fertig && !aufgaben.isEmpty {
                 Text(T("round.counter", min(index + 1, aufgaben.count), aufgaben.count))
-                    .textRole(.bodyStrong)
-                    .foregroundStyle(Stil.leise)
+                    .schrift(.textStark)
+                    .foregroundStyle(Stil.tinte)
                     .monospacedDigit()
+                HStack(spacing: 3) {
+                    ForEach(0..<aufgaben.count, id: \.self) { feld in
+                        Rectangle()
+                            .fill(feld < index ? Stil.tinte : (feld == index ? Stil.rot : Stil.akzent))
+                            .frame(height: 8)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .accessibilityHidden(true)
+            } else {
+                Spacer()
             }
-            Spacer()
-            Color.clear.frame(width: 44, height: 44)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 6)
     }
 
     private var abschluss: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+        VStack(alignment: .leading, spacing: 14) {
             Spacer()
-            Text(T("round.done.title")).textRole(.title).foregroundStyle(Stil.tinte)
-            Text(T("round.done.score", richtig, bewertet.count)).textRole(.body).foregroundStyle(Stil.tinte)
-            Text(serie == 1 ? T("today.streak.one") : T("today.streak", serie))
-                .textRole(.bodyStrong)
-                .foregroundStyle(Stil.signal)
-            Text(T("round.done.plan")).textRole(.note).foregroundStyle(Stil.leise)
+            Etikett(T("round.done.label"))
+            Text(T("round.done.title")).schrift(.kopf).foregroundStyle(Stil.tinte)
+            Text(T("round.done.score", richtig, bewertet.count)).schrift(.text).foregroundStyle(Stil.tinte)
+            if !wiederholt.isEmpty {
+                Text(T("round.done.repeated", wiederholt.count)).schrift(.text).foregroundStyle(Stil.tinte)
+            }
+            HStack(spacing: 8) {
+                PraegeBand(text: serie == 1 ? T("today.streak.one") : T("today.streak", serie), farbe: Stil.rot)
+                Spacer(minLength: 0)
+            }
+            Text(T("round.done.plan")).schrift(.notiz).foregroundStyle(Stil.leise)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Button(T("round.done.close"), action: onClose).buttonStyle(WortTaste())
@@ -86,10 +107,17 @@ struct RoundView: View {
         .padding(Stil.rand)
     }
 
+    /// Foto und Name der Szene, aus der das Wort stammt.
+    private func kontext(_ word: WordCard) -> (bild: UIImage?, szene: String) {
+        guard let scene = store.scene(containing: word.id) else { return (nil, "") }
+        return (store.photo(for: scene), scene.displayTitle)
+    }
+
     private func starten() {
         guard aufgaben.isEmpty else { return }
         let words = store.words(language: target)
-        aufgaben = RundenPlan.baue(words: words, alle: words, now: CoreClock.now)
+        aufgaben = RundenPlan.baue(words: words, alle: words, now: CoreClock.now,
+                                   sprechen: Zuhoerer.moeglich(sprache: target))
     }
 
     /// Antwort übernehmen und zur nächsten Aufgabe. Nur die erste Antwort je Wort zählt für den Plan.
@@ -102,13 +130,29 @@ struct RoundView: View {
             if korrekt { richtig += 1 }
             store.answer(word.id, correct: korrekt)
         }
-        // Fehler: das Wort kommt am Ende noch einmal (einmal je Wort), als Wahl-Aufgabe.
+        // Fehler: das Wort kommt am Ende der Runde noch einmal (einmal je Wort), als Wahl-Aufgabe mit Bild oder Bedeutung.
         if !korrekt && aufgabe.art != .paare && !wiederholt.contains(aufgabe.ziel.id) {
             wiederholt.insert(aufgabe.ziel.id)
             var rng = SystemRandomNumberGenerator()
             let words = store.words(language: target)
             aufgaben.append(RundenPlan.aufgabe(.bedeutung, aufgabe.ziel, vorrat: words, wiederholung: true, rng: &rng))
         }
+        naechste()
+    }
+
+    /// Sprechen gerade nicht möglich: Aufgabe ohne Wertung überspringen; weitere Sprech-Aufgaben werden Hör-Aufgaben.
+    private func ueberspringen() {
+        guard index < aufgaben.count else { return }
+        var rng = SystemRandomNumberGenerator()
+        let words = store.words(language: target)
+        for stelle in aufgaben.indices where stelle > index && aufgaben[stelle].art == .sprechen {
+            let alt = aufgaben[stelle]
+            aufgaben[stelle] = RundenPlan.aufgabe(.hoeren, alt.ziel, vorrat: words, wiederholung: alt.istWiederholung, rng: &rng)
+        }
+        naechste()
+    }
+
+    private func naechste() {
         if index + 1 < aufgaben.count {
             withAnimation(.easeInOut(duration: Motion.select)) { index += 1 }
         } else {
@@ -121,6 +165,35 @@ struct RoundView: View {
     }
 }
 
+// MARK: - Bausteine der Runde
+
+/// Kopf einer Aufgabe: Etikett (z. B. „BILD → WORT · MEINE KÜCHE“) und die Frage in Staatliches.
+struct AufgabenKopf: View {
+    let etikett: String
+    let frage: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Etikett(etikett)
+            Text(frage)
+                .schrift(.titel)
+                .foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Fußzeile jeder Aufgabe: „Daneben? Kein Abzug – die Karte kommt morgen wieder.“
+struct KeinAbzug: View {
+    var body: some View {
+        Text(T("round.nopenalty"))
+            .schrift(.notiz)
+            .foregroundStyle(Stil.leise)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+    }
+}
+
 /// Rückmeldung unter einer Aufgabe mit „Weiter“.
 struct Rueckmeldung: View {
     let korrekt: Bool
@@ -129,104 +202,353 @@ struct Rueckmeldung: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(korrekt ? T("round.right") : T("round.wrong"),
-                  systemImage: korrekt ? "checkmark.circle.fill" : "arrow.uturn.backward.circle")
-                .textRole(.bodyStrong)
-                .foregroundStyle(korrekt ? Stil.richtig : Stil.falsch)
+            HStack(spacing: 8) {
+                PraegeBand(text: korrekt ? T("round.right") : T("round.wrong"), farbe: korrekt ? Stil.akzent : Stil.rot)
+                Spacer(minLength: 0)
+            }
             if !korrekt {
-                Text(T("round.solution", loesung)).textRole(.body).foregroundStyle(Stil.tinte)
-                Text(T("round.again")).textRole(.note).foregroundStyle(Stil.leise)
+                Text(T("round.solution", loesung)).schrift(.textStark).foregroundStyle(Stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("round.again")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Button(T("round.next"), action: onWeiter).buttonStyle(WortTaste())
         }
         .padding(Stil.rand)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Stil.karte.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: 1) }
+        .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
     }
 }
 
-/// Bedeutung → Wort oder Hören → Wort: vier Kacheln, eine richtig.
+/// Antwort-Streifen: Artikel in eigener Spalte, Wort groß, Lautsprecher rechts. Gewählt: blau.
+struct AntwortStreifen: View {
+    let word: WordCard
+    let gewaehlt: Bool
+    /// Nach dem Prüfen: richtig (blau mit Haken), falsch gewählt (rot), sonst neutral.
+    let ergebnis: Bool?
+    let action: () -> Void
+
+    private var flaeche: Color {
+        if let ergebnis { return ergebnis ? Stil.akzent : Stil.rot }
+        return gewaehlt ? Stil.akzent : Stil.karte
+    }
+
+    private var textFarbe: Color {
+        (gewaehlt || ergebnis != nil) ? Stil.aufAkzent : Stil.tinte
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: action) {
+                HStack(spacing: 0) {
+                    Text(word.article.isEmpty ? "–" : word.article)
+                        .schrift(.textStark)
+                        .foregroundStyle(textFarbe)
+                        .frame(width: 56)
+                        .frame(maxHeight: .infinity)
+                        .overlay(alignment: .trailing) {
+                            Rectangle().fill(Stil.linie).frame(width: Stil.strich)
+                        }
+                    Text(word.lemma)
+                        .schrift(.wort)
+                        .foregroundStyle(textFarbe)
+                        .padding(.horizontal, 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(word.display)
+            .accessibilityAddTraits(gewaehlt ? .isSelected : [])
+            Button {
+                Aussprache.shared.sprich(word.display, sprache: word.language)
+            } label: {
+                Image(systemName: "speaker.wave.2")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(textFarbe)
+                    .frame(width: 48, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("word.speak.a11y", word.display))
+        }
+        .frame(minHeight: Stil.kachelHoehe)
+        .background(Rectangle().fill(flaeche))
+        .overlay(Rectangle().stroke(Stil.linie, lineWidth: gewaehlt ? 3 : Stil.strich))
+    }
+}
+
+/// Bild/Bedeutung → Wort oder Hören → Wort: drei bis vier Antwort-Streifen, wählen, dann „Prüfen“.
 struct WahlAufgabe: View {
     let aufgabe: Uebung
+    let bild: UIImage?
+    let szene: String
     let onDone: (Bool) -> Void
     @State private var gewaehlt: UUID?
+    @State private var geprueft = false
 
     private var hoeren: Bool { aufgabe.art == .hoeren }
+    /// Mit eigenem Foto und bekannter Lage: „Wie heißt das?“ am markierten Ding.
+    private var mitBild: Bool { !hoeren && bild != nil && aufgabe.ziel.lage != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    Text(hoeren ? T("round.listen.prompt") : T("round.meaning.prompt"))
-                        .textRole(.note)
-                        .foregroundStyle(Stil.leise)
-                    if hoeren {
-                        HStack(spacing: Stil.abstand) {
-                            Button { sprich(langsam: false) } label: {
-                                Label(T("round.listen.play"), systemImage: "speaker.wave.2.fill")
-                            }
-                            .buttonStyle(WortTaste())
-                            Button { sprich(langsam: true) } label: {
-                                Label(T("round.listen.slow"), systemImage: "tortoise")
-                            }
-                            .buttonStyle(WortRandTaste())
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if mitBild, let bild {
+                            FotoMarke(bild: bild, lage: aufgabe.ziel.lage)
+                                .background(Stil.fotoGrund)
+                                .overlay(alignment: .bottom) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
                         }
-                    } else {
-                        Text(aufgabe.ziel.translation)
-                            .textRole(.title)
-                            .foregroundStyle(Stil.tinte)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if aufgabe.istWiederholung {
-                            Text(T("round.repeat")).textRole(.note).foregroundStyle(Stil.signal)
+                        VStack(alignment: .leading, spacing: 10) {
+                            AufgabenKopf(etikett: etikett, frage: frage)
+                            if hoeren {
+                                HStack(spacing: Stil.abstand) {
+                                    Button { sprich(langsam: false) } label: {
+                                        Label(T("round.listen.play"), systemImage: "speaker.wave.2")
+                                    }
+                                    .buttonStyle(WortTaste())
+                                    Button { sprich(langsam: true) } label: {
+                                        Label(T("round.listen.slow"), systemImage: "tortoise")
+                                    }
+                                    .buttonStyle(WortRandTaste())
+                                }
+                            } else if !mitBild {
+                                PraegeBand(text: aufgabe.ziel.translation, rolle: .bandZahl)
+                            }
+                            if aufgabe.istWiederholung {
+                                Text(T("round.repeat")).schrift(.notizStark).foregroundStyle(Stil.signal)
+                            }
                         }
+                        .padding(14)
                     }
+                    .wortBlock()
                     VStack(spacing: 8) {
                         ForEach(aufgabe.optionen) { option in
-                            Button { waehle(option) } label: {
-                                Text(option.display)
-                                    .textRole(.body)
-                                    .foregroundStyle(Stil.tinte)
-                                    .frame(maxWidth: .infinity, minHeight: Stil.kachelHoehe, alignment: .leading)
-                                    .padding(.horizontal, Stil.rand)
-                                    .wortFlaeche(farbe(option))
+                            AntwortStreifen(word: option, gewaehlt: gewaehlt == option.id && !geprueft, ergebnis: ergebnis(option)) {
+                                guard !geprueft else { return }
+                                Haptics.tick()
+                                gewaehlt = option.id
                             }
-                            .buttonStyle(.plain)
-                            .disabled(gewaehlt != nil)
                         }
                     }
                 }
-                .padding(Stil.rand)
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 4)
             }
-            if let gewaehlt {
+            if geprueft, let gewaehlt {
                 Rueckmeldung(korrekt: gewaehlt == aufgabe.ziel.id, loesung: aufgabe.ziel.display) {
                     onDone(gewaehlt == aufgabe.ziel.id)
                 }
+            } else {
+                VStack(spacing: 8) {
+                    Button(T("round.check")) { pruefe() }
+                        .buttonStyle(WortTaste(aktiv: gewaehlt != nil))
+                        .disabled(gewaehlt == nil)
+                    KeinAbzug()
+                }
+                .padding(Stil.rand)
             }
         }
         .onAppear { if hoeren { sprich(langsam: false) } }
+    }
+
+    private var etikett: String {
+        let art = hoeren ? T("round.kind.listen") : (mitBild ? T("round.kind.picture") : T("round.kind.meaning"))
+        return szene.isEmpty ? art : art + " · " + szene
+    }
+
+    private var frage: String {
+        if hoeren { return T("round.listen.prompt") }
+        return T("round.meaning.question", Lernsprache.name(aufgabe.ziel.language))
+    }
+
+    private func ergebnis(_ option: WordCard) -> Bool? {
+        guard geprueft else { return nil }
+        if option.id == aufgabe.ziel.id { return true }
+        if option.id == gewaehlt { return false }
+        return nil
     }
 
     private func sprich(langsam: Bool) {
         Aussprache.shared.sprich(aufgabe.ziel.display, sprache: aufgabe.ziel.language, langsam: langsam)
     }
 
-    private func waehle(_ option: WordCard) {
-        gewaehlt = option.id
-        if option.id == aufgabe.ziel.id { Haptics.success() } else { Haptics.warning() }
+    private func pruefe() {
+        guard let gewaehlt else { return }
+        geprueft = true
+        if gewaehlt == aufgabe.ziel.id { Haptics.success() } else { Haptics.warning() }
         // Nach der Antwort das richtige Wort einmal hören.
         Aussprache.shared.sprich(aufgabe.ziel.display, sprache: aufgabe.ziel.language)
     }
+}
 
-    private func farbe(_ option: WordCard) -> Color {
-        guard let gewaehlt else { return Stil.karte }
-        if option.id == aufgabe.ziel.id { return Stil.richtig.opacity(0.18) }
-        if option.id == gewaehlt { return Stil.falsch.opacity(0.15) }
-        return Stil.karte
+/// Bedeutung sehen → Wort selbst tippen (mit oder ohne Artikel; Akzente und Groß/Klein sind egal).
+struct TippAufgabe: View {
+    let aufgabe: Uebung
+    let szene: String
+    let onDone: (Bool) -> Void
+    @State private var eingabe = ""
+    @State private var geprueft = false
+    @FocusState private var fokus: Bool
+
+    private var korrekt: Bool { Eingabe.stimmt(eingabe, aufgabe.ziel) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        AufgabenKopf(etikett: szene.isEmpty ? T("round.kind.type") : T("round.kind.type") + " · " + szene,
+                                     frage: T("round.type.question", Lernsprache.name(aufgabe.ziel.language)))
+                        PraegeBand(text: aufgabe.ziel.translation, rolle: .bandZahl)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .wortBlock()
+                    TextField(T("round.type.placeholder"), text: $eingabe)
+                        .schrift(.wort)
+                        .foregroundStyle(Stil.tinte)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled(true)
+                        .submitLabel(.done)
+                        .focused($fokus)
+                        .disabled(geprueft)
+                        .onSubmit { if !eingabe.isEmpty && !geprueft { pruefe() } }
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: Stil.kachelHoehe)
+                        .wortFlaeche()
+                    Text(T("round.type.hint")).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 4)
+            }
+            if geprueft {
+                Rueckmeldung(korrekt: korrekt, loesung: aufgabe.ziel.display) { onDone(korrekt) }
+            } else {
+                VStack(spacing: 8) {
+                    Button(T("round.check")) { pruefe() }
+                        .buttonStyle(WortTaste(aktiv: !eingabe.trimmingCharacters(in: .whitespaces).isEmpty))
+                        .disabled(eingabe.trimmingCharacters(in: .whitespaces).isEmpty)
+                    KeinAbzug()
+                }
+                .padding(Stil.rand)
+            }
+        }
+        .onAppear { fokus = true }
+    }
+
+    private func pruefe() {
+        fokus = false
+        geprueft = true
+        if korrekt { Haptics.success() } else { Haptics.warning() }
+        Aussprache.shared.sprich(aufgabe.ziel.display, sprache: aufgabe.ziel.language)
     }
 }
 
-/// Satz aus Kacheln legen: Übersetzung oben, Kacheln antippen, „Prüfen“.
+/// Nachsprechen: Wort sehen und hören, dann sagen. Erkennung nur auf dem iPhone; ohne Erlaubnis oder Erkennung
+/// lässt sich die Aufgabe ohne Wertung überspringen.
+struct SprechAufgabe: View {
+    let aufgabe: Uebung
+    let onDone: (Bool) -> Void
+    let onSkip: () -> Void
+    @StateObject private var ohr = Zuhoerer()
+    @State private var geprueft = false
+
+    private var korrekt: Bool { Eingabe.gesagt(ohr.erkannt, aufgabe.ziel) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        AufgabenKopf(etikett: T("round.kind.speak"), frage: T("round.speak.question"))
+                        PraegeBand(text: aufgabe.ziel.display, rolle: .bandZahl)
+                        Text(aufgabe.ziel.translation).schrift(.text).foregroundStyle(Stil.leise)
+                        Button {
+                            Aussprache.shared.sprich(aufgabe.ziel.display, sprache: aufgabe.ziel.language, langsam: true)
+                        } label: {
+                            Label(T("round.listen.play"), systemImage: "speaker.wave.2")
+                        }
+                        .buttonStyle(WortRandTaste())
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .wortBlock()
+                    zustand
+                }
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 4)
+            }
+            if geprueft {
+                Rueckmeldung(korrekt: korrekt, loesung: aufgabe.ziel.display) { onDone(korrekt) }
+            } else {
+                VStack(spacing: 8) {
+                    switch ohr.lage {
+                    case .keinZugriff, .nichtDa:
+                        Button(T("round.speak.skip")) { onSkip() }.buttonStyle(WortTaste())
+                    case .hoert:
+                        Button(T("round.speak.stop")) { ohr.stopp() }.buttonStyle(WortTaste())
+                    case .bereit:
+                        if ohr.erkannt.isEmpty {
+                            Button {
+                                Aussprache.shared.stopp()
+                                ohr.start(sprache: aufgabe.ziel.language)
+                            } label: {
+                                Label(T("round.speak.start"), systemImage: "mic")
+                            }
+                            .buttonStyle(WortTaste())
+                        } else {
+                            Button(T("round.check")) { pruefe() }.buttonStyle(WortTaste())
+                        }
+                    }
+                    if ohr.lage == .bereit || ohr.lage == .hoert {
+                        Button(T("round.speak.cant")) {
+                            ohr.stopp()
+                            onSkip()
+                        }
+                        .buttonStyle(WortLinkTaste())
+                    }
+                }
+                .padding(Stil.rand)
+            }
+        }
+        .onDisappear { ohr.stopp() }
+    }
+
+    @ViewBuilder
+    private var zustand: some View {
+        switch ohr.lage {
+        case .keinZugriff:
+            Text(T("round.speak.denied")).schrift(.text).foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+        case .nichtDa:
+            Text(T("round.speak.unavailable")).schrift(.text).foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+        case .hoert, .bereit:
+            VStack(alignment: .leading, spacing: 4) {
+                Etikett(ohr.lage == .hoert ? T("round.speak.listening") : T("round.speak.heard"))
+                Text(ohr.erkannt.isEmpty ? "…" : ohr.erkannt)
+                    .schrift(.wort)
+                    .foregroundStyle(Stil.tinte)
+                    .frame(maxWidth: .infinity, minHeight: Stil.kachelHoehe, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .wortFlaeche()
+                Text(T("round.speak.privacy")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func pruefe() {
+        geprueft = true
+        if korrekt { Haptics.success() } else { Haptics.warning() }
+    }
+}
+
+/// Satz aus Prägeband-Kacheln legen: Übersetzung oben, Kacheln antippen, „Prüfen“.
 struct SatzAufgabe: View {
     let aufgabe: Uebung
     let onDone: (Bool) -> Void
@@ -240,57 +562,67 @@ struct SatzAufgabe: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    Text(T("round.sentence.prompt")).textRole(.note).foregroundStyle(Stil.leise)
-                    Text(aufgabe.ziel.exampleTranslation.isEmpty ? aufgabe.ziel.translation : aufgabe.ziel.exampleTranslation)
-                        .textRole(.bodyStrong)
-                        .foregroundStyle(Stil.tinte)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        AufgabenKopf(etikett: T("round.kind.sentence"), frage: T("round.sentence.prompt"))
+                        Text(aufgabe.ziel.exampleTranslation.isEmpty ? aufgabe.ziel.translation : aufgabe.ziel.exampleTranslation)
+                            .schrift(.textStark)
+                            .foregroundStyle(Stil.tinte)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .wortBlock()
                     // Gelegte Kacheln (antippen nimmt sie zurück).
                     FlowLayout(spacing: 8) {
                         ForEach(Array(gelegt.enumerated()), id: \.offset) { position, kachel in
-                            kachelKnopf(aufgabe.kacheln[kachel], aktiv: !geprueft) {
+                            kachelKnopf(aufgabe.kacheln[kachel], gelegt: true, aktiv: !geprueft) {
                                 gelegt.remove(at: position)
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
                     .padding(Stil.abstand)
-                    .overlay(alignment: .bottom) { Rectangle().fill(Stil.linie).frame(height: 1) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
                     // Übrige Kacheln.
                     FlowLayout(spacing: 8) {
                         ForEach(Array(aufgabe.kacheln.enumerated()), id: \.offset) { kachel, text in
                             if !gelegt.contains(kachel) {
-                                kachelKnopf(text, aktiv: !geprueft) { gelegt.append(kachel) }
+                                kachelKnopf(text, gelegt: false, aktiv: !geprueft) { gelegt.append(kachel) }
                             }
                         }
                     }
-                    if !geprueft {
-                        Button(T("round.check")) {
-                            geprueft = true
-                            if korrekt { Haptics.success() } else { Haptics.warning() }
-                            Aussprache.shared.sprich(aufgabe.ziel.example, sprache: aufgabe.ziel.language)
-                        }
-                        .buttonStyle(WortTaste(aktiv: gelegt.count == aufgabe.kacheln.count))
-                        .disabled(gelegt.count != aufgabe.kacheln.count)
-                    }
                 }
-                .padding(Stil.rand)
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 4)
             }
             if geprueft {
                 Rueckmeldung(korrekt: korrekt, loesung: aufgabe.ziel.example) { onDone(korrekt) }
+            } else {
+                VStack(spacing: 8) {
+                    Button(T("round.check")) {
+                        geprueft = true
+                        if korrekt { Haptics.success() } else { Haptics.warning() }
+                        Aussprache.shared.sprich(aufgabe.ziel.example, sprache: aufgabe.ziel.language)
+                    }
+                    .buttonStyle(WortTaste(aktiv: gelegt.count == aufgabe.kacheln.count))
+                    .disabled(gelegt.count != aufgabe.kacheln.count)
+                    KeinAbzug()
+                }
+                .padding(Stil.rand)
             }
         }
     }
 
-    private func kachelKnopf(_ text: String, aktiv: Bool, action: @escaping () -> Void) -> some View {
+    private func kachelKnopf(_ text: String, gelegt: Bool, aktiv: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(text)
-                .textRole(.body)
-                .foregroundStyle(Stil.tinte)
-                .padding(.horizontal, 12)
+                .schrift(.textStark)
+                .foregroundStyle(gelegt ? Stil.aufAkzent : Stil.tinte)
+                .padding(.horizontal, 14)
                 .frame(minHeight: 44)
-                .wortFlaeche()
+                .background(BandForm().fill(gelegt ? Stil.akzent : Stil.karte))
+                .overlay(BandForm().stroke(Stil.linie, lineWidth: Stil.strich))
         }
         .buttonStyle(.plain)
         .disabled(!aktiv)
@@ -312,8 +644,8 @@ struct PaarAufgabe: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    Text(T("round.pairs.prompt")).textRole(.note).foregroundStyle(Stil.leise)
+                VStack(alignment: .leading, spacing: 14) {
+                    AufgabenKopf(etikett: T("round.kind.pairs"), frage: T("round.pairs.prompt"))
                     HStack(alignment: .top, spacing: Stil.abstand) {
                         VStack(spacing: 8) {
                             ForEach(aufgabe.optionen) { word in
@@ -325,19 +657,22 @@ struct PaarAufgabe: View {
                         }
                         VStack(spacing: 8) {
                             ForEach(rechts) { word in
-                                paarKnopf(word.translation, id: word.id, gewaehlt: falschesPaar == word.id) {
+                                paarKnopf(word.translation, id: word.id, gewaehlt: falschesPaar == word.id, falsch: falschesPaar == word.id) {
                                     pruefe(word.id)
                                 }
                             }
                         }
                     }
                 }
-                .padding(Stil.rand)
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 4)
             }
             if fertig {
                 Rueckmeldung(korrekt: fehler == 0, loesung: aufgabe.optionen.map { "\($0.display) = \($0.translation)" }.joined(separator: ", ")) {
                     onDone(fehler == 0)
                 }
+            } else {
+                KeinAbzug().padding(Stil.rand)
             }
         }
         .onAppear { if rechts.isEmpty { rechts = aufgabe.optionen.shuffled() } }
@@ -360,16 +695,18 @@ struct PaarAufgabe: View {
         }
     }
 
-    private func paarKnopf(_ text: String, id: UUID, gewaehlt: Bool, action: @escaping () -> Void) -> some View {
+    private func paarKnopf(_ text: String, id: UUID, gewaehlt: Bool, falsch: Bool = false, action: @escaping () -> Void) -> some View {
         let fertigesPaar = erledigt.contains(id)
+        let flaeche: Color = fertigesPaar ? Stil.papier : (falsch ? Stil.rot : (gewaehlt ? Stil.akzent : Stil.karte))
+        let textFarbe: Color = fertigesPaar ? Stil.leise : ((gewaehlt || falsch) ? Stil.aufAkzent : Stil.tinte)
         return Button(action: action) {
             Text(text)
-                .textRole(.body)
-                .foregroundStyle(fertigesPaar ? Stil.leise : Stil.tinte)
+                .schrift(.textStark)
+                .foregroundStyle(textFarbe)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: Stil.kachelHoehe, alignment: .leading)
-                .wortFlaeche(fertigesPaar ? Stil.papier : (gewaehlt ? Stil.hauch : Stil.karte))
+                .wortFlaeche(flaeche, rand: fertigesPaar ? Stil.regel : Stil.linie)
         }
         .buttonStyle(.plain)
         .disabled(fertigesPaar)

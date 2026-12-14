@@ -22,11 +22,11 @@ struct RootView: View {
 
     private var plaetze: [Platz] {
         [
-            Platz(id: "today", titleKey: "tab.today", symbol: "sun.min"),
-            Platz(id: "scenes", titleKey: "tab.scenes", symbol: "photo.on.rectangle"),
-            Platz(id: "catch", titleKey: "tab.catch", symbol: "camera.viewfinder"),
-            Platz(id: "words", titleKey: "tab.words", symbol: "character.book.closed"),
-            Platz(id: "me", titleKey: "tab.me", symbol: "person")
+            Platz(id: "today", titleKey: "tab.today", symbol: "list.bullet.rectangle"),
+            Platz(id: "scenes", titleKey: "tab.scenes", symbol: "photo"),
+            Platz(id: "catch", titleKey: "tab.catch", symbol: "viewfinder"),
+            Platz(id: "words", titleKey: "tab.words", symbol: "archivebox"),
+            Platz(id: "me", titleKey: "tab.me", symbol: "person.text.rectangle")
         ]
     }
 
@@ -79,25 +79,28 @@ struct RootView: View {
         }
     }
 
-    /// Fünf gleich breite Plätze; der mittlere öffnet die Kamera und ist als einziger gefüllt.
+    /// Fünf Plätze mit Versalien-Beschriftung; der mittlere öffnet die Kamera und ist als einziger gefüllt
+    /// (Prägeband-Blau mit Tinte-Rand). Oben eine 2-pt-Linie statt Schatten.
     private var leiste: some View {
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             ForEach(plaetze) { platz in
                 if platz.id == "catch" {
                     Button { showScan = true } label: {
-                        VStack(spacing: 4) {
+                        VStack(spacing: 5) {
                             Image(systemName: platz.symbol)
                                 .font(.system(size: 22, weight: .semibold))
                                 .foregroundStyle(Stil.aufAkzent)
-                                .frame(width: 56, height: 40)
-                                .background(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).fill(Stil.akzent))
+                                .frame(width: 62, height: 46)
+                                .background(Rectangle().fill(Stil.akzent))
+                                .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
                             Text(T(platz.titleKey))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(Stil.akzent)
+                                .schrift(.etikett)
+                                .foregroundStyle(Stil.tinte)
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                                .minimumScaleFactor(0.7)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 60)
+                        .frame(width: 80)
+                        .padding(.top, -2)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -108,21 +111,17 @@ struct RootView: View {
                         if !aktiv { Haptics.tick() }
                         tab = platz.id
                     } label: {
-                        VStack(spacing: 4) {
+                        VStack(spacing: 5) {
                             Image(systemName: platz.symbol)
-                                .font(.system(size: 20, weight: aktiv ? .semibold : .regular))
+                                .font(.system(size: 20, weight: aktiv ? .bold : .regular))
                                 .frame(height: 26)
                             Text(T(platz.titleKey))
-                                .font(.caption2.weight(aktiv ? .bold : .medium))
+                                .schrift(.etikett)
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                            // Aktiver Platz: kurzer Strich wie ein Karteireiter.
-                            Rectangle()
-                                .fill(aktiv ? Stil.akzent : Color.clear)
-                                .frame(width: 18, height: 3)
+                                .minimumScaleFactor(0.7)
                         }
                         .foregroundStyle(aktiv ? Stil.tinte : Stil.leise)
-                        .frame(maxWidth: .infinity, minHeight: 60)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -131,10 +130,10 @@ struct RootView: View {
                 }
             }
         }
-        .padding(.top, 6)
+        .padding(.top, 8)
         .padding(.horizontal, 4)
-        .background(Stil.karte.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: 1) }
+        .background(Stil.papier.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
     }
 
     /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene`) Beispieldaten.

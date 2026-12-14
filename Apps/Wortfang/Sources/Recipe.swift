@@ -12,6 +12,7 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = Theme(
             accent: Stil.akzent,
+            // Prägeband: Blau als einzige Akzentfarbe im Kern, 3-pt-Ecken, Rand statt Schatten, keine Verläufe.
             accentSecondary: Stil.akzent,
             onAccent: Stil.aufAkzent,
             fontDesign: .default,
@@ -66,6 +67,9 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
+    /// Bezahlseite „Beleg mit Abbuchungstag“ (Entwurf Bezahlseite V2, Platz 1) mit dem ruhigen Aufbau des Kerns (`calm`):
+    /// zuerst, was gratis bleibt; dann, was „Voll“ dazu bringt; beide Preise (Jahr vorausgewählt); Tag der Abbuchung,
+    /// Erinnerung und Kündigen-Hinweis setzt der Kern aus den Angaben bei Apple. Nichts wird versprochen, was es nicht gibt.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
@@ -74,7 +78,8 @@ enum AppRecipe {
                 PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.photos"), freeValue: "3", premiumValue: "∞"),
                 PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.text")),
                 PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.round"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "books.vertical", text: T("paywall.b.starter"), freeValue: "✓", premiumValue: "✓")
+                PaywallBenefit(systemImage: "books.vertical", text: T("paywall.b.starter"), freeValue: "✓", premiumValue: "✓"),
+                PaywallBenefit(systemImage: "nosign", text: T("paywall.b.noads"), freeValue: "✓", premiumValue: "✓")
             ],
             symbol: "text.viewfinder",
             freeNote: T("paywall.free")

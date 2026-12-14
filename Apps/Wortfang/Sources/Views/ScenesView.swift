@@ -1,52 +1,36 @@
 import SwiftUI
 import PhotoCore
 
-/// „Szenen“: eigene Foto-Szenen oben, darunter das Startpaket der Lernsprache.
+/// „Szenen“ (Entwurf Szenen V2, Platz 1): Reiter „Meine“, „Startpaket“, „Reise“; jede Szene als Zeile mit Foto-Ausschnitt,
+/// Name, Wortzahl, fällig und Datum, rechts ein Mini-Stapel. Das Startpaket zusätzlich als schlichte zweispaltige Liste.
 struct ScenesView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
+    @State private var reiter = "mine"
     let onCatch: () -> Void
 
     private var all: [SceneEntry] { store.sceneList(language: target) }
+    private var mine: [SceneEntry] { all.filter { !$0.isStarter } }
+    private var starter: [SceneEntry] { all.filter(\.isStarter) }
+    private var trip: [SceneEntry] { all.filter { $0.trip == true } }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Stil.abstand) {
-                    Text(T("scenes.title"))
-                        .textRole(.title)
-                        .foregroundStyle(Stil.tinte)
-                        .padding(.bottom, 4)
-                    let mine = all.filter { !$0.isStarter }
-                    Text(T("scenes.mine")).textRole(.bodyStrong).foregroundStyle(Stil.tinte)
-                    if mine.isEmpty {
-                        VStack(alignment: .leading, spacing: Stil.abstand) {
-                            Text(T("scenes.mine.empty")).textRole(.body).foregroundStyle(Stil.leise)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Button(T("scenes.mine.catch"), action: onCatch).buttonStyle(WortRandTaste())
-                        }
-                        .padding(Stil.rand)
-                        .wortFlaeche()
-                    } else {
-                        ForEach(mine) { scene in
-                            NavigationLink(value: scene.id) { SceneRow(scene: scene, now: CoreClock.now) }
-                                .buttonStyle(.plain)
-                        }
+                VStack(alignment: .leading, spacing: 14) {
+                    SeitenKopf(titel: T("scenes.title"))
+                    VStack(alignment: .leading, spacing: 0) {
+                        reiterLeiste
+                        inhalt
+                            .background(Stil.karte)
+                            .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
                     }
-                    let starter = all.filter(\.isStarter)
-                    Text(T("scenes.starter")).textRole(.bodyStrong).foregroundStyle(Stil.tinte).padding(.top, Stil.abstand)
-                    if starter.isEmpty {
-                        Text(T("scenes.starter.missing", Lernsprache.name(target)))
-                            .textRole(.body)
-                            .foregroundStyle(Stil.leise)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    ForEach(starter) { scene in
-                        NavigationLink(value: scene.id) { SceneRow(scene: scene, now: CoreClock.now) }
-                            .buttonStyle(.plain)
+                    if reiter == "mine" && !starter.isEmpty {
+                        startpaketTabelle
                     }
                 }
-                .padding(Stil.rand)
+                .padding(.horizontal, Stil.rand)
+                .padding(.vertical, 12)
             }
             .wortGrund()
             .navigationDestination(for: UUID.self) { id in
@@ -55,9 +39,109 @@ struct ScenesView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
     }
+
+    private var reiterLeiste: some View {
+        HStack(spacing: 6) {
+            reiterKnopf("mine", T("scenes.tab.mine") + " · \(mine.count)")
+            reiterKnopf("starter", T("scenes.tab.starter") + " · \(starter.count)")
+            reiterKnopf("trip", T("scenes.tab.trip"))
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func reiterKnopf(_ id: String, _ titel: String) -> some View {
+        let aktiv = reiter == id
+        return Button {
+            if !aktiv { Haptics.tick() }
+            reiter = id
+        } label: {
+            Text(titel)
+                .schrift(.notizStark)
+                .foregroundStyle(aktiv ? Stil.aufAkzent : Stil.tinte)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 36)
+                .background(aktiv ? Stil.akzent : Stil.karte)
+                .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(aktiv ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var inhalt: some View {
+        switch reiter {
+        case "starter":
+            if starter.isEmpty {
+                leer(T("scenes.starter.missing", Lernsprache.name(target)), knopf: nil)
+            } else {
+                zeilen(starter)
+            }
+        case "trip":
+            if trip.isEmpty {
+                leer(T("scenes.trip.empty"), knopf: nil)
+            } else {
+                zeilen(trip)
+            }
+        default:
+            if mine.isEmpty {
+                leer(T("scenes.mine.empty"), knopf: T("scenes.mine.catch"))
+            } else {
+                zeilen(mine)
+            }
+        }
+    }
+
+    private func zeilen(_ liste: [SceneEntry]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(liste.enumerated()), id: \.element.id) { index, scene in
+                NavigationLink(value: scene.id) { SceneRow(scene: scene, now: CoreClock.now) }
+                    .buttonStyle(.plain)
+                if index < liste.count - 1 {
+                    Rectangle().fill(Stil.regel).frame(height: Stil.haar)
+                }
+            }
+        }
+    }
+
+    private func leer(_ text: String, knopf: String?) -> some View {
+        VStack(alignment: .leading, spacing: Stil.abstand) {
+            Text(text).schrift(.text).foregroundStyle(Stil.leise)
+                .fixedSize(horizontal: false, vertical: true)
+            if let knopf {
+                Button(knopf, action: onCatch).buttonStyle(WortRandTaste())
+            }
+        }
+        .padding(Stil.abstand)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Startpaket als zweispaltige Textliste: Name und Wortzahl.
+    private var startpaketTabelle: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Etikett(T("scenes.starter.label", Lernsprache.name(target)))
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 0) {
+                ForEach(starter) { scene in
+                    NavigationLink(value: scene.id) {
+                        HStack {
+                            Text(scene.displayTitle).schrift(.text).foregroundStyle(Stil.tinte).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text("\(scene.words.count)").schrift(.textStark).foregroundStyle(Stil.tinte)
+                        }
+                        .padding(.vertical, 8)
+                        .overlay(alignment: .bottom) { Rectangle().fill(Stil.linie).frame(height: Stil.haar) }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
 }
 
-/// Eine Szene: Foto, Wörter mit Aussprache; Wörter ändern oder löschen, eigene Szene umbenennen oder löschen.
+/// Eine Szene: Foto mit Wort-Etiketten, Wörter mit Aussprache und Spickzettel; Wörter ändern oder löschen,
+/// eigene Szene umbenennen, für die Reise vormerken oder löschen.
 struct SceneDetailView: View {
     @Environment(WortSpeicher.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -72,7 +156,7 @@ struct SceneDetailView: View {
             if let scene = store.scene(id: sceneID) {
                 content(scene)
             } else {
-                Text(T("scene.gone")).textRole(.body).foregroundStyle(Stil.leise)
+                Text(T("scene.gone")).schrift(.text).foregroundStyle(Stil.leise)
             }
         }
         .wortGrund()
@@ -85,30 +169,38 @@ struct SceneDetailView: View {
         List {
             if let photo = store.photo(for: scene) {
                 Section {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxHeight: 260)
-                        .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous))
+                    SzenenFoto(bild: photo, woerter: scene.words.map { (text: $0.display, lage: $0.lage) },
+                               nummern: true, hoehe: 260, ganz: true)
+                        .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
                         .accessibilityLabel(T("scene.photo.a11y"))
                 }
                 .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             }
             Section {
-                ForEach(scene.words) { word in
-                    WordRow(word: word, onEdit: { editing = word })
+                ForEach(Array(scene.words.enumerated()), id: \.element.id) { index, word in
+                    WordRow(word: word, nummer: scene.photoFile == nil ? nil : index + 1, onEdit: { editing = word })
                 }
                 .onDelete { offsets in
                     for index in offsets { store.deleteWord(scene.words[index].id) }
                 }
             } header: {
-                Text(T("scene.words", scene.words.count))
+                Etikett(T("scene.words", scene.words.count))
             } footer: {
                 Text(scene.isStarter ? T("scene.starter.footer") : T("scene.own.footer", scene.date.local(date: .abbreviated, time: .omitted)))
+                    .schrift(.notiz)
             }
-            if !scene.isStarter {
-                Section {
+            Section {
+                SpickzettelBox(article: "", plural: "", language: scene.language)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
+            Section {
+                Toggle(isOn: Binding(get: { scene.trip == true }, set: { store.setTrip(scene.id, $0) })) {
+                    Text(T("scene.trip")).schrift(.text)
+                }
+                .tint(Stil.akzent)
+                if !scene.isStarter {
                     Button(T("scene.rename")) {
                         titleDraft = scene.title
                         renaming = true
@@ -135,36 +227,43 @@ struct SceneDetailView: View {
     }
 }
 
-/// Zeile eines Worts: Wort mit Artikel, Übersetzung, Fach, „bitte prüfen“, Aussprache.
+/// Zeile eines Worts: Wort mit Artikel groß, Übersetzung, Beispielsatz, „bitte prüfen“, Aussprache.
 struct WordRow: View {
     let word: WordCard
+    var nummer: Int?
     let onEdit: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: Stil.abstand) {
+            if let nummer {
+                Text("\(nummer)")
+                    .schrift(.notizStark)
+                    .foregroundStyle(Stil.leise)
+                    .frame(width: 18, alignment: .leading)
+                    .padding(.top, 4)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                (Text(word.display).font(SchriftRolle.wort.font).foregroundColor(Stil.tinte)
+                    + Text("  " + word.translation).font(SchriftRolle.text.font).foregroundColor(Stil.leise))
+                    .fixedSize(horizontal: false, vertical: true)
+                if !word.example.isEmpty {
+                    Text(word.example).schrift(.notiz).italic().foregroundStyle(Stil.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if word.needsReview {
+                    PruefStempel()
+                }
+            }
+            Spacer(minLength: 0)
             Button {
                 Aussprache.shared.sprich(word.display, sprache: word.language)
             } label: {
                 Image(systemName: "speaker.wave.2")
-                    .font(.body)
-                    .foregroundStyle(Stil.akzent)
+                    .foregroundStyle(Stil.tinte)
                     .frame(width: 36, height: 36)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(T("word.speak.a11y", word.display))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(word.display).textRole(.bodyStrong).foregroundStyle(Stil.tinte)
-                Text(word.translation).textRole(.note).foregroundStyle(Stil.leise)
-                if !word.example.isEmpty {
-                    Text(word.example).textRole(.note).italic().foregroundStyle(Stil.tinte)
-                }
-                if word.needsReview {
-                    Label(T("word.review"), systemImage: "exclamationmark.circle")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Stil.signal)
-                }
-            }
-            Spacer(minLength: 0)
             Button(action: onEdit) {
                 Image(systemName: "pencil")
                     .foregroundStyle(Stil.leise)

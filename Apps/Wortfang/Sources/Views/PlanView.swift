@@ -17,9 +17,9 @@ struct PlanView: View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    Text(T("plan.title")).textRole(.title).foregroundStyle(Stil.tinte)
+                    Text(T("plan.title")).schrift(.kopf).foregroundStyle(Stil.tinte)
                     Text(T("plan.sub", Lernsprache.name(target), minutes))
-                        .textRole(.body)
+                        .schrift(.text)
                         .foregroundStyle(Stil.tinte)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: Stil.abstand) {
@@ -28,7 +28,7 @@ struct PlanView: View {
                         schritt(3, T("plan.step3.title"), T("plan.step3.body"))
                     }
                     Text(T("plan.free"))
-                        .textRole(.note)
+                        .schrift(.notiz)
                         .foregroundStyle(Stil.leise)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -43,15 +43,11 @@ struct PlanView: View {
 
     private func schritt(_ nummer: Int, _ titel: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: Stil.abstand) {
-            Text("\(nummer)")
-                .textRole(.bodyStrong)
-                .foregroundStyle(Stil.aufAkzent)
-                .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Stil.akzent))
+            PraegeBand(text: "\(nummer)", rolle: .bandZahl)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(titel).textRole(.bodyStrong).foregroundStyle(Stil.tinte)
-                Text(text).textRole(.note).foregroundStyle(Stil.leise).fixedSize(horizontal: false, vertical: true)
+                Text(titel).schrift(.textStark).foregroundStyle(Stil.tinte)
+                Text(text).schrift(.notiz).foregroundStyle(Stil.leise).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(Stil.abstand)
