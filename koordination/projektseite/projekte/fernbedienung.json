@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-14T23:10:00+01:00",
-  "von": "1 App-Programmierung › TV-Fernbedienung (Teil 3)",
+  "aktualisiert": "2026-12-14T22:55:00+01:00",
+  "von": "1 App-Programmierung › TV-Fernbedienung (Teil 4)",
   "ampel": "gruen",
-  "fortschritt": 55,
-  "stand": "Teil 3: Name „Zapuno“ entschieden (Claude + Astra). Google TV / Android TV gebaut (Kopplung mit Code, verschlüsselt), Farbtasten, App-Starter, Typenschild → Suche mit Marke; Prüflauf läuft. Logo-Runde mit Astra (8 Entwürfe) eingereiht.",
+  "fortschritt": 58,
+  "stand": "Teil 4: Google TV jetzt auch mit Texteingabe (Suche am Fernseher). Vorläufiges App-Symbol „Z aus Gleislinien mit gelbem Punkt“ eingesetzt, bis Astra die Logo-Runde bewertet. Prüflauf für alle Änderungen läuft (Mac-Warteschlange).",
   "stand_datum": "2026-12-14",
-  "naechstes": "Logo mit Astra entscheiden, Namen in der App umstellen, TestFlight.",
+  "naechstes": "Prüflauf auswerten, Astra-Ergebnis Logo und Design einarbeiten, dann TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -430,11 +430,18 @@
       "nr": 41,
       "phase": "Bau",
       "titel": "Google TV / Android TV (Protokoll v2), Farbtasten, App-Starter Google TV",
-      "status": "in_arbeit",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "gebaut, Prüflauf läuft",
+      "ergebnis": "Kopplung mit Code, Tasten, Farbtasten, App-Starter, Texteingabe; Test am echten Gerät durch Sie offen",
       "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/Sources/TV/AndroidTV.swift",
       "stunden": 3.0
+    },
+    {
+      "titel": "Vorläufiges App-Symbol (Logo G) eingesetzt, Tausch nach Astra-Logo-Runde",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
     }
   ],
   "meilensteine": [
@@ -497,6 +504,10 @@
     {
       "datum": "2026-12-14 20:10",
       "text": "Leitbild + Soll fertig, Hürden H1–H5 eingetragen"
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Teil 4: Google-TV-Texteingabe, vorläufiges App-Symbol, Prüflauf neu gestartet."
     }
   ],
   "ergebnisse": [
