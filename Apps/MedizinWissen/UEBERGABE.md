@@ -33,9 +33,13 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oK
   aus texte_gen.py (Texte dort ändern, dann `python3 texte_gen.py Resources`). check_strings grün. AppIcon = Logo C hell (1024, ohne Alpha).
   Tests: ModelContainer im Speicher (setUp). scripts/aktive_apps.txt um MedizinWissen ergänzt (wie Schlaf auf seinem Zweig, nicht einmischen).
   Prüflauf: CI-Lauf 49343632171 (Commit edd83bca). Wecker heißt trig_016PagcRJrdLKY1GK48oKped und zeigt auf Teil 3 (die id trig_011gJ6… gibt es nicht).
+- Teil 3 (14.12. ~21:15 Wien): Prüflauf 1 bekam keinen Mac (90 Min Warteschlange, abgebrochen, kein Code-Fehler). Übersetzungen gegengelesen (Unter-Agent) und verbessert
+  (PL Zahlformen, einheitliche Begriffe IT/NL/FR) – Korrekturen stehen als fix(...) in texte_gen.py. Video-Auswertung (45 Videos, docs/leitbild/videos/MedizinWissen/ auf cznay1)
+  gelesen; übernommen: Fallfrage zweistufig (falsch → rot + Begründung, Lösung verdeckt, zweiter Versuch; Wertung sicher/unsicher/nochmal), Antworten durchstreichen,
+  Export „Für Anki“ (Tab-Textdatei, AnkiExport in DecksView.swift). Neuer Prüflauf 49382158936 (Commit 3cfe3fe2). Astra: Lauf 49381566512 läuft, unsere Zeilen noch offen.
 
 ## Nächste Schritte (in dieser Reihenfolge)
-A. Prüflauf ansehen (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
+A. Prüflauf 49382158936 ansehen (bei „cancelled“ ohne Schritte = kein Mac frei: rerun-failed-jobs) (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
 
 B. (ERLEDIGT bis auf Prüflauf, siehe oben) BAU fortsetzen (parallel zu Astra): MedizinWissenApp.swift (Vorlage Briefklar/BriefklarApp.swift + Schlaf NachtbuchApp: CoreRoot, demoResult aus DemoStudy.json,
    .environment(\.locale), .id(language), .modelContainer(for: [Deck.self, StudyCard.self])); Views: RootView (Menü 3: Lernen·Skripte·Ich, TabShell + ScanFlowView<StudyAnalysis, AnyView>

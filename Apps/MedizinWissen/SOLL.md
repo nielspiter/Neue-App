@@ -59,3 +59,9 @@ A4 Erzeugung über den bestehenden Proxy (Rezept `proxy/src/recipes/medizinwisse
 Internationaler Name für alle Länder (≤ 12 Zeichen, sprechbar in DE, EN, FR, ES, IT, PT, NL, PL, Marke EU/USA frei, App-Store-Name frei); Untertitel je Sprache.
 „Lernvisite“ fällt durch (deutsch) → Namenswahl Claude + Astra (marke/namen.md, vorläufig „Recallo“). Reihenfolge: Name → Markenidee → Logo → Grundstile → Bildschirm-Varianten,
 alles aus derselben Markenidee; jede Stufe Claude + Astra, bis 3 Runden, dann übernehmen. Sprachumschalter von Anfang an (Profil → Sprache).
+
+## Nachtrag 14.12.2026 ~21:15: aus der Video-Auswertung (45 Videos, docs/leitbild/videos/MedizinWissen/)
+- Übernommen: zweistufiges Antwort-Feedback bei Fallfragen (falsch → rot mit Begründung, Lösung bleibt verdeckt, zweiter Versuch), Antworten ausschließen (durchstreichen),
+  offener Export der eigenen Karten für Anki (Beschwerde „Notizen im System gefangen“).
+- Nicht übernommen (Nische, Recht): Bibliothek, Arzneimittel-Werkzeuge, Rechner, KI-Chat zu Patientenfragen, Klinik-Lizenzprüfung.
+- Später prüfen: Fachbegriffe antippbar (key_terms aus der Auswertung im Stapel speichern), Lernplan mit Lerntagen je Woche.
