@@ -1,6 +1,6 @@
 # Übergabe Lichtprobe (Foto-/Video-Bearbeitung, Projekt-id fotobearbeitung)
 
-Stand 14.12.2026 ca. 17:15 Wien · Konto 2 · Chat „1 App-Programmierung › Foto-/Video-Bearbeitung“ · Zweig `claude/fotobearbeitung-leitbild` (von hebc7k).
+Stand 14.12.2026 ca. 23:15 Wien · Konto 2 · Chat „1 App-Programmierung › Foto-/Video-Bearbeitung (Teil 2)“ · Zweig `claude/fotobearbeitung-leitbild` (von hebc7k).
 
 ## Erledigt
 - Leitbild CapCut (LEITBILD.md), Soll mit Nische und „Kein KI-Look“ (SOLL.md), APP.md.
@@ -11,11 +11,23 @@ Stand 14.12.2026 ca. 17:15 Wien · Konto 2 · Chat „1 App-Programmierung › F
 - Bau begonnen: `Sources/Befund.swift` (Messung mit Vision/Core Image, feste Befund-Regeln, Korrektur-Vorschlag, Probestreifen 5 Stufen, Anwenden per CIFilter)
   und `Tests/BefundTests.swift` (8 Tests der Regeln). Noch nicht kompiliert (kein Mac; erst mit project.yml im Prüflauf). Schwelle Unschärfe (0,035) ist Annahme, mit Beispielfotos eichen.
 
+- Teil 2 (14.12. abends): App gebaut – project.yml, Config, Recipe.swift (Kern-Varianten quiet/straightToScan/comparison), LichtprobeApp.swift (CoreRoot),
+  Farbmischkopf.swift (alle Stilwerte zentral), Werkstatt.swift (Wochenkontingent 5 gratis, Laden/Richten/Sichern als Kopie, Archiv-Modell Abzug, Beispielbild),
+  Views: Licht (Befund-Zettel), Probestreifen, Serie (Filmstreifen bis 50, nur Voll), Archiv, Profil (Sprache). 128 Texte in 8 Sprachen, check_strings grün.
+  Tests: BefundTests + WerkstattTests. `scripts/aktive_apps.txt` auf diesem Zweig um Lichtprobe ergänzt (sonst baut die CI die App nicht!).
+- Prüflauf: CI-Lauf 49335104114 (Commit 77e4ca6e) – Ergebnis prüfen. (Lauf 49334627774 war grün, hat die App aber wegen aktive_apps.txt nicht gebaut.)
+- Name: „Lichtprobe“ fällt nach SOLL.md 19:50 durch. Claude-Liste: marke/namen-claude.md (Platz 1 Aplomb). Astra-Auftrag frage-name-lichtprobe-1 in anfrage.txt (cznay1).
+- Astra: OpenAI-Guthaben leer (HUERDEN.md „alle Apps (Astra)“) – Entwurfs- und Namensläufe brechen ab. Nach Aufladen: gegenlesen.yml per workflow_dispatch auf cznay1 starten.
+
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Astra-Ergebnis abholen (docs/qualitaet/gegenlesen/frage-design-lichtprobe-entwurf-1*.md auf cznay1), HTML rendern nach entwuerfe/astra/, gemeinsame Bewertung bis 3 Runden, abstimmung.md.
-2. Bau weiter (Vorlage: Apps/SchlafTagebuch auf claude/schlaf-leitbild – project.yml, Config/Base.xcconfig, L10n.swift mit AppSprache, Recipe.swift, App-Einstieg mit CoreRoot, ProfileScreen mit Sprache): Apps/Lichtprobe nach docs/NEUE_APP_HINZUFUEGEN.md (XcodeGen, Recipe.swift, T()), Theme „Farmischkopf“ zentral; Bildschirme Start, Befund, Probestreifen, Serie, Archiv, Profil (Sprache), Bezahlseite.
-   Befund auf dem Gerät: Vision (VNDetectHorizonRequest, Gesichter), Core Image (Histogramm/Belichtung, Weißabgleich, Laplace-Schärfe). Kein Proxy-Rezept nötig.
-3. 8 Sprachen, check_strings, Wächter; ein Prüflauf, TestFlight.
+1. Prüflauf 49335104114 auswerten; Fehler beheben (Swift nur in der CI). Dann TestFlight (testflight.yml, docs/BAUHANDBUCH.md).
+2. Eigene Bezahlseite „Preiszettel“ (Platz 1, entwuerfe/bilder/5-2.jpg) statt Kern-Bezahlseite; Schriften Sometype Mono + Hanken Grotesk mit OFL-Lizenz einbinden.
+3. Name: sobald Astra wieder läuft, Ergebnis frage-name-lichtprobe-1 abholen, blind gemeinsam bewerten (bis 3 Runden), Marken-/App-Store-/Domain-Prüfung,
+   dann Name zentral tauschen (AppRecipe.displayName, project.yml CFBundleDisplayName, InfoPlist.strings, Texte mit „Lichtprobe“), Symbol (icon_motif.py) neu.
+   Bis dahin ersatzweise Blindbewertung durch einen Claude-Unter-Agenten möglich (als Annahme in entscheidungen/fotobearbeitung.md).
+4. Astra-Entwürfe (frage-design-lichtprobe-entwurf-1) sobald Guthaben da; Abstimmung bis 3 Runden; Platz 1 ist vorab freigegeben.
+5. Recherche nachholen (SOLL.md 19:30): ≥ 15 Videos, App Store DE/US, Hilfe, ≥ 40 Bewertungen, Foren; Funktionsliste vollständig.
+6. Video bis 60 s (Version 1.1), Übersetzungen gegenlesen lassen, App-Store-Texte je Sprache, Bildschirmfotos (-seedDemo YES).
 
 ## Meilensteine (Schätzungen)
 | Meilenstein | Datum |
@@ -23,7 +35,7 @@ Stand 14.12.2026 ca. 17:15 Wien · Konto 2 · Chat „1 App-Programmierung › F
 | Leitbild + Soll | 14.12.2026 (erledigt) |
 | Entwürfe + Platz 1 (Runde 1) | 14.12.2026 (erledigt) |
 | Astra-Abstimmung | 16.12.2026 |
-| Erste Testversion (TestFlight) | 21.12.2026 |
+| Erste Testversion (TestFlight) | 18.12.2026 |
 | Alle 8 Sprachen + Rückmeldung eingearbeitet | 08.01.2027 |
 | Einreichen bei Apple (nach Ja des Inhabers) | 20.01.2027 |
 | Veröffentlichung im App Store | 27.01.2027 |

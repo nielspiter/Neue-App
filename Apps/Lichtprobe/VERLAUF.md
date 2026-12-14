@@ -4,3 +4,4 @@
 |---|---|---|---|
 | 14.12.2026 19:00 Wien | Inhaber über Steuerung | „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch.“ | Start, Zweig claude/fotobearbeitung-leitbild |
 | 14.12.2026 17:15 Wien | Konto 2 | (Startauftrag koordination/start/fotobearbeitung.md) | Leitbild CapCut, Soll „Lichtprobe“, Entwürfe Runde 1 mit Zweitbewertung |
+| 14.12.2026 23:15 Wien | Konto 2 (Teil 2) | (Übergabe von Teil 1: „Weiterarbeiten … Bau fortsetzen … 8 Sprachen, check_strings, ein Prüflauf, TestFlight“) | App-Rahmen und 5 Bildschirme gebaut, 8 Sprachen, Tests; Prüflauf gestartet; Name fällt nach 19:50 durch → Astra-Auftrag; Astra-Guthaben leer (Hürde) |
