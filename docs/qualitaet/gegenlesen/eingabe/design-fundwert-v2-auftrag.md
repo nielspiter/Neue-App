@@ -16,8 +16,8 @@ Achtung: Himmelblau (Murento), Violett (Sepalio, Autolupe), Petrol (Fangbuch), K
 
 Bilder (HTML-Fotos sind gemeinfreie Beispielfotos):
 - `stil-1.jpg` … `stil-3.jpg`: je Grundstil alle 6 Bildschirme (Start, Aufnahme, Ergebnis, Sammlung, Fragen, Profil).
-  Stil 1 „Galerie“ (Schwarz #111114, Grund #F6F7F9, Karten weiß, SF-ähnliche Grotesk), Stil 2 „Kobalt“ (#2547F4, Grund weiß, Karten hellgrau,
-  Sicherheits-Punkte), Stil 3 „Auktionslicht“ (Orange #FF5A1F sparsam, Grund #FAFAFB).
+  Stil 1 „Galerie“ (Schwarz #111114, Grund #F6F7F9, Losnummern wie im Auktionskatalog, Objekte auf Studio-Grau), Stil 2 „Kobalt“ (#2547F4, Grund weiß,
+  Sicherheits-Balken), Stil 3 „Auktionslicht“ (Orange #FF5A1F sparsam, Grund #FAFAFB).
 - `bildschirm-1.jpg` … `bildschirm-6.jpg`: je Bildschirm die drei Stile nebeneinander (links Stil 1, Mitte 2, rechts 3).
 
 Bitte:
