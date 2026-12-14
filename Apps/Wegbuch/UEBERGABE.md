@@ -4,6 +4,16 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~01:30 Wien (Konto 2, Teil 3 endet): **Entwürfe v2** fertig (`entwuerfe/v2/`: 3 Stile Kobalt leicht [Empfehlung] / Mittelstreifen /
+  Gelbe Kappe, je 7 Bildschirme, `theme.md`, `bewertung.md`). Blindtest: Driversnote-Ähnlichkeit behoben, „hochwertig“/„menschlich“ noch
+  nicht bestanden (6/10) – Hinweise in `theme.md` Abschnitt 9. Achtung: Entwurf „Kobalt leicht“ nutzt **schwarze** Hauptknöpfe und Kobalt nur
+  für Kette/dienstlich; die App hat derzeit Kobalt-Pillenknöpfe → nach Astra angleichen. Astra-Auftrag `frage-design-wegbuch-v2` in anfrage.txt
+  (cznay1; S1 = Gelbe Kappe, S2 = Kobalt leicht, S3 = Mittelstreifen), Projektseiten-Frage `fahrtenbuch-entwuerfe-v2.json`.
+  **Nächste Schritte Teil 4:** 1) Ergebnis `docs/qualitaet/gegenlesen/frage-design-wegbuch-v2.md` abholen (Lauf nur starten, wenn kein
+  „Konzept-Gegenlesen“ läuft), gemeinsam bewerten, bis 3 Runden, Platz 1 in `WegStyle.swift` (.leicht) einbauen, Zeile auf „# erledigt:“;
+  2) Video-Lücken 3–5 (Anlass zum Antippen + Partner-Vorschläge, Routen-km bei Fahrt von Hand, Fahrten zusammenführen);
+  3) Store-Markenzeile „Jede Fahrt. Ein Fahrtenbuch.“; 4) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt` steht.
+  Nachfolger Teil 4 + Wecker: siehe nächste Zeile im VERLAUF.
 - 15.12.2026 ~01:15 Wien (Konto 2, Teil 3): **Design-Standard 23:25 (Cal-AI-leicht) eingebaut** (nicht kompiliert): neuer Stil `.leicht` in
   `WegStyle.swift` = Standard für alle (alte Stile nur per Startargument `-wb.stil …`), Kobalt #1F4FD8 (dunkel #5B82F0, Tönung #EAF0FD),
   Grund #F6F7F9/#0B0B0F, Karten weiß mit feiner Linie + leichtem Schatten, SF Pro (Zahlen gerundet, `.display` 48 pt leicht), Pillenknöpfe,
