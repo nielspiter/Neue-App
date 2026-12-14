@@ -76,3 +76,12 @@ Nächste Schritte:
 - Astra-Engpass gemeldet: je Lauf nur 8 Zeilen (qa/gegenlesen.py MAX_AUFTRAEGE), ~80 offen → unsere Zeilen evtl. erst in vielen Stunden.
 - Mac-Warteschlange: Lauf 49388539449 abgebrochen (alter Stand), neuer Prüflauf 49390975432 mit Nachbesserung + Import-Korrektur (Gegenlesen durch Hilfs-Agent: sonst keine Baufehler gefunden). Bei Fehlern
   den Lauf-Zweig neu auf `claude/partnersuche-leitbild` setzen (Befehl oben) und erneut starten.
+
+## Stand 14.12.2026 22:50 UTC (Teil 2)
+- **Name:** gemeinsamer Platz 1 Runde 1 = **PlanDuo** (`marke/namen-abstimmung.md`), eingebaut in `app.name` + `CFBundleDisplayName` (8 Sprachen) und project.yml.
+  Bundle-ID bleibt `com.nielspiter.verabredet`, Ordner bleibt `Apps/Verabredet`. Runde 2 an Astra: `frage-name-verabredet-2` (Einwände Duolingo-„Duo“, FR „plan“).
+- **Symbol:** alte Entwürfe in `marke/logo/alt/`; neu p1–p5 leicht/modern, Claude-Platz 1 B P-Monogramm (`marke/logo-claude.md`). Astra: `frage-logo-verabredet-2`.
+- **Grundstil:** „Programmheft“ verstößt gegen SOLL 22:55/23:00 (Papier, Stempel, Doppellinie, Serifen) → Auftrag 23:05: alle Grundstile + Bildschirm-Varianten neu
+  (Claude ≥ 3, Astra ≥ 3), alte Varianten nach `entwuerfe/alt/`, neue Frage `koordination/projektseite/fragen/partnersuche-entwuerfe-v2.json`. Astra-Auftrag
+  `frage-design-verabredet-entwurf-1` zurückgezogen (in anfrage.txt auskommentiert). NÄCHSTER SCHRITT: Claude-Grundstile v2 + Astra-Auftrag `frage-design-verabredet-stil-2`.
+- Prüflauf 49390975432 (Stand vor Namenswechsel) wartet auf Mac.

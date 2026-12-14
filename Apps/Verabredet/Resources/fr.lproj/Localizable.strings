@@ -19,7 +19,7 @@
 "advice.step2" = "Vérification de la reconnaissance …";
 "advice.tip1" = "Tes photos de profil sont examinées.";
 "advice.title" = "Conseil photo";
-"app.name" = "Verabredet";
+"app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d caractères sur %2$d";
 "apply.error" = "Cela n’a pas marché. Écris une seule phrase de 200 caractères au plus.";
 "apply.label" = "Ta phrase pour %@";

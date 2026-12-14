@@ -19,7 +19,7 @@
 "advice.step2" = "Checking if you can be recognised …";
 "advice.tip1" = "Your profile photos are being looked at.";
 "advice.title" = "Photo advice";
-"app.name" = "Verabredet";
+"app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d of %2$d characters";
 "apply.error" = "That didn't work. Please write one sentence of up to 200 characters.";
 "apply.label" = "Your sentence to %@";
