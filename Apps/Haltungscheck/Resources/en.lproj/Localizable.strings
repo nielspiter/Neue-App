@@ -218,7 +218,7 @@
 "q.exp.advanced" = "Experienced";
 "q.exp.advanced.sub" = "More than three years";
 "q.equipment.title" = "Where do you train?";
-"q.equipment.sub" = "The suggested exercises depend on this.";
+"q.equipment.sub" = "Your starting suggestion depends on it.";
 "q.equipment.home" = "At home";
 "q.equipment.home.sub" = "With bodyweight";
 "q.equipment.gym" = "At the gym";
@@ -227,7 +227,7 @@
 "q.exercises.title" = "Which exercises do you want to check?";
 "q.exercises.sub" = "Pick several. You can change this later.";
 "q.sessions.title" = "How often do you train per week?";
-"q.sessions.sub" = "That is also how often you practise a fix.";
+"q.sessions.sub" = "Better a little and regularly. You can change it any time.";
 "q.sessions.2" = "2 times";
 "q.sessions.3" = "3 times";
 "q.sessions.4" = "4 times";
@@ -660,3 +660,11 @@
 "me.export" = "Share workouts as a table (CSV)";
 "export.kind" = "Type";
 "export.log.file" = "Training-log";
+"dplan.title" = "Your start";
+"dplan.sub" = "Suggestion for %d workouts per week";
+"dplan.alternate" = "Alternate between the plans.";
+"dplan.save" = "Add as routines";
+"dplan.how" = "How it works";
+"dplan.how.1" = "Start a routine or an empty workout";
+"dplan.how.2" = "Enter weight and reps, check off the set: the rest timer runs";
+"dplan.how.3" = "Next time you'll see last time's numbers and when to go up";

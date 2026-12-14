@@ -31,8 +31,8 @@
 - Unabhängige Durchsicht auf Übersetzungsfehler lief (Ergebnis siehe VERLAUF.md).
 
 ## Nächste Schritte
-1. Ergebnis der Durchsicht einarbeiten; danach FRAGE an den Inhaber: Mac-Prüflauf für Haltungscheck (Bau + Tests) – Empfehlung ja.
-2. Fragebogen an das Tagebuch anpassen (heute noch Technik-Fragen; `PlanRevealView` zeigt Technikplan) – Vorschlag: Ziel, Erfahrung, Tage/Woche, Schmerzen; Plan-Seite schlägt einen Einsteiger-Plan vor.
+1. ~~Durchsicht einarbeiten~~ erledigt. FRAGE an den Inhaber: Mac-Prüflauf für Haltungscheck (Bau + Tests) – Empfehlung ja.
+2. ~~Fragebogen anpassen~~ erledigt: Ort + Tage/Woche, Seite `DiaryPlanView` (alte `PlanRevealView` ungenutzt, kann weg). FRAGE Prüflauf gestellt (Meldungsdatei).
 3. Name (Empfehlung „Satzbuch“) und Preis (Empfehlung 24,99 €/3,99 €) nach Antwort in `APP.md`, `Recipe.swift` (displayName), `project.yml` (CFBundleDisplayName) eintragen.
 4. `screenshots.txt` auf die neuen Reiter (`history`, `training`, `me`) umstellen; App-Symbol prüfen (Kniebeuge-Figur passt).
 5. Danach Schleife: Messlatte-Selbstprüfung, Soll-Punkte P1–P13 mit Fotos belegen.

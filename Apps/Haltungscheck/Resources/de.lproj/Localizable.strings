@@ -218,7 +218,7 @@
 "q.exp.advanced" = "Erfahren";
 "q.exp.advanced.sub" = "Mehr als drei Jahre";
 "q.equipment.title" = "Wo trainierst du?";
-"q.equipment.sub" = "Danach richten sich die vorgeschlagenen Übungen.";
+"q.equipment.sub" = "Danach richtet sich der Vorschlag für den Start.";
 "q.equipment.home" = "Zu Hause";
 "q.equipment.home.sub" = "Mit eigenem Körpergewicht";
 "q.equipment.gym" = "Im Fitnessstudio";
@@ -227,7 +227,7 @@
 "q.exercises.title" = "Welche Übungen willst du prüfen?";
 "q.exercises.sub" = "Mehrere möglich. Du kannst das später ändern.";
 "q.sessions.title" = "Wie oft trainierst du pro Woche?";
-"q.sessions.sub" = "So oft übst du auch eine Korrektur.";
+"q.sessions.sub" = "Lieber wenig und regelmäßig. Du kannst es jederzeit ändern.";
 "q.sessions.2" = "2-mal";
 "q.sessions.3" = "3-mal";
 "q.sessions.4" = "4-mal";
@@ -660,3 +660,11 @@
 "me.export" = "Trainings als Tabelle teilen (CSV)";
 "export.kind" = "Art";
 "export.log.file" = "Trainings-Tagebuch";
+"dplan.title" = "Dein Start";
+"dplan.sub" = "Vorschlag für %d Trainings pro Woche";
+"dplan.alternate" = "Die Pläne im Wechsel trainieren.";
+"dplan.save" = "Als Routinen anlegen";
+"dplan.how" = "So geht's";
+"dplan.how.1" = "Routine starten oder leeres Training beginnen";
+"dplan.how.2" = "Gewicht und Wiederholungen eintragen, Satz abhaken: die Pause läuft";
+"dplan.how.3" = "Beim nächsten Mal steht der Vorwert da, mit Hinweis, wann du steigern kannst";

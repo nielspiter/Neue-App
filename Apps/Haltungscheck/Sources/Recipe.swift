@@ -124,10 +124,21 @@ enum AppRecipe {
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(
-                id: "exercises", title: T("q.exercises.title"), subtitle: T("q.exercises.sub"),
-                kind: .multiChoice(Exercise.allCases.map { exercise in
-                    OnboardingOption(exercise.rawValue, title: exercise.title, systemImage: exercise.symbol)
-                })
+                id: "equipment", title: T("q.equipment.title"), subtitle: T("q.equipment.sub"),
+                kind: .choice([
+                    OnboardingOption("gym", title: T("q.equipment.gym"), subtitle: T("q.equipment.gym.sub"), systemImage: "dumbbell.fill"),
+                    OnboardingOption("home", title: T("q.equipment.home"), subtitle: T("q.equipment.home.sub"), systemImage: "house.fill"),
+                    OnboardingOption("both", title: T("q.equipment.both"), systemImage: "arrow.left.arrow.right")
+                ])
+            ),
+            OnboardingQuestion(
+                id: "sessions", title: T("q.sessions.title"), subtitle: T("q.sessions.sub"),
+                kind: .choice([
+                    OnboardingOption("2", title: T("q.sessions.2")),
+                    OnboardingOption("3", title: T("q.sessions.3")),
+                    OnboardingOption("4", title: T("q.sessions.4")),
+                    OnboardingOption("5", title: T("q.sessions.5"))
+                ])
             ),
             OnboardingQuestion(
                 id: "experience", title: T("q.exp.title"),

@@ -28,7 +28,7 @@ struct HaltungscheckApp: App {
                     core.paywall = AppRecipe.paywall(plan: plan)
                 },
                 plan: { _, next in
-                    PlanRevealView(onContinue: next)
+                    DiaryPlanView(onContinue: next)
                 },
                 main: {
                     RootView()
