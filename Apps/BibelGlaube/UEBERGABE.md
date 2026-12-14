@@ -87,6 +87,21 @@ Nächste Schritte: offene Bedingungen aus abstimmung.md bauen (Lesen-Liste bei g
 neuer CI-Lauf nach Lauf 49318433968; früher: Urteile beider Prüfer → abstimmung.md + `bewertung`/`abstand`/`einigung` in frage-entwuerfe.json; bei Abweichung
 Runde 2 (Stellungnahme + Astra-Erwiderung, höchstens 3); Ergebnis bauen; CI-Ergebnis prüfen; NL/PL-Bibeltext (Aufgabe 30).
 
+## Stand 14.12.2026 ~17:55 UTC · Übergabe Teil 2 → Teil 3 (Konto 2)
+- Prüflauf 49318433968 (Konto 1) abgebrochen (Mac-Warteschlange, kein Codefehler). Neu: Zweig claude/bibel-lauf = aktueller Stand + aktive_apps
+  „BibelGlaube“, CI-Lauf **49340321451** gestartet (enthält Stiller Abschluss, Heute lesen). Ergebnis prüfen; bei Fehler beheben, neuer Lauf.
+- Astra: `frage-design-bibel-entwurf-1` (eigene Entwürfe, 18:35) steht offen in anfrage.txt; Gegenlesen-Lauf lief/stand an. Nie parallel
+  starten (auftraege 20:20): nur dispatchen, wenn kein „Konzept-Gegenlesen“-Lauf läuft. Ergebnis docs/qualitaet/gegenlesen/frage-design-bibel-entwurf-1.md:
+  HTML-Varianten nach Apps/BibelGlaube/entwuerfe/astra/ rendern (Stil-Variablen aus Astras Grundstil; Erzeuger-Muster werkzeuge/gen_abstimmung_bilder.py),
+  dann Runde 3 blind über ALLE Entwürfe (Claude-Unter-Agent + Astra), Ergebnis ohne Rückfrage bauen. Zeile danach mit „# erledigt“ markieren.
+- Offen aus Abstimmung (entwuerfe/abstimmung.md, Tabelle „Ergebnis“): Lesen-Aktionen als Liste bei großer Schrift, Eingabefeld „Joh 3,16“ in der
+  Stellenwahl, Ich: Lesezeichen/Gebete als feste Zugänge + Datenschutzsatz „Ohne Konto. Deine Einträge werden lokal gespeichert.“, Heute: nächste Zeile
+  „Psalm 24 lesen →“, Gebete nur als „Gebetsliste · n Anliegen“; Pläne: Rückstand ruhig statt Gold. Neue Texte FR–PL nicht gegengelesen.
+- Neue Aufträge (koordination/auftraege.md, noch NICHT begonnen): 19:15 Hürden in koordination/HUERDEN.md; 19:30 Recherche-Mindestumfang
+  (≥15 Videos, App Store DE/US, ≥40 Bewertungen …; Netz für youversion/App Store/YouTube hier gesperrt → als Hürde führen); 19:40/19:50 Name + Logo +
+  Markenidee mit Astra (≥8 Namen, ≥3 Symbole, internationaler Name, Abschnitt „Marke und Gestaltung“ in SOLL.md, Ablage Apps/BibelGlaube/marke/), Astra-Rahmen 80 $.
+- Wecker: „Wecker › Bibel & Glaube (stündlich)“ trig_01F3sG9uUiLXkb4ez3TL6KBQ – wird auf den Nachfolger umgestellt.
+
 ## Nächste Schritte (ältere Liste)
 1. Wahl des Inhabers zur Entwurfsseite abwarten und einarbeiten (bis dahin gilt Platz 1).
 2. Ersten Bau nur mit Ja der Steuerung: die App steht nicht in `scripts/aktive_apps.txt` (darf von hier nicht geändert
