@@ -77,3 +77,16 @@ H-Katalog-Quelle (BfJ-Register, US-Verwalter: Nutzungsrechte, Pflege).
 2. 8 Sprachen + Sprachumschalter (Profil → Sprache, sofort wirksam), Store-Texte und Bildschirmfotos je Sprache.
 3. Reihenfolge: Name → Markenidee (1 Satz) → Logo/App-Symbol → Grundstile aus der Markenidee → Bildschirm-Varianten; alles sichtbar zusammengehörig.
    Ergebnisse in `Apps/Sammelklagen/marke/` (auch verworfene Vorschläge).
+
+## 16. Nachbesserung nach 19 Videos (14.12.2026, Annahmen)
+| Nr. | Punkt | Begründung (Video) |
+|---|---|---|
+| P11 | **Prüfen ohne Foto:** auf „Prüfen“ zusätzlich 2 Felder (Flug-/Zugnummer + Datum) → Ergebnis in 3 Tipps | Flightright-Muster (Video 12); Foto bleibt Hauptweg |
+| P12 | Kennzeichen je Verfahren: „kein Beleg nötig“ / „Beleg nötig“ / „Frist“ / „demnächst“ (mit Erinnerung) | Settlemate-Abzeichen (Video 1) |
+| P13 | Ehrliche Erwartung: je Verfahren „dauert oft 2–5 Jahre“, typische Beträge, Spanne statt „bis zu“ | Beschwerden (Video 11, 20) |
+| P14 | Vertrauensanker im Profil: wer die App macht, Impressum, „keine Kanzlei, kein Inkasso“, keine Bewertungs-Siegel | Gegenmuster Video 23 |
+| P15 | Einstieg ohne Konto, ohne Tracking-Abfrage, höchstens 3 Folien; Bezahlseite nie vor dem ersten Ergebnis | Gegenmuster Einstieg (17 Tipps + Bezahlschranke) |
+**Bewusst nicht** (Annahmen): Erfolgsprovision (Video-Empfehlung 3) – widerspricht „ohne Provision“ und wäre Inkasso (Erlaubnis nach RDG); Einreichen in der App für
+Verbandsklagen (Empfehlung 2) – das amtliche BfJ-Formular bleibt der Weg (RDG), wir begleiten Schritt für Schritt mit kopierfertigen Angaben; bei Fahrgastrechten
+geht das Anschreiben direkt aus der App (Mail/PDF teilen). Postfach-Durchsuchen („Autopilot“) – Daten bleiben auf dem Gerät.
+Entwürfe: Bildschirm 2 (Prüfen) um die 2 Felder ergänzen, Bildschirm 7 (Ich) um Vertrauensanker; in der Astra-Runde mitgeben.

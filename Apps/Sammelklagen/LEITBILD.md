@@ -70,3 +70,14 @@ nächster Versuch über den Video-Chat (Gemini sucht selbst), Aufgabe 5 bleibt o
   **Flightright/AirHelp**: Inkasso, 20–30 % Provision + MwSt. (pcwelt.de/article/2429617). Verbraucherzentrale: Ablehnung durch ein Portal heißt nicht, dass kein Anspruch besteht.
 - Folgerung: Häufigster „Geld zurück“-Anlass in Europa sind Fahrgastrechte (Flug VO 261/2004, Bahn VO 2021/782), nicht Verbandsklagen (wenige Verfahren je Jahr).
   → Soll-Ergänzung „Fahrgastrechte als zweites Modul“ (SOLL.md Abschnitt 14).
+
+## 7. Videos (19 ausgewertet, docs/leitbild/videos/Mitklage/, Zusammenfassung 14.12.2026 19:17 UTC, Gemini)
+- Menü Settlemate (Feb. 2025): 4 Reiter Home · Navigation · Claim · Profile (früher 5 mit zentralem „+“). Start: Begrüßung mit „bis zu … $ ausstehend“,
+  „Top matches“-Fallkarten mit Logo, Betrag, Abzeichen Berechtigung / Beleg nötig / Frist; Filter All · No proof · Coming Soon.
+- Einstieg: Tracking-Abfrage, 3 Werbefolien, 8 Ja/Nein-Fragen zu Marken, „geschätzte Summe“ (z. B. 4.052 $) mit Gegenwert-Vergleich, Sterne-Bitte – ca. 17 Tipps,
+  danach Bezahlseite (34,99 $/Jahr, 13,99 $/Monat, keine Probezeit). Anspruch stellen = Weiterleitung auf das externe Verwalter-Formular (ca. 12 Tipps).
+- Status: Zeitstrahl Eligibility → Submitted → Approved → Hearing → Payout Pending; Claimmoney „Wallet“ (Total Claimed / Pending, „Cash Out“).
+- Flightright: 2 Felder (Flugnummer, Datum) + „Jetzt prüfen“ = 3 Tipps; Provision ca. ein Drittel.
+- Verbandsklageregister/söp: kostenlos, Verbraucher behalten 100 %. Kein Video zeigt die BfJ-Anmeldung selbst.
+- Größte Klagen: keine Abwicklung in der App (nur Links), Lockfälle aus der Werbung fehlen, versteckte Gebühren, Gebühren fressen Kleinbeträge (oft < 100 $),
+  anonyme Betreiber mit falschen Bewertungs-Siegeln.
