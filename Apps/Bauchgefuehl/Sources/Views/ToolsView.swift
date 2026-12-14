@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Werkzeuge (wie Leitbild „Tools“): Kacheln zu allen Eintragungen, Listen und zum Bericht.
+/// Werkzeuge (wie Leitbild „Tools“) im Grundstil „Mutterpass“: Register in drei Gruppen statt Kacheln.
 struct ToolsView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
@@ -32,60 +32,62 @@ struct ToolsView: View {
         var isPlus: Bool { [.plan, .names, .bump, .report].contains(self) }
     }
 
+    /// Register wie im Vorsorgeheft: drei Gruppen, je Zeile Name und kurze Erklärung, Plus als Stempelwort.
+    private static let groups: [(key: String, tools: [Tool])] = [
+        ("tools.group.count", [.kicks, .contractions, .measure, .symptoms]),
+        ("tools.group.plan", [.appointments, .bag, .plan, .names, .bump]),
+        ("tools.group.food", [.lexicon, .checks, .report])
+    ]
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                    ForEach(Tool.allCases) { tool in
-                        if tool.isPlus && !core.purchases.isPremium {
-                            Button { core.isPaywallPresented = true } label: { tile(tool) }
-                                .buttonStyle(.plain)
-                        } else {
-                            NavigationLink { destination(tool) } label: { tile(tool) }
-                                .buttonStyle(.plain)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("tools.footer"))
+                        .font(Pass.body(14))
+                        .foregroundStyle(Pass.mute)
+                        .padding(.bottom, 8)
+                    ForEach(Self.groups, id: \.key) { group in
+                        Text(T(group.key).uppercased())
+                            .font(Pass.caption).tracking(0.9)
+                            .foregroundStyle(Pass.ink)
+                            .padding(.top, 18).padding(.bottom, 6)
+                            .accessibilityAddTraits(.isHeader)
+                        PassRule()
+                        ForEach(group.tools) { tool in
+                            if tool.isPlus && !core.purchases.isPremium {
+                                Button { core.isPaywallPresented = true } label: { row(tool) }
+                                    .buttonStyle(.plain)
+                            } else {
+                                NavigationLink { destination(tool) } label: { row(tool) }
+                                    .buttonStyle(.plain)
+                            }
+                            PassRule(strong: false)
                         }
                     }
                 }
-                .padding(20)
-                Text(T("tools.footer"))
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 100)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 100)
             }
-            .screenBackground()
+            .background(Pass.background.ignoresSafeArea())
             .navigationTitle(T("tab.tools"))
         }
     }
 
-    private func tile(_ tool: Tool) -> some View {
-        Card(padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: tool.symbol)
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(theme.accent)
-                        .frame(width: 40, height: 40)
-                        .background(theme.accent.opacity(0.12), in: Circle())
-                    Spacer()
-                    if tool.isPlus && !core.purchases.isPremium {
-                        Text(T("tools.plus")).font(theme.font(.caption2, weight: .bold))
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(theme.accentSecondary.opacity(0.25), in: Capsule())
-                    }
-                }
-                Text(T("tool.\(tool.rawValue)"))
-                    .font(theme.font(.headline))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                Text(T("tool.\(tool.rawValue).sub"))
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+    private func row(_ tool: Tool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Rectangle().fill(Pass.stamp).frame(width: 12, height: 2).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 5 }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("tool.\(tool.rawValue)")).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
+                Text(T("tool.\(tool.rawValue).sub")).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
             }
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+            Spacer(minLength: 8)
+            if tool.isPlus && !core.purchases.isPremium {
+                Text(T("tools.plus")).font(Pass.head(13, relativeTo: .footnote)).foregroundStyle(Pass.stamp)
+            }
         }
+        .padding(.vertical, 11)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 

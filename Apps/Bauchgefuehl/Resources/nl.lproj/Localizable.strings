@@ -855,3 +855,6 @@
 "ctr.col.duration" = "Duur";
 "ctr.col.interval" = "Tussentijd";
 "week.headline" = "Zo groot als %@";
+"tools.group.count" = "Tellen & meten";
+"tools.group.plan" = "Plannen & herinneren";
+"tools.group.food" = "Eten & verslagen";

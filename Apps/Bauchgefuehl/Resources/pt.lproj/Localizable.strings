@@ -855,3 +855,6 @@
 "ctr.col.duration" = "Duração";
 "ctr.col.interval" = "Intervalo";
 "week.headline" = "Do tamanho de %@";
+"tools.group.count" = "Contar e medir";
+"tools.group.plan" = "Planear e lembrar";
+"tools.group.food" = "Comida e relatórios";
