@@ -1,0 +1,29 @@
+{
+ "name": "Zyklusbuch hell (v3)",
+ "text": "Weiß und kühles Hellgrau, feine Karten, eine Akzentfarbe Koralle, Systemschrift, Zahlen gerundet und leicht.",
+ "vars": {
+  "--bg": "#F6F7F9",
+  "--surface": "#FFFFFF",
+  "--fg": "#111114",
+  "--mute": "#6B7280",
+  "--line": "#ECEDF0",
+  "--ac": "#F2655A",
+  "--ac-tint": "#FDEDEB",
+  "--on-ac": "#FFFFFF",
+  "--shadow": "0 4px 16px rgba(0,0,0,.05)",
+  "--radius": "20px",
+  "--font": "-apple-system, \"SF Pro Text\", \"SF Pro Display\", Inter, system-ui, sans-serif",
+  "--font-num": "ui-rounded, \"SF Pro Rounded\", -apple-system, \"SF Pro Display\", Inter, system-ui, sans-serif"
+ },
+ "dark": {
+  "--bg": "#0B0B0F",
+  "--surface": "#16171C",
+  "--fg": "#F4F4F6",
+  "--mute": "#9298A3",
+  "--line": "#26272E",
+  "--ac": "#F2655A",
+  "--ac-tint": "#3A2120",
+  "--on-ac": "#FFFFFF",
+  "--shadow": "0 0 0 1px #1F2026"
+ }
+}
