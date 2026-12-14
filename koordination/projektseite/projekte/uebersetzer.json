@@ -5,7 +5,7 @@
   "zustaendig": "Konto 2",
   "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
   "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
-  "aktualisiert": "2026-12-14 18:20 Wien",
+  "aktualisiert": "2026-12-14 22:10 Wien",
   "von": "1 App-Programmierung › Übersetzer (Teil 3), Konto 2",
   "ampel": "gruen",
   "fortschritt": 26,
@@ -229,7 +229,7 @@
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
       "status": "läuft",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "1. Lauf ohne freien Mac-Rechner abgebrochen (kein Code-Fehler); 2. Lauf 49392126209 gestartet 14.12. 22:05.",
       "link": ""
     },
     {
