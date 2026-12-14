@@ -3,6 +3,30 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Schwangerschaft (Ordner Bauchgefuehl) | Leitbild Pregnancy+ (Schwangerschaft+), Abgleich Nara, What to Expect, BabyCenter
+
+Chat „1 App-Programmierung › Schwangerschaft“ (Konto 1, Zweig `claude/schwangerschaft-leitbild`). Links aus der echten Websuche (14.12.2026).
+Ein echter Rundgang durch die aktuelle App wurde nicht gefunden; bitte trotzdem jedes Video auf Bildschirme auswerten. Je Video beschreiben:
+Menüleiste (Zahl, Namen, Reihenfolge der Reiter), Startseite (Fortschrittskarte, Woche/Tage bis Termin, Größenvergleich, 3D-Bild, Tagesartikel, Kacheln),
+Wochenseite Baby/Mutter, Zeitleiste, Werkzeuge (Tritte zählen: Ablauf und Tipps; Wehen-Timer: Start/Stopp, Dauer, Abstand, Hinweis Klinik; Gewicht;
+Termine; Kliniktasche; Geburtsplan; Babynamen; Bauchfotos), Einstieg/Fragebogen (Termin, letzte Periode, IVF, wer nutzt die App), Bezahlseite
+(wann, Stufen, Preise, Testzeit), Konto/Anmeldung. Nara: Eintragen für die Mutter, Reiter „Aktivität“/„Trends“, Export. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Bauchgefuehl/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | Pregnancy + | Pregnancy+ (offiziell) | https://www.youtube.com/watch?v=2G98ortgsm8 | Wochenansicht, Startseite |
+| 2 | IFA 2018 I Philips Pregnancy+ app | Philips | https://www.youtube.com/watch?v=a0RmGG08n8w | Rundgang, 3D, Menü |
+| 3 | App Schwangerschaft+: Gratis Premium-Version | Groupe Mutuel | https://www.youtube.com/watch?v=alSj9nDfag8 | deutsche Oberfläche, Premium-Werkzeuge |
+| 4 | Philips Avent Pregnancy+ App İle Adım Adım Annelik | Philips Avent | https://www.youtube.com/watch?v=U5alBsj0XIk | Bildschirme (Ton türkisch) |
+| 5 | Philips present the future of pregnancy | Philips | https://www.youtube.com/watch?v=TTHtMqHyU4w | Funktionen |
+| 6 | Anna empfiehlt Schwangerschafts-Apps | ? | https://www.youtube.com/watch?v=Cc0ggl-_rDc | deutscher Vergleich, Menüs |
+| 7 | THE BEST & WORST PREGNANCY APPS | ? | https://www.youtube.com/watch?v=lg_0uFNxq9Q | Vergleich What to Expect, BabyCenter, Pregnancy+ |
+| 8 | 4 BEST PREGNANCY APPS / IMO / 2024-2025 | ? | https://www.youtube.com/watch?v=CucrHVXN6Vs | Vergleich |
+| 9 | Top Pregnancy Apps 2024: 7 Best Choices | ? | https://www.youtube.com/watch?v=6lgCJFPTuLw | Vergleich |
+| 10 | Nara Baby Isn't Free Anymore? How to Export Your Data and Switch | ? | https://www.youtube.com/watch?v=2odIeU4cGWg | Nara: Bildschirme, Export, Bezahlseite |
+| 11 | Nara Baby or Huckleberry for tracking feeds? | ? | https://www.youtube.com/shorts/9Vfqhra8S9I | Nara: Eintragen |
+
 ## 2026-12-14 | Paket-Verfolgung (Ordner Paketlotse) | Leitbild pkge, Abgleich Parcel
 
 Chat „1 App-Programmierung › Paket-Verfolgung“ (Konto 1, Zweig `claude/paket-leitbild`). Links aus der echten Websuche
