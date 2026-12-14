@@ -74,7 +74,8 @@ Was ich sehe · Größe und Ausbreitung · Gesundheit und Fachbetrieb). Die alte
 | Bau nach Platz 1 + 8 Sprachen + Sprachauswahl | 14.12.2026 | erledigt (00739c72) |
 | Prüflauf grün | 14.12.2026 | erledigt (CI-Lauf 49291503649) |
 | Testversion auf TestFlight | 14.12.2026 | erledigt (Lauf 49295514019, hochgeladen) |
-| Testversion 2: Empfehlungen (Klarblau, Befund V3) | 14.12.2026 | Prüflauf läuft |
+| Testversion 2: Empfehlungen (Klarblau, Befund V3) | 15.12.2026 | Prüflauf 49302622524 zweimal ohne Mac-Rechner abgebrochen (GitHub-Engpass „not acquired by Runner“, kein Code-Fehler); beim nächsten Wecker einmal `rerun-failed-jobs`, dann TestFlight |
+| App-Store-Texte 8 Sprachen | 14.12.2026 | erledigt (`STORE.md`) |
 | Rückmeldung des Inhabers eingearbeitet | 23.12.2026 | offen |
 | App-Store-Texte und Bildschirmfotos in 8 Sprachen | 30.12.2026 | offen |
 | Freigabe nach Messlatte + Ja des Inhabers | 8.1.2027 | offen |
