@@ -8,7 +8,7 @@
  "aktualisiert": "2026-12-14",
  "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
  "ampel": "gruen",
- "fortschritt": 62,
+ "fortschritt": 64,
  "stand": "Name Etavo + App-Symbol eingebaut. Aussehen wird auf hell und leicht umgestellt (neue Entwürfe Claude + Astra). Testversion und zweiter Prüflauf warten auf den Mac-Rechner. 120 Übungsfragen.",
  "stand_datum": "2026-12-14",
  "naechstes": "Helle Entwürfe abstimmen und Platz 1 einbauen; Läufe auswerten → TestFlight; SOLL 9c (Suche, Abgabe-Sperre, Tipp).",
@@ -284,9 +284,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Texte 8 Sprachen Fassung 1 (Apps/Vorfahrt/store/texte.md); Astra-Gegenlesen frage-store-fuehrerschein-1 eingereiht; Bildschirmfotos folgen nach Grundstil v2",
    "link": "",
    "stunden": 4
   },
@@ -411,6 +411,17 @@
    "link": "Apps/Vorfahrt/entwuerfe/",
    "stunden": 6,
    "nr": 38
+  },
+  {
+   "phase": "Bau",
+   "titel": "Video-Abgleich Runde 2 (SOLL 9c): Freitextsuche, Abgabe-Bestätigung, Kurz-Tipp vor Erklärung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "gebaut + Tests (QuestionSearch, Tipp-Teilung), 183 Texte in 8 Sprachen",
+   "link": "Apps/Vorfahrt/Sources",
+   "stunden": 2,
+   "stunden_ist": 1,
+   "nr": 39
   }
  ],
  "meilensteine": [
@@ -481,6 +492,10 @@
   {
    "datum": "2026-12-14",
    "text": "Name Etavo + Symbol Etappen-E eingebaut; Umstellung auf hellen, leichten Grundstil begonnen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Fragensuche, Abgabe-Bestätigung, Kurz-Tipp gebaut; Store-Texte 8 Sprachen geschrieben, Astra liest gegen."
   }
  ],
  "ergebnisse": [
