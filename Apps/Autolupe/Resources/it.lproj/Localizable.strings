@@ -302,3 +302,33 @@
 "profile.data" = "I tuoi dati · %ld rapporti, %ld foto";
 "profile.data.text" = "Auto, rapporti, spunte e foto salvate sono nell'app su questo iPhone, senza account né cloud. «Elimina tutti i dati» li cancella.";
 "profile.data.error" = "Ultimo salvataggio non riuscito: %@";
+"vin.scan" = "Scansiona con la fotocamera";
+"vin.scan.title" = "Scansiona il numero di telaio";
+"vin.scan.hint" = "Inquadra il codice a barre nella portiera del conducente, la targhetta in basso sul parabrezza o il campo E del libretto.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "Vernice del parafango anteriore destro diversa";
+"demo.1.r" = "Controluce più chiara della portiera, superficie più fine: probabilmente riverniciata.";
+"demo.1.q" = "Il parafango è stato verniciato o sostituito? C'è una fattura?";
+"demo.2.t" = "Pneumatici anteriori solo 3,0 mm";
+"demo.2.r" = "Presto serviranno due pneumatici estivi nuovi.";
+"demo.2.q" = "Sono inclusi pneumatici invernali?";
+"demo.3.t" = "Fessura del cofano a destra 2 mm più larga";
+"demo.3.r" = "Può essere solo regolazione; chiedi insieme alla stazione 2.";
+"demo.3.q" = "L'auto ha avuto un danno davanti a destra?";
+"demo.4.t" = "Graffio sulla fiancata posteriore sinistra";
+"demo.4.r" = "Superficiale, fondo non visibile.";
+"demo.4.q" = "Il graffio è già considerato nel prezzo?";
+"demo.5.t" = "Colpi di sassi sul cofano";
+"demo.5.r" = "Molti piccoli colpi, tipici dell'autostrada.";
+"demo.6.t" = "Ammaccatura sul parafango anteriore destro";
+"demo.6.r" = "Il riflesso di luce si spezza.";
+"demo.6.q" = "Da dove viene l'ammaccatura?";
+"demo.7.t" = "Portiera posteriore sinistra di tonalità diversa";
+"demo.7.r" = "In luce radente più scura della portiera anteriore.";
+"demo.7.q" = "La portiera è stata verniciata?";
+"demo.8.t" = "Inizio di ruggine sul sottoporta destro";
+"demo.8.r" = "Bolle marroni al raccordo con il passaruota.";
+"demo.8.q" = "Il sottoporta è già stato trattato?";
+"demo.9.t" = "Pneumatici anteriori solo 2,1 mm";
+"demo.9.r" = "Appena sopra il limite di legge.";

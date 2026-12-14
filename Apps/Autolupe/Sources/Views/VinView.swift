@@ -15,6 +15,7 @@ struct VinView: View {
     @State private var text = ""
     @State private var showMore = false
     @State private var isSaving = false
+    @State private var showScanner = false
     @FocusState private var focused: Bool
 
     private var vin: VIN { VIN(text) }
@@ -39,6 +40,18 @@ struct VinView: View {
                             if cleaned != new { text = cleaned }
                         }
                         .accessibilityLabel(T("form.vin"))
+                    if VinScannerView.isAvailable {
+                        Button {
+                            focused = false
+                            showScanner = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Glyph(kind: .camera, size: 18)
+                                Text(T("vin.scan"))
+                            }
+                        }
+                        .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
+                    }
                     FinStrip(vin: vin, large: true)
                     status
                     if vin.isWellFormed {
@@ -59,6 +72,9 @@ struct VinView: View {
                     Button(T("common.close")) { dismiss() }
                 }
             }
+        }
+        .sheet(isPresented: $showScanner) {
+            VinScannerView { found in text = found.text }
         }
         .onAppear {
             if let car, !car.vin.isEmpty { text = car.vin } else { focused = true }

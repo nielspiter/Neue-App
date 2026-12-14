@@ -36,7 +36,7 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Autolupe fotografiert beim Rundgang die Stellen am Auto, die du prüfen willst."
+        NSCameraUsageDescription: "Autolupe fotografiert beim Rundgang die Stellen am Auto, die du prüfen willst, und liest die Fahrgestellnummer mit der Kamera."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

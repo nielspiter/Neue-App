@@ -302,3 +302,33 @@
 "profile.data" = "Twoje dane · raporty: %ld, zdjęcia: %ld";
 "profile.data.text" = "Auta, raporty, znaczniki i zapisane zdjęcia są w aplikacji na tym iPhonie, bez konta i chmury. „Usuń wszystkie dane” je kasuje.";
 "profile.data.error" = "Ostatni zapis nieudany: %@";
+"vin.scan" = "Zeskanuj aparatem";
+"vin.scan.title" = "Skanuj numer VIN";
+"vin.scan.hint" = "Skieruj aparat na kod kreskowy w drzwiach kierowcy, tabliczkę u dołu przedniej szyby lub pole E w dowodzie rejestracyjnym.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "Lakier przedniego prawego błotnika się różni";
+"demo.1.r" = "Pod światło jaśniejszy niż drzwi, gładsza powierzchnia – prawdopodobnie lakierowany.";
+"demo.1.q" = "Czy błotnik był lakierowany lub wymieniany? Jest faktura?";
+"demo.2.t" = "Opony przednie tylko 3,0 mm";
+"demo.2.r" = "Wkrótce trzeba będzie kupić dwie nowe opony letnie.";
+"demo.2.q" = "Czy w komplecie są opony zimowe?";
+"demo.3.t" = "Szczelina maski po prawej o 2 mm szersza";
+"demo.3.r" = "Może to tylko regulacja; zapytaj razem z punktem 2.";
+"demo.3.q" = "Czy auto miało uszkodzenie z przodu po prawej?";
+"demo.4.t" = "Rysa na tylnym lewym błotniku";
+"demo.4.r" = "Powierzchowna, podkład niewidoczny.";
+"demo.4.q" = "Czy rysa jest już uwzględniona w cenie?";
+"demo.5.t" = "Odpryski od kamieni na masce";
+"demo.5.r" = "Wiele drobnych odprysków, typowe dla autostrady.";
+"demo.6.t" = "Wgniecenie przedniego prawego błotnika";
+"demo.6.r" = "Odbicie światła się załamuje.";
+"demo.6.q" = "Skąd pochodzi wgniecenie?";
+"demo.7.t" = "Tylne lewe drzwi w innym odcieniu";
+"demo.7.r" = "W bocznym świetle ciemniejsze niż przednie drzwi.";
+"demo.7.q" = "Czy drzwi były lakierowane?";
+"demo.8.t" = "Początki rdzy na prawym progu";
+"demo.8.r" = "Brązowe pęcherze przy przejściu do nadkola.";
+"demo.8.q" = "Czy próg był już naprawiany?";
+"demo.9.t" = "Opony przednie tylko 2,1 mm";
+"demo.9.r" = "Tuż powyżej limitu prawnego.";

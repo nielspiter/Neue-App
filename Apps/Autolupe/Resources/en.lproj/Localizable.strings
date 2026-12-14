@@ -302,3 +302,33 @@
 "profile.data" = "Your data · %ld reports, %ld photos";
 "profile.data.text" = "Cars, reports, ticks and saved photos are stored in the app on this iPhone, without an account or cloud. \"Delete all data\" removes them.";
 "profile.data.error" = "Saving failed last time: %@";
+"vin.scan" = "Scan with the camera";
+"vin.scan.title" = "Scan VIN";
+"vin.scan.hint" = "Point the camera at the barcode in the driver's door, the plate at the bottom of the windscreen or the VIN on the registration document.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "Paint on front right wing differs";
+"demo.1.r" = "Lighter than the door against the light, finer surface – probably repainted.";
+"demo.1.q" = "Was the wing repainted or replaced? Is there an invoice?";
+"demo.2.t" = "Front tyres only 3.0 mm";
+"demo.2.r" = "Two new summer tyres will be due soon.";
+"demo.2.q" = "Does it come with winter tyres?";
+"demo.3.t" = "Bonnet gap on the right 2 mm wider";
+"demo.3.r" = "May just be adjustment; ask together with station 2.";
+"demo.3.q" = "Did the car have damage at the front right?";
+"demo.4.t" = "Scratch on rear left quarter panel";
+"demo.4.r" = "Superficial, primer not visible.";
+"demo.4.q" = "Is the scratch already reflected in the price?";
+"demo.5.t" = "Stone chips on bonnet";
+"demo.5.r" = "Many small chips, typical of motorway driving.";
+"demo.6.t" = "Dent in front right wing";
+"demo.6.r" = "The light reflection bends.";
+"demo.6.q" = "Where does the dent come from?";
+"demo.7.t" = "Rear left door different shade";
+"demo.7.r" = "Darker than the front door in raking light.";
+"demo.7.q" = "Was the door repainted?";
+"demo.8.t" = "Early rust on right sill";
+"demo.8.r" = "Brown blisters where it meets the wheel arch.";
+"demo.8.q" = "Has the sill been treated before?";
+"demo.9.t" = "Front tyres only 2.1 mm";
+"demo.9.r" = "Just above the legal limit.";

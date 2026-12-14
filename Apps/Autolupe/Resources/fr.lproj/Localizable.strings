@@ -302,3 +302,33 @@
 "profile.data" = "Vos données · %ld rapports, %ld photos";
 "profile.data.text" = "Voitures, rapports, coches et photos enregistrées sont dans l'app sur cet iPhone, sans compte ni cloud. « Supprimer toutes les données » les efface.";
 "profile.data.error" = "Dernier enregistrement échoué : %@";
+"vin.scan" = "Scanner avec l'appareil photo";
+"vin.scan.title" = "Scanner le numéro VIN";
+"vin.scan.hint" = "Visez le code-barres de la portière conducteur, la plaque en bas du pare-brise ou le champ E de la carte grise.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "Peinture de l'aile avant droite différente";
+"demo.1.r" = "Plus clair que la portière à contre-jour, surface plus fine – probablement repeinte.";
+"demo.1.q" = "L'aile a-t-elle été repeinte ou remplacée ? Y a-t-il une facture ?";
+"demo.2.t" = "Pneus avant à 3,0 mm seulement";
+"demo.2.r" = "Deux pneus été neufs seront bientôt nécessaires.";
+"demo.2.q" = "Des pneus hiver sont-ils fournis ?";
+"demo.3.t" = "Jeu du capot à droite 2 mm plus large";
+"demo.3.r" = "Peut être un simple réglage ; à demander avec l'étape 2.";
+"demo.3.q" = "La voiture a-t-elle eu un choc à l'avant droit ?";
+"demo.4.t" = "Rayure sur l'aile arrière gauche";
+"demo.4.r" = "Superficielle, apprêt non visible.";
+"demo.4.q" = "La rayure est-elle déjà comprise dans le prix ?";
+"demo.5.t" = "Impacts de gravillons sur le capot";
+"demo.5.r" = "Nombreux petits impacts, typiques de l'autoroute.";
+"demo.6.t" = "Bosse sur l'aile avant droite";
+"demo.6.r" = "Le reflet de lumière se casse.";
+"demo.6.q" = "D'où vient la bosse ?";
+"demo.7.t" = "Portière arrière gauche d'une autre teinte";
+"demo.7.r" = "Plus foncée que la portière avant en lumière rasante.";
+"demo.7.q" = "La portière a-t-elle été repeinte ?";
+"demo.8.t" = "Début de rouille sur le bas de caisse droit";
+"demo.8.r" = "Cloques brunes à la jonction avec le passage de roue.";
+"demo.8.q" = "Le bas de caisse a-t-il déjà été traité ?";
+"demo.9.t" = "Pneus avant à 2,1 mm seulement";
+"demo.9.r" = "Juste au-dessus de la limite légale.";
