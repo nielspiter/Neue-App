@@ -2,7 +2,7 @@
  "stand": "Konto 2 hat übernommen (14.12. abends). Erster Bau-Lauf auf GitHub läuft; Entwürfe werden nach den neuen Design-Regeln neu gemacht (5 eigene Grundstile, Abstimmung mit Astra).",
  "stand_datum": "2026-12-14",
  "ampel": "gelb",
- "fortschritt": 45,
+ "fortschritt": 50,
  "naechstes": "Neue Entwürfe + Astra-Abstimmung, dann App auf Platz 1 umstellen; Testversion ca. 18.12.",
  "niels_muss": "Nichts – Platz 1 nach der Astra-Abstimmung gilt als von Ihnen freigegeben.",
  "leitbild": "Flo",
@@ -289,18 +289,76 @@
    "status": "laeuft",
    "stunden": 2,
    "datum": "",
-   "ergebnis": "Runde 1 angemeldet (frage-design-zyklus-1)"
+   "ergebnis": "Runde 1 angemeldet (frage-design-zyklus-1) + Astra entwirft selbst (frage-design-zyklus-entwurf-1)"
   },
   {
    "nr": 19,
    "phase": "Entwürfe",
    "titel": "App auf den abgestimmten Platz 1 umstellen (zentrale Stil-Werte, eigene Schriften)",
-   "status": "laeuft",
+   "status": "erledigt",
    "stunden": 4,
-   "datum": ""
+   "datum": "2026-12-14",
+   "stunden_ist": 1,
+   "ergebnis": "Umbau Taschenkalender (a4ea981be); Prüflauf 2 läuft (Lauf 49327815107)"
   },
   {
    "nr": 20,
+   "phase": "Recherche",
+   "titel": "Recherche Videos (Ziel ≥ 15; bisher 10)",
+   "status": "laeuft",
+   "stunden": 2,
+   "datum": ""
+  },
+  {
+   "nr": 21,
+   "phase": "Recherche",
+   "titel": "Recherche Internet (App Store DE/US, Hilfe, ≥ 40 Bewertungen, Foren, Quellen mit Link)",
+   "status": "laeuft",
+   "stunden": 3,
+   "datum": ""
+  },
+  {
+   "nr": 22,
+   "phase": "Recherche",
+   "titel": "Funktionsliste Flo vollständig + Bedienwege-Karte, Gegenlesen durch Astra",
+   "status": "laeuft",
+   "stunden": 1.5,
+   "datum": ""
+  },
+  {
+   "nr": 23,
+   "phase": "Marke",
+   "titel": "Name: je ≥ 8 Vorschläge Claude + Astra, Prüfung (App Store, Marke, Domain, 8 Sprachen), Abstimmung bis 3 Runden",
+   "status": "laeuft",
+   "stunden": 2,
+   "datum": ""
+  },
+  {
+   "nr": 24,
+   "phase": "Marke",
+   "titel": "App-Symbol: je ≥ 3 Entwürfe Claude + Astra, Probebild Startbildschirm, Abstimmung",
+   "status": "laeuft",
+   "stunden": 2,
+   "datum": ""
+  },
+  {
+   "nr": 25,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Name/Marke vor Veröffentlichung prüfen (DPMA/EUIPO)",
+   "status": "offen",
+   "stunden": 0.5,
+   "datum": ""
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Fruchtbare Tage anzeigen (nur geschätzt, nicht zur Verhütung) – Ja des Inhabers vor Veröffentlichung",
+   "status": "offen",
+   "stunden": 0.2,
+   "datum": ""
+  },
+  {
+   "nr": 27,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
    "status": "erledigt",
@@ -311,7 +369,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 21,
+   "nr": 28,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
    "status": "erledigt",
@@ -322,7 +380,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 22,
+   "nr": 29,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
    "status": "erledigt",
@@ -333,7 +391,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 23,
+   "nr": 30,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
    "status": "erledigt",
@@ -344,7 +402,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 24,
+   "nr": 31,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
    "status": "erledigt",
@@ -355,7 +413,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 25,
+   "nr": 32,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
    "status": "erledigt",
@@ -372,11 +430,11 @@
    "datum": "2026-12-14",
    "ergebnis": "Übersetzungen von einem zweiten Modell erstellt und geprüft (Platzhalter, Schlüssel); Gegenlesen durch Muttersprach-Prüfung offen.",
    "link": "",
-   "nr": 26,
+   "nr": 33,
    "stunden": 4
   },
   {
-   "nr": 27,
+   "nr": 34,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
    "status": "erledigt",
@@ -387,17 +445,17 @@
    "stunden_ist": 1
   },
   {
-   "nr": 28,
+   "nr": 35,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 49319633276 auf Prüf-Zweig claude/zyklus-lauf (nur Bau-Liste geändert, nie einmischen).",
+   "ergebnis": "Lauf 49327815107 (claude/zyklus-lauf, Stil Taschenkalender)",
    "link": "",
    "stunden": 2
   },
   {
-   "nr": 29,
+   "nr": 36,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "offen",
@@ -407,7 +465,7 @@
    "stunden": 2
   },
   {
-   "nr": 30,
+   "nr": 37,
    "phase": "Test",
    "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
    "status": "offen",
@@ -417,7 +475,7 @@
    "stunden": 2
   },
   {
-   "nr": 31,
+   "nr": 38,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "offen",
@@ -427,7 +485,7 @@
    "stunden": 1.5
   },
   {
-   "nr": 32,
+   "nr": 39,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
    "status": "offen",
@@ -437,7 +495,7 @@
    "stunden": 1.5
   },
   {
-   "nr": 33,
+   "nr": 40,
    "phase": "Veröffentlichung",
    "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
    "status": "offen",
@@ -447,7 +505,7 @@
    "stunden": 1.5
   },
   {
-   "nr": 34,
+   "nr": 41,
    "phase": "Veröffentlichung",
    "titel": "Veröffentlichung im App Store",
    "status": "offen",
@@ -502,6 +560,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "App auf neuen Stil umgebaut; Prüflauf 2 läuft; Astra entwirft mit; Recherche und Name/Logo gestartet."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Entwürfe v2 fertig und bewertet (zwei Prüfer), Astra-Abstimmung angemeldet, Umbau auf neuen Stil begonnen."
   },
   {
@@ -525,6 +587,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14 20:30 Wien",
+ "aktualisiert": "2026-12-14 17:20 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
