@@ -7,3 +7,4 @@
 | 14.12.2026 ca. 17:45 (Teil 2) | 2 | „übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker“ (Startauftrag Teil 2) | Bau-Zweig eingemischt; App-Gerüst und 7 Bildschirme nach Platz 1 (Stil Stellwerk), Texte DE/EN + 6 Sprachen, Symbol; Prüflauf angestoßen |
 | 14.12.2026 ca. 22:05 (Teil 2) | 2 | Stündliche Runde | Prüflauf grün (Bau + Tests Schaltpult); Namens-Auftrag an Astra gestellt; Übergabe an Teil 3 |
 | 14.12. 22:05–22:45 | Konto 2, Teil 3 | „übernimm alle Apps … jeden Chat mit stündlichem Wecker“ (Steuerung) | Namensprüfung (Lampio vorläufig), Logo-Entwürfe A–F + Astra-Auftrag, Google TV / Android TV gebaut, Typenschild → Suche mit Marke; Prüfläufe ef3826d9, 1c0b8a1d |
+| 14.12. 22:45–23:50 | Konto 2, Teil 3 | (Fortsetzung) | Name Zapuno mit Astra entschieden und in der App umgestellt, Farbtasten, App-Starter Google TV, STORE.md, blinde Zweitprüfung, Hinweistexte 15 pt; Prüflauf 49399181602 |

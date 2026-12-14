@@ -32,7 +32,7 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
-## Stand Teil 3 (23:30 Wien)
+## Stand Teil 3 (23:50 Wien)
 - **Name entschieden: „Zapuno“** (Claude + Astra einig; Astra `frage-name-schaltpult-1.md` auf cznay1, Entscheidung in koordination/entscheidungen/fernbedienung.md).
   Sichtbarer Name umgestellt: CFBundleDisplayName, Kamera-/Netzwerk-Texte, alle 8 Sprachen, Anzeige am Fernseher (Samsung/LG/Google TV), Recipe.displayName.
   Intern bleibt „Schaltpult“ (Ordner, Zweig, Ziel, Kauf-IDs `schaltpult.voll.*`). Reserve-Namen: Telemano, Dialto. Marken-/Domainprüfung = Hürde.
@@ -45,12 +45,15 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - Typenschild-Ergebnis „Gerät suchen“ setzt `nav.expectedBrand`: Suche startet sofort, prüft die Marke zuerst, sortiert sie nach oben.
 - STORE.md (Store-Paket Entwurf, DE/EN voll, 6 Sprachen Kurztexte, Längen geprüft).
 - Recherche: 32 Videos ausgewertet (docs/leitbild/videos/Schaltpult auf cznay1) → Mindestumfang Videos erfüllt; Farbtasten-Lücke daraus geschlossen.
-- Prüfläufe: 1c0b8a1d (Lauf 49393687261, Mac-Bau stand ab 21:15 UTC in der Warteschlange) und 70a73a33 (Lauf 49398363366, alles bis Zapuno-Name)
-  – Ergebnis prüfen: `gh api repos/nielspiter/neue-app/actions/runs/49398363366/jobs`. Bei Rot: Log des Jobs „App bauen (Schaltpult)“ lesen, beheben.
+- Blinde Zweitprüfung (Unter-Agent) in `entwuerfe/bewertung.md` Abschnitt 3: Pult/Tafel/Geräte bestätigt; im Mittel vorn: Typenschild „Urteil zuerst“,
+  Prüfung „Signalreihe“, Bezahlseite „Ein Satz“ – endgültig nach Astra `frage-design-schaltpult-entwurf-1` (drei Bewerter). Hinweistexte auf ≥ 15 pt angehoben.
+- Prüfläufe: 1c0b8a1d (Lauf 49393687261, Mac-Bau in der Warteschlange) und **e346931e (Lauf 49399181602, enthält ALLES aus Teil 3)**
+  – Ergebnis prüfen: `gh api repos/nielspiter/neue-app/actions/runs/49399181602/jobs`. Bei Rot: Log des Jobs „App bauen (Schaltpult)“
+  (`gh api repos/nielspiter/neue-app/actions/jobs/<id>/logs | grep -B2 -A6 "error:"`) lesen, beheben, neu pushen (ohne [skip ci]).
 
 ## Nächste Schritte Teil 4 (bzw. weiter Teil 3)
-1. Prüflauf 49398363366 auswerten (AndroidTV.swift ist neu und ungetestet kompiliert – mögliche Stellen: sec_protocol-Aufrufe, withTimeout-Closures).
-2. Astra-Ergebnisse `frage-logo-schaltpult-1.md` und `frage-design-schaltpult-entwurf-1.md` (cznay1 docs/qualitaet/gegenlesen/) einarbeiten; Logo Platz 1
+1. Prüflauf 49399181602 auswerten (AndroidTV.swift ist neu und ungetestet kompiliert – mögliche Stellen: sec_protocol-Aufrufe, withTimeout-Closures).
+2. Astra-Ergebnisse `frage-logo-schaltpult-1.md` und `frage-design-schaltpult-entwurf-1.md` (danach drei Wechsel aus bewertung.md Abschnitt 3 entscheiden und bauen; Befund „Gelb nur für die Hauptaktion“ umsetzen) (cznay1 docs/qualitaet/gegenlesen/) einarbeiten; Logo Platz 1
    als AppIcon (1024er PNG aus SVG mit Playwright rendern), Abstimmung bis 3 Runden.
 3. Google TV: Texteingabe (RemoteImeBatchEdit, Feld 21); 45/75-Video-Nachbesserung (SOLL 23:40) wenn der Video-Chat neue Auswertungen liefert.
 4. ≥ 40 Bewertungen auswerten (rohdaten), blinde Zweitprüfung der Entwürfe (Unter-Agent).
