@@ -3,33 +3,34 @@
  "name": "Hausaufgaben-Hilfe (Rotstift)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
+ "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "aktualisiert": "2026-12-14 20:30 Wien",
+ "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 4,
+ "stand": "Leitbild erste Fassung (Apps/Rotstift/LEITBILD.md, Zweig claude/hausaufgaben-leitbild); App-Code Rotstift besteht schon (Prüfung 81,1).",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Videos Gauth auswerten, dann SOLL.md mit Leitbild-Abgleich und Kein-KI-Look, dann Entwürfe.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer Gauth (US 4,8 / ca. 1,4 Mio.); Umsatz öffentlich nicht belegt (Annahme).",
+   "link": "Apps/Rotstift/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Text, Preise (11,99 $/Monat, 99,99 $/Jahr) erfasst; Bildschirmfotos über Videos.",
    "link": ""
   },
   {
@@ -284,5 +285,14 @@
   }
  ],
  "verlauf": [],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Gauth, erste Fassung",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Rotstift/LEITBILD.md",
+   "zweig": "claude/hausaufgaben-leitbild"
+  }
+ ],
+ "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich"
 }

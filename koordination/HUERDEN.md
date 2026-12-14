@@ -15,6 +15,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | wiederwert | Schriften Bricolage Grotesque, DM Mono | Lizenz | SIL Open Font License, Lizenztexte in Resources/Fonts | Chat | erledigt 14.12. |
 | kartenwert | Kartensprache an die KI | Daten verlassen das Handy | Frage auf der Projektseite | Inhaber | offen |
 | alle Apps | App-Store-Einträge (App Store Connect) | Apple | je App anlegen | Inhaber | offen |
+| hausaufgaben | Arbeiten von Kindern an einen KI-Dienst (USA), Jugendschutz, Schulrecht | Recht/Daten | Rechtsprüfung vor Veröffentlichung; bis dahin Schwärzen von Namen, nichts gespeichert | Inhaber | offen |
 | vpn | Anbieter-Server (nur Option; Heimtunnel nutzt den eigenen Router des Nutzers) | Geld/Vertrag | nur falls später gewünscht Anbieter wählen | Inhaber | offen (nicht nötig für Fassung 1) |
 | vpn | Apple-Richtlinie 5.4: VPN-Apps nur von als Organisation angemeldeten Entwicklern; Inhaber ist Einzelperson | Apple/Konto | Klären, ob reiner Client zum eigenen Router betroffen ist (App Review fragen) oder Umstellung auf Organisation (D-U-N-S) | Inhaber | offen, vor Veröffentlichung |
 | vpn | Berechtigung „Personal VPN“ und WLAN-Info im Apple-Entwicklerkonto für com.nielspiter.heimtunnel | Apple | beim Anlegen der App-ID ankreuzen | Inhaber/Chat | offen |

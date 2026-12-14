@@ -18,6 +18,22 @@ Sicherheit/Alternativen, Giftigkeit), „Diagnose“ (Fotos, Ergebnis, Behandlun
 | 4 | PictureThis App Review | ? | https://www.youtube.com/watch?v=sQ-gI0Jd19U | Diagnose, Garten |
 | 5 | Apps im Unterricht: Picture This identifiziert Pflanzen per Foto | ? | https://www.youtube.com/watch?v=ovKeVZapMMw | deutsche Oberfläche |
 | 6 | PictureThis - Plant Identifier - App Preview | ? | https://www.youtube.com/watch?v=PKMqmXHCr9o | offizielle Vorschau, Menü |
+## 2026-12-14 | Hausaufgaben-Hilfe (Ordner Rotstift) | Leitbild Gauth (ByteDance), Abgleich GradeUp
+
+Chat „1 App-Programmierung › Hausaufgaben-Hilfe“ (Konto 1, Zweig `claude/hausaufgaben-leitbild`). Links aus der echten Websuche (14.12.2026).
+Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge), Startseite/Kamera (Zuschnitt, Fächerwahl), Ablauf „Foto → Lösung“ Schritt für Schritt mit Zahl der Tipps,
+Ergebnis-Ansicht (Schritte, Erklären, Chat, Live Tutor), Verlauf/Lesezeichen, Einstieg/Fragebogen, Anmeldung (Apple/Google), Bezahlseite (wann, Stufen, Preise, Testzeit),
+Gratis-Grenze, Werbung. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Rotstift/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | Gauth App Review 2025 | ? | https://www.youtube.com/watch?v=5I97Ru5LCVg | Rundgang, Menü |
+| 2 | Gauth App Review 2025 | ? | https://www.youtube.com/watch?v=WbW2Gg5swOs | Rundgang, Abläufe |
+| 3 | The Truth About Gauth AI: Free vs. Paid (Gauth Plus) | ? | https://www.youtube.com/watch?v=XrnY1K7pMyw | Bezahlseite, Gratis-Grenze |
+| 4 | Gauth Live Tutor Review | ? | https://www.youtube.com/watch?v=NHtjKL-3q64 | Ergebnis, Erklären |
+| 5 | Gauth App Review: Reliable AI Study Companion? | ? | https://www.youtube.com/watch?v=trUAax4tnYI | Einstieg, Fragebogen |
+| 6 | I Tested Gauth AI Study Assistant for 7 Days | ? | https://www.youtube.com/watch?v=OegQVogOAmk | Verlauf, Langzeit |
+| 7 | This AI App Solves Math, Science & More (2026) | ? | https://www.youtube.com/watch?v=til9w1radLw | aktuelle Oberfläche |
 
 ## 2026-12-14 | Schlaf-Tagebuch (Ordner SchlafTagebuch, App „Nachtbuch“) | Leitbild Sleep Cycle
 
