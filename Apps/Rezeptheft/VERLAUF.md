@@ -3,4 +3,5 @@
 Regel (Steuerung, SOLL.md Nachtrag 14.12. 02:20/02:40 Wien): neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 13:50 Wien · Konto 1 · Steuerung (Nachfolger-Chat, Startauftrag `koordination/start/rezepte.md`: „lesen und befolgen, ohne Rückfragen“) · `SOLL.md`, `APP.md`, Entwurfs-Auftrag; Entwürfe Satz A/B laufen.
 - 14.12. Wien · Konto 1 · Steuerung (Startauftrag `koordination/start/rezepte.md`, Anweisung des Inhabers 14.12.: „dass an allen 20 Apps begonnen wird und dass dort die Aufgaben auch parallel abgearbeitet werden, ohne Unterbrechung“) · Zweig `claude/rezepte-leitbild` angelegt; Leitbild ReciMe (`LEITBILD.md`, Schritte 1–5 und 7–8); 7 Video-Links in `docs/leitbild/videos/auftraege.md` (cznay1); Entscheidungsdatei `koordination/entscheidungen/rezepte.md`.

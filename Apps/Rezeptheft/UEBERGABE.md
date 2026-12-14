@@ -12,10 +12,14 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - 14.12.: `LEITBILD.md` (ReciMe; Recherche nur über Websuche, Apple- und ReciMe-Seiten hier gesperrt). Video-Auftrag mit 7 Links
   (cznay1 `docs/leitbild/videos/auftraege.md`), Auswertung steht aus (`docs/leitbild/videos/Rezeptheft/`).
 
+- 14.12. (Nachfolger-Chat): `SOLL.md` + `APP.md` (Variante dock/segments/tiles/mittig/planThenMain/calm/rings/rounded/stepper/
+  outlined/rounded-gradient/grouped/serif-heavy, Abstand ≥ 8 von 15; Preis 35,99 €/Jahr, 5,49 €/Monat; Datenblatt: nichts verlässt
+  das Gerät). Entwurfs-Auftrag `entwuerfe/AUFTRAG.md` (8 Bildschirme), Satz A und Satz B (zweites Modell) in Arbeit.
+
 ## Nächster Schritt
-1. `SOLL.md` + `APP.md` (Variante, Preis, Datenblatt).
-2. Entwürfe Satz A/B, Rangliste, Entwurfsseite.
-3. Bau mit Platz 1 bis zur ersten Testversion.
+1. Entwürfe Satz A/B rendern, Rangliste Platz 1–4, Entwurfsseite (Artifact) veröffentlichen.
+2. Bau mit Platz 1 bis zur ersten Testversion (Vorlage für eine App ohne Foto-KI mit eigener Leiste: `Apps/BibelGlaube` auf `claude/bibel-leitbild`).
+3. Sprachen DE, EN, FR, ES, IT, PT, NL, PL + Sprachauswahl im Profil (SOLL.md 04:30/04:40).
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
