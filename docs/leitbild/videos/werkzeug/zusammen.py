@@ -32,6 +32,10 @@ for o in ordner:
     if not files: continue
     m = re.search(r"## 2026\S* \| (.+?) \(Ordner " + o + r"[^)]*\) \| .+?\n(.*?)\n\|", auftr, re.S)
     auftrag = m.group(2).strip() if m else ""
+    if not auftrag:
+        for b in re.split(r"\n(?=## )", auftr):
+            if f"docs/leitbild/videos/{o}/" in b:
+                auftrag = b.split("\n|")[0]; break
     texte = "\n\n---\n\n".join(open(f).read() for f in files)
     body = {"model": MODEL, "messages": [{"role": "user", "content": FRAGE.format(auftrag=auftrag, texte=texte)}]}
     for v in range(4):

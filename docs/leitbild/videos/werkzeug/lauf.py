@@ -9,19 +9,37 @@ MODEL = os.environ.get("MODEL", "gemini-3.5-flash")
 BASE = os.path.join(ROOT, "docs/leitbild/videos")
 LOG = os.path.join(BASE, "kosten.csv")
 
-text = open(os.path.join(BASE, "auftraege.md")).read()
-blocks = re.split(r"\n(?=## 2026)", text)
+def bloecke(datei):
+    """Liefert (app, ordner, leitbild, auftrag, tabellenzeilen) je Block mit '## '-Kopf.
+    Ordner aus '(Ordner X…)' im Kopf, sonst aus 'Ablage: docs/leitbild/videos/X/'."""
+    if not os.path.exists(datei):
+        return []
+    out = []
+    for b in re.split(r"\n(?=## )", open(datei).read()):
+        if not b.startswith("## "):
+            continue
+        kopf = b.splitlines()[0][3:]
+        m = re.search(r"\(Ordner (\w+)", kopf) or re.search(r"Ablage: `?docs/leitbild/videos/(\w+)/", b)
+        if not m:
+            continue
+        ordner = m.group(1)
+        teile = [t.strip() for t in kopf.split("|")]
+        app = re.sub(r"\s*\(Ordner.*?\)", "", teile[1] if len(teile) > 1 else teile[0]).strip()
+        leitbild = teile[2] if len(teile) > 2 else kopf
+        teil = b.split("\n|")[0]
+        auftrag = "\n".join(teil.splitlines()[1:]).strip()
+        rows = [l for l in b.splitlines() if l.startswith("|") and "youtube.com" in l]
+        out.append((app, ordner, leitbild, auftrag, rows))
+    return out
+
+alle = bloecke(os.path.join(BASE, "auftraege.md"))
+ursprung = {o: (a, l, t) for a, o, l, t, _ in alle if t}
+alle += [(a, o, l, (ursprung.get(o, ("", "", ""))[2] + "\n" + t).strip(), r)
+         for a, o, l, t, r in bloecke(os.path.join(BASE, "nachsuche.md"))]
 jobs = []
-for b in blocks:
-    m = re.match(r"## (\S+) \| (.+?) \(Ordner (\w+)[^)]*\) \| (.+)", b)
-    if not m:
-        continue
-    datum, app, ordner, leitbild = m.groups()
+for app, ordner, leitbild, auftrag, rows in alle:
     if NUR and ordner not in NUR:
         continue
-    teil = b.split("\n|")[0]
-    auftrag = "\n".join(l for l in teil.splitlines()[1:]).strip()
-    rows = [l for l in b.splitlines() if l.startswith("|") and "youtube.com" in l]
     for r in rows:
         cells = [c.strip() for c in r.strip("|").split("|")]
         nr = cells[0]
@@ -58,10 +76,25 @@ Je Punkt des Auftrags eine Unterüberschrift mit den Befunden.
 3–7 Stichpunkte: Muster, Stärken, Schwächen, Beschwerden, die man beim Nachbauen der Menüführung beachten sollte.
 """
 
+def kosten_usd():
+    try:
+        import csv
+        r = list(csv.DictReader(open(LOG)))
+        return sum(int(x["tokens_ein"]) * 2.0e-6 + int(x["tokens_aus"]) * 12.0e-6 for x in r)
+    except Exception:
+        return 0.0
+
+CAP = float(os.environ.get("CAP_USD", "0") or 0)  # Kostenbremse (Schätzung nach kosten.csv); 0 = aus
+ZIEL = int(os.environ.get("ZIEL", "0") or 0)       # höchstens so viele ausgewertete Videos je Ordner; 0 = alle
+
 def call(job):
     out = os.path.join(BASE, job["ordner"], f"video-{int(job['nr']):02d}-{job['vid']}.md")
     if os.path.exists(out):
         return job, "schon da", 0, 0
+    if CAP and kosten_usd() >= CAP:
+        return job, "Kostenbremse", 0, 0
+    if ZIEL and len([f for f in os.listdir(os.path.join(BASE, job["ordner"])) if f.startswith("video-")] if os.path.isdir(os.path.join(BASE, job["ordner"])) else []) >= ZIEL:
+        return job, "Ziel erreicht", 0, 0
     prompt = FRAGE.format(**job)
     body = {"model": MODEL, "messages": [{"role": "user", "content": [
         {"type": "text", "text": prompt},
@@ -100,6 +133,15 @@ def call(job):
 if not os.path.exists(LOG):
     open(LOG, "w").write("zeit,ordner,nr,video,modell,tokens_ein,tokens_aus\n")
 print(f"{len(jobs)} Videos", flush=True)
+# Reihenfolge: Ordner mit den wenigsten fertigen Videos zuerst, rundenweise je ein Video je Ordner
+def fertig(o):
+    d = os.path.join(BASE, o)
+    return len([f for f in os.listdir(d) if f.startswith("video-")]) if os.path.isdir(d) else 0
+gruppen = {}
+for j in jobs:
+    gruppen.setdefault(j["ordner"], []).append(j)
+reihen = sorted(gruppen.values(), key=lambda g: fertig(g[0]["ordner"]))
+jobs = [g[i] for i in range(max([len(g) for g in reihen] or [0])) for g in reihen if i < len(g)]
 with cf.ThreadPoolExecutor(int(os.environ.get("PAR", "6"))) as ex:
     for job, st, pin, pout in ex.map(call, jobs):
         print(job["ordner"], job["nr"], job["vid"], st, pin, pout, flush=True)
