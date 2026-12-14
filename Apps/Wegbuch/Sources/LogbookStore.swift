@@ -24,6 +24,9 @@ final class LogbookStore {
     private(set) var lastError: String?
     /// Zeitpunkt der letzten exportierten Datensicherung (nur hier vermerkt; wo die Datei liegt, weiß die App nicht).
     private(set) var lastBackup: Date?
+    /// Einordnungen, die noch zurückgenommen werden können (5 Sekunden, `PendingSorts`). Erst danach stehen sie im Buch.
+    private(set) var pending = PendingSorts()
+    @ObservationIgnored private var pendingTask: Task<Void, Never>?
 
     private enum Keys {
         static let vehicles = "wb.vehicles"
@@ -71,7 +74,8 @@ final class LogbookStore {
             .sorted { $0.time > $1.time }
     }
 
-    var openTrips: [Trip] { Rules.inbox(trips) }
+    /// Offene Fahrten im Eingang; gerade eingeordnete (noch rückgängig zu machende) zählen nicht mehr dazu.
+    var openTrips: [Trip] { pending.hiding(Rules.inbox(trips)) }
 
     var activeVehicle: Vehicle? { vehicles.first { $0.id == activeVehicleID } }
 
@@ -172,6 +176,65 @@ final class LogbookStore {
         return (count, split.incomplete.count)
     }
 
+    // MARK: Einordnen mit „Rückgängig“
+
+    /// Wisch im Eingang: ordnet ein wie `classify`, schreibt aber erst nach `PendingSorts.undoSeconds` ins Buch.
+    func stageClassify(_ trip: Trip, as purpose: Purpose, now: Date = .now) {
+        guard trip.isOpen else { return }
+        var next = Rules.applying(purpose, suggestion: suggestion(for: trip), to: trip)
+        next.classifiedTime = now.timeIntervalSince1970
+        stage([next], now: now)
+    }
+
+    /// „N vollständige bestätigen“ mit „Rückgängig“: gleiche Auswahl wie `confirmAll`, Schreiben erst nach der Frist.
+    @discardableResult
+    func stageConfirmAll(now: Date = .now) -> (staged: Int, skipped: Int) {
+        let split = confirmable
+        let ready: [Trip] = split.ready.map { trip in
+            var next = trip
+            next.classifiedTime = now.timeIntervalSince1970
+            return next
+        }
+        stage(ready, now: now)
+        return (ready.count, split.incomplete.count)
+    }
+
+    /// „Rückgängig“: die wartenden Einordnungen verwerfen; die Fahrten sind wieder offen. Ins Buch kam nichts.
+    @discardableResult
+    func undoPending() -> Int {
+        pendingTask?.cancel()
+        pendingTask = nil
+        let count = pending.undo()
+        if count > 0 { Task { await DeadlineReminders.refresh(open: openTrips) } }
+        return count
+    }
+
+    /// Schreibt die wartenden Einordnungen als Korrekturzeilen „Eingeordnet“ (nach 5 Sekunden oder beim Verlassen der App).
+    @discardableResult
+    func commitPending(now: Date = .now) -> Int {
+        pendingTask?.cancel()
+        pendingTask = nil
+        let staged = pending.take()
+        var count = 0
+        for trip in staged {
+            let current = trips.first { $0.id == trip.id }
+            guard let next = PendingSorts.committed(trip, current: current) else { continue }
+            if update(next, reason: T("reason.classified"), now: now) { count += 1 }
+        }
+        return count
+    }
+
+    private func stage(_ sorted: [Trip], now: Date) {
+        guard !sorted.isEmpty else { return }
+        pending.stage(sorted, now: now)
+        pendingTask?.cancel()
+        pendingTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(PendingSorts.undoSeconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.commitPending()
+        }
+    }
+
     /// Teilt eine Fahrt an einem Zwischenhalt: erster Teil als Korrekturzeile „Aufgeteilt“, zweiter Teil als neue, offene Fahrt.
     @discardableResult
     func split(_ trip: Trip, afterKm km: Double, at time: Date, stop: String, now: Date = .now) -> Bool {
@@ -252,6 +315,9 @@ final class LogbookStore {
             defaults.removeObject(forKey: key)
         }
         lastBackup = nil
+        pendingTask?.cancel()
+        pendingTask = nil
+        pending = PendingSorts()
         book = SealedBook(name: bookName, directory: directory)
         vehicles = [Vehicle(name: T("vehicle.default"), plate: "")]
         save(vehicles, Keys.vehicles)

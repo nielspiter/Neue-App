@@ -332,3 +332,12 @@
 "setup.noAccount" = "Konto nie jest potrzebne. Kilovia poprosi o lokalizację dopiero, gdy włączysz automatyczne wykrywanie.";
 "setup.startWith" = "Zacznij od %@ km";
 "setup.create" = "Utwórz ewidencję";
+"notify.trip.title" = "Wykryto przejazd";
+"notify.trip.body" = "%@ → %@, %@ km";
+"more.rule.notify" = "Po każdym wykrytym przejeździe %@";
+"more.rule.notify.part" = "pokaż powiadomienie";
+"notify.status.on" = "Przypisz od razu w powiadomieniu przyciskiem „Służbowy” lub „Prywatny”, bez otwierania aplikacji. Dotknięcie otwiera przypisywanie.";
+"notify.status.off" = "Wyłączone. Wykryte przejazdy trafiają bez powiadomienia do sprawdzenia.";
+"notify.status.denied" = "Powiadomienia dla Kilovia są wyłączone w Ustawieniach iOS.";
+"undo.sorted" = "Przypisano: %ld";
+"undo.action" = "Cofnij";

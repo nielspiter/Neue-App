@@ -495,4 +495,92 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(a.distance, 12, accuracy: 0.001)
         XCTAssertEqual(b.distance, 18, accuracy: 0.001)
     }
+
+    // MARK: Rückgängig nach dem Einordnen und Mitteilung
+
+    func testPendingSortsHideTripsAndExpireAfterFiveSeconds() {
+        let a = trip(date(2026, 12, 1), odo: (1, 2))
+        let b = trip(date(2026, 12, 2), odo: (2, 3))
+        var sortedA = a
+        sortedA.purpose = .privat
+        var pending = PendingSorts()
+        let start = date(2026, 12, 3)
+        pending.stage([sortedA], now: start)
+        XCTAssertEqual(pending.hiding([a, b]).map(\.id), [b.id])
+        XCTAssertFalse(pending.isDue(now: start.addingTimeInterval(4.9)))
+        XCTAssertTrue(pending.isDue(now: start.addingTimeInterval(PendingSorts.undoSeconds)))
+        // Dieselbe Fahrt noch einmal (anders) eingeordnet: zählt einmal, die neue Einordnung gilt, die Frist beginnt neu.
+        var businessA = a
+        businessA.purpose = .business
+        pending.stage([businessA], now: start.addingTimeInterval(3))
+        XCTAssertEqual(pending.count, 1)
+        XCTAssertEqual(pending.trips.first?.purpose, .business)
+        XCTAssertFalse(pending.isDue(now: start.addingTimeInterval(7)))
+        XCTAssertEqual(pending.undo(), 1)
+        XCTAssertTrue(pending.isEmpty)
+        XCTAssertEqual(pending.hiding([a, b]).count, 2)
+        // Inzwischen anders eingeordnet: nichts mehr schreiben; sonst Einordnung auf den aktuellen Stand.
+        XCTAssertNil(PendingSorts.committed(businessA, current: sortedA))
+        var edited = a
+        edited.note = "Tankstopp"
+        XCTAssertEqual(PendingSorts.committed(businessA, current: edited)?.note, "Tankstopp")
+        XCTAssertEqual(PendingSorts.committed(businessA, current: edited)?.purpose, .business)
+    }
+
+    @MainActor
+    func testUndoLeavesBookUntouchedAndTripsOpen() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = LogbookStore(bookName: "undo", directory: dir, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let t = trip(date(2026, 12, 5, 12), odo: (100, 120), vehicle: store.activeVehicleID)
+        store.add(t, now: date(2026, 12, 5, 13))
+        store.stageClassify(store.openTrips[0], as: .business, now: date(2026, 12, 6))
+        XCTAssertTrue(store.openTrips.isEmpty)
+        XCTAssertEqual(store.pending.count, 1)
+        XCTAssertEqual(store.chain.entries.count, 1)
+        XCTAssertEqual(store.undoPending(), 1)
+        XCTAssertEqual(store.openTrips.map(\.id), [t.id])
+        XCTAssertEqual(store.chain.entries.count, 1)
+        XCTAssertTrue(store.history(of: t.id).isEmpty)
+        // Nach Rückgängig gibt es nichts mehr zu schreiben.
+        XCTAssertEqual(store.commitPending(now: date(2026, 12, 6, 10)), 0)
+        XCTAssertEqual(store.chain.entries.count, 1)
+    }
+
+    @MainActor
+    func testCommitWritesOneClassifiedLineAndSkipsTripsSortedMeanwhile() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = LogbookStore(bookName: "commit", directory: dir, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        var hours = WorkHours()
+        hours.enabled = false
+        store.saveWorkHours(hours)
+        let a = trip(date(2026, 12, 5, 12), odo: (100, 120), vehicle: store.activeVehicleID)
+        let b = trip(date(2026, 12, 5, 15), odo: (120, 130), vehicle: store.activeVehicleID)
+        store.add(a, now: date(2026, 12, 5, 13))
+        store.add(b, now: date(2026, 12, 5, 16))
+        let staged = store.stageConfirmAll(now: date(2026, 12, 6, 9))
+        XCTAssertEqual(staged.staged, 2)
+        XCTAssertTrue(store.openTrips.isEmpty)
+        // In den 5 Sekunden über die Mitteilung als geschäftlich eingeordnet: diese Einordnung gilt.
+        let current = store.trips.first { $0.id == a.id }!
+        XCTAssertTrue(store.classify(current, as: .business, now: date(2026, 12, 6, 9)))
+        XCTAssertEqual(store.commitPending(now: date(2026, 12, 6, 10)), 1)
+        XCTAssertTrue(store.pending.isEmpty)
+        XCTAssertEqual(store.chain.entries.count, 4)
+        XCTAssertEqual(store.history(of: a.id).count, 1)
+        XCTAssertEqual(store.history(of: b.id).count, 1)
+        XCTAssertEqual(store.chain.entries.last?.reason, T("reason.classified"))
+        XCTAssertEqual(store.trips.first { $0.id == a.id }?.purpose, .business)
+        XCTAssertEqual(store.trips.first { $0.id == b.id }?.purpose, .privat)
+        XCTAssertEqual(store.trips.first { $0.id == b.id }?.classifiedTime, date(2026, 12, 6, 9).timeIntervalSince1970)
+        XCTAssertNil(store.chainProblem)
+    }
+
+    func testNotificationButtonsMapToPurpose() {
+        XCTAssertEqual(TripNotice.purpose(forAction: TripNotice.actionBusiness), .business)
+        XCTAssertEqual(TripNotice.purpose(forAction: TripNotice.actionPrivat), .privat)
+        XCTAssertNil(TripNotice.purpose(forAction: "com.apple.UNNotificationDefaultActionIdentifier"))
+        let id = UUID()
+        XCTAssertEqual(TripNotice.tripID(from: [TripNotice.tripKey: id.uuidString]), id)
+        XCTAssertNil(TripNotice.tripID(from: [:]))
+    }
 }

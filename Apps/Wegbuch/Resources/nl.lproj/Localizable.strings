@@ -332,3 +332,12 @@
 "setup.noAccount" = "Geen account nodig. Kilovia vraagt pas om je locatie als je automatisch herkennen aanzet.";
 "setup.startWith" = "Beginnen bij %@ km";
 "setup.create" = "Logboek aanmaken";
+"notify.trip.title" = "Rit herkend";
+"notify.trip.body" = "%@ → %@, %@ km";
+"more.rule.notify" = "Na elke herkende rit %@";
+"more.rule.notify.part" = "een melding tonen";
+"notify.status.on" = "Deel de rit direct in de melding in met ‘Zakelijk’ of ‘Privé’, zonder de app te openen. Tikken opent het indelen.";
+"notify.status.off" = "Uit. Herkende ritten komen zonder melding in de inbox.";
+"notify.status.denied" = "Meldingen staan uit voor Kilovia in de iOS-instellingen.";
+"undo.sorted" = "%ld ingedeeld";
+"undo.action" = "Ongedaan maken";

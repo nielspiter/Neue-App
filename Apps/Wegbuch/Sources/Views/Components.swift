@@ -309,3 +309,41 @@ private struct LegendItem: View {
         }
     }
 }
+
+/// Leiste „3 eingeordnet · Rückgängig“ unten im Eingang (5 Sekunden, `PendingSorts`). Schwarzes Band wie „Fahrt läuft“,
+/// oben eine gelbe Fristlinie, die in den 5 Sekunden nach links abläuft. Die ganze Leiste ist der Knopf.
+/// Beim Aufrufer mit `.id(…)` an den Beginn der Frist binden, damit die Linie bei jeder neuen Einordnung neu startet.
+struct UndoBar: View {
+    let count: Int
+    let onUndo: () -> Void
+    @State private var elapsed = false
+
+    var body: some View {
+        Button(action: onUndo) {
+            VStack(spacing: 0) {
+                Rectangle()
+                    .fill(W.ac2)
+                    .frame(height: W.border + 1)
+                    .scaleEffect(x: elapsed ? 0.001 : 1, y: 1, anchor: .leading)
+                HStack(spacing: 8) {
+                    WegIcon(kind: .check, size: 16, lineWidth: 2.6)
+                    Text(T("undo.sorted", count)).weg(.noteStrong).monospacedDigit()
+                    Spacer(minLength: 8)
+                    Text(T("undo.action")).weg(.noteStrong).underline()
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 12)
+            }
+            .foregroundStyle(W.bg)
+            .background(W.fg)
+            .clipShape(RoundedRectangle(cornerRadius: W.radius, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("undo.sorted", count))
+        .accessibilityHint(T("undo.action"))
+        .onAppear {
+            withAnimation(.linear(duration: PendingSorts.undoSeconds)) { elapsed = true }
+        }
+    }
+}

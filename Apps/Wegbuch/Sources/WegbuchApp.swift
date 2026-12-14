@@ -8,12 +8,16 @@ struct WegbuchApp: App {
     /// Automatische Fahrterkennung. Wird beim Start der App angelegt, auch wenn iOS sie im Hintergrund weckt
     /// (wesentlicher Ortswechsel), damit die Standort-Meldungen ankommen.
     @State private var tracker: AutoTracker
+    /// Antworten auf die Mitteilung „Fahrt erkannt“ (Knöpfe Geschäftlich / Privat, Tippen öffnet das Einordnen).
+    /// Beim Start angelegt, weil iOS die App für einen Knopf im Hintergrund startet.
+    @State private var notifier: TripNotifier
     @AppStorage(WegLanguage.key) private var language = ""
 
     init() {
         let store = LogbookStore()
         _store = State(initialValue: store)
         _tracker = State(initialValue: AutoTracker(store: store))
+        _notifier = State(initialValue: TripNotifier(store: store))
     }
 
     var body: some Scene {
@@ -32,6 +36,7 @@ struct WegbuchApp: App {
             .environment(core)
             .environment(store)
             .environment(tracker)
+            .environment(notifier)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, WegLanguage.locale)
             .id(language)

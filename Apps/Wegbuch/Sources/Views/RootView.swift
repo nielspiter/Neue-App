@@ -39,6 +39,8 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LogbookStore.self) private var store
     @Environment(AutoTracker.self) private var tracker
+    @Environment(TripNotifier.self) private var notifier
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "inbox"
     @State private var sheet: Sheet?
     @MainActor private static var didSeed = false
@@ -99,6 +101,25 @@ struct RootView: View {
             tracker.setAccess(core.purchases.hasAccess)
         }
         .onChange(of: core.purchases.hasAccess) { _, access in tracker.setAccess(access) }
+        // Tippen auf die Mitteilung „Fahrt erkannt“: Eingang und Einordnen dieser Fahrt öffnen.
+        .onChange(of: notifier.openTripID, initial: true) { _, id in openFromNotice(id) }
+        // App verlassen: wartende Einordnungen („Rückgängig“) sofort ins Buch schreiben.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { store.commitPending() }
+        }
+    }
+
+    private func openFromNotice(_ id: UUID?) {
+        guard let id else { return }
+        notifier.openTripID = nil
+        guard let trip = store.trips.first(where: { $0.id == id }), trip.isOpen else { return }
+        tab = "inbox"
+        if sheet == nil {
+            sheet = .edit(trip)
+        } else {
+            sheet = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { sheet = .edit(trip) }
+        }
     }
 
     /// Neue Fahrt nur innerhalb der Gratis-Grenze oder mit Abo; sonst ehrlich die Bezahlseite.

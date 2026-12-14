@@ -13,6 +13,8 @@ struct MoreView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @AppStorage("wb.remindersOn") private var remindersOn = true
+    @AppStorage(TripNotice.settingKey) private var notifyTrips = true
+    @State private var notifyDenied = false
     @AppStorage(WegLanguage.key) private var language = ""
     @State private var checkResult: String?
     @State private var explainAuto = false
@@ -188,6 +190,54 @@ struct MoreView: View {
             groupHead(T("more.group.record"))
             autoRule
             WegRule()
+            if tracker.enabled {
+                notifyRule
+                WegRule()
+            }
+        }
+    }
+
+    /// Mitteilung nach jeder erkannten Fahrt (Knöpfe Geschäftlich / Privat). Gleiche iOS-Erlaubnis wie die Frist-Erinnerung.
+    private var notifyRule: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: $notifyTrips) {
+                sentence(T("more.rule.notify"), T("more.rule.notify.part"))
+            }
+            .toggleStyle(.switch)
+            .tint(W.ac)
+            .onChange(of: notifyTrips) { _, on in
+                if on { Task { await askNotifications() } }
+            }
+            Text(notifyStatus).weg(.note).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if notifyTrips && notifyDenied {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Text(T("auto.settings")).weg(.noteStrong).underline().foregroundStyle(W.fg)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, 10)
+        // Erkennung gerade eingeschaltet (oder Mehr geöffnet): einmal nach Mitteilungen fragen, falls noch nie gefragt.
+        .task(id: tracker.isOn) {
+            if tracker.isOn && notifyTrips { await askNotifications() }
+        }
+    }
+
+    private var notifyStatus: String {
+        guard notifyTrips else { return T("notify.status.off") }
+        return notifyDenied ? T("notify.status.denied") : T("notify.status.on")
+    }
+
+    /// Fragt nur, solange iOS noch nie gefragt hat; danach nur den Stand lesen.
+    private func askNotifications() async {
+        _ = await Reminders.requestPermission()
+        let promise: Reminders.Promise = await Reminders.promise()
+        switch promise {
+        case .sure, .ifAllowed: notifyDenied = false
+        case .none: notifyDenied = true
         }
     }
 

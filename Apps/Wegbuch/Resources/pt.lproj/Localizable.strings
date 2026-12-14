@@ -332,3 +332,12 @@
 "setup.noAccount" = "Não é preciso conta. O Kilovia só pede a localização se ativar a deteção automática.";
 "setup.startWith" = "Começar com %@ km";
 "setup.create" = "Criar livro";
+"notify.trip.title" = "Viagem detetada";
+"notify.trip.body" = "%@ → %@, %@ km";
+"more.rule.notify" = "Após cada viagem detetada, %@";
+"more.rule.notify.part" = "mostrar uma notificação";
+"notify.status.on" = "Classifique na própria notificação com «Profissional» ou «Pessoal», sem abrir a app. Tocar abre a classificação.";
+"notify.status.off" = "Desativado. As viagens detetadas chegam sem aviso à entrada.";
+"notify.status.denied" = "As notificações estão desativadas para o Kilovia nas Definições do iOS.";
+"undo.sorted" = "%ld classificada(s)";
+"undo.action" = "Anular";

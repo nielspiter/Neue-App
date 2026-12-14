@@ -377,6 +377,71 @@ enum Rules {
     }
 }
 
+/// „Rückgängig“ nach dem Einordnen (Wisch, „Alle bestätigen“): Einordnungen warten `undoSeconds` Sekunden, bevor sie
+/// als Korrekturzeile „Eingeordnet“ ins Buch kommen. Rückgängig verwirft sie; ins Buch wurde dann nichts geschrieben,
+/// also muss auch nichts zurückgenommen werden. Reine Werte, ohne Zeitgeber und Speicher (in den Tests geprüft).
+struct PendingSorts: Equatable, Sendable {
+    static let undoSeconds: Double = 5
+
+    /// Fahrten, wie sie nach dem Einordnen aussehen (Zweck, ggf. Anlass/Partner aus dem Vorschlag, Zeitpunkt).
+    var trips: [Trip] = []
+    /// Zeitpunkt der letzten Einordnung (Sekunden seit 1970); ab hier laufen die 5 Sekunden.
+    var since: Double?
+
+    var count: Int { trips.count }
+    var isEmpty: Bool { trips.isEmpty }
+
+    func contains(_ id: UUID) -> Bool { trips.contains { $0.id == id } }
+
+    /// Neue Einordnungen dazunehmen. Dieselbe Fahrt zählt nur einmal (die neue Einordnung gilt); die Frist beginnt neu.
+    mutating func stage(_ sorted: [Trip], now: Date) {
+        guard !sorted.isEmpty else { return }
+        let newIDs = Set(sorted.map(\.id))
+        trips = trips.filter { !newIDs.contains($0.id) } + sorted
+        since = now.timeIntervalSince1970
+    }
+
+    /// Sind die Sekunden für „Rückgängig“ vorbei?
+    func isDue(now: Date) -> Bool {
+        guard let since, !trips.isEmpty else { return false }
+        return now.timeIntervalSince1970 - since >= Self.undoSeconds
+    }
+
+    /// Rückgängig: alles verwerfen. Ergebnis = Zahl der Fahrten, die wieder offen sind.
+    @discardableResult
+    mutating func undo() -> Int {
+        let count = trips.count
+        trips = []
+        since = nil
+        return count
+    }
+
+    /// Nimmt alle wartenden Einordnungen zum Schreiben heraus.
+    mutating func take() -> [Trip] {
+        let result = trips
+        trips = []
+        since = nil
+        return result
+    }
+
+    /// Offene Fahrten ohne die wartenden (die sind für den Nutzer schon eingeordnet).
+    func hiding(_ open: [Trip]) -> [Trip] {
+        let ids = Set(trips.map(\.id))
+        return open.filter { !ids.contains($0.id) }
+    }
+
+    /// Was beim Schreiben ins Buch geht: die Einordnung auf dem AKTUELLEN Stand der Fahrt (falls sie in den
+    /// 5 Sekunden anders geändert wurde). `nil`, wenn die Fahrt fehlt oder inzwischen nicht mehr offen ist.
+    static func committed(_ staged: Trip, current: Trip?) -> Trip? {
+        guard var next = current, next.isOpen, let purpose = staged.purpose else { return nil }
+        next.purpose = purpose
+        if next.reason.trimmed.isEmpty { next.reason = staged.reason }
+        if next.partner.trimmed.isEmpty { next.partner = staged.partner }
+        next.classifiedTime = staged.classifiedTime
+        return next
+    }
+}
+
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }

@@ -68,7 +68,10 @@ struct InboxView: View {
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, 1)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !open.isEmpty { bottomBar(open) }
+                VStack(spacing: 0) {
+                    if !store.pending.isEmpty { undoBar }
+                    if !open.isEmpty { bottomBar(open) }
+                }
             }
             .wegScreen()
             .toolbar(.hidden, for: .navigationBar)
@@ -228,9 +231,10 @@ struct InboxView: View {
             let ready = split.ready.count
             let waiting = split.incomplete.count
             Button {
-                let result = store.confirmAll()
-                confirmedCount = result.confirmed
-                if result.confirmed > 0 { Haptics.success() }
+                // Mit „Rückgängig“: ins Buch erst nach 5 Sekunden (`LogbookStore.stageConfirmAll`).
+                let result = store.stageConfirmAll()
+                confirmedCount = result.staged
+                if result.staged > 0 { Haptics.success() }
             } label: {
                 HStack(spacing: 10) {
                     WegIcon(kind: .check, size: 18, lineWidth: 2.6)
@@ -263,11 +267,26 @@ struct InboxView: View {
         return T("inbox.confirmReady", ready)
     }
 
+    /// Wisch: sofort aus dem Eingang, ins Buch erst nach 5 Sekunden (bis dahin „Rückgängig“).
     private func classify(_ trip: Trip, _ purpose: Purpose) {
-        if store.classify(trip, as: purpose) {
-            Haptics.tick()
-            swipeHintSeen = true
+        store.stageClassify(trip, as: purpose)
+        Haptics.tick()
+        swipeHintSeen = true
+    }
+
+    /// „3 eingeordnet · Rückgängig“; neue Einordnung = neue Leiste mit voller Frist.
+    private var undoBar: some View {
+        UndoBar(count: store.pending.count) {
+            if store.undoPending() > 0 {
+                Haptics.tap()
+                confirmedCount = nil
+            }
         }
+        .id(store.pending.since ?? 0)
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .background(W.bg)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }
 

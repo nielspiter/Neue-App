@@ -332,3 +332,12 @@
 "setup.noAccount" = "Aucun compte nécessaire. Kilovia ne demande la position que si vous activez la détection automatique.";
 "setup.startWith" = "Commencer à %@ km";
 "setup.create" = "Créer le carnet";
+"notify.trip.title" = "Trajet détecté";
+"notify.trip.body" = "%@ → %@, %@ km";
+"more.rule.notify" = "Après chaque trajet détecté, %@";
+"more.rule.notify.part" = "afficher une notification";
+"notify.status.on" = "Classez-le directement dans la notification avec « Professionnel » ou « Personnel », sans ouvrir l'app. Un toucher ouvre le classement.";
+"notify.status.off" = "Désactivé. Les trajets détectés arrivent sans bruit dans « À trier ».";
+"notify.status.denied" = "Les notifications sont désactivées pour Kilovia dans les Réglages iOS.";
+"undo.sorted" = "%ld classé(s)";
+"undo.action" = "Annuler";

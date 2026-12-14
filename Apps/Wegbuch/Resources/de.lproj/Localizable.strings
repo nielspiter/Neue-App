@@ -332,3 +332,12 @@
 "setup.noAccount" = "Kein Konto nötig. Den Standort fragt Kilovia erst ab, wenn Sie die automatische Erkennung einschalten.";
 "setup.startWith" = "Mit %@ km beginnen";
 "setup.create" = "Fahrtenbuch anlegen";
+"notify.trip.title" = "Fahrt erkannt";
+"notify.trip.body" = "%@ → %@, %@ km";
+"more.rule.notify" = "Nach jeder erkannten Fahrt %@";
+"more.rule.notify.part" = "eine Mitteilung zeigen";
+"notify.status.on" = "Mit „Geschäftlich“ oder „Privat“ direkt in der Mitteilung einordnen, ohne die App zu öffnen. Tippen öffnet das Einordnen.";
+"notify.status.off" = "Aus. Erkannte Fahrten landen still im Eingang.";
+"notify.status.denied" = "Mitteilungen sind für Kilovia in den iOS-Einstellungen ausgeschaltet.";
+"undo.sorted" = "%ld eingeordnet";
+"undo.action" = "Rückgängig";

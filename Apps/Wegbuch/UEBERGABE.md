@@ -4,6 +4,13 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~00:45 Wien (Konto 2, Teil 3): **Video-Lücken 1+2 gebaut** (nicht kompiliert): Mitteilung nach erkannter Fahrt mit Knöpfen
+  Geschäftlich/Privat (`Sources/TripNotifier.swift` neu, Aufruf in `AutoTracker.save`, Tippen öffnet Einordnen; Schalter in Mehr › Aufzeichnung,
+  Erlaubnis über Kern `Reminders.requestPermission()`); **Rückgängig 5 s** nach Wisch/„bestätigen“: Einordnung wird erst nach 5 s ins Buch
+  geschrieben (`PendingSorts` in Logbook.swift, `stageClassify/stageConfirmAll/undoPending/commitPending` in LogbookStore, `UndoBar` in
+  Components) – so entsteht keine Hin-und-zurück-Zeile im Protokoll. 9 Texte × 8 Sprachen, 4 Tests. Risiken: `@Sendable`-Warnungen im
+  NotificationRelay, `case .none` bei `Reminders.Promise`, `.onChange(of:initial:)`, `@Environment(TripNotifier.self)` in RootView.
+  **Nächste Schritte:** Video-Lücken 3–5 (Anlass zum Antippen + Partner-Vorschläge, Routen-km bei Fahrt von Hand, Fahrten zusammenführen).
 - 15.12.2026 ~00:15 Wien (Konto 2, Teil 3): **App-Symbol „Straßenbuch“ eingesetzt** (Commit da4866ff; `render_appicon.js` zeigt auf
   `logo-platz1-strassenbuch*.svg`), Reiter-Symbol Eingang = offenes Buch mit Mittelstreifen (`WegGlyphs.swift`), Markenidee in `marke/` nachgezogen.
   **Einordnen C5 + Mehr Betriebsblatt gebaut** (nicht kompiliert): `ClassifyView` mit Tacho-Zeile, Pflichtangaben-Häkchen, gelber Fehlstelle,

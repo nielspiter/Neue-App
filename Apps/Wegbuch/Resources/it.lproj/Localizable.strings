@@ -332,3 +332,12 @@
 "setup.noAccount" = "Nessun account necessario. Kilovia chiede la posizione solo se attivi il rilevamento automatico.";
 "setup.startWith" = "Inizia da %@ km";
 "setup.create" = "Crea registro";
+"notify.trip.title" = "Viaggio rilevato";
+"notify.trip.body" = "%@ → %@, %@ km";
+"more.rule.notify" = "Dopo ogni viaggio rilevato, %@";
+"more.rule.notify.part" = "mostra una notifica";
+"notify.status.on" = "Ordinalo direttamente nella notifica con «Lavoro» o «Privato», senza aprire l'app. Toccandola si apre l'ordinamento.";
+"notify.status.off" = "Disattivo. I viaggi rilevati arrivano senza avviso in «In arrivo».";
+"notify.status.denied" = "Le notifiche sono disattivate per Kilovia nelle Impostazioni di iOS.";
+"undo.sorted" = "%ld ordinato/i";
+"undo.action" = "Annulla";

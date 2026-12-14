@@ -332,3 +332,12 @@
 "setup.noAccount" = "No account needed. Kilovia only asks for your location if you switch on automatic detection.";
 "setup.startWith" = "Start at %@ km";
 "setup.create" = "Create logbook";
+"notify.trip.title" = "Trip detected";
+"notify.trip.body" = "%@ → %@, %@ km";
+"more.rule.notify" = "After each detected trip, %@";
+"more.rule.notify.part" = "show a notification";
+"notify.status.on" = "Sort it right in the notification with “Business” or “Personal”, without opening the app. Tapping opens sorting.";
+"notify.status.off" = "Off. Detected trips land quietly in the inbox.";
+"notify.status.denied" = "Notifications are turned off for Kilovia in iOS Settings.";
+"undo.sorted" = "%ld sorted";
+"undo.action" = "Undo";

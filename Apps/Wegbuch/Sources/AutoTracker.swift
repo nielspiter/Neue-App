@@ -277,7 +277,7 @@ final class AutoTracker {
         Task { await self.save(drive) }
     }
 
-    /// Erkannte Fahrt als offene Fahrt in den Eingang (nicht, wenn gerade von Hand aufgezeichnet wird oder schon eingetragen).
+    /// Erkannte Fahrt als offene Fahrt in den Eingang, danach die Mitteilung (nicht, wenn gerade von Hand aufgezeichnet wird oder schon eingetragen).
     private func save(_ drive: DetectedDrive) async {
         let vehicleID = store.activeVehicleID
         guard store.running == nil,
@@ -285,7 +285,11 @@ final class AutoTracker {
         let from = await address(drive.start)
         let to = await address(drive.end)
         let trip = AutoTripRules.trip(for: drive, vehicleID: vehicleID, from: from, to: to)
-        if store.add(trip) { lastDetected = trip.end }
+        guard store.add(trip) else { return }
+        lastDetected = trip.end
+        // Mitteilung „Fahrt erkannt“ mit Knöpfen Geschäftlich / Privat (abschaltbar unter Mehr).
+        let suggested: Purpose = store.suggestion(for: trip).purpose
+        await TripNotice.post(trip, suggested: suggested)
     }
 
     /// Adresse über Apples Kartendienst; gespeicherte Orte werden mit ihrem Namen eingesetzt (für die Vorschlagsregeln).
