@@ -3,6 +3,14 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 5 – Stand 14.12. ca. 22:35 Wien:** Runde-1-Ergebnis **eingebaut** (Commit a04c7242, nicht lokal kompiliert): `KWShell` in RootView.swift
+(eigene Leiste: breiter roter Knopf `shell.identify` + 4 Reiter; Kern-`TabShell` unverändert), `EditionPicker` (LeitbildParts.swift) „Frage für Frage“,
+Texte `choose.ask*`, `choose.yes/no/showAll`, `value.aiNote` (`AINote` in Style.swift), `start.empty.title`, `stamp.bulk`/`tier.bulk*`/`receipt.cancel`
+neu in 8 Sprachen; Wertband ohne Skalen-Enden; Strichcode nur Start; Sammlung/Profil ohne zweiten roten Knopf. check_strings OK.
+**Prüflauf CI 49394069791** läuft → bei Rot Log lesen und beheben, bei Grün TestFlight (`testflight.yml`, app=Kartenwert). Noch offen aus der Liste:
+Serienmodus „Nächstes Stück bestimmen“ im Ergebnis. Astra Runde 2 und Name (Zeilen 182/274 in anfrage.txt) noch ohne Bericht; Gegenlesen-Lauf
+49391820947 lief um 22:35 – keinen zweiten starten.
+
 **Teil 5 – START HIER (Übergabe von Teil 4, 14.12.2026 ca. 21:15 UTC):**
 1. **Astra Runde 1 ist da und ausgewertet** → `entwuerfe/abstimmung.md` Abschnitt „Bewerter 3“. Einig bei 5 von 7 Bildschirmen; nach Stellungnahme
    auch bei 2 (Ausgabe „Frage für Frage“) und 3 (Menü „Breiter Knopf über vier Reitern“). Astras eigene Entwürfe (Stil „Fundstück“) gerendert:

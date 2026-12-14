@@ -2,6 +2,7 @@
 
 Format: `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Anweisung (wörtlich) · Ergebnis`. Gültig ist immer die jüngste Anweisung des Inhabers.
 
+- 2026-12-14 22:35 Wien · Konto 2 Teil 5 · Wecker/Auftrag Teil 5 („Ergebnis der Astra-Abstimmung Runde 1 einbauen … Prüflauf + TestFlight“) · Ergebnis: eingebaut (Commit a04c7242): eigene Menüleiste mit breitem rotem Knopf „Karte oder Münze bestimmen“ über Start · Sammlung · Wert · Profil; Ausgabe „Frage für Frage“ (Ja/Nein gleich gewichtet, „Ich weiß nicht – alle Ausgaben zeigen“ ohne Vorauswahl); „Kleinkram“ → „Geringer Marktwert“ (8 Sprachen); Satz „KI-Schätzung, kein Händlerpreis“ am Wert; Wertband ohne Höchstwert; Strichcode nur Start-Etikett; Profil „Abo im App Store verwalten“; leerer Start „Erstes Stück bestimmen“; je Ansicht ein roter Knopf. Prüflauf CI 49394069791 gestartet.
 - 2026-12-14 22:15 Wien · Konto 2 Teil 4 · Astra Runde 1 ausgewertet: Einigung 7/7 Bildschirme nach Stellungnahme (Ausgabe „Frage für Frage“, Menü „Breiter Knopf“ neu), Grundstil Grading-Etikett entschärft; Astra-Stil „Fundstück“ gerendert; Runde 2 (Stil X/Y blind) eingereiht; Übergabe an Teil 5.
 - 2026-12-14 20:15 Wien · Konto 1 · Wecker · Ergebnis: Prüflauf 49327906086 (Grading-Etikett) grün, Testversion hochgeladen (TestFlight-Lauf 49369943594).
 - 2026-12-14 17:45 Wien · Konto 2 Teil 4 · Auftrag 19:40/19:50 (Name + Logo mit Astra) · Ergebnis: „Kartenwert“ fällt durch; Claude-Vorschläge (Platz 1 Rarivo) + 3 Symbole in marke/, Astra-Anfrage frage-name-kartenwert-1 eingereiht; Prüflauf 49327906086 wartet in der Schlange.
