@@ -46,3 +46,9 @@ Gefühl: ruhig, wachsam, sachlich (Pegel statt Schnäppchen-Geschrei). Bildwelt:
 | B Treppe auf Wunschpreis-Linie (Tusche) | Platz 2 | 15 | zu nah an Keepa/CamelCamelCamel-Kurven |
 Platz 1 beider Bewerter: **A**. Astra-Runde (frage-design-preiswacht-name-1) wird nachgeholt, sobald Guthaben da ist.
 
+
+## Astra Runde 1 (21:05 UTC, docs/qualitaet/gegenlesen/frage-design-preiswacht-name-1.md auf cznay1)
+Astra: Platz 1 PricePing (4,5), Platz 2 Prezilo (4), CostRadar 4; Lowtag 3,5 („low“ = billig, DE „Low-Tag“), Dropwatch 3,5, Lowmark 3, Pegla 1,5.
+Prüfung Claude: **PricePing belegt** (Shopify-App „PricePing: Price Tracker“, gleiche Kategorie) → aus. Prezilo frei (Nähe Prezi). Dropwatch: Linux-Werkzeug.
+Runde 2 eingereiht (frage-design-preiswacht-name-2: Erwiderung, ≤ 5 neue Namen ohne Price/Ping/Tag/Drop, Bewertung unserer 3 Logos + 2 Astra-Logos).
+Bis dahin bleibt „Lowtag“ in der App.
