@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Schaltpult";
+"NSCameraUsageDescription" = "Se lo desidera, Schaltpult fotografa la targhetta del Suo televisore per riconoscere marca e modello. La foto viene inviata solo a questo scopo e non viene conservata.";
+"NSLocalNetworkUsageDescription" = "Schaltpult trova il Suo televisore nel Suo Wi-Fi e gli invia i tasti premuti. Nulla di tutto questo esce da casa Sua.";
