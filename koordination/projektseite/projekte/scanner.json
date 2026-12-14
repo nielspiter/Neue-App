@@ -8,10 +8,10 @@
  "aktualisiert": "2026-12-14 20:00 Wien",
  "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 12,
+ "fortschritt": 14,
  "stand": "Leitbild CamScanner und Soll „Hausakte“ fertig (eigene Nische gegen Apple 4.3: Ablage + Fristen + Notfallmappe, kein Wasserzeichen, keine Wolke). Video-Auftrag gestellt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Aufbau-Variante, dann Entwürfe mit Astra (5 Grundstile, je Bildschirm 5 Varianten).",
+ "naechstes": "Entwürfe: 5 Grundstile + je Bildschirm 5 Varianten, Astra-Entwürfe, Abstimmung.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -108,10 +108,10 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold (≥ 6 Punkte anders als Briefklar, Rotstift, Habgut)",
+   "link": "docs/VARIANTEN.md",
    "stunden": 2
   },
   {

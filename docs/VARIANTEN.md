@@ -90,6 +90,7 @@ mehr vergeben).
 | ~~Möbelwert (Vintage-Möbel)~~ (seit 28.11. Bereich in Fundwert, Zeile nicht mehr vergeben) | dock | counter | rows | links | planThenMain | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
 | Lächelcheck (Zähne & Lächeln) | classic | segments | tiles | mittig | planThenMain | timeline | beam | corners | timeline | elevated | block, solid | tinted | rounded, heavy |
 | Bibel & Glaube (Bibel, Lesepläne; keine Kamera, eigene 5er-Leiste) | classic | segments | rows | links | planThenMain | calm | calm | none | timeline | outlined | rounded, solid | plain | serif, semibold |
+| Hausakte (Scanner & PDF, Ablage + Fristen; Schwester von Briefklar/Habgut, je ≥ 6 Punkte anders) | classic | counter | rows | links | straightToScan | calm | calm | portrait | stepper | filled | block, solid | grouped | serif, semibold |
 
 ## Was jede App selbst gestalten muss
 
