@@ -117,16 +117,17 @@ final class HandfestTests: XCTestCase {
         XCTAssertEqual(RepairCase(analysis: { var a = analysis; a.activeLeak = true; return a }(), photo: nil).severity, .urgent)
     }
 
-    func testSeasons() {
-        XCTAssertEqual(SeasonCard.season(month: 1), "winter")
-        XCTAssertEqual(SeasonCard.season(month: 4), "spring")
-        XCTAssertEqual(SeasonCard.season(month: 7), "summer")
-        XCTAssertEqual(SeasonCard.season(month: 10), "autumn")
+    func testContextHasNoPersonalData() {
+        let context = AppRecipe.context(answers: OnboardingAnswers(values: ["trade": "tiling", "smallBusiness": "yes", "clients": "mixed"]))
+        XCTAssertEqual(Set(context.keys), ["skill", "tools"])
     }
 
-    func testContextHasNoPersonalData() {
-        let context = AppRecipe.context(answers: OnboardingAnswers(values: ["housing": "rent", "skill": "none", "tools": "basic", "area": "city"]))
-        XCTAssertEqual(Set(context.keys), ["housing", "skill", "tools", "area"])
+    func testPhotoItemsAreSuggestionsWithRange() throws {
+        let items = PhotoItems.lineItems(from: try demo())
+        XCTAssertFalse(items.isEmpty)
+        XCTAssertTrue(items.allSatisfy(\.isSuggestion))
+        XCTAssertTrue(items.allSatisfy { $0.unitPriceCents > 0 && $0.unitPriceCents % 100 == 0 })
+        XCTAssertTrue(items.allSatisfy { !$0.detail.isEmpty })
     }
 
     func testQuoteReviewDecodesAndMapsItems() throws {

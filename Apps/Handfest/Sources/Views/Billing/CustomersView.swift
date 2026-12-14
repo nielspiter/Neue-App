@@ -1,0 +1,191 @@
+import SwiftUI
+import PhotoCore
+
+/// Bereich „Kunden“: Verzeichnis mit Suche; je Kunde Anschrift, Dokumente und „Neue Rechnung“.
+struct CustomersView: View {
+    @Environment(BillingStore.self) private var store
+    @Environment(Navigator.self) private var navigator
+    @Environment(\.theme) private var theme
+    @State private var search = ""
+    @State private var newCustomer: Customer?
+
+    var body: some View {
+        @Bindable var navigator = navigator
+        NavigationStack(path: $navigator.customerPath) {
+            List {
+                let list = store.customers.filter { search.isEmpty || $0.party.name.localizedCaseInsensitiveContains(search)
+                    || $0.party.city.localizedCaseInsensitiveContains(search) }
+                if list.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "person.2")
+                            .font(.system(size: 36))
+                            .foregroundStyle(theme.accent)
+                        Text(store.customers.isEmpty ? T("customers.empty.title") : T("customers.none"))
+                            .font(.headline)
+                        if store.customers.isEmpty {
+                            Text(T("customers.empty.message"))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                } else {
+                    ForEach(list) { customer in
+                        NavigationLink(value: customer.id) {
+                            CustomerRow(customer: customer, docs: store.documents(for: customer))
+                        }
+                    }
+                    .onDelete { offsets in
+                        for index in offsets { store.deleteCustomer(list[index].id) }
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .searchable(text: $search, prompt: T("customer.search"))
+            .navigationTitle(T("tab.customers"))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        newCustomer = Customer()
+                    } label: {
+                        Image(systemName: "plus").accessibilityLabel(T("customer.new"))
+                    }
+                }
+            }
+            .navigationDestination(for: UUID.self) { id in
+                CustomerDetailView(customerID: id)
+            }
+            .sheet(item: $newCustomer) { customer in
+                NavigationStack {
+                    CustomerForm(customer: customer, isNew: true)
+                }
+            }
+        }
+    }
+}
+
+struct CustomerRow: View {
+    let customer: Customer
+    let docs: [BillingDocument]
+
+    var body: some View {
+        let open = docs.filter { [.sent, .overdue, .partlyPaid].contains(DocumentStatus.of($0)) }.reduce(0) { $0 + $1.totals.dueCents }
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(customer.party.name).font(.body.weight(.semibold))
+                Text([customer.party.city, T("customers.docs", docs.count)].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if open > 0 {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(open.euro).font(.subheadline.weight(.semibold)).monospacedDigit()
+                    Text(T("customers.open")).font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Kunde ansehen: Anschrift, Dokumente, neue Rechnung oder neues Angebot für diesen Kunden.
+struct CustomerDetailView: View {
+    @Environment(BillingStore.self) private var store
+    @Environment(Navigator.self) private var navigator
+    @Environment(CoreServices.self) private var core
+    let customerID: UUID
+    @State private var editing = false
+
+    var body: some View {
+        if let customer = store.data.customers.first(where: { $0.id == customerID }) {
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(DocumentPDF.lines(customer.party))
+                        if !customer.party.email.isEmpty { Text(customer.party.email).foregroundStyle(.secondary) }
+                        if !customer.party.phone.isEmpty { Text(customer.party.phone).foregroundStyle(.secondary) }
+                    }
+                    .textSelection(.enabled)
+                }
+                Section {
+                    HStack(spacing: 10) {
+                        Button { start(.invoice, for: customer) } label: {
+                            Text(T("customer.newInvoice")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.primary)
+                        Button { start(.offer, for: customer) } label: {
+                            Text(T("customer.newOffer")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.secondary)
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                let docs = store.documents(for: customer)
+                if !docs.isEmpty {
+                    Section(T("customer.documents")) {
+                        ForEach(docs) { doc in
+                            Button { navigator.open(doc) } label: { DocumentRow(doc: doc) }
+                                .foregroundStyle(.primary)
+                        }
+                    }
+                }
+            }
+            .navigationTitle(customer.party.name)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(T("common.edit")) { editing = true }
+                }
+            }
+            .sheet(isPresented: $editing) {
+                NavigationStack { CustomerForm(customer: customer, isNew: false) }
+            }
+        } else {
+            ContentUnavailableView(T("customers.none"), systemImage: "person.crop.circle.badge.questionmark")
+        }
+    }
+
+    private func start(_ kind: DocumentKind, for customer: Customer) {
+        guard NewDocument.mayCreate(store: store, core: core) else { return }
+        var doc = store.draft(kind)
+        doc.customer = customer.party
+        store.save(doc)
+        navigator.open(doc)
+    }
+}
+
+/// Kunde anlegen oder ändern.
+struct CustomerForm: View {
+    @Environment(BillingStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var customer: Customer
+    let isNew: Bool
+
+    var body: some View {
+        Form {
+            PartyFields(party: $customer.party, showsTax: true)
+            Section {
+                TextField(T("party.taxNumber"), text: $customer.party.taxNumber)
+            } footer: {
+                Text(T("customer.form.footer"))
+            }
+        }
+        .navigationTitle(isNew ? T("customer.new") : customer.party.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(T("common.cancel")) { dismiss() }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button(T("common.save")) {
+                    store.saveCustomer(customer)
+                    dismiss()
+                }
+                .disabled(customer.party.name.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+    }
+}

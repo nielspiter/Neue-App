@@ -1,0 +1,243 @@
+import SwiftUI
+import PhotoCore
+
+/// Bereich „Mehr“ (Entwurf Mehr-A1): Betrieb, Arbeiten, Konto (Abo, Hilfe, Datenschutz aus dem Kern).
+struct MoreView: View {
+    @Environment(BillingStore.self) private var store
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        NavigationStack {
+            CoreSettingsView(
+                layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal],
+                                           titles: [.subscription: T("more.account")]),
+                onDeleteAllData: { store.deleteAll() }
+            ) {
+                Section {
+                    NavigationLink {
+                        CompanyForm()
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("more.company"))
+                                Text(store.company.party.name.isEmpty ? T("more.company.missing") : store.company.party.name)
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "building.2")
+                        }
+                    }
+                    NavigationLink {
+                        TaxForm()
+                    } label: {
+                        Label(T("more.tax"), systemImage: "number")
+                    }
+                    NavigationLink {
+                        BankForm()
+                    } label: {
+                        Label(T("more.bank"), systemImage: "banknote")
+                    }
+                    Toggle(isOn: Binding(get: { store.company.isSmallBusiness }, set: { on in
+                        var company = store.company
+                        company.isSmallBusiness = on
+                        store.saveCompany(company)
+                    })) {
+                        Label(T("more.smallBusiness"), systemImage: "percent")
+                    }
+                    .tint(theme.accent)
+                    Stepper(value: Binding(get: { store.company.paymentDays }, set: { days in
+                        var company = store.company
+                        company.paymentDays = days
+                        store.saveCompany(company)
+                    }), in: 0...90, step: 7) {
+                        Label(T("more.paymentDays", store.company.paymentDays), systemImage: "calendar")
+                    }
+                } header: {
+                    Text(T("more.business"))
+                } footer: {
+                    Text(T("more.smallBusiness.footer"))
+                }
+                Section {
+                    NavigationLink {
+                        ArticlesView()
+                    } label: {
+                        Label(T("articles.title"), systemImage: "tray.full")
+                    }
+                    NavigationLink {
+                        OverviewView()
+                    } label: {
+                        Label(T("overview.title"), systemImage: "chart.bar")
+                    }
+                } header: {
+                    Text(T("more.work"))
+                } footer: {
+                    Text(T("more.local"))
+                }
+            }
+            .navigationTitle(T("tab.more"))
+        }
+    }
+}
+
+/// Firma und Kontakt (Pflichtangaben auf jeder Rechnung, Kontakt für die E-Rechnung).
+struct CompanyForm: View {
+    @Environment(BillingStore.self) private var store
+    @State private var company = Company()
+    @State private var loaded = false
+
+    var body: some View {
+        Form {
+            Section {
+                PartyFields(party: $company.party)
+            } footer: {
+                Text(T("company.footer"))
+            }
+            Section(T("more.tax")) {
+                TextField(T("party.taxNumber"), text: $company.party.taxNumber)
+                TextField(T("party.vatID"), text: $company.party.vatID)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+            }
+            Section(T("more.bank")) {
+                BankFields(company: $company)
+            }
+        }
+        .navigationTitle(T("more.company"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            if !loaded { company = store.company; loaded = true }
+        }
+        .onChange(of: company) { _, new in
+            if loaded { store.saveCompany(new) }
+        }
+    }
+}
+
+/// Steuernummer und USt-IdNr.
+struct TaxForm: View {
+    @Environment(BillingStore.self) private var store
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(T("party.taxNumber"), text: binding(\.party.taxNumber))
+                TextField(T("party.vatID"), text: binding(\.party.vatID))
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+            } footer: {
+                Text(T("tax.footer"))
+            }
+        }
+        .navigationTitle(T("more.tax"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func binding(_ path: WritableKeyPath<Company, String>) -> Binding<String> {
+        Binding(get: { store.company[keyPath: path] }, set: { value in
+            var company = store.company
+            company[keyPath: path] = value
+            store.saveCompany(company)
+        })
+    }
+}
+
+struct BankForm: View {
+    @Environment(BillingStore.self) private var store
+
+    var body: some View {
+        Form {
+            Section {
+                BankFields(company: Binding(get: { store.company }, set: { store.saveCompany($0) }))
+            } footer: {
+                Text(T("bank.footer"))
+            }
+        }
+        .navigationTitle(T("more.bank"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct BankFields: View {
+    @Binding var company: Company
+
+    var body: some View {
+        TextField(T("bank.iban"), text: $company.iban)
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
+        TextField(T("bank.bic"), text: $company.bic)
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
+        TextField(T("bank.name"), text: $company.bankName)
+    }
+}
+
+/// Artikel und Preise (Arbeitsstunde, Anfahrt, Material …).
+struct ArticlesView: View {
+    @Environment(BillingStore.self) private var store
+    @State private var editing: LineItem?
+
+    var body: some View {
+        List {
+            if store.articles.isEmpty {
+                Text(T("articles.empty")).foregroundStyle(.secondary)
+            }
+            ForEach(store.articles) { article in
+                Button { editing = article.item } label: {
+                    LineItemRow(item: article.item, isSmallBusiness: store.company.isSmallBusiness)
+                }
+            }
+            .onDelete { offsets in
+                let ids = offsets.map { store.articles[$0].id }
+                ids.forEach(store.deleteArticle)
+            }
+        }
+        .navigationTitle(T("articles.title"))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    editing = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
+                } label: {
+                    Image(systemName: "plus").accessibilityLabel(T("item.add"))
+                }
+            }
+        }
+        .sheet(item: $editing) { item in
+            LineItemEditor(item: item, isSmallBusiness: store.company.isSmallBusiness) { updated, _ in
+                if let existing = store.articles.first(where: { $0.item.id == updated.id }) {
+                    store.saveArticle(Article(id: existing.id, item: updated))
+                } else {
+                    store.saveArticle(Article(item: updated))
+                }
+            }
+        }
+    }
+}
+
+/// Übersicht: offen, überfällig, im Jahr eingenommen, Angebote angenommen.
+struct OverviewView: View {
+    @Environment(BillingStore.self) private var store
+
+    var body: some View {
+        let summary = store.openSummary()
+        let offers = store.offers
+        let accepted = offers.filter { $0.decision == .accepted }.count
+        let decided = offers.filter { $0.decision != nil }.count
+        List {
+            Section {
+                SumRow(title: T("overview.open"), cents: summary.open)
+                SumRow(title: T("overview.overdue"), cents: summary.overdue)
+                SumRow(title: T("overview.paidYear"), cents: store.paidThisYear(), bold: true)
+            } footer: {
+                Text(T("overview.footer"))
+            }
+            Section {
+                LabeledContent(T("overview.invoices"), value: "\(store.invoices.count)")
+                LabeledContent(T("overview.offers"), value: "\(offers.count)")
+                if decided > 0 {
+                    LabeledContent(T("overview.acceptRate"), value: "\(accepted * 100 / decided) %")
+                }
+            }
+        }
+        .navigationTitle(T("overview.title"))
+    }
+}

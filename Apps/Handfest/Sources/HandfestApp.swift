@@ -1,11 +1,10 @@
 import SwiftUI
-import SwiftData
 import PhotoCore
 
 @main
 struct HandfestApp: App {
     @State private var core: CoreServices
-    @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var store = BillingStore()
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoRepair", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -18,16 +17,15 @@ struct HandfestApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { _ in },
+                onAnswers: { answers in AppRecipe.apply(answers, to: store) },
                 plan: { answers, next in
-                    HomeProfileView(answers: answers, onContinue: next)
+                    BusinessPlanView(answers: answers, onContinue: next)
                 },
                 main: { RootView() }
             )
             .environment(core)
-            .environment(badges)
+            .environment(store)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: RepairCase.self)
     }
 }

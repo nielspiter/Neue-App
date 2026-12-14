@@ -127,6 +127,10 @@ enum DocumentKind: String, Codable, Sendable {
     }
 }
 
+enum OfferDecision: String, Codable, Sendable {
+    case accepted, declined
+}
+
 struct Payment: Codable, Hashable, Identifiable, Sendable {
     var id = UUID()
     var date: Date
@@ -156,6 +160,8 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var convertedFrom: UUID?
     var photoFileNames: [String] = []
     var hasSignature = false
+    /// Nur bei Angeboten: angenommen oder abgelehnt (nil = noch offen).
+    var decision: OfferDecision?
 
     var totals: Totals { Totals(items: items.filter { !$0.isSuggestion }, discountBasisPoints: discountBasisPoints, prepaidCents: prepaidCents + payments.reduce(0) { $0 + $1.amountCents }) }
 }
@@ -201,11 +207,17 @@ struct Totals: Hashable, Sendable {
 }
 
 enum DocumentStatus: String, Sendable {
-    case draft, sent, overdue, partlyPaid, paid, accepted
+    case draft, sent, overdue, partlyPaid, paid, accepted, declined
 
     static func of(_ doc: BillingDocument, today: Date = .now) -> DocumentStatus {
         let totals = doc.totals
-        if doc.kind == .offer { return doc.sentAt == nil ? .draft : .sent }
+        if doc.kind == .offer {
+            switch doc.decision {
+            case .accepted: return .accepted
+            case .declined: return .declined
+            case nil: return doc.sentAt == nil ? .draft : .sent
+            }
+        }
         if totals.grossCents > 0, totals.dueCents <= 0 { return .paid }
         guard doc.sentAt != nil else { return .draft }
         if let due = doc.dueDate, due < Calendar.current.startOfDay(for: today) { return .overdue }
@@ -236,6 +248,7 @@ enum Conversion {
         invoice.sentAt = nil
         invoice.payments = []
         invoice.convertedFrom = offer.id
+        invoice.decision = nil
         return invoice
     }
 }

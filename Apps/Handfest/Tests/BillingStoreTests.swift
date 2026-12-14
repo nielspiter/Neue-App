@@ -1,0 +1,129 @@
+import XCTest
+@testable import Handfest
+
+@MainActor
+final class BillingStoreTests: XCTestCase {
+    private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
+        var c = DateComponents(); c.year = y; c.month = m; c.day = d; c.hour = 12
+        return Calendar.current.date(from: c)!
+    }
+
+    private func offer(in store: BillingStore) -> BillingDocument {
+        var doc = store.draft(.offer, date: date(2026, 12, 1))
+        doc.customer = Party(name: "Familie Weber", street: "Ring 2", postcode: "34117", city: "Kassel")
+        doc.items = [
+            LineItem(title: "Arbeitsstunde", quantityMilli: 3_000, unit: .hour, unitPriceCents: 6_000),
+            LineItem(title: "Vorschlag", unitPriceCents: 10_000, isSuggestion: true)
+        ]
+        store.save(doc)
+        return doc
+    }
+
+    func testNumbersCountUpPerKindAndYear() {
+        let store = BillingStore(fileURL: nil)
+        XCTAssertEqual(store.nextNumber(for: .offer, date: date(2026, 12, 1)), "AN-2026-001")
+        store.save(store.draft(.invoice, date: date(2026, 12, 1)))
+        store.save(store.draft(.invoice, date: date(2026, 12, 2)))
+        XCTAssertEqual(store.nextNumber(for: .invoice, date: date(2026, 12, 3)), "RE-2026-003")
+        XCTAssertEqual(store.nextNumber(for: .invoice, date: date(2027, 1, 2)), "RE-2027-001")
+        XCTAssertEqual(store.nextNumber(for: .offer, date: date(2026, 12, 3)), "AN-2026-001")
+    }
+
+    func testSaveRemembersCustomer() {
+        let store = BillingStore(fileURL: nil)
+        _ = offer(in: store)
+        XCTAssertEqual(store.customers.map(\.party.name), ["Familie Weber"])
+        _ = offer(in: store)
+        XCTAssertEqual(store.customers.count, 1)
+    }
+
+    func testConvertMarksOfferAcceptedAndDropsSuggestions() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        let invoice = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 5)))
+        XCTAssertEqual(invoice.kind, .invoice)
+        XCTAssertEqual(invoice.number, "RE-2026-001")
+        XCTAssertEqual(invoice.items.count, 1)
+        XCTAssertEqual(invoice.convertedFrom, source.id)
+        XCTAssertNil(invoice.decision)
+        XCTAssertEqual(store.document(source.id)?.decision, .accepted)
+        XCTAssertEqual(DocumentStatus.of(try XCTUnwrap(store.document(source.id))), .accepted)
+    }
+
+    func testPartialInvoiceIsShareOfNetPerRate() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        let partial = try XCTUnwrap(store.partialInvoice(from: source.id, basisPoints: 3000, date: date(2026, 12, 5)))
+        XCTAssertEqual(partial.kind, .partialInvoice)
+        XCTAssertEqual(partial.items.count, 1)
+        // 3 × 60 € = 180 € netto, davon 30 % = 54 €, plus 19 % = 64,26 €.
+        XCTAssertEqual(partial.totals.taxBasisCents, 5_400)
+        XCTAssertEqual(partial.totals.grossCents, 6_426)
+    }
+
+    func testSmallBusinessForcesExemptTax() {
+        let store = BillingStore(fileURL: nil)
+        var company = store.company
+        company.isSmallBusiness = true
+        store.saveCompany(company)
+        let doc = offer(in: store)
+        XCTAssertTrue(store.document(doc.id)?.items.allSatisfy { $0.tax == .smallBusiness } ?? false)
+        XCTAssertFalse(store.draft(.invoice).note.isEmpty)
+    }
+
+    func testOpenSummaryAndPayments() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        let invoice = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 1)))
+        XCTAssertEqual(store.openSummary(today: date(2026, 12, 2)).open, 0, "Entwürfe zählen nicht als offen")
+        store.markSent(invoice.id, date: date(2026, 12, 1))
+        XCTAssertEqual(store.openSummary(today: date(2026, 12, 2)).open, 21_420)
+        XCTAssertEqual(store.openSummary(today: date(2027, 1, 20)).overdue, 21_420)
+        store.addPayment(Payment(date: date(2026, 12, 3), amountCents: 10_000), to: invoice.id)
+        XCTAssertEqual(DocumentStatus.of(try XCTUnwrap(store.document(invoice.id)), today: date(2026, 12, 4)), .partlyPaid)
+        store.markPaid(invoice.id, date: date(2026, 12, 5))
+        XCTAssertEqual(DocumentStatus.of(try XCTUnwrap(store.document(invoice.id)), today: date(2026, 12, 6)), .paid)
+        XCTAssertEqual(store.paidThisYear(today: date(2026, 12, 6)), 21_420)
+    }
+
+    func testPersistsToFileAndReloads() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("handfest-test-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let first = BillingStore(fileURL: url)
+        let doc = offer(in: first)
+        let second = BillingStore(fileURL: url)
+        XCTAssertEqual(second.document(doc.id), first.document(doc.id))
+        XCTAssertEqual(second.customers.count, 1)
+    }
+
+    func testDuplicateGetsNewNumberAndIDs() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        let copy = try XCTUnwrap(store.duplicate(source.id, date: date(2026, 12, 2)))
+        XCTAssertEqual(copy.number, "AN-2026-002")
+        XCTAssertEqual(copy.items.map(\.title), source.items.map(\.title))
+        XCTAssertTrue(Set(copy.items.map(\.id)).isDisjoint(with: source.items.map(\.id)))
+    }
+
+    func testSampleDataIsConsistent() {
+        let data = SampleData.make(today: date(2026, 12, 14))
+        let numbers = data.documents.map(\.number)
+        XCTAssertEqual(Set(numbers).count, numbers.count)
+        let statuses = Set(data.documents.map { DocumentStatus.of($0, today: date(2026, 12, 14)) })
+        XCTAssertTrue(statuses.isSuperset(of: [.draft, .sent, .overdue, .paid, .partlyPaid, .accepted, .declined]))
+    }
+
+    func testInputParsing() {
+        XCTAssertEqual(Input.cents("1.234,50"), 123_450)
+        XCTAssertEqual(Input.cents("12.5"), 1_250)
+        XCTAssertEqual(Input.cents("1.234"), 123_400)
+        XCTAssertEqual(Input.cents("65 €"), 6_500)
+        XCTAssertEqual(Input.milli("2,5"), 2_500)
+        XCTAssertNil(Input.milli("1,2345"))
+        XCTAssertNil(Input.cents("abc"))
+        XCTAssertNil(Input.cents(""))
+        XCTAssertEqual(Input.text(milli: 2_500), "2,5")
+        XCTAssertEqual(Input.text(milli: 1_000), "1")
+        XCTAssertEqual(Input.text(cents: 123_450), "1234,50")
+    }
+}
