@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-14 17:58 Wien · Konto 2 · (Schritt) Prüflauf · Ergebnis: grün (Lauf 49339191382) mit neuem Aussehen „Briefmarke“ (Start, Abholen, Retouren, Sendung, Menüleiste, eigene Schriften); erster Versuch fand keinen Mac und wurde abgebrochen.
 - 2026-12-14 17:30 Wien · Konto 2 · Wecker 17:25 + auftraege.md 19:50 („Marke und Gestaltung … internationaler Name“) · Ergebnis: Astra Runde 1 ausgewertet (Sieger Briefmarke, Bau-Liste in entwuerfe/stil2/abstimmung.md), Zeile erledigt; Namensfrage als nächster Schritt in der Übergabe.
 - 2026-12-14 16:35 Wien · Konto 2 · Wecker + Steuerung (auftraege.md 18:35): „Astra entwirft immer mit …“ · Ergebnis: Astra-Entwurfsauftrag gestellt (16 Varianten + 1 Grundstil), Sendungs-Bildschirm umgebaut, Stau der Astra-Schlange gemeldet; Prüflauf wartet auf Mac.
 - 2026-12-14 16:25 Wien · Konto 2 · Startauftrag Vorrang (a) SOLL.md 16:30–18:15 · Ergebnis: Entwürfe Runde 2 (5 eigene Grundstile, Platz 1 je Bildschirm neu, Bewertung, Abstand, blinde Gegenprobe „Agentur / klar andere App“), Empfehlung „Briefmarke“, Astra-Anfrage gestellt, App auf Platz 1 umgebaut (Start, Abholen, Retouren, Menüleiste), Prüflauf gestartet.

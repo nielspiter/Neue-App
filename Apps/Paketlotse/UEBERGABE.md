@@ -57,9 +57,8 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 3. **NEU SOLL.md 19:40/19:50 (Marke und Gestaltung):** „Paketlotse“ ist ein deutscher Name → fällt durch. Reihenfolge: internationaler Name (Claude + Astra,
    SOLL.md 19:40 lesen) → Markenidee → Logo → Grundstile daraus → Bildschirme. Abschnitt „Marke und Gestaltung“ in SOLL.md anlegen, Ergebnis in `marke/`.
    Funktionen und Abläufe bleiben; Briefmarke-Aufbau bleibt Grundlage, Farben/Schrift ggf. an die Markenidee anpassen (nur `Palette`/`Typo`).
-4. **Prüflauf 9c1a3594** (CI-Lauf 49321111581 auf `claude/paket-lauf`): wartete lange auf einen Mac. Ergebnis prüfen
-   (`gh api repos/nielspiter/Neue-App/actions/runs/49321111581/jobs`); bei Fehlern Logs lesen. Danach neuen Prüflauf mit dem Detail-Umbau
-   (Baum von claude/paket-leitbild per `git commit-tree` auf paket-lauf, dort `scripts/aktive_apps.txt` = nur Paketlotse, Commit ohne [skip ci]).
+4. **Prüflauf grün** (14.12. 17:58 Wien, CI-Lauf 49339191382, Commit 34c8888d auf `claude/paket-lauf`): Bau + Tests mit Briefmarke-Umbau inkl. Sendungs-Bildschirm.
+   Nächster Prüflauf genauso: Baum von claude/paket-leitbild per `git commit-tree` auf paket-lauf, dort `scripts/aktive_apps.txt` = nur Paketlotse, ohne [skip ci].
 
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
