@@ -63,5 +63,14 @@ Abgleich über iCloud, Apple-Watch-Metronom (Vibration), MIDI-Eingang.
 
 ## Marke und Gestaltung (Stand 14.12.2026)
 - Name: **NotaVolta** (Einigung Claude + Astra, entwuerfe/abstimmung.md). Markenidee (Astra): „NotaVolta macht aus dem eigenen Notenblatt einen verlässlichen Weg
-  durch das Stück – jede bewusst gespielte Wiederholung verändert etwas.“ Grundstil Stichplatte passt (gestochene Notenausgabe, Zinnober).
+  durch das Stück – jede bewusst gespielte Wiederholung verändert etwas.“ Grundstil Stichplatte ist seit 23:05 abgelöst (zu schwer, Serifen-Titel, dicke Kante) – siehe Abschnitt 10.
 - Logo: Notenlinien + Wiederholungszeichen + Zinnober-Tempo-Treppe (marke/logo-gemeinsam-1.svg), vorläufig bis Astra Runde 2.
+
+## 10. Grundstil leicht und modern (SOLL.md Nachträge 22:55 und 23:00, Pflicht mit Sperrwirkung)
+- Vorbild Cal AI (nicht kopieren): hell, luftig, viel Weißraum, reines Weiß oder kühles Hellgrau, moderne Grotesk, große leichte Zahlen (Tempo, Minuten),
+  feine 1-px-Linien oder dezente Schatten, sanft gerundete Flächen, wenige Akzente.
+- Verboten: dicke Kanten/Bänder (die alte „Pult-Kante“), Serifen-Titel (Bodoni), Papier/Stich/Stempel-Optik, Beige/Creme, klobige Knöpfe, Folien-Optik.
+- Prüfung: Beige-Prüfung der Farbwerte automatisch (entwuerfe/rendere.js), Blindfrage an Claude-Unter-Agent und Astra „leicht und modern wie eine aktuelle
+  Spitzen-App?“ und „KI-/Claude-Standarddesign?“. Durchgefallene Entwürfe können nicht Platz 1 werden.
+- Umsetzung 14./15.12.2026: alte Entwürfe nach entwuerfe/alt/, neue Grundstile (Claude: Volta, Kammerton, Pianissimo; Astra: 3 eigene) und je Bildschirm
+  neue Varianten in entwuerfe/v2/, Abstimmung bis 3 Runden, Platz 1 in NotenpultStyle.swift (`NotenpultStyle.current`).

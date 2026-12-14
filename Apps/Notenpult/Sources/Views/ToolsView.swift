@@ -96,7 +96,8 @@ struct MetronomePanel: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Stil.ink)
                 .frame(width: 44, height: 44)
-                .overlay(RoundedRectangle(cornerRadius: Stil.corner).stroke(Stil.ink, lineWidth: Stil.staffLineWidth))
+                .background(Stil.filledFrames ? Stil.paperShade : Color.clear, in: Circle())
+                .overlay(Circle().stroke(Stil.filledFrames ? Color.clear : Stil.ink, lineWidth: Stil.staffLineWidth))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

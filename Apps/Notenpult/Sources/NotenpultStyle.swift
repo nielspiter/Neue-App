@@ -38,6 +38,17 @@ struct NotenpultStyle {
     /// Eigene Schriften des Grundstils (PostScript-Namen, in Resources/Fonts, UIAppFonts). nil = Systemschrift.
     var titleFamily: String? = nil
     var textFamily: String? = nil
+    /// Statische Schnitte einer eigenen Schrift je Strichstärke (PostScript-Namen). Hat Vorrang vor titleFamily/textFamily,
+    /// damit leichte große Zahlen und halbfette Titel sicher den richtigen Schnitt bekommen.
+    var faces: [Int: String]? = nil
+
+    // MARK: Leichter Grundton (SOLL.md 22:55)
+    /// Knöpfe als Pille (wie aktuelle Spitzen-Apps) statt fast eckig.
+    var pillButtons: Bool = false
+    /// Flächen leicht getönt statt mit Linie umrandet.
+    var filledFrames: Bool = false
+    /// Strichstärke großer Ziffern (Tempo, Minuten).
+    var figureWeight: Font.Weight = .regular
 
     // MARK: Formen
     /// Ecken aller Flächen und Knöpfe (0 bis 2 pt).
@@ -55,15 +66,39 @@ struct NotenpultStyle {
     var buttonHeight: CGFloat
 
     // MARK: Schrift-Rollen (wachsen mit der eingestellten Schriftgröße)
+    /// Schnitt zur Strichstärke (nächstliegender vorhandener).
+    func face(_ weight: Font.Weight) -> String? {
+        guard let faces, !faces.isEmpty else { return nil }
+        let w = Self.numeric(weight)
+        return faces.min { abs($0.key - w) < abs($1.key - w) }?.value
+    }
+    static func numeric(_ w: Font.Weight) -> Int {
+        switch w {
+        case .ultraLight: return 200
+        case .thin: return 100
+        case .light: return 300
+        case .medium: return 500
+        case .semibold: return 600
+        case .bold: return 700
+        case .heavy: return 800
+        case .black: return 900
+        default: return 400
+        }
+    }
+
     func title(_ style: Font.TextStyle = .largeTitle) -> Font {
+        if let f = face(titleWeight) { return Font.custom(f, size: Self.baseSize(style), relativeTo: style) }
         if let f = titleFamily { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).weight(titleWeight) }
         return .system(style, design: titleDesign, weight: titleWeight)
     }
     func text(_ style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
+        if let f = face(weight) { return Font.custom(f, size: Self.baseSize(style), relativeTo: style) }
         if let f = textFamily { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).weight(weight) }
         return .system(style, design: textDesign, weight: weight)
     }
-    func figure(_ style: Font.TextStyle = .largeTitle, weight: Font.Weight = .regular) -> Font {
+    func figure(_ style: Font.TextStyle = .largeTitle, weight: Font.Weight? = nil) -> Font {
+        let weight = weight ?? figureWeight
+        if let f = face(weight) { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).monospacedDigit() }
         if let f = titleFamily { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).weight(weight).monospacedDigit() }
         return Font.system(style, design: figureDesign, weight: weight).monospacedDigit()
     }
@@ -124,8 +159,39 @@ struct NotenpultStyle {
         return s
     }()
 
+    /// Grundstil „Volta“ (v2, leicht und modern nach SOLL.md 22:55/23:00, entwuerfe/v2/stile.json): reines Weiß, kühles Hellgrau
+    /// für Flächen, Mona Sans mit großen leichten Ziffern, Tomatenrot nur für „jetzt dran“, Knöpfe als dunkle Pille, feine Linien.
+    static let volta: NotenpultStyle = {
+        var s = vorlaeufig
+        s.paper = .np(0xFFFFFF, 0x0E1114)
+        s.paperShade = .np(0xF4F6F8, 0x1A1E23)
+        s.ink = .np(0x0F1419, 0xF2F4F6)
+        s.muted = .np(0x5B6470, 0xA3ACB7)
+        s.staff = .np(0xB9C1CB, 0x46505B)
+        s.hairline = .np(0xE3E7EC, 0x2A3038)
+        s.accent = .np(0xFF5B3A, 0xFF7A5E)
+        // Hauptknopf als dunkle Pille: weiße Schrift erreicht so sicher 4,5:1 (Tomatenrot auf Weiß nur ca. 3:1).
+        s.accentFill = .np(0x0F1419, 0xF2F4F6)
+        s.onAccent = .np(0xFFFFFF, 0x0E1114)
+        s.titleDesign = .default
+        s.figureDesign = .default
+        s.titleWeight = .semibold
+        s.figureWeight = .light
+        s.faces = [300: "MonaSans-Light", 400: "MonaSans-Regular", 500: "MonaSans-Medium", 600: "MonaSans-SemiBold"]
+        s.corner = 20
+        s.hairlineWidth = 1
+        s.staffLineWidth = 1
+        s.barLineWidth = 1
+        s.edgeWidth = 1
+        s.margin = 20
+        s.buttonHeight = 54
+        s.pillButtons = true
+        s.filledFrames = true
+        return s
+    }()
+
     /// Gültiger Stil. Grundstil später nur hier austauschen.
-    static let current = stichplatte
+    static let current = volta
 }
 
 /// Kurzer Zugriff für alle Ansichten.
@@ -158,12 +224,12 @@ struct PultButtonStyle: ButtonStyle {
             .padding(.horizontal, 12)
             .foregroundStyle(kind == .primary ? Stil.onAccent : Stil.ink)
             .background(
-                RoundedRectangle(cornerRadius: Stil.corner)
-                    .fill(kind == .primary ? Stil.accentFill : Stil.paper)
+                RoundedRectangle(cornerRadius: Stil.pillButtons ? Stil.buttonHeight / 2 : Stil.corner, style: .continuous)
+                    .fill(kind == .primary ? Stil.accentFill : (Stil.filledFrames ? Stil.paperShade : Stil.paper))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: Stil.corner)
-                    .stroke(kind == .primary ? Color.clear : Stil.ink, lineWidth: Stil.staffLineWidth)
+                RoundedRectangle(cornerRadius: Stil.pillButtons ? Stil.buttonHeight / 2 : Stil.corner, style: .continuous)
+                    .stroke(kind == .primary || Stil.filledFrames ? Color.clear : Stil.ink, lineWidth: Stil.staffLineWidth)
             )
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
             .contentShape(Rectangle())
@@ -202,10 +268,10 @@ struct Hairline: View {
     }
 }
 
-/// Dicke Linie unter dem Kopf: die Kante des Notenpults.
+/// Linie unter dem Kopf: im leichten Grundstil eine feine Haarlinie, im alten Stil die dicke Kante des Notenpults.
 struct DeskEdge: View {
     var body: some View {
-        Rectangle().fill(Stil.ink).frame(height: Stil.edgeWidth)
+        Rectangle().fill(Stil.edgeWidth > 1 ? Stil.ink : Stil.hairline).frame(height: Stil.edgeWidth)
             .accessibilityHidden(true)
     }
 }
@@ -297,6 +363,7 @@ extension View {
     func pultFrame(padding: CGFloat = 12) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(RoundedRectangle(cornerRadius: Stil.corner).stroke(Stil.hairline, lineWidth: 1))
+            .background(Stil.filledFrames ? Stil.paperShade : Color.clear, in: RoundedRectangle(cornerRadius: Stil.corner, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Stil.corner, style: .continuous).stroke(Stil.filledFrames ? Color.clear : Stil.hairline, lineWidth: 1))
     }
 }

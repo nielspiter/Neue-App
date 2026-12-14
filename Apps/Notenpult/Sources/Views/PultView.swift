@@ -147,7 +147,8 @@ struct PultView: View {
             toolButton(.tuner, title: T("tool.tuner"), symbol: "tuningfork")
         }
         .fixedSize(horizontal: false, vertical: true)
-        .overlay(RoundedRectangle(cornerRadius: Stil.corner).stroke(Stil.ink, lineWidth: Stil.staffLineWidth))
+        .background(Stil.filledFrames ? Stil.paperShade : Color.clear, in: RoundedRectangle(cornerRadius: Stil.corner, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Stil.corner, style: .continuous).stroke(Stil.filledFrames ? Color.clear : Stil.ink, lineWidth: Stil.staffLineWidth))
     }
 
     private func toolButton(_ tool: PultTool, title: String, symbol: String) -> some View {

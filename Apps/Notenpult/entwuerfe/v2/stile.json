@@ -1,0 +1,38 @@
+[
+ {
+  "name": "Volta",
+  "von": "Claude",
+  "inspiration": "Das Wiederholungszeichen der Noten und ein heller Probenraum am Morgen: weiße Fläche, viel Luft, ein frischer Tomatenrot-Akzent nur für ‚jetzt dran‘.",
+  "text": "Leicht und modern wie eine aktuelle Spitzen-App: reines Weiß, kühles Hellgrau für Flächen, große leichte Zahlen (Tempo, Minuten) in Mona Sans, feine 1-px-Linien, weich gerundete Flächen. Ein einziger frischer Akzent (Tomatenrot) zeigt, was heute dran ist; alles andere bleibt ruhig in Schiefer und Grau.",
+  "form": "Weich gerundet (20 px), feine Linien statt Rahmen, sehr dezente Schatten, Pillen-Knöpfe, große leichte Ziffern",
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Mona+Sans:wght@300..800&display=swap\" rel=\"stylesheet\">",
+  "vars": {"--bg": "#FFFFFF", "--fg": "#0F1419", "--mute": "#5B6470", "--ac": "#FF5B3A", "--ac2": "#1F2A37", "--warn": "#E8A317", "--on-ac": "#FFFFFF",
+   "--card": "#F4F6F8", "--line": "#E3E7EC", "--hair": "#EEF1F4", "--radius": "20px", "--stroke": "1px", "--shadow": "0 1px 2px rgba(15,20,25,.04), 0 8px 24px rgba(15,20,25,.06)",
+   "--font": "'Mona Sans', sans-serif", "--font-head": "'Mona Sans', sans-serif", "--font-mono": "'Mona Sans', sans-serif", "--onac": "#FFFFFF", "--lw": "1px"},
+  "marke": "empfehlung"
+ },
+ {
+  "name": "Kammerton",
+  "von": "Claude",
+  "inspiration": "Der Kammerton a′ = 440 Hz und das klare Blau eines Stimmgeräte-Displays: kühles Hellgrau als Grund, weiße Karten, ein klares Blau und Mintgrün für ‚sauber‘.",
+  "text": "Kühler, technischer, aber genauso luftig: Hintergrund kühles Hellgrau, weiße Flächen darauf, Readex Pro mit feinen Strichen, große leichte Zahlen. Blau führt, Mint bestätigt ‚sauber gespielt‘.",
+  "form": "Weiße Flächen auf Hellgrau (16 px Ecken), keine Rahmen, feine Trennlinien, runde Status-Punkte immer mit Text",
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200..700&display=swap\" rel=\"stylesheet\">",
+  "vars": {"--bg": "#F3F5F8", "--fg": "#10151C", "--mute": "#56606D", "--ac": "#2E6BFF", "--ac2": "#0FA88A", "--warn": "#E39B12", "--on-ac": "#FFFFFF",
+   "--card": "#FFFFFF", "--line": "#DFE4EA", "--hair": "#E9EDF2", "--radius": "16px", "--stroke": "1px", "--shadow": "0 1px 3px rgba(16,21,28,.05)",
+   "--font": "'Readex Pro', sans-serif", "--font-head": "'Readex Pro', sans-serif", "--font-mono": "'Readex Pro', sans-serif", "--onac": "#FFFFFF", "--lw": "1px"},
+  "marke": ""
+ },
+ {
+  "name": "Pianissimo",
+  "von": "Claude",
+  "inspiration": "Pianissimo – ganz leise: zartes Violett und ein Hauch Rosa auf Weiß, wie Licht auf einem hellen Flügeldeckel.",
+  "text": "Die weichste der drei Welten: Weiß, sehr helle violett getönte Flächen, Epilogue mit großen, dünnen Zahlen. Violett führt, Rosa markiert ‚wackelig‘ freundlich statt als Fehler.",
+  "form": "Große Rundungen (24 px), getönte Flächen ohne Rahmen, Haarlinien, runde Knöpfe",
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Epilogue:wght@300..800&display=swap\" rel=\"stylesheet\">",
+  "vars": {"--bg": "#FFFFFF", "--fg": "#16131F", "--mute": "#5E5A6B", "--ac": "#6D5BFF", "--ac2": "#E5487F", "--warn": "#E5487F", "--on-ac": "#FFFFFF",
+   "--card": "#F5F3FF", "--line": "#E6E3F2", "--hair": "#F0EEF7", "--radius": "24px", "--stroke": "1px", "--shadow": "0 6px 24px rgba(60,40,160,.07)",
+   "--font": "'Epilogue', sans-serif", "--font-head": "'Epilogue', sans-serif", "--font-mono": "'Epilogue', sans-serif", "--onac": "#FFFFFF", "--lw": "1px"},
+  "marke": ""
+ }
+]
