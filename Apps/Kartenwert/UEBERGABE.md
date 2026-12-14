@@ -11,6 +11,10 @@
 - **Prüflauf grün** (14.12., Lauf 49307337960, Bau + Tests). Store-Texte 8 Sprachen: `STORE.md`. Vorführ-Münze: `Resources/DemoCoin.json`.
 - Nächste Schritte: TestFlight (Lauf 49312954999 gestartet) (`testflight.yml`, app=Kartenwert) → Vorführ-Ergebnis Münzen → Store-Texte + Bildschirmfotos in 8 Sprachen → Frage „Einreichen“ als Datei.
 
+**Offen aus koordination/auftraege.md (14.12. 17:15–18:25, noch nicht begonnen; Konto 1 > 85 %, sparsam):** Mindestabstand zum
+Marktführer prüfen (≥ 4 von 6 sichtbaren Punkten, ≥ 3 von 6 Aufbau-Punkten), Design-Abstimmung mit Astra (`entwuerfe/abstimmung.md`),
+„kein KI-Look“ als Punkt in `SOLL.md`. Bis dahin gilt der gebaute Stand (Platz 1). TestFlight-Lauf 49312954999 steht in der Warteschlange.
+
 (Ab hier Stand Konto 2:)
 
 Zweig: `claude/kartenwert-leitbild` (von `claude/project-thread-hebc7k`). Chat: „1 App-Programmierung › Kartenwert (Konto 2)“.
