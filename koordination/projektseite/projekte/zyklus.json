@@ -1,10 +1,10 @@
 {
- "stand": "Erste Fassung (Platz 1) geschrieben und offline geprüft, Texte in 8 Sprachen. Wartet auf den ersten Prüflauf auf GitHub.",
+ "stand": "Konto 2 hat übernommen (14.12. abends). Erster Bau-Lauf auf GitHub läuft; Entwürfe werden nach den neuen Design-Regeln neu gemacht (5 eigene Grundstile, Abstimmung mit Astra).",
  "stand_datum": "2026-12-14",
  "ampel": "gelb",
  "fortschritt": 40,
- "naechstes": "Erster Prüflauf auf GitHub und Testversion auf TestFlight (ca. 21.12.).",
- "niels_muss": "Auf der Entwurfsseite je Bildschirm einen Platz wählen (freiwillig, bis dahin gilt Platz 1).",
+ "naechstes": "Neue Entwürfe + Astra-Abstimmung, dann App auf Platz 1 umstellen; Testversion ca. 18.12.",
+ "niels_muss": "Nichts – Platz 1 nach der Astra-Abstimmung gilt als von Ihnen freigegeben.",
  "leitbild": "Flo",
  "leitbild_info": {
   "apple_login": "ja (Anmeldung mit Apple möglich, Suchauszug)",
@@ -247,13 +247,53 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "Frage zyklus-entwurf auf der Projektseite; bis dahin Platz 1.",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Inhaber 17:00: überall Platz 1 bauen, später ändern (SOLL 17:00).",
    "link": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc"
   },
   {
    "nr": 15,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe v2: 5 eigene Grundstile (Inspiration, eigenes Schriftpaar, eigene Formen), Stilregister",
+   "status": "laeuft",
+   "stunden": 2,
+   "datum": ""
+  },
+  {
+   "nr": 16,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe v2: je Bildschirm 5 Varianten (1 × So macht es Flo, 4 eigene, 1 Empfehlung) als HTML",
+   "status": "laeuft",
+   "stunden": 3,
+   "datum": ""
+  },
+  {
+   "nr": 17,
+   "phase": "Entwürfe",
+   "titel": "Bewertung A–F mit zweitem Bewerter, Abstand zu Flo (6 sichtbare + 6 Aufbau-Punkte), Graustufen-Gegenprobe, kein KI-Look",
+   "status": "offen",
+   "stunden": 1.5,
+   "datum": ""
+  },
+  {
+   "nr": 18,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis vorab freigegeben",
+   "status": "offen",
+   "stunden": 2,
+   "datum": ""
+  },
+  {
+   "nr": 19,
+   "phase": "Entwürfe",
+   "titel": "App auf den abgestimmten Platz 1 umstellen (zentrale Stil-Werte, eigene Schriften)",
+   "status": "offen",
+   "stunden": 4,
+   "datum": ""
+  },
+  {
+   "nr": 20,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
    "status": "erledigt",
@@ -264,7 +304,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 16,
+   "nr": 21,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
    "status": "erledigt",
@@ -275,7 +315,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 17,
+   "nr": 22,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
    "status": "erledigt",
@@ -286,7 +326,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 18,
+   "nr": 23,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
    "status": "erledigt",
@@ -297,7 +337,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 19,
+   "nr": 24,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
    "status": "erledigt",
@@ -308,7 +348,7 @@
    "stunden_ist": 1.5
   },
   {
-   "nr": 20,
+   "nr": 25,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
    "status": "erledigt",
@@ -325,11 +365,11 @@
    "datum": "2026-12-14",
    "ergebnis": "Übersetzungen von einem zweiten Modell erstellt und geprüft (Platzhalter, Schlüssel); Gegenlesen durch Muttersprach-Prüfung offen.",
    "link": "",
-   "nr": 21,
+   "nr": 26,
    "stunden": 4
   },
   {
-   "nr": 22,
+   "nr": 27,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
    "status": "erledigt",
@@ -340,17 +380,17 @@
    "stunden_ist": 1
   },
   {
-   "nr": 23,
+   "nr": 28,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "Zyklus muss in scripts/aktive_apps.txt (Steuerung).",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf 49319633276 auf Prüf-Zweig claude/zyklus-lauf (nur Bau-Liste geändert, nie einmischen).",
    "link": "",
    "stunden": 2
   },
   {
-   "nr": 24,
+   "nr": 29,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "offen",
@@ -360,7 +400,7 @@
    "stunden": 2
   },
   {
-   "nr": 25,
+   "nr": 30,
    "phase": "Test",
    "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
    "status": "offen",
@@ -370,7 +410,7 @@
    "stunden": 2
   },
   {
-   "nr": 26,
+   "nr": 31,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "offen",
@@ -380,7 +420,7 @@
    "stunden": 1.5
   },
   {
-   "nr": 27,
+   "nr": 32,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
    "status": "offen",
@@ -390,7 +430,7 @@
    "stunden": 1.5
   },
   {
-   "nr": 28,
+   "nr": 33,
    "phase": "Veröffentlichung",
    "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
    "status": "offen",
@@ -400,7 +440,7 @@
    "stunden": 1.5
   },
   {
-   "nr": 29,
+   "nr": 34,
    "phase": "Veröffentlichung",
    "titel": "Veröffentlichung im App Store",
    "status": "offen",
@@ -445,6 +485,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt; erster Prüflauf auf GitHub gestartet; Entwürfe v2 nach SOLL 15:40–18:15 begonnen."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Video-Auswertung eingearbeitet (3 Verbesserungen)."
   },
   {
@@ -460,6 +504,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T14:40:00Z",
- "von": "1 App-Programmierung › Zyklus & Baby"
+ "aktualisiert": "2026-12-14 19:30 Wien",
+ "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
