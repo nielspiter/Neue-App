@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 15.12. 00:05 · Konto 2 (Teil 6) · (Schritt) · Ergebnis: Grundstil Limette in die App eingebaut (Outfit/Figtree eingebettet, helle Karte statt Band, schwarze Starten-Kapsel, dünne Hantel, Hell- und Dunkelmodus), SOLL K8; Prüflauf folgt nach 49387052151
 - 14.12. 23:45 · Konto 2 (Teil 6) · Startsatz „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter“ · Ergebnis: alte Entwürfe nach entwuerfe/alt/, 3 leichte Grundstile + alle Bildschirme neu (bauen3.py), Beige-Prüfung ok, blinder Zweitbewerter: Limette Platz 1 (83,5), Entwurfs-Frage v2 und Stilregister auf cznay1
 - 14.12. 22:55 · Konto 2 (Teil 5) · Wecker + Auftrag 23:05 „Varianten überarbeiten“ (leicht, modern, Cal AI; kein Beige) · Ergebnis: Astra-Namen Runde 1 abgeholt (Setfolio vorn, SVGs in marke/symbole-astra), blinde Namensrunde 2 und ≥ 3 Astra-Leicht-Grundstile eingereiht, Besitzer eingetragen; Übergabe an Teil 6
 - 14.12. 21:50 · Konto 2 (Teil 5) · Wecker „Stündliche Runde“ · Ergebnis: „Als Routine speichern“ nach freiem Training (wie Strong), Test; Prüfläufe 49386343522/49387052151 warten weiter auf Mac-Rechner; Astra-Lauf 49385352801 läuft noch (Name-Zeile offen)

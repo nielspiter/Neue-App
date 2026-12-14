@@ -1,5 +1,19 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 15.12.2026 ca. 00:05 Wien (Teil 6)
+- **To-do 4 erledigt (NICHT kompiliert, Commit 86997956 [skip ci]):** Limette eingebaut.
+  - `Sources/Log/Brand.swift`: Farben `lime` #B9E82F, `limeText` (#456B00 hell / Limette dunkel), `ink`, `line`, `surface2`, `corner` 22; Scheibenfarben nur noch für den Scheibenrechner;
+    Schriften Outfit-Light (Zahlen, scale 1.15), Outfit-SemiBold (Titel), Figtree Regular/SemiBold/Bold (Text); `BarbellGoal` dünn (1,5-pt-Stange, runde schmale Scheiben).
+  - `Resources/Fonts/`: Teko/Archivo raus, Outfit + Figtree statisch (fontTools instancer aus google/fonts ofl/outfit, ofl/figtree) + OFL-Texte; `project.yml` UIAppFonts.
+  - `Recipe.swift`: accent lime, accentSecondary limeText, surface .elevated, Knöpfe .capsule, headingWeight .semibold.
+  - `HaltungscheckApp.swift`: `.preferredColorScheme(.dark)` entfernt (Dunkel nur noch als echter Dunkelmodus); `.tint(Brand.limeText)`.
+  - `AccentBand` (NextUp.swift) = helle Karte mit Haarlinie und weichem Schatten; „Starten“ = schwarze Kapsel. Alle `foregroundStyle(theme.accent)` → `Brand.limeText` (Limette auf Weiß wäre unlesbar).
+  - SOLL.md: K2 auf Limette, neuer Punkt K8 „Grundstil leicht und modern“.
+- **Prüflauf:** 49387052151 (alter Stand d91d8b05) lief 23:00 UTC (in_progress). Danach: Fehler beheben, dann EIN Prüflauf per dispatch für den aktuellen Stand
+  (`gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/training-leitbild`). Mögliche Baufehler: `Color(uiColor: UIColor { … })` in Brand.swift,
+  `.system(style, weight:, design:)` (iOS 16+ ok). Danach Fotos (screenshots.yml) + TestFlight 3.
+- Offen aus Zweitbewertung: „Beenden“ schwarz statt Limette, Pausenleiste als dünner Ring statt −15/+15-Leiste, eigene Menüsymbole. Kern-Bildschirme (Bezahlseite, Einstellungen) nutzen theme.accent als Textfarbe → evtl. schlecht lesbar (Kern nicht ändern; prüfen auf Fotos).
+
 ## Stand 14.12.2026 ca. 23:45 Wien (Teil 6, session_017o49zDQSKVeDHEy2oZg4pb)
 - Wecker trig_012vq2WTTXtNUuahd7q1o3yw (xx:46) zeigt auf Teil 6. Besitzer in training.json = Teil 6.
 - **To-do 1+2 erledigt:** Alte Entwürfe in `entwuerfe/alt/` (git mv). Neu `entwuerfe/bauen3.py` (aus bauen2.py; Grundstile ersetzt, leichte Hantel, CSS-Zusatz „leicht“),
