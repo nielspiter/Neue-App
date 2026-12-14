@@ -14,13 +14,13 @@
   "folge": "Inhaber 7.12. (E8): keine Webfassung jetzt. Reihenfolge DE iPhone → iPad/Mac über iCloud des Nutzers → AT → CH (E7).",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 1",
+ "zustaendig": "Konto 2 · 1 App-Programmierung › Wiederwert",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Testversion 147 mit Sprachauswahl (Profil → Sprache, 8 Sprachen) auf TestFlight; Prüflauf grün. Rückmeldung zu 140/147 steht aus.",
+ "stand": "Konto 2 hat übernommen (14.12.). Design neu: 5 eigene Grundstile, 30 Bildschirm-Varianten, zwei Claude-Bewerter einig (Grundstil „Preisauszeichner“, alle Bildschirme klar andere App als der Marktführer). Bau von Platz 1 läuft, Astra-Abstimmung eingereiht.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll nach „Mein Film 12“ ist in Testversion 140 gebaut; offen sind Rückmeldung, Name/Logo, Freischalten für alle und die Schritte bis zum App Store.",
- "naechstes": "Kategoriepfade und Felder je Börse aus öffentlichen Seiten prüfen (ca. 18.12.).",
+ "naechstes": "Platz 1 fertig bauen und Testversion mit neuem Aussehen (ca. 15.12.).",
  "niels_muss": "Testversion 147 in TestFlight ansehen (wenn Sie mögen); offene Fragen auf der Seite (Name, Übergabe-Weg, eBay, Preis).",
  "meilensteine": [
   {
@@ -227,7 +227,57 @@
    "stunden_ist": 0.5
   },
   {
-   "nr": 7,
+   "phase": "Design",
+   "titel": "Entwürfe neu: 5 eigene Grundstile, 6 Bildschirme × 5 Varianten (Marktführer + 4 eigene)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Wiederwert/entwuerfe/ (auswahl.html, Bilder, entwuerfe.json); Stilregister eingetragen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/entwuerfe/auswahl.html",
+   "stunden": 3,
+   "stunden_ist": 2,
+   "nr": 7
+  },
+  {
+   "phase": "Design",
+   "titel": "Feste Bewertung A–F, Abstand zum Marktführer, Graustufen- und KI-Look-Gegenprobe (zwei Claude-Bewerter)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 je Bildschirm, alle 6 „klar andere App“, Urteil „Agentur“; bewertung.md.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/entwuerfe/bewertung.md",
+   "stunden": 1,
+   "stunden_ist": 1,
+   "nr": 8
+  },
+  {
+   "phase": "Design",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Runde 1 blind eingereiht (35 Bilder).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/entwuerfe/bewertung.md",
+   "stunden": 2,
+   "nr": 9
+  },
+  {
+   "phase": "Design",
+   "titel": "Platz 1 bauen: Grundstil „Preisauszeichner“ (Stil-Werte, Schriften, Laufband)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Stil-Werte, Schriften, Laufband gebaut (7a5c80be); Etiketten, Inserate-Prüfliste, geführtes Veröffentlichen folgen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Sources/Design/SurfaceStyle.swift",
+   "stunden": 10,
+   "stunden_ist": 2,
+   "nr": 10
+  },
+  {
+   "phase": "Design",
+   "titel": "Prüflauf und Testversion mit neuem Grundstil",
+   "status": "offen",
+   "stunden": 1,
+   "nr": 11
+  },
+  {
+   "nr": 12,
    "phase": "Sprachen",
    "titel": "App-Store-Texte und Bildschirmfotos je Sprache",
    "status": "offen",
@@ -237,7 +287,7 @@
    "stunden": 4
   },
   {
-   "nr": 8,
+   "nr": 13,
    "phase": "Fertigstellen",
    "titel": "Kategoriepfade und Felder je Börse aus öffentlichen Seiten prüfen",
    "status": "offen",
@@ -247,7 +297,7 @@
    "stunden": 4
   },
   {
-   "nr": 9,
+   "nr": 14,
    "phase": "Fertigstellen",
    "titel": "Rückmeldung des Inhabers zu 140/141 einarbeiten, Testversion 142",
    "status": "offen",
@@ -257,7 +307,7 @@
    "stunden": 8
   },
   {
-   "nr": 10,
+   "nr": 15,
    "phase": "Fertigstellen",
    "titel": "Name und Logo umsetzen (AreaName, AppName, Symbol)",
    "status": "offen",
@@ -267,7 +317,7 @@
    "stunden": 3
   },
   {
-   "nr": 11,
+   "nr": 16,
    "phase": "Fertigstellen",
    "titel": "Neue Oberfläche für alle (Stufe A, Zweig ww-0273 auf Stand bringen)",
    "status": "offen",
@@ -277,7 +327,7 @@
    "stunden": 3
   },
   {
-   "nr": 12,
+   "nr": 17,
    "phase": "Veröffentlichung",
    "titel": "Datenschutzerklärung, Testlinks, Preis, Freigabe nach Messlatte, Einreichen",
    "status": "offen",
@@ -288,6 +338,15 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Entwürfe: 5 Grundstile, 6×5 Bildschirme, Bewertung",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Wiederwert/entwuerfe/auswahl.html",
+   "zweig": "claude/project-thread-e4wcma",
+   "beschreibung": "Grundstil-Wahl oben, je Bildschirm Marktführer-Nachzeichnung + 4 eigene Varianten; Empfehlung „Preisauszeichner“."
+  },
   {
    "titel": "Testversion 140 (Umbau nach „Mein Film 12“)",
    "art": "Testversion",
@@ -343,6 +402,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt; neue Entwürfe und Bewertung; Bau des Grundstils „Preisauszeichner“ begonnen."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Testversion 147 mit Sprachauswahl auf TestFlight (Prüflauf grün)."
   },
   {
@@ -368,6 +431,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14T14:20:00Z",
- "von": "1 App-Programmierung › Wiederwert (Konto 1)"
+ "aktualisiert": "2026-12-14T15:50:00Z",
+ "von": "Konto 2"
 }
