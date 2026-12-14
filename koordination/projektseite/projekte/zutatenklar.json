@@ -1,11 +1,11 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Konto 2 hat übernommen. Entwürfe neu nach den Design-Regeln vom 14.12.: 5 eigene Stilwelten, Platz 1 mit klarem Abstand zu Yuka und ohne KI-Look (Zweitprüfer: „Agentur“, „klar andere App“). Astra-Abstimmung läuft. Nächstes: Stil „Zutatenverzeichnis“ in der App bauen, dann TestFlight.",
+ "stand": "Konto 2 baut. Stil „Zutatenverzeichnis“ und Platz 1 jetzt in allen vier Hauptbildschirmen der App (Start mit Etikett-Rahmen, Ergebnis mit angestrichener Zutatenliste, Verlauf mit Zählleiste, Profil als Formular), in 8 Sprachen. Nächstes: Prüflauf am 15.12., dann TestFlight. Astra-Abstimmung läuft.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 58,
- "naechstes": "Stil „Zutatenverzeichnis“ und Platz 1 in der App umsetzen, Astra-Ergebnis einarbeiten, dann Prüflauf und TestFlight (ca. 16.–17.12.2026)",
+ "fortschritt": 62,
+ "naechstes": "Prüflauf (Bau + Tests) am 15.12., Fehler beheben, dann Testversion auf TestFlight",
  "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
  "leitbild_info": {
   "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
@@ -439,9 +439,9 @@
    "nr": 23.97,
    "phase": "Bau",
    "titel": "Stil „Zutatenverzeichnis“ und Platz 1 aller Bildschirme in der App (eigene Schriften, Linien statt Karten)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Stil und vier Hauptbildschirme umgebaut (Commit 866a8064, Zweig claude/zutatenklar-leitbild); Prüflauf am 15.12.",
    "link": "",
    "stunden": 5
   },
