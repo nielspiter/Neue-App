@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "NordVPN",
   "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
-  "aktualisiert": "2026-12-14 21:55 Wien",
+  "aktualisiert": "2026-12-14 22:47 Wien",
   "von": "1 App-Programmierung › VPN (Teil 2, Konto 2)",
   "ampel": "gelb",
   "fortschritt": 55,
-  "stand": "Nachbesserung mit 53 Videos: Notbremse eingebaut, WireGuard-Datei wird gelesen (8 neue Tests, Prüflauf läuft). Store-Texte in 8 Sprachen entworfen. TestFlight wartet auf den App-Eintrag in App Store Connect (Ihre Aufgabe). Astra-Abstimmung Design/Name/Logo in der Warteschlange.",
+  "stand": "Name Homevia und Symbol mit Astra entschieden. Notbremse, Pause mit Zeitwahl, WireGuard-Datei lesen und Store-Texte (8 Sprachen) fertig; Prüflauf wartet auf Mac. Nächstes: Design leichter und moderner neu (Teil 3). TestFlight wartet auf den App-Eintrag in App Store Connect (Ihre Aufgabe).",
   "stand_datum": "2026-12-14",
-  "naechstes": "Astra-Ergebnisse einbauen (Design, Name, Logo, Store, Übersetzungen), WireGuard-Erweiterung, Videos bis 75, TestFlight nach App-Eintrag.",
+  "naechstes": "Grundstil leicht und modern neu (Claude + Astra), einbauen; Name Homevia in die App; WireGuard-Erweiterung.",
   "niels_muss": "App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel, Name vorläufig Homevia.",
   "aufgaben": [
     {
@@ -315,9 +315,9 @@
       "nr": 34,
       "phase": "Entwürfe",
       "titel": "Internationaler Name + Logo mit Astra (19:40/19:50)",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "vorläufig Homevia, 9 Logos",
+      "ergebnis": "Einigung mit Astra Runde 1: Homevia + Symbol homevia-2",
       "link": "Apps/Heimtunnel/marke/"
     },
     {
@@ -370,6 +370,16 @@
       "ergebnis": "",
       "link": "",
       "stunden": 3
+    },
+    {
+      "nr": 40,
+      "phase": "Entwürfe",
+      "titel": "Grundstile und alle Bildschirm-Varianten neu: leicht und modern (SOLL 22:55/23:00), Claude + Astra, Platz 1 einbauen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 8
     }
   ],
   "meilensteine": [
@@ -440,6 +450,10 @@
     {
       "datum": "2026-12-14",
       "text": "Teil 2: Video-Nachbestellung Variante C, Nachbesserung (Notbremse, WireGuard-Datei), Store-Texte 8 Sprachen, Astra-Aufträge Store/Übersetzung."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Astra Runde 1: Homevia + Symbol homevia-2 entschieden; Pause mit Zeitwahl eingebaut; Übergabe an Teil 3."
     }
   ],
   "ergebnisse": [
