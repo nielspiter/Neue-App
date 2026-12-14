@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <rect width="1024" height="1024" fill="#F6C200"/>
+
+  <!-- Eine einzige lückenlose Linie -->
+  <path d="M202 210
+           V696
+           Q202 806 312 806
+           H720
+           A98 98 0 0 0 720 610
+           H510
+           A98 98 0 0 1 510 414
+           H720
+           A98 98 0 0 0 720 218
+           H412"
+        fill="none"
+        stroke="#1450A0"
+        stroke-width="112"
+        stroke-linecap="square"
+        stroke-linejoin="round"/>
+</svg>

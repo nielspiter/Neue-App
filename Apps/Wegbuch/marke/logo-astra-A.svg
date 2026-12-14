@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <rect width="1024" height="1024" fill="#1450A0"/>
+
+  <!-- Linke Buchseite -->
+  <path fill="#FFFFFF"
+        d="M144 216
+           Q144 202 158 202
+           C278 194 377 218 462 276
+           Q472 283 470 296
+           L374 798
+           C308 755 231 736 158 744
+           Q144 746 144 732
+           Z"/>
+
+  <!-- Rechte Buchseite -->
+  <path fill="#FFFFFF"
+        d="M880 216
+           Q880 202 866 202
+           C746 194 647 218 562 276
+           Q552 283 554 296
+           L650 798
+           C716 755 793 736 866 744
+           Q880 746 880 732
+           Z"/>
+
+  <!-- Perspektivischer Mittelstreifen -->
+  <path fill="#F6C200"
+        d="M490 340
+           H534
+           L544 492
+           H480
+           Z"/>
+
+  <path fill="#F6C200"
+        d="M472 566
+           H552
+           L570 808
+           H454
+           Z"/>
+</svg>

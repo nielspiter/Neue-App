@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <rect width="1024" height="1024" fill="#1450A0"/>
+
+  <!-- Zählerrollen -->
+  <rect x="112" y="298"
+        width="240" height="428"
+        rx="24" fill="#FFFFFF"/>
+
+  <rect x="380" y="298"
+        width="240" height="428"
+        rx="24" fill="#FFFFFF"/>
+
+  <rect x="648" y="298"
+        width="264" height="428"
+        rx="24" fill="#F6C200"/>
+
+  <!-- Erste Null -->
+  <rect x="176" y="388"
+        width="112" height="248"
+        rx="56"
+        fill="none"
+        stroke="#1450A0"
+        stroke-width="56"/>
+
+  <!-- Zweite Null -->
+  <rect x="444" y="388"
+        width="112" height="248"
+        rx="56"
+        fill="none"
+        stroke="#1450A0"
+        stroke-width="56"/>
+
+  <!-- Bestätigte letzte Zählerposition -->
+  <path d="M700 510
+           L760 578
+           L862 436"
+        fill="none"
+        stroke="#1450A0"
+        stroke-width="56"
+        stroke-linecap="square"
+        stroke-linejoin="round"/>
+</svg>

@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-14 ~23:00 Wien · Konto 2 (Teil 2) · Wecker 21:27 („nächsten Arbeitsschritt erledigen“) · Platz-1-Änderungen gebaut (vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung); Astra-Blindbewertung und Namensrunde ausgewertet: Name Kilovia bleibt, Symbol Straßenbuch (Astra); Übergabe an Teil 3.
 - 2026-12-14 ~21:30 Wien · Konto 2 (Teil 2) · Wecker + Auftrag 19:50 „JETZT VOLLGAS … Videos, Nachbesserung mit Astra, Platz 1 einbauen“ · Astra-Entwürfe Runde 1 bewertet (Astra gewinnt Fahrten + Ersteinrichtung, Grundstil Straßenatlas), Runde 2 gestellt; Video-Auswertung 28 Videos mit Bau-Reihenfolge.
 - 2026-12-14 ~21:00 Wien · Konto 1 · Wecker (auftraege 18:05: „Sonst weiterarbeiten … sparsam, ein Arbeitsschritt je Wecker“) · Fahrzeug wechseln bei bestehenden Fahrten.
 - 2026-12-14 abends Wien · Konto 2 (Teil 2) · Wecker: „Lies Apps/Wegbuch/UEBERGABE.md … und mach weiter“ · Rückfahrt anlegen und Fahrt aufteilen gebaut (Regeln, Blatt, 8 Sprachen, 4 Tests); Astra-Lauf läuft noch.

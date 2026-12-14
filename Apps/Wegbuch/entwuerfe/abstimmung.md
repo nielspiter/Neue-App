@@ -265,3 +265,194 @@ Weil der Abstand nur aus einem Prüferlauf stammt, sollten Nr. 4–5 erst nach A
 - Menüleiste nur mit Wörtern
 - den sechsstelligen Ziffernzähler als Eingabe (Astra rät selbst ab)
 - die 1-%-Rechnung prominent auf der Hauptseite
+
+---
+
+# Runde 1b: Astras Blindbewertung (14.12.2026, abends)
+
+**Kurz gesagt:** Astra (gpt-6.3) hat Claudes 36 Bilder blind bewertet: je Bildschirm V2–V5 und dazu die 5 Grundstile. Die Bildnummern
+`s<N>-v<M>` entsprechen genau Claudes Varianten C<M> (geprüft an `entwuerfe.json` und am Auftrag
+`docs/qualitaet/gegenlesen/eingabe/design-wegbuch-auftrag.md` auf `cznay1`). Astras eigene Entwürfe (Aa/Ab) hat Astra nicht bewertet.
+Mit den Punkten von drei Bewertern ändert sich zweimal Platz 1:
+- **Einordnen** geht zurück an **C5 „Vorschlag mit Begründung“**.
+- **Mehr** geht an Astras **Ab „Betriebsblatt“**.
+
+Beim **Eingang** ist es ein Gleichstand. C2 bleibt vorläufig, Runde 2 entscheidet. Grundstil „Straßenatlas“ bleibt klar Platz 1, Astra hat ihn
+unabhängig ebenfalls auf Platz 1 gesetzt.
+
+## Verfahren
+- **Punkte:** Astras A–F (1–5) mit denselben Gewichten (A25 B20 C15 D10 E20 F10), umgerechnet auf 100 (Astras 5er-Summe × 20).
+- **Neues Mittel:**
+  - Claudes Varianten C2–C5: Mittel aus App-Chat, Prüfer und Astra.
+  - Astras Varianten Aa/Ab: weiter nur App-Chat und Prüfer. Astra darf eigene Entwürfe nicht bewerten.
+- **Sperren wie in Runde 1**, jetzt über alle vorhandenen Bewerter gemittelt: A < 4, Aufbau-Abstand < 3/6, sichtbarer Abstand < 4/6 (dann nur mit
+  neuem Grundstil). Astra hat Abstandszahlen nur für ihre Favoriten genannt. Diese sind eingerechnet: S1-C4 4/4, S2-C5 5/4, S3-C4 5/4, S4-C2
+  5/3, S5-C2 4/6, S6-C2 5/3.
+- **Gegenprobe gegen die ungleiche Bewerterzahl:** Astra urteilt je Bildschirm strenger oder milder als die beiden anderen. Im Mittel über
+  C2–C5 liegt Astra so weit von den beiden anderen entfernt:
+
+  | Eingang | Einordnen | Plus | Fahrten | Bericht | Mehr |
+  |---:|---:|---:|---:|---:|---:|
+  | −5,9 | −4,1 | −2,5 | 0,0 | −8,2 | +4,5 |
+
+  In der Gegenprobe bekommen Astras Entwürfe diese übliche Abweichung als geschätzte dritte Stimme. Ein Wechsel von Platz 1 zwischen Claude und
+  Astra gilt nur, wenn er auch in der Gegenprobe hält.
+- **Rechnung:** `runde1b.py` (Astras Punkte stehen im Skript, die übrigen kommen aus `abstimmung_runde1_roh.json`).
+
+## Tabelle je Bildschirm (Punkte auf 100; „alt“ = Mittel Runde 1, „neu“ = Mittel aller Bewerter)
+
+### 1 Eingang: **Gleichstand. C2 bleibt vorläufig Platz 1, Runde 2 entscheidet**
+| # | Variante | Claude | Prüfer | Astra | alt | **neu** | Gegenprobe | A-Mittel | sichtbar · Aufbau | Sperre |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| C4 | Eine Fahrt nach der anderen | 79 | 84 | **92** | 81,5 | **85,0** | 85,0 | 3,67 | 4,0 · 5,0 | **gesperrt: A 3,67** |
+| Aa | Fristlineal (Astra) | 86 | 75 | – | 80,5 | **80,5** | 78,5 | 4,50 | 5,0 · 5,0 | frei |
+| C2 | Fristen-Tafel | 84 | 82 | 72 | 83,0 | **79,3** | 79,3 | 4,67 | 3,5 · 5,0 | nur mit neuem Grundstil (der jetzt gilt) |
+| Ab | Abreißzettel (Astra) | 84 | 71 | – | 77,5 | 77,5 | 75,5 | 3,50 | 5,0 · 5,0 | gesperrt: A 3,5 |
+| C5 | Offene Zeilen | 69 | 73 | 63 | 71,0 | 68,3 | 68,3 | 3,00 | 4,5 · 6,0 | gesperrt: A 3,0 |
+| C3 | Wochenleiste | 73 | 69 | 56 | 71,0 | 66,0 | 66,0 | 2,67 | 4,0 · 5,0 | gesperrt: A 2,67 |
+
+Nach der einfachen Regel liegt Astras Fristlineal 1,2 Punkte vor C2. In der Gegenprobe liegt C2 0,8 Punkte vorn. Der Wechsel hält also nicht.
+Beides ist kleiner als die Messunschärfe. Der Bauplan aus Runde 1 (Nr. 7: Fristen-Tafel **mit** Astras Frist-Lineal als Kopf) verbindet
+ohnehin beide Entwürfe. Diese Mischform wird in Runde 2 blind gegen C4 gestellt.
+
+**Größter Streitpunkt:** Astras Favorit ist C4 „Eine Fahrt nach der anderen“ mit A 5. App-Chat und Prüfer gaben dort A 3, weil man nur eine
+Fahrt sieht und nicht vergleichen kann. C4 hat jetzt das höchste Mittel (85,0), bleibt aber gesperrt (A 3,67).
+
+### 2 Einordnen: **neuer Platz 1 C5 „Vorschlag mit Begründung“ (Claude)**
+| # | Variante | Claude | Prüfer | Astra | alt | **neu** | Gegenprobe | A-Mittel | sichtbar · Aufbau | Sperre |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **C5** | **Vorschlag mit Begründung** | 92 | 80 | **85** | 86,0 | **85,7** | 85,7 | 4,67 | **4,0** · 4,3 | **frei** (auch ohne neuen Grundstil) |
+| C2 | Wisch-Feld mit Pflichtangaben | 92 | 86 | 75 | 89,0 | 84,3 | 84,3 | 4,67 | 3,5 · 4,5 | nur mit neuem Grundstil |
+| Ab | Buchungsprobe (Astra) | 83 | 83 | – | 83,0 | 83,0 | 81,6 | 4,00 | 5,0 · 4,5 | frei |
+| Aa | Streckensatz (Astra) | 82 | 82 | – | 82,0 | 82,0 | 80,6 | 4,00 | 5,0 · 2,5 | gesperrt: Aufbau 2,5 |
+| C3 | Drei Spuren | 83 | 73 | 73 | 78,0 | 76,3 | 76,3 | 3,67 | 3,5 · 4,5 | gesperrt |
+| C4 | Fahrtbeleg-Formular | 66 | 57 | 65 | 61,5 | 62,7 | 62,7 | 2,00 | 4,0 · 4,0 | gesperrt |
+
+Astra hält das Wisch-Feld (C2) für „zu viele kleine Informationen“ (B 3). C5 zeigt den Vorschlag zuerst und darunter die Begründung, und das
+ist der häufigste Fall. Der Wechsel betrifft zwei Claude-Entwürfe. Er hängt also nicht an der ungleichen Bewerterzahl.
+
+**Bauen als:**
+- C5 mit den Pflichtangaben-Häkchen und der gelb markierten Fehlstelle aus Runde 1 Nr. 6
+- Knopf „Als dienstlich übernehmen“ statt „Stimmt so“ (Astra)
+- Tachostände unter der Fahrtzeile (Astra)
+
+### 3 Plus: **Platz 1 bleibt C2 „Drei Tafeln mit Vorwissen“ (knapp)**
+| # | Variante | Claude | Prüfer | Astra | alt | **neu** | Gegenprobe | A-Mittel | sichtbar · Aufbau | Sperre |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **C2** | **Drei Tafeln mit Vorwissen** | 87 | 90 | 74 | 88,5 | **83,7** | 83,7 | 4,67 | 5,5 · 6,0 | frei |
+| Aa | Schreibpult (Astra) | 86 | 80 | – | 83,0 | 83,0 | 82,2 | 4,00 | 5,0 · 5,0 | frei |
+| Ab | Fahrtenschalter (Astra) | 84 | 79 | – | 81,5 | 81,5 | 80,7 | 4,00 | 5,0 · 5,0 | frei |
+| C4 | Großer Startknopf | 77 | 68 | **89** | 72,5 | 78,0 | 78,0 | 4,00 | 4,3 · 4,0 | frei (jetzt) |
+| C5 | Häufige Ziele zuerst | 77 | 75 | 67 | 76,0 | 73,0 | 73,0 | 3,67 | 4,5 · 4,5 | gesperrt: A |
+| C3 | Fächer | 58 | 58 | 55 | 58,0 | 57,0 | 57,0 | 3,00 | 3,5 · 2,5 | gesperrt |
+
+Astra bevorzugt C4: Der große Startknopf ist für den Fahrtstart am schnellsten. C2 behält Platz 1, aber nur mit 0,7 Punkten Vorsprung.
+
+**Übernehmen von Astra:**
+- „Letzter Buchstand 48.215 km“ statt eines scheinbar aktuellen Tachostands
+- „Fahrt nachtragen“ und „Kilometerstand erfassen“ als volle Wörter
+- bei laufender Fahrt ersetzt „Fahrt beenden“ den Start (deckt sich mit Runde 1 Nr. 8)
+
+### 4 Fahrten: **Platz 1 bleibt Aa „Tachokette“ (Astra)**
+| # | Variante | Claude | Prüfer | Astra | alt | **neu** | Gegenprobe | A-Mittel | sichtbar · Aufbau | Sperre |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **Aa** | **Tachokette (Astra)** | 96 | 90 | – | 93,0 | **93,0** | 93,0 | 5,00 | 5,0 · 5,0 | frei |
+| C2 | Tacho-Kette mit Lücke | 86 | 79 | 77 | 82,5 | 80,7 | 80,7 | 4,67 | 5,3 · 4,7 | frei |
+| Ab | Monatsprüfung (Astra) | 83 | 77 | – | 80,0 | 80,0 | 80,0 | 4,00 | 4,5 · 4,5 | frei |
+| C3 | Zeitstrahl | 68 | 52 | 73 | 60,0 | 64,3 | 64,3 | 2,67 | 3,5 · 2,5 | gesperrt |
+| C5 | Buchtabelle | 72 | 52 | 57 | 62,0 | 60,3 | 60,3 | 3,00 | 4,5 · 4,0 | gesperrt |
+| C4 | Monatskalender | 57 | 54 | 53 | 55,5 | 54,7 | 54,7 | 2,00 | 4,0 · 4,5 | gesperrt |
+
+Astra gibt Claudes C2 hier C 2 („irreführende Zustands- und Lückenkommunikation“). Das betrifft Teile, die in Runde 1 von C2 übernommen
+werden sollten. Siehe Streitpunkt 2.
+
+### 5 Bericht: **Platz 1 bleibt C2 „Monatsbogen mit Siegel“, mit Pflichtkorrekturen**
+| # | Variante | Claude | Prüfer | Astra | alt | **neu** | Gegenprobe | A-Mittel | sichtbar · Aufbau | Sperre |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **C2** | **Monatsbogen mit Siegel** | 92 | 90 | 78 | 91,0 | **86,7** | 86,7 | 5,00 | 5,0 · 6,0 | frei |
+| Aa | Druckfahne (Astra) | 88 | 74 | – | 81,0 | 81,0 | 78,3 | 4,50 | 5,0 · 4,0 | frei |
+| Ab | Jahresmaßstab (Astra) | 80 | 73 | – | 76,5 | 76,5 | 73,8 | 4,00 | 4,5 · 4,0 | frei |
+| C5 | Abgabe-Checkliste | 76 | 76 | 73 | 76,0 | 75,0 | 75,0 | 3,00 | 4,5 · 5,0 | gesperrt: A |
+| C3 | Große PDF-Vorschau | 72 | 61 | 58 | 66,5 | 63,7 | 63,7 | 3,67 | 4,5 · 5,0 | gesperrt: A |
+| C4 | Jahr und 1-%-Regel | 60 | 59 | 51 | 59,5 | 56,7 | 56,7 | 2,00 | 4,5 · 4,5 | gesperrt |
+
+Astra gibt C2 bei C (Ehrlichkeit) nur 1 Punkt. Gründe sind die Steuer-Ersparnis „2.140 €“ ohne Beleg, „Buch unverändert“ neben offenen Fahrten
+und ein Export-Knopf, der nach fertiger Abgabe klingt. Platz 1 bleibt, aber diese drei Punkte sind Pflicht vor dem Bau (Streitpunkt 3).
+
+### 6 Mehr: **neuer Platz 1 Ab „Betriebsblatt“ (Astra), mit Fahrzeugschein-Kopf aus C2**
+| # | Variante | Claude | Prüfer | Astra | alt | **neu** | Gegenprobe | A-Mittel | sichtbar · Aufbau | Sperre |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| Aa | Sachregister (Astra) | 80 | 89 | – | 84,5 | 84,5 | 86,0 | 4,00 | 5,0 · 2,5 | gesperrt: Aufbau 2,5 |
+| **Ab** | **Betriebsblatt (Astra)** | 88 | 78 | – | 83,0 | **83,0** | **84,5** | 4,50 | 5,0 · 3,5 | **frei** |
+| C2 | Fahrzeugschein oben | 79 | 88 | 80 | 83,5 | 82,3 | 82,3 | 4,67 | 5,3 · 4,0 | frei |
+| C5 | Mit Suche | 74 | 66 | 76 | 70,0 | 72,0 | 72,0 | 3,67 | 3,5 · 2,0 | gesperrt |
+| C3 | Schalterbrett | 68 | 56 | 67 | 62,0 | 63,7 | 63,7 | 2,67 | 4,0 · 3,0 | gesperrt |
+| C4 | Zwei Spalten | 61 | 44 | 63 | 52,5 | 56,0 | 56,0 | 3,00 | 4,0 · 3,5 | gesperrt |
+
+Hier urteilt Astra milder als die anderen (+4,5). Deshalb hebt die Gegenprobe das Betriebsblatt sogar an. Der Wechsel hält in beiden Rechnungen.
+Der Abstand bleibt klein (0,7 bzw. 2,2 Punkte).
+
+**Bauen als:**
+- Betriebsblatt-Aufbau mit Datensicherung als eigener Zeile (Runde 1 Nr. 2)
+- darüber die Fahrzeugtafel aus C2 (Kennzeichen, Kilometer-Rolle)
+- darunter die Vorschlagsregeln als Sätze aus C2
+- echte iOS-Schalter (Astra)
+- Gruppen Vorschläge · Aufzeichnung · Erinnerungen · Verwaltung (Astra)
+
+### 7 Gesamtbild (nur zur Information) und Ersteinrichtung
+Astra wertet unter den Gesamtbildern C2 „Schilderwald“ mit 72 am besten. Es folgen C3 69, C4 58 und C5 46. Ihre wichtigste Forderung: Der Knopf
+heißt „4 Fahrten prüfen“ statt „Alle 4 bestätigen“, und die laufende Fahrt wird als Statuszeile auf allen Hauptseiten gezeigt. Die
+Ersteinrichtung (Astra Aa) bleibt Platz 1, denn Astra hat sie nicht bewertet.
+
+## Grundstil: **Platz 1 bleibt „Straßenatlas“, jetzt mit klarem Abstand**
+| Grundstil | Claude | Prüfer | Astra | alt | **neu** |
+|---|---:|---:|---:|---:|---:|
+| **Straßenatlas** | 78 | 87 | **76** | 82,5 | **80,3** |
+| Wegweiser | 76 | 81 | 72 | 78,5 | 76,3 |
+| Kilometersatz (Astra) | 82 | 70 | – | 76,0 | 76,0 |
+| Kassenbuch | 78 | 87 | 61 | 82,5 | 75,3 |
+| Fahrzeugschein | 78 | 79 | 65 | 78,5 | 74,0 |
+| Leitplanke | 74 | 79 | 57 | 76,5 | 70,0 |
+
+Der Gleichstand mit dem Kassenbuch aus Runde 1 ist aufgelöst, Straßenatlas liegt jetzt 4 Punkte vorn. Astra urteilt zum „Corporate-Blau“: Der
+Wegweiser sei nur „mittel bis hoch“ vom Marktführer entfernt, der Straßenatlas „sehr hoch“.
+
+Astras Warnung gilt für alle Stile: Gelb und schmale Versalien dürfen nur Ausnahmen markieren. Sonst „verkauft die Oberfläche Stress statt
+Entlastung“. Das deckt sich mit den Pflicht-Änderungen aus Runde 1: Gelb nur für „offen/Frist“, Versalien nur für kurze Etiketten.
+
+## Neuer Stand Platz 1 (nach Runde 1b)
+| Bildschirm | Runde 1 | **Runde 1b** | Änderung |
+|---|---|---|---|
+| 1 Eingang | C2 Fristen-Tafel (mit neuem Stil) | **C2 Fristen-Tafel + Frist-Lineal (vorläufig)** | Gleichstand mit Astras Fristlineal, Entscheidung in Runde 2 |
+| 2 Einordnen | C2 Wisch-Feld | **C5 Vorschlag mit Begründung** | **geändert** |
+| 3 Plus | C2 Drei Tafeln | **C2 Drei Tafeln** | bleibt, knapp |
+| 4 Fahrten | Aa Tachokette (Astra) | **Aa Tachokette (Astra)** | bleibt |
+| 5 Bericht | C2 Monatsbogen | **C2 Monatsbogen** | bleibt, mit Pflichtkorrekturen |
+| 6 Mehr | C2 Fahrzeugschein oben | **Ab Betriebsblatt (Astra) mit Fahrzeugtafel aus C2** | **geändert** |
+| 7 Ersteinrichtung | Aa Erster Eintrag (Astra) | **Aa Erster Eintrag (Astra)** | bleibt |
+| Grundstil | Straßenatlas | **Straßenatlas** | bleibt, klarer |
+| App-Symbol | Kilometerstein (Claude) | **Straßenbuch (Astra-Idee, Gelb/Schwarz/Blau)** | **geändert**, siehe `marke/abstimmung-name.md` |
+
+**Folgen für den Bauplan oben („Was im Code … übernommen werden sollte“):**
+- Nr. 6 (Einordnen) baut auf C5 auf statt auf C2. Die Häkchen je Pflichtangabe, die gelbe Fehlstelle und „Arbeitsweg“ als dritter Knopf bleiben.
+- Nr. 2 (Datensicherung) wird Teil des Betriebsblatts.
+- Nr. 11 (Menü-Symbol Eingang als Kilometerstein) entfällt. Ersatz: offenes Buch mit Mittelstreifen, passend zum neuen App-Symbol.
+- Zusatzkriterium M heißt ab Runde 2 „passt zu Kilovia (Straße im Buch, Gelb/Schwarz)“.
+
+## Offene Streitpunkte für Runde 2
+1. **Eingang: eine Fahrt nach der anderen (C4) oder die Liste (C2 + Frist-Lineal)?** Astra gibt C4 A 5, die anderen beiden A 3. Runde 2 stellt beide Fassungen blind
+   gegeneinander, und zwar mit Astras Verbesserung „zuerst die dringendste Fahrt, 1 von 4 · bis morgen“. Zu klären ist dabei, ob C4 mit
+   „Alle anzeigen“ die Sperre bei A überwindet.
+2. **„Kette geprüft“ und Lücken (Fahrten, Bericht).** Astra: Das Schloss und „Kette geprüft“ dürfen nur bedeuten, dass das Änderungsprotokoll
+   unverändert ist. Ungeklärte Tachodifferenzen stehen getrennt daneben („1 ungeklärte Tachodifferenz“). Eine Lücke darf nicht mit einem Tipp
+   „privat“ werden: Sie wird geprüft, als Fahrt nachgetragen oder als Eingabefehler korrigiert. Runde 1 wollte „Kette geprüft“ mit Schloss von
+   C2 übernehmen. Vorschlag: zustimmen, das ist eine Frage der Ehrlichkeit (Kriterium C).
+3. **Steuervergleich im Bericht.** Astra will die 1-%-Rechnung bzw. „2.140 € gespart“ ganz aus dem Bericht entfernen und höchstens als eigene,
+   länderspezifische Funktion anbieten. Runde 1 Nr. 10 wollte den „1-%-Satz mit offenen Annahmen“ im Bericht. Vorschlag: aus dem Bericht nehmen
+   und den Vergleich nur unter Mehr anbieten, mit offenen Annahmen.
+4. **Sammelbestätigung.** Astra: „4 Fahrten prüfen“ statt „Alle 4 bestätigen“. Runde 1 Nr. 1: „N vollständige bestätigen“. Zu klären ist, ob
+   der Knopf bei vollständigen Fahrten bestätigen darf oder nur zur Prüfung führt.
+5. **Aussagen zur Speicherung (Mehr).** „Nur auf diesem iPhone“ und „keine Cloud“ erst nach technischer Prüfung endgültig formulieren. Dazu
+   gehört die iCloud-Gerätesicherung von iOS.
+6. **Plus: großer Startknopf (C4, Astra 89) gegen Drei Tafeln (C2).** Nur 0,7 Punkte Abstand zu Astras Schreibpult. In Runde 2 soll die
+   Straßenatlas-Fassung von C2 noch einmal blind gegen Aa und C4 bewertet werden.

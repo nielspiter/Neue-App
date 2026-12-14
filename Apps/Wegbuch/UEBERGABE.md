@@ -4,6 +4,17 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 ~23:00 Wien (Konto 2, Teil 2 endet): **Gebaut** (nicht kompiliert, Commit 18e8881c): „N vollständige bestätigen“ (`Rules.confirmable`),
+  Datensicherung als JSON in Mehr (`ReportBuilder.backup`, `wb.lastBackup`), Fahrten als Tachokette (`ChainAxis`, `GapRow` „Lücke prüfen“),
+  Ersteinrichtung nach Astra; 26 neue Texte × 8 Sprachen (über `werkzeuge/texte.py`), 3 neue Tests. Kompilier-Risiken: TextField-Initialisierer in
+  FirstSetupView, `ISO8601DateFormatter.timeZone`, `markBackedUp()` im ShareSheet-Abschluss.
+  **Astra Runde 1b** (Blindbewertung, `entwuerfe/abstimmung.md`): Platz 1 Einordnen jetzt C5, Mehr Astras „Betriebsblatt“ (+ Fahrzeugtafel aus C2),
+  Eingang Gleichstand (C2 vorläufig), Grundstil Straßenatlas klar vorn. **Name bleibt Kilovia**; **Symbol neu: Astras „Straßenbuch“**
+  (`marke/abstimmung-name.md`, `marke/logo-platz1-strassenbuch*.svg`) → App-Symbol tauschen (`marke/render_appicon.js`, Schritte in abstimmung-name.md).
+  Astra Runde 2: Design `frage-design-wegbuch-2` (gestellt), Name `entwuerfe/astra-runde2-name.md` (als `frage-name-wegbuch-2` gestellt).
+  **Nächste Schritte Teil 3:** 1) App-Symbol Straßenbuch einsetzen, 2) Einordnen C5 / Mehr Betriebsblatt prüfen und angleichen,
+  3) nach Astra Runde 2: Grundstil Straßenatlas in `WegStyle.swift` (Standard, Gelb nur offen/Frist, `bizHex`, Schriften Commissioner + Fjalla One),
+  4) Video-Lücken (VIDEO_AUSWERTUNG.md): Mitteilung nach Fahrt, Rückgängig 5 s, Anlass-Auswahl, Routen-km, Fahrten zusammenführen.
 - 14.12.2026 ~21:30 Wien (Konto 2, Teil 2): **Astra-Entwürfe Runde 1 ausgewertet** (`entwuerfe/abstimmung.md`, Astra-HTML + Bilder in `entwuerfe/astra/`):
   Platz 1 Claude bei Eingang, Einordnen (neu C2 statt C5), Plus, Bericht, Mehr; **Astra** bei Fahrten („Tachokette“) und Ersteinrichtung;
   Grundstil neu Claude „Straßenatlas“ (vor Wegweiser und Astras „Kilometersatz“). Runde 2 an Astra gestellt (`frage-design-wegbuch-2`, cznay1).

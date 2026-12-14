@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <rect width="1024" height="1024" fill="#1450A0"/>
+
+  <!-- Registerblatt mit abgeschrägter Ecke -->
+  <path fill="#FFFFFF"
+        d="M206 144
+           H674
+           L844 314
+           V856
+           Q844 880 820 880
+           H206
+           Q182 880 182 856
+           V168
+           Q182 144 206 144
+           Z"/>
+
+  <!-- Durchgehende Fahrbahn im Register -->
+  <rect x="274" y="144"
+        width="156" height="736"
+        fill="#1450A0"/>
+
+  <!-- Fahrbahnmarkierungen -->
+  <path fill="#F6C200"
+        d="M326 204 H378 V352 H326 Z
+           M326 438 H378 V586 H326 Z
+           M326 672 H378 V820 H326 Z"/>
+
+  <!-- Korrespondierende Buchzeilen -->
+  <path fill="#1450A0"
+        d="M504 250 H666 V322 H504 Z
+           M504 476 H770 V548 H504 Z
+           M504 702 H770 V774 H504 Z"/>
+</svg>

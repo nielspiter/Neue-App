@@ -28,3 +28,9 @@ Alle Vorschläge bleiben hier liegen, auch verworfene.
 App-Store-Suche (itunes.apple.com gesperrt; ersetzt durch Websuche), Domains .app/.com/.de (DNS in der Umgebung abgeschaltet, DoH gesperrt),
 Markenregister DPMA/EUIPO/USPTO (tmdn.org, tmsearch.uspto.gov gesperrt; nur Websuche über Justia/Aggregatoren), Muttersprachler-Gegenlesen.
 → Eintrag in `koordination/HUERDEN.md` durch die Steuerung bzw. den App-Chat (in diesem Auftrag nur unter `marke/` geschrieben).
+
+## Abstimmung Runde 1 mit Astra (14.12.2026, abends) – gilt
+- Ergebnis: `abstimmung-name.md`. **Name bleibt Kilovia** (20,7/25 vor Kilomo 20,3 und ViaFolio 20,0).
+- **Symbol neu: „Straßenbuch“** (Idee Astra A) in Straßenatlas-Farben: `logo-platz1-strassenbuch.svg` (hell, Gelb), `-dunkel`, `-getoent`, `-schwarz` (Reserve).
+  Der Kilometerstein (Symbol 1) ist damit abgelöst; `render_appicon.js` muss noch umgestellt werden (macht der App-Chat).
+- Astras Original-SVGs: `logo-astra-A…D.svg`; Blindbogen `bilder/symbole-blind-runde1.png` + `symbole-blind-zuordnung.json`; Prüferläufe in `werkzeuge-abstimmung/`.

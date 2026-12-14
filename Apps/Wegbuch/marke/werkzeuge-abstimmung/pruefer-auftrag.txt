@@ -1,0 +1,24 @@
+Du bist unabhängiger Prüfer für Markennamen und App-Symbole. Urheber der Vorschläge sind dir unbekannt und egal.
+Produkt: iPhone-App, digitales Fahrtenbuch für Selbstständige und Dienstwagenfahrer, zuerst Deutschland/Österreich, später Europa (Sprachen DE EN FR ES IT PT NL PL).
+Fahrten werden aufgezeichnet, mit einem Wisch als dienstlich/privat/Arbeitsweg eingeordnet, lückenloses Buch mit Tachoständen (Kilometer), PDF-Bericht fürs Finanzamt. Daten nur auf dem Gerät.
+Wettbewerber: Driversnote, MileIQ, Vimcar, TripLog, Everlance.
+Grundstil der App ist entschieden: "Straßenatlas" – Gelb (#FFC72C) und Schwarz als Hauptfarben wie Straßenschilder, Schilderblau (#1450A0) als Zweitfarbe, Gelb bedeutet "offen/Frist".
+
+AUFGABE 1 – Namen. Bewerte jeden dieser 16 Namen mit 1–5 je Kriterium (ehrlich, streng, aus eigener Sprachkenntnis):
+V = weltweit verständlich und aussprechbar in DE EN FR ES IT PT NL PL (eine naheliegende Aussprache, leicht zu schreiben nach Hören)
+S = keine schlechte/peinliche/irreführende Bedeutung oder Anklang in diesen 8 Sprachen (5 = nichts gefunden)
+B = Bezug zu Fahrten/Kilometern/Fahrtenbuch ohne Erklärung
+U = Unterscheidbarkeit zu Driversnote, MileIQ, Vimcar (und erkennbaren bekannten Marken; keine Rechtsprüfung)
+M = Merkbarkeit
+Namen: Etapo, ViaFolio, Tarmo, Linvia, Kilovia, Folio7, Hito, OdoMark, Balizo, Kilora, Vianto, TallyVia, Odova, Viario, Kilomo, Logiro
+Markenrecht und App-Store kannst du nicht prüfen; nenne nur offensichtliche bekannte Kollisionen.
+
+AUFGABE 2 – Symbole. Öffne mit dem Read-Werkzeug das Bild /tmp/claude-0/s/975782538429/scratchpad/sym/symbole-blind.png. Es zeigt 7 App-Symbole X1–X7 in 180/60/40/29 px, rechts auf dunklem Grund.
+Bewerte je Symbol 1–5: K = klar erkennbar bei 60 und 29 px; F = sagt "Fahrtenbuch/Fahrten/Kilometer"; E = eigenständig, kein KI-/Stock-Look, nicht verwechselbar (z. B. mit Aufgaben-, Aktien-, Buch- oder Navigations-Apps); G = passt zum Grundstil Straßenatlas (Gelb/Schwarz, Blau als Zweitfarbe) oder lässt sich ohne Ideenverlust umfärben.
+Nenne für die besten 3 Namen das jeweils am besten passende Symbol (X-Nummer) und eine Paar-Note 1–5.
+
+Antworte NUR mit JSON, ohne Markdown-Zaun:
+{"namen":{"<Name>":{"V":n,"S":n,"B":n,"U":n,"M":n,"notiz":"kurz, v. a. Probleme je Sprache"}},
+ "symbole":{"X1":{"K":n,"F":n,"E":n,"G":n,"notiz":"kurz"}},
+ "paare":[{"name":"","symbol":"X?","note":n,"grund":"kurz"}],
+ "platz1":{"name":"","symbol":"X?","grund":"2 Sätze"}}
