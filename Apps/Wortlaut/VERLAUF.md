@@ -1,0 +1,5 @@
+# Gesprächsbuch Wortlaut
+
+Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
+
+- 14.12. 01:45 · Konto 1 · Auftrag Steuerung: Leitbild-Verfahren für „Gesprächs-Mitschrift auf dem Gerät“ · Branchenführer Otter bestimmt, LEITBILD.md, SOLL.md, 16 Entwürfe Satz A, 6 Video-Links in docs/leitbild/videos/auftraege.md; danach von Konto 2 übernommen, Konto 1 wartet auf Ansprache des Inhabers.
