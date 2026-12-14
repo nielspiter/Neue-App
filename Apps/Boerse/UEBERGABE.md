@@ -64,7 +64,7 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
   projekte/boerse.json, Meldung. Astra **frage-prio-abstimmung-boerse-1** (Übersichtsbilder eingabe/design-boerse-abstimmung/) in anfrage.txt.
 
 ## Offen (Reihenfolge, Teil 5)
-1. Prüflauf 49405366769 auswerten („App bauen (Boerse)“); bei Fehlern beheben, neuer Lauf (Commit ohne [skip ci]).
+1. Prüflauf 49405366769 GRÜN (App bauen Boerse erfolgreich, Stand a8b3dcf). TestFlight-Lauf 49411460114 gestartet – Ergebnis prüfen.
 2. Astra abholen (docs/qualitaet/gegenlesen/ auf cznay1): frage-design-boerse-entwurf-2 (HTML nach entwuerfe/astra/, rendern),
    frage-prio-abstimmung-boerse-1 → abstimmung.md Runde 2; bei Abweichung Runde 3 (Erwiderung). Danach Platz 1 für s2/s4/s5/s7 einbauen
    (s2 v3 Markierungen auf dem Foto, s4 v3 Zeitleiste, s5 v3 Kosten im Mittelpunkt, s7 v4 „Was die App von Ihnen weiß“), falls bestätigt.
