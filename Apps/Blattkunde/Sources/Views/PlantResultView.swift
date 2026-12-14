@@ -1,0 +1,262 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Ergebnis „Bestimmen“ nach Entwurf Platz 1: Giftband zuerst, Nutzerfoto mit nummerierten Merkmalen, Beleg-Nummer, Name,
+/// Sicherheit in drei Balken, gezielte Foto-Bitte bei Unsicherheit, „Nicht verwechseln mit“, Grundpflege; unten Garten oder Herbar.
+struct PlantResultView: View {
+    let image: UIImage
+    let analysis: PlantID
+    let isDemo: Bool
+    let onRetake: () -> Void
+    /// Ziel-Reiter nach dem Speichern (nil = nur schließen).
+    let onDone: (String?) -> Void
+
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
+    @Query private var specimens: [Specimen]
+    @Query private var cases: [DoctorCase]
+    @State private var showCare = false
+
+    private var nextNumber: Int { Ledger.nextNumber(existing: specimens.map(\.number)) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                ToxicBand(toxicity: analysis.toxicity)
+                if isDemo { DemoMark() }
+                photoWithFeatures
+                nameBlock
+                if analysis.asksForMorePhotos { morePhotoCard }
+                if !analysis.lookalikes.isEmpty { lookalikes }
+                careRow
+                careSheet
+                if !analysis.toxicity.source.isEmpty {
+                    Text(T("tox.source", analysis.toxicity.source))
+                        .font(HerbFont.mono(11))
+                        .foregroundStyle(Herb.mute)
+                }
+                Text(T("result.disclaimer"))
+                    .font(HerbFont.text(12, relativeTo: .caption))
+                    .foregroundStyle(Herb.mute)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom) { actions }
+        .herbSheet()
+    }
+
+    // MARK: Foto mit Merkmalen
+
+    private var photoWithFeatures: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: 210)
+                .clipped()
+                .overlay(alignment: .bottomLeading) {
+                    Text(T("result.yourphoto"))
+                        .font(HerbFont.mono(10))
+                        .foregroundStyle(Herb.onNight)
+                        .padding(6)
+                        .background(Herb.night.opacity(0.7))
+                }
+                .accessibilityLabel(T("result.photo.a11y"))
+            if !analysis.features.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(analysis.features.enumerated()), id: \.offset) { index, feature in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("\(index + 1)")
+                                .font(HerbFont.mono(11, bold: true))
+                                .foregroundStyle(Herb.night)
+                                .frame(width: 20, height: 20)
+                                .background(Circle().fill(Herb.ochre))
+                            Text(feature)
+                                .font(HerbFont.mono(13))
+                                .foregroundStyle(Herb.onNight)
+                        }
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Herb.night)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(T("result.features.a11y", analysis.features.joined(separator: ", ")))
+            }
+        }
+    }
+
+    private var nameBlock: some View {
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("label.number.full", Ledger.format(nextNumber), Date.now.formatted(.dateTime.day().month(.twoDigits).year().locale(PlantLanguage.locale))))
+                    .font(HerbFont.mono(11))
+                    .foregroundStyle(Herb.violet)
+                Text(analysis.commonName)
+                    .font(HerbFont.name(30, relativeTo: .largeTitle))
+                    .foregroundStyle(Herb.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(analysis.botanicalName)
+                    .font(HerbFont.botanical(17))
+                    .foregroundStyle(Herb.mute)
+                if !analysis.family.isEmpty {
+                    Text(T("result.family", analysis.family))
+                        .font(HerbFont.mono(11))
+                        .foregroundStyle(Herb.mute)
+                }
+            }
+            Spacer(minLength: 8)
+            ConfidenceBars(level: analysis.confidenceLevel).frame(width: 110)
+        }
+    }
+
+    /// Soll V1: unter „sicher“ gezielt um den Teil bitten, der die Bestimmung entscheidet.
+    private var morePhotoCard: some View {
+        Sheet(dashed: true) {
+            FieldLabel(T("more.label"), color: Herb.violet)
+            Text(T("more.title", partName(analysis.needMore)))
+                .font(HerbFont.text(16, weight: .semibold))
+                .foregroundStyle(Herb.ink)
+                .padding(.top, 4)
+            Text(T("more.body"))
+                .font(HerbFont.text(14))
+                .foregroundStyle(Herb.mute)
+                .padding(.top, 2)
+            Button(action: onRetake) {
+                Label(T("more.button"), systemImage: "camera")
+            }
+            .buttonStyle(OutlineButtonStyle())
+            .padding(.top, 10)
+        }
+    }
+
+    private var lookalikes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FieldLabel(T("result.lookalike"), color: Herb.ink)
+            ForEach(analysis.lookalikes, id: \.self) { item in
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(item.commonName).font(HerbFont.text(15, weight: .bold))
+                        Text(item.botanicalName).font(HerbFont.botanical(14)).foregroundStyle(Herb.mute)
+                    }
+                    Text(item.difference).font(HerbFont.text(14))
+                }
+                .foregroundStyle(Herb.ink)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(Rectangle().strokeBorder(Herb.ink, lineWidth: 1))
+    }
+
+    /// Kurzzeile Gießen · Licht · Temperatur (immer gratis).
+    private var careRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { careItems }
+            VStack(alignment: .leading, spacing: 6) { careItems }
+        }
+        .font(HerbFont.text(14))
+        .foregroundStyle(Herb.ink)
+    }
+
+    @ViewBuilder private var careItems: some View {
+        if analysis.care.waterEveryDays > 0 {
+            Label(T("care.every", analysis.care.waterEveryDays), systemImage: "drop")
+        }
+        if !analysis.care.light.isEmpty { Label(analysis.care.light, systemImage: "sun.max") }
+        if !analysis.care.temperature.isEmpty { Label(analysis.care.temperature, systemImage: "thermometer.medium") }
+    }
+
+    private var careSheet: some View {
+        DisclosureGroup(isExpanded: $showCare) {
+            VStack(alignment: .leading, spacing: 10) {
+                careLine(T("care.water"), analysis.care.water)
+                careLine(T("care.light"), analysis.care.light)
+                careLine(T("care.soil"), analysis.care.soil)
+                careLine(T("care.temperature"), analysis.care.temperature)
+                careLine(T("care.fertilize"), analysis.care.fertilize)
+                if !analysis.tip.isEmpty { careLine(T("care.tip"), analysis.tip) }
+            }
+            .padding(.top, 8)
+        } label: {
+            FieldLabel(T("care.sheet"), color: Herb.ink)
+        }
+        .tint(Herb.ink)
+    }
+
+    @ViewBuilder private func careLine(_ label: String, _ value: String) -> some View {
+        if !value.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                FieldLabel(label)
+                Text(value).font(HerbFont.text(15)).foregroundStyle(Herb.ink)
+            }
+        }
+    }
+
+    // MARK: Aktionen
+
+    private var actions: some View {
+        HStack(spacing: 0) {
+            Button { save(inGarden: true) } label: {
+                Label(T("result.garden"), systemImage: "plus")
+            }
+            .buttonStyle(BlockButtonStyle())
+            Button { save(inGarden: false) } label: {
+                Text(T("result.herbar"))
+            }
+            .buttonStyle(BlockButtonStyle(violet: true))
+            .frame(maxWidth: 150)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(Herb.sheet)
+    }
+
+    private func save(inGarden: Bool) {
+        let specimen = Specimen(number: nextNumber, analysis: analysis, photo: PhotoStore.jpeg(image), inGarden: inGarden)
+        context.insert(specimen)
+        try? context.save()
+        Achievements.evaluate(specimens: specimens + [specimen], cases: cases, badges: badges)
+        core.notePositiveMoment()
+        Task { await Watering.schedule(for: specimen) }
+        onDone(inGarden ? "garden" : "start")
+    }
+
+    private func partName(_ part: String) -> String {
+        switch part {
+        case "flower": return T("part.flower")
+        case "leaf_underside": return T("part.leaf_underside")
+        case "whole_plant": return T("part.whole_plant")
+        case "bark": return T("part.bark")
+        case "fruit": return T("part.fruit")
+        default: return T("part.whole_plant")
+        }
+    }
+}
+
+/// Kleines Etikett „Beispiel“ im Demo-Modus.
+struct DemoMark: View {
+    var body: some View {
+        Stamp(text: T("demo.pill"), color: Herb.ochre)
+    }
+}
+
+/// Fotos verkleinert speichern (nur auf dem Gerät).
+enum PhotoStore {
+    static func jpeg(_ image: UIImage, maxSide: CGFloat = 1200) -> Data? {
+        let size = image.size
+        let scale = min(1, maxSide / max(size.width, size.height, 1))
+        let target = CGSize(width: size.width * scale, height: size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
+        return resized.jpegData(compressionQuality: 0.72)
+    }
+}

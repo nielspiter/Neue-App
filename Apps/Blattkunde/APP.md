@@ -1,0 +1,24 @@
+# Specimo (vorläufiger Name; Ordner „Blattkunde“ = Arbeitsname)
+
+Zweck: Pflanze fotografieren → Name mit ehrlicher Sicherheitsstufe, Gift-Einstufung für Kinder, Hund und Katze ganz oben,
+Grundpflege, „Nicht verwechseln mit“; Pflanzen-Doktor mit Fallblatt und Nachkontrolle; Garten mit Gießstreifen und Erinnerungen;
+jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
+
+- Zielgruppe: Zimmer- und Gartenpflanzen-Besitzer, Eltern, Hunde- und Katzenhalter, Spaziergänger.
+- Bundle-ID: `com.nielspiter.pflanzen` (bleibt auch nach der Namenswahl gleich)
+- Proxy-IDs: `pflanzen` (Bestimmen), `pflanzen-doktor` (Doktor)
+- Abos: `pflanzen.premium.yearly` (Vorschlag 24,99 €), `pflanzen.premium.monthly` (Vorschlag 3,99 €), 7 Tage Test, kein Wochenabo.
+  Gratis: 3 KI-Auswertungen; Gift-Einstufung, Pflege, Garten, Erinnerungen und Herbar immer gratis.
+- Grundstil: Herbarbeleg (Platz 1 Entwürfe v2), Werte zentral in `Sources/Views/Herbar.swift`; Schriften Petrona, Geologica,
+  Sometype Mono (SIL OFL, `Resources/Fonts`).
+- Aufbau-Variante (neu, Abstand ≥ 7 zu jeder Zeile in docs/VARIANTEN.md, nächste: Briefklar 7):
+  dock | segments | tiles | links | straightToScan | calm | checklist | corners | stepper | outlined | block, solid | grouped | serif, heavy
+- Sprachen: DE, EN, FR, ES, IT, PT, NL, PL; Sprachwahl im Profil (Texte-Quelle `texte/`, erzeugen mit `python3 Apps/Blattkunde/texte/build.py`).
+- Datenblatt: Fotos (max. 4, verkleinert), Sprache, Land, Standorte aus dem Fragebogen → Proxy → KI-Dienst; nichts gespeichert.
+  Haushalt (Kinder/Tiere), Garten, Herbar, Fälle nur auf dem Gerät.
+- Besonderheiten: keine Pilze, nie Essbarkeit/Heilwirkung; unbekannte Gift-Werte gelten nie als ungiftig.
+
+Offen: Name/Logo (Astra-Abstimmung), Lichtmesser (Soll P7), iCloud-Abgleich (P11), Video-Recherche auf 15+, App-Store-Texte je Sprache.
+
+## Wünsche an den Kern
+- Demo-Ergebnis je Rezept-ID (heute ein gemeinsames Demo-JSON für Bestimmen und Doktor).

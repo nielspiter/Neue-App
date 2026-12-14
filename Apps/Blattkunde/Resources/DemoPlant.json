@@ -1,0 +1,28 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Fensterblatt",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": ["Löcher im Blatt", "Schlitze bis zum Rand", "Luftwurzeln"],
+  "lookalikes": [
+    {"common_name": "Baumfreund", "botanical_name": "Philodendron bipinnatifidum", "difference": "Blätter tief gelappt, aber ohne Löcher in der Fläche."}
+  ],
+  "toxicity": {"humans": "mild", "dogs": "toxic", "cats": "toxic", "note": "Saft reizt Mund und Rachen.", "source": "ASPCA, Giftinformationszentrum"},
+  "care": {"water_every_days": 7, "water": "Gießen, wenn die oberen 3 cm Erde trocken sind; kein Wasser im Übertopf stehen lassen.", "light": "Hell, keine pralle Mittagssonne.", "soil": "Lockere Aronstab- oder Kübelpflanzenerde mit Rinde.", "temperature": "Ab 15 °C, ideal 20–25 °C.", "fertilize": "April bis September alle 2 Wochen flüssig düngen."},
+  "kind": "houseplant",
+  "tip": "Luftwurzeln nicht abschneiden, lieber an einen Moosstab leiten.",
+  "plant_name": "Fensterblatt",
+  "problem": "Gelbe Blätter, braune Ränder",
+  "quick_fix": "2 Wochen nicht gießen, Topf ohne Wasser im Übertopf. Fingerprobe: erst gießen, wenn die oberen 3 cm trocken sind.",
+  "causes": [
+    {"title": "Zu nass – Wurzelfäule beginnt", "likelihood": "high", "check": "Erde riecht muffig, Blätter gelb von unten."},
+    {"title": "Blattflecken-Pilz", "likelihood": "medium", "check": "Braune Flecken mit gelbem Hof."},
+    {"title": "Sonnenbrand", "likelihood": "low", "check": "Nur auf der Fensterseite, Flecken trocken."}
+  ],
+  "steps": ["Übertopf leeren.", "Gelbe Blätter am Stiel abschneiden.", "Erst wieder gießen, wenn die Fingerprobe trocken ist.", "Nach 14 Tagen neues Foto machen."],
+  "recheck_days": 14,
+  "severity": "mild"
+}

@@ -1,0 +1,167 @@
+import SwiftUI
+import PhotoCore
+
+/// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
+/// Vorläufiger Name „Specimo“ (marke/namen-claude.md), bis die Abstimmung mit Astra den Namen festlegt.
+enum AppRecipe {
+    static let appID = "pflanzen"
+    /// Zweites KI-Rezept: Pflanzen-Doktor (proxy/src/recipes/pflanzen-doktor.ts).
+    static let doctorRecipeID = "pflanzen-doktor"
+    static let displayName = "Specimo"
+
+    /// Grundstil Herbarbeleg (Werte zentral in `Herb`, Views/Herbar.swift). Aufbau-Zeile in docs/VARIANTEN.md (APP.md).
+    static let theme = Theme(
+        accent: Herb.violet,
+        accentSecondary: Herb.ochre,
+        onAccent: .white,
+        fontDesign: .serif,
+        cornerRadius: 0,
+        scanSymbol: "camera.viewfinder",
+        surface: .outlined,
+        buttonShape: .block,
+        buttonFill: .solid,
+        backdrop: .grouped,
+        headingWeight: .heavy,
+        layout: LayoutVariants(
+            shell: .dock,
+            onboardingProgress: .segments,
+            onboardingOptions: .tiles,
+            onboardingCentered: false,
+            entry: .straightToScan,
+            paywall: .calm,
+            discovery: .checklist,
+            captureFrame: .corners,
+            roadmap: .stepper,
+            consent: .panel,
+            privacyLine: .belowTitle
+        )
+    )
+
+    static let config = AppConfig(
+        id: appID,
+        displayName: displayName,
+        theme: theme,
+        freeScans: 3,
+        subscriptions: SubscriptionConfig(
+            yearlyID: "pflanzen.premium.yearly",
+            monthlyID: "pflanzen.premium.monthly",
+            trialDays: 7,
+            // Nur Beispielpreise für Bildschirmfotos (Vorschlag SOLL.md: 3,99 €/Monat, 24,99 €/Jahr). Käufer sehen
+            // immer Preis, Testzeit und Abbuchung aus dem geladenen Apple-Angebot.
+            sampleYearlyPrice: 24.99,
+            sampleMonthlyPrice: 3.99
+        ),
+        legal: LegalLinks(
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/pflanzen/privacy.html")!,
+            terms: LegalLinks.appleStandardTerms,
+            support: URL(string: "https://nielspiter.github.io/Neue-App/pflanzen/support.html")
+        ),
+        minimumAge: nil,
+        showsEatingDisorderHelp: false,
+        showsMedicalDisclaimer: false,
+        texts: [
+            "consent.title": T("core.consent.title"),
+            "consent.send.title": T("core.consent.send.title"),
+            "consent.send.detail": T("core.consent.send.detail"),
+            "consent.local.title": T("core.consent.local.title"),
+            "consent.local.detail": T("core.consent.local.detail"),
+            "consent.control.title": T("core.consent.control.title"),
+            "consent.control.detail": T("core.consent.control.detail"),
+            "consent.agree": T("core.consent.agree"),
+            "capture.private": T("core.capture.private")
+        ]
+    )
+
+    /// Ehrlich (Soll V3): begrenzt ist nur die Zahl der KI-Auswertungen. Gift-Zeile, Grundpflege, Garten, Erinnerungen und Herbar
+    /// bleiben gratis (gegen die häufigste Klage über den Marktführer: Grundinfos hinter der Bezahlschranke).
+    static let paywall = PaywallContent(
+        headline: T("paywall.headline"),
+        subheadline: T("paywall.sub"),
+        benefits: [
+            PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "stethoscope", text: T("paywall.b.doctor"), freeValue: T("paywall.free.shared"), premiumValue: "∞"),
+            PaywallBenefit(systemImage: "exclamationmark.triangle", text: T("paywall.b.toxic"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "drop", text: T("paywall.b.garden"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "books.vertical", text: T("paywall.b.herbar"), freeValue: "✓")
+        ],
+        symbol: "leaf"
+    )
+
+    /// Bestimmen: bis zu 4 Fotos (Blatt, Blüte, ganze Pflanze, Rinde/Frucht), ein Foto reicht zum Start.
+    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("scan.title"),
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            extraShots: [
+                ExtraShot(title: T("scan.extra.flower"), hint: T("scan.extra.flower.hint")),
+                ExtraShot(title: T("scan.extra.whole"), hint: T("scan.extra.whole.hint")),
+                ExtraShot(title: T("scan.extra.bark"), hint: T("scan.extra.bark.hint"))
+            ],
+            context: { context(answers: answers) },
+            capturePrivacyLine: T("core.capture.private")
+        )
+    }
+
+    /// Pflanzen-Doktor: kranke Stelle nah, dann ganze Pflanze und Erde/Topf.
+    static func doctorConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("doc.scan.title"),
+            tips: [T("doc.scan.tip.1"), T("doc.scan.tip.2"), T("doc.scan.tip.3")],
+            analyzingSteps: [T("doc.scan.step.1"), T("doc.scan.step.2"), T("doc.scan.step.3")],
+            extraShots: [
+                ExtraShot(title: T("doc.scan.extra.whole"), hint: T("doc.scan.extra.whole.hint")),
+                ExtraShot(title: T("doc.scan.extra.soil"), hint: T("doc.scan.extra.soil.hint")),
+                ExtraShot(title: T("doc.scan.extra.under"), hint: T("doc.scan.extra.under.hint"))
+            ],
+            recipeID: doctorRecipeID,
+            context: { context(answers: answers) },
+            capturePrivacyLine: T("core.capture.private")
+        )
+    }
+
+    /// Was zur Auswertung mitgeht: nur, wo die Pflanze steht (Zimmer/Garten/Spaziergang). Der Haushalt bleibt auf dem Gerät;
+    /// die Gift-Einstufung kommt immer für alle drei Gruppen zurück und wird hier hervorgehoben.
+    static func context(answers: OnboardingAnswers) -> [String: String] {
+        var context: [String: String] = [:]
+        let places = answers.list("places")
+        if !places.isEmpty { context["places"] = places.joined(separator: ",") }
+        return context
+    }
+
+    static let badges: [Badge] = [
+        Badge(id: "first_specimen", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "leaf"),
+        Badge(id: "herbar_10", title: T("badge.herbar10"), detail: T("badge.herbar10.d"), systemImage: "books.vertical"),
+        Badge(id: "families_5", title: T("badge.families5"), detail: T("badge.families5.d"), systemImage: "tree"),
+        Badge(id: "garden_5", title: T("badge.garden5"), detail: T("badge.garden5.d"), systemImage: "drop"),
+        Badge(id: "doctor_closed", title: T("badge.doctor"), detail: T("badge.doctor.d"), systemImage: "stethoscope")
+    ]
+
+    /// Kurze Begrüßung (Einstieg direkt mit Foto: höchstens drei Seiten).
+    static var questions: [OnboardingQuestion] {
+        [
+            OnboardingQuestion(
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                kind: .info(systemImage: "leaf", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+            ),
+            OnboardingQuestion(
+                id: "household", title: T("q.household.title"), subtitle: T("q.household.sub"),
+                kind: .multiChoice([
+                    OnboardingOption("kids", title: T("q.household.kids"), systemImage: "figure.and.child.holdinghands"),
+                    OnboardingOption("dog", title: T("q.household.dog"), systemImage: "dog"),
+                    OnboardingOption("cat", title: T("q.household.cat"), systemImage: "cat"),
+                    OnboardingOption("none", title: T("q.household.none"), systemImage: "person", isExclusive: true)
+                ])
+            ),
+            OnboardingQuestion(
+                id: "places", title: T("q.places.title"), subtitle: T("q.places.sub"),
+                kind: .multiChoice([
+                    OnboardingOption("indoor", title: T("q.places.indoor"), systemImage: "house"),
+                    OnboardingOption("balcony", title: T("q.places.balcony"), systemImage: "sun.max"),
+                    OnboardingOption("garden", title: T("q.places.garden"), systemImage: "leaf"),
+                    OnboardingOption("walks", title: T("q.places.walks"), systemImage: "figure.walk")
+                ])
+            )
+        ]
+    }
+}
