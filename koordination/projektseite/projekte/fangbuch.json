@@ -15,12 +15,12 @@
  },
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
- "fortschritt": 51,
- "stand": "Prüflauf grün; als Nächstes Testversion.",
+ "fortschritt": 63,
+ "stand": "Prüflauf grün, erste Testversion auf TestFlight; neues Grunddesign Seeblau/Signalorange gebaut, zweite Testversion lädt hoch.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Prüflauf auswerten, Fehler beheben, dann Testversion auf TestFlight.",
- "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
+ "naechstes": "Testversion mit neuem Grunddesign, dann Store-Texte und Bildschirmfotos in 8 Sprachen.",
+ "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -70,10 +70,10 @@
   {
    "titel": "Erste Testversion (TestFlight)",
    "soll": "auf Ihrem iPhone",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-16",
-   "schaetzung": true,
+   "ist": "hochgeladen, in TestFlight",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": "ausprobieren"
   },
   {
@@ -270,10 +270,11 @@
    "nr": 14.1,
    "phase": "Entwürfe",
    "titel": "Entwurfsseite neu: Grunddesign wählen (4–5 Farbwelten) + 5 Varianten je Bildschirm inkl. „So macht es Fishbrain“",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "In Arbeit (Auftrag 14.12. 15:00).",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grunddesigns (Empfehlung Seeblau + Signalorange), 7 Bildschirme × 5 Varianten inkl. „So macht es Fishbrain“.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/entwuerfe/auswahl.html",
+   "stunden_ist": 2,
    "stunden": 3
   },
   {
@@ -324,11 +325,12 @@
    "nr": 18.1,
    "phase": "Bau",
    "titel": "Empfohlenes Grunddesign als eigenes Theme bauen (statt Oliv/Gold)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Theme, Akzentfarbe und App-Symbol in Seeblau/Signalorange; Prüflauf grün.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49308088129",
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 19,
@@ -387,10 +389,10 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "Upload zu TestFlight läuft.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49306274429",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Testversion 1 hochgeladen (Platz-1-Aussehen); Testversion 2 mit neuem Grunddesign lädt hoch.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49309863113",
    "stunden": 2
   },
   {
@@ -462,6 +464,14 @@
    "beschreibung": "je Bildschirm Platz 1–4"
   },
   {
+   "titel": "Entwurfsseite neu (Grunddesign + 5 Varianten)",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/entwuerfe/auswahl.html",
+   "beschreibung": "Zum Veröffentlichen durch die Steuerung; Empfehlung Seeblau + Signalorange"
+  },
+  {
    "titel": "Erste Fassung (Quelltext)",
    "art": "Download",
    "version": "1.0 (1)",
@@ -476,9 +486,22 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49302502616",
    "beschreibung": "Bau und Tests auf GitHub"
+  },
+  {
+   "titel": "Testversion (TestFlight)",
+   "art": "Testversion",
+   "version": "1.0 (150)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49309863113",
+   "beschreibung": "Neues Grunddesign; in der TestFlight-App"
   }
  ],
  "festlegungen": [
+  {
+   "text": "Annahme: Grunddesign „Seeblau und Signalorange“ (Empfehlung) gilt bis zu Ihrer Wahl.",
+   "datum": "2026-12-14",
+   "quelle": "Apps/Fangbuch/entwuerfe/auswahl.html"
+  },
   {
    "text": "Annahme (Startauftrag 14.12.): Platz 1 je Bildschirm, bis Sie anders wählen.",
    "datum": "2026-12-14",
@@ -496,6 +519,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün, Testversion auf TestFlight, neue Entwurfsseite, Grunddesign Seeblau/Signalorange gebaut."
+  },
   {
    "datum": "2026-12-14",
    "text": "Sprachauswahl + 8 Sprachen, erster Prüflauf gestartet."

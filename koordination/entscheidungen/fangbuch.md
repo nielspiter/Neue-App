@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 15:50 Wien · Annahme: Grunddesign „Seeblau und Signalorange“ (Akzent #1C4FD6/#4F7DFF, Orange #D9480F/#F26B2A, Ecken 12, Überschriften kräftig) und je Bildschirm die Empfehlung der neuen Entwurfsseite, bis der Inhaber wählt (Grund: Auftrag 15:00, „nicht wieder erdig/grün“) · Apps/Fangbuch/entwuerfe/auswahl.html
 - 2026-12-14 14:05 Wien · Annahme: Platz 1 je Bildschirm gilt, bis der Inhaber auf der Entwurfsseite anders wählt (Grund: Startauftrag „Wahl je Bildschirm: Annahme Platz 1 überall“) · koordination/start/fangbuch.md
 - 2026-12-14 14:05 Wien · Sprachauswahl im Profil („Wie das iPhone“ + DE, EN, FR, ES, IT, PT, NL, PL), sofort wirksam, lokal gespeichert · SOLL.md 04:30/04:40, umgesetzt claude/fangbuch-leitbild
 - 2026-12-14 14:05 Wien · Annahme: Fangbuch in scripts/aktive_apps.txt nur auf dem eigenen Zweig, damit der Prüflauf die App baut (Sammelzweig unverändert) · Fangbuch-Chat Konto 1

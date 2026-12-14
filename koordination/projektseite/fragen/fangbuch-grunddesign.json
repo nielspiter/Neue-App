@@ -1,0 +1,22 @@
+{
+ "id": "fangbuch-grunddesign",
+ "projekt": "fangbuch",
+ "art": "auswahl",
+ "frage": "Fangbuch: Welches Grunddesign und welche Bildschirm-Varianten gefallen Ihnen?",
+ "warum": "Ich baue bis zu Ihrer Wahl mit der Empfehlung (Seeblau und Signalorange, je Bildschirm die markierte Variante). Jede andere Wahl baue ich danach um.",
+ "optionen": [
+  "Empfehlung passt",
+  "Anderes Grunddesign (bitte im Feld nennen)",
+  "Andere Bildschirme (bitte im Feld nennen, z. B. „Start 3, Fang 4“)"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Entwurfsseite öffnen: https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/entwuerfe/auswahl.html (die Steuerung stellt sie als Seite bereit).",
+  "Oben ein Grunddesign anklicken: alle Bildschirme färben sich um.",
+  "Je Bildschirm eine der 5 Varianten wählen; Variante 1 zeigt zum Vergleich, wie Fishbrain es macht."
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "koordination/auftraege.md 14.12. 15:00",
+ "erstellt": "2026-12-14T14:55:00Z"
+}
