@@ -266,7 +266,8 @@ private struct KarteiKarte: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("#\(nummer) · \(find.createdAt.formatted(.dateTime.day().month(.twoDigits).year().locale(FundLanguage.locale)))")
+                LosMarke(nummer: nummer)
+                Text(find.createdAt.formatted(.dateTime.day().month(.twoDigits).year().locale(FundLanguage.locale)))
                 Spacer()
                 if let category = find.analysis?.object.categoryTitle { Text(category) }
             }

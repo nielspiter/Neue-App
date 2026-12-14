@@ -977,3 +977,5 @@
 "inv.shot.3" = "Foto 3 · opcional: marca o firma de cerca";
 "inv.shot.3.hint" = "Sello, contraste, firma o etiqueta lo más nítido posible, mejor con luz lateral.";
 "inv.shot.4" = "Foto 4 · opcional: daño o reparación";
+"inv.lot" = "Lote %@";
+"inv.lot.a11y" = "Número de lote %@";

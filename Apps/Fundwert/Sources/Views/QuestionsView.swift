@@ -63,7 +63,7 @@ struct QuestionsView: View {
                 FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 64)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(find.title).font(InvFont.head(19, relativeTo: .title3)).foregroundStyle(Inv.ink).lineLimit(2)
-                    Text("#\(Inventar.nummer(find, in: finds))").font(InvFont.mono(11)).foregroundStyle(.secondary)
+                    LosMarke(nummer: Inventar.nummer(find, in: finds))
                 }
                 Spacer(minLength: 4)
             }

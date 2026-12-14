@@ -104,14 +104,27 @@ Teil 2 tut bei diesen Weckern nichts mehr.
 Chat session_017o49zEa4XheZUZHeFZq3Jh, Wecker „Wecker › Fundwert (Antiquitäten) (Teil 4) (stündlich)“ (trig_01YcV6KUuxd2nfHUHxvpWT2z, :11).
 Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Löschen wurde nicht zugelassen. Teil 3 tut bei diesem Wecker nichts mehr.
 
+### Teil 4 erledigt (14.12. 23:20 – 15.12. 00:25 Wien)
+- Entwürfe v3 nach DESIGN_STANDARD §5 in `entwuerfe/v3/` (`gen.py` → `html/`, `png/` (nicht im Repo), `jpg/`, `tafel-*.jpg`; `pruefung.py` = §4 automatisch,
+  `bewertung.md`, `LIESMICH.md`). 3 Grundstile Galerie (Schwarz), Kobalt, Auktionslicht (Orange) × 6 Bildschirme, Fotos aus `Resources/DemoPhotos`.
+- Blindtest Claude-Unter-Agent 3 Runden: Runde 1 alle „KI-Standard“; nach Umbau (Losnummer, Studio-Grau, keine Kacheln, Kamera als normaler Reiter,
+  Klartext-Urteil Standpreis) besteht nur **Auktionslicht** (ja / menschlich / nein, 4,00). Galerie = Cal-AI-nah und Schwarz doppelt mit Homevia.
+- Astra: Zeile `frage-prio-design-fundwert-v2-1` (cznay1, Bilder `docs/qualitaet/gegenlesen/eingabe/design-fundwert-v2/`, Astra entwirft 3 eigene Stile mit).
+  Ergebnis erscheint als `docs/qualitaet/gegenlesen/frage-prio-design-fundwert-v2-1.md` → einarbeiten (bis 3 Runden), Stilregister/Frage nachziehen.
+- Frage `koordination/projektseite/fragen/fundwert-entwuerfe-v2.json` (erledigt, vorab freigegeben), Stilregister-Zeile Auktionslicht, Meldungen.
+- **Eingebaut (Swift):** `Inventar.swift` Akzent `Inv.stamp` Orange #E5470F (dunkel #FF6A33), Grund #FAFAFB, Nebentext #4B5058, neutrale Tönung,
+  `Inv.studio` (#ECEEF1) hinter Fotos/Platzhaltern (`FindThumb`), neue `LosMarke` („Los 0042“, Texte `inv.lot`/`inv.lot.a11y` in 8 Sprachen) in Start-Karte
+  und Fragen; `Recipe.swift` onAccent weiß. Prüflauf: siehe unten/VERLAUF.
+- CI: Mac-Warteschlange stand (≈30 CI-Läufe wartend, keiner lief); alter Lauf 49382143846 abgebrochen.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
-1. Lauf 49406218641 prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
-2. Entwürfe v2 nach DESIGN_STANDARD §5: Start, Aufnahme, Ergebnis, Sammlung, Fragen, Profil im Stil „Galerie“ als HTML (390×844) + PNG unter
-   `entwuerfe/v3/`, Blindtest §4 durch Claude-Unter-Agent und Astra (Auftrag `frage-design-fundwert-v2` mit Bildern; Astra entwirft selbst mit),
-   bis 3 Runden, Platz 1 einbauen; Frage `koordination/projektseite/fragen/fundwert-entwuerfe-v2.json` (vorab freigegeben, Format LIESMICH.md).
-3. App-Symbol: `marke/logo/e1-estimaro-mono.svg` als AppIcon in `Resources/Assets.xcassets` (PNG 1024 mit Node-Playwright rendern; `scripts/make_icon.py` lesen, nicht ändern).
-4. Profil (Kern-`CoreSettingsView`) nur über Rezept/Texte; Rest als Kern-Wunsch melden.
-5. Recherche-Mindestumfang (SOLL 19:30): Videos 5.1–5.7 „wartet“, ≥ 40 Bewertungen, Funktionsliste gegen Astra – nachholen (Stau-Regel 22:10 beachten).
+1. Neuesten Prüflauf des Zweigs prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
+2. Astra-Antwort `frage-prio-design-fundwert-v2-1.md` einarbeiten (Abstimmung bis 3 Runden, `entwuerfe/v3/bewertung.md`); weitere Auktionslicht-Details in Swift:
+   Start mit großem letzten Fund + Werkzeuge als Textzeilen, Ergebnis mit Klartext-Urteil zum Standpreis und Zeile „Schätzung aus 1 Foto, kein Gutachten“,
+   Sicherheit als 3-Stufen-Balken, Profil Satz + Balken statt Ring (Kern-Profil nur über Rezept), Kamera-Reiter (Kern `TabShell .dock`, nur über Rezept).
+3. App-Symbol: `marke/logo/e1-estimaro-mono.svg` in Orange/Weiß als AppIcon (PNG 1024 mit Node-Playwright; `scripts/make_icon.py` lesen, nicht ändern).
+4. Schriftdateien Archivo/Plex entfernen (UIAppFonts + `InventarTests` anpassen).
+5. Recherche-Mindestumfang (SOLL 19:30) nachholen, Stau-Regel beachten.
 6. Danach TestFlight (`testflight.yml`), Projektseite nach jeder Aufgabe.
 Regeln: kein Push ohne [skip ci] während „App bauen“ läuft; `scripts/aktive_apps.txt` dieses Zweigs nicht in den Sammelzweig übernehmen; Astra-Läufe nie parallel starten
 (Aufträge mit Namen frage-name-/frage-logo-/frage-prio-… laufen zuerst, Auftrag 22:00).

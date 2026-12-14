@@ -977,3 +977,5 @@
 "inv.shot.3" = "Zdjęcie 3 · opcjonalne: sygnatura lub podpis z bliska";
 "inv.shot.3.hint" = "Stempel, próba, podpis lub etykieta jak najostrzej, najlepiej przy świetle z boku.";
 "inv.shot.4" = "Zdjęcie 4 · opcjonalne: uszkodzenie lub naprawa";
+"inv.lot" = "Lot %@";
+"inv.lot.a11y" = "Numer lotu %@";

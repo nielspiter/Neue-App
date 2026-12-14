@@ -977,3 +977,5 @@
 "inv.shot.3" = "Photo 3 · facultative : marque ou signature de près";
 "inv.shot.3.hint" = "Tampon, poinçon, signature ou étiquette aussi net que possible, idéalement avec une lumière rasante.";
 "inv.shot.4" = "Photo 4 · facultative : dégât ou réparation";
+"inv.lot" = "Lot %@";
+"inv.lot.a11y" = "Numéro de lot %@";

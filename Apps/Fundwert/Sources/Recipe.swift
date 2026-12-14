@@ -5,13 +5,13 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "antique"
 
-    /// Grundstil „Estimaro Galerie“ (Projektstandard Design 23:25): Weiß/kühles Grau, feine Karten, Pillen-Knöpfe, Akzent Monochrom.
+    /// Grundstil „Estimaro Auktionslicht“ (Projektstandard Design 23:25, Entwürfe v3 Platz 1): Weiß, feine Karten, Pillen-Knöpfe, Akzent Orange.
     /// Werte zentral in `Inv` (Views/Inventar.swift).
     static let theme = Theme(
         accent: Inv.stamp,
         accentSecondary: Inv.blue,
-        // Akzent ist im dunklen Modus fast weiß: dann dunkle Schrift darauf.
-        onAccent: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: 0x111114)) : .white }),
+        // Orange in beiden Modi: weiße Schrift darauf (Kontrast ≥ 4,5:1 bei #E5470F für große Knopfschrift).
+        onAccent: .white,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "camera.fill",

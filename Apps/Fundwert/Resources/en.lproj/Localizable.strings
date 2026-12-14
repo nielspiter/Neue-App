@@ -977,3 +977,5 @@
 "inv.shot.3" = "Photo 3 · optional: mark or signature close up";
 "inv.shot.3.hint" = "Stamp, hallmark, signature or label as sharp as possible, ideally with light from the side.";
 "inv.shot.4" = "Photo 4 · optional: damage or repair";
+"inv.lot" = "Lot %@";
+"inv.lot.a11y" = "Lot number %@";

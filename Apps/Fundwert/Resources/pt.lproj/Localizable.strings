@@ -977,3 +977,5 @@
 "inv.shot.3" = "Foto 3 · opcional: marca ou assinatura de perto";
 "inv.shot.3.hint" = "Carimbo, punção, assinatura ou etiqueta o mais nítido possível, de preferência com luz lateral.";
 "inv.shot.4" = "Foto 4 · opcional: dano ou reparação";
+"inv.lot" = "Lote %@";
+"inv.lot.a11y" = "Número do lote %@";

@@ -977,3 +977,5 @@
 "inv.shot.3" = "Foto 3 · facoltativa: marchio o firma da vicino";
 "inv.shot.3.hint" = "Timbro, punzone, firma o etichetta il più nitidi possibile, meglio con luce radente.";
 "inv.shot.4" = "Foto 4 · facoltativa: danno o riparazione";
+"inv.lot" = "Lotto %@";
+"inv.lot.a11y" = "Numero di lotto %@";

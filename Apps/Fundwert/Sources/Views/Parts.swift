@@ -14,7 +14,7 @@ struct FindThumb: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 ZStack {
-                    Color.secondary.opacity(0.12)
+                    Inv.studio
                     Image(systemName: symbol)
                         .font(.system(size: size * 0.4, weight: .semibold))
                         .foregroundStyle(.secondary)

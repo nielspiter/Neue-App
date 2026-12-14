@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Estimaro Galerie“ nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25):
-/// Weiß und kühles Hellgrau, feine Karten mit großem Radius, SF Pro, Akzent Schwarz/Monochrom.
+/// Grundstil „Estimaro Auktionslicht“ nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25;
+/// Entwürfe `entwuerfe/v3`, Platz 1 nach drei Blindtest-Runden): Weiß, feine Karten mit großem Radius, SF Pro,
+/// Orange nur für das Wichtigste (Aufnahme-Knopf, Wert-Band), Schrift und Auswahl in Schwarz.
 /// Alle Stil-Werte stehen hier zentral (Namen aus dem früheren Grundstil „Inventarkarte“ beibehalten, damit ein Wechsel nur diese Datei betrifft).
 enum Inv {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -11,20 +12,22 @@ enum Inv {
         })
     }
 
-    /// Hintergrund der Bildschirme: kühles Hellgrau.
-    static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
+    /// Hintergrund der Bildschirme: fast Weiß, kühl.
+    static let paper = dynamic(0xFAFAFB, 0x0B0B0F)
     /// Fläche einer Karte.
     static let card = dynamic(0xFFFFFF, 0x16171C)
     /// Schrift, Hauptknopf.
     static let ink = dynamic(0x111114, 0xF4F4F6)
     /// Feine Linien.
     static let line = dynamic(0xECEDF0, 0x2A2B31)
-    /// Akzent (Werte, Wert-Band): Monochrom.
-    static let stamp = dynamic(0x111114, 0xF4F4F6)
-    /// Zweitfarbe: Nebentext und Hinweise.
-    static let blue = dynamic(0x6B7280, 0x9CA3AF)
-    /// Helle Tönung für Pillen und Skala.
-    static let tint = dynamic(0xF1F1F3, 0x232429)
+    /// Akzent (Aufnahme-Knopf, Wert-Band): Auktions-Orange, im dunklen Modus etwas heller.
+    static let stamp = dynamic(0xE5470F, 0xFF6A33)
+    /// Zweitfarbe: Nebentext und Hinweise (dunkler als früher, besser lesbar).
+    static let blue = dynamic(0x4B5058, 0xA1A6AE)
+    /// Helle Tönung für Pillen und Skala (neutral, kein Pfirsich-Ton).
+    static let tint = dynamic(0xF1F2F4, 0x232429)
+    /// Studio-Grau hinter Fotos der Stücke (Markenzeichen: wie im Auktionskatalog).
+    static let studio = dynamic(0xECEEF1, 0x1D1E23)
     /// Eckenradius der Karten.
     static let radius: CGFloat = 20
 }
@@ -150,6 +153,22 @@ struct WertLineal: View {
         .accessibilityLabel(asking > 0
             ? T("inv.ruler.a11y.asking", Money.range(value), Money.format(asking, currency: value.currency))
             : T("inv.ruler.a11y", Money.range(value)))
+    }
+}
+
+/// Losnummer als kleine Auktionsmarke („Los 0042“), Markenzeichen des Grundstils Auktionslicht.
+struct LosMarke: View {
+    let nummer: String
+
+    var body: some View {
+        Text(T("inv.lot", nummer))
+            .font(InvFont.mono(13, relativeTo: .footnote, bold: true))
+            .foregroundStyle(Inv.ink)
+            .lineLimit(1)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Inv.line, lineWidth: 1))
+            .accessibilityLabel(T("inv.lot.a11y", nummer))
     }
 }
 

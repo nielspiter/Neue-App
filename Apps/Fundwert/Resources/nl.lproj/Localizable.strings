@@ -977,3 +977,5 @@
 "inv.shot.3" = "Foto 3 · optioneel: merk of signatuur van dichtbij";
 "inv.shot.3.hint" = "Stempel, keurmerk, signatuur of etiket zo scherp mogelijk, liefst met licht van opzij.";
 "inv.shot.4" = "Foto 4 · optioneel: schade of reparatie";
+"inv.lot" = "Kavel %@";
+"inv.lot.a11y" = "Kavelnummer %@";

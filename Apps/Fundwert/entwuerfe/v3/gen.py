@@ -228,7 +228,7 @@ def profil(sid):
  <div style="display:flex;gap:4px;margin-top:10px">{balken}</div>
  <div class="zeile" style="justify-content:space-between;margin-top:14px"><span class="klein">Mit Plus bis zu 10 am Tag</span><span style="font-weight:600">Plus ansehen ›</span></div></div>
 <div class="karte" style="margin-top:16px;padding:2px 0">{z}</div>
-<div class="klein" style="text-align:center;margin-top:18px">Estimaro 1.0 · Fotos bleiben auf dem iPhone</div>
+<div class="klein" style="text-align:center;margin-top:18px">Estimaro 1.0 · Sammlung nur auf deinem iPhone</div>
 </div>{leiste("profil")}"""
 
 BILDSCHIRME = [("start", "Start", start), ("aufnahme", "Aufnahme", aufnahme), ("ergebnis", "Ergebnis", ergebnis),
