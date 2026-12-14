@@ -1,0 +1,431 @@
+/* Texte der App Rotstift (it). */
+
+/* Menü und Allgemeines */
+"tab.home" = "Oggi";
+"tab.folder" = "Raccoglitore";
+"tab.progress" = "Progressi";
+"tab.profile" = "Profilo";
+"common.close" = "Chiudi";
+"scan.button" = "Correggi un compito";
+
+/* Fragebogen */
+"q.welcome.title" = "Fotografa i compiti. Capisci gli errori.";
+"q.welcome.sub" = "Foto di compiti, verifica o di qualche frase: Rotstift controlla, spiega ed esercita con voi. Decidi tu cosa conta.";
+"q.welcome.b1" = "Matematica, lingue e altro: errori segnati, corretti e spiegati";
+"q.welcome.b2" = "Errori spiegati a misura di bambino, con esercizi adatti";
+"q.welcome.l1" = "go → went";
+"q.welcome.l1.detail" = "Passato (simple past)";
+"q.welcome.l3" = "Perché «went»?";
+"q.welcome.l3.detail" = "Chiedi, Rotstift te lo spiega";
+"q.welcome.b3" = "3 correzioni gratis, nessun account. Prima di inviare una foto, Rotstift te lo chiede e ti dice dove va.";
+"q.role.title" = "Chi corregge?";
+"q.role.sub" = "Da questo dipendono tono e spiegazioni.";
+"q.role.parent" = "Sono mamma o papà";
+"q.role.parent.sub" = "Controllare i compiti ed esercitarsi insieme";
+"q.role.teacher" = "Sono insegnante";
+"q.role.teacher.sub" = "Verificare i punti proposti, adattarli, condividere la scheda di correzione";
+"q.role.tutor" = "Do ripetizioni";
+"q.role.tutor.sub" = "Trovare le lacune ed esercitarsi in modo mirato";
+"q.level.title" = "Quale livello scolastico?";
+"q.level.sub" = "Così spiegazioni e scala dei voti sono adatte. Si può cambiare poi nel profilo.";
+"q.level.primary" = "Elementari";
+"q.level.primary.sub" = "Classi 1–4";
+"q.level.secondary" = "Classi 5–10";
+"q.level.secondary.sub" = "Scuola media, tutti i tipi di scuola";
+"q.level.upper" = "Ultimi anni";
+"q.level.upper.sub" = "Classi 11–13, punti da 0 a 15";
+"q.finish" = "Fotografa il primo compito";
+
+/* Kamera */
+"scan.title" = "Fotografa il compito";
+"scan.tip.1" = "Pagina intera, dritta dall'alto, ben illuminata";
+"scan.tip.2" = "Rotstift oscura nome e classe prima dell'invio, prima vedi un'anteprima";
+"scan.tip.3" = "Più pagine? Continua semplicemente a fotografare";
+"scan.describe" = "Facoltativo: nota, es. «solo esercizi da 2 a 5»";
+"scan.page.2" = "Pagina 2";
+"scan.page.3" = "Pagina 3";
+"scan.page.4" = "Pagina 4";
+"scan.page.hint" = "Fotografa la pagina successiva o tocca Fine";
+"scan.step.1" = "Trovo gli esercizi";
+"scan.step.2" = "Leggo le risposte";
+"scan.step.3" = "Controllo le soluzioni e assegno i punti";
+"scan.step.4" = "Scrivo spiegazioni ed esercizi";
+
+/* Ergebnis */
+"result.none.title" = "Nessun compito riconosciuto";
+"result.none.body" = "Fotografa una scheda, una verifica o un quaderno con esercizi ben leggibili.";
+"result.none.free" = "Non ti è costata nessuna correzione gratuita.";
+"result.none.retake" = "Nuova foto";
+"audience.label" = "Vista";
+"audience.adult" = "Per me";
+"audience.child" = "Per il bambino";
+"result.grade.caption" = "VOTO PROPOSTO";
+"result.of.points" = "su %@ punti";
+"result.percent" = "%@ giusto · %@";
+"result.points.estimated" = "I punti non erano indicati sul foglio e sono stati stimati.";
+"result.mainError" = "Tipo di errore più frequente: %@";
+"result.child.count" = "%d esercizi giusti su %d!";
+"result.child.tap" = "Tocca un esercizio per vedere la spiegazione.";
+"result.legibility" = "Alcune parti erano difficili da leggere. Controlla tu un attimo gli esercizi segnati.";
+"result.tasks" = "Esercizi";
+"result.tasks.count" = "%d/%d giusti";
+"result.strengths" = "Sa già fare bene";
+"result.focus" = "Ci esercitiamo ancora";
+"result.practice.title" = "%d esercizi ti aspettano";
+"result.practice.body" = "Adatti agli errori, con suggerimento e soluzione.";
+"result.disclaimer" = "Proposta dell'IA, senza garanzia. Vale la valutazione dell'insegnante.";
+"result.save" = "Salva e ripassa";
+"learner.for" = "Per:";
+
+/* Aufgaben */
+"task.number" = "Esercizio %@";
+"task.points" = "%@/%@ p.";
+"task.answer" = "Risposta";
+"task.noAnswer" = "Non svolto";
+"task.correct" = "Corretto sarebbe";
+"task.correct.child" = "Ecco la risposta giusta";
+"verdict.correct" = "Giusto";
+"verdict.partly" = "In parte giusto";
+"verdict.wrong" = "Sbagliato";
+"verdict.unanswered" = "Non svolto";
+"a11y.grade" = "Voto %@, %@";
+"a11y.expand" = "Mostra la spiegazione";
+"a11y.collapse" = "Nasconde la spiegazione";
+"practice.hint" = "Suggerimento";
+"practice.answer" = "Mostra soluzione";
+"practice.done" = "Segna come fatto";
+"practice.undo" = "Non ancora fatto";
+
+/* Fächer */
+"subject.math" = "Matematica";
+"subject.german" = "Tedesco";
+"subject.english" = "Inglese";
+"subject.french" = "Francese";
+"subject.science" = "Scienze";
+"subject.social" = "Storia e società";
+"subject.other" = "Altro";
+
+/* Fehlerarten */
+"error.none" = "Nessun errore";
+"error.careless" = "Errore di distrazione";
+"error.calculation" = "Errore di calcolo";
+"error.understanding" = "Non ancora capito";
+"error.spelling" = "Ortografia";
+"error.grammar" = "Grammatica";
+"error.incomplete" = "Incompleto";
+"error.method" = "Procedimento sbagliato";
+"error.none.advice" = "Continua così.";
+"error.careless.advice" = "Alla fine ricontrollare con calma ogni esercizio, rifacendo i calcoli o rileggendo.";
+"error.calculation.advice" = "Brevi esercizi di calcolo ogni giorno e una stima per controllare il risultato.";
+"error.understanding.advice" = "Rispiegare l'argomento con esempi concreti, poi esercitarsi.";
+"error.spelling.advice" = "Raccogliere le parole sbagliate e ricopiarle più volte o fare un dettato a coppie.";
+"error.grammar.advice" = "Applicare insieme la regola a due o tre frasi inventate.";
+"error.incomplete.advice" = "Leggere bene la consegna: cosa si chiede? Si è risposto a tutto?";
+"error.method.advice" = "Mostrare passo per passo il procedimento giusto e farlo ripetere.";
+
+/* Noten */
+"scale.germany" = "Voti da 1 a 6 (Germania)";
+"scale.austria" = "Voti da 1 a 5 (Austria)";
+"scale.points" = "Punti da 0 a 15 (ultimi anni)";
+"grade.de.1" = "ottimo";
+"grade.de.2" = "buono";
+"grade.de.3" = "discreto";
+"grade.de.4" = "sufficiente";
+"grade.de.5" = "insufficiente";
+"grade.de.6" = "gravemente insufficiente";
+"grade.at.1" = "Ottimo";
+"grade.at.2" = "Buono";
+"grade.at.3" = "Discreto";
+"grade.at.4" = "Sufficiente";
+"grade.at.5" = "Insufficiente";
+"grade.points" = "%d punti";
+"key.from" = "da %@ %%";
+"key.below" = "sotto %@ %%";
+"key.footer" = "Proposta comune, aggiornata a novembre 2026. Le scale dei voti variano per paese, regione, scuola e insegnante; con «Scala della mia scuola» Rotstift usa le tue soglie.";
+
+/* Nachbereitung */
+"follow.title" = "Ripasso";
+"follow.discuss" = "Guardiamolo insieme";
+"follow.discuss.d" = "Prima lodare ciò che è andato bene. Poi parlare degli errori con calma.";
+"follow.discuss.action" = "Ne abbiamo parlato";
+"follow.understand" = "Capire gli errori";
+"follow.understand.d" = "%d esercizi con errori: leggete insieme la spiegazione per il bambino.";
+"follow.understand.none" = "Nessun errore, solo lodi!";
+"follow.understand.action" = "Capito";
+"follow.practice" = "Esercitarsi";
+"follow.practice.d" = "%d esercizi su %d fatti.";
+"follow.practice.action" = "Vai agli esercizi";
+"follow.repeat" = "Ripetere dopo una settimana";
+"follow.repeat.d" = "Rifare gli esercizi senza suggerimento. Così resta in testa.";
+"follow.repeat.later" = "Dal %@.";
+"follow.repeat.action" = "Ripetuto";
+"detail.practice" = "Esercizi";
+"detail.practice.body" = "Prima prova da solo, poi guarda il suggerimento o la soluzione.";
+"detail.meta" = "%@ · %@ su %@ punti";
+"detail.delete" = "Elimina compito";
+"detail.delete.confirm" = "Eliminare davvero questo compito?";
+"detail.more" = "Altro";
+"detail.broken.title" = "Compito non leggibile";
+"detail.broken.body" = "I dati salvati sono danneggiati. Puoi eliminare il compito e fotografarlo di nuovo.";
+
+/* Start */
+"home.free" = "Ancora %d gratis";
+"home.first.title" = "Correggi il primo compito";
+"home.first.body" = "Fotografa dei compiti o una verifica. Dopo un minuto vedi cosa è giusto e ricevi spiegazioni per il bambino.";
+"home.how" = "Come funziona";
+"home.how.1" = "Scatta la foto";
+"home.how.1.d" = "Fino a quattro pagine. Prima copri il nome.";
+"home.how.2" = "Guarda il risultato";
+"home.how.2.d" = "Punti, voto proposto e spiegazioni per il bambino.";
+"home.how.3" = "Ripassa";
+"home.how.3.d" = "Parlane, esercitati e ripeti dopo una settimana.";
+"home.privacy" = "Nessun account, nessun nome necessario. Le foto vanno al servizio di IA solo per la correzione; Rotstift le conserva solo sul tuo iPhone. Prima copri i nomi sul foglio.";
+"next.label" = "Prossimo passo";
+"next.discuss" = "Guardare il compito insieme";
+"next.understand" = "Capire gli errori";
+"next.practice" = "Fare gli esercizi";
+"next.repeat" = "Ripetere gli esercizi";
+"next.allDone" = "Tutto ripassato";
+"next.allDone.body" = "Niente in sospeso. Avanti con i prossimi compiti.";
+"home.recent" = "Corretti di recente";
+"home.all" = "Tutti";
+"home.tile.practice" = "Esercizi da fare";
+"home.tile.week" = "Questa settimana";
+"home.tile.average" = "Media recente";
+"paper.open" = "%d da fare";
+
+/* Mappe */
+"folder.empty.title" = "Ancora nessun compito";
+"folder.empty.body" = "I compiti corretti finiscono qui, ordinati per materia.";
+"row.done" = "ripassato";
+"row.open" = "Ripasso da fare";
+
+/* Lernprofile */
+"learner.hare" = "Lepre";
+"learner.tortoise" = "Tartaruga";
+"learner.bird" = "Uccellino";
+"learner.fish" = "Pesce";
+"learner.cat" = "Gatto";
+"learner.dog" = "Cane";
+"learner.filter" = "Scegli profilo";
+"learner.all" = "Tutti";
+
+/* Lernstand */
+"progress.empty.title" = "Servono due compiti per i progressi";
+"progress.empty.body" = "Dalla seconda correzione vedi qui l'andamento, le materie e gli errori tipici.";
+"progress.chart" = "Andamento dei risultati";
+"progress.date" = "Data";
+"progress.percent" = "Percentuale";
+"progress.pass" = "Soglia di sufficienza";
+"progress.pass.caption" = "Tratteggiata: soglia di sufficienza (%@ %%)";
+"progress.subjects" = "Materie";
+"progress.count" = "%d compiti";
+"progress.count.one" = "1 compito";
+"progress.trend.up" = "%@ punti percentuali in più";
+"progress.trend.down" = "%@ punti percentuali in meno";
+"progress.errors" = "Errori tipici";
+"progress.errors.tip" = "Consiglio contro «%@»";
+"progress.badges" = "Distintivi";
+
+/* Profil */
+"profile.grading" = "Scala dei voti";
+"profile.scale" = "Sistema di voti";
+"profile.pass" = "Soglia di sufficienza";
+"profile.key" = "Vedi la scala completa";
+"profile.grading.footer" = "Rotstift calcola il voto dai punti sul dispositivo. Le soglie si spostano con la soglia di sufficienza.";
+"profile.learners.header" = "Profili";
+"profile.learners" = "Numero di figli o classi";
+"profile.learners.footer" = "Ogni profilo è il simbolo di un animale invece di un nome. Così Rotstift non salva nomi di bambini.";
+"profile.redo" = "Rispondi di nuovo al questionario";
+
+/* Bezahlseite */
+"paywall.headline" = "Rotstift Premium";
+"paywall.sub" = "Correzioni, spiegazioni ed esercizi senza limiti.";
+"paywall.b.scans" = "Correzioni";
+"paywall.b.pages" = "Fino a 4 pagine per compito";
+"paywall.b.child" = "Spiegazioni per il bambino";
+"paywall.b.practice" = "Esercizi su misura";
+"paywall.b.progress" = "Progressi e ripasso";
+
+/* Abzeichen */
+"badge.first" = "Prima correzione";
+"badge.first.d" = "Il primo compito è corretto.";
+"badge.five" = "Raccoglitore diligente";
+"badge.five.d" = "Cinque compiti corretti.";
+"badge.discussed" = "Ben discusso";
+"badge.discussed.d" = "Un compito guardato insieme.";
+"badge.practice_1" = "Primo esercizio";
+"badge.practice_1.d" = "Il primo esercizio è fatto.";
+"badge.practice_10" = "Campione di esercizi";
+"badge.practice_10.d" = "Dieci esercizi fatti.";
+"badge.followup" = "Ripasso completo";
+"badge.followup.d" = "Tutti e quattro i passi di un compito fatti.";
+"badge.improved" = "In crescita";
+"badge.improved.d" = "Migliorato di 10 punti percentuali in una materia.";
+"badge.perfect" = "Tutto giusto";
+"badge.perfect.d" = "Un compito senza errori.";
+
+/* Runde 1 Schleife */
+"task.check.badge" = "Controlla tu";
+"task.reading" = "Difficile da leggere. Letto come: «%@»";
+"task.edit.points" = "Punti: %@";
+"task.edit.max" = "Punti massimi: %@";
+"task.check.ok" = "Va bene così";
+"task.check.done" = "Controllato da te";
+"hold.open.title" = "Indicazioni invece del voto";
+"hold.open.body" = "Per temi e testi liberi Rotstift dà indicazioni, ma nessun voto. Questi testi è meglio che li valuti una persona.";
+"hold.check.title" = "Prima controlla %d esercizi";
+"hold.check.title.one" = "Prima controlla 1 esercizio";
+"hold.check.body" = "Qui la scrittura era difficile da leggere o la valutazione è discrezionale. Tocca gli esercizi segnati, controlla i punti e conferma. Poi arriva il voto proposto.";
+"hold.points.title" = "I punti sono stimati";
+"hold.points.body" = "Sul foglio non c'erano punti. Controlla i punti di ogni esercizio, poi Rotstift calcola un voto proposto.";
+"hold.points.confirm" = "I punti vanno bene";
+"result.points.caption" = "PUNTI";
+"result.tasks.edit" = "Tocca un esercizio per cambiare i punti. Il voto si ricalcola subito.";
+"result.teacher.hint" = "Per la lezione: se puoi usare strumenti di IA per lavoro lo decidono scuola e regione. Nel dubbio chiedi. Non fotografare nomi.";
+"reminder.repeat.title" = "È ora di ripassare";
+"reminder.repeat.body" = "È passata una settimana: rifate gli esercizi su «%@» senza suggerimento.";
+"sheet.share" = "Scheda di correzione";
+"sheet.title" = "Scheda di correzione";
+"sheet.filename" = "Scheda di correzione %@";
+"sheet.answer" = "Risposta: %@";
+"sheet.correct" = "Corretto sarebbe: %@";
+"sheet.grade" = "Voto proposto %@ (%@)";
+"sheet.footer" = "Creata con Rotstift. Senza nomi, generata sull'iPhone.";
+"key.custom" = "Scala della mia scuola";
+"key.custom.footer" = "Scuole, materie e regioni usano spesso soglie diverse. Attiva questa opzione e inserisci le soglie percentuali della tua scala. Il voto verrà calcolato con la tua scala.";
+"scan.key" = "Foglio delle soluzioni (facoltativo)";
+"scan.key.hint" = "Hai le soluzioni del libro o dell'insegnante? Fotografale insieme, così Rotstift si basa su quelle.";
+"text.title" = "Testo e lingua";
+"text.count" = "%d errori";
+"text.limit" = "Con la scrittura a mano l'IA può non vedere singoli errori, perché leggendo tende a correggere. Meglio rileggere il testo anche tu.";
+"text.marked" = "Errori nel testo";
+"text.mostly" = "Più frequente: %@ (%d×)";
+"text.corrected" = "Scritto correttamente";
+"text.improved" = "Così suona ancora meglio";
+"text.errors" = "Errori trovati, spiegati";
+"text.copy" = "Copia";
+"text.kind.spelling" = "Ortografia";
+"text.kind.grammar" = "Grammatica";
+"text.kind.word_choice" = "Scelta delle parole";
+"text.kind.word_order" = "Ordine delle parole";
+"text.kind.punctuation" = "Punteggiatura";
+"text.kind.capitalization" = "Maiuscole e minuscole";
+"text.kind.tense" = "Tempo verbale";
+"text.kind.style" = "Espressione";
+"progress.recurring" = "Questo torna sempre";
+"progress.recurring.works" = "in %d compiti";
+"progress.recurring.tip" = "Questi punti compaiono in più compiti. Qui esercitarsi in modo mirato conviene di più.";
+"collection.title" = "Raccolta degli errori";
+"collection.teaser" = "Tutti gli errori per materia, più una scheda di esercizi da stampare";
+"collection.subject" = "Materia";
+"collection.all" = "Tutte";
+"collection.sheet.title" = "Scheda di esercizi";
+"collection.sheet.body" = "Dagli errori degli ultimi compiti: esercizi da rifare ed esercizi adatti. Suggerimenti senza soluzione, le soluzioni su una pagina a parte.";
+"collection.sheet.make" = "Crea scheda di esercizi";
+"collection.sheet.share" = "Condividi o stampa la scheda";
+"collection.empty" = "Ancora nessun errore raccolto.";
+"collection.wrote" = "Scritto: %@";
+"collection.right" = "Giusto: %@";
+"collection.filename" = "Rotstift-Scheda-esercizi-%@";
+"collection.fix" = "Correggi: «%@»";
+"collection.hint" = "Suggerimento: %@";
+"collection.sheet.heading" = "Scheda di esercizi";
+"collection.solutions" = "Soluzioni";
+
+"ask.title" = "Chiedi";
+"ask.body" = "Qualcosa non è chiaro? Chiedi a Rotstift proprio su questo compito. La risposta compare in alto nel risultato.";
+"ask.placeholder" = "es. Perché l'esercizio 3 è sbagliato?";
+"ask.send" = "Invia domanda";
+"ask.left" = "Ancora %d domande su questo compito";
+"ask.none" = "Su questo compito non si possono più fare domande. Per una nuova domanda basta fotografarlo di nuovo.";
+"ask.suggest.why" = "Perché l'esercizio %@ è sbagliato?";
+"ask.suggest.rule" = "Spiegami la regola di «%@»";
+"ask.suggest.simpler" = "Spiegalo più semplice, per un bambino";
+"ask.suggest.similar" = "Dammi tre esercizi simili";
+
+"shot.ask.question" = "Perché si dice «went» e non «go»?";
+"sheet.preview.title" = "Scheda di correzione";
+"task.origin.confirmed" = "Controllato e confermato da te.";
+"task.origin.ai" = "Proposta dell'IA, letto con sicurezza. %@";
+"task.origin.unsure" = "Proposta dell'IA, letto con incertezza. %@";
+"task.origin.pointsPrinted" = "Punti massimi presi dal foglio.";
+"task.origin.pointsEstimated" = "Punti massimi stimati, perché sul foglio non c'erano.";
+"state.open" = "da fare";
+"state.open.read" = "Lettura da controllare";
+"state.notGraded" = "Non ancora valutato";
+"state.notGraded.short" = "da fare";
+"child.open" = "Lo guardiamo ancora";
+"child.open.detail" = "Qui Rotstift non è riuscito a leggere bene cosa hai scritto. Lo guardiamo subito insieme sul foglio.";
+"child.open.summary" = "Rotstift non è riuscito a leggere bene un punto. Lo guardiamo ancora insieme.";
+"task.unreadable.badge" = "Segnato come illeggibile";
+"task.answer.read" = "Letto così";
+"task.decide.title" = "Controlla sul foglio: cosa c'è scritto?";
+"task.decide.correct" = "È giusto";
+"task.decide.wrong" = "È sbagliato";
+"task.decide.unreadable" = "Illeggibile";
+"task.unreadable.body" = "Segnato come illeggibile. L'esercizio resta aperto, quindi non c'è un voto. Puoi deciderlo in qualsiasi momento.";
+"open.title" = "Prima controlla questo punto";
+"open.title.many" = "Prima controlla %d punti";
+"open.read" = "Letto così: %@";
+"open.body" = "Guarda il foglio. La risposta è giusta, sbagliata o illeggibile? Fino ad allora non ci sono punti né voto.";
+"source.open" = "Vedi il foglio";
+"source.compare" = "Confronta foto e trascrizione";
+"source.title" = "Foto e trascrizione";
+"source.hint" = "Il foglio intero, come è stato inviato (oscurato). Sotto c'è ciò che Rotstift ha letto. Per ingrandire allarga con due dita.";
+"source.transcript" = "Così ha letto Rotstift";
+"source.done" = "Fine";
+"result.counts" = "%d giusti · %d sbagliati · %d da fare";
+"result.save.child" = "Esercitiamoci insieme";
+"sheet.title.draft" = "Scheda di correzione (bozza)";
+"sheet.open" = "Lettura da controllare – non ancora valutato";
+"ask.resend" = "Per questo le foto oscurate di questo compito vengono inviate di nuovo al servizio di IA.";
+"consent.note" = "Scopo: solo la correzione di questo compito. Viene inviata la foto oscurata senza dati di posizione. OpenAI può conservare le richieste fino a 30 giorni per individuare abusi e non le usa per l'addestramento. Con «Chiedi» le stesse foto oscurate vengono inviate di nuovo.";
+
+/* Runde 5: Wiederkehr */
+"home.scan" = "Fotografa un nuovo compito";
+"home.open.task" = "Controlla la lettura nell'esercizio %@";
+"collection.fix.sentence" = "Trova l'errore e riscrivi la frase correttamente: «%@»";
+"collection.solutions.next" = "Le soluzioni sono nella pagina successiva.";
+"collection.pick" = "%d esercizi su %d selezionati";
+"collection.sheet.make.one" = "Crea scheda con 1 esercizio";
+"collection.sheet.make.n" = "Crea scheda con %d esercizi";
+"answer.more" = "Mostra altri esempi";
+"answer.less" = "Mostra meno";
+
+/* Runde 5: Lernziel */
+"goal.title" = "Obiettivo fino al prossimo compito";
+"goal.works.one" = "era nell'ultimo compito";
+"goal.works" = "era in %d compiti";
+"goal.practice" = "Da esercitare questa settimana";
+"goal.done" = "Esercitato";
+"goal.practiced" = "Esercitato il %@. Se è chiaro, lo mostrerà il prossimo compito.";
+"goal.remind" = "Ricordamelo tra 7 giorni";
+"goal.remind.set" = "Promemoria tra 7 giorni impostato.";
+"goal.remind.denied" = "Le notifiche sono disattivate. Puoi attivarle nelle Impostazioni dell'iPhone.";
+"goal.notify.title" = "Un breve ripasso";
+"goal.notify.body" = "Esercitato una settimana fa: %@. Cinque minuti di ripasso?";
+"result.child.count.open" = "%d esercizi giusti su %d, %d li guardiamo ancora";
+"child.summary.decided" = "Guarda gli esercizi con la croce. Li facciamo insieme.";
+"child.summary.allright" = "Tutto giusto. Bravissimo!";
+
+/* Runde 6 (Urteil 2) */
+"collection.sheet.name" = "Nome:";
+"collection.sheet.date" = "Data:";
+"task.decide.exclude" = "Valuta senza questo esercizio";
+"task.excluded.body" = "Non valutato: il voto viene dagli altri esercizi. Puoi decidere questo esercizio in qualsiasi momento.";
+"child.excluded.detail" = "Questa volta questo esercizio non conta.";
+"excluded.one" = "1 esercizio non valutato";
+"excluded.many" = "%d esercizi non valutati";
+"excluded.short" = "non valutato";
+"progress.excluded" = "Nei compiti con esercizi non valutati conta solo il resto.";
+"folder.open" = "Controlla lettura (%d)";
+"result.next" = "Fotografa il prossimo compito";
+"result.summary.decided" = "Valutato: %d esercizi giusti su %d.";
+"result.summary.excluded" = "L'esercizio %@ non è valutato perché non era leggibile.";
+"scale.source.default" = "scala comune, aggiornata a 11/2026";
+"scale.source.custom" = "scala della tua scuola";
+
+"profile.language" = "Lingua";
+"profile.language.system" = "Come l'iPhone";
+"profile.language.footer" = "Vale subito per tutti i testi dell'app.";
