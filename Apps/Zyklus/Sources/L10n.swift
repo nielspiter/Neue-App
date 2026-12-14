@@ -1,0 +1,89 @@
+import Foundation
+import SwiftUI
+
+/// Sprachen der App (SOLL-Nachtrag 04:40): „Wie das iPhone“ und acht Sprachen, sofort umschaltbar unter Ich → Sprache.
+enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
+    case system, de, en, fr, es, it, pt, nl, pl
+
+    static let storageKey = "appLanguage"
+    static let supported: [String] = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    var id: String { rawValue }
+
+    /// Name der Sprache in ihrer eigenen Sprache (wie im iPhone).
+    var nativeName: String {
+        switch self {
+        case .system: return T("lang.system")
+        case .de: return "Deutsch"
+        case .en: return "English"
+        case .fr: return "Français"
+        case .es: return "Español"
+        case .it: return "Italiano"
+        case .pt: return "Português"
+        case .nl: return "Nederlands"
+        case .pl: return "Polski"
+        }
+    }
+
+    static var current: AppLanguageChoice {
+        AppLanguageChoice(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .system
+    }
+
+    /// Tatsächlich benutzter Sprachcode: gewählte Sprache oder die erste unterstützte Sprache des iPhones (sonst Englisch).
+    static var resolvedCode: String {
+        let choice = current
+        if choice != .system { return choice.rawValue }
+        for pref in Locale.preferredLanguages {
+            let code = String(pref.prefix(2))
+            if supported.contains(code) { return code }
+        }
+        return "en"
+    }
+
+    /// Locale für Zahlen und Datum in der gewählten Sprache (Region des iPhones bleibt erhalten).
+    static var locale: Locale {
+        if current == .system { return .current }
+        let region = Locale.current.region?.identifier
+        return Locale(identifier: region.map { "\(resolvedCode)_\($0)" } ?? resolvedCode)
+    }
+}
+
+/// Bündel der gewählten Sprache (zwischengespeichert, beim Umschalten neu geladen).
+enum LocalizedBundle {
+    private static var cache: (code: String, bundle: Bundle)?
+
+    static var current: Bundle {
+        let code = AppLanguageChoice.resolvedCode
+        if let cache, cache.code == code { return cache.bundle }
+        let bundle = Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+        cache = (code, bundle)
+        return bundle
+    }
+}
+
+/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
+func T(_ key: String) -> String {
+    LocalizedBundle.current.localizedString(forKey: key, value: nil, table: nil)
+}
+
+func T(_ key: String, _ args: CVarArg...) -> String {
+    String(format: T(key), locale: AppLanguageChoice.locale, arguments: args)
+}
+
+extension Double {
+    /// Eine Nachkommastelle, z. B. "28,7".
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguageChoice.locale)) }
+    /// Zwei Nachkommastellen, z. B. "36,45".
+    var twoDecimals: String { formatted(.number.precision(.fractionLength(2)).locale(AppLanguageChoice.locale)) }
+}
+
+extension Date {
+    /// "Sa, 19. Dez." in der gewählten Sprache.
+    var shortDay: String { formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
+    /// "19. Dez."
+    var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
+    /// "Montag, 14. Dezember"
+    var longDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)) }
+    /// "Dezember 2026"
+    var monthYear: String { formatted(.dateTime.month(.wide).year().locale(AppLanguageChoice.locale)) }
+}

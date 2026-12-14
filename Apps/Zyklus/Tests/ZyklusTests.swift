@@ -86,10 +86,11 @@ final class CycleMathTests: XCTestCase {
 
     func testProjectedCalendarDays() {
         let p = [PeriodSpan(start: d(2026, 12, 1), length: 5)]
+        // Periodenlänge kommt aus der eingetragenen Periode (5 Tage), nicht aus dem Fragebogen (4).
         let r = CycleMath.projected(periods: p, today: d(2026, 12, 2), usualCycle: 28, usualPeriod: 4, cycles: 2)
         XCTAssertTrue(r.period.contains(d(2026, 12, 29)))
-        XCTAssertTrue(r.period.contains(d(2027, 1, 1)))
-        XCTAssertFalse(r.period.contains(d(2027, 1, 2)))
+        XCTAssertTrue(r.period.contains(d(2027, 1, 2)))
+        XCTAssertFalse(r.period.contains(d(2027, 1, 3)))
         XCTAssertTrue(r.ovulation.contains(d(2026, 12, 15)))
         XCTAssertEqual(r.fertile.count, 14)
     }

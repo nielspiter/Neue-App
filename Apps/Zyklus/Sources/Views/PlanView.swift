@@ -1,0 +1,27 @@
+import SwiftUI
+import PhotoCore
+
+/// Seite nach dem Fragebogen (Variante Fahrplan `cards`): so geht es los, ohne Kaufaufforderung vor dem ersten Eintrag.
+struct PlanView: View {
+    let onContinue: () -> Void
+
+    var body: some View {
+        let s = CycleSettings.load()
+        ScrollView {
+            VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                Text(T("plan.title")).textRole(.title)
+                Text(T("plan.sub", s.usualCycle, s.usualPeriod)).textRole(.body).foregroundStyle(Color.readableSecondary)
+                RoadmapView(steps: [
+                    RoadmapStep(id: "first", title: T("plan.s1"), detail: T("plan.s1.d"), state: .current, systemImage: "drop"),
+                    RoadmapStep(id: "log", title: T("plan.s2"), detail: T("plan.s2.d"), state: .upcoming, systemImage: "plus"),
+                    RoadmapStep(id: "forecast", title: T("plan.s3"), detail: T("plan.s3.d"), state: .upcoming, systemImage: "calendar"),
+                    RoadmapStep(id: "report", title: T("plan.s4"), detail: T("plan.s4.d"), state: .upcoming, systemImage: "doc.text")
+                ])
+                EstimateNote()
+                Button(T("plan.go"), action: onContinue).buttonStyle(PrimaryButtonStyle())
+            }
+            .padding(PremiumMetrics.outer)
+        }
+        .screenBackground()
+    }
+}

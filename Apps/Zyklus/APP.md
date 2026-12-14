@@ -1,0 +1,36 @@
+# Zyklusbuch
+
+**Zweck:** Periode, Symptome und Stimmung in wenigen Tipps eintragen, die nächste Periode und die fruchtbaren Tage
+geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tagebuch: keine Diagnose, nicht zur Verhütung
+(kein Medizinprodukt). Endet beim positiven Schwangerschaftstest (Geschwister-App „Schwangerschaft“).
+
+**Zielgruppe:** Frauen und Mädchen ab 16, die ihre Periode verfolgen; Paare mit Kinderwunsch.
+
+| Was | Wert |
+|---|---|
+| Ordner / Anzeigename | `Apps/Zyklus` / „Zyklusbuch“ (Arbeitsname, Marke prüfen) |
+| Bundle-ID | `com.nielspiter.zyklus` |
+| Proxy-ID | keine (keine KI-Auswertung, kein Server) |
+| Abos | `zyklus.premium.yearly` 35,99 € (7 Tage gratis), `zyklus.premium.monthly` 6,99 €; **kein Wochenabo** |
+| Gratis | eintragen ohne Grenze, Kalender, Vorausschau, Erinnerungen, Bericht der letzten 3 Zyklen, CSV-Export |
+| Abo | Muster über alle Zyklen, Bericht über alle Zyklen, Kinderwunsch-Auswertung (Temperatur, LH) |
+| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl unter Ich → Sprache (sofort) |
+| Aufbau | floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards · outlined · capsule, solid · tinted · default, semibold |
+| Farben | Leinen, Pflaume #2B2233, Granat #A33A4A (Periode), Salbei #3E8A80 (fruchtbar) – Entwurfsseite Platz 1 „Gesamtbild-A1“ |
+
+## Eigener Nutzen (Apple 4.3)
+Nichts verlässt das iPhone (kein Konto, keine Cloud, keine Gemeinschaft), Bericht für die Frauenärztin gratis,
+Periode in 1 Tipp, keine Kaufaufforderung vor dem ersten Eintrag. Klar getrennt von „Schwangerschaft“ (andere Lebensphase).
+
+## Datenblatt
+Perioden, Merkmale, Notizen, Temperaturen nur auf dem iPhone (SwiftData). Kein Server, keine KI, kein Konto.
+Bericht verlässt das Gerät nur, wenn die Nutzerin ihn selbst teilt. `PrivacyInfo.xcprivacy`: keine erhobenen Daten.
+
+## Restrisiko ohne Prüfung
+Vorausschau nur nach dem Kalender, überall „geschätzt“ und „nicht zur Verhütung“; keine Krankheitsnamen. Damit kein
+Medizinprodukt (MDR) – Einschätzung ohne Fachprüfung. Fruchtbare Tage hinter `FertileWindow.enabled` (vor Veröffentlichung
+Ja des Inhabers, Frage `zyklus-fruchtbar`).
+
+## Offene Punkte
+- Name/Marke prüfen. Datenschutz-/Hilfeseiten unter `docs/zyklus/` (Name, Anschrift trägt der Inhaber ein).
+- Apple Health (Zyklusprotokoll) in Runde 2, nur nach Zustimmung, auf dem Gerät.
