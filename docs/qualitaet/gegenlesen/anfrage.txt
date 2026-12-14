@@ -288,3 +288,4 @@ frage-design-wortlaut-2: docs/qualitaet/gegenlesen/eingabe/design-wortlaut-2-auf
 
 # Lauf: Name + Symbol Wegbuch/Kilovia Runde 2, nur Text, Konto 2
 frage-name-wegbuch-2: docs/qualitaet/gegenlesen/eingabe/name-wegbuch-runde2-auftrag.md docs/qualitaet/gegenlesen/eingabe/name-wegbuch-abstimmung-r1.md
+frage-name-handfest-2: docs/qualitaet/gegenlesen/eingabe/name-handfest-blind-auftrag.md
