@@ -3,7 +3,7 @@
   "zustaendig": "Konto 1",
   "leitbild": "pkge (Abgleich Parcel)",
   "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
-  "aktualisiert": "2026-12-14 22:50 Wien",
+  "aktualisiert": "2026-12-15 00:05 Wien",
   "von": "1 App-Programmierung › Paket-Verfolgung (Konto 2)",
   "links": [
     {
@@ -31,10 +31,10 @@
   ],
   "ampel": "gelb",
   "fortschritt": 60,
-  "stand": "Astras Verbesserungen werden eingebaut: Startseite (Heute zuerst), Abholen (Datum, Code im Vollbild) und Retouren (zwei Summen, nächster Schritt) sind fertig; Probebau läuft. Danach Hinzufügen, Sendung, Ich, Einstieg und der internationale Name.",
+  "stand": "Neuer Name: Pakuno (mit Astra einig: „alle Pakete an einem Ort“). Aussehen nach Ihrem neuen Standard umgestellt: weiß und leicht, Systemschrift, Pink als eigene Farbe. Probebau läuft.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll steht; Bau begonnen.",
-  "naechstes": "Internationaler Name mit Astra (unsere Favoriten: Stampo, Paqo, Colibox), dann Symbol; danach gemeinsame Bewertung unserer und Astras Entwürfe.",
+  "naechstes": "Blindtest „leicht, menschlich, nicht KI“ (Unter-Agent + Astra), App-Symbol in Pink festlegen, restliche Bildschirme (Ich, Einstieg, Plus) feinschleifen.",
   "niels_muss": "App-Eintrag in App Store Connect anlegen (3 Minuten, Anleitung in der Frage paket-appstore-eintrag).",
   "meilensteine": [
     {
@@ -518,11 +518,32 @@
       "nr": 38,
       "phase": "Marke",
       "titel": "Internationaler Name, Markenidee, Logo (SOLL.md 19:40/19:50)",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "8 eigene Namen (Platz 1 Stampo); Astra-Auftrag frage-name-paket-1 gestellt",
+      "ergebnis": "Pakuno (Einigung Claude + Astra); Markenrisiko in HUERDEN.md",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 39,
+      "phase": "Design",
+      "titel": "Design nach Projektstandard „Leicht“ (DESIGN_STANDARD.md) + Blindtest",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "App umgestellt (Weiß, SF Pro, Pink), Prüflauf läuft",
       "link": "",
       "stunden": 2
+    },
+    {
+      "nr": 40,
+      "phase": "Marke",
+      "titel": "App-Symbol Pakuno (Claude + Astra, Pink)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "Astra-Entwürfe A–D vorhanden",
+      "link": "",
+      "stunden": 1
     }
   ],
   "festlegungen": [
