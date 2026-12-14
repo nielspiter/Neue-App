@@ -78,8 +78,8 @@ Design-Artifact „Wandklar – Entwürfe je Bildschirm“: je Bildschirm (Start
 Befund und Fortschritt, Profil, Gesamtbild) Satz A (eigene Entwürfe) und Satz B (unabhängig von einem zweiten Modell),
 je drei Entwürfe; Auswahlseite mit Platz 1–4 und je einem Satz Begründung. Gebaut wird erst nach der Wahl des Inhabers.
 
-**Stand 13.12.2026:** Die Entwurfsseite ist noch nicht veröffentlicht. Die fertigen Dateien liegen in
-`Apps/Wandklar/entwuerfe/project/`: `canvas.json`, eine Datei je Bildschirm, `Auswahl.dc.html` mit Platz 1–4.
-Veröffentlicht wird sie über eine neue Design-Fläche (Dateien unter `project/`). Die Bausteine liegen daneben:
-Satz A `setA.html`, Satz B `setB.html`, Auftrag `brief.md`, Rangliste `rank.json`, Bauskripte `gen_a.py` und `build.py`.
-Wandklar ruht laut Koordinator (Ersatzliste).
+**Stand 14.12.2026:** Veröffentlicht (privat): https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM
+Die Dateien liegen in `Apps/Wandklar/entwuerfe/project/` (`canvas.json`, eine Datei je Bildschirm, `Auswahl.dc.html` mit
+Platz 1–4). Bausteine daneben: Satz A `setA.html`, Satz B `setB.html`, Auftrag `brief.md`, Rangliste `rank.json`,
+Bauskripte `gen_a.py` und `build.py`. Weiter siehe `Apps/Wandklar/UEBERGABE.md`. Wandklar ruht laut Koordinator (Ersatzliste);
+gebaut wird erst nach der Wahl des Inhabers.
