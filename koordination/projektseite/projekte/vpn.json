@@ -5,14 +5,14 @@
  "zustaendig": "Konto 2",
  "leitbild": "NordVPN",
  "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
- "aktualisiert": "2026-12-14 23:15 Wien",
+ "aktualisiert": "2026-12-14 23:50 Wien",
  "von": "1 App-Programmierung › VPN (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 40,
- "stand": "Platz 1 (Statuslampen) in die App eingebaut, Phase 1 (FRITZ!Box-IPSec/IKEv2, Auto-Schutz, WLAN-Prüfung, Tagebuch, Einmalkauf, 8 Sprachen, 34 Tests). Prüflauf in der Warteschlange. Internationaler Name vorläufig Homevia; Astra-Abstimmung (Design, Name, Logo) angefragt.",
+ "fortschritt": 50,
+ "stand": "Prüflauf grün (Bau + 34 Tests). TestFlight wartet nur auf den App-Eintrag in App Store Connect (Ihre Aufgabe). Astra-Abstimmung Design/Name/Logo in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Astra-Ergebnisse einbauen, TestFlight.",
- "niels_muss": "",
+ "naechstes": "Astra-Ergebnisse einbauen, Videos Variante C, TestFlight nach App-Eintrag.",
+ "niels_muss": "App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel, Name vorläufig Homevia.",
  "aufgaben": [
   {
    "nr": 1,
@@ -216,18 +216,18 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "CI-Lauf 49333915889",
+   "ergebnis": "CI 49339433403 grün",
    "link": ""
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "blockiert",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Eintrag in App Store Connect fehlt (Inhaber)",
    "link": ""
   },
   {
