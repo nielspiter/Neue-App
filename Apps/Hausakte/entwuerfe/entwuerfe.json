@@ -1,0 +1,912 @@
+{
+ "app": "Hausakte",
+ "stand": "2026-12-14",
+ "stile": [
+  {
+   "name": "Registratur",
+   "inspiration": "Hängeregistratur im Stahlschrank und Leitz-Ordnerrücken im Bürogeschäft: Rückenschild, Griffloch, farbige Reiter, Aktenzeichen.",
+   "text": "Wer Papiere ordnet, denkt in Ordnern und Reitern – deshalb sieht die Akte aus wie ein gut geführtes Regal: kühles Stahlgrau, Graphit, harte 2-px-Linien, Ordnerrücken mit Griffloch und schmale Versal-Titel wie auf Rückenschildern. Übernommen: Rückenschild, Griffloch, Reiterfarben, Aktenzeichen in Schreibmaschinen-Schrift. Eigen: kein Papier-Beige und keine Nostalgie, Zinnober nur für Reiter und Markierungen, Fristrot nur für Fristen. Gegenprobe durch ein zweites Modell steht aus.",
+   "form": "Ecken 3 px, Linien 2 px in Graphit statt Schatten, Flächen flach; Ordnerrücken senkrecht beschriftet, Reiter als 6-px-Farbkante, Aktenzeichen und Daten in Monospace, Titel schmal und groß in Versalien; bewusst ungleich: Frist groß, Ablage klein.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Hanken+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#E8EAED",
+    "--card": "#FFFFFF",
+    "--ink": "#1B1E24",
+    "--sub": "#525966",
+    "--line": "#1B1E24",
+    "--hair": "#C9CED5",
+    "--ac": "#1B1E24",
+    "--onac": "#FFFFFF",
+    "--ac2": "#E0562A",
+    "--warn": "#C21F3A",
+    "--ok": "#1E7A55",
+    "--tint": "#FBE6DD",
+    "--radius": "3px",
+    "--rule": "2px",
+    "--font": "'Hanken Grotesk', 'Trebuchet MS', sans-serif",
+    "--font-head": "'Big Shoulders Display', 'Arial Narrow', sans-serif",
+    "--font-num": "'JetBrains Mono', ui-monospace, monospace"
+   },
+   "marke": "empfehlung"
+  },
+  {
+   "name": "Nachttresor",
+   "inspiration": "Bankschließfach und Dokumententresor: dunkler Stahl, Papierweiß im Licht, ein Lavendel-Siegel.",
+   "text": "Für die wichtigsten Papiere passt das Gefühl „sicher verwahrt“: dunkles Nachtblau-Schwarz, Papiere leuchten hell, Titel in einer ruhigen Zeitungs-Antiqua. Übernommen: die Ruhe und Strenge eines Tresorraums, Fächer mit Nummern. Eigen: kein Messing, kein Gold, keine Glas-Effekte – Lavendel als einzige Akzentfarbe, Knöpfe in Papierweiß. Gegenprobe steht aus.",
+   "form": "Ecken 10 px, Haarlinien 1 px, keine Schatten, viel Abstand; Zahlen in schmaler Monospace wie Fachnummern.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Spline+Sans:wght@400;600;700&family=Fragment+Mono&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#0F131B",
+    "--card": "#181E2A",
+    "--ink": "#ECEEF2",
+    "--sub": "#9AA3B4",
+    "--line": "#58627A",
+    "--hair": "#283042",
+    "--ac": "#E9E3D4",
+    "--onac": "#0F131B",
+    "--ac2": "#B9A4FF",
+    "--warn": "#FF8A65",
+    "--ok": "#7FD1A8",
+    "--tint": "#232B3D",
+    "--radius": "10px",
+    "--rule": "1px",
+    "--font": "'Spline Sans', sans-serif",
+    "--font-head": "'Newsreader', Georgia, serif",
+    "--font-num": "'Fragment Mono', ui-monospace, monospace"
+   },
+   "marke": ""
+  },
+  {
+   "name": "Hängeregister bunt",
+   "inspiration": "Bunte Hängemappen mit Kunststoff-Reitern im Schubfach eines Schreibtischs.",
+   "text": "Für Familien, die schnell die richtige Mappe greifen wollen: jede Mappe hat ihre kräftige Reiterfarbe, Titel in breiter Grotesk. Übernommen: farbige Reiter und Einschub-Etiketten. Eigen: Weiß mit Violett und Reitergelb statt Weiß-Türkis, breite Titelschrift Unbounded, keine runden Symbolkreise. Gegenprobe steht aus.",
+   "form": "Ecken 6 px, Linien 2 px schwarz, Reiter als Flächen in 4 Farben, große Titel, lockere Dichte.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Kumbh+Sans:wght@400;600;700;800&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--card": "#F2F3F5",
+    "--ink": "#15161A",
+    "--sub": "#5B5F6A",
+    "--line": "#15161A",
+    "--hair": "#DCDFE4",
+    "--ac": "#6A2BDB",
+    "--onac": "#FFFFFF",
+    "--ac2": "#FFB31A",
+    "--warn": "#E63A1E",
+    "--ok": "#109E63",
+    "--tint": "#EFE7FD",
+    "--radius": "6px",
+    "--rule": "2px",
+    "--font": "'Kumbh Sans', sans-serif",
+    "--font-head": "'Unbounded', sans-serif",
+    "--font-num": "'Kumbh Sans', sans-serif"
+   },
+   "marke": ""
+  },
+  {
+   "name": "Amtsvordruck",
+   "inspiration": "Behörden-Formular mit Kästchen, Pflichtfeld-Rot und mit Kugelschreiber eingetragenen Werten.",
+   "text": "Hausakte-Papiere sind meist Formulare – die App spricht ihre Sprache: dünne schwarze Linien, Feldnummern, Rot für Pflicht und Fristen, Kugelschreiberblau für erkannte Werte. Übernommen: Feldraster, Kästchen, Nummerierung. Eigen: flach und grafisch statt grau-bürokratisch, schmale Titelschrift. Gegenprobe steht aus.",
+   "form": "Ecken 0 px, Linien 1,5 px, Felder mit kleiner Nummer, Werte in Blau, keine Flächen außer dem Hauptknopf.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;600;700;800&family=Reddit+Sans+Condensed:wght@700;800&family=Reddit+Mono:wght@400;700&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#EEF1F3",
+    "--card": "#FFFFFF",
+    "--ink": "#10141A",
+    "--sub": "#4F5865",
+    "--line": "#10141A",
+    "--hair": "#B9C1CB",
+    "--ac": "#C8243C",
+    "--onac": "#FFFFFF",
+    "--ac2": "#2846B5",
+    "--warn": "#C8243C",
+    "--ok": "#1D7A4E",
+    "--tint": "#E6ECF8",
+    "--radius": "0px",
+    "--rule": "1.5px",
+    "--font": "'Reddit Sans', sans-serif",
+    "--font-head": "'Reddit Sans Condensed', 'Arial Narrow', sans-serif",
+    "--font-num": "'Reddit Mono', ui-monospace, monospace"
+   },
+   "marke": ""
+  },
+  {
+   "name": "Etikettendrucker",
+   "inspiration": "Beschriftungsgerät für Ordner: schwarze Schrift auf weißem Band, rotes Prägeband für das Wichtige.",
+   "text": "Ordnung heißt beschriften – deshalb sind Titel wie gedruckte Etiketten in Monospace-Versalien, alles andere ruhig und weiß. Übernommen: Bandstreifen, Versalien, Prägeband-Rot. Eigen: sehr gut lesbare Grundschrift Inclusive Sans für 60+, kaum Farbe, Rot nur für Fristen. Gegenprobe steht aus.",
+   "form": "Ecken 2 px, Linien 1 px, Titel als schwarze Etikettenstreifen, sehr viel Weiß, wenig Farbe.",
+   "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Inclusive+Sans:wght@400&family=Sometype+Mono:wght@400;700&display=swap\" rel=\"stylesheet\">",
+   "vars": {
+    "--bg": "#F5F6F6",
+    "--card": "#FFFFFF",
+    "--ink": "#111111",
+    "--sub": "#5E6266",
+    "--line": "#111111",
+    "--hair": "#D6D8DA",
+    "--ac": "#111111",
+    "--onac": "#FFFFFF",
+    "--ac2": "#E5231B",
+    "--warn": "#D4380D",
+    "--ok": "#2F8F4E",
+    "--tint": "#ECEDEE",
+    "--radius": "2px",
+    "--rule": "1px",
+    "--font": "'Inclusive Sans', sans-serif",
+    "--font-head": "'Sometype Mono', ui-monospace, monospace",
+    "--font-num": "'Sometype Mono', ui-monospace, monospace"
+   },
+   "marke": ""
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "1 · Akte (Start)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Liste „Zuletzt“",
+     "text": "So macht es der Marktführer (CamScanner): Startseite als Liste der zuletzt gescannten Dokumente mit Vorschaubild, darüber Suchfeld und eine Reihe Werkzeug-Symbole in Farbkreisen, Werbezeile, runder Kamera-Knopf in der Mitte der Leiste.",
+     "html": "<div class=\"a1\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.a1 *{box-sizing:border-box}.a1 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.a1-mt{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;justify-content:space-around;align-items:flex-start;padding-top:9px}.a1-mi{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--sub);width:60px}.a1-mi.on{color:var(--ac)}.a1-mc{width:62px;height:62px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-26px;display:flex;align-items:center;justify-content:center;border:4px solid var(--card)}.a1-th{width:44px;height:58px;background:var(--card);border:1px solid var(--hair);padding:7px 6px;display:flex;flex-direction:column;gap:4px;flex:none}.a1-th i{height:2px;background:var(--hair)}.a1-th i:nth-child(1){width:60%;background:var(--sub)}.a1-sr{margin:6px 16px 0;height:40px;background:var(--card);border-radius:var(--radius);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--sub);font-size:15px;border:1px solid var(--hair)}.a1-tl{display:flex;justify-content:space-between;padding:16px 14px 10px}.a1-tl div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;width:68px;text-align:center}.a1-tl span{width:46px;height:46px;border-radius:50%;background:var(--tint);color:var(--ac);display:flex;align-items:center;justify-content:center}.a1-h{display:flex;justify-content:space-between;padding:10px 16px 6px;font-size:17px;font-weight:700}.a1-h span{font-size:14px;color:var(--ac);font-weight:500}.a1-r{display:flex;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--hair)}.a1-r b{display:block;font-size:15px;font-weight:600}.a1-r small{font-size:12.5px;color:var(--sub)}.a1-r>span{margin-left:auto;color:var(--sub)}.a1-ad{margin:8px 16px;border:1px dashed var(--hair);padding:9px 12px;font-size:12.5px;color:var(--sub);display:flex;justify-content:space-between}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"display:flex;justify-content:space-between;align-items:center;padding:4px 16px 4px\"><b style=\"font-size:24px\">Dokumente</b><span style=\"display:flex;gap:14px;color:var(--sub)\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4\"/></svg><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span></div><div class=\"a1-sr\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21\"/></svg>Suchen</div><div class=\"a1-tl\"><div><span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 3v12M7 8l5-5 5 5M5 13v8h14v-8\"/></svg></span>PDF-Werk&shy;zeuge</div><div><span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg></span>Bild zu Text</div><div><span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg></span>Ausweis</div><div><span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 20l4-1 11-11-3-3L5 16zM14 6l3 3\"/></svg></span>Signieren</div><div><span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span>Alle</div></div><div class=\"a1-ad\"><span>Anzeige · Werbung</span><span>Premium testen ›</span></div><div class=\"a1-h\">Zuletzt<span>Alle ›</span></div><div class=\"a1-r\"><div class=\"a1-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i></div><div><b>Neues Dokument 2026-12-14 10.02</b><small>14.12.2026 10:02 · 3 Seiten</small></div><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span></div><div class=\"a1-r\"><div class=\"a1-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i></div><div><b>Neues Dokument 2026-12-12 18.47</b><small>12.12.2026 18:47 · 1 Seite</small></div><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span></div><div class=\"a1-r\"><div class=\"a1-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i></div><div><b>Neues Dokument 2026-12-09 08.15</b><small>09.12.2026 08:15 · 2 Seiten</small></div><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span></div><div class=\"a1-r\"><div class=\"a1-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i></div><div><b>Ausweis 2026-12-03</b><small>03.12.2026 · 1 Seite</small></div><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span></div><div class=\"a1-r\"><div class=\"a1-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i></div><div><b>Neues Dokument 2026-11-28 21.30</b><small>28.11.2026 · 4 Seiten</small></div><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span></div><div class=\"a1-r\"><div class=\"a1-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i></div><div><b>Neues Dokument 2026-11-20 12.11</b><small>20.11.2026 · 1 Seite</small></div><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span></div><div class=\"a1-mt\"><div class=\"a1-mi on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg>Start</div><div class=\"a1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg>Werkzeuge</div><div class=\"a1-mc\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M4 7h4l2-2h4l2 2h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/></svg></div><div class=\"a1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg>Dateien</div><div class=\"a1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg>Ich</div></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Regal mit Fristenleiste",
+     "text": "Statt einer Scan-Liste stehen oben die nächsten drei Fristen auf einem Zeitstrahl und darunter die sieben Mappen als Ordnerrücken mit Vollständigkeits-Check; Zuletzt-Abgelegtes ist nur noch klein.",
+     "html": "<div class=\"a2\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.a2 *{box-sizing:border-box}.a2 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.a2-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.a2-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.a2-ti.on{color:var(--ink)}.a2-ti.on b{border-bottom:2px solid var(--ac2)}.a2-ti b{font-weight:700}.a2-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.a2-rg{display:flex;gap:4px;align-items:flex-end;padding:0 0 0 0;border-bottom:6px solid var(--ink)}.a2-sp{flex:1;background:var(--card);border:var(--rule) solid var(--line);border-bottom:0;display:flex;flex-direction:column;align-items:center;position:relative}.a2-sp>u{display:block;width:100%;height:9px;text-decoration:none}.a2-sp>em{font-style:normal;font-family:var(--font-num);font-size:13px;font-weight:700;margin-top:5px}.a2-sp>b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;font-weight:700;margin:6px 0;flex:1;min-height:0;overflow:hidden;background:var(--bg);border:1px solid var(--hair);padding:3px 1px}.a2-sp>s{width:17px;height:17px;border-radius:50%;border:var(--rule) solid var(--line);margin-bottom:8px;background:var(--bg)}.a2-sp>i{align-self:stretch;margin:0 -1px 6px;font-style:normal;font-size:10.5px;font-weight:800;text-align:center;background:var(--warn);color:var(--onac);padding:2px 0}.a2-k{display:flex;justify-content:space-between;align-items:flex-end;padding:2px 20px 0}.a2-az{font-family:var(--font-num);font-size:12px;letter-spacing:.06em;color:var(--sub)}.a2-t{font-family:var(--font-head);font-size:40px;font-weight:800;line-height:1;text-transform:uppercase;letter-spacing:.01em}.a2-s{display:flex;align-items:center;gap:6px;border:var(--rule) solid var(--line);border-radius:var(--radius);padding:8px 12px;font-size:15px;font-weight:600}.a2-lb{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px;margin-top:16px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.a2-lb span{color:var(--sub);letter-spacing:0}.a2-zs{position:relative;height:164px;margin:8px 20px 0}.a2-ax{position:absolute;left:0;right:0;top:126px;border-top:var(--rule) solid var(--line)}.a2-m{position:absolute;top:120px;padding:12px 0 0 3px;border-left:1px solid var(--line);font-family:var(--font-num);font-size:11px;color:var(--sub)}.a2-f{position:absolute;font-size:14px;line-height:1.2;white-space:nowrap}.a2-f b{display:block;font-size:15px}.a2-ck{padding:10px 20px 0;font-size:14.5px;line-height:1.55}.a2-ck b{font-weight:700}.a2-ck em{font-style:normal;color:var(--warn);font-weight:700}.a2-z{display:flex;gap:12px;align-items:baseline;padding:9px 20px;border-bottom:1px solid var(--hair);font-size:15.5px}.a2-z i{font-style:normal;font-family:var(--font-num);font-size:12px;color:var(--sub);width:42px}.a2-z span{margin-left:auto;font-size:12px;font-weight:700;border-left:4px solid var(--ac2);padding-left:6px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"a2-k\"><div><div class=\"a2-az\">AKTE BERGER · 54 PAPIERE</div><div class=\"a2-t\">Akte</div></div><div class=\"a2-s\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21\"/></svg>Suchen</div></div><div class=\"a2-lb\">Nächste Fristen<span>alle 6 ›</span></div><div class=\"a2-zs\"><div class=\"a2-ax\"></div><div class=\"a2-m\" style=\"left:20px\">Jan</div><div class=\"a2-m\" style=\"left:53px\">Feb</div><div class=\"a2-m\" style=\"left:84px\">Mär</div><div class=\"a2-m\" style=\"left:118px\">Apr</div><div class=\"a2-m\" style=\"left:150px\">Mai</div><div class=\"a2-m\" style=\"left:184px\">Jun</div><div class=\"a2-m\" style=\"left:217px\">Jul</div><div class=\"a2-m\" style=\"left:251px\">Aug</div><div class=\"a2-m\" style=\"left:285px\">Sep</div><div class=\"a2-m\" style=\"left:317px\">Okt</div><div style=\"position:absolute;left:82px;top:0px;height:126px;border-left:2px solid var(--warn)\"></div><div style=\"position:absolute;left:77px;top:120px;width:11px;height:11px;background:var(--warn);transform:rotate(45deg)\"></div><div class=\"a2-f\" style=\"top:0px;left:83px;padding-left:9px\"><b style=\"color:var(--warn)\">TÜV VW Golf</b>fällig Februar · in 11 Wochen</div><div style=\"position:absolute;left:101px;top:42px;height:84px;border-left:2px solid var(--ink)\"></div><div style=\"position:absolute;left:96px;top:120px;width:11px;height:11px;background:var(--ink);transform:rotate(45deg)\"></div><div class=\"a2-f\" style=\"top:42px;left:102px;padding-left:9px\"><b style=\"color:var(--ink)\">Garantie Waschmaschine</b>endet 18.03.</div><div style=\"position:absolute;left:315px;top:84px;height:42px;border-left:2px solid var(--ink)\"></div><div style=\"position:absolute;left:310px;top:120px;width:11px;height:11px;background:var(--ink);transform:rotate(45deg)\"></div><div class=\"a2-f\" style=\"top:84px;right:34px;text-align:right;padding-right:9px\"><b style=\"color:var(--ink)\">Hausrat Nordstern</b>kündbar bis 30.09.</div><div style=\"position:absolute;right:0;top:146px;font-size:11.5px;color:var(--sub)\">2029 › Ausweis Jana</div></div><div class=\"a2-lb\" style=\"margin-top:14px\">Mappen im Regal<span>5 von 7 vollständig</span></div><div style=\"padding:8px 20px 0\"><div class=\"a2-rg\" style=\"height:186px\"><div class=\"a2-sp\" style=\"height:174px\"><u style=\"background:var(--ac2)\"></u><em>6</em><b style=\"\">Ausweise</b><s></s></div><div class=\"a2-sp\" style=\"height:182px\"><u style=\"background:var(--ok)\"></u><em>9</em><b style=\"\">Wohnen</b><i>1 fehlt</i><s></s></div><div class=\"a2-sp\" style=\"height:182px\"><u style=\"background:var(--warn)\"></u><em>11</em><b style=\"\">Versicherung</b><s></s></div><div class=\"a2-sp\" style=\"height:178px\"><u style=\"background:var(--sub)\"></u><em>4</em><b style=\"\">Auto</b><i>1 fehlt</i><s></s></div><div class=\"a2-sp\" style=\"height:178px\"><u style=\"background:var(--ac)\"></u><em>7</em><b style=\"\">Gesundheit</b><i>1 fehlt</i><s></s></div><div class=\"a2-sp\" style=\"height:182px\"><u style=\"background:var(--tint)\"></u><em>5</em><b style=\"\">Arbeit</b><s></s></div><div class=\"a2-sp\" style=\"height:182px\"><u style=\"background:var(--ac2)\"></u><em>12</em><b style=\"\">Garantien</b><s></s></div></div></div><div class=\"a2-ck\"><b>Wohnen:</b> Mietvertrag ✓ · <em>Übergabeprotokoll fehlt</em><br><b>Gesundheit:</b> <em>Patientenverfügung fehlt</em></div><div class=\"a2-lb\" style=\"margin-top:12px\">Zuletzt abgelegt</div><div class=\"a2-z\"><i>14.12.</i>Hausrat Nordstern · Police<span>Versicherung</span></div><div class=\"a2-z\"><i>12.12.</i>Gehaltsnachweis Tobias<span style=\"border-color:var(--sub)\">Arbeit</span></div><div class=\"a2-tb\"><div class=\"a2-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"a2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"a2-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"a2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"a2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Eine Frist groß",
+     "text": "Die nächste Frist füllt die obere Hälfte wie ein Merkzettel mit Textstelle und Erinnern-Knopf; Regal und Suche rücken nach unten.",
+     "html": "<div class=\"a3\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.a3 *{box-sizing:border-box}.a3 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.a3-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.a3-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.a3-ti.on{color:var(--ink)}.a3-ti.on b{border-bottom:2px solid var(--ac2)}.a3-ti b{font-weight:700}.a3-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.a3-rg{display:flex;gap:4px;align-items:flex-end;padding:0 0 0 0;border-bottom:6px solid var(--ink)}.a3-sp{flex:1;background:var(--card);border:var(--rule) solid var(--line);border-bottom:0;display:flex;flex-direction:column;align-items:center;position:relative}.a3-sp>u{display:block;width:100%;height:9px;text-decoration:none}.a3-sp>em{font-style:normal;font-family:var(--font-num);font-size:13px;font-weight:700;margin-top:5px}.a3-sp>b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;font-weight:700;margin:6px 0;flex:1;min-height:0;overflow:hidden;background:var(--bg);border:1px solid var(--hair);padding:3px 1px}.a3-sp>s{width:17px;height:17px;border-radius:50%;border:var(--rule) solid var(--line);margin-bottom:8px;background:var(--bg)}.a3-sp>i{align-self:stretch;margin:0 -1px 6px;font-style:normal;font-size:10.5px;font-weight:800;text-align:center;background:var(--warn);color:var(--onac);padding:2px 0}.a3-n{margin:6px 16px 0;border:var(--rule) solid var(--line);border-radius:var(--radius);background:var(--card);padding:16px 18px;position:relative}.a3-n small{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}.a3-n h2{margin:6px 0 2px;font-family:var(--font-head);font-size:38px;line-height:1;font-weight:800}.a3-n p{margin:4px 0;font-size:17px}.a3-q{margin-top:10px;border-left:3px solid var(--ac2);padding:6px 10px;background:var(--tint);font-size:14px;font-family:var(--font-num)}.a3-bt{margin-top:12px;display:flex;gap:8px}.a3-bt div{flex:1;text-align:center;padding:12px 0;border-radius:var(--radius);font-weight:700;font-size:15px;border:var(--rule) solid var(--line)}.a3-bt div:first-child{background:var(--ac);color:var(--onac);border-color:var(--ac)}.a3-nx{display:flex;gap:10px;padding:8px 18px;border-bottom:1px solid var(--hair);font-size:15px}.a3-nx i{font-style:normal;font-family:var(--font-num);font-size:13px;color:var(--sub);width:62px}.a3-h{padding:14px 18px 6px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.a3-sr{margin:10px 16px;border-bottom:var(--rule) solid var(--line);padding:8px 2px;display:flex;gap:8px;color:var(--sub);font-size:16px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 18px;display:flex;justify-content:space-between;align-items:baseline\"><b style=\"font-family:var(--font-head);font-size:26px;text-transform:uppercase\">Akte Berger</b><span style=\"font-family:var(--font-num);font-size:12px;color:var(--sub)\">54 Papiere</span></div><div class=\"a3-n\"><small>Als Nächstes · in 11 Wochen</small><h2>TÜV VW Golf</h2><p>Hauptuntersuchung fällig im Februar 2027</p><div class=\"a3-q\">„Nächste HU 02/27“ – Fahrzeugschein, Seite 1</div><div class=\"a3-bt\"><div>Erinnern am 01.02.</div><div>Später</div></div></div><div class=\"a3-nx\"><i>18.03.27</i>Garantie Waschmaschine endet</div><div class=\"a3-nx\"><i>30.09.27</i>Hausrat Nordstern kündbar bis</div><div class=\"a3-h\">Mappen · 2 unvollständig</div><div style=\"padding:0 18px\"><div class=\"a3-rg\" style=\"height:172px\"><div class=\"a3-sp\" style=\"height:160px\"><u style=\"background:var(--ac2)\"></u><em>6</em><b style=\"font-size:12px\">Ausweise</b><s></s></div><div class=\"a3-sp\" style=\"height:168px\"><u style=\"background:var(--ok)\"></u><em>9</em><b style=\"font-size:12px\">Wohnen</b><i>1 fehlt</i><s></s></div><div class=\"a3-sp\" style=\"height:168px\"><u style=\"background:var(--warn)\"></u><em>11</em><b style=\"font-size:12px\">Versicherung</b><s></s></div><div class=\"a3-sp\" style=\"height:164px\"><u style=\"background:var(--sub)\"></u><em>4</em><b style=\"font-size:12px\">Auto</b><i>1 fehlt</i><s></s></div><div class=\"a3-sp\" style=\"height:164px\"><u style=\"background:var(--ac)\"></u><em>7</em><b style=\"font-size:12px\">Gesundheit</b><i>1 fehlt</i><s></s></div><div class=\"a3-sp\" style=\"height:168px\"><u style=\"background:var(--tint)\"></u><em>5</em><b style=\"font-size:12px\">Arbeit</b><s></s></div><div class=\"a3-sp\" style=\"height:168px\"><u style=\"background:var(--ac2)\"></u><em>12</em><b style=\"font-size:12px\">Garantien</b><s></s></div></div></div><div class=\"a3-sr\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21\"/></svg>In allen Papieren suchen</div><div class=\"a3-tb\"><div class=\"a3-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"a3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"a3-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"a3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"a3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Karteikasten",
+     "text": "Die Mappen liegen als Karteikarten mit versetzten Reitern untereinander, jede mit ihrem wichtigsten Satz; Fristen nur als schmale Laufleiste oben.",
+     "html": "<div class=\"a4\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.a4 *{box-sizing:border-box}.a4 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.a4-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.a4-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.a4-ti.on{color:var(--ink)}.a4-ti.on b{border-bottom:2px solid var(--ac2)}.a4-ti b{font-weight:700}.a4-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.a4-tk{margin:0 0 6px;padding:8px 18px;background:var(--ink);color:var(--bg);font-family:var(--font-num);font-size:12.5px;white-space:nowrap;overflow:hidden}.a4-tk b{color:var(--ac2)}.a4-c{position:relative;margin:0 16px;height:66px;border:var(--rule) solid var(--line);border-bottom:0;background:var(--card);padding:16px 14px 0}.a4-c:last-of-type{border-bottom:var(--rule) solid var(--line)}.a4-c>i{position:absolute;top:-22px;height:22px;padding:2px 12px 0;border:var(--rule) solid var(--line);border-bottom:0;border-radius:var(--radius) var(--radius) 0 0;font-style:normal;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--card)}.a4-c b{font-family:var(--font-head);font-size:22px;font-weight:800}.a4-c span{float:right;font-family:var(--font-num);font-size:13px;color:var(--sub)}.a4-c small{display:block;font-size:13.5px;color:var(--sub);margin-top:2px}.a4-c em{font-style:normal;color:var(--warn);font-weight:700}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"display:flex;justify-content:space-between;align-items:center;padding:0 18px 8px\"><b style=\"font-family:var(--font-head);font-size:32px\">Akte</b><span style=\"display:flex;gap:16px\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21\"/></svg></span></div><div class=\"a4-tk\">FRISTEN › <b>02/27 TÜV Golf</b> · 18.03. Garantie · 30.09. Hausrat · 31.10. Zahnzusatz</div><div style=\"height:28px\"></div><div class=\"a4-c\" style=\"margin-top:0px\"><i style=\"left:10px;border-top:6px solid var(--ac2)\">Ausweise</i><b>Ausweise</b><span>6 Papiere</span><small>Ausweis Jana · läuft ab 03/2029</small></div><div class=\"a4-c\" style=\"margin-top:22px\"><i style=\"left:80px;border-top:6px solid var(--ok)\">Wohnen</i><b>Wohnen</b><span>9 Papiere</span><small>Mietvertrag ✓ · <em>Übergabeprotokoll fehlt</em></small></div><div class=\"a4-c\" style=\"margin-top:22px\"><i style=\"left:160px;border-top:6px solid var(--warn)\">Versicherung</i><b>Versicherung</b><span>11 Papiere</span><small>Hausrat Nordstern · kündbar bis 30.09.</small></div><div class=\"a4-c\" style=\"margin-top:22px\"><i style=\"left:40px;border-top:6px solid var(--sub)\">Auto</i><b>Auto</b><span>4 Papiere</span><small>TÜV VW Golf · 02/2027</small></div><div class=\"a4-c\" style=\"margin-top:22px\"><i style=\"left:120px;border-top:6px solid var(--ac)\">Gesundheit</i><b>Gesundheit</b><span>7 Papiere</span><small><em>Patientenverfügung fehlt</em></small></div><div class=\"a4-c\" style=\"margin-top:22px\"><i style=\"left:200px;border-top:6px solid var(--tint)\">Arbeit</i><b>Arbeit</b><span>5 Papiere</span><small>Gehaltsnachweis Tobias · 12.12.</small></div><div class=\"a4-c\" style=\"margin-top:22px\"><i style=\"left:70px;border-top:6px solid var(--ac2)\">Garantien</i><b>Garantien</b><span>12 Papiere</span><small>Waschmaschine · endet 18.03.</small></div><div class=\"a4-tb\"><div class=\"a4-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"a4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"a4-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"a4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"a4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Aktenplan",
+     "text": "Alles als nüchterne Aktenplan-Tabelle mit Nummer, Stand und Stückzahl je Mappe – wie ein Registraturplan, ohne Bilder.",
+     "html": "<div class=\"a5\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.a5 *{box-sizing:border-box}.a5 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.a5-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.a5-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.a5-ti.on{color:var(--ink)}.a5-ti.on b{border-bottom:2px solid var(--ac2)}.a5-ti b{font-weight:700}.a5-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.a5-sr{margin:4px 18px 10px;display:flex;gap:8px;align-items:center;border-bottom:var(--rule) solid var(--line);padding:8px 0;font-size:16px;color:var(--sub)}.a5-tb2{margin:0 18px;border-top:var(--rule) solid var(--line)}.a5-r{display:grid;grid-template-columns:34px 1fr 40px;gap:8px;padding:10px 0;border-bottom:1px solid var(--hair);align-items:baseline}.a5-r i{font-style:normal;font-family:var(--font-num);font-size:13px;color:var(--sub)}.a5-r b{font-size:17px}.a5-r small{display:block;font-size:13px;color:var(--sub);margin-top:2px}.a5-r em{font-style:normal;font-family:var(--font-num);font-size:15px;text-align:right}.a5-r u{text-decoration:none;color:var(--warn);font-weight:700}.a5-hd{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);padding:6px 0}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 18px\"><div style=\"font-family:var(--font-num);font-size:12px;color:var(--sub)\">AKTENPLAN · HAUSHALT BERGER</div><div style=\"font-family:var(--font-head);font-size:34px;font-weight:800\">Akte</div></div><div class=\"a5-sr\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21\"/></svg>Suchen in 54 Papieren</div><div class=\"a5-tb2\"><div class=\"a5-r a5-hd\"><span>Nr.</span><span>Mappe · Stand</span><span>Stk.</span></div><div class=\"a5-r\"><i>01</i><div><b>Ausweise</b><small>Ausweis Jana läuft ab 03/2029</small></div><em>6</em></div><div class=\"a5-r\"><i>02</i><div><b>Wohnen</b><small><u>Übergabeprotokoll fehlt</u></small></div><em>9</em></div><div class=\"a5-r\"><i>03</i><div><b>Versicherung</b><small>Hausrat kündbar bis 30.09.</small></div><em>11</em></div><div class=\"a5-r\"><i>04</i><div><b>Auto</b><small><u>TÜV Golf 02/2027 · Kfz-Police fehlt</u></small></div><em>4</em></div><div class=\"a5-r\"><i>05</i><div><b>Gesundheit</b><small><u>Patientenverfügung fehlt</u></small></div><em>7</em></div><div class=\"a5-r\"><i>06</i><div><b>Arbeit</b><small>vollständig</small></div><em>5</em></div><div class=\"a5-r\"><i>07</i><div><b>Garantien</b><small>Waschmaschine endet 18.03.</small></div><em>12</em></div></div><div style=\"padding:12px 18px;font-size:14px;color:var(--sub)\">Nächste Frist: <b style=\"color:var(--ink)\">TÜV VW Golf, Februar 2027</b></div><div class=\"a5-tb\"><div class=\"a5-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"a5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"a5-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"a5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"a5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "2 · Scannen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Kamera mit Modus-Leiste",
+     "text": "So macht es der Marktführer (CamScanner): Vollbild-Kamera mit Modus-Leiste (Ausweis, Dokument, Buch, Tafel, Text), runder Auslöser in der Mitte, Vorschaubild mit Zahl links, „Fertig“ rechts.",
+     "html": "<div class=\"b1\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.b1 *{box-sizing:border-box}.b1 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.b1-cam{position:absolute;background:var(--ink);overflow:hidden}.b1-pg{position:absolute;background:var(--bg);padding:22px 18px;display:flex;flex-direction:column;gap:7px}.b1-pg i{height:3px;background:var(--hair)}.b1-pg i:first-child{width:55%;height:6px;background:var(--sub)}.b1-ed{position:absolute;border:3px solid var(--ac2)}.b1-tp{position:absolute;top:44px;left:0;right:0;display:flex;justify-content:space-between;padding:8px 20px;color:var(--bg)}.b1-md{position:absolute;bottom:150px;left:0;right:0;display:flex;justify-content:center;gap:20px;color:var(--bg);font-size:14px;opacity:.85}.b1-md b{color:var(--ac2);opacity:1}.b1-bt{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 30px;color:var(--bg)}.b1-sh{width:74px;height:74px;border-radius:50%;border:5px solid var(--bg);display:flex;align-items:center;justify-content:center}.b1-sh i{width:58px;height:58px;border-radius:50%;background:var(--bg)}</style><div class=\"b1-cam\" style=\"inset:0\"><div class=\"b1-pg\" style=\"left:70px;top:170px;width:250px;height:340px;transform:rotate(-4deg)\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"b1-ed\" style=\"left:66px;top:164px;width:256px;height:350px;transform:rotate(-4deg)\"></div></div><div style=\"position:relative;color:var(--bg)\"><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div></div><div class=\"b1-tp\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M13 3 5 14h6l-1 7 8-11h-6z\"/></svg><span style=\"font-size:14px\">HD</span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></div><div class=\"b1-md\"><span>Ausweis</span><b>Dokument</b><span>Buch</span><span>Tafel</span><span>Text</span></div><div class=\"b1-bt\"><div style=\"width:46px;height:58px;background:var(--bg);position:relative\"><span style=\"position:absolute;top:-8px;right:-8px;background:var(--ac2);color:var(--onac);border-radius:50%;width:20px;height:20px;font-size:12px;text-align:center;line-height:20px\">3</span></div><div class=\"b1-sh\"><i></i></div><span style=\"font-size:15px;font-weight:600\">Fertig ›</span></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Kamera mit Seitenstreifen",
+     "text": "Statt rundem Auslöser und Modus-Leiste: breiter beschrifteter Knopf, sichtbarer Seitenstreifen mit großem Zähler und der Satz „Alles bleibt auf diesem iPhone“ direkt unter dem Bild.",
+     "html": "<div class=\"b2\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.b2 *{box-sizing:border-box}.b2 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.b2-cam{position:absolute;background:var(--ink);overflow:hidden}.b2-pg{position:absolute;background:var(--bg);padding:22px 18px;display:flex;flex-direction:column;gap:7px}.b2-pg i{height:3px;background:var(--hair)}.b2-pg i:first-child{width:55%;height:6px;background:var(--sub)}.b2-ed{position:absolute;border:3px solid var(--ac2)}.b2-hd{display:flex;justify-content:space-between;align-items:center;padding:0 18px;height:46px;font-size:16px;font-weight:600}.b2-hd b{font-family:var(--font-head);font-size:22px;text-transform:uppercase}.b2-hn{position:absolute;left:12px;right:12px;bottom:12px;background:var(--bg);color:var(--ink);padding:8px 12px;font-size:14.5px;font-weight:600;border-left:5px solid var(--ok)}.b2-pv{display:flex;gap:8px;align-items:center;padding:12px 18px 0;font-size:15px}.b2-st{display:flex;gap:10px;padding:14px 18px 0;align-items:flex-end}.b2-st div{width:52px;height:68px;border:var(--rule) solid var(--line);background:var(--card);position:relative}.b2-st div b{position:absolute;bottom:-1px;right:-1px;background:var(--ink);color:var(--bg);font-family:var(--font-num);font-size:12px;padding:1px 5px}.b2-st .e{border-style:dashed;background:var(--bg)}.b2-ct{margin-left:auto;text-align:right}.b2-ct em{font-style:normal;display:block;font-family:var(--font-num);font-size:40px;font-weight:700;line-height:1}.b2-ct small{font-size:13px;color:var(--sub)}.b2-a{position:absolute;left:18px;right:18px;bottom:30px;display:flex;flex-direction:column;gap:10px}.b2-a div{height:58px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;border-radius:var(--radius)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"b2-hd\"><span>Abbrechen</span><b>Seite 3</b><span style=\"display:flex;gap:4px;align-items:center\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M13 3 5 14h6l-1 7 8-11h-6z\"/></svg>aus</span></div><div class=\"b2-cam\" style=\"left:0;right:0;top:90px;height:450px\"><div class=\"b2-pg\" style=\"left:62px;top:40px;width:260px;height:350px;transform:rotate(2deg)\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"b2-ed\" style=\"left:58px;top:34px;width:266px;height:360px;transform:rotate(2deg)\"></div><div class=\"b2-hn\">Kante erkannt · still halten, nimmt selbst auf</div></div><div style=\"height:450px\"></div><div class=\"b2-pv\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3\"/></svg><span><b>Alles bleibt auf diesem iPhone.</b> Kein Konto, keine Wolke.</span></div><div class=\"b2-st\"><div><b>1</b></div><div><b>2</b></div><div class=\"e\"></div><div class=\"b2-ct\"><em>2</em><small>Seiten bisher</small></div></div><div class=\"b2-a\"><div style=\"background:var(--ac);color:var(--onac)\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M4 7h4l2-2h4l2 2h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/></svg>Seite aufnehmen</div><div style=\"border:var(--rule) solid var(--line)\">Fertig · 2 Seiten ablegen</div></div></div>",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Ziel-Mappe vorab",
+     "text": "Oben wählt man die Mappe vorher als Reiter; der Auslöser ist eine hohe Leiste rechts für den Daumen.",
+     "html": "<div class=\"b3\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.b3 *{box-sizing:border-box}.b3 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.b3-cam{position:absolute;background:var(--ink);overflow:hidden}.b3-pg{position:absolute;background:var(--bg);padding:22px 18px;display:flex;flex-direction:column;gap:7px}.b3-pg i{height:3px;background:var(--hair)}.b3-pg i:first-child{width:55%;height:6px;background:var(--sub)}.b3-ed{position:absolute;border:3px solid var(--ac2)}.b3-rt{display:flex;gap:4px;padding:4px 10px 0;overflow:hidden;white-space:nowrap}.b3-rt span{padding:8px 12px;border:var(--rule) solid var(--line);border-bottom:0;border-radius:var(--radius) var(--radius) 0 0;font-size:14px;font-weight:700}.b3-rt .on{background:var(--ac);color:var(--onac);border-color:var(--ac)}.b3-sh{position:absolute;right:0;top:104px;bottom:0;width:92px;background:var(--bg);color:var(--ink);border-left:6px solid var(--ac2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:15px;writing-mode:vertical-rl}.b3-ft{position:absolute;left:0;right:92px;bottom:0;height:120px;background:var(--bg);padding:14px 16px;font-size:14.5px}.b3-ft b{font-family:var(--font-num);font-size:30px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 14px 6px;display:flex;justify-content:space-between;font-size:15px\"><span>Abbrechen</span><span style=\"color:var(--sub)\">Ziel-Mappe</span></div><div class=\"b3-rt\"><span class=\"on\">Versicherung</span><span>Automatisch</span><span>Ausweise</span><span>Wohnen</span></div><div class=\"b3-cam\" style=\"left:0;right:92px;top:104px;bottom:120px;border-top:3px solid var(--ac)\"><div class=\"b3-pg\" style=\"left:30px;top:60px;width:220px;height:300px;transform:rotate(-2deg)\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"b3-ed\" style=\"left:26px;top:54px;width:226px;height:310px;transform:rotate(-2deg)\"></div></div><div class=\"b3-sh\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M4 7h4l2-2h4l2 2h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/></svg>Aufnehmen</div><div class=\"b3-ft\"><b>3</b> Seiten · Fertig ›<br><span style=\"color:var(--sub)\">Bleibt auf diesem iPhone.</span></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Ausweis-Schablone",
+     "text": "Für Ausweise eine Schablone mit Vorder- und Rückseite als Abhak-Schritte statt eines Modus in der Leiste.",
+     "html": "<div class=\"b4\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.b4 *{box-sizing:border-box}.b4 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.b4-cam{position:absolute;background:var(--ink);overflow:hidden}.b4-pg{position:absolute;background:var(--bg);padding:22px 18px;display:flex;flex-direction:column;gap:7px}.b4-pg i{height:3px;background:var(--hair)}.b4-pg i:first-child{width:55%;height:6px;background:var(--sub)}.b4-ed{position:absolute;border:3px solid var(--ac2)}.b4-st{display:flex;gap:0;margin:10px 18px 0;border:var(--rule) solid var(--line)}.b4-st div{flex:1;padding:10px 12px;font-size:15px;font-weight:700}.b4-st div+div{border-left:var(--rule) solid var(--line);background:var(--ac);color:var(--onac)}.b4-fr{position:absolute;left:40px;right:40px;top:120px;height:200px;border:3px dashed var(--ac2);border-radius:var(--radius)}.b4-id{position:absolute;left:54px;right:54px;top:134px;height:172px;background:var(--bg);border-radius:var(--radius);padding:16px}.b4-id i{display:block;height:4px;background:var(--hair);margin:10px 0 0 110px}.b4-id s{position:absolute;left:16px;top:20px;width:80px;height:100px;background:var(--hair)}.b4-bt{position:absolute;left:18px;right:18px;bottom:34px;height:60px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;gap:10px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 18px;font-family:var(--font-head);font-size:26px;font-weight:800\">Ausweis scannen</div><div class=\"b4-st\"><div>1 Vorderseite ✓</div><div>2 Rückseite</div></div><div class=\"b4-cam\" style=\"left:0;right:0;top:150px;height:440px\"><div class=\"b4-fr\"></div><div class=\"b4-id\"><s></s><i></i><i></i><i></i><i></i></div><div style=\"position:absolute;left:0;right:0;bottom:40px;text-align:center;color:var(--bg);font-size:16px\">Rückseite in den Rahmen legen</div></div><div style=\"position:absolute;top:606px;left:18px;right:18px;font-size:14.5px;display:flex;gap:8px\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3\"/></svg><span>Beide Seiten kommen auf ein Blatt. Alles bleibt auf diesem iPhone.</span></div><div class=\"b4-bt\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M4 7h4l2-2h4l2 2h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/></svg>Rückseite aufnehmen</div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Stapel neben dem Bild",
+     "text": "Die aufgenommenen Seiten liegen als Papierstapel rechts neben dem Kamerabild, die Seitenzahl steht groß darüber.",
+     "html": "<div class=\"b5\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.b5 *{box-sizing:border-box}.b5 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.b5-cam{position:absolute;background:var(--ink);overflow:hidden}.b5-pg{position:absolute;background:var(--bg);padding:22px 18px;display:flex;flex-direction:column;gap:7px}.b5-pg i{height:3px;background:var(--hair)}.b5-pg i:first-child{width:55%;height:6px;background:var(--sub)}.b5-ed{position:absolute;border:3px solid var(--ac2)}.b5-sk{position:absolute;right:0;top:44px;width:104px;bottom:110px;border-left:var(--rule) solid var(--line);padding:14px 10px}.b5-sk em{font-style:normal;display:block;font-family:var(--font-num);font-size:52px;font-weight:700;line-height:1}.b5-sk small{font-size:13px;color:var(--sub)}.b5-pl{position:relative;height:200px;margin-top:20px}.b5-pl div{position:absolute;width:62px;height:82px;background:var(--card);border:var(--rule) solid var(--line)}.b5-bb{position:absolute;left:0;right:0;bottom:0;height:110px;border-top:var(--rule) solid var(--line);background:var(--bg);display:flex;gap:10px;padding:16px 16px 30px}.b5-bb div{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;border-radius:var(--radius)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"b5-cam\" style=\"left:0;right:104px;top:44px;bottom:110px\"><div class=\"b5-pg\" style=\"left:26px;top:120px;width:210px;height:290px;transform:rotate(3deg)\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"b5-ed\" style=\"left:22px;top:114px;width:216px;height:300px;transform:rotate(3deg)\"></div><div style=\"position:absolute;left:12px;top:12px;color:var(--bg);font-size:14px\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3\"/></svg> nur auf diesem iPhone</div></div><div class=\"b5-sk\"><em>4</em><small>Seiten im Stapel</small><div class=\"b5-pl\"><div style=\"left:8px;top:0px;transform:rotate(3deg)\"></div><div style=\"left:12px;top:22px;transform:rotate(-3deg)\"></div><div style=\"left:16px;top:44px;transform:rotate(3deg)\"></div><div style=\"left:20px;top:66px;transform:rotate(-3deg)\"></div></div><small>Tippen zum Ordnen</small></div><div class=\"b5-bb\"><div style=\"background:var(--ac);color:var(--onac)\">Aufnehmen</div><div style=\"border:var(--rule) solid var(--line);flex:.6\">Fertig</div></div></div>",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 · Ablegen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Filter und Speichern",
+     "text": "So macht es der Marktführer (CamScanner): nach der Aufnahme eine große Seite mit Filterleiste (Original, Verbessert, Schwarzweiß, Graustufen) und Werkzeugreihe; Ablegen heißt nur „Speichern“ unter einem Datum-Namen.",
+     "html": "<div class=\"c1\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.c1 *{box-sizing:border-box}.c1 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.c1-hd{display:flex;justify-content:space-between;align-items:center;padding:0 14px;height:48px;font-size:15px}.c1-hd b{font-size:15.5px}.c1-pg{margin:10px auto 0;width:270px;height:370px;background:var(--card);border:1px solid var(--hair);padding:28px 22px;display:flex;flex-direction:column;gap:9px}.c1-pg i{height:3px;background:var(--hair)}.c1-fl{display:flex;justify-content:center;gap:12px;padding:20px 0 0}.c1-fl div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--sub)}.c1-fl span{width:62px;height:62px;background:var(--card);border:2px solid var(--hair);border-radius:var(--radius)}.c1-fl .on span{border-color:var(--ac)}.c1-fl .on{color:var(--ac)}.c1-tb{position:absolute;left:0;right:0;bottom:0;height:92px;background:var(--card);border-top:1px solid var(--hair);display:flex;justify-content:space-around;padding-top:12px}.c1-tb div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--sub)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"c1-hd\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M15 5l-7 7 7 7\"/></svg><b>Neues Dokument 2026-12-14 10.02</b><span style=\"color:var(--ac);font-weight:700\">Speichern</span></div><div class=\"c1-pg\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"c1-fl\"><div><span></span>Original</div><div class=\"on\"><span></span>Verbessert</div><div><span></span>Schwarzweiß</div><div><span></span>Graustufen</div></div><div class=\"c1-tb\"><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Zuschneiden</div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M9 5l7 7-7 7\"/></svg>Drehen</div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 20l4-1 11-11-3-3L5 16zM14 6l3 3\"/></svg>Filter</div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg>Text</div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>Löschen</div></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Laufzettel",
+     "text": "Statt Filterleiste ein Laufzettel mit Art, Mappe, Person und Frist samt markierter Textstelle; ein Tipp auf „So ablegen“ bestätigt alles.",
+     "html": "<div class=\"c2\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.c2 *{box-sizing:border-box}.c2 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.c2-th{width:44px;height:58px;background:var(--card);border:1px solid var(--hair);padding:7px 6px;display:flex;flex-direction:column;gap:4px;flex:none}.c2-th i{height:2px;background:var(--hair)}.c2-th i:nth-child(1){width:60%;background:var(--sub)}.c2-hd{padding:2px 20px 0;display:flex;gap:14px;align-items:flex-start}.c2-hd h1{margin:0;font-family:var(--font-head);font-size:32px;line-height:1;font-weight:800;text-transform:uppercase}.c2-hd p{margin:4px 0 0;font-size:15px;color:var(--sub)}.c2-stk{position:relative;width:62px;height:82px;flex:none}.c2-stk .c2-th{position:absolute;width:56px;height:74px}.c2-lz{margin:14px 20px 0;border:var(--rule) solid var(--line)}.c2-lz>b{display:block;background:var(--ink);color:var(--bg);font-family:var(--font-num);font-size:12px;letter-spacing:.08em;padding:5px 10px;font-weight:600}.c2-r{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;padding:10px 10px;border-top:1px solid var(--hair);font-size:17px}.c2-r i{font-style:normal;font-size:12.5px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.c2-r u{text-decoration:none;font-size:13.5px;color:var(--sub);border-bottom:1px solid var(--sub)}.c2-tg{border-left:6px solid var(--warn);padding-left:7px;font-weight:700}.c2-q{margin:0 10px 10px;padding:9px 11px;background:var(--tint);border-left:3px solid var(--ac2);font-size:14px;line-height:1.4}.c2-q mark{background:var(--ac2);color:var(--onac);padding:0 3px}.c2-q small{display:block;margin-top:5px;font-family:var(--font-num);font-size:11.5px;color:var(--sub)}.c2-ok{position:absolute;left:20px;right:20px;bottom:34px}.c2-ok div{height:60px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;font-weight:800}.c2-ok p{text-align:center;margin:12px 0 0;font-size:15px;color:var(--sub)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"c2-hd\"><div class=\"c2-stk\"><div class=\"c2-th\" style=\"left:6px;top:0\"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"c2-th\" style=\"left:3px;top:4px\"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"c2-th\" style=\"left:0;top:8px\"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div><h1>Hausrat&shy;versicherung</h1><p>Nordstern Versicherung · 3 Seiten<br>auf diesem iPhone erkannt</p></div></div><div class=\"c2-lz\"><b>LAUFZETTEL · VORSCHLAG</b><div class=\"c2-r\"><i>Art</i><span>Police</span><u>ändern</u></div><div class=\"c2-r\"><i>Mappe</i><span class=\"c2-tg\">Versicherung</span><u>ändern</u></div><div class=\"c2-r\"><i>Person</i><span>Ganzer Haushalt</span><u>ändern</u></div><div class=\"c2-r\"><i>Frist</i><b>kündbar bis 30.09.2027</b><u>ändern</u></div><div class=\"c2-q\">„… verlängert sich um ein Jahr, wenn er nicht <mark>spätestens drei Monate vor Ablauf</mark> (31.12.) gekündigt wird.“<small>SEITE 2, ZEILE 14 · SICHER ERKANNT</small></div><div class=\"c2-r\"><i>Erinnern</i><span>02.09.2027, 4 Wochen vorher</span><u>ändern</u></div></div><div style=\"margin:10px 20px 0;font-size:14px;color:var(--sub)\">Bild: Verbessert · Kanten gerade gezogen</div><div class=\"c2-ok\"><div><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" style=\"stroke-width:2.4\"><path d=\"M5 12.5l4.5 4.5L19 7\"/></svg>So ablegen</div><p>Nur als PDF sichern, ohne Mappe</p></div></div>",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Ins Regal schieben",
+     "text": "Der Vorschlag erscheint als hervorgehobener Ordnerrücken im Regal – man sieht, in welche Mappe das Papier wandert.",
+     "html": "<div class=\"c3\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.c3 *{box-sizing:border-box}.c3 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.c3-rg{display:flex;gap:4px;align-items:flex-end;padding:0 0 0 0;border-bottom:6px solid var(--ink)}.c3-sp{flex:1;background:var(--card);border:var(--rule) solid var(--line);border-bottom:0;display:flex;flex-direction:column;align-items:center;position:relative}.c3-sp>u{display:block;width:100%;height:9px;text-decoration:none}.c3-sp>em{font-style:normal;font-family:var(--font-num);font-size:13px;font-weight:700;margin-top:5px}.c3-sp>b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;font-weight:700;margin:6px 0;flex:1;min-height:0;overflow:hidden;background:var(--bg);border:1px solid var(--hair);padding:3px 1px}.c3-sp>s{width:17px;height:17px;border-radius:50%;border:var(--rule) solid var(--line);margin-bottom:8px;background:var(--bg)}.c3-sp>i{align-self:stretch;margin:0 -1px 6px;font-style:normal;font-size:10.5px;font-weight:800;text-align:center;background:var(--warn);color:var(--onac);padding:2px 0}.c3-th{width:44px;height:58px;background:var(--card);border:1px solid var(--hair);padding:7px 6px;display:flex;flex-direction:column;gap:4px;flex:none}.c3-th i{height:2px;background:var(--hair)}.c3-th i:nth-child(1){width:60%;background:var(--sub)}.c3-d{margin:4px 20px 0;display:flex;gap:14px;align-items:center}.c3-d b{font-family:var(--font-head);font-size:26px;font-weight:800}.c3-ar{text-align:center;font-family:var(--font-num);font-size:13px;color:var(--sub);margin:14px 0 6px}.c3-f{margin:16px 20px 0;border-top:var(--rule) solid var(--line);padding-top:12px;font-size:16px;line-height:1.45}.c3-f small{display:block;font-size:13.5px;color:var(--sub)}.c3-bt{position:absolute;left:20px;right:20px;bottom:34px;height:60px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--sub)\">ABLEGEN</div><div class=\"c3-d\"><div class=\"c3-th\" style=\"width:60px;height:80px\"><i></i><i></i><i></i><i></i><i></i><i></i></div><div><b>Hausrat Nordstern</b><br>Police · 3 Seiten</div></div><div class=\"c3-ar\">▼ gehört hierhin ▼</div><div style=\"padding:0 20px\"><div class=\"c3-rg\" style=\"height:230px\"><div class=\"c3-sp\" style=\"height:218px\"><u style=\"background:var(--ac2)\"></u><em>6</em><b style=\"\">Ausweise</b><s></s></div><div class=\"c3-sp\" style=\"height:226px\"><u style=\"background:var(--ok)\"></u><em>9</em><b style=\"\">Wohnen</b><s></s></div><div class=\"c3-sp\" style=\"height:230px;border-color:var(--ac2);border-width:3px\"><u style=\"background:var(--warn)\"></u><em>11</em><b style=\"\">Versicherung</b><s></s></div><div class=\"c3-sp\" style=\"height:222px\"><u style=\"background:var(--sub)\"></u><em>4</em><b style=\"\">Auto</b><s></s></div><div class=\"c3-sp\" style=\"height:222px\"><u style=\"background:var(--ac)\"></u><em>7</em><b style=\"\">Gesundheit</b><s></s></div><div class=\"c3-sp\" style=\"height:226px\"><u style=\"background:var(--tint)\"></u><em>5</em><b style=\"\">Arbeit</b><s></s></div><div class=\"c3-sp\" style=\"height:226px\"><u style=\"background:var(--ac2)\"></u><em>12</em><b style=\"\">Garantien</b><s></s></div></div></div><div class=\"c3-f\"><b>Frist:</b> kündbar bis 30.09.2027<small>„… spätestens drei Monate vor Ablauf (31.12.) …“ · Seite 2</small></div><div class=\"c3-f\"><b>Person:</b> Ganzer Haushalt <small>Andere Mappe: anderen Rücken antippen</small></div><div class=\"c3-bt\">In „Versicherung“ ablegen</div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Drei Ja-Fragen",
+     "text": "Der Vorschlag als drei kurze Fragen untereinander, jede mit großen Antwortknöpfen einzeln korrigierbar.",
+     "html": "<div class=\"c4\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.c4 *{box-sizing:border-box}.c4 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.c4-q{margin:0 20px;padding:14px 0;border-bottom:var(--rule) solid var(--line)}.c4-q>small{font-family:var(--font-num);font-size:12px;color:var(--sub)}.c4-q h3{margin:4px 0 10px;font-size:20px;font-weight:700}.c4-o{display:flex;gap:8px;flex-wrap:wrap}.c4-o span{padding:9px 14px;border:var(--rule) solid var(--line);border-radius:var(--radius);font-size:15.5px;font-weight:600}.c4-o .on{background:var(--ac);color:var(--onac);border-color:var(--ac)}.c4-c{margin-top:10px;font-size:14px;color:var(--sub);border-left:3px solid var(--ac2);padding-left:9px}.c4-bt{position:absolute;left:20px;right:20px;bottom:34px;height:60px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px 6px\"><div style=\"font-family:var(--font-head);font-size:30px;font-weight:800\">Wohin damit?</div><div style=\"font-size:15px;color:var(--sub)\">Hausrat Nordstern · 3 Seiten</div></div><div class=\"c4-q\"><small>1 / 3</small><h3>Ist das eine Versicherungspolice?</h3><div class=\"c4-o\"><span class=\"on\">Ja ✓</span><span>Etwas anderes</span></div></div><div class=\"c4-q\"><small>2 / 3</small><h3>Wem gehört das Papier?</h3><div class=\"c4-o\"><span class=\"on\">Ganzer Haushalt</span><span>Jana</span><span>Tobias</span><span>Lea</span></div></div><div class=\"c4-q\"><small>3 / 3</small><h3>Frist übernehmen: kündbar bis 30.09.2027?</h3><div class=\"c4-o\"><span class=\"on\">Ja, erinnern ✓</span><span>Nein</span></div><div class=\"c4-c\">„… spätestens drei Monate vor Ablauf (31.12.) gekündigt …“ Seite 2</div></div><div class=\"c4-bt\">In Versicherung ablegen</div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Stempel auf der Seite",
+     "text": "Die Seite bleibt groß; der Vorschlag liegt als Stempel darauf und die Fundstelle der Frist ist direkt im Papier markiert.",
+     "html": "<div class=\"c5\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.c5 *{box-sizing:border-box}.c5 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.c5-pg{position:absolute;left:30px;right:30px;top:60px;height:500px;background:var(--card);border:1px solid var(--hair);padding:30px 24px;display:flex;flex-direction:column;gap:10px}.c5-pg i{height:3px;background:var(--hair)}.c5-pg mark{display:block;height:12px;background:var(--tint);border:2px solid var(--ac2)}.c5-st{position:absolute;left:150px;top:110px;transform:rotate(-8deg);border:4px double var(--warn);color:var(--warn);padding:8px 14px;font-family:var(--font-head);font-size:24px;font-weight:800;text-transform:uppercase;line-height:1.05;background:var(--card)}.c5-st small{display:block;font-family:var(--font-num);font-size:13px}.c5-sh{position:absolute;left:0;right:0;bottom:0;height:250px;background:var(--bg);border-top:var(--rule) solid var(--line);padding:16px 20px}.c5-sh p{margin:0 0 6px;font-size:16px}.c5-bt{margin-top:14px;height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"c5-pg\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><mark></mark><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"c5-st\">Versicherung<small>kündbar bis 30.09.27</small></div><div class=\"c5-sh\"><p><b>Police · Hausrat Nordstern</b></p><p style=\"font-size:14px;color:var(--sub)\">Markierte Stelle: „… spätestens drei Monate vor Ablauf …“</p><p style=\"font-size:14px;color:var(--sub)\">Person: Ganzer Haushalt · Stempel antippen zum Ändern</p><div class=\"c5-bt\">Abstempeln und ablegen</div></div></div>",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "4 · Dokument",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Seitenraster mit Werkzeugen",
+     "text": "So macht es der Marktführer (CamScanner): Seiten als Raster, unten eine Werkzeugreihe (Teilen, PDF, Text erkennen gegen Aufpreis, Signieren, Mehr), Titel ist ein Datum.",
+     "html": "<div class=\"d1\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.d1 *{box-sizing:border-box}.d1 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.d1-hd{display:flex;justify-content:space-between;align-items:center;padding:0 14px;height:48px}.d1-hd b{font-size:16px}.d1-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 18px}.d1-g div{height:220px;background:var(--card);border:1px solid var(--hair);padding:22px 16px;display:flex;flex-direction:column;gap:8px;position:relative}.d1-g i{height:3px;background:var(--hair)}.d1-g b{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:12px;color:var(--sub);font-weight:400}.d1-tb{position:absolute;left:0;right:0;bottom:0;height:92px;background:var(--card);border-top:1px solid var(--hair);display:flex;justify-content:space-around;padding-top:12px}.d1-tb div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--sub);position:relative}.d1-tb em{position:absolute;top:-6px;right:-4px;font-style:normal;background:var(--ac2);color:var(--onac);font-size:9px;padding:1px 4px;border-radius:var(--radius)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"d1-hd\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M15 5l-7 7 7 7\"/></svg><b>Neues Dokument 2026-12-14 10.02</b><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></div><div class=\"d1-g\"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>1</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>2</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>3</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>4</b></div></div><div class=\"d1-tb\"><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 3v12M7 8l5-5 5 5M5 13v8h14v-8\"/></svg>Teilen</div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg>PDF</div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Text erkennen<em>PRO</em></div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 20l4-1 11-11-3-3L5 16zM14 6l3 3\"/></svg>Signieren</div><div><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg>Mehr</div></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Deckblatt",
+     "text": "Statt Werkzeugreihe ein Deckblatt: Aktenzeichen, Frist mit Textstelle, Seitenstreifen und erkannter Text oben, Teilen als ein breiter Knopf, KI-Auslesen nur als freiwilliger Zusatz.",
+     "html": "<div class=\"d2\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.d2 *{box-sizing:border-box}.d2 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.d2-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.d2-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.d2-ti.on{color:var(--ink)}.d2-ti.on b{border-bottom:2px solid var(--ac2)}.d2-ti b{font-weight:700}.d2-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.d2-th{width:44px;height:58px;background:var(--card);border:1px solid var(--hair);padding:7px 6px;display:flex;flex-direction:column;gap:4px;flex:none}.d2-th i{height:2px;background:var(--hair)}.d2-th i:nth-child(1){width:60%;background:var(--sub)}.d2-bt{height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}.d2-nv{display:flex;align-items:center;gap:4px;padding:0 14px;height:34px;font-size:16px;font-weight:600}.d2-az{padding:4px 20px 0;font-family:var(--font-num);font-size:12px;color:var(--sub);letter-spacing:.05em}.d2-t{padding:2px 20px 0;font-family:var(--font-head);font-size:34px;font-weight:800;line-height:1;text-transform:uppercase}.d2-s{padding:4px 20px 0;font-size:15px;color:var(--sub)}.d2-fr{margin:14px 20px 0;border-left:6px solid var(--warn);padding:2px 0 2px 12px}.d2-fr b{font-size:19px}.d2-fr span{display:block;font-size:14px;color:var(--sub);margin-top:3px}.d2-q{margin-top:8px;font-size:13.5px;line-height:1.4;font-family:var(--font-num);background:var(--tint);padding:7px 9px}.d2-pp{display:flex;gap:8px;padding:14px 20px 0}.d2-pp .d2-th{width:56px;height:74px;position:relative}.d2-pp em{position:absolute;bottom:0;right:0;font-style:normal;font-family:var(--font-num);font-size:11px;background:var(--ink);color:var(--bg);padding:0 4px}.d2-ox{margin:14px 20px 0;border-top:1px solid var(--hair);padding-top:8px;font-size:14.5px;line-height:1.45;height:64px;overflow:hidden}.d2-ox small{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;color:var(--sub)}.d2-row{display:flex;gap:18px;padding:10px 20px 0;font-size:15px;font-weight:600;white-space:nowrap}.d2-row span{border-bottom:1px solid var(--ink)}.d2-ki{margin:10px 20px 0;border:1px dashed var(--sub);padding:7px 10px;font-size:13.5px;color:var(--sub)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"d2-nv\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M15 5l-7 7 7 7\"/></svg>Versicherung</div><div class=\"d2-az\">VER-07 · ABGELEGT 14.12.2026</div><div class=\"d2-t\">Hausrat Nordstern</div><div class=\"d2-s\">Police · Ganzer Haushalt · 3 Seiten</div><div class=\"d2-fr\"><b>Kündbar bis 30.09.2027</b><span>in 290 Tagen · Erinnerung am 02.09.2027 ✓</span><div class=\"d2-q\">„… verlängert sich um ein Jahr, wenn er nicht spätestens drei Monate vor Ablauf (31.12.) gekündigt wird.“ – S. 2</div></div><div class=\"d2-pp\"><div style=\"position:relative\"><div class=\"d2-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><em>1</em></div><div style=\"position:relative\"><div class=\"d2-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><em>2</em></div><div style=\"position:relative\"><div class=\"d2-th\" style=\"\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><em>3</em></div></div><div class=\"d2-ox\"><small>ERKANNTER TEXT · SEITE 1</small>Nordstern Versicherung AG · Hausratversicherung Nr. HR-4471-208 · Versicherungsnehmer Tobias und Jana Berger, Lindenstraße 12 …</div><div style=\"padding:12px 20px 0\"><div class=\"d2-bt\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M12 3v12M7 8l5-5 5 5M5 13v8h14v-8\"/></svg>Als PDF teilen</div></div><div class=\"d2-row\"><span>Erinnerung ändern</span><span>Mappe ändern</span><span>Suchen</span></div><div class=\"d2-ki\">Mit KI auslesen (freiwillig) – schickt nur die gewählte Seite, vorher schwärzen möglich ›</div><div class=\"d2-tb\"><div class=\"d2-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"d2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"d2-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"d2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"d2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Seite mit Randnotiz",
+     "text": "Die Seite steht groß in der Mitte, die Frist hängt als Randnotiz genau an der Fundstelle.",
+     "html": "<div class=\"d3\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.d3 *{box-sizing:border-box}.d3 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.d3-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.d3-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.d3-ti.on{color:var(--ink)}.d3-ti.on b{border-bottom:2px solid var(--ac2)}.d3-ti b{font-weight:700}.d3-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.d3-bt{height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}.d3-pg{position:absolute;left:20px;width:250px;top:100px;height:470px;background:var(--card);border:1px solid var(--hair);padding:26px 18px;display:flex;flex-direction:column;gap:9px}.d3-pg i{height:3px;background:var(--hair)}.d3-pg mark{height:14px;background:var(--tint);border:2px solid var(--warn)}.d3-nt{position:absolute;left:280px;right:12px;top:262px;border-top:2px solid var(--warn);padding-top:6px;font-size:14px;line-height:1.35}.d3-nt b{display:block;font-size:16px;color:var(--warn)}.d3-ln{position:absolute;left:268px;width:14px;top:262px;border-top:2px solid var(--warn)}.d3-sd{position:absolute;left:280px;right:12px;top:110px;font-family:var(--font-num);font-size:12px;color:var(--sub);line-height:1.6}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px\"><span style=\"font-size:14px;color:var(--sub)\">‹ Versicherung</span><div style=\"font-family:var(--font-head);font-size:28px;font-weight:800\">Hausrat Nordstern</div></div><div class=\"d3-pg\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><mark></mark><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"d3-sd\">SEITE 2 / 3<br>VER-07<br>14.12.2026</div><div class=\"d3-ln\"></div><div class=\"d3-nt\"><b>Frist hier gefunden</b>kündbar bis 30.09.2027<br>Erinnerung 02.09. ✓</div><div style=\"position:absolute;left:20px;right:20px;top:592px\"><div class=\"d3-bt\">Als PDF teilen</div><div style=\"display:flex;justify-content:space-between;font-size:14.5px;margin-top:10px\"><span>‹ Seite 1</span><span>Text zeigen</span><span>Seite 3 ›</span></div></div><div class=\"d3-tb\"><div class=\"d3-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"d3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"d3-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"d3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"d3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Text zuerst",
+     "text": "Der erkannte Text in großer Schrift ist die Hauptansicht (mit Vorlesen); die Seitenbilder sind nur klein oben.",
+     "html": "<div class=\"d4\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.d4 *{box-sizing:border-box}.d4 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.d4-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.d4-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.d4-ti.on{color:var(--ink)}.d4-ti.on b{border-bottom:2px solid var(--ac2)}.d4-ti b{font-weight:700}.d4-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.d4-th{width:44px;height:58px;background:var(--card);border:1px solid var(--hair);padding:7px 6px;display:flex;flex-direction:column;gap:4px;flex:none}.d4-th i{height:2px;background:var(--hair)}.d4-th i:nth-child(1){width:60%;background:var(--sub)}.d4-pp{display:flex;gap:6px;padding:8px 20px}.d4-pp .d4-th{width:34px;height:44px;padding:4px}.d4-tx{padding:6px 20px;font-size:19px;line-height:1.55}.d4-tx mark{background:var(--tint);border-bottom:3px solid var(--warn);color:var(--ink)}.d4-tx small{display:block;font-family:var(--font-num);font-size:12px;color:var(--sub);margin-bottom:4px}.d4-ac{position:absolute;left:20px;right:20px;bottom:100px;display:flex;gap:10px}.d4-ac div{flex:1;height:52px;border:var(--rule) solid var(--line);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15.5px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px;display:flex;justify-content:space-between;align-items:baseline\"><b style=\"font-family:var(--font-head);font-size:26px\">Hausrat Nordstern</b><span style=\"font-size:14px\">Aa+</span></div><div class=\"d4-pp\"><div class=\"d4-th\" style=\"\"><i></i><i></i><i></i><i></i></div><div class=\"d4-th\" style=\"\"><i></i><i></i><i></i><i></i></div><div class=\"d4-th\" style=\"\"><i></i><i></i><i></i><i></i></div></div><div class=\"d4-tx\"><small>SEITE 2 · ERKANNTER TEXT</small>&sect; 4 Vertragsdauer. Der Vertrag beginnt am 01.01.2025 und läuft bis 31.12.2027. Er verlängert sich um ein Jahr, wenn er nicht <mark>spätestens drei Monate vor Ablauf</mark> gekündigt wird.<br><br><b>Frist daraus: kündbar bis 30.09.2027</b> · Erinnerung am 02.09. ✓</div><div class=\"d4-ac\"><div>Vorlesen</div><div style=\"background:var(--ac);color:var(--onac);border-color:var(--ac)\">PDF teilen</div></div><div class=\"d4-tb\"><div class=\"d4-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"d4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"d4-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"d4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"d4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Vier Reiter",
+     "text": "Vier Aktenreiter teilen Seiten, Text, Frist und Teilen; man sieht immer nur einen Teil.",
+     "html": "<div class=\"d5\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.d5 *{box-sizing:border-box}.d5 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.d5-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.d5-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.d5-ti.on{color:var(--ink)}.d5-ti.on b{border-bottom:2px solid var(--ac2)}.d5-ti b{font-weight:700}.d5-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.d5-bt{height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}.d5-rt{display:flex;gap:3px;padding:12px 16px 0;border-bottom:var(--rule) solid var(--line)}.d5-rt span{flex:1;text-align:center;padding:10px 0;border:var(--rule) solid var(--line);border-bottom:0;border-radius:var(--radius) var(--radius) 0 0;font-size:15px;font-weight:700;background:var(--card)}.d5-rt .on{background:var(--ac2);color:var(--onac)}.d5-bd{padding:18px 20px}.d5-bd h2{margin:0;font-family:var(--font-head);font-size:30px}.d5-bd p{font-size:16px;line-height:1.45;margin:8px 0}.d5-q{font-family:var(--font-num);font-size:13.5px;background:var(--tint);padding:8px 10px;line-height:1.45}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px\"><div style=\"font-family:var(--font-num);font-size:12px;color:var(--sub)\">VER-07</div><div style=\"font-family:var(--font-head);font-size:28px;font-weight:800\">Hausrat Nordstern</div></div><div class=\"d5-rt\"><span>Seiten</span><span>Text</span><span class=\"on\">Frist</span><span>Teilen</span></div><div class=\"d5-bd\"><h2>30.09.2027</h2><p>letzter Tag zum Kündigen · in 290 Tagen</p><div class=\"d5-q\">„… verlängert sich um ein Jahr, wenn er nicht spätestens drei Monate vor Ablauf (31.12.) gekündigt wird.“<br>Seite 2, Zeile 14</div><p>Erinnerung: 02.09.2027 und 23.09.2027</p><div class=\"d5-bt\" style=\"margin-top:20px\">Erinnerung ändern</div></div><div class=\"d5-tb\"><div class=\"d5-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"d5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"d5-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"d5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"d5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "5 · Fristen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Ordner-Raster ohne Fristen",
+     "text": "So macht es der Marktführer (CamScanner): keine Fristen-Ansicht; man sieht nur ein Ordner-Raster mit Sortierung nach Änderungsdatum und müsste Ablaufdaten selbst im Kalender eintragen.",
+     "html": "<div class=\"e1\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.e1 *{box-sizing:border-box}.e1 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.e1-mt{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;justify-content:space-around;align-items:flex-start;padding-top:9px}.e1-mi{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--sub);width:60px}.e1-mi.on{color:var(--ac)}.e1-mc{width:62px;height:62px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-26px;display:flex;align-items:center;justify-content:center;border:4px solid var(--card)}.e1-sr{margin:6px 16px;height:40px;background:var(--card);border-radius:var(--radius);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--sub);border:1px solid var(--hair)}.e1-so{display:flex;justify-content:space-between;padding:8px 16px;font-size:13px;color:var(--sub)}.e1-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:6px 16px}.e1-g div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}.e1-g span{width:84px;height:66px;background:var(--tint);border-radius:var(--radius);color:var(--ac);display:flex;align-items:center;justify-content:center}.e1-g small{color:var(--sub);font-size:11px}.e1-no{margin:18px 16px;padding:12px;border:1px dashed var(--hair);font-size:13px;color:var(--sub)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:4px 16px\"><b style=\"font-size:24px\">Dateien</b></div><div class=\"e1-sr\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21\"/></svg>Suchen</div><div class=\"e1-so\"><span>Zuletzt geändert ▾</span><span>Raster · Liste</span></div><div class=\"e1-g\"><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Meine Dokumente<small>23 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Ausweise<small>3 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Rechnungen<small>14 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Verträge<small>6 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Auto<small>2 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Neuer Ordner<small>0 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Gesperrt<small>4 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Schule<small>5 Dateien</small></div><div><span><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg></span>Steuer 2026<small>9 Dateien</small></div></div><div class=\"e1-no\">Keine Fristen, keine Erinnerungen – Ablaufdaten müsste man selbst im Kalender eintragen.</div><div class=\"e1-mt\"><div class=\"e1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg>Start</div><div class=\"e1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg>Werkzeuge</div><div class=\"e1-mc\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M4 7h4l2-2h4l2 2h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/></svg></div><div class=\"e1-mi on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg>Dateien</div><div class=\"e1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg>Ich</div></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Senkrechter Zeitstrahl",
+     "text": "Alle Fristen auf einem senkrechten Zeitstrahl mit sichtbaren Lücken, jede mit Textstelle und Erinnerungsdatum; nicht Erkanntes steht ehrlich darunter.",
+     "html": "<div class=\"e2\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.e2 *{box-sizing:border-box}.e2 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.e2-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.e2-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.e2-ti.on{color:var(--ink)}.e2-ti.on b{border-bottom:2px solid var(--ac2)}.e2-ti b{font-weight:700}.e2-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.e2-hd{padding:0 20px 6px;display:flex;justify-content:space-between;align-items:flex-end}.e2-hd b{font-family:var(--font-head);font-size:38px;font-weight:800;line-height:1;text-transform:uppercase}.e2-hd span{font-size:13px;color:var(--sub);text-align:right}.e2-ln{position:relative;margin:6px 0 0 20px;padding-left:84px}.e2-ln:before{content:\"\";position:absolute;left:74px;top:0;bottom:0;border-left:var(--rule) solid var(--line)}.e2-e{position:relative;padding:8px 16px 10px 0}.e2-e>i{position:absolute;left:-84px;top:10px;width:62px;font-style:normal;font-family:var(--font-num);font-size:12.5px;text-align:right;color:var(--sub);line-height:1.25}.e2-e>i b{display:block;font-size:15px;color:var(--ink)}.e2-e>u{position:absolute;left:-15px;top:14px;width:10px;height:10px;background:var(--bg);border:var(--rule) solid var(--line);transform:rotate(45deg)}.e2-e>strong{display:block;font-size:17px}.e2-e small{display:block;font-size:13.5px;color:var(--sub);margin-top:2px}.e2-e q{display:block;font-family:var(--font-num);font-size:12px;border-left:3px solid var(--ac2);padding-left:7px;margin-top:4px;quotes:none}.e2-e.hot>u{background:var(--warn);border-color:var(--warn)}.e2-e.hot>strong{color:var(--warn)}.e2-gap{font-family:var(--font-num);font-size:11.5px;color:var(--sub);padding:2px 0 4px;border-top:1px dashed var(--hair);border-bottom:1px dashed var(--hair);margin:2px 16px 2px 0}.e2-nk{margin:8px 20px 0;padding:8px 10px;border:var(--rule) dashed var(--warn);font-size:14px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"e2-hd\"><b>Fristen</b><span>6 Fristen<br>6 Erinnerungen an</span></div><div style=\"padding:0 20px;font-family:var(--font-num);font-size:12px;color:var(--sub)\">HEUTE 14.12.2026 ▾</div><div class=\"e2-ln\"><div class=\"e2-e hot\"><i><b>Feb</b>2027</i><u></u><strong>TÜV VW Golf</strong><small>Hauptuntersuchung · in 11 Wochen · erinnert 01.02.</small><q>„Nächste HU 02/27“ Fahrzeugschein</q></div><div class=\"e2-e\"><i><b>18.03.</b>2027</i><u></u><strong>Garantie Waschmaschine endet</strong><small>Kalmo W7 · erinnert 18.02.</small><q>„Garantie 24 Monate ab 18.03.2025“ Kaufbeleg</q></div><div class=\"e2-gap\">· · · 6 Monate ohne Frist · · ·</div><div class=\"e2-e\"><i><b>30.09.</b>2027</i><u></u><strong>Hausrat Nordstern kündbar bis</strong><small>Police · erinnert 02.09.</small><q>„… drei Monate vor Ablauf (31.12.)“ S. 2</q></div><div class=\"e2-e\"><i><b>31.10.</b>2027</i><u></u><strong>Zahnzusatz Alpenmed kündbar bis</strong><small>Gesundheit · erinnert 01.10.</small></div><div class=\"e2-e\"><i><b>Nov</b>2027</i><u></u><strong>Reisepass Tobias läuft ab</strong><small>Ausweise · erinnert Aug.</small></div><div class=\"e2-gap\">· · · 16 Monate ohne Frist · · ·</div><div class=\"e2-e\"><i><b>März</b>2029</i><u></u><strong>Personalausweis Jana läuft ab</strong><small>Ausweise · erinnert Dez. 2028</small></div></div><div class=\"e2-nk\"><b>Nicht erkannt:</b> Mietvertrag Lindenstraße – bitte Kündigungsfrist eintragen ›</div><div class=\"e2-tb\"><div class=\"e2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"e2-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"e2-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"e2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"e2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Monatsreiter",
+     "text": "Monate als Reiter oben mit Zahl der Fristen; darunter nur die Fristen des gewählten Monats.",
+     "html": "<div class=\"e3\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.e3 *{box-sizing:border-box}.e3 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.e3-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.e3-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.e3-ti.on{color:var(--ink)}.e3-ti.on b{border-bottom:2px solid var(--ac2)}.e3-ti b{font-weight:700}.e3-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.e3-mo{display:flex;gap:3px;padding:10px 12px 0;border-bottom:var(--rule) solid var(--line);overflow:hidden}.e3-mo span{padding:8px 9px;border:var(--rule) solid var(--line);border-bottom:0;border-radius:var(--radius) var(--radius) 0 0;font-size:14px;font-weight:700;background:var(--card);text-align:center;line-height:1.1}.e3-mo span small{display:block;font-family:var(--font-num);font-size:11px;font-weight:400}.e3-mo .on{background:var(--ac);color:var(--onac);border-color:var(--ac)}.e3-it{margin:0 20px;padding:16px 0;border-bottom:1px solid var(--hair)}.e3-it b{display:block;font-size:20px}.e3-it span{font-size:15px;color:var(--sub)}.e3-it q{display:block;quotes:none;font-family:var(--font-num);font-size:13px;margin-top:6px;border-left:3px solid var(--ac2);padding-left:8px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px\"><b style=\"font-family:var(--font-head);font-size:34px\">Fristen 2027</b></div><div class=\"e3-mo\"><span class=\"\">Dez<small>–</small></span><span class=\"\">Jan<small>–</small></span><span class=\"\">Feb<small>1</small></span><span class=\"on\">Mär<small>1</small></span><span class=\"\">Apr<small>–</small></span><span class=\"\">Mai<small>–</small></span><span class=\"\">Sep<small>1</small></span><span class=\"\">Okt<small>1</small></span></div><div style=\"padding:16px 20px 0;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--sub)\">MÄRZ 2027 · 1 FRIST</div><div class=\"e3-it\"><b>Garantie Waschmaschine endet</b><span>18.03.2027 · in 94 Tagen · Erinnerung 18.02.</span><q>„Garantie 24 Monate ab Kaufdatum 18.03.2025“ – Kaufbeleg Kalmo W7</q></div><div style=\"padding:16px 20px;font-size:15px;color:var(--sub)\">Danach: 30.09. Hausrat Nordstern kündbar bis ›</div><div class=\"e3-tb\"><div class=\"e3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"e3-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"e3-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"e3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"e3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Nach Dringlichkeit",
+     "text": "Drei Gruppen „Bald“, „2027“, „Später“ – die dringenden in größerer Schrift, ohne Zeitachse.",
+     "html": "<div class=\"e4\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.e4 *{box-sizing:border-box}.e4 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.e4-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.e4-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.e4-ti.on{color:var(--ink)}.e4-ti.on b{border-bottom:2px solid var(--ac2)}.e4-ti b{font-weight:700}.e4-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.e4-g{margin:14px 20px 0;border-top:var(--rule) solid var(--line)}.e4-g>b{display:flex;justify-content:space-between;padding:8px 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase}.e4-r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--hair);font-size:16px}.e4-r em{font-style:normal;font-family:var(--font-num);font-size:14px;white-space:nowrap}.e4-big .e4-r{font-size:19px;font-weight:700}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px\"><b style=\"font-family:var(--font-head);font-size:34px\">Fristen</b></div><div class=\"e4-g e4-big\"><b style=\"color:var(--warn)\">Bald · unter 100 Tagen<span>2</span></b><div class=\"e4-r\">TÜV VW Golf<em>02/2027</em></div><div class=\"e4-r\">Garantie Waschmaschine<em>18.03.</em></div></div><div class=\"e4-g\"><b>2027<span>3</span></b><div class=\"e4-r\">Hausrat Nordstern kündbar bis<em>30.09.</em></div><div class=\"e4-r\">Zahnzusatz Alpenmed kündbar bis<em>31.10.</em></div><div class=\"e4-r\">Reisepass Tobias<em>11/2027</em></div></div><div class=\"e4-g\"><b>Später<span>1</span></b><div class=\"e4-r\">Personalausweis Jana<em>03/2029</em></div></div><div style=\"margin:16px 20px;font-size:14px;color:var(--sub)\">Jede Frist zeigt beim Antippen die Stelle im Papier.</div><div class=\"e4-tb\"><div class=\"e4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"e4-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"e4-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"e4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"e4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Jahresband",
+     "text": "Ein Band aus 12 Monatsfeldern zeigt, wo sich Fristen häufen; darunter die Reihe als Liste.",
+     "html": "<div class=\"e5\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.e5 *{box-sizing:border-box}.e5 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.e5-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.e5-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.e5-ti.on{color:var(--ink)}.e5-ti.on b{border-bottom:2px solid var(--ac2)}.e5-ti b{font-weight:700}.e5-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.e5-yr{display:flex;margin:12px 20px 0;border:var(--rule) solid var(--line)}.e5-yr div{flex:1;height:96px;border-left:1px solid var(--hair);position:relative;font-family:var(--font-num);font-size:10.5px;text-align:center;padding-top:4px}.e5-yr div:first-child{border-left:0}.e5-yr i{position:absolute;left:3px;right:3px;background:var(--ac2)}.e5-yr .w i{background:var(--warn)}.e5-l{margin:0 20px;padding:11px 0;border-bottom:1px solid var(--hair);display:flex;gap:12px;font-size:16px}.e5-l em{font-style:normal;font-family:var(--font-num);font-size:13px;width:60px;color:var(--sub)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px\"><b style=\"font-family:var(--font-head);font-size:34px\">Fristen</b> <span style=\"font-family:var(--font-num);color:var(--sub)\">2027</span></div><div class=\"e5-yr\"><div class=\"\">J</div><div class=\"w\">F<i style=\"bottom:6px;height:33px\"></i></div><div class=\"w\">M<i style=\"bottom:6px;height:36px\"></i></div><div class=\"\">A</div><div class=\"\">M</div><div class=\"\">J</div><div class=\"\">J</div><div class=\"\">A</div><div class=\"\">S<i style=\"bottom:6px;height:54px\"></i></div><div class=\"\">O<i style=\"bottom:6px;height:57px\"></i></div><div class=\"\">N<i style=\"bottom:6px;height:60px\"></i></div><div class=\"\">D</div></div><div style=\"padding:14px 20px 4px;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--sub)\">IN DER REIHE</div><div class=\"e5-l\"><em>02/27</em>TÜV VW Golf</div><div class=\"e5-l\"><em>18.03.</em>Garantie Waschmaschine</div><div class=\"e5-l\"><em>30.09.</em>Hausrat Nordstern kündbar</div><div class=\"e5-l\"><em>31.10.</em>Zahnzusatz kündbar</div><div class=\"e5-l\"><em>11/27</em>Reisepass Tobias</div><div class=\"e5-tb\"><div class=\"e5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"e5-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"e5-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"e5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"e5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "6 · Notfallmappe",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): PDF zusammenfügen",
+     "text": "So macht es der Marktführer (CamScanner): Werkzeug „PDF zusammenfügen“: Dokumente einzeln im Raster ankreuzen, dann „Zusammenfügen“; kein Inhaltsverzeichnis, keine Vorlage für Angehörige.",
+     "html": "<div class=\"f1\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.f1 *{box-sizing:border-box}.f1 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.f1-hd{display:flex;justify-content:space-between;align-items:center;padding:0 16px;height:48px;font-size:15px}.f1-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:10px 16px}.f1-g div{height:150px;background:var(--card);border:1px solid var(--hair);position:relative;padding:16px 10px;display:flex;flex-direction:column;gap:6px}.f1-g i{height:2px;background:var(--hair)}.f1-g s{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;border:2px solid var(--sub)}.f1-g .on s{background:var(--ac);border-color:var(--ac)}.f1-g b{position:absolute;bottom:-20px;left:0;font-size:11px;font-weight:400;color:var(--sub)}.f1-bt{position:absolute;left:16px;right:16px;bottom:34px;height:52px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"f1-hd\"><span>Abbrechen</span><b>PDF zusammenfügen</b><span>Alle</span></div><div class=\"f1-g\"><div class=\"on\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 12</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 11</b></div><div class=\"on\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 10</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 9</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 8</b></div><div class=\"on\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 7</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 6</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 5</b></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><s></s><b>Dokument 4</b></div></div><div class=\"f1-bt\">Zusammenfügen (3)</div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Mappen ankreuzen mit Inhaltsverzeichnis",
+     "text": "Ganze Mappen statt einzelner Dokumente ankreuzen, das Inhaltsverzeichnis erscheint sofort als Papier-Vorschau, ein Knopf zum Teilen – drei Tipps.",
+     "html": "<div class=\"f2\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.f2 *{box-sizing:border-box}.f2 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.f2-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.f2-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.f2-ti.on{color:var(--ink)}.f2-ti.on b{border-bottom:2px solid var(--ac2)}.f2-ti b{font-weight:700}.f2-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.f2-bt{height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}.f2-hd{padding:0 20px}.f2-hd b{display:block;font-family:var(--font-head);font-size:36px;font-weight:800;line-height:1;text-transform:uppercase}.f2-hd span{font-size:15px;color:var(--sub)}.f2-ls{margin:12px 20px 0;border-top:var(--rule) solid var(--line)}.f2-r{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:17px}.f2-r s{width:22px;height:22px;border:var(--rule) solid var(--line);flex:none;text-decoration:none;display:flex;align-items:center;justify-content:center}.f2-r.on s{background:var(--ac);border-color:var(--ac);color:var(--onac)}.f2-r u{width:6px;height:24px;flex:none}.f2-r em{margin-left:auto;font-style:normal;font-family:var(--font-num);font-size:13px;color:var(--sub)}.f2-pv{margin:14px 20px 0;display:flex;gap:12px}.f2-pa{width:150px;height:196px;background:var(--card);border:1px solid var(--line);padding:12px 11px;font-size:9.5px;line-height:1.5;flex:none}.f2-pa b{display:block;font-family:var(--font-head);font-size:14px;line-height:1.1;margin-bottom:6px}.f2-pa div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--sub)}.f2-in{font-size:14px;line-height:1.45}.f2-in b{font-size:16px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"f2-hd\"><b>Notfallmappe</b><span>Ein PDF für Angehörige, wenn etwas passiert.</span></div><div class=\"f2-ls\"><div class=\"f2-r on\"><s>✓</s><u style=\"background:var(--ac2)\"></u>Ausweise<em>6 Papiere</em></div><div class=\"f2-r on\"><s>✓</s><u style=\"background:var(--ac)\"></u>Gesundheit<em>7 Papiere</em></div><div class=\"f2-r on\"><s>✓</s><u style=\"background:var(--warn)\"></u>Versicherung<em>11 Papiere</em></div><div class=\"f2-r\"><s></s><u style=\"background:var(--ok)\"></u>Wohnen<em>9 Papiere</em></div><div class=\"f2-r\"><s></s><u style=\"background:var(--sub)\"></u>Auto<em>4 Papiere</em></div></div><div class=\"f2-pv\"><div class=\"f2-pa\"><b>Notfallmappe Familie Berger</b>Stand 14.12.2026<br><br><div><span>1 Ausweise</span><span>2</span></div><div><span>2 Gesundheit</span><span>9</span></div><div><span>3 Versicherung</span><span>17</span></div><div><span>Kontakte</span><span>28</span></div></div><div class=\"f2-in\"><b>24 Seiten</b><br>mit Inhaltsverzeichnis und Kontaktblatt.<br><br>Wird erst beim Teilen erstellt. Nichts landet in einer fremden Wolke.</div></div><div style=\"padding:14px 20px 0\"><div class=\"f2-bt\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M12 3v12M7 8l5-5 5 5M5 13v8h14v-8\"/></svg>Als PDF teilen</div></div><div class=\"f2-tb\"><div class=\"f2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"f2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"f2-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"f2-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"f2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Für wen?",
+     "text": "Zuerst wählt man, für wen die Mappe ist (Familie, Hausarzt, Nachbarin); die passenden Mappen sind vorausgewählt.",
+     "html": "<div class=\"f3\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.f3 *{box-sizing:border-box}.f3 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.f3-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.f3-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.f3-ti.on{color:var(--ink)}.f3-ti.on b{border-bottom:2px solid var(--ac2)}.f3-ti b{font-weight:700}.f3-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.f3-bt{height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}.f3-o{margin:0 20px;padding:14px 0;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;align-items:center}.f3-o b{font-size:19px;display:block}.f3-o small{font-size:14px;color:var(--sub)}.f3-o.on{border:var(--rule) solid var(--ac);margin:0 12px;padding:14px 8px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px 10px\"><b style=\"font-family:var(--font-head);font-size:32px\">Notfallmappe</b><br><span style=\"font-size:16px\">Für wen ist sie?</span></div><div class=\"f3-o on\"><div><b>Für die Familie</b><small>Ausweise, Gesundheit, Versicherung · 24 S.</small></div>✓</div><div class=\"f3-o\"><div><b>Für den Hausarzt</b><small>Gesundheit, Ausweis · 9 S.</small></div>›</div><div class=\"f3-o\"><div><b>Für die Nachbarin</b><small>Kontakte, Wohnen · 4 S.</small></div>›</div><div class=\"f3-o\"><div><b>Selbst zusammenstellen</b><small>Mappen einzeln wählen</small></div>›</div><div style=\"position:absolute;left:20px;right:20px;bottom:110px\"><div class=\"f3-bt\">Als PDF teilen · 24 Seiten</div></div><div class=\"f3-tb\"><div class=\"f3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"f3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"f3-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"f3-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"f3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Deckblatt groß",
+     "text": "Die erste Seite der Notfallmappe steht groß oben, die Mappen sind darunter nur Schalter.",
+     "html": "<div class=\"f4\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.f4 *{box-sizing:border-box}.f4 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.f4-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.f4-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.f4-ti.on{color:var(--ink)}.f4-ti.on b{border-bottom:2px solid var(--ac2)}.f4-ti b{font-weight:700}.f4-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.f4-bt{height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}.f4-pa{margin:6px auto 0;width:250px;height:330px;background:var(--card);border:var(--rule) solid var(--line);padding:22px 20px;font-size:12px;line-height:1.6}.f4-pa b{display:block;font-family:var(--font-head);font-size:22px;line-height:1.05;margin-bottom:8px}.f4-pa div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--sub)}.f4-ch{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0}.f4-ch span{padding:7px 11px;border:var(--rule) solid var(--line);border-radius:var(--radius);font-size:14.5px;font-weight:600}.f4-ch .on{background:var(--ac);color:var(--onac);border-color:var(--ac)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px;font-family:var(--font-head);font-size:28px;font-weight:800\">Notfallmappe</div><div class=\"f4-pa\"><b>Notfallmappe Familie Berger</b>Stand 14.12.2026 · 24 Seiten<br><br><div><span>1 Ausweise</span><span>2</span></div><div><span>2 Gesundheit</span><span>9</span></div><div><span>3 Versicherung</span><span>17</span></div><div><span>Kontakte</span><span>28</span></div></div><div class=\"f4-ch\"><span class=\"on\">Ausweise ✓</span><span class=\"on\">Gesundheit ✓</span><span class=\"on\">Versicherung ✓</span><span>Wohnen</span><span>Auto</span><span>Arbeit</span><span>Garantien</span></div><div style=\"padding:16px 20px 0\"><div class=\"f4-bt\">Als PDF teilen</div></div><div class=\"f4-tb\"><div class=\"f4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"f4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"f4-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"f4-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"f4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Rücken einpacken",
+     "text": "Oben das Regal, unten die Notfallmappe als Kiste: angetippte Ordnerrücken wandern hinein.",
+     "html": "<div class=\"f5\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.f5 *{box-sizing:border-box}.f5 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.f5-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.f5-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.f5-ti.on{color:var(--ink)}.f5-ti.on b{border-bottom:2px solid var(--ac2)}.f5-ti b{font-weight:700}.f5-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.f5-rg{display:flex;gap:4px;align-items:flex-end;padding:0 0 0 0;border-bottom:6px solid var(--ink)}.f5-sp{flex:1;background:var(--card);border:var(--rule) solid var(--line);border-bottom:0;display:flex;flex-direction:column;align-items:center;position:relative}.f5-sp>u{display:block;width:100%;height:9px;text-decoration:none}.f5-sp>em{font-style:normal;font-family:var(--font-num);font-size:13px;font-weight:700;margin-top:5px}.f5-sp>b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;font-weight:700;margin:6px 0;flex:1;min-height:0;overflow:hidden;background:var(--bg);border:1px solid var(--hair);padding:3px 1px}.f5-sp>s{width:17px;height:17px;border-radius:50%;border:var(--rule) solid var(--line);margin-bottom:8px;background:var(--bg)}.f5-sp>i{align-self:stretch;margin:0 -1px 6px;font-style:normal;font-size:10.5px;font-weight:800;text-align:center;background:var(--warn);color:var(--onac);padding:2px 0}.f5-bt{height:58px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}.f5-bx{margin:12px 20px 0;border:var(--rule) solid var(--line);border-top:6px solid var(--warn);padding:10px 12px;min-height:150px}.f5-bx>b{font-family:var(--font-head);font-size:20px;text-transform:uppercase}.f5-bx .f5-rg{margin-top:8px;border-bottom:0}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px\"><b style=\"font-family:var(--font-head);font-size:30px\">Notfallmappe</b><br><span style=\"font-size:15px;color:var(--sub)\">Rücken antippen, um ihn einzupacken</span></div><div style=\"padding:12px 20px 0\"><div class=\"f5-rg\" style=\"height:160px\"><div class=\"f5-sp\" style=\"height:156px\"><u style=\"background:var(--ok)\"></u><em>9</em><b style=\"font-size:12px\">Wohnen</b><i>1 fehlt</i><s></s></div><div class=\"f5-sp\" style=\"height:152px\"><u style=\"background:var(--sub)\"></u><em>4</em><b style=\"font-size:12px\">Auto</b><i>1 fehlt</i><s></s></div><div class=\"f5-sp\" style=\"height:156px\"><u style=\"background:var(--tint)\"></u><em>5</em><b style=\"font-size:12px\">Arbeit</b><s></s></div><div class=\"f5-sp\" style=\"height:156px\"><u style=\"background:var(--ac2)\"></u><em>12</em><b style=\"font-size:12px\">Garantien</b><s></s></div></div></div><div class=\"f5-bx\"><b>In der Notfallmappe · 24 S.</b><div class=\"f5-rg\" style=\"height:160px\"><div class=\"f5-sp\" style=\"height:148px\"><u style=\"background:var(--ac2)\"></u><em>6</em><b style=\"font-size:12px\">Ausweise</b><s></s></div><div class=\"f5-sp\" style=\"height:156px\"><u style=\"background:var(--warn)\"></u><em>11</em><b style=\"font-size:12px\">Versicherung</b><s></s></div><div class=\"f5-sp\" style=\"height:152px\"><u style=\"background:var(--ac)\"></u><em>7</em><b style=\"font-size:12px\">Gesundheit</b><s></s></div></div></div><div style=\"padding:16px 20px 0\"><div class=\"f5-bt\">Als PDF teilen</div></div><div class=\"f5-tb\"><div class=\"f5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"f5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"f5-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"f5-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"f5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "7 · Ich",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Konto und Wolke",
+     "text": "So macht es der Marktführer (CamScanner): oben Anmelden/Registrieren und „Premium holen“, Wolken-Speicherbalken, Einstellungen als Liste mit Symbolen in Farbkreisen.",
+     "html": "<div class=\"g1\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.g1 *{box-sizing:border-box}.g1 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.g1-mt{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;justify-content:space-around;align-items:flex-start;padding-top:9px}.g1-mi{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--sub);width:60px}.g1-mi.on{color:var(--ac)}.g1-mc{width:62px;height:62px;border-radius:50%;background:var(--ac);color:var(--onac);margin-top:-26px;display:flex;align-items:center;justify-content:center;border:4px solid var(--card)}.g1-ac{margin:6px 16px;padding:16px;background:var(--card);border-radius:var(--radius);display:flex;gap:12px;align-items:center}.g1-ac span{width:52px;height:52px;border-radius:50%;background:var(--tint)}.g1-pr{margin:6px 16px;padding:14px 16px;background:var(--ac);color:var(--onac);border-radius:var(--radius);font-weight:700;display:flex;justify-content:space-between}.g1-cl{margin:8px 16px;font-size:13px;color:var(--sub)}.g1-cl div{height:6px;background:var(--hair);margin-top:6px}.g1-cl i{display:block;width:30%;height:100%;background:var(--ac)}.g1-r{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hair);font-size:15.5px}.g1-r span{width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--ac);display:flex;align-items:center;justify-content:center}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:4px 16px\"><b style=\"font-size:24px\">Ich</b></div><div class=\"g1-ac\"><span></span><div><b>Anmelden / Registrieren</b><br><small style=\"color:var(--sub)\">Dokumente in der Cloud sichern</small></div></div><div class=\"g1-pr\">Premium holen<span>›</span></div><div class=\"g1-cl\">Cloud-Speicher 60 MB von 200 MB<div><i></i></div></div><div class=\"g1-r\"><span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M4 7h4l2-2h4l2 2h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/></svg></span>Scan-Einstellungen</div><div class=\"g1-r\"><span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg></span>Dokument-Einstellungen</div><div class=\"g1-r\"><span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M12 3v12M7 8l5-5 5 5M5 13v8h14v-8\"/></svg></span>Synchronisierung</div><div class=\"g1-r\"><span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4\"/></svg></span>Benachrichtigungen</div><div class=\"g1-r\"><span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg></span>Hilfe & Feedback</div><div class=\"g1-r\"><span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg></span>Über uns</div><div class=\"g1-mt\"><div class=\"g1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg>Start</div><div class=\"g1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2z\"/></svg>Werkzeuge</div><div class=\"g1-mc\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M4 7h4l2-2h4l2 2h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/></svg></div><div class=\"g1-mi\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg>Dateien</div><div class=\"g1-mi on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg>Ich</div></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Haushaltsblatt",
+     "text": "Statt Konto-Banner und Wolkenspeicher: die Personen des Haushalts als Namensschilder, Face-ID-Sperre, ehrlicher Preis und ein Datenschutz-Stempel „Nur auf diesem iPhone“.",
+     "html": "<div class=\"g2\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.g2 *{box-sizing:border-box}.g2 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.g2-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.g2-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.g2-ti.on{color:var(--ink)}.g2-ti.on b{border-bottom:2px solid var(--ac2)}.g2-ti b{font-weight:700}.g2-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.g2-hd{padding:0 20px}.g2-hd small{font-family:var(--font-num);font-size:12px;color:var(--sub)}.g2-hd b{display:block;font-family:var(--font-head);font-size:38px;line-height:1;text-transform:uppercase}.g2-lb{padding:16px 20px 6px;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}.g2-ps{display:flex;gap:6px;padding:0 20px;flex-wrap:wrap}.g2-ps span{border:var(--rule) solid var(--line);border-top:6px solid var(--ac2);padding:6px 10px;font-size:16px;font-weight:700}.g2-ps small{display:block;font-size:11.5px;font-weight:400;color:var(--sub)}.g2-ps .ad{border-style:dashed;border-top-width:var(--rule);color:var(--sub);font-weight:600}.g2-r{display:flex;justify-content:space-between;align-items:center;margin:0 20px;padding:11px 0;border-bottom:1px solid var(--hair);font-size:16.5px}.g2-r em{font-style:normal;font-size:14px;color:var(--sub)}.g2-sw{width:50px;height:30px;background:var(--ok);border-radius:var(--radius);position:relative}.g2-sw i{position:absolute;right:3px;top:3px;width:24px;height:24px;background:var(--bg);border-radius:var(--radius)}.g2-tag{font-size:12px;border:1px solid var(--sub);padding:2px 6px;color:var(--sub)}.g2-st{margin:14px 20px 0;border:3px double var(--ok);padding:8px 12px;font-size:14px;line-height:1.4;transform:rotate(-1deg)}.g2-st b{display:block;font-family:var(--font-head);font-size:17px;text-transform:uppercase;color:var(--ok)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div class=\"g2-hd\"><small>HAUSHALT BERGER · LINDENSTRASSE 12</small><b>Ich</b></div><div class=\"g2-lb\">Personen im Haushalt</div><div class=\"g2-ps\"><span>Jana<small>14 Papiere</small></span><span style=\"border-top-color:var(--ok)\">Tobias<small>11 Papiere</small></span><span style=\"border-top-color:var(--warn)\">Lea<small>5 Papiere</small></span><span style=\"border-top-color:var(--sub)\">Opa Kurt<small>8 Papiere</small></span><span class=\"ad\">+ Person</span></div><div class=\"g2-lb\">Einstellungen</div><div class=\"g2-r\">Sperre mit Face ID<span class=\"g2-sw\"><i></i></span></div><div class=\"g2-r\">Sprache<em>Deutsch ›</em></div><div class=\"g2-r\">Sicherung in Ihrer iCloud<span class=\"g2-tag\">kommt später</span></div><div class=\"g2-r\"><span>Hausakte Voll<br><em>einmalig 19,99 € oder 9,99 €/Jahr</em></span><em>›</em></div><div class=\"g2-r\"><em>Gratis: 15 Papiere, 1 Notfallmappe · kein Wasserzeichen</em></div><div class=\"g2-st\"><b>Nur auf diesem iPhone</b>54 Papiere, 6 Fristen. Übertragen: nichts. KI-Auslesen nur, wenn Sie es je Papier antippen.</div><div class=\"g2-tb\"><div class=\"g2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"g2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"g2-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"g2-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"g2-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Datenschutz zuerst",
+     "text": "Ein großer Kasten „Nichts verlässt dieses iPhone“ mit Speicherzahl steht ganz oben, Einstellungen darunter als schlichte Liste.",
+     "html": "<div class=\"g3\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.g3 *{box-sizing:border-box}.g3 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.g3-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.g3-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.g3-ti.on{color:var(--ink)}.g3-ti.on b{border-bottom:2px solid var(--ac2)}.g3-ti b{font-weight:700}.g3-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.g3-big{margin:4px 20px 0;padding:18px;border:var(--rule) solid var(--line);background:var(--card)}.g3-big b{display:block;font-family:var(--font-head);font-size:30px;line-height:1.05}.g3-big p{font-size:15px;margin:8px 0 0;line-height:1.45}.g3-big em{font-style:normal;font-family:var(--font-num);font-size:13px;color:var(--sub)}.g3-r{display:flex;justify-content:space-between;margin:0 20px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:16.5px}.g3-r em{font-style:normal;color:var(--sub);font-size:14.5px}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px 8px;font-family:var(--font-head);font-size:32px;font-weight:800\">Ich</div><div class=\"g3-big\"><b>Nichts verlässt dieses iPhone.</b><p>Kein Konto, keine Wolke, keine Werbung.</p><p><em>SPEICHER · 54 PAPIERE · 212 MB · ÜBERTRAGEN 0 BYTE</em></p></div><div style=\"height:12px\"></div><div class=\"g3-r\">Personen<em>Jana, Tobias, Lea, Kurt ›</em></div><div class=\"g3-r\">Face ID<em>an ›</em></div><div class=\"g3-r\">Sprache<em>Deutsch ›</em></div><div class=\"g3-r\">iCloud-Sicherung<em>später</em></div><div class=\"g3-r\">Hausakte Voll<em>19,99 € einmalig ›</em></div><div class=\"g3-tb\"><div class=\"g3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"g3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"g3-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"g3-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"g3-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Klingelschild",
+     "text": "Die Personen stehen wie auf einem Klingelschild untereinander; der Rest ist eine kurze Liste.",
+     "html": "<div class=\"g4\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.g4 *{box-sizing:border-box}.g4 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.g4-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.g4-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.g4-ti.on{color:var(--ink)}.g4-ti.on b{border-bottom:2px solid var(--ac2)}.g4-ti b{font-weight:700}.g4-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.g4-kl{margin:6px 20px 0;border:var(--rule) solid var(--line);background:var(--card)}.g4-kl div{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--hair);font-size:18px;font-weight:700}.g4-kl div:last-child{border-bottom:0}.g4-kl s{width:18px;height:18px;border:var(--rule) solid var(--line);border-radius:50%}.g4-r{display:flex;justify-content:space-between;margin:0 20px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:16px}.g4-r em{font-style:normal;color:var(--sub)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px;font-family:var(--font-head);font-size:32px;font-weight:800\">Haushalt</div><div class=\"g4-kl\"><div>Jana Berger<s></s></div><div>Tobias Berger<s></s></div><div>Lea Berger<s></s></div><div>Kurt Berger<s></s></div></div><div style=\"height:16px\"></div><div class=\"g4-r\">Sperre mit Face ID<em>an</em></div><div class=\"g4-r\">Sprache<em>Deutsch</em></div><div class=\"g4-r\">Sicherung iCloud<em>später</em></div><div class=\"g4-r\">Kauf<em>Hausakte Voll</em></div><div class=\"g4-r\">Datenschutz<em>alles lokal</em></div><div class=\"g4-tb\"><div class=\"g4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"g4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"g4-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"g4-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"g4-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    },
+    {
+     "name": "Einstellungen als Aktenplan",
+     "text": "Alle Einstellungen nummeriert wie ein Aktenplan (A1, A2 …), ohne Symbole.",
+     "html": "<div class=\"g5\" style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)\"><style>.g5 *{box-sizing:border-box}.g5 svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.g5-tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:var(--rule) solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 8px 0}.g5-ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--sub);width:64px}.g5-ti.on{color:var(--ink)}.g5-ti.on b{border-bottom:2px solid var(--ac2)}.g5-ti b{font-weight:700}.g5-sc{background:var(--ac);color:var(--onac);border-radius:var(--radius);height:50px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700}.g5-r{display:grid;grid-template-columns:40px 1fr auto;margin:0 20px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:16.5px;align-items:baseline}.g5-r i{font-style:normal;font-family:var(--font-num);font-size:13px;color:var(--sub)}.g5-r em{font-style:normal;font-size:14px;color:var(--sub)}</style><div style=\"height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700\"><span>9:41</span><span style=\"display:flex;gap:6px;align-items:center;font-size:12px\"><span>5G</span><span style=\"width:22px;height:10px;border:1.5px solid currentColor;padding:1px\"><span style=\"display:block;height:100%;width:70%;background:currentColor\"></span></span></span></div><div style=\"padding:0 20px 10px;font-family:var(--font-head);font-size:32px;font-weight:800\">Ich</div><div class=\"g5-r\"><i>A1</i>Personen<em>4</em></div><div class=\"g5-r\"><i>A2</i>Face-ID-Sperre<em>an</em></div><div class=\"g5-r\"><i>A3</i>Sprache<em>Deutsch</em></div><div class=\"g5-r\"><i>A4</i>Erinnerungen<em>4 Wochen vorher</em></div><div class=\"g5-r\"><i>B1</i>Sicherung iCloud<em>später</em></div><div class=\"g5-r\"><i>B2</i>Hausakte Voll<em>19,99 €</em></div><div class=\"g5-r\"><i>C1</i>Datenschutz<em>lokal</em></div><div class=\"g5-r\"><i>C2</i>Hilfe<em></em></div><div class=\"g5-tb\"><div class=\"g5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2\"/></svg><b>Akte</b></div><div class=\"g5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 13h18M7 9v8M12 6v14M17 10v6\"/></svg><b>Fristen</b></div><div class=\"g5-sc\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" style=\"stroke-width:2\"><path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16\"/></svg>Scannen</div><div class=\"g5-ti\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M3 7h7l2 2h9v11H3zM12 11v6M9 14h6\"/></svg><b>Notfallmappe</b></div><div class=\"g5-ti on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 21c1-4 3.5-6 7-6s6 2 7 6\"/></svg><b>Ich</b></div></div></div>",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "bewertung": [
+  {
+   "bildschirm": "1 · Akte (Start)",
+   "platz1": "Regal mit Fristenleiste",
+   "bewerter": "App-Chat (Claude); zweiter Bewerter steht aus",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Liste „Zuletzt“",
+     "A": 3,
+     "B": 3,
+     "C": 2,
+     "D": 5,
+     "E": 1,
+     "F": 4,
+     "summe": 55.0,
+     "hinweis": "Marktführer-Nachzeichnung, nie Platz 1"
+    },
+    {
+     "name": "Regal mit Fristenleiste",
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 92.0
+    },
+    {
+     "name": "Eine Frist groß",
+     "A": 4,
+     "B": 5,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "summe": 87.0
+    },
+    {
+     "name": "Karteikasten",
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "summe": 78.0
+    },
+    {
+     "name": "Aktenplan",
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 5,
+     "summe": 78.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "2 · Scannen",
+   "platz1": "Kamera mit Seitenstreifen",
+   "bewerter": "App-Chat (Claude); zweiter Bewerter steht aus",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Kamera mit Modus-Leiste",
+     "A": 4,
+     "B": 3,
+     "C": 2,
+     "D": 5,
+     "E": 1,
+     "F": 4,
+     "summe": 60.0,
+     "hinweis": "Marktführer-Nachzeichnung, nie Platz 1"
+    },
+    {
+     "name": "Kamera mit Seitenstreifen",
+     "A": 5,
+     "B": 5,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "summe": 89.0
+    },
+    {
+     "name": "Ziel-Mappe vorab",
+     "A": 4,
+     "B": 3,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 3,
+     "summe": 72.0
+    },
+    {
+     "name": "Ausweis-Schablone",
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 81.0
+    },
+    {
+     "name": "Stapel neben dem Bild",
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "summe": 78.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "3 · Ablegen",
+   "platz1": "Laufzettel",
+   "bewerter": "App-Chat (Claude); zweiter Bewerter steht aus",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Filter und Speichern",
+     "A": 2,
+     "B": 3,
+     "C": 2,
+     "D": 5,
+     "E": 1,
+     "F": 4,
+     "summe": 50.0,
+     "hinweis": "Marktführer-Nachzeichnung, nie Platz 1"
+    },
+    {
+     "name": "Laufzettel",
+     "A": 5,
+     "B": 5,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "summe": 94.0
+    },
+    {
+     "name": "Ins Regal schieben",
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 3,
+     "E": 5,
+     "F": 3,
+     "summe": 80.0
+    },
+    {
+     "name": "Drei Ja-Fragen",
+     "A": 3,
+     "B": 5,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 5,
+     "summe": 84.0
+    },
+    {
+     "name": "Stempel auf der Seite",
+     "A": 4,
+     "B": 3,
+     "C": 4,
+     "D": 3,
+     "E": 5,
+     "F": 3,
+     "summe": 76.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "4 · Dokument",
+   "platz1": "Deckblatt",
+   "bewerter": "App-Chat (Claude); zweiter Bewerter steht aus",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Seitenraster mit Werkzeugen",
+     "A": 3,
+     "B": 3,
+     "C": 2,
+     "D": 5,
+     "E": 1,
+     "F": 4,
+     "summe": 55.0,
+     "hinweis": "Marktführer-Nachzeichnung, nie Platz 1"
+    },
+    {
+     "name": "Deckblatt",
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "summe": 90.0
+    },
+    {
+     "name": "Seite mit Randnotiz",
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 5,
+     "F": 3,
+     "summe": 83.0
+    },
+    {
+     "name": "Text zuerst",
+     "A": 3,
+     "B": 5,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 77.0
+    },
+    {
+     "name": "Vier Reiter",
+     "A": 3,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "summe": 75.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "5 · Fristen",
+   "platz1": "Senkrechter Zeitstrahl",
+   "bewerter": "App-Chat (Claude); zweiter Bewerter steht aus",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Ordner-Raster ohne Fristen",
+     "A": 1,
+     "B": 3,
+     "C": 2,
+     "D": 4,
+     "E": 1,
+     "F": 4,
+     "summe": 43.0,
+     "hinweis": "Marktführer-Nachzeichnung, nie Platz 1"
+    },
+    {
+     "name": "Senkrechter Zeitstrahl",
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "summe": 90.0
+    },
+    {
+     "name": "Monatsreiter",
+     "A": 3,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "summe": 73.0
+    },
+    {
+     "name": "Nach Dringlichkeit",
+     "A": 4,
+     "B": 5,
+     "C": 4,
+     "D": 5,
+     "E": 3,
+     "F": 5,
+     "summe": 84.0
+    },
+    {
+     "name": "Jahresband",
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 3,
+     "E": 5,
+     "F": 3,
+     "summe": 80.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "6 · Notfallmappe",
+   "platz1": "Mappen ankreuzen mit Inhaltsverzeichnis",
+   "bewerter": "App-Chat (Claude); zweiter Bewerter steht aus",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): PDF zusammenfügen",
+     "A": 2,
+     "B": 3,
+     "C": 2,
+     "D": 5,
+     "E": 1,
+     "F": 4,
+     "summe": 50.0,
+     "hinweis": "Marktführer-Nachzeichnung, nie Platz 1"
+    },
+    {
+     "name": "Mappen ankreuzen mit Inhaltsverzeichnis",
+     "A": 5,
+     "B": 3,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 88.0
+    },
+    {
+     "name": "Für wen?",
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 83.0
+    },
+    {
+     "name": "Deckblatt groß",
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 81.0
+    },
+    {
+     "name": "Rücken einpacken",
+     "A": 4,
+     "B": 3,
+     "C": 4,
+     "D": 3,
+     "E": 5,
+     "F": 3,
+     "summe": 76.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "7 · Ich",
+   "platz1": "Haushaltsblatt",
+   "bewerter": "App-Chat (Claude); zweiter Bewerter steht aus",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CamScanner): Konto und Wolke",
+     "A": 3,
+     "B": 3,
+     "C": 1,
+     "D": 5,
+     "E": 1,
+     "F": 4,
+     "summe": 52.0,
+     "hinweis": "Marktführer-Nachzeichnung, nie Platz 1"
+    },
+    {
+     "name": "Haushaltsblatt",
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 87.0
+    },
+    {
+     "name": "Datenschutz zuerst",
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "summe": 83.0
+    },
+    {
+     "name": "Klingelschild",
+     "A": 3,
+     "B": 5,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 77.0
+    },
+    {
+     "name": "Einstellungen als Aktenplan",
+     "A": 4,
+     "B": 4,
+     "C": 3,
+     "D": 4,
+     "E": 3,
+     "F": 5,
+     "summe": 75.0
+    }
+   ]
+  }
+ ],
+ "abstand": {
+  "sichtbar": {
+   "farbwelt": "anders",
+   "schrift": "anders",
+   "formen": "anders",
+   "symbole": "anders",
+   "startanordnung": "anders",
+   "wortwahl": "anders"
+  },
+  "sichtbar_begruendung": "Farbwelt: Stahlgrau/Graphit mit Zinnober-Reitern statt Weiß-Türkis · Schrift: Big Shoulders + Hanken Grotesk + JetBrains Mono statt System-Grotesk · Formen: 2-px-Linien, 3-px-Ecken, Ordnerrücken statt runder Flächen und runder Kamera-Knopf · Symbole: eigene Strich-Symbole ohne Farbkreise · Startanordnung: Fristen-Zeitstrahl und Regal statt Zuletzt-Liste · Wortwahl: Akte, Mappe, Laufzettel, Frist statt Dokumente, Werkzeuge, Dateien.",
+  "bildschirme": [
+   {
+    "bildschirm": "1 · Akte (Start)",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    },
+    "anders": "6 von 6",
+    "begruendung": "a Regal + Zeitstrahl statt Scan-Liste · b Fristen oben, Mappen Mitte, Zuletzt klein unten · c Zeitstrahl (Marktführer: keins) · d beschrifteter Scannen-Knopf in der Leiste statt rundem Kamera-Knopf · e nach Mappen statt nach Datum · f Mappen auf dem Start statt eigenem Dateien-Reiter",
+    "gegenprobe": "steht aus (Graustufen-Vergleich durch zweites Modell)"
+   },
+   {
+    "bildschirm": "2 · Scannen",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "gleich",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "anders": "4 von 6",
+    "begruendung": "a Seitenstreifen mit Zähler statt Modus-Leiste · b Bild oben, Datenschutz-Satz, Streifen, Knöpfe unten · c keine Diagramme (gleich) · d zwei breite beschriftete Knöpfe statt rundem Auslöser · e Seitenzahl und Hinweis statt Modi · f Kamera bleibt eigener Bildschirm (gleich)",
+    "gegenprobe": "steht aus (Graustufen-Vergleich durch zweites Modell)"
+   },
+   {
+    "bildschirm": "3 · Ablegen",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "gleich",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    },
+    "anders": "5 von 6",
+    "begruendung": "a Laufzettel statt Filterleiste · b Vorschlag oben, Knopf unten · c keine Diagramme (gleich) · d ein breiter „So ablegen“-Knopf statt „Speichern“ oben rechts · e Art, Mappe, Person, Frist zusammen · f Filter und Ablage in einem Schritt (Marktführer: Speichern, später in Ordner verschieben)",
+    "gegenprobe": "steht aus (Graustufen-Vergleich durch zweites Modell)"
+   },
+   {
+    "bildschirm": "4 · Dokument",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "gleich",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    },
+    "anders": "5 von 6",
+    "begruendung": "a Deckblatt statt Seitenraster · b Frist und Text vor den Seiten · c keine Diagramme (gleich) · d breiter Teilen-Knopf statt Werkzeugsymbolreihe · e Frist, Text, Seiten auf einen Blick · f erkannter Text ohne eigenen Bezahl-Bildschirm",
+    "gegenprobe": "steht aus (Graustufen-Vergleich durch zweites Modell)"
+   },
+   {
+    "bildschirm": "5 · Fristen",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "anders"
+    },
+    "anders": "5 von 6",
+    "begruendung": "a Zeitstrahl statt Ordner-Raster · b zeitlich statt nach Änderung · c Zeitstrahl mit Lücken (Marktführer: keins) · d keine Hauptknöpfe in beiden (gleich) · e Frist + Textstelle + Erinnerung je Eintrag · f eigener Fristen-Bildschirm, den der Marktführer nicht hat",
+    "gegenprobe": "steht aus (Graustufen-Vergleich durch zweites Modell)"
+   },
+   {
+    "bildschirm": "6 · Notfallmappe",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "anders",
+     "f": "anders"
+    },
+    "anders": "4 von 6",
+    "begruendung": "a Mappen-Liste + Inhaltsverzeichnis statt Dokument-Raster · b Auswahl oben, Vorschau, Knopf · c keine Diagramme (gleich) · d breiter Knopf unten in beiden (gleich) · e ganze Mappen statt Einzeldokumente · f Auswählen, Vorschau und Teilen auf einem Bildschirm",
+    "gegenprobe": "steht aus (Graustufen-Vergleich durch zweites Modell)"
+   },
+   {
+    "bildschirm": "7 · Ich",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "anders": "4 von 6",
+    "begruendung": "a Personen des Haushalts statt Konto-Banner · b Personen, Einstellungen, Datenschutz · c Datenschutz-Stempel statt Wolken-Speicherbalken · d Liste mit Pfeilen in beiden (gleich) · e Haushalt statt Konto/Premium · f gleiche Aufteilung (gleich)",
+    "gegenprobe": "steht aus (Graustufen-Vergleich durch zweites Modell)"
+   }
+  ],
+  "markenzeichen": [
+   "Fristen-Zeitstrahl „Nächste Fristen“ oben auf dem Start (3 Fristen mit Monatsachse, nächste in Fristrot)",
+   "Ordnerrücken-Regal der 7 Mappen mit Stückzahl, Griffloch und Vollständigkeits-Check („1 fehlt“, „Übergabeprotokoll fehlt“)"
+  ],
+  "gegenprobe_gesamt": "steht aus"
+ }
+}
