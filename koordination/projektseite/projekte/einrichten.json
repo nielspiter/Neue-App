@@ -357,7 +357,7 @@
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Frage einrichten-entwurf offen; gebaut wird mit der Empfehlung je Bildschirm.",
+   "ergebnis": "Auswahl-Frage mit allen 35 Entwurfsbildern direkt in der Frage (Auftrag 15:25); gebaut wird mit den Empfehlungen.",
    "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
    "stunden": 2.5
   },
@@ -644,6 +644,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T19:30:00Z",
+ "aktualisiert": "2026-12-14T14:45:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI"
 }

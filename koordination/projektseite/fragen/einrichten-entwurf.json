@@ -2,20 +2,299 @@
  "id": "einrichten-entwurf",
  "projekt": "einrichten",
  "art": "entscheidung",
- "frage": "Für Wohnidee: Bitte oben ein Grunddesign wählen (5 Farbwelten, Klick färbt alles um) und je Bildschirm eine der Varianten. Zum Vergleich ist jeweils „So macht es der Marktführer (Home AI)“ nachgezeichnet. Gebaut wird mit den Empfehlungen (Grunddesign „Pflaume & Rosé“).",
+ "frage": "Wohnidee: Welche Variante je Bildschirm gefällt Ihnen? Vorausgewählt ist jeweils die Empfehlung; „So macht es der Marktführer (Home AI)“ ist nur zum Vergleich. Grunddesign der Bilder: „Pflaume & Rosé“ (Empfehlung); andere Farbwelten bitte im Kommentar nennen (Kobalt, Abendlicht, Sonnig, Leinen).",
  "warum": "Sie entscheiden das Aussehen; bis dahin läuft der Bau mit Platz 1 weiter.",
  "optionen": [
-  "Empfehlungen passen",
-  "Anderes Grunddesign (bitte Namen in „Eigene Antwort“)",
-  "Einzelne Bildschirme tauschen (z. B. Ergebnis-B2)",
-  "Später ansehen"
+  "Empfehlungen übernehmen",
+  "Meine Auswahl (links markiert)",
+  "Anderes Grunddesign (im Kommentar)"
  ],
  "empfehlung": 0,
- "anleitung": [
-  "Entwurfsseite öffnen: https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa"
- ],
+ "anleitung": [],
  "prio": 3,
  "status": "offen",
  "quelle": "Apps/Wohnidee/entwuerfe/README.md",
- "erstellt": "2026-12-14T16:30:00Z"
+ "erstellt": "2026-12-14T16:30:00Z",
+ "bildschirme": [
+  {
+   "titel": "Startseite",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Home AI)",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Start-1.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Werkzeug-Raster mit Bildkacheln und Innen/Außen-Weiche; unten Werkzeuge · Erstellen · Entdecken · Profil.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Empfehlung",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Start-2.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Zuerst der eigene Raum und der nächste Schritt, Werkzeuge als ruhige Liste – die App begleitet, statt nur Bilder zu machen.Warum Empfehlung: Zuerst der eigene Raum und der nächste Schritt: wer beg",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Variante 2",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Start-3.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Statt sieben Werkzeugen eine große Hauptaufgabe und vier Nebenwege; zuletzt bearbeitet folgt darunter.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 3",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Start-4.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Eine farbige Hauptkachel mit Kamera-Knopf statt Bildraster; dazu der Raum in Arbeit.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 4",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Start-5.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Fortschritt als farbiges Band oben, Werkzeuge darunter; stellt den Fahrplan vor die Ideen.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Kernablauf: Stil und Budget",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Home AI)",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Kernablauf-1.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Assistent in vier Schritten (Foto → Raum → Stil → Farbpalette), je Schritt „Weiter“, 9 Stile als Bildkacheln.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Empfehlung",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Kernablauf-2.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Alle 16 Stile und das Budget auf einem Bildschirm: zwei Tipps statt vier Schritte.Warum Empfehlung: Zwei Tipps statt vier Schritten, alle Stile und das Budget auf einen Blick.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Variante 2",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Kernablauf-3.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Foto, Stil und Budget auf einer Seite statt vier Schritten.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 3",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Kernablauf-4.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Das eigene Foto bleibt groß sichtbar, Stile als Band zum Wischen, Budget als Regler.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 4",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Kernablauf-5.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Große Kacheln zum Scrollen, festes Blatt unten mit der Auswahl.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Ergebnis",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Home AI)",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Ergebnis-1.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Ein großes neues Bild mit Vorher-Knopf und Bearbeitungs-Chips; keine Liste, keine Preise.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Empfehlung",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Ergebnis-2.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Stil, Farbband und nummerierte Schritte mit Preis vorn – das, was beim Marktführer fehlt.Warum Empfehlung: Stil, Farben und nummerierte Schritte mit Preis vorn – der klare Unterschied zum Marktführer.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Variante 2",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Ergebnis-3.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Statt Bild eine Umsetzungsliste mit Preis; der echte Raum bleibt oben sichtbar.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 3",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Ergebnis-4.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Foto mit Stilname wie ein Titelbild, darunter was bleibt, Farben und Liste.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 4",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Ergebnis-5.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Nummern im Foto zeigen, wo jeder Schritt hingehört (braucht Positionsangaben der KI).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Menüleiste",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Home AI)",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Leiste-1.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Klassische Leiste mit vier Reitern, „Erstellen“ in der Mitte.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Empfehlung",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Leiste-2.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Aktiver Reiter als farbige Kapsel, sofort erkennbar; Kamera rund daneben.Warum Empfehlung: Der aktive Reiter ist als Kapsel am deutlichsten; Kamera rund daneben.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Variante 2",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Leiste-3.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Schwebende Pille mit beschrifteten Reitern, Kamera rund daneben.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 3",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Leiste-4.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Dunkle Pille, aktiver Reiter nur mit Punkt; edel, weniger deutlich.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 4",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Leiste-5.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Nur der aktive Reiter ist beschriftet; spart Platz.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Meine Räume",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Home AI)",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Raeume-1.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Galerie der erzeugten Bilder, ohne Fortschritt oder Plan.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Empfehlung",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Raeume-2.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Karten mit Stil, Datum und Fortschritt, Filter oben: bei vielen Räumen am übersichtlichsten.Warum Empfehlung: Stil, Datum und Fortschritt je Raum, Filter oben: am schnellsten zu überblicken.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Variante 2",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Raeume-3.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Liste mit Prozent statt reiner Bildergalerie.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 3",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Raeume-4.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Versetztes Foto-Raster mit kleinem Fortschrittsring.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 4",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Raeume-5.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Raster mit Text-Fortschritt.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Fahrplan",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Home AI)",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Fahrplan-1.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Kein Plan: Bild speichern oder teilen, Umsetzung bleibt dem Nutzer.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Empfehlung",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Fahrplan-2.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Ring, großer nächster Schritt mit einem Tipp, Rest kompakt.Warum Empfehlung: Ring und großer nächster Schritt: ein Tipp je Schritt, Motivation sichtbar.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Variante 2",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Fahrplan-3.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Aus dem Bild wird eine Liste zum Abhaken mit großem nächsten Schritt.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 3",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Fahrplan-4.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Senkrechte Zeitleiste mit dem Nachher-Foto als Ziel.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 4",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Fahrplan-5.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Reine Zeitleiste; der nächste Schritt hebt sich wenig ab.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Profil",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Home AI)",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Profil-1.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Einstellungs-Liste mit großem PRO-Banner oben.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Empfehlung",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Profil-2.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Eigene Datenschutz-Karte sagt ehrlich, was die KI bekommt.Warum Empfehlung: Ehrliche Datenschutz-Karte schafft Vertrauen, Abo ohne Druck.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Variante 2",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Profil-3.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Ehrliche Abo-Karte mit Restzahl statt Werbebanner.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 3",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Profil-4.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz B (zweites Modell) Drei Striche zeigen die Gratis-Vorschläge, dann die Einstellungen.",
+     "marke": ""
+    },
+    {
+     "name": "Variante 4",
+     "bild_repo": "Apps/Wohnidee/entwuerfe/bilder/v3/Profil-5.jpg",
+     "zweig": "claude/einrichten-leitbild",
+     "text": "Satz A Sprachauswahl ausgeklappt; gut als Unterseite, nicht als Profil.",
+     "marke": ""
+    }
+   ]
+  }
+ ]
 }
