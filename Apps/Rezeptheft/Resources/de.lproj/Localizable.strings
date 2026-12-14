@@ -1,0 +1,91 @@
+/* Rezeptheft – Deutsch (Hauptsprache). Schlüssel in allen Sprachen gleich (scripts/check_strings.py). */
+
+/* Einheiten */
+"unit.g" = "g";
+"unit.kg" = "kg";
+"unit.mg" = "mg";
+"unit.ml" = "ml";
+"unit.l" = "l";
+"unit.cl" = "cl";
+"unit.dl" = "dl";
+"unit.tsp" = "TL";
+"unit.tbsp" = "EL";
+"unit.cup" = "Tasse";
+"unit.oz" = "oz";
+"unit.lb" = "lb";
+"unit.floz" = "fl oz";
+"unit.pinch" = "Prise";
+"unit.clove" = "Zehe";
+"unit.can" = "Dose";
+"unit.bunch" = "Bund";
+"unit.pack" = "Pck.";
+"unit.slice" = "Scheibe";
+"unit.piece" = "Stück";
+"unit.handful" = "Handvoll";
+"unit.jar" = "Glas";
+
+/* Gänge im Supermarkt */
+"aisle.produce" = "Obst & Gemüse";
+"aisle.dairy" = "Kühlregal & Eier";
+"aisle.meat" = "Fleisch & Fisch";
+"aisle.bakery" = "Brot & Backwaren";
+"aisle.pantry" = "Vorrat & Konserven";
+"aisle.spices" = "Gewürze";
+"aisle.frozen" = "Tiefkühl";
+"aisle.drinks" = "Getränke";
+"aisle.other" = "Sonstiges";
+
+/* Mahlzeiten */
+"meal.breakfast" = "Frühstück";
+"meal.lunch" = "Mittag";
+"meal.dinner" = "Abend";
+"meal.snack" = "Snack";
+
+/* Herkunft */
+"origin.from" = "von %@";
+"origin.web" = "einer Webseite";
+"origin.photo" = "aus dem Kochbuch fotografiert";
+"origin.screenshot" = "aus einem Bildschirmfoto";
+"origin.text" = "aus eingefügtem Text";
+"origin.manual" = "selbst geschrieben";
+
+/* Import */
+"import.error.link" = "Das ist kein Link. Bitte einen Link einfügen, der mit https beginnt.";
+"import.error.network" = "Die Seite ließ sich nicht laden. Bitte Internet prüfen und erneut versuchen.";
+"import.error.norecipe" = "Auf dieser Seite steht kein lesbares Rezept. Sie können den Text kopieren und als Text einfügen.";
+"import.error.notext" = "Auf dem Bild war kein Text zu erkennen. Bitte gerade und mit gutem Licht fotografieren.";
+"draft.untitled" = "Neues Rezept";
+"shop.alsoAs" = "auch: %@";
+
+/* Bezahlseite */
+"paywall.headline" = "Rezeptheft Plus";
+"paywall.sub" = "Speichern Sie so viele Rezepte, wie Sie möchten – auch aus Fotos und Kochbüchern.";
+"paywall.b.imports" = "Rezepte importieren";
+"paywall.b.imports.free" = "%d/Woche";
+"paywall.b.photo" = "Kochbuch-Seiten und Bildschirmfotos lesen";
+"paywall.b.plan" = "Wochenplan";
+"paywall.b.list" = "Einkaufsliste, die zusammenzählt";
+"paywall.b.private" = "Alles bleibt auf Ihrem iPhone";
+"paywall.free" = "Ohne Abo bleiben Wochenplan, Einkaufsliste, Kochmodus und selbst geschriebene Rezepte unbegrenzt.";
+
+/* Fragebogen */
+"q.welcome.title" = "Willkommen im Rezeptheft";
+"q.welcome.sub" = "Ihre Rezepte an einem Ort – geplant und eingekauft in wenigen Tipps.";
+"q.welcome.b1" = "Rezepte aus Instagram, TikTok, Webseiten und Kochbüchern speichern";
+"q.welcome.b2" = "Die Woche planen";
+"q.welcome.b3" = "Einkaufsliste, die gleiche Zutaten zusammenzählt";
+"q.household.title" = "Für wie viele Personen kochen Sie meistens?";
+"q.household.1" = "Für mich";
+"q.household.2" = "Zu zweit";
+"q.household.4" = "3–4 Personen";
+"q.household.6" = "5 oder mehr";
+"q.source.title" = "Woher kommen Ihre Rezepte meistens?";
+"q.source.sub" = "Wir zeigen Ihnen den schnellsten Weg zum Speichern.";
+"q.source.social" = "Instagram, TikTok, YouTube";
+"q.source.web" = "Webseiten und Blogs";
+"q.source.books" = "Kochbücher";
+"q.source.head" = "Aus dem Kopf";
+"q.units.title" = "Welche Maße möchten Sie?";
+"q.units.metric" = "Gramm und Milliliter";
+"q.units.us" = "Tassen und Unzen (US)";
+"q.finish" = "Los geht's";
