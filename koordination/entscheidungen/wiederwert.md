@@ -2,6 +2,8 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 15:00 Wien · Sprachauswahl in Wiederwert (Inhaber SOLL.md 04:30/04:40): Profil → „Sprache“ mit „Wie das iPhone“ + DE, EN, FR, ES, IT, PT, NL, PL; Wechsel sofort (Startansicht wird neu gezeichnet). Neue Sprachen schreiben den Bereichsnamen („Stapel“) aus statt Platzhaltern; bei Umbenennung dort nachziehen. App-Store-Texte je Sprache erst nach dem Namen. · Chat „1 App-Programmierung › Wiederwert“
+- 2026-12-14 15:00 Wien · Die 60-%-Regel vom 02:20 ist durch den Nachtrag 03:50 („alle 20 Apps gleichzeitig“, geht ihr vor) abgelöst: Konto 1 baut Wiederwert wieder, bis ca. 85 % · Startauftrag koordination/start/wiederwert.md
 - 2026-12-14 02:20 Wien · Konto 1 liegt über ca. 60 % Wochenverbrauch: Wiederwert-Bauarbeit bis Mi 16.12. 11:00 als Auftrag an Konto 2, Konto 1 nur Pflege und Planung (Anwendung der Dauerregel SOLL.md 02:00) · Chat „1 App-Programmierung › Wiederwert“
 - 2026-12-14 02:20 Wien · Bis zur Antwort des Inhabers gelten die Empfehlungen auf der Projektseite (Name bleibt „Wiederwert“, Übergabe ohne Passwort, Leiste mit drei Reitern bleibt, Börsen-Felder nur aus öffentlichen Seiten, Preis offen) · Chat „1 App-Programmierung › Wiederwert“, SOLL.md 02:40
 - 2026-12-14 ca. 03:15 Wien (Steuerungszeit) · Inhaber: „Wo sind die Apps Wiederwert und GainPlate? Die sollen auch innerhalb der App-Programmierung drin sein.“ → eigener Chat „1 App-Programmierung › Wiederwert“ · koordination/auftraege.md

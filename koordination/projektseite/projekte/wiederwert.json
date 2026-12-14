@@ -1,0 +1,359 @@
+{
+ "name": "Wiederwert",
+ "kurz": "Foto eines Teils rein, fertig ausgefülltes Inserat je Börse raus (Kleinanzeigen, eBay, Vinted, willhaben, Ricardo, tutti); Übersicht mit Summe und vier Kacheln.",
+ "leitbild": "Marktplatz-Apps (Kleinanzeigen, Vinted, eBay) und Clasify",
+ "leitbild_info": {
+  "apple_login": "unklar (nicht belegt)",
+  "icloud": "nein (eigene Konten der Börsen)",
+  "web": "ja bei den Börsen (Kleinanzeigen, Vinted, eBay), Clasify unklar",
+  "weitere_geraete": "iPhone, Android, Web (Börsen)",
+  "quellen": [
+   "https://www.kleinanzeigen.de",
+   "https://www.vinted.de"
+  ],
+  "folge": "Inhaber 7.12. (E8): keine Webfassung jetzt. Reihenfolge DE iPhone → iPad/Mac über iCloud des Nutzers → AT → CH (E7).",
+  "stand": "2026-12-14"
+ },
+ "zustaendig": "Konto 1",
+ "ampel": "gelb",
+ "fortschritt": 70,
+ "stand": "Sprachauswahl in der App (Profil → Sprache, 8 Sprachen) eingebaut, alle Texte in FR, ES, IT, PT, NL, PL übersetzt; Prüflauf für Testversion 141 folgt. Rückmeldung zu Testversion 140 steht aus.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Soll nach „Mein Film 12“ ist in Testversion 140 gebaut; offen sind Rückmeldung, Name/Logo, Freischalten für alle und die Schritte bis zum App Store.",
+ "naechstes": "Prüflauf und Testversion 141 mit Sprachauswahl (ca. 15.12.).",
+ "niels_muss": "Testversion 140/141 ansehen; offene Fragen auf der Seite (Name, Übergabe-Weg, eBay, Preis).",
+ "meilensteine": [
+  {
+   "titel": "Testversion 140 nach „Mein Film 12“",
+   "soll": "Video 12 umgesetzt",
+   "ist": "auf TestFlight",
+   "status": "erledigt",
+   "datum": "2026-12-11",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Sprachauswahl + 8 Sprachen",
+   "soll": "Profil → Sprache, DE EN FR ES IT PT NL PL",
+   "ist": "gebaut, Prüflauf offen",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Testversion 141 (Sprachauswahl)",
+   "soll": "ein Prüflauf, TestFlight",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-16",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Kategoriepfade und Felder je Börse prüfen",
+   "soll": "öffentliche Seiten, ohne Anmeldung",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-18",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Rückmeldung zu Testversion 140/141",
+   "soll": "Inhaber sieht sie an",
+   "ist": "wartet",
+   "status": "wartet",
+   "datum": "2026-12-18",
+   "schaetzung": true,
+   "niels": "ansehen"
+  },
+  {
+   "titel": "Rückmeldung einarbeiten, Testversion 142",
+   "soll": "",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-21",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Name und Logo festlegen (mit Markenprüfung)",
+   "soll": "",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": "ja (Recht)"
+  },
+  {
+   "titel": "Neue Oberfläche für alle (Stufe A)",
+   "soll": "",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": "ja"
+  },
+  {
+   "titel": "App-Store-Texte in 8 Sprachen",
+   "soll": "nach Name",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-28",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Datenschutzerklärung mit Verantwortlichem",
+   "soll": "",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2026-12-30",
+   "schaetzung": true,
+   "niels": "ja (Recht)"
+  },
+  {
+   "titel": "Testlinks für Bekannte",
+   "soll": "Apple-Prüfung für Tester",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2027-01-04",
+   "schaetzung": true,
+   "niels": "ja (Apple)"
+  },
+  {
+   "titel": "Abo-Preis festlegen",
+   "soll": "",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": "ja (Geld)"
+  },
+  {
+   "titel": "Freigabe nach Messlatte, Store-Texte und Bildschirmfotos",
+   "soll": "",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2027-01-13",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Einreichen bei Apple",
+   "soll": "",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": "ja (Apple)"
+  },
+  {
+   "titel": "Veröffentlichung im App Store (Deutschland)",
+   "soll": "Endziel",
+   "ist": "offen",
+   "status": "offen",
+   "datum": "2027-01-22",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Fertigstellen",
+   "titel": "Umbau nach „Mein Film 12“, Testversion 140",
+   "status": "erledigt",
+   "datum": "2026-12-11",
+   "ergebnis": "Auf TestFlight; neue Oberfläche nur in TestFlight.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/UEBERGABE.md",
+   "stunden": 16,
+   "stunden_ist": 16
+  },
+  {
+   "nr": 2,
+   "phase": "Fertigstellen",
+   "titel": "Freigabeliste, UEBERGABE.md, VERLAUF.md, Entscheidungsdatei",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Angelegt (e283e2d9).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/UEBERGABE.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 3,
+   "phase": "Sprachen",
+   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen), sofort wirksam",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "L10n.swift (AppLanguage), Profilzeile „Sprache“, Test AppLanguageTests.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Sources/L10n.swift",
+   "stunden": 3,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 4,
+   "phase": "Sprachen",
+   "titel": "Texte übersetzen: FR, ES, IT, PT, NL, PL (je 1.418 Texte)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Alle Sprachen vollständig, check_strings OK.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Resources",
+   "stunden": 4,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 5,
+   "phase": "Sprachen",
+   "titel": "Gegenlesen der Übersetzungen durch ein zweites Modell",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 6,
+   "phase": "Sprachen",
+   "titel": "Prüflauf (Bau + Tests) und Testversion 141",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 7,
+   "phase": "Sprachen",
+   "titel": "App-Store-Texte und Bildschirmfotos je Sprache",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Nach Festlegung des Namens.",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 8,
+   "phase": "Fertigstellen",
+   "titel": "Kategoriepfade und Felder je Börse aus öffentlichen Seiten prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 9,
+   "phase": "Fertigstellen",
+   "titel": "Rückmeldung des Inhabers zu 140/141 einarbeiten, Testversion 142",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 10,
+   "phase": "Fertigstellen",
+   "titel": "Name und Logo umsetzen (AreaName, AppName, Symbol)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Wartet auf Frage wiederwert-name.",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 11,
+   "phase": "Fertigstellen",
+   "titel": "Neue Oberfläche für alle (Stufe A, Zweig ww-0273 auf Stand bringen)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Nur mit Ja des Inhabers.",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 12,
+   "phase": "Veröffentlichung",
+   "titel": "Datenschutzerklärung, Testlinks, Preis, Freigabe nach Messlatte, Einreichen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 10
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Testversion 140 (Umbau nach „Mein Film 12“)",
+   "art": "Testversion",
+   "version": "140",
+   "datum": "2026-12-11",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/project-thread-e4wcma/Apps/Wiederwert",
+   "beschreibung": "In TestFlight; neue Oberfläche mit Übersicht, vier Kacheln, Börsen mit Häkchen."
+  },
+  {
+   "titel": "Sprachauswahl und 6 neue Sprachen",
+   "art": "Bericht",
+   "version": "141-Vorstufe",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Sources/L10n.swift",
+   "beschreibung": "Profil → Sprache; Texte in DE, EN, FR, ES, IT, PT, NL, PL."
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Wiederwert wird nur fertig gemacht (Testlinks), keine neue Großbaustelle.",
+   "datum": "2026-12-13",
+   "quelle": "docs/LEITBILD_VERFAHREN.md"
+  },
+  {
+   "text": "Alle Apps in 8 Sprachen mit Sprachauswahl in der App.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md 04:30/04:40"
+  },
+  {
+   "text": "Kein Passwort-Login bei Börsen, kein automatisches Einstellen; eBay nur hinter BoerseSafety.connectingAvailable.",
+   "datum": "2026-12-11",
+   "quelle": "koordination/entscheidungen/wiederwert.md"
+  },
+  {
+   "text": "Neue Oberfläche zuerst nur in TestFlight; für alle nur mit Ja je Stufe.",
+   "datum": "2026-12-06",
+   "quelle": "Apps/Wiederwert/SOLL.md"
+  },
+  {
+   "text": "Keine Webfassung jetzt; Reihenfolge DE iPhone → iPad/Mac → AT → CH.",
+   "datum": "2026-12-07",
+   "quelle": "Masterplan E7/E8"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Sprachauswahl eingebaut, Texte in 6 weitere Sprachen übersetzt (FR, ES, IT, PT, NL, PL)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Chat „1 App-Programmierung › Wiederwert“ angelegt, Übergabe und Gesprächsbuch angelegt."
+  },
+  {
+   "datum": "2026-12-11",
+   "text": "Testversion 140 nach „Mein Film 12“ auf TestFlight."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Übergabe",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/UEBERGABE.md"
+  },
+  {
+   "titel": "Gesprächsbuch",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
+  }
+ ],
+ "aktualisiert": "2026-12-14T15:00:00Z",
+ "von": "1 App-Programmierung › Wiederwert (Konto 1)"
+}
