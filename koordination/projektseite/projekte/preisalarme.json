@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
  "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
- "aktualisiert": "2026-12-14 21:00 Wien",
+ "aktualisiert": "2026-12-14 22:00 Wien",
  "von": "1 App-Programmierung › Preisalarme (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 35,
- "stand": "Erste Fassung gebaut (Wache-Liste, Hinzufügen per Foto/Link/Hand, Preistreppe, Nachkauf-Wache, 8 Sprachen, Tests). Prüflauf 49332429589 läuft.",
+ "fortschritt": 45,
+ "stand": "Erste Fassung gebaut; Entwürfe Runde 1 (5 Grundstile, 6 Bildschirme × 5) mit blinder Bewertung: Platz 1 Pegellatte; Astra angefragt; Store-Texte Grundfassung. Prüflauf wartet auf Mac-Rechner.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten; Entwürfe (5 Grundstile, je Bildschirm Marktführer + 4 eigene) und Astra-Abstimmung.",
+ "naechstes": "Prüflauf auswerten, Platz 1 einbauen, Astra-Abstimmung (Teil 2).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -116,36 +116,36 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
    "link": ""
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
    "link": ""
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Platz 1 vorab freigegeben; Astra-Runde läuft",
    "link": ""
   },
   {
@@ -258,9 +258,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "STORE.md Grundfassung 8 Sprachen",
    "link": ""
   },
   {
@@ -372,6 +372,10 @@
   {
    "datum": "2026-12-14",
    "text": "Erste Fassung gebaut, Prüflauf gestartet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe Runde 1 und blinde Bewertung; Astra angefragt."
   }
  ],
  "ergebnisse": [
@@ -399,6 +403,13 @@
   {
    "titel": "Datenschutz und Hilfe",
    "repo_pfad": "docs/preiswacht/privacy.html",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwurfsseite Runde 1",
+   "repo_pfad": "Apps/Preiswacht/entwuerfe/auswahl.html",
    "zweig": "claude/preisalarme-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
