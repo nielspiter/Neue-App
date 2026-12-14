@@ -1,484 +1,496 @@
 {
- "id": "laufen",
- "name": "Laufen & Rad",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
- "kurz": "Hausrunde: privates Lauf- und Rad-Tagebuch ohne Konto; erkennt Ihre wiederholten Runden und vergleicht nur mit Ihnen selbst.",
- "aktualisiert": "2026-12-14 21:20 Wien",
- "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
- "ampel": "gruen",
- "fortschritt": 22,
- "stand": "Leitbild, Soll, Entwürfe fertig; Platz 1 je Bildschirm fest (Stil Startnummer); Bau beginnt. Astra wartet auf OpenAI-Guthaben.",
- "stand_datum": "2026-12-14",
- "naechstes": "App-Gerüst bauen (Heute, Aufzeichnen, Runden) mit Platz 1.",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Strava = Branchenführer (415–490 Mio. $ 2025, US-Führer, DE Top-3)",
-   "link": "Apps/Hausrunde/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menüleiste, Aufzeichnen in 5 Tipps, Bezahlseite beschrieben",
-   "link": "Apps/Hausrunde/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe/Presse zu Record-Umbau und Menüleiste gelesen",
-   "link": "Apps/Hausrunde/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob GPS/Motivation; Klage Bezahlschranke, Preis, Kündigung, Datenschutz",
-   "link": "Apps/Hausrunde/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md gestellt",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste mit Quellen in LEITBILD.md",
-   "link": "Apps/Hausrunde/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md fertig",
-   "link": "Apps/Hausrunde/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md: Hausrunden + Wochenband + privat ohne Konto; Kein KI-Look",
-   "link": "Apps/Hausrunde/SOLL.md",
-   "stunden": 1.5,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Vorschlag dock/counter/rows/… in APP.md",
-   "link": "Apps/Hausrunde/SOLL.md",
-   "stunden": 0.3,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm (6) Marktführer-Nachzeichnung + 4 eigene Varianten",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile, 6×5 Varianten, Empfehlung Startnummer",
-   "link": "Apps/Hausrunde/entwuerfe/auswahl.html",
-   "stunden": 4,
-   "stunden_ist": 4
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Astra entwirft mit: ≥ 1 Grundstil + 2 Varianten je Bildschirm (unabhängig)",
-   "status": "blockiert",
-   "datum": "",
-   "ergebnis": "Auftrag eingereiht; OpenAI-Guthaben leer (Hürde)",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Gemeinsame Bewertung Claude + Astra (A–F, Abstand, KI-Look), bis 3 Runden, Platz 1",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Claude + blinder Zweitbewerter: Platz 1 je Bildschirm, alle „klar andere App“; Astra-Nachbewertung folgt",
-   "link": "Apps/Hausrunde/entwuerfe/bewertung.md",
-   "stunden": 1.5,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Platz 1 gilt als freigegeben (Vorab-Zusage 18:15) – sofort bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 gilt als freigegeben; Bau beginnt",
-   "link": "",
-   "stunden": 0.2
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21,
-   "stunden": 1
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.2
-  },
-  {
-   "nr": 30,
-   "phase": "Bau",
-   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen), sofort wirksam",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 31,
-   "phase": "Bau",
-   "titel": "GPS-Aufzeichnung mit Auto-Pause, Live-Werte, Sperrbildschirm-Anzeige",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
-  },
-  {
-   "nr": 32,
-   "phase": "Bau",
-   "titel": "Hausrunden-Erkennung auf dem Gerät + Live-Abstand zur Bestzeit",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
-  },
-  {
-   "nr": 33,
-   "phase": "Bau",
-   "titel": "Import/Export Apple Health, GPX-Export, Teilen als Bild mit Wohnungs-Schutzzone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 34,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Apple 4.3 volle Kategorie – eigener Nutzen im Store-Text und Prüfnotiz",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 35,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Standort im Hintergrund + Apple Health – Zweck-Texte und Datenschutz-Angaben",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 36,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Name „Hausrunde“ – Marken- und App-Store-Suche",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 37,
-   "phase": "Zweiter Schritt",
-   "titel": "Webansicht + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 12
-  },
-  {
-   "nr": 38,
-   "phase": "Entwürfe",
-   "titel": "Stile Zielfoto und Höhenlinie ersetzen (Gegenprobe: KI-Standard)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
+  "id": "laufen",
+  "name": "Laufen & Rad",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
+  "kurz": "Hausrunde: privates Lauf- und Rad-Tagebuch ohne Konto; erkennt Ihre wiederholten Runden und vergleicht nur mit Ihnen selbst.",
+  "aktualisiert": "2026-12-14T22:10",
+  "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
+  "ampel": "gruen",
+  "fortschritt": 45,
+  "stand": "App gebaut nach Platz 1 (Stil Startnummer): Heute, Aufzeichnen, Auswertung, Runden, Verlauf, Ich, 8 Sprachen. Erster Prüflauf auf GitHub läuft.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Prüflauf auswerten und Fehler beheben, dann Testversion (TestFlight).",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Strava = Branchenführer (415–490 Mio. $ 2025, US-Führer, DE Top-3)",
+      "link": "Apps/Hausrunde/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menüleiste, Aufzeichnen in 5 Tipps, Bezahlseite beschrieben",
+      "link": "Apps/Hausrunde/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe/Presse zu Record-Umbau und Menüleiste gelesen",
+      "link": "Apps/Hausrunde/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob GPS/Motivation; Klage Bezahlschranke, Preis, Kündigung, Datenschutz",
+      "link": "Apps/Hausrunde/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md gestellt",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste mit Quellen in LEITBILD.md",
+      "link": "Apps/Hausrunde/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "LEITBILD.md fertig",
+      "link": "Apps/Hausrunde/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md: Hausrunden + Wochenband + privat ohne Konto; Kein KI-Look",
+      "link": "Apps/Hausrunde/SOLL.md",
+      "stunden": 1.5,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Vorschlag dock/counter/rows/… in APP.md",
+      "link": "Apps/Hausrunde/SOLL.md",
+      "stunden": 0.3,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm (6) Marktführer-Nachzeichnung + 4 eigene Varianten",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile, 6×5 Varianten, Empfehlung Startnummer",
+      "link": "Apps/Hausrunde/entwuerfe/auswahl.html",
+      "stunden": 4,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Astra entwirft mit: ≥ 1 Grundstil + 2 Varianten je Bildschirm (unabhängig)",
+      "status": "blockiert",
+      "datum": "",
+      "ergebnis": "Auftrag eingereiht; OpenAI-Guthaben leer (Hürde)",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Gemeinsame Bewertung Claude + Astra (A–F, Abstand, KI-Look), bis 3 Runden, Platz 1",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Claude + blinder Zweitbewerter: Platz 1 je Bildschirm, alle „klar andere App“; Astra-Nachbewertung folgt",
+      "link": "Apps/Hausrunde/entwuerfe/bewertung.md",
+      "stunden": 1.5,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Platz 1 gilt als freigegeben (Vorab-Zusage 18:15) – sofort bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 gilt als freigegeben; Bau beginnt",
+      "link": "",
+      "stunden": 0.2
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Ordner, project.yml, Rezept, Stil „Startnummer“ zentral (Style.swift), Schriften Oswald/Jost",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menüleiste Heute · Runden · [Start] · Verlauf · Ich; Heute mit drei Startnummern, Wochenband, Hausrunden-Tafel",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Aufzeichnen (Abstand zur Bestzeit groß, Bestzeit-Ich-Leiste, Pause, Ende halten) und Auswertung (Abschnitte gegen Bestzeit, Höhenprofil, Speichern)",
+      "link": "",
+      "stunden": 8,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Runden mit Startnummern + Mini-Strichen, Verlauf mit Wochenbändern, Monat/Jahr (Plus), Ich mit Wochenziel, Bestleistungen, Export",
+      "link": "",
+      "stunden": 6,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Plus: Live-Abstand, Abschnitts-Vergleich, Monat/Jahr; Aufzeichnen, Verlauf, Export bleiben gratis",
+      "link": "",
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "156 Texte in 8 Sprachen, check_strings grün; Datenschutz-/Hilfeseite docs/hausrunde/",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21,
+      "stunden": 1
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "in_arbeit",
+      "datum": "",
+      "ergebnis": "CI-Lauf 49392460143 gestartet (Commit 27d607ed)",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.2
+    },
+    {
+      "nr": 30,
+      "phase": "Bau",
+      "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen), sofort wirksam",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ich → Sprache, sofort wirksam",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 31,
+      "phase": "Bau",
+      "titel": "GPS-Aufzeichnung mit Auto-Pause, Live-Werte, Sperrbildschirm-Anzeige",
+      "status": "in_arbeit",
+      "datum": "",
+      "ergebnis": "GPS mit Auto-Pause und Live-Werten gebaut; Sperrbildschirm-Anzeige folgt",
+      "link": "",
+      "stunden": 8
+    },
+    {
+      "nr": 32,
+      "phase": "Bau",
+      "titel": "Hausrunden-Erkennung auf dem Gerät + Live-Abstand zur Bestzeit",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Erkennung nach dem Speichern und unterwegs ab 400 m, Live-Abstand; 9 Tests",
+      "link": "",
+      "stunden": 8,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 33,
+      "phase": "Bau",
+      "titel": "Import/Export Apple Health, GPX-Export, Teilen als Bild mit Wohnungs-Schutzzone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 34,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Apple 4.3 volle Kategorie – eigener Nutzen im Store-Text und Prüfnotiz",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 35,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Standort im Hintergrund + Apple Health – Zweck-Texte und Datenschutz-Angaben",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 36,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name „Hausrunde“ – Marken- und App-Store-Suche",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 37,
+      "phase": "Zweiter Schritt",
+      "titel": "Webansicht + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 12
+    },
+    {
+      "nr": 38,
+      "phase": "Entwürfe",
+      "titel": "Stile Zielfoto und Höhenlinie ersetzen (Gegenprobe: KI-Standard)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.5
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwürfe + Astra-Abstimmung, Platz 1 fest",
+      "datum": "2026-12-16",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion auf TestFlight",
+      "datum": "2026-12-22",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet, 8 Sprachen geprüft",
+      "datum": "2027-01-08",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store (nach Ihrem Ja)",
+      "datum": "2027-01-25",
+      "status": "offen",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    "Leitbild Strava (Annahme 14.12.)",
+    "Arbeitsname Hausrunde (Annahme)",
+    "Nichts verlässt das Handy",
+    "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Bau: App-Gerüst mit allen 6 Bildschirmen nach Platz 1, GPS-Aufzeichnung, Hausrunden-Erkennung, 8 Sprachen; erster Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Start: Leitbild Strava, Soll Hausrunde, Hürden, Video-Auftrag; Entwürfe begonnen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwürfe fertig, blind zweitbewertet; Platz 1 fest."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild Strava",
+      "repo_pfad": "Apps/Hausrunde/LEITBILD.md",
+      "zweig": "claude/laufen-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "repo_pfad": "Apps/Hausrunde/SOLL.md",
+      "zweig": "claude/laufen-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe (5 Stile, 6 Bildschirme × 5)",
+      "repo_pfad": "Apps/Hausrunde/entwuerfe/auswahl.html",
+      "zweig": "claude/laufen-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id_anmeldung": "ja",
+    "icloud_abgleich": "nein (eigenes Strava-Konto/Server)",
+    "webversion": "ja (strava.com)",
+    "zweiter_schritt": "Webansicht + Apple-ID + iCloud-Abgleich"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Entwürfe + Astra-Abstimmung, Platz 1 fest",
-   "datum": "2026-12-16",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion auf TestFlight",
-   "datum": "2026-12-22",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet, 8 Sprachen geprüft",
-   "datum": "2027-01-08",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store (nach Ihrem Ja)",
-   "datum": "2027-01-25",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  "Leitbild Strava (Annahme 14.12.)",
-  "Arbeitsname Hausrunde (Annahme)",
-  "Nichts verlässt das Handy",
-  "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Start: Leitbild Strava, Soll Hausrunde, Hürden, Video-Auftrag; Entwürfe begonnen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwürfe fertig, blind zweitbewertet; Platz 1 fest."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild Strava",
-   "repo_pfad": "Apps/Hausrunde/LEITBILD.md",
-   "zweig": "claude/laufen-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "repo_pfad": "Apps/Hausrunde/SOLL.md",
-   "zweig": "claude/laufen-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe (5 Stile, 6 Bildschirme × 5)",
-   "repo_pfad": "Apps/Hausrunde/entwuerfe/auswahl.html",
-   "zweig": "claude/laufen-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  }
- ],
- "leitbild_info": {
-  "apple_id_anmeldung": "ja",
-  "icloud_abgleich": "nein (eigenes Strava-Konto/Server)",
-  "webversion": "ja (strava.com)",
-  "zweiter_schritt": "Webansicht + Apple-ID + iCloud-Abgleich"
- }
 }
