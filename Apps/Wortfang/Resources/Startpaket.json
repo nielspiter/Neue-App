@@ -1,11 +1,14 @@
 {
- "_hinweis": "Startpaket Wortfang, selbst erstellt (keine Lizenz nötig). Je Sprache: [Artikel, Grundform, Mehrzahl mit Artikel, Beispielsatz]. Vor Freigabe Prüfliste je Sprache (SOLL Abschnitt 4).",
+ "_hinweis": "Startpaket Wortfang, selbst erstellt (keine Lizenz nötig). Sprachen: de, en, es, fr, it, pt (Portugal), nl, pl. Je Sprache: [Artikel, Grundform, Mehrzahl mit Artikel, Beispielsatz]. Vor Freigabe Prüfliste je Sprache (SOLL Abschnitt 4).",
  "languages": [
   "de",
   "en",
   "es",
   "fr",
-  "it"
+  "it",
+  "pt",
+  "nl",
+  "pl"
  ],
  "scenes": [
   {
@@ -44,6 +47,24 @@
        "café",
        "los cafés",
        "Un café, por favor."
+      ],
+      "pt": [
+       "o",
+       "café",
+       "os cafés",
+       "Um café, por favor."
+      ],
+      "nl": [
+       "de",
+       "koffie",
+       "de koffies",
+       "Een koffie, alstublieft."
+      ],
+      "pl": [
+       "",
+       "kawa",
+       "kawy",
+       "Poproszę kawę."
       ]
      }
     },
@@ -79,6 +100,24 @@
        "taza",
        "las tazas",
        "La taza está caliente."
+      ],
+      "pt": [
+       "a",
+       "chávena",
+       "as chávenas",
+       "A chávena está quente."
+      ],
+      "nl": [
+       "het",
+       "kopje",
+       "de kopjes",
+       "Het kopje is heet."
+      ],
+      "pl": [
+       "",
+       "filiżanka",
+       "filiżanki",
+       "Filiżanka jest gorąca."
       ]
      }
     },
@@ -114,6 +153,24 @@
        "azúcar",
        "",
        "Con azúcar, por favor."
+      ],
+      "pt": [
+       "o",
+       "açúcar",
+       "",
+       "Com açúcar, por favor."
+      ],
+      "nl": [
+       "de",
+       "suiker",
+       "",
+       "Met suiker, alstublieft."
+      ],
+      "pl": [
+       "",
+       "cukier",
+       "",
+       "Z cukrem, proszę."
       ]
      }
     },
@@ -149,6 +206,24 @@
        "cuenta",
        "las cuentas",
        "La cuenta, por favor."
+      ],
+      "pt": [
+       "a",
+       "conta",
+       "as contas",
+       "A conta, por favor."
+      ],
+      "nl": [
+       "de",
+       "rekening",
+       "de rekeningen",
+       "De rekening, alstublieft."
+      ],
+      "pl": [
+       "",
+       "rachunek",
+       "rachunki",
+       "Poproszę rachunek."
       ]
      }
     },
@@ -184,6 +259,24 @@
        "mesa",
        "las mesas",
        "¿Está libre esta mesa?"
+      ],
+      "pt": [
+       "a",
+       "mesa",
+       "as mesas",
+       "Esta mesa está livre?"
+      ],
+      "nl": [
+       "de",
+       "tafel",
+       "de tafels",
+       "Is deze tafel vrij?"
+      ],
+      "pl": [
+       "",
+       "stolik",
+       "stoliki",
+       "Czy ten stolik jest wolny?"
       ]
      }
     },
@@ -219,6 +312,24 @@
        "cruasán",
        "los cruasanes",
        "Tomo un cruasán."
+      ],
+      "pt": [
+       "o",
+       "croissant",
+       "os croissants",
+       "Quero um croissant."
+      ],
+      "nl": [
+       "de",
+       "croissant",
+       "de croissants",
+       "Ik neem een croissant."
+      ],
+      "pl": [
+       "",
+       "rogalik",
+       "rogaliki",
+       "Poproszę rogalik."
       ]
      }
     }
@@ -260,6 +371,24 @@
        "tren",
        "los trenes",
        "El tren llega tarde."
+      ],
+      "pt": [
+       "o",
+       "comboio",
+       "os comboios",
+       "O comboio está atrasado."
+      ],
+      "nl": [
+       "de",
+       "trein",
+       "de treinen",
+       "De trein heeft vertraging."
+      ],
+      "pl": [
+       "",
+       "pociąg",
+       "pociągi",
+       "Pociąg jest opóźniony."
       ]
      }
     },
@@ -295,6 +424,24 @@
        "billete",
        "los billetes",
        "Un billete para Roma, por favor."
+      ],
+      "pt": [
+       "o",
+       "bilhete",
+       "os bilhetes",
+       "Um bilhete para Roma, por favor."
+      ],
+      "nl": [
+       "het",
+       "kaartje",
+       "de kaartjes",
+       "Een kaartje naar Rome, alstublieft."
+      ],
+      "pl": [
+       "",
+       "bilet",
+       "bilety",
+       "Poproszę bilet do Rzymu."
       ]
      }
     },
@@ -330,6 +477,24 @@
        "andén",
        "los andenes",
        "El tren sale del andén tres."
+      ],
+      "pt": [
+       "a",
+       "linha",
+       "as linhas",
+       "O comboio parte da linha três."
+      ],
+      "nl": [
+       "het",
+       "spoor",
+       "de sporen",
+       "De trein vertrekt van spoor drie."
+      ],
+      "pl": [
+       "",
+       "peron",
+       "perony",
+       "Pociąg odjeżdża z peronu trzeciego."
       ]
      }
     },
@@ -365,6 +530,24 @@
        "horario",
        "los horarios",
        "¿Dónde está el horario?"
+      ],
+      "pt": [
+       "o",
+       "horário",
+       "os horários",
+       "Onde está o horário?"
+      ],
+      "nl": [
+       "de",
+       "dienstregeling",
+       "de dienstregelingen",
+       "Waar is de dienstregeling?"
+      ],
+      "pl": [
+       "",
+       "rozkład jazdy",
+       "rozkłady jazdy",
+       "Gdzie jest rozkład jazdy?"
       ]
      }
     },
@@ -400,6 +583,24 @@
        "maleta",
        "las maletas",
        "Mi maleta pesa mucho."
+      ],
+      "pt": [
+       "a",
+       "mala",
+       "as malas",
+       "A minha mala é pesada."
+      ],
+      "nl": [
+       "de",
+       "koffer",
+       "de koffers",
+       "Mijn koffer is zwaar."
+      ],
+      "pl": [
+       "",
+       "walizka",
+       "walizki",
+       "Moja walizka jest ciężka."
       ]
      }
     },
@@ -435,6 +636,24 @@
        "salida",
        "las salidas",
        "La salida está a la izquierda."
+      ],
+      "pt": [
+       "a",
+       "saída",
+       "as saídas",
+       "A saída é à esquerda."
+      ],
+      "nl": [
+       "de",
+       "uitgang",
+       "de uitgangen",
+       "De uitgang is links."
+      ],
+      "pl": [
+       "",
+       "wyjście",
+       "wyjścia",
+       "Wyjście jest po lewej."
       ]
      }
     }
@@ -476,6 +695,24 @@
        "pan",
        "los panes",
        "El pan está fresco."
+      ],
+      "pt": [
+       "o",
+       "pão",
+       "os pães",
+       "O pão está fresco."
+      ],
+      "nl": [
+       "het",
+       "brood",
+       "de broden",
+       "Het brood is vers."
+      ],
+      "pl": [
+       "",
+       "chleb",
+       "chleby",
+       "Chleb jest świeży."
       ]
      }
     },
@@ -511,6 +748,24 @@
        "leche",
        "",
        "Necesito leche."
+      ],
+      "pt": [
+       "o",
+       "leite",
+       "",
+       "Preciso de leite."
+      ],
+      "nl": [
+       "de",
+       "melk",
+       "",
+       "Ik heb melk nodig."
+      ],
+      "pl": [
+       "",
+       "mleko",
+       "",
+       "Potrzebuję mleka."
       ]
      }
     },
@@ -546,6 +801,24 @@
        "manzana",
        "las manzanas",
        "Un kilo de manzanas, por favor."
+      ],
+      "pt": [
+       "a",
+       "maçã",
+       "as maçãs",
+       "Um quilo de maçãs, por favor."
+      ],
+      "nl": [
+       "de",
+       "appel",
+       "de appels",
+       "Een kilo appels, alstublieft."
+      ],
+      "pl": [
+       "",
+       "jabłko",
+       "jabłka",
+       "Kilo jabłek, proszę."
       ]
      }
     },
@@ -581,6 +854,24 @@
        "caja",
        "las cajas",
        "La caja está allí."
+      ],
+      "pt": [
+       "a",
+       "caixa",
+       "as caixas",
+       "A caixa é ali."
+      ],
+      "nl": [
+       "de",
+       "kassa",
+       "de kassa's",
+       "De kassa is daar."
+      ],
+      "pl": [
+       "",
+       "kasa",
+       "kasy",
+       "Kasa jest tam."
       ]
      }
     },
@@ -616,6 +907,24 @@
        "bolsa",
        "las bolsas",
        "¿Necesita una bolsa?"
+      ],
+      "pt": [
+       "o",
+       "saco",
+       "os sacos",
+       "Precisa de um saco?"
+      ],
+      "nl": [
+       "de",
+       "tas",
+       "de tassen",
+       "Heeft u een tas nodig?"
+      ],
+      "pl": [
+       "",
+       "torba",
+       "torby",
+       "Czy podać torbę?"
       ]
      }
     },
@@ -651,6 +960,24 @@
        "queso",
        "los quesos",
        "El queso está rico."
+      ],
+      "pt": [
+       "o",
+       "queijo",
+       "os queijos",
+       "O queijo é delicioso."
+      ],
+      "nl": [
+       "de",
+       "kaas",
+       "de kazen",
+       "De kaas is lekker."
+      ],
+      "pl": [
+       "",
+       "ser",
+       "sery",
+       "Ser jest pyszny."
       ]
      }
     }
@@ -692,6 +1019,24 @@
        "médico",
        "los médicos",
        "Necesito un médico."
+      ],
+      "pt": [
+       "o",
+       "médico",
+       "os médicos",
+       "Preciso de um médico."
+      ],
+      "nl": [
+       "de",
+       "dokter",
+       "de dokters",
+       "Ik heb een dokter nodig."
+      ],
+      "pl": [
+       "",
+       "lekarz",
+       "lekarze",
+       "Potrzebuję lekarza."
       ]
      }
     },
@@ -727,6 +1072,24 @@
        "cabeza",
        "las cabezas",
        "Me duele la cabeza."
+      ],
+      "pt": [
+       "a",
+       "cabeça",
+       "as cabeças",
+       "Dói-me a cabeça."
+      ],
+      "nl": [
+       "het",
+       "hoofd",
+       "de hoofden",
+       "Mijn hoofd doet pijn."
+      ],
+      "pl": [
+       "",
+       "głowa",
+       "głowy",
+       "Boli mnie głowa."
       ]
      }
     },
@@ -762,6 +1125,24 @@
        "fiebre",
        "las fiebres",
        "Tengo fiebre."
+      ],
+      "pt": [
+       "a",
+       "febre",
+       "as febres",
+       "Tenho febre."
+      ],
+      "nl": [
+       "de",
+       "koorts",
+       "",
+       "Ik heb koorts."
+      ],
+      "pl": [
+       "",
+       "gorączka",
+       "",
+       "Mam gorączkę."
       ]
      }
     },
@@ -797,6 +1178,24 @@
        "cita",
        "las citas",
        "Tengo una cita a las nueve."
+      ],
+      "pt": [
+       "a",
+       "consulta",
+       "as consultas",
+       "Tenho uma consulta às nove."
+      ],
+      "nl": [
+       "de",
+       "afspraak",
+       "de afspraken",
+       "Ik heb om negen uur een afspraak."
+      ],
+      "pl": [
+       "",
+       "wizyta",
+       "wizyty",
+       "Mam wizytę o dziewiątej."
       ]
      }
     },
@@ -832,6 +1231,24 @@
        "barriga",
        "las barrigas",
        "Me duele la barriga."
+      ],
+      "pt": [
+       "a",
+       "barriga",
+       "as barrigas",
+       "Dói-me a barriga."
+      ],
+      "nl": [
+       "de",
+       "buik",
+       "de buiken",
+       "Mijn buik doet pijn."
+      ],
+      "pl": [
+       "",
+       "brzuch",
+       "brzuchy",
+       "Boli mnie brzuch."
       ]
      }
     },
@@ -867,6 +1284,24 @@
        "receta",
        "las recetas",
        "Aquí tiene su receta."
+      ],
+      "pt": [
+       "a",
+       "receita",
+       "as receitas",
+       "Aqui está a sua receita."
+      ],
+      "nl": [
+       "het",
+       "recept",
+       "de recepten",
+       "Hier is uw recept."
+      ],
+      "pl": [
+       "",
+       "recepta",
+       "recepty",
+       "Oto pana recepta."
       ]
      }
     }
@@ -908,6 +1343,24 @@
        "habitación",
        "las habitaciones",
        "He reservado una habitación."
+      ],
+      "pt": [
+       "o",
+       "quarto",
+       "os quartos",
+       "Reservei um quarto."
+      ],
+      "nl": [
+       "de",
+       "kamer",
+       "de kamers",
+       "Ik heb een kamer gereserveerd."
+      ],
+      "pl": [
+       "",
+       "pokój",
+       "pokoje",
+       "Mam rezerwację na pokój."
       ]
      }
     },
@@ -943,6 +1396,24 @@
        "llave",
        "las llaves",
        "Aquí tiene su llave."
+      ],
+      "pt": [
+       "a",
+       "chave",
+       "as chaves",
+       "Aqui está a sua chave."
+      ],
+      "nl": [
+       "de",
+       "sleutel",
+       "de sleutels",
+       "Hier is uw sleutel."
+      ],
+      "pl": [
+       "",
+       "klucz",
+       "klucze",
+       "Oto pana klucz."
       ]
      }
     },
@@ -978,6 +1449,24 @@
        "cama",
        "las camas",
        "La cama es cómoda."
+      ],
+      "pt": [
+       "a",
+       "cama",
+       "as camas",
+       "A cama é confortável."
+      ],
+      "nl": [
+       "het",
+       "bed",
+       "de bedden",
+       "Het bed is comfortabel."
+      ],
+      "pl": [
+       "",
+       "łóżko",
+       "łóżka",
+       "Łóżko jest wygodne."
       ]
      }
     },
@@ -1013,6 +1502,24 @@
        "desayuno",
        "los desayunos",
        "¿A qué hora es el desayuno?"
+      ],
+      "pt": [
+       "o",
+       "pequeno-almoço",
+       "os pequenos-almoços",
+       "A que horas é o pequeno-almoço?"
+      ],
+      "nl": [
+       "het",
+       "ontbijt",
+       "de ontbijten",
+       "Hoe laat is het ontbijt?"
+      ],
+      "pl": [
+       "",
+       "śniadanie",
+       "śniadania",
+       "O której jest śniadanie?"
       ]
      }
     },
@@ -1048,6 +1555,24 @@
        "toalla",
        "las toallas",
        "Necesito una toalla."
+      ],
+      "pt": [
+       "a",
+       "toalha",
+       "as toalhas",
+       "Preciso de uma toalha."
+      ],
+      "nl": [
+       "de",
+       "handdoek",
+       "de handdoeken",
+       "Ik heb een handdoek nodig."
+      ],
+      "pl": [
+       "",
+       "ręcznik",
+       "ręczniki",
+       "Potrzebuję ręcznika."
       ]
      }
     },
@@ -1083,6 +1608,24 @@
        "ascensor",
        "los ascensores",
        "El ascensor está allí."
+      ],
+      "pt": [
+       "o",
+       "elevador",
+       "os elevadores",
+       "O elevador é ali."
+      ],
+      "nl": [
+       "de",
+       "lift",
+       "de liften",
+       "De lift is daar."
+      ],
+      "pl": [
+       "",
+       "winda",
+       "windy",
+       "Winda jest tam."
       ]
      }
     }
@@ -1124,6 +1667,24 @@
        "carta",
        "las cartas",
        "La carta, por favor."
+      ],
+      "pt": [
+       "a",
+       "ementa",
+       "as ementas",
+       "A ementa, por favor."
+      ],
+      "nl": [
+       "de",
+       "menukaart",
+       "de menukaarten",
+       "De menukaart, alstublieft."
+      ],
+      "pl": [
+       "",
+       "karta",
+       "karty",
+       "Poproszę kartę."
       ]
      }
     },
@@ -1159,6 +1720,24 @@
        "agua",
        "las aguas",
        "Un vaso de agua, por favor."
+      ],
+      "pt": [
+       "a",
+       "água",
+       "",
+       "Um copo de água, por favor."
+      ],
+      "nl": [
+       "het",
+       "water",
+       "",
+       "Een glas water, alstublieft."
+      ],
+      "pl": [
+       "",
+       "woda",
+       "",
+       "Poproszę szklankę wody."
       ]
      }
     },
@@ -1194,6 +1773,24 @@
        "vaso",
        "los vasos",
        "Otro vaso, por favor."
+      ],
+      "pt": [
+       "o",
+       "copo",
+       "os copos",
+       "Mais um copo, por favor."
+      ],
+      "nl": [
+       "het",
+       "glas",
+       "de glazen",
+       "Nog een glas, alstublieft."
+      ],
+      "pl": [
+       "",
+       "szklanka",
+       "szklanki",
+       "Poproszę jeszcze jedną szklankę."
       ]
      }
     },
@@ -1229,6 +1826,24 @@
        "plato",
        "los platos",
        "El plato está vacío."
+      ],
+      "pt": [
+       "o",
+       "prato",
+       "os pratos",
+       "O prato está vazio."
+      ],
+      "nl": [
+       "het",
+       "bord",
+       "de borden",
+       "Het bord is leeg."
+      ],
+      "pl": [
+       "",
+       "talerz",
+       "talerze",
+       "Talerz jest pusty."
       ]
      }
     },
@@ -1264,6 +1879,24 @@
        "cuchillo",
        "los cuchillos",
        "¿Me da un cuchillo?"
+      ],
+      "pt": [
+       "a",
+       "faca",
+       "as facas",
+       "Pode trazer-me uma faca?"
+      ],
+      "nl": [
+       "het",
+       "mes",
+       "de messen",
+       "Mag ik een mes?"
+      ],
+      "pl": [
+       "",
+       "nóż",
+       "noże",
+       "Czy mogę prosić o nóż?"
       ]
      }
     },
@@ -1299,6 +1932,24 @@
        "vino",
        "los vinos",
        "Una copa de vino tinto, por favor."
+      ],
+      "pt": [
+       "o",
+       "vinho",
+       "os vinhos",
+       "Um copo de vinho tinto, por favor."
+      ],
+      "nl": [
+       "de",
+       "wijn",
+       "de wijnen",
+       "Een glas rode wijn, alstublieft."
+      ],
+      "pl": [
+       "",
+       "wino",
+       "wina",
+       "Poproszę kieliszek czerwonego wina."
       ]
      }
     }
@@ -1340,6 +1991,24 @@
        "farmacia",
        "las farmacias",
        "¿Dónde está la farmacia más cercana?"
+      ],
+      "pt": [
+       "a",
+       "farmácia",
+       "as farmácias",
+       "Onde é a farmácia mais próxima?"
+      ],
+      "nl": [
+       "de",
+       "apotheek",
+       "de apotheken",
+       "Waar is de dichtstbijzijnde apotheek?"
+      ],
+      "pl": [
+       "",
+       "apteka",
+       "apteki",
+       "Gdzie jest najbliższa apteka?"
       ]
      }
     },
@@ -1375,6 +2044,24 @@
        "pastilla",
        "las pastillas",
        "Una pastilla al día."
+      ],
+      "pt": [
+       "o",
+       "comprimido",
+       "os comprimidos",
+       "Um comprimido por dia."
+      ],
+      "nl": [
+       "de",
+       "tablet",
+       "de tabletten",
+       "Eén tablet per dag."
+      ],
+      "pl": [
+       "",
+       "tabletka",
+       "tabletki",
+       "Jedna tabletka dziennie."
       ]
      }
     },
@@ -1410,6 +2097,24 @@
        "tirita",
        "las tiritas",
        "¿Tiene tiritas?"
+      ],
+      "pt": [
+       "o",
+       "penso rápido",
+       "os pensos rápidos",
+       "Tem pensos rápidos?"
+      ],
+      "nl": [
+       "de",
+       "pleister",
+       "de pleisters",
+       "Heeft u pleisters?"
+      ],
+      "pl": [
+       "",
+       "plaster",
+       "plastry",
+       "Czy są plastry?"
       ]
      }
     },
@@ -1445,6 +2150,24 @@
        "tos",
        "las toses",
        "Tengo tos."
+      ],
+      "pt": [
+       "a",
+       "tosse",
+       "",
+       "Tenho tosse."
+      ],
+      "nl": [
+       "de",
+       "hoest",
+       "",
+       "Ik heb hoest."
+      ],
+      "pl": [
+       "",
+       "kaszel",
+       "",
+       "Mam kaszel."
       ]
      }
     },
@@ -1480,6 +2203,24 @@
        "crema solar",
        "las cremas solares",
        "Busco crema solar."
+      ],
+      "pt": [
+       "o",
+       "protetor solar",
+       "os protetores solares",
+       "Procuro protetor solar."
+      ],
+      "nl": [
+       "de",
+       "zonnebrandcrème",
+       "de zonnebrandcrèmes",
+       "Ik zoek zonnebrandcrème."
+      ],
+      "pl": [
+       "",
+       "krem do opalania",
+       "kremy do opalania",
+       "Szukam kremu do opalania."
       ]
      }
     },
@@ -1515,6 +2256,24 @@
        "dolor",
        "los dolores",
        "Tengo mucho dolor."
+      ],
+      "pt": [
+       "a",
+       "dor",
+       "as dores",
+       "Tenho muitas dores."
+      ],
+      "nl": [
+       "de",
+       "pijn",
+       "de pijnen",
+       "Ik heb veel pijn."
+      ],
+      "pl": [
+       "",
+       "ból",
+       "bóle",
+       "Mam silny ból."
       ]
      }
     }
@@ -1556,6 +2315,24 @@
        "calle",
        "las calles",
        "Siga esta calle."
+      ],
+      "pt": [
+       "a",
+       "rua",
+       "as ruas",
+       "Siga por esta rua."
+      ],
+      "nl": [
+       "de",
+       "straat",
+       "de straten",
+       "Loop deze straat af."
+      ],
+      "pl": [
+       "",
+       "ulica",
+       "ulice",
+       "Proszę iść tą ulicą."
       ]
      }
     },
@@ -1591,6 +2368,24 @@
        "a la izquierda",
        "",
        "Gire a la izquierda."
+      ],
+      "pt": [
+       "",
+       "à esquerda",
+       "",
+       "Vire à esquerda."
+      ],
+      "nl": [
+       "",
+       "links",
+       "",
+       "Sla linksaf."
+      ],
+      "pl": [
+       "",
+       "w lewo",
+       "",
+       "Proszę skręcić w lewo."
       ]
      }
     },
@@ -1626,6 +2421,24 @@
        "a la derecha",
        "",
        "Luego a la derecha."
+      ],
+      "pt": [
+       "",
+       "à direita",
+       "",
+       "Depois à direita."
+      ],
+      "nl": [
+       "",
+       "rechts",
+       "",
+       "Dan rechts."
+      ],
+      "pl": [
+       "",
+       "w prawo",
+       "",
+       "Potem w prawo."
       ]
      }
     },
@@ -1661,6 +2474,24 @@
        "todo recto",
        "",
        "Siga todo recto."
+      ],
+      "pt": [
+       "",
+       "em frente",
+       "",
+       "Sempre em frente."
+      ],
+      "nl": [
+       "",
+       "rechtdoor",
+       "",
+       "Steeds rechtdoor."
+      ],
+      "pl": [
+       "",
+       "prosto",
+       "",
+       "Cały czas prosto."
       ]
      }
     },
@@ -1696,6 +2527,24 @@
        "semáforo",
        "los semáforos",
        "En el semáforo, a la izquierda."
+      ],
+      "pt": [
+       "o",
+       "semáforo",
+       "os semáforos",
+       "No semáforo, à esquerda."
+      ],
+      "nl": [
+       "het",
+       "stoplicht",
+       "de stoplichten",
+       "Bij het stoplicht links."
+      ],
+      "pl": [
+       "",
+       "światła",
+       "",
+       "Na światłach w lewo."
       ]
      }
     },
@@ -1731,6 +2580,24 @@
        "parada",
        "las paradas",
        "¿Dónde está la parada?"
+      ],
+      "pt": [
+       "a",
+       "paragem",
+       "as paragens",
+       "Onde é a paragem?"
+      ],
+      "nl": [
+       "de",
+       "halte",
+       "de haltes",
+       "Waar is de halte?"
+      ],
+      "pl": [
+       "",
+       "przystanek",
+       "przystanki",
+       "Gdzie jest przystanek?"
       ]
      }
     }
@@ -1772,6 +2639,24 @@
        "nevera",
        "las neveras",
        "La leche está en la nevera."
+      ],
+      "pt": [
+       "o",
+       "frigorífico",
+       "os frigoríficos",
+       "O leite está no frigorífico."
+      ],
+      "nl": [
+       "de",
+       "koelkast",
+       "de koelkasten",
+       "De melk staat in de koelkast."
+      ],
+      "pl": [
+       "",
+       "lodówka",
+       "lodówki",
+       "Mleko jest w lodówce."
       ]
      }
     },
@@ -1807,6 +2692,24 @@
        "cocina",
        "las cocinas",
        "La cocina todavía está encendida."
+      ],
+      "pt": [
+       "o",
+       "fogão",
+       "os fogões",
+       "O fogão ainda está ligado."
+      ],
+      "nl": [
+       "het",
+       "fornuis",
+       "de fornuizen",
+       "Het fornuis staat nog aan."
+      ],
+      "pl": [
+       "",
+       "kuchenka",
+       "kuchenki",
+       "Kuchenka jest jeszcze włączona."
       ]
      }
     },
@@ -1842,6 +2745,24 @@
        "olla",
        "las ollas",
        "La olla es grande."
+      ],
+      "pt": [
+       "a",
+       "panela",
+       "as panelas",
+       "A panela é grande."
+      ],
+      "nl": [
+       "de",
+       "pan",
+       "de pannen",
+       "De pan is groot."
+      ],
+      "pl": [
+       "",
+       "garnek",
+       "garnki",
+       "Garnek jest duży."
       ]
      }
     },
@@ -1877,6 +2798,24 @@
        "cuchara",
        "las cucharas",
        "Necesito una cuchara."
+      ],
+      "pt": [
+       "a",
+       "colher",
+       "as colheres",
+       "Preciso de uma colher."
+      ],
+      "nl": [
+       "de",
+       "lepel",
+       "de lepels",
+       "Ik heb een lepel nodig."
+      ],
+      "pl": [
+       "",
+       "łyżka",
+       "łyżki",
+       "Potrzebuję łyżki."
       ]
      }
     },
@@ -1912,6 +2851,24 @@
        "fregadero",
        "los fregaderos",
        "Los platos están en el fregadero."
+      ],
+      "pt": [
+       "o",
+       "lava-loiça",
+       "os lava-loiças",
+       "A loiça está no lava-loiça."
+      ],
+      "nl": [
+       "de",
+       "gootsteen",
+       "de gootstenen",
+       "De afwas staat in de gootsteen."
+      ],
+      "pl": [
+       "",
+       "zlew",
+       "zlewy",
+       "Naczynia są w zlewie."
       ]
      }
     },
@@ -1947,6 +2904,24 @@
        "cocinar",
        "",
        "Hoy cocino pasta."
+      ],
+      "pt": [
+       "",
+       "cozinhar",
+       "",
+       "Hoje vou cozinhar massa."
+      ],
+      "nl": [
+       "",
+       "koken",
+       "",
+       "Vandaag kook ik pasta."
+      ],
+      "pl": [
+       "",
+       "gotować",
+       "",
+       "Dziś gotuję makaron."
       ]
      }
     }
@@ -1988,6 +2963,24 @@
        "camisa",
        "las camisas",
        "La camisa es demasiado pequeña."
+      ],
+      "pt": [
+       "a",
+       "camisa",
+       "as camisas",
+       "A camisa é demasiado pequena."
+      ],
+      "nl": [
+       "het",
+       "overhemd",
+       "de overhemden",
+       "Het overhemd is te klein."
+      ],
+      "pl": [
+       "",
+       "koszula",
+       "koszule",
+       "Koszula jest za mała."
       ]
      }
     },
@@ -2023,6 +3016,24 @@
        "pantalón",
        "los pantalones",
        "Busco un pantalón."
+      ],
+      "pt": [
+       "as",
+       "calças",
+       "",
+       "Procuro umas calças."
+      ],
+      "nl": [
+       "de",
+       "broek",
+       "de broeken",
+       "Ik zoek een broek."
+      ],
+      "pl": [
+       "",
+       "spodnie",
+       "",
+       "Szukam spodni."
       ]
      }
     },
@@ -2058,6 +3069,24 @@
        "zapato",
        "los zapatos",
        "Estos zapatos son cómodos."
+      ],
+      "pt": [
+       "o",
+       "sapato",
+       "os sapatos",
+       "Estes sapatos são confortáveis."
+      ],
+      "nl": [
+       "de",
+       "schoen",
+       "de schoenen",
+       "Deze schoenen zitten lekker."
+      ],
+      "pl": [
+       "",
+       "but",
+       "buty",
+       "Te buty są wygodne."
       ]
      }
     },
@@ -2093,6 +3122,24 @@
        "chaqueta",
        "las chaquetas",
        "Llévate una chaqueta."
+      ],
+      "pt": [
+       "o",
+       "casaco",
+       "os casacos",
+       "Leva um casaco."
+      ],
+      "nl": [
+       "de",
+       "jas",
+       "de jassen",
+       "Neem een jas mee."
+      ],
+      "pl": [
+       "",
+       "kurtka",
+       "kurtki",
+       "Weź kurtkę."
       ]
      }
     },
@@ -2128,6 +3175,24 @@
        "talla",
        "las tallas",
        "¿Lo tiene en mi talla?"
+      ],
+      "pt": [
+       "o",
+       "tamanho",
+       "os tamanhos",
+       "Tem isto no meu tamanho?"
+      ],
+      "nl": [
+       "de",
+       "maat",
+       "de maten",
+       "Heeft u dit in mijn maat?"
+      ],
+      "pl": [
+       "",
+       "rozmiar",
+       "rozmiary",
+       "Czy jest to w moim rozmiarze?"
       ]
      }
     },
@@ -2163,6 +3228,24 @@
        "probador",
        "los probadores",
        "¿Dónde está el probador?"
+      ],
+      "pt": [
+       "o",
+       "provador",
+       "os provadores",
+       "Onde é o provador?"
+      ],
+      "nl": [
+       "de",
+       "paskamer",
+       "de paskamers",
+       "Waar is de paskamer?"
+      ],
+      "pl": [
+       "",
+       "przymierzalnia",
+       "przymierzalnie",
+       "Gdzie jest przymierzalnia?"
       ]
      }
     }
@@ -2204,6 +3287,24 @@
        "hora",
        "las horas",
        "El tren llega en una hora."
+      ],
+      "pt": [
+       "a",
+       "hora",
+       "as horas",
+       "O comboio chega daqui a uma hora."
+      ],
+      "nl": [
+       "het",
+       "uur",
+       "de uren",
+       "De trein komt over een uur."
+      ],
+      "pl": [
+       "",
+       "godzina",
+       "godziny",
+       "Pociąg przyjedzie za godzinę."
       ]
      }
     },
@@ -2239,6 +3340,24 @@
        "minuto",
        "los minutos",
        "Espere cinco minutos."
+      ],
+      "pt": [
+       "o",
+       "minuto",
+       "os minutos",
+       "Espere cinco minutos."
+      ],
+      "nl": [
+       "de",
+       "minuut",
+       "de minuten",
+       "Wacht vijf minuten."
+      ],
+      "pl": [
+       "",
+       "minuta",
+       "minuty",
+       "Proszę poczekać pięć minut."
       ]
      }
     },
@@ -2274,6 +3393,24 @@
        "hoy",
        "",
        "Hoy es lunes."
+      ],
+      "pt": [
+       "",
+       "hoje",
+       "",
+       "Hoje é segunda-feira."
+      ],
+      "nl": [
+       "",
+       "vandaag",
+       "",
+       "Vandaag is het maandag."
+      ],
+      "pl": [
+       "",
+       "dzisiaj",
+       "",
+       "Dzisiaj jest poniedziałek."
       ]
      }
     },
@@ -2309,6 +3446,24 @@
        "mañana",
        "",
        "¡Hasta mañana!"
+      ],
+      "pt": [
+       "",
+       "amanhã",
+       "",
+       "Até amanhã!"
+      ],
+      "nl": [
+       "",
+       "morgen",
+       "",
+       "Tot morgen!"
+      ],
+      "pl": [
+       "",
+       "jutro",
+       "",
+       "Do jutra!"
       ]
      }
     },
@@ -2344,6 +3499,24 @@
        "diez",
        "",
        "Cuesta diez euros."
+      ],
+      "pt": [
+       "",
+       "dez",
+       "",
+       "Custa dez euros."
+      ],
+      "nl": [
+       "",
+       "tien",
+       "",
+       "Dat kost tien euro."
+      ],
+      "pl": [
+       "",
+       "dziesięć",
+       "",
+       "To kosztuje dziesięć euro."
       ]
      }
     },
@@ -2379,6 +3552,24 @@
        "día",
        "los días",
        "Me quedo tres días."
+      ],
+      "pt": [
+       "o",
+       "dia",
+       "os dias",
+       "Fico três dias."
+      ],
+      "nl": [
+       "de",
+       "dag",
+       "de dagen",
+       "Ik blijf drie dagen."
+      ],
+      "pl": [
+       "",
+       "dzień",
+       "dni",
+       "Zostaję na trzy dni."
       ]
      }
     }
@@ -2420,6 +3611,24 @@
        "hola",
        "",
        "Hola, ¿qué tal?"
+      ],
+      "pt": [
+       "",
+       "olá",
+       "",
+       "Olá, tudo bem?"
+      ],
+      "nl": [
+       "",
+       "hallo",
+       "",
+       "Hallo, hoe gaat het?"
+      ],
+      "pl": [
+       "",
+       "cześć",
+       "",
+       "Cześć, co słychać?"
       ]
      }
     },
@@ -2455,6 +3664,24 @@
        "gracias",
        "",
        "¡Muchas gracias!"
+      ],
+      "pt": [
+       "",
+       "obrigado",
+       "",
+       "Muito obrigado!"
+      ],
+      "nl": [
+       "",
+       "dank je",
+       "",
+       "Dank je wel!"
+      ],
+      "pl": [
+       "",
+       "dziękuję",
+       "",
+       "Dziękuję bardzo!"
       ]
      }
     },
@@ -2490,6 +3717,24 @@
        "por favor",
        "",
        "Más despacio, por favor."
+      ],
+      "pt": [
+       "",
+       "por favor",
+       "",
+       "Mais devagar, por favor."
+      ],
+      "nl": [
+       "",
+       "alstublieft",
+       "",
+       "Langzamer, alstublieft."
+      ],
+      "pl": [
+       "",
+       "proszę",
+       "",
+       "Wolniej, proszę."
       ]
      }
     },
@@ -2525,6 +3770,24 @@
        "perdone",
        "",
        "Perdone, ¿dónde está el hotel?"
+      ],
+      "pt": [
+       "",
+       "desculpe",
+       "",
+       "Desculpe, onde é o hotel?"
+      ],
+      "nl": [
+       "",
+       "pardon",
+       "",
+       "Pardon, waar is het hotel?"
+      ],
+      "pl": [
+       "",
+       "przepraszam",
+       "",
+       "Przepraszam, gdzie jest hotel?"
       ]
      }
     },
@@ -2560,6 +3823,24 @@
        "nombre",
        "los nombres",
        "Mi nombre es Anna."
+      ],
+      "pt": [
+       "o",
+       "nome",
+       "os nomes",
+       "O meu nome é Ana."
+      ],
+      "nl": [
+       "de",
+       "naam",
+       "de namen",
+       "Mijn naam is Anna."
+      ],
+      "pl": [
+       "",
+       "imię",
+       "imiona",
+       "Mam na imię Anna."
       ]
      }
     },
@@ -2595,6 +3876,24 @@
        "adiós",
        "",
        "¡Adiós, hasta pronto!"
+      ],
+      "pt": [
+       "",
+       "adeus",
+       "",
+       "Adeus, até breve!"
+      ],
+      "nl": [
+       "",
+       "doei",
+       "",
+       "Doei, tot snel!"
+      ],
+      "pl": [
+       "",
+       "pa",
+       "",
+       "Pa, do zobaczenia!"
       ]
      }
     }

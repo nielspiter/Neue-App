@@ -1,4 +1,4 @@
-import { arr, bool, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { arr, bool, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 /** Sprachen, die Wortfang als Lern- und als Muttersprache kennt (ISO 639-1). */
 export const WORTFANG_LANGUAGES = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] as const;
@@ -20,7 +20,7 @@ export function wortfangLanguage(code: string | undefined, fallback: string): st
  */
 export const recipe: AnalysisRecipe = {
   id: "wortfang",
-  version: "1",
+  version: "2",
   schemaName: "wortfang_words",
   schema: obj({
     is_usable: bool,
@@ -36,6 +36,8 @@ export const recipe: AnalysisRecipe = {
         translation: str,
         confidence: oneOf("high", "medium", "low"),
         note: str,
+        x: num,
+        y: num,
       }),
     ),
     lines: arr(obj({ original: str, translation: str })),
@@ -67,6 +69,8 @@ Rules:
 - confidence: "high" when the object or text is clearly visible and article and form are certain; "medium" when the object could be
   something similar or the form is less common; "low" when unsure. note: very short reason in the NATIVE language when confidence is not
   "high" (e.g. "Könnte auch ein Becher sein"), else empty string.
+- x, y: where the thing (or the word in a text photo) is in the photo: the centre as fractions of the image width (x, 0 = left edge,
+  1 = right edge) and height (y, 0 = top edge, 1 = bottom edge), rounded to two decimals. The app puts numbered markers there.
 - lines: only for kind "text": each readable line or menu item (at most 12) in the original wording, with a translation into the NATIVE
   language. Empty for kind "objects".
 - Write scene_title, translation, example_translation, note, lines.translation and tip in the NATIVE language; lemma, article, plural and

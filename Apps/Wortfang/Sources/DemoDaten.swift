@@ -2,7 +2,7 @@ import Foundation
 import PhotoCore
 
 /// Beispieldaten nur für automatische Bildschirmfotos (`-seedDemo YES`): eine eigene Szene aus dem Demo-Ergebnis,
-/// verteilter Lernstand im Karteikasten und eine Serie mit einem freien Tag.
+/// verteilter Lernstand auf der Merktreppe und eine Serie mit einem freien Tag.
 enum DemoDaten {
     static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = .current) {
         let language = Lernsprache.code

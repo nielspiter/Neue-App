@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import PhotoCore
 
 /// Ein Wort in der Lernsprache mit allem, was zum Lernen gehört. Gespeichert nur auf dem iPhone.
@@ -20,7 +21,7 @@ struct WordCard: Codable, Identifiable, Hashable {
     var confidence: String
     /// „Bitte prüfen“: unsicher erkannt und noch nicht vom Nutzer bestätigt.
     var needsReview: Bool
-    /// Fach im Karteikasten (0 bis 4), bestimmt den nächsten Abstand (`Wiederholung.abstaende`).
+    /// Fach (0 bis 4) = Stufe 1 bis 5 der Merktreppe, bestimmt den nächsten Abstand (`Wiederholung.abstaende`).
     var box = 0
     /// Ab diesem Zeitpunkt ist das Wort wieder dran.
     var due: Date
@@ -29,6 +30,18 @@ struct WordCard: Codable, Identifiable, Hashable {
     var wrong = 0
     /// Kennung im Startpaket (z. B. "cafe.kaffee"), sonst `nil`.
     var starterID: String?
+    /// Lage des Dings im eigenen Foto (Mitte, Anteil 0…1 von links und von oben), wenn die KI sie geliefert hat.
+    var px: Double?
+    var py: Double?
+
+    /// Lage im Foto, falls bekannt.
+    var lage: CGPoint? {
+        guard let px, let py, (0...1).contains(px), (0...1).contains(py) else { return nil }
+        return CGPoint(x: px, y: py)
+    }
+
+    /// Stufe auf der Merktreppe (1 bis 5).
+    var stufe: Int { min(max(box, 0), Wiederholung.letztesFach) + 1 }
 
     /// Wort mit Artikel, z. B. „la tazza“ oder „l'uscita“.
     var display: String { WordCard.join(article, lemma) }
@@ -59,6 +72,8 @@ struct SceneEntry: Codable, Identifiable, Hashable {
     var starterID: String?
     var symbol: String
     var words: [WordCard]
+    /// Gehört zur Reise (Reiter „Reise“ in Szenen); fehlt in älteren Daten.
+    var trip: Bool?
 
     var isStarter: Bool { starterID != nil }
 
@@ -120,13 +135,18 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     var translation: String
     var confidence: String
     var note: String
+    /// Mitte des Dings im Foto (0…1 von links / von oben); fehlt bei älteren Antworten.
+    var x: Double?
+    var y: Double?
 
     enum CodingKeys: String, CodingKey {
-        case lemma, article, plural, example, exampleTranslation = "example_translation", translation, confidence, note
+        case lemma, article, plural, example, exampleTranslation = "example_translation", translation, confidence, note, x, y
     }
 
     init(lemma: String, article: String, plural: String, example: String, exampleTranslation: String,
-         translation: String, confidence: String, note: String) {
+         translation: String, confidence: String, note: String, x: Double? = nil, y: Double? = nil) {
+        self.x = x
+        self.y = y
         self.lemma = lemma
         self.article = article
         self.plural = plural
@@ -150,6 +170,14 @@ struct CaughtWord: Codable, Identifiable, Hashable {
         translation = text(.translation)
         confidence = text(.confidence)
         note = text(.note)
+        x = try? c.decode(Double.self, forKey: .x)
+        y = try? c.decode(Double.self, forKey: .y)
+    }
+
+    /// Lage im Foto, falls brauchbar.
+    var lage: CGPoint? {
+        guard let x, let y, (0...1).contains(x), (0...1).contains(y) else { return nil }
+        return CGPoint(x: x, y: y)
     }
 
     var display: String { WordCard.join(article, lemma) }
@@ -159,7 +187,7 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     func card(language: String, now: Date) -> WordCard {
         WordCard(language: language, lemma: lemma, article: article, plural: plural, example: example,
                  exampleTranslation: exampleTranslation, translation: translation, confidence: confidence,
-                 needsReview: trust != .high, due: now)
+                 needsReview: trust != .high, due: now, px: lage.map { Double($0.x) }, py: lage.map { Double($0.y) })
     }
 }
 

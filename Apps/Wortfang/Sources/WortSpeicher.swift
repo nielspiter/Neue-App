@@ -85,6 +85,13 @@ final class WortSpeicher {
         save()
     }
 
+    /// Szene für die Reise vormerken (Reiter „Reise“ in Szenen).
+    func setTrip(_ id: UUID, _ trip: Bool) {
+        guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
+        scenes[index].trip = trip ? true : nil
+        save()
+    }
+
     func deleteScene(_ id: UUID) {
         guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
         if let name = scenes[index].photoFile {

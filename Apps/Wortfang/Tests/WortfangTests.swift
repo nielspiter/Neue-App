@@ -64,9 +64,124 @@ final class WortfangTests: XCTestCase {
 
     func testStarterPackFallsBackToEnglishTranslation() throws {
         let pack = try XCTUnwrap(Startpaket.laden())
-        let scenes = pack.szenen(lernsprache: "it", muttersprache: "pl", now: date(1))
+        let scenes = pack.szenen(lernsprache: "it", muttersprache: "xx", now: date(1))
         XCTAssertEqual(scenes.first?.words.first?.translation, "the coffee")
+        let polish = pack.szenen(lernsprache: "it", muttersprache: "pl", now: date(1))
+        XCTAssertEqual(polish.first?.words.first?.translation, "kawa")
         XCTAssertTrue(pack.szenen(lernsprache: "xx", muttersprache: "de", now: date(1)).isEmpty)
+    }
+
+    func testStarterPackIsCompleteForAll8Languages() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        XCTAssertEqual(Set(pack.languages), Set(AppSprache.supported))
+        // Erlaubte bestimmte Artikel je Sprache (Einzahl; „i/le/os/as“ für Wörter, die es nur in der Mehrzahl gibt).
+        let artikel: [String: Set<String>] = [
+            "de": ["der", "die", "das", ""], "en": ["the", ""], "fr": ["le", "la", "l'", ""],
+            "es": ["el", "la", ""], "it": ["il", "lo", "la", "l'", "i", ""], "pt": ["o", "a", "os", "as", ""],
+            "nl": ["de", "het", ""], "pl": [""]
+        ]
+        for language in AppSprache.supported {
+            let scenes = pack.szenen(lernsprache: language, muttersprache: "de", now: date(1))
+            XCTAssertEqual(scenes.count, 12, language)
+            for scene in scenes {
+                XCTAssertEqual(scene.words.count, 6, "\(language) \(scene.starterID ?? "")")
+                for word in scene.words {
+                    XCTAssertFalse(word.lemma.isEmpty, "\(language) \(word.starterID ?? "")")
+                    XCTAssertFalse(word.example.isEmpty, "\(language) \(word.starterID ?? "")")
+                    XCTAssertTrue(artikel[language]?.contains(word.article) ?? false, "\(language): \(word.article) \(word.lemma)")
+                    // Mehrzahl mit Artikel beginnt nie mit dem Artikel der Einzahl im Polnischen (es gibt keinen).
+                    if language == "pl" { XCTAssertTrue(word.article.isEmpty) }
+                }
+            }
+        }
+        let pt = pack.szenen(lernsprache: "pt", muttersprache: "de", now: date(1))
+        XCTAssertEqual(pt.first { $0.starterID == "bahnhof" }?.words.first?.display, "o comboio")
+        let nl = pack.szenen(lernsprache: "nl", muttersprache: "de", now: date(1))
+        XCTAssertEqual(nl.first { $0.starterID == "cafe" }?.words.first { $0.starterID == "cafe.tasse" }?.display, "het kopje")
+    }
+
+    // MARK: Merktreppe und Plan
+
+    func testMerktreppeCountsWordsPerStep() {
+        let boxes = [0, 0, 1, 4, 4, 4, 7, -1]
+        let words = boxes.map { card("w\($0)", box: $0) }
+        XCTAssertEqual(Merktreppe.stufen(words), [3, 1, 0, 0, 4])
+        XCTAssertEqual(Merktreppe.stufen([]), [0, 0, 0, 0, 0])
+        XCTAssertEqual(Merktreppe.stufen(words).reduce(0, +), words.count, "Jedes Wort liegt auf genau einer Stufe")
+        XCTAssertEqual((0..<5).map { Merktreppe.tage(stufe: $0) }, [1, 3, 7, 14, 30])
+        XCTAssertEqual(card("a", box: 7).stufe, 5)
+        XCTAssertEqual(card("a", box: 0).stufe, 1)
+        // Ein richtiges Wort steigt eine Stufe, ein falsches fällt eine zurück.
+        let up = Wiederholung.richtig(card("b", box: 1), now: date(10), calendar: calendar)
+        XCTAssertEqual(Merktreppe.stufen([up]), [0, 0, 1, 0, 0])
+    }
+
+    func testPlanPreviewTodayTomorrowWeek() {
+        let now = date(14, 10)
+        let words = [
+            card("a", due: date(13)), card("b", due: date(14, 0)), card("c", due: date(14, 23)),
+            card("d", due: date(15, 0)), card("e", due: date(15, 18)),
+            card("f", due: date(20, 0)), card("g", due: date(21, 0)), card("h", due: date(30))
+        ]
+        let plan = Planvorschau.zaehle(words, now: now, calendar: calendar)
+        XCTAssertEqual(plan.heute, 3)
+        XCTAssertEqual(plan.morgen, 2)
+        XCTAssertEqual(plan.woche, 6, "Heute bis einschließlich 20.12.")
+    }
+
+    func testWeekShowsFreeDayAndToday() {
+        // Mo 14.12. geübt, Di 15. ausgelassen (freier Tag), heute Mi 16.
+        let week = Serie.woche(runden: [date(13), date(14)], heute: date(16), calendar: calendar)
+        XCTAssertEqual(week, [.geuebt, .frei, .heute, .kommt, .kommt, .kommt, .kommt])
+        // Zweite Lücke in derselben Woche ist nicht mehr frei.
+        let twice = Serie.woche(runden: [date(13), date(14)], heute: date(17), calendar: calendar)
+        XCTAssertEqual(twice, [.geuebt, .frei, .offen, .heute, .kommt, .kommt, .kommt])
+        XCTAssertEqual(Serie.woche(runden: [], heute: date(16), calendar: calendar).count, 7)
+    }
+
+    // MARK: Tippen, Sprechen, Spickzettel, Reise
+
+    func testTypedAndSpokenAnswers() {
+        let caffe = WordCard(language: "it", lemma: "caffè", article: "il", plural: "i caffè", example: "", exampleTranslation: "",
+                             translation: "der Kaffee", confidence: "high", needsReview: false, due: date(1))
+        XCTAssertTrue(Eingabe.stimmt("caffè", caffe))
+        XCTAssertTrue(Eingabe.stimmt("  Caffe ", caffe), "Akzente und Groß/Klein egal")
+        XCTAssertTrue(Eingabe.stimmt("il caffè", caffe))
+        XCTAssertFalse(Eingabe.stimmt("la caffè", caffe), "Falscher Artikel zählt nicht")
+        XCTAssertFalse(Eingabe.stimmt("", caffe))
+        XCTAssertTrue(Eingabe.gesagt("Un caffè, per favore", caffe))
+        XCTAssertFalse(Eingabe.gesagt("Un cappuccino", caffe))
+        let uscita = WordCard(language: "it", lemma: "uscita", article: "l'", plural: "le uscite", example: "", exampleTranslation: "",
+                              translation: "der Ausgang", confidence: "high", needsReview: false, due: date(1))
+        XCTAssertTrue(Eingabe.stimmt("l’uscita", uscita))
+        XCTAssertTrue(Eingabe.gesagt("l'uscita", uscita))
+    }
+
+    func testCheatSheetGender() {
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "la", sprache: "it"), "gender.f")
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "het", sprache: "nl"), "gender.n")
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "de", sprache: "nl"), "gender.c")
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "Der", sprache: "de"), "gender.m")
+        XCTAssertNil(Spickzettel.geschlecht(artikel: "l'", sprache: "it"))
+        XCTAssertNil(Spickzettel.geschlecht(artikel: "", sprache: "pl"))
+        for language in AppSprache.supported {
+            XCTAssertNotEqual(T(Spickzettel.regel(language)), Spickzettel.regel(language), "Regel für \(language) übersetzt")
+        }
+    }
+
+    func testTripDaysLeft() {
+        XCTAssertEqual(Reise.tageBis(date(24), now: date(14, 20), calendar: calendar), 10)
+        XCTAssertEqual(Reise.tageBis(date(10), now: date(14), calendar: calendar), 0)
+    }
+
+    func testCaughtWordPositionIsKeptOnSave() throws {
+        let json = #"{"is_usable": true, "items": [{"lemma": "tazza", "article": "la", "confidence": "high", "x": 0.25, "y": 0.6},"#
+            + #"{"lemma": "piatto", "article": "il", "confidence": "high", "x": 3}]}"#
+        let result = try JSONDecoder().decode(CaptureResult.self, from: Data(json.utf8))
+        let first = try XCTUnwrap(result.items.first).card(language: "it", now: date(1))
+        XCTAssertEqual(first.lage?.x ?? 0, 0.25, accuracy: 0.001)
+        XCTAssertEqual(first.lage?.y ?? 0, 0.6, accuracy: 0.001)
+        XCTAssertNil(result.items[1].lage, "Unbrauchbare Lage wird nicht übernommen")
     }
 
     // MARK: Wiederholung nach Plan
@@ -122,6 +237,11 @@ final class WortfangTests: XCTestCase {
         XCTAssertTrue(practiced.allSatisfy { $0.hasPrefix("d") }, "Fällige Wörter zuerst")
         XCTAssertTrue(tasks.contains { $0.art == .paare })
         XCTAssertTrue(tasks.contains { $0.art == .hoeren })
+        XCTAssertTrue(tasks.contains { $0.art == .tippen })
+        XCTAssertTrue(tasks.contains { $0.art == .sprechen })
+        var rng2 = FesterZufall(seed: 7)
+        let silent = RundenPlan.baue(words: due + later, alle: due + later, now: now, sprechen: false, rng: &rng2)
+        XCTAssertFalse(silent.contains { $0.art == .sprechen }, "Ohne Spracherkennung keine Sprech-Aufgabe")
         for task in tasks where task.art == .bedeutung || task.art == .hoeren {
             XCTAssertEqual(task.optionen.filter { $0.id == task.ziel.id }.count, 1)
             XCTAssertEqual(Set(task.optionen.map(\.display)).count, task.optionen.count, "Keine doppelten Antworten")
