@@ -94,3 +94,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | zyklus | Fruchtbare Tage/Eisprung anzeigen (nur „geschätzt“, „nicht zur Verhütung“) | Recht (Medizinprodukt-Abgrenzung) | Formulierung und Schalter prüfen; Ja des Inhabers | Inhaber | offen |
 | zyklus | Name/Marke (Arbeitsname „Zyklusbuch“ oder Ergebnis der Namens-Abstimmung) | Recht (Marke) | DPMA/EUIPO-Recherche vor Veröffentlichung | Chat, dann Inhaber | offen |
 | zyklus | Datenschutzerklärung: Name, Anschrift, E-Mail des Verantwortlichen (docs/zyklus/privacy.html) | Recht | Angaben des Inhabers eintragen | Inhaber | offen |
+| sammelklagen | Rechtsdienstleistungsgesetz (RDG): Information vs. Rechtsberatung; Haftung für falsche Fristen/Beträge | Recht | Rechtsprüfung vor Veröffentlichung, bis dahin klare Hinweise „nur Information, Anmeldung beim BfJ kostenlos“ | Inhaber | offen |
+| sammelklagen | Fallkatalog: Daten aus dem Verbandsklageregister/vzbv übernehmen (Nutzungsrechte, Aktualität) | Recht/Daten | Nutzungsbedingungen prüfen; eigene Zusammenfassung mit Quelle | Chat | offen |
+| sammelklagen | App-Store-Seiten, Blogs, YouTube aus der Arbeitsumgebung gesperrt (Leitbild nur aus Suchauszügen) | Technik | Video-Chat/Gemini sucht Videos selbst; Bewertungen vor Entwurf nachprüfen | Chat | offen |
+| sammelklagen | Apple 5.1.1/1.1.6: keine irreführenden Geld-Versprechen | Apple | nur Spannen mit Quelle, keine „bis zu“-Lockbeträge | Chat | offen |

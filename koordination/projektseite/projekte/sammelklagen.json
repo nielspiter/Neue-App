@@ -2,53 +2,57 @@
  "id": "sammelklagen",
  "name": "Sammelklagen",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (US-Recht)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "zustaendig": "Konto 1 (bis Konto 2 übernimmt)",
+ "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
+ "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
+ "aktualisiert": "2026-12-14 17:15 Wien",
+ "von": "1 App-Programmierung › Sammelklagen (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 10,
+ "stand": "Leitbild und Soll-Konzept Entwurf 1 fertig (Zweig claude/sammelklagen-leitbild).",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Aufbau-Variante, dann Entwürfe (5 Grundstile + Marktführer-Nachzeichnung, Astra).",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Catch 4,8★/1.700 (US), Settlemate 3,4–3,7★, Report: Collect/Settlemate je ≈4 Mio. $; DE: keine App",
+   "link": "Apps/Sammelklagen/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Listing-Auszüge über Websuche (apps.apple.com gesperrt)",
+   "link": "Apps/Sammelklagen/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "BfJ-Register, Verbraucherzentrale, vzbv gelesen (Fristen, Ablauf)",
+   "link": "Apps/Sammelklagen/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob: findet Fälle; Klage: Bezahlschranke, Kündigung, Seriosität",
+   "link": "Apps/Sammelklagen/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 5,
@@ -56,7 +60,7 @@
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "keine echten YouTube-Links gefunden; Video-Chat soll selbst suchen",
    "link": ""
   },
   {
@@ -72,28 +76,31 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Funktionen mit Quelle in LEITBILD.md",
+   "link": "Apps/Sammelklagen/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md",
+   "link": "Apps/Sammelklagen/LEITBILD.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md Entwurf 1",
+   "link": "Apps/Sammelklagen/SOLL.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 10,
@@ -284,5 +291,17 @@
   }
  ],
  "verlauf": [],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild + Soll Entwurf 1",
+   "repo_pfad": "Apps/Sammelklagen/LEITBILD.md",
+   "zweig": "claude/sammelklagen-leitbild",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_anmeldung": "unbekannt (Catch: Kikoff-Konto)",
+  "icloud_abgleich": "nicht bekannt",
+  "webversion": "Settlemate ja, Catch nein"
+ }
 }
