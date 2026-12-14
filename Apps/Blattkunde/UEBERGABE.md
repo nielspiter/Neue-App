@@ -28,3 +28,12 @@ Theme zentral (Werte aus entwuerfe/v2/stile.json „herbar“), Bildschirme nach
 check_strings, Kern nicht ändern; Vorlage: docs/NEUE_APP_HINZUFUEGEN.md und eine fortgeschrittene Konto-2-App (z. B. claude/fundwert-leitbild).
 Astra-Ergebnisse, sobald da: rendern (entwuerfe/astra/), gemeinsame Bewertung, abstimmung.md, Platz 1 ggf. tauschen (Theme zentral).
 Wecker: „Wecker › Pflanzen bestimmen (stündlich)“ zeigt jetzt auf Teil 2.
+
+## Stand Teil 2 (14.12.2026 ~23:15 Wien, Konto 2)
+- Testversion gebaut (Commit b05e6d40): `Sources/` (Recipe, Models, Garden, L10n, Views: Herbar-Stil zentral, Start, Ergebnis, Doktor, Garten/Herbar, Profil),
+  `Resources/` (Schriften OFL, DemoPlant.json für Bestimmen + Doktor, Symbol „merkmal“), `Tests/`, `screenshots.txt`, `APP.md`, `docs/pflanzen/`.
+- Proxy: `proxy/src/recipes/pflanzen.ts`, `pflanzen-doktor.ts`, `proxy/test/pflanzen.test.ts` (95 Tests grün).
+- Texte: Quelle `texte/de_en.py` + `texte/<sprache>.json`, erzeugen `python3 Apps/Blattkunde/texte/build.py`, dann `python3 scripts/check_strings.py`.
+- `scripts/aktive_apps.txt` nur auf diesem Zweig um „Blattkunde“ ergänzt (sonst baut die CI die App nicht). Beim Einmischen in den Sammelzweig weglassen.
+- Prüflauf: Commit OHNE [skip ci] auf diesem Zweig baut nur Blattkunde (workflow_dispatch würde auch GainPlate/Wiederwert bauen).
+- Offen: Prüflauf-Ergebnis, Lichtmesser (P7), iCloud (P11), Astra-Ergebnisse, Videos 15+, Store-Texte 8 Sprachen, TestFlight.

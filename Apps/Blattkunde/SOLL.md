@@ -1,6 +1,6 @@
 # Soll-Konzept: Blattkunde (Pflanzen bestimmen; Arbeitsname, Name wird mit Astra gewählt)
 
-Stand: 14.12.2026 · Messlatte 3.2 · Code-Stand: noch kein Code · Punktzahl: – (Selbstnote folgt nach erster Testversion) · Vermerk: Vorsprung ungeprüft
+Stand: 14.12.2026 · Messlatte 3.2 · Code-Stand: Testversion gebaut (Teil 2, Prüflauf offen) · Punktzahl: – (Selbstnote folgt nach erster Testversion) · Vermerk: Vorsprung ungeprüft
 Quellen: `Apps/Blattkunde/LEITBILD.md` (PictureThis, Websuche 14.12.), Rangliste 4.12. (Markt „Pflanzen & Natur bestimmen“).
 
 ## 1. Anspruch
@@ -29,15 +29,15 @@ Alternative: PictureThis 24,99–39,99 €/$ im Jahr, Google Lens gratis ohne Pf
 ## 5. Pflicht (Funktionen und Menüführung wie Leitbild, eigenes Aussehen)
 | Nr. | Punkt | Test erkennt | Stand |
 |---|---|---|---|
-| P1 | Menüleiste mit mittiger Kamera: Entdecken · Diagnose · **Bestimmen** · Mein Garten · Profil | 5 Reiter, Kamera mittig | offen |
-| P2 | Bestimmen in 2 Tipps, bis zu 4 Fotos (ScanFlowView), Mediathek | Tipps gezählt | offen |
-| P3 | Ergebnis: Name (deutsch + botanisch), Sicherheitsstufe, 2 Alternativen, Steckbrief (Wasser, Licht, Boden, Temperatur, Düngen) | Abschnitte vorhanden | offen |
-| P4 | Gift-Ampel Mensch/Kind, Hund, Katze mit Quelle + Hinweis Giftnotruf/Tierarzt | erste Zeile des Ergebnisses | offen |
-| P5 | Diagnose mit 3–4 Fotos: Ursache, Wahrscheinlichkeit, Schritte | Ablauf durchspielbar | offen |
-| P6 | Mein Garten: Pflanzen speichern, Gieß-/Dünge-Erinnerungen (lokale Mitteilungen), Verlauf | Erinnerung kommt | offen |
+| P1 | Menüleiste mit mittiger Kamera: Entdecken · Diagnose · **Bestimmen** · Mein Garten · Profil | 5 Reiter, Kamera mittig | gebaut 14.12. (Prüflauf offen) |
+| P2 | Bestimmen in 2 Tipps, bis zu 4 Fotos (ScanFlowView), Mediathek | Tipps gezählt | gebaut 14.12. (Prüflauf offen) |
+| P3 | Ergebnis: Name (deutsch + botanisch), Sicherheitsstufe, 2 Alternativen, Steckbrief (Wasser, Licht, Boden, Temperatur, Düngen) | Abschnitte vorhanden | gebaut 14.12. (Prüflauf offen) |
+| P4 | Gift-Ampel Mensch/Kind, Hund, Katze mit Quelle + Hinweis Giftnotruf/Tierarzt | erste Zeile des Ergebnisses | gebaut 14.12. (Prüflauf offen) |
+| P5 | Diagnose mit 3–4 Fotos: Ursache, Wahrscheinlichkeit, Schritte | Ablauf durchspielbar | gebaut 14.12. (Prüflauf offen) |
+| P6 | Mein Garten: Pflanzen speichern, Gieß-/Dünge-Erinnerungen (lokale Mitteilungen), Verlauf | Erinnerung kommt | gebaut 14.12. (Prüflauf offen) |
 | P7 | Lichtmesser mit Kamera-Helligkeit (auf dem Gerät) | Wert ändert sich mit Licht | offen |
-| P8 | Ehrliche Bezahlseite nach dem ersten Ergebnis, 3 Gratis-Bestimmungen | keine Bezahlseite vor Kamera | offen |
-| P9 | 8 Sprachen (DE, EN, FR, ES, IT, PT, NL, PL) + Sprachauswahl im Profil | check_strings grün | offen |
+| P8 | Ehrliche Bezahlseite nach dem ersten Ergebnis, 3 Gratis-Bestimmungen | keine Bezahlseite vor Kamera | gebaut 14.12. (Prüflauf offen) |
+| P9 | 8 Sprachen (DE, EN, FR, ES, IT, PT, NL, PL) + Sprachauswahl im Profil | check_strings grün | DE/EN fertig, 6 Sprachen in Arbeit |
 | P10 | Kein KI-Look (SOLL.md Nachtrag 18:15 B): max. 1 Standardmuster; eigene Schrift-Rangordnung (3 Stufen), eigene Symbole, Herbar-/Etiketten-Details mit Absicht, Blindprüfung „Agentur“ | Prüfer Claude-Unter-Agent + Astra | offen |
 | P11 | Abgleich über die iCloud des Nutzers (Garten), keine eigenen Server | zweites Gerät zeigt Garten | offen (2. Schritt) |
 
