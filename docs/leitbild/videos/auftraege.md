@@ -576,3 +576,31 @@ Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Mitklage/`.
 | Nr. | Titel | Kanal | Link | Wozu |
 |---|---|---|---|---|
 | – | (keine echten Links gefunden; Video-Chat sucht selbst) | – | – | – |
+
+## 2026-12-14 | Rezepte & Wochenplan (Ordner Rezeptheft) | Nachtrag: 20 weitere Videos (SOLL.md Nachtrag 19:30, Ziel ≥ 15 je App)
+
+Chat „1 App-Programmierung › Rezepte & Wochenplan“ (Zweig `claude/rezepte-leitbild`). Links aus echter Websuche (14.12.2026), Liste mit Begründung und Reserve: Apps/Rezeptheft/recherche/videos-neu.md.
+Hauptabläufe Bild für Bild: Einstieg/Fragebogen und Bezahlseite (Nr. 16, Abgleich 2/17/18), Import über Teilen-Menü mit Tipp-Zahl (Nr. 8, Abgleich 9), Plan (Nr. 1, Abgleich 21), Einkaufsliste inkl. Zusammenzählen gleicher Zutaten (Nr. 14). Kanal und Dauer bitte nachtragen. Ablage: `docs/leitbild/videos/Rezeptheft/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 8 | How To Save A Recipe From Instagram To ReciMe 2025! Tutorial | ? | https://www.youtube.com/watch?v=VJMyKxL_EmI | Hauptaufgabe Import Bild für Bild: Teilen → ReciMe → Rezeptkarte → Kochbuch → gespeichert, Tipp-Zahl |
+| 9 | How To Save A Recipe From TikTok To ReciMe ! Tutorial | ? | https://www.youtube.com/watch?v=_vd0QMVHhRQ | Import TikTok („Mehr“ im Teilen-Menü), Video ohne Beschriftung, Tipp-Zahl |
+| 10 | How To Save A Recipe From YouTube To ReciMe ! Tutorial | ? | https://www.youtube.com/watch?v=dg6-RGic0Dk | Import aus YouTube: woher kommen Zutaten (Beschreibung oder Ton) |
+| 11 | How To Save A Recipe From Pinterest To ReciMe ! Tutorial | ? | https://www.youtube.com/watch?v=jTSRmtOl0qI | Import Pinterest (Stichpunkte) |
+| 12 | How To Save A Recipe From Facebook To ReciMe ! Tutorial | ? | https://www.youtube.com/watch?v=_dKZAt5ow48 | Import Facebook (Stichpunkte) |
+| 13 | How To Use ReciMe iOS Shortcuts To Save Recipes 2025! Tutorial | ? | https://www.youtube.com/watch?v=DigoCag5ETY | Speichern per Kurzbefehl, Tipp-Zahl, Vergleich mit Teilen-Menü |
+| 14 | How To Create A Smart Grocery List In ReciMe 2025! Tutorial | ? | https://www.youtube.com/watch?v=sC5ds2YEN9s | Einkauf Bild für Bild: Entstehung, Gänge, gleiche Zutaten zusammengezählt?, Abhaken, Teilen, Instacart |
+| 15 | How To Export A Recipe As PDF From ReciMe ! Tutorial | ? | https://www.youtube.com/watch?v=qpBOIA15EPY | Rezeptseite-Menü, PDF/Drucken |
+| 16 | ReciMe App Review 2025 Pros Cons Honest Unbiased Recipe Finder Meal Planner App | ? | https://www.youtube.com/watch?v=rqliii-0wik | Einstieg und Bezahlseite Bild für Bild (Fragen, Preise, Testzeit, Schließen), Reiter, Vor-/Nachteile |
+| 17 | ReciMe App Review 2025 | ? | https://www.youtube.com/watch?v=Oxz1qUFNSTc | Rundgang, Abgleich Menüleiste und Startseite |
+| 18 | Recime App Actually Worth Using? | ? | https://www.youtube.com/watch?v=OqCiKMh9VI4 | Bezahlseite, Gratis-Grenze, Urteil |
+| 19 | This app is SUCH a game changer for anyone who loves to cook | ? | https://www.youtube.com/watch?v=KqJH2a_npJE | Alltag, Startseite (Stichpunkte) |
+| 20 | Introducing ReciMe | ReciMe | https://www.youtube.com/watch?v=7Mjk6S3Yzbk | Hersteller-Versprechen, Wortwahl (älter) |
+| 21 | Cómo usar la app ReciMe para planificar tus comidas en 2026 (Guía paso a paso) | ? | https://www.youtube.com/watch?v=CTOvZ3Oq3pc | Plan Stand 2026 (Abgleich zu Nr. 1), Magic Meal Plan falls sichtbar |
+| 22 | Paprika Recipe Manager 2026: What Still Works & How to Export | ? | https://www.youtube.com/watch?v=5sCw7PoDPDU | Nr. 2 Paprika: Stand 2026, Export-Weg (für unseren Import) |
+| 23 | I tried to find the best recipe app for iOS (Paprika 3, Mela, and Pestle) | ? | https://www.youtube.com/watch?v=LQr-Wv2_UHo | Vergleich iOS-Rezept-Apps, Kochmodus, Preis |
+| 24 | Meet Samsung Food! | ? | https://www.youtube.com/watch?v=zzBsyeXIxEU | Nr. 3 Samsung Food: Menü, Plan, Liste |
+| 25 | What the Tech: Samsung Food | What the Tech | https://www.youtube.com/watch?v=GgAR5cXQVi8 | Samsung Food: Speichern aus dem Netz |
+| 26 | KptnCook - Kochapp mit Einkaufsliste | ? | https://www.youtube.com/watch?v=vJH-qEmDlH4 | deutsche Oberfläche, Einkaufsliste, Begriffe |
+| 27 | Köchin testet 5 Rezepte der KptnCook App | ? | https://www.youtube.com/watch?v=44LJY5iR6ys | deutscher Test, Schritte/Kochmodus |
