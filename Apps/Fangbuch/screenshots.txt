@@ -18,6 +18,21 @@
 10-messwert-bestaetigen -shotStage 2 -seedDemo YES -startTab log -shotOpen confirm
 10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
 10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite
+# Sprachen (Sprachauswahl der App, 14.12.2026)
+11-en-am-wasser -shotStage 2 -seedDemo YES -app.language en -AppleLanguages (en)
+11-en-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language en -AppleLanguages (en)
+11-fr-am-wasser -shotStage 2 -seedDemo YES -app.language fr -AppleLanguages (fr)
+11-fr-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language fr -AppleLanguages (fr)
+11-es-am-wasser -shotStage 2 -seedDemo YES -app.language es -AppleLanguages (es)
+11-es-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language es -AppleLanguages (es)
+11-it-am-wasser -shotStage 2 -seedDemo YES -app.language it -AppleLanguages (it)
+11-it-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language it -AppleLanguages (it)
+11-pt-am-wasser -shotStage 2 -seedDemo YES -app.language pt -AppleLanguages (pt)
+11-pt-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language pt -AppleLanguages (pt)
+11-nl-am-wasser -shotStage 2 -seedDemo YES -app.language nl -AppleLanguages (nl)
+11-nl-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language nl -AppleLanguages (nl)
+11-pl-am-wasser -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
+11-pl-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language pl -AppleLanguages (pl)
 dark
 9-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
 9-fangbuch-dunkel -shotStage 2 -seedDemo YES -startTab log
