@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/schlaf-leitbild)",
  "ampel": "gruen",
- "fortschritt": 60,
- "stand": "Erste Fassung mit 8 Sprachen; Entwurfsseite v2 mit Grunddesign; App im empfohlenen Grunddesign „Morgenröte“; Prüflauf mit Bildschirmfotos läuft.",
+ "fortschritt": 65,
+ "stand": "Prüflauf grün (Bau + Tests) mit 8 Sprachen und Grunddesign Morgenröte; Bildschirmfotos und TestFlight-Hochladen laufen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
- "naechstes": "Prüflauf grün machen, Bildschirmfotos prüfen, dann Testversion (TestFlight).",
+ "naechstes": "Bildschirmfotos prüfen, Testversion auf TestFlight.",
  "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
  "meilensteine": [
   {
@@ -53,8 +53,8 @@
   {
    "titel": "8 Sprachen + Sprachauswahl",
    "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
-   "ist": "eingebaut, Gegenlesen läuft",
-   "status": "laeuft",
+   "ist": "fertig, gegengelesen",
+   "status": "erledigt",
    "datum": "2026-12-14",
    "schaetzung": false,
    "niels": ""
@@ -62,17 +62,17 @@
   {
    "titel": "Prüflauf auf GitHub grün",
    "soll": "Bau und Tests ohne Fehler",
-   "ist": "läuft",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "grün",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Erste Testversion (TestFlight)",
    "soll": "auf Ihrem iPhone",
-   "ist": "",
-   "status": "offen",
+   "ist": "Hochladen läuft",
+   "status": "laeuft",
    "datum": "2026-12-17",
    "schaetzung": true,
    "niels": "ausprobieren"
@@ -349,7 +349,7 @@
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "check_strings grün; Swift nur in der CI übersetzbar.",
+   "ergebnis": "Texte geprüft; Bau in der CI grün.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/",
    "stunden": 0.5,
    "stunden_ist": 0.5
@@ -358,19 +358,20 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 1: Bau grün, 10/11 Tests; Test-Erwartung korrigiert; Lauf mit Bildschirmfotos läuft.",
-   "link": "",
-   "stunden": 2
+   "ergebnis": "Prüflauf 49310522061 grün: Bau und alle 11 Tests.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49310522061",
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Hochladen zu TestFlight gestartet (braucht den App-Eintrag bei Apple, Frage schlaf-appstore-eintrag).",
    "link": "",
    "stunden": 2
   },
@@ -564,6 +565,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Prüflauf grün; TestFlight-Hochladen gestartet."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Entwurfsseite v2 (5 Grunddesigns, 5 Varianten je Bildschirm), App auf „Morgenröte“ umgestellt; Prüflauf 1: Bau grün, ein Test korrigiert."
   },
   {
@@ -585,6 +590,6 @@
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
   }
  ],
- "aktualisiert": "2026-12-14 15:45",
+ "aktualisiert": "2026-12-14 16:30",
  "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
 }
