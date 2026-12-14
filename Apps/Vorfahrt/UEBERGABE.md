@@ -15,6 +15,17 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
 - Offen: Astra-Entwürfe (anfrage.txt Zeile frage-design-fuehrerschein-entwurf-1) → Runde 2–3; Fragen auf ≥ 120 (tools/fragen.py);
   TestFlight nach grünem Lauf (testflight.yml); helle Fassung für Sonnenlicht prüfen; App-Store-Texte; Videos (Gemini-Auftrag gestellt).
 
+## Für den Nachfolger „… (Teil 2)“ (Stand 14.12. ~22:00 Wien)
+1. Prüflauf: Lauf 49336526094 (Zweig claude/fuehrerschein-leitbild-lauf) auswerten. Grün → TestFlight anstoßen (.github/workflows/testflight.yml,
+   Eingabe App „Vorfahrt“; ein Lauf je Testversion ist freigegeben). Rot → Fehler im Log (gh api …/jobs/<id>/logs) auf claude/fuehrerschein-leitbild beheben,
+   Lauf-Zweig neu aufsetzen (siehe oben). Hinweis: 25 neue Fragen kamen nach dem Lauf dazu (nur Daten).
+2. Name + Logo (SOLL.md 19:40/19:50): Claude-Seite in Apps/Vorfahrt/marke/ (≥ 8 Namen, Prüfung per Websuche – App Store/DNS/Markenregister sind gesperrt,
+   Vorbild origin/claude/fahrtenbuch-leitbild:Apps/Wegbuch/marke/LIESMICH.md; ≥ 3 SVG-Symbole, 60-px-Probe, Startbildschirm-Probe). Astra-Auftrag liegt
+   (frage-name-fuehrerschein-1). Danach blinde Abstimmung, Ergebnis übernehmen (Name in project.yml, InfoPlist, Texte; Symbol als icon.png).
+3. Astra-Design-Entwürfe (frage-design-fuehrerschein-entwurf-1) abholen: docs/qualitaet/gegenlesen/ auf cznay1; HTML rendern nach entwuerfe/astra/,
+   Runde 2–3 nach SOLL.md 18:35, Platz 1 bauen. Läufe nur starten, wenn kein „Konzept-Gegenlesen“ läuft (gh api … gegenlesen.yml/dispatches).
+4. Fragen weiter ausbauen (tools/fragen.py, Ziel ≥ 120; nur sicher richtige Inhalte mit Paragraf), App-Store-Texte in 8 Sprachen.
+
 ## Meilensteine (Schätzungen)
 | Meilenstein | Datum |
 |---|---|

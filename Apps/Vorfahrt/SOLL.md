@@ -70,6 +70,12 @@ Fragen: **Fassung 1 mit selbst geschriebenen Übungsfragen** nach StVO/FeV (kein
   echte Beispielfragen, Tonfall der Zielgruppe (du, kurz, locker, nie kindisch).
 - Prüfung: Blindprüfung durch Claude-Unter-Agent und Astra („Agentur oder KI-Standard?“).
 
+## 9b. Marke und Gestaltung (Pflicht, koordination/SOLL.md 19:40/19:50)
+- Internationaler Name (nicht deutsch, ≤ 12 Zeichen, in 8 Sprachen sprechbar, Marke/App-Store/Domain frei). „Vorfahrt“ ist nur Arbeitsname und fällt weg.
+- Reihenfolge: Name (Claude + Astra, Auftrag frage-name-fuehrerschein-1) → Markenidee in einem Satz → App-Symbol → Grundstile aus derselben Markenidee
+  → Bildschirm-Varianten. Der bisher gebaute Stil „Leitlinie“ bleibt, bis Name und Markenidee feststehen; dann prüfen, ob er dazu passt.
+- 8 Sprachen und Sprachumschalter in der App (vorhanden). Ergebnisse in `marke/`.
+
 ## 10. Zweiter Schritt (nach Fassung 1)
 Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Leitbild hat Web-Abgleich); weitere Klassen (A, AM, BE);
 amtlicher Katalog mit Lizenz; Österreich-Katalog; Fragesprachen.
