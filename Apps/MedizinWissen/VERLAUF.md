@@ -5,3 +5,4 @@
 | 14.12.2026 ~19:30 | 2 | „übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“ / Startauftrag koordination/start/medizinwissen.md | Zweig angelegt, LEITBILD.md, SOLL.md, APP.md; Nische „aus dem eigenen Skript werden Prüfungsfragen“ |
 | 14.12.2026 ~20:30 | 2 | (Fortsetzung Startauftrag) | Entwürfe v1, Bewertung zweier Bewerter, Astra-Auftrag, Proxy-Rezept mit Tests |
 | 14.12.2026 ~21:00 | 2 | Wecker-Runde (Nachträge 19:50, 20:20 gelesen) | Name neu (international), Astra-Namensauftrag; Übergabe an Teil 2 |
+| 14.12.2026 ~18:15 | 2 | Teil 3: „übernimm alle Apps … jeden Chat mit stündlichem Wecker.“ (Bau fortsetzen bis Testversion) | App-Datei, alle Bildschirme, 8 Sprachen, App-Symbol; erster Prüflauf gestartet |

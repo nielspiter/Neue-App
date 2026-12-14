@@ -27,8 +27,17 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oK
   Palette.swift (Farben, bogenFeld, Kaestchen), Tests/MedizinWissenTests.swift (6 Tests). Noch NICHT kompiliert (kein Mac; CI erst, wenn Views + Texte da sind).
 - Astra-Läufe: Stand 16:55 UTC lief/wartete „Konzept-Gegenlesen“ (Warteschlange ~60 Zeilen, 8 je Lauf); unsere Zeilen noch offen. Nicht parallel starten.
 
+- Teil 3 (14.12. ~18:15 Wien): BAU ERSTE FASSUNG: Sources/MedizinWissenApp.swift (CoreRoot, Demo aus DemoStudy.json, Sprache, Subjects, PhotoStore),
+  Views/RootView (Lernen·Skripte·Ich + Foto, ScanFlowView mit Ablehnung über refusalKey, ScreenshotSupport -seedDemo/-startTab), StartView (Zahl fällig, Minuten,
+  StackEdge, ExamRuler), LearnView (+SourceSheet), ResultView, DecksView (+DeckDetailView), ProfileScreen, PlanView. Texte 147 Schlüssel × 8 Sprachen + InfoPlist.strings
+  aus texte_gen.py (Texte dort ändern, dann `python3 texte_gen.py Resources`). check_strings grün. AppIcon = Logo C hell (1024, ohne Alpha).
+  Tests: ModelContainer im Speicher (setUp). scripts/aktive_apps.txt um MedizinWissen ergänzt (wie Schlaf auf seinem Zweig, nicht einmischen).
+  Prüflauf: CI-Lauf 49343632171 (Commit edd83bca). Wecker heißt trig_016PagcRJrdLKY1GK48oKped und zeigt auf Teil 3 (die id trig_011gJ6… gibt es nicht).
+
 ## Nächste Schritte (in dieser Reihenfolge)
-B. BAU fortsetzen (parallel zu Astra): MedizinWissenApp.swift (Vorlage Briefklar/BriefklarApp.swift + Schlaf NachtbuchApp: CoreRoot, demoResult aus DemoStudy.json,
+A. Prüflauf ansehen (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
+
+B. (ERLEDIGT bis auf Prüflauf, siehe oben) BAU fortsetzen (parallel zu Astra): MedizinWissenApp.swift (Vorlage Briefklar/BriefklarApp.swift + Schlaf NachtbuchApp: CoreRoot, demoResult aus DemoStudy.json,
    .environment(\.locale), .id(language), .modelContainer(for: [Deck.self, StudyCard.self])); Views: RootView (Menü 3: Lernen·Skripte·Ich, TabShell + ScanFlowView<StudyAnalysis, AnyView>
    wie Briefklar RootView), StartView (große Zahl fällig + Minuten-Tagesplan + Prüfungs-Countdown, Stapel-Kante), ResultView (Karten-Vorschau, Quelle, Speichern → makeDeck),
    LearnView (Karte mit Quellen-Kante; Fallfrage mit 5 Kästchen ohne Kastenrahmen, Quelle antippbar mit Foto-Ausschnitt; Knöpfe nochmal/unsicher/sicher),
