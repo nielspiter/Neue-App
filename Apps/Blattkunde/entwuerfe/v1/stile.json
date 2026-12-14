@@ -1,0 +1,112 @@
+[
+ {
+  "id": "herbar",
+  "name": "Herbarbeleg",
+  "marke": "empfehlung",
+  "inspiration": "Herbarbogen im Naturkundemuseum: kühles Montagepapier, Klebestreifen über dem Stängel, getipptes Etikett unten rechts, Sammlernummer",
+  "text": "Für Spaziergänger, Gärtner und Eltern, die wissen wollen, was sie vor sich haben: Jede Bestimmung wird zum Herbarbeleg mit Etikett. Kühles Bogengrau statt Creme, Tusche fast schwarz, Etikettenviolett nur für Nummern und Stempel, Ocker für Klebestreifen. Eckig, Haarlinien, Etikettenfelder wie im Museum, Zahlen in Schreibmaschinen-Mono. Übernommen vom Thema: Bogen, Etikett, Klebestreifen; eigen: Merkmal-Pfeile am gezeichneten Blatt, Gießstreifen statt Kacheln. Kein Grün als Hauptfarbe, keine runden Karten, kein Schatten.",
+  "vars": {
+   "--bg": "#E9ECEA",
+   "--fg": "#16191B",
+   "--mute": "#596066",
+   "--ac": "#5B37C8",
+   "--ac2": "#C99A2E",
+   "--card": "#F7F8F6",
+   "--line": "#A7AFB3",
+   "--radius": "0px",
+   "--font": "'Geologica', sans-serif",
+   "--font-head": "'Petrona', serif",
+   "--font-num": "'Sometype Mono', monospace",
+   "--on-ac": "#FFFFFF"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Geologica:wght@400;600;800&family=Petrona:ital,wght@0,600;0,800;1,600&family=Sometype+Mono:wght@400;600&display=swap"
+ },
+ {
+  "id": "blaudruck",
+  "name": "Blaudruck",
+  "marke": "",
+  "inspiration": "Cyanotypie der Botanikerin Anna Atkins (1843): weiße Pflanzen-Schattenrisse auf Preußischblau",
+  "text": "Für Leute, die Pflanzen schön finden und sammeln: jede Pflanze erscheint als weißer Schattenriss auf tiefem Preußischblau, Sonnengelb nur für die Hauptaktion. DM Serif Display für Namen, Kanit für Text. Flächen ohne Rahmen, keine Karten, Pflanze als Bild-Mitte.",
+  "vars": {
+   "--bg": "#173A8A",
+   "--fg": "#F4F7FF",
+   "--mute": "#AFC0EC",
+   "--ac": "#FFD23F",
+   "--ac2": "#FFFFFF",
+   "--card": "#1F4699",
+   "--line": "#5674C2",
+   "--radius": "0px",
+   "--font": "'Kanit', sans-serif",
+   "--font-head": "'DM Serif Display', serif",
+   "--font-num": "'Kanit', sans-serif",
+   "--on-ac": "#14244F"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Kanit:wght@300;400;600&display=swap"
+ },
+ {
+  "id": "lampe",
+  "name": "Pflanzenlampe",
+  "marke": "",
+  "inspiration": "Pflanzenlampe im dunklen Zimmer: violett-pinkes Wachstumslicht, Messgeräte-Anzeigen",
+  "text": "Für Zimmerpflanzen-Fans, die abends gießen und pflegen: dunkler Raum, Magenta wie eine Pflanzenlampe als einziger Akzent, Messwerte in Mono. Bai Jamjuree für Titel, Reddit Mono für Werte. Dünne Linien, kantige Felder.",
+  "vars": {
+   "--bg": "#111015",
+   "--fg": "#F2EEF7",
+   "--mute": "#9C95AA",
+   "--ac": "#FF3FD2",
+   "--ac2": "#8FD8FF",
+   "--card": "#1B1921",
+   "--line": "#3A3545",
+   "--radius": "3px",
+   "--font": "'Bai Jamjuree', sans-serif",
+   "--font-head": "'Bai Jamjuree', sans-serif",
+   "--font-num": "'Reddit Mono', monospace",
+   "--on-ac": "#111015"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;600;700&family=Reddit+Mono:wght@400;600&display=swap"
+ },
+ {
+  "id": "samentuete",
+  "name": "Samentüte",
+  "marke": "",
+  "inspiration": "Bedruckte Samentüten aus dem Gartenmarkt: kräftige Flächenfarben, große Schrift, Aussaat-Kalender auf der Rückseite",
+  "text": "Für Hobbygärtner im Beet: warmes Tütengelb, Tomatenrot und Kornblau als flache Druckfarben, Shrikhand für Namen, Be Vietnam Pro für Text. Breite Bänder statt Karten, Kalenderleisten wie auf der Tütenrückseite.",
+  "vars": {
+   "--bg": "#FFE9A8",
+   "--fg": "#2A1608",
+   "--mute": "#6E5434",
+   "--ac": "#E4421B",
+   "--ac2": "#2D5BFF",
+   "--card": "#FFF6D8",
+   "--line": "#2A1608",
+   "--radius": "10px",
+   "--font": "'Be Vietnam Pro', sans-serif",
+   "--font-head": "'Shrikhand', cursive",
+   "--font-num": "'Be Vietnam Pro', sans-serif",
+   "--on-ac": "#FFFFFF"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Shrikhand&family=Be+Vietnam+Pro:wght@400;600;800&display=swap"
+ },
+ {
+  "id": "schluessel",
+  "name": "Bestimmungsschlüssel",
+  "marke": "",
+  "inspiration": "Gedruckter Bestimmungsschlüssel (Flora-Buch): nummerierte Gabeln 1a/1b, Strichzeichnungen, Randziffern",
+  "text": "Für Genaue und Naturkundige: reines Weiß, Schwarz, Signalorange nur für die Gabel-Nummern. Gentium Book Plus für Text wie im Buch, Kumbh Sans für Bedienelemente. Randziffern, Strichzeichnungen, keine Flächen.",
+  "vars": {
+   "--bg": "#FFFFFF",
+   "--fg": "#0B0B0B",
+   "--mute": "#5C5C5C",
+   "--ac": "#FF5A00",
+   "--ac2": "#0B0B0B",
+   "--card": "#FFFFFF",
+   "--line": "#0B0B0B",
+   "--radius": "0px",
+   "--font": "'Kumbh Sans', sans-serif",
+   "--font-head": "'Gentium Book Plus', serif",
+   "--font-num": "'Kumbh Sans', sans-serif",
+   "--on-ac": "#FFFFFF"
+  },
+  "fonts": "https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Kumbh+Sans:wght@400;600;800&display=swap"
+ }
+]

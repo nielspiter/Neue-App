@@ -71,3 +71,15 @@ Rasenrat (Rasen-Zustand, ruht) und Entdeckerfuchs (Kinder-Sticker, zurückgestel
 
 ## Offen (Mindestumfang Nachtrag 19:15)
 Videos erst 6 von 15 beauftragt; App-Store-Bildschirmfotos und 40 Bewertungen fehlen (Seiten gesperrt, HUERDEN); Funktionsliste vollständig nach Video-Auswertung.
+
+## Ergänzung Konto 2 (14.12.2026 abends): aus Entwürfen v1 (entwuerfe/v1, Bewertung bewertung.md)
+| Nr. | Punkt | Test erkennt |
+|---|---|---|
+| V5 | „Erkannt an“: 2–4 Merkmale als nummerierte Pfeile auf dem Nutzerfoto/der Zeichnung | Ergebnis zeigt Merkmale |
+| V6 | „Nicht verwechseln mit“: 1–2 Doppelgänger mit dem einen Unterschied (Ersatz für die bloßen 2 Alternativen) | Ergebnis-Abschnitt |
+| V7 | Pflanzen-Doktor als Fallblatt: „das eine, das jetzt hilft“, Ursachen A–C mit Prüfhinweis, Nachkontrolle-Foto mit Datum (Erinnerung) | Fall mit Nachkontrolle |
+| V8 | Gießstreifen der Woche (Start + Garten), auf kleinen iPhones „heute + nächster Termin“ | Wochenleiste |
+| V9 | Herbar: jede Bestimmung als Beleg mit Nummer und Datum (auf dem Gerät), im Garten-Register | Reiter Herbar |
+- Gift-Zeile und Grundpflege immer gratis (gegen die Klage „Grundinfos hinter Bezahlschranke“). Preise Annahme: 3,99 €/Monat, 24,99 €/Jahr, 3 Bestimmungen je Tag gratis, kein Wochenabo.
+- Menüleiste nach Entwurf Platz 1: Start · Doktor · [Bestimmen, eckiger Knopf] · Garten · Profil (P1 bleibt im Sinn erfüllt: 5 Reiter, Bestimmen mittig).
+- Grundstil Platz 1: Herbarbeleg (#E9ECEA Bogengrau, #5B37C8 Etikettenviolett, Ocker-Klebestreifen; Petrona / Geologica / Sometype Mono). Pilze werden nie bestimmt.

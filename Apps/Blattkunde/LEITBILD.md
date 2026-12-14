@@ -57,3 +57,10 @@ picturethisai.com/faq · screensdesign.com/apps/picturethis-plant-identifier · 
 tasu.ai/library/picturethis · identifythis.app/de/picture-this-kosten · identifythis.app/is-picture-this-app-free · adapty.io/paywall-library/picturethis-plant-identifier ·
 appgoblin.info/apps/1252497129 · appbrain.com/app/cn.danatech.xingseus · appfigures.com/resources/insights/20220610 · canr.msu.edu (Vergleich) ·
 complaintsboard.com/picturethis-plant-identifier-b149857 · justuseapp.com (Bewertungen) · commonsensemedia.org
+
+## Ergänzung Konto 2 (14.12.2026 abends, Websuche über Unter-Agent)
+- DE: PictureThis 4,6 bei ca. 92.000 Bewertungen; US 4,8 bei ca. 1,1 Mio. (Store-Suchtreffer apps.apple.com/DE/app/id1252497129). Sensor Tower US-iOS 2026: ca. 5 Mio. $ und 700.000 Downloads je Monat.
+- Flora Incognita (TU Ilmenau/MPI Jena): DE 4,8 bei ca. 21.000, gratis, über 10 Mio. Downloads, ca. 32.000 Arten; beliebt im Biologieunterricht, aber kaum Zier-/Zimmerpflanzen, keine Pflege/Diagnose (mpg.de/26484618/flora-incognita, giga.de).
+- MSU-Test Herbst 2025: PictureThis beste Pflanzen-App (76 %), Nachtest 2026 hinter Gemini/Google Lens/ChatGPT (canr.msu.edu).
+- Diagnose: „Auto Diagnose“ bis 3 Fotos, „Ask Expert“; Erinnerungen mit Uhr-Taste und Widget, Fehler „erst nach Neustart“ (tapsmart.com). Gießmenge und Haustier-Gift laut Nutzern hinter der Bezahlschranke.
+- Weitere Videos: https://www.youtube.com/watch?v=sZC7CZx_O3M · https://www.youtube.com/watch?v=Fh4R5HgdTSA · https://www.youtube.com/watch?v=zdl60HyyQ0o
