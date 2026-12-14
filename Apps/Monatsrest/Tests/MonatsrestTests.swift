@@ -85,4 +85,43 @@ final class MonatsrestTests: XCTestCase {
         XCTAssertEqual(Category(receipt: "groceries"), .groceries)
         XCTAssertEqual(Category(receipt: "unknown"), .other)
     }
+    func testDemoReceiptDecodesAndDrafts() throws {
+        let data = try XCTUnwrap(AppRecipe.demoReceipt)
+        let reading = try JSONDecoder().decode(ReceiptReading.self, from: data)
+        XCTAssertTrue(reading.is_receipt)
+        XCTAssertTrue(reading.needsCheck)
+        let draft = reading.draft(now: d(2026, 12, 20))
+        XCTAssertEqual(draft.amount, Decimal(string: "13.8"))
+        XCTAssertEqual(draft.category, .groceries)
+        XCTAssertEqual(draft.source, .receipt)
+        XCTAssertEqual(draft.items.count, 6)
+        XCTAssertEqual(draft.items.filter { $0.category == .household }.count, 1)
+    }
+
+    @MainActor
+    func testIncomeFixedDuesAndBooking() {
+        let store = BudgetStore(fileName: "test-\(UUID().uuidString).json")
+        let now = Date()
+        store.now = { now }
+        store.setMonthlyIncome(2000)
+        XCTAssertEqual(store.monthlyIncome, 2000)
+        store.setMonthlyIncome(2100)
+        XCTAssertEqual(store.fixed.filter(\.isIncome).count, 1)
+        XCTAssertEqual(store.monthlyIncome, 2100)
+        let rent = FixedCost(name: "Miete", amount: 700, category: .housing, firstDue: store.currentMonth.start)
+        store.upsertFixed(rent)
+        let dues = store.fixedDues()
+        XCTAssertEqual(dues.count, 1)
+        XCTAssertFalse(dues[0].booked)
+        let before = store.summary()
+        store.bookFixed(dues[0])
+        XCTAssertTrue(store.fixedDues()[0].booked)
+        // Gebuchte Fixkosten zählen nicht doppelt.
+        XCTAssertEqual(store.summary().rest, before.rest)
+        store.unbookFixed(store.fixedDues()[0])
+        XCTAssertFalse(store.fixedDues()[0].booked)
+        store.setMonthlyIncome(0)
+        XCTAssertEqual(store.monthlyIncome, 0)
+        store.eraseAll()
+    }
 }

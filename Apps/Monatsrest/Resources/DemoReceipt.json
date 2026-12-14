@@ -1,0 +1,20 @@
+{
+  "is_receipt": true,
+  "merchant": "Markt am Eck",
+  "date": "2026-12-14",
+  "total": 13.80,
+  "currency": "EUR",
+  "payment": "card",
+  "category": "groceries",
+  "items": [
+    {"text": "Vollmilch 1,5 %", "amount": 1.19, "category": "groceries"},
+    {"text": "Bio-Eier 10 St.", "amount": 3.49, "category": "groceries"},
+    {"text": "Bananen 1,24 kg", "amount": 2.10, "category": "groceries"},
+    {"text": "Spülmittel", "amount": 1.95, "category": "household"},
+    {"text": "Roggenbrot", "amount": 2.79, "category": "groceries"},
+    {"text": "Kaffee gemahlen", "amount": 2.28, "category": "groceries"}
+  ],
+  "unreadable": [],
+  "confidence": "medium",
+  "note": ""
+}

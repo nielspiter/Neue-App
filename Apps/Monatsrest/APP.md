@@ -25,3 +25,12 @@ Leitbild: Finanzguru (Übersicht, Verträge, Budgets), Hand-Eingabe wie bei Mone
 ## Offen
 - Zeile in `docs/VARIANTEN.md` und Eintrag in `scripts/aktive_apps.txt` (Steuerung).
 - Proxy-Rezept `proxy/src/recipes/receipt.ts` (eigene Datei, kein Kern).
+
+## Bau (14.12.2026, erster Stand)
+- Eigene Menüleiste Monat · Buchungen · ＋ · Töpfe · Fix, Profil oben rechts; Stil zentral in `Sources/Views/MRStyle.swift` (5 Grundstile, Standard Überweisungsträger, Wahl im Profil).
+- Bon: `ScanFlowView` des Kerns (Zustimmung, Kamera, Rezept `receipt`, Demo-Bon `Resources/DemoReceipt.json`); gebucht wird nur mit „Stimmt“.
+- Texte: `python3 werkzeuge/texte.py` erzeugt alle 8 Sprachen. App-Symbol: `werkzeuge/symbol.py`.
+
+## Wünsche an den Kern
+- Gratis-Grenze je Monat im `AccessGate` (heute nur Gesamtzahl): Monatsrest zählt 10 Bons/Monat selbst und setzt `isFreeOfCharge`.
+- `AnalysisClient.analyze(_:imageJPEG:context:recipeID:)` für ein Foto mit Rezept (heute nur über `imagesJPEG:`).

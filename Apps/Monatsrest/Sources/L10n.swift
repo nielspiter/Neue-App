@@ -1,0 +1,115 @@
+import Foundation
+
+/// Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL); Auswahl im Profil.
+enum MRLanguage {
+    static let key = "mr.language"
+    /// Leer = wie das iPhone.
+    static let codes = ["", "de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    static var current: String { UserDefaults.standard.string(forKey: key) ?? "" }
+
+    /// Anzeigename einer Sprache in ihrer eigenen Schrift („Deutsch“, „Français“ …).
+    static func name(_ code: String) -> String {
+        guard !code.isEmpty else { return T("lang.system") }
+        let locale = Locale(identifier: code)
+        return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
+    }
+
+    /// Bundle der gewählten Sprache (sofort wirksam, ohne Neustart).
+    static var bundle: Bundle {
+        let code = current
+        guard !code.isEmpty, let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+              let bundle = Bundle(path: path) else { return .main }
+        return bundle
+    }
+
+    /// Sprache für Zahlen und Daten. Mit gewählter Sprache bleibt die Region des iPhones (Tausenderpunkt usw.).
+    static var locale: Locale {
+        let code = current
+        guard !code.isEmpty else { return .current }
+        if let region = Locale.current.region?.identifier {
+            return Locale(identifier: "\(code)_\(region)")
+        }
+        return Locale(identifier: code)
+    }
+}
+
+/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
+func T(_ key: String) -> String {
+    MRLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
+}
+
+func T(_ key: String, _ args: CVarArg...) -> String {
+    String(format: T(key), locale: MRLanguage.locale, arguments: args)
+}
+
+/// Währungen zur Auswahl im Profil.
+enum MRCurrency {
+    static let codes = ["EUR", "CHF", "PLN", "GBP", "USD"]
+
+    /// Zeichen der Währung („€“, „zł“ …) in der gewählten Sprache.
+    static func symbol(_ code: String) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .currency
+        f.locale = MRLanguage.locale
+        f.currencyCode = code
+        return f.currencySymbol ?? code
+    }
+
+    /// „Euro (€)“
+    static func name(_ code: String) -> String {
+        let name = MRLanguage.locale.localizedString(forCurrencyCode: code) ?? code
+        return "\(name.prefix(1).uppercased() + name.dropFirst()) (\(symbol(code)))"
+    }
+}
+
+extension Decimal {
+    /// Betrag ohne Währungszeichen mit zwei Nachkommastellen („1.234,50“).
+    var plain: String {
+        formatted(.number.precision(.fractionLength(2)).locale(MRLanguage.locale))
+    }
+
+    /// Ganzzahl ohne Nachkommastellen („836“).
+    var whole: String {
+        formatted(.number.precision(.fractionLength(0)).locale(MRLanguage.locale))
+    }
+
+    /// Betrag mit Währungszeichen („836,92 €“).
+    func money(_ code: String) -> String {
+        formatted(.currency(code: code).locale(MRLanguage.locale))
+    }
+
+    /// Betrag mit Vorzeichen für Buchungen („−4,60 €“ / „+2.340,00 €“).
+    func signedMoney(_ code: String, income: Bool) -> String {
+        (income ? "+" : "−") + abs(self).money(code)
+    }
+}
+
+extension Date {
+    /// Monatsname allein („Dezember“).
+    var monthName: String { formatted(.dateTime.month(.wide).locale(MRLanguage.locale)) }
+    /// Kurzer Monatsname („Nov“).
+    var monthShort: String { formatted(.dateTime.month(.abbreviated).locale(MRLanguage.locale)) }
+    /// Tag und Monat („14.12.“).
+    var dayMonth: String { formatted(.dateTime.day().month(.twoDigits).locale(MRLanguage.locale)) }
+    /// Tag, Monat, Jahr („14.12.2026“).
+    var dayMonthYear: String { formatted(.dateTime.day().month(.twoDigits).year().locale(MRLanguage.locale)) }
+    /// Kurzer Wochentag („Mo“).
+    var weekdayShort: String { formatted(.dateTime.weekday(.abbreviated).locale(MRLanguage.locale)) }
+    /// „Mo., 14.12. · 18:42“
+    var dayAndTime: String {
+        formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(MRLanguage.locale)) + " · "
+            + formatted(.dateTime.hour().minute().locale(MRLanguage.locale))
+    }
+    /// Tag im Monat als Zahl.
+    var dayNumber: Int { Calendar.current.component(.day, from: self) }
+}
+
+extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
+extension Category {
+    /// Angezeigter Name („Lebensmittel“).
+    var title: String { T("cat.\(rawValue)") }
+}

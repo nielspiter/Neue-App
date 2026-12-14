@@ -1,0 +1,10 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+1-fragebogen-start -shotStage 0 -shotQuestion 1
+2-fixkosten -shotStage 1
+3-monat -shotStage 2 -seedDemo YES
+4-buchungen -shotStage 2 -seedDemo YES -startTab bookings
+5-toepfe -shotStage 2 -seedDemo YES -startTab pots
+6-fix -shotStage 2 -seedDemo YES -startTab fixed
+7-bon -shotStage 2 -seedDemo YES -shotScan YES
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
