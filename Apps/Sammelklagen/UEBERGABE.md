@@ -17,6 +17,9 @@ Wecker „Wecker › Sammelklagen (stündlich)“ (von der Steuerung angelegt; k
   Grundstil 4 „Hängeregister“ fällt in der KI-Look-Prüfung durch. Hinweise für Runde 2: Stempel nur noch auf Fristen und Prüfen (sonst Masche),
   „Geprüft 10.12.“ auf „Ich“ umformulieren (kein fremdes Prüfsiegel), Bezahlseite eigenständiger gestalten.
 
+- Konto 2 (~22:30 Wien): 19 Videos ins LEITBILD §7, SOLL §16 (P11–P15); Entwürfe Runde 2 (Platz-1-Varianten 2–7 nachgebessert: Prüfen ohne Foto,
+  Vertrauensanker, Stempel nur auf 1–2, Beleg-Kennzeichen, Bezahlseite als Gebührenzettel); alte Bilder in entwuerfe/bilder/runde1/.
+
 ## Nächste Schritte
 1. Videos (≥ 15) über den Video-Chat; Astra liest die Funktionsliste gegen.
 2. Zweiter blinder Prüfer (Claude-Unter-Agent ohne Vorwissen): KI-Look und Platz 1 je Bildschirm.
