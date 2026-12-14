@@ -183,7 +183,7 @@
 "plan.copy.a11y" = "Kopiuj: %@";
 "plan.copied" = "Skopiowano: %@";
 "plan.open" = "Otwórz %@";
-"plan.waiting.days" = "Wystawione od dni: %d";
+"plan.waiting.days" = "Wystawione od %d dni";
 "plan.waiting.normal" = "Według analizy takie przedmioty sprzedają się w około %d dni. Trzymaj się swojej ceny.";
 "plan.waiting.slow" = "To trwa dłużej, niż szacowano. Obniż cenę do około %@ albo odnów ogłoszenie z lepszymi zdjęciami.";
 "plan.waiting.floor" = "Na negocjacje: orientacyjnie %@. Jak daleko pójdziesz, zależy od ciebie.";
@@ -435,7 +435,7 @@
 "photoStack.found" = "Znalezione przedmioty: %d";
 "photoStack.note" = "Analiza używa pierwszych %d zdjęć przedmiotu. Przytrzymaj: połącz, podziel lub usuń. Przedmiot zostaje na liście, dopóki jego analiza się nie powiedzie.";
 "photoStack.item" = "Przedmiot %1$d · zdjęcia: %2$d";
-"photoStack.check" = "Proszę sprawdzić";
+"photoStack.check" = "Sprawdź";
 "photoStack.analyze" = "Analizuj";
 "photoStack.merge" = "Połącz z następnym";
 "photoStack.split" = "Oddziel ostatnie zdjęcie";
@@ -518,7 +518,7 @@
 "boerse.assist.copiedMark" = "skopiowano";
 "boerse.assist.tapWord" = "Dotknij dokładnie tego słowa na %@.";
 "boerse.assist.ownWord" = "Sformułowanie Wiederwert: wybierz pasującą opcję na %@ samodzielnie.";
-"boerse.assist.probableWord" = "Na %@ prawdopodobnie nazywa się to tak – proszę porównać.";
+"boerse.assist.probableWord" = "Na %@ prawdopodobnie nazywa się to tak – porównaj.";
 /* WW-0116 */
 "boerse.assist.aiCategory" = "Propozycja AI dla %@ – sprawdź i wybierz ją samodzielnie na platformie.";
 "boerse.assist.notCopied" = "%@ samo wypełnia to pole.";
@@ -644,7 +644,7 @@
 "bargain.verdict.tooHigh" = "Wyraźnie powyżej porównania";
 "bargain.verdict.great.body" = "Cena jest poniżej szacunku AI przy szybkiej sprzedaży.";
 "bargain.verdict.fair.body" = "Cena jest w dolnej części szacowanego przedziału. Mała kontroferta zwykle nadal jest możliwa.";
-"bargain.verdict.pricey.body" = "Cena jest w górnej części szacowanego przedziału. Targowanie się się opłaca.";
+"bargain.verdict.pricey.body" = "Cena jest w górnej części szacowanego przedziału. Targowanie się opłaca.";
 "bargain.verdict.tooHigh.body" = "Cena jest powyżej szacowanego przedziału. Złóż kontrofertę lub szukaj dalej.";
 "result.studio" = "Wytnij";
 "check.kind" = "Przedmiot";
@@ -1072,7 +1072,7 @@
 "listing.f.price.fixed" = "Cena: %@ stała";
 "listing.f.price.negotiable" = "Cena: %@ lub propozycja";
 "listing.f.giveaway" = "Oddam za darmo w dobre ręce";
-"pick.choose" = "proszę wybrać";
+"pick.choose" = "wybierz";
 "pick.brand.none" = "Bez marki";
 "pick.size.none" = "Bez rozmiaru";
 "pick.confirm" = "Użyj „%@”";
@@ -1300,7 +1300,7 @@
 "earn2.boerse" = "%@: %@";
 "earn2.source.boerse" = "Zgłoszone przez %@";
 "earn2.source.user" = "Wpisane przez ciebie";
-"earn2.fastest" = "Najszybsza sprzedaż: po dniach: %d";
+"earn2.fastest" = "Najszybsza sprzedaż: po %d dniach";
 "earn2.note" = "Obliczone na podstawie twoich wpisów. Opłaty i wysyłka nie są odliczane.";
 "earn2.source.mixed" = "Częściowo zgłoszone przez %@, częściowo wpisane przez ciebie";
 "earn2.fastest.sameDay" = "Najszybsza sprzedaż: tego samego dnia";
@@ -1325,7 +1325,7 @@
 /* WW-0220: full form per marketplace (preview) */
 "ads.fromPrefs" = "Z twoich zapisanych danych";
 "ads.missing.header" = "Jeszcze brakuje";
-"ads.missing" = "Brakuje – proszę uzupełnić";
+"ads.missing" = "Brakuje – uzupełnij";
 "ads.fill" = "Uzupełnij";
 "ads.fill.a11y" = "Uzupełnij %@";
 "ads.editAll" = "Zastosuj do tego przedmiotu na każdej platformie";
@@ -1409,7 +1409,7 @@
 /* WW-0256: honesty by default */
 "sold.soldOn.suggested" = "Propozycja – sprawdź, gdzie sprzedałeś(aś).";
 /* WW-0257–0260: honest and complete sale (preview "After handing over") */
-"stale.body.days" = "%1$@ jest w sieci od dni: %2$d. Obniżyć do około %3$@?";
+"stale.body.days" = "%1$@ jest w sieci od %2$d dni. Obniżyć do około %3$@?";
 "sold.soldOn.other" = "Inna platforma / nie podawaj";
 "sold.soldOn.other.note" = "Zarobki liczą się wtedy w „Platforma niepodana”.";
 "sold.reason.empty" = "Wpisz, ile dostałeś(aś). Oddane? Wtedy 0.";
@@ -1437,7 +1437,7 @@
 "earn3.byMonth" = "Miesięcznie";
 "earn3.line" = "%1$@: sprzedane %2$d, łącznie %3$@";
 "earn3.gap.title" = "Czas między twoimi wpisami „w sieci” i „sprzedane”";
-"earn3.gap" = "Średnio dni: %1$d (policzone sprzedaże: %2$d)";
+"earn3.gap" = "Średnio %1$d dni (policzone sprzedaże: %2$d)";
 "earn3.note" = "Tylko z twoich własnych wpisów we Wiederwert. Dni liczone są od twojego wpisu „w sieci” do twojego wpisu „sprzedane”, a nie od czasu, jak długo ogłoszenie wisiało na platformie. Opłaty i wysyłka nie są odliczane.";
 "flow.stand.sold.open" = "Przejdź do zarobków";
 "done.next" = "Gotowe, wróć";

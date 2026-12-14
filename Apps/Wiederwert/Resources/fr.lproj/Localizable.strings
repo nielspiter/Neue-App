@@ -1112,23 +1112,23 @@
 "reply.card.title" = "Réponses";
 "reply.card.hint" = "Réponses suggérées aux messages des acheteurs. Relis-les, touche Copier et colle-les dans la discussion.";
 "reply.available.title" = "Toujours disponible ?";
-"reply.available.text" = "Bonjour, oui, c'est toujours disponible. Êtes-vous intéressé(e) ?";
-"reply.available.giveaway" = "Bonjour, oui, c'est toujours à donner. Êtes-vous intéressé(e) ?";
+"reply.available.text" = "Bonjour, oui, c'est toujours disponible. Ça t'intéresse ?";
+"reply.available.giveaway" = "Bonjour, oui, c'est toujours à donner. Ça t'intéresse ?";
 "reply.price.title" = "Dernier prix";
 "reply.price.title.giveaway" = "Prix";
-"reply.price.fixed" = "Bonjour, merci de votre intérêt. Le prix est de %@, et il est ferme.";
-"reply.price.negotiable" = "Bonjour, merci de votre intérêt. Le prix est de %@ ou meilleure offre. N'hésitez pas à me faire une proposition.";
-"reply.price.plain" = "Bonjour, merci de votre intérêt. Mon prix est de %@. N'hésitez pas à me dire ce que vous avez en tête.";
-"reply.price.none" = "Bonjour, merci de votre intérêt. Je n'ai pas encore fixé de prix ferme. Qu'avez-vous en tête ?";
-"reply.price.giveaway" = "Bonjour, c'est à donner, vous ne payez donc rien.";
+"reply.price.fixed" = "Bonjour, merci pour ton intérêt. Le prix est de %@, et il est ferme.";
+"reply.price.negotiable" = "Bonjour, merci pour ton intérêt. Le prix est de %@ ou meilleure offre. N'hésite pas à me faire une proposition.";
+"reply.price.plain" = "Bonjour, merci pour ton intérêt. Mon prix est de %@. N'hésite pas à me dire ce que tu as en tête.";
+"reply.price.none" = "Bonjour, merci pour ton intérêt. Je n'ai pas encore fixé de prix ferme. Qu'as-tu en tête ?";
+"reply.price.giveaway" = "Bonjour, c'est à donner, tu ne paies donc rien.";
 "reply.shipping.title" = "Envoi";
 "reply.shipping.extra" = "Bonjour, l'envoi est possible. Les frais de port s'ajoutent au prix.";
 "reply.shipping.included" = "Bonjour, l'envoi est possible. Les frais de port sont inclus dans le prix.";
 "reply.shipping.open" = "Bonjour, je regarde volontiers si l'envoi est possible. Où faudrait-il l'envoyer ?";
 "reply.shipping.none" = "Bonjour, malheureusement je ne propose pas d'envoi, uniquement la remise en main propre.";
 "reply.pickup.title" = "Remise en main propre";
-"reply.pickup.text" = "Bonjour, la remise en main propre est possible sur rendez-vous. Dites-moi quand cela vous convient.";
-"reply.pickup.only" = "Bonjour, la remise en main propre est possible. Dites-moi quand cela vous convient.";
+"reply.pickup.text" = "Bonjour, la remise en main propre est possible sur rendez-vous. Dis-moi quand ça te convient.";
+"reply.pickup.only" = "Bonjour, la remise en main propre est possible. Dis-moi quand ça te convient.";
 
 /* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
 "safety.title" = "Connexion aux plateformes";
@@ -1487,7 +1487,7 @@
 "ww277.archive.profileShipping" = "Mode d'envoi comme ligne distincte du profil";
 "ww277.archive.profileShipping.note" = "« Envoi dans l'annonce » de nouveau comme ligne distincte dans le profil au lieu d'un sous-élément de « Envoi ».";
 "ww277.archive.replies" = "Suggestions de réponses aux acheteurs";
-"ww277.archive.replies.note" = "Les réponses toutes prêtes (« Bonjour, merci de votre intérêt … ») dans l'objet.";
+"ww277.archive.replies.note" = "Les réponses toutes prêtes (« Bonjour, merci pour ton intérêt … ») dans l'objet.";
 "ww277.archive.measures" = "Champs de mesures";
 "ww277.archive.measures.note" = "Longueur, largeur et hauteur sous « Modifier l'objet ». Les mesures déjà saisies restent dans l'annonce.";
 "ww277.archive.singleSteps" = "« Ton annonce » avec modification et copie par champ";

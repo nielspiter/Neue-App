@@ -1413,7 +1413,7 @@
 "sold.soldOn.other" = "Otro marketplace / no indicarlo";
 "sold.soldOn.other.note" = "Los ingresos cuentan entonces en «Marketplace sin indicar».";
 "sold.reason.empty" = "Indica lo que recibiste. ¿Lo regalaste? Entonces 0.";
-"sold.reason.notNumber" = "Eso no es un importe. Usa solo cifras, con los céntimos tras un punto.";
+"sold.reason.notNumber" = "Eso no es un importe. Usa solo cifras, con los céntimos tras una coma.";
 "sold.reason.tooLarge" = "El importe es demasiado grande. Mantente por debajo de 100.000.";
 "plan.header.given" = "Regalado";
 "done.body.given" = "Regalado y enviado.";

@@ -302,7 +302,7 @@
 "result.next.top.a11y" = "Guardar na pilha e próximo artigo";
 "result.more" = "Mais";
 "result.more.a11y" = "Mais ações";
-"reason.price" = "Como a estimativa é calculada";
+"reason.price" = "Como a ideia aproximada é calculada";
 "reason.nobrand" = "nenhuma marca reconhecida";
 "reason.brand" = "marca %@";
 "reason.condition" = "estado %@";
@@ -732,7 +732,7 @@
 /* WW-0119 */
 "result.price.preselected.lower" = "Pré-selecionado: cerca de 10 por cento abaixo do meio da ideia aproximada (a tua definição «Um pouco mais baixo»). Toca em «Alterar» para definir outro preço.";
 "result.price.preselected.higher" = "Pré-selecionado: cerca de 10 por cento acima do meio da ideia aproximada (a tua definição «Um pouco mais alto»). Toca em «Alterar» para definir outro preço.";
-"result.ownPrice.useOrientation" = "Usar estimativa: %@";
+"result.ownPrice.useOrientation" = "Usar ideia aproximada: %@";
 "result.ownPrice.useLastSale" = "Como na última venda: %@";
 "check.unsure" = "Incerto: só entra no anúncio se tocares";
 "result.handover.confirm" = "Os dados estão certos, partilhar anúncio por %@";
@@ -831,7 +831,7 @@
 "bargain.example" = "Exemplo de negociação: cerca de 15% menos";
 "bargain.example.calc" = "Apenas um exemplo de cálculo, não um veredicto sobre a oferta: cerca de 15%% abaixo de %1$@, arredondado para cerca de %2$@. Só um preço de comparação diz se a oferta é cara ou barata.";
 "recent.sold" = "Vendido por %@";
-"recent.orientation" = "Estimativa cerca de %@";
+"recent.orientation" = "Ideia aproximada: cerca de %@";
 "profile.showPrice.note" = "Os teus próprios preços e vendas mantêm-se inalterados.";
 "core.settings.freeLeft" = "Artigos que ainda podes adicionar grátis";
 "core.settings.freeLeft.banner" = "Grátis para adicionar: restam %d";
@@ -1257,7 +1257,7 @@
 "profile.boerse.manual.note" = "Com «Entrega manual», o Wiederwert prepara o anúncio; publicas tu no marketplace.";
 "prefs.title.note" = "O que indicares aqui entra em todos os anúncios para %@.";
 "prefs.carrier" = "Serviço de envio";
-"prefs.carrier.prompt" = "p. ex. CTT";
+"prefs.carrier.prompt" = "p. ex. DHL";
 "prefs.zip" = "Código postal";
 "prefs.negotiable" = "Tipo de preço";
 "prefs.negotiable.unset" = "Não indicar";
@@ -1304,7 +1304,7 @@
 "earn2.note" = "Calculado a partir das tuas indicações. Taxas e envio não são deduzidos.";
 "earn2.source.mixed" = "Em parte comunicado por %@, em parte indicado por ti";
 "earn2.fastest.sameDay" = "Venda mais rápida: no mesmo dia";
-"prefs.zip.prompt" = "p. ex. 1000-001";
+"prefs.zip.prompt" = "p. ex. 10115";
 "prefs.signature.prompt" = "p. ex. Venda particular, sem devoluções";
 /* WW-0213–0215: listing helper follows the ad per marketplace (preview) */
 "assist.check.first" = "Este anúncio para %@ ainda não foi verificado. Verifica-o primeiro; depois o Wiederwert ajuda-te a publicá-lo.";
@@ -1413,7 +1413,7 @@
 "sold.soldOn.other" = "Outro marketplace / não indicar";
 "sold.soldOn.other.note" = "Os ganhos contam então em «Marketplace não indicado».";
 "sold.reason.empty" = "Indica o que recebeste. Ofereceste? Então 0.";
-"sold.reason.notNumber" = "Isso não é um valor. Usa só algarismos, com os cêntimos depois de um ponto.";
+"sold.reason.notNumber" = "Isso não é um valor. Usa só algarismos, com os cêntimos depois de uma vírgula.";
 "sold.reason.tooLarge" = "O valor é demasiado grande. Mantém-te abaixo de 100 000.";
 "plan.header.given" = "Oferecido";
 "done.body.given" = "Oferecido e enviado.";

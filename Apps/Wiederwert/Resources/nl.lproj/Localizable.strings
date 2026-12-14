@@ -950,7 +950,7 @@
 "core.consent.stays.title.new" = "Je voorraad wordt bewaard in de app op je iPhone";
 "core.consent.stays.lead" = "Items, advertenties, prijzen en verkopen. Geen account. Je kunt je toestemming op elk moment intrekken in het profiel.";
 "core.consent.stays.lead.new" = "Items, advertenties, prijzen en verkopen. Geen account, wij bewaren geen kopie. Wat je zelf deelt of exporteert, gaat waar jij het naartoe stuurt. Je kunt je toestemming op elk moment intrekken in het profiel.";
-"core.consent.details.text" = "De verzending is alleen voor de analyse. Volgens de voorwaarden van de dienst worden verzoeken niet gebruikt om de AI te trainen. Hoe lang de dienst verzoeken bewaart, staat in het privacybeleid. Als je bij een resultaat een correctie typt, wordt die met de nieuwe analyse meegestuurd. Het doorgeefluik ontvangt ook een willekeurige apparaat-ID, alleen als bescherming tegen misbruik.";
+"core.consent.details.text" = "De doorgifte is alleen voor de analyse. Volgens de voorwaarden van de dienst worden verzoeken niet gebruikt om de AI te trainen. Hoe lang de dienst verzoeken bewaart, staat in het privacybeleid. Als je bij een resultaat een correctie typt, wordt die met de nieuwe analyse meegestuurd. Het doorgeefluik ontvangt ook een willekeurige apparaat-ID, alleen als bescherming tegen misbruik.";
 "core.consent.fine" = "Er wordt niets verstuurd zonder jouw toestemming. Je stapel, het plan en je verdiensten werken zonder analyse.";
 "consent.note.ebay" = "Los daarvan: als je later op “Verkochte items bekijken” tikt, gaat er alleen een zoekterm naar eBay. Geen foto, en alleen bij die tik.";
 "core.settings.privacy.title" = "Je voorraad wordt alleen op je iPhone opgeslagen";
@@ -964,7 +964,7 @@
 "photo.choice.original" = "Origineel";
 "photo.choice.studio" = "Uitgeknipt";
 "crop.button" = "Bijsnijden";
-"crop.button.a11y" = "Foto bijsnijden: kies het uitsnede";
+"crop.button.a11y" = "Foto bijsnijden: kies de uitsnede";
 "crop.reset" = "Bijsnijden herstellen";
 "crop.state.cropped" = "Bijgesneden. Het origineel blijft bewaard.";
 "crop.state.original" = "Niet bijgesneden.";
@@ -1345,7 +1345,7 @@
 "assist.photosToo" = "De foto’s zijn ook nieuw: vervang ze daar ook.";
 /* WW-0227/0228: change on the marketplace, delete after sale (preview) */
 "assist.updated" = "Gewijzigd op %@";
-"assist.updated.done" = "Genoteerd: de advertentie op %@ is up-to-date.";
+"assist.updated.done" = "Genoteerd: de advertentie op %@ is actueel.";
 "after.sold.delete" = "Verkocht: verwijder de advertentie op %@, anders kan iemand het item daar nog kopen.";
 "after.sold.deleted" = "Daar verwijderd";
 "after.sold.deleted.done" = "Genoteerd: advertentie op %@ verwijderd.";
@@ -1413,7 +1413,7 @@
 "sold.soldOn.other" = "Ander platform / niet opgeven";
 "sold.soldOn.other.note" = "De verdiensten tellen dan mee onder “Platform niet opgegeven”.";
 "sold.reason.empty" = "Vul in wat je hebt ontvangen. Weggegeven? Dan 0.";
-"sold.reason.notNumber" = "Dat is geen bedrag. Gebruik alleen cijfers, met centen na een punt.";
+"sold.reason.notNumber" = "Dat is geen bedrag. Gebruik alleen cijfers, met centen na een komma.";
 "sold.reason.tooLarge" = "Het bedrag is te groot. Blijf onder 100.000.";
 "plan.header.given" = "Weggegeven";
 "done.body.given" = "Weggegeven en verzonden.";

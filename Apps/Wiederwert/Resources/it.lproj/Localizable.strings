@@ -1219,7 +1219,7 @@
 "profile.boerse.off" = "Disattivata";
 "flow.title" = "Cosa viene dopo";
 "flow.progress" = "Passo %1$d di %2$d";
-"flow.done" = "Tutto consegnato. Venduto? Segnalo sull'articolo; Wiederwert non può vederlo da sola.";
+"flow.done" = "Tutto consegnato. Venduto? Segnalalo sull'articolo; Wiederwert non può vederlo da sola.";
 "flow.numbers.source" = "Numeri e valori dalle tue voci";
 "flow.stand.prepared" = "Preparati";
 "flow.stand.handedOver" = "Consegnati";
