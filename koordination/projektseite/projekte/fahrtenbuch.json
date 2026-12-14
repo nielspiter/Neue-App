@@ -346,69 +346,75 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Ordner Apps/Wegbuch, Bauplan (project.yml), Rezept mit Variante und Abos.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 3,
+   "stunden_ist": 3
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Eingang · Fahrten · ＋ · Bericht · Mehr; Startseite Eingang mit Frist, Wischen, „Alle bestätigen“.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 8,
+   "stunden_ist": 3
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 16
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fahrt von Hand, Einordnen mit Pflichtangaben, Kilometerstand, Fahrt starten/beenden; Änderungen als Korrekturzeilen.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 16,
+   "stunden_ist": 4
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 12
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fahrten nach Monat mit Lücken und Änderungsverlauf; Bericht PDF/CSV mit Prüfsumme; Mehr mit Fahrzeugen, Orten, Arbeitszeiten.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 12,
+   "stunden_ist": 4
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite: 15 neue Fahrten im Monat gratis, Lesen und Export immer; Hinweis „Finanzamt entscheidet“.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 6,
+   "stunden_ist": 1
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "179 Texte in 8 Sprachen, Datenschutz- und Hilfeseite.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 8,
+   "stunden_ist": 2
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Übersetzungen von Claude; Gegenlesen durch ein zweites Modell steht aus.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
    "nr": 21,
    "stunden": 3
   },
@@ -416,20 +422,21 @@
    "nr": 21.1,
    "phase": "Bau",
    "titel": "Sprachauswahl im Profil („Sprache“: Wie das iPhone + 8 Sprachen), sofort wirksam (L10n.swift)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Mehr → Sprache: Wie das iPhone + 8 Sprachen, sofort wirksam.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 3,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "check_strings OK, Kern-Schnittstellen abgeglichen; unabhängiges Gegenlesen des Codes läuft.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
    "stunden": 3
   },
   {
@@ -525,17 +532,17 @@
   {
    "titel": "Bau erster Stand",
    "soll": "Eingang, Fahrten, Bericht, Kette, Frist",
-   "ist": "",
-   "status": "laeuft",
-   "datum": "2026-12-21",
-   "schaetzung": true,
+   "ist": "Code fertig (noch nicht kompiliert)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Erste Testversion (TestFlight)",
    "soll": "auf Ihrem iPhone",
    "ist": "",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-23",
    "schaetzung": true,
    "niels": "ausprobieren, im Auto testen"
@@ -587,15 +594,15 @@
   }
  ],
  "ampel": "gruen",
- "fortschritt": 18,
+ "fortschritt": 40,
  "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
  "zustaendig": "Konto 1",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "Leitbild, Annahmen, Soll und Entwurfsseite (7 Bildschirme × 4 Entwürfe) fertig; Bau mit Platz 1 beginnt.",
+ "stand": "Erster Stand gebaut (Eingang, Fahrten, Plus, Bericht, Mehr, 8 Sprachen, 13 Tests); Prüflauf wartet auf Freischaltung in der Bau-Liste.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Bau erster Stand mit Platz 1: App-Ordner, Eingang, Fahrten, Bericht, Kette, Frist.",
+ "naechstes": "Ein Prüflauf auf GitHub, Fehler beheben, Testversion auf TestFlight.",
  "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
  "festlegungen": [
   {
@@ -615,6 +622,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Erster Stand der App gebaut (noch nicht kompiliert)."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite mit Platz 1–4 je Bildschirm fertig."
@@ -652,6 +663,6 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T13:00:00Z",
+ "aktualisiert": "2026-12-14T14:30:00Z",
  "von": "1 App-Programmierung › Fahrtenbuch"
 }
