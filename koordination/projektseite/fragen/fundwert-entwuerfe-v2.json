@@ -1,0 +1,196 @@
+{
+ "id": "fundwert-entwuerfe-v2",
+ "projekt": "fundwert",
+ "titel": "Estimaro: neues leichtes Aussehen (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht, modern, menschlich, kein Beige“ ist das alte Aussehen (Beige, Weinrot, Serifen) ersetzt. Drei helle Grundstile auf Weiß, je mit allen 6 Bildschirmen. Ein unabhängiger Prüfer, der nur die Bilder sah, hat zwei Runden bewertet: Nur „Auktionslicht“ (Weiß mit sparsamem Orange, Losnummern wie im Auktionskatalog) wirkt zugleich leicht, von Menschen gestaltet und keiner anderen App ähnlich. Die App wird darauf umgestellt. Astra bewertet gerade dieselben Bilder und entwirft eigene Stile; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Auktionslicht (Orange)",
+   "marke": "empfehlung",
+   "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband. Losnummer je Stück wie im Auktionskatalog, Stück auf hellem Studio-Grau.",
+   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-start.jpg",
+   "zweig": "claude/fundwert-leitbild"
+  },
+  {
+   "name": "Galerie (Schwarz)",
+   "marke": "",
+   "text": "Schwarz-Weiß wie ein Katalog. Sehr ruhig, ähnelt aber Cal AI zu sehr; Schwarz nutzt schon Homevia.",
+   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-start.jpg",
+   "zweig": "claude/fundwert-leitbild"
+  },
+  {
+   "name": "Kobalt (Blau)",
+   "marke": "",
+   "text": "Kühles Kobaltblau. Vom Prüfer als austauschbar („wie eine Bank-App“) bewertet.",
+   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-start.jpg",
+   "zweig": "claude/fundwert-leitbild"
+  }
+ ],
+ "stile_bild": "Apps/Fundwert/entwuerfe/v3/jpg/stile.jpg",
+ "zweig": "claude/fundwert-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Start",
+   "varianten": [
+    {
+     "name": "Auktionslicht (Orange)",
+     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-start.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Galerie (Schwarz)",
+     "text": "Schwarz-Weiß wie ein Katalog.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-start.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kobalt (Blau)",
+     "text": "Kühles Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-start.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "2 Aufnahme",
+   "varianten": [
+    {
+     "name": "Auktionslicht (Orange)",
+     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-aufnahme.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Galerie (Schwarz)",
+     "text": "Schwarz-Weiß wie ein Katalog.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-aufnahme.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kobalt (Blau)",
+     "text": "Kühles Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-aufnahme.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 Ergebnis",
+   "varianten": [
+    {
+     "name": "Auktionslicht (Orange)",
+     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-ergebnis.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Galerie (Schwarz)",
+     "text": "Schwarz-Weiß wie ein Katalog.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-ergebnis.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kobalt (Blau)",
+     "text": "Kühles Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-ergebnis.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "4 Sammlung",
+   "varianten": [
+    {
+     "name": "Auktionslicht (Orange)",
+     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-sammlung.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Galerie (Schwarz)",
+     "text": "Schwarz-Weiß wie ein Katalog.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-sammlung.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kobalt (Blau)",
+     "text": "Kühles Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-sammlung.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "5 Fragen",
+   "varianten": [
+    {
+     "name": "Auktionslicht (Orange)",
+     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-fragen.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Galerie (Schwarz)",
+     "text": "Schwarz-Weiß wie ein Katalog.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-fragen.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kobalt (Blau)",
+     "text": "Kühles Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-fragen.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "6 Profil",
+   "varianten": [
+    {
+     "name": "Auktionslicht (Orange)",
+     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-profil.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Galerie (Schwarz)",
+     "text": "Schwarz-Weiß wie ein Katalog.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-profil.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kobalt (Blau)",
+     "text": "Kühles Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-profil.jpg",
+     "zweig": "claude/fundwert-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Andere Wahl (bitte im Kommentar)"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "erledigt",
+ "datum": "2026-12-14"
+}
