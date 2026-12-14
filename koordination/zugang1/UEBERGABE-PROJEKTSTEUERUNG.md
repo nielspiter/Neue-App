@@ -37,3 +37,13 @@ Wiederwert session_01MbRKuDXfV4g4rgN44wMM37 · Jagd-Karte session_01MbRKuD4WMiMZ
 Angebote & E-Rechnung session_01MbRKuF5sWBFtVBvitdYU1x · Schlaf session_01MbRKuBN4ySq6d1tP5Bh5rB · Wandklar session_01MbRKuCTywrWbD9KSsJJRBr ·
 Paket session_01MbRKuE4PwQrRqN21haujyZ · Fahrtenbuch session_01MbRKuEPJjMahCdPhwYtBP4 (beide weiterlaufend). Angehaltene Vorgänger heißen „Z Archiv › … (angehalten)“.
 Weiter wie bisher: Kartenwert, Blutdruck, GainPlate (Kalorama), Mitschrift/Wortlaut, Training, Fangbuch.
+
+## Nachtrag 14.12.2026 ca. 14:15 Wien – aktuelle Konto-1-App-Chats (alle anderen gleichnamigen heißen „Z Archiv › … (alt/angehalten)“)
+GainPlate session_01MbRKuCtGTLtu5khHpcUpgV · Fangbuch session_01MbRKuEQvTYeu64jSYm19Wt · Kartenwert session_01MbRKuDoNZ7LCnGFRHq1GHt ·
+Blutdruck session_01MbRKuCn6sBPjV9rWpfQisE · Mitschrift (Wortlaut) session_01MbRKuCSqkD3c3u94dyZgvL · Training session_01MbRKuEynPWRkdf62tbBaLp ·
+Paket session_01MbRKuBhDevAywSsJko8qs5 · Wandklar session_01MbRKuBVnpwu4iqYBSviYuq · Schlaf session_01MbRKuAtptBgupzYm88dNWg ·
+Videos session_01MbRKuC2Q5J3U1xcjD8vgiu (Umgebung env_01JrHTxLBwSEoBKzY8gQEVTx) · Zyklus session_01MbRKuAnnFF5rfFmUDCDjuX · Fundwert session_01MbRKuDMuccVboX7unh1cno ·
+Einrichten session_01MbRKuECY512QtnkcxVMTt6 · Rezepte session_01MbRKuBdXu2WEjpr9i1VMqe · Zutatenklar session_01MbRKuAtNbQyRLnEwX9hwsQ ·
+Schwangerschaft session_01MbRKuEb6Q2x7pXKaK3XHq2 · Wiederwert session_01MbRKuDXfV4g4rgN44wMM37 · Jagd-Karte session_01MbRKuD4WMiMZiRC4pmz2we ·
+Bibel session_01MbRKuBfgsn73cTBWKd57y5 · Angebote & E-Rechnung session_01MbRKuF5sWBFtVBvitdYU1x · Fahrtenbuch session_01MbRKuEPJjMahCdPhwYtBP4.
+Freigabeliste liegt auf allen App-Zweigen (14.12. 14:05). Blockiert ein Chat trotzdem: per create_session ersetzen, alten umbenennen.
