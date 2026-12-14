@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 16:50 · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf 49326095936 für Wettkampfscheibe gestartet (alter CI-Lauf war abgebrochen); Astra Runde 1 noch ohne Ergebnis
 - 14.12. 16:40 · Konto 2 (Teil 4) · Startsatz Teil 3: „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter“ · Ergebnis: eigener Wecker, alte Wecker abgeschaltet; Platz 1 Wettkampfscheibe eingebaut (Brand.swift, Teko/Archivo eingebettet, Hantel-Wochenziel in Ich und Verlauf, Theme-Farben), Prüflauf folgt nach Lauf 49316594890
 - 14.12. 16:35 · Konto 2 (Teil 3) · Wecker/Startauftrag: „Lies UEBERGABE.md … und mach weiter“ · Ergebnis: Grundstile neu (Platz 1 Wettkampfscheibe, Teko/Archivo), Stilregister, SOLL.md 7b Kein KI-Look, Hantel-Wochenziel statt Ring, Marktführer-Nachzeichnung korrigiert, Bewertung A–F mit blindem Zweitbewerter, Astra Runde 1 angefragt
 - 14.12. 16:20 · Konto 2 · Startauftrag koordination/start-konto2/training.md (Inhaber 14.12.: „übernimm sofort alle Apps bis Mittwoch 9 Uhr“) · Ergebnis: Konto 2 übernimmt Trainings-Tagebuch; Übergabe an Teil 3 (Verlaufslänge)

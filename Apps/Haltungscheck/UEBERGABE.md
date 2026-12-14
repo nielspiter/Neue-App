@@ -12,7 +12,8 @@
   - Ich: Ring (GoalRing, gelöscht) → Hantel + Tafel-Zahl; Verlauf-Band: Mini-Balken → Hantel in Tintenfarbe.
   - `Recipe.swift`: Theme auf Brand-Farben, Ecken 3, Knöpfe `.block`.
   - Nicht gebaut (bräuchte Kern): Menüleiste mit Strich, Graphit statt Schwarz als Grundfläche der Kern-Bildschirme, Schriften in Kern-Bildschirmen.
-- **Prüflauf noch NICHT gestartet:** CI-Lauf 49316594890 (Konto 1, „[fotos]“) wartet noch; ein neuer Lauf auf dem Zweig würde ihn abbrechen
+- **16:50 Wien:** CI 49316594890 war abgebrochen (15:35 UTC). **Prüflauf 49326095936 gestartet** (Stand 0e88e828, ersetzt den wartenden Push-Lauf 49321187231). TestFlight 49316308757 und Fotos 49316313873 warten weiter auf einen Mac-Rechner (alter Stand ohne Wettkampfscheibe → nach grünem Prüflauf TestFlight 3 + Fotos neu).
+- (überholt) **Prüflauf noch NICHT gestartet:** CI-Lauf 49316594890 (Konto 1, „[fotos]“) wartet noch; ein neuer Lauf auf dem Zweig würde ihn abbrechen
   (concurrency `cancel-in-progress`). Sobald er fertig ist: Prüflauf per `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/training-leitbild`.
 - Astra Runde 1: Ergebnisdatei `docs/qualitaet/gegenlesen/frage-design-satzbuch-1.md` (cznay1) gibt es noch nicht.
 
