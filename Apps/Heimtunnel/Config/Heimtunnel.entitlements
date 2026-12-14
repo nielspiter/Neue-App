@@ -6,6 +6,14 @@
 	<array>
 		<string>allow-vpn</string>
 	</array>
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>packet-tunnel-provider</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.nielspiter.heimtunnel</string>
+	</array>
 	<key>com.apple.developer.networking.wifi-info</key>
 	<true/>
 </dict>

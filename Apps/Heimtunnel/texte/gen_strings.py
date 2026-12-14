@@ -10,7 +10,9 @@ RES = HIER.parent / "Resources"
 SPRACHEN = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 
 texte = {}
-for teil in ("texte_a", "texte_b", "texte_c", "texte_d", "texte_e"):
+for teil in ("texte_a", "texte_b", "texte_c", "texte_d", "texte_e", "texte_f", "texte_g"):
+    if not (HIER / f"{teil}.py").exists():
+        continue
     spec = importlib.util.spec_from_file_location(teil, HIER / f"{teil}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

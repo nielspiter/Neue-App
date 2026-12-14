@@ -73,6 +73,17 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
 - Prüfläufe: c838e1b2 und 73534911 wurden ersetzt (nie gestartet, Warteschlange ~26 Läufe). **Aktueller Lauf 49406660681 (Commit a641d287) = alles zusammen
   (c838 + Stillgrau + Tagebuch/Profil + WireGuard-Oberfläche)** = **GRÜN** (Bau + 49 Tests, 15.12. ca. 01:30).
 
+## Teil 5 (ab 15.12. ca. 01:45 Wien, session_017o49zEavNyRo44MjDZQn4N) – Stand
+- Astra frage-prio-design-vpn-entwurf-2 abgeholt (3 Stile + 14 Entwürfe). HTML → entwuerfe/astra/ (rendern.py, render_astra.js, vergleich.js; Bilder astra/bilder/).
+  Astras Stile alle im Stilregister vergeben → **Stillgrau bleibt**. Abstimmung Runde 2 (entwuerfe/abstimmung.md): Platz 1 neu = Astra 1-a Start, 4-a(+4-b) Einrichten,
+  5-a Tagebuch, 6-a Profil, 7-b Bezahlen; Claude bleibt bei WLAN-2 und Zuhause-2. Umbau in SwiftUI durch Unter-Agent (texte/texte_f.py).
+- WireGuard Schritt 2 Nr. 2: Ziel `HeimtunnelTunnel` (Tunnel/: PacketTunnelProvider mit WireGuardKit 1.0.16-27, WireGuardUebersetzung, TunnelSchluesselbund),
+  Ziel `WireGuardGoBridge` (External Build, Tunnel/wg_go_bauen.sh: Go-Suche, Simulator GOOS ios, Patch darf scheitern), App: Dienste/WireGuardVerwaltung.swift
+  (NETunnelProviderManager, Schlüsselbund, Laufzeitwerte) + Tests/WireGuardSchritt2Tests.swift. Berechtigungen: packet-tunnel-provider + keychain-access-groups
+  (App + Erweiterung), scripts/asc_faehigkeiten.json (NETWORK_EXTENSIONS, Zusatz-ID com.nielspiter.heimtunnel.tunnel). Go-Patch lokal mit Go 1.24 geprüft (passt),
+  wireguard-go-Pakete kompilieren für ios/arm64. Noch offen: TunnelArt `.wireGuard` + Einrichten-Weg + TunnelController-Weiche, dann `WireGuardFreigabe.sichtbar = true`.
+- Merge-Commits immer mit `-m "… [skip ci]"` (ein Merge ohne skip ci hat 49410425580 ausgelöst → abgebrochen).
+
 ## Nächste Schritte für Teil 5 (Reihenfolge)
 1. Astra-Ergebnisse frage-prio-design-vpn-entwurf-2 / frage-design-vpn-v2-1 (docs/qualitaet/gegenlesen/ auf cznay1) abholen, Astras HTML nach entwuerfe/astra/
    rendern (basis.py/render.js), Abstimmung Runde 2/3 in entwuerfe/abstimmung.md; bleibt Stillgrau vorn → nichts ändern, sonst HTStyle.aktiv tauschen.

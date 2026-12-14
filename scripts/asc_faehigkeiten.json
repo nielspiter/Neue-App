@@ -7,6 +7,10 @@
     {
       "identifier": "com.nielspiter.haarbild.widget",
       "name": "Haarbild Widget"
+    },
+    {
+      "identifier": "com.nielspiter.heimtunnel.tunnel",
+      "name": "Homevia Tunnel"
     }
   ],
   "faehigkeiten": {
@@ -25,7 +29,11 @@
     ],
     "com.nielspiter.heimtunnel": [
       "PERSONAL_VPN",
-      "ACCESS_WIFI_INFORMATION"
+      "ACCESS_WIFI_INFORMATION",
+      "NETWORK_EXTENSIONS"
+    ],
+    "com.nielspiter.heimtunnel.tunnel": [
+      "NETWORK_EXTENSIONS"
     ]
   }
 }
