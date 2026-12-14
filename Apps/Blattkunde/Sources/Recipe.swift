@@ -9,19 +9,19 @@ enum AppRecipe {
     static let doctorRecipeID = "pflanzen-doktor"
     static let displayName = "Specimo"
 
-    /// Grundstil Herbarbeleg (Werte zentral in `Herb`, Views/Herbar.swift). Aufbau-Zeile in docs/VARIANTEN.md (APP.md).
+    /// Grundstil nach Projektstandard Design 23:25 (Werte zentral in `Herb`, Views/Herbar.swift). Aufbau-Zeile in docs/VARIANTEN.md (APP.md).
     static let theme = Theme(
         accent: Herb.violet,
         accentSecondary: Herb.ochre,
         onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 0,
+        fontDesign: .default,
+        cornerRadius: 20,
         scanSymbol: "camera.viewfinder",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .filled,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .segments,

@@ -94,7 +94,7 @@ struct LatestSpecimenCard: View {
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(Rectangle().strokeBorder(Herb.ink, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Herb.line, lineWidth: 1))
             }
             if !analysis.features.isEmpty {
                 Text(T("start.recognized", analysis.features.count))
@@ -102,7 +102,7 @@ struct LatestSpecimenCard: View {
                     .foregroundStyle(Herb.violet)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .overlay(Rectangle().strokeBorder(Herb.violet, lineWidth: 1))
+                    .background(Capsule().fill(Herb.ochre))
                     .padding(.top, 8)
             }
         }

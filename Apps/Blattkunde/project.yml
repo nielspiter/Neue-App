@@ -36,8 +36,6 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        # Grundstil Herbarbeleg: Schriften unter SIL Open Font License (Resources/Fonts).
-        UIAppFonts: [Petrona-ExtraBold.ttf, Petrona-MediumItalic.ttf, Geologica-Regular.ttf, Geologica-SemiBold.ttf, Geologica-ExtraBold.ttf, SometypeMono-Regular.ttf, SometypeMono-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Specimo fotografiert die Pflanze, um sie zu bestimmen und Pflege, Giftigkeit und Krankheiten einzuschätzen."
         ITSAppUsesNonExemptEncryption: false

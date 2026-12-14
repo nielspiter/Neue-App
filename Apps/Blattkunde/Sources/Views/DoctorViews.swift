@@ -87,7 +87,7 @@ struct CaseSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("doc.case.header", String(format: "%02d", number), diagnosis.plantName.uppercased(with: PlantLanguage.locale),
+                Text(T("doc.case.header", String(format: "%02d", number), diagnosis.plantName,
                        date.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
                     .font(HerbFont.mono(11))
                     .foregroundStyle(Herb.violet)
@@ -105,9 +105,9 @@ struct CaseSheet: View {
                     }
                 }
                 .frame(width: 110, height: 120)
-                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .background(Herb.card)
-                .overlay(Rectangle().strokeBorder(Herb.line, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 VStack(alignment: .leading, spacing: 4) {
                     FieldLabel(T("doc.quickfix"))
                     Text(diagnosis.quickFix)
@@ -160,10 +160,9 @@ struct LikelihoodMarks: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(0..<3, id: \.self) { index in
-                Rectangle()
-                    .fill(index < level ? Herb.ink : Color.clear)
-                    .overlay(Rectangle().strokeBorder(Herb.ink, lineWidth: 1))
-                    .frame(width: 12, height: 8)
+                Capsule()
+                    .fill(index < level ? Herb.violet : Herb.line)
+                    .frame(width: 14, height: 6)
             }
         }
         .accessibilityLabel(ConfidenceBars.label(level))

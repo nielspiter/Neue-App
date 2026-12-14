@@ -95,13 +95,13 @@ struct RegisterTabs: View {
                     .foregroundStyle(Herb.ink)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(selected ? Herb.card : Color.clear)
-                    .overlay(Rectangle().strokeBorder(selected ? Herb.ink : Herb.line, lineWidth: 1))
+                    .background(selected ? Herb.card : Color.clear, in: Capsule())
+                    .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
-            Rectangle().fill(Herb.ink).frame(height: 1)
+            Spacer(minLength: 0)
         }
     }
 }

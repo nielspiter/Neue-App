@@ -9,10 +9,10 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
 - Proxy-IDs: `pflanzen` (Bestimmen), `pflanzen-doktor` (Doktor)
 - Abos: `pflanzen.premium.yearly` (Vorschlag 24,99 €), `pflanzen.premium.monthly` (Vorschlag 3,99 €), 7 Tage Test, kein Wochenabo.
   Gratis: 3 KI-Auswertungen; Gift-Einstufung, Pflege, Garten, Erinnerungen und Herbar immer gratis.
-- Grundstil: Herbarbeleg (Platz 1 Entwürfe v2), Werte zentral in `Sources/Views/Herbar.swift`; Schriften Petrona, Geologica,
-  Sometype Mono (SIL OFL, `Resources/Fonts`).
+- Grundstil: Projektstandard Design 23:25 (weiß/kühles Hellgrau, SF Pro, feine Karten, Akzent Petrol-Türkis #0B8F9A),
+  Werte zentral in `Sources/Views/Herbar.swift`. Der frühere Stil „Herbarbeleg“ ist verworfen (zu schwer, DESIGN_STANDARD §3).
 - Aufbau-Variante (neu, Abstand ≥ 7 zu jeder Zeile in docs/VARIANTEN.md, nächste: Briefklar 7):
-  dock | segments | tiles | links | straightToScan | calm | checklist | corners | stepper | outlined | block, solid | grouped | serif, heavy
+  dock | segments | tiles | links | straightToScan | calm | checklist | corners | stepper | filled | capsule, solid | grouped | default, semibold
 - Sprachen: DE, EN, FR, ES, IT, PT, NL, PL; Sprachwahl im Profil (Texte-Quelle `texte/`, erzeugen mit `python3 Apps/Blattkunde/texte/build.py`).
 - Datenblatt: Fotos (max. 4, verkleinert), Sprache, Land, Standorte aus dem Fragebogen → Proxy → KI-Dienst; nichts gespeichert.
   Haushalt (Kinder/Tiere), Garten, Herbar, Fälle nur auf dem Gerät.

@@ -58,13 +58,14 @@ struct PlantResultView: View {
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
                 .frame(height: 210)
-                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay(alignment: .bottomLeading) {
                     Text(T("result.yourphoto"))
                         .font(HerbFont.mono(10))
-                        .foregroundStyle(Herb.onNight)
-                        .padding(6)
-                        .background(Herb.night.opacity(0.7))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Capsule().fill(.black.opacity(0.45)))
+                        .padding(10)
                 }
                 .accessibilityLabel(T("result.photo.a11y"))
             if !analysis.features.isEmpty {
@@ -73,18 +74,18 @@ struct PlantResultView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text("\(index + 1)")
                                 .font(HerbFont.mono(11, bold: true))
-                                .foregroundStyle(Herb.night)
-                                .frame(width: 20, height: 20)
-                                .background(Circle().fill(Herb.ochre))
+                                .foregroundStyle(.white)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(Herb.violet))
                             Text(feature)
-                                .font(HerbFont.mono(13))
-                                .foregroundStyle(Herb.onNight)
+                                .font(HerbFont.text(15))
+                                .foregroundStyle(Herb.ink)
                         }
                     }
                 }
-                .padding(12)
+                .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Herb.night)
+                .background(Herb.card)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(T("result.features.a11y", analysis.features.joined(separator: ", ")))
             }
@@ -151,7 +152,7 @@ struct PlantResultView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(Rectangle().strokeBorder(Herb.ink, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Herb.line, lineWidth: 1))
     }
 
     /// Kurzzeile Gießen · Licht · Temperatur (immer gratis).

@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Herbarbeleg“ (Platz 1 der Entwurfsrunde 2, entwuerfe/v2/stile.json „herbar“): Bogengrau, Tusche, Etikettenviolett,
-/// Ocker für Klebestreifen. Alle Stil-Werte stehen hier zentral, damit ein späterer Wechsel nur diese Datei betrifft.
+/// Grundstil nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25): weiß/kühles Hellgrau, feine Karten,
+/// iOS-Systemschrift, EINE frische Akzentfarbe (Petrol-Türkis). Ersetzt den Stil „Herbarbeleg“ (zu schwer).
+/// Alle Stil-Werte stehen hier zentral; die Namen (`violet`, `ochre`, `night`) bleiben aus der ersten Fassung, damit die Ansichten unverändert bleiben.
 enum Herb {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -10,53 +11,50 @@ enum Herb {
         })
     }
 
-    /// Montagebogen (Hintergrund).
-    static let sheet = dynamic(0xE9ECEA, 0x121517)
-    /// Etikett/Karte.
-    static let card = dynamic(0xF7F8F6, 0x1B1F22)
-    /// Tusche: Schrift und Rahmen.
-    static let ink = dynamic(0x16191B, 0xE6EAE8)
-    /// Zweite Schriftstufe.
-    static let mute = dynamic(0x596066, 0x9AA3A8)
-    /// Haarlinien.
-    static let line = dynamic(0xA7AFB3, 0x3B4246)
-    /// Etikettenviolett: Nummern, Stempel, Hauptaktion.
-    static let violet = dynamic(0x5B37C8, 0xA58BFF)
-    /// Ocker: Klebestreifen.
-    static let ochre = dynamic(0xC99A2E, 0xD9AE4A)
-    /// Dunkle Fläche (Giftband, Kamera, Hauptknopf).
-    static let night = dynamic(0x16191B, 0x000000)
-    /// Schrift auf dunkler Fläche.
-    static let onNight = Color(hex: 0xF4F5F3)
+    /// Hintergrund: kühles Hellgrau.
+    static let sheet = dynamic(0xF6F7F9, 0x0B0B0F)
+    /// Karte: Weiß.
+    static let card = dynamic(0xFFFFFF, 0x16171C)
+    /// Schrift.
+    static let ink = dynamic(0x111318, 0xF2F3F5)
+    /// Nebentext.
+    static let mute = dynamic(0x6B7280, 0x9CA3AF)
+    /// Feine Linien.
+    static let line = dynamic(0xECEDF0, 0x2A2C33)
+    /// Akzent Petrol-Türkis (Name aus Fassung 1).
+    static let violet = dynamic(0x0B8F9A, 0x3CC6CF)
+    /// Helle Tönung des Akzents (Name aus Fassung 1).
+    static let ochre = dynamic(0xE4F5F6, 0x10323A)
+    /// Hauptknopf: Schwarz (im Dunkelmodus hell).
+    static let night = dynamic(0x111318, 0xF2F3F5)
+    /// Schrift auf dem Hauptknopf.
+    static let onNight = dynamic(0xFFFFFF, 0x111318)
+    /// Warnfläche für Gift (sachlich: Ampel), sehr hell.
+    static let warnTint = dynamic(0xFFF1EC, 0x3A1F18)
+    static let warn = dynamic(0xD9480F, 0xFF8A5C)
+    static let radius: CGFloat = 20
 }
 
-/// Schriften: Petrona (Namen), Geologica (Text), Sometype Mono (Etiketten, Nummern). SIL Open Font License, Resources/Fonts.
-/// Fehlt eine Schrift, nimmt iOS die Systemschrift.
+/// Schriften: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded.
 enum HerbFont {
     static func name(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        Font.custom("Petrona-ExtraBold", size: size, relativeTo: style)
+        .system(size: size, weight: .semibold)
     }
 
     static func botanical(_ size: CGFloat, relativeTo style: Font.TextStyle = .subheadline) -> Font {
-        Font.custom("Petrona-MediumItalic", size: size, relativeTo: style)
+        .system(size: size, weight: .regular).italic()
     }
 
     static func text(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
-        let face: String
-        switch weight {
-        case .bold, .heavy, .black: face = "Geologica-ExtraBold"
-        case .semibold, .medium: face = "Geologica-SemiBold"
-        default: face = "Geologica-Regular"
-        }
-        return Font.custom(face, size: size, relativeTo: style)
+        .system(size: size, weight: weight == .regular ? .regular : (weight == .bold || weight == .heavy ? .semibold : .medium))
     }
 
     static func mono(_ size: CGFloat = 11, relativeTo style: Font.TextStyle = .caption, bold: Bool = false) -> Font {
-        Font.custom(bold ? "SometypeMono-SemiBold" : "SometypeMono-Regular", size: size, relativeTo: style)
+        .system(size: size + 1, weight: bold ? .semibold : .regular, design: .rounded)
     }
 }
 
-/// Feldname wie auf einem Museumsetikett: Mono, Versalien, gesperrt.
+/// Kleine Überschrift in Grau (Satzschreibung, keine Großbuchstaben-Etiketten).
 struct FieldLabel: View {
     let text: String
     var color: Color = Herb.mute
@@ -67,30 +65,28 @@ struct FieldLabel: View {
     }
 
     var body: some View {
-        Text(text.uppercased(with: PlantLanguage.locale))
-            .font(HerbFont.mono(11))
-            .tracking(0.8)
-            .foregroundStyle(color)
+        Text(text)
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(color == Herb.ink ? Herb.mute : color)
     }
 }
 
-/// Markenzeichen 1: drei Balken für die Sicherheit der Bestimmung (statt Prozent-Ring).
+/// Markenzeichen 1: drei weiche Balken für die Sicherheit der Bestimmung.
 struct ConfidenceBars: View {
     let level: Int
-    var color: Color = Herb.ink
+    var color: Color = Herb.violet
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 ForEach(0..<3, id: \.self) { index in
-                    Rectangle()
-                        .fill(index < level ? color : Color.clear)
-                        .overlay(Rectangle().strokeBorder(color, lineWidth: 1))
-                        .frame(height: 9)
+                    Capsule()
+                        .fill(index < level ? color : Herb.line)
+                        .frame(height: 6)
                 }
             }
             Text(Self.label(level))
-                .font(HerbFont.mono(11))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Herb.mute)
         }
         .accessibilityElement(children: .ignore)
@@ -106,101 +102,94 @@ struct ConfidenceBars: View {
     }
 }
 
-/// Markenzeichen 2: Klebestreifen in Ocker (wie über dem Stängel auf dem Herbarbogen).
+/// Aus Fassung 1 (Klebestreifen); im neuen Standard ohne Darstellung.
 struct Tape: View {
     var width: CGFloat = 44
     var angle: Double = -14
-
-    var body: some View {
-        Rectangle()
-            .fill(Herb.ochre.opacity(0.75))
-            .frame(width: width, height: 14)
-            .rotationEffect(.degrees(angle))
-            .accessibilityHidden(true)
-    }
+    var body: some View { EmptyView() }
 }
 
-/// Stempel mit Rahmen in Etikettenviolett („offen“, „geplant“).
+/// Kleine Pille mit getönter Fläche („offen“, „geplant“).
 struct Stamp: View {
     let text: String
     var color: Color = Herb.violet
 
     var body: some View {
-        Text(text.uppercased(with: PlantLanguage.locale))
-            .font(HerbFont.mono(10, bold: true))
-            .tracking(0.8)
+        Text(text)
+            .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(color)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .overlay(Rectangle().strokeBorder(color, lineWidth: 1.5))
-            .rotationEffect(.degrees(-3))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(color.opacity(0.12)))
     }
 }
 
-/// Fläche mit Haarlinie (eckig, ohne Schatten).
+/// Feine Karte: weiß, Radius 20, feine Linie (gestrichelt = noch leer/offen).
 struct Sheet<Content: View>: View {
     var dashed = false
-    var padding: CGFloat = 14
+    var padding: CGFloat = 16
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Herb.card)
+            .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous).fill(Herb.card))
             .overlay(
-                Rectangle().strokeBorder(Herb.ink, style: StrokeStyle(lineWidth: 1, dash: dashed ? [4, 3] : []))
+                RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
+                    .strokeBorder(Herb.line, style: StrokeStyle(lineWidth: 1, dash: dashed ? [5, 4] : []))
             )
     }
 }
 
-/// Eckiger Hauptknopf: dunkel (Standard) oder violett (Abschluss).
+/// Hauptknopf in Pillenform: schwarz (Standard) oder Akzent.
 struct BlockButtonStyle: ButtonStyle {
     var violet = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(HerbFont.text(17, relativeTo: .headline, weight: .bold))
-            .foregroundStyle(Herb.onNight)
-            .padding(.horizontal, 16)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(violet ? Color.white : Herb.onNight)
+            .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(violet ? Herb.violet : Herb.night)
+            .background(Capsule().fill(violet ? Herb.violet : Herb.night))
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
 
-/// Zweitknopf: Rahmen, Tusche.
+/// Zweitknopf: helle Pille.
 struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(HerbFont.text(15, relativeTo: .subheadline, weight: .semibold))
+            .font(.system(size: 15, weight: .medium))
             .foregroundStyle(Herb.ink)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .overlay(Rectangle().strokeBorder(Herb.ink, lineWidth: 1))
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Capsule().fill(Herb.card))
+            .overlay(Capsule().strokeBorder(Herb.line, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
-/// Giftband: erste Zeile jedes Ergebnisses (Soll P4/V2), ohne Scrollen sichtbar.
+/// Gift-Hinweis: erste Zeile jedes Ergebnisses (Soll P4/V2), helle Warnfläche statt dunklem Band.
 struct ToxicBand: View {
     let toxicity: Toxicity
 
     var body: some View {
         if let title = Household.warningTitle(toxicity) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(.system(size: 18, weight: .semibold))
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Herb.warn)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(HerbFont.text(16, relativeTo: .headline, weight: .bold))
-                    Text(detail).font(HerbFont.text(13, relativeTo: .footnote))
+                    Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Herb.ink)
+                    Text(detail).font(.system(size: 14)).foregroundStyle(Herb.mute)
                 }
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(Herb.onNight)
-            .padding(12)
+            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Herb.night)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.warnTint))
             .accessibilityElement(children: .combine)
         } else {
             ToxicGrid(toxicity: toxicity)
@@ -213,38 +202,37 @@ struct ToxicBand: View {
     }
 }
 
-/// Drei Felder Kinder · Katze · Hund (wie Etikettenfelder).
+/// Drei Felder Kinder · Katze · Hund.
 struct ToxicGrid: View {
     let toxicity: Toxicity
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 8) {
             cell(T("tox.kids"), toxicity.humans, highlighted: Household.hasKids)
-            Rectangle().fill(Herb.line).frame(width: 1)
             cell(T("tox.cat.short"), toxicity.cats, highlighted: Household.hasCat)
-            Rectangle().fill(Herb.line).frame(width: 1)
             cell(T("tox.dog.short"), toxicity.dogs, highlighted: Household.hasDog)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .overlay(Rectangle().strokeBorder(Herb.line, lineWidth: 1))
     }
 
     private func cell(_ who: String, _ level: ToxicLevel, highlighted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            FieldLabel(who, color: highlighted ? Herb.violet : Herb.mute)
+            Text(who).font(.system(size: 13, weight: .medium)).foregroundStyle(highlighted ? Herb.violet : Herb.mute)
             Text(level.label)
-                .font(HerbFont.text(15, relativeTo: .subheadline, weight: .semibold))
-                .foregroundStyle(level.isHarmful ? Herb.violet : Herb.ink)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(level.isHarmful ? Herb.warn : Herb.ink)
         }
-        .padding(8)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.card))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Herb.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Gezeichnetes Blatt als Platzhalter, wenn kein Foto da ist (Haarlinie, kein Emoji).
+/// Feines Linien-Blatt als Platzhalter, wenn kein Foto da ist.
 struct LeafGlyph: View {
-    var color: Color = Herb.ink
+    var color: Color = Herb.violet
 
     var body: some View {
         Canvas { context, size in
@@ -263,7 +251,7 @@ struct LeafGlyph: View {
     }
 }
 
-/// Foto oder gezeichnetes Blatt, quadratisch beschnitten.
+/// Foto oder Linien-Blatt, abgerundet.
 struct SpecimenThumb: View {
     let photo: Data?
     var size: CGFloat = 46
@@ -273,18 +261,17 @@ struct SpecimenThumb: View {
             if let photo, let image = UIImage(data: photo) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                LeafGlyph().padding(size * 0.18)
+                LeafGlyph().padding(size * 0.2)
             }
         }
         .frame(width: size, height: size)
-        .clipped()
-        .background(Herb.card)
-        .overlay(Rectangle().strokeBorder(Herb.line, lineWidth: 1))
+        .background(Herb.ochre)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
     }
 }
 
 extension View {
-    /// Bogengrauer Hintergrund des Grundstils.
+    /// Hintergrund des Grundstils.
     func herbSheet() -> some View {
         background(Herb.sheet.ignoresSafeArea())
     }
