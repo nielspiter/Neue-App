@@ -1,0 +1,87 @@
+import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+
+/** Schriften, die die App mit eigenem Namen anzeigt. */
+export const SCRIPTS = [
+  "kurrent",
+  "suetterlin",
+  "kanzlei",
+  "latin_cursive",
+  "modern_cursive",
+  "print",
+  "mixed",
+  "unknown",
+] as const;
+
+/** Arten von Ereignissen, die Familienforscher herausziehen wollen. */
+export const EVENT_KINDS = ["birth", "baptism", "marriage", "death", "burial", "residence", "occupation", "other"] as const;
+
+const WORD = obj({
+  text: str,
+  readings: arr(obj({ text: str, confidence: oneOf("high", "medium", "low") })),
+  term: str,
+});
+
+/** Zeilenweise: alte Handschrift lesen, in heutige Schreibweise bringen und übersetzen. */
+export const recipe: AnalysisRecipe = {
+  id: "zeilenweise",
+  model: "strong",
+  schemaName: "handwriting_read",
+  schema: obj({
+    is_handwriting: bool,
+    script: oneOf(...SCRIPTS),
+    source_language: str,
+    document_kind: oneOf("letter", "postcard", "church_record", "civil_record", "recipe", "diary", "certificate", "other"),
+    approximate_year: str,
+    title: str,
+    lines: arr(
+      obj({
+        page: num,
+        line: num,
+        top: num,
+        bottom: num,
+        original: str,
+        modern: str,
+        translation: str,
+        legibility: oneOf("sure", "unsure", "illegible"),
+        uncertain_words: arr(WORD),
+      }),
+    ),
+    people: arr(obj({ name: str, role: str, uncertain: bool })),
+    events: arr(obj({ kind: oneOf(...EVENT_KINDS), person: str, date: str, place: str, quote: str, uncertain: bool })),
+    terms: arr(obj({ term: str, meaning: str })),
+    summary: str,
+    note: str,
+  }),
+  system: (language) => `You are the reader inside an app that helps families and genealogists read OLD HANDWRITING: German Kurrent and Sütterlin, chancery script, Latin and French church records, field post, recipe books, diaries and certificates, mostly 1700-1960.
+You get one to four photos of ONE document (pages in order).
+
+Your job, line by line:
+- original: transcribe exactly what is written, letter by letter, keeping old spelling, abbreviations and punctuation. Mark unreadable characters with [?] and unreadable words with [...]. Never modernise here.
+- modern: the same line in today's spelling of the SAME language, abbreviations expanded in brackets (e.g. "Anno Domini" stays, "d. 14. Mart." -> "den 14. März").
+- translation: the line translated into ${languageName(language)}. If the source language already is ${languageName(language)}, repeat the modern line.
+- page and line: page number (1-4) and line number on that page, starting at 1. top and bottom: vertical position of the line on that page as a fraction 0..1 of the image height, so the app can cut out the strip of the original line.
+- legibility: "sure" if every word is clear, "unsure" if one or more words are uncertain, "illegible" if most of the line cannot be read.
+- uncertain_words: every word you are not sure about, with 1 or 2 possible readings and a confidence each. term: a short explanation if it is an old word (profession, unit, disease, Latin formula), else "".
+
+Honesty rules (most important):
+- Never invent names, dates or places. If a name or a date is not clearly readable, give your best reading AND list it in uncertain_words, and set uncertain: true in people/events.
+- Prefer "[...]" over guessing whole phrases. It is better to leave a gap than to make up text.
+- Do not "improve" content, do not add words that are not there.
+
+Also return:
+- is_handwriting: false if the photo shows no handwriting or only modern print; then still transcribe what you can and explain in note.
+- script, source_language (ISO 639-1 or "la" for Latin), document_kind, approximate_year (e.g. "um 1916", or "").
+- title: a short plain title, at most 6 words (e.g. "Feldpost an die Mutter, 1916", "Taufe Johann Friedrich Hansen 1843").
+- people: persons named, with role (e.g. "Täufling", "Vater", "Pate", "Absender").
+- events: genealogical facts (birth, baptism, marriage, death, burial, residence, occupation) with date as YYYY-MM-DD or as written if partial, place, and quote = the words of the original line.
+- terms: 0 to 8 old terms explained in one plain sentence each.
+- summary: 2 or 3 plain sentences what the document is about.
+- note: one short sentence about damage, missing pages, faded ink, or "".
+
+Write modern in the source language. Write translation, terms[].meaning, people[].role, summary and note in ${languageName(language)}.`,
+  userText: (ctx) => {
+    const lines = ["Read this handwritten document line by line."];
+    if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
+    return lines.join("\n");
+  },
+};
