@@ -1,0 +1,367 @@
+import Foundation
+import UIKit
+import Vision
+import PDFKit
+
+/// Was aus einer Wertpapier-Abrechnung oder Gutschrift herausgelesen wurde. Jeder Wert kann fehlen;
+/// der Nutzer prüft und korrigiert alles vor dem Speichern.
+struct ErkannteAbrechnung: Equatable {
+    var art: BuchungsArt?
+    var isin: String?
+    var name: String?
+    var stueck: Double?
+    /// Kurs je Stück; bei Ausschüttungen der Betrag je Stück.
+    var kurs: Double?
+    var kurswert: Double?
+    /// Summe aller Gebühren (Provision, Ordergebühr, fremde Spesen, Börsengebühr ...).
+    var gebuehren: Double?
+    var kapitalertragsteuer: Double?
+    var solidaritaetszuschlag: Double?
+    var kirchensteuer: Double?
+    var bruttobetrag: Double?
+    var ausmachenderBetrag: Double?
+    var datum: Date?
+
+    var steuern: Double {
+        (kapitalertragsteuer ?? 0) + (solidaritaetszuschlag ?? 0) + (kirchensteuer ?? 0)
+    }
+
+    /// Betrag für die Buchung: Kurswert bei Kauf/Verkauf, Bruttobetrag bei Ausschüttungen.
+    var betrag: Double? {
+        if art == .ausschuettung {
+            if let bruttobetrag { return bruttobetrag }
+            if let ausmachenderBetrag { return Rechner.runde(ausmachenderBetrag + steuern) }
+            if let stueck, let kurs { return Rechner.runde(stueck * kurs) }
+            return nil
+        }
+        if let kurswert { return kurswert }
+        if let stueck, let kurs { return Rechner.runde(stueck * kurs) }
+        if let ausmachenderBetrag { return Rechner.runde(ausmachenderBetrag - (gebuehren ?? 0)) }
+        return nil
+    }
+
+    /// Vermutete Art des Wertpapiers nach dem Namen.
+    var papierArt: PapierArt {
+        let klein = (name ?? "").lowercased()
+        if klein.contains("etf") || klein.contains("ucits") || klein.contains("index fund") { return .etf }
+        if klein.contains("anleihe") || klein.contains("bond") || klein.contains("schuldv") { return .anleihe }
+        if klein.contains("fonds") || klein.contains("fund") { return .fonds }
+        return .aktie
+    }
+
+    /// Wie viele Felder gefunden wurden (0 = nichts erkannt).
+    var anzahlFelder: Int {
+        let werte: [Any?] = [art, isin, name, stueck, kurs, kurswert, gebuehren, kapitalertragsteuer, solidaritaetszuschlag,
+                             kirchensteuer, bruttobetrag, ausmachenderBetrag, datum]
+        return werte.filter { $0 != nil }.count
+    }
+}
+
+/// Liest Abrechnungen auf dem Gerät: Texterkennung mit Apple Vision, dann ein einfacher Parser für typische deutsche
+/// Wertpapier-Abrechnungen. Es wird nichts übertragen.
+enum DokumentLeser {
+    // MARK: Texterkennung (Apple Vision, auf dem Gerät)
+
+    struct TextStueck {
+        var rahmen: CGRect
+        var text: String
+    }
+
+    /// Text aus mehreren Fotos (Seiten) einer Abrechnung.
+    static func text(aus bilder: [UIImage]) async -> String {
+        var seiten: [String] = []
+        for bild in bilder {
+            guard let cg = bild.cgImage else { continue }
+            let ausrichtung = orientierung(bild.imageOrientation)
+            let seite = await Task.detached(priority: .userInitiated) {
+                DokumentLeser.erkenneText(cg, ausrichtung: ausrichtung)
+            }.value
+            seiten.append(seite)
+        }
+        return seiten.joined(separator: "\n")
+    }
+
+    /// Text aus einem PDF: zuerst der eingebettete Text, sonst Texterkennung auf den ersten Seiten.
+    static func text(ausPDF url: URL) async -> String {
+        guard let dokument = PDFDocument(url: url) else { return "" }
+        if let eingebettet = dokument.string, eingebettet.range(of: isinMuster, options: .regularExpression) != nil {
+            return eingebettet
+        }
+        var bilder: [UIImage] = []
+        for index in 0..<min(dokument.pageCount, 4) {
+            guard let seite = dokument.page(at: index) else { continue }
+            let rahmen = seite.bounds(for: .mediaBox)
+            let faktor = 2000 / max(rahmen.width, 1)
+            bilder.append(seite.thumbnail(of: CGSize(width: rahmen.width * faktor, height: rahmen.height * faktor), for: .mediaBox))
+        }
+        return await text(aus: bilder)
+    }
+
+    static func erkenneText(_ bild: CGImage, ausrichtung: CGImagePropertyOrientation) -> String {
+        let anfrage = VNRecognizeTextRequest()
+        anfrage.recognitionLevel = .accurate
+        anfrage.recognitionLanguages = ["de-DE", "en-US"]
+        anfrage.usesLanguageCorrection = false
+        let handler = VNImageRequestHandler(cgImage: bild, orientation: ausrichtung, options: [:])
+        do {
+            try handler.perform([anfrage])
+        } catch {
+            return ""
+        }
+        var stuecke: [TextStueck] = []
+        for beobachtung in anfrage.results ?? [] {
+            if let kandidat = beobachtung.topCandidates(1).first {
+                stuecke.append(TextStueck(rahmen: beobachtung.boundingBox, text: kandidat.string))
+            }
+        }
+        return zeilenText(stuecke)
+    }
+
+    /// Setzt erkannte Textstücke zu Zeilen zusammen: Stücke auf gleicher Höhe bilden eine Zeile (links nach rechts).
+    /// Vision liefert Rahmen mit Ursprung unten links (0…1).
+    static func zeilenText(_ stuecke: [TextStueck]) -> String {
+        let sortiert = stuecke.sorted { $0.rahmen.midY > $1.rahmen.midY }
+        var zeilen: [[TextStueck]] = []
+        for stueck in sortiert {
+            if let erstes = zeilen.last?.first,
+               abs(erstes.rahmen.midY - stueck.rahmen.midY) < max(erstes.rahmen.height, stueck.rahmen.height) * 0.5 {
+                zeilen[zeilen.count - 1].append(stueck)
+            } else {
+                zeilen.append([stueck])
+            }
+        }
+        return zeilen
+            .map { zeile in zeile.sorted { $0.rahmen.minX < $1.rahmen.minX }.map { $0.text }.joined(separator: "   ") }
+            .joined(separator: "\n")
+    }
+
+    static func orientierung(_ ausrichtung: UIImage.Orientation) -> CGImagePropertyOrientation {
+        switch ausrichtung {
+        case .up: return .up
+        case .down: return .down
+        case .left: return .left
+        case .right: return .right
+        case .upMirrored: return .upMirrored
+        case .downMirrored: return .downMirrored
+        case .leftMirrored: return .leftMirrored
+        case .rightMirrored: return .rightMirrored
+        @unknown default: return .up
+        }
+    }
+
+    // MARK: Parser
+
+    static let isinMuster = "\\b[A-Z]{2}[A-Z0-9]{9}[0-9]\\b"
+
+    /// Liest eine typische deutsche Wertpapier-Abrechnung oder Ausschüttungs-Gutschrift.
+    static func parse(text: String) -> ErkannteAbrechnung {
+        let zeilen = text
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        let klein = text.lowercased()
+        var ergebnis = ErkannteAbrechnung()
+
+        ergebnis.art = art(klein)
+        ergebnis.isin = isin(in: text)
+        ergebnis.name = name(zeilen: zeilen, isin: ergebnis.isin)
+        ergebnis.stueck = wert(nach: ["(?:^|\\s)(?:stück|stueck|stk\\.?|st\\.)(?=\\s|:|$)", "^nominale"], in: zeilen, letzte: false,
+                               ausser: ["pro stück", "je stück", "pro stueck", "je stueck"])
+        ergebnis.kurs = wert(nach: ["kurs\\b"], in: zeilen, letzte: false, ausser: ["devisen", "umrechnung"])
+            ?? wert(nach: ["(?:pro|je) (?:stück|stueck|anteil)"], in: zeilen, letzte: false)
+        ergebnis.kurswert = wert(nach: ["kurswert"], in: zeilen, letzte: true)
+        ergebnis.gebuehren = summe(nach: ["provision", "ordergebühr", "orderentgelt", "transaktionsentgelt", "fremde spesen",
+                                          "fremdspesen", "börsengebühr", "handelsplatzgebühr", "maklercourtage", "xetra-entgelt",
+                                          "abwicklungsentgelt"], in: zeilen)
+        let ohneBemessung = ["bemessung", "grundlage"]
+        ergebnis.kapitalertragsteuer = wert(nach: ["kapitalertrags?steuer", "kapest"], in: zeilen, letzte: true, ausser: ohneBemessung)
+        ergebnis.solidaritaetszuschlag = wert(nach: ["solidarit", "\\bsoli\\b"], in: zeilen, letzte: true, ausser: ohneBemessung)
+        ergebnis.kirchensteuer = wert(nach: ["kirchensteuer"], in: zeilen, letzte: true, ausser: ohneBemessung)
+        ergebnis.bruttobetrag = wert(nach: ["bruttobetrag", "\\bbrutto\\b", "ausschüttungsbetrag", "dividendenbetrag"], in: zeilen, letzte: true)
+        ergebnis.ausmachenderBetrag = wert(nach: ["ausmachender betrag", "endbetrag", "gutschriftsbetrag"], in: zeilen, letzte: true)
+        ergebnis.datum = datum(klein)
+        return ergebnis
+    }
+
+    /// Kauf, Verkauf oder Ausschüttung nach Schlüsselwörtern.
+    static func art(_ klein: String) -> BuchungsArt? {
+        let ausschuettung = ["dividendengutschrift", "ausschüttung", "ertragsgutschrift", "dividende", "ertragsausschüttung"]
+            .contains { klein.contains($0) }
+        if ausschuettung && !klein.contains("wertpapierabrechnung") { return .ausschuettung }
+        if klein.contains("verkauf") { return .verkauf }
+        if klein.contains("kauf") { return .kauf }
+        return ausschuettung ? .ausschuettung : nil
+    }
+
+    /// Erste ISIN mit gültiger Prüfziffer, sonst die erste gefundene.
+    static func isin(in text: String) -> String? {
+        let gefunden = treffer(isinMuster, in: text).compactMap { gruppe($0, 0, in: text) }
+        return gefunden.first(where: istGueltigeISIN) ?? gefunden.first
+    }
+
+    /// Prüfziffer einer ISIN (Buchstaben A=10 … Z=35, dann Luhn-Verfahren).
+    static func istGueltigeISIN(_ isin: String) -> Bool {
+        let zeichen = Array(isin.uppercased())
+        guard zeichen.count == 12, let pruef = zeichen.last?.wholeNumberValue else { return false }
+        var ziffern = ""
+        for z in zeichen.dropLast() {
+            if let d = z.wholeNumberValue {
+                ziffern += String(d)
+            } else if let ascii = z.asciiValue, z.isLetter, z.isASCII {
+                ziffern += String(Int(ascii) - 55)
+            } else {
+                return false
+            }
+        }
+        var summe = 0
+        for (index, z) in ziffern.reversed().enumerated() {
+            var n = z.wholeNumberValue ?? 0
+            if index % 2 == 0 {
+                n *= 2
+                if n > 9 { n -= 9 }
+            }
+            summe += n
+        }
+        return (10 - summe % 10) % 10 == pruef
+    }
+
+    /// Name des Wertpapiers: hinter „Wertpapier“/„Wertpapierbezeichnung“, sonst neben oder über der ISIN.
+    static func name(zeilen: [String], isin: String?) -> String? {
+        for (index, zeile) in zeilen.enumerated() {
+            if let t = treffer("^wertpapier(?:bezeichnung|name)?\\s*:?\\s+(.+)$", in: zeile, optionen: [.caseInsensitive]).first,
+               let rest = gruppe(t, 1, in: zeile) {
+                let sauber = ohneKennungen(rest)
+                if sauber.count >= 3 { return sauber }
+                if index + 1 < zeilen.count { return ohneKennungen(zeilen[index + 1]) }
+            }
+        }
+        guard let isin, let index = zeilen.firstIndex(where: { $0.contains(isin) }) else { return nil }
+        let nebenan = ohneKennungen(zeilen[index])
+        if nebenan.filter(\.isLetter).count >= 3 { return nebenan }
+        if index > 0 {
+            let darueber = zeilen[index - 1]
+            let ueberschrift = ["abrechnung", "gutschrift", "dividende", "ausschüttung", "wertpapier", "depot"]
+            if darueber.filter(\.isLetter).count >= 3, !ueberschrift.contains(where: { darueber.lowercased().hasPrefix($0) }) {
+                return ohneKennungen(darueber)
+            }
+        }
+        return nil
+    }
+
+    /// Entfernt ISIN, WKN und Beschriftungen aus einem Namen.
+    private static func ohneKennungen(_ text: String) -> String {
+        var t = ersetze(isinMuster, in: text, mit: " ")
+        t = ersetze("(?i)\\b(isin|wkn)\\b\\s*:?\\s*([A-Z0-9]{6}\\b)?", in: t, mit: " ")
+        t = ersetze("\\s{2,}", in: t, mit: " ")
+        return t.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "/:-")))
+    }
+
+    /// Datum nach „Schlusstag“, „Handelstag“, „Zahltag“, „Valuta“ (in dieser Rangfolge), sonst das erste Datum.
+    static func datum(_ klein: String) -> Date? {
+        for wort in ["schlusstag", "handelstag", "zahltag", "valuta", "ex-tag", "datum"] {
+            if let t = treffer(wort + "[^0-9\\n]{0,30}(\\d{2})\\.(\\d{2})\\.(\\d{4})", in: klein).first, let d = datum(t, klein) {
+                return d
+            }
+        }
+        if let t = treffer("(\\d{2})\\.(\\d{2})\\.(\\d{4})", in: klein).first { return datum(t, klein) }
+        return nil
+    }
+
+    private static func datum(_ t: NSTextCheckingResult, _ text: String) -> Date? {
+        guard let tag = gruppe(t, 1, in: text).flatMap({ Int($0) }),
+              let monat = gruppe(t, 2, in: text).flatMap({ Int($0) }),
+              let jahr = gruppe(t, 3, in: text).flatMap({ Int($0) }),
+              (1...31).contains(tag), (1...12).contains(monat) else { return nil }
+        return kalender.date(from: DateComponents(year: jahr, month: monat, day: tag, hour: 12))
+    }
+
+    /// Kalender für Abrechnungsdaten (deutsche Zeitzone, Mittag, damit das Datum in jeder Zeitzone stimmt).
+    static var kalender: Calendar {
+        var k = Calendar(identifier: .gregorian)
+        k.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        return k
+    }
+
+    // MARK: Zahlen
+
+    /// Deutsche Zahl in Double: "1.234,56" → 1234.56, "0,22" → 0.22, "2.960" → 2960, "118.42" → 118.42.
+    static func zahl(_ text: String) -> Double? {
+        var t = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "")
+        t = t.replacingOccurrences(of: "€", with: "").replacingOccurrences(of: "EUR", with: "")
+        guard !t.isEmpty else { return nil }
+        if t.contains(",") {
+            t = t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+        } else if let punkt = t.lastIndex(of: ".") {
+            let nachkomma = t.distance(from: t.index(after: punkt), to: t.endIndex)
+            if nachkomma == 3 { t = t.replacingOccurrences(of: ".", with: "") }
+        }
+        return Double(t)
+    }
+
+    /// Alle Beträge einer Zeile, ohne Datum, Uhrzeit, Prozentsätze, ISIN, WKN und lange Kontonummern.
+    static func zahlen(in zeile: String) -> [Double] {
+        var t = ersetze(isinMuster, in: zeile, mit: " ")
+        t = ersetze("(?i)\\bwkn\\b\\s*:?\\s*[A-Z0-9]{6}\\b", in: t, mit: " ")
+        t = ersetze("\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}", in: t, mit: " ")
+        t = ersetze("\\d{1,2}:\\d{2}(?::\\d{2})?", in: t, mit: " ")
+        t = ersetze("\\d+(?:[.,]\\d+)?\\s*%", in: t, mit: " ")
+        t = ersetze("\\d{7,}", in: t, mit: " ")
+        let muster = "\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?"
+        return treffer(muster, in: t).compactMap { gruppe($0, 0, in: t) }.compactMap(zahl)
+    }
+
+    /// Zahl hinter einer Beschriftung: in derselben Zeile, sonst in der nächsten Zeile, wenn diese nur einen Betrag enthält.
+    private static func wert(nach muster: [String], in zeilen: [String], letzte: Bool, ausser: [String] = []) -> Double? {
+        for (index, zeile) in zeilen.enumerated() {
+            let klein = zeile.lowercased()
+            if ausser.contains(where: { klein.contains($0) }) { continue }
+            for m in muster {
+                guard let t = treffer(m, in: klein).first, let bereich = Range(t.range, in: klein) else { continue }
+                let rest = String(klein[bereich.upperBound...])
+                let gefunden = zahlen(in: rest)
+                if let z = letzte ? gefunden.last : gefunden.first { return z }
+                if index + 1 < zeilen.count, istBetragszeile(zeilen[index + 1]) {
+                    let naechste = zahlen(in: zeilen[index + 1])
+                    if let z = letzte ? naechste.last : naechste.first { return z }
+                }
+            }
+        }
+        return nil
+    }
+
+    /// Summe der Beträge aller Zeilen mit einer der Beschriftungen (je Zeile einmal).
+    private static func summe(nach muster: [String], in zeilen: [String]) -> Double? {
+        var summe = 0.0
+        var gefunden = false
+        for zeile in zeilen {
+            let klein = zeile.lowercased()
+            guard let m = muster.first(where: { klein.contains($0) }), let bereich = klein.range(of: m) else { continue }
+            if let z = zahlen(in: String(klein[bereich.upperBound...])).last {
+                summe += z
+                gefunden = true
+            }
+        }
+        return gefunden ? Rechner.runde(summe) : nil
+    }
+
+    private static func istBetragszeile(_ zeile: String) -> Bool {
+        zeile.filter(\.isLetter).count <= 4 && !zahlen(in: zeile).isEmpty
+    }
+
+    // MARK: Regex-Helfer
+
+    private static func treffer(_ muster: String, in text: String, optionen: NSRegularExpression.Options = []) -> [NSTextCheckingResult] {
+        guard let regex = try? NSRegularExpression(pattern: muster, options: optionen) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
+    }
+
+    private static func gruppe(_ t: NSTextCheckingResult, _ index: Int, in text: String) -> String? {
+        guard index < t.numberOfRanges, let bereich = Range(t.range(at: index), in: text) else { return nil }
+        return String(text[bereich])
+    }
+
+    private static func ersetze(_ muster: String, in text: String, mit ersatz: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: muster) else { return text }
+        return regex.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: ersatz)
+    }
+}

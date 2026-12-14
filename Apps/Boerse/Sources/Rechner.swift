@@ -1,0 +1,309 @@
+import Foundation
+
+/// Reine Werte einer Position (ohne SwiftData), damit der Rechner leicht zu prüfen ist.
+struct PositionsDaten: Equatable {
+    var isin: String
+    var name: String
+    var art: PapierArt
+    var stueck: Double
+    var einstand: Double
+    var kurs: Double
+    var kursStand: Date
+    var ter: Double? = nil
+    var land: String? = nil
+    var branche: String? = nil
+    var anbieter: String? = nil
+
+    var wert: Double { stueck * kurs }
+    var gewinn: Double { wert - einstand }
+}
+
+/// Reine Werte einer Buchung.
+struct BuchungsDaten: Equatable {
+    var datum: Date
+    var art: BuchungsArt
+    var isin: String
+    var stueck: Double = 0
+    var kurs: Double = 0
+    var betrag: Double = 0
+    var gebuehren: Double = 0
+    var steuern: Double = 0
+}
+
+/// Land für Steuer-Übersicht und Währung (Fragebogen und Profil).
+enum Steuerland: String, CaseIterable, Identifiable {
+    case de, at, ch
+
+    static let key = "depot.land"
+    var id: String { rawValue }
+
+    static var aktuell: Steuerland {
+        Steuerland(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .de
+    }
+
+    var waehrung: String { self == .ch ? "CHF" : "EUR" }
+
+    var titel: String {
+        switch self {
+        case .de: return T("land.de")
+        case .at: return T("land.at")
+        case .ch: return T("land.ch")
+        }
+    }
+}
+
+/// Einstellungen des Depots (Profil).
+enum DepotEinstellung {
+    /// Zusammen veranlagt (DE: 2.000 € statt 1.000 €).
+    static let gemeinsamKey = "depot.gemeinsam"
+    /// Betrag des Freistellungsauftrags bei dieser Bank.
+    static let freistellungKey = "depot.freistellung"
+    /// Depotgebühr im Jahr.
+    static let depotgebuehrKey = "depot.depotgebuehr"
+    static let zielKey = "depot.ziel"
+    static let erfahrungKey = "depot.erfahrung"
+}
+
+/// Alle Rechnungen der App. Rein und ohne Seiteneffekte. Ergebnisse sind Feststellungen, keine Empfehlungen.
+enum Rechner {
+    // MARK: Wert und Gewinn
+
+    static func depotwert(_ positionen: [PositionsDaten]) -> Double {
+        positionen.reduce(0.0) { $0 + $1.wert }
+    }
+
+    static func einstand(_ positionen: [PositionsDaten]) -> Double {
+        positionen.reduce(0.0) { $0 + $1.einstand }
+    }
+
+    /// Gewinn oder Verlust seit Kauf (laut letztem bekannten Kurs).
+    static func gewinn(_ positionen: [PositionsDaten]) -> Double {
+        depotwert(positionen) - einstand(positionen)
+    }
+
+    /// Gewinn seit Kauf in Prozent des Einstands; `nil` ohne Einstand.
+    static func gewinnProzent(_ positionen: [PositionsDaten]) -> Double? {
+        let basis = einstand(positionen)
+        guard basis > 0 else { return nil }
+        return gewinn(positionen) / basis * 100
+    }
+
+    /// Ältestes Kursdatum: So alt ist der Gesamtwert höchstens.
+    static func stand(_ positionen: [PositionsDaten]) -> Date? {
+        positionen.map(\.kursStand).min()
+    }
+
+    // MARK: Kosten im Jahr
+
+    struct Kosten: Equatable {
+        var ordergebuehren: Double
+        var depotgebuehr: Double
+        var fondskosten: Double
+
+        var summe: Double { ordergebuehren + depotgebuehr + fondskosten }
+
+        /// Anteil am Depotwert in Prozent; `nil` bei leerem Depot.
+        func anteil(am depotwert: Double) -> Double? {
+            depotwert > 0 ? summe / depotwert * 100 : nil
+        }
+    }
+
+    /// Kosten der letzten 12 Monate: Ordergebühren (Gebühren aller Buchungen und eigene Gebühren-Buchungen)
+    /// + Depotgebühr + Summe(Wert × laufende Kosten).
+    static func kostenImJahr(positionen: [PositionsDaten], buchungen: [BuchungsDaten], depotgebuehr: Double,
+                             stichtag: Date, calendar: Calendar = .current) -> Kosten {
+        let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
+        let order = buchungen
+            .filter { $0.datum > beginn && $0.datum <= stichtag }
+            .reduce(0.0) { summe, buchung in
+                summe + max(0, buchung.gebuehren) + (buchung.art == .gebuehr ? abs(buchung.betrag) : 0)
+            }
+        return Kosten(ordergebuehren: order, depotgebuehr: max(0, depotgebuehr), fondskosten: fondskosten(positionen))
+    }
+
+    /// Laufende Fondskosten im Jahr: Summe(Wert × TER).
+    static func fondskosten(_ positionen: [PositionsDaten]) -> Double {
+        positionen.reduce(0.0) { $0 + $1.wert * max(0, $1.ter ?? 0) / 100 }
+    }
+
+    // MARK: Freibetrag
+
+    static let pauschbetragDE = 1000.0
+    static let pauschbetragDEGemeinsam = 2000.0
+    static let kestAT = 0.275
+
+    struct Freibetrag: Equatable {
+        var land: Steuerland
+        /// Sparer-Pauschbetrag (nur DE).
+        var grenze: Double?
+        /// Steuerpflichtige Erträge im Kalenderjahr.
+        var verbraucht: Double
+        /// AT: rechnerische KESt (27,5 %) auf die Erträge, nur als Übersicht.
+        var kest: Double?
+
+        var rest: Double? { grenze.map { max(0, $0 - verbraucht) } }
+
+        /// Verbrauchter Anteil 0…1 (nur DE).
+        var anteil: Double? {
+            guard let grenze, grenze > 0 else { return nil }
+            return min(1, verbraucht / grenze)
+        }
+    }
+
+    /// Steuerpflichtige Erträge eines Kalenderjahrs: Bruttobeträge der Ausschüttungen.
+    /// (Verkaufsgewinne und Vorabpauschale folgen in einem späteren Schritt.)
+    static func steuerpflichtigeErtraege(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
+        buchungen
+            .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
+            .reduce(0.0) { $0 + max(0, $1.betrag) }
+    }
+
+    static func freibetrag(land: Steuerland, gemeinsam: Bool, buchungen: [BuchungsDaten], jahr: Int,
+                           calendar: Calendar = .current) -> Freibetrag {
+        let ertraege = steuerpflichtigeErtraege(buchungen, jahr: jahr, calendar: calendar)
+        switch land {
+        case .de:
+            return Freibetrag(land: .de, grenze: gemeinsam ? pauschbetragDEGemeinsam : pauschbetragDE, verbraucht: ertraege, kest: nil)
+        case .at:
+            return Freibetrag(land: .at, grenze: nil, verbraucht: ertraege, kest: runde(ertraege * kestAT))
+        case .ch:
+            return Freibetrag(land: .ch, grenze: nil, verbraucht: ertraege, kest: nil)
+        }
+    }
+
+    // MARK: Streuung und Klumpen
+
+    enum Merkmal: String, CaseIterable, Identifiable {
+        case land, branche, anbieter
+        var id: String { rawValue }
+    }
+
+    struct Anteil: Equatable, Identifiable {
+        /// Kennung (Ländercode, Branche, Anbieter); leer = unbekannt.
+        var name: String
+        var wert: Double
+        var prozent: Double
+        var id: String { name }
+    }
+
+    /// Anteile am Depotwert nach Land, Branche oder Anbieter, größter zuerst.
+    static func streuung(_ positionen: [PositionsDaten], nach merkmal: Merkmal) -> [Anteil] {
+        let gesamt = depotwert(positionen)
+        guard gesamt > 0 else { return [] }
+        var summen: [String: Double] = [:]
+        for position in positionen {
+            let schluessel: String?
+            switch merkmal {
+            case .land: schluessel = position.land
+            case .branche: schluessel = position.branche
+            case .anbieter: schluessel = position.anbieter
+            }
+            let name = (schluessel ?? "").trimmingCharacters(in: .whitespaces)
+            summen[name, default: 0] += position.wert
+        }
+        return summen
+            .map { Anteil(name: $0.key, wert: $0.value, prozent: $0.value / gesamt * 100) }
+            .sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
+    }
+
+    static let grenzeEinzelwert = 20.0
+    static let grenzeLand = 60.0
+
+    /// Eine Feststellung über Gewicht im Depot, kein Rat.
+    enum Klumpen: Equatable {
+        /// Eine einzelne Aktie oder Anleihe hat mehr als 20 % Anteil.
+        case einzelwert(name: String, prozent: Double)
+        /// Ein Land hat mehr als 60 % Anteil (weltweit gestreute Fonds zählen nicht als ein Land).
+        case land(code: String, prozent: Double)
+    }
+
+    static func klumpen(_ positionen: [PositionsDaten]) -> [Klumpen] {
+        let gesamt = depotwert(positionen)
+        guard gesamt > 0 else { return [] }
+        var ergebnis: [Klumpen] = []
+        for position in positionen.sorted(by: { $0.wert > $1.wert }) where position.art == .aktie || position.art == .anleihe {
+            let prozent = position.wert / gesamt * 100
+            if prozent > grenzeEinzelwert { ergebnis.append(.einzelwert(name: position.name, prozent: prozent)) }
+        }
+        for anteil in streuung(positionen, nach: .land) where !anteil.name.isEmpty && anteil.name != LandName.welt {
+            if anteil.prozent > grenzeLand { ergebnis.append(.land(code: anteil.name, prozent: anteil.prozent)) }
+        }
+        return ergebnis
+    }
+
+    // MARK: Ausschüttungen
+
+    /// Bruttobeträge der Ausschüttungen je Monat (Index 0 = Januar).
+    static func ausschuettungenProMonat(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> [Double] {
+        var monate = Array(repeating: 0.0, count: 12)
+        for buchung in buchungen where buchung.art == .ausschuettung && calendar.component(.year, from: buchung.datum) == jahr {
+            let monat = calendar.component(.month, from: buchung.datum)
+            if (1...12).contains(monat) { monate[monat - 1] += max(0, buchung.betrag) }
+        }
+        return monate
+    }
+
+    /// Einbehaltene Steuern auf Ausschüttungen eines Jahres.
+    static func steuernAufAusschuettungen(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
+        buchungen
+            .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
+            .reduce(0.0) { $0 + max(0, $1.steuern) }
+    }
+
+    // MARK: Buchen
+
+    /// Position nach einem Kauf oder Verkauf. `nil`, wenn nach einem Verkauf nichts mehr übrig ist.
+    static func nachBuchung(_ position: PositionsDaten?, _ buchung: BuchungsDaten, name: String, art: PapierArt) -> PositionsDaten? {
+        let kurs = buchung.kurs > 0 ? buchung.kurs : (buchung.stueck > 0 ? buchung.betrag / buchung.stueck : 0)
+        switch buchung.art {
+        case .kauf:
+            var neu = position ?? PositionsDaten(isin: buchung.isin.uppercased(), name: name, art: art, stueck: 0, einstand: 0,
+                                                 kurs: kurs, kursStand: buchung.datum)
+            neu.stueck += buchung.stueck
+            neu.einstand += buchung.betrag + buchung.gebuehren
+            if position == nil || buchung.datum >= neu.kursStand {
+                neu.kurs = kurs
+                neu.kursStand = buchung.datum
+            }
+            if neu.name.isEmpty { neu.name = name }
+            return neu
+        case .verkauf:
+            guard var neu = position else { return nil }
+            let anteil = neu.stueck > 0 ? min(1, buchung.stueck / neu.stueck) : 1
+            neu.einstand = runde(neu.einstand * (1 - anteil))
+            neu.stueck = max(0, neu.stueck - buchung.stueck)
+            if buchung.datum >= neu.kursStand, kurs > 0 {
+                neu.kurs = kurs
+                neu.kursStand = buchung.datum
+            }
+            return neu.stueck > 0.000_001 ? neu : nil
+        case .ausschuettung, .gebuehr, .steuer:
+            return position
+        }
+    }
+
+    // MARK: Export
+
+    /// CSV mit Semikolon (öffnet sich in deutschem Excel und Numbers richtig).
+    static func csv(positionen: [PositionsDaten], buchungen: [BuchungsDaten], namen: [String: String] = [:]) -> String {
+        func zahl(_ wert: Double) -> String { String(format: "%.2f", wert).replacingOccurrences(of: ".", with: ",") }
+        func feld(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        let datum = DateFormatter()
+        datum.locale = Locale(identifier: "en_US_POSIX")
+        datum.dateFormat = "yyyy-MM-dd"
+        var zeilen = ["Typ;Datum;ISIN;Name;Art;Stueck;Kurs;Betrag;Gebuehren;Steuern"]
+        for p in positionen {
+            zeilen.append(["Position", datum.string(from: p.kursStand), p.isin, feld(p.name), p.art.rawValue,
+                           zahl(p.stueck), zahl(p.kurs), zahl(p.wert), "", ""].joined(separator: ";"))
+        }
+        for b in buchungen.sorted(by: { $0.datum < $1.datum }) {
+            zeilen.append(["Buchung", datum.string(from: b.datum), b.isin, feld(namen[b.isin] ?? ""), b.art.rawValue,
+                           zahl(b.stueck), zahl(b.kurs), zahl(b.betrag), zahl(b.gebuehren), zahl(b.steuern)].joined(separator: ";"))
+        }
+        return zeilen.joined(separator: "\n") + "\n"
+    }
+
+    static func runde(_ wert: Double) -> Double {
+        (wert * 100).rounded() / 100
+    }
+}
