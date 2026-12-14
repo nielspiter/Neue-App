@@ -787,3 +787,6 @@ teils mit zu wenig Videos und ohne Astra entschieden.
    „nachholen“ und holt sie nach dem Aufladen automatisch nach. Entscheidungen, die ohne Videos/Astra fielen, gelten nur als vorläufig.
 5. Projektseite: Spalte „Recherche“ je Projekt (Videos / Ziel 75, Astra-Ergebnisse) aus koordination/projektseite/recherche.json; der Video-Chat und die Tagesrunde
    halten sie aktuell.
+
+## Nachtrag 14.12.2026 abends: Apotheken-Gehirn und KI-Baukasten nur Funktionslogik, Milchglas wie Apps (Inhaber, bindend)
+Apotheken-Gehirn und KI-Baukasten: bestehendes Design bleibt; Recherche (viele Videos über Gemini, Internet) dient dem Verstehen und Nachbauen der Funktionslogik (Datenfluss Eingabe → Verarbeitung → Ausgabe, Auswertungen, Rechenwege); Astra liest die Kataloge gegen. Keine Design-, Namens- oder Logo-Runden dort. Milchglas: volles Verfahren wie die 43 Apps. Details im Repo apotheken-gehirn: REGELN-ALLGEMEIN.md, Pakete AP-0287, BK-0008, MG-0025.
