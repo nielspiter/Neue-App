@@ -641,3 +641,6 @@ Verkauf), was Nutzer stört, welche Angaben sie vor dem Kauf/Verkauf wirklich br
 | 19 | Free antique price guide app (antiquesNavigator) | https://www.youtube.com/watch?v=OC8vNvwr1v8 | Suche im Preisführer |
 | 20 | How to use WorthPoint's Worthopedia (Cari Cucksey) | https://www.youtube.com/watch?v=T0tyyzNNYwM | Marken- und Preissuche |
 | 21 | The WorthPoint Library | https://www.youtube.com/watch?v=SLsDuuzt0Tw | Nachschlagewerk, Marken |
+
+Hinweis zum Nachtrag Fundwert (Konto 1): In `docs/leitbild/videos/Fundwert/` sind schon 17 Videos ausgewertet (u. a. Nr. 9–14 oben). Neu auszuwerten sind nur:
+Blg7cHBySYU, IoR2zdEWvp0, 0Ks6QXuc8hE, NCXs2c7gzhk, OC8vNvwr1v8, T0tyyzNNYwM, SLsDuuzt0Tw (und Nr. 1 Hp0pGZiK4zY, falls noch offen). Bereits ausgewertete bitte nicht doppelt.
