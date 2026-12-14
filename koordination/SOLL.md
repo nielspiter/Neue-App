@@ -553,3 +553,19 @@ Pflichtformat jeder Entwurfs-Frage (koordination/projektseite/fragen/<app>-entwu
   `html` = statischer Handy-Bildschirm (ca. 390×844, kein Script, max. ca. 8 KB), der Farben/Schriften/Radien NUR über die CSS-Variablen der `stile` nutzt –
   dann färbt die Projektseite alle Bildschirme beim Stilwechsel sofort um. Keine Bilder von außen, keine fremden Logos.
 - `optionen` mit Vorauswahl (`empfehlung`). Gebaut wird bis zur Antwort mit Empfehlungs-Stil und Empfehlungs-Varianten.
+
+## Nachtrag 14.12.2026 ca. 16:30 Wien: Eigene, individuelle Grundstile je App – keine Standard-Vorlagen, kein „von Claude gemacht“ (Inhaber, bindend, alle Apps)
+Inhaber: „… nicht die Standard-Dinger, die du bisher alle als Standardsachen genommen hast, sondern eigene individuelle Designvorlagen, irgendwie vielleicht inspirierend
+an der Konkurrenz, aber was Eigenes. Und … die sollen sich auch unterscheiden von anderen Projekten und anderen Apps … die sollen nicht aussehen wie von Claude gemacht.“
+Ergänzt Nachtrag 15:40. Für jeden der mindestens 5 Grundstile (`stile`) gilt:
+1. Eigener Ursprung: `inspiration` nennen (z. B. eine Konkurrenz-App, eine Branche, ein Gegenstand aus dem Einsatzort der App wie Anglerkarte, Rezeptheft,
+   Werkstattplan, Kirchenfenster) und in `text` sagen, was übernommen und was bewusst eigen ist. Nie eine Konkurrenz kopieren (Farben + Schrift + Form zusammen).
+2. Eigene Schrift: jede Stilwelt hat ein eigenes Schriftpaar (Google Fonts, `fonts`), nicht system-ui/Inter/Helvetica als Grundschrift. Keine Schrift, die eine andere App
+   schon als Hauptschrift nutzt (siehe Register).
+3. Eigene Formensprache: Ecken, Linien, Flächen, Symbole, Dichte unterscheiden sich spürbar (z. B. eckig mit harten Kanten, Etiketten/Stempel, Raster, große Zahlen,
+   Fotos randlos). Nicht wieder: weiße abgerundete Karten mit weichem Schatten, Emoji als Symbole, Creme-Hintergrund mit Serifen-Titel, Grün/Rost/Petrol als Akzent.
+4. Unterschied zu anderen Apps: vor dem Entwurf koordination/STILREGISTER.md lesen. Keine Kombination aus Hauptfarbe (Farbfamilie) + Hauptschrift, die eine andere App
+   dort schon hat. Nach dem Entwurf die eigenen 5 Stile eintragen (App, Stilname, Hauptfarbe als Hex, Schrift, Formensprache, Inspiration) und pushen.
+5. Gegenprobe: ein zweites Modell oder ein Unter-Agent ohne Vorwissen bekommt die Bildschirme aller Stile und soll sagen, ob ein Stil „generisch / KI-typisch“ wirkt
+   oder einer anderen App im Register ähnelt. Wenn ja: Stil ersetzen. Ergebnis in `text` vermerken („Gegenprobe bestanden“).
+Bestehende Entwurfs-Fragen werden nach diesen Regeln überarbeitet; bis dahin bauen die Chats mit der bisherigen Empfehlung weiter (niemand wartet).
