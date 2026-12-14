@@ -5,7 +5,7 @@
  "zustaendig": "Konto 2",
  "leitbild": "Co–Star (Vergleich: Nebula)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
- "aktualisiert": "2026-12-14 Wien",
+ "aktualisiert": "2026-12-14 22:15 Wien",
  "von": "1 App-Programmierung › Astrologie (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 18,
@@ -332,8 +332,10 @@
    "nr": 33,
    "phase": "Marke",
    "titel": "Markenidee + Logo/App-Symbol (je ≥ 3 SVG Claude und Astra)",
-   "status": "offen",
-   "stunden": 2
+   "status": "in Arbeit",
+   "stunden": 2,
+   "datum": "2026-12-14",
+   "ergebnis": "Claude: 3 Symbole (SVG) in Apps/Astrologie/marke/logo-claude/; Astra-Symbole kommen mit dem Namensauftrag"
   },
   {
    "nr": 34,
