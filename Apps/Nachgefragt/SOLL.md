@@ -1,0 +1,65 @@
+# Soll-Konzept: Nachgefragt (Projekt „kichat“)
+
+Stand 14.12.2026 (Konto 2). Grundlage: LEITBILD.md (Branchenführer ChatGPT), koordination/SOLL.md Nachträge 14.12.
+
+## 1. Anspruch
+Der KI-Helfer für Menschen ab 60: Frage sprechen oder ein Foto zeigen (Gerät, Schild, Nachricht, Packung, Fahrplan) und eine
+kurze, große, vorgelesene Antwort in einfachen Worten bekommen – ohne Konto, mit Betrugs-Check für verdächtige Nachrichten.
+
+## 2. Bedarfsblatt: Wer zahlt wofür
+- Ältere selbst (60–85), die ChatGPT zu kompliziert finden (Fachwörter, kleine Symbole, Konto, lange Antworten).
+- Angehörige, die Eltern einen sicheren, einfachen Helfer einrichten und weniger Anrufe „Was heißt das?“ bekommen.
+- Zahlungsbereitschaft: Abo deutlich unter ChatGPT Plus (Annahme 4,99 €/Monat, 39,99 €/Jahr, 3 Gratis-Fragen täglich).
+
+## 3. Freigabetest
+Eine 75-jährige Testperson stellt ohne Hilfe in ≤ 2 Tipps eine gesprochene Frage und versteht die Antwort beim ersten Lesen;
+eine echte Betrugs-SMS wird als „Vorsicht“ erkannt (Testsatz mit 20 Nachrichten, ≥ 18 richtig).
+
+## 4. Konkurrenten
+ChatGPT (Leitbild, alles für alle), Gemini/Siri (im System), Nischen-Apps für Ältere in den USA (englisch, meist Begleiter/Erinnerungen).
+Briefklar (eigene Familie) macht Behördenbriefe → Nachgefragt verweist bei Briefen dorthin und übernimmt keine Fristen/Antwortbriefe.
+
+## 5. Pflicht
+- Frage per Sprache (großer Knopf), Tippen, Foto; Antwort wird automatisch vorgelesen (abschaltbar), Tempo einstellbar.
+- Kurze Antworten (≤ 5 Sätze, Schritt-Listen nummeriert), „Nochmal einfacher“ und „Ausführlicher“ als Knöpfe mit Wort.
+- Verlauf nur auf dem Gerät, ohne Konto; „Alles löschen“.
+- 8 Sprachen (DE, EN, FR, ES, IT, PT, NL, PL) mit Sprachauswahl im Profil; Antwortsprache = App-Sprache.
+- Ehrliche Grenzen: Hinweis „kann sich irren“ sichtbar; bei Gesundheit, Geld, Recht: „Fragen Sie Ihre Ärztin/Bank/Beratung“ statt Rat.
+
+## 6. Vorsprung (Markenzeichen, sichtbar auf dem Start)
+1. **Betrugs-Check**: Bildschirmfoto/Foto einer SMS, Mail, eines Anrufs (Notiz) → Ampel-Stempel „Vorsicht / Unklar / Wohl harmlos“ mit 3 Gründen und
+   was zu tun ist („Nicht klicken, Bank selbst anrufen“).
+2. **Fragezettel statt Chat-Blase**: jede Antwort als großer „Zettel“ mit Überschrift in eigenen Worten, nummerierten Schritten, Vorlese-Leiste.
+3. **Vertrauensperson**: Antwort per Teilen an Tochter/Sohn schicken („Frag lieber nochmal nach“), ohne Server.
+4. Größte Schrift ab Werk, keine Symbole ohne Wort, keine Fachbegriffe (kein „Prompt“, „Modell“, „Chat“).
+
+## 7. Vermeiden
+Lange Antworten, Wortstrom-Animation ohne Ende, Konto-Pflicht, versteckte Grenzen, Werbung, Begleiter-/„Freund“-Rolle (keine
+Vermenschlichung, keine Einsamkeits-Ausnutzung), medizinische oder finanzielle Empfehlungen.
+
+## 8. Datenblatt
+Verlässt das Handy (Kernfunktion, Inhaber 14.12. 19:00): Text der Frage, Fotos zur Frage, gesprochene Frage nur als Text
+(Spracherkennung auf dem Gerät, `requiresOnDeviceRecognition`), über den eigenen Proxy an den KI-Anbieter; Proxy speichert nichts.
+Bleibt auf dem Gerät: Verlauf, Einstellungen, Vertrauensperson. Kein Konto, keine Werbung, kein Tracking.
+Vor der ersten Frage: Zustimmung zur KI-Auswertung (Kern-Baustein).
+
+## 9. Kein KI-Look (feste Anforderung, SOLL.md 18:15 B)
+Verbotene Muster meiden (runde Karten mit Schatten, 2×2-Kacheln, Symbol im Kreis je Zeile, „Guten Morgen“-Kopf, Ring, Verläufe/Glas,
+Emoji, Funkel-/KI-Symbole, Systemschrift, zentrierte Leerzustände). Pflicht: eigenes Raster mit Ungleichheit (Sprechknopf riesig,
+Nebensachen klein), ≥ 3 Schriftstufen, eigene Symbole, eigene Diagrammart (Ampel-Stempel statt Ring), echte Beispielinhalte,
+Tonfall: höflich, Sie-Form, ruhig. Kein Funkel-Symbol, obwohl es eine KI-App ist.
+
+## 10. Eigener Nutzen gegen Apple 4.3
+Nicht „noch ein Chat“: Zielgruppe Ältere, Betrugs-Check als eigene Funktion, Zettel-Antworten mit Vorlesen, keine Konten.
+Klar getrennt von Briefklar (keine Briefe/Fristen) und allen anderen Apps der Familie.
+
+## 11. Schritte nach der ersten Fassung
+2. Schritt (Regel 04:15, weil Leitbild Webversion + Apple-Anmeldung hat): Abgleich des Verlaufs über die iCloud des Nutzers (optional),
+   „Mit Apple anmelden“ nur für den Abgleich; Webversion geprüft, aber nachrangig (Zielgruppe nutzt Handy).
+
+## 12. Aufbau-Variante
+Eigene Variante laut docs/VARIANTEN.md: Menü unten mit 3 Punkten (Fragen · Betrugs-Check · Meine Zettel), Profil oben rechts;
+Start = riesiger Sprechknopf + „Foto zeigen“ + zuletzt gefragter Zettel. Endgültig nach der Abstimmung Claude + Astra.
+
+## 13. Punktzahl / Runden
+Wird nach der ersten Testversion nach MESSLATTE.md vergeben.
