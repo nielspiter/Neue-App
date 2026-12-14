@@ -578,6 +578,10 @@ https://www.youtube.com/watch?v=Wv79WpuRBr4 · https://www.youtube.com/watch?v=q
 Je Video: Menüleiste (Reiter, Reihenfolge), Dashboard/Start, Umgangsplan anlegen (Vorlage bis Speichern, Tipps zählen, %-Übersicht),
 Tauschanfrage, Ausgabe mit Beleg und Aufteilung, Journal/Check-in, Info Bank, PDF-Bericht, Bezahlseite. Keine Bilder übernehmen.
 Ablage: `docs/leitbild/videos/Pendelplan/`.
+Nachtrag 14.12.2026 21:20 Wien (Konto 2, Variante C, LEITBILD_VERFAHREN Dauerregel): Ziel 75 Videos = **45 OurFamilyWizard** (bisher 10) + **15 TalkingParents** (Nr. 2)
++ **15 AppClose** (Nr. 3; gratis, Ausgaben/Kalender – Gegenmodell zum Abo). Alle Bildschirme (Einstieg/Konto, Dashboard, Kalender + Plan-Vorlagen, Tausch, Ausgaben/OFWpay,
+Journal, Info Bank, Nachrichten/ToneMeter, Berichte/Records, Einstellungen, Bezahlseite). Danach Bildschirm-Katalog `docs/leitbild/videos/Pendelplan/BILDSCHIRME.md` und ZUSAMMENFASSUNG.md.
+Links selbst suchen (Suchwörter: „OurFamilyWizard tutorial“, „OFW app walkthrough 2025“, „OFW calendar parenting schedule“, „OFW expense log“, „TalkingParents app tour“, „AppClose co-parenting app tutorial“).
 
 ## 2026-12-14 | Sammelklagen (Ordner Mitklage) | Leitbild Catch: Class Action Finder (Kikoff), Umsatz Settlemate; Europa: Flugärger (VZ NRW)
 
