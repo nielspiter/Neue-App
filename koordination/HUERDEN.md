@@ -123,6 +123,10 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | eltern | Nutzen ohne gemeinsame Ansicht beider Eltern (kein Server/iCloud, Inhaber 13.12.) ungeprüft | Markt | Probe mit Testeltern; Export/Datei-Übernahme als Ausgleich | Chat / Inhaber | offen |
 | eltern | Ferien je Bundesland/Kanton: Quelle und jährliche Pflege | Qualität/Lizenz | KMK-Daten (amtlich), Aktualisierung je App-Fassung | Chat | offen |
 | eltern | Apple 4.3: Co-Parenting-Kategorie mit vielen Apps | Apple | eigener Nutzen SOLL.md 3 (nur Gerät, DE-Modelle, Anteil, Foto→Termin), Prüfnotiz | Chat | offen |
+| eltern | Name „Tando“ (vorläufig): Domains nicht prüfbar (keine Namensauflösung), Marken nur über Suchmaschine; US-Marke TANDO in fremder Klasse | Marke | Registrar-Abfrage, TMview Kl. 9/42/45, App-Store-Suche am iPhone | Chat / Inhaber | offen |
+| eltern | Schulferien 2027 je Bundesland: kmk.org aus der Arbeitsumgebung gesperrt, Schulferien.json noch leer (App bietet eigene Ferien-Eingabe) | Daten/Qualität | KMK-Liste über Video-/Mac-Chat oder Inhaber holen, eintragen, gegen Test prüfen | Chat | offen |
+| eltern | Zur Auswertung geht neben Foto/Sprache/Land auch das heutige Datum (Termine ohne Jahr richtig einordnen) | Daten verlassen das Handy | im Datenblatt ausweisen (Annahme: zulässig, kein Personenbezug) | Chat | offen |
+| eltern | Datensicherung: Schlüssel per HKDF aus Kennwort (kein langsames Verfahren) | Sicherheit | vor Veröffentlichung auf PBKDF2/scrypt umstellen | Chat | offen |
 - 2026-12-14 · Wohnidee (Einrichten mit KI) · Name: neuer internationaler Name (Favorit Tracea) nur per Websuche geprüft; vor Veröffentlichung amtlich prüfen (DPMA/EUIPO/USPTO, App Store) · Apps/Wohnidee/marke/namen.md
 | pflanzen | Preise/Abo (3,99 €/Monat, 24,99 €/Jahr) | Geld | Ja des Inhabers | Inhaber | vor Veröffentlichung |
 | pflanzen | Gift-/Pflegeangaben aus KI: Quelle und Haftung (Hinweis Giftnotruf, keine Essbarkeit, keine Pilze) | Recht | Hinweistexte prüfen lassen | Inhaber | vor Veröffentlichung |
