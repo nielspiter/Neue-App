@@ -8,8 +8,8 @@ Bewerter 3 (Astra) folgt in `abstimmung.md`. Bilder: `v2/bilder/<Bildschirm>-<n>
 | Heute | Heute-2 Zyklus-Band + Vorausschau in Worten | 4,30 | 4,25 | 4,28 | – |
 | Eintragen | Eintragen-2 Tagesformular zum Ankreuzen | 4,10 | 4,05 | 4,08 | – |
 | Kalender | Kalender-2 Wochenzeilen mit Bändern | 4,25 (A4 B4 C5 D4 E5 F3) | 4,05 | 4,15 | Kalender-4 Terminliste 4,10 (App-Chat 4,05: D2, ein Kalender-Reiter ohne Monatsraster überrascht) |
-| Verlauf | Verlauf-2 Rapport mit Strichliste | 4,10 | 4,05 | 4,08 | – |
-| Ich | Ich-2 Karteikarte ohne Symbole | 4,15 | 4,20 | 4,18 | Ich-3 4,15 |
+| Verlauf | **Verlauf-4** Kontobuch-Tabelle (+ Strichliste aus Verlauf-2) | 4,15 | 3,90 | 4,07 (mit Astra 4,15) | Verlauf-2 3,83 |
+| Ich | **Ich-3** Gruppierte Liste im Taschenkalender-Stil | 4,25 | 4,15 | 4,22 (mit Astra 4,25) | Ich-2 4,03 |
 
 Grundstil: Taschenkalender (stil-1) – beide Bewerter Rang 1 („wie von einer Agentur“); zweiter Rang 2 Blaudruck. Risodruck und Mondtafel wirken generisch.
 
@@ -26,3 +26,7 @@ KI-Standardmuster in Platz 1: keines (gleichmäßige Zeilen auf „Ich“ sind g
 4. Menüleiste mit Symbolen und mind. 11 pt Text (Kern-Leiste `floating` bleibt, Stil über Theme).
 5. „Daten sichern · übertragen · alles löschen“ als eigene, gut lesbare Zeilen auf „Ich“.
 6. Kalender: unter dem Wochenraster die Terminliste „Was kommt“ aus Kalender-4 (bestes Element der Nächstbesten).
+
+
+## Nachtrag Runde 1/2 mit Astra (14.12. ca. 22:20 Wien)
+Astra wählte 2–2–2–4–3; nach Stellungnahme Einigung auf 2–2–2–4–3 (Mittel aus drei Bewertern, siehe abstimmung.md). Spalte „Mittel“ oben für Verlauf/Ich ist das Mittel der drei.
