@@ -1,0 +1,17 @@
+{
+  "mode": "question",
+  "title": "Fernseher zeigt kein Bild",
+  "short_answer": "Auf dem Bildschirm steht „Kein Signal“. Der Fernseher bekommt gerade kein Bild vom Empfänger. Meist ist nur die falsche Quelle eingestellt.",
+  "steps": [
+    "Drücken Sie auf der Fernbedienung die Taste „Source“ oder „Quelle“.",
+    "Wählen Sie mit den Pfeiltasten „HDMI 1“ und drücken Sie „OK“.",
+    "Kommt kein Bild, prüfen Sie, ob der Empfänger eingeschaltet ist.",
+    "Ziehen Sie sonst den Stecker des Fernsehers für eine Minute heraus."
+  ],
+  "more": "Die Taste „Source“ hat oft ein Symbol mit einem Pfeil, der in ein Rechteck zeigt. Wenn Sie mehrere HDMI-Eingänge haben, probieren Sie nacheinander HDMI 1, HDMI 2 und HDMI 3. Das Herausziehen des Steckers schadet dem Gerät nicht.",
+  "careful_topic": "none",
+  "ask_whom": "",
+  "unsure": "Auf dem Foto ist die Fernbedienung nur halb zu sehen. Die Taste kann bei Ihrem Gerät anders heißen.",
+  "scam": { "verdict": "none", "reasons": [], "what_to_do": [] },
+  "spoken": "Fernseher zeigt kein Bild. Auf dem Bildschirm steht Kein Signal. Meist ist nur die falsche Quelle eingestellt. Erstens: Drücken Sie die Taste Source oder Quelle. Zweitens: Wählen Sie HDMI 1 und drücken Sie OK. Drittens: Prüfen Sie, ob der Empfänger eingeschaltet ist. Viertens: Ziehen Sie sonst den Stecker für eine Minute heraus."
+}

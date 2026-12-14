@@ -1,0 +1,4 @@
+/* Nachgefragt, it. Erzeugt von texte/texte.py, dort ändern. */
+"NSCameraUsageDescription" = "Nachgefragt fotografa ciò che vuole mostrare (per esempio un apparecchio o un messaggio). La foto viene inviata solo per la risposta e non viene salvata.";
+"NSMicrophoneUsageDescription" = "Nachgefragt ascolta la sua domanda con il microfono finché ha toccato «Parlare».";
+"NSSpeechRecognitionUsageDescription" = "La sua domanda parlata viene trasformata in testo su questo iPhone. La registrazione non viene inviata.";

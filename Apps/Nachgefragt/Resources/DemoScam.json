@@ -1,0 +1,25 @@
+{
+  "mode": "scam",
+  "title": "Angebliche Paket-Nachricht",
+  "short_answer": "Diese Nachricht hat typische Zeichen von Betrug. Echte Paketdienste verlangen keine Gebühr über einen Link in einer SMS.",
+  "steps": [],
+  "more": "Solche Nachrichten kommen oft von fremden Handynummern. Der Link führt auf eine nachgemachte Seite, die Ihre Kartendaten will.",
+  "careful_topic": "money",
+  "ask_whom": "Ihre Bank, über die Nummer auf Ihrer Karte",
+  "unsure": "",
+  "scam": {
+    "verdict": "caution",
+    "reasons": [
+      "Sie sollen eine kleine Gebühr über einen Link bezahlen.",
+      "Die Nachricht kommt von einer unbekannten Handynummer.",
+      "Es wird Druck gemacht: „heute noch“."
+    ],
+    "what_to_do": [
+      "Tippen Sie nicht auf den Link.",
+      "Löschen Sie die Nachricht.",
+      "Haben Sie schon bezahlt, rufen Sie sofort Ihre Bank an.",
+      "Sprechen Sie mit einer Vertrauensperson."
+    ]
+  },
+  "spoken": "Vorsicht. Diese Nachricht hat typische Zeichen von Betrug. Tippen Sie nicht auf den Link. Löschen Sie die Nachricht. Haben Sie schon bezahlt, rufen Sie sofort Ihre Bank an."
+}

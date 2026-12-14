@@ -1,0 +1,13 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-schrift -shotStage 0 -shotQuestion 1
+2-fragen -shotStage 2 -seedDemo YES -startTab ask
+2-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
+3-zettel -shotStage 2 -seedDemo YES -shotNote question
+4-betrugs-check -shotStage 2 -seedDemo YES -startTab scam
+4b-stempel -shotStage 2 -seedDemo YES -shotNote scam
+5-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
+6-profil -shotStage 2 -seedDemo YES -shotProfile YES
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+8-zettel-dunkel -shotStage 2 -seedDemo YES -shotNote question

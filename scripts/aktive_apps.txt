@@ -3,3 +3,5 @@
 # Datei leeren oder löschen hebt die Pause auf.
 GainPlate
 Wiederwert
+# Zweig claude/kichat-leitbild (14.12.2026): Nachgefragt ergänzt, damit die CI die neue App baut (Bauhandbuch Schritt 5).
+Nachgefragt
