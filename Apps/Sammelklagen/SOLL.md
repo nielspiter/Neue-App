@@ -69,3 +69,11 @@ V7 Rückhol-Konto in Euro (zurückgeholt / offen / abgelehnt) als eigenes Diagra
 **Freigabetest zusätzlich:** 30 Testfälle Flug/Bahn mit bekanntem Ergebnis rechnen richtig; nie „Ihnen stehen 600 € zu“ ohne „kommt in Frage, wenn …“ + Quelle.
 **Hürden zusätzlich:** H-Haftung bei falscher Frist/Berechnung; H-US-Fassung (not legal advice, keine Einreichung für Dritte, Werberecht); H-Name Markenprüfung;
 H-Katalog-Quelle (BfJ-Register, US-Verwalter: Nutzungsrechte, Pflege).
+
+## 15. Marke und Gestaltung (SOLL.md Nachtrag 19:50, feste Anforderung)
+1. Internationaler Name für alle Länder (nicht deutsch, kein Einsprachen-Wortspiel, in DE EN FR ES IT PT NL PL gut sprechbar, ohne peinliche Bedeutung,
+   als Marke EU/USA frei, App-Store-Name weltweit frei); Untertitel je Sprache übersetzt. „Mitklage“ fällt durch → Namenswahl Claude + Astra
+   (`marke/namen-claude.md`, Astra-Auftrag `frage-name-sammelklagen-1`), bis 3 Runden, dann übernehmen.
+2. 8 Sprachen + Sprachumschalter (Profil → Sprache, sofort wirksam), Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee (1 Satz) → Logo/App-Symbol → Grundstile aus der Markenidee → Bildschirm-Varianten; alles sichtbar zusammengehörig.
+   Ergebnisse in `Apps/Sammelklagen/marke/` (auch verworfene Vorschläge).
