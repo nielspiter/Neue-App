@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "theorie24 „Führerschein 2026“ (DACH; Vergleich Zutobi)",
  "kurz": "Führerschein-Theorie Klasse B: Tagesetappe, Lernkasten als Strecke, Übungsprüfung, ehrliche Prüfungsreife, Schild-Kamera. Arbeitsname „Vorfahrt“.",
- "aktualisiert": "2026-12-14 19:45 Wien",
+ "aktualisiert": "2026-12-14 21:30 Wien",
  "von": "1 App-Programmierung › Führerschein-Theorie (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 12,
- "stand": "Leitbild v1 und Soll v1 fertig; Entwürfe in Arbeit.",
+ "fortschritt": 60,
+ "stand": "Fassung 1 gebaut (Platz 1 Stil Leitlinie, 8 Sprachen, 46 Übungsfragen); Prüflauf läuft; Astra-Entwürfe in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile, je Bildschirm Marktführer + 4 eigene; Astra-Entwürfe anfragen.",
+ "naechstes": "Prüflauf auswerten, dann TestFlight; Astra-Runden; Fragen auf ≥ 120 erweitern.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -125,101 +125,109 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile (Empfehlung Leitlinie), 6 Bildschirme × 5 Varianten, Auswahlseite",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 5,
+   "stunden_ist": 5
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Entwurfsauftrag in der Warteschlange (frage-design-fuehrerschein-entwurf-1)",
+   "link": "Zweig claude/fuehrerschein-leitbild",
    "stunden": 2
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bewertung A–F, blinde Zweitbewertung: Frage V2 = Kopie → V3; KI-Look-Prüfung „Agentur“",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 2,
+   "stunden_ist": 1.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Platz 1 nach Abstimmung Claude + Astra (vorab freigegeben, keine Frage)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Zwischenstand Platz 1 gebaut; Astra-Runden folgen",
+   "link": "Zweig claude/fuehrerschein-leitbild",
    "stunden": 0.5
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Vorfahrt: project.yml, Rezept, Schriften Oswald/Nunito Sans, Symbol",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 2,
+   "stunden_ist": 1.5
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eigene Leiste mit Verkehrszeichen-Formen, Heute mit Etappe/Strecke/Prüfungsreife",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 5,
+   "stunden_ist": 3
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fragen-Runde (Übung mit Erklärung, Übungsprüfung mit Zeit), Lernkasten",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 8,
+   "stunden_ist": 5
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Themen-Fahrbahnen, Ergebnis-Lineal, Ich mit Termin",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 6,
+   "stunden_ist": 4
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Ehrlicher Einmalkauf 9,99 € (was gratis bleibt), Einwilligung vor Schild-Foto",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 3,
+   "stunden_ist": 1.5
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "174 Texte in 8 Sprachen, Sprachauswahl im Profil",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 5,
+   "stunden_ist": 3
   },
   {
    "phase": "Bau",
@@ -235,20 +243,21 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Proxy-Tests 96/96",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf auf Zweig claude/fuehrerschein-leitbild-lauf gestartet",
+   "link": "Zweig claude/fuehrerschein-leitbild",
    "stunden": 1
   },
   {
@@ -325,21 +334,22 @@
    "nr": 31,
    "phase": "Bau",
    "titel": "Übungsfragen schreiben (Klasse B, 8 Themen, ≥ 120 Fragen, eigene Szenen-Zeichnungen)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "46 Fragen DE/EN geschrieben (Ziel ≥ 120)",
+   "link": "Zweig claude/fuehrerschein-leitbild",
    "stunden": 10
   },
   {
    "nr": 32,
    "phase": "Bau",
    "titel": "Schild-Kamera: Proxy-Rezept fuehrerschein.ts + Ablauf",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "proxy/src/recipes/fuehrerschein.ts + Tests",
+   "link": "Zweig claude/fuehrerschein-leitbild",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 33,
@@ -381,7 +391,8 @@
   {
    "titel": "Entwürfe + Astra-Abstimmung",
    "datum": "2026-12-16",
-   "schaetzung": true
+   "schaetzung": true,
+   "status": "in Arbeit"
   },
   {
    "titel": "Bau Fassung 1 (8 Sprachen)",
@@ -427,6 +438,10 @@
   {
    "datum": "2026-12-14",
    "text": "Start Konto 2: Leitbild v1, Soll v1, Hürden eingetragen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe v1, blinde Zweitbewertung, Fassung 1 gebaut, Prüflauf gestartet."
   }
  ],
  "ergebnisse": [
@@ -440,6 +455,20 @@
   {
    "titel": "Soll-Konzept v1",
    "repo_pfad": "Apps/Vorfahrt/SOLL.md",
+   "zweig": "claude/fuehrerschein-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  },
+  {
+   "titel": "Entwürfe v1 (Auswahlseite, 30 Bilder)",
+   "repo_pfad": "Apps/Vorfahrt/entwuerfe/auswahl.html",
+   "zweig": "claude/fuehrerschein-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  },
+  {
+   "titel": "Abstimmung Runde 1",
+   "repo_pfad": "Apps/Vorfahrt/entwuerfe/abstimmung.md",
    "zweig": "claude/fuehrerschein-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
