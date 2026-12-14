@@ -41,7 +41,7 @@ Jeder App-Chat baut (kein Spiegel mehr) und hat einen eigenen stündlichen Wecke
 | Bibel & Glaube (Teil 2) | session_017o49zCqviE2DxRt32i94BC | claude/bibel-leitbild | trig_01F3sG9uUiLXkb4ez3TL6KBQ |
 | Fangbuch | session_017o49zEqvXA5w7TdE53Fh1M | claude/fangbuch-leitbild | trig_01Msun8cibvkQnN3sJBegTau |
 | Angebote & E-Rechnung (Teil 2) | session_017o49zEQ9jRNFa34JNJ5kHr | claude/handfest-erechnung | trig_01KCaofbrNNAF65HpncCUNno |
-| Schlaf-Tagebuch | session_017o49zErXj4gLRSN6dtQV8f | claude/schlaf-leitbild | trig_01UeFxyf9ZyB5jGqjuo5Huu1 |
+| Schlaf-Tagebuch (Teil 2) | session_017o49zEEq9E5YfKLHgJYGfT | claude/schlaf-leitbild | trig_01HmzwBgiRyrpH6b7fd7f3o3 (Teil 1 session_017o49zErXj4gLRSN6dtQV8f voll) |
 | Wiederwert | session_017o49zEeGnLs3xLxMSi3ucV | claude/project-thread-e4wcma | trig_01CTS8CWFZmQujbnwaCUNRgv |
 | Wandklar | session_017o49zAedkNTHN77yjoRn4t | claude/wandklar-leitbild | trig_016MuD39RsZ5BdvJKBfqQVrW |
 | Zyklus & Baby | session_017o49zBdFh376VVESdpFZfE | claude/zyklus-leitbild | trig_01FiqX5qcWSukwSRaH6TFwRn |
