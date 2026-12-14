@@ -27,6 +27,8 @@ enum WatchService {
             watch.lastError = ""
             if let cur = found.currency, cur.count == 3 { watch.currency = cur.uppercased() }
             if watch.title.isEmpty, let t = found.title { watch.title = t }
+            // Versand nur übernehmen, wenn der Nutzer keinen eingetragen hat.
+            if watch.shipping == nil, let ship = found.shipping { watch.shipping = ship }
             // Gleicher Preis wie zuletzt: kein neuer Messpunkt, damit die Treppe nur echte Stufen zeigt.
             if watch.current.map({ abs($0 - found.price) > 0.004 }) ?? true {
                 watch.add(price: found.price, source: .web)

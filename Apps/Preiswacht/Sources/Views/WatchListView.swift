@@ -1,16 +1,22 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UIKit
+import UserNotifications
 
 /// „Wache“ (SOLL.md P5): Abstand zum Wunschpreis ist die Hauptinfo, der Preis steht groß rechts.
 struct WatchListView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+    /// Mitteilungen in den iPhone-Einstellungen abgeschaltet: ohne Mitteilung kein Nutzen, deshalb sichtbar warnen.
+    @State private var notificationsOff = false
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
 
     private var watches: [Watch] {
         all.filter { !$0.archived && !$0.isPurchased }.sorted {
-            (PriceRules.fill(current: $0.current, target: $0.targetPrice)) > (PriceRules.fill(current: $1.current, target: $1.targetPrice))
+            (PriceRules.fill(current: $0.currentTotal, target: $0.targetPrice)) > (PriceRules.fill(current: $1.currentTotal, target: $1.targetPrice))
         }
     }
 
@@ -55,7 +61,37 @@ struct WatchListView: View {
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .task { await refreshNotificationState() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await refreshNotificationState() } }
+            }
         }
+    }
+
+    @MainActor private func refreshNotificationState() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        notificationsOff = settings.authorizationStatus == .denied
+    }
+
+    /// Warnzeile: Mitteilungen sind aus. Ein Tipp öffnet die Mitteilungs-Einstellungen dieser App.
+    private var notificationWarning: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "bell.slash").font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.up)
+            Text(T("list.notif.off")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            } label: {
+                Text(T("list.notif.open").upper).font(Typo.label).foregroundStyle(Palette.onAccent)
+                    .padding(.horizontal, 10).padding(.vertical, 8).background(Palette.accent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("openNotificationSettings")
+        }
+        .padding(12)
+        .overlay(Rectangle().stroke(Palette.up, lineWidth: Palette.rule))
+        .padding(.top, 10)
     }
 
     private var header: some View {
@@ -64,9 +100,10 @@ struct WatchListView: View {
                 TagMark(width: watches.isEmpty ? 22 : 16)
                 Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
             }
-            let reached = watches.filter { PriceRules.gap(current: $0.current, target: $0.targetPrice) == 0 }.count
+            let reached = watches.filter { PriceRules.gap(current: $0.currentTotal, target: $0.targetPrice) == 0 }.count
             Text(T("list.summary", watches.count, reached))
                 .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
+            if notificationsOff && !watches.isEmpty { notificationWarning }
             GaugeRule().padding(.top, 10).padding(.bottom, 4)
         }
         .padding(.top, 16)
@@ -113,7 +150,10 @@ struct WatchRow: View {
                     status
                 }
             }
-            PegelBar(fill: PriceRules.fill(current: watch.current, target: watch.targetPrice), height: 6)
+            PegelBar(fill: PriceRules.fill(current: watch.currentTotal, target: watch.targetPrice), height: 6)
+            if watch.url != nil, let last = watch.lastCheck {
+                Text(T("status.checked", last.ago())).font(Typo.text(11.5, .medium, .caption)).foregroundStyle(Palette.muted)
+            }
         }
         .padding(.vertical, 12)
         .contentShape(Rectangle())
@@ -121,7 +161,7 @@ struct WatchRow: View {
     }
 
     @ViewBuilder private var status: some View {
-        if let gap = PriceRules.gap(current: watch.current, target: watch.targetPrice), let target = watch.targetPrice {
+        if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), let target = watch.targetPrice {
             if gap == 0 {
                 Text(T("status.reached").upper).font(Typo.label).foregroundStyle(Palette.onMark)
                     .padding(.horizontal, 6).padding(.vertical, 2).background(Palette.mark)
@@ -140,7 +180,7 @@ struct WatchRow: View {
 struct NextHitHero: View {
     let watch: Watch
 
-    private var reached: Bool { PriceRules.gap(current: watch.current, target: watch.targetPrice) == 0 }
+    private var reached: Bool { PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice) == 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -165,13 +205,13 @@ struct NextHitHero: View {
                 }
             }
             .font(Typo.text(14, .medium)).foregroundStyle(Palette.muted)
-            if let gap = PriceRules.gap(current: watch.current, target: watch.targetPrice), gap > 0 {
+            if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), gap > 0 {
                 Text(T("detail.gap", gap.money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
             }
             if !watch.marks.isEmpty {
                 PriceStairs(watch: watch).frame(height: 130).padding(.top, 10)
             } else {
-                PegelBar(fill: PriceRules.fill(current: watch.current, target: watch.targetPrice)).padding(.top, 10)
+                PegelBar(fill: PriceRules.fill(current: watch.currentTotal, target: watch.targetPrice)).padding(.top, 10)
             }
         }
         .padding(.top, 18)

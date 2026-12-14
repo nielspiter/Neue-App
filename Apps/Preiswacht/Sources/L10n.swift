@@ -72,3 +72,27 @@ extension Date {
     }
 }
 
+
+extension Date {
+    /// Abstand zu jetzt in der gewählten Sprache, z. B. „vor 5 Min.“ / „5 min. ago“.
+    func ago(_ now: Date = Date()) -> String {
+        let f = RelativeDateTimeFormatter()
+        f.locale = AppLang.locale
+        f.unitsStyle = .short
+        return f.localizedString(for: min(self, now), relativeTo: now)
+    }
+
+    /// Ganze Tage zurück, z. B. „vor 3 Tagen“, „gestern“, „heute“.
+    func daysAgo(_ now: Date = Date()) -> String {
+        let f = RelativeDateTimeFormatter()
+        f.locale = AppLang.locale
+        f.dateTimeStyle = .named
+        f.unitsStyle = .full
+        return f.localizedString(from: DateComponents(day: -PriceRules.daysSince(self, now: now)))
+    }
+}
+
+extension Double {
+    /// Anteil als Prozent ohne Nachkommastelle, z. B. 0,12 → „12 %“.
+    var percent: String { formatted(.percent.precision(.fractionLength(0)).locale(AppLang.locale)) }
+}

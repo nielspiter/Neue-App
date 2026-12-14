@@ -37,10 +37,7 @@ struct ProfileView: View {
                         Label(T("me.datasheet"), systemImage: "list.bullet.rectangle")
                     }
                 } header: {
-                    Text(T("tab.me")).font(Typo.head(40)).foregroundStyle(Palette.ink).textCase(nil)
-                } footer: {
-                    Text(T("me.summary", watches.filter { !$0.isPurchased && !$0.archived }.count,
-                           watches.filter(\.isPurchased).count, saved.money()))
+                    savedHeader.textCase(nil)
                 }
 
                 Section(T("me.settings")) {
@@ -70,6 +67,45 @@ struct ProfileView: View {
 
             }
             .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var watchingCount: Int { watches.filter { !$0.isPurchased && !$0.archived }.count }
+    private var boughtCount: Int { watches.filter(\.isPurchased).count }
+
+    /// Kopf „Gespart“ groß (statt in der Fußzeile), darunter „Auf Wache / Gekauft“ als schmale Pegelbalken.
+    /// Gespart = erster gemessener Preis minus Kaufpreis, nur bei gekauften Wachen, die billiger als am Anfang gekauft wurden.
+    private var savedHeader: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("tab.me")).font(Typo.head(28)).foregroundStyle(Palette.ink)
+            Text(T("me.saved").upper).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, 8)
+            Text(saved.money())
+                .font(Typo.price(56, .bold, .largeTitle))
+                .foregroundStyle(saved > 0 ? Palette.down : Palette.ink)
+                .minimumScaleFactor(0.5).lineLimit(1)
+            Text(T("me.saved.hint")).font(Typo.text(13, .medium)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 8) {
+                countBar(T("me.watching"), watchingCount)
+                countBar(T("me.bought"), boughtCount)
+            }
+            .padding(.top, 10).padding(.bottom, 8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func countBar(_ label: String, _ value: Int) -> some View {
+        let most = max(1, watchingCount, boughtCount)
+        return HStack(spacing: 10) {
+            Text(label.upper).font(Typo.label).foregroundStyle(Palette.muted).frame(width: 96, alignment: .leading)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Palette.hair)
+                    Rectangle().fill(Palette.ink).frame(width: geo.size.width * CGFloat(value) / CGFloat(most))
+                }
+            }
+            .frame(height: 6)
+            Text("\(value)").font(Typo.price(15, .bold)).foregroundStyle(Palette.ink).frame(minWidth: 28, alignment: .trailing)
         }
     }
 

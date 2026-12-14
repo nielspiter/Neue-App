@@ -25,8 +25,11 @@ struct AddWatchView: View {
     @State private var link = ""
     @State private var price = ""
     @State private var currency = "EUR"
+    @State private var shipping = ""
     @State private var target = ""
     @State private var targetEdited = false
+    /// Zuletzt automatisch vorgeschlagener Wunschpreis (Eingaben des Nutzers davon unterscheiden).
+    @State private var autoTarget = ""
     @State private var pickerItem: PhotosPickerItem?
     @State private var showCamera = false
     @State private var working = false
@@ -183,11 +186,16 @@ struct AddWatchView: View {
             field(T("add.shop"), text: $shop)
             HStack(spacing: 12) {
                 field(T("add.price"), text: $price, decimal: true)
-                    .onChange(of: price) { _, new in
-                        if !targetEdited, let p = PriceParser.number(new) { target = String(format: "%.2f", PriceRules.suggestedTarget(p)) }
-                    }
-                field(T("detail.target"), text: $target, decimal: true, marked: true)
-                    .onChange(of: target) { _, _ in targetEdited = true }
+                    .onChange(of: price) { _, _ in suggestTarget() }
+                field(T("add.shipping"), text: $shipping, decimal: true, placeholder: T("add.shipping.placeholder"))
+                    .onChange(of: shipping) { _, _ in suggestTarget() }
+            }
+            field(T("detail.target"), text: $target, decimal: true, marked: true)
+                .onChange(of: target) { _, new in if new != autoTarget { targetEdited = true } }
+            if let base = totalToday {
+                QuickTargets(base: base, currency: currency, target: PriceParser.number(target)) { v in
+                    target = String(format: "%.2f", v)
+                }
             }
             if way != .link {
                 field(T("add.linkOptional"), text: $link, url: true)
@@ -195,12 +203,24 @@ struct AddWatchView: View {
         }
     }
 
-    private func field(_ label: String, text: Binding<String>, decimal: Bool = false, url: Bool = false, marked: Bool = false) -> some View {
+    /// Preis heute plus Versand (Grundlage für Vorschlag und Schnellknöpfe).
+    private var totalToday: Double? {
+        PriceRules.total(price: PriceParser.number(price), shipping: PriceRules.shippingValue(shipping))
+    }
+
+    private func suggestTarget() {
+        guard !targetEdited, let t = totalToday else { return }
+        autoTarget = String(format: "%.2f", PriceRules.suggestedTarget(t))
+        target = autoTarget
+    }
+
+    private func field(_ label: String, text: Binding<String>, decimal: Bool = false, url: Bool = false, marked: Bool = false,
+                       placeholder: String = "") -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label.upper).font(Typo.label)
                 .foregroundStyle(marked ? Palette.onMark : Palette.muted)
                 .padding(.horizontal, marked ? 4 : 0).background(marked ? Palette.mark : Color.clear)
-            TextField("", text: text)
+            TextField(placeholder, text: text)
                 .keyboardType(decimal ? .decimalPad : url ? .URL : .default)
                 .textInputAutocapitalization(url ? .never : .sentences)
                 .font(decimal ? Typo.price(20) : Typo.text(17))
@@ -244,6 +264,7 @@ struct AddWatchView: View {
             price = String(format: "%.2f", found.price)
             if let c = found.currency, c.count == 3 { currency = c.uppercased() }
             if title.isEmpty, let t = found.title { title = PriceParser.decodeEntities(t) }
+            if shipping.isEmpty, let ship = found.shipping { shipping = String(format: "%.2f", ship) }
         } catch {
             message = T("add.linkNoPrice")
         }
@@ -255,7 +276,7 @@ struct AddWatchView: View {
         let w = Watch(title: title.trimmingCharacters(in: .whitespaces), shop: shop.trimmingCharacters(in: .whitespaces),
                       urlString: url?.absoluteString ?? "", currency: currency, price: p,
                       source: way == .photo ? .photo : way == .link ? .web : .manual,
-                      targetPrice: PriceParser.number(target))
+                      targetPrice: PriceParser.number(target), shipping: PriceRules.shippingValue(shipping))
         if url != nil, way == .link { w.lastCheck = Date() }
         context.insert(w)
         try? context.save()

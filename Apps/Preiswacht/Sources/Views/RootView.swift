@@ -14,7 +14,7 @@ struct RootView: View {
 
     private var activeCount: Int { watches.filter { !$0.archived && !$0.isPurchased }.count }
     private var reachedCount: Int {
-        watches.filter { !$0.archived && !$0.isPurchased && PriceRules.gap(current: $0.current, target: $0.targetPrice) == 0 }.count
+        watches.filter { !$0.archived && !$0.isPurchased && PriceRules.gap(current: $0.currentTotal, target: $0.targetPrice) == 0 }.count
     }
 
     var body: some View {
