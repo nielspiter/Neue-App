@@ -306,9 +306,9 @@
    "phase": "Veröffentlichung",
    "titel": "Hürde: Markenprüfung Name „Autolupe“",
    "nr": 33,
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Sprachauswahl Wie das iPhone + 8 Sprachen, km/Meilen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
    "link": ""
   },
   {
@@ -324,9 +324,9 @@
    "phase": "Bau",
    "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
    "nr": 35,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Wie das iPhone + 8 Sprachen, sofort wirksam; km/Meilen",
    "link": ""
   },
   {
