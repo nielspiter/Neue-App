@@ -61,6 +61,8 @@ struct RootView: View {
 
     /// WW-0277 (Video 10.12., D15): Reiter „Einnahmen“ nur ohne neue Oberfläche oder aus dem Archiv zurückgeholt.
     private var showsEarningsTab: Bool { !Video12Archive.hides(.earningsTab) }
+    /// Inhaber 14.12.2026: Reiter „Angebot prüfen“ in der neuen Oberfläche im Archiv; der Code bleibt.
+    private var showsBargainTab: Bool { !Video12Archive.hides(.bargainTab) }
 
     var body: some View {
         let _ = previewWatch.signature
@@ -86,7 +88,7 @@ struct RootView: View {
                     ProfileScreen()
                 }
             // WW-0277 (Video 10.12., D15): Reiter „Einnahmen“ in der neuen Oberfläche im Archiv; der Code bleibt.
-            ].filter { $0.id != "earnings" || showsEarningsTab },
+            ].filter { ($0.id != "earnings" || showsEarningsTab) && ($0.id != "bargain" || showsBargainTab) },
             selection: $tab,
             // WW-0049: Mit der neuen Oberfläche heißt der Mittelknopf „Fotografieren“ (alte Oberfläche unverändert).
             scanLabel: NewSurface.isOn ? T("scan.button.new") : T("scan.button"),
@@ -97,7 +99,8 @@ struct RootView: View {
         .onAppear {
             // WW-0193: entfernte Abend-Runde zurücknehmen (geplante Erinnerung).
             RetiredSettings.apply()
-            if let start = ScreenshotSupport.startTab, start != "earnings" || showsEarningsTab { tab = start }
+            if let start = ScreenshotSupport.startTab, start != "earnings" || showsEarningsTab,
+               start != "bargain" || showsBargainTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             // Bildfolgen echter Aufgaben (`-taskShot`): Der Bestand ist beim Start geleert und eben neu angelegt; jetzt die Szene.
             TaskShots.apply(context: context)

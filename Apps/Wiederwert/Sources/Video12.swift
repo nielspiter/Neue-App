@@ -46,6 +46,8 @@ enum Video12Archive {
         /// Hinweisen davor), „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld und die Karte „Bei den Börsen einstellen“. Ab Werk
         /// steht dort nur der neue Ablauf (Börsen mit Häkchen, „Angebot erstellen“, Inserate je Börse, „Veröffentlichen“).
         case resultHandover
+        /// Inhaber 14.12.2026 (Test 147): Reiter „Angebot prüfen“ in der Menüleiste („brauche ich nicht“).
+        case bargainTab
 
         var id: String { rawValue }
         /// Schlüssel in den Einstellungen.

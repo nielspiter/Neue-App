@@ -1537,3 +1537,17 @@
 "language.title" = "Taal";
 "language.system" = "Zelfde als iPhone";
 "language.footer" = "Geldt direct voor de teksten van Wiederwert. Sommige algemene schermen blijven voorlopig in de taal van de iPhone.";
+"ww277.archive.bargainTab" = "Tabblad “Aanbod checken”";
+"ww277.archive.bargainTab.note" = "Het tabblad “Aanbod checken” in de balk onderaan.";
+/* WW-0083: Fenster der Börse in der App */
+"ww.window.open" = "Plaatsen op %@ in het app-venster (test)";
+"ww.window.note" = "Je logt in het venster zelf in bij %@; Wiederwert ziet je wachtwoord nooit. Daarna vult Wiederwert titel, beschrijving, prijs en foto's in. Categorie en keuzevelden kies je daar en je verstuurt zelf.";
+"ww.window.hint" = "Log in bij %@ (indien nodig), laat de pagina ‘Advertentie plaatsen’ open en tik dan:";
+"ww.window.fill" = "Formulier invullen";
+"ww.window.filled" = "Ingevuld: %@. Kies de rest in het formulier en verstuur zelf.";
+"ww.window.none" = "Op deze pagina van %@ is geen passend veld gevonden. Log eerst in en open ‘Advertentie plaatsen’, tik dan opnieuw.";
+"ww.window.reload" = "Pagina herladen";
+"ww.window.field.title" = "Titel";
+"ww.window.field.description" = "Beschrijving";
+"ww.window.field.price" = "Prijs";
+"ww.window.field.photos" = "Foto's";

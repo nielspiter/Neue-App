@@ -108,7 +108,7 @@ final class WW0277Video12Tests: XCTestCase {
         let defaults = try freshDefaults()
         // WW-0277 C12: fünf weitere Teile aus dem Teil-Blatt (Antworten, Maße, Ändern/Kopieren je Feld, „Als Nächstes“,
         // Börsen-Wahl am Ende); dazu der bisherige Weg der Ergebnisseite („Inserat weitergeben“, Ändern/Kopieren, Börsen-Karte).
-        XCTAssertEqual(Video12Archive.Item.allCases.count, 11)
+        XCTAssertEqual(Video12Archive.Item.allCases.count, 12)
         for item in Video12Archive.Item.allCases {
             XCTAssertTrue(item.key.hasPrefix("wiederwert.archive."))
             XCTAssertFalse(Video12Archive.isOn(item, defaults: defaults), "\(item) ab Werk aus")

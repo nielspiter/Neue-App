@@ -277,6 +277,8 @@ struct OfferPublishSheet: View {
     @State private var opened: PlatformOpening?
     @State private var photoNotice: QuietNotice?
     @State private var working = false
+    /// WW-0083: Fenster der Börse in der App (nur TestFlight, willhaben und Kleinanzeigen).
+    @State private var window: MarketWindowRequest?
 
     var body: some View {
         NavigationStack {
@@ -293,6 +295,9 @@ struct OfferPublishSheet: View {
             }
             .navigationTitle(T("ww277.publish.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .fullScreenCover(item: $window) { request in
+                MarketWindowView(boerse: request.boerse, payload: request.payload)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { dismiss() }
@@ -345,6 +350,23 @@ struct OfferPublishSheet: View {
                     if let photoNotice {
                         QuietNoticeCard(notice: photoNotice, surfaced: true) { _ in self.photoNotice = nil }
                     }
+                    // WW-0083 (Inhaber 14.12.2026): selbst anmelden im Fenster, Wiederwert füllt das Formular aus.
+                    if MarketWindow.available, MarketWindow.supports(boerse.id) {
+                        Button {
+                            window = MarketWindowRequest(
+                                boerse: boerse,
+                                payload: MarketWindow.payload(steps: steps, photos: item.boersePhotos(fresh: [])))
+                        } label: {
+                            Text(T("ww.window.open", boerse.name)).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(steps.isEmpty)
+                        .accessibilityIdentifier("marketWindow." + boerse.id.rawValue)
+                        Text(T("ww.window.note", boerse.name))
+                            .font(.footnote)
+                            .foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             Section {
@@ -389,4 +411,11 @@ struct OfferPublishSheet: View {
             Announce.say(openedText(result, boerse: boerse))
         }
     }
+}
+
+/// WW-0083: was das Fenster der Börse braucht.
+struct MarketWindowRequest: Identifiable {
+    let id = UUID()
+    let boerse: Boerse
+    let payload: MarketWindow.Payload
 }

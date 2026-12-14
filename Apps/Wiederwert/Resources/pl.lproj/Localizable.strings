@@ -1537,3 +1537,17 @@
 "language.title" = "Język";
 "language.system" = "Jak na iPhonie";
 "language.footer" = "Obowiązuje od razu dla tekstów Wiederwert. Niektóre ogólne ekrany na razie pozostają w języku iPhone’a.";
+"ww277.archive.bargainTab" = "Zakładka „Sprawdź ofertę”";
+"ww277.archive.bargainTab.note" = "Zakładka „Sprawdź ofertę” w dolnym pasku.";
+/* WW-0083: Fenster der Börse in der App */
+"ww.window.open" = "Wystaw na %@ w oknie aplikacji (test)";
+"ww.window.note" = "W oknie sam logujesz się do %@; Wiederwert nigdy nie widzi twojego hasła. Potem Wiederwert wpisuje tytuł, opis, cenę i zdjęcia. Kategorię i pola wyboru wybierasz tam i sam wysyłasz.";
+"ww.window.hint" = "Zaloguj się do %@ (jeśli trzeba), zostaw otwartą stronę „Dodaj ogłoszenie”, a potem dotknij:";
+"ww.window.fill" = "Wypełnij formularz";
+"ww.window.filled" = "Wpisano: %@. Resztę wybierz w formularzu i wyślij sam.";
+"ww.window.none" = "Na tej stronie %@ nie znaleziono pasującego pola. Najpierw się zaloguj i otwórz „Dodaj ogłoszenie”, potem dotknij ponownie.";
+"ww.window.reload" = "Odśwież stronę";
+"ww.window.field.title" = "Tytuł";
+"ww.window.field.description" = "Opis";
+"ww.window.field.price" = "Cena";
+"ww.window.field.photos" = "Zdjęcia";

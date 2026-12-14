@@ -1537,3 +1537,17 @@
 "language.title" = "Sprache";
 "language.system" = "Wie das iPhone";
 "language.footer" = "Gilt sofort für die Texte von Wiederwert. Einige allgemeine Bildschirme bleiben vorerst in der Sprache des iPhones.";
+"ww277.archive.bargainTab" = "Reiter „Angebot prüfen“";
+"ww277.archive.bargainTab.note" = "Der Reiter „Angebot prüfen“ in der Leiste unten.";
+/* WW-0083: Fenster der Börse in der App */
+"ww.window.open" = "Im App-Fenster bei %@ einstellen (Test)";
+"ww.window.note" = "Du meldest dich im Fenster selbst bei %@ an; Wiederwert sieht dein Passwort nicht. Dann trägt Wiederwert Titel, Beschreibung, Preis und Fotos ein. Kategorie und Auswahlfelder wählst du dort, abschicken tust du selbst.";
+"ww.window.hint" = "Bei %@ anmelden (falls nötig), die Seite „Anzeige aufgeben“ offen lassen, dann tippen:";
+"ww.window.fill" = "Formular ausfüllen";
+"ww.window.filled" = "Eingetragen: %@. Den Rest im Formular wählen und selbst abschicken.";
+"ww.window.none" = "Auf dieser Seite von %@ wurde kein passendes Feld gefunden. Erst anmelden und „Anzeige aufgeben“ öffnen, dann noch einmal tippen.";
+"ww.window.reload" = "Seite neu laden";
+"ww.window.field.title" = "Titel";
+"ww.window.field.description" = "Beschreibung";
+"ww.window.field.price" = "Preis";
+"ww.window.field.photos" = "Fotos";

@@ -1537,3 +1537,17 @@
 "language.title" = "Language";
 "language.system" = "Same as iPhone";
 "language.footer" = "Applies right away to the texts of Wiederwert. Some general screens stay in the iPhone language for now.";
+"ww277.archive.bargainTab" = "“Check offer” tab";
+"ww277.archive.bargainTab.note" = "The “Check offer” tab in the bar at the bottom.";
+/* WW-0083: Fenster der Börse in der App */
+"ww.window.open" = "List on %@ in the app window (test)";
+"ww.window.note" = "You sign in to %@ yourself in the window; Wiederwert never sees your password. Then Wiederwert fills in title, description, price and photos. You pick the category and choice fields there and send it yourself.";
+"ww.window.hint" = "Sign in to %@ (if needed), keep the “post an ad” page open, then tap:";
+"ww.window.fill" = "Fill in the form";
+"ww.window.filled" = "Filled in: %@. Pick the rest in the form and send it yourself.";
+"ww.window.none" = "No matching field was found on this %@ page. Sign in and open “post an ad” first, then tap again.";
+"ww.window.reload" = "Reload page";
+"ww.window.field.title" = "Title";
+"ww.window.field.description" = "Description";
+"ww.window.field.price" = "Price";
+"ww.window.field.photos" = "Photos";
