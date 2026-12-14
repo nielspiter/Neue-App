@@ -6,7 +6,7 @@
 "add.failed" = "Cela n'a pas fonctionné. Veuillez réessayer.";
 "add.fetch" = "Lire le prix sur la page";
 "add.library" = "Photos";
-"add.link.hint" = "Collez la page produit de n'importe quelle boutique. Preiswacht lit le prix directement sur cette page.";
+"add.link.hint" = "Collez la page produit de n'importe quelle boutique. Lowtag lit le prix directement sur cette page.";
 "add.linkNoPrice" = "Aucun prix lisible sur cette page. Saisissez-le à la main – le lien reste enregistré.";
 "add.linkOptional" = "Lien vers la page produit (facultatif)";
 "add.notOffer" = "Aucun prix visible sur la photo. Rapprochez-vous ou saisissez-le à la main.";
@@ -28,9 +28,9 @@
 "bought.date" = "Acheté le";
 "bought.days" = "Délai : %d jours";
 "bought.done" = "Terminé";
-"bought.empty" = "Rien acheté pour l'instant. Touchez « Acheté » sur une surveillance – Preiswacht continue jusqu'à la fin du délai de retour.";
+"bought.empty" = "Rien acheté pour l'instant. Touchez « Acheté » sur une surveillance – Lowtag continue jusqu'à la fin du délai de retour.";
 "bought.expired" = "Délai dépassé";
-"bought.hint" = "Si le prix baisse pendant le délai (retour ou garantie de prix), Preiswacht vous prévient.";
+"bought.hint" = "Si le prix baisse pendant le délai (retour ou garantie de prix), Lowtag vous prévient.";
 "bought.lead" = "La surveillance continue après l'achat.";
 "bought.left" = "Encore %d jours";
 "bought.paid" = "Payé";
@@ -53,7 +53,7 @@
 "detail.target" = "Votre prix";
 "intro.1" = "Photographiez une étiquette en magasin – ou une capture d'écran d'une offre.";
 "intro.2" = "Ou collez le lien de n'importe quelle boutique.";
-"intro.3" = "Fixez votre prix. Preiswacht vous prévient dès qu'il est atteint.";
+"intro.3" = "Fixez votre prix. Lowtag vous prévient dès qu'il est atteint.";
 "intro.title" = "Comment mettre un prix sous surveillance";
 "list.summary" = "%1$d surveillés · %2$d à l'objectif";
 "manual.hint" = "Un prix lu est faux ? Saisissez le bon et supprimez le relevé erroné.";

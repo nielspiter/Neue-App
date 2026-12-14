@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#FFCC00"/>
+<!-- Schräges Preisschild, dessen Spitze nach unten zeigt: "low tag" -->
+<g transform="rotate(45 512 512)">
+<path d="M352 232h320v400L512 792 352 632z" fill="#0D1B1E"/>
+<circle cx="512" cy="340" r="46" fill="#FFCC00"/>
+</g>
+<path d="M240 830h544" stroke="#0D1B1E" stroke-width="40"/>
+</svg>

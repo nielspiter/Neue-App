@@ -6,7 +6,7 @@
 "add.failed" = "That didn't work. Please try again.";
 "add.fetch" = "Get price from page";
 "add.library" = "Photos";
-"add.link.hint" = "Paste a product page from any shop. Preiswacht reads the price straight from that page.";
+"add.link.hint" = "Paste a product page from any shop. Lowtag reads the price straight from that page.";
 "add.linkNoPrice" = "This page has no readable price. Enter it by hand – the link stays saved.";
 "add.linkOptional" = "Product page link (optional)";
 "add.notOffer" = "No price could be found in the photo. Move closer or enter it by hand.";
@@ -28,9 +28,9 @@
 "bought.date" = "Bought on";
 "bought.days" = "Deadline: %d days";
 "bought.done" = "Done";
-"bought.empty" = "Nothing bought yet. Tap “Bought” on a watch – Preiswacht keeps watching until the return period ends.";
+"bought.empty" = "Nothing bought yet. Tap “Bought” on a watch – Lowtag keeps watching until the return period ends.";
 "bought.expired" = "Deadline passed";
-"bought.hint" = "If the price drops within the deadline (returns or price guarantee), Preiswacht lets you know.";
+"bought.hint" = "If the price drops within the deadline (returns or price guarantee), Lowtag lets you know.";
 "bought.lead" = "Watching continues after you buy.";
 "bought.left" = "%d days left";
 "bought.paid" = "Paid";
@@ -53,7 +53,7 @@
 "detail.target" = "Your price";
 "intro.1" = "Snap a shelf tag in a store – or a screenshot of an offer.";
 "intro.2" = "Or paste a link from any shop.";
-"intro.3" = "Set your price. Preiswacht tells you as soon as it's reached.";
+"intro.3" = "Set your price. Lowtag tells you as soon as it's reached.";
 "intro.title" = "How a price goes on watch";
 "list.summary" = "%1$d watched · %2$d at target";
 "manual.hint" = "A read price is wrong? Enter the right one and delete the wrong measurement.";

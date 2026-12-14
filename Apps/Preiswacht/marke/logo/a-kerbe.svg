@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#007C89"/>
+<!-- Preisschild-Anhänger, gelbe Kerbe = Wunschpreis -->
+<path d="M332 214h360l0 0v470l-180 150-180-150z" fill="#FFFFFF"/>
+<circle cx="512" cy="330" r="44" fill="#007C89"/>
+<rect x="332" y="560" width="360" height="56" fill="#FFCC00"/>
+<rect x="276" y="560" width="56" height="56" fill="#FFCC00"/><rect x="692" y="560" width="56" height="56" fill="#FFCC00"/>
+</svg>

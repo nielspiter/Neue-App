@@ -21,11 +21,17 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
 - Name: „Preiswacht“ fällt durch (deutsch). Runde 1 Claude + blind: Platz 1 **Lowtag** vorläufig (marke/NAMEN.md); Astra-Auftrag
   frage-design-preiswacht-name-1 eingereiht.
 
+## Erledigt in Teil 3 (14.12.)
+- Prüflauf 49332429589 geprüft: weiter in der Mac-Warteschlange (queued, nur Bau-Job offen; Übersetzungen/Proxy grün).
+- Markenprüfung Lowtag (Websuche): keine gleichnamige Marke/App; nah nur LOTAG (US, Ladegeräte) → Lowtag hält (marke/NAMEN.md).
+- Markenidee festgehalten; 3 Logo-SVGs (marke/logo/), blind + Claude: Platz 1 „A Kerbe“ → als App-Symbol (icon.png) eingesetzt.
+- Umbenennung sichtbar: CFBundleDisplayName, alle Localizable-Texte, Recipe.displayName, STORE.md → „Lowtag“ (Ordner, Zweig, Typnamen bleiben).
+
 ## Nächste Schritte (Teil 3, in dieser Reihenfolge)
 1. Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
    Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,
    -leitbild in -lauf mergen (aktive_apps.txt bleibt „Preiswacht“), Push OHNE [skip ci] → neuer Lauf mit Platz-1-Fassung.
-2. Markenprüfung Lowtag/Lowmark (Websuche EUIPO/USPTO, Domains), Ergebnis in marke/NAMEN.md. Hält Lowtag: Markenidee + ≥ 3 Logo-SVGs (marke/), Blindbewertung,
+2. ERLEDIGT (Teil 3): Markenprüfung Lowtag/Lowmark (Websuche EUIPO/USPTO, Domains), Ergebnis in marke/NAMEN.md. Hält Lowtag: Markenidee + ≥ 3 Logo-SVGs (marke/), Blindbewertung,
    dann Umbenennung (CFBundleDisplayName in Resources/*/InfoPlist.strings, Texte mit „Preiswacht“, STORE.md; Ordner/Zweig bleiben).
 3. Astra-Antworten nachholen, sobald Guthaben da (frage-design-preiswacht-entwurf-1, -name-1): Abstimmung bis 3 Runden, Ergebnis entwuerfe/abstimmung.md.
 4. Grundstil aus Markenidee ableiten (SOLL 19:50 Nr. 3d); Abschnitt „Marke und Gestaltung“ in SOLL.md ergänzen.

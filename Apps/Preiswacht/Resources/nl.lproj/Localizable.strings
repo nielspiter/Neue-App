@@ -6,7 +6,7 @@
 "add.failed" = "Dat lukte niet. Probeer het opnieuw.";
 "add.fetch" = "Prijs van de pagina halen";
 "add.library" = "Foto's";
-"add.link.hint" = "Plak een productpagina van elke webwinkel. Preiswacht leest de prijs direct van die pagina.";
+"add.link.hint" = "Plak een productpagina van elke webwinkel. Lowtag leest de prijs direct van die pagina.";
 "add.linkNoPrice" = "Deze pagina heeft geen leesbare prijs. Vul hem handmatig in – de link blijft bewaard.";
 "add.linkOptional" = "Link naar productpagina (optioneel)";
 "add.notOffer" = "Geen prijs te zien op de foto. Ga dichterbij of vul hem handmatig in.";
@@ -28,9 +28,9 @@
 "bought.date" = "Gekocht op";
 "bought.days" = "Termijn: %d dagen";
 "bought.done" = "Klaar";
-"bought.empty" = "Nog niets gekocht. Tik op ‘Gekocht’ bij een bewaakte prijs – Preiswacht blijft bewaken tot de retourtermijn afloopt.";
+"bought.empty" = "Nog niets gekocht. Tik op ‘Gekocht’ bij een bewaakte prijs – Lowtag blijft bewaken tot de retourtermijn afloopt.";
 "bought.expired" = "Termijn voorbij";
-"bought.hint" = "Daalt de prijs binnen de termijn (retour of prijsgarantie), dan laat Preiswacht het weten.";
+"bought.hint" = "Daalt de prijs binnen de termijn (retour of prijsgarantie), dan laat Lowtag het weten.";
 "bought.lead" = "Na de aankoop wordt verder bewaakt.";
 "bought.left" = "Nog %d dagen";
 "bought.paid" = "Betaald";
@@ -53,7 +53,7 @@
 "detail.target" = "Uw prijs";
 "intro.1" = "Fotografeer een prijskaartje in de winkel – of een screenshot van een aanbieding.";
 "intro.2" = "Of plak de link van een willekeurige winkel.";
-"intro.3" = "Stel uw prijs in. Preiswacht meldt zich zodra die bereikt is.";
+"intro.3" = "Stel uw prijs in. Lowtag meldt zich zodra die bereikt is.";
 "intro.title" = "Zo gaat een prijs onder bewaking";
 "list.summary" = "%1$d bewaakt · %2$d op doel";
 "manual.hint" = "Klopt een gelezen prijs niet? Vul de juiste in en verwijder de verkeerde meting.";

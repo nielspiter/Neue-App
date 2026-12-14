@@ -24,5 +24,25 @@ Ein Preisschild-Anhänger an der Pegellatte: seine gelbe Kerbe markiert den Wuns
 
 ## Offen
 - Astra-Runde (frage-design-preiswacht-name-1), wartet auf OpenAI-Guthaben.
-- Markenprüfung EUIPO/USPTO und Domains lowtag.app/.com für Platz 1–2 (Hürde, vor Veröffentlichung).
-- Danach: Logo (≥ 3 Symbole) und Umbenennung in App, Texten, STORE.md (Funktionen bleiben).
+- Amtliche Markenrecherche EUIPO/USPTO/WIPO und Domain-Kauf lowtag.app/.com (Hürde, vor Veröffentlichung).
+
+## Markenprüfung (Teil 3, 14.12.2026, Websuche)
+- „Lowtag“: keine gleichnamige Marke, keine App, keine Webseite gefunden.
+- Nächste Ähnliche: LOTAG (US 98046622, Kl. 9, Ladegeräte/Netzteile – andere Waren, klanglich nah → geringes Restrisiko),
+  LOGTAG (Temperatur-Logger), LOST-TAG (Ortungs-Etiketten). Kein Treffer im Bereich Preisvergleich/Einkauf.
+- „Lowmark“: nichts Gleichnamiges; nah: LOWMARKUP (Computerhandel), LOW MART (Discounter).
+- Domains: Abfrage aus der Cloud gesperrt; Websuche ohne Treffer zu lowtag.com/.app → vermutlich frei oder geparkt, Prüfung beim Kauf.
+- Ergebnis: **Lowtag hält** (vorläufig bis Astra-Runde und amtliche Recherche).
+
+## Markenidee (gültig)
+Lowtag ist das Preisschild, das sich merkt, wie tief der Preis fallen soll: ein Anhänger mit gelber Kerbe auf Wunschpreis-Höhe.
+Gefühl: ruhig, wachsam, sachlich (Pegel statt Schnäppchen-Geschrei). Bildwelt: Preisschild-Anhänger, Pegellatte, Stufen.
+
+## Logo (marke/logo/, Übersicht uebersicht.png)
+| Entwurf | Claude | blind (5 Kriterien, max. 25) | Stand |
+|---|---|---|---|
+| A Kerbe – senkrechter Anhänger, gelbe Wunschpreis-Kerbe (Petrol) | Platz 1 | 19 | **Platz 1** (Balken beidseitig angeglichen nach Blindhinweis) |
+| C Schild schräg auf Linie (Gelb) | Platz 3 | 16 | zu nah am Standard-Symbol „tag“ |
+| B Treppe auf Wunschpreis-Linie (Tusche) | Platz 2 | 15 | zu nah an Keepa/CamelCamelCamel-Kurven |
+Platz 1 beider Bewerter: **A**. Astra-Runde (frage-design-preiswacht-name-1) wird nachgeholt, sobald Guthaben da ist.
+

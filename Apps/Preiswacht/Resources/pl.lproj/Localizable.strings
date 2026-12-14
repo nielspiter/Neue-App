@@ -6,7 +6,7 @@
 "add.failed" = "Nie udało się. Spróbuj ponownie.";
 "add.fetch" = "Pobierz cenę ze strony";
 "add.library" = "Zdjęcia";
-"add.link.hint" = "Wklej stronę produktu z dowolnego sklepu. Preiswacht odczyta cenę bezpośrednio z tej strony.";
+"add.link.hint" = "Wklej stronę produktu z dowolnego sklepu. Lowtag odczyta cenę bezpośrednio z tej strony.";
 "add.linkNoPrice" = "Na tej stronie nie ma czytelnej ceny. Wpisz ją ręcznie – link zostanie zapisany.";
 "add.linkOptional" = "Link do strony produktu (opcjonalnie)";
 "add.notOffer" = "Na zdjęciu nie widać ceny. Podejdź bliżej lub wpisz ją ręcznie.";
@@ -28,9 +28,9 @@
 "bought.date" = "Kupione";
 "bought.days" = "Termin: %d dni";
 "bought.done" = "Gotowe";
-"bought.empty" = "Jeszcze nic nie kupiono. Stuknij „Kupione” przy pilnowanej cenie – Preiswacht pilnuje dalej do końca terminu zwrotu.";
+"bought.empty" = "Jeszcze nic nie kupiono. Stuknij „Kupione” przy pilnowanej cenie – Lowtag pilnuje dalej do końca terminu zwrotu.";
 "bought.expired" = "Termin minął";
-"bought.hint" = "Jeśli cena spadnie w terminie (zwrot lub gwarancja ceny), Preiswacht da znać.";
+"bought.hint" = "Jeśli cena spadnie w terminie (zwrot lub gwarancja ceny), Lowtag da znać.";
 "bought.lead" = "Po zakupie pilnowanie trwa dalej.";
 "bought.left" = "Zostało %d dni";
 "bought.paid" = "Zapłacono";
@@ -53,7 +53,7 @@
 "detail.target" = "Twoja cena";
 "intro.1" = "Zrób zdjęcie metki w sklepie – albo zrzut ekranu oferty.";
 "intro.2" = "Albo wklej link z dowolnego sklepu.";
-"intro.3" = "Ustal swoją cenę. Preiswacht da znać, gdy zostanie osiągnięta.";
+"intro.3" = "Ustal swoją cenę. Lowtag da znać, gdy zostanie osiągnięta.";
 "intro.title" = "Jak zacząć pilnować ceny";
 "list.summary" = "%1$d pilnowanych · %2$d u celu";
 "manual.hint" = "Odczytana cena jest błędna? Wpisz prawidłową i usuń błędny pomiar.";
