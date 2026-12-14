@@ -30,3 +30,39 @@ Sicherheit mit Begründungssatz; Start mit Knopf „Kontrollfoto Bad jetzt“; K
 („Balken = Größe der Stelle, voll = 50 cm“), Datum unter der Größe; Menüleiste-Gegenprobe mit echtem Start-Inhalt.
 Offen für den Bau: erster Start mit Raumwahl (V4) statt leerer Liste; Protokoll-Haken nur an echte Zwischenstände (Kern-Ablauf, Kern-Aufgabe).
 Astra Runde 1 bewertet noch die Fassung aus Runde 0; Runde 2 an Astra mit den neuen Bildern und den Graustufen-Paaren.
+
+## Runde 1: Astra (gpt-6.3-astra), blind, Ergebnis 14.12.2026 15:19 UTC (0,61 $), Fassung Runde 0
+Datei: `docs/qualitaet/gegenlesen/frage-design-wandklar-1.md` (cznay1).
+| Bildschirm | Claude (App-Chat + Unter-Agent) | Astra | einig? |
+|---|---|---|---|
+| Start | V2 Wandliste | V4 Erst der Raum (4,10; V2 2,95) | nein |
+| Prüfen | V2 Prüfprotokoll | V5 Fragen beim Warten (3,75; V2 3,60) | nein |
+| Menüleiste | V2 Wörter + Block | V4 Reiter oben (3,60; V2 3,40) | nein |
+| Verlauf | V2 Wachstumsmaß | V4 Früher und heute (3,60; V2 3,20) | nein |
+| Befund | V2 Protokollblatt | V2 (3,75) | **ja** |
+| Profil | V2 Steckbrief | V4 Zwei Reiter (3,80; V2 3,50) | nein |
+| Lüften | V2 Lüft-Band | V2 (4,00) | **ja** |
+| Grundstil | Kreidekreis | Fliesenfuge (Kreidekreis 2.; Farbwelt „zu nah am Marktführer“) | nein |
+KI-Look: Astra „Agentur“ (mit Vorbehalt „inszenierte technische Autorität“). Sperrregeln 1–3 bestanden.
+
+### Stellungnahme Claude zu Runde 1 (Grundlage für Runde 2)
+Übernommen (Einwände stimmen):
+1. Ehrlichkeit Prüfen: Protokoll-Haken waren Schau, „12 × 8 cm“ als gesichert ist falsch → Prüfen wird **V5 + Foto**: „Foto wird ausgewertet“ gut lesbar,
+   eine freiwillige Frage mit „Überspringen“, keine vorausgewählte Antwort; Antworten nur, wenn sie wirklich in die Auswertung gehen (Ursachen-Check gibt es schon).
+2. Zentimeter ohne Maßstab = Scheingenauigkeit → überall „wirkt größer / gleich / kleiner“ statt cm, cm nur mit Vergleichsgegenstand.
+3. Start: „1 Stelle wächst“ widersprach den Daten (Bad und Keller wachsen) → Datenfehler korrigieren; **erster Start = V4 Raumwahl** mit „Ohne Raum fotografieren“ und
+   „Foto auswählen“; wiederkehrend = Wandliste mit Knopf „Kontrollfoto Bad jetzt“. Zusammengeführte Variante V6.
+4. Verlauf: **Zusammenführen** V4 groß Früher/heute oben mit Stellen-Auswahl „Bad · Fensterlaibung ▾“, darunter kurze Stellenliste (aus V2) ohne cm.
+5. Profil: **V4 Zwei Reiter**, einspaltig (2×2-Steckbrief ähnelt Kachelmuster) – übernommen.
+6. Befund: Hauptsatz „Die dunklen Flecken könnten Schimmel sein. Am Foto allein lässt sich das nicht sicher feststellen.“ ganz oben, Stempel ungedreht und schwächer,
+   zweite Erklärung ohne falsches Ausschlusskriterium („Fehlender Geruch schließt Schimmel nicht aus“), Grenzen in normaler Schrift, Fachbetrieb-Knopf.
+7. Grundstil: Blau wie beim Marktführer verschenkt Abstand → Kreidekreis mit **Kreide-Violett #5B3CC4** statt Blau (Gelb bleibt für Markierungen).
+Abgelehnt mit Begründung:
+- Menüleiste oben (V4): weniger vertraut und einhändig schlechter (Astra sagt das selbst), Kriterium D/F; Hauptaktion „Foto prüfen“ wird stattdessen
+  in der unteren Leiste mit Symbol + Wort klar benannt. Die Leiste kommt aus dem gemeinsamen Kern (`shell: .dock`).
+- Fliesenfuge: Rot-Magenta als Hauptfarbe liegt nah am Alarm-Rot der Stufe „Fachleute nötig“ (blinder Claude-Prüfer ebenso); Violett löst den Farbabstand ohne diesen Nachteil.
+
+### Nächster Schritt
+Entwürfe nach der Stellungnahme überarbeiten (gen_stile.py: V6 je strittigem Bildschirm), Bilder neu, Runde 2 an Astra
+(Zeile `design-wandklar-2: docs/qualitaet/gegenlesen/frage-design-wandklar-1.md <stellungnahme.md> <bilder>` → Erwiderungs-Vorlage).
+Parallel (Nachtrag 18:35): Astra-eigene Entwürfe `frage-design-wandklar-entwurf-1` (≥ 2 HTML-Varianten je Bildschirm + 1 Grundstil, ohne unsere Entwürfe).
