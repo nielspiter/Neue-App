@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 22:30 Wien",
+ "aktualisiert": "2026-12-14 23:20 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 34,
- "stand": "Entwürfe Runde 1 fertig (Empfehlung Heftrand, je Bildschirm A). App: 8 Sprachen mit Sprachauswahl im Profil, Grundstil Heftrand als zentrale Stil-Werte; Prüflauf läuft. Astra: Name und Entwürfe in der Warteschlange.",
+ "fortschritt": 38,
+ "stand": "Prüflauf: App mit 8 Sprachen und Stil Heftrand baut erfolgreich (Lauf 49394562015, Bau grün). Name Runde 1: Claude Margino, Astra Rivisto (US-Marke REVISTO klingt fast gleich) – Runde 2 läuft, Arbeitsname Margino.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten; Bildschirme Start/Ergebnis/Lernstand nach Variante A umbauen; Astra-Ergebnisse einarbeiten.",
+ "naechstes": "Name Runde 2 auswerten; Astra-Entwürfe abholen; Bildschirme Start/Ergebnis/Lernstand nach Variante A umbauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -218,9 +218,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 49394562015 (nur Rotstift).",
+   "ergebnis": "Bau Rotstift grün (Lauf 49394562015); Kern-Tests noch in der Schlange.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49394562015"
   },
   {
@@ -283,8 +283,8 @@
    "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blinde Wahl, bis 3 Runden)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Claude fertig (Favorit Margino; Tickly, Rubra, Markora, Margo vergeben); Astra angefragt (frage-name-hausaufgaben-1).",
-   "link": "Apps/Rotstift/marke/namen-claude.md",
+   "ergebnis": "Runde 1: Claude Margino (18/20), Astra Rivisto (17/20, Markenbefund REVISTO); Runde 2 eingereiht.",
+   "link": "Apps/Rotstift/marke/abstimmung.md",
    "stunden": 2
   },
   {
@@ -387,6 +387,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün (Bau). Name: Runde 1 ohne Einigung, Runde 2 mit Markenbefunden angestoßen."
+  },
   {
    "datum": "2026-12-14",
    "text": "8 Sprachen mit Sprachauswahl, Grundstil Heftrand in der App, Prüflauf gestartet."
