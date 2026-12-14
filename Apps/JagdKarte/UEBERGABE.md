@@ -78,6 +78,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   `Sources/Fonts.swift` (`JKFont`, `.jkRole(...)` ersetzt in der App alle `.textRole(...)`; Kern-Bildschirme bleiben Systemschrift), Grundschrift `.font(JKFont.body)` an der Wurzel.
   Letzter grüner CI-Lauf: 49290279717 (12:50 UTC); 49315861589 wurde abgebrochen (kein Fehler). Nächster Prüflauf mit Aufgabe 40 gebündelt.
 
+- 14.12. ~21:00 Wien (Konto 1, Wecker, Konto 2 seit 3 h ohne Commit): Prüflauf 49375734932 auf 5db41e5f gestartet – **wieder ohne Ergebnis**:
+  „Kern-Tests“ und „App bauen“ bekamen 15 Min. lang keinen macOS-Rechner (GitHub „capacity constraints“), kein Fehler der App. Letzter grüner Bau
+  bleibt 54a4932b (49290279717). Neu starten, sobald GitHub wieder Mac-Rechner hat (oder Mac-Bauer „[mac]“, wenn der Mac des Inhabers an ist).
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
