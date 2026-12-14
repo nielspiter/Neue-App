@@ -44,7 +44,7 @@ enum Fmt {
     }
 
     /// „Jana schuldet dir 43,15 €“ / „Du schuldest Jana …“ / „Ausgeglichen“
-    static func balance(_ balance: ExpenseBalance, names: (ParentRole) -> String) -> String {
+    static func balance(_ balance: ExpenseBalance, names: ParentNames) -> String {
         switch balance.debtor {
         case .other: return T("balance.otherOwes", names(.other), Money2.format(balance.cents))
         case .me: return T("balance.iOwe", names(.other), Money2.format(-balance.cents))

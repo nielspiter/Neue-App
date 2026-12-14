@@ -118,6 +118,8 @@ final class DataStore {
         }
     }
 
+    var names: ParentNames { ParentNames(me: name(.me), other: name(.other)) }
+
     var balance: ExpenseBalance { ExpenseBalance(data.expenses) }
 
     var pendingSwaps: [SwapRequest] { data.swaps.filter { $0.response == .pending } }

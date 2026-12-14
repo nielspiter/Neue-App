@@ -60,3 +60,11 @@ struct Child: Codable, Hashable, Identifiable, Sendable {
         return max(0, years)
     }
 }
+
+/// Anzeigenamen beider Elternteile („ich“, „Jana“). Als Wert statt Funktion, damit er überall hin mitgegeben werden kann.
+struct ParentNames: Hashable, Sendable {
+    var me: String
+    var other: String
+
+    func callAsFunction(_ role: ParentRole) -> String { role == .me ? me : other }
+}

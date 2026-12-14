@@ -21,7 +21,7 @@ struct CareReport {
     var sections: Set<Section>
     var data: AppData
     var calculator: PlanCalculator?
-    var names: (ParentRole) -> String
+    var names: ParentNames
     var created = Date()
 
     // MARK: Inhalt

@@ -6,7 +6,7 @@ enum CalendarExport {
     /// - Parameters:
     ///   - names: Anzeigename je Elternteil (z. B. „ich“, „Jana“).
     ///   - durationMinutes: Länge des Termins.
-    static func ics(changeovers: [Changeover], names: (ParentRole) -> String, place: String,
+    static func ics(changeovers: [Changeover], names: ParentNames, place: String,
                     stamp: Date = Date(), durationMinutes: Int = 30) -> String {
         var lines = [
             "BEGIN:VCALENDAR",
