@@ -4,12 +4,12 @@
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
- "kurz": "Lernvisite (Arbeitsname): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14 20:30 Wien",
+ "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
+ "aktualisiert": "2026-12-14 21:00 Wien",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 25,
- "stand": "Entwürfe v1 fertig (5 Grundstile, 35 Varianten), zwei Bewerter: Empfehlung Grundstil „Antwortbogen“, Start „Stapel-Kante“. Astra-Entwürfe angefragt. KI-Rezept mit Tests fertig.",
+ "stand": "Entwürfe v1 + Bewertung fertig; Name wird international neu gewählt (vorläufig „Recallo“, Astra angefragt). Nächstes: Astra-Ergebnisse (Entwürfe, Name), dann Bau.",
  "stand_datum": "2026-12-14",
  "naechstes": "Astra-Entwürfe einarbeiten, Abstimmung, dann Bau (bis 16.12.)",
  "niels_muss": "",
@@ -329,9 +329,9 @@
    "nr": 31,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Name „Lernvisite“ Markenprüfung",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "entfällt: Name wird nach 19:50 international neu gewählt",
    "link": "",
    "stunden": 1
   },
@@ -385,6 +385,36 @@
    "link": "",
    "stunden": 4,
    "stunden_ist": 0.5
+  },
+  {
+   "nr": 37,
+   "phase": "Entwürfe",
+   "titel": "Name international (19:50): Vorschläge Claude, Astra-Auftrag, Abstimmung",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Vorschläge in marke/namen.md, vorläufig „Recallo“; Astra angefragt",
+   "link": "Apps/MedizinWissen/marke/namen.md",
+   "stunden": 2
+  },
+  {
+   "nr": 38,
+   "phase": "Entwürfe",
+   "titel": "Logo/App-Symbol Claude + Astra",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 39,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Markenprüfung neuer Name (DPMA/EUIPO/USPTO, Domains)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
   }
  ],
  "meilensteine": [
