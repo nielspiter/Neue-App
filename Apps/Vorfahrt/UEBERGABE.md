@@ -25,6 +25,16 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
+## Für den Nachfolger „… (Teil 3)“ (Stand 14.12. ~23:15 Wien)
+1. NAME + LOGO ÜBERNEHMEN: Claude-Blindbewertung (marke/bewertung-blind.md) = **Etavo** (17/20) + Symbol S4 = logo-astra-1 „Etappen-E“ (17/20);
+   Astra nannte in Runde 1 unabhängig dasselbe Paar → Übereinstimmung, gilt (Annahme, entscheidungen/fuehrerschein.md). Astra-Runde 2
+   (frage-name-fuehrerschein-2) nur noch als Bestätigung abholen. Umsetzen: Feinschliff Symbol (2 längere/breitere Lücken statt 3, senkrechter
+   Strich breiter, eigene 29-px-Prüfung), als App-Icon (Assets.xcassets, Vorbild render_appicon.js auf origin/claude/fahrtenbuch-leitbild:Apps/Wegbuch/marke/),
+   Anzeigename „Etavo“ (project.yml/InfoPlist CFBundleDisplayName, Texte mit App-Namen in tools/texte.py, 8 Sprachen), Store-Titel „Etavo: Führerschein Theorie“,
+   Untertitel „Täglich üben für Klasse B“. Ordner/Zweig bleiben „Vorfahrt“. Hürde: Marke/Domain Etavo (DPMA/EUIPO/WIPO, Kl. 9/41).
+2. Läufe: TestFlight 49390486075 (Stand vor Filtern) und Prüflauf 49390977284 (Filter) – Ergebnis prüfen, bei Rot Log lesen und beheben.
+3. Danach: SOLL 9c (Freitextsuche, Abgabe-Sperre, Kurz-Tipp), Astra-Design-Entwürfe (frage-design-fuehrerschein-entwurf-1) abholen, App-Store-Texte 8 Sprachen.
+
 ## Für den Nachfolger „… (Teil 2)“ (Stand 14.12. ~22:00 Wien)
 1. Prüflauf: Lauf 49336526094 (Zweig claude/fuehrerschein-leitbild-lauf) auswerten. Grün → TestFlight anstoßen (.github/workflows/testflight.yml,
    Eingabe App „Vorfahrt“; ein Lauf je Testversion ist freigegeben). Rot → Fehler im Log (gh api …/jobs/<id>/logs) auf claude/fuehrerschein-leitbild beheben,
