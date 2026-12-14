@@ -3,7 +3,7 @@
  "stand": "Testversion auf TestFlight hochgeladen (8 Sprachen, alle Tests grün). Wartet auf Ihre Rückmeldung und Ihre Wahl der Entwürfe.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 65,
+ "fortschritt": 70,
  "naechstes": "Ihre Rückmeldung zur Testversion einarbeiten (geplant bis 8.1.2027)",
  "niels_muss": [
   "Testversion in der TestFlight-App ansehen und Rückmeldung geben",
@@ -360,10 +360,12 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Store-Texte in 8 Sprachen fertig (Zeichengrenzen geprüft), Datenschutzseite ergänzt; Bildschirmfotos je Sprache folgen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/store/de.md",
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 27,
@@ -446,6 +448,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "App-Store-Texte in 8 Sprachen, Datenschutzseite ergänzt."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Videos ausgewertet; Entwurfsseite nach neuer Vorgabe (5 Stile, 5 Varianten) neu gebaut, neue Frage gestellt."
   },
   {
@@ -465,6 +471,6 @@
    "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T15:25:00Z",
+ "aktualisiert": "2026-12-14T15:45:00Z",
  "von": "1 App-Programmierung › Schwangerschaft"
 }
