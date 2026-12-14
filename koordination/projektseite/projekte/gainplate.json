@@ -259,6 +259,26 @@
    "ergebnis": "",
    "stunden": 6,
    "stunden_ist": 0
+  },
+  {
+   "nr": 19,
+   "phase": "Marke",
+   "titel": "Name „Kalorama“ international prüfen (Marken, App Store, Domains, 8 Sprachen) mit Claude + Astra; bei Treffer Alternativen (SOLL 19:40/19:50)",
+   "status": "offen",
+   "datum": "2026-12-16",
+   "ergebnis": "",
+   "stunden": 2,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 20,
+   "phase": "Marke",
+   "titel": "Markenidee + Logo (je ≥ 3 Symbole Claude/Astra, blinde Bewertung), danach Grundstile aus derselben Markenidee",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "ergebnis": "",
+   "stunden": 4,
+   "stunden_ist": 0
   }
  ],
  "ergebnisse": [
@@ -344,6 +364,6 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T15:15:00Z",
+ "aktualisiert": "2026-12-14T16:15:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)"
 }
