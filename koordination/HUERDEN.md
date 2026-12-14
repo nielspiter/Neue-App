@@ -63,7 +63,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fahrzeugcheck | Historien-Daten (Unfälle, Kilometer, Diebstahl) kosten Geld | Geld/Vertrag | ohne Datenkauf bauen; Partner (z. B. Vermittlungsprovision) später als Frage | Inhaber | offen (Annahme: ohne) |
 | fahrzeugcheck | KI-Prüfbericht ist kein Gutachten (Haftung, Werbung) | Recht | Hinweis im Bericht und in den App-Store-Texten; Formulierung prüfen lassen | Inhaber | offen |
 | fahrzeugcheck | Fotos zur Auswertung an die KI | Daten verlassen das Handy | Kernfunktion, im Datenblatt ausweisen (Kennzeichen im Foto: Hinweis) | Chat | offen |
-| fahrzeugcheck | Name „Autolupe“ | Marke | Markenprüfung DE/EU vor Einreichung | Inhaber | offen |
+| fahrzeugcheck | Name „Autolupe“ fällt nach 19:50 durch (nicht international); neuer Name (Vorschlag Revisio) mit Astra | Marke | Markenprüfung DPMA/EUIPO/USPTO, App Store, Domains vor Einreichung | Chat/Inhaber | offen |
 | kichat | KI-Antworten zu Gesundheit, Geld, Recht (Haftung, Hinweise) | Recht | Hinweistexte und Abgrenzung prüfen lassen | Inhaber | offen (vor Veröffentlichung) |
 | kichat | Fragen und Fotos gehen an den KI-Anbieter | Daten verlassen das Handy | erlaubt als Kernfunktion (Inhaber 14.12. 19:00); Datenblatt, Auftragsverarbeitung mit Anbieter | Inhaber | offen (vor Veröffentlichung) |
 | kichat | Apple 4.3 (volle Kategorie KI-Chat) | Apple | eigene Nische Ältere + Betrugs-Check im Prüfhinweis belegen | Chat | offen (vor Veröffentlichung) |
