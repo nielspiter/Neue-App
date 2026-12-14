@@ -4,6 +4,12 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 (Konto 2): **App auf Platz 1 umgebaut** (nicht kompiliert): `Sources/Views/WegStyle.swift` (5 Stile als Enum `WegStil`, Standard Wegweiser,
+  Schlüssel `wb.stil`), `WegGlyphs.swift` (eigene Strich-Symbole), `ClassifyView.swift` (Einordnen mit „weil: …“, Regel `Rules.suggestionBasis`),
+  eigene Menüleiste statt Kern-`TabShell`, Schrift Sofia Sans in `Resources/Fonts` (OFL), 91 neue Texte in 8 Sprachen, check_strings OK.
+  Bau-Risiken: eigene TabView mit ausgeblendeter Leiste, mehrere Knöpfe in Listenzeilen (Mehr), ShareLink-Stil, Wisch im Einordnen-Blatt, SE + große Schrift, Dunkelmodus.
+  Astra-Warteschlange (cznay1 anfrage.txt): `frage-design-wegbuch-entwurf-1` Platz 9, `frage-design-wegbuch-1` Platz 21 – Ergebnis in
+  `docs/qualitaet/gegenlesen/<name>.md`, danach Zeile auf „# erledigt:“ setzen, Astra-HTML rendern nach `entwuerfe/astra/`, Runde 2.
 - 14.12.2026 16:41 (Konto 2): **Neue Entwürfe fertig** (`entwuerfe/index.html`, `entwuerfe.json`, `bewertung.md`, `theme-platz1.md`): Stil „Wegweiser“
   (#1450A0 / Fristen-Gelb #F6C200, Sofia Sans + Extra Condensed); Platz 1: Eingang 2, Einordnen 5, Plus 2, Fahrten 2, Bericht 2, Mehr 2, Gesamt 2.
   Gegenprobe (frischer Prüfer ohne Vorwissen): alle 7 „klar andere App“, „Agentur“. Restrisiko: Blau evtl. nah am Marktführer („Corporate-Blau“) → Astra fragen.
