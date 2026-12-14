@@ -1,6 +1,6 @@
 # Übergabe Schaltpult (TV-Fernbedienung, Projekt-id fernbedienung)
 
-Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › TV-Fernbedienung“ · Zweig `claude/fernbedienung-leitbild`
+Stand 14.12.2026 ca. 21:30 Wien (Teil 1 übergibt an „1 App-Programmierung › TV-Fernbedienung (Teil 2)“) · Konto 2 · Chat „1 App-Programmierung › TV-Fernbedienung“ · Zweig `claude/fernbedienung-leitbild`
 Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; keinen eigenen anlegen.
 
 ## Erledigt
@@ -17,7 +17,31 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   der bekannten Ports im eigenen /24-Netz + IP von Hand. Info.plist: NSLocalNetworkUsageDescription, NSBonjourServices.
 - Ohne echten Fernseher in der CI: Beispiel-Fernseher auf dem Gerät (Simulator-Modus), damit alle Abläufe testbar sind (Annahme A2).
 
-## Nächste Schritte (in dieser Reihenfolge)
+## Stand Teil 1 (21:30 Wien)
+- Ergänzende Recherche Konto 1: `RECHERCHE_KONTO1.md` (Führer EVOLLY.APP „TV Remote - Universal Control“ = id1539090879, ~546.000 Bewertungen, ~0,6–2 Mio $/Monat,
+  Wochenabo 4,99–6,99 $). In LEITBILD.md einarbeiten (Aufgabe offen).
+- Entwürfe fertig (Zweig hier, `entwuerfe/`): 5 Grundstile, Empfehlung **Stellwerk** (#FFC61A auf #2E3330, Titillium Web / Oswald / Sometype Mono);
+  je Bildschirm Marktführer + 4 eigene; Platz 1: Pult „Stelltisch mit Daumenrad“, Tafel „Schildertafel mit Haltesperre“, Geräte „Gleisplan der Fernseher“,
+  Typenschild „Prüfschein“, Prüfung „Prüfstrecke in 4 Zeilen“, Tastatur „Schreiben & Wischen auf einem Blatt“, Bezahlseite „Preistafel“. Bewertung nur ein Bewerter
+  (`entwuerfe/bewertung.md`); **blinde Zweitprüfung fehlt** (Unter-Agent ohne Vorwissen auf `entwuerfe/bilder/grau-*.jpg` + Empfehlungsbilder: „KI-Standard oder Agentur?“,
+  „Kopie oder klar andere App?“, A–F). Frage `koordination/projektseite/fragen/fernbedienung-entwuerfe.json` (cznay1), Stilregister eingetragen.
+- Astra-Entwurfsauftrag in der Warteschlange: `frage-design-schaltpult-entwurf-1` (docs/qualitaet/gegenlesen/anfrage.txt auf cznay1). Ergebnis erscheint als
+  docs/qualitaet/gegenlesen/frage-design-schaltpult-entwurf-1*.md → Astra-HTML zu Bildern (entwuerfe/astra/), dann Abstimmung bis 3 Runden (Auftrag design-schaltpult-auftrag.md).
+- Technik-Schicht auf Zweig **`claude/fernbedienung-bau`** (3 Commits, noch NICHT hier eingemischt): `Sources/TV/` Models, Keymaps, Clients (Samsung WS 8002 + Token,
+  LG SSAP 3001 + client-key + Zeiger-Kanal, Roku ECP, Sony IRCC/PSK, Philips JointSpace, Demo), Discovery (Unicast /24, IP von Hand), ConnectionCheck (4 Zeilen),
+  Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
+  `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
+
+## Nächste Schritte Teil 2
+1. `git merge origin/claude/fernbedienung-bau` hier einmischen.
+2. Blinde Zweitprüfung (Unter-Agent) nachholen, Mittelwert in bewertung.md + Frage-Datei; RECHERCHE_KONTO1.md ins Leitbild.
+3. App-Gerüst nach Apps/Paketlotse (Zweig claude/paket-leitbild): project.yml (NSLocalNetworkUsageDescription, NSBonjourServices _googlecast._tcp _androidtvremote2._tcp,
+   Kamera), Config/Base.xcconfig, App.swift, Recipe.swift (Theme aus Stil Stellwerk, Palette zentral), L10n.swift (Sprachauswahl), Views nach Platz 1,
+   Resources/<8>.lproj/Localizable.strings (alle Schlüssel aus Sources inkl. check.*, err.*, guide.*, conf.*), PrivacyInfo, AppIcon.
+4. Eigene aktive_apps-Zeile nur auf diesem Zweig (Fundwert-Lehre: sonst baut die CI die App nicht) und VARIANTEN-Zeile bei der Steuerung erbitten; Prüflauf; Job „App bauen“ prüfen.
+5. Astra-Ergebnis einarbeiten, Abstimmung, Platz 1 bauen; TestFlight.
+
+## Ursprüngliche Reihenfolge (Teil 1)
 1. Aufbau-Variante festlegen (docs/VARIANTEN.md) – Aufgabe 10.
 2. Entwürfe: Stilregister lesen; 5 eigene Grundstile; je Bildschirm Marktführer-Nachzeichnung + 4 eigene; Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil)
    über qa/gegenlesen.py (Zeile in docs/qualitaet/gegenlesen/anfrage.txt); Abstimmung bis 3 Runden; Platz 1 sofort bauen.
