@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
   "kurz": "Hausrunde: privates Lauf- und Rad-Tagebuch ohne Konto; erkennt Ihre wiederholten Runden und vergleicht nur mit Ihnen selbst.",
-  "aktualisiert": "2026-12-14T22:10",
+  "aktualisiert": "2026-12-14T23:35",
   "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
   "ampel": "gruen",
   "fortschritt": 45,
-  "stand": "App gebaut nach Platz 1 (Stil Startnummer): Heute, Aufzeichnen, Auswertung, Runden, Verlauf, Ich, 8 Sprachen. Erster Prüflauf auf GitHub läuft.",
+  "stand": "App gebaut, Aussehen auf „leicht und modern“ umgestellt (kühles Hellgrau, frisches Blau, Jost). Erster Prüflauf: baut, 2 Rundungsfehler in Tests behoben; neuer Prüflauf läuft.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten und Fehler beheben, dann Testversion (TestFlight).",
+  "naechstes": "Prüflauf grün → Testversion (TestFlight); danach Varianten leicht neu mit Astra.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -411,6 +411,25 @@
       "ergebnis": "",
       "link": "",
       "stunden": 1.5
+    },
+    {
+      "nr": 39,
+      "phase": "Design",
+      "titel": "Grundstil leicht und modern (SOLL 22:55/23:00): gebaute App umstellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Startnummer ersetzt durch „Leicht“ (#F4F6F9, #2F5BFF, Jost)",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 40,
+      "phase": "Design",
+      "titel": "Varianten überarbeiten (23:05): Claude ≥ 3 + Astra ≥ 3 leichte Grundstile, Bildschirme neu, Frage laufen-entwuerfe-v2",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "stunden": 4
     }
   ],
   "meilensteine": [
@@ -451,6 +470,10 @@
     "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Aussehen auf „leicht und modern“ umgestellt; Prüflauf-Fehler (Rundung) behoben."
+    },
     {
       "datum": "2026-12-14",
       "text": "Bau: App-Gerüst mit allen 6 Bildschirmen nach Platz 1, GPS-Aufzeichnung, Hausrunden-Erkennung, 8 Sprachen; erster Prüflauf gestartet."
