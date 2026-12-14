@@ -275,7 +275,7 @@
    "status": "in Arbeit",
    "stunden": 1,
    "nr": 11,
-   "ergebnis": "Prüflauf auf claude/wiederwert-lauf (8e4b712d) wartet auf Mac-Rechner; danach TestFlight."
+   "ergebnis": "Gemeinsamer Prüflauf 49332544916 (46e8de93, mit Import-Korrektur von Konto 1) wartet auf den Mac-Bau; danach TestFlight."
   },
   {
    "nr": 12,
@@ -311,9 +311,9 @@
    "nr": 15,
    "phase": "Fertigstellen",
    "titel": "Name und Logo umsetzen (AreaName, AppName, Symbol)",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "Wartet auf Frage wiederwert-name.",
+   "ergebnis": "„Wiederwert“ ist deutsch und fällt durch (SOLL 19:50). Claude: 8 Namen, Platz 1 „Etiqo“ (Apps/Wiederwert/marke/namen-claude.md); Astra angefragt (frage-name-wiederwert-1).",
    "link": "",
    "stunden": 3
   },
@@ -452,6 +452,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14T16:20:00Z",
+ "aktualisiert": "2026-12-14T17:15:00Z",
  "von": "Konto 2"
 }
