@@ -29,6 +29,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fuehrerschein | Österreich-Fragenkatalog | Lizenz | Quelle/Lizenz klären (Fassung 1 nur DE) | Inhaber | offen |
 | fuehrerschein | Schild-Foto an die KI | Daten verlassen das Handy | nur auf Knopfdruck, Datenblatt, Zustimmung | Chat | offen |
 | boerse | Kursdaten-Lizenz; keine Anlageberatung | Lizenz/Recht | klären | Inhaber | offen |
+| boerse | App-Name (nach Wahl Claude + Astra): Markenregister DPMA/EUIPO/USPTO Klasse 9/36 hier nicht abrufbar, nur Websuche App Store/Play | Recht/Marke | Registerprüfung vor Einreichung | Inhaber | offen (Bau läuft) |
 | medizinwissen | Keine Diagnose, Haftung (Zweckbestimmung „Lernhilfe aus eigenem Material“) | Recht (Medizinprodukt) | Abgrenzung prüfen lassen | Inhaber | offen |
 | medizinwissen | Name „Lernvisite“ | Recht (Marke) | Markenrecherche | Inhaber | offen |
 | medizinwissen | Preise (Annahme 6,99 €/Monat, 39,99 €/Jahr) | Geld | bestätigen | Inhaber | offen |
