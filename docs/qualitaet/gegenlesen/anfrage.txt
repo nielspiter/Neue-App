@@ -281,3 +281,5 @@ frage-name-boerse-2: docs/qualitaet/gegenlesen/eingabe/name-boerse-2-auftrag.md
 
 # Lauf: Name + Symbol Fangbuch Runde 2 (blind, alle 17 Namen + 7 Symbole von Claude und Astra), Konto 2
 frage-name-fangbuch-2: docs/qualitaet/gegenlesen/eingabe/name-fangbuch-2/auftrag.md docs/qualitaet/gegenlesen/eingabe/name-fangbuch-2/vorschau.png
+# Lauf: Name + Symbol Paket-Verfolgung (SOLL.md 19:40/19:50/22:00), Konto 2
+frage-name-paket-1: docs/qualitaet/gegenlesen/eingabe/name-paket-auftrag.md docs/qualitaet/gegenlesen/eingabe/name-paket-anhang-namen-claude.md
