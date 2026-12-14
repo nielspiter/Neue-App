@@ -1,0 +1,42 @@
+{
+ "start": {
+  "X": "astra-a",
+  "Y": "claude",
+  "Z": "astra-b"
+ },
+ "speichern": {
+  "X": "astra-b",
+  "Y": "astra-a",
+  "Z": "claude"
+ },
+ "pruefen": {
+  "X": "astra-b",
+  "Y": "claude",
+  "Z": "astra-a"
+ },
+ "rezept": {
+  "X": "claude",
+  "Y": "astra-a",
+  "Z": "astra-b"
+ },
+ "kochmodus": {
+  "X": "claude",
+  "Y": "astra-a",
+  "Z": "astra-b"
+ },
+ "plan": {
+  "X": "astra-b",
+  "Y": "claude",
+  "Z": "astra-a"
+ },
+ "einkauf": {
+  "X": "astra-a",
+  "Y": "claude",
+  "Z": "astra-b"
+ },
+ "kochbuecher": {
+  "X": "claude",
+  "Y": "astra-a",
+  "Z": "astra-b"
+ }
+}
