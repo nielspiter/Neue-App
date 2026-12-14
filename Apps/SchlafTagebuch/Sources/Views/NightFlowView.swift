@@ -139,7 +139,7 @@ struct NightScreen: View {
                 Text(context.date.local(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.subheadline).foregroundStyle(Palette.nightInk.opacity(0.7))
                 Text(context.date.local(date: .omitted, time: .shortened))
-                    .font(.system(size: 84, weight: .semibold, design: .serif))
+                    .font(.system(size: 84, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Palette.nightInk)
                     .minimumScaleFactor(0.5)
@@ -166,7 +166,7 @@ struct NightScreen: View {
                 }
                 Button(action: onStop) {
                     Label(ringing ? T("night.stop") : T("night.awake"), systemImage: "sun.max")
-                        .font(.system(.title3, design: .serif, weight: .semibold))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 60)
                         .background(Palette.accent, in: RoundedRectangle(cornerRadius: 30, style: .continuous))

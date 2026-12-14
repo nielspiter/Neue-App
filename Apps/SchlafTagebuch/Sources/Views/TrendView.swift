@@ -70,7 +70,7 @@ struct TrendView: View {
                 Spacer()
                 if let average = SleepMath.averageDuration(facts) {
                     Text(T("trend.average", SleepMath.durationText(average)))
-                        .font(.system(.title3, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
+                        .font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(Palette.ink)
                 }
             }
             Chart(bars) { bar in
@@ -95,7 +95,7 @@ struct TrendView: View {
             Text(T("trend.bedtime")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
             if let regularity = SleepMath.bedtimeRegularity(facts) {
                 Text(SleepMath.clockText(eveningMinutes: regularity.eveningMinutes))
-                    .font(.system(.title2, design: .serif, weight: .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                    .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit().foregroundStyle(Palette.ink)
                 BedtimeStrip(minutes: facts.map { SleepMath.minutesAfterEvening($0.bedtime) })
                 Text(T("trend.spread", regularity.spread)).font(.caption).foregroundStyle(Palette.sage)
             }
@@ -109,7 +109,7 @@ struct TrendView: View {
             if let average = SleepMath.averageFeeling(facts) {
                 FeelingFace(value: Int(average.rounded()), size: 40)
                 Text(T("trend.feeling.value", average.oneDecimal))
-                    .font(.system(.title3, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(Palette.ink)
             } else {
                 Text("–").foregroundStyle(Palette.muted)
             }

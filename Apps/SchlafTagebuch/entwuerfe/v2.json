@@ -1,0 +1,336 @@
+{
+ "grunddesigns": [
+  {
+   "nr": 1,
+   "name": "Morgenröte",
+   "text": "Flieder am Abend, Pfirsich am Morgen: die weichen Farben der Dämmerung passen zum Einschlafen und zum sanften Wecken, sind hell genug für den Morgen-Eintrag und gut lesbar für jedes Alter.",
+   "marke": "empfehlung",
+   "farben": {
+    "grund": "#FAF2F6",
+    "karte": "#FFFFFF",
+    "text": "#2B2541",
+    "gedaempft": "#6B6485",
+    "akzent": "#7A5AE0",
+    "akzent2": "#FFA98A",
+    "nacht": "#2E2452"
+   },
+   "schrift": "Plus Jakarta Sans",
+   "ecken": 20
+  },
+  {
+   "nr": 2,
+   "name": "Klar wie ein Befund",
+   "text": "Weiß und klares Blau mit sachlicher Schrift wirken wie ein ordentliches Protokoll: passt zu allen, die ihr Schlaf-Tagebuch zum Arzttermin mitnehmen wollen.",
+   "marke": "",
+   "farben": {
+    "grund": "#F3F6FA",
+    "karte": "#FFFFFF",
+    "text": "#0E1A2B",
+    "gedaempft": "#56647A",
+    "akzent": "#1F6FEB",
+    "akzent2": "#5BC0F8",
+    "nacht": "#0E1A2B"
+   },
+   "schrift": "Inter",
+   "ecken": 8
+  },
+  {
+   "nr": 3,
+   "name": "Schwarz mit Leuchtfarbe",
+   "text": "Fast schwarz blendet nachts nicht, und ein kräftiges Pink zeigt den wichtigen Knopf auch im Halbschlaf: für Nachtmenschen und Schichtarbeiter, die das Handy im Dunkeln bedienen.",
+   "marke": "",
+   "farben": {
+    "grund": "#0A0A0C",
+    "karte": "#17171C",
+    "text": "#F4F4F6",
+    "gedaempft": "#9A9AA8",
+    "akzent": "#FF4F8B",
+    "akzent2": "#FFC83D",
+    "nacht": "#F4F4F6"
+   },
+   "schrift": "Space Grotesk",
+   "ecken": 6
+  },
+  {
+   "nr": 4,
+   "name": "Lavendel-Pastell",
+   "text": "Zartes Lavendel mit Blauviolett, Rosa und sehr runden Formen wirkt beruhigend wie ein Kissen: für alle, die abends eine weiche, freundliche App ohne Technik-Gefühl wollen.",
+   "marke": "",
+   "farben": {
+    "grund": "#ECE8FF",
+    "karte": "#FBFAFF",
+    "text": "#322C5C",
+    "gedaempft": "#716B9C",
+    "akzent": "#7B83EB",
+    "akzent2": "#F7B5D6",
+    "nacht": "#3E44A8"
+   },
+   "schrift": "Quicksand",
+   "ecken": 28
+  },
+  {
+   "nr": 5,
+   "name": "Mondlicht",
+   "text": "Tiefes Tintenblau mit Mond-Gold und einer Buchschrift: ruhig wie ein Blick aus dem Fenster bei Nacht, für Leser, die ihr Tagebuch wie ein Notizbuch führen wollen (ohne Lila und ohne Sternenhimmel, damit es nicht wie der Marktführer aussieht).",
+   "marke": "",
+   "farben": {
+    "grund": "#0C1220",
+    "karte": "#161F33",
+    "text": "#EEF1F8",
+    "gedaempft": "#A0AAC4",
+    "akzent": "#F2CF7E",
+    "akzent2": "#9DB9FF",
+    "nacht": "#EEF1F8"
+   },
+   "schrift": "Libre Baskerville",
+   "ecken": 14
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Startseite „Nacht“",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Sleep Cycle)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Start-1.jpg",
+     "text": "Nachzeichnung: Weckzeit am Drehrad, darunter Weckfenster (30 Min), Schalter „ohne Wecker“, Geräusche nur im Abo und ein großer Start-Knopf unten.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unser Entwurf B1 (bisher Platz 1)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Start-2.jpg",
+     "text": "Weckzeit oben, Start unten wie beim Marktführer, aber das sanfte Fenster als ansteigende Rampe, „Sicherung aktiv“ sichtbar und die letzte Nacht direkt darunter, ohne Abo-Geräusche.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Unser Entwurf A1 (bisher Platz 2)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Start-3.jpg",
+     "text": "Gleiche Reihenfolge wie der Marktführer, statt Drehrad aber ein Umschalter 10/20/30 Min fürs sanfte Fenster und drei Zahlen der letzten Nacht.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf B2 (bisher Platz 3)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Start-4.jpg",
+     "text": "Statt Drehrad ein 24-Stunden-Ring mit Nacht und Weckfenster, dazu drei Kacheln: sehr eigen, der Ring braucht aber eine kurze Erklärung.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf A2 (bisher Platz 4)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Start-5.jpg",
+     "text": "Zeigt Restzeit bis zum Wecker und die Abend-Notizen gleich auf der Startseite; der Marktführer fragt die Notizen erst nach dem Start. Mischt zwei Aufgaben.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Morgen-Eintrag (Kernablauf)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Sleep Cycle)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Ablauf-1.jpg",
+     "text": "Nachzeichnung: Morgenansicht mit gemessener Schlafqualität in Prozent, Schlafkurve, Zeit im Bett, Stimmung beim Aufwachen und Schlafnotizen; man trägt fast nichts selbst ein.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unser Entwurf B1 (bisher Platz 1)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Ablauf-2.jpg",
+     "text": "Statt gemessener Prozent-Zahl trägt man selbst ein: Gefühl mit Worten, Einschlafdauer, Wachphasen, Stimmung und Abend-Notizen, alles auf einer Seite, mit 4 Tipps fertig.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Unser Entwurf A1 (bisher Platz 2)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Ablauf-3.jpg",
+     "text": "Gleiche Fragen, aber kompakter: ein Kopf mit der Schlafzeit, Gesichter ohne Worte und kurze Auswahlzeilen; ebenso schnell, nur weniger eindeutig.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf B2 (bisher Platz 3)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Ablauf-4.jpg",
+     "text": "Gesichter als Skala auf einer Linie, ein Zeitbalken der Nacht und Zeilen mit Umschaltern: aufgeräumt, aber kleiner und weniger freundlich am Morgen.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf A2 (bisher Platz 4)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Ablauf-5.jpg",
+     "text": "Eine Frage pro Seite in drei Schritten mit großen Antworten: sehr klar, braucht aber mehr Tipps als der Marktführer.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Menüleiste und Kopfzeile",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Sleep Cycle)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Leiste-1.jpg",
+     "text": "Nachzeichnung: fünf Reiter Schlafen · Programme · Tagebuch · Statistik · Profil; gestartet wird nur auf der Seite „Schlafen“, „Programme“ sind Kurse im Abo.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unser Entwurf A1 (bisher Platz 1)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Leiste-2.jpg",
+     "text": "Wie beim Marktführer eine volle Leiste unten, aber statt „Programme“ ein runder, beschrifteter „Gute Nacht“-Knopf in der Mitte, von jeder Seite mit einem Tipp erreichbar.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Unser Entwurf B1 (bisher Platz 2)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Leiste-3.jpg",
+     "text": "Schwebende Pillen-Leiste mit erhöhtem Mittelknopf und Punkt über dem aktiven Reiter: freundlich und eigen, deckt unten aber etwas Inhalt ab.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf B2 (bisher Platz 3)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Leiste-4.jpg",
+     "text": "Volle Leiste mit Strich über dem aktiven Reiter und eckigem Mittelknopf: spart Platz, wirkt aber nüchtern.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf A2 (bisher Platz 4)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Leiste-5.jpg",
+     "text": "Vier gleiche Reiter ohne Mittelknopf, Strich unter dem aktiven: ruhig, „Gute Nacht“ liegt dann wie beim Marktführer nur auf der Startseite.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Tagebuch (Liste)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Sleep Cycle)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Tagebuch-1.jpg",
+     "text": "Nachzeichnung: je Nacht eine große Karte mit gemessener Qualität in Prozent, kleiner Schlafkurve, Zeit im Bett, Notizen und Geräusch-Aufnahmen darunter.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unser Entwurf B1 (bisher Platz 1)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Tagebuch-2.jpg",
+     "text": "Nach Wochen gruppiert, mit großen Tageszahlen, Zeiten, Dauer, Notiz-Zeichen und eigenem Gefühl als Gesicht statt Prozent: liest sich wie ein echtes Tagebuch.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Unser Entwurf A1 (bisher Platz 2)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Tagebuch-3.jpg",
+     "text": "Kompakte Liste mit Punkten fürs Gefühl und Umschalter Liste/Kalender: die meisten Nächte auf einen Blick, wirkt aber sachlicher.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf B2 (bisher Platz 3)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Tagebuch-4.jpg",
+     "text": "Dichte Zeilen mit farbigem Streifen je Gefühl und Wochenschnitt: sehr viel auf einmal, eher Tabelle als Tagebuch.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf A2 (bisher Platz 4)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Tagebuch-5.jpg",
+     "text": "Wochenstreifen oben und je Nacht ein Zeitbalken von Zubett bis Aufstehen: schön zu sehen, zeigt aber nur vier Nächte je Bildschirm.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Verlauf (Statistik)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Sleep Cycle)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Verlauf-1.jpg",
+     "text": "Nachzeichnung: Statistik nach Tagen, Wochen, Monaten mit Qualitätskurve in Prozent, Zeit im Bett, Zubettgehzeit, Regelmäßigkeit und Einfluss der Schlafnotizen.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unser Entwurf B1 (bisher Platz 1)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Verlauf-2.jpg",
+     "text": "Balken mit Werten statt Prozent-Kurve, Zubettgehzeit als Streifen, eigenes Gefühl im Schnitt und Notizen-Vergleich mit dem ehrlichen Satz „Zusammenhang, keine Ursache“.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Unser Entwurf A1 (bisher Platz 2)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Verlauf-3.jpg",
+     "text": "Gleiche Inhalte mit Umschalter 7/30 Tage/Jahr und zwei Kacheln; etwas knapper, ohne Balken beim Notizen-Vergleich.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf B2 (bisher Platz 3)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Verlauf-4.jpg",
+     "text": "30-Nächte-Band, drei Kennzahlen und Mit-/Ohne-Balken: viel Überblick, verlangt aber mehr Lesearbeit.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf A2 (bisher Platz 4)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Verlauf-5.jpg",
+     "text": "Regelmäßigkeit als Punkte für Zubett- und Aufstehzeit: zeigt das Wochenende gut, die Schlafdauer fehlt aber als Grafik.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Profil „Ich“",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Sleep Cycle)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Profil-1.jpg",
+     "text": "Nachzeichnung: oben Werbung fürs Abo, dann Einstellungen (Weckton, Fenster, Schlummern, Erinnerung), Apple Health, Rohdaten unter „Mehr“ und Datenexport nur im Abo.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unser Entwurf B1 (bisher Platz 1)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Profil-2.jpg",
+     "text": "Keine Werbefläche: gruppiert in Wecker, Protokoll und Abo; das PDF für den Arzttermin hat einen eigenen Teilen-Knopf und „Kündigen“ ist ein sichtbarer Knopf.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Unser Entwurf A1 (bisher Platz 2)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Profil-3.jpg",
+     "text": "Drei Gruppen Wecker, Tagebuch, Konto mit Erinnerungs-Schalter: genauso klar, das Protokoll ist aber nur eine Zeile.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf B2 (bisher Platz 3)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Profil-4.jpg",
+     "text": "Zahlenleiste oben und Kacheln für die Wecker-Einstellungen: schnell zu überblicken, die Beschriftungen werden aber eng.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf A2 (bisher Platz 4)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Profil-5.jpg",
+     "text": "Zähler „42 Nächte“ und großer Protokoll-Knopf oben: motivierend, die Einstellungen stehen aber ungeordnet darunter.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Gesamtbild",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Sleep Cycle)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Gesamtbild-1.jpg",
+     "text": "Nachzeichnung: nach dem Start ein abgedunkelter Nachtbildschirm mit Uhrzeit, Weckfenster und dem Hinweis, das Handy ans Ladekabel neben das Bett zu legen (teils vermutet).",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Unser Entwurf B1 (bisher Platz 1)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Gesamtbild-2.jpg",
+     "text": "Eine Startseite für morgens und abends: letzte Nacht, Woche, ein ehrlicher Hinweis und der Gute-Nacht-Knopf, ohne Werbung; der Nachtbildschirm kommt erst nach „Gute Nacht“.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Unser Entwurf A1 (bisher Platz 2)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Gesamtbild-3.jpg",
+     "text": "Weckzeit als große Karte, Wochenschnitt, Serie und Abend-Notizen: ruhig und klar, aber ohne Rückblick auf die letzte Nacht.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf B2 (bisher Platz 3)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Gesamtbild-4.jpg",
+     "text": "Übersicht mit Zeitbalken der Nacht, drei Kacheln, Wochenbalken, Hinweis und Gute-Nacht-Knopf samt Weckfenster: viel auf einmal.",
+     "marke": ""
+    },
+    {
+     "name": "Unser Entwurf A2 (bisher Platz 4)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/bilder/v2/Gesamtbild-5.jpg",
+     "text": "Wie beim Marktführer ein dunkler Nachtbildschirm, aber mit Hinweis auf den Sicherungs-Wecker und ohne Werbung; als Gesamtbild nur für die Nacht geeignet.",
+     "marke": ""
+    }
+   ]
+  }
+ ]
+}

@@ -106,7 +106,7 @@ struct MorningEntryView: View {
                         .monospacedDigit()
                     Spacer()
                     Text(SleepMath.durationText(SleepMath.sleepDuration(bed: night.bedtime, wake: wake, latencyMinutes: night.latency.rawValue)))
-                        .font(.system(.title3, design: .serif, weight: .semibold))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                     Image(systemName: editTimes ? "chevron.up" : "pencil")
                 }
                 .foregroundStyle(Palette.nightInk)
@@ -155,7 +155,7 @@ struct MorningEntryView: View {
             HStack(spacing: 10) {
                 stepButton("minus") { night.wakeups = max(0, night.wakeups - 1) }
                 Text("\(night.wakeups)")
-                    .font(.system(.title2, design: .serif, weight: .semibold)).monospacedDigit()
+                    .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
                     .frame(minWidth: 28)
                     .foregroundStyle(Palette.ink)
                 stepButton("plus") { night.wakeups = min(20, night.wakeups + 1) }

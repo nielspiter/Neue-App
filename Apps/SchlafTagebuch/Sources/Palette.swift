@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben von Nachtbuch (Entwurf Platz 1, „Morgenlicht“): Creme, Terrakotta, Salbei, eine dunkle Nachtkarte.
+/// Farben von Nachtbuch: Grunddesign „Morgenröte“ (Empfehlung der Entwurfsseite v2, gilt bis zur Wahl des Inhabers):
+/// Flieder, Pfirsich-Morgenlicht, Dämmerungsblau, eine dunkle Nachtkarte.
 /// Jede Farbe hat eine Fassung für den dunklen Modus.
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -13,18 +14,18 @@ enum Palette {
         })
     }
 
-    static let accent = dynamic(0xC4552B, 0xE8875F)
-    static let accentSoft = dynamic(0xF6D9C6, 0x4A2A1E)
-    static let ground = dynamic(0xFBF3E8, 0x1E1714)
-    static let card = dynamic(0xFFFFFF, 0x2A211D)
-    static let line = dynamic(0xEBDCC8, 0x3A2E28)
-    static let ink = dynamic(0x33241E, 0xF3E8DC)
-    static let muted = dynamic(0x74625A, 0xC9B6A8)
-    static let sage = dynamic(0x4F7F68, 0x8FC1A8)
-    static let sageSoft = dynamic(0xDCE9DF, 0x24362D)
+    static let accent = dynamic(0x7A5AE0, 0xA48BFF)
+    static let accentSoft = dynamic(0xECE5FC, 0x2E2650)
+    static let ground = dynamic(0xFAF2F6, 0x15121F)
+    static let card = dynamic(0xFFFFFF, 0x211C2E)
+    static let line = dynamic(0xEDE2EC, 0x342D45)
+    static let ink = dynamic(0x2B2541, 0xF1EEF8)
+    static let muted = dynamic(0x6B6485, 0xB3ADC8)
+    static let sage = dynamic(0x2F7FA0, 0x8CCBE6)
+    static let sageSoft = dynamic(0xFFE6DC, 0x3A2A30)
     /// Dunkle Karte für „Heute Abend“ und den Nachtbildschirm (in beiden Modi dunkel).
-    static let night = dynamic(0x3A2630, 0x2B1C24)
-    static let nightInk = Color(hex: 0xF6EDE4)
+    static let night = dynamic(0x2E2452, 0x231B40)
+    static let nightInk = Color(hex: 0xF4F0FF)
 }
 
 extension View {
@@ -32,17 +33,17 @@ extension View {
     func nachtCard(padding: CGFloat = 16) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
-    /// Creme-Hintergrund der App über die ganze Fläche.
+    /// Heller Flieder-Hintergrund der App über die ganze Fläche.
     func nachtBackground() -> some View {
         background(Palette.ground.ignoresSafeArea())
     }
 }
 
-/// Überschrift in Serifenschrift wie im Entwurf (wächst mit der eingestellten Schriftgröße).
+/// Überschrift in runder, kräftiger Schrift (Grunddesign Morgenröte) (wächst mit der eingestellten Schriftgröße).
 struct SerifTitle: View {
     let text: String
     var style: Font.TextStyle = .largeTitle
@@ -54,7 +55,7 @@ struct SerifTitle: View {
 
     var body: some View {
         Text(text)
-            .font(.system(style, design: .serif, weight: .semibold))
+            .font(.system(style, design: .rounded, weight: .bold))
             .foregroundStyle(Palette.ink)
             .accessibilityAddTraits(.isHeader)
     }

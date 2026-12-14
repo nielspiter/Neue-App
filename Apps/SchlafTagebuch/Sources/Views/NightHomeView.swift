@@ -83,7 +83,7 @@ struct NightHomeView: View {
                         .background(Palette.card.opacity(0.7), in: Circle())
                 }
                 Text(SleepMath.clockText(minutesOfDay: hour * 60 + minute))
-                    .font(.system(size: 76, weight: .semibold, design: .serif))
+                    .font(.system(size: 76, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(enabled ? Palette.ink : Palette.muted)
                     .minimumScaleFactor(0.6)
@@ -113,7 +113,7 @@ struct NightHomeView: View {
                     Text(T("home.last")).font(.footnote).foregroundStyle(Palette.muted)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(night.duration.map(SleepMath.durationText) ?? "–")
-                            .font(.system(.title2, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
+                            .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Palette.ink)
                         Text(timeRange(night)).font(.footnote).foregroundStyle(Palette.muted)
                     }
                     Text(T("home.feeling", Feeling.title(night.feeling))).font(.footnote).foregroundStyle(Palette.muted)
@@ -129,7 +129,7 @@ struct NightHomeView: View {
     private var sleepButton: some View {
         Button(action: onSleep) {
             Label(T("sleep.button"), systemImage: "moon.fill")
-                .font(.system(.title3, design: .serif, weight: .semibold))
+                .font(.system(.title3, design: .rounded, weight: .bold))
                 .foregroundStyle(Palette.nightInk)
                 .frame(maxWidth: .infinity, minHeight: 60)
                 .background(Palette.night, in: RoundedRectangle(cornerRadius: 30, style: .continuous))

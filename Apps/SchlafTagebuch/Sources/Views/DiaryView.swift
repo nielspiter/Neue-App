@@ -75,7 +75,7 @@ struct DiaryView: View {
             HStack(spacing: 12) {
                 VStack(spacing: 0) {
                     Text(day.local(.dateTime.weekday(.abbreviated))).font(.caption).foregroundStyle(Palette.muted)
-                    Text(day.local(.dateTime.day())).font(.system(.title2, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text(day.local(.dateTime.day())).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(Palette.ink)
                 }
                 .frame(width: 44)
                 VStack(alignment: .leading, spacing: 4) {
@@ -90,7 +90,7 @@ struct DiaryView: View {
                 }
                 Spacer()
                 Text(night.duration.map(SleepMath.durationText) ?? "–")
-                    .font(.system(.body, design: .serif, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .font(.system(.body, design: .rounded, weight: .bold)).foregroundStyle(Palette.ink)
                 FeelingFace(value: night.feeling, size: 30)
             }
             .padding(.horizontal, 10)

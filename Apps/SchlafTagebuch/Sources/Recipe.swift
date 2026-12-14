@@ -18,7 +18,7 @@ enum AppRecipe {
         accentSecondary: Palette.sage,
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 18,
+        cornerRadius: 20,
         scanSymbol: "moon.fill",
         surface: .outlined,
         buttonShape: .rounded,
