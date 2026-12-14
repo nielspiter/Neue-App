@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~01:45 Wien · Konto 2 (Teil 3 endet) · Startauftrag Punkt 6 („Ab ca. 150.000 Tokens … Nachfolger starten“) · Nachfolger Teil 4 = session_017o49zCi6gFuHaoppVonU7B; neuer Wecker trig_01SUmgMhYxdPpWnQBa2sUBvT (stündlich :27) weckt Teil 4. Alter Wecker trig_01Gzs9qrN9VRrcXwLPAjQvd7 (weckt Teil 3) ließ sich nicht löschen (Freigabe fehlt) – Teil 3 arbeitet nicht mehr; der Inhaber kann ihn unter „Geplante Aufgaben“ löschen.
 - 2026-12-15 ~01:15 Wien · Konto 2 (Teil 3) · Wecker 23:27 + auftraege.md 23:25 „PROJEKTSTANDARD DESIGN … ALLE Designs jetzt überarbeiten – weiße/kühl-helle Grundlage wie Cal AI …“ · App auf hellen Kobalt-Stil umgebaut, Akzent reserviert, Name-Runde 2 abgeschlossen (Kilovia bleibt), Entwürfe v2 laufen.
 - 2026-12-15 ~00:45 Wien · Konto 2 (Teil 3) · gleiche Runde, nächster Schritt · Mitteilung nach erkannter Fahrt (Geschäftlich/Privat) und Rückgängig 5 s gebaut, 4 Tests, 9 Texte × 8 Sprachen.
 - 2026-12-15 ~00:00 Wien · Konto 2 (Teil 3) · Wecker: „Lies Apps/Wegbuch/UEBERGABE.md … und mach weiter“ · App-Symbol „Straßenbuch“ eingesetzt (hell/dunkel/getönt), Reiter-Symbol Eingang als offenes Buch mit Mittelstreifen, Markenidee nachgezogen; Einordnen (C5, Pflichtangaben mit gelber Fehlstelle) und Mehr (Betriebsblatt) umgebaut, 15 Texte × 8 Sprachen, 2 Tests.

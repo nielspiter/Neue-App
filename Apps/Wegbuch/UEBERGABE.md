@@ -13,7 +13,8 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
   „Konzept-Gegenlesen“ läuft), gemeinsam bewerten, bis 3 Runden, Platz 1 in `WegStyle.swift` (.leicht) einbauen, Zeile auf „# erledigt:“;
   2) Video-Lücken 3–5 (Anlass zum Antippen + Partner-Vorschläge, Routen-km bei Fahrt von Hand, Fahrten zusammenführen);
   3) Store-Markenzeile „Jede Fahrt. Ein Fahrtenbuch.“; 4) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt` steht.
-  Nachfolger Teil 4 + Wecker: siehe nächste Zeile im VERLAUF.
+  Nachfolger Teil 4: session_017o49zCi6gFuHaoppVonU7B; Wecker trig_01SUmgMhYxdPpWnQBa2sUBvT (stündlich :27) weckt Teil 4.
+  Alte Wecker trig_017YNBZFpGT1BsxRWRYfxhLr (Teil 2) und trig_01Gzs9qrN9VRrcXwLPAjQvd7 (Teil 3) ließen sich nicht löschen – beide Chats arbeiten nicht mehr.
 - 15.12.2026 ~01:15 Wien (Konto 2, Teil 3): **Design-Standard 23:25 (Cal-AI-leicht) eingebaut** (nicht kompiliert): neuer Stil `.leicht` in
   `WegStyle.swift` = Standard für alle (alte Stile nur per Startargument `-wb.stil …`), Kobalt #1F4FD8 (dunkel #5B82F0, Tönung #EAF0FD),
   Grund #F6F7F9/#0B0B0F, Karten weiß mit feiner Linie + leichtem Schatten, SF Pro (Zahlen gerundet, `.display` 48 pt leicht), Pillenknöpfe,
