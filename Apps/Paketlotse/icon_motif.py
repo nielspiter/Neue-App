@@ -10,7 +10,7 @@ def draw(d, S, W):
     d.polygon(left, fill=(255, 255, 255, 215))
     d.polygon(right, fill=(255, 255, 255, 170))
     # Klebeband über den Deckel
-    d.polygon([(388, 315), (450, 283), (698, 413), (636, 445)], fill=(214, 140, 30, 255))
+    d.polygon([(388, 315), (450, 283), (698, 413), (636, 445)], fill=(232, 70, 42, 255))
     # Weg-Punkte unten rechts
     for i, (x, y) in enumerate([(800, 760), (860, 700), (900, 620)]):
         r = 22 + i * 6

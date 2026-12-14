@@ -7,6 +7,7 @@ struct ShipmentsView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
+    @Query private var returns: [ReturnCase]
     @State private var showArchive = false
 
     private var open: [Shipment] { shipments.filter(\.isOpen) }
@@ -22,6 +23,7 @@ struct ShipmentsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     ScreenTitle(title: T("tab.shipments"), subtitle: summary)
+                    if !shipments.isEmpty || !returns.isEmpty { overview }
                     if shipments.isEmpty {
                         EmptyHint(symbol: "shippingbox", title: T("empty.title"), text: T("empty.text"),
                                   button: T("add.title")) { nav.showAdd = true; nav.addReturn = false }
@@ -41,6 +43,31 @@ struct ShipmentsView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    /// Drei Zahlen oben (Entwurf Start, Variante 2 „Überblick oben“): heute erwartet, abholen, Geld offen.
+    private var overview: some View {
+        HStack(spacing: 8) {
+            tile("\(items(.today).count)", T("group.today"), filled: true) { }
+            tile("\(items(.pickup).count)", T("group.pickup"), filled: false) { nav.tab = .pickup }
+            tile(Ledger.openSum(returns).money(), T("returns.openSum"), filled: false) { nav.tab = .returns }
+        }
+    }
+
+    private func tile(_ value: String, _ label: String, filled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(value).font(.title2.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(label).font(.caption.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(filled ? Palette.onAccent : Color.primary)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .padding(12)
+            .background(filled ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(filled ? Color.clear : Palette.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private var summary: String {

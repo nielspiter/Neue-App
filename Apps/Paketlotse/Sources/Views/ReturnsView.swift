@@ -44,10 +44,10 @@ struct ReturnsView: View {
     private var sumCard: some View {
         let sum = Ledger.openSum(cases)
         return VStack(alignment: .leading, spacing: 4) {
-            Text(T("returns.openSum")).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-            Text(sum.money()).font(.system(size: 40, weight: .heavy)).foregroundStyle(.white)
+            Text(T("returns.openSum")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onAccent.opacity(0.85))
+            Text(sum.money()).font(.system(size: 40, weight: .heavy)).foregroundStyle(Palette.onAccent)
                 .accessibilityIdentifier("openSum")
-            Text(T("returns.openSum.detail", open.count)).font(.footnote).foregroundStyle(.white.opacity(0.85))
+            Text(T("returns.openSum.detail", open.count)).font(.footnote).foregroundStyle(Palette.onAccent.opacity(0.85))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)

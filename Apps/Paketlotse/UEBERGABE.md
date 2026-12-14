@@ -16,9 +16,10 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 
 ## Stand Bau (14.12.2026, Konto 1 Nachfolger)
 - Annahme Paketdienst-Frage: Fassung 1 ohne Schlüssel (Erkennung am Muster, offizielle Seite auf Tipp, Stand per Fingertipp); Abfrage-Baustein später.
-- Entwurfsseite Platz 1–4: https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S (`entwuerfe/README.md`); gebaut mit Platz 1, Farbwelt A1.
+- Entwurfsseite Platz 1–4: https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S (`entwuerfe/README.md`); neu aufgebaut 15:30 (5 Grunddesigns, je Bildschirm 5 Varianten inkl. pkge); gebaut mit den Empfehlungen, Grunddesign „Kontrast-Violett“.
 - Code: `Sources/` (Carriers, Models, Recipe, L10n mit Sprachauswahl, 8 Bildschirme), `Tests/PaketlotseTests.swift`,
-  8 Sprachen (Übersetzung zweites Modell). Noch nicht kompiliert (kein Mac) → nächster Schritt: ein Prüflauf auf GitHub.
+  8 Sprachen (Übersetzung zweites Modell). Prüflauf grün (Lauf 49292561459, Wegwerf-Zweig `claude/paket-lauf`, nie einmischen). App-ID `com.nielspiter.paketlotse` bei Apple angelegt;
+  TestFlight wartet auf den App-Eintrag (Frage `paket-appstore-eintrag`), dann `testflight.yml` mit app=Paketlotse auf `claude/paket-lauf`.
 
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
@@ -33,4 +34,4 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 | Veröffentlichung im App Store | ca. 17.01.2027 |
 
 ## Nächster Schritt
-Prüflauf auf GitHub (Wegwerf-Zweig, nur Paketlotse), Fehler beheben, dann TestFlight-Testversion.
+App-Store-Texte in 8 Sprachen (STORE.md); nach App-Eintrag TestFlight hochladen.

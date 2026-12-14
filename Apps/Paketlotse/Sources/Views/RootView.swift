@@ -55,7 +55,7 @@ struct RootView: View {
             Button(action: openAdd) {
                 Image(systemName: "plus")
                     .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.onAccent)
                     .frame(width: 58, height: 58)
                     .background(LinearGradient(colors: [Palette.accent, Palette.accent2], startPoint: .topLeading,
                                                endPoint: .bottomTrailing),
