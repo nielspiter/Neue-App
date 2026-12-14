@@ -6694,3 +6694,11 @@
   }
 }
 
+2026-12-14T18:42:20Z Baukasten 20 https://www.youtube.com/watch?v=BeILBfXY94g HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
