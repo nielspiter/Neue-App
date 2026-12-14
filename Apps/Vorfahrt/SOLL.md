@@ -1,0 +1,82 @@
+# Soll-Konzept: Vorfahrt (Führerschein-Theorie)
+
+Stand 14.12.2026 · Verfahren: Leitbild (`LEITBILD.md`, theorie24 „Führerschein 2026“; Vergleich Zutobi) · Zweig `claude/fuehrerschein-leitbild`
+· Punktzahl: keine (Konto 2 bewertet nicht selbst) · Vermerk: Vorsprung ungeprüft.
+
+## 1. Anspruch
+Für Fahrschüler in Deutschland und Österreich (Klasse B, 16–25 Jahre, oft nebenbei im Bus oder abends): die Theorieprüfung beim ersten Mal
+bestehen, mit kurzen Tagesetappen statt endlosem Fragenklicken. Besser als das Leitbild, wenn: die Tagesetappe ohne Suchen in 1 Tipp startet,
+falsche Fragen nach festem Plan wiederkommen (Lernkasten), die Prüfungsreife ehrlich als Spanne mit Begründung steht und Verkehrszeichen per
+Foto erklärt werden. Stärkste Alternativen: theorie24 und Fahrschul-Apps (über die Fahrschule oft gratis).
+
+## 2. Bedarfsblatt
+Wer zahlt: Fahrschüler (oder Eltern) in den 4–8 Wochen vor der Prüfung. Moment: nach der ersten Übungsprüfung („wie weit bin ich?“).
+Häufigkeit: täglich, zeitlich begrenzt. Alternative: theorie24 GOLD 9,99 € einmalig, Fahrschul-App gratis. Kaufart (Annahme): **Einmalkauf
+„Bis zur Prüfung“ 9,99 €**, kein Abo (Zutobis Wochen-Abo wird beklagt; ehrliche Bezahlseite). Gratis: Tagesetappe mit 15 Fragen täglich,
+1 Übungsprüfung pro Tag, Schilder-Übersicht; Schild-Kamera 3× gratis. Zurückstellen, wenn nach 3 Monaten unter 2 % kaufen.
+
+## 3. Freigabetest
+- Fragen: jede Frage hat mindestens eine richtige Antwort, Fehlerpunkte 2–5, Thema und Erklärung (Test über die Fragendatei).
+- Prüfung Klasse B: 30 Fragen (20 Grundstoff + 10 Zusatzstoff), bestanden bei ≤ 10 Fehlerpunkten und nicht zwei falschen 5-Punkte-Fragen (Unit-Test).
+- Lernkasten: falsche Frage → Fach 1, richtige rückt ein Fach weiter, Abstände 0/1/3/7 Tage (Unit-Test).
+- Sperrfehler: falsche „richtige“ Antwort; Fragen werden als „amtlich“ bezeichnet, solange keine Lizenz besteht; Lernstand verlässt das Gerät.
+
+## 4. Konkurrenten
+| App oder Weg | Größte Stärke | Größte Schwäche | Beleg |
+|---|---|---|---|
+| theorie24 | alle amtlichen Fragen, Ampel, Einmalkauf | eintönig, Wiederholen ohne System | `LEITBILD.md` |
+| Zutobi | spielerischer Lernpfad, sehr gut bewertet | harte Bezahlschranke, Wochen-Abo, DACH schwach | `LEITBILD.md` |
+| Fahren Lernen (Degener) | gratis über die Fahrschule | nur mit Fahrschul-Zugang | `LEITBILD.md` |
+| Papierbogen der Fahrschule | gewohnt | kein Wiederholen, keine Auswertung | — |
+
+## 5. Pflicht (aus dem Leitbild übernommen)
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+|---|---|---|---|
+| P1 | Einstieg: Klasse (Fassung 1: B), Land (DE/AT), Prüfungstermin (optional) | Bildschirmfoto | offen |
+| P2 | Lernen nach Themen (Grundstoff/Zusatzstoff, 8 Themenbereiche) | Ui-Test | offen |
+| P3 | Frage: Bild (gezeichnete Verkehrsszene/Schild), Mehrfachauswahl, Zahleneingabe, Fehlerpunkte, Abgeben, Erklärung, Markieren | Ui-Test | offen |
+| P4 | Prüfungssimulation Klasse B mit Zeit, Übersicht, Ergebnis | Unit-Test `ExamRules` | offen |
+| P5 | Prüfungsreife (statt Ampel: Spanne + Begründung) | Unit-Test `Readiness` | offen |
+| P6 | Statistik je Thema, Verlauf der Übungsprüfungen | Bildschirmfoto | offen |
+| P7 | 8 Sprachen der App mit Sprachauswahl (DE, EN, FR, ES, IT, PT, NL, PL) | check_strings | offen |
+| P8 | Ehrliche Bezahlseite (Einmalkauf, was gratis bleibt) | Bildschirmfoto | offen |
+
+## 6. Vorsprung (eigener Nutzen gegen Apple 4.3)
+| Nr. | Punkt | Woran ein Test es erkennt |
+|---|---|---|
+| V1 | **Tagesetappe**: aus Prüfungstermin und Lernstand die Menge für heute (z. B. 18 Fragen, 6 davon Wiederholung), Start in 1 Tipp | Tipp-Zählung, Unit-Test `DailyPlan` |
+| V2 | **Lernkasten** sichtbar als „Strecke“ mit 4 Abschnitten (neu → unsicher → fast → sicher), falsche Fragen kommen planmäßig wieder | Unit-Test `Leitner` |
+| V3 | **Schild-Kamera**: Verkehrszeichen fotografieren → Name, Bedeutung, passende Übungsfragen (KI über Proxy, nur auf Knopfdruck, im Datenblatt) | Proxy-Test, Ui-Test |
+| V4 | **Ehrliche Prüfungsreife** als Spanne („63–78 % Bestehens-Chance“) mit Begründung und Sicherheitsstufe (Kern `Trust`) statt bloßer Ampel | Unit-Test |
+| V5 | Ganz privat: kein Konto, Lernstand nur auf dem iPhone | Datenblatt, Flugmodus-Test |
+
+## 7. Hauptaufgabe mit Tippern
+App öffnen → „Heute“ zeigt Tagesetappe (0) → „Etappe fahren“ (1) → je Frage: Antwort(en) antippen + „Prüfen“ (2) → „Weiter“ (3) …
+→ Etappe geschafft: Strecke rückt vor, Prüfungsreife neu → „Fertig“. Übungsprüfung: Menü „Prüfung“ (1) → „Starten“ (2).
+
+## 8. Vorlagen-Blatt (Leitbild-Methode)
+Übernommen: Klasse/Themen/Frage-Aufbau/Prüfungssimulation/Statistik (Ablauf der amtlichen Prüfung, den Nutzer kennen müssen).
+Weggelassen in Fassung 1: andere Klassen als B, Videofragen (amtliche Videos nur mit Lizenz), Web-Abgleich, 13 Fragesprachen.
+Eigene Zusätze: Tagesetappe, Lernkasten als Strecke, Schild-Kamera, ehrliche Spanne.
+Fragen: **Fassung 1 mit selbst geschriebenen Übungsfragen** nach StVO/FeV (keine Abschrift des amtlichen Katalogs), klar als
+„Übungsfragen nach dem Prüfungsstoff“ gekennzeichnet. Amtlicher Katalog erst nach Lizenz (Hürde, koordination/HUERDEN.md).
+Österreich: eigener Fragenkatalog; Fassung 1 zeigt für AT einen Hinweis (Annahme: DE-Stoff zuerst, AT im 2. Schritt).
+
+## 9. Kein KI-Look (Pflicht, koordination/SOLL.md 18:15 B)
+- Verbotene Standardmuster: keine (Ziel). Keine Schatten-Karten, kein 2×2-Kachelraster, kein Fortschrittsring (auch nicht als Ampel-Ersatz),
+  keine Begrüßung, keine Emoji, keine Verläufe.
+- Pflicht: eigenes Raster mit bewusster Ungleichheit (Tagesetappe groß, Nebenwerte klein), ≥ 3 Schriftstufen, eigene Symbole
+  (Verkehrszeichen-Formen als Bildsprache: Dreieck, Kreis, Achteck, Raute), Fortschritt als **Strecke/Fahrbahn mit Abschnitten** statt Ring,
+  echte Beispielfragen, Tonfall der Zielgruppe (du, kurz, locker, nie kindisch).
+- Prüfung: Blindprüfung durch Claude-Unter-Agent und Astra („Agentur oder KI-Standard?“).
+
+## 10. Zweiter Schritt (nach Fassung 1)
+Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Leitbild hat Web-Abgleich); weitere Klassen (A, AM, BE);
+amtlicher Katalog mit Lizenz; Österreich-Katalog; Fragesprachen.
+
+## 11. Datenblatt
+Auf dem Gerät: Lernstand, Antworten, Prüfungsverlauf, Einstellungen. Verlässt das Gerät nur auf Knopfdruck: Foto eines Verkehrszeichens
+(Schild-Kamera) an den Proxy zur KI-Auswertung, nicht gespeichert. Kein Konto, keine Werbung, keine Analyse-Dienste.
+
+## 12. Verlauf der Runden
+- 14.12.2026: Leitbild v1, Soll v1 (Konto 2).
