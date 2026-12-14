@@ -16,7 +16,7 @@
  "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
  "ampel": "gruen",
  "fortschritt": 80,
- "stand": "Fassung 1.0.0 (2) im Prüflauf: neues Grunddesign Kobalt & Signalgelb, Logo/Fotos/Unterschrift im PDF, Zahlungserinnerung, 8 Sprachen. Fassung 1.0.0 (1) ist auf TestFlight.",
+ "stand": "Fassung 1.0.0 (2) im Prüflauf: Grundstil Zollstock (Schwarz/Gelb), Logo/Fotos/Unterschrift im PDF, Zahlungserinnerung, 8 Sprachen. Fassung 1.0.0 (1) ist auf TestFlight.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
  "naechstes": "Prüflauf + TestFlight Fassung 1.0.0 (2); danach XRechnung-Prüfung (KoSIT) und App-Store-Texte in 8 Sprachen.",
@@ -241,13 +241,13 @@
   {
    "nr": 13.1,
    "phase": "Entwürfe",
-   "titel": "Entwurfsseite neu: Grunddesign wählen (5 Farbwelten) + 5 Varianten je Bildschirm, „So macht es der Marktführer“ und „Empfehlung“",
+   "titel": "Entwurfs-Frage nach Nachtrag 15:40/16:30: 5 eigene Grundstile (Stilregister, Gegenprobe) + 5 Varianten je Bildschirm",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Empfehlung Grunddesign „Kobalt & Signalgelb“; je Bildschirm Variante 2 empfohlen.",
+   "ergebnis": "Empfehlung „Zollstock“ (Schwarz/Gelb wie der Meterstab); Gegenprobe bestanden, 1 Stil ersetzt.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
    "stunden": 3,
-   "stunden_ist": 2
+   "stunden_ist": 3
   },
   {
    "nr": 13.2,
@@ -255,10 +255,20 @@
    "titel": "Empfohlenes Grunddesign in der App umsetzen (Farben, Ecken, Symbol)",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Kobalt & Signalgelb, neues App-Symbol (Rechnungsblatt mit Haken).",
+   "ergebnis": "App im Stil Zollstock: schwarze Knöpfe mit gelber Schrift (dunkel: gelb/schwarz), neues Symbol.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Recipe.swift",
    "stunden": 1,
    "stunden_ist": 0.5
+  },
+  {
+   "nr": 13.3,
+   "phase": "Bau",
+   "titel": "Eigene Schriften des gewählten Stils in die App einbinden",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
   },
   {
    "nr": 14,
@@ -497,14 +507,14 @@
  ],
  "ergebnisse": [
   {
-   "titel": "Entwurfsseite neu (Grunddesign + 5 Varianten je Bildschirm)",
+   "titel": "Entwurfsseite (5 Grundstile + 5 Varianten je Bildschirm)",
    "art": "Entwürfe",
-   "version": "2",
+   "version": "3",
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
    "repo_pfad": "Apps/Handfest/entwuerfe/auswahl.html",
    "zweig": "claude/handfest-erechnung",
-   "beschreibung": "Oben Grunddesign anklicken, alle Bildschirme färben sich um. Empfehlung: Kobalt & Signalgelb."
+   "beschreibung": "Oben Stil antippen, alle Bildschirme färben sich um. Empfehlung: Zollstock."
   },
   {
    "titel": "Testversion 1.0.0 (1) auf TestFlight",
@@ -557,7 +567,7 @@
  ],
  "festlegungen": [
   {
-   "text": "Annahmen (Grundregel „Alles auf Auto“): Werbung nur „erstellt E-Rechnungen im Format XRechnung“, Preis 12,99 €/134,99 €, Bau mit den Empfehlungen der Entwurfsseite (Kobalt & Signalgelb).",
+   "text": "Annahmen (Grundregel „Alles auf Auto“): Werbung nur „erstellt E-Rechnungen im Format XRechnung“, Preis 12,99 €/134,99 €, Bau mit den Empfehlungen der Entwurfsseite (Grundstil Zollstock).",
    "datum": "2026-12-14",
    "quelle": "koordination/entscheidungen/handfest.md"
   },
@@ -578,6 +588,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "5 eigene Grundstile (Empfehlung Zollstock) mit 5 Varianten je Bildschirm; App umgestellt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite neu mit Grunddesign-Wahl; App in Kobalt & Signalgelb; Logo, Fotos und Unterschrift im PDF."
@@ -623,6 +637,6 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-14T15:45:00Z",
+ "aktualisiert": "2026-12-14T16:55:00Z",
  "von": "1 App-Programmierung › Angebote & E-Rechnung (Konto 1)"
 }
