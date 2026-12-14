@@ -53,3 +53,50 @@ Jeder App-Chat baut (kein Spiegel mehr) und hat einen eigenen stündlichen Wecke
 | Paket-Verfolgung | session_017o49zE7xtiPf4jT7YNxud3 | claude/paket-leitbild | trig_015Ycq3HGdwDt6Zn3dRaVFPd |
 | Fahrtenbuch | session_017o49zAVJRzcxdoN3VTjhGg | claude/fahrtenbuch-leitbild | trig_01TCUBxGFRm9jSF1tZYA4ZUy |
 | Hilfsmittel: Videos der Marktführer lesen | session_017o49zCz9p5ZS6LZsnz84Ku | claude/project-thread-hebc7k | (folgt) |
+
+## 23 neue Apps (SOLL.md Nachtrag 19:00), gestartet 14.12.2026 ca. 17:05 Wien vom Chat „1 App-Programmierung › Zyklus & Baby“ auf Anweisung des Inhabers
+Inhaber (in diesem Chat): „Lies docs/abstimmung/an-zweiten-zugang.md … alle Einträge vom 14.12. ab 17:55, übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“
+Startsatz je Chat: koordination/start/<id>.md befolgen; Wecker ist angelegt (Chat legt keinen eigenen an). Zweig laut Startauftrag claude/<id>-leitbild.
+
+| Titel (1 App-Programmierung › …) | id | Sitzung | Wecker |
+|---|---|---|---|
+| Partnersuche | partnersuche | session_017o49zAwM5kq6L5hgp1QJsZ | trig_01MTUo2WPbzruKYrymhR1ffL (:44) |
+| VPN | vpn | session_017o49zBtZS3f8LhgtABjyBb | trig_01RSjxZtpZnDfdurFJDeoZgt (:46) |
+| Sprachen lernen | sprachen | session_017o49zBA6Z6dwDBKggbj2tR | trig_018tyCeMzhyb1GFpNqmhLB9C (:47) |
+| Börse | boerse | session_017o49zCjLL74NCggmTpwbuD | trig_01J1JVp3JUdweRBg37eCD6aD (:48) |
+| Instrument lernen | instrument | session_017o49zB2YP7sgWcCqQhurxG | trig_0137ii8TZENSYMHvF1aQBEUW (:49) |
+| Haushaltsbuch | haushaltsbuch | session_017o49zCH3HhQzHXfKxcb93B | trig_01ByDSbao4EXQJrEyygNfaVc (:50) |
+| Flug-Tracker | flugtracker | session_017o49zEfmpwkou6nPXbKr79 | trig_014bFix3ry6FZkVmkBMUbxNJ (:51) |
+| Medizin-Wissen | medizinwissen | session_017o49zDJbaTSTuoTMT4oZ8U | trig_01EKfdGvro74v5yUuEEJWiet (:52) |
+| Preisalarme | preisalarme | session_017o49zBKLvMPC5imCnTwYbo | trig_014ZgfSWp1DKvHYhoVV4YCj2 (:53) |
+| Führerschein-Theorie | fuehrerschein | session_017o49zDhvn729aAw2AMc4Dh | trig_015s7b6qNg8pfP8xd3Cg6rUm (:54) |
+| Fahrzeug-Check | fahrzeugcheck | session_017o49zEHGjqatBxfABsLZNu | trig_01Gsn8b7sKeH8Gn8TcF76eRA (:55) |
+| KI-Chat | kichat | session_017o49zDZ7wjAY5BJpw47Quu | trig_01JWT7gEjyxLCBGfCQ9FD3Bv (:56) |
+| Foto-/Video-Bearbeitung | fotobearbeitung | session_017o49zDDXUdVn6noZX234iu | trig_01XSKjWM3hYy3KLueyChRPYt (:57) |
+| Scanner & PDF | scanner | session_017o49zDRhUT74s6TJWXb8gc | trig_018wYjdK8kd5qF7foDoQvTSa (:58) |
+| Handy-Speicher aufräumen | speicher | session_017o49zCZ3iQ8VmHMJaBmPWo | trig_01JC7MtSgbTMRs6KwPynWXzK (:59) |
+| TV-Fernbedienung | fernbedienung | session_017o49zDtFtWn1pKyuDyYNj6 | trig_01GLWQv5bujg5u2ay8Hcdk6f (:01) |
+| Übersetzer | uebersetzer | session_017o49zEpjpnqgCHUbxZp6me | trig_01H7p2UBXaeE2VsGE59XKE3H (:02) |
+| Laufen & Rad | laufen | session_017o49zDk51s49LRnjpGNW4z | trig_01MjEYe1LXAUKADEAsBxz1ri (:04) |
+| Pflanzen bestimmen | pflanzen | session_017o49zDWzTBF2f4AxNVKGPS | trig_019T77nYh1GE3KC2n1jPiZk4 (:05) |
+| Astrologie | astrologie | session_017o49zDSxN9mDW4ac4tqbQB | trig_014p26DaXjUxGoiiGTx6zbMz (:07) |
+| Sammelklagen | sammelklagen | session_017o49zBnfiuz4MLiLQfzKvw | trig_01Dgvnmx5dXmgU1hBegHZKfp (:08) |
+| Hausaufgaben-Hilfe (Rotstift) | hausaufgaben | session_017o49zEt51ZCYXKT7WQfCiR | trig_01Gv1ErnCcUUJin7SeECpbTH (:10) |
+| Getrennte Eltern | eltern | session_017o49zE5ixk1qZ64XpNfZYv | trig_01JoK8k6ttTVdPCWKbRJYP12 (:12) |
+
+## Wecker auf Nachfolger umgestellt (14.12.2026 ca. 17:08 Wien, gleicher Auftrag)
+Alte Wecker abgeschaltet (nicht gelöscht); neue zeigen auf den jüngsten Teil:
+
+| App | aktiver Chat | neuer Wecker | alter Wecker |
+|---|---|---|---|
+| Kartenwert | Teil 4 session_017o49zBqriEL541qF7c2k4p | trig_01UqAQjupdtxXxAni5UeZoNe | trig_01BJPrBzrz2C5kcgP9B5rSoS aus |
+| Wiederwert | Teil 2 session_017o49zAnEf3icVmNk45BwJu | trig_01JfyaVd9RWnhgGHtWCTr5oY | trig_01CTS8CWFZmQujbnwaCUNRgv war schon gelöscht |
+| Fundwert | Teil 2 session_017o49zDcZ4zYL5khy4X8U2U | trig_01717LDDQRBYygG5Wb6m8iRM | trig_015dEMXz6WWNXjFHGuGDu8iy war schon gelöscht |
+| Trainings-Tagebuch | Teil 4 session_017o49zExiZKfz5Ps2AYiuw5 | trig_01MnFryDLzZmML2XmUYn4J4S | trig_01J8UwJofN81A77nhbrNbeNH aus |
+| Zutatenklar | Teil 2 session_017o49zBCvDi9w6N2AUzRd5T | trig_01FJNZujFQ7g5hsERqojBdVK | trig_012dVNb8kEE7UeqKSU8DqSkn aus |
+| Fangbuch | Teil 2 session_017o49zAbpq6vGePPhwDsaUq | trig_01TW9iX6ysQE4ouGd4iQcXJb | trig_01Msun8cibvkQnN3sJBegTau war schon gelöscht |
+| Jagd-Karte | Teil 2 session_017o49zBNvUh2GMPoUM8JjRV | trig_01ENQC3LAxfXe2coskgzE6Zf | trig_01AYhwPVcZ7AZwfJxFg1VD7g aus |
+| Mitschrift (Wortlaut) | Teil 2 session_017o49zB6LaUvVJJuCV4XweS | trig_01SJ6TkUiCZRQ21qqMmpt6Cc | trig_01Civtm5Cpk8DqAw58bB8nfb aus |
+| Angebote & E-Rechnung | Teil 4 session_017o49zAt49mvAUZNzm8Ebmg | trig_011vFUrk9xrt651vszEQcJmp | trig_01KCaofbrNNAF65HpncCUNno aus |
+| Blutdruck-Tagebuch | Teil 2 session_017o49zAi2eb2ncJkEEmj4eR | trig_01TG63BAQy1x7b3AQ7Jhsxwm | trig_01Gb11jPumiwLsJoQtkTMVHj aus |
+Hinweis: Hat ein Nachfolger schon selbst einen Wecker angelegt, kann er jetzt doppelt geweckt werden – dann den eigenen löschen (der Chat selbst).
