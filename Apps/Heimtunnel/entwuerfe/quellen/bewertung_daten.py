@@ -17,6 +17,21 @@ for k, vs in ROH.items():
         s = round(sum(d[c] * G[c] for c in G), 2)
         WERTE[k][n] = dict(d, summe=s, claude=s, zweit=None, mittel=s)
 
+# Bewerter 2 (Unter-Agent ohne Vorwissen, 14.12.2026), Summen je Variantennummer; Begründung: bewertung-zweiter.md
+ZWEIT = {
+    "Start":      {1: 2.60, 2: 4.30, 3: 4.05, 4: 3.65, 5: 3.75},
+    "WLAN":       {1: 2.35, 2: 4.10, 3: 4.25, 4: 3.95, 5: 3.95},
+    "Zuhause":    {1: 2.10, 2: 4.05, 3: 3.45, 4: 4.00, 5: 3.40},
+    "Einrichten": {1: 1.80, 2: 3.85, 3: 3.95, 4: 4.15, 5: 3.25},
+    "Tagebuch":   {1: 2.20, 2: 3.95, 3: 3.25, 4: 3.60, 5: 4.15},
+    "Profil":     {1: 2.35, 2: 4.30, 3: 2.80, 4: 4.20, 5: 3.95},
+    "Bezahlen":   {1: 2.35, 2: 4.30, 3: 3.80, 4: 4.10, 5: 4.00},
+}
+for k, vs in ZWEIT.items():
+    for n, z in vs.items():
+        WERTE[k][n]["zweit"] = z
+        WERTE[k][n]["mittel"] = round((WERTE[k][n]["claude"] + z) / 2, 2)
+
 AB = {"Start": "aaaaaa", "WLAN": "aaaaag", "Zuhause": "aaaaaa", "Einrichten": "aaaaag",
       "Tagebuch": "aaaaaa", "Profil": "aagaaa", "Bezahlen": "aaagag"}
 ABSTAND = {}

@@ -35,8 +35,8 @@
      "F": 4,
      "summe": 4.65,
      "claude": 4.65,
-     "zweit": null,
-     "mittel": 4.65
+     "zweit": 4.3,
+     "mittel": 4.47
     },
     "abstand": {
      "a": "anders",
@@ -63,8 +63,8 @@
      "F": 4,
      "summe": 4.15,
      "claude": 4.15,
-     "zweit": null,
-     "mittel": 4.15
+     "zweit": 4.05,
+     "mittel": 4.1
     }
    },
    {
@@ -83,8 +83,8 @@
      "F": 3,
      "summe": 3.8,
      "claude": 3.8,
-     "zweit": null,
-     "mittel": 3.8
+     "zweit": 3.65,
+     "mittel": 3.72
     }
    },
    {
@@ -103,8 +103,8 @@
      "F": 3,
      "summe": 4.15,
      "claude": 4.15,
-     "zweit": null,
-     "mittel": 4.15
+     "zweit": 3.75,
+     "mittel": 3.95
     }
    }
   ]
@@ -145,8 +145,8 @@
      "F": 4,
      "summe": 4.65,
      "claude": 4.65,
-     "zweit": null,
-     "mittel": 4.65
+     "zweit": 4.1,
+     "mittel": 4.38
     },
     "abstand": {
      "a": "anders",
@@ -173,8 +173,8 @@
      "F": 4,
      "summe": 3.8,
      "claude": 3.8,
-     "zweit": null,
-     "mittel": 3.8
+     "zweit": 4.25,
+     "mittel": 4.03
     }
    },
    {
@@ -193,7 +193,7 @@
      "F": 3,
      "summe": 3.95,
      "claude": 3.95,
-     "zweit": null,
+     "zweit": 3.95,
      "mittel": 3.95
     }
    },
@@ -213,8 +213,8 @@
      "F": 4,
      "summe": 4.05,
      "claude": 4.05,
-     "zweit": null,
-     "mittel": 4.05
+     "zweit": 3.95,
+     "mittel": 4.0
     }
    }
   ]
@@ -255,8 +255,8 @@
      "F": 4,
      "summe": 4.35,
      "claude": 4.35,
-     "zweit": null,
-     "mittel": 4.35
+     "zweit": 4.05,
+     "mittel": 4.2
     },
     "abstand": {
      "a": "anders",
@@ -283,8 +283,8 @@
      "F": 4,
      "summe": 4.05,
      "claude": 4.05,
-     "zweit": null,
-     "mittel": 4.05
+     "zweit": 3.45,
+     "mittel": 3.75
     }
    },
    {
@@ -303,8 +303,8 @@
      "F": 4,
      "summe": 4.2,
      "claude": 4.2,
-     "zweit": null,
-     "mittel": 4.2
+     "zweit": 4.0,
+     "mittel": 4.1
     }
    },
    {
@@ -323,8 +323,8 @@
      "F": 2,
      "summe": 3.2,
      "claude": 3.2,
-     "zweit": null,
-     "mittel": 3.2
+     "zweit": 3.4,
+     "mittel": 3.3
     }
    }
   ]
@@ -365,8 +365,8 @@
      "F": 3,
      "summe": 4.5,
      "claude": 4.5,
-     "zweit": null,
-     "mittel": 4.5
+     "zweit": 3.85,
+     "mittel": 4.17
     },
     "abstand": {
      "a": "anders",
@@ -393,8 +393,8 @@
      "F": 5,
      "summe": 4.1,
      "claude": 4.1,
-     "zweit": null,
-     "mittel": 4.1
+     "zweit": 3.95,
+     "mittel": 4.03
     }
    },
    {
@@ -413,8 +413,8 @@
      "F": 4,
      "summe": 4.05,
      "claude": 4.05,
-     "zweit": null,
-     "mittel": 4.05
+     "zweit": 4.15,
+     "mittel": 4.1
     }
    },
    {
@@ -433,8 +433,8 @@
      "F": 4,
      "summe": 3.6,
      "claude": 3.6,
-     "zweit": null,
-     "mittel": 3.6
+     "zweit": 3.25,
+     "mittel": 3.42
     }
    }
   ]
@@ -475,8 +475,8 @@
      "F": 4,
      "summe": 4.35,
      "claude": 4.35,
-     "zweit": null,
-     "mittel": 4.35
+     "zweit": 3.95,
+     "mittel": 4.15
     },
     "abstand": {
      "a": "anders",
@@ -503,8 +503,8 @@
      "F": 4,
      "summe": 3.8,
      "claude": 3.8,
-     "zweit": null,
-     "mittel": 3.8
+     "zweit": 3.25,
+     "mittel": 3.52
     }
    },
    {
@@ -523,8 +523,8 @@
      "F": 4,
      "summe": 3.9,
      "claude": 3.9,
-     "zweit": null,
-     "mittel": 3.9
+     "zweit": 3.6,
+     "mittel": 3.75
     }
    },
    {
@@ -543,8 +543,8 @@
      "F": 4,
      "summe": 3.9,
      "claude": 3.9,
-     "zweit": null,
-     "mittel": 3.9
+     "zweit": 4.15,
+     "mittel": 4.03
     }
    }
   ]
@@ -585,8 +585,8 @@
      "F": 4,
      "summe": 4.6,
      "claude": 4.6,
-     "zweit": null,
-     "mittel": 4.6
+     "zweit": 4.3,
+     "mittel": 4.45
     },
     "abstand": {
      "a": "anders",
@@ -613,8 +613,8 @@
      "F": 3,
      "summe": 3.3,
      "claude": 3.3,
-     "zweit": null,
-     "mittel": 3.3
+     "zweit": 2.8,
+     "mittel": 3.05
     }
    },
    {
@@ -633,8 +633,8 @@
      "F": 4,
      "summe": 4.35,
      "claude": 4.35,
-     "zweit": null,
-     "mittel": 4.35
+     "zweit": 4.2,
+     "mittel": 4.28
     }
    },
    {
@@ -653,8 +653,8 @@
      "F": 5,
      "summe": 4.05,
      "claude": 4.05,
-     "zweit": null,
-     "mittel": 4.05
+     "zweit": 3.95,
+     "mittel": 4.0
     }
    }
   ]
@@ -695,8 +695,8 @@
      "F": 4,
      "summe": 4.6,
      "claude": 4.6,
-     "zweit": null,
-     "mittel": 4.6
+     "zweit": 4.3,
+     "mittel": 4.45
     },
     "abstand": {
      "a": "anders",
@@ -723,8 +723,8 @@
      "F": 4,
      "summe": 4.2,
      "claude": 4.2,
-     "zweit": null,
-     "mittel": 4.2
+     "zweit": 3.8,
+     "mittel": 4.0
     }
    },
    {
@@ -743,8 +743,8 @@
      "F": 4,
      "summe": 4.05,
      "claude": 4.05,
-     "zweit": null,
-     "mittel": 4.05
+     "zweit": 4.1,
+     "mittel": 4.07
     }
    },
    {
@@ -763,8 +763,8 @@
      "F": 4,
      "summe": 4.15,
      "claude": 4.15,
-     "zweit": null,
-     "mittel": 4.15
+     "zweit": 4.0,
+     "mittel": 4.08
     }
    }
   ]
