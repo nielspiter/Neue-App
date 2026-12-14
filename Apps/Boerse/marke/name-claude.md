@@ -29,3 +29,12 @@ Markenidee (Entwurf): „Ihr Depot, so klar wie ein Kontoauszug“ – ruhig, be
 | Belego | kein Treffer (Blego = Beacons) | frei |
 
 Engere Wahl Claude: Folivo, Belego, Kapira (+ Astra-Liste, sobald frage-name-boerse-1 da ist). Markenregister-Prüfung (DPMA/EUIPO/USPTO) ist hier nicht abrufbar → Hürde vor Einreichung.
+
+## Prüfung Runde 2 (Claude, 14.12.2026 ca. 22:00 UTC, Websuche exakt)
+| Name | Befund | Bedeutung in 8 Sprachen |
+|---|---|---|
+| Folivo | kein App-/Firmentreffer | erinnert an „folivore“ (Blattfresser) und „Folio“ – harmlos, eher Papier/Mappe |
+| Belego | kein Treffer (nur Blego/Belo) | „Beleg“ nur auf Deutsch verständlich; sonst neutral, gut sprechbar |
+| Kapira | kein Treffer | „capira“ = Landei (Panama, Umgangssprache) – leichtes Risiko im Spanischen |
+Domains (.com/.app) aus dieser Umgebung nicht abrufbar → mit Markenregister zusammen als Hürde vor Einreichung.
+Vorläufige Reihenfolge Claude (vor der blinden Gemeinsam-Bewertung mit Astra): 1 Belego (passt zur Markenidee Beleg/Kontoauszug), 2 Folivo, 3 Kapira.

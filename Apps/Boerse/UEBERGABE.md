@@ -24,6 +24,15 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Noch offen aus §11: (2) mehrere Fotos/PDFs auf einmal, (8) Buchungsart Kapitalmaßnahme, (9) Handeingabe eingeklappt + „Speichern und nächste“, Liste „Verkaufte Positionen“ (Rechner.verkaeufe vorhanden).
 - Astra frage-name-boerse-1 und frage-design-boerse-entwurf-1: Ergebnis noch nicht da (Konzept-Gegenlesen lief/wartete; nie parallel starten).
 
+## Teil 3 (14.12. ca. 22:10 UTC)
+- Alter Prüflauf 49335283530 (Stand 0d742f9) abgebrochen; neuer Lauf 49391452105 auf aktuellem Stand (9999956), Boerse-Job wartet auf Mac.
+- Vorab behoben: Namensgleichheit `let einstand = einstand(...)` in Rechner.ausschuettungsKennzahlen (Kompilierfehler).
+- SOLL §11 vollständig: (2) mehrere Fotos/PDFs auf einmal (Reihe „Dokument x von y“, überspringen), (8) Buchungsart Kapitalmaßnahme
+  (stueck = Bestand danach, Einstand bleibt; Erkennung per Stichwort; Test), (9) Handeingabe: Gebühren/Steuern/Uhrzeit eingeklappt + „Speichern und nächste“,
+  Liste „Verkaufte Positionen“ (Views/VerkaufteView.swift, Link im Depot). 20 neue Texte in 8 Sprachen.
+- Namensprüfung Runde 2 (marke/name-claude.md): vorläufig Belego > Folivo > Kapira. Astra frage-name-boerse-1 und frage-design-boerse-entwurf-1
+  liegen in anfrage.txt, Gegenlesen-Läufe arbeiten die Warteschlange ab (nicht selbst dispatchen, solange einer läuft).
+
 ## Offen (Reihenfolge)
 0. Name/Marke (SOLL §10): Astra-Lauf frage-name-boerse-1 abholen, eigene 8 Namen (marke/name-claude.md) prüfen (Websuche App Store/Marken/Domains), blind gemeinsam bewerten, übernehmen; danach Symbol und Stil abstimmen; Anzeigename in project.yml/Recipe/Texten ersetzen.
 1. CI-Lauf 49335283530 (erster Prüflauf) auswerten, Kompilierfehler beheben (unsicher: @Model get/set, Vision-Ergebnis-Typ, VNDocumentCamera-Delegate, @Bindable, Paywall aus fullScreenCover).
