@@ -70,6 +70,12 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   **Praxisblatt** (+ Azeret-Mono-Ziffern). Fehler behoben, verbesserte Fassung `gen_c2.py` → `c2/`; **Runde 2** an Astra eingereicht.
 
 - 14.12. ~20:20 Wien (Konto 1, ein Schritt): CI-Lauf 49307426179 (c6b35fea: Sprachauswahl, 8 Sprachen, Pflaume & Honig) **grün** – Bau und Tests bestanden. Bereit für TestFlight, sobald der App-Eintrag in App Store Connect existiert.
+- 14.12. ~21:45 Wien (Teil 2): Astra war ohne Guthaben (Runde 2 noch in der Warteschlange, Zeile `frage-design-pulsbuch-2` offen).
+  Umbau begonnen: `Sources/Views/Style.swift` (Stil-Werte Praxisblatt, Schriften Public Sans / Courier Prime / Azeret Mono in
+  `Resources/Fonts`, `UIAppFonts` in project.yml, OFL-Lizenzen beigelegt), eigene Menüleiste mit 4 Wortreitern in `RootView`
+  (statt Kern-`TabShell`, die immer einen Plus-Knopf hat), neue Startseite `TodayView` (Messsäule, Oben/Unten/Puls, Morgens/Abends,
+  ein Knopf „Wert eintragen“), 9 neue Texte in 8 Sprachen. CI-Lauf 49387738971 von Hand gestartet (Ergebnis prüfen!).
+  Noch im alten Aussehen: Eintragen, Verlauf, Bericht, Ich, Fragebogen/Bezahlseite (Kern-Theme Pflaume).
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
