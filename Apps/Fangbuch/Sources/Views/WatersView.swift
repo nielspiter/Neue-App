@@ -160,7 +160,7 @@ extension CatchInsights {
         let groups = Dictionary(grouping: named) { speciesKey($0.water) }
         return groups.compactMap { key, group -> WaterStat? in
             guard let newest = group.max(by: { $0.date < $1.date }) else { return nil }
-            let species = Set(group.filter(\.speciesConfirmed).map { speciesKey($0.species) })
+            let species = Set(group.filter(\.speciesConfirmed).map { speciesKey($0.speciesName) })
             let baits = Dictionary(group.filter { $0.bait != .other }.map { ($0.bait, 1) }, uniquingKeysWith: +)
             let best = group.count >= 2
                 ? baits.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key

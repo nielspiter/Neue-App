@@ -49,7 +49,7 @@ struct CatchDetailView: View {
                         Button { pickingSpecies = true } label: {
                             HStack(spacing: 10) {
                                 Image(systemName: "fish").foregroundStyle(theme.accent)
-                                Text(item.species).foregroundStyle(.primary)
+                                Text(item.speciesName).foregroundStyle(.primary)
                                 Spacer()
                                 Text(T("result.species.edit")).font(theme.font(.caption)).foregroundStyle(.secondary)
                             }

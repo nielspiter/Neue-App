@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Einzahl/Mehrzahl (Befund 2c b). Erzeugt; Grundtext bleibt in Localizable.strings. -->
+<plist version="1.0">
+<dict>
+	<key>water.free</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d vérification de prise gratuite restante</string>
+			<key>other</key>
+			<string>%d vérifications de prise gratuites restantes</string>
+		</dict>
+	</dict>
+	<key>export.line</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%@ : %#@a@, %#@b@ (%@)</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+		<key>b</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gardée</string>
+			<key>other</key>
+			<string>%d gardées</string>
+		</dict>
+	</dict>
+	<key>records.species.count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d espèce</string>
+			<key>other</key>
+			<string>%d espèces</string>
+		</dict>
+	</dict>
+	<key>records.row.detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · moyenne %@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>records.bait.count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>bite.basis</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Uniquement d'après %#@a@ (pression atmosphérique : %#@b@ avec météo). Pas une prévision.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>ta %d propre prise</string>
+			<key>other</key>
+			<string>tes %d propres prises</string>
+		</dict>
+		<key>b</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>records.row.count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@, aucune longueur mesurée</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>waters.row.detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · %#@b@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld prise</string>
+			<key>other</key>
+			<string>%lld prises</string>
+		</dict>
+		<key>b</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld espèce</string>
+			<key>other</key>
+			<string>%lld espèces</string>
+		</dict>
+	</dict>
+	<key>me.summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · %#@b@ · depuis %@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+		<key>b</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d espèce</string>
+			<key>other</key>
+			<string>%d espèces</string>
+		</dict>
+	</dict>
+	<key>today.sum</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · %#@b@ · %#@c@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+		<key>b</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gardée</string>
+			<key>other</key>
+			<string>%d gardées</string>
+		</dict>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d relâchée</string>
+			<key>other</key>
+			<string>%d relâchées</string>
+		</dict>
+	</dict>
+	<key>waters.row.species</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d espèce</string>
+			<key>other</key>
+			<string>%d espèces</string>
+		</dict>
+	</dict>
+	<key>waters.row.sub</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · surtout %@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d espèce</string>
+			<key>other</key>
+			<string>%d espèces</string>
+		</dict>
+	</dict>
+	<key>stats.sum.catches</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>prises en %#@a@,</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d jour de pêche</string>
+			<key>other</key>
+			<string>%d jours de pêche</string>
+		</dict>
+	</dict>
+	<key>bite.sub</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>d'après %#@a@ · aucune prévision</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>ta %d prise</string>
+			<key>other</key>
+			<string>tes %d prises</string>
+		</dict>
+	</dict>
+	<key>bite.window.best</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>h · %#@a@ · ton meilleur moment</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>bite.window.other</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>h · %#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>bite.clock.a11y</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Heures de touche : la plupart des prises de %@ h à %@ h, %#@a@.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>me.head.count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d prise</string>
+			<key>other</key>
+			<string>%d prises</string>
+		</dict>
+	</dict>
+	<key>me.head.detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · depuis %@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d espèce</string>
+			<key>other</key>
+			<string>%d espèces</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

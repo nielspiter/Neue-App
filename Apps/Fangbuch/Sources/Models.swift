@@ -328,7 +328,14 @@ final class Catch {
     var countsAsRecord: Bool { speciesConfirmed && lengthMeasured }
 
     /// Art für Liste, Teilen, Export: unbestätigt immer sichtbar markiert.
-    var displaySpecies: String { speciesConfirmed ? species : T("species.unconfirmed", species) }
+    var displaySpecies: String { speciesConfirmed ? speciesName : T("species.unconfirmed", speciesName) }
+
+    /// Name der Art in der gewählten App-Sprache (Befund 2c): bekannte Arten immer über ihre Kennung,
+    /// sonst der beim Eintragen gespeicherte Text (z. B. eine seltene Art unter „Sonstige“).
+    var speciesName: String {
+        if let known = FishSpecies(rawValue: speciesID), known != .other { return known.title }
+        return species
+    }
     /// Länge für Liste, Teilen, Export: geschätzt immer mit „ca.“.
     var displayLength: String {
         guard lengthCm > 0 else { return T("length.unknown") }
@@ -375,17 +382,17 @@ enum CatchInsights {
 
     /// Gruppe eines Fangs für alle Auswertungen: bestätigte Art oder "Art nicht bestätigt".
     static func groupKey(_ item: Catch) -> String {
-        item.speciesConfirmed ? speciesKey(item.species) : unconfirmedKey
+        item.speciesConfirmed ? speciesKey(item.speciesName) : unconfirmedKey
     }
 
     static func groupName(_ item: Catch) -> String {
-        item.speciesConfirmed ? item.species : T("species.unconfirmed.group")
+        item.speciesConfirmed ? item.speciesName : T("species.unconfirmed.group")
     }
 
     /// Persönliche Rekorde je Art, häufigste Art zuerst. Rekordlänge nur aus gemessenen Fängen
     /// bestätigter Arten; ohne solche bleibt die Länge 0 (Anzeige „–“). Unbestätigte Arten bilden eine eigene Gruppe.
     static func records(_ catches: [Catch]) -> [SpeciesRecord] {
-        let named = catches.filter { !speciesKey($0.species).isEmpty }
+        let named = catches.filter { !speciesKey($0.speciesName).isEmpty }
         let groups = Dictionary(grouping: named) { groupKey($0) }
         return groups.map { key, group in
             let counted = group.filter(\.countsAsRecord)
@@ -404,7 +411,7 @@ enum CatchInsights {
     /// Nur für bestätigte Art und gemessene Länge aufrufen (sonst ist es kein Rekord).
     static func isNewRecord(species: String, lengthCm: Double, among catches: [Catch]) -> Bool {
         let key = speciesKey(species)
-        let previous = catches.filter { $0.countsAsRecord && speciesKey($0.species) == key }.map(\.lengthCm)
+        let previous = catches.filter { $0.countsAsRecord && speciesKey($0.speciesName) == key }.map(\.lengthCm)
         guard let best = previous.max() else { return false }
         return lengthCm > best
     }
@@ -412,7 +419,7 @@ enum CatchInsights {
     /// Köder-Statistik: Fänge je Köder, erfolgreichster zuerst.
     static func baitStats(_ catches: [Catch]) -> [BaitStat] {
         Dictionary(grouping: catches, by: \.bait).map { bait, group in
-            let counts = Dictionary(group.filter(\.speciesConfirmed).map { ($0.species, 1) }, uniquingKeysWith: +)
+            let counts = Dictionary(group.filter(\.speciesConfirmed).map { ($0.speciesName, 1) }, uniquingKeysWith: +)
             let top = counts.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
             let lengths = group.filter(\.countsAsRecord).map(\.lengthCm)
             let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
@@ -424,7 +431,7 @@ enum CatchInsights {
     /// Bester Köder für eine Art (für Tipps), `nil` bei weniger als zwei Fängen.
     static func bestBait(for species: String, in catches: [Catch]) -> Bait? {
         let key = speciesKey(species)
-        let group = catches.filter { $0.speciesConfirmed && speciesKey($0.species) == key }
+        let group = catches.filter { $0.speciesConfirmed && speciesKey($0.speciesName) == key }
         guard group.count >= 2 else { return nil }
         let counts = Dictionary(group.map { ($0.bait, 1) }, uniquingKeysWith: +)
         return counts.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key

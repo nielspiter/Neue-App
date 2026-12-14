@@ -685,5 +685,30 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(head.count, T("me.head.count", 1))
         XCTAssertTrue(head.detail.contains(day(3, 5).formatted(.dateTime.year())), head.detail)
     }
-}
 
+    /// Befund 2c: Einzahl/Mehrzahl (stringsdict) und Artnamen in der gewählten Sprache.
+    @MainActor
+    func testPluralsAndSpeciesLanguage() throws {
+        let defaults = UserDefaults.standard
+        let before = defaults.string(forKey: FangLanguage.key)
+        defer { defaults.set(before, forKey: FangLanguage.key) }
+        defaults.set("de", forKey: FangLanguage.key)
+        XCTAssertEqual(T("me.head.count", 1), "1 Fang")
+        XCTAssertEqual(T("me.head.count", 3), "3 Fänge")
+        defaults.set("fr", forKey: FangLanguage.key)
+        XCTAssertEqual(T("today.sum", 1, 0, 1), "1 prise · 0 gardée · 1 relâchée")
+        XCTAssertEqual(T("today.sum", 2, 2, 0), "2 prises · 2 gardées · 0 relâchée")
+        defaults.set("pl", forKey: FangLanguage.key)
+        XCTAssertEqual(T("me.head.count", 1), "1 połów")
+        XCTAssertEqual(T("me.head.count", 3), "3 połowy")
+        XCTAssertEqual(T("me.head.count", 5), "5 połowów")
+        defaults.set("en", forKey: FangLanguage.key)
+        XCTAssertEqual(T("waters.row.detail", 1, 2), "1 catch · 2 species")
+        // Gespeicherter deutscher Name, angezeigt in der gewählten Sprache.
+        let item = Catch(analysis: try demo(), species: .pike, name: "Hecht", region: .by, lengthCm: 60, measured: true,
+                         bait: .worm, water: "", released: true, photo: nil)
+        XCTAssertEqual(item.speciesName, FishSpecies.pike.title)
+        XCTAssertEqual(item.displaySpecies, FishSpecies.pike.title)
+        XCTAssertNotEqual(FishSpecies.pike.title, "Hecht")
+    }
+}

@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Einzahl/Mehrzahl (Befund 2c b). Erzeugt; Grundtext bleibt in Localizable.strings. -->
+<plist version="1.0">
+<dict>
+	<key>today.sum</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · %#@b@ · %#@c@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d połów</string>
+			<key>few</key>
+			<string>%d połowy</string>
+			<key>many</key>
+			<string>%d połowów</string>
+			<key>other</key>
+			<string>%d połowu</string>
+		</dict>
+		<key>b</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d zabrany</string>
+			<key>few</key>
+			<string>%d zabrane</string>
+			<key>many</key>
+			<string>%d zabranych</string>
+			<key>other</key>
+			<string>%d zabranego</string>
+		</dict>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d wypuszczony</string>
+			<key>few</key>
+			<string>%d wypuszczone</string>
+			<key>many</key>
+			<string>%d wypuszczonych</string>
+			<key>other</key>
+			<string>%d wypuszczonego</string>
+		</dict>
+	</dict>
+	<key>waters.row.species</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gatunek</string>
+			<key>few</key>
+			<string>%d gatunki</string>
+			<key>many</key>
+			<string>%d gatunków</string>
+			<key>other</key>
+			<string>%d gatunku</string>
+		</dict>
+	</dict>
+	<key>waters.row.sub</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · najczęściej %@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gatunek</string>
+			<key>few</key>
+			<string>%d gatunki</string>
+			<key>many</key>
+			<string>%d gatunków</string>
+			<key>other</key>
+			<string>%d gatunku</string>
+		</dict>
+	</dict>
+	<key>stats.sum.catches</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>połowów w %#@a@,</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d dniu łowienia</string>
+			<key>few</key>
+			<string>%d dniach łowienia</string>
+			<key>many</key>
+			<string>%d dniach łowienia</string>
+			<key>other</key>
+			<string>%d dnia łowienia</string>
+		</dict>
+	</dict>
+	<key>bite.sub</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>z %#@a@ · bez prognozy</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Twojego %d połowu</string>
+			<key>few</key>
+			<string>Twoich %d połowów</string>
+			<key>many</key>
+			<string>Twoich %d połowów</string>
+			<key>other</key>
+			<string>Twoich %d połowu</string>
+		</dict>
+	</dict>
+	<key>bite.window.best</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>godz. · %#@a@ · Twoja najlepsza pora</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d połów</string>
+			<key>few</key>
+			<string>%d połowy</string>
+			<key>many</key>
+			<string>%d połowów</string>
+			<key>other</key>
+			<string>%d połowu</string>
+		</dict>
+	</dict>
+	<key>bite.window.other</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>godz. · %#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d połów</string>
+			<key>few</key>
+			<string>%d połowy</string>
+			<key>many</key>
+			<string>%d połowów</string>
+			<key>other</key>
+			<string>%d połowu</string>
+		</dict>
+	</dict>
+	<key>bite.clock.a11y</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Pora brań: najwięcej połowów od %@ do %@, %#@a@.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d połów</string>
+			<key>few</key>
+			<string>%d połowy</string>
+			<key>many</key>
+			<string>%d połowów</string>
+			<key>other</key>
+			<string>%d połowu</string>
+		</dict>
+	</dict>
+	<key>me.head.count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d połów</string>
+			<key>few</key>
+			<string>%d połowy</string>
+			<key>many</key>
+			<string>%d połowów</string>
+			<key>other</key>
+			<string>%d połowu</string>
+		</dict>
+	</dict>
+	<key>me.head.detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@a@ · od %@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gatunek</string>
+			<key>few</key>
+			<string>%d gatunki</string>
+			<key>many</key>
+			<string>%d gatunków</string>
+			<key>other</key>
+			<string>%d gatunku</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
