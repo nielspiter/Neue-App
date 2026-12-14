@@ -1,4 +1,4 @@
-# Auftrag: Eigene Entwürfe für „Mitklage“ (Sammelklagen & Fahrgastrechte; Astra, unabhängig; SOLL.md Nachtrag 18:35)
+# Auftrag: Eigene Entwürfe für „Restitu“ (früher Arbeitsname Mitklage) (Sammelklagen & Fahrgastrechte; Astra, unabhängig; SOLL.md Nachtrag 18:35)
 
 Du entwirfst selbst, ohne unsere Entwürfe zu kennen. App: Verbraucher in Deutschland/Europa holen sich Geld zurück – ohne Anwalt, ohne Provision.
 Zwei Wege: (1) laufende Verbandsklagen (Abhilfeklage/Musterfeststellung, Anmeldung kostenlos beim Bundesamt für Justiz; die App erklärt, prüft „betrifft mich?“,
@@ -18,22 +18,21 @@ Verfahren: „Datenleck Soziales Netzwerk 2021“ (vzbv, OLG Hamburg, Anmeldung 
 Rückhol-Konto: zurückgeholt 422,48 €, offen 400 €, abgelehnt 0 €; „bei einem Inkasso-Portal hätten Sie ca. 126 € abgegeben“.
 Bezahlseite: Prüfen und 1 Fall gratis; Plus 2,99 €/Monat oder 19,99 €/Jahr, 7 Tage gratis, kein Wochenabo, keine Provision.
 
-Regeln (bindend): Je Bildschirm ≥ 3 von 6 Aufbau-Punkten anders als der Marktführer (Hauptelement, Anordnung, Diagrammart, Lage/Form der Hauptknöpfe,
-Gruppierung, Bildschirm-Aufteilung) und ≥ 4 von 6 sichtbaren Punkten (Farbwelt, Schrift, Formen, Symbole, Startanordnung, Wortwahl); ≥ 2 eigene
-Markenzeichen auf dem Start. Kein KI-Look: keine gleich runden Schattenkarten, keine 2×2-Kacheln mit Zahl und grauem Untertitel, kein Symbol im farbigen
-Kreis vor jeder Zeile, keine Begrüßung, kein Fortschrittsring, keine Verläufe/Glas, keine Emoji, keine Funkel-Symbole, keine zentrierten Leer-Zustände,
-kein Creme mit Grün/Rost, keine Geldschein-/Dollar-Symbolik, keine Fallkarten mit Firmenlogo; stattdessen bewusste Ungleichheit (nächste Frist groß),
-≥ 3 Schriftstufen, Darstellungen passend zum Thema (Akte, Aktenzeichen, Eingangsstempel, Frist-Zettel, Fahrplan/Abflugtafel – frei wählbar), echte Beispielinhalte,
-Details mit Absicht. Tipp-Ziele ≥ 44 pt; 8 Sprachen (lange Wörter). Keine Schrift, die im Stilregister schon vergeben ist (u. a. Bricolage Grotesque,
-Atkinson Hyperlegible, Syne, Figtree, Lexend, Zilla Slab, Libre Franklin, Instrument Sans/Serif, JetBrains Mono, Epilogue, Saira, Anton, Barlow, Literata,
-Fraunces, Onest, Archivo, Space Mono, DM Mono, IBM Plex, Manrope, Rubik, Hanken Grotesk, Work Sans, Public Sans, Karla, Chivo, Sora, Outfit, Unbounded,
-Space Grotesk, Young Serif, Gloock, Bodoni Moda, Red Hat, Sofia Sans, Source Sans/Serif, Courier Prime, Encode Sans, Asap, Mona Sans, Martian Mono, Fira Sans,
-Libre Caslon, Golos, Rammetto One, Chakra Petch, Share Tech Mono, Teko, Tomorrow, Rajdhani, Spline Sans Mono, Familjen Grotesk).
+Regeln (bindend, Projektstandard Design koordination/DESIGN_STANDARD.md vom 14.12.2026 23:25, Vorrang vor allem anderen): leicht und modern wie Cal AI –
+Hintergrund Weiß #FFFFFF oder kühles Hellgrau (#F6F7F9–#FAFAFB), feine Karten (Radius 16–24, Schatten höchstens 0 4 16 rgba(0,0,0,.05) oder Linie #ECEDF0),
+Schrift SF Pro (-apple-system) oder Inter, große Zahlen leicht/regular 40–56 px, Titel semibold, Nebentext #6B7280; viel Weißraum, 8er-Raster, wenige Elemente,
+ein Hauptknopf (schwarz oder Akzent, Pillenform); feine Linien-Symbole wie SF Symbols. EINE eigene Akzentfarbe aus: Kobaltblau, Himmelblau, Violett, Lila-Pink,
+Koralle, Orange, Petrol-Türkis, Limette, Gelb, Schwarz – NICHT Grün, Braun, Rot/Weinrot, Ocker, Oliv, Terrakotta. Verboten: Beige/Creme/Papier, Serifen-Titel,
+Großbuchstaben-Etiketten über Kästen, dicke dunkle Rahmen, Stempel, Etiketten, Retro, klobige Knöpfe, Emoji, Verläufe, Funkel-Symbole. Je Bildschirm ≥ 3 von 6
+Aufbau-Punkten anders als der Marktführer; 1–2 Markenzeichen (eigenes Diagramm, z. B. Rückhol-Verlauf; eigene Eingabe). Name „Restitu“, Markenidee:
+„gibt Verbrauchern die Kontrolle darüber zurück, was ihnen zusteht – ruhig, präzise, nachvollziehbar; ein Beleg findet seinen Weg zurück“. Tipp-Ziele ≥ 44 pt,
+8 Sprachen (lange Wörter). Zusätzlich auf „Prüfen“: Weg ohne Foto (Flug-/Zugnummer + Datum); auf „Verfahren“: Kennzeichen „kein Beleg nötig/Beleg nötig“, Frist,
+„dauert oft 2–5 Jahre“; auf „Ich“: wer die App macht, keine Kanzlei, kein Inkasso, keine Provision.
 
 Liefere:
 1. Einen eigenen Grundstil: Name, Inspiration (1 Satz), Schriftpaar (Google Fonts), und genau diese CSS-Variablen mit Werten:
    --bg --fg --mute --ac --ac2 --card --line --radius --font --font-head --ok --warn --bad
-   (--ok/--warn/--bad = kommt in Frage / unsicher / eher nicht).
+   (--ok/--warn/--bad = kommt in Frage / unsicher / eher nicht; nur hier dürfen Ampelfarben vorkommen).
 2. Für JEDEN der 6 Bildschirme 2 Varianten (also 12) als statisches HTML: je ein Codeblock ```html … ``` mit davor einer Zeile
    „### <Bildschirm-Nr>-<a|b> <Name>: <ein Satz Unterschied zum Marktführer>“. Jeder Block ist EIN Element
    <div class="vf" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)">…</div>
