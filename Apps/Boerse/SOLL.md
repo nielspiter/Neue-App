@@ -62,3 +62,10 @@ Kosten-Röntgen, Freibetrag-Uhr, Ausschüttungs-Kalender, Export. Preise nach Ha
 ## 9 Weiter
 Sprachen DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil. Webversion/iCloud-Abgleich: zweiter Schritt, falls der Branchenführer
 sie hat (siehe leitbild_info). Messlatte und Freigaberegel gelten; Einreichen erst nach Hürden und Ja des Inhabers.
+
+## 10 Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50)
+- „Depotlupe“ ist nur Arbeitsname und fällt nach 19:50 durch (deutsch). Neuer internationaler Name im Team Claude + Astra: je ≥ 8 Vorschläge
+  (Claude: marke/name-claude.md; Astra: Lauf frage-name-boerse-1), Prüfung App Store/DPMA/EUIPO/Domains, blinde Bewertung, bis 3 Runden, dann übernehmen.
+- Reihenfolge: Name → Markenidee (Entwurf: „Ihr Depot, so klar wie ein Kontoauszug“) → App-Symbol → Grundstile aus derselben Idee → Bildschirm-Varianten.
+  Der Stil „Sparbuch“ wird nach der Namenswahl gegen die Markenidee geprüft; Funktionen bleiben.
+- 8 Sprachen und Sprachumschalter von Anfang an (im Grundgerüst vorhanden); App-Store-Untertitel je Sprache, Name überall gleich.

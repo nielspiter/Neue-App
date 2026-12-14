@@ -1,4 +1,4 @@
-# Übergabe Börse / Depotlupe (Konto 2) – Stand 14.12.2026 22:00 Wien
+# Übergabe Börse / Depotlupe (Konto 2) – Stand 14.12.2026 23:00 Wien
 
 Zweig: `claude/boerse-leitbild` (von hebc7k). Koordination: cznay1 (`koordination/projektseite/projekte/boerse.json`, `koordination/entscheidungen/boerse.md`).
 Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlegen).
@@ -11,6 +11,7 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Grundgerüst App (Sources, Resources 8 Sprachen, Tests); scripts/aktive_apps.txt auf diesem Zweig um Boerse ergänzt.
 
 ## Offen (Reihenfolge)
+0. Name/Marke (SOLL §10): Astra-Lauf frage-name-boerse-1 abholen, eigene 8 Namen (marke/name-claude.md) prüfen (Websuche App Store/Marken/Domains), blind gemeinsam bewerten, übernehmen; danach Symbol und Stil abstimmen; Anzeigename in project.yml/Recipe/Texten ersetzen.
 1. CI-Lauf 49335283530 (erster Prüflauf) auswerten, Kompilierfehler beheben (unsicher: @Model get/set, Vision-Ergebnis-Typ, VNDocumentCamera-Delegate, @Bindable, Paywall aus fullScreenCover).
 2. Astra-Entwurfslauf `frage-design-boerse-entwurf-1` → Ergebnis docs/qualitaet/gegenlesen/ auf cznay1 lesen, HTML rendern nach entwuerfe/astra/, gemeinsame Bewertung aller Entwürfe (Claude + Astra, bis 3 Runden), Ergebnis entwuerfe/abstimmung.md, Kosten in docs/qualitaet/kosten.md.
 3. Platz 1 je Bildschirm + Grundstil in Stil.swift und die Views einbauen (vorab freigegeben, 18:15 A); Entwurfs-Frage als „erledigt – vorab freigegeben“ mit Bildern (fragen/boerse-entwuerfe.json).

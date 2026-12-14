@@ -4,3 +4,4 @@
 |---|---|---|---|
 | 14.12.2026 19:00 | Inhaber über Steuerung | „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch.“ | Startauftrag koordination/start/boerse.md |
 | 14.12.2026 20:05 | Konto 2 | Startauftrag befolgt | Zweig claude/boerse-leitbild, SOLL.md Fassung 1, Leitbild-Recherche und Entwürfe gestartet, Projektseite-Datei aktualisiert |
+| 14.12.2026 23:00 | Konto 2 | Wecker-Runde; Aufträge 19:40/19:50/20:20 (Name, Marke, Astra wieder da) | Soll §10 Marke, 8 Namensvorschläge, Astra-Namensauftrag, Übergabe an Teil 2 |
