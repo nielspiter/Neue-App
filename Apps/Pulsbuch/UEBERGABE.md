@@ -65,6 +65,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Bewertung A–F mit blindem zweitem Bewerter: `entwuerfe/bewertung.md` (`bewertung_c.py`), Abstand + Gegenproben bestanden.
   Grundstil-Empfehlung **Quecksilbersäule** (Pflaume + Honig auf Hellgrau, Sofia Sans Extra Condensed / Schibsted Grotesk /
   Azeret Mono). Stilregister (cznay1) eingetragen. **Astra Runde 1** eingereicht (`frage-design-pulsbuch-1`), siehe `entwuerfe/abstimmung.md`.
+- 14.12. ~17:55 Wien (Teil 2, Wecker trig_01TG63BAQy1x7b3AQ7Jhsxwm weckt jetzt diesen Chat): Astra Runde 1 ausgewertet
+  (`entwuerfe/abstimmung.md`): einig bei 4 von 6 Bildschirmen; übernommen: Start Säule, Bericht Spannen-Diagramm, Grundstil
+  **Praxisblatt** (+ Azeret-Mono-Ziffern). Fehler behoben, verbesserte Fassung `gen_c2.py` → `c2/`; **Runde 2** an Astra eingereicht.
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
@@ -72,12 +75,13 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
    16:30–18:15 (eigene Grundstile, `koordination/STILREGISTER.md`, Mindestabstand/Aufbau-Abstand zum Marktführer, feste Bewertung
    A–F mit `entwuerfe/bewertung.md`, Design-Abstimmung mit Astra → `entwuerfe/abstimmung.md`, kein KI-Look, Kostenrahmen 40 $),
    dann mit Platz 1 fertig bauen, Prüflauf über GitHub (ohne Mac-Abhängigkeit), TestFlight.
-   **Jetzt:** (a) Astra-Ergebnis `docs/qualitaet/gegenlesen/frage-design-pulsbuch-1.md` (cznay1) auswerten → `abstimmung.md`,
-   bei Abweichung Stellungnahme + Runde 2 (`frage-design-pulsbuch-2`, höchstens 3 Runden). (b) Entwurfs-Frage
+   **Jetzt:** (a) Astra Runde 2 `docs/qualitaet/gegenlesen/frage-design-pulsbuch-2.md` (cznay1) auswerten → `abstimmung.md`;
+   bei offenem Einwand „hoch“ Runde 3 (letzte). Platz 1 = `c2/` (Stil Praxisblatt). Neue Aufträge 19:30 (Recherche-Mindestumfang),
+   19:40/19:50 (Name + Logo + Markenidee mit Astra, `Apps/Pulsbuch/marke/`) danach einplanen. (b) Entwurfs-Frage
    `koordination/projektseite/fragen/blutdruck-entwuerfe.json` (Format wie handfest-entwuerfe.json, aus `c/entwuerfe.json`)
-   schreiben, Status „erledigt – vorab freigegeben“. (c) SwiftUI auf Satz C umbauen: Theme-Werte Quecksilbersäule (Schriften
-   einbinden), Start = Protokollzeile + Tabelle, Leiste = Heute/Verlauf/Bericht/Ich + breiter Knopf „Wert eintragen“, Verlauf =
-   Tabelle Morgen/Abend, Bericht = Blatt-Vorschau, Ich = Karte „Mit dem Arzt vereinbart“; Hinweise aus `bewertung.md` (15 pt min.,
+   schreiben, Status „erledigt – vorab freigegeben“. (c) SwiftUI auf `c2/` umbauen: Theme-Werte Praxisblatt (Public Sans, Courier Prime, Azeret Mono einbinden), Start = Säule +
+   Morgens/Abends-Zeilen, Leiste = Heute/Verlauf/Bericht/Ich (ohne Mittel-Plus), Verlauf = Tage mit Morgens/Abends, Bericht =
+   Spannen mit zwei Ziellinien + PDF-Vorschau, Ich = „Ihre Messvorgaben“; Hinweise aus `bewertung.md` (15 pt min.,
    Monospace nur für Werte, Legende/Achsen). Dann Prüflauf + TestFlight.
 1. Prüflauf 49290794979 auswerten (baut noch den Stand vor der Sprachauswahl), Fehler beheben, dann ein Lauf mit Sprachauswahl
    und TestFlight (testflight.yml).
