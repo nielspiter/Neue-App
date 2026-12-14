@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Simply Piano (Simply Ltd.)",
  "kurz": "Notenpult: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Übeplan, Metronom mit Tempo-Leiter, Stimmgerät, Tagebuch.",
- "aktualisiert": "2026-12-14 21:35 Wien",
- "von": "1 App-Programmierung › Instrument lernen (Konto 2)",
+ "aktualisiert": "2026-12-14 22:00 Wien",
+ "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
  "ampel": "gelb",
  "fortschritt": 55,
  "stand": "App Notenpult geschrieben (8 Sprachen, 44 Tests), Grundstil Stichplatte eingebaut, Prüflauf läuft. Astra wartet auf OpenAI-Guthaben.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Platz-1-Bildschirme angleichen, TestFlight (ca. 18.12.).",
+ "naechstes": "Prüflauf auswerten, Astra-Entwürfe und Name/Symbol abstimmen, internationalen Namen festlegen (Vorschlag Claude: Ripeto), TestFlight ca. 18.12.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -376,6 +376,10 @@
   {
    "datum": "2026-12-14",
    "text": "Start: Branchenführer Simply Piano, Nische eigene Noten, Leitbild + Soll."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe + Bewertung, App geschrieben (8 Sprachen), Stil Stichplatte eingebaut, Prüflauf gestartet; Übergabe an Teil 2."
   }
  ],
  "ergebnisse": [
