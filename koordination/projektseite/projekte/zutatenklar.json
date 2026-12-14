@@ -1,12 +1,12 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Platz 1 gebaut, 8 Sprachen und Sprachauswahl, Prüflauf grün. Neue Entwurfs-Frage mit 5 Stilen. Nächstes: empfohlenen Stil umsetzen, dann TestFlight.",
+ "stand": "Konto 2 hat übernommen. Entwürfe neu nach den Design-Regeln vom 14.12.: 5 eigene Stilwelten, Platz 1 mit klarem Abstand zu Yuka und ohne KI-Look (Zweitprüfer: „Agentur“, „klar andere App“). Astra-Abstimmung läuft. Nächstes: Stil „Zutatenverzeichnis“ in der App bauen, dann TestFlight.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 55,
- "naechstes": "Prüflauf mit neuem Stil, dann erste Testversion auf TestFlight (ca. 15.–16.12.2026)",
- "niels_muss": "Nichts nötig. Optional: Frage zum Leitbild beantworten.",
+ "fortschritt": 58,
+ "naechstes": "Stil „Zutatenverzeichnis“ und Platz 1 in der App umsetzen, Astra-Ergebnis einarbeiten, dann Prüflauf und TestFlight (ca. 16.–17.12.2026)",
+ "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
  "leitbild_info": {
   "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
   "icloud": "nein; Abgleich über das Yuka-Konto",
@@ -37,7 +37,7 @@
    "schaetzung": true
   },
   {
-   "titel": "Bau Platz 1 mit 8 Sprachen und Sprachauswahl bis erste Testversion (TestFlight)",
+   "titel": "Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight)",
    "datum": "2026-12-17",
    "status": "läuft",
    "schaetzung": true
@@ -376,10 +376,74 @@
    "titel": "Empfohlenen Grundstil „Klar und kühl“ als Theme der App umsetzen (Kobaltblau, Gelb, serifenlose Schrift)",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Kobaltblau/Gelb, serifenlos, AccentColor; Prüflauf am 15.12. (Tagesgrenze 3 Läufe erreicht).",
+   "ergebnis": "Kobaltblau/Gelb, serifenlos, AccentColor; Prüflauf am 15.12. (Tagesgrenze 3 Läufe erreicht). Ersetzt durch Stil „Zutatenverzeichnis“ (Fassung 2).",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Recipe.swift",
    "stunden": 2,
    "stunden_ist": 0.5
+  },
+  {
+   "nr": 23.6,
+   "phase": "Entwurf",
+   "titel": "Konto 2 übernimmt Zutatenklar (Anweisung Inhaber 14.12. 17:55)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Übernahme-Commit gepusht, Meldung an die Steuerung.",
+   "link": "",
+   "stunden": 0.2,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 23.7,
+   "phase": "Entwurf",
+   "titel": "5 eigene Grundstile nach SOLL 16:30 (Inspiration, eigenes Schriftpaar, Formensprache) + Stilregister",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zutatenverzeichnis (Empfehlung), Kassenbon, Kreidetafel, Prüfstempel, Gewürzregal; im Stilregister eingetragen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/gen_frage2.py",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 23.8,
+   "phase": "Entwurf",
+   "titel": "Bildschirme neu ohne KI-Look, Abstand zu Yuka (sichtbar ≥ 4/6, Aufbau ≥ 3/6), Markenzeichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "4 Bildschirme × 5 Varianten; Platz 1 sichtbar 6/6, Aufbau 4–6/6 anders; Markenzeichen Etikett-Rahmen und Prüfstreifen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/bewertung.md",
+   "stunden": 3,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 23.9,
+   "phase": "Entwurf",
+   "titel": "Feste Bewertung A–F mit zweitem Bewerter (blind) und Gegenproben Graustufen + KI-Look",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweitprüfer: „Agentur“, „klar andere App“; Verlauf-Platz 1 gewechselt auf „Antworten zuerst mit Zählleiste“.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/bewertung.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 23.95,
+   "phase": "Entwurf",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Runde 1 eingereicht (frage-design-zutatenklar-1).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/abstimmung.md",
+   "stunden": 2
+  },
+  {
+   "nr": 23.97,
+   "phase": "Bau",
+   "titel": "Stil „Zutatenverzeichnis“ und Platz 1 aller Bildschirme in der App (eigene Schriften, Linien statt Karten)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 5
   },
   {
    "nr": 24,
@@ -472,6 +536,13 @@
    "repo_pfad": "Apps/Zutatenklar/entwuerfe/auswahl.html",
    "zweig": "claude/zutatenklar-leitbild",
    "beschreibung": "Stil umschaltbar, je Bildschirm Marktführer Yuka zum Vergleich und Empfehlung"
+  },
+  {
+   "titel": "Entwürfe Fassung 2 (5 Stile, 4 Bildschirme × 5 Varianten)",
+   "repo_pfad": "Apps/Zutatenklar/entwuerfe/auswahl2.html",
+   "zweig": "claude/zutatenklar-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-14"
   }
  ],
  "festlegungen": [
