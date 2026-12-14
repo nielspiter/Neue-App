@@ -5,3 +5,4 @@
 | 14.12.2026 19:00 Wien | Inhaber | „Mach wirklich die letzten 23 Apps auch noch hinzu und arbeite diese genauso ab wie alle anderen Apps auch.“ | Projekt laufen angelegt (Steuerung) |
 | 14.12.2026 20:15 Wien | Konto 2 | Startauftrag koordination/start/laufen.md | Leitbild Strava, SOLL, APP, Hürden, Video-Auftrag; Entwürfe begonnen |
 | 14.12.2026 21:25 Wien | Konto 2 | (Wecker/Startauftrag) | Entwürfe fertig, blind zweitbewertet, Platz 1 fest; Übergabe an Teil 2 |
+- 14.12.2026 22:10 · Konto 2 (Teil 2) · Wecker „Stündliche Runde … nächsten Arbeitsschritt erledigen“ · App-Gerüst + alle 6 Bildschirme nach Platz 1, GPS-Aufzeichnung, Hausrunden-Erkennung, 8 Sprachen gebaut; CI-Lauf 49392460143 gestartet.

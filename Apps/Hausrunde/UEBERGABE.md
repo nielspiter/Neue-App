@@ -1,6 +1,6 @@
 # Übergabe Hausrunde (Laufen & Rad) – Konto 2
 
-Stand 14.12.2026 21:25 Wien. Zweig claude/laufen-leitbild (von claude/project-thread-hebc7k). Projekt-id laufen.
+Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-thread-hebc7k). Projekt-id laufen.
 
 ## Erledigt
 - LEITBILD.md (Strava), SOLL.md (Hausrunden, Wochenband, privat, Kein KI-Look), APP.md (Steckbrief, Varianten-Vorschlag).
@@ -13,16 +13,22 @@ Stand 14.12.2026 21:25 Wien. Zweig claude/laufen-leitbild (von claude/project-th
   Auswertung-4 „Heute gegen Bestzeit“ (Abweichungsbalken je km, Höhenprofil, Speichern-Block) · Runden-2 (Startnummer-Zeilen, Mini-Striche, Start aus Zeile) ·
   Verlauf-2 (gestapelte Wochenbänder, Liste mit Herkunft) · Ich-2 (Wochenziel −/+, Plus mit beiden Preisen, „Daten bleiben“). HTML in entwuerfe/quellen/.
 
-## Nächste Schritte (Teil 2)
-1. Auftrage + SOLL.md Nachträge lesen (koordination/auftraege.md).
-2. App-Gerüst nach docs/NEUE_APP_HINZUFUEGEN.md (Vorlage Apps/Restlos; theme.system = .premium, .textRole): project.yml (com.nielspiter.hausrunde, Standort-/Health-Texte,
-   UIBackgroundModes location), Recipe.swift (keine KI nötig; appID hausrunde; Abo hausrunde.premium.yearly/monthly), L10n.swift mit Sprachauswahl (8 Sprachen),
-   Stil-Werte zentral (Startnummer), Menüleiste Heute · Runden · [Start] · Verlauf · Ich. Kein Proxy-Rezept nötig (falls CI eines verlangt: prüfen).
-3. Bildschirme nach Platz 1; GPS-Aufzeichnung (CoreLocation, Auto-Pause), SwiftData-Modelle (Einheit, Punkte, Hausrunde), Hausrunden-Erkennung mit RouteMatcher, HealthKit-Import.
-4. Verbesserungen aus bewertung.md (Zweitbewerter) einbauen; Stile Zielfoto + Höhenlinie ersetzen (KI-Standard) und Stilregister nachziehen.
-5. check_strings, Push ohne [skip ci] → CI prüfen; danach TestFlight-Lauf (einmal).
-6. Astra-Lauf frage-design-laufen-entwurf-1 nachziehen, sobald OpenAI-Guthaben da ist (Hürde in HUERDEN.md).
-7. Varianten-Zeile (APP.md) und scripts/aktive_apps.txt: Bitte an Steuerung schon gemeldet.
+## Bau (Teil 2, 14.12. abends) – Commit 27d607ed
+- App-Gerüst nach Vorlage Pulsbuch (grün gebaut): project.yml (com.nielspiter.hausrunde, Standort im Hintergrund nur während Aufzeichnung, Schriften Oswald/Jost als feste Schnitte, OFL),
+  Recipe.swift (keine KI, Abo hausrunde.premium.yearly/monthly 24,99/3,99, 7 Tage gratis), L10n.swift (Sprachauswahl Wie das iPhone + 8), Views/Style.swift (alle Stil-Werte zentral).
+- Track/Recorder.swift (CoreLocation, Auto-Pause, Live-Erkennung ab 400 m, Live-Abstand), Track/RouteBook.swift (Zuordnung, Bestleistungen, Anstieg, Abschnitte), Library.swift (SwiftData, GPX/CSV), Demo.swift (-seedDemo).
+- Bildschirme nach Platz 1: TodayView (drei Startnummern, Wochenband, Tafel), RecordView, SummaryView, RoutesView (+ RouteDetailView), HistoryView, MeView (+ BestsView), PlanView.
+- Texte: texte/strings*.py → `python3 texte/gen.py Resources` erzeugt alle 8 Sprachen (156 Schlüssel, check_strings grün). Neue Texte nur dort eintragen.
+- docs/hausrunde/privacy.html + support.html. scripts/aktive_apps.txt: Hausrunde ergänzt (sonst baut die CI nicht; Steuerung informiert).
+- Prüflauf CI 49392460143 gestartet – Ergebnis prüfen, Fehler beheben.
+
+## Nächste Schritte (Teil 2/3)
+1. CI-Lauf auswerten, Kompilierfehler beheben (Push ohne [skip ci]), bis grün.
+2. TestFlight-Lauf (einmal am Tag): Workflow „TestFlight“ mit Ordner Hausrunde. Abo-IDs/App-ID in App Store Connect = Teil des Inhabers (docs/EINRICHTUNG.md).
+3. Noch offen im Bau: Sperrbildschirm-Anzeige (Live Activity), Apple Health (braucht Berechtigung in der App-ID → Hürde), Teilen als Bild mit Wohnungs-Schutzzone, Karte in der Auswertung.
+4. Marke (SOLL 19:40/19:50): internationaler Name + Logo mit Astra (Hürde Name), dann Anzeigename nur in texte/strings4.py INFO und Recipe.displayName ändern.
+5. Stile Zielfoto + Höhenlinie ersetzen; Astra-Läufe nachholen (Guthaben wieder da, SOLL 20:20) – nie parallel starten.
+6. Übersetzungen gegenlesen lassen (zweites Modell).
 
 ## Meilensteine (Schätzung)
 Entwürfe fertig 14.12. (erledigt) · TestFlight 22.12. · Rückmeldung/Sprachen 8.1.2027 · App Store 25.1.2027 (nach Ja des Inhabers).
