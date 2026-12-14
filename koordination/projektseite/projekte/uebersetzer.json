@@ -9,7 +9,7 @@
   "von": "1 App-Programmierung › Übersetzer (Konto 2)",
   "ampel": "gruen",
   "fortschritt": 26,
-  "stand": "Erste Fassung gebaut mit Platz 1 (Stil „Lichttisch“): Lesen, Ergebnis zeilenweise mit Bildstreifen, Wort-Detail, Mappe, Wörterbuch, Ich; 8 Sprachen mit Sprachauswahl. Prüflauf (CI) läuft. Astra-Entwürfe stehen noch aus; danach gemeinsame Wahl.",
+  "stand": "Erste Fassung gebaut mit Platz 1 (Stil „Lichttisch“): Lesen, Ergebnis zeilenweise mit Bildstreifen, Wort-Detail, Mappe, Wörterbuch, Ich; 8 Sprachen mit Sprachauswahl. Prüflauf (CI) läuft. Astra-Entwürfe stehen noch aus; danach gemeinsame Wahl. Namensrunde mit Astra gestartet.",
   "stand_datum": "2026-12-14",
   "naechstes": "Prüflauf grün machen, dann TestFlight; Astra-Ergebnis einlesen und gemeinsam bewerten; Name + Logo mit Astra.",
   "niels_muss": "",
@@ -325,6 +325,12 @@
       "ergebnis": "",
       "link": "",
       "stunden": 1
+    },
+    {
+      "titel": "Name international (Claude + Astra, bis 3 Runden)",
+      "status": "läuft",
+      "stunden": 2,
+      "ergebnis": "Claude Runde 1: Ductus, Lectio, Tintra; Astra-Auftrag gestellt"
     }
   ],
   "meilensteine": [
