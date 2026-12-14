@@ -8,10 +8,10 @@
  "aktualisiert": "2026-12-14 20:00 Wien",
  "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 14,
- "stand": "Leitbild CamScanner und Soll „Hausakte“ fertig (eigene Nische gegen Apple 4.3: Ablage + Fristen + Notfallmappe, kein Wasserzeichen, keine Wolke). Video-Auftrag gestellt.",
+ "fortschritt": 20,
+ "stand": "Leitbild CamScanner, Soll „Hausakte“, Aufbau-Variante und eigene Entwürfe fertig (Empfehlung „Registratur“). Astra entwirft gerade unabhängig mit; danach gemeinsame Wahl, dann Bau.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile + je Bildschirm 5 Varianten, Astra-Entwürfe, Abstimmung.",
+ "naechstes": "Astra-Entwürfe einsammeln, gemeinsame Bewertung (bis 3 Runden), Platz 1 bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -118,19 +118,19 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile (Empfehlung „Registratur“: Graphit + Zinnober-Reiter, Hanken Grotesk / Big Shoulders), 7 Bildschirme × 5 Varianten, Platz 1 Summen 87–94",
+   "link": "Apps/Hausakte/entwuerfe/auswahl.html · Zweig claude/scanner-leitbild",
    "stunden": 2
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Entwurfsauftrag eingereiht (frage-design-hausakte-entwurf-1)",
    "link": "",
    "stunden": 2
   },
@@ -404,6 +404,13 @@
   {
    "titel": "Soll-Konzept Hausakte",
    "repo_pfad": "Apps/Hausakte/SOLL.md",
+   "zweig": "claude/scanner-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe v1 (Auswahlseite mit Grunddesign-Wahl)",
+   "repo_pfad": "Apps/Hausakte/entwuerfe/auswahl.html",
    "zweig": "claude/scanner-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
