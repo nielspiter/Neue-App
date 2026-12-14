@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 14.12. 23:00 · Konto 2 (Teil 3) · Stündlicher Wecker („Stündliche Runde … nächsten Arbeitsschritt erledigen …“) · Astra R1 ausgewertet (Stenoblock beruhigt als Grundstil), umgesetzt (bilder-v6), Claude-Blindprüfung „Agentur“ bestanden; einig bei Stil, Start, Abschrift, Ordner, Bezahl; Astra R2 für Aufnahme/Suche/Ich eingereiht.
 - 14.12. 21:45 · Konto 2 (Teil 3) · Stündlicher Wecker („Stündliche Runde … nächsten Arbeitsschritt erledigen …“) · App-Store-Prüfung der Namensvorschläge: Verba (gleiche App vorhanden) und weitere raus, vorläufiger Favorit Ipsis (marke/namen-pruefung.md).
 - 14.12. 18:05 · Konto 2 (Teil 3) · Start Teil 3: „Lies Apps/Wortlaut/UEBERGABE.md … und mach weiter“ · Plenarprotokoll v4 (5 Verbesserungen) und neuer Grundstil Sprecherspur gebaut und blind geprüft: beide noch KI-Standard (Sprecherspur knapp); Annahme vorläufiger Platz 1 Sprecherspur; nächster Schritt Name → Markenidee → Logo (bewertung-runde2.md).
 - 14.12. 17:40 · Konto 2 (Teil 2) · Stündlicher Wecker („Stündliche Runde … nächsten Arbeitsschritt erledigen …“) · Astra gesperrt (OpenAI-Guthaben leer, Hürde schon eingetragen); Erzeuger-Skripte gesichert; Übergabe an Teil 3 geschrieben.

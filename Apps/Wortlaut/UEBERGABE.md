@@ -1,6 +1,15 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Konto 2 Teil 3 (14.12. ~23:00 Wien, Wecker) – zuerst lesen
+- **Astra R1 ausgewertet** (`entwuerfe/abstimmung.md`): Astra wählt Stenoblock „beruhigt“ als Grundstil. Umgesetzt als `steno` ★ (`bilder-v6/`), Claude-Blindprüfung:
+  **„Agentur“ – bestanden** (Sprecherspur dagegen KI-Standard).
+- **Einig (Claude + Astra):** Grundstil Stenoblock beruhigt · Start v3 · Abschrift v2 · Ordner v4 · Bezahl v5. **Offen bis Astra R2** (`frage-design-wortlaut-2`, cznay1 anfrage.txt,
+  Zuordnung `entwuerfe/astra-zuordnung-2.json`): Aufnahme v4/v2, Suche v2/v5, Ich v2/v5. Annahme bis dahin: Aufnahme v4, Suche v2, Ich v2 (Claude R2).
+- **Nächste Runde:** Astra R2 abholen (docs/qualitaet/gegenlesen/frage-design-wortlaut-2.md) → Platz 1 festschreiben → Bau: Recipe.swift-Palette Stenoblock beruhigt
+  (bg #EAF0E8, Text #16223A, Hauptknopf #16223A, Aufnahme #C8322B, Randlinie #2D4E86, Commissioner/Gantari als TTF + UIAppFonts), Bildschirme nach Platz 1,
+  Inhaltsfehler aus abstimmung.md beheben, ein Prüflauf. Parallel Name (Favorit Ipsis, Astra `frage-name-wortlaut-1`).
+
 ## Konto 2 Teil 3 (14.12. ~21:45 Wien, Wecker)
 - App-Store-Prüfung der Namen (Websuche, itunes.apple.com gesperrt): `marke/namen-pruefung.md`. **Verba raus** (es gibt „Verba: AI Meeting Notes“ = fast gleiche App),
   Verbatim/Dicto/Parlo/Sermo/Dixa raus. Vorläufiger Favorit **Ipsis** („ipsis verbis“), Markenprüfung offen.

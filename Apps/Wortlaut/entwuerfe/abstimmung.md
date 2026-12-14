@@ -17,3 +17,11 @@ Randlinie dunkelblau, Hauptknopf dunkelblau, Rot nur Aufnahme, Text 16,5 pt; Bez
 Astra: `frage-design-wortlaut-2` (strittige Bildschirme blind als A/B, Zuordnung `astra-zuordnung-2.json`; Stil X = Stenoblock beruhigt, Y = Sprecherspur).
 Claude: Blindprüfung derselben Bilder (Unter-Agent). **Annahme bis zum Ergebnis:** Grundstil Stenoblock beruhigt; Start v3, Abschrift v2; bei Uneinigkeit Astras Wahl
 (Ausrichtung auf Zielgruppe statt Eigenständigkeit, Abstand trotzdem ausreichend).
+
+## Claude Runde 2 (Blindprüfung, Unter-Agent, nur Bilder `design-wortlaut-2/`) · 14.12. ~23:00 Wien
+- **Stil X (Stenoblock beruhigt): „Agentur“** – erstmals bestanden (schwere schmale Titel in Marineblau auf Salbeigrün, durchgehende Zeitspalte, eckige Rahmen, Sprecherbalken als Zeichen).
+  Stil Y (Sprecherspur): „KI-Standard“ (Inter-artige Schrift, weiße runde Karte, Pillen, Ampelpunkte).
+- A/B: Aufnahme **A = v4** (4,45 : 4,10) · Ordner **A = v4** (4,00 : 3,20) · Suche **A = v2** (4,40 : 4,35) · Bezahl **A = v5** (4,40 : 3,70) · Ich **A = v2** (4,25 : 4,10).
+- **Damit einig mit Astra R1:** Start v3, Abschrift v2, Ordner v4, Bezahl v5, Grundstil Stenoblock (beruhigt). **Noch offen:** Aufnahme (v4/v2), Suche (v2/v5), Ich (v2/v5) → Astra R2.
+- Verbesserungen: ein Einstieg und ein Name („Gespräche“ statt „Mitschriften“), feste eindeutige Farbe je Ordner, Mindestschrift 13 pt (Sprecherschilder, „Zur Stelle“, Einwilligungshinweis dunkler).
+- Fehler: 38 vs. 47 Gespräche; Balkenlängen in Ordner v3 falsch; Elterngespräch zugleich „angehalten“ und fertig; 07:42 vs. 00:07:42; „3 je Woche“ einheitlich; Kleingedrucktes zu klein.
