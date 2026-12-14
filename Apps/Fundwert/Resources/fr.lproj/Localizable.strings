@@ -60,7 +60,7 @@
 "confidence.medium" = "Datation probable";
 "confidence.high" = "Datation bien étayée";
 "expert.auction_house" = "une maison de ventes";
-"expert.certified_appraiser" = "un expert agréé";
+"expert.certified_appraiser" = "un expert assermenté";
 "expert.specialist_dealer" = "un antiquaire spécialisé";
 "expert.none" = "aucun expert nécessaire";
 "channel.auction_house" = "Maison de ventes";
@@ -75,7 +75,7 @@
 "decision.sold" = "Vendu";
 "decision.title" = "Que vas-tu en faire ?";
 "verdict.bargain" = "Bonne affaire";
-"verdict.bargain.d" = "Si ce n'est pas une reproduction, le prix est inférieur à celui auquel ce genre de pièces part vite. Vérifie la marque et l'état avant d'acheter.";
+"verdict.bargain.d" = "Si ce n'est pas une reproduction, le prix est inférieur à ce que ce genre de pièces rapporte rapidement. Vérifie la marque et l'état avant d'acheter.";
 "verdict.fair" = "Prix correct";
 "verdict.fair.d" = "Le prix se situe dans la fourchette estimée. Un peu de marchandage est normal.";
 "verdict.pricey" = "Plutôt cher";
@@ -98,7 +98,7 @@
 "result.advice" = "Conseil";
 "result.channel" = "Meilleure piste";
 "result.search" = "Voir des pièces comparables vendues";
-"result.disclaimer" = "Estimation de l'IA d'après des photos, sans contrôle d'authenticité et sans valeur d'expertise. Fundwert est indépendant et n'est lié à aucune maison de ventes.";
+"result.disclaimer" = "Estimation de l'IA d'après des photos, sans contrôle d'authenticité, et ce n'est pas une expertise. Fundwert est indépendant et n'est lié à aucune maison de ventes.";
 "result.save" = "Ajouter à la collection";
 "result.open" = "Vérifier les détails";
 "appraisal.title" = "Un expert vaut le coup";
@@ -138,7 +138,7 @@
 "flea.row.bought" = "payé";
 "flea.row.skipped" = "demandé";
 "flea.tips.title" = "Comment ça se passe sur le stand";
-"flea.tips.1" = "Sois tôt : les plus belles pièces sont souvent parties avant 9 h.";
+"flea.tips.1" = "Arrive tôt : les plus belles pièces sont souvent parties avant 9 h.";
 "flea.tips.2" = "Demande d'abord, prends la photo ensuite. La plupart des vendeurs ne s'en soucient pas.";
 "flea.tips.3" = "De l'argent liquide en petites coupures facilite le marchandage.";
 "home.lead" = "Content de te revoir dans ton cabinet de curiosités.";
@@ -215,7 +215,7 @@
 "collection.timeline" = "Chronologie";
 "collection.byCategory" = "Par type";
 "collection.badges" = "Distinctions";
-"era.century" = "Siècle %d";
+"era.century" = "%de siècle";
 "era.unknown" = "Sans date";
 "era.today" = "aujourd'hui";
 "dossier.category" = "Type";
@@ -247,7 +247,7 @@
 "badge.dossier.d" = "Tu as rassemblé des photos de preuve pour un objet.";
 "badge.bargain" = "Chasseur de bonnes affaires";
 "badge.bargain.d" = "Acheté sous sa valeur dans une brocante.";
-"badge.collection_10" = "Petit cabinet";
+"badge.collection_10" = "Petit cabinet de curiosités";
 "badge.collection_10.d" = "Dix objets dans la collection.";
 "badge.centuries_3" = "Voyageur du temps";
 "badge.centuries_3.d" = "Des objets de trois siècles.";
@@ -744,7 +744,7 @@
 "row.unclear" = "Valeur incertaine";
 "furniture.total" = "Valeur des meubles ensemble";
 "furniture.total.hint" = "Total séparé pour %d meubles en l'état, non inclus dans le total ci-dessus. Les pièces incertaines et vendues ne sont pas incluses.";
-"next.tab.inquiry" = "Maison de ventes";
+"next.tab.inquiry" = "Enchères";
 "next.tab.listing" = "Annonce";
 "next.send" = "Envoyer ou copier";
 "guide.list.title" = "Guides";
@@ -787,7 +787,7 @@
 "guide.silver.s2.b" = "Des chiffres comme 800 ou 925 indiquent combien de parties pour mille sont de l'argent pur. Avec 925, cela fait 925 parties sur 1000. Sur l'argent allemand ancien, on trouve souvent un croissant de lune et une couronne, la marque usuelle depuis 1888. La signification de chaque poinçon varie selon le pays et l'époque.";
 "guide.silver.s3.h" = "Plaqué n'est pas massif";
 "guide.silver.s3.b" = "Beaucoup de pièces n'ont qu'une fine couche d'argent. Des indices sont des mentions comme « plaqué » ou « silver plate » ou des combinaisons de lettres qui évoquent un revêtement. Là où la couche est usée, un autre métal apparaît. Les pièces plaquées valent en général bien moins que l'argent massif.";
-"guide.silver.s4.h" = "Sois prudent et demande conseil";
+"guide.silver.s4.h" = "Prudence : demande conseil";
 "guide.silver.s4.b" = "Les poinçons sont aussi falsifiés, et un chiffre seul ne prouve rien. Un aimant peut donner un premier indice, car l'argent n'y colle pas, mais d'autres métaux non plus. Pour les pièces qui peuvent avoir de la valeur, un expert ou une maison de ventes est la voie sûre, et beaucoup estiment souvent gratuitement.";
 "guide.copies.title" = "Repérer copies et reproductions";
 "guide.copies.short" = "Des indices qui peuvent plaider contre un original ancien.";
@@ -867,7 +867,7 @@
 "verdict.leave" = "Mieux vaut laisser";
 "verdict.leave.d" = "Le prix dépasse ce que ce genre de pièces rapporte d'ordinaire. N'achète que si ça vaut le prix pour toi, sans penser à la revente, ou marchande dur.";
 "verdict.checkNow" = "Vérifie maintenant : %@";
-"verdict.check.default" = "Regarde la marque au dessous";
+"verdict.check.default" = "Regarde la marque sur le dessous";
 "result.undetermined" = "Pas encore identifié";
 "result.undetermined.d" = "La photo ne montre pas avec certitude ce que c'est, nous n'affichons donc pas encore de valeur. Une photo de la marque ou du dessous aide en général tout de suite.";
 "result.undetermined.retake" = "Prendre encore une photo";

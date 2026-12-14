@@ -247,7 +247,7 @@
 "badge.dossier.d" = "Hai raccolto foto come prova per un oggetto.";
 "badge.bargain" = "Cacciatore di affari";
 "badge.bargain.d" = "Hai comprato sotto valore a un mercatino.";
-"badge.collection_10" = "Piccolo armadio";
+"badge.collection_10" = "Piccola camera delle meraviglie";
 "badge.collection_10.d" = "Dieci oggetti nella collezione.";
 "badge.centuries_3" = "Viaggiatore del tempo";
 "badge.centuries_3.d" = "Oggetti di tre secoli.";
@@ -487,7 +487,7 @@
 "mw.guide.finish.short" = "Perché carteggiare può far perdere valore";
 "mw.guide.finish.title" = "Finitura originale";
 "mw.guide.footer" = "Indizi, non prove. Una singola caratteristica dice poco; solo più indizi insieme danno un quadro. Aggiornato a 11/2026.";
-"mw.guide.intro" = "Come riconoscere età, costruzione e riproduzioni. Conoscenze di base per controllare da solo, anche senza foto e senza abbonamento.";
+"mw.guide.intro" = "Come riconoscere età, costruzione e riproduzioni. Conoscenze di base per controllare in autonomia, anche senza foto e senza abbonamento.";
 "mw.guide.labels.body" = "I fabbricanti marcavano i mobili con punzoni a fuoco, etichette di carta o targhette di metallo. I punti tipici sono sotto la seduta, nei cassetti, sul pannello posteriore e sotto il piano del tavolo. Un marchio assente non prova una riproduzione. Anche un marchio può essere falsificato.";
 "mw.guide.labels.look" = "Illumina con una torcia radente per vedere punzoni a fuoco poco visibili. Fotografa ogni marchio dritto e da vicino.";
 "mw.guide.labels.short" = "Dove i fabbricanti nascondono i marchi";
@@ -590,7 +590,7 @@
 "mw.q.goal.sell.sub" = "Un prezzo giusto e un annuncio già pronto";
 "mw.q.goal.sub" = "La raccomandazione dipende da questo.";
 "mw.q.goal.title" = "Cosa hai in mente?";
-"mw.q.skill.experienced" = "Restauro da solo";
+"mw.q.skill.experienced" = "Restauro in autonomia";
 "mw.q.skill.experienced.sub" = "Anche impiallacciature e finiture";
 "mw.q.skill.none" = "Piuttosto per niente";
 "mw.q.skill.none.sub" = "Calcoliamo con un laboratorio";
@@ -714,7 +714,7 @@
 "backup.short" = "Backup (gratis)";
 "backup.restore" = "Ripristina backup";
 "backup.ready" = "Il backup è pronto";
-"backup.ready.body" = "Il file contiene %d oggetti con foto, foto come prova, note e perizie. Salvalo in File o su iCloud Drive, oppure invialo a te stesso.";
+"backup.ready.body" = "Il file contiene %d oggetti con foto, foto come prova, note e perizie. Salvalo in File o su iCloud Drive, oppure invialo a te.";
 "backup.save" = "Salva file";
 "backup.hint" = "Fundwert non carica il backup da nessuna parte. Contiene oggetti e mobili. Ripristinalo dal menu in alto a destra nella collezione.";
 "backup.restored" = "%d oggetti ripristinati dal backup. Gli oggetti già presenti non sono stati duplicati.";
@@ -738,7 +738,7 @@
 "ask.s.history" = "Dimmi di più su stile e origine.";
 "ask.s.appraiser" = "Cosa dovrei chiedere a un perito?";
 "verdict.below" = "Sotto la stima";
-"sample.answer" = "Per la porcellana dipinta bastano acqua tiepida con una goccia di detersivo per piatti e uno spazzolino morbido. Non in lavastoviglie: calore e detersivo intaccano smalto e doratura. Non incollare da solo la piccola scheggiatura sul bordo del coperchio: riduce il valore più del danno stesso. Non impilarlo e tienilo al riparo dalla luce diretta del sole.";
+"sample.answer" = "Per la porcellana dipinta bastano acqua tiepida con una goccia di detersivo per piatti e uno spazzolino morbido. Non in lavastoviglie: calore e detersivo intaccano smalto e doratura. Non incollare per conto tuo la piccola scheggiatura sul bordo del coperchio: riduce il valore più del danno stesso. Non impilarlo e tienilo al riparo dalla luce diretta del sole.";
 "home.mode.furniture.short" = "Tenere, restaurare o vendere?";
 "next.first.hint" = "Tocca «Valuta un oggetto» in basso a destra.";
 "row.unclear" = "Valore incerto";
@@ -806,7 +806,7 @@
 "guide.care.s2.h" = "Cosa non fare";
 "guide.care.s2.b" = "Niente lavastoviglie, niente acqua calda, niente abrasivi e niente prodotti chimici. Non lucidare via la patina, la superficie invecchiata di argento o bronzo, perché spesso fa parte del valore. Non incollare nulla, non ridipingere e non togliere vecchie etichette, adesivi o numeri.";
 "guide.care.s3.h" = "Mettere in sicurezza i pezzi danneggiati";
-"guide.care.s3.b" = "Conserva cocci e parti staccate e tienili insieme al pezzo. Non incollarli da solo, perché la colla rende più difficile una successiva riparazione professionale. Tieni il pezzo con le mani pulite nel punto più robusto, mai per il manico o il bordo.";
+"guide.care.s3.b" = "Conserva cocci e parti staccate e tienili insieme al pezzo. Non incollarli per conto tuo, perché la colla rende più difficile una successiva riparazione professionale. Tieni il pezzo con le mani pulite nel punto più robusto, mai per il manico o il bordo.";
 "guide.care.s4.h" = "Conservare bene";
 "guide.care.s4.b" = "Conserva i pezzi all’asciutto, al riparo dalla polvere e lontano dal sole diretto o dal riscaldamento. Avvolgi porcellana e vetro singolarmente in carta o panno morbido. Quadri e carta non vanno in cantine umide o soffitte calde. Non scrivere nulla sul pezzo stesso.";
 "guide.selling.title" = "Vendere: le opzioni in sintesi";
@@ -818,7 +818,7 @@
 "guide.selling.s3.h" = "Antiquario";
 "guide.selling.s3.b" = "Un antiquario di solito paga subito, ma compra a un prezzo che lascia spazio al suo margine. È comodo ma spesso rende meno. Per i pezzi più grandi, chiedi più di un’offerta e confronta con calma.";
 "guide.selling.s4.h" = "Tra privati, mercatino, annunci";
-"guide.selling.s4.b" = "Al mercatino o tramite un portale di annunci risparmi le commissioni ma fai tutto da solo. Non avere fretta di vendere pezzi che sembrano di valore. Fai prima una valutazione e mantieni onesta la descrizione. Non accettare pagamenti che ti sembrano strani.";
+"guide.selling.s4.b" = "Al mercatino o tramite un portale di annunci risparmi le commissioni ma fai tutto tu. Non avere fretta di vendere pezzi che sembrano di valore. Fai prima una valutazione e mantieni onesta la descrizione. Non accettare pagamenti che ti sembrano strani.";
 "guide.row" = "Guide: marchi, porcellana, argento, copie";
 "guide.row.d" = "Brevi spiegazioni, offline e senza IA.";
 "guide.footer" = "Conoscenze generali di base, non un’identificazione del tuo pezzo. Per i pezzi di valore chiedi a un esperto.";
