@@ -24,3 +24,32 @@ Regel: höchstens 6 Bau-Chats gleichzeitig, Konto 2 bis ca. 90 % Wochenverbrauch
 | 4 Technik › Mac Bau-Rechner | session_017o49zEqTzFFDXXMdttn1D4 | Spiegel | – |
 
 Archiv (umbenannt „Z Archiv › …“): Apps · Alle · Teil 4; kurzlebige Spiegel von Kartenwert, Blutdruck, Mitschrift, Trainings-Tagebuch, Fangbuch (ersetzt durch Bau-Chats).
+
+
+## Übernahme aller Apps bis Mi 16.12.2026 9:00 Wien (Anweisung des Inhabers, an-zweiten-zugang.md 17:55/18:25; angelegt 14.12. 15:14 UTC vom Chat „1 App-Programmierung › Schlaf-Tagebuch“)
+
+Jeder App-Chat baut (kein Spiegel mehr) und hat einen eigenen stündlichen Wecker „Wecker › <Name> (stündlich)“ (persistent_session_id). Startaufträge: koordination/start-konto2/<id>.md. Neue Chats ohne Wartegrenze (Konto 2 bis ca. 90 %). Startet ein Chat einen Nachfolger, legt er den Wecker für den Nachfolger neu an und trägt ihn hier ein.
+
+| Titel (1 App-Programmierung › …) | Sitzung | Zweig | Wecker |
+|---|---|---|---|
+| Kartenwert (Teil 2) | session_017o49zCvHtnim72XUZtALup | claude/kartenwert-leitbild | trig_01BJPrBzrz2C5kcgP9B5rSoS |
+| Blutdruck-Tagebuch | session_017o49zASTGWJtfXX42Syp3v | claude/blutdruck-leitbild | trig_01Gb11jPumiwLsJoQtkTMVHj |
+| GainPlate (Kalorama) | session_017o49zACtCwmMvWV1NiMyHk | claude/gp-0356-auswahl | trig_01NBmHqbhN8kxwjBT86ddLXH |
+| Mitschrift (Wortlaut) | session_017o49zETVPxiqqS3jByZcgF | claude/mitschrift-leitbild | trig_01Civtm5Cpk8DqAw58bB8nfb |
+| Trainings-Tagebuch (Teil 2) | session_017o49zBpwuTe2Ru4Rvs7JdW | claude/training-leitbild | trig_01J8UwJofN81A77nhbrNbeNH |
+| Jagd-Karte | session_017o49zAaicZh8vWFHXsVNs2 | claude/jagdkarte-leitbild | trig_01AYhwPVcZ7AZwfJxFg1VD7g |
+| Bibel & Glaube (Teil 2) | session_017o49zCqviE2DxRt32i94BC | claude/bibel-leitbild | trig_01F3sG9uUiLXkb4ez3TL6KBQ |
+| Fangbuch | session_017o49zEqvXA5w7TdE53Fh1M | claude/fangbuch-leitbild | trig_01Msun8cibvkQnN3sJBegTau |
+| Angebote & E-Rechnung (Teil 2) | session_017o49zEQ9jRNFa34JNJ5kHr | claude/handfest-erechnung | trig_01KCaofbrNNAF65HpncCUNno |
+| Schlaf-Tagebuch | session_017o49zErXj4gLRSN6dtQV8f | claude/schlaf-leitbild | trig_01UeFxyf9ZyB5jGqjuo5Huu1 |
+| Wiederwert | session_017o49zEeGnLs3xLxMSi3ucV | claude/project-thread-e4wcma | trig_01CTS8CWFZmQujbnwaCUNRgv |
+| Wandklar | session_017o49zAedkNTHN77yjoRn4t | claude/wandklar-leitbild | trig_016MuD39RsZ5BdvJKBfqQVrW |
+| Zyklus & Baby | session_017o49zBdFh376VVESdpFZfE | claude/zyklus-leitbild | trig_01FiqX5qcWSukwSRaH6TFwRn |
+| Fundwert (Antiquitäten) | session_017o49zCxbopjR5agTNZvkcd | claude/fundwert-leitbild | trig_015dEMXz6WWNXjFHGuGDu8iy |
+| Einrichten mit KI | session_017o49zCx5JNRexgEtKxQtNe | claude/einrichten-leitbild | trig_012doHr4mmpL1USsxpfQCRRL |
+| Rezepte & Wochenplan | session_017o49zBg1PEh34MVhWKHms4 | claude/rezepte-leitbild | trig_01LZpoWnULvpqyLBgWE96Sjd |
+| Zutatenklar | session_017o49zCF2zW1MK8LoGxYyBr | claude/zutatenklar-leitbild | trig_012dVNb8kEE7UeqKSU8DqSkn |
+| Schwangerschaft | session_017o49zB1PRe6aXvt3phKQum | claude/schwangerschaft-leitbild | trig_011zYDLEuB4K7qi6uTmRTar2 |
+| Paket-Verfolgung | session_017o49zE7xtiPf4jT7YNxud3 | claude/paket-leitbild | trig_015Ycq3HGdwDt6Zn3dRaVFPd |
+| Fahrtenbuch | session_017o49zAVJRzcxdoN3VTjhGg | claude/fahrtenbuch-leitbild | trig_01TCUBxGFRm9jSF1tZYA4ZUy |
+| Hilfsmittel: Videos der Marktführer lesen | session_017o49zCz9p5ZS6LZsnz84Ku | claude/project-thread-hebc7k | (folgt) |
