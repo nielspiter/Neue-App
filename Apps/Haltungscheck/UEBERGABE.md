@@ -13,6 +13,8 @@
 - App-Store-Fotos je Sprache: Zeilen `s-<sprache>-…` in `screenshots.txt` (Startargument `-app.language`), Lauf 49300414632.
 - Offen aus der Durchsicht: Kern-Bildschirme (Bezahlseite, Einstellungen, „Alle Daten löschen“) zeigen in FR–PL Englisch bis zur Kern-Aufgabe; `APP.md` beschreibt noch die alte Foto-App (Datenblatt nachziehen); Platzhalter Name/Anschrift auf den Webseiten.
 
+- **16:10 Wien:** Entwurfsseite neu (`entwuerfe/auswahl.html`, `bauen2.py`, `empfehlung.json`). Gebaut: Grunddesign „Nachtstudio“ (Recipe.swift, dunkel erzwungen), neues Symbol (`icon_motif.py`), Bildschirme nach Empfehlung (`Sources/Log/Views/*`, `NextUp.swift`); Prüflauf 49313224731 grün. TestFlight 49316308757 und Fotos 49316313873 gestartet. Nicht gebaut: helle Kapsel hinter dem aktiven Reiter (bräuchte Kern).
+
 ## Nächste Schritte
 1. ~~Prüflauf~~, ~~TestFlight~~, ~~Store-Texte~~ erledigt. Store-Fotos prüfen und ablegen.
 2. `APP.md` auf Satzbuch/Tagebuch nachziehen (Datenblatt unverändert gültig prüfen).

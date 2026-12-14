@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 16:10 · Konto 1 · Steuerung (auftraege.md 15:00): „Entwurfsseiten NEU aufbauen … Grunddesign wählen … 5 Varianten … danach mit beiden Empfehlungen bauen“ · Ergebnis: entwuerfe/auswahl.html neu (5 Grunddesigns, 7×5 Varianten), Nachtstudio + empfohlene Bildschirme + neues Symbol gebaut, Prüflauf 49313224731 grün (49 Tests), TestFlight 2 und Store-Fotos gestartet
 - 14.12. 14:55 · Konto 1 · (Schritt) · Ergebnis: Prüflauf grün (49 Tests), Übersetzungen gegengelesen (4 Korrekturen), TestFlight 1.0 (145) hochgeladen, App-Store-Texte 8 Sprachen, Datenschutz-/Hilfeseite, Store-Fotos je Sprache gestartet
 - 14.12. 14:45 · Konto 1 · Startauftrag koordination/start/training.md („weiter bis zur Veröffentlichungsreife; mehrsprachig mit Sprachauswahl“) · Ergebnis: Sprachauswahl + 8 Sprachen, Name Satzbuch und Preis 2,99/21,99 € als Annahme, Prüflauf 49292082874 gestartet, Projektseiten-Datei training.json
 - 14.12. 04:05 · Konto 2 · (Schritt) · Ergebnis: Fragebogen aufs Tagebuch umgestellt (Ort, Tage pro Woche statt Übungsauswahl); neue Seite „Dein Start“ (`DiaryPlanView`) schlägt Einsteiger-Pläne vor und legt sie auf Wunsch als Routinen an; FRAGE Mac-Prüflauf an die Steuerung (Empfehlung ja)
