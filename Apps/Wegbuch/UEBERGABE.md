@@ -4,6 +4,13 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 abends (Konto 2): **Marke + Recherche.** Name „Wegbuch“ fällt durch (deutsch, SOLL 19:50). Claude-Seite fertig (`marke/`): Platz 1 **Kilovia**,
+  2 Etapo, 3 Balizo; Markenidee Kilometerstein mit gelber Kappe; 3 Symbole (Empfehlung Kilometerstein). App Store/Domains/Marken hier gesperrt → Hürde.
+  Astra-Auftrag `frage-name-wegbuch-1` in der Warteschlange. Danach blinde gemeinsame Bewertung (Namen + Symbole), Ergebnis ohne Rückfrage übernehmen,
+  dann Grundstil/Texte/Symbol in der App anpassen (Anzeigename in project.yml, L10n „app.name“).
+  Recherche (`RECHERCHE.md`, `video-liste.md`): 48 Quellen, 46 Bewertungen, 62 Hilfeartikel, 22 Videos (an Video-Chat, cznay1 docs/leitbild/videos/auftraege.md).
+  Größte Lücke laut Funktionsvergleich: automatische Fahrterkennung; kleiner: Fahrt aufteilen, Fahrzeug wechseln, Rückfahrt, Berichts-Erinnerung, Kurzbefehle.
+  Hürden in `koordination/HUERDEN.md` (Steuerberater, Marke, Werbetexte/Österreich).
 - 14.12.2026 (Konto 2): **App auf Platz 1 umgebaut** (nicht kompiliert): `Sources/Views/WegStyle.swift` (5 Stile als Enum `WegStil`, Standard Wegweiser,
   Schlüssel `wb.stil`), `WegGlyphs.swift` (eigene Strich-Symbole), `ClassifyView.swift` (Einordnen mit „weil: …“, Regel `Rules.suggestionBasis`),
   eigene Menüleiste statt Kern-`TabShell`, Schrift Sofia Sans in `Resources/Fonts` (OFL), 91 neue Texte in 8 Sprachen, check_strings OK.
