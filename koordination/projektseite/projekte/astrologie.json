@@ -8,8 +8,8 @@
  "aktualisiert": "2026-12-14 Wien",
  "von": "1 App-Programmierung › Astrologie (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Soll-Konzept fertig (Himmel per Kamera, Foto-Tagebuch mit Transiten, alles auf dem Gerät). Namenssuche läuft (Claude-Vorschläge fertig, Astra beauftragt).",
+ "fortschritt": 15,
+ "stand": "Soll fertig; Horoskop-Rechnung auf dem Gerät gebaut und geprüft (max. 0,17° Abweichung). Namenssuche läuft (Claude fertig, Astra eingereiht).",
  "stand_datum": "2026-12-14",
  "naechstes": "Name mit Astra abstimmen, dann Markenidee, Logo, 5 Grundstile und Bildschirm-Entwürfe; parallel App-Ordner und Horoskop-Rechnung bauen.",
  "niels_muss": "",
@@ -355,6 +355,17 @@
    "titel": "Hürde: Name/Marke prüfen (DPMA/EUIPO/USPTO, App-Store-Name)",
    "status": "offen",
    "stunden": 1
+  },
+  {
+   "nr": 37,
+   "phase": "Bau",
+   "titel": "Horoskop-Rechnung auf dem Gerät (Planeten, Mond, Mondknoten, Aszendent, MC, Häuser Placidus/ganze Zeichen, Aspekte)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Swift-Rechnung + Tests; Python-Referenz gegen PyEphem an 400 Zeitpunkten 1925–2045: max. 0,17° (Saturn), Mond 0,085°, Aszendent 0,007°. Swift noch nicht in der CI übersetzt (kommt mit dem App-Ordner).",
+   "link": "Apps/Astrologie/Sources/Astro (Zweig claude/astrologie-leitbild)",
+   "stunden": 3,
+   "stunden_ist": 1
   }
  ],
  "meilensteine": [
