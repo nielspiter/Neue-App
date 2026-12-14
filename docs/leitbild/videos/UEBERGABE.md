@@ -30,13 +30,11 @@
   lauf.py steht jetzt standardmäßig auf BACKEND=studio. Vertex nimmt den AI-Studio-Schlüssel nicht (401) – nicht mehr benutzen.
 - Lauf `ZIEL=45 CAP_USD=250 PAR=10` läuft (Protokoll im Arbeitsordner der Sitzung, Kosten in kosten.csv).
 - 485 neue Links in nachsuche.md (Wozu „Nr. 2 …“/„Nr. 3 …“ bzw. Nr. 1–3 für Baukasten-Apotheke/-Friseur/-Kern). Suchgrenze 200 je Runde erreicht.
-  NOCH OFFEN (Nr. 2/3), Stand 14.12. ~20:30 UTC (dritte Runde: Wegbuch, Wohnidee, Zutatenklar, Pendelplan, Monatsrest, Verabredet, Wortfang,
-  Zeilenweise, Hausrunde, Schaltpult, Vorfahrt, Mitklage erledigt): Fangbuch (Fishangler/FishVerify), Wandklar (Testo Smart/Mold Busters),
-  GainPlate (MacroFactor/MyFitnessPal), Wiederwert (Kleinanzeigen/eBay). Danach nur noch Lücken einmal nachsuchen.
-  Neue Lücken Runde 3: 2houses 2, Zutobi 5, TV Remote 0 (6 Ersatz), ClaimMoney 8 (nur Reviews), Flightright 6, CodeCheck 9, Open Food Facts 9, Interior AI 11.
-  Lücken (kaum Videos auf YouTube, nur noch 1 Versuch, dann als Lücke benennen): Curio 0, Parcel 0, Folkerts-App 0 (11 Ersatz), Glorify 9, Flora Incognita 10,
-  Pillow 6, SleepScore 9, 17TRACK 9, Ludex 11, The Pattern 4, autoDNA 4, What to Expect 3, BabyCenter 4, Mela 4, flowkey 0, Yousician 10,
-  CleanMyPhone 10, Clever Cleaner 13, Medscape 11, Geizhals 9, getquin/Parqet 14. Baukasten: WINAPO 10/45 (kaum öffentlich), awinta 3, ADG 0, Salonized 17/45 (meist NL), Shore 12.
+  LINKSUCHE ABGESCHLOSSEN (Stand 14.12. ~21:30 UTC, vierte Runde inkl. einmaliger Lücken-Nachsuche). Alle Apps haben Links für Nr. 2/3.
+  Bleibende Lücken (YouTube hat nicht mehr; nicht erneut suchen): Curio 0, Parcel 2, FishVerify 3, What to Expect 4, The Pattern 6, Mela 6,
+  BabyCenter 7, 2houses 2, Zutobi 5, TV Remote 0 (6 Ersatz), Folkerts-App 0 (11 Ersatz), Flightright 6, ClaimMoney 8, SleepScore 9, Glorify 9,
+  CodeCheck 9, Open Food Facts 9, Flora Incognita 10, Geizhals 11, Ludex 11, Interior AI 11. Baukasten: WINAPO 10/45 (kaum öffentlich), awinta 3,
+  ADG 0, Salonized 17/45 (meist NL), Shore 12. Weitere Linksuche nur auf ausdrücklichen Auftrag.
   Tipp: WebSearch mit allowed_domains ["youtube.com"] statt „site:“.
 
 ## STAND 14.12.2026 ~19:05 UTC (Teil 3)

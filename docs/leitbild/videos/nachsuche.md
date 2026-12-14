@@ -219,6 +219,8 @@ Ablage: `docs/leitbild/videos/Astrologie/`.
 | 34 | Can Astrology Help You Find Your Perfect Match? (The Pattern) | https://www.youtube.com/watch?v=_-j6ydGOlKE | Nr. 3 The Pattern: Partner-/Kompatibilitaets-Funktion |
 | 35 | The Pattern App Says I'm Hardworking and Reliable! | https://www.youtube.com/watch?v=9ml9grmvwX0 | Nr. 3 The Pattern: Selbsttest Persoenlichkeitstexte |
 | 36 | The Pattern App: Help Center | https://www.youtube.com/watch?v=sED8PAlyQck | Nr. 3 The Pattern: Hilfe-Bereich in der App |
+| 37 | The Pattern Une application d'astrologie qui vous espionne. De l'ingénierie social.e | https://www.youtube.com/watch?v=a3Wngpgf4DY | Nr. 3 The Pattern: kritischer Blick auf die App (französisch) |
+| 38 | Watch Channing Tatum Get Spooked Over Eerie Astrology App | https://www.youtube.com/watch?v=D1JUBjDMV_0 | Nr. 3 The Pattern: Bericht über die virale Wirkung der App (englisch) |
 
 ## 2026-12-14 | Autolupe (Ordner Autolupe) | Leitbild carVertical (Fahrzeughistorie per VIN), Abgleich CARFAX, AutoDNA
 
@@ -269,6 +271,17 @@ Ablage: `docs/leitbild/videos/Autolupe/`.
 | 46 | What will you find in the autoDNA vehicle history report? | https://www.youtube.com/watch?v=b3NBMIToC3k | Nr. 3 autoDNA: Inhalt des Berichts (Short, Anbieter) |
 | 47 | Check VIN number with autoDNA.com - more than 26 ... | https://www.youtube.com/watch?v=XWB4aN-sZsM | Nr. 3 autoDNA: VIN-Abfrage auf der Seite (Anbieter) |
 | 48 | Check VIN number with autoDNA.com - more than 26 ... | https://www.youtube.com/watch?v=cqGEVdUUvbY | Nr. 3 autoDNA: VIN-Abfrage (Anbieter, zweite Fassung) |
+| 49 | Der Kauf eines Autos kann eine riskante Angelegenheit sein - besuchen Sie autoDNA.de | https://www.youtube.com/watch?v=KYB8OhJ5_gM | Nr. 3 autoDNA: deutsches Werbevideo, zeigt den Dienst |
+| 50 | When you're buying a used car - visit autoDNA.com to get the full story | https://www.youtube.com/watch?v=LUPc0St_2iM | Nr. 3 autoDNA: Werbevideo, was der Bericht zeigt |
+| 51 | Before buying a used car - visit autoDNA and find out its true story | https://www.youtube.com/watch?v=ldAumwoO9dw | Nr. 3 autoDNA: Werbevideo (englisch) |
+| 52 | So, autoDNA.com, VIN number - before buying a used car visit autoDNA and find out its true story | https://www.youtube.com/watch?v=8kLMsWHsuPE | Nr. 3 autoDNA: Werbevideo, Abfrage per Fahrgestellnummer |
+| 53 | Buying a used car can be a risky business - visit autoDNA to get the full story | https://www.youtube.com/watch?v=zjemlX4q-io | Nr. 3 autoDNA: Werbevideo (englisch) |
+| 54 | Before buying a used car - visit autoDNA.com and find out its true story | https://www.youtube.com/watch?v=XWl6_ixlpLY | Nr. 3 autoDNA: Werbevideo (englisch) |
+| 55 | AutoDNA - jak czytać raport historii pojazdu? | https://www.youtube.com/watch?v=wLeLw057frs | Nr. 3 autoDNA: wie man den Bericht liest (polnisch) |
+| 56 | Raport Historii Pojazdu autoDNA - z jakich elementów się składa? | https://www.youtube.com/watch?v=7gEG5RlzzkY | Nr. 3 autoDNA: Aufbau des Berichts (polnisch) |
+| 57 | Sprawdzenie VIN za darmo w autoDNA - ile trwa i kiedy warto | https://www.youtube.com/watch?v=dhI7iX749zg | Nr. 3 autoDNA: kostenlose Fahrgestellnummer-Prüfung (polnisch) |
+| 58 | Sprawdź VIN za darmo | https://www.youtube.com/watch?v=9A_FtjI116c | Nr. 3 autoDNA: Gratis-Prüfung als Einstieg vor dem Bezahlbericht (polnisch) |
+| 59 | Automarket i autoDNA - sprawdzanie historii auta | https://www.youtube.com/watch?v=frd0l7KLATM | Nr. 3 autoDNA: Kurzvideo, Prüfung der Autohistorie (polnisch) |
 
 ## 2026-12-14 | Bauchgefuehl (Ordner Bauchgefuehl) | Leitbild Pregnancy+ / Schwangerschaft+ (Philips), What to Expect, BabyCenter, Nara Baby
 
@@ -293,6 +306,10 @@ Ablage: `docs/leitbild/videos/Bauchgefuehl/`.
 | 25 | BabyCenter's Pregnancy & Parenting App for Android | https://www.youtube.com/watch?v=dWceZ5ZU55E | Nr. 3 BabyCenter: App-Vorstellung Android |
 | 26 | My Pregnancy & Baby Today by BabyCenter | https://www.youtube.com/watch?v=PUfm3ct4dpU | Nr. 3 BabyCenter: App-Vorstellung |
 | 27 | Say hello to a fresh new look! BabyCenter | https://www.youtube.com/watch?v=vTt9wUSH_Wk | Nr. 3 BabyCenter: neues App-Design (Anbieter) |
+| 28 | Top 10 Free Pregnancy Apps to Install in 2025 | https://www.youtube.com/watch?v=Jkg26M2a9hA | Nr. 2 What to Expect: Kurzvideo, App in der Bestenliste (auch BabyCenter) |
+| 29 | APLICATIVO QUE USO NA GRAVIDEZ - BabyCenter Brasil | https://www.youtube.com/watch?v=A9g7gqUy8Nc | Nr. 3 BabyCenter: Nutzerin zeigt die App (portugiesisch) |
+| 30 | APLICATIVO BABY CENTER PARA MAMÃES DE PRIMEIRA VIAGEM / Receitas da Amélia | https://www.youtube.com/watch?v=ndI--Cqxvdg | Nr. 3 BabyCenter: App für Erstgebärende vorgestellt (portugiesisch) |
+| 31 | Aplicación Recomendada Para El Embarazo - Baby Center App | https://www.youtube.com/watch?v=CWRj223A0cw | Nr. 3 BabyCenter: App-Empfehlung mit Rundgang (spanisch) |
 
 ## 2026-12-14 | BibelGlaube (Ordner BibelGlaube) | Leitbild YouVersion Bible App (Bibel-App), Abgleich Glorify/Hallow nur 1–2
 
@@ -487,6 +504,21 @@ Ablage: `docs/leitbild/videos/Fangbuch/`.
 | 25 | Trying out the Navionics maps in Fishbrain | https://www.youtube.com/watch?v=3e015zc6cnA | Navionics-Karten |
 | 26 | Quick Check - Fishbrain Fishing App | https://www.youtube.com/watch?v=p4ualW-1cWQ | Kurzcheck |
 | 27 | BEST FISHING HACK? Does This App Actually Give Fishing Locations? - Series Episode 1 | https://www.youtube.com/watch?v=UxL3SKTm3DU | Spots im Praxistest |
+| 28 | FishAngler Quick Tips: Forecast Feature | https://www.youtube.com/watch?v=luN6Nk910w4 | Nr. 2 Fishangler: Vorhersage-Funktion (Wetter, Wind, Wellen, Wassertemperatur) in der App |
+| 29 | FishAngler Quick Tips: Maps Feature | https://www.youtube.com/watch?v=Zq5YbLZCqxc | Nr. 2 Fishangler: Karten-Funktion mit Fang-Pins und Filter |
+| 30 | FAQs - How to select your fishing region on the FishAngler App | https://www.youtube.com/watch?v=_SKrpclgJRM | Nr. 2 Fishangler: Angelregion in der App einstellen |
+| 31 | FishAngler Quick Tips: How to Manage Your Profile | https://www.youtube.com/watch?v=3eg34aMGDts | Nr. 2 Fishangler: Profil verwalten über das Menü Mehr |
+| 32 | FishAngler Quick Tips: How to use the TackleBox Feature | https://www.youtube.com/watch?v=yru1-jgZA0Q | Nr. 2 Fishangler: Tackle-Box-Funktion (Ausrüstung verwalten) |
+| 33 | FishAngler X Cast Mag | https://www.youtube.com/watch?v=_r62wXOskuI | Nr. 2 Fishangler: Magazin-Team nutzt die App zur Spotwahl in Florida |
+| 34 | Drove 1 hour chasing a hot spot I found on the FishAngler App - was it worth it | https://www.youtube.com/watch?v=17x0vT4UwjI | Nr. 2 Fishangler: Nutzer zeigt Karte, beißende Arten und Wetter in der App, dann Praxistest |
+| 35 | FishVerify: #1 Fish Identification App | https://www.youtube.com/watch?v=mbLC0Z3J4QU | Nr. 3 FishVerify: Vorstellung: Fisch per Foto bestimmen plus lokale Fangvorschriften |
+| 36 | FishVerify: Identify Fish with an App | https://www.youtube.com/watch?v=25d8i4LMCnw | Nr. 3 FishVerify: KI-Fischbestimmung per Foto in der App |
+| 37 | Mobile identification app makes fishing smarter | https://www.youtube.com/watch?v=5dRDgYdN730 | Nr. 3 FishVerify: Bericht über die Bestimmungs-App (vermutlich FishVerify, prüfen) |
+| 38 | Fishing App Showdown | https://www.youtube.com/watch?v=_2eXJjwCPRM | Nr. 2 Fishangler: Vergleich Angel-Apps (Short; FishAngler-Bezug prüfen) |
+| 39 | I Tested Fishing Apps So You Don't Have To | https://www.youtube.com/watch?v=oWgSXLvQP1w | Nr. 2 Fishangler: Vergleichstest mehrerer Angel-Apps |
+| 40 | Find new fishing spots with FishAngler App! | https://www.youtube.com/watch?v=V-UxFbjyz9A | Nr. 2 Fishangler: Short: neue Angelplätze in der App finden |
+| 41 | Found a crappie house just by checking nearby catches on the FishAngler App | https://www.youtube.com/watch?v=ent0qE0Z7bc | Nr. 2 Fishangler: Nutzer findet Spot über Fänge in der Nähe in der App |
+| 42 | Ever roll up on a new spot and think what should I throw here | https://www.youtube.com/watch?v=kN0wJz-Yvyc | Nr. 2 Fishangler: Lokale Fangberichte in der App zeigen, welche Köder am Spot gehen |
 
 ## 2026-12-14 | Fundwert (Ordner Fundwert) | Leitbild AntiqSnap (antique identifier), Abgleich Curio, Relic
 
@@ -555,6 +587,36 @@ Ablage: `docs/leitbild/videos/GainPlate/`.
 | 25 | What AI Photo Calorie Tracker Is Most Accurate? (CalAI vs. Snap Calorie vs. MORE) | https://www.youtube.com/watch?v=ZoirXvRf9yc | Vergleich Genauigkeit |
 | 26 | How Accurate is Cal AI? | https://www.youtube.com/watch?v=Smw49EoRPW0 | Genauigkeit (Short) |
 | 27 | Cal AI Just Changed How I Track Food | https://www.youtube.com/watch?v=fFlVe0BpCag | Erfahrung/Funktionen |
+| 28 | How to Setup MacroFactor the First Time | https://www.youtube.com/watch?v=HTOmVtR9UZw | Nr. 2 MacroFactor: Ersteinrichtung der App |
+| 29 | Get Lean with MacroFactor App - Easy Setup Tutorial for Weight Loss | https://www.youtube.com/watch?v=hYf9rC5DAIk | Nr. 2 MacroFactor: Einrichtung fürs Abnehmen |
+| 30 | How To Set Macro Goals in MacroFactor Tutorial | https://www.youtube.com/watch?v=yALJM9UoB6E | Nr. 2 MacroFactor: Makro-Ziele festlegen |
+| 31 | How To Manually Adjust Macros in MacroFactor Tutorial | https://www.youtube.com/watch?v=S9GbLvpYJJ8 | Nr. 2 MacroFactor: Makros von Hand anpassen |
+| 32 | How To Log Meals Faster in MacroFactor Tutorial | https://www.youtube.com/watch?v=2rBlowsYNF4 | Nr. 2 MacroFactor: Mahlzeiten schneller eintragen |
+| 33 | How to Gain Muscle Using MacroFactor (On-Screen Walkthrough) | https://www.youtube.com/watch?v=RoM9Qk18HLE | Nr. 2 MacroFactor: Bildschirm-Rundgang Muskelaufbau |
+| 34 | How To Use Barcode Scanner in MacroFactor Tutorial | https://www.youtube.com/watch?v=QoFQb6DcX-0 | Nr. 2 MacroFactor: Barcode-Scanner |
+| 35 | How To BUILD A RECIPE In MacroFactor (QUICK und EASY) 2026 | https://www.youtube.com/watch?v=ZI5Dl4xgySk | Nr. 2 MacroFactor: Rezept anlegen |
+| 36 | MacroFactor Review - The Final Answer | https://www.youtube.com/watch?v=1LdpuG2M90w | Nr. 2 MacroFactor: Langzeit-Review (500 Tage) |
+| 37 | MacroFactor - My #1 Pick For Macro Tracking (Unsponsored) | https://www.youtube.com/watch?v=qSayi6Dt3To | Nr. 2 MacroFactor: Review mit App-Funktionen |
+| 38 | Beginner's Guide To MacroFactor - FULL TUTORIAL | https://www.youtube.com/watch?v=eFmWpNOxHQc | Nr. 2 MacroFactor: komplettes Anfänger-Tutorial |
+| 39 | I Put MacroFactor's AI Calorie Tracking To The Test | https://www.youtube.com/watch?v=ZzzUDdn7X-c | Nr. 2 MacroFactor: Foto-KI-Erfassung im Test |
+| 40 | The Beginners Guide to Macrofactor | https://www.youtube.com/watch?v=98z6yKwSZNM | Nr. 2 MacroFactor: Anfänger-Rundgang |
+| 41 | Jeff Nippard's MacroFactor Macro Tracker App - Worth It? | https://www.youtube.com/watch?v=NYy7KltyJIo | Nr. 2 MacroFactor: Review, Preis/Abo-Frage |
+| 42 | 1 Year Honest Review Of MacroFactor App - Is It Worth It? | https://www.youtube.com/watch?v=OJvmFx0_bik | Nr. 2 MacroFactor: Review nach 1 Jahr |
+| 43 | MyFitnessPal Beginner Tutorial - Free und Premium | https://www.youtube.com/watch?v=ocR7Ixg7J3A | Nr. 3 MyFitnessPal: Anfänger-Tutorial Gratis vs. Premium |
+| 44 | MyFitnessPal Food Logging Tutorial for Beginners | https://www.youtube.com/watch?v=3CIiNaRTBd4 | Nr. 3 MyFitnessPal: Essen eintragen |
+| 45 | How To Use MyfitnessPal For Beginners | https://www.youtube.com/watch?v=tkt_ju3NoUw | Nr. 3 MyFitnessPal: Einstieg und Einrichtung |
+| 46 | MY FITNESS PAL TUTORIAL - Everything you need to know | https://www.youtube.com/watch?v=MBpVBn4WAtk | Nr. 3 MyFitnessPal: komplettes Tutorial Makros |
+| 47 | How To Use MyFitnessPal - Beginner Tutorial | https://www.youtube.com/watch?v=RWYYc5od1oY | Nr. 3 MyFitnessPal: Rundgang durch die App |
+| 48 | MyFitnessPal Premium Review 2025 | https://www.youtube.com/watch?v=35Rmupu4NE0 | Nr. 3 MyFitnessPal: Premium-Review 2025 |
+| 49 | I Tried MyFitnessPal Premium So You Don't Have To | https://www.youtube.com/watch?v=9Le9QJfCZhY | Nr. 3 MyFitnessPal: Premium-Test |
+| 50 | How To Use the Meal Scan Feature in MyFitnessPal | https://www.youtube.com/watch?v=1XtO-nY5ZCs | Nr. 3 MyFitnessPal: Meal Scan (Foto-Erfassung) |
+| 51 | Meal Scan - Log Meals Like Magic With Your Camera | https://www.youtube.com/watch?v=wzVIiOrmZJ4 | Nr. 3 MyFitnessPal: Meal Scan per Kamera |
+| 52 | How to Log Meals With Meal Scan | https://www.youtube.com/watch?v=SPq_fNlaMEY | Nr. 3 MyFitnessPal: Meal Scan Anleitung |
+| 53 | Kalorien tracken in der MyFitnessPal App (Tutorial) | https://www.youtube.com/watch?v=Spk9FsFWN6o | Nr. 3 MyFitnessPal: deutsches Tracking-Tutorial |
+| 54 | MyFitnessPal Erklärvideo Update 2025 | https://www.youtube.com/watch?v=u9R6PzE5X0A | Nr. 3 MyFitnessPal: deutsches Erklärvideo 2025 |
+| 55 | Einführung in Myfitnesspal - Kalorien zählen | https://www.youtube.com/watch?v=iFJDZKEUZHU | Nr. 3 MyFitnessPal: deutsche Einführung |
+| 56 | MyFitnessPal Premium Review (2025) - Is It Worth It? | https://www.youtube.com/watch?v=NhRsXo_2B0k | Nr. 3 MyFitnessPal: Premium/Abo bewertet |
+| 57 | How To Scan A Food Label On MyFitnessPal | https://www.youtube.com/watch?v=JuwLjhqqvOQ | Nr. 3 MyFitnessPal: Nährwerttabelle scannen |
 
 ## 2026-12-14 | Haltungscheck (Ordner Haltungscheck) | Leitbild Hevy workout tracker, Abgleich Strong
 
@@ -1119,6 +1181,12 @@ Ablage: `docs/leitbild/videos/Lichtung/`.
 | 41 | How do I get rid of duplicate photos on my iPhone? #CleverCleaner | https://www.youtube.com/watch?v=HHpFZOoMlE0 | Nr. 3 Clever Cleaner: Kurzvideo Duplikate |
 | 42 | What is the Best Free iPhone Cleaner App #CleverCleaner | https://www.youtube.com/watch?v=dQ8WK1EBEU4 | Nr. 3 Clever Cleaner: Kurzvideo Vorstellung |
 | 43 | How to see duplicate photos on iPhone #CleverCleaner | https://www.youtube.com/watch?v=BtY8OgjzpK8 | Nr. 3 Clever Cleaner: Kurzvideo Duplikate anzeigen |
+| 44 | CleanMy®Phone | https://www.youtube.com/watch?v=NkSUF443nPQ | Nr. 2 CleanMyPhone: offizielles Video von MacPaw, zeigt die App |
+| 45 | CleanMy®Phone by MacPaw — UX Design Award | https://www.youtube.com/watch?v=YvJctOhKKpE | Nr. 2 CleanMyPhone: Vorstellung zum UX Design Award 2024, Aufbau und Gestaltung der App |
+| 46 | MacPaw présente CleanMy®Phone, le nettoyeur méticuleux pour iPhone et iPad | https://www.youtube.com/watch?v=ak_1vutF8ME | Nr. 2 CleanMyPhone: offizielle Vorstellung der App (Französisch) |
+| 47 | CleanMy®Phone จัดการพื้นที่ iPhone, iPad ลบสิ่งที่ไม่จำเป็นออกง่าย ๆ ในแอปเดียว #iMoD | https://www.youtube.com/watch?v=cbhT132IwGY | Nr. 2 CleanMyPhone: Rundgang durch die App, Speicher aufräumen (Thai) |
+| 48 | 100% Free iPhone Cleaner App - Clever Cleaner | https://www.youtube.com/watch?v=rLUhfCfczK4 | Nr. 3 Clever Cleaner: kurze Vorführung der kostenlosen Aufräum-App |
+| 49 | This Free App Helps You Swipe & Delete Photos Fast! #CleverCleaner | https://www.youtube.com/watch?v=eUwwvGUqOc8 | Nr. 3 Clever Cleaner: Wisch-Modus zum schnellen Löschen von Fotos (Short) |
 
 ## 2026-12-14 | MedizinWissen (Ordner MedizinWissen) | Leitbild AMBOSS App (Medizin, Qbank), Abgleich UpToDate, Pflege-Apps
 
@@ -1179,6 +1247,11 @@ Ablage: `docs/leitbild/videos/MedizinWissen/`.
 | 55 | Medscape AI | https://www.youtube.com/watch?v=PeHVlvf0B7I | Nr. 3 Medscape: Kurzvideo KI-Funktion |
 | 56 | Made by Medscape AI. Curated by Clinicians. | https://www.youtube.com/watch?v=kFduSGYZ_JM | Nr. 3 Medscape: Kurzvideo KI-Funktion |
 | 57 | Top 10 Medical Apps for Doctors! | https://www.youtube.com/watch?v=i2N3taLFdwU | Nr. 3 Medscape: Vergleich Medizin-Apps (Medscape dabei) |
+| 58 | Cara Menentukan Interaksi Obat Menggunakan Aplikasi Drugs.com dan Medscape | https://www.youtube.com/watch?v=96K5fz16RRM | Nr. 3 Medscape: Wechselwirkungs-Prüfer in der Medscape-App im Vergleich mit Drugs.com (Indonesisch) |
+| 59 | TTT6. Tra cứu tương tác thuốc (online) với Medscape.com | https://www.youtube.com/watch?v=2wJmhr2oWzU | Nr. 3 Medscape: Wechselwirkungen in Medscape nachschlagen, Bildschirm-Rundgang (Vietnamesisch) |
+| 60 | CARA CEK DOSIS OBAT MENGGUNAKAN APLIKASI MEDSCAPE | https://www.youtube.com/watch?v=VojFclVVUP4 | Nr. 3 Medscape: Medikamenten-Dosis in der Medscape-App nachschlagen, Bildschirm-Anleitung (Indonesisch) |
+| 61 | How to use Medscape to revise clinical cases you saw in postings/rotations? | https://www.youtube.com/watch?v=5V43EknYIYY | Nr. 3 Medscape: Medscape im Studium nutzen, Fälle nachschlagen mit Bildschirm |
+| 62 | Medscape AI. Trusted Medical Intelligence. | https://www.youtube.com/watch?v=KJjszU2lVP8 | Nr. 3 Medscape: offizielle Vorstellung der KI-Antwortfunktion Medscape AI (Short) |
 
 ## 2026-12-14 | Sammelklagen (Ordner Mitklage) | Leitbild Catch Class Action Finder, Settlemate, Claimed, Flightright, Flugärger (VZ NRW), Verbandsklage/Sammelklage anmelden
 
@@ -1407,6 +1480,26 @@ Ablage: `docs/leitbild/videos/Notenpult/`.
 | 35 | Why you CAN'T TRUST Yousician, Rocksmith, etc. | https://www.youtube.com/watch?v=Lb0YIDnd54I | Nr. 2 Yousician: kritische Einschätzung |
 | 36 | Yousician Piano Progress | https://www.youtube.com/watch?v=q4bA2HSXyK0 | Nr. 2 Yousician: Klavier-Fortschritt mit der App |
 | 37 | Yousician vs Ultimate Guitar | https://www.youtube.com/watch?v=H6KzAlgg0GM | Nr. 2 Yousician: Vergleich mit Ultimate Guitar |
+| 38 | Flowkey im Test: Klavier-Lern App vorgestellt | https://www.youtube.com/watch?v=KrkFGWmsoXo | Nr. 3 flowkey: deutscher Test, App-Rundgang am Klavier |
+| 39 | Flowkey im Live-Test: So lernt man mit der App | https://www.youtube.com/watch?v=rUWC8UVMmB8 | Nr. 3 flowkey: Live-Test der Lernmodi (deutsch) |
+| 40 | App Test flowkey | https://www.youtube.com/watch?v=V1PmhYkk_UM | Nr. 3 flowkey: deutscher App-Test mit Hinweis auf Probezugang |
+| 41 | flowkey Review | https://www.youtube.com/watch?v=_sy77Fcv4J8 | Nr. 3 flowkey: englisches Review mit Bildschirm |
+| 42 | FLOWKEY - Piano Tutorial App - [Review] | https://www.youtube.com/watch?v=kenznAgaels | Nr. 3 flowkey: Review der App |
+| 43 | flowkey Piano Review: 91% OFF 5-Year Deal Worth It? | https://www.youtube.com/watch?v=686cPWW2B0k | Nr. 3 flowkey: Preis/Abo – lohnt sich der Mehrjahres-Zugang |
+| 44 | Flowkey Piano Tutorial - How to Use Flowkey Piano | https://www.youtube.com/watch?v=aRc86vEbyWA | Nr. 3 flowkey: Anleitung, wie man die App bedient |
+| 45 | flowkey for Smartphones | https://www.youtube.com/watch?v=icRQLI2MnL0 | Nr. 3 flowkey: offizielles Video, App auf dem Handy |
+| 46 | Learning Chords with flowkey | https://www.youtube.com/watch?v=GZPLlH1bCOU | Nr. 3 flowkey: Akkord-Kurs in der App |
+| 47 | flowkey Review Video 3: Introduction To Piano & Comments On Support | https://www.youtube.com/watch?v=T19A93WR09M | Nr. 3 flowkey: Review-Reihe, Einstiegskurs und Kundenservice |
+| 48 | flowkey Review Video 4: Music Reading Training & Playing Scales | https://www.youtube.com/watch?v=Z_q2rz4NfZ4 | Nr. 3 flowkey: Review-Reihe, Notenlesen und Tonleitern |
+| 49 | flowkey vs Simply Piano: Comprehensive Review & Comparison | https://www.youtube.com/watch?v=YYQkqc8cBys | Nr. 3 flowkey: Vergleich mit Simply Piano |
+| 50 | Flowkey vs Simply Piano- Which Piano App Should You Choose? (A Detailed Comparison) | https://www.youtube.com/watch?v=U_fuLYPqqN8 | Nr. 3 flowkey: ausführlicher Vergleich mit Simply Piano |
+| 51 | Flowkey vs Simply Piano 2025 Piano App Comparison: Features, Ease, Best for Beginners | https://www.youtube.com/watch?v=YGCiNA4m_eo | Nr. 3 flowkey: Vergleich 2025 (Funktionen, Preis, Einsteiger) |
+| 52 | Flowkey VS Simply Piano - Overview By The MusicBoys | https://www.youtube.com/watch?v=XCPO_MlW2lw | Nr. 3 flowkey: Überblick im Vergleich mit Simply Piano |
+| 53 | Gitarre lernen mit Apps: JustinGuitar, Ultimate Guitar und Yousician im Test | https://www.youtube.com/watch?v=y9hhpp7iId0 | Nr. 2 Yousician: deutscher Test (heise) im Vergleich |
+| 54 | Yousician App Overview | https://www.youtube.com/watch?v=EESFXkyn9Fs | Nr. 2 Yousician: Überblick über die App |
+| 55 | Yousician Demo | https://www.youtube.com/watch?v=nOmFaFARCXA | Nr. 2 Yousician: Vorführung der App |
+| 56 | Yousician vs Simply Guitar - 11,000 Lessons vs. Simplicity—Honest Comparison | https://www.youtube.com/watch?v=gLy9VyIbaNE | Nr. 2 Yousician: Vergleich mit Simply Guitar |
+| 57 | Yousician 2020 review #part 1 guitar piano | https://www.youtube.com/watch?v=AdpJLWQx3Nc | Nr. 2 Yousician: Nutzer-Review mit Bildschirm (Gitarre/Klavier) |
 
 ## 2026-12-14 | Paketlotse (Ordner Paketlotse) | Leitbild pkge / Posylka App, Parcel (iOS), Deliveries (Junecloud), 17TRACK, Paket-Apps deutsch
 
@@ -1434,6 +1527,14 @@ Ablage: `docs/leitbild/videos/Paketlotse/`.
 | 26 | Is 17Track Legit or Scam? Honest Reviews | https://www.youtube.com/watch?v=GspoPgxrOww | Nr. 3 17TRACK: ehrliche Bewertung |
 | 27 | How to use 17 Track | https://www.youtube.com/watch?v=8SlMf2_2gek | Nr. 3 17TRACK: Anleitung Sendungsnummer eingeben und verfolgen |
 | 28 | HOW TO TRACK YOUR GOODS TO KNOW WEATHER IT HAS BEEN RECEIVED AT YOUR WAREHOUSE | https://www.youtube.com/watch?v=DSHWHznWpUo | Nr. 3 17TRACK: App laden, registrieren, Sendung anlegen (Beispiel Ghana-China) |
+| 29 | Come utilizzare 17Track (anche con aliexpress) | https://www.youtube.com/watch?v=_WgqB_pj0OE | Nr. 3 17TRACK: Anleitung zur Paketverfolgung, auch AliExpress (Italienisch) |
+| 30 | Como Rastrear Tus Paquetes de Aliexpress (17 TRACK) | https://www.youtube.com/watch?v=b7GhQOKxR7E | Nr. 3 17TRACK: AliExpress-Pakete mit 17TRACK verfolgen (Spanisch) |
+| 31 | Лайфхак - Как отследить любую посылку (Aliexpress, eBay, EMS и не только) - 17track | https://www.youtube.com/watch?v=tlcoXeaxvZ8 | Nr. 3 17TRACK: jede Sendung verfolgen, inkl. App für Daueraufsicht (Russisch) |
+| 32 | Parcel, una app para seguir nuestros paquetes | https://www.youtube.com/watch?v=6TNUQH6w-fA | Nr. 2 Parcel: Erfahrungsbericht und Rundgang durch die Parcel-App (Spanisch) |
+| 33 | Aplicativo de rastreamento para qualquer código de rastreio de outros países | https://www.youtube.com/watch?v=bdxYKtNKeUM | Nr. 2 Parcel: Vorstellung der App von Ivan Pavlov Pty Ltd, Sendungen aus dem Ausland verfolgen (Portugiesisch) |
+| 34 | How to track packages from China? Tracking Aliexpress, eBay, GearBest orders. | https://www.youtube.com/watch?v=vmAHE2XeB_M | Nr. 3 17TRACK: Bestellungen aus China mit 17TRACK verfolgen |
+| 35 | Como rastrear suas compras do AliExpress, Ebay e Wish? Conheça dois sites! | https://www.youtube.com/watch?v=oBAlJyFf-7w | Nr. 3 17TRACK: 17TRACK (neben Cainiao) zum Verfolgen von AliExpress-/eBay-Bestellungen (Portugiesisch) |
+| 36 | App Review: 17Track :مراجعة تطبيق تتبع الشحنات | https://www.youtube.com/watch?v=CtbF0QnuIUk | Nr. 3 17TRACK: App-Review mit Bildschirm (Arabisch) |
 
 ## 2026-12-14 | Preisalarme (Ordner Preiswacht) | Leitbild idealo App Preiswecker, Keepa, Geizhals App
 
@@ -1490,6 +1591,8 @@ Ablage: `docs/leitbild/videos/Preiswacht/`.
 | 46 | Technik nie wieder zu teuer einkaufen: Geizhals - Webtipps | https://www.youtube.com/watch?v=BGHdQOmrrzA | Nr. 3 Geizhals: Vorstellung und Bedienung |
 | 47 | Jetzt Preisalarm nutzen und Black November Deals sichern! | https://www.youtube.com/watch?v=J06fMvMh__I | Nr. 3 Geizhals: Kurzvideo Preisalarm (vermutlich Geizhals-Kanal) |
 | 48 | Nie mehr zu viel für Produkte zahlen: Preisalarm setzen und automatische Notification erhalten | https://www.youtube.com/watch?v=DFZT4NwOpU0 | Nr. 3 Geizhals: Preisalarm setzen (Zuordnung zu Geizhals nicht sicher) |
+| 49 | Wie erstellt man eine Wunschliste auf Geizhals? │Tutorial | https://www.youtube.com/watch?v=znXOk3pZkQ4 | Nr. 3 Geizhals: Wunschliste anlegen und öffentlich teilen, Bildschirm-Anleitung |
+| 50 | Cenowarka - To Ty wybierasz! My Ci w tym pomożemy! | https://www.youtube.com/watch?v=BrP6vNvqxPA | Nr. 3 Geizhals: Vorstellung von Cenowarka, der polnischen Ausgabe von Geizhals (Polnisch) |
 
 ## 2026-12-14 | Rezeptheft (Ordner Rezeptheft) | Leitbild ReciMe, Abgleich Paprika, Mela, Samsung Food
 
@@ -1531,6 +1634,8 @@ Ablage: `docs/leitbild/videos/Rezeptheft/`.
 | 49 | How to use Mela for free | https://www.youtube.com/watch?v=duchAFqMvx4 | Nr. 3 Mela: Nutzung ohne Kauf (Bezahlstufe) |
 | 50 | What's new in Mela 1.5? | https://www.youtube.com/watch?v=RetPobPkV0M | Nr. 3 Mela: Neuerungen 1.5 |
 | 51 | What's new in Mela 1.3? | https://www.youtube.com/watch?v=j7398I28G9k | Nr. 3 Mela: Neuerungen 1.3 |
+| 52 | Guide complet de Mela: La meilleure application pour cuisiner | https://www.youtube.com/watch?v=Rz6knhvUY-U | Nr. 3 Mela: vollständige Anleitung der App (französisch) |
+| 53 | IPhone app tip! Verzamel je favoriete recepten in Mela | https://www.youtube.com/watch?v=theOcK1wowU | Nr. 3 Mela: Rezepte sammeln in der App (niederländisch) |
 
 ## 2026-12-14 | Rotstift (Ordner Rotstift) | Leitbild Gauth (homework helper), Abgleich Photomath, GradeUp
 
@@ -1698,6 +1803,16 @@ Ablage: `docs/leitbild/videos/SchlafTagebuch/`.
 | 42 | Best Sleep Apps for iPhone - iPad - iOS (Which is the Best Sleep App?) | https://www.youtube.com/watch?v=C1OpjwC1dvs | Nr. 3 SleepScore: Vergleich iPhone-Schlaf-Apps, SleepScore enthalten |
 | 43 | Introducing SleepScore Max | https://www.youtube.com/watch?v=kGIc5bd-BAU | Nr. 3 SleepScore: offizielles Vorstellungsvideo |
 | 44 | SleepScore Labs - CES 2019 | https://www.youtube.com/watch?v=KhOUEQgoC7U | Nr. 3 SleepScore: Gespräch mit dem Chef über die App (CES) |
+| 45 | HOW TO SYNC PILLOW SLEEP DATA TO APPLE HEALTH APP | https://www.youtube.com/watch?v=G35kC71V25o | Nr. 2 Pillow: Schlafdaten aus Pillow an Apple Health übergeben, Fehlerbehebung |
+| 46 | Pillow, medir la calidad del sueño en Apple Watch o iPhone | https://www.youtube.com/watch?v=EBjg1yT1q-s | Nr. 2 Pillow: Schlafqualität mit Apple Watch oder iPhone messen, Rundgang (Spanisch) |
+| 47 | Pillow & Autosleep Apple Watch 睡眠 App | https://www.youtube.com/watch?v=Ke1FqloE380 | Nr. 2 Pillow: Pillow und AutoSleep im Vergleich auf der Apple Watch (Chinesisch) |
+| 48 | Pillow Sleep Tracker App Review 2026 | https://www.youtube.com/watch?v=A-tf8qQyOkE | Nr. 2 Pillow: aktuelles App-Review 2026, Funktionen und Abo |
+| 49 | Introducing Pillow | https://www.youtube.com/watch?v=zuZhQTQzCxQ | Nr. 2 Pillow: offizielle Vorstellung der App vom Hersteller Neybox |
+| 50 | Monitoring your sleep patterns without an alarm in Pillow | https://www.youtube.com/watch?v=5DkFVvFt4LA | Nr. 2 Pillow: offizielle Kurzanleitung, Schlaf ohne Wecker aufzeichnen |
+| 51 | Pillow クイックビデオガイド | https://www.youtube.com/watch?v=JYrH9Yy9eUo | Nr. 2 Pillow: offizielle Schnellanleitung des Herstellers (Japanisch) |
+| 52 | 필로우의 빠른 동영상 가이드 | https://www.youtube.com/watch?v=kXw_OS5IQfg | Nr. 2 Pillow: offizielle Schnellanleitung des Herstellers (Koreanisch) |
+| 53 | Listening to your audio recordings in Pillow | https://www.youtube.com/watch?v=UXLgOqXfzyM | Nr. 2 Pillow: offizielle Kurzanleitung, nächtliche Tonaufnahmen (z. B. Schnarchen) anhören |
+| 54 | 你了解你的睡眠么？另一款 睡眠App ----Pillow | https://www.youtube.com/watch?v=ci7Tob5y2AU | Nr. 2 Pillow: Rundgang durch die App (Chinesisch) |
 
 ## 2026-12-14 | Flug-Tracker (Ordner Startbahn) | Leitbild Flighty (iPhone, Live-Aktivität, Pro), Abgleich Flightradar24, App in the Air
 
@@ -1911,6 +2026,36 @@ Ablage: `docs/leitbild/videos/Wandklar/`.
 | 14 | Schimmelpilz in den unteren Wand Ecken und modriger Geruch | https://www.youtube.com/watch?v=56ynXsYQt98 | Fallbeispiel |
 | 15 | Schimmelprävention mit Home Assistant: Schimmel-Indikator | https://www.youtube.com/watch?v=sowIqa9GmNI | Vorbeugung Sensoren |
 | 16 | Luftfeuchtigkeit messen und Schimmel vermeiden | https://www.youtube.com/watch?v=0g2hdFg51i4 | Vorbeugung |
+| 17 | testo Smart App | https://www.youtube.com/watch?v=b43VkIJUEDU | Nr. 2 Testo Smart App: Vorstellung der App, Verbindung mit Bluetooth-Messgeräten |
+| 18 | testo Smart App (2) | https://www.youtube.com/watch?v=9dPTFdYrIiA | Nr. 2 Testo Smart App: Vorstellung der App |
+| 19 | Testo Smart App for All Bluetooth Enabled Testo Measuring Instruments | https://www.youtube.com/watch?v=z9gxnGAfyTg | Nr. 2 Testo Smart App: App mit allen Bluetooth-Messgeräten |
+| 20 | How to Use - Connecting testo Smart Probes to the app | https://www.youtube.com/watch?v=_c8Io5olVGw | Nr. 2 Testo Smart App: Messfühler mit der App verbinden |
+| 21 | Moisture EXPERT Shares Surface Moisture REDUCTION Secret | https://www.youtube.com/watch?v=uq9mpNTajHI | Nr. 2 Testo Smart App: Oberflächenfeuchte mit Smart Probes und App |
+| 22 | Detecting Surface Moisture w/ Testo Smart Probes | https://www.youtube.com/watch?v=oy__bvFwchM | Nr. 2 Testo Smart App: Oberflächenfeuchte erkennen mit Smart Probes und App (HVAC School) |
+| 23 | HVAC Temperature/Humidity Sensor - Testo 605i | https://www.youtube.com/watch?v=tpOk9jJ3GPs | Nr. 2 Testo Smart App: Temperatur und Feuchte messen mit 605i über die App |
+| 24 | Testo 605i - Thermohygrometer with Smartphone Operation | https://www.youtube.com/watch?v=kfghvuUoq0A | Nr. 2 Testo Smart App: Thermohygrometer mit Bedienung per Handy |
+| 25 | Free Virtual Mold Inspections Mold Busters | https://www.youtube.com/watch?v=aZOPm0MRu-8 | Nr. 3 Mold Busters: Anbieter-Video: kostenlose virtuelle Schimmelprüfung |
+| 26 | Virtual Mold Inspection Deliverables - Mold Busters | https://www.youtube.com/watch?v=iQLwLd7GWpE | Nr. 3 Mold Busters: Anbieter-Video: was man nach der virtuellen Prüfung bekommt |
+| 27 | Mold Busters: Free Virtual Inspections at Your Fingertips! | https://www.youtube.com/watch?v=SBCTEBq0aPM | Nr. 3 Mold Busters: Virtuelle Prüfung per Handy |
+| 28 | Indoor Environmental Assessment - Sample Mold Inspection Report by Mold Busters | https://www.youtube.com/watch?v=iMTto-dRuQ0 | Nr. 3 Mold Busters: Anbieter-Video: Beispiel-Prüfbericht |
+| 29 | Certified Mold Inspection Services - Mold Busters | https://www.youtube.com/watch?v=OIbg9pFROGw | Nr. 3 Mold Busters: Anbieter-Video: Schimmelprüfung vor Ort |
+| 30 | Expert Mold Testing Services - Mold Busters | https://www.youtube.com/watch?v=V-VznTFwfs0 | Nr. 3 Mold Busters: Anbieter-Video: Schimmeltests |
+| 31 | Free Virtual Mold Inspections - Mold Busters | https://www.youtube.com/watch?v=bd3lsd3sgL8 | Nr. 3 Mold Busters: Anbieter-Video: Ablauf der kostenlosen virtuellen Prüfung |
+| 32 | Sump Pump Black Mold Virtual Inspection | https://www.youtube.com/watch?v=6VagqHGdysU | Nr. 3 Mold Busters: Anbieter-Video: echte virtuelle Prüfung (Schwarzschimmel an Pumpe) |
+| 33 | Mold Inspection in Toronto & the GTA | https://www.youtube.com/watch?v=r96ojrgDyp8 | Nr. 3 Mold Busters: Anbieter-Video: Schimmelprüfung, Start mit virtueller Prüfung |
+| 34 | Mold Inspection in Vaughan: Start Free | https://www.youtube.com/watch?v=KNRUC417euQ | Nr. 3 Mold Busters: Anbieter-Video: kostenloser Einstieg per virtueller Prüfung |
+| 35 | Mold Risk Potential w/Testo Smart Probes | https://www.youtube.com/watch?v=z4qMdjcfjX4 | Nr. 2 Testo Smart App: Schimmelrisiko-Test mit 605i und 805i in der App |
+| 36 | Mold indication with the Testo Smart Probes | https://www.youtube.com/watch?v=5qpsyce2FUc | Nr. 2 Testo Smart App: Schimmelindikation mit Messfühlern und App |
+| 37 | testo Smart Probes - Determining Mold Indication | https://www.youtube.com/watch?v=I_jK7qrYcCs | Nr. 2 Testo Smart App: Schimmelindikation in der App bestimmen (Anleitung) |
+| 38 | testo Smart Probes - Overview of Basic Functions | https://www.youtube.com/watch?v=MzHJOzM3yQc | Nr. 2 Testo Smart App: Überblick Grundfunktionen der App |
+| 39 | Properly Connecting Smart Probes to Mobile Devices & Avoiding PIN Requests | https://www.youtube.com/watch?v=24ovu6JJ4QY | Nr. 2 Testo Smart App: Messfühler richtig mit dem Handy koppeln |
+| 40 | Black Mold on Baseboards Virtual Inspection - Mold Busters | https://www.youtube.com/watch?v=ypfRadGbuXg | Nr. 3 Mold Busters: Anbieter-Video: virtuelle Prüfung, Schwarzschimmel an Fußleisten |
+| 41 | A day in the life of a Mold Inspector - Mold Busters | https://www.youtube.com/watch?v=-QJmlJqsjSk | Nr. 3 Mold Busters: Anbieter-Video: Arbeitsalltag eines Schimmelprüfers |
+| 42 | testo Smart Probes App | https://www.youtube.com/watch?v=E3926tMbk7U | Nr. 2 Testo Smart App: Vorstellung der Smart-Probes-App |
+| 43 | Detecting Water Damage with Infrared Cameras | https://www.youtube.com/watch?v=_gUg1K18Os8 | Nr. 3 Mold Busters: Anbieter-Video: versteckte Wasserschäden mit Wärmebild finden |
+| 44 | Hidden Wall Mold? Mold Busters Removes It Safely | https://www.youtube.com/watch?v=QDntvdz8cWQ | Nr. 3 Mold Busters: Anbieter-Video: versteckter Schimmel in der Wand |
+| 45 | Odour Inspection - Mold Busters | https://www.youtube.com/watch?v=wu-P0qbzSPM | Nr. 3 Mold Busters: Anbieter-Video: Geruchsprüfung mit Feuchtemesser und Wärmebild |
+| 46 | testo Smart Probes App: Schimmelindikation durchführen mit testo 605i, testo 805i | https://www.youtube.com/watch?v=Ho4bsDsPFFI | Nr. 2 Testo Smart App: Deutsche Anleitung, Schimmelindikation Schritt für Schritt in der App |
 
 ## 2026-12-14 | Wegbuch (Ordner Wegbuch) | Leitbild Driversnote, MileIQ, Vimcar Fahrtenbuch, Fahrtenbuch-Apps deutsch
 
@@ -2227,6 +2372,36 @@ Ablage: `docs/leitbild/videos/Wiederwert/`.
 | 18 | Kleinanzeigen Anzeige in Sekunden veröffentlichen: Entwurf speichern | https://www.youtube.com/watch?v=6CraxBCIVio | Kleinanzeigen: Entwurf Kurzvideo |
 | 19 | How to Sell Clothes on Vinted (Complete Guide) | https://www.youtube.com/watch?v=tyNXDbp1Xb4 | Vinted: Verkaufen komplett |
 | 20 | Kleinanzeigen sicher bezahlen als Verkäufer aktivieren | https://www.youtube.com/watch?v=tpkuUvOAkkk | Kleinanzeigen: Sicher bezahlen |
+| 21 | Kleinanzeigen - Schritt für Schritt Anleitung zur Nutzung der Plattform - NEU Juli 2025 | https://www.youtube.com/watch?v=kXEz7T2Kr-k | Nr. 2 Kleinanzeigen: Registrierung bis Verkauf |
+| 22 | Kleinanzeigen - Kein Anzeigen-Limit beim privaten Verkaufen | https://www.youtube.com/watch?v=Zs3zZwMwj8c | Nr. 2 Kleinanzeigen: Anzeigen-Limit privat |
+| 23 | Kleinanzeigen Bezahlfunktion einrichten - online bezahlen | https://www.youtube.com/watch?v=Tl-L5r_R85k | Nr. 2 Kleinanzeigen: Bezahlfunktion einrichten |
+| 24 | Kleinanzeigen Sicher Bezahlen Verkäufer (2026) - Einrichten | https://www.youtube.com/watch?v=OLOdlQTurCU | Nr. 2 Kleinanzeigen: Sicher bezahlen als Verkäufer |
+| 25 | Wie funktioniert die Jetzt kaufen Funktion bei Kleinanzeigen (2026) | https://www.youtube.com/watch?v=9-79hB6EzHA | Nr. 2 Kleinanzeigen: Jetzt-kaufen-Funktion |
+| 26 | Wie Ebay Kleinanzeigen nutzen - Anleitung App Smartphone | https://www.youtube.com/watch?v=o8GuSil5tjQ | Nr. 2 Kleinanzeigen: Anleitung App am Smartphone |
+| 27 | Kleinanzeigen Preis reduzieren | https://www.youtube.com/watch?v=E779eeh680E | Nr. 2 Kleinanzeigen: Preis nachträglich senken |
+| 28 | Kleinanzeigen Angebot machen | https://www.youtube.com/watch?v=d3fjTh1iPto | Nr. 2 Kleinanzeigen: Preisvorschlag senden |
+| 29 | EBay Kleinanzeigen Artikel einstellen - Verkaufen für Anfänger | https://www.youtube.com/watch?v=SBsgCE9oaxU | Nr. 2 Kleinanzeigen: Artikel einstellen für Anfänger |
+| 30 | Ebay Kleinanzeigen Sicher Bezahlen Anleitung (2025) | https://www.youtube.com/watch?v=vPe0fX36IyM | Nr. 2 Kleinanzeigen: Sicher bezahlen Anleitung |
+| 31 | eBay Kleinanzeigen verkaufen - So verkaufst du deine Sachen | https://www.youtube.com/watch?v=UEmajxgv6b0 | Nr. 2 Kleinanzeigen: Verkaufs-Tutorial am Handy |
+| 32 | Kleinanzeigen Anzeige mit KI in Sekunden erstellen + Einstellungen speichern | https://www.youtube.com/watch?v=8YPTUGLdg0U | Nr. 2 Kleinanzeigen: Anzeige mit KI erstellen |
+| 33 | Kleinanzeigen Anzeige in Sekunden veröffentlichen - Entwurf speichern | https://www.youtube.com/watch?v=i-cxrerl1os | Nr. 2 Kleinanzeigen: Entwurf speichern und veröffentlichen |
+| 34 | Kleinanzeigen DHL Versand nutzen - Artikel mit DHL versenden | https://www.youtube.com/watch?v=mRcnU2tNQH0 | Nr. 2 Kleinanzeigen: DHL-Versand über Kleinanzeigen |
+| 35 | eBay Kleinanzeigen Hochschieben, Highlight, Top Anzeige und Galerie Tutorial | https://www.youtube.com/watch?v=CUBhuconJDg | Nr. 2 Kleinanzeigen: bezahlte Sichtbarkeit (Hochschieben, Highlight) |
+| 36 | So verkauft Ihr einen Artikel auf eBay | https://www.youtube.com/watch?v=tk8W3s_lrq8 | Nr. 3 eBay App: Artikel verkaufen (DE) |
+| 37 | How to List, Sell and Ship an Item on Ebay - Android App | https://www.youtube.com/watch?v=O-7Ws_fXL-E | Nr. 3 eBay App: Einstellen, verkaufen, versenden in der App |
+| 38 | How to sell an item on the Ebay App Step by Step | https://www.youtube.com/watch?v=cuITWdDFGOA | Nr. 3 eBay App: Verkaufen in der App Schritt für Schritt |
+| 39 | How to List an Item for Sale on eBay in 2026 | https://www.youtube.com/watch?v=grtRkEJLFl4 | Nr. 3 eBay App: Angebot mit Fotos, Preis, Versand 2026 |
+| 40 | eBay App Tutorial | https://www.youtube.com/watch?v=U7KGR4gYxZE | Nr. 3 eBay App: App-Tutorial |
+| 41 | Listing on eBay with Mobile App - Fastest Way to List | https://www.youtube.com/watch?v=Ui4XctJ3gBA | Nr. 3 eBay App: schnell einstellen per Handy |
+| 42 | How to List Something on ebay From Your Phone | https://www.youtube.com/watch?v=ssc39zXC87c | Nr. 3 eBay App: Einstellen vom Handy |
+| 43 | Using Iphone with Ebay app to list and sell items | https://www.youtube.com/watch?v=No3DZ5naMXc | Nr. 3 eBay App: iPhone-App einstellen und verkaufen |
+| 44 | How to List on eBay from Your Phone - 2023 STEP BY STEP Tutorial | https://www.youtube.com/watch?v=or2dYV1KDoQ | Nr. 3 eBay App: Schritt-für-Schritt am Handy |
+| 45 | How to List with eBay Phone APP | https://www.youtube.com/watch?v=GxPbTd1lyiE | Nr. 3 eBay App: Einstellen mit der App |
+| 46 | How To Send Offer to Buyer in eBay App | https://www.youtube.com/watch?v=e0cFRZgjJu8 | Nr. 3 eBay App: Preisvorschlag an Käufer in der App |
+| 47 | How To Scan Items On eBay | https://www.youtube.com/watch?v=JZ55gdDtAlY | Nr. 3 eBay App: Artikel per Kamera scannen |
+| 48 | How to List eBay Items in 30 Seconds Using Only a Photo | https://www.youtube.com/watch?v=gxLBeIGkCZU | Nr. 3 eBay App: Angebot aus einem Foto |
+| 49 | Photo-to-Listing - eBay's new tool that auto-generates listings from photos | https://www.youtube.com/watch?v=BKy_dOtbmqc | Nr. 3 eBay App: KI-Angebot aus Foto |
+| 50 | Preisvorschlag an Käufer | https://www.youtube.com/watch?v=IMgXHbfi_yw | Nr. 3 eBay App: Preisvorschlag an Käufer (DE) |
 
 ## 2026-12-14 | Zyklus (Ordner Zyklus) | Leitbild 
 
