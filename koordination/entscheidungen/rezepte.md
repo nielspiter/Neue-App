@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 17:05 Wien · Annahme (Konto 2, SOLL.md 16:30–18:15): Bisheriger Platz 1 „Heft“ verworfen (Einheitslook). Neuer Grundstil „Bonschiene“ mit Platz 1 je Bildschirm (Variante B) gebaut, bis die Astra-Abstimmung (18:35) endet; deren Ergebnis gilt als vorab freigegeben. · Apps/Rezeptheft/entwuerfe/v2/bewertung.md
 - 2026-12-14 14:40 Wien · Annahme (Grundregel „Alles auf Auto“): Gebaut wird mit Platz 1 der Entwurfsseite (fast überall Richtung „Heft“ A1), https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE. · Apps/Rezeptheft/entwuerfe/README.md
 - 2026-12-14 14:40 Wien · Annahme (Grundregel „Alles auf Auto“): Frage `rezepte-ki-import` → nein, keine KI-Auswertung von Video-Links; alles auf dem iPhone. · fragen/rezepte-ki-import.json
 - 2026-12-14 14:40 Wien · Annahme: Teilen-Erweiterung (Teilen → Rezeptheft) erst in Fassung 2 (braucht App-Gruppe und eigene Signierung); Fassung 1: Link kopieren → Plus → „Link einfügen“ (Zwischenablage wird angeboten). · Apps/Rezeptheft/SOLL.md P1

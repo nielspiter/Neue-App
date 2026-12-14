@@ -13,13 +13,13 @@
   "folge": "2. Schritt nach der Veröffentlichung: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 1",
+ "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien)",
  "ampel": "gruen",
- "fortschritt": 82,
- "stand": "App vollständig geschrieben (alle Bildschirme, 8 Sprachen); erster Prüflauf wartet auf einen freien Mac.",
+ "fortschritt": 55,
+ "stand": "Neues eigenes Aussehen „Bonschiene“ (Küchen-Bonschiene, Bonrot auf Edelstahlgrau) entworfen, geprüft und eingebaut; Abstimmung mit Astra läuft; Prüflauf wartet auf einen Rechner.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
- "naechstes": "Prüflauf wiederholen, sobald Macs frei sind; danach Testversion. Astra-Abstimmung der Entwürfe.",
+ "naechstes": "Astra-Abstimmung abschließen, Prüflauf-Fehler beheben, Testversion.",
  "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen), damit die Testversion auf Ihr iPhone kann.",
  "meilensteine": [
   {
@@ -334,7 +334,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf gestartet; Bau wartete auf einen Mac und wurde abgebrochen, Wiederholung folgt.",
+   "ergebnis": "Prüflauf 49326355473 auf dem neuen Stand (wartet auf Rechner)",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49300067646",
    "stunden": 2
   },
@@ -397,6 +397,45 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1.5
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Neu: 5 eigene Grundstile und je Bildschirm 5 Varianten mit Marktführer-Nachzeichnung (kein KI-Look)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Empfehlung Bonschiene; Apps/Rezeptheft/entwuerfe/v2/",
+   "stunden": 3,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 31,
+   "phase": "Entwürfe",
+   "titel": "Bewertung A–F mit zweitem Prüfer, Abstand zum Marktführer, Graustufen-Gegenprobe",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Speichern und Einkauf im Aufbau nachgebessert",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (Astra bewertet blind und entwirft selbst, bis 3 Runden)",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "Runde 1 und Astra-Entwürfe angefragt",
+   "stunden": 1.5
+  },
+  {
+   "nr": 33,
+   "phase": "Bau",
+   "titel": "Platz 1 und Grundstil in die App einbauen (zentrale Stil-Werte, eigene Schriften)",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "Bonschiene eingebaut (cfaad7be), Prüflauf läuft",
+   "stunden": 4,
+   "stunden_ist": 2
   }
  ],
  "ergebnisse": [
@@ -423,6 +462,13 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/SOLL.md",
    "beschreibung": "Pflicht, Vorsprung, Preis, Datenblatt, Variante."
+  },
+  {
+   "titel": "Entwürfe v2 (5 Grundstile, 8 Bildschirme × 5 Varianten)",
+   "repo_pfad": "Apps/Rezeptheft/entwuerfe/v2/auswahl.html",
+   "zweig": "claude/rezepte-leitbild",
+   "fassung": "v2",
+   "datum": "2026-12-14"
   }
  ],
  "festlegungen": [
@@ -475,6 +521,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T15:34:00Z",
- "von": "1 App-Programmierung › Rezepte & Wochenplan"
+ "aktualisiert": "2026-12-14T16:05:00Z",
+ "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }
