@@ -1,14 +1,30 @@
 # Übergabe Notenpult (Projekt instrument)
 
 Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1 App-Programmierung › Instrument lernen“ (Konto 2).
-Stand 14.12.2026: Leitbild (Simply Piano) und Soll Fassung 1 fertig. Nächster Schritt: Entwürfe (5 Grundstile, je Bildschirm 5 Varianten + Astra), Abstimmung, Bau.
+
+## Stand 14.12.2026 ~21:30 Wien
+- Leitbild Simply Piano (LEITBILD.md), Soll Fassung 1 (SOLL.md), Proxy-Rezept proxy/src/recipes/sheetmusic.ts (Tests grün).
+- Entwürfe v1: 5 Grundstile, 7 Bildschirme × 5 Varianten (entwuerfe/v1, Bilder, HTML), Bewertung zwei Claude-Bewerter (entwuerfe/bewertung.md),
+  Wahl entwuerfe/v1/wahl.json: Stil Stichplatte; 1 V2, 2 V4, 3 V5 (+Tempo-Treppe aus 3-2), 4–7 V2. Frage auf cznay1: koordination/projektseite/fragen/instrument-entwuerfe.json
+  (neu bauen: python3 entwuerfe/baue_frage.py <ziel>).
+- Astra: Entwurfsauftrag in anfrage.txt (cznay1) – scheiterte am leeren OpenAI-Guthaben (Hürde gemeldet). Sobald Guthaben da: Lauf erneut anstoßen,
+  Astras HTML nach entwuerfe/v1/astra.json ({bildschirme:[{nr,varianten:[{v,name,text,html}]}]}), dann Astra-Bewertung aller Entwürfe, bis 3 Runden.
+- App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
+- Prüflauf CI gestartet mit Commit 9cb2d7ec.
+
+## Nächste Schritte
+1. CI-Ergebnis prüfen, Fehler beheben (ein Lauf je Testversion; Korrektur-Läufe sparsam).
+2. Bildschirme an Platz 1 angleichen: Auswertung V4 (Abschnitte auf dem Notenfoto), Üben V5 (Foto-Ausschnitt, Protokoll, große Knöpfe aus V4).
+3. Verbesserungen Zweitprüfer: Zustände zusätzlich mit Zeichen, Countdown bis Vorspiel auf dem Pult, Rückfrage bei unsicheren Werten.
+4. VARIANTEN.md-Zeile für Notenpult (Vorschlag in APP.md) an Steuerung melden; Kern-Wünsche (Sprachwahl für Kern-Texte, Bezahlseite aus Blättern) in APP.md.
+5. TestFlight (testflight.yml), App-Store-Texte 8 Sprachen, Impressum in docs/notenpult/*.html.
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
 |---|---|
 | Leitbild + Soll | 14.12.2026 (erledigt) |
-| Entwürfe + Astra-Abstimmung | 16.12.2026 |
-| Bau bis Testversion (8 Sprachen) | 21.12.2026 |
-| TestFlight | 22.12.2026 |
+| Entwürfe + Abstimmung (Claude-Seite) | 14.12.2026 (erledigt; Astra offen, Guthaben) |
+| Bau bis Testversion (8 Sprachen) | 17.12.2026 |
+| TestFlight | 18.12.2026 |
 | Freigabe Messlatte + Ja Inhaber | 08.01.2027 |
 | Veröffentlichung im App Store | 15.01.2027 |
