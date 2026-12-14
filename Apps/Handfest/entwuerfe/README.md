@@ -21,10 +21,10 @@ Alle Namen, Firmen und Beträge sind ausgedacht. Die Bilder in `bilder/` und `qu
 | 1 | Zollstock | gelber Gliedermaßstab | #FFD000 + #111111 · Weiß | Saira / Saira Extra Condensed | **Empfehlung**: stärkster Kontrast in der Sonne, große harte Flächen für Handschuhe |
 | 2 | Baustellenschild | Absperrbake, Warnschraffur | #FF6A13 · #121212 | Barlow Semi Condensed / Anton | dunkel, brutalistisch |
 | 3 | Durchschreibeblock | Quittungsblock mit Durchschlag | #3A2D9C (+ Rot #C0263F) · Rosa #F7DCE3 | Overpass / Courier Prime | vertraut wie der Block im Bus |
-| 4 | Innungssiegel | Meisterbrief, Kammerstempel | #9E1B32 · #EDEFF2 | Libre Franklin / Cinzel | seriös, Vertrauen beim Senden |
+| 4 | Farbfächer | Farbtonfächer des Malers | #C8135C (Magenta, Fächer-Band Gelb/Orange/Magenta/Violett/Blau) · Weiß | Onest / Gabarito | hell und bunt, runde Fächerstreifen |
 | 5 | Kanaldeckel | gusseiserner Schachtdeckel | #C9A227 (Messing) · #1D1F21 | Chivo / Big Shoulders Display | dunkel-edel für den Abend |
 
-Die früheren Grunddesigns (Kobalt & Signalgelb u. a.) sind ersetzt: Kobalt + Gelb + Inter belegt Zutatenklar.
+Die früheren Grunddesigns (Kobalt & Signalgelb u. a.) sind ersetzt: Kobalt + Gelb + Inter belegt Zutatenklar. Stil 4 „Innungssiegel“ (14.12.) fiel in der Gegenprobe durch (wirkte wie eine beliebige seriöse Vorlage) und ist durch „Farbfächer“ ersetzt. Alle fünf Stile haben die Gegenprobe bestanden.
 
 ## Bildschirme (je 5 Entwürfe)
 

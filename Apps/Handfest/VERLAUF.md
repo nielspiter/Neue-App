@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-14 16:50 · Konto 1 · Aufträge 15:25/15:40/16:30 (Entwurfs-Frage mit 5 eigenen Grundstilen, Stilregister, Gegenprobe) · Frage-Datei mit 5 Stilen × 7 Bildschirmen × 5 Varianten, Gegenprobe bestanden (1 Stil ersetzt), App auf „Zollstock“ umgestellt, neues Symbol; Prüflauf Build 2.
 - 2026-12-14 15:30 · Konto 1 · Aufträge 14:00–15:10 („Alles auf Auto“, Entwurfsseiten mit Grunddesign + 5 Varianten, send_later verboten) · Entwurfsseite neu, App auf Grunddesign „Kobalt & Signalgelb“ + neues Symbol, Logo/Fotos/Unterschrift im PDF, Annahmen eingetragen; Prüflauf für Build 2 gestartet.
 - 2026-12-14 · Konto 1 · (Fortsetzung, „nie warten“) · Zahlungserinnerung für überfällige Rechnungen gebaut (8 Sprachen), noch ohne Prüflauf.
 - 2026-12-14 · Konto 1 · (Fortsetzung Startauftrag) · Prüflauf 49290618910 bestanden (Bau + 33 Tests grün); TestFlight-Lauf 49292610365: Testversion 1.0.0 (1) hochgeladen; Statuswörter FR/ES/IT/PT geschlechtsneutral.

@@ -48,6 +48,16 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, XRechnung mit KoSIT-Prüfer (Erinnerung erledigt: SendView-Abschnitt „Zahlungserinnerung“ bei Überfälligkeit, Text in 8 Sprachen, PDF hängt an; noch nicht kompiliert); Rückmeldung des Inhabers einarbeiten.
 - Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
 
+## Stand (14.12.2026, Teil 5, Konto 1) – ersetzt die Stil-Angaben aus Teil 4
+- Entwurfs-Frage nach SOLL.md 15:40/16:30: `koordination/projektseite/fragen/handfest-entwuerfe.json` (cznay1) mit 5 Grundstilen
+  (Zollstock = Empfehlung, Baustellenschild, Durchschreibeblock, Farbfächer, Kanaldeckel; je eigene Google-Schriften, Inspiration,
+  Gegenprobe durch unabhängiges Modell bestanden, „Innungssiegel“ dabei ersetzt) und 7 Bildschirmen × 5 HTML-Varianten
+  (je 1 „marktfuehrer“ = Invoice Simple, 1 „empfehlung“ = heutiger Bau). Stilregister eingetragen. `entwuerfe/auswahl.html` aus derselben Datei erzeugt
+  (Generator-Skripte lagen im Arbeitsordner, nicht im Repo).
+- App im Grundstil „Zollstock“: hell schwarze Knöpfe mit gelber Schrift, dunkel gelbe Knöpfe mit schwarzer Schrift (Gelb auf Weiß wäre
+  unlesbar), Ecken 3, kräftige Titel; neues Symbol (schwarzes Blatt, gelbe Zeilen, Meterstab-Striche auf Gelb). Eigene Schriften
+  (Saira) noch nicht eingebunden – die App nutzt die Systemschrift; Schrift-Dateien bündeln wäre der nächste Schritt.
+
 ## Stand (14.12.2026, Teil 4, Konto 1)
 - **Entwurfsseite neu** (SOLL.md 14:40/14:50/15:00): `entwuerfe/auswahl.html` – oben 5 Grunddesigns (Empfehlung „Kobalt & Signalgelb“
   #1D3FCF/#FFD21F, eckig), darunter 7 Bildschirme × 5 Varianten (Variante 1 = Nachzeichnung Invoice Simple zum Vergleich, Empfehlung
