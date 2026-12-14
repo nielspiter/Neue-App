@@ -245,3 +245,5 @@ frage-design-wohnidee-alle-4: docs/qualitaet/gegenlesen/eingabe/design-wohnidee-
 frage-name-fundwert-1: docs/qualitaet/gegenlesen/eingabe/name-fundwert-auftrag.md
 # Lauf: Hausaufgaben-Hilfe – Astra-eigene Entwürfe (18:35) + Funktionsliste gegenlesen (19:30), Konto 2
 frage-design-hausaufgaben-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-hausaufgaben-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-hausaufgaben-soll.md docs/qualitaet/gegenlesen/eingabe/design-hausaufgaben-entwurf/marktfuehrer-1-start.jpg docs/qualitaet/gegenlesen/eingabe/design-hausaufgaben-entwurf/marktfuehrer-2-ergebnis.jpg docs/qualitaet/gegenlesen/eingabe/design-hausaufgaben-entwurf/marktfuehrer-3-verlauf.jpg
+# Name und Symbol Wortlaut (Mitschrift), Astra unabhängig (SOLL.md Nachtrag 19:40/19:50), Konto 1
+frage-name-wortlaut-1: docs/qualitaet/gegenlesen/eingabe/name-wortlaut-auftrag.md
