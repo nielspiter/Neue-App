@@ -3,11 +3,12 @@ import Foundation
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
 /// Zahlen mit „kg“, „cm“ oder „kcal“ im fertigen Text werden in die gewählte Einheit umgerechnet (`Units.localize`).
 func T(_ key: String) -> String {
-    Units.localize(NSLocalizedString(key, comment: ""))
+    // GP-0357: Sprache aus der Auswahl in der App (`AppLanguage`), sonst wie das iPhone.
+    Units.localize(AppLanguage.string(key))
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    Units.localize(String(format: NSLocalizedString(key, comment: ""), locale: Locale.current, arguments: args))
+    Units.localize(String(format: AppLanguage.string(key), locale: Locale.current, arguments: args))
 }
 
 extension Double {

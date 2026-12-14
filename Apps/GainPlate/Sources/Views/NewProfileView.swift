@@ -216,6 +216,8 @@ struct NewProfileView: View {
     @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = SurfaceStyle.stage2Default
     @AppStorage(Z2PreviewFlags.profileGroupsKey) private var previewGroups = false
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var previewProfile = ""
+    /// GP-0357: in der App gewählte Sprache ("" = wie das iPhone); `.appLanguageRoot()` zeichnet danach alles neu.
+    @AppStorage(AppLanguage.defaultsKey) private var appLanguageCode = ""
     @State private var opened: NewProfileRows.Row?
     /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
     @State private var settingsTarget: SettingsRoute?
@@ -623,12 +625,30 @@ struct NewProfileView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// GP-0099 (D269): Zeile „Sprache“ mit der aktuellen App-Sprache; öffnet die App-Einstellungen von iOS (Stufe 2).
+    /// GP-0099 (D269): Zeile „Sprache“ mit der aktuellen App-Sprache (Stufe 2).
+    /// GP-0357 (Inhaber 14.12.): wählt die Sprache direkt in der App, „Wie das iPhone“ oder eine der mitgelieferten Sprachen
+    /// im eigenen Namen; wirkt sofort (`AppLanguage`, `.appLanguageRoot()`).
     @ViewBuilder
     private var languageCard: some View {
         let name: String = Z2LanguageRow.currentName()
-        Button {
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        let chosen: String? = AppLanguage.chosen()
+        Menu {
+            Button {
+                appLanguageCode = ""
+            } label: {
+                if chosen == nil { Label(T("gp357.language.system"), systemImage: "checkmark") } else { Text(T("gp357.language.system")) }
+            }
+            ForEach(AppLanguage.available(), id: \.self) { code in
+                Button {
+                    appLanguageCode = code
+                } label: {
+                    if chosen == code {
+                        Label(AppLanguage.ownName(code), systemImage: "checkmark")
+                    } else {
+                        Text(AppLanguage.ownName(code))
+                    }
+                }
+            }
         } label: {
             HStack(spacing: style.spacing.m) {
                 Image(systemName: "globe")
@@ -645,7 +665,7 @@ struct NewProfileView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: style.spacing.s)
-                Image(systemName: "arrow.up.forward")
+                Image(systemName: "chevron.up.chevron.down")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(style.secondaryText.color)
             }
@@ -656,7 +676,7 @@ struct NewProfileView: View {
         .buttonStyle(.plain)
         .surfaceCard()
         .accessibilityLabel(T("gp99.language.spoken", name))
-        .accessibilityHint(T("gp99.language.hint"))
+        .accessibilityHint(T("gp357.language.hint"))
     }
 
     /// GP-0132: Zusatzzeile (gleicher Aufbau wie `rowCard`). Mail-Zeilen öffnen nur die Mail-App (Pfeil nach außen).

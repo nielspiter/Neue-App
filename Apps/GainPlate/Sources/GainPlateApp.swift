@@ -59,6 +59,8 @@ struct GainPlateApp: App {
             .environment(planStore)
             .environment(badges)
             .environment(\.theme, Recipe.theme)
+            // GP-0357: Sprache in der App wählen; Wechsel wirkt sofort (zeichnet alles neu).
+            .appLanguageRoot()
             // GP-0120: „Sprache ändern“ im Fragebogen öffnet die iPhone-Einstellungen der App.
             .z2LanguageStepOpener()
             // GP-0063 (D233): eigene Hell/Dunkel-Wahl, nur Stufe 2; sonst System.

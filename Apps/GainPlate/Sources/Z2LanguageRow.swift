@@ -2,7 +2,7 @@ import Foundation
 import PhotoCore
 
 /// GP-0099 (D269, Inventar Nr. 2): Profil-Zeile „Sprache“ in Stufe 2. Sie zeigt die aktuelle App-Sprache und öffnet die
-/// App-Einstellungen von iOS (dort stellt man die Sprache je App um). Nur neue Oberfläche und Stufe 2; Stufe 2 kommt aus
+/// Auswahl der Sprache in der App (GP-0357, `AppLanguage`); früher öffnete sie die App-Einstellungen von iOS. Nur neue Oberfläche und Stufe 2; Stufe 2 kommt aus
 /// `SurfaceStyle.current(defaults:)`, nie aus dem rohen Schlüssel. Die Sprache wird nur gelesen, nichts wird gespeichert.
 enum Z2LanguageRow {
     static func isShown(defaults: UserDefaults = .standard) -> Bool {
@@ -23,8 +23,8 @@ enum Z2LanguageRow {
         return name.prefix(1).uppercased() + name.dropFirst()
     }
 
-    /// Angezeigte Sprache der laufenden App.
-    static func currentName(preferred: [String] = Bundle.main.preferredLocalizations) -> String {
+    /// Angezeigte Sprache der laufenden App (GP-0357: die in der App gewählte, sonst die des iPhones).
+    static func currentName(preferred: [String] = [AppLanguage.effectiveCode() ?? ""]) -> String {
         displayName(code: currentCode(preferred: preferred))
     }
 }

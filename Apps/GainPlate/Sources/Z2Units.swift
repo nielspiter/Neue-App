@@ -67,7 +67,7 @@ enum Z2Units {
 
     static func sentence(_ key: String, arguments: [CVarArg], unit: Units.Energy = Units.energy,
                          mass: Units.Mass = Units.mass, length: Units.Length = Units.length) -> String {
-        let format: String = NSLocalizedString(key, comment: "")
+        let format: String = AppLanguage.string(key)
         let filled: String = arguments.isEmpty ? format : String(format: format, locale: Locale.current, arguments: arguments)
         let metricEnergy: String = Units.localize(filled, mass: mass, length: length, energy: .kcal, locale: .current)
         return relabel(metricEnergy, unit: unit)

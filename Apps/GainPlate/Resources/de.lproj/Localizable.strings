@@ -5841,3 +5841,7 @@
 "gp355.archive.profileTen" = "Profil aus Video 10";
 "gp355.archive.profileTen.note" = "Das Profil nach Themen (Persönliche Angaben, Einstellungen, Ziele und Tracking, Sonstiges) statt „Oft gebraucht / Selten gebraucht“.";
 "gp356.look.blackWhite" = "Schwarz-Weiß (bisher)";
+
+/* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
+"gp357.language.system" = "Wie das iPhone";
+"gp357.language.hint" = "Wählt die Sprache der App. Die Wahl gilt sofort und bleibt nur auf diesem iPhone.";
