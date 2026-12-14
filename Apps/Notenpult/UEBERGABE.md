@@ -12,6 +12,13 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Stand Teil 3 (14.12.2026 ~23:30 Wien)
+- Claude-Seite fertig: blinde Bewertung v2/bewertung-claude-blind.json → Volta; 1-2, 2-4, 3-3, 4-2, 5-2, 6-2, 7-3 (v2/wahl.json, abstimmung.md). Querfehler behoben.
+- Prüflauf CI 49405560420 (Commit 1caecc53: Stil Volta + Entwürfe) gestartet; alter Lauf 49401753881 (f15eafd8) abgebrochen (überholt).
+- Frage koordination/projektseite/fragen/instrument-entwuerfe-v2.json angelegt (28 Varianten, 3 Stile); alte instrument-entwuerfe.json auf erledigt.
+- Offen: Astra-Antworten (entwurf-2, abstimmung-v2-1, logo-2) abholen → lies_astra.py, rendern, Runde 2 blind (Claude-Platz-1 gegen Astra-Varianten,
+  Stile inkl. Astra), dann Platz-1-Feinschliff in den Swift-Ansichten, Frage neu bauen.
+
 ## Stand Teil 3 (14.12.2026 ~23:10 Wien)
 - Großauftrag 23:05 in Arbeit: alte Entwürfe in entwuerfe/alt/ (v1, bewertung-v1.md, abstimmung-v1.md). Neu: entwuerfe/v2/ mit stile.json (Claude: Volta,
   Kammerton, Pianissimo), html/<nr>-1 (Marktführer) und <nr>-2..4 (Claude), teil-<nr>.json (Namen/Texte/eigene Empfehlung), Bilder v2/bilder/ (Volta) und
