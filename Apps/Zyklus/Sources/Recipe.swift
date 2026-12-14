@@ -7,23 +7,23 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "zyklus"
 
-    /// Farbwelt „Gesamtbild-A1“ (Entwurfsseite Platz 1): Leinen, Pflaume, Granat für die Periode, Salbei für fruchtbare Tage.
-    /// Bewusst weit weg vom Rosa des Leitbilds.
+    /// Stil „Taschenkalender“ (Entwurfssatz 2, entwuerfe/v2/stile.json, Empfehlung): kühles Graupapier, Stempelrot,
+    /// Kopierstift-Blau, Senf; Lineatur statt Karten, 3-pt-Ecken, keine Schatten, keine Verläufe.
     /// Aufbau-Variante (SOLL.md Nr. 11): floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards ·
-    /// outlined · capsule, solid · tinted · default, semibold.
+    /// outlined · block, solid · grouped · default, heavy.
     static let theme: Theme = {
         var theme = Theme(
-            accent: Palette.garnet,
-            accentSecondary: Palette.plum,
-            onAccent: .white,
+            accent: Palette.stampText,
+            accentSecondary: Palette.pencil,
+            onAccent: Palette.onStamp,
             fontDesign: .default,
-            cornerRadius: 18,
+            cornerRadius: 3,
             scanSymbol: "plus",
             surface: .outlined,
-            buttonShape: .capsule,
+            buttonShape: .block,
             buttonFill: .solid,
-            backdrop: .tinted,
-            headingWeight: .semibold,
+            backdrop: .grouped,
+            headingWeight: .heavy,
             layout: LayoutVariants(
                 shell: .floating,
                 onboardingProgress: .counter,
@@ -127,7 +127,9 @@ enum AppRecipe {
     }
 }
 
-/// Farben je Ansicht (hell, dunkel) getrennt gewählt (Handbuch Schritt 6). Textfarben mit mindestens 4,5:1.
+/// Farben „Taschenkalender“ je Ansicht (hell, dunkel) getrennt gewählt (Handbuch Schritt 6). Alle Farben nur hier.
+/// Kontraste (WCAG, gerechnet): Tinte auf Papier 15,4:1; Bleistiftgrau auf Papier 4,9:1 (dunkel 7,7:1);
+/// Stempelrot als Schrift auf Papier 5,0:1 (dunkel 7,1:1); Weiß auf Stempelrot-Schrift 5,9:1; Kopierstift-Blau auf Papier 6,4:1.
 enum Palette {
     static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -137,16 +139,70 @@ enum Palette {
         })
     }
 
-    /// Granat: Periode und Hauptknöpfe.
-    static let garnet = dyn(0xA33A4A, 0xE88F9B)
-    static let garnetSoft = dyn(0xF4E1E3, 0x3E2530)
-    /// Salbei: fruchtbare Tage (immer „geschätzt“). Als Text die dunklere Stufe.
-    static let sage = dyn(0x3E8A80, 0x6FC2B6)
-    static let sageText = dyn(0x2F6E66, 0x8FD3C8)
-    static let sageSoft = dyn(0xDDEFEC, 0x1F3A3E)
-    /// Pflaume: Schrift-Akzent, heute-Markierung.
-    static let plum = dyn(0x2B2233, 0xEFE9F2)
-    static let plumSoft = dyn(0xEFE8E1, 0x2A2330)
-    /// Ruhige Tage im Ring.
-    static let quiet = dyn(0xE6DED6, 0x3A3240)
+    /// Kühles Graupapier: Hintergrund aller Bildschirme.
+    static let paper = dyn(0xEDEDE7, 0x161615)
+    /// Etwas helleres Blatt (Eingabefelder).
+    static let sheet = dyn(0xF8F8F4, 0x232321)
+    /// Tinte: Schrift und Linien.
+    static let ink = dyn(0x1B1B1D, 0xEDEDE7)
+    /// Bleistiftgrau: Nebentexte (mindestens 4,5:1 auf Papier).
+    static let mute = dyn(0x66665F, 0xA9A9A0)
+    /// Stempelrot als Fläche: Periode, Stempel.
+    static let stamp = dyn(0xE2462C, 0xFF7A5E)
+    /// Stempelrot als Schrift (dunkler für 4,5:1) und Akzent des Kerns.
+    static let stampText = dyn(0xB8341C, 0xFF7A5E)
+    /// Schrift auf Stempelrot und Kopierstift-Blau.
+    static let onStamp = dyn(0xFFFFFF, 0x161615)
+    /// Kopierstift-Blau: fruchtbare Tage (immer „geschätzt“), Schalter.
+    static let pencil = dyn(0x2E46C4, 0x93A3FF)
+    /// Senf: Eisprung (geschätzt).
+    static let mustard = dyn(0xE9B925, 0xE0B23A)
+    /// Ruhige Tage im Zyklusband und in den Zyklus-Zeilen.
+    static let quiet = dyn(0xD3D3CC, 0x3A3A37)
+}
+
+/// Schrift-Rangordnung „Taschenkalender“: Schibsted Grotesk für Text, Sofia Sans Extra Condensed für Titel und Zahlen.
+/// Alle Stufen wachsen mit der eingestellten Schriftgröße (`relativeTo:`). Fehlt eine Schrift, gilt die Systemschrift.
+enum Typo {
+    static let textRegular = "SchibstedGrotesk-Regular"
+    static let textSemiBold = "SchibstedGrotesk-SemiBold"
+    static let textExtraBold = "SchibstedGrotesk-ExtraBold"
+    static let headExtraBold = "SofiaSansExtraCondensed-ExtraBold"
+    static let headBlack = "SofiaSansExtraCondensed-Black"
+
+    private static let hasText: Bool = UIFont(name: textRegular, size: 12) != nil
+    private static let hasHead: Bool = UIFont(name: headBlack, size: 12) != nil
+
+    private static func text(_ name: String, _ size: CGFloat, _ style: Font.TextStyle, _ weight: Font.Weight) -> Font {
+        hasText ? Font.custom(name, size: size, relativeTo: style) : Font.system(size: size, weight: weight)
+    }
+
+    private static func head(_ name: String, _ size: CGFloat, _ style: Font.TextStyle, _ weight: Font.Weight) -> Font {
+        hasHead ? Font.custom(name, size: size, relativeTo: style) : Font.system(size: size, weight: weight).width(.condensed)
+    }
+
+    /// Stufe 1: geschriebene Vorausschau auf „Heute“ (sehr groß, schmal).
+    static let display = head(headBlack, 84, .largeTitle, .black)
+    /// Stufe 2: Titel eines Bildschirms („Dezember“, „Regelmäßig.“, „Ich“).
+    static let title = head(headBlack, 60, .largeTitle, .black)
+    /// Titel im Eintragen-Blatt (Tag).
+    static let sheetTitle = head(headBlack, 38, .title, .black)
+    /// Zahl im Stempel.
+    static let stampNumber = head(headBlack, 40, .title, .black)
+    /// Kennzahl in Zeilen (Zyklustage, Temperatur).
+    static let figure = head(headBlack, 28, .title2, .black)
+    /// Ziffern im Kalender.
+    static let calendarDay = head(headExtraBold, 22, .title3, .heavy)
+    /// Stufe 3: Fließtext.
+    static let body = text(textRegular, 17, .body, .regular)
+    /// Einleitender Satz unter großen Titeln.
+    static let lead = text(textRegular, 17, .body, .regular)
+    /// Betonter Text, Knöpfe.
+    static let bodyStrong = text(textExtraBold, 17, .body, .heavy)
+    /// Beschriftung links in Zeilen.
+    static let label = text(textSemiBold, 14, .subheadline, .semibold)
+    /// Stufe 4: Zusatz, Legende.
+    static let note = text(textRegular, 13, .footnote, .regular)
+    /// Kleine Überzeile (mit Sperrung).
+    static let kicker = text(textExtraBold, 12, .caption, .heavy)
 }

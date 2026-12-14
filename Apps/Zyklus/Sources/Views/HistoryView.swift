@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf (Entwurf Verlauf-A1): drei Kennzahlen, je Zyklus ein Balken (Periode, fruchtbar geschätzt) mit häufigsten
-/// Merkmalen, darunter „Bericht für die Frauenärztin“. Muster über alle Zyklen mit Abo.
+/// Verlauf (Entwurfssatz 2, Verlauf-2 „Rapport mit Strichliste“): ein Satz in Worten statt Kacheln, alle Zyklen bündig
+/// ab Tag 1 mit eingezeichneter üblicher Spanne, Strichliste der Beschwerden (Muster mit Abo), Bericht als Abrisszettel.
 struct HistoryView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \DayLog.day) private var logs: [DayLog]
@@ -11,145 +11,314 @@ struct HistoryView: View {
 
     private var values: [DayValue] { logs.map(\.value) }
     private var spans: [PeriodSpan] { Diary.periodSpans(logs) }
+    /// Zahl der Zyklen im Raster.
+    static let shownCycles = 6
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: PremiumMetrics.section) {
-                    VStack(spacing: 2) {
-                        Text(T("tab.history")).textRole(.title)
-                        Text(T("hist.sub")).textRole(.note).foregroundStyle(Color.readableSecondary)
-                    }
-                    .padding(.top, PremiumMetrics.tight)
+                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                     if spans.count < 2 {
-                        EmptyStateView(systemImage: "chart.bar", title: T("hist.empty.title"), message: T("hist.empty.body"))
+                        headline(kicker: T("tab.history"), title: T("hist.empty.title"), body: T("hist.empty.body"))
                     } else {
-                        stats
-                        cycles
+                        summary
+                        CycleMatrix(rows: CycleReport.rows(logs: values, limit: Self.shownCycles),
+                                    usual: usualRange, showFertile: CycleSettings.load().showFertile && FertileWindow.enabled)
                         if core.purchases.hasAccess { patterns } else { patternsLocked }
                     }
-                    Button { showReport = true } label: { Label(T("hist.report"), systemImage: "doc.text") }
-                        .buttonStyle(GarnetButtonStyle())
-                        .disabled(spans.isEmpty)
+                    reportTicket
                 }
-                .padding(.horizontal, PremiumMetrics.outer)
+                .padding(.horizontal, 18)
+                .padding(.top, PremiumMetrics.tight)
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .screenBackground()
+            .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showReport) { ReportSheet(values: values) }
         }
     }
 
-    private var stats: some View {
-        let s = CycleMath.stats(spans)
-        return HStack(spacing: 10) {
-            statTile(s.averageCycle.map { $0.oneDecimal } ?? "–", T("hist.avgCycle"))
-            statTile(s.averagePeriod.map { $0.oneDecimal } ?? "–", T("hist.avgPeriod"))
-            statTile(s.spread.map { "± \(($0 + 1) / 2)" } ?? "–", T("hist.spread"))
+    // MARK: Satz in Worten
+
+    private func headline(kicker: String, title: String, body: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Kicker(text: kicker)
+            Text(title)
+                .font(Typo.title)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(3)
+                .minimumScaleFactor(0.5)
+                .accessibilityAddTraits(.isHeader)
+            Text(body)
+                .font(Typo.lead)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func statTile(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).textRole(.figure)
-            Text(label).textRole(.note).foregroundStyle(Color.readableSecondary).multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity, minHeight: 84)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.secondary.opacity(0.22)))
-        .accessibilityElement(children: .combine)
+    /// Übliche Spanne der abgeschlossenen Zyklen (kürzester bis längster der gezeigten).
+    private var usualRange: ClosedRange<Int>? {
+        let lengths = Array(CycleMath.cycleLengths(spans).suffix(Self.shownCycles))
+        guard let lo = lengths.min(), let hi = lengths.max() else { return nil }
+        return lo...hi
     }
 
-    private var cycles: some View {
-        let rows = CycleReport.rows(logs: values, limit: 12)
-        let maxLen = max(32, rows.compactMap(\.cycleLength).max() ?? 32)
-        return Card(padding: 0) {
-            VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
-                    if i > 0 { Divider().padding(.leading, 16) }
-                    CycleRow(row: r, scale: maxLen)
-                }
-            }
+    /// „Regelmäßig.“ nur, wenn die Zyklen um höchstens 7 Tage schwanken (wie `CycleStats.isIrregular`); sonst ehrlich
+    /// „Schwankend.“ mit beruhigendem Hinweis. Ein einziger Zyklus ergibt noch kein Urteil.
+    private var summary: some View {
+        let recent = Array(spans.suffix(Self.shownCycles + 1))
+        let s = CycleMath.stats(recent)
+        let count = s.cycleLengths.count
+        let avgPeriod = s.averagePeriod.map { $0.oneDecimal } ?? "–"
+        let title: String
+        var text: String
+        if count == 0 {
+            title = T("hist.empty.title")
+            text = T("hist.empty.body")
+        } else if count == 1, let only = s.cycleLengths.first {
+            title = T("hist.headline.first")
+            text = T("hist.summary.first", only, s.periodLengths.first ?? 0)
+        } else {
+            let lo = s.cycleLengths.min() ?? 0, hi = s.cycleLengths.max() ?? 0
+            let avg = s.averageCycle.map { $0.oneDecimal } ?? "–"
+            title = s.isIrregular ? T("hist.headline.varying") : T("hist.headline.regular")
+            text = T("hist.summary", lo, hi, avg, avgPeriod)
+            if s.isIrregular { text += " " + T("hist.varying.note") }
         }
+        return headline(kicker: T("hist.kicker", max(count, 1)), title: title, body: text)
     }
+
+    // MARK: Strichliste
+
+    /// Wie oft ein Merkmal in den Tagen vor bzw. während der Periode notiert wurde, gezählt je Zyklus.
+    struct TallyItem: Identifiable {
+        let symptom: Symptom
+        let count: Int
+        var id: String { symptom.rawValue }
+    }
+
+    private func tally(before: Bool) -> (items: [TallyItem], cycles: Int) {
+        let shown = Array(spans.suffix(Self.shownCycles))
+        var counts: [Symptom: Int] = [:]
+        for span in shown {
+            let from = before ? CycleMath.add(-Self.daysBefore, to: span.start) : span.start
+            let to = before ? CycleMath.add(-1, to: span.start) : span.end
+            var seen = Set<Symptom>()
+            for v in values where v.day >= from && v.day <= to { seen.formUnion(v.symptoms) }
+            for sym in seen { counts[sym, default: 0] += 1 }
+        }
+        let sorted = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }
+        let items = sorted.prefix(4).map { TallyItem(symptom: $0.key, count: $0.value) }
+        return (Array(items), shown.count)
+    }
+
+    static let daysBefore = 5
 
     private var patterns: some View {
-        let counts = Dictionary(grouping: values.filter(\.isPeriod).flatMap(\.symptoms), by: { $0 }).mapValues(\.count)
-        let periodDays = max(1, values.filter(\.isPeriod).count)
-        let top = counts.sorted { $0.value > $1.value }.prefix(5)
-        return Card {
-            VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                Text(T("hist.patterns")).textRole(.bodyStrong)
-                if top.isEmpty { Text(T("hist.patterns.none")).textRole(.note).foregroundStyle(Color.readableSecondary) }
-                ForEach(Array(top), id: \.key) { item in
-                    let s = item.key
-                    let share = Double(item.value) / Double(periodDays)
-                    HStack {
-                        Text(s.title).textRole(.body)
-                        Spacer()
-                        Capsule().fill(Palette.quiet).frame(width: 110, height: 8)
-                            .overlay(alignment: .leading) { Capsule().fill(Palette.garnet).frame(width: 110 * min(1, share), height: 8) }
-                        Text("\(Int((share * 100).rounded())) %").textRole(.note).foregroundStyle(Color.readableSecondary).frame(width: 48, alignment: .trailing)
-                    }
-                    .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+            tallyList(title: T("hist.tally", Self.daysBefore), empty: T("hist.tally.none"), data: tally(before: true))
+            tallyList(title: T("hist.patterns"), empty: T("hist.patterns.none"), data: tally(before: false))
+        }
+    }
+
+    private func tallyList(title: String, empty: String, data: (items: [TallyItem], cycles: Int)) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Kicker(text: title).padding(.bottom, 6)
+            Rule(weight: 2)
+            if data.items.isEmpty {
+                Text(empty)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.mute)
+                    .padding(.vertical, 10)
+            }
+            ForEach(data.items) { item in
+                HStack(spacing: 12) {
+                    Text(item.symptom.title)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    TallyMarks(count: item.count)
+                    Text(T("hist.tally.count", item.count, data.cycles))
+                        .font(Typo.bodyStrong)
+                        .foregroundStyle(Palette.ink)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
+                .frame(minHeight: 44)
+                .overlay(alignment: .bottom) { Rule() }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(item.symptom.title + ", " + T("hist.tally.count", item.count, data.cycles))
             }
         }
     }
 
     private var patternsLocked: some View {
         Button { core.isPaywallPresented = true } label: {
-            Card {
-                HStack(spacing: PremiumMetrics.row) {
-                    Image(systemName: "chart.bar.xaxis").foregroundStyle(Palette.garnet)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("hist.patterns")).textRole(.bodyStrong).foregroundStyle(.primary)
-                        Text(T("hist.patterns.locked")).textRole(.note).foregroundStyle(Color.readableSecondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(Color.readableSecondary)
-                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("hist.patterns")).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
+                Text(T("hist.patterns.locked")).font(Typo.note).foregroundStyle(Palette.mute)
             }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .overlay(alignment: .trailing) {
+                Text(verbatim: "›").font(Typo.bodyStrong).foregroundStyle(Palette.mute)
+            }
+            .overlay(alignment: .top) { Rule(weight: 2) }
+            .overlay(alignment: .bottom) { Rule() }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
+
+    // MARK: Bericht als Abrisszettel
+
+    private var reportTicket: some View {
+        Button { showReport = true } label: {
+            HStack(spacing: 8) {
+                Text(T("hist.report"))
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Text(verbatim: "PDF →").font(Typo.label).foregroundStyle(Palette.mute)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(TearOffBackground())
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(spans.isEmpty)
+        .opacity(spans.isEmpty ? 0.45 : 1)
+    }
 }
 
-/// Eine Zeile je Zyklus: Beginn, Länge, Balken (Periode Granat, fruchtbar geschätzt Salbei), häufigste Merkmale.
-struct CycleRow: View {
-    let row: CycleReport.Row
-    let scale: Int
+/// Alle Zyklen bündig ab Tag 1 (neueste oben): Periode gefüllt, fruchtbar (geschätzt) blau, Eisprung senf,
+/// laufender Zyklus gestrichelt bis zur üblichen Länge; dazu die übliche Spanne als gestrichelte Linien.
+struct CycleMatrix: View {
+    let rows: [CycleReport.Row]
+    let usual: ClosedRange<Int>?
+    let showFertile: Bool
+    @ScaledMetric(relativeTo: .footnote) private var rowHeight: CGFloat = 30
+    @ScaledMetric(relativeTo: .footnote) private var dateColumn: CGFloat = 66
+    @ScaledMetric(relativeTo: .title2) private var numberColumn: CGFloat = 52
+    let headroom: CGFloat = 22
+
+    private var scale: Int {
+        let longest: Int = rows.compactMap(\.cycleLength).max() ?? 32
+        let usualEnd: Int = (usual?.upperBound ?? 0) + 2
+        let running: Int = rows.map { runningDays($0) }.max() ?? 0
+        return min(70, max(32, longest, usualEnd, running))
+    }
+
+    private func runningDays(_ r: CycleReport.Row) -> Int {
+        r.cycleLength == nil ? CycleMath.days(from: r.start, to: .now) + 1 : 0
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: PremiumMetrics.row) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.start.dayMonth).textRole(.bodyStrong)
-                Text(row.cycleLength.map { T("hist.days", $0) } ?? T("hist.running")).textRole(.note).foregroundStyle(Color.readableSecondary)
-            }
-            .frame(width: 86, alignment: .leading)
-            VStack(alignment: .leading, spacing: 6) {
-                GeometryReader { g in
-                    let unit = g.size.width / CGFloat(scale)
-                    let len = row.cycleLength ?? scale / 2
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.quiet).frame(width: unit * CGFloat(len), height: 8)
-                        if CycleSettings.load().showFertile && FertileWindow.enabled, let l = row.cycleLength {
-                            Capsule().fill(Palette.sage.opacity(0.7))
-                                .frame(width: unit * CGFloat(CycleMath.fertileBefore + CycleMath.fertileAfter + 1), height: 8)
-                                .offset(x: unit * CGFloat(l - CycleMath.lutealDays - CycleMath.fertileBefore - 1))
-                        }
-                        Capsule().fill(Palette.garnet).frame(width: unit * CGFloat(row.periodLength), height: 8)
-                    }
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
+                    Text(r.start.dayMonth)
+                        .font(Typo.note)
+                        .foregroundStyle(Palette.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(width: dateColumn, height: rowHeight, alignment: .leading)
                 }
-                .frame(height: 8)
-                Text(row.topSymptoms.isEmpty ? T("hist.noSymptoms") : row.topSymptoms.map(\.title).joined(separator: ", "))
-                    .textRole(.note).foregroundStyle(Color.readableSecondary)
+            }
+            .padding(.top, headroom)
+            Canvas { context, size in
+                draw(context, size: size)
+            }
+            .frame(height: headroom + rowHeight * CGFloat(rows.count))
+            VStack(alignment: .trailing, spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
+                    numberCell(r)
+                        .frame(width: numberColumn, height: rowHeight, alignment: .trailing)
+                }
+            }
+            .padding(.top, headroom)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    @ViewBuilder private func numberCell(_ r: CycleReport.Row) -> some View {
+        if let l = r.cycleLength {
+            Text("\(l)")
+                .font(Typo.figure)
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        } else {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("\(runningDays(r))")
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.mute)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(T("hist.running"))
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
+    }
+
+    private var accessibilityText: String {
+        var parts: [String] = []
+        if let usual { parts.append(T("hist.usual", usual.lowerBound, usual.upperBound)) }
+        for r in rows {
+            parts.append(r.start.dayMonth + ": " + (r.cycleLength.map { T("hist.days", $0) } ?? T("hist.running")))
+        }
+        return parts.joined(separator: "; ")
+    }
+
+    private func draw(_ context: GraphicsContext, size: CGSize) {
+        let n = scale
+        let unit = size.width / CGFloat(n)
+        let cell = max(1, unit - 1)
+        let barHeight = min(16, rowHeight * 0.55)
+        for (i, r) in rows.enumerated() {
+            let y = headroom + CGFloat(i) * rowHeight + (rowHeight - barHeight) / 2
+            let done = r.cycleLength
+            let length = done ?? runningDays(r)
+            let ovulation = done.map { $0 - CycleMath.lutealDays }
+            for d in 1...n {
+                let rect = CGRect(x: CGFloat(d - 1) * unit, y: y, width: cell, height: barHeight)
+                if d <= r.periodLength {
+                    context.fill(Path(rect), with: .color(Palette.stamp))
+                } else if d <= length {
+                    if showFertile, let o = ovulation, d == o {
+                        context.fill(Path(rect), with: .color(Palette.mustard))
+                    } else if showFertile, let o = ovulation, d >= o - CycleMath.fertileBefore, d <= o + CycleMath.fertileAfter {
+                        context.fill(Path(rect), with: .color(Palette.pencil))
+                    } else {
+                        context.fill(Path(rect), with: .color(Palette.quiet))
+                    }
+                } else if done == nil, let usual, d <= usual.upperBound {
+                    context.stroke(Path(rect.insetBy(dx: 0.5, dy: 0.5)), with: .color(Palette.mute),
+                                   style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                }
+            }
+        }
+        if let usual {
+            let x1 = CGFloat(usual.lowerBound - 1) * unit
+            let x2 = CGFloat(usual.upperBound) * unit
+            var lines = Path()
+            lines.move(to: CGPoint(x: x1, y: headroom - 4))
+            lines.addLine(to: CGPoint(x: x1, y: size.height))
+            lines.move(to: CGPoint(x: x2, y: headroom - 4))
+            lines.addLine(to: CGPoint(x: x2, y: size.height))
+            context.stroke(lines, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+            context.draw(Text(T("hist.usual", usual.lowerBound, usual.upperBound)).font(Typo.kicker).foregroundColor(Palette.ink),
+                         at: CGPoint(x: min(x2, size.width), y: 0), anchor: .topTrailing)
+        }
     }
 }
 
@@ -173,7 +342,7 @@ struct ReportSheet: View {
                     .onChange(of: all) { _, wantsAll in
                         if wantsAll, !core.purchases.hasAccess { all = false; core.isPaywallPresented = true }
                     }
-                } footer: { Text(T("report.footer")).textRole(.note) }
+                } footer: { Text(T("report.footer")).font(Typo.note) }
                 Section {
                     ShareLink(item: CycleReport.file(CycleReport.pdf(logs: values, limit: all ? nil : 3), name: T("report.file.pdf"))) {
                         Label(T("report.share.pdf"), systemImage: "doc.richtext")
@@ -182,7 +351,7 @@ struct ReportSheet: View {
                     ShareLink(item: CycleReport.file(Data(CycleReport.csv(logs: values).utf8), name: T("report.file.csv"))) {
                         Label(T("report.share.csv"), systemImage: "tablecells")
                     }
-                } footer: { Text(T("report.private")).textRole(.note) }
+                } footer: { Text(T("report.private")).font(Typo.note) }
             }
             .navigationTitle(T("hist.report"))
             .navigationBarTitleDisplayMode(.inline)

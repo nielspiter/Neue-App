@@ -25,11 +25,13 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen (Entwurf Eintragen-A1): alle Gruppen als Chips auf einem Blatt, 1 Tipp je Merkmal, „Speichern (n)“.
+/// Eintragen (Entwurfssatz 2, Eintragen-2 „Tagesformular zum Ankreuzen“): linierte Zeilen, Frage links, Kästchen rechts
+/// (mindestens 44 pt), Temperatur auf einer Skala, Tag vor/zurück im Kopf, breiter Streifen „Eintrag speichern · n Angaben“.
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
+    @Query(sort: \DayLog.day) private var logs: [DayLog]
     let day: Date
     @Binding var draft: EntryDraft
     let onDone: () -> Void
@@ -38,6 +40,7 @@ struct EntryView: View {
     private let settings = CycleSettings.load()
 
     private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
+    private var today: Date { CycleMath.day(.now) }
     @State private var showMore = false
     /// Zwei Stufen wie im Leitbild (Video-Auswertung 14.12.): Alltags-Gruppen immer, Kinderwunsch und Pille unter „Mehr“ –
     /// im Ziel Kinderwunsch steht Kinderwunsch oben und ist immer offen.
@@ -50,61 +53,41 @@ struct EntryView: View {
     }
     private var hasHiddenGroups: Bool { groups.count < SymptomGroup.allCases.count }
 
+    /// Zyklustag des gewählten Tages (für den kleinen Stempel „ZT n“), nil ohne Periode davor.
+    private var cycleDay: Int? {
+        guard let start = Diary.periodSpans(logs).last(where: { $0.start <= selectedDay })?.start else { return nil }
+        let d = CycleMath.days(from: start, to: selectedDay) + 1
+        return d <= 60 ? d : nil
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    group(T("group.flow")) {
-                        ForEach(Flow.allCases) { f in
-                            ToggleChip(title: f.title, isOn: draft.flow == f) {
-                                draft.flow = draft.flow == f ? nil : f
-                                Haptics.tick()
-                            }
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    dayHeader
+                    flowRow
                     ForEach(groups) { g in
-                        group(g.title) {
-                            ForEach(g.symptoms) { s in
-                                ToggleChip(title: s.title, isOn: draft.symptoms.contains(s), tint: g == .fertility ? Palette.sageText : Palette.garnet) {
-                                    draft.symptoms = Symptom.toggle(s, in: draft.symptoms)
-                                    Haptics.tick()
-                                }
-                            }
-                        }
-                        if g == .fertility { temperatureField }
+                        groupRow(g)
+                        if g == .fertility { temperatureRow }
                     }
                     if hasHiddenGroups {
                         Button { withAnimation(Motion.selectAnimation) { showMore = true } } label: {
-                            Label(T("entry.more"), systemImage: "plus.circle")
+                            LineButtonLabel(title: "+ " + T("entry.more"), color: Palette.stampText, chevron: false)
                         }
-                        .textRole(.bodyStrong)
-                        .foregroundStyle(Palette.garnet)
+                        .buttonStyle(.plain)
+                        .overlay(alignment: .bottom) { Rule() }
                     }
-                    VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-                        sectionTitle(T("entry.note"))
-                        TextField(T("entry.note.placeholder"), text: $draft.note, axis: .vertical)
-                            .lineLimit(2...5)
-                            .padding(12)
-                            .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
+                    noteRow
                 }
-                .padding(PremiumMetrics.outer)
-                .padding(.bottom, 80)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 24)
             }
-            .screenBackground()
+            .paperBackground()
             .safeAreaInset(edge: .bottom) { saveBar }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { onDone() } }
-                ToolbarItem(placement: .principal) {
-                    Button { pickDay = true } label: {
-                        VStack(spacing: 0) {
-                            Text(selectedDay == CycleMath.day(.now) ? T("entry.today", selectedDay.dayMonth) : selectedDay.shortDay)
-                                .textRole(.bodyStrong).foregroundStyle(.primary)
-                            Text(T("entry.changeDay")).textRole(.note).foregroundStyle(Color.readableSecondary)
-                        }
-                    }
-                    .accessibilityLabel(T("entry.changeDay"))
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { onDone() }.tint(Palette.ink)
                 }
             }
             .sheet(isPresented: $pickDay) { dayPicker }
@@ -116,45 +99,156 @@ struct EntryView: View {
         }
     }
 
-    private func group<C: View>(_ title: String, @ViewBuilder _ chips: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-            sectionTitle(title)
-            FlowRows { chips() }
-        }
-    }
+    // MARK: Kopf: Tag vor/zurück
 
-    private func sectionTitle(_ t: String) -> some View {
-        Text(t.uppercased(with: AppLanguageChoice.locale)).textRole(.note).fontWeight(.semibold).foregroundStyle(Color.readableSecondary)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private var temperatureField: some View {
-        HStack {
-            Image(systemName: "thermometer.medium").foregroundStyle(Palette.sageText)
-            TextField(T("entry.temp.placeholder"), text: $draft.temperature)
-                .keyboardType(.decimalPad)
-            Text("°C").foregroundStyle(Color.readableSecondary)
-        }
-        .textRole(.body)
-        .padding(12)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(alignment: .bottomLeading) {
-            if !draft.temperature.isEmpty, draft.temperatureValue == nil {
-                Text(T("entry.temp.invalid")).textRole(.note).foregroundStyle(Palette.garnet).offset(y: 22)
+    private var dayHeader: some View {
+        let prev = CycleMath.add(-1, to: selectedDay)
+        let next = CycleMath.add(1, to: selectedDay)
+        return VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 8) {
+                Button { shiftDay(-1) } label: {
+                    Text(verbatim: "‹ " + shortDay(prev))
+                        .font(Typo.label)
+                        .foregroundStyle(Palette.mute)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("entry.prevDay"))
+                Spacer(minLength: 4)
+                Button { pickDay = true } label: {
+                    VStack(spacing: 0) {
+                        Text(selectedDay.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)))
+                            .font(Typo.sheetTitle)
+                            .foregroundStyle(Palette.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                        Text(T("entry.changeDay"))
+                            .font(Typo.note)
+                            .foregroundStyle(Palette.mute)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(selectedDay.longDay + ", " + T("entry.changeDay"))
+                Spacer(minLength: 4)
+                Button { shiftDay(1) } label: {
+                    Text(verbatim: shortDay(next) + " ›")
+                        .font(Typo.label)
+                        .foregroundStyle(Palette.mute)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(next > today)
+                .opacity(next > today ? 0.3 : 1)
+                .accessibilityLabel(T("entry.nextDay"))
             }
+            if let cd = cycleDay {
+                TagStamp(text: T("entry.cycleDayShort", cd), color: Palette.stampText, angle: -6)
+                    .padding(.bottom, 8)
+                    .accessibilityLabel(T("today.cycleDay", cd))
+            }
+        }
+        .padding(.bottom, 8)
+        .overlay(alignment: .bottom) { Rule(weight: 3) }
+    }
+
+    private func shortDay(_ d: Date) -> String {
+        d.formatted(.dateTime.weekday(.abbreviated).day().locale(AppLanguageChoice.locale))
+    }
+
+    private func shiftDay(_ by: Int) {
+        let d = CycleMath.add(by, to: selectedDay)
+        guard d <= today else { return }
+        loadIfNeeded(for: d, force: true)
+        Haptics.tick()
+    }
+
+    // MARK: Zeilen
+
+    private var flowRow: some View {
+        RuledRow(T("group.flow")) {
+            FlowRows(spacing: 6) {
+                ForEach(Flow.allCases) { f in
+                    TickBox(title: f.title, isOn: draft.flow == f, fill: Palette.stampText, onFill: Palette.onStamp) {
+                        draft.flow = draft.flow == f ? nil : f
+                        Haptics.tick()
+                    }
+                }
+            }
+        }
+    }
+
+    private func groupRow(_ g: SymptomGroup) -> some View {
+        RuledRow(g.title) {
+            FlowRows(spacing: 6) {
+                ForEach(g.symptoms) { s in
+                    TickBox(title: s.title, isOn: draft.symptoms.contains(s),
+                            fill: g == .fertility ? Palette.pencil : Palette.ink,
+                            onFill: g == .fertility ? Palette.onStamp : Palette.paper) {
+                        draft.symptoms = Symptom.toggle(s, in: draft.symptoms)
+                        Haptics.tick()
+                    }
+                }
+            }
+        }
+    }
+
+    private var temperatureRow: some View {
+        RuledRow(T("report.col.temp")) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                TextField(T("entry.temp.placeholder"), text: $draft.temperature)
+                    .keyboardType(.decimalPad)
+                    .font(Typo.figure)
+                    .foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                Text(verbatim: "°C").font(Typo.label).foregroundStyle(Palette.mute)
+            }
+            TemperatureScale(value: draft.temperatureValue)
+            if !draft.temperature.isEmpty, draft.temperatureValue == nil {
+                Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.stampText)
+            }
+        }
+    }
+
+    private var noteRow: some View {
+        RuledRow(T("entry.note")) {
+            TextField(T("entry.note.placeholder"), text: $draft.note, axis: .vertical)
+                .lineLimit(2...5)
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
+        }
+    }
+
+    private var countText: String {
+        switch draft.count {
+        case 0: return T("entry.count.none")
+        case 1: return T("entry.count.one")
+        default: return T("entry.count", draft.count)
         }
     }
 
     private var saveBar: some View {
         Button(action: save) {
-            Label(draft.count > 0 ? T("entry.save.count", draft.count) : T("entry.save"), systemImage: "checkmark")
+            HStack(spacing: 8) {
+                Text(T("entry.saveEntry"))
+                Spacer(minLength: 8)
+                Text(countText).foregroundStyle(Palette.paper.opacity(0.8))
+            }
+            .font(Typo.bodyStrong)
+            .foregroundStyle(Palette.paper)
+            .padding(.horizontal, 22)
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(GarnetButtonStyle())
+        .buttonStyle(.plain)
         .disabled(saving || draft.count == 0)
-        .opacity(draft.count == 0 ? 0.5 : 1)
-        .padding(.horizontal, PremiumMetrics.outer)
-        .padding(.vertical, PremiumMetrics.tight)
-        .background(.bar)
+        .opacity(draft.count == 0 ? 0.6 : 1)
+        .background(Palette.ink.ignoresSafeArea(edges: .bottom))
+        .accessibilityLabel(T("entry.saveEntry") + ", " + countText)
     }
 
     private var dayPicker: some View {

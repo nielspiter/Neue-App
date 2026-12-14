@@ -37,6 +37,13 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Schriften des Stils „Taschenkalender“ (OFL, Resources/Fonts; statische Schnitte aus den Google-Fonts-Dateien).
+        UIAppFonts:
+          - SchibstedGrotesk-Regular.ttf
+          - SchibstedGrotesk-SemiBold.ttf
+          - SchibstedGrotesk-ExtraBold.ttf
+          - SofiaSansExtraCondensed-ExtraBold.ttf
+          - SofiaSansExtraCondensed-Black.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.zyklus
