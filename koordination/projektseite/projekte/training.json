@@ -16,8 +16,8 @@
  },
  "zustaendig": "Konto 1 (Projekt-Chat Trainings-Tagebuch), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 57,
- "stand": "Testversion 1.0 (145) auf TestFlight; Entwurfsseite wird nach Ihren neuen Vorgaben neu gebaut (Grunddesign + 5 Varianten); Store-Fotos laufen.",
+ "fortschritt": 70,
+ "stand": "Neues Aussehen „Nachtstudio“ mit empfohlenen Bildschirmen gebaut, Prüflauf grün; Testversion 2 und Store-Fotos laufen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
  "naechstes": "Ihre Rückmeldung zur Testversion; App-Store-Bildschirmfotos in 8 Sprachen.",
@@ -73,6 +73,15 @@
    "soll": "auf Ihrem iPhone",
    "ist": "1.0 (145) hochgeladen",
    "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "ansehen"
+  },
+  {
+   "titel": "Testversion 2 im neuen Aussehen",
+   "soll": "Grunddesign + empfohlene Bildschirme",
+   "ist": "Prüflauf grün, Hochladen läuft",
+   "status": "laeuft",
    "datum": "2026-12-14",
    "schaetzung": false,
    "niels": "ansehen"
@@ -422,30 +431,32 @@
    "nr": 30,
    "phase": "Entwürfe",
    "titel": "Entwurfsseite neu: Grunddesign wählen (4–5 Farbwelten) + je Bildschirm 5 Varianten mit „So macht es der Marktführer“ und „Empfehlung“",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "ergebnis": "5 Grunddesigns (Empfehlung „Nachtstudio“: Signalgelb auf Graphit), 7 Bildschirme × 5 Varianten mit Marktführer-Vergleich und Empfehlung.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
+   "stunden": 4,
+   "stunden_ist": 3
   },
   {
    "nr": 31,
    "phase": "Bau",
    "titel": "Empfohlenes Grunddesign als Theme und empfohlene Bildschirm-Varianten einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Nachtstudio als Theme, neues App-Symbol, 6 Bildschirme nach Empfehlung; Prüflauf grün (49 Tests).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49313224731",
+   "stunden": 6,
+   "stunden_ist": 4
   },
   {
    "nr": 32,
    "phase": "Test",
    "titel": "Zweiter Prüflauf + Testversion 2 mit neuem Aussehen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf grün; Testversion 2 wird hochgeladen.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316308757",
    "stunden": 2
   },
   {
@@ -454,8 +465,8 @@
    "titel": "App-Store-Bildschirmfotos in 8 Sprachen (Simulator)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Fotos im neuen Aussehen laufen.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316313873",
    "stunden": 2
   },
   {
@@ -533,9 +544,22 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/docs/haltungscheck/privacy.html",
    "beschreibung": "Satzbuch, mit Tagebuch; Platzhalter für Name/Anschrift"
+  },
+  {
+   "titel": "Entwurfsseite neu (Grunddesign + 5 Varianten)",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
+   "beschreibung": "Bitte von der Steuerung als Seite bereitstellen"
   }
  ],
  "festlegungen": [
+  {
+   "text": "Annahme 14.12.: Grunddesign „Nachtstudio“ und je Bildschirm die Empfehlung, bis Sie wählen.",
+   "datum": "2026-12-14",
+   "quelle": "Apps/Haltungscheck/entwuerfe/empfehlung.json"
+  },
   {
    "text": "Annahme 14.12.: Name „Satzbuch“ (änderbar).",
    "datum": "2026-12-14",
@@ -563,6 +587,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite neu (Grunddesign + 5 Varianten); Nachtstudio und empfohlene Bildschirme gebaut, Prüflauf grün."
+  },
   {
    "datum": "2026-12-14",
    "text": "Testversion 1.0 (145) auf TestFlight; App-Store-Texte in 8 Sprachen, Datenschutz- und Hilfeseite."
@@ -602,6 +630,6 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-14 15:25",
+ "aktualisiert": "2026-12-14 16:10",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)"
 }
