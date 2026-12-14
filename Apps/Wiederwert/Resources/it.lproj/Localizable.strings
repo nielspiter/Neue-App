@@ -596,7 +596,7 @@
 "common.done" = "Fatto";
 "tab.bargain" = "Controlla offerta";
 /* WW-0096: eine große Zahl */
-"stack.ready.money" = "pronti per la vendita (i tuoi prezzi confermati, non ancora venduti)";
+"stack.ready.money" = "somma dei tuoi prezzi (non ancora venduti, non è un saldo)";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Adatta i prezzi";
 /* WW-0113 */
@@ -1562,9 +1562,9 @@
 "ww277.publish.row.done" = "passato";
 "ww277.publish.row.now" = "adesso";
 "ww277.publish.row.later" = "dopo";
-"result.tag.range" = "usato di solito %1$@–%2$@ (stima)";
+"result.tag.range" = "Stima: %1$@–%2$@";
 "result.tag.suggested" = "Proposta";
-"result.tag.a11y" = "Prezzo %1$@, usato di solito da %2$@ a %3$@, stima";
+"result.tag.a11y" = "Prezzo %1$@, stima da %2$@ a %3$@";
 "result.crate.count" = "%1$d / %2$d foto";
 "profile.boerse.stamp" = "collegato";
 "stack.receipt.title" = "venduto questa settimana";

@@ -596,7 +596,7 @@
 "common.done" = "Klaar";
 "tab.bargain" = "Aanbod checken";
 /* WW-0096: eine große Zahl */
-"stack.ready.money" = "klaar om te verkopen (je bevestigde prijzen, nog niet verkocht)";
+"stack.ready.money" = "som van je prijzen (nog niet verkocht, geen tegoed)";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Prijzen aanpassen";
 /* WW-0113 */
@@ -1562,9 +1562,9 @@
 "ww277.publish.row.done" = "overgedragen";
 "ww277.publish.row.now" = "nu aan de beurt";
 "ww277.publish.row.later" = "komt nog";
-"result.tag.range" = "tweedehands meestal %1$@–%2$@ (schatting)";
+"result.tag.range" = "Schatting: %1$@–%2$@";
 "result.tag.suggested" = "Voorstel";
-"result.tag.a11y" = "Prijs %1$@, tweedehands meestal %2$@ tot %3$@, schatting";
+"result.tag.a11y" = "Prijs %1$@, schatting %2$@ tot %3$@";
 "result.crate.count" = "%1$d / %2$d foto's";
 "profile.boerse.stamp" = "verbonden";
 "stack.receipt.title" = "deze week verkocht";
