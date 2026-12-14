@@ -46,7 +46,9 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Gesamtbild V2) und im Quellcode umgesetzt (InvoiceListView, NewDocumentSheet, MoreView, SendView, Texte 8 Sprachen, check_strings OK).
   - Runde 2 angefragt (`design-handfest-2`, Stellungnahme auf cznay1). Wenn Astra zustimmt: Einigung, Ergebnis gilt als freigegeben (SOLL 18:15 A).
   - Offen aus Runde 1: Rechnung-Formular mit Belegkopf als Datenzeile und „+ Position“ als Hauptaktion; Stilregister-Eintrag
-    (Startaufbau „Gruppen nach Zustand mit Summe“, Diagrammart „keine – Meterstab-Leiste“); auswahl.html/Frage-Datei mit neuer Wahl.
+    (erledigt auf cznay1); auswahl.html/Frage-Datei mit neuer Wahl.
+  - Bekannt: Angebot kann mehrfach umgewandelt werden (kein Verweis Rechnung→Angebot im Modell); Feld `sourceOfferID` ergänzen
+    und Knöpfe danach ausblenden. Code-Durchsicht (Unter-Agent) fand keine Übersetzungsfehler; Prüflauf steht noch aus.
 - Nächste Schritte: Astra-Ergebnis lesen → Stellungnahme/verbesserte Entwürfe (Mehr neu, Gesamtbild als Plakat, V1 neutral nachstellen)
   → Runde 2 (Dateien als Erwiderung: frühere Astra-Datei + stellungnahme-design-handfest-1.md + neue Bilder) → Einigung → in der App umsetzen
   (Mehr mit Briefkopf oben, Start-Summen als Band, Senden „7 von 8“ verdichtet) → Prüflauf → Stilregister (Startaufbau, Diagrammart) eintragen.
