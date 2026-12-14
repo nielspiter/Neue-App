@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Wiederwert prend des photos de ton objet pour reconnaître son type, sa marque et son état et préparer une annonce.";
+"NSPhotoLibraryAddUsageDescription" = "Wiederwert enregistre les photos de ton annonce dans ta photothèque quand tu le demandes, comme tes photos les plus récentes au moment de publier, pour que tu les retrouves tout en haut sur la plateforme. Il ajoute uniquement des photos et n'en lit jamais.";
