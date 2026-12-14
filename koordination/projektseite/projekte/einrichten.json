@@ -18,7 +18,7 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Konto 2: Entwürfe Fassung 4 (Grundriss) fertig und eingebaut; Astra-Abstimmung und Astra-Entwürfe eingereiht (Warteschlange staut, gemeldet); Prüflauf wartet auf CI-Liste.",
+ "stand": "Konto 2: App im Stil „Grundriss“ umgebaut; Astra bestätigt den Stil und 5 von 7 Bildschirmen, Runde 2 läuft; neuer internationaler Name in Abstimmung (Favorit Tracea).",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "Astra-Antworten (Design, Entwürfe, Name) einarbeiten; dann Logo.",
@@ -618,7 +618,7 @@
    "titel": "Design-Abstimmung mit Astra (bis zu 3 Runden)",
    "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "Runde 1 eingereiht",
+   "ergebnis": "Runde 1: Astra wählt ebenfalls Grundriss, einig auf 5 von 7 Bildschirmen; Runde 2 mit Zusammenführungen (Start, Fahrplan) eingereicht",
    "link": "docs/qualitaet/gegenlesen/eingabe/design-wohnidee-auftrag.md",
    "stunden": 1.0
   },
