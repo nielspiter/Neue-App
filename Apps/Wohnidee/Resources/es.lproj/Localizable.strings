@@ -98,6 +98,8 @@
 "plan.finished.list" = "Espacios terminados";
 "plan.empty" = "Aún no hay plan";
 "plan.empty.d" = "Cada propuesta guardada se convierte aquí en pasos para marcar.";
+"profile.ai.title" = "Qué recibe la IA";
+"profile.ai.body" = "Solo la foto, el estilo, el presupuesto y el idioma, para la propuesta y sin guardarse allí. Espacios, propuestas y planes se guardan solo en este iPhone.";
 "profile.language" = "Idioma";
 "profile.language.device" = "Como el iPhone";
 "profile.language.footer" = "Se aplica al instante a toda la app.";

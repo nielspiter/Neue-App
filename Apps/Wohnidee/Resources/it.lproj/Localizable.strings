@@ -98,6 +98,8 @@
 "plan.finished.list" = "Stanze finite";
 "plan.empty" = "Ancora nessun piano";
 "plan.empty.d" = "Ogni proposta salvata diventa qui una lista di passi da spuntare.";
+"profile.ai.title" = "Cosa riceve l’IA";
+"profile.ai.body" = "Solo foto, stile, budget e lingua, per la proposta e senza salvarli. Stanze, proposte e piani restano solo su questo iPhone.";
 "profile.language" = "Lingua";
 "profile.language.device" = "Come l’iPhone";
 "profile.language.footer" = "Vale subito per tutta l’app.";

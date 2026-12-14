@@ -98,6 +98,8 @@
 "plan.finished.list" = "Finished rooms";
 "plan.empty" = "No plan yet";
 "plan.empty.d" = "Every saved proposal becomes steps to tick off here.";
+"profile.ai.title" = "What the AI receives";
+"profile.ai.body" = "Only the photo, style, budget and language – for the proposal, not stored there. Rooms, proposals and plans are kept only on this iPhone.";
 "profile.language" = "Language";
 "profile.language.device" = "Same as iPhone";
 "profile.language.footer" = "Applies to the whole app right away.";

@@ -98,6 +98,8 @@
 "plan.finished.list" = "Voltooide ruimtes";
 "plan.empty" = "Nog geen stappenplan";
 "plan.empty.d" = "Elk opgeslagen voorstel wordt hier een lijst stappen om af te vinken.";
+"profile.ai.title" = "Wat de AI krijgt";
+"profile.ai.body" = "Alleen de foto, stijl, budget en taal – voor het voorstel, daar niet bewaard. Ruimtes, voorstellen en plannen staan alleen op deze iPhone.";
 "profile.language" = "Taal";
 "profile.language.device" = "Zoals de iPhone";
 "profile.language.footer" = "Geldt direct voor de hele app.";

@@ -98,6 +98,8 @@
 "plan.finished.list" = "Gotowe pokoje";
 "plan.empty" = "Brak planu";
 "plan.empty.d" = "Każda zapisana propozycja staje się tu listą kroków do odhaczenia.";
+"profile.ai.title" = "Co otrzymuje AI";
+"profile.ai.body" = "Tylko zdjęcie, styl, budżet i język – do propozycji, bez zapisywania. Pokoje, propozycje i plany są tylko na tym iPhonie.";
 "profile.language" = "Język";
 "profile.language.device" = "Jak w iPhonie";
 "profile.language.footer" = "Działa od razu w całej aplikacji.";

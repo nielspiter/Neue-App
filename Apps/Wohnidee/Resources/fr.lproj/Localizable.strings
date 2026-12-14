@@ -98,6 +98,8 @@
 "plan.finished.list" = "Pièces terminées";
 "plan.empty" = "Pas encore de plan";
 "plan.empty.d" = "Chaque proposition enregistrée devient ici une liste d’étapes à cocher.";
+"profile.ai.title" = "Ce que reçoit l’IA";
+"profile.ai.body" = "Seulement la photo, le style, le budget et la langue – pour la proposition, sans y être conservés. Pièces, propositions et plans restent uniquement sur cet iPhone.";
 "profile.language" = "Langue";
 "profile.language.device" = "Comme l’iPhone";
 "profile.language.footer" = "S’applique immédiatement à toute l’app.";

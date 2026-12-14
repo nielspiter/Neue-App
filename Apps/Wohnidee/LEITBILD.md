@@ -61,6 +61,15 @@ Gewünscht (abgeleitet): echter eigener Raum bleibt erhalten, ehrliche Preise, z
   Geschätzt 5–6 Tipps bis zum Ergebnis; erstes Ergebnis steht beim Leitbild hinter der Bezahlseite.
 - **Einstieg**: kurze Vorstellung → Bezahlseite mit Testangebot (typisch bei HUBX-Apps; unbelegt).
 
+## 5a Bestätigt durch Video-Auswertungen (docs/leitbild/videos/Wohnidee/, 14.12.2026, maschinell mit Gemini)
+
+- **Menüleiste Home AI** (Video 8, 00:08): vier Reiter unten – Werkzeuge · Erstellen · Entdecken · Mein Profil.
+- **Startseite**: Werkzeug-Raster (Raum neu gestalten, Streichen, Boden, Ersetzen, Entfernen, Stil-Bild, Grundriss); Weiche Innen/Außen/Garten (Videos 1, 5, 8).
+- **Kernablauf Home AI** (Video 8): Assistent „Schritt 1/4 Foto“ → „2/4 Raum“ → „3/4 Stil“ (9 Stile sichtbar: Modern, Tropical, Minimalistic, Bohemian, Rustic, Vintage, Baroque, Christmas, Custom) → „4/4 Farbpalette“ → je „Weiter“; Warten ca. 13 s („Processing…“); danach Nachbearbeitung (Streichen, Boden, Ersetzen) am Ergebnis. 0 Tipps im Assistenten.
+- **Ergebnis**: Vorher/Nachher über Umschalt-Symbol, Speichern, Teilen, Bewerten; andere Apps mit Schieberegler und Einkaufsliste (MeltFlex).
+- **Bewertungen in Videos**: Raumtreue (Fenster/Türen) und versteckte Bezahlschranken werden kritisiert – bestätigt Soll V1 und X1.
+- **Folge fürs Soll**: Unser Ablauf hat 2 Tipps bis zum Ergebnis (Stil + Budget auf einer Seite, dann Foto) statt 4 Schritten; Farbpalette ist bei uns Teil des Ergebnisses.
+
 ## 6 Videos (Auftrag an den Video-Chat, `docs/leitbild/videos/auftraege.md`)
 
 Sieben Links aus echter Suche (14.12.2026), Ablage `docs/leitbild/videos/Wohnidee/`.

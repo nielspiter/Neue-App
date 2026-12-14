@@ -12,6 +12,11 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
+                // Entwurf Profil-B2 (Empfehlung): ehrlich, was die KI bekommt.
+                Section {
+                    Label(T("profile.ai.title"), systemImage: "checkmark.shield.fill").font(.headline)
+                    Text(T("profile.ai.body")).font(.subheadline).foregroundStyle(.secondary)
+                }
                 Section {
                     Picker(selection: $language) {
                         Text(T("profile.language.device")).tag("")

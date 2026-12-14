@@ -100,8 +100,8 @@ struct RoomArt: View {
                 style.swatch.0
                 Rectangle().fill(style.swatch.1.opacity(0.55)).frame(height: h * 0.28).offset(y: h * 0.72)
                 RoundedRectangle(cornerRadius: 2).fill(Color.white.opacity(0.85)).frame(width: w * 0.2, height: h * 0.42).offset(x: w * 0.1, y: h * 0.14)
-                RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x23484F).opacity(0.85)).frame(width: w * 0.32, height: h * 0.22).offset(x: w * 0.36, y: h * 0.5)
-                Circle().fill(Color(hex: 0xB5583A).opacity(0.8)).frame(width: h * 0.14).offset(x: w * 0.6, y: h * 0.24)
+                RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x7A2E63).opacity(0.85)).frame(width: w * 0.32, height: h * 0.22).offset(x: w * 0.36, y: h * 0.5)
+                Circle().fill(Color(hex: 0xE58C8A).opacity(0.8)).frame(width: h * 0.14).offset(x: w * 0.6, y: h * 0.24)
             }
         }
         .accessibilityHidden(true)

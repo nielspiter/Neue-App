@@ -5,14 +5,14 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "interior"
 
-    /// Terrakotta und Tiefpetrol auf hellem Leinen-Grau, Serifenschrift: wirkt wie ein Wohnmagazin.
+    /// Grunddesign „Pflaume & Rosé“ (Empfehlung der Entwurfsseite, SOLL.md 15:00): wie ein Wohnmagazin, klar anders als Weiß-Rot des Marktführers.
     /// Zeile „Wohnidee“ (Vorschlag) für docs/VARIANTEN.md, Abstand 9 von 15 zu jeder vergebenen Zeile.
     static let theme = Theme(
-        accent: Color(hex: 0xB5583A),
-        accentSecondary: Color(hex: 0x23484F),
+        accent: Color(hex: 0x7A2E63),
+        accentSecondary: Color(hex: 0xE58C8A),
         onAccent: .white,
         fontDesign: .serif,
-        cornerRadius: 16,
+        cornerRadius: 18,
         scanSymbol: "camera.fill",
         surface: .filled,
         buttonShape: .capsule,

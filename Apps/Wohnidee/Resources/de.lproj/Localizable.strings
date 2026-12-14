@@ -98,6 +98,8 @@
 "plan.finished.list" = "Fertige Räume";
 "plan.empty" = "Noch kein Fahrplan";
 "plan.empty.d" = "Jeder gespeicherte Vorschlag wird hier zu Schritten zum Abhaken.";
+"profile.ai.title" = "Was die KI bekommt";
+"profile.ai.body" = "Nur das Foto, Stil, Budget und Sprache – für den Vorschlag, dort nicht gespeichert. Räume, Vorschläge und Fahrplan liegen nur auf diesem iPhone.";
 "profile.language" = "Sprache";
 "profile.language.device" = "Wie das iPhone";
 "profile.language.footer" = "Gilt sofort für die ganze App.";

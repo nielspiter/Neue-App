@@ -60,7 +60,7 @@ struct StylePickerView: View {
 
     private func styleTile(_ item: Style?) -> some View {
         let selected = item == style
-        let colors = item?.swatch ?? (Color(hex: 0xF3EDE4), Color(hex: 0xB5583A))
+        let colors = item?.swatch ?? (Color(hex: 0xF6E1DE), Color(hex: 0x7A2E63))
         return Button { style = item } label: {
             VStack(spacing: 4) {
                 ZStack {
