@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "theorie24 „Führerschein 2026“ (DACH; Vergleich Zutobi)",
  "kurz": "Führerschein-Theorie Klasse B: Tagesetappe, Lernkasten als Strecke, Übungsprüfung, ehrliche Prüfungsreife, Schild-Kamera. Arbeitsname „Vorfahrt“.",
- "aktualisiert": "2026-12-14 21:30 Wien",
- "von": "1 App-Programmierung › Führerschein-Theorie (Konto 2)",
+ "aktualisiert": "2026-12-14 22:00 Wien",
+ "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
  "ampel": "gruen",
  "fortschritt": 60,
- "stand": "Fassung 1 gebaut (Platz 1 Stil Leitlinie, 8 Sprachen, 46 Übungsfragen); Prüflauf läuft; Astra-Entwürfe in der Warteschlange.",
+ "stand": "Fassung 1 gebaut (71 Übungsfragen, 8 Sprachen); Prüflauf wartet auf Mac-Rechner; Astra: Entwürfe sowie Name und Logo angefragt; Arbeitsname „Vorfahrt“ wird durch einen internationalen Namen ersetzt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, dann TestFlight; Astra-Runden; Fragen auf ≥ 120 erweitern.",
+ "naechstes": "Prüflauf auswerten → TestFlight; Name + Logo (Claude + Astra); Astra-Design-Runden.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -336,7 +336,7 @@
    "titel": "Übungsfragen schreiben (Klasse B, 8 Themen, ≥ 120 Fragen, eigene Szenen-Zeichnungen)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "46 Fragen DE/EN geschrieben (Ziel ≥ 120)",
+   "ergebnis": "71 Fragen DE/EN (17 Zusatzstoff B); Ziel ≥ 120",
    "link": "Zweig claude/fuehrerschein-leitbild",
    "stunden": 10
   },
@@ -380,6 +380,26 @@
    "ergebnis": "",
    "link": "koordination/HUERDEN.md",
    "stunden": 0.5
+  },
+  {
+   "nr": 36,
+   "phase": "Entwürfe",
+   "titel": "Name (international) und App-Symbol im Team Claude + Astra, Markenidee",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Auftrag frage-name-fuehrerschein-1 gestellt",
+   "link": "Apps/Vorfahrt/marke/",
+   "stunden": 4
+  },
+  {
+   "nr": 37,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Name – Marken-, App-Store- und Domain-Prüfung",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md",
+   "stunden": 1
   }
  ],
  "meilensteine": [
