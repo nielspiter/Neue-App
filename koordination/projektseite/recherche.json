@@ -6,43 +6,43 @@
   "astra": 1
  },
  "bibel": {
-  "videos": 26,
+  "videos": 39,
   "ziel": 75,
   "ordner": "BibelGlaube",
   "astra": 1
  },
  "blutdruck": {
-  "videos": 21,
+  "videos": 41,
   "ziel": 75,
   "ordner": "Blutdruck",
   "astra": 1
  },
  "fundwert": {
-  "videos": 16,
+  "videos": 30,
   "ziel": 75,
   "ordner": "Fundwert",
   "astra": 1
  },
  "training": {
-  "videos": 43,
+  "videos": 46,
   "ziel": 75,
   "ordner": "Haltungscheck",
   "astra": 1
  },
  "handfest": {
-  "videos": 42,
+  "videos": 46,
   "ziel": 75,
   "ordner": "Handfest",
   "astra": 3
  },
  "jagdkarte": {
-  "videos": 25,
+  "videos": 39,
   "ziel": 75,
   "ordner": "JagdKarte",
   "astra": 0
  },
  "kartenwert": {
-  "videos": 23,
+  "videos": 39,
   "ziel": 75,
   "ordner": "Kartenwert",
   "astra": 0
@@ -54,19 +54,19 @@
   "astra": 0
  },
  "paket": {
-  "videos": 17,
+  "videos": 23,
   "ziel": 75,
   "ordner": "Paketlotse",
   "astra": 2
  },
  "rezepte": {
-  "videos": 42,
+  "videos": 45,
   "ziel": 75,
   "ordner": "Rezeptheft",
   "astra": 0
  },
  "schlaf": {
-  "videos": 26,
+  "videos": 36,
   "ziel": 75,
   "ordner": "SchlafTagebuch",
   "astra": 1
@@ -90,7 +90,7 @@
   "astra": 1
  },
  "zyklus": {
-  "videos": 43,
+  "videos": 48,
   "ziel": 75,
   "ordner": "Zyklus",
   "astra": 0
@@ -126,19 +126,19 @@
   "astra": 0
  },
  "pflanzen": {
-  "videos": 25,
+  "videos": 37,
   "ziel": 75,
   "ordner": "Blattkunde",
   "astra": 0
  },
  "boerse": {
-  "videos": 43,
+  "videos": 45,
   "ziel": 75,
   "ordner": "Depotlupe",
   "astra": 0
  },
  "scanner": {
-  "videos": 42,
+  "videos": 47,
   "ziel": 75,
   "ordner": "Hausakte",
   "astra": 0
@@ -150,13 +150,13 @@
   "astra": 0
  },
  "vpn": {
-  "videos": 37,
+  "videos": 53,
   "ziel": 75,
   "ordner": "Heimtunnel",
   "astra": 0
  },
  "fotobearbeitung": {
-  "videos": 33,
+  "videos": 38,
   "ziel": 75,
   "ordner": "Lichtprobe",
   "astra": 0
@@ -168,7 +168,7 @@
   "astra": 0
  },
  "medizinwissen": {
-  "videos": 42,
+  "videos": 45,
   "ziel": 75,
   "ordner": "MedizinWissen",
   "astra": 0
@@ -204,13 +204,13 @@
   "astra": 0
  },
  "preisalarme": {
-  "videos": 44,
+  "videos": 45,
   "ziel": 75,
   "ordner": "Preiswacht",
   "astra": 0
  },
  "hausaufgaben": {
-  "videos": 43,
+  "videos": 45,
   "ziel": 75,
   "ordner": "Rotstift",
   "astra": 0
@@ -222,7 +222,7 @@
   "astra": 0
  },
  "flugtracker": {
-  "videos": 43,
+  "videos": 46,
   "ziel": 75,
   "ordner": "Startbahn",
   "astra": 0

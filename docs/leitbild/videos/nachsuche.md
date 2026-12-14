@@ -101,6 +101,33 @@ Ablage: `docs/leitbild/videos/Monatsrest/`.
 | 22 | Finanzguru App im Test - Funktionen, Kosten, Erfahrungen | https://www.youtube.com/watch?v=-y0zUrPlHI4 | Funktionen und Kosten (Plus) |
 | 23 | Finanzguru - Finanzen magisch einfach. | https://www.youtube.com/watch?v=Y7wxVVROt7U | Werbevideo |
 | 24 | Achtung! Versicherungswechsel durch Finanzguru? So holst du sie zurück! | https://www.youtube.com/watch?v=Zknx4roLAmM | Versicherungen (Short) |
+| 25 | How To Use Ynab App (2025) | https://www.youtube.com/watch?v=yuBZkbKgVjs | Nr. 2 YNAB: App-Anleitung |
+| 26 | Getting Started With YNAB | https://www.youtube.com/watch?v=cpcampGi3Rc | Nr. 2 YNAB: Einstieg |
+| 27 | YNAB For Beginners - Updated Start Guide (2022) | https://www.youtube.com/watch?v=exS0gU-Ie8E | Nr. 2 YNAB: Einsteiger-Anleitung |
+| 28 | How Do I Use YNAB When I'm Out Shopping?! | https://www.youtube.com/watch?v=lFGAEAjFxW4 | Nr. 2 YNAB: Handy-Nutzung beim Einkaufen |
+| 29 | How to Make Your First Budget EVER Using the YNAB App! - Budget with Me (Tutorial) | https://www.youtube.com/watch?v=lvxjxJpmrPw | Nr. 2 YNAB: Erstes Budget in der App |
+| 30 | Money Manager App | https://www.youtube.com/watch?v=-q-7VTCdr70 | Nr. 3 Money Manager: Rundgang durch die App |
+| 31 | How to Install Money Manager App on Iphone 2025? | https://www.youtube.com/watch?v=6WWEDf_KofI | Nr. 3 Money Manager: Installation am iPhone |
+| 32 | How to Change Currency in Money Manager 2025? | https://www.youtube.com/watch?v=Ws_wV89_txA | Nr. 3 Money Manager: Währung ändern |
+| 33 | How to Export Data from Money Manager 2025? | https://www.youtube.com/watch?v=gI1-JL4BJQ0 | Nr. 3 Money Manager: Daten exportieren |
+| 34 | How to Link Bank Accounts in Money Manager 2025? | https://www.youtube.com/watch?v=jAEmy0gDPXM | Nr. 3 Money Manager: Konten anlegen/verknüpfen |
+| 35 | How to Delete Entry in Money Manager 2025? | https://www.youtube.com/watch?v=B340ysVP4xg | Nr. 3 Money Manager: Eintrag löschen |
+| 36 | YNAB Review (2026): Is This the Best Budget App for You? | https://www.youtube.com/watch?v=ojpuZcZHcLw | Nr. 2 YNAB: Review 2026 inkl. Abo |
+| 37 | YNAB App Review 2025 | https://www.youtube.com/watch?v=7ekAjLrpLoc | Nr. 2 YNAB: App-Review 2025 |
+| 38 | YNAB You Need a Budget App Review | https://www.youtube.com/watch?v=B83m85SH9N8 | Nr. 2 YNAB: App-Review |
+| 39 | YNAB Review (2024): The 4 Rules, Pros and Cons | https://www.youtube.com/watch?v=ykVNXYTX7bs | Nr. 2 YNAB: Review mit Vor- und Nachteilen |
+| 40 | Is YNAB worth it? | https://www.youtube.com/watch?v=y9cB-kh0bOo | Nr. 2 YNAB: Lohnt sich das Abo |
+| 41 | YNAB Budgeting App Review | https://www.youtube.com/watch?v=t_MQcxl_4K8 | Nr. 2 YNAB: App-Review |
+| 42 | Haushaltsbuch per gratis Smartphone App führen! Mit Money Manager kostenlos. | https://www.youtube.com/watch?v=ZZiaU4gtbXM | Nr. 3 Money Manager: Deutsches Tutorial Haushaltsbuch am Handy |
+| 43 | Money Manager Budget App Tutorial - How to set up accounts and categories | https://www.youtube.com/watch?v=CIYyqJsKgoc | Nr. 3 Money Manager: Konten und Kategorien einrichten |
+| 44 | 2025 Tutorial Account Setup - Free Money Manager Expense & Budget App | https://www.youtube.com/watch?v=hYMlxu3PkCA | Nr. 3 Money Manager: Konten einrichten 2025 |
+| 45 | Money Manager App Review 2026 | https://www.youtube.com/watch?v=4tv2qLMjjbo | Nr. 3 Money Manager: Review 2026 Vor- und Nachteile |
+| 46 | How to use Money Manager Expense & Budget App: financial planning, expense & Income tracking, Budget | https://www.youtube.com/watch?v=7fajYBkWDz4 | Nr. 3 Money Manager: Anleitung Ausgaben, Einnahmen, Budget |
+| 47 | Einführung in die Finanzapp YNAB 2022 - Budgetieren von A bis Z in Deutsch | https://www.youtube.com/watch?v=L6OTohmddnY | Nr. 2 YNAB: Deutsche Einführung A bis Z |
+| 48 | Finanzen organisieren und Budgetplanung für Anfänger: Finanzen in den Griff bekommen mit YNAB | https://www.youtube.com/watch?v=k-xA6AYG508 | Nr. 2 YNAB: Deutsches Einsteiger-Tutorial |
+| 49 | YNAB Tutorial & Honest Review (2025) | https://www.youtube.com/watch?v=6smi9S8Rm7s | Nr. 2 YNAB: Tutorial und Review 2025 |
+| 50 | Money Manager Expense/Budget Tracker: how to use, initial set-up, advantages & available features | https://www.youtube.com/watch?v=IXhLVHZKb5c | Nr. 3 Money Manager: Einrichtung und Funktionsrundgang |
+| 51 | Tutorial 50/30/20 Budget | https://www.youtube.com/watch?v=qnlaNj5vyyQ | Nr. 3 Money Manager: Budget nach 50/30/20 in der App |
 
 ## 2026-12-14 | Getrennte Eltern (Ordner Pendelplan) | Leitbild OurFamilyWizard, TalkingParents, 2houses, Elterntakt (Umgangsplan-Apps)
 
@@ -141,6 +168,20 @@ Ablage: `docs/leitbild/videos/Pendelplan/`.
 | 30 | OurFamilyWizard — Co parenting apps that work | https://www.youtube.com/watch?v=tChamq_sqnU | Funktionsüberblick |
 | 31 | High Conflict Child Custody: Our Family Wizard | https://www.youtube.com/watch?v=nYtcSBV_lvg | Nutzung bei Streit |
 | 32 | The Best Co-Parenting App for Divorced Parents in 2025 | https://www.youtube.com/watch?v=7YeAgdrPEUA | Vorstellung 2025 |
+| 33 | Do This To Take The Abuse Out Of Co-Parenting | https://www.youtube.com/watch?v=oubme_lf4bA | Nr. 2 TalkingParents: Erklärvideo Konfliktschutz durch Nachrichten |
+| 34 | How to Use the Shared Calendar | https://www.youtube.com/watch?v=0ZniAkBcnkw | Nr. 2 TalkingParents: Anleitung geteilter Kalender |
+| 35 | Secure, Accountable Communication through TalkingParents | https://www.youtube.com/watch?v=PL7lnXezCGE | Nr. 2 TalkingParents: Funktionsüberblick sichere Nachrichten |
+| 36 | How to Use the Info Library | https://www.youtube.com/watch?v=2Eh2ExMUUHk | Nr. 2 TalkingParents: Anleitung Info-Bibliothek (Karten mit Kinderinfos) |
+| 37 | What is TalkingParents? Co-Parenting Made Simple! | https://www.youtube.com/watch?v=c3F65cXoqpM | Nr. 2 TalkingParents: Kurzvorstellung (Short) |
+| 38 | What Is TalkingParents? - Better Family Relationships | https://www.youtube.com/watch?v=IhuxgQp_TB0 | Nr. 2 TalkingParents: Vorstellung der App |
+| 39 | 2houses | https://www.youtube.com/watch?v=NsGKUy1hO4c | Nr. 3 2houses: Vorstellungsvideo |
+| 40 | How to Use Accountable Payments | https://www.youtube.com/watch?v=kmR987SEnA8 | Nr. 2 TalkingParents: Anleitung Zahlungen zwischen Eltern |
+| 41 | How to Use Accountable Calling | https://www.youtube.com/watch?v=vne3ZuPX1Sk | Nr. 2 TalkingParents: Anleitung aufgezeichnete Anrufe |
+| 42 | Accountable Calling - Recorded Phone & Video Calls | https://www.youtube.com/watch?v=bcWnEDm8n8k | Nr. 2 TalkingParents: Funktion Anrufe/Videoanrufe |
+| 43 | Prepping for Court with TalkingParents | https://www.youtube.com/watch?v=beBL9CP3mCU | Nr. 2 TalkingParents: Gerichtsunterlagen aus der App |
+| 44 | 2houses - family organization & communication | https://www.youtube.com/watch?v=qDZoEw7_1es | Nr. 3 2houses: Vorstellung Organisation und Kommunikation |
+| 45 | TalkingParents Review- Is This CO-PARENTING Platform Worth It? | https://www.youtube.com/watch?v=Kg3l7oETK0c | Nr. 2 TalkingParents: Review mit Funktionen und Preis |
+| 46 | Talking Parents App Review: Does It Really Facilitate Parenting? (2025) | https://www.youtube.com/watch?v=TgBL38atkeA | Nr. 2 TalkingParents: Review 2025 |
 
 ## 2026-12-14 | Astrologie (Ordner Astrologie) | Leitbild Co–Star (Co-Star astrology app), Vergleich Nebula, The Pattern
 
@@ -747,6 +788,36 @@ Ablage: `docs/leitbild/videos/Hausrunde/`.
 | 32 | How to Hide Activity on Strava App (Privacy Settings & Step-by-Step Guide) | https://www.youtube.com/watch?v=AvOiCl-7A80 | Aktivität verbergen |
 | 33 | How To Stop Strava From Making Activities Visible To Everyone [2026 Guide] | https://www.youtube.com/watch?v=hE6DVxvjZYc | Sichtbarkeit 2026 |
 | 34 | Strava Paid Subscription Review: Is it Worth it? | https://www.youtube.com/watch?v=fOielTCgmHk | Abo-Testbericht |
+| 35 | Komoot Step by Step 2026 | https://www.youtube.com/watch?v=ohBe2rZaEEg | Nr. 2 Komoot: Routensuche in der App, Einsteiger |
+| 36 | Komoot Offline Maps and Tours 2026 | https://www.youtube.com/watch?v=plCKWAvO480 | Nr. 2 Komoot: Offline-Karten speichern |
+| 37 | Komoot mobile navigation app tutorial (part 1) | https://www.youtube.com/watch?v=iEPxRa2VdSw | Nr. 2 Komoot: Einführung Handy-App |
+| 38 | Komoot mobile app (recording a tour) | https://www.youtube.com/watch?v=CCpC2YBJ-7c | Nr. 2 Komoot: Tour aufzeichnen |
+| 39 | How To Use Komoot App | https://www.youtube.com/watch?v=nMPVffxmfH0 | Nr. 2 Komoot: Rundgang Planung und Navigation |
+| 40 | Komoot App Navigation - Directions, Tips and Finishing | https://www.youtube.com/watch?v=aKdctbQDoN4 | Nr. 2 Komoot: Navigation starten |
+| 41 | Komoot simple route planning iOS App Lesson 5 | https://www.youtube.com/watch?v=8IPdM8U-zMc | Nr. 2 Komoot: iPhone-Routenplanung |
+| 42 | Komoot iPhone Tutorial: Route planen, Wegpunkte verschieben | https://www.youtube.com/watch?v=aqpHHGmUBOw | Nr. 2 Komoot: deutsch: neuer Routenplaner iPhone |
+| 43 | Komoot - Tourenplanung am Smartphone | https://www.youtube.com/watch?v=aC54lK1MjyE | Nr. 2 Komoot: deutsch: Tourenplanung Handy |
+| 44 | komoot Streckenplanung am Android Smartphone | https://www.youtube.com/watch?v=d9JWN2eXiNY | Nr. 2 Komoot: deutsch: Android-Planung |
+| 45 | Radtour in der Komoot Smartphone App planen | https://www.youtube.com/watch?v=9RdgqwigTCg | Nr. 2 Komoot: deutsch: Radtour planen |
+| 46 | Effektivere Routenplanung mit Komoot: iPhone und Apple Watch | https://www.youtube.com/watch?v=RwOMiuw85u0 | Nr. 2 Komoot: deutsch: iPhone und Uhr |
+| 47 | Komoot Premium: Is It Worth It? Features and Pricing | https://www.youtube.com/watch?v=dxxWiv3erz0 | Nr. 2 Komoot: Premium-Abo, Preise |
+| 48 | Lohnt sich Komoot Premium? | https://www.youtube.com/watch?v=zdR4c6nQpLs | Nr. 2 Komoot: deutsch: Premium-Funktionen und Preis |
+| 49 | Is Komoot Premium Worth It? My Verdict After One Year | https://www.youtube.com/watch?v=dGF0-wl9d7A | Nr. 2 Komoot: Abo-Urteil nach einem Jahr |
+| 50 | Runna App Review and Tutorial (FULL DEMO) | https://www.youtube.com/watch?v=H4R1Momu62Q | Nr. 3 Runna: volle Vorführung der App |
+| 51 | Beginner Sets Up Runna for Half Marathon Plan (LIVE) | https://www.youtube.com/watch?v=bvngO71EXSQ | Nr. 3 Runna: Einrichtung live, Fragebogen |
+| 52 | How I set up the Runna App to train for a Marathon | https://www.youtube.com/watch?v=NM24AAsTzXQ | Nr. 3 Runna: Einrichtung und erster Eindruck |
+| 53 | Runna - Ultimate Beginner's Guide (Marathon Prep) | https://www.youtube.com/watch?v=UkVJBCZuQVA | Nr. 3 Runna: ausführlicher Rundgang |
+| 54 | How Kofuzi Uses the Runna App - a walkthrough | https://www.youtube.com/watch?v=rjVjXJYnDwk | Nr. 3 Runna: Rundgang |
+| 55 | How To Start A 5K Plan In Runna | https://www.youtube.com/watch?v=fnrVrC1j1cY | Nr. 3 Runna: 5K-Plan anlegen |
+| 56 | How To Use Treadmill Mode In Runna | https://www.youtube.com/watch?v=_X0LVj5axO8 | Nr. 3 Runna: Laufband-Modus |
+| 57 | Runna App Review: Best Running App For Beginners | https://www.youtube.com/watch?v=DXA7Q5zZXTY | Nr. 3 Runna: Review |
+| 58 | RUNNA APP REVIEW For 2026 (Honest and Unsponsored) | https://www.youtube.com/watch?v=IHDylwI3848 | Nr. 3 Runna: aktuelles Review |
+| 59 | I Tried Runna as a Beginner Runner (Honest Review) | https://www.youtube.com/watch?v=oLNXPKcCQ14 | Nr. 3 Runna: Einsteiger-Review |
+| 60 | Runna App First Run Review | https://www.youtube.com/watch?v=-B3SKkOrZxE | Nr. 3 Runna: erster Lauf mit der App |
+| 61 | Runna Review 2025 | https://www.youtube.com/watch?v=52vI6acqU1I | Nr. 3 Runna: Review 2025, Probezeit |
+| 62 | WARUM alle über RUNNA reden - LOHNT sich die APP | https://www.youtube.com/watch?v=-ojVgKsgThA | Nr. 3 Runna: deutscher Test |
+| 63 | Individuelle Trainingspläne mit der Runna App | https://www.youtube.com/watch?v=8NrNVKDCZr8 | Nr. 3 Runna: deutsch, Kurzvideo |
+| 64 | Using RUNNA new B RACE and TRAINING PREFERENCES features | https://www.youtube.com/watch?v=UBHG_QXD6Ks | Nr. 3 Runna: Planeinstellungen |
 
 ## 2026-12-14 | VPN (Ordner Heimtunnel) | Leitbild NordVPN iPhone, FRITZ!Box VPN WireGuard iPhone einrichten (deutsch), FRITZ!Box IPSec
 
@@ -1141,6 +1212,20 @@ Ablage: `docs/leitbild/videos/Mitklage/`.
 | 23 | Is Claim Money Legit or Scam? Honest Review | https://www.youtube.com/watch?v=fzgd03C-0yM | ClaimMoney Test |
 | 24 | ClaimMoney.com Reviews | https://www.youtube.com/watch?v=V0CjgQ0lB_E | ClaimMoney Test |
 | 25 | SettleMate App Review - Legit or Scam? | https://www.youtube.com/watch?v=Q41nsyIsaa0 | Test |
+| 26 | ClaimMoney.com Reviews - Is ClaimMoney Legit? | https://www.youtube.com/watch?v=ZmKfbhXKOls | Nr. 2 ClaimMoney: Review |
+| 27 | Is Claimmoney.com Legit Or Scam? Tiktok Class Action Lawsuit Claim | https://www.youtube.com/watch?v=m_mLeRfuF4k | Nr. 2 ClaimMoney: Review am Beispiel TikTok-Sammelklage |
+| 28 | Claim Money App Review Legit or Scam Honest YouTube Analysis | https://www.youtube.com/watch?v=zucA-pGXATM | Nr. 2 ClaimMoney: Review der App |
+| 29 | Claim Money App Review Legit or Scam Honest YouTube Guide | https://www.youtube.com/watch?v=FIMht4p4Uhk | Nr. 2 ClaimMoney: Review der App |
+| 30 | ClaimMoney.com Review 2026 - SCAM or LEGIT?? | https://www.youtube.com/watch?v=CBAs07zqCqk | Nr. 2 ClaimMoney: Review 2026 |
+| 31 | ClaimMoney.com Review (2026) - Is It Still a Legitimate Unclaimed Property Service? | https://www.youtube.com/watch?v=oJ1e_N7SufU | Nr. 2 ClaimMoney: Review 2026 |
+| 32 | ClaimMoney.com Review 2026 - Payout Proof, Is ClaimMoney Legit or Scam? | https://www.youtube.com/watch?v=5KxnbdrzdCU | Nr. 2 ClaimMoney: Review mit Auszahlungsnachweis |
+| 33 | Claimmoney Review - is claimmoney.com legit or scam? | https://www.youtube.com/watch?v=ZZYubXu1Jk0 | Nr. 2 ClaimMoney: Review |
+| 34 | Flightright.com Review 2024 - Are There Any Better Alternatives? | https://www.youtube.com/watch?v=eBi7-EjYQTU | Nr. 3 Flightright: Review mit Vor- und Nachteilen |
+| 35 | Flugstornierung: Flightright bis zu 300 Euro teurer als selber machen? | https://www.youtube.com/watch?v=dxLZY4d29TQ | Nr. 3 Flightright: Kostenvergleich Portal vs. selbst |
+| 36 | Vergleich der Fluggastportale Flightright und Ersatz-Pilot | https://www.youtube.com/watch?v=IUEuMX2PmiA | Nr. 3 Flightright: Vergleich zweier Portale |
+| 37 | Flug verspätet oder gestrichen? | https://www.youtube.com/watch?v=NuZo6POw5so | Nr. 3 Flightright: Kurzvideo (Flightright-Kanal) |
+| 38 | Overbooking | https://www.youtube.com/watch?v=crAcQFIZ1UA | Nr. 3 Flightright: Kurzvideo Überbuchung (Flightright-Kanal) |
+| 39 | Flugverspätung: Antrag stellen | https://www.youtube.com/watch?v=8kn2zQePnCY | Nr. 3 Flightright: Antrag stellen (allgemein, Zuordnung prüfen) |
 
 ## 2026-12-14 | Mitschrift (Ordner Mitschrift) | Leitbild Otter.ai iPhone, Abgleich Whisper Notes, Apple Sprachmemos-Transkription, Plaud
 
@@ -1547,6 +1632,27 @@ Ablage: `docs/leitbild/videos/Schaltpult/`.
 | 30 | Turn Your Phone Into a TV Remote (Works in 2 Mins!) | https://www.youtube.com/watch?v=bukePc0sHIU | Einrichtung in 2 Minuten |
 | 31 | Use Phone as VIZIO TV Remote Control! [VIZIO Remote App Setup Guide] | https://www.youtube.com/watch?v=O9HhTvxQDfQ | Vizio-App Einrichtung |
 | 32 | How to use your smartphone as a TV remote for all TV brands, smart & non smart | https://www.youtube.com/watch?v=4fKTQKNM38M | Alle Marken Einrichtung |
+| 33 | Free TV Remote App For iPhones | https://www.youtube.com/watch?v=B3YhieinZ1Q | Nr. 2 TV Remote: Universal-Remote-iPhone-App (ersatzweise) – App-Vorstellung |
+| 34 | Turn on TV with your iPhone | https://www.youtube.com/watch?v=ZDQLXXNOg0w | Nr. 2 TV Remote: Fernbedienungs-App am iPhone (ersatzweise) – Einschalten per Handy |
+| 35 | Utelly | https://www.youtube.com/watch?v=D6G9Q6Txp-8 | Nr. 2 TV Remote: Universal-Remote + TV-Guide-App fürs iPhone (ersatzweise) – Vorstellung |
+| 36 | LG TV Remote App for iPhone | https://www.youtube.com/watch?v=uSBTJUjSY3U | Nr. 2 TV Remote: Fernbedienungs-App fürs iPhone, LG (ersatzweise) – App-Vorstellung |
+| 37 | How to Use Your Phone as a Hisense TV Remote | https://www.youtube.com/watch?v=n8ELpf0gOA0 | Nr. 2 TV Remote: Fernbedienungs-App am Handy, Hisense (ersatzweise) – Anleitung |
+| 38 | How to Use iPhone as Remote for Samsung TV | https://www.youtube.com/watch?v=sA3oJ1dosjI | Nr. 2 TV Remote: Fernbedienungs-App am iPhone (ersatzweise) – Anleitung |
+| 39 | How to operate your Samsung TV via the SmartThings app | https://www.youtube.com/watch?v=AM9zUA99jUQ | Nr. 3 Samsung SmartThings: TV über die App bedienen (offizielle Anleitung) |
+| 40 | How To Use Phone As Remote on Samsung Smart TV | https://www.youtube.com/watch?v=gS9Zvn1BSsI | Nr. 3 Samsung SmartThings: Handy als Fernbedienung |
+| 41 | Samsung Smart Things App, Easy TV Setup | https://www.youtube.com/watch?v=0QVvkFY5IvU | Nr. 3 Samsung SmartThings: TV-Einrichtung mit der App |
+| 42 | Samsung The Frame TV Setup for iPhone Users (SmartThings Guide) | https://www.youtube.com/watch?v=zPdU13bCJo4 | Nr. 3 Samsung SmartThings: Einrichtung am iPhone, Schritt für Schritt |
+| 43 | Use SmartThings to control your TV | https://www.youtube.com/watch?v=sjvwOCM6_VY | Nr. 3 Samsung SmartThings: TV-Steuerung in der App |
+| 44 | How To Use SmartThings App With Samsung TV | https://www.youtube.com/watch?v=7ddAMYQAlOM | Nr. 3 Samsung SmartThings: Tutorial App mit Samsung-TV |
+| 45 | Connect your TV to the SmartThings App | https://www.youtube.com/watch?v=HMnkAGHe0cI | Nr. 3 Samsung SmartThings: TV mit der App verbinden |
+| 46 | Wie verwende ich mein Smartphone als Fernbedienung für meinen Samsung TV | https://www.youtube.com/watch?v=hjKotLD4r44 | Nr. 3 Samsung SmartThings: deutsche Anleitung Handy als Fernbedienung |
+| 47 | Wie steuere ich Samsung The Frame mit dem Smartphone (SmartThings-App) | https://www.youtube.com/watch?v=T_CL5zLZb30 | Nr. 3 Samsung SmartThings: deutsche Anleitung Steuerung per App |
+| 48 | Samsung TV mit Smartphone einschalten | https://www.youtube.com/watch?v=wubK80SV7PU | Nr. 3 Samsung SmartThings: deutsch: TV per Handy einschalten |
+| 49 | How to connect your Samsung TV to the SmartThings app | https://www.youtube.com/watch?v=RYnVV_-glZg | Nr. 3 Samsung SmartThings: Verbinden Schritt für Schritt |
+| 50 | Use Phone as a Samsung Smart TV Remote When TV Remote Is Dead | https://www.youtube.com/watch?v=9chJNM66UO4 | Nr. 3 Samsung SmartThings: Handy-Fernbedienung als Ersatz |
+| 51 | How To Connect Samsung Smart TV To SmartThings Mobile App | https://www.youtube.com/watch?v=CIyqa0GFjLY | Nr. 3 Samsung SmartThings: Kopplung TV und App |
+| 52 | How to set up a new Samsung TV with SmartThings | https://www.youtube.com/watch?v=6CW42trdJjA | Nr. 3 Samsung SmartThings: Ersteinrichtung per App (QR-Code) |
+| 53 | Samsung QLED TV 2018 - Registrieren bei SmartThings | https://www.youtube.com/watch?v=XZD_esshi5s | Nr. 3 Samsung SmartThings: deutsch: TV in der App registrieren |
 
 ## 2026-12-14 | SchlafTagebuch (Ordner SchlafTagebuch) | Leitbild Sleep Cycle (iPhone, Wecker, Schlaftagebuch), Abgleich Pillow, Schlaftagebuch-Apps
 
@@ -1705,6 +1811,36 @@ Ablage: `docs/leitbild/videos/Verabredet/`.
 | 34 | How to Create Tinder Account 2025? | https://www.youtube.com/watch?v=j3rfhab76VE | Konto anlegen 2025 |
 | 35 | How to Update to Tinder plus, Gold or Platinum 2026? | https://www.youtube.com/watch?v=O8QsUxgUnHw | Bezahlseite Upgrade |
 | 36 | Tinder Gold Review: Is Going Gold Worth It? | https://www.youtube.com/watch?v=_p7kRqi0QpE | Gold-Abo Test |
+| 37 | How to Use Hinge Dating App | https://www.youtube.com/watch?v=Vf2CkBDvfc4 | Nr. 2 Hinge: Anleitung Profil, Prompts, Liken, Standouts |
+| 38 | HOW TO USE HINGE DATING APP - REVIEW & TUTORIAL | https://www.youtube.com/watch?v=8Tn4HNsjarI | Nr. 2 Hinge: Review und Tutorial |
+| 39 | How to Download and Install the Hinge Dating App | https://www.youtube.com/watch?v=Ye9Uxl4-NeM | Nr. 2 Hinge: Installation |
+| 40 | How To Use Hinge Dating App Like A Pro (Full Guide) 2025! | https://www.youtube.com/watch?v=qjaIDzAnvjY | Nr. 2 Hinge: Profi-Anleitung Profil |
+| 41 | How to Create a New Account on Hinge Dating App? Hinge Dating App Signup Tutorial (2024) | https://www.youtube.com/watch?v=wpz6K177TPE | Nr. 2 Hinge: Registrierung Schritt für Schritt |
+| 42 | How To Open Hinge Dating App Account - Sign Up Hinge App | https://www.youtube.com/watch?v=tWlYAyyfNco | Nr. 2 Hinge: Konto anlegen |
+| 43 | How to Download and Install Hinge 2026 | https://www.youtube.com/watch?v=_sFVGLbOo28 | Nr. 2 Hinge: Installation 2026 |
+| 44 | How to Use Bumble App - TUTORIAL For Beginners | https://www.youtube.com/watch?v=V9zv9digqvk | Nr. 3 Bumble: Einsteiger-Tutorial |
+| 45 | How to Use Bumble App - A Complete Beginners Guide (Updated) | https://www.youtube.com/watch?v=ODpLbLFgt-A | Nr. 3 Bumble: Komplette Einsteiger-Anleitung |
+| 46 | Bumble Dating App | https://www.youtube.com/watch?v=HFm0c0KWGpI | Nr. 3 Bumble: Rundgang |
+| 47 | How to USE Bumble for FREE (Step by Step) | https://www.youtube.com/watch?v=AKL-mtJMyWQ | Nr. 3 Bumble: Gratis-Nutzung Schritt für Schritt |
+| 48 | How to use Bumble App! | https://www.youtube.com/watch?v=WPW9v8RdUAw | Nr. 3 Bumble: Anleitung |
+| 49 | How to Use Bumble (Full Guide 2026) | https://www.youtube.com/watch?v=T_l4BEbnDPw | Nr. 3 Bumble: Komplett-Anleitung 2026 |
+| 50 | How To Use Bumble App (Complete Guide!) | https://www.youtube.com/watch?v=7NKBd39BNrw | Nr. 3 Bumble: Komplett-Anleitung |
+| 51 | How To Use Bumble | https://www.youtube.com/watch?v=tXCxelNUexM | Nr. 3 Bumble: Anleitung |
+| 52 | Is Hinge X Worth it? (My Test Results) | https://www.youtube.com/watch?v=C1PXl6ckJCM | Nr. 2 Hinge: Test Hinge X (Abo) |
+| 53 | Is Hinge X Worth It? (I Spent $55 to Find Out) | https://www.youtube.com/watch?v=6SAWdBbwNII | Nr. 2 Hinge: Abo-Test mit Kosten |
+| 54 | I paid for Hinge X to see if it's worth it. | https://www.youtube.com/watch?v=OQvLoObcrpg | Nr. 2 Hinge: Abo-Erfahrung |
+| 55 | Is HingeX really a scam or worth the ridiculous price? | https://www.youtube.com/watch?v=OPROrOG_mFo | Nr. 2 Hinge: Abo-Kritik |
+| 56 | Hinge X vs Hinge + (What's The Difference?) | https://www.youtube.com/watch?v=kNPe8YqpHzM | Nr. 2 Hinge: Vergleich der Abo-Stufen |
+| 57 | I Paid for Every Hinge Upgrade - Only This Was Worth It | https://www.youtube.com/watch?v=ZA9BpV5Gn8k | Nr. 2 Hinge: Alle Bezahlstufen getestet |
+| 58 | I Tried BUMBLE Premium (Review) - Worth it or Not in India? | https://www.youtube.com/watch?v=3Bd-WK8PO2o | Nr. 3 Bumble: Premium-Abo im Test |
+| 59 | BUMBLE PREMIUM VS FREE | https://www.youtube.com/watch?v=r1SN9TOg5-8 | Nr. 3 Bumble: Vergleich Gratis vs. Premium |
+| 60 | Is Bumble Premium Worth It For Guys? - Be App Savvy | https://www.youtube.com/watch?v=qSISVskWF6Y | Nr. 3 Bumble: Premium-Bewertung |
+| 61 | How Much Does Bumble Boost Cost? - Be App Savvy | https://www.youtube.com/watch?v=yOaspU9uoYE | Nr. 3 Bumble: Preise Boost |
+| 62 | What Extra Features Do You Get With Paid Bumble? - Be App Savvy | https://www.youtube.com/watch?v=S3sogktzgfM | Nr. 3 Bumble: Bezahlfunktionen |
+| 63 | Bumble App Review 2025 - Worth It for Dating & Friends? Honest Pros & Cons | https://www.youtube.com/watch?v=YjbaIzMQiPY | Nr. 3 Bumble: Review 2025 |
+| 64 | How To Login To Hinge Account | https://www.youtube.com/watch?v=jUBuL4Wz_Wo | Nr. 2 Hinge: Anmeldung |
+| 65 | HOW TO CREATE ACCOUNT ON A HINGE DATING APP | https://www.youtube.com/watch?v=PDIjJMssJCM | Nr. 2 Hinge: Konto anlegen |
+| 66 | Wie funktioniert Bumble? (Das Große Tutorial) Deutsch | https://www.youtube.com/watch?v=OehY-OAB7ks | Nr. 3 Bumble: Deutsches Komplett-Tutorial |
 
 ## 2026-12-14 | Führerschein-Theorie (Ordner Vorfahrt) | Leitbild theorie24 Führerschein App, Zutobi, Fahren Lernen (Führerschein-Theorie-Apps deutsch)
 
@@ -1734,6 +1870,23 @@ Ablage: `docs/leitbild/videos/Vorfahrt/`.
 | 19 | Theorie Lehrmittel von theorie24 | https://www.youtube.com/watch?v=58ektMU8mbo | Lehrmittel-Überblick |
 | 20 | Apprendre la théorie avec theorie24.ch (vidéo de démonstration) | https://www.youtube.com/watch?v=dsyb43JA_oA | Demo (FR) |
 | 21 | ADAC Führerschein - kostenlos für die theoretische Führerscheinprüfung üben | https://www.youtube.com/watch?v=Ju__hiuh1iQ | ADAC-Trainer (theorie24-Basis) |
+| 22 | FAHREN LERNEN MAX | https://www.youtube.com/watch?v=3kr93NL6efM | Nr. 2 Fahren Lernen: Vorstellung der App Fahren Lernen Max |
+| 23 | APP VORSTELLUNG FAHREN LERNEN MAX - vorlesen - Theorieprüfung - arabisch | https://www.youtube.com/watch?v=pu10njeJGxQ | Nr. 2 Fahren Lernen: App-Vorstellung mit Vorlesefunktion und Fremdsprache |
+| 24 | Theorie Prüfung B - Prüfungssimulation | https://www.youtube.com/watch?v=33L7XQ9MnTQ | Nr. 2 Fahren Lernen: Prüfungssimulation (Zuordnung zur App laut Suche, bitte prüfen) |
+| 25 | Erklärung der Lernsoftware Click & Learn 360° von Degener | https://www.youtube.com/watch?v=1Az94Yq5Pic | Nr. 2 Fahren Lernen: Degener Click & Learn 360° – Einrichtung am Handy (Fahrschule) |
+| 26 | DEGENER App 360° online - Lernen mit der App | https://www.youtube.com/watch?v=xTBmiZPiMEo | Nr. 2 Fahren Lernen: Degener 360° online – Lernen mit der App |
+| 27 | Lernen - 01 - Lernen nach Themen - CLICK & LEARN 360° online | https://www.youtube.com/watch?v=r1SAMY8H234 | Nr. 2 Fahren Lernen: Degener 360° – Lernen nach Themen |
+| 28 | Lernen - 02 - Lernkartei - CLICK & LEARN 360° online | https://www.youtube.com/watch?v=6kmKrNKziO4 | Nr. 2 Fahren Lernen: Degener 360° – Lernkartei |
+| 29 | Lernen - 04 - Prüfungssimulation - CLICK & LEARN 360° online | https://www.youtube.com/watch?v=RGULYDxRtOA | Nr. 2 Fahren Lernen: Degener 360° – Prüfungssimulation |
+| 30 | Online zum Führerschein - 01 - Registrierung über Browser - CLICK & LEARN 360° online | https://www.youtube.com/watch?v=BBp0qQYCu8o | Nr. 2 Fahren Lernen: Degener 360° – Registrierung |
+| 31 | Online zum Führerschein - 03 - Anmeldung - CLICK & LEARN 360° online | https://www.youtube.com/watch?v=Dh-qvbo7On0 | Nr. 2 Fahren Lernen: Degener 360° – Anmeldung |
+| 32 | DEGENER 360° online Vortest | https://www.youtube.com/watch?v=TsHmtUzZw90 | Nr. 2 Fahren Lernen: Degener 360° – Vortest in der Fahrschule |
+| 33 | FAHRSCHUL-CAMPUS 360° - Deine Führerschein-App | https://www.youtube.com/watch?v=Dtb2LbkDRFM | Nr. 2 Fahren Lernen: Degener Fahrschul-Campus-App – Vorstellung |
+| 34 | Zutobi.com | https://www.youtube.com/watch?v=WGS8g0sFvn4 | Nr. 3 Zutobi: Vorstellung (Zutobi-Kanal) |
+| 35 | Download the Zutobi app today and pass your permit test on the first try | https://www.youtube.com/watch?v=35EJ4d-4HWQ | Nr. 3 Zutobi: Werbevideo mit App |
+| 36 | Ace your DMV permit test with Zutobi | https://www.youtube.com/watch?v=zHxYt0qiTaE | Nr. 3 Zutobi: Werbevideo Permit-Test |
+| 37 | Could you ace your permit test? Test your driving skills | https://www.youtube.com/watch?v=j9uoETk2ejM | Nr. 3 Zutobi: Quiz-Kurzvideo im App-Stil |
+| 38 | Test your driving skills | https://www.youtube.com/watch?v=1NWRknG6gHc | Nr. 3 Zutobi: Quiz-Kurzvideo (Zutobi-Kanal) |
 
 ## 2026-12-14 | Wandklar (Schimmel) (Ordner Wandklar) | Leitbild Mold Finder AI / Schimmel erkennen App, Schimmel-Apps
 
@@ -1776,6 +1929,31 @@ Ablage: `docs/leitbild/videos/Wegbuch/`.
 | 23 | Truster Ohjeet - Driversnote instructions | https://www.youtube.com/watch?v=M29buUs_dI8 | Anleitung (finnisch) |
 | 24 | Driversnote App Store Video | https://www.youtube.com/watch?v=Bf_1BgcPmjY | App-Store-Video |
 | 25 | Driversnote US - Easy Mileage Tracking | https://www.youtube.com/watch?v=c8A9MtdoA2M | App-Vorstellung |
+| 26 | How To Use the MileIQ App: Easy Guide! | https://www.youtube.com/watch?v=RhAOYjcx2K4 | Nr. 2 MileIQ: Rundgang durch die Handy-App |
+| 27 | How To Set Up the MileIQ App: Get Started Tracking Miles! | https://www.youtube.com/watch?v=Yn5NZ38iuU0 | Nr. 2 MileIQ: Einrichtung und erste Fahrtaufzeichnung |
+| 28 | Accurate mileage tracking on your mobile device with MileIQ | https://www.youtube.com/watch?v=ZZ_9az4yRkQ | Nr. 2 MileIQ: automatische Erfassung im Hintergrund auf dem Handy |
+| 29 | MileIQ for Teams Demo Part 1 - Driver Experience | https://www.youtube.com/watch?v=pdZ0KSeVnKk | Nr. 2 MileIQ: Fahrer-Sicht in der App (Teams-Version) |
+| 30 | MileIQ Tutorial - How to set Work Hours in the mobile app | https://www.youtube.com/watch?v=X_EiZmVC9M0 | Nr. 2 MileIQ: Arbeitszeiten einstellen, automatische Einordnung |
+| 31 | MileIQ - Free automatic mileage tracking - Review and Demo | https://www.youtube.com/watch?v=cM2-gum1qa4 | Nr. 2 MileIQ: Review mit Demo der App |
+| 32 | MileIQ App Review - EVERYTHING You MUST Know | https://www.youtube.com/watch?v=Aa2zhXfKBdo | Nr. 2 MileIQ: ausführliches App-Review |
+| 33 | MileIQ App Review: A Real Estate Agent's Best Friend | https://www.youtube.com/watch?v=nzdheiOQIUA | Nr. 2 MileIQ: Review aus Makler-Sicht |
+| 34 | How to Cancel MileIQ App Subscription (2024) - Full Guide | https://www.youtube.com/watch?v=amkBZ_YBMTs | Nr. 2 MileIQ: Abo kündigen, zeigt Abo-Bereich |
+| 35 | MileIQ CANCELED their discount program - App Review and Tutorial and Demo | https://www.youtube.com/watch?v=t0yD3soeBC0 | Nr. 2 MileIQ: Review, Demo, Rabatt/Abo-Angebot |
+| 36 | Mile IQ full review and how it works | https://www.youtube.com/watch?v=rkCjsR-48jQ | Nr. 2 MileIQ: Review und Funktionsweise |
+| 37 | MileIQ App Review | https://www.youtube.com/watch?v=B4oza0LK0NA | Nr. 2 MileIQ: kurzes App-Review |
+| 38 | How to Cancel MileIQ Subscription | https://www.youtube.com/watch?v=pIfRwnTuWU4 | Nr. 2 MileIQ: Abo kündigen |
+| 39 | Vimcar Tutorial #1 Fahrtenbuch App | https://www.youtube.com/watch?v=2HHyjNCla34 | Nr. 3 Vimcar: offizieller Rundgang durch die Fahrtenbuch-App |
+| 40 | Vimcar Fahrtenbuch App: Gleichzeitiges Kategorisieren von Fahrten | https://www.youtube.com/watch?v=f_8MdlXYaBE | Nr. 3 Vimcar: mehrere Fahrten auf einmal zuordnen |
+| 41 | Vimcar Fahrtenbuch | https://www.youtube.com/watch?v=wmryPIUW_kY | Nr. 3 Vimcar: Produktvorstellung, Fahrten in der App zuordnen, Export |
+| 42 | Digitales Fahrtenbuch: Rechtssicher und automatisch | https://www.youtube.com/watch?v=YC9F_OVrrPY | Nr. 3 Vimcar: Vimcar-Vorstellung automatisches Fahrtenbuch |
+| 43 | Digitales Fahrtenbuch von Vimcar: Erfahrungsbericht nach 5 Jahren | https://www.youtube.com/watch?v=t5aQoYS4OEY | Nr. 3 Vimcar: Erfahrungsbericht nach 5 Jahren |
+| 44 | Fahrtenbuch leicht gemacht | https://www.youtube.com/watch?v=v5Ue34V2-Ic | Nr. 3 Vimcar: Short zum Vimcar-Fahrtenbuch |
+| 45 | Vimcar. Das Fahrtenbuch. | https://www.youtube.com/watch?v=BGx5e5LwT6s | Nr. 3 Vimcar: Werbefilm mit App-Einblick |
+| 46 | Vimcar Erfahrungen | https://www.youtube.com/watch?v=Ml4o1puqOSM | Nr. 3 Vimcar: Erfahrungsbericht |
+| 47 | Vimcar - das elektronische und automatische Fahrtenbuch | https://www.youtube.com/watch?v=PQp0S8TR9wc | Nr. 3 Vimcar: Vorstellung elektronisches Fahrtenbuch |
+| 48 | Mein neues Fahrtenbuch - Vimcar - ein Tutorial von HELD-IT | https://www.youtube.com/watch?v=7lmoac0n_aQ | Nr. 3 Vimcar: Anleitung aus Selbstständigen-Sicht |
+| 49 | Vimcar - Elektronisches Fahrtenbuch? | https://www.youtube.com/watch?v=IHXSR4uKW3w | Nr. 3 Vimcar: Vorstellung/Bewertung |
+| 50 | Das elektronische Fahrtenbuch von Vimcar | https://www.youtube.com/watch?v=tu9LsNH0j0c | Nr. 3 Vimcar: Vorstellung des Fahrtenbuchs |
 
 ## 2026-12-14 | Wohnidee (Ordner Wohnidee) | Leitbild Home AI – AI Interior Design (HubX) iPhone, AI Decor, Interior AI, Reroom
 
@@ -1793,6 +1971,32 @@ Ablage: `docs/leitbild/videos/Wohnidee/`.
 | 16 | HomeDesigns AI Vs DecorMatters Review 2025 | https://www.youtube.com/watch?v=JQNj4NRrocE | Abgleich Mitbewerber |
 | 17 | This App Uses AI to Help Decorate Your Home | https://www.youtube.com/watch?v=dZ17hu_wsT8 | Abgleich Mitbewerber |
 | 18 | This AI App Just Did My Entire Interior Design Project | https://www.youtube.com/watch?v=9EGarPgN7hA | Ergebnis-Ansicht |
+| 19 | Interior AI | https://www.youtube.com/watch?v=144fzXgKceQ | Nr. 2 Interior AI / AI Decor: Raumfoto hochladen und mit KI umgestalten (interiorai.com) |
+| 20 | Interior AI in interior design (short tutorial) | https://www.youtube.com/watch?v=UqfaoTgX1LA | Nr. 2 Interior AI / AI Decor: kurze Anleitung Interior AI |
+| 21 | AI Design Your Interior | https://www.youtube.com/watch?v=VvvPAQb34WM | Nr. 2 Interior AI / AI Decor: Interior-AI-Vorstellung, Ideen erzeugen |
+| 22 | InteriorAI: AI for interior design (Short) | https://www.youtube.com/watch?v=ox1xtXdUmfk | Nr. 2 Interior AI / AI Decor: Kurzdemo Interior AI |
+| 23 | Interior AI - Quick Start Guide (mnml) | https://www.youtube.com/watch?v=05X8aOKrDPk | Nr. 2 Interior AI / AI Decor: Schnellstart Interior-AI-Funktionen |
+| 24 | Interior AI Render: Step by Step Guide | https://www.youtube.com/watch?v=FgsYtfYysbU | Nr. 2 Interior AI / AI Decor: Schritt-für-Schritt-Anleitung |
+| 25 | AI Dreams of Interior Furniture | https://www.youtube.com/watch?v=nwVSRQ5R7-4 | Nr. 2 Interior AI / AI Decor: frühe Interior-AI-Demo, Raum mit Möbeln füllen |
+| 26 | AI Decor: Improve Room Design Efficiency | https://www.youtube.com/watch?v=qPiXYfi68TY | Nr. 2 Interior AI / AI Decor: AI-Decor-Demo, Raumvorlage anwenden |
+| 27 | Interior Design - Room AI Decor | https://www.youtube.com/watch?v=ZjnhxFKWaL0 | Nr. 2 Interior AI / AI Decor: Room-AI-Decor-Demo, Entwürfe vergleichen |
+| 28 | Decorate - AI Interior Home App | https://www.youtube.com/watch?v=1kVUU_brU5w | Nr. 2 Interior AI / AI Decor: Handy-App KI-Raumgestaltung |
+| 29 | Inteligencia Artificial Para Disenos de Interiores: Pruebas con Interior.ai | https://www.youtube.com/watch?v=qUiNvVi9RLA | Nr. 2 Interior AI / AI Decor: Test Interior AI (spanisch, Bildschirm) |
+| 30 | REimagine Home AI Tutorial (2025) | https://www.youtube.com/watch?v=teI53g46sSY | Nr. 3 REimagine Home: Anleitung 2025 |
+| 31 | Redecorate With AI Using Reimagine Home | https://www.youtube.com/watch?v=aJ1dxVmMiZk | Nr. 3 REimagine Home: Raum per KI neu einrichten |
+| 32 | Using REimagineHome AI (CRMLS Webinar) | https://www.youtube.com/watch?v=OA81pddHK3M | Nr. 3 REimagine Home: Schritt-für-Schritt-Webinar: Staging, Raum leeren |
+| 33 | Intro to REImagineHome AI (CRMLS Webinar) | https://www.youtube.com/watch?v=5Fks8PG-wCg | Nr. 3 REimagine Home: Einführung, erste Bilder erzeugen |
+| 34 | AI Virtual Staging of a Cluttered Room Tutorial - ReimagineHome | https://www.youtube.com/watch?v=VGinz3j38jw | Nr. 3 REimagine Home: Anleitung: Foto hochladen, unordentlichen Raum stagen |
+| 35 | How to Use Reimagine Home Ai (2023) Full Tutorial | https://www.youtube.com/watch?v=FsFNL_90VeE | Nr. 3 REimagine Home: vollständige Anleitung |
+| 36 | REimagine Your Home with AI-Powered Interior Design Ideas using REimagineHome | https://www.youtube.com/watch?v=zbaWy6Wfduw | Nr. 3 REimagine Home: Expertenmodus, Stile/Farben kombinieren |
+| 37 | REimagine Home - Generative AI for Real Estate | https://www.youtube.com/watch?v=SZUbeuYlDYc | Nr. 3 REimagine Home: Produktvorstellung |
+| 38 | REimagine Home - Generative AI to Redesign Furnished Rooms | https://www.youtube.com/watch?v=RDd5NCzD9cM | Nr. 3 REimagine Home: möblierte Räume mit einem Klick umgestalten |
+| 39 | Why Is ReimagineHome.ai the Best AI Virtual Staging Tool for Modern Listings? | https://www.youtube.com/watch?v=uktpsTSSjPo | Nr. 3 REimagine Home: Review/Vorstellung Virtual Staging |
+| 40 | REimagineHome 3.0 Update (CRMLS Webinar) | https://www.youtube.com/watch?v=vmVucUz50y8 | Nr. 3 REimagine Home: neue Version 3.0 im Rundgang |
+| 41 | REimagine Your Home with AI-Powered Interior Design Ideas | https://www.youtube.com/watch?v=z1TGkP7s2h8 | Nr. 3 REimagine Home: Funktionsvorstellung |
+| 42 | Reimagine Home: AI-Powered Room Designer | https://www.youtube.com/watch?v=8XvXO4qkVkU | Nr. 3 REimagine Home: Chat-Raumdesigner, Foto hochladen |
+| 43 | Revolutionize Your Home with AI in Seconds | https://www.youtube.com/watch?v=oEI_pEMZSZs | Nr. 3 REimagine Home: Demo Raumumgestaltung |
+| 44 | Comparatif des meilleures IA pour le Home Staging virtuel | https://www.youtube.com/watch?v=y4SKQ5Ucbkk | Nr. 3 REimagine Home: Vergleich inkl. ReimagineHome (franzoesisch) |
 
 ## 2026-12-14 | Sprachen lernen (Ordner Wortfang) | Leitbild Duolingo (2025/2026, neuer Aufbau, möglichst deutsch), Babbel
 
@@ -1837,6 +2041,36 @@ Ablage: `docs/leitbild/videos/Wortfang/`.
 | 34 | Duolingo is AI Now! | https://www.youtube.com/watch?v=95T7ECYUtkc | KI-Funktionen |
 | 35 | Can Duolingo's Updated Video Call Finally Teach You Japanese? | https://www.youtube.com/watch?v=8SS_dyGNukM | Videoanruf Test |
 | 36 | IS DUOLINGO MAX WORTH IT IN 2025? HONEST REVIEW! | https://www.youtube.com/watch?v=Za9onmXHQsw | Max-Abo Test |
+| 37 | How To Use Babbel Tutorial on Your Phone | https://www.youtube.com/watch?v=igE5ZZP6Eys | Nr. 2 Babbel: Handy-Tutorial der App |
+| 38 | HOW TO USE BABBEL (FULL GUIDE 2026) | https://www.youtube.com/watch?v=u4m_NrxvvvM | Nr. 2 Babbel: aktueller Rundgang 2026 |
+| 39 | How to get started with Babbel | https://www.youtube.com/watch?v=FuAGXuYusS0 | Nr. 2 Babbel: offizieller Einstieg, Konto und erste Schritte |
+| 40 | So startest du mit Babbel | https://www.youtube.com/watch?v=zQxYxVGSG7U | Nr. 2 Babbel: offizieller Einstieg auf Deutsch |
+| 41 | How To Get Started with Babbel (Quick Tutorial) | https://www.youtube.com/watch?v=qMoRBokRj6g | Nr. 2 Babbel: Einrichtung und erste Lektion |
+| 42 | How To Setup Babbel Account - Subscribe To Babbel | https://www.youtube.com/watch?v=dBGZTDjOH_A | Nr. 2 Babbel: Registrierung und Abo-Abschluss |
+| 43 | Babbel Review - They Don't Tell You This | https://www.youtube.com/watch?v=xF9nOMfuDXA | Nr. 2 Babbel: Review, Preise und Abo-Haken |
+| 44 | Babbel Spanish Review 2025 (Is It Worth It) | https://www.youtube.com/watch?v=wzkPK7ivJSk | Nr. 2 Babbel: Review mit Preisen und Übungsarten |
+| 45 | Babbel Lesson Demonstration and Review (Part 2 of 3) | https://www.youtube.com/watch?v=W1LF4i0firo | Nr. 2 Babbel: Lektion am Bildschirm vorgeführt |
+| 46 | Babbel (Tutorial): Lerne einfach eine neue Sprache | https://www.youtube.com/watch?v=aio7muyi-II | Nr. 2 Babbel: deutsches Tutorial der App |
+| 47 | Sprachen auf dem Smartphone lernen mit der Babbel App | https://www.youtube.com/watch?v=xezmUdo8iw4 | Nr. 2 Babbel: Handy-App auf Deutsch gezeigt |
+| 48 | Babbel Test - Sprachen lernen einfach gemacht | https://www.youtube.com/watch?v=H0CMZGmHX3U | Nr. 2 Babbel: deutscher Test |
+| 49 | Master French Pronunciation Fast with Babbel App | https://www.youtube.com/watch?v=l2Ny22dKh9s | Nr. 2 Babbel: Spracherkennung/Aussprache-Übung |
+| 50 | Babbel vs Duolingo Review | https://www.youtube.com/watch?v=f9BrYvALITs | Nr. 2 Babbel: Vergleich mit Lektionen und Preisen |
+| 51 | Expensive but worth it - Babbel Honest Review | https://www.youtube.com/watch?v=eGyPz6J_FY0 | Nr. 2 Babbel: ehrliches Review ohne Sponsor |
+| 52 | Busuu Tutorial - How To Use Busuu Mobile App | https://www.youtube.com/watch?v=2HerbZyAqMQ | Nr. 3 Busuu: Handy-Tutorial der App |
+| 53 | How to Activate Busuu Premium Features | https://www.youtube.com/watch?v=fG2BzPLuNaQ | Nr. 3 Busuu: Premium/Abo freischalten |
+| 54 | Busuu Review 2026: Is It Worth It (Fresh Look) | https://www.youtube.com/watch?v=Mz9y-erQByg | Nr. 3 Busuu: aktuelles Review, Ablauf der App |
+| 55 | I Tried Busuu for 30 Days | https://www.youtube.com/watch?v=L1HyND5i-J4 | Nr. 3 Busuu: 30-Tage-Erfahrung mit Bildschirm |
+| 56 | I Tried Busuu for 1 Year | https://www.youtube.com/watch?v=3AgFmtF5G4g | Nr. 3 Busuu: Langzeit-Review |
+| 57 | 12 languages in 1 app: Full review of the Busuu app | https://www.youtube.com/watch?v=gRwAeGd3qRA | Nr. 3 Busuu: ausführlicher Rundgang |
+| 58 | How To Use Busuu App on Android - Easy Guide | https://www.youtube.com/watch?v=qI9Eax8G5GU | Nr. 3 Busuu: Android-Anleitung |
+| 59 | Busuu TUTORIAL | https://www.youtube.com/watch?v=pyZKMS28Lnw | Nr. 3 Busuu: Tutorial |
+| 60 | Learning Portuguese with Busuu Premium (#1) | https://www.youtube.com/watch?v=MQ6Z1rkNAiw | Nr. 3 Busuu: Premium-Lektion am Bildschirm |
+| 61 | Ich teste die Busuu-App - full App review | https://www.youtube.com/watch?v=khNZol5hi5s | Nr. 3 Busuu: deutsches Review |
+| 62 | Was taugt die Busuu-App? In 30 Tagen eine neue Sprache | https://www.youtube.com/watch?v=TR2U-3WtREQ | Nr. 3 Busuu: deutscher 30-Tage-Test |
+| 63 | Busuu Review (is it the BEST language learning app) | https://www.youtube.com/watch?v=TwEz0vEq4Pk | Nr. 3 Busuu: Review |
+| 64 | Busuu honest review - better than Duolingo | https://www.youtube.com/watch?v=MuQ1yJdiY34 | Nr. 3 Busuu: ehrliches Review, Vergleich |
+| 65 | Babbel vs Busuu (Which App is Right for You) | https://www.youtube.com/watch?v=SG51f5LqeHc | Nr. 3 Busuu: Vergleich der beiden Apps |
+| 66 | How to Learn a Language Faster with Busuu | https://www.youtube.com/watch?v=oDQ2IPFgqrA | Nr. 3 Busuu: Funktionen und Lerntipps |
 
 ## 2026-12-14 | Übersetzer (Ordner Zeilenweise) | Leitbild iTranslate, Transkribus (Kurrent/Sütterlin lesen), Google Übersetzer Kamera
 
@@ -1881,6 +2115,36 @@ Ablage: `docs/leitbild/videos/Zeilenweise/`.
 | 34 | Introducing an all-new Offline Mode for iTranslate Converse | https://www.youtube.com/watch?v=2f9UmbVZ0BM | Offline-Modus |
 | 35 | How to Cancel iTranslate on iPhone ! | https://www.youtube.com/watch?v=bdy9DcPR27Q | Abo kündigen |
 | 36 | How to Cancel iTranslate Subscription on iPhone ! | https://www.youtube.com/watch?v=k0HzUr_Xttw | Abo kündigen |
+| 37 | How To Use Google Translate's Camera Feature | https://www.youtube.com/watch?v=qY56RF1Cjyo | Nr. 2 Google Übersetzer: Kamera-Übersetzung |
+| 38 | How to Use Google Translate Camera Full Guide 2026 | https://www.youtube.com/watch?v=hqtL6rl2_tc | Nr. 2 Google Übersetzer: Kamera-Übersetzung, aktuell |
+| 39 | How to Use Google Translate Camera | https://www.youtube.com/watch?v=Okem1TZUagU | Nr. 2 Google Übersetzer: Kamera-Übersetzung |
+| 40 | How To Translate With Camera On Google Translate | https://www.youtube.com/watch?v=8s1gUjg4UEo | Nr. 2 Google Übersetzer: Kamera-Übersetzung |
+| 41 | How to Turn On Conversation Mode on Google Translate App | https://www.youtube.com/watch?v=Y_9o_URlCgQ | Nr. 2 Google Übersetzer: Gesprächsmodus einschalten |
+| 42 | how to use Google Translate conversation mode full guide 2026 | https://www.youtube.com/watch?v=ZMJQtQD6wCo | Nr. 2 Google Übersetzer: Gesprächsmodus, live zweiseitig |
+| 43 | How to Use Google Translate for Real-Time Voice Conversations | https://www.youtube.com/watch?v=l-XXipDtCXc | Nr. 2 Google Übersetzer: Gesprächsmodus |
+| 44 | Talk to Anyone in Any Language: Google Translate Tutorial (Voice, Camera, Offline) | https://www.youtube.com/watch?v=h-j5r73l6h8 | Nr. 2 Google Übersetzer: Stimme, Kamera, offline |
+| 45 | How To Use Google Translate On iPhone 2025 (Step-By-Step) | https://www.youtube.com/watch?v=QFbI8PrFSio | Nr. 2 Google Übersetzer: iPhone-Rundgang Text, Gespräch, Bild |
+| 46 | How to Use Google Translate iPhone (full guide) | https://www.youtube.com/watch?v=U2JqyZUmCqM | Nr. 2 Google Übersetzer: iPhone-Rundgang |
+| 47 | How To Use Google Translate on iPhone | https://www.youtube.com/watch?v=ySXkeLZyKa0 | Nr. 2 Google Übersetzer: iPhone-Rundgang |
+| 48 | how to use Google Translate offline full guide 2026 | https://www.youtube.com/watch?v=metPcb6WLHg | Nr. 2 Google Übersetzer: Offline-Sprachen laden |
+| 49 | Texte oder Simultanübersetzung mit der Google Übersetzer App | https://www.youtube.com/watch?v=0nvPFKexSVw | Nr. 2 Google Übersetzer: deutsch: Text, Unterhalten-Funktion, Kamera |
+| 50 | Übersetzen ganz einfach mit Google Übersetzer - Teil 2 | https://www.youtube.com/watch?v=MThDih0C-uE | Nr. 2 Google Übersetzer: deutsch: Urlaubs-Tipps zur App |
+| 51 | Google Translate Conversation MODE - Great for learning languages | https://www.youtube.com/watch?v=d8mZuVXYg3M | Nr. 2 Google Übersetzer: Gesprächsmodus vorgeführt |
+| 52 | Transkribus Webinar for Beginners (English) | https://www.youtube.com/watch?v=43BPxV6woI8 | Nr. 3 Transkribus: Grundablauf hochladen und erkennen |
+| 53 | Transkribus Webinar for Beginners (English) | https://www.youtube.com/watch?v=420UJlspaoE | Nr. 3 Transkribus: Grundablauf für Einsteiger |
+| 54 | Transkribus Basics: Upload and Export | https://www.youtube.com/watch?v=J4ejhJqdEII | Nr. 3 Transkribus: Hochladen und Export |
+| 55 | Transkribus Document Editor Webinar (English) | https://www.youtube.com/watch?v=8HWbj2C-JSc | Nr. 3 Transkribus: Korrektur nach der Erkennung |
+| 56 | Using Public AI Models with Transkribus Webinar | https://www.youtube.com/watch?v=fTNL_nIY104 | Nr. 3 Transkribus: öffentliche Erkennungsmodelle nutzen |
+| 57 | Training text recognition models with Transkribus | https://www.youtube.com/watch?v=sOUWDX30UAY | Nr. 3 Transkribus: eigenes Modell trainieren |
+| 58 | Introducing the new Transkribus | https://www.youtube.com/watch?v=3mv7_pYDK5E | Nr. 3 Transkribus: neue Web-App vorgestellt |
+| 59 | Transkribus explained - Where AI meets historical documents | https://www.youtube.com/watch?v=R1RLfaH_Xeg | Nr. 3 Transkribus: Erklärvideo zum Produkt |
+| 60 | How to set up your Transkribus ScanTent | https://www.youtube.com/watch?v=_N7mLfnNf8U | Nr. 3 Transkribus: Scannen mit Handy und ScanTent |
+| 61 | Una aplicación de móvil capaz de transcribir manuscritos | https://www.youtube.com/watch?v=jXERcm2p9hs | Nr. 3 Transkribus: Handy-App-Bericht (spanisch) |
+| 62 | ANCESTRY IN THE AGE OF AI: transcribe with Transkribus and ChatGPT | https://www.youtube.com/watch?v=fQC0AePpwLs | Nr. 3 Transkribus: Praxis: alte Handschrift transkribieren |
+| 63 | Einführung in Transkribus und die neue Benutzeroberfläche (Deutsch) | https://www.youtube.com/watch?v=FbrBqGcrK1U | Nr. 3 Transkribus: deutsch: neue Oberfläche |
+| 64 | Transkribus Grundlagen Webinar (Deutsch) | https://www.youtube.com/watch?v=bY8GtRm-Ba0 | Nr. 3 Transkribus: deutsch: Grundablauf |
+| 65 | KI-Modelle verwenden | https://www.youtube.com/watch?v=w_l0QD8BChE | Nr. 3 Transkribus: deutsch: automatisch transkribieren |
+| 66 | Texterkennung von Handschrift und Druckschrift | https://www.youtube.com/watch?v=FjpWmxfMKu4 | Nr. 3 Transkribus: deutsch: Handschrift-Erkennung |
 
 ## 2026-12-14 | Zutatenklar (Ordner Zutatenklar) | Leitbild Yuka (Lebensmittel-Scanner), CodeCheck, Open Food Facts
 
@@ -1917,6 +2181,24 @@ Ablage: `docs/leitbild/videos/Zutatenklar/`.
 | 33 | What the Tech: App of the day: Yuka | https://www.youtube.com/watch?v=qq6IWevbVUM | TV-Vorstellung |
 | 34 | Pros and Cons of the Yuka app | https://www.youtube.com/watch?v=aqaiW5Yixxg | Vor- und Nachteile |
 | 35 | Check Out the YUKA App! | https://www.youtube.com/watch?v=mTVPJze7JjA | Vorstellung |
+| 36 | Codecheck-App im Test! | https://www.youtube.com/watch?v=aIdAyzMnn2E | Nr. 2 CodeCheck: Test der App |
+| 37 | APP CHECK - 4 Einkaufs-Apps im Test | https://www.youtube.com/watch?v=ci7TBJJr97Y | Nr. 2 CodeCheck: Vergleichstest Einkaufs-Apps |
+| 38 | Mikroplastik vermeiden! Code-Check App! | https://www.youtube.com/watch?v=BoK6iV8SBkg | Nr. 2 CodeCheck: bedenkliche Inhaltsstoffe finden |
+| 39 | Yuka vs CodeCheck vs Bobby (2026) - Which One Is BEST? | https://www.youtube.com/watch?v=xdGF9XbPShI | Nr. 2 CodeCheck: Vergleich 2026 |
+| 40 | gratis apps fuer iphone - Inhaltsstoffe pruefen | https://www.youtube.com/watch?v=Xannr7AlqyQ | Nr. 2 CodeCheck: Vorstellung CodeCheck auf dem iPhone |
+| 41 | CodeCheck: Lebensmittel und Kosmetik Produkt Scanner | https://www.youtube.com/watch?v=6-Rp49xrLbs | Nr. 2 CodeCheck: offizielle App-Vorstellung |
+| 42 | Kosmetik Test mit Schockdiagnose - CodeCheck App | https://www.youtube.com/watch?v=mMIdLIdwU50 | Nr. 2 CodeCheck: Kosmetik scannen, Bewertungen |
+| 43 | Fleischprodukte im Muesli? Die vegetarisch Funktion der CodeCheck-App | https://www.youtube.com/watch?v=enafyBoVQmY | Nr. 2 CodeCheck: Vegetarisch-Funktion |
+| 44 | CodeCheck, l'application faite espion | https://www.youtube.com/watch?v=01NXV3EJjnU | Nr. 2 CodeCheck: Vorstellung (franzoesisch) |
+| 45 | Scan Food Barcodes and get all Information | https://www.youtube.com/watch?v=SQMRzjPfutg | Nr. 3 Open Food Facts: Strichcode scannen, Produktinfos |
+| 46 | Food transparency is in your hands with Open Food Facts | https://www.youtube.com/watch?v=j5kVnj7C1M0 | Nr. 3 Open Food Facts: offizieller Short zur App |
+| 47 | Open Food Facts - choose products that are good for you and for the planet | https://www.youtube.com/watch?v=W5pOjx6ycX4 | Nr. 3 Open Food Facts: offizielle App-Vorstellung |
+| 48 | New app helps users scan food for health ratings | https://www.youtube.com/watch?v=eOAiKWqs_Hc | Nr. 3 Open Food Facts: Bericht über Scan-Apps mit Bewertung |
+| 49 | OPEN FOOD FACTS ou pas OFF, quelle application pour scanner ses courses? | https://www.youtube.com/watch?v=MYY3FBWMGYM | Nr. 3 Open Food Facts: Vergleich OFF gegen Yuka (franzoesisch) |
+| 50 | All you need to know about the new Nutri-Score calculation - Open Food Facts | https://www.youtube.com/watch?v=aXJ2JPjVBhU | Nr. 3 Open Food Facts: neuer Nutri-Score (Hintergrund) |
+| 51 | How the Nutri-score and Open Food Facts have improved the overall food offer | https://www.youtube.com/watch?v=gmEmsLdv_js | Nr. 3 Open Food Facts: Nutri-Score und OFF (Hintergrund) |
+| 52 | What's in my food? Open Food Facts, the Wikipedia of Food | https://www.youtube.com/watch?v=Fm075oX2cCc | Nr. 3 Open Food Facts: Vortrag Crowdsourcing, App-Einblick |
+| 53 | Una app para saber todo de los alimentos | https://www.youtube.com/watch?v=gAXiSlkb9yU | Nr. 3 Open Food Facts: Vorstellung (spanisch) |
 
 ## 2026-12-14 | Wiederwert (Gebrauchtes verkaufen) (Ordner Wiederwert) | Leitbild Vinted verkaufen (iPhone), Kleinanzeigen App, eBay App verkaufen, Clasify
 
