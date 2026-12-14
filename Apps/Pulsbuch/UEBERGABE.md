@@ -47,7 +47,16 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Grunddesign **Pflaume & Honig** (Akzent #5B2A6E / dunkel #C9A3D9, Honig #F2A93B, Knopftext dunkel), Symbol neu
   (`icon_motif.py`, Verlauf #6E3585→#3E1A4D). Bildschirm-Varianten: Empfehlung = bisherige A1 je Bildschirm (kein Umbau nötig).
 
+- 14.12. ~16:20 Wien (Konto 2): **Konto 2 übernimmt** (Startauftrag `koordination/start-konto2/blutdruck.md` auf cznay1,
+  Hauptarbeit bis Mi 16.12. 9:00 Wien; stündlicher Wecker „Wecker › Blutdruck-Tagebuch (stündlich)“). Lauf 49306666074 ist
+  **abgebrochen** (wartete auf Mac). Verboten: send_message, send_later, ArtifactData, Workflow – Rückmeldungen nur als Dateien.
+
 ## Nächster Schritt
+0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
+   `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen, pushen. Vorrang laut Startauftrag: SOLL-Nachträge
+   16:30–18:15 (eigene Grundstile, `koordination/STILREGISTER.md`, Mindestabstand/Aufbau-Abstand zum Marktführer, feste Bewertung
+   A–F mit `entwuerfe/bewertung.md`, Design-Abstimmung mit Astra → `entwuerfe/abstimmung.md`, kein KI-Look, Kostenrahmen 40 $),
+   dann mit Platz 1 fertig bauen, Prüflauf über GitHub (ohne Mac-Abhängigkeit), TestFlight.
 1. Prüflauf 49290794979 auswerten (baut noch den Stand vor der Sprachauswahl), Fehler beheben, dann ein Lauf mit Sprachauswahl
    und TestFlight (testflight.yml).
 2. Wahl des Inhabers auf der Entwurfsseite abholen und umsetzen.
