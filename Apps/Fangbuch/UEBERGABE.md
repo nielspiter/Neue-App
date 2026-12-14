@@ -92,5 +92,11 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
    Prüfung App Store/Marken aus der Sitzung gesperrt → vor Veröffentlichung HUERDEN.md). Astra angefragt: `frage-name-fangbuch-1` (cznay1). Danach: blind
    gemeinsam bewerten (bis 3 Runden), Name übernehmen (Anzeigename, Store-Texte, Symbol), Logo-Entwürfe nach `marke/logo/`, Grundstil auf Markenidee prüfen.
    Platz 1 v3 ist gebaut (8a940da6, Prüflauf grün 49329268587); Testversion 3 TestFlight-Lauf 49334042822, Fotolauf 49334047186.
+2c. Befund Konto 1 (14.12. 21:15 Wien, Fotos `docs/screenshots/Fangbuch-11-*.jpg` vom Fotolauf 19:13 UTC): Sprachauswahl wirkt, aber
+   (a) Artnamen bleiben deutsch („Flussbarsch“, „HECHT“), weil `Catch.species` den Text speichert, der beim Eintragen galt, und die KI-Antwort
+   in der Sprache des Kerns (`PhotoCore.AppLanguage.current` = iPhone-Sprache, nicht die App-Wahl) kommt. Vorschlag: Anzeige über
+   `FishSpecies(rawValue: speciesID)?.title` wenn bekannt (sonst gespeicherter Text), Rekorde/Gruppen nach `speciesID` statt Text;
+   Merkmale und Messhinweis der Demo-Antwort (`DemoCatch.json`) sind ebenfalls nur deutsch. (b) Französisch „1 prises · 0 gardées“:
+   Einzahl/Mehrzahl fehlt (auch in den anderen Sprachen prüfen; Plural über .stringsdict oder Form „Prises : %d“).
 3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
