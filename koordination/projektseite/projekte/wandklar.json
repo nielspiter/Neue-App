@@ -14,9 +14,9 @@
   "stand": "2026-12-14"
  },
  "zustaendig": "Konto 2 (1 App-Programmierung › Wandklar) bis Mi 16.12. 9:00",
- "ampel": "gruen",
- "fortschritt": 68,
- "stand": "Konto 2 hat übernommen. Neue Entwürfe nach den Regeln vom 14.12. (16:30–18:15): 5 eigene Grundstile (Platz 1 „Kreidekreis“), je Bildschirm 5 Varianten mit Bewertung und Abstand zum Marktführer. Blinder Prüfer (Claude) wählt dieselben Platz-1-Varianten, Urteil „eher Agentur“; Verbesserungen eingebaut. Astra-Runde läuft. Danach Umbau der App auf Kreidekreis.",
+ "ampel": "gelb",
+ "fortschritt": 72,
+ "stand": "Testversion 1 auf TestFlight. Testversion 2 (Klarblau, Befund „Stufe zuerst“) ist gebaut; ihr Prüflauf wartet auf einen freien Mac-Rechner bei GitHub (zweimal abgebrochen, kein Fehler im Code). App-Store-Texte in 8 Sprachen fertig.",
  "stand_datum": "2026-12-14",
  "naechstes": "Astra-Abstimmung abschließen (bis 3 Runden), dann App auf Grundstil Kreidekreis und Platz-1-Bildschirme umbauen, Prüflauf, Testversion 3.",
  "niels_muss": "Nichts. Wenn Sie wollen: Grunddesign und Varianten auf der Entwurfsseite ansehen und anders wählen.",
@@ -60,7 +60,7 @@
   {
    "titel": "Testversion 2 mit den Empfehlungen",
    "soll": "Grunddesign Klarblau, Befund V3",
-   "ist": "Prüflauf läuft",
+   "ist": "wartet auf Mac-Rechner bei GitHub",
    "status": "laeuft",
    "datum": "2026-12-15",
    "schaetzung": true,
@@ -78,8 +78,8 @@
   {
    "titel": "App-Store-Texte und Bildschirmfotos in 8 Sprachen",
    "soll": "Schritt 26",
-   "ist": "offen",
-   "status": "offen",
+   "ist": "Texte fertig (STORE.md), Bildschirmfotos offen",
+   "status": "laeuft",
    "datum": "2026-12-30",
    "schaetzung": true,
    "niels": ""
@@ -378,9 +378,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Texte in 8 Sprachen: Apps/Wandklar/STORE.md; Bildschirmfotos offen",
    "link": "",
    "stunden": 3
   },
