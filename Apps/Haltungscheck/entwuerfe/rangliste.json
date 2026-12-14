@@ -1,0 +1,158 @@
+{
+ "bildschirme": [
+  {
+   "name": "Startseite „Verlauf“",
+   "frage": "Was sehen Sie zuerst beim Öffnen? Beim Leitbild ein Strom von Trainings; bei uns nur die eigenen.",
+   "plaetze": [
+    {
+     "id": "Start-A1",
+     "grund": "Am nächsten am Leitbild: eigene Trainings als Karten mit Dauer, Volumen und Übungen, darüber die Wochen-Serie mit Tagespunkten; ruhig und gut lesbar."
+    },
+    {
+     "id": "Start-B1",
+     "grund": "Gleiche Ordnung mit Kennzahl-Chips und Rekord-Hinweis; etwas enger, Übungsnamen brechen öfter um."
+    },
+    {
+     "id": "Start-B2",
+     "grund": "Kräftiges violettes Serien-Band mit großer Zahl und Datumsspalte, sehr eigenständig; zeigt aber weniger je Training."
+    },
+    {
+     "id": "Start-A2",
+     "grund": "Monatskalender oben, Wochenzeilen darunter: viel Überblick, weicht aber am stärksten vom Leitbild ab."
+    }
+   ]
+  },
+  {
+   "name": "Training eintragen (Kernablauf)",
+   "frage": "Der wichtigste Bildschirm: Sätze abhaken, Pause, Hinweis zum Steigern.",
+   "plaetze": [
+    {
+     "id": "Training-B1",
+     "grund": "Klarste Satz-Zeilen mit großen Eingabefeldern, Kopf mit Dauer/Volumen/Sätzen und Pausen-Leiste unten wie beim Leitbild; der Steigern-Hinweis steht direkt unter der Übung."
+    },
+    {
+     "id": "Training-A1",
+     "grund": "Gleicher Ablauf mit Aufwärmsatz „A“ und mehreren Übungen untereinander; etwas kleinere Felder."
+    },
+    {
+     "id": "Training-B2",
+     "grund": "Eine Übung groß mit sehr großen Zahlen und Pausen-Kreis; gut im Studio, aber andere Übungen sind versteckt."
+    },
+    {
+     "id": "Training-A2",
+     "grund": "Pausen-Ring ganz oben und Vorschau auf die nächste Übung; schön, aber die Sätze rutschen nach unten."
+    }
+   ]
+  },
+  {
+   "name": "Reiter „Training“ und Menüleiste",
+   "frage": "Wo man ein Training startet, und wie die Leiste unten aussieht.",
+   "plaetze": [
+    {
+     "id": "Leiste-A1",
+     "grund": "Wie beim Leitbild: großer Knopf „Leeres Training“, Routinen im Ordner mit Starten, Einsteiger-Pläne zum Wischen; aktiver Reiter mit heller Fuchsia-Kapsel."
+    },
+    {
+     "id": "Leiste-B1",
+     "grund": "Gleiche Teile, Ordner als Karten, Pläne als drei kleine Kacheln; sehr aufgeräumt, Leiste schlicht mit Fuchsia-Zeichen."
+    },
+    {
+     "id": "Leiste-A2",
+     "grund": "Vier große Kacheln inklusive „Technik prüfen“: der eigene Nutzen ist sofort sichtbar, weicht aber vom Leitbild ab."
+    },
+    {
+     "id": "Leiste-B2",
+     "grund": "Dunkelviolette Leiste sehr eigen, aber schwerer; Pläne hinter einem Umschalter versteckt."
+    }
+   ]
+  },
+  {
+   "name": "Übungs-Seite mit Technik-Prüfung",
+   "frage": "Unser eigener Baustein: Foto- oder Video-Prüfung mit Gelenkwinkel.",
+   "plaetze": [
+    {
+     "id": "Uebung-B1",
+     "grund": "Ehrlichstes Bild: Winkel als Bereich auf einer Skala mit Zielzone, Hinweise mit Ampelpunkten, Sicherheit der Einschätzung und „In einer Woche wieder prüfen“."
+    },
+    {
+     "id": "Uebung-A1",
+     "grund": "Kompakt mit Strichfigur und Zielbereich, drei nummerierte Hinweise mit Merksatz; Skala fehlt."
+    },
+    {
+     "id": "Uebung-B2",
+     "grund": "Halbkreis-Anzeige und Verlauf der Fehlerbilder, sehr anschaulich; der dunkle Kopf nimmt viel Platz."
+    },
+    {
+     "id": "Uebung-A2",
+     "grund": "Vorher/Nachher (3 → 2 Hinweise) gut, Winkel nur als kleine Chips im Bild."
+    }
+   ]
+  },
+  {
+   "name": "Statistik",
+   "frage": "Fortschritt über Wochen und Muskeln.",
+   "plaetze": [
+    {
+     "id": "Statistik-B1",
+     "grund": "Alles Wichtige untereinander: Volumen je Woche mit Achse, Muskel-Verteilung mit Prozent und Rekorde mit Datum."
+    },
+    {
+     "id": "Statistik-A1",
+     "grund": "Säulen mit Zeitwahl und vier Kennzahl-Kacheln; Rekorde fehlen auf dem ersten Blick."
+    },
+    {
+     "id": "Statistik-B2",
+     "grund": "Flächen-Linie und Ring für die Muskeln, modern; Ringe sind schwerer abzulesen als Balken."
+    },
+    {
+     "id": "Statistik-A2",
+     "grund": "Höchstgewicht je Übung und Trainings-Raster: gut für Fortgeschrittene, als Startseite der Statistik zu speziell."
+    }
+   ]
+  },
+  {
+   "name": "Reiter „Ich“",
+   "frage": "Profil mit Einstiegen zu Statistik, Übungen, Maßen, Kalender und Technik.",
+   "plaetze": [
+    {
+     "id": "Ich-B1",
+     "grund": "Wie beim Leitbild: Kopf mit Zahl der Trainings und 12-Wochen-Diagramm, darunter klare Liste, Abo nur als kleine Fußzeile."
+    },
+    {
+     "id": "Ich-A1",
+     "grund": "Gleiche Liste mit Zahlen in den Zeilen; das Stunden-Diagramm ist ohne Beschriftung schwerer zu lesen."
+    },
+    {
+     "id": "Ich-A2",
+     "grund": "Wochenziel-Ring und Zahlen-Kacheln, sehr übersichtlich; der Abo-Kasten steht auffälliger."
+    },
+    {
+     "id": "Ich-B2",
+     "grund": "Großer violetter Kopf mit Zahl, eigenständig; Kacheln und Liste gemischt wirken unruhiger."
+    }
+   ]
+  },
+  {
+   "name": "Gesamtbild (Stilblatt)",
+   "frage": "Farben, Symbol, Knöpfe: wie die ganze App wirkt.",
+   "plaetze": [
+    {
+     "id": "Gesamtbild-A2",
+     "grund": "Großes App-Symbol (Figur in der Kniebeuge) auf Violett und die Zusammenfassung nach dem Training als Muster: zeigt Stimmung und Kernmoment zugleich."
+    },
+    {
+     "id": "Gesamtbild-A1",
+     "grund": "Gleiches Symbol, Farben, Knöpfe und Satz-Zeile sachlich auf einer Seite."
+    },
+    {
+     "id": "Gesamtbild-B2",
+     "grund": "Hantel-Symbol mit Haken und dunkle Leiste: klar, aber das Symbol ist allgemein (viele Trainings-Apps nutzen Hanteln)."
+    },
+    {
+     "id": "Gesamtbild-B1",
+     "grund": "Sauberes Bauteil-Blatt, Symbol ohne Bezug zum Training."
+    }
+   ]
+  }
+ ]
+}

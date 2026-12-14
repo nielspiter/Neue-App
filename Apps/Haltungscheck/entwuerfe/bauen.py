@@ -37,13 +37,13 @@ for n, s in enumerate(rang["bildschirme"], 1):
         desc, fr = F[e["id"]]
         satz = "Satz A · dieser Chat" if "-A" in e["id"] else "Satz B · zweites Modell, unabhängig"
         cards.append(
-            f'<article class="card{" win" if p == 1 else ""}"><div class="pl">Platz {p}</div>'
-            f'<div class="shot"><div class="scale">{fr}</div></div>'
-            f'<h3>{e["id"]}</h3><p class="satz">{satz}</p><p>{html.escape(e["grund"])}</p></article>'
+            f'<article class="x-card{" x-win" if p == 1 else ""}"><div class="x-pl">Platz {p}</div>'
+            f'<div class="x-shot"><div class="x-scale">{fr}</div></div>'
+            f'<h3>{e["id"]}</h3><p class="x-satz">{satz}</p><p>{html.escape(e["grund"])}</p></article>'
         )
     secs.append(
-        f'<section class="band" id="b{n}"><h2>{n} · {html.escape(s["name"])}</h2>'
-        f'<p class="lead">{html.escape(s["frage"])}</p><div class="row">{"".join(cards)}</div></section>'
+        f'<section class="x-band" id="b{n}"><h2>{n} · {html.escape(s["name"])}</h2>'
+        f'<p class="x-lead">{html.escape(s["frage"])}</p><div class="x-row">{"".join(cards)}</div></section>'
     )
 
 page = (D / "rahmen.html").read_text()

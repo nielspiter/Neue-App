@@ -3,8 +3,19 @@
 ## Aktueller Stand (Konto 2, Chat „1 App-Programmierung › Trainings-Tagebuch“, Sitzung session_017o49zAdo9xXS5TzYwEozpc)
 - 14.12. 00:51 UTC: ÜBERNOMMEN von Konto 1 gemeldet (cznay1, koordination/meldungen/an-steuerung.md). Sammelzweig hebc7k eingemischt.
 - Freigabeliste `.claude/settings.json` vom Sammelzweig zu übernehmen wurde in dieser Sitzung von der Sicherheitsprüfung abgelehnt → nicht übernommen (INFO an Steuerung).
-- Läuft: Recherche Hevy/Strong/Fitbod → `Apps/Haltungscheck/leitbild-recherche.md`; danach LEITBILD.md, Soll, Entwurfsseite.
+- Fertig: `leitbild-recherche.md` (Belege), `LEITBILD.md` (Leitbild Hevy, Abgleich Strong; Abschnitt 3 = Soll: Menü Verlauf · Training · Ich,
+  Technik-Prüfung als Reiter „Technik“ der Übungs-Seite, Bezahlseite erst nach dem ersten Training, Verlauf immer gratis).
+- Fertig: Entwurfsseite https://claude.ai/artifact/CbAohDaUwkWM67G826LVea (privat), Quelle `entwuerfe/` (README mit Platz 1–4).
+  Platz 1: Start-A1, Training-B1, Leiste-A1, Uebung-B1, Statistik-B1, Ich-B1, Gesamtbild-A2. Wahl des Inhabers steht aus.
+- FRAGEN an die Steuerung (14.12. 01:25 UTC): Name (Empfehlung „Satzbuch“), Preis (Empfehlung 24,99 €/Jahr, 3,99 €/Monat). Bis zur Antwort: Arbeitsname, Preise aus APP.md.
 - Video-Ergebnisse unter `docs/leitbild/videos/Haltungscheck/` (cznay1): noch keine (nur suche.md).
+
+## Nächste Schritte (Bau mit Platz 1, offline, ohne CI-Lauf)
+1. `SOLL.md` nach LEITBILD Abschnitt 3 nachziehen (neuer Zuschnitt: Tagebuch zuerst, Technik als Baustein).
+2. Datenmodell: Training, Übung (Bibliothek ca. 60 Grundübungen, eigene Übungen), Satz (kg, Wdh., Art, erledigt), Routine, Ordner; SwiftData, nur lokal.
+3. Reiter: Verlauf (Start-A1), Training (Leiste-A1 + laufendes Training Training-B1 mit Pausen-Uhr, Vorwert, Steigern-Hinweis), Ich (Ich-B1, Statistik-B1).
+4. Übungs-Seite mit Reitern Übersicht · Verlauf · Technik · Rekorde; Technik = bisheriger Haltungscheck-Ablauf (Uebung-B1).
+5. Texte DE+EN über `T()`, `scripts/check_strings.py` lokal; Kern nicht ändern; Prüflauf erst mit Ja des Inhabers.
 
 ---
 (Ältere Übergabe von Konto 1:)
