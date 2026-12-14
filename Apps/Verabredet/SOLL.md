@@ -1,0 +1,90 @@
+# Soll-Konzept: Verabredet (Partnersuche: erst der Plan, dann die Person)
+
+Stand: 14.12.2026 · Leitbild: Tinder (`LEITBILD.md`), Abgleich Hinge · Code-Stand: noch kein Code · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
+
+## 1. Anspruch
+Wer ernsthaft jemanden kennenlernen will und vom Wischen müde ist, schlägt in Verabredet ein **echtes Treffen** vor („Samstag 15 Uhr,
+Flohmarkt am Naschmarkt, danach Kaffee“) und bekommt höchstens wenige, echte Antworten mit einem Satz Begründung. Kein Kartenstapel,
+kein Wischen, kein Chat ohne Termin. Stärkste Alternativen: Tinder (Auswahl, aber Müdigkeit, Fakes, Kosten), Hinge (näher am Treffen,
+aber weiter Profil-zuerst), Parship (ernsthaft, aber teuer und langsam).
+
+## 2. Bedarfsblatt
+| Wer zahlt | Moment | Wie oft | Heutige Alternative | Modell | Beleg |
+| --- | --- | --- | --- | --- | --- |
+| Singles 28–55 in Städten, ernsthafte Absicht, wisch-müde | Freitagabend/Wochenende planen; nach enttäuschenden Chats | wöchentlich | Tinder, Hinge, Bumble, Parship, Freundeskreis | Abo Monat/Jahr, fair | mittel (US-Markt 770 Mio. $, DE 427.907 Bewertungen; Hinge +26 %) |
+
+Zurückstellen, wenn im Test weniger als 20 % der Vorschläge zu einem vereinbarten Treffen führen.
+
+## 3. Eigener Nutzen gegen Apple 4.3(b) (Dating ist „gesättigte Kategorie“)
+Apple nimmt neue Dating-Apps nur an, wenn sie ein „deutlich anderes oder verbessertes Erlebnis“ bieten. Unsere Begründung (für die Prüfnotiz):
+1. **Plan-zuerst statt Profil-zuerst:** Hauptobjekt ist der Treffen-Vorschlag (Ort, Zeit, Aktivität), nicht die Person. Kein Wischen, kein Stapel.
+2. **Wochen-Kontingent:** jede Person hat höchstens 3 offene Vorschläge und kann 5 Bewerbungen pro Woche senden (gegen Massen-Anschreiben).
+3. **Chat erst mit Termin:** Gespräch öffnet sich nur für ein angenommenes Treffen und schließt 48 Std. danach, wenn beide nicht verlängern.
+4. **Echtheits-Prüfung per Foto (Kern der App-Familie):** Selfie wird mit den Profilfotos verglichen und auf starke Filter geprüft; Ergebnis als
+   „Echt geprüft“ mit Datum. Dazu ehrlicher **Foto-Rat** fürs eigene Profil (Licht, Gesicht erkennbar, Gruppenbild) – Bild nur zur Auswertung.
+5. **Treffen-Begleiter:** vor dem Treffen Ort/Zeit an eine Vertrauensperson teilen (über das Teilen-Menü des iPhones, ohne Konto der Vertrauensperson),
+   Rückmelde-Erinnerung nach 2 Std. auf dem Gerät.
+Risiko bleibt hoch → Hürde H1.
+
+## 4. Freigabetest
+- Echtheits-Prüfung sagt nie „Fake“, sondern „nicht bestätigt, bitte neues Selfie“; Sicherheitsstufe sichtbar (Trust-Bausteine des Kerns).
+- Foto-Rat: Begründung zu jedem Hinweis, keine Bewertung von Attraktivität, keine Aussage über Körper/Gewicht (Essstörungs-Schutz des Kerns).
+- Sperrfehler: Profil Minderjähriger sichtbar; Chat ohne angenommenes Treffen; Standort genauer als Stadtteil sichtbar.
+
+## 5. Konkurrenz
+| App | Stärke | Schwäche | Beleg |
+| --- | --- | --- | --- |
+| Tinder | größte Auswahl, Webversion | Wisch-Müdigkeit, Bots, Preise, Sperrungen | LEITBILD.md |
+| Hinge | Fragen statt nur Fotos, wächst | weiter Profil-zuerst, teuer (32,96 $ je Zahlendem/Quartal) | LEITBILD.md |
+| Bumble | Frauen schreiben zuerst | gleicher Stapel-Aufbau | Rangliste |
+| Timeleft/Meetup | echte Treffen | Gruppen, nicht Partnersuche | vermutet |
+
+## 6. Pflicht
+| Nr. | Punkt | Woran ein Test es erkennt |
+| --- | --- | --- |
+| P1 | Menü: Pläne (Start) · Meine Pläne · [Vorschlagen] · Treffen · Ich | Bildschirmfoto Leiste |
+| P2 | Vorschlag anlegen in höchstens 4 Tipps (Was · Wann · Wo-Stadtteil · Senden) | Zählung |
+| P3 | Bewerbung auf einen Plan mit genau einem Satz (max. 200 Zeichen) | Test |
+| P4 | Annehmen/Ablehnen; Chat nur bei angenommenem Treffen, Ablauf 48 Std. nach Termin | Test Chat-Regel |
+| P5 | Profil: 2–6 Fotos, Vorname, Alter (ab 18, Geburtsdatum), Stadt, 3 Sätze „So bin ich“, Absicht (ernst/offen) | Bildschirmfoto |
+| P6 | Echtheits-Prüfung per Selfie (Foto-KI über Proxy, Rezept `verabredet`) | Test mit Beispielbildern |
+| P7 | Melden, Blockieren, Treffen absagen – je höchstens 2 Tipps | Zählung |
+| P8 | Ehrliche Bezahlseite: Monat + Jahr, kein Wochenabo, keine Bezahlung für Sichtbarkeit („Boost“) | Bildschirmfoto |
+| P9 | Altersgrenze 18+, Altersangabe beim Start (Kern-Schutz) | Test |
+| P10 | 8 Sprachen mit Sprachauswahl im Profil (DE, EN, FR, ES, IT, PT, NL, PL) | check_strings |
+
+## 7. Vorsprung
+| Nr. | Punkt | Woran ein Test es erkennt |
+| --- | --- | --- |
+| V1 | **Wochenblatt**: Startseite zeigt die Pläne der Woche nach Tag (Do · Fr · Sa · So), nicht Personen | Bildschirmfoto |
+| V2 | **Kontingent sichtbar**: „Noch 4 Bewerbungen diese Woche“ | Bildschirmfoto |
+| V3 | **Treffen-Begleiter** mit Teilen und Rückmelde-Erinnerung | Test |
+| V4 | **Foto-Rat** fürs eigene Profil mit Begründung | Bildschirmfoto |
+
+## 8. Vermeiden
+Wischen, Kartenstapel, „It's a Match“-Feuerwerk, Boosts/Vorrang gegen Geld, Werbung, unbegrenzte Chats ohne Treffen, genauer Standort,
+Attraktivitäts-Bewertung, erfundene Profile/Lockvögel.
+
+## 9. Kein KI-Look (Nachtrag 18:15 B, feste Anforderung)
+Keine runden Karten mit weichem Schatten, kein 2×2-Kachelraster, keine Symbole in Farbkreisen, kein „Guten Morgen“-Kopf, kein Fortschrittsring,
+keine Lila/Blau-Verläufe oder Glas, keine Emoji/Funkel-Symbole, keine Schablonen-Seiten. Stattdessen: Wochenblatt-/Aushang-Raster mit bewusster
+Ungleichheit (Termin groß, Person klein), eigene Schrift-Rangordnung (3 Stufen), eigene Symbole (Uhr, Ort, Tasse als Strichzeichnung),
+echte Beispielinhalte („Sa 15:00 · Flohmarkt Naschmarkt · danach Melange“), Tonfall: direkt, warm, erwachsen. Blindprüfung durch Unter-Agent und Astra.
+
+## 10. Datenblatt (Daten verlassen das Handy – Kernfunktion, Inhaber 14.12. 19:00)
+Auf den Server (Hürde H2, Anbieter offen): Profil (Vorname, Alter, Stadt, Fotos, Sätze), Pläne (Aktivität, Tag/Zeit, Stadtteil), Bewerbungen,
+Nachrichten eines Treffens (gelöscht 30 Tage nach Ablauf). Zur Foto-KI (Proxy, speichert nichts): Selfie + Profilfotos für die Echtheits-Prüfung,
+eigene Fotos für den Foto-Rat. Nur auf dem Gerät: Vertrauensperson, Rückmelde-Erinnerung, Entwürfe, Einstellungen. Kein genauer Standort.
+Bis der Server steht, läuft die App mit einem **Beispiel-Dienst auf dem Gerät** (Annahme A3), damit alle Abläufe testbar sind.
+
+## 11. Preis
+Leitbild: Tinder Plus ca. 16–20 €/Monat, Gold 25–30 €, Platinum 33–39 €. Wir: gratis 1 eigener Plan + 2 Bewerbungen/Woche;
+„Verabredet Plus“ 9,99 €/Monat oder 59,99 €/Jahr (3 Pläne, 5 Bewerbungen, Foto-Rat unbegrenzt). Kein Wochenabo, kein Boost. (Annahme A4)
+
+## 12. Zweiter Schritt (Leitbild hat Webversion und Konto)
+Anmeldung mit Apple-ID (Pflicht für den Server-Betrieb) und später Webversion; Konto-Abgleich über den eigenen Server, nicht iCloud (Partnerdaten
+müssen für andere sichtbar sein).
+
+## 13. Hürden (koordination/HUERDEN.md)
+H1 Apple 4.3(b) Dating · H2 Server, Moderation, Kosten (Geld/Vertrag) · H3 Jugendschutz/Altersprüfung, DSA-Meldewege, Impressum, AGB (Recht) ·
+H4 Bilder an KI-Anbieter (Datenblatt, Zustimmung) · H5 Apple „User Generated Content“ 1.2 (Melden, Blockieren, Filter, Kontakt) – im Bau umgesetzt.
