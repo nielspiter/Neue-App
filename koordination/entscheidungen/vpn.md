@@ -11,3 +11,6 @@
 - 14.12.2026 23:00 Annahme: Internationaler Name vorläufig „Homevia“ (Heimtunnel fällt als deutscher Name nach 19:50 durch), Symbol homevia-2; endgültig nach Astra-Abstimmung (Name + Logo). Ordner bleibt Apps/Heimtunnel bis dahin.
 - 14.12.2026 22:47 Ergebnis Astra Runde 1 (vorab freigegeben, 19:40): Name **Homevia** und Symbol **homevia-2 (G, Router unter Dach)** – Claude und Astra einig. Markenprüfung bleibt Hürde.
 - 14.12.2026 22:47 Annahme: Grundstil „Statuslampen“ fällt unter SOLL 22:55/23:00 (zu schwer) → Neuentwurf leicht und modern (Teil 3), Abläufe bleiben.
+- 14.12.2026 23:55 Annahme (vorläufig bis Astra, Auftrag 23:05): Grundstil Fassung 2 **Klarlicht** (Weiß #FFFFFF, Leuchtgrün #0E9F6E, SUSE) – in HTStyle eingebaut, leichte Knöpfe/Schalter; 3 Claude-Stile (Klarlicht, Lagune, Stillgrau) + 7×4 neue Varianten; alte Entwürfe in Apps/Heimtunnel/entwuerfe/alt/. Astra entwirft 3 Stile (frage-prio-design-vpn-entwurf-2) und bewertet blind (frage-design-vpn-v2-1).
+- 14.12.2026 23:55 Umgesetzt: Name **Homevia** in der App (Anzeige-Name, Texte 8 Sprachen, VPN-Konfiguration „Homevia · …“ mit Erkennung alter „Heimtunnel · …“). Ordner/Bundle bleiben Heimtunnel.
+- 14.12.2026 23:55 Annahme: Logo leicht = homevia-2-leicht-a (weiß, feine Linien, grüne Leuchte), bis Astra prüft (marke/logo/LOGO.md).
