@@ -13,7 +13,7 @@
 "new.photo" = "Da foto";
 "new.photo.sub" = "L’IA suggerisce le voci · suggerimento – da verificare";
 "status.draft" = "Bozza";
-"status.sent" = "inviata";
+"status.sent" = "invio fatto";
 "status.overdue" = "scaduta";
 "status.partlyPaid" = "pagata in parte";
 "status.paid" = "pagata";
@@ -34,7 +34,7 @@
 "ofilter.accepted" = "Accettati";
 "ofilter.declined" = "Rifiutati";
 "doc.noCustomer" = "Ancora nessun cliente";
-"row.draft" = "non ancora inviata";
+"row.draft" = "da inviare";
 "row.paidOn" = "pagata il %@";
 "row.overdueDays" = "scaduta da %d giorni";
 "row.partlyPaid" = "%@ ricevuti";

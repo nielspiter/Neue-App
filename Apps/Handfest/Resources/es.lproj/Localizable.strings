@@ -13,7 +13,7 @@
 "new.photo" = "Desde foto";
 "new.photo.sub" = "La IA sugiere partidas · sugerencia – revisar";
 "status.draft" = "Borrador";
-"status.sent" = "enviada";
+"status.sent" = "envío hecho";
 "status.overdue" = "vencida";
 "status.partlyPaid" = "pagada en parte";
 "status.paid" = "pagada";
@@ -34,7 +34,7 @@
 "ofilter.accepted" = "Aceptados";
 "ofilter.declined" = "Rechazados";
 "doc.noCustomer" = "Aún sin cliente";
-"row.draft" = "aún sin enviar";
+"row.draft" = "por enviar";
 "row.paidOn" = "pagada el %@";
 "row.overdueDays" = "vencida hace %d días";
 "row.partlyPaid" = "%@ recibidos";

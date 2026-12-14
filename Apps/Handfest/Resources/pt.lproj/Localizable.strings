@@ -13,7 +13,7 @@
 "new.photo" = "A partir de foto";
 "new.photo.sub" = "A IA sugere linhas · sugestão – verifique";
 "status.draft" = "Rascunho";
-"status.sent" = "enviado";
+"status.sent" = "envio feito";
 "status.overdue" = "em atraso";
 "status.partlyPaid" = "pago em parte";
 "status.paid" = "pago";
@@ -34,7 +34,7 @@
 "ofilter.accepted" = "Aceites";
 "ofilter.declined" = "Recusados";
 "doc.noCustomer" = "Ainda sem cliente";
-"row.draft" = "ainda não enviado";
+"row.draft" = "por enviar";
 "row.paidOn" = "pago em %@";
 "row.overdueDays" = "em atraso há %d dias";
 "row.partlyPaid" = "%@ recebidos";
