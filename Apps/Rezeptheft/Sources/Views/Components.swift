@@ -209,6 +209,18 @@ enum WeekLabel {
         formatter.dateTemplate = "dMMMM"
         return formatter.string(from: start, to: end)
     }
+
+    /// Kalenderwoche nach ISO 8601 („KW 51“). Für einen Wochenbeginn wird der Donnerstag dieser Woche gezählt,
+    /// damit auch Wochen, die am Sonntag beginnen, die richtige Nummer bekommen.
+    static func isoWeek(of date: Date) -> Int {
+        Calendar(identifier: .iso8601).component(.weekOfYear, from: date)
+    }
+
+    static func isoWeek(weekStart: Date, calendar: Calendar = .current) -> Int {
+        let start = calendar.startOfDay(for: weekStart)
+        let thursday = calendar.date(byAdding: .day, value: 3, to: start) ?? start
+        return isoWeek(of: thursday)
+    }
 }
 
 /// Mehrere Kochbücher wählen (auch ein neues anlegen).

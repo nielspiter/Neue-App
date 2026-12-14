@@ -77,13 +77,13 @@ struct PlanView: View {
         }
     }
 
-    /// Kopf: „14.–20. Dezember“, „Woche 51“, rechts ‹ › und Teilen.
+    /// Kopf: Etikett „KW 51“ (ISO 8601), Titel „14.–20. Dezember“, rechts ‹ › und Teilen.
     private var header: some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Kicker(WeekLabel.range(nav.weekStart), color: Palette.mute)
-                Text(T("plan.week.title", calendar.component(.weekOfYear, from: nav.weekStart)))
-                    .font(Typo.screenTitle())
+                Kicker(T("plan.week.title", WeekLabel.isoWeek(weekStart: nav.weekStart)), color: Palette.mute)
+                Text(WeekLabel.range(nav.weekStart))
+                    .font(Typo.screenTitle(26))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -106,7 +106,8 @@ struct PlanView: View {
         .padding(.top, 8)
     }
 
-    /// Dunkle Leiste „Einkaufsliste dieser Woche“ → Einkauf.
+    /// Dunkle Leiste „Einkaufsliste aktualisieren · nur Neues kommt dazu“ → Einkauf (die Liste rechnet sich aus dem Plan,
+    /// gleiche Zutaten werden zusammengezählt, nichts doppelt).
     private var shoppingBar: some View {
         Button {
             Haptics.tap()
@@ -114,12 +115,12 @@ struct PlanView: View {
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("plan.shopping.title"))
+                    Text(T("plan.shop.update"))
                         .font(Typo.section(17))
                         .foregroundStyle(Palette.onDark)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(T("plan.shopping.sub", plannedRecipes))
+                    Text(T("plan.shop.update.sub", plannedRecipes))
                         .font(Typo.note())
                         .foregroundStyle(Palette.onDark)
                         .multilineTextAlignment(.leading)
@@ -161,21 +162,25 @@ struct PlanView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
                                 + (isToday ? ", " + T("home.day.today") : ""))
-            VStack(spacing: 8) {
-                ForEach(list) { entry in entryCard(entry) }
+            // Mahlzeiten eines Tages untereinander (Abstand 4).
+            VStack(spacing: 4) {
+                ForEach(list) { entry in entryCard(entry, isToday: isToday) }
                 addButton(day: day, compact: !list.isEmpty)
             }
         }
     }
 
     @ViewBuilder
-    private func entryCard(_ entry: PlanEntry) -> some View {
+    private func entryCard(_ entry: PlanEntry, isToday: Bool) -> some View {
         let recipe = entry.recipeID.flatMap { byID[$0] }
         let card = HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Kicker(entry.mealKind.title, color: Palette.mute)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(isToday ? T("plan.meal.today", entry.mealKind.title) : entry.mealKind.title)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.mute)
+                    .lineLimit(1)
                 Text(recipe?.title ?? (entry.text.isEmpty ? T("plan.entry.missing") : entry.text))
-                    .font(Typo.rowTitle(16))
+                    .font(Typo.rowTitle(17))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -189,7 +194,7 @@ struct PlanView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .background(Palette.card)
         .contentShape(Rectangle())
         .contextMenu {

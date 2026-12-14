@@ -19,10 +19,20 @@ struct ReviewRecipeView: View {
     /// Unsichere Zeilen, die der Nutzer mit „So lassen“ bestätigt hat (nur für diese Ansicht).
     @State private var kept: Set<String> = []
     @State private var showAllLines = false
+    /// Schritte aufgeklappt (vor dem Speichern prüfbar).
+    @State private var showSteps = false
+    /// „Original ansehen“: Quelltext der Zeile und Link der Quelle.
+    @State private var original: IngredientLine?
+    @Environment(\.openURL) private var openURL
 
     private var parsed: [IngredientLine] { draft.parsedIngredients }
-    private var sureCount: Int { parsed.filter(\.confident).count }
-    private var unsure: [IngredientLine] { parsed.filter { !$0.confident } }
+
+    /// Link der Quelle, wenn vorhanden (für „Original ansehen“).
+    private var sourceLink: URL? {
+        guard let raw = draft.sourceURL, let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
+              scheme == "https" || scheme == "http" else { return nil }
+        return url
+    }
     private var canSave: Bool { !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSaving }
 
     /// Unsichere Zeilen mit ihrer Stelle in `draft.ingredients` (ohne die mit „So lassen“ bestätigten).
@@ -86,18 +96,30 @@ struct ReviewRecipeView: View {
         .sheet(isPresented: $pickBooks) {
             CookbookPicker(selection: $books)
         }
+        .alert(T("review.original.title"), isPresented: Binding(get: { original != nil }, set: { if !$0 { original = nil } })) {
+            if let link = sourceLink {
+                Button(T("review.original.open")) {
+                    original = nil
+                    openURL(link)
+                }
+            }
+            Button(T("common.close"), role: .cancel) { original = nil }
+        } message: {
+            Text(original.map { "„" + $0.raw + "“" } ?? "")
+        }
     }
 
     /// Korrekturbon: Titel, Angaben, oben das Unsichere gestempelt, darunter die Zutaten-Tabelle.
     private var receipt: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if isNew && draft.origin != "manual" && !parsed.isEmpty {
+            // „1 Angabe prüfen“ / „3 Angaben prüfen“ statt eines Anteils (keine Genauigkeits-Prozentangabe).
+            if !openUnsure.isEmpty {
                 HStack {
                     Spacer()
-                    Text(T("review.sure.short", sureCount, parsed.count))
-                        .font(Typo.bodyBold(17))
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityLabel(T("review.sure", sureCount, parsed.count))
+                    Text(openUnsure.count == 1 ? T("review.check.one") : T("review.check.many", openUnsure.count))
+                        .font(Typo.button(17, heavy: true))
+                        .foregroundStyle(Palette.accent)
+                        .multilineTextAlignment(.trailing)
                 }
             }
             TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
@@ -120,7 +142,8 @@ struct ReviewRecipeView: View {
         .bon(padding: 16, torn: true)
     }
 
-    /// Feld „Nicht sicher gelesen“ mit drei Antworten: so lassen, Menge eintragen, löschen.
+    /// Feld „Nicht sicher gelesen“ mit drei Antworten: so übernehmen, Menge ergänzen, Original ansehen
+    /// (ohne Quelle stattdessen Löschen). Keine erfundenen Mengen.
     private func unsureField(index: Int, line: IngredientLine) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Stamp(T("review.unsure.stamp"), color: Palette.onHi)
@@ -136,10 +159,17 @@ struct ReviewRecipeView: View {
                 unsureButton(T("review.amount.add")) {
                     editIngredients = true
                 }
-                unsureButton(T("common.delete")) {
-                    Haptics.tick()
-                    if index >= 0 && index < draft.ingredients.count {
-                        draft.ingredients.remove(at: index)
+                if sourceLink != nil {
+                    unsureButton(T("review.original")) {
+                        Haptics.tick()
+                        original = line
+                    }
+                } else {
+                    unsureButton(T("common.delete")) {
+                        Haptics.tick()
+                        if index >= 0 && index < draft.ingredients.count {
+                            draft.ingredients.remove(at: index)
+                        }
                     }
                 }
             }
@@ -247,7 +277,7 @@ struct ReviewRecipeView: View {
                 Button {
                     showAllLines = true
                 } label: {
-                    Text(T("review.more", hiddenCount, draft.steps.count))
+                    Text(T("review.more.lines", hiddenCount))
                         .font(Typo.note())
                         .foregroundStyle(Palette.mute)
                         .multilineTextAlignment(.leading)
@@ -268,14 +298,34 @@ struct ReviewRecipeView: View {
 
     private var hiddenCount: Int { parsed.count - visibleLines.count }
 
+    /// „Zubereitung · 5 Schritte – ansehen ⌄“: aufklappbar, damit die Schritte vor dem Speichern prüfbar sind.
     private var stepsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 8) {
                 Text(T("detail.steps.head", draft.steps.count))
                     .font(Typo.section(17))
                     .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 4)
+                if !draft.steps.isEmpty {
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.easeInOut(duration: 0.2)) { showSteps.toggle() }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(showSteps ? T("review.steps.hide") : T("review.steps.show"))
+                            Image(systemName: showSteps ? "chevron.up" : "chevron.down")
+                                .font(.system(size: 13, weight: .bold))
+                        }
+                        .font(Typo.button(16))
+                        .foregroundStyle(Palette.ink)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(showSteps ? .isSelected : [])
+                }
                 Button {
                     editSteps = true
                 } label: {
@@ -299,20 +349,24 @@ struct ReviewRecipeView: View {
                 }
                 .buttonStyle(.plain)
             }
-            ForEach(Array(draft.steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(index + 1)")
-                        .font(Typo.amount(17))
-                        .foregroundStyle(Palette.accent)
-                        .frame(minWidth: 24, alignment: .leading)
-                    Text(step)
-                        .font(Typo.body(16))
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(4)
+            if showSteps {
+                ForEach(Array(draft.steps.enumerated()), id: \.offset) { index, step in
+                    DashedRule()
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(index + 1)")
+                            .font(Typo.amount(17))
+                            .foregroundStyle(Palette.accent)
+                            .frame(minWidth: 24, alignment: .leading)
+                        Text(step)
+                            .font(Typo.body(16))
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
-        .bon(padding: 16)
+        .padding(.horizontal, 2)
     }
 
     /// Kochbücher als Etiketten zum Antippen (gewählt = gefüllt), „+ Neu“ öffnet die Auswahl.

@@ -107,11 +107,12 @@ struct CookbooksView: View {
             .listRowInsets(EdgeInsets(top: 4, leading: 30, bottom: 4, trailing: 30))
             .listRowBackground(Palette.dark.padding(.horizontal, 16).padding(.bottom, 8))
             .listRowSeparator(.hidden)
+            let recentBook = lastUsed
             ForEach(cookbooks) { book in
                 NavigationLink {
                     RecipeListView(bookID: book.id, title: book.name)
                 } label: {
-                    bookLabel(book)
+                    bookLabel(book, lastUsed: recentBook)
                 }
                 .bonRow(rule: true)
                 .contextMenu {
@@ -188,8 +189,18 @@ struct CookbooksView: View {
         }
     }
 
-    private func bookLabel(_ book: Cookbook) -> some View {
+    /// Zuletzt benutztes Kochbuch: das Buch des zuletzt gekochten oder gespeicherten Rezepts (nur dort steht „zuletzt benutzt“).
+    private var lastUsed: (book: UUID, recipe: String)? {
+        let known = Set(cookbooks.map(\.id))
+        let candidates = recipes.filter { r in r.cookbookIDs.contains { known.contains($0) } }
+        guard let recent = candidates.max(by: { ($0.lastCookedAt ?? $0.createdAt) < ($1.lastCookedAt ?? $1.createdAt) }),
+              let book = recent.cookbookIDs.first(where: { known.contains($0) }) else { return nil }
+        return (book, recent.title)
+    }
+
+    private func bookLabel(_ book: Cookbook, lastUsed: (book: UUID, recipe: String)?) -> some View {
         let count = recipes.filter { $0.cookbookIDs.contains(book.id) }.count
+        let recent = lastUsed.flatMap { $0.book == book.id ? $0.recipe : nil }
         return HStack(spacing: 14) {
             Text("\(count)")
                 .font(Typo.number(26))
@@ -197,10 +208,18 @@ struct CookbooksView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .frame(width: 50, alignment: .trailing)
-            Text(book.name)
-                .font(Typo.rowTitle(19))
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(book.name)
+                    .font(Typo.rowTitle(19))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let recent {
+                    Text(T("books.lastUsed", recent))
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.mute)
+                        .lineLimit(1)
+                }
+            }
             Spacer(minLength: 0)
         }
         .frame(minHeight: 60)

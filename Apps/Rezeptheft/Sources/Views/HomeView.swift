@@ -62,7 +62,7 @@ struct HomeView: View {
 
     private var dateLine: String {
         let date = Date.now.formatted(.dateTime.weekday(.abbreviated).day().month(.defaultDigits).locale(AppLanguage.locale))
-        return T("home.dateline", date, calendar.component(.weekOfYear, from: .now))
+        return T("home.dateline", date, WeekLabel.isoWeek(of: .now))
     }
 
     var body: some View {
@@ -161,13 +161,26 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
+            // Suche über alle Rezepte (Titel und Zutaten).
+            NavigationLink {
+                RecipeListView(bookID: nil, title: T("books.all"))
+            } label: {
+                SquareIcon(symbol: "magnifyingglass")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("home.search"))
+            // Einstellungen (bisheriges Profil): Zahnrad ohne Rahmen.
             NavigationLink {
                 ProfileView()
             } label: {
-                SquareIcon(symbol: "person")
+                Image(systemName: "gearshape")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: Bon.square, height: Bon.square)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("profile.title"))
+            .accessibilityLabel(T("home.settings"))
         }
         .padding(.top, 8)
     }
@@ -370,7 +383,7 @@ struct HomeView: View {
     // MARK: Einkaufsbon
 
     private var shoppingBon: some View {
-        let lines = Array(openLines.prefix(3))
+        let lines = Array(openLines.prefix(2))
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
                 Text(T("home.shop.head", openShoppingCount))
@@ -404,13 +417,13 @@ struct HomeView: View {
                 DashedRule()
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(amountText(line))
-                        .font(Typo.amount(16))
+                        .font(Typo.amount(17))
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .frame(width: 70, alignment: .trailing)
+                        .frame(width: 66, alignment: .trailing)
                     Text(line.name)
-                        .font(Typo.bodyBold())
+                        .font(Typo.rowTitle(18))
                         .foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if line.recipes.count > 1 {
@@ -435,31 +448,22 @@ struct HomeView: View {
 
     // MARK: Zuletzt gespeichert
 
+    /// Zuletzt gespeichert (ohne Importzähler: der steht nur im Plus-Blatt).
     private var recentSection: some View {
-        let free = ImportAllowance.freePerWeek
-        let used = min(free, ImportAllowance.used())
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Kicker(T("home.recent"))
                 Spacer(minLength: 4)
-                if core.purchases.hasAccess {
-                    Button {
-                        nav.tab = .cookbooks
-                    } label: {
-                        Text(T("home.all"))
-                            .font(Typo.button(16))
-                            .foregroundStyle(Palette.ink)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    Text(T("home.imports.short", free - used, free))
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.mute)
-                        .multilineTextAlignment(.trailing)
+                Button {
+                    nav.tab = .cookbooks
+                } label: {
+                    Text(T("home.all"))
+                        .font(Typo.button(16))
+                        .foregroundStyle(Palette.ink)
                         .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
             .padding(.top, 8)
             ForEach(Array(recipes.prefix(3))) { recipe in

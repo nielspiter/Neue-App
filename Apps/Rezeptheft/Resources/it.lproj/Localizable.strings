@@ -162,7 +162,6 @@
 "review.title" = "Controlla";
 "review.edit" = "Modifica ricetta";
 "review.read" = "Ricetta letta";
-"review.sure" = "%d righe su %d sicure";
 "review.title.placeholder" = "Titolo della ricetta";
 "review.columns" = "Quantità · Ingrediente";
 "review.check" = "Controlla";
@@ -204,7 +203,6 @@
 "share.source" = "Fonte: %@";
 "share.footer" = "Condiviso da Rezeptheft";
 "cook.step" = "Passaggio %d di %d";
-"cook.inStep" = "In questo passaggio";
 "cook.noSteps" = "Per questa ricetta non ci sono passaggi salvati. Gli ingredienti sono in alto.";
 "cook.screenOn" = "Lo schermo resta acceso";
 "cook.back" = "Indietro";
@@ -231,8 +229,6 @@
 "plan.week.prev" = "Settimana precedente";
 "plan.week.next" = "Settimana successiva";
 "plan.week.today" = "Questa settimana";
-"plan.shopping.title" = "Lista della spesa di questa settimana";
-"plan.shopping.sub" = "%d ricette · ingredienti uguali sommati";
 "plan.add" = "Ricetta";
 "plan.add.a11y" = "Pianifica una ricetta per %@";
 "plan.add.free" = "Voce libera";
@@ -336,7 +332,6 @@
 "home.recipe" = "Ricetta";
 "home.shop.head" = "Spesa · %d da prendere";
 "home.shop.go" = "Alla lista";
-"home.imports.short" = "%1$d di %2$d importazioni libere";
 "stamp.web" = "Sito web";
 "stamp.photo" = "Ricettario";
 "stamp.screenshot" = "Screenshot";
@@ -352,18 +347,14 @@
 "shop.bon.sum" = "%1$d voci da %2$d ricette · %3$d fatte";
 "shop.sort.a11y" = "Ordina: %@";
 "books.newShort" = "Nuovo";
-"review.sure.short" = "%1$d di %2$d sicure";
 "review.unsure.stamp" = "Lettura incerta";
 "review.keep" = "Lascia così";
 "review.amount.add" = "Inserisci quantità";
-"review.more" = "+ altre %1$d righe, tutte sicure · %2$d passaggi";
 "add.sheet.title" = "Aggiungi una ricetta";
 "add.link.found" = "Link trovato";
 "add.link.clipboard" = "dagli appunti";
-"add.way.import" = "Importa";
 "add.way.text" = "Incolla testo dalle note";
 "add.way.manual" = "Meglio scrivere a mano – sempre gratis";
-"add.free.count" = "%1$d di %2$d libere";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Aggiungi alla lista della spesa";
@@ -398,3 +389,44 @@
 "sort.cooked" = "Cucinate di recente";
 "sort.menu" = "Ordina";
 "sort.a11y" = "Ordina: %@";
+
+/* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
+"home.search" = "Cerca ricette";
+"home.settings" = "Impostazioni";
+"plan.meal.today" = "%@ · oggi";
+"plan.shop.update" = "Aggiorna la lista della spesa";
+"plan.shop.update.sub" = "%d ricette · si aggiunge solo il nuovo";
+"books.lastUsed" = "usato di recente · %@";
+"cook.exit" = "Esci dalla modalità cucina";
+"cook.screenOn.short" = "Schermo acceso";
+"cook.resumed" = "Ripreso dal passo %d";
+"cook.restart" = "Da capo";
+"cook.of" = "di %d · il punto viene salvato";
+"shop.sort.current" = "%@ · cambia";
+"shop.store" = "Al negozio";
+"shop.store.hint" = "Mostra un articolo alla volta, grande, da spuntare.";
+"shop.store.list" = "Lista";
+"shop.store.left" = "ancora %d";
+"shop.store.inCart" = "Nel carrello";
+"shop.noAmount" = "Senza quantità fissa";
+"shop.origin.show" = "Mostra da quali ricette viene l’articolo.";
+"shop.origin.hide" = "Nasconde di nuovo le ricette.";
+"shop.undo" = "Annulla";
+"shop.undo.done" = "%@ spuntato";
+"shop.undo.a11y" = "Annulla la spunta di %@";
+"add.way.free" = "Gratis*";
+"add.legend.plus" = "= solo con Rezeptheft Plus.";
+"add.legend.free" = "= gratis, conta come importazione.";
+"add.link.counts" = "Conta come 1 importazione, solo se la lettura riesce.";
+"add.link.read" = "Leggi ricetta";
+"add.free.until" = "Ancora %1$d importazioni gratuite fino a %2$@";
+"add.free.until.one" = "Ancora 1 importazione gratuita fino a %@";
+"add.free.until.none" = "Nessuna importazione gratuita fino a %@";
+"review.check.one" = "1 dato da controllare";
+"review.check.many" = "%d dati da controllare";
+"review.original" = "Vedi originale";
+"review.original.title" = "Così nell’originale";
+"review.original.open" = "Apri la fonte";
+"review.steps.show" = "vedi";
+"review.steps.hide" = "chiudi";
+"review.more.lines" = "+ altri %d ingredienti";

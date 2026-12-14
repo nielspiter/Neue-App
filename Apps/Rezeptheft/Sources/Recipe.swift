@@ -162,10 +162,6 @@ enum Palette {
     static let sep = dynamic(0x111315, 0x5A6168)
     /// Schiene über den Tages-Bons.
     static let rail = dynamic(0x8E979E, 0x4A5258)
-    /// Menüleiste.
-    static let bar = dynamic(0x111315, 0x000000)
-    static let barFg = dynamic(0xD3D8DC, 0xC3C9CE)
-    static let barOn = dynamic(0xFFFFFF, 0xFFFFFF)
     /// Feld „Nicht sicher gelesen“.
     static let hi = dynamic(0xFFE1DC, 0x3A1512)
     static let onHi = dynamic(0x8E140D, 0xFF8A80)

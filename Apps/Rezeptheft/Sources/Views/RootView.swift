@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich: eigene Leiste wie beim Leitbild (Start · Kochbücher · [+] · Plan · Einkauf), Profil oben rechts auf Start.
-/// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf hat; hier öffnet das Plus das Blatt „Rezept speichern“.
+/// Hauptbereich: eigene Menüleiste „Bon-Reiter“ (Start · Kochbücher · Plan · Einkauf, rechts „+ Rezept“), Einstellungen oben rechts auf Start.
+/// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf hat; hier öffnet „+ Rezept“ das Blatt „Neues Rezept holen“.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -19,17 +19,12 @@ struct RootView: View {
         let selectedSymbol: String
     }
 
-    private var leftItems: [TabItem] {
+    private var items: [TabItem] {
         [
             TabItem(id: .home, title: T("tab.home"), symbol: "house", selectedSymbol: "house.fill"),
-            TabItem(id: .cookbooks, title: T("tab.cookbooks"), symbol: "book.closed", selectedSymbol: "book.closed.fill")
-        ]
-    }
-
-    private var rightItems: [TabItem] {
-        [
+            TabItem(id: .cookbooks, title: T("tab.cookbooks"), symbol: "book.closed", selectedSymbol: "book.closed.fill"),
             TabItem(id: .plan, title: T("tab.plan"), symbol: "calendar", selectedSymbol: "calendar"),
-            TabItem(id: .shopping, title: T("tab.shopping"), symbol: "basket", selectedSymbol: "basket.fill")
+            TabItem(id: .shopping, title: T("tab.shopping"), symbol: "list.bullet", selectedSymbol: "list.bullet")
         ]
     }
 
@@ -73,39 +68,57 @@ struct RootView: View {
         .onAppear(perform: seedForScreenshots)
     }
 
-    /// Menüleiste (Bonschiene): dunkler Grund, aktiver Reiter mit Strich oben, in der Mitte der eckige rote Plus-Block.
+    /// Menüleiste „Bon-Reiter“: hell auf Edelstahl unter einer 6-pt-Schiene, vier ungleich breite Reiter (der aktive als weißer Bon
+    /// mit rotem Strich oben), rechts der breite rote Knopf „+ Rezept“. Passt es nicht (große Schrift, lange Wörter), teilen sich die
+    /// Reiter die Breite und der Knopf zeigt nur das Plus.
     private var bar: some View {
-        HStack(alignment: .bottom, spacing: 0) {
-            ForEach(leftItems) { tabButton($0) }
-            plusButton
-            ForEach(rightItems) { tabButton($0) }
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(Palette.rail)
+                .frame(height: Bon.rail)
+                .accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 2) {
+                    ForEach(items) { tabButton($0, stretch: false) }
+                    Spacer(minLength: 8)
+                    plusButton(compact: false)
+                }
+                HStack(alignment: .center, spacing: 2) {
+                    ForEach(items) { tabButton($0, stretch: true) }
+                    plusButton(compact: true)
+                }
+            }
+            .padding(.leading, 8)
+            .padding(.trailing, 10)
+            .padding(.bottom, 4)
         }
-        .padding(.horizontal, 4)
-        .padding(.bottom, 2)
-        .background(Palette.bar.ignoresSafeArea(edges: .bottom))
+        .background(Palette.bg.ignoresSafeArea(edges: .bottom))
     }
 
-    private func tabButton(_ item: TabItem) -> some View {
+    private func tabButton(_ item: TabItem, stretch: Bool) -> some View {
         let on = nav.tab == item.id
         return Button {
             if !on { Haptics.tick() }
             nav.tab = item.id
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 3) {
                 Image(systemName: on ? item.selectedSymbol : item.symbol)
-                    .font(.system(size: 23, weight: .semibold))
-                    .frame(height: 28)
+                    .font(.system(size: 20, weight: .semibold))
+                    .frame(height: 24)
                 Text(item.title)
-                    .font(Typo.tab())
+                    .font(Typo.tab(13, heavy: on))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(on ? Palette.barOn : Palette.barFg)
-            .padding(.top, 10)
-            .frame(maxWidth: .infinity, minHeight: 58)
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 7)
+            .padding(.top, 9)
+            .padding(.bottom, 6)
+            .frame(maxWidth: stretch ? .infinity : nil, minHeight: 58)
+            .background(on ? Palette.card : Color.clear)
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(on ? Palette.barOn : Color.clear)
+                    .fill(on ? Palette.accent : Color.clear)
                     .frame(height: 3)
             }
             .contentShape(Rectangle())
@@ -115,29 +128,28 @@ struct RootView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// Eckiger Plus-Block, 10 pt über die Leiste gezogen, mit Beschriftung.
-    private var plusButton: some View {
+    /// Breiter roter Bon-Knopf „+ Rezept“ (52 hoch), knapp nur mit Plus.
+    private func plusButton(compact: Bool) -> some View {
         Button {
             Haptics.tap()
             nav.showAdd = true
         } label: {
-            VStack(spacing: 2) {
+            HStack(spacing: 6) {
                 Image(systemName: "plus")
-                    .font(.system(size: 26, weight: .bold))
-                Text(T("tab.add"))
-                    .font(Typo.tab())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .font(.system(size: 20, weight: .bold))
+                if !compact {
+                    Text(T("tab.add"))
+                        .font(Typo.button(17, heavy: true))
+                        .lineLimit(1)
+                }
             }
             .foregroundStyle(Palette.onAccent)
-            .padding(.horizontal, 4)
-            .frame(width: 68, height: 58)
+            .padding(.horizontal, 14)
+            .frame(minWidth: 52, minHeight: 52)
             .background(Palette.accent)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .offset(y: -10)
-        .frame(maxWidth: .infinity)
         .accessibilityLabel(T("add.title"))
     }
 

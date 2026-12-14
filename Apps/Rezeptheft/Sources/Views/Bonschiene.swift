@@ -36,9 +36,13 @@ enum Typo {
     /// Zweittext (nie kleiner als 15 pt, Farbe `Palette.mute`).
     static func note(_ size: CGFloat = 15) -> Font { .custom(text, size: size, relativeTo: .subheadline) }
     /// Knopf.
-    static func button(_ size: CGFloat = 18) -> Font { .custom(textBold, size: size, relativeTo: .headline) }
-    /// Beschriftung der Menüleiste.
-    static func tab(_ size: CGFloat = 13) -> Font { .custom(textBold, size: size, relativeTo: .caption) }
+    static func button(_ size: CGFloat = 18, heavy: Bool = false) -> Font {
+        .custom(heavy ? textHeavy : textBold, size: size, relativeTo: .headline)
+    }
+    /// Beschriftung der Menüleiste (aktiver Reiter ExtraBold).
+    static func tab(_ size: CGFloat = 13, heavy: Bool = false) -> Font {
+        .custom(heavy ? textHeavy : textBold, size: size, relativeTo: .caption)
+    }
 
     /// Laufweite der Etiketten (+0,04 em bei 14 pt).
     static let labelTracking: CGFloat = 0.6

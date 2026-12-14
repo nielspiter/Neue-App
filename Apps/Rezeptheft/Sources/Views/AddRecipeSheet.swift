@@ -100,8 +100,17 @@ struct AddRecipeSheet: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
 
-                wayField(symbol: "text.alignleft", stamp: T("add.way.import"), title: T("add.way.text"), minHeight: 96) {
+                wayField(symbol: "text.alignleft", stamp: core.purchases.hasAccess ? nil : T("add.way.free"),
+                         title: T("add.way.text"), minHeight: 96) {
                     startImport(.text)
+                }
+
+                if !core.purchases.hasAccess {
+                    // Kurze Erklärung der Etiketten (ehrliche Bezahlseite: was kostet, was zählt).
+                    (Text(T("common.plus")).font(Typo.bodyBold(15)) + Text(" " + T("add.legend.plus")).font(Typo.note())
+                        + Text("\n" + T("add.way.free")).font(Typo.bodyBold(15)) + Text(" " + T("add.legend.free")).font(Typo.note()))
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Button {
@@ -153,8 +162,25 @@ struct AddRecipeSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if clipboardHasLink {
-                // Einfügen und Lesen in einem Tipp. Der Einfügen-Knopf von iOS braucht keine Erlaubnis-Abfrage.
-                pasteAndReadButton
+                // Einfügen und Lesen in einem Tipp (wie der Link-Bon auf Start; iOS fragt beim ersten Mal, ob eingefügt werden darf).
+                Button {
+                    guard !flow.busy else { return }
+                    Haptics.tap()
+                    readClipboardAndImport()
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(T("add.link.read"))
+                        Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold))
+                    }
+                }
+                .buttonStyle(FilledButtonStyle(height: 60))
+                .disabled(flow.busy)
+                if !core.purchases.hasAccess {
+                    Text(T("add.link.counts"))
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button {
                     guard !flow.busy else { return }
                     Haptics.tap()
@@ -252,9 +278,10 @@ struct AddRecipeSheet: View {
                             .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
                             .frame(width: 26, height: 26)
                     }
-                    Text(T("add.free.count", remaining, free))
-                        .font(Typo.bodyBold(18))
+                    Text(Self.freeUntilText(remaining))
+                        .font(Typo.bodyBold(16))
                         .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, 6)
                 }
                 .accessibilityElement(children: .ignore)
@@ -268,6 +295,20 @@ struct AddRecipeSheet: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .dashedBox()
+    }
+
+    /// „Noch 3 kostenlose Importe bis Sonntag“: letzter Tag der laufenden Kalenderwoche (wie `ImportAllowance` zählt).
+    static func freeUntilText(_ remaining: Int, now: Date = .now, calendar: Calendar = .current) -> String {
+        var day = ""
+        if let week = calendar.dateInterval(of: .weekOfYear, for: now) {
+            let last = week.end.addingTimeInterval(-1)
+            day = last.formatted(.dateTime.weekday(.wide).locale(AppLanguage.locale))
+        }
+        switch remaining {
+        case 0: return T("add.free.until.none", day)
+        case 1: return T("add.free.until.one", day)
+        default: return T("add.free.until", remaining, day)
+        }
     }
 
     private func errorBanner(_ text: String) -> some View {

@@ -162,7 +162,6 @@
 "review.title" = "Revisar";
 "review.edit" = "Editar receta";
 "review.read" = "Receta leída";
-"review.sure" = "%d de %d líneas seguras";
 "review.title.placeholder" = "Título de la receta";
 "review.columns" = "Cantidad · Ingrediente";
 "review.check" = "Revisar";
@@ -204,7 +203,6 @@
 "share.source" = "Fuente: %@";
 "share.footer" = "Compartido desde Rezeptheft";
 "cook.step" = "Paso %d de %d";
-"cook.inStep" = "En este paso";
 "cook.noSteps" = "No hay pasos guardados para esta receta. Los ingredientes están arriba.";
 "cook.screenOn" = "La pantalla se queda encendida";
 "cook.back" = "Atrás";
@@ -231,8 +229,6 @@
 "plan.week.prev" = "Semana anterior";
 "plan.week.next" = "Semana siguiente";
 "plan.week.today" = "Esta semana";
-"plan.shopping.title" = "Lista de la compra de esta semana";
-"plan.shopping.sub" = "%d recetas · ingredientes repetidos sumados";
 "plan.add" = "Receta";
 "plan.add.a11y" = "Planificar una receta para el %@";
 "plan.add.free" = "Entrada libre";
@@ -336,7 +332,6 @@
 "home.recipe" = "Receta";
 "home.shop.head" = "Compra · %d pendientes";
 "home.shop.go" = "A la lista";
-"home.imports.short" = "%1$d de %2$d importaciones libres";
 "stamp.web" = "Web";
 "stamp.photo" = "Recetario";
 "stamp.screenshot" = "Captura";
@@ -352,18 +347,14 @@
 "shop.bon.sum" = "%1$d artículos de %2$d recetas · %3$d hechos";
 "shop.sort.a11y" = "Ordenar: %@";
 "books.newShort" = "Nuevo";
-"review.sure.short" = "%1$d de %2$d seguras";
 "review.unsure.stamp" = "Lectura dudosa";
 "review.keep" = "Dejar así";
 "review.amount.add" = "Añadir cantidad";
-"review.more" = "+ %1$d líneas más, todas seguras · %2$d pasos";
 "add.sheet.title" = "Añadir una receta";
 "add.link.found" = "Enlace encontrado";
 "add.link.clipboard" = "del portapapeles";
-"add.way.import" = "Importar";
 "add.way.text" = "Pegar texto de tus notas";
 "add.way.manual" = "Mejor escribir a mano – siempre gratis";
-"add.free.count" = "%1$d de %2$d libres";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Añadir a la lista de la compra";
@@ -398,3 +389,44 @@
 "sort.cooked" = "Cocinadas hace poco";
 "sort.menu" = "Ordenar";
 "sort.a11y" = "Ordenar: %@";
+
+/* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
+"home.search" = "Buscar recetas";
+"home.settings" = "Ajustes";
+"plan.meal.today" = "%@ · hoy";
+"plan.shop.update" = "Actualizar la lista de la compra";
+"plan.shop.update.sub" = "%d recetas · solo se añade lo nuevo";
+"books.lastUsed" = "usado por última vez · %@";
+"cook.exit" = "Salir del modo cocina";
+"cook.screenOn.short" = "Pantalla activa";
+"cook.resumed" = "Retomado en el paso %d";
+"cook.restart" = "Desde el principio";
+"cook.of" = "de %d · se guarda el progreso";
+"shop.sort.current" = "%@ · cambiar";
+"shop.store" = "En la tienda";
+"shop.store.hint" = "Muestra un artículo cada vez, en grande, para marcar.";
+"shop.store.list" = "Lista";
+"shop.store.left" = "quedan %d";
+"shop.store.inCart" = "En el carro";
+"shop.noAmount" = "Sin cantidad fija";
+"shop.origin.show" = "Muestra de qué recetas viene el artículo.";
+"shop.origin.hide" = "Vuelve a ocultar las recetas.";
+"shop.undo" = "Deshacer";
+"shop.undo.done" = "%@ marcado";
+"shop.undo.a11y" = "Deshacer la marca de %@";
+"add.way.free" = "Gratis*";
+"add.legend.plus" = "= solo con Rezeptheft Plus.";
+"add.legend.free" = "= gratis, cuenta como importación.";
+"add.link.counts" = "Cuenta como 1 importación, solo si la lectura funciona.";
+"add.link.read" = "Leer receta";
+"add.free.until" = "Quedan %1$d importaciones gratis hasta el %2$@";
+"add.free.until.one" = "Queda 1 importación gratis hasta el %@";
+"add.free.until.none" = "No quedan importaciones gratis hasta el %@";
+"review.check.one" = "Revisar 1 dato";
+"review.check.many" = "Revisar %d datos";
+"review.original" = "Ver original";
+"review.original.title" = "Así aparece en el original";
+"review.original.open" = "Abrir la fuente";
+"review.steps.show" = "ver";
+"review.steps.hide" = "plegar";
+"review.more.lines" = "+ %d ingredientes más";

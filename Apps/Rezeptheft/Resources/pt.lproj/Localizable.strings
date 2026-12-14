@@ -162,7 +162,6 @@
 "review.title" = "Rever";
 "review.edit" = "Editar receita";
 "review.read" = "Receita lida";
-"review.sure" = "%d de %d linhas seguras";
 "review.title.placeholder" = "Título da receita";
 "review.columns" = "Quantidade · Ingrediente";
 "review.check" = "Rever";
@@ -204,7 +203,6 @@
 "share.source" = "Fonte: %@";
 "share.footer" = "Partilhado a partir do Rezeptheft";
 "cook.step" = "Passo %d de %d";
-"cook.inStep" = "Neste passo";
 "cook.noSteps" = "Esta receita não tem passos guardados. Os ingredientes estão em cima.";
 "cook.screenOn" = "O ecrã fica ligado";
 "cook.back" = "Voltar";
@@ -231,8 +229,6 @@
 "plan.week.prev" = "Semana anterior";
 "plan.week.next" = "Semana seguinte";
 "plan.week.today" = "Esta semana";
-"plan.shopping.title" = "Lista de compras desta semana";
-"plan.shopping.sub" = "%d receitas · ingredientes iguais somados";
 "plan.add" = "Receita";
 "plan.add.a11y" = "Planear uma receita para %@";
 "plan.add.free" = "Entrada livre";
@@ -336,7 +332,6 @@
 "home.recipe" = "Receita";
 "home.shop.head" = "Compras · %d em falta";
 "home.shop.go" = "Ver lista";
-"home.imports.short" = "%1$d de %2$d importações livres";
 "stamp.web" = "Site";
 "stamp.photo" = "Livro";
 "stamp.screenshot" = "Captura";
@@ -352,18 +347,14 @@
 "shop.bon.sum" = "%1$d itens de %2$d receitas · %3$d feitos";
 "shop.sort.a11y" = "Ordenar: %@";
 "books.newShort" = "Novo";
-"review.sure.short" = "%1$d de %2$d certas";
 "review.unsure.stamp" = "Leitura incerta";
 "review.keep" = "Deixar assim";
 "review.amount.add" = "Indicar quantidade";
-"review.more" = "+ %1$d linhas, todas certas · %2$d passos";
 "add.sheet.title" = "Obter nova receita";
 "add.link.found" = "Link encontrado";
 "add.link.clipboard" = "da área de transferência";
-"add.way.import" = "Importar";
 "add.way.text" = "Colar texto das notas";
 "add.way.manual" = "Prefiro escrever à mão – sempre grátis";
-"add.free.count" = "%1$d de %2$d livres";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Adicionar à lista de compras";
@@ -398,3 +389,44 @@
 "sort.cooked" = "Cozinhadas recentemente";
 "sort.menu" = "Ordenar";
 "sort.a11y" = "Ordenar: %@";
+
+/* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
+"home.search" = "Pesquisar receitas";
+"home.settings" = "Definições";
+"plan.meal.today" = "%@ · hoje";
+"plan.shop.update" = "Atualizar lista de compras";
+"plan.shop.update.sub" = "%d receitas · só entra o que é novo";
+"books.lastUsed" = "usado por último · %@";
+"cook.exit" = "Sair do modo cozinha";
+"cook.screenOn.short" = "Ecrã ligado";
+"cook.resumed" = "Retomado no passo %d";
+"cook.restart" = "Do início";
+"cook.of" = "de %d · o progresso fica guardado";
+"shop.sort.current" = "%@ · alterar";
+"shop.store" = "Na loja";
+"shop.store.hint" = "Mostra um artigo de cada vez, em grande, para marcar.";
+"shop.store.list" = "Lista";
+"shop.store.left" = "faltam %d";
+"shop.store.inCart" = "No carrinho";
+"shop.noAmount" = "Sem quantidade fixa";
+"shop.origin.show" = "Mostra de que receitas vem o artigo.";
+"shop.origin.hide" = "Volta a ocultar as receitas.";
+"shop.undo" = "Anular";
+"shop.undo.done" = "%@ marcado";
+"shop.undo.a11y" = "Anular a marca de %@";
+"add.way.free" = "Grátis*";
+"add.legend.plus" = "= só com Rezeptheft Plus.";
+"add.legend.free" = "= grátis, conta como importação.";
+"add.link.counts" = "Conta como 1 importação, só se a leitura resultar.";
+"add.link.read" = "Ler receita";
+"add.free.until" = "Ainda %1$d importações grátis até %2$@";
+"add.free.until.one" = "Ainda 1 importação grátis até %@";
+"add.free.until.none" = "Sem importações grátis até %@";
+"review.check.one" = "Verificar 1 dado";
+"review.check.many" = "Verificar %d dados";
+"review.original" = "Ver original";
+"review.original.title" = "Assim está no original";
+"review.original.open" = "Abrir a fonte";
+"review.steps.show" = "ver";
+"review.steps.hide" = "recolher";
+"review.more.lines" = "+ %d outros ingredientes";

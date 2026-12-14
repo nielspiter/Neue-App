@@ -162,7 +162,6 @@
 "review.title" = "Controleer";
 "review.edit" = "Wijzig recept";
 "review.read" = "Recept gelezen";
-"review.sure" = "%d van %d regels zeker";
 "review.title.placeholder" = "Titel van het recept";
 "review.columns" = "Hoeveelheid · Ingrediënt";
 "review.check" = "Controleer";
@@ -204,7 +203,6 @@
 "share.source" = "Bron: %@";
 "share.footer" = "Gedeeld vanuit Rezeptheft";
 "cook.step" = "Stap %d van %d";
-"cook.inStep" = "In deze stap";
 "cook.noSteps" = "Voor dit recept zijn geen stappen bewaard. De ingrediënten zie je bovenaan.";
 "cook.screenOn" = "Het scherm blijft aan";
 "cook.back" = "Terug";
@@ -231,8 +229,6 @@
 "plan.week.prev" = "Vorige week";
 "plan.week.next" = "Volgende week";
 "plan.week.today" = "Deze week";
-"plan.shopping.title" = "Boodschappenlijst voor deze week";
-"plan.shopping.sub" = "%d recepten · dezelfde ingrediënten opgeteld";
 "plan.add" = "Recept";
 "plan.add.a11y" = "Plan een recept voor %@";
 "plan.add.free" = "Vrije invoer";
@@ -336,7 +332,6 @@
 "home.recipe" = "Recept";
 "home.shop.head" = "Boodschappen · %d open";
 "home.shop.go" = "Naar de lijst";
-"home.imports.short" = "%1$d van %2$d imports vrij";
 "stamp.web" = "Website";
 "stamp.photo" = "Kookboek";
 "stamp.screenshot" = "Screenshot";
@@ -352,18 +347,14 @@
 "shop.bon.sum" = "%1$d posten uit %2$d recepten · %3$d klaar";
 "shop.sort.a11y" = "Ordenen: %@";
 "books.newShort" = "Nieuw";
-"review.sure.short" = "%1$d van %2$d zeker";
 "review.unsure.stamp" = "Niet zeker gelezen";
 "review.keep" = "Zo laten";
 "review.amount.add" = "Hoeveelheid invullen";
-"review.more" = "+ nog %1$d regels, allemaal zeker · %2$d stappen";
 "add.sheet.title" = "Nieuw recept ophalen";
 "add.link.found" = "Link gevonden";
 "add.link.clipboard" = "van het klembord";
-"add.way.import" = "Import";
 "add.way.text" = "Tekst uit notities plakken";
 "add.way.manual" = "Liever zelf schrijven – altijd gratis";
-"add.free.count" = "%1$d van %2$d vrij";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Op de boodschappenlijst";
@@ -398,3 +389,44 @@
 "sort.cooked" = "Laatst gekookt";
 "sort.menu" = "Sorteren";
 "sort.a11y" = "Sorteren: %@";
+
+/* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
+"home.search" = "Recepten zoeken";
+"home.settings" = "Instellingen";
+"plan.meal.today" = "%@ · vandaag";
+"plan.shop.update" = "Boodschappenlijst bijwerken";
+"plan.shop.update.sub" = "%d recepten · alleen nieuwe items erbij";
+"books.lastUsed" = "laatst gebruikt · %@";
+"cook.exit" = "Kookmodus verlaten";
+"cook.screenOn.short" = "Scherm aan";
+"cook.resumed" = "Verder bij stap %d";
+"cook.restart" = "Opnieuw";
+"cook.of" = "van %d · stand wordt onthouden";
+"shop.sort.current" = "%@ · wijzigen";
+"shop.store" = "In de winkel";
+"shop.store.hint" = "Toont één item tegelijk, groot, om af te vinken.";
+"shop.store.list" = "Lijst";
+"shop.store.left" = "nog %d";
+"shop.store.inCart" = "In de kar";
+"shop.noAmount" = "Zonder vaste hoeveelheid";
+"shop.origin.show" = "Toont uit welke recepten het item komt.";
+"shop.origin.hide" = "Verbergt de recepten weer.";
+"shop.undo" = "Ongedaan maken";
+"shop.undo.done" = "%@ afgevinkt";
+"shop.undo.a11y" = "Vinkje bij %@ ongedaan maken";
+"add.way.free" = "Gratis*";
+"add.legend.plus" = "= alleen met Rezeptheft Plus.";
+"add.legend.free" = "= gratis, telt als import.";
+"add.link.counts" = "Telt als 1 import, alleen als het inlezen lukt.";
+"add.link.read" = "Recept inlezen";
+"add.free.until" = "Nog %1$d gratis imports tot %2$@";
+"add.free.until.one" = "Nog 1 gratis import tot %@";
+"add.free.until.none" = "Geen gratis imports meer tot %@";
+"review.check.one" = "1 gegeven controleren";
+"review.check.many" = "%d gegevens controleren";
+"review.original" = "Origineel bekijken";
+"review.original.title" = "Zo staat het in het origineel";
+"review.original.open" = "Bron openen";
+"review.steps.show" = "bekijken";
+"review.steps.hide" = "inklappen";
+"review.more.lines" = "+ %d andere ingrediënten";
