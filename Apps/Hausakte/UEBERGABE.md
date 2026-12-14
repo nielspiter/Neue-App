@@ -26,6 +26,7 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
   Rest: Notfallmappen-PDF nutzt noch Big Shoulders/Hanken/JetBrains (EmergencyBinder.swift) → bei nächster Runde auf Systemschrift; MeView „Stempel“ entschärfen.
 - Logo: alte L1–L7 fallen durch den Standard. Neu: marke/logo-v2 (K1 F mit Reiter, K2 Mappe mit Uhr, K3 Blatt mit Markierung) + Astra frage-logo-folenda-1 (eingereiht 22:55).
 - Astra-Entwurf frage-design-hausakte-entwurf-1 **ersetzt** durch frage-design-folenda-2 (neuer Standard). Beide in cznay1 anfrage.txt; Lauf 49411215003 lief gerade → nicht parallel dispatchen, beim nächsten Wecker prüfen und ggf. dispatchen.
+- 23:05: Claude-Logo blind K2 (Mappe mit Uhr) 25/30 → K2b verbessert. Astra-Übersetzungsprüfung frage-uebersetzung-folenda-1 eingereiht (Texte als Tabelle in cznay1 eingabe/). PDF-Schrift + Datenschutz-Karte umgestellt (auf leitbild, noch nicht im Prüflauf → nach Ergebnis 49411368164 auf scanner-lauf nachziehen).
 - Danach: Astra-Ergebnisse abholen → blinde Abstimmung (Logo, Grundstil, Bildschirme) → Platz 1 einbauen → App-Symbol (Assets) aus Logo-Platz-1 → Bildschirmfotos → Übersetzungen gegenlesen → TestFlight.
 
 ## Stand 22:45 UTC (Teil 2)
