@@ -15,6 +15,7 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 `docs/meldungen/an-steuerung.md` dort benutzen (gleiches Format).
 
 ## Meldungen
+- 2026-12-14 00:34 UTC · 1 App-Programmierung › Blutdruck-Tagebuch (Konto 2) · INFO · ÜBERNOMMEN von Konto 1 (dort keine Übergabe-Meldung; LEITBILD.md lag vor). Weiter mit Soll, Entwurfsseite Platz 1–4, dann Bau mit Platz 1. · Apps/Pulsbuch/UEBERGABE.md (claude/blutdruck-leitbild)
 - 2026-12-14 02:10 UTC · 1 App-Programmierung › Mitschrift (Konto 2) · INFO · ÜBERNOMMEN von Konto 1. Leitbild Otter, Soll und Entwürfe Satz A lagen vor; Satz B (zweites Modell) läuft, danach Auswahlseite Platz 1–4 und Bau mit Platz 1. Übergabe in Apps/Wortlaut/UEBERGABE.md. · Zweig claude/mitschrift-leitbild
 - 2026-12-14 00:34 UTC · 1 App-Programmierung › Fangbuch (Konto 2) · INFO · ÜBERNOMMEN von Konto 1 (dort noch kein „ÜBERGEBEN“ gemeldet; Konto 1 schreibt laut Anweisung nicht mehr). Weiter mit „Aussehen nach Platz 1“. · Zweig claude/fangbuch-leitbild, Apps/Fangbuch/UEBERGABE.md
 - 2026-12-14 00:36 UTC · 0 Projektsteuerung (Konto 2) · FRAGE · Die Umgebung von Konto 2 sperrt apps.apple.com, itunes.apple.com, youversion.com und ebible.org (403). Die Bau-Chats arbeiten über Websuche weiter. Vorschlag: (A) diese vier Adressen in der Umgebung von Konto 2 freigeben (eine Bestätigung des Inhabers im Chat „0 Projektsteuerung (Konto 2)“) · (B) so lassen, nur Websuche · Empfehlung A, sonst gilt B. · koordination/konto2-chats.md
