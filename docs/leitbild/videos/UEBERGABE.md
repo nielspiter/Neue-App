@@ -1,6 +1,15 @@
 # Übergabe: Hilfsmittel „Videos der Marktführer lesen“ (Projekt-id videos)
 
-## STAND 14.12.2026 ~18:20 UTC (Teil 3) – KORREKTUR: NICHT GELÖST
+## STAND 14.12.2026 ~18:45 UTC (Teil 3) – LÄUFT ÜBER CLOUD-GUTHABEN (geprüft)
+
+- Weg: Vertex AI (heißt bei Google jetzt „Agent Platform API“), https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3.5-flash:generateContent,
+  Kopfzeile x-goog-api-key (Proxy setzt Schlüssel ein). Schlüssel neu (14.12. ~18:25 UTC), gebunden an Dienstkonto
+  ais-gemini-key-35630b604cae4ff@955197226310.iam.gserviceaccount.com mit Rolle „Agent Platform User“. Abrechnung über „My Billing Account“.
+- lauf.py wählt selbst (BACKEND=auto: erst vertex, dann studio). AI Studio (Vorauszahlung) ist leer – NIE nachkaufen.
+- Gesperrte Videos (403 „caller does not have permission“) sind fast alle dieselben wie früher (60 von 61) – normal.
+- Hinweis Sicherheit: Teile des Schlüssels waren auf einem Bildschirmfoto im Chat; Niels später anbieten, den Schlüssel zu tauschen.
+
+## (überholt) STAND 14.12.2026 ~18:20 UTC (Teil 3) – KORREKTUR: NICHT GELÖST
 
 - Der AI-Studio-Weg lief nur ~18:00–18:10 UTC (67 Videos), dann bei jedem Aufruf 402 „Your prepayment credits are depleted“.
   Projekt „Apps“ ist mit „My Billing Account“ verbunden, rechnet aber per Vorauszahlung ab. Frage an Niels erneuert (Umstellung auf Nachzahlung).

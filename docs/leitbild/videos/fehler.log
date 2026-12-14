@@ -4854,3 +4854,523 @@
   }
 }
 ]
+2026-12-14T18:31:22Z Paketlotse 1 https://www.youtube.com/watch?v=c-4KorPLmGg HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Blattkunde 1 https://www.youtube.com/watch?v=Fh4R5HgdTSA HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Vorfahrt 2 https://www.youtube.com/watch?v=sdIRk29xAzc HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Fangbuch 2 https://www.youtube.com/watch?v=Wc-EBgR0fGs HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Lichtung 2 https://www.youtube.com/watch?v=p_L7oWw5tGw HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Fundwert 1 https://www.youtube.com/watch?v=Hp0pGZiK4zY HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Zutatenklar 1 https://www.youtube.com/watch?v=zmAdUV_lB3c HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Fangbuch 3 https://www.youtube.com/watch?v=isRpmZZGzRg HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Startbahn 1 https://www.youtube.com/watch?v=ro0jIC6ByP4 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Hausakte 3 https://www.youtube.com/watch?v=M-hD1AAe7Tg HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Mitklage 3 https://www.youtube.com/watch?v=UQOj8kgjXK8 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Autolupe 1 https://www.youtube.com/watch?v=Urv3BpYzclE HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Wohnidee 4 https://www.youtube.com/watch?v=AJBAmUnACY4 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Hausakte 4 https://www.youtube.com/watch?v=XeCi3kvjrXI HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Zeilenweise 4 https://www.youtube.com/watch?v=ZcVJpZK0l-U HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:22Z Startbahn 3 https://www.youtube.com/watch?v=gz6TOdq1qjU HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z Mitklage 5 https://www.youtube.com/watch?v=xNxNWekbkfY HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z BibelGlaube 4 https://www.youtube.com/watch?v=FfXdZlanOAo HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z Hausrunde 5 https://www.youtube.com/watch?v=wChzgW24LSQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z Mitklage 6 https://www.youtube.com/watch?v=3UND0yST2W4 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z Astrologie 6 https://www.youtube.com/watch?v=liPaAdOt34s HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z Handfest 7 https://www.youtube.com/watch?v=f11ZOHQEIsM HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z SchlafTagebuch 7 https://www.youtube.com/watch?v=eRCpm91PX5U HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z Kartenwert 7 https://www.youtube.com/watch?v=4rwRELb9ze8 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:23Z Zutatenklar 7 https://www.youtube.com/watch?v=Jkui-IrQoE0 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:36Z Preiswacht 8 https://www.youtube.com/watch?v=dmJSmJMxWHY HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:36Z Startbahn 8 https://www.youtube.com/watch?v=bP4H1jTHI1E HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:36Z Nachgefragt 8 https://www.youtube.com/watch?v=JaunEegRGmQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:36Z Pendelplan 8 https://www.youtube.com/watch?v=XLDLvyWS8hs HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:36Z Astrologie 8 https://www.youtube.com/watch?v=zzssAsAPQn0 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:41Z Fangbuch 9 https://www.youtube.com/watch?v=fpOv-4eVxjo HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:41Z Wohnidee 9 https://www.youtube.com/watch?v=QBLWt5S8EVs HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:41Z Startbahn 9 https://www.youtube.com/watch?v=XnyQGb5Qm9g HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:41Z Paketlotse 9 https://www.youtube.com/watch?v=mZTY6pa9vGA HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:41Z Lichtprobe 9 https://www.youtube.com/watch?v=GnftgcW7GpQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:41Z Pendelplan 9 https://www.youtube.com/watch?v=OvPQ7tfU21M HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:41Z GainPlate 9 https://www.youtube.com/watch?v=iZcBCoy7upY HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:42Z Vorfahrt 10 https://www.youtube.com/watch?v=Q5K0CwIqXUI HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:42Z JagdKarte 10 https://www.youtube.com/watch?v=z_8Uso_Z31o HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:43Z Notenpult 10 https://www.youtube.com/watch?v=Y_2WGjsgryw HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:44Z Fangbuch 11 https://www.youtube.com/watch?v=IrcQQzvH7Sg HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:45Z Mitschrift 11 https://www.youtube.com/watch?v=7fKP6lew0lI HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:45Z Zyklus 21 https://www.youtube.com/watch?v=CUcIaqzk5Y4 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:48Z Handfest 12 https://www.youtube.com/watch?v=kJuugrNXn5g HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:48Z Heimtunnel 12 https://www.youtube.com/watch?v=0ylPciUuaec HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:48Z Vorfahrt 12 https://www.youtube.com/watch?v=Ow9_1_2oQxI HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:48Z Kartenwert 12 https://www.youtube.com/watch?v=GNLhBt-jAvs HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:48Z Bauchgefuehl 12 https://www.youtube.com/watch?v=hsEW_j20P5w HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:49Z Zyklus 22 https://www.youtube.com/watch?v=6bkJHopK8Iw HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:55Z Heimtunnel 13 https://www.youtube.com/watch?v=tdMupAkKPgc HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:55Z Haltungscheck 13 https://www.youtube.com/watch?v=tqK4yihNa0k HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:31:55Z Hausakte 13 https://www.youtube.com/watch?v=jlUcrA23EK4 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:04Z Heimtunnel 14 https://www.youtube.com/watch?v=GZpO5VYRDaQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:04Z SchlafTagebuch 14 https://www.youtube.com/watch?v=w_Hza2XBYW4 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:04Z Lichtprobe 14 https://www.youtube.com/watch?v=O7nUUZbGkws HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:05Z Verabredet 14 https://www.youtube.com/watch?v=EIK8I7UfvmE HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:05Z Blattkunde 14 https://www.youtube.com/watch?v=zmvQOdK-oHM HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:05Z Baukasten 15 https://www.youtube.com/watch?v=iSJf6_MZpVE HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:05Z Wohnidee 15 https://www.youtube.com/watch?v=X6wtV00kIao HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:05Z Heimtunnel 15 https://www.youtube.com/watch?v=ap6txvMXOS4 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:05Z Nachgefragt 15 https://www.youtube.com/watch?v=MIz2RVAZwvg HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:31Z Fangbuch 16 https://www.youtube.com/watch?v=rRlJ9KxNZ0A HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:32:41Z Heimtunnel 16 https://www.youtube.com/watch?v=t3XZENl2ezc HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:33:16Z Haltungscheck 16 https://www.youtube.com/watch?v=oMW_Tccna1c HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:33:16Z JagdKarte 16 https://www.youtube.com/watch?v=FaVGmOF7G-I HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+

@@ -3,13 +3,13 @@
  "kurz": "Liest YouTube-Videos der Branchenführer mit Google Gemini und beschreibt Menüs, Abläufe und Bezahlseiten für die App-Chats.",
  "leitbild": "–",
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
- "ampel": "rot",
+ "ampel": "gruen",
  "fortschritt": 90,
- "stand": "Korrektur: Google lief nur kurz (67 Videos), seit ~18:10 UTC wieder Fehler 402 „Vorauszahlung aufgebraucht“. Projekt „Apps“ rechnet noch per Vorauszahlung ab, nicht über das Cloud-Guthaben.",
+ "stand": "Zugang läuft über Google Cloud (Vertex AI, Cloud-Guthaben). Lauf Ziel 45 je App läuft, erste neue Videos fertig (geprüft).",
  "stand_datum": "2026-12-14",
  "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Lauf bis 45 je App fertig; restliche Links Nr. 2/3 suchen (Suchgrenze je Runde erreicht); dann Lauf mit Ziel 75, BILDSCHIRME.md und Zusammenfassungen.",
- "niels_muss": "Vertex-Schlüssel in der Google Cloud Console anlegen und in der Umgebung eintragen (Frage videos-google-zugang, ca. 10 Minuten).",
+ "niels_muss": "Nichts.",
  "meilensteine": [
   {
    "titel": "Probelauf und Kosten",
@@ -435,8 +435,12 @@
   {
    "datum": "2026-12-14",
    "text": "Korrektur: nach 67 Videos wieder 402 (Vorauszahlung leer); Frage an Niels erneuert."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Vertex-Schlüssel + Rolle durch Niels; Videos laufen über das Cloud-Guthaben (geprüft an neuen Auswertungen)."
   }
  ],
- "aktualisiert": "2026-12-14T18:25:00Z",
+ "aktualisiert": "2026-12-14T18:45:00Z",
  "von": "Konto 1 · Videos (Teil 3)"
 }

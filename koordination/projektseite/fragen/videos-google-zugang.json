@@ -21,7 +21,8 @@
   "7. Kontrolle: hier „Schlüssel eingetragen“ wählen. Der stündliche Selbstlauf prüft und startet die Auswertung von allein; Erfolg sieht man auf der Projektseite (Ampel grün, steigende Videozahl)."
  ],
  "prio": 1,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/leitbild/videos/UEBERGABE.md, Abschnitt STAND 14.12.2026",
- "erstellt": "2026-12-14T18:25:00Z"
+ "erstellt": "2026-12-14T18:25:00Z",
+ "antwort": "14.12. ~18:40 UTC: Vertex-Schlüssel (Dienstkonto ais-gemini-key-…, Rolle Agent Platform User) eingetragen; Videotest ok, Lauf läuft über das Cloud-Rechnungskonto."
 }
