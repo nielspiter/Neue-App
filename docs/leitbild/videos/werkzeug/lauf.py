@@ -76,7 +76,22 @@ Je Punkt des Auftrags eine Unterüberschrift mit den Befunden.
 3–7 Stichpunkte: Muster, Stärken, Schwächen, Beschwerden, die man beim Nachbauen der Menüführung beachten sollte.
 """
 
-BACKEND = os.environ.get("BACKEND", "studio")  # studio = AI Studio, seit 14.12. abends über „My Billing Account“ abgerechnet (geht); vertex lehnt AI-Studio-Schlüssel ab
+BACKEND = os.environ.get("BACKEND", "auto")  # auto = erst vertex (Cloud-Guthaben), sonst studio (AI-Studio-Vorauszahlung); siehe _waehle_backend()
+def _waehle_backend():
+    """Probiert vertex, dann studio mit einer Mini-Anfrage; nimmt den ersten, der antwortet."""
+    global BACKEND
+    if BACKEND != "auto":
+        return
+    for b in ("vertex", "studio"):
+        BACKEND = b
+        try:
+            gemini_anfrage("Antworte nur: OK", timeout=60)
+            print("Backend:", b, flush=True)
+            return
+        except Exception as e:
+            print("Backend", b, "geht nicht:", str(e)[:120], flush=True)
+    raise SystemExit("Kein Gemini-Zugang (vertex und studio abgelehnt) – nichts gestartet.")
+
 def gemini_anfrage(text, video=None, timeout=900):
     """Gibt (antworttext, tokens_ein, tokens_aus) zurück; wirft urllib.error.HTTPError weiter."""
     if BACKEND == "vertex":
@@ -89,6 +104,9 @@ def gemini_anfrage(text, video=None, timeout=900):
         txt = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
         u = d.get("usageMetadata", {})
         return txt, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+    return _studio(text, video, timeout)
+
+def _studio(text, video, timeout):
     content = text if not video else [{"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": video}}]
     body = {"model": MODEL, "messages": [{"role": "user", "content": content}]}
     req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
@@ -185,6 +203,7 @@ for j in jobs:
     gruppen.setdefault(j["ordner"], []).append(j)
 reihen = sorted(gruppen.values(), key=lambda g: fertig(g[0]["ordner"]))
 jobs = [g[i] for i in range(max([len(g) for g in reihen] or [0])) for g in reihen if i < len(g)]
+_waehle_backend()
 with cf.ThreadPoolExecutor(int(os.environ.get("PAR", "6"))) as ex:
     for job, st, pin, pout in ex.map(call, jobs):
         print(job["ordner"], job["nr"], job["vid"], st, pin, pout, flush=True)

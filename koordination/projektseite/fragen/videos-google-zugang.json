@@ -2,23 +2,26 @@
  "id": "videos-google-zugang",
  "projekt": "videos",
  "art": "aufgabe",
- "frage": "Google stoppt die Video-Auswertung wieder: „Vorauszahlung aufgebraucht“. Bitte stellen Sie das Projekt „Apps“ in AI Studio von Vorauszahlung auf Nachzahlung um (ca. 3 Minuten). Erst dann wird Ihr Cloud-Guthaben genutzt.",
- "warum": "Am 14.12. ab ~18:00 UTC liefen 67 Videos durch, danach meldet Google bei jedem Video Fehler 402 „Your prepayment credits are depleted“ (Stand 18:15 UTC, 539 Videos abgelehnt). Das Projekt ist zwar mit „My Billing Account“ verbunden, rechnet aber noch über Vorauszahlung ab – und die ist leer. Das Cloud-Guthaben wird so nicht angerührt.",
+ "frage": "Ihr Cloud-Guthaben lässt sich in AI Studio nicht nutzen (dort nur „Guthaben kaufen“). Bitte legen Sie in der Google Cloud Console einen Vertex-Schlüssel an und tragen ihn in der Umgebung ein (ca. 10 Minuten). Dann laufen die Videos über das Cloud-Guthaben.",
+ "warum": "Bildschirmfoto 14.12.: Projekte „Apps“ und „Default Gemini Project“ zeigen „My Billing Account · Preisstufe 1 · Kein Guthaben · Guthaben kaufen“, Ausgaben Apps 28,40 €. AI Studio rechnet nur per Vorauszahlung ab. Vertex AI (Google Cloud) rechnet über das Rechnungskonto ab, braucht aber einen eigenen Schlüssel; der bisherige stammt aus AI Studio und wird dort abgelehnt (401).",
  "optionen": [
-  "Auf Nachzahlung umgestellt",
+  "Schlüssel eingetragen",
   "Geht nicht – ich schicke ein Bildschirmfoto",
+  "Lieber AI-Studio-Guthaben kaufen",
   "Später"
  ],
  "empfehlung": 0,
  "anleitung": [
-  "1. Am Mac oben neben den Tabs auf + klicken, in die Adresszeile https://aistudio.google.com/projects eingeben, Enter. Richtig, wenn groß „Projekte“ (Projects) dasteht und darunter eine Liste mit „Apps“.",
-  "2. In der Zeile „Apps“ ganz rechts auf das Symbol mit den drei Punkten (⋮) bzw. in der Spalte „Abrechnung“ auf den Eintrag klicken.",
-  "3. Auf der Abrechnungsseite nach „Vorauszahlung“ (Prepay) und „Nachzahlung“ / „Postpay“ / „Abrechnungsart ändern“ suchen und „Nachzahlung“ (Postpay) wählen. Mit „Bestätigen“ (Confirm) abschließen.",
-  "4. Gibt es KEINE Möglichkeit, auf Nachzahlung umzustellen: bitte NICHT nachladen, sondern ein Bildschirmfoto dieser Abrechnungsseite schicken.",
-  "5. Kontrolle: Seite neu laden (Cmd + R). Bei „Apps“ steht keine Vorauszahlung und kein Hinweis auf leeres Guthaben mehr. Dann hier „Auf Nachzahlung umgestellt“ wählen – der stündliche Selbstlauf prüft und startet die Auswertung von allein."
+  "1. Am Mac neuen Tab (+ oben neben den Tabs), https://console.cloud.google.com/apis/credentials?project=apps-517000 eingeben, Enter. Richtig, wenn oben links „Apps“ steht und groß „Anmeldedaten“ (Credentials).",
+  "2. Oben in der Leiste auf „+ Anmeldedaten erstellen“ (Create credentials) klicken, dann „API-Schlüssel“ (API key).",
+  "3. Im Fenster: Haken bei „API-Aufrufe über ein Dienstkonto authentifizieren“ (Authenticate API calls through a service account). Im Feld darunter das Dienstkonto wählen. Wenn Sie unsicher sind, welches: hier anhalten und ein Bildschirmfoto schicken.",
+  "4. Bei „API-Einschränkungen“ „Schlüssel einschränken“ wählen und in der Liste „Vertex AI API“ anhaken. Unten „Erstellen“ (Create). Es erscheint der Schlüssel – rechts daneben auf das Kopier-Symbol klicken. NICHT in den Chat einfügen.",
+  "5. Neuer Tab: https://console.cloud.google.com/iam-admin/iam?project=apps-517000. In der Liste das gewählte Dienstkonto suchen; rechts auf den Stift klicken, „+ Weitere Rolle hinzufügen“, „Vertex AI User“ (Vertex AI-Nutzer) eintippen und wählen, „Speichern“.",
+  "6. In Claude (claude.ai/code) links bei diesem Chat die Umgebung öffnen (Zahnrad neben dem Umgebungsnamen) → Abschnitt Netzwerk-Secrets → Eintrag „aiplatform.googleapis.com“ bearbeiten: Kopfzeile „x-goog-api-key“, ohne Präfix, Wert mit Cmd + V einfügen, „Speichern“.",
+  "7. Kontrolle: hier „Schlüssel eingetragen“ wählen. Der stündliche Selbstlauf prüft und startet die Auswertung von allein; Erfolg sieht man auf der Projektseite (Ampel grün, steigende Videozahl)."
  ],
  "prio": 1,
  "status": "offen",
  "quelle": "docs/leitbild/videos/UEBERGABE.md, Abschnitt STAND 14.12.2026",
- "erstellt": "2026-12-14T18:20:00Z"
+ "erstellt": "2026-12-14T18:25:00Z"
 }

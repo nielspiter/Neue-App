@@ -9,7 +9,7 @@
  "stand_datum": "2026-12-14",
  "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Lauf bis 45 je App fertig; restliche Links Nr. 2/3 suchen (Suchgrenze je Runde erreicht); dann Lauf mit Ziel 75, BILDSCHIRME.md und Zusammenfassungen.",
- "niels_muss": "In AI Studio Projekt „Apps“ auf Nachzahlung umstellen (Frage videos-google-zugang).",
+ "niels_muss": "Vertex-Schlüssel in der Google Cloud Console anlegen und in der Umgebung eintragen (Frage videos-google-zugang, ca. 10 Minuten).",
  "meilensteine": [
   {
    "titel": "Probelauf und Kosten",
@@ -437,6 +437,6 @@
    "text": "Korrektur: nach 67 Videos wieder 402 (Vorauszahlung leer); Frage an Niels erneuert."
   }
  ],
- "aktualisiert": "2026-12-14T18:20:00Z",
+ "aktualisiert": "2026-12-14T18:25:00Z",
  "von": "Konto 1 · Videos (Teil 3)"
 }
