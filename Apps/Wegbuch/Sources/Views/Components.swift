@@ -27,11 +27,10 @@ struct DueBadge: View {
         let urgent = days <= 2
         Text(text)
             .weg(.noteStrong)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .foregroundStyle(urgent ? W.onAc2 : W.fg)
-            .background(urgent ? W.ac2 : W.card)
-            .overlay(Rectangle().strokeBorder(urgent ? W.ac2 : W.line, lineWidth: W.hairline))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .foregroundStyle(urgent ? W.onAc2 : W.mute)
+            .background(urgent ? W.ac2 : W.bg, in: Capsule(style: .continuous))
             .accessibilityLabel(text)
     }
 }
@@ -47,23 +46,28 @@ struct PurposeTag: View {
     }
 }
 
-/// Frist-Zelle (76 pt, links in der Zeile; die dringendste gelb hinterlegt).
+/// Frist-Zelle (76 pt, links in der Zeile): Frist in Worten; die dringendste mit kleinem gelben Punkt.
 struct DueCell: View {
     let days: Int
     let highlighted: Bool
     @ScaledMetric(relativeTo: .headline) private var width: CGFloat = 76
 
     var body: some View {
-        Text(DueText.cell(days))
-            .weg(.cellFigure)
-            .foregroundStyle(highlighted ? W.onAc2 : W.mute)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 12)
-            .frame(width: width, alignment: .topLeading)
-            .frame(maxHeight: .infinity, alignment: .topLeading)
-            .background(highlighted ? W.ac2 : Color.clear)
+        VStack(alignment: .leading, spacing: 6) {
+            Circle()
+                .fill(highlighted ? W.ac2 : Color.clear)
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+            Text(DueText.cell(days))
+                .weg(.cellFigure)
+                .foregroundStyle(highlighted ? W.fg : W.mute)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .frame(width: width, alignment: .topLeading)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -111,9 +115,10 @@ struct TripFlags: View {
         if !Rules.missing(trip).isEmpty && trip.purpose != nil && !trip.deleted {
             Text(T("trip.incomplete"))
                 .weg(.noteStrong)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
                 .foregroundStyle(W.onAc2)
-                .background(W.ac2)
+                .background(W.ac2, in: Capsule(style: .continuous))
         }
     }
 }
@@ -136,7 +141,8 @@ enum TripText {
 }
 
 /// Achse der Tachokette (Astra „Tachokette“): Tachostand links in gleich breiten Ziffern, rechts davon eine
-/// durchgehende senkrechte 2-pt-Linie. Aneinandergereihte Zeilen ergeben so eine Kette der Stände.
+/// durchgehende feine senkrechte Linie mit einem kleinen Kettenglied je Stand. Aneinandergereihte Zeilen ergeben so
+/// eine Kette der Stände.
 struct ChainAxis: View {
     let value: Double?
     var muted = false
@@ -154,18 +160,27 @@ struct ChainAxis: View {
                 .padding(.leading, 10)
                 .padding(.trailing, 6)
                 .frame(width: width, alignment: .leading)
-            Rectangle()
-                .fill(W.fg)
-                .frame(width: 2)
-                .frame(maxHeight: .infinity)
-                .accessibilityHidden(true)
+            ZStack(alignment: .top) {
+                Rectangle()
+                    .fill(W.line)
+                    .frame(width: 1.5)
+                    .frame(maxHeight: .infinity)
+                Circle()
+                    .fill(W.card)
+                    .overlay(Circle().strokeBorder(muted ? W.mute : W.ac, lineWidth: 1.5))
+                    .frame(width: 9, height: 9)
+                    .padding(.top, 15)
+            }
+            .frame(width: 9)
+            .frame(maxHeight: .infinity)
+            .accessibilityHidden(true)
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
 }
 
 /// Lücke in der Kilometerfolge (A6) als eigenes Glied der Tachokette: links der Stand in der Achse,
-/// rechts gelb „4 km fehlen“, darunter „Tacho 42.196 → 42.200“ und „Lücke prüfen“ (öffnet das Nachtragen).
+/// rechts „4 km fehlen“ mit kleiner gelber Marke, darunter „Tacho 42.196 → 42.200“ und „Lücke prüfen“ (öffnet das Nachtragen).
 struct GapRow: View {
     let gap: OdometerGap
     /// Bei großer Schrift steht der Stand nicht in der Achse, sondern im gelben Feld.
@@ -176,20 +191,25 @@ struct GapRow: View {
             HStack(alignment: .top, spacing: 0) {
                 if !axisOnTop { ChainAxis(value: gap.toKm) }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("gap.missing", gap.km.kmShort)).weg(.rowTitle).monospacedDigit()
-                    Text(T("gap.range", gap.fromKm.odo, gap.toKm.odo)).weg(.body).monospacedDigit()
+                    Text(T("gap.missing", gap.km.kmShort))
+                        .weg(.noteStrong)
+                        .monospacedDigit()
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .foregroundStyle(W.onAc2)
+                        .background(W.ac2, in: Capsule(style: .continuous))
+                    Text(T("gap.range", gap.fromKm.odo, gap.toKm.odo)).weg(.body).monospacedDigit().foregroundStyle(W.fg)
                     HStack(spacing: 6) {
-                        Text(T("gap.check")).weg(.bodyStrong).underline()
-                        WegIcon(kind: .arrowRight, size: 14, lineWidth: 2)
+                        Text(T("gap.check")).weg(.bodyStrong)
+                        WegIcon(kind: .arrowRight, size: 14)
                     }
+                    .foregroundStyle(W.ac)
                     .padding(.top, 2)
-                    Text(T("gap.action")).weg(.note)
+                    Text(T("gap.action")).weg(.note).foregroundStyle(W.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(W.onAc2)
                 .padding(12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(W.ac2)
             }
             .fixedSize(horizontal: false, vertical: true)
             WegRule()
@@ -200,7 +220,7 @@ struct GapRow: View {
     }
 }
 
-/// Großer Knopf im Stil (schwarzer Block oder Rahmen).
+/// Großer Knopf im Stil (Pille in der Akzentfarbe oder hell mit feiner Linie).
 struct BlockButton: View {
     let title: String
     var glyph: WegGlyphKind?
@@ -236,7 +256,7 @@ struct OdometerField: View {
     }
 }
 
-/// Leitpfosten-Streifen: je Fahrt des Monats ein Pfosten (Höhe ∝ km, 5-pt-Kopf, offene Fahrt gelb).
+/// Leitpfosten-Streifen: je Fahrt des Monats ein feiner Balken (Höhe ∝ km, offene Fahrt mit kleinem gelben Kopf).
 struct PostStrip: View {
     let trips: [Trip]
     var height: CGFloat = 40
@@ -250,10 +270,11 @@ struct PostStrip: View {
             HStack(alignment: .bottom, spacing: spacing) {
                 ForEach(trips) { trip in
                     let share = trip.distance > 0 ? CGFloat(trip.distance / maxKm) : 0.15
-                    VStack(spacing: 0) {
-                        Rectangle().fill(trip.isOpen ? W.ac2 : W.fg).frame(height: 5)
+                    VStack(spacing: 2) {
+                        Capsule(style: .continuous).fill(trip.isOpen ? W.ac2 : Color.clear).frame(height: 3)
                         PurposeFill(purpose: trip.purpose)
                             .frame(height: max(4, (height - 5) * share))
+                            .clipShape(RoundedRectangle(cornerRadius: min(3, width / 2), style: .continuous))
                     }
                     .frame(width: width)
                 }
@@ -304,40 +325,45 @@ private struct LegendItem: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            PurposeFill(purpose: purpose).frame(width: side, height: side)
+            PurposeFill(purpose: purpose)
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: 2.5, style: .continuous))
             Text(purpose.map { T($0.titleKey) } ?? T("legend.open")).weg(.note).foregroundStyle(W.mute)
         }
     }
 }
 
-/// Leiste „3 eingeordnet · Rückgängig“ unten im Eingang (5 Sekunden, `PendingSorts`). Schwarzes Band wie „Fahrt läuft“,
-/// oben eine gelbe Fristlinie, die in den 5 Sekunden nach links abläuft. Die ganze Leiste ist der Knopf.
-/// Beim Aufrufer mit `.id(…)` an den Beginn der Frist binden, damit die Linie bei jeder neuen Einordnung neu startet.
+/// Leiste „3 eingeordnet · Rückgängig“ unten im Eingang (5 Sekunden, `PendingSorts`): helle, schwebende Pille mit feiner
+/// Linie und leichtem Schatten; unten eine feine Akzentlinie, die in den 5 Sekunden nach links abläuft. Die ganze Leiste
+/// ist der Knopf. Beim Aufrufer mit `.id(…)` an den Beginn der Frist binden, damit die Linie bei jeder neuen Einordnung
+/// neu startet.
 struct UndoBar: View {
     let count: Int
     let onUndo: () -> Void
     @State private var elapsed = false
 
     var body: some View {
+        let shape = Capsule(style: .continuous)
         Button(action: onUndo) {
-            VStack(spacing: 0) {
-                Rectangle()
-                    .fill(W.ac2)
-                    .frame(height: W.border + 1)
-                    .scaleEffect(x: elapsed ? 0.001 : 1, y: 1, anchor: .leading)
-                HStack(spacing: 8) {
-                    WegIcon(kind: .check, size: 16, lineWidth: 2.6)
-                    Text(T("undo.sorted", count)).weg(.noteStrong).monospacedDigit()
-                    Spacer(minLength: 8)
-                    Text(T("undo.action")).weg(.noteStrong).underline()
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 12)
+            HStack(spacing: 8) {
+                WegIcon(kind: .check, size: 16).foregroundStyle(W.ac)
+                Text(T("undo.sorted", count)).weg(.noteStrong).monospacedDigit().foregroundStyle(W.fg)
+                Spacer(minLength: 8)
+                Text(T("undo.action")).weg(.noteStrong).foregroundStyle(W.ac)
             }
-            .foregroundStyle(W.bg)
-            .background(W.fg)
-            .clipShape(RoundedRectangle(cornerRadius: W.radius, style: .continuous))
-            .contentShape(Rectangle())
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .background(alignment: .bottomLeading) {
+                Rectangle()
+                    .fill(W.ac)
+                    .frame(height: 2)
+                    .scaleEffect(x: elapsed ? 0.001 : 1, y: 1, anchor: .leading)
+            }
+            .background(W.card)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(W.line, lineWidth: W.hairline))
+            .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("undo.sorted", count))

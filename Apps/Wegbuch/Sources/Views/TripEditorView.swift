@@ -78,10 +78,10 @@ struct TripEditorView: View {
                                     Button { pick(place) } label: {
                                         Text(place.name)
                                             .weg(.note)
-                                            .padding(.horizontal, 8)
+                                            .padding(.horizontal, 10)
                                             .padding(.vertical, 4)
                                             .foregroundStyle(W.fg)
-                                            .overlay(RoundedRectangle(cornerRadius: W.radius).strokeBorder(W.line, lineWidth: W.hairline))
+                                            .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -95,9 +95,10 @@ struct TripEditorView: View {
                     if Rules.odometerProblem(trip) {
                         Text(T("editor.odoProblem"))
                             .weg(.noteStrong)
-                            .padding(6)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
                             .foregroundStyle(W.onAc2)
-                            .background(W.ac2)
+                            .background(W.ac2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     } else if trip.distance > 0 {
                         KeyValueRow(T("field.km"), value: trip.distance.km)
                     }
@@ -237,9 +238,10 @@ struct OdometerSheet: View {
                 if let value, Rules.readingInconsistent(value, trips: store.trips, readings: store.readings, vehicleID: store.activeVehicleID) {
                     Text(T("odo.inconsistent"))
                         .weg(.noteStrong)
-                        .padding(6)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
                         .foregroundStyle(W.onAc2)
-                        .background(W.ac2)
+                        .background(W.ac2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 Section {
                     Text(T("odo.photoLater")).weg(.note).foregroundStyle(W.mute)

@@ -5,10 +5,13 @@ import PhotoCore
 // Zentrale Stil-Werte von Wegbuch (Bauvorlage `entwuerfe/theme-platz1.md`).
 // Alle Bildschirme nehmen Farben, Schriften, Radien und Linien NUR von hier. Ein Wechsel des Grundstils
 // (die übrigen vier Stile aus `entwuerfe/entwuerfe.json → stile[].vars`) betrifft damit nur diese Datei.
-// Gewählt wird der Stil über `WegStil.current` (Standard: Wegweiser; zum Ausprobieren `-wb.stil kassenbuch`).
+// Gewählt wird der Stil über `WegStil.current` (Standard: Leicht nach `koordination/DESIGN_STANDARD.md`;
+// zum Ausprobieren eines älteren Stils `-wb.stil kassenbuch` als Startargument).
 
-/// Die fünf Grundstile der Entwurfsrunde 14.12.2026. Platz 1 = Wegweiser.
+/// Grundstile. Standard ist „Leicht“ (Design-Standard des Inhabers 14.12.2026: weiß/kühles Grau, Kobaltblau,
+/// Systemschrift, feine Linien, Pillen-Knöpfe). Die fünf Stile der Entwurfsrunde bleiben zum Vergleich erhalten.
 enum WegStil: String, CaseIterable, Identifiable, Sendable {
+    case leicht
     case wegweiser
     case kassenbuch
     case fahrzeugschein
@@ -19,8 +22,12 @@ enum WegStil: String, CaseIterable, Identifiable, Sendable {
 
     static let key = "wb.stil"
 
+    /// Standard für alle Nutzer ist „Leicht“. Früher gespeicherte Werte (z. B. „wegweiser“) zählen nicht mehr;
+    /// ein älterer Stil gilt nur, wenn er beim Start ausdrücklich als Argument (`-wb.stil …`) übergeben wird.
     static var current: WegStil {
-        WegStil(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .wegweiser
+        let arguments: [String: Any] = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+        if let raw = arguments[key] as? String, let chosen = WegStil(rawValue: raw) { return chosen }
+        return .leicht
     }
 }
 
@@ -51,6 +58,8 @@ enum WegType: Sendable {
     case screenTitle
     /// Große Titel (Fahrten-Monat, Zweck beim Einordnen; 34 pt).
     case hero
+    /// Sehr große Zahl bzw. Frist in Worten (Stil Leicht: 48 pt leicht, gerundet).
+    case display
     /// Große Zahl (km, Summen; 26 pt Titelschrift).
     case figure
     /// Kleine große Zahl (Fristzelle, Tachostand in der Kette; 18 pt Titelschrift).
@@ -75,7 +84,7 @@ enum WegType: Sendable {
     /// Titelschrift (schmal, Versalien) oder Grundschrift.
     var isHead: Bool {
         switch self {
-        case .screenTitle, .hero, .figure, .cellFigure, .label, .button, .tab: return true
+        case .screenTitle, .hero, .display, .figure, .cellFigure, .label, .button, .tab: return true
         default: return false
         }
     }
@@ -92,6 +101,7 @@ enum WegType: Sendable {
         switch self {
         case .screenTitle: return 30
         case .hero: return 34
+        case .display: return 48
         case .figure: return 26
         case .cellFigure: return 18
         case .rowTitle: return 17
@@ -106,7 +116,7 @@ enum WegType: Sendable {
     var textStyle: Font.TextStyle {
         switch self {
         case .screenTitle: return .title
-        case .hero: return .largeTitle
+        case .hero, .display: return .largeTitle
         case .figure: return .title2
         case .cellFigure, .rowTitle, .button: return .headline
         case .body, .bodyStrong: return .subheadline
@@ -117,7 +127,7 @@ enum WegType: Sendable {
 
     var weight: Font.Weight {
         switch self {
-        case .screenTitle, .hero, .figure, .cellFigure, .label, .button, .tab: return .heavy
+        case .screenTitle, .hero, .display, .figure, .cellFigure, .label, .button, .tab: return .heavy
         case .rowTitle, .noteStrong: return .bold
         case .bodyStrong: return .semibold
         case .body, .note: return .regular
@@ -159,8 +169,15 @@ struct WegStyle: Sendable {
     let border: CGFloat
     /// Zeilentrenner.
     let hairline: CGFloat = 1
-    /// Strichstärke der eigenen Symbole.
-    let glyphStroke: CGFloat = 2.2
+
+    /// Stil „Leicht“ (Design-Standard): Systemschrift, Pillen, feine Linien, leichter Schatten.
+    var isLight: Bool { stil == .leicht }
+    /// Strichstärke der eigenen Symbole (Leicht: fein und einheitlich).
+    var glyphStroke: CGFloat { isLight ? 1.7 : 2.2 }
+    /// Helle Tönung der Akzentfarbe (gewählter Monat, Hinweisflächen).
+    var acTint: Color { isLight ? WegHex(0xEAF0FD, 0x1A2547).color : card }
+    /// Sehr leichter Schatten unter Karten (0 4 16 rgba(0,0,0,.05)); in älteren Stilen keiner.
+    var shadowColor: Color { isLight ? Color.black.opacity(0.05) : Color.clear }
 
     var bg: Color { bgHex.color }
     var fg: Color { fgHex.color }
@@ -182,6 +199,7 @@ struct WegStyle: Sendable {
     // MARK: Schrift
 
     func font(_ type: WegType) -> Font {
+        if isLight { return Self.lightFont(type) }
         let family = type.isHead ? headFont : bodyFont
         if let family {
             return Font.custom("\(family)-\(Self.weightName(type.weight, head: type.isHead))", size: type.size, relativeTo: type.textStyle)
@@ -195,6 +213,39 @@ struct WegStyle: Sendable {
 
     func uppercased(_ type: WegType) -> Bool { caps && type.isCaps }
 
+    /// Schrift-Rangordnung des Stils „Leicht“: SF Pro, Titel halbfett, Zahlen gerundet und leicht.
+    private static func lightFont(_ type: WegType) -> Font {
+        switch type {
+        case .screenTitle:
+            return Font.system(.title, design: .default, weight: .semibold)
+        case .hero:
+            return Font.system(.largeTitle, design: .default, weight: .semibold)
+        case .display:
+            let size: CGFloat = UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 48)
+            return Font.system(size: size, weight: .light, design: .rounded)
+        case .figure:
+            return Font.system(.title, design: .rounded, weight: .regular)
+        case .cellFigure:
+            return Font.system(.headline, design: .rounded, weight: .medium)
+        case .rowTitle:
+            return Font.system(.headline, design: .default, weight: .semibold)
+        case .body:
+            return Font.system(.subheadline, design: .default, weight: .regular)
+        case .bodyStrong:
+            return Font.system(.subheadline, design: .default, weight: .semibold)
+        case .note:
+            return Font.system(.footnote, design: .default, weight: .regular)
+        case .noteStrong:
+            return Font.system(.footnote, design: .default, weight: .semibold)
+        case .label:
+            return Font.system(.subheadline, design: .default, weight: .medium)
+        case .button:
+            return Font.system(.headline, design: .default, weight: .semibold)
+        case .tab:
+            return Font.system(.caption2, design: .default, weight: .medium)
+        }
+    }
+
     /// Schnitte der eingebetteten Dateien (Resources/Fonts). Titelschrift gibt es nur fett und extrafett.
     private static func weightName(_ weight: Font.Weight, head: Bool) -> String {
         if head { return weight == .bold ? "Bold" : "ExtraBold" }
@@ -206,10 +257,22 @@ struct WegStyle: Sendable {
         }
     }
 
-    // MARK: Die fünf Grundstile
+    // MARK: Die Grundstile
 
     static func make(_ stil: WegStil) -> WegStyle {
         switch stil {
+        case .leicht:
+            // Design-Standard 14.12.2026, Akzent Kobaltblau (Stilregister), Gelb nur für Frist/offen/Fehlendes.
+            return WegStyle(
+                stil: stil,
+                bgHex: WegHex(0xF6F7F9, 0x0B0B0F), fgHex: WegHex(0x111318, 0xF2F3F5), muteHex: WegHex(0x6B7280, 0x9CA3AF),
+                acHex: WegHex(0x1F4FD8, 0x5B82F0), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0x1F4FD8, 0x5B82F0),
+                ac2Hex: WegHex(0xFFC72C, 0xFFC72C), onAc2Hex: WegHex(0x111318, 0x111318), cardHex: WegHex(0xFFFFFF, 0x16171C),
+                lineHex: WegHex(0xECEDF0, 0x2A2C33), pvHex: WegHex(0xD5D9E0, 0x3A3D46), awHex: WegHex(0x8A93A3, 0x7C8594),
+                dangerHex: WegHex(0xD92D20, 0xFF6B60),
+                bodyFont: nil, headFont: nil, caps: false, trackingEm: 0,
+                radius: 18, border: 1
+            )
         case .wegweiser:
             return WegStyle(
                 stil: stil,
@@ -294,10 +357,13 @@ extension View {
         background(W.bg.ignoresSafeArea())
     }
 
-    /// Rahmenfeld: Zeilenfläche mit 2-pt-Rahmen, ohne Schatten.
+    /// Karte: Fläche mit feiner Linie (Stil-Rahmenstärke) und im Stil Leicht mit sehr leichtem Schatten.
     func wegFrame(fill: Color? = nil, dashed: Bool = false, color: Color? = nil) -> some View {
         let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
-        return background(fill ?? W.card, in: shape)
+        let surface: Color = fill ?? W.card
+        return background {
+                shape.fill(surface).shadow(color: W.shadowColor, radius: 8, x: 0, y: 4)
+            }
             .overlay {
                 shape.strokeBorder(color ?? W.line, style: StrokeStyle(lineWidth: W.border, dash: dashed ? [6, 4] : []))
             }
@@ -367,111 +433,84 @@ struct PurposeFill: View {
 /// Kleine Zweck-Marke mit Wort (z. B. in der Fristliste).
 struct PurposeMark: View {
     let purpose: Purpose?
-    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 11
+    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 10
 
     var body: some View {
         HStack(spacing: 5) {
-            PurposeFill(purpose: purpose).frame(width: side, height: side)
+            PurposeFill(purpose: purpose)
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
             Text(purpose.map { T($0.titleKey) } ?? T("report.open")).weg(.noteStrong).foregroundStyle(W.fg)
         }
     }
 }
 
-/// Schild: Fläche in der Hauptfarbe, 3 pt Innenabstand, darin 2 pt Rahmen (wie eine Ausfahrt-Tafel).
+/// Hauptfläche in der Akzentfarbe (eine je Bildschirm): ruhige, abgerundete Fläche ohne Innenrahmen.
 struct WegSign<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
         content
             .foregroundStyle(W.onAc)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay {
-                RoundedRectangle(cornerRadius: max(W.radius - 2, 0), style: .continuous)
-                    .strokeBorder(W.frame, lineWidth: W.border)
-            }
-            .padding(3)
             .background(W.ac, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
     }
 }
 
-/// Kilometer-Rolle: jede Ziffer im eigenen Kästchen, letzte Stelle gelb.
+/// Kilometerstand als ruhige Zahl (gleich breite, gerundete Ziffern) auf heller Pille.
 struct KmRoll: View {
     let value: Double?
     var compact = false
-    @ScaledMetric(relativeTo: .headline) private var cell: CGFloat = 20
 
     var body: some View {
-        let digits = value.map { String(Int($0.rounded())) } ?? "–––––"
-        let chars = Array(digits)
-        let size = compact ? cell * 0.8 : cell
-        HStack(spacing: 2) {
-            ForEach(Array(chars.enumerated()), id: \.offset) { index, ch in
-                let last = index == chars.count - 1
-                Text(String(ch))
-                    .font(W.font(compact ? .cellFigure : .figure).monospacedDigit())
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-                    .foregroundStyle(last ? W.onAc2 : W.bg)
-                    .frame(width: size, height: size * 1.35)
-                    .background(last ? W.ac2 : W.fg)
-            }
-        }
-        .padding(2)
-        .overlay(Rectangle().strokeBorder(W.fg, lineWidth: W.border))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(value.map { T("a11y.km", $0.odo) } ?? T("a11y.noOdo"))
+        let text: String = value?.odo ?? "–"
+        let type: WegType = compact ? .cellFigure : .figure
+        Text(text)
+            .font(W.font(type).monospacedDigit())
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .foregroundStyle(W.fg)
+            .padding(.horizontal, compact ? 10 : 14)
+            .padding(.vertical, compact ? 4 : 6)
+            .background(W.bg, in: Capsule(style: .continuous))
+            .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(value.map { T("a11y.km", $0.odo) } ?? T("a11y.noOdo"))
     }
 }
 
-/// Knopf-Arten aus dem Stil: Schild (Hauptfarbe), schwarzer Block, Rahmen.
+/// Knopf-Arten aus dem Stil: Hauptknopf (Akzent), zweiter Hauptknopf (Akzent), feine Linie.
 enum WegButtonKind {
     case sign
     case block
     case frame
 }
 
+/// Knöpfe in Pillenform: Hauptknopf in der Akzentfarbe, Nebenknopf hell mit feiner Linie.
 struct WegButtonStyle: ButtonStyle {
     var kind: WegButtonKind = .block
     var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
-        let fill: Color = {
-            switch kind {
-            case .sign: return W.ac
-            case .block: return W.fg
-            case .frame: return W.card
-            }
-        }()
-        let text: Color = {
-            switch kind {
-            case .sign: return W.onAc
-            case .block: return W.bg
-            case .frame: return W.fg
-            }
-        }()
+        let shape = Capsule(style: .continuous)
+        let filled: Bool = kind != .frame
+        let fill: Color = filled ? W.ac : W.card
+        let text: Color = filled ? W.onAc : W.fg
+        let stroke: Color = filled ? Color.clear : W.line
         return configuration.label
             .foregroundStyle(text)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: compact ? 44 : 54)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
             .background(fill, in: shape)
-            .overlay {
-                if kind == .sign {
-                    RoundedRectangle(cornerRadius: max(W.radius - 2, 0), style: .continuous)
-                        .strokeBorder(W.frame, lineWidth: W.border)
-                        .padding(3)
-                } else if kind == .frame {
-                    shape.strokeBorder(W.line, lineWidth: W.border)
-                }
-            }
+            .overlay(shape.strokeBorder(stroke, lineWidth: W.hairline))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(shape)
     }
 }
 
-/// Eckiger Schalter mit „an/aus“ (Prüfer-Hinweis: eckige Schalter sonst unklar).
+/// Schalter mit „an/aus“ (Pillenform, feine Linie).
 struct WegToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button {
@@ -483,11 +522,10 @@ struct WegToggleStyle: ToggleStyle {
                 Spacer(minLength: 8)
                 Text(configuration.isOn ? T("toggle.on") : T("toggle.off")).weg(.noteStrong).foregroundStyle(W.mute)
                 ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Rectangle().fill(configuration.isOn ? W.ac : W.card)
-                    Rectangle().fill(configuration.isOn ? W.fg : W.pv).frame(width: 16, height: 16).padding(4)
+                    Capsule(style: .continuous).fill(configuration.isOn ? W.ac : W.pv)
+                    Circle().fill(Color.white).frame(width: 20, height: 20).padding(3)
                 }
                 .frame(width: 46, height: 26)
-                .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.border))
             }
             .contentShape(Rectangle())
         }

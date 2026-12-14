@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Eigene Symbole von Wegbuch (Strich 2,2 pt, eckige Enden, offene Pfeilspitzen). Keine Systemsymbole im Kreis.
+/// Eigene Symbole von Wegbuch (feiner Strich aus dem Stil, im Stil Leicht 1,7 pt mit runden Enden; offene Pfeilspitzen).
+/// Keine Systemsymbole im Kreis.
 /// Gezeichnet auf einem 24er-Raster und auf die Rahmengröße skaliert.
 enum WegGlyphKind: Sendable {
     /// Reiter Eingang: aufgeschlagenes Buch mit Mittelstreifen (Markenzeichen „Straßenbuch“).
@@ -103,8 +104,13 @@ struct WegIcon: View {
     var lineWidth: CGFloat?
 
     var body: some View {
-        WegGlyph(kind: kind)
-            .stroke(style: StrokeStyle(lineWidth: lineWidth ?? W.glyphStroke, lineCap: .square, lineJoin: .miter))
+        // Stil Leicht: einheitliche Strichstärke (höchstens die Stilstärke), runde Enden.
+        let requested: CGFloat = lineWidth ?? W.glyphStroke
+        let width: CGFloat = W.isLight ? min(requested, W.glyphStroke) : requested
+        let cap: CGLineCap = W.isLight ? .round : .square
+        let join: CGLineJoin = W.isLight ? .round : .miter
+        return WegGlyph(kind: kind)
+            .stroke(style: StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: join))
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }

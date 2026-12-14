@@ -3,8 +3,9 @@ import UIKit
 import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
-/// Aussehen nach Platz 1 der Entwurfsrunde 14.12. (Grundstil „Wegweiser“, `entwuerfe/theme-platz1.md`): Schilderblau,
-/// Signalgelb nur für Fristen und Lücken, tabellarische Ziffern. Werte zentral in `Views/WegStyle.swift`. Aufbau-Variante laut `SOLL.md` Abschnitt 6.
+/// Aussehen nach dem Design-Standard des Inhabers (14.12.2026, Grundstil „Leicht“): weiß/kühles Grau, Kobaltblau,
+/// Gelb nur sparsam für Frist, offen und Fehlendes, Systemschrift, Pillen-Knöpfe. Werte zentral in `Views/WegStyle.swift`.
+/// Aufbau-Variante laut `SOLL.md` Abschnitt 6 (unverändert).
 enum AppRecipe {
     /// Erster Stand ohne KI: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "wegbuch"
@@ -17,10 +18,10 @@ enum AppRecipe {
             fontDesign: .default,
             cornerRadius: W.radius,
             scanSymbol: "plus",
-            surface: .filled,
-            buttonShape: .block,
+            surface: W.isLight ? .outlined : .filled,
+            buttonShape: W.isLight ? .capsule : .block,
             buttonFill: .solid,
-            backdrop: .tinted,
+            backdrop: W.isLight ? .plain : .tinted,
             headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .dock,
@@ -35,6 +36,8 @@ enum AppRecipe {
                 privacyLine: .belowTitle
             )
         )
+        // Profil-Aufbau wie bisher (Karte), auch wenn der Hintergrund jetzt schlicht ist.
+        theme.layout.profile = .card
         theme.system = .premium
         return theme
     }()

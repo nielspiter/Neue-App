@@ -1,9 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Eingang“ – Platz 1 „Fristen-Tafel mit Leitpfosten“ (`entwuerfe/bilder/eingang-2.jpg`):
-/// Schild-Kopf mit 7-Tage-Frist, Leitpfosten-Streifen des Monats, Fristliste (Frist links), Wisch zum Einordnen,
-/// „Alle … bestätigen“ unten breit. Läuft eine Fahrt, steht oben ein schwarzes Band.
+/// Startseite „Eingang“ – Aufbau aus Platz 1 „Fristen-Tafel mit Leitpfosten“, Aussehen nach Design-Standard:
+/// Kopf mit der nächsten Frist groß und leicht in Worten (Gelb nur als kleine Marke), Leitpfosten-Streifen des Monats,
+/// Fristliste (Frist links), Wisch zum Einordnen, „Alle … bestätigen“ unten als Pille. Läuft eine Fahrt, steht oben
+/// eine helle schwebende Pille.
 struct InboxView: View {
     @Environment(LogbookStore.self) private var store
     @Binding var sheet: Sheet?
@@ -22,7 +23,7 @@ struct InboxView: View {
                             .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 0, trailing: 12))
                     }
                     sign(open)
-                        .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 8, trailing: 12))
+                        .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
                     monthBlock(month)
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 10, trailing: 12))
                 }
@@ -86,24 +87,29 @@ struct InboxView: View {
 
     // MARK: Kopf
 
+    /// „Fahrt läuft seit …“ als helle, schwebende Pille mit feiner Linie und leichtem Schatten.
     private func runningBand(_ running: Trip) -> some View {
-        Button { sheet = .record } label: {
+        let shape = Capsule(style: .continuous)
+        return Button { sheet = .record } label: {
             HStack(spacing: 8) {
-                Rectangle().fill(W.bg).frame(width: 8, height: 8)
-                Text(T("inbox.running.band", running.start.timeShort)).weg(.noteStrong)
+                Circle().fill(W.ac).frame(width: 8, height: 8)
+                Text(T("inbox.running.band", running.start.timeShort)).weg(.noteStrong).foregroundStyle(W.fg)
                 Spacer(minLength: 8)
-                Text(T("inbox.running.end")).weg(.noteStrong).underline()
+                Text(T("inbox.running.end")).weg(.noteStrong).foregroundStyle(W.ac)
             }
-            .foregroundStyle(W.bg)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(W.fg)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(W.card, in: shape)
+            .overlay(shape.strokeBorder(W.line, lineWidth: W.hairline))
+            .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("inbox.running", running.start.timeShort))
     }
 
+    /// Kopf: Titel, darunter die nächste Frist groß und leicht in Worten („noch 3 Tage“), darunter die Summe offener Fahrten.
+    /// Gelb nur als kleine Marke, wenn die Frist morgen oder früher endet.
     private func sign(_ open: [Trip]) -> some View {
         let km = open.reduce(0.0) { $0 + $1.distance }
         let line: String = {
@@ -113,25 +119,47 @@ struct InboxView: View {
             }
             return open.count == 1 ? T("inbox.sign.one", km.kmShort) : T("inbox.sign.many", open.count, km.kmShort)
         }()
-        return WegSign {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("tab.inbox")).weg(.screenTitle)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(line).weg(.bodyStrong).monospacedDigit()
-                }
+        let nextDays: Int? = open.map { Rules.daysLeft($0, now: .now) }.min()
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(T("tab.inbox")).weg(.screenTitle).foregroundStyle(W.fg)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                Button { explainDeadline = true } label: {
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text(T("inbox.deadline.short")).weg(.label)
-                        WegIcon(kind: .arrowRight, size: 24, lineWidth: 2.6)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("inbox.deadline.title"))
+                deadlineButton(nextDays)
             }
+            if let nextDays {
+                Text(DueText.cell(nextDays))
+                    .weg(.display)
+                    .foregroundStyle(W.fg)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .padding(.top, 4)
+            }
+            Text(line).weg(.body).monospacedDigit().foregroundStyle(W.mute)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// „7-Tage-Frist“ als ruhiger Hinweis; bei knapper Frist mit kleinem gelben Punkt. Öffnet die Erklärung.
+    private func deadlineButton(_ nextDays: Int?) -> some View {
+        let urgent: Bool = (nextDays ?? Int.max) <= 1
+        return Button { explainDeadline = true } label: {
+            HStack(spacing: 6) {
+                if urgent {
+                    Circle().fill(W.ac2).frame(width: 8, height: 8)
+                }
+                Text(T("inbox.deadline.short")).weg(.noteStrong)
+                WegIcon(kind: .arrowRight, size: 14)
+            }
+            .foregroundStyle(W.mute)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(W.card, in: Capsule(style: .continuous))
+            .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
+            .contentShape(Capsule(style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("inbox.deadline.title"))
     }
 
     /// Fahrten des aktiven Fahrzeugs im laufenden Monat, älteste zuerst (je Fahrt ein Leitpfosten).
@@ -147,7 +175,7 @@ struct InboxView: View {
         let km = month.reduce(0.0) { $0 + $1.distance }
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("inbox.month", Date().monthName, month.count)).weg(.label).foregroundStyle(W.fg)
+                Text(T("inbox.month", Date().monthName, month.count)).weg(.label).foregroundStyle(W.mute)
                 Spacer(minLength: 8)
                 Text(T("inbox.month.km", km.kmShort)).weg(.label).monospacedDigit().foregroundStyle(W.fg)
             }
@@ -185,7 +213,7 @@ struct InboxView: View {
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(trip.distance > 0 ? trip.distance.kmShort : "–").weg(.figure).monospacedDigit()
-                        Text(T("unit.km")).weg(.label).foregroundStyle(W.mute)
+                        Text(T("unit.km")).weg(.note).foregroundStyle(W.mute)
                     }
                     .foregroundStyle(W.fg)
                     .padding(.vertical, 10)
@@ -237,7 +265,7 @@ struct InboxView: View {
                 if result.staged > 0 { Haptics.success() }
             } label: {
                 HStack(spacing: 10) {
-                    WegIcon(kind: .check, size: 18, lineWidth: 2.6)
+                    WegIcon(kind: .check, size: 18)
                     Text(confirmTitle(ready: ready, open: open.count))
                         .weg(.button)
                         .multilineTextAlignment(.center)

@@ -154,8 +154,8 @@ struct RootView: View {
     }
 }
 
-/// Eigene Menüleiste: fünf Plätze, aktiver Reiter mit 4-pt-Balken oben, „NEU“ als schwarzer Block (kein rundes Plus),
-/// Zähler offener Fahrten als gelbes Etikett am Eingang. Oben 2-pt-Linie.
+/// Eigene Menüleiste: hell, oben eine feine Linie, aktiver Reiter in der Akzentfarbe, „NEU“ als Pille in der
+/// Akzentfarbe, Zähler offener Fahrten als kleine gelbe Marke am Eingang.
 struct WegDock: View {
     @Binding var selection: String
     let openCount: Int
@@ -164,7 +164,7 @@ struct WegDock: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            WegRule(thick: true, color: W.line)
+            WegRule(color: W.line)
             HStack(alignment: .top, spacing: 0) {
                 item("inbox", T("tab.inbox"), .inbox, badge: openCount)
                 item("trips", T("tab.trips"), .trips)
@@ -173,9 +173,10 @@ struct WegDock: View {
                 item("more", T("tab.more"), .more)
             }
             .padding(.horizontal, 4)
+            .padding(.top, 4)
             .padding(.bottom, 2)
         }
-        .background(W.bg.ignoresSafeArea(edges: .bottom))
+        .background(W.card.ignoresSafeArea(edges: .bottom))
     }
 
     private var showsLabels: Bool { !typeSize.isAccessibilitySize }
@@ -187,16 +188,15 @@ struct WegDock: View {
             selection = id
         } label: {
             VStack(spacing: 4) {
-                Rectangle().fill(active ? W.ac : Color.clear).frame(height: 4)
                 WegIcon(kind: glyph, size: 22)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
                             Text(verbatim: badge > 99 ? "99+" : String(badge))
                                 .weg(.noteStrong)
                                 .monospacedDigit()
-                                .padding(.horizontal, 3)
+                                .padding(.horizontal, 5)
                                 .foregroundStyle(W.onAc2)
-                                .background(W.ac2)
+                                .background(W.ac2, in: Capsule(style: .continuous))
                                 .fixedSize()
                                 .offset(x: 10, y: -6)
                         }
@@ -210,7 +210,7 @@ struct WegDock: View {
                         .multilineTextAlignment(.center)
                 }
             }
-            .foregroundStyle(active ? W.fg : W.mute)
+            .foregroundStyle(active ? W.ac : W.mute)
             .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
             .contentShape(Rectangle())
         }
@@ -225,17 +225,17 @@ struct WegDock: View {
             onNew()
         }) {
             HStack(spacing: 6) {
-                WegIcon(kind: .plus, size: 16, lineWidth: 2.6)
+                WegIcon(kind: .plus, size: 16)
                 if showsLabels { Text(T("plus.title")).weg(.button).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            .foregroundStyle(W.bg)
+            .foregroundStyle(W.onAc)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(W.fg, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
-            .contentShape(Rectangle())
+            .background(W.ac, in: Capsule(style: .continuous))
+            .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 4)
-        .padding(.top, 10)
+        .padding(.top, 6)
         .frame(minWidth: 76, maxWidth: .infinity)
         .accessibilityLabel(T("plus.title"))
     }
@@ -259,20 +259,16 @@ struct PlusView: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .accessibilityLabel(T("common.close"))
                 }
-                VStack(spacing: 0) {
-                    WegRule(thick: true)
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .center) { odoLabel(vehicle); Spacer(minLength: 8); KmRoll(value: odo) }
-                        VStack(alignment: .leading, spacing: 8) { odoLabel(vehicle); KmRoll(value: odo) }
-                    }
-                    .padding(.vertical, 10)
-                    WegRule(thick: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center) { odoLabel(vehicle); Spacer(minLength: 8); KmRoll(value: odo) }
+                    VStack(alignment: .leading, spacing: 8) { odoLabel(vehicle); KmRoll(value: odo) }
                 }
+                .padding(.vertical, 8)
                 startPanel
                 manualPanel
                 odometerPanel
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             .padding(.top, 16)
             .padding(.bottom, 24)
         }
@@ -283,7 +279,7 @@ struct PlusView: View {
 
     private func odoLabel(_ vehicle: Vehicle?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(T("plus.odoByBook")).weg(.note).foregroundStyle(W.fg)
+            Text(T("plus.odoByBook")).weg(.note).foregroundStyle(W.mute)
             Text(vehicleLine(vehicle)).weg(.noteStrong).foregroundStyle(W.fg)
         }
     }
@@ -304,7 +300,7 @@ struct PlusView: View {
                               sub: running ? T("plus.record.running", store.running?.start.timeShort ?? "") : T("plus.record.sub"),
                               color: W.onAc)
                     if showsSubtitles {
-                        WegRule(color: W.onAc)
+                        WegRule(color: W.onAc.opacity(0.3))
                         Text(running ? T("plus.record.footStop") : T("plus.record.foot")).weg(.note)
                     }
                 }
@@ -324,16 +320,17 @@ struct PlusView: View {
             if !recent.isEmpty {
                 WegRule()
                 FlowLayout(spacing: 6) {
-                    Text(T("plus.recent")).weg(.note).foregroundStyle(W.fg)
+                    Text(T("plus.recent")).weg(.note).foregroundStyle(W.mute)
                     ForEach(recent, id: \.self) { place in
                         Button { choose(.newTripTo(place)) } label: {
                             Text(place)
                                 .weg(.note)
                                 .lineLimit(1)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 3)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
                                 .foregroundStyle(W.fg)
-                                .overlay(RoundedRectangle(cornerRadius: W.radius).strokeBorder(W.line, lineWidth: W.hairline))
+                                .background(W.bg, in: Capsule(style: .continuous))
+                                .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("plus.recent.a11y", place))
@@ -341,7 +338,7 @@ struct PlusView: View {
                 }
             }
         }
-        .padding(14)
+        .padding(16)
         .wegFrame()
     }
 
@@ -354,10 +351,10 @@ struct PlusView: View {
             .buttonStyle(.plain)
             if showsSubtitles {
                 WegRule()
-                Text(lastReadingText).weg(.note).foregroundStyle(W.fg)
+                Text(lastReadingText).weg(.note).foregroundStyle(W.mute)
             }
         }
-        .padding(14)
+        .padding(16)
         .wegFrame()
     }
 
@@ -365,8 +362,8 @@ struct PlusView: View {
         HStack(alignment: .center, spacing: 14) {
             WegIcon(kind: glyph, size: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).weg(.screenTitle)
-                if showsSubtitles { Text(sub).weg(.note) }
+                Text(title).weg(.rowTitle)
+                if showsSubtitles { Text(sub).weg(.note).opacity(0.8) }
             }
             Spacer(minLength: 8)
             WegIcon(kind: .arrowRight, size: 22)

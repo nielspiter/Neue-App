@@ -52,14 +52,15 @@ struct TripsView: View {
                             }
                             chainStart(list)
                         }
-                        .overlay { Rectangle().strokeBorder(W.line, lineWidth: W.hairline) }
+                        .clipShape(RoundedRectangle(cornerRadius: W.radius, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: W.radius, style: .continuous).strokeBorder(W.line, lineWidth: W.hairline) }
                         Text(footer(list, gaps: gaps.filter { gap in list.contains { gapFollows(gap, $0) } }))
                             .weg(.note)
                             .foregroundStyle(W.mute)
                             .padding(.top, 10)
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
             .wegScreen()
@@ -78,19 +79,20 @@ struct TripsView: View {
     private func monthTabs(_ months: [Date], selected: Date) -> some View {
         HStack(alignment: .center, spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
+                HStack(spacing: 4) {
                     ForEach(months, id: \.self) { m in
                         let active = m == selected
                         Button {
                             month = m
                             Haptics.tick()
                         } label: {
-                            VStack(spacing: 4) {
-                                Text(m.monthShort).weg(.label)
-                                Rectangle().fill(active ? W.ac : Color.clear).frame(height: 4)
-                            }
-                            .foregroundStyle(active ? W.fg : W.mute)
-                            .fixedSize()
+                            Text(m.monthShort)
+                                .weg(.label)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .foregroundStyle(active ? W.ac : W.mute)
+                                .background(active ? W.acTint : Color.clear, in: Capsule(style: .continuous))
+                                .fixedSize()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(m.monthYear)
@@ -104,7 +106,7 @@ struct TripsView: View {
                     WegIcon(kind: .lock, size: 13, lineWidth: 1.6)
                     Text(T("trips.chain.ok")).weg(.note)
                 }
-                .foregroundStyle(W.fg)
+                .foregroundStyle(W.mute)
                 .fixedSize()
             }
         }
@@ -125,7 +127,7 @@ struct TripsView: View {
                             ForEach(store.vehicles) { Text($0.name).tag($0.id) }
                         }
                     } label: {
-                        Text(T("more.vehicle.switch")).weg(.noteStrong).underline().foregroundStyle(W.fg)
+                        Text(T("more.vehicle.switch")).weg(.noteStrong).foregroundStyle(W.ac)
                     }
                 }
             }
@@ -233,10 +235,9 @@ struct TripsView: View {
             Spacer(minLength: 0)
         }
         .foregroundStyle(W.fg)
-        .padding(8)
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(W.pv)
-        .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.hairline))
+        .background(W.bg, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     /// Letzte echte Änderung (nicht das bloße Einordnen).
@@ -345,12 +346,13 @@ struct TripDetailView: View {
                 if !missing.isEmpty && !trip.deleted {
                     Text(T("trip.missing", missing.map { T($0.titleKey) }.joined(separator: ", ")))
                         .weg(.noteStrong)
-                        .padding(8)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .foregroundStyle(W.onAc2)
-                        .background(W.ac2)
+                        .background(W.ac2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                Text(T("detail.history")).weg(.label).foregroundStyle(W.fg).padding(.top, 4)
+                Text(T("detail.history")).weg(.label).foregroundStyle(W.mute).padding(.top, 4)
                 VStack(alignment: .leading, spacing: 0) {
                     let history = store.history(of: trip.id)
                     if history.isEmpty {
@@ -366,16 +368,16 @@ struct TripDetailView: View {
                         }
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(alignment: .bottom) { WegRule(dashed: true) }
+                        .overlay(alignment: .bottom) { WegRule() }
                     }
                 }
                 .padding(.horizontal, 12)
-                .wegFrame(dashed: true)
+                .wegFrame()
                 if !trip.deleted {
                     BlockButton(title: T("detail.change"), glyph: .pencil, outlined: true) { sheet = .edit(trip) }
                 }
             }
-            .padding(12)
+            .padding(16)
         }
         .wegScreen()
         .toolbar(.visible, for: .navigationBar)

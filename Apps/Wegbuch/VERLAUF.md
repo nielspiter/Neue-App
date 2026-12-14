@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~01:15 Wien · Konto 2 (Teil 3) · Wecker 23:27 + auftraege.md 23:25 „PROJEKTSTANDARD DESIGN … ALLE Designs jetzt überarbeiten – weiße/kühl-helle Grundlage wie Cal AI …“ · App auf hellen Kobalt-Stil umgebaut, Akzent reserviert, Name-Runde 2 abgeschlossen (Kilovia bleibt), Entwürfe v2 laufen.
 - 2026-12-15 ~00:45 Wien · Konto 2 (Teil 3) · gleiche Runde, nächster Schritt · Mitteilung nach erkannter Fahrt (Geschäftlich/Privat) und Rückgängig 5 s gebaut, 4 Tests, 9 Texte × 8 Sprachen.
 - 2026-12-15 ~00:00 Wien · Konto 2 (Teil 3) · Wecker: „Lies Apps/Wegbuch/UEBERGABE.md … und mach weiter“ · App-Symbol „Straßenbuch“ eingesetzt (hell/dunkel/getönt), Reiter-Symbol Eingang als offenes Buch mit Mittelstreifen, Markenidee nachgezogen; Einordnen (C5, Pflichtangaben mit gelber Fehlstelle) und Mehr (Betriebsblatt) umgebaut, 15 Texte × 8 Sprachen, 2 Tests.
 - 2026-12-14 ~23:00 Wien · Konto 2 (Teil 2) · Wecker 21:27 („nächsten Arbeitsschritt erledigen“) · Platz-1-Änderungen gebaut (vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung); Astra-Blindbewertung und Namensrunde ausgewertet: Name Kilovia bleibt, Symbol Straßenbuch (Astra); Übergabe an Teil 3.

@@ -4,7 +4,8 @@ import PhotoCore
 
 /// „Mehr“ – Platz 1 Astra „Betriebsblatt“ mit Fahrzeugtafel aus „Fahrzeugschein oben“ (Abstimmung Runde 1b, Bildschirm 6):
 /// oben das Fahrzeug mit Kennzeichen und Kilometer-Rolle, darunter die Gruppen Vorschläge · Aufzeichnung · Erinnerungen ·
-/// Verwaltung mit echten iOS-Schaltern, die Vorschlagsregeln als Sätze und die Datensicherung als eigene Zeile, Stempel.
+/// Verwaltung mit echten iOS-Schaltern, die Vorschlagsregeln als Sätze und die Datensicherung als eigene Zeile, unten eine
+/// schlichte Zeile „nur auf diesem iPhone“ (Aussehen nach Design-Standard: Gruppenköpfe in Nebentextgrau, feine Linien).
 /// Darunter das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
@@ -70,7 +71,7 @@ struct MoreView: View {
                 }
                 Spacer(minLength: 8)
                 NavigationLink { VehiclesView() } label: {
-                    Text(T("more.vehicle.switch")).weg(.noteStrong).underline().foregroundStyle(W.fg)
+                    Text(T("more.vehicle.switch")).weg(.noteStrong).foregroundStyle(W.ac)
                 }
             }
             if typeSize.isAccessibilitySize {
@@ -86,7 +87,7 @@ struct MoreView: View {
                 }
             }
         }
-        .padding(12)
+        .padding(16)
         .wegFrame()
     }
 
@@ -100,36 +101,26 @@ struct MoreView: View {
         }
     }
 
-    /// Kennzeichen mit Länder-Streifen; ohne Kennzeichen ein Hinweis zum Eintragen.
+    /// Kennzeichen als ruhige Pille mit feiner Linie; ohne Kennzeichen ein Hinweis zum Eintragen.
     @ViewBuilder
     private func plateView(_ plate: String) -> some View {
         if plate.isEmpty {
             NavigationLink { VehiclesView() } label: {
-                Text(T("more.plate.add")).weg(.bodyStrong).underline().foregroundStyle(W.fg)
+                Text(T("more.plate.add")).weg(.bodyStrong).foregroundStyle(W.ac)
             }
         } else {
-            HStack(spacing: 0) {
-                Text(verbatim: "D")
-                    .weg(.noteStrong)
-                    .foregroundStyle(W.onAc)
-                    .frame(width: 16)
-                    .frame(maxHeight: .infinity)
-                    .background(W.ac)
-                Text(plate)
-                    .weg(.figure)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(W.fg)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 2)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .background(W.card)
-            .overlay(RoundedRectangle(cornerRadius: W.radius).strokeBorder(W.line, lineWidth: W.border))
-            .clipShape(RoundedRectangle(cornerRadius: W.radius))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("vehicle.plate") + ": " + plate)
+            Text(plate)
+                .weg(.rowTitle)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(W.fg)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(W.bg, in: Capsule(style: .continuous))
+                .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("vehicle.plate") + ": " + plate)
         }
     }
 
@@ -141,13 +132,14 @@ struct MoreView: View {
 
     // MARK: Gruppen
 
-    /// Gruppenkopf des Betriebsblatts: Wort in der Etikettschrift, darunter die kräftige Linie.
+    /// Gruppenkopf: Wort in normaler Schreibweise in Nebentextgrau, darunter eine feine Linie.
     private func groupHead(_ title: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).weg(.label).foregroundStyle(W.fg)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).weg(.label).foregroundStyle(W.mute)
                 .accessibilityAddTraits(.isHeader)
-            WegRule(thick: true)
+            WegRule()
         }
+        .padding(.top, 8)
     }
 
     /// Vorschläge: die Regeln als ganze Sätze („So ordnet Kilovia vor“).
@@ -176,7 +168,7 @@ struct MoreView: View {
             NavigationLink { PlacesView() } label: {
                 HStack(alignment: .center, spacing: 12) {
                     sentence(T("more.rule.places"), T("more.rule.places.link", store.places.count))
-                    WegIcon(kind: .arrowRight, size: 18).foregroundStyle(W.fg)
+                    WegIcon(kind: .arrowRight, size: 16).foregroundStyle(W.mute)
                 }
             }
             .padding(.vertical, 10)
@@ -214,7 +206,7 @@ struct MoreView: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    Text(T("auto.settings")).weg(.noteStrong).underline().foregroundStyle(W.fg)
+                    Text(T("auto.settings")).weg(.noteStrong).foregroundStyle(W.ac)
                 }
                 .buttonStyle(.plain)
             }
@@ -273,7 +265,7 @@ struct MoreView: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    Text(T("auto.settings")).weg(.noteStrong).underline().foregroundStyle(W.fg)
+                    Text(T("auto.settings")).weg(.noteStrong).foregroundStyle(W.ac)
                 }
                 .buttonStyle(.plain)
             }
@@ -314,7 +306,7 @@ struct MoreView: View {
         let pieces = template.components(separatedBy: "%@")
         let before = pieces.first ?? ""
         let after = pieces.count > 1 ? pieces[1...].joined(separator: "") : ""
-        return (Text(before) + Text(part).bold().underline() + Text(after))
+        return (Text(before) + Text(part).fontWeight(.semibold).foregroundColor(W.ac) + Text(after))
             .font(W.font(.body))
             .foregroundStyle(W.fg)
             .multilineTextAlignment(.leading)
@@ -434,7 +426,7 @@ struct MoreView: View {
                     .multilineTextAlignment(.trailing)
             }
             if arrow {
-                WegIcon(kind: .arrowRight, size: 14, lineWidth: 2).foregroundStyle(W.fg)
+                WegIcon(kind: .arrowRight, size: 14).foregroundStyle(W.mute)
             }
         }
         .padding(.vertical, 12)
@@ -442,15 +434,15 @@ struct MoreView: View {
         .contentShape(Rectangle())
     }
 
+    /// Schlichte Zeile in Nebentext (früher Stempel): alles bleibt auf diesem iPhone.
     private var stamp: some View {
-        HStack(alignment: .top, spacing: 12) {
-            WegIcon(kind: .lock, size: 20).foregroundStyle(W.fg)
-            Text(T("more.local")).weg(.body).foregroundStyle(W.fg)
+        HStack(alignment: .top, spacing: 8) {
+            WegIcon(kind: .lock, size: 14).foregroundStyle(W.mute)
+            Text(T("more.local")).weg(.note).foregroundStyle(W.mute)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(12)
-        .wegFrame(fill: Color.clear, dashed: true)
+        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
     }
 }
@@ -641,11 +633,10 @@ struct FirstSetupView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: "Kilovia").weg(.label).foregroundStyle(W.fg)
+                    Text(verbatim: "Kilovia").weg(.rowTitle).foregroundStyle(W.ac)
                     Spacer(minLength: 8)
                 }
                 .padding(.bottom, 8)
-                WegRule(thick: true)
 
                 Text(T("setup.first.title")).weg(.screenTitle).foregroundStyle(W.fg)
                     .fixedSize(horizontal: false, vertical: true)
@@ -670,11 +661,11 @@ struct FirstSetupView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     TextField("", value: $odo, format: .number.precision(.fractionLength(0)),
                               prompt: Text(verbatim: "0"))
-                        .font(W.font(.hero).monospacedDigit())
+                        .font(W.font(.display).monospacedDigit())
                         .keyboardType(.numberPad)
                         .focused($focus, equals: .odo)
                         .foregroundStyle(W.fg)
-                    Text(T("unit.km")).weg(.bodyStrong).foregroundStyle(W.fg)
+                    Text(T("unit.km")).weg(.bodyStrong).foregroundStyle(W.mute)
                 }
                 .bigField()
                 HStack(alignment: .center, spacing: 8) {
@@ -689,7 +680,7 @@ struct FirstSetupView: View {
                 DatePicker(selection: $readAt, in: ...Date(), displayedComponents: .date) {
                     Text(T("setup.readAt")).weg(.body).foregroundStyle(W.fg)
                 }
-                .tint(W.fg)
+                .tint(W.ac)
                 .padding(.vertical, 8)
                 WegRule()
 
@@ -706,10 +697,10 @@ struct FirstSetupView: View {
                         focus = .name
                     } label: {
                         HStack(spacing: 6) {
-                            Text(T("setup.name.add")).weg(.bodyStrong).underline()
-                            WegIcon(kind: .arrowRight, size: 14, lineWidth: 2)
+                            Text(T("setup.name.add")).weg(.bodyStrong)
+                            WegIcon(kind: .arrowRight, size: 14)
                         }
-                        .foregroundStyle(W.fg)
+                        .foregroundStyle(W.ac)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
@@ -717,9 +708,9 @@ struct FirstSetupView: View {
                     .padding(.top, 8)
                 }
 
-                HStack(alignment: .top, spacing: 10) {
-                    Rectangle().fill(W.fg).frame(width: 2)
-                    Text(T("setup.noAccount")).weg(.note).foregroundStyle(W.fg)
+                HStack(alignment: .top, spacing: 8) {
+                    WegIcon(kind: .lock, size: 14).foregroundStyle(W.mute)
+                    Text(T("setup.noAccount")).weg(.note).foregroundStyle(W.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -734,13 +725,13 @@ struct FirstSetupView: View {
                     }
                 }
                 .buttonStyle(WegButtonStyle(kind: .sign))
-                .padding(.top, 14)
+                .padding(.top, 24)
                 Text(T("more.local")).weg(.note).foregroundStyle(W.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
             }
             .padding(.horizontal, 16)
-            .padding(.top, 16)
+            .padding(.top, 24)
             .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -777,12 +768,11 @@ struct FirstSetupView: View {
 }
 
 private extension View {
-    /// Großes Eingabefeld des Blatts: weiße Fläche, kräftige Linie unten.
+    /// Großes Eingabefeld: weiße Karte mit feiner Linie und abgerundeten Ecken.
     func bigField() -> some View {
-        padding(.horizontal, 12)
-            .padding(.vertical, 10)
+        padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(W.card)
-            .overlay(alignment: .bottom) { Rectangle().fill(W.fg).frame(height: W.border + 1) }
+            .wegFrame()
     }
 }

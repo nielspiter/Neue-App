@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bericht“ – Platz 1 „Monatsbogen mit Siegel“ (`entwuerfe/bilder/bericht-2.jpg`): Monatsumschalter, Streckenband
-/// mit Summen, Siegelkasten (Kette, Prüfsumme, Änderungen), Abgabe-Stand, Schild-Knopf „PDF teilen“, CSV als Rahmen-Knopf.
+/// „Bericht“ – Aufbau aus Platz 1 „Monatsbogen mit Siegel“, Aussehen nach Design-Standard: Monatsumschalter als Pille,
+/// Streckenband mit Summen (dienstliche Kilometer groß und leicht), Karte zur Kette (Prüfsumme, Änderungen), Abgabe-Stand,
+/// Hauptknopf „PDF teilen“ als Pille in der Akzentfarbe, CSV als heller Knopf mit feiner Linie.
 /// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo. Monat → Teilen = drei Tipps (PDF liegt bereit).
 struct ReportView: View {
     @Environment(LogbookStore.self) private var store
@@ -50,7 +51,7 @@ struct ReportView: View {
                         .padding(.top, 6)
                     shareButtons(vehicle: vehicle)
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
@@ -93,17 +94,18 @@ struct ReportView: View {
                         .weg(.label)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(i == selected ? W.bg : W.fg)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(i == selected ? W.fg : Color.clear)
-                        .contentShape(Rectangle())
+                        .foregroundStyle(i == selected ? W.ac : W.mute)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(i == selected ? W.acTint : Color.clear, in: Capsule(style: .continuous))
+                        .contentShape(Capsule(style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(i == selected ? [.isSelected] : [])
             }
         }
-        .padding(W.border)
-        .wegFrame()
+        .padding(4)
+        .background(W.card, in: Capsule(style: .continuous))
+        .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
     }
 
     private func summary(period: ReportBuilder.Period, sorted: Int, totals: [Purpose: Double], sum: Double, isYear: Bool) -> some View {
@@ -111,7 +113,7 @@ struct ReportView: View {
         let share = sum > 0 ? Int((business / sum * 100).rounded()) : 0
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("report.sorted", period.title, sorted)).weg(.note).foregroundStyle(W.fg)
+                Text(T("report.sorted", period.title, sorted)).weg(.note).foregroundStyle(W.mute)
                 Spacer(minLength: 8)
                 Text(T("report.km", sum.kmShort)).weg(.noteStrong).monospacedDigit().foregroundStyle(W.fg)
             }
@@ -132,13 +134,15 @@ struct ReportView: View {
             }
             PurposeLegend(withOpen: false)
         }
-        .padding(12)
+        .padding(16)
         .wegFrame()
     }
 
     private func figure(_ km: Double, _ label: String, big: Bool = false, trailing: Bool = false) -> some View {
         VStack(alignment: trailing ? .trailing : .leading, spacing: 0) {
-            Text(km.kmShort).weg(big ? .figure : .cellFigure).monospacedDigit()
+            Text(km.kmShort).weg(big ? .display : .figure).monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(label).weg(.note).foregroundStyle(W.mute)
         }
         .foregroundStyle(W.fg)
@@ -164,8 +168,8 @@ struct ReportView: View {
             .foregroundStyle(W.fg)
             Spacer(minLength: 0)
         }
-        .padding(12)
-        .wegFrame(fill: Color.clear, dashed: true)
+        .padding(16)
+        .wegFrame()
         .accessibilityElement(children: .combine)
     }
 
@@ -173,11 +177,10 @@ struct ReportView: View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 ZStack {
-                    Rectangle().fill(done ? W.fg : W.ac2)
-                    if done { WegIcon(kind: .check, size: 14, lineWidth: 2).foregroundStyle(W.bg) }
+                    Circle().fill(done ? W.ac : W.ac2)
+                    if done { WegIcon(kind: .check, size: 12).foregroundStyle(W.onAc) }
                 }
                 .frame(width: 18, height: 18)
-                .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.hairline))
                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
                 Text(text).weg(.body).foregroundStyle(W.fg)
                 Spacer(minLength: 0)
@@ -225,7 +228,7 @@ struct ReportView: View {
     }
 }
 
-/// Streckenband: dienstlich voll, Arbeitsweg Schraffur, privat hell (30 pt hoch, 2-pt-Rahmen).
+/// Streckenband: dienstlich voll, Arbeitsweg Schraffur, privat hell (feines, abgerundetes Band ohne Rahmen).
 struct SplitBar: View {
     let totals: [Purpose: Double]
     let sum: Double
@@ -240,10 +243,9 @@ struct SplitBar: View {
                 }
             }
         }
-        .frame(height: 30)
+        .frame(height: 14)
         .background(W.bg)
-        .clipShape(RoundedRectangle(cornerRadius: W.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: W.radius, style: .continuous).strokeBorder(W.line, lineWidth: W.border))
+        .clipShape(Capsule(style: .continuous))
         .accessibilityHidden(true)
     }
 }

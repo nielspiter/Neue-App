@@ -128,3 +128,13 @@ geschrieben.
 - Die Abstände bei den Namen (20,7 / 20,3 / 20,0) liegen innerhalb der Messunschärfe. Entschieden hat die Regel „höchstes Mittel“, und bei
   so knappem Stand spricht der geringere Umbau für den bisherigen Namen.
 - Die Werkzeug-Skripte in `werkzeuge-abstimmung/` zeigen auf den Arbeitsordner dieser Sitzung. Sie dienen nur als Nachweis.
+
+## Runde 2 (Astra, `frage-name-wegbuch-2`, 14.12.2026 22:10 UTC) – Ergebnis, übernommen 15.12.2026
+- **Name: Kilovia bleibt** (Astra stimmt zu; ViaFolio kein ausreichender Grund für Umbau). Sprachrisiko „Kilo = Gewicht“ klein;
+  Schreibweise vor Veröffentlichung in ES-MX, PT-BR, PL prüfen (Quilovia, Kilowia, Kilobia) → Hürde.
+- **Symbol:** Farbsystem bestätigt. Bedingung „Mittelstreifen immer auf ausgesparter Fahrbahn“ ist erfüllt (hell Blau auf Gelb,
+  dunkel Gelb auf Schwarz, getönt Grau auf Dunkel) – eingesetzte Fassung bleibt.
+- **Markenidee kürzer (Astra):** „Kilovia bringt jede Fahrt von der Straße ins Buch.“ Markenzeile DE „Jede Fahrt. Ein Fahrtenbuch.“,
+  EN „Every trip. One logbook.“ → übernommen (Store-Texte).
+- **Menü-Symbol Eingang als Buch:** ja, Beschriftung bleibt (umgesetzt in `WegGlyphs.swift`).
+- Damit ist die Namens-/Symbol-Abstimmung abgeschlossen (2 Runden, Einigung).

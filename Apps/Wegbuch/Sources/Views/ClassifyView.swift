@@ -45,11 +45,11 @@ struct ClassifyView: View {
                         .offset(x: drag)
                         .simultaneousGesture(swipe)
                     Button { showEditor = true } label: {
-                        Text(T("classify.allDetails")).weg(.bodyStrong).underline().foregroundStyle(W.fg)
+                        Text(T("classify.allDetails")).weg(.bodyStrong).foregroundStyle(W.ac)
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 16)
                 .padding(.top, 16)
                 .padding(.bottom, 12)
             }
@@ -99,13 +99,13 @@ struct ClassifyView: View {
                 .accessibilityLabel(T("classify.purpose.a11y", T(suggested.titleKey)))
                 .padding(.top, 4)
             HStack(spacing: 8) {
-                Rectangle().fill(W.ac).frame(width: 4)
+                Capsule(style: .continuous).fill(W.ac).frame(width: 3)
                 Text(T("classify.because", BasisText.long(basis))).weg(.body).foregroundStyle(W.fg)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("classify.tax")).weg(.label).foregroundStyle(W.fg)
+                Text(T("classify.tax")).weg(.label).foregroundStyle(W.mute)
                 Spacer(minLength: 8)
                 Text(T("classify.required.count", required - open, required))
                     .weg(.noteStrong).monospacedDigit().foregroundStyle(open > 0 ? W.fg : W.mute)
@@ -113,22 +113,22 @@ struct ClassifyView: View {
             .padding(.top, 4)
             VStack(spacing: 0) {
                 staticRow(.done, title: T("field.date"), value: draft.start.dayShort, action: nil)
-                WegRule(dashed: true)
+                WegRule()
                 field(.from, T("classify.field.from"), text: $draft.from, state: fromState)
-                WegRule(dashed: true)
+                WegRule()
                 field(.to, T("classify.field.to"), text: $draft.to, state: toState)
-                WegRule(dashed: true)
+                WegRule()
                 staticRow(odoState, title: T("classify.field.odo"), value: odoValue, action: { showEditor = true })
                 if business {
-                    WegRule(dashed: true)
+                    WegRule()
                     field(.reason, T("classify.field.reason"), text: $draft.reason, state: reasonState)
-                    WegRule(dashed: true)
+                    WegRule()
                     field(.partner, T("classify.field.partner"), text: $draft.partner, state: partnerState)
                 }
             }
-            .overlay(alignment: .top) { WegRule(dashed: true) }
+            .overlay(alignment: .top) { WegRule() }
         }
-        .padding(14)
+        .padding(16)
         .wegFrame()
     }
 
@@ -158,26 +158,26 @@ struct ClassifyView: View {
     private func marker(_ state: RowState) -> some View {
         switch state {
         case .done:
-            WegIcon(kind: .check, size: 16, lineWidth: 2.4)
-                .foregroundStyle(W.fg)
+            WegIcon(kind: .check, size: 16)
+                .foregroundStyle(W.ac)
                 .frame(width: 20, height: 20)
         case .missing:
-            Rectangle().fill(W.ac2)
-                .frame(width: 16, height: 16)
-                .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.hairline))
+            Circle().fill(W.ac2)
+                .frame(width: 10, height: 10)
                 .frame(width: 20, height: 20)
         case .optional:
-            Rectangle().strokeBorder(W.line, style: StrokeStyle(lineWidth: W.hairline, dash: [3, 2]))
-                .frame(width: 16, height: 16)
+            Circle().strokeBorder(W.line, lineWidth: 1.5)
+                .frame(width: 12, height: 12)
                 .frame(width: 20, height: 20)
         }
     }
 
     private var missingTag: some View {
         Text(T("classify.missing")).weg(.noteStrong)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
             .foregroundStyle(W.onAc2)
-            .background(W.ac2)
+            .background(W.ac2, in: Capsule(style: .continuous))
     }
 
     /// Zeile ohne Eingabefeld (Datum, Tachostände); Tippen öffnet bei Bedarf das ganze Formular.
@@ -190,7 +190,7 @@ struct ClassifyView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if state == .missing { missingTag }
             if let action {
-                Button { action() } label: { WegIcon(kind: .pencil, size: 16, lineWidth: 1.8).foregroundStyle(W.fg) }
+                Button { action() } label: { WegIcon(kind: .pencil, size: 16).foregroundStyle(W.mute) }
                     .buttonStyle(.plain)
                     .frame(minWidth: 32, minHeight: 32)
                     .accessibilityLabel(T("classify.edit.a11y", title))
@@ -212,7 +212,7 @@ struct ClassifyView: View {
                 .focused($focus, equals: id)
                 .submitLabel(.done)
             if state == .missing { missingTag }
-            Button { focus = id } label: { WegIcon(kind: .pencil, size: 16, lineWidth: 1.8).foregroundStyle(W.fg) }
+            Button { focus = id } label: { WegIcon(kind: .pencil, size: 16).foregroundStyle(W.mute) }
                 .buttonStyle(.plain)
                 .frame(minWidth: 32, minHeight: 32)
                 .accessibilityLabel(T("classify.edit.a11y", title))
@@ -222,11 +222,11 @@ struct ClassifyView: View {
         .overlay { missingFrame(state) }
     }
 
-    /// Gelber Rand um die Fehlstelle (Astra „Buchungsprobe“).
+    /// Feiner gelber Rand um die Fehlstelle (Astra „Buchungsprobe“).
     @ViewBuilder
     private func missingFrame(_ state: RowState) -> some View {
         if state == .missing {
-            Rectangle().strokeBorder(W.ac2, lineWidth: W.border + 0.5)
+            RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(W.ac2, lineWidth: 1.5)
                 .allowsHitTesting(false)
         }
     }
@@ -262,7 +262,7 @@ struct ClassifyView: View {
             }
             Text(T("classify.swipeHint")).weg(.note).foregroundStyle(W.mute).multilineTextAlignment(.center)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(W.bg)

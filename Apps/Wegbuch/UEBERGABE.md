@@ -4,6 +4,14 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~01:15 Wien (Konto 2, Teil 3): **Design-Standard 23:25 (Cal-AI-leicht) eingebaut** (nicht kompiliert): neuer Stil `.leicht` in
+  `WegStyle.swift` = Standard für alle (alte Stile nur per Startargument `-wb.stil …`), Kobalt #1F4FD8 (dunkel #5B82F0, Tönung #EAF0FD),
+  Grund #F6F7F9/#0B0B0F, Karten weiß mit feiner Linie + leichtem Schatten, SF Pro (Zahlen gerundet, `.display` 48 pt leicht), Pillenknöpfe,
+  Gelb #FFC72C nur als kleiner Punkt/Pille für Frist/offen. Alle Views entschlackt (keine Versalien, Stempel, dunklen Bänder, gestrichelten Rahmen);
+  Kern-Theme in `Recipe.swift` angepasst, AccentColor Kobalt. Akzent im Stilregister reserviert (cznay1).
+  Risiken: `volatileDomain(forName:)`, `.display` mit UIFontMetrics, `background(alignment:content:)`, Theme-Werte `.outlined/.capsule/.plain`, `theme.layout.profile = .card`.
+  Astra: Name Runde 2 erledigt (Kilovia bleibt, `marke/abstimmung-name.md`); `frage-design-wegbuch-2` als überholt markiert;
+  neue Entwürfe v2 (3 Claude-Stile nach Standard, Blindtest, Astra-Auftrag `frage-design-wegbuch-v2`) entstehen in `entwuerfe/v2/`.
 - 15.12.2026 ~00:45 Wien (Konto 2, Teil 3): **Video-Lücken 1+2 gebaut** (nicht kompiliert): Mitteilung nach erkannter Fahrt mit Knöpfen
   Geschäftlich/Privat (`Sources/TripNotifier.swift` neu, Aufruf in `AutoTracker.save`, Tippen öffnet Einordnen; Schalter in Mehr › Aufzeichnung,
   Erlaubnis über Kern `Reminders.requestPermission()`); **Rückgängig 5 s** nach Wisch/„bestätigen“: Einordnung wird erst nach 5 s ins Buch
