@@ -972,3 +972,8 @@
 "inv.result.period" = "Provavelmente %@";
 "inv.ask.field" = "O que queres saber sobre esta peça?";
 "inv.ask.other" = "Escolher outra peça";
+"inv.shot.2" = "Foto 2 · opcional: base ou traseira";
+"inv.shot.2.hint" = "Porcelana: marca na base · Móvel: traseira e junções · Quadro: verso com etiquetas.";
+"inv.shot.3" = "Foto 3 · opcional: marca ou assinatura de perto";
+"inv.shot.3.hint" = "Carimbo, punção, assinatura ou etiqueta o mais nítido possível, de preferência com luz lateral.";
+"inv.shot.4" = "Foto 4 · opcional: dano ou reparação";

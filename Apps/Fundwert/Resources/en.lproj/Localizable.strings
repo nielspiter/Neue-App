@@ -972,3 +972,8 @@
 "inv.result.period" = "Probably %@";
 "inv.ask.field" = "What would you like to know about this piece?";
 "inv.ask.other" = "Choose another piece";
+"inv.shot.2" = "Photo 2 · optional: underside or back";
+"inv.shot.2.hint" = "Porcelain: base mark · Furniture: back panel and joints · Painting: back with labels.";
+"inv.shot.3" = "Photo 3 · optional: mark or signature close up";
+"inv.shot.3.hint" = "Stamp, hallmark, signature or label as sharp as possible, ideally with light from the side.";
+"inv.shot.4" = "Photo 4 · optional: damage or repair";

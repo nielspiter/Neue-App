@@ -972,3 +972,8 @@
 "inv.result.period" = "Probabilmente %@";
 "inv.ask.field" = "Che cosa vuoi sapere di questo oggetto?";
 "inv.ask.other" = "Scegli un altro oggetto";
+"inv.shot.2" = "Foto 2 · facoltativa: fondo o retro";
+"inv.shot.2.hint" = "Porcellana: marchio sul fondo · Mobile: schienale e giunzioni · Quadro: retro con etichette.";
+"inv.shot.3" = "Foto 3 · facoltativa: marchio o firma da vicino";
+"inv.shot.3.hint" = "Timbro, punzone, firma o etichetta il più nitidi possibile, meglio con luce radente.";
+"inv.shot.4" = "Foto 4 · facoltativa: danno o riparazione";

@@ -78,30 +78,27 @@ Teil 2 tut bei diesen Weckern nichts mehr.
   ersten 8 Zeilen von `anfrage.txt`; Fundwert war Zeile 9 → Ergebnis kann dauern (Steuerung räumt die Liste).
 - Offen in 14.6: Aufnahme „Foto 2 von 4: Boden“ (Kern-`ScanFlowView`, nur über Texte der `ExtraShot`s machbar), Profil Stammblatt (Kern-Profil).
 
+### Teil 3 erledigt (14.12.2026 18:13–21:30 Wien)
+- Lauf 49322723320 war nur in der Warteschlange abgebrochen. Neuer Lauf **49345759957 grün: „App bauen (Fundwert)“ + Tests** (erster echter Bau mit Inventarkarte).
+- Astra Runde 1 gelesen (`entwuerfe/astra1/antwort-runde1.md`), Stellungnahme in `entwuerfe/abstimmung.md`: Einigung auf allen 6 Bildschirmen (Start B Fundbuch,
+  Aufnahme B, Ergebnis B, Sammlung A, Fragen A Anfragezettel, Profil A). Astra-Entwürfe „Scherenschnitt“ als HTML/PNG in `entwuerfe/astra1/`, von Claude bewertet.
+  Grundstil bleibt vorerst Inventarkarte (ruhiger); endgültig mit dem neuen Namen.
+- Gebaut: `DiscoverView` Fundbuch („Was hast du gefunden?“, Knopf „Stück fotografieren“, „Standpreis prüfen“, letzter Fund als Karteikarte + 2 Zeilen,
+  Erststart ohne erfundene Funde, Werkzeuge A–D darunter); `FindResultView` mit `BezugsZeile` („Geschätzter Privatverkauf · Sicherheit“), aufklappbaren
+  `InvAbschnitt`en (Woran erkannt? / Alter und Herkunft / Pflege und Verkauf mit Drei Märkten), „Bodenfoto ergänzen“ bei geringer Sicherheit;
+  `QuestionsView` Anfragezettel mit Eingabefeld; Wert-Lineal ruhiger; Zusatzfotos „Foto 2 · freiwillig …“ mit Hinweis je Objektart. Alle Texte in 8 Sprachen.
+- Name: `marke/NAME.md` (8 Namen, Platz 1 Valoro, 2 Provena, 3 Antiqo), Symbole `marke/logo/` (Empfehlung c2-lineal). Astra-Auftrag
+  `docs/qualitaet/gegenlesen/eingabe/name-fundwert-auftrag.md`, Zeile `frage-name-fundwert-1` (cznay1). Hürden in HUERDEN.md eingetragen.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
-0. (Teil 3) HINWEIS Teil 2, 16:15 UTC: Job „App bauen (Fundwert)“ in Lauf 49322723320 wurde in der Warteschlange ABGEBROCHEN (cancelled, nicht von uns) → neuen Lauf mit Push ohne [skip ci] starten. Lauf 49322723320 („App bauen (Fundwert)“, Job 151771218666) prüfen: Fehler beheben (Logs: gh api repos/nielspiter/neue-app/actions/jobs/<id>/logs).
-   Die Commits „Fragen“ und „Drei Märkte“ sind gepusht, aber mit [skip ci] dahinter → nach dem Lauf einen Push OHNE [skip ci] machen, damit sie gebaut werden.
-   Ein Push mit [skip ci] bricht keinen laufenden Bau ab (es entsteht kein neuer Lauf); ein Push ohne [skip ci] schon.
-0b. Neue Aufträge 19:15–19:50 (auftraege.md, SOLL.md cznay1): (a) Marke und Gestaltung: Abschnitt „Marke und Gestaltung“ in SOLL.md; Name „Fundwert“
-   ist deutsch → internationalen Namen suchen (je ≥ 8 Namen + ≥ 3 Symbole von Claude und Astra, Prüfung Marken/App Store/Domains/8 Sprachen,
-   blinde Bewertung, bis 3 Runden, Ergebnis ohne Rückfrage übernehmen; Ablage Apps/Fundwert/marke/; Astra-Rahmen gesamt 80 $).
-   (b) Recherche-Mindestumfang (≥ 15 Videos, App Store DE/US, ≥ 40 Bewertungen, Hilfeartikel, Funktionsliste) prüfen und nachholen.
-   (c) Hürden als To-do in koordination/HUERDEN.md, nie anhalten.
-Punkte 1 und 3 unten gelten weiter, Punkt 2 ist erledigt.
-1. Astra-Ergebnis lesen (`git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-design-fundwert-1.md`), Abweichungen in `entwuerfe/abstimmung.md` mit
-   Stellungnahme; bei Abweichung Runde 2 (Zeile `frage-design-fundwert-2: <stellungnahme.md> <bilder>`), höchstens 3 Runden; Kosten in docs/qualitaet/kosten.md prüfen.
-2. Bau Aufgabe 14.5 (Grundstil):
-   - `project.yml`: `UIAppFonts: [Archivo-Variable.ttf, IBMPlexMono-Regular.ttf, IBMPlexMono-SemiBold.ttf]`; `CFBundleLocalizations` um fr, es, it, pt, nl, pl ergänzen.
-   - Neue Datei `Sources/Views/Inventar.swift`: `enum Inv` (Farben hell/dunkel: Papier #E8ECEE/#12161B, Karte #F7F9FA/#1A1F26, Tinte #14171C/#E6EAEE,
-     Linie #A9B3BC/#3A434E, Stempel #D0312D/#FF6B66, Tintenblau #1F3A93/#8FA6F0), `InvFont.head/text` = `Font.custom("Archivo", size:, relativeTo:)`,
-     `InvFont.mono` = „IBMPlexMono-Regular“/„IBMPlexMono-SemiBold“ (PostScript-Namen geprüft mit fc-scan), `Stempel`-View, `WertLineal(estimate:asking:)`
-     (Band auf Skala mit Teilstrichen, Standpreis-Dreieck; Vorbild `lineal()` in `entwuerfe/v2/gen.py`), `Inventar.nummer(find, in: finds)` (Rang nach createdAt, 4-stellig).
-   - `Recipe.swift` Theme: accent Stempelrot (dynamisch), accentSecondary Tintenblau, fontDesign .default, cornerRadius 2, surface .outlined, buttonShape .block,
-     backdrop .plain; `AppRecipe.brass` → Tintenblau, `oxblood` → Stempelrot (Namen behalten, viele Stellen nutzen sie).
-   - `DiscoverView`: oben breiter Balken „Neues Stück aufnehmen“ (Tinte gefüllt, Gratis-Rest rechts), darunter „Zuletzt eingeordnet“ als Karteikarte des neuesten
-     Funds (Nummer, Titel, Zeit/Herkunft, Spanne + Stempel + WertLineal), Werkzeug als Registerliste A–D statt `ModeTile`-Raster (2×2 ist verboten), dann Bestand-Zeile,
-     nächste Prüfung, Leitfäden, Zuletzt.
-   - `ValueRange`: Mono SemiBold in Stempelrot; `FindResultView` unter der Spanne `WertLineal` (Standpreis bei Flohmarkt-Funden); `CatalogHeading` als Mono-Feldname mit Linie.
-   - Neue Texte in allen 8 `Localizable.strings` (gleiche Schlüssel, `python3 scripts/check_strings.py`).
-3. Push ohne [skip ci] (Prüflauf), CI prüfen, Fehler beheben. Danach Aufgabe 14.6 (übrige Bildschirme), dann TestFlight (testflight.yml).
-4. Nach jeder Aufgabe `koordination/projektseite/projekte/fundwert.json` (cznay1) nachziehen.
+1. Prüflauf des letzten Pushs prüfen (Job „App bauen (Fundwert)“ muss laufen), Fehler beheben.
+2. Astra-Namen abholen: `git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-name-fundwert-1.md` (cznay1). Gemeinsame Rangliste in `marke/NAME.md`,
+   bei Uneinigkeit Runde 2 (Zeile `frage-name-fundwert-2`), höchstens 3 Runden, dann übernehmen: Anzeigename (`project.yml` CFBundleDisplayName,
+   `navigationTitle("Fundwert")` in DiscoverView, Texte mit „Fundwert“), App-Symbol aus dem gewählten SVG (`scripts/make_icon.py` nur benutzen, nicht ändern),
+   Grundstil Inventarkarte ⇄ Scherenschnitt nach Markenidee entscheiden. Bundle-ID bleibt.
+3. Profil „Stammblatt“ ist Kern-Profil (`CoreSettingsView`) → nur, was über Rezept/Texte geht; Rest als Kern-Wunsch melden.
+4. Sammlung: echte Fotos statt Symbole prüfen, Gesamtspanne mit „Summe der Einzelschätzungen, kein Versicherungswert“.
+5. Fragen: Antwort gegliedert („Auf dem Foto erkennbar“ / „Bleibt offen“ / „So prüfen Sie weiter“) braucht Proxy-Rezept `proxy/src/recipes/antique.ts` (Feld `answer`).
+6. Recherche-Mindestumfang (SOLL 19:30): Videos 5.1–5.7 „wartet“ (Video-Chat), ≥ 40 Bewertungen, Funktionsliste gegen Astra – nachholen.
+7. Danach TestFlight (`testflight.yml`), Projektseite `koordination/projektseite/projekte/fundwert.json` (cznay1) nach jeder Aufgabe.
+Regeln: kein Push während „App bauen“ läuft; `scripts/aktive_apps.txt` auf diesem Zweig nicht in den Sammelzweig übernehmen; Astra-Läufe nie parallel starten.

@@ -103,9 +103,10 @@ enum AppRecipe {
             ] : flea ? [
                 ExtraShot(title: T("scan.extra.marks"), hint: T("flea.scan.extra.hint"))
             ] : [
-                ExtraShot(title: T("scan.extra.signature"), hint: T("scan.extra.signature.hint")),
-                ExtraShot(title: T("scan.extra.marks"), hint: T("scan.extra.marks.hint")),
-                ExtraShot(title: T("scan.extra.detail"), hint: T("scan.extra.detail.hint"))
+                // Astra Runde 1: weitere Fotos klar als freiwillig, Hinweis je Objektart.
+                ExtraShot(title: T("inv.shot.2"), hint: T("inv.shot.2.hint")),
+                ExtraShot(title: T("inv.shot.3"), hint: T("inv.shot.3.hint")),
+                ExtraShot(title: T("inv.shot.4"), hint: T("scan.extra.detail.hint"))
             ],
             context: {
                 var context: [String: String] = [:]

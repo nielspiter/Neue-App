@@ -972,3 +972,8 @@
 "inv.result.period" = "Prawdopodobnie %@";
 "inv.ask.field" = "Co chcesz wiedzieć o tym przedmiocie?";
 "inv.ask.other" = "Wybierz inny przedmiot";
+"inv.shot.2" = "Zdjęcie 2 · opcjonalne: spód lub tył";
+"inv.shot.2.hint" = "Porcelana: sygnatura na spodzie · Mebel: tył i połączenia · Obraz: tył z etykietami.";
+"inv.shot.3" = "Zdjęcie 3 · opcjonalne: sygnatura lub podpis z bliska";
+"inv.shot.3.hint" = "Stempel, próba, podpis lub etykieta jak najostrzej, najlepiej przy świetle z boku.";
+"inv.shot.4" = "Zdjęcie 4 · opcjonalne: uszkodzenie lub naprawa";

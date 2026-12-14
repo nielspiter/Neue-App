@@ -972,3 +972,8 @@
 "inv.result.period" = "Probablemente %@";
 "inv.ask.field" = "¿Qué quieres saber de esta pieza?";
 "inv.ask.other" = "Elegir otra pieza";
+"inv.shot.2" = "Foto 2 · opcional: base o parte trasera";
+"inv.shot.2.hint" = "Porcelana: marca de la base · Mueble: trasera y uniones · Cuadro: reverso con etiquetas.";
+"inv.shot.3" = "Foto 3 · opcional: marca o firma de cerca";
+"inv.shot.3.hint" = "Sello, contraste, firma o etiqueta lo más nítido posible, mejor con luz lateral.";
+"inv.shot.4" = "Foto 4 · opcional: daño o reparación";

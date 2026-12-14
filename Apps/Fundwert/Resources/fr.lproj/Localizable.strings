@@ -972,3 +972,8 @@
 "inv.result.period" = "Probablement %@";
 "inv.ask.field" = "Que veux-tu savoir sur cet objet ?";
 "inv.ask.other" = "Choisir un autre objet";
+"inv.shot.2" = "Photo 2 · facultative : dessous ou dos";
+"inv.shot.2.hint" = "Porcelaine : marque sous la base · Meuble : dos et assemblages · Tableau : dos avec étiquettes.";
+"inv.shot.3" = "Photo 3 · facultative : marque ou signature de près";
+"inv.shot.3.hint" = "Tampon, poinçon, signature ou étiquette aussi net que possible, idéalement avec une lumière rasante.";
+"inv.shot.4" = "Photo 4 · facultative : dégât ou réparation";

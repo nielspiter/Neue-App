@@ -972,3 +972,8 @@
 "inv.result.period" = "Waarschijnlijk %@";
 "inv.ask.field" = "Wat wil je over dit stuk weten?";
 "inv.ask.other" = "Ander stuk kiezen";
+"inv.shot.2" = "Foto 2 · optioneel: onderkant of achterkant";
+"inv.shot.2.hint" = "Porselein: merk op de bodem · Meubel: achterwand en verbindingen · Schilderij: achterkant met etiketten.";
+"inv.shot.3" = "Foto 3 · optioneel: merk of signatuur van dichtbij";
+"inv.shot.3.hint" = "Stempel, keurmerk, signatuur of etiket zo scherp mogelijk, liefst met licht van opzij.";
+"inv.shot.4" = "Foto 4 · optioneel: schade of reparatie";

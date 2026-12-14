@@ -972,3 +972,8 @@
 "inv.result.period" = "Vermutlich %@";
 "inv.ask.field" = "Was möchtest du zu diesem Stück wissen?";
 "inv.ask.other" = "Anderes Stück wählen";
+"inv.shot.2" = "Foto 2 · freiwillig: Unterseite oder Rückseite";
+"inv.shot.2.hint" = "Porzellan: Bodenmarke · Möbel: Rückwand und Verbindungen · Bild: Rückseite mit Etiketten.";
+"inv.shot.3" = "Foto 3 · freiwillig: Marke oder Signatur aus der Nähe";
+"inv.shot.3.hint" = "Stempel, Punze, Signatur oder Etikett so scharf wie möglich, am besten mit Licht von der Seite.";
+"inv.shot.4" = "Foto 4 · freiwillig: Schaden oder Reparatur";

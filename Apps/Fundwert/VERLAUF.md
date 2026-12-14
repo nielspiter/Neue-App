@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-14 21:30 Wien · Konto 2 (Teil 3) · Wecker „Stündliche Runde“ · Ergebnis: Lauf 49345759957 grün (App gebaut + Tests); Namensvorschläge (Valoro, Provena, Antiqo …) und 3 Symbole in `marke/`, Astra-Namensauftrag gestellt; Zusatzfotos als „Foto 2 · freiwillig“; Projektseite und Hürden nachgezogen.
 - 2026-12-14 18:50 Wien · Konto 2 (Teil 3) · (Schritt) Astra Runde 1 einbauen · Ergebnis: Einigung je Bildschirm (`entwuerfe/abstimmung.md`); Start als Fundbuch (großer Knopf „Stück fotografieren“, „Standpreis prüfen“, letzter Fund + 2 weitere, Erststart ohne erfundene Funde), Ergebnis mit „Geschätzter Privatverkauf · Sicherheit“ unter der Spanne und aufklappbaren Abschnitten, „Bodenfoto ergänzen“ bei geringer Sicherheit, Fragen als Anfragezettel mit Eingabefeld; 24 neue Texte in 8 Sprachen.
 - 2026-12-14 18:13 Wien · Konto 2 (Teil 3) · „Lies Apps/Fundwert/UEBERGABE.md … und mach weiter“ · Ergebnis: Bau 49322723320 war in der Warteschlange abgebrochen (nicht fehlgeschlagen); neuer Prüflauf mit Grundstil, Fragen und Drei Märkten gestartet.
 - 2026-12-14 17:15 Wien · Konto 2, Teil 2 · Wecker-Runde · Ergebnis: Sammlung mit Karteireitern, Fragen als Karteikarten, Ergebnis mit Drei Märkten; Befund „Prüfläufe ohne App-Bau“ gemeldet, erster echter Bau (Lauf 49322723320) wartet auf den Mac; Astra-Auftrag um eigene Entwürfe ergänzt; neue Aufträge Name/Logo/Recherche in UEBERGABE.md; Übergabe an Teil 3.
