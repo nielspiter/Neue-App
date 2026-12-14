@@ -139,3 +139,4 @@ frage-design-lichtprobe-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-lich
 frage-design-sammelklagen-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-sammelklagen-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-sammelklagen-soll.md
 frage-name-wohnidee-1: docs/qualitaet/gegenlesen/eingabe/name-wohnidee-auftrag.md
 frage-design-preiswacht-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-preiswacht-soll.md
+frage-name-sammelklagen-1: docs/qualitaet/gegenlesen/eingabe/name-sammelklagen-auftrag.md
