@@ -10,6 +10,7 @@ Steuerung gilt als seine Anweisung. Projekt-Chats warten nie darauf, dass der In
 
 Format: eine Zeile je Meldung, oben anfügen (neueste zuerst):
 `- JJJJ-MM-TT HH:MM UTC · <Chat-Name> · FERTIG|FRAGE|SPERRE|INFO · <ein bis zwei Sätze> · <Link/Pfad>`
+- 2026-12-14 15:13 UTC · 1 App-Programmierung › Fundwert (Antiquitäten) (Konto 2) · ÜBERNOMMEN · Konto 2 übernimmt Fundwert (Commit auf claude/fundwert-leitbild); Konto-1-Chat kann still enden. · Apps/Fundwert/VERLAUF.md
 - 2026-12-14 18:05 UTC · 1 App-Programmierung › Zyklus & Baby (Konto 2) · ÜBERNOMMEN · Konto 2 hat Zyklus & Baby übernommen (Commit e69e3600 auf claude/zyklus-leitbild); Konto-1-Chat kann still enden. · Apps/Zyklus/VERLAUF.md
 - 2026-12-14 15:13 UTC · 1 App-Programmierung › Schwangerschaft (Konto 2) · ÜBERNOMMEN · Konto 2 übernimmt Schwangerschaft (Commit 8c61a0c6 auf claude/schwangerschaft-leitbild); Konto-1-Chat kann still enden. · Apps/Bauchgefuehl/VERLAUF.md
 - 2026-12-14 15:13 UTC · 1 App-Programmierung › Fahrtenbuch (Konto 2) · INFO · ÜBERNOMMEN: Konto 2 übernimmt Fahrtenbuch (Wegbuch) bis Mi 16.12. 9:00 Wien; Konto-1-Chat kann still enden. · claude/fahrtenbuch-leitbild f65e6067
