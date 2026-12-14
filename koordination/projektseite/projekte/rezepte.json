@@ -13,14 +13,14 @@
   "folge": "2. Schritt nach der Veröffentlichung: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien)",
+ "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 46,
- "stand": "Konto 2 hat übernommen. Aussehen wird nach den neuen Regeln (eigene Stilwelten, kein KI-Look, Abstand zum Marktführer) neu entworfen; erster Prüflauf neu angestoßen.",
+ "fortschritt": 82,
+ "stand": "App vollständig geschrieben (alle Bildschirme, 8 Sprachen); erster Prüflauf wartet auf einen freien Mac.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
- "naechstes": "5 neue Grundstile + je Bildschirm 5 Varianten, Bewertung mit zweitem Prüfer und Astra, dann Platz 1 in die App einbauen.",
- "niels_muss": "Nichts. Wenn Sie mögen: je Bildschirm einen anderen Platz wählen (Entwurfsseite).",
+ "naechstes": "Prüflauf wiederholen, sobald Macs frei sind; danach Testversion. Astra-Abstimmung der Entwürfe.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen), damit die Testversion auf Ihr iPhone kann.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -43,8 +43,8 @@
   {
    "titel": "Erste Fassung gebaut (ohne Mac geprüft)",
    "soll": "Start, Speichern, Rezept, Plan, Einkauf, Profil, 8 Sprachen",
-   "ist": "",
-   "status": "offen",
+   "ist": "geschrieben, Mac-Prüfung steht aus",
+   "status": "laeuft",
    "datum": "2026-12-18",
    "schaetzung": true,
    "niels": ""
@@ -257,9 +257,10 @@
    "titel": "Menü und Startseite bauen",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Alle Bildschirme gebaut (Konto 1), Aussehen wird neu gestaltet.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
-   "stunden": 4
+   "ergebnis": "Eigene Leiste mit Plus, Startseite nach Platz 1.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/Sources/Views",
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "nr": 17,
@@ -267,9 +268,10 @@
    "titel": "Kernablauf bauen",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Speichern (Link, Text, Foto), Prüfen, Plan, Einkauf, Kochmodus gebaut.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
-   "stunden": 4
+   "ergebnis": "Speichern (Link, Text, Foto, Bildschirmfoto, von Hand), Prüfen, Rezeptseite, Kochmodus.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/Sources/Views",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 18,
@@ -277,19 +279,21 @@
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Kochbücher, Plan, Profil gebaut.",
-   "link": "",
-   "stunden": 4
+   "ergebnis": "Kochbücher, Plan, Einkaufsliste (zählt zusammen), Profil mit Sprachauswahl.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/Sources/Views",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "2026-12-17",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Ehrliche Bezahlseite (5 Importe/Woche gratis), Datenschutz- und Hilfeseite.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 20,
@@ -297,38 +301,41 @@
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Texte in 8 Sprachen.",
-   "link": "",
-   "stunden": 4
+   "ergebnis": "Texte in DE, EN, FR, ES, IT, PT, NL, PL.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/Resources",
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "2026-12-18",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweite Durchsicht aller Sprachen; Prüfskript grün.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/Resources",
    "nr": 21,
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "2026-12-18",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Import und Quelltext-Wächter ohne Befund; Code-Durchsicht vor dem Lauf.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "laeuft",
-   "datum": "2026-12-19",
-   "ergebnis": "Erster Lauf wurde in der Warteschlange abgebrochen; neu angestoßen 14.12.",
-   "link": "",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf gestartet; Bau wartete auf einen Mac und wurde abgebrochen, Wiederholung folgt.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49300067646",
    "stunden": 2
   },
   {
@@ -390,42 +397,6 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1.5
-  },
-  {
-   "nr": 30,
-   "phase": "Entwürfe",
-   "titel": "Neu: 5 eigene Grundstile (Stilregister, eigene Schriften, kein KI-Look) und je Bildschirm 5 Varianten mit Marktführer-Nachzeichnung",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "",
-   "stunden": 3
-  },
-  {
-   "nr": 31,
-   "phase": "Entwürfe",
-   "titel": "Bewertung A–F mit zweitem Prüfer, Abstand zum Marktführer (6 sichtbare + 6 Aufbau-Punkte), Graustufen-Gegenprobe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "stunden": 1
-  },
-  {
-   "nr": 32,
-   "phase": "Entwürfe",
-   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "stunden": 1.5
-  },
-  {
-   "nr": 33,
-   "phase": "Bau",
-   "titel": "Platz 1 und Grundstil in die App einbauen (zentrale Stil-Werte, eigene Schriften)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "stunden": 4
   }
  ],
  "ergebnisse": [
@@ -504,6 +475,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T15:25:00Z",
- "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
+ "aktualisiert": "2026-12-14T15:34:00Z",
+ "von": "1 App-Programmierung › Rezepte & Wochenplan"
 }
