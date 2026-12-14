@@ -91,14 +91,14 @@ Teil 2 tut bei diesen Weckern nichts mehr.
   `docs/qualitaet/gegenlesen/eingabe/name-fundwert-auftrag.md`, Zeile `frage-name-fundwert-1` (cznay1). Hürden in HUERDEN.md eingetragen.
 
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
-1. Prüflauf des letzten Pushs prüfen (Job „App bauen (Fundwert)“ muss laufen), Fehler beheben.
+1. Lauf 49382143846 (e800e645): „App bauen“ war in der Warteschlange abgebrochen (kein Rechner frei, kein Code-Fehler) → 22:15 Wien erneut angestoßen (Versuch 2). Prüfen (Job „App bauen (Fundwert)“ muss laufen), Fehler beheben.
 2. Astra-Namen abholen: `git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-name-fundwert-1.md` (cznay1). Gemeinsame Rangliste in `marke/NAME.md`,
    bei Uneinigkeit Runde 2 (Zeile `frage-name-fundwert-2`), höchstens 3 Runden, dann übernehmen: Anzeigename (`project.yml` CFBundleDisplayName,
    `navigationTitle("Fundwert")` in DiscoverView, Texte mit „Fundwert“), App-Symbol aus dem gewählten SVG (`scripts/make_icon.py` nur benutzen, nicht ändern),
    Grundstil Inventarkarte ⇄ Scherenschnitt nach Markenidee entscheiden. Bundle-ID bleibt.
 3. Profil „Stammblatt“ ist Kern-Profil (`CoreSettingsView`) → nur, was über Rezept/Texte geht; Rest als Kern-Wunsch melden.
-4. Sammlung: echte Fotos statt Symbole prüfen, Gesamtspanne mit „Summe der Einzelschätzungen, kein Versicherungswert“.
-5. Fragen: Antwort gegliedert („Auf dem Foto erkennbar“ / „Bleibt offen“ / „So prüfen Sie weiter“) braucht Proxy-Rezept `proxy/src/recipes/antique.ts` (Feld `answer`).
+4. (erledigt 22:20) Sammlung zeigt Fotos (`FindThumb`) und „Summe der geschätzten Spannen, kein fester Wert“ schon.
+5. (erledigt 22:20) Fragen: Rezept `proxy/src/recipes/antique.ts` verlangt die Antwort in drei Absätzen („Visible in the photos:“ / „Still open:“ / „How to check further:“ in der Antwortsprache); Proxy-Tests 92/92. Wirkt erst nach Veröffentlichung des Proxys (`proxy.yml`, macht die Steuerung beim Einmischen).
 6. Recherche-Mindestumfang (SOLL 19:30): Videos 5.1–5.7 „wartet“ (Video-Chat), ≥ 40 Bewertungen, Funktionsliste gegen Astra – nachholen.
 7. Danach TestFlight (`testflight.yml`), Projektseite `koordination/projektseite/projekte/fundwert.json` (cznay1) nach jeder Aufgabe.
 Regeln: kein Push während „App bauen“ läuft; `scripts/aktive_apps.txt` auf diesem Zweig nicht in den Sammelzweig übernehmen; Astra-Läufe nie parallel starten.
