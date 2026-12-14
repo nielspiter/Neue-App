@@ -756,3 +756,13 @@ Inhaber: „… wenn der Computer zugeklappt wird, dass die Arbeit dann weiterge
 Bekräftigt Nachtrag 18:25 für ALLE Projekte (Apps, Apotheken-Gehirn, KI-Baukasten, Milchglas, Hilfsprojekte): nur Cloud-Chats und GitHub Actions; jeder arbeitende
 Chat sorgt dafür, dass er wieder geweckt wird (Konto 2: eigener stündlicher Wecker; Konto 1: Wecker der Steuerung bzw. Tagesrunde); Ergebnisse nach jedem Schritt
 ins Repo, damit ein Nachfolger jederzeit weitermachen kann. Nichts, was nur am Mac läuft, darf andere Arbeit aufhalten.
+
+## Nachtrag 14.12.2026 ca. 20:20 Wien: OpenAI aufgeladen (200 €), Astra-Rückstand nachholen (Inhaber, bindend)
+Inhaber hat 200 € OpenAI-Guthaben aufgeladen: „schaue, wo die Arbeit gestockt hat, wo keine Abstimmung mit ChatGPT stattgefunden hat und hole das nach“.
+1. Kostenrahmen Astra (Design, Name, Logo, Gegenlesen) für alle Apps: das aufgeladene Guthaben (ca. 215 $), ersetzt 80 $. OpenAI-Monatsgrenze 50 € gilt nicht mehr.
+   Erwartung 5–8 $ je App. Bei weniger als 20 $ Rest: nur noch Apps mit dem größten Fortschritt, als Frage melden.
+2. Warteschlange: Alle offenen Zeilen in docs/qualitaet/gegenlesen/anfrage.txt (ca. 60, seit 17:27 Wien wegen leerem Guthaben gescheitert) werden abgearbeitet;
+   je Lauf höchstens 8 Aufträge. Läufe nie parallel anstoßen (sonst werden sie abgebrochen): Wer feststellt, dass offene Zeilen da sind und kein Lauf „Konzept-
+   Gegenlesen“ läuft, startet einen (gh api -X POST repos/nielspiter/Neue-App/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1).
+3. Jeder App-Chat: Ergebnis von Astra abholen (docs/qualitaet/gegenlesen/<name>.md), Runde 2/3 anstoßen, Ergebnis einbauen. Was mit „Astra wartet auf Guthaben“
+   übersprungen wurde, jetzt nachholen (Entwürfe, Abstimmung, Name, Logo, Funktionsliste). Hürde „OpenAI-Guthaben“ in HUERDEN.md und Aufgaben auf erledigt setzen.

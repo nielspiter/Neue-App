@@ -122,3 +122,4 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | schwangerschaft | Schriften Epilogue, Atkinson Hyperlegible | Lizenz | SIL Open Font License, Lizenztext in Resources/Fonts | Chat | erledigt 14.12. |
 | schwangerschaft | Gesundheitsinhalte (Wochentexte, Essens-Urteile, Wehen-Faustregel): keine Diagnose, Quellen | Recht (Medizinprodukt) | Abgrenzung prüfen; fachliches Gegenlesen durch Hebamme (Kosten) | Inhaber | offen |
 | kartenwert | Neuer internationaler App-Name (ersetzt „Kartenwert“, Vorschlag Rarivo): Marken EU/USA, App-Store-Name, Domains | Recht (Marke) | DPMA/EUIPO/USPTO-Suche vor Veröffentlichung | Chat + Inhaber | offen |
+| alle Apps | OpenAI-Guthaben für Astra | Geld | 14.12. 200 € aufgeladen (Inhaber) | Inhaber | erledigt 14.12. 20:20 |
