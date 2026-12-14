@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Astra-Entwürfe und Namensvorschläge abholen, gemeinsame Wahl; parallel Platz 1 bauen (Aufgabe 40).",
+ "naechstes": "Weiter Aufgabe 40 (Karte, Abschuss, Strecke, Ansitz, Ich nach Platz 1); Astra-Entwürfe kommen im übernächsten Gegenlesen-Lauf.",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
@@ -509,7 +509,7 @@
    "titel": "Kein KI-Look: verbotene Standardmuster entfernen, eigene Schrift-Rangordnung, eigene Symbole und Diagramme; Punkt im SOLL; Stilregister um Startaufbau und Diagrammart ergänzen",
    "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "Punkt „Kein KI-Look“ im SOLL (6a) mit Befund der gebauten Fassung; Stilregister um Startaufbau und Diagrammart ergänzt. Umgestaltung (Plus-Menü, Strecke, Ich, Leer-Zustände) folgt mit Aufgabe 40.",
+   "ergebnis": "Punkt „Kein KI-Look“ im SOLL (6a) mit Befund der gebauten Fassung; Stilregister um Startaufbau und Diagrammart ergänzt. Umgestaltung (Plus-Menü, Strecke, Ich, Leer-Zustände) folgt mit Aufgabe 40. Zwei Befunde (Leer-Zustände, Plus-Menü) bereits umgesetzt.",
    "link": "",
    "stunden": 6
   },
@@ -517,9 +517,9 @@
    "nr": 40,
    "phase": "Bau",
    "titel": "Abgestimmten Platz 1 je Bildschirm in die App übernehmen (zentrale Stil-Werte, andere Entwürfe austauschbar)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Teil 1: Plus-Menü als Daumen-Raster, Leer-Hinweise mit Absperrband-Kante statt zentrierter Schablone, Schrift auf Signal-Flächen kontrastgeprüft. Noch nicht kompiliert (GitHub ohne macOS-Rechner).",
    "link": "",
    "stunden": 6
   },
@@ -617,6 +617,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Plus-Menü und Leer-Hinweise im eigenen Stil umgebaut (Platz 1, kein KI-Look)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Eigene Schriften des Grundstils (Anton, Public Sans) in die App eingebaut."
   },
   {
@@ -652,6 +656,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T17:00:00Z",
+ "aktualisiert": "2026-12-14T20:50:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
