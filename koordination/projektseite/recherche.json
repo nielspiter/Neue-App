@@ -33,19 +33,19 @@
   "videos": 46,
   "ziel": 75,
   "ordner": "Handfest",
-  "astra": 3
+  "astra": 4
  },
  "jagdkarte": {
   "videos": 39,
   "ziel": 75,
   "ordner": "JagdKarte",
-  "astra": 0
+  "astra": 1
  },
  "kartenwert": {
   "videos": 39,
   "ziel": 75,
   "ordner": "Kartenwert",
-  "astra": 0
+  "astra": 5
  },
  "mitschrift": {
   "videos": 45,
@@ -75,13 +75,13 @@
   "videos": 32,
   "ziel": 75,
   "ordner": "Wegbuch",
-  "astra": 1
+  "astra": 3
  },
  "einrichten": {
   "videos": 15,
   "ziel": 75,
   "ordner": "Wohnidee",
-  "astra": 2
+  "astra": 3
  },
  "zutatenklar": {
   "videos": 33,
@@ -93,13 +93,13 @@
   "videos": 48,
   "ziel": 75,
   "ordner": "Zyklus",
-  "astra": 1
+  "astra": 2
  },
  "fangbuch": {
   "videos": 21,
   "ziel": 75,
   "ordner": "Fangbuch",
-  "astra": 0
+  "astra": 1
  },
  "wandklar": {
   "videos": 16,
@@ -123,7 +123,7 @@
   "videos": 43,
   "ziel": 75,
   "ordner": "Autolupe",
-  "astra": 0
+  "astra": 1
  },
  "pflanzen": {
   "videos": 37,
@@ -141,7 +141,7 @@
   "videos": 47,
   "ziel": 75,
   "ordner": "Hausakte",
-  "astra": 0
+  "astra": 1
  },
  "laufen": {
   "videos": 31,
@@ -159,19 +159,19 @@
   "videos": 38,
   "ziel": 75,
   "ordner": "Lichtprobe",
-  "astra": 0
+  "astra": 1
  },
  "speicher": {
   "videos": 39,
   "ziel": 75,
   "ordner": "Lichtung",
-  "astra": 0
+  "astra": 1
  },
  "medizinwissen": {
   "videos": 45,
   "ziel": 75,
   "ordner": "MedizinWissen",
-  "astra": 0
+  "astra": 1
  },
  "sammelklagen": {
   "videos": 19,
@@ -207,7 +207,7 @@
   "videos": 45,
   "ziel": 75,
   "ordner": "Preiswacht",
-  "astra": 0
+  "astra": 1
  },
  "hausaufgaben": {
   "videos": 45,
@@ -219,7 +219,7 @@
   "videos": 32,
   "ziel": 75,
   "ordner": "Schaltpult",
-  "astra": 0
+  "astra": 1
  },
  "flugtracker": {
   "videos": 46,
@@ -231,7 +231,7 @@
   "videos": 32,
   "ziel": 75,
   "ordner": "Verabredet",
-  "astra": 0
+  "astra": 1
  },
  "fuehrerschein": {
   "videos": 18,
@@ -243,7 +243,7 @@
   "videos": 35,
   "ziel": 75,
   "ordner": "Wortfang",
-  "astra": 0
+  "astra": 1
  },
  "uebersetzer": {
   "videos": 34,
