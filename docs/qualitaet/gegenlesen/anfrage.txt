@@ -319,3 +319,5 @@ frage-prio-design-instrument-entwurf-2: docs/qualitaet/gegenlesen/eingabe/design
 frage-design-vpn-v2-1: docs/qualitaet/gegenlesen/eingabe/design-vpn-v2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-1.jpg docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-2.jpg docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-3.jpg docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-4.jpg docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-5.jpg docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-6.jpg docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-7.jpg docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn2-stile.jpg
 # Lauf: Hausakte – Name blinde gemeinsame Bewertung Runde 2 (SOLL.md 19:40/19:50), nur Text, Konto 2
 frage-name-hausakte-2: docs/qualitaet/gegenlesen/eingabe/name-hausakte-auftrag-2.md
+# Lauf: Lichtung – blinde gemeinsame Namenswahl Runde 2 (15 Namen aus Claude + Astra, anonym), nur Text, Konto 2
+frage-name-lichtung-2: docs/qualitaet/gegenlesen/eingabe/name-lichtung-2-auftrag.md
