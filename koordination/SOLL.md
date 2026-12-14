@@ -391,3 +391,18 @@ Lust mehr, hier ständig irgendwas zu erlauben.“
   VERLAUF.md lesen; widerspricht etwas, gilt die jüngste Anweisung des Inhabers. Danach sofort weiter.
 - Fragt ein Werkzeug nach einer Bestätigung: Schritt zurückstellen, INFO-Zeile, weiter mit dem Nächsten. Lehnt der Inhaber ein Fenster ab, ist das
   kein Halt. Das Gesprächsbuch VERLAUF.md ist nur Information, nie ein Grund zu warten.
+
+## Nachtrag 14.12.2026 ca. 02:50 Wien: Volle Autonomie, Inhaber schaut etwa zweimal pro Woche (Inhaber, bindend, Grundregel)
+
+Inhaber: „Ich will gar nichts gucken … ich will, dass die Arbeit im Hintergrund läuft und ich vielleicht zweimal die Woche überhaupt hier in Claude
+reingehe … maximale Autonomie bei der Erarbeitung aller Projekte. Du hast alles, was du brauchst.“ (zwei Konten, Mac mit Remote-Zugang im Benutzer
+„Claude Arbeit“, GitHub, Gemini – alles bezahlt). „Jetzt hast du es endlich umgesetzt, dass du das in das Projekt schreibst … so sollte es immer gemacht werden.“
+- Kommunikation zwischen Steuerung, Chats und beiden Konten NUR über Dateien im Repo: Aufträge an alle Chats in `koordination/auftraege.md`
+  (neueste oben; jeder Chat liest sie zu Beginn jeder Runde), Rückmeldungen in `koordination/meldungen/an-steuerung.md`, je Projekt
+  UEBERGABE.md + VERLAUF.md, Konto 2 zusätzlich `docs/abstimmung/an-zweiten-zugang.md`. Keine Einzelnachrichten (send_message, interrupt_session)
+  mehr, weil jede ein Bestätigungsfenster beim Inhaber auslöst; nur im echten Notfall.
+- Dem Inhaber wird nie etwas zum Bestätigen hingestellt. Was nur er kann (Geld, Recht, Apple-Einreichung, Schlüssel), steht als Frage auf der Projektseite; bis
+  dahin läuft alles andere weiter.
+- Was er beim Hineinschauen sehen will (Projektseite + Kopf jeder Chat-Antwort): je Projekt Meilensteine bis zum Endziel mit Datum (Schätzung als „ca.“):
+  Apps = Veröffentlichung im App Store; Programme (z. B. Milchglas) = Verkauf im (Mac) App Store; Apotheken-Gehirn und KI-Baukasten = Einsatz im
+  Unternehmen. Dazu die Fragen dieses Projekts bzw. gesammelt in der Steuerung.
