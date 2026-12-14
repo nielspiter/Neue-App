@@ -1,406 +1,413 @@
 {
- "id": "uebersetzer",
- "name": "Zeilenweise (Übersetzer für alte Handschrift)",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
- "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
- "aktualisiert": "2026-12-14 21:15 Wien",
- "von": "1 App-Programmierung › Übersetzer (Konto 2)",
- "ampel": "gruen",
- "fortschritt": 26,
- "stand": "Leitbild, Soll, Aufbau-Variante, Proxy-Rezept und eigene Entwürfe fertig (Empfehlung Stil „Lichttisch“). Astra-Entwürfe laufen; danach gemeinsame Wahl und Bau. Blinder Zweitprüfer einig auf allen 7 Bildschirmen. Bau übernimmt „Übersetzer (Teil 2)“.",
- "stand_datum": "2026-12-14",
- "naechstes": "Astra-Entwürfe einlesen, Blindbewertung, Platz 1 bauen.",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "iTranslate: US-Führer und DE-Platz 1, Markt US 90,4 Mio. $, DE 95.089 Bewertungen (Kategorie)",
-   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "nur über Suchauszüge (Store gesperrt): 200 Mio. Downloads, Pro 9,99 $/Monat, 99,99 $/Jahr",
-   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe/Testberichte: Pro sperrt Offline, Gespräch, Webseiten",
-   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Beklagt: Abo-Sperren, Preiserhöhungen, Abbuchungsstreit, Kamera liest falsch",
-   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "läuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Auftrag an Video-Chat gestellt",
-   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste in LEITBILD.md 3",
-   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menüleiste, Start, Kamera, Bezahlseite in LEITBILD.md 3",
-   "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md: Nische alte Handschrift, Pflicht P1–P10, Vorsprung V1–V4, Kein KI-Look",
-   "link": "Apps/Zeilenweise/SOLL.md (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Aufbau-Variante classic/counter/rows/straightToScan/comparison/beam (APP.md)",
-   "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten (Empfehlung Stil Lichttisch)",
-   "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "läuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Entwurfsauftrag in der Warteschlange (Konzept-Gegenlesen)",
-   "link": ""
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 je Bildschirm nach A–F (92–96 Punkte), bewertung.md; blinder Zweitprüfer einig auf 7/7, Urteil „Agentur“, Graustufen „klar andere App“ (entwuerfe/abstimmung.md)",
-   "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "vorab freigegeben (SOLL.md 18:15 A / 17:00): Platz 1 wird gebaut",
-   "link": ""
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "läuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Proxy-Rezept zeilenweise.ts mit Tests fertig (94/94 grün); App-Ordner folgt",
-   "link": ""
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 30,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Apple 4.3 – Übersetzer-Kategorie voll, Nische begründen (Prüfnotiz)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 31,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Fotos privater Briefe an KI-Anbieter (Datenblatt, Zustimmung)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Erkennungsgüte Kurrent/Latein mit Beispielseiten belegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Kosten je Seite gegen Preis prüfen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
+  "id": "uebersetzer",
+  "name": "Zeilenweise (Übersetzer für alte Handschrift)",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
+  "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
+  "aktualisiert": "2026-12-14",
+  "von": "1 App-Programmierung › Übersetzer (Konto 2)",
+  "ampel": "gruen",
+  "fortschritt": 26,
+  "stand": "Erste Fassung gebaut mit Platz 1 (Stil „Lichttisch“): Lesen, Ergebnis zeilenweise mit Bildstreifen, Wort-Detail, Mappe, Wörterbuch, Ich; 8 Sprachen mit Sprachauswahl. Prüflauf (CI) läuft. Astra-Entwürfe stehen noch aus; danach gemeinsame Wahl.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Prüflauf grün machen, dann TestFlight; Astra-Ergebnis einlesen und gemeinsam bewerten; Name + Logo mit Astra.",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "iTranslate: US-Führer und DE-Platz 1, Markt US 90,4 Mio. $, DE 95.089 Bewertungen (Kategorie)",
+      "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "nur über Suchauszüge (Store gesperrt): 200 Mio. Downloads, Pro 9,99 $/Monat, 99,99 $/Jahr",
+      "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe/Testberichte: Pro sperrt Offline, Gespräch, Webseiten",
+      "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Beklagt: Abo-Sperren, Preiserhöhungen, Abbuchungsstreit, Kamera liest falsch",
+      "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Auftrag an Video-Chat gestellt",
+      "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste in LEITBILD.md 3",
+      "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menüleiste, Start, Kamera, Bezahlseite in LEITBILD.md 3",
+      "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md: Nische alte Handschrift, Pflicht P1–P10, Vorsprung V1–V4, Kein KI-Look",
+      "link": "Apps/Zeilenweise/SOLL.md (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Aufbau-Variante classic/counter/rows/straightToScan/comparison/beam (APP.md)",
+      "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten (Empfehlung Stil Lichttisch)",
+      "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra-Entwurfsauftrag in der Warteschlange (Konzept-Gegenlesen)",
+      "link": ""
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 je Bildschirm nach A–F (92–96 Punkte), bewertung.md; blinder Zweitprüfer einig auf 7/7, Urteil „Agentur“, Graustufen „klar andere App“ (entwuerfe/abstimmung.md)",
+      "link": "Apps/Zeilenweise/entwuerfe/ (Zweig claude/uebersetzer-leitbild)",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "vorab freigegeben (SOLL.md 18:15 A / 17:00): Platz 1 wird gebaut",
+      "link": ""
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Zeilenweise nach Restlos-Muster, Rezept, Modelle passend zum Proxy-Schema",
+      "link": ""
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lesen mit Lesbarkeits-Lineal, Zeilen-Streifen, Weiterlesen, Personen-Reiter",
+      "link": ""
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Foto (bis 4 Seiten) → Ergebnis zeilenweise, Wort-Detail mit Lesarten, Vorlesen, Kopieren, PDF, Mappe",
+      "link": ""
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Mappe mit Namen & Daten, Wörterbuch (40 Begriffe offline), Ich als Formblatt",
+      "link": ""
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kern-Bezahlseite (Vergleich), Monat/Jahr/50-Seiten-Paket, 3 Seiten frei, Zustimmung",
+      "link": ""
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "8 Sprachen + Sprachauswahl unter Ich, check_strings grün, privacy/support",
+      "link": ""
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "läuft",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 30,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Apple 4.3 – Übersetzer-Kategorie voll, Nische begründen (Prüfnotiz)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 31,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Fotos privater Briefe an KI-Anbieter (Datenblatt, Zustimmung)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Erkennungsgüte Kurrent/Latein mit Beispielseiten belegen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Kosten je Seite gegen Preis prüfen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-14",
+      "status": "erledigt",
+      "schaetzung": false
+    },
+    {
+      "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
+      "datum": "2026-12-17",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erkennungs-Probe Kurrent/Latein",
+      "datum": "2026-12-18",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "datum": "2026-12-22",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Einreichen bei Apple (nach Hürden und Ja)",
+      "datum": "2027-01-15",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-01-25",
+      "status": "offen",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Nische gegenüber Apple Übersetzen nötig."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme: Nische alte Handschrift lesen und übersetzen; Arbeitsname Zeilenweise"
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14 20:20",
+      "text": "Gestartet: Leitbild iTranslate, Soll-Konzept, Hürden eingetragen"
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild und Soll",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Zeilenweise/SOLL.md",
+      "zweig": "claude/uebersetzer-leitbild"
+    },
+    {
+      "titel": "Entwürfe (Auswahlseite)",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Zeilenweise/entwuerfe/auswahl.html",
+      "zweig": "claude/uebersetzer-leitbild"
+    },
+    {
+      "titel": "Erste Fassung (Quelltext)",
+      "fassung": "1.0.0 (1)",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Zeilenweise",
+      "zweig": "claude/uebersetzer-leitbild"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id": "Konto optional (vermutet)",
+    "icloud_abgleich": "Verlauf/Favoriten über Konto (vermutet)",
+    "webversion": "ja (Text-Übersetzer)",
+    "folge": "2. Schritt: Mappe über iCloud des Nutzers; Web nur bei Nachfrage"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-14",
-   "status": "erledigt",
-   "schaetzung": false
-  },
-  {
-   "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
-   "datum": "2026-12-17",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erkennungs-Probe Kurrent/Latein",
-   "datum": "2026-12-18",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-22",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Einreichen bei Apple (nach Hürden und Ja)",
-   "datum": "2027-01-15",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-01-25",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Nische gegenüber Apple Übersetzen nötig."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme: Nische alte Handschrift lesen und übersetzen; Arbeitsname Zeilenweise"
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14 20:20",
-   "text": "Gestartet: Leitbild iTranslate, Soll-Konzept, Hürden eingetragen"
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild und Soll",
-   "fassung": "1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Zeilenweise/SOLL.md",
-   "zweig": "claude/uebersetzer-leitbild"
-  },
-  {
-   "titel": "Entwürfe (Auswahlseite)",
-   "fassung": "1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Zeilenweise/entwuerfe/auswahl.html",
-   "zweig": "claude/uebersetzer-leitbild"
-  }
- ],
- "leitbild_info": {
-  "apple_id": "Konto optional (vermutet)",
-  "icloud_abgleich": "Verlauf/Favoriten über Konto (vermutet)",
-  "webversion": "ja (Text-Übersetzer)",
-  "folge": "2. Schritt: Mappe über iCloud des Nutzers; Web nur bei Nachfrage"
- }
 }
