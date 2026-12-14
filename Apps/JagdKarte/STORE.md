@@ -134,7 +134,7 @@ PREMIUM
 • Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 • Privacy policy: https://nielspiter.github.io/Neue-App/jagdkarte/privacy.html
 
-**Keywords (99):** hunting,hunter,high seat,stalking,game log,trail camera,bait site,moon phase,twilight,roe deer,boar
+**Keywords (91):** hunter,high seat,stalking,game log,trail camera,bait site,moon phase,twilight,roe deer,boar
 
 **What's new in this version:** First version: draw your hunting ground, place high seats and facilities, "Which stand fits today?", shooting light and moon, harvests and sightings by hunting year, 8 languages.
 
@@ -326,7 +326,7 @@ PREMIUM
 • Termos de utilização: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 • Privacidade: https://nielspiter.github.io/Neue-App/jagdkarte/privacy.html
 
-**Palavras-chave (97):** caçador,espera,posto,torre de caça,ceva,montaria,foto-armadilha,crepúsculo,lua,corço,javali,veado
+**Palavras-chave (83):** caçador,espera,posto,ceva,montaria,foto-armadilha,crepúsculo,lua,corço,javali,veado
 
 **Novidades desta versão:** Primeira versão: desenhar zona de caça, colocar torres e instalações, «Que posto serve hoje?», luz de tiro e lua, abates e avistamentos por época, 8 idiomas.
 
@@ -374,7 +374,7 @@ PREMIUM
 • Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 • Privacy: https://nielspiter.github.io/Neue-App/jagdkarte/privacy.html
 
-**Trefwoorden (90):** jacht,jager,aanzit,hoogzit,kansel,lokplaats,wildcamera,drijfjacht,bersjacht,maan,ree,zwijn
+**Trefwoorden (82):** jacht,jager,aanzit,kansel,lokplaats,wildcamera,drijfjacht,bersjacht,maan,ree,zwijn
 
 **Nieuw in deze versie:** Eerste versie: jachtveld tekenen, hoogzitten en voorzieningen plaatsen, ‘Welke hoogzit past vandaag?’, schietlicht en maan, afschot en waarnemingen per jachtjaar, 8 talen.
 
@@ -422,7 +422,7 @@ PREMIUM
 • Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 • Prywatność: https://nielspiter.github.io/Neue-App/jagdkarte/privacy.html
 
-**Słowa kluczowe (95):** polowanie,myśliwy,zasiadka,ambona,nęcisko,fotopułapka,podchód,zmierzch,księżyc,sarna,dzik,jeleń
+**Słowa kluczowe (86):** polowanie,myśliwy,zasiadka,ambona,nęcisko,fotopułapka,podchód,księżyc,sarna,dzik,jeleń
 
 **Nowości w tej wersji:** Pierwsza wersja: rysowanie łowiska, ambony i urządzenia na mapie, „Która ambona pasuje dziś?”, światło do strzału i księżyc, pokot i obserwacje według roku łowieckiego, 8 języków.
 
