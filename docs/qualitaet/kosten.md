@@ -91,3 +91,4 @@
 | Ton-Abschrift ww-niels-1207 | whisper-1 | 16.7 Min | ca. 0.1 $ |
 | 2026-12-14 15:19 UTC | Konzept-Gegenlesen | 1 | 0.61 $ |
 | 2026-12-14 15:22 UTC | Konzept-Gegenlesen | 6 | 2.90 $ |
+| 2026-12-14 15:57 UTC | Konzept-Gegenlesen | 6 | 4.18 $ |
