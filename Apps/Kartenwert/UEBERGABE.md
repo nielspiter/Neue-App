@@ -3,6 +3,17 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 5 – Stand 14.12. ca. 23:45 Wien (neueste):** Auftrag 23:25 **Projektstandard Design** (`koordination/DESIGN_STANDARD.md`, Vorrang vor allen älteren
+Stilregeln) → „Grading-Etikett“ ist verboten (Etiketten, Stempel, Großbuchstaben-Köpfe, dicke Rahmen). Umgestellt (Commit 13ba4c63): `Style.swift` Farben
+Weiß/#F6F7F9 (dunkel #0B0B0F), Systemschrift (SF Pro, Zahlen/Titel Rounded, über `UIFontMetrics` mitwachsend), Radius 20, Linien #ECEDF0 1 pt, Schatten 5 %,
+Pillenknöpfe, Umschalter als Pille, Sucher-Feld hell rot getönt (`acTint`), Urteil als helle Pille, Wertband feine Pille, `BarcodeEdge` leer, Beleg ohne
+Zickzack, alle `.uppercased` entfernt; Recipe theme `.elevated`/`.capsule`/`.semibold`. Akzent Signalrot #D7263D im Stilregister (cznay1) eingetragen.
+Encode-Schriften liegen noch in Resources/Fonts (unbenutzt; bei Gelegenheit samt `UIAppFonts` entfernen). **Prüflauf CI 49410590692** läuft →
+Fehler beheben / bei Grün TestFlight. **Danach Pflicht (Standard Abschnitt 4/5):** Bildschirmfotos aus der CI holen, Blindtest Claude-Unter-Agent + Astra
+(Cal-AI-Fragen a–c, Auftrag als `frage-design-kartenwert-3` mit Bildern), Astra entwirft mit, bis 3 Runden; Ergebnis als
+`koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json`. Astra Runde 2 (Fundstück vs. Etikett) ist damit überholt – Bericht nur noch als Anregung.
+App-Symbol (rotes Preisschild auf Grau) passt zum Akzent; bei Astra-Runde mitprüfen.
+
 **Teil 5 – Stand 14.12. ca. 22:50 Wien:** **Name + Symbol entschieden: „Valtago“** (Astra 19, Claude 19 → Einigung Runde 1; `marke/ergebnis.md`),
 App-Symbol = Astra-Symbol A (`marke/astra/logo-a-valtago.svg`, Bild in `Resources/Assets.xcassets/AppIcon.appiconset/icon.png`). Geändert: Anzeigename
 (project.yml, Recipe `displayName`), „Kartenwert“ in allen 8 Sprachen. Bundle-/Abo-Kennungen und Ordnername bleiben. STORE.md: DE/EN-Name neu, FR–PL noch
