@@ -5,8 +5,8 @@ Zeitmarken, Suche in allen Gesprächen, Ordner. Alles bleibt auf dem iPhone (Spr
 Marktführer: Otter (blau, Otter-Figur), Notta, Just Press Record (rot), Apple Sprachmemos (rote Tonwelle auf Schwarz), Whisper Notes.
 **Name entschieden: FONOTINTA** (Claude + Astra einig, frage-name-wortlaut-1): „fono“ (Ton) + „tinta“ (Tinte) – was gesagt wird, wird zu Tinte.
 Markenidee: „Was gesagt wird, wird zu Tinte – Wort für Wort, nur auf Ihrem iPhone.“
-Grundstil „Hellzeile“ (Projektstandard): Grund Weiß/kühles Hellgrau #F6F7F9, weiße Karten, SF Pro, Pillen-Knöpfe schwarz, EINE Akzentfarbe Aufnahme-Orange #FF6B1A
-(= „frische Tinte“), Markenzeichen: feine orange Zeitspalte links neben jeder Abschrift. Dunkel: #0B0B0F.
+Grundstil „Hellzeile“ (Projektstandard): Grund fast Weiß #FAFAFB, weiße Flächen mit Haarlinie, Pillen-Knöpfe schwarz, EINE Akzentfarbe
+Tintenlila #8A2BD1 (= Farbe der Kopiertinte; Schrift Gantari), Markenzeichen: feine lila Zeitspalte + Zeilen-Zeichen (senkrechter Strich + Punkt) links neben jeder Abschrift. Dunkel: #0B0B0F.
 
 Liefere:
 1. **Zuerst unabhängig** mindestens 3 eigene App-Symbole für **Fonotinta** als SVG (viewBox 0 0 1024 1024, volle Fläche ohne eigene Rundung, flach, kein Verlauf/Glanz,
