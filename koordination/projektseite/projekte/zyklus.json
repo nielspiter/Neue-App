@@ -1,10 +1,10 @@
 {
- "stand": "Konto 2 hat übernommen (14.12. abends). Erster Bau-Lauf auf GitHub läuft; Entwürfe werden nach den neuen Design-Regeln neu gemacht (5 eigene Grundstile, Abstimmung mit Astra).",
+ "stand": "Erste Fassung im eigenen Stil „Taschenkalender“ gebaut; Prüflauf auf GitHub grün (Bau + 13 Tests). Für TestFlight fehlen App-ID und App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
- "ampel": "gelb",
- "fortschritt": 50,
- "naechstes": "Neue Entwürfe + Astra-Abstimmung, dann App auf Platz 1 umstellen; Testversion ca. 18.12.",
- "niels_muss": "Nichts – Platz 1 nach der Astra-Abstimmung gilt als von Ihnen freigegeben.",
+ "ampel": "gruen",
+ "fortschritt": 60,
+ "naechstes": "Astra-Abstimmung (Design, Name, Symbol) einarbeiten; TestFlight, sobald App-Eintrag da ist.",
+ "niels_muss": "Für die Testversion: in App Store Connect einen App-Eintrag für com.nielspiter.zyklus anlegen und den Workflow „Apple einrichten“ einmal starten (oder freigeben).",
  "leitbild": "Flo",
  "leitbild_info": {
   "apple_login": "ja (Anmeldung mit Apple möglich, Suchauszug)",
@@ -454,19 +454,20 @@
    "nr": 35,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 49327815107 (claude/zyklus-lauf, Stil Taschenkalender)",
+   "ergebnis": "Lauf 49327815107 grün: Bau + 13 Tests ohne Fehler (Stil Taschenkalender)",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 36,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
+   "status": "wartet",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Braucht App-ID com.nielspiter.zyklus (Workflow „Apple einrichten“) und den App-Eintrag in App Store Connect – beides nur durch Sie freigebbar/anlegbar.",
    "link": "",
    "stunden": 2
   },
@@ -586,6 +587,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Prüflauf grün: Bau + 13 Tests (neuer Stil). TestFlight wartet auf App-Eintrag bei Apple."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Recherche nachgeholt (78 Quellen, 61 Bewertungen, 52 Funktionen), 20 Videos beantragt; Namensvorschläge (international) und Symbole."
   },
   {
@@ -617,6 +622,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14 17:45 Wien",
+ "aktualisiert": "2026-12-14 17:55 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
