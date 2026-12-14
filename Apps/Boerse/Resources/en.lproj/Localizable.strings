@@ -234,3 +234,11 @@
 "profile.lock.footer" = "When opened, the app asks for Face ID, Touch ID or your passcode. Helpful when others hold your iPhone.";
 "amounts.hide" = "Hide amounts";
 "amounts.show" = "Show amounts";
+"payouts.figures" = "Figures";
+"payouts.last12" = "Last 12 months";
+"payouts.permonth" = "Average per month";
+"payouts.yoc" = "Yield on your cost";
+"payouts.figures.note" = "From the credits you added. A statement, not a recommendation.";
+"payouts.month.none" = "No credit this month.";
+"payouts.month.expected" = "Expected as last year, not yet credited.";
+"payouts.expected.note" = "Dashed: expected as last year (assumption from your own credits). Tap a month to see who paid.";

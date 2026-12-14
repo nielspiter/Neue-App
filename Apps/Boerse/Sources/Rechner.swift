@@ -296,6 +296,33 @@ enum Rechner {
         return monate
     }
 
+    /// Erwartete Ausschüttungen „wie im Vorjahr“: für das laufende Jahr die Vorjahresbeträge der noch kommenden Monate
+    /// (ab dem Monat nach `stichtag`), sonst null. Reine Annahme aus den eigenen Gutschriften, keine Marktdaten.
+    static func erwartetProMonat(_ buchungen: [BuchungsDaten], jahr: Int, stichtag: Date, calendar: Calendar = .current) -> [Double] {
+        guard calendar.component(.year, from: stichtag) == jahr else { return Array(repeating: 0, count: 12) }
+        let vorjahr = ausschuettungenProMonat(buchungen, jahr: jahr - 1, calendar: calendar)
+        let monat = calendar.component(.month, from: stichtag)
+        return vorjahr.enumerated().map { $0.offset + 1 > monat ? $0.element : 0 }
+    }
+
+    /// Ausschüttungs-Kennzahlen in Worten: letzte 12 Monate, im Schnitt pro Monat, Ertrag auf den Einstand.
+    struct AusschuettungsKennzahlen: Equatable {
+        var letzte12: Double
+        var proMonat: Double { letzte12 / 12 }
+        /// Prozent (0–100) auf den Einstand des heutigen Depots; nil ohne Einstand.
+        var aufEinstand: Double?
+    }
+
+    static func ausschuettungsKennzahlen(_ buchungen: [BuchungsDaten], positionen: [PositionsDaten], stichtag: Date,
+                                         calendar: Calendar = .current) -> AusschuettungsKennzahlen {
+        let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
+        let summe = buchungen
+            .filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }
+            .reduce(0.0) { $0 + max(0, $1.betrag) }
+        let einstand = einstand(positionen)
+        return AusschuettungsKennzahlen(letzte12: runde(summe), aufEinstand: einstand > 0 ? summe * 100 / einstand : nil)
+    }
+
     /// Einbehaltene Steuern auf Ausschüttungen eines Jahres.
     static func steuernAufAusschuettungen(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
         buchungen

@@ -194,6 +194,24 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(nurVerlust.verbraucht, 0, accuracy: 0.001)
     }
 
+    func testExpectedPayoutsAndFigures() {
+        let buchungen = [
+            BuchungsDaten(datum: date(2025, 3, 20), art: .ausschuettung, isin: "A", betrag: 50),
+            BuchungsDaten(datum: date(2025, 9, 20), art: .ausschuettung, isin: "A", betrag: 60),
+            BuchungsDaten(datum: date(2026, 3, 20), art: .ausschuettung, isin: "A", betrag: 55)
+        ]
+        let stichtag = date(2026, 6, 30)
+        let erwartet = Rechner.erwartetProMonat(buchungen, jahr: 2026, stichtag: stichtag, calendar: calendar)
+        XCTAssertEqual(erwartet[2], 0)       // März liegt schon zurück
+        XCTAssertEqual(erwartet[8], 60)      // September wie im Vorjahr
+        XCTAssertEqual(Rechner.erwartetProMonat(buchungen, jahr: 2025, stichtag: stichtag, calendar: calendar).reduce(0, +), 0)
+        let depot = [PositionsDaten(isin: "A", name: "A", art: .etf, stueck: 10, einstand: 2300, kurs: 250, kursStand: stichtag)]
+        let zahlen = Rechner.ausschuettungsKennzahlen(buchungen, positionen: depot, stichtag: stichtag, calendar: calendar)
+        XCTAssertEqual(zahlen.letzte12, 115, accuracy: 0.001)
+        XCTAssertEqual(zahlen.proMonat, 115.0 / 12, accuracy: 0.001)
+        XCTAssertEqual(zahlen.aufEinstand ?? 0, 5, accuracy: 0.001)
+    }
+
     func testSpreadByCountry() {
         let depot = [
             position("A", art: .etf, wert: 6000, land: LandName.welt, anbieter: "Vanguard"),

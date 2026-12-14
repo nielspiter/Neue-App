@@ -234,3 +234,11 @@
 "profile.lock.footer" = "All’apertura l’app chiede Face ID, Touch ID o il codice. Utile quando altri hanno in mano il suo iPhone.";
 "amounts.hide" = "Nascondi importi";
 "amounts.show" = "Mostra importi";
+"payouts.figures" = "Cifre";
+"payouts.last12" = "Ultimi 12 mesi";
+"payouts.permonth" = "In media al mese";
+"payouts.yoc" = "Rendimento sul suo costo";
+"payouts.figures.note" = "Dagli accrediti inseriti. Constatazione, non raccomandazione.";
+"payouts.month.none" = "Nessun accredito questo mese.";
+"payouts.month.expected" = "Atteso come l’anno scorso, non ancora accreditato.";
+"payouts.expected.note" = "Tratteggiato: atteso come l’anno scorso (ipotesi dai suoi accrediti). Tocchi un mese per vedere chi ha pagato.";

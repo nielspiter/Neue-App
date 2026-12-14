@@ -234,3 +234,11 @@
 "profile.lock.footer" = "Ao abrir, a app pede Face ID, Touch ID ou o seu código. Útil quando outras pessoas têm o seu iPhone.";
 "amounts.hide" = "Ocultar valores";
 "amounts.show" = "Mostrar valores";
+"payouts.figures" = "Números";
+"payouts.last12" = "Últimos 12 meses";
+"payouts.permonth" = "Média por mês";
+"payouts.yoc" = "Rendimento sobre o seu custo";
+"payouts.figures.note" = "Dos créditos registados. Constatação, não recomendação.";
+"payouts.month.none" = "Sem crédito neste mês.";
+"payouts.month.expected" = "Esperado como no ano passado, ainda não creditado.";
+"payouts.expected.note" = "Tracejado: esperado como no ano passado (hipótese a partir dos seus créditos). Toque num mês para ver quem pagou.";

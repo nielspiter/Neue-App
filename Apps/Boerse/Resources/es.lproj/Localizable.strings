@@ -234,3 +234,11 @@
 "profile.lock.footer" = "Al abrirla, la app pide Face ID, Touch ID o su código. Útil cuando otras personas tienen su iPhone.";
 "amounts.hide" = "Ocultar importes";
 "amounts.show" = "Mostrar importes";
+"payouts.figures" = "Cifras";
+"payouts.last12" = "Últimos 12 meses";
+"payouts.permonth" = "Media por mes";
+"payouts.yoc" = "Rentabilidad sobre su coste";
+"payouts.figures.note" = "Según los abonos registrados. Constatación, no recomendación.";
+"payouts.month.none" = "Sin abono este mes.";
+"payouts.month.expected" = "Esperado como el año pasado, aún no abonado.";
+"payouts.expected.note" = "Discontinuo: esperado como el año pasado (supuesto a partir de sus abonos). Toque un mes para ver quién pagó.";

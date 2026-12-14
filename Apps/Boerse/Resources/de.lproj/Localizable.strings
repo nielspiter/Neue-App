@@ -234,3 +234,11 @@
 "profile.lock.footer" = "Beim Öffnen fragt die App nach Face ID, Touch ID oder Ihrem Gerätecode. Hilft, wenn andere Ihr iPhone in der Hand haben.";
 "amounts.hide" = "Beträge ausblenden";
 "amounts.show" = "Beträge zeigen";
+"payouts.figures" = "Kennzahlen";
+"payouts.last12" = "Letzte 12 Monate";
+"payouts.permonth" = "Im Schnitt pro Monat";
+"payouts.yoc" = "Ertrag auf Ihren Einstand";
+"payouts.figures.note" = "Aus Ihren erfassten Gutschriften. Feststellung, keine Empfehlung.";
+"payouts.month.none" = "In diesem Monat keine Gutschrift.";
+"payouts.month.expected" = "Erwartet wie im Vorjahr, noch nicht gutgeschrieben.";
+"payouts.expected.note" = "Gestrichelt: erwartet wie im Vorjahr (Annahme aus Ihren eigenen Gutschriften). Monat antippen: wer gezahlt hat.";

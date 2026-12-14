@@ -234,3 +234,11 @@
 "profile.lock.footer" = "Przy otwarciu aplikacja prosi o Face ID, Touch ID lub kod. Przydatne, gdy ktoś inny trzyma Pana/Pani iPhone’a.";
 "amounts.hide" = "Ukryj kwoty";
 "amounts.show" = "Pokaż kwoty";
+"payouts.figures" = "Wskaźniki";
+"payouts.last12" = "Ostatnie 12 miesięcy";
+"payouts.permonth" = "Średnio miesięcznie";
+"payouts.yoc" = "Zwrot od ceny zakupu";
+"payouts.figures.note" = "Z dodanych uznań. Stwierdzenie, nie rekomendacja.";
+"payouts.month.none" = "Brak uznania w tym miesiącu.";
+"payouts.month.expected" = "Oczekiwane jak w zeszłym roku, jeszcze nie uznane.";
+"payouts.expected.note" = "Przerywana linia: oczekiwane jak w zeszłym roku (założenie z Pana/Pani uznań). Dotknij miesiąca, by zobaczyć, kto wypłacił.";

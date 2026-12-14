@@ -234,3 +234,11 @@
 "profile.lock.footer" = "Bij openen vraagt de app om Face ID, Touch ID of uw toegangscode. Handig als anderen uw iPhone vasthouden.";
 "amounts.hide" = "Bedragen verbergen";
 "amounts.show" = "Bedragen tonen";
+"payouts.figures" = "Kerncijfers";
+"payouts.last12" = "Laatste 12 maanden";
+"payouts.permonth" = "Gemiddeld per maand";
+"payouts.yoc" = "Rendement op uw aankoopwaarde";
+"payouts.figures.note" = "Uit uw ingevoerde bijschrijvingen. Vaststelling, geen advies.";
+"payouts.month.none" = "Geen bijschrijving deze maand.";
+"payouts.month.expected" = "Verwacht zoals vorig jaar, nog niet bijgeschreven.";
+"payouts.expected.note" = "Gestippeld: verwacht zoals vorig jaar (aanname uit uw eigen bijschrijvingen). Tik op een maand om te zien wie betaalde.";
