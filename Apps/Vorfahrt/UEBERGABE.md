@@ -18,8 +18,12 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
 ## Stand Teil 2 (14.12. ~22:30 Wien)
 - Erledigt: marke/ Claude-Seite (namen-claude.md: Platz 1 Zebro 16, Semaro 16, Kurso 15; 3 Symbole, Empfehlung Symbol 2 „Etappe“; render.js).
   Fragen 71 → 120 (tools/fragen.py; Einheit darf (de,en)-Paar sein). Astra-Ergebnisse (Name, Design) noch nicht da.
-- Prüflauf 49336526094: GRÜN (Bau + Tests, Stand 71 Fragen). TestFlight-Lauf 49390486075 angestoßen (14.12. ~22:00 Wien); Ergebnis prüfen,
+- Prüflauf 49336526094: GRÜN (Bau + Tests, Stand 71 Fragen). TestFlight-Lauf 49390486075 angestoßen (14.12. ~22:00 Wien, Stand vor den Filtern); Ergebnis prüfen,
   bei Fehler Log lesen (gh api …/actions/runs/49390486075/jobs). Astra-Name/Design: Ergebnisse noch nicht in docs/qualitaet/gegenlesen/.
+
+- Neu: Video-Abgleich (SOLL.md 9c), Filter „Zahlenfragen“/„noch nie gesehen“ in TopicsView (+2 Texte, 176 Schlüssel).
+  Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
+- Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
 ## Für den Nachfolger „… (Teil 2)“ (Stand 14.12. ~22:00 Wien)
 1. Prüflauf: Lauf 49336526094 (Zweig claude/fuehrerschein-leitbild-lauf) auswerten. Grün → TestFlight anstoßen (.github/workflows/testflight.yml,
