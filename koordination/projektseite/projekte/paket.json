@@ -3,7 +3,7 @@
   "zustaendig": "Konto 1",
   "leitbild": "pkge (Abgleich Parcel)",
   "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
-  "aktualisiert": "2026-12-14 16:30 Wien",
+  "aktualisiert": "2026-12-14 17:30 Wien",
   "von": "1 App-Programmierung › Paket-Verfolgung (Konto 2)",
   "links": [
     {
@@ -31,10 +31,10 @@
   ],
   "ampel": "gelb",
   "fortschritt": 60,
-  "stand": "Konto 2 hat übernommen. Neue Entwürfe nach Ihren Design-Regeln: 5 eigene Stilwelten, neuer Platz 1 je Bildschirm (Grundstil „Briefmarke“), blinde Prüfung bestanden („wie von einer Agentur“, klar andere App als pkge). App darauf umgebaut, Probebau läuft; Astra-Abstimmung in der Schlange.",
+  "stand": "Astra hat unseren neuen Entwurf „Briefmarke“ als besten gewählt (6 von 8 Bildschirmen, klar andere App als pkge, „wie von einer Agentur“) und konkrete Verbesserungen genannt; diese werden jetzt eingebaut. Neu: internationaler Name nötig (Paketlotse ist deutsch).",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll steht; Bau begonnen.",
-  "naechstes": "Astra-Ergebnis einarbeiten, Sendungs- und Hinzufügen-Bildschirm im neuen Aufbau, dann Testversion (wartet auf App-Eintrag bei Apple).",
+  "naechstes": "Verbesserungen aus der Astra-Runde einbauen, internationalen Namen finden (Claude + Astra), Probebau prüfen.",
   "niels_muss": "App-Eintrag in App Store Connect anlegen (3 Minuten, Anleitung in der Frage paket-appstore-eintrag).",
   "meilensteine": [
     {
@@ -489,7 +489,7 @@
       "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
       "status": "in Arbeit",
       "datum": "2026-12-14",
-      "ergebnis": "Runde 1 in der Schlange (frage-design-paket-1)",
+      "ergebnis": "Runde 1: Sieger Briefmarke, Einigung nach Stellungnahme; Bau-Liste in abstimmung.md; Runde 2 nach Überarbeitung",
       "link": "Apps/Paketlotse/entwuerfe/stil2/abstimmung.md",
       "stunden": 1
     },
@@ -510,6 +510,16 @@
       "status": "offen",
       "datum": "",
       "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 38,
+      "phase": "Marke",
+      "titel": "Internationaler Name, Markenidee, Logo (SOLL.md 19:40/19:50)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "Paketlotse ist deutsch → neuer Name nötig",
       "link": "",
       "stunden": 2
     }

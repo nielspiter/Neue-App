@@ -174,3 +174,4 @@ GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-We
 - 2026-12-14 00:35 UTC · Steuerung Konto 2 · Wochenverbrauch: ca. 2 % laut Inhaber 14.12. 01:50 Wien; Werkzeug zeigt nur 5-h-Status: erlaubt · aktiv: Kartenwert/Wandklar, Blutdruck, Mitschrift, Jagd-Karte, Bibel & Glaube, Fangbuch · Warteschlange: Trainings-Tagebuch, Angebote & E-Rechnung, Schlaf-Tagebuch
 - 2026-12-14 15:14 UTC · 1 App-Programmierung › Fahrtenbuch (Konto 2) · aktiv (Übernahme, Entwürfe neu nach SOLL 15:40–18:15)
 - 2026-12-14 15:30 UTC · 1 App-Programmierung › Paket-Verfolgung (Konto 2) · aktiv (Übernahme, Entwürfe Runde 2, App-Umbau, Probebau läuft)
+- 2026-12-14 16:30 UTC · 1 App-Programmierung › Paket-Verfolgung (Konto 2) · aktiv (Astra Runde 1 ausgewertet, Prüflauf wartet auf Mac)
