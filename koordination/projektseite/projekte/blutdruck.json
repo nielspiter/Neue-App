@@ -15,8 +15,8 @@
   "stand": "2026-12-14"
  },
  "ampel": "gruen",
- "fortschritt": 55,
- "stand": "Erste Fassung nach Platz 1 gebaut (Heute, Eintragen, Verlauf, Bericht mit PDF/CSV, Ich). Sprachauswahl mit 8 Sprachen eingebaut, Übersetzungen laufen. Erster Prüflauf auf GitHub läuft.",
+ "fortschritt": 60,
+ "stand": "Erste Fassung nach Platz 1 gebaut, jetzt mit Sprachauswahl und Texten in 8 Sprachen (gegengelesen). Erster Prüflauf auf GitHub wartet auf einen Mac-Rechner.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
  "naechstes": "Prüflauf auswerten und Fehler beheben, 8 Sprachen fertig, dann Testversion auf TestFlight.",
@@ -43,7 +43,7 @@
   {
    "titel": "Erste Fassung in 8 Sprachen",
    "soll": "Heute, Eintragen, Verlauf, Bericht, Ich; Sprachauswahl",
-   "ist": "gebaut, Prüflauf läuft",
+   "ist": "gebaut, 8 Sprachen gegengelesen, Prüflauf läuft",
    "status": "laeuft",
    "datum": "2026-12-15",
    "schaetzung": true,
@@ -307,21 +307,23 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Sprachauswahl, Datenblatt",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Sprachauswahl im Profil gebaut; Übersetzungen FR–PL in Arbeit",
+   "ergebnis": "Sprachauswahl im Profil + Texte in 8 Sprachen, check_strings grün",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/Sources/L10n.swift",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 21,
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "zweites Modell gegengelesen, 5 Korrekturen (es 1, pt 1, nl 2, pl 1)",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 22,
