@@ -21,7 +21,7 @@
  "stand": "Konto 2: Entwürfe Fassung 4 (Grundriss) fertig und eingebaut; Astra-Abstimmung und Astra-Entwürfe eingereiht (Warteschlange staut, gemeldet); Prüflauf wartet auf CI-Liste.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Astra-Antworten einarbeiten; Prüflauf, sobald Wohnidee in der CI-Liste steht.",
+ "naechstes": "Astra-Antworten (Design, Entwürfe, Name) einarbeiten; dann Logo.",
  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
  "meilensteine": [
   {
@@ -631,6 +631,26 @@
    "ergebnis": "alle Bildschirme umgebaut, 8 Sprachen geprüft; Kompilieren im Prüflauf",
    "link": "Apps/Wohnidee/Sources/",
    "stunden": 3.0
+  },
+  {
+   "nr": 34,
+   "phase": "Marke",
+   "titel": "Internationaler Name mit Astra (19:40/19:50)",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "8 Claude-Namen geprüft, Favorit Tracea; Astra eingereiht",
+   "link": "Apps/Wohnidee/marke/namen.md",
+   "stunden": 1.5
+  },
+  {
+   "nr": 35,
+   "phase": "Marke",
+   "titel": "Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.0
   }
  ],
  "ergebnisse": [
