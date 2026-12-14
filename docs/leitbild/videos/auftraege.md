@@ -498,3 +498,18 @@ Chat „1 App-Programmierung › Flug-Tracker“ (Konto 2, Zweig `claude/flugtra
 (Meine Flüge, Suche, Flug hinzufügen bis Speichern, Tipps zählen), (2) Flug-Detail mit „Where's my plane“, Verspätungs-Vorhersage, Live-Aktivität,
 (3) „Flighty Pro worth it“ (Bezahlseite, Gratis vs. Pro, Passport). Je Video: Menüleiste, Startseite, Tipps je Kernaufgabe, Stolpersteine. Keine Bilder übernehmen.
 Ablage: `docs/leitbild/videos/Startbahn/`.
+
+## 2026-12-14 | Foto-/Video-Bearbeitung (Ordner Lichtprobe) | Leitbild CapCut (ByteDance)
+
+Chat „1 App-Programmierung › Foto-/Video-Bearbeitung“ (Konto 2, Zweig `claude/fotobearbeitung-leitbild`). Links aus der echten Websuche (14.12.2026).
+Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge), Startseite (Neues Projekt, Schnellwerkzeuge, Projektliste), Ablauf „dunkles Video/Foto aufhellen und sichern“
+Schritt für Schritt mit Zahl der Tipps (Auswahl, Clip antippen, Anpassen, Regler, Haken, Export, Auflösung), Art der Regler, Export-Einstellungen, Pro-Hinweise/Bezahlseite.
+Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Lichtprobe/`.
+
+| Nr | Titel | Länge | Link | Schwerpunkt |
+|---|---|---|---|---|
+| 1 | How to Adjust Brightness of Video in CapCut | ? | https://www.youtube.com/watch?v=Xa3w0_kJgW8 | Ablauf Aufhellen |
+| 2 | How to Change Exposure in CapCut 2025? | ? | https://www.youtube.com/watch?v=lnJlX88fECc | Anpassen-Regler |
+| 3 | How to Adjust Brightness & Contrast in CapCut Mobile (Color Grade Guide) | ? | https://www.youtube.com/watch?v=5Yh9zsoEb6w | Handy, Regler-Reihe |
+| 4 | Lesson 16 CapCut Mobile Tutorial | ? | https://www.youtube.com/watch?v=opEbzlPaq50 | Menü, Werkzeugleiste |
+| 5 | CapCut Color Correction Tutorial | ? | https://www.youtube.com/watch?v=c_AGRXeHFEQ | Farbe, Export |

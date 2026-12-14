@@ -3,142 +3,178 @@
  "name": "Foto-/Video-Bearbeitung",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (voll)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "CapCut: Video- und Fotoeditor (ByteDance)",
+ "kurz": "Lichtprobe: Foto/Video rein – Befund (schief, zu dunkel, Farbstich) und Reparatur mit einem Tipp, Probestreifen statt Regler, alles auf dem Gerät.",
+ "aktualisiert": "2026-12-14 17:20 Wien",
+ "von": "1 App-Programmierung › Foto-/Video-Bearbeitung (Konto 2)",
+ "ampel": "gruen",
+ "fortschritt": 20,
+ "stand": "Leitbild CapCut, Soll „Lichtprobe“ und Entwürfe Runde 1 fertig; Platz 1 je Bildschirm von zwei Bewertern bestimmt. Astra-Entwürfe beantragt; Bau beginnt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "App-Ordner und Bau der Startseite (Befund-Zettel) und des Befunds auf dem Gerät.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "CapCut: US-Führer, DE Platz 1 (Report 4.12.), iOS US ca. 3,1 Mio. Bewertungen Ø 4,61",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Beschreibung, Preise (Pro ca. 7,99–9,99 $/Monat, 62,99 $/Jahr) ausgewertet; DE-Bildschirmfotos noch offen",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "CapCut-Hilfe: Oberfläche, Vorlagen auf Mobil/Web",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Klagen: Pro-Sperren, Export, Wasserzeichen, Nutzungsrechte; Lob: Funktionsfülle",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Videos in docs/leitbild/videos/auftraege.md",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "wartet auf Video-Chat",
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste in LEITBILD.md",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü, Start, Kernablauf (8–10 Tipps), Bezahlseite in LEITBILD.md",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Befund + Ein-Tipp-Reparatur + Probestreifen, alles auf dem Gerät",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "eigene Variante: Probestreifen-Editor ohne Server",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile, 5 Bildschirme × 5 Varianten (inkl. CapCut-Nachzeichnung)",
+   "link": "",
+   "stunden": 4,
+   "stunden_ist": 4
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Entwurfs-Auftrag in anfrage.txt (frage-design-lichtprobe-entwurf-1)",
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 je Bildschirm, zwei Bewerter (Claude + Unter-Agent blind), bewertung.md",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vorab freigegeben (Inhaber 17:00/18:15): Empfehlungen werden gebaut",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Astra-Abstimmung bis 3 Runden, Platz 1 bauen",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 15,
@@ -147,7 +183,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 16,
@@ -156,7 +193,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 6
   },
   {
    "nr": 17,
@@ -165,7 +203,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 10
   },
   {
    "nr": 18,
@@ -174,7 +213,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 6
   },
   {
    "nr": 19,
@@ -183,7 +223,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 20,
@@ -192,7 +233,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "phase": "Bau",
@@ -201,7 +243,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 2
   },
   {
    "nr": 22,
@@ -210,7 +253,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 23,
@@ -219,7 +263,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 24,
@@ -228,7 +273,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 25,
@@ -237,7 +283,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 6
   },
   {
    "nr": 26,
@@ -246,7 +293,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 27,
@@ -255,7 +303,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 28,
@@ -264,7 +313,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 29,
@@ -273,16 +323,138 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
-  }
- ],
- "meilensteine": [],
- "festlegungen": [
+   "link": "",
+   "stunden": 1
+  },
   {
-   "datum": "2026-12-14",
-   "text": "Bearbeitung möglichst auf dem Gerät."
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 4.3 – Nische im Prüfer-Text klar machen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Abo-Produkte in App Store Connect anlegen (Ihr Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Schriften-Lizenzen (OFL) beilegen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Zugriffstexte Fotomediathek ehrlich formulieren",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Entwürfe + Platz 1",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Astra-Abstimmung",
+   "datum": "2026-12-16",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-21",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "8 Sprachen + Ihre Rückmeldung eingearbeitet",
+   "datum": "2027-01-08",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Einreichen bei Apple (nach Ihrem Ja)",
+   "datum": "2027-01-20",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-27",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
+ "festlegungen": [
+  "Name Lichtprobe (Annahme)",
+  "Alles auf dem Gerät, kein KI-Server in Version 1",
+  "Grundstil Farbmischkopf, Platz 1 je Bildschirm (vorab freigegeben)",
+  "Preise 3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal (Annahme)"
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14 17:20",
+   "text": "Konto 2 übernimmt (Konto 1 hatte als „Feinschnitt“ begonnen). Leitbild, Soll, Entwürfe Runde 1 fertig."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild CapCut",
+   "repo_pfad": "Apps/Lichtprobe/LEITBILD.md",
+   "zweig": "claude/fotobearbeitung-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Lichtprobe/SOLL.md",
+   "zweig": "claude/fotobearbeitung-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwurfsseite (Grundstil wählen, 5 Bildschirme)",
+   "repo_pfad": "Apps/Lichtprobe/entwuerfe/auswahl.html",
+   "zweig": "claude/fotobearbeitung-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Bewertung Platz 1",
+   "repo_pfad": "Apps/Lichtprobe/entwuerfe/bewertung.md",
+   "zweig": "claude/fotobearbeitung-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "ja (laut Hilfe, nicht selbst geprüft)",
+  "icloud_abgleich": "ja, eigener CapCut-Cloudspeicher",
+  "webversion": "ja, CapCut Web",
+  "folge": "2. Schritt: Abgleich über die iCloud des Nutzers; Webversion nicht geplant (Bearbeitung auf dem Gerät)"
+ }
 }
