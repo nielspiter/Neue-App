@@ -1,0 +1,456 @@
+{
+ "name": "Rezepte & Wochenplan",
+ "kurz": "Rezeptheft: Rezepte aus Instagram, TikTok, Webseiten und Kochbüchern sammeln, Woche planen, Einkaufsliste zählt gleiche Zutaten zusammen. Alles auf dem iPhone, ohne Konto.",
+ "leitbild": "ReciMe",
+ "leitbild_info": {
+  "apple_login": "vermutet ja (eigenes Konto beim Anbieter)",
+  "icloud": "nein, eigenes Konto mit Abgleich über Geräte",
+  "web": "ja (Web-App, Beta, ohne Plan und Einkauf)",
+  "weitere_geraete": "iPhone, Android, Web",
+  "quellen": [
+   "https://apps.apple.com/us/app/id1593779280"
+  ],
+  "folge": "2. Schritt nach der Veröffentlichung: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
+  "stand": "2026-12-14"
+ },
+ "zustaendig": "Konto 1",
+ "ampel": "gruen",
+ "fortschritt": 23,
+ "stand": "Leitbild und Soll fertig; Entwürfe (zwei Sätze) werden gezeichnet.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
+ "naechstes": "Entwurfsseite Platz 1–4, dann Bau mit Platz 1 (8 Sprachen, Sprachauswahl im Profil).",
+ "niels_muss": "Nichts sofort. Frage zur KI-Auswertung von Video-Links (Empfehlung: nein).",
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "soll": "Leitbild ReciMe, Soll, Variante",
+   "ist": "fertig (Videos stehen aus)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "schaetzung": true,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Erste Fassung gebaut (ohne Mac geprüft)",
+   "soll": "Start, Speichern, Rezept, Plan, Einkauf, Profil, 8 Sprachen",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-18",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion auf TestFlight",
+   "soll": "ein Prüflauf, Testversion",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-22",
+   "schaetzung": true,
+   "niels": "auf dem iPhone ausprobieren"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe nach Messlatte + Ihr Ja",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-22",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-02-05",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ReciMe bestätigt (US 4,8 Sterne bei ca. 210.000 Bewertungen, > 1 Mio. $ Umsatz/Monat geschätzt); Abgleich DE SevenCooks/KptnCook, mise.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (39,99 €/Jahr, 5,99 €/Monat IE) aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten zu Import, Wochenplan, Einkauf, Gratis-Grenze (5 Importe/Woche) ausgewertet.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt: alles an einem Ort, Liste nach Gängen, Kochmodus. Beklagt: Liste fasst gleiche Zutaten nicht zusammen, Abo-Druck.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Video-Links an den Video-Chat (Gemini).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "Auswertung der Videos steht noch aus (Video-Chat).",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "17 Funktionen mit Quelle (F1–F17).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Start · Kochbücher · (+) · Plan · Einkauf, drei Kernabläufe, Einstieg und Bezahlseite beschrieben.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: Menü wie ReciMe, Vorsprung Einkaufsliste zählt zusammen, alles auf dem iPhone ohne Konto; Preis 35,99 €/Jahr, 5,49 €/Monat.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/SOLL.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Variante dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper · outlined · rounded/gradient · grouped · serif/heavy (≥ 8 von 15 verschieden).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/SOLL.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Bildschirme × 2 Richtungen in Arbeit.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/entwuerfe/AUFTRAG.md",
+   "stunden": 2.5
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweites Modell zeichnet unabhängig.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/entwuerfe/AUFTRAG.md",
+   "stunden": 2.5
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "offen",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.5
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.5
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "offen",
+   "datum": "2026-12-16",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "offen",
+   "datum": "2026-12-18",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "2026-12-18",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21,
+   "stunden": 4
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "offen",
+   "datum": "2026-12-18",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "2026-12-22",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "2027-01-22",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "2027-01-29",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "2027-02-05",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild ReciMe",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md",
+   "beschreibung": "Menü, Abläufe, Bezahlseite, Bewertungen, 17 Funktionen."
+  },
+  {
+   "titel": "Soll-Konzept",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/SOLL.md",
+   "beschreibung": "Pflicht, Vorsprung, Preis, Datenblatt, Variante."
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+  },
+  {
+   "text": "Leitbild ReciMe; Import nur auf dem Gerät, keine KI-Auswertung von Videos bis zum Ja des Inhabers.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/entscheidungen/rezepte.md"
+  },
+  {
+   "text": "Preis nach Preis-Regel: 35,99 €/Jahr, 5,49 €/Monat, 7 Tage Test; gratis 5 Importe/Woche, Plan und Liste unbegrenzt.",
+   "datum": "2026-12-14",
+   "quelle": "Apps/Rezeptheft/SOLL.md"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Soll, APP.md, Entwurfs-Auftrag; Entwürfe Satz A/B laufen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild ReciMe fertig, 7 Videos beauftragt."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/LEITBILD.md"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/SOLL.md"
+  },
+  {
+   "titel": "Übergabe",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/UEBERGABE.md"
+  }
+ ],
+ "quellen": [
+  "Apps/Rezeptheft/LEITBILD.md",
+  "Apps/Rezeptheft/SOLL.md",
+  "koordination/entscheidungen/rezepte.md"
+ ],
+ "aktualisiert": "2026-12-14T12:49:00Z",
+ "von": "1 App-Programmierung › Rezepte & Wochenplan"
+}

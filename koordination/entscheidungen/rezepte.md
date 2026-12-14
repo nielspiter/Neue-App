@@ -2,6 +2,10 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 13:55 Wien · Chat-Entscheidung (Preis-Regel, Inhaber kann widersprechen): 35,99 €/Jahr, 5,49 €/Monat, 7 Tage Test freiwillig; gratis 5 Importe pro Woche, von Hand, Kochbücher, Plan, Einkauf, Kochmodus unbegrenzt. · Apps/Rezeptheft/SOLL.md §2
+- 2026-12-14 13:55 Wien · Chat-Entscheidung: Aufbau-Variante dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper · outlined · rounded/gradient · grouped · serif/heavy (Abstand ≥ 8 von 15); Menü Start · Kochbücher · (+) · Plan · Einkauf wie ReciMe. · Apps/Rezeptheft/SOLL.md §10
+- 2026-12-14 13:55 Wien · Chat-Entscheidung: Nährwerte, Übersetzen, KI-Helfer und Web-App nicht in der ersten Fassung; 2. Schritt Webversion + Apple-ID + iCloud-Abgleich des Nutzers. · Apps/Rezeptheft/SOLL.md §7
+- 2026-12-14 04:30/04:40 Wien · Inhaber: alle Apps in DE, EN, FR, ES, IT, PT, NL, PL, Sprachauswahl im Profil sofort. · koordination/SOLL.md
 - 2026-12-14 Wien · Chat-Entscheidung (bis zur Antwort des Inhabers): Import nur auf dem Gerät (Rezept-Daten der Webseite lesen, Texterkennung von Apple auf dem iPhone, Text einfügen); keine KI-Auswertung von Videos, solange der Inhaber nicht Ja sagt (Daten würden das Handy verlassen). Frage auf der Projektseite `rezepte-ki-import`. · 1 App-Programmierung › Rezepte & Wochenplan, Apps/Rezeptheft/LEITBILD.md
 - 2026-12-14 Wien · Chat-Entscheidung: Arbeitsname „Rezeptheft“, Ordner `Apps/Rezeptheft`, Zweig `claude/rezepte-leitbild` von `claude/project-thread-hebc7k`. · 1 App-Programmierung › Rezepte & Wochenplan
 - 2026-12-14 Wien · Branchenführer bestätigt: ReciMe (größter Anteil im Branchenreport, US 4,8 Sterne bei ca. 210.000 Bewertungen); Abgleich DE: SevenCooks/KptnCook, mise. · Apps/Rezeptheft/LEITBILD.md

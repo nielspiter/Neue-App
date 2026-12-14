@@ -1,0 +1,18 @@
+{
+ "id": "rezepte-ki-import",
+ "projekt": "rezepte",
+ "art": "entscheidung",
+ "frage": "Viele Rezepte auf Instagram oder TikTok stehen nur im Video, nicht als Text. Damit Rezeptheft auch solche Rezepte lesen kann, müsste der Link an eine KI gehen (das Video verlässt dann nicht Ihr Handy, aber der Link geht an einen Dienst). Soll das eingebaut werden?",
+ "warum": "Das Vorbild kann es; ohne KI liest Rezeptheft nur Rezepte mit Text (Webseiten, Bildunterschriften, Fotos, eingefügter Text).",
+ "optionen": [
+  "Nein, alles bleibt auf dem iPhone (Empfehlung für die erste Fassung)",
+  "Ja, aber nur im Plus-Abo und nur nach Zustimmung des Nutzers",
+  "Später entscheiden"
+ ],
+ "empfehlung": 0,
+ "anleitung": [],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Rezeptheft/SOLL.md",
+ "erstellt": "2026-12-14T12:55:00Z"
+}
