@@ -17,7 +17,7 @@
  "zustaendig": "Konto 2 · 1 App-Programmierung › Wiederwert",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Testversion 157 auf TestFlight: neues Aussehen (Platz 1), Fenster für willhaben und Kleinanzeigen (selbst anmelden, Wiederwert füllt Titel, Beschreibung, Preis, Fotos aus), Reiter „Angebot prüfen“ im Archiv.",
+ "stand": "Testversion 157 mit neuem Design auf TestFlight. Runde 2 der Design-Abstimmung (alle Entwürfe inkl. Astras eigene) läuft; neuer internationaler Name in Arbeit (Claude-Vorschlag „Etiqo“, Astra angefragt).",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll nach „Mein Film 12“ ist in Testversion 140 gebaut; offen sind Rückmeldung, Name/Logo, Freischalten für alle und die Schritte bis zum App Store.",
  "naechstes": "Rückmeldung zum Fenster einarbeiten: Feldnamen je Börse fest eintragen, Kategorie und Zustand mit ausfüllen.",
@@ -262,7 +262,7 @@
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden) + eigene Astra-Entwürfe (SOLL 18:35)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1: Einigung Claude + Astra auf allen 6 Bildschirmen und beim Grundstil „Preisauszeichner“ (Apps/Wiederwert/entwuerfe/abstimmung.md). Astras eigene Entwürfe angefragt (frage-design-wiederwert-entwurf-1).",
+   "ergebnis": "Runde 1 Einigung (6/6 + Grundstil). Astras eigene Entwürfe (Grundstil „Doppelfalz“, 12 Bildschirme) gerendert; Runde 2 blind über alle Entwürfe läuft (Astra + Claude-Unter-Agent).",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/entwuerfe/bewertung.md",
    "stunden": 2,
    "nr": 9
@@ -281,10 +281,11 @@
   {
    "phase": "Design",
    "titel": "Prüflauf und Testversion mit neuem Grundstil",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "stunden": 1,
    "nr": 11,
-   "ergebnis": "Gemeinsamer Prüflauf 49332544916 (46e8de93, mit Import-Korrektur von Konto 1) wartet auf den Mac-Bau; danach TestFlight."
+   "ergebnis": "Testversion 157 auf TestFlight (Prüflauf 49363734254 grün, Upload 49369296632): Design Platz 1 + Fenster der Börse.",
+   "datum": "2026-12-14"
   },
   {
    "nr": 12,
@@ -505,6 +506,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14T19:30:00Z",
+ "aktualisiert": "2026-12-14T21:20:00Z",
  "von": "Konto 2"
 }
