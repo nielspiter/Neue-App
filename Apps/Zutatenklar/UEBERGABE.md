@@ -77,6 +77,17 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Code vorab gelesen (Unter-Agent): 2 sichere Baufehler in ResultViews behoben, sonst keine gefunden; check_strings grün. Prüflauf ab 00:00 UTC.
 - Internet-Recherche: `docs/recherche-internet.md` (65 Bewertungen, nur 9 mit sichtbaren Sternen; 26 Hilfeartikel; 10 Tests). Sterne nachholen, wenn itunes.apple.com/apps.apple.com/trustpilot.com erreichbar.
 
+## Stand 14.12.2026 ca. 23:55 Wien (Teil 3) – PROJEKTSTANDARD DESIGN 23:25 umgesetzt
+- „Zutatenverzeichnis“ fällt nach koordination/DESIGN_STANDARD.md durch (dicke Linien, schmale Großbuchstaben). Neu zentral in `Sources/Design/ZKStyle.swift`:
+  Grundstil „Leicht“ – Grund #F6F7F9, Karten weiß Radius 20 mit feiner Linie (`.zkCard()`), SF Pro (eigene Schriften entfernt), schwarze Pillen-Knöpfe,
+  Akzent Mandarine #F2610D (Stilregister), Tönung #FFE2CC hinter angestrichenen Zutaten. Start, Ergebnis, Verlauf, Profil darauf umgestellt (ohne Großbuchstaben,
+  ohne Unterstreichungen, Ankreuzfelder rund in Mandarine). Test `ZKStyleTests` angepasst. NOCH NICHT KOMPILIERT.
+- Offen dazu: Entwurfs-Frage `fragen/zutatenklar-entwuerfe-v2.json` mit Bildern, Blindtest (Claude-Unter-Agent + Astra, Standard Nr. 4), App-Symbol in Mandarine,
+  Lexikon/Blätter/ShareCard (nutzen noch `theme`, wirken aber durch das Theme schon heller).
+- Name: Astra Runde 1 da (Platz 1 Listinta, dann Scanota, Alimodo). Anonymisierte Liste aller 13 Namen `marke/namen-blind.md`; Astra Runde 2 (blinde Bewertung)
+  `frage-name-zutatenklar-2` eingereicht; Claude-Blindbewertung läuft → `marke/bewertung-name-claude-blind.md`. Danach Summen zusammenführen, Platz 1 übernehmen.
+  Margo gestrichen (zu nah an unserer App „Margino“).
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich

@@ -14,3 +14,4 @@
 | 2026-12-14 ca. 21:20 Wien | Konto 2 (Teil 2) | Wecker (nach Neustart) | Stand von Konto 1 übernommen, neue Aufträge 19:30–23:40 in UEBERGABE.md, Übergabe an Teil 3 (Kontext voll) |
 | 2026-12-14 ca. 21:20–21:50 Wien | Konto 2 (Teil 3) | Übernahme; Aufträge 19:40/19:50 (Name, Logo, Marke) | 10 Namen geprüft (Platz 1 Komposa), 3 Symbol-Entwürfe, SOLL.md Abschnitt 17, Astra-Auftrag Name/Symbol eingereicht |
 | 2026-12-14 ca. 22:20–22:30 Wien | Konto 2 (Teil 3) | Wecker; Aufträge 19:30 (Recherche-Mindestumfang), 22:00 (Engstellen zuerst) | Internet-Recherche nachgeholt (65 Bewertungen, 26 Hilfeartikel, 10 Tests), Code vorab geprüft, 2 Baufehler behoben |
+| 2026-12-14 ca. 23:20–23:55 Wien | Konto 2 (Teil 3) | Wecker; Aufträge 23:25/23:35 Projektstandard Design, 22:00 Engstellen zuerst | Grundstil „Leicht“ (hell, runde Karten, SF Pro, Mandarine) zentral eingebaut; Astra-Namen Runde 1 abgeholt, Runde 2 (blind) eingereicht |
