@@ -1,0 +1,8 @@
+/* Dutch (Netherlands) – maschinell übersetzt aus en.lproj (tools/uebersetzen.py, gpt-6.2-sol), gegengelesen siehe docs/uebersetzung */
+"NSCameraUsageDescription" = "Kalorama maakt foto’s van je eten om in te schatten hoeveel calorieën en eiwitten het bevat, en scant barcodes op verpakkingen.";
+"NSHealthShareUsageDescription" = "Kalorama leest alleen de gegevens die je inschakelt (in je profiel onder Apple Health of via ‘Apple Health toestaan’ op het scherm Vandaag): stappen, actieve energie (verbrande calorieën), gewicht, lichaamsvet, work-outs en voedingsgegevens uit andere apps. Je gewicht, lichaamsvet, work-outs en voedingsgegevens worden toegevoegd aan je geschiedenis op deze iPhone. Stappen en actieve energie worden alleen weergegeven. Geen van deze gegevens wordt naar de AI gestuurd.";
+
+"NSHealthUpdateUsageDescription" = "Kalorama schrijft alleen de gegevens naar Apple Health die je in je profiel onder Apple Health inschakelt: de dagtotalen voor calorieën, eiwitten, koolhydraten en vet, en je eigen gewichtsmetingen.";
+
+"NSMicrophoneUsageDescription" = "Als je een maaltijd beschrijft, luistert Kalorama pas nadat je op de microfoonknop tikt. Kalorama zet wat je zegt om in tekst en stopt met luisteren zodra je opnieuw op de knop tikt.";
+"NSSpeechRecognitionUsageDescription" = "Kalorama zet je gesproken beschrijving van een maaltijd om in tekst met spraakherkenning op deze iPhone. Het geluid wordt niet opgeslagen of verstuurd.";
