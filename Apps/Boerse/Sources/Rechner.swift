@@ -319,8 +319,8 @@ enum Rechner {
         let summe = buchungen
             .filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }
             .reduce(0.0) { $0 + max(0, $1.betrag) }
-        let einstand = einstand(positionen)
-        return AusschuettungsKennzahlen(letzte12: runde(summe), aufEinstand: einstand > 0 ? summe * 100 / einstand : nil)
+        let gesamtEinstand = Rechner.einstand(positionen)
+        return AusschuettungsKennzahlen(letzte12: runde(summe), aufEinstand: gesamtEinstand > 0 ? summe * 100 / gesamtEinstand : nil)
     }
 
     /// Einbehaltene Steuern auf Ausschüttungen eines Jahres.
