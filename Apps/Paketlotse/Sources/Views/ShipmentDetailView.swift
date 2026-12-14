@@ -60,7 +60,7 @@ struct ShipmentDetailView: View {
                                     .padding(.horizontal, 12).padding(.vertical, 8)
                                     .background(shipment.status == st ? Palette.accent : Color.clear, in: Capsule())
                                     .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
-                                    .foregroundStyle(shipment.status == st ? Color.white : Color.primary)
+                                    .foregroundStyle(shipment.status == st ? Palette.onAccent : Color.primary)
                             }
                             .buttonStyle(.plain)
                         }

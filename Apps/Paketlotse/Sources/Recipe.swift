@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante (SOLL.md 10): floating · segments · tiles · links · straightToScan · timeline · calm · none · cards ·
-/// outlined · block, gradient · grouped · default, heavy.
+/// outlined · block, gradient · grouped · rounded, heavy (Schrift „rounded“ aus dem Grunddesign „Kontrast-Violett“).
 enum AppRecipe {
     /// Keine Foto-KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "paketlotse"
@@ -12,9 +12,9 @@ enum AppRecipe {
     static let theme: Theme = Theme(
         accent: Palette.accent,
         accentSecondary: Palette.accent2,
-        onAccent: .white,
-        fontDesign: .default,
-        cornerRadius: 14,
+        onAccent: Palette.onAccent,
+        fontDesign: .rounded,
+        cornerRadius: 18,
         scanSymbol: "plus",
         surface: .outlined,
         buttonShape: .block,
@@ -88,18 +88,19 @@ enum AppRecipe {
     }
 }
 
-/// Farben nach Platz 1 der Entwurfsseite (Satz A1 „Sand und Petrol“): Petrol als Hauptfarbe, Bernstein nur für
-/// Fristen und Abholen, Karten mit feinem Rand auf Sandpapier.
+/// Grunddesign „Kontrast-Violett“ (Empfehlung der Entwurfsseite, `entwuerfe/README.md`): fast schwarze Schrift auf hellem Grau,
+/// sattes Violett (kein Paketdienst nutzt es), Bernstein nur für Fristen. Draußen bei Sonne gut lesbar.
 enum Palette {
-    static let accent = dynamic(0x0F6A6E, 0x5CC2C4)
-    static let accent2 = dynamic(0x128A8F, 0x3FA9AC)
-    static let signal = dynamic(0x9A5B00, 0xF2B45A)
-    static let good = dynamic(0x2F7D4A, 0x6FD39A)
-    static let bad = dynamic(0xB3261E, 0xF2877E)
-    static let muted = dynamic(0x5E6B70, 0xA3AFB4)
-    static let line = dynamic(0xE2DBD0, 0x2C3539)
-    static let paper = dynamic(0xF5F1EA, 0x12181B)
-    static let card = dynamic(0xFFFFFF, 0x1B2327)
+    static let accent = dynamic(0x5B2EE6, 0xA58CFF)
+    static let accent2 = dynamic(0x7A52F0, 0x8C6CFF)
+    static let onAccent = dynamic(0xFFFFFF, 0x140B33)
+    static let signal = dynamic(0xA85800, 0xFFB547)
+    static let good = dynamic(0x18804F, 0x4FD69A)
+    static let bad = dynamic(0xC8283C, 0xFF6B7D)
+    static let muted = dynamic(0x55566A, 0xA6A4BC)
+    static let line = dynamic(0xDCDCE6, 0x2E2C3F)
+    static let paper = dynamic(0xF4F4F8, 0x0F0E17)
+    static let card = dynamic(0xFFFFFF, 0x1B1A26)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

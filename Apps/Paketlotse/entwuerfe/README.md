@@ -1,84 +1,132 @@
-# Paketlotse: Entwürfe je Bildschirm und Rangliste
+# Paketlotse: Entwürfe – Grunddesign und Varianten je Bildschirm
 
-Stand 14.12.2026 · Satz A (dieser Chat, `gen_a.py`, `quellen/a/`) und Satz B (zweites Modell, unabhängig, `quellen/b/`).
-Je Bildschirm Platz 1–4 mit einem Satz. Beispieldaten erfunden. **Gebaut wird mit Platz 1** (Annahme, Grundregel „Alles auf Auto“); Farbwelt der App: A1 „Sand und Petrol“.
+Stand 14.12.2026 · Seite `auswahl.html` (erzeugt von `gen_auswahl.py`, eine Datei, ohne externe Dateien). Neu nach den Regeln des Inhabers: oben 5 Grunddesigns zum Anklicken (färbt alle Handy-Ansichten sofort um, hell und dunkel), darunter 8 Bildschirme mit je 5 Varianten: (1) Nachzeichnung des Marktführers pkge zum Vergleich (wird nie gebaut, keine fremden Logos), (2–5) eigene Varianten mit eigenem Aufbau, aufgebaut aus den früheren Sätzen A (`gen_a.py`, `quellen/a/`) und B (`quellen/b/`). Beispieldaten erfunden. Gebaut wird mit den Empfehlungen, solange der Inhaber nichts anderes sagt.
 
-## 1 · Startseite „Sendungen“
+pkge-Farben sind in `LEITBILD.md` nicht belegt (App Store gesperrt); angenommen wird Blau/Weiß, darum ist die Empfehlung nicht blau-weiß.
 
-**Platz 1 · Start-A1** (Satz A · dieser Chat): Klare Gruppen „Heute erwartet“, „Unterwegs“, Filter oben und Kacheln mit Dienst, Stand und „erwartet“: am schnellsten erfasst.
+## Grunddesigns
 
-**Platz 2 · Start-B1** (Satz B · zweites Modell): Ruhige Karten mit Zeit rechts und eigenem Kürzel je Dienst; schön, aber Serifenschrift und weniger Inhalt pro Blick.
+### Kontrast-Violett · **Empfehlung**
 
-**Platz 3 · Start-A2** (Satz A · dieser Chat): Drei Zahlen oben und sechs Sendungen auf einen Blick; dunkel und dicht, die rechte Spalte bricht um.
+kräftig · kühl-hell · weiche Ecken. Fast schwarze Schrift auf hellem Grau und ein sattes Violett bleiben draußen in der Sonne an der Packstation gut lesbar, und Violett benutzt kein Paketdienst (DHL gelb/rot, Hermes blau, DPD rot, Amazon orange, UPS braun) und nicht pkge (vermutlich Blau/Weiß): so wirkt Paketlotse neutral über allen Diensten.
 
-**Platz 4 · Start-B2** (Satz B · zweites Modell): Zählkacheln und schmale Zeilen; nüchtern, die kleinen Zeiten in Schreibmaschinenschrift sind schwer zu lesen.
+**Warum Empfehlung:** Bester Kontrast bei Tageslicht, eindeutig eigene Farbe gegenüber allen Paketdiensten und pkge, freundlich durch runde Schrift und weiche Ecken, ohne verspielt zu sein; hell und dunkel gleich gut lesbar.
 
-## 2 · Sendung hinzufügen (Kernablauf, höchstens 3 Tipps)
+Schrift-Stil: **rounded** · Eckenradius: **18 pt** · Symbole: kräftige Linien mit leichter Füllung (Strichstärke 2.2)
 
-**Platz 1 · Hinzufuegen-A1** (Satz A · dieser Chat): Kamera, Einfügen, „DHL erkannt“ mit Ändern, Name und Speichern auf einer Seite, Schritte 1–3 oben: genau der Ablauf aus dem Soll.
+| Rolle | bg | card | ink | sub | line | acc | acc2 | warn | ok | bad | onacc |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hell | `#F4F4F8` | `#FFFFFF` | `#111118` | `#55566A` | `#DCDCE6` | `#5B2EE6` | `#E8462A` | `#A85800` | `#18804F` | `#C8283C` | `#FFFFFF` |
+| dunkel | `#0F0E17` | `#1B1A26` | `#F3F2FA` | `#A6A4BC` | `#2E2C3F` | `#A58CFF` | `#FF8A6B` | `#FFB547` | `#4FD69A` | `#FF6B7D` | `#140B33` |
 
-**Platz 2 · Hinzufuegen-B1** (Satz B · zweites Modell): Drei nummerierte Karten machen den Weg sehr klar; die Kamera ist nur ein Knopf, kein Sucher.
+### Nachtlicht
 
-**Platz 3 · Hinzufuegen-A2** (Satz A · dieser Chat): Kamera bildschirmfüllend mit Blatt darunter und Hinweis auf die Zwischenablage; schnell, das Blatt verdeckt aber das Bild.
+dunkel · Neon-Limette · knappe Ecken. Dunkel zuerst, weil viele abends an der Packstation oder im Hausflur nachsehen: der leuchtende Limetten-Ton und Zahlen in Schreibmaschinenschrift machen Abholcodes und Sendungsnummern auf einen Blick lesbar.
 
-**Platz 4 · Hinzufuegen-B2** (Satz B · zweites Modell): Echtes Scanner-Gefühl; Schritte nur als Textzeile, Name und Händler sehr blass.
+Schrift-Stil: **monospaced** · Eckenradius: **8 pt** · Symbole: dünne, eckige Linien (Strichstärke 1.6)
 
-## 3 · Menüleiste
+| Rolle | bg | card | ink | sub | line | acc | acc2 | warn | ok | bad | onacc |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hell | `#F2F3EE` | `#FFFFFF` | `#101410` | `#5A6058` | `#D9DCD2` | `#3D6600` | `#0A6E92` | `#9A5600` | `#2E7D32` | `#C62828` | `#FFFFFF` |
+| dunkel | `#0B0D0C` | `#161A18` | `#EEF2EA` | `#9AA396` | `#29302B` | `#C6F432` | `#5ED3F3` | `#FFC24B` | `#7BE07F` | `#FF6B6B` | `#0B0D0C` |
 
-**Platz 1 · Leiste-B1** (Satz B · zweites Modell): Weiße schwebende Leiste, alle fünf Ziele beschriftet, Plus erhöht in der Mitte: eindeutig und mit dem Daumen erreichbar.
+### Sand und Petrol
 
-**Platz 2 · Leiste-A2** (Satz A · dieser Chat): Schwebende Leiste mit Zählern (1 abholen, 2 Rücksendungen); Beschriftungen sitzen nicht ganz über den Symbolen.
+warm · ruhig · Serifen-Titel. Die bisherige Farbwelt: warmes Papier, Petrol und Bernstein für Fristen wirken ruhig und vertrauenswürdig, wie ein ordentlicher Lieferschein; bei grellem Licht ist der Kontrast etwas schwächer als bei den kräftigen Welten.
 
-**Platz 3 · Leiste-A1** (Satz A · dieser Chat): Erklärt jeden Platz; eher eine Erklärseite als ein echter Bildschirm.
+Schrift-Stil: **serif** · Eckenradius: **14 pt** · Symbole: feine runde Linien (Strichstärke 1.8)
 
-**Platz 4 · Leiste-B2** (Satz B · zweites Modell): Dunkle Kapsel, nur das aktive Ziel ist beschriftet, die übrigen vier nur als Symbol.
+| Rolle | bg | card | ink | sub | line | acc | acc2 | warn | ok | bad | onacc |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hell | `#F5F1EA` | `#FFFFFF` | `#1F2A30` | `#5E6B70` | `#E2DBD0` | `#0F6A6E` | `#9A5B00` | `#9A5B00` | `#2F7D4A` | `#B3261E` | `#FFFFFF` |
+| dunkel | `#12181B` | `#1B2327` | `#EEF1F2` | `#A3AFB4` | `#2C3539` | `#5CC2C4` | `#E3A24A` | `#F0B35A` | `#6FCF8E` | `#FF8A80` | `#082426` |
 
-## 4 · Sendungsdetail mit Zeitleiste
+### Bonbon
 
-**Platz 1 · Detail-A1** (Satz A · dieser Chat): Stand groß oben, Zeitleiste mit „von dir“-Markierung, Stand-Knöpfe und ehrlicher Satz, woher der Stand kommt.
+bunt · verspielt · sehr runde Formen. Für Viel-Besteller, die Mode und Geschenke verfolgen: jede Sendung bekommt eine eigene Bonbon-Farbe, so findet das Auge „die Jacke“ sofort; fröhlich, aber bei vielen Paketen schnell unruhig.
 
-**Platz 2 · Detail-B1** (Satz B · zweites Modell): Klare Statuskarte, Zeitleiste und breiter Knopf „Beim Paketdienst ansehen“; die Zeitleiste ist knapp.
+Schrift-Stil: **rounded** · Eckenradius: **26 pt** · Symbole: dicke, gefüllte Symbole (Strichstärke 2.4)
 
-**Platz 3 · Detail-A2** (Satz A · dieser Chat): Knöpfe ganz oben, luftige Zeitleiste; der Balken mit vier Stufen täuscht mehr Genauigkeit vor, als Dienste liefern.
+| Rolle | bg | card | ink | sub | line | acc | acc2 | warn | ok | bad | onacc |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hell | `#FFF6F0` | `#FFFFFF` | `#2A1630` | `#6E5A72` | `#F1DCE3` | `#D62D73` | `#FFB000` | `#B45300` | `#0F8A66` | `#D7263D` | `#FFFFFF` |
+| dunkel | `#1A0F1E` | `#291A2F` | `#FFF0F6` | `#C3A9C8` | `#3D2A44` | `#FF6FA8` | `#FFC94D` | `#FFB35C` | `#4CE0B3` | `#FF6B81` | `#2A0A18` |
 
-**Platz 4 · Detail-B2** (Satz B · zweites Modell): Protokoll mit Zeitspalte, Stand-Knöpfe im Daumenbereich; feste Stufen und sehr kleine Knöpfe.
+### Polar
 
-## 5 · Abholen (Code zum Vorzeigen)
+kühl · hell · eckig und leicht. Eisgrau, Cyan und ein orangefarbener Fristen-Ton mit dünner, großer Schrift und fast eckigen Karten: sachlich wie ein Fahrplan, viel Weißraum für lange Sendungsnummern; Cyan statt Blau und die eckige Form halten Abstand zu pkge.
 
-**Platz 1 · Abholen-A1** (Satz A · dieser Chat): Code riesig, Ort, Frist und Erinnerung in einer Ansicht, weitere Abholungen darunter.
+Schrift-Stil: **default** · Eckenradius: **4 pt** · Symbole: haarfeine Linien (Strichstärke 1.3)
 
-**Platz 2 · Abholen-B1** (Satz B · zweites Modell): Code in großen Ziffern, Ort und Frist mit Schalter; weitere Abholungen nur als Textzeile.
+| Rolle | bg | card | ink | sub | line | acc | acc2 | warn | ok | bad | onacc |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hell | `#EEF3F7` | `#FFFFFF` | `#0B1B2B` | `#4E6377` | `#D3DEE8` | `#007C91` | `#D9480F` | `#B45309` | `#15803D` | `#B91C1C` | `#FFFFFF` |
+| dunkel | `#0A1520` | `#12212F` | `#E6F1F8` | `#93A9BC` | `#22374A` | `#3CC8DE` | `#FF8A4C` | `#F5B14C` | `#4ADE80` | `#F87171` | `#04121A` |
 
-**Platz 3 · Abholen-A2** (Satz A · dieser Chat): Ziffern in Kästen und Knopf „Abgeholt“; das helle Code-Feld blendet im Dunkeln, Pakete über Reiter schlecht zu finden.
+Rollen: bg Hintergrund, card Karten, ink Schrift, sub Nebenschrift, line Linien, acc Hauptfarbe, acc2 Zweitfarbe (Abholen, Zähler), warn Fristen, ok zugestellt/Geld zurück, bad Problem/Löschen, onacc Schrift auf der Hauptfarbe.
 
-**Platz 4 · Abholen-B2** (Satz B · zweites Modell): Leuchtende Karte, bei Sonne gut lesbar; der Code bricht in zwei Zeilen.
+## Bildschirme (Variante 1 = Marktführer-Nachzeichnung)
 
-## 6 · Rücksendungen (Rücksende-Wächter)
+### 1 · Startseite „Sendungen“
 
-**Platz 1 · Ruecksendungen-B1** (Satz B · zweites Modell): Summe „Noch offen: 84,90 €“ und je Rücksendung drei Felder Frist · abgeschickt · Erstattung: der Wächter vollständig.
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): Titel „Meine Sendungen“, Feld „Sendungsnummer eingeben“, flache Liste mit Dienst, letztem Stand und Tagen unterwegs, Werbebanner, ＋ oben rechts.
+- **2 · Überblick oben** · **Empfehlung**: Statt einer flachen Liste zuerst drei Zahlen (heute, abholen, Geld offen), dann Filter und Gruppen „Heute erwartet“ / „Unterwegs“ mit „erwartet“-Datum. Warum: Beantwortet die drei Fragen des Soll (was kommt heute, was abholen, wo fehlt Geld) ohne Tippen und bleibt trotzdem eine gut lesbare Liste.
+- **3 · Ruhige große Karten**: Eine große Karte je Sendung mit Name in groß und Datum rechts, keine Gruppen; schön ruhig, aber nur vier Sendungen pro Blick.
+- **4 · Dichte Zeilen mit Reitern**: Reiter Aktiv · Abholen · Archiv und schmale Zeilen mit Farbstreifen je Stand: acht Sendungen auf einen Blick, wenig Luft.
+- **5 · Wochen-Plan**: Kein Listenaufbau, sondern ein Wochenplan: Lieferungen, Abholfristen und Rücksendefristen nach Tag sortiert.
 
-**Platz 2 · Ruecksendungen-A1** (Satz A · dieser Chat): Große Summe, je Eintrag Betrag, Zustand und Balken; der Balken ist nur geschätzt.
+### 2 · Sendung hinzufügen (höchstens 3 Tipps)
 
-**Platz 3 · Ruecksendungen-A2** (Satz A · dieser Chat): Vier Stufen bis „Geld da“ sehr klar; dicht, rote Beträge wirken wie Schulden.
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): Formular: Nummer eintippen, Dienst „automatisch erkennen“, Name, Mitteilungen nur Premium, „Sendung verfolgen“; Tastatur offen.
+- **2 · Alles auf einer Seite** · **Empfehlung**: Kamera, Einfügen, „DHL erkannt“ mit Ändern, Name und Speichern auf einer Seite mit Schritten 1–3 statt eines Formulars. Warum: Genau der Ablauf aus dem Soll in drei Tipps, Erkennung sichtbar und änderbar, nichts muss getippt werden.
+- **3 · Drei nummerierte Karten**: Jeder Schritt eine eigene Karte, der Dienst wird als Auswahl mit „erkannt“ gezeigt; sehr klar, aber ohne Kamera-Sucher.
+- **4 · Vollbild-Scanner**: Kamera bildschirmfüllend, Ergebnis im Blatt darunter: fühlt sich wie Scannen an der Kasse an, Einfügen ist nur ein Link.
+- **5 · Einfügen zuerst**: Erkennt die Nummer aus der Zwischenablage (Versandmail kopiert) und speichert mit einem Tipp; Scannen ist zweitrangig.
 
-**Platz 4 · Ruecksendungen-B2** (Satz B · zweites Modell): Riesige Summe, schlanke Zeilen; Datumsangaben winzig, Balken unerklärt.
+### 3 · Menüleiste
 
-## 7 · Profil „Ich“
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): Feste Leiste mit drei Reitern (Sendungen, Archiv, Einstellungen), ＋ oben rechts; Abholen und Rücksendungen fehlen (Aufbau vermutet).
+- **2 · Schwebend, fünf Ziele beschriftet** · **Empfehlung**: Schwebende Leiste mit Sendungen · Abholen · ＋ · Rücksendungen · Ich, ＋ erhöht in der Mitte statt oben rechts. Warum: Alle Ziele lesbar, ＋ im Daumenbereich, entspricht der Pflicht P1 und der gebauten App.
+- **3 · Schwebend mit Zählern**: Gleiche Ziele, dazu Zähler an Abholen und Rücksendungen; ＋ bündig, dadurch flacher und unruhiger.
+- **4 · Kapsel mit Schnell-Auswahl**: Dunkle Kapsel, nur das aktive Ziel beschriftet; ＋ öffnet eine Auswahl Scannen · Einfügen · Rücksendung.
+- **5 · Reiter oben, ＋-Knopf unten rechts**: Kein Menü unten: drei Reiter oben, Profil als Kreis oben rechts, ein großer „＋ Sendung“-Knopf schwebt unten rechts.
 
-**Platz 1 · Profil-A1** (Satz A · dieser Chat): Plus mit Preis und Kündigungsweg, Erinnerungen, Datenblatt in zwei Spalten, Sichern und Löschen: vollständig und ehrlich.
+### 4 · Sendungsdetail mit Zeitleiste
 
-**Platz 2 · Profil-B1** (Satz B · zweites Modell): Auffälliges Plus-Angebot mit beiden Preisen; wirkt etwas werblich.
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): Stand und Tage unterwegs oben, Kartenfeld (umstritten), Meldungen des Dienstes als Liste, Aktualisieren-Knopf, Werbung.
+- **2 · Stand groß, Herkunft sichtbar** · **Empfehlung**: Stand groß mit „erwartet (laut DHL)“, jeder Eintrag zeigt „vom Dienst“ oder „von dir“, Stand per Fingertipp, „Bei DHL ansehen“; keine Karte, keine Tage-Zählung. Warum: Ehrlich (P4, keine erfundenen Zeiten), beantwortet „wann kommt es“ sofort und erlaubt Stand und offizielle Seite ohne Umweg.
+- **3 · Statuskarte und großer Dienst-Knopf**: Große Statuskarte, darunter sofort „Beim Paketdienst ansehen“ zum Umleiten; Verlauf nur gekürzt.
+- **4 · Protokoll mit Daumen-Leiste**: Meldungen als Tabelle mit Zeitspalte, Stand-Knöpfe fest unten im Daumenbereich; viel Inhalt, kleine Knöpfe.
+- **5 · Reiter Verlauf · Angaben · Erinnern**: Detail in drei Reitern, gezeigt „Angaben“ mit Nummer, Händler, Betrag, Notiz und Schaltern; Verlauf ist einen Tipp entfernt.
 
-**Platz 3 · Profil-A2** (Satz A · dieser Chat): Datenblatt ganz oben, alles ohne Blättern; Plus rückt nach unten.
+### 5 · Abholen (Code zum Vorzeigen)
 
-**Platz 4 · Profil-B2** (Satz B · zweites Modell): Schlicht mit Gratis-Stand; Datenblatt-Zeile ohne Erklärung.
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): Kein eigener Bereich: „Bereit zur Abholung“ ist nur eine Meldung in der Zeitleiste, ohne Code, Frist oder Erinnerung.
+- **2 · Code riesig, alles in einer Ansicht** · **Empfehlung**: Eigener Bereich: Code groß zum Vorzeigen, Ort, Frist, Erinnerung und „Abgeholt“, weitere Abholungen darunter. Warum: An der Packstation zählt nur der Code: er ist das Größte auf dem Bildschirm, Frist und Ort stehen direkt darunter.
+- **3 · Ziffern in Kästen, Reiter je Paket**: Jede Ziffer in einem Kasten, Pakete über Reiter, sehr großer „Abgeholt“-Knopf; Ort nur als Textzeile.
+- **4 · Leuchtkarte für die Sonne**: Code auf vollflächiger Akzentfarbe, zweizeilig riesig – draußen bei Sonne am besten lesbar, Details klein darunter.
+- **5 · Nach Ort sortiert**: Abholungen nach Packstation/Paketshop gruppiert mit Öffnungszeiten und Frist, Code erst auf Tippen; gut bei vielen Paketen.
 
-## 8 · Gesamtbild (Begrüßung)
+### 6 · Rücksendungen (Rücksende-Wächter)
 
-**Platz 1 · Gesamtbild-A1** (Satz A · dieser Chat): Ruhiges eigenes Symbol, drei klare Versprechen, Preis ehrlich unter „Los geht’s“.
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): Kein eigener Bereich: an dieser Stelle steht das Archiv zugestellter Sendungen; eine Rücksendung ist nur eine weitere Nummer.
+- **2 · Summe und drei Felder je Rücksendung** · **Empfehlung**: Summe „Noch offen 84,90 €“ oben, je Rücksendung Frist · abgeschickt · Erstattung und ein nächster Schritt. Warum: Der Rücksende-Wächter vollständig (V1): man sieht Geld, Frist und nächsten Schritt ohne Rechnen.
+- **3 · Vier Stufen bis „Geld da“**: Jede Rücksendung als Stufenleiste Frist → Abgeschickt → Angekommen → Geld da; sehr anschaulich, braucht viel Höhe.
+- **4 · Riesige Summe, schmale Zeilen**: Summe als Blickfang, darunter schlanke Zeilen mit dem jeweils nächsten Datum; gut für viele Rücksendungen.
+- **5 · Fristen der Reihe nach**: Nach Woche sortierte Aufgaben („Jeans zurückschicken bis Sa“) statt nach Händler; Erledigtes unten.
 
-**Platz 2 · Gesamtbild-B1** (Satz B · zweites Modell): Freundlich mit Routen-Zeichnung und Versprechen als Karten; die Zeichnung nimmt viel Platz.
+### 7 · Profil „Ich“
 
-**Platz 3 · Gesamtbild-B2** (Satz B · zweites Modell): Große Schrift, sehr ruhig; technisch-kühl, kaum Willkommens-Gefühl.
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): „Einstellungen“ mit Premium-Werbung oben, Konto und Web-Abgleich, Mitteilungen, Sprache, Bewerten, Werbebanner.
+- **2 · Plus ehrlich, Erinnerungen, Datenblatt** · **Empfehlung**: Kein Konto: Plus mit beiden Preisen und Kündigungsweg, Erinnerungs-Schalter, Datenblatt in zwei Spalten, Sichern und Löschen. Warum: Vollständig und ehrlich (P6, P7, V3): Preis, Kündigung und Datenweg stehen offen da, nichts ist versteckt.
+- **3 · Plus-Angebot zuerst**: Großes Plus-Angebot mit Jahr/Monat oben, darunter knappe Liste; klar, wirkt aber werblich.
+- **4 · Datenblatt zuerst**: Ganz oben, welche Daten wo bleiben; Plus rückt als kleine Zeile nach unten.
+- **5 · Kachel-Raster**: Acht Kacheln statt einer Liste (Plus, Erinnerungen, Datenblatt, Sprache …); schnell, aber weniger Erklärung.
 
-**Platz 4 · Gesamtbild-A2** (Satz A · dieser Chat): Beispiel-Karten zeigen sofort den Zweck; schräg und verspielt, unten viel Leere.
+### 8 · Gesamtbild (Begrüßung)
+
+- **1 · So macht es der Marktführer (pkge)** (Nachzeichnung zum Vergleich, wird nie gebaut): Begrüßung mündet in Premium-Angebot mit Probezeit (vermutet, laut Bewertungen Abo-Ärger); Hauptversprechen „600+ Dienste“.
+- **2 · Symbol, drei Versprechen, Preis offen** · **Empfehlung**: Eigenes Symbol und drei Versprechen (Scannen, Abholcode, Rücksendung), Preis offen unter „Los geht’s“ statt Abo-Angebot. Warum: Zeigt in einem Blick den eigenen Nutzen und ist ehrlich zum Preis, ohne Druck und ohne Konto.
+- **3 · Routen-Zeichnung und drei Karten**: Freundliche Zeichnung eines Weges, die drei Bereiche als Karten; einladend, die Zeichnung braucht Platz.
+- **4 · Große Schrift, nummeriert**: „Hallo.“ in sehr großer Schrift und drei nummerierte Sätze; sehr ruhig, wenig Bild.
+- **5 · Beispiel-Karten und gleich scannen**: Zeigt fertige Beispiel-Karten und führt direkt zur ersten Sendung statt zu einer Erklärung.

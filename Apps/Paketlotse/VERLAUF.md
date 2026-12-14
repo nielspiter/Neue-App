@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-14 15:30 Wien · Konto 1 (Nachfolger) · Steuerung (auftraege.md 14:50/15:00): „Entwurfsseiten NEU aufbauen … Grunddesign wählen … je Bildschirm 5 Varianten … danach mit beiden Empfehlungen bauen.“ · Ergebnis: Seite neu (5 Grunddesigns, 8 × 5 Varianten inkl. pkge-Nachzeichnung, CSS-Variablen), gleiche Adresse; App auf Empfehlung „Kontrast-Violett“ (runde Schrift, Ecken 18) umgestellt, Startseite mit drei Zahlen oben.
 - 2026-12-14 14:35 Wien · Konto 1 (Nachfolger) · (Schritt) App-Store-Texte · Ergebnis: STORE.md (DE, EN; Längen nachgezählt). Weitere 6 Sprachen mit den Bildschirmfotos.
 - 2026-12-14 14:20 Wien · Konto 1 (Nachfolger) · (Schritt) Prüflauf · Ergebnis: grün beim ersten Versuch (Bau + Tests); App-ID bei Apple angelegt; TestFlight wartet auf App-Eintrag.
 - 2026-12-14 13:40 Wien · Konto 1 (Nachfolger) · (Schritt) Bau mit Platz 1 · Ergebnis: App-Code (Sendungen, Hinzufügen mit Scanner/Einfügen, Detail mit Zeitleiste, Abholen, Rücksende-Wächter, Ich mit Sprache und Datenblatt), Tests, 8 Sprachen.
