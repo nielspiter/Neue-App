@@ -1,0 +1,605 @@
+{
+ "_hinweis": "Zweiter Prüfer: unabhängige Claude-Sitzung ohne Vorwissen (session_017o49zAxR5hHPTn1XHdDSdz), nur Graustufen-Bilder mit zufälligen Buchstaben W–Z, Marktführer M, 14.12.2026.",
+ "gesamt": {
+  "ki_look": "Agentur",
+  "kopie": "klar andere App",
+  "satz": "Alle vier Varianten verlassen das Karten-Wisch-Schema des Marktführers vollständig. Am stärksten wirken die Zeitungs- und Formular-Sprache (Wochenblatt-Liste, Faktentabellen, große Uhrzeiten) zusammen mit ehrlichen Kontingent- und Preisangaben. Schwächen sind sehr kleine oder senkrechte Schrift in Spalten- und Abreiß-Layouts sowie schräge Stempel, die bei großer Schrift und 8 Sprachen schwer baubar sind."
+ },
+ "zuordnung": {
+  "start": {
+   "W": 5,
+   "X": 2,
+   "Y": 4,
+   "Z": 3
+  },
+  "plan": {
+   "W": 4,
+   "X": 5,
+   "Y": 2,
+   "Z": 3
+  },
+  "vorschlagen": {
+   "W": 2,
+   "X": 3,
+   "Y": 4,
+   "Z": 5
+  },
+  "treffen": {
+   "W": 2,
+   "X": 3,
+   "Y": 5,
+   "Z": 4
+  },
+  "echtheit": {
+   "W": 2,
+   "X": 4,
+   "Y": 3,
+   "Z": 5
+  },
+  "ich": {
+   "W": 3,
+   "X": 4,
+   "Y": 5,
+   "Z": 2
+  },
+  "bezahlen": {
+   "W": 5,
+   "X": 3,
+   "Y": 2,
+   "Z": 4
+  }
+ },
+ "start": {
+  "bewertung": {
+   "5": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "2": [
+    5,
+    4,
+    5,
+    4,
+    5,
+    4
+   ],
+   "4": [
+    3,
+    2,
+    4,
+    3,
+    5,
+    2
+   ],
+   "3": [
+    4,
+    2,
+    4,
+    3,
+    4,
+    2
+   ]
+  },
+  "blind": {
+   "5": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "2": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "4": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "3": [
+    "Agentur",
+    "klar andere App"
+   ]
+  },
+  "beste": 2,
+  "ki_look": "Agentur",
+  "vorschlag": "Die Tages-Kürzel (Do/Fr/Sa/So) beim Scrollen oben festhalten, damit man bei langen Wochen weiß, wo man gerade ist.",
+  "gegenprobe": {
+   "urteil": "klar andere App",
+   "pruefer_sichtbar": {
+    "Farbe": "anders",
+    "Schrift": "anders",
+    "Formen": "anders",
+    "Symbole": "gleich",
+    "Startanordnung": "anders",
+    "Wortwahl": "anders"
+   },
+   "pruefer_aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "anders",
+    "f": "anders"
+   },
+   "pruefer_sichtbar_anders": "5/6",
+   "pruefer_aufbau_anders": "6/6",
+   "begruendung": "Die Zeitungsliste nach Tagen zeigt alle Pläne der Woche mit Zeit, Stadtteil und Person auf einen Blick, und der Stempel „noch 4 Bewerbungen“ macht das Kontingent ehrlich sichtbar."
+  }
+ },
+ "plan": {
+  "bewertung": {
+   "4": [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "5": [
+    4,
+    4,
+    5,
+    3,
+    5,
+    3
+   ],
+   "2": [
+    5,
+    5,
+    5,
+    4,
+    4,
+    4
+   ],
+   "3": [
+    4,
+    3,
+    3,
+    4,
+    4,
+    3
+   ]
+  },
+  "blind": {
+   "4": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "5": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "2": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "3": [
+    "Agentur",
+    "klar andere App"
+   ]
+  },
+  "beste": 2,
+  "ki_look": "Agentur",
+  "vorschlag": "Satzanfänge zum Antippen (wie in Variante 4) unter dem Eingabefeld ergänzen, damit niemand vor einem leeren Feld sitzt.",
+  "gegenprobe": {
+   "urteil": "klar andere App",
+   "pruefer_sichtbar": {
+    "Farbe": "anders",
+    "Schrift": "anders",
+    "Formen": "anders",
+    "Symbole": "anders",
+    "Startanordnung": "anders",
+    "Wortwahl": "anders"
+   },
+   "pruefer_aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "anders",
+    "f": "anders"
+   },
+   "pruefer_sichtbar_anders": "6/6",
+   "pruefer_aufbau_anders": "6/6",
+   "begruendung": "Große Uhrzeit, klare Faktentabelle (inklusive „Genauer Ort nach Zusage“ und „jede/r zahlt selbst“), ein Satzfeld und ein Knopf mit Restkontingent – schnell, lesbar und ehrlich."
+  }
+ },
+ "vorschlagen": {
+  "bewertung": {
+   "2": [
+    4,
+    4,
+    4,
+    4,
+    5,
+    3
+   ],
+   "3": [
+    4,
+    4,
+    4,
+    5,
+    3,
+    5
+   ],
+   "4": [
+    5,
+    4,
+    4,
+    4,
+    3,
+    4
+   ],
+   "5": [
+    4,
+    3,
+    4,
+    2,
+    5,
+    3
+   ]
+  },
+  "blind": {
+   "2": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "3": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "4": [
+    "KI-Standard",
+    "klar andere App"
+   ],
+   "5": [
+    "Agentur",
+    "klar andere App"
+   ]
+  },
+  "beste": 2,
+  "ki_look": "Agentur",
+  "vorschlag": "Den Satzbaukasten je Sprache als feste Vorlage mit Platzhaltern bauen statt Wortteile zu verketten, sonst bricht die Satzstellung in 8 Sprachen.",
+  "gegenprobe": {
+   "urteil": "klar andere App",
+   "pruefer_sichtbar": {
+    "Farbe": "anders",
+    "Schrift": "anders",
+    "Formen": "anders",
+    "Symbole": "anders",
+    "Startanordnung": "anders",
+    "Wortwahl": "anders"
+   },
+   "pruefer_aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "anders",
+    "f": "anders"
+   },
+   "pruefer_sichtbar_anders": "6/6",
+   "pruefer_aufbau_anders": "6/6",
+   "begruendung": "Der Plan entsteht als lesbarer Satz („Ich gehe … am Samstag um 15:00 in … Wer kommt mit?“), sodass man sofort sieht, was andere lesen werden. Die Schritte 1–4 halten das kurz."
+  }
+ },
+ "treffen": {
+  "bewertung": {
+   "2": [
+    5,
+    4,
+    5,
+    4,
+    5,
+    4
+   ],
+   "3": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "5": [
+    4,
+    5,
+    5,
+    4,
+    4,
+    5
+   ],
+   "4": [
+    5,
+    4,
+    5,
+    5,
+    3,
+    5
+   ]
+  },
+  "blind": {
+   "2": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "3": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "5": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "4": [
+    "Agentur",
+    "klar andere App"
+   ]
+  },
+  "beste": 2,
+  "ki_look": "Agentur",
+  "vorschlag": "Die Knopfleiste (Vertrauensperson/Absagen/Melden) bei großer Schrift auf zwei Zeilen umbrechen lassen, denn drei Knöpfe nebeneinander werden in längeren Sprachen zu eng.",
+  "gegenprobe": {
+   "urteil": "klar andere App",
+   "pruefer_sichtbar": {
+    "Farbe": "anders",
+    "Schrift": "anders",
+    "Formen": "anders",
+    "Symbole": "anders",
+    "Startanordnung": "anders",
+    "Wortwahl": "anders"
+   },
+   "pruefer_aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "anders",
+    "f": "anders"
+   },
+   "pruefer_sichtbar_anders": "6/6",
+   "pruefer_aufbau_anders": "6/6",
+   "begruendung": "Das nächste Treffen steht mit großer Uhrzeit ganz oben, Vertrauensperson/Absagen/Melden sind direkt erreichbar, und der Chat ist sichtbar an genau dieses Treffen gebunden und endet zu einem festen Zeitpunkt."
+  }
+ },
+ "echtheit": {
+  "bewertung": {
+   "2": [
+    4,
+    4,
+    5,
+    4,
+    5,
+    4
+   ],
+   "4": [
+    4,
+    4,
+    5,
+    4,
+    4,
+    5
+   ],
+   "3": [
+    5,
+    4,
+    4,
+    5,
+    3,
+    4
+   ],
+   "5": [
+    3,
+    4,
+    4,
+    3,
+    4,
+    4
+   ]
+  },
+  "blind": {
+   "2": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "4": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "3": [
+    "KI-Standard",
+    "klar andere App"
+   ],
+   "5": [
+    "Agentur",
+    "klar andere App"
+   ]
+  },
+  "beste": 2,
+  "ki_look": "Agentur",
+  "vorschlag": "Den schräg gestellten Stempel durch eine gerade Zeile ersetzen, damit „ECHT GEPRÜFT gültig bis …“ auch bei großer Schrift und längeren Übersetzungen hineinpasst.",
+  "gegenprobe": {
+   "urteil": "klar andere App",
+   "pruefer_sichtbar": {
+    "Farbe": "anders",
+    "Schrift": "anders",
+    "Formen": "anders",
+    "Symbole": "anders",
+    "Startanordnung": "anders",
+    "Wortwahl": "anders"
+   },
+   "pruefer_aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "anders",
+    "f": "anders"
+   },
+   "pruefer_sichtbar_anders": "6/6",
+   "pruefer_aufbau_anders": "6/6",
+   "begruendung": "Das Ergebnis zeigt nachvollziehbar, womit verglichen wurde und warum (Foto 3 Gruppenbild), nennt die Gültigkeit und gibt offen zu, dass die KI irren kann und das Selfie gelöscht wird."
+  }
+ },
+ "ich": {
+  "bewertung": {
+   "3": [
+    4,
+    4,
+    5,
+    4,
+    4,
+    4
+   ],
+   "4": [
+    4,
+    4,
+    5,
+    4,
+    4,
+    4
+   ],
+   "5": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "2": [
+    5,
+    4,
+    5,
+    5,
+    4,
+    4
+   ]
+  },
+  "blind": {
+   "3": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "4": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "5": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "2": [
+    "Agentur",
+    "klar andere App"
+   ]
+  },
+  "beste": 2,
+  "ki_look": "Agentur",
+  "vorschlag": "Das „!“ an Foto 4 durch ein beschriftetes Hinweis-Etikett ersetzen, damit es ohne Farbe und für Screenreader verständlich ist.",
+  "gegenprobe": {
+   "urteil": "klar andere App",
+   "pruefer_sichtbar": {
+    "Farbe": "anders",
+    "Schrift": "anders",
+    "Formen": "anders",
+    "Symbole": "anders",
+    "Startanordnung": "anders",
+    "Wortwahl": "anders"
+   },
+   "pruefer_aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "anders",
+    "f": "anders"
+   },
+   "pruefer_sichtbar_anders": "6/6",
+   "pruefer_aufbau_anders": "6/6",
+   "begruendung": "Fotos, drei Sätze, Absicht, Echtheit und ein konkreter Foto-Rat sind auf einer Seite direkt bearbeitbar – ohne Prozent-Ring und ohne Werbung, und der Link „So sehen dich andere“ ist eine ehrliche Vorschau."
+  }
+ },
+ "bezahlen": {
+  "bewertung": {
+   "5": [
+    3,
+    4,
+    4,
+    4,
+    5,
+    4
+   ],
+   "3": [
+    5,
+    4,
+    5,
+    4,
+    4,
+    4
+   ],
+   "2": [
+    5,
+    5,
+    5,
+    5,
+    3,
+    5
+   ],
+   "4": [
+    5,
+    4,
+    4,
+    4,
+    5,
+    4
+   ]
+  },
+  "blind": {
+   "5": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "3": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "2": [
+    "Agentur",
+    "klar andere App"
+   ],
+   "4": [
+    "Agentur",
+    "klar andere App"
+   ]
+  },
+  "beste": 2,
+  "ki_look": "Agentur",
+  "vorschlag": "Den hellgrauen Hintergrund der Plus-Spalte durch eine Linie oder eine fette Überschrift ersetzen, weil der Kontrast in Graustufen und im Dunkelmodus kaum trägt.",
+  "gegenprobe": {
+   "urteil": "klar andere App",
+   "pruefer_sichtbar": {
+    "Farbe": "anders",
+    "Schrift": "anders",
+    "Formen": "anders",
+    "Symbole": "anders",
+    "Startanordnung": "anders",
+    "Wortwahl": "anders"
+   },
+   "pruefer_aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "gleich",
+    "e": "anders",
+    "f": "anders"
+   },
+   "pruefer_sichtbar_anders": "6/6",
+   "pruefer_aufbau_anders": "5/6",
+   "begruendung": "Die Tabelle Gratis gegen Plus zeigt sogar, was Plus nicht bringt („Weiter oben im Wochenblatt: nein“), und die Seite hat eine klare Auswahl, einen Knopf mit Preis, „Käufe wiederherstellen“ und vollständige Abo-Bedingungen."
+  }
+ }
+}
