@@ -23,14 +23,24 @@ struct ProfileView: View {
             CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
                              onDeleteAllData: deleteAll) {
                 Section {
-                    HStack(alignment: .firstTextBaseline) {
-                        stat("\(watches.filter { !$0.isPurchased && !$0.archived }.count)", T("me.watching"))
-                        stat("\(watches.filter(\.isPurchased).count)", T("me.bought"))
-                        stat(saved.money(), T("me.saved"))
+                    // Entwurf „Datenblatt zuerst“ (Platz 1, Runde 1): in drei Zeilen, was bleibt und was hinausgeht.
+                    VStack(alignment: .leading, spacing: 8) {
+                        sheetLine(T("sheet.local.title"), T("me.sheet.local"))
+                        sheetLine(T("sheet.out.title"), T("me.sheet.out"))
+                        sheetLine(T("sheet.never.title"), T("me.sheet.never"))
                     }
+                    .padding(.leading, 12)
+                    .overlay(alignment: .leading) { Rectangle().fill(Palette.mark).frame(width: 4) }
                     .padding(.vertical, 6)
+                    .accessibilityElement(children: .combine)
+                    NavigationLink { DataSheetView() } label: {
+                        Label(T("me.datasheet"), systemImage: "list.bullet.rectangle")
+                    }
                 } header: {
                     Text(T("tab.me")).font(Typo.head(40)).foregroundStyle(Palette.ink).textCase(nil)
+                } footer: {
+                    Text(T("me.summary", watches.filter { !$0.isPurchased && !$0.archived }.count,
+                           watches.filter(\.isPurchased).count, saved.money()))
                 }
 
                 Section(T("me.settings")) {
@@ -58,25 +68,15 @@ struct ProfileView: View {
                     }
                 }
 
-                Section {
-                    NavigationLink { DataSheetView() } label: {
-                        Label(T("me.datasheet"), systemImage: "list.bullet.rectangle")
-                    }
-                } footer: {
-                    Text(T("me.datasheet.footer"))
-                }
             }
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(Typo.price(22)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-            Text(label.upper).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    private func sheetLine(_ title: String, _ text: String) -> some View {
+        (Text(title + ": ").font(Typo.text(15, .bold)) + Text(text).font(Typo.text(15)))
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func deleteAll() {

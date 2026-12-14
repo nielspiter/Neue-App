@@ -45,7 +45,7 @@ struct RootView: View {
     /// Flache Leiste: Tusche-Linie oben, Beschriftung immer sichtbar, Plus als eckiger Block in Pegel-Petrol.
     private var bar: some View {
         HStack(spacing: 0) {
-            tab(.watch, "tab.watch", "binoculars", badge: reachedCount)
+            tab(.watch, "tab.watch", badge: reachedCount)
             Button(action: openAdd) {
                 Image(systemName: "plus")
                     .font(.system(size: 24, weight: .bold))
@@ -57,8 +57,8 @@ struct RootView: View {
             .frame(maxWidth: .infinity)
             .accessibilityLabel(T("add.title"))
             .accessibilityIdentifier("addButton")
-            tab(.bought, "tab.bought", "bag", badge: 0)
-            tab(.me, "tab.me", "person", badge: 0)
+            tab(.bought, "tab.bought", badge: 0)
+            tab(.me, "tab.me", badge: 0)
         }
         .padding(.horizontal, 6)
         .padding(.top, 8)
@@ -66,15 +66,16 @@ struct RootView: View {
         .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
     }
 
-    private func tab(_ t: AppNav.Tab, _ key: String, _ symbol: String, badge: Int) -> some View {
+    private func tab(_ t: AppNav.Tab, _ key: String, badge: Int) -> some View {
         let on = nav.tab == t
         return Button {
             if !on { Haptics.tick() }
             nav.tab = t
         } label: {
             VStack(spacing: 3) {
-                Image(systemName: symbol)
-                    .font(.system(size: 19, weight: on ? .bold : .regular))
+                TabGlyph(tab: t)
+                    .stroke(style: StrokeStyle(lineWidth: on ? 2.4 : 1.6, lineCap: .square, lineJoin: .miter))
+                    .frame(width: 22, height: 22)
                     .frame(height: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
@@ -110,5 +111,38 @@ struct RootView: View {
             try? context.save()
             await WatchService.planDeadlines(list)
         }
+    }
+}
+
+/// Eigene Symbole der Menüleiste (Entwurfsbewertung Runde 1: keine Standard-Symbole):
+/// Wache = Pegellatte mit Marke, Gekauft = Kassenbon mit Abrisskante, Ich = Datenblatt mit Kopfzeile.
+struct TabGlyph: Shape {
+    let tab: AppNav.Tab
+
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let w = r.width, h = r.height
+        switch tab {
+        case .watch:
+            p.addRect(CGRect(x: w * 0.30, y: 0, width: w * 0.28, height: h))
+            for i in 1..<4 { let y = h * CGFloat(i) / 4; p.move(to: CGPoint(x: w * 0.30, y: y)); p.addLine(to: CGPoint(x: w * 0.58, y: y)) }
+            p.move(to: CGPoint(x: w * 0.10, y: h * 0.30)); p.addLine(to: CGPoint(x: w * 0.90, y: h * 0.30))
+        case .bought:
+            p.move(to: CGPoint(x: w * 0.18, y: 0)); p.addLine(to: CGPoint(x: w * 0.82, y: 0)); p.addLine(to: CGPoint(x: w * 0.82, y: h * 0.86))
+            let n = 4
+            for i in 0..<n {
+                let x0 = w * 0.82 - CGFloat(i) * w * 0.64 / CGFloat(n)
+                p.addLine(to: CGPoint(x: x0 - w * 0.08, y: h)); p.addLine(to: CGPoint(x: x0 - w * 0.16, y: h * 0.86))
+            }
+            p.closeSubpath()
+            p.move(to: CGPoint(x: w * 0.32, y: h * 0.30)); p.addLine(to: CGPoint(x: w * 0.68, y: h * 0.30))
+            p.move(to: CGPoint(x: w * 0.32, y: h * 0.52)); p.addLine(to: CGPoint(x: w * 0.68, y: h * 0.52))
+        case .me:
+            p.addRect(CGRect(x: w * 0.14, y: h * 0.04, width: w * 0.72, height: h * 0.92))
+            p.addRect(CGRect(x: w * 0.30, y: h * 0.18, width: w * 0.40, height: h * 0.26))
+            p.move(to: CGPoint(x: w * 0.30, y: h * 0.60)); p.addLine(to: CGPoint(x: w * 0.70, y: h * 0.60))
+            p.move(to: CGPoint(x: w * 0.30, y: h * 0.76)); p.addLine(to: CGPoint(x: w * 0.58, y: h * 0.76))
+        }
+        return p
     }
 }

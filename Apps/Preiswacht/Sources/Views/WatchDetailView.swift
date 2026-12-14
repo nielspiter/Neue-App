@@ -143,6 +143,11 @@ struct PriceStairs: View {
                 RuleMark(y: .value(T("detail.target"), t))
                     .foregroundStyle(Palette.mark)
                     .lineStyle(StrokeStyle(lineWidth: 6))
+                    .annotation(position: .top, alignment: .leading, spacing: 2) {
+                        Text(T("chart.target", t.money(watch.currency)).upper)
+                            .font(Typo.label).foregroundStyle(Palette.onMark)
+                            .padding(.horizontal, 4).padding(.vertical, 1).background(Palette.mark)
+                    }
             }
             ForEach(points) { m in
                 LineMark(x: .value("t", m.date), y: .value("€", m.price))
