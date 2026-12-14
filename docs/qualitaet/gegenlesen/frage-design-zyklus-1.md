@@ -1,324 +1,341 @@
 # Gegenlesen: frage-design-zyklus-1
 
-Stand: 2026-12-14 19:23 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-zyklus-auftrag.md docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-1-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-2-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-3-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-4-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-5-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/graustufen-platz1-vs-flo.jpg · geschätzte Kosten: 0.47 $
+Stand: 2026-12-14 20:11 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-zyklus-auftrag.md docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-2.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-3.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-4.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-5.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-1-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-2-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-3-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-4-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/stil-5-Heute.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/graustufen-platz1-vs-flo.jpg · geschätzte Kosten: 0.44 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
-## 1. Bewertung aller 25 Varianten
+# 1. Bewertung aller 25 Entwürfe
 
-**Bewertungsgrundlage:** Sichtbare Gestaltung und Beschriftungen sind direkt aus den Bildern ablesbar. Punktwerte, Bedienbarkeit, Nutzerwirkung und Umsetzungsaufwand sind meine **Expertenschätzung**, keine Ergebnisse eines Nutzertests. Die Flo-Zuordnung lässt sich durch den mitgelieferten Graustufen-Bogen überprüfen. Eine aktuelle Flo-Version habe ich nicht extern geprüft.
+**Bewertungsgrundlage:**
 
-Ich bewerte die Varianten als **Standardbildschirm einer Zyklus-App mit optionalem Kinderwunsch-Modus**. Ein hervorragender Spezialbildschirm ist nicht automatisch ein guter Standardbildschirm.
+- **Sicher:** Sichtbare Gestaltung, Beschriftungen, Anordnung und erkennbare Widersprüche der vorgelegten Bilder.
+- **Aus dem Gedächtnis:** iOS-Bedienkonventionen und typische Gestaltung von Zyklus-Apps. Kein aktueller Live-Abgleich mit Flo.
+- **Einschätzung:** Sämtliche Punktwertungen, erwartete Nutzerreaktionen, Umsetzungsaufwand und Designqualität. Kein Nutzertest.
+- Bewertet wird die Eignung als **Standardbildschirm einer App für Zyklustagebuch und Kinderwunsch**, nicht nur für besonders interessierte Kinderwunsch-Nutzerinnen.
 
-| Kriterium | Gewicht | Maßstab |
-|---|---:|---|
-| A | 25 % | Hauptaufgabe schnell erledigt |
-| B | 20 % | Lesbarkeit und Bedienbarkeit im Alltag |
-| C | 15 % | Ehrlichkeit, Vertrauen, keine Scheingenauigkeit |
-| D | 10 % | Vertrauter, erwartbarer Ablauf |
-| E | 20 % | Eigenständigkeit gegenüber Flo und generischem KI-Design |
-| F | 10 % | Kleine iPhones, große Schrift, acht Sprachen, technische Robustheit |
+| Kriterium | Gewicht |
+|---|---:|
+| A – Hauptaufgabe schnell erledigen | 25 % |
+| B – Lesbarkeit im tatsächlichen Einsatz | 20 % |
+| C – Ehrlichkeit und Vertrauen | 15 % |
+| D – Vertrauter Bedienablauf | 10 % |
+| E – Eigenständigkeit gegenüber Flo und KI-Standard | 20 % |
+| F – Umsetzbarkeit, Übersetzungen, Barrierefreiheit | 10 % |
 
-**Berechnung:** `0,25A + 0,20B + 0,15C + 0,10D + 0,20E + 0,10F`. Maximal 5,00 Punkte. Flo erhält reguläre Punktwerte, ist aber von der Siegerwahl ausgeschlossen.
+Punkte von 1 (schlecht) bis 5 (sehr gut). Gewichtete Summe maximal 5,00. Die Nachzeichnungen werden regulär bewertet, sind aber vom Sieg ausgeschlossen.
 
-### Heute
-
-Hauptaufgabe: Sofort verstehen, wo ich im Zyklus stehe, was als Nächstes kommt und wie ich heute etwas eintrage.
-
-| Variante | A | B | C | D | E | F | Summe | Kurzurteil |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Heute-1 | 5 | 4 | 1 | 5 | 1 | 3 | 3,20 | Sofort verständlich, aber Flo und zu selbstsichere Fruchtbarkeitsaussage. |
-| **Heute-2** | **5** | **4** | **4** | **4** | **5** | **3** | **4,35** | Starke Hierarchie, nachvollziehbare Prognose, eigene Identität. |
-| Heute-3 | 3 | 3 | 4 | 4 | 5 | 3 | 3,65 | Guter Wochenplaner, schlechte Sofortübersicht. |
-| Heute-4 | 4 | 4 | 4 | 3 | 5 | 3 | 4,00 | Extrem schneller Countdown, aber wenig Tagesinformation. |
-| Heute-5 | 2 | 3 | 2 | 3 | 4 | 3 | 2,80 | Spezialansicht Kinderwunsch; Chancenbalken suggerieren unbelegte Genauigkeit. |
-
-**Urteil:** Heute-2 gewinnt deutlich. Heute-4 ist der einzige ernsthafte Konkurrent. Die riesige Vier von Heute-4 ist einprägsam, verdrängt aber zu viel hilfreiche Information.
-
-### Eintragen
-
-Hauptaufgabe: Häufige Angaben mit möglichst wenigen Berührungen erfassen, korrigieren und eindeutig speichern.
+## 1.1 Heute
 
 | Variante | A | B | C | D | E | F | Summe | Kurzurteil |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Eintragen-1 | 4 | 3 | 3 | 5 | 1 | 2 | 2,95 | Vertraut, aber gleichförmige Kreissymbole verschwenden Platz. |
-| **Eintragen-2** | **5** | **3** | **3** | **4** | **5** | **3** | **4,00** | Vollständiges Tagesformular, schnell, momentan zu gedrängt. |
-| Eintragen-3 | 2 | 5 | 4 | 4 | 3 | 4 | 3,50 | Gut für Einsteigerinnen, ermüdend bei täglicher Nutzung. |
-| Eintragen-4 | 3 | 5 | 3 | 4 | 4 | 5 | 3,90 | Sehr gute Schnellliste, aber Blutung und weitere Kerndaten fehlen. |
-| Eintragen-5 | 2 | 4 | 3 | 3 | 4 | 3 | 3,15 | Guter Kinderwunsch-Baustein, kein vollständiges Tagesformular. |
+| Heute-1 | 5 | 4 | 2 | 5 | 1 | 3 | 3,35 | Schnell verständlich, aber fremde Identität und problematische Chancenangabe |
+| **Heute-2** | **5** | **4** | **4** | **4** | **5** | **3** | **4,35** | **Stärkste Hierarchie, nachvollziehbare Prognose, eigene Handschrift** |
+| Heute-3 | 3 | 3 | 4 | 4 | 5 | 3 | 3,65 | Guter Wochenplaner, schwacher Heute-Bildschirm |
+| Heute-4 | 4 | 4 | 3 | 3 | 5 | 4 | 3,95 | Prägnant, aber übergroße Zahl und fragwürdige Phaseneinteilung |
+| Heute-5 | 3 | 3 | 2 | 3 | 4 | 3 | 3,05 | Spezialansicht Kinderwunsch; Balken suggerieren berechenbare Chancen |
 
-**Urteil:** Eintragen-2 gewinnt knapp. Hier besteht die größte Gefahr, einen optisch überzeugenden Entwurf mit einer wirklich guten Bedienoberfläche zu verwechseln. Eintragen-4 ist der bessere Ausgangspunkt für häufig wiederkehrende Angaben.
+**Urteil:** Heute-2 ist der überzeugendste Entwurf des gesamten Satzes. Er erklärt nicht nur das Ergebnis, sondern auch dessen Grundlage. Heute-4 ist visuell stark, aber die große 4 verbraucht Platz, ohne zusätzliche Information zu liefern.
 
-### Kalender
-
-Hauptaufgabe: Datum finden, vergangene und erwartete Blutungen unterscheiden, Zeitraum überblicken, einen Tag auswählen.
+## 1.2 Eintragen
 
 | Variante | A | B | C | D | E | F | Summe | Kurzurteil |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Kalender-1 | 5 | 4 | 2 | 5 | 1 | 3 | 3,35 | Vertrautes Monatsraster, aber Flo und unzureichende Erklärung. |
-| **Kalender-2** | **5** | **4** | **4** | **4** | **5** | **2** | **4,25** | Eigenständiges Kalenderblatt, Zeiträume sehr gut erkennbar. |
-| Kalender-3 | 2 | 2 | 3 | 2 | 5 | 1 | 2,65 | Interessante Halbjahresanalyse, als Tageskalender ungeeignet. |
-| Kalender-4 | 3 | 5 | 5 | 3 | 4 | 5 | 4,10 | Hervorragende Vorschau, ersetzt keinen frei bedienbaren Kalender. |
-| Kalender-5 | 2 | 3 | 2 | 2 | 4 | 2 | 2,60 | Balkenhöhen vermischen verschiedene Bedeutungen. Unnötig schwer. |
+| Eintragen-1 | 4 | 3 | 3 | 5 | 1 | 2 | 2,95 | Vertraut, aber viele nahezu identische Kreise und kleine Beschriftungen |
+| **Eintragen-2** | **5** | **3** | **3** | **4** | **5** | **3** | **4,00** | **Effizientes Tagebuchformular; zu eng und teilweise mehrdeutig** |
+| Eintragen-3 | 2 | 5 | 4 | 4 | 3 | 4 | 3,50 | Gut für den Einstieg, im täglichen Gebrauch unnötige Schritte |
+| Eintragen-4 | 3 | 4 | 4 | 5 | 4 | 4 | 3,85 | Sehr guter Schnellzugriff, aber Blutung nicht direkt sichtbar |
+| Eintragen-5 | 3 | 4 | 3 | 3 | 4 | 3 | 3,40 | Gute Spezialmaske für Messwerte, kein vollständiges Tagebuch |
 
-**Urteil:** Kalender-2 gewinnt. Kalender-4 sollte als alternative Listenansicht erhalten bleiben. Kalender-5 würde ich vollständig streichen.
+**Urteil:** Eintragen-2 gewinnt knapp. Eintragen-4 hat allerdings die bessere Idee für wiederkehrende Nutzerinnen: persönliche häufige Merkmale direkt anbieten. Diese Idee würde ich übernehmen.
 
-### Verlauf
-
-Hauptaufgabe: Frühere Zyklen vergleichen, Veränderungen erkennen, konkrete Werte nachschlagen und gegebenenfalls weitergeben.
+## 1.3 Kalender
 
 | Variante | A | B | C | D | E | F | Summe | Kurzurteil |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Verlauf-1 | 4 | 4 | 2 | 5 | 1 | 4 | 3,20 | Übersichtlich, aber unbegründetes „Normal“ und Flo-Nähe. |
-| Verlauf-2 | 4 | 3 | 2 | 4 | 4 | 2 | 3,30 | Visuell attraktiv, inhaltlich überambitioniert und zu kleinteilig. |
-| Verlauf-3 | 4 | 4 | 3 | 4 | 4 | 4 | 3,85 | Guter Trend, aber einzelne Zyklen kaum nachschlagbar. |
-| **Verlauf-4** | **5** | **4** | **5** | **4** | **4** | **3** | **4,30** | Präzise, sachlich, unmittelbar vergleichbar, keine Scheindiagnose. |
-| Verlauf-5 | 2 | 3 | 4 | 3 | 4 | 3 | 3,10 | Sinnvolle Temperaturdetailansicht, kein allgemeiner Verlauf. |
+| Kalender-1 | 5 | 4 | 2 | 5 | 1 | 4 | 3,45 | Sofort vertraut; Bedeutung der Markierungen bleibt teilweise offen |
+| **Kalender-2** | **5** | **4** | **4** | **5** | **4** | **3** | **4,25** | **Beste Verbindung aus Monatsübersicht, Prognose und Lesbarkeit** |
+| Kalender-3 | 2 | 2 | 3 | 2 | 5 | 2 | 2,75 | Interessante Halbjahresauswertung, schlechte Tagesauswahl |
+| Kalender-4 | 3 | 5 | 4 | 4 | 4 | 4 | 3,95 | Sehr gute Ereignisliste, ersetzt aber keinen Monatskalender |
+| Kalender-5 | 2 | 3 | 2 | 2 | 4 | 3 | 2,70 | Balkenhöhen vermischen unterschiedliche Bedeutungen |
 
-**Urteil:** Ich widerspreche der Auswahl im Graustufen-Bogen ausdrücklich. **Verlauf-4 ist der bessere Produktentwurf als Verlauf-2.**
+**Urteil:** Kalender-2 ist die richtige Grundentscheidung. Kalender-4 als umschaltbare Listenansicht wäre wertvoll. Kalender-5 würde ich streichen.
 
-Verlauf-2 sieht stärker nach gestaltetem Produkt aus. Verlauf-4 erfüllt die Aufgabe besser. Gerade bei persönlichen Gesundheitsdaten ist das ein entscheidender Unterschied.
-
-### Ich
-
-Hauptaufgabe: Einstellungen finden und ändern, Ziel verwalten, Daten kontrollieren, Bericht und Abo erreichen.
+## 1.4 Verlauf
 
 | Variante | A | B | C | D | E | F | Summe | Kurzurteil |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Ich-1 | 3 | 4 | 3 | 5 | 1 | 4 | 3,10 | Vertraut, aber das Verkaufsbanner dominiert die Einstellungen. |
-| Ich-2 | 5 | 3 | 3 | 4 | 5 | 2 | 3,90 | Charaktervoll, jedoch zu viele kleine Direktbedienelemente. |
-| **Ich-3** | **5** | **5** | **4** | **5** | **3** | **5** | **4,45** | Klare Gruppen, erwartbare Bedienung, gut erweiterbar. |
-| Ich-4 | 4 | 4 | 4 | 3 | 4 | 3 | 3,80 | Gute Zielwahl, unnötige zweite Navigationsebene. |
-| Ich-5 | 3 | 3 | 3 | 3 | 4 | 2 | 3,10 | Bericht gut inszeniert, wesentliche Einstellungen versteckt. |
+| Verlauf-1 | 4 | 4 | 2 | 5 | 1 | 4 | 3,20 | Verständlich, aber „Normal“ ist eine unnötige Bewertung |
+| Verlauf-2 | 5 | 3 | 2 | 4 | 4 | 2 | 3,55 | Starkes Informationskonzept, zu gedrängt und zu selbstsicher |
+| Verlauf-3 | 4 | 3 | 3 | 4 | 4 | 4 | 3,65 | Gute Trenddarstellung, unzureichend beschriftetes Diagramm |
+| **Verlauf-4** | **4** | **4** | **5** | **5** | **4** | **3** | **4,15** | **Präzise, überprüfbar, ohne medizinische Wertung** |
+| Verlauf-5 | 2 | 3 | 4 | 3 | 4 | 3 | 3,10 | Sinnvolle Temperaturdetailansicht, kein allgemeiner Verlauf |
 
-**Urteil:** Auch hier widerspreche ich der Vorauswahl. Ich-3 gewinnt gerade deshalb, weil es weniger originell ist. Ein Einstellungsbildschirm muss nicht beweisen, dass die App eine eigene Designsprache hat.
+**Urteil:** Hier widerspreche ich der Auswahl des Graustufen-Bogens. Verlauf-2 sieht ambitionierter aus, ist aber nicht der bessere Produktentwurf. „Regelmäßig.“ ist eine große Schlussfolgerung über relativ kleinen Daten. Verlauf-4 zeigt die Daten, statt sie vorschnell zu beurteilen.
+
+## 1.5 Ich
+
+| Variante | A | B | C | D | E | F | Summe | Kurzurteil |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Ich-1 | 4 | 4 | 3 | 5 | 1 | 4 | 3,35 | Vertraut, aber Konto und Premium dominieren |
+| Ich-2 | 5 | 3 | 3 | 4 | 5 | 2 | 3,90 | Charaktervoll und direkt, aber sichtbar überladen |
+| **Ich-3** | **5** | **4** | **4** | **5** | **3** | **5** | **4,25** | **Beste Orientierung, vernünftige Gruppierung, robust erweiterbar** |
+| Ich-4 | 4 | 4 | 4 | 4 | 4 | 3 | 3,90 | Gute Einzelansicht, unnötige zweite Navigationsebene |
+| Ich-5 | 3 | 3 | 2 | 3 | 5 | 3 | 3,25 | Eigenständig, aber Bericht übergewichtet und Einstellungen versteckt |
+
+**Urteil:** Auch hier gewinnt nicht Variante 2. Einstellungen müssen nicht der kreativste Bildschirm der App sein. Vertrautheit ist hier ein Vorteil. Ich-3 ist langfristig belastbarer.
 
 ---
 
-## 2. Flo-Nachzeichnungen, Platz 1 und konkrete Verbesserungen
+# 2. Flo-Nachzeichnungen, Platz 1 und Verbesserungen
 
-### Ergebnis
+Die Nachzeichnungen lassen sich durch den Graustufen-Bogen eindeutig zuordnen. **Sicher innerhalb des gelieferten Materials**, nicht als Aussage über die aktuelle Flo-Version.
 
-| Bildschirm | Flo-Nachzeichnung | Mein Platz 1 | Punkte | Platz 2 |
-|---|---|---|---:|---|
-| Heute | Heute-1 | **Heute-2** | 4,35 | Heute-4 |
-| Eintragen | Eintragen-1 | **Eintragen-2** | 4,00 | Eintragen-4 |
-| Kalender | Kalender-1 | **Kalender-2** | 4,25 | Kalender-4 |
-| Verlauf | Verlauf-1 | **Verlauf-4** | 4,30 | Verlauf-3 |
-| Ich | Ich-1 | **Ich-3** | 4,45 | Ich-2 |
+| Bildschirm | Flo-Nachzeichnung | Mein Platz 1 | Platz 2 |
+|---|---|---|---|
+| Heute | Heute-1 | **Heute-2** | Heute-4 |
+| Eintragen | Eintragen-1 | **Eintragen-2** | Eintragen-4 |
+| Kalender | Kalender-1 | **Kalender-2** | Kalender-4 |
+| Verlauf | Verlauf-1 | **Verlauf-4** | Verlauf-3 |
+| Ich | Ich-1 | **Ich-3** | Ich-2 / Ich-4 |
 
-**Flo-Zuordnung: sicher innerhalb des bereitgestellten Materials.** Alle fünf Varianten 1 entsprechen den linken Abbildungen des Graustufen-Bogens. Die charakteristischen Kreise, Karten, Rundungen und die Navigationsstruktur wären auch ohne diesen Abgleich starke Indizien.
+**Meine Kombination: 2–2–2–4–3. Nicht pauschal 2–2–2–2–2.**
 
-### Heute-2
+## Heute – Platz 1: Heute-2
 
-1. **Prognose sprachlich präzisieren.** Statt „Periode in 4 Tagen“ mit nachgeordnetem Schätzhinweis besser „Periode voraussichtlich in 4 Tagen“. Darunter „Erwarteter Beginn: 18.–20. Dezember“. Beginn und Dauer dürfen nicht verwechselt werden.
-2. **Nebeninformationen vergrößern.** Überschrift etwas verkleinern, den gewonnenen Platz für Legende, Schätzhinweis und Tagesangaben verwenden. Derzeit sind die lautesten Informationen sehr laut und die wichtigsten Einschränkungen sehr leise.
-3. **Eintragsaktionen entwirren.** „+ mehr“, „Periode hat heute begonnen“ und „+ Eintragen“ konkurrieren. „+ mehr“ durch „Heute bearbeiten“ ersetzen. „1 Tipp“ entfernen – das klingt nach einem Ratschlag, nicht nach einer Berührung.
+1. **Prognose präziser formulieren:** „Periode voraussichtlich in 4 Tagen“, darunter „Beginn etwa 18.–20. Dezember“. Der prominenteste Text darf nicht sicherer klingen als die Datengrundlage.
+2. **Schätzung im Diagramm durchziehen:** „Eisprung“ ebenfalls als geschätzt kennzeichnen. Tatsächlich protokollierte und vorausberechnete Abschnitte visuell eindeutig unterscheiden.
+3. **Bedienung vereinfachen:** „1 Tipp“ streichen. „Periode hat heute begonnen“ und „+ Eintragen“ unmittelbar nebeneinander sind konkurrierende Aktionen. Blutungsbeginn als klaren Schnellzugriff gestalten, mit Rückgängig-Möglichkeit.
 
-### Eintragen-2
+## Eintragen – Platz 1: Eintragen-2
 
-1. **Häufige Angaben nach oben.** Eine konfigurierbare Schnellgruppe nach Vorbild von Eintragen-4, darunter die vollständigen Kategorien. Blutung bleibt immer direkt erreichbar.
-2. **Größere Auswahlflächen und flexible Zeilen.** Keine erzwungene Ein-Zeilen-Darstellung. Bei größerer Schrift Kategorien oberhalb statt links neben den Optionen. Scrollen ausdrücklich zulassen.
-3. **Fehlende und negative Angaben trennen.** „Nicht erfasst“ ist nicht „keine Blutung“, „kein Sex“ oder „kein LH-Test“. Keine negativen Angaben automatisch vorauswählen. Die Speicheranzahl muss eindeutig mit den aktiv erfassten Daten übereinstimmen.
+1. **Größere Bedienelemente:** Auswahlfelder und Datumswechsel vergrößern. Mehrzeilige Anordnung und Scrollen zulassen, statt zwanghaft alles auf einen Bildschirm zu quetschen.
+2. **Nicht erfasst ≠ negativ:** „Keine Blutung“, „Kein LH-Test“ und „Kein Sex“ dürfen nicht automatisch als dokumentierte Tatsachen gelten. Unberührte Felder bleiben leer.
+3. **Favoriten aus Eintragen-4 übernehmen:** Blutung immer zuerst; danach häufig verwendete Merkmale. Messwerte und Kinderwunsch-Felder abhängig vom gewählten Ziel einblendbar.
 
-### Kalender-2
+## Kalender – Platz 1: Kalender-2
 
-1. **Seitliche Monatsregister entfernen.** Durch verständliche Vor-/Zurück-Navigation ersetzen. Die Register sind dekorativ, schmal und kosten wertvolle Breite im Siebenspaltengitter.
-2. **Tagesauswahl aufwerten.** Unter dem Raster eine gut lesbare Zeile „14. Dezember · Zyklustag 24“ mit „Eintrag bearbeiten“. Aktuell geht der ausgewählte Tag in der Fußnote unter.
-3. **Datenstatus vollständig erklären.** Erfasst, geschätzt und ausgewählt systematisch unterscheiden. Auch die kleinen roten Punkte erklären. „Eisprung“ durch „Eisprung geschätzt“ ersetzen, sofern keine andere belastbare Grundlage vorliegt.
+1. **Monatswechsel vereinfachen:** Die schmalen, senkrecht beschrifteten Monatsregister durch gut erkennbare Vor-/Zurück-Bedienung und Wischgeste ersetzen.
+2. **Legende vervollständigen:** Rote Punkte, gelbe Punkte, blaue Balken und Schraffuren eindeutig erklären. „Eisprung geschätzt“ statt „Eisprung“.
+3. **Ausgewählten Tag stärken:** Unter dem Kalender einen lesbaren Tagesbereich mit Datum, Zyklustag, dokumentierten Angaben und „Eintrag bearbeiten“ anbieten. Der derzeitige Kleindruck reicht nicht.
 
-### Verlauf-4
+## Verlauf – Platz 1: Verlauf-4
 
-1. **Kompakte Zusammenfassung oberhalb der Tabelle.** „Ø 28 Tage · Spanne 27–30 Tage · Ø Periode 5 Tage“. Nur abgeschlossene Zyklen einrechnen. Kein „Normal“, kein pauschales „Regelmäßig“.
-2. **Tabelle responsiv gestalten.** Bei großer Schrift auf zwei Zeilen je Zyklus wechseln. Notiz unter die Zahlen, statt vier Spalten um jeden Preis nebeneinander zu halten.
-3. **Trend als zweite Ansicht ergänzen.** Umschaltung „Liste | Diagramm“ mit dem Grundprinzip von Verlauf-3. Temperaturverlauf aus Variante 5 als gesonderte Detailansicht im Kinderwunsch-Modus.
+1. **Zusammenfassung nach oben:** „Ø 28 Tage · Spanne 27–30 Tage · 6 abgeschlossene Zyklen“. Laufenden Zyklus nicht in den Durchschnitt einrechnen.
+2. **Tabelle anpassbar machen:** Bei großer Schrift und langen Übersetzungen auf zweizeilige Einträge wechseln. Notizen nicht als schmale Restspalte behandeln.
+3. **Persönlichen Erkenntniswert ergänzen:** Unterhalb der Historie eine kompakte, aufklappbare Häufigkeitsauswertung aus Verlauf-2 übernehmen – mit eindeutigem Zeitraum und Bezugsgröße.
 
-### Ich-3
+## Ich – Platz 1: Ich-3
 
-1. **Lokale Datenhaltung sichtbar aufwerten.** Nicht als winzige Fußnote. Unter „Ich“ eine knappe, überprüfbare Aussage wie „Deine Einträge werden lokal gespeichert.“ Weitere Einzelheiten unter Datenschutz.
-2. **Datenverwaltung präzisieren.** Sichern, Übertragen und Löschen als getrennte Funktionen innerhalb eines Datenbereichs. Löschen nicht gleichrangig neben alltäglichen Aktionen platzieren.
-3. **Zyklusbuch Plus verständlich machen.** Abo-Status beziehungsweise „Plus entdecken“ anzeigen. Zugang zu Abo-Verwaltung und Wiederherstellung vorsehen. Kein großflächiges Verkaufsbanner nach Flo-Vorbild.
+1. **Datenschutz nach oben:** Unter „Ich“ sichtbar „Deine Gesundheitsdaten bleiben auf diesem iPhone“ – sofern technisch vollständig zutreffend.
+2. **Datenaktionen trennen:** „Sichern und übertragen“ getrennt von „Alle Daten löschen“. Löschung als eigene, abgesicherte Aktion.
+3. **Werte verständlich benennen:** Statt „Übliche Länge 28 / 5 Tage“ getrennt „Zyklus: 28 Tage“ und „Periode: 5 Tage“. Berechnete Durchschnittswerte von manuell gesetzten Annahmen unterscheiden.
 
 ---
 
-## 3. Abstand meiner Sieger zu Flo
+# 3. Abstand meines Platzes 1 zu Flo
 
-Verglichen werden die **tatsächlich gezeigten Entwürfe**, nicht die eben vorgeschlagenen Verbesserungen.
+Vergleich ausschließlich mit den vorgelegten Nachzeichnungen. Die Farben der Nachzeichnungen sind offensichtlich bereits an dieselbe grundlegende Palette angepasst. Deshalb bewerte ich den sichtbaren Abstand streng, nicht anhand einer angenommenen Original-Flo-Farbwelt.
 
-„Gleich“ bedeutet erkennbar dasselbe gestalterische oder strukturelle Prinzip, nicht pixelgenaue Übereinstimmung. „Anders“ bedeutet ein klar abweichendes Prinzip. Die Einstufung ist eine visuelle Experteneinschätzung, keine rechtliche Bewertung.
+**G = gleich beziehungsweise wesentlich ähnlich. A = anders beziehungsweise klar unterscheidbar.**
 
-### 3.1 Sechs sichtbare Punkte
-
-| Merkmal | Heute-2 | Eintragen-2 | Kalender-2 | Verlauf-4 | Ich-3 |
-|---|---|---|---|---|---|
-| **Farbwelt** | gleich – Creme, Rot, Blau | anders – Schwarz dominiert | gleich – Creme, Rot, Blau | anders – fast monochrom | anders – reduzierte Akzente |
-| **Schrift** | anders – schmaler Display-Schnitt | anders – Formular-/Plakattypografie | anders – markante Monatsüberschrift | anders – sachliche Tabellenhierarchie | anders – markanter Titel, reduzierte Hierarchie |
-| **Formen** | anders – Linien, Stempel, Rechtecke | anders – eckige Textfelder | anders – Raster und Schraffuren | anders – konsequente Tabelle | anders – gruppierte Rechtecke |
-| **Symbole** | anders – Stempel und Skala | anders – Textauswahl statt Kreissymbole | anders – Flächen statt Datumsringe | anders – Ø und Tabellenwerte | anders – Schalter statt Farbpunkte |
-| **Startanordnung** | anders – Datum und Schlagzeile | anders – Datumswechsel statt Suche | gleich – Monat oben, Kalender darunter | anders – Titel und Tabelle | anders – Titel und Einstellungsgruppen |
-| **Wortwahl** | gleich – „Periode in 4 Tagen“ | anders – knappe Formularbegriffe | gleich – übliche Kalender-/Zyklusbegriffe | anders – Messwerte statt Bewertung | gleich – vertraute Einstellungsbegriffe |
-| **Anders** | **4/6** | **6/6** | **3/6** | **6/6** | **5/6** |
-
-**Wichtig:** Die Farbwelt von Zyklusbuch ist gegenüber den gelieferten Flo-Nachzeichnungen weniger eigenständig, als es der erste Eindruck vermuten lässt. Der Abstand entsteht hauptsächlich durch Typografie, Flächenaufteilung und Informationsdarstellung.
-
-### 3.2 Sechs Aufbau-Punkte
+## 3.1 Sechs sichtbare Punkte
 
 | Merkmal | Heute-2 | Eintragen-2 | Kalender-2 | Verlauf-4 | Ich-3 |
 |---|---|---|---|---|---|
-| **a Hauptelement** | anders – Schlagzeile statt Kreis | anders – Formular statt Symbolmatrix | gleich – Monatskalender | anders – Wertetabelle statt Punktreihen | gleich – Einstellungsliste |
-| **b Anordnung** | anders – Prognose, Skala, Tagebuch | anders – horizontale Formularzeilen | gleich – Monat, Raster, Zusatzinfos | anders – spaltenorientiert | anders – thematische Gruppen |
-| **c Diagrammart** | anders – lineare Zyklusskala | gleich – kein Hauptdiagramm | anders – Zeitraumbänder statt Kreise | anders – Tabelle statt Punktdiagramm | gleich – kein Diagramm |
-| **d Hauptknöpfe** | anders – separate Aktion unten | gleich – Abschlussaktion unten | anders – Bearbeitung oben | anders – Bericht oben | anders – Direktsteuerung statt Premium-Banner |
-| **e Gruppierung/Menge** | anders – persönliche Einträge statt Inhaltskarten | anders – mehr Gruppen, kompakter | anders – zusätzliche Prognoseliste | anders – mehr Zyklen, weniger Deutung | anders – vier Funktionsgruppen |
-| **f Aufteilung** | gleich – Hauptfläche und fünfteilige Navigation | gleich – Eingabefläche und Abschlussleiste | gleich – Hauptfläche und fünfteilige Navigation | gleich – Hauptfläche und fünfteilige Navigation | gleich – Hauptfläche und fünfteilige Navigation |
+| Farbwelt | G | A | G | A | A |
+| Schrift | A | A | A | A | A |
+| Formen | A | A | A | A | A |
+| Symbole | A | A | A | A | A |
+| Startanordnung | A | A | A | A | A |
+| Wortwahl | G | A | G | A | G |
+| **Anders** | **4/6** | **6/6** | **4/6** | **6/6** | **5/6** |
+
+### Begründung
+
+| Bildschirm | Wesentliche sichtbare Unterschiede | Verbleibende Nähe |
+|---|---|---|
+| Heute-2 | Plakattypografie, Stempel, Lineal, Trennlinien statt Kreis und Karten | Gleiche Grundfarben und „Periode in 4 Tagen“ |
+| Eintragen-2 | Textfelder, tabellarische Kategorien, schwarze Auswahlflächen statt farbiger Kreise | Fachbegriffe teilweise zwangsläufig identisch |
+| Kalender-2 | Gedruckter Wandkalender, Rasterlinien, Schraffur, quadratische Tagesmarkierung | Gleiche Farbcodierung und ähnliche Monats-/Periodenbegriffe |
+| Verlauf-4 | Sachliche Datentabelle und schmale Überschriften statt Karten und Punktketten | Gemeinsame Grundbegriffe wie Zyklus und Periode |
+| Ich-3 | Gruppierte Rahmen, direkte Schalter, keine Profilwerbung oder Farbsymbole | Übliche Einstellungsbegriffe und neutrale Grundfläche |
+
+## 3.2 Sechs Aufbau-Punkte
+
+| Merkmal | Heute-2 | Eintragen-2 | Kalender-2 | Verlauf-4 | Ich-3 |
+|---|---|---|---|---|---|
+| a – Hauptelement | A | A | G | A | G |
+| b – Anordnung | A | A | G | A | A |
+| c – Diagrammart | A | G* | A | A | G* |
+| d – Hauptknöpfe | A | G | A | A | A |
+| e – Gruppierung/Menge | A | A | A | A | A |
+| f – Aufteilung | G | G | G | G | G |
 | **Anders** | **5/6** | **3/6** | **3/6** | **5/6** | **3/6** |
 
-### 3.3 Gesamtbild
+\* Beide Seiten ohne eigentliches Auswertungsdiagramm. Konservativ als gleich gewertet; das ist kein positiver Kopiehinweis.
 
-| Bildschirm | Sichtbar anders | Aufbau anders | Zusammen | Wahrgenommener Abstand |
-|---|---:|---:|---:|---|
-| Heute-2 | 4/6 | 5/6 | **9/12** | Groß |
-| Eintragen-2 | 6/6 | 3/6 | **9/12** | Groß |
-| Kalender-2 | 3/6 | 3/6 | **6/12** | Mittel |
-| Verlauf-4 | 6/6 | 5/6 | **11/12** | Sehr groß |
-| Ich-3 | 5/6 | 3/6 | **8/12** | Ausreichend bis groß |
+### Begründung
 
-Die Zählung ist eine **Heuristik**, kein objektiver Ähnlichkeitswert. Beispielsweise ist die Gemeinsamkeit „kein Diagramm“ kein relevantes Kopierindiz.
+| Bildschirm | Anders | Gleich |
+|---|---|---|
+| Heute-2 | Typografische Prognose statt Kreis, Zeitachse statt Wochenleiste, Tagebuchzeilen statt Inhaltskarten, separate Blutungsaktion | Hauptinhalt über identischer Fünfer-Navigation |
+| Eintragen-2 | Kompaktes Zeilenformular statt Symbolmatrix, mehr Eingabearten, Datumsauswahl im Kopf | Vollbildformular mit abschließender Speicheraktion unten |
+| Kalender-2 | Flächen und Balken statt Tageskreise, Bearbeitung oben, Prognoseliste statt Tageskarte | Monatsraster oben, Zusatzinformationen darunter, gleiche Hauptnavigation |
+| Verlauf-4 | Tabelle statt punktweisen Zyklusreihen, Notizen statt grafischer Phasen, PDF-Aktion oben | Vollflächiger Verlauf über gleicher Hauptnavigation |
+| Ich-3 | Thematische Gruppen, direkte Schalter, kein Konto- und Premium-Kopf | Einstellungsverzeichnis und dieselbe Hauptnavigation |
 
-**Der Kalender bleibt die größte strukturelle Überschneidung.** Das ist vertretbar: Ein Monatskalender hat aus guten Gründen sieben Spalten. Ihn allein zur Differenzierung durch ein schlechteres Diagramm zu ersetzen, wäre ein Fehler.
+## 3.3 Gesamtbild des Abstands
 
-Die auffälligste vermeidbare Gemeinsamkeit über alle Bildschirme hinweg ist die identische Reihenfolge der fünf Navigationspunkte einschließlich der hervorgehobenen mittigen Eintragsaktion.
+| Bildschirm | Sichtbar anders | Aufbau anders | Gesamt anders |
+|---|---:|---:|---:|
+| Heute-2 | 4/6 | 5/6 | **9/12** |
+| Eintragen-2 | 6/6 | 3/6 | **9/12** |
+| Kalender-2 | 4/6 | 3/6 | **7/12** |
+| Verlauf-4 | 6/6 | 5/6 | **11/12** |
+| Ich-3 | 5/6 | 3/6 | **8/12** |
+
+**Einschätzung:** Ausreichend eigenständige gestalterische Richtung. Kalender hat die größte strukturelle Nähe. Das ist akzeptabler als eine ähnliche Startseite, weil ein Monatskalender nun einmal vertrauten Konventionen folgen muss.
+
+Der auffälligste gemeinsame Aufbau bleibt die **identische Reihenfolge aller fünf Navigationspunkte einschließlich hervorgehobener mittlerer Eintragen-Aktion**.
+
+Diese Zählung ist eine Designanalyse, kein rechtlicher Prüfmaßstab und keine Garantie für eine App-Store-Freigabe.
 
 ---
 
-## 4. Grundstile 1–5: KI-Standard oder Design-Agentur?
+# 4. Grundstile 1–5
 
-**Einschätzung der Wirkung, nicht der tatsächlichen Urheberschaft.** Aus einem Bildschirmfoto kann man keine KI-Erstellung zuverlässig nachweisen.
+Die Beurteilung betrifft den **gestalterischen Eindruck**, nicht die tatsächliche Urheberschaft. Aus einem Bildschirmfoto lässt sich nicht zuverlässig erkennen, ob KI eingesetzt wurde.
 
-| Rang | Stil | Wirkung | Begründung |
+| Rang | Stil | Eindruck | Urteil |
 |---:|---|---|---|
-| **1** | **Stil-1** | **Design-Agentur** | Konsequente redaktionelle Typografie, warme Papierfläche, klare Druckfarben, eigenständige Buchidee. |
-| **2** | **Stil-5** | **Design-Agentur** | Sehr charakteristisch, analoges Notiz-/Archivgefühl, ungewöhnliche Typografie. Allerdings etwas behördlich. |
-| **3** | **Stil-3** | **Design-Agentur** | Hochwertige Serifenschrift, souveräne Farbwelt. Wirkt eher wie ein Kulturmagazin als ein tägliches Werkzeug. |
-| **4** | **Stil-2** | Eher Design-Agentur | Eigenständig, aber technische Schrift und dunkle Farbwelt erinnern an Messinstrumente oder Entwicklerprodukte. |
-| **5** | **Stil-4** | Eher KI-Standard | Sauber und brauchbar, aber am ehesten austauschbare moderne Produktseite mit großer Sans-Serif und Akzentfarbe. |
+| **1** | **Stil-1** | **Wie von einer Design-Agentur** | Konsequente redaktionelle Identität, kraftvolle Typografie, glaubwürdige Tagebuchmetapher |
+| **2** | **Stil-3** | **Wie von einer Design-Agentur** | Hochwertig, elegant, ruhig; eher Editorial-/Lifestyle-Marke als funktionales Tagebuch |
+| **3** | **Stil-5** | **Wie von einer Design-Agentur** | Eigenwillig, analog, archivartig; Gefahr von Behördenformular und Schreibmaschine |
+| **4** | **Stil-4** | Eher KI-Standard | Sauber und professionell, aber relativ austauschbare moderne Sans-Serif-Gestaltung |
+| **5** | **Stil-2** | Eher KI-Standard | Dunkles Dashboard, technische Monospace-Anmutung und kontrastreiche Akzente wirken wie ein generisches Entwicklerprodukt |
 
-### Einzelkritik
+### Stil-1
 
-**Stil-1:** Der klare Sieger. Er hat eine erzählbare Markenidee: Zyklusbuch ist tatsächlich ein Buch, in das man einträgt. Stempel, Zwischenüberschriften, Linien und Schraffuren unterstützen diese Idee.
+**Klare Empfehlung.** Der Stil hat etwas, das vielen Abo-Apps fehlt: eine erkennbare gestalterische Haltung.
 
-**Stil-5:** Mutiger als Stil-1, aber für eine langfristig genutzte Gesundheits-App weniger zugänglich. Die Schreibmaschinenästhetik darf nicht zulasten der normalen Lesbarkeit gehen.
+- Warmes Papier statt steriler weißer Fläche.
+- Verdichtete Überschrift statt beliebiger Standard-Grotesk.
+- Stempel und Lineal passen zum Namen Zyklusbuch.
+- Schwarz dominiert die Information, Farbe erklärt Zustände.
 
-**Stil-3:** Hochwertig, aber der Abstand zwischen dekorativer Überschrift und kleinteiliger technischer Grafik ist groß. Die beiden Welten wirken noch nicht vollständig integriert.
+Aber: Der Entwurf liegt nahe an der Grenze zwischen markanter Editorial-Gestaltung und zu lautem Plakat. Die Überschrift sollte etwas zurückgenommen werden, sobald dadurch mehr Platz für lesbare Nutzinformationen entsteht.
 
-**Stil-2:** Als alternativer Dunkelmodus interessant, aber nicht einfach unverändert übernehmen. Unterschiedliche Schriftfamilien zwischen Hell- und Dunkelmodus würden die Markenidentität schwächen.
+### Stil-3
 
-**Stil-4:** Nicht schlecht. Nur strategisch der schwächste, wenn Eigenständigkeit ausdrücklich ein Produktziel ist.
+Der hochwertigste alternative Markenauftritt. Allerdings schwächen die ähnliche Helligkeit der Diagrammfarben und die relativ feine Typografie die funktionale Lesbarkeit. Der klassische Serifenkontrast wirkt hochwertig, aber weniger wie ein persönliches Arbeitsinstrument.
 
-**Meine Wahl: Stil-1 mit konsequenterer Alltagstypografie.** Die schmale, schwere Schrift für ausgewählte Überschriften behalten. Für Eingaben, Zahlen, Beschriftungen und längere Texte eine ruhigere, gut skalierbare Leseschrift einsetzen.
+### Stil-5
 
-Der Stempel ist ein gutes Markenelement. Er muss aber nicht auf jedem Bildschirm auftauchen.
+Die inhaltlich konsequenteste Buch- und Papiermetapher. Gleichzeitig wirkt die Gestaltung etwas antiquiert und technisch. Besonders für intime Gesundheitsthemen könnte sie unnötig distanziert erscheinen.
+
+### Stil-4
+
+Die sicherste, aber langweiligste Lösung. Gut als Kontrollvariante für einen Nutzertest. Nicht meine Markenentscheidung.
+
+### Stil-2
+
+Als Dunkelmodus grundsätzlich interessant, aber nicht mit dieser zusätzlichen Technikästhetik. Ein Dunkelmodus sollte dieselbe Markenidentität fortsetzen, nicht eine zweite App erfinden.
+
+**Wichtig:** Alle fünf Stile behalten dasselbe Grundlayout, denselben Stempel und dasselbe Lineal. Deshalb ist selbst Stil-2 weniger generisch als ein typisches vollständig austauschbares KI-Dashboard.
 
 ---
 
-## 5. Graustufen-Bogen: dieselbe App, Kopie oder klar andere App?
+# 5. Graustufen-Bogen: dieselbe App, Kopie oder klar andere App?
 
 **Gesamturteil: klar andere App.**
 
-Das ist meine Einschätzung der wahrscheinlichen Nutzerwahrnehmung, kein tatsächlich gemessenes Nutzerurteil.
+Das ist meine Einschätzung der wahrscheinlichen Wahrnehmung, kein Ergebnis einer Nutzerbefragung.
 
-| Paar im Bogen | Wahrscheinlicher Eindruck | Warum |
+| Bildschirm | Wahrscheinlicher Eindruck rechts | Entscheidender Unterschied |
 |---|---|---|
-| Heute-1 / Heute-2 | **Klar andere App** | Riesiger Kreis und Inhaltskarten gegenüber typografischer Vorschau und Zeitachse. |
-| Eintragen-1 / Eintragen-2 | **Klar andere App** | Symbolbibliothek gegenüber strukturiertem Tagesformular. |
-| Kalender-1 / Kalender-2 | Andere App mit vertrautem Grundmuster | Gleiche Monatslogik, aber andere visuelle Grammatik und Zeitraummarkierung. |
-| Verlauf-1 / Verlauf-2 | Andere App, gewisse strukturelle Nähe | Beide verwenden horizontale, nach Tagen unterteilte Zyklusreihen. |
-| Ich-1 / Ich-2 | **Klar andere App** | Profil und Verkaufsbanner gegenüber unmittelbar bedienbarem Kontrollformular. |
+| Heute | Klar andere App | Keine dominante Kreisfläche; typografische Titelseite und Zeitachse |
+| Eintragen | Klar andere App | Formular mit Textauswahl statt Symbolraster |
+| Kalender | Andere App mit vertrauter Kalenderstruktur | Linienraster, Schraffuren und Monatsregister |
+| Verlauf | Andere App, aber erkennbare konzeptionelle Nähe | Zyklusreihen bleiben; andere Verdichtung und zusätzliche Auswertung |
+| Ich | Klar andere App | Direkt bedienbares Einstellungsblatt statt Profil- und Werbebereich |
 
-Der Graustufentest ist überzeugend, weil die rechte App ihre Eigenständigkeit auch ohne Farbunterschiede behält.
+Der Graustufen-Test ist besonders für Heute und Eintragen überzeugend. Die Eigenständigkeit bleibt bestehen, obwohl Farbe als Unterscheidungsmerkmal wegfällt.
 
-**Die stärksten Unterscheidungsmerkmale:**
+**Was dennoch nach Übernahme aussieht:**
 
-- Schlagzeilentypografie statt kreisförmiger Statusfläche.
-- Formular statt Symbolkatalog.
-- Schraffierte Zeiträume statt gepunkteter Datumsringe.
-- Redaktionelle Linienführung statt Kartenstapel.
-- Inhaltliche Erklärung statt bloßer Statusaussage.
+- Identische Navigation und Reihenfolge.
+- Mittlere, nach oben herausragende Eintragen-Aktion.
+- Nahezu identische zentrale Startaussage.
+- Ähnliche Informationsarchitektur der fünf Hauptbereiche.
+- Beim Verlauf weiterhin horizontale Zyklusketten.
 
-**Die stärksten verbleibenden Gemeinsamkeiten:**
+Der letzte Punkt wäre mit meinem Sieger Verlauf-4 deutlich entschärft.
 
-- Identische Navigationsreihenfolge.
-- Zentral hervorgehobene Plus-Aktion.
-- Ähnliche Reihenfolge der Kernfunktionen.
-- Monatsraster.
-- Segmentierte Zyklusreihen im gezeigten Verlauf.
+**Mein Urteil zur Produktwirkung:** Links wirkt wie eine konsumorientierte Gesundheits-App mit Inhalten und Premium-Verkauf. Rechts wirkt wie ein persönliches Protokoll- und Auswertungsinstrument. Das ist ein echter, brauchbarer Unterschied.
 
-Mit meinem empfohlenen Verlauf-4 würde der Abstand dort nochmals größer. Mit Ich-3 würde er gegenüber Ich-2 etwas kleiner, die Bedienbarkeit aber besser.
-
-**Einschränkung:** Der Bogen vergleicht mit den gelieferten Nachzeichnungen und nicht mit einer überprüften aktuellen Flo-Originaloberfläche. Außerdem sieht der Betrachter beide Apps gleichzeitig. Daraus folgt weder eine garantierte Nutzerreaktion noch eine rechtliche oder App-Store-Freigabe.
+Allerdings wirkt rechts stellenweise auch anstrengender. Eigenständigkeit ist kein Ersatz für Bedienkomfort.
 
 ---
 
-## 6. Einwände mit Gewicht
+# 6. Einwände mit Gewicht
 
-### Hoch – vor der Designfreigabe lösen
+## Hoch
 
-| Einwand | Problem | Konkrete Forderung |
+| Einwand | Betroffene Entwürfe | Konsequenz |
 |---|---|---|
-| **Scheingenauigkeit bei Fruchtbarkeit** | Heute-5 und Kalender-5 zeigen abgestufte Schwangerschaftschancen, ohne dass eine belastbare Grundlage erkennbar ist. | Keine quantifizierend wirkenden Chancenbalken allein aus Kalenderdaten. Geschätzte Zeitfenster darstellen. |
-| **Eisprung als scheinbar feststehendes Ereignis** | Ein einzelner gelber Punkt wirkt präziser als der erläuternde Schätzhinweis. | „Eisprung geschätzt“ unmittelbar an der Darstellung. Prognose und tatsächliche Beobachtung visuell unterscheiden. |
-| **Widersprüchliche Prognosezeiträume** | Heute-2 nennt 18.–20. Dezember, Kalender-2 18.–22. Dezember. Beginnfenster und Blutungsdauer sind nicht eindeutig getrennt. | Gemeinsames Prognosemodell und verbindliche Formulierungen für Beginn, Dauer und Unsicherheit. |
-| **Zu kleine Bedienelemente** | Besonders Eintragen-2 und Ich-2 wirken für tägliche Nutzung zu eng. | Ausreichende Trefferflächen, flexible Höhen, Scrollen, Prüfung auf kleinen Geräten. |
-| **Große Schrift und acht Sprachen** | Zahlreiche kompakte, horizontale Zeilen funktionieren nur bei kurzen Beschriftungen. Die großen Überschriften verbrauchen zusätzliche Breite. | Responsive Alternativlayouts entwickeln, nicht einfach Schrift verkleinern oder Texte abschneiden. |
-| **Fehlende Daten mit negativen Angaben verwechselt** | „Keine“, „keiner“ und „nein“ können wie bereits gesetzte Standardwerte wirken. | Unbeantwortet, ausdrücklich verneint und positiv erfasst als drei unterschiedliche Datenzustände behandeln. |
-| **Gesundheitliche Wertungen** | „Normal“ und „Regelmäßig.“ vermitteln gegebenenfalls eine medizinische Einordnung, obwohl nur wenige Zyklen gezeigt werden. | Beschreibende Statistik vor wertender Aussage. Datenbasis und abgeschlossene Zyklen kenntlich machen. |
-| **Datenschutzversprechen zu absolut** | „Nur auf diesem iPhone“ steht neben Sichern, Übertragen und PDF-Export. Auch die tatsächliche Backup-Konfiguration ist aus dem Design nicht ersichtlich. | Technische Datenflüsse prüfen. Lokale Speicherung, nutzerveranlassten Export und Backups ausdrücklich unterscheiden. |
+| **Scheingenauigkeit bei Fruchtbarkeit** | Heute-1, Heute-5, Kalender-1, Kalender-5 | Keine scheinbar quantifizierten Tageschancen ohne nachvollziehbare Grundlage. Für die beschriebene App besser ein geschätztes Zeitfenster. |
+| **Eisprung nicht konsequent als Schätzung ausgewiesen** | Heute-2, Kalender-2, Verlauf-2 | Schätzung direkt am jeweiligen Begriff kennzeichnen, nicht nur irgendwo im Kleingedruckten. |
+| **Unbekannt wird möglicherweise als Nein gespeichert** | Eintragen-2, Eintragen-5 | Datenmodell muss zwischen fehlender Angabe, ausdrücklichem Nein und positiver Angabe unterscheiden. |
+| **Unklare beziehungsweise widersprüchliche Prognosedaten** | Heute-2, Kalender-2, Kalender-4 | „18.–20.“ als möglicher Beginn und „18.–22.“ als erwartete Blutungsdauer ausdrücklich auseinanderhalten. |
+| **Zu kleine Bedienelemente** | Besonders Eintragen-2, Kalender-2, Ich-2 | Bedienflächen vergrößern; sichtbare Kompaktheit nicht mit guter Bedienbarkeit verwechseln. |
+| **Unbelegte medizinisch klingende Einordnung** | Verlauf-1, Verlauf-2 | „Normal“ und „Regelmäßig.“ durch überprüfbare Zahlen und neutrale Beschreibungen ersetzen. |
+| **Acht Sprachen und große Schrift nicht ausreichend berücksichtigt** | Besonders Heute-2, Eintragen-2, Kalender-2, Verlauf-2, Ich-2 | Flexible Höhen, Umbruch, Scrollen und alternative Anordnung von Anfang an vorsehen. |
+| **Absolutes Datenschutzversprechen** | Ich-2, Ich-3 | „Nur auf diesem iPhone“ technisch gegen Gerätesicherungen, Datenübertragung, Exporte und mögliche Drittanbieter prüfen. Nicht mehr versprechen, als tatsächlich gilt. |
 
-**Aus dem Gedächtnis:** Apples Human Interface Guidelines empfehlen für iOS üblicherweise Trefferflächen von mindestens 44 × 44 Punkten. Das ist eine Gestaltungsrichtlinie, keine von mir hier live überprüfte pauschale Ablehnungsregel. Die tatsächlichen Trefferflächen lassen sich aus den JPGs nicht bestimmen.
+Aus dem Gedächtnis: Apple empfiehlt für iPhone-Bedienelemente üblicherweise Trefferflächen von mindestens **44 × 44 Punkten**. Das ist eine Gestaltungsempfehlung, hier keine behauptete verbindliche Ablehnungsgrenze. Die tatsächlichen unsichtbaren Trefferflächen lassen sich aus den Bildern nicht bestimmen.
 
-### Mittel – erhebliches Produkt- und Qualitätsrisiko
+## Mittel
 
-| Einwand | Problem | Konkrete Forderung |
+| Einwand | Betroffene Entwürfe | Konsequenz |
 |---|---|---|
-| **Statistische Widersprüche** | Heute-4 zeigt Kopfschmerz 4 von 6, Verlauf-2 dagegen 5 von 6. Die betrachteten Zeitfenster sind nicht hinreichend nachvollziehbar. | Jede Häufigkeit mit eindeutigem Betrachtungszeitraum und definierter Grundgesamtheit versehen. |
-| **Laufende und abgeschlossene Zyklen** | Verlauf-2 spricht von sechs Zyklen, zeigt aber einen laufenden und fünf abgeschlossene. | Laufenden Zyklus separat behandeln. Statistische Basis benennen. |
-| **Unklare Bearbeitung berechneter Werte** | Ich-2 zeigt berechnete Durchschnittswerte mit Plus-/Minus-Knöpfen. Was genau verändert die Nutzerin? | Berechnete Werte von manuellen Prognosevorgaben trennen. |
-| **Zu viele Eintragswege** | Spezieller Periodenknopf, Tageszeile und mittlerer Plus-Knopf können konkurrieren. | Eindeutige Aktionshierarchie und konsistentes Verhalten festlegen. |
-| **Navigation zu klein und teilweise abstrakt** | Kleine Versalien und dicht aneinanderstehende Beschriftungen sind bei Übersetzungen fragil. | Navigation mit echten lokalisierten Texten und großer Schrift prüfen. |
-| **Überladene Formulare** | Zu viel Information wird auf einen Bildschirm gezwungen, obwohl Scrollen auf dem iPhone selbstverständlich ist. | Inhalt priorisieren, nicht Screenshot-Vollständigkeit. |
-| **Kinderwunsch als eigene Parallel-App** | Varianten 5 ersetzen teilweise die Grundfunktion, statt sie sinnvoll zu ergänzen. | Gemeinsame Navigation und Datenstruktur; zielabhängige Zusatzmodule. |
-| **Monetarisierung ungeklärt** | Ich-1 verkauft aggressiv, Ich-3 versteckt Plus fast vollständig. | Abo-Status auffindbar machen; relevante Plus-Funktionen kontextbezogen erläutern. Keine Flo-artige Dauerwerbung. |
-| **Datensätze ohne ausreichende Historie fehlen** | Alle Entwürfe präsentieren bereits umfangreiche persönliche Statistiken. | Zustand nach Installation, nach einer Blutung und bei unvollständiger Historie verbindlich entwerfen. |
+| Identische Fünfer-Navigation wie Flo | Alle Hauptbildschirme | Prüfen, ob „Eintragen“ als Aktion statt als optisch herausgehobener Tab funktioniert. Nicht bloß zur Differenzierung die Orientierung verschlechtern. |
+| Übertriebene Typohierarchie | Heute-2, Verlauf-2 | Weniger Fläche für Schlagzeilen, mehr für lesbare Daten. |
+| Zu kleine Zusatzinformationen | Fast alle Varianten 2 | Prognosegrundlage, Warnhinweise und Legenden sind Nutzinformationen, keine Fußnoten. |
+| Fehlende Erklärung der statistischen Bezugsgröße | Heute-3, Heute-4, Verlauf-2 | „4 von 6 Zyklen“ statt lediglich „4 von 6“. Fehlende Dokumentation berücksichtigen. |
+| Verwirrende Zeitangabe | Verlauf-2 | „An Tag 24–28 vor der Periode“ ist missverständlich. Zyklustage und Tage vor Blutungsbeginn nicht vermischen. |
+| Zu geringe Farbunterscheidbarkeit im Graustufenbild | Heute-2, Kalender-2, Verlauf-2 | Ereignisse zusätzlich durch Form, Linie oder Muster kodieren. |
+| Temperaturdiagramm ohne ausreichende Skala | Heute-5, Verlauf-5 | Datumsachse, Messwerte, fehlende Messungen und Bedeutung der Hilfslinie nachvollziehbar machen. |
+| Berechnete Werte direkt veränderbar | Ich-2 | Beobachtete Durchschnittswerte nicht mit Plus/Minus überschreibbar erscheinen lassen. |
+| Sensible Daten im PDF | Verlauf-2 bis -5, Ich-2 bis -5 | Vor Export eine Vorschau und Auswahl der enthaltenen Daten anbieten. |
+| Zu viele Funktionen für beide Zielgruppen gleichzeitig | Eintragen-2, Heute-5 | Kinderwunsch-Messwerte zielabhängig anbieten, nicht allen Nutzerinnen aufdrängen. |
+| Überdominante Premium-Fläche | Ich-1 | Bei einem datenschutzorientierten Gesundheitsprodukt Vertrauen und Nutzen vor dem Verkaufsangebot platzieren. |
+| Fehlende Zustände für neue Nutzerinnen | Gesamter Satz | Entwürfe für null, einen und wenige dokumentierte Zyklen sowie unvollständige Daten fehlen. Gerade dort entscheidet sich die Ehrlichkeit des Produkts. |
 
-### Niedrig – gestalterische Nacharbeit
+## Niedrig
 
-| Einwand | Empfehlung |
-|---|---|
-| „Zyklusbuch Seite 24“ und „Zyklustag 24“ doppeln sich. | Eine der beiden Angaben streichen oder „Seite“ funktional begründen. |
-| „1 Tipp“ ist missverständlich. | Entfernen. |
-| „ZT“ setzt Vorwissen voraus. | Anfangs ausschreiben, später kontextabhängig abkürzen. |
-| Stempel drohen zur dekorativen Marotte zu werden. | Als seltenes Identitätselement einsetzen. |
-| Gelb auf Creme wirkt stellenweise kontrastarm. | Dunkleren Farbton oder zusätzliche Kontur prüfen. |
-| Gestrichelter PDF-Knopf in Verlauf-2 erinnert an einen Gutschein. | Schlichte, normale Berichtsaktion verwenden. |
-| „Für die Frauenärztin“ ist unnötig spezifisch. | „Zyklusbericht (PDF)“ ist kürzer und vielseitiger. |
-| „Ein Jahr“ bei Januar bis November in Verlauf-3 ist ungenau. | Tatsächlichen Zeitraum oder „11 abgeschlossene Zyklen“ verwenden. |
+| Einwand | Betroffene Entwürfe | Konsequenz |
+|---|---|---|
+| „Seite 24“ neben „Zyklustag 24“ | Heute-2 | Dekorative Doppelung entfernen oder eindeutig begründen. |
+| „1 Tipp“ | Heute-2 | Klingt auch nach einem inhaltlichen Ratschlag. Streichen. |
+| Abkürzungen | Mehrere | „ZT“, „KW“ und „LH“ beim ersten Auftreten erklären. |
+| Unterschiedliche Begriffswelten | Mehrere | „Ausfluss“, „Zervixschleim“, „Eiweiß“ und „eiweißartig“ konsistent und verständlich verwenden. |
+| Stempel als wiederkehrender Schmuck | Stil-1 bis -5, Ich-2 | Sparsam einsetzen. Nicht jede Seite braucht einen Stempel. |
+| „Für die Frauenärztin“ | Mehrere | „Bericht für die Praxis“ oder „Zyklusbericht (PDF)“ ist allgemeiner und kürzer. |
 
-### Abschließende Designentscheidung
+---
 
-| Bereich | Freigabe für die nächste Runde |
+**Abschließende Designentscheidung**
+
+| Bereich | Empfehlung |
 |---|---|
 | Grundstil | **Stil-1** |
 | Heute | **Heute-2** |
-| Eintragen | **Eintragen-2 mit Schnellgruppe aus Eintragen-4** |
-| Kalender | **Kalender-2 mit optionaler Liste aus Kalender-4** |
-| Verlauf | **Verlauf-4 mit optionalem Diagramm aus Verlauf-3** |
-| Ich | **Ich-3 mit sichtbarerem Datenschutzbereich** |
-| Kinderwunsch | Einzelne Bausteine aus Varianten 5, keine vollständige Übernahme |
-| Flo-Abstand | Gestalterisch überzeugend; Kalender und Navigation nochmals prüfen |
-| Produktionsreife | **Noch nicht gegeben** |
+| Eintragen | **Eintragen-2 mit Favoriten aus Variante 4** |
+| Kalender | **Kalender-2 mit optionaler Ereignisliste aus Variante 4** |
+| Verlauf | **Verlauf-4 mit neutraler Zusammenfassung und Häufigkeiten aus Variante 2** |
+| Ich | **Ich-3 mit prominenterem Datenschutz** |
+| Kinderwunsch | Varianten 5 als optionale Spezialansichten weiterentwickeln |
 
-**Mein härtestes Urteil:** Das Projekt hat bereits ausreichend gestalterische Eigenständigkeit. Es braucht nicht noch mehr Originalität, sondern mehr Gebrauchstauglichkeit.
+**Die Richtung stimmt. Die Entwürfe sind aber noch nicht umsetzungsreif.** Das größte Problem ist nicht mehr die Nähe zu Flo, sondern die Neigung, zu viele Informationen auf eine einzige Bildschirmhöhe zu verdichten und Schätzungen optisch sicherer erscheinen zu lassen, als sie sind.
 
-Die größte Gefahr ist jetzt nicht, dass Zyklusbuch wie Flo aussieht. Die größte Gefahr ist, dass es wie ein ausgezeichnet gestaltetes gedrucktes Formular aussieht und sich auf einem kleinen iPhone auch so bedienen lässt.
-
-**Die nächste Runde sollte deshalb keine weiteren fünf Grundstile produzieren.** Sie sollte die Sieger mit großer Schrift, langen Übersetzungen, fehlenden Daten, unregelmäßigen Zyklen und realistischen täglichen Eingabeabläufen zeigen. Erst dann lässt sich beurteilen, ob aus der überzeugenden Gestaltung auch ein überzeugendes Abo-Produkt wird.
+Die stärkste Positionierung ist bereits sichtbar: **Zyklusbuch als privates, nachvollziehbares Tagebuch – nicht als Gesundheitsorakel und nicht als Inhaltsplattform.** Diese Positionierung würde ich konsequenter verfolgen als jede zusätzliche gestalterische Besonderheit.
