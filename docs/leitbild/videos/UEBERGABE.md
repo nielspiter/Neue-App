@@ -1,5 +1,49 @@
 # Übergabe: Hilfsmittel „Videos der Marktführer lesen“ (Projekt-id videos)
 
+## STAND 14.12.2026 ~18:45 UTC – ZUERST LESEN (Nachfolger)
+
+**Auftrag (Inhaber, Dauerregel docs/LEITBILD_VERFAHREN.md „Dauerregel: Recherche, Bildschirm-Katalog, Designvorlagen, Name und Logo“):**
+Variante C je App = 45 Videos Marktführer + 15 Nummer 2 + 15 Nummer 3 (alle Bildschirme), dazu BILDSCHIRME.md (Bildschirm-Katalog) und
+ZUSAMMENFASSUNG.md je App. Gilt für alle 43 Apps und alle künftigen.
+
+**Geld/Zugang – wichtig:**
+- AI-Studio-Vorauszahlung (Projekt „Apps“, apps-517000) ist LEER (HTTP 402). Der Inhaber will dort NICHT nachladen.
+- Sein Guthaben liegt im Google-Cloud-Rechnungskonto „My Billing Account“ (Cloud-Abrechnung, ca. 190–310 € Guthaben).
+- Darum läuft Gemini ab jetzt über **Agent Platform API (Vertex AI)** im selben Projekt: aktiviert; API-Schlüssel (beginnt „AQ.“, an Dienstkonto
+  ais-gemini-key-…@955197226310.iam.gserviceaccount.com gebunden) ist als Netzwerk-Secret der Umgebung hinterlegt:
+  Host aiplatform.googleapis.com, Header x-goog-api-key, ohne Präfix (vom Inhaber am 14.12. ~18:40 UTC eingetragen).
+- In der alten Sitzung wirkte das Secret noch nicht (401 „API keys are not supported“ = Platzhalter kam an). Neue Sitzung testen:
+  `curl -s "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3.5-flash:generateContent" -H "Content-Type: application/json" -H "x-goog-api-key: proxy-injected" -d '{"contents":[{"role":"user","parts":[{"text":"OK?"}]}]}'`
+  Klappt es nicht: Modellname prüfen (Vertex-Liste), sonst Hinweis an den Inhaber über koordination/projektseite/fragen/ (nie send_message).
+
+**Weiterarbeiten (Werkzeug docs/leitbild/videos/werkzeug/, Standard BACKEND=vertex):**
+1. `ZIEL=45 CAP_USD=250 PAR=10 python3 -I docs/leitbild/videos/werkzeug/lauf.py .` – wertet alle offenen Links aus auftraege.md + nachsuche.md aus
+   (81 wegen leerem Guthaben abgelehnte zuerst, dann 494 Marktführer-Links; Apps mit den wenigsten Videos zuerst). Kosten in kosten.csv
+   (Bremse rechnet mit 2/12 $ je Mio.; tatsächlich lt. AI Studio ca. 5 Cent je Video).
+2. Links für Nummer 2 und 3 (je 15) suchen: Vorlage /links3/alle.txt-Format = Ordner<TAB>Nr1<TAB>Nr2<TAB>Nr3 (Liste in dieser Datei unten) → Helfer mit
+   WebSearch (youtube.com, nur echte Treffer) → `werkzeug/baue_nachsuche.py . <linkordner>` (braucht SPEC.txt) → Lauf mit ZIEL=75.
+3. Je App ZUSAMMENFASSUNG.md (`werkzeug/zusammen.py . <Ordner>`) neu und BILDSCHIRME.md (Bildschirm-Katalog, noch zu schreiben: aus allen video-*.md
+   je Bildschirm Name, Zweck, Inhalt oben→unten, Knöpfe, Weg dorthin, Unterschiede Nr. 1/2/3, Belege).
+4. Nach jedem Schritt: VERLAUF.md, diese Datei, koordination/projektseite/projekte/videos.json, Meldung, Commit [skip ci].
+
+**Nummer 2/3 je App:** Astrologie Co–Star|Nebula|The Pattern · Autolupe carVertical|CARFAX|AutoDNA · Bauchgefuehl Pregnancy+|What to Expect|BabyCenter ·
+BibelGlaube YouVersion|Hallow|Glorify · Blattkunde PictureThis|PlantNet|Flora Incognita · Blutdruck SmartBP|Qardio|Blutdruck App (Folkerts) ·
+Fundwert AntiqSnap|Curio|WorthPoint · Haltungscheck Hevy|Strong|Fitbod · Handfest Invoice Simple|Invoice2go|sevdesk · Hausakte CamScanner|Adobe Scan|Genius Scan ·
+JagdKarte Jagdgefährte|onX Hunt|HuntStand · Kartenwert CoinSnap|Collectr|Ludex · Lichtprobe CapCut|VN|InShot · Lichtung Cleanup|CleanMyPhone|Clever Cleaner ·
+MedizinWissen AMBOSS|UpToDate|Medscape · Mitschrift Otter|Plaud|Notta · Nachgefragt ChatGPT|Gemini|Copilot · Notenpult Simply Piano|Yousician|flowkey ·
+Paketlotse pkge|Parcel|17TRACK · Rezeptheft ReciMe|Paprika|Mela · Rotstift Gauth|Photomath|Brainly · SchlafTagebuch Sleep Cycle|Pillow|SleepScore ·
+Wegbuch Driversnote|MileIQ|Vimcar · Wohnidee Home AI|AI Decor/Interior AI|REimagine · Zutatenklar Yuka|CodeCheck|Open Food Facts · Zyklus Flo|Clue|Natural Cycles ·
+Depotlupe TradingView|getquin|Parqet · Pendelplan OurFamilyWizard|TalkingParents|2houses · Monatsrest Finanzguru|YNAB|Money Manager · Verabredet Tinder|Hinge|Bumble ·
+Wortfang Duolingo|Babbel|Busuu · Preiswacht idealo|Keepa|Geizhals · Heimtunnel NordVPN|ExpressVPN|Surfshark · Zeilenweise iTranslate|Google Übersetzer|Transkribus ·
+Hausrunde Strava|Komoot|Runna · Schaltpult Universal TV Remote|TV Remote Universal Control|SmartThings · Vorfahrt theorie24|Fahren Lernen|Zutobi ·
+Startbahn Flighty|Flightradar24|FlightAware · Mitklage Settlemate|ClaimMoney|Flightright · Fangbuch Fishbrain|Fishangler|FishVerify ·
+Wandklar Schimmel-Apps|Testo Smart|Mold Busters · GainPlate Cal AI|MacroFactor|MyFitnessPal · Wiederwert Vinted|Kleinanzeigen|eBay.
+
+**Stand Videos:** 576 ausgewertet (je App meist 10–15, Zyklus 28); Wiederwert erst Links. Messung Sättigung: https://claude.ai/artifact/UKHaUaSXGT2WHgx7URAeUF
+
+---
+
+
 Stand 2026-12-14 ~15:30 Wien · Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“ (Konto 1).
 
 ## Ergebnis dieser Runde

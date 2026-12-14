@@ -76,6 +76,28 @@ Je Punkt des Auftrags eine Unterüberschrift mit den Befunden.
 3–7 Stichpunkte: Muster, Stärken, Schwächen, Beschwerden, die man beim Nachbauen der Menüführung beachten sollte.
 """
 
+BACKEND = os.environ.get("BACKEND", "vertex")  # vertex = Google Cloud (Rechnungskonto), studio = AI Studio (Vorauszahlung)
+def gemini_anfrage(text, video=None, timeout=900):
+    """Gibt (antworttext, tokens_ein, tokens_aus) zurück; wirft urllib.error.HTTPError weiter."""
+    if BACKEND == "vertex":
+        parts = [{"text": text}] + ([{"fileData": {"mimeType": "video/*", "fileUri": video}}] if video else [])
+        body = {"contents": [{"role": "user", "parts": parts}]}
+        req = urllib.request.Request(f"https://aiplatform.googleapis.com/v1/publishers/google/models/{MODEL}:generateContent",
+            data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": "proxy-injected"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.load(r)
+        txt = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
+        u = d.get("usageMetadata", {})
+        return txt, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+    content = text if not video else [{"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": video}}]
+    body = {"model": MODEL, "messages": [{"role": "user", "content": content}]}
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer proxy-injected"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        d = json.load(r)
+    u = d.get("usage", {})
+    return d["choices"][0]["message"]["content"], u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
+
 def kosten_usd():
     try:
         import csv
@@ -123,19 +145,10 @@ def call(job):
     if ZIEL and len([f for f in os.listdir(os.path.join(BASE, job["ordner"])) if f.startswith("video-")] if os.path.isdir(os.path.join(BASE, job["ordner"])) else []) >= ZIEL:
         return job, "Ziel erreicht", 0, 0
     prompt = FRAGE.format(**job)
-    body = {"model": MODEL, "messages": [{"role": "user", "content": [
-        {"type": "text", "text": prompt},
-        {"type": "image_url", "image_url": {"url": job["url"]}}]}]}
     last = ""
     for versuch in range(5):
-        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-            data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer proxy-injected"})
         try:
-            with urllib.request.urlopen(req, timeout=900) as r:
-                d = json.load(r)
-            txt = d["choices"][0]["message"]["content"]
-            u = d.get("usage", {})
-            pin, pout = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
+            txt, pin, pout = gemini_anfrage(prompt, job["url"])
             os.makedirs(os.path.dirname(out), exist_ok=True)
             with open(out, "w") as f:
                 f.write(f"# {job['app']} · Video {job['nr']}: {job['titel']}\n\n")

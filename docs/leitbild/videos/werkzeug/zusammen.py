@@ -27,6 +27,28 @@ Aufbau:
 Auswertungen:
 {texte}
 """
+BACKEND = os.environ.get("BACKEND", "vertex")  # vertex = Google Cloud (Rechnungskonto), studio = AI Studio (Vorauszahlung)
+def gemini_anfrage(text, video=None, timeout=900):
+    """Gibt (antworttext, tokens_ein, tokens_aus) zurück; wirft urllib.error.HTTPError weiter."""
+    if BACKEND == "vertex":
+        parts = [{"text": text}] + ([{"fileData": {"mimeType": "video/*", "fileUri": video}}] if video else [])
+        body = {"contents": [{"role": "user", "parts": parts}]}
+        req = urllib.request.Request(f"https://aiplatform.googleapis.com/v1/publishers/google/models/{MODEL}:generateContent",
+            data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": "proxy-injected"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.load(r)
+        txt = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
+        u = d.get("usageMetadata", {})
+        return txt, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+    content = text if not video else [{"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": video}}]
+    body = {"model": MODEL, "messages": [{"role": "user", "content": content}]}
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer proxy-injected"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        d = json.load(r)
+    u = d.get("usage", {})
+    return d["choices"][0]["message"]["content"], u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
+
 for o in ordner:
     files = sorted(glob.glob(os.path.join(BASE, o, "video-*.md")))
     if not files: continue
@@ -37,17 +59,14 @@ for o in ordner:
             if f"docs/leitbild/videos/{o}/" in b:
                 auftrag = b.split("\n|")[0]; break
     texte = "\n\n---\n\n".join(open(f).read() for f in files)
-    body = {"model": MODEL, "messages": [{"role": "user", "content": FRAGE.format(auftrag=auftrag, texte=texte)}]}
+    frage = FRAGE.format(auftrag=auftrag, texte=texte)
     for v in range(4):
         try:
-            req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer proxy-injected"})
-            with urllib.request.urlopen(req, timeout=900) as r: d = json.load(r)
-            u = d.get("usage", {}); pin, pout = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
+            antwort, pin, pout = gemini_anfrage(frage)
             with open(os.path.join(BASE, o, "ZUSAMMENFASSUNG.md"), "w") as f:
                 f.write(f"# Leitbild aus Videos: {o}\n\nGrundlage: {len(files)} Video-Auswertungen in diesem Ordner (video-NN-*.md). "
                         f"Zusammengefasst {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())} mit {MODEL}. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.\n\n")
-                f.write(d["choices"][0]["message"]["content"].strip() + "\n")
+                f.write(antwort.strip() + "\n")
             with open(os.path.join(BASE, "kosten.csv"), "a") as f:
                 f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())},{o},Z,zusammenfassung,{MODEL},{pin},{pout}\n")
             print(o, "ok", pin, pout, flush=True); break
