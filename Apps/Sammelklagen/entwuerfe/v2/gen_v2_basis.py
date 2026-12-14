@@ -22,8 +22,13 @@ STILE = [
          css="--bg:#FFFFFF;--card:#F7F7F8;--cardline:#ECEDF0;--sh:none;--r:16px;--ac:#FFCC1A;--acInk:#15171C;"
              "--tint:#FFF6CF;--onac:#15171C;--btn:#15171C;--btnInk:#FFFFFF;--acSoft:#FFE27A;"
              "--font:'Plus Jakarta Sans',Inter,system-ui,sans-serif;--num:'Plus Jakarta Sans',Inter,system-ui,sans-serif;"),
+    dict(name="Tinte", fam="Tintenblau (kühl, Runde 2)", ac="#1D3C8F", tint="#EAEEF8",
+         font="SF Pro / -apple-system", r="20", sh="keiner; Listen direkt auf der Fläche, Karten nur für Eingaben", bgname="#FFFFFF Weiß, Flächen #F6F7F9",
+         css="--bg:#FFFFFF;--card:#F6F7F9;--cardline:transparent;--sh:none;--r:20px;--ac:#1D3C8F;--acInk:#1D3C8F;"
+             "--tint:#EAEEF8;--onac:#FFFFFF;--btn:#1D3C8F;--btnInk:#FFFFFF;--acSoft:#8FA0CC;"
+             "--font:-apple-system,'SF Pro Text','SF Pro Display',Inter,system-ui,sans-serif;--num:-apple-system,'SF Pro Rounded',Inter,system-ui,sans-serif;"),
 ]
-EMPF_STIL = 0
+EMPF_STIL = 4
 
 def _s(d, w=1.6, size=22, extra=""):
     return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '

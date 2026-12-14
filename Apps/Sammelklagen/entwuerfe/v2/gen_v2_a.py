@@ -40,7 +40,7 @@ S1.append(("Fristfaden", "Oben steht nur die eine nächste Frist mit eigenem Fri
 </div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--tint)">
  <div><div class="sm">Zurückgeholt 2026</div><div style="font-weight:650;font-size:17px">422,48 €</div></div><div class="sm" style="text-align:right">Provision bei uns 0 €<br>Inkasso-Portal ca. 126 €</div></div>
-''', tabbar("Fristen")), True))
+''', tabbar("Fristen")), False))
 
 def tagzelle(d, wd, art=""):
     st = {"frist": "background:var(--ac);color:var(--onac)", "heute": "box-shadow:inset 0 0 0 1.5px var(--fg)", "": ""}[art]
@@ -75,6 +75,21 @@ S1.append(("Ein ruhiger Satz", "Die nächste Frist steht als großer Satz mit ei
 ''', tabbar("Fristen")), False))
 
 # ---------------- 2 Prüfen ----------------
+S1.append(("Ein Satz (Runde 2)", "Kein Kasten, keine große Tageszahl, kein Zeitstrahl: oben steht ein ganzer Satz, wer bis wann wie viel zahlen soll; darunter die Reihe der nächsten Fristen direkt auf der Fläche; der Fristfaden lebt nur im Fall.", "1, 2, 3, 4, 5, 6", phone(f'''
+{kopf("Fristen", '<span class="sm" style="padding-bottom:4px;font-size:13px">Do, 10. Dez.</span>')}
+<div style="font-size:30px;line-height:1.22;font-weight:400;letter-spacing:-.015em;margin:18px 0 10px">Lufthansa hat noch <b style="font-weight:650;color:var(--ac)">4&nbsp;Tage</b>, um Ihnen <b style="font-weight:650">400&nbsp;€</b> zu zahlen.</div>
+<div style="font-size:15px;color:#4B5260;line-height:1.45;margin-bottom:18px">Flug LH 1172 Frankfurt → Lissabon, 3 Std. 40 Min. zu spät. Ihr Anschreiben ging am 14.11. raus; die Frist endet am Mo, 14.12.</div>
+<div style="display:flex;gap:10px"><div class="btn" style="flex:1.4;height:50px;font-size:16px;white-space:nowrap">Erinnerung schreiben</div><div class="btn3" style="flex:1;height:50px;font-size:16px;white-space:nowrap">Geld ist da</div></div>
+<div style="height:1px;background:var(--line);margin:26px 0 6px"></div>
+<div style="font-size:13px;color:#4B5260;margin:10px 0 2px">Danach</div>
+<div>
+ <div class="row" style="padding:13px 0"><div style="width:62px;font-size:15px;font-weight:600">14.01.</div><div class="grow"><div style="font-weight:550;font-size:16px">LH 1172 · Frist 2</div><div style="font-size:13px;color:#4B5260">sonst Schlichtung, kostenlos</div></div><span class="chev">{ic("pfeil",16)}</span></div>
+ <div class="row" style="padding:13px 0"><div style="width:62px;font-size:15px;font-weight:600">27.01.</div><div class="grow"><div style="font-weight:550;font-size:16px">Fernwärme · anmelden</div><div style="font-size:13px;color:#4B5260">letzter Tag beim Bundesamt für Justiz</div></div><span class="chev">{ic("pfeil",16)}</span></div>
+ <div class="row" style="padding:13px 0"><div style="width:62px;font-size:15px;font-weight:600;color:#4B5260">offen</div><div class="grow"><div style="font-weight:550;font-size:16px">Datenleck 2021</div><div style="font-size:13px;color:#4B5260">Anmeldung möglich, Ende noch offen</div></div><span class="chev">{ic("pfeil",16)}</span></div>
+</div>
+<div style="font-size:14px;color:#4B5260;margin-top:16px;line-height:1.45">2026 zurückgeholt: <b style="color:var(--fg,#15171C)">422,48 €</b> – ohne Provision. Ein Inkasso-Portal hätte ca. 126 € behalten.</div>
+''', tabbar("Fristen")), True))
+
 S2 = []
 S2.append(("So macht es der Marktführer (Settlemate)", "Nachzeichnung: Treffer-Jubel, Logo, „bis zu“-Betrag, ein großer Antrags-Knopf, Gebühr klein gedruckt.", "–", phone(f'''
 <div style="display:flex;align-items:center;gap:4px;color:#0B1F33;margin:6px 0 30px">{ic("zurueck",20)}<span style="font-size:15px">Zurück</span></div>
@@ -104,7 +119,7 @@ S2.append(("Zwei Wege, ein Bescheid mit Rechenweg", "Foto oder Flugnummer + Datu
 </div>
 <div class="btn" style="margin-top:14px">Anschreiben an Lufthansa vorbereiten</div>
 <div class="sm" style="text-align:center;margin-top:8px">Keine Rechtsberatung. Sie schicken selbst, ohne Provision.</div>
-''', tabbar("Prüfen")), True))
+''', tabbar("Prüfen")), False))
 
 def lineal(titel, wert, marks, pos, stufe):
     m = "".join(f'<div style="position:absolute;left:{p}%;top:16px;white-space:nowrap;transform:translateX({-100 if p == 100 else (0 if p == 0 else -50)}%)" class="sm">{t}</div><div style="position:absolute;left:{p}%;top:4px;width:1px;height:8px;background:var(--line3)"></div>' for p, t in marks)
@@ -141,7 +156,7 @@ S2.append(("Gelesen und was daraus folgt", "Zwei Spalten trennen, was die App ge
 </div>
 <div class="btn" style="margin-top:18px">Anschreiben vorbereiten</div>
 <div class="sm" style="text-align:center;margin-top:8px">Keine Rechtsberatung.</div>
-''', tabbar("Prüfen")), False))
+''', tabbar("Prüfen")), True))
 
 # ---------------- 3 Verfahren ----------------
 S3 = []

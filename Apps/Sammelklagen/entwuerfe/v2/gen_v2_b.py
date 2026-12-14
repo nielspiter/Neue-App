@@ -31,7 +31,7 @@ S5.append(("Rückhol-Bogen", "Eigenes Diagramm statt Ring: der Anspruch geht als
 {akte("03.07.", "EW 582 Hamburg → Palma", "Az. F-2603 · ausgezahlt", "+400,00 €", "color:var(--okInk)")}
 {akte("vorgemerkt", "Datenleck 2021", "Az. V-2601 · 100–600 €", "–", "color:var(--mute)")}
 </div>
-''', tabbar("Akten")), True))
+''', tabbar("Akten")), False))
 
 def treppe():
     # Monate Jan..Dez, x 0..300; Stufen: Jul +400, Dez +22.48 ; offen gestrichelt bis 822,48
@@ -56,7 +56,7 @@ S5.append(("Treppe übers Jahr", "Zurückgeholtes Geld als feine Treppenlinie Mo
 {akte("offen · 14.12.", "LH 1172", "Frist 1 läuft", "400,00 €", "color:var(--acInk)")}
 {akte("09.12.", "ICE 597", "ausgezahlt", "+22,48 €", "color:var(--okInk)")}
 {akte("03.07.", "EW 582", "ausgezahlt", "+400,00 €", "color:var(--okInk)")}
-''', tabbar("Akten")), False))
+''', tabbar("Akten")), True))
 
 def saeule(v, h, art, name, st):
     fill = {"voll": "background:var(--ac)", "offen": "background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--ac)", "leer": "border-top:2px dashed var(--line3)"}[art]
