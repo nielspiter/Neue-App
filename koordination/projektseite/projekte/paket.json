@@ -3,7 +3,7 @@
  "zustaendig": "Konto 1",
  "leitbild": "pkge (Abgleich Parcel)",
  "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
- "aktualisiert": "2026-12-14T13:28:00Z",
+ "aktualisiert": "2026-12-14T14:04:00Z",
  "von": "1 App-Programmierung › Paket-Verfolgung",
  "links": [
   {
@@ -31,7 +31,7 @@
  ],
  "ampel": "gelb",
  "fortschritt": 60,
- "stand": "App gebaut, Prüflauf grün (Bau und Tests). TestFlight-Testversion wartet nur auf den App-Eintrag bei Apple.",
+ "stand": "App gebaut mit den Empfehlungen der neuen Entwurfsseite (Grunddesign „Kontrast-Violett“). Erster Prüflauf grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht; Bau begonnen.",
  "naechstes": "Nach dem App-Eintrag sofort die Testversion hochladen; bis dahin App-Store-Texte in 8 Sprachen.",
@@ -257,7 +257,7 @@
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Rangliste Platz 1–4, Entwurfsseite veröffentlicht",
+   "ergebnis": "Neu nach Vorgabe 14:50/15:00: 5 Grunddesigns, je Bildschirm 5 Varianten inkl. pkge-Nachzeichnung",
    "link": "https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S",
    "stunden": 1,
    "stunden_ist": 0.5
@@ -268,7 +268,7 @@
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Annahme Platz 1 (Farbwelt A1 Sand und Petrol); Ihre Wahl jederzeit möglich",
+   "ergebnis": "Annahme: Empfehlungen (Grunddesign „Kontrast-Violett“, je Bildschirm Variante 2); Ihre Wahl jederzeit möglich",
    "link": "https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S",
    "stunden": 0
   },
@@ -443,6 +443,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite neu mit Grunddesign-Wahl und 5 Varianten je Bildschirm; App auf Empfehlung umgestellt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün (Lauf 49292561459), App-ID bei Apple angelegt."

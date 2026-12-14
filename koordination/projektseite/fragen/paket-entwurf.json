@@ -2,17 +2,18 @@
  "id": "paket-entwurf",
  "projekt": "paket",
  "art": "entscheidung",
- "frage": "Paketlotse: Welches Aussehen gefällt Ihnen? Auf der Entwurfsseite stehen je Bildschirm vier Entwürfe mit Platz 1 bis 4.",
- "warum": "Gebaut wird mit Platz 1 (helle Farbwelt Sand und Petrol). Wenn Sie etwas anderes möchten, ändere ich es.",
+ "frage": "Paketlotse: Welches Grunddesign und welche Bildschirm-Varianten gefallen Ihnen? Oben auf der Entwurfsseite wählen Sie das Grunddesign, darunter je Bildschirm 5 Varianten (eine zeigt zum Vergleich, wie es pkge macht).",
+ "warum": "Gebaut wird mit den Empfehlungen (Grunddesign „Kontrast-Violett“, je Bildschirm die markierte Variante). Wenn Sie etwas anderes möchten, ändere ich es.",
  "optionen": [
-  "Überall Platz 1 nehmen",
-  "Ich wähle je Bildschirm (bitte unter „Eigene Antwort“, z. B. „Start Platz 2“)",
-  "Ganz andere Farbwelt gewünscht"
+  "Empfehlungen nehmen",
+  "Anderes Grunddesign (bitte Namen unter „Eigene Antwort“)",
+  "Ich wähle je Bildschirm (z. B. „Start Variante 4“)"
  ],
  "empfehlung": 0,
  "anleitung": [
   "Öffnen Sie https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S",
-  "Schauen Sie je Bildschirm die vier Bilder an (Platz 1 steht links)."
+  "Oben ein Grunddesign antippen: alle Bildschirme färben sich um.",
+  "Je Bildschirm seitlich wischen; „Empfehlung“ ist markiert."
  ],
  "prio": 3,
  "status": "offen",
