@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 1 (Projekt-Chat Trainings-Tagebuch), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 64,
- "stand": "Erste Fassung gebaut (Tagebuch + Technik-Baustein); 8 Sprachen mit Sprachauswahl; Prüflauf auf GitHub läuft.",
+ "fortschritt": 69,
+ "stand": "Prüflauf grün (Bau + 49 Tests); 8 Sprachen mit Sprachauswahl; Testversion wird zu TestFlight hochgeladen.",
  "stand_datum": "2026-12-14",
- "soll_ist": "Kernfunktionen des Leitbilds gebaut; Compiler-Prüfung läuft.",
- "naechstes": "Prüflauf grün machen, dann Testversion auf TestFlight.",
+ "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
+ "naechstes": "Testversion auf TestFlight, dann App-Store-Texte und Bildschirmfotos in 8 Sprachen.",
  "niels_muss": "Nichts. Wenn Sie mögen: Name „Satzbuch“ und Preis (2,99 €/Monat, 21,99 €/Jahr) bestätigen oder ändern; Auswahl auf der Entwurfsseite.",
  "meilensteine": [
   {
@@ -62,18 +62,18 @@
   {
    "titel": "Prüflauf auf GitHub grün",
    "soll": "Bau und Tests ohne Fehler",
-   "ist": "läuft",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "grün, 49 Tests",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Erste Testversion (TestFlight)",
    "soll": "auf Ihrem iPhone",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-16",
+   "ist": "Hochladen läuft",
+   "status": "laeuft",
+   "datum": "2026-12-14",
    "schaetzung": true,
    "niels": "ansehen"
   },
@@ -327,12 +327,13 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Gegenlesen durch ein zweites Modell.",
+   "ergebnis": "Zweites Modell hat gegengelesen: 4 Korrekturen (ES, IT, PT, PL).",
    "link": "",
    "nr": 21,
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 22,
@@ -349,20 +350,21 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf auf GitHub (Bau und Tests).",
+   "ergebnis": "Grün: Bau und 49 Tests ohne Fehler.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49292082874",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Hochladen zu TestFlight läuft.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49296969458",
    "stunden": 2
   },
   {
@@ -455,7 +457,7 @@
    "version": "1.0",
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49292082874",
-   "beschreibung": "Bau und Tests auf GitHub"
+   "beschreibung": "grün: Bau und 49 Tests"
   }
  ],
  "festlegungen": [
@@ -488,6 +490,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Prüflauf grün (49 Tests), Übersetzungen gegengelesen; TestFlight gestartet."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Sprachauswahl (Wie das iPhone + 8 Sprachen) eingebaut, Texte in 6 weitere Sprachen übersetzt; Name Satzbuch und Preis als Annahme; Prüflauf gestartet."
   },
   {
@@ -517,6 +523,6 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-14 14:30",
+ "aktualisiert": "2026-12-14 14:45",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)"
 }
