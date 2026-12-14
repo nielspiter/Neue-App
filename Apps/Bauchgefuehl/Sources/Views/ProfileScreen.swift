@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 /// Profil: Geburtstermin, Ernährung, Erinnerung an Folsäure und Jod, Abzeichen, dazu die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
@@ -11,6 +12,8 @@ struct ProfileScreen: View {
     @AppStorage(Pregnancy.toxoKey) private var toxo = "unknown"
     @AppStorage(SupplementLog.reminderKey) private var reminder = false
     @AppStorage(SupplementLog.reminderHourKey) private var reminderHour = 8
+    @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
+    @State private var confirmEnd = false
 
     private var dueBinding: Binding<Date> {
         Binding(
@@ -69,10 +72,30 @@ struct ProfileScreen: View {
                     Text(T("profile.reminder.footer"))
                 }
                 Section {
+                    Picker(T("profile.language"), selection: $language) {
+                        ForEach(AppLanguage.allCases) { Text($0.nativeName).tag($0.rawValue) }
+                    }
+                } header: {
+                    Text(T("profile.language.header"))
+                } footer: {
+                    Text(T("profile.language.footer"))
+                }
+                Section {
                     BadgeGrid(store: badges)
                 } header: {
                     Text(T("profile.badges"))
                 }
+                Section {
+                    Button(T("profile.end"), role: .destructive) { confirmEnd = true }
+                } footer: {
+                    Text(T("profile.end.footer"))
+                }
+            }
+            .confirmationDialog(T("profile.end.q"), isPresented: $confirmEnd, titleVisibility: .visible) {
+                Button(T("profile.end.keep")) { endPregnancy(deleteData: false) }
+                Button(T("profile.end.delete"), role: .destructive) { endPregnancy(deleteData: true) }
+            } message: {
+                Text(T("profile.end.msg"))
             }
             .navigationTitle(T("tab.profile"))
         }
@@ -88,9 +111,30 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Schwangerschaft beenden (Geburt oder Verlust): Termin weg, Erinnerungen aus; auf Wunsch alle Einträge löschen.
+    private func endPregnancy(deleteData: Bool) {
+        if deleteData {
+            deleteAll()
+        } else {
+            reminder = false
+            Reminders.cancel([SupplementLog.reminderID])
+            UserDefaults.standard.removeObject(forKey: Pregnancy.dueKey)
+            dueRaw = 0
+        }
+        OnboardingStore.reset()
+    }
+
     private func deleteAll() {
         try? context.delete(model: FoodCheck.self)
         try? context.delete(model: CaffeineEntry.self)
+        try? context.delete(model: KickSession.self)
+        try? context.delete(model: Contraction.self)
+        try? context.delete(model: HealthValue.self)
+        try? context.delete(model: SymptomLog.self)
+        try? context.delete(model: Appointment.self)
+        try? context.delete(model: ListItem.self)
+        try? context.delete(model: BumpPhoto.self)
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         try? context.save()
         badges.reset()
         reminder = false

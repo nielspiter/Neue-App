@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Woche, Essen prüfen, Koffein heute, Folsäure/Jod abhaken, Tipp der Woche, letzte Prüfungen, Weg durch die Drittel.
+/// Heute (wie Leitbild): Fortschrittskarte, Größe der Woche, „Diese Woche“, Schnell-Kacheln, Folsäure/Jod, Koffein, letzte Prüfungen.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -26,11 +26,16 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     weekHeader
-                    scanCard
-                    caffeineCard
+                    if let due {
+                        let info = WeekInfo.info(for: Pregnancy.progress(due: due).week)
+                        SizeCard(info: info)
+                        thisWeek(info)
+                    }
+                    quickTiles
                     supplementCard
-                    tipCard
+                    caffeineCard
                     if !checks.isEmpty { recentCard }
+                    scanCard
                     roadmap
                 }
                 .padding(20)
@@ -45,29 +50,92 @@ struct HomeView: View {
     // MARK: Woche
 
     private var weekHeader: some View {
-        VStack(spacing: 6) {
+        Card {
             if let due {
                 let progress = Pregnancy.progress(due: due)
                 let left = max(Pregnancy.daysUntilDue(due), 0)
-                Text(Pregnancy.label(week: progress.week, day: progress.day))
-                    .font(.system(size: 44, weight: .bold, design: theme.fontDesign))
-                    .foregroundStyle(theme.gradient)
-                Text(T("home.trimester", Pregnancy.trimester(week: progress.week), left))
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(.secondary)
-                ProgressView(value: Double(min(progress.week * 7 + progress.day, 280)), total: 280)
-                    .tint(theme.accent)
-                    .padding(.horizontal, 30)
-                    .padding(.top, 4)
-                    .accessibilityLabel(T("home.progress.a11y"))
+                let fraction = Double(min(progress.week * 7 + progress.day, 280)) / 280
+                HStack(spacing: 18) {
+                    ZStack {
+                        Circle().stroke(theme.accent.opacity(0.15), lineWidth: 10)
+                        Circle().trim(from: 0, to: fraction)
+                            .stroke(theme.gradient, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        VStack(spacing: 0) {
+                            Text("\(progress.week)+\(progress.day)")
+                                .font(.system(size: 24, weight: .bold, design: theme.fontDesign))
+                                .monospacedDigit()
+                            Text(T("home.ssw")).font(theme.font(.caption2, weight: .semibold)).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(width: 96, height: 96)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Pregnancy.label(week: progress.week, day: progress.day))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("home.trimester.short", Pregnancy.trimester(week: progress.week)))
+                            .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
+                        Text(T("home.daysleft", left)).font(theme.heading(.title2))
+                        Text(T("home.duedate", due.formatted(date: .long, time: .omitted)))
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Button(T("home.editdue"), action: onShowProfile)
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .frame(minHeight: 32)
+                    }
+                    Spacer(minLength: 0)
+                }
             } else {
-                Text(T("home.nodue.title")).font(theme.heading(.title2))
-                Button(T("home.nodue.button"), action: onShowProfile)
-                    .font(theme.font(.subheadline, weight: .semibold))
+                VStack(spacing: 8) {
+                    Text(T("home.nodue.title")).font(theme.heading(.title2))
+                    Button(T("home.nodue.button"), action: onShowProfile)
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .frame(maxWidth: .infinity)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 6)
+    }
+
+    private func thisWeek(_ info: WeekInfo) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("home.thisweek")).font(theme.heading(.headline))
+                Label { Text(info.baby) } icon: { Image(systemName: "heart.fill").foregroundStyle(theme.accent) }
+                    .font(theme.font(.subheadline))
+                Label { Text(info.you) } icon: { Image(systemName: "person.fill").foregroundStyle(theme.accent) }
+                    .font(theme.font(.subheadline))
+                Label { Text(info.tip) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(theme.accentSecondary) }
+                    .font(theme.font(.subheadline))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: Schnell-Kacheln (wie Leitbild: Werkzeuge direkt auf der Startseite)
+
+    private var quickTiles: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            quick(T("tool.kicks"), "shoeprints.fill") { KickCounterView() }
+            quick(T("tool.contractions"), "stopwatch") { ContractionTimerView() }
+            quick(T("tool.measure"), "scalemass") { MeasureView(kind: .weight) }
+            quick(T("tool.appointments"), "calendar") { AppointmentsView() }
+        }
+    }
+
+    private func quick<Destination: View>(_ title: String, _ symbol: String, @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        NavigationLink(destination: destination) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(theme.accent)
+                    .frame(width: 36, height: 36)
+                    .background(theme.accent.opacity(0.12), in: Circle())
+                Text(title).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
+                    .lineLimit(2).minimumScaleFactor(0.85)
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .frame(minHeight: 60)
+            .background(theme.accent.opacity(0.06), in: RoundedRectangle(cornerRadius: theme.cornerRadius * 0.7, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius * 0.7, style: .continuous).stroke(theme.accent.opacity(0.18)))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Prüfen
@@ -187,23 +255,6 @@ struct HomeView: View {
                     }
                 }
                 Spacer(minLength: 0)
-            }
-        }
-    }
-
-    // MARK: Tipp
-
-    private var tipCard: some View {
-        let week = due.map { Pregnancy.progress(due: $0).week } ?? 12
-        let trimester = Pregnancy.trimester(week: week)
-        let index = week % 3 + 1
-        return Card {
-            VStack(alignment: .leading, spacing: 8) {
-                Label(T("home.tip.title"), systemImage: "lightbulb.fill")
-                    .font(theme.heading(.headline))
-                    .foregroundStyle(theme.accent)
-                Text(T("tip.t\(trimester).\(index)"))
-                    .font(theme.font(.subheadline))
             }
         }
     }

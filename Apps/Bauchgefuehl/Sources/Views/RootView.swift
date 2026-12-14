@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var tab = "home"
     @State private var showScan = false
     @State private var opened: FoodCheck?
+    @State private var pushed: ToolsView.Tool?
 
     var body: some View {
         TabShell(
@@ -17,17 +18,17 @@ struct RootView: View {
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "heart.text.square") {
                     HomeView(
                         onScan: { showScan = true },
-                        onShowHistory: { tab = "history" },
-                        onShowLexicon: { tab = "lexicon" },
+                        onShowHistory: { pushed = .checks },
+                        onShowLexicon: { pushed = .lexicon },
                         onShowProfile: { tab = "profile" },
                         onOpen: { opened = $0 }
                     )
                 },
-                ShellTab(id: "lexicon", title: T("tab.lexicon"), systemImage: "book.closed") {
-                    LexiconView(onScan: { showScan = true })
+                ShellTab(id: "week", title: T("tab.week"), systemImage: "calendar.day.timeline.left") {
+                    WeekView()
                 },
-                ShellTab(id: "history", title: T("tab.history"), systemImage: "clock.arrow.circlepath") {
-                    HistoryView(onScan: { showScan = true }, onOpen: { opened = $0 })
+                ShellTab(id: "tools", title: T("tab.tools"), systemImage: "square.grid.2x2") {
+                    ToolsView(onScan: { showScan = true }, onOpenCheck: { opened = $0 })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -43,6 +44,21 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
         .sheet(item: $opened) { CheckDetailSheet(check: $0) }
+        .sheet(item: $pushed) { tool in
+            NavigationStack {
+                Group {
+                    if tool == .lexicon {
+                        LexiconView(onScan: { pushed = nil; showScan = true })
+                    } else {
+                        HistoryView(onScan: { pushed = nil; showScan = true }, onOpen: { check in
+                            pushed = nil
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { opened = check }
+                        })
+                    }
+                }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { pushed = nil } } }
+            }
+        }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FoodCheckAnalysis, FoodResultView>(
                 config: AppRecipe.scanConfig(caffeineToday: Caffeine.total(caffeine)),

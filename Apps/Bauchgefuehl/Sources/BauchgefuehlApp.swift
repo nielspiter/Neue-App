@@ -6,6 +6,7 @@ import PhotoCore
 struct BauchgefuehlApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -19,15 +20,17 @@ struct BauchgefuehlApp: App {
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { Pregnancy.store(answers: $0) },
-                // Einstieg direkt mit Foto: keine Plan-Seite.
+                // Einstieg wie Leitbild: nach dem Fragebogen direkt „Heute“.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
                 main: { RootView() }
             )
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .followsAppLanguage(language)
         }
-        .modelContainer(for: [FoodCheck.self, CaffeineEntry.self])
+        .modelContainer(for: [FoodCheck.self, CaffeineEntry.self, KickSession.self, Contraction.self, HealthValue.self,
+                              SymptomLog.self, Appointment.self, ListItem.self, BumpPhoto.self])
     }
 }
 

@@ -1,0 +1,218 @@
+import Foundation
+import SwiftData
+
+// MARK: - Gespeichert nur auf dem iPhone (SwiftData). Nichts davon geht zur Auswertung.
+
+/// Eine Runde „Tritte zählen“. Kann live oder nachträglich eingetragen werden.
+@Model
+final class KickSession {
+    var id: UUID = UUID()
+    var start: Date = Date.now
+    var end: Date?
+    var count: Int = 0
+    var manual: Bool = false
+
+    init(start: Date = .now, end: Date? = nil, count: Int = 0, manual: Bool = false) {
+        self.id = UUID()
+        self.start = start
+        self.end = end
+        self.count = count
+        self.manual = manual
+    }
+
+    var duration: TimeInterval { (end ?? .now).timeIntervalSince(start) }
+}
+
+/// Eine Wehe (Beginn bis Ende).
+@Model
+final class Contraction {
+    var id: UUID = UUID()
+    var start: Date = Date.now
+    var end: Date?
+
+    init(start: Date = .now, end: Date? = nil) {
+        self.id = UUID()
+        self.start = start
+        self.end = end
+    }
+
+    var duration: TimeInterval? { end.map { $0.timeIntervalSince(start) } }
+}
+
+/// Messwert: Gewicht (kg), Blutdruck (oben/unten) oder Blutzucker (mg/dl bzw. mmol/l, wie eingegeben).
+@Model
+final class HealthValue {
+    var id: UUID = UUID()
+    var date: Date = Date.now
+    var kindRaw: String = MeasureKind.weight.rawValue
+    var value: Double = 0
+    var value2: Double = 0
+    var unit: String = ""
+
+    init(date: Date = .now, kind: MeasureKind, value: Double, value2: Double = 0, unit: String = "") {
+        self.id = UUID()
+        self.date = date
+        self.kindRaw = kind.rawValue
+        self.value = value
+        self.value2 = value2
+        self.unit = unit
+    }
+
+    var kind: MeasureKind { MeasureKind(rawValue: kindRaw) ?? .weight }
+}
+
+enum MeasureKind: String, CaseIterable, Identifiable {
+    case weight, bloodPressure, glucose
+    var id: String { rawValue }
+    var title: String { T("measure.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .weight: return "scalemass"
+        case .bloodPressure: return "heart.text.square"
+        case .glucose: return "drop"
+        }
+    }
+}
+
+/// Beschwerden und Stimmung eines Tages.
+@Model
+final class SymptomLog {
+    var id: UUID = UUID()
+    var date: Date = Date.now
+    var symptomsRaw: String = ""
+    var mood: Int = 0
+    var note: String = ""
+
+    init(date: Date = .now, symptoms: [String], mood: Int, note: String) {
+        self.id = UUID()
+        self.date = date
+        self.symptomsRaw = symptoms.joined(separator: ",")
+        self.mood = mood
+        self.note = note
+    }
+
+    var symptoms: [String] { symptomsRaw.split(separator: ",").map(String.init) }
+}
+
+enum Symptoms {
+    static let all = ["nausea", "heartburn", "back", "tired", "swelling", "headache", "sleep", "cramps", "constipation", "cravings", "mood"]
+}
+
+/// Termin (Vorsorge, Ultraschall …) mit Erinnerung am Vortag.
+@Model
+final class Appointment {
+    var id: UUID = UUID()
+    var date: Date = Date.now
+    var kindRaw: String = "checkup"
+    var note: String = ""
+    var remind: Bool = true
+
+    init(date: Date, kind: String, note: String, remind: Bool) {
+        self.id = UUID()
+        self.date = date
+        self.kindRaw = kind
+        self.note = note
+        self.remind = remind
+    }
+
+    static let kinds = ["checkup", "ultrasound", "glucose", "midwife", "class", "other"]
+    var title: String { T("appt.\(kindRaw)") }
+}
+
+/// Eintrag in einer Liste (Kliniktasche, Geburtsplan, Namen).
+@Model
+final class ListItem {
+    var id: UUID = UUID()
+    var list: String = "bag"
+    var key: String = ""
+    var custom: String = ""
+    var done: Bool = false
+    var order: Int = 0
+
+    init(list: String, key: String = "", custom: String = "", done: Bool = false, order: Int = 0) {
+        self.id = UUID()
+        self.list = list
+        self.key = key
+        self.custom = custom
+        self.done = done
+        self.order = order
+    }
+
+    /// Vorgegebene Einträge sind übersetzt, eigene stehen wie eingegeben.
+    var title: String { key.isEmpty ? custom : T(key) }
+}
+
+/// Bauchfoto einer Woche. Bleibt auf dem iPhone.
+@Model
+final class BumpPhoto {
+    var id: UUID = UUID()
+    var date: Date = Date.now
+    var week: Int = 0
+    @Attribute(.externalStorage) var photo: Data?
+
+    init(date: Date = .now, week: Int, photo: Data?) {
+        self.id = UUID()
+        self.date = date
+        self.week = week
+        self.photo = photo
+    }
+}
+
+// MARK: - Rechnungen
+
+enum ContractionMath {
+    /// Abstand von Beginn zu Beginn der vorigen Wehe.
+    static func interval(_ sorted: [Contraction], at index: Int) -> TimeInterval? {
+        guard index + 1 < sorted.count else { return nil }
+        return sorted[index].start.timeIntervalSince(sorted[index + 1].start)
+    }
+
+    /// Wehen der letzten Stunde (neueste zuerst, nur abgeschlossene).
+    static func lastHour(_ all: [Contraction], now: Date = .now) -> [Contraction] {
+        all.filter { $0.end != nil && now.timeIntervalSince($0.start) <= 3600 }.sorted { $0.start > $1.start }
+    }
+
+    static func averageDuration(_ items: [Contraction]) -> TimeInterval? {
+        let values = items.compactMap(\.duration)
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+
+    static func averageInterval(_ items: [Contraction]) -> TimeInterval? {
+        let sorted = items.sorted { $0.start > $1.start }
+        let values = sorted.indices.compactMap { interval(sorted, at: $0) }
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+
+    /// Faustregel 5-1-1: seit mindestens einer Stunde alle 5 Minuten oder öfter, je mindestens 1 Minute.
+    /// Nur ein Hinweis zum Anrufen, keine Diagnose.
+    static func suggestsCalling(_ all: [Contraction], now: Date = .now) -> Bool {
+        let hour = lastHour(all, now: now)
+        guard hour.count >= 6, let oldest = hour.last, now.timeIntervalSince(oldest.start) >= 50 * 60,
+              let duration = averageDuration(hour), let gap = averageInterval(hour) else { return false }
+        return duration >= 60 && gap <= 5 * 60
+    }
+}
+
+enum DurationText {
+    /// „1:05“ (Minuten:Sekunden) bzw. „1:02:05“.
+    static func clock(_ seconds: TimeInterval) -> String {
+        let total = max(Int(seconds.rounded()), 0)
+        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+}
+
+enum Checklists {
+    static let bag = (1...18).map { "bag.\($0)" }
+    static let plan = (1...10).map { "plan.\($0)" }
+
+    /// Legt die Vorschläge einmal an.
+    @MainActor
+    static func seedIfNeeded(context: ModelContext) {
+        let existing = (try? context.fetchCount(FetchDescriptor<ListItem>())) ?? 0
+        guard existing == 0 else { return }
+        for (i, key) in bag.enumerated() { context.insert(ListItem(list: "bag", key: key, order: i)) }
+        for (i, key) in plan.enumerated() { context.insert(ListItem(list: "plan", key: key, order: i)) }
+        try? context.save()
+    }
+}

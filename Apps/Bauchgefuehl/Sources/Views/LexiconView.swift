@@ -12,7 +12,7 @@ struct LexiconView: View {
     private var results: [LexiconEntry] { Lexicon.search(query, in: category) }
 
     var body: some View {
-        NavigationStack {
+        Group {
             List {
                 if Lexicon.isExpired() {
                     Label(T("lexicon.expired"), systemImage: "calendar.badge.exclamationmark")

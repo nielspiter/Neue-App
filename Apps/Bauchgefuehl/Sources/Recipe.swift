@@ -23,7 +23,7 @@ enum AppRecipe {
             onboardingProgress: .bar,
             onboardingOptions: .tiles,
             onboardingCentered: true,
-            entry: .straightToScan,
+            entry: .planThenMain,
             paywall: .timeline,
             discovery: .checklist,
             captureFrame: .rounded,
@@ -59,10 +59,10 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "fork.knife.circle.fill", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.label"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "book.closed.fill", text: T("paywall.b.lexicon"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cup.and.saucer.fill", text: T("paywall.b.caffeine"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "bell.badge.fill", text: T("paywall.b.reminder"), freeValue: "✓")
+            PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.report"), freeValue: "–", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "bag", text: T("paywall.b.lists"), freeValue: "–", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.bump"), freeValue: "–", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "calendar.day.timeline.left", text: T("paywall.b.free"), freeValue: "✓", premiumValue: "✓")
         ],
         symbol: "heart.circle.fill"
     )

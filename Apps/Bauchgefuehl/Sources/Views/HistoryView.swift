@@ -29,7 +29,7 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Group {
             Group {
                 if checks.isEmpty {
                     EmptyStateView(systemImage: "fork.knife.circle", title: T("history.empty.title"),
