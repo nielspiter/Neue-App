@@ -1,6 +1,6 @@
 # Wiederwert: Übergabe (für jeden Chat beider Konten)
 
-Stand: 14.12.2026 ca. 18:20 Wien · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
+Stand: 14.12.2026 ca. 18:10 UTC · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
 Startsatz für einen Nachfolger oder den gleichnamigen Chat in Konto 2: „Lies Apps/Wiederwert/UEBERGABE.md auf deinem Zweig und mach weiter.“
 
 Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:<pfad>`):
@@ -64,6 +64,13 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
   Build-Nummer in UEBERGABE + projekte/wiederwert.json. Bei Rot: Fehler aus den Jobs lesen (Swift wurde hier nie kompiliert!), beheben, Lauf neu.
 - Astra Runde 1 ERLEDIGT: Einigung auf allen 6 Bildschirmen + Grundstil (`entwuerfe/abstimmung.md`, dort auch die späteren Verbesserungen). Lauf-Zweig jetzt eef426c4.
 - Danach: Astras eigene Entwürfe (`frage-design-wiederwert-entwurf-1`) rendern und gemeinsam bewerten (nur bei neuem Platz 1 umbauen); Bildschirmfotos der gebauten App mit Entwürfen vergleichen.
+- Prüflauf: Konto 1 hat einen fehlenden `import PhotoCore` in MarketWindow.swift behoben und `claude/wiederwert-lauf` = 46e8de93 neu gestartet (Lauf 49332544916,
+  App-Bau wartet auf Mac). KEINEN zweiten Lauf parallel starten. Grün → TestFlight (enthält Design Platz 1 + WW-0083).
+- Marke (SOLL 19:40/19:50, `SOLL.md` Abschnitt 19): „Wiederwert“ fällt als deutscher Name durch. Claude-Vorschläge `marke/namen-claude.md` (Etiqo, Tagora, Relisto),
+  Astra-Auftrag `frage-name-wiederwert-1` (cznay1, ganz hinten in der Warteschlange, ca. 70 Zeilen vor uns, 8 je Lauf). Nach Ergebnis: blind gemeinsam
+  bewerten (bis 3 Runden), dann Markenidee, Logo (je ≥ 3 SVG von Claude und Astra), dann Name an einer Stelle umsetzen.
+- Astra-Warteschlange (SOLL 20:20): Läufe nie parallel; nur wenn kein „Konzept-Gegenlesen“-Lauf läuft und offene Zeilen da sind, per
+  `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1` starten.
 - Bekannte Grenze: Fließtext bleibt Systemschrift (Textrollen liegen im Kern); eigene Schriften nur für Titel, Zahlen, Preise.
 
 ## Sprachauswahl (14.12.2026, SOLL.md 04:30/04:40)

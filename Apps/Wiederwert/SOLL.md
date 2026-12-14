@@ -602,3 +602,13 @@ Ländereinstellung“), Rechtstexte-Abo, Preis-Entscheidung, Versand der Mail an
   überall Titel + grauer Untertitel, gleiche Abstände, zentrierte Leer-Zustände, Creme + Grün/Rost, jede Seite dieselbe Schablone).
 - Prüfung: Claude-Unter-Agent blind + Astra: „Agentur“ statt „KI-Standard“, „klar andere App“ in Graustufen. Ergebnis: `entwuerfe/bewertung.md`, `entwuerfe/abstimmung.md`.
 - Alle anderen Entwürfe und Grundstile bleiben in `entwuerfe/` und sind über `SurfaceStyle` (zentral) austauschbar.
+
+## 19. Marke und Gestaltung (Inhaber 14.12.2026, SOLL.md Nachträge 19:40/19:50, feste Anforderung)
+1. Internationaler Name: ein Name für alle Länder, sprechbar in DE EN FR ES IT PT NL PL, keine unpassende Bedeutung, in EU/USA als Marke frei, App-Store-Name
+   weltweit frei; der Untertitel wird je Sprache übersetzt. „Wiederwert“ ist deutsch (Wortspiel) und fällt durch → neuer Name. Funktionen und Abläufe bleiben.
+   Claude-Vorschläge `marke/namen-claude.md` (Platz 1 „Etiqo“ – Etikett in allen 8 Sprachen erkennbar), Astra angefragt (`frage-name-wiederwert-1`).
+2. Mehrsprachig von Anfang an: 8 Sprachen + Sprachumschalter im Profil (gebaut, `L10n.swift`), App-Store-Texte und Bildschirmfotos je Sprache nach dem Namen.
+3. Reihenfolge: Name → Markenidee in einem Satz → Logo/App-Symbol → Grundstil aus derselben Markenidee → Bildschirme. Der abgestimmte Grundstil „Preisauszeichner“
+   bleibt, wenn der neue Name die Etikett-Idee trägt (bei „Etiqo“ ja); sonst Grundstil auf den Namen abstimmen.
+4. Jede Stufe Claude + Astra unabhängig, blind gemeinsam bewertet, bis 3 Runden, dann ohne Rückfrage übernommen. Ergebnisse in `marke/`.
+5. Umsetzung des Namens an einer Stelle (`AppName`/`AreaName`, Info.plist-Anzeigename) erst nach Einigung; Markenrisiko steht in koordination/HUERDEN.md.

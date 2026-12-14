@@ -3,6 +3,7 @@
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 Entscheidungen stehen zentral in `koordination/entscheidungen/wiederwert.md` (cznay1).
 
+- 2026-12-14 19:10 · Konto 2 (Teil 2) · Wecker; auftraege.md 19:50/20:20 (internationaler Name, Astra wieder da) · Name „Wiederwert“ durchgefallen (deutsch); 8 Claude-Vorschläge (Platz 1 Etiqo), Astra-Namensauftrag eingereiht, SOLL.md Abschnitt 19; gemeinsamer Prüflauf von Konto 1 (46e8de93) wartet auf Mac.
 - 2026-12-14 18:20 · Konto 2 (Teil 2) · Wecker (stündlich) · Astra Runde 1 da: Einigung auf allen 6 Bildschirmen + Grundstil (entwuerfe/abstimmung.md); Texte „Summe deiner Preise … kein Guthaben“ und „Schätzung: …“ nach Astra; Prüflauf neu (eef426c4), wartet auf Mac-Rechner.
 - 2026-12-14 17:40 · Konto 2 (Teil 2) · (ohne neue Anweisung, Startauftrag Nr. 3b) · Platz 1 fertig gebaut: geführte Reihe beim Veröffentlichen, Preis-Etikett im Inserat, Fotokiste mit Zähler, Stempel „verbunden“ im Profil, Kassenzettel „diese Woche verkauft“; Prüflauf auf claude/wiederwert-lauf (8e4b712d) wartet auf Mac-Rechner.
 - 2026-12-14 17:00 · Konto 2 (Teil 2) · Wecker/Startauftrag, auftraege.md 18:35 · Inserate als Prüfliste „erst was fehlt, dann fertig“ mit Kästchen-Reihe gebaut (Test WWOfferChecklistTests, 8 Sprachen); Astra-Entwurfsauftrag (1 Grundstil, 6×2 Bildschirme) eingereiht.
