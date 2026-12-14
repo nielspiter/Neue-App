@@ -1,0 +1,11 @@
+{
+ "id": "training-name",
+ "projekt": "training",
+ "titel": "Trainings-Tagebuch: Name",
+ "frage": "Soll die App „Satzbuch“ heißen?",
+ "empfehlung": "Ja, „Satzbuch“ (läuft so als Annahme; jeder andere Name ist leicht zu ändern).",
+ "status": "offen",
+ "annahme": true,
+ "datum": "2026-12-14",
+ "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)"
+}
