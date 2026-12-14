@@ -268,6 +268,32 @@ const PHONE_CSS = `
 .dl{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;font-size:14.5px}
 .dl.on{background:var(--card2);font-weight:700}
 .dl .ic{width:19px;height:19px;color:var(--mute)}
+/* ======== Hellzeile (v7): Projektstandard Design 14.12. 23:25 ======== */
+.s-hell .scr{font-size:16.5px;line-height:1.45}
+.s-hell .bd:not(.ot) .sm{font-size:14.5px}.s-hell .bd:not(.ot) .xs{font-size:13px}
+.s-hell .bd:not(.ot) .q,.s-hell .bd:not(.ot) .mg .q{font-size:15.5px;line-height:1.4;color:var(--mute)}
+.s-hell .bd:not(.ot) .mg>.l{font-size:13px}.s-hell .bd:not(.ot) .mg>.l b{font-size:14.5px;font-weight:600}
+.s-hell .bd:not(.ot) .proto p{font-size:16.5px}
+.s-hell .bd:not(.ot) .lab,.s-hell .bd:not(.ot) .recl,.s-hell .bd:not(.ot) .cmp th,.s-hell .bd:not(.ot) .kc .kt{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500}
+.s-hell .bd:not(.ot) .stamp{border:0;transform:none;text-transform:none;letter-spacing:0;font-family:var(--font);font-weight:500;font-size:12.5px!important;color:var(--mute);background:var(--card2);border-radius:999px;padding:5px 10px}
+.s-hell .bd:not(.ot) .stamp br{display:none}.s-hell .bd:not(.ot) .stamp.corner{display:none}
+.s-hell .bd:not(.ot) :is(.cont,.box,.sheet,.grp,.plan,.ptag,.qbtn,.sfield,.sq,.vkeys span,.keys3 span){border:0!important;background:var(--card);box-shadow:var(--shadow)}
+.s-hell .bd:not(.ot) .bigrec{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
+.s-hell .bd:not(.ot) .bigrec .lab{color:var(--mute)!important;opacity:1!important}
+.s-hell .bd:not(.ot) .plan.on,.s-hell .bd:not(.ot) .ptag.on{box-shadow:0 0 0 2px var(--fg),var(--shadow)}
+.s-hell .bd:not(.ot) .btn.o{border:1px solid var(--line);background:var(--card)}
+.s-hell .bd:not(.ot) .tbtn{border:1px solid var(--line);border-radius:999px}
+.s-hell .bd:not(.ot) .tape{border:0;background:var(--card2);border-radius:999px;height:8px}.s-hell .bd:not(.ot) .tape b{border-radius:999px;background:var(--fg);opacity:.85}
+.s-hell .bd:not(.ot) .bigtime,.s-hell .bd:not(.ot) .num[style*="88px"]{font-weight:300!important;letter-spacing:-.03em}
+.s-hell .bd:not(.ot) .ptag .big{font-weight:300}
+.s-hell .bd:not(.ot) .deck{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
+.s-hell .bd:not(.ot) .who{font-size:12.5px;background:transparent;border-left-width:2px}
+.s-hell .bd:not(.ot) .hl{box-shadow:none;border-radius:4px}
+.s-hell .bd:not(.ot) .wtabs .on{box-shadow:inset 0 -2px 0 var(--fg)}
+.s-hell .bd:not(.ot) .reiter .on{border-radius:999px}
+.s-hell .bd:not(.ot) .h1,.s-hell .bd:not(.ot) .h2{text-wrap:balance}
+.s-hell .bd:not(.ot) .mg .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-hell .tb{border-top:1px solid var(--line)}.s-hell .tb a{font-size:11.5px}
 /* ======== Stenoblock beruhigt (v6): Astra Runde 1 + Claude-Blindprüfungen ======== */
 .s-steno{--ruled:none;--line:#D3DDD8;--rule:#2D4E86;--rw:2px}
 .s-steno .scr{font-size:16.5px;line-height:1.45}

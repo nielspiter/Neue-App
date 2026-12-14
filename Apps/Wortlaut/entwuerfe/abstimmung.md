@@ -25,3 +25,8 @@ Claude: Blindprüfung derselben Bilder (Unter-Agent). **Annahme bis zum Ergebnis
 - **Damit einig mit Astra R1:** Start v3, Abschrift v2, Ordner v4, Bezahl v5, Grundstil Stenoblock (beruhigt). **Noch offen:** Aufnahme (v4/v2), Suche (v2/v5), Ich (v2/v5) → Astra R2.
 - Verbesserungen: ein Einstieg und ein Name („Gespräche“ statt „Mitschriften“), feste eindeutige Farbe je Ordner, Mindestschrift 13 pt (Sprecherschilder, „Zur Stelle“, Einwilligungshinweis dunkler).
 - Fehler: 38 vs. 47 Gespräche; Balkenlängen in Ordner v3 falsch; Elterngespräch zugleich „angehalten“ und fertig; 07:42 vs. 00:07:42; „3 je Woche“ einheitlich; Kleingedrucktes zu klein.
+
+## Wechsel auf den Projektstandard (15.12. ~00:00 Wien)
+Inhaber 14.12. 23:25/23:35 (koordination/DESIGN_STANDARD.md): hell wie Cal AI, keine Grün-/Erdtöne als Grund, keine Serifen/Stempel, eine frische Akzentfarbe.
+→ Stenoblock (Salbeigrün) entfällt trotz Einigung; Astra R2 gestrichen. Neuer Grundstil **Hellzeile** (`hell` ★, `bilder-v7/`), gleiche einig gewählte Aufbauten.
+Astra R3 `frage-design-wortlaut-3` (Aufnahme A=v2/B=v4, Suche A=v5/B=v2, Ich A=v2/B=v5) und Claude-Blindtest nach Standard laufen.

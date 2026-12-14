@@ -52,6 +52,14 @@ Menü `dock` (Mittelknopf Aufnehmen) · Fortschritt `counter` · Antworten `tile
 Fahrplan `stepper` · Karten `outlined` · Knöpfe `capsule, solid` · Hintergrund `plain` · Schrift `serif, semibold`.
 Abstand zu jeder Zeile vor dem Bau nachzählen (≥ 7 von 15). Endgültig nach der Wahl des Inhabers.
 
+## Marke und Gestaltung (SOLL 19:50, Projektstandard Design 14.12. 23:25)
+- Name: gemeinsamer Platz 1 Claude + Astra **Fonotinta** (Ersatz Silabro); Markenprüfung offen, bis dahin intern „Wortlaut“ (`marke/namen-runde1.md`).
+- Markenidee: „Was gesagt wird, wird zu Tinte – Wort für Wort, nur auf Ihrem iPhone.“
+- Grundstil „Hellzeile“: kühles Hellgrau #F6F7F9, weiße Karten (20 px, sehr leichter Schatten), Systemschrift SF Pro, Pillen-Knöpfe schwarz,
+  eine Akzentfarbe Aufnahme-Orange #FF6B1A (Aufnahme, Live-Zeile, feine Zeitspalte). Markenzeichen: (1) feine orange Zeitspalte links neben jeder Abschrift,
+  (2) der gerade gesprochene Satz groß und leicht. Logo: offen (nach Name).
+- Bildschirme: Start v3, Abschrift v2, Ordner v4, Bezahl v5 (einig); Aufnahme/Suche/Ich nach Astra Runde 3 (`entwuerfe/abstimmung.md`).
+
 ## Eigenes Aussehen
 Eigene Farben (Tinte/Papier statt Leitbild-Blau), eigene Symbole, eigener Name. Nie Logo, Farben, Texte oder Namen
 von Otter. Entwürfe: `entwuerfe/`.
