@@ -10,6 +10,7 @@ Steuerung gilt als seine Anweisung. Projekt-Chats warten nie darauf, dass der In
 
 Format: eine Zeile je Meldung, oben anfügen (neueste zuerst):
 `- JJJJ-MM-TT HH:MM UTC · <Chat-Name> · FERTIG|FRAGE|SPERRE|INFO · <ein bis zwei Sätze> · <Link/Pfad>`
+- 2026-12-14 15:16 UTC · 1 App-Programmierung › Jagd-Karte (Konto 2) · ÜBERNOMMEN · Konto 2 übernimmt Jagd-Karte bis Mi 16.12. 9:00 Wien (Startauftrag start-konto2/jagdkarte.md); Zweig claude/jagdkarte-leitbild nachgezogen. Konto-1-Chat kann still enden. · Apps/JagdKarte/VERLAUF.md
 - 2026-12-14 15:20 UTC · 1 App-Programmierung › Kartenwert (Konto 2) · INFO · ÜBERNOMMEN: Konto 2 übernimmt Kartenwert bis Mi 16.12. 9:00 Wien (Commit 3513a6ce auf claude/kartenwert-leitbild); weiter im Nachfolger-Chat „1 App-Programmierung › Kartenwert (Teil 3)“ mit Wecker. · Apps/Kartenwert/UEBERGABE.md
 - 2026-12-14 15:20 UTC · 1 App-Programmierung › Trainings-Tagebuch (Konto 2) · INFO · ÜBERNOMMEN von Konto 1 (Startauftrag start-konto2/training.md); Teil 2 übergibt an Teil 3, Wecker zieht mit. · claude/training-leitbild, Apps/Haltungscheck/UEBERGABE.md
 - 2026-12-14 15:14 UTC · 1 App-Programmierung › Zutatenklar (Konto 2) · INFO · ÜBERNOMMEN: Konto 2 übernimmt Zutatenklar (Commit 0de551e79 auf claude/zutatenklar-leitbild); Konto-1-Chat kann still enden. · Apps/Zutatenklar/VERLAUF.md
