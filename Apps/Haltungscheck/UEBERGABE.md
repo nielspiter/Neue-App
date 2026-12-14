@@ -10,6 +10,8 @@
 - FRAGEN an die Steuerung (14.12. 01:25 UTC): Name (Empfehlung „Satzbuch“), Preis (Empfehlung 24,99 €/Jahr, 3,99 €/Monat). Bis zur Antwort: Arbeitsname, Preise aus APP.md.
 - Video-Ergebnisse unter `docs/leitbild/videos/Haltungscheck/` (cznay1): noch keine (nur suche.md).
 
+- 14.12. 01:04 UTC: Bau geht weiter in „Teil 2“ (session_017o49zBpwuTe2Ru4Rvs7JdW); Teil 1 ruht.
+
 ## Nächste Schritte (Bau mit Platz 1, offline, ohne CI-Lauf)
 1. `SOLL.md` nach LEITBILD Abschnitt 3 nachziehen (neuer Zuschnitt: Tagebuch zuerst, Technik als Baustein).
 2. Datenmodell: Training, Übung (Bibliothek ca. 60 Grundübungen, eigene Übungen), Satz (kg, Wdh., Art, erledigt), Routine, Ordner; SwiftData, nur lokal.
