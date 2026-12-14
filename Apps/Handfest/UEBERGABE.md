@@ -34,6 +34,22 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Handfest nicht gibt (kein `DataSheetTests`) → 0 echte Treffer.
 - Netz: `apps.apple.com`, `invoicesimple.com`, `download.swift.org` gesperrt; kein Swift-Compiler in der Umgebung.
 
+## Für Teil 5 (Konto 2) – ZUERST LESEN (Stand 14.12.2026 23:55 Wien)
+- Du bist Besitzer (koordination/projektseite/projekte/handfest.json → `besitzer` beim Start auf deine Sitzung umschreiben, SOLL 22:40).
+- Prüflauf **49399542963** (Commit 8d088236: Senden/Umwandeln/Firmendaten festschreiben) wartet auf Mac. Danach EIN neuer Lauf für den Stand ab
+  2e77e0c7 (Metriva + Standard-Design). Mac-Läufe hängen oft ~1 h und werden ohne Schritt abgebrochen → einfach neu starten (workflow_dispatch ci.yml).
+  Blockiert ein alter Lauf die Gruppe („pending“ ohne Jobs): alten Lauf mit `force-cancel` beenden.
+- Nächste Schritte in dieser Reihenfolge:
+  1. **Entwürfe v2 im Projektstandard 23:25** (koordination/DESIGN_STANDARD.md): 7 Bildschirme (gewählte Varianten: Start V4, Rechnung V2, Neu V2 mit
+     2 Wegen, Angebote V4, Senden V2, Mehr V3, Gesamtbild V2) als HTML in Weiß/#F6F7F9, Karten Radius 20, SF Pro, schwarze Pillenknöpfe, Limette nur als
+     Fläche. Bilder mit Playwright (Skript-Muster: Seite laden, je Bildschirm-Element `screenshot`, deviceScaleFactor 2). Blindtest Claude-Unter-Agent
+     + Astra (`frage-prio-design-metriva-1`, Präfix für Vorrang, SOLL 22:00) mit den 3 Fragen aus DESIGN_STANDARD Nr. 4. Ergebnis als
+     `fragen/handfest-entwuerfe-v2.json` (vorab freigegeben) und `entwuerfe/`.
+  2. **App-Symbol Metriva**: Astras SVG „Faltmaß-M“ (docs/qualitaet/gegenlesen/frage-name-handfest-1.md, Abschnitt 3.2) in Limette/Schwarz auf Weiß
+     anpassen + 2 eigene Entwürfe, blind abstimmen, in AppIcon.appiconset einbauen (Muster: `icon_motif.py`).
+  3. Offener Astra-Einwand: XRechnung mit KoSIT-Prüfer prüfen (Aufgabe 25.1).
+  4. Nächste Testversion: `CURRENT_PROJECT_VERSION` in project.yml auf 3, TestFlight-Workflow nach grünem Prüflauf.
+
 ## Stand (14.12.2026, Teil 4, Konto 2) – NEUESTER STAND
 - Konto 2 hat übernommen (Commit „Konto 2 übernimmt …“, Zeile ÜBERNOMMEN in an-steuerung.md).
 - Prüflauf 49315746835 (Build 2) wurde nach 1 h ohne Mac-Rechner abgebrochen (kein Schritt lief, kein Codefehler). Neuer Prüflauf
