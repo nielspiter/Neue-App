@@ -7926,3 +7926,59 @@
   }
 }
 
+2026-12-14T19:29:58Z Blattkunde 23 https://www.youtube.com/watch?v=cKq0uiANM-0 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:29:58Z Astrologie 23 https://www.youtube.com/watch?v=ws6uVitBWIE HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:30:01Z Paketlotse 24 https://www.youtube.com/watch?v=IrRekNGisn0 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:30:02Z GainPlate 24 https://www.youtube.com/watch?v=5JdRQthSHys HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:30:02Z Rotstift 24 https://www.youtube.com/watch?v=LwYLBuZL5NU HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:30:02Z Depotlupe 24 https://www.youtube.com/watch?v=ZGxaYPtT6-M HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:30:06Z Mitklage 25 https://www.youtube.com/watch?v=Q41nsyIsaa0 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
