@@ -1,5 +1,7 @@
 # Übergabe Feinschnitt (Projekt-id „fotobearbeitung“)
 
+**Hinweis 14.12. 17:25 Wien:** Konto 2 hat übernommen (App „Lichtprobe“, Apps/Lichtprobe). Diese Dateien sind nur Zuarbeit von Konto 1 (Recherche-Quellen, Funktionsliste); Konto 1 arbeitet hier nicht weiter.
+
 Zweig: `claude/fotobearbeitung-leitbild` (von hebc7k). Stand 14.12.2026 17:20 Wien, Konto 1 (sparsam; Konto 2 darf jederzeit übernehmen).
 
 ## Erledigt
