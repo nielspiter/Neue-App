@@ -40,7 +40,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
    Erwartbar: einige Übersetzungsfehler, weil der Swift-Text nie übersetzt wurde → nach dem Lauf beheben.
 2. Wahl des Inhabers auf der Entwurfsseite abholen und umsetzen.
 3. Runde 2: Apple Health (Fähigkeit HealthKit an der App-ID → Einrichtung durch den Inhaber), mehrere Personen (Abo),
-   Morgen/Abend-Spalten im Verlauf (Verlauf-B2), Zeitraum-Vergleich. Datenschutz-/Hilfe-Seiten `docs/pulsbuch/` anlegen.
+   Morgen/Abend-Spalten im Verlauf (Verlauf-B2), Zeitraum-Vergleich. Datenschutz-/Hilfe-Seiten liegen in `docs/pulsbuch/` (Name, Anschrift, E-Mail trägt der Inhaber ein).
 4. Leitbild-Lücken: Video-Auswertung (docs/leitbild/videos/Blutdruck/) abwarten und einarbeiten; DE-Preis von SmartBP prüfen.
 
 ## Offene Fragen an den Inhaber (bis zur Antwort gilt die Empfehlung)
