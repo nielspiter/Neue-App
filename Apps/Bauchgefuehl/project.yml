@@ -33,7 +33,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Bauchgefühl fotografiert Essen, Getränke und Etiketten, damit du einschätzen kannst, ob sie in der Schwangerschaft passen."

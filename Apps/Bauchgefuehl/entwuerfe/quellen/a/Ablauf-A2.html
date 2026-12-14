@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>Bauchgefühl · Tritte zählen (A2)</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rose:#C4527A;--roseD:#A93E66;--apri:#F0A27A;--g:#2E9E6A;--gD:#1C7A4F;--y:#E59A1C;--yD:#8A5800;--r:#D6455D;--rD:#B3304A;
+--bg:#FBF4F2;--tint:#F8EAE8;--line:#ECDCD8;--ink:#2B1F24;--ink2:#6A565E;--plum:#3A1F2B;--plum2:#5C2A41;
+--grad:linear-gradient(120deg,#C4527A 30%,#E27D78 75%,#F0A27A 115%)}
+html,body{background:#E7DEDB}
+body{font-family:'Nunito',system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg)}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0 36px;font-weight:700;font-size:16px;z-index:20;color:var(--ink)}
+.sbw{color:#fff}.sbi{display:flex;gap:6px;align-items:center}
+svg.i{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ct{position:absolute;top:47px;left:0;right:0;bottom:84px;padding:4px 16px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px}
+.row{display:flex;align-items:center}.between{justify-content:space-between}.col{display:flex;flex-direction:column}
+h1{font-size:32px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+h2{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.sm{font-size:14px;color:var(--ink2);font-weight:600}
+.xs{font-size:12px;color:var(--ink2);font-weight:700}
+.sec{font-size:13px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin:2px 4px -2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--grad);color:#fff;font:800 16px 'Nunito',system-ui;text-shadow:0 1px 1px rgba(120,30,60,.25);box-shadow:0 6px 16px rgba(196,82,122,.25)}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--roseD);font:800 15px 'Nunito',system-ui}
+.ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:14px;font-size:13px;font-weight:800;background:var(--tint);color:var(--roseD)}
+.bar{height:10px;border-radius:5px;background:#F1E3E0;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#F0A27A,#C4527A)}
+.ring{position:relative;flex:none}.ring svg{display:block}.rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--tint);color:var(--roseD);flex:none}
+.amp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:12px;font-size:13px;font-weight:800;white-space:nowrap}
+.amp:before{content:"";width:10px;height:10px;border-radius:5px;background:currentColor}
+.amp.g{background:#E3F4EC;color:var(--gD)}.amp.y{background:#FCF0DC;color:var(--yD)}.amp.r{background:#FBE5E9;color:var(--rD)}
+.amp.g:before{background:var(--g)}.amp.y:before{background:var(--y)}.amp.r:before{background:var(--r)}
+.tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.98);border-top:1px solid var(--line);display:flex;padding:6px 4px 0;z-index:15}
+.tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;padding-top:3px;font-size:11px;font-weight:700;color:#76636B;text-decoration:none;position:relative}
+.tb a.on{color:var(--roseD)}
+.tb a.on:after{content:"";position:absolute;top:-7px;width:26px;height:3px;border-radius:2px;background:var(--rose)}
+.tb .lb{white-space:nowrap;letter-spacing:-.1px}
+.tb .mid .fab{position:absolute;top:-30px;width:62px;height:62px;border-radius:31px;background:var(--grad);display:grid;place-items:center;color:#fff;border:4px solid #fff;box-shadow:0 6px 14px rgba(196,82,122,.35)}
+.tb .mid .lb{margin-top:33px;color:var(--roseD);font-weight:800}
+.hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;border-radius:3px;background:var(--ink);transform:translateX(-50%);z-index:30}
+.hiw{background:#fff}
+
+.dk{position:absolute;top:0;left:0;right:0;height:530px;padding:50px 16px 0;color:#fff;background:radial-gradient(90% 60% at 50% 38%,#7A3352 0%,rgba(122,51,82,0) 70%),linear-gradient(180deg,#3A1F2B,#4A2436)}
+.ibd{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.bigt{width:192px;height:192px;border-radius:96px;border:0;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Nunito',system-ui;text-shadow:0 1px 2px rgba(120,30,60,.3);box-shadow:0 0 0 10px rgba(240,162,122,.12),0 14px 30px rgba(0,0,0,.3)}
+.gh{display:flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:22px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:800 15px 'Nunito',system-ui}
+.sh2{position:absolute;top:506px;left:0;right:0;bottom:0;background:var(--bg);border-radius:26px 26px 0 0;padding:16px 16px 34px;display:flex;flex-direction:column;gap:9px}
+.sh2 .xs{font-size:11px;max-width:190px;text-align:right;line-height:1.2}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+</style></head>
+<body><div class="ph"><div class="sb sbw"><span>9:41</span><span class="sbi"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 10.4 9a3.4 3.4 0 0 0-4.8 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.5-1.5a8.4 8.4 0 0 0-11.8 0zM.6 4a10.5 10.5 0 0 1 14.8 0L16 3.4A11.5 11.5 0 0 0 0 3.4z" fill="currentColor"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg></span></div>
+<div class="dk">
+ <div class="row between" style="height:44px"><button class="ibd" aria-label="Schließen"><svg class="i" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2"  aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><b style="font-size:17px">Tritte zählen</b><button class="ibd" aria-label="Verlauf"><svg class="i" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><path d="M12 8v4.5l3 2"/></svg></button></div>
+ <div class="row" style="justify-content:center;margin-top:6px">
+  <div class="ring" style="width:240px;height:240px"><svg width="240" height="240" viewBox="0 0 240 240" aria-hidden="true">
+<defs><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A27A"/><stop offset="1" stop-color="#C4527A"/></linearGradient></defs>
+<circle cx="120.0" cy="120.0" r="112.5" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="15"/>
+<circle cx="120.0" cy="120.0" r="112.5" fill="none" stroke="url(#gt)" stroke-width="15" stroke-linecap="round" stroke-dasharray="494.8 706.9" transform="rotate(-90 120.0 120.0)"/></svg><div class="rin"><button class="bigt"><svg class="i" width="44" height="44" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><path d="M9 21c-2.6 0-3.6-2.6-3.1-5.2S7 11 9.6 11s3.1 2.6 2.6 5.2S11.6 21 9 21z"/><circle cx="7.6" cy="7.2" r="1.3"/><circle cx="10.6" cy="5.6" r="1.2"/><circle cx="13.4" cy="6.4" r="1.1"/><path d="M16.5 10.5c1.8.3 2.6 2 2.3 3.8"/></svg><span style="font-size:20px;font-weight:900;margin-top:4px">Tritt gespürt</span><span style="font-size:13px;font-weight:700;opacity:.9">einmal tippen</span></button></div></div>
+ </div>
+ <div style="text-align:center;margin-top:8px"><div style="font-size:30px;font-weight:900">7 <span style="font-size:18px;opacity:.8">von 10</span></div><div style="font-size:14px;font-weight:700;opacity:.82">läuft seit 21 Min. · letzte Bewegung vor 2 Min.</div></div>
+ <div class="row" style="gap:10px;justify-content:center;margin-top:12px">
+  <button class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2.4"  aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg> Pause</button><button class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg> Beenden</button>
+ </div>
+</div>
+<div class="sh2">
+ <div class="row between"><b style="font-size:17px">Heute</b><span class="xs">am besten ruhig liegend zählen</span></div>
+ <div class="card" style="padding:2px 14px">
+  <div class="row" style="height:46px;gap:10px;border-bottom:1px solid var(--line)"><span class="dot" style="background:var(--g)"></span><span style="flex:1;font-weight:700;font-size:15px">8:12 Uhr</span><b style="font-size:15px">10 Tritte in 38 Min.</b></div>
+  <div class="row" style="height:46px;gap:10px"><span class="dot" style="background:var(--rose)"></span><span style="flex:1;font-weight:700;font-size:15px">jetzt</span><b style="font-size:15px;color:var(--roseD)">7 Tritte · 21 Min.</b></div>
+ </div>
+ <div class="card row" style="padding:10px 12px;gap:10px;align-items:flex-start">
+  <span class="ico" style="background:#FBE5E9;color:var(--rD)"><svg class="i" width="20" height="20" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a10 10 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 6a2 2 0 0 1 2-2z"/></svg></span>
+  <p style="font-size:13.5px;font-weight:600;line-height:1.35">Spürst du dein Baby deutlich weniger oder anders als sonst? Bei Blutung, Fruchtwasser oder Sorge sofort Hebamme oder Klinik anrufen.</p>
+ </div>
+ <a href="#" class="card row" style="padding:0 12px;gap:10px;min-height:48px;text-decoration:none;color:var(--ink)"><span style="color:#A8552A"><svg class="i" width="20" height="20" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span style="flex:1;font-size:13.5px;font-weight:700">Wehen? Faustregel 5-1-1 im Wehen-Timer</span><span style="color:var(--ink2)"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2.2"  aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span></a>
+</div><div class="hi"></div></div></body></html>

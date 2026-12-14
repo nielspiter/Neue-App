@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>Bauchgefühl · Ich (A2)</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rose:#C4527A;--roseD:#A93E66;--apri:#F0A27A;--g:#2E9E6A;--gD:#1C7A4F;--y:#E59A1C;--yD:#8A5800;--r:#D6455D;--rD:#B3304A;
+--bg:#FBF4F2;--tint:#F8EAE8;--line:#ECDCD8;--ink:#2B1F24;--ink2:#6A565E;--plum:#3A1F2B;--plum2:#5C2A41;
+--grad:linear-gradient(120deg,#C4527A 30%,#E27D78 75%,#F0A27A 115%)}
+html,body{background:#E7DEDB}
+body{font-family:'Nunito',system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg)}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0 36px;font-weight:700;font-size:16px;z-index:20;color:var(--ink)}
+.sbw{color:#fff}.sbi{display:flex;gap:6px;align-items:center}
+svg.i{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ct{position:absolute;top:47px;left:0;right:0;bottom:84px;padding:4px 16px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px}
+.row{display:flex;align-items:center}.between{justify-content:space-between}.col{display:flex;flex-direction:column}
+h1{font-size:32px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+h2{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.sm{font-size:14px;color:var(--ink2);font-weight:600}
+.xs{font-size:12px;color:var(--ink2);font-weight:700}
+.sec{font-size:13px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin:2px 4px -2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--grad);color:#fff;font:800 16px 'Nunito',system-ui;text-shadow:0 1px 1px rgba(120,30,60,.25);box-shadow:0 6px 16px rgba(196,82,122,.25)}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--roseD);font:800 15px 'Nunito',system-ui}
+.ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:14px;font-size:13px;font-weight:800;background:var(--tint);color:var(--roseD)}
+.bar{height:10px;border-radius:5px;background:#F1E3E0;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#F0A27A,#C4527A)}
+.ring{position:relative;flex:none}.ring svg{display:block}.rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--tint);color:var(--roseD);flex:none}
+.amp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:12px;font-size:13px;font-weight:800;white-space:nowrap}
+.amp:before{content:"";width:10px;height:10px;border-radius:5px;background:currentColor}
+.amp.g{background:#E3F4EC;color:var(--gD)}.amp.y{background:#FCF0DC;color:var(--yD)}.amp.r{background:#FBE5E9;color:var(--rD)}
+.amp.g:before{background:var(--g)}.amp.y:before{background:var(--y)}.amp.r:before{background:var(--r)}
+.tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.98);border-top:1px solid var(--line);display:flex;padding:6px 4px 0;z-index:15}
+.tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;padding-top:3px;font-size:11px;font-weight:700;color:#76636B;text-decoration:none;position:relative}
+.tb a.on{color:var(--roseD)}
+.tb a.on:after{content:"";position:absolute;top:-7px;width:26px;height:3px;border-radius:2px;background:var(--rose)}
+.tb .lb{white-space:nowrap;letter-spacing:-.1px}
+.tb .mid .fab{position:absolute;top:-30px;width:62px;height:62px;border-radius:31px;background:var(--grad);display:grid;place-items:center;color:#fff;border:4px solid #fff;box-shadow:0 6px 14px rgba(196,82,122,.35)}
+.tb .mid .lb{margin-top:33px;color:var(--roseD);font-weight:800}
+.hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;border-radius:3px;background:var(--ink);transform:translateX(-50%);z-index:30}
+.hiw{background:#fff}
+
+.ph2{position:absolute;top:0;left:0;right:0;height:226px;padding:54px 18px 0;color:#fff;background:linear-gradient(165deg,#3A1F2B 15%,#6B2F4B 100%);border-radius:0 0 28px 28px}
+.gh{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:22px;background:rgba(255,255,255,.13);color:#fff;text-decoration:none;font-size:14.5px;font-weight:800}
+.plus{background:var(--grad);border-radius:20px;padding:12px 14px;color:#fff;text-shadow:0 1px 1px rgba(120,30,60,.25)}
+.st{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 10px;height:58px;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+.st b{font-size:13.5px;font-weight:800;white-space:nowrap}
+</style></head>
+<body><div class="ph"><div class="sb sbw"><span>9:41</span><span class="sbi"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 10.4 9a3.4 3.4 0 0 0-4.8 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.5-1.5a8.4 8.4 0 0 0-11.8 0zM.6 4a10.5 10.5 0 0 1 14.8 0L16 3.4A11.5 11.5 0 0 0 0 3.4z" fill="currentColor"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg></span></div>
+<div class="ph2">
+ <div class="row" style="gap:14px">
+  <div class="ring" style="width:92px;height:92px"><svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+<defs><linearGradient id="gp2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A27A"/><stop offset="1" stop-color="#C4527A"/></linearGradient></defs>
+<circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="9"/>
+<circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="url(#gp2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="153.8 260.8" transform="rotate(-90 46.0 46.0)"/></svg><div class="rin"><div style="font-size:11px;font-weight:800;opacity:.85">SSW</div><div style="font-size:22px;font-weight:900;line-height:1">23+4</div></div></div>
+  <div style="flex:1"><div style="font-size:14px;font-weight:700;opacity:.82">Dein Termin</div><div style="font-size:28px;font-weight:900;line-height:1.1">9. April</div><div style="font-size:13px;font-weight:700;opacity:.82">noch 116 Tage</div></div>
+ </div>
+ <div class="row" style="gap:8px;margin-top:14px"><a href="#" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2"/></svg> Termin ändern</a><a href="#" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg> Rechner</a></div>
+</div>
+<div class="ct" style="top:238px;padding-top:14px;gap:10px">
+ <div class="plus">
+  <div class="row between"><b style="font-size:18px">Plus</b><span style="font-size:12px;font-weight:900;padding:4px 9px;border-radius:10px;background:rgba(255,255,255,.25)">7 Tage gratis</span></div>
+  <div style="font-size:13px;font-weight:700;opacity:.95;margin-top:2px">Unbegrenzt Essen prüfen, Bericht (PDF), alle Werkzeuge. Danach 29,99 €/Jahr, jederzeit kündbar.</div>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <a href="#" class="st"><span class="ico" style="width:32px;height:32px;border-radius:10px;background:#E3F4EC;color:#1C7A4F"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-.5 9-6 14-14 14z"/><path d="M5 19l8-8"/></svg></span><span><span class="xs" style="display:block;font-size:11.5px">Ernährung</span><b>Mischkost</b></span></a><a href="#" class="st"><span class="ico" style="width:32px;height:32px;border-radius:10px;background:#E3F4EC;color:#1C7A4F"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><path d="M12 3.5l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5z"/></svg></span><span><span class="xs" style="display:block;font-size:11.5px">Toxoplasmose</span><b>weiß nicht</b></span></a><a href="#" class="st"><span class="ico" style="width:32px;height:32px;border-radius:10px;background:#FFF0E6;color:#A8552A"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span><span class="xs" style="display:block;font-size:11.5px">Erinnerungen</span><b>2 aktiv</b></span></a><a href="#" class="st"><span class="ico" style="width:32px;height:32px;border-radius:10px;background:#FFF0E6;color:#A8552A"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/></svg></span><span><span class="xs" style="display:block;font-size:11.5px">Sprache</span><b>Wie das iPhone</b></span></a>
+ </div>
+ <div class="card row" style="padding:10px 12px;gap:10px;align-items:flex-start;background:#F3FAF6;border-color:#CFE8DA">
+  <span class="ico" style="width:32px;height:32px;border-radius:10px;background:#fff;color:var(--gD)"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>
+  <p style="font-size:12.5px;line-height:1.35;font-weight:600">Termin, Werte und Fotos bleiben auf deinem iPhone. Nur das Foto der Essens-Prüfung geht nach deiner Zustimmung zur Auswertung.</p>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <a href="#" class="btn2" style="text-decoration:none;color:var(--ink)"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg> Exportieren</a>
+  <a href="#" class="btn2" style="text-decoration:none;color:var(--rD)"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg> Daten löschen</a>
+ </div>
+ <a href="#" class="row" style="gap:10px;padding:4px 6px;text-decoration:none;color:var(--ink2);min-height:44px"><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg><span style="font-size:13px;font-weight:700;line-height:1.3"><b style="color:var(--ink)">Schwangerschaft beenden</b> – in deinem Tempo; Wochentexte werden dann ausgeblendet.</span></a>
+</div><nav class="tb" aria-label="Menü"><a class="" href="#"><svg class="i" width="25" height="25" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span class="lb">Heute</span></a><a class="" href="#"><svg class="i" width="25" height="25" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="1.7" fill="currentColor" stroke="none"/></svg><span class="lb">Woche</span></a><a class="mid" href="#"><span class="fab"><svg class="i" width="28" height="28" viewBox="0 0 24 24" style="stroke-width:2"  aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="lb">Essen prüfen</span></a><a class="" href="#"><svg class="i" width="25" height="25" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span class="lb">Werkzeuge</span></a><a class="on" href="#"><svg class="i" width="25" height="25" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg><span class="lb">Ich</span></a></nav><div class="hi"></div></div></body></html>

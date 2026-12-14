@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>Bauchgefühl · Wehen-Timer (A1)</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rose:#C4527A;--roseD:#A93E66;--apri:#F0A27A;--g:#2E9E6A;--gD:#1C7A4F;--y:#E59A1C;--yD:#8A5800;--r:#D6455D;--rD:#B3304A;
+--bg:#FBF4F2;--tint:#F8EAE8;--line:#ECDCD8;--ink:#2B1F24;--ink2:#6A565E;--plum:#3A1F2B;--plum2:#5C2A41;
+--grad:linear-gradient(120deg,#C4527A 30%,#E27D78 75%,#F0A27A 115%)}
+html,body{background:#E7DEDB}
+body{font-family:'Nunito',system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg)}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0 36px;font-weight:700;font-size:16px;z-index:20;color:var(--ink)}
+.sbw{color:#fff}.sbi{display:flex;gap:6px;align-items:center}
+svg.i{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ct{position:absolute;top:47px;left:0;right:0;bottom:84px;padding:4px 16px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px}
+.row{display:flex;align-items:center}.between{justify-content:space-between}.col{display:flex;flex-direction:column}
+h1{font-size:32px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+h2{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.sm{font-size:14px;color:var(--ink2);font-weight:600}
+.xs{font-size:12px;color:var(--ink2);font-weight:700}
+.sec{font-size:13px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin:2px 4px -2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--grad);color:#fff;font:800 16px 'Nunito',system-ui;text-shadow:0 1px 1px rgba(120,30,60,.25);box-shadow:0 6px 16px rgba(196,82,122,.25)}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--roseD);font:800 15px 'Nunito',system-ui}
+.ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:14px;font-size:13px;font-weight:800;background:var(--tint);color:var(--roseD)}
+.bar{height:10px;border-radius:5px;background:#F1E3E0;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#F0A27A,#C4527A)}
+.ring{position:relative;flex:none}.ring svg{display:block}.rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--tint);color:var(--roseD);flex:none}
+.amp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:12px;font-size:13px;font-weight:800;white-space:nowrap}
+.amp:before{content:"";width:10px;height:10px;border-radius:5px;background:currentColor}
+.amp.g{background:#E3F4EC;color:var(--gD)}.amp.y{background:#FCF0DC;color:var(--yD)}.amp.r{background:#FBE5E9;color:var(--rD)}
+.amp.g:before{background:var(--g)}.amp.y:before{background:var(--y)}.amp.r:before{background:var(--r)}
+.tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.98);border-top:1px solid var(--line);display:flex;padding:6px 4px 0;z-index:15}
+.tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;padding-top:3px;font-size:11px;font-weight:700;color:#76636B;text-decoration:none;position:relative}
+.tb a.on{color:var(--roseD)}
+.tb a.on:after{content:"";position:absolute;top:-7px;width:26px;height:3px;border-radius:2px;background:var(--rose)}
+.tb .lb{white-space:nowrap;letter-spacing:-.1px}
+.tb .mid .fab{position:absolute;top:-30px;width:62px;height:62px;border-radius:31px;background:var(--grad);display:grid;place-items:center;color:#fff;border:4px solid #fff;box-shadow:0 6px 14px rgba(196,82,122,.35)}
+.tb .mid .lb{margin-top:33px;color:var(--roseD);font-weight:800}
+.hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;border-radius:3px;background:var(--ink);transform:translateX(-50%);z-index:30}
+.hiw{background:#fff}
+
+.bigb{width:170px;height:170px;border-radius:85px;border:0;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Nunito',system-ui;text-shadow:0 1px 2px rgba(120,30,60,.3);box-shadow:0 10px 24px rgba(196,82,122,.32)}
+</style></head>
+<body><div class="ph"><div class="sb"><span>9:41</span><span class="sbi"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 10.4 9a3.4 3.4 0 0 0-4.8 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.5-1.5a8.4 8.4 0 0 0-11.8 0zM.6 4a10.5 10.5 0 0 1 14.8 0L16 3.4A11.5 11.5 0 0 0 0 3.4z" fill="currentColor"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg></span></div>
+<div class="ct" style="bottom:34px;gap:10px">
+ <div class="row between" style="height:44px"><a class="row" href="#" style="color:var(--roseD);font-weight:800;font-size:16px;text-decoration:none;gap:2px;min-height:44px"><svg class="i" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2"  aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Werkzeuge</a><b style="font-size:17px">Wehen-Timer</b><span style="width:96px"></span></div>
+ <div class="card row" style="padding:11px 12px;gap:10px;background:#FFF8F6">
+  <span class="ico" style="background:#FBE5E9;color:var(--rD)"><svg class="i" width="20" height="20" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a10 10 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 6a2 2 0 0 1 2-2z"/></svg></span>
+  <p style="font-size:13.5px;font-weight:700;line-height:1.3;flex:1">Bei Blutung, Fruchtwasser oder Sorge sofort Hebamme oder Klinik anrufen.</p>
+  <a href="#" class="btn2" style="padding:0 12px;text-decoration:none">Anrufen</a>
+ </div>
+ <div class="row" style="justify-content:center;margin:2px 0">
+  <div class="ring" style="width:204px;height:204px"><svg width="204" height="204" viewBox="0 0 204 204" aria-hidden="true">
+<defs><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A27A"/><stop offset="1" stop-color="#C4527A"/></linearGradient></defs>
+<circle cx="102.0" cy="102.0" r="96.0" fill="none" stroke="#F1E3E0" stroke-width="12"/>
+<circle cx="102.0" cy="102.0" r="96.0" fill="none" stroke="url(#gw)" stroke-width="12" stroke-linecap="round" stroke-dasharray="422.2 603.2" transform="rotate(-90 102.0 102.0)"/></svg><div class="rin"><button class="bigb"><span style="font-size:13px;font-weight:800;opacity:.92">Wehe läuft</span><span style="font-size:46px;font-weight:900;line-height:1.05">0:42</span><span style="font-size:13px;font-weight:700;opacity:.95">Tippen, wenn<br>sie endet</span></button></div></div>
+ </div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+  <div class="card" style="padding:9px 6px;text-align:center"><div style="font-size:19px;font-weight:900">6</div><div class="xs" style="font-size:11.5px">Wehen in 1 Std.</div></div><div class="card" style="padding:9px 6px;text-align:center"><div style="font-size:19px;font-weight:900">ca. 55 s</div><div class="xs" style="font-size:11.5px">Dauer im Schnitt</div></div><div class="card" style="padding:9px 6px;text-align:center"><div style="font-size:19px;font-weight:900">ca. 6 Min.</div><div class="xs" style="font-size:11.5px">Abstand im Schnitt</div></div>
+ </div>
+ <div class="card" style="padding:4px 14px">
+  <div class="row xs" style="height:30px;border-bottom:1px solid var(--line)"><span style="flex:1">Beginn</span><span style="flex:1">Dauer</span><span style="flex:1;text-align:right">Abstand</span></div>
+  <div class="row" style="height:38px;font-size:15px;font-weight:700;border-bottom:1px solid var(--line)"><span style="flex:1">9:36 Uhr</span><span style="flex:1">1:02 Min.</span><span style="flex:1;text-align:right;color:var(--ink2)">5:40 Min.</span></div><div class="row" style="height:38px;font-size:15px;font-weight:700;border-bottom:1px solid var(--line)"><span style="flex:1">9:30 Uhr</span><span style="flex:1">0:58 Min.</span><span style="flex:1;text-align:right;color:var(--ink2)">6:10 Min.</span></div><div class="row" style="height:38px;font-size:15px;font-weight:700;"><span style="flex:1">9:24 Uhr</span><span style="flex:1">0:51 Min.</span><span style="flex:1;text-align:right;color:var(--ink2)">6:30 Min.</span></div>
+ </div>
+ <div class="row" style="gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:#FFF6EC;border:1px solid #F5DCC4">
+  <span style="color:#A8552A;margin-top:1px"><svg class="i" width="20" height="20" viewBox="0 0 24 24" style="stroke-width:1.8"  aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span>
+  <p style="font-size:13px;line-height:1.35;font-weight:600"><b>Faustregel 5-1-1:</b> Wehen etwa alle 5 Minuten, je etwa 1 Minute lang, seit etwa 1 Stunde – dann Hebamme oder Klinik anrufen. Vor der 37. Woche bei regelmäßigen Wehen gleich anrufen. Nur ein Hinweis, keine Diagnose.</p>
+ </div>
+</div><div class="hi"></div></div></body></html>

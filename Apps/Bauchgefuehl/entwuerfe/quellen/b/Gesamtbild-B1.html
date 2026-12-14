@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesamtbild B1 – Bauchgefühl</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8F2;--card:#fff;--ink:#2E2420;--ink2:#443630;--mute:#6B5B53;--line:#EADCCF;--pri:#B94A22;--pri2:#D4622B;--pri-soft:#FCE4D6;--honey:#F2B544;--honey-soft:#FFF0CC;--teal:#1F6F6B;--teal-soft:#DCEFEC;--ok:#2B7F4D;--ok-soft:#DDF1E3;--mid:#8A5A00;--mid-soft:#FFEBC2;--no:#B3261E;--no-soft:#FBDEDB;
+--serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#E5DAD0}
+body{display:flex;justify-content:center;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:47px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0 34px;color:var(--ink);position:relative;z-index:5}
+.sb b{font:700 16px var(--sans)} .sb .sr{display:flex;gap:6px;align-items:center}
+.sb.dk{color:#FFF3E6}
+h1,h2,.serif{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+button,.btn{font-family:var(--sans);cursor:pointer;border:0}
+.hi{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:9}
+.hi.lt{background:#fff}
+svg{display:block;flex:none}
+.mute{color:var(--mute)}
+
+.tb1{position:absolute;left:14px;right:14px;bottom:20px;height:66px;background:#fff;border-radius:33px;box-shadow:0 1px 2px rgba(80,40,20,.08),0 8px 24px rgba(120,60,30,.16);display:flex;align-items:flex-end;padding:0 6px 7px;z-index:8}
+.tb1 .ti{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font:600 11px var(--sans);color:var(--mute);min-height:48px;justify-content:flex-end;text-decoration:none}
+.tb1 .ti .ic{width:46px;height:28px;border-radius:14px;display:grid;place-items:center}
+.tb1 .ti.on{color:var(--pri);font-weight:700}.tb1 .ti.on .ic{background:var(--pri-soft)}
+.tb1 .tc{flex:1.25;position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font:700 11px var(--sans);color:var(--pri);text-decoration:none}
+.tb1 .tc i{position:absolute;top:-22px;width:60px;height:60px;border-radius:50%;background:linear-gradient(160deg,#E2733A,#B94A22);color:#fff;border:4px solid var(--bg);display:grid;place-items:center;box-shadow:0 6px 14px rgba(185,74,34,.4);font-style:normal}
+.tb1 .tc.on i{box-shadow:0 0 0 6px rgba(185,74,34,.18),0 6px 14px rgba(185,74,34,.4)}
+.tb1.big{height:84px;padding-bottom:9px;border-radius:42px}
+.tb1.big .ti{font-size:12px}.tb1.big .ti .ic{width:52px;height:34px;border-radius:17px}
+.tb1.big .tc{font-size:12px;flex:1.4;white-space:nowrap}.tb1.big .tc i{width:76px;height:76px;top:-32px;border-width:5px}
+
+.tb2{position:absolute;left:0;right:0;bottom:0;height:88px;background:#fff;border-top:1.5px solid var(--line);display:flex;padding:0 6px;z-index:8}
+.tb2 .ti{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding-top:11px;font:600 11px var(--sans);color:var(--mute);text-decoration:none}
+.tb2 .ti.on{color:var(--ink);font-weight:700}
+.tb2 .ti.on::before{content:"";position:absolute;top:-1.5px;left:50%;margin-left:-14px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--pri)}
+.tb2 .tc{flex:1.2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:41px;font:700 11px var(--sans);color:var(--pri);text-decoration:none}
+.tb2 .tc i{position:absolute;top:-26px;width:62px;height:62px;border-radius:50%;background:var(--pri);color:#fff;border:6px solid var(--bg);display:grid;place-items:center;font-style:normal;box-shadow:0 0 0 1.5px var(--line)}
+.tb2 .tc.on i{background:var(--ink)}
+
+.back{position:absolute;inset:0;padding:47px 16px 0}
+.back h1{font-size:27px;margin-top:6px}
+.back small{font-size:14px;color:var(--mute);display:block;margin-top:8px}
+.back .p{margin-top:12px;height:130px;border-radius:26px;background:linear-gradient(150deg,#D4622B,#B03F18)}
+.scrim{position:absolute;inset:0;background:rgba(46,36,32,.5);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:112px;background:var(--bg);border-radius:30px 30px 0 0;z-index:4;padding:10px 18px 0;display:flex;flex-direction:column;gap:14px}
+.gr{width:44px;height:5px;border-radius:3px;background:#D7C5B8;margin:0 auto}
+.ttl{display:flex;gap:14px;align-items:center}
+.th{width:64px;height:64px;border-radius:18px;background:#fff;box-shadow:0 4px 12px rgba(120,60,30,.12);display:grid;place-items:center;flex:none}
+.ttl small{font-size:12.5px;color:var(--mute);display:block}.ttl h1{font-size:26px;line-height:1.1}
+.cl{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(120,60,30,.12)}
+.vd{display:flex;align-items:center;gap:12px;background:var(--no);color:#fff;border-radius:20px;padding:12px 16px}
+.vd b{font:600 19px var(--serif);display:block}.vd span{font-size:13.5px;opacity:.95}
+.zl{background:#fff;border-radius:20px;padding:2px 12px;box-shadow:0 1px 2px rgba(80,40,20,.06),0 6px 16px rgba(120,60,30,.08)}
+.z{display:flex;align-items:center;gap:12px;height:66px}.z+.z{border-top:1px solid var(--line)}
+.z div{flex:1}.z b{font:700 15px var(--sans);display:block}.z span{font-size:12.5px;color:var(--mute);display:block}
+.z em{font:700 12px var(--sans);font-style:normal;padding:5px 9px;border-radius:12px;white-space:nowrap}
+.nt{font-size:12.5px;color:var(--mute);line-height:1.35;padding:0 4px}
+.bt{display:flex;gap:10px}.bt button{flex:1;height:52px;border-radius:25px;font:700 15px var(--sans)}
+.bt .a{background:var(--pri);color:#fff}.bt .b{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+</style></head><body>
+<div class="ph"><div class="sb"><b>9:41</b><span class="sr">
+<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.2a10 10 0 0 1 14 0M4 7a6.4 6.4 0 0 1 9 0"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor" stroke="none"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" fill="none" aria-hidden="true"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.6" stroke="currentColor" opacity=".5"/><rect x="2.2" y="2.2" width="18" height="8.6" rx="2.2" fill="currentColor"/><path d="M25 4.5v4" stroke="currentColor" stroke-linecap="round" opacity=".5"/></svg></span></div>
+<div class="back"><small>Mo., 14. Dezember</small><h1>Guten Morgen</h1><div class="p"></div></div>
+<div class="scrim"></div>
+<div class="sheet"><div class="gr"></div>
+ <div class="ttl"><div class="th"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="18" width="30" height="14" rx="3" fill="#F2B544"/><rect x="5" y="14" width="30" height="5" rx="2" fill="#FFF0CC"/><rect x="5" y="22" width="30" height="2.5" fill="#8A5A00" opacity=".55"/><path d="M8 11c4 2 8-2 12 0s8-2 12 0" stroke="#6B3A1E" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><div><small>Letzte Prüfung · gerade eben</small><h1>Tiramisu</h1></div><button class="cl" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="vd"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><g stroke="#B3261E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l8 8M16 8l-8 8"/></g></svg><div><b>Lieber nicht</b><span>wegen rohem Ei und Alkohol</span></div></div>
+ <div class="zl"><div class="z"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#B3261E"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l8 8M16 8l-8 8"/></g></svg><div><b>Rohes Eigelb</b><span>Roh kann es Keime enthalten.</span></div><em style="background:#FBDEDB;color:#8E1B14">Lieber nicht</em></div><div class="z"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#9A6400"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9.2a3 3 0 1 1 4.2 2.7c-.9.5-1.4 1-1.4 2M12 17.2v.2"/></g></svg><div><b>Mascarpone</b><span>Nur wenn pasteurisiert.</span></div><em style="background:#FFEBC2;color:#6B4500">Kommt darauf an</em></div><div class="z"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#9A6400"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9.2a3 3 0 1 1 4.2 2.7c-.9.5-1.4 1-1.4 2M12 17.2v.2"/></g></svg><div><b>Espresso</b><span>Zählt zu deinen 200 mg Koffein.</span></div><em style="background:#FFEBC2;color:#6B4500">Kommt darauf an</em></div><div class="z"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#B3261E"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l8 8M16 8l-8 8"/></g></svg><div><b>Marsala-Wein</b><span>Enthält Alkohol.</span></div><em style="background:#FBDEDB;color:#8E1B14">Lieber nicht</em></div><div class="z"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2B7F4D"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12.5l3.2 3.2L17 8.8"/></g></svg><div><b>Löffelbiskuit</b><span>Gebacken, ohne Besonderheit.</span></div><em style="background:#DDF1E3;color:#17492B">Passt</em></div></div>
+ <p class="nt">Eine Orientierung, kein Ersatz für den Rat deiner Hebamme oder Ärztin. Frag bei Unsicherheit nach.</p>
+ <div class="bt"><button class="a">Im Verlauf speichern</button><button class="b">Neues Foto</button></div>
+</div>
+<div class="hi"></div></div>
+</body></html>

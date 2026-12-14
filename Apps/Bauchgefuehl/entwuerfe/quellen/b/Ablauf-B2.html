@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ablauf B2 – Tritte zählen</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8F2;--card:#fff;--ink:#2E2420;--ink2:#443630;--mute:#6B5B53;--line:#EADCCF;--pri:#B94A22;--pri2:#D4622B;--pri-soft:#FCE4D6;--honey:#F2B544;--honey-soft:#FFF0CC;--teal:#1F6F6B;--teal-soft:#DCEFEC;--ok:#2B7F4D;--ok-soft:#DDF1E3;--mid:#8A5A00;--mid-soft:#FFEBC2;--no:#B3261E;--no-soft:#FBDEDB;
+--serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#E5DAD0}
+body{display:flex;justify-content:center;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:47px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0 34px;color:var(--ink);position:relative;z-index:5}
+.sb b{font:700 16px var(--sans)} .sb .sr{display:flex;gap:6px;align-items:center}
+.sb.dk{color:#FFF3E6}
+h1,h2,.serif{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+button,.btn{font-family:var(--sans);cursor:pointer;border:0}
+.hi{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:9}
+.hi.lt{background:#fff}
+svg{display:block;flex:none}
+.mute{color:var(--mute)}
+
+.tb1{position:absolute;left:14px;right:14px;bottom:20px;height:66px;background:#fff;border-radius:33px;box-shadow:0 1px 2px rgba(80,40,20,.08),0 8px 24px rgba(120,60,30,.16);display:flex;align-items:flex-end;padding:0 6px 7px;z-index:8}
+.tb1 .ti{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font:600 11px var(--sans);color:var(--mute);min-height:48px;justify-content:flex-end;text-decoration:none}
+.tb1 .ti .ic{width:46px;height:28px;border-radius:14px;display:grid;place-items:center}
+.tb1 .ti.on{color:var(--pri);font-weight:700}.tb1 .ti.on .ic{background:var(--pri-soft)}
+.tb1 .tc{flex:1.25;position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font:700 11px var(--sans);color:var(--pri);text-decoration:none}
+.tb1 .tc i{position:absolute;top:-22px;width:60px;height:60px;border-radius:50%;background:linear-gradient(160deg,#E2733A,#B94A22);color:#fff;border:4px solid var(--bg);display:grid;place-items:center;box-shadow:0 6px 14px rgba(185,74,34,.4);font-style:normal}
+.tb1 .tc.on i{box-shadow:0 0 0 6px rgba(185,74,34,.18),0 6px 14px rgba(185,74,34,.4)}
+.tb1.big{height:84px;padding-bottom:9px;border-radius:42px}
+.tb1.big .ti{font-size:12px}.tb1.big .ti .ic{width:52px;height:34px;border-radius:17px}
+.tb1.big .tc{font-size:12px;flex:1.4;white-space:nowrap}.tb1.big .tc i{width:76px;height:76px;top:-32px;border-width:5px}
+
+.tb2{position:absolute;left:0;right:0;bottom:0;height:88px;background:#fff;border-top:1.5px solid var(--line);display:flex;padding:0 6px;z-index:8}
+.tb2 .ti{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding-top:11px;font:600 11px var(--sans);color:var(--mute);text-decoration:none}
+.tb2 .ti.on{color:var(--ink);font-weight:700}
+.tb2 .ti.on::before{content:"";position:absolute;top:-1.5px;left:50%;margin-left:-14px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--pri)}
+.tb2 .tc{flex:1.2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:41px;font:700 11px var(--sans);color:var(--pri);text-decoration:none}
+.tb2 .tc i{position:absolute;top:-26px;width:62px;height:62px;border-radius:50%;background:var(--pri);color:#fff;border:6px solid var(--bg);display:grid;place-items:center;font-style:normal;box-shadow:0 0 0 1.5px var(--line)}
+.tb2 .tc.on i{background:var(--ink)}
+
+.ph{background:#2A201C;color:#FFF3E6}
+.sb{color:#FFF3E6}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:50px;flex:none}
+.top h1{font-size:19px}
+.ib{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,243,230,.3);background:none;color:#FFF3E6;display:grid;place-items:center}
+.cnt{text-align:center;flex:none;margin-top:2px}
+.cnt b{font:600 108px/1 var(--serif);color:var(--honey);letter-spacing:-.04em}
+.cnt p{font-size:15px;color:#F3D9C4;margin-top:2px}.cnt p b{font:700 15px var(--sans);color:#fff;letter-spacing:0}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--honey)}.dots i.o{background:none;border:1.5px solid rgba(255,243,230,.35)}
+.tapw{display:grid;place-items:center;height:226px;flex:none;position:relative}
+.tapw .r{position:absolute;width:214px;height:214px;border-radius:50%;border:1.5px dashed rgba(242,181,68,.5)}
+.tap{width:184px;height:184px;border-radius:50%;background:var(--honey);color:#2A201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 18px var(--sans);box-shadow:0 0 0 10px rgba(242,181,68,.18)}
+.log{margin:0 18px;display:flex;gap:8px;flex:none}
+.log div{flex:1;background:rgba(255,243,230,.08);border-radius:14px;padding:8px 10px;font-size:13px;color:#F3D9C4}
+.log b{display:block;font:600 17px var(--serif);color:#fff}
+.hn{margin:10px 18px 0;border-radius:16px;padding:11px 14px;display:flex;gap:11px;font-size:13.5px;line-height:1.4;flex:none}
+.hn.t{background:rgba(255,243,230,.1);color:#FFF3E6}
+.hn.w{background:#FFF3E6;color:#4A1B0B;align-items:center}
+.hn b{font-weight:700}
+.call{flex:none;height:44px;padding:0 14px;border-radius:22px;background:var(--pri);color:#fff;font:700 14px var(--sans);display:flex;align-items:center;gap:6px}
+.fin{margin:10px 18px 0;height:50px;border-radius:25px;background:none;border:1.5px solid rgba(255,243,230,.5);color:#FFF3E6;font:700 16px var(--sans);flex:none}
+</style></head><body>
+<div class="ph"><div class="sb dk"><b>9:41</b><span class="sr">
+<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.2a10 10 0 0 1 14 0M4 7a6.4 6.4 0 0 1 9 0"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor" stroke="none"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" fill="none" aria-hidden="true"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.6" stroke="currentColor" opacity=".5"/><rect x="2.2" y="2.2" width="18" height="8.6" rx="2.2" fill="currentColor"/><path d="M25 4.5v4" stroke="currentColor" stroke-linecap="round" opacity=".5"/></svg></span></div>
+<div class="top"><button class="ib" aria-label="Schließen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1>Tritte zählen</h1><button class="ib" aria-label="Pause"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M9 6v12M15 6v12"/></svg></button></div>
+<div class="cnt"><b>10</b><p>Tritte in <b>38 Min</b></p><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tapw"><div class="r"></div><button class="tap" aria-label="Tritt zählen"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><ellipse cx="9" cy="15" rx="3.2" ry="4.4"/><circle cx="5.8" cy="8.6" r="1.2"/><circle cx="8.6" cy="6.6" r="1.2"/><circle cx="11.6" cy="7.4" r="1.2"/><path d="M17 6c1.6 1.3 2.4 3 2.4 5M15.4 9.2c.8.7 1.2 1.5 1.2 2.5"/></svg>Tritt gespürt</button></div>
+<div class="log"><div>Letzter Tritt<b>vor 2 Min</b></div><div>Gestartet<b>9:03 Uhr</b></div><div>Heute bisher<b>10</b></div></div>
+<div class="hn t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.4"/></svg><span><b>Faustregel:</b> Viele Hebammen nennen als Orientierung 10 Bewegungen in 2 Stunden. Das ist ein Hinweis, keine Diagnose.</span></div>
+<div class="hn w"><span style="flex:1"><b>Bei Blutung, Fruchtwasser oder Sorge</b> sofort Hebamme oder Klinik anrufen.</span><a class="call"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6.5 4h3l1.5 4-2 1.3a11 11 0 0 0 5.7 5.7L16 13l4 1.5v3a2 2 0 0 1-2 2C10.8 19.5 4.5 13.2 4.5 6a2 2 0 0 1 2-2z"/></svg>Anrufen</a></div>
+<button class="fin">Zählung beenden und speichern</button>
+<div class="hi lt"></div></div>
+</body></html>
