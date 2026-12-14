@@ -63,7 +63,18 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
   (`git merge`/reset auf zyklus-leitbild + Bau-Liste-Commit), pushen, kein zweiter Push während ein Bau läuft.
 - Umbau der App auf Taschenkalender läuft (Palette, eigene Schriften Schibsted Grotesk / Sofia Sans Extra Condensed, 5 Bildschirme).
 
+## Stand 14.12. ca. 17:20 Wien (Konto 2)
+- Umbau auf Taschenkalender committet (a4ea981be): Palette, Typo-Stufen, eigene Schriften in Resources/Fonts (UIAppFonts), neue Datei Views/Taschenkalender.swift,
+  5 Bildschirme neu, 34 neue Texte in 8 Sprachen. Unsicher für den Bau: eigenes Layout `LabelColumn`, `Text + Text`, `GraphicsContext.drawLayer`, accessibilityRepresentation.
+- Prüflauf 2: Lauf 49327815107 auf claude/zyklus-lauf (4377247f7). Lauf 1 (49319633276, alter Stand) abgebrochen.
+- Astra (cznay1 anfrage.txt): frage-design-zyklus-1 (Bewertung blind), frage-design-zyklus-entwurf-1 (Astra entwirft selbst), frage-name-zyklus-1 (Name + Symbol).
+  Ergebnisse unter docs/qualitaet/gegenlesen/<name>.md; Astra-HTML zu Bildern rendern nach entwuerfe/astra/ (Vorlage v2/render.py), dann gemeinsame Bewertung.
+- Recherche-Nachholung (SOLL 19:30) und eigene Namens-/Symbolvorschläge (SOLL 19:40) laufen über Helfer → Apps/Zyklus/recherche/ und Apps/Zyklus/marke/.
+  Neue Video-Links aus recherche/VIDEOS-NEU.md in docs/leitbild/videos/auftraege.md (cznay1) eintragen.
+- Hürden in koordination/HUERDEN.md (fruchtbare Tage, Marke, Datenschutz-Angaben).
+- Inhaber-Auftrag 14.12.: 23 neue App-Chats + Wecker gestartet, 10 Wecker umgestellt (koordination/konto2-chats.md).
+
 ## Nächster Schritt
-1. Ergebnis Prüflauf 49319633276 auswerten, Fehler beheben, Umbau committen, neuer Lauf auf zyklus-lauf.
-2. Astra-Ergebnis einarbeiten (Runde 2 Erwiderung als `frage-design-zyklus-2` mit Stellungnahme), abstimmung.md.
-3. Danach Testversion TestFlight (testflight.yml), App-Store-Texte 8 Sprachen.
+1. Prüflauf 49327815107 auswerten, Baufehler beheben (Prüf-Zweig neu setzen: reset auf zyklus-leitbild + Bau-Liste-Commit, kein Push während ein Bau läuft).
+2. Recherche + Marke der Helfer committen; Video-Links eintragen; Astra-Ergebnisse einarbeiten (Runde 2 als frage-design-zyklus-2 mit Stellungnahme).
+3. Danach TestFlight (testflight.yml), App-Store-Texte 8 Sprachen.
