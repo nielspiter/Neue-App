@@ -351,14 +351,16 @@
    "phase": "Marke",
    "titel": "Internationaler Name: Claude ≥ 8 + Astra ≥ 8, Prüfung, Abstimmung (SOLL 19:40/19:50)",
    "status": "laeuft",
-   "stunden": 3
+   "stunden": 3,
+   "ergebnis": "Claude-Seite: 15 Namen geprüft, Platz 1 Kilovia, 2 Etapo, 3 Balizo (Apps/Wegbuch/marke/namen-claude.md); Astra-Vorschläge stehen aus"
   },
   {
    "nr": "M2",
    "phase": "Marke",
    "titel": "Markenidee + App-Symbol (Claude ≥ 3, Astra ≥ 3), Abstimmung",
    "status": "laeuft",
-   "stunden": 3
+   "stunden": 3,
+   "ergebnis": "Claude-Seite: Markenidee „Kilometerstein am Wegrand“, 3 Symbole (Empfehlung Kilometerstein); Astra steht aus"
   },
   {
    "nr": "M3",
@@ -775,7 +777,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T16:28:19Z",
+ "aktualisiert": "2026-12-14T16:35:26Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
  "ergebnisse": [
   {
