@@ -109,7 +109,18 @@ struct PultView: View {
             HStack(spacing: 6) {
                 PultKey("", symbol: "chevron.left", height: s, repeats: true) { store.press(.left) }.frame(width: s)
                     .accessibilityLabel(T("key.left"))
-                PultKey("OK", lit: true, height: s) { store.press(.ok) }.frame(width: s)
+                // Runde gelbe Meldelampe wie im App-Symbol: die eine Hauptaktion.
+                Button { store.press(.ok) } label: {
+                    Text("OK")
+                        .font(StyleFont.label(17))
+                        .tracking(0.6)
+                        .foregroundStyle(Palette.onAccent)
+                        .frame(width: s, height: s)
+                        .background(Circle().fill(Palette.accent))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressDim())
+                .accessibilityLabel(T("key.ok"))
                 PultKey("", symbol: "chevron.right", height: s, repeats: true) { store.press(.right) }.frame(width: s)
                     .accessibilityLabel(T("key.right"))
             }

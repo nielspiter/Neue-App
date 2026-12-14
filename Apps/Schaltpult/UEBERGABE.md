@@ -39,6 +39,8 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   `testImeTextAndCounters`, Hinweis `kb.atvHint` (8 Sprachen): erst Suchfeld am Fernseher öffnen.
 - App-Symbol ENTSCHIEDEN (23:10, Claude + Astra): „Meldelicht“ `marke/logo/logo-J-meldelicht-*.svg` (Begründung marke/NAME.md). Davor vorläufig Logo G (Z aus Gleislinien, gelber Schaltpunkt), 1024er PNG ohne Transparenz aus SVG gerendert. Nach Astra
   `frage-logo-schaltpult-1` ggf. tauschen (Skript: Playwright, svg → png, dann RGB).
+- OK-Taste im Pult = runde gelbe Lampe wie im App-Symbol (PultView.dpad, [skip ci], noch nicht kompiliert).
+- Wecker dieses Chats: trig_01REMVQ4pCTbCCdrZ29L8GC3 (Teil-3-Wecker trig_01Tkvr… ist aus). Bei Übergabe an Teil 5 diesen umstellen.
 - Befund (3) „volles Gelb nur für die Hauptaktion“ umgesetzt (Commit [skip ci], noch nicht kompiliert – im nächsten Code-Prüflauf mit drin):
   PultKey hat `selected` (gelber Rahmen 2 pt); Zahlenblock-Taste, Geräte-Wahl im Pult, Sperrband der Tafel nur noch Rahmen. Volles Gelb: OK, Senden.
 - ≥ 40 Bewertungen: Apple-Bewertungs-Feed (itunes.apple.com) ist in dieser Umgebung gesperrt (Netz-Regel). Offen; Weg: Steuerung/Video-Chat
