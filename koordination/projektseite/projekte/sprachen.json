@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Duolingo (Abgleich Babbel)",
  "kurz": "Wortfang: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
- "aktualisiert": "2026-12-14 20:00 Wien",
+ "aktualisiert": "2026-12-14 17:35 Wien",
  "von": "1 App-Programmierung › Sprachen lernen (Konto 2)",
  "ampel": "grün",
- "fortschritt": 12,
- "stand": "Leitbild (Duolingo) und Soll fertig; eigener Nutzen: eigene Fotos werden Lern-Szenen.",
+ "fortschritt": 40,
+ "stand": "Entwürfe fertig (Platz 1 „Prägeband“, blinde Gegenprobe bestanden), erste Code-Fassung steht; erster Prüflauf und Astra-Entwürfe laufen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile + je Bildschirm 5 Varianten, Astra entwirft mit (Ziel 16.12.).",
+ "naechstes": "Prüflauf auswerten, Platz-1-Design einbauen, Astra-Abstimmung (bis 16.12.).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -118,100 +118,100 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile (Empfehlung „Prägeband“: Blau #1747A6/Rot, Assistant/Staatliches), je Bildschirm 5 Varianten inkl. Duolingo-Nachzeichnung",
+   "link": "Apps/Wortfang/entwuerfe/bewertung.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Blinder Claude-Prüfer fertig (alle 7 „klar andere App“, „Agentur“); Astra-Entwurfslauf 49336021762 gestartet",
+   "link": "Apps/Wortfang/entwuerfe/bewertung.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 überall Variante 2 (Mittel beider Bewerter 83,5–92); bewertung.md",
+   "link": "Apps/Wortfang/entwuerfe/bewertung.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vorab freigegeben (Inhaber 18:15 A); Astra-Abstimmung läuft noch",
+   "link": "Apps/Wortfang/entwuerfe/bewertung.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Wortfang mit project.yml, Rezept, 18 Quelldateien, Proxy-Rezept wortfang.ts",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eigene 5er-Leiste Heute · Szenen · Fangen · Wörter · Ich, Startseite",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Tagesrunde (4 Aufgabenarten, 1-3-7-14-30 Tage, keine Sperre), Fangen mit Sicherheitsstufen",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Szenen, Wörter, Ich mit Sprachauswahl",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite calm, 49,99 €/Jahr, 8,99 €/Monat, 7 Tage Test",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "189 Texte in 8 Sprachen, check_strings grün; Startpaket pt/nl/pl fehlt noch",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
@@ -228,20 +228,20 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kernimport, Quelltext-Wächter, Texte, Proxy-Tests 95/95 grün",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Erster Prüflauf 49336086454 gestartet",
+   "link": "Apps/Wortfang/UEBERGABE.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
@@ -333,6 +333,46 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1
+  },
+  {
+   "nr": 33,
+   "phase": "Bau",
+   "titel": "Platz-1-Design (Prägeband) in Stil.swift und alle Bildschirme einbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 34,
+   "phase": "Bau",
+   "titel": "Sprechen-Aufgabe (Spracherkennung auf dem Gerät)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Startpaket Portugiesisch, Niederländisch, Polnisch",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Reise-Modus",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
   }
  ],
  "meilensteine": [
@@ -382,6 +422,10 @@
   {
    "datum": "2026-12-14",
    "text": "Start, Leitbild und Soll erstellt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe, blinde Gegenprobe, erste Code-Fassung; Prüflauf und Astra gestartet."
   }
  ],
  "ergebnisse": [
@@ -395,6 +439,13 @@
   {
    "titel": "Soll-Konzept Wortfang",
    "repo_pfad": "Apps/Wortfang/SOLL.md",
+   "zweig": "claude/sprachen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe Wortfang (5 Stile × 7 Bildschirme × 5 Varianten) und Bewertung",
+   "repo_pfad": "Apps/Wortfang/entwuerfe/bewertung.md",
    "zweig": "claude/sprachen-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
