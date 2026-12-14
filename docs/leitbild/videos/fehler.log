@@ -7134,3 +7134,19 @@
   }
 }
 
+2026-12-14T19:24:58Z Zyklus 48 https://www.youtube.com/watch?v=PcJzPekOQ90 HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:24:58Z Heimtunnel 49 https://www.youtube.com/watch?v=tfqNSs0D09M HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
