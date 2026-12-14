@@ -1,0 +1,307 @@
+<div class="sa">
+<style>
+.sa .phone{width:300px;height:620px;border-radius:34px;overflow:hidden;position:relative;font:13px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;box-shadow:0 0 0 8px #1b1c20;margin:8px;display:flex;flex-direction:column}
+.sa .t1{--bg:#fff;--card:#F5F5F7;--ink:#16181D;--mu:#6B7079;--ln:#E6E7EA;--ac:#4B3BCB;--acs:#EEEBFF;--rec:#E5484D;--hl:#FFF0A0}
+.sa .t2{--bg:#EEF4F1;--card:#fff;--ink:#0D2B27;--mu:#5A6E69;--ln:#D5E2DD;--ac:#0E4D45;--acs:#D6EDE4;--rec:#F25F4C;--hl:#C9F0DC}
+.sa .dk{--bg:#0F1114;--card:#1B1E23;--ink:#F2F3F5;--mu:#9AA0AA;--ln:#2A2E35;--ac:#9C8CFF;--acs:#2A2547;--rec:#FF6369;--hl:#5A4B00}
+.sa .phone{background:var(--bg);color:var(--ink)}
+.sa .sb{display:flex;justify-content:space-between;padding:12px 24px 4px;font-weight:600;font-size:12px}
+.sa .sb i{font-style:normal;letter-spacing:1px}
+.sa .bd{flex:1;padding:6px 16px;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+.sa h1{font-size:26px;line-height:1.1;margin:4px 0 2px;letter-spacing:-.02em}
+.sa h2{font-size:17px;margin:0}
+.sa .mu{color:var(--mu)}.sa .sm{font-size:11px}
+.sa .card{background:var(--card);border-radius:14px;padding:11px 12px}
+.sa .t2 .card{border-radius:18px;border:1px solid var(--ln)}
+.sa .row{display:flex;align-items:center;gap:10px}
+.sa .sp{flex:1}
+.sa .li{padding:9px 0;border-bottom:1px solid var(--ln)}
+.sa .li b{display:block;font-size:13.5px}
+.sa .li span{color:var(--mu);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa .day{font-size:11px;font-weight:600;color:var(--mu);margin-top:4px}
+.sa .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sa .recbtn{width:64px;height:64px;border-radius:50%;background:var(--rec);display:grid;place-items:center;box-shadow:0 0 0 6px color-mix(in srgb,var(--rec) 20%,transparent)}
+.sa .recbtn:after{content:"";width:22px;height:22px;border-radius:50%;background:#fff}
+.sa .tab{display:flex;justify-content:space-around;align-items:flex-end;padding:6px 6px 18px;border-top:1px solid var(--ln);background:var(--bg);font-size:10px;color:var(--mu)}
+.sa .tab div{display:flex;flex-direction:column;align-items:center;gap:3px;width:54px}
+.sa .tab .on{color:var(--ac);font-weight:600}
+.sa .tab svg{width:22px;height:22px}
+.sa .tab .mid{margin-top:-22px}
+.sa .tab .mid .recbtn{width:54px;height:54px;box-shadow:0 0 0 5px var(--bg)}
+.sa .tab .mid .recbtn:after{width:18px;height:18px}
+.sa .pill{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--acs);color:var(--ac);font-size:11px;font-weight:600}
+.sa .seg{display:flex;background:var(--card);border-radius:10px;padding:3px;gap:2px;font-size:12px;font-weight:600}
+.sa .seg div{flex:1;text-align:center;padding:6px 0;border-radius:8px;color:var(--mu)}
+.sa .seg .on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
+.sa .spk{font-size:11px;font-weight:700;color:var(--ac)}
+.sa .ts{font-size:10.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.sa mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+.sa .now{background:var(--ac);color:#fff;border-radius:3px;padding:0 2px}
+.sa .btn{background:var(--ac);color:#fff;text-align:center;padding:12px;border-radius:12px;font-weight:600;font-size:14px}
+.sa .t2 .btn{border-radius:99px}
+.sa .btn2{border:1px solid var(--ln);text-align:center;padding:10px;border-radius:12px;font-weight:600;color:var(--ink)}
+.sa .wave{display:flex;align-items:center;gap:2px;height:44px}
+.sa .wave i{flex:1;background:var(--ac);border-radius:2px;opacity:.85}
+.sa .tog{width:34px;height:20px;border-radius:99px;background:#34C759;position:relative}
+.sa .tog:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sa .tog.off{background:var(--ln)}.sa .tog.off:after{right:auto;left:2px}
+.sa .chev:after{content:"›";color:var(--mu);font-size:18px}
+.sa .search{background:var(--card);border-radius:10px;padding:8px 10px;color:var(--mu)}
+.sa .lock{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mu)}
+</style>
+<!-- Gemeinsame Menüleiste als Vorlage: TABBAR -->
+
+<!-- START A1 -->
+<div class="phone t1" data-id="Start-A1" data-note="Großer roter Aufnahme-Knopf oben wie beim Leitbild, darunter „Weiter mitschreiben“ und die Gespräche nach Tagen mit Textanfang: ruhig, weiß, eine Farbe.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <div class="row"><h1>Gespräche</h1><span class="sp"></span><span class="pill">Nur auf dem iPhone</span></div>
+ <div class="card row" style="padding:14px"><div class="recbtn"></div><div><h2>Aufnehmen</h2><div class="mu sm">Ein Tipp. Die Abschrift läuft sofort mit.</div></div></div>
+ <div class="day">Heute</div>
+ <div class="li"><div class="row"><b>Elterngespräch Klasse 4b</b><span class="sp"></span><span class="ts">24:10</span></div><span>„… dann schlage ich vor, dass wir uns im März noch einmal …“</span></div>
+ <div class="li"><div class="row"><b>Hausarzt, Befund Knie</b><span class="sp"></span><span class="ts">11:42</span></div><span>„Die Aufnahme zeigt keinen Riss, wir starten mit Physio …“</span></div>
+ <div class="day">Gestern</div>
+ <div class="li"><div class="row"><b>Kundentermin Müller GmbH</b><span class="sp"></span><span class="ts">48:03</span></div><span>„Angebot bis Freitag, Lieferung KW 3, Rabatt bei …“</span></div>
+ <div class="li"><div class="row"><b>Vorlesung Statistik 7</b><span class="sp"></span><span class="ts">1:31:20</span></div><span>„Die Varianz beschreibt, wie weit die Werte …“</span></div>
+</div>
+<div class="tab"><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Gespräche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Ordner</span></div><div class="mid"><div class="recbtn"></div><span>Aufnehmen</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span>Suche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Ich</span></div></div>
+</div>
+
+<!-- START A2 -->
+<div class="phone t2" data-id="Start-A2" data-note="Grüner Kopf mit Wochenbilanz und großem Knopf in der Mitte, darunter Kacheln je Gespräch mit Ordner-Farbe: eigenständiger, aber der Knopf sitzt tiefer als beim Leitbild.">
+<div class="sb" style="background:var(--ac);color:#fff"><span>9:41</span><i>●●● ▮</i></div>
+<div style="background:var(--ac);color:#fff;padding:4px 16px 18px;border-radius:0 0 26px 26px">
+ <div class="sm" style="opacity:.8">Diese Woche · 5 Gespräche · 3 Std. 12 Min.</div>
+ <h1 style="color:#fff">Guten Morgen</h1>
+ <div class="row" style="margin-top:8px"><div class="recbtn" style="box-shadow:0 0 0 6px #ffffff33"></div><div><b style="font-size:15px">Gespräch aufnehmen</b><div class="sm" style="opacity:.8">Ton und Text bleiben auf diesem iPhone</div></div></div>
+</div>
+<div class="bd">
+ <div class="row"><h2>Zuletzt</h2><span class="sp"></span><span class="sm mu">Alle ›</span></div>
+ <div class="card"><div class="row"><span class="dot" style="background:#F2A541"></span><b>Elterngespräch Klasse 4b</b><span class="sp"></span><span class="ts">24:10</span></div><div class="mu sm" style="margin-top:4px">Heute 8:15 · Schule · 3 Markierungen</div></div>
+ <div class="card"><div class="row"><span class="dot" style="background:#E5484D"></span><b>Hausarzt, Befund Knie</b><span class="sp"></span><span class="ts">11:42</span></div><div class="mu sm" style="margin-top:4px">Heute 7:30 · Gesundheit</div></div>
+ <div class="card"><div class="row"><span class="dot" style="background:#4B7BE5"></span><b>Kundentermin Müller GmbH</b><span class="sp"></span><span class="ts">48:03</span></div><div class="mu sm" style="margin-top:4px">Gestern · Arbeit · Zusammenfassung fertig</div></div>
+</div>
+<div class="tab"><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Gespräche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Ordner</span></div><div class="mid"><div class="recbtn"></div><span>Aufnehmen</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span>Suche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Ich</span></div></div>
+</div>
+
+<!-- AUFNAHME A1 -->
+<div class="phone t1" data-id="Aufnahme-A1" data-note="Hell, Zeit und Pegel oben, die Live-Abschrift füllt die Mitte, unten Markieren · Pause · Stopp; die Einwilligungs-Zeile steht fest über den Knöpfen.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <div class="row"><span class="sm mu">⌄ Schließen</span><span class="sp"></span><span class="pill" style="background:#FDE7E8;color:var(--rec)">● Aufnahme</span></div>
+ <div style="text-align:center;font-size:40px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em">12:48</div>
+ <div class="wave"><i style="height:45%"></i><i style="height:90%"></i><i style="height:84%"></i><i style="height:31%"></i><i style="height:62%"></i><i style="height:92%"></i><i style="height:75%"></i><i style="height:95%"></i><i style="height:89%"></i><i style="height:23%"></i><i style="height:92%"></i><i style="height:16%"></i><i style="height:75%"></i><i style="height:48%"></i><i style="height:85%"></i><i style="height:44%"></i><i style="height:39%"></i><i style="height:75%"></i><i style="height:84%"></i><i style="height:85%"></i><i style="height:75%"></i><i style="height:65%"></i><i style="height:96%"></i><i style="height:34%"></i><i style="height:44%"></i><i style="height:96%"></i><i style="height:34%"></i><i style="height:81%"></i><i style="height:64%"></i><i style="height:16%"></i><i style="height:100%"></i><i style="height:23%"></i><i style="height:35%"></i><i style="height:90%"></i><i style="height:20%"></i><i style="height:53%"></i><i style="height:18%"></i><i style="height:49%"></i><i style="height:75%"></i><i style="height:91%"></i></div>
+ <div style="flex:1;font-size:15px;line-height:1.5;overflow:hidden">
+  <div class="ts">12:20</div>… und deshalb würde ich vorschlagen, dass wir die Förderstunde auf Dienstag legen. <mark>Lesen klappt inzwischen deutlich besser</mark>, beim Rechnen braucht sie noch etwas mehr Zeit.
+  <div class="ts" style="margin-top:8px">12:41</div><span class="mu">Gut, dann machen wir das so und sprechen im März</span><span style="border-right:2px solid var(--ac)">&nbsp;</span>
+ </div>
+ <div class="lock">🔒 Nur auf diesem iPhone · Haben alle Beteiligten zugestimmt?</div>
+ <div class="row" style="justify-content:space-around;padding:4px 0 14px">
+  <div style="text-align:center"><div style="width:48px;height:48px;border-radius:50%;background:var(--hl);display:grid;place-items:center;font-size:18px">★</div><div class="sm">Markieren</div></div>
+  <div style="text-align:center"><div style="width:70px;height:70px;border-radius:50%;border:3px solid var(--rec);display:grid;place-items:center"><div style="width:26px;height:26px;border-radius:6px;background:var(--rec)"></div></div><div class="sm">Stopp</div></div>
+  <div style="text-align:center"><div style="width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800">❚❚</div><div class="sm">Pause</div></div>
+ </div>
+</div></div>
+
+<!-- AUFNAHME A2 -->
+<div class="phone dk" data-id="Aufnahme-A2" data-note="Dunkler Aufnahme-Bildschirm (schont den Akku, fällt im Gespräch weniger auf), großer Zeitstempel, Abschrift in großer Schrift, Live-Aktivität angedeutet.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <div class="row"><span class="dot" style="background:var(--rec)"></span><b>Elterngespräch</b><span class="sp"></span><span class="sm mu">Sperrbildschirm zeigt Zeit</span></div>
+ <div style="font-size:52px;font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-.03em">12:48</div>
+ <div class="wave" style="height:30px"><i style="height:64%"></i><i style="height:69%"></i><i style="height:65%"></i><i style="height:88%"></i><i style="height:71%"></i><i style="height:32%"></i><i style="height:61%"></i><i style="height:27%"></i><i style="height:19%"></i><i style="height:32%"></i><i style="height:78%"></i><i style="height:42%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:95%"></i><i style="height:53%"></i><i style="height:68%"></i><i style="height:79%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:59%"></i><i style="height:83%"></i><i style="height:89%"></i><i style="height:67%"></i><i style="height:89%"></i><i style="height:44%"></i><i style="height:58%"></i><i style="height:18%"></i><i style="height:50%"></i><i style="height:92%"></i><i style="height:100%"></i><i style="height:35%"></i><i style="height:56%"></i><i style="height:84%"></i><i style="height:88%"></i><i style="height:87%"></i><i style="height:28%"></i><i style="height:98%"></i><i style="height:42%"></i><i style="height:96%"></i></div>
+ <div style="flex:1;font-size:17px;line-height:1.45;overflow:hidden;color:#C9CDD3">Lesen klappt inzwischen deutlich besser, beim Rechnen braucht sie noch etwas mehr Zeit. <span style="color:#fff">Gut, dann machen wir das so und sprechen im März noch einmal</span></div>
+ <div class="card lock" style="color:var(--mu)">🔒 Wird nur auf diesem iPhone abgeschrieben. Bitte alle Beteiligten vorher fragen.</div>
+ <div class="row" style="gap:10px;padding-bottom:14px">
+  <div class="btn2" style="flex:1;border-color:var(--ln)">★ Markieren</div>
+  <div class="btn2" style="flex:1">❚❚ Pause</div>
+  <div class="btn" style="flex:1;background:var(--rec)">■ Stopp</div>
+ </div>
+</div></div>
+
+<!-- ABSCHRIFT A1 -->
+<div class="phone t1" data-id="Abschrift-A1" data-note="Drei Reiter wie beim Leitbild (Abschrift · Zusammenfassung · Markiert), Sprecher farbig, das gerade gespielte Wort hervorgehoben, Abspielleiste unten.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <div class="row"><span style="color:var(--ac)">‹ Gespräche</span><span class="sp"></span><span style="color:var(--ac)">Teilen</span></div>
+ <h2 style="font-size:20px">Elterngespräch Klasse 4b</h2>
+ <div class="sm mu">Heute 8:15 · 24:10 · Schule</div>
+ <div class="seg"><div class="on">Abschrift</div><div>Zusammenfassung</div><div>Markiert 3</div></div>
+ <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:9px;font-size:13.5px">
+  <div><span class="spk">Frau Berger</span> <span class="ts">12:02</span><br>Lesen klappt inzwischen <mark>deutlich besser</mark>, beim Rechnen braucht sie noch etwas mehr Zeit.</div>
+  <div><span class="spk" style="color:#D9822B">Ich</span> <span class="ts">12:20</span><br>Was können wir zu Hause tun, damit das <span class="now">Einmaleins</span> sitzt?</div>
+  <div><span class="spk">Frau Berger</span> <span class="ts">12:31</span><br>Zehn Minuten am Tag reichen. Ich gebe Ihnen Karten mit.</div>
+  <div><span class="spk" style="color:var(--mu)">Sprecher 3 ＋ Namen geben</span> <span class="ts">12:58</span><br>Die Förderstunde wäre dann dienstags.</div>
+ </div>
+ <div class="card" style="margin-bottom:12px"><div style="height:4px;background:var(--ln);border-radius:2px"><div style="width:52%;height:4px;background:var(--ac);border-radius:2px"></div></div><div class="row" style="margin-top:8px"><span class="ts">12:24</span><span class="sp"></span><b>↺15 &nbsp; ❚❚ &nbsp; 15↻</b><span class="sp"></span><span class="ts">1,5×</span></div></div>
+</div></div>
+
+<!-- ABSCHRIFT A2 -->
+<div class="phone t2" data-id="Abschrift-A2" data-note="Zusammenfassung zuerst (nur wenn das iPhone sie selbst kann), darunter Abschrift als Sprechblasen: schneller Überblick, aber weiter weg vom Leitbild.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <div class="row"><span style="color:var(--ac)">‹</span><b style="font-size:16px">Kundentermin Müller</b><span class="sp"></span><span style="color:var(--ac)">⤴</span></div>
+ <div class="card" style="background:var(--acs)"><div class="row"><b>Auf dem iPhone zusammengefasst</b><span class="sp"></span><span class="sm mu">Apple-Modell</span></div>
+ <div style="margin-top:5px;font-size:12.5px">• Angebot bis Freitag schicken<br>• Lieferung in Kalenderwoche 3<br>• Rabatt ab 50 Stück besprechen</div></div>
+ <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:7px;font-size:13px">
+  <div class="card" style="border-radius:16px 16px 16px 4px;max-width:85%"><span class="spk">Herr Müller · 03:12</span><br>Bis wann bräuchten Sie die Zahlen von uns?</div>
+  <div class="card" style="border-radius:16px 16px 4px 16px;max-width:85%;align-self:flex-end;background:var(--ac);color:#fff"><span class="spk" style="color:#fff;opacity:.8">Ich · 03:20</span><br>Wenn es geht, bis <span style="background:#fff;color:var(--ac);border-radius:3px;padding:0 2px">Freitag</span>.</div>
+  <div class="card" style="border-radius:16px 16px 16px 4px;max-width:85%"><span class="spk">Herr Müller · 03:31</span><br>Das schaffen wir. Lieferung dann KW 3.</div>
+ </div>
+ <div class="row" style="background:var(--ac);color:#fff;border-radius:99px;padding:10px 16px;margin-bottom:12px"><b>❚❚</b><span class="sm">03:24 / 48:03</span><span class="sp"></span><span class="sm">1×</span></div>
+</div></div>
+
+<!-- LEISTE A1 -->
+<div class="phone t1" data-id="Leiste-A1" data-note="Weiße Leiste mit fünf Plätzen, rote Aufnahme-Taste ragt in der Mitte heraus: der wichtigste Knopf ist von jedem Bildschirm aus ein Tipp.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd" style="gap:9px"><h1>Gespräche</h1><div class="li"><b>Elterngespräch Klasse 4b</b><span>Heute · 24:10</span></div><div class="li"><b>Hausarzt, Befund Knie</b><span>Heute · 11:42</span></div><div class="li"><b>Kundentermin Müller GmbH</b><span>Gestern · 48:03</span></div><div class="sp"></div>
+ <div class="card"><b>Aufnahme in der Mitte</b><div class="sm mu">Gespräche · Ordner · ● · Suche · Ich. Langes Drücken: Aufnahme mit Ordner wählen.</div></div>
+ <div class="card"><b>Auch ohne App</b><div class="sm mu">Action-Button, Sperrbildschirm (Live-Aktivität mit Pause/Stopp) und Widget.</div></div>
+ <div class="card row" style="background:#16181D;color:#fff"><span class="dot" style="background:var(--rec)"></span><b>12:48</b><span class="sm" style="opacity:.7">Elterngespräch</span><span class="sp"></span><span>❚❚ &nbsp;■</span></div>
+</div>
+<div class="tab"><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Gespräche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Ordner</span></div><div class="mid"><div class="recbtn"></div><span>Aufnehmen</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span>Suche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Ich</span></div></div>
+</div>
+
+<!-- LEISTE A2 -->
+<div class="phone t2" data-id="Leiste-A2" data-note="Schwebende grüne Pille mit Beschriftung, Aufnahme als breiter roter Knopf daneben: modern, aber nur vier Plätze sichtbar, Ich wandert nach oben rechts.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd"><h1>Gespräche</h1><div class="card"><b>Elterngespräch Klasse 4b</b><div class="sm mu">Heute · 24:10</div></div><div class="card"><b>Hausarzt, Befund Knie</b><div class="sm mu">Heute · 11:42</div></div><div class="card"><b>Kundentermin Müller GmbH</b><div class="sm mu">Gestern · 48:03</div></div><div class="sp"></div>
+ <div class="card"><b>Ich oben rechts</b><div class="sm mu">Profil über das runde Bild im Kopf jeder Seite.</div></div>
+ <div class="row" style="gap:8px;margin-bottom:22px">
+  <div class="row" style="background:var(--ac);color:#fff;border-radius:99px;padding:9px 14px;gap:16px;font-size:10px;flex:1;justify-content:space-around">
+   <div style="text-align:center;font-weight:700">▤<br>Gespräche</div><div style="text-align:center;opacity:.7">▢<br>Ordner</div><div style="text-align:center;opacity:.7">⌕<br>Suche</div>
+  </div>
+  <div style="background:var(--rec);color:#fff;border-radius:99px;padding:14px 16px;font-weight:700">● Auf&shy;nehmen</div>
+ </div>
+</div></div>
+
+<!-- ORDNER A1 -->
+<div class="phone t1" data-id="Ordner-A1" data-note="„Neuer Ordner“ als erste Kachel gut sichtbar (Kritik am Leitbild), Ordner als Raster mit Farbe, Zahl und Gesamtdauer.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <h1>Ordner</h1>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+  <div class="card" style="border:1.5px dashed var(--ac);background:var(--bg);color:var(--ac);display:grid;place-items:center;height:86px;font-weight:600">＋ Neuer Ordner</div>
+  <div class="card" style="height:86px"><span class="dot" style="background:#F2A541"></span><b style="display:block;margin-top:14px">Schule</b><span class="sm mu">6 · 2 Std. 10</span></div>
+  <div class="card" style="height:86px"><span class="dot" style="background:#E5484D"></span><b style="display:block;margin-top:14px">Gesundheit</b><span class="sm mu">4 · 52 Min.</span></div>
+  <div class="card" style="height:86px"><span class="dot" style="background:#4B7BE5"></span><b style="display:block;margin-top:14px">Arbeit</b><span class="sm mu">17 · 11 Std.</span></div>
+  <div class="card" style="height:86px"><span class="dot" style="background:#3BB273"></span><b style="display:block;margin-top:14px">Studium</b><span class="sm mu">9 · 13 Std.</span></div>
+  <div class="card" style="height:86px"><span class="dot" style="background:#9AA0AA"></span><b style="display:block;margin-top:14px">Ohne Ordner</b><span class="sm mu">3 · 21 Min.</span></div>
+ </div>
+ <div class="lock" style="margin-top:4px">📱 39 Gespräche · 1,4 GB auf diesem iPhone</div>
+</div>
+<div class="tab"><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Gespräche</span></div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Ordner</span></div><div class="mid"><div class="recbtn"></div><span>Aufnehmen</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span>Suche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Ich</span></div></div>
+</div>
+
+<!-- ORDNER A2 (Suche) -->
+<div class="phone t2" data-id="Ordner-A2" data-note="Suche über alle Abschriften: Treffer mit dem Satz und der Zeitmarke, ein Tipp springt genau an die Stelle im Ton.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <h1>Suche</h1>
+ <div class="search" style="color:var(--ink);background:var(--card);border:1px solid var(--ln)">⌕ Physio</div>
+ <div class="row" style="gap:6px"><span class="pill">Alle</span><span class="pill" style="background:var(--card);color:var(--mu)">Gesundheit</span><span class="pill" style="background:var(--card);color:var(--mu)">Diesen Monat</span></div>
+ <div class="sm mu">3 Treffer in 2 Gesprächen</div>
+ <div class="card"><b>Hausarzt, Befund Knie</b><div style="margin-top:5px">„… wir starten mit <mark>Physio</mark>, zweimal die Woche …“</div><div class="row sm mu" style="margin-top:4px"><span>▶ 04:12</span><span class="sp"></span><span>Heute</span></div></div>
+ <div class="card"><b>Hausarzt, Befund Knie</b><div style="margin-top:5px">„… nach sechs Wochen <mark>Physio</mark> sehen wir uns wieder.“</div><div class="row sm mu" style="margin-top:4px"><span>▶ 09:40</span><span class="sp"></span><span>Heute</span></div></div>
+ <div class="card"><b>Orthopäde Erstgespräch</b><div style="margin-top:5px">„Eine <mark>Physio</mark>therapie ist erst mal nicht nötig.“</div><div class="row sm mu" style="margin-top:4px"><span>▶ 02:55</span><span class="sp"></span><span>12. Nov.</span></div></div>
+</div>
+<div class="tab"><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Gespräche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Ordner</span></div><div class="mid"><div class="recbtn"></div><span>Aufnehmen</span></div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span>Suche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Ich</span></div></div>
+</div>
+
+<!-- BEZAHL A1 -->
+<div class="phone t1" data-id="Bezahl-A1" data-note="Ruhige Bezahlseite nach der ersten Abschrift: was gratis bleibt steht oben, zwei Abos, Abbuchungstag und Erinnerung vor Ende der Probezeit.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <div class="row"><span class="sp"></span><span class="mu">✕</span></div>
+ <h1>Ihre erste Abschrift ist fertig</h1>
+ <div class="mu">Mit Wortlaut Plus schreiben Sie so viele Gespräche mit, wie Sie möchten.</div>
+ <div class="card"><b>Bleibt gratis</b><div class="sm mu">3 Gespräche je Woche, ohne Längen-Grenze · Lesen · Suche</div></div>
+ <div class="card" style="background:var(--bg);border:1px solid var(--ln)"><b>Mit Plus</b><div class="sm">✓ Unbegrenzt Gespräche ✓ Export als PDF und Untertitel ✓ Ordner ✓ Zusammenfassung, wo das iPhone sie kann ✓ Sperrbildschirm-Steuerung</div></div>
+ <div class="card row" style="border:2px solid var(--ac);background:var(--acs)"><div><b>Jahr</b><div class="sm mu">7 Tage gratis, dann xx,xx € im Jahr</div></div><span class="sp"></span><span class="pill">empfohlen</span></div>
+ <div class="card row" style="background:var(--bg);border:1px solid var(--ln)"><div><b>Monat</b><div class="sm mu">x,xx € im Monat</div></div></div>
+ <div class="btn">7 Tage gratis testen</div>
+ <div class="sm mu" style="text-align:center">Erinnerung am 19. Dezember. Abbuchung erst am 21. Dezember. Jederzeit kündbar.</div>
+</div></div>
+
+<!-- BEZAHL A2 -->
+<div class="phone t2" data-id="Bezahl-A2" data-note="Vergleich Gratis gegen Plus als Tabelle mit grünem Kopf: sehr übersichtlich, wirkt aber etwas technischer.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <div class="row"><span class="sp"></span><span class="mu">✕</span></div>
+ <h1>Wortlaut Plus</h1>
+ <div class="mu sm">Alles bleibt auf Ihrem iPhone, mit und ohne Plus.</div>
+ <div class="card" style="padding:0;overflow:hidden">
+  <div class="row" style="background:var(--ac);color:#fff;padding:8px 12px;font-weight:600"><span class="sp">&nbsp;</span><span style="width:52px;text-align:center">Gratis</span><span style="width:52px;text-align:center">Plus</span></div>
+  <div class="row" style="padding:7px 12px;border-top:1px solid var(--ln)"><span class="sp">Gespräche je Woche</span><span style="width:52px;text-align:center">3</span><span style="width:52px;text-align:center;color:var(--ac);font-weight:700">∞</span></div><div class="row" style="padding:7px 12px;border-top:1px solid var(--ln)"><span class="sp">Länge je Gespräch</span><span style="width:52px;text-align:center">∞</span><span style="width:52px;text-align:center;color:var(--ac);font-weight:700">∞</span></div><div class="row" style="padding:7px 12px;border-top:1px solid var(--ln)"><span class="sp">Suche</span><span style="width:52px;text-align:center">✓</span><span style="width:52px;text-align:center;color:var(--ac);font-weight:700">✓</span></div><div class="row" style="padding:7px 12px;border-top:1px solid var(--ln)"><span class="sp">Export PDF, Untertitel</span><span style="width:52px;text-align:center">–</span><span style="width:52px;text-align:center;color:var(--ac);font-weight:700">✓</span></div><div class="row" style="padding:7px 12px;border-top:1px solid var(--ln)"><span class="sp">Ordner</span><span style="width:52px;text-align:center">–</span><span style="width:52px;text-align:center;color:var(--ac);font-weight:700">✓</span></div><div class="row" style="padding:7px 12px;border-top:1px solid var(--ln)"><span class="sp">Zusammenfassung*</span><span style="width:52px;text-align:center">–</span><span style="width:52px;text-align:center;color:var(--ac);font-weight:700">✓</span></div>
+ </div>
+ <div class="row" style="gap:8px"><div class="card" style="flex:1;border:2px solid var(--ac)"><b>Jahr</b><div class="sm mu">xx,xx €</div><div class="sm" style="color:var(--ac)">7 Tage gratis</div></div><div class="card" style="flex:1"><b>Monat</b><div class="sm mu">x,xx €</div><div class="sm mu">ohne Probezeit</div></div></div>
+ <div class="btn">Weiter</div>
+ <div class="sm mu" style="text-align:center">Später entscheiden</div>
+</div></div>
+
+<!-- ICH A1 -->
+<div class="phone t1" data-id="Ich-A1" data-note="Einstellungen als ruhige Liste: zuerst Speicher und „nichts wird übertragen“, dann Sprache, Export, Einwilligung, Abo.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <h1>Ich</h1>
+ <div class="card" style="background:var(--acs)"><b style="color:var(--ac)">🔒 Nichts verlässt dieses iPhone</b><div class="sm">Kein Konto, keine Cloud. 39 Gespräche, 1,4 GB.</div></div>
+ <div class="card" style="padding:2px 12px">
+  <div class="li row"><span>Sprache der Abschrift</span><span class="sp"></span><span class="mu">Deutsch</span><span class="chev"></span></div>
+  <div class="li row"><span>Zusätzliche Sprache</span><span class="sp"></span><span class="mu">Englisch</span><span class="chev"></span></div>
+  <div class="li row" style="border:0"><span>Neuer Absatz nach Pause</span><span class="sp"></span><span class="tog"></span></div>
+ </div>
+ <div class="card" style="padding:2px 12px">
+  <div class="li row"><span>Export: Sprecher zeigen</span><span class="sp"></span><span class="tog"></span></div>
+  <div class="li row"><span>Export: Zeitmarken</span><span class="sp"></span><span class="tog off"></span></div>
+  <div class="li row" style="border:0"><span>Hinweis vor jeder Aufnahme</span><span class="sp"></span><span class="tog"></span></div>
+ </div>
+ <div class="card" style="padding:2px 12px">
+  <div class="li row"><span>Wortlaut Plus</span><span class="sp"></span><span class="mu">Jahr, bis 21.12.2027</span></div>
+  <div class="li row" style="border:0"><span>Datenblatt und Datenschutz</span><span class="sp"></span><span class="chev"></span></div>
+ </div>
+</div>
+<div class="tab"><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Gespräche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Ordner</span></div><div class="mid"><div class="recbtn"></div><span>Aufnehmen</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span>Suche</span></div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Ich</span></div></div>
+</div>
+
+<!-- ICH A2 -->
+<div class="phone t2" data-id="Ich-A2" data-note="Profil mit Zahlen oben (Gespräche, Stunden, Speicher) und großen Kacheln für die häufigsten Einstellungen.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd">
+ <h1>Ich</h1>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+  <div class="card"><b style="font-size:20px">39</b><div class="sm mu">Gespräche</div></div>
+  <div class="card"><b style="font-size:20px">27 h</b><div class="sm mu">mitgeschrieben</div></div>
+  <div class="card"><b style="font-size:20px">1,4</b><div class="sm mu">GB lokal</div></div>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <div class="card"><b>🗣 Sprache</b><div class="sm mu">Deutsch + Englisch</div></div>
+  <div class="card"><b>⤴ Export</b><div class="sm mu">PDF mit Sprechern</div></div>
+  <div class="card"><b>✋ Einwilligung</b><div class="sm mu">Hinweis an</div></div>
+  <div class="card"><b>⚡ Action-Button</b><div class="sm mu">Aufnahme starten</div></div>
+ </div>
+ <div class="card row"><b>Wortlaut Plus</b><span class="sp"></span><span class="pill">aktiv</span></div>
+ <div class="card" style="background:var(--acs)"><b>Datenblatt</b><div class="sm">Übertragen wird: nichts. Gespeichert wird: Ton und Text, nur hier.</div></div>
+</div>
+<div class="tab"><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Gespräche</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h7l2 2h9v10H3z"/></svg><span>Ordner</span></div><div class="mid"><div class="recbtn"></div><span>Aufnehmen</span></div><div class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span>Suche</span></div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Ich</span></div></div>
+</div>
+
+<!-- GESAMT A1 -->
+<div class="phone t1" data-id="Gesamt-A1" data-note="Gesamtbild „Papier“: weiß, Grafit, eine violette Schreibfarbe und das Rot nur für Aufnahme; App-Symbol als Sprechblase mit Zeilen.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd" style="align-items:center;justify-content:center;gap:16px;text-align:center">
+ <div style="width:110px;height:110px;border-radius:26px;background:#fff;box-shadow:0 2px 12px #0002;display:grid;place-items:center"><svg width="70" height="70" viewBox="0 0 70 70"><path d="M8 12h54a6 6 0 016 6v28a6 6 0 01-6 6H28l-14 12V52H8a6 6 0 01-6-6V18a6 6 0 016-6z" fill="#4B3BCB"/><rect x="14" y="23" width="38" height="4" rx="2" fill="#fff"/><rect x="14" y="32" width="28" height="4" rx="2" fill="#fff"/><circle cx="54" cy="40" r="6" fill="#E5484D"/></svg></div>
+ <h1>Wortlaut</h1><div class="mu">Gespräche mitschreiben.<br>Nur auf Ihrem iPhone.</div>
+ <div class="row" style="gap:8px"><span style="width:34px;height:34px;border-radius:9px;background:#16181D"></span><span style="width:34px;height:34px;border-radius:9px;background:#4B3BCB"></span><span style="width:34px;height:34px;border-radius:9px;background:#E5484D"></span><span style="width:34px;height:34px;border-radius:9px;background:#FFF0A0;border:1px solid #eee"></span><span style="width:34px;height:34px;border-radius:9px;background:#F5F5F7;border:1px solid #eee"></span></div>
+ <div class="sm mu">Grafit · Schreibviolett · Aufnahme-Rot · Marker · Papier</div>
+</div></div>
+
+<!-- GESAMT A2 -->
+<div class="phone t2" data-id="Gesamt-A2" data-note="Gesamtbild „Tannengrün“: grüner Grund, weiße Karten mit Rand, runde Knöpfe; App-Symbol mit Schallwelle in einem Blatt.">
+<div class="sb"><span>9:41</span><i>●●● ▮</i></div>
+<div class="bd" style="align-items:center;justify-content:center;gap:16px;text-align:center">
+ <div style="width:110px;height:110px;border-radius:26px;background:#0E4D45;display:grid;place-items:center"><svg width="70" height="70" viewBox="0 0 70 70"><rect x="14" y="6" width="42" height="58" rx="6" fill="#EEF4F1"/><g fill="#0E4D45"><rect x="21" y="30" width="4" height="10" rx="2"/><rect x="28" y="24" width="4" height="22" rx="2"/><rect x="35" y="18" width="4" height="34" rx="2"/><rect x="42" y="26" width="4" height="18" rx="2"/></g><circle cx="49" cy="14" r="4" fill="#F25F4C"/></svg></div>
+ <h1>Wortlaut</h1><div class="mu">Gespräche mitschreiben.<br>Nur auf Ihrem iPhone.</div>
+ <div class="row" style="gap:8px"><span style="width:34px;height:34px;border-radius:50%;background:#0D2B27"></span><span style="width:34px;height:34px;border-radius:50%;background:#0E4D45"></span><span style="width:34px;height:34px;border-radius:50%;background:#F25F4C"></span><span style="width:34px;height:34px;border-radius:50%;background:#C9F0DC"></span><span style="width:34px;height:34px;border-radius:50%;background:#EEF4F1;border:1px solid #ccc"></span></div>
+ <div class="sm mu">Tannengrün · Aufnahme-Koralle · Minze · Nebel</div>
+</div></div>
+</div>
