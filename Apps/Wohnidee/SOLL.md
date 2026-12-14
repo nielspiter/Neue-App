@@ -104,3 +104,10 @@ Vorschlag siehe `APP.md` („Aufbau“); Abstand zu jeder vergebenen Zeile minde
 | Runde | Datum | Fassung | Punktzahl | Was besser wurde |
 |---|---|---|---|---|
 | 0 | 14.12.2026 | Soll | – | Leitbild und Soll angelegt |
+
+## Kein KI-Look (SOLL.md Nachtrag 18:15 B, feste Anforderung)
+- Grundstil „Grundriss“ (Fassung 4, `entwuerfe/v4/`): Pauspapier-Grau, Tusche-Schwarz, ein Fineliner-Ultramarin; Schibsted Grotesk + IBM Plex Mono; 0 px Ecken, Haarlinien, Maßketten.
+- Verbotene Muster vermeiden: keine runden Schattenkarten, keine 2×2-Kacheln, keine Symbole im Farbkreis, keine Begrüßung, kein Fortschrittsring, keine Verläufe/Glas/Emoji/KI-Funkeln, keine zentrierten Leer-Zustände.
+- Eigene Elemente: Raumfoto mit nummerierten Stellen = Schrittliste; Maßkette für Fortschritt und Budget; Materialtafeln statt Stilbilder; Farbkarte mit Namen; Raumbuch; Bauzeitenplan; Datenblatt „Was Ihr Foto verlässt“.
+- Je Bildschirm ein eigenes Hauptelement (gegen „gleiche Schablone“); Etiketten mind. 12 pt.
+- Prüfung: blinder Zweitbewerter 14.12. „eher Agentur“; Astra-Runde läuft (`entwuerfe/abstimmung.md`).

@@ -1,4 +1,8 @@
-# Wohnidee: Entwurfsseite (Fassung 3, SOLL.md 14:50/15:00)
+# Wohnidee: Entwurfsseiten
+
+**Gültig: Fassung 4 in `v4/` (Grundstil „Grundriss“, Platz 1 = P1 je Bildschirm, Bewertung `bewertung.md`, Abstimmung `abstimmung.md`).** Neu erzeugen: `python3 v4/gen.py && node v4/render.js alle`.
+
+## Fassung 3 (ersetzt, bleibt erhalten)
 
 Grunddesign-Empfehlung: Pflaume & Rosé.
 

@@ -1,6 +1,6 @@
 # Übergabe: Wohnidee (Projekt „einrichten“)
 
-Stand 14.12.2026 · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto 1) · Zweig `claude/einrichten-leitbild` (von `claude/project-thread-hebc7k`).
+Stand 14.12.2026 ca. 17:00 Wien · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto 2, übernommen von Konto 1; Wecker stündlich bis Mi 16.12. 9:00) · Zweig `claude/einrichten-leitbild` (von `claude/project-thread-hebc7k`).
 
 ## Wo was liegt
 - Leitbild: `Apps/Wohnidee/LEITBILD.md` (Home AI statt AI Decor als Führer, Begründung Abschnitt 1)
@@ -20,6 +20,10 @@ Stand 14.12.2026 · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto
 | 15–20, 22 | Bau Fassung 1: Ordner, Leiste, Start, Kernablauf (Stil+Budget → Kamera → Vorschlag), Räume, Fahrplan, Profil mit Sprachauswahl, 8 Sprachen; Proxy-Rezept `interior` + Tests | erledigt 14.12. (noch nicht kompiliert) |
 | 21 | Gegenlesen der Übersetzungen (zweites Modell) | erledigt 14.12. (71 Korrekturen) |
 | 13.1 | Marktführer-Marke + Empfehlung (Auftrag 14:40) | erledigt 14.12.; Bau mit Empfehlung |
+| 30 | Fassung 4 nach Nachträgen 16:30–18:15: 5 eigene Grundstile, je Bildschirm 5 Varianten (`entwuerfe/v4/`), Grundstil „Grundriss“ | erledigt 14.12. (Konto 2) |
+| 31 | Bewertung A–F mit blindem Zweitbewerter, Kopie-Probe, KI-Look (`entwuerfe/bewertung.md`) | erledigt 14.12.: einig 7/7, „klar andere App“, „eher Agentur“ |
+| 32 | Astra-Abstimmung (bis 3 Runden, `entwuerfe/abstimmung.md`) | Runde 1 eingereiht (`frage-design-wohnidee-1` auf cznay1) |
+| 33 | Umbau aller Bildschirme auf Grundriss (Funktionen bleiben) | in Arbeit |
 | 23 | Prüflauf | wartet: CI baut nur Apps aus `scripts/aktive_apps.txt` (Steuerung gefragt) |
 
 ## Meilensteine (Schätzung)
@@ -31,3 +35,8 @@ Entwurfsseite 15.12. · Bau erster Stand 19.12. · Prüflauf + Testversion 22.12
 - Texte: `qa/strings_gen.py` ist die Quelle aller 8 Sprachen (danach `python3 qa/strings_gen.py`).
 - Quelltext-Wächter meldet 2 Treffer, die nur Wandklar-Tests (DataSheetTests) betreffen; Wohnidee hat diese Tests nicht.
 - Bild der Umgestaltung (Fassung 2) braucht Bild-Ausgang im Proxy (zentrale Aufgabe) + Ja des Inhabers zu laufenden Kosten (Frage `einrichten-bildki`).
+
+## Nächste Schritte (Konto 2)
+1. Astra-Antwort `docs/qualitaet/gegenlesen/frage-design-wohnidee-1.md` (cznay1) lesen; bei Abweichung Erwiderung (Runde 2, Name `frage-design-wohnidee-2`), höchstens 3 Runden; Ergebnis in `entwuerfe/abstimmung.md`.
+2. Umbau auf Grundriss fertig prüfen und pushen (ohne Compiler: sorgfältig gegen Kern-Schnittstellen lesen).
+3. Prüflauf, sobald Wohnidee in `scripts/aktive_apps.txt` steht (nur Steuerung).
