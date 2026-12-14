@@ -157,7 +157,7 @@
      "name": "MB-Bilanz mit Maßstab und Ablauf-Stempeln",
      "text": "Große Megabyte-Zahl links, darunter der MB-Maßstab (Bereiche als Streifen nach Größe), dann die Reihe abgelaufener Screenshots mit Stempel, dann die übrigen Bereiche als Liniensätze mit Längenbalken.",
      "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)\"><style>.Ls{flex:none;position:relative;overflow:hidden;border:1px solid var(--line);background:repeating-linear-gradient(180deg,transparent 0 7px,var(--line) 7px 10px) 6px 0/60% 100% no-repeat var(--card)}.Ls>b{display:block;height:26%;padding:4px 5px;font:700 8px var(--font-num);background:color-mix(in srgb,var(--tint) 60%,var(--card))}.Lst{display:inline-block;border:2px solid var(--ac);color:var(--ac);font-family:var(--font-num);font-weight:700;letter-spacing:.05em;padding:2px 5px;text-transform:uppercase;border-radius:var(--radius);white-space:nowrap;background:color-mix(in srgb,var(--bg) 70%,transparent)}.LT{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:flex-start;padding:0 6px;border-top:1px solid var(--line);background:var(--bg)}.LT>div{flex:1;text-align:center;font:500 10.5px var(--font);color:var(--mute);border-top:3px solid transparent;padding-top:9px}.LT>.on{font-weight:700;color:var(--fg);border-top-color:var(--ac)}.LT>.D{flex:1.35;margin:9px 3px 0;padding:7px 0 6px;border:1.5px solid var(--fg);border-radius:var(--radius);font:700 12px var(--font-head);text-transform:uppercase;letter-spacing:.05em;color:var(--fg)}.LT>.D.on{background:var(--fg);color:var(--bg)}.LT small{display:block;font:500 9px var(--font-num);text-transform:none;letter-spacing:0;opacity:.75}.LT i{display:block;margin:0 auto 4px;width:15px;height:10px;border:1.5px solid currentColor}.LT .g0{width:18px;height:7px;border-width:0 0 1.5px;background:repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px 6px)}.LT .g1{transform:rotate(-10deg)}.LT .g3{border-width:0 1.5px;background:linear-gradient(90deg,transparent 30%,currentColor 30% 40%,transparent 40% 60%,currentColor 60% 70%,transparent 70%)}.LT .g4{width:11px;height:11px;border-radius:50%}</style><div style=\"position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:600\"><span>9:41</span><span style=\"font:600 11px var(--font-num)\">5G &nbsp;82 %</span></div><div style=\"padding:50px 20px 0\"><div style=\"display:flex;justify-content:space-between;font:600 10px var(--font-num);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)\"><span style=\"\">Lichtung · 14.12.</span><span style=\"\">Stand 9:40</span></div><div style=\"display:flex;align-items:flex-end;gap:12px;margin-top:6px\"><div style=\"font:800 104px var(--font-head);line-height:.86;letter-spacing:-.04em;white-space:nowrap\">2,4<span style=\"font:700 30px var(--font-head)\"> GB</span></div><div style=\"font-size:13px;padding-bottom:6px;max-width:130px\">können weg.<br><span style=\"color:var(--mute)\">Jeder Vorschlag mit Grund.</span></div></div><div style=\"font:500 11px var(--font-num);color:var(--mute);margin:8px 0 10px\">118 von 128 GB belegt · Summe echter Dateigrößen</div><div style=\"width:350px\"><div style=\"background:repeating-linear-gradient(90deg,var(--fg) 0 1px,transparent 1px 7px);height:5px;opacity:.55\"></div><div style=\"background:repeating-linear-gradient(90deg,var(--fg) 0 1px,transparent 1px 35px);height:9px;margin-top:-9px\"></div><div style=\"display:flex;margin-top:3px\"><div style=\"flex:980;height:16px;background:var(--fg);margin-right:2px\"></div><div style=\"flex:820;height:16px;background:color-mix(in srgb,var(--fg) 60%,var(--bg));margin-right:2px\"></div><div style=\"flex:310;height:16px;background:var(--ac);margin-right:2px\"></div><div style=\"flex:190;height:16px;background:color-mix(in srgb,var(--fg) 35%,var(--bg));margin-right:2px\"></div><div style=\"flex:100;height:16px;background:var(--line);margin-right:2px\"></div></div><div style=\"display:flex\"><div style=\"flex:980;font:600 9px var(--font-num);padding-top:3px;overflow:hidden;white-space:nowrap;margin-right:2px\">Serien</div><div style=\"flex:820;font:600 9px var(--font-num);padding-top:3px;overflow:hidden;white-space:nowrap;margin-right:2px\">Große Videos</div><div style=\"flex:310;font:600 9px var(--font-num);padding-top:3px;overflow:hidden;white-space:nowrap;margin-right:2px\">Abgel.</div><div style=\"flex:190;font:600 9px var(--font-num);padding-top:3px;overflow:hidden;white-space:nowrap;margin-right:2px\"></div><div style=\"flex:100;font:600 9px var(--font-num);padding-top:3px;overflow:hidden;white-space:nowrap;margin-right:2px\"></div></div><div style=\"display:flex;justify-content:space-between;font:500 9px var(--font-num);color:var(--mute);margin-top:2px\"><span style=\"\">0</span><span style=\"\">500 MB</span><span style=\"\">1 GB</span><span style=\"\">1,5 GB</span><span style=\"\">2 GB</span><span style=\"\">2,4</span></div></div><div style=\"display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;border-top:2px solid var(--fg);padding-top:8px\"><div style=\"font-size:15px;font-weight:700\">Abgelaufen <span style=\"font:500 12px var(--font-num);color:var(--mute)\">14 · 310 MB</span></div><div style=\"font-size:12px;font-weight:700;color:var(--ac)\">alle prüfen →</div></div><div style=\"display:flex;gap:10px;margin-top:8px\"><div style=\"flex:none;width:104px\"><div class=\"Ls\" style=\"width:104px;height:96px;\"><b>OS 211 VIE→BER</b><div style=\"position:absolute;left:4px;bottom:8px\"><span class=\"Lst\" style=\"font-size:8.5px;transform:rotate(-6deg);\">Abgelaufen 3.11.</span></div></div><div style=\"font-size:11px;font-weight:600;margin-top:4px\">Bordkarte</div></div><div style=\"flex:none;width:104px\"><div class=\"Ls\" style=\"width:104px;height:96px;\"><b>PAKETSHOP 418-22</b><div style=\"position:absolute;left:4px;bottom:8px\"><span class=\"Lst\" style=\"font-size:8.5px;transform:rotate(3deg);\">Frist 30.11.</span></div></div><div style=\"font-size:11px;font-weight:600;margin-top:4px\">Abholcode</div></div><div style=\"flex:none;width:104px\"><div class=\"Ls\" style=\"width:104px;height:96px;\"><b>STADTHALLE 12.5.</b><div style=\"position:absolute;left:4px;bottom:8px\"><span class=\"Lst\" style=\"font-size:8.5px;transform:rotate(-3deg);\">Vorbei 12.5.</span></div></div><div style=\"font-size:11px;font-weight:600;margin-top:4px\">Konzertkarte</div></div><div style=\"flex:none;width:40px;height:96px;border:1px dashed var(--line);font:700 11px var(--font-num);display:flex;align-items:center;justify-content:center\">+11</div></div><div style=\"padding:7px 0 6px;border-bottom:1px solid var(--line)\"><div style=\"display:flex;justify-content:space-between;align-items:baseline\"><div style=\"font-size:14px;font-weight:600\">Serien</div><div style=\"font:700 14px var(--font-num)\">980 MB</div></div><div style=\"display:flex;align-items:center;gap:8px;margin-top:3px\"><div style=\"width:150px;height:4px;background:var(--fg)\"></div><div style=\"font-size:11px;color:var(--mute)\">41 Serien · bestes Bild je Serie bleibt</div></div></div><div style=\"padding:7px 0 6px;border-bottom:1px solid var(--line)\"><div style=\"display:flex;justify-content:space-between;align-items:baseline\"><div style=\"font-size:14px;font-weight:600\">Große Videos</div><div style=\"font:700 14px var(--font-num)\">820 MB</div></div><div style=\"display:flex;align-items:center;gap:8px;margin-top:3px\"><div style=\"width:125px;height:4px;background:color-mix(in srgb,var(--fg) 60%,var(--bg))\"></div><div style=\"font-size:11px;color:var(--mute)\">Vorschlag: 2 von 9 großen (alle 6,5 GB)</div></div></div><div style=\"padding:7px 0 6px;border-bottom:1px solid var(--line)\"><div style=\"display:flex;justify-content:space-between;align-items:baseline\"><div style=\"font-size:14px;font-weight:600\">Duplikate</div><div style=\"font:700 14px var(--font-num)\">190 MB</div></div><div style=\"display:flex;align-items:center;gap:8px;margin-top:3px\"><div style=\"width:29px;height:4px;background:color-mix(in srgb,var(--fg) 35%,var(--bg))\"></div><div style=\"font-size:11px;color:var(--mute)\">63 exakt gleiche</div></div></div><div style=\"padding:7px 0 6px;border-bottom:1px solid var(--line)\"><div style=\"display:flex;justify-content:space-between;align-items:baseline\"><div style=\"font-size:14px;font-weight:600\">Screenshots alt</div><div style=\"font:700 14px var(--font-num)\">100 MB</div></div><div style=\"display:flex;align-items:center;gap:8px;margin-top:3px\"><div style=\"width:15px;height:4px;background:var(--line)\"></div><div style=\"font-size:11px;color:var(--mute)\">älter als 1 Jahr, ohne Datum</div></div></div><div style=\"margin-top:10px;font-size:12px;font-weight:600\">Monats-Lichtung: noch 112 im November <span style=\"color:var(--ac)\">→</span></div></div><div class=\"LT\"><div class=\"on\"><i class=\"g0\"></i>Lichtung</div><div class=\"\"><i class=\"g1\"></i>Abgelaufen</div><div class=\"D\">Durchgang<small>noch 112</small></div><div class=\"\"><i class=\"g3\"></i>Serien</div><div class=\"\"><i class=\"g4\"></i>Ich</div></div></div>",
-     "marke": "empfehlung",
+     "marke": "",
      "bild_repo": "Apps/Lichtung/entwuerfe/bilder/start-2.jpg",
      "zweig": "claude/speicher-leitbild"
     },
@@ -179,9 +179,9 @@
     },
     {
      "name": "Nächster Schritt zuerst",
-     "text": "Ein einziger kräftiger Kasten „Als Nächstes“ mit Stempel-Stapel und Knopf, darunter die übrigen Bereiche als nummerierte Reihenfolge.",
+     "text": "Ein einziger kräftiger Kasten „Als Nächstes“ mit Stempel-Stapel und Knopf, darunter die übrigen Bereiche als nummerierte Reihenfolge. Platz 1 nach Mittel beider Bewerter (89,5), zusammengeführt mit dem MB-Maßstab aus Variante 2 (Markenzeichen).",
      "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)\"><style>.Ls{flex:none;position:relative;overflow:hidden;border:1px solid var(--line);background:repeating-linear-gradient(180deg,transparent 0 7px,var(--line) 7px 10px) 6px 0/60% 100% no-repeat var(--card)}.Ls>b{display:block;height:26%;padding:4px 5px;font:700 8px var(--font-num);background:color-mix(in srgb,var(--tint) 60%,var(--card))}.Lst{display:inline-block;border:2px solid var(--ac);color:var(--ac);font-family:var(--font-num);font-weight:700;letter-spacing:.05em;padding:2px 5px;text-transform:uppercase;border-radius:var(--radius);white-space:nowrap;background:color-mix(in srgb,var(--bg) 70%,transparent)}.LT{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:flex-start;padding:0 6px;border-top:1px solid var(--line);background:var(--bg)}.LT>div{flex:1;text-align:center;font:500 10.5px var(--font);color:var(--mute);border-top:3px solid transparent;padding-top:9px}.LT>.on{font-weight:700;color:var(--fg);border-top-color:var(--ac)}.LT>.D{flex:1.35;margin:9px 3px 0;padding:7px 0 6px;border:1.5px solid var(--fg);border-radius:var(--radius);font:700 12px var(--font-head);text-transform:uppercase;letter-spacing:.05em;color:var(--fg)}.LT>.D.on{background:var(--fg);color:var(--bg)}.LT small{display:block;font:500 9px var(--font-num);text-transform:none;letter-spacing:0;opacity:.75}.LT i{display:block;margin:0 auto 4px;width:15px;height:10px;border:1.5px solid currentColor}.LT .g0{width:18px;height:7px;border-width:0 0 1.5px;background:repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px 6px)}.LT .g1{transform:rotate(-10deg)}.LT .g3{border-width:0 1.5px;background:linear-gradient(90deg,transparent 30%,currentColor 30% 40%,transparent 40% 60%,currentColor 60% 70%,transparent 70%)}.LT .g4{width:11px;height:11px;border-radius:50%}</style><div style=\"position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:600\"><span>9:41</span><span style=\"font:600 11px var(--font-num)\">5G &nbsp;82 %</span></div><div style=\"padding:56px 20px 0\"><div style=\"border:2.5px solid var(--fg);padding:16px;border-radius:var(--radius)\"><div style=\"font:700 11px var(--font-num);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)\">Als Nächstes · 1 von 5</div><div style=\"font:800 26px var(--font-head)\">14 abgelaufene Screenshots</div><div style=\"font-size:13px\">Bordkarten, Abholcodes, Tickets mit Datum in der Vergangenheit.</div><div style=\"position:relative;height:120px;margin:12px 0\"><div style=\"position:absolute;left:0;top:6px;transform:rotate(-4deg)\"><div class=\"Ls\" style=\"width:88px;height:104px;\"><b>OS 211 VIE→BER</b></div></div><div style=\"position:absolute;left:70px;top:0;transform:rotate(3deg)\"><div class=\"Ls\" style=\"width:88px;height:104px;\"><b>ABHOLCODE 418-22</b></div></div><div style=\"position:absolute;left:140px;top:10px;transform:rotate(-1deg)\"><div class=\"Ls\" style=\"width:88px;height:104px;\"><b>STADTHALLE</b></div></div><div style=\"position:absolute;left:150px;top:44px\"><span class=\"Lst\" style=\"font-size:13px;transform:rotate(-8deg);\">Abgelaufen</span></div></div><div style=\"display:flex;justify-content:space-between;align-items:center\"><div style=\"\"><div style=\"font:800 30px var(--font-num)\">310 MB</div><div style=\"font-size:11px;color:var(--mute)\">ca. 1 Minute</div></div><div style=\"background:var(--ac);color:var(--bg);padding:14px 18px;font-size:15px;font-weight:700;border-radius:var(--radius)\">Jetzt prüfen</div></div></div><div style=\"margin-top:16px;font:700 11px var(--font-num);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)\">Danach</div><div style=\"display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)\"><div style=\"font:700 12px var(--font-num);color:var(--mute);width:16px\">2</div><div style=\"flex:1\"><div style=\"font-size:14px;font-weight:600\">Serien</div><div style=\"font-size:11px;color:var(--mute)\">41 Serien · bestes Bild je Serie bleibt</div></div><div style=\"font:700 13px var(--font-num)\">980 MB</div></div><div style=\"display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)\"><div style=\"font:700 12px var(--font-num);color:var(--mute);width:16px\">3</div><div style=\"flex:1\"><div style=\"font-size:14px;font-weight:600\">Große Videos</div><div style=\"font-size:11px;color:var(--mute)\">Vorschlag: 2 von 9 großen (alle 6,5 GB)</div></div><div style=\"font:700 13px var(--font-num)\">820 MB</div></div><div style=\"display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)\"><div style=\"font:700 12px var(--font-num);color:var(--mute);width:16px\">4</div><div style=\"flex:1\"><div style=\"font-size:14px;font-weight:600\">Duplikate</div><div style=\"font-size:11px;color:var(--mute)\">63 exakt gleiche</div></div><div style=\"font:700 13px var(--font-num)\">190 MB</div></div><div style=\"display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)\"><div style=\"font:700 12px var(--font-num);color:var(--mute);width:16px\">5</div><div style=\"flex:1\"><div style=\"font-size:14px;font-weight:600\">Screenshots alt</div><div style=\"font-size:11px;color:var(--mute)\">älter als 1 Jahr, ohne Datum</div></div><div style=\"font:700 13px var(--font-num)\">100 MB</div></div><div style=\"font:500 11px var(--font-num);color:var(--mute);margin-top:8px;text-align:right\">zusammen 2,4 GB</div></div><div class=\"LT\"><div class=\"on\"><i class=\"g0\"></i>Lichtung</div><div class=\"\"><i class=\"g1\"></i>Abgelaufen</div><div class=\"D\">Durchgang<small>noch 112</small></div><div class=\"\"><i class=\"g3\"></i>Serien</div><div class=\"\"><i class=\"g4\"></i>Ich</div></div></div>",
-     "marke": "",
+     "marke": "empfehlung",
      "bild_repo": "Apps/Lichtung/entwuerfe/bilder/start-5.jpg",
      "zweig": "claude/speicher-leitbild"
     }
@@ -427,7 +427,7 @@
      "name": "Bilanz, Gratis-Zähler, zwei ungleiche Angebote",
      "text": "Oben die eigene Bilanz (6,1 GB seit September), der Gratis-Zähler als Maßstab, dann Jahr (breit, empfohlen) und Einmalkauf (schmal) nebeneinander, Kündigungsweg klar, Einstellungen darunter.",
      "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)\"><style>.LT{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:flex-start;padding:0 6px;border-top:1px solid var(--line);background:var(--bg)}.LT>div{flex:1;text-align:center;font:500 10.5px var(--font);color:var(--mute);border-top:3px solid transparent;padding-top:9px}.LT>.on{font-weight:700;color:var(--fg);border-top-color:var(--ac)}.LT>.D{flex:1.35;margin:9px 3px 0;padding:7px 0 6px;border:1.5px solid var(--fg);border-radius:var(--radius);font:700 12px var(--font-head);text-transform:uppercase;letter-spacing:.05em;color:var(--fg)}.LT>.D.on{background:var(--fg);color:var(--bg)}.LT small{display:block;font:500 9px var(--font-num);text-transform:none;letter-spacing:0;opacity:.75}.LT i{display:block;margin:0 auto 4px;width:15px;height:10px;border:1.5px solid currentColor}.LT .g0{width:18px;height:7px;border-width:0 0 1.5px;background:repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px 6px)}.LT .g1{transform:rotate(-10deg)}.LT .g3{border-width:0 1.5px;background:linear-gradient(90deg,transparent 30%,currentColor 30% 40%,transparent 40% 60%,currentColor 60% 70%,transparent 70%)}.LT .g4{width:11px;height:11px;border-radius:50%}</style><div style=\"position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:600\"><span>9:41</span><span style=\"font:600 11px var(--font-num)\">5G &nbsp;82 %</span></div><div style=\"padding:50px 20px 0\"><div style=\"font-size:14px;font-weight:800\">Ich</div><div style=\"display:flex;justify-content:space-between;align-items:flex-end\"><div style=\"\"><div style=\"font:700 11px var(--font-num);color:var(--mute)\">SEIT SEPTEMBER FREI GEMACHT</div><div style=\"font:800 44px var(--font-head)\">6,1 GB</div></div><div style=\"display:flex;gap:4px;align-items:flex-end;height:36px;padding-bottom:6px\"><div style=\"width:22px;height:18px;background:var(--fg)\"></div><div style=\"width:22px;height:8px;background:var(--fg)\"></div><div style=\"width:22px;height:30px;background:var(--fg)\"></div><div style=\"width:22px;height:26px;background:var(--ac)\"></div><div style=\"width:22px;height:4px;background:var(--fg)\"></div></div></div><div style=\"margin-top:12px\"><div style=\"display:flex;justify-content:space-between;font-size:12px\"><span style=\"font-weight:700\">Gratis im Dezember</span><span style=\"font:700 12px var(--font-num)\">38 von 150 Löschungen</span></div><div style=\"margin-top:5px\"><div style=\"background:repeating-linear-gradient(90deg,var(--fg) 0 1px,transparent 1px 7px);height:5px;opacity:.5\"></div><div style=\"height:8px;margin-top:2px;width:25%;background:var(--fg)\"></div></div><div style=\"font-size:11px;color:var(--mute);margin-top:5px\">Durchsicht, Megabyte und Begründungen sind immer gratis.</div></div><div style=\"margin-top:18px;padding-top:12px;border-top:2px solid var(--fg)\"><div style=\"font:800 20px var(--font-head)\">Lichtung Voll</div><div style=\"font-size:12px;color:var(--mute)\">Unbegrenzt löschen. Kein Wochenabo, kein Countdown.</div><div style=\"display:flex;gap:8px;margin-top:10px\"><div style=\"flex:1.5;border:2.5px solid var(--ac);padding:12px;border-radius:var(--radius)\"><div style=\"font:700 10px var(--font-num);color:var(--ac)\">EMPFOHLEN</div><div style=\"font:800 24px var(--font-num)\">19,99 €</div><div style=\"font-size:12px;font-weight:700\">pro Jahr</div><div style=\"font-size:11px;margin-top:6px\">7 Tage gratis · Erinnerung 2 Tage vor Ablauf</div></div><div style=\"flex:1;border:1.5px solid var(--line);padding:12px;border-radius:var(--radius)\"><div style=\"font:700 10px var(--font-num);color:var(--mute)\">EINMAL</div><div style=\"font:800 24px var(--font-num)\">34,99 €</div><div style=\"font-size:12px;font-weight:700\">für immer</div><div style=\"font-size:11px;margin-top:6px\">kein Abo</div></div></div><div style=\"background:var(--fg);color:var(--bg);padding:13px 16px;font-size:14px;font-weight:700;border-radius:var(--radius);text-align:center;margin-top:10px\">7 Tage gratis testen</div><div style=\"font-size:10.5px;color:var(--mute);margin-top:5px;text-align:center\">danach 19,99 €/Jahr · in den iOS-Einstellungen jederzeit kündbar</div></div><div style=\"margin-top:8px\"><div style=\"display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px\"><span style=\"font-weight:600\">Sprache</span><span style=\"color:var(--mute)\">Deutsch</span></div><div style=\"display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px\"><span style=\"font-weight:600\">Monats-Lichtung</span><span style=\"color:var(--mute)\">am 1., 9:00</span></div><div style=\"display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px\"><span style=\"font-weight:600\">Fotozugriff</span><span style=\"color:var(--mute)\">begrenzt – Hinweis</span></div><div style=\"display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px\"><span style=\"font-weight:600\">Daten</span><span style=\"color:var(--mute)\">bleiben auf dem iPhone</span></div></div></div><div class=\"LT\"><div class=\"\"><i class=\"g0\"></i>Lichtung</div><div class=\"\"><i class=\"g1\"></i>Abgelaufen</div><div class=\"D\">Durchgang<small>noch 112</small></div><div class=\"\"><i class=\"g3\"></i>Serien</div><div class=\"on\"><i class=\"g4\"></i>Ich</div></div></div>",
-     "marke": "empfehlung",
+     "marke": "",
      "bild_repo": "Apps/Lichtung/entwuerfe/bilder/ich-2.jpg",
      "zweig": "claude/speicher-leitbild"
     },
@@ -451,7 +451,7 @@
      "name": "Einstellungen mit Blatt bei Limit",
      "text": "Ich-Seite ist ruhig; die Bezahlseite erscheint nur als halbes Blatt, wenn das Monatslimit erreicht ist, mit „Später“.",
      "html": "<div style=\"width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)\"><style>.LT{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:flex-start;padding:0 6px;border-top:1px solid var(--line);background:var(--bg)}.LT>div{flex:1;text-align:center;font:500 10.5px var(--font);color:var(--mute);border-top:3px solid transparent;padding-top:9px}.LT>.on{font-weight:700;color:var(--fg);border-top-color:var(--ac)}.LT>.D{flex:1.35;margin:9px 3px 0;padding:7px 0 6px;border:1.5px solid var(--fg);border-radius:var(--radius);font:700 12px var(--font-head);text-transform:uppercase;letter-spacing:.05em;color:var(--fg)}.LT>.D.on{background:var(--fg);color:var(--bg)}.LT small{display:block;font:500 9px var(--font-num);text-transform:none;letter-spacing:0;opacity:.75}.LT i{display:block;margin:0 auto 4px;width:15px;height:10px;border:1.5px solid currentColor}.LT .g0{width:18px;height:7px;border-width:0 0 1.5px;background:repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px 6px)}.LT .g1{transform:rotate(-10deg)}.LT .g3{border-width:0 1.5px;background:linear-gradient(90deg,transparent 30%,currentColor 30% 40%,transparent 40% 60%,currentColor 60% 70%,transparent 70%)}.LT .g4{width:11px;height:11px;border-radius:50%}</style><div style=\"position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:600\"><span>9:41</span><span style=\"font:600 11px var(--font-num)\">5G &nbsp;82 %</span></div><div style=\"padding:56px 20px 0\"><div style=\"font:800 26px var(--font-head)\">Ich</div><div style=\"font-size:12px;color:var(--mute);margin-bottom:6px\">6,1 GB frei seit September</div><div style=\"display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px\"><span style=\"font-weight:600\">Sprache</span><span style=\"color:var(--mute)\">Deutsch</span></div><div style=\"display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px\"><span style=\"font-weight:600\">Monats-Lichtung</span><span style=\"color:var(--mute)\">am 1. um 9:00</span></div><div style=\"display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px\"><span style=\"font-weight:600\">Fotozugriff</span><span style=\"color:var(--mute)\">begrenzt</span></div><div style=\"display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px\"><span style=\"font-weight:600\">Daten</span><span style=\"color:var(--mute)\">nur auf dem iPhone</span></div><div style=\"display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px\"><span style=\"font-weight:600\">Käufe</span><span style=\"color:var(--mute)\">wiederherstellen</span></div></div><div style=\"position:absolute;inset:0 0 84px;background:color-mix(in srgb,var(--fg) 30%,transparent)\"></div><div style=\"position:absolute;left:0;right:0;bottom:84px;height:380px;background:var(--card);border-top:3px solid var(--fg);padding:16px 20px\"><div style=\"width:40px;height:4px;background:var(--line);margin:0 auto 12px\"></div><div style=\"font:800 22px var(--font-head)\">Limit erreicht: 150 von 150</div><div style=\"font-size:12.5px;margin-top:4px\">Sie haben im Dezember 150 Bilder gelöscht. Weiter durchsehen geht gratis – Löschen wieder am 1. Januar oder jetzt mit Lichtung Voll.</div><div style=\"display:flex;gap:8px;margin-top:14px\"><div style=\"background:var(--fg);color:var(--bg);padding:13px 16px;font-size:14px;font-weight:700;border-radius:var(--radius);text-align:center;flex:1.4\">19,99 €/Jahr<br><span style=\"font-size:10.5px\">7 Tage gratis</span></div><div style=\"border:2px solid var(--fg);padding:13px 16px;font-size:14px;font-weight:700;border-radius:var(--radius);text-align:center;flex:1\">34,99 €<br><span style=\"font-size:10.5px\">einmalig</span></div></div><div style=\"font-size:10.5px;color:var(--mute);margin-top:10px\">Erinnerung 2 Tage vor Ende der Probezeit. Kein Wochenabo.</div><div style=\"font-size:13px;font-weight:700;text-align:center;margin-top:14px;text-decoration:underline\">Später – bis 1. Januar warten</div></div><div class=\"LT\"><div class=\"\"><i class=\"g0\"></i>Lichtung</div><div class=\"\"><i class=\"g1\"></i>Abgelaufen</div><div class=\"D\">Durchgang<small>noch 112</small></div><div class=\"\"><i class=\"g3\"></i>Serien</div><div class=\"on\"><i class=\"g4\"></i>Ich</div></div></div>",
-     "marke": "",
+     "marke": "empfehlung",
      "bild_repo": "Apps/Lichtung/entwuerfe/bilder/ich-5.jpg",
      "zweig": "claude/speicher-leitbild"
     }
@@ -479,7 +479,7 @@
  "bewertung": [
   {
    "bildschirm": "Lichtung (Start)",
-   "platz1": "MB-Bilanz mit Maßstab und Ablauf-Stempeln",
+   "platz1": "Nächster Schritt zuerst",
    "varianten": [
     {
      "name": "Speicherring mit Kacheln",
@@ -503,7 +503,9 @@
       "D": 80,
       "E": 92,
       "F": 85
-     }
+     },
+     "pruefer": 81,
+     "mittel": 85.5
     },
     {
      "name": "Bereiche als Filmstreifen",
@@ -515,7 +517,9 @@
       "D": 75,
       "E": 88,
       "F": 78
-     }
+     },
+     "pruefer": 77,
+     "mittel": 79.5
     },
     {
      "name": "Säulen nach Monat",
@@ -527,7 +531,9 @@
       "D": 65,
       "E": 84,
       "F": 80
-     }
+     },
+     "pruefer": 71,
+     "mittel": 74.5
     },
     {
      "name": "Nächster Schritt zuerst",
@@ -539,9 +545,12 @@
       "D": 80,
       "E": 76,
       "F": 88
-     }
+     },
+     "pruefer": 94,
+     "mittel": 89.5
     }
-   ]
+   ],
+   "gegenprobe": "klar_anders"
   },
   {
    "bildschirm": "Abgelaufen",
@@ -569,7 +578,9 @@
       "D": 85,
       "E": 88,
       "F": 86
-     }
+     },
+     "pruefer": 90,
+     "mittel": 90.0
     },
     {
      "name": "Zeitachse nach Ablaufdatum",
@@ -581,7 +592,9 @@
       "D": 70,
       "E": 86,
       "F": 78
-     }
+     },
+     "pruefer": 75,
+     "mittel": 78.0
     },
     {
      "name": "Abflugtafel",
@@ -593,7 +606,9 @@
       "D": 78,
       "E": 84,
       "F": 88
-     }
+     },
+     "pruefer": 78,
+     "mittel": 81.5
     },
     {
      "name": "Einzelprüfung mit Fundstelle",
@@ -605,9 +620,12 @@
       "D": 82,
       "E": 78,
       "F": 86
-     }
+     },
+     "pruefer": 84,
+     "mittel": 83.5
     }
-   ]
+   ],
+   "gegenprobe": "klar_anders"
   },
   {
    "bildschirm": "Serie",
@@ -635,7 +653,9 @@
       "D": 82,
       "E": 88,
       "F": 84
-     }
+     },
+     "pruefer": 92,
+     "mittel": 90.0
     },
     {
      "name": "Zweikampf A gegen B",
@@ -647,7 +667,9 @@
       "D": 68,
       "E": 84,
       "F": 82
-     }
+     },
+     "pruefer": 74,
+     "mittel": 77.0
     },
     {
      "name": "Rangliste mit Schnittlinie",
@@ -659,7 +681,9 @@
       "D": 72,
       "E": 80,
       "F": 86
-     }
+     },
+     "pruefer": 83,
+     "mittel": 83.0
     },
     {
      "name": "Kontaktbogen mit Fettstift",
@@ -671,9 +695,12 @@
       "D": 70,
       "E": 94,
       "F": 76
-     }
+     },
+     "pruefer": 71,
+     "mittel": 75.5
     }
-   ]
+   ],
+   "gegenprobe": "klar_anders"
   },
   {
    "bildschirm": "Durchgang",
@@ -701,7 +728,9 @@
       "D": 84,
       "E": 86,
       "F": 86
-     }
+     },
+     "pruefer": 94,
+     "mittel": 91.0
     },
     {
      "name": "Warteschlange am Rand",
@@ -713,7 +742,9 @@
       "D": 72,
       "E": 82,
       "F": 80
-     }
+     },
+     "pruefer": 78,
+     "mittel": 79.0
     },
     {
      "name": "Seitenweise im Raster",
@@ -725,7 +756,9 @@
       "D": 70,
       "E": 78,
       "F": 88
-     }
+     },
+     "pruefer": 74,
+     "mittel": 77.0
     },
     {
      "name": "Zwei Stapel",
@@ -737,9 +770,12 @@
       "D": 80,
       "E": 76,
       "F": 82
-     }
+     },
+     "pruefer": 75,
+     "mittel": 77.0
     }
-   ]
+   ],
+   "gegenprobe": "klar_anders"
   },
   {
    "bildschirm": "Bilanz nach dem Löschen",
@@ -767,7 +803,9 @@
       "D": 76,
       "E": 88,
       "F": 86
-     }
+     },
+     "pruefer": 81,
+     "mittel": 84.5
     },
     {
      "name": "Beleg mit Stempel",
@@ -779,7 +817,9 @@
       "D": 72,
       "E": 90,
       "F": 86
-     }
+     },
+     "pruefer": 85,
+     "mittel": 84.5
     },
     {
      "name": "Monatssäulen frei gegen dazu",
@@ -791,7 +831,9 @@
       "D": 70,
       "E": 80,
       "F": 84
-     }
+     },
+     "pruefer": 83,
+     "mittel": 82.0
     },
     {
      "name": "Vorher – jetzt – nach Leeren",
@@ -803,9 +845,12 @@
       "D": 66,
       "E": 82,
       "F": 86
-     }
+     },
+     "pruefer": 81,
+     "mittel": 80.5
     }
-   ]
+   ],
+   "gegenprobe": "klar_anders"
   },
   {
    "bildschirm": "Große Videos",
@@ -833,7 +878,9 @@
       "D": 84,
       "E": 84,
       "F": 86
-     }
+     },
+     "pruefer": 90,
+     "mittel": 88.5
     },
     {
      "name": "Flächen nach Megabyte",
@@ -845,7 +892,9 @@
       "D": 62,
       "E": 90,
       "F": 72
-     }
+     },
+     "pruefer": 72,
+     "mittel": 75.5
     },
     {
      "name": "Ein Video, Megabyte je Minute",
@@ -857,7 +906,9 @@
       "D": 74,
       "E": 82,
       "F": 80
-     }
+     },
+     "pruefer": 82,
+     "mittel": 81.0
     },
     {
      "name": "Tafel mit Sortierung",
@@ -869,13 +920,16 @@
       "D": 78,
       "E": 76,
       "F": 90
-     }
+     },
+     "pruefer": 72,
+     "mittel": 77.0
     }
-   ]
+   ],
+   "gegenprobe": "klar_anders"
   },
   {
    "bildschirm": "Ich + Bezahlseite",
-   "platz1": "Bilanz, Gratis-Zähler, zwei ungleiche Angebote",
+   "platz1": "Einstellungen mit Blatt bei Limit",
    "varianten": [
     {
      "name": "Bezahlseite mit Wochenabo",
@@ -899,7 +953,9 @@
       "D": 82,
       "E": 86,
       "F": 88
-     }
+     },
+     "pruefer": 77,
+     "mittel": 82.5
     },
     {
      "name": "Gratis-oder-Voll-Tabelle",
@@ -911,7 +967,9 @@
       "D": 78,
       "E": 76,
       "F": 90
-     }
+     },
+     "pruefer": 81,
+     "mittel": 82.5
     },
     {
      "name": "Zwei Abreiß-Karten",
@@ -923,7 +981,9 @@
       "D": 74,
       "E": 86,
       "F": 84
-     }
+     },
+     "pruefer": 80,
+     "mittel": 81.5
     },
     {
      "name": "Einstellungen mit Blatt bei Limit",
@@ -935,9 +995,12 @@
       "D": 80,
       "E": 74,
       "F": 86
-     }
+     },
+     "pruefer": 86,
+     "mittel": 84.0
     }
-   ]
+   ],
+   "gegenprobe": "klar_anders"
   }
  ],
  "abstand": {
@@ -1042,5 +1105,9 @@
   "gegenprobe_gesamt": "Gegenprobe: … (zweites Modell / Graustufen steht aus)",
   "ki_look": "Agentur (Selbsteinschätzung, Gegenprobe steht aus)"
  },
- "bewertung_datei": "Apps/Lichtung/entwuerfe/bewertung.md (Zweig claude/speicher-leitbild)"
+ "bewertung_datei": "Apps/Lichtung/entwuerfe/bewertung.md (Zweig claude/speicher-leitbild)",
+ "ki_look": {
+  "urteil": "agentur",
+  "grund": "Die Platz-1-Entwürfe haben eine durchgehende, eigene Sprache: Monospace-Etiketten, Stempel-Motiv für 'abgelaufen', harte Linien statt runder Schattenkarten, ein Akzent Rot, Zahlen als Überschrift. Es gibt keine Verläufe, keine Glas-Kacheln, keine lila Farbe, keine Emoji-Icons. Am ehesten nach Standard sehen die Wisch-Karte und die Video-Liste aus, denn das sind Muster der ganzen Branche, aber sauber gesetzt."
+ }
 }

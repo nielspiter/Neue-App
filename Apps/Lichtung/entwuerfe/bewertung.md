@@ -104,3 +104,17 @@ a Hauptelement · b Anordnung · c Diagrammart · d Knöpfe · e Gruppierung · 
 
 - Ablauf-Stempel-Reihe: abgelaufene Screenshots als Miniaturen mit schräg gedrucktem Stempel („ABGELAUFEN 3.11.“, „FRIST 30.11.“, „VORBEI 12.5.“)
 - MB-Maßstab: Megabyte als Lineal mit Teilstrichen, Bereiche als Streifen nach echter Größe (Start, Bilanz, Videos, Gratis-Zähler)
+
+## Zweitbewertung (Unter-Agent ohne Vorwissen, 14.12.2026 21:15) und Mittel
+| Bildschirm | V2 C/P/Ø | V3 | V4 | V5 | Platz 1 (Mittel) | Gegenprobe |
+|---|---|---|---|---|---|---|
+| Start | 90/81/85,5 | 82/77/79,5 | 78/71/74,5 | 85/94/89,5 | **V5** + MB-Maßstab aus V2 | klar anders |
+| Abgelaufen | 90/90/90 | 81/75/78 | 85/78/81,5 | 83/84/83,5 | **V2** | klar anders |
+| Serie | 88/92/90 | 80/74/77 | 83/83/83 | 80/71/75,5 | **V2** | klar anders |
+| Durchgang | 88/94/91 | 80/78/79 | 80/74/77 | 79/75/77 | **V2** | klar anders (Wischen = Branchenmuster) |
+| Bilanz | 88/81/84,5 | 84/85/84,5 | 81/83/82 | 80/81/80,5 | **V2** (Gleichstand, A entscheidet) | klar anders |
+| Große Videos | 87/90/88,5 | 79/72/75,5 | 80/82/81 | 82/72/77 | **V2** | klar anders |
+| Ich | 88/77/82,5 | 84/81/82,5 | 83/80/81,5 | 82/86/84 | **V5** | klar anders |
+
+KI-Look-Prüfung (blind): „Agentur“ – eigene Sprache aus Monospace-Etiketten, Stempeln, harten Linien, einem roten Akzent.
+Stile: generisch wirken Registratur (Blaulila) und Abflugtafel; bester Stil Kontaktbogen (bestätigt). Astra-Runde folgt.
