@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
   "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
-  "aktualisiert": "2026-12-14",
-  "von": "1 App-Programmierung › Übersetzer (Konto 2)",
+  "aktualisiert": "2026-12-14 18:20 Wien",
+  "von": "1 App-Programmierung › Übersetzer (Teil 3), Konto 2",
   "ampel": "gruen",
   "fortschritt": 26,
   "stand": "Erste Fassung gebaut mit Platz 1 (Stil „Lichttisch“): Lesen, Ergebnis zeilenweise mit Bildstreifen, Wort-Detail, Mappe, Wörterbuch, Ich; 8 Sprachen mit Sprachauswahl. Prüflauf (CI) läuft. Astra-Entwürfe stehen noch aus; danach gemeinsame Wahl. Namensrunde mit Astra gestartet.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf grün machen, dann TestFlight; Astra-Ergebnis einlesen und gemeinsam bewerten; Name + Logo mit Astra.",
+  "naechstes": "Prüflauf (CI) abwarten und Fehler beheben, dann TestFlight; Astra-Ergebnisse Name, Entwürfe und Übersetzungen einarbeiten.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -208,9 +208,9 @@
     {
       "phase": "Bau",
       "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "offen",
+      "status": "läuft",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "Wörterbuch (40 Begriffe) jetzt in allen 8 Sprachen; Astra-Gegenlesen aller Texte beantragt (sprachen-zeilenweise-1), 14.12.",
       "link": "",
       "nr": 21
     },
