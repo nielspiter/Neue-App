@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
  "ampel": "gruen",
- "fortschritt": 55,
- "stand": "Erste Fassung gebaut (Platz 1 „Tinte & Papier“); Sprachauswahl mit 8 Sprachen eingebaut, Übersetzungen laufen; als Nächstes erster Prüflauf auf GitHub.",
+ "fortschritt": 65,
+ "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Prüflauf auf GitHub grün (Bau + 10 Tests). Testversion für TestFlight wird hochgeladen.",
  "stand_datum": "2026-12-14",
- "soll_ist": "Alle Bildschirme des Solls gebaut; noch nicht vom Compiler geprüft.",
- "naechstes": "Prüflauf auf GitHub (Bau und Tests), Fehler beheben, dann Testversion.",
+ "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
+ "naechstes": "Testversion auf TestFlight, danach App-Store-Texte und Bildschirmfotos in 8 Sprachen.",
  "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
  "meilensteine": [
   {
@@ -53,8 +53,8 @@
   {
    "titel": "8 Sprachen + Sprachauswahl",
    "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
-   "ist": "Auswahl fertig, Texte in Arbeit",
-   "status": "laeuft",
+   "ist": "fertig, gegengelesen",
+   "status": "erledigt",
    "datum": "2026-12-14",
    "schaetzung": false,
    "niels": ""
@@ -62,19 +62,19 @@
   {
    "titel": "Prüflauf auf GitHub grün",
    "soll": "Bau und Tests ohne Fehler",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "grün (2. Lauf)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Erste Testversion (TestFlight)",
    "soll": "auf Ihrem iPhone",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-17",
-   "schaetzung": true,
+   "ist": "wird hochgeladen",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
@@ -317,21 +317,23 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Sprachauswahl eingebaut (Ich › Sprache der App), Texte FR/ES/IT/PT/NL/PL in Arbeit.",
+   "ergebnis": "Sprachauswahl (Ich › Sprache der App) und Texte in 8 Sprachen.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/Sources/L10n.swift",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 2
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Gegenlesen durch zweites Modell folgt nach den Übersetzungen.",
+   "ergebnis": "Zweites Modell hat alle 6 neuen Sprachen gegengelesen und korrigiert.",
    "link": "",
    "nr": 21,
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
@@ -348,19 +350,20 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "1. Lauf: ein Übersetzungsfehler, behoben; 2. Lauf grün, 10 Tests bestanden.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49295848071",
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Hochladen läuft.",
    "link": "",
    "stunden": 2
   },
@@ -447,6 +450,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/mitschrift-leitbild/Apps/Wortlaut",
    "beschreibung": "Alle Bildschirme, Sprachauswahl, noch nicht kompiliert"
+  },
+  {
+   "titel": "Prüflauf grün",
+   "art": "Test",
+   "version": "1.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49295848071",
+   "beschreibung": "Bau und 10 Tests ohne Fehler"
   }
  ],
  "festlegungen": [
@@ -475,6 +486,10 @@
   {
    "datum": "2026-12-14",
    "text": "Konto 1 (Nachfolger): Sprachauswahl und 8 Sprachen, Prüflauf vorbereitet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün (Bau + 10 Tests); TestFlight gestartet."
   }
  ],
  "links": [
