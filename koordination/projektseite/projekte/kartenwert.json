@@ -14,7 +14,7 @@
     "stand": "2026-12-14"
   },
   "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
-  "aktualisiert": "2026-12-14T19:45:00Z",
+  "aktualisiert": "2026-12-14",
   "von": "1 App-Programmierung › Kartenwert (Konto 1)",
   "links": [
     {
@@ -549,7 +549,8 @@
       "titel": "Astra-Abstimmung Runde 1 (blind) bis 3 Runden; Astra-Entwürfe (Nachtrag 18:35)",
       "status": "laeuft",
       "datum": "2026-12-15",
-      "stunden": 1
+      "stunden": 1,
+      "ergebnis": "Runde 1 da: Einigung 7/7 Bildschirme nach Stellungnahme (Ausgabe „Frage für Frage“, Menü „Breiter Knopf“ neu), Grundstil Grading-Etikett entschärft; Astra-Stil „Fundstück“ gerendert (Apps/Kartenwert/entwuerfe/astra/); Runde 2 eingereiht"
     },
     {
       "nr": 36,
@@ -574,6 +575,13 @@
       "titel": "Hürde: neuer App-Name – Markenprüfung DPMA/EUIPO/USPTO, App-Store-Name, Domains",
       "status": "offen",
       "stunden": 1
+    },
+    {
+      "nr": 39,
+      "titel": "Ergebnis Astra Runde 1 einbauen (Menü breiter Knopf, Ausgabe Frage für Frage, Etikett entschärft), Prüflauf, TestFlight",
+      "status": "offen",
+      "datum": "2026-12-15",
+      "stunden": 3
     }
   ]
 }
