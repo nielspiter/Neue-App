@@ -3,25 +3,26 @@
  "name": "Haushaltsbuch",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (Reserve).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "leitbild": "Finanzguru (DE-Spitze Haushaltsbuch & Budget; Bestätigung läuft)",
+ "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
+ "aktualisiert": "2026-12-14 19:45 Wien",
+ "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 3,
+ "stand": "Gestartet: Arbeitszweig claude/haushaltsbuch-leitbild, Name Monatsrest (Annahme), Leitbild-Recherche läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Leitbild und Soll fertig, dann Entwürfe (5 Grundstile, Astra entwirft mit).",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 2,
@@ -107,38 +108,42 @@
   {
    "nr": 11,
    "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm Marktführer-Nachzeichnung und 4 eigene Varianten (Stilregister, kein KI-Look)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Bilder nach entwuerfe/astra/",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "titel": "Gemeinsame Bewertung A–F, Abstand, KI-Look-Prüfung, bis zu 3 Runden mit Astra (abstimmung.md)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "titel": "Platz 1 je Bildschirm bauen (vorab freigegeben, SOLL.md 18:15/18:35)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 15,
@@ -274,9 +279,78 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Kassenbon-Foto verlässt das Handy zur KI-Auswertung (Datenblatt, Hinweis in der App)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1,
+   "nr": 30
+  },
+  {
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Abo-Preise festlegen (Geld, Inhaber)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5,
+   "nr": 31
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-15",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Entwürfe mit Astra, Platz 1 gewählt",
+   "datum": "2026-12-16",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Bau erster Stand (8 Sprachen)",
+   "datum": "2026-12-19",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-23",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "datum": "2027-01-10",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Store-Texte, Fotos, Datenschutz",
+   "datum": "2027-01-20",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Ja des Inhabers, Einreichen bei Apple",
+   "datum": "2027-01-27",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-02-03",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",

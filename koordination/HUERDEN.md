@@ -25,3 +25,4 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | schlaf | Hintergrund-Ton hält die App nachts wach (Apple-Regel 2.5.4) | Apple | Bewertungshinweis für Apple schreiben (nur während „Gute Nacht“ aktiv, hörbarer Wecker) | Chat | offen |
 | schlaf | Keine Diagnose, kein Medizinprodukt (Schlafprotokoll für den Arzt) | Recht (Medizinprodukt) | Wortwahl in App und Store prüfen lassen („Tagebuch“, nie „Befund“) | Inhaber | offen |
 | schlaf | Wecker-Zuverlässigkeit (App muss offen bleiben; Sicherung über Mitteilungen) | Apple/Haftung | Hinweis im Store-Text; AlarmKit (iOS 26) prüfen | Chat | offen |
+| haushaltsbuch | Kassenbon-Foto geht zur Auswertung an die KI (Proxy) | Daten verlassen das Handy | Kernfunktion, im Datenblatt ausweisen; Bankanbindung nur mit Ja des Inhabers (Lizenz/Geld) | Chat / Inhaber | offen |
