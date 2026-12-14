@@ -1,0 +1,38 @@
+<title>Trainings-Tagebuch Entwürfe</title>
+<meta name="claude:search" content="Auswahlseite mit iPhone-Entwürfen für ein privates Krafttraining-Tagebuch. Je Bildschirm vier Entwürfe in einer Rangliste von Platz 1 bis 4 mit Begründung, zum Auswählen durch den Inhaber. Sieht aus wie eine Reihe von Handy-Bildschirmen nebeneinander in Fuchsia und Violett.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: decision page for the owner
+   IDEA a contact sheet of phone screens, ranked left to right
+   PICTURE the phone screens themselves, Platz 1 marked
+   COLOUR white ground, ink, fuchsia leads, violet supports
+   TYPE system sans, bold titles
+   LAYOUT per screen a band: title, question, a sideways row of 4 phones; phone: same row, swipe */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141016);--ink:light-dark(#1a1220,#f3eef6);--mu:light-dark(#5d5266,#b9aec2);--line:light-dark(#e7dfeb,#3a2f40);--acc:#C026D3;--vio:#6D28D9;--card:light-dark(#faf6fb,#1e1822)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.top{border-top:0;background:linear-gradient(135deg,var(--acc),var(--vio));color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+.top h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 .4em;max-width:20em}
+.top p{max-width:46em;margin:.3em 0;font-size:17px}
+h2{font-size:26px;letter-spacing:-.01em;margin:0 0 .2em}
+.lead{color:var(--mu);margin:0 0 16px;max-width:60em}
+.row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.card{flex:0 0 auto;width:225px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.card.win{border:2px solid var(--acc)}
+.pl{font-weight:700;color:var(--acc);margin-bottom:8px}
+.shot{width:199px;height:431px;overflow:hidden;border-radius:22px;border:1px solid var(--line);background:#fff}
+.scale{width:390px;height:844px;transform:scale(.5103);transform-origin:0 0}
+.card h3{font-size:16px;margin:10px 0 0}
+.satz{font-size:13px;color:var(--mu);margin:0 0 6px}
+.card p{font-size:14px;margin:0}
+@media(min-width:1100px){.card{width:260px}.shot{width:234px;height:507px}.scale{transform:scale(.6)}}
+/*FRAMES_CSS*/
+</style>
+<section class="band top">
+<h1>Trainings-Tagebuch: Entwürfe je Bildschirm</h1>
+<p>Leitbild ist die erfolgreichste Trainings-App (Menü und Abläufe wie dort), mit eigenem Aussehen in Fuchsia und Violett. Die Technik-Prüfung per Foto oder Video ist ein eigener Reiter auf der Übungs-Seite.</p>
+<p>Je Bildschirm vier Entwürfe: zwei aus diesem Chat (Satz A), zwei unabhängig von einem zweiten Modell (Satz B), sortiert von Platz 1 bis 4. Bitte je Bildschirm einen Platz wählen, zum Beispiel „Start 1, Training 2 …“. Bis dahin wird mit Platz 1 gebaut. Alle Zahlen sind Beispiele.</p>
+</section>
+<!--SECTIONS-->
