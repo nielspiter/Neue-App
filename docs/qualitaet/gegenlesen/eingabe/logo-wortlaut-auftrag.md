@@ -6,7 +6,7 @@ Marktführer: Otter (blau, Otter-Figur), Notta, Just Press Record (rot), Apple S
 **Name entschieden: FONOTINTA** (Claude + Astra einig, frage-name-wortlaut-1): „fono“ (Ton) + „tinta“ (Tinte) – was gesagt wird, wird zu Tinte.
 Markenidee: „Was gesagt wird, wird zu Tinte – Wort für Wort, nur auf Ihrem iPhone.“
 Grundstil „Hellzeile“ (Projektstandard): Grund fast Weiß #FAFAFB, weiße Flächen mit Haarlinie, Pillen-Knöpfe schwarz, EINE Akzentfarbe
-Tintenlila #8A2BD1 (= Farbe der Kopiertinte; Schrift Gantari), Markenzeichen: feine lila Zeitspalte + Zeilen-Zeichen (senkrechter Strich + Punkt) links neben jeder Abschrift. Dunkel: #0B0B0F.
+„Kopiertinte“ #8C1C9A (Purpur-Violett; Schrift Gantari), Markenzeichen: feine Zeitspalte in Kopiertinte, Sprecherspur + Zeilen-Zeichen (senkrechter Strich + Punkt) links neben jeder Abschrift. Dunkel: #0B0B0F.
 
 Liefere:
 1. **Zuerst unabhängig** mindestens 3 eigene App-Symbole für **Fonotinta** als SVG (viewBox 0 0 1024 1024, volle Fläche ohne eigene Rundung, flach, kein Verlauf/Glanz,
