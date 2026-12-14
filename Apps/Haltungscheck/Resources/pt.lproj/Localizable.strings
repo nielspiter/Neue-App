@@ -119,7 +119,7 @@
 /* Fixes */
 "faults.intro" = "Estes são os erros das tuas últimas fotos. Pratica a correção e depois verifica o exercício outra vez.";
 "faults.open" = "Em curso";
-"faults.fixed" = "Corrigido";
+"faults.fixed" = "Corrigidos";
 "faults.none" = "Nenhum erro em aberto. Verifica outro exercício!";
 "faults.filter.all" = "Todos";
 "faults.seen" = "visto %d×";

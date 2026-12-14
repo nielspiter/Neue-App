@@ -1,4 +1,24 @@
-# Übergabe: Trainings-Tagebuch (App-Ordner Haltungscheck)
+# Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
+
+## Stand 14.12.2026 ca. 14:45 Wien (Konto 1, Projekt-Chat „1 App-Programmierung › Trainings-Tagebuch“, Nachfolger)
+- Grundregel „Alles auf Auto“: Name **Satzbuch** und Preis **2,99 €/Monat, 21,99 €/Jahr** als Annahme (koordination/entscheidungen/training.md, Fragen training-name/-preis).
+  Geändert: `Recipe.swift` displayName, `project.yml` (Anzeigename, Kamera-/Mikrofon-Texte, 8 Sprachen), alle Texte „Haltungscheck“ → „Satzbuch“; Bundle-ID und Ordner bleiben.
+- **Sprachauswahl** (SOLL.md Nachtrag 04:40): `Sources/L10n.swift` (`AppLanguage`, `T()` liest die gewählte Sprache), `Sources/Log/Views/LanguageScreen.swift`
+  (Ich → Sprache), Wurzel mit `.id(language)` + `.environment(\.locale, …)`; Übungsnamen FR/ES/IT/PT/NL/PL in `Resources/<sprache>.lproj/Exercises.strings`
+  (Schlüssel = englischer Name). Test `Tests/LanguageTests.swift`. Kern-Bildschirme folgen bis zur Kern-Aufgabe der iPhone-Sprache.
+- **8 Sprachen** de, en, fr, es, it, pt, nl, pl (je 638 Einträge, check_strings OK). Gegenlesen durch zweites Modell erledigt: 4 Korrekturen (es tab.train, it/pt faults.fixed, pl video.start.d).
+- `scripts/aktive_apps.txt` (nur dieser Zweig): Haltungscheck ergänzt, sonst baut die CI die App nicht.
+- Prüflauf: https://github.com/nielspiter/Neue-App/actions/runs/49292082874 (Ergebnis in VERLAUF.md).
+
+## Nächste Schritte
+1. Prüflauf grün machen (Fehler beheben, je Testversion ein Lauf).
+2. TestFlight (`testflight.yml`) für Haltungscheck, Link in projektseite/projekte/training.json → ergebnisse.
+3. App-Store-Texte und Bildschirmfotos in 8 Sprachen; Datenschutzseite.
+4. Video-Auswertungen (docs/leitbild/videos/Haltungscheck/) einarbeiten, sobald geliefert.
+5. Einreichen nur mit Ja des Inhabers (Frage als Datei).
+
+---
+(Frühere Stände:)
 
 ## Aktueller Stand (Konto 2, Chat „1 App-Programmierung › Trainings-Tagebuch“, Sitzung session_017o49zAdo9xXS5TzYwEozpc)
 - 14.12. 00:51 UTC: ÜBERNOMMEN von Konto 1 gemeldet (cznay1, koordination/meldungen/an-steuerung.md). Sammelzweig hebc7k eingemischt.

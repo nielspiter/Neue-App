@@ -351,7 +351,7 @@
 "chart.faults" = "Błędy";
 "detail.fewest" = "Najmniej";
 "video.start" = "Pozycja startowa";
-"video.start.d" = "W %@ sekundzie, do porównania z kluczowym momentem.";
+"video.start.d" = "W %@ s, do porównania z kluczowym momentem.";
 "video.head.clean" = "Kąty docelowe pasują w tym widoku";
 "video.head.count" = "Kąty poza celem: %d";
 "video.head.d" = "Oszacowane na twoim iPhonie z filmu, w zaokrągleniu do 5 stopni. Bez oceny ciebie, tylko to, co możesz zmienić.";
