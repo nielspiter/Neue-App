@@ -61,3 +61,10 @@ Bildschirme: 1 Garage · 2 Rundgang (Foto-Station) · 3 Prüfbericht · 4 Menül
 
 ## 10. Hürden (koordination/HUERDEN.md)
 Historien-Daten (Geld), Prüfbericht ist kein Gutachten (Recht), Fotos an die KI (Datenblatt), Markenprüfung „Autolupe“.
+
+## 11. Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50)
+1. Internationaler Name: „Autolupe“ fällt durch (Lupe ist deutsch). Claude-Vorschläge `marke/namen-claude.md` (Platz 1 **Revisio** – in allen 8 Sprachen das Wort
+   für die Durchsicht), Astra schlägt unabhängig vor (`frage-name-autolupe-1`), blinde gemeinsame Wahl bis 3 Runden, dann übernommen. Untertitel je Sprache übersetzt.
+2. Mehrsprachig von Anfang an: 8 Sprachen + Sprachumschalter im Profil, Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee (ein Satz) → Logo → Grundstile → Bildschirme, alles aus derselben Idee. Der Grundstil „Prüfbericht“ passt zu Revisio/Inspekto;
+   nach der Namenswahl werden Logo und Stil darauf abgestimmt (Funktionen bleiben). Ergebnisse in `marke/`.
