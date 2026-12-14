@@ -34,6 +34,8 @@ Abgrenzung Schwester-App Briefklar (eingehende Briefe verstehen, antworten): Hau
 | Adobe Scan | gute Erkennung, Acrobat | Adobe-Konto, Abo | Vergleich unstar.app 2026 |
 | Genius Scan / Scanner Pro | sauber, privat | reiner Scanner, keine Fristen | vermutet |
 | Apple Notizen/Dateien | gratis, eingebaut | keine Ordnung, keine Fristen | eigener Test (Annahme) |
+| Arkive, The Binder, Docs24, Papersort, Orrdo (kleine Ablage-Apps) | Ablage + Ablaufdaten, teils auf dem Gerät | vermutet (nur Kurztexte gelesen): keine Notfallmappe, keine Textstelle je Frist, kein Vollständigkeits-Check | Websuche App Store 14.12.2026 (apps.apple.com id6747009867, id6755253047, id6745846184, id6759901913) |
+Folge: der eigene Nutzen muss über Notfallmappe, Frist mit Textstelle und Vollständigkeits-Check laufen, nicht über „Ablage mit Ablaufdatum“ allein.
 
 ## 6. Pflicht
 | Nr. | Punkt | Woran ein Test es erkennt |
@@ -81,3 +83,11 @@ Anmeldung mit Apple-ID und Abgleich über die iCloud des Nutzers (CloudKit priva
 ## 13. Hürden (koordination/HUERDEN.md)
 H1 Apple 4.3 (Scanner-Kategorie voll, Abgrenzung zu Briefklar) · H2 Ausweis-Kopien: Hinweis zum Personalausweisgesetz (Kopie nur für eigene Zwecke,
 Schwärzen) – Recht · H3 Seitenbild an KI-Anbieter (Datenblatt, Zustimmung) · H4 Einmalkauf im Kern.
+
+## 14. Marke und Gestaltung (Nachträge 19:40/19:50, feste Anforderung)
+1. Internationaler Name für alle Länder (nicht deutsch, kein Wortspiel einer Sprache, sprechbar in DE EN FR ES IT PT NL PL, Marke EU/USA frei, App-Store-Name frei);
+   Untertitel je Sprache übersetzt. „Hausakte“ ist nur Arbeitsname (fällt durch); Ordnername bleibt bis zum Bau.
+2. 8 Sprachen und Sprachumschalter in der App (Ich → Sprache, sofort wirksam), App-Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee in einem Satz → Logo → Grundstile aus der Markenidee → Bildschirm-Varianten; alles sichtbar zusammengehörig.
+4. Jede Stufe: Claude und Astra unabhängig, blinde gemeinsame Bewertung, bis 3 Runden, Ergebnis ohne Rückfrage übernehmen; Zusatzkriterium „passt zu Name und Markenidee“ (in E).
+5. Stand: Claude-Vorschläge marke/namen-claude.md (Platz 1 Clasio, Symbol c1 Rückenschild), Astra-Auftrag frage-name-hausakte-1 eingereiht; Abstimmung marke/abstimmung.md.

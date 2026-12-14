@@ -19,6 +19,12 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - 20:20: Astra wieder da. Läufe nie parallel: nur dispatchen (gh api …/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1), wenn kein
   Konzept-Gegenlesen-Lauf läuft und offene Zeilen da sind. Unsere Zeile frage-design-hausakte-entwurf-1 ist noch offen (Lauf 49341054840 war 17:55 Wien pending).
 
+## Teil 2 (17:20 UTC)
+- Astra-Auftrag frage-name-hausakte-1 eingereiht (cznay1 anfrage.txt). Laufender Konzept-Gegenlesen-Lauf 49337277988 (seit 16:38 UTC) + 49341054840 pending → nicht dispatchen.
+- marke/namen-claude.md (10 Namen, Platz 1 Clasio, 2 Dossio, 3 Ordino), marke/logo/c1–c3 + vorschau.png. Netz: App-Store/RDAP gesperrt, Prüfung nur per Websuche → Hürde.
+- Befund: Ablage-Apps mit Ablaufdaten existieren (Arkive, The Binder, Docs24, Papersort, Orrdo) → SOLL.md Konkurrenz ergänzt; Nische = Notfallmappe + Frist mit Textstelle + Vollständigkeit.
+- Nächstes: Astra-Ergebnisse (Name, Entwurf) abholen → marke/abstimmung.md blind → Ergebnis übernehmen; parallel Bau beginnen (App-Ordner, project.yml, Recipe, L10n 8 Sprachen) mit Anzeigename aus einer Stelle (später tauschbar).
+
 ## Nächste Schritte
 1. (erledigt) Aufbau-Variante: classic · counter · rows · straightToScan · calm · stepper · serif.
 2. Astra-Ergebnis frage-design-hausakte-entwurf-1 in docs/qualitaet/gegenlesen/ (cznay1) holen, HTML nach Apps/Hausakte/entwuerfe/astra/ rendern, gemeinsame Bewertung (Auftrag design-hausakte-abstimmung, bis 3 Runden), Platz 1 sofort bauen. (Ursprünglich: STILREGISTER lesen, 5 Grundstile (Registratur, …), je Bildschirm Marktführer-Nachzeichnung + 4 eigene; Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil)
