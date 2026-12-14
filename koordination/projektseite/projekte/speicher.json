@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
  "kurz": "Lichtung (Arbeitsname): ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte, kein Wochenabo.",
- "aktualisiert": "2026-12-14 17:08 Wien",
+ "aktualisiert": "2026-12-14 17:23 Wien",
  "von": "1 App-Programmierung › Handy-Speicher aufräumen (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 17,
- "stand": "Leitbild und Soll fertig (eigene Nische: abgelaufene Screenshots, Begründung je Vorschlag, echte MB, kein Wochenabo). Astra-Entwurfsauftrag und Video-Auftrag gestellt.",
+ "fortschritt": 24,
+ "stand": "Entwürfe v1 fertig (5 Grundstile, 7 Bildschirme × 5 Varianten, Empfehlung Kontaktbogen); Ablauf-Erkennung für Screenshots programmiert. Zweitbewertung und Astra laufen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Eigene Entwürfe: 5 Grundstile, 7 Bildschirme × 5 Varianten (15.12.)",
+ "naechstes": "Astra-Abstimmung, dann App-Ordner bauen (16.12.)",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -127,11 +127,12 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe: ≥ 5 eigene Grundstile + je Bildschirm Marktführer-Nachzeichnung + 4 eigene Varianten (HTML, Kein KI-Look)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile (Kontaktbogen empfohlen), 35 Varianten, auswahl.html, Bilder",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 4
   },
   {
    "nr": 12,
@@ -147,9 +148,9 @@
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Gemeinsame Bewertung Claude + Astra (A–F, Abstand, KI-Look), bis zu 3 Runden, Platz 1",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Zweitbewertung (Unter-Agent) läuft, Astra folgt",
    "link": "",
    "stunden": 2
   },
@@ -421,6 +422,13 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Lichtung/SOLL.md",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  },
+  {
+   "titel": "Entwurfsauswahl v1",
+   "repo_pfad": "Apps/Lichtung/entwuerfe/auswahl.html",
    "zweig": "claude/speicher-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
