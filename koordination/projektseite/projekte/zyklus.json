@@ -39,8 +39,8 @@
   {
    "titel": "Video-Auswertung eingearbeitet",
    "soll": "2026-12-16",
-   "ist": "",
-   "status": "wartet",
+   "ist": "2026-12-14",
+   "status": "erledigt",
    "datum": "2026-12-16",
    "schaetzung": true,
    "niels": false
@@ -160,10 +160,11 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "wartet",
-   "datum": "2026-12-16",
-   "ergebnis": "Wartet auf die Auswertung des Video-Chats.",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "10 Videos ausgewertet: 3 Verbesserungen gebaut; Flo-Jahrespreis 59,99 $ (Annahme: unser Preis 35,99 € bleibt).",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 7,
@@ -444,6 +445,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Video-Auswertung eingearbeitet (3 Verbesserungen)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Erste Fassung nach Platz 1 geschrieben, Texte in 8 Sprachen, Code-Durchsicht eingearbeitet."
   },
   {
@@ -455,6 +460,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T13:10:00Z",
+ "aktualisiert": "2026-12-14T14:40:00Z",
  "von": "1 App-Programmierung › Zyklus & Baby"
 }
