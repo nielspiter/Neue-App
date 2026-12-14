@@ -5,7 +5,8 @@ Stand 2026-12-14 ca. 18:20 Wien (Konto 2, Runde 1; Konto 1 hatte die erste Runde
 - Erledigt: `SOLL.md` Abschnitte „Marke und Gestaltung“ und „Kein KI-Look“.
 - Name: „Rotstift“ fällt durch (deutsch). Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Margino), 3 Symbole `marke/symbole/`.
   Astra-Auftrag `name-hausaufgaben` in docs/qualitaet/gegenlesen/anfrage.txt (cznay1) – Ergebnis abholen: docs/qualitaet/gegenlesen/frage-name-hausaufgaben-1.md.
-- Nächste Schritte: (1) Astra-Namen abholen, blind gemeinsam bewerten, Name festlegen; (2) Recherche-Mindestumfang (≥ 15 Videos, ≥ 40 Bewertungen, Hilfeartikel);
+- Erledigt: 15 Videos eingearbeitet (LEITBILD 2c Bedienwege, 2d Funktionsliste).
+- Nächste Schritte: (1) Astra-Namen abholen, blind gemeinsam bewerten, Name festlegen; (2) Recherche Rest (≥ 40 Einzelbewertungen, Hilfeartikel);
   (3) Grundstile ≥ 5 aus der Markenidee + Gauth-Nachzeichnung + Varianten je Bildschirm, Astra-Entwurfsauftrag; (4) Platz 1 einbauen, 8 Sprachen prüfen, Testversion.
 - Hürden (koordination/HUERDEN.md): Recht Jugendschutz/Schulrecht/Kinderfotos an KI-Dienst; Marke und Name.
 

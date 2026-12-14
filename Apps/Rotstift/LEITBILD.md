@@ -47,6 +47,43 @@ für Eltern statt Lösungen für Schüler zu liefern (`docs/branche/funktionen/R
 Quellen: https://apps.apple.com/us/app/gauth-ai-study-companion/id1542571008?see-all=reviews · https://learn.askpoppy.ai/research/homework-app-reviews-2026/ ·
 https://www.timtis.com/blog/gauth-ai-review/ · https://aidetectplus.com/blog/gauth-review · https://justuseapp.com/en/app/1542571008/gauth-ai-study-companion/reviews
 
+## 2c. Bedienwege aus 15 Videos (docs/leitbild/videos/Rotstift/ auf cznay1, ausgewertet 14.12., Konto 2)
+
+Brauchbar mit echter App-Oberfläche: Videos 4, 6, 7, 9, 14 (Gauth iPhone/Android 2025/2026), 11–12 (Photomath); 1–3, 5, 8, 10, 13, 15 zeigen nur Store, Web oder Folien.
+- **Menüleiste wechselt je Fassung:** 2 Reiter (Home, Profile; V4, V6, V7) → 4 Reiter (Home, Tutor, Library, Profile; V7) bzw. (Home, AI Course, Ask Gauth, Profile; V14 Fassung 2.5.0)
+  → 5 Reiter mit Auslöser in der Mitte (Home, Test Prep, Auslöser, Explore, Profile; V9 Android). Das Leitbild ist hier unruhig.
+- **Start = Kamera:** Sucher mit „+“-Fadenkreuz, Galerie-Symbol, oben ein „Gift“-Werbeknopf; **Fächer-Karussell über dem Auslöser** (Study, General, Math, History, Biology,
+  Physics, Economics, Chemistry, Literature); Auslöser ändert Farbe/Symbol je Fach (V14).
+- **Foto → Lösung:** Auslöser → Zuschnitt-Rahmen (Ecken ziehen) → roter Haken-Knopf → Warteanzeige („Brainpower in action“) → Lösung. 2–5 Tipps. Mehrseitig nur
+  im Modus „Study“ (bis 10 Seiten, „1/10“, V9), sonst EINE Aufgabe je Foto.
+- **Ergebnis:** Zuschnittfoto oben, Modellwahl (Gauth AI / Pro / GPT), „Answer“ fett, nummerierte Schritte, „Helpful/Unhelpful“, „Still feeling stuck? → Send to an expert PLUS“,
+  ständige Chatzeile „Ask Gauth…“; Teilen + Lesezeichen oben rechts. Modus „Study“: Study Guide, Flashcards, Quiz, Knöpfe „More detailed/More concise“.
+- **Verlauf:** „Q&A History“ im Profil, Library-Reiter, Lesezeichen je Lösung.
+- **Bezahlseite:** im Profil als Karte „Gauth PLUS 3-Day Free Trial – US$0 Upgrade“, Vergleich Free/PLUS (Unlimited Top Models, Elevated Accuracy, 24/7 Tutor Help);
+  Gratis-Grenze nirgends als Zahl (V3, V4, V7). Keine Fremdwerbung gesehen. Kein Fragebogen beim Start (V4, V7, V9, V14).
+
+## 2d. Funktionsliste Gauth gegen Rotstift (haben / besser / bewusst nicht)
+
+| Gauth-Funktion | Rotstift |
+|---|---|
+| Start direkt in der Kamera | haben |
+| Fächer-Karussell über dem Auslöser | **besser:** Fach wird erkannt, nur bei Unsicherheit gefragt (kein Tipp nötig) |
+| Zuschnitt auf eine Aufgabe | bewusst nicht: ganze Seite, Aufgaben werden einzeln erkannt |
+| Mehrere Seiten (nur Study, 10) | haben: bis 4 Seiten je Arbeit in jedem Modus |
+| Lösung mit Schritten | bewusst nicht als Standard: **Wertung je Aufgabe** (Haken/halb/Kreuz), Lösung nur auf Tippen |
+| Modellwahl (AI / Pro / GPT) | bewusst nicht (verwirrt Eltern) |
+| Chat „Ask Gauth…“ | haben: „Frag nach“ je Aufgabe |
+| Experte/Live Tutor gegen Aufpreis | bewusst nicht (kein Personal, keine Videochats mit Kindern) |
+| Study Guide, Flashcards, Quiz | **besser:** 3 Übungsaufgaben genau zu den eigenen Fehlern, Übungsblatt zum Ausdrucken |
+| Verlauf/Library, Lesezeichen | **besser:** Mappe nach Fächern + Lernstand mit typischen Fehlern |
+| Note / Punkte | nur Rotstift: Notenvorschlag nach Landesschlüssel (DE/AT/Oberstufe) |
+| Ansicht fürs Kind | nur Rotstift: „Fürs Kind“ ohne Note, ermutigend |
+| Konto/Anmeldung, Web | bewusst nicht zum Start (alles auf dem iPhone); 2. Schritt: iCloud-Abgleich, „Mit Apple anmelden“ |
+| Gratis-Grenze unklar, Probezeit-Abbuchung | **besser:** „3 Korrekturen gratis“ sichtbar, Erinnerung vor Ende der Probezeit |
+| „Gift“-Werbeknopf in der Kamera | bewusst nicht |
+
+Astra soll diese Liste gegenlesen (fehlt etwas?) – mit dem Entwurfsauftrag.
+
 ## 3. Was Rotstift davon nimmt und was nicht
 
 | Leitbild | Rotstift |
@@ -60,7 +97,7 @@ https://www.timtis.com/blog/gauth-ai-review/ · https://aidetectplus.com/blog/ga
 
 ## 4. Offen (nächste Schritte)
 
-1. Videos auswerten (Auftrag in `docs/leitbild/videos/auftraege.md` auf cznay1): Menüleiste, Startseite, Kernablauf mit Tipps, Bezahlseite.
+1. ~~Videos auswerten~~ erledigt 14.12. (15 Videos, Abschnitt 2c).
 2. Hilfe-Seiten von Gauth lesen (support@gauthmath.com, gauth.com) – öffentlich wenig vorhanden.
 3. DE-Bewertungen auszählen (Zahl im DE-Store noch nicht bestätigt).
 4. Soll (`SOLL.md`) um Leitbild-Abgleich und „Kein KI-Look“ ergänzen, dann Entwürfe (≥ 5 Grundstile, Astra).
