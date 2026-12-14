@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil, Grundstil Kreidekreis, Entwurf „Zwei Reiter“: „Wohnung“ (Angaben zur Wohnung, Stellen, Lüften heute,
+/// Profil nach dem Projektstandard Design, Aufbau aus dem Entwurf „Zwei Reiter“: „Wohnung“ (Angaben zur Wohnung, Stellen, Lüften heute,
 /// Grenzen der App) und „App“ (Abo, Sprache, Abzeichen, Datenschutz, Hilfe und Löschen aus dem Kern).
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
@@ -30,25 +30,11 @@ struct ProfileScreen: View {
     // MARK: Reiter
 
     private var tabs: some View {
-        HStack(spacing: 0) {
-            tabButton("home", title: T("profile.tab.home"))
-            tabButton("app", title: T("profile.tab.app"))
+        Picker(T("tab.profile"), selection: $page) {
+            Text(T("profile.tab.home")).tag("home")
+            Text(T("profile.tab.app")).tag("app")
         }
-        .overlay(RoundedRectangle(cornerRadius: Style.corner).strokeBorder(Style.ink, lineWidth: Style.stroke))
-    }
-
-    private func tabButton(_ id: String, title: String) -> some View {
-        let active = page == id
-        return Button { page = id } label: {
-            Text(title)
-                .font(Style.label(13, relativeTo: .subheadline))
-                .foregroundStyle(active ? Style.paper : Style.ink)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(active ? Style.ink : Color.clear)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? .isSelected : [])
+        .pickerStyle(.segmented)
     }
 
     // MARK: Wohnung
@@ -60,12 +46,16 @@ struct ProfileScreen: View {
         let airedToday = AiringLog.doneHours().intersection(plan.hours).count
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                VStack(spacing: 0) {
                 fact(T("profile.housing"), Self.housingText(answers))
                 fact(T("profile.household"), Self.householdText(answers))
                 fact(T("profile.data.open"), "\(spots.filter { $0.resolvedAt == nil }.count)")
                 fact(T("profile.data.resolved"), "\(spots.filter { $0.resolvedAt != nil }.count)")
                 fact(T("profile.data.photos"), "\(spots.reduce(0) { $0 + $1.checks.count })")
-                fact(T("profile.aired"), T("profile.aired.value", "\(airedToday)", "\(plan.perDay)"))
+                fact(T("profile.aired"), T("profile.aired.value", "\(airedToday)", "\(plan.perDay)"), last: true)
+                }
+                .padding(.horizontal, 16)
+                .softCard(padding: 0)
                 Button(T("profile.redo")) {
                     OnboardingStore.reset()
                     refresh += 1
@@ -81,25 +71,29 @@ struct ProfileScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
                 // Ehrliche Grenzen der App, in normaler Schrift, damit niemand eine Einschätzung für ein Gutachten hält.
-                MonoLabel(text: T("profile.limits")).padding(.top, 22).padding(.bottom, 2)
-                NumberedList(items: [T("profile.limits.1"), T("profile.limits.2"), T("profile.limits.3")])
+                VStack(alignment: .leading, spacing: 2) {
+                    SmallHeading(text: T("profile.limits"))
+                    NumberedList(items: [T("profile.limits.1"), T("profile.limits.2"), T("profile.limits.3")])
+                }
+                .softCard()
+                .padding(.top, 22)
             }
             .padding(.horizontal, Style.gutter)
             .padding(.bottom, 24)
         }
     }
 
-    /// Steckbrief-Zeile: Feldname klein in Schreibmaschinenschrift, Wert groß darunter, Haarlinie.
-    private func fact(_ key: String, _ value: String) -> some View {
+    /// Steckbrief-Zeile: Feldname klein und grau, Wert darunter, feine Linie.
+    private func fact(_ key: String, _ value: String, last: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            MonoLabel(text: key)
+            SmallHeading(text: key)
             Text(value)
                 .font(Style.heading(18, relativeTo: .headline)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 11)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) { Hairline() }
+        .overlay(alignment: .bottom) { if !last { Hairline() } }
         .accessibilityElement(children: .combine)
     }
 

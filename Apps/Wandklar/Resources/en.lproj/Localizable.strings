@@ -8,7 +8,7 @@
 "common.save" = "Save";
 "common.done" = "Done";
 "q.welcome.title" = "A stain on the wall? Quickly find out what it could be.";
-"q.welcome.sub" = "Wandklar assesses from one photo whether it looks like mould, damp or building damage, and stays with you until the spot is gone.";
+"q.welcome.sub" = "Murento assesses from one photo whether it looks like mould, damp or building damage, and stays with you until the spot is gone.";
 "q.welcome.b1" = "Assessment with possible cause, rough size and urgency";
 "q.welcome.b2" = "Photo history per spot: is it growing or shrinking?";
 "q.welcome.b3" = "Airing plan and a ready-made defect notice for the landlord";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Street, postcode and town]";
 "pdf.photos" = "Photos of the spot (%d)";
 "pdf.area" = "%@, roughly estimated from photo";
-"pdf.footer" = "Photos and areas are photo-based estimates (Wandklar), not an expert report.";
+"pdf.footer" = "Photos and areas are photo-based estimates (Murento), not an expert report.";
 "pdf.filename" = "Defect notice";
 "area.range.cm2" = "approx. %@–%@ cm²";
 "area.range.m2" = "approx. %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Slider between old and new photo";
 "home.status" = "%@ open · %@ getting smaller · %@ resolved";
 "air.now.inside" = "Inside last %@ %% at %@ °C. Enter the outdoor values (weather report or thermometer).";
-"air.now.empty" = "First enter an indoor reading from your hygrometer. Then Wandklar works out whether airing gets moisture out right now.";
+"air.now.empty" = "First enter an indoor reading from your hygrometer. Then Murento works out whether airing gets moisture out right now.";
 "verdict.high" = "%@";
 "verdict.medium" = "Probably %@";
 "verdict.low" = "%@? Please take a closer look";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Resolved spots";
 "profile.data.photos" = "Photos in history";
 "profile.data.footer" = "Spots, photos and readings are stored only on this iPhone. You can delete everything further down.";
-"profile.limits" = "What Wandklar cannot do";
+"profile.limits" = "What Murento cannot do";
 "profile.limits.1" = "From a photo, mould is always only a suspicion. Only an on-site inspection is certain.";
 "profile.limits.2" = "Size from photos is rough. Measure yourself for exact numbers.";
 "profile.limits.3" = "If you have symptoms such as coughing or shortness of breath, the app does not replace a doctor.";

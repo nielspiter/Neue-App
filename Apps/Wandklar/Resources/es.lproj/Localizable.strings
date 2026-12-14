@@ -8,7 +8,7 @@
 "common.save" = "Guardar";
 "common.done" = "Listo";
 "q.welcome.title" = "¿Una mancha en la pared? Descubre rápido qué podría ser.";
-"q.welcome.sub" = "Con una sola foto, Wandklar valora si parece moho, humedad o un daño en la construcción, y te acompaña hasta que la zona desaparezca.";
+"q.welcome.sub" = "Con una sola foto, Murento valora si parece moho, humedad o un daño en la construcción, y te acompaña hasta que la zona desaparezca.";
 "q.welcome.b1" = "Valoración con posible causa, tamaño aproximado y urgencia";
 "q.welcome.b2" = "Historial de fotos por zona: ¿crece o se reduce?";
 "q.welcome.b3" = "Plan de ventilación y aviso de desperfectos listo para el casero";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Calle, código postal y localidad]";
 "pdf.photos" = "Fotos de la zona (%d)";
 "pdf.area" = "%@, estimación aproximada a partir de la foto";
-"pdf.footer" = "Las fotos y las áreas son estimaciones a partir de fotos (Wandklar), no un peritaje.";
+"pdf.footer" = "Las fotos y las áreas son estimaciones a partir de fotos (Murento), no un peritaje.";
 "pdf.filename" = "Aviso de desperfectos";
 "area.range.cm2" = "aprox. %@–%@ cm²";
 "area.range.m2" = "aprox. %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Control deslizante entre la foto antigua y la nueva";
 "home.status" = "%@ abiertas · %@ reduciéndose · %@ resueltas";
 "air.now.inside" = "Última medición interior: %@ %% a %@ °C. Introduce los valores de fuera (parte meteorológico o termómetro).";
-"air.now.empty" = "Primero introduce una medición interior de tu higrómetro. Después Wandklar calcula si ventilar ahora saca humedad.";
+"air.now.empty" = "Primero introduce una medición interior de tu higrómetro. Después Murento calcula si ventilar ahora saca humedad.";
 "verdict.high" = "%@";
 "verdict.medium" = "Probablemente: %@";
 "verdict.low" = "¿%@? Míralo con más atención";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Zonas resueltas";
 "profile.data.photos" = "Fotos en el historial";
 "profile.data.footer" = "Las zonas, las fotos y las mediciones se guardan solo en este iPhone. Puedes borrarlo todo más abajo.";
-"profile.limits" = "Lo que Wandklar no puede hacer";
+"profile.limits" = "Lo que Murento no puede hacer";
 "profile.limits.1" = "En una foto, el moho siempre es solo una sospecha. Solo una revisión in situ da certeza.";
 "profile.limits.2" = "El tamaño a partir de fotos es aproximado. Para cifras exactas, mide tú mismo.";
 "profile.limits.3" = "Si tienes síntomas como tos o falta de aire, la app no sustituye a un médico.";

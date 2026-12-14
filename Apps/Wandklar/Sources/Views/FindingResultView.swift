@@ -88,7 +88,7 @@ struct FindingResultView: View {
             if let image = images.first {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: 160, height: 160)
-                    .clipShape(RoundedRectangle(cornerRadius: Style.corner))
+                    .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
                     .accessibilityHidden(true)
             }
             Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
@@ -101,8 +101,8 @@ struct FindingResultView: View {
         .padding(28)
     }
 
-    /// Grundstil Kreidekreis, Entwurf „Protokollblatt mit Hauptsatz (Runde 2)“: Hauptsatz oben, Stempel mit Stufe,
-    /// Sicherheit in Worten, nummerierte Schritte, gestrichelte Box „Auch möglich“, Grenzen in normaler Schrift.
+    /// Projektstandard Design, Aufbau aus dem Entwurf „Protokollblatt mit Hauptsatz“: Hauptsatz oben, Stufe als Pille,
+    /// Sicherheit in Worten, nummerierte Schritte, hellgraue Fläche „Auch möglich“, Grenzen in normaler Schrift.
     /// Einzelheiten (Ursachen, Größe, Gesundheit und Fachbetrieb) bleiben darunter aufklappbar.
     private var content: some View {
         ScrollView {
@@ -120,15 +120,14 @@ struct FindingResultView: View {
                             .font(Style.heading(15, relativeTo: .subheadline))
                             .tint(Style.accent)
                     }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(RoundedRectangle(cornerRadius: Style.corner).strokeBorder(Style.line, lineWidth: Style.stroke))
+                    .softCard()
                 }
                 if !analysis.immediateSteps.isEmpty {
                     VStack(alignment: .leading, spacing: 2) {
-                        MonoLabel(text: T("result.today"))
+                        SmallHeading(text: T("result.today"))
                         NumberedList(items: analysis.immediateSteps)
                     }
+                    .softCard()
                 }
                 if showsAlternatives { alternativesBox }
                 // Grenzen in normaler Schrift (nicht klein gedruckt).
@@ -195,7 +194,7 @@ struct FindingResultView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
-            MonoLabel(text: placeLine)
+            SmallHeading(text: placeLine)
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     // Hauptsatz: nie als Tatsache, und gleich dazu, dass ein Foto allein nicht reicht.
@@ -254,11 +253,12 @@ struct FindingResultView: View {
         return confidenceLevel == "low" ? T("verdict.low", kind.suspectedTitle) : kind.suspectedTitle
     }
 
-    /// Gestrichelte Box „Auch möglich“: zweite Erklärung mit dem Merkmal, an dem man den Unterschied selbst erkennt.
+    /// Hellgraue Fläche „Auch möglich“: zweite Erklärung mit dem Merkmal, an dem man den Unterschied selbst erkennt.
     /// Bei Schimmelverdacht immer mit dem Satz, dass fehlender Geruch Schimmel nicht ausschließt.
     private var alternativesBox: some View {
         VStack(alignment: .leading, spacing: 6) {
-            MonoLabel(text: T("result.alt.title"), tint: Style.ink)
+            Text(T("result.alt.title")).font(Style.heading(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                .accessibilityAddTraits(.isHeader)
             ForEach(analysis.alternatives, id: \.self) { item in
                 (Text(item.findingKind.title).bold() + Text(": ") + Text(item.tellApart))
                     .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
@@ -274,12 +274,7 @@ struct FindingResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(
-            RoundedRectangle(cornerRadius: Style.corner)
-                .strokeBorder(Style.ink, style: StrokeStyle(lineWidth: Style.stroke, dash: [4, 3]))
-        )
+        .softArea()
         .accessibilityElement(children: .combine)
     }
 
@@ -415,7 +410,7 @@ struct FindingResultView: View {
         Task {
             guard await Reminders.requestPermission() else { return }
             Reminders.cancel([id])
-            await Reminders.scheduleOnce(id: id, afterDays: days, hour: 18, title: "Wandklar", body: T("rem.recheck", title))
+            await Reminders.scheduleOnce(id: id, afterDays: days, hour: 18, title: AppRecipe.config.displayName, body: T("rem.recheck", title))
         }
         onDone(spot)
     }
@@ -514,7 +509,7 @@ struct CompareSlider: View {
                         .mask(alignment: .trailing) {
                             Rectangle().frame(width: geo.size.width * (1 - split))
                         }
-                    Rectangle().fill(Style.chalk).frame(width: 2)
+                    Rectangle().fill(.white).frame(width: 2)
                         .offset(x: geo.size.width * split - 1)
                 }
                 .overlay(alignment: .topLeading) { tag(beforeTitle).padding(8) }
@@ -525,7 +520,7 @@ struct CompareSlider: View {
                 })
             }
             .frame(height: 220)
-            .clipShape(RoundedRectangle(cornerRadius: Style.corner))
+            .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
             .accessibilityHidden(true)
             Slider(value: $split, in: 0...1)
                 .tint(Style.accent)
@@ -584,15 +579,8 @@ struct SaveSpotSheet: View {
                                     .font(theme.font(.subheadline, weight: room == item ? .bold : .regular))
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                     .padding(.horizontal, 12)
-                                    .foregroundStyle(room == item ? Style.onAccent : Style.ink)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: Style.corner)
-                                            .fill(room == item ? Style.accent : Color.clear)
-                                    )
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: Style.corner)
-                                            .strokeBorder(room == item ? Style.accent : Style.ink, lineWidth: Style.stroke)
-                                    )
+                                    .foregroundStyle(room == item ? Style.accentText : Style.ink)
+                                    .background(Capsule().fill(room == item ? Style.accentTint : Style.soft))
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(room == item ? .isSelected : [])
@@ -653,9 +641,9 @@ struct FoldBlock<Content: View>: View {
                         .rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Style.ink)
-                .padding(.vertical, 12)
+                .padding(.vertical, 14).padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .top) { Hairline() }
+                .background(Style.card, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

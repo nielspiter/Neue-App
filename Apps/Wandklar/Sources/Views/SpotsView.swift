@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf, Grundstil Kreidekreis, Entwurf „Früher und heute + Stellenwahl (Runde 2)“: oben die Stelle wählen, darunter
+/// Verlauf nach dem Projektstandard Design, Aufbau aus dem Entwurf „Früher und heute + Stellenwahl“: oben die Stelle wählen, darunter
 /// das vorige und das neueste Foto nebeneinander, das Urteil in Worten („wirkt größer“) statt Zentimeter, dann die
 /// anderen Stellen kurz. Kontrollfoto und PDF für den Vermieter direkt darunter; Einzelheiten in der Stelle.
 struct SpotsView: View {
@@ -32,7 +32,7 @@ struct SpotsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    MonoLabel(text: T("tab.spots"))
+                    SmallHeading(text: T("tab.spots"))
                     if spots.isEmpty {
                         EmptyStateView(systemImage: "square.grid.2x2", title: T("spots.empty.title"), message: T("spots.empty.body"),
                                        actionTitle: T("scan.button"), action: onScan)
@@ -79,12 +79,11 @@ struct SpotsView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Style.ink)
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Style.mute)
                     .accessibilityHidden(true)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .overlay(RoundedRectangle(cornerRadius: Style.corner).strokeBorder(Style.ink, lineWidth: Style.stroke))
+            .frame(minHeight: 24)
+            .softCard(padding: 14)
             .contentShape(Rectangle())
         }
         .accessibilityLabel(T("spots.pick.a11y", spot.title))
@@ -111,7 +110,7 @@ struct SpotsView: View {
     private func tile(_ check: SpotCheck) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Rectangle()
-                .fill(Style.line.opacity(0.6))
+                .fill(Style.soft)
                 .frame(maxWidth: .infinity)
                 .frame(height: 230)
                 .overlay {
@@ -119,7 +118,7 @@ struct SpotsView: View {
                         Image(uiImage: image).resizable().scaledToFill()
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: Style.corner))
+                .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
                 .accessibilityHidden(true)
             Text(caption(check.date))
                 .font(Style.text(14, relativeTo: .footnote, bold: true)).foregroundStyle(Style.ink)
@@ -186,17 +185,17 @@ struct SpotsView: View {
     @ViewBuilder private func actions(_ spot: Spot) -> some View {
         HStack(spacing: 10) {
             Button(T("spots.recheck")) { onRecheck(spot) }
-                .buttonStyle(.chalkOutline)
+                .buttonStyle(.chalkPrimary)
             Button(T("spots.pdf.short")) { start = "pdf"; openSpot = spot }
                 .buttonStyle(.chalkOutline)
         }
         .padding(.top, 4)
         Button { start = nil; openSpot = spot } label: {
             HStack {
-                Text(T("spots.details")).font(Style.text(15, relativeTo: .subheadline)).underline()
-                Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
+                Text(T("spots.details")).font(Style.text(15, relativeTo: .subheadline, bold: true))
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
             }
-            .foregroundStyle(Style.ink)
+            .foregroundStyle(Style.accentText)
             .frame(minHeight: 44, alignment: .leading)
         }
         .buttonStyle(.plain)
@@ -208,12 +207,12 @@ struct SpotsView: View {
         let otherOpen = open.filter { $0.id != spot.id }
         let otherResolved = resolved.filter { $0.id != spot.id }
         if !otherOpen.isEmpty {
-            MonoLabel(text: T("spots.others")).padding(.top, 8)
-            VStack(spacing: 0) { ForEach(otherOpen) { shortRow($0) } }
+            SmallHeading(text: T("spots.others")).padding(.top, 8)
+            VStack(spacing: 0) { ForEach(otherOpen) { shortRow($0) } }.padding(.horizontal, 16).softCard(padding: 0)
         }
         if !otherResolved.isEmpty {
-            MonoLabel(text: T("spots.resolved")).padding(.top, 8)
-            VStack(spacing: 0) { ForEach(otherResolved) { shortRow($0) } }
+            SmallHeading(text: T("spots.resolved")).padding(.top, 8)
+            VStack(spacing: 0) { ForEach(otherResolved) { shortRow($0) } }.padding(.horizontal, 16).softCard(padding: 0)
         }
     }
 

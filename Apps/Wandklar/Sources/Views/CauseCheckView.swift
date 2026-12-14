@@ -88,8 +88,8 @@ struct CauseCheckView: View {
             Text(T("cc.answer.\(answer.rawValue)"))
                 .font(theme.font(.subheadline, weight: selected ? .bold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 40)
-                .foregroundStyle(selected ? theme.onAccent : Color.primary)
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(selected ? theme.accent : Color.secondary.opacity(0.1)))
+                .foregroundStyle(selected ? Style.accentText : Style.ink)
+                .background(Capsule().fill(selected ? Style.accentTint : Style.soft))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

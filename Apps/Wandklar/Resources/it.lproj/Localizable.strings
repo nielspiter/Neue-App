@@ -8,7 +8,7 @@
 "common.save" = "Salva";
 "common.done" = "Fatto";
 "q.welcome.title" = "Una macchia sul muro? Scopri in fretta cosa potrebbe essere.";
-"q.welcome.sub" = "Da una foto, Wandklar valuta se sembra muffa, umidità o un danno all'edificio, e ti accompagna finché la zona non è sparita.";
+"q.welcome.sub" = "Da una foto, Murento valuta se sembra muffa, umidità o un danno all'edificio, e ti accompagna finché la zona non è sparita.";
 "q.welcome.b1" = "Valutazione con possibile causa, dimensione indicativa e urgenza";
 "q.welcome.b2" = "Storico foto per ogni zona: cresce o si riduce?";
 "q.welcome.b3" = "Piano di aerazione e segnalazione del difetto pronta per il padrone di casa";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Via, CAP e città]";
 "pdf.photos" = "Foto della zona (%d)";
 "pdf.area" = "%@, stimata a grandi linee dalla foto";
-"pdf.footer" = "Foto e aree sono stime basate su foto (Wandklar), non una perizia.";
+"pdf.footer" = "Foto e aree sono stime basate su foto (Murento), non una perizia.";
 "pdf.filename" = "Segnalazione difetto";
 "area.range.cm2" = "circa %@–%@ cm²";
 "area.range.m2" = "circa %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Cursore tra la foto vecchia e quella nuova";
 "home.status" = "%@ aperte · %@ in riduzione · %@ risolte";
 "air.now.inside" = "Dentro, l'ultima volta %@ %% a %@ °C. Inserisci i valori esterni (previsioni meteo o termometro).";
-"air.now.empty" = "Prima inserisci una misurazione interna dal tuo igrometro. Poi Wandklar calcola se arieggiare adesso fa uscire umidità.";
+"air.now.empty" = "Prima inserisci una misurazione interna dal tuo igrometro. Poi Murento calcola se arieggiare adesso fa uscire umidità.";
 "verdict.high" = "%@";
 "verdict.medium" = "Probabilmente %@";
 "verdict.low" = "%@? Guarda meglio da vicino";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Zone risolte";
 "profile.data.photos" = "Foto nello storico";
 "profile.data.footer" = "Zone, foto e misurazioni sono salvate solo su questo iPhone. Puoi eliminare tutto più in basso.";
-"profile.limits" = "Cosa Wandklar non può fare";
+"profile.limits" = "Cosa Murento non può fare";
 "profile.limits.1" = "Da una foto, la muffa è sempre solo un sospetto. Solo un controllo sul posto dà certezza.";
 "profile.limits.2" = "La dimensione dalle foto è indicativa. Per numeri esatti misura da solo.";
 "profile.limits.3" = "Se hai sintomi come tosse o fiato corto, l'app non sostituisce un medico.";

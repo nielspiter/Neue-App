@@ -5,20 +5,20 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "mold"
 
-    /// Grundstil „Kreidekreis“ (Platz 1 der Entwurfs-Frage 14.12.2026): Kreide-Violett auf Putzgrau, Kreidegelb nur zum
-    /// Markieren, eckig, flach, Haarlinien. Farben und Schriften stehen zentral in `Style.swift`.
+    /// Projektstandard Design (koordination/DESIGN_STANDARD.md): hell und leicht, Himmelblau als einzige Akzentfarbe,
+    /// weiße Karten mit Radius 20, Systemschrift, Pillen-Knöpfe. Farben und Bausteine stehen zentral in `Style.swift`.
     static let theme = Theme(
-        accent: Color(hex: 0x5B3CC4),
-        accentSecondary: Color(hex: 0xF2C230),
+        accent: Color(hex: 0x0EA5E9),
+        accentSecondary: Color(hex: 0xE6F6FD),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 2,
+        cornerRadius: 20,
         scanSymbol: "plus",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .elevated,
+        buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .heavy,
+        backdrop: .grouped,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .bar,
@@ -34,7 +34,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Wandklar",
+        displayName: "Murento",
         theme: theme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(

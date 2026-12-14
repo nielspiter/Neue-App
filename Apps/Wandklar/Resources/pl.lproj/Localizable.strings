@@ -8,7 +8,7 @@
 "common.save" = "Zapisz";
 "common.done" = "Gotowe";
 "q.welcome.title" = "Plama na ścianie? Szybko sprawdź, co to może być.";
-"q.welcome.sub" = "Wandklar na podstawie jednego zdjęcia ocenia, czy to wygląda na pleśń, wilgoć czy uszkodzenie budynku, i pomaga ci, aż miejsce zniknie.";
+"q.welcome.sub" = "Murento na podstawie jednego zdjęcia ocenia, czy to wygląda na pleśń, wilgoć czy uszkodzenie budynku, i pomaga ci, aż miejsce zniknie.";
 "q.welcome.b1" = "Ocena z możliwą przyczyną, przybliżonym rozmiarem i pilnością";
 "q.welcome.b2" = "Historia zdjęć dla każdego miejsca: rośnie czy się zmniejsza?";
 "q.welcome.b3" = "Plan wietrzenia i gotowe zgłoszenie usterki dla wynajmującego";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Ulica, kod pocztowy i miejscowość]";
 "pdf.photos" = "Zdjęcia miejsca (%d)";
 "pdf.area" = "%@, w przybliżeniu oszacowane ze zdjęcia";
-"pdf.footer" = "Zdjęcia i powierzchnie to szacunki na podstawie zdjęć (Wandklar), nie ekspertyza.";
+"pdf.footer" = "Zdjęcia i powierzchnie to szacunki na podstawie zdjęć (Murento), nie ekspertyza.";
 "pdf.filename" = "Zgloszenie usterki";
 "area.range.cm2" = "ok. %@–%@ cm²";
 "area.range.m2" = "ok. %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Suwak między starym a nowym zdjęciem";
 "home.status" = "Otwarte: %@ · zmniejsza się: %@ · rozwiązane: %@";
 "air.now.inside" = "W środku ostatnio %@ %% przy %@ °C. Wpisz wartości z zewnątrz (prognoza pogody lub termometr).";
-"air.now.empty" = "Najpierw wpisz pomiar z higrometru w domu. Wtedy Wandklar obliczy, czy wietrzenie teraz usuwa wilgoć.";
+"air.now.empty" = "Najpierw wpisz pomiar z higrometru w domu. Wtedy Murento obliczy, czy wietrzenie teraz usuwa wilgoć.";
 "verdict.high" = "%@";
 "verdict.medium" = "Prawdopodobnie: %@";
 "verdict.low" = "%@? Przyjrzyj się dokładniej";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Rozwiązane miejsca";
 "profile.data.photos" = "Zdjęcia w historii";
 "profile.data.footer" = "Miejsca, zdjęcia i pomiary są zapisane tylko na tym iPhonie. Wszystko możesz usunąć niżej.";
-"profile.limits" = "Czego Wandklar nie potrafi";
+"profile.limits" = "Czego Murento nie potrafi";
 "profile.limits.1" = "Na podstawie zdjęcia pleśń jest zawsze tylko podejrzeniem. Pewność daje dopiero sprawdzenie na miejscu.";
 "profile.limits.2" = "Rozmiar ze zdjęć jest przybliżony. Dokładne liczby: zmierz sam.";
 "profile.limits.3" = "Jeśli masz objawy, takie jak kaszel lub duszność, aplikacja nie zastąpi lekarza.";

@@ -19,13 +19,13 @@ extension Urgency {
     }
 }
 
-/// Kleine Überschrift in Schreibmaschinenschrift (Grundstil Kreidekreis), wie die Beschriftung auf einem Protokollblatt.
+/// Kleine Überschrift: normal geschrieben, grau (Projektstandard Design).
 struct ReportLabel: View {
     let text: String
     var tint: Color?
 
     var body: some View {
-        MonoLabel(text: text, tint: tint ?? Style.mute)
+        SmallHeading(text: text, tint: tint ?? Style.mute)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -133,7 +133,7 @@ struct CauseBars: View {
     }
 }
 
-/// Abschnitt mit Gutachten-Überschrift: Haarlinie statt Karte (Grundstil Kreidekreis).
+/// Abschnitt als weiße Karte mit kleiner grauer Überschrift.
 struct ReportCard<Content: View>: View {
     let title: String
     var tint: Color?
@@ -141,15 +141,14 @@ struct ReportCard<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Hairline()
             ReportLabel(text: title, tint: tint)
             content()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .softCard()
     }
 }
 
-/// Nummerierte Schritte: große violette Ziffer, Text daneben, Haarlinie dazwischen.
+/// Nummerierte Schritte: Ziffer in Himmelblau, Text daneben, feine Linie dazwischen.
 struct NumberedList: View {
     let items: [String]
 
@@ -159,8 +158,8 @@ struct NumberedList: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text("\(index + 1)")
-                            .font(Style.display(24, relativeTo: .title3))
-                            .foregroundStyle(Style.accent)
+                            .font(.system(.title3, design: .rounded, weight: .medium))
+                            .foregroundStyle(Style.accentText)
                             .frame(minWidth: 24, alignment: .leading)
                             .accessibilityHidden(true)
                         Text(item).font(Style.text(16)).foregroundStyle(Style.ink)
@@ -199,7 +198,7 @@ struct BulletList: View {
     }
 }
 
-/// Vorschaubild einer Stelle mit Kreidekreis.
+/// Vorschaubild einer Stelle mit feinem Kreidekreis.
 struct SpotThumb: View {
     let photo: Data?
     let kind: FindingKind
@@ -261,7 +260,7 @@ struct SpotTitle: View {
     }
 }
 
-/// Zeile der Wandliste (Grundstil Kreidekreis): Foto mit Kreidekreis, Raum und Stelle, Stempel mit Stufen-Treppe;
+/// Zeile der Wandliste: Foto mit feinem Kreidekreis, Raum und Stelle, Stufe als Pille mit Treppe;
 /// rechts die Entwicklung in Worten und seit wann die Stelle beobachtet wird. Keine Zentimeter.
 struct SpotRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -288,7 +287,7 @@ struct SpotRow: View {
             }
             Text(since).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
             if spot.isCheckDue {
-                Text(T("spot.due")).font(Style.label(11, relativeTo: .caption2)).foregroundStyle(Style.accent)
+                Text(T("spot.due")).font(Style.label(12, relativeTo: .caption)).foregroundStyle(Style.accentText)
             }
         }
         .fixedSize(horizontal: false, vertical: true)

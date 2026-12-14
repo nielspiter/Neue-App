@@ -8,7 +8,7 @@
 "common.save" = "Sichern";
 "common.done" = "Fertig";
 "q.welcome.title" = "Fleck an der Wand? Schnell einschätzen, was es sein könnte.";
-"q.welcome.sub" = "Wandklar schätzt aus einem Foto ein, ob es nach Schimmel, Feuchte oder einem Bauschaden aussieht, und begleitet dich, bis die Stelle weg ist.";
+"q.welcome.sub" = "Murento schätzt aus einem Foto ein, ob es nach Schimmel, Feuchte oder einem Bauschaden aussieht, und begleitet dich, bis die Stelle weg ist.";
 "q.welcome.b1" = "Einschätzung mit möglicher Ursache, grober Größe und Dringlichkeit";
 "q.welcome.b2" = "Fotoverlauf je Stelle: Wächst es oder wird es kleiner?";
 "q.welcome.b3" = "Lüftungsplan und fertige Mängelanzeige für den Vermieter";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Straße, PLZ und Ort]";
 "pdf.photos" = "Fotos der Stelle (%d)";
 "pdf.area" = "%@, grob aus dem Foto geschätzt";
-"pdf.footer" = "Fotos und Flächen sind Einschätzungen aus Fotos (Wandklar), kein Gutachten.";
+"pdf.footer" = "Fotos und Flächen sind Einschätzungen aus Fotos (Murento), kein Gutachten.";
 "pdf.filename" = "Maengelanzeige";
 "area.range.cm2" = "ca. %@–%@ cm²";
 "area.range.m2" = "ca. %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Schieber zwischen altem und neuem Foto";
 "home.status" = "%@ offen · %@ wird kleiner · %@ erledigt";
 "air.now.inside" = "Innen zuletzt %@ %% bei %@ °C. Trag die Werte von draußen ein (Wetterbericht oder Thermometer).";
-"air.now.empty" = "Trag zuerst einen Innenwert vom Hygrometer ein. Dann rechnet Wandklar aus, ob Lüften gerade Feuchte hinausbringt.";
+"air.now.empty" = "Trag zuerst einen Innenwert vom Hygrometer ein. Dann rechnet Murento aus, ob Lüften gerade Feuchte hinausbringt.";
 "verdict.high" = "%@";
 "verdict.medium" = "Wahrscheinlich %@";
 "verdict.low" = "%@? Bitte genauer ansehen";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Erledigte Stellen";
 "profile.data.photos" = "Fotos im Verlauf";
 "profile.data.footer" = "Stellen, Fotos und Messwerte liegen nur auf diesem iPhone. Löschen kannst du alles weiter unten.";
-"profile.limits" = "Was Wandklar nicht kann";
+"profile.limits" = "Was Murento nicht kann";
 "profile.limits.1" = "Aus einem Foto ist Schimmel immer nur ein Verdacht. Sicher ist erst eine Prüfung vor Ort.";
 "profile.limits.2" = "Die Größe aus Fotos ist grob. Für genaue Zahlen selbst nachmessen.";
 "profile.limits.3" = "Bei Beschwerden wie Husten oder Atemnot ersetzt die App keinen Arzt.";

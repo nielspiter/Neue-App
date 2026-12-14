@@ -3,7 +3,7 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Start (Prüfen), Grundstil Kreidekreis, Entwurf „Wandliste ehrlich + Raumwahl beim ersten Start (Runde 2)“:
+/// Start (Prüfen) nach dem Projektstandard Design, Aufbau aus dem Entwurf „Wandliste ehrlich + Raumwahl beim ersten Start“:
 /// Zustand der Wohnung als große Zahl, fälliges Kontrollfoto als ein Knopf, darunter die Wandliste (Trend in Worten,
 /// keine Zentimeter) und die Kontroll-Leiste der nächsten 14 Tage. Beim allerersten Start: erst den Raum wählen.
 struct HomeView: View {
@@ -50,7 +50,7 @@ struct HomeView: View {
     // MARK: Wiederkehrende Nutzung: Wandliste
 
     @ViewBuilder private var wallList: some View {
-        MonoLabel(text: T("home.lab", countText(open.count), Date.now.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale))))
+        SmallHeading(text: T("home.lab", countText(open.count), Date.now.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale))))
         headline.padding(.top, 10).padding(.bottom, 4)
         if let next = due.first {
             Text(T("home.due.line", next.title))
@@ -67,12 +67,15 @@ struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 12)
         }
-        Hairline()
-        ForEach(open) { spot in
-            Button { onOpen(spot) } label: { SpotRow(spot: spot) }.buttonStyle(.plain)
-        }
         if !open.isEmpty {
-            checkBand.padding(.top, 14)
+            VStack(spacing: 0) {
+                ForEach(open) { spot in
+                    Button { onOpen(spot) } label: { SpotRow(spot: spot) }.buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .softCard(padding: 0)
+            checkBand.softCard().padding(.top, 14)
         }
         if spots.contains(where: \.isResolved) {
             Text(T("home.status", "\(open.count)", "\(improving)", "\(spots.filter(\.isResolved).count)"))
@@ -81,7 +84,8 @@ struct HomeView: View {
                 .padding(.top, 14)
         }
         PhotosPicker(selection: $pickerItem, matching: .images) {
-            Text(T("home.library.link")).font(Style.text(15, relativeTo: .subheadline)).underline().foregroundStyle(Style.ink)
+            Label(T("home.library.link"), systemImage: "photo.on.rectangle")
+                .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.accentText)
                 .frame(minHeight: 44, alignment: .leading)
         }
         .buttonStyle(.plain)
@@ -104,13 +108,9 @@ struct HomeView: View {
             words = T("home.head.none")
         }
         return HStack(alignment: .lastTextBaseline, spacing: 12) {
-            Text("\(number)")
-                .font(Style.display(86))
-                .foregroundStyle(Style.accent)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
+            BigNumber(value: number, tint: Style.accent)
             Text(words)
-                .font(Style.display(30, relativeTo: .title))
+                .font(Style.display(30, relativeTo: .title2))
                 .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -138,11 +138,11 @@ struct HomeView: View {
             return date.formatted(.dateTime.day().month(.defaultDigits).locale(AppLanguage.locale))
         }
         return VStack(alignment: .leading, spacing: 6) {
-            MonoLabel(text: T("home.band"))
+            SmallHeading(text: T("home.band"))
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(0..<14, id: \.self) { day in
-                    Rectangle()
-                        .fill(dueDays.contains(day) ? Style.accent : Style.line)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(dueDays.contains(day) ? Style.accent : Style.accentTint)
                         .frame(maxWidth: .infinity)
                         .frame(height: day == 0 ? 26 : 12)
                 }
@@ -163,9 +163,9 @@ struct HomeView: View {
     // MARK: Erster Start: Raum wählen
 
     @ViewBuilder private var firstStart: some View {
-        MonoLabel(text: T("home.first.lab")).padding(.top, 14)
+        SmallHeading(text: T("home.first.lab")).padding(.top, 14)
         Text(T("home.first.question"))
-            .font(Style.display(40))
+            .font(Style.display(34, relativeTo: .largeTitle))
             .foregroundStyle(Style.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)

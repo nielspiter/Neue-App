@@ -8,7 +8,7 @@
 "common.save" = "Bewaren";
 "common.done" = "Klaar";
 "q.welcome.title" = "Een vlek op de muur? Zie snel wat het zou kunnen zijn.";
-"q.welcome.sub" = "Wandklar schat aan de hand van één foto in of het op schimmel, vocht of bouwschade lijkt, en helpt je tot de plek weg is.";
+"q.welcome.sub" = "Murento schat aan de hand van één foto in of het op schimmel, vocht of bouwschade lijkt, en helpt je tot de plek weg is.";
 "q.welcome.b1" = "Inschatting met mogelijke oorzaak, globale grootte en urgentie";
 "q.welcome.b2" = "Fotoverloop per plek: wordt het groter of kleiner?";
 "q.welcome.b3" = "Ventilatieplan en een kant-en-klare gebrekenmelding voor de verhuurder";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Straat, postcode en plaats]";
 "pdf.photos" = "Foto's van de plek (%d)";
 "pdf.area" = "%@, globaal geschat op basis van de foto";
-"pdf.footer" = "Foto's en oppervlaktes zijn inschattingen op basis van foto's (Wandklar), geen deskundigenrapport.";
+"pdf.footer" = "Foto's en oppervlaktes zijn inschattingen op basis van foto's (Murento), geen deskundigenrapport.";
 "pdf.filename" = "Gebrekenmelding";
 "area.range.cm2" = "ca. %@–%@ cm²";
 "area.range.m2" = "ca. %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Schuifregelaar tussen oude en nieuwe foto";
 "home.status" = "%@ open · %@ wordt kleiner · %@ opgelost";
 "air.now.inside" = "Binnen laatst %@ %% bij %@ °C. Vul de buitenwaarden in (weerbericht of thermometer).";
-"air.now.empty" = "Vul eerst een binnenmeting van je hygrometer in. Dan berekent Wandklar of luchten nu vocht naar buiten brengt.";
+"air.now.empty" = "Vul eerst een binnenmeting van je hygrometer in. Dan berekent Murento of luchten nu vocht naar buiten brengt.";
 "verdict.high" = "%@";
 "verdict.medium" = "Waarschijnlijk %@";
 "verdict.low" = "%@? Kijk er nog eens goed naar";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Opgeloste plekken";
 "profile.data.photos" = "Foto's in het verloop";
 "profile.data.footer" = "Plekken, foto's en metingen worden alleen op deze iPhone bewaard. Verderop kun je alles verwijderen.";
-"profile.limits" = "Wat Wandklar niet kan";
+"profile.limits" = "Wat Murento niet kan";
 "profile.limits.1" = "Op basis van een foto is schimmel altijd alleen een vermoeden. Pas een inspectie ter plaatse geeft zekerheid.";
 "profile.limits.2" = "De grootte op basis van foto's is globaal. Meet zelf na voor exacte getallen.";
 "profile.limits.3" = "Heb je klachten zoals hoesten of kortademigheid, dan vervangt de app geen arts.";

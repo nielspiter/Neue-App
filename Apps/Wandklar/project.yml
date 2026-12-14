@@ -29,21 +29,14 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Wandklar
+        CFBundleDisplayName: Murento
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        # Grundstil „Kreidekreis“: Schriften aus Resources/Fonts (SIL OFL 1.1, Lizenz in Resources/Fonts/OFL.txt).
-        UIAppFonts:
-          - BricolageGrotesque-Bold.ttf
-          - BricolageGrotesque-ExtraBold.ttf
-          - AtkinsonHyperlegible-Regular.ttf
-          - AtkinsonHyperlegible-Bold.ttf
-          - IBMPlexMono-Medium.ttf
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Wandklar fotografiert Flecken an Wand und Decke, um Schimmel, Feuchte und Bauschäden einzuschätzen."
+        NSCameraUsageDescription: "Murento fotografiert Flecken an Wand und Decke, um Schimmel, Feuchte und Bauschäden einzuschätzen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

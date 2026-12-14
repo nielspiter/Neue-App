@@ -8,7 +8,7 @@
 "common.save" = "Guardar";
 "common.done" = "Concluído";
 "q.welcome.title" = "Uma mancha na parede? Descobre depressa o que pode ser.";
-"q.welcome.sub" = "A partir de uma foto, o Wandklar avalia se parece bolor, humidade ou um dano no edifício, e acompanha-te até a zona desaparecer.";
+"q.welcome.sub" = "A partir de uma foto, o Murento avalia se parece bolor, humidade ou um dano no edifício, e acompanha-te até a zona desaparecer.";
 "q.welcome.b1" = "Avaliação com causa possível, tamanho aproximado e urgência";
 "q.welcome.b2" = "Histórico de fotos por zona: está a crescer ou a diminuir?";
 "q.welcome.b3" = "Plano de arejamento e comunicação de defeito pronta para o senhorio";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Rua, código postal e localidade]";
 "pdf.photos" = "Fotos da zona (%d)";
 "pdf.area" = "%@, estimativa aproximada a partir da foto";
-"pdf.footer" = "Fotos e áreas são estimativas a partir de fotos (Wandklar), não um relatório pericial.";
+"pdf.footer" = "Fotos e áreas são estimativas a partir de fotos (Murento), não um relatório pericial.";
 "pdf.filename" = "Comunicacao de defeito";
 "area.range.cm2" = "aprox. %@–%@ cm²";
 "area.range.m2" = "aprox. %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Controlo deslizante entre a foto antiga e a nova";
 "home.status" = "%@ abertas · %@ a diminuir · %@ resolvidas";
 "air.now.inside" = "Dentro, da última vez %@ %% a %@ °C. Introduz os valores exteriores (previsão do tempo ou termómetro).";
-"air.now.empty" = "Primeiro, regista uma medição interior do teu higrómetro. Depois, o Wandklar calcula se arejar agora faz sair humidade.";
+"air.now.empty" = "Primeiro, regista uma medição interior do teu higrómetro. Depois, o Murento calcula se arejar agora faz sair humidade.";
 "verdict.high" = "%@";
 "verdict.medium" = "Provavelmente %@";
 "verdict.low" = "%@? Observa com mais atenção";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Zonas resolvidas";
 "profile.data.photos" = "Fotos no histórico";
 "profile.data.footer" = "Zonas, fotos e medições estão guardadas apenas neste iPhone. Podes eliminar tudo mais abaixo.";
-"profile.limits" = "O que o Wandklar não consegue fazer";
+"profile.limits" = "O que o Murento não consegue fazer";
 "profile.limits.1" = "A partir de uma foto, o bolor é sempre apenas uma suspeita. Só uma inspeção no local dá certeza.";
 "profile.limits.2" = "O tamanho a partir de fotos é aproximado. Para números exatos, mede tu mesmo.";
 "profile.limits.3" = "Se tiveres sintomas como tosse ou falta de ar, a app não substitui um médico.";

@@ -24,7 +24,7 @@ struct AirView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // Grundstil Kreidekreis, Entwurf „Lüft-Band des Tages“: heute zuerst, dann die Frage des Augenblicks und der Plan.
+                    // Projektstandard Design, Aufbau aus dem Entwurf „Lüft-Band des Tages“: heute zuerst, dann die Frage des Augenblicks und der Plan.
                     dayBand
                     whyItWorks
                     airNowCard
@@ -63,14 +63,11 @@ struct AirView: View {
         let done = AiringLog.doneHours().intersection(plan.hours)
         let next = nextOpenSlot(done: done)
         return VStack(alignment: .leading, spacing: 0) {
-            MonoLabel(text: T("air.band.lab"))
+            SmallHeading(text: T("air.band.lab"))
             HStack(alignment: .lastTextBaseline, spacing: 12) {
-                Text("\(done.count)")
-                    .font(Style.display(86))
-                    .foregroundStyle(Style.ink)
-                    .lineLimit(1)
+                BigNumber(value: done.count, tint: Style.accent)
                 Text(T("air.band.of", "\(plan.perDay)"))
-                    .font(Style.display(30, relativeTo: .title))
+                    .font(Style.display(30, relativeTo: .title2))
                     .foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -79,7 +76,10 @@ struct AirView: View {
             .padding(.top, 8)
             band(done: done)
                 .padding(.top, 14)
-                .padding(.bottom, 18)
+                .padding(.bottom, 4)
+                .softCard()
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             Button {
                 guard let next else { return }
                 AiringLog.toggle(hour: next, plan: plan)
@@ -113,21 +113,21 @@ struct AirView: View {
                 ForEach(plan.hours, id: \.self) { hour in
                     Group {
                         if done.contains(hour) {
-                            Rectangle().fill(Style.accent)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.accent)
                         } else {
-                            Rectangle().strokeBorder(Style.accent, lineWidth: Style.stroke)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.accentTint)
                         }
                     }
                     .frame(width: 14, height: 52)
                     .offset(x: x(Double(hour)), y: 8)
                     Text(String(format: "%d:00", hour))
-                        .font(Style.label(11, relativeTo: .caption2))
+                        .font(Style.label(11, relativeTo: .caption))
                         .foregroundStyle(Style.mute)
                         .fixedSize()
                         .offset(x: x(Double(hour)), y: 66)
                 }
                 if nowHour >= 6 && nowHour <= 24 {
-                    Rectangle().fill(Style.chalk)
+                    Capsule().fill(Style.ink)
                         .frame(width: 2, height: 68)
                         .offset(x: x(nowHour) + 6, y: 0)
                 }
@@ -141,7 +141,7 @@ struct AirView: View {
     /// „So wirkt es“: drei nummerierte Sätze.
     private var whyItWorks: some View {
         VStack(alignment: .leading, spacing: 2) {
-            MonoLabel(text: T("air.why"))
+            SmallHeading(text: T("air.why"))
             NumberedList(items: [T("air.why.1"), T("air.why.2"), T("air.why.3")])
         }
     }
@@ -317,7 +317,7 @@ struct AirView: View {
         let current = plan
         for (index, hour) in current.hours.enumerated() {
             await Reminders.scheduleDaily(id: AiringLog.reminderIDs[index], hour: hour, minute: 0,
-                                          title: "Wandklar", body: T("rem.air", "\(current.minutes)"))
+                                          title: AppRecipe.config.displayName, body: T("rem.air", "\(current.minutes)"))
         }
     }
 }

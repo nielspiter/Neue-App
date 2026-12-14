@@ -8,7 +8,7 @@
 "common.save" = "Enregistrer";
 "common.done" = "Terminé";
 "q.welcome.title" = "Une tache sur le mur ? Découvre vite ce que ça pourrait être.";
-"q.welcome.sub" = "À partir d'une photo, Wandklar évalue si ça ressemble à de la moisissure, de l'humidité ou un dégât du bâti, et t'accompagne jusqu'à ce que la zone ait disparu.";
+"q.welcome.sub" = "À partir d'une photo, Murento évalue si ça ressemble à de la moisissure, de l'humidité ou un dégât du bâti, et t'accompagne jusqu'à ce que la zone ait disparu.";
 "q.welcome.b1" = "Évaluation avec cause possible, taille approximative et urgence";
 "q.welcome.b2" = "Historique photo par zone : ça grandit ou ça diminue ?";
 "q.welcome.b3" = "Plan d'aération et lettre de signalement prête pour le propriétaire";
@@ -350,7 +350,7 @@
 "pdf.address.placeholder" = "[Rue, code postal et ville]";
 "pdf.photos" = "Photos de la zone (%d)";
 "pdf.area" = "%@, estimation approximative d'après photo";
-"pdf.footer" = "Les photos et surfaces sont des estimations d'après photo (Wandklar), pas une expertise.";
+"pdf.footer" = "Les photos et surfaces sont des estimations d'après photo (Murento), pas une expertise.";
 "pdf.filename" = "Lettre de signalement";
 "area.range.cm2" = "env. %@–%@ cm²";
 "area.range.m2" = "env. %@–%@ m²";
@@ -394,7 +394,7 @@
 "compare.slider" = "Curseur entre l'ancienne et la nouvelle photo";
 "home.status" = "%@ en cours · %@ en diminution · %@ réglées";
 "air.now.inside" = "Dernière mesure intérieure : %@ %% à %@ °C. Saisis les valeurs extérieures (météo ou thermomètre).";
-"air.now.empty" = "Saisis d'abord une mesure intérieure de ton hygromètre. Wandklar calcule ensuite si aérer évacue l'humidité en ce moment.";
+"air.now.empty" = "Saisis d'abord une mesure intérieure de ton hygromètre. Murento calcule ensuite si aérer évacue l'humidité en ce moment.";
 "verdict.high" = "%@";
 "verdict.medium" = "Probablement : %@";
 "verdict.low" = "%@ ? Regarde de plus près";
@@ -427,7 +427,7 @@
 "profile.data.resolved" = "Zones réglées";
 "profile.data.photos" = "Photos dans l'historique";
 "profile.data.footer" = "Les zones, photos et mesures sont enregistrées uniquement sur cet iPhone. Tu peux tout supprimer plus bas.";
-"profile.limits" = "Ce que Wandklar ne peut pas faire";
+"profile.limits" = "Ce que Murento ne peut pas faire";
 "profile.limits.1" = "Sur une photo, la moisissure n'est toujours qu'une suspicion. Seule une vérification sur place est sûre.";
 "profile.limits.2" = "La taille d'après photo est approximative. Pour des chiffres exacts, mesure toi-même.";
 "profile.limits.3" = "En cas de symptômes comme la toux ou un essoufflement, l'app ne remplace pas un médecin.";

@@ -163,8 +163,8 @@ struct SpotDetailView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 SpotThumb(photo: check.photo, kind: spot.kind, size: 76)
                                     .overlay {
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .strokeBorder(selected?.id == check.id ? theme.accent : .clear, lineWidth: 3)
+                                        RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous)
+                                            .strokeBorder(selected?.id == check.id ? Style.accent : .clear, lineWidth: 2)
                                     }
                                 Text(check.date.formatted(.dateTime.day().month(.abbreviated)))
                                     .font(theme.font(.caption, weight: .semibold))
@@ -179,12 +179,12 @@ struct SpotDetailView: View {
                     if !spot.isResolved {
                         Button(action: onRecheck) {
                             VStack(spacing: 6) {
-                                Image(systemName: "camera.fill").font(.system(size: 20, weight: .bold))
+                                Image(systemName: "camera").font(.system(size: 20, weight: .regular))
                                 Text(T("spot.recheck.short")).font(theme.font(.caption, weight: .semibold))
                             }
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Style.accentText)
                             .frame(width: 76, height: 76)
-                            .background(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                            .background(Style.accentTint, in: RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("a11y.recheck", spot.title))
@@ -193,7 +193,7 @@ struct SpotDetailView: View {
             }
             if let next = spot.nextCheckAt, !spot.isResolved {
                 Label(T("spot.next", next.formatted(date: .abbreviated, time: .omitted)), systemImage: "calendar")
-                    .font(theme.font(.footnote)).foregroundStyle(spot.isCheckDue ? Style.accent : .secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(spot.isCheckDue ? Style.accentText : .secondary)
             }
         }
     }
