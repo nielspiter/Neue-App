@@ -1,0 +1,132 @@
+import Foundation
+import Observation
+
+/// Lernstand, nur auf dem iPhone (eine JSON-Datei im App-Ordner, kein Konto, kein Netz).
+struct LearningData: Codable, Equatable {
+    var cards: [String: CardState] = [:]
+    var exams: [ExamRecord] = []
+    /// Tage, an denen eine Etappe geschafft wurde (für die Serie).
+    var doneDays: [Date] = []
+    var examDate: Date?
+    var signPhotosUsed = 0
+}
+
+struct ExamRecord: Codable, Equatable, Identifiable {
+    var id = UUID()
+    let date: Date
+    let errorPoints: Int
+    let passed: Bool
+    /// Fehlerpunkte je Thema.
+    let byTopic: [String: Int]
+}
+
+@MainActor @Observable
+final class LearningStore {
+    private(set) var data: LearningData
+    private(set) var bank: [Question]
+    private let url: URL?
+
+    init(bank: [Question], url: URL? = LearningStore.defaultURL) {
+        self.bank = bank
+        self.url = url
+        if let url, let raw = try? Data(contentsOf: url), let d = try? JSONDecoder().decode(LearningData.self, from: raw) {
+            data = d
+        } else {
+            data = LearningData()
+        }
+    }
+
+    nonisolated static var defaultURL: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("vorfahrt-lernstand.json")
+    }
+
+    /// Sprache gewechselt: gleiche Kennungen, neue Texte.
+    func reload(bank: [Question]) { self.bank = bank }
+
+    func state(_ id: String) -> CardState { data.cards[id] ?? CardState() }
+
+    func record(_ q: Question, correct: Bool, now: Date = .now) {
+        data.cards[q.id] = Leitner.answer(state(q.id), correct: correct, now: now)
+        save()
+    }
+
+    func toggleFlag(_ q: Question) {
+        var s = state(q.id); s.flagged.toggle(); data.cards[q.id] = s; save()
+    }
+
+    func finishLeg(now: Date = .now) {
+        let day = Calendar.current.startOfDay(for: now)
+        if !data.doneDays.contains(day) { data.doneDays.append(day); save() }
+    }
+
+    func addExam(questions: [Question], wrong: [Question], now: Date = .now) -> ExamRecord {
+        let r = ExamRules.evaluate(wrong: wrong)
+        var by: [String: Int] = [:]
+        for q in wrong { by[q.topic.rawValue, default: 0] += q.points }
+        let rec = ExamRecord(date: now, errorPoints: r.errorPoints, passed: r.passed, byTopic: by)
+        data.exams.append(rec)
+        for q in questions { record(q, correct: !wrong.contains(q), now: now) }
+        save()
+        return rec
+    }
+
+    func setExamDate(_ d: Date?) { data.examDate = d; save() }
+    func useSignPhoto() { data.signPhotosUsed += 1; save() }
+
+    // MARK: Auswertungen
+
+    var counts: [Stage: Int] { Leitner.counts(data.cards, ids: bank.map(\.id)) }
+
+    func counts(topic: Topic) -> [Stage: Int] {
+        Leitner.counts(data.cards, ids: bank.filter { $0.topic == topic }.map(\.id))
+    }
+
+    var daysLeft: Int? {
+        guard let d = data.examDate else { return nil }
+        let cal = Calendar.current
+        return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: .now), to: cal.startOfDay(for: d)).day ?? 0)
+    }
+
+    var dueQuestions: [Question] { bank.filter { Leitner.isDue(state($0.id), now: .now) } }
+    var newQuestions: [Question] { bank.filter { state($0.id).stage == .new } }
+    var flagged: [Question] { bank.filter { state($0.id).flagged } }
+
+    var todayPlan: DailyPlan.Leg {
+        DailyPlan.today(newLeft: newQuestions.count, due: dueQuestions.count, daysLeft: daysLeft)
+    }
+
+    /// Fragen der heutigen Etappe: erst Wiederholungen, dann neue (Themen gemischt).
+    func todayQuestions() -> [Question] {
+        let p = todayPlan
+        var rng = SeededRNG(seed: UInt64(Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 1))
+        return Array(dueQuestions.shuffled(using: &rng).prefix(p.review))
+            + Array(newQuestions.shuffled(using: &rng).prefix(p.fresh))
+    }
+
+    func questions(topic: Topic) -> [Question] { bank.filter { $0.topic == topic } }
+
+    /// Fragen zu einem Verkehrszeichen (Nummer ohne Zusatz, z. B. "274" für "274-30").
+    func questions(sign: String) -> [Question] {
+        let base = sign.split(separator: "-").first.map(String.init) ?? sign
+        return bank.filter { $0.sign == base }
+    }
+
+    var readiness: Readiness.Estimate { Readiness.estimate(bank: bank, states: data.cards) }
+
+    var streak: Int {
+        let cal = Calendar.current
+        let days = Set(data.doneDays.map { cal.startOfDay(for: $0) })
+        var d = cal.startOfDay(for: .now)
+        if !days.contains(d) { d = cal.date(byAdding: .day, value: -1, to: d)! }
+        var n = 0
+        while days.contains(d) { n += 1; d = cal.date(byAdding: .day, value: -1, to: d)! }
+        return n
+    }
+
+    private func save() {
+        guard let url else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if let raw = try? JSONEncoder().encode(data) { try? raw.write(to: url, options: .atomic) }
+    }
+}
