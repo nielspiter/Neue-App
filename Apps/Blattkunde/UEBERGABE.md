@@ -17,3 +17,14 @@ Nächste Schritte (Reihenfolge):
 - Astra-Entwurfslauf `frage-design-pflanzen-entwurf-1` gestartet (Workflow „Konzept-Gegenlesen“ per workflow_dispatch, da [skip ci] den Push-Auslöser unterdrückt). Ergebnis auf cznay1 unter docs/qualitaet/gegenlesen/ (Datei mit „pflanzen-entwurf-1“ im Namen).
 - Nächste Runde: Astra-Ergebnisse abholen (frage-design-pflanzen-entwurf-1, frage-name-pflanzen-1; Warteschlange lang), Astra-HTML rendern, gemeinsame Bewertung Name/Symbol/Design (bis 3 Runden), abstimmung.md; dann Bau mit Platz 1 (entwuerfe/v2, Stil Herbarbeleg) und Gewinner-Name.
 - Entwürfe neu erzeugen: `python3 entwuerfe/v1/gen.py && python3 entwuerfe/v1/render.py` (Playwright vorhanden).
+
+## Übergabe an „1 App-Programmierung › Pflanzen bestimmen (Teil 2)“ (14.12.2026 22:10 Wien, Konto 2)
+Teil 1 ist voll (Tokens). Stand: Leitbild, Soll (inkl. „Marke und Gestaltung“), Entwürfe v1 + v2 (Platz 1 je Bildschirm = Empfehlung, Stil Herbarbeleg,
+entwuerfe/v2/tafeln/empfehlung-herbar.png), Bewertung (bewertung.md), Namen Claude (marke/namen-claude.md: Specimo, Folivo, Herbaro), 3 Symbole (marke/).
+Astra-Aufträge offen in docs/qualitaet/gegenlesen/anfrage.txt (cznay1): frage-design-pflanzen-entwurf-1 (Zeile ~144), frage-name-pflanzen-1 (Zeile ~221); noch kein Ergebnis.
+Nach auftraege.md 22:00: bis zur Astra-Antwort mit dem vorläufigen Claude-Ergebnis weiterarbeiten → **vorläufiger Name Specimo**, Symbol „merkmal“.
+Nächster Schritt = BAU: Ordner (Apps/Specimo oder Blattkunde behalten, bis der Name feststeht – Ordnername nur einmal ändern), XcodeGen project.yml, Recipe.swift,
+Theme zentral (Werte aus entwuerfe/v2/stile.json „herbar“), Bildschirme nach Platz 1, proxy/src/recipes/pflanzen.ts, 8 Sprachen + Sprachwahl,
+check_strings, Kern nicht ändern; Vorlage: docs/NEUE_APP_HINZUFUEGEN.md und eine fortgeschrittene Konto-2-App (z. B. claude/fundwert-leitbild).
+Astra-Ergebnisse, sobald da: rendern (entwuerfe/astra/), gemeinsame Bewertung, abstimmung.md, Platz 1 ggf. tauschen (Theme zentral).
+Wecker: „Wecker › Pflanzen bestimmen (stündlich)“ zeigt jetzt auf Teil 2.
