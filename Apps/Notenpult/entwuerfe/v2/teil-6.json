@@ -1,0 +1,51 @@
+{
+ "nr": 6,
+ "titel": "Fortschritt bis zum Auftritt",
+ "varianten": [
+  {
+   "v": 2,
+   "name": "Countdown und Tempo-Leisten",
+   "text": "Große leichte 41 (Tage bis zum Vorspiel), Takt-Streifen, je Abschnitt eine feine Tempo-Leiste bis ♩ 120 mit Stand, ehrliche Prognose und ein Hauptknopf 'Takte 9–16 üben'. Statt Stufen-Balken, Kurs-Karten und Abzeichen: der eigene Auftritt und echte Tempi.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "c Diagrammart",
+     "d Lage/Form der Hauptknöpfe",
+     "e Gruppierung/Menge",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": true
+  },
+  {
+   "v": 3,
+   "name": "Fahrplan-Zeitachse",
+   "text": "Senkrechte Zeitachse von 'Erledigt' über 'Diese Woche' bis zum 24. Jänner, jede Woche mit Ziel-Tempo und einem Mini-Takt-Streifen der Abschnitte im Fokus, Knopf 'Fahrplan anpassen'. Ein Plan bis zum Termin statt Lernpfad mit gesperrten Kursen.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "b Anordnung",
+     "c Diagrammart",
+     "e Gruppierung/Menge",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": false
+  },
+  {
+   "v": 4,
+   "name": "Fünf Tempo-Treppen",
+   "text": "Je Abschnitt eine eigene Tempo-Treppe (15 Stufen von ♩ 60 bis 120), heutiger Abschnitt hervorgehoben, ehrliche Einschätzung 'Knapp, aber machbar' und zwei Knöpfe unten (Datum / Heute üben). Vergleicht Abschnitte statt Kurse und Abzeichen.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "b Anordnung",
+     "c Diagrammart",
+     "d Lage/Form der Hauptknöpfe",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": false
+  }
+ ]
+}

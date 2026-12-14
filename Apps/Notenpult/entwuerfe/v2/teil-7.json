@@ -1,0 +1,48 @@
+{
+ "nr": 7,
+ "titel": "Profil",
+ "varianten": [
+  {
+   "v": 2,
+   "name": "Gruppierte Einstellungen",
+   "text": "Ruhige Gruppen: Instrument, Stimmton, Erinnerung mit Schalter, Sprache als Auswahl-Pillen (Wie das iPhone + 8 Sprachen), NotaVolta Plus als Fläche mit Preis, kostenlosem Umfang, 'jederzeit kündbar' und 'Käufe wiederherstellen', Datenschutz-Satz. Kein Avatar, kein Konto, kein 'Premium aktiv'-Balken.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "b Anordnung",
+     "d Lage/Form der Hauptknöpfe",
+     "e Gruppierung/Menge"
+    ]
+   },
+   "eigene_empfehlung": true
+  },
+  {
+   "v": 3,
+   "name": "Instrument und Uhrzeit groß",
+   "text": "Instrument und Erinnerungszeit als große leichte Werte mit Wochentags-Punkten, Sprachen in eigener Schreibweise als zweispaltige Liste, Plus als ehrlicher Textabsatz mit Preisen. Statt Namens-Avatar und Konto-Menü die Dinge, die beim Üben zählen.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "b Anordnung",
+     "e Gruppierung/Menge",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": false
+  },
+  {
+   "v": 4,
+   "name": "Sprach-Blatt",
+   "text": "Kompakte Werte-Liste (Plus mit Preis direkt sichtbar) und geöffnetes Blatt 'Sprache' mit 'Wie das iPhone – jetzt Deutsch' und 8 Sprachen in eigener Schreibweise. Zeigt den Sprachwechsel als vertrauten iOS-Ablauf statt Konto-/Abmelden-Liste.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "b Anordnung",
+     "d Lage/Form der Hauptknöpfe",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": false
+  }
+ ]
+}

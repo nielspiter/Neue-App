@@ -1,0 +1,50 @@
+{
+ "nr": 5,
+ "titel": "Tagebuch",
+ "varianten": [
+  {
+   "v": 2,
+   "name": "Woche und Einheiten",
+   "text": "Oben die Übezeit der letzten 7 Tage als große leichte Zahl mit schmalen Tagesbalken und Ziellinie, darunter die Einheiten als ruhige Liste mit Abschnitt, Tempo-Schritt und eingerückter Lehrer-Notiz. Statt Serie, Sternen und Kacheln wie bei Simply Piano zählen Minuten und Tempo.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "c Diagrammart",
+     "e Gruppierung/Menge",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": false
+  },
+  {
+   "v": 3,
+   "name": "Tempo-Verlauf",
+   "text": "Hauptelement ist die Tempo-Treppe eines Abschnitts über die letzten Einheiten (♩ 60 → 76, Ziel 120 gestrichelt), darunter angeheftet die Lehrer-Notiz und die Einheiten mit 'x von y sauber'. Zeigt echten Übe-Fortschritt statt Serie und Sterne.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "b Anordnung",
+     "c Diagrammart",
+     "e Gruppierung/Menge",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": true
+  },
+  {
+   "v": 4,
+   "name": "Tag für Tag",
+   "text": "Tagesleiste mit Mini-Minutenbalken, darunter ein ausgewählter Tag: große Minutenzahl, Takt-Streifen mit den an diesem Tag geübten Abschnitten, Tempo je Abschnitt, Notiz und Knopf 'Notiz zu diesem Tag'. Tagesansicht statt Liste gespielter Lieder mit Sternen.",
+   "abstand": {
+    "aufbau_anders": [
+     "a Hauptelement",
+     "b Anordnung",
+     "c Diagrammart",
+     "d Lage/Form der Hauptknöpfe",
+     "f Aufteilung"
+    ]
+   },
+   "eigene_empfehlung": false
+  }
+ ]
+}
