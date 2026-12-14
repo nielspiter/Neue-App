@@ -46,7 +46,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 
 ## Nächster Schritt
 1. Gegenlesen auf Übersetzungsfehler erledigt (14.12., zweites Modell): kein sicherer Fehler; `frame()` vorsorglich in `frameCamera()` umbenannt.
-2. Prüflauf 49290279717 auswerten (Auftrag 13.12. gilt als Ja für einen Lauf je Testversion); bei Fehlern beheben, dann Testversion; `scripts/aktive_apps.txt` nennt auf diesem Zweig nur JagdKarte (BAUHANDBUCH, fest). Lauf 49290014740 abgebrochen (baute fremde Apps), neuer Lauf 49290279717.
+2. **Prüflauf 49290279717 grün** (Bau + 7 Tests, 14.12.). App-ID com.nielspiter.jagdkarte angelegt (apple-setup). **App-Eintrag in App Store Connect fehlt** → Frage `jagdkarte-appstore-eintrag` an den Inhaber; danach `testflight.yml` mit app=JagdKarte starten. Früher: Prüflauf auswerten (Auftrag 13.12. gilt als Ja für einen Lauf je Testversion); bei Fehlern beheben, dann Testversion; `scripts/aktive_apps.txt` nennt auf diesem Zweig nur JagdKarte (BAUHANDBUCH, fest). Lauf 49290014740 abgebrochen (baute fremde Apps), neuer Lauf 49290279717.
 3. Wahl des Inhabers je Bildschirm einarbeiten, sobald sie kommt (Entwurfsseite oben).
 4. Danach: Wind-Vorhersage (WeatherKit, braucht Fähigkeit an der App-ID → Inhaber/Steuerung), geprüfte Jagdzeiten-Tabellen je Land,
    Einrichtung auf der Karte verschieben, Abschuss bearbeiten, Sicherung wieder einlesen.
