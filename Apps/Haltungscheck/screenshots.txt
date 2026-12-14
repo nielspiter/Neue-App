@@ -4,10 +4,10 @@
 1b-uebungen -shotStage 0 -shotQuestion 2
 2-plan -shotStage 1 -seedDemo YES
 3-training -shotStage 2 -seedDemo YES
-5-korrekturen -shotStage 2 -seedDemo YES -startTab faults
-6-verlauf -shotStage 2 -seedDemo YES -startTab progress
+3b-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES
+5-verlauf -shotStage 2 -seedDemo YES -startTab history
+6-ich -shotStage 2 -seedDemo YES -startTab me
 7-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES
-8-profil -shotStage 2 -seedDemo YES -startTab profile
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 4b-nicht-beurteilbar -shotStage 2 -seedDemo YES -shotView notjudge
 4c-nur-figur -shotStage 2 -seedDemo YES -shotView figure
@@ -15,9 +15,9 @@
 4e-selbstausloeser -shotStage 2 -seedDemo YES -shotView timer
 3c-training-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 4f-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotView result -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-6b-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+6b-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-10-training-dunkel -shotStage 2 -seedDemo YES -startTab train
+10-training-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES
 light
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES

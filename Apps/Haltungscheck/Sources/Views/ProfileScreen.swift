@@ -7,6 +7,7 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(WorkoutSession.self) private var session
     @AppStorage("haltungscheck.reminders.drill") private var drillReminder = false
     @AppStorage("haltungscheck.reminders.recheck") private var recheckReminder = false
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
@@ -15,6 +16,7 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
+                RestSettingsSection()
                 planSection
                 remindersSection
                 exportSection
@@ -131,6 +133,12 @@ struct ProfileScreen: View {
     private func deleteAll() {
         try? context.delete(model: TechniqueCheck.self)
         try? context.delete(model: DrillLog.self)
+        // Tagebuch: Trainings, Routinen, eigene Übungen, Körpergewicht und ein laufendes Training.
+        try? context.delete(model: Workout.self)
+        try? context.delete(model: Routine.self)
+        try? context.delete(model: CustomLift.self)
+        try? context.delete(model: BodyMeasure.self)
+        session.discard()
         try? context.save()
         planStore.plan = nil
         badges.reset()

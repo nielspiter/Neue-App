@@ -146,3 +146,31 @@ struct WorkoutSummaryView: View {
         .padding(.bottom, 24)
     }
 }
+
+/// Einstellungen der Pausen-Uhr (Standard-Pause, Mitteilung am Ende).
+struct RestSettingsSection: View {
+    @Environment(WorkoutSession.self) private var session
+    @State private var seconds = 90
+    @State private var asked = false
+
+    var body: some View {
+        Section {
+            Picker(T("rest.default"), selection: $seconds) {
+                Text(T("rest.off")).tag(0)
+                ForEach([60, 90, 120, 150, 180, 240], id: \.self) { value in
+                    Text(LogMath.clock(TimeInterval(value))).tag(value)
+                }
+            }
+            .onChange(of: seconds) { _, value in session.restDefault = value }
+            Button(T("rest.notify")) {
+                Task { asked = await WorkoutSession.requestNotificationPermission() }
+            }
+            .disabled(asked)
+        } header: {
+            Text(T("rest.title"))
+        } footer: {
+            Text(T("rest.footer"))
+        }
+        .onAppear { seconds = session.restDefault }
+    }
+}

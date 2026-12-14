@@ -18,6 +18,7 @@ struct MeScreen: View {
     }
     @State private var sheet: Sheet?
     @State private var pendingCheck: Exercise??
+    @State private var exportURL: URL?
 
     var body: some View {
         NavigationStack {
@@ -38,6 +39,9 @@ struct MeScreen: View {
                     Text(T("me.technique"))
                 }
                 Section {
+                    if let exportURL {
+                        ShareLink(item: exportURL) { row(T("me.export"), "tablecells") }
+                    }
                     Button { sheet = .settings } label: { row(T("me.settings"), "gearshape.fill") }
                     if !core.purchases.hasAccess {
                         Button { core.isPaywallPresented = true } label: { row(T("me.plus"), "sparkles") }
@@ -47,6 +51,7 @@ struct MeScreen: View {
                 }
             }
             .navigationTitle(T("tab.me"))
+            .task(id: workouts.count) { exportURL = LogExport.writeCSV(workouts, custom: custom) }
             .navigationDestination(for: LiftRoute.self) { LiftDetailView(liftID: $0.id) }
             .sheet(item: $sheet, onDismiss: {
                 if let pending = pendingCheck {

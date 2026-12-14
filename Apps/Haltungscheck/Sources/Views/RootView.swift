@@ -157,6 +157,13 @@ struct RootView: View {
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
+            // Bildschirmfoto „laufendes Training“ (`-shotWorkout YES`): Einsteiger-Plan A mit Vorwerten starten.
+            if UserDefaults.standard.bool(forKey: "shotWorkout"), session.current == nil {
+                let plan = StarterPlan.all[0]
+                session.start(title: plan.title, routineID: nil, items: plan.items) { liftID in
+                    LogMath.previousSets(liftID: liftID, before: .now, in: workouts)
+                }
+            }
             if UserDefaults.standard.bool(forKey: "showPicker") { showPicker = true }
             // Nach dem Fragebogen geht es zum Tagebuch, nicht mehr direkt zur Kamera (Tagebuch zuerst).
             FirstCheck.pending = false

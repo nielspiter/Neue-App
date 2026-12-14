@@ -653,3 +653,10 @@
 "starter.machines" = "Machine circuit";
 "starter.machines.d" = "Five machines with a guided path. Easy to learn, little technique needed.";
 "paywall.b.history" = "Full history and all charts, always free";
+"rest.default" = "Default rest";
+"rest.off" = "Off";
+"rest.notify" = "Allow a notification when rest ends";
+"rest.footer" = "The rest timer starts when you check off a set. In the background a notification can tell you when it's over, if you allow it.";
+"me.export" = "Share workouts as a table (CSV)";
+"export.kind" = "Type";
+"export.log.file" = "Training-log";

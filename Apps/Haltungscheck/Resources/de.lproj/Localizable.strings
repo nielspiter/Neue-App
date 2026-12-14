@@ -653,3 +653,10 @@
 "starter.machines" = "Geräte-Zirkel";
 "starter.machines.d" = "Fünf Maschinen mit fester Bewegung. Leicht zu lernen, wenig Technik nötig.";
 "paywall.b.history" = "Ganzer Verlauf und alle Diagramme, immer gratis";
+"rest.default" = "Standard-Pause";
+"rest.off" = "Aus";
+"rest.notify" = "Mitteilung am Ende der Pause erlauben";
+"rest.footer" = "Die Pausen-Uhr startet, wenn du einen Satz abhakst. Im Hintergrund meldet sich eine Mitteilung, wenn du sie erlaubst.";
+"me.export" = "Trainings als Tabelle teilen (CSV)";
+"export.kind" = "Art";
+"export.log.file" = "Trainings-Tagebuch";
