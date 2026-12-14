@@ -15,6 +15,8 @@ struct FindingResultView: View {
     let isDemo: Bool
     /// Stelle, die erneut fotografiert wurde (Nachkontrolle), sonst nil.
     let target: Spot?
+    /// Beim ersten Start vor dem Foto gewählter Raum: im Blatt „Stelle speichern“ vorgewählt.
+    let presetRoom: Room?
     let onRetake: () -> Void
     let question: String?
     let asksLeft: Int
@@ -25,7 +27,7 @@ struct FindingResultView: View {
     @State private var showSave = false
     @State private var showMeasure = false
 
-    init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?,
+    init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?, presetRoom: Room? = nil,
          onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
          onDone: @escaping (Spot?) -> Void) {
@@ -36,6 +38,7 @@ struct FindingResultView: View {
         _analysis = State(initialValue: analysis)
         self.isDemo = isDemo
         self.target = target
+        self.presetRoom = presetRoom
         self.onRetake = onRetake
         self.onDone = onDone
     }
@@ -56,7 +59,7 @@ struct FindingResultView: View {
             Group {
                 if analysis.isUsable { content } else { notRecognised }
             }
-            .screenBackground()
+            .wandBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(nil) }
@@ -70,7 +73,7 @@ struct FindingResultView: View {
                 .presentationDetents([.medium])
             }
             .sheet(isPresented: $showSave) {
-                SaveSpotSheet(analysis: analysis) { room, label, existing in
+                SaveSpotSheet(analysis: analysis, presetRoom: presetRoom) { room, label, existing in
                     showSave = false
                     save(into: existing, room: room, label: label)
                 }
@@ -85,7 +88,7 @@ struct FindingResultView: View {
             if let image = images.first {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: 160, height: 160)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Style.corner))
                     .accessibilityHidden(true)
             }
             Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
@@ -93,11 +96,14 @@ struct FindingResultView: View {
                 .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+            Button(T("result.none.retake"), action: onRetake).buttonStyle(.chalkPrimary)
         }
         .padding(28)
     }
 
+    /// Grundstil Kreidekreis, Entwurf „Protokollblatt mit Hauptsatz (Runde 2)“: Hauptsatz oben, Stempel mit Stufe,
+    /// Sicherheit in Worten, nummerierte Schritte, gestrichelte Box „Auch möglich“, Grenzen in normaler Schrift.
+    /// Einzelheiten (Ursachen, Größe, Gesundheit und Fachbetrieb) bleiben darunter aufklappbar.
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -106,26 +112,33 @@ struct FindingResultView: View {
                     AnswerCard(question: question, answer: analysis.answer)
                 }
                 if !analysis.missingPhoto.isEmpty && !isDemo {
-                    Card {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label(analysis.missingPhoto, systemImage: "camera.badge.ellipsis")
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Button(T("result.missing.retake"), action: onRetake)
-                                .font(theme.font(.footnote, weight: .semibold))
-                                .tint(theme.accent)
-                        }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(analysis.missingPhoto, systemImage: "camera.badge.ellipsis")
+                            .font(Style.text(15, relativeTo: .subheadline, bold: true))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("result.missing.retake"), action: onRetake)
+                            .font(Style.heading(15, relativeTo: .subheadline))
+                            .tint(Style.accent)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(RoundedRectangle(cornerRadius: Style.corner).strokeBorder(Style.line, lineWidth: Style.stroke))
+                }
+                if !analysis.immediateSteps.isEmpty {
+                    VStack(alignment: .leading, spacing: 2) {
+                        MonoLabel(text: T("result.today"))
+                        NumberedList(items: analysis.immediateSteps)
                     }
                 }
-                // Empfehlung der Entwurfsseite (Befund, Variante 3 „Stufe und Schritte zuerst“, Annahme bis zur Wahl des Inhabers):
-                // Stufe und was heute zu tun ist stehen immer offen oben, Einzelheiten in aufklappbaren Blöcken darunter.
-                UrgencyLine(level: urgency, reason: Rules.urgencyReason(analysis, sensitive: sensitive))
-                if !analysis.immediateSteps.isEmpty {
-                    ReportCard(title: T("result.today")) { NumberedList(items: analysis.immediateSteps) }
-                }
-                FoldBlock(id: "see", title: T("block.see"), systemImage: "eye", open: $openBlocks) {
-                    if !analysis.alternatives.isEmpty { alternativesCard }
-                    if !ranked.isEmpty { causeCard }
+                if showsAlternatives { alternativesBox }
+                // Grenzen in normaler Schrift (nicht klein gedruckt).
+                Text(T("result.limits"))
+                    .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !ranked.isEmpty {
+                    FoldBlock(id: "see", title: T("block.see"), systemImage: "eye", open: $openBlocks) {
+                        causeCard
+                    }
                 }
                 if target?.latest != nil || analysis.areaCm2 > 0 || analysis.moldLikely {
                     FoldBlock(id: "size", title: T("block.size"), systemImage: "ruler", open: $openBlocks) {
@@ -139,7 +152,7 @@ struct FindingResultView: View {
                                     Label(analysis.isMeasured ? T("measure.again") : T("measure.open"), systemImage: "ruler")
                                 }
                                 .font(theme.font(.footnote, weight: .semibold))
-                                .tint(theme.accent)
+                                .tint(Style.accent)
                             }
                         }
                     }
@@ -156,63 +169,77 @@ struct FindingResultView: View {
                 }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
                 }
                 if !isDemo {
                     AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
                 }
                 if isDemo { DemoPill() }
-                Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                Text(T("result.rules", Rules.asOf)).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Text(T("result.rules", Rules.asOf)).font(Style.label(11, relativeTo: .caption2)).foregroundStyle(Style.mute)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Style.gutter)
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { actions }
     }
 
+    /// Schimmel steht im Raum (Hauptantwort oder Verdacht): dann gehört der Satz zum Geruch in die Box „Auch möglich“.
+    private var moldInPlay: Bool { analysis.moldLikely || analysis.kind == .mold }
+    private var showsAlternatives: Bool { !analysis.alternatives.isEmpty || moldInPlay }
+
+    /// Ort und Datum oben wie auf einem Protokollblatt: „Bad · Fensterlaibung · 14.12.“
+    private var placeLine: String {
+        let place = target?.title ?? presetRoom?.title ?? T("result.lab.new")
+        return T("result.lab", place, Date.now.formatted(.dateTime.day().month(.defaultDigits).locale(AppLanguage.locale)))
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let image = images.first {
-                Image(uiImage: image)
-                    .resizable().scaledToFill()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                    .overlay(alignment: .bottomLeading) {
-                        Label(analysis.moldLikely ? FindingKind.mold.suspectedTitle : analysis.kind.suspectedTitle, systemImage: analysis.kind.symbol)
-                            .font(theme.font(.caption, weight: .bold))
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .foregroundStyle(.white)
-                            .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4))
-                            .padding(10)
-                    }
-                    .accessibilityHidden(true)
+            MonoLabel(text: placeLine)
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    // Hauptsatz: nie als Tatsache, und gleich dazu, dass ein Foto allein nicht reicht.
+                    Text(headline)
+                        .font(Style.display(24, relativeTo: .title2))
+                        .foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("result.head.sub"))
+                        .font(Style.text(16)).foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let image = images.first {
+                    ChalkPhoto(photo: nil, image: image, kind: analysis.kind, width: 88, height: 88)
+                        .padding(.top, 4)
+                }
             }
-            ReportLabel(text: T("result.finding", Date.now.formatted(date: .abbreviated, time: .omitted)))
-                .padding(.top, 4)
-            // Ergebnis groß in der Überschrift, die Beschreibung der Stelle darunter.
-            Text(verdict)
-                .font(theme.heading(.title))
-                .fixedSize(horizontal: false, vertical: true)
-            if !analysis.finding.title.isEmpty && analysis.finding.title != verdict {
+            if !analysis.finding.title.isEmpty && analysis.finding.title != headline {
                 Text(analysis.finding.title)
-                    .font(theme.font(.headline))
+                    .font(Style.heading(17)).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            UrgencyLine(level: urgency, reason: Rules.urgencyReason(analysis, sensitive: sensitive))
+                .padding(.top, 2)
+            (Text(T("result.certainty.lead")) + Text(T("certainty.\(confidenceLevel)")).bold())
+                .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if !analysis.finding.summary.isEmpty {
-                Text(analysis.finding.summary).font(theme.font(.body)).foregroundStyle(.secondary)
+                Text(analysis.finding.summary).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !analysis.finding.look.isEmpty {
                 Label(analysis.finding.look, systemImage: "eye")
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Label(T("result.quality", T("quality.\(confidenceLevel)")), systemImage: "camera.metering.center.weighted")
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
         }
         .padding(.top, 4)
+    }
+
+    /// Hauptsatz: bei Schimmel(-verdacht) „Die Flecken könnten Schimmel sein.“, sonst die Art mit Vorbehalt.
+    private var headline: String {
+        moldInPlay ? T("result.head.mold") : verdict
     }
 
     private var confidenceLevel: String {
@@ -227,23 +254,33 @@ struct FindingResultView: View {
         return confidenceLevel == "low" ? T("verdict.low", kind.suspectedTitle) : kind.suspectedTitle
     }
 
-    /// „Das könnte es auch sein“ mit dem Merkmal, an dem man den Unterschied selbst erkennt.
-    private var alternativesCard: some View {
-        ReportCard(title: T("result.alternatives")) {
+    /// Gestrichelte Box „Auch möglich“: zweite Erklärung mit dem Merkmal, an dem man den Unterschied selbst erkennt.
+    /// Bei Schimmelverdacht immer mit dem Satz, dass fehlender Geruch Schimmel nicht ausschließt.
+    private var alternativesBox: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            MonoLabel(text: T("result.alt.title"), tint: Style.ink)
             ForEach(analysis.alternatives, id: \.self) { item in
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: item.findingKind.symbol).foregroundStyle(theme.accentSecondary)
-                        .frame(width: 22).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.findingKind.title).font(theme.font(.subheadline, weight: .semibold))
-                        Text(item.tellApart).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .accessibilityElement(children: .combine)
+                (Text(item.findingKind.title).bold() + Text(": ") + Text(item.tellApart))
+                    .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("result.alternatives.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            if moldInPlay {
+                Text(T("result.alt.smell"))
+                    .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !analysis.alternatives.isEmpty {
+                Text(T("result.alternatives.note")).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(
+            RoundedRectangle(cornerRadius: Style.corner)
+                .strokeBorder(Style.ink, style: StrokeStyle(lineWidth: Style.stroke, dash: [4, 3]))
+        )
+        .accessibilityElement(children: .combine)
     }
 
     private var causeCard: some View {
@@ -265,13 +302,13 @@ struct FindingResultView: View {
     }
 
     private var healthCard: some View {
-        ReportCard(title: T("result.health"), tint: sensitive && analysis.moldLikely ? .red : nil) {
+        ReportCard(title: T("result.health"), tint: sensitive && analysis.moldLikely ? Style.bad : nil) {
             if !analysis.healthNote.isEmpty {
                 Text(analysis.healthNote).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
             }
             if sensitive && analysis.moldLikely {
                 Label(T("result.health.sensitive"), systemImage: "person.2.badge.gearshape.fill")
-                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.red)
+                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Style.bad)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(T("result.health.legal")).font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -281,10 +318,10 @@ struct FindingResultView: View {
     @ViewBuilder
     private var decisionCard: some View {
         if needsPro {
-            ReportCard(title: T("result.pro"), tint: .red) {
+            ReportCard(title: T("result.pro"), tint: Style.bad) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "person.crop.circle.badge.checkmark")
-                        .font(.system(size: 28)).foregroundStyle(.red)
+                        .font(.system(size: 28)).foregroundStyle(Style.bad)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(analysis.professional.trade.isEmpty ? T("result.pro.default") : analysis.professional.trade)
@@ -296,7 +333,7 @@ struct FindingResultView: View {
                 if !analysis.removal.avoid.isEmpty {
                     Divider()
                     Text(T("result.avoid")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
-                    BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: .red)
+                    BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: Style.bad)
                 }
             }
         } else if diyAllowed {
@@ -311,12 +348,12 @@ struct FindingResultView: View {
                 if !analysis.removal.avoid.isEmpty {
                     Divider()
                     Text(T("result.avoid")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
-                    BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: .red)
+                    BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: Style.bad)
                 }
             }
         } else if !analysis.removal.avoid.isEmpty {
             ReportCard(title: T("result.avoid")) {
-                BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: .red)
+                BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: Style.bad)
             }
         }
     }
@@ -337,16 +374,17 @@ struct FindingResultView: View {
                     Label(T("result.cta.addTo", target.title), systemImage: "photo.stack.fill")
                         .lineLimit(1)
                 }
-                .buttonStyle(.primary)
+                .buttonStyle(.chalkPrimary)
             } else {
                 Button { showSave = true } label: { Label(T("result.cta.save"), systemImage: "mappin.and.ellipse") }
-                    .buttonStyle(.primary)
-                Text(T("result.cta.save.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .buttonStyle(.chalkPrimary)
+                Text(T("result.cta.save.sub")).font(Style.text(13, relativeTo: .caption)).foregroundStyle(Style.mute)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Style.gutter)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(Style.paper.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Hairline() }
     }
 
     /// Speichert das Foto als neue Stelle oder im Verlauf einer bestehenden.
@@ -476,8 +514,7 @@ struct CompareSlider: View {
                         .mask(alignment: .trailing) {
                             Rectangle().frame(width: geo.size.width * (1 - split))
                         }
-                    Rectangle().fill(.white).frame(width: 2)
-                        .shadow(radius: 2)
+                    Rectangle().fill(Style.chalk).frame(width: 2)
                         .offset(x: geo.size.width * split - 1)
                 }
                 .overlay(alignment: .topLeading) { tag(beforeTitle).padding(8) }
@@ -488,10 +525,10 @@ struct CompareSlider: View {
                 })
             }
             .frame(height: 220)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Style.corner))
             .accessibilityHidden(true)
             Slider(value: $split, in: 0...1)
-                .tint(theme.accent)
+                .tint(Style.accent)
                 .accessibilityLabel(T("compare.slider"))
         }
     }
@@ -526,8 +563,14 @@ struct SaveSpotSheet: View {
     let analysis: MoldAnalysis
     let onSave: (Room, String, Spot?) -> Void
 
-    @State private var room: Room = .bedroom
+    @State private var room: Room
     @State private var label = ""
+
+    init(analysis: MoldAnalysis, presetRoom: Room? = nil, onSave: @escaping (Room, String, Spot?) -> Void) {
+        self.analysis = analysis
+        self.onSave = onSave
+        _room = State(initialValue: presetRoom ?? .bedroom)
+    }
 
     var body: some View {
         NavigationStack {
@@ -541,10 +584,14 @@ struct SaveSpotSheet: View {
                                     .font(theme.font(.subheadline, weight: room == item ? .bold : .regular))
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                     .padding(.horizontal, 12)
-                                    .foregroundStyle(room == item ? theme.onAccent : Color.primary)
+                                    .foregroundStyle(room == item ? Style.onAccent : Style.ink)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                            .fill(room == item ? theme.accent : Color.secondary.opacity(0.1))
+                                        RoundedRectangle(cornerRadius: Style.corner)
+                                            .fill(room == item ? Style.accent : Color.clear)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: Style.corner)
+                                            .strokeBorder(room == item ? Style.accent : Style.ink, lineWidth: Style.stroke)
                                     )
                             }
                             .buttonStyle(.plain)
@@ -556,7 +603,7 @@ struct SaveSpotSheet: View {
                         .textFieldStyle(.roundedBorder)
                         .font(theme.font(.body))
                     Button { onSave(room, label, nil) } label: { Label(T("save.cta"), systemImage: "mappin.and.ellipse") }
-                        .buttonStyle(.primary)
+                        .buttonStyle(.chalkPrimary)
                     if !openSpots.isEmpty {
                         ReportLabel(text: T("save.existing")).padding(.top, 8)
                         Text(T("save.existing.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -568,7 +615,7 @@ struct SaveSpotSheet: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .wandBackground()
             .navigationTitle(T("save.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -597,17 +644,18 @@ struct FoldBlock<Content: View>: View {
                 }
             } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: systemImage).font(.system(size: 16, weight: .bold)).frame(width: 24)
+                    Image(systemName: systemImage).font(.system(size: 15, weight: .semibold)).frame(width: 22)
+                        .foregroundStyle(Style.accent)
                         .accessibilityHidden(true)
-                    Text(title).font(theme.heading(.headline)).fixedSize(horizontal: false, vertical: true)
+                    Text(title).font(Style.heading(17)).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down").font(.caption.weight(.bold))
                         .rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
                 }
-                .foregroundStyle(theme.accent)
-                .padding(.vertical, 12).padding(.horizontal, 14)
+                .foregroundStyle(Style.ink)
+                .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 6).fill(theme.accent.opacity(0.08)))
+                .overlay(alignment: .top) { Hairline() }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

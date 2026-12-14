@@ -14,7 +14,7 @@ struct AnswerCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 Label(question, systemImage: "questionmark.bubble.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accentSecondary)
+                    .foregroundStyle(Style.accent)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(answer)
                     .font(theme.font(.body))
@@ -51,7 +51,7 @@ struct AskCard: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .buttonStyle(.bordered)
-                        .tint(theme.accentSecondary)
+                        .tint(Style.accent)
                     }
                     HStack(spacing: 8) {
                         TextField(T("ask.placeholder"), text: $text, axis: .vertical)

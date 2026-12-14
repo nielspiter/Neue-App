@@ -4,9 +4,9 @@ import PhotoCore
 extension Urgency {
     var tint: Color {
         switch self {
-        case .observe: return .teal
-        case .actSoon: return .orange
-        case .actNow: return .red
+        case .observe: return Style.ok
+        case .actSoon: return Style.warn
+        case .actNow: return Style.bad
         }
     }
 
@@ -19,70 +19,41 @@ extension Urgency {
     }
 }
 
-/// Kleine Überschrift in Großbuchstaben mit Linie, wie in einem Gutachten.
+/// Kleine Überschrift in Schreibmaschinenschrift (Grundstil Kreidekreis), wie die Beschriftung auf einem Protokollblatt.
 struct ReportLabel: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.dynamicTypeSize) private var typeSize
     let text: String
     var tint: Color?
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(text.uppercased())
-                .font(.system(.caption2, design: .default, weight: .bold))
-                .tracking(1.4)
-                .foregroundStyle(tint ?? theme.accent)
-                .fixedSize(horizontal: false, vertical: true)
-            // Bei sehr großer Schrift ohne Linie, sonst bricht die Überschrift mitten im Wort.
-            if !typeSize.isAccessibilitySize {
-                Rectangle().fill((tint ?? theme.accent).opacity(0.35)).frame(height: 1)
-            }
-        }
-        .accessibilityAddTraits(.isHeader)
+        MonoLabel(text: text, tint: tint ?? Style.mute)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Dringlichkeit als eine Zeile: Stufe, Begründung und, falls nötig, ein Satz zur Entwicklung.
+/// Dringlichkeit als Stempel mit Stufen-Treppe, darunter Begründung und, falls nötig, ein Satz zur Entwicklung.
 struct UrgencyLine: View {
-    @Environment(\.theme) private var theme
     let level: Urgency
     let reason: String
     var trendNote: String? = nil
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: level.symbol)
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(level.tint))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(level.title).font(theme.font(.headline, weight: .bold)).foregroundStyle(level.tint)
-                Text([reason, trendNote].compactMap { $0 }.joined(separator: " "))
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: 6) {
+            UrgencyMark(level: level, large: true)
+            Text([reason, trendNote].compactMap { $0 }.joined(separator: " "))
+                .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Stufe als kleines, kantiges Schild.
+/// Stufe als kleiner Stempel.
 struct UrgencyPill: View {
-    @Environment(\.theme) private var theme
     let level: Urgency
 
     var body: some View {
-        Text(level.title)
-            .font(theme.font(.caption2, weight: .bold))
-            .foregroundStyle(level.tint)
-            .lineLimit(2)
-            .multilineTextAlignment(.trailing)
-            .padding(.horizontal, 7).padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 4).fill(level.tint.opacity(0.12)))
-            .fixedSize(horizontal: false, vertical: true)
+        Stamp(text: level.title, tint: level.tint)
     }
 }
 
@@ -108,7 +79,7 @@ struct AreaMeter: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.secondary.opacity(0.14))
                     Capsule()
-                        .fill(areaCm2 >= Rules.proAreaCm2 ? Color.red : theme.accent)
+                        .fill(areaCm2 >= Rules.proAreaCm2 ? Style.bad : Style.accent)
                         .frame(width: max(8, proxy.size.width * AreaText.shareOfLimit(areaCm2)))
                 }
             }
@@ -121,7 +92,7 @@ struct AreaMeter: View {
             }
             if !measured && AreaText.mayExceedLimit(areaCm2) {
                 Label(T("area.nearLimit"), systemImage: "exclamationmark.triangle")
-                    .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    .font(theme.font(.footnote)).foregroundStyle(Style.warn)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -149,7 +120,7 @@ struct CauseBars: View {
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color.secondary.opacity(0.12))
                             Rectangle()
-                                .fill(index == 0 ? theme.accent : theme.accentSecondary.opacity(0.7))
+                                .fill(index == 0 ? Style.accent : Style.mute.opacity(0.6))
                                 .frame(width: proxy.size.width * CGFloat(item.level.fraction))
                         }
                     }
@@ -162,40 +133,44 @@ struct CauseBars: View {
     }
 }
 
-/// Karte mit Gutachten-Überschrift.
+/// Abschnitt mit Gutachten-Überschrift: Haarlinie statt Karte (Grundstil Kreidekreis).
 struct ReportCard<Content: View>: View {
     let title: String
     var tint: Color?
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                ReportLabel(text: title, tint: tint)
-                content()
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            Hairline()
+            ReportLabel(text: title, tint: tint)
+            content()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Liste mit Nummern in Quadraten.
+/// Nummerierte Schritte: große violette Ziffer, Text daneben, Haarlinie dazwischen.
 struct NumberedList: View {
-    @Environment(\.theme) private var theme
     let items: [String]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                HStack(alignment: .top, spacing: 10) {
-                    Text("\(index + 1)")
-                        .font(.system(.caption, design: .default, weight: .bold))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 22, height: 22)
-                        .background(theme.accent, in: RoundedRectangle(cornerRadius: 4))
-                    Text(item).font(theme.font(.subheadline)).lineLimit(nil)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .layoutPriority(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(index + 1)")
+                            .font(Style.display(24, relativeTo: .title3))
+                            .foregroundStyle(Style.accent)
+                            .frame(minWidth: 24, alignment: .leading)
+                            .accessibilityHidden(true)
+                        Text(item).font(Style.text(16)).foregroundStyle(Style.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .layoutPriority(1)
+                    }
+                    .padding(.vertical, 8)
+                    .accessibilityElement(children: .combine)
+                    if index < items.count - 1 { Hairline() }
                 }
             }
         }
@@ -215,7 +190,7 @@ struct BulletList: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: symbol)
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(tint ?? theme.accent)
+                        .foregroundStyle(tint ?? Style.accent)
                         .frame(width: 14)
                     Text(item).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
                 }
@@ -224,110 +199,120 @@ struct BulletList: View {
     }
 }
 
-/// Vorschaubild einer Stelle.
+/// Vorschaubild einer Stelle mit Kreidekreis.
 struct SpotThumb: View {
-    @Environment(\.theme) private var theme
     let photo: Data?
     let kind: FindingKind
     var size: CGFloat = 56
 
     var body: some View {
-        Group {
-            if let photo, let image = UIImage(data: photo) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                ZStack {
-                    theme.accent.opacity(0.12)
-                    Image(systemName: kind.symbol).font(.system(size: size * 0.36)).foregroundStyle(theme.accent)
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .accessibilityHidden(true)
+        ChalkPhoto(photo: photo, kind: kind, width: size, height: size)
     }
 }
 
-/// Schild mit Entwicklung (wächst, gleich, kleiner).
+extension Growth.Trend {
+    /// Entwicklung in Worten, ohne Zentimeter: „wirkt größer“, „unverändert“, „wirkt kleiner“.
+    var word: String {
+        switch self {
+        case .unknown: return T("trend.word.unknown")
+        case .growing: return T("trend.word.growing")
+        case .stable: return T("trend.word.stable")
+        case .shrinking: return T("trend.word.shrinking")
+        case .gone: return T("trend.word.gone")
+        case .notComparable: return T("trend.word.notComparable")
+        }
+    }
+}
+
+/// Entwicklung in Worten (wirkt größer, unverändert, wirkt kleiner).
 struct TrendTag: View {
-    @Environment(\.theme) private var theme
     let trend: Growth.Trend
 
     var tint: Color {
         switch trend {
-        case .growing: return .red
-        case .stable: return .orange
+        case .growing: return Style.bad
+        case .stable: return Style.warn
         // Kleiner heißt nicht erledigt: nur „Verschwunden“ ist grün, sonst stünde Grün neben „Bald handeln“.
-        case .gone: return .green
-        case .shrinking: return .secondary
-        case .unknown, .notComparable: return .secondary
+        case .gone: return Style.ok
+        case .shrinking, .unknown, .notComparable: return Style.mute
         }
     }
 
     var body: some View {
-        Label(trend.title, systemImage: trend.symbol)
-            .font(theme.font(.caption, weight: .semibold))
+        Text(trend.word)
+            .font(Style.text(14, relativeTo: .subheadline, bold: true))
             .foregroundStyle(tint)
     }
 }
 
-/// Zeile einer Stelle in Listen.
-/// Raum klein darüber, die Stelle groß darunter (bis zu zwei Zeilen statt abgeschnitten).
+/// Raum groß, die Stelle klein darunter (bis zu zwei Zeilen statt abgeschnitten).
 struct SpotTitle: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Label(spot.room.title, systemImage: spot.room.symbol)
-                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+            Text(spot.room.title)
+                .font(Style.heading(17)).foregroundStyle(Style.ink).lineLimit(1)
             Text(spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label)
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
 
+/// Zeile der Wandliste (Grundstil Kreidekreis): Foto mit Kreidekreis, Raum und Stelle, Stempel mit Stufen-Treppe;
+/// rechts die Entwicklung in Worten und seit wann die Stelle beobachtet wird. Keine Zentimeter.
 struct SpotRow: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
 
-    @ViewBuilder private var statusTags: some View {
-        TrendTag(trend: spot.trend).fixedSize(horizontal: false, vertical: true)
-        if spot.isCheckDue {
-            Label(T("spot.due"), systemImage: "camera.badge.clock")
-                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+    private var level: Urgency? {
+        guard !spot.isResolved, let analysis = spot.latestAnalysis else { return nil }
+        return Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)
+    }
+
+    private var since: String {
+        T("spot.since", spot.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
+    }
+
+    @ViewBuilder private var status: some View {
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+            if spot.isResolved {
+                Text(T("spot.resolved")).font(Style.text(14, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.ok)
+            } else {
+                Text(spot.trend.word)
+                    .font(Style.text(14, relativeTo: .subheadline, bold: true))
+                    .foregroundStyle(level?.tint ?? Style.mute)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+            }
+            Text(since).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
+            if spot.isCheckDue {
+                Text(T("spot.due")).font(Style.label(11, relativeTo: .caption2)).foregroundStyle(Style.accent)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            SpotThumb(photo: spot.latest?.photo, kind: spot.kind)
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(alignment: .center, spacing: 14) {
+            if !typeSize.isAccessibilitySize {
+                SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 64)
+            }
+            VStack(alignment: .leading, spacing: 6) {
                 SpotTitle(spot: spot)
-                if spot.isResolved {
-                    Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
-                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.green)
-                } else {
-                    // Nebeneinander, wenn Platz ist, sonst untereinander (nie abgeschnitten).
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 10) { statusTags }
-                        VStack(alignment: .leading, spacing: 2) { statusTags }
-                    }
-                }
+                if let level { UrgencyMark(level: level) }
+                if typeSize.isAccessibilitySize { status }
             }
-            Spacer(minLength: 0)
-            // Stufe rechts wie im gewählten Entwurf (Start B1, Verlauf B1): „Beobachten“, „Bald handeln“, „Jetzt handeln“.
-            if !spot.isResolved, let analysis = spot.latestAnalysis {
-                UrgencyPill(level: Rules.urgency(analysis, sensitive: AppRecipe.isSensitive))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize {
+                status.frame(maxWidth: 110, alignment: .trailing)
             }
-            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
         }
-        .padding(12)
-        .cardSurface()
+        .padding(.vertical, 13)
+        .overlay(alignment: .bottom) { Hairline() }
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

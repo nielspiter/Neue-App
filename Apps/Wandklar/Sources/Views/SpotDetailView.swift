@@ -75,11 +75,11 @@ struct SpotDetailView: View {
             reader.scrollTo("compare", anchor: .top)
         }
         }
-        .screenBackground()
+        .wandBackground()
         .navigationTitle(spot.room.title)
         .navigationBarTitleDisplayMode(.inline)
         // Fester Hintergrund der Kopfleiste: beim Rollen schimmert sonst Inhalt unter dem Titel durch.
-        .toolbarBackground(Color(.systemBackground), for: .navigationBar)
+        .toolbarBackground(Style.paper, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -193,7 +193,7 @@ struct SpotDetailView: View {
             }
             if let next = spot.nextCheckAt, !spot.isResolved {
                 Label(T("spot.next", next.formatted(date: .abbreviated, time: .omitted)), systemImage: "calendar")
-                    .font(theme.font(.footnote)).foregroundStyle(spot.isCheckDue ? theme.accentSecondary : .secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(spot.isCheckDue ? Style.accent : .secondary)
             }
         }
     }
@@ -338,7 +338,7 @@ struct RemovalGuideView: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .wandBackground()
             .navigationTitle(T("step.remove"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }

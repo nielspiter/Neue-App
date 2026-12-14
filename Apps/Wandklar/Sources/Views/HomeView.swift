@@ -3,14 +3,16 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Start (Prüfen): ein Satz, Foto aufnehmen oder wählen, fällige Kontrollfotos und die zuletzt geprüften Stellen.
+/// Start (Prüfen), Grundstil Kreidekreis, Entwurf „Wandliste ehrlich + Raumwahl beim ersten Start (Runde 2)“:
+/// Zustand der Wohnung als große Zahl, fälliges Kontrollfoto als ein Knopf, darunter die Wandliste (Trend in Worten,
+/// keine Zentimeter) und die Kontroll-Leiste der nächsten 14 Tage. Beim allerersten Start: erst den Raum wählen.
 struct HomeView: View {
-    @Environment(\.theme) private var theme
     @Query(sort: \Spot.createdAt, order: .reverse) private var spots: [Spot]
     @State private var pickerItem: PhotosPickerItem?
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     let onScan: () -> Void
+    /// Erster Start: Prüfung mit gewähltem Raum (der Raum geht als Angabe mit zur Einschätzung, wie bei Kontrollfotos).
+    let onScanRoom: (Room) -> Void
     let onRecheck: (Spot) -> Void
     let onOpen: (Spot) -> Void
     /// Foto aus der Mediathek: startet die Prüfung direkt mit diesem Bild.
@@ -18,36 +20,21 @@ struct HomeView: View {
 
     private var open: [Spot] { spots.filter { !$0.isResolved } }
     private var due: [Spot] { open.filter(\.isCheckDue) }
+    private var growing: Int { open.filter { $0.trend == .growing }.count }
     private var improving: Int { open.filter { $0.trend == .shrinking || $0.trend == .gone }.count }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                // Gewählter Entwurf Start B1 (Annahme Platz 1): ein Satz, zwei große Knöpfe, darunter die zuletzt geprüften Stellen.
-                VStack(alignment: .leading, spacing: 18) {
-                    greeting
-                    // Fällige Kontrollfotos zuerst: das ist heute zu tun.
-                    ForEach(due) { spot in dueRow(spot) }
-                    bigButton(title: T("home.camera"), sub: T("home.camera.sub"), systemImage: "camera.fill", primary: true, action: onScan)
-                    PhotosPicker(selection: $pickerItem, matching: .images) {
-                        bigLabel(title: T("home.library"), sub: T("home.library.sub"), systemImage: "photo.on.rectangle", primary: false)
-                    }
-                    .buttonStyle(.plain)
-                    if !open.isEmpty {
-                        ReportLabel(text: T("home.recent"))
-                        ForEach(open.prefix(4)) { spot in
-                            Button { onOpen(spot) } label: { SpotRow(spot: spot) }.buttonStyle(.plain)
-                        }
-                        statusLine
-                    }
-                    Text(T("home.privacy")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    if spots.isEmpty { firstStart } else { wallList }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 6)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.home"))
+            .wandBackground()
+            .toolbar(.hidden, for: .navigationBar)
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 Task {
@@ -60,88 +47,156 @@ struct HomeView: View {
         }
     }
 
-    private var greeting: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("home.title")).font(theme.heading(.largeTitle)).fixedSize(horizontal: false, vertical: true)
-            Text(T("home.lead")).font(theme.font(.body)).foregroundStyle(.secondary)
+    // MARK: Wiederkehrende Nutzung: Wandliste
+
+    @ViewBuilder private var wallList: some View {
+        MonoLabel(text: T("home.lab", countText(open.count), Date.now.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale))))
+        headline.padding(.top, 10).padding(.bottom, 4)
+        if let next = due.first {
+            Text(T("home.due.line", next.title))
+                .font(Style.text(16)).foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 10)
+            Button { onRecheck(next) } label: { Text(T("home.due.button", next.room.title)) }
+                .buttonStyle(.chalkPrimary)
+                .accessibilityLabel(T("a11y.recheck", next.title))
+                .padding(.bottom, 12)
+        } else {
+            Text(open.isEmpty ? T("home.allDone") : T("home.due.none"))
+                .font(Style.text(16)).foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 12)
+        }
+        Hairline()
+        ForEach(open) { spot in
+            Button { onOpen(spot) } label: { SpotRow(spot: spot) }.buttonStyle(.plain)
+        }
+        if !open.isEmpty {
+            checkBand.padding(.top, 14)
+        }
+        if spots.contains(where: \.isResolved) {
+            Text(T("home.status", "\(open.count)", "\(improving)", "\(spots.filter(\.isResolved).count)"))
+                .font(Style.label(11.5, relativeTo: .caption)).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+        }
+        PhotosPicker(selection: $pickerItem, matching: .images) {
+            Text(T("home.library.link")).font(Style.text(15, relativeTo: .subheadline)).underline().foregroundStyle(Style.ink)
+                .frame(minHeight: 44, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 10)
+        privacy
+    }
+
+    /// Große Zahl mit zwei Zeilen daneben: „2 Stellen wirken größer.“ Ohne wachsende Stellen: „3 Stellen unter Beobachtung.“
+    private var headline: some View {
+        let number: Int
+        let words: String
+        if growing > 0 {
+            number = growing
+            words = growing == 1 ? T("home.head.growing.one") : T("home.head.growing")
+        } else if !open.isEmpty {
+            number = open.count
+            words = open.count == 1 ? T("home.head.watching.one") : T("home.head.watching")
+        } else {
+            number = 0
+            words = T("home.head.none")
+        }
+        return HStack(alignment: .lastTextBaseline, spacing: 12) {
+            Text("\(number)")
+                .font(Style.display(86))
+                .foregroundStyle(Style.accent)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+            Text(words)
+                .font(Style.display(30, relativeTo: .title))
+                .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 4)
-    }
-
-    private func bigButton(title: String, sub: String, systemImage: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) { bigLabel(title: title, sub: sub, systemImage: systemImage, primary: primary) }
-            .buttonStyle(.plain)
-    }
-
-    /// Großer, kantiger Knopf mit Unterzeile (Aufbau-Variante: Ecken „block“).
-    private func bigLabel(title: String, sub: String, systemImage: String, primary: Bool) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: systemImage).font(.system(size: 24, weight: .bold)).frame(width: 34)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(theme.heading(.title3))
-                Text(sub).font(theme.font(.subheadline)).opacity(0.8)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(primary ? theme.onAccent : theme.accent)
-        .padding(.horizontal, 18).padding(.vertical, 18)
-        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(primary ? theme.accent : theme.accent.opacity(0.1))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .stroke(theme.accent, lineWidth: primary ? 0 : 1.5)
-        )
-        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(.isHeader)
     }
 
-    /// Drei Zahlen klein in einer Zeile: offen, wird kleiner, erledigt.
-    private var statusLine: some View {
-        Text(T("home.status", "\(open.count)", "\(improving)", "\(spots.filter(\.isResolved).count)"))
-            .font(theme.font(.footnote)).foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+    private func countText(_ count: Int) -> String {
+        count == 1 ? T("home.count.one") : T("home.count", "\(count)")
     }
 
-    private func dueRow(_ spot: Spot) -> some View {
-        let sub = Text(T("home.due.sub", spot.latest?.date.formatted(date: .abbreviated, time: .omitted) ?? "–"))
-            .font(theme.font(.caption)).foregroundStyle(.secondary)
-        let button = Button { onRecheck(spot) } label: { Label(T("home.due.cta"), systemImage: "camera.fill").labelStyle(.iconOnly) }
-            .buttonStyle(.plain)
-            .font(.system(size: 18, weight: .bold))
-            .foregroundStyle(theme.onAccent)
-            .frame(width: 44, height: 44)
-            .background(theme.accentSecondary, in: RoundedRectangle(cornerRadius: 6))
-            .accessibilityLabel(T("a11y.recheck", spot.title))
-        // Bei sehr großer Schrift untereinander: Bild und Knopf nehmen dem Namen sonst den Platz.
-        return Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    SpotTitle(spot: spot)
-                    sub
-                    button
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                HStack(spacing: 12) {
-                    SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 48)
-                    VStack(alignment: .leading, spacing: 2) {
-                        SpotTitle(spot: spot)
-                        sub
-                    }
-                    Spacer(minLength: 4)
-                    button
+    /// Kontrollfotos der nächsten 14 Tage als Leiste: violett = an diesem Tag ist ein Kontrollfoto dran (überfällige zählen zu heute).
+    private var checkBand: some View {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let dueDays: Set<Int> = Set(open.compactMap { spot in
+            guard let date = spot.nextCheckAt else { return nil }
+            let day = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: date)).day ?? 0
+            return day < 14 ? max(0, day) : nil
+        })
+        let horizon = calendar.date(byAdding: .day, value: 14, to: today) ?? today
+        let upcoming = open.filter { ($0.nextCheckAt ?? .distantFuture) < horizon }.count
+        func label(_ offset: Int) -> String {
+            let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
+            return date.formatted(.dateTime.day().month(.defaultDigits).locale(AppLanguage.locale))
+        }
+        return VStack(alignment: .leading, spacing: 6) {
+            MonoLabel(text: T("home.band"))
+            HStack(alignment: .bottom, spacing: 3) {
+                ForEach(0..<14, id: \.self) { day in
+                    Rectangle()
+                        .fill(dueDays.contains(day) ? Style.accent : Style.line)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: day == 0 ? 26 : 12)
                 }
             }
+            HStack {
+                Text(T("home.band.today"))
+                Spacer()
+                Text(label(7))
+                Spacer()
+                Text(label(13))
+            }
+            .font(Style.label(12, relativeTo: .caption)).foregroundStyle(Style.mute)
         }
-        .padding(12)
-        .cardSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("home.band.a11y", "\(upcoming)"))
     }
 
+    // MARK: Erster Start: Raum wählen
+
+    @ViewBuilder private var firstStart: some View {
+        MonoLabel(text: T("home.first.lab")).padding(.top, 14)
+        Text(T("home.first.question"))
+            .font(Style.display(40))
+            .foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 8).padding(.bottom, 22)
+        VStack(spacing: 8) {
+            ForEach(Room.allCases) { room in
+                Button { onScanRoom(room) } label: {
+                    Text(room.title).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.chalkOutline)
+            }
+        }
+        Text(T("home.first.hint"))
+            .font(Style.text(14, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 14)
+        HStack(spacing: 10) {
+            Button(T("home.first.noRoom"), action: onScan).buttonStyle(.chalkOutline)
+            PhotosPicker(selection: $pickerItem, matching: .images) {
+                Text(T("home.first.pick"))
+            }
+            .buttonStyle(.chalkOutline)
+        }
+        .padding(.top, 16)
+        privacy
+    }
+
+    private var privacy: some View {
+        Text(T("home.privacy"))
+            .font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 18)
+    }
 }

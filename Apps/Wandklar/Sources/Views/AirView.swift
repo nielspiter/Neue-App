@@ -24,7 +24,9 @@ struct AirView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // Die Frage des Augenblicks zuerst, der feste Plan darunter.
+                    // Grundstil Kreidekreis, Entwurf „Lüft-Band des Tages“: heute zuerst, dann die Frage des Augenblicks und der Plan.
+                    dayBand
+                    whyItWorks
                     airNowCard
                     planCard
                     if active { todayCard }
@@ -32,11 +34,12 @@ struct AirView: View {
                     if readings.count >= 2 { humidityChart }
                     tipsCard
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 6)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.air"))
+            .wandBackground()
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showReading) {
                 ReadingSheet { reading in
                     context.insert(reading)
@@ -48,6 +51,98 @@ struct AirView: View {
             }
             .onChange(of: people) { _, _ in reschedule() }
             .onChange(of: laundry) { _, _ in reschedule() }
+        }
+    }
+
+    // MARK: Lüft-Band des Tages
+
+    /// Große Zahl „2 von 3 Mal“, Tagesband 6 bis 24 Uhr mit den Lüftzeiten des Plans (gefüllt = erledigt,
+    /// gelber Kreidestrich = jetzt) und ein breiter Knopf „Jetzt gelüftet“.
+    private var dayBand: some View {
+        let _ = refresh
+        let done = AiringLog.doneHours().intersection(plan.hours)
+        let next = nextOpenSlot(done: done)
+        return VStack(alignment: .leading, spacing: 0) {
+            MonoLabel(text: T("air.band.lab"))
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
+                Text("\(done.count)")
+                    .font(Style.display(86))
+                    .foregroundStyle(Style.ink)
+                    .lineLimit(1)
+                Text(T("air.band.of", "\(plan.perDay)"))
+                    .font(Style.display(30, relativeTo: .title))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("air.band.a11y", "\(done.count)", "\(plan.perDay)"))
+            .padding(.top, 8)
+            band(done: done)
+                .padding(.top, 14)
+                .padding(.bottom, 18)
+            Button {
+                guard let next else { return }
+                AiringLog.toggle(hour: next, plan: plan)
+                Haptics.success()
+                refresh += 1
+                let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+                Achievements.evaluate(spots: spots, readings: readings.count, badges: badges)
+            } label: {
+                Text(next == nil ? T("air.band.allDone") : T("air.band.now"))
+            }
+            .buttonStyle(.chalkPrimary)
+            .disabled(next == nil)
+        }
+    }
+
+    /// Lüftzeit, die „Jetzt gelüftet“ abhakt: die letzte offene bis jetzt, sonst die nächste offene.
+    private func nextOpenSlot(done: Set<Int>) -> Int? {
+        let hour = Calendar.current.component(.hour, from: .now)
+        let open = plan.hours.filter { !done.contains($0) }
+        return open.last(where: { $0 <= hour }) ?? open.first
+    }
+
+    private func band(done: Set<Int>) -> some View {
+        let now = Calendar.current.dateComponents([.hour, .minute], from: .now)
+        let nowHour = Double(now.hour ?? 0) + Double(now.minute ?? 0) / 60
+        return GeometryReader { geo in
+            let width = geo.size.width
+            let x: (Double) -> CGFloat = { hour in CGFloat((hour - 6) / 18) * max(0, width - 14) }
+            ZStack(alignment: .topLeading) {
+                Rectangle().fill(Style.line).frame(height: 1).offset(y: 60)
+                ForEach(plan.hours, id: \.self) { hour in
+                    Group {
+                        if done.contains(hour) {
+                            Rectangle().fill(Style.accent)
+                        } else {
+                            Rectangle().strokeBorder(Style.accent, lineWidth: Style.stroke)
+                        }
+                    }
+                    .frame(width: 14, height: 52)
+                    .offset(x: x(Double(hour)), y: 8)
+                    Text(String(format: "%d:00", hour))
+                        .font(Style.label(11, relativeTo: .caption2))
+                        .foregroundStyle(Style.mute)
+                        .fixedSize()
+                        .offset(x: x(Double(hour)), y: 66)
+                }
+                if nowHour >= 6 && nowHour <= 24 {
+                    Rectangle().fill(Style.chalk)
+                        .frame(width: 2, height: 68)
+                        .offset(x: x(nowHour) + 6, y: 0)
+                }
+            }
+        }
+        .frame(height: 84)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("air.band.slots", plan.hours.map { String(format: "%d:00", $0) }.joined(separator: ", ")))
+    }
+
+    /// „So wirkt es“: drei nummerierte Sätze.
+    private var whyItWorks: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            MonoLabel(text: T("air.why"))
+            NumberedList(items: [T("air.why.1"), T("air.why.2"), T("air.why.3")])
         }
     }
 
@@ -91,7 +186,7 @@ struct AirView: View {
                     HStack {
                         Image(systemName: isDone ? "checkmark.square.fill" : "square")
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Style.accent)
                         Text(String(format: "%02d:00", hour)).font(theme.font(.body, weight: .semibold)).monospacedDigit()
                         Text(T("air.slot", "\(plan.minutes)")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         Spacer()
@@ -188,7 +283,8 @@ struct AirView: View {
 
     private var tipsCard: some View {
         ReportCard(title: T("air.tips")) {
-            BulletList(items: [T("air.tip.1"), T("air.tip.2"), T("air.tip.3"), T("air.tip.4"), T("air.tip.5")], symbol: "checkmark")
+            // Die übrigen Tipps stehen schon oben unter „So wirkt es“.
+            BulletList(items: [T("air.tip.2"), T("air.tip.3")], symbol: "checkmark")
         }
     }
 

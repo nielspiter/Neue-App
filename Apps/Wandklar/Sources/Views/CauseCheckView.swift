@@ -35,7 +35,7 @@ struct CauseCheckView: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .wandBackground()
             .navigationTitle(T("cc.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -174,7 +174,7 @@ struct LetterView: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .wandBackground()
             .navigationTitle(T("letter.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }

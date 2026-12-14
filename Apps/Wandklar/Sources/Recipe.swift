@@ -5,17 +5,16 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "mold"
 
-    /// Klarblau und Hellblau auf reinem Weiß, kräftige Überschriften: wirkt wie ein vertrauenswürdiges Prüfgerät.
+    /// Grundstil „Kreidekreis“ (Platz 1 der Entwurfs-Frage 14.12.2026): Kreide-Violett auf Putzgrau, Kreidegelb nur zum
+    /// Markieren, eckig, flach, Haarlinien. Farben und Schriften stehen zentral in `Style.swift`.
     static let theme = Theme(
-        // Grunddesign „Klarblau“ (Empfehlung der Entwurfsseite entwuerfe/auswahl.html, Annahme bis zur Wahl des Inhabers):
-        // kühles Blau für frische Luft und trockene Wände, Orange bleibt frei für die Stufe „Bald handeln“.
-        accent: Color(hex: 0x1F5FAE),
-        accentSecondary: Color(hex: 0x0B7FA0),
+        accent: Color(hex: 0x5B3CC4),
+        accentSecondary: Color(hex: 0xF2C230),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 10,
-        scanSymbol: "viewfinder",
-        surface: .elevated,
+        cornerRadius: 2,
+        scanSymbol: "plus",
+        surface: .outlined,
         buttonShape: .block,
         buttonFill: .solid,
         backdrop: .plain,
@@ -68,9 +67,11 @@ enum AppRecipe {
         symbol: "house.and.flag.fill"
     ) }
 
-    /// - Parameter spot: Stelle, die erneut fotografiert wird (für den Vergleich), sonst nil.
-    static func scanConfig(spot: Spot?) -> ScanFlowConfig {
-        let room = spot?.room
+    /// - Parameters:
+    ///   - spot: Stelle, die erneut fotografiert wird (für den Vergleich), sonst nil.
+    ///   - room: beim ersten Start vorher gewählter Raum (nur ohne `spot`); geht wie bei Kontrollfotos als `room` mit.
+    static func scanConfig(spot: Spot?, room presetRoom: Room? = nil) -> ScanFlowConfig {
+        let room = spot?.room ?? presetRoom
         let previous = spot?.latest?.areaCm2
         return ScanFlowConfig(
             title: spot == nil ? T("scan.title") : T("scan.title.recheck"),
