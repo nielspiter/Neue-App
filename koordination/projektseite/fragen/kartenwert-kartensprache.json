@@ -1,0 +1,17 @@
+{
+ "id": "kartenwert-kartensprache",
+ "projekt": "kartenwert",
+ "art": "frage",
+ "frage": "Soll Kartenwert im Profil eine eigene Einstellung „Sprache meiner Karten“ bekommen, die beim Foto als Hinweis mitgeschickt wird?",
+ "warum": "Deutsche Karten würden etwas sicherer erkannt. Dafür ginge eine zusätzliche Angabe mit dem Foto weg (neue Zeile im Datenblatt). Heute geht schon die Sprache der App mit, und beim Foto kann man „deutsch“ frei dazuschreiben. Ich habe angenommen: nicht nötig, und weitergebaut.",
+ "optionen": [
+  "Nein, so lassen (Annahme)",
+  "Ja, Einstellung einbauen und mitschicken",
+  "Später entscheiden"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "quelle": "koordination/entscheidungen/kartenwert.md",
+ "erstellt": "2026-12-14T13:00:00Z"
+}
