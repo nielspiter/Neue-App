@@ -56,3 +56,20 @@ Ablage: `docs/leitbild/videos/Blutdruck/`.
 | 5 | Best Blood Pressure Apps for iPhone/ iPad / iOS | The Savvy Professor | 2:39 | https://www.youtube.com/watch?v=MT9fcDTdqmY | Abgleich anderer Anbieter |
 
 Kostenlose Untertitel aller fünf: Werkzeug „Video lesen“ (Eingabe `abschrift`), gestartet 14.12. ~00:10 UTC.
+
+## 2026-12-14 | Jagd-Karte (Ordner JagdKarte) | Leitbild Jagdgefährte (DACH), Abgleich onX Hunt (US)
+
+Chat „1 App-Programmierung › Jagd-Karte (Konto 2)“ (Zweig `claude/jagdkarte-leitbild`). Links aus der echten Suche (WebSearch
+14.12.2026). Bitte je Video beschreiben: Menüleiste (Namen und Reihenfolge der Reiter), Startbildschirm (Karte?), Ablauf „Revier
+anlegen → Grenze zeichnen → Speichern“, „Einrichtung/Hochsitz setzen“ (Arten, Felder, Witterung/Wind), „Abschuss/Strecke
+eintragen“ (Felder), „Sichtung eintragen“, Kartenebenen, Offline-Karten, Wetter/Wind, Jagdzeiten, Bezahlseite (wann, Pläne,
+Probezeit), jeweils mit Zahl der Tipps. Ablage: `docs/leitbild/videos/JagdKarte/`.
+
+| Nr. | Titel | Kanal | Länge | Link | Wozu |
+|---|---|---|---|---|---|
+| 1 | Wie erstelle ich ein Revier in der Jagdgefährten App | Jagdgefährte | ? | https://www.youtube.com/watch?v=6iVD_lcFXK0 | Revier anlegen, Grenze zeichnen (App) |
+| 2 | Jagdgefährte - Tutorial - Wie erstelle ich ein Revier? | ? | ? | https://www.youtube.com/watch?v=651GCu2TIBk | Revier und Einrichtungen |
+| 3 | Wie erstelle ich eine PRO Einrichtung in meinem Revier in der Jagdgefährten App | Jagdgefährte | ? | https://www.youtube.com/watch?v=rLIIcZUuOvo | Einrichtung/Hochsitz, Felder |
+| 4 | Basic OnX Hunt app (web & phone) Tutorial | ? | ? | https://www.youtube.com/watch?v=Cc-MfJtqFKw | Abgleich Weltmarktführer: Rundgang |
+| 5 | onX hunt app tutorial - step by step, adding waypoints, adding a folder and sharing the folder | ? | ? | https://www.youtube.com/watch?v=o8y3L3ksOco | Wegpunkt setzen (Tipps zählen) |
+| 6 | Revierkarte anlegen: So behalten Sie Hochsitze, Kirrungen und Wildäcker im Blick | ? | ? | https://www.youtube.com/watch?v=FK9KMKPx6oc | deutsche Erwartungen an die Revierkarte |
