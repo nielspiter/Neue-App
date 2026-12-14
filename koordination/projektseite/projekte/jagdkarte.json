@@ -1,7 +1,7 @@
 {
  "name": "Jagd-Karte",
  "kurz": "Revierkarte mit Apple-Karten: Revier zeichnen, Sitze mit guten Windrichtungen, „Welcher Sitz passt heute?“, Strecke und Sichtungen. Ohne Flurstücke, alles bleibt auf dem iPhone.",
- "zustaendig": "Konto 1 + Konto 2",
+ "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien), danach Konto 1 + Konto 2",
  "leitbild": "Jagdgefährte (Abgleich onX Hunt, Gegner Waidly)",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Nach Ihrem App-Eintrag: Testversion zu TestFlight. Inzwischen: Einrichtung verschieben, Abschuss bearbeiten, Sicherung einlesen.",
+ "naechstes": "Design-Vorgaben 16:30–18:15 umsetzen: Bewertung und Abstand, Abstimmung mit Astra, kein KI-Look; dann abgestimmten Platz 1 bauen. TestFlight sobald der App-Eintrag bei Apple da ist.",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
@@ -432,11 +432,12 @@
    "nr": 32,
    "phase": "Bau",
    "titel": "Einrichtung auf der Karte verschieben, Abschuss bearbeiten, Sicherung einlesen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Abschuss bearbeiten und Sicherung einlesen (mit Test) fertig; Einrichtung verschieben offen",
+   "ergebnis": "Einrichtung verschieben, Abschuss bearbeiten, Sicherung einlesen (mit Test) fertig",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 4
   },
   {
    "nr": 33,
@@ -479,6 +480,46 @@
    "ergebnis": "",
    "link": "",
    "stunden": 3
+  },
+  {
+   "nr": 37,
+   "phase": "Design",
+   "titel": "Bewertung A–F und Abstand zum Marktführer (Sichtbar 4/6, Aufbau 3/6, 2 Markenzeichen) je Bildschirm, zweiter Bewerter; entwuerfe/bewertung.md",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 38,
+   "phase": "Design",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis entwuerfe/abstimmung.md; Platz 1 gilt dann als freigegeben",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 39,
+   "phase": "Design",
+   "titel": "Kein KI-Look: verbotene Standardmuster entfernen, eigene Schrift-Rangordnung, eigene Symbole und Diagramme; Punkt im SOLL; Stilregister um Startaufbau und Diagrammart ergänzen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 40,
+   "phase": "Bau",
+   "titel": "Abgestimmten Platz 1 je Bildschirm in die App übernehmen (zentrale Stil-Werte, andere Entwürfe austauschbar)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
   }
  ],
  "ergebnisse": [
@@ -554,6 +595,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt Jagd-Karte bis Mi 9:00 Wien; Design-Aufgaben 37–40 angelegt."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Konto 2: Leitbild, Soll, Entwürfe, erste Fassung."
   },
   {
@@ -569,6 +614,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14",
- "von": "1 App-Programmierung › Jagd-Karte (Konto 1)"
+ "aktualisiert": "2026-12-14T15:30:00Z",
+ "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
