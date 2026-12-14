@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-14 23:50 Wien · Konto 2 (Teil 3) · Wecker „Stündliche Runde“ + Aufträge 23:15/23:25 (Projektstandard Design, Fundwert als Negativbeispiel) · Ergebnis: Name Estimaro (Claude + Astra Platz 1), Symbol messendes E monochrom, Aussehen auf Weiß/SF Pro/Schwarz umgestellt, Prüflauf 49406218641; Übergabe an Teil 4.
 - 2026-12-14 22:20 Wien · Konto 2 (Teil 3) · Wecker „Stündliche Runde“ · Ergebnis: Bau 49382143846 in der Warteschlange abgebrochen (kein Code-Fehler), neu angestoßen; Fragen-Antworten im KI-Rezept in drei Absätze gegliedert (Proxy-Tests grün); Astra-Name steht noch aus.
 - 2026-12-14 21:30 Wien · Konto 2 (Teil 3) · Wecker „Stündliche Runde“ · Ergebnis: Lauf 49345759957 grün (App gebaut + Tests); Namensvorschläge (Valoro, Provena, Antiqo …) und 3 Symbole in `marke/`, Astra-Namensauftrag gestellt; Zusatzfotos als „Foto 2 · freiwillig“; Projektseite und Hürden nachgezogen.
 - 2026-12-14 18:50 Wien · Konto 2 (Teil 3) · (Schritt) Astra Runde 1 einbauen · Ergebnis: Einigung je Bildschirm (`entwuerfe/abstimmung.md`); Start als Fundbuch (großer Knopf „Stück fotografieren“, „Standpreis prüfen“, letzter Fund + 2 weitere, Erststart ohne erfundene Funde), Ergebnis mit „Geschätzter Privatverkauf · Sicherheit“ unter der Spanne und aufklappbaren Abschnitten, „Bodenfoto ergänzen“ bei geringer Sicherheit, Fragen als Anfragezettel mit Eingabefeld; 24 neue Texte in 8 Sprachen.

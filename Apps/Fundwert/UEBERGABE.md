@@ -1,4 +1,4 @@
-# Übergabe Fundwert (Antiquitäten) · Stand 14.12.2026
+# Übergabe Estimaro (früher Fundwert, Antiquitäten) · Stand 14.12.2026 23:50 Wien
 
 Auftrag: `koordination/start/fundwert.md` und Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md`, beide auf `claude/project-thread-cznay1`).
 Projekt-id: `fundwert` (https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fundwert). Zweig `claude/fundwert-leitbild` (von `claude/project-thread-hebc7k`),
@@ -90,15 +90,24 @@ Teil 2 tut bei diesen Weckern nichts mehr.
 - Name: `marke/NAME.md` (8 Namen, Platz 1 Valoro, 2 Provena, 3 Antiqo), Symbole `marke/logo/` (Empfehlung c2-lineal). Astra-Auftrag
   `docs/qualitaet/gegenlesen/eingabe/name-fundwert-auftrag.md`, Zeile `frage-name-fundwert-1` (cznay1). Hürden in HUERDEN.md eingetragen.
 
+### Teil 3, späte Runden (22:20–23:50 Wien)
+- Bau 49382143846 zweimal in der Warteschlange abgebrochen (kein Rechner frei, kein Code-Fehler). Neuer Prüflauf **49406218641** (Stand 1a33f133) mit allem.
+- KI-Rezept: Antworten auf Fragen in drei Absätzen (Proxy-Tests 92/92), wirkt nach Proxy-Veröffentlichung.
+- **Name Estimaro** übernommen (Astra `frage-name-fundwert-1`, Kopie `marke/astra-runde1.md`; Ergebnis `marke/NAME.md`). Anzeigename, Kamera-Text, Startseiten-Titel,
+  alle „Fundwert“ in 8 Sprachen → Estimaro. Interne Namen (Ziel, Ordner, Bundle-ID, Sicherungs-Kennung `app = "Fundwert"`) bleiben absichtlich.
+- **Projektstandard Design 23:25** (`koordination/DESIGN_STANDARD.md`, Fundwert dort Negativbeispiel!): Grundstil „Galerie“ gebaut – `Inventar.swift` Farben
+  Weiß/#F6F7F9, Akzent Schwarz #111114, SF Pro (`InvFont` = Systemschrift, skaliert), `RoundedRectangle.invCard` Radius 20 mit feiner Linie, Stempel → leichte Pille,
+  Karteireiter → Pillen, Kartenkanten entfernt, „INV.“ → „#“; `Recipe.swift` Theme Radius 20, elevated, capsule, grouped. Stilregister eingetragen. SOLL.md Abschnitt
+  „Marke und Gestaltung“ oben. Schriftdateien Archivo/Plex liegen noch drin (UIAppFonts + Test), werden nicht mehr benutzt → später entfernen (Test anpassen).
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
-1. Lauf 49382143846 (e800e645): „App bauen“ war in der Warteschlange abgebrochen (kein Rechner frei, kein Code-Fehler) → 22:15 Wien erneut angestoßen (Versuch 2). Prüfen (Job „App bauen (Fundwert)“ muss laufen), Fehler beheben.
-2. Astra-Namen abholen: `git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-name-fundwert-1.md` (cznay1). Gemeinsame Rangliste in `marke/NAME.md`,
-   bei Uneinigkeit Runde 2 (Zeile `frage-name-fundwert-2`), höchstens 3 Runden, dann übernehmen: Anzeigename (`project.yml` CFBundleDisplayName,
-   `navigationTitle("Fundwert")` in DiscoverView, Texte mit „Fundwert“), App-Symbol aus dem gewählten SVG (`scripts/make_icon.py` nur benutzen, nicht ändern),
-   Grundstil Inventarkarte ⇄ Scherenschnitt nach Markenidee entscheiden. Bundle-ID bleibt.
-3. Profil „Stammblatt“ ist Kern-Profil (`CoreSettingsView`) → nur, was über Rezept/Texte geht; Rest als Kern-Wunsch melden.
-4. (erledigt 22:20) Sammlung zeigt Fotos (`FindThumb`) und „Summe der geschätzten Spannen, kein fester Wert“ schon.
-5. (erledigt 22:20) Fragen: Rezept `proxy/src/recipes/antique.ts` verlangt die Antwort in drei Absätzen („Visible in the photos:“ / „Still open:“ / „How to check further:“ in der Antwortsprache); Proxy-Tests 92/92. Wirkt erst nach Veröffentlichung des Proxys (`proxy.yml`, macht die Steuerung beim Einmischen).
-6. Recherche-Mindestumfang (SOLL 19:30): Videos 5.1–5.7 „wartet“ (Video-Chat), ≥ 40 Bewertungen, Funktionsliste gegen Astra – nachholen.
-7. Danach TestFlight (`testflight.yml`), Projektseite `koordination/projektseite/projekte/fundwert.json` (cznay1) nach jeder Aufgabe.
-Regeln: kein Push während „App bauen“ läuft; `scripts/aktive_apps.txt` auf diesem Zweig nicht in den Sammelzweig übernehmen; Astra-Läufe nie parallel starten.
+1. Lauf 49406218641 prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
+2. Entwürfe v2 nach DESIGN_STANDARD §5: Start, Aufnahme, Ergebnis, Sammlung, Fragen, Profil im Stil „Galerie“ als HTML (390×844) + PNG unter
+   `entwuerfe/v3/`, Blindtest §4 durch Claude-Unter-Agent und Astra (Auftrag `frage-design-fundwert-v2` mit Bildern; Astra entwirft selbst mit),
+   bis 3 Runden, Platz 1 einbauen; Frage `koordination/projektseite/fragen/fundwert-entwuerfe-v2.json` (vorab freigegeben, Format LIESMICH.md).
+3. App-Symbol: `marke/logo/e1-estimaro-mono.svg` als AppIcon in `Resources/Assets.xcassets` (PNG 1024 mit Node-Playwright rendern; `scripts/make_icon.py` lesen, nicht ändern).
+4. Profil (Kern-`CoreSettingsView`) nur über Rezept/Texte; Rest als Kern-Wunsch melden.
+5. Recherche-Mindestumfang (SOLL 19:30): Videos 5.1–5.7 „wartet“, ≥ 40 Bewertungen, Funktionsliste gegen Astra – nachholen (Stau-Regel 22:10 beachten).
+6. Danach TestFlight (`testflight.yml`), Projektseite nach jeder Aufgabe.
+Regeln: kein Push ohne [skip ci] während „App bauen“ läuft; `scripts/aktive_apps.txt` dieses Zweigs nicht in den Sammelzweig übernehmen; Astra-Läufe nie parallel starten
+(Aufträge mit Namen frage-name-/frage-logo-/frage-prio-… laufen zuerst, Auftrag 22:00).
