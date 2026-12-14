@@ -1562,3 +1562,6 @@
 "ww277.publish.row.done" = "transmise";
 "ww277.publish.row.now" = "maintenant";
 "ww277.publish.row.later" = "à venir";
+"result.tag.range" = "d'occasion souvent %1$@–%2$@ (estimation)";
+"result.tag.suggested" = "Suggestion";
+"result.tag.a11y" = "Prix %1$@, d'occasion souvent %2$@ à %3$@, estimation";

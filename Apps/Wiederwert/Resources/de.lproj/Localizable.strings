@@ -1562,3 +1562,6 @@
 "ww277.publish.row.done" = "übergeben";
 "ww277.publish.row.now" = "jetzt dran";
 "ww277.publish.row.later" = "kommt noch";
+"result.tag.range" = "gebraucht meist %1$@–%2$@ (Schätzung)";
+"result.tag.suggested" = "Vorschlag";
+"result.tag.a11y" = "Preis %1$@, gebraucht meist %2$@ bis %3$@, Schätzung";

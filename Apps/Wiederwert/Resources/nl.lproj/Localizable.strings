@@ -1562,3 +1562,6 @@
 "ww277.publish.row.done" = "overgedragen";
 "ww277.publish.row.now" = "nu aan de beurt";
 "ww277.publish.row.later" = "komt nog";
+"result.tag.range" = "tweedehands meestal %1$@–%2$@ (schatting)";
+"result.tag.suggested" = "Voorstel";
+"result.tag.a11y" = "Prijs %1$@, tweedehands meestal %2$@ tot %3$@, schatting";

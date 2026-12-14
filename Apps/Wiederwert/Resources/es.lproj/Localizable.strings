@@ -1562,3 +1562,6 @@
 "ww277.publish.row.done" = "entregado";
 "ww277.publish.row.now" = "ahora";
 "ww277.publish.row.later" = "pendiente";
+"result.tag.range" = "usado suele costar %1$@–%2$@ (estimación)";
+"result.tag.suggested" = "Sugerencia";
+"result.tag.a11y" = "Precio %1$@, usado suele costar %2$@ a %3$@, estimación";

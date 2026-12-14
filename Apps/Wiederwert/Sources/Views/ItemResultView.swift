@@ -752,6 +752,11 @@ struct ItemResultView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 photoStrip
+                if let tag = ResultHead.priceTag(surfaceOn: NewSurface.isOn, ownFonts: SurfaceStyle.current.ownFonts,
+                                                 showPrice: showPrice, usable: current.isUsable,
+                                                 listingPrice: listingPrice, estimate: current.price) {
+                    priceTagView(tag)
+                }
             }
         case .status:
             statusNotes
@@ -822,6 +827,54 @@ struct ItemResultView: View {
 
     /// Fotoleiste oben im Formular: alle Fotos der Aufnahme nebeneinander, Antippen vergrößert. Darunter wie bisher
     /// „Freistellen“ und die Wahl des Fotos für die Übergabe.
+    /// Hängeetikett mit dem Preis (nur Grundstil „Preisauszeichner“): Lochung links, leicht schräg, Zahl in DM Mono.
+    private func priceTagView(_ tag: ResultHead.PriceTag) -> some View {
+        let style = SurfaceStyle.current
+        let price = Money.format(tag.price, currency: tag.currency)
+        let low = Money.format(tag.low, currency: tag.currency)
+        let high = Money.format(tag.high, currency: tag.currency)
+        return HStack {
+            Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: price)
+                    .font(WWFont.figure(32, relativeTo: .largeTitle))
+                    .foregroundStyle(style.accentText.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if !tag.chosen {
+                    Text(T("result.tag.suggested"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(style.secondaryText.color)
+                } else if let kind = listingKind, kind != .giveaway {
+                    Text(kind.label)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(style.secondaryText.color)
+                }
+                Text(T("result.tag.range", low, high))
+                    .font(.footnote)
+                    .foregroundStyle(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 12)
+            .padding(.trailing, 14)
+            .padding(.leading, 28)
+            .background(style.card.color)
+            .overlay(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous)
+                .strokeBorder(style.lineColor.color, lineWidth: style.lineWidth))
+            .overlay(alignment: .leading) {
+                Circle()
+                    .strokeBorder(style.lineColor.color, lineWidth: style.lineWidth)
+                    .background(Circle().fill(style.background.color))
+                    .frame(width: 10, height: 10)
+                    .padding(.leading, 10)
+            }
+            .rotationEffect(.degrees(-2))
+            .frame(maxWidth: 260, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("result.tag.a11y", price, low, high))
+    }
+
     private var photoStrip: some View {
         let style = SurfaceStyle.current
         let shots = stripPhotos

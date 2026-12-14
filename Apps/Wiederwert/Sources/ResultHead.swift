@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Paket WW-0047: Kopf des Ergebnisses und „Ablegen“ oben, nur hinter `NewSurface.isOn`.
 /// Hier steht ohne Oberfläche, wann was erscheint; `ItemResultView` ruft nur auf. Ist der Schalter aus, bleibt alles wie bisher.
@@ -24,6 +25,28 @@ enum ResultHead {
 
     /// Überschrift über der Fotoleiste, nur neue Oberfläche.
     static func showsHeading(surfaceOn: Bool) -> Bool { surfaceOn }
+
+    /// Preis-Etikett unter den Fotos (Design-Abstimmung 14.12.2026, Platz 1 „Etikett oben, Felder als Zeilen“): groß der
+    /// gewählte Preis oder, solange keiner gewählt ist, der übliche Wert als „Vorschlag“; darunter ehrlich die Spanne als Schätzung.
+    struct PriceTag: Equatable {
+        let price: Double
+        let chosen: Bool
+        let low: Double
+        let high: Double
+        let currency: String
+    }
+
+    static func priceTag(surfaceOn: Bool, ownFonts: Bool, showPrice: Bool, usable: Bool,
+                         listingPrice: Double?, estimate: PriceEstimate) -> PriceTag? {
+        guard surfaceOn, ownFonts, showPrice, usable else { return nil }
+        let range = estimate.normalized
+        guard range.high > 0 else { return nil }
+        let price = listingPrice ?? range.typical
+        guard price > 0 else { return nil }
+        return PriceTag(price: price, chosen: listingPrice != nil, low: range.low, high: range.high, currency: range.currency)
+    }
+
+    static let tagKeys = ["result.tag.range", "result.tag.suggested", "result.tag.a11y"]
 
     /// Werte, die `ItemResultView` an die Seite nach der Übergabe (`AfterSharePage`) gibt: Plattform, Lücken, Mängelzeile
     /// und ob es ein Zusatzfoto gibt. Ohne diese Werte blieben die Teile der Seite aus WW-0048 unsichtbar.

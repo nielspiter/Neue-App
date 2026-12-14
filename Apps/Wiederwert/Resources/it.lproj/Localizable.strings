@@ -1562,3 +1562,6 @@
 "ww277.publish.row.done" = "passato";
 "ww277.publish.row.now" = "adesso";
 "ww277.publish.row.later" = "dopo";
+"result.tag.range" = "usato di solito %1$@–%2$@ (stima)";
+"result.tag.suggested" = "Proposta";
+"result.tag.a11y" = "Prezzo %1$@, usato di solito da %2$@ a %3$@, stima";
