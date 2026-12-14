@@ -3,6 +3,7 @@
 Regel (Steuerung, SOLL.md Nachtrag 14.12. 02:40 Wien): neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 18:10 Wien · Konto 2 · Wecker (stündlich) · Prüflauf grün (Bau + 13 Tests), Recherche (78 Quellen, 61 Bewertungen, 52 Funktionen), 20 Videos beantragt, Marke (Calendula, Stempel „1“), Erststart-Fix. TestFlight: „Apple einrichten“ aus diesem Chat abgelehnt → gemeldet. Astra wieder da (SOLL 20:20): Lauf läuft, Ergebnis wird abgeholt.
 - 14.12. ca. 17:10 Wien · Konto 2 · Inhaber: „Lies docs/abstimmung/an-zweiten-zugang.md … alle Einträge vom 14.12. ab 17:55, übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“ · 23 Chats + 23 Wecker angelegt, 10 Wecker auf Nachfolge-Chats umgestellt (koordination/konto2-chats.md). Zyklus: Prüflauf 2 läuft.
 - 14.12. ca. 20:30 Wien · Konto 2 · (Startauftrag, Fortsetzung) · Übergabe repariert; Prüflauf gestartet (claude/zyklus-lauf); Entwürfe v2 nach SOLL 15:40–18:15 mit zwei Bewertern, Stilregister, Frage; Astra Runde 1 angemeldet; Umbau auf Taschenkalender begonnen.
 - 14.12. ca. 19:00 Wien · Konto 2 · Startauftrag koordination/start-konto2/zyklus.md („übernimm sofort alle Apps bis Mittwoch 9 Uhr“) · Konto 2 übernimmt Zyklus & Baby.
