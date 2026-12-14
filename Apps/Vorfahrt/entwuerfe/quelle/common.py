@@ -199,7 +199,7 @@ def szene(h=190):
             '<path d="M60 200q120-34 240 0Z" style="fill:#C3C9D0"/></svg>')
 
 
-def foto_schild(h=300, rahmen="var(--mark)"):
+def foto_schild(h=300, rahmen="var(--fg)"):
     """Gezeichnetes Kamerafoto, hell: Mast mit Schild 'Vorfahrt gewähren', feiner Erkennungsrahmen."""
     return (f'<svg width="100%" height="{h}" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" style="display:block">'
             '<rect width="390" height="300" style="fill:#E7ECF1"/>'

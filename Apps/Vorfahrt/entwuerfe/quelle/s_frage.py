@@ -71,7 +71,7 @@ def zeile(t, on):
 v4 = wrap('<div style="position:relative">' + szene(370) +
     '<div style="position:absolute;top:0;left:0;right:0">' + sb() + '</div>'
     '<div style="position:absolute;left:20px;top:52px;display:flex;gap:10px;align-items:center;padding:7px 12px;background:var(--bg);border-radius:20px;font-size:13px">'
-    + fp_sign(4, 16) + '<span>Fehlerpunkte</span></div></div>'
+    + fp_sign(4, 16) + '<span>4 Fehlerpunkte · Gefahrenlehre</span></div></div>'
     '<div style="position:absolute;left:0;right:0;top:330px;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:24px 24px 0">'
     '<div style="width:100%">' + etappe(6, h=3, gap=6) + '</div>'
     f'<div style="font-size:25px;font-weight:400;line-height:1.2;margin-top:18px">{Q}</div>'

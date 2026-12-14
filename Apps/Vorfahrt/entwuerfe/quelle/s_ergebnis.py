@@ -47,7 +47,7 @@ v2 = wrap(sb() + KOPF +
     '<div style="font-size:15px;font-weight:600;margin-top:28px">Was Punkte gekostet hat</div>'
     + "".join(kosten(*f, last=i == 2) for i, f in enumerate(FEHLER)) +
     '<div style="margin-top:14px;padding:16px 18px;background:var(--card);border-radius:var(--radius);font-size:14px;line-height:1.5">'
-    'Die 3 Fragen kommen morgen in Etappe 13 wieder.<br>Bestehens-Chance jetzt <b style="font-weight:600">66–80 %</b> <span style="color:var(--mute)">(vorher 63–78 %)</span></div>'
+    'Die 3 Fragen kommen morgen in Etappe 13 wieder.<br>Bestehens-Chance jetzt <b style="font-weight:600">66–80 %</b><br><span style="color:var(--mute)">vorher 63–78 %</span></div>'
     '</div>'
     '<div style="position:absolute;left:24px;right:24px;bottom:104px">' + btn("3 Fehler ansehen") + '</div>'
     + tabs("Prüfung"))
@@ -56,7 +56,6 @@ v2 = wrap(sb() + KOPF +
 VERLAUF = [("1", 17), ("2", 13), ("3", 9), ("4", 8)]
 saeulen = "".join(
     f'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
-    f'<div style="font-size:{22 if i == 3 else 14}px;font-weight:300;margin-bottom:6px;{"" if i == 3 else "color:var(--mute)"}">{v}</div>'
     f'<div style="width:{14 if i == 3 else 8}px;height:{v*8}px;border-radius:7px;background:{"var(--fg)" if i == 3 else "var(--line)"}"></div></div>'
     for i, (n, v) in enumerate(VERLAUF))
 v3 = wrap(sb() + KOPF +
@@ -64,11 +63,11 @@ v3 = wrap(sb() + KOPF +
     + label("Fehlerpunkte") +
     '<div style="display:flex;align-items:baseline;gap:12px;margin-top:6px">' + big("8", 76, 300) +
     '<div style="font-size:16px">Bestanden.<br><span style="color:var(--mute);font-size:14px">1 Punkt besser als letztes Mal</span></div></div>'
-    '<div style="position:relative;height:200px;margin-top:30px;display:flex;gap:24px;padding:0 10px;border-bottom:1px solid var(--line)">'
+    '<div style="position:relative;height:200px;margin-top:30px;display:flex;gap:24px;padding:0 10px 0 70px;border-bottom:1px solid var(--line)">'
     f'<div style="position:absolute;left:0;right:0;bottom:{10*8}px;border-top:1px dashed var(--bad)"></div>'
-    '<div style="position:absolute;right:0;bottom:84px;font-size:11px;color:var(--bad)">Grenze 10</div>' + saeulen + '</div>'
-    '<div style="display:flex;gap:24px;padding:8px 10px 0;font-size:12px;color:var(--mute);text-align:center">'
-    + "".join(f'<div style="flex:1">Nr. {n}</div>' for n, _ in VERLAUF) + '</div>'
+    '<div style="position:absolute;left:0;bottom:84px;font-size:11px;color:var(--bad)">Grenze 10</div>' + saeulen + '</div>'
+    '<div style="display:flex;gap:24px;padding:8px 10px 0 70px;font-size:12px;color:var(--mute);text-align:center">'
+    + "".join(f'<div style="flex:1"><div style="font-size:18px;font-weight:300;color:var({"--fg" if n == "4" else "--mute"})">{v}</div>Nr. {n}</div>' for n, v in VERLAUF) + '</div>'
     '<div style="font-size:14.5px;line-height:1.5;margin-top:26px">Gefahrenlehre −4 · Vorfahrt −2 · Technik −2<br><span style="color:var(--mute)">Alle 3 Fragen kommen morgen wieder.</span></div>'
     '</div>'
     '<div style="position:absolute;left:24px;right:24px;bottom:104px;display:flex;gap:10px"><div style="flex:1">' + btn_ghost("Fertig") + '</div>'

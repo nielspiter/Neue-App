@@ -2366,5 +2366,829 @@
    }
   ],
   "explanation": "Cars with trailers max. 80 km/h; on motorways with three or more lanes not in the left lane (StVO §§ 3, 18)."
+ },
+ {
+  "id": "u06",
+  "topic": "environment",
+  "basis": "B",
+  "points": 3,
+  "text": "You changed the engine oil yourself. Where does the used oil go?",
+  "answers": [
+   {
+    "text": "To a collection point, for example where I bought the oil",
+    "correct": true
+   },
+   {
+    "text": "Down the drain in small amounts",
+    "correct": false
+   },
+   {
+    "text": "Into household waste, well packed",
+    "correct": false
+   }
+  ],
+  "explanation": "Used oil is hazardous waste and goes back to a collection point. Anyone selling engine oil must take back used oil up to the amount sold (Altölverordnung § 8)."
+ },
+ {
+  "id": "u07",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "What does the road code forbid to protect against noise and exhaust?",
+  "answers": [
+   {
+    "text": "Slamming car doors excessively loudly",
+    "correct": true
+   },
+   {
+    "text": "Driving back and forth pointlessly in town if it disturbs others",
+    "correct": true
+   },
+   {
+    "text": "Driving to work by car",
+    "correct": false
+   }
+  ],
+  "explanation": "Unnecessary noise and avoidable exhaust are forbidden. This includes slammed doors, engines left running and pointless cruising in town (StVO § 30)."
+ },
+ {
+  "id": "u08",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "You want to drive into a low-emission zone. What applies?",
+  "answers": [
+   {
+    "text": "I need the required emissions sticker",
+    "correct": true
+   },
+   {
+    "text": "Only residents need the sticker",
+    "correct": false
+   },
+   {
+    "text": "Without a sticker I may enter at 30 km/h",
+    "correct": false
+   }
+  ],
+  "explanation": "Enter a low-emission zone only with the right sticker. The zone starts at sign 270.1 (StVO Anlage 2, 35. BImSchV)."
+ },
+ {
+  "id": "u09",
+  "topic": "environment",
+  "basis": "B",
+  "points": 3,
+  "text": "On the motorway you drive 160 km/h instead of 120 km/h. What happens?",
+  "answers": [
+   {
+    "text": "Air resistance rises sharply",
+    "correct": true
+   },
+   {
+    "text": "Fuel consumption rises clearly",
+    "correct": true
+   },
+   {
+    "text": "In top gear consumption stays the same",
+    "correct": false
+   }
+  ],
+  "explanation": "The faster you go, the more fuel you burn. Air resistance grows with the square of the speed."
+ },
+ {
+  "id": "u10",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Your car has automatic start-stop. What is true?",
+  "answers": [
+   {
+    "text": "It switches the engine off when stationary and saves fuel",
+    "correct": true
+   },
+   {
+    "text": "During the automatic stop I may pick up my phone",
+    "correct": false
+   },
+   {
+    "text": "It damages the engine and should always be off",
+    "correct": false
+   }
+  ],
+  "explanation": "Start-stop saves fuel at lights and in jams. But the automatic stop does not count as a switched-off engine – leave the phone alone (StVO § 23 Abs. 1a, 1b)."
+ },
+ {
+  "id": "u11",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Winter, the windows are iced over. What is right?",
+  "answers": [
+   {
+    "text": "Scrape all windows clear before driving",
+    "correct": true
+   },
+   {
+    "text": "Let the engine idle until the ice melts",
+    "correct": false
+   },
+   {
+    "text": "A small peephole at the front is enough",
+    "correct": false
+   }
+  ],
+  "explanation": "Scrape first, then drive. You need a clear view all round (StVO § 23 Abs. 1), and idling to warm up is forbidden (StVO § 30)."
+ },
+ {
+  "id": "u12",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Why is anticipatory driving good for the environment?",
+  "answers": [
+   {
+    "text": "I brake less and need to accelerate again less often",
+    "correct": true
+   },
+   {
+    "text": "There is less wear dust from brakes and tyres",
+    "correct": true
+   },
+   {
+    "text": "It only saves time, not fuel",
+    "correct": false
+   }
+  ],
+  "explanation": "Looking far ahead, you roll more and brake less. That saves fuel and reduces fine dust from brake and tyre wear."
+ },
+ {
+  "id": "u13",
+  "topic": "environment",
+  "basis": "B",
+  "points": 3,
+  "text": "Your car has a catalytic converter. What damages it?",
+  "answers": [
+   {
+    "text": "Tow-starting the car",
+    "correct": true
+   },
+   {
+    "text": "Driving for a long time with misfires",
+    "correct": true
+   },
+   {
+    "text": "Normal refuelling with the prescribed fuel",
+    "correct": false
+   }
+  ],
+  "explanation": "Unburnt fuel destroys the catalytic converter. So do not tow-start and have misfires repaired quickly."
+ },
+ {
+  "id": "s08",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "How far does this sign apply?",
+  "answers": [
+   {
+    "text": "Only on the side of the road where it stands",
+    "correct": true
+   },
+   {
+    "text": "Up to the next junction, unless it ends earlier",
+    "correct": true
+   },
+   {
+    "text": "On both sides of the road",
+    "correct": false
+   }
+  ],
+  "explanation": "Stopping bans apply only on their side of the road. They end at the next junction at the latest (StVO Anlage 2, sign 283).",
+  "sign": "283"
+ },
+ {
+  "id": "s09",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "You are on this road; an extra sign shows that the priority road bends left at the junction. What applies?",
+  "answers": [
+   {
+    "text": "If I follow the priority road, I must signal",
+    "correct": true
+   },
+   {
+    "text": "If I go straight on, I leave the priority road",
+    "correct": true
+   },
+   {
+    "text": "I need not signal because I have priority",
+    "correct": false
+   }
+  ],
+  "explanation": "If you follow a bending priority road, signal. Going straight on means leaving the priority road (StVO Anlage 3, sign 306).",
+  "sign": "306"
+ },
+ {
+  "id": "s10",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "You approach this sign. How do you approach the junction?",
+  "answers": [
+   {
+    "text": "At moderate speed, so others see that I will wait",
+    "correct": true
+   },
+   {
+    "text": "I only continue if I do not obstruct or endanger anyone",
+    "correct": true
+   },
+   {
+    "text": "Quickly, to get through before crossing traffic",
+    "correct": false
+   }
+  ],
+  "explanation": "Approaching slowly shows: I will wait. Whoever must give way may neither endanger nor significantly obstruct others (StVO § 8 Abs. 2).",
+  "sign": "205"
+ },
+ {
+  "id": "s11",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "At this sign there is no stop line. Where do you stop?",
+  "answers": [
+   {
+    "text": "Where I can see the road well",
+    "correct": true
+   },
+   {
+    "text": "Only in the middle of the junction",
+    "correct": false
+   },
+   {
+    "text": "Not at all if I see nobody",
+    "correct": false
+   }
+  ],
+  "explanation": "Without a stop line, stop where you can see the road. You must always stop (StVO Anlage 2, sign 206).",
+  "sign": "206"
+ },
+ {
+  "id": "s12",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "You are in a street with this sign. Where may you park if nothing else is regulated?",
+  "answers": [
+   {
+    "text": "At the right edge of the road",
+    "correct": true
+   },
+   {
+    "text": "At the left edge of the road",
+    "correct": true
+   },
+   {
+    "text": "In the middle of the road",
+    "correct": false
+   }
+  ],
+  "explanation": "In one-way streets you may also stop and park on the left. Otherwise the right edge is the rule (StVO § 12 Abs. 4).",
+  "sign": "220"
+ },
+ {
+  "id": "s13",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "After this sign there is one junction, then a second one without signs. What applies at the second?",
+  "answers": [
+   {
+    "text": "Traffic from the right has priority",
+    "correct": true
+   },
+   {
+    "text": "I still have priority",
+    "correct": false
+   },
+   {
+    "text": "Whoever is faster goes first",
+    "correct": false
+   }
+  ],
+  "explanation": "This sign applies only to the next junction. After that, without signs, traffic from the right has priority again (StVO § 8 Abs. 1).",
+  "sign": "301"
+ },
+ {
+  "id": "s14",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "May you drive your car over the central island of this roundabout?",
+  "answers": [
+   {
+    "text": "No, the central island is off-limits for cars",
+    "correct": true
+   },
+   {
+    "text": "Yes, if it is clear and quicker",
+    "correct": false
+   },
+   {
+    "text": "Only very large vehicles may cross it if there is no other way",
+    "correct": true
+   }
+  ],
+  "explanation": "You must not drive a car over the central island. Only large vehicles that cannot get round otherwise are exempt (StVO Anlage 2, sign 215).",
+  "sign": "215"
+ },
+ {
+  "id": "s15",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "You reach this sign. When must you wait in front of it?",
+  "answers": [
+   {
+    "text": "When a train is approaching",
+    "correct": true
+   },
+   {
+    "text": "When the barriers are lowering or red lights flash",
+    "correct": true
+   },
+   {
+    "text": "Never, as long as the barrier is still up",
+    "correct": false
+   }
+  ],
+  "explanation": "Train coming, barrier or red light: wait before the St Andrew's cross. Rushing across the tracks is deadly (StVO § 19 Abs. 2).",
+  "sign": "201"
+ },
+ {
+  "id": "s16",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "At the end of a one-way street there is this sign with the extra sign “cyclists excepted”. What does it mean?",
+  "answers": [
+   {
+    "text": "I must not drive in by car",
+    "correct": true
+   },
+   {
+    "text": "Cyclists may enter and come towards me in the one-way street",
+    "correct": true
+   },
+   {
+    "text": "Cars may enter if no cyclist is coming",
+    "correct": false
+   }
+  ],
+  "explanation": "The extra sign opens the entry for bicycles only. In the one-way street, expect cyclists coming towards you (StVO Anlage 2, sign 267).",
+  "sign": "267"
+ },
+ {
+  "id": "e08",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 5,
+  "text": "From what blood alcohol level (per mille) is driving always a criminal offence, even without driving errors?",
+  "answers": [],
+  "explanation": "From 1.1 per mille you are absolutely unfit to drive – a criminal offence. From 0.3 it is already criminal if you drive unsafely (StGB § 316).",
+  "number": 1.1,
+  "unit": "‰"
+ },
+ {
+  "id": "e09",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "You take medication and drink a glass of wine. What is true?",
+  "answers": [
+   {
+    "text": "The effects can amplify each other",
+    "correct": true
+   },
+   {
+    "text": "I can be much more impaired than I notice",
+    "correct": true
+   },
+   {
+    "text": "One glass is always harmless",
+    "correct": false
+   }
+  ],
+  "explanation": "Alcohol and medication together are unpredictable. If in doubt, do not drive and ask a doctor or pharmacist."
+ },
+ {
+  "id": "e10",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "What can impair your fitness to drive?",
+  "answers": [
+   {
+    "text": "A fever or a bad cold",
+    "correct": true
+   },
+   {
+    "text": "A heated argument just before the drive",
+    "correct": true
+   },
+   {
+    "text": "A glass of water",
+    "correct": false
+   }
+  ],
+  "explanation": "Drive only when you are physically and mentally fit. If illness or strong emotions stop you driving safely, take precautions or leave the car (FeV § 2 Abs. 1)."
+ },
+ {
+  "id": "e11",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Your licence shows code 01. What does it mean?",
+  "answers": [
+   {
+    "text": "I must wear glasses or contact lenses when driving",
+    "correct": true
+   },
+   {
+    "text": "I need the vision aid only at night",
+    "correct": false
+   },
+   {
+    "text": "It only applies to lorry drivers",
+    "correct": false
+   }
+  ],
+  "explanation": "Code 01 means: drive only with a vision aid. This applies on every trip (FeV Anlage 9)."
+ },
+ {
+  "id": "e12",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "How do you notice that microsleep is near?",
+  "answers": [
+   {
+    "text": "I yawn a lot and my eyelids get heavy",
+    "correct": true
+   },
+   {
+    "text": "I cannot remember driving the last few kilometres",
+    "correct": true
+   },
+   {
+    "text": "I am especially focused",
+    "correct": false
+   }
+  ],
+  "explanation": "At the first signs of tiredness, take a break at once. Microsleep comes without further warning."
+ },
+ {
+  "id": "e13",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "You want to enter a new destination in the satnav. What is right?",
+  "answers": [
+   {
+    "text": "Ideally before the drive or while stopped",
+    "correct": true
+   },
+   {
+    "text": "While driving only with a brief glance, without picking up the device",
+    "correct": true
+   },
+   {
+    "text": "Holding the phone in your hand as a satnav is allowed",
+    "correct": false
+   }
+  ],
+  "explanation": "Use devices only briefly and without holding them – better before you set off. You must not hold a phone while driving (StVO § 23 Abs. 1a)."
+ },
+ {
+  "id": "e14",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "You are over 21 and no longer on probation. What applies to cannabis at the wheel?",
+  "answers": [
+   {
+    "text": "From 3.5 ng/ml THC in the blood, a fine and driving ban apply",
+    "correct": true
+   },
+   {
+    "text": "Cannabis is legal, so there is no limit at the wheel",
+    "correct": false
+   },
+   {
+    "text": "The limit applies only to new drivers",
+    "correct": false
+   }
+  ],
+  "explanation": "For experienced drivers the limit is 3.5 ng/ml THC in the blood. New drivers and under-21s face a total ban (StVG §§ 24a, 24c)."
+ },
+ {
+  "id": "t15",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "You drive twice as fast. How does the braking distance change?",
+  "answers": [
+   {
+    "text": "It becomes about four times as long",
+    "correct": true
+   },
+   {
+    "text": "It becomes twice as long",
+    "correct": false
+   },
+   {
+    "text": "It stays the same",
+    "correct": false
+   }
+  ],
+  "explanation": "Double the speed means four times the braking distance. Braking distance grows with the square of the speed."
+ },
+ {
+  "id": "t16",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "Rule of thumb: how long is the normal braking distance at 100 km/h (in metres)?",
+  "answers": [],
+  "explanation": "(speed ÷ 10)² = 10 × 10 = 100 m. In an emergency stop about half of that.",
+  "number": 100,
+  "unit": "m"
+ },
+ {
+  "id": "t17",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "Rule of thumb: how long is the stopping distance at 100 km/h (in metres)?",
+  "answers": [],
+  "explanation": "Stopping distance = reaction distance + braking distance = 30 m + 100 m = 130 m.",
+  "number": 130,
+  "unit": "m"
+ },
+ {
+  "id": "t18",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "You drive on holiday with a fully loaded car. What do you adjust?",
+  "answers": [
+   {
+    "text": "Tyre pressure as the manufacturer specifies for a load",
+    "correct": true
+   },
+   {
+    "text": "The headlight beam range",
+    "correct": true
+   },
+   {
+    "text": "Nothing, the car adjusts itself",
+    "correct": false
+   }
+  ],
+  "explanation": "Full load means: more tyre pressure and lower headlights. Otherwise handling and braking suffer and oncoming traffic is dazzled (StVZO § 50)."
+ },
+ {
+  "id": "t19",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "When do you switch on the hazard lights?",
+  "answers": [
+   {
+    "text": "When I approach the end of a traffic jam on the motorway",
+    "correct": true
+   },
+   {
+    "text": "When I am being towed",
+    "correct": true
+   },
+   {
+    "text": "When I park briefly in the second row",
+    "correct": false
+   }
+  ],
+  "explanation": "Hazard lights warn of danger; they are not parking lights. Allowed at the end of a jam and in a breakdown, required for both cars when towing (StVO §§ 15a, 16)."
+ },
+ {
+  "id": "t20",
+  "topic": "technique",
+  "basis": "B",
+  "points": 3,
+  "text": "You park at the roadside in town at night. What applies to lighting?",
+  "answers": [
+   {
+    "text": "Without enough street lighting, the parking light on the traffic side is enough",
+    "correct": true
+   },
+   {
+    "text": "If the street is well lit, I need no light of my own",
+    "correct": true
+   },
+   {
+    "text": "Outside towns a nearby street lamp is enough",
+    "correct": false
+   }
+  ],
+  "explanation": "In town your car must be visible at night, if needed with the parking light. Outside towns you always need your own light (StVO § 17 Abs. 4)."
+ },
+ {
+  "id": "b16",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "With class B you tow a trailer over 750 kg. What is the maximum total weight of the combination (kg)?",
+  "answers": [],
+  "explanation": "With a trailer over 750 kg the combination may weigh at most 3,500 kg in total (permitted gross weights). More requires B96 or BE (FeV § 6).",
+  "number": 3500,
+  "unit": "kg"
+ },
+ {
+  "id": "b17",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "You load a trailer. What is right?",
+  "answers": [
+   {
+    "text": "Heavy items low and as close to the axle as possible",
+    "correct": true
+   },
+   {
+    "text": "Keep within the permitted nose weight of the tow hitch",
+    "correct": true
+   },
+   {
+    "text": "Heavy items at the very back to relieve the hitch",
+    "correct": false
+   }
+  ],
+  "explanation": "Heavy items low, over the axle, and mind the nose weight. Load at the back makes the combination unstable and can make it sway (StVO § 22)."
+ },
+ {
+  "id": "b18",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "A load sticks out more than 1 m at the back. How do you mark it in daylight?",
+  "answers": [
+   {
+    "text": "With a bright red flag, at least 30 × 30 cm",
+    "correct": true
+   },
+   {
+    "text": "With a bright red sign of the same size",
+    "correct": true
+   },
+   {
+    "text": "With a white cloth",
+    "correct": false
+   }
+  ],
+  "explanation": "Overhang beyond 1 m needs bright red marking at the end. At night also a red light and a red reflector (StVO § 22 Abs. 4)."
+ },
+ {
+  "id": "b19",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "How far may a load stick out at the back (in metres) if you drive more than 100 km?",
+  "answers": [],
+  "explanation": "As a rule no more than 1.5 m at the back. Only on trips up to 100 km is up to 3 m allowed (StVO § 22 Abs. 4).",
+  "number": 1.5,
+  "unit": "m"
+ },
+ {
+  "id": "b20",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "You tow a car with a rope. What is the maximum distance between the cars (in metres)?",
+  "answers": [],
+  "explanation": "With a tow rope no more than 5 m apart; make the rope clearly visible. Both cars switch on their hazard lights (StVZO § 43, StVO § 15a).",
+  "number": 5,
+  "unit": "m"
+ },
+ {
+  "id": "p20",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You leave a traffic-calmed area onto a normal road. What applies?",
+  "answers": [
+   {
+    "text": "I must let traffic on the road go first",
+    "correct": true
+   },
+   {
+    "text": "I must not endanger anyone",
+    "correct": true
+   },
+   {
+    "text": "Priority to the right applies here too",
+    "correct": false
+   }
+  ],
+  "explanation": "Coming out of a traffic-calmed area, you wait. Enter only so that nobody is endangered (StVO § 10)."
+ },
+ {
+  "id": "p21",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "At red you want to turn right using this sign. Pedestrians are crossing on green into the road you are turning into. What applies?",
+  "answers": [
+   {
+    "text": "I let the pedestrians go first",
+    "correct": true
+   },
+   {
+    "text": "Cyclists riding on green also have priority",
+    "correct": true
+   },
+   {
+    "text": "I may turn quickly in front of them",
+    "correct": false
+   }
+  ],
+  "explanation": "With the green arrow, traffic with a green light always has priority. You must not obstruct or endanger anyone, especially pedestrians and cyclists (StVO § 37 Abs. 2).",
+  "sign": "720"
+ },
+ {
+  "id": "p22",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You want to turn right. A tram next to you is going straight on in the same direction. What applies?",
+  "answers": [
+   {
+    "text": "I let the tram go first",
+    "correct": true
+   },
+   {
+    "text": "Turning vehicles must also let rail vehicles in the same direction pass",
+    "correct": true
+   },
+   {
+    "text": "I have priority because I am ahead of it",
+    "correct": false
+   }
+  ],
+  "explanation": "When you turn, trams going the same way have priority. The same applies to cyclists beside you (StVO § 9 Abs. 3)."
+ },
+ {
+  "id": "g21",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "You want to get out at the roadside. What do you do?",
+  "answers": [
+   {
+    "text": "First look in the mirror and over your shoulder",
+    "correct": true
+   },
+   {
+    "text": "Open the door with your right hand so you turn to look back",
+    "correct": true
+   },
+   {
+    "text": "Open the door quickly, cyclists must swerve",
+    "correct": false
+   }
+  ],
+  "explanation": "Always look back before getting out. A suddenly opened door can kill a cyclist (StVO § 14 Abs. 1)."
+ },
+ {
+  "id": "g22",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A person with a white cane stands at the roadside. What is true?",
+  "answers": [
+   {
+    "text": "They are blind or severely visually impaired",
+    "correct": true
+   },
+   {
+    "text": "I drive especially carefully and am ready to brake",
+    "correct": true
+   },
+   {
+    "text": "They see me and will stay put",
+    "correct": false
+   }
+  ],
+  "explanation": "A white cane means: this person cannot see you. Slow down, be ready to brake and never endanger them (StVO § 3 Abs. 2a)."
  }
 ]
