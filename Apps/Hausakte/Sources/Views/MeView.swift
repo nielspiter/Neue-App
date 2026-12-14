@@ -121,10 +121,11 @@ struct MeView: View {
         .onDisappear { if household != store.index.household { store.setHousehold(household) } }
     }
 
-    /// Stempel „Nur auf diesem iPhone“ mit Zahlen; doppelte grüne Linie, leicht schräg wie ein echter Stempel.
+    /// Karte „Nur auf diesem iPhone“ mit Zahlen (Projektstandard: weiße Karte, feine Linie, grünes Häkchen als Akzent).
     private var privacyStamp: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("me.stamp.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ok)
+            Label(T("me.stamp.title"), systemImage: "checkmark.shield")
+                .font(Typo.text(18, .semibold, .title3)).foregroundStyle(Palette.ok)
             Text(T("me.stamp.body")).font(Typo.text(16)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("me.stamp.ai")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
@@ -132,12 +133,9 @@ struct MeView: View {
             Text(T("me.stamp.stats", store.docs.count)).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
                 .padding(.top, 2)
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(Rectangle().stroke(Palette.ok, lineWidth: 1).padding(3))
-        .overlay(Rectangle().stroke(Palette.ok, lineWidth: 1))
-        .rotationEffect(.degrees(-0.8))
-        .padding(.horizontal, 4)
+        .ruled()
         .accessibilityElement(children: .combine)
     }
 
