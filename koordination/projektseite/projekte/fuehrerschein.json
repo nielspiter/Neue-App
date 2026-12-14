@@ -1,498 +1,502 @@
 {
- "id": "fuehrerschein",
- "name": "Führerschein-Theorie",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "theorie24 „Führerschein 2026“ (DACH; Vergleich Zutobi)",
- "kurz": "Führerschein-Theorie Klasse B: Tagesetappe, Lernkasten als Strecke, Übungsprüfung, ehrliche Prüfungsreife, Schild-Kamera. Arbeitsname „Vorfahrt“.",
- "aktualisiert": "2026-12-14 22:00 Wien",
- "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
- "ampel": "gruen",
- "fortschritt": 60,
- "stand": "Fassung 1 gebaut (71 Übungsfragen, 8 Sprachen); Prüflauf wartet auf Mac-Rechner; Astra: Entwürfe sowie Name und Logo angefragt; Arbeitsname „Vorfahrt“ wird durch einen internationalen Namen ersetzt.",
- "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten → TestFlight; Name + Logo (Claude + Astra); Astra-Design-Runden.",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "theorie24 Führerschein 2026 (GOLD 4,8★/3.208; BASIC 3.719 Bew. DE); Vergleich Zutobi 4,7★/~220 T US",
-   "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Store-Texte ausgewertet (Ampel, 77 Bögen, Prüfungsmodus, Abgleich)",
-   "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
-   "stunden": 1.5,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Hilfe-Seiten theorie24 noch lesen; Aufbau aus App-Store-Texten",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob/Kritik aus Bewertungs- und Vergleichstexten in LEITBILD.md §3",
-   "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "11 Funktionen mit Quelle (LEITBILD.md §4)",
-   "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md v1",
-   "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
-   "stunden": 1.5,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md v1: Tagesetappe, Lernkasten, Schild-Kamera, ehrliche Spanne; Einmalkauf 9,99 €",
-   "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "eigene Bildschirme (Bau wie Bibel/Jagd-Karte), Zeile VARIANTEN.md gemeldet",
-   "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile (Empfehlung Leitlinie), 6 Bildschirme × 5 Varianten, Auswahlseite",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 5,
-   "stunden_ist": 5
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Entwurfsauftrag in der Warteschlange (frage-design-fuehrerschein-entwurf-1)",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bewertung A–F, blinde Zweitbewertung: Frage V2 = Kopie → V3; KI-Look-Prüfung „Agentur“",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Platz 1 nach Abstimmung Claude + Astra (vorab freigegeben, keine Frage)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Zwischenstand Platz 1 gebaut; Astra-Runden folgen",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 0.5
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Vorfahrt: project.yml, Rezept, Schriften Oswald/Nunito Sans, Symbol",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Eigene Leiste mit Verkehrszeichen-Formen, Heute mit Etappe/Strecke/Prüfungsreife",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 5,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Fragen-Runde (Übung mit Erklärung, Übungsprüfung mit Zeit), Lernkasten",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 8,
-   "stunden_ist": 5
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Themen-Fahrbahnen, Ergebnis-Lineal, Ich mit Termin",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 6,
-   "stunden_ist": 4
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ehrlicher Einmalkauf 9,99 € (was gratis bleibt), Einwilligung vor Schild-Foto",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 3,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "174 Texte in 8 Sprachen, Sprachauswahl im Profil",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 5,
-   "stunden_ist": 3
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21,
-   "stunden": 2
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "check_strings grün, Proxy-Tests 96/96",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf auf Zweig claude/fuehrerschein-leitbild-lauf gestartet",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 1
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 30,
-   "phase": "Entwürfe",
-   "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Abstimmung bis 3 Runden",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 31,
-   "phase": "Bau",
-   "titel": "Übungsfragen schreiben (Klasse B, 8 Themen, ≥ 120 Fragen, eigene Szenen-Zeichnungen)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "71 Fragen DE/EN (17 Zusatzstoff B); Ziel ≥ 120",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 10
-  },
-  {
-   "nr": 32,
-   "phase": "Bau",
-   "titel": "Schild-Kamera: Proxy-Rezept fuehrerschein.ts + Ablauf",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "proxy/src/recipes/fuehrerschein.ts + Tests",
-   "link": "Zweig claude/fuehrerschein-leitbild",
-   "stunden": 4,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Lizenz amtlicher Fragenkatalog (TÜV|DEKRA arge tp 21) oder dauerhaft eigene Übungsfragen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md",
-   "stunden": 1
-  },
-  {
-   "nr": 34,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Schild-Foto verlässt das Handy (Datenblatt, Zustimmung)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md",
-   "stunden": 0.5
-  },
-  {
-   "nr": 35,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Österreich-Fragenkatalog (eigene Lizenz/Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md",
-   "stunden": 0.5
-  },
-  {
-   "nr": 36,
-   "phase": "Entwürfe",
-   "titel": "Name (international) und App-Symbol im Team Claude + Astra, Markenidee",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Auftrag frage-name-fuehrerschein-1 gestellt",
-   "link": "Apps/Vorfahrt/marke/",
-   "stunden": 4
-  },
-  {
-   "nr": 37,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Name – Marken-, App-Store- und Domain-Prüfung",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md",
-   "stunden": 1
-  }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Entwürfe + Astra-Abstimmung",
-   "datum": "2026-12-16",
-   "schaetzung": true,
-   "status": "in Arbeit"
-  },
-  {
-   "titel": "Bau Fassung 1 (8 Sprachen)",
-   "datum": "2026-12-21",
-   "schaetzung": true
-  },
-  {
-   "titel": "Prüflauf + TestFlight",
-   "datum": "2026-12-23",
-   "schaetzung": true
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet",
-   "datum": "2027-01-08",
-   "schaetzung": true
-  },
-  {
-   "titel": "Store-Texte, Hürden erledigt",
-   "datum": "2027-01-22",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store (nach Ihrem Ja)",
-   "datum": "2027-02-05",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Amtlicher Fragenkatalog ist lizenzpflichtig (Geld/Vertrag) → Frage; bis dahin Aufbau mit Beispielfragen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme: Fassung 1 Klasse B, Deutschland, eigene Übungsfragen (nie „amtlich“), Einmalkauf 9,99 €."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme: Branchenführer theorie24; eigener Nutzen Tagesetappe, Lernkasten, Schild-Kamera, ehrliche Spanne."
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Start Konto 2: Leitbild v1, Soll v1, Hürden eingetragen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwürfe v1, blinde Zweitbewertung, Fassung 1 gebaut, Prüflauf gestartet."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild v1",
-   "repo_pfad": "Apps/Vorfahrt/LEITBILD.md",
-   "zweig": "claude/fuehrerschein-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Soll-Konzept v1",
-   "repo_pfad": "Apps/Vorfahrt/SOLL.md",
-   "zweig": "claude/fuehrerschein-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Entwürfe v1 (Auswahlseite, 30 Bilder)",
-   "repo_pfad": "Apps/Vorfahrt/entwuerfe/auswahl.html",
-   "zweig": "claude/fuehrerschein-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Abstimmung Runde 1",
-   "repo_pfad": "Apps/Vorfahrt/entwuerfe/abstimmung.md",
-   "zweig": "claude/fuehrerschein-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  }
- ],
- "leitbild_info": "Apple-Anmeldung: nein (eigenes Konto, Annahme) · iCloud: nein (eigener Server-Abgleich) · Webversion: ja (theorie24.de, Abgleich Handy/Tablet/Web) → Soll Schritt 2: Webversion + Apple-ID + iCloud-Abgleich"
+  "id": "fuehrerschein",
+  "name": "Führerschein-Theorie",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "theorie24 „Führerschein 2026“ (DACH; Vergleich Zutobi)",
+  "kurz": "Führerschein-Theorie Klasse B: Tagesetappe, Lernkasten als Strecke, Übungsprüfung, ehrliche Prüfungsreife, Schild-Kamera. Arbeitsname „Vorfahrt“.",
+  "aktualisiert": "2026-12-14",
+  "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
+  "ampel": "gruen",
+  "fortschritt": 60,
+  "stand": "Fassung 1 gebaut, jetzt 99 eigene Übungsfragen (8 Sprachen in der App); Name + Logo: Claude-Seite fertig (Favorit „Zebro“, 3 Symbole), Astra-Vorschlag steht aus; Prüflauf wartet auf Mac-Rechner.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Prüflauf auswerten → TestFlight; Name + Logo (Claude + Astra); Astra-Design-Runden.",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "theorie24 Führerschein 2026 (GOLD 4,8★/3.208; BASIC 3.719 Bew. DE); Vergleich Zutobi 4,7★/~220 T US",
+      "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Store-Texte ausgewertet (Ampel, 77 Bögen, Prüfungsmodus, Abgleich)",
+      "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
+      "stunden": 1.5,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Hilfe-Seiten theorie24 noch lesen; Aufbau aus App-Store-Texten",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob/Kritik aus Bewertungs- und Vergleichstexten in LEITBILD.md §3",
+      "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "11 Funktionen mit Quelle (LEITBILD.md §4)",
+      "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "LEITBILD.md v1",
+      "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
+      "stunden": 1.5,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md v1: Tagesetappe, Lernkasten, Schild-Kamera, ehrliche Spanne; Einmalkauf 9,99 €",
+      "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "eigene Bildschirme (Bau wie Bibel/Jagd-Karte), Zeile VARIANTEN.md gemeldet",
+      "link": "Apps/Vorfahrt/LEITBILD.md · Zweig claude/fuehrerschein-leitbild",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile (Empfehlung Leitlinie), 6 Bildschirme × 5 Varianten, Auswahlseite",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 5,
+      "stunden_ist": 5
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra-Entwurfsauftrag in der Warteschlange (frage-design-fuehrerschein-entwurf-1)",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bewertung A–F, blinde Zweitbewertung: Frage V2 = Kopie → V3; KI-Look-Prüfung „Agentur“",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Platz 1 nach Abstimmung Claude + Astra (vorab freigegeben, keine Frage)",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Zwischenstand Platz 1 gebaut; Astra-Runden folgen",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 0.5
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Vorfahrt: project.yml, Rezept, Schriften Oswald/Nunito Sans, Symbol",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Eigene Leiste mit Verkehrszeichen-Formen, Heute mit Etappe/Strecke/Prüfungsreife",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 5,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Fragen-Runde (Übung mit Erklärung, Übungsprüfung mit Zeit), Lernkasten",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 8,
+      "stunden_ist": 5
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Themen-Fahrbahnen, Ergebnis-Lineal, Ich mit Termin",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 6,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ehrlicher Einmalkauf 9,99 € (was gratis bleibt), Einwilligung vor Schild-Foto",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 3,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "174 Texte in 8 Sprachen, Sprachauswahl im Profil",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 5,
+      "stunden_ist": 3
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21,
+      "stunden": 2
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "check_strings grün, Proxy-Tests 96/96",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf auf Zweig claude/fuehrerschein-leitbild-lauf gestartet",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 1
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 30,
+      "phase": "Entwürfe",
+      "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Abstimmung bis 3 Runden",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 31,
+      "phase": "Bau",
+      "titel": "Übungsfragen schreiben (Klasse B, 8 Themen, ≥ 120 Fragen, eigene Szenen-Zeichnungen)",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "99 von ≥ 120 (tools/fragen.py)",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 10
+    },
+    {
+      "nr": 32,
+      "phase": "Bau",
+      "titel": "Schild-Kamera: Proxy-Rezept fuehrerschein.ts + Ablauf",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "proxy/src/recipes/fuehrerschein.ts + Tests",
+      "link": "Zweig claude/fuehrerschein-leitbild",
+      "stunden": 4,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Lizenz amtlicher Fragenkatalog (TÜV|DEKRA arge tp 21) oder dauerhaft eigene Übungsfragen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md",
+      "stunden": 1
+    },
+    {
+      "nr": 34,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Schild-Foto verlässt das Handy (Datenblatt, Zustimmung)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md",
+      "stunden": 0.5
+    },
+    {
+      "nr": 35,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Österreich-Fragenkatalog (eigene Lizenz/Quelle)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md",
+      "stunden": 0.5
+    },
+    {
+      "nr": 36,
+      "phase": "Entwürfe",
+      "titel": "Name (international) und App-Symbol im Team Claude + Astra, Markenidee",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Claude-Seite: Zebro (16/20), Semaro, Kurso; 3 Symbole (Empfehlung „Etappe“) in Apps/Vorfahrt/marke/. Astra folgt, dann blinde Abstimmung.",
+      "link": "Apps/Vorfahrt/marke/",
+      "stunden": 4
+    },
+    {
+      "nr": 37,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name – Marken-, App-Store- und Domain-Prüfung",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md",
+      "stunden": 1
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwürfe + Astra-Abstimmung",
+      "datum": "2026-12-16",
+      "schaetzung": true,
+      "status": "in Arbeit"
+    },
+    {
+      "titel": "Bau Fassung 1 (8 Sprachen)",
+      "datum": "2026-12-21",
+      "schaetzung": true
+    },
+    {
+      "titel": "Prüflauf + TestFlight",
+      "datum": "2026-12-23",
+      "schaetzung": true
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet",
+      "datum": "2027-01-08",
+      "schaetzung": true
+    },
+    {
+      "titel": "Store-Texte, Hürden erledigt",
+      "datum": "2027-01-22",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store (nach Ihrem Ja)",
+      "datum": "2027-02-05",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Amtlicher Fragenkatalog ist lizenzpflichtig (Geld/Vertrag) → Frage; bis dahin Aufbau mit Beispielfragen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme: Fassung 1 Klasse B, Deutschland, eigene Übungsfragen (nie „amtlich“), Einmalkauf 9,99 €."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme: Branchenführer theorie24; eigener Nutzen Tagesetappe, Lernkasten, Schild-Kamera, ehrliche Spanne."
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Teil 2 übernimmt: Name + Logo (Claude-Seite), Fragen 71 → 99."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Start Konto 2: Leitbild v1, Soll v1, Hürden eingetragen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwürfe v1, blinde Zweitbewertung, Fassung 1 gebaut, Prüflauf gestartet."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild v1",
+      "repo_pfad": "Apps/Vorfahrt/LEITBILD.md",
+      "zweig": "claude/fuehrerschein-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Soll-Konzept v1",
+      "repo_pfad": "Apps/Vorfahrt/SOLL.md",
+      "zweig": "claude/fuehrerschein-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Entwürfe v1 (Auswahlseite, 30 Bilder)",
+      "repo_pfad": "Apps/Vorfahrt/entwuerfe/auswahl.html",
+      "zweig": "claude/fuehrerschein-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Abstimmung Runde 1",
+      "repo_pfad": "Apps/Vorfahrt/entwuerfe/abstimmung.md",
+      "zweig": "claude/fuehrerschein-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    }
+  ],
+  "leitbild_info": "Apple-Anmeldung: nein (eigenes Konto, Annahme) · iCloud: nein (eigener Server-Abgleich) · Webversion: ja (theorie24.de, Abgleich Handy/Tablet/Web) → Soll Schritt 2: Webversion + Apple-ID + iCloud-Abgleich"
 }
