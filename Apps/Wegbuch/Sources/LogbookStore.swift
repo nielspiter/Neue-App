@@ -22,6 +22,8 @@ final class LogbookStore {
     private(set) var running: Trip?
     /// Letzter Fehler beim Speichern (z. B. Kette gebrochen).
     private(set) var lastError: String?
+    /// Zeitpunkt der letzten exportierten Datensicherung (nur hier vermerkt; wo die Datei liegt, weiß die App nicht).
+    private(set) var lastBackup: Date?
 
     private enum Keys {
         static let vehicles = "wb.vehicles"
@@ -29,6 +31,7 @@ final class LogbookStore {
         static let workHours = "wb.workHours"
         static let activeVehicle = "wb.activeVehicle"
         static let running = "wb.running"
+        static let lastBackup = "wb.lastBackup"
     }
 
     init(bookName: String = "wegbuch", directory: URL? = nil, defaults: UserDefaults = .standard) {
@@ -41,6 +44,8 @@ final class LogbookStore {
         places = Self.load([Place].self, defaults, Keys.places) ?? []
         workHours = Self.load(WorkHours.self, defaults, Keys.workHours) ?? WorkHours()
         running = Self.load(Trip.self, defaults, Keys.running)
+        let backupTime = defaults.double(forKey: Keys.lastBackup)
+        lastBackup = backupTime > 0 ? Date(timeIntervalSince1970: backupTime) : nil
         if vehicles.isEmpty {
             vehicles = [Vehicle(name: T("vehicle.default"), plate: "")]
             save(vehicles, Keys.vehicles)
@@ -98,6 +103,24 @@ final class LogbookStore {
 
     func tripsThisMonth(now: Date = .now) -> Int { Rules.tripsAdded(trips, inMonthOf: now) }
 
+    /// Fahrten, die seit `date` neu ins Buch kamen (Zeitpunkt des Eintrags, nicht der Fahrt); ohne Datum alle Fahrten.
+    func tripsAdded(since date: Date?) -> Int {
+        let entryDates = Dictionary(book.chain.entries.map { ($0.index, $0.date) }, uniquingKeysWith: { first, _ in first })
+        return items.filter { element in
+            guard element.value.trip != nil else { return false }
+            guard let date else { return true }
+            return (entryDates[element.key] ?? .distantPast) > date
+        }.count
+    }
+
+    // MARK: Datensicherung
+
+    /// Merkt sich, dass der Nutzer die Sicherung gerade weitergegeben hat (Teilen-Menü abgeschlossen).
+    func markBackedUp(now: Date = .now) {
+        lastBackup = now
+        defaults.set(now.timeIntervalSince1970, forKey: Keys.lastBackup)
+    }
+
     // MARK: Schreiben (nur anhängen)
 
     @discardableResult
@@ -124,20 +147,29 @@ final class LogbookStore {
     /// Ordnet eine offene Fahrt ein (Korrekturzeile „Eingeordnet“).
     @discardableResult
     func classify(_ trip: Trip, as purpose: Purpose, now: Date = .now) -> Bool {
-        var next = trip
-        let suggestion = suggestion(for: trip)
-        next.purpose = purpose
-        if next.reason.trimmed.isEmpty && purpose == suggestion.purpose { next.reason = suggestion.reason }
-        if next.partner.trimmed.isEmpty && purpose == suggestion.purpose { next.partner = suggestion.partner }
+        var next = Rules.applying(purpose, suggestion: suggestion(for: trip), to: trip)
         next.classifiedTime = now.timeIntervalSince1970
         return update(next, reason: T("reason.classified"), now: now)
     }
 
-    /// „Alle bestätigen“: jede offene Fahrt mit ihrem Vorschlag.
-    func confirmAll(now: Date = .now) -> Int {
+    /// Offene Fahrten, aufgeteilt in „vollständig mit Vorschlag“ und „braucht noch Angaben“ (`Rules.confirmable`).
+    var confirmable: (ready: [Trip], incomplete: [Trip]) {
+        Rules.confirmable(openTrips, history: trips, places: places, workHours: workHours)
+    }
+
+    /// „N vollständige bestätigen“: nur offene Fahrten, bei denen nach dem Vorschlag keine Pflichtangabe fehlt.
+    /// Unvollständige bleiben im Eingang. Die Aufteilung wird einmal vorab berechnet, damit sich Vorschläge
+    /// während des Bestätigens nicht gegenseitig verschieben.
+    @discardableResult
+    func confirmAll(now: Date = .now) -> (confirmed: Int, skipped: Int) {
+        let split = confirmable
         var count = 0
-        for trip in openTrips where classify(trip, as: suggestion(for: trip).purpose, now: now) { count += 1 }
-        return count
+        for trip in split.ready {
+            var next = trip
+            next.classifiedTime = now.timeIntervalSince1970
+            if update(next, reason: T("reason.classified"), now: now) { count += 1 }
+        }
+        return (count, split.incomplete.count)
     }
 
     /// Teilt eine Fahrt an einem Zwischenhalt: erster Teil als Korrekturzeile „Aufgeteilt“, zweiter Teil als neue, offene Fahrt.
@@ -216,7 +248,10 @@ final class LogbookStore {
         let base = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("SealedBooks", isDirectory: true)
         try? FileManager.default.removeItem(at: base.appendingPathComponent(bookName).appendingPathExtension("json"))
-        for key in [Keys.vehicles, Keys.places, Keys.workHours, Keys.activeVehicle, Keys.running] { defaults.removeObject(forKey: key) }
+        for key in [Keys.vehicles, Keys.places, Keys.workHours, Keys.activeVehicle, Keys.running, Keys.lastBackup] {
+            defaults.removeObject(forKey: key)
+        }
+        lastBackup = nil
         book = SealedBook(name: bookName, directory: directory)
         vehicles = [Vehicle(name: T("vehicle.default"), plate: "")]
         save(vehicles, Keys.vehicles)

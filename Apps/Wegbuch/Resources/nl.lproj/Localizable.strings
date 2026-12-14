@@ -296,3 +296,31 @@
 "split.stop" = "Naam van de stop";
 "split.footer" = "Het eerste deel blijft in het logboek met de vermelding ‘Gesplitst’, het tweede deel komt in de inbox om in te delen.";
 "reason.split" = "Gesplitst";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "%ld volledige bevestigen";
+"inbox.confirmNone" = "Vul eerst gegevens aan";
+"inbox.needsInfo.one" = "1 rit heeft nog gegevens nodig en blijft in de inbox.";
+"inbox.needsInfo.many" = "%ld ritten hebben nog gegevens nodig en blijven in de inbox.";
+"backup.title" = "Back-up";
+"backup.none" = "Nog geen back-up · %ld ritten in het logboek";
+"backup.last.one" = "Laatste back-up %@ · sindsdien 1 nieuwe rit";
+"backup.last.many" = "Laatste back-up %@ · sindsdien %ld nieuwe ritten";
+"backup.note" = "Eén bestand met alle ritten, voertuigen, plaatsen en het wijzigingslogboek. Kilovia verstuurt het zelf nergens heen: je kiest in het deelmenu waar het wordt bewaard, bijv. in Bestanden of op een computer.";
+"backup.export" = "Back-up exporteren";
+"backup.error" = "De back-up kon niet worden gemaakt. Probeer het opnieuw.";
+"backup.file" = "Kilovia-Back-up";
+"trips.correction" = "%@ · Correctie +%ld dagen";
+"trips.chain.start" = "Beginstand deze maand";
+"gap.missing" = "%@ km ontbreekt";
+"gap.check" = "Gat controleren";
+"setup.first.title" = "Het eerste voertuig";
+"setup.first.intro" = "Kenteken en kilometerstand vormen het begin van je logboek.";
+"setup.odo.now" = "Huidige kilometerstand";
+"setup.odo.hint" = "Neem hele kilometers van de teller over.";
+"setup.readAt" = "Afgelezen op";
+"setup.name" = "Naam van het voertuig (optioneel)";
+"setup.name.add" = "Voertuignaam toevoegen";
+"setup.noAccount" = "Geen account nodig. Kilovia vraagt pas om je locatie als je automatisch herkennen aanzet.";
+"setup.startWith" = "Beginnen bij %@ km";
+"setup.create" = "Logboek aanmaken";

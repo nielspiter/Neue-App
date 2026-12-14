@@ -296,3 +296,31 @@
 "split.stop" = "Name des Halts";
 "split.footer" = "Der erste Teil bleibt mit Vermerk „Aufgeteilt“ im Buch, der zweite Teil kommt offen in den Eingang.";
 "reason.split" = "Aufgeteilt";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "%ld vollständige bestätigen";
+"inbox.confirmNone" = "Erst Angaben ergänzen";
+"inbox.needsInfo.one" = "1 Fahrt braucht noch Angaben und bleibt im Eingang.";
+"inbox.needsInfo.many" = "%ld Fahrten brauchen noch Angaben und bleiben im Eingang.";
+"backup.title" = "Datensicherung";
+"backup.none" = "Noch keine Sicherung · %ld Fahrten im Buch";
+"backup.last.one" = "Zuletzt gesichert %@ · 1 neue Fahrt seitdem";
+"backup.last.many" = "Zuletzt gesichert %@ · %ld neue Fahrten seitdem";
+"backup.note" = "Eine Datei mit allen Fahrten, Fahrzeugen, Orten und dem Änderungsprotokoll. Kilovia verschickt sie nicht selbst: Sie wählen im Teilen-Menü, wo sie gespeichert wird, z. B. in Dateien oder auf einem Computer.";
+"backup.export" = "Sicherung exportieren";
+"backup.error" = "Die Sicherung konnte nicht erstellt werden. Bitte erneut versuchen.";
+"backup.file" = "Kilovia-Sicherung";
+"trips.correction" = "%@ · Korrektur +%ld Tage";
+"trips.chain.start" = "Anfangsstand dieses Monats";
+"gap.missing" = "%@ km fehlen";
+"gap.check" = "Lücke prüfen";
+"setup.first.title" = "Das erste Fahrzeug";
+"setup.first.intro" = "Kennzeichen und Tachostand bilden den Anfang Ihres Fahrtenbuchs.";
+"setup.odo.now" = "Aktueller Tachostand";
+"setup.odo.hint" = "Ganze Kilometer vom Tacho übernehmen.";
+"setup.readAt" = "Abgelesen am";
+"setup.name" = "Fahrzeugname (optional)";
+"setup.name.add" = "Fahrzeugname ergänzen";
+"setup.noAccount" = "Kein Konto nötig. Den Standort fragt Kilovia erst ab, wenn Sie die automatische Erkennung einschalten.";
+"setup.startWith" = "Mit %@ km beginnen";
+"setup.create" = "Fahrtenbuch anlegen";

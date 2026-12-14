@@ -296,3 +296,31 @@
 "split.stop" = "Nome da paragem";
 "split.footer" = "A primeira parte fica no registo com a nota «Dividida»; a segunda vai para a caixa de entrada para classificar.";
 "reason.split" = "Dividida";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "Confirmar as %ld completas";
+"inbox.confirmNone" = "Primeiro complete os dados";
+"inbox.needsInfo.one" = "1 viagem ainda precisa de dados e fica na entrada.";
+"inbox.needsInfo.many" = "%ld viagens ainda precisam de dados e ficam na entrada.";
+"backup.title" = "Cópia de segurança";
+"backup.none" = "Ainda sem cópia · %ld viagens no livro";
+"backup.last.one" = "Última cópia %@ · 1 viagem nova desde então";
+"backup.last.many" = "Última cópia %@ · %ld viagens novas desde então";
+"backup.note" = "Um ficheiro com todas as viagens, veículos, locais e o registo de alterações. O Kilovia não o envia por si: escolha no menu de partilha onde o guardar, por ex. em Ficheiros ou num computador.";
+"backup.export" = "Exportar cópia";
+"backup.error" = "Não foi possível criar a cópia. Tente novamente.";
+"backup.file" = "Kilovia-Copia";
+"trips.correction" = "%@ · Correção +%ld dias";
+"trips.chain.start" = "Leitura inicial do mês";
+"gap.missing" = "Faltam %@ km";
+"gap.check" = "Verificar lacuna";
+"setup.first.title" = "O primeiro veículo";
+"setup.first.intro" = "A matrícula e os quilómetros são o início do seu livro.";
+"setup.odo.now" = "Quilómetros atuais";
+"setup.odo.hint" = "Copie os quilómetros inteiros do conta-quilómetros.";
+"setup.readAt" = "Lido em";
+"setup.name" = "Nome do veículo (opcional)";
+"setup.name.add" = "Adicionar nome do veículo";
+"setup.noAccount" = "Não é preciso conta. O Kilovia só pede a localização se ativar a deteção automática.";
+"setup.startWith" = "Começar com %@ km";
+"setup.create" = "Criar livro";

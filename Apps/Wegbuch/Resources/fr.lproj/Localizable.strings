@@ -296,3 +296,31 @@
 "split.stop" = "Nom de l’arrêt";
 "split.footer" = "La première partie reste dans le carnet avec la mention « Divisé », la seconde arrive à classer dans la boîte de réception.";
 "reason.split" = "Divisé";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "Confirmer les %ld complets";
+"inbox.confirmNone" = "Complétez d'abord les informations";
+"inbox.needsInfo.one" = "1 trajet nécessite encore des informations et reste à trier.";
+"inbox.needsInfo.many" = "%ld trajets nécessitent encore des informations et restent à trier.";
+"backup.title" = "Sauvegarde";
+"backup.none" = "Pas encore de sauvegarde · %ld trajets dans le carnet";
+"backup.last.one" = "Dernière sauvegarde %@ · 1 nouveau trajet depuis";
+"backup.last.many" = "Dernière sauvegarde %@ · %ld nouveaux trajets depuis";
+"backup.note" = "Un fichier avec tous les trajets, véhicules, lieux et le journal des modifications. Kilovia ne l'envoie nulle part lui-même : vous choisissez dans le menu de partage où l'enregistrer, par ex. dans Fichiers ou sur un ordinateur.";
+"backup.export" = "Exporter la sauvegarde";
+"backup.error" = "La sauvegarde n'a pas pu être créée. Veuillez réessayer.";
+"backup.file" = "Kilovia-Sauvegarde";
+"trips.correction" = "%@ · Correction +%ld jours";
+"trips.chain.start" = "Relevé de départ du mois";
+"gap.missing" = "%@ km manquants";
+"gap.check" = "Vérifier l'écart";
+"setup.first.title" = "Le premier véhicule";
+"setup.first.intro" = "La plaque et le relevé du compteur forment le début de votre carnet.";
+"setup.odo.now" = "Relevé actuel du compteur";
+"setup.odo.hint" = "Reportez les kilomètres entiers du compteur.";
+"setup.readAt" = "Relevé le";
+"setup.name" = "Nom du véhicule (facultatif)";
+"setup.name.add" = "Ajouter un nom de véhicule";
+"setup.noAccount" = "Aucun compte nécessaire. Kilovia ne demande la position que si vous activez la détection automatique.";
+"setup.startWith" = "Commencer à %@ km";
+"setup.create" = "Créer le carnet";

@@ -296,3 +296,31 @@
 "split.stop" = "Nazwa postoju";
 "split.footer" = "Pierwsza część zostaje w ewidencji z adnotacją „Podzielono”, druga trafia do skrzynki do przypisania.";
 "reason.split" = "Podzielono";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "Potwierdź kompletne (%ld)";
+"inbox.confirmNone" = "Najpierw uzupełnij dane";
+"inbox.needsInfo.one" = "1 przejazd wymaga jeszcze danych i zostaje do sprawdzenia.";
+"inbox.needsInfo.many" = "Przejazdy, którym brakuje danych: %ld. Zostają do sprawdzenia.";
+"backup.title" = "Kopia zapasowa";
+"backup.none" = "Brak kopii · przejazdy w ewidencji: %ld";
+"backup.last.one" = "Ostatnia kopia %@ · od tego czasu 1 nowy przejazd";
+"backup.last.many" = "Ostatnia kopia %@ · nowe przejazdy od tego czasu: %ld";
+"backup.note" = "Jeden plik ze wszystkimi przejazdami, pojazdami, miejscami i dziennikiem zmian. Kilovia sama go nigdzie nie wysyła: w menu udostępniania wybierasz, gdzie go zapisać, np. w Plikach lub na komputerze.";
+"backup.export" = "Eksportuj kopię";
+"backup.error" = "Nie udało się utworzyć kopii. Spróbuj ponownie.";
+"backup.file" = "Kilovia-Kopia";
+"trips.correction" = "%@ · Korekta +%ld dni";
+"trips.chain.start" = "Stan początkowy w tym miesiącu";
+"gap.missing" = "Brakuje %@ km";
+"gap.check" = "Sprawdź lukę";
+"setup.first.title" = "Pierwszy pojazd";
+"setup.first.intro" = "Numer rejestracyjny i stan licznika to początek Twojej ewidencji.";
+"setup.odo.now" = "Aktualny stan licznika";
+"setup.odo.hint" = "Przepisz pełne kilometry z licznika.";
+"setup.readAt" = "Odczytano";
+"setup.name" = "Nazwa pojazdu (opcjonalnie)";
+"setup.name.add" = "Dodaj nazwę pojazdu";
+"setup.noAccount" = "Konto nie jest potrzebne. Kilovia poprosi o lokalizację dopiero, gdy włączysz automatyczne wykrywanie.";
+"setup.startWith" = "Zacznij od %@ km";
+"setup.create" = "Utwórz ewidencję";

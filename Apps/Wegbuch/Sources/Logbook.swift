@@ -255,6 +255,30 @@ enum Rules {
         return (.privat, "", "")
     }
 
+    /// Fahrt, wie sie nach dem Einordnen als `purpose` aussieht: Anlass und Partner aus dem Vorschlag, wenn der Zweck
+    /// dem Vorschlag entspricht und das Feld noch leer ist (gleiche Regel für Wischen, Einordnen und „bestätigen“).
+    static func applying(_ purpose: Purpose, suggestion: (purpose: Purpose, reason: String, partner: String), to trip: Trip) -> Trip {
+        var next = trip
+        next.purpose = purpose
+        if next.reason.trimmed.isEmpty && purpose == suggestion.purpose { next.reason = suggestion.reason }
+        if next.partner.trimmed.isEmpty && purpose == suggestion.purpose { next.partner = suggestion.partner }
+        return next
+    }
+
+    /// „N vollständige bestätigen“: teilt offene Fahrten auf. `ready` enthält die Fahrten schon mit Vorschlag eingeordnet,
+    /// bei denen danach keine Pflichtangabe fehlt (`missing` leer); `incomplete` die offenen Fahrten, die im Eingang bleiben.
+    static func confirmable(_ open: [Trip], history: [Trip], places: [Place], workHours: WorkHours,
+                            calendar: Calendar = .current) -> (ready: [Trip], incomplete: [Trip]) {
+        var ready: [Trip] = []
+        var incomplete: [Trip] = []
+        for trip in open where trip.isOpen {
+            let proposal = suggestion(for: trip, history: history, places: places, workHours: workHours, calendar: calendar)
+            let next = applying(proposal.purpose, suggestion: proposal, to: trip)
+            if missing(next).isEmpty { ready.append(next) } else { incomplete.append(trip) }
+        }
+        return (ready, incomplete)
+    }
+
     /// Woher der Zweck-Vorschlag kommt (für die Begründung „weil: …“ beim Einordnen). Gleiche Reihenfolge wie `suggestion`.
     static func suggestionBasis(for trip: Trip, history: [Trip], places: [Place], workHours: WorkHours,
                                 calendar: Calendar = .current) -> SuggestionBasis {

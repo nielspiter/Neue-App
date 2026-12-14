@@ -296,3 +296,31 @@
 "split.stop" = "Nombre de la parada";
 "split.footer" = "La primera parte queda en el libro con la nota «Dividido»; la segunda pasa a la bandeja de entrada para clasificarla.";
 "reason.split" = "Dividido";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "Confirmar los %ld completos";
+"inbox.confirmNone" = "Primero completa los datos";
+"inbox.needsInfo.one" = "1 viaje necesita aún datos y se queda en la bandeja.";
+"inbox.needsInfo.many" = "%ld viajes necesitan aún datos y se quedan en la bandeja.";
+"backup.title" = "Copia de seguridad";
+"backup.none" = "Aún sin copia · %ld viajes en el libro";
+"backup.last.one" = "Última copia %@ · 1 viaje nuevo desde entonces";
+"backup.last.many" = "Última copia %@ · %ld viajes nuevos desde entonces";
+"backup.note" = "Un archivo con todos los viajes, vehículos, lugares y el registro de cambios. Kilovia no lo envía por sí mismo: eliges en el menú compartir dónde guardarlo, p. ej. en Archivos o en un ordenador.";
+"backup.export" = "Exportar copia";
+"backup.error" = "No se pudo crear la copia. Inténtalo de nuevo.";
+"backup.file" = "Kilovia-Copia";
+"trips.correction" = "%@ · Corrección +%ld días";
+"trips.chain.start" = "Lectura inicial del mes";
+"gap.missing" = "Faltan %@ km";
+"gap.check" = "Revisar hueco";
+"setup.first.title" = "El primer vehículo";
+"setup.first.intro" = "La matrícula y el cuentakilómetros son el inicio de tu libro.";
+"setup.odo.now" = "Kilometraje actual";
+"setup.odo.hint" = "Copia los kilómetros enteros del cuentakilómetros.";
+"setup.readAt" = "Leído el";
+"setup.name" = "Nombre del vehículo (opcional)";
+"setup.name.add" = "Añadir nombre del vehículo";
+"setup.noAccount" = "No hace falta cuenta. Kilovia solo pide la ubicación si activas la detección automática.";
+"setup.startWith" = "Empezar con %@ km";
+"setup.create" = "Crear libro";

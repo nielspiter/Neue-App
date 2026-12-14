@@ -135,28 +135,67 @@ enum TripText {
     }
 }
 
-/// Lücke in der Kilometerfolge (A6): gelbe Zeile mit Rahmen, links „LÜCKE 51 KM“.
-struct GapRow: View {
-    let gap: OdometerGap
-    @ScaledMetric(relativeTo: .headline) private var left: CGFloat = 96
+/// Achse der Tachokette (Astra „Tachokette“): Tachostand links in gleich breiten Ziffern, rechts davon eine
+/// durchgehende senkrechte 2-pt-Linie. Aneinandergereihte Zeilen ergeben so eine Kette der Stände.
+struct ChainAxis: View {
+    let value: Double?
+    var muted = false
+    @ScaledMetric(relativeTo: .headline) private var width: CGFloat = 84
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("gap.title")).weg(.cellFigure)
-                Text(T("gap.km", gap.km.kmShort)).weg(.cellFigure).monospacedDigit()
-            }
-            .frame(width: left, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("gap.range", gap.fromKm.odo, gap.toKm.odo)).weg(.bodyStrong).monospacedDigit()
-                Text(T("gap.action")).weg(.note)
-            }
-            Spacer(minLength: 0)
+        HStack(alignment: .top, spacing: 0) {
+            Text(value?.odo ?? "–")
+                .weg(.cellFigure)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(muted ? W.mute : W.fg)
+                .padding(.top, 10)
+                .padding(.leading, 10)
+                .padding(.trailing, 6)
+                .frame(width: width, alignment: .leading)
+            Rectangle()
+                .fill(W.fg)
+                .frame(width: 2)
+                .frame(maxHeight: .infinity)
+                .accessibilityHidden(true)
         }
-        .foregroundStyle(W.onAc2)
-        .padding(12)
-        .background(W.ac2)
-        .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.border))
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+}
+
+/// Lücke in der Kilometerfolge (A6) als eigenes Glied der Tachokette: links der Stand in der Achse,
+/// rechts gelb „4 km fehlen“, darunter „Tacho 42.196 → 42.200“ und „Lücke prüfen“ (öffnet das Nachtragen).
+struct GapRow: View {
+    let gap: OdometerGap
+    /// Bei großer Schrift steht der Stand nicht in der Achse, sondern im gelben Feld.
+    var axisOnTop = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
+                if !axisOnTop { ChainAxis(value: gap.toKm) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("gap.missing", gap.km.kmShort)).weg(.rowTitle).monospacedDigit()
+                    Text(T("gap.range", gap.fromKm.odo, gap.toKm.odo)).weg(.body).monospacedDigit()
+                    HStack(spacing: 6) {
+                        Text(T("gap.check")).weg(.bodyStrong).underline()
+                        WegIcon(kind: .arrowRight, size: 14, lineWidth: 2)
+                    }
+                    .padding(.top, 2)
+                    Text(T("gap.action")).weg(.note)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(W.onAc2)
+                .padding(12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(W.ac2)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            WegRule()
+        }
+        .background(W.card)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

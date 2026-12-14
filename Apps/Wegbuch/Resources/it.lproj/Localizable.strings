@@ -296,3 +296,31 @@
 "split.stop" = "Nome della sosta";
 "split.footer" = "La prima parte resta nel registro con la nota «Diviso», la seconda va nella posta in arrivo da ordinare.";
 "reason.split" = "Diviso";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "Conferma i %ld completi";
+"inbox.confirmNone" = "Prima completa i dati";
+"inbox.needsInfo.one" = "1 viaggio richiede ancora dati e resta in arrivo.";
+"inbox.needsInfo.many" = "%ld viaggi richiedono ancora dati e restano in arrivo.";
+"backup.title" = "Backup";
+"backup.none" = "Nessun backup finora · %ld viaggi nel registro";
+"backup.last.one" = "Ultimo backup %@ · 1 nuovo viaggio da allora";
+"backup.last.many" = "Ultimo backup %@ · %ld nuovi viaggi da allora";
+"backup.note" = "Un file con tutti i viaggi, veicoli, luoghi e il registro delle modifiche. Kilovia non lo invia da sé: scegli nel menu Condividi dove salvarlo, ad es. in File o su un computer.";
+"backup.export" = "Esporta backup";
+"backup.error" = "Impossibile creare il backup. Riprova.";
+"backup.file" = "Kilovia-Backup";
+"trips.correction" = "%@ · Correzione +%ld giorni";
+"trips.chain.start" = "Lettura iniziale del mese";
+"gap.missing" = "Mancano %@ km";
+"gap.check" = "Controlla lacuna";
+"setup.first.title" = "Il primo veicolo";
+"setup.first.intro" = "Targa e chilometraggio sono l'inizio del tuo registro.";
+"setup.odo.now" = "Chilometraggio attuale";
+"setup.odo.hint" = "Riporta i chilometri interi dal contachilometri.";
+"setup.readAt" = "Letto il";
+"setup.name" = "Nome del veicolo (facoltativo)";
+"setup.name.add" = "Aggiungi nome del veicolo";
+"setup.noAccount" = "Nessun account necessario. Kilovia chiede la posizione solo se attivi il rilevamento automatico.";
+"setup.startWith" = "Inizia da %@ km";
+"setup.create" = "Crea registro";

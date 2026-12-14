@@ -296,3 +296,31 @@
 "split.stop" = "Name of the stop";
 "split.footer" = "The first part stays in the log marked “Split”, the second part goes to the inbox to be sorted.";
 "reason.split" = "Split";
+
+/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
+"inbox.confirmReady" = "Confirm %ld complete";
+"inbox.confirmNone" = "Add details first";
+"inbox.needsInfo.one" = "1 trip still needs details and stays in the inbox.";
+"inbox.needsInfo.many" = "%ld trips still need details and stay in the inbox.";
+"backup.title" = "Backup";
+"backup.none" = "No backup yet · %ld trips in the logbook";
+"backup.last.one" = "Last backup %@ · 1 new trip since";
+"backup.last.many" = "Last backup %@ · %ld new trips since";
+"backup.note" = "One file with all trips, vehicles, places and the change log. Kilovia does not send it anywhere itself: you choose in the share menu where it is saved, e.g. in Files or on a computer.";
+"backup.export" = "Export backup";
+"backup.error" = "The backup could not be created. Please try again.";
+"backup.file" = "Kilovia-Backup";
+"trips.correction" = "%@ · Correction +%ld days";
+"trips.chain.start" = "Starting reading this month";
+"gap.missing" = "%@ km missing";
+"gap.check" = "Check gap";
+"setup.first.title" = "Your first vehicle";
+"setup.first.intro" = "The number plate and odometer reading are the start of your logbook.";
+"setup.odo.now" = "Current odometer reading";
+"setup.odo.hint" = "Copy whole kilometres from the dashboard.";
+"setup.readAt" = "Read on";
+"setup.name" = "Vehicle name (optional)";
+"setup.name.add" = "Add vehicle name";
+"setup.noAccount" = "No account needed. Kilovia only asks for your location if you switch on automatic detection.";
+"setup.startWith" = "Start at %@ km";
+"setup.create" = "Create logbook";

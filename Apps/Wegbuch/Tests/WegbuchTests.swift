@@ -101,6 +101,85 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(Rules.suggestion(for: trip(monday), history: [], places: [], workHours: hours, calendar: cal).purpose, .privat)
     }
 
+    // MARK: „N vollständige bestätigen“
+
+    func testConfirmableOnlyTakesTripsCompleteAfterSuggestion() {
+        let hours = WorkHours()
+        let places = [Place(name: "Meier GmbH", address: "Bielefeld", purpose: .business, partner: "Meier GmbH")]
+        var earlier = trip(date(2026, 12, 1), odo: (900, 950), purpose: .business, to: "Werk")
+        earlier.reason = "Montage"
+        earlier.partner = "Werk AG"
+        // Samstag: Vorschlag privat; mit Tachoständen vollständig, ohne unvollständig.
+        let privateComplete = trip(date(2026, 12, 5, 12), odo: (1000, 1010))
+        let privateNoOdo = trip(date(2026, 12, 5, 14))
+        // Gespeicherter Ort gibt Zweck und Partner, aber keinen Anlass: bleibt im Eingang.
+        let placeNoReason = trip(date(2026, 12, 7, 10), odo: (1010, 1030), to: "Meier GmbH")
+        // Frühere Fahrt zum selben Ziel liefert Anlass und Partner: vollständig.
+        let fromHistory = trip(date(2026, 12, 8, 10), odo: (1030, 1080), to: "Werk")
+        let split = Rules.confirmable([privateComplete, privateNoOdo, placeNoReason, fromHistory],
+                                      history: [earlier], places: places, workHours: hours, calendar: cal)
+        XCTAssertEqual(split.ready.map(\.id), [privateComplete.id, fromHistory.id])
+        XCTAssertEqual(split.incomplete.map(\.id), [privateNoOdo.id, placeNoReason.id])
+        XCTAssertEqual(split.ready[0].purpose, .privat)
+        XCTAssertEqual(split.ready[1].purpose, .business)
+        XCTAssertEqual(split.ready[1].reason, "Montage")
+        XCTAssertEqual(split.ready[1].partner, "Werk AG")
+        XCTAssertTrue(split.ready.allSatisfy { Rules.missing($0).isEmpty })
+        // Schon eingeordnete Fahrten zählen nicht mit.
+        let done = trip(date(2026, 12, 5), odo: (1, 2), purpose: .privat)
+        XCTAssertTrue(Rules.confirmable([done], history: [], places: [], workHours: hours, calendar: cal).ready.isEmpty)
+    }
+
+    @MainActor
+    func testConfirmAllLeavesIncompleteTripsInInbox() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = LogbookStore(bookName: "confirm", directory: dir, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        var hours = WorkHours()
+        hours.enabled = false
+        store.saveWorkHours(hours)
+        let complete = trip(date(2026, 12, 5, 12), odo: (100, 120), vehicle: store.activeVehicleID)
+        let noOdo = trip(date(2026, 12, 5, 15), vehicle: store.activeVehicleID)
+        store.add(complete, now: date(2026, 12, 5, 13))
+        store.add(noOdo, now: date(2026, 12, 5, 16))
+        XCTAssertEqual(store.confirmable.ready.count, 1)
+        let result = store.confirmAll(now: date(2026, 12, 6))
+        XCTAssertEqual(result.confirmed, 1)
+        XCTAssertEqual(result.skipped, 1)
+        XCTAssertEqual(store.openTrips.map(\.id), [noOdo.id])
+        XCTAssertEqual(store.trips.first(where: { $0.id == complete.id })?.purpose, .privat)
+        XCTAssertNil(store.chainProblem)
+    }
+
+    // MARK: Datensicherung
+
+    @MainActor
+    func testBackupHoldsWholeBookAndCountsNewTripsSince() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let store = LogbookStore(bookName: "backup", directory: dir, defaults: defaults)
+        store.add(trip(date(2026, 12, 1), odo: (100, 120), purpose: .privat, vehicle: store.activeVehicleID), now: date(2026, 12, 1, 10))
+        XCTAssertNil(store.lastBackup)
+        XCTAssertEqual(store.tripsAdded(since: nil), 1)
+
+        let data = try XCTUnwrap(ReportBuilder.backup(store: store, now: date(2026, 12, 2)))
+        let backup = try JSONDecoder().decode(BookBackup.self, from: data)
+        XCTAssertEqual(backup.format, "kilovia-backup")
+        XCTAssertEqual(backup.chain.entries.count, 1)
+        XCTAssertNil(backup.chain.verify())
+        XCTAssertEqual(backup.vehicles.map(\.id), store.vehicles.map(\.id))
+        XCTAssertTrue(ReportBuilder.backupFileName(date(2026, 12, 2)).hasSuffix(".json"))
+
+        store.markBackedUp(now: date(2026, 12, 2))
+        XCTAssertEqual(store.tripsAdded(since: store.lastBackup), 0)
+        let second = trip(date(2026, 12, 3), odo: (120, 130), vehicle: store.activeVehicleID)
+        store.add(second, now: date(2026, 12, 3, 10))
+        // Eine Korrektur ist keine neue Fahrt.
+        store.classify(store.openTrips[0], as: .privat, now: date(2026, 12, 3, 11))
+        XCTAssertEqual(store.tripsAdded(since: store.lastBackup), 1)
+        let reopened = LogbookStore(bookName: "backup", directory: dir, defaults: defaults)
+        XCTAssertEqual(reopened.lastBackup, date(2026, 12, 2))
+    }
+
     // MARK: Summen und Gratis-Grenze
 
     func testTotalsIgnoreDeletedAndOpen() {

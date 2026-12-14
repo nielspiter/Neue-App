@@ -15,6 +15,8 @@ struct MoreView: View {
     @AppStorage(WegLanguage.key) private var language = ""
     @State private var checkResult: String?
     @State private var explainAuto = false
+    @State private var backupURL: URL?
+    @State private var backupError = false
 
     var body: some View {
         NavigationStack {
@@ -28,6 +30,8 @@ struct MoreView: View {
                     vehicleCard
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
                     rules
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
+                    backup
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
                     buttons
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
@@ -225,6 +229,62 @@ struct MoreView: View {
             .foregroundStyle(W.fg)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Datensicherung
+
+    /// „Noch keine Sicherung“ bzw. „Zuletzt gesichert 10.12. · 3 neue Fahrten seitdem“ mit „Sicherung exportieren“.
+    /// Die Datei entsteht erst beim Tippen; wohin sie geht, wählt der Nutzer im Teilen-Menü.
+    private var backup: some View {
+        let last = store.lastBackup
+        let added = store.tripsAdded(since: last)
+        let status: String = {
+            guard let last else { return T("backup.none", added) }
+            return added == 1 ? T("backup.last.one", last.dayMonth) : T("backup.last.many", last.dayMonth, added)
+        }()
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("backup.title")).weg(.label).foregroundStyle(W.fg).padding(.bottom, 6)
+            WegRule(thick: true)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(status).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("backup.note")).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { exportBackup() } label: {
+                    HStack(spacing: 8) {
+                        WegIcon(kind: .share, size: 18)
+                        Text(T("backup.export")).weg(.button).multilineTextAlignment(.center)
+                    }
+                }
+                .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+                if backupError {
+                    Text(T("backup.error")).weg(.noteStrong).foregroundStyle(W.danger)
+                }
+            }
+            .padding(.vertical, 10)
+            WegRule()
+        }
+        .sheet(isPresented: Binding(get: { backupURL != nil }, set: { if !$0 { backupURL = nil } })) {
+            if let url = backupURL {
+                ShareSheet(items: [url]) { completed in
+                    if completed { Task { @MainActor in store.markBackedUp() } }
+                }
+                .presentationDetents([.medium, .large])
+                .ignoresSafeArea()
+            }
+        }
+    }
+
+    private func exportBackup() {
+        let now = Date()
+        guard let data = ReportBuilder.backup(store: store, now: now),
+              let url = ReportBuilder.file(data, name: ReportBuilder.backupFileName(now)) else {
+            backupError = true
+            return
+        }
+        backupError = false
+        backupURL = url
+        Haptics.tick()
     }
 
     // MARK: Knöpfe und Stempel
@@ -446,43 +506,143 @@ struct WorkHoursView: View {
     private var weekdayOrder: [Int] { [2, 3, 4, 5, 6, 7, 1] }
 }
 
-/// Erste Einrichtung nach dem Fragebogen: Fahrzeug, Kennzeichen, Tachostand (A7). Danach direkt in den Eingang.
+/// Erste Einrichtung nach dem Fragebogen (Astra „Erster Eintrag“): ein Blatt mit großem Kennzeichen und großem
+/// Tachostand, „Abgelesen am“, optionalem Fahrzeugnamen und dem Start direkt ins Buch (A7).
+/// Der Knopf nennt den Anfangsstand („Mit 35.186 km beginnen“, aus Astra „Kilometer null“).
 struct FirstSetupView: View {
     @Environment(LogbookStore.self) private var store
     let onContinue: () -> Void
     @State private var name = ""
     @State private var plate = ""
     @State private var odo: Double?
+    @State private var readAt = Date()
+    @State private var showsName = false
+    @FocusState private var focus: Field?
+
+    private enum Field: Hashable { case plate, odo, name }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Text(T("setup.intro")).weg(.body).foregroundStyle(W.fg)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: "Kilovia").weg(.label).foregroundStyle(W.fg)
+                    Spacer(minLength: 8)
                 }
-                Section(T("setup.vehicle")) {
-                    TextField(T("vehicle.name"), text: $name)
-                    TextField(T("vehicle.plate"), text: $plate).textInputAutocapitalization(.characters)
-                    OdometerField(title: T("setup.odo"), value: $odo)
+                .padding(.bottom, 8)
+                WegRule(thick: true)
+
+                Text(T("setup.first.title")).weg(.screenTitle).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 18)
+                Text(T("setup.first.intro")).weg(.body).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+
+                fieldTitle(T("vehicle.plate")).padding(.top, 22)
+                TextField("", text: $plate, prompt: Text(verbatim: "B AB 123"))
+                    .font(W.font(.figure).monospaced())
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .focused($focus, equals: .plate)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .odo }
+                    .foregroundStyle(W.fg)
+                    .bigField()
+
+                fieldTitle(T("setup.odo.now")).padding(.top, 18)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    TextField("", value: $odo, format: .number.precision(.fractionLength(0)),
+                              prompt: Text(verbatim: "0"))
+                        .font(W.font(.hero).monospacedDigit())
+                        .keyboardType(.numberPad)
+                        .focused($focus, equals: .odo)
+                        .foregroundStyle(W.fg)
+                    Text(T("unit.km")).weg(.bodyStrong).foregroundStyle(W.fg)
                 }
-                Section {
-                    BlockButton(title: T("setup.go"), glyph: .arrowRight) { finish() }
-                        .listRowBackground(Color.clear)
-                } footer: {
-                    Text(T("more.local"))
+                .bigField()
+                HStack(alignment: .center, spacing: 8) {
+                    Text(T("setup.odo.hint")).weg(.note).foregroundStyle(W.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    if let odo { KmRoll(value: odo, compact: true) }
                 }
+                .padding(.top, 8)
+
+                WegRule().padding(.top, 16)
+                DatePicker(selection: $readAt, in: ...Date(), displayedComponents: .date) {
+                    Text(T("setup.readAt")).weg(.body).foregroundStyle(W.fg)
+                }
+                .tint(W.fg)
+                .padding(.vertical, 8)
+                WegRule()
+
+                if showsName {
+                    fieldTitle(T("setup.name")).padding(.top, 16)
+                    TextField("", text: $name, prompt: Text(T("vehicle.name")))
+                        .font(W.font(.rowTitle))
+                        .focused($focus, equals: .name)
+                        .foregroundStyle(W.fg)
+                        .bigField()
+                } else {
+                    Button {
+                        showsName = true
+                        focus = .name
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(T("setup.name.add")).weg(.bodyStrong).underline()
+                            WegIcon(kind: .arrowRight, size: 14, lineWidth: 2)
+                        }
+                        .foregroundStyle(W.fg)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 8)
+                }
+
+                HStack(alignment: .top, spacing: 10) {
+                    Rectangle().fill(W.fg).frame(width: 2)
+                    Text(T("setup.noAccount")).weg(.note).foregroundStyle(W.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 20)
+
+                Button { finish() } label: {
+                    HStack(spacing: 10) {
+                        Text(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create"))
+                            .weg(.button)
+                            .multilineTextAlignment(.center)
+                        WegIcon(kind: .arrowRight, size: 18)
+                    }
+                }
+                .buttonStyle(WegButtonStyle(kind: .sign))
+                .padding(.top, 14)
+                Text(T("more.local")).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
             }
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
-            .navigationTitle(T("setup.title"))
-            .onAppear {
-                if let vehicle = store.activeVehicle {
-                    name = vehicle.name
-                    plate = vehicle.plate
-                }
-            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 32)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .wegScreen()
+        .onAppear {
+            if let vehicle = store.activeVehicle {
+                plate = vehicle.plate
+                if vehicle.name != T("vehicle.default") && !vehicle.name.trimmed.isEmpty {
+                    name = vehicle.name
+                    showsName = true
+                }
+            }
+            if odo == nil { odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID) }
+        }
+    }
+
+    private func fieldTitle(_ text: String) -> some View {
+        Text(text).weg(.bodyStrong).foregroundStyle(W.fg).padding(.bottom, 6)
     }
 
     private func finish() {
@@ -491,7 +651,22 @@ struct FirstSetupView: View {
         vehicle.plate = plate.trimmed
         store.saveVehicle(vehicle)
         store.selectVehicle(vehicle.id)
-        if let odo { store.addReading(OdometerReading(vehicleID: vehicle.id, time: Date().timeIntervalSince1970, value: odo)) }
+        if let odo {
+            // Heute abgelesen: jetzige Uhrzeit; sonst der gewählte Tag.
+            let time = Calendar.current.isDateInToday(readAt) ? Date() : readAt
+            store.addReading(OdometerReading(vehicleID: vehicle.id, time: time.timeIntervalSince1970, value: odo))
+        }
         onContinue()
+    }
+}
+
+private extension View {
+    /// Großes Eingabefeld des Blatts: weiße Fläche, kräftige Linie unten.
+    func bigField() -> some View {
+        padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(W.card)
+            .overlay(alignment: .bottom) { Rectangle().fill(W.fg).frame(height: W.border + 1) }
     }
 }

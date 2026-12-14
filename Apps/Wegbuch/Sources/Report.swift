@@ -107,6 +107,27 @@ enum ReportBuilder {
         return ([header.joined(separator: ";")] + lines).joined(separator: "\n")
     }
 
+    // MARK: Datensicherung
+
+    /// Das ganze Buch als JSON: alle Zeilen der Kette (mit Korrekturen und Prüfsummen), Fahrzeuge, Orte, Arbeitszeiten.
+    /// Wird nur erzeugt, wenn der Nutzer „Sicherung exportieren“ tippt; wohin die Datei geht, wählt er im Teilen-Menü.
+    @MainActor
+    static func backup(store: LogbookStore, now: Date = .now) -> Data? {
+        let content = BookBackup(created: now.timeIntervalSince1970, appVersion: appVersion, vehicles: store.vehicles,
+                                 places: store.places, workHours: store.workHours, chain: store.chain)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try? encoder.encode(content)
+    }
+
+    /// Dateiname der Sicherung, z. B. „Kilovia-Sicherung-2026-12-14.json“.
+    static func backupFileName(_ date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = .current
+        return "\(T("backup.file"))-\(formatter.string(from: date)).json"
+    }
+
     static var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
     }
@@ -116,4 +137,17 @@ enum ReportBuilder {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         do { try data.write(to: url, options: .atomic); return url } catch { return nil }
     }
+}
+
+/// Inhalt der Datensicherung (Format 1). Die Kette ist genau so gespeichert wie im Buch auf dem Gerät,
+/// damit ihre Prüfsummen auch in der Sicherung nachprüfbar bleiben.
+struct BookBackup: Codable {
+    var format = "kilovia-backup"
+    var version = 1
+    var created: Double
+    var appVersion: String
+    var vehicles: [Vehicle]
+    var places: [Place]
+    var workHours: WorkHours
+    var chain: SealedChain
 }

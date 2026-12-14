@@ -224,23 +224,43 @@ struct InboxView: View {
                 }
                 .foregroundStyle(W.mute)
             }
+            let split = store.confirmable
+            let ready = split.ready.count
+            let waiting = split.incomplete.count
             Button {
-                confirmedCount = store.confirmAll()
-                Haptics.success()
+                let result = store.confirmAll()
+                confirmedCount = result.confirmed
+                if result.confirmed > 0 { Haptics.success() }
             } label: {
                 HStack(spacing: 10) {
                     WegIcon(kind: .check, size: 18, lineWidth: 2.6)
-                    Text(open.count == 1 ? T("inbox.confirmOne") : T("inbox.confirmAll", open.count))
+                    Text(confirmTitle(ready: ready, open: open.count))
                         .weg(.button)
                         .multilineTextAlignment(.center)
                 }
             }
             .buttonStyle(WegButtonStyle(kind: .block))
+            .disabled(ready == 0)
+            .opacity(ready == 0 ? 0.45 : 1)
+            if waiting > 0 {
+                Text(waiting == 1 ? T("inbox.needsInfo.one") : T("inbox.needsInfo.many", waiting))
+                    .weg(.note)
+                    .foregroundStyle(W.mute)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(W.bg)
+    }
+
+    /// „Alle 3 bestätigen“, wenn alles vollständig ist; sonst „2 vollständige bestätigen“; ohne vollständige Fahrt aus.
+    private func confirmTitle(ready: Int, open: Int) -> String {
+        if ready == 0 { return T("inbox.confirmNone") }
+        if ready == open { return open == 1 ? T("inbox.confirmOne") : T("inbox.confirmAll", open) }
+        return T("inbox.confirmReady", ready)
     }
 
     private func classify(_ trip: Trip, _ purpose: Purpose) {
