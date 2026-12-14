@@ -597,3 +597,24 @@ Inhaber fragt, ob Platz 1 sichtbar keine Kopie des Marktführers ist. Antwort bi
 4. Jetzt nachprüfen: Jeder App-Chat prüft seinen bisherigen Platz 1 je Bildschirm nach 1–2. Fällt er durch, wird die beste bestehende Variante genommen oder
    das Aussehen (Grundstil, Formen, Symbole, Wortwahl) eigenständiger gemacht – Ablauf bleibt. Weiterbauen ohne Pause (Aussehen liegt zentral im Theme).
    Ergebnis in Apps/<App>/entwuerfe/bewertung.md und in der Entwurfs-Frage (`bewertung`, `abstand`: Liste der 6 Punkte mit gleich/anders).
+
+## Nachtrag 14.12.2026 ca. 17:30 Wien: Eigenständig auch im Aufbau – Anordnung, Kacheln, Diagramme, Knöpfe (Inhaber, bindend, alle Apps; verschärft 17:15)
+Inhaber: „Es geht … auch um die Anordnung von gewissen Knöpfen und Bildschirmen … Elemente, Kacheln und Diagramme … damit sicher ist, dass gleich Platz 1 relativ klar
+eine andere App ist als die vom Marktführer.“
+1. Aufbau-Abstand je Bildschirm (zusätzlich zu den 6 sichtbaren Punkten aus 17:15): Platz 1 muss sich auf JEDEM Bildschirm in mindestens 3 von 6 Aufbau-Punkten
+   vom Marktführer unterscheiden:
+   a Hauptelement (z. B. Liste statt Kacheln, Zeitleiste statt Karten, große Zahl statt Diagramm)
+   b Anordnung/Reihenfolge der Bereiche auf dem Bildschirm
+   c Art der Diagramme und Auswertungen (z. B. Balken statt Ring, Wochenstreifen statt Kurve)
+   d Lage und Form der Hauptknöpfe (z. B. Knopf unten breit statt rundes Plus, Wisch- statt Tippen)
+   e Gruppierung und Menge der Information (was zusammen steht, wie viel auf einen Blick)
+   f Aufteilung der Bildschirme (was der Marktführer auf zwei Bildschirmen zeigt, anders zusammengefasst oder getrennt)
+2. Markenzeichen: Jede App hat mindestens 2 eigene, sofort sichtbare Elemente, die der Marktführer nicht hat (z. B. eine eigene Tagesübersicht, ein eigenes
+   Diagramm, eine eigene Art der Eingabe). Sie stehen auf dem Startbildschirm und sind in `abstand.markenzeichen` beschrieben.
+3. Gleich bleiben darf nur: die Schritte der Hauptaufgabe in sinnvoller Reihenfolge, die Menüleiste unten (Apple-Standard), übliche Apple-Bedienelemente und
+   allgemein übliche Begriffe. Das ist Bedienbarkeit, keine Kopie.
+4. Gegenprobe verschärft: das zweite Modell sieht ALLE Platz-1-Bildschirme neben denen des Marktführers, als Graustufen-Bild (ohne Farben und Namen), und
+   beantwortet: „Würde ein Nutzer das für dieselbe App, eine Kopie oder eine klar andere App halten?“ Nur „klar andere App“ besteht. So zählt der Aufbau, nicht die Farbe.
+5. Grenze nach unten: Eigenständigkeit darf die Bedienung nicht verschlechtern. Kriterium A (Hauptaufgabe schnell) darf durch den Umbau nicht unter 4 Punkte fallen.
+6. Nachprüfung jetzt in jedem App-Chat für alle Bildschirme; Durchfallende Bildschirme im Aufbau neu entwerfen (Ablauf und Funktionen bleiben). Ergebnis je Bildschirm
+   in `abstand` (Aufbau-Punkte a–f gleich/anders, Ergebnis der Gegenprobe) und in Apps/<App>/entwuerfe/bewertung.md. Ohne Pause weiterbauen.
