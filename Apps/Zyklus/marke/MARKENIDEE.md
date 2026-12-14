@@ -1,0 +1,9 @@
+# Markenidee je Name (Top 3)
+
+| Name | Wofür der Name steht – Gefühl – Bild | Passendes Logo | Passt der Stil „Taschenkalender“? |
+|---|---|---|---|
+| **Calendula** | Die Blume, die nach dem ersten Tag des Monats heißt: ruhig, vertraut, ein wenig altmodisch-handfest wie ein Kräutergarten und ein Taschenkalender – Bild: Tag 1, ein Stempel im Kalender, eine orange-gelbe Ringelblume. | Logo 1 (Stempel „1“ = erster Tag) oder Logo 3 (Blume aus 28 Tagen). | **Ja, gut.** Stempelrot und Senf sind die Farben der Ringelblume; Lineatur und Datumsstempel erzählen „Kalender“. Kleine Änderung: Senf etwas mehr nach vorn holen (z. B. Senf-Mitte im Symbol, Senf als zweite Akzentfarbe auf „Heute“), damit Name und Bild zusammenfinden. Schriften bleiben; Kosmetik-Anklang vermeiden (kein Grün, keine Blätter, keine Schreibschrift). |
+| **Prevista** | „Das Erwartete“: nüchtern, klar, vorausschauend wie ein Fahrplan – Bild: ein Lineal, auf dem der nächste Termin schon eingezeichnet, aber schraffiert (geschätzt) ist. | Logo 2 (Linealband). | **Ja.** Die geschriebene Vorausschau („Periode in 4 Tagen“) ist schon das Hauptelement. Nichts ändern; nur darauf achten, dass „geschätzt“ und „nicht zur Verhütung“ sichtbar bleiben, weil der Name nach „Prävention“ klingt. |
+| **Ciclara** | „Klarer Zyklus“: hell, aufgeräumt, freundlich-südländisch – Bild: ein sauberer Kreis von Tagen auf weißem Papier. | Logo 3 (Tages-Rosette) passt am besten, Logo 1 geht. | **Teilweise.** Der Name klingt leichter und heller als der dichte Taschenkalender. Wenn Ciclara gewählt wird: Papier heller (fast weiß statt Grau), weniger Tintenschwarz, Linien dünner (1 px), Senf statt Rot als Leitfarbe in Symbol und Startseite. |
+
+Fazit: Name **Calendula** + **Logo 1** + Stil Taschenkalender passen ohne Umbau zusammen; nur Senf als zweite Leitfarbe stärken.
