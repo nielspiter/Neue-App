@@ -1,0 +1,21 @@
+{
+ "id": "zutatenklar-entwuerfe",
+ "projekt": "zutatenklar",
+ "art": "entscheidung",
+ "frage": "Für Zutatenklar gibt es je Bildschirm vier Entwürfe mit Platz 1 bis 4. Möchten Sie etwas anders als Platz 1?",
+ "warum": "Gebaut wird mit Platz 1. Eine andere Wahl lässt sich jetzt noch ohne Mehraufwand umsetzen.",
+ "optionen": [
+  "Platz 1 überall ist gut",
+  "Ich wähle einzelne Bildschirme anders (bitte im Feld „Eigene Antwort“, z. B. „Ergebnis: Platz 2“)",
+  "Ich schaue es mir später an"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Entwurfsseite öffnen: https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
+  "Je Bildschirm die vier Handy-Bilder ansehen; Platz 1 ist gelb markiert."
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Zutatenklar/entwuerfe/index.html",
+ "erstellt": "2026-12-14T13:30:00Z"
+}
