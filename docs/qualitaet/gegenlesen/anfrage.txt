@@ -310,3 +310,5 @@ frage-logo-instrument-2: docs/qualitaet/gegenlesen/eingabe/logo-instrument-2-auf
 # Lauf: Monatsrest (haushaltsbuch) – Grundstile + Varianten NEU leicht und modern (auftraege.md 23:05, SOLL.md 22:55/23:00), Astra entwirft ≥ 3 Grundstile + 2 Varianten je Bildschirm, Konto 2
 frage-prio-design-monatsrest-entwurf-2: docs/qualitaet/gegenlesen/eingabe/design-monatsrest-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-monatsrest-soll.md
 frage-design-preiswacht-name-2: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-name-2-auftrag.md
+# Lauf: Belego (Börse) – App-Übersetzungen gegenlesen (SOLL.md 04:30), Konto 2
+frage-uebersetzung-boerse-1: docs/qualitaet/gegenlesen/eingabe/uebersetzung-boerse-auftrag.md docs/qualitaet/gegenlesen/eingabe/uebersetzung-boerse-texte.md
