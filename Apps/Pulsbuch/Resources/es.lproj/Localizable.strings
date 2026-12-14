@@ -145,7 +145,7 @@
 "tag.rightArm" = "Brazo derecho";
 "tag.sitting" = "Sentado";
 "tag.standing" = "De pie";
-"tag.stressed" = "En tensión";
+"tag.stressed" = "Estresado";
 "target.above" = "por encima del objetivo";
 "target.below" = "por debajo de %@";
 "target.dia" = "Valor inferior por debajo de %d";

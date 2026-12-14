@@ -5,7 +5,7 @@
 "badge.report.d" = "Uw eerste rapport voor de arts.";
 "badge.week" = "Eén week";
 "badge.week.d" = "Zeven dagen met een meting.";
-"common.cancel" = "Annuleer";
+"common.cancel" = "Annuleren";
 "common.done" = "Gereed";
 "daypart.daytime" = "Overdag";
 "daypart.evening" = "'s Avonds";
@@ -132,7 +132,7 @@
 "report.target.none" = "niet ingevoerd";
 "report.title" = "Bloeddrukdagboek";
 "report.unlock" = "Premium bekijken";
-"report.values" = "Waarden";
+"report.values" = "waarden";
 "tab.add" = "Invoeren";
 "tab.history" = "Verloop";
 "tab.me" = "Ik";

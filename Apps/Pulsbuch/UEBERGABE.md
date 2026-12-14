@@ -34,10 +34,16 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
     `PrivacyInfo.xcprivacy` (keine erhobenen Daten), `screenshots.txt`.
   - Pulsbuch steht nicht in `scripts/aktive_apps.txt` → die CI baut es nicht von selbst (gewollt, nichts unter `scripts/` ändern).
 
+- 14.12. ~14:15 Wien (Konto 1, Nachfolger-Chat): **Prüflauf gestartet** (CI-Lauf 49290794979; auf diesem Zweig steht nur
+  `Pulsbuch` in `scripts/aktive_apps.txt` – vor dem Einmischen in den Sammelzweig auf dessen Stand zurücksetzen).
+  **Sprachauswahl** (SOLL-Nachtrag 04:40): `L10n.swift` mit `LanguageChoice` (Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL,
+  gespeichert unter `pb.language`), Wurzel mit `.id(language)` und `.environment(\.locale)`, Zeile „Sprache“ in `MeView`,
+  Datum/Uhrzeit über `Date.shown(date:time:)` in der gewählten Sprache. **Texte in 8 Sprachen**, von einem zweiten Modell
+  gegengelesen (5 Korrekturen: es 1, pt 1, nl 2, pl 1). check_strings: OK. Annahmen in `koordination/entscheidungen/blutdruck.md`.
+
 ## Nächster Schritt
-1. Ein Prüflauf (Übersetzen + Tests + Bildschirmfotos) braucht das Ja des Inhabers / der Steuerung (FRAGE gemeldet).
-   Dafür Pulsbuch vorübergehend in die Bau-Liste aufnehmen lassen (Zugang 1, `scripts/aktive_apps.txt`) oder Einzel-Lauf.
-   Erwartbar: einige Übersetzungsfehler, weil der Swift-Text nie übersetzt wurde → nach dem Lauf beheben.
+1. Prüflauf 49290794979 auswerten (baut noch den Stand vor der Sprachauswahl), Fehler beheben, dann ein Lauf mit Sprachauswahl
+   und TestFlight (testflight.yml).
 2. Wahl des Inhabers auf der Entwurfsseite abholen und umsetzen.
 3. Runde 2: Apple Health (Fähigkeit HealthKit an der App-ID → Einrichtung durch den Inhaber), mehrere Personen (Abo),
    Morgen/Abend-Spalten im Verlauf (Verlauf-B2), Zeitraum-Vergleich. Datenschutz-/Hilfe-Seiten liegen in `docs/pulsbuch/` (Name, Anschrift, E-Mail trägt der Inhaber ein).
