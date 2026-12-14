@@ -12,6 +12,8 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
   Eingang Gleichstand (C2 vorläufig), Grundstil Straßenatlas klar vorn. **Name bleibt Kilovia**; **Symbol neu: Astras „Straßenbuch“**
   (`marke/abstimmung-name.md`, `marke/logo-platz1-strassenbuch*.svg`) → App-Symbol tauschen (`marke/render_appicon.js`, Schritte in abstimmung-name.md).
   Astra Runde 2: Design `frage-design-wegbuch-2` (gestellt), Name `entwuerfe/astra-runde2-name.md` (als `frage-name-wegbuch-2` gestellt).
+  Nachfolger Teil 3: session_017o49zExH1Jrrb13Z4HjRQk; neuer Wecker trig_01Gzs9qrN9VRrcXwLPAjQvd7 (stündlich :27) weckt Teil 3.
+  Der alte Wecker trig_017YNBZFpGT1BsxRWRYfxhLr (weckt Teil 2) ließ sich nicht löschen (Freigabe fehlt) – Teil 2 arbeitet nicht mehr.
   **Nächste Schritte Teil 3:** 1) App-Symbol Straßenbuch einsetzen, 2) Einordnen C5 / Mehr Betriebsblatt prüfen und angleichen,
   3) nach Astra Runde 2: Grundstil Straßenatlas in `WegStyle.swift` (Standard, Gelb nur offen/Frist, `bizHex`, Schriften Commissioner + Fjalla One),
   4) Video-Lücken (VIDEO_AUSWERTUNG.md): Mitteilung nach Fahrt, Rückgängig 5 s, Anlass-Auswahl, Routen-km, Fahrten zusammenführen.
