@@ -1,17 +1,17 @@
 {
  "id": "sprachen",
- "name": "Sprachen lernen",
+ "name": "Sprachen lernen (Pictolex)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "Duolingo (Abgleich Babbel)",
- "kurz": "Wortfang: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
- "aktualisiert": "2026-12-14 21:55 Wien",
+ "kurz": "Pictolex: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
+ "aktualisiert": "2026-12-14 23:05 Wien",
  "von": "1 App-Programmierung › Sprachen lernen (Konto 2)",
  "ampel": "grün",
- "fortschritt": 50,
- "stand": "Erste Code-Fassung baut grün bei GitHub (Bau + Tests). Einbau des Platz-1-Designs „Prägeband“ läuft; Astra-Entwürfe und Name (Vorschlag Etiqo) in der Warteschlange.",
+ "fortschritt": 58,
+ "stand": "Name Pictolex (mit Astra abgestimmt), Prägeband-Design und alle Übungen eingebaut; zweiter Prüflauf wartet auf einen Apple-Rechner bei GitHub.",
  "stand_datum": "2026-12-14",
- "naechstes": "Design einbauen, zweiter Prüflauf, dann TestFlight; Astra-Ergebnisse (Entwurf, Name) abholen.",
+ "naechstes": "Prüflauf auswerten, Logo mit Astra, dann TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -307,7 +307,7 @@
   {
    "nr": 30,
    "phase": "Veröffentlichung",
-   "titel": "Hürde: Markenname „Wortfang“ prüfen (DPMA/EUIPO, App Store)",
+   "titel": "Hürde: Markenname „Pictolex“ prüfen (DPMA/EUIPO/USPTO, App Store)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
@@ -338,9 +338,9 @@
    "nr": 33,
    "phase": "Bau",
    "titel": "Platz-1-Design (Prägeband) in Stil.swift und alle Bildschirme einbauen",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Einbau Prägeband + Merktreppe läuft",
+   "ergebnis": "Prägeband, Merktreppe, alle 7 Bildschirme (Commit e067e4a9); Prüflauf 49393821965 wartet",
    "link": "",
    "stunden": 2
   },
@@ -348,7 +348,7 @@
    "nr": 34,
    "phase": "Bau",
    "titel": "Sprechen-Aufgabe (Spracherkennung auf dem Gerät)",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "",
    "link": "",
@@ -358,7 +358,7 @@
    "nr": 35,
    "phase": "Bau",
    "titel": "Startpaket Portugiesisch, Niederländisch, Polnisch",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "",
    "link": "",
@@ -368,6 +368,26 @@
    "nr": 36,
    "phase": "Bau",
    "titel": "Reise-Modus",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 37,
+   "phase": "Marke",
+   "titel": "Name international mit Astra abstimmen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Pictolex (Einigung Runde 2; Ersatz Etivoca)",
+   "link": "Apps/Wortfang/marke/namen.md (claude/sprachen-leitbild)",
+   "stunden": 1
+  },
+  {
+   "nr": 38,
+   "phase": "Marke",
+   "titel": "Logo/App-Symbol „PICTOLEX“ als Prägeband mit Astra (≥ 3 + 3 Entwürfe)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
@@ -416,6 +436,10 @@
   {
    "datum": "2026-12-14",
    "text": "Arbeitsname Wortfang; Leitbild Duolingo; Foto verlässt das Handy nur zur KI-Auswertung (Kernfunktion, Datenblatt)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Name Pictolex (Claude + Astra einig), Ersatz Etivoca."
   }
  ],
  "verlauf": [

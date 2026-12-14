@@ -7,3 +7,4 @@
 - 14.12.2026 20:00 Annahme (Chat): Lernsprachen = die 8 Oberflächensprachen; Preis-Vorschlag 49,99 €/Jahr, 8,99 €/Monat, 7 Tage Test.
 - 14.12.2026 20:00 Annahme (Chat): Aufbau-Variante floating · counter · tiles · links · calm · rings.
 - 14.12.2026 18:05 Annahme (Chat): Name international nach 19:50 nötig, „Wortfang“ fällt durch; Vorschlag Claude „Etiqo“ (Etikett-Wurzel in allen 8 Sprachen, passt zu Prägeband); Astra-Runde Name angefragt, Ergebnis wird übernommen.
+- 14.12.2026 23:05 Einigung Claude + Astra (Runde 2): Name **Pictolex** (Astra Platz 1 mit 21/25; Claude übernimmt Einwand gegen Etiqo: nach Gehör schwer zu schreiben). Ersatz Etivoca, dann Etinomi. Übernommen ohne Rückfrage (SOLL 19:40 Nr. 4). Markenidee: „Pictolex macht deine Welt zu deinem eigenen Wörterbuch“.
