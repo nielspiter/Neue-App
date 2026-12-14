@@ -2372,7 +2372,7 @@
   "topic": "environment",
   "basis": "B",
   "points": 3,
-  "text": "Du hast selbst Motoröl gewechselt. Wohin mit dem Altöl?",
+  "text": "Sie haben selbst Motoröl gewechselt. Wohin mit dem Altöl?",
   "answers": [
    {
     "text": "Zu einer Annahmestelle, zum Beispiel dorthin, wo ich das Öl gekauft habe",
@@ -2416,7 +2416,7 @@
   "topic": "environment",
   "basis": "G",
   "points": 3,
-  "text": "Du willst in eine Umweltzone fahren. Was gilt?",
+  "text": "Sie wollen in eine Umweltzone fahren. Was gilt?",
   "answers": [
    {
     "text": "Ich brauche die vorgeschriebene Feinstaubplakette",
@@ -2438,7 +2438,7 @@
   "topic": "environment",
   "basis": "B",
   "points": 3,
-  "text": "Du fährst auf der Autobahn statt 120 km/h nun 160 km/h. Was passiert?",
+  "text": "Sie fahren auf der Autobahn statt 120 km/h nun 160 km/h. Was passiert?",
   "answers": [
    {
     "text": "Der Luftwiderstand steigt stark",
@@ -2460,7 +2460,7 @@
   "topic": "environment",
   "basis": "G",
   "points": 3,
-  "text": "Dein Auto hat eine Start-Stopp-Automatik. Was stimmt?",
+  "text": "Ihr Auto hat eine Start-Stopp-Automatik. Was stimmt?",
   "answers": [
    {
     "text": "Sie stellt den Motor im Stand ab und spart Kraftstoff",
@@ -2497,7 +2497,7 @@
     "correct": false
    }
   ],
-  "explanation": "Erst kratzen, dann losfahren. Du brauchst freie Sicht rundum (StVO § 23 Abs. 1), und Warmlaufen im Stand ist verboten (StVO § 30)."
+  "explanation": "Erst kratzen, dann losfahren. Sie brauchen freie Sicht rundum (StVO § 23 Abs. 1), und Warmlaufen im Stand ist verboten (StVO § 30)."
  },
  {
   "id": "u12",
@@ -2526,7 +2526,7 @@
   "topic": "environment",
   "basis": "B",
   "points": 3,
-  "text": "Dein Auto hat einen Katalysator. Was schadet ihm?",
+  "text": "Ihr Auto hat einen Katalysator. Was schadet ihm?",
   "answers": [
    {
     "text": "Das Auto anschleppen",
@@ -2571,7 +2571,7 @@
   "topic": "signs",
   "basis": "G",
   "points": 4,
-  "text": "Du fährst auf dieser Straße, ein Zusatzzeichen zeigt: Die Vorfahrt knickt an der Kreuzung nach links ab. Was gilt?",
+  "text": "Sie fahren auf dieser Straße, ein Zusatzzeichen zeigt: Die Vorfahrt knickt an der Kreuzung nach links ab. Was gilt?",
   "answers": [
    {
     "text": "Folge ich der Vorfahrtstraße, muss ich blinken",
@@ -2594,7 +2594,7 @@
   "topic": "signs",
   "basis": "G",
   "points": 4,
-  "text": "Du kommst auf dieses Zeichen zu. Wie fährst du an die Kreuzung heran?",
+  "text": "Sie kommen auf dieses Zeichen zu. Wie fahren Sie an die Kreuzung heran?",
   "answers": [
    {
     "text": "Mit mäßiger Geschwindigkeit, damit man sieht, dass ich warte",
@@ -2617,7 +2617,7 @@
   "topic": "signs",
   "basis": "G",
   "points": 4,
-  "text": "Bei diesem Zeichen gibt es keine Haltlinie. Wo hältst du?",
+  "text": "Bei diesem Zeichen gibt es keine Haltlinie. Wo halten Sie?",
   "answers": [
    {
     "text": "Dort, wo ich die Straße gut einsehen kann",
@@ -2632,7 +2632,7 @@
     "correct": false
    }
   ],
-  "explanation": "Ohne Haltlinie hältst du dort, wo du die Straße überblickst. Anhalten musst du immer (StVO Anlage 2, Zeichen 206).",
+  "explanation": "Ohne Haltlinie halten Sie dort, wo Sie die Straße überblicken. Anhalten müssen Sie immer (StVO Anlage 2, Zeichen 206).",
   "sign": "206"
  },
  {
@@ -2640,7 +2640,7 @@
   "topic": "signs",
   "basis": "G",
   "points": 3,
-  "text": "Du bist in einer Straße mit diesem Zeichen. Wo darfst du parken, wenn nichts anderes geregelt ist?",
+  "text": "Sie sind in einer Straße mit diesem Zeichen. Wo dürfen Sie parken, wenn nichts anderes geregelt ist?",
   "answers": [
    {
     "text": "Am rechten Fahrbahnrand",
@@ -2655,7 +2655,7 @@
     "correct": false
    }
   ],
-  "explanation": "In Einbahnstraßen darfst du auch links halten und parken. Sonst gilt grundsätzlich der rechte Rand (StVO § 12 Abs. 4).",
+  "explanation": "In Einbahnstraßen dürfen Sie auch links halten und parken. Sonst gilt grundsätzlich der rechte Rand (StVO § 12 Abs. 4).",
   "sign": "220"
  },
  {
@@ -2686,7 +2686,7 @@
   "topic": "signs",
   "basis": "G",
   "points": 3,
-  "text": "Darfst du mit dem Pkw über die Mittelinsel dieses Kreisverkehrs fahren?",
+  "text": "Dürfen Sie mit dem Pkw über die Mittelinsel dieses Kreisverkehrs fahren?",
   "answers": [
    {
     "text": "Nein, die Mittelinsel ist für Pkw tabu",
@@ -2701,7 +2701,7 @@
     "correct": true
    }
   ],
-  "explanation": "Die Mittelinsel darfst du mit dem Pkw nicht überfahren. Ausnahme sind nur große Fahrzeuge, die anders nicht herumkommen (StVO Anlage 2, Zeichen 215).",
+  "explanation": "Die Mittelinsel dürfen Sie mit dem Pkw nicht überfahren. Ausnahme sind nur große Fahrzeuge, die anders nicht herumkommen (StVO Anlage 2, Zeichen 215).",
   "sign": "215"
  },
  {
@@ -2709,7 +2709,7 @@
   "topic": "signs",
   "basis": "G",
   "points": 4,
-  "text": "Du kommst an dieses Zeichen. Wann musst du davor warten?",
+  "text": "Sie kommen an dieses Zeichen. Wann müssen Sie davor warten?",
   "answers": [
    {
     "text": "Wenn sich ein Zug nähert",
@@ -2747,7 +2747,7 @@
     "correct": false
    }
   ],
-  "explanation": "Das Zusatzzeichen öffnet die Einfahrt nur für Räder. In der Einbahnstraße musst du dann mit entgegenkommenden Radfahrern rechnen (StVO Anlage 2, Zeichen 267).",
+  "explanation": "Das Zusatzzeichen öffnet die Einfahrt nur für Räder. In der Einbahnstraße müssen Sie dann mit entgegenkommenden Radfahrern rechnen (StVO Anlage 2, Zeichen 267).",
   "sign": "267"
  },
  {
@@ -2755,9 +2755,9 @@
   "topic": "fitness",
   "basis": "G",
   "points": 5,
-  "text": "Ab welchem Promillewert machst du dich am Steuer immer strafbar, auch ohne Fahrfehler?",
+  "text": "Ab welchem Promillewert machen Sie sich am Steuer immer strafbar, auch ohne Fahrfehler?",
   "answers": [],
-  "explanation": "Ab 1,1 Promille bist du absolut fahruntüchtig – das ist eine Straftat. Schon ab 0,3 Promille ist es strafbar, wenn du unsicher fährst (StGB § 316).",
+  "explanation": "Ab 1,1 Promille sind Sie absolut fahruntüchtig – das ist eine Straftat. Schon ab 0,3 Promille ist es strafbar, wenn Sie unsicher fahren (StGB § 316).",
   "number": 1.1,
   "unit": "‰"
  },
@@ -2766,7 +2766,7 @@
   "topic": "fitness",
   "basis": "G",
   "points": 4,
-  "text": "Du nimmst ein Medikament und trinkst ein Glas Wein. Was stimmt?",
+  "text": "Sie nehmen ein Medikament und trinken ein Glas Wein. Was stimmt?",
   "answers": [
    {
     "text": "Die Wirkung kann sich gegenseitig verstärken",
@@ -2788,7 +2788,7 @@
   "topic": "fitness",
   "basis": "G",
   "points": 4,
-  "text": "Was kann deine Fahrtüchtigkeit beeinträchtigen?",
+  "text": "Was kann Ihre Fahrtüchtigkeit beeinträchtigen?",
   "answers": [
    {
     "text": "Fieber oder eine starke Erkältung",
@@ -2803,14 +2803,14 @@
     "correct": false
    }
   ],
-  "explanation": "Fahr nur, wenn du körperlich und geistig fit bist. Wer wegen Krankheit oder starker Gefühle nicht sicher fahren kann, muss Vorsorge treffen oder das Auto stehen lassen (FeV § 2 Abs. 1)."
+  "explanation": "Fahren Sie nur, wenn Sie körperlich und geistig fit sind. Wer wegen Krankheit oder starker Gefühle nicht sicher fahren kann, muss Vorsorge treffen oder das Auto stehen lassen (FeV § 2 Abs. 1)."
  },
  {
   "id": "e11",
   "topic": "fitness",
   "basis": "G",
   "points": 3,
-  "text": "In deinem Führerschein steht die Schlüsselzahl 01. Was bedeutet das?",
+  "text": "In Ihrem Führerschein steht die Schlüsselzahl 01. Was bedeutet das?",
   "answers": [
    {
     "text": "Ich muss beim Fahren eine Brille oder Kontaktlinsen tragen",
@@ -2832,7 +2832,7 @@
   "topic": "fitness",
   "basis": "G",
   "points": 4,
-  "text": "Woran merkst du, dass Sekundenschlaf droht?",
+  "text": "Woran merken Sie, dass Sekundenschlaf droht?",
   "answers": [
    {
     "text": "Ich gähne oft und die Augenlider werden schwer",
@@ -2854,7 +2854,7 @@
   "topic": "fitness",
   "basis": "G",
   "points": 4,
-  "text": "Du willst ein neues Ziel ins Navi eingeben. Was ist richtig?",
+  "text": "Sie wollen ein neues Ziel ins Navi eingeben. Was ist richtig?",
   "answers": [
    {
     "text": "Am besten vor der Fahrt oder bei einem Halt",
@@ -2869,14 +2869,14 @@
     "correct": false
    }
   ],
-  "explanation": "Geräte nur kurz und ohne Halten bedienen, besser vor der Fahrt. Ein Handy darfst du beim Fahren nicht in die Hand nehmen (StVO § 23 Abs. 1a)."
+  "explanation": "Geräte nur kurz und ohne Halten bedienen, besser vor der Fahrt. Ein Handy dürfen Sie beim Fahren nicht in die Hand nehmen (StVO § 23 Abs. 1a)."
  },
  {
   "id": "e14",
   "topic": "fitness",
   "basis": "G",
   "points": 4,
-  "text": "Du bist über 21 und nicht mehr in der Probezeit. Was gilt für Cannabis am Steuer?",
+  "text": "Sie sind über 21 und nicht mehr in der Probezeit. Was gilt für Cannabis am Steuer?",
   "answers": [
    {
     "text": "Ab 3,5 ng/ml THC im Blut drohen Bußgeld und Fahrverbot",
@@ -2898,7 +2898,7 @@
   "topic": "technique",
   "basis": "B",
   "points": 4,
-  "text": "Du fährst doppelt so schnell. Wie ändert sich der Bremsweg?",
+  "text": "Sie fahren doppelt so schnell. Wie ändert sich der Bremsweg?",
   "answers": [
    {
     "text": "Er wird etwa viermal so lang",
@@ -2942,7 +2942,7 @@
   "topic": "technique",
   "basis": "B",
   "points": 4,
-  "text": "Du fährst mit voll beladenem Auto in den Urlaub. Was passt du an?",
+  "text": "Sie fahren mit voll beladenem Auto in den Urlaub. Was passen Sie an?",
   "answers": [
    {
     "text": "Den Reifendruck nach Herstellerangabe für Beladung",
@@ -2964,7 +2964,7 @@
   "topic": "technique",
   "basis": "B",
   "points": 3,
-  "text": "Wann schaltest du das Warnblinklicht ein?",
+  "text": "Wann schalten Sie das Warnblinklicht ein?",
   "answers": [
    {
     "text": "Wenn ich auf der Autobahn auf ein Stauende zufahre",
@@ -2986,7 +2986,7 @@
   "topic": "technique",
   "basis": "B",
   "points": 3,
-  "text": "Du parkst nachts innerorts am Fahrbahnrand. Was gilt für die Beleuchtung?",
+  "text": "Sie parken nachts innerorts am Fahrbahnrand. Was gilt für die Beleuchtung?",
   "answers": [
    {
     "text": "Ohne ausreichende Straßenbeleuchtung reicht die Parkleuchte zur Fahrbahnseite",
@@ -3001,14 +3001,14 @@
     "correct": false
    }
   ],
-  "explanation": "Innerorts muss dein Auto nachts zu sehen sein, notfalls mit der Parkleuchte. Außerorts brauchst du immer eigenes Licht (StVO § 17 Abs. 4)."
+  "explanation": "Innerorts muss Ihr Auto nachts zu sehen sein, notfalls mit der Parkleuchte. Außerorts brauchen Sie immer eigenes Licht (StVO § 17 Abs. 4)."
  },
  {
   "id": "b16",
   "topic": "operation",
   "basis": "B",
   "points": 4,
-  "text": "Mit Klasse B ziehst du einen Anhänger über 750 kg. Wie schwer darf der ganze Zug höchstens sein (kg)?",
+  "text": "Mit Klasse B ziehen Sie einen Anhänger über 750 kg. Wie schwer darf der ganze Zug höchstens sein (kg)?",
   "answers": [],
   "explanation": "Mit Anhänger über 750 kg darf der Zug zusammen höchstens 3.500 kg wiegen (zulässige Gesamtmassen). Mehr geht nur mit B96 oder BE (FeV § 6).",
   "number": 3500,
@@ -3019,7 +3019,7 @@
   "topic": "operation",
   "basis": "B",
   "points": 4,
-  "text": "Du belädst einen Anhänger. Was ist richtig?",
+  "text": "Sie beladen einen Anhänger. Was ist richtig?",
   "answers": [
    {
     "text": "Schweres nach unten und möglichst über die Achse",
@@ -3041,7 +3041,7 @@
   "topic": "operation",
   "basis": "B",
   "points": 4,
-  "text": "Ladung ragt mehr als 1 m nach hinten hinaus. Wie machst du sie tagsüber kenntlich?",
+  "text": "Ladung ragt mehr als 1 m nach hinten hinaus. Wie machen Sie sie tagsüber kenntlich?",
   "answers": [
    {
     "text": "Mit einer hellroten Fahne, mindestens 30 × 30 cm",
@@ -3063,7 +3063,7 @@
   "topic": "operation",
   "basis": "B",
   "points": 4,
-  "text": "Wie weit darf Ladung höchstens nach hinten hinausragen (in Metern), wenn du mehr als 100 km fährst?",
+  "text": "Wie weit darf Ladung höchstens nach hinten hinausragen (in Metern), wenn Sie mehr als 100 km fahren?",
   "answers": [],
   "explanation": "Grundsätzlich höchstens 1,5 m nach hinten. Nur bei Fahrten bis 100 km sind bis zu 3 m erlaubt (StVO § 22 Abs. 4).",
   "number": 1.5,
@@ -3074,7 +3074,7 @@
   "topic": "operation",
   "basis": "B",
   "points": 3,
-  "text": "Du schleppst ein Auto mit dem Seil ab. Wie groß darf der Abstand zwischen den Autos höchstens sein (in Metern)?",
+  "text": "Sie schleppen ein Auto mit dem Seil ab. Wie groß darf der Abstand zwischen den Autos höchstens sein (in Metern)?",
   "answers": [],
   "explanation": "Mit Abschleppseil höchstens 5 m Abstand, das Seil gut sichtbar kennzeichnen. Beide Autos schalten das Warnblinklicht ein (StVZO § 43, StVO § 15a).",
   "number": 5,
@@ -3085,7 +3085,7 @@
   "topic": "priority",
   "basis": "G",
   "points": 4,
-  "text": "Du fährst aus einem verkehrsberuhigten Bereich auf eine normale Straße. Was gilt?",
+  "text": "Sie fahren aus einem verkehrsberuhigten Bereich auf eine normale Straße. Was gilt?",
   "answers": [
    {
     "text": "Ich muss den Verkehr auf der Straße durchlassen",
@@ -3100,14 +3100,14 @@
     "correct": false
    }
   ],
-  "explanation": "Wer aus einem verkehrsberuhigten Bereich kommt, wartet. Du musst so einfahren, dass niemand gefährdet wird (StVO § 10)."
+  "explanation": "Wer aus einem verkehrsberuhigten Bereich kommt, wartet. Sie müssen so einfahren, dass niemand gefährdet wird (StVO § 10)."
  },
  {
   "id": "p21",
   "topic": "priority",
   "basis": "G",
   "points": 4,
-  "text": "Du willst bei Rot mit diesem Schild rechts abbiegen. Fußgänger gehen gerade bei Grün über die Straße, in die du einbiegst. Was gilt?",
+  "text": "Sie wollen bei Rot mit diesem Schild rechts abbiegen. Fußgänger gehen gerade bei Grün über die Straße, in die Sie einbiegen. Was gilt?",
   "answers": [
    {
     "text": "Ich lasse die Fußgänger zuerst gehen",
@@ -3122,7 +3122,7 @@
     "correct": false
    }
   ],
-  "explanation": "Beim Grünpfeil hat der Verkehr mit Grün immer Vorrang. Du darfst niemanden behindern oder gefährden, vor allem keine Fußgänger und Radfahrer (StVO § 37 Abs. 2).",
+  "explanation": "Beim Grünpfeil hat der Verkehr mit Grün immer Vorrang. Sie dürfen niemanden behindern oder gefährden, vor allem keine Fußgänger und Radfahrer (StVO § 37 Abs. 2).",
   "sign": "720"
  },
  {
@@ -3130,7 +3130,7 @@
   "topic": "priority",
   "basis": "G",
   "points": 4,
-  "text": "Du willst rechts abbiegen. Neben dir fährt eine Straßenbahn in die gleiche Richtung geradeaus. Was gilt?",
+  "text": "Sie wollen rechts abbiegen. Neben Ihnen fährt eine Straßenbahn in die gleiche Richtung geradeaus. Was gilt?",
   "answers": [
    {
     "text": "Ich lasse die Straßenbahn zuerst fahren",
@@ -3145,14 +3145,14 @@
     "correct": false
    }
   ],
-  "explanation": "Beim Abbiegen haben Straßenbahnen in gleicher Richtung Vorrang. Das gilt genauso für Radfahrer neben dir (StVO § 9 Abs. 3)."
+  "explanation": "Beim Abbiegen haben Straßenbahnen in gleicher Richtung Vorrang. Das gilt genauso für Radfahrer neben Ihnen (StVO § 9 Abs. 3)."
  },
  {
   "id": "g21",
   "topic": "danger",
   "basis": "G",
   "points": 4,
-  "text": "Du willst am Fahrbahnrand aussteigen. Was tust du?",
+  "text": "Sie wollen am Fahrbahnrand aussteigen. Was tun Sie?",
   "answers": [
    {
     "text": "Vorher in den Spiegel und über die Schulter schauen",
@@ -3189,6 +3189,6 @@
     "correct": false
    }
   ],
-  "explanation": "Ein weißer Stock heißt: Dieser Mensch sieht dich nicht. Langsam fahren, bremsbereit sein und ihn niemals gefährden (StVO § 3 Abs. 2a)."
+  "explanation": "Ein weißer Stock heißt: Dieser Mensch sieht Sie nicht. Langsam fahren, bremsbereit sein und ihn niemals gefährden (StVO § 3 Abs. 2a)."
  }
 ]
