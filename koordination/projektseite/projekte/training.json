@@ -20,7 +20,7 @@
   "stand": "Design-Abstimmung mit Astra nach Runde 1 einig (gleicher Stil „Wettkampfscheibe“ und gleiche Bildschirme wie Claude); eingebaut, dazu „Ich“ als klare Zahlenliste. Prüflauf läuft.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Prüflauf auswerten, Testversion 3 und Store-Fotos; danach Name und Logo gemeinsam mit Astra (Auftrag 19:40/19:50).",
+  "naechstes": "Prüflauf auswerten; internationaler Name mit Astra (läuft), dann Symbol; Testversion 3.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -532,6 +532,46 @@
       "ergebnis": "Gebaut (Schriften, Farben, Hantel-Wochenziel, Zahlenregister Ich); Prüflauf läuft.",
       "link": "https://github.com/nielspiter/Neue-App/actions/runs/49336222737",
       "stunden": 5
+    },
+    {
+      "nr": 40,
+      "phase": "Marke",
+      "titel": "Internationaler Name mit Astra (je ≥ 8 Vorschläge, blinde Abstimmung, bis 3 Runden)",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Claude: 8 Namen, Platz 1 Platelog (marke/namen-claude.md); Astra angefragt (frage-name-satzbuch-1).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/marke/namen-claude.md",
+      "stunden": 2
+    },
+    {
+      "nr": 41,
+      "phase": "Marke",
+      "titel": "Markenidee + App-Symbol mit Astra (je ≥ 3 SVG, Probebild Startbildschirm)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 42,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: neuer Name – App-Store-, Marken- und Domain-Prüfung",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "Aus der Arbeitsumgebung gesperrt; vor Veröffentlichung.",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 43,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Schriften-Lizenz (OFL) bestätigen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
     }
   ],
   "ergebnisse": [
@@ -688,6 +728,6 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T16:40:00Z",
+  "aktualisiert": "2026-12-14T16:55:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 4)"
 }

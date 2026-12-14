@@ -124,3 +124,5 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | kartenwert | Neuer internationaler App-Name (ersetzt „Kartenwert“, Vorschlag Rarivo): Marken EU/USA, App-Store-Name, Domains | Recht (Marke) | DPMA/EUIPO/USPTO-Suche vor Veröffentlichung | Chat + Inhaber | offen |
 | alle Apps | OpenAI-Guthaben für Astra | Geld | 14.12. 200 € aufgeladen (Inhaber) | Inhaber | erledigt 14.12. 20:20 |
 | partnersuche | Name/Marke (Favorit „Venio“; Firma Venio Systems in anderer Klasse) | Recht/Marke | DPMA/EUIPO/USPTO-Recherche vor Veröffentlichung | Inhaber | offen |
+| training | Neuer internationaler App-Name (ersetzt „Satzbuch“): App-Store-Name, Domains, Marken EU/USA – Prüfung aus der Arbeitsumgebung gesperrt (itunes.apple.com) | Recht (Marke) | DPMA/EUIPO/USPTO-Suche und App-Store-Suche vor Veröffentlichung | Chat + Inhaber | offen |
+| training | Schriften Teko und Archivo (SIL Open Font License) in der App | Lizenz | OFL erlaubt Einbetten; Lizenztext liegt bei (Resources/Fonts) – vor Veröffentlichung nur bestätigen | Chat | offen |
