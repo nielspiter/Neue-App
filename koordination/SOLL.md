@@ -733,3 +733,20 @@ und dann miteinander interagieren und abstimmen. Und dann nach den mehrfachen Ab
 4. Ergebnis wird ohne Rückfrage übernommen (wie Design, Nachtrag 18:15 A); alle anderen Vorschläge bleiben in Apps/<App>/marke/ erhalten. Marken- oder
    Namensrisiko → Eintrag in koordination/HUERDEN.md (vor Veröffentlichung prüfen), Arbeit läuft weiter.
 5. Kosten laufen im gleichen Astra-Rahmen (jetzt höchstens 80 $ gesamt für Design, Name und Logo aller Apps).
+
+## Nachtrag 14.12.2026 ca. 19:50 Wien: Internationaler Name, Reihenfolge Name → Logo → Design, alles passt zusammen (Inhaber, bindend, Anforderung ALLER Apps)
+Inhaber: „Der Name sollte eher international sein … für verschiedene Länder taugt … sämtliche Apps … mehrsprachig … immer eine Umstellung der verschiedenen Sprachen
+vorsehen … Das Logo muss zum Namen passen und … das Design auch zum Namen … in sämtlichen Anforderungen für alle Projekte festschreiben.“
+In jedes Apps/<App>/SOLL.md als eigener Abschnitt „Marke und Gestaltung“ aufnehmen:
+1. Internationaler Name: ein Name für alle Länder (nicht deutsch, kein Wortspiel, das nur in einer Sprache geht), leicht auszusprechen und zu schreiben in DE, EN, FR, ES,
+   IT, PT, NL, PL; keine unpassende Bedeutung in diesen Sprachen; als Marke in EU/USA nicht belegt; App-Store-Name weltweit frei. Der Untertitel im App Store
+   wird je Sprache übersetzt, der Name bleibt gleich.
+2. Mehrsprachig von Anfang an: 8 Sprachen und Sprachumschalter in der App (Profil → Sprache, sofort wirksam), App-Store-Texte und Bildschirmfotos je Sprache
+   (gilt weiter, SOLL.md 04:30/04:40).
+3. Reihenfolge und Zusammenhang: (a) Name (Claude + Astra, 19:40) → (b) Markenidee in einem Satz (wofür der Name steht, Gefühl, Bildwelt) → (c) Logo/App-Symbol
+   aus Name und Markenidee → (d) Grundstile werden aus derselben Markenidee abgeleitet (Farben, Schrift, Formen, Symbole, Tonfall der Texte) → (e) Bildschirm-
+   Varianten in diesen Grundstilen. Name, Logo und Design müssen sichtbar zusammengehören.
+4. Abstimmung: In jeder Stufe schlagen Claude und Astra unabhängig vor, bewerten blind gemeinsam, bis zu 3 Runden, dann wird übernommen (ohne Rückfrage). Zusatzkriterium
+   in jeder Stufe: „passt zu Name und Markenidee“ (in E Eigenständigkeit/Marke eingerechnet).
+5. Ist ein App-Name schon gesetzt, wird er nach Punkt 1 geprüft; fällt er durch, neuer Name nach 19:40, danach Logo und Design auf den neuen Namen abstimmen
+   (Funktionen und Abläufe bleiben). Ergebnis in Apps/<App>/marke/ (Name, Markenidee, Logo-Dateien, abgeleitete Grundstile, alle verworfenen Vorschläge).

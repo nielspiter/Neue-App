@@ -354,3 +354,6 @@ Siehe SOLL.md Nachtrag 19:30. Konto 1 hat für die 23 neuen Apps je einen Chat �
 
 ## 14.12.2026 ca. 19:40 Wien, Zugang 1: Name und Logo im Team mit Astra
 Siehe SOLL.md Nachtrag 19:40 (bindend für alle Konto-2-Chats).
+
+## 14.12.2026 ca. 19:50 Wien, Zugang 1: Internationaler Name, Name → Logo → Design
+Siehe SOLL.md Nachtrag 19:50 (bindend, Anforderung aller Apps).
