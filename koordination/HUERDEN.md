@@ -5,6 +5,12 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 
 | Projekt | Hürde | Art | Was zu tun ist | Wer | Stand |
 |---|---|---|---|---|---|
+| bibel | Gemeinfreiheit der Bibeltexte (Luther 1912, BSB, Segond 1910, Reina-Valera 1909, Riveduta 1927, BPM) je Land, besonders Riveduta 1927 (Urheber-Tod) und BPM-Lizenz | Lizenzen | Belege in Apps/BibelGlaube/LIZENZ.md vor Veröffentlichung gegenprüfen lassen | Chat + Inhaber | offen |
+| bibel | Bibeltext NL und PL fehlen (gemeinfreie Quelle nicht gefunden, zeigt BSB Englisch) | Lizenzen | Statenvertaling/Leidse 1917 und Biblia Gdańska beschaffen, Lizenz belegen | Chat | offen |
+| bibel | Datenschutz-/Hilfeseite: Name, Anschrift, Support-E-Mail fehlen | Recht | Angaben des Inhabers in docs/bibelglaube/privacy.html, support.html | Inhaber | offen |
+| bibel | Recherche: App Store, youversion.com, bible.com, YouTube aus der Arbeitsumgebung gesperrt (nur Websuche) | Recherche | Videos über den Video-Auftrag der Steuerung / wenn der Mac an ist | Chat + Steuerung | offen |
+| bibel | App-Eintrag bei Apple (Bundle com.nielspiter.bibelglaube) für TestFlight | Konto | Inhaber legt den Eintrag an (Frage bibel-appstore-eintrag) | Inhaber | offen |
+| bibel | Name „Bibel & Glaube“ nur deutsch; internationaler Name + Markenprüfung (SOLL.md 19:40/19:50) | Recht (Marke) | Name mit Astra finden, DPMA/EUIPO/USPTO und App-Store-Suche vor Veröffentlichung | Chat + Inhaber | offen |
 | fahrtenbuch | Neuer internationaler App-Name (ersetzt „Wegbuch“): Marken EU/USA, App-Store-Name | Recht (Marke) | DPMA/EUIPO/USPTO-Suche vor Veröffentlichung | Chat + Inhaber | offen |
 | fahrtenbuch | Nie „vom Finanzamt anerkannt“/„GoBD-konform“ werben; Österreich-Regeln (BMF) gesondert | Recht | Texte vor Veröffentlichung prüfen lassen | Inhaber | offen |
 | fahrtenbuch | Finanzamt-Anforderungen an ein elektronisches Fahrtenbuch | Recht | Steuerberater prüft vor Veröffentlichung | Inhaber | offen |
