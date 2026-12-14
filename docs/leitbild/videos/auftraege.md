@@ -3,6 +3,21 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Angebote & E-Rechnung (Ordner Handfest) | Leitbild Invoice Simple
+
+Chat „1 App-Programmierung › Angebote & E-Rechnung (Konto 2)“ (Zweig `claude/handfest-erechnung`). Links aus der echten Websuche
+(14.12.2026, Domäne youtube.com). Bitte je Video beschreiben: Menüleiste (Namen und Reihenfolge der Reiter), Startseite/Rechnungsliste
+(Filter, Summen), Ablauf „Plus → Rechnung → Kunde → Position → Rabatt/Steuer → Unterschrift/Foto → Vorschau → Senden“ mit Zahl der
+Tipps, Angebot → Rechnung umwandeln, „Bezahlt“/Teilzahlung, Erinnerungen, Kunden- und Artikelliste, Berichte, Einstellungen
+(Firmendaten, Steuer, Vorlagen), Bezahlseite (wann, Stufen, Preise, Obergrenzen, Testzeit). Ablage: `docs/leitbild/videos/Handfest/`.
+
+| Nr. | Titel | Länge | Link | Wozu |
+|---|---|---|---|---|
+| 1 | How To Use Invoice Simple 2026 (Step-By-Step) | ? | https://www.youtube.com/watch?v=jVkh2NpjlA0 | Rundgang, aktueller Stand |
+| 2 | How To Use Invoice Simple 2026 (Step-By-Step) (anderer Kanal) | ? | https://www.youtube.com/watch?v=akGGM1sajNA | Rundgang, Abgleich |
+| 3 | Invoice Simple Review (Read the Invoice Cap Before You Subscribe) | ? | https://www.youtube.com/watch?v=3WypP_-raew | Bezahlseite, Obergrenzen |
+| 4 | Create & Send Invoices in Minutes - Invoice Simple App Demo | ? | https://www.youtube.com/watch?v=PUYIZJnXYRU | Kernablauf mit Tipps |
+| 5 | How to Use Invoice Simple App, Tutorial for Beginners (Full Guide) | ? | https://www.youtube.com/watch?v=K8lGkBKJTt4 | Einstellungen, Angebote |
 ## 2026-12-14 | Kartenwert (Ordner Kartenwert) | Leitbild CoinSnap, Abgleich Collectr
 
 Chat „1 App-Programmierung › Kartenwert (Konto 2)“ (Zweig `claude/kartenwert-leitbild`). Links aus echter Websuche (2026-12-14 00:38 UTC).
