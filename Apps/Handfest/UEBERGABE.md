@@ -44,7 +44,8 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - Soll Abschnitt 0: Sprachen und 2. Schritt (Webversion + Apple-ID + iCloud-Abgleich, weil Invoice Simple Web + Konto-Abgleich hat).
 - `scripts/aktive_apps.txt` (nur auf diesem Zweig): Handfest ergänzt, damit der Prüflauf die App baut.
 - **Prüflauf bestanden** (Run 49290618910, Commit 406d06a4): Übersetzungen, Bau und 33 Tests grün – erstes Mal kompiliert.
-- **TestFlight** gestartet (Run 49292610365, Workflow testflight.yml, App Handfest); Ergebnis in VERLAUF.md.
+- **TestFlight hochgeladen** (Run 49292610365, „Uploaded Handfest“, 1.0.0 (1)). Nächster Bau erhöht `CURRENT_PROJECT_VERSION` in project.yml.
+- **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, Erinnerung für überfällige Rechnungen, XRechnung mit KoSIT-Prüfer; Rückmeldung des Inhabers einarbeiten.
 - Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
 
 ## Nächste Schritte (für den Nachfolger)
