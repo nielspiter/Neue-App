@@ -17,10 +17,10 @@
   "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Neues leichtes Aussehen „Limette“ (weiß, Schwarz, Limettengrün, große dünne Zahlen) ist in die App eingebaut; der unabhängige Zweitbewerter sah es auf Platz 1. Ein Prüflauf für die neuen Funktionen läuft gerade, danach einer für das neue Aussehen, dann Testversion 3.",
-  "stand_datum": "2026-12-14T23:05:00Z",
+  "stand": "Neuer Name „Setfolio“ (gemeinsame Wahl von Claude und dem zweiten Modell Astra) und neues helles Aussehen „Limette“ sind eingebaut, dazu ein neues helles App-Symbol. Der vorige Prüflauf war grün; der Prüflauf für das neue Aussehen läuft.",
+  "stand_datum": "2026-12-14T23:15:00Z",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Prüflauf auswerten, Prüflauf für Limette, Bildschirmfotos und Testversion 3; Astra-Gegenrunde und Name einarbeiten.",
+  "naechstes": "Prüflauf auswerten, dann Bildschirmfotos und Testversion 3; Astra-Gegenrunde zum Aussehen einarbeiten.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -597,11 +597,12 @@
       "nr": 46,
       "phase": "Marke",
       "titel": "Name Runde 2: beide Listen blind an Astra",
-      "status": "laeuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Astra Runde 1: Setfolio vor Repalto, Setivo (Claude: Platelog, Pondo, Barlo). Blinde Runde 2 eingereiht.",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Setfolio gewählt (Astra blind Platz 1, Claude einverstanden); in App, Texten 8 Sprachen und Store-Texten eingetragen; helles Symbol Motiv C.",
       "link": "",
-      "stunden": 1
+      "stunden": 1,
+      "stunden_ist": 1
     },
     {
       "nr": 47,
@@ -613,6 +614,16 @@
       "link": "",
       "stunden": 3,
       "stunden_ist": 1
+    },
+    {
+      "nr": 48,
+      "phase": "Test",
+      "titel": "Prüflauf mit Limette + Setfolio, dann Bildschirmfotos und Testversion 3",
+      "status": "laeuft",
+      "datum": "2026-12-15",
+      "ergebnis": "Prüflauf für Limette gestartet (22:48 UTC); Name und Symbol folgen im nächsten Lauf.",
+      "link": "",
+      "stunden": 2
     }
   ],
   "ergebnisse": [
@@ -779,7 +790,7 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T23:05:00Z",
+  "aktualisiert": "2026-12-14T23:15:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
   "besitzer": {
     "konto": "Konto 2",
