@@ -69,9 +69,17 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
 - cznay1: Stilregister (Homevia Stillgrau, Akzent Schwarz/Monochrom reserviert; Klarlicht „ersetzt“), entscheidungen/vpn.md, meldungen, vpn.json; Astra-Aufträge
   design-vpn-entwurf-auftrag.md / design-vpn-v2-auftrag.md um den Standard ergänzt. Astra-Ergebnisse Design/Store/Übersetzung lagen 00:50 noch NICHT vor.
 - Prüfläufe: c838e1b2 und 73534911 wurden ersetzt (nie gestartet, Warteschlange ~26 Läufe). **Aktueller Lauf 49406660681 (Commit a641d287) = alles zusammen
-  (c838 + Stillgrau + Tagebuch/Profil + WireGuard-Oberfläche)** – Ergebnis prüfen, Fehler beheben, ein Lauf je Korrektur.
+  (c838 + Stillgrau + Tagebuch/Profil + WireGuard-Oberfläche)** = **GRÜN** (Bau + 49 Tests, 15.12. ca. 01:30).
 
-## Läuft / Nächste Schritte (Teil 4)
+## Nächste Schritte für Teil 5 (Reihenfolge)
+1. Astra-Ergebnisse frage-prio-design-vpn-entwurf-2 / frage-design-vpn-v2-1 (docs/qualitaet/gegenlesen/ auf cznay1) abholen, Astras HTML nach entwuerfe/astra/
+   rendern (basis.py/render.js), Abstimmung Runde 2/3 in entwuerfe/abstimmung.md; bleibt Stillgrau vorn → nichts ändern, sonst HTStyle.aktiv tauschen.
+   Store (frage-store-vpn-1) und Übersetzung (frage-uebersetzung-vpn-1) einarbeiten.
+2. WireGuard Schritt 2 Nr. 2: Packet-Tunnel-Erweiterung (project.yml Ziel app-extension, WireGuardKit SPM, Go-Bau), Schlüssel in den Schlüsselbund, Einrichten-Weg
+   mit WireGuardImportAnsicht, dann `WireGuardFreigabe.sichtbar = true`. Eigener Prüflauf (Risiko: Go/External Build auf dem CI-Mac).
+3. Neue Entwurfs-Frage fragen/vpn-entwuerfe-v2.json nach Standard 23:25 nachziehen (Bilder Stillgrau), Bildschirmfotos je Sprache, TestFlight sobald App-Eintrag da.
+
+## Läuft / Nächste Schritte (Teil 4, älter)
 0. Abstimmung Fassung 2 (Runde 2 mit Astra; Tagebuch/Profil/Stil offen, danach Tagebuch + Profil in SwiftUI; ggf. Stil auf Stillgrau): Zweitprüfer + Astra (frage-design-vpn-v2-1, frage-prio-design-vpn-entwurf-2 → Astra-HTML nach entwuerfe/astra/ rendern) → bis 3 Runden →
    Platz 1 je Bildschirm in die Ansichten (StartAnsicht, WLAN, Zuhause, Einrichten, Tagebuch, Profil, Bezahlen) einbauen; Grundstil in HTStyle.aktiv. Logo leicht a als App-Symbol.
 1. CI-Lauf zu Commit c838e1b2 (Branch claude/vpn-leitbild) prüfen (`gh api "repos/nielspiter/Neue-App/actions/runs?branch=claude/vpn-leitbild&per_page=3"`); bei Fehlern Log, beheben, ein Lauf.
