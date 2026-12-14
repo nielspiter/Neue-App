@@ -12,6 +12,18 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Stand Teil 3 (14.12.2026 ~23:10 Wien)
+- Großauftrag 23:05 in Arbeit: alte Entwürfe in entwuerfe/alt/ (v1, bewertung-v1.md, abstimmung-v1.md). Neu: entwuerfe/v2/ mit stile.json (Claude: Volta,
+  Kammerton, Pianissimo), html/<nr>-1 (Marktführer) und <nr>-2..4 (Claude), teil-<nr>.json (Namen/Texte/eigene Empfehlung), Bilder v2/bilder/ (Volta) und
+  v2/bilder/<Stil>/. Werkzeuge: entwuerfe/rendere.js (node, Beige-Prüfung), lies_astra.py (Astra-Antwort → v2), baue_frage.py (→ instrument-entwuerfe-v2.json).
+- Astra (cznay1 anfrage.txt): frage-prio-design-instrument-entwurf-2 (3 Stile + 14 Varianten; ersetzt entwurf-1), frage-prio-abstimmung-instrument-v2-1
+  (blind P/Q/R, Schlüssel v2/blind-schluessel-astra.json), frage-logo-instrument-2. Claude-Blindprüfer: v2/bewertung-claude-blind.json.
+- Swift: Stil `volta` vorläufig als `NotenpultStyle.current` (Mona Sans statisch in Resources/Fonts, Pillen-Knöpfe, filledFrames, Haarlinie statt Pult-Kante),
+  noch NICHT per CI geprüft (letzte Pushes [skip ci]); nächster Push ohne [skip ci] nach Platz 1.
+- Ablauf danach: Astra-Entwürfe einlesen (python3 entwuerfe/lies_astra.py <antwort.md>; node entwuerfe/rendere.js alle), Runde 2 blind über Claude-Platz-1
+  + Astra-Varianten, Platz 1 in Swift, Frage v2 (python3 entwuerfe/baue_frage.py <cznay1>/koordination/projektseite/fragen/instrument-entwuerfe-v2.json),
+  alte Frage instrument-entwuerfe auf status erledigt/ersetzt. Logo mit neuem Stil abgleichen (Zinnober → Akzent des Platz-1-Stils).
+
 ## Übergabe an Teil 3 (14.12.2026 ~23:00 Wien)
 - **Name NotaVolta** entschieden (Claude + Astra einig, entwuerfe/abstimmung.md) und eingebaut: CFBundleDisplayName, InfoPlist/Localizable 8 Sprachen,
   Recipe displayName, App-Symbol = marke/logo-gemeinsam-1 (Wiederholungszeichen + Tempo-Treppe, vorläufig). Ordner, Bundle-ID (com.nielspiter.notenpult),
