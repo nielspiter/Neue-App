@@ -88,3 +88,10 @@ Werbeaussagen gegen Ärgernisse der Leitbilder: „Kein Abgleich, der abbricht �
 kein Konto, jede Zeile korrigierbar mit Quelle und Stand-Datum; Copilot mobil ohne PDF-Import (V12) = unsere Stärke.
 Abstand (Kopier-Risiko): „Kosten-Röntgen“ zu nah an Parqet „X-Ray/Röntgen“ → umbenannt in **„Kosten-Beleg“**. Start ohne Kurve/Torte, „Seit Kauf“ nicht in
 Grün/Rot, Stand-Datum vorne. Ausschüttungen als waagrechte Kontoauszug-Zeilen, nie 12 senkrechte Balken oder 12er-Kacheln. Auswertung als Waagen-Balken, keine Torte.
+
+## 12 Grundstil leicht und modern, kein Beige (SOLL.md Nachträge 22:55/23:00, Auftrag 23:05)
+- Vorbild-Anmutung Cal AI: hell, luftig, viel Weißraum, moderne Grotesk, große leichte Zahlen, feine Linien/dezente Schatten, sanft gerundet, wenige Akzente.
+- Verboten: Beige/Creme/Papier/Papyrus-Grund, Erdtöne, Buch-Serifen, Stempel/Etiketten/Retro, dunkle/dicke Bänder, klobige Knöpfe, Folien-Optik.
+- Folge: Der bisherige Stil „Sparbuch“ (Leinengrau, Petrol, Stempelviolett, Papier-Grund) und alle Varianten liegen in entwuerfe/alt/. Neu: Claude 4 Grundstile +
+  je Bildschirm 5 Varianten, Astra 3 Grundstile + je Bildschirm 2 Varianten (frage-design-boerse-entwurf-2), blinde Abstimmung bis 3 Runden mit Sperrkriterium
+  „leicht & modern“ und „kein KI-/Claude-Look“, dann Platz 1 in Stil.swift und Views. Ideen Beleg/Buchungszeile/Zählwerk bleiben, aber leicht umgesetzt.
