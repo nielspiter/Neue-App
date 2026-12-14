@@ -424,7 +424,7 @@
    "titel": "Design-Abstimmung mit Astra (Astra bewertet blind und entwirft selbst, bis 3 Runden)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Runde 1 und Astra-Entwürfe angefragt",
+   "ergebnis": "Astra Runde 1: einig bei 6 von 8 Bildschirmen und Grundstil Bonschiene; Kochmodus, Einkauf und Menüleiste werden für Runde 2 überarbeitet",
    "stunden": 1.5
   },
   {
@@ -443,7 +443,7 @@
    "titel": "Recherche Videos (mind. 15, Hauptabläufe Bild für Bild) – SOLL.md 19:30",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "27 Videos (7 + 20 neu) im Video-Auftrag; Auswertung Bild für Bild durch den Video-Chat steht aus",
+   "ergebnis": "45 Videos ausgewertet, Bildschirm-Katalog liegt vor (Ziel 75); Abgleich der App läuft",
    "stunden": 2
   },
   {
@@ -567,6 +567,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T17:25:00Z",
+ "aktualisiert": "2026-12-14T20:35:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }
