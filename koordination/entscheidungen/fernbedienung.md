@@ -13,3 +13,6 @@
   Untertitel „Fernbedienung für deinen TV“. Astra Platz 1 (18/20, frage-name-schaltpult-1); Claude Runde 2: Kanalo fällt durch (bestehende IPTV-App „Kanalo“),
   Lampio zu Recht kritisiert (klingt nach Lichtsteuerung) → Zapuno ebenfalls Platz 1. Websuche ohne Treffer; Marken-/Domainprüfung (EUIPO, DPMA, USPTO,
   ÖPA, App Store) vor dem Einreichen = Hürde. Reserve: Telemano, Dialto. Arbeitsname „Schaltpult“ bleibt nur intern (Ordner, Zweig).
+- 2026-12-14 23:10 Wien · Entscheidung (Claude + Astra, Nachtrag 19:40) · **App-Symbol „Meldelicht“**: vier Richtungstasten um eine gelbe Lampe
+  (Astra frage-logo-schaltpult-1 Platz 1, 24/25; Claude-Vergleich bei 29/60 px bestätigt). Mit Astras Verbesserung (breitere Tasten) gebaut,
+  Apps/Schaltpult/marke/logo/logo-J-meldelicht-*.svg. Grundsatz daraus: Gelb = „hier geht es weiter“, nur für die nächste Handlung.

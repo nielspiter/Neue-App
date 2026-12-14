@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-14T22:55:00+01:00",
+  "aktualisiert": "2026-12-14T23:15:00+01:00",
   "von": "1 App-Programmierung › TV-Fernbedienung (Teil 4)",
   "ampel": "gruen",
-  "fortschritt": 58,
-  "stand": "Teil 4: Google TV jetzt auch mit Texteingabe (Suche am Fernseher). Vorläufiges App-Symbol „Z aus Gleislinien mit gelbem Punkt“ eingesetzt, bis Astra die Logo-Runde bewertet. Prüflauf für alle Änderungen läuft (Mac-Warteschlange).",
+  "fortschritt": 60,
+  "stand": "Teil 4: App-Symbol entschieden (Claude + Astra einig): „Meldelicht“ – vier Richtungstasten um eine gelbe Lampe. Google TV mit Texteingabe. Prüflauf für alle Änderungen wartet in der Mac-Warteschlange.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten, Astra-Ergebnis Logo und Design einarbeiten, dann TestFlight.",
+  "naechstes": "Prüflauf auswerten, Astra-Ergebnis zu den Bildschirm-Entwürfen einarbeiten, dann TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -442,6 +442,14 @@
       "datum": "2026-12-14",
       "stunden": 0.5,
       "stunden_ist": 0.3
+    },
+    {
+      "titel": "Logo mit Astra entscheiden und als App-Symbol einsetzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Meldelicht (Astra 24/25)",
+      "stunden": 1,
+      "stunden_ist": 0.5
     }
   ],
   "meilensteine": [
@@ -494,6 +502,10 @@
     {
       "datum": "2026-12-14",
       "text": "Annahme A3: Grundtasten gratis ohne Werbung, Einmalkauf 9,99 € oder 4,99 €/Jahr, kein Wochenabo"
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "App-Symbol „Meldelicht“ (Claude + Astra), Gelb nur für die nächste Handlung"
     }
   ],
   "verlauf": [
@@ -531,6 +543,13 @@
       "zweig": "claude/fernbedienung-leitbild",
       "fassung": "1",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "App-Symbol Meldelicht (Vergleich klein)",
+      "repo_pfad": "Apps/Schaltpult/marke/logo/vergleich-J-G-klein.png",
+      "zweig": "claude/fernbedienung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
     }
   ],
   "leitbild_info": {
@@ -538,5 +557,6 @@
     "icloud_abgleich": "nein (vermutet)",
     "webversion": "nein",
     "folge": "kein zweiter Schritt nötig"
-  }
+  },
+  "besitzer": "1 App-Programmierung › TV-Fernbedienung (Teil 4) (Konto 2)"
 }
