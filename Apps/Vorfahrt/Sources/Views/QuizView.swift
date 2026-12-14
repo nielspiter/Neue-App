@@ -101,7 +101,7 @@ struct QuizView: View {
             }
             .padding(12)
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.accent).frame(height: 4) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.marker).frame(height: 3) }
     }
 
     private var examClock: String {
@@ -135,7 +135,7 @@ struct QuizView: View {
                         Spacer(minLength: 0)
                     }
                     .frame(minHeight: 58)
-                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(tone ?? (on ? Palette.ink : Palette.line), lineWidth: tone == nil ? (on ? 2 : 1) : 3))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.small).stroke(tone ?? (on ? Palette.ink : Palette.line), lineWidth: tone == nil ? (on ? 2 : 1) : 3))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -152,7 +152,7 @@ struct QuizView: View {
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 62)
-                .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.ink, lineWidth: 2))
+                .overlay(RoundedRectangle(cornerRadius: Radius.small).stroke(Palette.ink, lineWidth: 2))
                 .disabled(checked && !isExam)
             if let unit = q.unit { Text(unit).font(AppFont.head(24)).foregroundStyle(Palette.muted) }
         }

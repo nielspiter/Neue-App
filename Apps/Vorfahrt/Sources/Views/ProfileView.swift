@@ -90,7 +90,7 @@ struct ProfileView: View {
             }
         }
         .padding(18)
-        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.accent, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Palette.line, lineWidth: 1))
     }
 
     private var dateSheet: some View {

@@ -39,8 +39,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: "Zum Fotografieren eines Verkehrszeichens, das du erklärt haben möchtest."
         NSPhotoLibraryUsageDescription: "Zum Auswählen eines Fotos von einem Verkehrszeichen."
-        # Grundstil „Leitlinie“: Oswald (Titel) und Nunito Sans (Text), beide SIL OFL 1.1 (Resources/Fonts/OFL-*.txt).
-        UIAppFonts: [Oswald_500Medium.ttf, Oswald_700Bold.ttf, NunitoSans_400Regular.ttf, NunitoSans_700Bold.ttf, NunitoSans_800ExtraBold.ttf]
+        # Grundstil „Etappe“ (leicht und modern): Nata Sans Light/Regular/SemiBold, SIL OFL 1.1 (Resources/Fonts/OFL-NataSans.txt).
+        UIAppFonts: [NataSans-Light.ttf, NataSans-Regular.ttf, NataSans-SemiBold.ttf]
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:

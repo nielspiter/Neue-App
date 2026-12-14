@@ -77,7 +77,7 @@ struct TopicsView: View {
             }
         }
         .padding(.horizontal, 12).frame(minHeight: 44)
-        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Radius.small).stroke(Palette.line, lineWidth: 1))
     }
 
     private var searchResults: some View {

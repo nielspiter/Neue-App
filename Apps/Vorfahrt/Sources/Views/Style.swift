@@ -1,21 +1,25 @@
 import SwiftUI
 import UIKit
 
-/// Grundstil „Leitlinie“ (Platz 1, entwuerfe/stile.json): Asphalt bei Nacht, Signalgelb nur für das, was heute zu tun ist,
-/// gestrichelte Leitlinien als Trenner, Haltelinien als Abschluss, 2-pt-Ecken, keine Schatten.
+/// Grundstil „Etappe“ (Platz 1 der Entwürfe Fassung 2, entwuerfe/bewertung.md; leicht und modern, SOLL 9d):
+/// Weiß, viel Luft, Haarlinien statt Rahmen, Knöpfe in Tinte als Pille, Signalgelb aus dem App-Symbol nur als Leuchtstift
+/// (Markierung unter Schlüsselzahlen, gefahrener Teil der Tagesetappe). Keine Schatten.
 /// Alle Farben und Schriften nur hier, damit ein anderer Grundstil ohne Umbau der Bildschirme geht.
 enum Palette {
-    static let bg = Color(hex: 0x1E2023)
-    static let ink = Color(hex: 0xF2F2EC)
-    static let muted = Color(hex: 0xBCC0C7)
-    static let accent = Color(hex: 0xFFD23F)
-    static let onAccent = Color(hex: 0x1E2023)
-    static let card = Color(hex: 0x2A2D31)
-    static let line = Color(hex: 0x474B52)
-    static let ok = Color(hex: 0x5FD38D)
-    static let warn = Color(hex: 0xF59E0B)
-    static let bad = Color(hex: 0xFF6B5E)
-    static let newLane = Color(hex: 0x4A4E55)
+    static let bg = Color(hex: 0xFFFFFF)
+    static let ink = Color(hex: 0x121417)
+    static let muted = Color(hex: 0x6B7178)
+    /// Hauptknöpfe und aktive Elemente (Tinte); Text darauf `onAccent`.
+    static let accent = Color(hex: 0x121417)
+    static let onAccent = Color(hex: 0xFFFFFF)
+    /// Leuchtstift-Gelb aus dem App-Symbol – nur Markierungen, nie Flächen.
+    static let marker = Color(hex: 0xFFD23F)
+    static let card = Color(hex: 0xF5F6F8)
+    static let line = Color(hex: 0xE6E8EB)
+    static let ok = Color(hex: 0x1F9D63)
+    static let warn = Color(hex: 0xE08A00)
+    static let bad = Color(hex: 0xE5484D)
+    static let newLane = Color(hex: 0xD9DCE0)
     static let signRed = Color(hex: 0xD7262B)
     static let signYellow = Color(hex: 0xFFC400)
     static let signBlue = Color(hex: 0x1F5FAF)
@@ -25,20 +29,29 @@ enum Palette {
     }
 }
 
-/// Schriften: Oswald (schmale Versal-Titel wie Fahrbahn-Wörter) und Nunito Sans (Lesetext). Beide SIL OFL 1.1.
+enum Radius {
+    static let small: CGFloat = 12
+    static let card: CGFloat = 16
+    static let sheet: CGFloat = 24
+}
+
+/// Schrift: Nata Sans (SIL OFL 1.1, Resources/Fonts/OFL-NataSans.txt) – Light für große Zahlen, Regular für Text, SemiBold für Titel/Beschriftungen.
 /// Größen wachsen mit der Systemschrift (relativeTo).
 enum AppFont {
     static func head(_ size: CGFloat, bold: Bool = true, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom(bold ? "Oswald-Bold" : "Oswald-Medium", size: size, relativeTo: style)
+        .custom(bold ? "NataSans-SemiBold" : "NataSans-Regular", size: size, relativeTo: style)
+    }
+    /// Große, leichte Zahlen (Etappe, Bestehens-Chance, Fehlerpunkte).
+    static func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        .custom("NataSans-Light", size: size, relativeTo: style)
     }
     static func text(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        let name = weight == .heavy || weight == .black ? "NunitoSans-ExtraBold"
-            : weight == .bold || weight == .semibold ? "NunitoSans-Bold" : "NunitoSans-Regular"
+        let name = weight == .heavy || weight == .black || weight == .bold || weight == .semibold ? "NataSans-SemiBold" : "NataSans-Regular"
         return .custom(name, size: size, relativeTo: style)
     }
-    static let hero = head(56, relativeTo: .largeTitle)
-    static let pageTitle = head(34, relativeTo: .largeTitle)
-    static let section = head(20, relativeTo: .title3)
+    static let hero = number(56)
+    static let pageTitle = head(32, relativeTo: .largeTitle)
+    static let section = head(19, relativeTo: .title3)
     static let body = text(16)
     static let bodyBold = text(16, weight: .bold)
     static let small = text(13, relativeTo: .footnote)
@@ -62,12 +75,12 @@ struct LaneDivider: View {
     }
 }
 
-/// Haltelinie: dicker Querbalken als Abschluss eines Blocks.
+/// Abschluss eines Blocks: feine Haarlinie (früher dicke Haltelinie; leicht und modern).
 struct StopLine: View {
-    var body: some View { Rectangle().fill(Palette.ink).frame(height: 4).accessibilityHidden(true) }
+    var body: some View { Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true) }
 }
 
-/// Hauptknopf: breit, Signalgelb, Text links, Pfeil rechts (kein rundes Plus).
+/// Hauptknopf: breite Pille in Tinte, Text links, Pfeil rechts; Nebenknopf mit Haarlinie.
 struct LaneButton: View {
     let title: String
     var systemImage = "arrow.right"
@@ -76,15 +89,15 @@ struct LaneButton: View {
     var body: some View {
         Button(action: { Haptic.tap(); action() }) {
             HStack {
-                Text(title).font(AppFont.head(19, bold: false, relativeTo: .headline)).multilineTextAlignment(.leading)
+                Text(title).font(AppFont.text(17, weight: .semibold, relativeTo: .headline)).multilineTextAlignment(.leading)
                 Spacer(minLength: 12)
-                Image(systemName: systemImage).font(.system(size: 22, weight: .bold)).accessibilityHidden(true)
+                Image(systemName: systemImage).font(.system(size: 18, weight: .regular)).accessibilityHidden(true)
             }
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .foregroundStyle(filled ? Palette.onAccent : Palette.accent)
-            .background(filled ? Palette.accent : .clear, in: RoundedRectangle(cornerRadius: 2))
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.accent, lineWidth: filled ? 0 : 2))
+            .padding(.horizontal, 22)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
+            .background(filled ? Palette.accent : Palette.bg, in: Capsule())
+            .overlay(Capsule().stroke(Palette.line, lineWidth: filled ? 0 : 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -104,7 +117,7 @@ struct UnderlineButton: View {
     }
 }
 
-/// Lernkasten als Fahrbahn: vier Abschnitte nebeneinander, Breite nach Anzahl, gestrichelte Mittellinie.
+/// Lernkasten als Strecke: vier Abschnitte nebeneinander, Breite nach Anzahl, schmal und gerundet (optional gestrichelte Mittellinie).
 struct LaneBar: View {
     let counts: [Stage: Int]
     var height: CGFloat = 40
@@ -121,8 +134,7 @@ struct LaneBar: View {
             .overlay {
                 if dashed { LaneDivider(color: Palette.bg.opacity(0.85)) }
             }
-            .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: 2) }
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.ink).frame(height: 2) }
+            .clipShape(Capsule())
         }
         .frame(height: height)
         .accessibilityElement()
@@ -166,6 +178,6 @@ enum Haptic {
 }
 
 extension View {
-    /// Asphalt-Hintergrund über den ganzen Bildschirm.
+    /// Heller Hintergrund über den ganzen Bildschirm (Name aus Fassung 1 beibehalten).
     func asphalt() -> some View { background(Palette.bg.ignoresSafeArea()) }
 }

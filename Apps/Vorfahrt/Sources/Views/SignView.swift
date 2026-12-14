@@ -84,7 +84,7 @@ struct SignView: View {
             }
         default:
             ZStack {
-                RoundedRectangle(cornerRadius: 2).stroke(Palette.line, lineWidth: 2)
+                RoundedRectangle(cornerRadius: Radius.small).stroke(Palette.line, lineWidth: 2)
                 Text(number).font(AppFont.head(s * 0.2)).foregroundStyle(Palette.muted)
             }
         }

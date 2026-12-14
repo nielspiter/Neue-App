@@ -65,7 +65,7 @@ struct RootView: View {
                     nav.tab = item.id
                 } label: {
                     VStack(spacing: 5) {
-                        Rectangle().fill(on ? Palette.accent : .clear).frame(width: 28, height: 4)
+                        Capsule().fill(on ? Palette.marker : .clear).frame(width: 24, height: 3)
                         ZStack {
                             if on {
                                 SignFormShape(form: item.form).fill(Palette.accent)
@@ -134,9 +134,9 @@ struct LegDoneView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(session.kind == .leg ? T("done.leg") : T("done.round"))
-                .font(AppFont.small).foregroundStyle(Palette.accent).textCase(.uppercase)
+                .font(AppFont.small).foregroundStyle(Palette.muted)
             Text(T("done.title", session.questions.count - wrong.count, session.questions.count))
-                .font(AppFont.head(44, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
+                .font(AppFont.number(44)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(wrong.isEmpty ? T("done.allRight") : T("done.wrongBack", wrong.count))
                 .font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)

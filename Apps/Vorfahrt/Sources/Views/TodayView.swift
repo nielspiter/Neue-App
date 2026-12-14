@@ -17,7 +17,7 @@ struct TodayView: View {
                     Text(T("today.classB")).font(AppFont.small).foregroundStyle(Palette.muted)
                 }
                 .padding(.top, 8)
-                Text(T("today.kicker")).font(AppFont.smallBold).foregroundStyle(Palette.accent).textCase(.uppercase)
+                Text(T("today.kicker")).font(AppFont.smallBold).foregroundStyle(Palette.muted)
                     .padding(.top, 22)
                 Text(plan.total == 0 ? T("today.free") : T("today.leg", store.data.doneDays.count + 1))
                     .font(AppFont.hero).foregroundStyle(Palette.ink)
@@ -46,7 +46,7 @@ struct TodayView: View {
                 HStack(spacing: 0) {
                     ForEach(Stage.allCases, id: \.self) { s in
                         VStack(alignment: .leading, spacing: 0) {
-                            Text("\(store.counts[s] ?? 0)").font(AppFont.head(22)).foregroundStyle(Palette.ink)
+                            Text("\(store.counts[s] ?? 0)").font(AppFont.number(26, relativeTo: .title2)).foregroundStyle(Palette.ink)
                             Text(T(s.titleKey)).font(AppFont.small).foregroundStyle(Palette.muted)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -62,7 +62,9 @@ struct TodayView: View {
                     Text(T("today.certainty", T("certainty.\(r.confidence)"))).font(AppFont.small).foregroundStyle(Palette.muted)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(r.low)–\(r.high) %").font(AppFont.head(40)).foregroundStyle(Palette.ink)
+                    Text("\(r.low)–\(r.high) %").font(AppFont.number(48)).foregroundStyle(Palette.ink)
+                        // Leuchtstift aus dem App-Symbol unter der Schlüsselzahl (Markenzeichen)
+                        .background(alignment: .bottom) { Palette.marker.frame(height: 12).offset(y: -4) }
                     Text(T("today.passChance")).font(AppFont.body).foregroundStyle(Palette.muted)
                 }
                 .padding(.top, 6)
@@ -88,7 +90,7 @@ struct TodayView: View {
     }
 }
 
-/// Spanne auf einer Skala 0–100 mit Markierung „sicher ab 85“.
+/// Spanne auf einer feinen Skala 0–100 mit Strich „sicher ab 85“.
 struct RangeBar: View {
     let low: Int
     let high: Int
@@ -96,12 +98,13 @@ struct RangeBar: View {
         GeometryReader { geo in
             let w = geo.size.width
             ZStack(alignment: .leading) {
-                Rectangle().stroke(Palette.ink, lineWidth: 1.5)
-                Rectangle().fill(Palette.accent)
-                    .frame(width: max(4, w * CGFloat(high - low) / 100))
+                Capsule().fill(Palette.line).frame(height: 2)
+                Capsule().fill(Palette.ink)
+                    .frame(width: max(6, w * CGFloat(high - low) / 100), height: 6)
                     .offset(x: w * CGFloat(low) / 100)
-                Rectangle().fill(Palette.ink).frame(width: 2).offset(x: w * 0.85)
+                Rectangle().fill(Palette.muted).frame(width: 1, height: 14).offset(x: w * 0.85)
             }
+            .frame(maxHeight: .infinity)
         }
         .frame(height: 16)
         .accessibilityElement()

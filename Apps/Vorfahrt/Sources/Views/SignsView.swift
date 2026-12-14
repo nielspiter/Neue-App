@@ -92,7 +92,7 @@ struct SignsView: View {
     @ViewBuilder private func resultBlock(_ img: UIImage) -> some View {
         ZStack(alignment: .bottomLeading) {
             Image(uiImage: img).resizable().scaledToFill().frame(height: 280).frame(maxWidth: .infinity).clipped()
-                .overlay { CornerFrame().stroke(Palette.accent, lineWidth: 4).padding(40) }
+                .overlay { CornerFrame().stroke(Palette.marker, lineWidth: 3).padding(40) }
                 .accessibilityHidden(true)
             Text(T("signs.notStored")).font(AppFont.smallBold).foregroundStyle(Palette.ink)
                 .padding(.horizontal, 8).padding(.vertical, 5).background(Palette.bg.opacity(0.85)).padding(14)

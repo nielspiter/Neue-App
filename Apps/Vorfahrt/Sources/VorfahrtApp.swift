@@ -41,7 +41,7 @@ struct FirstPlanView: View {
     var body: some View {
         let p = store.todayPlan
         VStack(alignment: .leading, spacing: 16) {
-            Text(T("plan.kicker")).font(AppFont.smallBold).foregroundStyle(Palette.accent).textCase(.uppercase)
+            Text(T("plan.kicker")).font(AppFont.smallBold).foregroundStyle(Palette.muted)
             Text(T("plan.title", p.total)).font(AppFont.head(42, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(store.daysLeft.map { T("plan.withDate", $0) } ?? T("plan.noDate")).font(AppFont.body).foregroundStyle(Palette.ink)
