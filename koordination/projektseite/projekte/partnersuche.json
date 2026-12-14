@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Tinder (Abgleich Hinge)",
  "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
- "aktualisiert": "2026-12-14 19:40 Wien",
+ "aktualisiert": "2026-12-14 20:15 Wien",
  "von": "1 App-Programmierung › Partnersuche (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Leitbild (Tinder) und Soll-Konzept fertig; Nische gegen Apple 4.3 festgelegt.",
+ "fortschritt": 22,
+ "stand": "Entwürfe Runde 1 fertig: 5 Grundstile (Empfehlung „Programmheft“), 7 Bildschirme × 5; Platz 1 von zwei Bewertern bestätigt. Astra-Entwürfe angefragt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Aufbau-Variante, dann Entwürfe mit Astra.",
+ "naechstes": "Astra-Entwürfe auswerten, Abstimmung; parallel App-Bau mit Platz 1 (Beispiel-Dienst auf dem Gerät).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -116,50 +116,50 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Aufbau: Wochenblatt/Programmspalte, Leiste mit Vorschlagen in der Mitte",
+   "link": "Apps/Verabredet/entwuerfe/bewertung.md",
    "stunden": 3
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Bildschirme × 5 Varianten, 5 Grundstile",
+   "link": "Apps/Verabredet/entwuerfe/bewertung.md",
    "stunden": 3
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Entwurfsauftrag gestellt (frage-design-verabredet-entwurf-1)",
+   "link": "Apps/Verabredet/entwuerfe/bewertung.md",
    "stunden": 3
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 = Variante 2 auf allen Bildschirmen (86–92 Punkte), Blindprüfung „Agentur“, „klar andere App“",
+   "link": "Apps/Verabredet/entwuerfe/bewertung.md",
    "stunden": 3
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vorab freigegeben (18:15 A)",
+   "link": "Apps/Verabredet/entwuerfe/bewertung.md",
    "stunden": 3
   },
   {
@@ -409,6 +409,10 @@
   {
    "datum": "2026-12-14",
    "text": "Leitbild Tinder und Soll-Konzept fertig (Zweig claude/partnersuche-leitbild)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe Runde 1, Platz 1 „Programmheft“ bestätigt, Astra angefragt."
   }
  ],
  "ergebnisse": [
@@ -422,6 +426,13 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Verabredet/SOLL.md",
+   "zweig": "claude/partnersuche-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe Runde 1 (Auswahlseite)",
+   "repo_pfad": "Apps/Verabredet/entwuerfe/auswahl.html",
    "zweig": "claude/partnersuche-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
