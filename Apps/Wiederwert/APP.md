@@ -166,6 +166,11 @@ Wortlaut in App, Store-Text und Datenschutzseite (B-3): „Dein Bestand wird nur
 | Kennung für den Zwischenspeicher des KI-Dienstes (`prompt_cache_key`, z. B. „resale-de“: nur App-Kennung und Sprache, keine Nutzerdaten) | mit jeder Auswertung; setzt der Vermittler, nicht die App | Vermittler → KI-Dienst | Der KI-Dienst rechnet die immer gleiche feste Anweisung günstiger ab |
 | Anfrage-Art Strom (`stream`, Wert true) | mit jeder Auswertung eines eigenen Teils in der neuen Oberfläche (Inserat baut sich beim Warten auf); nicht bei „Angebot prüfen“ | Vermittler | Nur die Übertragungsart (Teil-Ergebnisse während des Wartens); kein Inhalt, keine Nutzerdaten (WW-0165 nachgetragen) |
 
+Fenster der Börse (WW-0083, nur Test-Fassungen): Auf „Im App-Fenster bei … einstellen“ öffnet sich die Seite „Anzeige aufgeben“
+von willhaben bzw. Kleinanzeigen in der App. Anmeldung macht der Nutzer selbst auf der Seite der Börse (Wiederwert liest und speichert
+kein Passwort; die Anmeldung bleibt wie im Browser auf diesem iPhone). Nur auf Tipp „Formular ausfüllen“ kommen Titel, Beschreibung,
+Preis und bis zu 6 Fotos dieses Teils in das Formular dieser Seite, also an die Börse; abgeschickt wird nur vom Nutzer. Nichts geht an uns.
+
 Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
 
 Einkaufspreis je Teil (DA-Z2-0011, nur neue Oberfläche): freiwillige Angabe, liegt nur in den App-Daten am Teil (`ClosetItem.purchasePrice`) und dient allein dem Gewinn unter Einnahmen. Er geht in keine Anfrage an den Vermittler, in kein Inserat und nicht in die CSV (belegt in `Tests/DAZ20011PurchasePeriodTests.swift`). Wie alle App-Daten kann er in einer Sicherung des Geräts (iCloud oder Computer) stecken.
@@ -214,6 +219,7 @@ Eine Stelle im Code: `Sources/Video12.swift` (`Video12Archive.Item`). App-Store-
 | „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld, Teilen für eine Plattform Schritt für Schritt, „Ist online?“ darunter | C12 | `wiederwert.archive.singleSteps` | die bisherige Inserat-Karte im Teil und den Teilen-Block darunter (Preis-Karte bleibt immer) |
 | Gruppe „Als Nächstes“ (Nächstes offenes Teil, Weiter fotografieren, Noch einmal so ein Teil, Fahrplan) | C12 | `wiederwert.archive.nextUp` | die Gruppe am Ende des Teils statt des einen Knopfs „Weiter fotografieren“ |
 | Börsen-Wahl am Ende des Teils („Bei den Börsen einstellen“ mit „Börsen ändern“) | C12 | `wiederwert.archive.boerseChoiceEnd` | die Karte unten im Teil (Feld-für-Feld-Hilfe je Börse) |
+| Reiter „Angebot prüfen“ in der Leiste unten (Inhaber 14.12.2026 nach Test 147: „brauche ich nicht“) | – | `wiederwert.archive.bargainTab` | den Reiter „Angebot prüfen“ |
 | Ergebnisseite direkt nach dem Foto: „Inserat weitergeben“ (fester Knopf unten mit den Hinweisen davor), „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld, Karte „Bei den Börsen einstellen“ | C12 | `wiederwert.archive.resultHandover` | den bisherigen Weg auf der Ergebnisseite (Vorschau, Börsen-Einrichtung beim dritten Weitergeben, Einstell-Hilfe je Börse); ab Werk dort nur Börsen mit Häkchen, „Angebot erstellen“, Inserate je Börse und „Veröffentlichen“ |
 
 Neu ab Werk (kein Archiv, nur neue Oberfläche): Suchfeld „Teil suchen“; vier Kacheln „Angebot prüfen und einstellen“,

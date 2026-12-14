@@ -348,6 +348,8 @@ final class DataSheetTests: XCTestCase {
         ("EbayProxyExchange.swift", ""),  // ganze Datei: enthält nur diesen einen Weg
         // WW-0100: Inserat und Fotos dieses Teils an eBay, mit dem Zeichen des Nutzers, nur auf Tipp.
         ("EbayHTTP.swift", ""),
+        // WW-0083: Fenster der Börse lädt nur die Seite „Anzeige aufgeben“ der Börse; Inhalte nur auf Tipp in dieses Fenster.
+        ("MarketWindow.swift", "load(URLRequest(url: url))"),
     ]
 
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es

@@ -11,8 +11,8 @@ import PhotoCore
 /// (E5: veröffentlicht nur auf Tipp). Kein Schutz der Börse wird umgangen (E10). Erst nur in TestFlight, bis der Gerätetest
 /// je Börse es belegt.
 enum MarketWindow {
-    /// Nur in TestFlight (App Store ab Werk aus), bis der Gerätetest es belegt.
-    static var available: Bool { NewSurface.testDefault }
+    /// Nur in Test-Fassungen (wie die Seite „Vorschau“; App Store aus), bis der Gerätetest es belegt.
+    static var available: Bool { PreviewPage.isAvailable }
 
     static func supports(_ id: Boerse.ID) -> Bool { startURL(id) != nil }
 
