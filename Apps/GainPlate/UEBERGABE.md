@@ -1,0 +1,32 @@
+# Übergabe GainPlate (Kalorama)
+
+Stand: 14.12.2026 ca. 14:10 Wien · Chat „1 App-Programmierung › GainPlate (Kalorama)“ (Konto 1) · Arbeitszweig `claude/gp-0356-auswahl`
+Leitbild: Cal AI. Regeln: koordination/SOLL.md (Nachtrag 14:00 „Alles auf Auto“), koordination/entscheidungen/gainplate.md (cznay1).
+
+## Was läuft
+- Prüflauf + Testversion der Auswahl vom 13.12.: Wegwerf-Zweig `claude/gp-0356-auswahl-lauf` (CI 49290531717, TestFlight 49290527616). Nicht einmischen.
+- Übersetzung FR, ES, IT, PT, NL, PL: `.github/workflows/gp-uebersetzen.yml` (startet bei Änderung von `Apps/GainPlate/tools/uebersetzen-anfrage.txt`
+  in einem Commit OHNE [skip ci]; legt `Resources/<sprache>.lproj` und `docs/uebersetzung/<sprache>.md` per [skip ci]-Commit ab). Werkzeug `tools/uebersetzen.py`
+  (gpt-6.2-sol, setzt fort, prüft Platzhalter, Rest bleibt englisch und steht im Bericht).
+- CI auf `claude/gp-0356-auswahl` (49291227438): erste Kompilierung der Sprachauswahl.
+
+## Neu in dieser Runde
+- GP-0357 Sprache in der App: `Sources/AppLanguage.swift`, `T()` liest die gewählte Sprache, Profil-Zeile „Sprache“ ist ein Menü
+  (Wie das iPhone + mitgelieferte Sprachen im eigenen Namen), `.appLanguageRoot()` zeichnet bei Wechsel neu. Kern-Bildschirme folgen dem iPhone.
+- GP-0358 Sollbereich ab Werk an: `Z2TargetRange.seedFactoryOn()` beim Start (nur wenn nie gewählt; nicht im Test-Wirt).
+
+## Meilensteine bis zum Endziel (Schätzungen „ca.“)
+| Meilenstein | Datum | Stand |
+|---|---|---|
+| Auswahl 13.12. gebaut | 14.12. | erledigt |
+| Testversion mit Auswahl auf TestFlight | 14.12. | läuft |
+| Sprachauswahl + 8 Sprachen | ca. 15.12. | läuft |
+| Rückmeldung des Inhabers zur Testversion | ca. 18.12. | offen |
+| Store-Texte + Bildschirmfotos 8 Sprachen | ca. 20.12. | offen |
+| Freigabe nach Messlatte, Einreichen-Frage (Datei) | ca. 23.12. | offen |
+| Veröffentlichung im App Store (Endziel) | ca. 8.1.2027 | offen |
+
+## Nächste Schritte
+1. Ergebnis Prüflauf/TestFlight prüfen; bei Fehler beheben, neuer Wegwerf-Lauf.
+2. Übersetzungen ankommen lassen, Stichproben gegenlesen (zweites Modell = Claude), CI-Lauf mit allen Sprachen.
+3. Store-Texte je Sprache (STORE.md), Bildschirmfotos je Sprache.
