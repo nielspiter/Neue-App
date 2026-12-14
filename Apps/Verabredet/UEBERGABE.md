@@ -71,3 +71,8 @@ Nächste Schritte:
   Neu eingereiht: `frage-logo-verabredet-1` (Eingaben `docs/qualitaet/gegenlesen/eingabe/logo-verabredet*` auf cznay1; startet nach dem laufenden Lauf).
 - Symbol: 5 Claude-Entwürfe `marke/logo/` + `marke/logo-claude.md` (Platz 1 A Zeiger-V). Blindblatt = `entwuerfe/astra-eingabe/`.
 - Offen nach Astra-Namensergebnis: Namen Runde 2 (blinde gemeinsame Bewertung Claude- + Astra-Namen; der Namensauftrag Runde 1 hatte keinen Blindteil).
+- 22:30 Wien: Nachbesserung nach 32 Videos eingebaut (Hausregeln einmalig vor erstem Plan/Bewerbung, „Pausieren“ in Einstellungen + Streifen auf dem
+  Wochenblatt; 8 Sprachen; `-seedDemo` setzt Hausregeln als bestätigt, damit Bildschirmfoto 6 das Formular zeigt). Notiz `entwuerfe/abstimmung.md`.
+- Astra-Engpass gemeldet: je Lauf nur 8 Zeilen (qa/gegenlesen.py MAX_AUFTRAEGE), ~80 offen → unsere Zeilen evtl. erst in vielen Stunden.
+- Mac-Warteschlange: ~9 CI-Läufe vor uns (20:52 UTC). Der Lauf 49388539449 prüft noch den Stand VOR der Nachbesserung; nach dem Ergebnis
+  den Lauf-Zweig neu auf `claude/partnersuche-leitbild` setzen (Befehl oben) und erneut starten.
