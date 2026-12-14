@@ -1,4 +1,4 @@
-# Übergabe Paket-Verfolgung (Arbeitsname „Paketlotse“) · Stand 14.12.2026 (Nachmittag)
+# Übergabe Paket-Verfolgung (Arbeitsname „Paketlotse“) · Stand 14.12.2026 (Abend, Konto 2)
 
 Auftrag: Startauftrag `koordination/start/paket.md` und Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md`, beide auf `claude/project-thread-cznay1`).
 Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-paket). Zweig `claude/paket-leitbild`
@@ -28,6 +28,21 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 - TestFlight wartet auf den App-Eintrag (Frage `paket-appstore-eintrag`); danach `testflight.yml`, app=Paketlotse, ref `claude/paket-lauf`.
 - Offen: automatische Abfrage (Aufgabe 32, wartet auf Schlüssel), Inhaber-Wahl Entwurf (Frage `paket-entwurf`; laut Steuerung 14:56 „überall Platz 1“ = Empfehlungen).
 
+## Stand Konto 2 (ab 14.12.2026 ca. 16:10 Wien, Übernahme bis Mi 16.12. 9:00)
+- Übernahme gemeldet (VERLAUF, `koordination/meldungen/an-steuerung.md`). Wecker „Wecker › Paket-Verfolgung (stündlich)“ kommt von der Steuerung.
+- Entwürfe Runde 2 nach SOLL.md 16:30–18:15: `entwuerfe/stil2/` (`gen_stil2.py` → `index.html`, `render.js` → Bilder). 5 eigene Grundstile
+  (Briefmarke = Empfehlung, Frachtbrief, Packstation bei Nacht, Luftpost, Sortierband) im Stilregister (cznay1). Platz 1 je Bildschirm neu:
+  Wochen-Ankunftsband, Abholschein, Stationen-Strich, Frist-Lineal, flache Menüleiste. Bewertung + Abstand: `entwuerfe/stil2/bewertung.md`.
+- Blinde Gegenprobe (Claude-Unter-Agent): alle 8 Bildschirme „klar andere App“ als pkge, „Agentur“; Einwände eingearbeitet (Violett raus → Briefmarke).
+- Astra Runde 1: Zeile `frage-design-paket-1` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1), wartet in der Schlange (max. 8 je Lauf).
+  Nächste Runde: Ergebnis `docs/qualitaet/gegenlesen/frage-design-paket-1.md` lesen, eigene Zeile auf `# erledigt:` setzen, Stellungnahme
+  bzw. Verbesserung, Runde 2 (höchstens 3), Ergebnis in `entwuerfe/stil2/abstimmung.md`, Entwurfs-Frage auf „erledigt – vorab freigegeben“.
+- App umgebaut auf Platz 1 „Briefmarke“: `Sources/Views/Brand.swift` (Typo, Zackenrand, ArrivalBand, PickupTicket, StationStrip, DeadlineRuler),
+  `Palette` in `Recipe.swift`, Start/Abholen/Retouren/Menüleiste/Zeilen neu, Schriften `Resources/Fonts` (OFL, `UIAppFonts` in project.yml),
+  neue Texte in 8 Sprachen. Prüflauf: Wegwerf-Zweig `claude/paket-lauf` (Commit 9c1a3594, `scripts/aktive_apps.txt` dort nur Paketlotse).
+- Offen danach: Sendung (Detail) und Hinzufügen im Runde-2-Aufbau (Etikett-Kasten, Stationen, Fahrplan-Tabelle; Stempel „Erkannt“),
+  Ich-Bildschirm, Einstieg; Bildschirmfotos neu.
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |
@@ -41,4 +56,4 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 | Veröffentlichung im App Store | ca. 17.01.2027 |
 
 ## Nächster Schritt
-App-Store-Texte in 8 Sprachen (STORE.md); nach App-Eintrag TestFlight hochladen.
+Prüflauf-Ergebnis prüfen und Fehler beheben; Astra-Ergebnis einarbeiten; Detail und Hinzufügen im Runde-2-Aufbau; nach App-Eintrag TestFlight.

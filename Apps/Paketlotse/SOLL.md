@@ -65,3 +65,11 @@ der Inhaber kann widersprechen.
 ## 10. Aufbau-Variante (Vorschlag, `docs/VARIANTEN.md`)
 floating · segments · tiles · links · straightToScan · timeline · calm · none · cards · outlined · block, gradient · grouped ·
 default, heavy (unterscheidet sich in mind. 9 von 15 Einstellungen von jeder vergebenen Zeile; Rechnung 14.12.2026).
+
+## Kein KI-Look (Inhaber 14.12.2026, SOLL.md Nachtrag 18:15 B, feste Anforderung)
+- Keine weichen Schattenkarten, keine 2×2-Zahlenkacheln, kein Symbol im farbigen Kreis, keine Begrüßung, kein Fortschrittsring, keine Verläufe/Glas,
+  keine Emoji, keine zentrierten Leer-Zustände. Stattdessen: eigene Schriften (Young Serif / Rethink Sans), Zackenrand, Abholschein mit Abrisskante,
+  Wochen-Ankunftsband, Stationen-Strich, Frist-Lineal, Sätze als Überschriften, Tabellenzeilen statt Karten.
+- Prüfung: blinder Unter-Agent („Agentur“, alle 8 Bildschirme „klar andere App“ als pkge) und Astra (`entwuerfe/stil2/abstimmung.md`).
+- Grundstil Platz 1: „Briefmarke“ (`entwuerfe/stil2/`); die übrigen Stile und alle früheren Entwürfe bleiben erhalten, Farben nur in `Palette`.
+

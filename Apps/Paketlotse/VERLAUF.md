@@ -3,7 +3,8 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
-- 2026-12-14 19:10 Wien · Konto 2 · Startauftrag koordination/start-konto2/paket.md: „Konto 2 übernimmt Paket-Verfolgung“ · Ergebnis: Übernahme bis Mi 16.12. 9:00 Wien; Konto-1-Chat darf still enden.
+- 2026-12-14 16:25 Wien · Konto 2 · Startauftrag Vorrang (a) SOLL.md 16:30–18:15 · Ergebnis: Entwürfe Runde 2 (5 eigene Grundstile, Platz 1 je Bildschirm neu, Bewertung, Abstand, blinde Gegenprobe „Agentur / klar andere App“), Empfehlung „Briefmarke“, Astra-Anfrage gestellt, App auf Platz 1 umgebaut (Start, Abholen, Retouren, Menüleiste), Prüflauf gestartet.
+- 2026-12-14 16:10 Wien · Konto 2 · Startauftrag koordination/start-konto2/paket.md: „Konto 2 übernimmt Paket-Verfolgung“ · Ergebnis: Übernahme bis Mi 16.12. 9:00 Wien; Konto-1-Chat darf still enden.
 - 2026-12-14 15:45 Wien · Konto 1 (Nachfolger) · (Schritt) Store-Texte alle 8 Sprachen (FR–PL zweites Modell, Längen geprüft), Datenschutz- und Hilfeseite docs/paketlotse.
 - 2026-12-14 15:30 Wien · Konto 1 (Nachfolger) · Steuerung (auftraege.md 14:50/15:00): „Entwurfsseiten NEU aufbauen … Grunddesign wählen … je Bildschirm 5 Varianten … danach mit beiden Empfehlungen bauen.“ · Ergebnis: Seite neu (5 Grunddesigns, 8 × 5 Varianten inkl. pkge-Nachzeichnung, CSS-Variablen), gleiche Adresse; App auf Empfehlung „Kontrast-Violett“ (runde Schrift, Ecken 18) umgestellt, Startseite mit drei Zahlen oben.
 - 2026-12-14 14:35 Wien · Konto 1 (Nachfolger) · (Schritt) App-Store-Texte · Ergebnis: STORE.md (DE, EN; Längen nachgezählt). Weitere 6 Sprachen mit den Bildschirmfotos.
