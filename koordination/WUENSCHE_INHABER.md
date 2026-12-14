@@ -41,3 +41,4 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Geld, Verträge, Recht, Geheimnisse, Einreichen bei Apple, Daten, die das Handy verlassen: nur mit seinem Ja (seine Anweisung zählt als Ja). Keine Schlüssel in Chat/Repo.
 - 15.12.2026 ~00:30 Konto 2 · Fahrzeug-Check heißt jetzt **Rondaro** (Einigung Claude + Astra, ersetzt Arbeitsname Autolupe); Stil Frischluft v2.3 eingebaut.
 - 15.12.2026 ~00:00 Konto 2 · Pflanzen-App heißt **Sepalio** (blinde Einigung Claude + Astra, ersetzt Arbeitsname Blattkunde/Specimo); Akzent Veilchen-Violett.
+- 14.12.2026 ~23:55 Wien Konto 2 · Scanner & PDF heißt jetzt **Folenda** (blinde Einigung Claude + Astra, ersetzt Arbeitsname Hausakte/Clasio); Akzent Amethyst, Stil nach Projektstandard eingebaut.
