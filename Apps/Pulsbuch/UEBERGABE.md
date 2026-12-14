@@ -76,6 +76,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   (statt Kern-`TabShell`, die immer einen Plus-Knopf hat), neue Startseite `TodayView` (Messsäule, Oben/Unten/Puls, Morgens/Abends,
   ein Knopf „Wert eintragen“), 9 neue Texte in 8 Sprachen. CI-Lauf 49387738971 von Hand gestartet (Ergebnis prüfen!).
   Noch im alten Aussehen: Eintragen, Verlauf, Bericht, Ich, Fragebogen/Bezahlseite (Kern-Theme Pflaume).
+- 14.12. ~22:45 Wien (Teil 2): CI 49387738971 **grün** (Startseite + Menüleiste neu). Eintragen (Praxis-Felder, Etiketten,
+  Senf-Knopf) und Verlauf (Tage mit allen Messungen untereinander, „Durchschnitt · N Messungen“, keine Warn-Markierung, Knopf
+  „Wert eintragen“) umgebaut; CI 49399496634 gestartet. Offen im Umbau: Bericht (Spannen-Diagramm mit zwei Ziellinien), Ich
+  („Ihre Messvorgaben“), Fragebogen/Bezahlseite-Farben. Besitzer laut Wecker-Ordnung 22:40: dieser Chat (in blutdruck.json).
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,

@@ -14,3 +14,4 @@ Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste An
 - 14.12. ~16:45 Wien · Konto 2, Teil 2 · Startauftrag (SOLL 15:40–18:15) · Entwurfssatz C (5 eigene Stile, 30 Varianten), Bewertung mit blindem zweitem Bewerter, Astra Runde 1 eingereicht, Stilregister; CI 49307426179 grün.
 - 14.12. ~17:55 Wien · Teil 2 · Wecker · Astra Runde 1 ausgewertet (einig 4/6, Start Säule + Bericht Spannen + Stil Praxisblatt übernommen, Fehler behoben), Runde 2 eingereicht.
 - 14.12. ~21:45 Wien · Teil 2 · Wecker · Umbau begonnen: Stil Praxisblatt, Menüleiste 4 Wortreiter, Startseite mit Messsäule; CI 49387738971 gestartet; Astra Runde 2 wartet (Guthaben).
+- 14.12. ~22:45 Wien · Teil 2 · Wecker · CI grün; Eintragen + Verlauf umgebaut, neuer CI-Lauf; als Besitzer eingetragen.
