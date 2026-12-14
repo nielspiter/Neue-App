@@ -63,3 +63,17 @@ Start = riesiger Sprechknopf + „Foto zeigen“ + zuletzt gefragter Zettel. End
 
 ## 13. Punktzahl / Runden
 Wird nach der ersten Testversion nach MESSLATTE.md vergeben.
+
+## 14. Marke und Gestaltung (koordination/SOLL.md Nachträge 14.12. 19:40 und 19:50, bindend)
+1. Internationaler Name: ein Name für alle Länder, leicht zu sprechen und zu schreiben in DE, EN, FR, ES, IT, PT, NL, PL, ohne unpassende Bedeutung,
+   als Marke in EU/USA nicht belegt, App-Store-Name weltweit frei; der App-Store-Untertitel wird je Sprache übersetzt, der Name bleibt gleich.
+   „Nachgefragt“ fällt durch (deutsches Wort) und bleibt nur Arbeitsname, bis Claude und Astra sich geeinigt haben.
+   Vorläufig (Claude, 14.12.): **Klarilo** – Prüfung und alle Vorschläge in `marke/NAMEN.md`; Astra-Auftrag `marke-nachgefragt-auftrag.md` (cznay1).
+2. Mehrsprachig von Anfang an: 8 Sprachen, Sprachumschalter im Profil (sofort wirksam), App-Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee in einem Satz → Logo/App-Symbol → Grundstile → Bildschirm-Varianten; alles muss sichtbar zusammengehören.
+   Markenidee (vorläufig): „Klarilo macht Unklares klar – wie das gelb markierte Lösungsfeld im Rätselheft: ruhig, geprüft, in großen Buchstaben.“ (`marke/MARKENIDEE.md`)
+   App-Symbol (vorläufig): Entwurf D „Stempel“ (Slab-K im gedrehten Doppelrahmen auf Lösungsgelb), Alternativen A–C in `marke/logo/`, Probebild `marke/startbildschirm-probe.png`.
+   Der gewählte Grundstil „Rätselheft“ passt zum Namen; Anpassungen nach der Einigung: Wortmarke in Arvo Bold, Stempelform aus dem Symbol als Markenzeichen.
+4. Abstimmung je Stufe: Claude und Astra schlagen unabhängig vor, blinde gemeinsame Bewertung, bis 3 Runden, dann Übernahme ohne Rückfrage;
+   Zusatzkriterium „passt zu Name und Markenidee“ (in E Eigenständigkeit/Marke).
+5. Name, Bundle-ID und Texte im Code werden erst nach der Einigung umgestellt (Funktionen und Abläufe bleiben). Markenrisiken: koordination/HUERDEN.md (kichat).
