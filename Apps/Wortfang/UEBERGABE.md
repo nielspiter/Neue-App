@@ -9,6 +9,13 @@ Startauftrag: koordination/start/sprachen.md (cznay1). Entscheidungen: koordinat
   5 Varianten (1 Marktführer-Nachzeichnung + 4 eigene), Astra-Auftrag design-wortfang-entwurf-auftrag.md, Abstimmung, Platz 1 bauen.
 - Danach Bau: Apps/Wortfang (XcodeGen nach docs/NEUE_APP_HINZUFUEGEN.md), Proxy-Rezept wortfang.ts, 8 Sprachen.
 
+## Stand 14.12.2026 ~18:05 Wien
+- Entwürfe fertig: Platz 1 überall Variante 2, Grundstil „Prägeband“; blinde Gegenprobe (Claude-Unter-Agent) bestanden: 7/7 „klar andere App“, „Agentur“. Werte in entwuerfe/bewertung.md.
+- Astra: Entwurfslauf (frage-design-wortfang-entwurf-1) scheiterte am leeren OpenAI-Guthaben (Lauf 49336021762); Guthaben laut SOLL 20:20 wieder da, Zeile bleibt offen
+  in anfrage.txt, dazu frage-name-wortfang-1. Läufe nie parallel starten (nur dispatch, wenn kein Lauf „Konzept-Gegenlesen“ läuft). Ergebnisse: docs/qualitaet/gegenlesen/<frage>.md auf cznay1.
+- Name: „Wortfang“ fällt nach SOLL 19:50 durch; Claude-Vorschlag „Etiqo“ (marke/namen.md). Nach Astra-Einigung: Anzeigename, Texte, Logo umstellen (Ordner/Bundle intern egal).
+- CI-Lauf 49336086454 (erste Übersetzung des Swift-Codes) wartet auf macOS-Rechner. Danach Fehler beheben, dann Prägeband in Stil.swift einbauen.
+
 ## Meilensteine (Schätzungen)
 | Meilenstein | Datum | Schätzung |
 |---|---|---|
