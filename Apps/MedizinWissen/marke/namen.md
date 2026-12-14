@@ -15,3 +15,6 @@
 
 Nächster Schritt: Astra-Namensauftrag (docs/qualitaet/gegenlesen/eingabe/name-medizinwissen-auftrag.md), blinde gemeinsame Bewertung, bis 3 Runden; danach Marken-/Domainprüfung (DPMA/EUIPO/USPTO, .app/.com) als Hürde.
 Markenidee (Entwurf zu Recallo): „Dein Skript, abrufbereit“ – Gefühl: Prüfungssicherheit; Bildwelt: Antwortbogen, Kästchen, Kreuz-Blau.
+
+
+**Ergebnis Runde 1 (14.12. ~23:00): TintaTempo (Astra) – siehe ABSTIMMUNG.md. Recallo fällt aus (Recallio im App Store).**

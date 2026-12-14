@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Fechar";
 "common.done" = "Concluído";
 "deck.cards" = "Cartões";
@@ -16,7 +16,7 @@
 "decks.title" = "Apostilas";
 "demo.deck2" = "Farmacologia: antidiabéticos";
 "demo.deck3" = "Anatomia: pâncreas";
-"disclaimer.long" = "O Recallo é um apoio ao estudo para formação e faculdade. Cartões e questões vêm do seu próprio material e podem conter erros. Confira com a fonte indicada. O Recallo não faz diagnósticos nem substitui orientação médica.";
+"disclaimer.long" = "O TintaTempo é um apoio ao estudo para formação e faculdade. Cartões e questões vêm do seu próprio material e podem conter erros. Confira com a fonte indicada. O TintaTempo não faz diagnósticos nem substitui orientação médica.";
 "disclaimer.short" = "Apoio ao estudo, não diagnóstico nem tratamento.";
 "learn.again" = "De novo";
 "learn.card" = "CARTÃO";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Fotografe uma página e receba cartões e casos";
 "q.welcome.b2" = "Cada resposta mostra o trecho da sua apostila";
 "q.welcome.b3" = "Apoio ao estudo, não diagnóstico";
-"q.welcome.sub" = "Recallo – estude com seu próprio material.";
+"q.welcome.sub" = "TintaTempo – estude com seu próprio material.";
 "q.welcome.title" = "Sua apostila vira questões de prova";
 "refusal.not_medical" = "Não há material de estudo na foto. Fotografe uma página da apostila ou do livro.";
 "refusal.patient_data" = "A foto contém dados de pacientes. Fotografe apenas seu próprio material de estudo.";
-"refusal.personal_symptoms" = "O Recallo é um apoio ao estudo e não avalia sintomas. Se tiver sintomas, procure um médico.";
+"refusal.personal_symptoms" = "O TintaTempo é um apoio ao estudo e não avalia sintomas. Se tiver sintomas, procure um médico.";
 "refusal.title" = "Nenhum cartão desta foto";
 "refusal.unreadable" = "O texto não está legível. Aproxime-se e tente de novo com boa luz.";
 "result.cards" = "Cartões";
@@ -125,7 +125,7 @@
 "start.done" = "Tudo feito por hoje.";
 "start.due" = "Para hoje";
 "start.due.a11y" = "%d cartões para hoje";
-"start.empty.body" = "Fotografe uma página. O Recallo cria cartões e casos clínicos, cada um com o trecho de origem.";
+"start.empty.body" = "Fotografe uma página. O TintaTempo cria cartões e casos clínicos, cada um com o trecho de origem.";
 "start.empty.button" = "Fotografar a primeira página";
 "start.empty.title" = "Sua apostila vira questões de prova";
 "start.exam" = "Até a prova";

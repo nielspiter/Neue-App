@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Cerrar";
 "common.done" = "Listo";
 "deck.cards" = "Tarjetas";
@@ -16,7 +16,7 @@
 "decks.title" = "Apuntes";
 "demo.deck2" = "Farmacología: antidiabéticos";
 "demo.deck3" = "Anatomía: páncreas";
-"disclaimer.long" = "Recallo es una ayuda al estudio para la formación profesional y la carrera. Las tarjetas y preguntas salen de tus propios apuntes y pueden contener errores. Compruébalas con la fuente indicada. Recallo no diagnostica ni sustituye el consejo médico.";
+"disclaimer.long" = "TintaTempo es una ayuda al estudio para la formación profesional y la carrera. Las tarjetas y preguntas salen de tus propios apuntes y pueden contener errores. Compruébalas con la fuente indicada. TintaTempo no diagnostica ni sustituye el consejo médico.";
 "disclaimer.short" = "Ayuda para estudiar, no diagnóstico ni tratamiento.";
 "learn.again" = "Otra vez";
 "learn.card" = "TARJETA";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Fotografía una página y obtén tarjetas y casos";
 "q.welcome.b2" = "Cada respuesta muestra el lugar en tus apuntes";
 "q.welcome.b3" = "Ayuda para estudiar, no diagnóstico";
-"q.welcome.sub" = "Recallo – estudia con tu propio material.";
+"q.welcome.sub" = "TintaTempo – estudia con tu propio material.";
 "q.welcome.title" = "Tus apuntes se convierten en preguntas de examen";
 "refusal.not_medical" = "No se ve material de estudio. Fotografía una página de tus apuntes o libro.";
 "refusal.patient_data" = "La foto contiene datos de pacientes. Fotografía solo tus propios apuntes.";
-"refusal.personal_symptoms" = "Recallo es una ayuda para estudiar y no valora síntomas. Si tienes síntomas, consulta a un médico.";
+"refusal.personal_symptoms" = "TintaTempo es una ayuda para estudiar y no valora síntomas. Si tienes síntomas, consulta a un médico.";
 "refusal.title" = "No se pueden crear tarjetas con esta foto";
 "refusal.unreadable" = "El texto no se puede leer. Acércate y vuelve a intentarlo con buena luz.";
 "result.cards" = "Tarjetas";
@@ -125,7 +125,7 @@
 "start.done" = "Todo hecho por hoy.";
 "start.due" = "Para hoy";
 "start.due.a11y" = "%d tarjetas para hoy";
-"start.empty.body" = "Fotografía una página. Recallo crea tarjetas y casos clínicos, cada uno con el lugar de donde sale.";
+"start.empty.body" = "Fotografía una página. TintaTempo crea tarjetas y casos clínicos, cada uno con el lugar de donde sale.";
 "start.empty.button" = "Fotografiar la primera página";
 "start.empty.title" = "Tus apuntes se convierten en preguntas de examen";
 "start.exam" = "Hasta el examen";

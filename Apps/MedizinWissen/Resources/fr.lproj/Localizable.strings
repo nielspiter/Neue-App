@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Fermer";
 "common.done" = "OK";
 "deck.cards" = "Fiches";
@@ -16,7 +16,7 @@
 "decks.title" = "Cours";
 "demo.deck2" = "Pharmacologie : antidiabétiques";
 "demo.deck3" = "Anatomie : pancréas";
-"disclaimer.long" = "Recallo est une aide à l'apprentissage pour la formation et les études. Les fiches et questions proviennent de vos propres cours et peuvent contenir des erreurs. Vérifiez-les avec la source indiquée. Recallo ne pose aucun diagnostic et ne remplace pas un avis médical.";
+"disclaimer.long" = "TintaTempo est une aide à l'apprentissage pour la formation et les études. Les fiches et questions proviennent de vos propres cours et peuvent contenir des erreurs. Vérifiez-les avec la source indiquée. TintaTempo ne pose aucun diagnostic et ne remplace pas un avis médical.";
 "disclaimer.short" = "Aide à l'apprentissage, ni diagnostic ni traitement.";
 "learn.again" = "À revoir";
 "learn.card" = "FICHE";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Photographiez une page, obtenez fiches et cas cliniques";
 "q.welcome.b2" = "Chaque réponse montre le passage de votre cours";
 "q.welcome.b3" = "Aide à l'apprentissage, pas un diagnostic";
-"q.welcome.sub" = "Recallo – réviser avec vos propres cours.";
+"q.welcome.sub" = "TintaTempo – réviser avec vos propres cours.";
 "q.welcome.title" = "Vos cours deviennent des questions d'examen";
 "refusal.not_medical" = "Aucun contenu de cours sur cette photo. Photographiez une page de cours ou de manuel.";
 "refusal.patient_data" = "La photo contient des données de patient. Photographiez uniquement vos propres cours.";
-"refusal.personal_symptoms" = "Recallo est une aide à l'apprentissage et n'évalue pas les symptômes. En cas de symptômes, consultez un médecin.";
+"refusal.personal_symptoms" = "TintaTempo est une aide à l'apprentissage et n'évalue pas les symptômes. En cas de symptômes, consultez un médecin.";
 "refusal.title" = "Aucune fiche avec cette photo";
 "refusal.unreadable" = "Le texte est illisible. Rapprochez-vous et réessayez avec une bonne lumière.";
 "result.cards" = "Fiches";
@@ -125,7 +125,7 @@
 "start.done" = "Tout est fait pour aujourd'hui.";
 "start.due" = "À revoir aujourd'hui";
 "start.due.a11y" = "%d fiches à revoir aujourd'hui";
-"start.empty.body" = "Photographiez une page. Recallo crée des fiches et des cas cliniques, chacun avec le passage d'origine.";
+"start.empty.body" = "Photographiez une page. TintaTempo crée des fiches et des cas cliniques, chacun avec le passage d'origine.";
 "start.empty.button" = "Photographier la première page";
 "start.empty.title" = "Vos cours deviennent des questions d'examen";
 "start.exam" = "Avant l'examen";

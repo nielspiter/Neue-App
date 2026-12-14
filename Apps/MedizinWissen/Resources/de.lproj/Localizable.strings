@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Schließen";
 "common.done" = "Fertig";
 "deck.cards" = "Karten";
@@ -16,7 +16,7 @@
 "decks.title" = "Skripte";
 "demo.deck2" = "Pharmakologie: Antidiabetika";
 "demo.deck3" = "Anatomie: Pankreas";
-"disclaimer.long" = "Recallo ist eine Lernhilfe für Ausbildung und Studium. Karten und Fragen entstehen aus deinen eigenen Unterlagen und können Fehler enthalten. Prüfe sie mit der angegebenen Quelle. Recallo stellt keine Diagnosen und ersetzt keine ärztliche Beratung.";
+"disclaimer.long" = "TintaTempo ist eine Lernhilfe für Ausbildung und Studium. Karten und Fragen entstehen aus deinen eigenen Unterlagen und können Fehler enthalten. Prüfe sie mit der angegebenen Quelle. TintaTempo stellt keine Diagnosen und ersetzt keine ärztliche Beratung.";
 "disclaimer.short" = "Lernhilfe, keine Diagnose oder Behandlung.";
 "learn.again" = "Nochmal";
 "learn.card" = "KARTEIKARTE";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Seite fotografieren, Karten und Fallfragen bekommen";
 "q.welcome.b2" = "Jede Antwort zeigt die Stelle in deinem Skript";
 "q.welcome.b3" = "Lernhilfe, keine Diagnose";
-"q.welcome.sub" = "Recallo – lernen mit deinem eigenen Stoff.";
+"q.welcome.sub" = "TintaTempo – lernen mit deinem eigenen Stoff.";
 "q.welcome.title" = "Aus deinem Skript werden Prüfungsfragen";
 "refusal.not_medical" = "Auf dem Foto ist kein Lernstoff zu erkennen. Fotografiere eine Seite aus Skript, Buch oder Mitschrift.";
 "refusal.patient_data" = "Auf dem Foto stehen Patientendaten. Bitte nur eigene Lernunterlagen fotografieren.";
-"refusal.personal_symptoms" = "Recallo ist eine Lernhilfe und beurteilt keine Beschwerden. Bei Beschwerden bitte ärztlichen Rat einholen.";
+"refusal.personal_symptoms" = "TintaTempo ist eine Lernhilfe und beurteilt keine Beschwerden. Bei Beschwerden bitte ärztlichen Rat einholen.";
 "refusal.title" = "Daraus entstehen keine Karten";
 "refusal.unreadable" = "Die Schrift ist nicht lesbar. Bitte näher heran und bei gutem Licht noch einmal.";
 "result.cards" = "Karteikarten";
@@ -125,7 +125,7 @@
 "start.done" = "Für heute alles erledigt.";
 "start.due" = "Heute fällig";
 "start.due.a11y" = "%d Karten heute fällig";
-"start.empty.body" = "Fotografiere eine Seite. Recallo macht Karteikarten und Fallfragen – jede mit der Stelle, aus der sie stammt.";
+"start.empty.body" = "Fotografiere eine Seite. TintaTempo macht Karteikarten und Fallfragen – jede mit der Stelle, aus der sie stammt.";
 "start.empty.button" = "Erste Seite fotografieren";
 "start.empty.title" = "Aus deinem Skript werden Prüfungsfragen";
 "start.exam" = "Bis zur Prüfung";

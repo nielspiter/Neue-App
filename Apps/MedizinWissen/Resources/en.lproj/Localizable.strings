@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Close";
 "common.done" = "Done";
 "deck.cards" = "Cards";
@@ -16,7 +16,7 @@
 "decks.title" = "Notes";
 "demo.deck2" = "Pharmacology: antidiabetics";
 "demo.deck3" = "Anatomy: pancreas";
-"disclaimer.long" = "Recallo is a study aid for training and university. Cards and questions are made from your own notes and may contain errors. Check them against the given source. Recallo does not diagnose and does not replace medical advice.";
+"disclaimer.long" = "TintaTempo is a study aid for training and university. Cards and questions are made from your own notes and may contain errors. Check them against the given source. TintaTempo does not diagnose and does not replace medical advice.";
 "disclaimer.short" = "Study aid, not diagnosis or treatment.";
 "learn.again" = "Again";
 "learn.card" = "FLASHCARD";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Photograph a page, get cards and case questions";
 "q.welcome.b2" = "Every answer shows the spot in your notes";
 "q.welcome.b3" = "Study aid, not a diagnosis";
-"q.welcome.sub" = "Recallo – study with your own material.";
+"q.welcome.sub" = "TintaTempo – study with your own material.";
 "q.welcome.title" = "Your notes become exam questions";
 "refusal.not_medical" = "No study material found in this photo. Photograph a page from your notes or textbook.";
 "refusal.patient_data" = "The photo shows patient data. Please only photograph your own study notes.";
-"refusal.personal_symptoms" = "Recallo is a study aid and does not assess symptoms. If you have symptoms, please see a doctor.";
+"refusal.personal_symptoms" = "TintaTempo is a study aid and does not assess symptoms. If you have symptoms, please see a doctor.";
 "refusal.title" = "No cards from this photo";
 "refusal.unreadable" = "The text is not readable. Please move closer and try again in good light.";
 "result.cards" = "Flashcards";
@@ -125,7 +125,7 @@
 "start.done" = "All done for today.";
 "start.due" = "Due today";
 "start.due.a11y" = "%d cards due today";
-"start.empty.body" = "Photograph a page. Recallo makes flashcards and case questions – each with the spot it came from.";
+"start.empty.body" = "Photograph a page. TintaTempo makes flashcards and case questions – each with the spot it came from.";
 "start.empty.button" = "Photograph the first page";
 "start.empty.title" = "Your notes become exam questions";
 "start.exam" = "Until the exam";

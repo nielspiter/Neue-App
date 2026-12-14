@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Das „Rezept“ dieser App: aus Fotos des eigenen Skripts werden Karteikarten und Prüfungsfragen mit Quelle.
-/// Lernhilfe, keine Diagnose. Name vorläufig „Recallo“ (Abstimmung Claude + Astra läuft, marke/namen.md).
+/// Lernhilfe, keine Diagnose. Name vorläufig „TintaTempo“ (Abstimmung Claude + Astra läuft, marke/namen.md).
 /// Grundstil „Antwortbogen“ (entwuerfe/bewertung.md, Platz 1 vorläufig); Werte zentral in `Palette`.
 enum AppRecipe {
     /// Muss zur Rezept-id im Proxy passen (proxy/src/recipes/medizinwissen.ts).
@@ -36,7 +36,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Recallo",
+        displayName: "TintaTempo",
         theme: theme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(

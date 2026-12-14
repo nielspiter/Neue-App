@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">TintaTempo – Wiederkehrende Lernkarte</title>
+
+  <style>
+    .background { fill: #1238A8; }
+    .paper { fill: #EDF3FF; }
+    .arrow {
+      fill: none;
+      stroke: #EDF3FF;
+      stroke-width: 100;
+      stroke-linecap: round;
+    }
+    .arrowhead { fill: #EDF3FF; }
+    .ink { fill: #1238A8; }
+
+      
+      .background { fill: #08183F; }
+      .paper { fill: #F5F8FF; }
+      .arrow { stroke: #91B4FF; }
+      .arrowhead { fill: #91B4FF; }
+      .ink { fill: #08183F; }
+  </style>
+
+  <!-- Vollflächiger Hintergrund -->
+  <rect class="background"
+        width="1024"
+        height="1024"/>
+
+  <!-- Wiederholungsbogen -->
+  <path class="arrow"
+        d="M 716 749
+           A 326 326 0 1 1 818 512"/>
+
+  <!-- Pfeilspitze -->
+  <path class="arrowhead"
+        d="M 694 464
+           H 942
+           L 818 628
+           Z"/>
+
+  <!-- Karte -->
+  <rect class="paper"
+        x="340"
+        y="313"
+        width="300"
+        height="398"
+        rx="34"/>
+
+  <!-- Hervorgehobene Fragezeile -->
+  <rect class="ink"
+        x="394"
+        y="391"
+        width="192"
+        height="58"
+        rx="9"/>
+
+  <!-- Antwortzeilen -->
+  <rect class="ink"
+        x="394"
+        y="506"
+        width="192"
+        height="36"
+        rx="7"/>
+
+  <rect class="ink"
+        x="394"
+        y="585"
+        width="132"
+        height="36"
+        rx="7"/>
+</svg>

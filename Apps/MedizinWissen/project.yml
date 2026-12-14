@@ -29,7 +29,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Recallo
+        CFBundleDisplayName: TintaTempo
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -37,8 +37,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: "Recallo fotografiert dein Skript, um daraus Karteikarten und Prüfungsfragen zu machen. Dazu wird das Foto übertragen; deine Stapel bleiben auf diesem iPhone."
-        NSPhotoLibraryUsageDescription: "Recallo liest Fotos deiner Lernunterlagen, um daraus Karteikarten zu machen."
+        NSCameraUsageDescription: "TintaTempo fotografiert dein Skript, um daraus Karteikarten und Prüfungsfragen zu machen. Dazu wird das Foto übertragen; deine Stapel bleiben auf diesem iPhone."
+        NSPhotoLibraryUsageDescription: "TintaTempo liest Fotos deiner Lernunterlagen, um daraus Karteikarten zu machen."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:

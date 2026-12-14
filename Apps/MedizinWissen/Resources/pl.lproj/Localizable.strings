@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Zamknij";
 "common.done" = "Gotowe";
 "deck.cards" = "Fiszki";
@@ -16,7 +16,7 @@
 "decks.title" = "Skrypty";
 "demo.deck2" = "Farmakologia: leki przeciwcukrzycowe";
 "demo.deck3" = "Anatomia: trzustka";
-"disclaimer.long" = "Recallo to pomoc w nauce na studiach i w szkole. Fiszki i pytania powstają z Twoich materiałów i mogą zawierać błędy. Sprawdzaj je w podanym źródle. Recallo nie stawia diagnoz i nie zastępuje porady lekarza.";
+"disclaimer.long" = "TintaTempo to pomoc w nauce na studiach i w szkole. Fiszki i pytania powstają z Twoich materiałów i mogą zawierać błędy. Sprawdzaj je w podanym źródle. TintaTempo nie stawia diagnoz i nie zastępuje porady lekarza.";
 "disclaimer.short" = "Pomoc w nauce, nie diagnoza ani leczenie.";
 "learn.again" = "Jeszcze raz";
 "learn.card" = "FISZKA";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Sfotografuj stronę, otrzymaj fiszki i pytania";
 "q.welcome.b2" = "Każda odpowiedź wskazuje miejsce w skrypcie";
 "q.welcome.b3" = "Pomoc w nauce, nie diagnoza";
-"q.welcome.sub" = "Recallo – ucz się z własnych materiałów.";
+"q.welcome.sub" = "TintaTempo – ucz się z własnych materiałów.";
 "q.welcome.title" = "Twój skrypt staje się pytaniami egzaminacyjnymi";
 "refusal.not_medical" = "Na zdjęciu nie ma materiału do nauki. Sfotografuj stronę skryptu lub książki.";
 "refusal.patient_data" = "Na zdjęciu są dane pacjenta. Fotografuj tylko własne materiały do nauki.";
-"refusal.personal_symptoms" = "Recallo to pomoc w nauce i nie ocenia objawów. W razie objawów skonsultuj się z lekarzem.";
+"refusal.personal_symptoms" = "TintaTempo to pomoc w nauce i nie ocenia objawów. W razie objawów skonsultuj się z lekarzem.";
 "refusal.title" = "Z tego zdjęcia nie powstaną fiszki";
 "refusal.unreadable" = "Tekst jest nieczytelny. Podejdź bliżej i spróbuj ponownie przy dobrym świetle.";
 "result.cards" = "Fiszki";
@@ -125,7 +125,7 @@
 "start.done" = "Na dziś wszystko zrobione.";
 "start.due" = "Na dziś";
 "start.due.a11y" = "Fiszki na dziś: %d";
-"start.empty.body" = "Sfotografuj stronę. Recallo tworzy fiszki i przypadki kliniczne – każdy z miejscem, z którego pochodzi.";
+"start.empty.body" = "Sfotografuj stronę. TintaTempo tworzy fiszki i przypadki kliniczne – każdy z miejscem, z którego pochodzi.";
 "start.empty.button" = "Sfotografuj pierwszą stronę";
 "start.empty.title" = "Twój skrypt staje się pytaniami egzaminacyjnymi";
 "start.exam" = "Do egzaminu";

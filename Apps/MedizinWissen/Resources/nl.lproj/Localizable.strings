@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Sluiten";
 "common.done" = "Klaar";
 "deck.cards" = "Kaarten";
@@ -16,7 +16,7 @@
 "decks.title" = "Dictaten";
 "demo.deck2" = "Farmacologie: antidiabetica";
 "demo.deck3" = "Anatomie: pancreas";
-"disclaimer.long" = "Recallo is een leerhulp voor opleiding en studie. Kaarten en vragen komen uit je eigen materiaal en kunnen fouten bevatten. Controleer ze met de aangegeven bron. Recallo stelt geen diagnoses en vervangt geen medisch advies.";
+"disclaimer.long" = "TintaTempo is een leerhulp voor opleiding en studie. Kaarten en vragen komen uit je eigen materiaal en kunnen fouten bevatten. Controleer ze met de aangegeven bron. TintaTempo stelt geen diagnoses en vervangt geen medisch advies.";
 "disclaimer.short" = "Leerhulp, geen diagnose of behandeling.";
 "learn.again" = "Opnieuw";
 "learn.card" = "FLASHCARD";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Fotografeer een pagina, krijg kaarten en casusvragen";
 "q.welcome.b2" = "Elk antwoord toont de plek in je dictaat";
 "q.welcome.b3" = "Leerhulp, geen diagnose";
-"q.welcome.sub" = "Recallo – leren met je eigen stof.";
+"q.welcome.sub" = "TintaTempo – leren met je eigen stof.";
 "q.welcome.title" = "Van je dictaat naar examenvragen";
 "refusal.not_medical" = "Geen leerstof te zien. Fotografeer een pagina uit je dictaat of boek.";
 "refusal.patient_data" = "Op de foto staan patiëntgegevens. Fotografeer alleen je eigen studiemateriaal.";
-"refusal.personal_symptoms" = "Recallo is een leerhulp en beoordeelt geen klachten. Heb je klachten, raadpleeg dan een arts.";
+"refusal.personal_symptoms" = "TintaTempo is een leerhulp en beoordeelt geen klachten. Heb je klachten, raadpleeg dan een arts.";
 "refusal.title" = "Geen kaarten uit deze foto";
 "refusal.unreadable" = "De tekst is niet leesbaar. Ga dichterbij en probeer het opnieuw bij goed licht.";
 "result.cards" = "Flashcards";
@@ -125,7 +125,7 @@
 "start.done" = "Alles gedaan voor vandaag.";
 "start.due" = "Vandaag aan de beurt";
 "start.due.a11y" = "%d kaarten vandaag aan de beurt";
-"start.empty.body" = "Fotografeer een pagina. Recallo maakt flashcards en casusvragen, elk met de plek waar ze vandaan komen.";
+"start.empty.body" = "Fotografeer een pagina. TintaTempo maakt flashcards en casusvragen, elk met de plek waar ze vandaan komen.";
 "start.empty.button" = "Eerste pagina fotograferen";
 "start.empty.title" = "Van je dictaat naar examenvragen";
 "start.exam" = "Tot het tentamen";

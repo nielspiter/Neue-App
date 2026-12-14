@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">TintaTempo – Zeitblatt</title>
+
+  <style>
+    .background { fill: #1238A8; }
+    .paper { fill: #EDF3FF; }
+    .fold { fill: #91B4FF; }
+    .cutout { fill: #1238A8; }
+
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #08183F; }
+      .paper { fill: #F5F8FF; }
+      .fold { fill: #91B4FF; }
+      .cutout { fill: #08183F; }
+    }
+  </style>
+
+  <!-- Vollflächiger Hintergrund -->
+  <rect class="background"
+        width="1024"
+        height="1024"/>
+
+  <!-- Papier mit umgelegter Ecke -->
+  <path class="paper"
+        d="M 250 122
+           H 604
+           L 824 342
+           V 850
+           Q 824 902 772 902
+           H 250
+           Q 198 902 198 850
+           V 174
+           Q 198 122 250 122
+           Z"/>
+
+  <!-- Papierfalte -->
+  <path class="fold"
+        d="M 604 122
+           V 290
+           Q 604 342 656 342
+           H 824
+           Z"/>
+
+  <!-- Sanduhr: obere Kante -->
+  <rect class="cutout"
+        x="330"
+        y="374"
+        width="364"
+        height="65"
+        rx="12"/>
+
+  <!-- Sanduhr: obere und untere Kammer -->
+  <path class="cutout"
+        d="M 362 430
+           H 662
+           V 464
+           L 551 574
+           L 662 684
+           V 718
+           H 362
+           V 684
+           L 473 574
+           L 362 464
+           Z"/>
+
+  <!-- Sanduhr: untere Kante -->
+  <rect class="cutout"
+        x="330"
+        y="709"
+        width="364"
+        height="65"
+        rx="12"/>
+
+  <!-- Freiraum in der oberen Kammer -->
+  <path class="paper"
+        d="M 439 455
+           H 585
+           L 512 525
+           Z"/>
+</svg>

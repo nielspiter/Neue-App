@@ -181,7 +181,7 @@ enum AnkiExport {
 
     static func file(for deck: Deck) -> URL? {
         let name = deck.title.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: "-")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Recallo-\(name.isEmpty ? "Stapel" : name).txt")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TintaTempo-\(name.isEmpty ? "Stapel" : name).txt")
         do {
             try text(for: deck).write(to: url, atomically: true, encoding: .utf8)
             return url

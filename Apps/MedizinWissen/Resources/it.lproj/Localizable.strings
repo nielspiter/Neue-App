@@ -1,4 +1,4 @@
-/* Recallo (Medizin-Wissen) */
+/* TintaTempo (Medizin-Wissen) */
 "common.close" = "Chiudi";
 "common.done" = "Fine";
 "deck.cards" = "Flashcard";
@@ -16,7 +16,7 @@
 "decks.title" = "Appunti";
 "demo.deck2" = "Farmacologia: antidiabetici";
 "demo.deck3" = "Anatomia: pancreas";
-"disclaimer.long" = "Recallo è un aiuto allo studio per formazione e università. Flashcard e domande nascono dai tuoi appunti e possono contenere errori. Verificale con la fonte indicata. Recallo non fa diagnosi e non sostituisce il parere medico.";
+"disclaimer.long" = "TintaTempo è un aiuto allo studio per formazione e università. Flashcard e domande nascono dai tuoi appunti e possono contenere errori. Verificale con la fonte indicata. TintaTempo non fa diagnosi e non sostituisce il parere medico.";
 "disclaimer.short" = "Aiuto allo studio, non diagnosi né terapia.";
 "learn.again" = "Ancora";
 "learn.card" = "FLASHCARD";
@@ -83,11 +83,11 @@
 "q.welcome.b1" = "Fotografa una pagina, ottieni flashcard e casi clinici";
 "q.welcome.b2" = "Ogni risposta mostra il punto nei tuoi appunti";
 "q.welcome.b3" = "Aiuto allo studio, non diagnosi";
-"q.welcome.sub" = "Recallo – studia con il tuo materiale.";
+"q.welcome.sub" = "TintaTempo – studia con il tuo materiale.";
 "q.welcome.title" = "I tuoi appunti diventano domande d'esame";
 "refusal.not_medical" = "Nessun materiale di studio nella foto. Fotografa una pagina di appunti o libro.";
 "refusal.patient_data" = "La foto contiene dati di pazienti. Fotografa solo i tuoi appunti.";
-"refusal.personal_symptoms" = "Recallo è un aiuto allo studio e non valuta sintomi. In caso di sintomi, rivolgiti a un medico.";
+"refusal.personal_symptoms" = "TintaTempo è un aiuto allo studio e non valuta sintomi. In caso di sintomi, rivolgiti a un medico.";
 "refusal.title" = "Nessuna flashcard da questa foto";
 "refusal.unreadable" = "Il testo non è leggibile. Avvicinati e riprova con buona luce.";
 "result.cards" = "Flashcard";
@@ -125,7 +125,7 @@
 "start.done" = "Tutto fatto per oggi.";
 "start.due" = "Da ripassare oggi";
 "start.due.a11y" = "%d flashcard da ripassare oggi";
-"start.empty.body" = "Fotografa una pagina. Recallo crea flashcard e casi clinici, ognuno con il punto da cui proviene.";
+"start.empty.body" = "Fotografa una pagina. TintaTempo crea flashcard e casi clinici, ognuno con il punto da cui proviene.";
 "start.empty.button" = "Fotografa la prima pagina";
 "start.empty.title" = "I tuoi appunti diventano domande d'esame";
 "start.exam" = "Fino all'esame";
