@@ -37,23 +37,30 @@ struct InvoiceListView: View {
                     ForEach(groups) { group in
                         Section {
                             ForEach(group.docs) { doc in
-                                NavigationLink(value: DocRoute(id: doc.id)) {
-                                    DocumentRow(doc: doc)
-                                }
-                                .swipeActions(edge: .trailing) {
-                                    if group.filter == .overdue {
-                                        Button(T("invoices.remind")) { remindID = doc.id }.tint(theme.accent)
-                                    }
-                                }
                                 if group.filter == .overdue {
-                                    Button {
-                                        remindID = doc.id
-                                    } label: {
-                                        Label(T("invoices.remind"), systemImage: "bell")
-                                            .font(.subheadline.weight(.bold))
-                                            .foregroundStyle(.primary)
+                                    // Eine Zeile: Tippen öffnet die Rechnung, der Knopf „Erinnern“ öffnet Senden mit Erinnerung.
+                                    VStack(alignment: .trailing, spacing: 8) {
+                                        DocumentRow(doc: doc)
+                                            .contentShape(Rectangle())
+                                            .onTapGesture { navigator.invoicePath.append(DocRoute(id: doc.id)) }
+                                            .accessibilityAddTraits(.isButton)
+                                        Button {
+                                            remindID = doc.id
+                                        } label: {
+                                            Label(T("invoices.remind"), systemImage: "bell")
+                                                .font(.subheadline.weight(.bold))
+                                                .foregroundStyle(.primary)
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 6)
+                                                .overlay(Rectangle().stroke(.primary, lineWidth: 1.5))
+                                        }
+                                        .buttonStyle(.borderless)
+                                        .accessibilityHint(doc.customer.name)
                                     }
-                                    .accessibilityHint(doc.customer.name)
+                                } else {
+                                    NavigationLink(value: DocRoute(id: doc.id)) {
+                                        DocumentRow(doc: doc)
+                                    }
                                 }
                             }
                         } header: {
@@ -97,8 +104,10 @@ struct InvoiceListView: View {
         let filter: Filter
         var docs: [BillingDocument]
         var id: String { filter.rawValue }
+        /// Bezahlt: Summe der Rechnungen. Sonst: noch offener Betrag; Entwürfe zählen nicht (noch nicht verschickt).
         var sumCents: Int {
-            filter == .paid ? docs.reduce(0) { $0 + $1.totals.grossCents } : docs.reduce(0) { $0 + $1.totals.dueCents }
+            if filter == .paid { return docs.reduce(0) { $0 + $1.totals.grossCents } }
+            return docs.filter { DocumentStatus.of($0) != .draft }.reduce(0) { $0 + $1.totals.dueCents }
         }
     }
 
