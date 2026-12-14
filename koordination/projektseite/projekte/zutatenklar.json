@@ -1,11 +1,11 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Platz 1 gebaut: Start mit Kamera, großes Urteil, 8 Sprachen und Sprachauswahl. Entwurfsseite veröffentlicht. Prüflauf läuft.",
+ "stand": "Platz 1 gebaut, 8 Sprachen und Sprachauswahl, Prüflauf grün. Neue Entwurfs-Frage mit 5 Stilen. Nächstes: empfohlenen Stil umsetzen, dann TestFlight.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 45,
- "naechstes": "Prüflauf auswerten, dann erste Testversion auf TestFlight (ca. 17.12.2026)",
+ "fortschritt": 55,
+ "naechstes": "Empfohlenen Stil als Theme, dann erste Testversion auf TestFlight (ca. 16.12.2026)",
  "niels_muss": "Nichts nötig. Optional: Frage zum Leitbild beantworten.",
  "leitbild_info": {
   "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
@@ -245,7 +245,7 @@
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Platz 1–4 je Bildschirm mit Begründung, Seite veröffentlicht.",
+   "ergebnis": "Neu nach 15:40: Stil-Auswahl + 4 Bildschirme × 5 Varianten (Apps/Zutatenklar/entwuerfe/gen_frage.py).",
    "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
    "stunden": 2,
    "stunden_ist": 0.5
@@ -256,8 +256,8 @@
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
    "status": "wartet",
    "datum": "",
-   "ergebnis": "Frage „Entwürfe Zutatenklar“; gebaut wird mit Platz 1.",
-   "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
+   "ergebnis": "Neue Frage nach Nachtrag 15:40: 5 Grundstile, je Bildschirm 5 Varianten inkl. „So macht es der Marktführer (Yuka)“; gebaut wird mit den Empfehlungen.",
+   "link": "",
    "stunden": 0.2
   },
   {
@@ -340,12 +340,13 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Gegenlesen durch ein zweites Modell steht noch aus; Zutaten-Tabelle noch DE/EN.",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweites Modell hat alle 6 Sprachen gegengelesen (34 Feinkorrekturen); Zutaten-Tabelle in 6 Sprachen.",
    "link": "",
    "nr": 21,
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 22,
@@ -362,10 +363,21 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "läuft",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf grün: App baut, alle Tests (175) bestanden (Lauf 49297224991).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49297224991",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 23.5,
+   "phase": "Test",
+   "titel": "Empfohlenen Grundstil „Klar und kühl“ als Theme der App umsetzen (Kobaltblau, Gelb, serifenlose Schrift)",
+   "status": "offen",
    "datum": "",
-   "ergebnis": "Prüflauf für 27376b59 gestartet.",
-   "link": "https://github.com/nielspiter/Neue-App/actions?query=branch%3Aclaude%2Fzutatenklar-leitbild",
+   "ergebnis": "",
+   "link": "",
    "stunden": 2
   },
   {
@@ -436,7 +448,9 @@
    "version": "1",
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "beschreibung": "Branchenführer, Bewertungen, Funktionsliste F1–F15"
+   "beschreibung": "Branchenführer, Bewertungen, Funktionsliste F1–F15",
+   "repo_pfad": "Apps/Zutatenklar/LEITBILD.md",
+   "zweig": "claude/zutatenklar-leitbild"
   },
   {
    "titel": "Entwurfsseite Zutatenklar (Platz 1–4 je Bildschirm)",
@@ -444,7 +458,19 @@
    "version": "1",
    "datum": "2026-12-14",
    "url": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
-   "beschreibung": "6 Bildschirme × 4 Entwürfe (Claude und zweites Modell), Platz 1 wird gebaut"
+   "beschreibung": "6 Bildschirme × 4 Entwürfe (Claude und zweites Modell), Platz 1 wird gebaut",
+   "repo_pfad": "Apps/Zutatenklar/entwuerfe/index.html",
+   "zweig": "claude/zutatenklar-leitbild"
+  },
+  {
+   "titel": "Entwurfs-Auswahl Zutatenklar (5 Stile, 4 Bildschirme × 5 Varianten)",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/auswahl.html",
+   "repo_pfad": "Apps/Zutatenklar/entwuerfe/auswahl.html",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "Stil umschaltbar, je Bildschirm Marktführer Yuka zum Vergleich und Empfehlung"
   }
  ],
  "festlegungen": [

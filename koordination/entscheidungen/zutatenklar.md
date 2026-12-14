@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 15:50 Wien · Bau-Chat (nach SOLL.md 15:40): Entwurfs-Frage neu mit 5 Grundstilen und je Bildschirm 5 Varianten (eine „So macht es der Marktführer (Yuka)“); gebaut wird mit Empfehlungs-Stil „Klar und kühl“ und den Empfehlungs-Varianten (entsprechen dem bisherigen Platz 1). · koordination/projektseite/fragen/zutatenklar-entwuerfe.json
 - 2026-12-14 14:30 Wien · Bau-Chat: Gebaut wird mit Platz 1 der Entwurfsseite (https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5), bis der Inhaber anders wählt (Frage `zutatenklar-entwuerfe`). Neue Oberfläche (Kamera-Knopf in der Mitte) ab Werk an. · Apps/Zutatenklar/SOLL.md Abschnitt 15
 - 2026-12-14 04:30/04:40 Wien · Inhaber: acht Sprachen (DE, EN, FR, ES, IT, PT, NL, PL) und Sprachauswahl in der App (Profil → Sprache). Umgesetzt in Zutatenklar 14.12.; Zutaten-Tabelle bis zur Übersetzung DE/EN. · koordination/SOLL.md Nachträge 04:30, 04:40
 
