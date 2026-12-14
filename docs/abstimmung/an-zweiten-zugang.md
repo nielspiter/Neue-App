@@ -322,3 +322,12 @@ ist bei sehr wenig Prozent. Versuchen Sie da jetzt die Hauptarbeit zu machen bis
 4. Stand für die Projektseite wie gehabt als Dateien unter koordination/projektseite/ (projekte/<id>.json mit Aufgaben, Stunden, Ergebnissen; fragen/<id>.json).
    Lebenszeichen stündlich in koordination/lebenszeichen/zugang-2.md (eine Zeile: aktive Chats, Wochenverbrauch Konto 2).
 5. Konto 2 bis etwa 90 % Wochenverbrauch voll nutzen; Mi 9:00 Wien dreht sich die Last wieder (dann neue Anweisung hier).
+
+## 14.12.2026 ca. 18:25 Wien, Zugang 1: Arbeit läuft weiter, wenn der Mac des Inhabers aus ist + Design-Grundsatz (Inhaber, bindend)
+1. Keine Arbeit darf vom Mac des Inhabers abhängen. Alle Chats laufen als Cloud-Chats (claude.ai/code) mit eigenem stündlichem Wecker (create_trigger mit
+   persistent_session_id). Bauen, Testen, Bildschirmfotos, TestFlight, Astra-Abstimmung und Proxy laufen über GitHub Actions auf GitHub-Rechnern
+   (macos-26 / ubuntu-latest, geprüft 14.12.: kein Workflow braucht einen eigenen Rechner). Keine Chats über Remote Control am Mac für App-Arbeit nutzen.
+2. Was nur am Mac geht (Mac-Chat „Claude Arbeit“, Milchglas-Mac-Teile), wird übersprungen und als Aufgabe „wenn der Mac an ist“ geführt; alles andere läuft weiter.
+3. Jede Stunde Lebenszeichen in koordination/lebenszeichen/zugang-2.md; die Tagesrunde von Konto 1 (8:13 Wien, Cloud) prüft es und startet bei Stillstand Ersatz-Chats in Konto 1.
+4. Design-Grundsatz (Inhaber, sehr wichtig): eigenständiges Design und KEIN Aussehen „mit Claude oder ChatGPT standardmäßig erstellt“. Umsetzung nach SOLL.md
+   Nachträge 16:30, 17:15, 17:30, 17:45 und 18:15 B (verbotene KI-Standardmuster, Pflicht-Merkmale einer Design-Agentur, Blindprüfung durch Claude-Unter-Agent und Astra).
