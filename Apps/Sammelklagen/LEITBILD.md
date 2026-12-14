@@ -57,7 +57,7 @@ Weitere Länder: AT (VKI-Sammelaktionen), NL (WAMCA-Stiftungen), EU-Verbandsklag
 Websuche nach YouTube-Rundgängen zu Catch und Settlemate ergab keine echten Links (14.12.). Kein Video-Auftrag mit erfundenen Links;
 nächster Versuch über den Video-Chat (Gemini sucht selbst), Aufgabe 5 bleibt offen.
 
-## 6. Ergänzung Konto 2 (14.12.2026 ca. 20:30 Wien, Websuche gleicher Tag)
+## 6. Ergänzung Konto 2 (14.12.2026 ca. 17:15 Wien, Websuche gleicher Tag)
 
 - Settlemate-Zahlen widersprechen sich je Quelle: US-Store-Auszug 4,9 ★ bei ca. 49.000 Bewertungen (apps.apple.com/us/app/6737785495), Kanada 1.100 Bewertungen,
   appfollow 76.100 / 4,8; justuseapp.com wertet die Texte zu 66,7 % negativ. Vor den Entwürfen am Video/Store nachprüfen.

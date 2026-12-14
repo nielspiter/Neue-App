@@ -1,13 +1,13 @@
 # Übergabe Sammelklagen („Mitklage“, Projekt-id sammelklagen)
 
-Stand 14.12.2026 ca. 21:40 Wien · **Konto 2 übernimmt** (Lastverteilung 18:05) · Chat „1 App-Programmierung › Sammelklagen“ · Zweig `claude/sammelklagen-leitbild`
+Stand 14.12.2026 ca. 17:45 Wien · **Konto 2 übernimmt** (Lastverteilung 18:05) · Chat „1 App-Programmierung › Sammelklagen“ · Zweig `claude/sammelklagen-leitbild`
 Wecker „Wecker › Sammelklagen (stündlich)“ (von der Steuerung angelegt; keinen eigenen anlegen). Konto 1: bei Wecker still enden (Konto 2 committet).
 
 ## Erledigt
 - Konto 1 (17:10): Leitbild (Bedienung Catch, Umsatz Settlemate, Verbandsklagen DE), Soll Entwurf 1 – Aufgaben 1–4, 7–9.
-- Konto 2 (20:30): Leitbild ergänzt (Settlemate-Klagen, Flugärger/Flightright), Soll Abschnitt 14 (Fahrgastrechte-Modul, Länder-Katalog, Menü, V5–V7, Hürden).
+- Konto 2 (17:15): Leitbild ergänzt (Settlemate-Klagen, Flugärger/Flightright), Soll Abschnitt 14 (Fahrgastrechte-Modul, Länder-Katalog, Menü, V5–V7, Hürden).
 
-- Konto 2 (21:40): Aufbau-Variante in docs/VARIANTEN.md; RECHERCHE.md (73 Bewertungen, 61 Quellen, Funktionsliste mit Vergleich);
+- Konto 2 (17:45): Aufbau-Variante in docs/VARIANTEN.md; RECHERCHE.md (73 Bewertungen, 61 Quellen, Funktionsliste mit Vergleich);
   entwuerfe/ (5 Grundstile, Empfehlung „Eingangsstempel“ Oswald/PT Sans/Anonymous Pro; 7×5 Varianten; bewertung.md: Platz 1 = Variante 2 je Bildschirm);
   Stilregister eingetragen. Marke: „Mitklage“ fällt nach 19:50 durch (deutsch) → marke/namen-claude.md (Platz 1 Restituo).
 - Astra in der Warteschlange (koordination docs/qualitaet/gegenlesen/anfrage.txt): frage-design-sammelklagen-entwurf-1, frage-name-sammelklagen-1.

@@ -56,7 +56,7 @@ alle Fristen-Wächter, Beleg-Mappe als PDF. Kein Wochenabo, keine Provision.
 Vorschlag: Einstieg „Aktenstapel“ (laufende Verfahren als Aktendeckel mit Frist-Stempel), Menüleiste 3 Reiter (Verfahren · Prüfen · Meine Akten),
 Fahrplan als Zeitstrahl Anmeldung → Urteil → Auszahlung. Wird in den Entwürfen gegen andere Aufbauten geprüft.
 
-## 14. Ergänzung Konto 2 (14.12.2026 ca. 20:30 Wien; Annahmen in koordination/entscheidungen/sammelklagen.md)
+## 14. Ergänzung Konto 2 (14.12.2026 ca. 17:15 Wien; Annahmen in koordination/entscheidungen/sammelklagen.md)
 **A-K2-1 Zweites Modul „Fahrgastrechte“:** Verbandsklagen allein sind in DE zu selten für tägliche Nutzung (wenige Verfahren je Jahr). Darum zusätzlich, mit
 demselben Foto-Ablauf: Bordkarte/Bahnticket fotografieren → Anspruch nach festen Sätzen **auf dem Gerät** berechnet (VO 261/2004: 250/400/600 € ab 3 h je
 Entfernung, Großkreis aus mitgelieferter Flughafenliste; VO 2021/782: 25 % ab 60 min, 50 % ab 120 min; Fernbus VO 181/2011) → Anschreiben, das der Nutzer
