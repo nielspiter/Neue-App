@@ -13,6 +13,16 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 14.12.2026 ~22:10 Wien (Teil 2)
+- Bau-Liste: „Lichtung“ steht noch NICHT in scripts/aktive_apps.txt (cznay1, hebc7k, eigener Zweig) → kein Swift-Bau möglich; Bitte vom 21:45 an die Steuerung steht.
+- Astra: Entwurfsauftrag frage-design-lichtung-entwurf-1 noch ohne Ergebnis (Konzept-Gegenlesen läuft, ein Lauf wartet; keinen weiteren starten).
+- Neu gestellt (cznay1, anfrage.txt): frage-name-lichtung-1 (internationaler Name, Regel 19:50 – „Lichtung“ fällt als deutscher Name durch) und
+  sprachen-lichtung-1 (245 Texte × 8 Sprachen gegenlesen, eingabe/sprachen-lichtung-texte.md).
+- Eigene Namensliste: Apps/Lichtung/marke/namen-claude.md (Platz 1 Fewer, 2 Tria, 3 Ordo). App-Store-Abfrage hier gesperrt.
+- Nächste Schritte: Ergebnisse frage-design-lichtung-entwurf-1 / frage-name-lichtung-1 / sprachen-lichtung-1 abholen; Entwürfe rendern → entwuerfe/astra/,
+  blinde Bewertung (≤ 16 Bilder je Lauf); Name blind gemeinsam wählen, dann in Texten/Recipe/Symbol übernehmen; Übersetzungsbefunde einarbeiten;
+  sobald Bau-Liste: Push ohne [skip ci], CI grün, TestFlight.
+
 ## Bau der Testversion (14.12.2026, Unter-Agent von Teil 1)
 - Gebaut (Commit 1fd29ccc): App-Ordner nach Vorlage Restlos, nur eigene Dateien. PhotoKit (voll + begrenzt), Vision auf dem Gerät:
   Texterkennung (8 Sprachen) + ExpiryParser → Abgelaufen; Serien (≤ 10 s + Bild-Merkmale Rev. 2, bestes Bild nach Augen offen,
