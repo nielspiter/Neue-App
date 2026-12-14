@@ -15,9 +15,9 @@ Regel: höchstens 6 Bau-Chats gleichzeitig, Konto 2 bis ca. 90 % Wochenverbrauch
 | 1 App-Programmierung › Trainings-Tagebuch | (noch keiner) | Warteschlange 1 – Chat anlegen, sobald Zweig claude/training-leitbild existiert | claude/training-leitbild |
 | 1 App-Programmierung › Jagd-Karte | session_017o49zAaicZh8vWFHXsVNs2 | aktiv | claude/jagdkarte-leitbild · Apps/JagdKarte |
 | 1 App-Programmierung › Bibel & Glaube | session_017o49zEPJd1Ua1xwiBbkYTL | aktiv | claude/bibel-leitbild · Apps/BibelGlaube |
-| 1 App-Programmierung › Fangbuch | session_017o49zEqvXA5w7TdE53Fh1M | aktiv | claude/fangbuch-leitbild |
-| 1 App-Programmierung › Angebote & E-Rechnung | session_017o49zCmb2MPsZMqtdMgjJq | Warteschlange 2 | claude/handfest-erechnung · Apps/Handfest |
-| 1 App-Programmierung › Schlaf-Tagebuch | session_017o49zErXj4gLRSN6dtQV8f | Warteschlange 3 | claude/schlaf-leitbild · Apps/SchlafTagebuch |
+| 1 App-Programmierung › Fangbuch | session_017o49zEqvXA5w7TdE53Fh1M | wartet (Prüflauf braucht Ja des Inhabers, Platz frei) | claude/fangbuch-leitbild |
+| 1 App-Programmierung › Angebote & E-Rechnung | session_017o49zCmb2MPsZMqtdMgjJq | aktiv (geweckt 00:39 UTC) | claude/handfest-erechnung · Apps/Handfest |
+| 1 App-Programmierung › Schlaf-Tagebuch | session_017o49zErXj4gLRSN6dtQV8f | Warteschlange 2 | claude/schlaf-leitbild · Apps/SchlafTagebuch |
 | 1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen | session_017o49zCz9p5ZS6LZsnz84Ku | Spiegel | – |
 | 2 Business-Steuerung mit KI › Apotheken-Gehirn + KI-Baukasten | session_017o49zBUs9uVWsLNDTxvbe8 | Spiegel (umbenannt aus „Apotheke · Gehirn · Teil 4“) | apotheken-gehirn |
 | 3 Sonstige Programme › Milchglas (Mac-App, dann iPhone) | session_017o49zDvJvS6j79Uzy6NG7J | Spiegel | apotheken-gehirn |
