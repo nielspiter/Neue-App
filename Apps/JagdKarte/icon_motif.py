@@ -3,7 +3,7 @@ import math
 
 
 def draw(d, S, W):
-    rust = (154, 59, 30, 255)
+    rust = (26, 37, 80, 255)  # Tintenblau (Grundstil Drückjagd-Signal)
     # Gestrichelte Reviergrenze als Kreis
     cx, cy, r = 512, 520, 330
     for i in range(24):

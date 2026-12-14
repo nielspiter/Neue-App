@@ -44,6 +44,11 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Soll um Sprachen (9a) und 2. Schritt Web + Apple-ID + iCloud (9b) ergänzt. Gesprächsbuch `VERLAUF.md`. Projektseite:
   `koordination/projektseite/projekte/jagdkarte.json` (cznay1). **Ein Prüflauf gestartet:** https://github.com/nielspiter/Neue-App/actions/runs/49290014740
 
+- 14.12. (Konto 1): **Entwürfe v3** nach SOLL 15:40/16:30 (`entwuerfe/v3/`: `stile.json` 5 Grundstile, `screens-1/2.json` 6 Bildschirme × 5
+  Varianten mit Marktführer-Vergleich, `render.js` Vorschau, `bilder/`). Gegenprobe Sonnet: Gelb-Nacht ersetzt durch „Rotlicht“.
+  Frage `koordination/projektseite/fragen/jagdkarte-entwuerfe.json`, Stilregister eingetragen. **Empfehlung „Drückjagd-Signal“** in der App
+  (Farben `signal`/`ink`, Ecken 4, Symbol orange). Abschuss bearbeiten, Sicherung einlesen (Test), Datum in gewählter Sprache.
+
 ## Nächster Schritt
 1. Gegenlesen auf Übersetzungsfehler erledigt (14.12., zweites Modell): kein sicherer Fehler; `frame()` vorsorglich in `frameCamera()` umbenannt.
 2. **Prüflauf 49290279717 grün** (Bau + 7 Tests, 14.12.). App-ID com.nielspiter.jagdkarte angelegt (apple-setup). **App-Eintrag in App Store Connect fehlt** → Frage `jagdkarte-appstore-eintrag` an den Inhaber; danach `testflight.yml` mit app=JagdKarte starten. Früher: Prüflauf auswerten (Auftrag 13.12. gilt als Ja für einen Lauf je Testversion); bei Fehlern beheben, dann Testversion; `scripts/aktive_apps.txt` nennt auf diesem Zweig nur JagdKarte (BAUHANDBUCH, fest). Lauf 49290014740 abgebrochen (baute fremde Apps), neuer Lauf 49290279717.
