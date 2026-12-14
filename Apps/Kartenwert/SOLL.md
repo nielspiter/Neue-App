@@ -344,3 +344,20 @@ Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht
 - Dragon Shield (4,6 Sterne, 14.000 Bewertungen) zeigt Cardmarket-Preise. Cardmarket vergibt keine neuen Daten-Zugänge.
 - Cardmarket nirgends als Quelle nennen, nur „KI-Schätzung“ mit Spanne.
 - Fotos mit mehreren Karten dürfen nicht abgelehnt werden (Befund des Test-Strangs).
+
+## 9. Aussehen: eigenständig und kein KI-Look (SOLL.md Nachträge 14.12.2026 16:30–18:15, Pflicht)
+
+- **Eigener Grundstil:** eigene Farbwelt, eigenes Schriftpaar (nicht Systemschrift/Inter), eigene Formensprache aus dem Sammler-Umfeld;
+  keine Kombination aus Farbfamilie + Hauptschrift, die eine andere App im Stilregister (`koordination/STILREGISTER.md`) hat.
+  Stil-Werte nur zentral (`Sources/Recipe.swift` `theme` und eine eigene Stil-Datei), damit der Inhaber später jeden anderen Entwurf wählen kann.
+- **Mindestabstand zum Marktführer (CoinSnap, Collectr):** Platz 1 je Bildschirm in ≥ 4 von 6 sichtbaren Punkten anders (Farbe, Schrift, Formen,
+  Symbole, Startanordnung, Wortwahl) und in ≥ 3 von 6 Aufbau-Punkten (Hauptelement, Anordnung, Diagrammart, Hauptknöpfe, Gruppierung,
+  Bildschirm-Aufteilung); Gegenprobe in Graustufen „klar andere App“. Mindestens 2 eigene Markenzeichen auf dem Startbildschirm.
+- **Kein KI-Look:** höchstens eines der verbotenen Standardmuster (gleich runde Karten mit weichem Schatten, 2×2-Kachelraster, Symbol im farbigen Kreis
+  vor jeder Zeile, „Guten Morgen“-Kopf, Fortschrittsring als Hauptelement, Verläufe/Glas, Emoji, Funkel-/KI-Symbole, nur Systemschrift, überall
+  Titel + grauer Untertitel, gleiche Abstände überall, zentrierte Leer-Zustände, Creme mit Grün/Rost, jede Seite nach derselben Schablone).
+  Pflicht: bewusste Ungleichheit im Raster, mind. 3 Schriftstufen, eigene Symbole, eigene Wert-Darstellung (keine Standard-Ringe/-Balken),
+  echte Beispielinhalte, Tonfall der Sammler, Details mit Absicht (Etikett, Kante, Prägung), Bewegung nur mit Bedeutung.
+- **Prüfung:** feste Bewertung A–F (A25 B20 C15 D10 E20 F10), Claude-Unter-Agent ohne Vorwissen und Astra blind; „Agentur statt KI-Standard“
+  und „keiner anderen App ähnlich“ müssen beide bestehen. Ergebnis in `entwuerfe/bewertung.md` und `entwuerfe/abstimmung.md`;
+  das Ergebnis der Abstimmung gilt als vom Inhaber freigegeben (Vorab-Zusage 18:15), alle anderen Entwürfe bleiben erhalten.
