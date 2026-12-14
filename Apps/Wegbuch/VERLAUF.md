@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-14 17:49 Wien · Konto 2 · Wecker-Runde (Startauftrag, auftraege.md 19:15–20:00) · Recherche fertig, Auto-Erkennung gebaut, Astra gesperrt (Guthaben) → Name Kilovia als Annahme eingesetzt, Warteschlange bereinigt.
 - 2026-12-14 17:29 Wien · Konto 2 · auftraege.md 19:15–19:50 („Hürden merken … Name + Logo im Team Claude + Astra … internationaler Name … Recherche-Mindestumfang“) · Hürden eingetragen, Astra-Auftrag Name+Symbol gestellt, Claude-Namensfindung und Recherche (≥ 40 Bewertungen, ≥ 15 Videos) laufen, SOLL Abschnitt 10.
 - 2026-12-14 16:41 Wien · Konto 2 · auftraege.md 16:30–18:35 („Grundstile neu … kein KI-Look … Astra entwirft immer mit“) · Entwürfe neu (5 Stile, 7×5 Varianten, Prüfer-Gegenprobe bestanden), Stilregister, Astra-Entwürfe + Abstimmung Runde 1 angefragt, Umbau der App auf Platz 1 begonnen.
 - 2026-12-14 16:12 Wien · Konto 2 · Startauftrag koordination/start-konto2/fahrtenbuch.md („übernimm sofort alle Apps bis Mittwoch 9 Uhr“) · Konto 2 übernimmt Fahrtenbuch (Chat „1 App-Programmierung › Fahrtenbuch“, Konto 2).

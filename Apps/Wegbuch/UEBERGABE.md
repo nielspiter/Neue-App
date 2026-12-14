@@ -4,6 +4,11 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 17:49 Wien (Konto 2): **Astra gesperrt** (OpenAI-Guthaben leer, HTTP 429 credit_balance_exhausted, gemeldet). Bis zum Aufladen gelten
+  Claudes Ergebnisse als Annahme: Design Platz 1 (gebaut), Name **Kilovia** (Anzeigename, Texte, Rezept umgestellt; Ordner/Targets heißen weiter Wegbuch).
+  Automatische Fahrterkennung gebaut (`AutoTrip.swift`, `AutoTracker.swift`, `Views/AutoExplainView.swift`, 9 Tests), Datenschutzseite ergänzt.
+  Astra-Zeilen (cznay1 anfrage.txt): `frage-design-wegbuch-entwurf-1`, `frage-design-wegbuch-1`, `frage-name-wegbuch-1` – laufen, sobald Guthaben da ist.
+  Schon beantwortete Zeilen in anfrage.txt auf „# erledigt:“ setzen (sonst wiederholt jeder Lauf sie).
 - 14.12.2026 spät (Konto 2): **Automatische Fahrterkennung gebaut** (nicht kompiliert, nicht committet): Regeln `Sources/AutoTrip.swift`
   (Start im Auto ab 15 km/h, Ende nach 3 min Stillstand/nicht im Auto, Genauigkeitsfilter ≤ 65 m, Ausreißer > 250 km/h, < 500 m verworfen),
   Dienst `Sources/AutoTracker.swift` (Ruhe: wesentliche Ortswechsel + Besuche; genauer Standort nur beim Aufwachen 4 min und während der Fahrt;
@@ -40,6 +45,10 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
   (9 Links, `docs/leitbild/videos/auftraege.md` auf cznay1). Bau erlaubt mit Annahmen (Inhaber 14.12. 04:00).
 
 ## Nächste Schritte
+- (Konto 2, nächste Runden) a) Astra-Ergebnisse prüfen, sobald da: Astra-HTML rendern nach `entwuerfe/astra/`, gemeinsame Bewertung, Runde 2–3, Änderungen einbauen;
+  Name/Symbol abstimmen, Ergebnis übernehmen. b) App-Symbol „Kilometerstein“ (`marke/logo-claude-1.svg`) als AppIcon einsetzen (Asset-Katalog prüfen, `icon_motif.py`).
+  c) Grundstile in `entwuerfe/` auf Markenidee Kilovia (Kilometerstein, gelbe Kappe) prüfen. d) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt` steht (Steuerung gebeten).
+  e) Kleinere Lücken aus RECHERCHE.md: Fahrt aufteilen, Fahrzeug wechseln, Rückfahrt, Berichts-Erinnerung, Kurzbefehle.
 0. (Konto 2, jetzt) Neue Entwürfe fertig → Frage `fahrtenbuch-entwuerfe` im neuen Format (cznay1) → Astra-Abstimmung
    (`docs/qualitaet/gegenlesen/anfrage.txt`, Auftrag `eingabe/design-wegbuch-auftrag.md`, Bilder auf cznay1) → `entwuerfe/abstimmung.md` →
    Theme und Views auf Platz 1 umbauen.
