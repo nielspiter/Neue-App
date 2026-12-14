@@ -1,0 +1,17 @@
+{
+ "id": "zutatenklar-leitbild",
+ "projekt": "zutatenklar",
+ "art": "entscheidung",
+ "frage": "Zutatenklar übernimmt von Yuka (bekannteste Zutaten-App) nur den Aufbau: App startet mit der Kamera, ein großes Urteil oben, Verlauf als zweiter Reiter. Inhaltlich bleibt die Prüfung je Ernährungsweise (halal, koscher, vegetarisch, vegan) ohne Punktzahl. Einverstanden?",
+ "warum": "Yuka ist mit Abstand die erfolgreichste App dieser Art; die Bedienung ist bewährt. Eine Punktzahl wie bei Yuka passt nicht zu unserem Zweck.",
+ "optionen": [
+  "Ja, so bauen (Empfehlung)",
+  "Lieber eine Halal-App (TagHalal) als Vorbild für alles",
+  "Ich schaue es mir später an"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Zutatenklar/LEITBILD.md (Zweig claude/zutatenklar-leitbild)",
+ "erstellt": "2026-12-14T13:00:00Z"
+}
