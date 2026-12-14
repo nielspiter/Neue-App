@@ -50,6 +50,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 14.12. ~16:20 Wien (Konto 2): **Konto 2 übernimmt** (Startauftrag `koordination/start-konto2/blutdruck.md` auf cznay1,
   Hauptarbeit bis Mi 16.12. 9:00 Wien; stündlicher Wecker „Wecker › Blutdruck-Tagebuch (stündlich)“). Lauf 49306666074 ist
   **abgebrochen** (wartete auf Mac). Verboten: send_message, send_later, ArtifactData, Workflow – Rückmeldungen nur als Dateien.
+- 14.12. ~16:20 Wien (Konto 1, Übergabe an Konto 2 nach Lastverteilung 18:05): CI-Lauf 49307426179 (Stand c6b35fea, 8 Sprachen +
+  Pflaume & Honig) baut noch – Ergebnis prüfen. App-ID bei Apple angelegt; App-Eintrag in App Store Connect fehlt (Frage
+  `koordination/projektseite/fragen/blutdruck-appstore-eintrag.json`). STORE.md in 8 Sprachen (Entwurf). SOLL.md um „Kein KI-Look“
+  ergänzt (Umbau der Bildschirme steht aus, Astra-Abstimmung Nachtrag 17:45). Konto 1 ruht.
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
