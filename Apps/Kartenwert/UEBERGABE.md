@@ -4,7 +4,12 @@
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
 **Teil 4 (Konto 2, ab 14.12. ca. 17:00 UTC), Stand jetzt:**
-- Prüflauf CI 49327906086 (Commit ce92b49c) steht noch in der Warteschlange (über 20 Läufe warten, macOS knapp). Nächste Runde: Ergebnis prüfen, Fehler beheben, TestFlight.
+- Prüflauf CI 49327906086 **grün**, TestFlight 49369943594 **grün** (Konto 1 hat das abgeholt). Neues Aussehen ist als Testversion oben.
+- 20:40 UTC: Astra hat wieder Guthaben (SOLL 20:20); unsere Zeilen stehen jetzt an Platz 3–6 der Schlange, Lauf 49381566512 läuft. Danach: Berichte
+  `frage-design-kartenwert-1a/1b/1c.md`, `-entwurf-1.md` abholen, Astra-HTML rendern nach `entwuerfe/astra/`, gemeinsam bewerten, Platz 1 einbauen.
+- Videos: 39 ausgewertet (`docs/leitbild/videos/Kartenwert/`, cznay1); Bildschirm-Katalog `BILDSCHIRME.md` macht der Video-Chat ab 45 Videos. Dann
+  Nachbesserung nach SOLL 23:40 (Funktionen, Bedienwege, Designvorlagen ≥ 3 Claude + ≥ 3 Astra, Name, Logo gegen den Katalog).
+- Zwei Wecker wecken diesen Chat (trig_016id9Au1kGwkNFPT3X6JLLD und trig_01UqAQjupdtxXxAni5UeZoNe, beide :35) – doppelte Weckrufe einfach zusammenfassen.
 - Astra Design (`frage-design-kartenwert-1a/1b/1c`, `-entwurf-1`): noch kein Bericht, Zeilen stehen in der Schlange (ca. Platz 17–20); nicht vorgezogen.
 - **Name + Logo (SOLL 19:40/19:50) begonnen:** „Kartenwert“ fällt durch (deutsch). Claude-Vorschläge unabhängig: `marke/claude-vorschlaege.md` (9 Namen, Websuche,
   Platz 1 **Rarivo**, 2 Valoro, 3 Etiqo; Mintora belegt), 3 Symbole `marke/claude/logo-*.svg` + `probe.png` (Empfehlung Etikett mit „R“). Astra-Anfrage
