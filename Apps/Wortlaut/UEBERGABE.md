@@ -1,6 +1,29 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~15:30 Wien
 
 ---
+## Für den Nachfolger (Teil 3) – Stand 14.12. ~17:40 Wien, zuerst lesen
+- Vorgänger: session_017o49zB6LaUvVJJuCV4XweS (Teil 2). Auftrag unverändert: koordination/start-konto2/mitschrift.md (cznay1), Abschnitt 3 Vorrang, 4 jede Runde.
+- **Astra ist gesperrt:** OpenAI-Guthaben aufgebraucht (HTTP 429 „credit_balance_exhausted“, Gegenlesen-Läufe ab ~16:19 UTC rot). Schon als Hürde in
+  koordination/HUERDEN.md (Zeile „alle Apps (Astra)“). `frage-design-wortlaut-1` steht in der Warteschlange und läuft, sobald Guthaben da ist – nicht neu einreihen.
+- **Nächster Schritt (Annahme, nie warten):** Platz 1 ohne Astra aus den zwei Claude-Bewertungen festlegen und als „Annahme“ in
+  koordination/entscheidungen/wortlaut.md (cznay1) eintragen. Grundstil: Stenoblock fällt beim blinden Zweitbewerter als „KI-Standard“ durch →
+  **Plenarprotokoll** (Zweitbewerter Rang 1, „Agentur“) oder Tonband (Rang 2). Vor dem Bau die 5 Verbesserungen aus `entwuerfe/bewertung-zweit.md`
+  umsetzen (größere Schrift ≥ 15 pt für Fließtext/kursive Zitate, Vertrauen belegen statt stempeln, weniger Großbuchstaben-Überzeilen/Stempel/Haarlinien,
+  Zeitspalte als EIN durchgezogenes Markenzeichen, feste Regeln für Umbruch/Kürzung). Erzeuger: `entwuerfe/quellen/v3/*.js` (Node + Playwright;
+  `node build.js` schreibt auswahl.html/stile.json/varianten.json, `node render.js` die Bilder; Pfade absolut auf /home/user/Neue-App).
+  Danach Zweitbewerter (Unter-Agent, nur Bilder) erneut: „KI-Standard oder Agentur?“ – nur „Agentur“ besteht.
+- **Dann bauen:** Schriften als TTF (Google Fonts, OFL) nach `Resources/Fonts/`, `UIAppFonts` in project.yml (info.properties), Lizenztext mitliefern;
+  Farben/Schriften/Ecken nur in `Sources/Recipe.swift` (Palette + paperTitle/paperHeading/paperCard); Bildschirme in `Sources/Views/` nach den
+  Platz-1-Varianten (varianten.json). Ein Prüflauf. Graphit-Stand ist grün (Lauf 49320196847).
+- **Neue Aufträge seit 18:35 (koordination/auftraege.md):** 18:35 Astra entwirft mit (blockiert durch Guthaben → später); 19:15 Hürden merken;
+  19:30 Recherche-Mindestumfang (≥15 Videos, ≥40 Bewertungen, Hilfeartikel, App Store DE/US; prüfen, was für Otter fehlt);
+  19:40 + 19:50 **internationaler Name** („Wortlaut“ ist deutsch!) + Logo + Markenidee, Reihenfolge Name → Markenidee → Logo → Grundstile →
+  Bildschirme; Abschnitt „Marke und Gestaltung“ in SOLL.md; Rest in `Apps/Wortlaut/marke/`; Hürde Name/Marke in HUERDEN.md eintragen.
+  Wenn der Name wechselt, Stilwelt danach ausrichten – Stil-Werte bleiben zentral, Umbau billig.
+- Push-Regeln: kein Push während ein Bau läuft; Merges immer mit `-m "… [skip ci]"`; auf cznay1 `[skip ci]` verhindert auch den Gegenlesen-Lauf
+  (dann `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1`).
+
+---
 ## Jetzt (Konto 2, 14.12. ~16:20 Wien) – zuerst lesen
 - Konto 2 hat Mitschrift übernommen (Startauftrag koordination/start-konto2/mitschrift.md, Commit b47583b3, Meldung „ÜBERNOMMEN“). Der Konto-1-Chat (session_01MbRKuCSqkD3c3u94dyZgvL) soll still enden; vor jedem Push trotzdem fetch + merge.
 - CI: Lauf 49295848071 (9304911b) grün (Bau + Tests). Lauf 49311641889 (40cc2c1c, Graphit-Design) **abgebrochen, nicht rot**: Übersetzungen/Proxy grün, „App bauen (Wortlaut)“ nach 36 Min. Warteschlange abgebrochen („job was not acquired by Runner … capacity constraints macOS arm64“) – Graphit-Stand ist also noch NICHT kompiliert. Nächster Prüflauf mit dem nächsten Bau-Commit. Kein Push auf diesen Zweig, solange ein Bau läuft oder wartet.
