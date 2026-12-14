@@ -11,16 +11,17 @@ Stand 14.12.2026 ca. 21:00 Wien · Zweig `claude/preisalarme-leitbild` (von hebc
 - Grundstil vorläufig „Pegellatte“ (Petrol #007C89, Tusche, Signalgelb nur Wunschpreis; Hubot Sans + Pathway Extreme + Victor Mono), alle Werte in
   `Sources/Views/Brand.swift`. Noch NICHT durch Entwürfe/Astra gewählt.
 
-## Nächste Schritte (in dieser Reihenfolge)
-1. Prüflauf auswerten (gh api repos/nielspiter/Neue-App/actions/runs?branch=claude/preisalarme-leitbild-lauf), Fehler beheben, auf beiden Zweigen.
-2. Entwürfe nach SOLL.md 15:40/16:30/17:15/17:30/18:15B: 5 Grundstile (Vorschläge unten), je Bildschirm (Wache, Hinzufügen, Detail, Gekauft, Profil,
-   Leiste, Willkommen) Marktführer-Nachzeichnung (idealo) + 4 eigene; Stilregister eintragen; Astra-Auftrag (qa/anfrage.txt, design-preiswacht-entwurf-auftrag.md);
-   Abstimmung bis 3 Runden; Platz 1 sofort einbauen.
-3. Store-Texte 8 Sprachen (STORE.md), Bildschirmfoto-Liste, Übersetzungen gegenlesen lassen.
-4. Prüflauf + TestFlight (testflight.yml), Hürden (HUERDEN.md) vor Veröffentlichung.
-
-Grundstil-Ideen (nicht im Stilregister belegt): Pegellatte (Petrol/Signalgelb, Funnel), Fallblatt-Anzeige (Tafelschwarz, Klappziffern, Sometype Mono/Geologica),
-Wächteruhr (Graphit + Stempel-Magenta, Fragment Mono/Reddit Sans), Tiefenmesser (Tiefsee #062C43 + Leuchtkoralle, Krona One/Host Grotesk), Coupon-Schere (Kobalt, Strichlinien).
+## Nächste Schritte (Teil 2, in dieser Reihenfolge)
+1. Prüflauf 49332429589 (Zweig claude/preisalarme-leitbild-lauf, wartete auf Mac-Rechner) auswerten:
+   gh api repos/nielspiter/Neue-App/actions/runs/49332429589/jobs. Fehler beheben (auf -leitbild UND -lauf; -lauf = -leitbild + aktive_apps.txt „Preiswacht“,
+   neue Commits per cherry-pick/merge rüberholen, Push OHNE [skip ci] startet Lauf). Achtung: Lauf baut noch die alten Funnel-Schriften – egal für Kompilieren.
+2. Platz 1 einbauen (entwuerfe/bewertung.md, vorab freigegeben): Wache V3 (nächster Treffer riesig + Treppe, Rest schmal), Hinzufügen V1 + „Link erkannt“-Kasten,
+   Detail V1 + Zielband beschriften, Gekauft V3 (Summe groß oben, großer Knopf „Zurückholen“ → öffnet Shop/Teilen), Ich V4 (Datenblatt-Block oben),
+   Willkommen V2 (geht über Fragebogen-Info des Kerns nur begrenzt: Text/Symbol anpassen), Menüleiste mit eigenen Symbolen.
+3. Astra-Antwort lesen (docs/qualitaet/gegenlesen/frage-design-preiswacht-entwurf-1.md auf cznay1), Astra-HTML rendern nach entwuerfe/astra/,
+   Abstimmung bis 3 Runden (Auftrag mit unseren Bildern an Astra), Ergebnis in entwuerfe/abstimmung.md, Platz 1 einbauen.
+4. Übersetzungen + STORE.md gegenlesen lassen (zweites Modell), Langbeschreibungen FR–PL ergänzen.
+5. Prüflauf grün → TestFlight (testflight.yml), Bildschirmfoto-Liste, Projektseite + Meldung.
 
 ## Aufgaben (Projektseite projekte/preisalarme.json)
 | Nr | Aufgabe | Status |
@@ -28,7 +29,9 @@ Wächteruhr (Graphit + Stempel-Magenta, Fragment Mono/Reddit Sans), Tiefenmesser
 | 1–9 | Leitbild, Videos-Auftrag, Soll | erledigt 14.12. |
 | 10 | Aufbau-Variante: quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel | erledigt 14.12. |
 | 15–20 | App-Ordner, Bau, 8 Sprachen | erste Fassung 14.12. |
-| 11–14 | Entwürfe + Astra | offen |
+| 11–13 | Entwürfe Runde 1 (30 Bildschirme, 5 Stile), blinde Bewertung | erledigt 14.12. |
+| 14 | Astra-Abstimmung, Platz 1 einbauen | in Arbeit |
+| 26 | Store-Texte 8 Sprachen (Grundfassung STORE.md) | in Arbeit |
 | 21–29 | Gegenlesen, Prüflauf, TestFlight, Store, Hürden, Einreichen | offen |
 
 ## Meilensteine
