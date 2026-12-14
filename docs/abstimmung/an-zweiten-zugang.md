@@ -277,3 +277,11 @@ Inhaber: „hier habe ich 66 % ausgelastet und heute ist Sonntag … bei dem and
 
 ## Aufträge der Steuerung an Konto 2
 - 2026-12-14 01:50 Wien · offen · Übernimm die Apps laut Nachtrag „Konto 2 übernimmt die Hauptarbeit“. Lege den stündlichen Wecker an. Melde jede übernommene App in koordination/meldungen/an-steuerung.md.
+
+## Nachtrag 14.12.2026 ca. 02:00 Wien: Dauerregel Verteilung zwischen Konto 1 und Konto 2 (Inhaber, bindend)
+
+Inhaber: „Zugang 1 [ist] der Hauptzugang zur Koordination und soll nicht komplett aufgebraucht werden, damit ich immer noch koordinieren kann und meine Auswertung hier bekomme … Zugang 2 [soll] sehr viel dazu beitragen, dass die Projekte ausgeführt werden … ab Samstag hat Zugang 2 die meisten Token, ab Mittwoch Zugang 1.“
+- Konto 1 = Hauptzugang für Steuerung und Auswertung. Feste Reserve: Konto 1 baut nur, solange es unter ca. 60 % Wochenverbrauch ist; zwischen 60 und 80 % nur Steuerung, kurze Runden und die Projekte, die an Konto 1 gebunden sind (Mac, Apotheken-Gehirn, Milchglas); ab 80 % nur noch Steuerung für den Inhaber.
+- Konto 2 = Hauptzugang für die Bauarbeit. Es bekommt immer die Masse der Aufgaben, bis ca. 90 %.
+- Wochenrhythmus: Samstag 9:00 bis Mittwoch 11:00 baut Konto 2 fast alles (frisch aufgefüllt). Ab Mittwoch 11:00 bekommt Konto 1 Bauarbeit dazu, bis es ca. 60 % erreicht; Konto 2 baut weiter, solange es Vorrat hat.
+- Die Steuerung in Konto 1 prüft den Verbrauch beider Konten (eigener: get_session rate_limit_info; Konto 2: dessen Zeile in koordination/lebenszeichen/zugang-2.md, die Konto 2 bei jeder Runde mit seinem Prozentwert schreibt) und verschiebt Apps nach dieser Regel über die Auftragsliste in docs/abstimmung/an-zweiten-zugang.md.
