@@ -8,8 +8,8 @@
  "aktualisiert": "2026-12-14 Wien",
  "von": "1 App-Programmierung › Astrologie (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 15,
- "stand": "Soll fertig; Horoskop-Rechnung auf dem Gerät gebaut und geprüft (max. 0,17° Abweichung). Namenssuche läuft (Claude fertig, Astra eingereiht).",
+ "fortschritt": 18,
+ "stand": "Soll fertig; Rechen-Kern auf dem Gerät fertig (Horoskop, Häuser, Transite, Himmel per Kamera), geprüft. Namenssuche: Claude fertig, Astra eingereiht (Lauf belegt).",
  "stand_datum": "2026-12-14",
  "naechstes": "Name mit Astra abstimmen, dann Markenidee, Logo, 5 Grundstile und Bildschirm-Entwürfe; parallel App-Ordner und Horoskop-Rechnung bauen.",
  "niels_muss": "",
@@ -365,6 +365,17 @@
    "ergebnis": "Swift-Rechnung + Tests; Python-Referenz gegen PyEphem an 400 Zeitpunkten 1925–2045: max. 0,17° (Saturn), Mond 0,085°, Aszendent 0,007°. Swift noch nicht in der CI übersetzt (kommt mit dem App-Ordner).",
    "link": "Apps/Astrologie/Sources/Astro (Zweig claude/astrologie-leitbild)",
    "stunden": 3,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 38,
+   "phase": "Bau",
+   "titel": "Himmel per Kamera: Rechnung (Höhe/Azimut, Mond-Parallaxe, Projektion aufs Kamerabild) + Tagestransite",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "gegen PyEphem: Höhe max. 0,16°, Mond 0,12°; Kamera-Ansicht folgt mit dem App-Ordner",
+   "link": "Apps/Astrologie/Sources/Astro/Sky.swift (Zweig claude/astrologie-leitbild)",
+   "stunden": 2,
    "stunden_ist": 1
   }
  ],
