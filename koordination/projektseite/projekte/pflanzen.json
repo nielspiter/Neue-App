@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "PictureThis (Glority)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
- "aktualisiert": "2026-12-14 21:30 Wien",
+ "aktualisiert": "2026-12-14 21:45 Wien",
  "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 5,
- "stand": "Leitbild PictureThis aus Websuche geschrieben (Apps/Blattkunde/LEITBILD.md); Videos beauftragt.",
+ "fortschritt": 8,
+ "stand": "Leitbild + Soll 1 fertig (Apps/Blattkunde). Videos beauftragt (6/15).",
  "stand_datum": "2026-12-14",
- "naechstes": "Video-Auswertung lesen, Funktionsliste, SOLL.md mit „Kein KI-Look“.",
+ "naechstes": "Weitere Videos (bis 15), Funktionsliste, Entwürfe 5 Grundstile + Astra.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -95,10 +95,11 @@
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md Fassung 1: 11 Pflicht, 4 Vorsprung (ehrliche Unsicherheit, Gift-Ampel Kind/Hund/Katze), Kein KI-Look",
+   "link": "claude/pflanzen-leitbild: Apps/Blattkunde/SOLL.md",
+   "stunden_ist": 0.3
   },
   {
    "nr": 10,
@@ -324,6 +325,13 @@
   {
    "titel": "Leitbild PictureThis",
    "repo_pfad": "Apps/Blattkunde/LEITBILD.md",
+   "zweig": "claude/pflanzen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept 1",
+   "repo_pfad": "Apps/Blattkunde/SOLL.md",
    "zweig": "claude/pflanzen-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
