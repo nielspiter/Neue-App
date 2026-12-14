@@ -1,0 +1,21 @@
+# Übergabe Börse / Depotlupe (Konto 2) – Stand 14.12.2026 22:00 Wien
+
+Zweig: `claude/boerse-leitbild` (von hebc7k). Koordination: cznay1 (`koordination/projektseite/projekte/boerse.json`, `koordination/entscheidungen/boerse.md`).
+Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlegen).
+
+## Erledigt
+- LEITBILD.md (TradingView Branchenführer; getquin/Parqet Kernablauf; App-Store-Seiten hier gesperrt → [V]-Stellen per Video prüfen, Auftrag in docs/leitbild/videos/auftraege.md).
+- SOLL.md Fassung 1 (Nische Depot-Begleiter, keine Kurse in Fassung 1, Kein KI-Look, Hürden).
+- Entwürfe: entwuerfe/stile.json (5 Stile, Empfehlung „Sparbuch“), html/s1..7-v1..5 (v1 = getquin-Nachzeichnung), bilder/, auswahl.html; Stilregister eingetragen.
+- Bewertung Runde 1 blind (entwuerfe/bewertung.md, bewertung-unteragent.md): vorläufig S1 v4, S2 v5, S3 v4, S4 v5, S5 v3, S6 v2, S7 v2.
+- Grundgerüst App (Sources, Resources 8 Sprachen, Tests); scripts/aktive_apps.txt auf diesem Zweig um Boerse ergänzt.
+
+## Offen (Reihenfolge)
+1. CI-Lauf 49335283530 (erster Prüflauf) auswerten, Kompilierfehler beheben (unsicher: @Model get/set, Vision-Ergebnis-Typ, VNDocumentCamera-Delegate, @Bindable, Paywall aus fullScreenCover).
+2. Astra-Entwurfslauf `frage-design-boerse-entwurf-1` → Ergebnis docs/qualitaet/gegenlesen/ auf cznay1 lesen, HTML rendern nach entwuerfe/astra/, gemeinsame Bewertung aller Entwürfe (Claude + Astra, bis 3 Runden), Ergebnis entwuerfe/abstimmung.md, Kosten in docs/qualitaet/kosten.md.
+3. Platz 1 je Bildschirm + Grundstil in Stil.swift und die Views einbauen (vorab freigegeben, 18:15 A); Entwurfs-Frage als „erledigt – vorab freigegeben“ mit Bildern (fragen/boerse-entwuerfe.json).
+4. docs/depotlupe/ (Datenschutz, Hilfe) anlegen; Aufbau-Variante in docs/VARIANTEN.md melden (an Steuerung).
+5. Übersetzungen gegenlesen lassen; TestFlight-Testversion.
+
+## Meilensteine (Schätzung)
+Leitbild+Soll 15.12. · Abstimmung/Platz 1 16.12. · Testversion 20.12. · 8 Sprachen + Store-Texte 23.12. · Hürden 10.1.2027 · App Store 20.1.2027.
