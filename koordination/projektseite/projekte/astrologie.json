@@ -6,12 +6,12 @@
  "leitbild": "Co–Star (Vergleich: Nebula)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
  "aktualisiert": "2026-12-14 Wien",
- "von": "1 App-Programmierung › Astrologie (Konto 1)",
+ "von": "1 App-Programmierung › Astrologie (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 6,
- "stand": "Leitbild fertig (Co–Star, Vergleich Nebula), Videos beauftragt. Zweig claude/astrologie-leitbild.",
+ "fortschritt": 12,
+ "stand": "Soll-Konzept fertig (Himmel per Kamera, Foto-Tagebuch mit Transiten, alles auf dem Gerät). Namenssuche läuft (Claude-Vorschläge fertig, Astra beauftragt).",
  "stand_datum": "2026-12-14",
- "naechstes": "Soll-Konzept mit eigenem Nutzen gegen Apple 4.3 (alles auf dem Gerät, Himmel per Kamera, Foto-Tagebuch mit Transiten).",
+ "naechstes": "Name mit Astra abstimmen, dann Markenidee, Logo, 5 Grundstile und Bildschirm-Entwürfe; parallel App-Ordner und Horoskop-Rechnung bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -21,7 +21,8 @@
    "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "Co–Star Branchenführer (ca. 4,3 Mio. aktive Nutzer, Marke); Nebula Vergleich (Umsatzführer)",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+   "stunden": 2
   },
   {
    "nr": 2,
@@ -30,7 +31,8 @@
    "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "aus Suchauszügen; App Store selbst nicht abrufbar – Menü/Preise ungeprüft",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+   "stunden": 2
   },
   {
    "nr": 3,
@@ -39,7 +41,8 @@
    "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "FAQ zusammengefasst in LEITBILD.md",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+   "stunden": 2
   },
   {
    "nr": 4,
@@ -48,7 +51,8 @@
    "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "je 5 Lob-/Kritikpunkte in LEITBILD.md",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+   "stunden": 2
   },
   {
    "nr": 5,
@@ -57,7 +61,8 @@
    "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "7 Videos beauftragt (docs/leitbild/videos/auftraege.md)",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+   "stunden": 2
   },
   {
    "nr": 6,
@@ -66,7 +71,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 7,
@@ -75,7 +81,8 @@
    "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "Funktionsliste in LEITBILD.md Abschnitt 6",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)"
+   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+   "stunden": 2
   },
   {
    "nr": 8,
@@ -84,16 +91,19 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md Fassung 1: Himmel per Kamera, Foto-Tagebuch mit Transit-Abgleich, alles auf dem Gerät, Kein KI-Look, Marke und Gestaltung, Datenblatt",
+   "link": "Apps/Astrologie/SOLL.md (Zweig claude/astrologie-leitbild)",
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 10,
@@ -102,7 +112,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 11,
@@ -111,7 +122,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 12,
@@ -120,7 +132,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 13,
@@ -129,7 +142,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 14,
@@ -138,7 +152,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 15,
@@ -147,7 +162,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 16,
@@ -156,7 +172,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 17,
@@ -165,7 +182,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 18,
@@ -174,7 +192,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 19,
@@ -183,7 +202,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 20,
@@ -192,7 +212,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "phase": "Bau",
@@ -201,7 +222,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 2
   },
   {
    "nr": 22,
@@ -210,7 +232,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 23,
@@ -219,7 +242,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 24,
@@ -228,7 +252,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 25,
@@ -237,7 +262,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 26,
@@ -246,7 +272,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 27,
@@ -255,7 +282,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 28,
@@ -264,7 +292,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 29,
@@ -273,10 +302,93 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 30,
+   "phase": "Leitbild",
+   "titel": "Recherche Videos: mind. 15 (Hauptabläufe Bild für Bild) – bisher 7 beauftragt",
+   "status": "offen",
+   "stunden": 3
+  },
+  {
+   "nr": 31,
+   "phase": "Leitbild",
+   "titel": "Recherche Internet: App Store DE/US, alle Hilfeartikel, ≥ 40 Bewertungen (Hälfte 1–3 ★), Foren",
+   "status": "offen",
+   "stunden": 3
+  },
+  {
+   "nr": 32,
+   "phase": "Marke",
+   "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blind bewertet, bis 3 Runden)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude-Vorschläge in Apps/Astrologie/marke/namen-claude.md (Platz 1 Sextant); Astra-Auftrag frage-name-astrologie-1 in der Warteschlange",
+   "stunden": 2
+  },
+  {
+   "nr": 33,
+   "phase": "Marke",
+   "titel": "Markenidee + Logo/App-Symbol (je ≥ 3 SVG Claude und Astra)",
+   "status": "offen",
+   "stunden": 2
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Astra entwirft mit: je Bildschirm ≥ 2 Astra-Varianten + 1 Grundstil, gemeinsame Wahl bis 3 Runden, KI-Look-Prüfung",
+   "status": "offen",
+   "stunden": 3
+  },
+  {
+   "nr": 35,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 4.3 (Astrologie = volle Kategorie) – eigener Nutzen (Himmel per Kamera, Foto-Tagebuch, Gerät-only) in Prüfnotiz belegen",
+   "status": "offen",
+   "stunden": 1
+  },
+  {
+   "nr": 36,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Name/Marke prüfen (DPMA/EUIPO/USPTO, App-Store-Name)",
+   "status": "offen",
+   "stunden": 1
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll fertig",
+   "datum": "2026-12-14",
+   "erledigt": true
+  },
+  {
+   "titel": "Name, Logo, Grundstile gewählt (mit Astra)",
+   "datum": "2026-12-16",
+   "schaetzung": true
+  },
+  {
+   "titel": "Entwürfe Platz 1 je Bildschirm",
+   "datum": "2026-12-18",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-28",
+   "schaetzung": true
+  },
+  {
+   "titel": "8 Sprachen, Prüfung nach Messlatte",
+   "datum": "2027-01-08",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store (Endziel; 4.3-Risiko)",
+   "datum": "2027-01-25",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
@@ -291,6 +403,12 @@
    "datum": "2026-12-14",
    "repo_pfad": "Apps/Astrologie/LEITBILD.md",
    "zweig": "claude/astrologie-leitbild"
+  },
+  {
+   "titel": "Soll-Konzept Fassung 1",
+   "repo_pfad": "Apps/Astrologie/SOLL.md",
+   "zweig": "claude/astrologie-leitbild",
+   "datum": "2026-12-14"
   }
  ]
 }
