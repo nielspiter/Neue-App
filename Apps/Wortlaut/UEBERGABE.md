@@ -2,7 +2,7 @@
 
 ---
 ## Für den Nachfolger (Teil 4) – Vorgänger Teil 3 = session_017o49zAKyqsurxhzGjjjWyj · Stand 15.12. ~00:15 Wien – ZUERST LESEN
-- Auftrag unverändert: koordination/start-konto2/mitschrift.md (cznay1). Wecker „Wecker › Mitschrift (Wortlaut) (stündlich)“ ist auf Teil 4 umgehängt.
+- Auftrag unverändert: koordination/start-konto2/mitschrift.md (cznay1). **Wecker NICHT umgehängt** (Anlegen eines neuen Weckers wurde abgelehnt): trig_01DFBeNyKm854jvVRrFhAXbH weckt weiter Teil 3; Teil 3 bleibt dann still, solange Teil 4 arbeitet. Teil 4 bitte eigenen Wecker anlegen oder die Steuerung umhängen lassen.
 - Nächster Schritt: Astra R3 abholen, dann Hellzeile v8 (To-do am Ende von entwuerfe/abstimmung.md), Blindtest Claude + Astra nach DESIGN_STANDARD §4; parallel Logo-Runde; dann Bau.
 - **Inhaber-Projektstandard Design** (koordination/DESIGN_STANDARD.md, 14.12. 23:25/23:35) hat Vorrang: hell wie Cal AI, keine Grün-/Erdtöne als Grund, keine Serifen/Stempel,
   eine frische Akzentfarbe. Stenoblock (Salbeigrün) ist damit raus, obwohl Claude + Astra sich geeinigt hatten. Astra R2 gestrichen.
