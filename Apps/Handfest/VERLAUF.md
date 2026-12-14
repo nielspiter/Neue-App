@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-14 20:20 · Konto 1 · Stündlicher Wecker (Konto 2 seit > 2 Std. ohne Commit → ein sparsamer Schritt) · Testversion 1.0.0 (2) zu TestFlight hochgeladen (Run 49364250034).
 - 2026-12-14 16:50 · Konto 1 · Auftrag 18:05 („Hat ein Konto-2-Chat in den letzten 2 Stunden … committet? Dann Übergabe pushen und still enden.“) · Konto 2 aktiv (Astra-Abstimmung) → Übergabe geschrieben, Konto 1 ruht.
 - 2026-12-14 16:20 · Konto 2 · Startauftrag koordination/start-konto2/handfest.md („übernimm sofort alle Apps bis Mittwoch 9 Uhr“) · Konto 2 übernimmt Angebote & E-Rechnung (Teil 4, Konto 2).
 - 2026-12-14 16:50 · Konto 1 · Aufträge 15:25/15:40/16:30 (Entwurfs-Frage mit 5 eigenen Grundstilen, Stilregister, Gegenprobe) · Frage-Datei mit 5 Stilen × 7 Bildschirmen × 5 Varianten, Gegenprobe bestanden (1 Stil ersetzt), App auf „Zollstock“ umgestellt, neues Symbol; Prüflauf Build 2.

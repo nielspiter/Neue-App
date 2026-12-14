@@ -67,6 +67,11 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, XRechnung mit KoSIT-Prüfer (Erinnerung erledigt: SendView-Abschnitt „Zahlungserinnerung“ bei Überfälligkeit, Text in 8 Sprachen, PDF hängt an; noch nicht kompiliert); Rückmeldung des Inhabers einarbeiten.
 - Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
 
+## Nachtrag Konto 1 (14.12.2026 ca. 20:20 Wien)
+- **Testversion 1.0.0 (2) auf TestFlight hochgeladen** (Run 49364250034, Stand 0f14659e mit Astra-Runde 1, Zollstock, Logo/Fotos/Unterschrift,
+  Erinnerung; Prüflauf 49330093142 grün). Erster Versuch scheiterte nur an fehlenden Mac-Rechnern bei GitHub, Neustart erfolgreich.
+  Nächste Testversion: `CURRENT_PROJECT_VERSION` auf 3 erhöhen.
+
 ## Übergabe Konto 1 → Konto 2 (14.12.2026 ca. 16:50 Wien, Auftrag 18:05 Lastverteilung)
 Konto 2 hat übernommen (Meldung a3132b1d, Design-Abstimmung mit Astra läuft). Konto 1 ruht für diese App bis Mi 16.12. 9:00.
 Offen aus Konto 1:
