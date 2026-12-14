@@ -134,68 +134,37 @@ struct ContractionTimerView: View {
     private var running: Contraction? { all.first { $0.end == nil } }
     private var done: [Contraction] { all.filter { $0.end != nil } }
 
+    /// Grundstil „Mutterpass“: Notfall-Band oben, Feldleiste der letzten Stunde (5-1-1), Tabelle wie im Vorsorgeheft,
+    /// laufende Zeit und breiter Knopf unten in Daumennähe.
     var body: some View {
-        List {
-            Section {
-                Label(T("ctr.safety"), systemImage: "phone.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
-            } footer: {
-                Text(T("ctr.rule"))
-            }
-            Section {
-                VStack(spacing: 14) {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        VStack(spacing: 4) {
-                            Text(running.map { DurationText.clock(context.date.timeIntervalSince($0.start)) }
-                                 ?? done.first.map { DurationText.clock(context.date.timeIntervalSince($0.start)) } ?? "0:00")
-                                .font(.system(size: 56, weight: .bold, design: theme.fontDesign))
-                                .monospacedDigit()
-                                .foregroundStyle(running == nil ? Color.primary : theme.accent)
-                            Text(running != nil ? T("ctr.during") : (done.isEmpty ? T("ctr.idle") : T("ctr.since")))
-                                .font(theme.font(.subheadline))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    Button(action: toggle) {
-                        Text(running == nil ? T("ctr.start") : T("ctr.stop"))
-                            .font(theme.font(.title3, weight: .bold))
-                            .frame(maxWidth: .infinity, minHeight: 64)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(running == nil ? theme.accent : .orange)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("ctr.safety"))
+                    .font(Pass.body(15, bold: true))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .background(Pass.ink)
+                    .padding(.horizontal, -18)
+                    .accessibilityAddTraits(.isHeader)
+                let hour = ContractionMath.lastHour(all)
+                if !hour.isEmpty { hourFields(hour) }
+                Text(T("ctr.rule")).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                if ContractionMath.suggestsCalling(all) {
+                    Text(T("ctr.call"))
+                        .font(Pass.head(18, relativeTo: .headline))
+                        .foregroundStyle(Pass.stamp)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Pass.stamp, lineWidth: 2))
                 }
-                .padding(.vertical, 8)
+                table
             }
-            let hour = ContractionMath.lastHour(all)
-            if !hour.isEmpty {
-                Section(T("ctr.hour")) {
-                    LabeledContent(T("ctr.count"), value: "\(hour.count)")
-                    if let d = ContractionMath.averageDuration(hour) { LabeledContent(T("ctr.avg.duration"), value: DurationText.clock(d)) }
-                    if let g = ContractionMath.averageInterval(hour) { LabeledContent(T("ctr.avg.interval"), value: DurationText.clock(g)) }
-                }
-            }
-            if ContractionMath.suggestsCalling(all) {
-                Section {
-                    Label(T("ctr.call"), systemImage: "phone.fill")
-                        .font(theme.font(.headline))
-                        .foregroundStyle(theme.accent)
-                }
-            }
-            Section(T("ctr.list")) {
-                if done.isEmpty { Text(T("ctr.empty")).foregroundStyle(.secondary) }
-                ForEach(Array(done.enumerated()), id: \.element.id) { index, item in
-                    HStack {
-                        Text(item.start.formatted(date: .omitted, time: .shortened))
-                        Spacer()
-                        Text(T("ctr.row.duration", DurationText.clock(item.duration ?? 0))).monospacedDigit()
-                        if let gap = ContractionMath.interval(done, at: index) {
-                            Text(T("ctr.row.interval", DurationText.clock(gap))).monospacedDigit().foregroundStyle(.secondary)
-                        }
-                    }
-                    .font(theme.font(.subheadline))
-                }
-            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 12)
         }
+        .background(Pass.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) { clockAndButton }
         .navigationTitle(T("tool.contractions"))
         .toolbar {
             if !all.isEmpty {
@@ -208,6 +177,83 @@ struct ContractionTimerView: View {
                 try? context.save()
             }
         }
+    }
+
+    private func hourFields(_ hour: [Contraction]) -> some View {
+        HStack(spacing: 0) {
+            field(T("ctr.avg.interval"), ContractionMath.averageInterval(hour).map(DurationText.clock) ?? "–")
+            Rectangle().fill(Pass.rule).frame(width: 1)
+            field(T("ctr.avg.duration"), ContractionMath.averageDuration(hour).map(DurationText.clock) ?? "–")
+            Rectangle().fill(Pass.rule).frame(width: 1)
+            field(T("ctr.count"), "\(hour.count)")
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Pass.ink, lineWidth: 1.5))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("ctr.hour"))
+    }
+
+    private func field(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            PassCaption(label).lineLimit(2).minimumScaleFactor(0.8)
+            Text(value).font(Pass.head(26, relativeTo: .title2)).foregroundStyle(Pass.ink).monospacedDigit()
+        }
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var table: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                PassCaption(T("ctr.col.start")).frame(maxWidth: .infinity, alignment: .leading)
+                PassCaption(T("ctr.col.duration")).frame(maxWidth: .infinity, alignment: .leading)
+                PassCaption(T("ctr.col.interval")).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 6)
+            PassRule()
+            if done.isEmpty {
+                Text(T("ctr.empty")).font(Pass.body(15)).foregroundStyle(Pass.mute).padding(.vertical, 10)
+            }
+            ForEach(Array(done.prefix(30).enumerated()), id: \.element.id) { index, item in
+                HStack {
+                    Text(item.start.formatted(date: .omitted, time: .shortened)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(DurationText.clock(item.duration ?? 0)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(ContractionMath.interval(done, at: index).map(DurationText.clock) ?? "–").frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(Pass.body(15))
+                .foregroundStyle(Pass.ink)
+                .monospacedDigit()
+                .padding(.vertical, 8)
+                PassRule(strong: false)
+            }
+        }
+    }
+
+    private var clockAndButton: some View {
+        VStack(spacing: 8) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                VStack(spacing: 0) {
+                    Text(running.map { DurationText.clock(context.date.timeIntervalSince($0.start)) }
+                         ?? done.first.map { DurationText.clock(context.date.timeIntervalSince($0.start)) } ?? "0:00")
+                        .font(Pass.head(52, relativeTo: .largeTitle))
+                        .monospacedDigit()
+                        .foregroundStyle(Pass.ink)
+                    Text(running != nil ? T("ctr.during") : (done.isEmpty ? T("ctr.idle") : T("ctr.since")))
+                        .font(Pass.body(14))
+                        .foregroundStyle(Pass.mute)
+                }
+            }
+            Button(action: toggle) {
+                Text(running == nil ? T("ctr.start") : T("ctr.stop"))
+                    .font(Pass.head(20, relativeTo: .title3))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity, minHeight: 66)
+                    .background(running == nil ? Pass.ink : Pass.stamp, in: RoundedRectangle(cornerRadius: 2))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 6)
+        .background(Pass.background)
     }
 
     private func toggle() {

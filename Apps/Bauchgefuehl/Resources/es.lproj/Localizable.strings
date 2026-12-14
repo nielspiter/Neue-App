@@ -851,3 +851,6 @@
 "home.next.in" = "en %d días";
 "home.next.today" = "hoy";
 "home.next.none" = "Aún no hay citas. Añadir una";
+"ctr.col.start" = "Inicio";
+"ctr.col.duration" = "Duración";
+"ctr.col.interval" = "Intervalo";

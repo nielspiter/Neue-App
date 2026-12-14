@@ -851,3 +851,6 @@
 "home.next.in" = "in %d Tagen";
 "home.next.today" = "heute";
 "home.next.none" = "Noch kein Termin eingetragen. Jetzt eintragen";
+"ctr.col.start" = "Beginn";
+"ctr.col.duration" = "Dauer";
+"ctr.col.interval" = "Abstand";

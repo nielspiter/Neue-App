@@ -851,3 +851,6 @@
 "home.next.in" = "tra %d giorni";
 "home.next.today" = "oggi";
 "home.next.none" = "Nessun appuntamento. Aggiungine uno";
+"ctr.col.start" = "Inizio";
+"ctr.col.duration" = "Durata";
+"ctr.col.interval" = "Intervallo";

@@ -851,3 +851,6 @@
 "home.next.in" = "dans %d jours";
 "home.next.today" = "aujourd’hui";
 "home.next.none" = "Aucun rendez-vous. En ajouter un";
+"ctr.col.start" = "Début";
+"ctr.col.duration" = "Durée";
+"ctr.col.interval" = "Intervalle";

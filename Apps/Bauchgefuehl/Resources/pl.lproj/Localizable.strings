@@ -851,3 +851,6 @@
 "home.next.in" = "za %d dni";
 "home.next.today" = "dziś";
 "home.next.none" = "Brak wizyt. Dodaj teraz";
+"ctr.col.start" = "Początek";
+"ctr.col.duration" = "Czas";
+"ctr.col.interval" = "Odstęp";

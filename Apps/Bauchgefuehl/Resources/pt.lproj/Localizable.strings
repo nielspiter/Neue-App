@@ -851,3 +851,6 @@
 "home.next.in" = "daqui a %d dias";
 "home.next.today" = "hoje";
 "home.next.none" = "Ainda sem consultas. Adicionar agora";
+"ctr.col.start" = "Início";
+"ctr.col.duration" = "Duração";
+"ctr.col.interval" = "Intervalo";

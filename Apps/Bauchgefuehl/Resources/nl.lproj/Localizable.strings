@@ -851,3 +851,6 @@
 "home.next.in" = "over %d dagen";
 "home.next.today" = "vandaag";
 "home.next.none" = "Nog geen afspraak. Nu toevoegen";
+"ctr.col.start" = "Begin";
+"ctr.col.duration" = "Duur";
+"ctr.col.interval" = "Tussentijd";

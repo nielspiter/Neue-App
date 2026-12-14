@@ -851,3 +851,6 @@
 "home.next.in" = "in %d days";
 "home.next.today" = "today";
 "home.next.none" = "No appointment yet. Add one now";
+"ctr.col.start" = "Start";
+"ctr.col.duration" = "Length";
+"ctr.col.interval" = "Interval";
