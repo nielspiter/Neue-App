@@ -315,3 +315,5 @@ Inhaber: „Zugang 1 [ist] der Hauptzugang zur Koordination und soll nicht kompl
 - Konto 2 = Hauptzugang für die Bauarbeit. Es bekommt immer die Masse der Aufgaben, bis ca. 90 %.
 - Wochenrhythmus: Samstag 9:00 bis Mittwoch 11:00 baut Konto 2 fast alles (frisch aufgefüllt). Ab Mittwoch 11:00 bekommt Konto 1 Bauarbeit dazu, bis es ca. 60 % erreicht; Konto 2 baut weiter, solange es Vorrat hat.
 - Die Steuerung in Konto 1 prüft den Verbrauch beider Konten (eigener: get_session rate_limit_info; Konto 2: dessen Zeile in koordination/lebenszeichen/zugang-2.md, die Konto 2 bei jeder Runde mit seinem Prozentwert schreibt) und verschiebt Apps nach dieser Regel über die Auftragsliste in docs/abstimmung/an-zweiten-zugang.md.
+
+- 14.12.2026 ca. 02:30 Wien: Inhaber hat den GitHub-Actions-Rahmen auf 50 $ im Monat gesetzt (Stopp bei Grenze bleibt an). Ziel: 2 Monate Ruhe, auch wenn der Mac aus ist. Windows- und Mac-Läufe im privaten Repo apotheken-gehirn nur wenn nötig; ist der Mac an, laufen Prüfungen dort kostenlos.
