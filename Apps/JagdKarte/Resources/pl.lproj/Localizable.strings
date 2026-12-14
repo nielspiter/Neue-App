@@ -287,3 +287,6 @@
 "me.import" = "Przywróć kopię";
 "me.import.ok" = "Przywrócone wpisy: %d, istniejące pominięto.";
 "me.import.fail" = "Ten plik nie jest kopią Jagd-Karte.";
+"move.button" = "Przesuń";
+"move.title" = "Przesuń urządzenie";
+"move.hint" = "Dotknij nowego miejsca dla „%@”.";

@@ -287,3 +287,6 @@
 "me.import" = "Restaurer une sauvegarde";
 "me.import.ok" = "%d entrées restaurées, entrées existantes ignorées.";
 "me.import.fail" = "Ce fichier n’est pas une sauvegarde de Jagd-Karte.";
+"move.button" = "Déplacer";
+"move.title" = "Déplacer l’installation";
+"move.hint" = "Touche le nouvel emplacement de « %@ ».";

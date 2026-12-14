@@ -287,6 +287,9 @@
  "me.import": "Restaurar copia",
  "me.import.ok": "%d entradas restauradas, las existentes se omitieron.",
  "me.import.fail": "Este archivo no es una copia de Jagd-Karte.",
+ "move.button": "Mover",
+ "move.title": "Mover instalación",
+ "move.hint": "Toca el nuevo lugar de «%@».",
  "plist.NSLocationWhenInUseUsageDescription": "Jagd-Karte muestra tu ubicación en el mapa y la usa para nuevas entradas. Solo se guarda en tu iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de una captura (solo en tu iPhone)."
 }

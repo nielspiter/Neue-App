@@ -287,3 +287,6 @@
 "me.import" = "Restaurar cópia";
 "me.import.ok" = "%d entradas restauradas, as existentes foram ignoradas.";
 "me.import.fail" = "Este ficheiro não é uma cópia da Jagd-Karte.";
+"move.button" = "Mover";
+"move.title" = "Mover instalação";
+"move.hint" = "Toca no novo local de «%@».";

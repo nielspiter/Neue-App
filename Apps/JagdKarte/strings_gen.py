@@ -160,6 +160,8 @@ S = {
  "me.import": ("Sicherung einlesen", "Restore backup"),
  "me.import.ok": ("%d Einträge eingelesen, schon vorhandene übersprungen.", "%d entries restored, existing ones skipped."),
  "me.import.fail": ("Diese Datei ist keine Sicherung der Jagd-Karte.", "This file is not a Jagd-Karte backup."),
+ "move.button": ("Verschieben", "Move"), "move.title": ("Einrichtung verschieben", "Move facility"),
+ "move.hint": ("Tippe auf die neue Stelle von „%@“.", "Tap the new spot for “%@”."),
 }
 
 PLIST = {

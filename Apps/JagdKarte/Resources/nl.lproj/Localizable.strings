@@ -287,3 +287,6 @@
 "me.import" = "Back-up terugzetten";
 "me.import.ok" = "%d items teruggezet, bestaande overgeslagen.";
 "me.import.fail" = "Dit bestand is geen back-up van Jagd-Karte.";
+"move.button" = "Verplaatsen";
+"move.title" = "Voorziening verplaatsen";
+"move.hint" = "Tik op de nieuwe plek voor ‘%@’.";

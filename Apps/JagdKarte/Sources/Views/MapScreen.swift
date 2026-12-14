@@ -48,6 +48,8 @@ struct MapScreen: View {
     @State private var askName = false
     @State private var newName = ""
     @State private var showWind = false
+    /// Gesetzt: nächster Tipp auf die Karte setzt diese Einrichtung an die neue Stelle.
+    @State private var moving: Facility?
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .hybrid }
     private var selected: Facility? { facilities.first { $0.id == selectedID } }
@@ -120,7 +122,9 @@ struct MapScreen: View {
                     MapUserLocationButton()
                 }
                 .onTapGesture(coordinateSpace: .local) { point in
-                    if drawing {
+                    if let f = moving {
+                        if let c = proxy.convert(point, from: .local) { move(f, to: Coord(c)) }
+                    } else if drawing {
                         if let c = proxy.convert(point, from: .local) { draft.append(Coord(c)) }
                     } else {
                         selectedID = nil
@@ -130,7 +134,7 @@ struct MapScreen: View {
                     LongPressGesture(minimumDuration: 0.6)
                         .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
                         .onEnded { value in
-                            guard !drawing, case .second(true, let drag?) = value,
+                            guard !drawing, moving == nil, case .second(true, let drag?) = value,
                                   let c = proxy.convert(drag.location, from: .local) else { return }
                             pressed = Coord(c)
                         }
@@ -139,9 +143,9 @@ struct MapScreen: View {
             .ignoresSafeArea(edges: .top)
 
             VStack(spacing: PremiumMetrics.tight) {
-                if drawing { drawBar } else { topBar }
+                if let f = moving { moveBar(f) } else if drawing { drawBar } else { topBar }
                 Spacer()
-                if !drawing, let s = selected { seatCard(s) }
+                if !drawing, moving == nil, let s = selected { seatCard(s) }
             }
             .padding(.horizontal, PremiumMetrics.outer)
             .padding(.bottom, PremiumMetrics.tight)
@@ -263,6 +267,9 @@ struct MapScreen: View {
                 Spacer()
                 Button { onEntry(.harvest, f.coord, f.id) } label: { Label(T("seat.harvest"), systemImage: "scope") }
                     .buttonStyle(.bordered)
+                Button { moving = f; selectedID = nil } label: { Image(systemName: "arrow.up.and.down.and.arrow.left.and.right") }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(T("move.button"))
                 Button { editing = f } label: { Image(systemName: "pencil") }
                     .buttonStyle(.bordered)
                     .accessibilityLabel(T("facility.edit"))
@@ -314,7 +321,29 @@ struct MapScreen: View {
         .padding(.top, PremiumMetrics.tight)
     }
 
+    private func moveBar(_ f: Facility) -> some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
+            Text(T("move.title")).textRole(.bodyStrong)
+            Text(T("move.hint", f.name)).textRole(.note).foregroundStyle(.secondary)
+            Button(T("common.cancel")) { moving = nil; selectedID = f.id }
+                .buttonStyle(.bordered)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(PremiumMetrics.outer)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius, style: .continuous))
+        .padding(.top, PremiumMetrics.tight)
+    }
+
+    private func move(_ f: Facility, to c: Coord) {
+        f.coord = c
+        f.revierID = reviere.first { Geo.contains($0.boundary, c) }?.id ?? f.revierID
+        try? context.save()
+        moving = nil
+        selectedID = f.id
+    }
+
     private func startDrawing() {
+        moving = nil
         selectedID = nil
         draft = []
         drawing = true

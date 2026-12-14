@@ -287,6 +287,9 @@
  "me.import": "Ripristina backup",
  "me.import.ok": "%d voci ripristinate, quelle esistenti saltate.",
  "me.import.fail": "Questo file non è un backup di Jagd-Karte.",
+ "move.button": "Sposta",
+ "move.title": "Sposta struttura",
+ "move.hint": "Tocca il nuovo punto per «%@».",
  "plist.NSLocationWhenInUseUsageDescription": "Jagd-Karte mostra la tua posizione sulla mappa e la usa per le nuove voci. Viene salvata solo sul tuo iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone)."
 }

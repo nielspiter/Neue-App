@@ -1151,6 +1151,18 @@
   "de": "Diese Datei ist keine Sicherung der Jagd-Karte.",
   "en": "This file is not a Jagd-Karte backup."
  },
+ "move.button": {
+  "de": "Verschieben",
+  "en": "Move"
+ },
+ "move.title": {
+  "de": "Einrichtung verschieben",
+  "en": "Move facility"
+ },
+ "move.hint": {
+  "de": "Tippe auf die neue Stelle von „%@“.",
+  "en": "Tap the new spot for “%@”."
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "Jagd-Karte shows your location on the map and uses it for new entries. It is saved on your iPhone only."
