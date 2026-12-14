@@ -33,8 +33,14 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
 - Runde 20:53 UTC: Prüflauf 49332429589 (erste Fassung) **grün**. -leitbild in -lauf gemergt (9405c9f6) → neuer Prüflauf **49390307278** (Platz 1 + Lowtag + TagMark).
   Astra: Gegenlese-Lauf 49385352801 läuft (nicht parallel starten), unsere Zeilen noch offen. Video-Abgleich (Unter-Agent) → LUECKEN_VIDEOS.md.
 
+- Video-Lücken (LUECKEN_VIDEOS.md, 45 Videos) → Top 5 + Profil „Gespart“ gebaut (Commit 87585362, nicht kompiliert): Versand (`Watch.shipping`,
+  `PriceRules.total`, Abruf aus schema.org shippingDetails), Schnellknöpfe −5/−10/−15 %, Kennzahlen (Ø/Tief/Hoch, Abweichung), Diagramm `chartXSelection`
+  + Zeitraum 1M/3M/Alles, Mitteilungs-Warnzeile + „Geprüft vor X“, Profil „Gespart“ groß. 5 neue Tests. Unsichere Stellen: chartXSelection-Binding,
+  Text-Verkettung mit foregroundColor, notificationSettings() im MainActor.
+- 49390307278 stand bei Commit noch in der Mac-Schlange → 87585362 noch NICHT in -lauf gemergt (Lauf nicht verdrängen).
+
 ## Nächste Schritte (Teil 3, in dieser Reihenfolge)
-1. ERLEDIGT (grün). Jetzt Prüflauf 49390307278 prüfen; bei Fehlern auf -leitbild beheben, wieder in -lauf mergen. Alt: Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
+1. ERLEDIGT (grün). Jetzt Prüflauf 49390307278 prüfen; danach -leitbild (ab 87585362) in -lauf mergen und pushen (neuer Lauf mit Video-Verbesserungen); bei Fehlern auf -leitbild beheben, wieder in -lauf mergen. Alt: Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
    Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,
    -leitbild in -lauf mergen (aktive_apps.txt bleibt „Preiswacht“), Push OHNE [skip ci] → neuer Lauf mit Platz-1-Fassung.
 2. ERLEDIGT (Teil 3): Markenprüfung Lowtag/Lowmark (Websuche EUIPO/USPTO, Domains), Ergebnis in marke/NAMEN.md. Hält Lowtag: Markenidee + ≥ 3 Logo-SVGs (marke/), Blindbewertung,
