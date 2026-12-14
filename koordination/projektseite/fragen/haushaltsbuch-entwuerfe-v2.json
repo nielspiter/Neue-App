@@ -1,0 +1,331 @@
+{
+ "id": "haushaltsbuch-entwuerfe-v2",
+ "projekt": "haushaltsbuch",
+ "titel": "Monatsrest: neue leichte Grundstile und Bildschirme (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern, Vorbild Cal AI, kein Beige“ neu: 4 helle Grundstile (Frühlicht, Glashaus, Himbeerluft, Kobaltluft) und je Bildschirm 5 Entwürfe (der erste zeigt zum Vergleich den Marktführer Finanzguru, er wird nie gebaut). Empfehlung: „Frühlicht“ – reines Weiß, große leichte Zahl für den Monatsrest, Mohn-Koralle nur für „über Plan“, schwarzer Hauptknopf. Wird gerade eingebaut. Astra bewertet dieselben Entwürfe blind und entwirft eigene; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Frühlicht",
+   "inspiration": "Ein frisch gestrichenes, weißes Bad im Morgenlicht: kühle Fliesenfugen, sonst nichts – und eine Mohnblüte auf dem Fensterbrett.",
+   "text": "Reines Weiß, kühles Fugengrau für die wenigen Flächen, Mohn-Koralle nur für „über Plan“ und den Heute-Punkt; Hauptknopf schwarz (Tinte), große Zahlen in Onest 300. Gegenteil des Marktführers (Petrol, weiße Karten auf Grau, Logos im Kreis). Schrift: Onest 300/500 (Zahlen, Titel) + Figtree 400/500/600 (Text)",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/stil-fruehlicht.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": "empfehlung"
+  },
+  {
+   "name": "Glashaus",
+   "inspiration": "Ein Gewächshaus an einem bedeckten Tag: kühles Hellgrau durch Glas, dünne Metallsprossen, frisches Blattgrün.",
+   "text": "Kühles Hellgrau als Grund, weiße Flächen ohne Schatten, Blattgrün (kein Petrol: Farbton 145°) für „im Plan“ und Hauptknopf. Feine 1-px-Sprossen als Gliederung. Schrift: Red Hat Display 300/500 (Zahlen, Titel) + Red Hat Text 400/500 (Text)",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/stil-glashaus.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": ""
+  },
+  {
+   "name": "Himbeerluft",
+   "inspiration": "Ein weißer Joghurtbecher mit einem Löffel Himbeermark: viel Weiß, ein einziger kräftiger Farbtupfer.",
+   "text": "Weiß mit kühlem Grau, Himbeere als einzige Farbe (Hauptknopf, Heute, über Plan), Bricolage Grotesque in 300 gibt den Zahlen eigenen Charakter ohne Gewicht. Schrift: Bricolage Grotesque 300/500 (Zahlen, Titel) + Albert Sans 400/500/600 (Text)",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/stil-himbeere.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": ""
+  },
+  {
+   "name": "Kobaltluft",
+   "inspiration": "Ein Notizblock mit Millimeterpapier-Grau und ein Kobalt-Fineliner: technisch, sehr fein, sehr hell.",
+   "text": "Kühles Fast-Weiß, Kobalt (nicht Ultramarin/Archivo, nicht Petrol) nur für Markierungen, Geist in 200 für sehr leichte große Zahlen; Hauptknopf in Kobalt, „über Plan“ in Ziegelrot. Schrift: Geist 200/400 (Zahlen, Titel) + Instrument Sans 400/500/600 (Text)",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/stil-kobaltluft.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": ""
+  }
+ ],
+ "stile_bild": "Apps/Monatsrest/entwuerfe/bilder/stile-monat.jpg",
+ "zweig": "claude/haushaltsbuch-leitbild",
+ "bildschirme": [
+  {
+   "titel": "Monat (Start)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Finanzguru Übersicht)",
+     "text": "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): Gesamtsaldo der Konten, runde weiße Karten für Konten, Prognose-Kurve, Budget-Balken, letzte Umsätze.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/monat-1.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Leichte Zahl + Tagesstreifen",
+     "text": "Statt Kontostand und Kartenstapel: eine große, leichte Monatsrest-Zahl, „pro Tag noch“ als Marke, feiner Tagesstreifen mit 31 Säulen und ein Bon-Knopf am Daumen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/monat-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Pro Tag zuerst + Gläser",
+     "text": "Statt Saldo steht „pro Tag noch“ riesig oben; Töpfe als vier fein gezeichnete Gläser mit Heute-Strich.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/monat-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Monats-Lineal",
+     "text": "Statt Karten ein einziges Lineal fix · ausgegeben · Rest über die Breite, darunter der Tagesstreifen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/monat-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Rechnung von oben nach unten",
+     "text": "Statt Saldo die Rechnung als Zeilen (rein − fix − ausgegeben = Rest), Tagesstreifen auf grauer Fläche.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/monat-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Ausgabe tippen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Money Manager / Bargeldkonto)",
+     "text": "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): Reiter Einnahme/Ausgabe/Umbuchung, Zeilen Datum, Konto, Kategorie, Betrag, Notiz, dann „Speichern“ – 5–6 Tipps.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/tippen-1.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Große Zahl, Topf-Tipp speichert",
+     "text": "Statt Formular und Speichern-Knopf: nur die große, leichte Zahl und eine Topf-Reihe – ein Tipp auf den Topf speichert (3 Tipps), mit „danach pro Tag“.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/tippen-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Topf-Liste unter dem Betrag",
+     "text": "Statt Kategorie-Feld eine Topf-Liste mit Restbetrag, passender Topf oben.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/tippen-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Mehrere Beträge",
+     "text": "Statt einem Betrag ein Rechenstreifen: mehrere Beträge, eine Summe, ein Topf.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/tippen-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Ein Satz",
+     "text": "Statt Feldern schreibt man „6,40 Café Ufer“, die App erkennt Betrag, Topf und Tag.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/tippen-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Bon gelesen (KI-Ergebnis)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Finanzguru Umsatz-Detail)",
+     "text": "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): Finanzguru liest keine Bons; nachgezeichnet ist sein Umsatz-Detail: Logo im Kreis, Betrag, Zeilen, Karten für Vertrag und Beleg.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/bon-1.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Bon neben Ergebnis + Posten-Streifen",
+     "text": "Statt Detailkarte: der Bon schräg links, rechts jedes Feld mit „gut lesbar“/„bitte prüfen“, darunter ein feiner Posten-Streifen nach Topf und „Stimmt“.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/bon-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Posten abhaken",
+     "text": "Statt einer Kategorie: jeder Posten mit Haken, daraus zwei Buchungen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/bon-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Foto mit Nummern",
+     "text": "Statt Logo und Zeilen: das Foto groß mit nummerierten Fundstellen und gleichen Nummern in der Liste.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/bon-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Eine Frage",
+     "text": "Statt allem auf einmal eine Frage „Bei Markt am Eck bezahlt? 13,80 €“ mit Ja/Nein.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/bon-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Buchungen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Finanzguru Umsätze)",
+     "text": "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): Suchfeld, Filter-Chips, je Tag eine weiße Karte mit Logo-Kreisen und Beträgen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/buchungen-1.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Tage mit Tagesbalken",
+     "text": "Statt Karten mit Logos: offene Tagesabschnitte ohne Kästen, Tagessumme rechts (über Plan farbig), unter jedem Tag ein feiner Balken gegen den Tagesplan.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/buchungen-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Wochenleiste + Tag",
+     "text": "Statt endloser Liste eine Wochenleiste mit Tagessäulen, darunter der gewählte Tag.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/buchungen-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Nach Topf",
+     "text": "Statt nach Tag nach Topf gruppiert, Summe je Topf.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/buchungen-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Zeitstrahl",
+     "text": "Statt Karten ein feiner senkrechter Zeitstrahl, gefüllter Punkt = Bon.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/buchungen-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Töpfe",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Finanzguru Budgets)",
+     "text": "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): Ring „Noch verfügbar“ oben, Budgets mit Kreis-Symbol und Fortschrittsbalken, „Budget anlegen“.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/toepfe-1.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Gläser mit Heute-Strich",
+     "text": "Statt Ring und Balkenliste: fünf fein gezeichnete Gläser, Füllung = was noch drin ist, gestrichelter Heute-Strich, darunter „je Tag noch“ und November.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/toepfe-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Feine Balken mit Heute-Strich",
+     "text": "Statt Ring dünne Balken je Topf mit einem Strich für heute.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/toepfe-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Ein Glas groß",
+     "text": "Statt Ring ein gewählter Topf groß als Glas, die anderen klein darunter.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/toepfe-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Gegen November",
+     "text": "Statt Ring je Topf zwei feine Balken (November, Dezember) und die Topf-Grenze.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/toepfe-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Fix (Fixkosten und Verträge)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Finanzguru Verträge)",
+     "text": "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): Summe in Karte, Umschalter Ausgaben/Einnahmen, Vertragsliste mit Logo-Kreisen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/fix-1.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Monats-Linie + kommt noch/bezahlt",
+     "text": "Statt Logo-Liste eine feine Monatslinie mit den Abbuchungstagen und Heute-Strich, darunter „kommt noch“ und „bezahlt“ getrennt, Kündigungsfrist farbig.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/fix-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Kalender",
+     "text": "Statt Liste ein heller Monatskalender mit Beträgen an den Abbuchungstagen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/fix-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Jahressumme",
+     "text": "Statt Monatsliste jede Fixkoste × 12 mit feinem Balken.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/fix-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kündigungsfristen",
+     "text": "Statt nach Betrag nach nächster Frist sortiert, Tage bis zur Frist groß.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/fix-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Profil",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Finanzguru Mehr)",
+     "text": "So macht es der Marktführer (nur Vergleich, wird nie gebaut, neutral in Grau): Nutzerkonto mit E-Mail, Gruppen-Karten mit Symbolen im Kreis, „Abmelden“.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/profil-1.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Dein Monat als Satz",
+     "text": "Statt Nutzerkonto und Symbolkreisen ein Satz über den eigenen Monat (Unterstrichenes antippen), darunter offene Zeilen ohne Karten, Abo ehrlich ausgeschrieben.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/profil-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Graue Gruppen",
+     "text": "Statt Konto oben drei graue Gruppen (Monat, Daten, Abo) wie in den iPhone-Einstellungen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/profil-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Abo oben",
+     "text": "Statt Konto das Abo-Angebot oben in feinem Rahmen, darunter Zeilen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/profil-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Aufklappbar",
+     "text": "Statt Kartengruppen aufklappbare Abschnitte mit Kurzstand rechts.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/profil-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Anders wählen (bitte Stil/Variante nennen)"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "erledigt",
+ "datum": "2026-12-14"
+}
