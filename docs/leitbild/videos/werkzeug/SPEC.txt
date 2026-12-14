@@ -1,0 +1,46 @@
+Astrologie	Astrologie	Co–Star	Nebula · The Pattern
+Autolupe	Autolupe	carVertical	CARFAX · AutoDNA
+Bauchgefuehl	Bauchgefuehl	Pregnancy+	What to Expect · BabyCenter
+BibelGlaube	BibelGlaube	YouVersion	Hallow · Glorify
+Blattkunde	Blattkunde	PictureThis	PlantNet · Flora Incognita
+Blutdruck	Blutdruck	SmartBP	Qardio · Blutdruck App (Folkerts)
+Fundwert	Fundwert	AntiqSnap	Curio · WorthPoint
+Haltungscheck	Haltungscheck	Hevy	Strong · Fitbod
+Handfest	Handfest	Invoice Simple	Invoice2go · sevdesk
+Hausakte	Hausakte	CamScanner	Adobe Scan · Genius Scan
+JagdKarte	JagdKarte	Jagdgefährte	onX Hunt · HuntStand
+Kartenwert	Kartenwert	CoinSnap	Collectr · Ludex
+Lichtprobe	Lichtprobe	CapCut	VN · InShot
+Lichtung	Lichtung	Cleanup	CleanMyPhone · Clever Cleaner
+MedizinWissen	MedizinWissen	AMBOSS	UpToDate · Medscape
+Mitschrift	Mitschrift	Otter	Plaud · Notta
+Nachgefragt	Nachgefragt	ChatGPT	Gemini · Copilot
+Notenpult	Notenpult	Simply Piano	Yousician · flowkey
+Paketlotse	Paketlotse	pkge	Parcel · 17TRACK
+Rezeptheft	Rezeptheft	ReciMe	Paprika · Mela
+Rotstift	Rotstift	Gauth	Photomath · Brainly
+SchlafTagebuch	SchlafTagebuch	Sleep Cycle	Pillow · SleepScore
+Wegbuch	Wegbuch	Driversnote	MileIQ · Vimcar
+Wohnidee	Wohnidee	Home AI	AI Decor/Interior AI · REimagine
+Zutatenklar	Zutatenklar	Yuka	CodeCheck · Open Food Facts
+Zyklus	Zyklus	Flo	Clue · Natural Cycles
+Depotlupe	Depotlupe	TradingView	getquin · Parqet
+Pendelplan	Pendelplan	OurFamilyWizard	TalkingParents · 2houses
+Monatsrest	Monatsrest	Finanzguru	YNAB · Money Manager
+Verabredet	Verabredet	Tinder	Hinge · Bumble
+Wortfang	Wortfang	Duolingo	Babbel · Busuu
+Preiswacht	Preiswacht	idealo	Keepa · Geizhals
+Heimtunnel	Heimtunnel	NordVPN	ExpressVPN · Surfshark
+Zeilenweise	Zeilenweise	iTranslate	Google Übersetzer · Transkribus
+Hausrunde	Hausrunde	Strava	Komoot · Runna
+Schaltpult	Schaltpult	Universal TV Remote	TV Remote Universal Control · SmartThings
+Vorfahrt	Vorfahrt	theorie24	Fahren Lernen · Zutobi
+Startbahn	Startbahn	Flighty	Flightradar24 · FlightAware
+Mitklage	Mitklage	Settlemate	ClaimMoney · Flightright
+Fangbuch	Fangbuch	Fishbrain	Fishangler · FishVerify
+Wandklar	Wandklar	Schimmel-Apps	Testo Smart · Mold Busters
+GainPlate	GainPlate	Cal AI	MacroFactor · MyFitnessPal
+Wiederwert	Wiederwert	Vinted	Kleinanzeigen · eBay
+Baukasten-Apotheke	Baukasten-Apotheke	CGM LAUER WINAPO	Pharmatechnik IXOS · AWINTA (Funktionslogik)
+Baukasten-Friseur	Baukasten-Friseur	Salonized	Shore · Fresha/Treatwell (Funktionslogik)
+Baukasten-Kern	Baukasten-Kern	lexoffice/sevDesk/Odoo/HubSpot u. a.	Ergänzung auf 75 (Funktionslogik)

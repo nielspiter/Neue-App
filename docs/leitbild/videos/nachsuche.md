@@ -282,6 +282,30 @@ Ablage: `docs/leitbild/videos/BibelGlaube/`.
 | 25 | YouVersion Reading Plan Date Correction | https://www.youtube.com/watch?v=renHsXkHGrQ | Leseplan Datum korrigieren |
 | 26 | YouVersion Bible App Review | https://www.youtube.com/watch?v=fhaLS0A4Qxg | Testbericht |
 | 27 | Cómo usar YOUVERSION desde cero? (App de la Biblia) | https://www.youtube.com/watch?v=QS51_bM0h6I | Rundgang von Null (spanisch) |
+| 28 | Hallow App Walkthrough | https://www.youtube.com/watch?v=e2DH8d_Mh0A | Nr. 2 Hallow: Rundgang durch die App |
+| 29 | Hallow App Demo | https://www.youtube.com/watch?v=9YGgaaMwCpo | Nr. 2 Hallow: Vorführung der App |
+| 30 | 1-minute Hallow App demo | https://www.youtube.com/watch?v=COHNC7POWtI | Nr. 2 Hallow: Kurzvorführung in einer Minute |
+| 31 | Hallow App Explained - What to Expect | https://www.youtube.com/watch?v=SHArShCpHGs | Nr. 2 Hallow: Erklärung, was einen in der App erwartet |
+| 32 | How To Switch Plans on Hallow App Without Issues | https://www.youtube.com/watch?v=mr3DoAhqEXk | Nr. 2 Hallow: Abo-Pläne wechseln (Abo/Bezahlseite) |
+| 33 | How To Cancel Hallow App Subscription (2026) - Full Guide | https://www.youtube.com/watch?v=S8MAWPxAZXY | Nr. 2 Hallow: Abo kündigen (Abo/Bezahlseite) |
+| 34 | How to cancel your Hallow trial or subscription (website) | https://www.youtube.com/watch?v=XC8LYtdyEBc | Nr. 2 Hallow: Probezeit/Abo kündigen |
+| 35 | How To Solve Hallow Subscription Problem Quickly | https://www.youtube.com/watch?v=ZtcCNBM_xxQ | Nr. 2 Hallow: Abo-Probleme, Premium freischalten |
+| 36 | Get Started with the Hallow App this Advent! | https://www.youtube.com/watch?v=n3-vp1_n61I | Nr. 2 Hallow: Einstieg, erste Schritte |
+| 37 | Magdalen's Hallow Community Tutorial | https://www.youtube.com/watch?v=3-d8qAWlOlc | Nr. 2 Hallow: Anleitung Gemeinschafts-/Gruppenfunktionen |
+| 38 | Hallow - App Review - Is It Any Good? | https://www.youtube.com/watch?v=LT8apyWrBrg | Nr. 2 Hallow: Review mit Bewertung |
+| 39 | HALLOW APP REVIEW | https://www.youtube.com/watch?v=mPGP-FFQNYI | Nr. 2 Hallow: Review |
+| 40 | I tried MAGA's favorite prayer app - It was weirder than I expected | https://www.youtube.com/watch?v=RTSq--6OP5M | Nr. 2 Hallow: kritischer Selbstversuch |
+| 41 | Hallow - Die Gebetsapp von JD Vance und Peter Thiel | https://www.youtube.com/watch?v=DoMHKsTgYuI | Nr. 2 Hallow: deutscher Bericht über die App |
+| 42 | How to Download & Install Hallow Meditation & Prayer App 2025 | https://www.youtube.com/watch?v=J0Xo0aFiX-k | Nr. 2 Hallow: Installation und Start |
+| 43 | GLORIFY - Daily Devotional App: How it works & What to Expect | https://www.youtube.com/watch?v=qRzgDONwkhM | Nr. 3 Glorify: Rundgang, wie die App funktioniert |
+| 44 | GLORIFY APP-YOUR DAILY WORSHIP REVIEW | https://www.youtube.com/watch?v=OUemI5Cwnz8 | Nr. 3 Glorify: Review |
+| 45 | Check out Glorify for daily devotionals #glorify | https://www.youtube.com/watch?v=Rm62cDRELeE | Nr. 3 Glorify: offizieller Kurzclip mit App-Bildschirm |
+| 46 | There's so much to discover on the Glorify App! | https://www.youtube.com/watch?v=6JCRrjSUoSg | Nr. 3 Glorify: offizieller Kurzclip: Funktionen im Überblick |
+| 47 | Stay Grounded In Your Faith on Glorify, the #1 Daily Devotional app | https://www.youtube.com/watch?v=E4yks5RyyCk | Nr. 3 Glorify: offizieller Werbeclip |
+| 48 | Do today's devotional in the Glorify App - power of community | https://www.youtube.com/watch?v=wxjAA0iyfEE | Nr. 3 Glorify: tägliche Andacht in der App |
+| 49 | Do today's devotional in the Glorify App - layers of God's salvation | https://www.youtube.com/watch?v=pM3BQidSylc | Nr. 3 Glorify: tägliche Andacht in der App |
+| 50 | Do today's devotional in the Glorify App - community (2) | https://www.youtube.com/watch?v=d-fkyDSOXFg | Nr. 3 Glorify: tägliche Andacht in der App |
+| 51 | Join us in today's prayer from the Glorify App | https://www.youtube.com/watch?v=_1-E0IKMVo4 | Nr. 3 Glorify: Tagesgebet aus der App |
 
 ## 2026-12-14 | Blattkunde (Ordner Blattkunde) | Leitbild PictureThis (Pflanzen bestimmen), Abgleich PlantNet, Flora Incognita
 
@@ -313,6 +337,31 @@ Ablage: `docs/leitbild/videos/Blattkunde/`.
 | 27 | PictureThis App Explained in 1 Minute | https://www.youtube.com/watch?v=DOE1YvKrM2Q | Kurzüberblick Funktionen |
 | 28 | Cancel PictureThis Premium Free Trial Easy! | https://www.youtube.com/watch?v=srfDF3Jxj8U | Abo kündigen / Abo-Bildschirm |
 | 29 | The EASIEST Way to Identify Weeds & Plants | https://www.youtube.com/watch?v=MQcmXhdvTzY | Unkraut erkennen |
+| 30 | Plantnet Tutorial | https://www.youtube.com/watch?v=wdUkCMRD044 | Nr. 2 PlantNet: Anleitung Pflanze bestimmen |
+| 31 | How to use the PlantNet app | https://www.youtube.com/watch?v=x7JmeMu0kLw | Nr. 2 PlantNet: Schritt-für-Schritt-Anleitung |
+| 32 | Install and use Pl@ntNet on your mobile | https://www.youtube.com/watch?v=zElR9ZOafA4 | Nr. 2 PlantNet: offiziell: Installation und Nutzung am Handy |
+| 33 | Pl@ntNet Mobile App tutorial video | https://www.youtube.com/watch?v=me5Mut26Fdk | Nr. 2 PlantNet: Tutorial Handy-App |
+| 34 | Plantnet App - Pflanzen kostenlos erkennen | https://www.youtube.com/watch?v=uDM6l4eoSyA | Nr. 2 PlantNet: deutsche Kurzvorstellung |
+| 35 | Pflanzen bestimmen mit der App PlantNet. So gehts! | https://www.youtube.com/watch?v=3OMPbFRWBjY | Nr. 2 PlantNet: deutsche Anleitung, Foto oder Galerie |
+| 36 | Android: Plantnet App benutzen | https://www.youtube.com/watch?v=WrnlpXjvsgY | Nr. 2 PlantNet: deutsche Anleitung Android |
+| 37 | Vorstellung Pl@net App - Pflanzen Bestimmungs-App | https://www.youtube.com/watch?v=UEE7a2p3f9s | Nr. 2 PlantNet: deutsche Vorstellung |
+| 38 | PlantNet App Review! 38 Plants identified! | https://www.youtube.com/watch?v=eegAadogtT8 | Nr. 2 PlantNet: Review mit vielen Testpflanzen |
+| 39 | Plantnet Plant Identification App Review - Does it Work? | https://www.youtube.com/watch?v=ZX945BlNp90 | Nr. 2 PlantNet: Review/Test |
+| 40 | Plant Net App Review - How to use plant net app on your phone | https://www.youtube.com/watch?v=rNLVl4DDcqM | Nr. 2 PlantNet: Review und Bedienung |
+| 41 | TESTED! 9 PLANT ID APPS REVIEWED! How accurate are they? | https://www.youtube.com/watch?v=qfmRKmOzUxw | Nr. 2 PlantNet: Vergleichstest mehrerer Pflanzen-Apps |
+| 42 | scan plants and get identified!! PLANTNET app review | https://www.youtube.com/watch?v=1gc5P19iiAY | Nr. 2 PlantNet: Review |
+| 43 | How to Identify plants name using plant net app | https://www.youtube.com/watch?v=yfg386Aeyfw | Nr. 2 PlantNet: Anleitung Bestimmung |
+| 44 | Plantnet App Usage | https://www.youtube.com/watch?v=3tJyuluLcFU | Nr. 2 PlantNet: Bedienung |
+| 45 | Flora Incognita - automatisch Pflanzen bestimmen. | https://www.youtube.com/watch?v=HGXFrRkFgfE | Nr. 3 Flora Incognita: deutsche Vorführung |
+| 46 | Important function in the Flora Incognita app | https://www.youtube.com/watch?v=uHuIIHB-czs | Nr. 3 Flora Incognita: offiziell: wichtigste Funktionen (EN) |
+| 47 | Pflanzen bestimmen per App - Mit Flora Incognita | https://www.youtube.com/watch?v=hUBFbbCP6M0 | Nr. 3 Flora Incognita: deutsche Anleitung |
+| 48 | Quick Look: Flora Incognita App Review | https://www.youtube.com/watch?v=N1q70_w5di8 | Nr. 3 Flora Incognita: Review |
+| 49 | The Flora Incognita app - automated plant identification | https://www.youtube.com/watch?v=-vTZqE7mu60 | Nr. 3 Flora Incognita: offizielle Vorstellung (EN) |
+| 50 | The Flora Incognita App - automated plant species identification (with subtitle) | https://www.youtube.com/watch?v=-9iuHT1x0Xw | Nr. 3 Flora Incognita: offizielle Vorstellung (EN, Untertitel) |
+| 51 | Die Flora Incognita App - automatische Pflanzenbestimmung | https://www.youtube.com/watch?v=dY-cvntAkUU | Nr. 3 Flora Incognita: offizielle Vorstellung (DE) |
+| 52 | Flora Incognita - automatische Pflanzenbestimmung (mit Untertitel) | https://www.youtube.com/watch?v=Is28HHzV6_4 | Nr. 3 Flora Incognita: offizielle Vorstellung (DE, Untertitel) |
+| 53 | Automatische Pflanzenbestimmung mit Flora Incognita | https://www.youtube.com/watch?v=8hTW_EY_Y_U | Nr. 3 Flora Incognita: deutsche Vorführung |
+| 54 | Pflanzenbestimmung mit Flora Incognita - nicht nur für Imker | https://www.youtube.com/watch?v=h5FYS5_ZdPw | Nr. 3 Flora Incognita: deutsche Vorführung im Feld |
 
 ## 2026-12-14 | Blutdruck (Ordner Blutdruck) | Leitbild SmartBP, „Blutdruck App“ (Folkerts), Qardio, Blood Pressure Monitor apps
 
@@ -337,6 +386,31 @@ Ablage: `docs/leitbild/videos/Blutdruck/`.
 | 19 | Manage your Hypertension Patients with SmartBP | https://www.youtube.com/watch?v=r3TT8Vg48UQ | Teilen mit Praxis |
 | 20 | Stay on top of your blood pressure with SmartBP | https://www.youtube.com/watch?v=D5fn9qEEAlc | Kurzvorstellung (Short) |
 | 21 | 4 Best Blood Pressure Monitor Apps for iPhone | https://www.youtube.com/watch?v=7vL0xAB_8yY | Vergleich (SmartBP-Teil) |
+| 22 | How to use the Qardio Arm Smart Blood Pressure Monitor? User Guide | https://www.youtube.com/watch?v=LgQHPT8LIwI | Nr. 2 Qardio: Anleitung mit App |
+| 23 | QardioArm Video Guide - Turn On, Off & Pairing | https://www.youtube.com/watch?v=ls4uh4ObF9M | Nr. 2 Qardio: offiziell: Koppeln mit der App |
+| 24 | QardioArm Video Guide - How To Take Your Measurement | https://www.youtube.com/watch?v=da3qert1_Hc | Nr. 2 Qardio: offiziell: Messung in der App |
+| 25 | New Qardio+ | https://www.youtube.com/watch?v=iCPS7u0FJiU | Nr. 2 Qardio: offiziell: Qardio+ (Berichte, Medikamente) |
+| 26 | Qardio Arm Blutdruckmessgerät - Unpacking, Anwendung, erstes Resümee | https://www.youtube.com/watch?v=-AR-ScD_mKs | Nr. 2 Qardio: deutsches Review mit App |
+| 27 | QardioArm Wireless Blood Pressure Monitor Review - Smart BPM! | https://www.youtube.com/watch?v=LOs24BQbkd8 | Nr. 2 Qardio: Review |
+| 28 | QardioArm Smart & Wireless Blood Pressure Monitor Review | https://www.youtube.com/watch?v=McQ0Ja47sU8 | Nr. 2 Qardio: Review, App-Einrichtung |
+| 29 | QARDIOARM Smart Blood Pressure Monitor unboxing and review | https://www.youtube.com/watch?v=Ceja2TFUFT4 | Nr. 2 Qardio: Auspacken und Review mit App |
+| 30 | QardioArm Review: Features and Performance Explained | https://www.youtube.com/watch?v=MucKiUeoX_U | Nr. 2 Qardio: Review |
+| 31 | QardioArm and QardioBase Review | https://www.youtube.com/watch?v=PHnrLZyGPG4 | Nr. 2 Qardio: Review Blutdruck + Waage in der App |
+| 32 | QardioArm Review - Best Wireless Blood Pressure Monitor | https://www.youtube.com/watch?v=UrngkG1eC_E | Nr. 2 Qardio: Review |
+| 33 | Is the QardioArm a good blood pressure monitor? | https://www.youtube.com/watch?v=bRQEfRan7ps | Nr. 2 Qardio: kritisches Review |
+| 34 | Tech For Heart Wellness (Part 1) - Qardio ARM review | https://www.youtube.com/watch?v=H9QI_lL5b8g | Nr. 2 Qardio: Review |
+| 35 | QardioArm: The Smart Blood Pressure Monitor You Will Actually Use. | https://www.youtube.com/watch?v=1Tm9aZ_SBLg | Nr. 2 Qardio: Review |
+| 36 | Kostenlose App Blutdruck Werte Monitoring | https://www.youtube.com/watch?v=wKlm1o0QRpE | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsche Blutdruck-Tagebuch-App (Android) vorgeführt |
+| 37 | Blutdruck überwachen per App | https://www.youtube.com/watch?v=LLvwL9YWwFo | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutscher Beitrag Blutdruck per App |
+| 38 | Die meistverkaufte Blutdruck-App liefert falsche Werte | https://www.youtube.com/watch?v=KDmYT53e2lY | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutscher Bericht, Warnung vor Mess-Apps |
+| 39 | OMRON Connect App für Bluetooth-Geräte | https://www.youtube.com/watch?v=vAhyUZ-spiM | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsche Vorführung OMRON-Tagebuch-App |
+| 40 | OMRON connect App | https://www.youtube.com/watch?v=L7CiZYXb9HI | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsche Vorführung Werte-Übersicht |
+| 41 | OMRON M7 Intelli IT Connectivity Deutsch | https://www.youtube.com/watch?v=XUYkUjeXgaI | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsch: Werte vom Messgerät in die App |
+| 42 | Blutdruckmessung mit automatischer App-Übertragung | https://www.youtube.com/watch?v=ItvWWo1sTKw | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsch: Beurer-Messgerät mit App |
+| 43 | Kabellose Blutdruckmessung am Oberarm inkl. App | https://www.youtube.com/watch?v=4AMbWYswOJI | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsch: Messgerät mit App |
+| 44 | [DE] Withings, das smarte Blutdruckmessgerät - iPhone, iPad | https://www.youtube.com/watch?v=91WW-b-Kvfg | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsch: Withings-App am iPhone |
+| 45 | Einrichtung des Hilo Blutdruck Messbands (mit Manschette & App) - Teil 2 | https://www.youtube.com/watch?v=Cymkzt1PAu8 | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), deutsche Einrichtung mit App |
+| 46 | Best Free Blood Pressure Diary App for Android | https://www.youtube.com/watch?v=_9X-g23ospE | Nr. 3 Blutdruck App: Ersatz (Folkerts-App nicht gefunden), englisch: Tagebuch-App vorgeführt |
 
 ## 2026-12-14 | Fangbuch (Ordner Fangbuch) | Leitbild Fishbrain (Angel-App), Abgleich Fishangler, Anglerapp deutsch
 
@@ -390,6 +464,21 @@ Ablage: `docs/leitbild/videos/Fundwert/`.
 | 15 | Can Google Lens Identify Antique Pottery? | https://www.youtube.com/watch?v=bGH0lWZ861Y | Test Erkennung Keramik |
 | 16 | How to Research the Value of your Vintage or Antique Items | https://www.youtube.com/watch?v=3kgph92pXdA | Wertrecherche Ablauf |
 | 17 | Find your VINYL record and collectable values in seconds!! Pluuto | https://www.youtube.com/watch?v=D1_a02jTg0I | Abgleich Pluuto |
+| 18 | Worthpoint Android App Hands On Review, Is it Worth It? | https://www.youtube.com/watch?v=PmOBsPbthjU | Nr. 3 WorthPoint: Handy-App im Praxistest, Bedienung und Abo-Frage |
+| 19 | Is Worthpoint WORTH It? Hands-On Review | https://www.youtube.com/watch?v=OWCcqNdtL3A | Nr. 3 WorthPoint: Hands-on-Review mit Bildschirm, lohnt sich das Abo |
+| 20 | What is WorthPoint and How To Use it - Is It Worth it? | https://www.youtube.com/watch?v=fMRo4T4x8KM | Nr. 3 WorthPoint: Was es ist, Bedienung, Preis-Einschätzung |
+| 21 | How to use WorthPoints Worthopedia with Cari Cucksey | https://www.youtube.com/watch?v=T0tyyzNNYwM | Nr. 3 WorthPoint: Preisdatenbank Worthopedia Schritt für Schritt |
+| 22 | 3 Steps to Find Your Hidden Wealth | https://www.youtube.com/watch?v=_NWtgmXAS4k | Nr. 3 WorthPoint: offizielle Kurzanleitung in 3 Schritten zur Wertsuche |
+| 23 | How to Fine Tune Search on WorthPoint.com | https://www.youtube.com/watch?v=j2foOsiz_VQ | Nr. 3 WorthPoint: Suche eingrenzen, Filter |
+| 24 | WorthPoint M.A.P.S. | https://www.youtube.com/watch?v=zfWFlsmUgNA | Nr. 3 WorthPoint: Marken-/Stempel-Bestimmung (Marks-Bereich) |
+| 25 | Marks and Library Welcome Video | https://www.youtube.com/watch?v=TFYm49BoKCc | Nr. 3 WorthPoint: Rundgang Marks und Bibliothek (alt) |
+| 26 | How to use the WorthPoint Vault - Beta | https://www.youtube.com/watch?v=xsBkE5eal3Y | Nr. 3 WorthPoint: Sammlung im Vault anlegen und verwalten |
+| 27 | How To Price Rare Items To Sell On Ebay Using Worthpoint Tutorial | https://www.youtube.com/watch?v=ztZTD0XBqoo | Nr. 3 WorthPoint: Bildschirm-Tutorial Preisfindung für eBay |
+| 28 | How to list an item on eBay Directly from WorthPoint.com | https://www.youtube.com/watch?v=fUGs08pMTEE | Nr. 3 WorthPoint: aus der Recherche direkt bei eBay einstellen |
+| 29 | Shop an ONLINE AUCTION w/ Me, Price Research with WorthPoint | https://www.youtube.com/watch?v=4Tor9qVaTEU | Nr. 3 WorthPoint: Praxis: Verkaufspreise vor dem Bieten nachschlagen |
+| 30 | Worthpoint Price Guide Review | https://www.youtube.com/watch?v=EIg6Znt5-LM | Nr. 3 WorthPoint: Review des Preisführers |
+| 31 | Worthpoint is it worth it? Help with pricing items on Ebay | https://www.youtube.com/watch?v=fb6icEkbCxA | Nr. 3 WorthPoint: Händler-Sicht, Preise und Abo-Kosten |
+| 32 | WorthPoint Overview | https://www.youtube.com/watch?v=Q6lqI6gLP_M | Nr. 3 WorthPoint: offizieller Überblick über die Funktionen |
 
 ## 2026-12-14 | GainPlate (Kalorien) (Ordner GainPlate) | Leitbild Cal AI (calorie tracker), Abgleich MacroFactor, MyFitnessPal Foto
 
@@ -761,6 +850,36 @@ Ablage: `docs/leitbild/videos/JagdKarte/`.
 | 25 | MyHunt app - Tutorial - Cómo crear un Territorio | https://www.youtube.com/watch?v=2zZMwgIZUHE | Revier anlegen (ES) |
 | 26 | MYHUNT app es tu nuevo compañero de caza digital. | https://www.youtube.com/watch?v=45hm5i6YNmQ | App-Vorstellung (ES) |
 | 27 | Huntstand vs MyHunt/MyFieldsports: battle of the hunting apps | https://www.youtube.com/watch?v=Yasci7Ziktw | Vergleichstest |
+| 28 | OnX Hunt App Review: Should You Get It? | https://www.youtube.com/watch?v=z70C4V3Fwu8 | Nr. 2 onX Hunt: Review der Handy-App, Kauf-Empfehlung |
+| 29 | OnX Hunt maps Deep Dive Review - Is it Worth the Premium price? | https://www.youtube.com/watch?v=RMms_N9zzts | Nr. 2 onX Hunt: ausführlicher Test, Premium-Preis lohnt sich? |
+| 30 | onX Hunt Memberships | https://www.youtube.com/watch?v=auiU1XeuN4Q | Nr. 2 onX Hunt: Abo-Stufen Premium und Elite erklärt (Bezahlseite) |
+| 31 | Get Your FREE Trial! OnX Hunt Review | https://www.youtube.com/watch?v=1GtSsEFSmQE | Nr. 2 onX Hunt: Review mit Probe-Abo |
+| 32 | How To Use OnX Hunt | https://www.youtube.com/watch?v=WM69U1wrh4A | Nr. 2 onX Hunt: Grundlagen-Tutorial |
+| 33 | How to use OnX Hunt - Tips and Tricks | https://www.youtube.com/watch?v=NoQYUfmJVLc | Nr. 2 onX Hunt: Tipps und Tricks in der App |
+| 34 | UNDERRATED ONX Features You SHOULD Be Using | https://www.youtube.com/watch?v=ViDfmWU729w | Nr. 2 onX Hunt: unterschätzte Funktionen |
+| 35 | OnX Hunt Tips Every Deer Hunter Should Know (2025 Guide) | https://www.youtube.com/watch?v=3qKMv1cYsJI | Nr. 2 onX Hunt: Tipps 2025 für Rehwild-/Hirschjagd |
+| 36 | How To Use onX Hunt without Cell Service | https://www.youtube.com/watch?v=b7H8Sn5Hx2M | Nr. 2 onX Hunt: Offline-Karten herunterladen und nutzen |
+| 37 | Offline Maps in onX Hunt | https://www.youtube.com/watch?v=jbDI73q0Z4Q | Nr. 2 onX Hunt: Short: Offline-Karten, Auflösungen |
+| 38 | onX Hunt: Find Lot Lines with this App! | https://www.youtube.com/watch?v=iKFJeG753Sw | Nr. 2 onX Hunt: Grundstücksgrenzen am Handy finden |
+| 39 | How to Use Map Tools in onX | https://www.youtube.com/watch?v=Ns0rI6vBfYk | Nr. 2 onX Hunt: Linien zeichnen, Entfernungen messen |
+| 40 | How To Stay Safe By Using The Hunt App | https://www.youtube.com/watch?v=hztmkwp0KOk | Nr. 2 onX Hunt: Sicherheitsfunktionen (offiziell) |
+| 41 | Setting Up Your Profile | https://www.youtube.com/watch?v=2XShSQWl3VY | Nr. 2 onX Hunt: Profil einrichten (Ersteinrichtung) |
+| 42 | Building A Spring Turkey Hunt Plan with onX Hunt | https://www.youtube.com/watch?v=HpYQ1bKZ8wo | Nr. 2 onX Hunt: Jagdplanung mit der App |
+| 43 | HuntStand 101 HuntClass: Complete Hunting App Guide for Scouting, Mapping & Tracking | https://www.youtube.com/watch?v=7Qh2Ttv6IQc | Nr. 3 HuntStand: kompletter Rundgang 2025 (Dashboard, Ebenen, Marker, Wind, Kameras, offline) |
+| 44 | Getting Started With HuntStand [Tutorial Video #1] | https://www.youtube.com/watch?v=IoY2WkkFwWE | Nr. 3 HuntStand: offizielles Einstiegs-Tutorial |
+| 45 | How To Purchase A HuntStand Pro Subscription [Tutorial Video #8] | https://www.youtube.com/watch?v=bZHT0RSRzMA | Nr. 3 HuntStand: Pro-Abo kaufen (Bezahlablauf) |
+| 46 | 5 Top Features For Whitetail Hunters In HuntStand Pro | https://www.youtube.com/watch?v=WT0CPCizVTY | Nr. 3 HuntStand: Pro-Funktionen für Weißwedelhirsch |
+| 47 | HuntStand App Review | https://www.youtube.com/watch?v=JO7r1PJnKnQ | Nr. 3 HuntStand: Review HuntStand Pro |
+| 48 | Huntstand Review - My Choice of Hunting Apps | https://www.youtube.com/watch?v=-HT5cUmpiX4 | Nr. 3 HuntStand: Nutzer-Review |
+| 49 | Is OnX Or Huntstand Better For Hunting Whitetails? | https://www.youtube.com/watch?v=gOIlOhX7rE8 | Nr. 3 HuntStand: Vergleich mit onX |
+| 50 | goHunt vs. onX vs. HuntStand! Which app has the best Maps? | https://www.youtube.com/watch?v=DM3WWQ5ded4 | Nr. 3 HuntStand: Kartenvergleich dreier Apps |
+| 51 | Weather Forecasting, HuntZone & LandZone Wind Maps In HuntStand [Tutorial Video #5] | https://www.youtube.com/watch?v=Q4yzEQKmhbk | Nr. 3 HuntStand: Wetter und Windkarten |
+| 52 | Using the HuntWind Feature | https://www.youtube.com/watch?v=IM_lyd9EzBA | Nr. 3 HuntStand: Windkegel bis 7 Tage |
+| 53 | Offline Mapping With HuntStand [Tutorial Video #4] | https://www.youtube.com/watch?v=5QyH7cujK6w | Nr. 3 HuntStand: Offline-Karten |
+| 54 | How To Navigate In The Field With The HuntStand App [Tutorial Video #7] | https://www.youtube.com/watch?v=gEIkH8EzX28 | Nr. 3 HuntStand: Navigation, Kompass, Spur |
+| 55 | How To Access Property Information In HuntStand [Tutorial Video #6] | https://www.youtube.com/watch?v=5wWbbDY-kxc | Nr. 3 HuntStand: Grundstücksgrenzen und Eigentümer |
+| 56 | Using HUNT AREAS in HuntStand | https://www.youtube.com/watch?v=e7sn8D-IcvQ | Nr. 3 HuntStand: Jagdgebiete, Marker, Wege, Teilen |
+| 57 | How To Share A Hunt Area In The HuntStand App [Tutorial Video #9] | https://www.youtube.com/watch?v=9Svi8irg2C8 | Nr. 3 HuntStand: Jagdgebiet teilen |
 
 ## 2026-12-14 | Kartenwert (Ordner Kartenwert) | Leitbild CoinSnap (coin identifier), Abgleich Collectr (TCG), Ludex
 
@@ -788,6 +907,32 @@ Ablage: `docs/leitbild/videos/Kartenwert/`.
 | 23 | Grading My Coin with CoinSnap | https://www.youtube.com/watch?v=h9tqL0n2yTE | Erhaltungsgrad-Funktion |
 | 24 | Que valent vos monnaies ? (CoinSnap) | https://www.youtube.com/watch?v=u0FMIZFl01g | Rundgang (französisch) |
 | 25 | Découvrez CoinSnap, l'application incontournable pour les passionnés de numismatique ! | https://www.youtube.com/watch?v=HRzlsXWard8 | Kurzvideo (französisch) |
+| 26 | Is it Worth it? Downloading and Reviewing the Collectr App! | https://www.youtube.com/watch?v=X3u1QSiEtE8 | Nr. 2 Collectr: Herunterladen und Review der Handy-App |
+| 27 | Is COLLECTR PRO worth it?! | https://www.youtube.com/watch?v=wHKJBDIoIJU | Nr. 2 Collectr: Short zum Pro-Abo |
+| 28 | How To Scan Cards On Collectr | https://www.youtube.com/watch?v=i_ysrEZXlIk | Nr. 2 Collectr: Karten scannen, Einzelkarten hinzufügen |
+| 29 | Using the Collectr App for Pokemon | https://www.youtube.com/watch?v=8El90OCIFEU | Nr. 2 Collectr: komplettes Tutorial Portfolio |
+| 30 | I Used Collectr for 1 Year. Do This First. | https://www.youtube.com/watch?v=TPseujmSMNY | Nr. 2 Collectr: Einrichtung nach 1 Jahr Nutzung |
+| 31 | Collectr App Review The Best TCG Portfolio Tracker for Pokemon YuGiOh and MTG | https://www.youtube.com/watch?v=lQYw-XbXIRI | Nr. 2 Collectr: Review als Portfolio-Tracker |
+| 32 | I Tested Collectr... The Numbers Dont Add Up | https://www.youtube.com/watch?v=CPekUaJo2g8 | Nr. 2 Collectr: kritischer Test der Wertangaben |
+| 33 | Watch me do Pokemon TCG Collectr App Pricing - What Are These Cards REALLY Worth? | https://www.youtube.com/watch?v=wadzh5DHlhk | Nr. 2 Collectr: Preisprüfung in der App |
+| 34 | How to use Collectr - Pokemon Vendor POV | https://www.youtube.com/watch?v=-k5I7ay1TZk | Nr. 2 Collectr: Nutzung aus Händlersicht |
+| 35 | Adding my ENTIRE collection to the Collectr App | https://www.youtube.com/watch?v=C_lTt9q5sFk | Nr. 2 Collectr: ganze Sammlung erfassen |
+| 36 | How To Find Pokemon On The Collectr App | https://www.youtube.com/watch?v=Vnjcdzk_5wM | Nr. 2 Collectr: Karten suchen |
+| 37 | How to Add Pokemon & One Piece Cards to Collectr | https://www.youtube.com/watch?v=V_4vYypgNV8 | Nr. 2 Collectr: Karten hinzufügen |
+| 38 | How To Create A New Portfolio On The Collectr App | https://www.youtube.com/watch?v=RlX0Xxj4ApA | Nr. 2 Collectr: neues Portfolio anlegen |
+| 39 | How To Make Your Portfolio Private On The Collectr App | https://www.youtube.com/watch?v=4JIpABAU10Y | Nr. 2 Collectr: Portfolio privat stellen |
+| 40 | BEST POKEMON CARD AND TCG COLLECTION TRACKING APP - COLLECTR! (UPDATED) | https://www.youtube.com/watch?v=aYKLdw3jOLs | Nr. 2 Collectr: Rundgang aktualisierte Version |
+| 41 | How to Read the Ludex Scan Found Screen | https://www.youtube.com/watch?v=M1Tn7jPztNA | Nr. 3 Ludex: Ergebnisbildschirm nach dem Scan erklärt |
+| 42 | Tips on scanning with Ludex! | https://www.youtube.com/watch?v=dMtJuxmMEJI | Nr. 3 Ludex: Tipps zum Scannen |
+| 43 | Ludex App Features | https://www.youtube.com/watch?v=dtuij6hewJY | Nr. 3 Ludex: Funktionsrundgang |
+| 44 | Top Rated Sports + Trading Card Scanner app | https://www.youtube.com/watch?v=0edUpk76LnQ | Nr. 3 Ludex: Werbe-Demo Scan per Handyfoto |
+| 45 | How to Create an Account on the Ludex App (For Free) | https://www.youtube.com/watch?v=bKvlXMYewbQ | Nr. 3 Ludex: Konto anlegen (Ersteinrichtung) |
+| 46 | How to Cancel LUDEX Sports Card Scanner Subscription | https://www.youtube.com/watch?v=lG9UwxbBYx8 | Nr. 3 Ludex: Abo kündigen |
+| 47 | List it with Ludex: Tips on how to list cards on eBay FASTER | https://www.youtube.com/watch?v=KUOG3Z145h8 | Nr. 3 Ludex: Karten bei eBay einstellen aus der App |
+| 48 | Ludex is the best app to use whenever youre value boxing at card shows | https://www.youtube.com/watch?v=i4xn_h-3umE | Nr. 3 Ludex: Short: Einsatz auf Kartenbörse |
+| 49 | Card Apps Said $2,500. It Sold for $595. | https://www.youtube.com/watch?v=HvInzxGPOiE | Nr. 3 Ludex: kritischer Wert-Vergleich mehrerer Apps inkl. Ludex |
+| 50 | Ludex: The next sports and trading card app | https://www.youtube.com/watch?v=WNeBQ_-ExoU | Nr. 3 Ludex: Vorstellung der App |
+| 51 | The Story of Ludex | https://www.youtube.com/watch?v=ozAOGaQByLI | Nr. 3 Ludex: Hintergrund des Anbieters (wenig Bildschirm) |
 
 ## 2026-12-14 | Lichtprobe (Ordner Lichtprobe) | Leitbild CapCut iPhone (Video- und Fotoeditor), Abgleich VN, InShot
 
@@ -827,6 +972,36 @@ Ablage: `docs/leitbild/videos/Lichtprobe/`.
 | 34 | CapCut Just Got Better! v16.0.0 - New Tools, Smoother Editing & Bug Fixes | https://www.youtube.com/watch?v=c0xlCO_V_Bw | Neue Funktionen |
 | 35 | 5 NEW CapCut Features You NEED in 2025! (Game-Changers) | https://www.youtube.com/watch?v=QiQjy6ph884 | Neue Funktionen 2025 |
 | 36 | CapCut's new AI Video Tool are Getting Wild (2025 Update) | https://www.youtube.com/watch?v=3qoFeRoNIT0 | KI-Neuerungen |
+| 37 | VN Video Editor - Complete Tutorial For Beginners | https://www.youtube.com/watch?v=_5x8Jk6DE24 | Nr. 2 VN: kompletter Einsteiger-Rundgang (Schnitt, Text, Übergänge, Musik, Farbe, Export) |
+| 38 | VN Video Editor Tutorial for iPhone & Android (NEW AI Features) | https://www.youtube.com/watch?v=SKI4T8kRILE | Nr. 2 VN: Tutorial am Handy inkl. neuer KI-Funktionen |
+| 39 | VN Video Editor - UPDATED Tutorial for Beginners (iPhone, Android & Mac) | https://www.youtube.com/watch?v=SQVyYHvkMnA | Nr. 2 VN: aktualisiertes Einsteiger-Tutorial am iPhone |
+| 40 | VN VlogNow Video Editor COMPLETE Tutorial for Beginners - iPhone & Android | https://www.youtube.com/watch?v=Gp_XHj68z4A | Nr. 2 VN: vollständiges Tutorial am Handy |
+| 41 | VN Editing Tutorial (2021 Update) Android and iPhone | https://www.youtube.com/watch?v=Xzq5rmxZX6s | Nr. 2 VN: Bearbeitungs-Tutorial am Handy (ältere Oberfläche) |
+| 42 | How to edit videos on phone (vn video editing app) android/iPhone | https://www.youtube.com/watch?v=1TnzmAzCqrs | Nr. 2 VN: Schritt für Schritt Video am Handy schneiden |
+| 43 | How to Use VN Video Editor - Free Mobile Video Editor | https://www.youtube.com/watch?v=cAVlPbxjj_k | Nr. 2 VN: Bedienung der Gratis-Handy-App |
+| 44 | How to Edit Video in VN Video Editor - VN Video Editor Tutorial | https://www.youtube.com/watch?v=1A-ubCMg8IQ | Nr. 2 VN: Grundbedienung Schnitt |
+| 45 | How to Download VN Video Editor on iPhone (2026) | https://www.youtube.com/watch?v=wedShyoXbjE | Nr. 2 VN: Installation und erster Start am iPhone |
+| 46 | How to Subscribe to VN Pro (2025 Step-by-Step Guide) | https://www.youtube.com/watch?v=gDaAclPQR5E | Nr. 2 VN: Abo-Abschluss VN Pro, Bezahlseite |
+| 47 | VN Video Editor Is Finally on PC - Can I Use My Mobile VN Pro Subscription | https://www.youtube.com/watch?v=LAXhKB5YTJA | Nr. 2 VN: Short zu Pro-Abo zwischen Handy und PC |
+| 48 | A Quick and Pro Video Editor - VN Video Editor App | https://www.youtube.com/watch?v=tk58c_Uxd_I | Nr. 2 VN: offizielles Vorstellungsvideo der App |
+| 49 | VN Video Editor - A Quick and Pro Video Editor | https://www.youtube.com/watch?v=hxmKxTe21s8 | Nr. 2 VN: offizieller App-Trailer |
+| 50 | VN Video Editor Review Best Free Mobile Video Editor | https://www.youtube.com/watch?v=iMu9QiiICGk | Nr. 2 VN: Review mit Bildschirm (gratis, kein Wasserzeichen) |
+| 51 | How to Subscribe VN Pro - VN VIDEO EDITOR | https://www.youtube.com/watch?v=c9oINW5qvb0 | Nr. 2 VN: Pro-Abo abschließen, Bezahlseite |
+| 52 | Inshot Video Editing Tutorial | https://www.youtube.com/watch?v=23lqlMWdj-k | Nr. 3 InShot: Bearbeitungs-Tutorial am Handy |
+| 53 | InShot Video Editing Tutorial - How to Use InShot App | https://www.youtube.com/watch?v=lPTSV6Iqc2I | Nr. 3 InShot: Rundgang durch alle Werkzeuge |
+| 54 | How to edit a video in INSHOT | https://www.youtube.com/watch?v=GyXm5gwmqVs | Nr. 3 InShot: Video schneiden Schritt für Schritt |
+| 55 | InShot Tutorial: Edit Videos on iPhone & Android Quickly | https://www.youtube.com/watch?v=d8-b6Me_0uM | Nr. 3 InShot: schnelles Tutorial am iPhone |
+| 56 | InShot Video Editing Tutorial (2025) | https://www.youtube.com/watch?v=Zu9wl6QHZFg | Nr. 3 InShot: aktuelles Einsteiger-Tutorial |
+| 57 | How to use inshot video editing app - inshot tutorials | https://www.youtube.com/watch?v=H6DuJPEtuGM | Nr. 3 InShot: Grundbedienung der App |
+| 58 | Download and install InShot on iPhone | https://www.youtube.com/watch?v=PdstB7PMnPQ | Nr. 3 InShot: Installation und erster Start am iPhone |
+| 59 | HOW TO EDIT YOUR VIDEOS USING THE INSHOT APP - Detailed Step by Step tutorial | https://www.youtube.com/watch?v=fxzlzQgWqVE | Nr. 3 InShot: ausführliches Schritt-für-Schritt-Tutorial |
+| 60 | InShot Video Editor for iPhone - Tutorial | https://www.youtube.com/watch?v=hBnLDKrsUPs | Nr. 3 InShot: Tutorial speziell für die iPhone-Oberfläche |
+| 61 | Inshot Pro version (Is it worth the cost?) | https://www.youtube.com/watch?v=kshpT5jcfyI | Nr. 3 InShot: Pro-Version und Preis, lohnt es sich |
+| 62 | InShot Pro Review Is the Premium Version Worth Paying For | https://www.youtube.com/watch?v=G-x2tFny3nM | Nr. 3 InShot: Review der Bezahlversion (ohne Wasserzeichen, Effekte) |
+| 63 | InShot Pro Review 2026 | https://www.youtube.com/watch?v=9D_j_u-BRN0 | Nr. 3 InShot: aktuelle Pro-Review |
+| 64 | Inshot Pro - Worth your money? | https://www.youtube.com/watch?v=-F06i5xjoD8 | Nr. 3 InShot: Pro-Abo, lohnt sich der Preis |
+| 65 | InShot Mobile Editing: Game Changer or Overhyped? (REVIEW) | https://www.youtube.com/watch?v=Rc2c7s4RoCU | Nr. 3 InShot: Review mit Bildschirm |
+| 66 | How to Upgrade to InShot Pro 2026 | https://www.youtube.com/watch?v=DjQ0HKXz2JE | Nr. 3 InShot: Upgrade auf Pro, Bezahlseite |
 
 ## 2026-12-14 | Lichtung (Ordner Lichtung) | Leitbild Cleanup: Phone Storage Cleaner (Codeway), Abgleich CleanMyPhone, Cleaner Kit
 
@@ -1165,6 +1340,15 @@ Ablage: `docs/leitbild/videos/Paketlotse/`.
 | 17 | myDPD-App - so kannst du dein Paket verfolgen | https://www.youtube.com/watch?v=i2uytcnOiiQ | Paket-App deutsch (DPD) |
 | 18 | Android / IOS app to track packages on your phone | https://www.youtube.com/watch?v=JJ9BKUrp1KU | Abgleich AfterShip |
 | 19 | 📦 Parcel à changer ma vie | https://www.youtube.com/watch?v=xtaemQ12n2o | Parcel Erfahrungsbericht (französisch) |
+| 20 | How To Track Your UPS Package With 17TRACK.net | https://www.youtube.com/watch?v=6og8vrEQ7RY | Nr. 3 17TRACK: UPS-Sendung mit 17TRACK verfolgen |
+| 21 | To introduce how 17TRACK works | https://www.youtube.com/watch?v=hDCTWMZAcek | Nr. 3 17TRACK: Erklärung, wie 17TRACK funktioniert |
+| 22 | 17TRACK APP EXPLAINED - IS IT WORTH IT? | https://www.youtube.com/watch?v=NGCqG-SoZ1w | Nr. 3 17TRACK: App erklärt, lohnt sie sich |
+| 23 | 17Track.net REVIEW: Is 17Track Legit or Just a SCAM? | https://www.youtube.com/watch?v=g0fz-UfLAkQ | Nr. 3 17TRACK: Review, seriös oder nicht |
+| 24 | 17track.com Review - Legit or Another Scam? | https://www.youtube.com/watch?v=IrRekNGisn0 | Nr. 3 17TRACK: Review zur Seriosität |
+| 25 | 17track.net Review - Is It Legit or Just A Scam? (2024) | https://www.youtube.com/watch?v=XG10rnLvlNY | Nr. 3 17TRACK: Review 2024 |
+| 26 | Is 17Track Legit or Scam? Honest Reviews | https://www.youtube.com/watch?v=GspoPgxrOww | Nr. 3 17TRACK: ehrliche Bewertung |
+| 27 | How to use 17 Track | https://www.youtube.com/watch?v=8SlMf2_2gek | Nr. 3 17TRACK: Anleitung Sendungsnummer eingeben und verfolgen |
+| 28 | HOW TO TRACK YOUR GOODS TO KNOW WEATHER IT HAS BEEN RECEIVED AT YOUR WAREHOUSE | https://www.youtube.com/watch?v=DSHWHznWpUo | Nr. 3 17TRACK: App laden, registrieren, Sendung anlegen (Beispiel Ghana-China) |
 
 ## 2026-12-14 | Preisalarme (Ordner Preiswacht) | Leitbild idealo App Preiswecker, Keepa, Geizhals App
 
@@ -1393,6 +1577,21 @@ Ablage: `docs/leitbild/videos/SchlafTagebuch/`.
 | 27 | Sleep Cycle App For Waking Up Feeling Good Every Day | https://www.youtube.com/watch?v=-9Sw0KvdV8I | Wecker |
 | 28 | Sleep Cycle App Review 2026: Tracking Features, Accuracy, Pricing, Pros & Cons | https://www.youtube.com/watch?v=U_h6e8DZsQY | Test 2026 mit Preisen |
 | 29 | Sleep Cycle App- Wake Up Tired, Monitoring Pattern, Snoring, Apnea | https://www.youtube.com/watch?v=DUH8MNiRY4U | Schnarchen und Muster |
+| 30 | Review of Pillow - Sleep Tracking App | https://www.youtube.com/watch?v=sbLyIBuqUlc | Nr. 2 Pillow: Review nach 30 Tagen Nutzung |
+| 31 | You NEED This Sleep Tracking App For Apple Watch & iPhone | https://www.youtube.com/watch?v=_eamukBbxc0 | Nr. 2 Pillow: Rundgang durch die App auf iPhone und Apple Watch |
+| 32 | Pillow App Science Test: Apple Watch Sleep Review | https://www.youtube.com/watch?v=QbZA_5Qle_I | Nr. 2 Pillow: Genauigkeitstest gegen EEG-Gerät |
+| 33 | Pillow Sleep Cycle Alarm Clock | https://www.youtube.com/watch?v=23ghtl34Zbo | Nr. 2 Pillow: Vorstellung Schlafphasen und Weckfunktion |
+| 34 | OURA RING v. PILLOW APP v. WITHINGS MAT | https://www.youtube.com/watch?v=t3RSmj8bZD0 | Nr. 2 Pillow: Vergleich mit Oura Ring und Withings-Matte |
+| 35 | How-to: Track & Analyze Your Sleep with Apple Watch | https://www.youtube.com/watch?v=bPBrUcVek2Y | Nr. 2 Pillow: Anleitung Schlaf aufzeichnen, Wecker, Schnarchaufnahme |
+| 36 | SleepScore App Review: My Honest Experience with Sleep Tracking, Insights & Results | https://www.youtube.com/watch?v=4soTFofUsS0 | Nr. 3 SleepScore: Review mit Bildschirm (Genauigkeit, Sleep Coach, Smart Alarm) |
+| 37 | Ted tries the Sleep Score App | https://www.youtube.com/watch?v=agGjXZd8MfI | Nr. 3 SleepScore: kurzer Praxistest der App |
+| 38 | Understanding Your Sleep Data - Sleepscore Max Review | https://www.youtube.com/watch?v=j5-33xJStKc | Nr. 3 SleepScore: Schlafdaten in der App verstehen (mit Max-Gerät) |
+| 39 | Understanding Your Sleep Data - Sleepscore Max Review (2) | https://www.youtube.com/watch?v=F1HYLAykJNs | Nr. 3 SleepScore: Schlafdaten-Auswertung (zweite Fassung) |
+| 40 | SleepScore Max Device App Honest Review - Watch Before Using | https://www.youtube.com/watch?v=-8ssTXUaUJU | Nr. 3 SleepScore: ehrliche Review Gerät und App |
+| 41 | SleepScore Max review Sleep improvement system with big data, analytics backing | https://www.youtube.com/watch?v=jLutH1oNVjg | Nr. 3 SleepScore: Review des Systems mit App |
+| 42 | Best Sleep Apps for iPhone - iPad - iOS (Which is the Best Sleep App?) | https://www.youtube.com/watch?v=C1OpjwC1dvs | Nr. 3 SleepScore: Vergleich iPhone-Schlaf-Apps, SleepScore enthalten |
+| 43 | Introducing SleepScore Max | https://www.youtube.com/watch?v=kGIc5bd-BAU | Nr. 3 SleepScore: offizielles Vorstellungsvideo |
+| 44 | SleepScore Labs - CES 2019 | https://www.youtube.com/watch?v=KhOUEQgoC7U | Nr. 3 SleepScore: Gespräch mit dem Chef über die App (CES) |
 
 ## 2026-12-14 | Flug-Tracker (Ordner Startbahn) | Leitbild Flighty (iPhone, Live-Aktivität, Pro), Abgleich Flightradar24, App in the Air
 
@@ -1855,6 +2054,43 @@ Ablage: `docs/leitbild/videos/Baukasten-Friseur/`.
 | 5 | Salonized Academy - Klantenbestand filters aanmaken | https://www.youtube.com/watch?v=mb1UljncjhY | Nr. 1 Salonized: Kundenfilter anlegen (NL) |
 | 6 | Salonized Academy - Automatische e-mails personaliseren in je account | https://www.youtube.com/watch?v=P7cNJf0feJU | Nr. 1 Salonized: automatische Mails (Erinnerung, Bestätigung) anpassen (NL) |
 | 7 | Salonized IFrame Tracking with Google Tag Manager | https://www.youtube.com/watch?v=jb1id0DsNr4 | Nr. 1 Salonized: Online-Buchungsformular auf Website einbinden und messen (EN) |
+| 8 | Shore: Online-Terminbuchung | https://www.youtube.com/watch?v=xp7uGB5yh58 | Nr. 2 Shore: Kundin bucht online, Termin landet im Kalender |
+| 9 | Shore: Automatische Terminerinnerung | https://www.youtube.com/watch?v=ZvLXlbEVd_8 | Nr. 2 Shore: Termin rein, Erinnerung per E-Mail/SMS raus |
+| 10 | Shore: Mehr als ein digitales Kassenbuch | https://www.youtube.com/watch?v=3beEpfOtGzA | Nr. 2 Shore: Kassenbuch, Tagesabrechnung und Live-Berichte |
+| 11 | Shore: Online-Kalender | https://www.youtube.com/watch?v=LXD8R8Bnf94 | Nr. 2 Shore: Kalender als Mittelpunkt auf allen Geräten |
+| 12 | Jetzt in Shore Booking und Marketing: Buche Folgetermine noch schneller | https://www.youtube.com/watch?v=z7rQL-M4bMc | Nr. 2 Shore: Folgetermin aus bestehendem Termin anlegen |
+| 13 | Shore Community Update #2: Elektronische Rechnungen, TSE, neue Features im Kalender | https://www.youtube.com/watch?v=Ktpmv0B5X7g | Nr. 2 Shore: Neuerungen Kasse (TSE, E-Rechnung) und Kalender |
+| 14 | Tutorial Video #4: Berichte im Shore Kassenmanager und in der Shore Kassen App | https://www.youtube.com/watch?v=ujC5N9b3Cbs | Nr. 2 Shore: Verkäufe rein, Berichte im Kassenmanager und in der App raus |
+| 15 | Shore Kasse - Das Kassensystem für alle, die mehr wollen | https://www.youtube.com/watch?v=W61JEgka0Ho | Nr. 2 Shore: Überblick Kassensystem |
+| 16 | Smart und mobil: Das moderne iPad-Kassensystem für Dienstleister und Einzelhändler von Shore | https://www.youtube.com/watch?v=NyRZBzqpHrE | Nr. 2 Shore: Bezahlvorgang an der iPad-Kasse |
+| 17 | Shore: Mobiles iPad Kassensystem | https://www.youtube.com/watch?v=wAUOJoSD_Ic | Nr. 2 Shore: Kurzvorstellung mobile Kasse |
+| 18 | Vorstellung von Dashboard+ in der Shore Kasse vor dem Release | https://www.youtube.com/watch?v=WHPgJjKjnNs | Nr. 2 Shore: Kennzahlen-Übersicht (Dashboard) der Kasse |
+| 19 | Das sind wir! Shore | https://www.youtube.com/watch?v=OpdZvz6taX0 | Nr. 2 Shore: Kurzvorstellung Gesamtpaket Termin bis Kasse |
+| 20 | Fresha - Calendar and Real-time Booking Demo | https://www.youtube.com/watch?v=IfCt-x74tZE | Nr. 3 Fresha: Kalender und Echtzeit-Buchung |
+| 21 | Manage your appointments | https://www.youtube.com/watch?v=VkNACK27NQA | Nr. 3 Fresha: Termine anlegen, verschieben, Status |
+| 22 | Customize your calendar | https://www.youtube.com/watch?v=0i5LYN1IO54 | Nr. 3 Fresha: Kalenderansicht einstellen |
+| 23 | Create group appointments | https://www.youtube.com/watch?v=FJprOewF5zE | Nr. 3 Fresha: Gruppentermine |
+| 24 | Create a sale | https://www.youtube.com/watch?v=Jd7J0FaAlUQ | Nr. 3 Fresha: Verkauf aus Termin oder frei anlegen |
+| 25 | Checkout with ease | https://www.youtube.com/watch?v=W6rUTVsYPYw | Nr. 3 Fresha: Kasse mit Rabatt, Zahlung, Erstattung |
+| 26 | Adding tips and collecting payments | https://www.youtube.com/watch?v=Fspb59daun4 | Nr. 3 Fresha: Trinkgeld, geteilte Zahlung, Bar |
+| 27 | Set up payments | https://www.youtube.com/watch?v=YvBwsKp-7eU | Nr. 3 Fresha: Zahlungsarten einrichten |
+| 28 | How to view your Daily Sales Summary in Fresha [2025 Easy Guide] | https://www.youtube.com/watch?v=K-Ic-ymMwYw | Nr. 3 Fresha: Tagesumsatz-Bericht (Tagesabschluss) |
+| 29 | How to view your payments in Fresha [2025 Easy Guide] | https://www.youtube.com/watch?v=io7St4Ey2_U | Nr. 3 Fresha: Zahlungsübersicht |
+| 30 | How to schedule shifts | https://www.youtube.com/watch?v=wR3M6cwtZpU | Nr. 3 Fresha: Schichten des Teams planen |
+| 31 | Overview of timesheets | https://www.youtube.com/watch?v=uL88FswzgNM | Nr. 3 Fresha: Stempeln und Arbeitszeitbericht |
+| 32 | Fresha - Team Member Management Demo | https://www.youtube.com/watch?v=3USNWjLaeVU | Nr. 3 Fresha: Mitarbeiter, Provision, Rechte, Arbeitszeiten |
+| 33 | How to add team members | https://www.youtube.com/watch?v=0kon_PmEFlU | Nr. 3 Fresha: Mitarbeiter anlegen |
+| 34 | Salonized Academy - Online boeken feature - Reserveren via Google | https://www.youtube.com/watch?v=hx3Qv8yhmG8 | Nr. 1 Salonized: Online-Buchung über Google (NL) |
+| 35 | Salonized Pay - Van boeking tot betaling, in een soepele beweging | https://www.youtube.com/watch?v=qv-Td4ExDrQ | Nr. 1 Salonized: Buchung bis Bezahlung (NL) |
+| 36 | Maak indruk op je klanten met deze fantastische functies van Salonized! | https://www.youtube.com/watch?v=jDwnXuGwSQ0 | Nr. 1 Salonized: Kundennahe Funktionen im Überblick (NL) |
+| 37 | Make salon visits smoother with these Salonized features | https://www.youtube.com/watch?v=R-1zBZOvKjw | Nr. 1 Salonized: Warteliste und automatische Erinnerungen (EN) |
+| 38 | Salonized Salon Software: Jouw Beauty Business Booster! | https://www.youtube.com/watch?v=az4d5Si-76Q | Nr. 1 Salonized: Kurzvorstellung (NL) |
+| 39 | How to Edit Availability on Fresha Step by Step 2025 Tutorial | https://www.youtube.com/watch?v=CJMpS0_TjXo | Nr. 3 Fresha: Verfügbarkeit bearbeiten (Grundlage der Online-Buchung) |
+| 40 | Videotraining - Kassa | https://www.youtube.com/watch?v=UjAmctMX9Qk | Nr. 1 Salonized: Kasse, schnelles Abrechnen, Zahlungsarten, Kassenprüfung (NL) |
+| 41 | Salonized Academy - Medewerkers toevoegen aan je Salonized account | https://www.youtube.com/watch?v=8L_UinsF7Z8 | Nr. 1 Salonized: Mitarbeiter anlegen (NL) |
+| 42 | Salonized Academy - Boeking widget vervangen met nieuwe versie Wordpress | https://www.youtube.com/watch?v=wNYFsuz8Rw0 | Nr. 1 Salonized: Buchungs-Widget auf der Website (NL) |
+| 43 | Salonized Salon Software: Boost Your Beauty Business! Unlock Success with Salonized | https://www.youtube.com/watch?v=E49VFdavfGU | Nr. 1 Salonized: Produktvorstellung (EN) |
+| 44 | See why more salons are going digital with Salonized | https://www.youtube.com/watch?v=FpcMUtHS9pE | Nr. 1 Salonized: Kurzvorstellung (EN) |
 
 ## 2026-12-14 | Baukasten-Kern (Ordner Baukasten-Kern) | Leitbild Ergänzung auf 75 (Funktionslogik)
 
@@ -1864,3 +2100,20 @@ Ablage: `docs/leitbild/videos/Baukasten-Kern/`.
 | Nr. | Titel | Link | Wozu |
 |---|---|---|---|
 | 1 | Tutorial Bestellung und Bestelleingang in der Lexware Warenwirtschaft 2012 | https://www.youtube.com/watch?v=_cIkGgg3z2I | Kern Lexware Warenwirtschaft (nicht Lexware Office): Bestellung anlegen und Wareneingang buchen |
+| 2 | Odoo Verkauf: vom Angebot zur Rechnung | https://www.youtube.com/watch?v=hGPVzHp_NMk | Kern Odoo: Angebot, Auftrag, Rechnung ohne Doppeleingabe |
+| 3 | (#5) Verkauf (Grundlagen) - Odoo Enterprise (Version 18.4) Tutorial (deutsch) | https://www.youtube.com/watch?v=334pn8A1Y8k | Kern Odoo: erster Auftrag mit Dienstleistung und Grundeinstellungen |
+| 4 | HubSpot CRM Tutorial for Beginners: Set Up Your Sales Pipeline Step by Step | https://www.youtube.com/watch?v=s6Ss1GV9J78 | Kern HubSpot CRM: Kontakte, Firmen, Deals in Pipeline |
+| 5 | The Only HubSpot Pipeline Report You'll Ever Need | https://www.youtube.com/watch?v=74uVNOKEglk | Kern HubSpot CRM: Pipeline-Bericht und Umsatzprognose |
+| 6 | How to Set Up Your Sales Pipeline - Pipedrive CRM | https://www.youtube.com/watch?v=ytnN3l-DwMI | Kern Pipedrive: Deals anlegen, verschieben, Wahrscheinlichkeiten (offiziell) |
+| 7 | Pipedrive Tutorial: Ist das CRM was für dich? (2026) | https://www.youtube.com/watch?v=kYk0A2kLZAE | Kern Pipedrive: Leads, Deals, Pipeline, Berichte (DE) |
+| 8 | Fehlerfrei von Auftrag zur Rechnung | https://www.youtube.com/watch?v=AXMMUl9JEaw | Kern weclapp: Auftragsabwicklung vom Kundenauftrag bis zur Rechnung |
+| 9 | weclapp Tool Insight: Buchhaltung | https://www.youtube.com/watch?v=ZqvIVtAr1i0 | Kern weclapp: operative Buchhaltung |
+| 10 | Your Daily Closeout Report with SumUp POS: Boost Business Insights | https://www.youtube.com/watch?v=kMXS8sq-8Us | Kern SumUp Kasse: Tagesabschluss-Bericht |
+| 11 | Master Your SumUp POS: Quick Guide to Navigating the Pay Dashboard | https://www.youtube.com/watch?v=2O1ObIyToHQ | Kern SumUp Kasse: Tagesumsätze im Dashboard |
+| 12 | DATEV Unternehmen online: Belege hochladen | https://www.youtube.com/watch?v=ctEJUkSJ9UE | Kern DATEV Unternehmen online: Belege rein |
+| 13 | DATEV Unternehmen online: Auswertungen Rechnungswesen | https://www.youtube.com/watch?v=5jbnGNa0gGY | Kern DATEV Unternehmen online: Auswertungen raus |
+| 14 | Lexware Office: Rechnung schreiben (Tutorial) inkl. Pflichtangaben | https://www.youtube.com/watch?v=lmlYEG2d41k | Kern Lexware Office: Rechnung mit Pflichtangaben, USt, Kleinunternehmer |
+| 15 | Rechnung schreiben mit Lexware Office | https://www.youtube.com/watch?v=AYJkDHgtgec | Kern Lexware Office: Rechnungsablauf kurz |
+| 16 | E-Rechnung einfach erstellen und empfangen mit sevdesk | https://www.youtube.com/watch?v=labmZMdRmp0 | Kern sevDesk: E-Rechnung erstellen und empfangen |
+| 17 | Digitale Buchhaltung mit sevdesk | https://www.youtube.com/watch?v=1gun8n_PAj4 | Kern sevDesk: Belege rein, Buchhaltung und Auswertung |
+

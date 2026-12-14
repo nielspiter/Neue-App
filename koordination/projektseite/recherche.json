@@ -24,13 +24,13 @@
   "astra": 1
  },
  "training": {
-  "videos": 30,
+  "videos": 43,
   "ziel": 75,
   "ordner": "Haltungscheck",
   "astra": 1
  },
  "handfest": {
-  "videos": 32,
+  "videos": 42,
   "ziel": 75,
   "ordner": "Handfest",
   "astra": 3
@@ -48,7 +48,7 @@
   "astra": 0
  },
  "mitschrift": {
-  "videos": 34,
+  "videos": 45,
   "ziel": 75,
   "ordner": "Mitschrift",
   "astra": 0
@@ -60,7 +60,7 @@
   "astra": 2
  },
  "rezepte": {
-  "videos": 30,
+  "videos": 42,
   "ziel": 75,
   "ordner": "Rezeptheft",
   "astra": 0
@@ -90,7 +90,7 @@
   "astra": 1
  },
  "zyklus": {
-  "videos": 30,
+  "videos": 43,
   "ziel": 75,
   "ordner": "Zyklus",
   "astra": 0
@@ -114,13 +114,13 @@
   "astra": 0
  },
  "astrologie": {
-  "videos": 29,
+  "videos": 30,
   "ziel": 75,
   "ordner": "Astrologie",
   "astra": 0
  },
  "fahrzeugcheck": {
-  "videos": 31,
+  "videos": 43,
   "ziel": 75,
   "ordner": "Autolupe",
   "astra": 0
@@ -132,13 +132,13 @@
   "astra": 0
  },
  "boerse": {
-  "videos": 33,
+  "videos": 43,
   "ziel": 75,
   "ordner": "Depotlupe",
   "astra": 0
  },
  "scanner": {
-  "videos": 31,
+  "videos": 42,
   "ziel": 75,
   "ordner": "Hausakte",
   "astra": 0
@@ -150,25 +150,25 @@
   "astra": 0
  },
  "vpn": {
-  "videos": 29,
+  "videos": 37,
   "ziel": 75,
   "ordner": "Heimtunnel",
   "astra": 0
  },
  "fotobearbeitung": {
-  "videos": 32,
+  "videos": 33,
   "ziel": 75,
   "ordner": "Lichtprobe",
   "astra": 0
  },
  "speicher": {
-  "videos": 31,
+  "videos": 39,
   "ziel": 75,
   "ordner": "Lichtung",
   "astra": 0
  },
  "medizinwissen": {
-  "videos": 33,
+  "videos": 42,
   "ziel": 75,
   "ordner": "MedizinWissen",
   "astra": 0
@@ -186,13 +186,13 @@
   "astra": 0
  },
  "kichat": {
-  "videos": 32,
+  "videos": 45,
   "ziel": 75,
   "ordner": "Nachgefragt",
   "astra": 0
  },
  "instrument": {
-  "videos": 34,
+  "videos": 35,
   "ziel": 75,
   "ordner": "Notenpult",
   "astra": 0
@@ -204,13 +204,13 @@
   "astra": 0
  },
  "preisalarme": {
-  "videos": 33,
+  "videos": 44,
   "ziel": 75,
   "ordner": "Preiswacht",
   "astra": 0
  },
  "hausaufgaben": {
-  "videos": 33,
+  "videos": 43,
   "ziel": 75,
   "ordner": "Rotstift",
   "astra": 0
@@ -222,13 +222,13 @@
   "astra": 0
  },
  "flugtracker": {
-  "videos": 30,
+  "videos": 43,
   "ziel": 75,
   "ordner": "Startbahn",
   "astra": 0
  },
  "partnersuche": {
-  "videos": 31,
+  "videos": 32,
   "ziel": 75,
   "ordner": "Verabredet",
   "astra": 0
@@ -240,13 +240,13 @@
   "astra": 0
  },
  "sprachen": {
-  "videos": 33,
+  "videos": 35,
   "ziel": 75,
   "ordner": "Wortfang",
   "astra": 0
  },
  "uebersetzer": {
-  "videos": 33,
+  "videos": 34,
   "ziel": 75,
   "ordner": "Zeilenweise",
   "astra": 0

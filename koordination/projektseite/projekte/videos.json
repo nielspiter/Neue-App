@@ -5,7 +5,7 @@
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
  "ampel": "gruen",
  "fortschritt": 90,
- "stand": "Zugang läuft über Google Cloud (Vertex AI, Cloud-Guthaben). Lauf Ziel 45 je App läuft, erste neue Videos fertig (geprüft).",
+ "stand": "Läuft über Google Cloud (Cloud-Guthaben). 1391 Videos ausgewertet, alle 44 Zusammenfassungen erneuert, 737 neue Links (Nr. 2/3, Apotheke, Friseur, Kern). Bildschirm-Katalog-Werkzeug fertig (läuft je App bei 45 und 75 Videos).",
  "stand_datum": "2026-12-14",
  "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Lauf bis 45 je App fertig; restliche Links Nr. 2/3 suchen (Suchgrenze je Runde erreicht); dann Lauf mit Ziel 75, BILDSCHIRME.md und Zusammenfassungen.",
@@ -439,8 +439,12 @@
   {
    "datum": "2026-12-14",
    "text": "Vertex-Schlüssel + Rolle durch Niels; Videos laufen über das Cloud-Guthaben (geprüft an neuen Auswertungen)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Selbstlauf 19:11: 252 weitere Links, 44 Zusammenfassungen neu, Werkzeug Bildschirm-Katalog (Test Wandklar: 23 Bildschirme)."
   }
  ],
- "aktualisiert": "2026-12-14T18:45:00Z",
+ "aktualisiert": "2026-12-14T19:30:00Z",
  "von": "Konto 1 · Videos (Teil 3)"
 }

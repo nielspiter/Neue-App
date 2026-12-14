@@ -1,246 +1,324 @@
 # Leitbild aus Videos: JagdKarte
 
-Grundlage: 6 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 13:11 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 25 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:16 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-Hier ist die zusammengefasste Leitbild-Beschreibung auf Basis der sechs vorliegenden maschinellen Video-Auswertungen.
-
----
-
-## Kurzurteil (3 Sätze)
-Die ausgewerteten Videos zeigen Spezial-Apps (*Jagdgefährte*, *onX Hunt*) sowie praxisnahe Ausweichlösungen (*Google Maps / My Maps*) mit klarem Schwerpunkt auf satellitenbasierten Kartenansichten, Revierabgrenzungen und dem Erfassen von Reviereinrichtungen. Während *onX Hunt* durch konsistente Web-/Mobile-Synchronisation, integrierte Winddaten und professionelle Kartenebenen überzeugt, bietet *Jagdgefährte* erweiterte Kollaborations-Funktionen (Check-in, 24h-Reservierung, automatisches Revier-Logbuch), leidet jedoch unter klickintensiven Mehrschritt-Formularen und historisch uneinheitlicher Menüführung. Für die Ziel-App entsteht der Bedarf nach einer schlanken, einstufigen Ersterfassung von Einrichtungen und Reviergrenzen vor Ort per GPS, einer kostenlosen oder transparenten Basisnutzung sowie einer unkomplizierten Kartenteilung für Mitjäger.
+Hier ist die sachliche Zusammenfassung der Video-Auswertungen als strukturiertes Leitbild für das App-Projekt „JagdKarte“, abgelegt unter `docs/leitbild/videos/JagdKarte/`.
 
 ---
 
-## Menüleiste (Tabelle)
-
-*Hinweis zu Widersprüchen / App-Fassungen:* Bei der App *Jagdgefährte* weicht die untere Menüleiste zwischen den Videos erheblich ab. In Video 1 existieren 5 Symbole **ohne** Textbeschriftung. In Video 2 sind 5 Symbole **mit** Beschriftung zu sehen (*Profil*, *Meldung*, *+*, *Tagebuch*, *Mehr*). Video 3 zeigt eine modernisierte Fassung mit den Bezeichnungen *Karte*, *Revier*, *Chat*, *Bücher*, *Profil*. Da Video 3 die umfangreichsten Spezialfunktionen zeigt, ist dies als neuere Fassung einzustufen. Bei *onX Hunt* stimmen Web- und Mobile-Strukturen über die Fassungen (Video 5 = Sep 2023, Video 4 = Apr 2024) überein.
-
-| App / Plattform | Position | Name original | Name deutsch | Inhalt / Funktion | Quelle |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Jagdgefährte (Fassung V1)** | Unten 1 | *(nur Icon)* | Karte / Home | Hauptkartenansicht | Video 1 (01:58) |
-| | Unten 2 | *(nur Icon)* | Liste / Einträge | Listenansicht der Einträge | Video 1 (01:58) |
-| | Unten 3 | `+` (schwebend) | Plus-Button | Aktionsmenü zum Erstellen | Video 1 (01:58) |
-| | Unten 4 | *(nur Icon)* | Fernglas / Sichtungen | Sichtungen (unsicher) | Video 1 (01:58) |
-| | Unten 5 | *(nur Icon)* | Profil / Einstellungen | Nutzerprofil | Video 1 (01:58) |
-| **Jagdgefährte (Fassung V2)** | Unten 1 | `"Profil"` | Profil | Personensymbol / Konto | Video 2 (00:07) |
-| | Unten 2 | `"Meldung"` | Meldung | Karten- & Stecknadel-Icon | Video 2 (00:07) |
-| | Unten 3 | `+` (grün) | Plus-Button | Zentriertes Aktionsmenü | Video 2 (00:07) |
-| | Unten 4 | `"Tagebuch"` | Tagebuch | Aufgeschlagenes Buch / Einträge | Video 2 (00:07) |
-| | Unten 5 | `"Mehr"` | Mehr | Schieberegler / Einstellungen | Video 2 (00:07) |
-| **Jagdgefährte (Fassung V3 - aktuell)** | Unten 1 | `"Karte"` | Karte | Hauptkarte / Kartentypen | Video 3 (00:12) |
-| | Unten 2 | `"Revier"` | Revier | Revierübersicht & Verwaltung | Video 3 (00:12) |
-| | Unten 3 | `"Chat"` | Chat | Revier-Chat & Aktivitäts-Log | Video 3 (00:12) |
-| | Unten 4 | `"Bücher"` | Bücher | Fang-/Jagdtagebuch, Strecke | Video 3 (00:12) |
-| | Unten 5 | `"Profil"` | Profil | Benutzerkonto & Einstellungen | Video 3 (00:12) |
-| **onX Hunt (Mobile App)** | Unten 1 | `"Offline Maps"` | Offline-Karten | Gespeicherte Kartenbereiche | Video 4 (10:56) |
-| | Unten 2 | `"My Content"` | Meine Inhalte | Ordner, Punkte, Linien | Video 4 (10:56) |
-| | Unten 3 | `"Layers"` | Ebenen | Kartenebenen & Overlays | Video 4 (10:56) |
-| | Unten 4 | `"Tools"` | Werkzeuge | Messen, Zeichnen, Distanzen | Video 4 (10:56) |
-| **onX Hunt (Web App)** | Links 1 | `X` / Logo | Menü / Logo | Seitenleiste ein-/ausklappen | Video 4 (00:32), Video 5 (00:38) |
-| | Links 2 | `"ELITE"` | Elite-Status | Pro/Elite-Upgrade-Badge | Video 4 (00:49), Video 5 (00:38) |
-| | Links 3 | Lupe | Suche | Ortssuche | Video 4 (00:00), Video 5 (00:38) |
-| | Links 4 | `"Layers"` / `"Map Layers"` | Kartenebenen | Ebenenverwaltung nach US-Staaten | Video 4 (03:40), Video 5 (00:38) |
-| | Links 5 | `"My Content"` | Meine Inhalte | Ordner & gespeicherte Elemente | Video 4 (02:44), Video 5 (00:38) |
-| | Links 6 | `"Offline Maps"` | Offline-Karten | Verwaltung heruntergeladener Karten | Video 4 (01:13), Video 5 (00:38) |
-| | Links 7 | `"Tools"` | Werkzeuge | Linien-, Flächen- & Zeichenwerkzeuge | Video 4 (05:47), Video 5 (00:38) |
-| | Links 8 | Zahnrad / `"Help"` | Einstellungen / Hilfe | Kontooptionen & Hilfe | Video 4 (01:04), Video 5 (00:38) |
-| **Google Maps (Mobile Workaround)** | Unten / Menü | `"Gespeichert"` | Gespeichert | Listen (Favoriten, Markierte Orte, Revierlisten) | Video 6 (03:09) |
-| **Google My Maps (Web Workaround)** | Links | Seitenleiste | Ebenen-Leiste | Karte teilen, Vorschau, Ebenen, Basiskarte | Video 6 (04:35) |
+## ## Kurzurteil (3 Sätze)
+Der Markt für Jagd-Apps wird von hochintegrierten Plattformen (wie MyHunt/Jagdgefährte und onX Hunt) dominiert, die Luftbildkartierung, kollaborative Revierorganisation und präzise Witterungsdaten auf einer mobilen Oberfläche bündeln. Während komplexe Desktop-Behelfe (QGIS) oder kostenlose Google-Workarounds maximale Detailtiefe ohne Abogebühren bieten, scheitern sie im Jagdalltag an extrem hohem Einrichtungsaufwand und manuellen Synchronisationsbrüchen. Eine erfolgreiche Jagd-App muss daher den manuellen Aufwand durch smarte Importfunktionen minimieren, jagdrelevante Wetterbedingungen direkt visuell an Karten-Pins koppeln und intuitive Daten-Feeds für das Revier-Team bereitstellen.
 
 ---
 
-## Startseite (von oben nach unten)
+## ## Menüleiste
 
-Alle gezeigten Systeme nutzen als primären Startbildschirm direkt eine großflächige Karte (Standard: Satellitenbild/Luftbild):
+Die Navigationsstruktur unterscheidet sich je nach Plattform, Version und Anbieter. Die Auswertungen zeigen für die Haupt-App (*Jagdgefährte / MyHunt / MyFieldsports*) eine deutliche Weiterentwicklung von einer zentralen Plus-Schaltfläche in der unteren Leiste hin zu einem schwebenden Aktions-Button (FAB) auf der Karte, was die Tab-Bar für funktionale Reiter freigibt.
 
-1. **Obere Status- & Steuerungsleiste:**
-   * *Jagdgefährte:* Zeigt oben den Reviernamen (z. B. `"Revier 03"`, Video 3, 00:16) oder `"Weltkarte"` (Video 2, 00:07). Oben rechts liegen Funktions-Icons für GPS-Standort, Kartenebenen und Wetter/Wind (Video 2, 00:07) bzw. Zoom und Kompass (Video 3, 00:16).
-   * *onX Hunt (Mobile/Web):* Zeigt am oberen Rand Suchleisten und Schnellzugriffe auf Standort/Kompass (Video 4, 00:00; Video 5, 00:36).
-   * *Google Maps:* Suchleiste am oberen Rand (Video 6, 04:20).
-2. **Hauptbereich (Kartenansicht):**
-   * Bildfüllendes Satellitenbild mit farbigen Polygon-Umrandungen des gewählten Reviers (z. B. grün in Video 3, 00:16; orange in Video 1, 01:03; rot gestrichelt/Vektor in Video 5, 00:36).
-   * Interaktive Marker-Pins für Einrichtungen (Kanzeln, Hochsitze, Hütten) inklusive optischem Status-Feedback (z. B. Benutzerkürzel `"MM"` bei aktiver Reservierung in Video 3, 02:48).
-3. **Untere Leiste / Schwebende Aktions-Buttons:**
-   * Zentrierter schwebender Plus-Button (`"+"`) bei *Jagdgefährte* als Haupteinstieg für Neuerfassungen (Video 1, 01:58; Video 2, 00:07; Video 3, 00:21).
-   * Verankerungs-Menüleiste am unteren Bildschirmrand bei mobilen Apps (*Jagdgefährte*, *onX Hunt*).
+### Mobile App-Menüleisten (Vergleich der Versionen und Mitbewerber)
 
----
+| Position | Name original | Deutsch | Inhalt / Funktion | Quelle (Video-Nr. & Zeitmarke) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Jagdgefährte (Mobil, Neue Android-Fassung, 2024)** | | | *(HINWEIS: Das „+“-Symbol ist als schwebender Button auf der Karte platziert)* | **Video 21 (00:12)** |
+| 1. Reiter | `"Map"` | Karte | Vollbild-Satellitenkarte des Reviers | Video 21 (00:12), Video 22 (00:13) |
+| 2. Reiter | `"Feed"` / `"News"` | Neuigkeiten | Social-Feed der Jagdgemeinschaft / News | Video 21 (00:12), Video 22 (00:11) |
+| 3. Reiter | `"Hunts"` / `"Hunt"` / `"Logbook"` | Jagden / Tagebuch | Jagdtagebuch, Abschussliste, Sichtungsverlauf | Video 21 (00:12), Video 22 (00:11), Video 23 (03:02) |
+| 4. Reiter | `"Chat"` | Chat | Interner Revier-Chat & Aktivitäts-Protokoll | Video 21 (00:12), Video 23 (00:10) |
+| 5. Reiter | `"Profile"` | Profil | Nutzerdaten, Ausrüstung, Dokumente, Abzeichen | Video 21 (00:12), Video 22 (00:11), Video 23 (00:10) |
+| **Jagdgefährte (Mobil, Ältere/iOS-Fassung)** | | | *(HINWEIS: Zentraler Aktionsknopf in der Menüleiste)* | **Video 2 (00:07), Video 20 (00:15)** |
+| 1. Reiter | `"Profil"` / `"News-Feed"` | Profil / News | Nutzerprofil bzw. News-Beiträge | Video 2 (00:07), Video 20 (00:35) |
+| 2. Reiter | `"Meldung"` / `"Mappemonde"` | Karte | Satellitenkarte / Weltkarte | Video 2 (00:07), Video 20 (00:15), Video 24 (00:07) |
+| **Mitte** | **Grüner Plus-Button `"+"`** | **Aktionsmenü** | **Zentraler Erstell-Button für Reviere und POIs** | **Video 2 (00:07), Video 24 (00:07)** |
+| 3. Reiter | `"Tagebuch"` / `"Territoire"` | Tagebuch / Revier | Jagdtagebuch bzw. eigene Reviereinstellungen | Video 2 (00:07), Video 24 (00:07) |
+| 4. Reiter | `"Mehr"` / `"Carnet de..."` | Mehr / Abschussbuch | Einstellungen bzw. Beuteregister | Video 2 (00:07), Video 24 (00:07) |
+| **onX Hunt (Mobil)** | | | | **Video 4 (10:56), Video 14 (04:04)** |
+| 1. Reiter | `"Map Layers"` | Kartenebenen | Verwaltung und Auswahl von Overlays | Video 14 (04:04) |
+| 2. Reiter | `"Offline Maps"` | Offline-Karten | Herunterladen und Verwalten von Kartensegmenten | Video 14 (04:04) |
+| 3. Reiter | `"My Content"` | Meine Inhalte | Gespeicherte Wegpunkte, Linien, Flächen, Ordner | Video 14 (04:04) |
+| 4. Reiter | `"Tools"` / `"Tracker"` | Werkzeuge / Tracker | Messwerkzeuge bzw. GPS-Spuraufzeichnung | Video 4 (10:56), Video 14 (04:04) |
+| 5. Reiter | `"Go Hunt"` | Los jagen | Startet aktiven Jagdmodus | Video 14 (04:04) |
+| **Huntstand (Mobil)** | | | | **Video 27 (10:06)** |
+| 1. Reiter | `"OBJECTS"` | Objekte | Wegpunkte und Kartenelemente | Video 27 (10:06) |
+| 2. Reiter | `"HARVESTS"` | Abschüsse | Eingetragene Erlegungen | Video 27 (10:06) |
+| 3. Reiter | `"SIGHTINGS"` | Sichtungen | Eingetragene Wildbeobachtungen | Video 27 (10:06) |
+| 4. Reiter | `"TRAILCAMS"` | Wildkameras | Wildkamera-Verwaltung | Video 27 (10:06) |
+| 5. Reiter | `"RESERVE"` | Reservierungen | Hochsitz-Buchungen | Video 27 (10:06) |
 
-## Kernabläufe
+### Web- und Desktop-Menüleisten
 
-### Ablauf 1: „Revier anlegen → Grenze zeichnen → Speichern“
+*   **Jagdgefährte Web-App (Seitenleiste links, von oben nach unten; Video 7, 8, 19):**
+    1.  *Logo-Icon:* Zurück zur Hauptseite/Home (Video 19, 00:15).
+    2.  *Profil-Icon:* „Dein Jagdgefährten-Profil“ (Video 8, 00:18; Video 19, 00:15).
+    3.  *Karten-Icon:* Führt zur „Private Jagdkarte“ (Video 8, 00:18; Video 19, 00:15).
+    4.  *Ordner- oder Jagd-Icon:* Jagdmenü / Reviereinstellungen (Video 8, 00:18; Video 19, 00:15).
+    5.  *Logbuch-Icon:* Jagdtagebuch (Video 19, 00:15).
+    6.  *Wetter-Icon:* Wetterdaten (Video 19, 00:15).
+    7.  *Zahnrad-Icon:* Systemeinstellungen (Video 19, 00:15).
+*   **onX Hunt Web-App (Seitenleiste links, von oben nach unten; Video 4, 5, 14):**
+    1.  *Rotes „X“:* Menü einklappen/ausklappen (Video 4, 01:13).
+    2.  *Lupe („Search“):* Ortssuche (Video 4, 00:00; Video 14, 00:53).
+    3.  *„Map Layers“ / „Layers“:* Ebenenverwaltung (Video 4, 03:40; Video 14, 00:53).
+    4.  *„My Content“:* Gespeicherte Revierelemente und Ordner (Video 4, 02:44; Video 14, 00:53).
+    5.  *„Offline Maps“:* Offline-Kartenverwaltung (Video 4, 01:13; Video 14, 00:53).
+    6.  *„Tools“ / „Settings“:* Zeichenwerkzeuge & Einstellungen (Video 4, 05:47; Video 14, 00:53).
+    7.  *„ELITE“ / „The Benefits“:* Premium-Vorteile (Video 4, 00:49; Video 14, 00:53).
+*   **Revierwelt Webportal (Seitenleiste links; Video 11, 00:17):**
+    1. „ÜBERSICHT“ (Dashboard), 2. „Finanzen“, 3. „Abschussplanung & Streckenliste“, 4. „Revierüberwachung“ (Kameras), 5. „Wildvermarktung“, 6. „Aswertungen“ [sic], 7. „Mitteilungen“, 8. „Ortung & Routen“, 9. „KONFIGURATION“ (inkl. Unterpunkt „Reviergrenze bearbeiten“), 10. „SEITENMENÜ“.
 
-* **Variante A: Jagdgefährte zweistufig (Ortssuche + Punktjustierung) (Video 1, 00:10–02:46)**
-  1. Konto erstellen, AGB zustimmen, Button `"Los geht's"` tippen (00:10). *(1 Tipp)*
-  2. Option `"Ja, ich bin Jäger."` wählen (00:20). *(1 Tipp)*
-  3. Option `"Ja, ich habe ein eigenes Revier."` wählen (00:26). *(1 Tipp)*
-  4. Drei Onboarding-Screens mit `"Weiter"` durchtippen (00:31–00:41). *(3 Tipps)*
-  5. Standortberechtigung im System-Popup freigeben (00:42). *(1 Tipp)*
-  6. Suchleiste tippen, Ort (z. B. `"Ernsing"`) eingeben und auswählen (00:48–01:02). *(1 Tipp + Tastatur)*
-  7. Zoom-Schieberegler anpassen (App erzeugt ein Standard-Rechteck) (01:03). *(1 Tipp/Schieben)*
-  8. Auf `"Jagdrevier speichern"` tippen (01:10). *(1 Tipp)*
-  9. In den Revierdetails den Namen auf `"Revier 01"` ändern, mit `"OK"` bestätigen und Reiter `"Revier"` anwählen (01:58–02:11). *(4 Tipps)*
-  10. Auf `"Reviergrenzen bearbeiten"` tippen (02:14). *(1 Tipp)*
-  11. Einzelne Grenzpunkte anklicken, `"Bearbeiten"` tippen, Punkt verschieben und mit `"Verschieben"` bestätigen (02:24–02:39). *(ca. 4–6 Tipps)*
-  12. Auf `"Beenden"` tippen, um Grenzen zu sichern (02:40). *(1 Tipp)*
-  *Gesamtzahl der Tipps:* **ca. 20–23 Tipps**.
-
-* **Variante B: Jagdgefährte geführt über Plus-Menü (Video 2, 00:08–00:58)**
-  1. Grünen Plus-Button `"+"` in der Menüleiste tippen (00:08). *(1 Tipp)*
-  2. Option `"Revier erstellen"` wählen (00:11). *(1 Tipp)*
-  3. Im Erklärfenster auf `"Los geht's"` tippen (00:17). *(1 Tipp)*
-  4. Im Ortssuch-Dialog auf `"Überspringen"` tippen (00:28). *(1 Tipp)*
-  5. Nacheinander 4 Eckpunkte per Tippen auf die Satellitenkarte setzen (00:34–00:41). *(4 Tipps)*
-  6. Unten rechts auf `"Weiter"` tippen (00:41). *(1 Tipp)*
-  7. Im Popup auf `"Fertig"` tippen (00:43). *(1 Tipp)*
-  8. Name `"Dein Revier"` eingeben und mit `"OK"` bestätigen (00:47). *(ca. 11 Tipps inkl. Tastatur)*
-  9. Unten rechts auf `"Weiter"` tippen (00:58). *(1 Tipp)*
-  *Gesamtzahl der Tipps:* **ca. 22 Tipps**.
-
-* **Variante C: onX Hunt Web (Tools-Linienwerkzeug) (Video 4, 06:20–07:22)**
-  1. In der linken Leiste auf `"Tools"` klicken (06:21). *(1 Tipp)*
-  2. Linien-Werkzeug wählen (06:24). *(1 Tipp)*
-  3. Modus `"Click to Draw"` auswählen (06:43). *(1 Tipp)*
-  4. Eckpunkte per Klick auf die Karte setzen (Live-Distanzanzeige in Yards) (06:44–06:55). *(4–5 Tipps)*
-  5. Unten auf `"Save"` klicken (07:18). *(1 Tipp)*
-  6. *Gesamtzahl der Tipps:* **ca. 8–9 Tipps**.
-
-* **Variante D: Google My Maps Web-Workaround (Video 6, 04:22–06:47)**
-  1. Menü → „Meine Orte“ → Reiter „KARTEN“ → „Karte erstellen“ anklicken (04:23–04:34). *(4 Tipps)*
-  2. Ortsnamen suchen und Such-Marker löschen (04:38–04:54). *(2 Tipps)*
-  3. „Basiskarte“ auf Satellit umstellen (04:58). *(1 Tipp)*
-  4. Werkzeug „Linie oder Form hinzufügen“ wählen (05:04). *(1 Tipp)*
-  5. Grenzen abklicken und Startpunkt schließen (05:12–05:49). *(mehrere Klicks)*
-  6. Name eingeben („Außengrenzen Revier Collm“) und „Speichern“ klicken (05:54). *(2 Tipps + Tastatur)*
-  7. Farbe/Transparenz anpassen und Kartentitel benennen (06:06–06:13). *(3 Tipps)*
-  *Gesamtzahl der Tipps:* **ca. 13–15 Klicks/Tipps**.
-
-### Ablauf 2: „Einrichtung/Hochsitz setzen“
-
-* **Variante A: Jagdgefährte Standard (Video 1, 01:19–01:56)**
-  1. Im Popup nach Reviererstellung auf `"Hochsitz hinzufügen"` tippen (01:19). *(1 Tipp)*
-  2. Position per Fadenkreuz ausrichten und `"Setzen"` tippen (01:25). *(1 Tipp)*
-  3. Typ im Karussell wählen (z. B. `"Ansitz"`; Optionen: Kanzel, Drückjagdstand) (01:32). *(1 Tipp)*
-  4. Auf `"Weiter"` tippen (01:42). *(1 Tipp)*
-  5. Namen (`"Ansitz 01"`) im Popup eingeben und mit `"OK"` bestätigen (01:44). *(1 Tipp)*
-  6. Auf `"Speichern"` tippen (01:51). *(1 Tipp)*
-  *Gesamtzahl der Tipps:* **ca. 6 Tipps**. *(Felder: Nur Name)*.
-
-* **Variante B: Jagdgefährte PRO-Einrichtung (Video 3, 00:20–01:35)**
-  1. Gelbes Plus-Symbol unten rechts tippen (00:21). *(1 Tipp)*
-  2. Option `"Abschuss, Sichtung oder Einrichtung hinzufügen"` wählen (00:25). *(1 Tipp)*
-  3. Pin auf Karte ausrichten und `"Setzen"` tippen (00:31). *(1 Tipp)*
-  4. Reiter `"PRO-Einrichtungen"` wählen (00:38). *(1 Tipp)*
-  5. Farbe aus Palette wählen (00:45). *(1 Tipp)*
-  6. Einrichtungstyp wählen (z. B. `"Jagdhütte"`; Optionen: Hochsitz, Kanzel, Drückjagdbock, Kirrung) (00:53). *(1 Tipp)*
-  7. PRO-Zusatzoptionen anhaken (*Aufgaben zuweisen*, *Reservierung/Schnellbuchung*) (00:58). *(2 Tipps)*
-  8. Auf `"Weiter"` tippen (01:13). *(1 Tipp)*
-  9. Details eingeben (Name `"Jagdhütte"`, Notiz im Editor erfassen & mit `"OK"` bestätigen, optional Bild) (01:16). *(~3 Tipps)*
-  10. Auf `"Speichern"` tippen (01:30). *(1 Tipp)*
-  *Gesamtzahl der Tipps:* **ca. 13 Tipps**. *(Felder: Position, Farbe, Typ, Zusatzmodule, Name, Notizen, Bild)*.
-
-* **Variante C: onX Hunt Web Waypoint (Video 5, 00:43–01:49)**
-  1. Punkt auf der Karte anklicken (00:43). *(1 Tipp)*
-  2. Im Info-Panel auf `"Add Waypoint"` klicken (00:47). *(1 Tipp)*
-  3. Name (z. B. `"Bob's Stand"`) eingeben (00:52). *(1 Tipp + Tastatur)*
-  4. Icon unter `"Type"` wählen und Farbe unter `"Color"` (16 Optionen) anwählen (01:19). *(2 Tipps)*
-  5. Notiz im Feld `"Notes"` eingeben (01:00). *(1 Tipp + Tastatur)*
-  6. Auf `"Save"` klicken (01:04). *(1 Tipp)*
-  *Gesamtzahl der Tipps:* **ca. 5–7 Tipps**. *(Felder: Name, Type-Icon, Farbe, Notiz, Fotos, Ordner)*.
-
-* **Variante D: Google Maps Workaround (Vor-Ort-Erfassung + Web-Übertrag) (Video 6, 03:02–08:28)**
-  *Mobil vor Ort:*
-  1. Auf dem iPhone in Google Maps lange auf den aktuellen Standort drücken ( Stecknadel) (03:02). *(1 Tipp)*
-  2. Unten auf „Speichern“ tippen und Liste „Reviereinrichtungen Collm“ wählen/erstellen (03:09). *(2 Tipps)*
-  3. Nach rechts swipen, auf „Label“ tippen, Name (z. B. „Hochsitz 110B“) eingeben und „Fertig“ tippen (03:35). *(2 Tipps)*
-  *Am Schreibtisch-PC:*
-  4. Google Maps Web öffnen, Liste aufrufen, Geokoordinaten kopieren (06:58). *(2 Klicks)*
-  5. Koordinaten in Google My Maps suchen, „Zur Karte hinzufügen“ klicken (07:40). *(2 Klicks)*
-  6. Stift-Symbol klicken, umbenennen („113a“) und speichern (08:15). *(2 Klicks)*
-  *Gesamtzahl der Tipps:* **4 mobile Schritte + 6 Desktop-Klicks**.
+### Widersprüche in der Menüführung (Abwägung)
+*Widerspruch bei Jagdgefährte/MyHunt:* Die Reiterbezeichnungen und die Platzierung der Erstellungsfunktion variieren in den Videos massiv. 
+*   **Ältere Versionen** (Video 2, 20, 24, 25) binden das grüne „+“-Symbol als permanenten, zentralen Reiter direkt in die untere Tab-Bar ein.
+*   **Neuere Versionen** (Video 17, 21, 22, 23) verlagern das „+“ als schwebenden Button (FAB) direkt auf die Karte (unten rechts). Dadurch verändert sich die Tab-Bar auf ein klassisches 4- bis 5-Reiter-Modell.
+*   **Abwägung:** Die neuere Fassung (FAB auf der Karte, z. B. Video 21 aus 2024) gilt. Das Aktionsmenü sollte über ein schwebendes „+“ auf der Karte gelöst werden, um die Navigationsleiste für funktionale Hauptreiter (Karte, Tagebuch, Chat/Aktivität, Profil) freizuhalten.
 
 ---
 
-## Weitere Bildschirme (je Punkt des Auftrags)
+## ## Startseite (von oben nach unten)
 
-* **Abschuss/Strecke eintragen (Felder):**
-  In **keinem** der sechs Videos ausführlich vorgeführt. In Video 3 (00:25) ist lediglich eine Kachel-Schaltfläche mit der Aufschrift `"Abschuss, Sichtung oder Einrichtung hinzufügen"` im Menü zu sehen.
-* **Sichtung eintragen:**
-  In **keinem** Video gezeigt.
-* **Kartenebenen:**
-  * *Jagdgefährte:* Zeigt standardmäßig ausschließlich Satellitenbilder (Video 1, 3). In Video 2 (00:07) ist oben rechts ein Ebenen-Icon (Layer) vorhanden, das jedoch nicht aufgerufen wird.
-  * *onX Hunt:* Detaillierte Ebenenverwaltung (`"Layers"`, Video 4, 03:40). Bietet Aufteilungen nach US-Bundesstaaten (Private Lands, Government Lands, GMUs) sowie Unterordner für Wildverteilung (`"Game Distribution"`, z. B. Elk, Black Bear) und Umweltbedingungen (`"Current Conditions"`, z. B. Aktive Waldbrände, Dürredaten, Luftqualität, Niederschlagsradar).
-  * *Google My Maps:* Wechsel zwischen Basiskarte (Vektor) und Satellit/Luftbild sowie benutzerdefinierten Themenebenen (Video 6, 04:58, 06:29).
-* **Offline-Karten:**
-  * *onX Hunt:* Eigenes Menü `"Offline Maps"` (Video 4, 01:12 Web / 10:56 Mobile). Zeigt gespeicherte Karten mit Flächengröße in Acres, Umfang in Meilen, Erstellungsdatum, Notizfeld sowie Schaltflächen zum Bearbeiten und Löschen (mit Bestätigungspopup). Kleiner geschnittene Ausschnitte bieten eine höhere Detailauflösung als sehr großflächige Downloads (Video 4, 02:30).
-  * *Andere Videos:* Nicht vorgeführt.
-* **Wetter/Wind:**
-  * *onX Hunt (Mobile):* Integrierte Wetterfunktion (`"Forecast"`, Video 4, 12:26–12:35) mit Temperatur, gefühlter Temperatur, Luftdruck, Windgeschwindigkeit/-richtung (z. B. `"2 mph N-14-W"`) sowie Wochenansicht mit Wind-, Niederschlags- und Mondphasensymbolen. Bei Auswahl eines Wegpunkts existiert ein separater Reiter `"Wind Calendar"` (Video 4, 12:08).
-  * *onX Hunt (Web):* Beim Anklicken eines Kartenpunkts zeigt das Info-Panel sofort lokale Wetter- und Winddaten (z. B. `"76° F"`, `"13 mph NW"`, Video 5, 00:45).
-  * *Jagdgefährte:* In Video 2 (00:07, 01:06) ist ein Wetter-/Wind-Icon im Kartenmenü und als Pin zu sehen, wird aber nicht geöffnet.
-* **Jagdzeiten:**
-  In Video 5 (00:45) erscheint im Info-Panel von *onX Hunt* ein Eintrag zu einer Jagdzone (`"TX White-tailed Deer Hunt Zone"`), konkrete Kalender- oder Schonzeitenübersichten werden jedoch in **keinem** Video geöffnet.
-* **Kollaboration & Revier-Chat (Zusatzfunktionen aus den Videos):**
-  * *Jagdgefährte (PRO-Einrichtungen, Video 3, 01:36–03:41):* Bei Tippen auf ein Einrichtungssymbol auf der Karte stehen 4 Reiter zur Verfügung:
-    1. `"Einchecken"`: Anmelden an der Einrichtung (Statusanzeige z. B. „Max Mustermann Eingecheckt vor 0 min“).
-    2. `"Aufgaben"`: Erstellen und Zuweisen von Aufgaben mit Fälligkeitsdatum an Reviermitglieder.
-    3. `"Buchungen"`: Einrichtung für 24h buchen oder sperren. Das Benutzerkürzel (z. B. `"MM"`) wird direkt am Kartensymbol eingeblendet.
-    4. `"Bearbeiten"`: Nachträgliches Anpassen von Position und Kategorie.
-    * *Revier-Chat / Protokoll (Video 3, 03:13):* Zeigt ein automatisches Aktivitätsprotokoll aller Aktionen (z. B. *„Jagdhütte wurde von Ihnen hinzugefügt“*, *„Jagdhütte wurde von Max Mustermann gebucht“*).
-  * *onX Hunt (Video 5, 02:21):* Ordner mit Wegpunkten können über die Schaltfläche `"Share"` als schreibgeschützter Weblink (`https://onxmaps.app.link/...`) kopiert und geteilt werden.
+### Jagdgefährte / MyHunt (Mobile App)
+1.  **Kopfzeile:** Ein Dropdown-Feld zur Revierauswahl (z. B. `"Hunting Ground 01"` oder `"Mein Jagdrevier"`) mit einem Pfeil-nach-unten-Symbol (Video 1, 01:58; Video 21, 00:21). Oben links befindet sich teils das App-Logo (Video 17, 00:34).
+2.  **Karten-Funktionen (oben rechts):** Drei untereinander schwebende, runde Symbole:
+    *   Wetter-Symbol (Sonne/Wolke) (Video 17, 00:34; Video 21, 00:21).
+    *   Kartenebenen-Symbol (übereinanderliegende Rauten/Quadrate) (Video 17, 00:34; Video 21, 00:21).
+    *   GPS-Ortung (Fadenkreuz/Kompass) (Video 17, 00:34; Video 21, 00:21).
+3.  **Kartenbereich (Mitte):** Eine vollflächige Satelliten-/Hybridkarte (standardmäßig Google Maps, Video 18, 00:13) mit einer farbigen (grün/blau/türkis), dünnen Reviergrenze (Video 18, 00:13; Video 21, 00:21) und gesetzten Pins für Reviereinrichtungen.
+4.  **Zentraler Aktionsknopf (unten rechts):** Ein schwebender runder Button (orange oder gelb) mit weißem `"+"` (Video 17, 00:34; Video 21, 00:29).
+5.  **Karten-Widget / Drawer (unten, über der Karte schwebend):** Ein hochziehbares Info-Panel, das im halb geöffneten Zustand stündliche Wettervorhersagen (Uhrzeit, Wettersymbole, Temperaturen) (Video 20, 00:06) oder Revier-Mitglieder, Einrichtungen und den Button „Interessenspunkt erstellen“ anzeigt (Video 26, 00:02).
+6.  **Navigationsleiste:** Ganz unten abschließend (Video 21, 00:12).
+
+### onX Hunt (Mobile App)
+1.  **Kopfzeile:** Drei-Strich-Menü („Burger-Menü“) links, Logo `"ON X HUNT"` mittig, Suchlupe rechts (Video 15, 00:07).
+2.  **Wetter-Widget (oben rechts):** Direkt auf der Karte schwebende Anzeige von Temperatur (z. B. `"79°"`) und Windgeschwindigkeit/-richtung (z. B. `"6 SE"` mit Richtungspfeil) (Video 15, 00:07).
+3.  **Kartenbereich (Mitte):** Satellitenbild mit Grundstücksgrenzen und farbigen Wegpunkten. Unter dem Wetter-Widget befindet sich ein Kompass-Symbol zum Zentrieren (Video 15, 00:07).
+4.  **Werkzeug-Overlay („Tools“, unten):** Ein ausklappbares Menüfeld mit 8 Schnellzugriff-Schaltflächen (Route erstellen, Entfernung messen, Fläche zeichnen, Foto/Wegpunkt hinzufügen etc.) (Video 15, 00:08).
 
 ---
 
-## Einstieg und Bezahlseite (wann, Stufen, Preise mit Währung, Testzeit, Gratis-Grenze; Quelle)
+## ## Kernabläufe
 
-* **Registrierung / Onboarding:**
-  Bei *Jagdgefährte* beginnt die Nutzung mit einer Registrierung (E-Mail/Konto), der Bestätigung von AGBs, Profilfragen zur Jägereigenschaft ("Ja, ich bin Jäger") und Revierbesitz sowie der GPS-Standortfreigabe (Video 1, 00:10–00:42).
-* **Bezahlseiten, Abopreise & Testzeiten:**
-  * *onX Hunt:* Die `"ELITE"`-Mitgliedschaft wird an mehreren Stellen beworben (Video 4, 00:49, 09:37; Video 5, 00:38). Beim Klick auf Pro-Werkzeuge öffnet sich ein Pop-up-Fenster (*„Welcome to onX Labs. Upgrade your membership to Elite to access our latest tools. See Upgrade Options“*, Video 4, 09:41). Konkrete Bezahlseiten, Preisstufen, Währungen, Testzeiträume oder Gratis-Grenzen werden in **keinem** der Videos aufgerufen oder gezeigt.
-  * *Jagdgefährte:* In Video 3 wird zwar das Erstellen einer „PRO Einrichtung“ vorgeführt, es werden jedoch **keine** Zahlungsaufforderungen, Abopreise oder Schranken im Video gezeigt.
-  * *Google Maps Workaround:* In Video 6 (00:29) wird betont, dass die gezeigte Erstellung über Google My Maps vollständig kostenlos ist.
+### 1. Ablauf: Revier anlegen → Grenze zeichnen → Speichern
+
+#### Variante A: Manuelles Zeichnen der Grenze (Mobile App)
+*Gesamtzahl der Tipps/Klicks: ca. 22 (Quelle: Video 2, 00:08–00:58; Video 24, 00:07–00:54; Video 25, 00:07–00:52).*
+1.  Auf den zentralen grünen/orangefarbenen Plus-Button `"+"` in der Menüleiste tippen (00:08). *(1 Tipp)*
+2.  Im aufpoppenden Aktionsmenü die Option `"Revier erstellen"` (Wappen-Symbol) auswählen (00:11). *(1 Tipp)*
+3.  Im Erklärungs-Fenster `"Trage die Reviergrenzen ein"` auf den Button `"Los geht's"` tippen (00:17). *(1 Tipp)*
+4.  Im Suchdialog `"Ort suchen"` auf `"Überspringen"` (Passer/Saltar) tippen, falls der aktuelle Bildschirmausschnitt bereits korrekt ist (00:28). *(1 Tipp)*
+5.  Nacheinander auf die Satellitenkarte tippen, um die Eckpunkte (gelbe/orange Kreise) des Revier-Polygons zu setzen. Die App verbindet die Punkte automatisch mit einer Linie (00:34–00:41). *(4 Tipps für ein Viereck)*
+6.  Unten rechts auf den Button `"Weiter"` bzw. im Pop-up `"Fertigstellen oder Auswählen?"` auf `"Fertig"` (Listo/Terminer) tippen (00:41–00:43). *(2 Tipps)*
+7.  In das aufgerufene Eingabefeld `"Namen eingeben..."` den Namen des Reviers (z. B. „Dein Revier“) über die Tastatur eingeben (00:47–00:54). *(ca. 11 Tipps/Tastenschläge)*
+8.  Unten rechts auf `"Weiter"` (Suivant/Siguiente) tippen, um die Erstellung abzuschließen (00:58). *(1 Tipp)*
+
+#### Variante B: Erstellung über vordefinierte Landparzellen (Flurstücke, Mobile App)
+*Gesamtzahl der Tipps/Klicks: ca. 12 (Quelle: Video 17, 00:35–01:21).*
+*(Hinweis: Funktion laut Sprecher nur verfügbar für AT, CH, FR, ES).*
+1.  Auf dem Kartenbildschirm oben rechts auf das Lupen-Symbol klicken (00:35). *(1 Tipp)*
+2.  Ortsnamen (im Video: „Bregenz“) eingeben und den Treffer aus der Dropdown-Liste auswählen (00:38–00:43). Die Karte zoomt automatisch auf das Zielgebiet. *(1 Tipp + Tastatur)*
+3.  Unten rechts auf die orangefarbene `"+"`-Schaltfläche tippen (00:47). *(1 Tipp)*
+4.  Die Option `"Revier erstellen"` und anschließend die Schaltfläche `"Landparzelle"` auswählen (00:52–00:58). *(2 Tipps)*
+5.  Die Karte mit zwei Fingern (Pinch-Geste) vergrößern, bis die weißen Grenzen der Landparzellen auf der Karte sichtbar werden (01:01). *(1 Tipp / Schiebebewegung)*
+6.  Auf die gewünschte Parzelle auf der Karte tippen und unten auf die grüne Schaltfläche `"Landparzelle"` klicken. Das Flurstück färbt sich orange (01:10–01:13). *(2 Tipps)*
+7.  Nacheinander auf `"Beenden"` (01:15), `"Weiter"` (01:18) und im Erfolgs-Popup `"Glückwunsch!"` erneut auf `"Weiter"` (01:21) klicken, um das Revier zu speichern. *(3 Tipps)*
+
+#### Variante C: Geodaten-Import (Web-Version)
+*Gesamtzahl der Tipps/Klicks: ca. 10 (Quelle: Video 19, 00:19–01:06).*
+1.  Auf das Karten-Symbol in der linken Navigationsleiste klicken (00:19). *(1 Tipp)*
+2.  Auf den gelben Button mit dem `"+"`-Symbol unten rechts klicken (00:25). *(1 Tipp)*
+3.  Im Menü die Option `"REVIER IMPORTIEREN (KML / GPX)"` wählen (00:27). *(1 Tipp)*
+4.  Im Overlay-Fenster `"DATEI AUSWÄHLEN..."` anklicken (KML- und GPX-Dateien werden unterstützt) und Datei hochladen (00:32). *(1 Tipp + Dateiauswahl)*
+5.  Auf die grün leuchtende Schaltfläche `"REVIER IMPORTIEREN"` klicken. Die Grenzen erscheinen als grüne Punktlinie (00:40). *(1 Tipp)*
+6.  *(Optional: Grenzpunkte per Drag-and-Drop verschieben (00:45) oder einen Punkt anklicken und löschen (00:53)).*
+7.  In das Textfeld oben links klicken, den automatisch generierten Namen (z. B. „revier_poly_3857“) löschen, den neuen Namen (z. B. „Revier 03“) eingeben (00:57–01:03). *(1 Tipp + Tastatur)*
+8.  In der oberen Menüleiste auf die Schaltfläche `"SPEICHERN"` klicken (01:06). *(1 Tipp)*
 
 ---
 
-## Stärken und Beschwerden laut Videos
+### 2. Ablauf: „Einrichtung/Hochsitz setzen“
+
+#### Variante A: Standard-Einrichtung (Mobile App)
+*Gesamtzahl der Tipps/Klicks: ca. 17 (Quelle: Video 18, 00:21–00:51).*
+1.  Auf das grüne Plus-Symbol `"+"` unten in der Mitte der Karte tippen (00:21). *(1 Tipp)*
+2.  Die Option `"Einrichtung erstellen"` (Pin-Symbol) wählen (00:23). *(1 Tipp)*
+3.  Unter dem Reiter `"Standard"` auf die gewünschte Kategorie (im Video: `"Ansitz"`) tippen (00:28). *(1 Tipp)*
+4.  Auf der Karte erscheint ein blaues Banner: „Bitte berühre jetzt die Karte an der Position, an der du deine Einrichtung setzen möchtest.“ Die Karte an der gewünschten Stelle berühren (00:32–00:35). *(1 Tipp)*
+5.  Die Position prüfen (blauer Pin mit Leitersymbol erscheint) und unten rechts im Banner auf `"Weiter"` tippen (00:38). *(1 Tipp)*
+6.  Auf das Feld `"Namen eingeben..."` tippen (00:41). In der sich öffnenden Vollbild-Maske `"Einrichtung benennen"` den Namen eintragen (im Video: „Dein Ansitz“) und oben rechts mit `"Ok"` bestätigen (00:43). *(2 Tipps + Tastatureingabe von ca. 10 Zeichen)*
+7.  In der Kartendetail-Vorschau unten rechts auf den grünen Button `"Weiter"` tippen, um das Speichern endgültig abzuschließen (00:51). *(1 Tipp)*
+
+#### Variante B: PRO-Einrichtung / Jagdhütte mit Zusatzmodulen (Mobile App)
+*Gesamtzahl der Tipps/Klicks: ca. 13 (Quelle: Video 3, 00:20–01:30).*
+1.  Auf das gelbe `"+"`-Symbol unten rechts tippen (00:21). *(1 Tipp)*
+2.  Die Kachel `"Abschuss, Sichtung oder Einrichtung hinzufügen"` auswählen (00:25). *(1 Tipp)*
+3.  Die Karte verschieben, bis der Pin an der gewünschten Stelle liegt, und auf `"Setzen"` tippen (00:31). *(1 Tipp)*
+4.  Im Menü „Pin“ auf den Reiter `"PRO-Einrichtungen"` tippen (00:41). *(1 Tipp)*
+5.  Eine benutzerdefinierte Farbe (z. B. Orange) aus der Farbpalette wählen (00:45) und das Symbol (z. B. `"Jagdhütte"`) antippen (00:53). *(2 Tipps)*
+6.  Optionale Zusatzmodule aktivieren: `"Aufgaben zuweisen"` und/oder `"Reservierung / Schnellbuchung"` per Schalter einschalten (00:58–01:12). *(2 Tipps)*
+7.  Auf `"Weiter"` tippen (01:13). *(1 Tipp)*
+8.  Den Standardnamen („Jagdhütte“) anpassen, im Notiz-Editor eine Notiz verfassen (mit `"OK"` bestätigen) und optional ein Bild hinzufügen (01:16–01:27). *(ca. 3 Tipps + Tastatur)*
+9.  Auf `"Speichern"` tippen (01:30). *(1 Tipp)*
+
+---
+
+### 3. Ablauf: „Abschuss/Strecke eintragen“
+
+#### Variante A: Digitale Abschussmeldung (OÖ Jagd App / Jagdplaner)
+*Gesamtzahl der Tipps/Klicks: ca. 5 (Quelle: Video 13, 01:13–01:31).*
+1.  Auf der Startseite des Jagdplaners unten rechts auf den grünen, runden `"+"`-Button tippen (01:13). *(1 Tipp)*
+2.  Im Formular „Abschuss eintragen“ den Typ bestimmen (standardmäßig aktiv: Reiter `"SCHALENWILD"` und Option `"Abschuss"`; optional Gastjäger-Haken) (01:21). *(0 Tipps)*
+3.  Auf das Dropdown-Menü `"Wildart (erforderlich)"` tippen (01:23). *(1 Tipp)*
+4.  In der Liste nach unten scrollen und die gewünschte Wildart (z. B. `"Rehbock Kl. I"`) auswählen (01:28). *(1 Tipp / Schiebebewegung)*
+5.  Die Felder für `"Alter (erforderlich)"`, `"Bedenken (erforderlich)"` (Hegebedenken) sowie optional `"Gewicht"` und `"Verwendung"` ausfüllen und auf `"Speichern"` tippen. *(ca. 2 Tipps)*
+
+#### Variante B: Detail-Erfassung mit Orts- und Hochsitzverknüpfung (MyHunt)
+*Gesamtzahl der Tipps/Klicks: ca. 21 (Quelle: Video 21, 00:14–02:12).*
+1.  In der Menüleiste unten links auf `"Map"` (Karte) tippen und das Revier auswählen (00:14). *(1 Tipp)*
+2.  Unten rechts auf den orangefarbenen Plus-Knopf `"+"` tippen (00:29). *(1 Tipp)*
+3.  Die Kachel `"Add a harvest, sighting or point of interest"` auswählen (00:34). *(1 Tipp)*
+4.  Die Karte so verschieben, dass das Fadenkreuz auf der exakten Erlegungsposition liegt, und unten auf `"Place"` tippen (00:41). *(1 Tipp)*
+5.  Im unteren Schieberegler `"Harvest"` (Abschuss) auswählen und auf `"Continue"` tippen (00:47). *(2 Tipps)*
+6.  Die Kacheln für Wildart (z. B. `"Roe deer"` / Rehwild), Unterkategorie (z. B. `"Doe"` / Ricke) und Anzahl (z. B. `"1"`) antippen, danach auf `"Continue"` tippen (00:51–00:59). *(4 Tipps)*
+7.  Im Feld `"Note"` eine Notiz eingeben (z. B. Krankheitsmerkmale) und mit `"Ok"` bestätigen (01:00). *(1 Tipp + Tastatur)*
+8.  Auf `"Cause of death"` (Todesursache) tippen (01:10), das Stiftsymbol anwählen und die zutreffende Option (z. B. Kombination aus `"Harvested"` / Erlegt und `"Road Accident"` / Wildunfall) anhaken (01:18–01:20). *(3 Tipps)*
+9.  Auf `"Weight, Age"` tippen, Gewicht (z. B. `"28"` kg) eingeben und mit `"Ok"` bestätigen; Alter (z. B. `"6"` Jahre) eingeben und mit `"Ok"` bestätigen (01:24–01:38). *(4 Tipps)*
+10. *(Optional: Felder für Krankheiten ["Diseases"] und Anschussposition ["Shot position"] befüllen).*
+11. Nach unten scrollen zu „Shooting position & stand“, auf `"Select location"` tippen (02:01), auf der Karte den Hochsitz auswählen, von dem aus geschossen wurde (z. B. `"High Stand"`), und mit `"Place"` bestätigen (02:05). *(3 Tipps)*
+12. Ganz unten auf den orangefarbenen Knopf `"Save"` (Speichern) tippen (02:12). *(1 Tipp)*
+
+---
+
+### 4. Ablauf: „Sichtung eintragen“ (MyHunt)
+*Gesamtzahl der Tipps/Klicks: ca. 18 (Quelle: Video 22, 00:13–01:52; Kurzvariante Video 26, 00:12–00:16).*
+1.  Die Kartenansicht öffnen und unten rechts auf den orangefarbenen `"+"`-Button tippen (00:32). *(1 Tipp)*
+2.  Die Option `"Add a harvest, sighting or point of interest"` auswählen (00:37). *(1 Tipp)*
+3.  Das blaue Fadenkreuz auf der Karte am Sichtungsort positionieren und unten auf `"Place"` tippen (00:42). *(1 Tipp)*
+4.  Am unteren Rand `"Sighting"` (Auge-Symbol) auswählen und auf `"Continue"` tippen (00:48). *(2 Tipps)*
+5.  Wildart (Kachel `"Roe deer"`), Kategorie (Kachel `"Doe"`) und Anzahl (z. B. `"1"`) auswählen und auf `"Continue"` tippen (00:53–01:01). *(4 Tipps)*
+6.  Auf `"Add a note"` tippen, Notiztext (z. B. „Sieht verletzt aus!“) eingeben und mit `"OK"` bestätigen (01:03–01:11). *(1 Tipp + Tastatur)*
+7.  Auf `"Date & Time"` tippen, die Uhrzeit über das Drehrad-Design anpassen und mit `"OK"` bestätigen (01:14–01:21). *(2 Tipps)*
+8.  Auf `"Weight, Age"` tippen, das geschätzte Gewicht (z. B. `"25 kg"`) und Alter (z. B. `"5 years"`) eingeben und jeweils mit `"OK"` bestätigen (01:24–01:37). *(4 Tipps)*
+9.  Den Schalter für die Sichtbarkeit nach Bedarf einstellen (z. B. deaktivieren, um die Sichtung privat zu halten: `"visible only to you"`) (01:39–01:45). *(1 Tipp)*
+10. Unten auf `"Save"` (Speichern) tippen (01:52). *(1 Tipp)*
+
+---
+
+## ## Weitere Bildschirme
+
+### 1. Mitglied einladen, verwalten und Revier beitreten
+
+#### Mitglied einladen & verwalten (Web-App)
+*   **Code-Generierung (Video 8, 00:46):** Der Administrator klickt in der Web-App unter „Wähle ein Revier“ auf das gewünschte Revier, öffnet das `"Reviermenü"` und klickt im Bereich „Einladungscode“ auf das Kopier-Icon. Es wird ein 5-stelliger, numerischer Code (z. B. `"78534"`) erzeugt, der manuell per SMS oder WhatsApp geteilt werden kann.
+*   **Mitgliederverwaltung (Video 8, 01:10):** Tritt ein Mitglied dem Revier bei, erscheint es im Reiter `"Mitglieder"`. Über den Button `"Optionen"` (Drei-Punkte-Icon) kann der Admin das Mitglied mit einem Klick `"Als Admin befördern"`, `"Als Gast herabstufen"` oder `"Aus Revier entfernen"`. Ein Info-Popup `"Was ist die Gast Rolle?"` klärt transparent über die jeweiligen Leserechte auf (Video 8, 01:24).
+
+#### Revier beitreten über Einladungscode (Web-App)
+*   **Ablauf (Video 9, 00:11–00:40):** Der neue Nutzer klickt in der Karte oben links auf das Feld `"Wähle ein Revier"` und wählt die gelb hervorgehobene Schaltfläche `"REVIER BEITRETEN"`. Im Pop-up-Feld `"Zugangscode eingeben"` wird der 5-stellige Code eingetippt und mit `"BEITRETEN"` bestätigt. Die Karte zoomt automatisch auf das beigetretene Revier und hebt dessen Grenze grün hervor. Ein Onboarding-Fenster (`"Was ist das JGP-Modell?"`) startet direkt im Anschluss.
+
+#### Einladung per E-Mail (OÖ Jagd App / Jagdplaner)
+*   **Ablauf (Video 13, 01:32–02:05):** In den `"JAGD EINSTELLUNGEN"` klickt der Revierleiter auf `"JÄGER EINLADEN"`, gibt die E-Mail-Adresse des Mitjägers ein und bestätigt. Die Einstellungen zeigen die Liste der Jäger getrennt nach „Aktive Jäger“ (mit Löschen-Symbol) und „Eingeladene Jäger“.
+
+### 2. Kartenebenen (Map Layers)
+
+#### Standard-Ebenen (MyHunt, Revierwelt, QGIS)
+*   **MyHunt (Video 17, 18, 27):** Bietet standardmäßig Google Maps-Schnittstellen (Straßenkarte, Satellitenbild und Hybrid) an (Video 27, 10:20).
+*   **Revierwelt (Video 11, 00:23):** Umschaltbar zwischen Standard-„Karte“, „Satellit“ und „Open Street Map“.
+*   **QGIS (Desktop, Video 12, 09:23):** Lädt Tile-Server wie Google Satellit und OpenStreetMap als Hintergrundlayer. Ermöglicht das Zeichnen beliebig vieler eigener Vektorebenen (Eigenschaften wie Linienstärke und Farben frei anpassbar), z. B. separate Layer für Reviereinrichtungen, Pirschsteige, Wildäcker, Treiben.
+
+#### Profi-Layer (onX Hunt)
+Bietet eine sehr tiefe, professionelle Layer-Struktur (Video 4, 03:40; Video 14, 14:20–32:40):
+*   **Katastergrenzen:** Parzellen-Ebenen für Privat- und Staatsbesitz (z. B. `"AZ Private Lands"`, `"AZ Gov Lands"`).
+*   **Wildverteilung:** Zoologische Layer zur Ausbreitung einzelner Wildarten (z. B. Elche, Schwarzbären).
+*   **Aktuelle Umweltbedingungen:** Live-Ebenen für aktive Waldbrände (`"Active Wildfire"`), Dürredaten (`"Drought Data"`), Luftqualität und Niederschlagsradar.
+*   **Vegetation & Forstung:** Detailkarten zur Verteilung von Baumarten (Nadelbäume unterteilt in Kiefern, Tannen/Fichten; Laubbäume unterteilt in Eichen, Ahorn/Buchen etc.) sowie landwirtschaftlichen Nutzflächen (`"US Crop Distribution"`) für 19 verschiedene Feldfrucht-Arten (z. B. Mais, Sojabohnen, Weizen) zur präzisen Wildschaden- und Habitatanalyse.
+*   **Topografie:** Hangneigung (`"Slope Angle"`) mit einer farbcodierten Skala von 0° (grün) bis 40°+ (rot/violett) inklusive eines stufenlosen Transparenz-Schiebereglers (Video 14, 41:18).
+
+### 3. Offline-Karten
+*   **MyHunt / MyFieldsports (Video 20, 00:07; Video 27, 02:57):** Ermöglicht das Offline-Speichern des Jagdreviers mitsamt allen persönlichen Einträgen (Hotspots, Hochsitze, Grenzen) für den Betrieb im Funkloch.
+*   **onX Hunt (Video 4, 01:12; Video 14, 59:58):** Bietet ein dediziertes Offline-Menü mit einer Liste gespeicherter Karten. Es zeigt Flächeninhalt in Acres, Erstellungsdatum und eine Notizfunktion. Hangneigungs-Layer funktionieren nachweislich auch offline. Es gilt der technische Richtwert: Kleiner geschnittene Offline-Ausschnitte verfügen über eine deutlich bessere Detailauflösung als großflächige Ausschnitte (Video 4, 02:30).
+*   **Huntstand (Video 27, 09:40):** GPS-Verortung und Navigation funktionieren auch ohne Netzempfang auf den vorab heruntergeladenen Kartenkacheln.
+
+### 4. Wetter/Wind und Windkalender
+
+#### Integrierte Wetter-Dashboards
+*   **MyHunt / Jagdgefährte (Video 20, 00:06; Video 26, 00:30):** Bietet ein hochziehbares Wetter-Widget auf der Karte mit stündlichen Vorhersagen, Temperatur, exakter Windgeschwindigkeit, rotierendem Windpfeil, Luftfeuchtigkeit, Luftdruck, Sonnen- und Mondphasen sowie solunaren Jagdfenstern (Prognosen zur Hauptaktivität des Wildes).
+*   **Huntstand (Video 27, 07:31):** Integriert die Funktion `"ScentZone"` (Winddrift-Analyse), die die voraussichtliche Duftausbreitung des Jägers basierend auf Live-Winddaten grafisch auf der Karte darstellt.
+
+#### Wegpunkt-Wind-Tools (onX Hunt)
+onX bietet hochspezialisierte Witterungs-Features direkt an den gesetzten Reviereinrichtungen (Video 14, 04:54–14:00):
+*   **Optimaler Wind am Pin:** Der Jäger wählt für jeden Hochsitz-Wegpunkt aus einem 8-teiligen Himmelsrichtungs-Kreis die für diesen Sitz optimalen Windrichtungen aus. Die App vergleicht dies live mit den Wetterdaten und färbt das Icon auf der Karte farbcodiert ein: **Grün** (optimaler Wind), **Gelb** (grenzwertig), **Rot** (ungünstiger Wind/Witterung ungeeignet).
+*   **Windkalender:** Eine 7-Tage-Vorschau schlüsselt die Eignung des Sitzes für drei Tageszeiten auf: „Sunrise“ (Sonnenaufgang), „Midday“ (Mittag) und „Sunset“ (Sonnenuntergang) (Video 14, 06:48).
+*   **Wegpunkt-Radius:** Ermöglicht das Zeichnen von Radien um den Pin (z. B. 40 Yards Schussdistanz für Bogenschützen oder 150 Yards Sicherheitsabstand zu Straßen/Häusern) (Video 14, 10:12).
+
+### 5. Jagdzeiten
+*   **OÖ Jagd App (Video 13, 00:41):** Zeigt aktuelle Schusszeiten direkt im Hauptmenü (`"SCHUSSZEITEN IN OBERÖSTERREICH"`) und als Vorschau-Widget auf der Startseite an (z. B. ob Rehwild oder Rehböcke aktuell offen sind).
+*   **onX Hunt (Video 5, 00:45):** Zeigt im Info-Panel eines ausgewählten Flurstücks die offizielle Jagdzone an (z. B. `"TX White-tailed Deer Hunt Zone"`).
+
+---
+
+## ## Einstieg und Bezahlseite
+
+Die Analyse der Monetarisierung zeigt differenzierte Preisstufen und deutliche Diskrepanzen zwischen den Videoquellen.
+
+### Widersprüche bei Preisangaben & Abo-Modellen (Abwägung)
+*Widerspruch bei Jagdgefährte/MyHunt-Preisen:*
+*   **Video 27 (UK-Fassung, 2021):** Nennt einen Pro-Abonnementpreis von **£60 / Jahr** (ca. 60 Pfund pro Jahr).
+*   **Video 7 (Web-Tutorial, neuere Fassung):** Zeigt in der Profilansicht exakt einen PRO-Plan für **38,99 €**.
+*   **Video 19 (Web-Tutorial, neuere Fassung):** Zeigt auf derselben Profilseite eine `"Goldmitgliedschaft"` mit dem Preis **„ab 24,99 €“** (Abrechnungszeitraum nicht erkennbar).
+*   **Abwägung:** Es gelten die neueren, im Web-Interface sichtbaren Preise (Video 7 & 19). Für den europäischen Raum ist der Richtwert von **38,99 € für die PRO-Subskription** maßgeblich.
+
+### Übersicht der Zahlungspläne laut Videos
+
+| App | Zeitpunkt der Schranke | Stufen / Pläne | Preise (mit Währung) | Testzeit | Gratis-Grenze | Quelle (Video-Nr. & Zeitmarke) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Jagdgefährte / MyHunt** | Profilseite (Web/Mobil) oder beim Tippen auf gesperrte Premium-Reiter an Hochsitzen (`"Unlock More Features"`). | PRO-Mitgliedschaft, Gold-Mitgliedschaft. | **38,99 €** (PRO-Jahr) bzw. **ab 24,99 €** (Gold). In UK: £60/Jahr. | Keine konkrete Angabe für die Haupt-App. | 80 % der Kernfunktionen (Reviererstellung, Live-Jagd, Standard-Pins, Tagebuch) sind dauerhaft kostenlos. PRO schaltet Team-Features, Aufgaben, Buchungen, Schusswinkel und unbegrenzte eigene Einrichtungen frei. | Video 7 (00:19), Video 18 (01:07), Video 19 (00:11), Video 23 (02:14), Video 27 (13:52) |
+| **OÖ Jagd App (Jagdplaner)** | In den Jagd-Einstellungen bei Aktivierung des erweiterten Planers. | Jagdplaner | Nicht im Video genannt. | **30 Tage** kostenlos („Kostenloses Probemonat“). | Basis-Informations-App des Landesjagdverbands ist gratis. | Video 13 (01:38) |
+| **onX Hunt** | Beim Klick auf ELITE-Tools („Upgrade your membership“). | Premium, Elite. | Keine konkreten Preise im Video genannt. | Nicht im Video genannt. | Premium schaltet ein US-Bundesland frei; Elite alle US-Staaten und Kanada. | Video 14 (53:40) |
+| **Huntstand** | Direkt auf dem Dashboard (Pro-Version) oder im App Store. | Pro-Version (werbefrei, erweiterte Exporte). | **$29.99 / Jahr** (Pro-Jahr) oder ca. **£4 / Monat**. | **1 Woche** (7 Tage) kostenlose Testphase. | Die Basisversion ist voll funktionsfähig, aber werbe- und sponsorenfinanziert. | Video 27 (01:53, 13:29–13:58) |
+| **Google Maps / QGIS** | Keine Paywalls. | Kostenlose Freeware / Open-Source. | **0,00 €** (QGIS bittet auf der Website um freiwillige Spenden). | Unbegrenzt. | Komplett kostenlos und uneingeschränkt nutzbar. | Video 6 (00:29), Video 12 (04:16) |
+
+---
+
+## ## Stärken und Beschwerden laut Videos
 
 ### Stärken
-1. **Tiefe Kollaborations- & Statusfunktionen (*Jagdgefährte*, Video 3):** Die Möglichkeit, Einrichtungen einzuchecken, für 24 Stunden zu reservieren, Aufgaben zuzuweisen und Statusänderungen automatisch im Revier-Chat zu protokollieren, bietet hohen Mehrwert für Jagdgruppen.
-2. **Optisches Karten-Feedback (*Jagdgefährte*, Video 3):** Nach der Reservierung wird das Benutzerkürzel (z. B. „MM“) direkt auf dem Kartensymbol eingeblendet.
-3. **Plattformübergreifende Synchronisation (*onX Hunt*, Video 4):** Komplexe Revier- und Grenzplanungen können komfortabel am PC-Bildschirm gezeichnet werden und stehen mobil im Feld sofort zur Verfügung.
-4. **Wetter- & Wind-Kontext direkt am Marker (*onX Hunt*, Video 4, 5):** Aktuelle Windrichtung und -geschwindigkeit werden direkt bei der Punktauswahl auf der Karte angezeigt, was die Platzwahl beim Ansitz erleichtert.
-5. **Schnelle Unterscheidbarkeit durch Icons & Farben (*onX Hunt*, Video 5):** Kombinationsmöglichkeit aus Typ-Icons und 16 Farb-Punkten sorgt für eine übersichtliche Kartendarstellung.
-6. **Teilen per Schreibschutz-Link (*onX Hunt*, Video 5; *Google My Maps*, Video 6):** Einfaches Exportieren und Versenden von Revierkarten per Link an Jagdgäste.
-7. **Schutz vor versehentlichem Verschieben (*Jagdgefährte*, Video 1):** Grenzpunkte müssen explizit angewählt, per Button `"Bearbeiten"` freigeschaltet und mit `"Verschieben"` bestätigt werden.
+*   **Präzise und verdeckungsfreie Verortung:** Das Verschieben der Karte unter einem fixierten Fadenkreuz (Video 21, 22, 23) verhindert, dass der eigene Finger die Sicht auf die genaue Position auf dem Display versperrt.
+*   **Automatisches Witterungs-Logging:** Bei der POI-Erstellung werden historische Wetterdaten (Temperatur, Windrichtung, Windstärke) des Standorts vollautomatisch im Hintergrund mitgespeichert (Video 23).
+*   **Kollaboration & Sicherheit im Team:**
+    *   Sperr-Option für beschädigte Hochsitze verhindert Unfälle innerhalb der Jagdgemeinschaft (Video 18).
+    *   Visuelle Einzeichnung sicherer Schusssektoren („Shooting angle“) direkt am Hochsitz-Pin (Video 3, 23).
+    *   Echtzeit-Ortung aller Jäger und Treiber auf der Karte während einer Gesellschaftsjagd zur drastischen Unfallvermeidung (Video 27).
+*   **Smarter Datenimport:** Der KML- und GPX-Import in der Web-App spart das mühsame Nachzeichnen von Reviergrenzen (Video 19).
+*   **Windgesteuerte Jagdplanung:** onX's optische Witterungsampel (Grün/Gelb/Rot) an Hochsitzen und der 3-geteilte Windkalender (Morgen, Mittag, Abend) ermöglichen eine hocheffiziente Stand-Auswahl im Voraus (Video 14).
+*   **Gamification:** Die Vergabe von digitalen Abzeichen (Badges) direkt nach dem Speichern von Einträgen erhöht die Motivation zur Datenerfassung (Video 22).
 
-### Beschwerden / Schwächen laut Videos
-1. **Extrem hohe Tipp-Anzahl beim Anlegen (*Jagdgefährte*, Video 1, 2, 3):** Der Erstellprozess für Reviergrenzen (20–23 Tipps) und PRO-Einrichtungen (13 Tipps) ist stark zergliedert und zeitaufwendig.
-2. **Modale Unterbrechungen (*Jagdgefährte*, Video 1, 2):** Namenseingaben für Reviere und Einrichtungen erfordern wiederholt Popups mit separater `"OK"`-Bestätigung, anstatt direkt im Formular gespeichert zu werden.
-3. **Inkonsistente Benennung (*Jagdgefährte*, Video 1):** Der Button heißt `"Hochsitz hinzufügen"`, führt jedoch in ein Menü, das auch Kanzeln und Drückjagdstände enthält.
-4. **Inkonsistente Menüführung über App-Versionen (*Jagdgefährte*, Video 1 vs. 2 vs. 3):** Die Hauptnavigationsleiste wurde mehrfach umstrukturiert (von unbeschrifteten Icons über *Meldung/Tagebuch* hin zu *Revier/Chat/Bücher*), was Verwirrung stiften kann.
-5. **Verzögerung bei Web-Werkzeugen (*onX Hunt*, Video 4):** Beim Zeichnen von Freihand-Linien am PC tritt eine sichtbare Cursor-Verzögerung („lag on the cursor“, 06:37) auf.
-6. **Enormer manueller Aufwand bei Workarounds (*Google Maps*, Video 6):** Das Übertragen von Wegpunkten von der Smartphone-App an den PC per Copy/Paste von Geokoordinaten dauert selbst bei kleinen Revieren bis zu einer Stunde.
-7. **Ungenauigkeit bei Schreibtisch-Planung (*Google Maps*, Video 6):** Das Setzen von Hochsitzen am PC ohne GPS-Vor-Ort-Erfassung führt im dichten Bestand zu Abweichungen von bis zu 50 Metern, wodurch Hochsitze schwer unauffindbar werden.
-
----
-
-## Empfehlungen für unsere App (5–10 Punkte, eigene Gestaltung, nichts kopieren)
-
-1. **Einstufiges Bottom-Sheet für Einrichtungen:** Zusammenfassung von Typwahl, Farbauswahl, Benennung und Standortbestätigung in einem einzigen, wischbaren Dialog ohne störende Bestätigungs-Popups („OK“), um die Klickzahl von 13–23 Tipps auf unter 5 Tipps zu reduzieren.
-2. **Blitzschneller GPS-Erfassungs-Button vor Ort:** Bereitstellen einer 1-Klick-Funktion „Einrichtung an aktiver GPS-Position setzen“, um langwieriges manuelles Ausrichten oder den fehleranfälligen Schreibtisch-Koordinaten-Import (aus Video 6) zu vermeiden.
-3. **Zustands- & Wartungs-Tracker für Einrichtungen:** Erweitern der Einrichtungsdetails um ein Feld für Sicherheits- und Zustandskontrollen (z. B. „intakt“, „Reparatur nötig“, „Prüfung ausstehend“), da Jäger das Ablaufen des Reviers direkt mit Sicherheitsprüfungen vor Jagden verbinden.
-4. **Dynamische Status-Visualisierung auf der Karte:** Einblenden von visuellen Indikatoren (z. B. Initialen des Mitjägers bei Einchecken/Reservierung oder Farbcodierung für Wartungsbedarf) direkt auf den Kartensymbolen analog zu Video 3.
-5. **Integrierter Wind-Kontext beim Anwählen von Pins:** Automatische Einblendung der aktuellen lokalen Windrichtung und Windgeschwindigkeit beim Antippen einer Kanzel/eines Ansitzes auf der Karte ohne Bildschirmwechsel.
-6. **Automatisches Revier-Logbuch im Gruppen-Chat:** Generierung von automatischen Systemnachrichten bei Aktionen an Einrichtungen (z. B. „Hochsitz 2 neu angelegt“, „Kanzel A von Max gebucht“), um die Transparenz in der Jagdgruppe zu sichern.
-7. **Kombinierter Zeichen-Modus für Grenzen:** Wahlmöglichkeit zwischen schnellem Freihand-Zeichnen und präzisem Punkt-für-Punkt-Setzen mit Live-Anzeige von Umfang und Flächeninhalt während des Zeichnens.
-8. **Plattformunabhängige Revierfreigabe per Link / QR-Code:** Schreibgeschützte Freigabe von Reviergrenzen und Standorten für Gastjäger via Web-Link oder QR-Code ohne Zwang zur vollständigen App-Registrierung für den Gast.
+### Beschwerden & Schwachstellen
+*   **Workflow-Unterbrechungen (Medienbrüche):**
+    *   *Namensvergabe:* Nach dem Platzieren einer Einrichtung auf der Karte schiebt sich zwar ein Bottom-Sheet ein, das Antippen des Textfeldes reißt den Nutzer jedoch aus der Karte und öffnet eine komplett separate, fast leere weiße Vollbildseite (Video 18).
+    *   *Verschachtelte Dateneingabe:* Bei der Erfassung von Gewicht und Alter wird der Jäger durch mehrere aufeinanderfolgende Pop-up-Masken (erst Gewicht eingeben und mit „OK“ bestätigen, dann öffnet sich das nächste Pop-up für das Alter) geschleust, statt die Werte inline auf einer Seite erfassen zu können (Video 21, 22).
+*   **Hoher Klick-Aufwand (Klick-Marathon):** Die manuelle Erstellung von Revieren und PRO-Einrichtungen erfordert teils 13 bis 22 Einzelschritte über zahlreiche Bestätigungs-Dialoge hinweg (Video 1, 2, 3).
+*   **Inkonsistente Lokalisierung:**
+    *   Englische Text-Snippets („Choose to drag and drop...“) im ansonsten deutschsprachigen Import-Dialog der Web-App (Video 19).
+    *   Fehler bei Demovideos des Herstellers: Mitten im spanischsprachigen Tutorial wechselt das gezeigte Telefon-Mockup plötzlich die App-Sprache auf Französisch (Video 25, 00:55).
+*   **Mangelnder Fokus auf Europa:** US-Marktführer (Huntstand) ignorieren europäische Wildarten (z. B. Rotwild/Stag) in ihren Standard-Dropdowns komplett (Video 27).
+*   **Web-Performance:** Sichtbare Verzögerungen des Cursors („Lag“) beim manuellen Freihand-Zeichnen von Revierflächen im Desktop-Browser (Video 4).
 
 ---
 
-## Lücken (was kein Video zeigt)
+## ## Empfehlungen für unsere App (9 Punkte)
 
-* **Detail-Workflow „Abschuss / Strecke eintragen“:** Keines der Videos zeigt Formulare, Pflichtfelder (z. B. Wildart, Gewicht, Erleger, Kaliber), Pflichtmeldungen oder Auswertungsgrafiken einer Streckenliste.
-* **Detail-Workflow „Sichtung eintragen“:** Das Erfassen von Wildsichtungen (Anzahl, Ansprech-Merkmale, Uhrzeit, Kartenzuweisung) wird in keinem Video demonstriert.
-* **Jagdzeiten-Datenbank:** Es wird in keinem Video eine integrierte Nachschlage-Datenbank für Schonzeiten oder Jagdzeiten der Bundesländer vorgeführt.
-* **Transparente Preise, Abos & Zahlungsabläufe:** Kein Video zeigt konkrete Bezahlseiten, Abo-Modelle, Preise in Währungen (EUR/USD), Testphasen oder kostenfreie Limits (weder bei *Jagdgefährte* noch bei *onX Hunt*).
-* **Kartografische Visualisierung von Windkegeln / Schusssektoren:** Keines der Videos zeigt eine grafische Darstellung des Windeinfalls oder von Schusskorridoren/Gefahrenbereichen als visuelles Overlay direkt auf der Revierkarte.
+1.  **Verdeckungsfreies Fadenkreuz mit Inline-Eingabe:** Wir übernehmen das präzise Fadenkreuz-Platzierungsprinzip (Verschieben der Karte unter einem fixierten Visier). Um die kritisierten Medienbrüche zu vermeiden, erfolgt die gesamte Dateneingabe (Name, Notiz, Typ) direkt in einem kompakten, von unten einschiebbaren Sheet, ohne den Jäger visuell aus der Kartenansicht zu reißen.
+2.  **Einheitliche Jagd-Konditions-Ampel (Witterung & Sicherheit):** Wir kombinieren die Stärken von onX und MyHunt. Jeder Hochsitz-Pin auf unserer Karte erhält einen dynamischen Farbkranz: **Grün/Gelb/Rot** signalisiert die Witterungs-Eignung (aktueller Wind vs. voreingestellter Optimal-Wind des Sitzes). Ein rotes **Warn-X** überlagert das Symbol sofort, wenn der Sitz im Team als „beschädigt“ markiert wurde.
+3.  **ALKIS-Kataster-Schnittstelle für Deutschland:** Um den komplexen Erstellungsprozess von Reviergrenzen (der bei QGIS 55+ Klicks und bei MyHunt 22 Klicks erfordert) zu revolutionieren, integrieren wir eine direkte Schnittstelle zu den deutschen Katasterämtern (ALKIS). Der Jäger tippt im Einrichtungs-Assistenten einfach seine Flurstücksnummern an – die App zieht die Grenzen vollautomatisch und exakt entlang der realen Parzellen.
+4.  **Flaches Formular-Design statt Pop-up-Kaskaden:** Bei der Eingabe von Abschüssen und Sichtungen verzichten wir konsequent auf aufeinanderfolgende Bestätigungs-Pop-ups für einzelne Werte wie Alter und Gewicht. Alle Datenfelder werden auf einer einzigen, übersichtlichen Formularseite mit großen, handschuhfreundlichen Plus-Minus-Tasten und nativen Scroll-Rädern dargestellt.
+5.  **Präziser Vor-Ort-Erfassungs-Button:** Da das manuelle Platzieren von Pins im dichten Wald am Schreibtisch zu massiven Ungenauigkeiten (Abweichungen von 50 m) führt, integrieren wir einen prominenten „Hier-stehe-ich“-Button. Dieser nutzt das Smartphone-GPS vor Ort für eine hochpräzise Erfassung der Einrichtung und verknüpft dies direkt mit einer Sicherheits- und Zustandskontrolle.
+6.  **Automatisches Aktivitätsprotokoll im Gruppen-Chat:** Jede Aktion im Revier (z. B. Hochsitz reserviert, Salzlecke gefüllt, Wildkamera aktiv, Abschuss eingetragen) generiert automatisch einen Eintrag im gemeinsamen Revier-Chat. Ein Klick auf diesen Chat-Eintrag öffnet direkt den betroffenen Kartenpunkt für alle Reviermitglieder.
+7.  **Sicherheits-Schusssektoren mit 3D-Warnung:** Jäger können für jeden Stand sichere Schusswinkel (z. B. 90-Grad-Korridor Richtung Waldkante) direkt auf der Karte farbig einzeichnen. Nähert sich ein Mitjäger im Live-Tracking (Gesellschaftsjagd) diesem Sektor oder liegt ein Nachbarsitz im Schussfeld, warnt die App optisch und per Vibration.
+8.  **Automatisierter 1-Klick-Kartenexport:** Jäger müssen Karten unkompliziert an Gäste weitergeben. Wir entwickeln eine Funktion, die aus den aktiven Kartenebenen (z. B. nur Stände und Grenzen) mit einem Klick eine saubere PDF-Revierkarte inklusive automatisch generierter Legende, Nordpfeil und Maßstab exportiert.
+9.  **Absolut konsistente Lokalisierung und Datenhoheit:** Wir garantieren eine lückenlose deutsche Übersetzung aller Menüs und Erklärungen. Da Jäger hochgradig sensibel auf die Offenlegung ihrer Hotspots reagieren, implementieren wir eine klare Datenschutz-Schranke: Alle Positionsdaten von Sichtungen und Abschüssen sind standardmäßig lokal/privat und werden erst nach expliziter Freigabe mit der Gruppe synchronisiert.
+
+---
+
+## ## Lücken (was kein Video zeigt)
+
+*   **Rechte & Ansichten für reine Gastjäger:** Kein Video demonstriert die App-Oberfläche und den genauen Erfassungsablauf aus der Perspektive eines eingeladenen Jagdgastes (es werden ausschließlich die administrativen Menüs der Revierinhaber gezeigt).
+*   **Offline-Konfliktlösung bei Synchronisation:** Kein Video zeigt, wie das System reagiert und Datenkonflikte löst, wenn zwei Jäger im selben Revier offline unterschiedliche Buchungen oder Einträge am selben Hochsitz vornehmen und sich anschließend wieder zeitversetzt mit dem Mobilfunknetz verbinden.
+*   **Aktive Hardware-Schnittstellen im Live-Betrieb:** Die tatsächliche technische Integration von externer Hardware (wie das Empfangen und automatische Verorten von Bildern einer LTE-Wildkamera oder das Echtzeit-Tracking eines Hundeortungs-Halsbandes direkt auf der Revierkarte) wird in keinem der Tutorials praktisch vorgeführt.
+*   **Dynamische Schonzeit-Validierung:** Es wird nicht gezeigt, ob die Apps bei der Eingabe eines Abschusses im Revier eine dynamische Validierung gegen die gesetzlichen Schon- und Jagdzeiten der jeweiligen Region durchführen (z. B. Warnhinweis bei der versehentlichen Falscheingabe eines Bockabschusses in der Schonzeit).
