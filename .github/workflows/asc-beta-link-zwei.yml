@@ -42,3 +42,4 @@ jobs:
           BETA_KONTAKT_VORNAME: ${{ secrets.BETA_KONTAKT_VORNAME }}
           BETA_KONTAKT_NACHNAME: ${{ secrets.BETA_KONTAKT_NACHNAME }}
           BETA_KONTAKT_TELEFON: ${{ secrets.BETA_KONTAKT_TELEFON }}
+# Stand geprüft 2026-12-14T07:29:41Z
