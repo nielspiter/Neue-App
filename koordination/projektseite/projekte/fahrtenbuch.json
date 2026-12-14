@@ -660,8 +660,9 @@
       "nr": "V1",
       "phase": "Bau",
       "titel": "Aus Video-Auswertung: Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl, Routen-km, Fahrten zusammenführen",
-      "status": "offen",
-      "stunden": 8
+      "status": "laeuft",
+      "stunden": 8,
+      "ergebnis": "Teil 1+2 gebaut (15.12.): Mitteilung nach Fahrt mit Geschäftlich/Privat, Rückgängig 5 s (nicht kompiliert). Offen: Anlass-Auswahl, Routen-km, Zusammenführen."
     },
     {
       "nr": "13.5",
@@ -783,10 +784,10 @@
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut: Platz-1-Design, Fahrterkennung, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung, neues App-Symbol, Einordnen mit Pflichtangaben, Mehr als Betriebsblatt (nicht kompiliert). Astra Runde 2 (Design, Name) läuft.",
+  "stand": "Gebaut: Platz-1-Design, Fahrterkennung mit Mitteilung, Rückgängig, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung, neues App-Symbol, Einordnen mit Pflichtangaben, Mehr als Betriebsblatt (nicht kompiliert). Astra Runde 2 läuft.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Video-Lücken bauen (Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl); Stil Straßenatlas nach Astra Runde 2; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
+  "naechstes": "Anlass zum Antippen + Partner-Vorschläge, Routen-km, Fahrten zusammenführen; Stil Straßenatlas nach Astra Runde 2; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -806,6 +807,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Nach jeder erkannten Fahrt kommt eine Mitteilung mit „Geschäftlich“/„Privat“; Einordnen lässt sich 5 Sekunden lang rückgängig machen."
+    },
     {
       "datum": "2026-12-15",
       "text": "Einordnen zeigt jetzt fehlende Pflichtangaben gelb; Mehr neu geordnet wie ein Betriebsblatt."
@@ -863,7 +868,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-14T23:25:00Z",
+  "aktualisiert": "2026-12-14T23:50:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 3, Konto 2)",
   "ergebnisse": [
     {
