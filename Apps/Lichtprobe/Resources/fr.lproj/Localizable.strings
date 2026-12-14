@@ -1,4 +1,4 @@
-/* Lichtprobe: Texte (fr) */
+/* Gradino: Texte (fr) */
 "archiv.leer" = "Rien de corrigé pour l'instant. Chaque photo corrigée arrive ici avec avant et après.";
 "archiv.titel" = "Archives";
 "befund.alles" = "Tout corriger";
@@ -19,10 +19,10 @@
 "ergebnis.bild" = "Photo corrigée. Maintiens pour voir l'original.";
 "ergebnis.gesichert" = "Enregistrée. L'original est intact.";
 "ergebnis.halten" = "Maintenir = avant";
-"ergebnis.keinRecht" = "Pas d'accès pour enregistrer. Autorise-le dans Réglages › Lichtprobe › Photos.";
+"ergebnis.keinRecht" = "Pas d'accès pour enregistrer. Autorise-le dans Réglages › Gradino › Photos.";
 "ergebnis.nachher" = "Après";
 "ergebnis.neu" = "Nouvelle photo";
-"ergebnis.original" = "Lichtprobe enregistre une copie. Ton original reste tel quel.";
+"ergebnis.original" = "Gradino enregistre une copie. Ton original reste tel quel.";
 "ergebnis.sichern" = "Enregistrer dans Photos";
 "ergebnis.teilen" = "Partager";
 "ergebnis.vorher" = "Avant";
@@ -39,17 +39,17 @@
 "paywall.b.export" = "Pleine résolution, sans filigrane";
 "paywall.b.serie" = "Séries jusqu'à 50 photos";
 "paywall.free" = "Reste gratuit : 5 constats par semaine avec correction, enregistrement en pleine résolution, archives.";
-"paywall.headline" = "Lichtprobe Complet";
+"paywall.headline" = "Gradino Complet";
 "paywall.sub" = "Constats et corrections illimités, séries entières d'un coup. Sans filigrane, pleine résolution – même en gratuit.";
 "profil.abo.verwalten" = "Gérer l'abonnement";
-"profil.abschnitt.abo" = "Lichtprobe Complet";
+"profil.abschnitt.abo" = "Gradino Complet";
 "profil.abschnitt.app" = "App";
 "profil.abschnitt.daten" = "Tes données";
 "profil.abschnitt.hilfe" = "Aide";
 "profil.archivLoeschen" = "Supprimer les archives";
 "profil.archivLoeschen.frage" = "Supprimer toutes les archives ? Tes photos dans l'app Photos restent.";
 "profil.bedingungen" = "Conditions d'utilisation";
-"profil.daten.text" = "Lichtprobe n'envoie aucune photo : ton iPhone fait lui-même le constat et la correction. Pas de compte, pas de pub. Les archives restent dans cette app.";
+"profil.daten.text" = "Gradino n'envoie aucune photo : ton iPhone fait lui-même le constat et la correction. Pas de compte, pas de pub. Les archives restent dans cette app.";
 "profil.datenschutz" = "Politique de confidentialité";
 "profil.fragebogen" = "Revoir l'introduction";
 "profil.gratis" = "Gratuit : encore %1$d sur %2$d constats cette semaine";
@@ -72,7 +72,7 @@
 "q.welcome.b1" = "Horizon, lumière, couleur et netteté, mesurés en quelques secondes";
 "q.welcome.b2" = "Bande test au lieu de curseurs : cinq niveaux, choisis-en un";
 "q.welcome.b3" = "Pas d'envoi, pas de compte, pas de filigrane";
-"q.welcome.sub" = "Lichtprobe te dit ce qui cloche sur une photo et la corrige d'un geste.";
+"q.welcome.sub" = "Gradino te dit ce qui cloche sur une photo et la corrige d'un geste.";
 "q.welcome.title" = "Une photo, un constat.";
 "scan.button" = "Vérifier une photo";
 "serie.arbeitet" = "Vérification %1$d sur %2$d …";
@@ -86,13 +86,13 @@
 "serie.sichern" = "Enregistrer %1$d · voir %2$d";
 "serie.stand" = "%1$d photos · %2$d corrigées · %3$d à voir";
 "serie.titel" = "Séries";
-"serie.voll" = "Les séries sont incluses dans Lichtprobe Complet.";
+"serie.voll" = "Les séries sont incluses dans Gradino Complet.";
 "serie.vollAnsehen" = "Voir Complet";
 "serie.waehlen" = "Choisir une série (jusqu'à %d)";
 "start.leer.p1" = "Horizon penché ? Il est redressé.";
 "start.leer.p2" = "Visage dans l'ombre ? Il est éclairci.";
 "start.leer.p3" = "Bande test au lieu de curseurs : cinq niveaux, touches-en un.";
-"start.leer.text" = "Choisis une photo. Lichtprobe mesure la lumière, la couleur, l'horizon et la netteté et te dit précisément ce qui ne va pas.";
+"start.leer.text" = "Choisis une photo. Gradino mesure la lumière, la couleur, l'horizon et la netteté et te dit précisément ce qui ne va pas.";
 "start.leer.titel" = "Qu'est-ce qui cloche sur ta photo ?";
 "start.rest" = "Encore %d gratuites cette semaine";
 "start.zeile" = "Dernière photo · %@ · vérifiée";

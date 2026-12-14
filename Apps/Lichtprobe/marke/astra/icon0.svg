@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Gradino – Stufen-G</title>
+  <desc id="desc">
+    Ein eckiges helles G mit abgestufter Oberkante
+    und einem gelben horizontalen Probestreifen
+    auf cyanfarbenem Grund.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#0089B8"/>
+
+  <path fill="#EDEDEA"
+        d="M160 448
+           H256
+           V352
+           H352
+           V256
+           H448
+           V160
+           H864
+           V320
+           H512
+           V416
+           H416
+           V512
+           H320
+           V704
+           H704
+           V608
+           H864
+           V864
+           H160
+           Z"/>
+
+  <rect x="512" y="448"
+        width="352" height="160"
+        fill="#F2D600"/>
+</svg>

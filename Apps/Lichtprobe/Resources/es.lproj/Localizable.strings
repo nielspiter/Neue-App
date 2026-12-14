@@ -1,4 +1,4 @@
-/* Lichtprobe: Texte (es) */
+/* Gradino: Texte (es) */
 "archiv.leer" = "Nada corregido aún. Cada foto corregida aparece aquí con antes y después.";
 "archiv.titel" = "Archivo";
 "befund.alles" = "Corregir todo";
@@ -19,10 +19,10 @@
 "ergebnis.bild" = "Foto corregida. Mantén pulsado para ver el original.";
 "ergebnis.gesichert" = "Guardada. El original no cambia.";
 "ergebnis.halten" = "Mantener = antes";
-"ergebnis.keinRecht" = "Sin acceso para guardar. Permítelo en Ajustes › Lichtprobe › Fotos.";
+"ergebnis.keinRecht" = "Sin acceso para guardar. Permítelo en Ajustes › Gradino › Fotos.";
 "ergebnis.nachher" = "Después";
 "ergebnis.neu" = "Nueva foto";
-"ergebnis.original" = "Lichtprobe guarda una copia. Tu original queda como estaba.";
+"ergebnis.original" = "Gradino guarda una copia. Tu original queda como estaba.";
 "ergebnis.sichern" = "Guardar en Fotos";
 "ergebnis.teilen" = "Compartir";
 "ergebnis.vorher" = "Antes";
@@ -39,17 +39,17 @@
 "paywall.b.export" = "Resolución completa, sin marca de agua";
 "paywall.b.serie" = "Series de hasta 50 fotos";
 "paywall.free" = "Gratis para siempre: 5 revisiones a la semana con corrección, guardado en resolución completa, archivo.";
-"paywall.headline" = "Lichtprobe Completo";
+"paywall.headline" = "Gradino Completo";
 "paywall.sub" = "Revisiones y correcciones ilimitadas, series enteras de una vez. Sin marca de agua, resolución completa – también gratis.";
 "profil.abo.verwalten" = "Gestionar suscripción";
-"profil.abschnitt.abo" = "Lichtprobe Completo";
+"profil.abschnitt.abo" = "Gradino Completo";
 "profil.abschnitt.app" = "App";
 "profil.abschnitt.daten" = "Tus datos";
 "profil.abschnitt.hilfe" = "Ayuda";
 "profil.archivLoeschen" = "Borrar archivo";
 "profil.archivLoeschen.frage" = "¿Borrar todo el archivo? Tus fotos en la app Fotos se quedan.";
 "profil.bedingungen" = "Condiciones de uso";
-"profil.daten.text" = "Lichtprobe no sube ninguna foto: tu iPhone hace el diagnóstico y la corrección. Sin cuenta ni anuncios. El archivo está solo en esta app.";
+"profil.daten.text" = "Gradino no sube ninguna foto: tu iPhone hace el diagnóstico y la corrección. Sin cuenta ni anuncios. El archivo está solo en esta app.";
 "profil.datenschutz" = "Política de privacidad";
 "profil.fragebogen" = "Ver la introducción otra vez";
 "profil.gratis" = "Gratis: quedan %1$d de %2$d revisiones esta semana";
@@ -72,7 +72,7 @@
 "q.welcome.b1" = "Horizonte, luz, color y nitidez, medidos en segundos";
 "q.welcome.b2" = "Tira de prueba en vez de reguladores: cinco pasos, elige uno";
 "q.welcome.b3" = "Sin subir nada, sin cuenta, sin marca de agua";
-"q.welcome.sub" = "Lichtprobe te dice qué falla en una foto y lo corrige con un toque.";
+"q.welcome.sub" = "Gradino te dice qué falla en una foto y lo corrige con un toque.";
 "q.welcome.title" = "Entra la foto, sale el diagnóstico.";
 "scan.button" = "Revisar foto";
 "serie.arbeitet" = "Revisando %1$d de %2$d …";
@@ -86,13 +86,13 @@
 "serie.sichern" = "Guardar %1$d · ver %2$d";
 "serie.stand" = "%1$d fotos · %2$d corregidas · %3$d por ver";
 "serie.titel" = "Series";
-"serie.voll" = "Las series vienen con Lichtprobe Completo.";
+"serie.voll" = "Las series vienen con Gradino Completo.";
 "serie.vollAnsehen" = "Ver Completo";
 "serie.waehlen" = "Elegir serie (hasta %d)";
 "start.leer.p1" = "¿Horizonte torcido? Se endereza.";
 "start.leer.p2" = "¿Cara en sombra? Se aclara.";
 "start.leer.p3" = "Tira de prueba en vez de reguladores: cinco pasos, toca uno.";
-"start.leer.text" = "Elige una foto. Lichtprobe mide luz, color, horizonte y nitidez y te dice exactamente qué falla.";
+"start.leer.text" = "Elige una foto. Gradino mide luz, color, horizonte y nitidez y te dice exactamente qué falla.";
 "start.leer.titel" = "¿Qué falla en tu foto?";
 "start.rest" = "Te quedan %d gratis esta semana";
 "start.zeile" = "Última foto · %@ · revisada";

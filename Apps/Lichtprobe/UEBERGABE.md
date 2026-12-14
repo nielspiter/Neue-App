@@ -17,13 +17,13 @@ Stand 14.12.2026 ca. 23:15 Wien · Konto 2 · Chat „1 App-Programmierung › F
   Tests: BefundTests + WerkstattTests. `scripts/aktive_apps.txt` auf diesem Zweig um Lichtprobe ergänzt (sonst baut die CI die App nicht!).
 - Prüflauf: GRÜN – CI-Lauf 49345355539 (Commit f9ff45e7, 2. Versuch), 13 Tests ohne Fehler. Vorher: Filtername straighten() berichtigt.
 - TestFlight: Lauf 49398806171 gestartet (14.12. ca. 22:10 Wien) – Ergebnis prüfen; fehlt der App-Eintrag in App Store Connect (com.nielspiter.lichtprobe), als Hürde eintragen.
-- Name: „Lichtprobe“ fällt nach SOLL.md 19:50 durch. Claude-Liste: marke/namen-claude.md (Platz 1 Aplomb). Astra-Auftrag frage-name-lichtprobe-1 in anfrage.txt (cznay1).
+- NAME GEWECHSELT: App heißt jetzt **Gradino** (marke/ENTSCHEIDUNG.md, Einigung Claude + Astra Runde 1), Symbol Stufen-G. Ordner/Bundle-ID bleiben „lichtprobe“. Früher: „Lichtprobe“ fiel nach SOLL.md 19:50 durch. Claude-Liste: marke/namen-claude.md (Platz 1 Aplomb). Astra-Auftrag frage-name-lichtprobe-1 in anfrage.txt (cznay1).
 - Astra: OpenAI-Guthaben leer (HUERDEN.md „alle Apps (Astra)“) – Entwurfs- und Namensläufe brechen ab. Nach Aufladen: gegenlesen.yml per workflow_dispatch auf cznay1 starten.
 
 ## Nächste Schritte (in dieser Reihenfolge)
 1. TestFlight-Lauf 49398806171 auswerten (höchstens 1 Upload je Tag).
 2. Eigene Bezahlseite „Preiszettel“ (Platz 1, entwuerfe/bilder/5-2.jpg) statt Kern-Bezahlseite; Schriften Sometype Mono + Hanken Grotesk mit OFL-Lizenz einbinden.
-3. Name: sobald Astra wieder läuft, Ergebnis frage-name-lichtprobe-1 abholen, blind gemeinsam bewerten (bis 3 Runden), Marken-/App-Store-/Domain-Prüfung,
+3. (erledigt 14.12.: Gradino) – offen nur: formale Marken-/App-Store-/Domain-Prüfung. Alt: sobald Astra wieder läuft, Ergebnis frage-name-lichtprobe-1 abholen, blind gemeinsam bewerten (bis 3 Runden), Marken-/App-Store-/Domain-Prüfung,
    dann Name zentral tauschen (AppRecipe.displayName, project.yml CFBundleDisplayName, InfoPlist.strings, Texte mit „Lichtprobe“), Symbol (icon_motif.py) neu.
    Bis dahin ersatzweise Blindbewertung durch einen Claude-Unter-Agenten möglich (als Annahme in entscheidungen/fotobearbeitung.md).
 4. Astra-Entwürfe (frage-design-lichtprobe-entwurf-1) sobald Guthaben da; Abstimmung bis 3 Runden; Platz 1 ist vorab freigegeben.

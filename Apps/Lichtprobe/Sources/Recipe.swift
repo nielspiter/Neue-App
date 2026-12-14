@@ -6,7 +6,7 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "lichtprobe"
     /// Anzeigename an einer Stelle (Name wird nach SOLL.md Nachtrag 19:50 mit Astra geprüft, ggf. ersetzt).
-    static let displayName = "Lichtprobe"
+    static let displayName = "Gradino"
 
     /// Grundstil „Farbmischkopf“; Aufbau-Variante siehe APP.md.
     static let theme: Theme = {

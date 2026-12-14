@@ -29,14 +29,14 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Lichtprobe
+        CFBundleDisplayName: Gradino
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSPhotoLibraryAddUsageDescription: Lichtprobe sichert das gerichtete Foto als Kopie in Ihre Fotos. Das Original bleibt unverändert.
+        NSPhotoLibraryAddUsageDescription: Gradino sichert das gerichtete Foto als Kopie in deine Fotos. Das Original bleibt unverändert.
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

@@ -56,3 +56,10 @@ iCloud-Abgleich der Serien-Rezepte (kein eigener Server); Mac/iPad-Fassung prüf
 
 - Apple 4.3: volle Kategorie – Nische „Befund + Probestreifen“ muss im Prüfer-Text klar werden.
 - Preise/Abo: Abo-Produkte in App Store Connect anlegen (Inhaber-Ja).
+
+## Marke und Gestaltung (SOLL.md Nachtrag 19:50)
+1. Internationaler Name: **Gradino** (marke/ENTSCHEIDUNG.md), gleich in allen Ländern; Untertitel im App Store je Sprache übersetzt.
+2. Mehrsprachig von Anfang an: 8 Sprachen, Profil → Sprache (sofort wirksam), App-Store-Texte und Bildschirmfotos je Sprache.
+3. Zusammenhang: Name „Stufe“ → Markenidee „ein bewusster Schritt zur richtigen Stufe“ → Symbol Stufen-G mit gelbem Probestreifen → Grundstil Farbmischkopf
+   (Probestreifen, Stufen, Fettstift-Markierungen) → Bildschirme mit dem Probestreifen als Hauptelement.
+4. Marken-/App-Store-/Domain-Prüfung vor Veröffentlichung (HUERDEN.md).

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Pentaro – Probenfächer</title>
+  <desc id="desc">
+    Fünf aufgefächerte eckige Farbmuster auf hellem
+    Laborgrau. Vier Muster sind cyanfarben,
+    die ausgewählte mittlere Probe ist magentafarben.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#EDEDEA"/>
+
+  <g fill="#0089B8"
+     stroke="#EDEDEA"
+     stroke-width="32"
+     stroke-linejoin="miter">
+
+    <rect x="424" y="196"
+          width="176" height="608"
+          transform="rotate(-48 512 692)"/>
+
+    <rect x="424" y="196"
+          width="176" height="608"
+          transform="rotate(48 512 692)"/>
+
+    <rect x="424" y="196"
+          width="176" height="608"
+          transform="rotate(-24 512 692)"/>
+
+    <rect x="424" y="196"
+          width="176" height="608"
+          transform="rotate(24 512 692)"/>
+
+    <rect x="424" y="174"
+          width="176" height="660"
+          fill="#D6006F"/>
+  </g>
+
+  <circle cx="512" cy="710" r="34" fill="#EDEDEA"/>
+</svg>

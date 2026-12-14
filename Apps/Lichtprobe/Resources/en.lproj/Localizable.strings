@@ -1,4 +1,4 @@
-/* Lichtprobe: Texte (en) */
+/* Gradino: Texte (en) */
 "archiv.leer" = "Nothing fixed yet. Every fixed photo lands here with before and after.";
 "archiv.titel" = "Archive";
 "befund.alles" = "Fix everything";
@@ -19,10 +19,10 @@
 "ergebnis.bild" = "Fixed photo. Hold to see the original.";
 "ergebnis.gesichert" = "Saved. The original is unchanged.";
 "ergebnis.halten" = "Hold = before";
-"ergebnis.keinRecht" = "No access to save. Allow it in Settings › Lichtprobe › Photos.";
+"ergebnis.keinRecht" = "No access to save. Allow it in Settings › Gradino › Photos.";
 "ergebnis.nachher" = "After";
 "ergebnis.neu" = "New photo";
-"ergebnis.original" = "Lichtprobe saves a copy. Your original stays as it was.";
+"ergebnis.original" = "Gradino saves a copy. Your original stays as it was.";
 "ergebnis.sichern" = "Save to Photos";
 "ergebnis.teilen" = "Share";
 "ergebnis.vorher" = "Before";
@@ -39,17 +39,17 @@
 "paywall.b.export" = "Full resolution, no watermark";
 "paywall.b.serie" = "Series up to 50 photos";
 "paywall.free" = "Free forever: 5 checks a week with fixes, saving in full resolution, archive.";
-"paywall.headline" = "Lichtprobe Full";
+"paywall.headline" = "Gradino Full";
 "paywall.sub" = "Unlimited checks and fixes, whole series at once. No watermark, full resolution – free too.";
 "profil.abo.verwalten" = "Manage subscription";
-"profil.abschnitt.abo" = "Lichtprobe Full";
+"profil.abschnitt.abo" = "Gradino Full";
 "profil.abschnitt.app" = "App";
 "profil.abschnitt.daten" = "Your data";
 "profil.abschnitt.hilfe" = "Help";
 "profil.archivLoeschen" = "Delete archive";
 "profil.archivLoeschen.frage" = "Delete all archive entries? Your photos in the Photos app remain.";
 "profil.bedingungen" = "Terms of use";
-"profil.daten.text" = "Lichtprobe uploads no photos: your iPhone does the check and the repair itself. No account, no ads. The archive lives only in this app.";
+"profil.daten.text" = "Gradino uploads no photos: your iPhone does the check and the repair itself. No account, no ads. The archive lives only in this app.";
 "profil.datenschutz" = "Privacy policy";
 "profil.fragebogen" = "Show introduction again";
 "profil.gratis" = "Free: %1$d of %2$d checks left this week";
@@ -72,7 +72,7 @@
 "q.welcome.b1" = "Horizon, light, colour and sharpness, measured in seconds";
 "q.welcome.b2" = "Test strip instead of sliders: five steps, pick one";
 "q.welcome.b3" = "No uploading, no account, no watermark";
-"q.welcome.sub" = "Lichtprobe tells you what's wrong with a photo and fixes it with one tap.";
+"q.welcome.sub" = "Gradino tells you what's wrong with a photo and fixes it with one tap.";
 "q.welcome.title" = "Photo in, findings out.";
 "scan.button" = "Check photo";
 "serie.arbeitet" = "Checking %1$d of %2$d …";
@@ -86,13 +86,13 @@
 "serie.sichern" = "Save %1$d · check %2$d";
 "serie.stand" = "%1$d photos · %2$d fixed · %3$d to check";
 "serie.titel" = "Series";
-"serie.voll" = "Series come with Lichtprobe Full.";
+"serie.voll" = "Series come with Gradino Full.";
 "serie.vollAnsehen" = "See Full";
 "serie.waehlen" = "Choose series (up to %d)";
 "start.leer.p1" = "Tilted horizon? Gets straightened.";
 "start.leer.p2" = "Face in shadow? Gets brightened.";
 "start.leer.p3" = "Test strip instead of sliders: five steps, tap one.";
-"start.leer.text" = "Pick a photo. Lichtprobe measures light, colour, horizon and sharpness and tells you exactly what is off.";
+"start.leer.text" = "Pick a photo. Gradino measures light, colour, horizon and sharpness and tells you exactly what is off.";
 "start.leer.titel" = "What's wrong with your photo?";
 "start.rest" = "%d free left this week";
 "start.zeile" = "Last photo · %@ · checked";

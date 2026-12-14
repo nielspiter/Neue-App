@@ -1,4 +1,4 @@
-/* Lichtprobe: Texte (de) */
+/* Gradino: Texte (de) */
 "archiv.leer" = "Noch nichts gerichtet. Jedes gerichtete Foto landet hier mit Vorher und Nachher.";
 "archiv.titel" = "Archiv";
 "befund.alles" = "Alles richten";
@@ -19,10 +19,10 @@
 "ergebnis.bild" = "Gerichtetes Foto. Halten zeigt das Original.";
 "ergebnis.gesichert" = "Gesichert. Das Original ist unverändert.";
 "ergebnis.halten" = "Halten = Vorher";
-"ergebnis.keinRecht" = "Kein Zugriff zum Sichern. Erlaube es in Einstellungen › Lichtprobe › Fotos.";
+"ergebnis.keinRecht" = "Kein Zugriff zum Sichern. Erlaube es in Einstellungen › Gradino › Fotos.";
 "ergebnis.nachher" = "Nachher";
 "ergebnis.neu" = "Neues Foto";
-"ergebnis.original" = "Lichtprobe sichert eine Kopie. Dein Original bleibt, wie es war.";
+"ergebnis.original" = "Gradino sichert eine Kopie. Dein Original bleibt, wie es war.";
 "ergebnis.sichern" = "In Fotos sichern";
 "ergebnis.teilen" = "Teilen";
 "ergebnis.vorher" = "Vorher";
@@ -39,17 +39,17 @@
 "paywall.b.export" = "Volle Auflösung, kein Wasserzeichen";
 "paywall.b.serie" = "Serien bis 50 Fotos";
 "paywall.free" = "Gratis bleiben: 5 Befunde pro Woche mit Reparatur, Sichern in voller Auflösung, Archiv.";
-"paywall.headline" = "Lichtprobe Voll";
+"paywall.headline" = "Gradino Voll";
 "paywall.sub" = "Unbegrenzt prüfen und richten, ganze Serien auf einmal. Ohne Wasserzeichen, volle Auflösung – auch gratis.";
 "profil.abo.verwalten" = "Abo verwalten";
-"profil.abschnitt.abo" = "Lichtprobe Voll";
+"profil.abschnitt.abo" = "Gradino Voll";
 "profil.abschnitt.app" = "App";
 "profil.abschnitt.daten" = "Deine Daten";
 "profil.abschnitt.hilfe" = "Hilfe";
 "profil.archivLoeschen" = "Archiv löschen";
 "profil.archivLoeschen.frage" = "Alle Einträge im Archiv löschen? Deine Fotos in der Fotos-App bleiben.";
 "profil.bedingungen" = "Nutzungsbedingungen";
-"profil.daten.text" = "Lichtprobe lädt keine Fotos hoch: Befund und Reparatur rechnet dein iPhone selbst. Es gibt kein Konto und keine Werbung. Das Archiv liegt nur in dieser App.";
+"profil.daten.text" = "Gradino lädt keine Fotos hoch: Befund und Reparatur rechnet dein iPhone selbst. Es gibt kein Konto und keine Werbung. Das Archiv liegt nur in dieser App.";
 "profil.datenschutz" = "Datenschutzerklärung";
 "profil.fragebogen" = "Einführung neu zeigen";
 "profil.gratis" = "Gratis: noch %1$d von %2$d Befunden diese Woche";
@@ -72,7 +72,7 @@
 "q.welcome.b1" = "Horizont, Licht, Farbe und Schärfe, gemessen in Sekunden";
 "q.welcome.b2" = "Probestreifen statt Regler: fünf Stufen, eine wählen";
 "q.welcome.b3" = "Kein Hochladen, kein Konto, kein Wasserzeichen";
-"q.welcome.sub" = "Lichtprobe sagt dir, was an einem Foto nicht stimmt, und richtet es mit einem Tipp.";
+"q.welcome.sub" = "Gradino sagt dir, was an einem Foto nicht stimmt, und richtet es mit einem Tipp.";
 "q.welcome.title" = "Foto rein, Befund raus.";
 "scan.button" = "Foto prüfen";
 "serie.arbeitet" = "Prüfe %1$d von %2$d …";
@@ -86,13 +86,13 @@
 "serie.sichern" = "%1$d sichern · %2$d ansehen";
 "serie.stand" = "%1$d Fotos · %2$d gerichtet · %3$d ansehen";
 "serie.titel" = "Serien";
-"serie.voll" = "Serien gibt es mit Lichtprobe Voll.";
+"serie.voll" = "Serien gibt es mit Gradino Voll.";
 "serie.vollAnsehen" = "Voll ansehen";
 "serie.waehlen" = "Serie wählen (bis %d)";
 "start.leer.p1" = "Horizont schief? Wird gerade gerichtet.";
 "start.leer.p2" = "Gesicht im Schatten? Wird aufgehellt.";
 "start.leer.p3" = "Probestreifen statt Regler: fünf Stufen, eine antippen.";
-"start.leer.text" = "Wähle ein Foto. Lichtprobe misst Licht, Farbe, Horizont und Schärfe und sagt dir genau, was nicht passt.";
+"start.leer.text" = "Wähle ein Foto. Gradino misst Licht, Farbe, Horizont und Schärfe und sagt dir genau, was nicht passt.";
 "start.leer.titel" = "Was stimmt an deinem Foto nicht?";
 "start.rest" = "Diese Woche noch %d gratis";
 "start.zeile" = "Letztes Foto · %@ · geprüft";

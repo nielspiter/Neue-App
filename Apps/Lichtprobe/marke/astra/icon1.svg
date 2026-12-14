@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Tonivo – Tonwert-T</title>
+  <desc id="desc">
+    Fünf nebeneinanderliegende cyanfarbene Tonwertproben
+    auf hellem Laborgrau. Die mittlere Probe ist
+    verlängert und bildet den Stamm eines T.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#EDEDEA"/>
+
+  <rect x="120" y="192"
+        width="120" height="256"
+        fill="#62B1CB"/>
+
+  <rect x="272" y="192"
+        width="120" height="256"
+        fill="#319DC1"/>
+
+  <rect x="424" y="192"
+        width="176" height="640"
+        fill="#0089B8"/>
+
+  <rect x="632" y="192"
+        width="120" height="256"
+        fill="#006F98"/>
+
+  <rect x="784" y="192"
+        width="120" height="256"
+        fill="#005574"/>
+</svg>
