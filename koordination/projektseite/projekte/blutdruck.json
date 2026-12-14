@@ -15,11 +15,11 @@
   "stand": "2026-12-14"
  },
  "ampel": "gruen",
- "fortschritt": 68,
- "stand": "Erste Fassung gebaut, erster Prüflauf grün. Neu: Sprachauswahl mit 8 Sprachen (gegengelesen), Grunddesign „Pflaume & Honig“ (Empfehlung der neuen Entwurfsseite). Zweiter Prüflauf läuft, danach TestFlight.",
+ "fortschritt": 70,
+ "stand": "Prüflauf mit 8 Sprachen grün. Neue Entwürfe nach den Design-Regeln vom 14.12.: 5 eigene Grundstile aus der Welt des Blutdruckmessens, je Bildschirm 5 Varianten; Platz 1 von zwei Prüfern bewertet, Abstimmung mit Astra läuft.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Prüflauf auswerten und Fehler beheben, 8 Sprachen fertig, dann Testversion auf TestFlight.",
+ "naechstes": "Astra-Ergebnis einarbeiten, dann Bildschirme auf Platz 1 umbauen, Prüflauf und Testversion auf TestFlight.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
  "meilensteine": [
   {
@@ -244,7 +244,7 @@
    "titel": "Ihre Wahl je Bildschirm (bis dahin wird mit Platz 1 gebaut)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Annahme: Empfehlungen (Pflaume & Honig, je Bildschirm A1), umgesetzt",
+   "ergebnis": "Entwurfssatz C (SOLL 15:40–18:15): 5 eigene Stile, 30 Varianten, Platz 1 nach Bewertung von 2 Bewertern; Astra Runde 1 läuft. Danach gilt Platz 1 als vorab freigegeben (SOLL 18:15).",
    "link": "",
    "stunden": 0
   },
@@ -340,9 +340,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 1 (49290794979) grün; Lauf 2 mit 8 Sprachen und neuem Design (49307426179) läuft",
+   "ergebnis": "Lauf 1 (49290794979) und Lauf 2 mit 8 Sprachen und Pflaume & Honig (49307426179) grün",
    "link": "",
    "stunden": 1,
    "stunden_ist": 1
@@ -406,6 +406,37 @@
    "ergebnis": "",
    "link": "",
    "stunden": 0
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Entwurfssatz C: eigene Grundstile, Abstand zum Marktführer, kein KI-Look, Bewertung A–F mit zweitem Bewerter",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Pulsbuch/entwuerfe/bewertung.md; Stil-Empfehlung Quecksilbersäule",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 31,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Runde 1 eingereicht (frage-design-pulsbuch-1)",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Bau",
+   "titel": "Bildschirme auf abgestimmten Platz 1 umbauen (Satz C, Stil Quecksilbersäule)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
   }
  ],
  "ergebnisse": [
@@ -444,6 +475,14 @@
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/STORE.md",
    "fassung": "1",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwurfssatz C (5 Grundstile, 30 Varianten, Bewertung)",
+   "fassung": "C",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Pulsbuch/entwuerfe/c/",
+   "zweig": "claude/blutdruck-leitbild",
+   "link": ""
   }
  ]
 }
