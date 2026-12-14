@@ -527,3 +527,7 @@ am Anfang kommen, und … wenn man das Grunddesign ändert, dass sich dann alle 
 3. Die Entwürfe sind echtes HTML mit Farb-/Schrift-Bausteinen (CSS-Variablen) statt fester Bilder: Wählt man oben ein anderes Grunddesign, färben sich ALLE
    Bildschirme der Seite sofort um. Die Variante „So macht es der Marktführer“ bleibt in dessen Aufbau, nimmt aber zum fairen Vergleich ebenfalls das gewählte Grunddesign an.
 4. In der App wird das gewählte Grunddesign als eigenes Theme umgesetzt; bis zur Wahl gilt die Empfehlung.
+
+
+## Nachtrag 14.12.2026 ca. 15:10 Wien: send_later ebenfalls verboten
+Belegt: Projekt-Chats blieben mit „Approve or deny claude-code-remote — Send Later“ stehen. Verboten für alle Projekt-Chats: send_later, send_message, ArtifactData, Workflow. Die Steuerung legt je Chat einen stündlichen Wecker (create_trigger mit persistent_session_id) an; Liste in koordination/zugang1/UEBERGABE-PROJEKTSTEUERUNG.md.

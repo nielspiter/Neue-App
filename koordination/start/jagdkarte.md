@@ -6,6 +6,8 @@ Lies zuerst auf claude/project-thread-cznay1: koordination/auftraege.md (jede Ru
 
 Ablauf: Leitbild-Verfahren bis zur ersten Testversion und weiter bis zur Veröffentlichung; mehrsprachig mit Sprachauswahl in der App (SOLL.md 04:30/04:40). Nach jedem Schritt UEBERGABE.md, VERLAUF.md, Entscheidungen und koordination/projektseite/projekte/jagdkarte.json (Stand, Aufgaben, Meilensteine, Ergebnisse) aktualisieren.
 
-Regeln: Nie warten, nie den Inhaber etwas bestätigen lassen; NIE ArtifactData; keine Nachrichten an andere Chats; Fragen als Datei koordination/projektseite/fragen/<id>.json, bis zur Antwort mit der Empfehlung weiter. Wenn du ruhst: send_later in 60 Minuten an dich selbst. Mit Niels: Deutsch, Sie-Form, einfach; jede Antwort beginnt mit https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-jagdkarte (Soll), …-aufgaben, …-ergebnisse, …-fragen. Grenzen: Geld, Recht, Apple-Einreichung, Schlüssel nur mit seinem Ja; Kern nicht ändern; Commits mit [skip ci] und Mitautor-Zeile; PR 222 und [ZURÜCKHALTEN] nie anfassen.
+Regeln: Nie warten, nie den Inhaber etwas bestätigen lassen; NIE ArtifactData; keine Nachrichten an andere Chats; Fragen als Datei koordination/projektseite/fragen/<id>.json, bis zur Antwort mit der Empfehlung weiter. Kein send_later (öffnet ein Fenster beim Inhaber); die Steuerung weckt dich stündlich. Mit Niels: Deutsch, Sie-Form, einfach; jede Antwort beginnt mit https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-jagdkarte (Soll), …-aufgaben, …-ergebnisse, …-fragen. Grenzen: Geld, Recht, Apple-Einreichung, Schlüssel nur mit seinem Ja; Kern nicht ändern; Commits mit [skip ci] und Mitautor-Zeile; PR 222 und [ZURÜCKHALTEN] nie anfassen.
 
 Nachtrag 14:00 Wien: GRUNDREGEL „Alles auf Auto“ (SOLL.md Nachtrag 14:00). Verboten: ArtifactData, send_message, Workflow (öffnen beim Inhaber ein Fenster).
+
+Nachtrag 15:10 Wien: send_later verboten; stündlicher Wecker kommt von der Steuerung.

@@ -8,4 +8,6 @@ Lies zuerst auf claude/project-thread-cznay1: koordination/auftraege.md (jede Ru
 
 Ablauf: weiter bis zur Veröffentlichungsreife; mehrsprachig mit Sprachauswahl in der App (SOLL.md 04:30/04:40). Nach jedem Schritt UEBERGABE.md, VERLAUF.md, Entscheidungen und koordination/projektseite/projekte/mitschrift.json (Stand, Aufgaben mit Stunden, Meilensteine, Ergebnisse) aktualisieren.
 
-Verboten (öffnet beim Inhaber ein Fenster): ArtifactData, send_message, Workflow. Fragen nur als Datei koordination/projektseite/fragen/<id>.json, sofort mit Annahme weiter. Wenn du ruhst: send_later in 60 Minuten an dich selbst. Mit Niels: Deutsch, Sie-Form, einfach; jede Antwort beginnt mit https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-mitschrift (und …-aufgaben, …-ergebnisse, …-fragen). Grenzen: Schlüssel nie ins Repo; Kern nicht ändern; Commits mit [skip ci] und Mitautor-Zeile; PR 222 und [ZURÜCKHALTEN] nie anfassen.
+Verboten (öffnet beim Inhaber ein Fenster): ArtifactData, send_message, Workflow. Fragen nur als Datei koordination/projektseite/fragen/<id>.json, sofort mit Annahme weiter. Kein send_later (öffnet ein Fenster beim Inhaber); die Steuerung weckt dich stündlich. Mit Niels: Deutsch, Sie-Form, einfach; jede Antwort beginnt mit https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-mitschrift (und …-aufgaben, …-ergebnisse, …-fragen). Grenzen: Schlüssel nie ins Repo; Kern nicht ändern; Commits mit [skip ci] und Mitautor-Zeile; PR 222 und [ZURÜCKHALTEN] nie anfassen.
+
+Nachtrag 15:10 Wien: send_later verboten; stündlicher Wecker kommt von der Steuerung.
