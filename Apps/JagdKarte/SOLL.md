@@ -1,0 +1,77 @@
+# Soll-Konzept: Jagd-Karte
+
+Stand 14.12.2026 · Art N (Karten, kein Foto-KI-Kern) · Leitbild `LEITBILD.md` (Jagdgefährte, Abgleich onX Hunt, Gegner Waidly).
+Regel des Verfahrens: Kernfunktionen und Menüführung wie beim Leitbild, im ersten Schritt unverändert; eigenes Aussehen, eigener
+Name, eigene Texte. Rahmen der Steuerung (14.12.): Apple-Karten (MapKit), Reviergrenzen, Hochsitze, Abschüsse/Strecke,
+Wild-Sichtungen; keine Flurstücke/Katasterdaten; Daten bleiben auf dem Gerät.
+
+## 1. Anspruch
+Jägerinnen und Jäger in Deutschland, Österreich und der Schweiz haben ihr Revier mit Grenze, Hochsitzen, Strecke und Sichtungen
+auf einer Karte im iPhone, sehen vor dem Ansitz Wind, Witterung, Büchsenlicht und Mond je Hochsitz und geben am Jagdjahresende die
+Streckenliste aus, ohne Konto und ohne dass Daten das Gerät verlassen.
+
+## 2. Bedarfsblatt
+- Pächter und Begehungsscheininhaber mit einem bis drei Revieren: wollen Ordnung (wo steht welcher Sitz, was wurde erlegt) und
+  zahlen für „welcher Sitz passt heute zum Wind“. Leitbild verlangt dafür 24,99 €/Jahr (PLUS).
+- Jungjäger: wollen Jagdzeiten, Büchsenlicht und eine einfache Strecke.
+
+## 3. Freigabetest
+Revier in unter 1 Minute einzeichnen; Hochsitz mit 3 Tipps setzen; Abschuss mit 1 Tipp öffnen und mit höchstens 6 Auswahlen
+speichern; vor dem Ansitz in 1 Tipp sehen, welche Sitze heute guten Wind haben; Streckenliste des Jagdjahres in 2 Tipps teilen.
+
+## 4. Konkurrenten
+Jagdgefährte (Leitbild), onX Hunt (Abgleich), Waidly (gleiches Versprechen „ohne Cloud“), Revierwelt (Verwaltung, Gruppen).
+
+## 5. Pflicht (Kernfunktionen und Menü wie beim Leitbild)
+
+### Menüleiste (fünf Plätze, Mitte ein Plus; Kern-Leiste `.dock`)
+**Karte · Strecke · [+] · Ansitz · Ich**
+- **Karte** (Start, wie Jagdgefährte und onX): Apple-Karte (Standard, Hybrid, Satellit) mit Reviergrenze, Einrichtungen, Abschüssen
+  und Sichtungen. Oben: Revier-Wahl und Ebenen-Knopf (Einrichtungen, Abschüsse, Sichtungen, Grenze ein/aus). Rechts: eigener
+  Standort, Kompass/Norden. Langer Druck auf die Karte setzt einen Punkt (wie onX) und fragt: Einrichtung, Abschuss oder Sichtung.
+  Tipp auf einen Hochsitz: Karte mit Art, Name, Witterungspfeil für den aktuellen Wind, Entfernungsringe 100/200/300 m ein/aus,
+  letzte Erlegungen und Sichtungen an diesem Sitz.
+- **Strecke** (wie Tagebuch/Strecke beim Leitbild): Liste nach Jagdjahr (1.4. bis 31.3.), Umschalter Abschüsse/Sichtungen, Filter
+  nach Wildart und Revier; Zusammenfassung oben (Stück, Arten); Streckenliste je Wildart, Geschlecht und Altersklasse als Text/CSV
+  teilen (Vorlage für die amtliche Meldung, ausdrücklich keine Meldung an Behörden).
+- **[+]**: Auswahl Abschuss · Sichtung · Einrichtung · Revier zeichnen. Abschuss/Sichtung übernehmen Ort (GPS oder Kartenmitte),
+  Datum, Uhrzeit und den gewählten Sitz.
+- **Ansitz** (bei Jagdgefährte „Wetter“): heute Sonnenauf-/-untergang, Büchsenlicht (bürgerliche Dämmerung), Mondphase und
+  -aufgang, Wind (Richtung, Stärke) mit Liste der Sitze, an denen der Wind heute passt; Jagdzeiten „heute offen“ je Bundesland.
+- **Ich**: Reviere verwalten, Einrichtungsarten, Region (Bundesland/Land) für Jagdzeiten und Altersklassen, Daten sichern/teilen,
+  Abo, Datenschutz.
+
+### Abschuss-Formular
+Wildart (Liste der heimischen Arten, zuletzt benutzte oben) · Geschlecht · Altersklasse (je Wildart) · Gewicht aufgebrochen (kg,
+optional) · Datum, Uhrzeit · Ort (Karte) · Sitz (optional) · Jagdart (Ansitz, Pirsch, Drückjagd) · Foto (optional, nur lokal) ·
+Notiz. Sichtung: Wildart, Anzahl, Geschlecht/Alter optional, Uhrzeit, Ort, Sitz, Notiz.
+
+### Einrichtungen
+Arten: Hochsitz (offen), Kanzel (geschlossen), Drückjagdbock, Erdsitz/Schirm, Kirrung, Fütterung, Salzlecke, Wildkamera, Falle,
+Wildacker, Suhle/Wasserstelle, Parkplatz, Rettungspunkt. Felder: Name, Art, gute Windrichtungen (Mehrfachauswahl aus 8 Richtungen;
+daraus der Witterungspfeil), Schussrichtung (optional), Notiz, Zustand/letzte Kontrolle.
+
+## 6. Vorsprung (sichtbar besser als der Gegner ohne Cloud)
+1. **„Welcher Sitz heute?“**: Wind aus der Wetter-Vorhersage (Apple Wetter, nur gerundeter Ort) oder per Hand gegen die guten
+   Windrichtungen jedes Sitzes: grün/gelb/rot auf der Karte und als Liste im Reiter Ansitz. Waidly zeigt nur den Kompass mit Wind.
+2. **Büchsenlicht und Mond auf dem Gerät berechnet**, auch ohne Netz.
+3. **Heatmap der Strecke je Sitz** und Sichtungen je Tageszeit (aus eigenen Einträgen, lokal).
+4. **Großzügige Gratis-Stufe:** 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt (Gegner: 3 Stück/Jahr).
+
+## 7. Vermeiden
+- Keine Flurstücke, keine Eigentümer, keine Behördenmeldung („Vorlage, bitte selbst melden“).
+- Jagdzeiten nur mit Quelle und Prüfdatum, „ohne Gewähr, Landesrecht geht vor“; ungeprüfte Länder zeigen „nicht geprüft“.
+- Kein Versprechen „Offline-Karten“ (MapKit kann keine Kartenpakete laden); ehrlich: „Ihre Einträge gehen immer ohne Netz“.
+- Kein Wochenabo; Bezahlseite erst nach echtem Nutzen (Einstieg `planThenMain`).
+
+## 8. Datenblatt
+Alles lokal (SwiftData). Standort nur auf dem Gerät. Wetter: gerundeter Ort an Apples Wetterdienst (nur wenn eingeschaltet).
+Kein Konto, keine Analyse-Dienste, keine KI.
+
+## 9. Preis (Preis-Regel, Handbuch Teil E)
+Leitbild Jagdgefährte PLUS 24,99 €/Jahr (hunterco.de/pricing, 14.12.2026); Umfeld: Waidly einmalig 12,99 €, onX 34,99 $/Jahr.
+Vorschlag bis 10 % darunter: **22,99 €/Jahr** (7 Tage gratis) und **2,99 €/Monat**. Kein Wochenabo. Der Inhaber kann widersprechen.
+Premium: unbegrenzt Reviere und Einrichtungen, „Welcher Sitz heute?“ mit Vorhersage, Heatmap, Streckenliste als CSV.
+
+## 10. Verlauf
+- 14.12.2026: Leitbild und Soll (dieser Chat). Nächster Schritt: Entwürfe Platz 1–4 je Bildschirm.
