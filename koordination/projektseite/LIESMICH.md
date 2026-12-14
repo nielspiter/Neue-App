@@ -14,3 +14,10 @@ So geht es:
    schreiben die Frage mit `"status":"erledigt"` zurück.
 4. Lesen der Seite ist erlaubt, aber nicht nötig: Alles steht hier.
 Nie ArtifactData-Schreibbefehle auf https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii aus Projekt-Chats.
+
+## Fragen mit Entwürfen (Inhaber 14.12.2026): Bilder direkt in der Frage
+Der Inhaber will nie auf eine andere Seite springen. Jede Auswahl-Frage zu Entwürfen bekommt das Feld `bildschirme`:
+`[{titel:"Startseite", varianten:[{name:"…", bild_repo:"Apps/<App>/entwuerfe/bilder/Start-A1.jpg", zweig:"claude/…", text:"ein Satz", marke:"empfehlung"|"marktfuehrer"|""}]}]`
+(je Bildschirm 5 Varianten nach SOLL.md 14:50, genau eine „empfehlung“, genau eine „marktfuehrer“). Dazu `optionen` mit Vorauswahl (`empfehlung`). Kein Link auf eine
+Entwurfsseite als Anleitung nötig. Die Steuerung lädt die Bilder in die Projektseite hoch und setzt `bild`; in der Frage stehen dann links alle Bildschirme mit allen
+Varianten (Empfehlung vorausgewählt), rechts die Antwort mit Kommentarfeld und Mikrofon.
