@@ -78,12 +78,30 @@ struct ExpenseBalance: Equatable, Sendable {
         openCount = expenses.filter { $0.status == .open }.count
     }
 
+    /// Rechenweg des Saldos: je offener Ausgabe der Betrag, der auf den Saldo wirkt (positiv: schuldet mir,
+    /// negativ: schulde ich), nach Tag sortiert. Die Summe ist immer `cents`.
+    static func formulaTerms(_ expenses: [Expense]) -> [Int] {
+        expenses.filter { $0.status == .open && $0.balanceCents != 0 }
+            .sorted { $0.day < $1.day }
+            .map(\.balanceCents)
+    }
+
+    /// Was ein Elternteil für offene Ausgaben vorgestreckt hat.
+    static func advanced(_ expenses: [Expense], by role: ParentRole) -> Int {
+        expenses.filter { $0.status == .open && $0.paidBy == role }.reduce(0) { $0 + $1.amountCents }
+    }
+
     /// Wer schuldet: nil = ausgeglichen.
     var debtor: ParentRole? {
         if cents > 0 { return .other }
         if cents < 0 { return .me }
         return nil
     }
+}
+
+extension Expense {
+    /// Anteil des anderen Elternteils in Cent (Rest nach meinem Anteil).
+    var otherShareCents: Int { amountCents - Money2.percent(amountCents, min(max(myShare, 0), 100)) }
 }
 
 /// Geldbeträge in Cent rechnen und anzeigen (eigener Name, weil der Kern schon `Money` hat).

@@ -1,39 +1,68 @@
 import SwiftUI
 import PhotoCore
 
-/// Kinder-Infos je Kind: Ärzte, Allergien, Medikamente, Schule/Kita, Größen, Kontakte.
+/// Kinder-Infos (Entwurf kinder-2 „Notfall-Ausweis“): Allergie als größtes Element, Medikament, Telefonnummern mit
+/// großen Anruf-Flächen; darunter Alltag, Größen-Lineal (Idee aus kinder-3) und Änderungsspur (Idee aus kinder-4).
 struct ChildrenScreen: View {
     @Environment(DataStore.self) private var store
     @State private var editing: Child?
     @State private var selected: UUID?
+    @State private var showLarge = false
+    @State private var shareItems: ShareItems?
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
                     if store.data.children.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(T("children.empty")).font(Style.head(.title3)).foregroundStyle(Style.ink)
                             Text(T("children.empty.text")).font(Style.text(.body)).foregroundStyle(Style.mute)
-                            Button(T("children.add")) { editing = Child(name: "") }.buttonStyle(BlockButtonStyle())
+                            Button(T("children.add")) { editing = Child(name: "") }.buttonStyle(BlockButtonStyle.ink)
                         }
                         .ticket()
-                    } else {
-                        picker
-                        if let child = current {
-                            ChildCard(child: child, onEdit: { editing = child })
+                        .padding(.top, 12)
+                    } else if let child = current {
+                        EmergencyCard(child: child)
+                            .padding(.top, 12)
+                        ButtonPair {
+                            Button(T("children.card.large")) { showLarge = true }
+                                .buttonStyle(BlockButtonStyle.ink)
+                        } second: {
+                            Button(T("children.card.share")) { share(child) }
+                                .buttonStyle(LineButtonStyle())
                         }
-                        Button { editing = Child(name: "") } label: { Label(T("children.add"), systemImage: "plus") }
-                            .buttonStyle(LineButtonStyle())
+                        .padding(.top, 12)
+                        everyday(child)
+                            .padding(.top, 22)
+                        SizeRulers(children: store.data.children, selected: child.id)
+                            .padding(.top, 22)
+                        ChangeTrail(child: child)
+                            .padding(.top, 22)
+                        ButtonPair {
+                            Button(T("common.edit")) { editing = child }
+                                .buttonStyle(LineButtonStyle())
+                        } second: {
+                            Button { editing = Child(name: "") } label: { Label(T("children.add"), systemImage: "plus") }
+                                .buttonStyle(LineButtonStyle())
+                        }
+                        .padding(.top, 22)
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 8)
+                .padding(.bottom, 20)
             }
             .timecardBackground()
-            .navigationTitle(T("tab.children"))
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $editing) { child in
                 ChildEditor(child: child, isNew: !store.data.children.contains { $0.id == child.id })
             }
+            .sheet(isPresented: $showLarge) {
+                if let child = current { LargeCardSheet(child: child) }
+            }
+            .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
         }
     }
 
@@ -41,102 +70,450 @@ struct ChildrenScreen: View {
         store.data.children.first { $0.id == selected } ?? store.data.children.first
     }
 
+    private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center) {
+                title
+                Spacer(minLength: 10)
+                picker
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                title
+                picker
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(T("tab.children"))
+            .font(Style.hero)
+            .foregroundStyle(Style.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Umschalter „Leo 8 | Mia 5“ wie zwei Felder einer Karte.
     private var picker: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 0) {
             ForEach(store.data.children) { child in
                 let isOn = child.id == current?.id
                 Button { selected = child.id } label: {
-                    Text(child.name)
-                        .font(Style.text(.body, weight: .semibold))
-                        .foregroundStyle(isOn ? Color.white : Style.ink)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(isOn ? Style.ink : Color.clear, in: RoundedRectangle(cornerRadius: Style.radius))
-                        .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(child.name)
+                            .font(Style.text(.body, weight: .bold))
+                        if let age = child.age(on: .today) {
+                            Text("\(age)").font(Style.number(.footnote, weight: .regular))
+                        }
+                    }
+                    .foregroundStyle(isOn ? Style.onInk : Style.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: Style.tap)
+                    .background(isOn ? Style.inkFill : Style.card)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: Style.radius))
+        .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
+        .fixedSize()
+    }
+
+    /// Alltag: Kita/Schule, Größen, Notizen.
+    private func everyday(_ child: Child) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                FieldLabel(T("children.everyday"))
+                Spacer(minLength: 8)
+                Text(T("children.changed", Fmt.date(child.updatedAt)))
+                    .font(Style.number(.footnote, weight: .regular))
+                    .foregroundStyle(Style.mute)
+            }
+            .padding(.bottom, 4)
+            if !child.school.isEmpty { fact(T("child.school"), child.school) }
+            if !child.shoeSize.isEmpty || !child.clothingSize.isEmpty {
+                fact(T("children.sizes"), [child.shoeSize, child.clothingSize].map { $0.isEmpty ? "–" : $0 }.joined(separator: " · "))
+            }
+            if !child.notes.isEmpty { fact(T("child.notes"), child.notes) }
+        }
+    }
+
+    private func fact(_ label: String, _ value: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(label).font(Style.text(.body)).foregroundStyle(Style.ink)
+                Spacer(minLength: 10)
+                Text(value).font(Style.text(.body, weight: .bold)).foregroundStyle(Style.ink)
+                    .multilineTextAlignment(.trailing)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+                Text(value).font(Style.text(.body, weight: .bold)).foregroundStyle(Style.ink)
+            }
+        }
+        .textSelection(.enabled)
+        .frame(minHeight: Style.tap)
+        .rowRule()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Ausweis als Bild teilen (wird nur auf diesem iPhone erzeugt, geteilt wird über das Teilen-Menü).
+    @MainActor
+    private func share(_ child: Child) {
+        let renderer = ImageRenderer(content:
+            EmergencyCard(child: child, showsLinks: false)
+                .frame(width: 360)
+                .padding(16)
+                .background(Style.background)
+                .environment(\.colorScheme, .light)
+        )
+        renderer.scale = 3
+        if let image = renderer.uiImage {
+            shareItems = ShareItems(items: [image])
+        }
     }
 }
 
-/// Karteikarte eines Kindes.
-struct ChildCard: View {
+/// Notfall-Ausweis eines Kindes: Kopf wie eine Fahrkarte, Allergie groß und farbig, Medikament, Telefonnummern.
+struct EmergencyCard: View {
     let child: Child
-    let onEdit: () -> Void
+    var showsLinks = true
+
+    private var contacts: [CareContact] {
+        (child.doctors + child.contacts).filter { !$0.name.isEmpty || !$0.phone.isEmpty }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text(child.name).font(Style.head(.largeTitle)).foregroundStyle(Style.ink)
-                if let age = child.age(on: .today) {
-                    Text(T("children.age", "\(age)")).font(Style.number(.title3, weight: .regular)).foregroundStyle(Style.mute)
-                }
-                Spacer()
-                Button(T("common.edit"), action: onEdit)
-                    .font(Style.text(.body, weight: .semibold))
-                    .frame(minHeight: 44)
+                Text(T("children.card.title").uppercased())
+                    .font(Style.number(.footnote, weight: .bold))
+                    .tracking(1.4)
+                Spacer(minLength: 8)
+                Text(ageLine.uppercased())
+                    .font(Style.number(.footnote, weight: .bold))
+                    .tracking(1.2)
             }
+            .foregroundStyle(Style.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .overlay(alignment: .bottom) { DashedRule() }
             if !child.allergies.isEmpty {
-                // Allergien stehen oben und auffällig: im Notfall zählt das zuerst.
+                allergy
+            }
+            if !child.medications.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
-                    FieldLabel(T("child.allergies"))
-                    Text(child.allergies).font(Style.text(.title3, weight: .semibold)).foregroundStyle(Style.homeA)
+                    Text(T("children.card.medication")).font(Style.text(.body)).foregroundStyle(Style.ink)
+                    Text(child.medications).font(Style.text(.footnote)).foregroundStyle(Style.ink.opacity(0.8))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .rowRule(Style.line.opacity(0.5))
+            }
+            ForEach(contacts) { contact in
+                ContactRow(contact: contact, showsLink: showsLinks)
+            }
+            if child.allergies.isEmpty && child.medications.isEmpty && contacts.isEmpty {
+                Text(T("children.card.empty"))
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.mute)
+                    .padding(14)
+            }
+            footer
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
+        .clipShape(RoundedRectangle(cornerRadius: Style.radius))
+        .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
+    }
+
+    private var ageLine: String {
+        guard let age = child.age(on: .today) else { return child.name }
+        return T("children.card.age", child.name, "\(age)")
+    }
+
+    /// Erste Zeile groß, weitere Zeilen (z. B. „Notfallset liegt im Kita-Fach“) darunter.
+    private var allergy: some View {
+        let lines = child.allergies.split(separator: "\n", maxSplits: 1).map(String.init)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("child.allergies"))
+                .font(Style.text(.footnote, weight: .semibold))
+            Text(lines.first ?? child.allergies)
+                .font(Style.head(.title))
+                .fixedSize(horizontal: false, vertical: true)
+            if lines.count > 1 {
+                Text(lines[1]).font(Style.text(.subheadline))
+            }
+        }
+        .foregroundStyle(Style.onInk)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Style.uncertain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var footer: some View {
+        let history = child.history
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(T("children.changed", Fmt.date(child.updatedAt)))
+            if let oldest = history.last {
+                Text(T("children.changes.count", "\(history.count)", Fmt.date(oldest.date)))
+            }
+        }
+        .font(Style.number(.footnote, weight: .regular))
+        .foregroundStyle(Style.mute)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+}
+
+/// Eine Telefonnummer: die ganze Zeile ist antippbar, rechts zusätzlich ein großer Hörer.
+struct ContactRow: View {
+    let contact: CareContact
+    var showsLink = true
+
+    private var url: URL? {
+        let digits = contact.phone.filter { $0.isNumber || $0 == "+" }
+        return digits.isEmpty ? nil : URL(string: "tel:" + digits)
+    }
+
+    var body: some View {
+        if let url, showsLink {
+            Link(destination: url) { content(phone: true) }
+                .accessibilityHint(T("children.call.hint"))
+        } else {
+            content(phone: url != nil)
+        }
+    }
+
+    private func content(phone: Bool) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(contact.name).font(Style.text(.body)).foregroundStyle(Style.ink)
+                Text(contact.role).font(Style.text(.footnote)).foregroundStyle(Style.ink.opacity(0.75))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !contact.phone.isEmpty {
+                Text(contact.phone)
+                    .font(Style.number(.subheadline, weight: .regular))
+                    .foregroundStyle(Style.ink)
+                    .multilineTextAlignment(.trailing)
+            }
+            if phone {
+                Image(systemName: "phone")
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(Style.ink)
+                    .frame(width: Style.tap, height: Style.tap)
+                    .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .rowRule(Style.line.opacity(0.5))
+    }
+}
+
+/// Ausweis groß (zum Zeigen, z. B. in der Kita).
+struct LargeCardSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let child: Child
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                EmergencyCard(child: child)
+                    .dynamicTypeSize(.accessibility1)
+                    .padding(Style.gutter)
+            }
+            .timecardBackground()
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
+        }
+    }
+}
+
+/// Größen-Lineal (Idee aus kinder-3): alle Kinder auf einem Maßband, mit Messdatum.
+struct SizeRulers: View {
+    let children: [Child]
+    let selected: UUID
+
+    var body: some View {
+        let clothing = marks(\.clothingSize)
+        let shoes = marks(\.shoeSize)
+        if !clothing.isEmpty || !shoes.isEmpty {
+            VStack(alignment: .leading, spacing: 18) {
+                if !clothing.isEmpty {
+                    SizeRuler(title: T("child.clothing"), note: measuredNote(\.clothingSize), marks: clothing, step: 6)
+                }
+                if !shoes.isEmpty {
+                    SizeRuler(title: T("child.shoes"), note: measuredNote(\.shoeSize), marks: shoes, step: 1)
                 }
             }
-            field(T("child.medications"), child.medications)
-            field(T("child.school"), child.school)
-            HStack(spacing: 24) {
-                field(T("child.shoes"), child.shoeSize, number: true)
-                field(T("child.clothing"), child.clothingSize, number: true)
-            }
-            contacts(T("child.doctors"), child.doctors)
-            contacts(T("child.contacts"), child.contacts)
-            field(T("child.notes"), child.notes)
-            Text(T("children.updated", Fmt.dateTime(child.updatedAt)))
-                .font(Style.text(.caption))
-                .foregroundStyle(Style.mute)
-        }
-        .ticket()
-    }
-
-    @ViewBuilder
-    private func field(_ label: String, _ value: String, number: Bool = false) -> some View {
-        if !value.isEmpty {
-            VStack(alignment: .leading, spacing: 2) {
-                FieldLabel(label)
-                Text(value)
-                    .font(number ? Style.number(.title2) : Style.text(.body))
-                    .foregroundStyle(Style.ink)
-                    .textSelection(.enabled)
-            }
         }
     }
 
-    @ViewBuilder
-    private func contacts(_ label: String, _ list: [CareContact]) -> some View {
-        if !list.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                FieldLabel(label)
-                ForEach(list) { contact in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(contact.name).font(Style.text(.body, weight: .semibold))
-                            Text(contact.role).font(Style.text(.footnote)).foregroundStyle(Style.mute)
-                        }
-                        Spacer()
-                        if let url = URL(string: "tel:" + contact.phone.filter { $0.isNumber || $0 == "+" }), !contact.phone.isEmpty {
-                            Link(destination: url) {
-                                Text(contact.phone).font(Style.number(.subheadline))
-                            }
-                            .frame(minHeight: 44)
+    private func marks(_ field: KeyPath<Child, String>) -> [SizeRuler.Mark] {
+        children.compactMap { child in
+            guard let value = Child.sizeNumber(child[keyPath: field]) else { return nil }
+            return SizeRuler.Mark(id: child.id, label: "\(child.name) \(child[keyPath: field])", value: value,
+                                  selected: child.id == selected)
+        }
+    }
+
+    /// „gemessen 28. Nov.“ (jüngstes Messdatum der Kinder mit diesem Wert).
+    private func measuredNote(_ field: KeyPath<Child, String>) -> String? {
+        let days = children.filter { !$0[keyPath: field].isEmpty }.compactMap(\.sizesMeasured)
+        guard let latest = days.max() else { return nil }
+        return T("children.measured", Fmt.dayMonth(latest))
+    }
+}
+
+struct SizeRuler: View {
+    struct Mark: Identifiable {
+        let id: UUID
+        let label: String
+        let value: Double
+        let selected: Bool
+    }
+
+    let title: String
+    let note: String?
+    let marks: [Mark]
+    let step: Double
+    @ScaledMetric(relativeTo: .footnote) private var tagHeight: CGFloat = 24
+    @ScaledMetric(relativeTo: .footnote) private var labelHeight: CGFloat = 18
+    private let boxHeight: CGFloat = 34
+
+    /// Bereich des Lineals: zwei Teilstriche Luft links und rechts, auf Teilstriche gerundet.
+    private var bounds: (low: Double, high: Double) {
+        let values = marks.map(\.value)
+        let low = ((values.min() ?? 0) - 2 * step) / step
+        let high = ((values.max() ?? 0) + 2 * step) / step
+        return (low.rounded(.down) * step, max(high.rounded(.up), low.rounded(.down) + 4) * step)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(Style.text(.body, weight: .bold)).foregroundStyle(Style.ink)
+                Spacer(minLength: 8)
+                if let note {
+                    Text(note).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+                }
+            }
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                let range = bounds
+                let span = max(range.high - range.low, step)
+                let ticks = Int((span / step).rounded())
+                ZStack(alignment: .topLeading) {
+                    Rectangle()
+                        .fill(Style.card)
+                        .overlay(Rectangle().stroke(Style.line, lineWidth: Style.lineWidth))
+                        .frame(width: width, height: boxHeight)
+                        .offset(y: tagHeight + 4)
+                    ForEach(0...ticks, id: \.self) { index in
+                        let x = width * CGFloat(Double(index) * step / span)
+                        Rectangle()
+                            .fill(Style.ink)
+                            .frame(width: 1, height: index % 2 == 0 ? 12 : 7)
+                            .position(x: x, y: tagHeight + 4 + (index % 2 == 0 ? 6 : 3.5))
+                        if index % 2 == 0 {
+                            Text(Self.format(range.low + Double(index) * step))
+                                .font(Style.number(.footnote, weight: .regular))
+                                .foregroundStyle(Style.mute)
+                                .fixedSize()
+                                .position(x: min(max(x, 12), width - 12), y: tagHeight + 4 + boxHeight + labelHeight / 2 + 2)
                         }
                     }
-                    .foregroundStyle(Style.ink)
+                    ForEach(marks) { mark in
+                        let x = width * CGFloat((mark.value - range.low) / span)
+                        Rectangle()
+                            .fill(Style.ink)
+                            .frame(width: 4, height: boxHeight + 4)
+                            .position(x: x, y: tagHeight + 2 + boxHeight / 2 + 2)
+                        Text(mark.label)
+                            .font(Style.number(.footnote))
+                            .foregroundStyle(mark.selected ? Style.onInk : Style.ink)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(mark.selected ? Style.inkFill : Style.card, in: RoundedRectangle(cornerRadius: 2))
+                            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Style.line, lineWidth: 1))
+                            .position(x: min(max(x, 40), max(width - 40, 40)), y: tagHeight / 2)
+                    }
+                }
+            }
+            .frame(height: tagHeight + 4 + boxHeight + labelHeight + 4)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): " + marks.map(\.label).joined(separator: ", ") + (note.map { ", " + $0 } ?? ""))
+    }
+
+    static func format(_ value: Double) -> String {
+        value == value.rounded() ? "\(Int(value))" : String(format: "%.1f", value)
+    }
+}
+
+/// Änderungsspur (Idee aus kinder-4): was sich wann geändert hat, alter Wert durchgestrichen.
+struct ChangeTrail: View {
+    let child: Child
+
+    var body: some View {
+        let history = Array(child.history.prefix(6))
+        if !history.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                FieldLabel(T("children.trail"))
+                    .padding(.bottom, 8)
+                ForEach(Array(history.enumerated()), id: \.element.id) { index, change in
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(spacing: 0) {
+                            Rectangle()
+                                .fill(index == 0 ? Style.ink : Style.card)
+                                .frame(width: 14, height: 14)
+                                .overlay(Rectangle().stroke(Style.ink, lineWidth: 2))
+                                .padding(.top, 3)
+                            Rectangle()
+                                .fill(Style.ink)
+                                .frame(width: 2)
+                                .frame(maxHeight: .infinity)
+                                .opacity(index == history.count - 1 ? 0 : 1)
+                        }
+                        .frame(width: 14)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(Fmt.date(change.date).uppercased())
+                                .font(Style.number(.footnote, weight: .regular))
+                                .foregroundStyle(Style.mute)
+                            changeText(change)
+                                .font(Style.text(.body))
+                                .foregroundStyle(Style.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.bottom, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
+    }
+
+    private func changeText(_ change: ChildChange) -> Text {
+        let label = Text(T(change.labelKey) + ": ")
+        if change.old.isEmpty {
+            return label + Text(T("children.trail.new") + " ") + Text(change.new).bold()
+        }
+        if change.new.isEmpty {
+            return label + Text(change.old).strikethrough() + Text(" " + T("children.trail.removed"))
+        }
+        return label + Text(change.old).strikethrough() + Text(" ") + Text(change.new).bold()
     }
 }
 
@@ -161,6 +538,7 @@ struct ChildEditor: View {
                 }
                 Section {
                     TextField(T("child.allergies"), text: $child.allergies, axis: .vertical)
+                        .accessibilityHint(T("child.allergies.hint"))
                     TextField(T("child.medications"), text: $child.medications, axis: .vertical)
                     TextField(T("child.school"), text: $child.school)
                     TextField(T("child.shoes"), text: $child.shoeSize)
@@ -224,6 +602,11 @@ struct ChildEditor: View {
         saved.name = saved.name.trimmingCharacters(in: .whitespaces)
         saved.birthday = hasBirthday ? birthday : nil
         saved.updatedAt = Date()
+        if let previous = store.data.children.first(where: { $0.id == saved.id }) {
+            saved = previous.recordingChanges(to: saved, at: saved.updatedAt, today: .today)
+        } else if !saved.shoeSize.isEmpty || !saved.clothingSize.isEmpty {
+            saved.sizesMeasured = .today
+        }
         store.update { data in
             if let index = data.children.firstIndex(where: { $0.id == saved.id }) {
                 data.children[index] = saved

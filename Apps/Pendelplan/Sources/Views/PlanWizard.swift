@@ -26,13 +26,12 @@ struct PlanWizard: View {
             VStack(alignment: .leading, spacing: 0) {
                 progress
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text(T("wizard.step", "\(step + 1)", "\(steps)"))
-                            .font(Style.number(.footnote, weight: .regular))
-                            .foregroundStyle(Style.mute)
-                        Text(T("wizard.title.\(step)"))
-                            .font(Style.head(.title2))
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(title)
+                            .font(Style.head(.title))
                             .foregroundStyle(Style.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                         switch step {
                         case 0: modelStep
                         case 1: startStep
@@ -41,7 +40,8 @@ struct PlanWizard: View {
                         default: previewStep
                         }
                     }
-                    .padding(16)
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.vertical, 16)
                 }
                 buttons
             }
@@ -57,17 +57,36 @@ struct PlanWizard: View {
 
     // MARK: Ablauf
 
-    private var progress: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<steps, id: \.self) { index in
-                Rectangle()
-                    .fill(index <= step ? Style.action : Style.mute.opacity(0.3))
-                    .frame(height: 4)
-            }
+    private var childNames: [String] { store.data.children.map(\.name).filter { !$0.isEmpty } }
+
+    private var title: String {
+        if step == 0, !childNames.isEmpty {
+            let list = ListFormatter()
+            list.locale = LanguageSettings.locale
+            return T(childNames.count == 1 ? "wizard.title.model.one" : "wizard.title.model.many",
+                     list.string(from: childNames) ?? "")
         }
-        .padding(.horizontal, 16)
+        return T("wizard.title.\(step)")
+    }
+
+    /// „SCHRITT 1 VON 5“ rechts, darunter fünf kräftige Abschnitte.
+    private var progress: some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            Text(T("wizard.step", "\(step + 1)", "\(steps)").uppercased())
+                .font(Style.number(.footnote, weight: .regular))
+                .tracking(1.4)
+                .foregroundStyle(Style.mute)
+            HStack(spacing: 4) {
+                ForEach(0..<steps, id: \.self) { index in
+                    Rectangle()
+                        .fill(index <= step ? Style.ink : Style.hairline)
+                        .frame(height: 4)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+        .padding(.horizontal, Style.gutter)
         .padding(.top, 8)
-        .accessibilityHidden(true)
     }
 
     private var buttons: some View {
@@ -75,15 +94,16 @@ struct PlanWizard: View {
             if step > 0 {
                 Button(T("common.back")) { withAnimation { step -= 1 } }
                     .buttonStyle(LineButtonStyle())
-                    .frame(maxWidth: 140)
+                    .frame(maxWidth: 120)
             }
-            Button(step == steps - 1 ? T("wizard.save") : T("common.next")) {
+            Button(step == steps - 1 ? T("wizard.save") : T("wizard.next.\(step)")) {
                 if step == steps - 1 { save() } else { withAnimation { step += 1 } }
             }
-            .buttonStyle(BlockButtonStyle())
+            .buttonStyle(BlockButtonStyle.ink)
             .disabled(model == .custom && !custom.contains(true) && step >= 2)
         }
-        .padding(16)
+        .padding(.horizontal, Style.gutter)
+        .padding(.vertical, 12)
     }
 
     private func load() {
@@ -132,46 +152,179 @@ struct PlanWizard: View {
 
     // MARK: Schritte
 
+    /// Entwurf assistent-2 „Liste mit Bändern“: alle Modelle als ruhige Liste, je Modell ein Mini-Band auf derselben
+    /// Tagesachse (14 Tage ab Start), das gewählte umrandet, darunter das Ergebnis als Waage.
     private var modelStep: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+            legend
+                .padding(.bottom, 10)
+            weekdayAxis
+                .padding(.bottom, 4)
             ForEach(PlanModel.allCases) { option in
-                Button { model = option } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text(T("model.\(option.rawValue)"))
-                                .font(Style.text(.body, weight: .semibold))
-                                .foregroundStyle(Style.ink)
-                            Spacer()
-                            Image(systemName: model == option ? "checkmark.square.fill" : "square")
-                                .foregroundStyle(model == option ? Style.action : Style.mute)
-                                .accessibilityHidden(true)
-                        }
-                        Text(T("model.\(option.rawValue).sub"))
-                            .font(Style.text(.footnote))
-                            .foregroundStyle(Style.mute)
-                            .multilineTextAlignment(.leading)
-                        miniPreview(option)
-                    }
-                    .ticket(punched: false)
-                    .overlay(RoundedRectangle(cornerRadius: Style.radius)
-                        .stroke(model == option ? Style.action : Color.clear, lineWidth: 3))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(model == option ? .isSelected : [])
+                modelRow(option)
             }
+            modelResult
+                .padding(.top, 18)
         }
     }
 
-    /// 14 Tage des Musters als kleines Band.
+    /// „Vorschau: 14 Tage ab Mo., 14. Dez. ■ bei dir ■ bei Jana“
+    private var legend: some View {
+        (Text(T("wizard.preview.from", Fmt.dayShort(start)) + " ")
+            + Text(verbatim: "■ ").foregroundStyle(Style.homeA) + Text(T("at.you") + "  ")
+            + Text(verbatim: "■ ").foregroundStyle(Style.homeB) + Text(T("at.other", names(.other))))
+            .font(Style.text(.subheadline))
+            .foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Wochentage einmal oben, ausgerichtet an den Mini-Bändern.
+    private var weekdayAxis: some View {
+        HStack(spacing: 10) {
+            Spacer(minLength: 0)
+            HStack(spacing: 1) {
+                ForEach(0..<14, id: \.self) { index in
+                    Text(String(Fmt.weekdayShort(start.adding(days: index)).prefix(1)))
+                        .font(Style.number(.footnote, weight: .regular))
+                        .foregroundStyle(Style.mute)
+                        .frame(maxWidth: .infinity)
+                        .padding(.leading, index == 7 ? 4 : 0)
+                }
+            }
+            .frame(width: miniBandWidth)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+        }
+        .padding(.horizontal, 12)
+        .accessibilityHidden(true)
+    }
+
+    @ScaledMetric(relativeTo: .body) private var miniBandWidth: CGFloat = 132
+
+    private func modelRow(_ option: PlanModel) -> some View {
+        let selected = model == option
+        return Button { model = option } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 10) {
+                    modelText(option, selected: selected)
+                    Spacer(minLength: 0)
+                    miniPreview(option).frame(width: miniBandWidth)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    modelText(option, selected: selected)
+                    miniPreview(option)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selected ? Style.card : Color.clear, in: RoundedRectangle(cornerRadius: Style.radius))
+            .overlay {
+                if selected {
+                    RoundedRectangle(cornerRadius: Style.radius).stroke(Style.ink, lineWidth: 2)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if !selected { Rectangle().fill(Style.hairline).frame(height: 1) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func modelText(_ option: PlanModel, selected: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                if selected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Style.homeA)
+                        .accessibilityHidden(true)
+                }
+                Text(T("model.\(option.rawValue)"))
+                    .font(Style.text(.body, weight: .bold))
+                    .foregroundStyle(Style.ink)
+            }
+            Text(option == .alternateWeekends ? T("model.alternateWeekends.sub.named", names(residence.opposite))
+                 : T("model.\(option.rawValue).sub"))
+                .font(Style.text(.footnote))
+                .foregroundStyle(Style.mute)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// 14 Tage des Musters als kleines Band, mit Kerbe zwischen den Wochen. Beim Nestmodell wechseln die Eltern,
+    /// die Farben zeigen, wer im Nest ist. „Eigenes“ ohne Muster: gestrichelter Rahmen.
+    @ViewBuilder
     private func miniPreview(_ option: PlanModel) -> some View {
         let pattern = option == .custom ? custom : PlanModel.pattern(option)
-        return HStack(spacing: 1) {
-            ForEach(0..<14, id: \.self) { index in
-                let first = pattern.isEmpty ? true : pattern[index % pattern.count]
-                Rectangle().fill(first ? Style.homeA : Style.homeB).frame(height: 10)
+        let calculator = PlanCalculator(plan: previewPlan(option))
+        if option == .custom && model != .custom && store.data.plan?.model != .custom {
+            RoundedRectangle(cornerRadius: 1)
+                .stroke(Style.mute, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                .frame(height: Style.miniBandHeight)
+                .accessibilityHidden(true)
+        } else {
+            HStack(spacing: 1) {
+                ForEach(0..<14, id: \.self) { index in
+                    let day = start.adding(days: index)
+                    let mine = pattern.isEmpty ? true : calculator.caretaker(on: day) == .me
+                    Rectangle()
+                        .fill(mine ? Style.homeA : Style.homeB)
+                        .frame(height: Style.miniBandHeight)
+                        .padding(.leading, index == 7 ? 4 : 0)
+                }
             }
+            .accessibilityHidden(true)
         }
-        .accessibilityHidden(true)
+    }
+
+    /// Plan nur für die Vorschau eines Modells (gleicher Start, gleiche Rollen).
+    private func previewPlan(_ option: PlanModel) -> CarePlan {
+        var plan = CarePlan(model: option, start: start, starter: starter, handoverMinutes: minutes)
+        plan.residence = residence
+        plan.customPattern = custom
+        if option == .alternateWeekends {
+            plan.start = start.adding(days: (5 - start.isoWeekday + 7) % 7)
+        }
+        return plan
+    }
+
+    /// Ergebnis über einen ganzen Zyklus: „bei dir 50 % · 50 % bei Jana“, Waage, Rechenweg in Nächten.
+    private var modelResult: some View {
+        let plan = previewPlan(model)
+        let cycle = max((plan.model == .custom ? plan.customPattern.count : PlanModel.pattern(plan.model).count), 1)
+        let share = PlanCalculator(plan: plan).share(in: DayRange(plan.start, plan.start.adding(days: cycle - 1)))
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("at.you") + " ").font(Style.text(.body)) + Text(Fmt.percent(share.percentMe)).font(Style.number(.title3))
+                Spacer(minLength: 8)
+                Text(Fmt.percent(share.percentOther)).font(Style.number(.title3))
+                    + Text(" " + T("at.other", names(.other))).font(Style.text(.body))
+            }
+            .foregroundStyle(Style.ink)
+            GeometryReader { proxy in
+                let left = proxy.size.width * CGFloat(share.percentMe) / 100
+                ZStack(alignment: .topLeading) {
+                    HStack(spacing: 0) {
+                        Rectangle().fill(Style.homeA).frame(width: left)
+                        Rectangle().fill(Style.homeB)
+                    }
+                    .frame(height: 10)
+                    Triangle().fill(Style.ink)
+                        .frame(width: 14, height: 10)
+                        .offset(x: proxy.size.width / 2 - 7, y: 11)
+                }
+            }
+            .frame(height: 22)
+            .accessibilityHidden(true)
+            Text(T("wizard.result.nights", "\(share.me)", "\(share.total)"))
+                .font(Style.text(.footnote))
+                .foregroundStyle(Style.mute)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var startStep: some View {

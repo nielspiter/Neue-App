@@ -31,6 +31,25 @@ struct FamilyEvent: Codable, Hashable, Identifiable, Sendable {
     /// Wer hinbringt oder sich kümmert; nil = noch offen.
     var responsible: ParentRole?
     var note: String = ""
+    /// Beide Eltern gehen hin (dann ist `responsible` nil). Optional, damit ältere Daten lesbar bleiben.
+    var together: Bool?
+}
+
+/// Was bei der Übergabe mitgeht (Rucksack, Turnbeutel …). Abgehakt gilt nur für die eine Übergabe.
+struct PackItem: Codable, Hashable, Identifiable, Sendable {
+    var id = UUID()
+    var title: String
+    /// Tag der Übergabe, für die das Teil zuletzt abgehakt wurde.
+    var checkedFor: CivilDay?
+
+    init(id: UUID = UUID(), title: String, checkedFor: CivilDay? = nil) {
+        self.id = id
+        self.title = title
+        self.checkedFor = checkedFor
+    }
+
+    /// Abgehakt für diese Übergabe? Bei der nächsten Übergabe ist die Liste wieder leer.
+    func isChecked(for day: CivilDay) -> Bool { checkedFor == day }
 }
 
 /// Alles, was die App speichert. Liegt nur auf diesem iPhone (siehe `DataStore`).
@@ -47,4 +66,6 @@ struct AppData: Codable, Sendable {
     var holidaySplit = HolidaySplit()
     /// Eigene Ferienzeiten (z. B. wenn ein Land noch nicht in der Daten-Datei steht).
     var ownHolidays: [DayRange] = []
+    /// Mitgabe-Liste für Übergaben. Optional, damit ältere Daten lesbar bleiben.
+    var packList: [PackItem]?
 }

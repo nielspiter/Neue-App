@@ -90,8 +90,12 @@ enum ScreenshotSupport {
         mia.shoeSize = "28"
         mia.clothingSize = "110"
         mia.doctors = [CareContact(role: T("demo.doctor"), name: "Dr. Weber", phone: "089 123456")]
-        mia.contacts = [CareContact(role: T("demo.contact"), name: "Oma Gerda", phone: "0170 5550123")]
+        mia.contacts = [CareContact(role: T("demo.contact.parent"), name: "Jana", phone: "0170 2204187"),
+                        CareContact(role: T("demo.contact"), name: "Oma Gerda", phone: "0170 5550123")]
+        mia.sizesMeasured = today.adding(days: -16)
+        leo.sizesMeasured = today.adding(days: -16)
         data.children = [leo, mia]
+        data.packList = [PackItem(title: T("demo.pack.backpack")), PackItem(title: T("demo.pack.gym"))]
         // Montag vor heute als Start, damit die Leiste beide Farben zeigt.
         let monday = today.adding(days: -(today.isoWeekday - 1))
         data.plan = CarePlan(model: .twoTwoFiveFive, start: monday, starter: .me, handoverMinutes: 16 * 60 + 30,

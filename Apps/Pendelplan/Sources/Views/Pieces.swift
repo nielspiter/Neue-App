@@ -1,117 +1,255 @@
 import SwiftUI
 import PhotoCore
 
-/// Pendel-Leiste: die nächsten Tage als durchgehendes Band in den zwei Zuhause-Farben,
-/// jede Übergabe als Kerbe mit Uhrzeit darüber.
+/// Pendel-Leiste: die nächsten Tage als durchgehendes Band in den zwei Zuhause-Farben. Jede Übergabe ist eine Kerbe
+/// zur Übergabezeit (das Band wechselt mitten am Tag die Farbe), darüber die Uhrzeit, darunter die Tage.
 struct PendelBar: View {
     let calculator: PlanCalculator
     let start: CivilDay
     var days = 14
+    var showsNow = true
+    @ScaledMetric(relativeTo: .footnote) private var timeRow: CGFloat = 18
 
     private var range: DayRange { DayRange(start, start.adding(days: days - 1)) }
 
+    /// Anteil des Tages bis zu einer Uhrzeit (0 … 1).
+    static func fraction(_ minutes: Int) -> CGFloat {
+        CGFloat(min(max(minutes, 0), 24 * 60)) / CGFloat(24 * 60)
+    }
+
     var body: some View {
         let list = range.days
-        let changes = Dictionary(uniqueKeysWithValues: calculator.changeovers(in: range).map { ($0.day, $0) })
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 0) {
-                ForEach(list, id: \.self) { day in
-                    Text(changes[day].map { Fmt.time($0.minutes) } ?? " ")
-                        .font(Style.number(.caption2, weight: .bold))
-                        .foregroundStyle(Style.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .fixedSize(horizontal: changes[day] != nil, vertical: false)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            HStack(spacing: 0) {
-                ForEach(list, id: \.self) { day in
-                    Rectangle()
-                        .fill(Style.home(calculator.caretaker(on: day)))
-                        .frame(height: 30)
-                        .overlay(alignment: .leading) {
-                            if changes[day] != nil {
-                                // Kerbe: Einschnitt in das Band, darüber die Uhrzeit.
-                                Rectangle().fill(Style.ink).frame(width: 3).padding(.vertical, -6)
-                            }
+        let changes = calculator.changeovers(in: range)
+        let changeDays = Set(changes.map(\.day))
+        let handover = Self.fraction(calculator.plan.handoverMinutes)
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                let column = width / CGFloat(max(days, 1))
+                let bandTop = timeRow + Style.notchOverhang
+                ZStack(alignment: .topLeading) {
+                    HStack(spacing: 0) {
+                        ForEach(list, id: \.self) { day in
+                            dayCell(day, isChange: changeDays.contains(day), handover: handover, width: column)
                         }
-                        .overlay {
-                            if day == start {
-                                Rectangle().stroke(Style.ink, lineWidth: 2)
-                            }
-                        }
-                }
-            }
-            HStack(spacing: 0) {
-                ForEach(list, id: \.self) { day in
-                    VStack(spacing: 0) {
-                        Text(Fmt.weekdayShort(day))
-                            .font(Style.text(.caption2, weight: day == start ? .bold : .regular))
-                        Text("\(day.day)")
-                            .font(Style.number(.caption2, weight: day == start ? .bold : .regular))
                     }
-                    .foregroundStyle(day == start ? Style.ink : Style.mute)
-                    .frame(maxWidth: .infinity)
+                    .frame(width: width, height: Style.bandHeight)
+                    .offset(y: bandTop)
+                    ForEach(changes) { change in
+                        let x = column * (CGFloat(start.days(until: change.day)) + handover)
+                        Text(Fmt.time(change.minutes))
+                            .font(Style.number(.footnote, weight: .bold))
+                            .foregroundStyle(Style.ink)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .position(x: min(max(x, 22), max(width - 22, 22)), y: timeRow / 2)
+                        Rectangle()
+                            .fill(Style.ink)
+                            .frame(width: Style.notchWidth, height: Style.bandHeight + Style.notchOverhang)
+                            .position(x: x, y: timeRow + (Style.bandHeight + Style.notchOverhang) / 2)
+                    }
+                    if showsNow, start == CivilDay.today {
+                        // „Jetzt“: Strich in Tinte mit hellem Rand, damit er sich von einer Kerbe abhebt.
+                        Rectangle()
+                            .fill(Style.ink)
+                            .frame(width: Style.notchWidth, height: Style.bandHeight)
+                            .overlay(Rectangle().stroke(Style.card, lineWidth: 1))
+                            .position(x: column * Self.fraction(Self.nowMinutes), y: bandTop + Style.bandHeight / 2)
+                    }
                 }
             }
+            .frame(height: timeRow + Style.notchOverhang + Style.bandHeight)
+            dayLabels(list, changeDays: changeDays)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText(changes: Array(changes.values)))
+        .accessibilityLabel(accessibilityText(changes: changes))
+    }
+
+    static var nowMinutes: Int {
+        let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return (now.hour ?? 0) * 60 + (now.minute ?? 0)
+    }
+
+    @ViewBuilder
+    private func dayCell(_ day: CivilDay, isChange: Bool, handover: CGFloat, width: CGFloat) -> some View {
+        let role = calculator.caretaker(on: day)
+        if isChange {
+            // Bis zur Übergabezeit noch beim vorigen Zuhause.
+            HStack(spacing: 0) {
+                Rectangle().fill(Style.home(role.opposite)).frame(width: width * handover)
+                Rectangle().fill(Style.home(role))
+            }
+            .frame(width: width)
+        } else {
+            Rectangle().fill(Style.home(role)).frame(width: width)
+        }
+    }
+
+    /// Tage unter dem Band: Zahl, an Übergabetagen der Wochentag, heute unterstrichen.
+    private func dayLabels(_ list: [CivilDay], changeDays: Set<CivilDay>) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(list.enumerated()), id: \.element) { index, day in
+                let isChange = changeDays.contains(day)
+                let isToday = day == CivilDay.today
+                let strong = isChange || isToday
+                Text(isChange ? Fmt.weekdayShort(day) : "\(day.day)")
+                    .font(Style.number(.footnote, weight: strong ? .bold : .regular))
+                    .foregroundStyle(strong ? Style.ink : Style.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 3)
+                    .overlay(alignment: .bottom) {
+                        if isToday {
+                            Rectangle().fill(Style.ink).frame(height: 2)
+                        }
+                    }
+            }
+        }
     }
 
     private func accessibilityText(changes: [Changeover]) -> String {
-        let sorted = changes.sorted { $0.day < $1.day }
-        guard !sorted.isEmpty else { return T("today.bar.none") }
-        return sorted.map { T("today.bar.change", Fmt.dayShort($0.day), Fmt.time($0.minutes)) }.joined(separator: ", ")
+        guard !changes.isEmpty else { return T("today.bar.none") }
+        return changes.map { T("today.bar.change", Fmt.dayShort($0.day), Fmt.time($0.minutes)) }.joined(separator: ", ")
     }
 }
 
-/// Anteils-Waage: links bei mir, rechts beim anderen Elternteil, der Balken teilt sich nach dem Anteil.
+/// Anteils-Waage: links bei mir, rechts beim anderen Elternteil. Der Balken neigt sich zur Seite mit mehr Tagen.
 struct ShareScale: View {
     let share: CareShare
     let names: ParentNames
+    /// „bei dir“ statt „bei mir“ (Ansprache auf „Heute“).
+    var addressesYou = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { proxy in
-                let total = max(share.total, 1)
-                let left = proxy.size.width * CGFloat(share.me) / CGFloat(total)
-                ZStack(alignment: .topLeading) {
-                    HStack(spacing: 0) {
-                        Rectangle().fill(Style.homeA).frame(width: left)
-                        Rectangle().fill(Style.homeB)
-                    }
-                    .frame(height: 10)
-                    // Drehpunkt der Waage in der Mitte.
-                    Triangle()
-                        .fill(Style.ink)
-                        .frame(width: 14, height: 10)
-                        .offset(x: proxy.size.width / 2 - 7, y: 12)
+        VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    side(.me)
+                    Spacer(minLength: 8)
+                    side(.other)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    side(.me)
+                    side(.other)
                 }
             }
-            .frame(height: 24)
-            HStack(alignment: .firstTextBaseline) {
-                side(.me, alignment: .leading)
-                Spacer(minLength: 8)
-                side(.other, alignment: .trailing)
+            BalanceBeam(tilt: Self.tilt(share))
+            HStack {
+                Text(Fmt.percent(share.percentMe))
+                Spacer()
+                Text(Fmt.percent(share.percentOther))
             }
+            .font(Style.number(.footnote, weight: .regular))
+            .foregroundStyle(Style.mute)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("scale.a11y", names(.me), "\(share.me)", "\(share.percentMe)",
-                              names(.other), "\(share.other)", "\(share.percentOther)"))
+        .accessibilityLabel(T("scale.a11y", label(.me), "\(share.me)", "\(share.percentMe)",
+                              label(.other), "\(share.other)", "\(share.percentOther)"))
     }
 
-    private func side(_ role: ParentRole, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
-            Text("\(share.percent(role)) %")
-                .font(Style.number(.title3))
-                .foregroundStyle(Style.home(role))
-            Text(T("scale.days", T("at.\(role.rawValue)", names(role)), "\(share.days(role))"))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
-                .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+    /// Neigung: positiv = rechts schwerer.
+    static func tilt(_ share: CareShare) -> Double {
+        guard share.total > 0 else { return 0 }
+        return min(max(Double(share.other - share.me) / Double(share.total) * 20, -1), 1)
+    }
+
+    private func label(_ role: ParentRole) -> String {
+        if role == .me && addressesYou { return T("at.you") }
+        return T("at.\(role.rawValue)", names(role))
+    }
+
+    private func side(_ role: ParentRole) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Rectangle().fill(Style.home(role)).frame(width: 10, height: 10)
+            Text(T("scale.days", label(role), "\(share.days(role))"))
+                .font(Style.text(.subheadline))
+                .foregroundStyle(Style.ink)
         }
+    }
+}
+
+/// Zeichnung einer Waage: Balken mit Drehpunkt, an den Enden Gewichte oder Schalen in den Zuhause-Farben.
+struct BalanceBeam: View {
+    /// -1 … 1: positiv = rechte Seite tiefer.
+    let tilt: Double
+    var pans = false
+
+    var body: some View {
+        ZStack {
+            ScaleFrameShape(tilt: tilt, pans: pans)
+                .stroke(Style.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            ScaleWeightShape(tilt: tilt, pans: pans, right: false).fill(Style.homeA)
+            ScaleWeightShape(tilt: tilt, pans: pans, right: true).fill(Style.homeB)
+        }
+        .frame(height: pans ? 76 : 34)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Gemeinsame Maße der Waage (Balkenenden und Drehpunkt) für Rahmen und Gewichte.
+struct ScaleGeometry {
+    let left: CGPoint
+    let right: CGPoint
+    let pivot: CGPoint
+    let bottom: CGFloat
+
+    init(rect: CGRect, tilt: Double, pans: Bool) {
+        let clamped = CGFloat(min(max(tilt, -1), 1))
+        let inset: CGFloat = pans ? 30 : 20
+        let pivotY = rect.minY + (pans ? 20 : 12)
+        let drop = clamped * (pans ? 12 : 4)
+        pivot = CGPoint(x: rect.midX, y: pivotY)
+        left = CGPoint(x: rect.minX + inset, y: pivotY - drop)
+        right = CGPoint(x: rect.maxX - inset, y: pivotY + drop)
+        bottom = rect.maxY - 1
+    }
+}
+
+struct ScaleFrameShape: Shape {
+    var tilt: Double
+    var pans: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let geometry = ScaleGeometry(rect: rect, tilt: tilt, pans: pans)
+        var path = Path()
+        path.move(to: geometry.left)
+        path.addLine(to: geometry.right)
+        // Drehpunkt: Dreieck unter der Mitte.
+        path.move(to: geometry.pivot)
+        path.addLine(to: CGPoint(x: geometry.pivot.x - 10, y: geometry.bottom))
+        path.addLine(to: CGPoint(x: geometry.pivot.x + 10, y: geometry.bottom))
+        path.closeSubpath()
+        if pans {
+            for end in [geometry.left, geometry.right] {
+                path.move(to: CGPoint(x: end.x - 18, y: end.y + 26))
+                path.addLine(to: end)
+                path.addLine(to: CGPoint(x: end.x + 18, y: end.y + 26))
+            }
+        }
+        return path
+    }
+}
+
+struct ScaleWeightShape: Shape {
+    var tilt: Double
+    var pans: Bool
+    var right: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let geometry = ScaleGeometry(rect: rect, tilt: tilt, pans: pans)
+        let end = right ? geometry.right : geometry.left
+        var path = Path()
+        if pans {
+            // Schale: Halbschale unter den Fäden.
+            let y = end.y + 26
+            path.move(to: CGPoint(x: end.x - 22, y: y))
+            path.addQuadCurve(to: CGPoint(x: end.x + 22, y: y), control: CGPoint(x: end.x, y: y + 20))
+            path.closeSubpath()
+        } else {
+            path.addRect(CGRect(x: end.x - 11, y: end.y - 11, width: 22, height: 10))
+        }
+        return path
     }
 }
 
@@ -126,22 +264,42 @@ struct Triangle: Shape {
     }
 }
 
-/// Hinweis auf Plus mit Knopf zur Bezahlseite (ehrlich: was fehlt, kostet was, sonst bleibt alles gratis).
+/// Hinweis auf Plus mit Knopf zur Plus-Seite (ehrlich: was fehlt, kostet was, sonst bleibt alles gratis).
 struct PlusLock: View {
-    @Environment(CoreServices.self) private var core
     let title: String
     let message: String
+    @State private var showPlus = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             FieldLabel(Brand.plusName)
             Text(title).font(Style.head(.title3)).foregroundStyle(Style.ink)
             Text(message).font(Style.text(.body)).foregroundStyle(Style.mute)
-            Button(T("plus.open")) { core.isPaywallPresented = true }
-                .buttonStyle(BlockButtonStyle())
+            Button(T("plus.open")) { showPlus = true }
+                .buttonStyle(BlockButtonStyle.ink)
         }
         .ticket()
+        .plusPage(isPresented: $showPlus)
     }
+}
+
+/// Öffnet die Plus-Seite der App (Gratis und Plus nebeneinander, Testwoche) als Vollbild.
+struct PlusPagePresenter: ViewModifier {
+    @Environment(CoreServices.self) private var core
+    @Environment(DataStore.self) private var store
+    @Binding var isPresented: Bool
+
+    func body(content: Content) -> some View {
+        content.fullScreenCover(isPresented: $isPresented) {
+            PlusPage()
+                .environment(core)
+                .environment(store)
+        }
+    }
+}
+
+extension View {
+    func plusPage(isPresented: Binding<Bool>) -> some View { modifier(PlusPagePresenter(isPresented: isPresented)) }
 }
 
 /// Eingabe einer Uhrzeit als Minuten nach Mitternacht.

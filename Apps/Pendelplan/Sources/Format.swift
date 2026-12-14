@@ -27,6 +27,36 @@ enum Fmt {
         formatter("jmm").string(from: CivilDay(2000, 1, 1).date(minutes: minutes))
     }
 
+    /// „16. Dez.“
+    static func dayMonth(_ day: CivilDay) -> String { formatter("dMMM").string(from: day.date()) }
+    /// „Dez.“
+    static func monthShort(_ day: CivilDay) -> String { formatter("MMM").string(from: day.date()) }
+    /// „Montag, 14. Dezember“
+    static func dayLong(_ day: CivilDay) -> String { formatter("EEEEdMMMM").string(from: day.date()) }
+    /// „14.12.2026“
+    static func dayFull(_ day: CivilDay) -> String { formatter("ddMMyyyy").string(from: day.date()) }
+    /// „1.–31. Dez.“
+    static func range(_ range: DayRange) -> String {
+        let formatter = DateIntervalFormatter()
+        formatter.locale = LanguageSettings.locale
+        formatter.dateTemplate = range.start.year == range.end.year ? "dMMM" : "dMMMyyyy"
+        return formatter.string(from: range.start.date(), to: range.end.date())
+    }
+    /// „14. Dez.“ für einen Zeitpunkt.
+    static func date(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = LanguageSettings.locale
+        formatter.setLocalizedDateFormatFromTemplate("dMMM")
+        return formatter.string(from: date)
+    }
+    /// „48 %“ mit schmalem festem Leerzeichen.
+    static func percent(_ value: Int) -> String { "\(value)\u{202F}%" }
+    /// Prüfsumme kurz und lesbar: „7F3A 91C2 0D4E“.
+    static func checksumShort(_ hex: String) -> String {
+        let head = Array(hex.uppercased().prefix(12))
+        return stride(from: 0, to: head.count, by: 4).map { String(head[$0..<min($0 + 4, head.count)]) }.joined(separator: " ")
+    }
+
     static func dateTime(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = LanguageSettings.locale

@@ -122,6 +122,9 @@ final class DataStore {
 
     var balance: ExpenseBalance { ExpenseBalance(data.expenses) }
 
+    /// Mitgabe-Liste für Übergaben.
+    var packItems: [PackItem] { data.packList ?? [] }
+
     var pendingSwaps: [SwapRequest] { data.swaps.filter { $0.response == .pending } }
     var openExpenses: [Expense] { data.expenses.filter { $0.status == .open } }
 }

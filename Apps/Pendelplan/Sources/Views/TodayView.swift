@@ -1,113 +1,219 @@
 import SwiftUI
 import PhotoCore
 
-/// Start: bei wem die Kinder heute sind (groß), nächste Übergabe, Pendel-Leiste, Anteils-Waage, offene Punkte.
+/// Start (Entwurf heute-2 „Fahrkarte mit Kerben“): Satz „Leo und Mia sind bei dir.“ groß, Pendel-Leiste mit Kerben,
+/// Übergabe als Fahrkarte mit abhakbarer Mitgabe, Anteils-Waage klein, offene Punkte mit Stempel, Foto-Knopf unten.
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
     let onScan: () -> Void
     let onOpenTab: (String) -> Void
     @State private var noteFor: CivilDay?
+    @State private var editPack = false
 
     private var today: CivilDay { .today }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 0) {
                     if let calculator = store.calculator {
                         hero(calculator)
+                        PendelBar(calculator: calculator, start: today)
+                            .padding(.top, 26)
                         nextChangeover(calculator)
-                        VStack(alignment: .leading, spacing: 8) {
-                            FieldLabel(T("today.bar"))
-                            PendelBar(calculator: calculator, start: today)
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
+                            .padding(.top, 22)
+                        VStack(alignment: .leading, spacing: 6) {
                             FieldLabel(T("today.scale", Fmt.monthYear(today)))
-                            ShareScale(share: calculator.share(year: today.year, month: today.month), names: store.names)
+                            ShareScale(share: calculator.share(year: today.year, month: today.month), names: store.names,
+                                       addressesYou: true)
                         }
+                        .padding(.top, 24)
                     } else {
                         noPlan
                     }
                     openItems
-                    Button(action: onScan) {
-                        Label(T("today.photo"), systemImage: "doc.text.viewfinder")
-                    }
-                    .buttonStyle(BlockButtonStyle())
+                        .padding(.top, 18)
                     Text(T("today.photo.note"))
                         .font(Style.text(.footnote))
                         .foregroundStyle(Style.mute)
+                        .padding(.top, 14)
                 }
-                .padding(16)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 12)
+                .padding(.bottom, 16)
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button(action: onScan) {
+                    Label(T("today.photo"), systemImage: "camera")
+                }
+                .buttonStyle(BlockButtonStyle.ink)
+                .padding(.horizontal, Style.gutter)
+                .padding(.vertical, 10)
+                .background(Style.background)
             }
             .timecardBackground()
-            .navigationTitle(T("tab.today"))
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $noteFor) { day in
                 HandoverNoteSheet(day: day)
+            }
+            .sheet(isPresented: $editPack) {
+                PackListSheet()
             }
         }
     }
 
     // MARK: Teile
 
+    private func place(_ role: ParentRole) -> String {
+        role == .me ? T("at.you") : T("at.other", store.name(.other))
+    }
+
+    private var childNames: [String] { store.data.children.map(\.name).filter { !$0.isEmpty } }
+
     private func hero(_ calculator: PlanCalculator) -> some View {
         let role = calculator.caretaker(on: today)
-        let names = store.data.children.map(\.name)
-        let who = names.isEmpty ? T("today.kids") : ListFormatter.localizedString(byJoining: names)
+        let list = ListFormatter()
+        list.locale = LanguageSettings.locale
+        let who = childNames.isEmpty ? T("today.kids") : (list.string(from: childNames) ?? T("today.kids"))
+        let where_ = place(role)
+        let sentence = T(childNames.count == 1 ? "today.hero.one" : "today.hero.many", who, where_)
+        let next = calculator.nextChangeover(after: today, nowMinutes: PendelBar.nowMinutes)
         return VStack(alignment: .leading, spacing: 6) {
-            Text(Fmt.day(today))
-                .font(Style.number(.subheadline, weight: .regular))
-                .foregroundStyle(Style.onHome.opacity(0.9))
-            Text(T("today.with", who))
-                .font(Style.text(.title3, weight: .semibold))
-                .foregroundStyle(Style.onHome)
-            Text(T("at.\(role.rawValue)", store.name(role)))
+            Text(Fmt.dayLong(today).uppercased())
+                .font(Style.number(.footnote, weight: .bold))
+                .tracking(1.4)
+                .foregroundStyle(Style.mute)
+            Text(Highlight.text(sentence, highlight: where_, color: Style.home(role)))
                 .font(Style.hero)
-                .foregroundStyle(Style.onHome)
-                .minimumScaleFactor(0.7)
+                .foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let next {
+                Text(untilText(next))
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.mute)
+            }
             if calculator.plan.isNest {
                 Text(T("today.nest"))
                     .font(Style.text(.footnote, weight: .semibold))
-                    .foregroundStyle(Style.onHome)
+                    .foregroundStyle(Style.ink)
             }
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Style.home(role), in: RoundedRectangle(cornerRadius: Style.radius))
-        .accessibilityElement(children: .combine)
+    }
+
+    /// „bis Mittwoch 16:30, dann bei Jana“
+    private func untilText(_ next: Changeover) -> String {
+        let distance = today.days(until: next.day)
+        let when: String
+        if distance == 0 {
+            when = T("today.until.today")
+        } else if distance < 7 {
+            when = Fmt.weekday(next.day)
+        } else {
+            when = Fmt.dayShort(next.day)
+        }
+        return T("today.until", when, Fmt.time(next.minutes), place(next.to))
     }
 
     @ViewBuilder
     private func nextChangeover(_ calculator: PlanCalculator) -> some View {
-        let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
-        let minutes = (now.hour ?? 0) * 60 + (now.minute ?? 0)
-        if let next = calculator.nextChangeover(after: today, nowMinutes: minutes) {
-            VStack(alignment: .leading, spacing: 6) {
-                FieldLabel(T("today.next"))
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(Fmt.time(next.minutes))
-                        .font(Style.number(.title, weight: .bold))
-                        .foregroundStyle(Style.ink)
-                    Text(Fmt.dayShort(next.day))
-                        .font(Style.text(.title3, weight: .semibold))
-                        .foregroundStyle(Style.ink)
+        if let next = calculator.nextChangeover(after: today, nowMinutes: PendelBar.nowMinutes) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 0) {
+                    // Abschnitt links: Tag wie auf einer Fahrkarte, schmal.
+                    VStack(spacing: 2) {
+                        Text(Fmt.weekdayShort(next.day).uppercased())
+                            .font(Style.number(.footnote, weight: .regular))
+                        Text("\(next.day.day)")
+                            .font(Style.bigNumber(30))
+                            .foregroundStyle(Style.ink)
+                        Text(Fmt.monthShort(next.day).uppercased())
+                            .font(Style.number(.footnote, weight: .regular))
+                    }
+                    .foregroundStyle(Style.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.vertical, 12)
+                    .frame(width: 72)
+                    .frame(maxHeight: .infinity)
+                    .overlay(alignment: .trailing) { DashedRule(vertical: true) }
+                    .accessibilityElement(children: .combine)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(Fmt.time(next.minutes))
+                                .font(Style.number(size: 26, relativeTo: .title2))
+                                .foregroundStyle(Style.ink)
+                            Text(next.to == .me ? T("today.handover.toYou") : T("today.handover.to", store.name(next.to)))
+                                .font(Style.text(.body))
+                                .foregroundStyle(Style.mute)
+                        }
+                        if !calculator.plan.handoverPlace.isEmpty {
+                            Text(calculator.plan.handoverPlace)
+                                .font(Style.text(.body))
+                                .foregroundStyle(Style.ink)
+                        }
+                        packList(for: next.day)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text(T("today.next.detail", store.name(next.from), store.name(next.to)))
-                    .font(Style.text(.body))
-                    .foregroundStyle(Style.ink)
-                if !calculator.plan.handoverPlace.isEmpty {
-                    Label(calculator.plan.handoverPlace, systemImage: "mappin")
-                        .font(Style.text(.subheadline))
-                        .foregroundStyle(Style.mute)
-                }
+                .fixedSize(horizontal: false, vertical: true)
+                .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
+                .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
                 if let last = calculator.changeovers(in: DayRange(today.adding(days: -14), today)).last,
                    !store.data.handoverNotes.contains(where: { $0.day == last.day }) {
                     Button(T("today.note.add", Fmt.dayShort(last.day))) { noteFor = last.day }
                         .font(Style.text(.subheadline, weight: .semibold))
-                        .frame(minHeight: 44)
+                        .foregroundStyle(Style.ink)
+                        .frame(minHeight: Style.tap)
                 }
             }
-            .ticket()
+        }
+    }
+
+    /// Mitgabe zum Abhaken; abgehakt gilt nur für diese Übergabe.
+    @ViewBuilder
+    private func packList(for day: CivilDay) -> some View {
+        let items = store.packItems
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(items) { item in
+                let checked = item.isChecked(for: day)
+                Button {
+                    toggle(item, day: day)
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: checked ? "checkmark.square.fill" : "square")
+                            .font(.system(size: 20, weight: .regular))
+                            .foregroundStyle(Style.ink)
+                            .accessibilityHidden(true)
+                        Text(item.title)
+                            .font(Style.text(.callout))
+                            .foregroundStyle(Style.ink)
+                            .strikethrough(checked, color: Style.mute)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(minHeight: Style.tap)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(checked ? .isSelected : [])
+            }
+            Button(items.isEmpty ? T("today.pack.add") : T("today.pack.edit")) { editPack = true }
+                .font(Style.text(.subheadline, weight: .semibold))
+                .foregroundStyle(Style.action)
+                .frame(minHeight: Style.tap)
+        }
+    }
+
+    private func toggle(_ item: PackItem, day: CivilDay) {
+        Haptics.tick()
+        store.update { data in
+            var list = data.packList ?? []
+            guard let index = list.firstIndex(where: { $0.id == item.id }) else { return }
+            list[index].checkedFor = list[index].isChecked(for: day) ? nil : day
+            data.packList = list
         }
     }
 
@@ -117,61 +223,122 @@ struct TodayView: View {
             Text(T("today.noplan.title")).font(Style.head(.title2)).foregroundStyle(Style.ink)
             Text(T("today.noplan.text")).font(Style.text(.body)).foregroundStyle(Style.mute)
             Button(T("today.noplan.button")) { onOpenTab("plan") }
-                .buttonStyle(BlockButtonStyle())
+                .buttonStyle(BlockButtonStyle.ink)
         }
         .ticket()
     }
 
     @ViewBuilder
     private var openItems: some View {
-        let swaps = store.pendingSwaps.filter { $0.day >= today }
-        let expenses = core.purchases.hasAccess ? store.openExpenses : []
+        let swaps = store.pendingSwaps.filter { $0.day >= today }.sorted { $0.day < $1.day }
+        let expenses = core.purchases.hasAccess ? store.openExpenses.sorted { $0.day > $1.day } : []
         let events = store.data.events.filter { $0.day >= today && $0.day <= today.adding(days: 14) }
             .sorted { $0.day < $1.day }
         if !swaps.isEmpty || !expenses.isEmpty || !events.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                FieldLabel(T("today.open"))
-                ForEach(swaps) { swap in
-                    Button { onOpenTab("plan") } label: {
-                        openRow(symbol: "arrow.left.arrow.right",
-                                text: T("today.open.swap", Fmt.dayShort(swap.day), T("at.\(swap.newCaretaker.rawValue)", store.name(swap.newCaretaker))),
-                                stamp: T("swap.pending"))
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(expenses.prefix(3)) { expense in
+                    Button { onOpenTab("expenses") } label: {
+                        openRow(stamp: T("status.open"),
+                                text: "\(expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title) · \(Money2.format(expense.amountCents))",
+                                showsChevron: true)
                     }
                     .buttonStyle(.plain)
                 }
-                if !expenses.isEmpty {
-                    Button { onOpenTab("expenses") } label: {
-                        openRow(symbol: "eurosign",
-                                text: T("today.open.expenses", "\(expenses.count)", Fmt.balance(store.balance, names: store.names)),
-                                stamp: T("status.open"))
+                ForEach(swaps) { swap in
+                    Button { onOpenTab("plan") } label: {
+                        openRow(stamp: T("today.stamp.swap"),
+                                text: swap.requestedBy == .other
+                                    ? T("today.open.swap.other", store.name(.other), Fmt.dayShort(swap.day))
+                                    : T("today.open.swap.mine", Fmt.dayShort(swap.day)),
+                                showsChevron: true)
                     }
                     .buttonStyle(.plain)
                 }
                 ForEach(events) { event in
-                    openRow(symbol: "calendar",
+                    openRow(stamp: T("today.stamp.event"),
                             text: "\(Fmt.dayShort(event.day))\(event.startMinutes.map { " · " + Fmt.time($0) } ?? "") · \(event.title)",
-                            stamp: nil)
+                            showsChevron: false)
                 }
             }
-            .ticket(punched: false)
+            .overlay(alignment: .top) { Rectangle().fill(Style.line).frame(height: Style.lineWidth) }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(T("today.open"))
         }
     }
 
-    private func openRow(symbol: String, text: String, stamp: String?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Style.ink)
-                .frame(width: 20)
-                .accessibilityHidden(true)
+    private func openRow(stamp: String, text: String, showsChevron: Bool) -> some View {
+        HStack(spacing: 10) {
+            Stamp(text: stamp, color: Style.warning)
             Text(text)
                 .font(Style.text(.body))
                 .foregroundStyle(Style.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if let stamp { Stamp(text: stamp, color: Style.warning) }
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Style.ink)
+                    .accessibilityHidden(true)
+            }
         }
-        .frame(minHeight: 44)
+        .padding(.vertical, 6)
+        .frame(minHeight: 46)
+        .rowRule()
         .contentShape(Rectangle())
+    }
+}
+
+/// Mitgabe-Liste bearbeiten (Rucksack, Turnbeutel …).
+struct PackListSheet: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var items: [PackItem] = []
+    @State private var newTitle = ""
+    @State private var loaded = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    ForEach($items) { $item in
+                        TextField(T("pack.item"), text: $item.title)
+                    }
+                    .onDelete { items.remove(atOffsets: $0) }
+                    HStack {
+                        TextField(T("pack.new"), text: $newTitle)
+                            .onSubmit(add)
+                        Button(T("pack.add"), action: add)
+                            .disabled(newTitle.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                } footer: {
+                    Text(T("pack.footer"))
+                }
+            }
+            .navigationTitle(T("pack.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) {
+                        add()
+                        let cleaned = items.filter { !$0.title.trimmingCharacters(in: .whitespaces).isEmpty }
+                        store.update { $0.packList = cleaned }
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                guard !loaded else { return }
+                loaded = true
+                items = store.packItems
+            }
+        }
+    }
+
+    private func add() {
+        let title = newTitle.trimmingCharacters(in: .whitespaces)
+        guard !title.isEmpty else { return }
+        items.append(PackItem(title: title))
+        newTitle = ""
     }
 }
 

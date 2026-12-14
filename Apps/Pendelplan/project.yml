@@ -37,6 +37,8 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Schriften der Gestaltung „Zeitkarte“ (Resources/Fonts, SIL Open Font License, Lizenztexte daneben).
+        UIAppFonts: [Alata-Regular.ttf, Mukta-Regular.ttf, Mukta-SemiBold.ttf, Mukta-ExtraBold.ttf, AnonymousPro-Regular.ttf, AnonymousPro-Bold.ttf]
         NSCameraUsageDescription: "Die App fotografiert Elternbriefe, Aushänge und Belege, um daraus Termine oder eine Ausgabe vorzuschlagen."
         NSFaceIDUsageDescription: "Mit Face ID sperrst du Plan, Ausgaben und Kinder-Infos vor fremden Blicken."
         ITSAppUsesNonExemptEncryption: false

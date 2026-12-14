@@ -10,6 +10,7 @@ struct PlanScreen: View {
     @State private var showSwap = false
     @State private var showHoliday = false
     @State private var shareFile: SharedFile?
+    @State private var showPlus = false
 
     var body: some View {
         NavigationStack {
@@ -45,6 +46,7 @@ struct PlanScreen: View {
             .sheet(isPresented: $showSwap) { SwapSheet() }
             .sheet(isPresented: $showHoliday) { OwnHolidaySheet() }
             .sheet(item: $shareFile) { file in ShareSheet(items: [file.url]) }
+            .plusPage(isPresented: $showPlus)
         }
     }
 
@@ -112,7 +114,7 @@ struct PlanScreen: View {
                 schoolHolidays
             } else {
                 Text(T("plan.holidays.plus", Brand.plusName)).font(Style.text(.footnote)).foregroundStyle(Style.mute)
-                Button(T("plus.open")) { core.isPaywallPresented = true }
+                Button(T("plus.open")) { showPlus = true }
                     .font(Style.text(.subheadline, weight: .semibold))
                     .frame(minHeight: 44)
             }
