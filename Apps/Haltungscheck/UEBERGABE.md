@@ -9,6 +9,11 @@
   Astra-Abstimmung in `entwuerfe/abstimmung.md`, KEIN KI-Look als Punkt in SOLL.md), Platz 1 fertig bauen, dann „Nächste Schritte“ unten.
   Prüfläufe/TestFlight ohne Rückfrage erlaubt (Alles auf Auto); Mac nie voraussetzen.
 
+## Konto 1 endet still (16:25 Wien) – für Teil 3 noch laufend
+- Prüflauf 49316594890 (Commit 12f94e98 „[fotos]“: Beispiel-Daten je Sprache neu, übrig gebliebenes Training verworfen) – stößt danach die Store-Fotos an.
+- TestFlight 2 (Nachtstudio + empfohlene Bildschirme): Lauf 49316308757.
+- Bisheriger Bau folgt Nachträgen bis 15:00; die Nachträge 15:40–18:15 (Stilregister, Bewertung A–F, Astra) sind noch nicht umgesetzt.
+
 ## Stand 14.12.2026 ca. 14:45 Wien (Konto 1, Projekt-Chat „1 App-Programmierung › Trainings-Tagebuch“, Nachfolger)
 - Grundregel „Alles auf Auto“: Name **Satzbuch** und Preis **2,99 €/Monat, 21,99 €/Jahr** als Annahme (koordination/entscheidungen/training.md, Fragen training-name/-preis).
   Geändert: `Recipe.swift` displayName, `project.yml` (Anzeigename, Kamera-/Mikrofon-Texte, 8 Sprachen), alle Texte „Haltungscheck“ → „Satzbuch“; Bundle-ID und Ordner bleiben.
