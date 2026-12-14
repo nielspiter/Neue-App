@@ -13,12 +13,29 @@
 - 14.12. 01:04 UTC: Bau geht weiter in „Teil 2“ (session_017o49zBpwuTe2Ru4Rvs7JdW); Teil 1 ruht.
 - 14.12. 01:20 UTC (Teil 2): Meldung „Teil 2 übernimmt“ gesendet. Schritt 1 erledigt: `SOLL.md` neu (Tagebuch zuerst, alter Inhalt als Anhang „Baustein Technik“). Antworten zu Name/Preis/Plätzen: noch keine (geprüft in an-zweiten-zugang.md).
 
-## Nächste Schritte (Bau mit Platz 1, offline, ohne CI-Lauf)
-1. ~~`SOLL.md` nachziehen~~ erledigt 14.12.
-2. Datenmodell: Training, Übung (Bibliothek ca. 60 Grundübungen, eigene Übungen), Satz (kg, Wdh., Art, erledigt), Routine, Ordner; SwiftData, nur lokal.
-3. Reiter: Verlauf (Start-A1), Training (Leiste-A1 + laufendes Training Training-B1 mit Pausen-Uhr, Vorwert, Steigern-Hinweis), Ich (Ich-B1, Statistik-B1).
-4. Übungs-Seite mit Reitern Übersicht · Verlauf · Technik · Rekorde; Technik = bisheriger Haltungscheck-Ablauf (Uebung-B1).
-5. Texte DE+EN über `T()`, `scripts/check_strings.py` lokal; Kern nicht ändern; Prüflauf erst mit Ja des Inhabers.
+## Bau-Stand (Teil 2, 14.12. ca. 02:30 UTC) – gebaut mit Platz 1, NICHT kompiliert (kein Mac, Prüflauf braucht Ja des Inhabers)
+- `SOLL.md` neu (Tagebuch zuerst; altes Soll = Anhang „Baustein Technik“).
+- Übungs-Bibliothek: `Sources/Training/ExerciseLibrary.swift` (Konto 1, 61 Übungen, Namen DE/EN in der Datei). Teil 2 legt dort nichts an.
+- Tagebuch (Teil 2), Ordner `Sources/Log/`:
+  - `Lifts.swift` (Übersetzer Bibliothek + eigene Übungen → `Lift`, `Measure`), `LogModels.swift` (SwiftData: `Workout` mit Übungen als JSON,
+    `Routine`, `CustomLift`, `BodyMeasure`; `StarterPlan` = 6 Einsteiger-Pläne), `LogMath.swift` (Volumen, Rekorde, 1-Wdh.-Schätzung,
+    Steigern-Hinweis, Wochen-Serie, Statistik), `WorkoutSession.swift` (laufendes Training, übersteht Neustart; Pausen-Uhr mit Endzeit + Mitteilung),
+    `DemoLog.swift` (Beispiel-Trainings für Bildschirmfotos).
+  - Ansichten `Sources/Log/Views/`: `HistoryScreen` (Verlauf, Start-A1), `TrainingScreen` (Leiste-A1, Routinen-Editor, Plan-Blatt, Gratis-Grenzen
+    3 Routinen / 7 eigene Übungen), `ActiveWorkoutView` (Training-B1: Satz-Zeilen, Vorwert, Satz-Art, Pausen-Leiste, Steigern-Hinweis),
+    `LiftPickerSheet` (Suche, Muskel-Filter, eigene Übung), `FinishViews` (Speichern + Zusammenfassung), `LiftDetailView` (Übersicht · Verlauf ·
+    Technik · Rekorde; `TechniqueLauncher` öffnet den alten Haltungscheck-Ablauf), `MeScreen` (Ich-B1, Statistik-B1, Übungen, Kalender, Körpergewicht;
+    Technik-Korrekturen/-Verlauf und Einstellungen als Blätter).
+  - `RootView`: Menü Verlauf · Training · Ich; Bezahlseite einmal nach dem ersten gespeicherten Training (`satzbuch.paywallAfterFirst`).
+  - Bezahlseite und Begrüßung auf Tagebuch umgeschrieben (Texte DE+EN, `check_strings.py` OK). Tests: `Tests/TrainingLogTests.swift`.
+- Unabhängige Durchsicht auf Übersetzungsfehler lief (Ergebnis siehe VERLAUF.md).
+
+## Nächste Schritte
+1. Ergebnis der Durchsicht einarbeiten; danach FRAGE an den Inhaber: Mac-Prüflauf für Haltungscheck (Bau + Tests) – Empfehlung ja.
+2. Fragebogen an das Tagebuch anpassen (heute noch Technik-Fragen; `PlanRevealView` zeigt Technikplan) – Vorschlag: Ziel, Erfahrung, Tage/Woche, Schmerzen; Plan-Seite schlägt einen Einsteiger-Plan vor.
+3. Name (Empfehlung „Satzbuch“) und Preis (Empfehlung 24,99 €/3,99 €) nach Antwort in `APP.md`, `Recipe.swift` (displayName), `project.yml` (CFBundleDisplayName) eintragen.
+4. `screenshots.txt` auf die neuen Reiter (`history`, `training`, `me`) umstellen; App-Symbol prüfen (Kniebeuge-Figur passt).
+5. Danach Schleife: Messlatte-Selbstprüfung, Soll-Punkte P1–P13 mit Fotos belegen.
 
 ---
 (Ältere Übergabe von Konto 1:)

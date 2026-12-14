@@ -18,6 +18,7 @@ enum ScreenshotSupport {
     /// `freshPlan`: Plan-Seite direkt nach dem Fragebogen, der Plan beginnt heute (sonst vor knapp zwei Wochen).
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore, freshPlan: Bool = false) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        DemoLog.seed(context: context)
         let existing = (try? context.fetchCount(FetchDescriptor<TechniqueCheck>())) ?? 0
         guard existing == 0 else { return }
         let calendar = Calendar.current
