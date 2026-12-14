@@ -514,15 +514,16 @@
     },
     {
       "titel": "Design-Abstimmung mit Astra (Runde 1 blind + Astra-Entwürfe), Platz 1 einbauen",
-      "status": "laeuft",
+      "status": "erledigt",
       "phase": "Entwürfe",
-      "ergebnis": "Runde 1: Astra wählte A–D/Stil 5 (ohne eigene), Claude blind die Astra-Entwürfe/Stil 6 „Nachtdruck“; Runde 2 (frage-design-nachtbuch-2) angefragt, Ich + Nachtbildschirm von Claude in Nachtdruck ergänzt"
+      "ergebnis": "Runde 2 einig: Grundstil „Nachtdruck“, Platz 1 je Bildschirm eingebaut (Apps/SchlafTagebuch/entwuerfe/abstimmung.md); Prüflauf läuft",
+      "datum": "2026-12-14"
     },
     {
       "titel": "Internationaler Name + App-Symbol (Claude + Astra), Name übernehmen",
       "status": "laeuft",
       "phase": "Entwürfe",
-      "ergebnis": "Nachtbuch ist deutsch (fällt durch 19:50); Claude-Favorit Aubade, Astra angefragt"
+      "ergebnis": "Runde 1: Claude Aubade, Astra Tintono; Runde 2 blind angefragt"
     }
   ],
   "ergebnisse": [
@@ -617,6 +618,6 @@
       "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
     }
   ],
-  "aktualisiert": "2026-12-14T21:05:00Z",
+  "aktualisiert": "2026-12-14T22:45:00Z",
   "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
 }
