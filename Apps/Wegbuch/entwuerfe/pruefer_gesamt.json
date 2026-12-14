@@ -1,0 +1,445 @@
+{
+ "bewertung": {
+  "eingang": {
+   "V1": {
+    "A": 3,
+    "B": 3,
+    "C": 4,
+    "D": 3,
+    "E": 4,
+    "F": 3
+   },
+   "V2": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 5,
+    "E": 1,
+    "F": 4
+   },
+   "V3": {
+    "A": 4,
+    "B": 5,
+    "C": 4,
+    "D": 4,
+    "E": 4,
+    "F": 4
+   },
+   "V4": {
+    "A": 4,
+    "B": 3,
+    "C": 3,
+    "D": 4,
+    "E": 4,
+    "F": 2
+   },
+   "V5": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 3,
+    "E": 4,
+    "F": 2
+   }
+  },
+  "einordnen": {
+   "V1": {
+    "A": 5,
+    "B": 5,
+    "C": 3,
+    "D": 4,
+    "E": 3,
+    "F": 5
+   },
+   "V2": {
+    "A": 2,
+    "B": 4,
+    "C": 4,
+    "D": 3,
+    "E": 4,
+    "F": 4
+   },
+   "V3": {
+    "A": 4,
+    "B": 4,
+    "C": 5,
+    "D": 4,
+    "E": 4,
+    "F": 3
+   },
+   "V4": {
+    "A": 5,
+    "B": 4,
+    "C": 5,
+    "D": 4,
+    "E": 4,
+    "F": 3
+   },
+   "V5": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 5,
+    "E": 1,
+    "F": 4
+   }
+  },
+  "plus": {
+   "V1": {
+    "A": 4,
+    "B": 4,
+    "C": 3,
+    "D": 3,
+    "E": 3,
+    "F": 4
+   },
+   "V2": {
+    "A": 3,
+    "B": 3,
+    "C": 3,
+    "D": 2,
+    "E": 3,
+    "F": 2
+   },
+   "V3": {
+    "A": 4,
+    "B": 4,
+    "C": 3,
+    "D": 5,
+    "E": 1,
+    "F": 5
+   },
+   "V4": {
+    "A": 4,
+    "B": 4,
+    "C": 4,
+    "D": 4,
+    "E": 4,
+    "F": 3
+   },
+   "V5": {
+    "A": 3,
+    "B": 4,
+    "C": 4,
+    "D": 4,
+    "E": 4,
+    "F": 4
+   }
+  },
+  "fahrten": {
+   "V1": {
+    "A": 4,
+    "B": 3,
+    "C": 5,
+    "D": 3,
+    "E": 5,
+    "F": 2
+   },
+   "V2": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 4,
+    "E": 3,
+    "F": 4
+   },
+   "V3": {
+    "A": 3,
+    "B": 4,
+    "C": 2,
+    "D": 5,
+    "E": 1,
+    "F": 4
+   },
+   "V4": {
+    "A": 4,
+    "B": 2,
+    "C": 4,
+    "D": 3,
+    "E": 4,
+    "F": 1
+   },
+   "V5": {
+    "A": 2,
+    "B": 3,
+    "C": 3,
+    "D": 3,
+    "E": 3,
+    "F": 2
+   }
+  },
+  "bericht": {
+   "V1": {
+    "A": 5,
+    "B": 3,
+    "C": 5,
+    "D": 4,
+    "E": 4,
+    "F": 3
+   },
+   "V2": {
+    "A": 4,
+    "B": 2,
+    "C": 4,
+    "D": 4,
+    "E": 3,
+    "F": 4
+   },
+   "V3": {
+    "A": 3,
+    "B": 4,
+    "C": 5,
+    "D": 3,
+    "E": 4,
+    "F": 4
+   },
+   "V4": {
+    "A": 2,
+    "B": 4,
+    "C": 3,
+    "D": 3,
+    "E": 3,
+    "F": 4
+   },
+   "V5": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 5,
+    "E": 1,
+    "F": 4
+   }
+  },
+  "mehr": {
+   "V1": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 2,
+    "E": 2,
+    "F": 2
+   },
+   "V2": {
+    "A": 4,
+    "B": 4,
+    "C": 4,
+    "D": 5,
+    "E": 2,
+    "F": 5
+   },
+   "V3": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 3,
+    "E": 3,
+    "F": 4
+   },
+   "V4": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 5,
+    "E": 1,
+    "F": 5
+   },
+   "V5": {
+    "A": 4,
+    "B": 3,
+    "C": 4,
+    "D": 2,
+    "E": 4,
+    "F": 2
+   }
+  },
+  "gesamt": {
+   "V1": {
+    "A": 3,
+    "B": 3,
+    "C": 3,
+    "D": 1,
+    "E": 5,
+    "F": 1
+   },
+   "V2": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 4,
+    "E": 3,
+    "F": 4
+   },
+   "V3": {
+    "A": 2,
+    "B": 3,
+    "C": 2,
+    "D": 3,
+    "E": 4,
+    "F": 3
+   },
+   "V4": {
+    "A": 4,
+    "B": 3,
+    "C": 3,
+    "D": 4,
+    "E": 4,
+    "F": 2
+   },
+   "V5": {
+    "A": 3,
+    "B": 4,
+    "C": 3,
+    "D": 5,
+    "E": 1,
+    "F": 4
+   }
+  }
+ },
+ "gegenprobe": {
+  "eingang": {
+   "urteil": "klar andere App",
+   "sichtbar_anders": 3,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "gleich",
+    "e": "anders",
+    "f": "gleich"
+   },
+   "begruendung": "Schrift (schmale Großbuchstaben statt Systemschrift), Formen (eckige Zeilen statt runder Karten) und Anordnung (Kopfkarte, Diagramm, Liste mit Fristspalte) sind klar anders. Gleich bzw. sehr ähnlich bleiben die Symbole der Tab-Leiste (Ablage, Straße, Dokument) und die Wortwahl (Eingang/Posteingang, Fahrten, Bericht/Berichte). Die Tab-Leiste hat fünf Tabs in derselben Reihenfolge mit Plus in der Mitte. Wegen der Tab-Leiste bleibt die Verwandtschaft erkennbar, sonst ist es eine eigene App.",
+   "runde": 3
+  },
+  "einordnen": {
+   "urteil": "klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "gleich",
+    "f": "gleich"
+   },
+   "begruendung": "Hauptelement ist in A das große Urteil DIENSTLICH mit Begründung, in B eine Karte mit Umschalter. A bietet Stimmt so plus zwei Alternativen und Wischen an, B einen Umschalter und Bestätigen. Gleich sind die Liste aus Bezeichnung und Wert (Zweck usw.) und dass es pro Fahrt einen eigenen Detailbildschirm gibt. Das Wort Zweck taucht in beiden auf.",
+   "runde": 3
+  },
+  "plus": {
+   "urteil": "klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "gleich",
+    "f": "anders"
+   },
+   "begruendung": "A zeigt einen ganzen Bildschirm mit Tachoanzeige und drei großen Karten samt Symbolen und Kontext (zuletzt genutzt, nächste Ablesung). B zeigt ein schlichtes System-Aktionsblatt. Gleich sind nur die drei Optionen (Fahrt starten, Fahrt von Hand, Kilometerstand), und die Wortwahl ist teilweise ähnlich.",
+   "runde": 3
+  },
+  "fahrten": {
+   "urteil": "klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau_anders": 5,
+   "begruendung": "Tacho-geführtes Buch mit Kilometerständen links, Farbstreifen je Art, Lückenzeile und Änderungshinweis statt nach Tag gruppierter runder Karten mit Filter-Segment. Monatsreiter statt Filter. Nur die Tab-Leiste ist gleich aufgebaut."
+  },
+  "bericht": {
+   "urteil": "klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau_anders": 5,
+   "begruendung": "Monatsübersicht mit Anteilsbalken, Prüfsummen-Kasten, Checkliste und großem Teilen-Knopf unten statt Archivliste vergangener Berichte mit Plus oben rechts. Dieses Bild unterscheidet sich am stärksten."
+  },
+  "mehr": {
+   "urteil": "klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "gleich",
+    "d": "gleich",
+    "e": "anders",
+    "f": "gleich"
+   },
+   "begruendung": "Schrift (schmale Großbuchstaben statt iOS-Systemschrift), Formen (eckige Rahmen statt runder Gruppenlisten), Anordnung und Wortwahl (ganze Sätze wie 'Fahrten werktags zwischen 7 und 18 Uhr' statt Begriffen wie 'Arbeitszeiten') sind deutlich anders. Die Symbole in der Tab-Leiste (Posteingang, Straße, Dokument) sind dagegen fast gleich, und die Tab-Struktur ist praktisch identisch. Ein normaler Nutzer sieht deshalb eine andere App, die nur im Grundgerüst ähnlich ist. Schwächen von x1 bei D und F: Die eckigen Schalter zeigen nicht eindeutig, ob sie an oder aus sind. Jede Zeile hat zwei Tippziele (unterstrichener Link im Satz und Schalter). Die Buttonreihe bricht schon auf Deutsch um. Lange Übersetzungen und große Schrift sprengen die Satz-Zeilen und die Kilometerzähler-Anzeige.",
+   "runde": 4
+  },
+  "gesamt": {
+   "urteil": "klar andere App",
+   "sichtbar_anders": 3,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "gleich",
+    "e": "anders",
+    "f": "gleich"
+   },
+   "begruendung": "Laufende Fahrt als Leiste, Fristspalte, Monatsdiagramm und Bestätigen-Knopf unten weichen klar ab. Gleich sind die Tab-Leiste mit Plus in der Mitte und derselben Reihenfolge, gleiche Tab-Symbole sowie ähnliche Begriffe (Eingang, Alle …). Das ist der stärkste Wiedererkennungspunkt und sollte in Form oder Reihenfolge eigenständiger werden.",
+   "runde": 3
+  }
+ },
+ "ki_look": {
+  "urteil": "Agentur (Runde 2 und 3)",
+  "muster": [
+   "überall Titel + grauer Untertitel (Listenzeilen, Plus-Kästen, Mehr-Zeilen) – teilweise",
+   "jede Seite ähnliche Schablone: umrahmter Kasten mit Pfeil rechts + gestrichelter Info-Kasten wiederholt sich",
+   "Fließtext wirkt wie Systemschrift (nur die Überschriften haben eigene Condensed-Schrift)",
+   "Symbol vor jeder Zeile in Mehr (ohne farbigen Kreis, daher nur leicht)"
+  ],
+  "begruendung": "Eigene Bildsprache aus dem Papier-Fahrtenbuch und der Behördenwelt: Zählwerk-Ziffern, Kennzeichen, Fristspalte, Pfostendiagramm, schraffierte Lücken, eckige 2-px-Rahmen, Condensed-Versalien. Es gibt keine Verläufe, kein Glas, keine Emoji, keine Ringe, kein 2x2-Raster in A und keine weichen Schatten. Schwächen: viele graue Untertitel, kleine Schriftgrade und eine dichte Infografik. Die Versalien-Condensed-Schrift könnte bei vielen Nutzern eher hart als hochwertig wirken. Runde 3: Ein eigenständiges Konzept, kein KI-Standard: industrielle, schmale Großbuchstaben-Schrift, Rollzähler als Tacho, eckige Kästen mit Linien statt weicher Schattenkarten, Fristspalte als Gestaltungsmittel und begründete Vorschläge. Abzüge gibt es für zu viele Großbuchstaben (schlecht bei langen Übersetzungen und großer Schrift), die wiederholte Kachel mit blauem Rahmen und Pfeil, das schwer lesbare Mini-Diagramm mit Schraffur, das Fachwort 1 Pfosten = 1 Fahrt, das missverständliche MORGEN neben einem vergangenen Datum und den heiklen Sammelknopf Alle 4 wie vorgeschlagen bestätigen, der beim Fahrtenbuch fürs Finanzamt zum Blindbestätigen verleitet."
+ },
+ "stile": {
+  "S1": {
+   "generisch": false,
+   "satz": "Blau mit Signalgelb und Condensed-Versalien wirkt wie ein Amts- oder Verkehrsformular, eigenständig und vertrauenswürdig, auch wenn Blau nahe am Marktführer liegt."
+  },
+  "S2": {
+   "generisch": false,
+   "satz": "Rot mit Satzschrift wirkt redaktionell, aber Rot als Hauptfarbe liest sich in einer Finanzamt-App wie Fehler oder Warnung."
+  },
+  "S3": {
+   "generisch": true,
+   "satz": "Schwarz-Weiß mit Rot als einzigem Akzent ist die verbreitete 'Swiss/Brutalism'-Vorlage, klar und gut lesbar, aber ohne eigene Note."
+  },
+  "S4": {
+   "generisch": false,
+   "satz": "Orange auf grauem Grund mit gestauchter Schrift ist eigen (Baustelle/Signal), hat aber den schwächsten Kontrast und wirkt am wenigsten wertig."
+  },
+  "S5": {
+   "generisch": false,
+   "satz": "Gelb-Schwarz-Rot ist sehr markant und gut sichtbar, erinnert aber stark an bekannte Logistik- und Automobilclub-Marken."
+  }
+ },
+ "beste": {
+  "eingang": {
+   "variante": "V4",
+   "vorschlag": "Das Banner 'Eingang →' führt auf dem Eingang zu sich selbst; durch eine Fristzeile ersetzen. Das Diagramm einklappbar machen oder in die Fahrten verlegen, damit bei großer Schrift die Liste oben bleibt. Die Wisch-Legende über der Liste zeigen."
+  },
+  "einordnen": {
+   "variante": "V3",
+   "vorschlag": "'Arbeitsweg' gleichwertig neben Privat und Dienstlich stellen statt schraffiert darunter. Die Pflichtangaben bei großer Schrift einspaltig umbrechen. Die Begründung des Vorschlags fett mit dem Ergebnis beginnen."
+  },
+  "plus": {
+   "variante": "V4",
+   "vorschlag": "Statt 'Fahrt starten' zuerst anzeigen, was zum Kontext passt: unterwegs 'Fahrt starten', sonst 'Fahrt von Hand'. Die Zusatzzeilen kürzen, damit das Blatt auf dem iPhone SE ohne Scrollen passt. Die Reihenfolge anders als beim Marktführer wählen."
+  },
+  "fahrten": {
+   "variante": "V1",
+   "vorschlag": "Tachostand und Datum größer setzen und den Zielspalten mehr Breite geben (Text wird sonst abgeschnitten). Das Zählwerk im Kopf bei großer Schrift unter den Titel stellen. Die Lücke direkt antippbar machen mit 'nachtragen' und 'privat'."
+  },
+  "bericht": {
+   "variante": "V1",
+   "vorschlag": "Die Checkliste (offene Fahrten, Lücken) vor den Teilen-Knopf stellen und den Knopf erst nach dem Hinweis 'trotzdem teilen' freigeben. Den Text zur Steuerschätzung lesbarer machen oder in eine Info auslagern. Die Monatsreiter bei langen Übersetzungen scrollbar machen."
+  },
+  "mehr": {
+   "variante": "V5",
+   "vorschlag": "Die Zeilen in 2–3 benannte Gruppen teilen (Fahrzeug & Orte, Automatik, Abo & Daten), damit es weniger wie eine iOS-Standardliste aussieht. 'Datensicherung' mit Datum als eigene Zeile ergänzen. Zeilensymbole nur dort verwenden, wo sie helfen."
+  },
+  "gesamt": {
+   "variante": "V4",
+   "vorschlag": "Weniger Ebenen über der Liste (Leiste für laufende Fahrt + Banner + Diagramm ist zu viel). Die Tab-Symbole neu gestalten, weil Posteingang, Straße und Dokument fast identisch zum Marktführer sind. Unterzeilen mindestens 13 pt groß setzen."
+  }
+ },
+ "hinweis": "Gemischt: Runde 2 (alle Varianten, frischer Prüfer) und Runde 3 (frischer Prüfer) für die danach geänderten Varianten Eingang 2, Plus 2, Einordnen 5, Gesamtbild 2 und deren Gegenproben. Runde 4 (frischer Prüfer): Mehr 2 nach Umbau."
+}

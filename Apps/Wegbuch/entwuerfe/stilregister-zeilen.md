@@ -1,0 +1,12 @@
+# Wegbuch (Fahrtenbuch) – Zeilen für koordination/STILREGISTER.md
+
+Hauptelement Startbildschirm (alle Stile, Platz 1): Fristen-Tafel (Schild-Kopf) über einer dichten, nach Frist sortierten Fahrtenliste mit Frist-Spalte links.
+Diagrammart (alle Stile): Leitpfosten-Streifen (je Fahrt ein Pfosten, Höhe = km, Kopf/Füllung = Zweck) und Kilometer-Rolle (Ziffernkästchen).
+
+| App | Stilname | Hauptfarbe (Hex) | Hintergrund | Hauptschrift / Titelschrift | Formensprache | Hauptelement Startbildschirm | Diagrammart | Inspiration | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| Wegbuch (Fahrtenbuch) | Wegweiser | #1450A0 Autobahnblau (+ #F6C200 Umleitungsgelb nur für Fristen) | #EEF1F4 kühles Hellgrau | Sofia Sans / Sofia Sans Extra Condensed | 5 px Ecken, Schildflächen mit weißer Innenkante, 2 px Linien statt Karten, Pfeile wie Ausfahrt-Tafeln, Versal-Titel | Fristen-Tafel als Wegweiser-Schild + Fristliste | Leitpfosten-Streifen, Kilometer-Rolle, Streckenband | Autobahn-Wegweiser und Umleitungstafeln | Empfehlung |
+| Wegbuch (Fahrtenbuch) | Kassenbuch | #B5121B Summenlinien-Rot (+ #141B2D Tinte) | #F5F7F8 kühles Weiß | Libre Franklin / Zilla Slab | 0 px Ecken, 1 px Tintenlinien, Spaltenköpfe, Rot nur als Linie/Warnung | Fristen-Tafel + Fristliste | Leitpfosten-Streifen, Kilometer-Rolle | Gebundenes Kassen- und Fahrtenbuch | Vorschlag |
+| Wegbuch (Fahrtenbuch) | Fahrzeugschein | #1E2622 Tintenschwarz (+ #B4432F Stempel-Rotbraun für Fristen) | #E5EEE8 blassgrünes Sicherheitspapier | Red Hat Text / Red Hat Display | 1 px Ecken, dünne Feldrahmen wie Formularfelder, schwarze Flächen, Rotbraun nur als Stempel für Fristen/Lücken | Fristen-Tafel + Fristliste | Leitpfosten-Streifen, Kilometer-Rolle | Zulassungsbescheinigung Teil I (Fahrzeugschein) | Vorschlag |
+| Wegbuch (Fahrtenbuch) | Leitplanke | #F28C00 Rückstrahler-Orange | #D9DEE2 Stahlgrau | Mulish / League Gothic | 0 px Ecken, 2 px harte Kanten, lange waagerechte Bänder, Orange nur als Marke/Knopf | Fristen-Tafel + Fristliste | Leitpfosten-Streifen, Kilometer-Rolle | Verzinkte Leitplanke mit Rückstrahlern | Vorschlag |
+| Wegbuch (Fahrtenbuch) | Straßenatlas | #FFC72C Bundesstraßen-Gelb (+ #C8102E Autobahnrot) | #FFFFFF Weiß | Commissioner / Fjalla One | 3 px Ecken, 1,5 px schwarze Randlinien wie Straßen, Planquadrat-Kennungen, Versal-Kartentitel | Fristen-Tafel + Fristliste | Leitpfosten-Streifen, Kilometer-Rolle | Klappbarer Straßenatlas aus dem Handschuhfach | Vorschlag |

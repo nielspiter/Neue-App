@@ -45,17 +45,17 @@ STILE = [
         "marke": "",
     },
     {
-        "name": "Diagrammscheibe",
-        "inspiration": "Fahrtenschreiber-Diagrammscheibe aus dem Lkw (schwarze Schreibspur auf grauem Wachs, Zeiger rot)",
-        "text": "Übernommen von der Tachoscheibe: fast nur Schwarz auf Wachsgrau, Haarlinien und Skalen, Rot ausschließlich für den Zeiger "
-                "(Fristen). Bewusst eigen: keine Kapseln, keine Monospace-Schrift (nach Gegenprobe ersetzt), Titel in Bai Jamjuree wie "
-                "Skalenaufdruck, Grundschrift Instrument Sans; Schilder werden zu schwarzen Flächen. Warum passend: amtlicher Nachweis, "
-                "nüchtern und prüfbar; einfarbig ruhig für den täglichen Gebrauch.",
-        "vars": {"--bg": "#E4E8EB", "--fg": "#15181C", "--mute": "#545C66", "--ac": "#15181C", "--ac2": "#E2001A",
-                 "--card": "#F6F8F9", "--line": "#15181C", "--radius": "2px", "--font": "'Instrument Sans', sans-serif",
-                 "--font-head": "'Bai Jamjuree', sans-serif", "--onac": "#FFFFFF", "--onac2": "#FFFFFF", "--bw": "1px", "--hw": "700",
-                 "--tt": "uppercase", "--pv": "#8E98A3", "--aw": "#15181C", "--ls": ".01em", "--frame": "#E4E8EB"},
-        "fonts": fonts("family=Instrument+Sans:wght@400;600;700&family=Bai+Jamjuree:wght@600;700"),
+        "name": "Fahrzeugschein",
+        "inspiration": "Zulassungsbescheinigung Teil I (blassgrünes Sicherheitspapier, Feldnummern, rotbrauner Dienststempel)",
+        "text": "Übernommen vom Fahrzeugschein: blassgrünes Sicherheitspapier als Grundfläche, dünne Feldrahmen, Tintenschwarz für Flächen und Werte, "
+                "rotbrauner Stempel nur für Fristen und Lücken. Bewusst eigen: keine Guilloche-Muster, keine Wappen, Titel in Red Hat Display (fett, breit wie "
+                "Amtsdruck), Grundschrift Red Hat Text; Grün nur als heller Papiergrund, nie als Akzent. Warum passend: Jeder Dienstwagen-Fahrer hat "
+                "dieses Papier im Handschuhfach; es steht für „amtlich und vollständig“. (Ersetzt „Diagrammscheibe“, die in der Gegenprobe als generisch galt.)",
+        "vars": {"--bg": "#E5EEE8", "--fg": "#1E2622", "--mute": "#4F5B55", "--ac": "#1E2622", "--ac2": "#B4432F",
+                 "--card": "#F4F8F5", "--line": "#1E2622", "--radius": "1px", "--font": "'Red Hat Text', sans-serif",
+                 "--font-head": "'Red Hat Display', sans-serif", "--onac": "#FFFFFF", "--onac2": "#FFFFFF", "--bw": "1px", "--hw": "800",
+                 "--tt": "none", "--pv": "#A3B0A9", "--aw": "#1E2622", "--ls": "-.01em", "--frame": "#E5EEE8"},
+        "fonts": fonts("family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Display:wght@700;800"),
         "marke": "",
     },
     {
@@ -188,7 +188,7 @@ def posts(data, h=46, w=9, gap=3, label=True):
         out += (f'<div style="height:{hh}px;display:flex"><div style="width:{w}px;background:{col};border-top:5px solid {top};'
                 f'{"outline:1px solid var(--line);" if z=="P" else ""}"></div></div>')
     lab = ('<div style="display:flex;gap:12px;font-size:11px;color:var(--mute);margin-top:5px">'
-           '<span>■ dienstlich</span><span>□ privat</span><span>▨ Arbeitsweg</span><span>▮ offen</span><span style="margin-left:auto">1 Pfosten = 1 Fahrt</span></div>') if label else ""
+           '<span>■ dienstlich</span><span>□ privat</span><span>▨ Arbeitsweg</span><span>▮ offen</span><span style="margin-left:auto">je Strich 1 Fahrt</span></div>') if label else ""
     return (f'<div style="display:flex;align-items:flex-end;gap:{gap}px;height:{h+5}px;border-bottom:var(--bw) solid var(--line)">{out}</div>{lab}')
 
 MONTH = [(62, "D"), (14, "A"), (9, "P"), (81, "D"), (14, "A"), (33, "P"), (120, "D"), (14, "A"), (46, "D"), (7, "P"),
@@ -259,10 +259,10 @@ def eingang_p1():
         vc = {"dienstlich": "var(--ac)", "privat": "var(--pv)", "Arbeitsweg": "var(--aw)"}[v]
         rows += (f'<div style="display:flex;border-bottom:1px solid var(--line);background:var(--card)">'
                  f'<div style="width:76px;flex:none;padding:10px 0 10px 10px;{HEAD};font-size:{18 if urgent else 17}px;line-height:1;overflow:hidden;'
-                 f'{"background:var(--ac2);color:var(--onac2);" if urgent else "color:var(--mute);"}">{f.replace(" ","<br>")}</div>'
-                 f'<div style="flex:1;padding:9px 12px;min-width:0"><div style="font-size:12px;color:var(--mute)">{d} · {t}</div>'
-                 f'<div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{b}</div>'
-                 f'<div style="font-size:12px;margin-top:2px"><span style="display:inline-block;width:9px;height:9px;background:{vc};margin-right:5px;outline:1px solid var(--line)"></span>{v} <span style="color:var(--mute)">· {g}</span></div></div>'
+                 f'{"background:var(--ac2);color:var(--onac2);" if urgent else "color:var(--mute);"}">{("bis" if urgent else "noch") + "<br>" + f}</div>'
+                 f'<div style="flex:1;padding:9px 12px;min-width:0"><div style="font-size:13px;color:var(--mute)">{d} · {t}</div>'
+                 f'<div style="font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{b}</div>'
+                 f'<div style="font-size:13px;margin-top:2px"><span style="display:inline-block;width:9px;height:9px;background:{vc};margin-right:5px;outline:1px solid var(--line)"></span>{v} <span style="color:var(--mute)">· {g}</span></div></div>'
                  f'<div style="padding:10px 12px 0 0;text-align:right;{HEAD};font-size:22px">{km}<div style="font:600 11px var(--font);color:var(--mute)">km</div></div></div>')
     head = sign(f'<div style="display:flex;justify-content:space-between;align-items:flex-start"><div>{title("Eingang", 30)}'
                 f'<div style="font-size:14px;margin-top:2px">4 Fahrten offen · 166 km</div></div>'
@@ -271,7 +271,7 @@ def eingang_p1():
     month = (f'<div style="margin:0 16px 10px"><div style="display:flex;justify-content:space-between;{HEAD};font-size:14px;margin-bottom:4px">'
              f'<span>Dezember · 19 Fahrten</span><span>869 km</span></div>{posts(MONTH, 40, 11, 6)}</div>')
     btn = (f'<div style="position:absolute;left:12px;right:12px;bottom:96px">'
-           f'<div style="font-size:12px;color:var(--mute);margin-bottom:6px;display:flex;justify-content:space-between"><span>{ic("arrow",14,2)} wischen = dienstlich</span><span>{ic("left",14,2)} = privat / Arbeitsweg</span></div>'
+           f'<div style="font-size:13px;color:var(--mute);margin-bottom:6px;display:flex;justify-content:space-between"><span>{ic("arrow",14,2)} wischen = dienstlich</span><span>{ic("left",14,2)} = privat / Arbeitsweg</span></div>'
            f'<div style="{BOX};background:var(--fg);color:var(--bg);padding:14px;display:flex;justify-content:center;gap:8px;{HEAD};font-size:20px">{ic("check",22,3)}Alle 4 wie vorgeschlagen bestätigen</div></div>')
     return frame(sb() + head + month + f'<div style="margin:0 12px;border-top:var(--bw) solid var(--line)">{rows}</div>' + btn + tab_own("in"))
 
@@ -379,12 +379,18 @@ def einordnen_formular():
 
 def einordnen_grund():
     d, t, a, b, km, f, v, g = TRIPS[3]
-    return frame(sb() + f'<div style="padding:8px 16px">{title("Vorschlag prüfen",28)}</div>'
-                 f'<div style="margin:6px 16px;padding:16px;{BOX};background:var(--card)"><div style="font-size:13px;color:var(--mute)">{d} · {t} · {km} km</div>'
-                 f'<div style="font-weight:700;font-size:18px">{a} → {b}</div>'
-                 f'<div style="margin:14px 0 6px;{HEAD};font-size:30px">dienstlich</div><div style="font-size:14px">weil: Termin „Messe Augsburg“ im Kalender, Werktag 7–19 Uhr</div></div>'
-                 f'<div style="margin:14px 16px;{BOX};background:var(--ac);color:var(--onac);padding:15px;text-align:center;{HEAD};font-size:20px">Stimmt so</div>'
-                 f'<div style="margin:0 16px;{ROW};gap:8px"><span style="flex:1;{BOX};padding:11px;text-align:center">privat</span><span style="flex:1;{BOX};padding:11px;text-align:center">Arbeitsweg</span></div>')
+    req = "".join(f'<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px">'
+                  f'<span style="width:62px;color:var(--mute)">{k}</span><b style="flex:1">{val}</b>{ic("pen",14,2)}</div>'
+                  for k, val in [("Ziel", "Augsburg, Messe Halle 5"), ("Zweck", "Messebesuch, Kundengespräche"), ("Partner", "Fa. Kessler")])
+    return frame(sb() + f'<div style="padding:4px 16px 6px;{ROW};justify-content:space-between">{title("Vorschlag prüfen",28)}<span style="font-size:13px;color:var(--mute)">4 von 4 · {ic("x",16,2.4,"vertical-align:-3px")}</span></div>'
+                 f'<div style="margin:6px 12px;padding:14px;{BOX};background:var(--card)"><div style="{ROW};justify-content:space-between"><span style="font-size:13px;color:var(--mute)">{d} · {t}</span>{chip("Frist "+f)}</div>'
+                 f'<div style="font-weight:700;font-size:18px;margin-top:4px">{a} → {b} · {km} km</div>'
+                 f'<div style="margin:12px 0 4px;{HEAD};font-size:34px;line-height:1">dienstlich</div><div style="font-size:14px;padding-left:8px;border-left:4px solid var(--ac)">weil: Termin „Messe Augsburg“ im Kalender, Werktag 7–19 Uhr</div>'
+                 f'<div style="margin-top:12px;{HEAD};font-size:13px">Angaben fürs Finanzamt</div>{req}</div>'
+                 f'<div style="position:absolute;left:12px;right:12px;bottom:34px">'
+                 f'<div style="{BOX};background:var(--ac);color:var(--onac);padding:16px;text-align:center;{HEAD};font-size:22px">Stimmt so</div>'
+                 f'<div style="margin-top:8px;{ROW};gap:8px"><span style="flex:1;{BOX};padding:12px;text-align:center;background:var(--card)">privat</span><span style="flex:1;{BOX};padding:12px;text-align:center;background:var(--card)">Arbeitsweg</span></div>'
+                 f'<div style="text-align:center;font-size:12px;color:var(--mute);margin-top:6px">oder wischen: rechts dienstlich · links privat</div></div>')
 
 # ================================================================ PLUS
 def dim_inbox():
@@ -408,12 +414,13 @@ def plus_p1():
         return f'<div style="{BOX};background:var(--card);padding:14px;margin-bottom:10px">{inner}</div>'
     recent = "".join(f'<span style="border:1px solid var(--line);border-radius:var(--radius);padding:2px 6px;white-space:nowrap">{x}</span>' for x in ["Brandl", "Messe Augsburg", "Büro"])
     recent = f'<span style="display:inline-flex;gap:5px;vertical-align:middle">{recent}</span>' 
-    return frame(sb() + f'<div style="padding:6px 16px 0;opacity:.35">{title("Eingang",30)}</div>'
-                 f'<div style="position:absolute;left:0;right:0;bottom:84px;top:120px;background:var(--bg);border-top:var(--bw) solid var(--line);padding:14px 12px">'
-                 f'<div style="{ROW};justify-content:space-between;margin-bottom:10px">{title("Neu eintragen",26)}{ic("x",22,2.4)}</div>'
-                 + panel("play", "Fahrt starten", "ab jetzt mit Uhr und Tacho", "Startstand wird übernommen: 48.215 km", True)
+    return frame(sb() + f'<div style="padding:4px 12px">'
+                 f'<div style="{ROW};justify-content:space-between">{title("Neu eintragen",30)}{ic("x",22,2.4)}</div>'
+                 f'<div style="{ROW};justify-content:space-between;margin:10px 0 14px;padding:10px 0;border-top:var(--bw) solid var(--line);border-bottom:var(--bw) solid var(--line)">'
+                 f'<div style="font-size:13px">Tacho laut Buch<br><b>VW Passat · M-WB 2741</b></div>{roll("48.215",24)}</div>'
+                 + panel("play", "Fahrt starten", "ab jetzt mit Uhr und Tacho", "Startstand oben wird übernommen", True)
                  + panel("pen", "Fahrt von Hand", "auch nachträglich", "Zuletzt: " + recent)
-                 + panel("odo", "Kilometerstand", "ablesen oder Foto", "Letzter Stand 48.215 km am 12.12. · in 18 Tagen wieder fällig")
+                 + panel("odo", "Kilometerstand", "ablesen oder Foto", "Zuletzt abgelesen am 12.12. · nächstes Mal bis 31.12.")
                  + '</div>' + tab_own("plus"))
 
 def plus_faecher():
@@ -594,15 +601,18 @@ def mehr_p1():
            f'<div>{title("VW Passat Variant",22)}<div style="font-size:12px;color:var(--mute)">Dienstwagen · seit 1.1.2026 im Buch</div></div>'
            f'<span style="font-size:13px;text-decoration:underline">wechseln</span></div>'
            f'<div style="{ROW};justify-content:space-between;margin-top:10px">{plate}{roll("48.215",17)}</div></div>')
-    def row(ico, t, v):
-        return (f'<div style="{ROW};gap:12px;padding:12px 12px;border-bottom:1px solid var(--line)">{ic(ico,20,2)}<span style="flex:1">{t}</span>'
-                f'<span style="color:var(--mute);font-size:14px">{v}</span>{ic("chev",16,2)}</div>')
+    def regel(t, v, on=True):
+        return (f'<div style="{ROW};gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px"><span style="flex:1">{t} <b style="text-decoration:underline">{v}</b></span>'
+                f'<span style="width:40px;height:22px;border:var(--bw) solid var(--line);background:{"var(--ac)" if on else "var(--card)"};position:relative;flex:none">'
+                f'<span style="position:absolute;top:2px;{"right" if on else "left"}:2px;width:14px;height:14px;background:var(--fg)"></span></span></div>')
+    rules = (f'<div style="margin:0 12px"><div style="{HEAD};font-size:16px;border-bottom:var(--bw) solid var(--line);padding-bottom:4px">So ordnet Wegbuch vor</div>'
+             + regel("Fahrten werktags zwischen", "7 und 18 Uhr", True) + regel("Fahrten zu", "5 gespeicherten Orten", True)
+             + regel("Erinnern, wenn eine Fahrt", "5 Tage offen ist", True) + regel("Fahrten erkennen", "automatisch", True) + '</div>')
+    links = "".join(f'<span style="{BOX};padding:7px 9px;background:var(--card);white-space:nowrap">{t}</span>' for t in ["Sprache: Deutsch", "Sicherung", "Abo 44,99 €/Jahr", "Hilfe"])
     stamp = (f'<div style="margin:12px 12px 0;padding:10px 12px;border:var(--bw) dashed var(--line);border-radius:var(--radius);{ROW};gap:10px;font-size:13px">'
              f'{ic("lock",24,2.2)}<div><b>Bleibt auf diesem iPhone.</b> Kein Konto, keine Cloud. Sicherung nur, wenn Sie sie selbst exportieren.</div></div>')
-    return frame(sb() + f'<div style="padding:4px 12px 8px">{title("Mehr",30)}</div>' + car
-                 + f'<div style="margin:0 12px;background:var(--card);border-top:var(--bw) solid var(--line)">'
-                 + row("pin", "Orte", "5 gespeichert") + row("cal", "Arbeitszeiten", "Mo–Fr 7–18") + row("play", "Automatisch erfassen", "an")
-                 + row("in", "Erinnerung an Frist", "nach 5 Tagen") + row("search", "Sprache", "Deutsch") + row("case", "Wegbuch voll", "44,99 €/Jahr") + '</div>'
+    return frame(sb() + f'<div style="padding:4px 12px 8px">{title("Mehr",30)}</div>' + car + rules
+                 + f'<div style="margin:12px 12px 0;display:flex;flex-wrap:wrap;gap:6px;font-size:13px">{links}</div>'
                  + stamp + tab_own("more"))
 
 def mehr_schalter():
@@ -641,7 +651,7 @@ def gesamt_p1():
     h = eingang_p1().replace("Alle 4 wie vorgeschlagen bestätigen", "Alle 4 bestätigen")
     band = (f'<div style="margin:0 12px 6px;{ROW};justify-content:space-between;padding:6px 10px;background:var(--fg);color:var(--bg);font-size:13px">'
             f'<span>{ic("stop",14,3,"vertical-align:-2px")} Fahrt läuft seit 17:48 · 23 km</span><b>beenden</b></div>')
-    j = h.index('<div style="font-size:12px;color:var(--mute);margin-bottom:6px;display:flex')
+    j = h.index('<div style="font-size:13px;color:var(--mute);margin-bottom:6px;display:flex')
     h = h[:j] + h[h.index("</span></div>", j) + 13:]
     i = h.index('<div style="background:var(--ac);color:var(--onac)')
     return h[:i] + band + h[i:]
@@ -682,11 +692,11 @@ BILDSCHIRME = [
     ("Einordnen", "einordnen", [
         ("So macht es der Marktführer (Driversnote)", "marktfuehrer", einordnen_mf,
          "Nachzeichnung: großer Kartenausschnitt, darunter Umschalter Geschäftlich/Privat, Felder als Liste, Knopf „Bestätigen“ unten."),
-        ("Wisch-Feld mit Pflichtangaben", "empfehlung", einordnen_p1,
+        ("Wisch-Feld mit Pflichtangaben", "", einordnen_p1,
          "Statt Karte und Umschalter: große km-Zahl mit Tachoständen, Pflichtangaben als abgehakte Liste und drei Wisch-Felder (privat, dienstlich, Arbeitsweg) direkt am Daumen."),
         ("Drei Spuren", "", einordnen_spuren, "Statt Umschalter drei große Spuren übereinander; ein Tipp ordnet ein und springt weiter."),
         ("Fahrtbeleg-Formular", "", einordnen_formular, "Statt Karte ein nummerierter Beleg mit allen Feldern, die das Finanzamt verlangt."),
-        ("Vorschlag mit Begründung", "", einordnen_grund, "Statt leerer Auswahl ein fertiger Vorschlag samt Grund, bestätigt mit „Stimmt so“."),
+        ("Vorschlag mit Begründung", "empfehlung", einordnen_grund, "Statt leerer Auswahl ein fertiger Vorschlag samt Grund, bestätigt mit „Stimmt so“."),
     ]),
     ("Plus-Menü", "plus", [
         ("So macht es der Marktführer (Driversnote)", "marktfuehrer", plus_mf,
@@ -719,7 +729,7 @@ BILDSCHIRME = [
         ("So macht es der Marktführer (Driversnote)", "marktfuehrer", mehr_mf,
          "Nachzeichnung: Einstellungsliste in Gruppen (Konto, Fahrten, Berichte), oben Konto mit E-Mail."),
         ("Fahrzeugschein oben", "empfehlung", mehr_p1,
-         "Statt Konto oben das Fahrzeug als Tafel mit Kennzeichen und Tachostand; kein Konto, dafür der Stempel „bleibt auf diesem iPhone“."),
+         "Statt Einstellungsliste mit Konto: oben das Fahrzeug mit Kennzeichen und Kilometer-Rolle, darunter die Regeln als lesbare Sätze mit Schalter, Nebensachen als kleine Knöpfe und der Stempel „bleibt auf diesem iPhone“."),
         ("Schalterbrett", "", mehr_schalter, "Nur Schalter, Verwaltung weiter unten."),
         ("Zwei Spalten", "", mehr_spalten, "Einstellungen als Raster mit aktuellem Wert."),
         ("Mit Suche", "", mehr_suche, "Liste mit Suchfeld oben und Erklärzeile je Eintrag."),
@@ -740,7 +750,7 @@ def build():
     for titel, key, vs in BILDSCHIRME:
         vv = []
         for i, (name, marke, fn, text) in enumerate(vs, 1):
-            vv.append({"name": name, "text": text, "html": strip(fn(), key[:2] + str(i)), "marke": marke, "key": f"{key}-{i}"})
+            vv.append({"name": name, "text": text, "html": strip(fn(), {"eingang": "eg", "einordnen": "eo", "plus": "pl", "fahrten": "fa", "bericht": "be", "mehr": "me", "gesamt": "ge"}[key] + str(i)), "marke": marke, "key": f"{key}-{i}"})
         out.append({"titel": titel, "key": key, "varianten": vv})
     return out
 
@@ -752,3 +762,159 @@ if __name__ == "__main__":
             print(f'{v["key"]:12s} {n:6d}{"  ZU GROSS" if n > 8300 else ""}')
     with open(os.path.join(HERE, "entwuerfe_roh.json"), "w") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
+
+
+# ================================================================ Stufe 2: Bewertung, Dateien
+W8 = dict(A=25, B=20, C=15, D=10, E=20, F=10)
+
+CLAUDE = {  # eigene Bewertung (App-Chat), Reihenfolge der Varianten wie oben; A B C D E F
+    "eingang":   ["343514", "545454", "344343", "354444", "334334"],
+    "einordnen": ["343514", "545454", "553435", "245443", "555444"],
+    "plus":      ["443515", "545444", "433332", "453333", "443344"],  # Nr. 2 nach Umbau (eigener Bildschirm mit Kilometer-Rolle)
+    "fahrten":   ["342514", "445454", "343424", "223342", "434333"],
+    "bericht":   ["243514", "545454", "435434", "243343", "355345"],
+    "mehr":      ["443514", "445353", "343334", "433223", "444435"],
+    "gesamt":    ["343514", "545454", "453434", "333142", "323334"],
+}
+
+ABSTAND = {  # Aufbau a–f je Bildschirm (Platz 1 gegen Marktführer)
+    "eingang":   dict(a="anders", b="anders", c="anders", d="anders", e="anders", f="gleich"),
+    "einordnen": dict(a="anders", b="anders", c="gleich", d="anders", e="anders", f="gleich"),
+    "plus":      dict(a="anders", b="anders", c="anders", d="anders", e="anders", f="anders"),
+    "fahrten":   dict(a="anders", b="anders", c="anders", d="gleich", e="anders", f="gleich"),
+    "bericht":   dict(a="anders", b="anders", c="anders", d="anders", e="anders", f="anders"),
+    "mehr":      dict(a="anders", b="anders", c="gleich", d="anders", e="anders", f="gleich"),
+    "gesamt":    dict(a="anders", b="anders", c="anders", d="anders", e="anders", f="gleich"),
+}
+SICHTBAR = {"Farbwelt": "anders (Vorbehalt: beide in der Blau-Familie; hier Autobahn-Dunkelblau mit Signalgelb und Schildrahmen statt hellem Blau auf Weiß)",
+            "Schrift": "anders (schmale Versal-Titel Sofia Sans Extra Condensed statt Systemschrift)",
+            "Formen": "anders (eckige Schildflächen mit Innenkante, Linien statt Schattenkarten)",
+            "Symbole": "gleich (Menüleisten-Symbole bedeuten dasselbe und sehen ähnlich aus – vom Prüfer bemerkt)",
+            "Startanordnung": "anders (Fristen-Tafel, Leitpfosten-Streifen, dichte Fristliste, breiter Knopf unten)",
+            "Wortwahl": "anders (Eingang, Neu, Mehr, „Alle 4 bestätigen“, Frist statt Posteingang, Plus, Einstellungen, „Alle prüfen“)"}
+MARKENZEICHEN = [
+    "Fristen-Tafel: Der Eingang beginnt mit einem Wegweiser-Schild; offene Fahrten stehen darunter wie Ausfahrten, die verbleibende Frist groß links („morgen“, „3 Tage“), die dringendste gelb.",
+    "Leitpfosten-Streifen: Jede Fahrt des Monats ist ein Leitpfosten (Höhe = km; voll = dienstlich, hell = privat, schraffiert = Arbeitsweg, Signalfarbe = noch offen) – das Monatsbild auf einen Blick.",
+]
+
+AUSSCHLUSS = {  # Sperrregeln vor der Punktwertung (SOLL 17:15/17:30/18:15)
+    ("eingang", 4): "gesperrt: A im Mittel 3,5 (< 4), und „Alle bestätigen“ fehlt (Pflichtfunktion)",
+    ("mehr", 5): "gesperrt: Aufbau nur 2/6 anders (Liste mit Pfeilen wie beim Marktführer, nur Suchfeld neu)",
+    ("mehr", 4): "gesperrt: 2×2-Kachelraster mit Zahl und grauem Untertitel (verbotenes KI-Muster)",
+}
+
+def score(s6):
+    d = dict(zip("ABCDEF", (int(c) for c in s6)))
+    d["summe"] = round(sum(d[k] * W8[k] for k in W8) / 5, 1)  # 100 = alles 5
+    return d
+
+def stufe2(pruefer_path, mapping_path):
+    raw = json.load(open(os.path.join(HERE, "entwuerfe_roh.json")))
+    pr = json.load(open(pruefer_path)); mp = json.load(open(mapping_path))
+    md = ["# Wegbuch – Bewertung der Entwürfe (Fassung 2, 14.12.2026)", "",
+          "Regeln: SOLL.md Nachträge 15:40–18:15. Gewichte A25 B20 C15 D10 E20 F10; Summe auf 100 (alle Kriterien 5 = 100).",
+          "Bewerter 1: App-Chat (Claude). Bewerter 2: unabhängiger Unter-Agent ohne Vorwissen (eigener `claude -p`-Lauf, sah nur Bilder mit",
+          "gemischter Reihenfolge V1–V5, die Marktführer-Nachzeichnung beschriftet, nicht unsere Wahl). Gezählt wird der Mittelwert.",
+          "Runde 1 des Prüfers: Stile „Zählwerk“, „Diagrammscheibe (Kapseln, Monospace)“ und „Prüfplakette“ als generisch/KI-typisch",
+          "eingestuft → ersetzt durch „Kassenbuch“, „Diagrammscheibe“ (neu, einfarbig) und „Leitplanke“; außerdem Schild-Kopf nicht mehr auf",
+          "jeder Seite (Schablonen-Gefahr), Fahrt-läuft-Band, Abgabe-Stand im Bericht, Grund des Vorschlags im Einordnen.",
+          "Runde 2 (frischer Prüfer, alle 35 Varianten + 5 Stile). Danach geändert und in Runde 3/4 von je einem frischen Prüfer neu bewertet:",
+          "Eingang 2 (größere Zeilenschrift), Plus 2 (eigener Bildschirm mit Kilometer-Rolle), Einordnen 5 (Pflichtangaben + Wischen ergänzt,",
+          "neuer Platz 1 nach Mittelwert), Gesamtbild 2, Mehr 2 (Regeln als Sätze, weil Gegenprobe Runde 2 nur „eher klar andere App“).",
+          "Offen gelegt: Die Claude-Punkte wurden nach Kenntnis der Prüfer-Runde 1 vergeben; einzelne Werte stimmen deshalb überein.",
+          "Rohdaten: pruefer_runde1_roh.txt, pruefer_runde2.json, pruefer_runde3.json, pruefer_runde4.json, pruefer_gesamt.json (Zuordnung V→Nr.: pruefer_zuordnung.json).", ""]
+    abstand = {}
+    for b in raw["bildschirme"]:
+        k = b["key"]; inv = {n: v for v, n in mp[k].items()}
+        md += [f"## {b['titel']}", "", "| # | Variante | Marke | Claude A B C D E F = Summe | Prüfer A B C D E F = Summe | Mittel |", "|---|---|---|---|---|---|"]
+        best = None
+        for i, v in enumerate(b["varianten"], 1):
+            c = score(CLAUDE[k][i - 1])
+            p6 = "".join(str(pr["bewertung"][k][inv[i]][x]) for x in "ABCDEF")
+            p = score(p6)
+            mit = round((c["summe"] + p["summe"]) / 2, 1)
+            v["bewertung"] = {"claude": c, "pruefer": p, "mittel": mit}
+            v["bild_repo"] = f"Apps/Wegbuch/entwuerfe/bilder/{k}-{i}.jpg"
+            amit = (c["A"] + p["A"]) / 2
+            v["bewertung"]["sperre"] = ("Nachzeichnung, wird nie gebaut" if v["marke"] == "marktfuehrer" else
+                                        AUSSCHLUSS.get((k, i), "" if amit >= 4 else f"gesperrt: A im Mittel {amit} (< 4)"))
+            if v["marke"] != "marktfuehrer" and not v["bewertung"]["sperre"] and (best is None or mit > best[1]):
+                best = (i, mit)
+            md.append(f"| {i} | {v['name']} | {v['marke'] or '–'} | {' '.join(CLAUDE[k][i-1])} = {c['summe']} | {' '.join(p6)} = {p['summe']} | **{mit}**{' (' + v['bewertung']['sperre'] + ')' if v['bewertung']['sperre'] else ''} |")
+        g = dict(pr["gegenprobe"][k])
+        if isinstance(g.get("aufbau"), dict):  # Runde 3: Prüfer listet a–f
+            g["aufbau_anders"] = f'{sum(1 for x in g["aufbau"].values() if x == "anders")}/6 ({", ".join(f"{p} {q}" for p, q in g["aufbau"].items())})'
+            g["sichtbar_anders"] = f'{g["sichtbar_anders"]}/5 ohne Farbwelt'
+        else:
+            g["aufbau_anders"] = f'{g["aufbau_anders"]}/6'; g["sichtbar_anders"] = f'{g["sichtbar_anders"]}/6'
+        ab = ABSTAND[k]; n_auf = sum(1 for x in ab.values() if x == "anders")
+        n_sicht = sum(1 for x in SICHTBAR.values() if x.startswith("anders"))
+        emp = next(i for i, v in enumerate(b["varianten"], 1) if v["marke"] == "empfehlung")
+        abstand[k] = {"sichtbar": SICHTBAR, "sichtbar_anders": f"{n_sicht}/6", "aufbau": ab, "aufbau_anders": f"{n_auf}/6",
+                      "gegenprobe": {"urteil": g["urteil"], "pruefer_sichtbar_anders": g["sichtbar_anders"],
+                                     "pruefer_aufbau_anders": g["aufbau_anders"], "begruendung": g["begruendung"],
+                                     "bild": f"Apps/Wegbuch/entwuerfe/bilder/{k}-grau-platz1-vs-marktfuehrer.jpg"},
+                      "ki_look": pr["ki_look"]["urteil"],
+                      "platz1": emp, "hoechstes_mittel": best[0],
+                      "pruefer_beste": mp[k][pr["beste"][k]["variante"]], "pruefer_vorschlag": pr["beste"][k]["vorschlag"]}
+        b["abstand"] = abstand[k]
+        md += ["", f"Platz 1 (Empfehlung): Nr. {emp}. Höchstes Mittel ohne Marktführer und ohne gesperrte Varianten: Nr. {best[0]} ({best[1]}){' – stimmt überein' if best[0] == emp else ' – WEICHT AB'}. "
+                   f"Beste laut Prüfer: Nr. {mp[k][pr['beste'][k]['variante']]}.",
+               f"Abstand: sichtbar {n_sicht}/6 anders, Aufbau {n_auf}/6 anders (" + ", ".join(f"{x} {y}" for x, y in ab.items()) + ").",
+               f"Gegenprobe (Graustufen, ohne Namen, Runde {g.get('runde', 2)}): **{g['urteil']}** (Prüfer zählt sichtbar {g['sichtbar_anders']}, Aufbau {g['aufbau_anders']}). {g['begruendung']}",
+               f"Vorschlag des Prüfers: {pr['beste'][k]['vorschlag']}", ""]
+        b.pop("key")
+        for v in b["varianten"]:
+            v.pop("key")
+    md += ["## Kein KI-Look", "", f"Prüfer: **{pr['ki_look']['urteil']}**. Gesehene Muster: " + "; ".join(pr["ki_look"]["muster"]) + ".",
+           pr["ki_look"]["begruendung"], "", "## Grundstile (Prüfer: generisch/KI-typisch?)", ""]
+    ps = json.load(open(os.path.join(HERE, "pruefer_stile.json")))
+    md.append(ps["hinweis"]); md.append("")
+    for i, st in enumerate(raw["stile"], 1):
+        L = ps[f"S{i}"]
+        ok = sum(1 for r in L if not r["generisch"])
+        urteil = f"{ok} von {len(L)} unabhängigen Prüfungen: eigenständig"
+        md.append(f"- **{st['name']}**{' (Empfehlung)' if st['marke'] else ''}: {urteil}. " + " ".join(f"R{r['runde']}: {'generisch' if r['generisch'] else 'eigenständig'} – {r['satz']}" for r in L))
+        st["text"] += f" Gegenprobe (Unter-Agent ohne Vorwissen): {urteil}" + ("; bestanden (Mehrheit)." if ok * 2 > len(L) else "; nicht eindeutig.")
+        st["gegenprobe"] = L
+    md += ["", "## Markenzeichen auf dem Start", ""] + [f"{i}. {m}" for i, m in enumerate(MARKENZEICHEN, 1)]
+    raw["abstand"] = {**abstand, "markenzeichen": MARKENZEICHEN}
+    raw["regel"] = "SOLL.md Nachträge 14.12.2026 15:40–18:15; Gewichte A25 B20 C15 D10 E20 F10; Summe 100 = alles 5"
+    json.dump(raw, open(os.path.join(HERE, "entwuerfe.json"), "w"), ensure_ascii=False, indent=1)
+    open(os.path.join(HERE, "bewertung.md"), "w").write("\n".join(md) + "\n")
+    index(raw)
+
+def index(d):
+    css = "".join(f".s{i}{{" + ";".join(f"{k}:{v}" for k, v in st["vars"].items()) + "}" for i, st in enumerate(d["stile"]))
+    fonts_ = "".join(st["fonts"] for st in d["stile"])
+    emp = next(i for i, st in enumerate(d["stile"]) if st["marke"])
+    knoepfe = "".join(f'<button onclick="setz({i})" id="k{i}">{st["name"]}{" ★" if st["marke"] else ""}</button>' for i, st in enumerate(d["stile"]))
+    texte = "".join(f'<p class="st" id="t{i}"><b>{st["name"]}</b> – <i>{st["inspiration"]}</i><br>{st["text"]}</p>' for i, st in enumerate(d["stile"]))
+    secs = ""
+    for b in d["bildschirme"]:
+        cards = ""
+        for v in b["varianten"]:
+            m = {"marktfuehrer": '<span class="m mf">So macht es der Marktführer (Driversnote)</span>',
+                 "empfehlung": '<span class="m em">Platz 1 · Empfehlung</span>'}.get(v["marke"], "")
+            bw = v["bewertung"]
+            cards += (f'<figure><div class="mk">{m}</div><div class="ph"><div class="sc">{v["html"]}</div></div><figcaption><b>{v["name"]}</b><br>{v["text"]}'
+                      f'<br><small>Claude {bw["claude"]["summe"]} · Prüfer {bw["pruefer"]["summe"]} · <b>Mittel {bw["mittel"]}</b></small></figcaption></figure>')
+        a = b["abstand"]
+        secs += (f'<section><h2>{b["titel"]}</h2><p class="ab">Abstand Platz 1 zum Marktführer: sichtbar {a["sichtbar_anders"]}, Aufbau {a["aufbau_anders"]} · '
+                 f'Gegenprobe: {a["gegenprobe"]["urteil"]}</p><div class="row">{cards}</div></section>')
+    mz = "".join(f"<li>{m}</li>" for m in d["abstand"]["markenzeichen"])
+    html = f'''<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wegbuch Entwürfe</title>{fonts_}<style>{css}
+body{{margin:0;font:15px/1.45 system-ui,sans-serif;background:#e9e9e9;color:#111}}header{{position:sticky;top:0;z-index:5;background:#111;color:#fff;padding:10px 16px}}
+header button{{margin:4px 6px 0 0;padding:6px 10px;border:1px solid #fff;background:none;color:#fff;cursor:pointer}}header button.on{{background:#fff;color:#111}}
+main{{padding:0 16px 40px}}.st{{display:none;max-width:900px}}.st.on{{display:block}}.row{{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px}}
+figure{{margin:0;width:200px;flex:none}}.ph{{width:195px;height:422px;overflow:hidden;border:1px solid #999;background:#fff}}.sc{{transform:scale(.5);transform-origin:0 0;width:390px}}
+figcaption{{font-size:12px;margin-top:6px}}.m{{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;margin-bottom:4px}}.mf{{background:#555;color:#fff}}.em{{background:#111;color:#ff0}}
+.ab{{font-size:13px;color:#444}}.mk{{height:40px}}</style></head><body class="s{emp}"><header><b>Wegbuch – Entwürfe Fassung 2</b> · Grundstil wählen:<br>{knoepfe}</header>
+<main>{texte}<h3>Markenzeichen auf dem Start</h3><ol>{mz}</ol>{secs}<p>Bewertung: bewertung.md · Daten: entwuerfe.json · Bilder: bilder/</p></main>
+<script>function setz(i){{document.body.className="s"+i;document.querySelectorAll("header button").forEach((b,j)=>b.classList.toggle("on",j==i));
+document.querySelectorAll(".st").forEach((t,j)=>t.classList.toggle("on",j==i))}}setz({emp})</script></body></html>'''
+    open(os.path.join(HERE, "index.html"), "w").write(html)
+
+if __name__ == "__main__" and len(__import__("sys").argv) > 2:
+    stufe2(__import__("sys").argv[1], __import__("sys").argv[2])

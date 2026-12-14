@@ -1,0 +1,94 @@
+{
+ "bewertung": {
+  "X1": {
+   "A": 4,
+   "B": 3,
+   "C": 3,
+   "D": 4,
+   "E": 4,
+   "F": 2
+  },
+  "X2": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 3
+  },
+  "X3": {
+   "A": 5,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 4,
+   "F": 3
+  },
+  "X4": {
+   "A": 4,
+   "B": 3,
+   "C": 3,
+   "D": 4,
+   "E": 4,
+   "F": 2
+  }
+ },
+ "gegenprobe": {
+  "eingang": {
+   "urteil": "eine klar andere App",
+   "sichtbar_anders": 3,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "gleich",
+    "e": "anders",
+    "f": "gleich"
+   },
+   "begruendung": "Schrift (schmale Großbuchstaben statt Systemschrift), Formen (eckige Zeilen statt runder Karten) und Anordnung (Kopfkarte, Diagramm, Liste mit Fristspalte) sind klar anders. Gleich bzw. sehr ähnlich bleiben die Symbole der Tab-Leiste (Ablage, Straße, Dokument) und die Wortwahl (Eingang/Posteingang, Fahrten, Bericht/Berichte). Die Tab-Leiste hat fünf Tabs in derselben Reihenfolge mit Plus in der Mitte. Wegen der Tab-Leiste bleibt die Verwandtschaft erkennbar, sonst ist es eine eigene App."
+  },
+  "plus": {
+   "urteil": "eine klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "gleich",
+    "f": "anders"
+   },
+   "begruendung": "A zeigt einen ganzen Bildschirm mit Tachoanzeige und drei großen Karten samt Symbolen und Kontext (zuletzt genutzt, nächste Ablesung). B zeigt ein schlichtes System-Aktionsblatt. Gleich sind nur die drei Optionen (Fahrt starten, Fahrt von Hand, Kilometerstand), und die Wortwahl ist teilweise ähnlich."
+  },
+  "einordnen": {
+   "urteil": "eine klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "anders",
+    "e": "gleich",
+    "f": "gleich"
+   },
+   "begruendung": "Hauptelement ist in A das große Urteil DIENSTLICH mit Begründung, in B eine Karte mit Umschalter. A bietet Stimmt so plus zwei Alternativen und Wischen an, B einen Umschalter und Bestätigen. Gleich sind die Liste aus Bezeichnung und Wert (Zweck usw.) und dass es pro Fahrt einen eigenen Detailbildschirm gibt. Das Wort Zweck taucht in beiden auf."
+  },
+  "gesamt": {
+   "urteil": "eine klar andere App",
+   "sichtbar_anders": 3,
+   "aufbau": {
+    "a": "anders",
+    "b": "anders",
+    "c": "anders",
+    "d": "gleich",
+    "e": "anders",
+    "f": "gleich"
+   },
+   "begruendung": "Laufende Fahrt als Leiste, Fristspalte, Monatsdiagramm und Bestätigen-Knopf unten weichen klar ab. Gleich sind die Tab-Leiste mit Plus in der Mitte und derselben Reihenfolge, gleiche Tab-Symbole sowie ähnliche Begriffe (Eingang, Alle …). Das ist der stärkste Wiedererkennungspunkt und sollte in Form oder Reihenfolge eigenständiger werden."
+  }
+ },
+ "ki_look": {
+  "urteil": "Design-Agentur",
+  "begruendung": "Ein eigenständiges Konzept, kein KI-Standard: industrielle, schmale Großbuchstaben-Schrift, Rollzähler als Tacho, eckige Kästen mit Linien statt weicher Schattenkarten, Fristspalte als Gestaltungsmittel und begründete Vorschläge. Abzüge gibt es für zu viele Großbuchstaben (schlecht bei langen Übersetzungen und großer Schrift), die wiederholte Kachel mit blauem Rahmen und Pfeil, das schwer lesbare Mini-Diagramm mit Schraffur, das Fachwort 1 Pfosten = 1 Fahrt, das missverständliche MORGEN neben einem vergangenen Datum und den heiklen Sammelknopf Alle 4 wie vorgeschlagen bestätigen, der beim Fahrtenbuch fürs Finanzamt zum Blindbestätigen verleitet."
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "S1": [
+  {
+   "runde": 2,
+   "generisch": false,
+   "satz": "Blau mit Signalgelb und Condensed-Versalien wirkt wie ein Amts- oder Verkehrsformular, eigenständig und vertrauenswürdig, auch wenn Blau nahe am Marktführer liegt."
+  },
+  {
+   "runde": 5,
+   "generisch": false,
+   "satz": "Kräftiges Blau mit gelben Akzenten und schmaler Versalschrift wirkt wie ein Amtsformular oder Verkehrsschild und passt damit gut zu einem Fahrtenbuch, das als Nachweis fürs Finanzamt dient."
+  },
+  {
+   "runde": 6,
+   "generisch": true,
+   "satz": "Das kräftige Corporate-Blau als Hauptfarbe ist die typische Standardwahl für Business- und Finanz-Apps. Gelb als Akzent und die schmale Schrift helfen etwas, aber auf den ersten Blick wirkt S1 wie eine Vorlage."
+  }
+ ],
+ "S2": [
+  {
+   "runde": 2,
+   "generisch": false,
+   "satz": "Rot mit Satzschrift wirkt redaktionell, aber Rot als Hauptfarbe liest sich in einer Finanzamt-App wie Fehler oder Warnung."
+  },
+  {
+   "runde": 5,
+   "generisch": false,
+   "satz": "Signalrot mit Schwarz und einer kräftigen Groteskschrift in gemischter Schreibweise wirkt redaktionell und selbstbewusst. Rot als Leitfarbe ist allerdings nahe an Warnung und Fehler und daher heikel für eine reine Akzentfarbe."
+  },
+  {
+   "runde": 6,
+   "generisch": false,
+   "satz": "Signalrot und Schwarz auf Papierweiß mit einer markanten Antiqua-Groteske wirken wie ein Stempel oder ein Formular. Das hat Haltung und passt gut zum Thema Nachweis und Frist."
+  }
+ ],
+ "S3": [
+  {
+   "runde": 6,
+   "generisch": false,
+   "satz": "Schwarz und Salbeigrün mit rostrotem Warnakzent wirken zurückhaltend und analog, fast wie ein gedrucktes Fahrtenbuch. Das ist der eigenständigste und erwachsenste Stil."
+  }
+ ],
+ "S4": [
+  {
+   "runde": 2,
+   "generisch": false,
+   "satz": "Orange auf grauem Grund mit gestauchter Schrift ist eigen (Baustelle/Signal), hat aber den schwächsten Kontrast und wirkt am wenigsten wertig."
+  },
+  {
+   "runde": 5,
+   "generisch": false,
+   "satz": "Orange auf Betongrau mit schmaler Versalschrift erinnert an Warnweste und Baustelle und hat damit einen eigenen, handfesten Werkstatt-Charakter. Das kalte Grau drückt aber etwas auf die Lesbarkeit und die Stimmung."
+  },
+  {
+   "runde": 6,
+   "generisch": false,
+   "satz": "Warnorange auf Betongrau mit schmaler Versalschrift erinnert an Werkstatt oder Baustellenbeschilderung. Das hat Charakter, wirkt aber etwas grob und ermüdet auf Dauer leicht."
+  }
+ ],
+ "S5": [
+  {
+   "runde": 2,
+   "generisch": false,
+   "satz": "Gelb-Schwarz-Rot ist sehr markant und gut sichtbar, erinnert aber stark an bekannte Logistik- und Automobilclub-Marken."
+  },
+  {
+   "runde": 5,
+   "generisch": false,
+   "satz": "Gelb, Schwarz und Rot auf Weiß wirkt wie Warnschild und Kennzeichen, eigenständig und mit Wiedererkennungswert. Gelb als Hauptknopf, dazu das Rot bei MORGEN und LÜCKE, ergibt aber viel Alarm auf einmal."
+  },
+  {
+   "runde": 6,
+   "generisch": false,
+   "satz": "Verkehrsschild-Gelb, Schwarz und Signalrot spielen klar auf Straße und Beschilderung an. Das ist eigenständig und gut wiedererkennbar, nur das Rot neben Gelb wirkt stellenweise sehr laut."
+  }
+ ],
+ "hinweis": "Runde 2: Stile nach erstem Austausch; Runde 5: S3 = Fahrzeugschein mit Violett (generisch → Violett ersetzt); Runde 6: endgültige 5 Stile. S3 zählt nur Runde 6.",
+ "runde5_S3_violett": {
+  "generisch": true,
+  "satz": "Violett ist die typische Standardfarbe vieler Vorlagen und KI-Entwürfe, und das blasse Salbeigrün dahinter wirkt zufällig statt gewollt. Ein Bezug zu Auto, Straße oder Behörde fehlt."
+ }
+}

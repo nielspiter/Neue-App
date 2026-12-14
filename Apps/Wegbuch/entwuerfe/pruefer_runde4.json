@@ -1,0 +1,27 @@
+{
+ "bewertung": {
+  "X1": {
+   "A": 4,
+   "B": 3,
+   "C": 4,
+   "D": 2,
+   "E": 4,
+   "F": 2
+  }
+ },
+ "gegenprobe": {
+  "mehr": {
+   "urteil": "eine klar andere App",
+   "sichtbar_anders": 4,
+   "aufbau": {
+    "a": "anders – A beginnt mit einer Fahrzeugkarte mit Kennzeichen und Kilometerzähler, B mit einer Kontoliste",
+    "b": "anders – A zeigt Fahrzeug, Regeln, Buttons und Datenschutzhinweis, B die drei Listenbereiche Konto, Fahrten und Berichte",
+    "c": "gleich – keiner der beiden Bildschirme hat ein Diagramm oder eine Auswertung",
+    "d": "teils gleich – im Inhalt anders (A: Regelsätze mit Schaltern und Buttons, B: Zeilen mit Pfeil nach rechts), aber die Tab-Leiste ist gleich: 5 Tabs mit zentralem Plus-Button in derselben Reihenfolge",
+    "e": "anders – A hat 4 Regeln in Sätzen und 4 Buttons, B hat 8 Listenzeilen in 3 Gruppen",
+    "f": "gleich – Eingang, Fahrten, Neu, Bericht und Mehr bzw. Einstellungen, also dieselben Bildschirme in derselben Reihenfolge"
+   },
+   "begruendung": "Schrift (schmale Großbuchstaben statt iOS-Systemschrift), Formen (eckige Rahmen statt runder Gruppenlisten), Anordnung und Wortwahl (ganze Sätze wie 'Fahrten werktags zwischen 7 und 18 Uhr' statt Begriffen wie 'Arbeitszeiten') sind deutlich anders. Die Symbole in der Tab-Leiste (Posteingang, Straße, Dokument) sind dagegen fast gleich, und die Tab-Struktur ist praktisch identisch. Ein normaler Nutzer sieht deshalb eine andere App, die nur im Grundgerüst ähnlich ist. Schwächen von x1 bei D und F: Die eckigen Schalter zeigen nicht eindeutig, ob sie an oder aus sind. Jede Zeile hat zwei Tippziele (unterstrichener Link im Satz und Schalter). Die Buttonreihe bricht schon auf Deutsch um. Lange Übersetzungen und große Schrift sprengen die Satz-Zeilen und die Kilometerzähler-Anzeige."
+  }
+ }
+}
