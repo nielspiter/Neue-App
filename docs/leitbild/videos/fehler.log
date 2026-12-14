@@ -6974,3 +6974,35 @@
   }
 }
 
+2026-12-14T19:12:57Z Astrologie 36 https://www.youtube.com/watch?v=sED8PAlyQck HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:13:15Z Rotstift 36 https://www.youtube.com/watch?v=4EPNxD2CUcI HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:13:16Z MedizinWissen 36 https://www.youtube.com/watch?v=GCtC0pcTHQQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T19:13:50Z Notenpult 37 https://www.youtube.com/watch?v=H6KzAlgg0GM HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+

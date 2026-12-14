@@ -1,223 +1,242 @@
 # Leitbild aus Videos: Blutdruck
 
-Grundlage: 5 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 13:07 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 21 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:14 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
 ## Kurzurteil
 
-Die ausgewerteten Videos zeigen, dass moderne Blutdruck-Apps (allen voran Marktführer SmartBP) von starren Eingabe- und Listenformular-Strukturen zu integrierten Übersichts-Dashboards übergegangen sind, die Werte-Eingabe, Medikamentenerinnerungen und Schnellstatistiken direkt auf der Startseite bündeln. Während ältere App-Fassungen Auswertungen auf getrennte Diagramm- und Statistik-Reiter aufteilten, fassen neuere Versionen diese unter einheitlichen Analyse-Hubs („Insights“) zusammen. Der größte Reibungspunkt in den Abläufen liegt in der hohen Tipp-Anzahl (13 bis 17 Tipps) für die detaillierte Kontexterfassung (Messort, Körperhaltung, Notizen) sowie in der strengen Sperrung von PDF-Exporten und Langzeithistorien hinter Paywalls.
+Die analysierten Videoaufzeichnungen zeigen mobile Anwendungen (primär *SmartBP* sowie Vergleichsprodukte wie *Qardio*), die eine hochgradig automatisierte Erfassung, Strukturierung und Analyse von Blutdruckdaten sowie kardiovaskulären Zusatzparametern ermöglichen. Der funktionale Schwerpunkt liegt auf der nahtlosen Integration von Bluetooth-Schnittstellen zu zertifizierten Messgeräten, der datenschutzkonformen Interaktion mit Apple Health (inklusive Siri-Sprachsteuerung) und dem Export detaillierter, mehrseitiger PDF-Verlaufsberichte für das ärztliche Fachpersonal. Während die Benutzeroberflächen durch direkte Eingabemasken und automatische Zusatzberechnungen wie den Pulsdruck (PP) überzeugen, offenbaren vereinzelte Mitbewerber-Apps erhebliche Mängel in Form von medizinisch fehlerhaften Warnschwellen und unzuverlässigen, kamerabasierten Messfunktionen.
 
 ---
 
 ## Menüleiste
 
-Die Navigationsstruktur unterscheidet sich je nach App und Entwicklungsstand der jeweiligen Version deutlich. Neuere Fassungen konsolidieren Auswertungen und ergänzen Medikamenten-Tracking.
+Die Navigationsstruktur unterscheidet sich je nach App-Fassung, Betriebssystem und Entwicklungsstand. Für das im Fokus stehende Produkt *SmartBP* ergibt sich folgende Struktur der Standardreiter am unteren Bildschirmrand:
 
-| Position | Name original | Deutsch | Inhalt | Quelle (Video-Nr.) |
+| Position | Name original | Deutsch (Sinnübersetzung) | Inhalt / Funktion | Quelle Video-Nr. |
 | :--- | :--- | :--- | :--- | :--- |
-| **SmartBP (Neuere Fassung iOS 2024, v6.17)** | | | | **Video 1 (00:00, 00:37, 01:14)** |
-| 1 | Home | Startseite | Aktuelle Werte, Schnellstatistiken, Aktionskarten, Nächste Medikamente | Video 1 (00:00) |
-| 2 | Insights | Erkenntnisse | Liniendiagramme (Blutdruck, Puls), Verteilungsanalysen, Zeiträume | Video 1 (01:14) |
-| 3 | History | Verlauf | Messwertliste mit Filter/Sortierung, EKG-Reiter, PDF-Export | Video 1 (00:47) |
-| 4 | Meds | Medikamente | Medikamentenplan, Erinnerungen, Dosierungen | Video 1 (01:26) |
-| 5 | More | Mehr | Geräteanbindung (BP Monitor), Einstellungen | Video 1 (00:37) |
-| **SmartBP (Neuere Fassung Android 2024/2026)** | | | | **Video 2 (09:46, 12:46, 14:37)** |
-| 1 | Home | Start | Hauptwerte, Pulsdruck (PP), MAP, Zusammenfassung, Verlaufsausschnitt | Video 2 (09:46) |
-| 2 | Insights | Einblicke | Diagramme für Blutdruck, Puls, Gewicht; PDF-Druckfunktion | Video 2 (12:46) |
-| 3 | Add (`+`) | Hinzufügen | Türkises Plus-Symbol zur direkten Wert-Eingabe | Video 2 (12:46) |
-| 4 | Meds | Medikamente | Medikamentenverwaltung | Video 2 (14:37) |
-| 5 | More | Mehr | Systemeinstellungen und Optionen | Video 2 (14:37) |
-| **SmartBP (Ältere Fassung 2018–2022)** | | | | **Video 3 (00:00)** |
-| 1 | Record | Aufzeichnen | Stift-Icon; Eingabemaske für SYS, DIA, Puls, Gewicht | Video 3 (00:00) |
-| 2 | History | Verlauf | Listen-Icon; Chronologische Erfassungsliste mit EKG-Wellenformen | Video 3 (00:00, 00:42) |
-| 3 | Chart | Diagramm | Liniendiagramm-Icon; Zeitliche Verläufe von Blutdruck und Puls | Video 3 (00:00, 01:16) |
-| 4 | Stats | Statistiken | Balkendiagramm-Icon; Prozentuale Verteilungsanalysen | Video 3 (00:00, 01:16) |
-| 5 | Settings | Einstellungen | Zahnrad-Icon; App-Konfiguration, Cloud, Erinnerungen | Video 3 (00:00, 01:25) |
-| **iBP Blood Pressure (2020)** | | | | **Video 4 (00:56)** |
-| 1–5 | Verlauf, Graph, `+`, Share, Settings | Verlauf, Diagramm, Eingabe, Teilen, Einstellungen | Kalender/Liste, Verlaufsgraph, zentraler Plus-Button, Export, Konfiguration | Video 4 (00:56) |
-| **Blood Pressure Monitor (2020)** | | | | **Video 4 (01:18)** |
-| 1–4 | Input Reading, Visualize trend, Check History, Statistics | Eingabe, Trend, Verlauf, Statistiken | 4 Reiter für Eingabe, Visualisierung, Liste und Statistiken | Video 4 (01:18) |
-| **BP Watch (2020)** | | | | **Video 4 (03:46)** |
-| 1–4 | BP/Touch, Bar Graph, Body, Calendar | Blutdruck, Balkengraph, Körperdaten, Kalender | Reiterleiste am oberen Bildschirmrand | Video 4 (03:46) |
-| **Blood Pressure Tracker+ (2020)** | | | | **Video 5 (00:26)** |
-| (Keine Tab-Bar) | Zahnrad / `+` | Einstellungen / Plus | Keine untere Leiste; Einstellungen (Zahnrad) oben links, Hinzufügen (`+`) oben rechts in der Verlaufsansicht | Video 5 (00:26) |
+| 1 | `Home` (bzw. `Input` / `Record`) | Startseite / Erfassung | Eingabeblöcke für SYS, DIA, Puls und Gewicht; Schnellzugriff auf Erinnerungen; Zusammenfassungs-Tabelle. | Video 1 [00:00], Video 6 [00:00], Video 9 [00:19], Video 19 [00:00] |
+| 2 | `Insights` (bzw. `Report` / `Stats`) | Erkenntnisse / Analysen | Verlaufsdiagramme, Häufigkeitsverteilungen und fortgeschrittene statistische Vergleiche. | Video 1 [01:14], Video 6 [00:11], Video 9 [00:19], Video 8 [00:06], Video 19 [00:00] |
+| 3 | `History` (bzw. `Add` / `Track` / `Chart`) | Verlauf (bzw. Hinzufügen / Diagramme) | Chronologische Liste aller Messungen; getrennt nach Einzelwerten, Tageszeit-Zusammenfassungen und EKG-Kurven. | Video 1 [00:47], Video 2 [12:46], Video 3 [00:00], Video 6 [00:20], Video 8 [00:06], Video 9 [00:19] |
+| 4 | *Variiert stark* (siehe Widersprüche) | Medikamente / Profil / EKG / Artikel | Verwaltung der Arzneieinnahme, Profilauswahl, gesundheitliche Fachartikel oder detaillierte EKG-Listen. | Video 1 [01:26], Video 6 [00:00], Video 9 [00:19], Video 17 [00:00], Video 19 [00:00] |
+| 5 | `More` (bzw. `Settings`) | Mehr / Einstellungen | Technische Systemkonfiguration, Bluetooth-Messgerätekoppelung, Cloud-Anbindung, Daten-Import/Export. | Video 1 [00:37], Video 3 [00:00], Video 6 [00:00], Video 9 [00:19] |
 
-### Abwägung ältere gegen neuere Fassung & Widersprüche:
-- **Abwägung SmartBP-Menüführung:** In der älteren Fassung (Video 3, 00:00) waren „Chart“ (Diagramm) und „Stats“ (Statistiken) auf zwei separate Reiter aufgeteilt. In den neueren Fassungen (Video 1, 01:14; Video 2, 12:46) sind diese unter dem gemeinsamen Reiter „Insights“ (Erkenntnisse) vereint. Zudem wurden der Reiter „Meds“ (Medikamente) sowie das Dashboard „Home“ neu eingeführt. Als maßgeblicher Soll-Stand gilt die neuere Fassung.
-- **Widerspruch iOS vs. Android (SmartBP neuere Fassung):** In der iOS-Version (Video 1, 00:00) ist der 3. Reiter die „History“ (Verlauf). In der Android-Version (Video 2, 12:46) belegt ein zentrales Plus-Symbol „Add“ den 3. Reiter, während die Verlaufsdaten direkt auf der Startseite integriert sind.
-- **Andere Apps (Video 5):** Apps wie *Blood Pressure Tracker+*, *Qardio* und *Welltory* verzichten auf eine standardisierte untere Tab-Bar und setzen stattdessen auf Kopfzeilen-Buttons oder Scroll-Dashboards.
+### Widersprüche und Abweichungen der Menüleiste zwischen den Videos:
+*   **Reiter-Benennungen (SmartBP):** In älteren App-Versionen (z. B. Video 3, Datenstand 2018–2022) heißen die Reiter noch `Record`, `History`, `Chart`, `Stats` und `Settings` [00:00]. In neueren Versionen ab 2023/2024 (Video 1, 6, 9) etablierte sich die Aufteilung in `Home`, `Insights`, `History` und `More`.
+*   **Zentrale Aktionsschaltfläche:** Android-Fassungen (Video 2 [12:46]) sowie ältere iPad-Stände (Video 10 [00:23]) verzichten auf den Verlaufstyp an Position 3 und platzieren stattdessen ein auffälliges, türkises Plus-Symbol (`+` / `Add`) als zentralen Einstiegspunkt in der Menüleiste.
+*   **Der vierte Reiter (SmartBP):** Die Belegung der vierten Position variiert extrem zwischen den Versionen:
+    *   In Video 1 [01:26] und Video 2 [14:37] lautet der Reiter `Meds` (Medikamenten-Tracking).
+    *   In Video 6 [00:00] lautet er `Primary` (Profilverwaltung).
+    *   In Video 9 (neuere iOS 18 Version 9.1.7) lautet er `Pranam` (Krone-Symbol / Premium-Gesundheitsinhalte) [00:19].
+    *   In Video 17 [00:00] lautet er `Articles` (Informationsartikel).
+    *   In Video 19 [00:00] lautet er `Analysis` (grafische Herzfrequenzanalyse).
+    *   *Abwägung:* Für das aktuelle Leitbild gilt die neueste App-Version (Video 9), bei welcher der vierte Reiter durch das meditative Premium-Angebot `Pranam` ersetzt wurde.
+*   **Gegenentwurf Qardio:** Die App *Qardio* (Video 14) verwendet eine reduzierte 3-Reiter-Leiste am unteren Rand: `MEASUREMENT` (Messung), `HISTORY` (Verlauf), `REMINDERS` (Erinnerungen) [00:20]. Im Android-Bereich (Video 16) weicht dies völlig ab und nutzt ein seitliches Ausklappmenü (Navigation Drawer) mit 9 Menüpunkten [02:10].
 
 ---
 
-## Startseite (von oben nach unten)
+## Startseite
 
-Die Startseiten-Aufbauvarianten im Vergleich (Schwerpunkt neuere SmartBP-Fassung):
+Am Beispiel der bewährten *SmartBP*-Struktur (Video 1, 6, 9, 17) baut sich der Hauptbildschirm (`Home` / `Input`) von oben nach unten wie folgt auf:
 
-1. **Kopfbereich / Datumszeile:** Anzeige von Datum und Uhrzeit des letzten Eintrags (z. B. „14 Oct 2026, 08:30 PM“, Video 2, 09:45; Video 1, 00:00).
-2. **Haupt-Messwertanzeige:** Großflächige Eingabeblöcke bzw. Anzeigen für die Kernparameter:
-   - Systole (`SYS` in mmHg)
-   - Diastole (`DIA` in mmHg)
-   - Puls (`PULSE` in BPM)
-   - Gewicht (`WEIGHT` in kg / lbs)
-3. **Berechnete Indikatoren (SmartBP Android, Video 2, 09:45):** Direkt unter den Hauptwerten werden medizinisch berechnete Werte eingeblendet:
-   - Pulsdruck: `PP` (Pulse Pressure, z. B. 40 mmHg)
-   - Mittlerer arterieller Druck: `MAP` (Mean Arterial Pressure, z. B. 93.33 mmHg)
-4. **Schnellaktions-Buttons:** Schaltflächen für „Reminders“ (*Erinnerungen*) und „Notifications“ (*Benachrichtigungen*) (Video 1, 00:00; Video 2, 09:45). *(Ältere Fassung Video 3, 00:00 zeigte an dieser Stelle noch „Upgrade“ und ein Datentransfer-Icon).*
-5. **Statistischer Zusammenfassungs-Block („Summary“):** Auswertungskarte mit Durchschnittswerten (Avg, Low, High, UnDev) über wählbare Zeiträume (z. B. „Past 2 Weeks“) inklusive farbiger Kategorienleiste (Video 1, 00:20; Video 2, 09:45).
-6. **Aktions- und Informationskarten („Do More With SmartBP“):** Interaktive Kacheln wie „Connect your BP Monitor“, „Track your BP regularly“ und „Manage your meds“ (Video 1, 01:23; Video 2, 09:45).
-7. **Medikamenten-Widget (Video 1, 01:55):** Anzeige der nächsten anstehenden Einnahme („Next medication“) mit Schnell-Button „Mark all as taken“ (*Alle als eingenommen markieren*).
-
-**Abweichende Startseiten-Konzepte anderer Apps:**
-- **Qardio (Video 5, 01:08):** Zentrierter, großer Button „START“ für die automatische Messauslösung via Bluetooth-Gerät, Schalter für „Visitor mode“ (*Besuchermodus*) sowie Datenkacheln für Blutdruck, Gewicht, BMI, Körperfett, SpO2 und Körpertemperatur.
-- **Blood Pressure Tracker+ (Video 5, 00:26):** Startseite entspricht direkt der Verlaufsliste; im Kopfbereich stehen zwei rote Banner mit dem 7-Tage- und 30-Tage-Durchschnittswert.
-- **Welltory (Video 5, 01:54):** Erschließt den Einstieg über ein Gesundheits-Dashboard mit Prozentanzeigen für Stress, Energie und Gesamtzustand.
+1.  **Kopfzeile:** Aktueller Datums- und Uhrzeitstempel des letzten erfassten Eintrags (z. B. „01 Nov 24, 10:28 am“) mit einem Dropdown-Pfeil zur manuellen Zeitanpassung.
+2.  **Messwerte-Eingabeblöcke:** Vier große, quadratische Kacheln zur direkten Erfassung/Anzeige der Vitalparameter:
+    *   `SYS mmHg` (Systole) – Standardwert/Voreinstellung: `120` (Video 2 [09:46]).
+    *   `DIA mmHg` (Diastole) – Standardwert/Voreinstellung: `80` (Video 2 [09:46]).
+    *   `Pulse BPM` (Herzfrequenz) – Standardwert/Voreinstellung: `72` (Video 2 [09:46]).
+    *   `Weight kgs` bzw. `lbs` (Körpergewicht) – Standardwert: `70.0 kg` / `160.0 lbs` (Video 2 [09:46], Video 17 [00:04]).
+3.  **Indikatoren für hämodynamische Zusatzdaten:** Direkt unter den Eingabeblöcken befinden sich kleinzeilige Berechnungen:
+    *   `PP` (Pulse Pressure / Pulsdruck in mmHg).
+    *   `MAP` (Mean Arterial Pressure / Mittlerer arterieller Druck in mmHg).
+    *   `BMI` (Body-Mass-Index, wird teilweise aufgeführt, Video 10 [00:32]).
+4.  **Aktions- und Statusknöpfe:** Zwei nebeneinander liegende, abgerundete Schaltflächen:
+    *   `Reminders` (Erinnerungen) mit Glocken-/Wecker-Symbol.
+    *   `Notifications` (Mitteilungen) mit roter Badge-Ziffer für ungelesene Nachrichten.
+5.  **Sektion „Summary“ (Statistische Kurz-Zusammenfassung):**
+    *   Ein Dropdown-Filter zur Festlegung des Analysezeitraums (standardmäßig vorbelegt mit „Past 2 Weeks“ / Letzte 2 Wochen).
+    *   Eine kompakte Tabelle mit Zeilen für `SYS` und `DIA` sowie Spalten für `Avg` (Durchschnitt), `Low` (Tiefstwert), `High` (Höchstwert) und `StdDev` (Standardabweichung).
+6.  **Aktionskarten („Do More With SmartBP“):** Grafisch hervorgehobene Verweise wie „Connect your BP Monitor“ (Blutdruckmessgerät verbinden), „Track your BP regularly“ oder „Manage your meds“ (Video 1 [01:23]).
+7.  **Zusatzbereiche (je nach Version):**
+    *   Anzeige der anstehenden Medikamenteneinnahme („Next medication“) mit der Schnelloption „Mark all as taken“ (Video 1 [01:55]).
+    *   Vorschau der letzten drei Messprotokolle („Past 3 Records“) direkt als scrollbare Karten am Fußende der Seite (Video 19 [00:00]).
 
 ---
 
 ## Kernabläufe
 
-### Ablauf 1: Manuelle Blutdruck-Eingabe (SmartBP Version 1 / iOS, Video 1)
+### 1. Ablauf „Wert manuell eintragen“ (SmartBP)
+Dieser Ablauf beschreibt die direkte Tastatureingabe auf dem Startbildschirm:
+1. Auf das Feld `SYS` tippen. Der Ziffernblock öffnet sich automatisch (Video 6 [00:01]) – **1 Tipp**.
+2. Systolischen Wert (dreistellig, z. B. 1, 2, 0) über die Tastatur eingeben – **3 Tipps**.
+3. Auf das Feld `DIA` tippen (Video 6 [00:02]) – **1 Tipp**.
+4. Diastolischen Wert (zweistellig, z. B. 8, 0) eingeben – **2 Tipps**.
+5. Auf das Feld `Pulse` tippen (Video 6 [00:03]) – **1 Tipp**.
+6. Pulsfrequenz (z. B. 7, 2) eingeben – **2 Tipps**.
+7. Auf das Feld `Weight` tippen und das Gewicht per Scrollrad anpassen (Video 6 [00:04]) – **1 Tipp** + **1 Wischgeste**.
+8. Auf dem Bildschirm nach unten wischen, um die Sektion „Notes“ (Details) zu öffnen – **1 Wischgeste**.
+9. Auf das Dropdown-Feld `Tags` tippen, ein passendes, zeitbasiertes Schlagwort (z. B. „Before Lunch“ unter „TIME BASED“) auswählen und mit „Done“ bestätigen (Video 6 [00:06]) – **2 Tipps**.
+10. Auf die optionalen Dropdown-Menüs für `Measurement Site` (Messort, z. B. „Left Arm“) und `Measurement Location` (Körperhaltung, z. B. „Seated“) tippen und die Werte festlegen (Video 2 [10:49]) – **4 Tipps**.
+11. Auf den großen, farbig hinterlegten Button `Save` (Speichern) tippen (Video 6 [00:09]) – **1 Tipp**.
+*   **Gesamtzahl der Interaktionen:** Ca. 17 Tipps/Wischgesten bei vollständiger Detailerfassung (Video 2 [12:20]), reduziert auf ca. 7 bis 8 Tipps bei reiner Werte- und Schnell-Tag-Eingabe (Video 6 [00:10]).
+*   **Erfolgsbestätigung:** System-Overlay „A new Blood Pressure Data has been saved to History“ erscheint (Video 1 [00:35]).
 
-1. Auf den Tastatur-Eingabebereich der Startseite tippen *(1 Tipp)* (Video 1, 00:21).
-2. SYS-Wert eingeben (z. B. Ziffern 1, 3, 5) *(3 Tipps)* (Video 1, 00:22).
-3. DIA-Wert eingeben (z. B. Ziffern 8, 9) *(2 Tipps)* (Video 1, 00:23).
-4. Pulse-Wert eingeben (z. B. Ziffern 7, 8) *(2 Tipps)* (Video 1, 00:26).
-5. Weight-Wert anpassen (z. B. Ziffern 6, 1, 0) *(3 Tipps)* (Video 1, 00:30).
-6. Auf den Detailbereich tippen, um Messort, Position und Tags einzustellen *(1 Tipp)* (Video 1, 00:31).
-7. Auf den blauen Button „Save“ tippen *(1 Tipp)* (Video 1, 00:34).
+### 2. Ablauf „Werte erfassen via Bluetooth-Kopplung“ (SmartBP / Qardio)
+1. In den App-Einstellungen unter `BP Monitor` den Schalter `BP Monitor Auto Connect` aktivieren – **1 Tipp** (Video 17 [00:00]).
+2. Den System-Bluetooth-Zugriff im iOS/Android-Pop-up mit „OK“ bestätigen – **1 Tipp** (Video 17 [00:01]).
+3. Am physischen Blutdruckmessgerät (z. B. *Transtek* oder *Microlife*) die „START“-Taste drücken – **1 physischer Knopfdruck** (Video 17 [00:06], Video 18 [00:48]).
+4. Die Manschette führt die Messung durch. Die App zeigt das automatische Verbindungsfenster „BP Monitor Connected“ (Video 17 [00:09]).
+5. Nach Beendigung des Messvorgangs werden die Daten automatisch an das Smartphone übertragen. Die App zeigt kurz eine Lade-Animation („Loading...“) und trägt die Werte direkt ohne weiteres Zutun („Zero-Tap“) in die Maske und den Verlauf ein (Video 17 [00:14]).
+*   **Gesamtzahl der Interaktionen:** 2 Bildschirm-Tipps in der App, 1 physischer Knopfdruck am Gerät.
 
-- **Gesamtzahl der Tipps:** ca. 13 Tipps bis zum gespeicherten Eintrag (Video 1, 00:35).
-
-### Ablauf 2: Detaillierte Messwert-Eingabe mit Kontext-Drop-downs (SmartBP Version 2 / Android, Video 2)
-
-1. Tipp auf die Ziffer bei „SYS“ *(1 Tipp)* (Video 2, 09:47).
-2. Zifferneingabe der Systole über Nummernblock *(3 Tipps)* (Video 2, 09:51).
-3. Tipp auf Feld „DIA“ *(1 Tipp)* (Video 2, 09:56).
-4. Zifferneingabe der Diastole *(2 Tipps)* (Video 2, 09:58).
-5. Tipp auf Feld „PULSE“ *(1 Tipp)* (Video 2, 10:02).
-6. Zifferneingabe des Puls-Werts *(2 Tipps)* (Video 2, 10:04).
-7. Anpassung im Feld „WEIGHT“ *(ca. 2 Tipps)* (Video 2, 10:07).
-8. Tipp auf Button „Done“ unten am Nummernblock *(1 Tipp)* (Video 2, 10:39).
-9. Wechsel auf Detailseite („Notes“): Tipp auf Drop-down „Measurement site“ und Auswahl (z. B. „Left Arm“) *(2 Tipps)* (Video 2, 10:49).
-10. Tipp auf Drop-down „Measurement location“ und Auswahl (z. B. „Seated“) *(2 Tipps)* (Video 2, 11:22).
-11. Auswahl eines Situations-Tags (z. B. „After Dinner“) *(1 Tipp)* (Video 2, 11:25).
-12. Tipp auf den türkisen Button „Save“ ganz unten *(1 Tipp)* (Video 2, 12:20).
-
-- **Gesamtzahl der Tipps:** ca. 17 Tipps vom Start bis zur Vollständigkeit (Video 2, 12:20).
-
-*Hinweis zu Video 3, 4 und 5:* Ein schrittweiser Klick-Ablauf mit Tipp-Zählung ist in diesen Videos nicht enthalten / nicht auswertbar („nicht im Video“).
+### 3. Ablauf „Eintrag per Sprachbefehl über Siri“ (SmartBP unter iOS 18)
+1. Siri per Sprachbefehl aktivieren: „Hey Siri, log my blood pressure for today“ – **0 Tipps** (Video 9 [00:36]).
+2. Auf die System-Rückfrage „OK, what's your Blood Pressure?“ die Werte laut einsprechen: „Systolic is 120, Diastolic is 80“ – **0 Tipps** (Video 9 [00:40]).
+3. Siri blendet eine grüne Bestätigungskarte ein: „Logged“ (Video 9 [00:44]).
+4. Den Pulswert nachreichen: „Log my heart rate of 60“ einsprechen – **0 Tipps** (Video 9 [00:45]).
+5. Siri speichert die Daten in Apple Health, welche automatisch im Hintergrund mit der SmartBP-Datenbank abgeglichen werden (Video 9 [01:16]).
+6. Auf das App-Icon auf dem Home-Bildschirm tippen, um die Daten im Verlauf zu prüfen – **1 Tipp** (Video 9 [00:53]).
+*   **Gesamtzahl der Interaktionen:** 0 Klicks für den Erfassungsprozess, 1 optionaler Kontrollklick.
 
 ---
 
 ## Weitere Bildschirme
 
 ### Verlauf / Liste
-- **SmartBP Neu (Video 1, 00:47–00:52):** Erreichbar über Reiter „History“. Unterteilt in drei Tabs: „All“ (*Alle*), „Summary“ (*Zusammenfassung*), „ECG“ (*EKG*) sowie Apple-Health-Sync-Icon. Jeder Eintrag zeigt Datum/Uhrzeit, eine farbige Box mit SYS-DIA (z. B. „180-80 mmHg“), Puls, Gewicht und Status-Tag („Stage 1“, „Stage 2“). Untere Funktionsleiste mit Sortieren, Filtern, Teilen, Importieren.
-- **SmartBP Alt (Video 3, 00:42, 01:06):** Verlaufsliste zeigt zusätzlich EKG-Wellenformen („Sinus Rhythm, 73 BPM Average“) direkt im Listenelement.
-- **Blood Pressure Tracker+ (Video 5, 00:26):** Führt in der gleichen Verlaufsliste neben Blutdruck auch Notizen zu Körpertemperatur (z. B. „98.6°“) und Blutzucker („120 mg/dL“) auf.
-- **iBP / BP Monitor (Video 4, 00:41, 01:18):** Chronologische Listen mit Farbindikator-Punkten und Notizzeilen.
+Unter dem Reiter `History` befindet sich das zentrale Archiv der Daten, gegliedert in drei obere Unter-Reiter (Video 1 [00:47], Video 6 [00:20]):
+*   **„All“ (Einzelprotokolle):** Chronologisch absteigend sortierte Datenkarten. Jede Karte enthält:
+    *   Werte-Block mit farbig hinterlegtem Feld (z. B. roter Kasten für erhöhte Werte wie `180-80 mmHg` oder grüner Kasten für Normalwerte).
+    *   Zusatzdaten für Puls (`BPM`) und Gewicht (`Weight`).
+    *   Zeitstempel (z. B. „Thu, 22 Aug 2024 at 04:27 PM“).
+    *   Farbigen Indikatorpunkt mit dem Statustext der Risikokategorie (z. B. „Stage 1“).
+    *   Kopfleisten-Buttons für Cloud-Speicherung, Apple-Health-Synchronisation und Export.
+    *   Fußzeilen-Buttons für Sortierung (`Sort`), Filterung (`Filter`) und Suche.
+*   **„Summary“ (Zusammenfassungen):** Eine nach Datum gruppierte Übersicht, die Messwerte gezielt nach Tageszeiten („AM“ / Vormittag und „PM“ / Nachmittag) strukturiert und entsprechende Mittelwerte ausgibt (Video 6 [00:21]).
+*   **„ECG“ (EKG-Protokolle):** Liste von EKG-Aufzeichnungen, die neben dem Datum und der durchschnittlichen Herzfrequenz eine Mini-Wellenform der EKG-Linie sowie Statusmeldungen (z. B. „Sinus Rhythm, 73 BPM Average“) abbildet (Video 6 [00:26], Video 19 [01:02]).
 
 ### Diagramme und Zeiträume
-- **Struktur in SmartBP (Video 1, 01:14; Video 2, 12:45; Video 3, 01:16):** Umschaltbar über „Graph/Graphs“ (Liniendiagramme für Blutdruck, Puls und Gewicht), „Stats“ und „Analysis“ (prozentuale Säulen-/Balkendiagramme zur Verteilung auf Risikoklassen).
-- **Zeitraum-Auswahlknöpfe:**
-  - *SmartBP (Video 2, 13:24):* „1D“, „1W“, „1M“, „3M“, „1Y“, „All“, „Custom“.
-  - *SmartBP Alt (Video 3, 01:16):* „7D“, „14D“, „1M“, „Custom“.
-  - *BP Tracker+ (Video 5, 00:26):* „7D“, „14D“, „30D“, „90D“, „180D“, „365D“.
-  - *BP Watch (Video 4, 04:23):* „Week“, „Month“, „Period“.
+Die grafischen Auswertungen befinden sich unter dem Reiter `Insights` (bzw. `Stats` in älteren Versionen) und teilen sich in drei Ansichten (Video 1 [01:14], Video 6 [00:11]):
+*   **„Graph“ (Zeitverlauf):** Zwei oder drei übereinander angeordnete Liniendiagramme. Das obere zeigt die Verläufe von Systole und Diastole (rote bzw. blau-grüne Kurven), das mittlere die Pulsfrequenz (rosa Kurve) und das untere den Gewichtsverlauf (Video 2 [13:30], Video 20 [00:09]).
+*   **„Stats“ (Häufigkeitsverteilung):** Vertikale Säulendiagramme zur prozentualen Verteilung der Messwerte auf definierte Blutdruckbereiche (z. B. „Systolic Analysis“, „Diastolic Analysis“), die visualisieren, wie viel Prozent der Messungen in den jeweiligen Risikobereich fallen (Video 1 [01:17], Video 10 [00:34]).
+*   **„Analysis“ (Fortgeschrittene Analyse):** Bietet komplexe Werkzeuge wie:
+    *   `Correlation`: Ein mathematisches Streudiagramm (Scatterplot) zur Berechnung des Pearson-Korrelationskoeffizienten zwischen Systole und Diastole (Video 6 [00:17]).
+    *   `Compare A&B`: Ein Filter-Vergleichstool, mit dem zwei Datenreihen gegenübergestellt werden können (z. B. Werte während einer „DASH-Diät“ vs. „Alle Daten“), um Verhaltensänderungen zu bewerten (Video 6 [00:12], Video 10 [00:37]).
+*   **Zeiträume:** Direkt über oder unter den Grafiken befinden sich Schnellauswahl-Tasten für die Intervalle `1D` (1 Tag), `1W` (1 Woche), `2W` (2 Wochen), `1M` (1 Monat), `3M` (3 Monate), `1Y` (1 Jahr), `All` (Gesamtverlauf) sowie `Custom` für frei definierbare Datumsbereiche (Video 2 [13:24], Video 10 [00:34]).
 
-### Farbige Einteilung (Richtlinien & Formulierungen)
-- **SmartBP (Video 1, 00:52; Video 2, 10:13; Video 3, 00:58):**
-  - Grün: „Normal“
-  - Blau: „Low“ (Video 2)
-  - Gelb / Orange: „Prehypertension“ (Video 3) bzw. „Stage 1“ (Video 1, Video 3)
-  - Rot / Dunkelrot: „Stage 2“ (Video 1, Video 3)
-  - *Richtlinie:* Eine konkrete medizinische Richtlinie (wie AHA oder ESH/ESC) wird in den UI-Texten und Audiospuren der Videos namentlich **nicht genannt**.
-- **iBP (Video 4, 00:56):** Formulierung: „The measure is within normal range.“ mit grünem Signal-Icon.
-- **Qardio (Video 5, 01:24):** Diagramm mit farbig hinterlegten Zonen (Grün, Gelb, Rot).
+### Farbige Einteilung
 
-### Bericht / PDF für den Arzt (Inhalt)
-- **Aufruf:** Über „Share“ im Verlauf (Video 1, 00:52) oder Drucker-Icon in den Insights (Video 2, 13:50).
-- **Inhalt des SmartBP-PDF-Berichts (Video 1, 00:56; Video 2, 14:02):**
-  - **Kopfbereich „My Personal Information“:** Name, Alter, Geschlecht, Körpergröße, Gewicht, BMI, Raucherstatus.
-  - **Auswertungskopf:** Auswertungszeitraum („Date Range“) und SmartBP-Logo.
-  - **Grafischer Teil:** Visuelles Blutdruck-Liniendiagramm (SYS/DIA-Kurve über Zeit).
-  - **Tabellarischer Teil:** Chronologische Wertetabelle mit Datum, Uhrzeit, SYS, DIA, Puls, Gewicht und Kontext-Tags.
-- **Andere Apps (Video 5, 00:40, 01:54):** PDF/CSV-Export wird genannt, die genaue Formularansicht jedoch nicht im Detail vorgeführt („nicht im Video“).
+#### SmartBP-Klassifizierung (Video 1 [00:52], Video 6 [00:20], Video 10 [00:34]):
+Die Grenzwerte werden ohne explizite namentliche Nennung einer medizinischen Richtlinie (wie AHA oder ESH) in fünf Bereiche eingeteilt:
+*   **Grün:** Normalwerte (z. B. `0–119 mmHg` Systole / `80–119 mmHg` Diastole).
+*   **Gelb / Hellorange:** „Stage 1“ (Stufe 1, z. B. `120–139 mmHg` Systole).
+*   **Orange / Rot:** „Stage 2“ (Stufe 2, z. B. `140–159 mmHg` Systole).
+*   **Dunkelrot:** Stark erhöhte Werte (z. B. `160–500 mmHg` Systole bzw. `>=180 mmHg`).
+
+#### Qardio-Klassifizierung (Citiert explizit die WHO-Richtlinie, Video 11 [00:40], Video 14 [02:26]):
+Verwendet eine 6-stufige Farbskala:
+*   `Optimal` (Dunkelgrün)
+*   `Normal` (Grün)
+*   `High-Normal` (Hellgrün/Gelb)
+*   `Grade 1 Hypertension` (Gelb)
+*   `Grade 2 Hypertension` (Orange)
+*   `Grade 3 Hypertension` (Rot)
+
+#### Systemfehler bei Fremdanbietern (Video 21 [00:16]):
+Die App *Smart; blood pressure app* („BP Tracker“) deklariert einen normalen Wert von `130/80 mmHg` fälschlicherweise als rote, akut gefährliche „Hypertensive Crisis“ (Hypertonie-Krise).
+
+### Bericht / PDF für den Arzt
+Die PDF-Berichterstellung wird über ein Drucker-Icon in den Grafiken oder den Button „Share PDF Report“ im Verlauf initiiert (Video 1 [00:52], Video 2 [13:50]). Der exportierte Report ist mehrseitig und enthält folgende Datenstrukturen (Video 1 [00:56], Video 2 [14:02], Video 10 [00:57], Video 19 [01:15]):
+*   **My Personal Information (Patienten-Stammdaten):** Name, Alter, Geschlecht, Körpergröße, Gewicht, berechneter BMI und Raucherstatus.
+*   **Statistischer Kopfbereich:** Definition des Auswertungszeitraums („Date Range“), Anzahl der Messungen und berechnete Blutdruck-Durchschnittswerte.
+*   **Visuelle Analysen:** Integrierte Liniendiagramme des zeitlichen Verlaufs, Balkendiagramme der Risikoverteilung sowie aufgezeichnete EKG-Wellenformen.
+*   **Tabellarische Rohdatenauflistung:** Spaltenweise Sortierung nach Datum, Uhrzeit, `SYS (mmHg)`, `DIA (mmHg)`, `Pulse (bpm)`, `Weight` sowie der farblich markierten Risikokategorie.
+*   **Dateiformate:** Beim Teilen über das E-Mail-System werden standardmäßig zwei separate Dokumente namens `SmartBP.pdf` und `ECG-Data.pdf` erzeugt (Video 10 [00:53]).
 
 ### Erinnerungen
-- **Medikamentenerinnerungen (Video 1, 01:26–01:54):** Eingabe von Kategorie (Pille), Name (z. B. Lisinopril), Dosis (5 mg), Preset-Icon und Zeitplan (Startdatum, Uhrzeit, Tage, Erinnerungskippschalter).
-- **Mehrfach-Erinnerungen (Video 3, 01:07):** Separate Erinnerungskategorien für Blutdruck („08:00 AM Daily“), Medizin, Gewicht, EKG und „Share Report“ (*Bericht teilen*).
+Die Konfiguration der Erinnerungsfunktionen erfolgt über ein dezidiertes Menü mit folgendem Umfang:
+*   **Aktivierungsschalter (Toggles):** Getrennte Aktivierungsschalter für Erinnerungen zu „Blood Pressure“ (Blutdruck), „Medicine“ (Medikamente), „Weight“ (Gewicht), „ECG“ (EKG) und „Share Report“ (Bericht teilen) (Video 3 [01:07], Video 19 [01:32]).
+*   **Medikamenten-Planung („Meds“, Video 1 [01:26]):** Eingabe des Arzneimittelnamens (z. B. „Lisinopril“), der Dosierung (z. B. „5 mg“), Zuweisung eines Pillen-Symbols und Erstellung eines detaillierten Zeitplans (Startdatum, feste Uhrzeit, Wochentage).
+*   **Wearable-Integration (Video 15 [00:16]):** Auf der Apple Watch werden Erinnerungen als Push-Mitteilung inklusive einer wöchentlichen Erfolgsserie („weekly streak“) dargestellt, bei der durchgeführte Messungen im Kalender grün abgehakt und direkt über eine „Start“-Schaltfläche in der Nachricht ausgelöst werden können.
 
-### Apple Health & Drittanbieter-Sync
-- **Apple Health Integration:** SmartBP unterstützt den Abgleich über ein Herz-Icon im Verlauf (Video 1, 00:47; Video 4, 02:16). Sync mit Apple Watch wird in Video 1 (02:14) und Video 3 (01:06) herausgestellt.
-- **Weitere Plattformen:** Google Fit (Video 3, 01:21), Multi-App-Sync von Welltory (über 140 Apps/Geräte, Video 5, 02:00). Export-Ziele bei BP Watch: E-Mail, Dropbox, Google Drive (Video 4, 04:09).
+### Apple Health
+Die Verknüpfung mit der iOS-Systemdatenbank erfolgt über den Reiter `History` -> Button `Health` (Video 1 [00:47], Video 9 [00:20]).
+*   **Lese- und Schreibberechtigungen (iOS-Dialog, Video 9 [00:21]):**
+    *   *Schreibrechte (Daten in Health speichern):* Diastolischer Blutdruck, Herzfrequenz, Systolischer Blutdruck, Gewicht.
+    *   *Leserechte (Daten aus Health importieren):* Elektrokardiogramme (EKG) sowie Begleitsymptome (z. B. Brustenge/Schmerz, Schwindel, Ohnmacht, Müdigkeit, Herzrasen, Atemnot).
+*   **Automatischer Abgleich:** Nach erteilter Freigabe synchronisiert die App Daten im Hintergrund. Bei Sprachbefehlen über Siri schreibt iOS die Werte in die Health-App, von wo aus *SmartBP* sie beim Start ausliest (Video 9 [01:16]).
 
 ### Profil / Einstellungen
-- **Stammdaten-Profil (Video 1, 00:56; Video 2, 03:12):** Erfassung von Name, Alter, Geschlecht, Größe, Gewicht, Schlaf, Ernährung, Bewegung, Vorerkrankungen und Raucherstatus.
-- **Mehrbenutzer-Verwaltung:** SmartBP unterstützt das Anlegen mehrerer Profile („Create Multiple Users“, z. B. Brian, Amy, John) unter einem Konto (Video 3, 01:07, 01:25; ebenso BP Watch in Video 4, 04:19).
-- **Hardware-Kopplung:** Unter „More“ -> „BP Monitor“ Einstellung für Bluetooth-Blutdruckmessgeräte (Video 1, 00:37). Qardio bietet einen Schalter „Visitor mode“ direkt auf dem Startscreen (Video 5, 01:08).
+*   **Onboarding-Fragebogen (Video 2 [03:12]):** Beim ersten App-Start erfasst ein Einrichtungs-Assistent Vitalparameter und Gewohnheiten: Schlafverhalten („How many hours do you usually sleep?“), Ernährungsgewohnheiten („diet“), sportliche Aktivitäten („exercise“), bestehende Vorerkrankungen („medical conditions“), Größe und Gewicht.
+*   **Registrierungsmaske (Video 2 [03:52], Video 19 [01:45]):** Erstellung eines Cloud-Kontos mit Vorname, Nachname, E-Mail-Adresse und Passwort (Richtlinie: mind. 8 Zeichen, Groß-/Kleinschreibung, Ziffern). Verifizierung über einen E-Mail-Code.
+*   **Multi-User-Support (Mehrbenutzerverwaltung, Video 3 [01:25], Video 8 [00:11]):** Ermöglicht das Anlegen und Verwalten mehrerer unabhängiger Profile (z. B. „Brian“, „Amy“, „John“) auf einem Gerät, umschaltbar über ein Dropdown-Menü im Kopfbereich des Erfassungsbildschirms.
+*   **Einstellungsliste „More“ (Video 17 [00:00]):** Enthält Funktionsschalter für: *Blood Glucose Tracker*, *BP Monitor Auto Connect*, *Tag Manager*, *Remember Tags*, *Widgets*, *Limit Values*, *Biometric Passcode*, *Apple HealthKit Auto-Sync*, *Weight Monitoring* und *Dark Mode*.
+*   **Hardware-Spezifische Einstellungen (Qardio, Video 14 [00:33]):** Schieberegler für automatische Mehrfachmessungen („Number of measurements“: 1 bis 3 aufeinanderfolgende Messungen mit definierter Pause zur Errechnung eines präzisen Mittelwerts) sowie die Option, während des Messvorgangs eine beruhigende Foto-Diashow einzublenden.
 
 ---
 
 ## Einstieg und Bezahlseite
 
-Die Monetarisierungsmodelle unterscheiden sich stark zwischen Einmalkauf, Freemium und Abo:
+Die getesteten Applikationen bieten unterschiedliche Monetarisierungsmodelle. Die Preisgestaltung und Leistungsklassen teilen sich wie folgt auf:
 
-```
-SmartBP Monetarisierung (Video 1, 02:14; Video 2, 04:47)
-├── Kostenlos (Free)
-│   ├── Maximale Historie / Analyse: 30 Tage
-│   ├── PDF-Export: GESPERRT (nur Rohdaten per E-Mail)
-│   ├── Profile: Nur 1 Profil
-│   ├── Apple Watch & Multi-Device Sync: GESPERRT
-│   └── Werbung: Enthalten
-└── Premium (Paywall schließbar über „X“)
-    ├── Jahrestarif: $39.99 / Jahr ($0.77 / Woche)
-    ├── Lebenslang (Lifetime): $89.99 (Einmalzahlung)
-    └── Vorteile: Tiefenanalyse (30+ Tage), PDF-Berichte/Druck, Multi-Profil, Werbefrei, Sync
-```
+### 1. SmartBP (Video 1 [02:14], Video 2 [04:47])
+Die Paywall („Unlock unlimited access“) kann über ein „X“-Symbol geschlossen werden, um die werbefinanzierte Gratis-Version mit Basis-Eintragsfunktionen zu nutzen.
+*   **Gratis-Leistungsumfang (Free):** Einfache Auswertungen limitiert auf maximal 30 Tage; reiner Rohdatenexport per E-Mail (keine grafischen PDF-Berichte); Beschränkung auf ein einziges Profil; Einblendung von Werbung; keine Apple-Watch-Kopplung; kein geräteübergreifender Cloud-Sync.
+*   **Premium-Modelle:**
+    *   `Annual` (Jährliches Abonnement): **$39.99 / Jahr** (entspricht laut Anzeige $0.77 / Woche).
+    *   `Lifetime` (Lebenslanger Einmalkauf): **$89.99** (einmalig).
+*   **Premium-Leistungsumfang:** Unbegrenzte Verlaufsanalysen (>30 Tage); Erstellung, Druck und Export mehrseitiger PDF-Berichte; unbegrenzte Profile unter einem Account; vollständige Werbefreiheit; Apple Watch-Anbindung und automatischer Cloud-Sync zwischen mehreren Geräten.
 
-**Weitere App-Tarife aus den Videos:**
-- **Welltory (Video 5, 02:18–02:22):** Jahrestarif: **$99.00 / Jahr** ($8.25/Monat); Lebenslang: **$399.00**. Gratis-Version sperrt erweiterte Analysen und Hardware-Import.
-- **iBP Blood Pressure (Video 4, 00:41):** Einmalkauf im App Store für **$0.99**.
-- **Blood Pressure Tracker+ (Video 5, 00:58):** Gratis-Download; Sprecherin hebt negativ hervor, dass fast alle Kernfunktionen hinter einem Abo gesperrt sind.
+### 2. Welltory Pro (Mitbewerber, Video 5 [02:18])
+*   `Annual` (Jährlich): **$99.00 / Jahr** (entspricht $8.25 / Monat).
+*   `Lifetime` (Lebenslang): **$399.00** (einmalig).
+*   *Einschränkung:* Der automatische Import von Blutdruckgeräten ist komplett für Gratis-Nutzer gesperrt.
+
+### 3. Bloodpressure Health Monitor (Mitbewerber, Video 21 [00:47])
+*   `Testzeitraum`: 3 Tage kostenloser Testlauf.
+*   `Monthly` (Monatliches Abonnement): **₹ 869 / Monat** (Indische Rupien).
+*   `Lifetime` (Einmalkauf): **₹ 2,499** (einmalig).
+
+### 4. Blood Pressure Tracker (Mitbewerber, Video 11 [02:10])
+*   In-App-Käufe im Google Play Store gelistet von **₹ 110.00 bis ₹ 1,150.00** pro Artikel. Der E-Mail-Datenexport an den Arzt ist hier ausschließlich zahlenden Premium-Nutzern vorbehalten.
 
 ---
 
 ## Stärken und Beschwerden laut Videos
 
 ### Stärken
-- **Erfassung ohne Umwege:** Zifferneingabe direkt von der Startseite aus minimiert Navigationsschritte (Video 1, Video 3).
-- **Medizinischer Mehrwert:** Automatische Errechnung von Pulsdruck (PP) und mittlerem arteriellem Druck (MAP) direkt bei der Eingabe (Video 2).
-- **Arztgerechte Berichte:** PDF-Dateien enthalten neben den Messwert-Tabellen und Verlaufs-Graphen vollständige Personal- und Risikoprofile (BMI, Raucherstatus, Alter) (Video 1, Video 2).
-- **Strukturierter Erfassungskontext:** Umfangreiche Tags für Messort, Haltung und Alltagsbezug (vor/nach Einnahme, Mahlzeit, Sport, Diät) (Video 2).
-- **Integrierte Einnahme-Rückmeldung:** Kombination aus Medikamentenplan und „Mark all as taken“-Bestätigung auf dem Startbildschirm (Video 1).
-- **Familien-Unterstützung:** Verwalten mehrerer Profile in einer App (Video 3, Video 4).
+*   **Ergonomischer Direktzugriff (SmartBP):** Die Platzierung der primären Eingabefelder direkt auf der Startseite ermöglicht eine extrem schnelle Erfassung ohne verschachtelte Pop-up-Menüs (Video 6 [00:00]).
+*   **Hämodynamischer Mehrwert:** Die automatische, hintergrundbasierte Berechnung von Pulsdruck (PP), mittlerem arteriellem Druck (MAP) und BMI liefert Ärzten wertvolle diagnostische Zusatzdaten (Video 10 [00:32]).
+*   **Effiziente Bluetooth-Kopplung:** Die Integration eines „Zero-Tap“-Imports über Bluetooth-Messgeräte (z. B. Omron, Microlife, Transtek) eliminiert Tippfehler und senkt die Barriere für ältere Anwender (Video 17 [00:14], Video 18 [01:19]).
+*   **Siri-Sprachsteuerung:** Die barrierefreie Werterfassung per Spracheingabe unter iOS 18 bietet maximalen Komfort bei körperlichen Einschränkungen (Video 9 [00:36]).
+*   **Hochwertige Verlaufstrennung:** Die Unterteilung der Historie in Einzelwerte, eine strukturierte AM/PM-Tageszeitengruppierung und separate EKG-Sichten sorgt für exzellente Übersicht (Video 6 [00:20]).
+*   **Fortgeschrittene Datenanalyse:** Vergleiche von Datensätzen („Compare A vs B“) zur Analyse von Verhaltensänderungen (z. B. Diät-Auswirkungen) (Video 10 [00:37]).
+*   **Fehlermeldungen bei Hardware-Nutzung (Qardio):** Erkennt die App eine falsch angelegte Manschette, bricht sie den Vorgang mit einer klaren, klärenden Fehlermeldung ab, anstatt verfälschte Messergebnisse zu speichern (Video 16 [06:06]).
 
-### Beschwerden / Schwächen
-- **Hohe Klickzahl für Kontaktdaten:** Durch die Aufteilung in zwei Seiten und tiefe Drop-downs sind 13 bis 17 Tipps für einen vollständigen Eintrag erforderlich (Video 1, Video 2).
-- **Aggressive Sperrung von Standardfunktionen:** SmartBP verweigert in der Gratis-Version den PDF-Export und schränkt die Historie auf 30 Tage ein (Video 1). Tracker+ sperrt fast alle Features hinter Abos (Video 5).
-- **Überladene Zielsetzung:** Apps wie *Welltory* überfordern Nutzer durch die Vermischung von Blutdruck mit Stress-, Kognitions- und Schlaf-Scores (Video 5).
+### Beschwerden und Schwächen
+*   **Synchronisationsverzögerung:** Bei der Übernahme von Sprachdaten aus Apple Health kann es zu Verzögerungen von einigen Sekunden kommen, die einen manuellen App-Refresh erfordern (Video 9 [01:28]).
+*   **Unzuverlässige Sensor-Spielereien:** Kamerabasierte Pulsmessungen über das Auflegen des Fingers auf die Smartphone-Linse (bei Mitbewerbern) erweisen sich als technisch unzuverlässig, fehleranfällig und beschädigen die medizinische Glaubwürdigkeit (Video 21 [00:40]).
+*   **Aggressive Bezahlschranken:** Das vollständige Sperren elementarer Basisfunktionen wie dem E-Mail-Export an den Arzt (wie beim *Blood Pressure Tracker*, Video 11 [02:22]) oder Werbebanner direkt im Einstellungsmenü (Video 21 [00:47]) führen zu starker Nutzerfrustration.
+*   **Medizinische Falschangaben:** Die fehlerhafte Einstufung normaler Blutdruckwerte als akuter Notfall („Hypertensive Crisis“ bei *Smart; blood pressure app*, Video 21 [00:16]) gefährdet die Patientensicherheit und erzeugt unbegründete Ängste.
+*   **Komplizierte Klickwege bei System-Apps:** Um in *Apple Health* manuell einen Blutdruckwert einzutragen, sind bis zu 12 Klicks über tief verschachtelte Suchmenüs erforderlich, sofern der Bereich nicht manuell favorisiert wurde (Video 12, 13).
 
 ---
 
 ## Empfehlungen für unsere App
 
-1. **Einstufige Eingabe mit Schnell-Tags:** Systole, Diastole und Puls direkt auf der Startseite eingebbar machen. Häufige Tags (z. B. „sitzend“, „linker Arm“, „vor Medikament“) als Ein-Klick-Chips unter dem Nummernblock platzieren, um die Tipp-Anzahl von 17 auf unter 6 Tipps zu drücken.
-2. **Kostenfreier Basis-PDF-Export:** Im Gegensatz zu SmartBP den Standard-PDF-Export (z. B. für die letzten 30 Tage) in der Gratisversion freigeben. Monetarisierung sollte primär über erweiterte Langzeit-Analysen oder unbegrenzte Multi-Profile erfolgen.
-3. **Erweiterte Kreislaufwerte automatisch berechnen:** Pulsdruck (PP) und mittleren arteriellen Druck (MAP) ohne Nutzeraufwand im Hintergrund berechnen und in der Detailansicht anzeigen.
-4. **Kombinierter Arzt-Bericht mit Stammdaten:** PDF-Berichte müssen Kopfdaten zu Alter, BMI, Geschlecht und Raucherstatus enthalten, um behandelnden Ärzten sofort ein vollständiges Bild zu liefern.
-5. **Einheitlicher Auswertungs-Hub:** Die Trennung von Liniendiagrammen und prozentualen Verteilungsstatistiken aufgeben und in einem gemeinsamen Analyse-Reiter („Insights“) bündeln.
-6. **Integrierte Medikamenten-Bestätigung:** Medikamenten-Erinnerungen mit einem Schnell-Haken („Alle eingenommen“) auf der Startseite koppeln.
-7. **Fokussierte Messwert-Einfachheit:** Vermeidung von diffusen Stress- oder Vital-Scores im Hauptmenü. Der Fokus muss auf verlässlicher Blutdruck- und Herzfrequenz-Dokumentation liegen.
-8. **Mehrbenutzer-Modus im Leitbild verankern:** Möglichkeit vorsehen, zwischen Hauptnutzer und Angehörigen/Besuchern zu wechseln.
+1.  **Ein-Klick-Erfassung im Fokus:** Die Eingabemaske für Systole, Diastole und Puls muss ohne vorherige Navigationsschritte direkt beim Öffnen der App auf der Startseite aktiv sein.
+2.  **Beruhigendes UX-Design bei Messbegleitung:** Während eines aktiven Bluetooth-Messvorgangs sollte die App beruhigende visuelle Elemente (z. B. eine harmonische Bild-Diashow oder Atem-Animationen) einblenden, um den Stresspegel des Nutzers zu senken und Verfälschungen des Ruhedrucks zu minimieren.
+3.  **Hintergrund-Kopplung mit „Zero-Tap“-Garantie:** Nach der einmaligen Bluetooth-Kopplung muss der Import nach dem physischen Messvorgang vollautomatisch im Hintergrund ablaufen, gefolgt von einer unmittelbaren, unaufdringlichen Erfolgsbestätigung auf dem Screen.
+4.  **Kontextualisierte Fehlermeldungen bei Abbruch:** Sollte eine Hardware-Messung scheitern, darf die App nicht mit einem kryptischen Code abbrechen. Es muss eine verständliche Erklärung ausgegeben werden (z. B. „Haben Sie sich während der Messung bewegt?“ oder „Manschette zu locker“).
+5.  **Optionale, automatisierte Dreifachmessung:** Integration einer zuschaltbaren Funktion, die automatisch drei Messungen im Abstand von 60 Sekunden durchführt und den medizinisch präziseren Mittelwert berechnet und speichert.
+6.  **Grenzwerte-Transparenz mit Warn-Validierung:** Jede farbliche Klassifizierung muss auf einer offiziell in den Einstellungen einsehbaren medizinischen Richtlinie (z. B. WHO oder ESC/ESH) basieren. Bevor eine Warnmeldung ausgegeben wird, muss die App prüfen, ob es sich um eine valide Messung handelt, um Panikreaktionen zu vermeiden.
+7.  **Zweistufiger Detailgrad:** Bei der manuellen Eingabe werden zuerst ausschließlich die Zahlenwerte erfasst. Erst nach einem Wisch oder Klick öffnet sich die optionale zweite Stufe für situative Kontextdaten (Armauswahl, Haltung, Symptome, Tags).
+8.  **Integrierter Vorher-Nachher-Vergleich:** Ein dediziertes Analysewerkzeug, das die Durchschnittswerte zweier Phasen (z. B. „Woche vor Medikamentenanpassung“ vs. „Woche danach“) visuell gegenüberstellt, um Therapieerfolge direkt sichtbar zu machen.
 
 ---
 
-## Lücken (was kein Video zeigt)
+## Lücken
 
-- **Medizinische Richtlinien-Transparenz:** Kein Video zeigt eine explizite Nennung der verwendeten Richtlinie (z. B. ESH/ESC oder AHA) im UI-Text oder Sprachaudio. Die Apps verwenden lediglich Bezeichnungen wie „Stage 1/2“ oder „Prehypertension“.
-- **Testphasen-Details:** Konkrete Bedingungen oder Dauer von Gratis-Testzeiträumen (z. B. 7 Tage kostenlos vor Abo-Beginn) werden auf den Paywalls nicht vorgeführt.
-- **Vollständige Einstellungsseiten:** Tiefergehende App-Einstellungen (Datenschutz, Cloud-Backup-Details, System-Units-Umschaltung) werden in den Videos nie vollständig durchgescrollt.
-- **Klick-Abläufe bei Mitbewerbern:** Die genauen Interaktionsschritte zum Eintragen eines Werts fehlen für *iBP*, *Blood Pressure Monitor*, *BP Companion*, *BP Watch*, *Qardio* und *Welltory* völlig (nur Screenshots oder Promoclips).
-- **Generierungsvorgang des PDF-Berichts bei Mitbewerbern:** Das eigentliche Seitenlayout des fertigen PDF-Berichts wird außer bei SmartBP bei keiner anderen App im Detail aufgeschlagen.
-- **Bluetooth-Paaring-Prozess:** Der exakte Ablauf des erstmaligen Koppelns eines Bluetooth-Blutdruckmessgeräts wird in keinem Screencast Schritt für Schritt vorgeführt.
+Die gesichteten Videoaufzeichnungen lassen folgende technische und funktionale Fragestellungen unbeantwortet:
+
+*   **Fehleingaben-Validierung:** Kein Video zeigt, wie die Apps auf unplausible manuelle Eingaben reagieren (z. B. wenn der Nutzer versehentlich Systole und Diastole vertauscht oder extreme Tippfehler wie eine Systole von `12` statt `120` eingibt).
+*   **Lokaler Datenschutz:** Es fehlen jegliche Informationen darüber, ob und wie die sensiblen Gesundheitsdaten lokal auf dem Gerät verschlüsselt werden und ob die Apps ohne aktive Internetverbindung (vollständiger Offline-Modus) uneingeschränkt nutzbar sind.
+*   **CSV-Importstrukturen:** Während der Export im CSV-Format erwähnt wird, zeigt kein Video, wie ein Import von historischen Daten aus Drittanbieter-Excel-Tabellen abgewickelt wird.
+*   **System-Mitteilungen:** Die genaue Konfiguration der Push-Mitteilungen (z. B. Anpassung von Alarmtönen, Schlummerfunktionen für Erinnerungen oder Systemberechtigungen) wird auf keinem Bildschirm vorgeführt.
