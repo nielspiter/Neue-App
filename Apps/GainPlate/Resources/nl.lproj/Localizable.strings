@@ -163,7 +163,7 @@
 "quick.custom" = "Zelf invoeren";
 "quick.proteinG" = "Eiwit in g";
 "quick.add" = "Toevoegen";
-"quick.defaultName" = "Snack";
+"quick.defaultName" = "Tussendoortje";
 
 /* Progress */
 "progress.current" = "Huidig gewicht";
@@ -289,7 +289,7 @@
 "kern.capture.private" = "Je dagboek staat op deze iPhone. We versturen foto's en beschrijvingen van je eten (bord, menukaart, verpakking, recept) alleen voor analyse als je daarvoor kiest en toestemming hebt gegeven.";
 "export.button" = "Dagboek exporteren als tabel";
 "export.footer" = "Alle maaltijden en gewichtsmetingen in een CSV-bestand, bijvoorbeeld voor Excel of Numbers. Altijd gratis.";
-"export.col.type" = "Type";
+"export.col.type" = "Soort";
 "export.col.date" = "Datum";
 "export.col.name" = "Naam";
 "export.meal" = "Maaltijd";
@@ -316,7 +316,7 @@
 "today.calendar.label" = "%@, kies een dag in de kalender";
 "today.calendar.pick" = "Datum";
 "today.backToToday" = "Naar vandaag";
-"phase.bulk" = "Bulk · week %d";
+"phase.bulk" = "Spieropbouw · week %d";
 "phase.plan" = "Je plan · week %d";
 "slot.breakfast" = "Ontbijt";
 "slot.lunch" = "Lunch";
@@ -845,7 +845,7 @@
 "sources.goal.title" = "Dagdoel (kcal)";
 "sources.goal.body" = "Kalorama berekent je energieverbruik in rust met de Mifflin-St Jeor-formule (gewicht, lengte, leeftijd en geslacht) en vermenigvuldigt dit met een activiteitsfactor van 1,35 tot 1,85 (plus 0,05 als je 4 dagen per week of vaker traint). Daar komt een overschot bij dat afhangt van je doel: 300 kcal (spieropbouw), 375 kcal (beide) of 450 kcal (aankomen). Dat komt neer op een geplande toename van 0,25 tot 0,4 kg per week. Kalorama plant je streefgewicht tot maximaal een BMI van 27.";
 "sources.protein.title" = "Eiwitten, vet, koolhydraten";
-"sources.protein.body" = "Protein per kg of starting weight depends on your answer about training experience: 1.6 g without strength training, 1.8 g with up to 2 years of training or without an answer, 2.0 g with more than 2 years. When losing weight, weight counts only up to BMI 25. If you choose “Rather more” or “Rather less” for protein, the value changes by 0.2 g per kg. Fat: 28% of calories (25% for mainly endurance training). Carbs: the rest of the daily goal. The sources are in the sections below.";
+"sources.protein.body" = "Hoeveel eiwit je per kg startgewicht nodig hebt, hangt af van je antwoord over je trainingservaring: 1,6 g als je geen krachttraining doet, 1,8 g als je maximaal 2 jaar traint of geen antwoord geeft, en 2,0 g als je langer dan 2 jaar traint. Bij afvallen telt je gewicht mee tot maximaal het gewicht dat hoort bij een BMI van 25. Kies je bij eiwit voor ‘Liever wat meer’ of ‘Liever wat minder’, dan verandert de hoeveelheid met 0,2 g per kg. Vet: 28% van je calorieën (25% als je vooral duurtraining doet). Koolhydraten: de rest van je dagdoel. De bronnen staan hieronder.";
 "sources.protein.recomp" = "Spieropbouw en vetverlies combineren, met meer dan 2 jaar trainingservaring: 2,0 g eiwitten per kg. Dat is de bovengrens van de 1,4 tot 2,0 g per kg per dag in het standpunt van de International Society of Sports Nutrition (Jäger e.a., 2017). Het valt ook binnen de 1,03 tot 2,20 g per kg (omslagpunt: 1,62) uit een analyse van meerdere onderzoeken (Morton e.a., 2018). Voor dit doel geldt deze waarde alleen als geen van de opties bij de vraag over zwangerschap en aandoeningen op jou van toepassing is en je BMI lager is dan 30. Vanaf 30 spreekt de WHO van obesitas; de onderzoeken corrigeren niet voor een hoog lichaamsgewicht.";
 "sources.weekly.title" = "Weekcheck";
 "sources.weekly.body" = "Kalorama berekent je gewichtstrend op basis van je wegingen van de afgelopen 4 weken (minstens 2 wegingen, met 10 dagen tussen de eerste en de laatste). Wijkt je trend 0,1 kg per week of meer af van je plan, dan stelt de app een nieuw doel voor met de vuistregel 1 kg ≈ 7.700 kcal: maximaal 250 kcal meer of 200 kcal minder per dag, en nooit minder dan 1,2 keer je energieverbruik in rust. Dit gebeurt alleen als je op minstens de helft van de dagen maaltijden hebt bijgehouden. Je beslist zelf of je het voorstel overneemt.";
@@ -859,7 +859,7 @@
 "ns.help3.science.energy" = "Kalorama berekent je energieverbruik in rust met de Mifflin-St Jeor-formule, op basis van je gewicht, lengte, leeftijd en geslacht. Met een activiteitsfactor op basis van je antwoorden berekent Kalorama hoeveel energie je nodig hebt om op gewicht te blijven. Afhankelijk van je doel komen er calorieën bij of gaan er calorieën af.";
 "ns.help3.science.energy.protected" = "Kalorama berekent je energieverbruik in rust met de Mifflin-St Jeor-formule, op basis van je gewicht, lengte, leeftijd en geslacht. De uitkomst wordt vermenigvuldigd met een activiteitsfactor op basis van je antwoorden.";
 "z2.science.macros.title" = "Eiwitten, vet, koolhydraten";
-"ns.help3.science.macros" = "Kalorama calculates protein per kilogram of body weight, 1.6 to 2.0 g depending on your workout experience; with “Rather more” or “Rather less” for protein, 0.2 g more or less. Fat is a fixed share of calories: 28 %, or 25 % for mostly endurance. Carbs fill the rest.";
+"ns.help3.science.macros" = "Kalorama rekent met 1,6 tot 2,0 g eiwit per kg lichaamsgewicht, afhankelijk van je trainingservaring. Kies je bij eiwit voor ‘Liever wat meer’ of ‘Liever wat minder’, dan komt er per kg 0,2 g bij of gaat er 0,2 g af. Vet levert een vast deel van je calorieën: 28%, of 25% als je vooral duurtraining doet. De rest komt uit koolhydraten.";
 "ns.help3.science.macros.protected" = "De hoeveelheid eiwitten hangt af van je lichaamsgewicht. Vet is een vast deel van je calorieën en koolhydraten vullen de rest aan.";
 "z2.science.micros.title" = "Vezels, suikers, natrium";
 "ns.help3.science.micros" = "Voor vezels (30 g) en natrium (2.400 mg, gelijk aan 6 g zout) toont Kalorama een dagelijkse richtwaarde op basis van de referentiewaarden van de DGE. Voor suikers is er geen richtwaarde in de app. Ontbreekt een waarde in de productgegevens, dan zie je een streepje in plaats van een nul.";
@@ -877,9 +877,9 @@
 "sources.n38.protein.title" = "Eiwitten per kg";
 "sources.n38.protein.body" = "1,8 g per kg ligt in het midden van de aanbevolen bandbreedte van 1,4 tot 2,0 g per kg per dag voor mensen die sporten (International Society of Sports Nutrition, Jäger e.a. 2017, doi:10.1186/s12970-017-0177-8). Het ligt ook net boven het omslagpunt van 1,62 g per kg uit een analyse van meerdere onderzoeken naar krachttraining (Morton e.a. 2018, doi:10.1136/bjsports-2017-097608). Zonder krachttraining kiest Kalorama voor 1,6 g per kg, aan de onderkant van die bandbreedte. Zonder krachttraining ontbreekt namelijk de trainingsprikkel waarvoor de hogere waarden gelden. Bij meer dan 2 jaar training kiest Kalorama voor 2,0 g per kg, de bovengrens van de bandbreedte.";
 "sources.n38.training.title" = "Calorieoverschot en tempo per trainingsniveau";
-"sources.n38.training.body" = "Only when muscle is part of the goal: new to strength training 50 kcal more surplus and 0.05 kg more per week, more than 2 years of training 75 kcal less and 0.05 kg less per week. The direction follows a review: experienced lifters should be more conservative with surplus and pace; it gives about 10 to 20% above maintenance for novice and intermediate lifters, 5 to 10% for advanced ones (Iraki and others 2019, doi:10.3390/sports7070154). The exact steps of 50 kcal, 75 kcal and 0.05 kg are our own choice within the direction from Iraki and others 2019 (smaller surplus for advanced lifters): kept small on purpose so the plan shifts only slightly. Together they are 125 kcal apart, at 2,500 kcal maintenance as much as the smallest difference in the review.";
+"sources.n38.training.body" = "Alleen als spieropbouw deel uitmaakt van je doel: als je net begint met krachttraining, is je calorieoverschot 50 kcal groter en kom je 0,05 kg per week meer aan. Train je langer dan 2 jaar, dan is je overschot 75 kcal kleiner en kom je 0,05 kg per week minder aan. Dit volgt de lijn van een overzichtsstudie: ervaren krachtsporters kunnen beter een kleiner overschot aanhouden en langzamer aankomen. De studie noemt ongeveer 10 tot 20% boven de onderhoudsbehoefte voor beginners en halfgevorderden en 5 tot 10% voor gevorderden (Iraki e.a., 2019, doi:10.3390/sports7070154). Binnen die aanpak hebben we de stappen van 50 kcal, 75 kcal en 0,05 kg zelf gekozen. Ze zijn bewust klein, zodat je plan maar weinig verandert. Het verschil tussen beide aanpassingen is 125 kcal. Bij een onderhoudsbehoefte van 2.500 kcal komt dat overeen met het kleinste verschil in de studie.";
 "sources.n38.fat.title" = "Aandeel vet";
-"sources.n38.fat.body" = "28% of calories as fat lies within the range of 20 to 35% from the European Food Safety Authority (EFSA 2010, doi:10.2903/j.efsa.2010.1461) and just below the German Nutrition Society (DGE) guide value of 30% (35% for physically active people; DGE position on guide values for energy from carbohydrates and fat, 2011). For mainly endurance training Kalorama plans 25%, also within the EFSA range. 28% and 25% are our own choice within 20–35% (EFSA 2010), just below the DGE guide value of 30%: a little below 30% so more calories are left for carbs around training.";
+"sources.n38.fat.body" = "Een aandeel van 28% van je calorieën uit vet valt binnen de bandbreedte van 20 tot 35% van de Europese Autoriteit voor voedselveiligheid (EFSA 2010, doi:10.2903/j.efsa.2010.1461). Het ligt net onder de richtwaarde van 30% van de Duitse voedingsvereniging DGE (35% voor mensen die lichamelijk actief zijn; DGE-standpunt over richtwaarden voor energie uit koolhydraten en vet, 2011). Als je vooral duurtraining doet, rekent Kalorama met 25%. Ook dat valt binnen de EFSA-bandbreedte. We hebben 28% en 25% zelf gekozen binnen de bandbreedte van 20–35% (EFSA 2010). Beide liggen net onder de DGE-richtwaarde van 30%, zodat er rond je training meer calorieën overblijven voor koolhydraten.";
 "sources.n38.bmi.title" = "Bescherming bij een laag gewicht";
 "sources.n38.bmi.body" = "Kalorama stelt nooit een streefgewicht in onder een BMI van 18,5. Onder die grens spreekt de WHO van ondergewicht (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women). Bij een BMI lager dan 17,5 geldt extra bescherming: Kalorama stelt geen nieuwe doelen meer voor en vraagt je om veranderingen met je arts te bespreken. Een BMI van 17,5 is de gewichtsgrens voor anorexia nervosa in de diagnostische criteria van de ICD-10 van de WHO (F50.0, 1993; zoals beschreven door Uher en Rutter 2012, doi:10.1016/j.wpsyc.2012.05.005). De ICD-11 hanteert hiervoor een BMI lager dan 18,5 (Claudino e.a. 2019, doi:10.1186/s12916-019-1327-4). Ook de WHO spreekt onder 18,5 van ondergewicht. Kalorama gebruikt 17,5 als grens voor extra bescherming. Zo houden mensen met een BMI tussen 17,5 en 18,5 die op een gezonde manier willen aankomen hun waarden. De grens van 18,5 beperkt het streefgewicht en het calorietekort al. Kalorama stelt geen diagnoses. De grens bepaalt alleen wanneer de app voorzichtiger wordt.";
 "sources.n38.bmi.protected" = "De beschermingsregels bij een laag gewicht volgen de indeling van de WHO (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women) en de diagnostische richtlijnen (doi:10.1186/s12916-019-1327-4). Kalorama stelt geen diagnoses. Vragen over je doel kun je het beste met je arts bespreken.";
@@ -1406,7 +1406,7 @@
 "export.period.week" = "Afgelopen 7 dagen";
 "export.period.month" = "Afgelopen 30 dagen";
 "export.period.all" = "Alles";
-"export.style" = "Type";
+"export.style" = "Soort";
 "export.style.quick" = "Snel (dagtotalen)";
 "export.style.detailed" = "Uitgebreid (elke maaltijd)";
 "export.col.meals" = "Maaltijden";
@@ -3677,7 +3677,7 @@
 "all1.goal.capped" = "Je streefgewicht is aangepast naar een BMI van 18,5, zodat je op een gezonde manier blijft afvallen.";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.weekly.fastLoss" = "You're currently losing faster than 1% of your weight per week. That's why Kalorama raises your daily target. Please talk to your doctor if this continues.";
+"all1.weekly.fastLoss" = "Je valt op dit moment meer dan 1% van je lichaamsgewicht per week af. Daarom verhoogt Kalorama je dagdoel. Bespreek dit met je huisarts als het zo doorgaat.";
 "all1.q.health.title" = "Is een van deze situaties op jou van toepassing?";
 "all1.q.health.sub" = "Je bent zwanger of geeft borstvoeding, gebruikt medicijnen voor diabetes, hebt een hart- of nieraandoening of bent de afgelopen weken geopereerd.";
 "all1.q.health.none" = "Geen van deze";
@@ -4100,7 +4100,7 @@
 "p4.ex.footer" = "Je dagdoel verandert niet door beweging. Het aantal kcal is een schatting (Compendium of Physical Activities, Ainsworth et al. 2011).";
 "p4.ex.footer.noNumbers" = "Je dagdoel verandert niet door beweging.";
 "p4.ex.sheet.title" = "Beweging toevoegen";
-"p4.ex.kind" = "Type";
+"p4.ex.kind" = "Soort";
 "p4.ex.duration" = "Duur";
 "p4.ex.minutesValue" = "%d minuten";
 "p4.ex.time" = "Tijdstip";
@@ -4267,7 +4267,7 @@
 "p8.help.protein.body" = "Eiwitten leveren de bouwstoffen voor je spieren. Doe je aan krachttraining en wil je spieren opbouwen of behouden, dan heb je meer eiwitten nodig dan gemiddeld. Een grote analyse van meerdere onderzoeken komt uit op ongeveer 1,6 g per kg lichaamsgewicht per dag. Sommige mensen hebben baat bij meer, tot ongeveer 2,2 g (Morton e.a., British Journal of Sports Medicine, 2018). Voor volwassenen in het algemeen noemt de Duitse voedingsvereniging 0,8 g per kg. Op basis van je trainingservaring en je antwoord in de vragenlijst kiest de app ongeveer 1,4 tot 2,2 g per kg. Bij Programma kun je 1,2 tot 2,5 g instellen. Meer eiwitten zijn geen vervanging voor training of voldoende energie.";
 "p8.help.protein.where" = "Plan › Mijn doel › Dagdoelen en Programma";
 "p8.help.macros.title" = "Koolhydraten, vetten en presets";
-"p8.help.macros.body" = "After protein, the remaining calories are split between carbs and fat. For your weight, the total of calories matters most; how you split them is largely a matter of taste (review: Hall and Guo, Gastroenterology 2017). By default the app plans 28 % of calories as fat and the rest as carbs. In Program (Cooperative or Manual) you move the ratio yourself or pick a preset: Balanced, Lower carb, Lower fat or Very low carb (keto). The presets are only starting values for the split, not a diet recommendation and not a health promise. Fat always stays at least 0.6 g per kg of body weight. If you have a medical condition, discuss any way of eating with your doctor.";
+"p8.help.macros.body" = "Na eiwit worden de resterende calorieën verdeeld over koolhydraten en vet. Voor je gewicht telt vooral hoeveel calorieën je in totaal binnenkrijgt. Hoe je ze verdeelt, is grotendeels een kwestie van voorkeur (overzichtsstudie: Hall en Guo, Gastroenterology 2017). Standaard komt 28% van je calorieën uit vet en gaan de calorieën die na eiwit en vet overblijven naar koolhydraten. In Programma (Samen of Handmatig) pas je de verhouding zelf aan of kies je een standaardinstelling: Gebalanceerd, Minder koolhydraten, Minder vet of Zeer weinig koolhydraten (keto). Die instellingen zijn alleen een startpunt voor de verdeling, geen dieetadvies of belofte van gezondheidswinst. Vet blijft altijd op minstens 0,6 g per kg lichaamsgewicht. Heb je een aandoening? Bespreek dan met je arts welke manier van eten bij je past.";
 "p8.help.macros.where" = "Plan › Mijn doel › Programma: Samen instellen of Handmatig";
 "p8.help.weightTrend.title" = "Waarom je gewicht van dag tot dag verschilt";
 "p8.help.weightTrend.body" = "Wat je weegt, hangt niet alleen af van je spieren en vet. Ook vocht, zout, opgeslagen koolhydraten, de inhoud van je darmen en bij veel vrouwen de menstruatiecyclus kunnen je gewicht van dag tot dag flink laten schommelen. Eén meting zegt dus weinig. De app gebruikt meerdere wegingen om een minder grillige trendlijn te tonen. Alleen die trend telt mee voor de weekcheck. Weeg je op één dag meer of minder, dan hoef je niets aan te passen.";
@@ -4291,7 +4291,7 @@
 "p8.help.appetite.body" = "Meer eten is voor veel mensen lastig. Wat vaak helpt: vaker kleine maaltijden eten in plaats van een paar grote, dranken met calorieën nemen zoals melk of smoothies, energierijke ingrediënten gebruiken zoals noten, olie of kaas, en op vaste tijden eten. Heb je in de vragenlijst aangegeven dat je snel vol zit? Dan kiest het weekmenu gerechten die makkelijker weg te eten zijn. Dwing jezelf niet: een dag onder je doel is geen probleem. Heb je langere tijd weinig trek? Bespreek het met je huisarts.";
 "p8.help.appetite.where" = "Plan › Mijn eten › Deze week op het menu";
 "p8.help.training.title" = "Trainingsdagen en extra calorieën";
-"p8.help.training.body" = "You can mark weekdays as training days and set an extra amount of kcal for them. The extra goes on top of the daily target and, in the guided program, into carbs. On rest days the normal target applies. If you say in the questionnaire that you mainly do endurance training, the app plans a little more carbs and a little less fat (25 instead of 28 % of calories as fat); the calories stay the same.";
+"p8.help.training.body" = "Je kunt dagen van de week als trainingsdag instellen en aangeven hoeveel kcal je op die dagen extra wilt. Die kcal komen boven op je dagdoel en worden in het begeleide programma aan koolhydraten toegewezen. Op rustdagen geldt je normale doel. Geef je in de vragenlijst aan dat je vooral duurtraining doet? Dan rekent de app met wat meer koolhydraten en wat minder vet (25% in plaats van 28% van je calorieën uit vet). Het totale aantal calorieën blijft gelijk.";
 "p8.help.training.where" = "Plan › Mijn doel › Trainingsdagen";
 "p8.help.programStyles.title" = "Begeleid, Samen instellen of Handmatig";
 "p8.help.programStyles.body" = "Bij Programma kies je wie je doelen instelt. Begeleid: de app bepaalt je calorieën en macro’s. De weekcheck kan een nieuw doel voorstellen. Samen instellen: jij bepaalt hoeveel eiwitten je wilt en hoe je koolhydraten en vetten verdeelt. De app bepaalt je calorieën. Handmatig: je stelt alles zelf in, desgewenst per dag van de week. De weekcheck laat alleen zien hoe je gewicht verandert. Je kunt altijd wisselen. De doelen van eerdere dagen blijven staan.";
@@ -4397,7 +4397,7 @@
 "p8.q.protein.less.sub" = "Als je het lastig vindt om veel eiwit te eten";
 /* Paket P8 Ende */
 /* Paket P9 Anfang (neue Texte nur zwischen diesen Zeilen) */
-"p9.weekly.falling" = "For at least two weeks your weight has been going down faster than 0.5% of your weight per week, although losing weight is not your goal. That's why Kalorama raises your daily target. If you can't explain this, please talk to your doctor.";
+"p9.weekly.falling" = "Je valt al minstens twee weken meer dan 0,5% van je lichaamsgewicht per week af, terwijl afvallen niet je doel is. Daarom verhoogt Kalorama je dagdoel. Kun je dit niet verklaren? Bespreek het dan met je huisarts.";
 "p9.weekly.raised.change" = "Deze veiligheidsregel geldt voor alle doelen, ook als je doel vergrendeld is of de controle is gepauzeerd. In Plan kun je je dagdoel altijd bekijken en aanpassen.";
 "p9.weekly.protectedFalling" = "Je gewicht daalt op dit moment duidelijk. Bespreek dit binnenkort met je arts of behandelteam.";
 "p9.notice.title" = "Veiligheidsregel toegepast";
@@ -4826,8 +4826,8 @@
 "ns.day.score.how" = "Hoe de score werkt";
 "ns.day.score.ex.title" = "De dagscore";
 "ns.day.score.ex.what" = "Een cijfer van 1 tot 10 dat laat zien hoe dicht je bij je dagdoelen zit.";
-"ns.day.score.ex.parts" = "Counted: calories (40 %), protein (30 %), carbs and fat (15 % each).";
-"ns.day.score.ex.gain" = "When gaining, a value counts fully up to 115 % of its goal. A plus is part of the plan.";
+"ns.day.score.ex.parts" = "Dit telt mee: calorieën (40%), eiwit (30%), koolhydraten en vet (elk 15%).";
+"ns.day.score.ex.gain" = "Als je wilt aankomen, telt een waarde tot 115% van het doel volledig mee. Een overschot hoort bij het plan.";
 "ns.day.score.ex.budget" = "Als je op gewicht wilt blijven, je lichaamssamenstelling wilt veranderen, wilt cutten of wilt afvallen, telt een waarde volledig mee tot 105 %.";
 "ns.day.score.ex.over" = "Daarboven daalt de bijdrage geleidelijk, maar nooit tot minder dan de helft.";
 "ns.day.score.ex.missing" = "Ontbreekt een doel? Dan tellen alleen de andere waarden mee. Zonder invoer is er geen score.";
@@ -5512,7 +5512,7 @@
 "gp304.title" = "Je plan";
 /* GP-0305: lower note, reminder, profile order */
 "gp305.lowNote" = "Dit ligt onder wat beroepsverenigingen zonder medisch toezicht aanraden.";
-"gp305.reminder" = "Your weight has changed by more than 3% since the last calculation. Recalculate your goal so that your daily need and target range fit.";
+"gp305.reminder" = "Je gewicht is sinds de laatste berekening met meer dan 3% veranderd. Bereken je doel opnieuw, zodat je dagelijkse caloriebehoefte en streefbereik weer bij je passen.";
 /* GP-0309: target range intro, day sheet */
 "gp309.intro.title" = "Nieuw: je streefbereik";
 "gp309.intro.text" = "In plaats van één getal toont Kalorama nu een streefbereik rond je dagbehoefte. Alles daarbinnen past bij je doel, en ook je dagdoel ligt in dat bereik. Vandaag telt pas mee als de dag voorbij is. Je kunt je streefbereik bekijken en aanpassen in je profiel onder ‘Doel en streefbereik’.";
@@ -5646,7 +5646,7 @@
 "gp335.tab.breakfast" = "Ochtend";
 "gp335.tab.lunch" = "Lunch";
 "gp335.tab.dinner" = "Avond";
-"gp335.tab.snack" = "Snack";
+"gp335.tab.snack" = "Tussendoortje";
 "gp335.emptyTab" = "Je hebt voor dit dagdeel nog niets bijgehouden.";
 "gp336.toggle" = "Voortgang: vijf meetbalken";
 "gp336.title" = "Je meetwaarden";
