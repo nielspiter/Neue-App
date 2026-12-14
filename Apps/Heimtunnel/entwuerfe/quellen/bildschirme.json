@@ -1,0 +1,772 @@
+[
+ {
+  "key": "Start",
+  "titel": "Start (Verbinden)",
+  "varianten": [
+   {
+    "name": "So macht es der Marktführer: Zustand, Schnell-verbinden, Länder-Blatt",
+    "text": "Nachzeichnung: Zustand „Nicht geschützt“ oben, Karte mit Punkten, großer runder Knopf „Schnell verbinden“, hochziehbares Blatt mit Länderliste, vier Reiter.",
+    "marke": "marktfuehrer",
+    "html": "<div class=\"s1v1\"><style>.s1v1{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s1v1 *{box-sizing:border-box;margin:0;padding:0}.s1v1 .h{font-family:var(--font-head)}.s1v1 .m{color:var(--mute)}.s1v1 .mo{font-family:var(--font-mono)}.s1v1 .w{color:var(--warn)}.s1v1 .a{color:var(--ac)}.s1v1 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s1v1 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s1v1 .top{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 0}.s1v1 .av{width:34px;height:34px;border-radius:50%;border:2px solid var(--hair)}.s1v1 .st{text-align:center;margin-top:18px}.s1v1 .st b{display:block;font-size:24px;color:var(--warn)}.s1v1 .st span{font-size:14px;color:var(--mute)}.s1v1 .map{margin:18px 20px 0;height:200px;border-radius:18px;background:var(--card);position:relative}.s1v1 .map i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--mute)}.s1v1 .qc{margin:20px 46px 0;height:54px;border-radius:28px;background:var(--ac);color:var(--on-ac);text-align:center;line-height:54px;font-weight:700;font-size:17px}.s1v1 .sh{position:absolute;left:0;right:0;bottom:84px;height:246px;background:var(--card);border-radius:22px 22px 0 0;padding:8px 18px 0;border-top:1px solid var(--hair)}.s1v1 .sh>i{display:block;width:40px;height:5px;border-radius:3px;background:var(--hair);margin:0 auto 12px}.s1v1 .se{height:38px;border-radius:12px;background:var(--bg);padding:9px 14px;color:var(--mute);font-size:14px}.s1v1 .tg{display:flex;gap:18px;font-size:14px;font-weight:700;margin:12px 0 4px}.s1v1 .tg span{color:var(--mute);font-weight:500}.s1v1 .r{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:15px}.s1v1 .r i{width:26px;height:26px;border-radius:50%;background:var(--hair)}.s1v1 .r em{margin-left:auto;font-style:normal;color:var(--mute)}.s1v1 .ft{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;padding-top:10px}.s1v1 .ft b{flex:1;text-align:center;font-size:10px;font-weight:500;color:var(--mute)}.s1v1 .ft b:before{content:'';display:block;width:22px;height:22px;margin:0 auto 4px;border:2px solid currentColor;border-radius:7px}.s1v1 .ft .on{color:var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=top><div class=av></div><b>Startseite</b><span class=m>⚙</span></div><div class=st><b>Nicht geschützt</b><span>Verbinden Sie sich, um Ihre Daten zu schützen</span></div><div class=map><i style=\"left:60px;top:70px\"></i><i style=\"left:170px;top:52px\"></i><i style=\"left:205px;top:110px\"></i><i style=\"left:300px;top:80px\"></i><i style=\"left:120px;top:150px\"></i></div><div class=qc>Schnell verbinden</div><div class=sh><i></i><div class=se>Land oder Stadt suchen</div><div class=tg>Länder<span>Spezialserver</span></div><div class=r><i></i>Deutschland<em>›</em></div><div class=r><i></i>Österreich<em>›</em></div><div class=r><i></i>Schweiz<em>›</em></div></div><nav class=ft><b class=on>Start</b><b>Geräte</b><b>Schutz</b><b>Profil</b></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Start-1.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "abstand": {
+     "a": "gleich",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "gleich",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Strecke mit WLAN-Zeugnis",
+    "text": "Statt Knopf-Kreis und Länder-Blatt: die Strecke iPhone · WLAN · Zuhause als Linie, darunter das WLAN-Zeugnis in drei Sätzen und ein breiter Knopf unten „Nach Hause tunneln“ mit festem Ziel.",
+    "marke": "empfehlung",
+    "html": "<div class=\"s1v2\"><style>.s1v2{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s1v2 *{box-sizing:border-box;margin:0;padding:0}.s1v2 .h{font-family:var(--font-head)}.s1v2 .m{color:var(--mute)}.s1v2 .mo{font-family:var(--font-mono)}.s1v2 .w{color:var(--warn)}.s1v2 .a{color:var(--ac)}.s1v2 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s1v2 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s1v2 .hd{padding:8px 22px 0}.s1v2 .hd h1{font:800 36px/1.02 var(--font-head);margin:6px 0 8px;letter-spacing:-.01em}.s1v2 .hd p{font-size:16px;max-width:330px}.s1v2 .sv{margin:22px 20px 0}.s1v2 .zg{margin:22px 22px 0;border-top:2px solid var(--line)}.s1v2 .zg .k{display:flex;justify-content:space-between;padding:8px 0 2px}.s1v2 .zr{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:15px}.s1v2 .zr b{font-size:13px;color:var(--mute);font-weight:600;padding-top:1px}.s1v2 .zr em{font-style:normal;font-weight:800}.s1v2 .au{margin:14px 22px 0;font-size:13px;color:var(--mute)}.s1v2 .au b{color:var(--fg)}.s1v2 .zl{position:absolute;left:22px;right:22px;bottom:176px;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.s1v2 .zl b{color:var(--fg)}.s1v2 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s1v2 .go small{font:600 13px var(--font)}.s1v2 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s1v2 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s1v2 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s1v2 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s1v2 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s1v2 .tb .on{color:var(--fg)}.s1v2 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">Unterwegs · Wien 6., 14:32</div><h1 class=h>Café am Naschmarkt</h1><p>Offenes WLAN ohne Kennwort. Was Sie hier senden, ist gerade <b class=w>ungeschützt</b>.</p></div><div class=sv><svg width=350 height=94 style=\"display:block;overflow:visible\"><line x1=14 y1=34 x2=175 y2=34 style=\"stroke:var(--warn);stroke-width:var(--stroke);stroke-dasharray:2 12;stroke-linecap:round\"/><line x1=175 y1=34 x2=336 y2=34 style=\"stroke:var(--hair);stroke-width:2\"/><circle cx=14 cy=34 r=11 style=\"fill:var(--bg);stroke:var(--line);stroke-width:4\"/><circle cx=175 cy=34 r=11 style=\"fill:var(--bg);stroke:var(--line);stroke-width:4\"/><circle cx=336 cy=34 r=12 style=\"fill:var(--ac);stroke:var(--ac);stroke-width:2\"/><circle cx=336 cy=34 r=5 style=\"fill:var(--bg)\"/><text x=94 y=16 text-anchor=middle style=\"fill:var(--warn);font:700 11px var(--font)\">ungeschützt</text><text x=255 y=16 text-anchor=middle style=\"fill:var(--mute);font:600 11px var(--font)\">Tunnel aus</text><text x=4 y=68 style=\"fill:var(--fg);font:700 13px var(--font)\">Dieses iPhone</text><text x=175 y=68 text-anchor=middle style=\"fill:var(--fg);font:700 13px var(--font)\">Café-WLAN</text><text x=346 y=68 text-anchor=end style=\"fill:var(--fg);font:700 13px var(--font)\">Zuhause</text><text x=4 y=86 style=\"fill:var(--mute);font:12px var(--font)\">iPhone 15</text><text x=175 y=86 text-anchor=middle style=\"fill:var(--mute);font:12px var(--font)\">offen, kein Kennwort</text><text x=346 y=86 text-anchor=end style=\"fill:var(--mute);font:12px var(--font)\">FRITZ!Box 7590</text></svg></div><div class=zg><div class=k><span>WLAN-Zeugnis</span><span class=m>alle Punkte ›</span></div><div class=zr><b>Verschlüsselt?</b><span><em class=w>Nein.</em> Andere im Café können mitlesen.</span></div><div class=zr><b>Anmeldeseite?</b><span><em>Keine.</em> Der Tunnel kann sofort starten.</span></div><div class=zr><b>Zuhause erreichbar?</b><span><em>Ja,</em> Ihre FRITZ!Box antwortet in 32 ms.</span></div></div><p class=au><b>Auto-Schutz an:</b> In fremden WLANs startet der Tunnel künftig von selbst.</p><div class=zl><span>Ziel: <b>FRITZ!Box 7590 · Wien 7.</b></span><span>ändern</span></div><div class=go><span>Nach Hause tunneln</span><small>1 Tipp →</small></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Start-2.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 5,
+     "C": 4,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 4.65,
+     "claude": 4.65,
+     "zweit": null,
+     "mittel": 4.65
+    },
+    "abstand": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    }
+   },
+   {
+    "name": "Abfahrtstafel der Zuhause",
+    "text": "Statt eines Schnell-Knopfs stehen alle Zuhause wie Abfahrten untereinander, jede Zeile startet den Tunnel; das WLAN-Zeugnis steht als Laufzeile oben.",
+    "marke": "",
+    "html": "<div class=\"s1v3\"><style>.s1v3{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s1v3 *{box-sizing:border-box;margin:0;padding:0}.s1v3 .h{font-family:var(--font-head)}.s1v3 .m{color:var(--mute)}.s1v3 .mo{font-family:var(--font-mono)}.s1v3 .w{color:var(--warn)}.s1v3 .a{color:var(--ac)}.s1v3 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s1v3 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s1v3 .wl{margin:6px 16px 0;padding:12px 14px;border:2px solid var(--warn);border-radius:var(--radius)}.s1v3 .wl b{font-size:17px}.s1v3 .wl p{font-size:13px;margin-top:4px}.s1v3 .bd{margin:22px 16px 0}.s1v3 .bh{display:grid;grid-template-columns:1fr 70px 64px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding-bottom:6px;border-bottom:2px solid var(--line)}.s1v3 .br{display:grid;grid-template-columns:1fr 70px 64px;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair)}.s1v3 .br b{font:700 19px var(--font-head);display:block}.s1v3 .br small{font-size:12px;color:var(--mute)}.s1v3 .br .mo{font-size:14px}.s1v3 .br u{text-decoration:none;text-align:center;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);padding:9px 0;font-weight:800;font-size:14px}.s1v3 .br s{text-decoration:none;text-align:center;font-size:12px;color:var(--warn);font-weight:700}.s1v3 .au{position:absolute;left:16px;right:16px;bottom:104px;font-size:14px;border-top:2px solid var(--line);padding-top:10px}.s1v3 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s1v3 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s1v3 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s1v3 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s1v3 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s1v3 .tb .on{color:var(--fg)}.s1v3 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=wl><b>Café am Naschmarkt · offen</b><p>kein Kennwort · keine Anmeldeseite · Zuhause erreichbar</p></div><div class=bd><div class=bh><span>Ziel</span><span>Antwort</span><span></span></div><div class=br><div><b class=h>Zuhause Wien 7.</b><small>FRITZ!Box 7590 · WireGuard</small></div><span class=mo>32 ms</span><u>Los</u></div><div class=br><div><b class=h>Ferienwohnung Grado</b><small>FRITZ!Box 6660 · IPSec</small></div><span class=mo>61 ms</span><u>Los</u></div><div class=br><div><b class=h>Büro Neubaugasse</b><small>Raspberry Pi · WireGuard</small></div><span class=\"mo m\">–</span><s>nicht<br>erreichbar</s></div></div><div class=au><b>Auto-Schutz an.</b> <span class=m>In fremden WLANs startet der Tunnel zu „Wien 7.“ von selbst.</span></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Start-3.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 4.15,
+     "claude": 4.15,
+     "zweit": null,
+     "mittel": 4.15
+    }
+   },
+   {
+    "name": "Ein Satz und Wisch-Schieber",
+    "text": "Statt Knopf in der Mitte: der Zustand als großer Satz, die Strecke klein darüber und ein breiter Schieber unten, der den Tunnel mit einer Wischbewegung startet.",
+    "marke": "",
+    "html": "<div class=\"s1v4\"><style>.s1v4{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s1v4 *{box-sizing:border-box;margin:0;padding:0}.s1v4 .h{font-family:var(--font-head)}.s1v4 .m{color:var(--mute)}.s1v4 .mo{font-family:var(--font-mono)}.s1v4 .w{color:var(--warn)}.s1v4 .a{color:var(--ac)}.s1v4 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s1v4 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s1v4 .tp{padding:10px 22px 0}.s1v4 .big{font:800 42px/1.02 var(--font-head);margin:22px 22px 0;letter-spacing:-.015em}.s1v4 .big em{font-style:normal;color:var(--warn)}.s1v4 .zz{margin:26px 22px 0;display:flex;flex-direction:column;gap:8px;font-size:16px}.s1v4 .zz span{display:flex;gap:10px}.s1v4 .zz i{font-style:normal;font-weight:800;width:56px}.s1v4 .sl{position:absolute;left:16px;right:16px;bottom:104px;height:70px;border:2px solid var(--line);border-radius:var(--radius);display:flex;align-items:center;padding:6px}.s1v4 .sl i{width:84px;height:54px;background:var(--ac);border-radius:var(--radius);color:var(--on-ac);font:800 26px/54px var(--font-head);text-align:center;font-style:normal}.s1v4 .sl b{flex:1;text-align:center;font-size:17px}.s1v4 .dst{position:absolute;left:22px;bottom:190px;font-size:13px;color:var(--mute)}.s1v4 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s1v4 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s1v4 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s1v4 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s1v4 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s1v4 .tb .on{color:var(--fg)}.s1v4 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=tp><svg width=346 height=94 style=\"display:block;overflow:visible\"><line x1=14 y1=34 x2=173 y2=34 style=\"stroke:var(--warn);stroke-width:var(--stroke);stroke-dasharray:2 12;stroke-linecap:round\"/><line x1=173 y1=34 x2=332 y2=34 style=\"stroke:var(--hair);stroke-width:2\"/><circle cx=14 cy=34 r=11 style=\"fill:var(--bg);stroke:var(--line);stroke-width:4\"/><circle cx=173 cy=34 r=11 style=\"fill:var(--bg);stroke:var(--line);stroke-width:4\"/><circle cx=332 cy=34 r=12 style=\"fill:var(--ac);stroke:var(--ac);stroke-width:2\"/><circle cx=332 cy=34 r=5 style=\"fill:var(--bg)\"/></svg></div><div class=big>Offenes WLAN.<br>Ihr Verkehr geht <em>ungeschützt</em> durchs Café.</div><div class=zz><span><i class=w>nein</i>Kennwort / Verschlüsselung</span><span><i>keine</i>Anmeldeseite</span><span><i class=a>ja</i>FRITZ!Box Wien 7. erreichbar</span></div><div class=dst>Ziel: Zuhause Wien 7. · WireGuard</div><div class=sl><i>→</i><b>Nach Hause wischen</b></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Start-4.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 3,
+     "summe": 3.8,
+     "claude": 3.8,
+     "zweit": null,
+     "mittel": 3.8
+    }
+   },
+   {
+    "name": "Senkrechter Linienplan",
+    "text": "Statt Karte und Blatt verläuft die Strecke von oben nach unten wie ein Linienplan: jede Haltestelle trägt ihren Prüfsatz, der Knopf schließt die Linie unten ab.",
+    "marke": "",
+    "html": "<div class=\"s1v5\"><style>.s1v5{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s1v5 *{box-sizing:border-box;margin:0;padding:0}.s1v5 .h{font-family:var(--font-head)}.s1v5 .m{color:var(--mute)}.s1v5 .mo{font-family:var(--font-mono)}.s1v5 .w{color:var(--warn)}.s1v5 .a{color:var(--ac)}.s1v5 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s1v5 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s1v5 .ln{position:relative;margin:16px 22px 0;padding-left:46px}.s1v5 .ln:before{content:'';position:absolute;left:13px;top:14px;height:452px;width:var(--stroke);background:var(--hair)}.s1v5 .ln .p1:before{content:'';position:absolute;left:13px;top:14px;height:150px;width:var(--stroke);background:repeating-linear-gradient(var(--warn) 0 8px,transparent 8px 16px)}.s1v5 .s{position:relative;height:150px}.s1v5 .s:after{content:'';position:absolute;left:-43px;top:2px;width:24px;height:24px;border-radius:50%;border:4px solid var(--line);background:var(--bg)}.s1v5 .s.z:after{background:var(--ac);border-color:var(--ac)}.s1v5 .s b{font:700 22px/1.1 var(--font-head);display:block}.s1v5 .s p{font-size:14px;margin-top:6px;max-width:270px}.s1v5 .s .k{margin-bottom:4px}.s1v5 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s1v5 .go small{font:600 13px var(--font)}.s1v5 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s1v5 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s1v5 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s1v5 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s1v5 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s1v5 .tb .on{color:var(--fg)}.s1v5 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=ln><div class=p1></div><div class=s><div class=\"k m\">Start</div><b class=h>Dieses iPhone</b><p class=m>iOS 18.2 · Auto-Schutz an</p></div><div class=s><div class=\"k w\">ungeschützt</div><b class=h>Hotel Kärntnerhof – Gäste</b><p>Offenes WLAN mit Anmeldeseite. Erst anmelden, dann startet der Tunnel von selbst.</p></div><div class=s><div class=\"k m\">Tunnel aus</div><b class=h>Internet</b><p class=m>MyFRITZ!-Adresse gefunden</p></div><div class=\"s z\" style=\"height:60px\"><div class=\"k a\">Ziel</div><b class=h>Zuhause Wien 7.</b></div></div><div class=go><span>Anmelden und tunneln</span><small>2 Tipps →</small></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Start-5.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 5,
+     "F": 3,
+     "summe": 4.15,
+     "claude": 4.15,
+     "zweit": null,
+     "mittel": 4.15
+    }
+   }
+  ]
+ },
+ {
+  "key": "WLAN",
+  "titel": "WLAN-Prüfung",
+  "varianten": [
+   {
+    "name": "So macht es der Marktführer: Bedrohungsschutz mit Kacheln",
+    "text": "Nachzeichnung: der Marktführer hat keine WLAN-Prüfung; am nächsten kommt „Bedrohungsschutz“: Status-Karte mit Schalter, Hinweis „Ungesichertes WLAN“, 2×2-Kacheln mit Zählern.",
+    "marke": "marktfuehrer",
+    "html": "<div class=\"s2v1\"><style>.s2v1{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s2v1 *{box-sizing:border-box;margin:0;padding:0}.s2v1 .h{font-family:var(--font-head)}.s2v1 .m{color:var(--mute)}.s2v1 .mo{font-family:var(--font-mono)}.s2v1 .w{color:var(--warn)}.s2v1 .a{color:var(--ac)}.s2v1 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s2v1 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s2v1 .t{padding:8px 20px 0;font-size:28px;font-weight:700}.s2v1 .cd{margin:16px 20px 0;border-radius:18px;background:var(--card);padding:20px;text-align:center}.s2v1 .cd i{display:block;width:84px;height:84px;border-radius:50%;border:6px solid var(--hair);margin:0 auto 12px}.s2v1 .cd b{font-size:18px}.s2v1 .cd p{font-size:14px;color:var(--mute);margin-top:4px}.s2v1 .sw{display:inline-block;width:52px;height:30px;border-radius:16px;background:var(--hair);margin-top:12px}.s2v1 .bn{margin:14px 20px 0;border-radius:14px;background:var(--warn);color:var(--on-ac);padding:12px 16px;font-size:14px;font-weight:600}.s2v1 .gr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 20px 0}.s2v1 .gr div{border-radius:16px;background:var(--card);padding:14px}.s2v1 .gr b{font-size:26px;display:block}.s2v1 .gr span{font-size:12px;color:var(--mute)}.s2v1 .ft{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;padding-top:10px}.s2v1 .ft b{flex:1;text-align:center;font-size:10px;font-weight:500;color:var(--mute)}.s2v1 .ft b:before{content:'';display:block;width:22px;height:22px;margin:0 auto 4px;border:2px solid currentColor;border-radius:7px}.s2v1 .ft .on{color:var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Bedrohungsschutz</div><div class=cd><i></i><b>Bedrohungsschutz ist aus</b><p>Blockiert Werbung, Tracker und Schadseiten</p><span class=sw></span></div><div class=bn>Ungesichertes WLAN erkannt · Jetzt verbinden</div><div class=gr><div><b>0</b><span>Tracker blockiert</span></div><div><b>0</b><span>Werbung blockiert</span></div><div><b>0</b><span>Schadseiten</span></div><div><b>0</b><span>Dateien geprüft</span></div></div><nav class=ft><b>Start</b><b>Geräte</b><b class=on>Schutz</b><b>Profil</b></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/WLAN-1.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "abstand": {
+     "a": "gleich",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "gleich",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Zeugnis Zeile für Zeile mit Urteil",
+    "text": "Statt Schalter und Zähl-Kacheln: ein Urteil in einem Satz, darunter vier Prüfpunkte als Zeilen mit Farbstrich und Erklärung, Knopf „Nach Hause tunneln“ unten.",
+    "marke": "empfehlung",
+    "html": "<div class=\"s2v2\"><style>.s2v2{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s2v2 *{box-sizing:border-box;margin:0;padding:0}.s2v2 .h{font-family:var(--font-head)}.s2v2 .m{color:var(--mute)}.s2v2 .mo{font-family:var(--font-mono)}.s2v2 .w{color:var(--warn)}.s2v2 .a{color:var(--ac)}.s2v2 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s2v2 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s2v2 .hd{padding:6px 22px 0}.s2v2 .hd .n{font-size:15px;font-weight:700;margin-top:4px}.s2v2 .hd .n span{font-weight:400;color:var(--mute)}.s2v2 .ur{font:800 32px/1.05 var(--font-head);margin:14px 0 0;display:inline;background:linear-gradient(transparent 70%,var(--ac2) 70%)}.s2v2 .ls{margin:24px 22px 0;border-top:2px solid var(--line)}.s2v2 .r{display:grid;grid-template-columns:6px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}.s2v2 .r i{border-radius:3px;background:var(--ac)}.s2v2 .r i.x{background:var(--warn)}.s2v2 .r i.n{background:var(--hair)}.s2v2 .r .k{color:var(--mute)}.s2v2 .r b{display:block;font-size:17px;margin-top:2px}.s2v2 .r p{font-size:13px;color:var(--mute);margin-top:2px}.s2v2 .vt{position:absolute;left:22px;right:22px;bottom:178px;font-size:14px;display:flex;justify-content:space-between}.s2v2 .vt span{color:var(--mute)}.s2v2 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s2v2 .go small{font:600 13px var(--font)}.s2v2 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s2v2 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s2v2 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s2v2 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s2v2 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s2v2 .tb .on{color:var(--fg)}.s2v2 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">WLAN-Zeugnis · geprüft 14:32</div><div class=n>Café am Naschmarkt <span>· 2,4 GHz · Signal gut</span></div><div style=\"margin-top:14px\"><span class=\"ur h\">Nur mit Tunnel benutzen.</span></div></div><div class=ls><div class=r><i class=x></i><div><div class=k>Verschlüsselung</div><b>Keine.</b><p>Das WLAN hat kein Kennwort. Jeder in Reichweite kann unverschlüsselten Verkehr sehen.</p></div></div><div class=r><i></i><div><div class=k>Anmeldeseite</div><b>Keine gefunden.</b><p>Der Tunnel kann sofort starten.</p></div></div><div class=r><i></i><div><div class=k>Zuhause</div><b>Erreichbar.</b><p>FRITZ!Box 7590 antwortet über MyFRITZ! in 32 ms.</p></div></div><div class=r><i class=n></i><div><div class=k>Schon einmal hier?</div><b>3× seit November.</b><p>Zuletzt am 9. Dezember, jedes Mal geschützt.</p></div></div></div><div class=vt><b>Als vertraut merken?</b><span>nur für eigene WLANs</span></div><div class=go><span>Nach Hause tunneln</span><small>Wien 7. →</small></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/WLAN-2.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 5,
+     "C": 4,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 4.65,
+     "claude": 4.65,
+     "zweit": null,
+     "mittel": 4.65
+    },
+    "abstand": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Dreiteiliger Ampelstreifen",
+    "text": "Statt Schutzkarte ein waagrechter Streifen unsicher · mit Tunnel gut · sicher mit Zeiger, darunter die Gründe als kurze Liste.",
+    "marke": "",
+    "html": "<div class=\"s2v3\"><style>.s2v3{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s2v3 *{box-sizing:border-box;margin:0;padding:0}.s2v3 .h{font-family:var(--font-head)}.s2v3 .m{color:var(--mute)}.s2v3 .mo{font-family:var(--font-mono)}.s2v3 .w{color:var(--warn)}.s2v3 .a{color:var(--ac)}.s2v3 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s2v3 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s2v3 .hd{padding:10px 22px 0}.s2v3 .hd b{font:700 24px var(--font-head)}.s2v3 .am{display:flex;margin:26px 22px 0;height:16px;gap:4px}.s2v3 .am i{flex:1;background:var(--hair);border-radius:var(--radius)}.s2v3 .am i:first-child{background:var(--warn)}.s2v3 .al{display:flex;justify-content:space-between;margin:8px 22px 0;font-size:12px;color:var(--mute)}.s2v3 .al b{color:var(--warn)}.s2v3 .pt{margin:6px 0 0 50px;width:0;height:0;border:9px solid transparent;border-bottom-color:var(--fg)}.s2v3 .wd{font:800 48px/1 var(--font-head);margin:18px 22px 0;color:var(--warn)}.s2v3 .gd{margin:24px 22px 0;font-size:16px}.s2v3 .gd p{padding:12px 0;border-top:1px solid var(--hair)}.s2v3 .gd b{display:inline-block;width:110px}.s2v3 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s2v3 .go small{font:600 13px var(--font)}.s2v3 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s2v3 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s2v3 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s2v3 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s2v3 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s2v3 .tb .on{color:var(--fg)}.s2v3 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">Jetzt verbunden mit</div><b>Café am Naschmarkt</b></div><div class=am><i></i><i></i><i></i></div><div class=al><b>unsicher</b><span>mit Tunnel gut</span><span>sicher</span></div><div class=wd>Unsicher.</div><div class=gd><p><b>Kennwort</b>keines – offen für alle</p><p><b>Anmeldung</b>nicht nötig</p><p><b>Zuhause</b>erreichbar (32 ms)</p><p><b>Empfehlung</b>Tunnel einschalten</p></div><div class=go><span>Tunnel einschalten</span><small>→</small></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/WLAN-3.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 4,
+     "summe": 3.8,
+     "claude": 3.8,
+     "zweit": null,
+     "mittel": 3.8
+    }
+   },
+   {
+    "name": "Gegenüberstellung: hier und zu Hause",
+    "text": "Statt Kacheln eine Tabelle mit zwei Spalten: das fremde WLAN neben dem eigenen Zuhause-WLAN, damit der Unterschied ohne Fachwort sichtbar wird.",
+    "marke": "",
+    "html": "<div class=\"s2v4\"><style>.s2v4{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s2v4 *{box-sizing:border-box;margin:0;padding:0}.s2v4 .h{font-family:var(--font-head)}.s2v4 .m{color:var(--mute)}.s2v4 .mo{font-family:var(--font-mono)}.s2v4 .w{color:var(--warn)}.s2v4 .a{color:var(--ac)}.s2v4 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s2v4 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s2v4 .t{font:800 30px/1.05 var(--font-head);padding:10px 22px 0}.s2v4 .t+p{padding:8px 22px 0;font-size:15px;color:var(--mute)}.s2v4 .tb2{margin:24px 16px 0;display:grid;grid-template-columns:96px 1fr 1fr;font-size:14px}.s2v4 .tb2>*{padding:12px 8px;border-bottom:1px solid var(--hair)}.s2v4 .tb2 .c{font-weight:800;font-size:15px;border-bottom:2px solid var(--line)}.s2v4 .tb2 .l{color:var(--mute);font-size:13px}.s2v4 .tb2 .x{color:var(--warn);font-weight:700}.s2v4 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s2v4 .go small{font:600 13px var(--font)}.s2v4 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s2v4 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s2v4 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s2v4 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s2v4 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s2v4 .tb .on{color:var(--fg)}.s2v4 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=\"t h\">Hier ist es anders als zu Hause.</div><p>Was das Café-WLAN von Ihrem eigenen unterscheidet:</p><div class=tb2><span class=c></span><span class=c>Café am Naschmarkt</span><span class=c>Zuhause-Wien-5G</span><span class=l>Kennwort</span><span class=x>keines</span><span>ja (WPA3)</span><span class=l>Wer sieht mit?</span><span class=x>alle im Café</span><span>niemand</span><span class=l>Anmeldeseite</span><span>keine</span><span>–</span><span class=l>Tunnel nötig?</span><span class=x>ja</span><span>nein, vertraut</span></div><div class=go><span>Nach Hause tunneln</span><small>→</small></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/WLAN-4.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 4,
+     "F": 3,
+     "summe": 3.95,
+     "claude": 3.95,
+     "zweit": null,
+     "mittel": 3.95
+    }
+   },
+   {
+    "name": "Sonderfall Hotel-Anmeldeseite",
+    "text": "Eigener Ablauf für WLANs mit Anmeldeseite: nummerierte Schritte statt Schalter, damit der Tunnel nicht vor der Anmeldung hängen bleibt.",
+    "marke": "",
+    "html": "<div class=\"s2v5\"><style>.s2v5{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s2v5 *{box-sizing:border-box;margin:0;padding:0}.s2v5 .h{font-family:var(--font-head)}.s2v5 .m{color:var(--mute)}.s2v5 .mo{font-family:var(--font-mono)}.s2v5 .w{color:var(--warn)}.s2v5 .a{color:var(--ac)}.s2v5 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s2v5 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s2v5 .hd{padding:10px 22px 0}.s2v5 .hd h1{font:800 30px/1.05 var(--font-head);margin-top:6px}.s2v5 .hd p{margin-top:8px;font-size:15px}.s2v5 .st{margin:26px 22px 0;counter-reset:n}.s2v5 .st div{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--hair)}.s2v5 .st div:before{counter-increment:n;content:counter(n);font:800 28px/1 var(--font-head);color:var(--ac)}.s2v5 .st b{display:block;font-size:16px}.s2v5 .st span{font-size:13px;color:var(--mute)}.s2v5 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s2v5 .go small{font:600 13px var(--font)}.s2v5 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s2v5 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s2v5 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s2v5 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s2v5 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s2v5 .tb .on{color:var(--fg)}.s2v5 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k w\">Anmeldeseite gefunden</div><h1 class=h>Hotel Kärntnerhof – Gäste</h1><p>Dieses WLAN will zuerst Zimmernummer und Namen. Solange startet kein Tunnel.</p></div><div class=st><div><span><b>Anmeldeseite öffnen</b><span>Zimmer 214, Nachname eingeben</span></span></div><div><span><b>Zurück zu Heimtunnel</b><span>Wir prüfen das WLAN neu</span></span></div><div><span><b>Tunnel startet von selbst</b><span>Ziel: Zuhause Wien 7.</span></span></div></div><div class=go><span>Anmeldeseite öffnen</span><small>Schritt 1 →</small></div><nav class=tb><i></i><div><b class=on>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/WLAN-5.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 4.05,
+     "claude": 4.05,
+     "zweit": null,
+     "mittel": 4.05
+    }
+   }
+  ]
+ },
+ {
+  "key": "Zuhause",
+  "titel": "Meine Zuhause",
+  "varianten": [
+   {
+    "name": "So macht es der Marktführer: Länderliste mit Suche",
+    "text": "Nachzeichnung: aufgezogenes Blatt mit Suchfeld, Reiter Länder/Spezialserver, alphabetische Liste mit runden Flaggen-Platzhaltern und Pfeil.",
+    "marke": "marktfuehrer",
+    "html": "<div class=\"s3v1\"><style>.s3v1{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s3v1 *{box-sizing:border-box;margin:0;padding:0}.s3v1 .h{font-family:var(--font-head)}.s3v1 .m{color:var(--mute)}.s3v1 .mo{font-family:var(--font-mono)}.s3v1 .w{color:var(--warn)}.s3v1 .a{color:var(--ac)}.s3v1 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s3v1 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s3v1 .se{margin:6px 18px 0;height:40px;border-radius:12px;background:var(--card);padding:10px 14px;color:var(--mute);font-size:14px}.s3v1 .tg{display:flex;margin:12px 18px 0;border-radius:10px;background:var(--card);padding:3px}.s3v1 .tg span{flex:1;text-align:center;padding:7px 0;font-size:14px;color:var(--mute)}.s3v1 .tg .on{background:var(--bg);color:var(--fg);font-weight:700;border-radius:8px}.s3v1 .hl{margin:16px 18px 4px;font-size:13px;color:var(--mute)}.s3v1 .r{display:flex;align-items:center;gap:12px;margin:0 18px;padding:11px 0;border-bottom:1px solid var(--hair);font-size:16px}.s3v1 .r i{width:28px;height:28px;border-radius:50%;background:var(--hair)}.s3v1 .r em{margin-left:auto;font-style:normal;color:var(--mute)}.s3v1 .ft{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;padding-top:10px}.s3v1 .ft b{flex:1;text-align:center;font-size:10px;font-weight:500;color:var(--mute)}.s3v1 .ft b:before{content:'';display:block;width:22px;height:22px;margin:0 auto 4px;border:2px solid currentColor;border-radius:7px}.s3v1 .ft .on{color:var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=se>Land oder Stadt suchen</div><div class=tg><span class=on>Länder</span><span>Spezialserver</span></div><div class=hl>Alle Länder</div><div class=r><i></i>Albanien<em>⋯ ›</em></div><div class=r><i></i>Argentinien<em>⋯ ›</em></div><div class=r><i></i>Australien<em>⋯ ›</em></div><div class=r><i></i>Belgien<em>⋯ ›</em></div><div class=r><i></i>Brasilien<em>⋯ ›</em></div><div class=r><i></i>Bulgarien<em>⋯ ›</em></div><div class=r><i></i>Chile<em>⋯ ›</em></div><div class=r><i></i>Dänemark<em>⋯ ›</em></div><div class=r><i></i>Deutschland<em>⋯ ›</em></div><nav class=ft><b class=on>Start</b><b>Geräte</b><b>Schutz</b><b>Profil</b></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Zuhause-1.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "abstand": {
+     "a": "gleich",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "gleich",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Liniennetz der Zuhause",
+    "text": "Statt einer alphabetischen Länderliste ein kleiner Linienplan: vom iPhone zweigt zu jedem eigenen Zuhause eine Linie ab, mit Router, Antwortzeit und was im Heimnetz erreichbar ist.",
+    "marke": "empfehlung",
+    "html": "<div class=\"s3v2\"><style>.s3v2{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s3v2 *{box-sizing:border-box;margin:0;padding:0}.s3v2 .h{font-family:var(--font-head)}.s3v2 .m{color:var(--mute)}.s3v2 .mo{font-family:var(--font-mono)}.s3v2 .w{color:var(--warn)}.s3v2 .a{color:var(--ac)}.s3v2 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s3v2 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s3v2 .hd{padding:8px 22px 0;display:flex;justify-content:space-between;align-items:flex-end}.s3v2 .hd h1{font:800 32px/1 var(--font-head)}.s3v2 .hd span{font-size:13px;color:var(--mute)}.s3v2 .net{position:relative;margin:22px 22px 0 22px;padding-left:44px}.s3v2 .net:before{content:'';position:absolute;left:12px;top:8px;bottom:58px;width:var(--stroke);border-radius:6px;background:var(--line)}.s3v2 .o{font-size:12px;color:var(--mute);margin-bottom:12px;position:relative}.s3v2 .o:before{content:'';position:absolute;left:-39px;top:-1px;width:20px;height:20px;border-radius:50%;background:var(--line)}.s3v2 .z{position:relative;padding:10px 0 16px;border-bottom:1px solid var(--hair)}.s3v2 .z:before{content:'';position:absolute;left:-32px;top:20px;width:26px;height:var(--stroke);background:var(--line)}.s3v2 .z:after{content:'';position:absolute;left:-10px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--ac);box-sizing:border-box}.s3v2 .z.off:after{border-color:var(--warn)}.s3v2 .z b{font:700 21px/1.1 var(--font-head);display:block;padding-left:22px}.s3v2 .z .mo{font-size:12px;padding-left:22px;display:block;margin-top:4px;color:var(--mute)}.s3v2 .z p{font-size:13px;padding-left:22px;margin-top:6px}.s3v2 .z .tg{float:right;font-size:10px;letter-spacing:.1em;font-weight:800;border:1.5px solid var(--fg);border-radius:3px;padding:1px 5px;margin-top:4px}.s3v2 .nw{position:relative;margin-top:14px;padding-left:22px;font-weight:700;color:var(--ac)}.s3v2 .nw:before{content:'';position:absolute;left:-32px;top:9px;width:42px;border-top:var(--stroke) dashed var(--hair)}.s3v2 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s3v2 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s3v2 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s3v2 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s3v2 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s3v2 .tb .on{color:var(--fg)}.s3v2 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><h1 class=h>Meine Zuhause</h1><span>3 Ziele</span></div><div class=net><div class=o>Dieses iPhone</div><div class=z><span class=tg>STANDARD</span><b>Zuhause Wien 7.</b><span class=mo>FRITZ!Box 7590 · WireGuard · 32 ms</span><p>Im Heimnetz: NAS „Archiv“, Drucker im Flur, 2 Kameras</p></div><div class=z><b>Ferienwohnung Grado</b><span class=mo>FRITZ!Box 6660 Cable · IPSec · 61 ms</span><p>Im Heimnetz: Fernseher, Heizungsregler</p></div><div class=\"z off\"><b>Büro Neubaugasse</b><span class=mo>Raspberry Pi · WireGuard</span><p class=w>Nicht erreichbar seit Samstag – Strom oder Internet im Büro prüfen.</p></div><div class=nw>+ Zuhause hinzufügen</div></div><nav class=tb><i></i><div><b>Strecke</b><b class=on>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Zuhause-2.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 4.35,
+     "claude": 4.35,
+     "zweit": null,
+     "mittel": 4.35
+    },
+    "abstand": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    }
+   },
+   {
+    "name": "Fahrplan-Tabelle",
+    "text": "Statt Liste mit Flaggen eine dichte Tabelle wie ein Fahrplan: Name, Weg, Antwortzeit, letzte Nutzung je Zeile, Standard oben.",
+    "marke": "",
+    "html": "<div class=\"s3v3\"><style>.s3v3{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s3v3 *{box-sizing:border-box;margin:0;padding:0}.s3v3 .h{font-family:var(--font-head)}.s3v3 .m{color:var(--mute)}.s3v3 .mo{font-family:var(--font-mono)}.s3v3 .w{color:var(--warn)}.s3v3 .a{color:var(--ac)}.s3v3 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s3v3 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s3v3 .t{padding:10px 18px 0;font:800 30px var(--font-head)}.s3v3 .tb3{margin:18px 18px 0;font-size:14px}.s3v3 .tb3 div{display:grid;grid-template-columns:1fr 64px 76px;padding:13px 0;border-bottom:1px solid var(--hair);align-items:baseline}.s3v3 .tb3 .hh{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:6px 0}.s3v3 .tb3 b{font-size:16px}.s3v3 .tb3 small{display:block;color:var(--mute);font-size:12px}.s3v3 .ad{margin:22px 18px 0;border:2px dashed var(--hair);border-radius:var(--radius);padding:16px;text-align:center;font-weight:700}.s3v3 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s3v3 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s3v3 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s3v3 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s3v3 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s3v3 .tb .on{color:var(--fg)}.s3v3 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Zuhause</div><div class=tb3><div class=hh><span>Ziel</span><span>Antwort</span><span>zuletzt</span></div><div><span><b>Wien 7. ★</b><small>FRITZ!Box 7590 · WireGuard</small></span><span class=mo>32 ms</span><span>heute 08:12</span></div><div><span><b>Grado</b><small>FRITZ!Box 6660 · IPSec</small></span><span class=mo>61 ms</span><span>2. Aug.</span></div><div><span><b>Büro</b><small>Raspberry Pi · WireGuard</small></span><span class=\"mo w\">aus</span><span>Fr 17:40</span></div></div><div class=ad>+ Neues Zuhause</div><nav class=tb><i></i><div><b>Strecke</b><b class=on>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Zuhause-3.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 4,
+     "summe": 4.05,
+     "claude": 4.05,
+     "zweit": null,
+     "mittel": 4.05
+    }
+   },
+   {
+    "name": "Türschilder",
+    "text": "Jedes Zuhause als eigenes Türschild mit Name, Adresse und Router, groß und mit Schrauben-Punkten; Antippen verbindet.",
+    "marke": "",
+    "html": "<div class=\"s3v4\"><style>.s3v4{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s3v4 *{box-sizing:border-box;margin:0;padding:0}.s3v4 .h{font-family:var(--font-head)}.s3v4 .m{color:var(--mute)}.s3v4 .mo{font-family:var(--font-mono)}.s3v4 .w{color:var(--warn)}.s3v4 .a{color:var(--ac)}.s3v4 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s3v4 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s3v4 .t{padding:10px 22px 0;font:800 30px var(--font-head)}.s3v4 .ds{margin:16px 22px 0;border:2px solid var(--line);border-radius:var(--radius);padding:16px 18px;position:relative}.s3v4 .ds:before,.s3v4 .ds:after{content:'';position:absolute;top:8px;width:6px;height:6px;border-radius:50%;background:var(--mute)}.s3v4 .ds:before{left:8px}.s3v4 .ds:after{right:8px}.s3v4 .ds b{font:800 24px/1.1 var(--font-head);display:block}.s3v4 .ds span{font-size:13px;color:var(--mute)}.s3v4 .ds em{display:block;font-style:normal;margin-top:8px;font-weight:700;color:var(--ac)}.s3v4 .ds.o{border-style:dashed}.s3v4 .ds.o em{color:var(--warn)}.s3v4 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s3v4 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s3v4 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s3v4 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s3v4 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s3v4 .tb .on{color:var(--fg)}.s3v4 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Meine Türen</div><div class=ds><b>Wien 7., Kaiserstraße</b><span>FRITZ!Box 7590 · WireGuard</span><em>bereit · 32 ms</em></div><div class=ds><b>Grado, Ferienwohnung</b><span>FRITZ!Box 6660 Cable · IPSec</span><em>bereit · 61 ms</em></div><div class=\"ds o\"><b>Büro Neubaugasse</b><span>Raspberry Pi · WireGuard</span><em>nicht erreichbar</em></div><div class=\"ds o\" style=\"text-align:center;color:var(--mute)\">+ neue Tür einrichten</div><nav class=tb><i></i><div><b>Strecke</b><b class=on>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Zuhause-4.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 5,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "summe": 4.2,
+     "claude": 4.2,
+     "zweit": null,
+     "mittel": 4.2
+    }
+   },
+   {
+    "name": "Schlüsselbund",
+    "text": "Die Zuhause hängen als Schlüsselanhänger an einem Ring; der Standard-Schlüssel ist größer, Antippen verbindet.",
+    "marke": "",
+    "html": "<div class=\"s3v5\"><style>.s3v5{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s3v5 *{box-sizing:border-box;margin:0;padding:0}.s3v5 .h{font-family:var(--font-head)}.s3v5 .m{color:var(--mute)}.s3v5 .mo{font-family:var(--font-mono)}.s3v5 .w{color:var(--warn)}.s3v5 .a{color:var(--ac)}.s3v5 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s3v5 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s3v5 .t{padding:10px 22px 0;font:800 30px var(--font-head)}.s3v5 .ring{margin:18px auto 0;width:70px;height:70px;border-radius:50%;border:var(--stroke) solid var(--line)}.s3v5 .tags{display:flex;justify-content:center;gap:14px;margin-top:-8px}.s3v5 .tg{width:104px;border:2px solid var(--line);border-radius:var(--radius);padding:30px 10px 14px;position:relative;background:var(--card);font-size:12px}.s3v5 .tg:before{content:'';position:absolute;top:8px;left:42px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}.s3v5 .tg b{display:block;font:700 17px/1.1 var(--font-head);margin-bottom:6px}.s3v5 .tg.big{width:130px;background:var(--ac);color:var(--on-ac);margin-top:-6px}.s3v5 .tg.off{transform:rotate(6deg);opacity:.75}.s3v5 .nt{margin:26px 22px 0;font-size:14px;color:var(--mute);border-top:1px solid var(--hair);padding-top:12px}.s3v5 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s3v5 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s3v5 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s3v5 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s3v5 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s3v5 .tb .on{color:var(--fg)}.s3v5 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Schlüsselbund</div><div class=ring></div><div class=tags><div class=tg style=\"transform:rotate(-6deg)\"><b>Grado</b>FRITZ!Box 6660<br>61 ms</div><div class=\"tg big\"><b>Wien 7.</b>FRITZ!Box 7590<br>32 ms · Standard</div><div class=\"tg off\"><b>Büro</b>Raspberry Pi<br>aus</div></div><div class=nt>Schlüssel antippen = verbinden. Lange drücken = bearbeiten. Neuer Schlüssel über „+“ oben.</div><nav class=tb><i></i><div><b>Strecke</b><b class=on>Zuhause</b><b>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Zuhause-5.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 3,
+     "B": 3,
+     "C": 3,
+     "D": 2,
+     "E": 5,
+     "F": 2,
+     "summe": 3.2,
+     "claude": 3.2,
+     "zweit": null,
+     "mittel": 3.2
+    }
+   }
+  ]
+ },
+ {
+  "key": "Einrichten",
+  "titel": "Einrichten (QR/FRITZ!Box)",
+  "varianten": [
+   {
+    "name": "So macht es der Marktführer: Konto anlegen, dann iOS-Abfrage",
+    "text": "Nachzeichnung: Begrüßung mit Bildfläche, Knöpfe Registrieren/Anmelden (Konto Pflicht), danach die iOS-Abfrage „VPN-Konfiguration hinzufügen“.",
+    "marke": "marktfuehrer",
+    "html": "<div class=\"s4v1\"><style>.s4v1{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s4v1 *{box-sizing:border-box;margin:0;padding:0}.s4v1 .h{font-family:var(--font-head)}.s4v1 .m{color:var(--mute)}.s4v1 .mo{font-family:var(--font-mono)}.s4v1 .w{color:var(--warn)}.s4v1 .a{color:var(--ac)}.s4v1 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s4v1 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s4v1 .il{margin:20px 20px 0;height:280px;border-radius:24px;background:var(--card)}.s4v1 .t{text-align:center;font-size:28px;font-weight:700;margin-top:22px}.s4v1 .t+p{text-align:center;color:var(--mute);font-size:15px;margin:8px 40px 0}.s4v1 .b1,.s4v1 .b2{margin:12px 24px 0;height:52px;border-radius:26px;text-align:center;line-height:52px;font-weight:700}.s4v1 .b1{background:var(--ac);color:var(--on-ac);margin-top:26px}.s4v1 .b2{border:2px solid var(--hair)}.s4v1 .dm{position:absolute;inset:0;background:rgba(0,0,0,.45)}.s4v1 .al{position:absolute;left:58px;right:58px;top:320px;background:var(--card);border-radius:14px;text-align:center;font-size:14px;overflow:hidden}.s4v1 .al p{padding:16px 14px}.s4v1 .al div{display:flex;border-top:1px solid var(--hair)}.s4v1 .al span{flex:1;padding:11px 0;color:var(--ac)}.s4v1 .al span+span{border-left:1px solid var(--hair);font-weight:700}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=il></div><div class=t>Willkommen</div><p>Sicher surfen mit einem Tipp</p><div class=b1>Registrieren</div><div class=b2>Anmelden</div><div class=dm></div><div class=al><p><b>„App“ möchte VPN-Konfigurationen hinzufügen</b><br>Alle Netzwerkaktivitäten können über VPN gefiltert werden.</p><div><span>Nicht erlauben</span><span>Erlauben</span></div></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Einrichten-1.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "abstand": {
+     "a": "gleich",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "gleich",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Geführte Strecke mit vier Halten",
+    "text": "Statt Konto: Einrichtung als Linie mit vier Haltestellen; der aktuelle Halt zeigt den genauen Menüweg in der FRITZ!Box als Kästchen, darunter Sucher für den QR-Code.",
+    "marke": "empfehlung",
+    "html": "<div class=\"s4v2\"><style>.s4v2{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s4v2 *{box-sizing:border-box;margin:0;padding:0}.s4v2 .h{font-family:var(--font-head)}.s4v2 .m{color:var(--mute)}.s4v2 .mo{font-family:var(--font-mono)}.s4v2 .w{color:var(--warn)}.s4v2 .a{color:var(--ac)}.s4v2 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s4v2 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s4v2 .hd{padding:8px 22px 0}.s4v2 .hd h1{font:800 28px/1.05 var(--font-head);margin-top:4px}.s4v2 .sp{position:relative;margin:20px 22px 0;padding-left:40px}.s4v2 .sp:before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:var(--stroke);background:var(--hair);border-radius:6px}.s4v2 .sp:after{content:'';position:absolute;left:10px;top:8px;height:52px;width:var(--stroke);background:var(--ac);border-radius:6px}.s4v2 .s{position:relative;padding:0 0 16px;font-size:14px;color:var(--mute)}.s4v2 .s:before{content:'';position:absolute;left:-38px;top:0;width:22px;height:22px;border-radius:50%;border:4px solid var(--hair);background:var(--bg);box-sizing:border-box}.s4v2 .s.ok:before{background:var(--ac);border-color:var(--ac)}.s4v2 .s.on{color:var(--fg)}.s4v2 .s.on:before{border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}.s4v2 .s b{display:block;font-size:16px;color:var(--fg)}.s4v2 .mp{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px;font-size:12px;font-weight:700}.s4v2 .mp span{border:1.5px solid var(--line);border-radius:3px;padding:3px 6px}.s4v2 .mp i{font-style:normal;color:var(--mute);padding-top:3px}.s4v2 .qr{margin:4px 22px 0 62px;height:170px;border-radius:var(--radius);background:var(--card);position:relative}.s4v2 .qr i{position:absolute;width:34px;height:34px;border:0 solid var(--ac)}.s4v2 .alt{position:absolute;left:22px;right:22px;bottom:178px;font-size:14px;text-align:center;color:var(--mute)}.s4v2 .alt b{color:var(--fg)}.s4v2 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s4v2 .go small{font:600 13px var(--font)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">Einrichten · Halt 2 von 4</div><h1 class=h>FRITZ!Box 7590 mit dem iPhone verbinden</h1></div><div class=sp><div class=\"s ok\"><b>fritz.box öffnen</b>am Computer im Heimnetz – erledigt</div><div class=\"s on\"><b>WireGuard-Zugang anlegen</b><div class=mp><span>Internet</span><i>›</i><span>Freigaben</span><i>›</i><span>VPN (WireGuard)</span><i>›</i><span>Verbindung hinzufügen</span></div>„Einzelgerät“ wählen, Name „iPhone Anna“.</div><div class=s><b>QR-Code scannen</b>der am Computer angezeigt wird</div><div class=s><b>Probe-Verbindung</b>wir prüfen, ob Zuhause antwortet</div></div><div class=qr><i style=\"left:14px;top:14px;border-width:4px 0 0 4px\"></i><i style=\"right:14px;top:14px;border-width:4px 4px 0 0\"></i><i style=\"left:14px;bottom:14px;border-width:0 0 4px 4px\"></i><i style=\"right:14px;bottom:14px;border-width:0 4px 4px 0\"></i></div><div class=alt>Kein QR-Code? <b>IPSec-Daten eintippen</b></div><div class=go><span>QR-Code scannen</span><small>Halt 3 →</small></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Einrichten-2.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "summe": 4.5,
+     "claude": 4.5,
+     "zweit": null,
+     "mittel": 4.5
+    },
+    "abstand": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Router zuerst wählen",
+    "text": "Erster Schritt fragt nach dem Router zu Hause, große Zeilen mit dem passenden Weg (WireGuard-QR, IPSec, Datei), ohne Konto.",
+    "marke": "",
+    "html": "<div class=\"s4v3\"><style>.s4v3{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s4v3 *{box-sizing:border-box;margin:0;padding:0}.s4v3 .h{font-family:var(--font-head)}.s4v3 .m{color:var(--mute)}.s4v3 .mo{font-family:var(--font-mono)}.s4v3 .w{color:var(--warn)}.s4v3 .a{color:var(--ac)}.s4v3 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s4v3 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s4v3 .hd{padding:10px 22px 0}.s4v3 .hd h1{font:800 30px/1.05 var(--font-head);margin-top:6px}.s4v3 .rw{margin:0 22px;padding:16px 0;border-bottom:1px solid var(--hair);display:grid;grid-template-columns:1fr 20px;align-items:center}.s4v3 .rw b{font-size:18px;display:block}.s4v3 .rw span{font-size:13px;color:var(--mute)}.s4v3 .rw:first-of-type{margin-top:22px;border-top:2px solid var(--line)}.s4v3 .rw em{font-style:normal;font-size:20px;color:var(--mute)}.s4v3 .rw .tg{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--ac);margin-left:6px}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">Einrichten · 1 von 3</div><h1 class=h>Welcher Router steht bei Ihnen zu Hause?</h1></div><div class=rw><div><b>FRITZ!Box<span class=tg>EMPFOHLEN</span></b><span>QR-Code, ab FRITZ!OS 7.50 · ca. 3 Minuten</span></div><em>›</em></div><div class=rw><div><b>Anderer Router</b><span>Speedport, Vodafone Station … · IPSec / IKEv2</span></div><em>›</em></div><div class=rw><div><b>Eigener Server</b><span>WireGuard-Datei oder QR-Code</span></div><em>›</em></div><div class=rw><div><b>Weiß ich nicht</b><span>So finden Sie es am Gerät heraus</span></div><em>›</em></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Einrichten-3.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 5,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 5,
+     "summe": 4.1,
+     "claude": 4.1,
+     "zweit": null,
+     "mittel": 4.1
+    }
+   },
+   {
+    "name": "Kamera zuerst",
+    "text": "Der Sucher füllt den Bildschirm, die Anleitung liegt als Streifen unten; für alle, die den QR-Code schon vor sich haben.",
+    "marke": "",
+    "html": "<div class=\"s4v4\"><style>.s4v4{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s4v4 *{box-sizing:border-box;margin:0;padding:0}.s4v4 .h{font-family:var(--font-head)}.s4v4 .m{color:var(--mute)}.s4v4 .mo{font-family:var(--font-mono)}.s4v4 .w{color:var(--warn)}.s4v4 .a{color:var(--ac)}.s4v4 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s4v4 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s4v4{background:var(--fg)}.s4v4 .sb{color:var(--bg)}.s4v4 .vf{position:absolute;left:55px;top:200px;width:280px;height:280px}.s4v4 .vf i{position:absolute;width:50px;height:50px;border:0 solid var(--ac2)}.s4v4 .tx{position:absolute;top:120px;left:0;right:0;text-align:center;color:var(--bg);font:700 20px var(--font-head)}.s4v4 .pn{position:absolute;left:0;right:0;bottom:0;height:270px;background:var(--bg);border-radius:var(--radius) var(--radius) 0 0;padding:20px 22px}.s4v4 .pn b{font:800 22px var(--font-head)}.s4v4 .pn ol{margin:12px 0 0 18px;font-size:14px;line-height:1.6}.s4v4 .pn .m{margin-top:14px;font-size:13px}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=tx>QR-Code der FRITZ!Box in den Rahmen halten</div><div class=vf><i style=\"left:0;top:0;border-width:5px 0 0 5px\"></i><i style=\"right:0;top:0;border-width:5px 5px 0 0\"></i><i style=\"left:0;bottom:0;border-width:0 0 5px 5px\"></i><i style=\"right:0;bottom:0;border-width:0 5px 5px 0\"></i></div><div class=pn><b>Wo finde ich den QR-Code?</b><ol><li>fritz.box am Computer öffnen</li><li>Internet › Freigaben › VPN (WireGuard)</li><li>„Verbindung hinzufügen“ › Einzelgerät</li></ol><p class=m>Keinen Code? IPSec-Daten eintippen ›</p></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Einrichten-4.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 4,
+     "summe": 4.05,
+     "claude": 4.05,
+     "zweit": null,
+     "mittel": 4.05
+    }
+   },
+   {
+    "name": "IPSec-Formular mit Fundstellen",
+    "text": "Für Router ohne QR-Code: vier Felder, unter jedem steht, wo der Wert in der FRITZ!Box steht.",
+    "marke": "",
+    "html": "<div class=\"s4v5\"><style>.s4v5{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s4v5 *{box-sizing:border-box;margin:0;padding:0}.s4v5 .h{font-family:var(--font-head)}.s4v5 .m{color:var(--mute)}.s4v5 .mo{font-family:var(--font-mono)}.s4v5 .w{color:var(--warn)}.s4v5 .a{color:var(--ac)}.s4v5 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s4v5 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s4v5 .hd{padding:10px 22px 0}.s4v5 .hd h1{font:800 26px/1.1 var(--font-head);margin-top:6px}.s4v5 .f{margin:18px 22px 0}.s4v5 .f label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.s4v5 .f div{margin-top:6px;border:2px solid var(--line);border-radius:var(--radius);padding:11px 12px;font-size:16px}.s4v5 .f p{font-size:12px;color:var(--mute);margin-top:4px}.s4v5 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s4v5 .go small{font:600 13px var(--font)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">IPSec · FRITZ!Box ohne WireGuard</div><h1 class=h>Zugangsdaten eintragen</h1></div><div class=f><label>Server</label><div class=mo>x7k2abc9.myfritz.net</div><p>FRITZ!Box: Internet › MyFRITZ!-Konto › „Ihre MyFRITZ!-Adresse“</p></div><div class=f><label>Konto</label><div>anna</div><p>System › FRITZ!Box-Benutzer › Ihr Benutzername</p></div><div class=f><label>Kennwort</label><div>••••••••••</div><p>Kennwort dieses Benutzers</p></div><div class=f><label>Gemeinsamer Schlüssel</label><div>••••••••••••••</div><p>Benutzer › VPN › „Shared Secret“</p></div><div class=go><span>Speichern und prüfen</span><small>→</small></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Einrichten-5.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 3,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 3,
+     "F": 4,
+     "summe": 3.6,
+     "claude": 3.6,
+     "zweit": null,
+     "mittel": 3.6
+    }
+   }
+  ]
+ },
+ {
+  "key": "Tagebuch",
+  "titel": "Tagebuch",
+  "varianten": [
+   {
+    "name": "So macht es der Marktführer: Verbindungsdetails",
+    "text": "Nachzeichnung: Der Marktführer hat kein Tagebuch; am nächsten kommt die Verbindungsansicht mit Laufzeit, Server, Kacheln für Daten und einer Standard-Kurve.",
+    "marke": "marktfuehrer",
+    "html": "<div class=\"s5v1\"><style>.s5v1{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s5v1 *{box-sizing:border-box;margin:0;padding:0}.s5v1 .h{font-family:var(--font-head)}.s5v1 .m{color:var(--mute)}.s5v1 .mo{font-family:var(--font-mono)}.s5v1 .w{color:var(--warn)}.s5v1 .a{color:var(--ac)}.s5v1 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s5v1 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s5v1 .t{text-align:center;margin-top:14px}.s5v1 .t b{display:block;font-size:22px;color:var(--ac)}.s5v1 .t span{color:var(--mute);font-size:14px}.s5v1 .tm{text-align:center;font-size:44px;font-weight:700;margin-top:18px}.s5v1 .gr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 20px 0}.s5v1 .gr div{border-radius:16px;background:var(--card);padding:14px}.s5v1 .gr b{font-size:22px;display:block}.s5v1 .gr span{font-size:12px;color:var(--mute)}.s5v1 .ch{margin:18px 20px 0;border-radius:16px;background:var(--card);padding:14px}.s5v1 .bt{margin:18px 40px 0;height:50px;border-radius:26px;border:2px solid var(--hair);text-align:center;line-height:48px;font-weight:700}.s5v1 .ft{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;padding-top:10px}.s5v1 .ft b{flex:1;text-align:center;font-size:10px;font-weight:500;color:var(--mute)}.s5v1 .ft b:before{content:'';display:block;width:22px;height:22px;margin:0 auto 4px;border:2px solid currentColor;border-radius:7px}.s5v1 .ft .on{color:var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t><b>Geschützt</b><span>Deutschland #847 · NordLynx</span></div><div class=tm>01:23:45</div><div class=gr><div><b>184 MB</b><span>Empfangen</span></div><div><b>12 MB</b><span>Gesendet</span></div></div><div class=ch><svg width=310 height=120><polyline points=\"0,90 40,70 80,80 120,40 160,55 200,30 240,50 280,20 310,35\" style=\"fill:none;stroke:var(--ac);stroke-width:3\"/></svg></div><div class=bt>Trennen</div><nav class=ft><b>Start</b><b>Geräte</b><b>Schutz</b><b class=on>Profil</b></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Tagebuch-1.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "abstand": {
+     "a": "gleich",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "gleich",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Wochen-Tagesbänder und Fahrtenbuch",
+    "text": "Eigenes Diagramm: je Wochentag ein 24-Stunden-Band, geschützte Zeiten als dicke Linie, ungeschützte fremde WLANs als Warnstriche; darunter die Einträge von heute wie ein Fahrtenbuch.",
+    "marke": "empfehlung",
+    "html": "<div class=\"s5v2\"><style>.s5v2{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s5v2 *{box-sizing:border-box;margin:0;padding:0}.s5v2 .h{font-family:var(--font-head)}.s5v2 .m{color:var(--mute)}.s5v2 .mo{font-family:var(--font-mono)}.s5v2 .w{color:var(--warn)}.s5v2 .a{color:var(--ac)}.s5v2 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s5v2 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s5v2 .hd{padding:8px 22px 0}.s5v2 .hd h1{font:800 27px/1.08 var(--font-head);margin-top:4px}.s5v2 .hd h1 em{font-style:normal;color:var(--ac)}.s5v2 .wk{margin:18px 22px 0}.s5v2 .d{display:grid;grid-template-columns:28px 1fr;align-items:center;height:22px;font-size:12px;font-weight:700;color:var(--mute)}.s5v2 .d i{display:block;height:2px;background:var(--hair);position:relative}.s5v2 .d u,.s5v2 .d s{position:absolute;top:-2px;height:var(--stroke);border-radius:4px;background:var(--ac)}.s5v2 .d s{background:repeating-linear-gradient(90deg,var(--warn) 0 3px,transparent 3px 7px);border-radius:0}.s5v2 .ax{display:flex;justify-content:space-between;margin-left:28px;font-size:10px;color:var(--mute);margin-top:2px}.s5v2 .ls{margin:18px 22px 0;border-top:2px solid var(--line)}.s5v2 .e{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}.s5v2 .e .mo{font-size:12px;padding-top:2px}.s5v2 .e b{display:block}.s5v2 .e span{font-size:12px;color:var(--mute)}.s5v2 .ft2{position:absolute;left:22px;right:22px;bottom:100px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between}.s5v2 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s5v2 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s5v2 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s5v2 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s5v2 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s5v2 .tb .on{color:var(--fg)}.s5v2 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">Tagebuch · 8.–14. Dezember</div><h1 class=h>Diese Woche <em>11 von 12</em> fremden WLANs geschützt.</h1></div><div class=wk><div class=d>Mo<i><u style=\"left:30%;width:6%\"></u><u style=\"left:70%;width:5%\"></u></i></div><div class=d>Di<i><u style=\"left:31%;width:5%\"></u></i></div><div class=d>Mi<i><u style=\"left:30%;width:7%\"></u><u style=\"left:52%;width:4%\"></u><u style=\"left:71%;width:6%\"></u></i></div><div class=d>Do<i><s style=\"left:48%;width:3%\"></s><u style=\"left:51%;width:5%\"></u></i></div><div class=d>Fr<i><u style=\"left:33%;width:30%\"></u></i></div><div class=d>Sa<i></i></div><div class=d>So<i><u style=\"left:34%;width:4%\"></u><u style=\"left:50%;width:7%\"></u></i></div><div class=ax><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div></div><div class=ls><div class=\"k m\" style=\"padding-top:8px\">Heute, Sonntag</div><div class=e><span class=mo>14:32–</span><div><b>Café am Naschmarkt</b><span>offen · Auto-Schutz an · 42 MB</span></div></div><div class=e><span class=mo>12:05–12:41</span><div><b>ÖBB Railjet</b><span>mit Anmeldeseite · geschützt · 184 MB</span></div></div><div class=e><span class=mo>08:00–11:50</span><div><b>Zuhause-Wien-5G</b><span>vertraut · kein Tunnel nötig</span></div></div></div><div class=ft2><span>Nur auf diesem iPhone gespeichert</span><span>Als Tabelle teilen ›</span></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b class=on>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Tagebuch-2.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 4.35,
+     "claude": 4.35,
+     "zweit": null,
+     "mittel": 4.35
+    },
+    "abstand": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    }
+   },
+   {
+    "name": "Monatskalender mit Punkten",
+    "text": "Statt Laufzeit-Uhr ein Monatsraster: je Tag ein Punkt (voll = geschützt, Ring = ungeschützt), Tag antippen zeigt die WLANs.",
+    "marke": "",
+    "html": "<div class=\"s5v3\"><style>.s5v3{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s5v3 *{box-sizing:border-box;margin:0;padding:0}.s5v3 .h{font-family:var(--font-head)}.s5v3 .m{color:var(--mute)}.s5v3 .mo{font-family:var(--font-mono)}.s5v3 .w{color:var(--warn)}.s5v3 .a{color:var(--ac)}.s5v3 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s5v3 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s5v3 .t{padding:10px 22px 0;font:800 28px var(--font-head)}.s5v3 .cal{display:grid;grid-template-columns:repeat(7,1fr);margin:18px 16px 0;row-gap:12px;text-align:center;font-size:13px}.s5v3 .cal .w{color:var(--mute);font-size:11px;font-weight:700}.s5v3 .cal i{display:block;width:10px;height:10px;border-radius:50%;margin:4px auto 0;background:var(--ac)}.s5v3 .cal i.o{background:none;border:2px solid var(--warn)}.s5v3 .cal i.n{background:none}.s5v3 .dy{margin:22px 22px 0;border-top:2px solid var(--line);padding-top:10px;font-size:14px}.s5v3 .dy p{padding:8px 0;border-bottom:1px solid var(--hair)}.s5v3 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s5v3 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s5v3 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s5v3 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s5v3 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s5v3 .tb .on{color:var(--fg)}.s5v3 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Dezember</div><div class=cal><span class=w>M</span><span class=w>D</span><span class=w>M</span><span class=w>D</span><span class=w>F</span><span class=w>S</span><span class=w>S</span><span>1<i class=></i></span><span>2<i class=></i></span><span>3<i class=></i></span><span>4<i class=o></i></span><span>5<i class=></i></span><span>6<i class=n></i></span><span>7<i class=></i></span><span>8<i class=></i></span><span>9<i class=></i></span><span>10<i class=></i></span><span>11<i class=o></i></span><span>12<i class=n></i></span><span>13<i class=></i></span><span>14<i class=></i></span></div><div class=dy><b>Sonntag, 14.</b><p>Café am Naschmarkt · geschützt · 42 MB</p><p>ÖBB Railjet · geschützt · 184 MB</p></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b class=on>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Tagebuch-3.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 4,
+     "summe": 3.8,
+     "claude": 3.8,
+     "zweit": null,
+     "mittel": 3.8
+    }
+   },
+   {
+    "name": "Große Zahl, dann Liste",
+    "text": "Eine große Zahl der geschützten Daten im Monat, darunter die letzten Orte als schlichte Liste mit Uhrzeit.",
+    "marke": "",
+    "html": "<div class=\"s5v4\"><style>.s5v4{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s5v4 *{box-sizing:border-box;margin:0;padding:0}.s5v4 .h{font-family:var(--font-head)}.s5v4 .m{color:var(--mute)}.s5v4 .mo{font-family:var(--font-mono)}.s5v4 .w{color:var(--warn)}.s5v4 .a{color:var(--ac)}.s5v4 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s5v4 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s5v4 .k1{padding:14px 22px 0}.s5v4 .n{font:800 88px/0.9 var(--font-head);margin:8px 22px 0;color:var(--ac)}.s5v4 .n small{font-size:28px;color:var(--fg)}.s5v4 .u{margin:8px 22px 0;font-size:15px}.s5v4 .ls{margin:26px 22px 0;border-top:2px solid var(--line)}.s5v4 .ls p{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px}.s5v4 .ls span{color:var(--mute)}.s5v4 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s5v4 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s5v4 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s5v4 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s5v4 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s5v4 .tb .on{color:var(--fg)}.s5v4 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=\"k1 k m\">Dezember bisher</div><div class=n>3,4<small> GB</small></div><div class=u>über Ihre eigene Leitung geschützt, in 23 fremden WLANs.</div><div class=ls><p><b>Café am Naschmarkt</b><span>heute 14:32</span></p><p><b>ÖBB Railjet</b><span>heute 12:05</span></p><p><b>Hotel Kärntnerhof</b><span>Do 21:10</span></p><p><b>Flughafen Wien</b><span>Mo 06:40</span></p></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b class=on>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Tagebuch-4.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 5,
+     "C": 4,
+     "D": 3,
+     "E": 3,
+     "F": 4,
+     "summe": 3.9,
+     "claude": 3.9,
+     "zweit": null,
+     "mittel": 3.9
+    }
+   },
+   {
+    "name": "Nach Orten gruppiert",
+    "text": "Statt Zeitachse nach Orten: wie oft dort, wie viel geschützt, ob es je ungeschützt war; gut, um vertraute WLANs zu erkennen.",
+    "marke": "",
+    "html": "<div class=\"s5v5\"><style>.s5v5{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s5v5 *{box-sizing:border-box;margin:0;padding:0}.s5v5 .h{font-family:var(--font-head)}.s5v5 .m{color:var(--mute)}.s5v5 .mo{font-family:var(--font-mono)}.s5v5 .w{color:var(--warn)}.s5v5 .a{color:var(--ac)}.s5v5 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s5v5 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s5v5 .t{padding:10px 22px 0;font:800 28px var(--font-head)}.s5v5 .o{margin:0 22px;padding:14px 0;border-bottom:1px solid var(--hair)}.s5v5 .o:first-of-type{margin-top:16px;border-top:2px solid var(--line)}.s5v5 .o b{font-size:17px}.s5v5 .o div{display:flex;gap:3px;margin-top:8px}.s5v5 .o i{width:14px;height:8px;background:var(--ac);border-radius:2px}.s5v5 .o i.x{background:var(--warn)}.s5v5 .o span{font-size:12px;color:var(--mute)}.s5v5 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s5v5 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s5v5 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s5v5 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s5v5 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s5v5 .tb .on{color:var(--fg)}.s5v5 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Orte</div><div class=o><b>Café am Naschmarkt</b><div><i></i><i></i><i></i><i></i></div><span>4× · immer geschützt</span></div><div class=o><b>ÖBB Railjet</b><div><i></i><i></i><i class=x></i><i></i><i></i><i></i></div><span>6× · 1× ungeschützt (Anmeldeseite)</span></div><div class=o><b>Hotel Kärntnerhof</b><div><i></i><i></i></div><span>2× · immer geschützt</span></div><div class=o><b>Büro Neubaugasse</b><div><i class=x></i><i class=x></i><i class=x></i></div><span>3× · nie geschützt – als vertraut merken?</span></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b class=on>Tagebuch</b><b>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Tagebuch-5.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 3.9,
+     "claude": 3.9,
+     "zweit": null,
+     "mittel": 3.9
+    }
+   }
+  ]
+ },
+ {
+  "key": "Profil",
+  "titel": "Profil / Einstellungen",
+  "varianten": [
+   {
+    "name": "So macht es der Marktführer: Konto und Einstellungsliste",
+    "text": "Nachzeichnung: Konto-Kopf mit E-Mail und Abo-Laufzeit, darunter Zeilen mit Symbol im Kreis: Auto-Verbinden, Kill Switch, Protokoll, Bedrohungsschutz, Hilfe, Abmelden.",
+    "marke": "marktfuehrer",
+    "html": "<div class=\"s6v1\"><style>.s6v1{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s6v1 *{box-sizing:border-box;margin:0;padding:0}.s6v1 .h{font-family:var(--font-head)}.s6v1 .m{color:var(--mute)}.s6v1 .mo{font-family:var(--font-mono)}.s6v1 .w{color:var(--warn)}.s6v1 .a{color:var(--ac)}.s6v1 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s6v1 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s6v1 .t{padding:8px 20px 0;font-size:28px;font-weight:700}.s6v1 .ac{margin:14px 20px 0;border-radius:16px;background:var(--card);padding:16px;display:flex;gap:12px;align-items:center}.s6v1 .ac i{width:44px;height:44px;border-radius:50%;background:var(--hair)}.s6v1 .ac span{font-size:13px;color:var(--mute)}.s6v1 .gp{margin:16px 20px 0;border-radius:16px;background:var(--card)}.s6v1 .r{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--hair);font-size:15px}.s6v1 .r i{width:30px;height:30px;border-radius:50%;background:var(--ac)}.s6v1 .r em{margin-left:auto;font-style:normal;color:var(--mute)}.s6v1 .ft{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;padding-top:10px}.s6v1 .ft b{flex:1;text-align:center;font-size:10px;font-weight:500;color:var(--mute)}.s6v1 .ft b:before{content:'';display:block;width:22px;height:22px;margin:0 auto 4px;border:2px solid currentColor;border-radius:7px}.s6v1 .ft .on{color:var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Profil</div><div class=ac><i></i><div><b>a***@mail.at</b><br><span>Abo aktiv bis 14.12.2027</span></div></div><div class=gp><div class=r><i></i>Automatisch verbinden<em>›</em></div><div class=r><i></i>Kill Switch<em>›</em></div><div class=r><i></i>VPN-Protokoll<em>›</em></div><div class=r><i></i>Bedrohungsschutz<em>›</em></div><div class=r><i></i>Benachrichtigungen<em>›</em></div></div><div class=gp><div class=r><i></i>Hilfe<em>›</em></div><div class=r><i></i>Abmelden<em>›</em></div></div><nav class=ft><b>Start</b><b>Geräte</b><b>Schutz</b><b class=on>Profil</b></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Profil-1.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "abstand": {
+     "a": "gleich",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "gleich",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Regeln in Sätzen",
+    "text": "Statt Symbol-Zeilen und Konto: die Automatik steht als ganze Sätze mit Schalter, vertraute WLANs als Etiketten, Sprache als acht Kürzel, darunter „kein Konto, alles bleibt auf dem iPhone“.",
+    "marke": "empfehlung",
+    "html": "<div class=\"s6v2\"><style>.s6v2{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s6v2 *{box-sizing:border-box;margin:0;padding:0}.s6v2 .h{font-family:var(--font-head)}.s6v2 .m{color:var(--mute)}.s6v2 .mo{font-family:var(--font-mono)}.s6v2 .w{color:var(--warn)}.s6v2 .a{color:var(--ac)}.s6v2 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s6v2 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s6v2 .hd{padding:8px 22px 0}.s6v2 .hd h1{font:800 32px var(--font-head)}.s6v2 .sc{margin:16px 22px 0;border-top:2px solid var(--line);padding-top:8px}.s6v2 .sc>.k{color:var(--mute);margin-bottom:4px}.s6v2 .rl{display:grid;grid-template-columns:1fr 54px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:15px}.s6v2 .sw{width:54px;height:30px;position:relative}.s6v2 .sw:before{content:'';position:absolute;left:4px;right:4px;top:12px;height:var(--stroke);border-radius:4px;background:var(--hair)}.s6v2 .sw:after{content:'';position:absolute;left:0;top:5px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--mute);box-sizing:border-box}.s6v2 .sw.on:before{background:var(--ac)}.s6v2 .sw.on:after{left:auto;right:0;border-color:var(--ac);background:var(--ac)}.s6v2 .tg{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}.s6v2 .tg span{border:1.5px solid var(--line);border-radius:var(--radius);padding:5px 9px;font-size:13px;font-weight:600}.s6v2 .tg .ad{border-style:dashed;color:var(--mute)}.s6v2 .lg{display:flex;gap:4px;padding:10px 0 4px}.s6v2 .lg span{flex:1;text-align:center;padding:7px 0;font-size:13px;font-weight:700;border:1.5px solid var(--hair);border-radius:var(--radius)}.s6v2 .lg .on{background:var(--fg);color:var(--bg);border-color:var(--fg)}.s6v2 .pl{display:flex;justify-content:space-between;font-size:14px;padding:10px 0}.s6v2 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s6v2 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s6v2 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s6v2 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s6v2 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s6v2 .tb .on{color:var(--fg)}.s6v2 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><h1 class=h>Ich</h1></div><div class=sc><div class=k>Auto-Schutz</div><div class=rl><span>Tunnel <b>von selbst starten</b>, sobald ich in einem WLAN bin, das nicht vertraut ist.</span><i class=\"sw on\"></i></div><div class=rl><span>Auch im <b>Mobilfunk</b> nach Hause tunneln.</span><i class=sw></i></div></div><div class=sc><div class=k>Vertraute WLANs · kein Tunnel</div><div class=tg><span>Zuhause-Wien-5G</span><span>Büro Neubaugasse</span><span>Oma Linz</span><span class=ad>+ hinzufügen</span></div></div><div class=sc><div class=k>Sprache · wie das iPhone (Deutsch)</div><div class=lg><span class=on>DE</span><span>EN</span><span>FR</span><span>ES</span><span>IT</span><span>PT</span><span>NL</span><span>PL</span></div></div><div class=sc><div class=pl><span><b>Heimtunnel Plus</b> · einmal gekauft am 3.12.</span><span class=m>›</span></div><div class=pl style=\"padding-top:0\"><span class=m>Kein Konto. Alles bleibt auf diesem iPhone.</span><span class=m>Datenblatt ›</span></div></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b class=on>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Profil-2.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 4.6,
+     "claude": 4.6,
+     "zweit": null,
+     "mittel": 4.6
+    },
+    "abstand": {
+     "a": "anders",
+     "b": "anders",
+     "c": "gleich",
+     "d": "anders",
+     "e": "anders",
+     "f": "anders"
+    }
+   },
+   {
+    "name": "DIP-Schalter wie am Gerät",
+    "text": "Die Einstellungen als Reihe kleiner Kipp-Schalter mit Nummer, wie hinten an einem Gerät; Erklärung je Schalter darunter.",
+    "marke": "",
+    "html": "<div class=\"s6v3\"><style>.s6v3{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s6v3 *{box-sizing:border-box;margin:0;padding:0}.s6v3 .h{font-family:var(--font-head)}.s6v3 .m{color:var(--mute)}.s6v3 .mo{font-family:var(--font-mono)}.s6v3 .w{color:var(--warn)}.s6v3 .a{color:var(--ac)}.s6v3 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s6v3 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s6v3 .t{padding:10px 22px 0;font:800 30px var(--font-head)}.s6v3 .dp{display:flex;gap:10px;margin:20px 22px 0;padding:14px;border:2px solid var(--line);border-radius:var(--radius)}.s6v3 .dp div{flex:1;text-align:center;font-size:11px;font-weight:700}.s6v3 .dp i{display:block;height:56px;border:2px solid var(--line);border-radius:3px;margin-bottom:6px;position:relative}.s6v3 .dp i:after{content:'';position:absolute;left:3px;right:3px;height:22px;top:3px;background:var(--ac);border-radius:2px}.s6v3 .dp i.off:after{top:auto;bottom:3px;background:var(--mute)}.s6v3 .ex{margin:16px 22px 0;font-size:14px}.s6v3 .ex p{padding:9px 0;border-bottom:1px solid var(--hair)}.s6v3 .ex b{display:inline-block;width:24px}.s6v3 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s6v3 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s6v3 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s6v3 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s6v3 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s6v3 .tb .on{color:var(--fg)}.s6v3 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Schalter</div><div class=dp><div><i></i>1</div><div><i class=off></i>2</div><div><i></i>3</div><div><i class=off></i>4</div></div><div class=ex><p><b>1</b>Auto-Schutz in fremden WLANs – an</p><p><b>2</b>Auch im Mobilfunk – aus</p><p><b>3</b>Tagebuch führen – an</p><p><b>4</b>Hinweis bei offenem WLAN – aus</p></div><div class=ex style=\"margin-top:22px\"><p><b>›</b>Vertraute WLANs (3)</p><p><b>›</b>Sprache: wie das iPhone</p><p><b>›</b>Heimtunnel Plus</p></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b class=on>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Profil-3.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 3,
+     "B": 3,
+     "C": 3,
+     "D": 2,
+     "E": 5,
+     "F": 3,
+     "summe": 3.3,
+     "claude": 3.3,
+     "zweit": null,
+     "mittel": 3.3
+    }
+   },
+   {
+    "name": "Eine Frage statt vieler Schalter",
+    "text": "Die wichtigste Einstellung als Frage mit drei großen Antworten; alles andere kleiner darunter.",
+    "marke": "",
+    "html": "<div class=\"s6v4\"><style>.s6v4{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s6v4 *{box-sizing:border-box;margin:0;padding:0}.s6v4 .h{font-family:var(--font-head)}.s6v4 .m{color:var(--mute)}.s6v4 .mo{font-family:var(--font-mono)}.s6v4 .w{color:var(--warn)}.s6v4 .a{color:var(--ac)}.s6v4 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s6v4 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s6v4 .q{padding:12px 22px 0;font:800 28px/1.1 var(--font-head)}.s6v4 .op{margin:18px 22px 0}.s6v4 .op div{border:2px solid var(--hair);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}.s6v4 .op b{display:block;font-size:17px}.s6v4 .op span{font-size:13px;color:var(--mute)}.s6v4 .op .on{border-color:var(--ac);box-shadow:inset 6px 0 0 var(--ac)}.s6v4 .mn{margin:14px 22px 0;font-size:14px}.s6v4 .mn p{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--hair)}.s6v4 .mn span{color:var(--mute)}.s6v4 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s6v4 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s6v4 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s6v4 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s6v4 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s6v4 .tb .on{color:var(--fg)}.s6v4 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=q>Wann soll der Tunnel von selbst starten?</div><div class=op><div class=on><b>In fremden WLANs</b><span>Café, Hotel, Zug – zu Hause und im Büro nicht</span></div><div><b>Immer</b><span>auch im Mobilfunk</span></div><div><b>Nie</b><span>nur wenn ich tippe</span></div></div><div class=mn><p>Vertraute WLANs<span>3 ›</span></p><p>Sprache<span>wie das iPhone ›</span></p><p>Heimtunnel Plus<span>gekauft ›</span></p></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b class=on>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Profil-4.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 5,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 4.35,
+     "claude": 4.35,
+     "zweit": null,
+     "mittel": 4.35
+    }
+   },
+   {
+    "name": "Zwei Spalten: Automatik und Daten",
+    "text": "Gegliedert in „Was passiert von selbst“ und „Was gespeichert wird“, jeweils mit Klartext statt Symbolen.",
+    "marke": "",
+    "html": "<div class=\"s6v5\"><style>.s6v5{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s6v5 *{box-sizing:border-box;margin:0;padding:0}.s6v5 .h{font-family:var(--font-head)}.s6v5 .m{color:var(--mute)}.s6v5 .mo{font-family:var(--font-mono)}.s6v5 .w{color:var(--warn)}.s6v5 .a{color:var(--ac)}.s6v5 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s6v5 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s6v5 .t{padding:10px 22px 0;font:800 30px var(--font-head)}.s6v5 .bx{margin:16px 22px 0}.s6v5 .bx h2{font:700 18px var(--font-head);border-bottom:2px solid var(--line);padding-bottom:6px}.s6v5 .bx p{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--hair);font-size:14px}.s6v5 .bx b{color:var(--ac)}.s6v5 .tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}.s6v5 .tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}.s6v5 .tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}.s6v5 .tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}.s6v5 .tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}.s6v5 .tb .on{color:var(--fg)}.s6v5 .tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Einstellungen</div><div class=bx><h2>Von selbst</h2><p>Tunnel in fremden WLANs<b>an</b></p><p>Tunnel im Mobilfunk<span>aus</span></p><p>Vertraute WLANs<span>3</span></p></div><div class=bx><h2>Gespeichert auf diesem iPhone</h2><p>Tagebuch<span>34 Einträge</span></p><p>Zugangsdaten<span>im Schlüsselbund</span></p><p>Bei uns gespeichert<b>nichts</b></p></div><div class=bx><h2>App</h2><p>Sprache<span>wie das iPhone</span></p><p>Heimtunnel Plus<span>gekauft</span></p></div><nav class=tb><i></i><div><b>Strecke</b><b>Zuhause</b><b>Tagebuch</b><b class=on>Ich</b></div></nav></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Profil-5.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 3,
+     "F": 5,
+     "summe": 4.05,
+     "claude": 4.05,
+     "zweit": null,
+     "mittel": 4.05
+    }
+   }
+  ]
+ },
+ {
+  "key": "Bezahlen",
+  "titel": "Bezahlseite",
+  "varianten": [
+   {
+    "name": "So macht es der Marktführer: Abo-Pakete mit Rabatt",
+    "text": "Nachzeichnung: Pakete in Reitern, 1- oder 2-Jahres-Abo, großer Rabatt-Aufkleber, Monatspreis mit Sternchen, Geld-zurück-Hinweis, Knopf „Weiter“ (Beispielpreise).",
+    "marke": "marktfuehrer",
+    "html": "<div class=\"s7v1\"><style>.s7v1{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s7v1 *{box-sizing:border-box;margin:0;padding:0}.s7v1 .h{font-family:var(--font-head)}.s7v1 .m{color:var(--mute)}.s7v1 .mo{font-family:var(--font-mono)}.s7v1 .w{color:var(--warn)}.s7v1 .a{color:var(--ac)}.s7v1 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s7v1 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s7v1 .t{text-align:center;font-size:24px;font-weight:700;margin-top:12px}.s7v1 .tg{display:flex;margin:14px 20px 0;border-radius:12px;background:var(--card);padding:3px}.s7v1 .tg span{flex:1;text-align:center;padding:8px 0;font-size:14px;color:var(--mute)}.s7v1 .tg .on{background:var(--bg);color:var(--fg);font-weight:700;border-radius:10px}.s7v1 .pl{margin:14px 20px 0;border:2px solid var(--hair);border-radius:16px;padding:16px;position:relative}.s7v1 .pl.on{border-color:var(--ac)}.s7v1 .pl b{font-size:17px}.s7v1 .pl p{font-size:13px;color:var(--mute);margin-top:4px}.s7v1 .pl .pr{position:absolute;right:16px;top:16px;font-size:20px;font-weight:700}.s7v1 .pl .bd{position:absolute;right:16px;top:-12px;background:var(--warn);color:var(--on-ac);font-size:12px;font-weight:700;padding:3px 10px;border-radius:10px}.s7v1 .gz{text-align:center;font-size:13px;color:var(--mute);margin-top:16px}.s7v1 .bt{position:absolute;left:20px;right:20px;bottom:60px;height:54px;border-radius:28px;background:var(--ac);color:var(--on-ac);text-align:center;line-height:54px;font-weight:700}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Wählen Sie Ihren Plan</div><div class=tg><span>Basis</span><span class=on>Plus</span><span>Komplett</span></div><div class=\"pl on\"><span class=bd>−70 %</span><b>2 Jahre</b><p>83,76 € für die ersten 2 Jahre*</p><span class=pr>3,49 €/Mon.</span></div><div class=pl><b>1 Jahr</b><p>59,88 € für das erste Jahr*</p><span class=pr>4,99 €/Mon.</span></div><div class=pl><b>1 Monat</b><p>12,99 € monatlich</p><span class=pr>12,99 €</span></div><div class=gz>30-Tage-Geld-zurück-Garantie · *danach regulärer Preis</div><div class=bt>Weiter</div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Bezahlen-1.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "abstand": {
+     "a": "gleich",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "gleich",
+     "e": "gleich",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Fahrkarte: einmal 9,99 €",
+    "text": "Statt Abo-Paketen eine einzige Fahrkarte mit Einmalpreis; links, was gratis bleibt, rechts, was Plus dazugibt, und drei ehrliche Sätze ohne Sternchen.",
+    "marke": "empfehlung",
+    "html": "<div class=\"s7v2\"><style>.s7v2{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s7v2 *{box-sizing:border-box;margin:0;padding:0}.s7v2 .h{font-family:var(--font-head)}.s7v2 .m{color:var(--mute)}.s7v2 .mo{font-family:var(--font-mono)}.s7v2 .w{color:var(--warn)}.s7v2 .a{color:var(--ac)}.s7v2 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s7v2 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s7v2 .hd{padding:8px 22px 0}.s7v2 .hd h1{font:800 30px/1.05 var(--font-head);margin-top:4px}.s7v2 .tk{margin:20px 16px 0;border:2px solid var(--line);border-radius:var(--radius);position:relative}.s7v2 .tk .tp{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 18px 14px;border-bottom:2px dashed var(--line)}.s7v2 .tk .pr{font:800 54px/0.9 var(--font-head)}.s7v2 .tk .pr small{display:block;font:700 13px var(--font);margin-top:8px;color:var(--ac)}.s7v2 .tk .nm{text-align:right;font-size:13px}.s7v2 .tk .nm b{display:block;font:800 18px var(--font-head)}.s7v2 .tk:before,.s7v2 .tk:after{content:'';position:absolute;top:98px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}.s7v2 .tk:before{left:-11px}.s7v2 .tk:after{right:-11px}.s7v2 .cl{display:grid;grid-template-columns:1fr 1fr;font-size:13px}.s7v2 .cl div{padding:12px 14px}.s7v2 .cl div+div{border-left:1px solid var(--hair)}.s7v2 .cl .k{margin-bottom:6px}.s7v2 .cl p{padding:3px 0}.s7v2 .cl div+div p:before{content:'+ ';color:var(--ac);font-weight:800}.s7v2 .ho{margin:16px 22px 0;font-size:14px}.s7v2 .ho p{padding:7px 0;border-bottom:1px solid var(--hair)}.s7v2 .sm{position:absolute;left:22px;right:22px;bottom:60px;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.s7v2 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s7v2 .go small{font:600 13px var(--font)}.s7v2 .go{bottom:92px}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k m\">Heimtunnel Plus</div><h1 class=h>Ihr Zuhause als Schutz – einmal zahlen.</h1></div><div class=tk><div class=tp><div class=pr>9,99 €<small>einmal · kein Abo</small></div><div class=nm><b>Plus</b>einmal kaufen,<br>für immer frei</div></div><div class=cl><div><div class=\"k m\">Bleibt gratis</div><p>1 Zuhause</p><p>Verbinden von Hand</p><p>WLAN-Zeugnis</p></div><div><div class=\"k a\">Plus gibt dazu</div><p>Auto-Schutz</p><p>mehrere Zuhause</p><p>Tagebuch</p><p>Widget</p></div></div></div><div class=ho><p>Keine Probezeit, die später Geld kostet.</p><p>Keine Server von uns: Ihr Verkehr geht nur zu Ihrem Router.</p><p>Kein Konto, keine E-Mail.</p></div><div class=go><span>Für 9,99 € kaufen</span><small>einmal</small></div><div class=sm><span>Kauf wiederherstellen</span><span>Gratis weiter ›</span></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Bezahlen-2.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 4,
+     "summe": 4.6,
+     "claude": 4.6,
+     "zweit": null,
+     "mittel": 4.6
+    },
+    "abstand": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "gleich",
+     "e": "anders",
+     "f": "gleich"
+    }
+   },
+   {
+    "name": "Vergleichstabelle Gratis | Plus",
+    "text": "Eine Tabelle mit Wörtern statt Haken: was in Gratis und in Plus geht; Preis groß darunter, Knopf unten.",
+    "marke": "",
+    "html": "<div class=\"s7v3\"><style>.s7v3{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s7v3 *{box-sizing:border-box;margin:0;padding:0}.s7v3 .h{font-family:var(--font-head)}.s7v3 .m{color:var(--mute)}.s7v3 .mo{font-family:var(--font-mono)}.s7v3 .w{color:var(--warn)}.s7v3 .a{color:var(--ac)}.s7v3 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s7v3 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s7v3 .t{padding:12px 22px 0;font:800 30px/1.05 var(--font-head)}.s7v3 .tb4{margin:20px 16px 0;display:grid;grid-template-columns:1fr 80px 80px;font-size:14px}.s7v3 .tb4>*{padding:11px 6px;border-bottom:1px solid var(--hair)}.s7v3 .tb4 .c{font-weight:800;border-bottom:2px solid var(--line)}.s7v3 .tb4 .p{color:var(--ac);font-weight:700}.s7v3 .pr{margin:22px 22px 0;font:800 44px var(--font-head)}.s7v3 .pr span{font:500 15px var(--font);color:var(--mute)}.s7v3 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s7v3 .go small{font:600 13px var(--font)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Was kostet was?</div><div class=tb4><span class=c></span><span class=c>Gratis</span><span class=\"c p\">Plus</span><span>Zuhause</span><span>1</span><span class=p>beliebig</span><span>Verbinden</span><span>von Hand</span><span class=p>auch von selbst</span><span>WLAN-Zeugnis</span><span>ja</span><span class=p>ja</span><span>Tagebuch</span><span>–</span><span class=p>ja</span><span>Widget</span><span>–</span><span class=p>ja</span></div><div class=pr>9,99 € <span>einmal, kein Abo</span></div><div class=go><span>Plus kaufen</span><small>→</small></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Bezahlen-3.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 3,
+     "F": 4,
+     "summe": 4.2,
+     "claude": 4.2,
+     "zweit": null,
+     "mittel": 4.2
+    }
+   },
+   {
+    "name": "Ehrliche Rechnung",
+    "text": "Statt Rabatt-Aufkleber eine kurze Rechnung: was die App kostet, was sie nicht kostet (Server, Abo), was der Router schon kann.",
+    "marke": "",
+    "html": "<div class=\"s7v4\"><style>.s7v4{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s7v4 *{box-sizing:border-box;margin:0;padding:0}.s7v4 .h{font-family:var(--font-head)}.s7v4 .m{color:var(--mute)}.s7v4 .mo{font-family:var(--font-mono)}.s7v4 .w{color:var(--warn)}.s7v4 .a{color:var(--ac)}.s7v4 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s7v4 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s7v4 .t{padding:12px 22px 0;font:800 28px/1.08 var(--font-head)}.s7v4 .rc{margin:22px 22px 0;font-size:15px}.s7v4 .rc p{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--hair)}.s7v4 .rc .s{border-bottom:0;border-top:2px solid var(--line);font-weight:800;font-size:18px}.s7v4 .rc span{color:var(--mute)}.s7v4 .nt{margin:16px 22px 0;font-size:13px;color:var(--mute)}.s7v4 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s7v4 .go small{font:600 13px var(--font)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=t>Was Sie zahlen – und was nicht.</div><div class=rc><p>Heimtunnel Plus<b>9,99 €</b></p><p>Server-Abo<span>0 € – Ihr Router ist der Server</span></p><p>Konto<span>keins</span></p><p>Verlängerung<span>keine</span></p><p class=s>Gesamt, für immer<span style=\"color:var(--fg)\">9,99 €</span></p></div><p class=nt>Ihre Internet-Leitung zu Hause zahlen Sie wie bisher. Zugriff auf Ihr Heimnetz und Schutz in fremden WLANs gehen über diese Leitung.</p><div class=go><span>Für 9,99 € kaufen</span><small>→</small></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Bezahlen-4.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "summe": 4.05,
+     "claude": 4.05,
+     "zweit": null,
+     "mittel": 4.05
+    }
+   },
+   {
+    "name": "Funktion zuerst, Preis danach",
+    "text": "Die Bezahlseite erscheint erst beim Tipp auf eine Plus-Funktion und zeigt genau diese Funktion groß; der Preis steht als eine Zeile darunter.",
+    "marke": "",
+    "html": "<div class=\"s7v5\"><style>.s7v5{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);text-align:left}.s7v5 *{box-sizing:border-box;margin:0;padding:0}.s7v5 .h{font-family:var(--font-head)}.s7v5 .m{color:var(--mute)}.s7v5 .mo{font-family:var(--font-mono)}.s7v5 .w{color:var(--warn)}.s7v5 .a{color:var(--ac)}.s7v5 .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.s7v5 .sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.s7v5 .hd{padding:12px 22px 0}.s7v5 .hd h1{font:800 32px/1.05 var(--font-head);margin-top:6px}.s7v5 .hd p{margin-top:10px;font-size:16px}.s7v5 .ex{margin:24px 22px 0;padding:16px;border-left:var(--stroke) solid var(--ac);background:var(--card);font-size:14px}.s7v5 .ex b{display:block;font-size:16px;margin-bottom:4px}.s7v5 .al{margin:22px 22px 0;font-size:14px;color:var(--mute)}.s7v5 .pr{margin:16px 22px 0;font-size:17px}.s7v5 .go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:800 21px var(--font-head)}.s7v5 .go small{font:600 13px var(--font)}</style><div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div><div class=hd><div class=\"k a\">Plus-Funktion</div><h1 class=h>Auto-Schutz</h1><p>Der Tunnel startet von selbst, sobald Sie in ein fremdes WLAN kommen – im Café, im Hotel, im Zug.</p></div><div class=ex><b>Beispiel von heute</b>14:32 Café am Naschmarkt: offenes WLAN erkannt, Tunnel nach Wien 7. gestartet, ohne Tipp.</div><p class=al>Mit Plus außerdem: mehrere Zuhause, Tagebuch, Widget.</p><p class=pr><b>9,99 € einmal.</b> Kein Abo, kein Konto.</p><div class=go><span>Auto-Schutz freischalten</span><small>9,99 €</small></div></div>",
+    "bild_repo": "Apps/Heimtunnel/entwuerfe/bilder/Bezahlen-5.jpg",
+    "zweig": "claude/vpn-leitbild",
+    "bewertung": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "summe": 4.15,
+     "claude": 4.15,
+     "zweit": null,
+     "mittel": 4.15
+    }
+   }
+  ]
+ }
+]
