@@ -3,7 +3,7 @@
  "zustaendig": "Konto 1",
  "leitbild": "pkge (Abgleich Parcel)",
  "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
- "aktualisiert": "2026-12-14T13:03:00Z",
+ "aktualisiert": "2026-12-14T13:28:00Z",
  "von": "1 App-Programmierung › Paket-Verfolgung",
  "links": [
   {
@@ -29,13 +29,13 @@
   "Apps/Paketlotse/UEBERGABE.md",
   "koordination/entscheidungen/paket.md"
  ],
- "ampel": "gruen",
- "fortschritt": 50,
- "stand": "Entwurfsseite fertig, App mit Platz 1 gebaut (8 Sprachen, Sprachauswahl, Abholen, Rücksende-Wächter). Erster Prüflauf auf GitHub läuft.",
+ "ampel": "gelb",
+ "fortschritt": 60,
+ "stand": "App gebaut, Prüflauf grün (Bau und Tests). TestFlight-Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht; Bau begonnen.",
- "naechstes": "Prüflauf auswerten, Fehler beheben, dann Testversion auf TestFlight (ca. 16.12.).",
- "niels_muss": "Nichts nötig. Später, wenn Sie mögen: DHL-Abfrage-Schlüssel (Frage paket-schluessel). Vor der Einreichung: Ihr Ja.",
+ "naechstes": "Nach dem App-Eintrag sofort die Testversion hochladen; bis dahin App-Store-Texte in 8 Sprachen.",
+ "niels_muss": "App-Eintrag in App Store Connect anlegen (3 Minuten, Anleitung in der Frage paket-appstore-eintrag).",
  "meilensteine": [
   {
    "titel": "Leitbild + Soll",
@@ -58,10 +58,10 @@
   {
    "titel": "Bau mit Platz 1, offline geprüft",
    "soll": "Menü, Hinzufügen in 3 Tipps, Abholen, Rücksendungen, Sprachauswahl",
-   "ist": "Code steht, Prüflauf läuft",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "gebaut, Prüflauf grün",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
@@ -76,11 +76,11 @@
   {
    "titel": "Prüflauf + erste Testversion",
    "soll": "TestFlight",
-   "ist": "",
-   "status": "offen",
+   "ist": "Prüflauf grün; TestFlight nach App-Eintrag",
+   "status": "laeuft",
    "datum": "2026-12-20",
    "schaetzung": true,
-   "niels": ""
+   "niels": "App-Eintrag anlegen (3 Minuten)"
   },
   {
    "titel": "Automatische Abfrage (nach Schlüssel)",
@@ -364,19 +364,20 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "Prüflauf läuft (Wegwerf-Zweig claude/paket-lauf)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf grün beim ersten Versuch: Übersetzungen, Kern-Tests, Bau und Tests Paketlotse",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49292561459",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "App-ID bei Apple angelegt; wartet auf App-Eintrag in App Store Connect (Frage paket-appstore-eintrag)",
    "link": "",
    "stunden": 1
   },
@@ -442,6 +443,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün (Lauf 49292561459), App-ID bei Apple angelegt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite veröffentlicht, Bau mit Platz 1, Prüflauf gestartet."
