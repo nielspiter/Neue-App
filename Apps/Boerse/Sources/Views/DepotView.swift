@@ -55,6 +55,22 @@ struct DepotView: View {
                         .buttonStyle(.plain)
                         liste
                     }
+                    let anzahlVerkauft = Rechner.verkaeufe(buchungsDaten).count
+                    if anzahlVerkauft > 0 {
+                        NavigationLink {
+                            VerkaufteView()
+                        } label: {
+                            HStack {
+                                Label(T("sold.open", String(anzahlVerkauft)), systemImage: "doc.plaintext")
+                                    .font(stil.textStark)
+                                    .foregroundStyle(stil.tinte)
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(stil.gedaempft)
+                            }
+                            .depotKarte()
+                        }
+                        .buttonStyle(.plain)
+                    }
                     Text(T("disclaimer.short"))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)

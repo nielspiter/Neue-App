@@ -275,6 +275,24 @@ final class BoerseTests: XCTestCase {
         XCTAssertNil(Rechner.nachBuchung(nachVerkauf, alles, name: "Vanguard", art: .etf))
     }
 
+    func testCorporateActionKeepsCostAndValue() {
+        let kauf = BuchungsDaten(datum: date(2026, 1, 5), art: .kauf, isin: "US0000000001", stueck: 10, kurs: 300, betrag: 3000)
+        let position = Rechner.nachBuchung(nil, kauf, name: "Beispiel", art: .aktie)
+        // Split 1:3 → 30 Stück, Einstand bleibt 3000 €, Kurs je Stück 100 €, Wert bleibt 3000 €.
+        let split = BuchungsDaten(datum: date(2026, 2, 1), art: .kapitalmassnahme, isin: "US0000000001", stueck: 30)
+        let danach = Rechner.nachBuchung(position, split, name: "Beispiel", art: .aktie)
+        XCTAssertEqual(danach?.stueck, 30)
+        XCTAssertEqual(danach?.einstand, 3000)
+        XCTAssertEqual(danach?.wert ?? 0, 3000, accuracy: 0.001)
+        // Ausbuchung (Bestand danach 0) entfernt die Position.
+        XCTAssertNil(Rechner.nachBuchung(danach, BuchungsDaten(datum: date(2026, 3, 1), art: .kapitalmassnahme, isin: "US0000000001"),
+                                         name: "Beispiel", art: .aktie))
+        // Verkauf nach dem Split rechnet mit dem alten Einstand: 15 Stück à 120 € = 1800 €, Einstand 1500 € → +300 €.
+        let verkauf = BuchungsDaten(datum: date(2026, 4, 1), art: .verkauf, isin: "US0000000001", stueck: 15, kurs: 120, betrag: 1800)
+        XCTAssertEqual(Rechner.verkaeufe([kauf, split, verkauf]).first?.ergebnis ?? 0, 300, accuracy: 0.001)
+        XCTAssertEqual(DokumentLeser.art("mitteilung über eine kapitalmaßnahme: aktiensplit 1:3"), .kapitalmassnahme)
+    }
+
     func testDemoDepotIsConsistent() {
         let demo = DemoDaten.positionsDaten
         XCTAssertEqual(demo.count, 5)

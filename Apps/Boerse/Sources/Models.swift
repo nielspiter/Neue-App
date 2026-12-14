@@ -30,6 +30,8 @@ enum PapierArt: String, CaseIterable, Codable, Identifiable {
 /// Art einer Buchung im Depot.
 enum BuchungsArt: String, CaseIterable, Codable, Identifiable {
     case kauf, verkauf, ausschuettung, gebuehr, steuer
+    /// Split, Zusammenlegung, Einbuchung oder Ausbuchung: `stueck` ist der Bestand DANACH, der Einstand bleibt.
+    case kapitalmassnahme
 
     var id: String { rawValue }
 
@@ -40,11 +42,12 @@ enum BuchungsArt: String, CaseIterable, Codable, Identifiable {
         case .ausschuettung: return T("booking.payout")
         case .gebuehr: return T("booking.fee")
         case .steuer: return T("booking.tax")
+        case .kapitalmassnahme: return T("booking.corporate")
         }
     }
 
     /// Ändert die Buchung die Stückzahl einer Position?
-    var bewegtStuecke: Bool { self == .kauf || self == .verkauf }
+    var bewegtStuecke: Bool { self == .kauf || self == .verkauf || self == .kapitalmassnahme }
 }
 
 /// Woher eine Buchung stammt.
@@ -148,7 +151,7 @@ final class Position {
     }
 }
 
-/// Eine Buchung: Kauf, Verkauf, Ausschüttung, Gebühr oder Steuer.
+/// Eine Buchung: Kauf, Verkauf, Ausschüttung, Gebühr, Steuer oder Kapitalmaßnahme.
 @Model
 final class Buchung {
     var datum: Date
@@ -201,7 +204,7 @@ enum Verbuchung {
                           positionen: [Position], darfNeuePosition: Bool, in context: ModelContext) -> Bool {
         let isin = buchung.isin.uppercased()
         let vorhanden = positionen.first { $0.isin.uppercased() == isin && !isin.isEmpty }
-        if vorhanden == nil, buchung.art == .kauf, !darfNeuePosition { return false }
+        if vorhanden == nil, buchung.art == .kauf || buchung.art == .kapitalmassnahme, !darfNeuePosition { return false }
         context.insert(Buchung(datum: buchung.datum, art: buchung.art, isin: isin, name: name, stueck: buchung.stueck, kurs: buchung.kurs,
                                betrag: buchung.betrag, gebuehren: buchung.gebuehren, steuern: buchung.steuern, quelle: quelle))
         if buchung.art.bewegtStuecke {

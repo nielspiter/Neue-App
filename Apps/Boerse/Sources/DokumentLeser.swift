@@ -188,6 +188,9 @@ enum DokumentLeser {
         let ausschuettung = ["dividendengutschrift", "ausschüttung", "ertragsgutschrift", "dividende", "ertragsausschüttung"]
             .contains { klein.contains($0) }
         if ausschuettung && !klein.contains("wertpapierabrechnung") { return .ausschuettung }
+        let massnahme = ["kapitalmaßnahme", "kapitalmassnahme", "aktiensplit", "split", "zusammenlegung", "einbuchung", "ausbuchung",
+                         "umtausch", "spin-off", "abspaltung"]
+        if massnahme.contains(where: { klein.contains($0) }) && !klein.contains("wertpapierabrechnung") { return .kapitalmassnahme }
         if klein.contains("verkauf") { return .verkauf }
         if klein.contains("kauf") { return .kauf }
         return ausschuettung ? .ausschuettung : nil

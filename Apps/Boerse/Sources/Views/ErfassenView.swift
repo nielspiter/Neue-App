@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 import VisionKit
 import PhotoCore
 
-/// Erfassen: Dokument fotografieren, aus Fotos oder als PDF wählen, oder von Hand eingeben.
-/// Die erkannten Felder stehen als bearbeitbare Zeilen da; gespeichert wird erst nach Prüfung.
+/// Erfassen: Dokument fotografieren, aus Fotos oder als PDF wählen (auch mehrere auf einmal, die Bank wird nie vorher gewählt),
+/// oder von Hand eingeben. Die erkannten Felder stehen als bearbeitbare Zeilen da; gespeichert wird erst nach Prüfung.
 struct ErfassenView: View {
     let onClose: () -> Void
 
@@ -19,14 +19,25 @@ struct ErfassenView: View {
     @State private var hinweis: String?
     @State private var zeigeKamera = false
     @State private var zeigeDatei = false
-    @State private var fotoAuswahl: PhotosPickerItem?
+    @State private var fotoAuswahl: [PhotosPickerItem] = []
     @State private var zeigePaywall = false
+    /// Weitere erkannte Dokumente, die nach dem aktuellen geprüft werden.
+    @State private var warteschlange: [Entwurf] = []
+    @State private var nummer = 1
+    @State private var gesamt = 1
+    @State private var bestaetigung: String?
 
     var body: some View {
         NavigationStack {
             Group {
                 if let entwurf = Binding($entwurf) {
-                    EntwurfFormular(entwurf: entwurf, onSpeichern: speichern, onVerwerfen: { self.entwurf = nil })
+                    EntwurfFormular(entwurf: entwurf,
+                                    fortschritt: gesamt > 1 ? T("capture.progress", String(nummer), String(gesamt)) : nil,
+                                    nochOffen: warteschlange.count,
+                                    bestaetigung: bestaetigung,
+                                    onSpeichern: speichern,
+                                    onVerwerfen: verwerfen)
+                        .id(nummer)
                 } else {
                     auswahl
                 }
@@ -44,20 +55,22 @@ struct ErfassenView: View {
             DokumentKamera { bilder in
                 zeigeKamera = false
                 guard !bilder.isEmpty else { return }
-                lies { await DokumentLeser.text(aus: bilder) }
+                lies([{ await DokumentLeser.text(aus: bilder) }])
             }
             .ignoresSafeArea()
         }
-        .fileImporter(isPresented: $zeigeDatei, allowedContentTypes: [.pdf, .image]) { ergebnis in
-            if case let .success(url) = ergebnis { liesDatei(url) }
+        .fileImporter(isPresented: $zeigeDatei, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { ergebnis in
+            if case let .success(urls) = ergebnis, !urls.isEmpty { liesDateien(urls) }
         }
         .onChange(of: fotoAuswahl) { _, neu in
-            guard let neu else { return }
-            fotoAuswahl = nil
-            lies {
-                guard let daten = try? await neu.loadTransferable(type: Data.self), let bild = UIImage(data: daten) else { return "" }
-                return await DokumentLeser.text(aus: [bild])
-            }
+            guard !neu.isEmpty else { return }
+            fotoAuswahl = []
+            lies(neu.map { item in
+                { () async -> String in
+                    guard let daten = try? await item.loadTransferable(type: Data.self), let bild = UIImage(data: daten) else { return "" }
+                    return await DokumentLeser.text(aus: [bild])
+                }
+            })
         }
         .fullScreenCover(isPresented: $zeigePaywall) {
             PaywallView(content: core.paywall) { zeigePaywall = false }
@@ -97,7 +110,7 @@ struct ErfassenView: View {
                         .buttonStyle(HauptTaste())
                     }
                     if dokumenteFrei {
-                        PhotosPicker(selection: $fotoAuswahl, matching: .images) {
+                        PhotosPicker(selection: $fotoAuswahl, maxSelectionCount: 20, matching: .images) {
                             Label(T("capture.photos"), systemImage: "photo")
                         }
                         .buttonStyle(NebenTaste())
@@ -115,6 +128,10 @@ struct ErfassenView: View {
                     .buttonStyle(NebenTaste())
                     Button {
                         hinweis = nil
+                        bestaetigung = nil
+                        warteschlange = []
+                        nummer = 1
+                        gesamt = 1
                         entwurf = Entwurf(quelle: .hand)
                     } label: {
                         Label(T("capture.manual"), systemImage: "pencil")
@@ -152,48 +169,101 @@ struct ErfassenView: View {
 
     // MARK: Lesen
 
-    private func liesDatei(_ url: URL) {
-        lies {
-            let zugriff = url.startAccessingSecurityScopedResource()
-            defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-            if url.pathExtension.lowercased() == "pdf" {
-                return await DokumentLeser.text(ausPDF: url)
+    /// Jede Datei ist ein eigenes Dokument (PDF mit allen Seiten oder ein Bild).
+    private func liesDateien(_ urls: [URL]) {
+        lies(urls.map { url in
+            { () async -> String in
+                let zugriff = url.startAccessingSecurityScopedResource()
+                defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
+                if url.pathExtension.lowercased() == "pdf" {
+                    return await DokumentLeser.text(ausPDF: url)
+                }
+                guard let daten = try? Data(contentsOf: url), let bild = UIImage(data: daten) else { return "" }
+                return await DokumentLeser.text(aus: [bild])
             }
-            guard let daten = try? Data(contentsOf: url), let bild = UIImage(data: daten) else { return "" }
-            return await DokumentLeser.text(aus: [bild])
-        }
+        })
     }
 
-    private func lies(_ quelle: @escaping () async -> String) {
+    /// Liest alle gewählten Dokumente nacheinander; die erkannten kommen in eine Reihe zum Prüfen.
+    private func lies(_ quellen: [() async -> String]) {
         hinweis = nil
+        bestaetigung = nil
         liest = true
         Task { @MainActor in
-            let text = await quelle()
-            let erkannt = DokumentLeser.parse(text: text)
+            var erkannte: [Entwurf] = []
+            var unlesbar = 0
+            var ohneZugang = 0
+            for quelle in quellen {
+                guard core.gate.canScan else { ohneZugang += 1; continue }
+                let erkannt = DokumentLeser.parse(text: await quelle())
+                if erkannt.anzahlFelder < 2 {
+                    unlesbar += 1
+                    continue
+                }
+                core.gate.recordSuccessfulScan()
+                erkannte.append(Entwurf(erkannt: erkannt))
+            }
             liest = false
-            if erkannt.anzahlFelder < 2 {
-                hinweis = T("capture.failed")
+            var meldungen: [String] = []
+            if unlesbar > 0 {
+                meldungen.append(quellen.count == 1 ? T("capture.failed") : T("capture.failed.some", String(unlesbar)))
+            }
+            if ohneZugang > 0 { meldungen.append(T("capture.limit.some", String(ohneZugang))) }
+            guard !erkannte.isEmpty else {
+                hinweis = meldungen.isEmpty ? nil : meldungen.joined(separator: "\n")
+                if ohneZugang > 0 { zeigePaywall = true }
                 return
             }
-            core.gate.recordSuccessfulScan()
-            entwurf = Entwurf(erkannt: erkannt)
+            bestaetigung = meldungen.isEmpty ? nil : meldungen.joined(separator: "\n")
+            nummer = 1
+            gesamt = erkannte.count
+            entwurf = erkannte.removeFirst()
+            warteschlange = erkannte
         }
     }
 
     // MARK: Speichern
 
-    private func speichern(_ fertig: Entwurf) {
+    /// `weiter`: bei Handeingabe gleich die nächste leere Zeile öffnen („Speichern und nächste“).
+    private func speichern(_ fertig: Entwurf, weiter: Bool) {
         let neu = !positionen.contains { $0.isin.uppercased() == fertig.isin.uppercased() }
         let darf = Zugang.plus(core) || !neu || positionen.count < AppRecipe.gratisPositionen
         let gespeichert = Verbuchung.speichere(fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, quelle: fertig.quelle,
                                               positionen: positionen, darfNeuePosition: darf, in: context)
-        if gespeichert {
-            core.notePositiveMoment()
+        guard gespeichert else {
+            zeigePaywall = true
+            return
+        }
+        core.notePositiveMoment()
+        let titel = fertig.name.isEmpty ? fertig.isin : fertig.name
+        bestaetigung = T("capture.saved", fertig.art.titel + " · " + titel)
+        if !warteschlange.isEmpty {
+            naechstes()
+        } else if weiter {
+            var leer = Entwurf(quelle: .hand)
+            leer.art = fertig.art
+            leer.datum = fertig.datum
+            leer.papierArt = fertig.papierArt
+            nummer += 1
+            entwurf = leer
+        } else {
             entwurf = nil
             onClose()
-        } else {
-            zeigePaywall = true
         }
+    }
+
+    private func verwerfen() {
+        bestaetigung = nil
+        if warteschlange.isEmpty {
+            entwurf = nil
+        } else {
+            naechstes()
+        }
+    }
+
+    private func naechstes() {
+        nummer += 1
+        entwurf = warteschlange.removeFirst()
     }
 }
 
@@ -240,6 +310,8 @@ struct Entwurf {
     var kannSpeichern: Bool {
         let b = buchung
         let kennung = !b.isin.isEmpty || !name.trimmingCharacters(in: .whitespaces).isEmpty
+        // Kapitalmaßnahme: Bestand danach darf 0 sein (Ausbuchung), muss aber eingetragen sein.
+        if art == .kapitalmassnahme { return !b.isin.isEmpty && DokumentLeser.zahl(stueck) != nil }
         if art.bewegtStuecke { return kennung && !b.isin.isEmpty && b.stueck > 0 }
         return kennung && b.betrag > 0
     }
@@ -248,11 +320,34 @@ struct Entwurf {
 /// Erkannte Felder als Zeilen zum Prüfen und Korrigieren.
 struct EntwurfFormular: View {
     @Binding var entwurf: Entwurf
-    let onSpeichern: (Entwurf) -> Void
+    var fortschritt: String? = nil
+    var nochOffen = 0
+    var bestaetigung: String? = nil
+    let onSpeichern: (Entwurf, Bool) -> Void
     let onVerwerfen: () -> Void
+
+    /// Gebühren, Steuern und Uhrzeit sind bei der Handeingabe eingeklappt; bei erkannten Werten offen.
+    @State private var mehrOffen = false
+
+    private var zusatzOffen: Binding<Bool> {
+        Binding(get: { mehrOffen || (entwurf.quelle == .dokument && !(entwurf.gebuehren.isEmpty && entwurf.steuern.isEmpty)) },
+                set: { mehrOffen = $0 })
+    }
+
+    private var massnahme: Bool { entwurf.art == .kapitalmassnahme }
 
     var body: some View {
         Form {
+            if fortschritt != nil || bestaetigung != nil {
+                Section {
+                    if let fortschritt {
+                        Text(fortschritt).font(stil.textStark).foregroundStyle(stil.tinte)
+                    }
+                    if let bestaetigung {
+                        Label(bestaetigung, systemImage: "checkmark").font(stil.notiz).foregroundStyle(stil.gedaempft)
+                    }
+                }
+            }
             Section {
                 Picker(T("field.kind"), selection: $entwurf.art) {
                     ForEach(BuchungsArt.allCases) { art in
@@ -275,16 +370,36 @@ struct EntwurfFormular: View {
                 }
             }
             Section {
-                feld(T("field.pieces"), text: $entwurf.stueck, tastatur: .decimalPad)
-                feld(entwurf.art == .ausschuettung ? T("field.pershare") : T("field.price"), text: $entwurf.kurs, tastatur: .decimalPad)
-                feld(entwurf.art == .ausschuettung ? T("field.gross") : T("field.amount"), text: $entwurf.betrag, tastatur: .decimalPad)
-                feld(T("field.fees"), text: $entwurf.gebuehren, tastatur: .decimalPad)
-                feld(T("field.taxes"), text: $entwurf.steuern, tastatur: .decimalPad)
+                if massnahme {
+                    feld(T("field.pieces.after"), text: $entwurf.stueck, tastatur: .decimalPad)
+                    feld(T("field.price.optional"), text: $entwurf.kurs, tastatur: .decimalPad)
+                    feld(T("field.cost.in"), text: $entwurf.betrag, tastatur: .decimalPad)
+                } else {
+                    feld(T("field.pieces"), text: $entwurf.stueck, tastatur: .decimalPad)
+                    feld(entwurf.art == .ausschuettung ? T("field.pershare") : T("field.price"), text: $entwurf.kurs, tastatur: .decimalPad)
+                    feld(entwurf.art == .ausschuettung ? T("field.gross") : T("field.amount"), text: $entwurf.betrag, tastatur: .decimalPad)
+                }
+                DisclosureGroup(T("capture.more"), isExpanded: zusatzOffen) {
+                    feld(T("field.fees"), text: $entwurf.gebuehren, tastatur: .decimalPad)
+                    feld(T("field.taxes"), text: $entwurf.steuern, tastatur: .decimalPad)
+                    DatePicker(T("field.time"), selection: $entwurf.datum, displayedComponents: .hourAndMinute)
+                }
+            } footer: {
+                if massnahme { Text(T("capture.corporate.footer")) }
             }
             Section {
-                Button(T("common.save")) { onSpeichern(entwurf) }
-                    .disabled(!entwurf.kannSpeichern)
-                Button(T("capture.discard"), role: .destructive, action: onVerwerfen)
+                if nochOffen > 0 {
+                    Button(T("capture.save.continue", String(nochOffen))) { onSpeichern(entwurf, true) }
+                        .disabled(!entwurf.kannSpeichern)
+                } else {
+                    Button(T("common.save")) { onSpeichern(entwurf, false) }
+                        .disabled(!entwurf.kannSpeichern)
+                    if entwurf.quelle == .hand {
+                        Button(T("capture.save.next")) { onSpeichern(entwurf, true) }
+                            .disabled(!entwurf.kannSpeichern)
+                    }
+                }
+                Button(nochOffen > 0 ? T("capture.skip") : T("capture.discard"), role: .destructive, action: onVerwerfen)
             }
         }
         .scrollContentBackground(.hidden)

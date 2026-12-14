@@ -202,6 +202,16 @@ enum Rechner {
                 b.einstand -= einstand
                 b.stueck = max(0, b.stueck - buchung.stueck)
                 bestand[isin] = b.stueck > 0.000_001 ? b : nil
+            case .kapitalmassnahme:
+                // Bestand danach; der Einstand bleibt (Split/Zusammenlegung), Einbuchung neuer Papiere mit erfasstem Betrag.
+                if buchung.stueck <= 0.000_001 {
+                    bestand[isin] = nil
+                } else if var b = bestand[isin] {
+                    b.stueck = buchung.stueck
+                    bestand[isin] = b
+                } else {
+                    bestand[isin] = (buchung.stueck, max(0, buchung.betrag))
+                }
             case .ausschuettung, .gebuehr, .steuer:
                 continue
             }
@@ -357,6 +367,22 @@ enum Rechner {
                 neu.kursStand = buchung.datum
             }
             return neu.stueck > 0.000_001 ? neu : nil
+        case .kapitalmassnahme:
+            // `stueck` = Bestand nach der Maßnahme. Der Wert bleibt gleich, darum passt sich der Kurs je Stück an.
+            guard buchung.stueck > 0.000_001 else { return nil }
+            guard var neu = position else {
+                return PositionsDaten(isin: buchung.isin.uppercased(), name: name, art: art, stueck: buchung.stueck,
+                                      einstand: max(0, buchung.betrag), kurs: kurs, kursStand: buchung.datum)
+            }
+            if buchung.kurs > 0 {
+                neu.kurs = buchung.kurs
+                neu.kursStand = max(neu.kursStand, buchung.datum)
+            } else if neu.stueck > 0 {
+                neu.kurs = neu.stueck * neu.kurs / buchung.stueck
+            }
+            neu.stueck = buchung.stueck
+            if neu.name.isEmpty { neu.name = name }
+            return neu
         case .ausschuettung, .gebuehr, .steuer:
             return position
         }
