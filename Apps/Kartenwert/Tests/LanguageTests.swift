@@ -34,7 +34,8 @@ final class LanguageTests: XCTestCase {
         XCTAssertEqual(defaults.stringArray(forKey: "AppleLanguages"), ["fr"])
         AppLang.set(nil, defaults)
         XCTAssertNil(AppLang.choice(defaults))
-        XCTAssertNil(defaults.object(forKey: "AppleLanguages"))
+        // Nur der eigene Eintrag ist weg; iOS liefert danach wieder die Sprachen des iPhones (globaler Wert).
+        XCTAssertNil(defaults.persistentDomain(forName: "LanguageTests")?["AppleLanguages"])
     }
 
     func testUnknownCodeCountsAsSystem() {
