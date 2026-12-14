@@ -2,12 +2,12 @@
  "id": "einrichten-entwurf",
  "projekt": "einrichten",
  "art": "entscheidung",
- "frage": "Für Wohnidee gibt es je Bildschirm vier Entwürfe (Link unten). Markiert sind „Wie beim Marktführer (Home AI)“ und meine „Empfehlung“. Gebaut wird mit der Empfehlung. Möchten Sie etwas anders?",
+ "frage": "Für Wohnidee: Bitte oben ein Grunddesign wählen (5 Farbwelten, Klick färbt alles um) und je Bildschirm eine der Varianten. Zum Vergleich ist jeweils „So macht es der Marktführer (Home AI)“ nachgezeichnet. Gebaut wird mit den Empfehlungen (Grunddesign „Pflaume & Rosé“).",
  "warum": "Sie entscheiden das Aussehen; bis dahin läuft der Bau mit Platz 1 weiter.",
  "optionen": [
-  "Empfehlung überall passt",
-  "Wie beim Marktführer überall",
-  "Einzelne Bildschirme tauschen (bitte in „Eigene Antwort“ nennen, z. B. Ergebnis-B2)",
+  "Empfehlungen passen",
+  "Anderes Grunddesign (bitte Namen in „Eigene Antwort“)",
+  "Einzelne Bildschirme tauschen (z. B. Ergebnis-B2)",
   "Später ansehen"
  ],
  "empfehlung": 0,

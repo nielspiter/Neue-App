@@ -2,7 +2,7 @@
  "name": "Einrichten mit KI",
  "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 38,
+ "fortschritt": 40,
  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -18,7 +18,7 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Entwurfsseite mit Marktführer-Marke und Empfehlung (Fassung 2); erster Bau mit den Empfehlungen, 8 Sprachen gegengelesen. Prüflauf wartet auf Aufnahme in die CI-Liste.",
+ "stand": "Entwurfsseite Fassung 3 (Grunddesign + 5 Varianten je Bildschirm), Bau mit beiden Empfehlungen (Pflaume & Rosé), Videos ins Leitbild übernommen. Prüflauf wartet auf Aufnahme in die CI-Liste.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "Prüflauf auf GitHub (sobald freigeschaltet), dann Testversion; Video-Auswertungen einarbeiten.",
@@ -175,9 +175,9 @@
    "nr": 5.1,
    "phase": "Leitbild",
    "titel": "Video Home AI Review und Anleitung",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
    "link": "",
    "stunden": 0.3
   },
@@ -185,9 +185,9 @@
    "nr": 5.2,
    "phase": "Leitbild",
    "titel": "Video Vergleich 6 Apps am echten Raum",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
    "link": "",
    "stunden": 0.3
   },
@@ -195,9 +195,9 @@
    "nr": 5.3,
    "phase": "Leitbild",
    "titel": "Video 5 Werkzeuge im Test 2026",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
    "link": "",
    "stunden": 0.3
   },
@@ -205,9 +205,9 @@
    "nr": 5.4,
    "phase": "Leitbild",
    "titel": "Video DecAI Review",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
    "link": "",
    "stunden": 0.3
   },
@@ -215,9 +215,9 @@
    "nr": 5.5,
    "phase": "Leitbild",
    "titel": "Video Remodel AI im eigenen Haus",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
    "link": "",
    "stunden": 0.3
   },
@@ -225,9 +225,9 @@
    "nr": 5.6,
    "phase": "Leitbild",
    "titel": "Video Home Design AI gegen Remodel AI",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
    "link": "",
    "stunden": 0.3
   },
@@ -235,9 +235,9 @@
    "nr": 5.7,
    "phase": "Leitbild",
    "titel": "Video Überblick Einrichtungs-Apps 2026",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
    "link": "",
    "stunden": 0.3
   },
@@ -245,11 +245,12 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "Wartet auf die Auswertung des Video-Chats.",
-   "link": "",
-   "stunden": 1.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Werkzeuge·Erstellen·Entdecken·Profil, Assistent in 4 Schritten, 9 Stile, ca. 13 s Wartezeit; ins Leitbild übernommen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 7,
@@ -338,6 +339,17 @@
    "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
    "stunden": 1,
    "stunden_ist": 0.7
+  },
+  {
+   "nr": 13.2,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite neu: Grunddesign wählen (5 Farbwelten, umschaltbar) und je Bildschirm 5 Varianten mit „So macht es der Marktführer“ (Aufträge 14:50/15:00); Bau mit beiden Empfehlungen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fassung 3; Empfehlung Grunddesign „Pflaume & Rosé“; App-Farben, Symbol und Profil-Datenschutzkarte umgestellt.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 1.5
   },
   {
    "nr": 14,
@@ -562,6 +574,16 @@
    "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
    "zweig": "claude/einrichten-leitbild",
    "beschreibung": "Je Bildschirm „Wie beim Marktführer (Home AI)“ und „Empfehlung“; gebaut wird mit der Empfehlung"
+  },
+  {
+   "titel": "Entwurfsseite Grunddesign + 5 Varianten",
+   "art": "Entwürfe",
+   "version": "3",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
+   "zweig": "claude/einrichten-leitbild",
+   "beschreibung": "5 Grunddesigns zum Umschalten; je Bildschirm Marktführer-Nachzeichnung (Home AI), 4 eigene Varianten, Empfehlung"
   }
  ],
  "festlegungen": [
@@ -577,6 +599,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite neu mit Grunddesign-Wahl und Marktführer-Vergleich; App auf „Pflaume & Rosé“ umgestellt; Video-Auswertungen übernommen."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite um Marktführer-Marke und Empfehlung ergänzt; Bau umgestellt; Übersetzungen gegengelesen."
@@ -618,6 +644,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T17:30:00Z",
+ "aktualisiert": "2026-12-14T19:30:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI"
 }
