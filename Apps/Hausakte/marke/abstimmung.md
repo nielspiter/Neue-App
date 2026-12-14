@@ -25,3 +25,7 @@ Markenidee (beide): Folenda ist die persönliche Ablage, in der jedes wichtige P
 ## Logo-Runde (Folenda) · neu nach Projektstandard Design 23:25
 Die Symbole L1–L7 (logos-blind.png) sind im alten Stil (Graphit/Zinnober, Creme, schwer) und fallen durch den Projektstandard (koordination/DESIGN_STANDARD.md).
 Neue Runde mit hellen Symbolen in der neuen Akzentfarbe: Claude-Satz marke/logo-v2/, Astra-Auftrag frage-logo-folenda-1.
+
+### Logo-Runde 1 – Claude-Seite (Unter-Agent blind, 14.12. ca. 23:05 UTC)
+K1 F mit Reiter 22/30 · **K2 Mappe mit Uhr 25/30** · K3 Blatt mit Markierung 20/30 (wirkt wie Standard-Scanner-Bild).
+Verbesserung umgesetzt: logo-v2/c2b-mappe-termin.svg (Linie dicker und dunkelgrau, Uhr größer) – vorläufig Claude-Platz 1. Astra frage-logo-folenda-1 steht aus.
