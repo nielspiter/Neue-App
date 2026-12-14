@@ -44,7 +44,7 @@
   "stand": "Testversion auf TestFlight. App auf den eigenen Stil „Grading-Etikett“ umgebaut (blind geprüft: klar andere App als der Marktführer, kein KI-Look); Prüflauf läuft, Astra-Abstimmung in der Warteschlange.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "Prüflauf 49394069791 abwarten, dann TestFlight; Astra Runde 2 (Grundstil) und Name/Logo auswerten und einbauen.",
+  "naechstes": "Prüflauf 49398886035 abwarten, dann TestFlight; Astra Runde 2 (Grundstil) auswerten.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -564,15 +564,16 @@
     {
       "nr": 37,
       "titel": "Name + Logo im Team Claude + Astra (international, 8 Sprachen), bis 3 Runden, übernehmen",
-      "status": "laeuft",
-      "datum": "2026-12-15",
+      "status": "erledigt",
+      "datum": "2026-12-14",
       "stunden": 2,
-      "ergebnis": "Claude: 9 Namen, Platz 1 Rarivo, 3 Symbole (Apps/Kartenwert/marke/, Zweig claude/kartenwert-leitbild); Astra-Anfrage frage-name-kartenwert-1 eingereiht"
+      "ergebnis": "Einigung Claude + Astra Runde 1: Name „Valtago“ (je 19/20), App-Symbol Astra A „Wertetikett“; eingebaut (Apps/Kartenwert/marke/ergebnis.md)",
+      "stunden_ist": 2
     },
     {
       "nr": 38,
       "phase": "Veröffentlichung",
-      "titel": "Hürde: neuer App-Name – Markenprüfung DPMA/EUIPO/USPTO, App-Store-Name, Domains",
+      "titel": "Hürde: neuer App-Name Valtago – Markenprüfung DPMA/EUIPO/USPTO, App-Store-Name, Domains",
       "status": "offen",
       "stunden": 1
     },
@@ -582,7 +583,7 @@
       "status": "laeuft",
       "datum": "2026-12-15",
       "stunden": 3,
-      "ergebnis": "Eingebaut 14.12. 22:35 (Commit a04c7242): Menü breiter Knopf über vier Reitern, Ausgabe Frage für Frage, Etikett entschärft (8 Sprachen). Prüflauf CI 49394069791 läuft, danach TestFlight."
+      "ergebnis": "Eingebaut (a04c7242) + Name Valtago (45d24a43); Prüflauf CI 49398886035 läuft, danach TestFlight."
     }
   ]
 }

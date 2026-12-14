@@ -134,7 +134,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | schwangerschaft | Name „Mamora“ und Logo (Stempel-M): Markenprüfung EU/USA, App-Store-Name, Domains | Recht | EUIPO/DPMA/USPTO und App-Store-Suche vor dem Store-Eintrag (Websuche 14.12.: nichts gefunden) | Chat/Inhaber | offen |
 | schwangerschaft | Schriften Epilogue, Atkinson Hyperlegible | Lizenz | SIL Open Font License, Lizenztext in Resources/Fonts | Chat | erledigt 14.12. |
 | schwangerschaft | Gesundheitsinhalte (Wochentexte, Essens-Urteile, Wehen-Faustregel): keine Diagnose, Quellen | Recht (Medizinprodukt) | Abgrenzung prüfen; fachliches Gegenlesen durch Hebamme (Kosten) | Inhaber | offen |
-| kartenwert | Neuer internationaler App-Name (ersetzt „Kartenwert“, Vorschlag Rarivo): Marken EU/USA, App-Store-Name, Domains | Recht (Marke) | DPMA/EUIPO/USPTO-Suche vor Veröffentlichung | Chat + Inhaber | offen |
+| kartenwert | Neuer internationaler App-Name (ersetzt „Kartenwert“, gewählt Valtago, Claude + Astra 14.12.): Marken EU/USA, App-Store-Name, Domains | Recht (Marke) | DPMA/EUIPO/USPTO-Suche vor Veröffentlichung | Chat + Inhaber | offen |
 | alle Apps | OpenAI-Guthaben für Astra | Geld | 14.12. 200 € aufgeladen (Inhaber) | Inhaber | erledigt 14.12. 20:20 |
 | partnersuche | Name/Marke (Favorit „Venio“; Firma Venio Systems in anderer Klasse) | Recht/Marke | DPMA/EUIPO/USPTO-Recherche vor Veröffentlichung | Inhaber | offen |
 | training | Neuer internationaler App-Name (ersetzt „Satzbuch“): App-Store-Name, Domains, Marken EU/USA – Prüfung aus der Arbeitsumgebung gesperrt (itunes.apple.com) | Recht (Marke) | DPMA/EUIPO/USPTO-Suche und App-Store-Suche vor Veröffentlichung | Chat + Inhaber | offen |
