@@ -15,11 +15,11 @@
  },
  "zustaendig": "Konto 1 (Konto 2 gleichnamig)",
  "ampel": "gruen",
- "fortschritt": 65,
- "stand": "Testversion 1 ist auf TestFlight (Platz 1 gebaut, Sprachauswahl mit 8 Sprachen). Prüflauf grün.",
+ "fortschritt": 68,
+ "stand": "Entwurfsseite neu (5 Grunddesigns, je Bildschirm 5 Varianten mit Marktführer-Vergleich); App mit den Empfehlungen gebaut (Klarblau, Befund „Stufe zuerst“). Testversion 1 ist auf TestFlight, Prüflauf für Testversion 2 läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Ihre Rückmeldung zur Testversion; derweil App-Store-Texte in 8 Sprachen und Videos zum Branchenführer.",
- "niels_muss": "Wenn Sie mögen: Wandklar in der TestFlight-App auf dem iPhone öffnen und ausprobieren.",
+ "naechstes": "Testversion 2 mit den Empfehlungen auf TestFlight (ca. 15.12.).",
+ "niels_muss": "Nichts. Wenn Sie wollen: Grunddesign und Varianten auf der Entwurfsseite ansehen und anders wählen.",
  "meilensteine": [
   {
    "titel": "Leitbild, Soll, 42 Entwürfe, Entwurfsseite",
@@ -55,6 +55,15 @@
    "status": "erledigt",
    "datum": "2026-12-14",
    "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Testversion 2 mit den Empfehlungen",
+   "soll": "Grunddesign Klarblau, Befund V3",
+   "ist": "Prüflauf läuft",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
    "niels": ""
   },
   {
@@ -404,11 +413,40 @@
    "ergebnis": "",
    "link": "",
    "stunden": 0.5
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite neu: Grunddesign wählen (5 Farbwelten) + 5 Varianten je Bildschirm mit „So macht es der Marktführer“ und „Empfehlung“",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Wandklar/entwuerfe/auswahl.html",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 31,
+   "phase": "Bau",
+   "titel": "Empfehlungen bauen: Theme Klarblau, App-Symbol, Befund „Stufe und Schritte zuerst“",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Commit 73929e8a, Prüflauf läuft",
+   "link": "",
+   "stunden": 1
   }
  ],
  "ergebnisse": [
   {
-   "titel": "Entwurfsseite (42 Entwürfe, Platz 1–4)",
+   "titel": "Entwurfsseite neu: Grunddesign + 5 Varianten je Bildschirm",
+   "link": "",
+   "repo_pfad": "Apps/Wandklar/entwuerfe/auswahl.html",
+   "zweig": "claude/wandklar-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwurfsseite (42 Entwürfe, Platz 1–4) – überholt",
    "link": "https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM",
    "fassung": "1",
    "datum": "2026-12-14"
@@ -433,13 +471,18 @@
   }
  ],
  "festlegungen": [
-  "Entwürfe: Platz 1 je Bildschirm (Annahme, änderbar)",
+  "Grunddesign Klarblau und je Bildschirm die Empfehlung (Annahme, änderbar)",
+  "Befund: Stufe und Heute-Schritte immer oben, Einzelheiten aufklappbar",
   "Menü: Prüfen · Verlauf · [Kamera] · Lüften · Profil",
   "Sprachen: DE, EN, FR, ES, IT, PT, NL, PL mit Auswahl im Profil",
   "Keine Schimmelart, kein „giftig“, immer zweite Erklärung; feste Grenze zum Fachbetrieb entscheidet die App",
   "Ehrliche Bezahlseite: kein Wochenabo, 3 Einschätzungen frei"
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite neu (Grunddesign + 5 Varianten), Empfehlungen gebaut"
+  },
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün, Testversion 1 auf TestFlight"

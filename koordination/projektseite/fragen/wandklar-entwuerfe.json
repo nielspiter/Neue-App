@@ -2,20 +2,22 @@
  "id": "wandklar-entwuerfe",
  "projekt": "wandklar",
  "art": "entscheidung",
- "frage": "Für Wandklar gibt es je Bildschirm vier Entwürfe mit Platz 1 bis 4. Möchten Sie etwas anders als Platz 1?",
- "warum": "Gebaut ist Platz 1 (Start, Ablauf, Leiste, Verlauf, Befund, Profil, Gesamtbild). Eine andere Wahl lässt sich vor der Testversion noch leicht umsetzen.",
+ "frage": "Für Wandklar gibt es oben 5 Grunddesigns (Farbwelten) und je Bildschirm 5 Varianten (eine davon zeigt, wie es der Marktführer Mold Finder AI macht). Möchten Sie etwas anders als die Empfehlungen?",
+ "warum": "Gebaut sind die Empfehlungen: Grunddesign Klarblau, beim Befund „Stufe und Schritte zuerst“. Eine andere Wahl lässt sich leicht umsetzen.",
  "optionen": [
-  "Platz 1 überall ist gut",
-  "Ich wähle einzelne Bildschirme anders (bitte im Feld „Eigene Antwort“, z. B. „Befund: Platz 3“)",
+  "Die Empfehlungen sind gut",
+  "Ich wähle anders (bitte im Feld „Eigene Antwort“, z. B. „Grunddesign: Petrol, Start: Variante 4“)",
   "Ich schaue es mir später an"
  ],
  "empfehlung": 0,
  "anleitung": [
-  "Entwurfsseite öffnen: https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM",
-  "Die Seite öffnet auf der Auswahl; je Bildschirm stehen Platz 1 bis 4 mit einem Satz Begründung."
+  "Entwurfsseite öffnen (Datei im Repo: Apps/Wandklar/entwuerfe/auswahl.html auf Zweig claude/wandklar-leitbild; die Steuerung stellt die Seite in Konto 1 bereit).",
+  "Oben ein Grunddesign antippen: alle Bildschirme färben sich um. Je Bildschirm seitlich wischen; „Empfehlung“ ist gelb markiert, die graue Marke zeigt den Marktführer."
  ],
  "prio": 3,
  "status": "offen",
- "quelle": "Apps/Wandklar/entwuerfe/rank.json",
- "erstellt": "2026-12-14T15:00:00Z"
+ "quelle": "Apps/Wandklar/entwuerfe/auswahl.html",
+ "erstellt": "2026-12-14T15:00:00Z",
+ "repo_pfad": "Apps/Wandklar/entwuerfe/auswahl.html",
+ "zweig": "claude/wandklar-leitbild"
 }
