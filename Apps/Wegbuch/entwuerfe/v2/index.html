@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilovia v2 – leichte Grundstile</title>
+<style>
+/* ===== Grundstile (umschaltbar über data-stil am body) ===== */
+:root, body[data-stil="kobalt"]{
+  --bg:#F6F7F9; --card:#FFFFFF; --cardline:transparent; --line:#ECEDF0; --shadow:0 4px 16px rgba(17,24,39,.05);
+  --fg:#0E1116; --mute:#6B7280; --faint:#9AA1AC;
+  --ac:#1F4FD8; --tint:#EAF0FD; --onac:#FFFFFF;
+  --frist:#FFC72C; --fristtint:#FFF6DA; --fristink:#7A5A00;
+  --btn:#1F4FD8; --onbtn:#FFFFFF; --btn2:#EAF0FD; --onbtn2:#1F4FD8;
+  --r:20px; --rs:14px; --numw:300; --numls:-.03em; --titlew:600;
+  --tabact:#1F4FD8; --plus:#1F4FD8; --onplus:#FFFFFF; --hero:#1F4FD8;
+  --chain:#D3D8E2; --chainw:2px; --chainstyle:solid; --dot:#1F4FD8;
+  --pv:#C4C9D2; --seg:#ECEEF2; --segon:#FFFFFF;
+}
+body[data-stil="mittelstreifen"]{
+  --bg:#FFFFFF; --card:#F4F5F7; --cardline:transparent; --line:#E6E8EC; --shadow:none;
+  --fg:#0B0C0F; --mute:#6B7280; --faint:#A0A6B0;
+  --ac:#1F4FD8; --tint:#EAF0FD; --onac:#FFFFFF;
+  --frist:#FFC72C; --fristtint:#FFF3CC; --fristink:#6E5100;
+  --btn:#0B0C0F; --onbtn:#FFFFFF; --btn2:#F4F5F7; --onbtn2:#0B0C0F;
+  --r:24px; --rs:16px; --numw:500; --numls:-.04em; --titlew:700;
+  --tabact:#0B0C0F; --plus:#0B0C0F; --onplus:#FFFFFF; --hero:#0B0C0F;
+  --chain:#1F4FD8; --chainw:2px; --chainstyle:dashed; --dot:#1F4FD8;
+  --pv:#C9CDD5; --seg:#F4F5F7; --segon:#0B0C0F;
+}
+body[data-stil="kappe"]{
+  --bg:#FFFFFF; --card:#FFFFFF; --cardline:#ECEDF0; --line:#ECEDF0; --shadow:none;
+  --fg:#111318; --mute:#6B7280; --faint:#9AA1AC;
+  --ac:#1F4FD8; --tint:#EEF2FD; --onac:#FFFFFF;
+  --frist:#FFC72C; --fristtint:#FFF6DA; --fristink:#7A5A00;
+  --btn:#FFC72C; --onbtn:#111318; --btn2:#FFFFFF; --onbtn2:#111318;
+  --r:16px; --rs:12px; --numw:200; --numls:-.035em; --titlew:600;
+  --tabact:#111318; --plus:#FFC72C; --onplus:#111318; --hero:#1F4FD8;
+  --chain:#111318; --chainw:1px; --chainstyle:solid; --dot:#111318;
+  --pv:#C4C9D2; --seg:#FFFFFF; --segon:#111318;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9EBEF;font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif;color:#0E1116;-webkit-font-smoothing:antialiased}
+.seite{padding:28px 24px 48px}
+.kopf h1{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.kopf p{color:#5B6270;font-size:14px;margin-top:6px;max-width:900px;line-height:1.45}
+.umschalter{display:flex;gap:8px;margin:18px 0 8px;flex-wrap:wrap}
+.umschalter button{font:500 14px Inter,system-ui,sans-serif;border:1px solid #D9DCE2;background:#fff;border-radius:999px;padding:9px 16px;cursor:pointer;color:#0E1116}
+.umschalter button.an{background:#0E1116;color:#fff;border-color:#0E1116}
+.stilinfo{font-size:13px;color:#5B6270;max-width:900px;line-height:1.45;margin-bottom:22px}
+.reihe{display:flex;gap:28px;overflow-x:auto;padding-bottom:16px}
+figure{flex:none}
+figcaption{font-size:13px;color:#5B6270;margin-top:10px;width:390px}
+figcaption b{color:#0E1116;font-weight:600}
+
+/* ===== Telefon ===== */
+.phone{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif;font-size:15px;line-height:1.35;
+  font-feature-settings:"tnum" 1,"cv11" 1;border-radius:0}
+.sb{display:flex;justify-content:space-between;align-items:center;height:47px;padding:14px 30px 0 34px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.sb i{display:inline-flex;gap:6px;align-items:center;font-style:normal}
+.inhalt{padding:6px 20px 0}
+.titel{font-size:32px;font-weight:var(--titlew);letter-spacing:-.025em;line-height:1.1}
+.unter{color:var(--mute);font-size:15px;margin-top:4px}
+.zeile{display:flex;align-items:center;justify-content:space-between}
+.mute{color:var(--mute)}
+.klein{font-size:13px}
+.karte{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--cardline)}
+.zahl{font-weight:var(--numw);letter-spacing:var(--numls);line-height:1}
+.einheit{font-size:13px;color:var(--mute);font-weight:400;letter-spacing:0;margin-left:3px}
+body[data-stil="mittelstreifen"] .einheit{vertical-align:top;position:relative;top:3px}
+.pille{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:999px;background:var(--btn);color:var(--onbtn);font-weight:600;font-size:17px;letter-spacing:-.01em}
+.pille2{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:var(--btn2);color:var(--onbtn2);font-weight:600;font-size:15px;border:1px solid var(--cardline)}
+body[data-stil="kappe"] .pille2{border-color:#DADDE3}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:500;background:var(--seg);color:var(--fg)}
+.frist{background:var(--fristtint);color:var(--fristink)}
+.fristpunkt{width:8px;height:8px;border-radius:50%;background:var(--frist);display:inline-block;flex:none}
+.zweck{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.zd{width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}       /* dienstlich: voll */
+.za{width:8px;height:8px;border-radius:50%;border:2px solid var(--ac);flex:none} /* Arbeitsweg: Ring */
+.zp{width:8px;height:8px;border-radius:50%;border:2px solid var(--pv);flex:none} /* privat: grauer Ring */
+.trenn{height:1px;background:var(--line)}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Menüleiste */
+.tab{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 8px 0}
+body[data-stil="mittelstreifen"] .tab{background:#FFFFFF}
+.tab div{width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--faint);position:relative}
+.tab div.an{color:var(--tabact)}
+.tab .plus{width:50px;height:50px;border-radius:50%;background:var(--plus);color:var(--onplus);display:flex;align-items:center;justify-content:center;margin-top:-4px}
+.tab .badge{position:absolute;top:-3px;left:38px;min-width:17px;height:17px;border-radius:9px;background:var(--frist);color:#111318;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* Frist-Lineal */
+.lineal{position:relative;height:42px;margin-top:14px}
+.lineal .spur{position:absolute;left:0;right:0;top:12px;border-top:var(--chainw) var(--chainstyle) var(--chain)}
+body[data-stil="kobalt"] .lineal .spur{border-top-color:#DDE2EA}
+body[data-stil="mittelstreifen"] .lineal .spur{border-top:3px dashed #C9D4F5}
+.lineal .p{position:absolute;top:6px;width:14px;height:14px;border-radius:50%;background:var(--dot);border:3px solid var(--card);transform:translateX(-7px)}
+.lineal .p.f{background:var(--frist)}
+body[data-stil="kappe"] .lineal .p{border-radius:3px 3px 0 0;width:10px;height:16px;top:5px;transform:translateX(-5px);border:0;background:#111318}
+body[data-stil="kappe"] .lineal .p.f{background:var(--frist);box-shadow:inset 0 -6px 0 #111318}
+.lineal .t{position:absolute;top:28px;font-size:11px;color:var(--faint);transform:translateX(-50%)}
+.lineal .p2{top:-6px}
+
+/* Tachokette */
+.kette{position:relative;margin-top:10px}
+.glied{display:grid;grid-template-columns:70px 22px 1fr;align-items:start;min-height:66px}
+.glied .stand{font-size:15px;font-weight:var(--numw);letter-spacing:-.01em;padding-top:1px;color:var(--fg)}
+body[data-stil="kappe"] .glied .stand{font-weight:300}
+.glied .achse{position:relative;height:100%}
+.glied .achse:before{content:"";position:absolute;left:10px;top:0;bottom:0;border-left:var(--chainw) var(--chainstyle) var(--chain)}
+body[data-stil="kobalt"] .glied .achse:before{border-left-color:#D3D8E2}
+.glied .achse i{position:absolute;left:5px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--dot)}
+body[data-stil="mittelstreifen"] .glied .achse i{background:#FFFFFF}
+body[data-stil="kappe"] .glied .achse i{border-radius:3px 3px 1px 1px;width:10px;height:13px;left:6px;background:#FFFFFF;border:1.5px solid #111318}
+.glied .achse i.o{background:var(--frist);border-color:var(--frist)}
+body[data-stil="kappe"] .glied .achse i.o{background:var(--frist);border-color:#111318}
+.glied .fahrt{padding:0 0 12px 8px}
+.glied.luecke .achse:before{border-left:2px dashed var(--frist)}
+.lueckekarte{background:var(--fristtint);border-radius:var(--rs);padding:10px 14px;margin-bottom:12px}
+.korr{margin-top:6px;background:var(--tint);color:var(--ac);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35}
+
+/* Segment */
+.segment{display:flex;background:var(--seg);border-radius:999px;padding:3px;border:1px solid var(--cardline)}
+.segment span{flex:1;text-align:center;height:32px;line-height:32px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mute)}
+.segment span.an{background:var(--segon);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+body[data-stil="mittelstreifen"] .segment span.an{color:#fff;box-shadow:none}
+body[data-stil="kappe"] .segment{background:#F3F4F6;border:0}
+body[data-stil="kappe"] .segment span.an{background:#fff;color:#111318}
+
+/* Schalter iOS */
+.sw{width:51px;height:31px;border-radius:16px;background:var(--ac);position:relative;flex:none}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+body[data-stil="mittelstreifen"] .sw{background:#0B0C0F}
+.sw.aus{background:#E3E5E9}.sw.aus:after{right:auto;left:2px}
+
+.gruppe{font-size:13px;color:var(--mute);font-weight:500;margin:18px 4px 8px}
+.liste .el{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;min-height:52px}
+.liste .el + .el{border-top:1px solid var(--line)}
+.kennz{display:inline-flex;align-items:stretch;border:1.5px solid var(--fg);border-radius:6px;height:30px;overflow:hidden;font-weight:600;font-size:16px;letter-spacing:.04em}
+.kennz b{background:var(--ac);color:#fff;font-size:9px;width:16px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-weight:600;letter-spacing:0}
+.kennz span{padding:0 10px;display:flex;align-items:center}
+.feld{background:var(--card);border-radius:var(--rs);border:1px solid var(--cardline);box-shadow:var(--shadow);padding:12px 16px}
+body[data-stil="kobalt"] .feld{border-color:var(--line);box-shadow:none}
+.haken{width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}
+.haken svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.offen{width:22px;height:22px;border-radius:50%;background:var(--frist);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#111318}
+.mark2{display:none}
+body[data-stil="mittelstreifen"] .mark2{display:block}
+body[data-stil="mittelstreifen"] .mark1{display:none}
+</style>
+</head>
+<body data-stil="kobalt">
+<div class="seite">
+  <div class="kopf">
+    <h1>Kilovia – leichtes Aussehen (Entwurf v2)</h1>
+    <p>Sieben Bildschirme nach dem Design-Standard des Inhabers (14.12.2026). Abläufe und Aufbau sind die Platz-1-Varianten aus <code>../abstimmung.md</code>; neu ist nur das Aussehen. Oben lässt sich der Grundstil umschalten.</p>
+  </div>
+  <div class="umschalter" id="umschalter">
+    <button data-s="kobalt" class="an">Kobalt leicht (Empfehlung)</button>
+    <button data-s="mittelstreifen">Mittelstreifen</button>
+    <button data-s="kappe">Gelbe Kappe</button>
+  </div>
+  <div class="stilinfo" id="stilinfo"></div>
+
+  <div class="reihe">
+
+<!-- ========== 1 EINGANG ========== -->
+<figure><section class="phone" id="s1">
+  <div class="sb"><span>9:41</span><i>
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+  <div class="inhalt">
+    <div class="zeile" style="margin-top:8px">
+      <div class="titel">Eingang</div>
+      <span class="chip" style="background:transparent;padding:0;color:var(--mute)">Dezember · 869 km</span>
+    </div>
+    <div class="unter">4 Fahrten warten auf deine Bestätigung</div>
+
+    <div class="karte" style="margin-top:16px;padding:16px 18px 6px">
+      <div class="zeile"><span class="klein mute">Nächste Frist</span><span class="klein mute">7 Tage je Fahrt</span></div>
+      <div style="margin-top:4px"><span class="zahl" style="font-size:44px">morgen</span></div>
+      <div class="klein mute" style="margin-top:6px">Mo 8.12. · Gauting · 14 km · danach in 3 Tagen</div>
+      <div class="lineal">
+        <div class="spur"></div>
+        <span class="p f" style="left:16.6%"></span>
+        <span class="p" style="left:50%"></span>
+        <span class="p p2" style="left:50%"></span>
+        <span class="p" style="left:83.3%"></span>
+        <span class="t" style="left:3%">heute</span>
+        <span class="t" style="left:16.6%">Mo</span>
+        <span class="t" style="left:33.3%">Di</span>
+        <span class="t" style="left:50%">Mi</span>
+        <span class="t" style="left:66.6%">Do</span>
+        <span class="t" style="left:83.3%">Fr</span>
+        <span class="t" style="left:97%">Sa</span>
+      </div>
+    </div>
+
+    <div class="karte" style="margin-top:12px">
+      <div class="liste">
+        <div class="el" style="padding:11px 16px"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;font-size:16px">Zuhause Gauting</span></div><div class="klein mute" style="display:flex;gap:8px;align-items:center;margin-top:2px">Mo 8.12. · 18:20 <span class="chip frist" style="height:20px;padding:0 8px;font-size:12px">morgen</span></div><div class="zweck" style="margin-top:3px"><span class="za"></span>Arbeitsweg · Arbeitszeit-Ende</div></div><div style="text-align:right"><span class="zahl" style="font-size:26px">14</span><span class="einheit">km</span></div></div>
+        <div class="el" style="padding:11px 16px"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;font-size:16px">Brandl Metallbau, Ingolstadt</span></div><div class="klein mute" style="display:flex;gap:8px;align-items:center;margin-top:2px">Mi 10.12. · 08:10 <span class="klein mute">in 3 Tagen</span></div><div class="zweck" style="margin-top:3px"><span class="zd"></span>dienstlich · gespeicherter Kunde</div></div><div style="text-align:right"><span class="zahl" style="font-size:26px">81</span><span class="einheit">km</span></div></div>
+        <div class="el" style="padding:11px 16px"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;font-size:16px">Baumarkt Manching</span></div><div class="klein mute" style="display:flex;gap:8px;align-items:center;margin-top:2px">Mi 10.12. · 17:05 <span class="klein mute">in 3 Tagen</span></div><div class="zweck" style="margin-top:3px"><span class="zp"></span>privat · nach 17 Uhr</div></div><div style="text-align:right"><span class="zahl" style="font-size:26px">9</span><span class="einheit">km</span></div></div>
+        <div class="el" style="padding:11px 16px"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;font-size:16px">Augsburg, Messe</span></div><div class="klein mute" style="display:flex;gap:8px;align-items:center;margin-top:2px">Fr 12.12. · 07:42 <span class="klein mute">in 5 Tagen</span></div><div class="zweck" style="margin-top:3px"><span class="zd"></span>dienstlich · Termin im Kalender</div></div><div style="text-align:right"><span class="zahl" style="font-size:26px">62</span><span class="einheit">km</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:100px">
+    <div class="klein mute" style="text-align:center;margin-bottom:10px">Wischen: rechts dienstlich · links privat</div>
+    <div class="pille">4 Fahrten prüfen</div>
+  </div>
+  <nav class="tab">
+    <div class="an"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6.5c3-1 6-.6 8.2 1.2L10 20c-2-1.3-4.5-1.7-7-1.3z"/><path d="M21 6.5c-3-1-6-.6-8.2 1.2L14 20c2-1.3 4.5-1.7 7-1.3z"/></svg>Eingang<span class="badge">4</span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Fahrten</div>
+    <div><span class="plus"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Bericht</div>
+    <div><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</div>
+  </nav>
+</section><figcaption><b>1 Eingang</b> – Fristen-Tafel mit Frist-Lineal (Platz 1 C2 + Astras Lineal)</figcaption></figure>
+
+<!-- ========== 2 EINORDNEN ========== -->
+<figure><section class="phone" id="s2">
+  <div class="sb"><span>9:41</span><i>
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+  <div class="inhalt">
+    <div class="zeile" style="margin-top:4px">
+      <span class="klein mute">Vorschlag 4 von 4</span>
+      <span style="width:32px;height:32px;border-radius:50%;background:var(--seg);display:flex;align-items:center;justify-content:center;border:1px solid var(--cardline)"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+    </div>
+    <div style="display:flex;gap:4px;margin-top:10px"><span style="flex:1;height:3px;border-radius:2px;background:var(--ac)"></span><span style="flex:1;height:3px;border-radius:2px;background:var(--ac)"></span><span style="flex:1;height:3px;border-radius:2px;background:var(--ac)"></span><span style="flex:1;height:3px;border-radius:2px;background:var(--ac)"></span></div>
+
+    <div style="margin-top:18px" class="klein mute">Fr 12.12. · 07:42–08:31</div>
+    <div style="font-size:20px;font-weight:600;letter-spacing:-.015em;margin-top:4px">Gauting → Augsburg, Messe</div>
+    <div class="zeile" style="margin-top:6px"><span class="klein mute">Tacho 48.153 → 48.215</span><span class="chip frist"><span class="fristpunkt"></span>noch 5 Tage</span></div>
+
+    <div class="karte" style="margin-top:14px;padding:18px">
+      <div class="klein mute">Unser Vorschlag</div>
+      <div class="zeile" style="margin-top:6px;align-items:flex-end">
+        <span class="zahl" style="font-size:44px;color:var(--ac)">dienstlich</span>
+        <span><span class="zahl" style="font-size:30px">62</span><span class="einheit">km</span></span>
+      </div>
+      <div style="margin-top:14px;padding-left:12px;border-left:2px solid var(--ac);font-size:14px;line-height:1.4">weil der Termin „Messe Augsburg“ im Kalender steht und die Fahrt an einem Werktag zwischen 7 und 19 Uhr lag</div>
+    </div>
+
+    <div class="gruppe">Angaben fürs Finanzamt</div>
+    <div class="karte"><div class="liste">
+      <div class="el"><span class="haken"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="flex:1"><span class="klein mute">Ziel</span><br>Augsburg, Messe Halle 5</span><svg class="ic" viewBox="0 0 24 24" style="width:18px;color:var(--faint)"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></div>
+      <div class="el"><span class="haken"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="flex:1"><span class="klein mute">Zweck</span><br>Messebesuch, Kundengespräche</span><svg class="ic" viewBox="0 0 24 24" style="width:18px;color:var(--faint)"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></div>
+      <div class="el" style="background:var(--fristtint);border-radius:0 0 var(--r) var(--r)"><span class="offen">!</span><span style="flex:1"><span class="klein" style="color:var(--fristink)">Geschäftspartner fehlt</span><br>Vorschlag: Fa. Kessler <span class="mute klein">(aus dem Termin)</span></span><span style="font-size:14px;font-weight:600;color:var(--ac)">Einsetzen</span></div>
+    </div></div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:30px">
+    <div class="pille">Als dienstlich übernehmen</div>
+    <div style="display:flex;gap:10px;margin-top:10px"><div class="pille2" style="flex:1">privat</div><div class="pille2" style="flex:1">Arbeitsweg</div></div>
+    <div class="klein mute" style="text-align:center;margin-top:10px">oder wischen: rechts dienstlich · links privat</div>
+  </div>
+</section><figcaption><b>2 Einordnen</b> – Vorschlag mit Begründung (Platz 1 C5)</figcaption></figure>
+
+<!-- ========== 3 PLUS ========== -->
+<figure><section class="phone" id="s3">
+  <div class="sb"><span>9:41</span><i>
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+  <div class="inhalt">
+    <div class="zeile" style="margin-top:8px">
+      <div class="titel">Neu eintragen</div>
+      <span style="width:32px;height:32px;border-radius:50%;background:var(--seg);display:flex;align-items:center;justify-content:center;border:1px solid var(--cardline)"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+    </div>
+
+    <div style="margin-top:26px" class="klein mute">Letzter Buchstand · VW Passat · M-WB 2741</div>
+    <div style="margin-top:6px"><span class="zahl" style="font-size:56px">48.215</span><span class="einheit" style="font-size:16px">km</span></div>
+
+    <div class="karte" style="margin-top:26px;padding:20px;background:var(--hero);color:#fff;border-color:transparent">
+      <div class="zeile">
+        <span style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></span>
+        <svg class="ic" viewBox="0 0 24 24" style="opacity:.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+      <div style="font-size:20px;font-weight:600;margin-top:16px;letter-spacing:-.01em">Fahrt starten</div>
+      <div style="font-size:14px;opacity:.82;margin-top:2px">ab jetzt mit Uhr und Tacho</div>
+    </div>
+
+    <div class="karte" style="margin-top:12px;padding:18px 20px">
+      <div class="zeile"><div><div style="font-size:17px;font-weight:600">Fahrt nachtragen</div><div class="klein mute">auch für vergangene Tage</div></div><svg class="ic" viewBox="0 0 24 24" style="color:var(--faint)"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><span class="chip">Brandl Metallbau</span><span class="chip">Messe Augsburg</span><span class="chip">Büro München</span></div>
+    </div>
+
+    <div class="karte" style="margin-top:12px;padding:18px 20px">
+      <div class="zeile"><div><div style="font-size:17px;font-weight:600">Kilometerstand erfassen</div><div class="klein mute">ablesen oder Foto vom Tacho</div></div><svg class="ic" viewBox="0 0 24 24" style="color:var(--faint)"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="trenn" style="margin:14px 0 12px"></div>
+      <div class="zeile klein"><span class="mute">Zuletzt am 12.12.</span><span><span class="fristpunkt" style="margin-right:6px"></span>nächstes Mal bis 31.12.</span></div>
+    </div>
+  </div>
+  <nav class="tab">
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 6.5c3-1 6-.6 8.2 1.2L10 20c-2-1.3-4.5-1.7-7-1.3z"/><path d="M21 6.5c-3-1-6-.6-8.2 1.2L14 20c2-1.3 4.5-1.7 7-1.3z"/></svg>Eingang<span class="badge">4</span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Fahrten</div>
+    <div class="an"><span class="plus"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Bericht</div>
+    <div><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</div>
+  </nav>
+</section><figcaption><b>3 Plus</b> – Drei Tafeln mit Vorwissen (Platz 1 C2)</figcaption></figure>
+
+<!-- ========== 4 FAHRTEN ========== -->
+<figure><section class="phone" id="s4">
+  <div class="sb"><span>9:41</span><i>
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+  <div class="inhalt">
+    <div class="zeile" style="margin-top:8px">
+      <div class="titel">Fahrten</div>
+      <span class="chip">M-WB 2741 <svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px;stroke-width:2"><path d="M6 9l6 6 6-6"/></svg></span>
+    </div>
+    <div class="zeile" style="margin-top:16px">
+      <svg class="ic" viewBox="0 0 24 24" style="color:var(--faint)"><path d="M15 6l-6 6 6 6"/></svg>
+      <span style="font-weight:600;font-size:17px">Dezember 2026</span>
+      <svg class="ic" viewBox="0 0 24 24" style="color:var(--faint)"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <span class="chip frist"><span class="fristpunkt"></span>1 Tachodifferenz · 51 km</span>
+      <span class="chip"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px;stroke-width:1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Protokoll unverändert</span>
+    </div>
+    
+    <div class="kette" style="margin-top:18px">
+      <div class="glied"><div class="stand">47.957</div><div class="achse"><i></i></div>
+        <div class="fahrt"><div class="zeile"><span style="font-weight:600;font-size:16px">München → Freising</span><span><span class="zahl" style="font-size:20px">55</span><span class="einheit">km</span></span></div>
+          <div class="klein mute">Di 9.12. · 14:10</div><div><span class="zweck"><span class="zd"></span>dienstlich · Kunde Hartl</span></div>
+          <div class="korr">Korrigiert am 12.12. · Zweck ergänzt</div></div></div>
+      <div class="glied luecke"><div class="stand" style="color:var(--fristink)">48.012</div><div class="achse"><i class="o"></i></div>
+        <div class="fahrt"><div class="lueckekarte"><div style="font-weight:600">51 km nicht erfasst</div><div class="zeile klein" style="margin-top:2px"><span style="color:var(--fristink)">bis 48.063 · ungeklärt</span><span style="font-weight:600">Prüfen →</span></div></div></div></div>
+      <div class="glied"><div class="stand">48.063</div><div class="achse"><i></i></div>
+        <div class="fahrt"><div class="zeile"><span style="font-weight:600;font-size:16px">Gauting → Ingolstadt</span><span><span class="zahl" style="font-size:20px">81</span><span class="einheit">km</span></span></div>
+          <div class="klein mute">Mi 10.12. · 08:10</div><div><span class="zweck"><span class="zd"></span>Vorschlag dienstlich · offen</span></div></div></div>
+      <div class="glied"><div class="stand">48.144</div><div class="achse"><i></i></div>
+        <div class="fahrt"><div class="zeile"><span style="font-weight:600;font-size:16px">Ingolstadt → Manching</span><span><span class="zahl" style="font-size:20px">9</span><span class="einheit">km</span></span></div>
+          <div class="klein mute">Mi 10.12. · 17:05</div><div><span class="zweck"><span class="zp"></span>Vorschlag privat · offen</span></div></div></div>
+      <div class="glied"><div class="stand">48.153</div><div class="achse"><i></i></div>
+        <div class="fahrt"><div class="zeile"><span style="font-weight:600;font-size:16px">Gauting → Augsburg</span><span><span class="zahl" style="font-size:20px">62</span><span class="einheit">km</span></span></div>
+          <div class="klein mute">Fr 12.12. · 07:42</div><div><span class="zweck"><span class="zd"></span>Vorschlag dienstlich · offen</span></div></div></div>
+      <div class="glied" style="min-height:30px"><div class="stand" style="font-weight:600">48.215</div><div class="achse" style="height:14px"><i style="background:var(--dot)"></i></div>
+        <div class="fahrt klein mute" style="padding-top:1px">Endstand heute</div></div>
+    </div>
+  </div>
+  <nav class="tab">
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 6.5c3-1 6-.6 8.2 1.2L10 20c-2-1.3-4.5-1.7-7-1.3z"/><path d="M21 6.5c-3-1-6-.6-8.2 1.2L14 20c2-1.3 4.5-1.7 7-1.3z"/></svg>Eingang<span class="badge">4</span></div>
+    <div class="an"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Fahrten</div>
+    <div><span class="plus"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Bericht</div>
+    <div><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</div>
+  </nav>
+</section><figcaption><b>4 Fahrten</b> – Tachokette (Platz 1 Astra Aa)</figcaption></figure>
+
+<!-- ========== 5 BERICHT ========== -->
+<figure><section class="phone" id="s5">
+  <div class="sb"><span>9:41</span><i>
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+  <div class="inhalt">
+    <div class="titel" style="margin-top:8px">Bericht</div>
+    <div class="segment" style="margin-top:16px"><span>Sep</span><span>Okt</span><span>Nov</span><span class="an">Dez</span><span>Jahr</span></div>
+
+    <div class="karte" style="margin-top:16px;padding:20px 18px">
+      <div class="klein mute">Dezember bis heute · 15 Fahrten eingeordnet</div>
+      <div style="margin-top:8px"><span class="zahl" style="font-size:56px">703</span><span class="einheit" style="font-size:16px">km</span></div>
+      <div style="display:flex;gap:3px;height:10px;margin-top:18px">
+        <span style="flex:572;background:var(--ac);border-radius:5px 0 0 5px"></span>
+        <span style="flex:70;background:repeating-linear-gradient(135deg,var(--ac) 0 2px,var(--tint) 2px 5px)"></span>
+        <span style="flex:61;background:var(--pv);border-radius:0 5px 5px 0"></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px">
+        <div><div><span class="zahl" style="font-size:24px">572</span><span class="einheit">km</span></div><div class="zweck" style="margin-top:4px"><span class="zd"></span>dienstlich · 81 %</div></div>
+        <div><div><span class="zahl" style="font-size:24px">70</span><span class="einheit">km</span></div><div class="zweck" style="margin-top:4px"><span class="za"></span>Arbeitsweg</div></div>
+        <div><div><span class="zahl" style="font-size:24px">61</span><span class="einheit">km</span></div><div class="zweck" style="margin-top:4px"><span class="zp"></span>privat</div></div>
+      </div>
+    </div>
+
+    <div class="karte" style="margin-top:12px"><div class="liste">
+      <div class="el"><span class="haken"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="flex:1">Kilometerstand Dezember erfasst</span></div>
+      <div class="el"><span class="offen">4</span><span style="flex:1">4 Fahrten offen <span class="mute">– fehlen noch in den Summen</span></span><svg class="ic" viewBox="0 0 24 24" style="color:var(--faint)"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="el"><span class="haken"><svg viewBox="0 0 24 24" style="stroke-width:2"><rect x="6" y="11" width="12" height="8" rx="2"/><path d="M9 11V8.5a3 3 0 0 1 6 0V11"/></svg></span><span style="flex:1">Änderungsprotokoll unverändert<br><span class="klein mute">214 Einträge · 1 Korrektur mit Grund</span></span></div>
+    </div></div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:100px">
+    <div class="pille"><svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px;stroke-width:1.9"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Vorschau als PDF</div>
+    <div class="klein mute" style="text-align:center;margin-top:10px">Zum Abgeben erst, wenn alle Fahrten eingeordnet sind · CSV für die Steuerberatung</div>
+  </div>
+  <nav class="tab">
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 6.5c3-1 6-.6 8.2 1.2L10 20c-2-1.3-4.5-1.7-7-1.3z"/><path d="M21 6.5c-3-1-6-.6-8.2 1.2L14 20c2-1.3 4.5-1.7 7-1.3z"/></svg>Eingang<span class="badge">4</span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Fahrten</div>
+    <div><span class="plus"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    <div class="an"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Bericht</div>
+    <div><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</div>
+  </nav>
+</section><figcaption><b>5 Bericht</b> – Monatsbogen (Platz 1 C2, mit Pflichtkorrekturen)</figcaption></figure>
+
+<!-- ========== 6 MEHR ========== -->
+<figure><section class="phone" id="s6">
+  <div class="sb"><span>9:41</span><i>
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+  <div class="inhalt">
+    <div class="titel" style="margin-top:8px">Mehr</div>
+
+    <div class="karte" style="margin-top:16px;padding:18px">
+      <div class="zeile"><div><div style="font-size:17px;font-weight:600">VW Passat Variant</div><div class="klein mute">Dienstwagen · im Buch seit 1.1.2026</div></div><span style="font-size:14px;font-weight:600;color:var(--ac)">Wechseln</span></div>
+      <div class="zeile" style="margin-top:16px;align-items:flex-end">
+        <span class="kennz"><b>D</b><span>M·WB 2741</span></span>
+        <span><span class="zahl" style="font-size:32px">48.215</span><span class="einheit">km</span></span>
+      </div>
+    </div>
+
+    <div class="gruppe">So ordnet Kilovia vor</div>
+    <div class="karte"><div class="liste">
+      <div class="el"><span>Werktags zwischen <b style="font-weight:600;color:var(--ac)">7 und 18 Uhr</b> = dienstlich</span><span class="sw"></span></div>
+      <div class="el"><span>Fahrten zu <b style="font-weight:600;color:var(--ac)">5 gespeicherten Orten</b></span><span class="sw"></span></div>
+      <div class="el"><span>Fahrten automatisch erkennen</span><span class="sw"></span></div>
+      <div class="el"><span>Erinnern, wenn eine Fahrt <b style="font-weight:600;color:var(--ac)">5 Tage</b> offen ist</span><span class="sw"></span></div>
+    </div></div>
+
+    <div class="gruppe">Sicherung</div>
+    <div class="karte"><div class="liste">
+      <div class="el"><span class="offen" style="width:10px;height:10px"></span><span style="flex:1">Noch keine Sicherung<br><span class="klein mute">Ohne Sicherung gehen Fahrten mit dem iPhone verloren</span></span><span style="font-size:14px;font-weight:600;color:var(--ac)">Sichern</span></div>
+    </div></div>
+
+    <div class="gruppe">Verwaltung</div>
+    <div class="karte"><div class="liste">
+      <div class="el"><span>Sprache</span><span class="mute">Deutsch ›</span></div>
+      <div class="el"><span>Abo</span><span class="mute">Kostenlos ›</span></div>
+    </div></div>
+  </div>
+  <nav class="tab">
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 6.5c3-1 6-.6 8.2 1.2L10 20c-2-1.3-4.5-1.7-7-1.3z"/><path d="M21 6.5c-3-1-6-.6-8.2 1.2L14 20c2-1.3 4.5-1.7 7-1.3z"/></svg>Eingang<span class="badge">4</span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Fahrten</div>
+    <div><span class="plus"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Bericht</div>
+    <div class="an"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</div>
+  </nav>
+</section><figcaption><b>6 Mehr</b> – Betriebsblatt mit Fahrzeugtafel (Platz 1 Astra Ab + C2)</figcaption></figure>
+
+<!-- ========== 7 ERSTEINRICHTUNG ========== -->
+<figure><section class="phone" id="s7">
+  <div class="sb"><span>9:41</span><i>
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+  <div class="inhalt">
+    <div class="zeile" style="margin-top:8px">
+      <span style="display:flex;align-items:center;gap:10px">
+        <svg viewBox="0 0 1024 1024" width="32" height="32" style="border-radius:8px"><rect width="1024" height="1024" fill="var(--ac)"/><path fill="#fff" d="M144 216Q144 202 158 202C278 194 377 218 462 276Q472 283 470 296L374 798C308 755 231 736 158 744Q144 746 144 732Z"/><path fill="#fff" d="M880 216Q880 202 866 202C746 194 647 218 562 276Q552 283 554 296L650 798C716 755 793 736 866 744Q880 746 880 732Z"/><path fill="#FFC72C" d="M490 340H534L544 492H480Z"/><path fill="#FFC72C" d="M472 566H552L570 808H454Z"/></svg>
+        <span style="font-weight:600;font-size:17px">Kilovia</span>
+      </span>
+      <span class="chip">Deutsch <svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px;stroke-width:2"><path d="M6 9l6 6 6-6"/></svg></span>
+    </div>
+
+    <div class="klein mute" style="margin-top:34px">Schritt 1 von 2</div>
+    <div class="titel" style="margin-top:6px;font-size:30px">Dein erstes Fahrzeug</div>
+    <div class="unter" style="margin-top:8px;line-height:1.45">Kennzeichen und Tachostand sind der Anfang deines Fahrtenbuchs.</div>
+
+    <div class="klein mute" style="margin:24px 4px 8px">Kennzeichen</div>
+    <div class="feld" style="font-size:22px;font-weight:500;letter-spacing:.04em;height:58px;display:flex;align-items:center">M-WB 2741</div>
+
+    <div class="klein mute" style="margin:18px 4px 8px">Tachostand heute</div>
+    <div class="feld zeile" style="height:78px;border-color:var(--ac);border-width:1.5px">
+      <span class="zahl" style="font-size:42px">48.215</span><span class="mute">km</span>
+    </div>
+    <div class="klein mute" style="margin:8px 4px 0">Ganze Kilometer, wie auf dem Tacho</div>
+
+    <div class="karte zeile" style="margin-top:18px;padding:14px 16px"><span>Abgelesen am</span><span style="color:var(--ac);font-weight:600">14.12.2026</span></div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:34px">
+    <div class="klein mute" style="text-align:center;margin-bottom:14px;line-height:1.45">Kein Konto nötig. Den Standort fragen wir erst,<br>wenn du die automatische Erkennung einschaltest.</div>
+    <div class="pille">Fahrtenbuch anlegen</div>
+  </div>
+</section><figcaption><b>7 Ersteinrichtung</b> – Erster Eintrag (Platz 1 Astra Aa)</figcaption></figure>
+
+  </div>
+</div>
+<script>
+var INFO={
+  kobalt:"<b>Kobalt leicht</b> (Empfehlung): Grund #F6F7F9, weiße Karten mit Hauch-Schatten, Kobalt #1F4FD8 für Knöpfe und „dienstlich“, Gelb #FFC72C nur für Frist/offen. Zahlen leicht (300). Markenzeichen: Tachokette als feine Linie mit Punkten · Frist groß in Worten („morgen“).",
+  mittelstreifen:"<b>Mittelstreifen</b>: reines Weiß, hellgraue Flächen ohne Rahmen, Hauptknopf Schwarz, Kobalt nur für Daten. Markenzeichen: gestrichelter Kobalt-Mittelstreifen als Kette und Frist-Lineal · kräftige, enge Zahlen mit hochgestelltem „km“.",
+  kappe:"<b>Gelbe Kappe</b>: Weiß mit feinen Linien, Hauptknopf Gelb #FFC72C (wie das App-Symbol), Kobalt nur für „dienstlich“. Markenzeichen: Leitpfosten-Kappen statt Punkten (gelbe Kappe = offen) · sehr dünne große Zahlen (200)."
+};
+function setze(s){document.body.dataset.stil=s;document.querySelectorAll('#umschalter button').forEach(function(b){b.classList.toggle('an',b.dataset.s===s)});document.getElementById('stilinfo').innerHTML=INFO[s];}
+document.getElementById('umschalter').addEventListener('click',function(e){if(e.target.dataset.s)setze(e.target.dataset.s)});
+setze(new URLSearchParams(location.search).get('stil')||'kobalt');
+</script>
+</body>
+</html>
