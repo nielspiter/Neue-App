@@ -1,266 +1,242 @@
 # Leitbild aus Videos: Zyklus
 
-Grundlage: 39 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:22 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 48 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:38 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-Hier ist die sachliche Zusammenfassung der maschinellen Videoauswertungen für das App-Leitbild im Projekt-Zweig `claude/zyklus-leitbild`.
+Hier ist die zusammenfassende Leitbild-Beschreibung basierend auf den vorliegenden Video-Auswertungen.
 
-## Kurzurteil (3 Sätze)
-Die untersuchten Videos zeigen führende Zyklus- und Schwangerschafts-Apps (vor allem Flo, Clue und Natural Cycles), die durch intuitive, karten- oder kreisbasierte Startseiten und feingliedrige, icon-gestützte Symptomerfassungen überzeugen. Während geführte Onboarding-Fragebögen, dynamische Algorithmen zur Zyklusberechnung und integrierte Community-Bereiche den Nutzwert erhöhen, wecken aggressive Bezahlschranken und historische Datenschutzprobleme erhebliche Kritik. Ein anonymisierter Nutzungsmodus ohne Pflichtregistrierung stellt hierbei einen wesentlichen, vertrauensbildenden Lösungsansatz dar.
+---
+
+## Kurzurteil
+Die analysierten App-Auswertungen zeigen, dass moderne Zyklus-Tracker durch ansprechend visualisierte Zyklusräder, strukturierte Symptom-Kacheln und zunehmend integrierte Hardware-Lösungen wie Bluetooth-Basalthermometer überzeugen. Während etablierte Apps wie Flo durch umfangreiche Onboarding-Strecken und personalisierte KI-Symptomprüfer glänzen, geraten sie wegen aggressiver Premium-Sperren und historischer Datenschutzmängel in die Kritik. Im Gegensatz dazu profilieren sich Alternativen wie Clue durch DSGVO-konforme, minimalistische Bedienung und flexible Daten-Teilfunktionen, schränken diese jedoch im Premium-Modell ebenfalls finanziell ein.
+
+---
 
 ## Menüleiste
 
-| App | Position | Name original | Name deutsch | Inhalt | Quelle Video-Nr. |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Flo** *(aktuelle Fassung)* | Unten (1) <br> Unten (2) <br> Unten (3) <br> Unten (4) <br> Unten (5) | Today <br> Insights <br> Secret Chats <br> My partner / Messages / Explore <br> More / Partner / You | Heute <br> Einblicke / Erkenntnisse <br> Geheime Chats <br> Mein Partner / Nachrichten / Entdecken <br> Mehr / Partner / Du (Profil) | Startseite mit Zyklusstatus, Resttagen und Kacheln. <br> Medizinische Ratgeberartikel, Videokurse und Suche. <br> Anonyme Community-Foren zum Austausch. <br> Partner-Verknüpfung, Nachrichten- oder Entdeckerbereich. <br> Profil- und App-Einstellungen, Zielauswahl. | Video 1 (00:32), Video 4 (00:16), Video 5 (00:08), Video 9 (00:14), Video 12 (00:08), Video 32 (00:39) |
-| **Clue** *(aktuelle Fassung)* | Unten (1) <br> Unten (2) <br> Unten (3) <br> Unten (4) <br> Unten (5) | Cycle <br> Calendar <br> + Track / Track <br> Analysis <br> Content | Zyklus <br> Kalender <br> Aufzeichnen / Eintragen <br> Analyse <br> Inhalte | Startseite mit zentralem Zyklusring und Befindlichkeit. <br> Monatsraster mit farbcodierter Phasenanzeige. <br> Mittiger Plus-Button zur direkten Symptomerfassung. <br> Zyklusstatistiken, Balkendiagramme und Trends. <br> Informationsbereich, Enzyklopädie und Artikel. | Video 38 (00:08), Video 39 (00:06), Video 41 (00:00), Video 42 (00:23), Video 43 (00:20) |
-| **Natural Cycles** | Unten (1) <br> Unten (2) <br> Unten (3) <br> Unten (4) <br> Unten (5) | Calendar <br> My cycle <br> Messages <br> My data <br> Learn | Kalender <br> Mein Zyklus <br> Nachrichten <br> Meine Daten <br> Lernen | Hauptansicht mit Monatsraster (grün/rot für Fruchtbarkeit). <br> Zyklusspezifische Auswertungen. <br> Mitteilungen und Benachrichtigungen. <br> Eingepflegte Messwerte und Historie. <br> Bildungsbereich und Erklärungen. | Video 24 (08:40) |
+Die Navigationsstrukturen unterscheiden sich stark zwischen den Apps. Aufgrund von Aktualisierungen gelten die neuesten Versionen (Fassungen aus 2026) als Richtwert.
 
-### Widersprüche und Abweichungen bei der Menüleiste:
-*   **Widerspruch 1 (Flo - Reiteranzahl):** Die ältere Fassung von Flo (Video 35, 00:36; Video 36, 01:02 – jeweils von 2021) zeigt nur 3 Reiter („Today“, „Insights“, „Secret Chats“). Die neuere Fassung (Video 1, 5, 9, 12 – 2025/2026) nutzt eine 5-teilige Menüleiste (bzw. 4 Teile in Video 4 und 32). Gemäß der Abwägung gilt die neuere Fassung mit 5 Reitern als Soll-Modell.
-*   **Widerspruch 2 (Clue - Reiteranzahl):** Video 40 (02:56) zeigt eine ältere 4-teilige Menüleiste (Kreis, Kalender, Analyse, Mehr). Die neuere Fassung (Video 38, 39, 41, 42, 43 – 2025/2026) besitzt 5 Reiter, bei denen der Erfassungsreiter („Track“) als großes Pluszeichen prominent in die Mitte gerückt ist. Es gilt die neuere 5-teilige Fassung.
+| Position | Name original | Deutsch (Sinnübersetzung) | Inhalt / Funktion | Quelle |
+| :--- | :--- | :--- | :--- | :--- |
+| **Flo (Android 2026)** | | | | |
+| 1. Reiter | `Today` | Heute | Hauptbildschirm mit Zykluskreis, Tages-Status und täglichen Einblicken | Video 5 (00:08) |
+| 2. Reiter | `Insights` | Einblicke | Medizinisch geprüfte Artikel, Informations-Kacheln und Ratgeber | Video 5 (00:08) |
+| 3. Reiter | `Secret Chats` | Geheime Chats | Anonymer Community-Bereich zum Austausch über sensible Themen | Video 5 (00:08) |
+| 4. Reiter | `My partner` | Mein Partner | Anbindung des Partners zur Zyklus- und Kinderwunsch-Mitverfolgung | Video 5 (00:08) |
+| 5. Reiter | `More` | Mehr | App-Einstellungen, Profil-Details und Zyklusberichte | Video 5 (00:08) |
+| **Clue (iOS/Android 2026)** | | | | |
+| 1. Reiter | `Cycle` | Zyklus | Startseite mit dem zirkulären Zyklusrad und aktueller Statusanzeige | Video 42 (00:23), Video 51 (00:22) |
+| 2. Reiter | `Calendar` | Kalender | Kalenderraster zur Monatsübersicht und Datums-Auswahl | Video 42 (00:23), Video 51 (00:22) |
+| 3. Reiter (Mitte) | `+ Track` | Aufzeichnen | Zentraler blauer Plusschnitt zur direkten Symptom- und Periodeneingabe | Video 42 (00:23), Video 51 (00:22) |
+| 4. Reiter | `Analysis` | Analyse | Auswertungsbereich, Zyklusstatistiken und historische Trends | Video 42 (00:23), Video 51 (00:22) |
+| 5. Reiter | `Content` | Inhalt | Wissenschaftliche Enzyklopädie und informative Artikel | Video 42 (00:23), Video 51 (00:22) |
+
+### Widersprüche in der Menüleiste
+* **Flo (Menü-Umfang):** Während ältere iOS/Android-Versionen nur 3 Reiter (`Today`, `Insights`, `Secret Chats` – Video 35 [00:36], Video 36 [01:02]) oder 4 Reiter (Today, Insights, Secret Chats, More – Video 4 [00:16], Video 6 [00:09]) zeigen, besitzt die aktuelle Android-Version 2026 (Video 5 [00:08]) 5 Reiter inklusive `My partner`. Ein älterer Stand von 2023 (Video 9 [00:14]) führte an Stelle 4 `Explore` statt `My partner`. Da neuere Fassungen vorgehen, gilt das **5-Reiter-Modell aus Video 5** für Android und das **4-Reiter-Modell aus Video 6** für iOS.
+* **Clue (Menü-Umfang):** Ältere Clue-Versionen besaßen nur 4 Reiter (`Cycle`, `Calendar`, `Analysis`/`History`, `More` – Video 40 [02:56], Video 49 [00:45]) mit einem ausgelagerten Plus-Button. Die neueren Versionen von 2025/2026 (Video 42, 43, 51) nutzen einheitlich **5 Reiter** (inkl. `+ Track` als festem mittleren Reiter). Ein älteres Android-Video (Video 44 [00:11]) benennt den ersten Reiter zudem `Home` statt `Cycle`. Die neuere Standardbezeichnung lautet `Cycle`.
 
 ---
 
 ## Startseite (von oben nach unten)
 
-### 1. Flo (Soll-Fassung 2025/2026)
-*   **Kopfzeile:** Ganz links befindet sich ein kreisrundes Profil-/Avatar-Icon (Video 1, 4, 5, 6, 9, 11). In der Mitte steht das aktuelle Datum (z. B. „June 29“ oder „December 2“). Rechts oben sind ein Kalender-Icon und ein Chat- bzw. Glocken-Icon platziert (Video 5, 8).
-*   **Datumsleiste:** Eine einzeilige, horizontale Wochentagsleiste mit Datumszahlen (z. B. 27 bis 4). Der aktuelle Tag ist kreisförmig markiert und trägt den kleinen Schriftzug „TODAY“ direkt über dem Datum (Video 1, 4, 5, 6, 9, 32).
-*   **Zentraler Statuskreis (Haupt-Widget):**
-    *   *Vor der Periodeneingabe:* Zeigt verbleibende Tage („Period in 1 day“ / „Eisprung in 1 Tag“) und die Fruchtbarkeit („Low/High chances of getting pregnant“). In der Mitte liegt ein rosa Button „Log period“ (Video 1, 4, 5, 6, 9, 12, 32).
-    *   *Nach der Periodeneingabe:* Das Kreissegment färbt sich rosa mit der Anzeige „Period: Day 1“. Darunter erscheint der Button „Edit period dates“ (Video 1, 4, 5, 12).
-    *   *Berechnungsanimation:* Beim Speichern rotiert eine Animation „Updating predictions...“, gefolgt von einem grünen Haken mit „Predictions updated“ (Video 4, 9, 15).
-*   **Tägliche Einblicke („My daily insights - Today“):** Eine Reihe horizontal scrollbarer Kacheln:
-    1.  Kachel 1: „Log your symptoms“ mit einem Plus-Symbol (Video 1, 4, 5, 6, 9, 12, 32).
-    2.  Kachel 2: „Today's chance of pregnancy“ (Video 1, 4, 5, 6, 9, 12, 32).
-    3.  Kachel 3: „Symptoms to expect“ (Video 1, 4, 6, 9, 32) oder „Your free gift!“ (Video 1, 5).
-*   **Kontextuelle Widget-Bereiche beim Herunterscrollen:**
-    *   *„During your period“:* Suchleiste („Search articles, videos...“) und die Kachel „Am I pregnant?“ mit den Stichpunkten früher Schwangerschaftszeichen und dem Button „Stop guessing“ (Video 1).
-    *   *„Based on your current cycle“:* Artikelkacheln mit einem „See more“-Button (Video 1).
-    *   *„Symptom Checker“:* PCOS-Selbsteinschätzungskachel mit dem Button „Check your symptoms“ (Video 1, 12).
-    *   *„My cycles“:* Zyklushistorie in Textform („Current cycle: 1 day“) und der Button „+ Log previous cycles“ (Video 1, 12).
-    *   *„Cycle summary“:* Kacheln mit Status-Labels („Previous cycle length“ $\rightarrow$ gelbes Warnsymbol „ABNORMAL“, „Previous period length“ $\rightarrow$ grüner Haken „NORMAL“, „Cycle length variation“ $\rightarrow$ gelbes Warnsymbol „IRREGULAR“) sowie der Button „Log recent periods“ (Video 1, 12).
+### 1. Flo Period & Pregnancy Tracker
+* **Kopfbereich:** Profil-/Avatar-Icon (links), aktuelle Datumsanzeige (Mitte) mit Dropdown-Pfeil zur Monatsauswahl, Kalender-Icon und Benachrichtigungs-/Glocken-Icon (rechts) (Video 5, 35, 36).
+* **Datumsleiste:** Horizontales Band mit Wochentagen und Zahlen; der heutige Tag ist kreisrund hervorgehoben (Video 5, 35, 36).
+* **Zentraler Kreis (Statusanzeige):** Organische Blasenform. Zeigt vor der Eingabe den Status (z. B. „Periode in 3 Tage“ / „Late for 8 days“) und einen Button („Periode eingeben“ / „Log period“). Nach der Eingabe wechselt die Anzeige zu „Period: Day 1“ oder „Eisprung in 1 Tag“ mit dem Button „Periodentage bearbeiten“ (Video 5, 10, 36).
+* **Tägliche Einblicke („My daily insights - Today“):** Horizontal scrollbare Kacheln zur Symptom-Eingabe („Log your symptoms“) und tagesaktuelle Werte (Gewicht, Schlaf, Schritte, Wasser, Schwangerschaftschance) (Video 5, 10, 36).
+* **Inhalts- & Analysebereich (beim Scrollen):** Suche für Artikel und Videos, PCOS-Symptomprüfer, Zyklus-Verlauf („My cycles“) mit Textdaten und die Zyklus-Zusammenfassung mit Status-Kacheln (z. B. „ABNORMAL“ / „NORMAL“) (Video 1 [00:45]).
 
-### 2. Clue (Soll-Fassung 2025/2026)
-*   **Kopfzeile:** Titel „Your current cycle“ links, rechts drei horizontale Striche (Menü-Icon) (Video 38, 39, 41, 42, 43).
-*   **Top-Banner:** Blaue Informationskarte „NEW: Easily view all of your tracked experiences...“ und optionale Werbebanner (z. B. „Save on Ultrahuman...“) (Video 41, 42, 43).
-*   **Modus-Schalter:** Ovale, graue Schaltfläche (z. B. „Mode: Clue Period Tracking“ oder „Mode: Clue Conceive“) mit einem kleinen Dropdown-Pfeil (Video 38, 39, 41, 42, 43).
-*   **Zentraler Zykluskreis (Cycle Wheel):** Ein großer, mehrfarbig segmentierter Ring (Rot für Periode, Blau für fruchtbare Phase, Grau/Weiß für den Rest). Links oben befindet sich ein kleiner roter Kreis mit einem Wassertropfen und dem Zyklustag (z. B. „day 29“). Im Zentrum stehen das Datum, die Prognose („Your period is 29 days late“ / „It's good timing to try to conceive“) und ein Info-Link (Video 38, 39, 41, 42, 43).
-*   **Aktions-Knopf:** Eine breite, abgerundete, orange/hellbraune Lasche „+ How do you feel today?“ mit einem Pfeil nach rechts (Video 38, 39, 41, 42, 43).
-*   **Zusatz-Kacheln:** Unter dem Ring folgt bei Bedarf die Kachel „Cycle length“ mit Tagesangabe und einem „Learn more“-Button (Video 43).
+### 2. Clue Period Tracker
+* **Kopfbereich:** Titel „Your current cycle“ (links) und das Drei-Striche-Menü-Symbol („More Menu“) (rechts) (Video 38, 41, 47).
+* **Informations- und Werbebanner:** Einklappbare Banner (z. B. für Wearable-Kopplungen oder Funktionsankündigungen) (Video 42 [00:23]).
+* **Modus-Schalter:** Ovale Schaltfläche zur Anzeige und Änderung des aktiven Modus (z. B. „Mode: Clue Period Tracking“ oder „Mode: Clue Conceive“) (Video 38, 42).
+* **Zentraler Zykluskreis:** Ein dünner, mehrfarbig segmentierter Kreis (Rot = Periode, Blau = fruchtbar, Grau = neutral). Im Zentrum steht das aktuelle Datum, der berechnete Zyklusstatus (z. B. „Your period is 29 days late“ oder „It's good timing to try to conceive“) sowie informative Textlinks (Video 38, 41, 42).
+* **Unterer Aktionsknopf:** Eine breite, orange-beige Kachel „How do you feel today?“ mit Smiley-Symbol zur Direkterfassung (Video 38, 41, 42).
 
-### 3. Natural Cycles (Soll-Fassung 2021)
-*   **Kopfzeile:** Drei Reiter: „TODAY“, „MONTH“, „GRAPH“ (Video 30).
-*   **Zentraler Statuskreis:** Großer Kreis, der farblich den Fruchtbarkeitsstatus anzeigt (Grün = „Not fertile“ / Rot = „Fertile“) (Video 30).
-*   **Auswertungskarten:** „Predictions & Data This week“ mit dem Button „SHOW PREDICTIONS“ und die Statuskarte „WAITING FOR DATA“ (Eisprung-Bestätigung) (Video 30).
-
-### Widersprüche und Abweichungen bei der Startseite:
-*   **Widerspruch 3 (Flo - Kopfzeile):** Die ältere Fassung von Flo (Video 36, 01:02) zeigt links oben ein Hamburger-Menü (drei Striche). Die neueren Fassungen (Video 1, 5, 9, 11) besitzen dort ein rundes Profil-/Avatar-Icon. Das Hamburger-Menü ist in der neueren Version entfallen.
-*   **Widerspruch 4 (Flo - Kreisdesign):** In Video 32 (00:39, iOS) wird das zentrale Element als organische, teal-farbene „Blasenform“ beschrieben. Alle anderen Videos (Video 1, 4, 5, 11, 12, 35, 36) zeigen einen perfekten, symmetrischen Kreis. Es ist von einer Plattform-Abweichung (iOS vs. Android) oder einem spezifischen A/B-Test-Design auszugehen; der Standard bleibt der symmetrische Kreis.
+### 3. Natural Cycles
+* **Kopfbereich:** Aktiver Modus („NC° Plan Pregnancy“) und drei Reiter zur Ansichtsauswahl: „TODAY“, „MONTH“, „GRAPH“ (Video 30 [03:28]).
+* **Hauptbereich („TODAY“):** Große kreisförmige Farbfläche zur tagesaktuellen Fruchtbarkeitsanzeige („Today Not fertile“ / „Not fertile“), der gemessene Temperaturwert sowie Status- und Vorhersagekarten („Predictions & Data This week“) (Video 30 [03:28, 03:51]).
 
 ---
 
 ## Kernabläufe
 
-### 1. Periode eintragen
-#### Flo (Quelle: Video 1, 4, 9, 12, 13)
-1.  Auf der Startseite im zentralen Kreis auf den rosa Button „Log period“ tippen. (**1 Tipp**)
-2.  Im geöffneten Kalenderblatt die gewünschten Tage nacheinander durch Antippen auswählen (Tage färben sich rosa/rot mit einem Häkchen- oder Tropfensymbol). (**ca. 1–6 Tipps**)
-3.  Unten rechts auf den Knopf „Save“ tippen. (**1 Tipp**)
-4.  *Gesamtzahl der Tipps:* ca. 3 bis 8 Tipps.
+### 1. Periode eintragen (Flo)
+1. Auf der Startseite im Hauptkreis auf „Log period“ tippen (**1 Tipp**) (Video 1 [00:34], Video 4 [00:19]).
+2. Im geöffneten Monatskalender die betroffenen Tage durch Antippen markieren (**ca. 6 Tipps**) (Video 1 [00:35]).
+3. Unten rechts auf „Save“ tippen, um die predictions im Hauptkreis zu aktualisieren (**1 Tipp**) (Video 1 [00:38]).
+* **Gesamtzahl der Tipps:** ca. 3 bis 8 Tipps.
 
-#### Clue (Quelle: Video 39, 42, 43)
-1.  In der unteren Menüleiste auf den Reiter „Calendar“ tippen. (**1 Tipp**)
-2.  Auf das rote Blutstropfen-Symbol oben rechts tippen (oder einen beliebigen Tag im Raster auswählen und im unteren Pop-up auf „Edit“ tippen). (**1–2 Tipps**)
-3.  Im Bearbeitungsfenster „Track period“ die gewünschten Tage im Monatsraster durch Antippen markieren (rote Tropfen erscheinen über den Zahlen). (**ca. 4 Tipps**)
-4.  Unter dem Kalenderblatt die Blutungsstärke („Light“, „Medium“, „Heavy“, „Super“) auswählen. (**1 Tipp**)
-5.  Am unteren Bildschirmrand auf den grünen Button „Save all“ (oder „Save“) tippen. (**1 Tipp**)
-6.  *Gesamtzahl der Tipps:* ca. 8 Tipps.
+### 2. Periodentage im Kalender bearbeiten / nachtragen (Flo)
+1. Auf der Startseite im Hauptkreis auf „Edit period dates“ (Periodentage bearbeiten) tippen (**1 Tipp**) (Video 5 [00:13]).
+2. Im Kalenderblatt zu den gewünschten Monaten zurückscrollen (**ca. 1–2 Wischgesten**) (Video 9 [00:16]).
+3. Gewünschte Tage im Kalender antippen, um sie hinzuzufügen oder abzuwählen (**ca. 10 Tipps**; ausgewählte Tage färben sich rosa mit Tropfensymbol und Häkchen) (Video 5 [00:25], Video 9 [00:27]).
+4. Unten rechts auf „Save“ tippen (**1 Tipp**) (Video 5 [00:30], Video 9 [00:30]).
+5. Über das Schließen-Symbol („X“) oben links zur Startseite zurückkehren (**1 Tipp**) (Video 5 [00:37]).
+* **Gesamtzahl der Tipps:** ca. 4 (Video 12) bis 15 Tipps (Video 5).
 
----
+### 3. Symptome eintragen (Flo)
+1. Auf der Startseite in der Kachel „Log your symptoms“ auf das Plus-Symbol tippen (**1 Tipp**) (Video 12 [00:27], Video 13 [01:07]).
+2. Auf der Symptomseite die Schnellauswahl-Chips ganz oben nutzen oder nach unten scrollen und Symbole (z. B. „Cramps“, „Mood swings“, „Everything is fine“) in den Kategorien antippen (**ca. 1–8 Tipps**) (Video 13 [01:31], Video 36 [06:55]).
+3. Am unteren Rand auf den Button „Apply“ (Anwenden) tippen (**1 Tipp**) (Video 13 [01:32], Video 36 [07:32]).
+* **Gesamtzahl der Tipps:** ca. 3 Tipps (Schnellauswahl) bis 10 Tipps (Detailerfassung).
 
-### 2. Periodentage im Kalender bearbeiten / löschen
-#### Flo (Quelle: Video 1, 5, 12, 35)
-1.  Auf der Startseite unter dem Kreis auf den Button „Edit period dates“ tippen (oder in der Kalenderansicht unten auf denselben Button tippen). (**1–2 Tipps**)
-2.  Die fälschlicherweise eingetragenen Periodentage im Kalenderraster durch erneutes Antippen abwählen. (**ca. 5 Tipps**)
-3.  Die neuen Periodentage durch Antippen auswählen. (**ca. 5 Tipps**)
-4.  Unten rechts auf den Knopf „Save“ tippen, woraufhin die Meldung „Improving cycle predictions...“ erscheint. (**1 Tipp**)
-5.  Oben links auf das Schließen-Symbol („X“) tippen, um zur Startseite zurückzukehren. (**1 Tipp**)
-6.  *Gesamtzahl der Tipps:* ca. 15 Tipps.
+### 4. Periodentage im Kalender bearbeiten / nachtragen (Clue)
+1. In der Menüleiste unten auf den Reiter „Calendar“ tippen (**1 Tipp**) (Video 42 [00:30], Video 51 [00:41]).
+2. Einen fehlerhaften oder anzupassenden Tag im Monatsraster anwählen (**1 Tipp**) (Video 42 [00:44], Video 51 [01:08]).
+3. Im sich öffnenden Bottom-Sheet auf den blauen Button „Edit“ (Bearbeiten) tippen (**1 Tipp**) (Video 42 [00:45], Video 51 [01:13]).
+4. Den horizontalen Datumsstreifen am oberen Rand nutzen, um den neuen Zeitraum (Start- und Endtag) durch Tippen zu markieren (**ca. 2 Tipps**) (Video 42 [01:01]).
+5. Am unteren Bildschirmrand auf den blauen Button „Save“ tippen (**1 Tipp**) (Video 42 [01:18], Video 51 [02:23]).
+* **Gesamtzahl der Tipps:** ca. 5 Tipps.
 
-#### Clue (Quelle: Video 41, 42, 43)
-1.  In der unteren Menüleiste auf den Reiter „Calendar“ tippen. (**1 Tipp**)
-2.  Den fehlerhaften Periodentag im Monatsraster (rot markiertes Quadrat) antippen. (**1 Tipp**)
-3.  Im unteren Pop-up-Menü auf den blauen Button „Edit“ tippen. (**1 Tipp**)
-4.  Auf der Protokollseite die rot hinterlegte Blutungsintensität (z. B. „Heavy“) erneut antippen, um die Auswahl aufzuheben (Toggle-Prinzip, es ist danach kein Wert mehr markiert). (**1 Tipp**)
-5.  Am unteren Bildschirmrand auf den blauen Button „Save“ tippen. (**1 Tipp**)
-6.  *Gesamtzahl der Tipps:* 5 Tipps (bzw. 9 Tipps, wenn mehrere Tage nacheinander abgewählt werden).
+### 5. Periodentag löschen / zurücksetzen (Clue)
+1. Den Reiter „Calendar“ in der Menüleiste öffnen (**1 Tipp**) (Video 41 [00:08], Video 43 [00:31]).
+2. Den zu löschenden roten Tag im Kalenderraster antippen (**1 Tipp**) (Video 41 [00:26], Video 43 [00:48]).
+3. Im Bottom-Sheet auf „Edit“ tippen (**1 Tipp**) (Video 41 [00:36], Video 43 [00:56]).
+4. In der Kategorie „Period“ die aktive, rote Intensitätsstufe (z. B. „Heavy“) erneut antippen, um die Auswahl aufzuheben (**1 Tipp**) (Video 41 [00:38], Video 43 [01:12]).
+5. Unten auf „Save“ tippen (**1 Tipp**) (Video 41 [00:38], Video 43 [01:27]).
+* **Gesamtzahl der Tipps:** 5 Tipps (Video 43 [00:20] nennt dies fälschlicherweise einen 6-Klick-Ablauf, da das Öffnen der App vom Homescreen mitgezählt wurde).
 
----
+### 6. Symptome eintragen (Clue)
+1. In der Kalenderansicht einen Doppelklick auf das gewünschte Datum ausführen (**2 Tipps**) (Video 38 [00:12]).
+2. Nach unten scrollen, Symbole (z. B. „Pain free“ in Pain, „Wake up refreshed“ in Sleep quality) antippen, um sie auszuwählen (**ca. 2 Tipps**) (Video 38 [00:23]).
+3. Ganz unten auf die breite graue Schaltfläche „Save“ tippen (**1 Tipp**) (Video 38 [00:32]).
+* **Gesamtzahl der Tipps:** 5 Tipps (zzgl. Scrollen).
 
-### 3. Symptome und Beschwerden eintragen (Symptomtagebuch)
-#### Flo (Quelle: Video 10, 12, 13, 35, 36)
-1.  Auf der Startseite unter „My daily insights“ auf das Plus-Symbol in der Kachel „Log your symptoms“ tippen. (**1 Tipp**)
-2.  In der geöffneten Erfassungsmaske entweder ganz oben ein Schnell-Symptom (z. B. „Tender breasts“, „Cramps“) aus den horizontalen Chips auswählen oder nach unten scrollen und die runden Symbole in den jeweiligen Kategorien antippen. (**ca. 1–3 Tipps**)
-3.  Unten auf den Button „Apply“ / „Apply the symptoms“ tippen. (**1 Tipp**)
-4.  Die App kehrt zur Startseite zurück und zeigt im Hauptkreis die Animation „Analyzing your data...“ gefolgt von „Predictions updated!“.
-5.  *Gesamtzahl der Tipps:* 3 Tipps (Schnellweg) bis ca. 10 Tipps (umfangreiche Symptomauswahl).
+### 7. Partner verbinden / Clue Connect (Clue)
+1. Auf der Startseite oben rechts auf das Menü-Symbol („=“) tippen (**1 Tipp**) (Video 29 [00:01], Video 47 [00:09]).
+2. Im Menü unter „App-Einstellungen“ auf „Clue Connect“ tippen (**1 Tipp**) (Video 29 [00:19], Video 47 [00:13]).
+3. Das Kontrollkästchen zur Einwilligung der Datenfreigabe aktivieren (**1 Tipp**) (Video 29 [00:37], Video 47 [00:21]).
+4. Auf den blauen Knopf „Send invite“ tippen (**1 Tipp**) (Video 29 [00:41], Video 47 [00:24]). *Hinweis: Hier greift bei fehlendem Clue-Plus-Abo die Bezahlschranke.*
+* **Gesamtzahl der Tipps:** 4 Tipps.
 
-#### Clue (Quelle: Video 38, 40)
-1.  Auf der Startseite auf den zentralen roten Kreis „Enter today's data“ (oder unten auf den Reiter „Track“) tippen. (**1 Tipp**)
-2.  Die Navigation zwischen den Kategorien (Bleeding, Pain, Sex, Emotions, Fluid etc.) erfolgt horizontal über Pfeiltasten oder durch vertikales Scrollen. (**Gesten**)
-3.  Die gewünschten Symptomkarten (z. B. „Pain free“, „Wake up refreshed“) durch Antippen auswählen (Symbole werden farbig hervorgehoben). (**ca. 2 Tipps**)
-4.  Ganz unten auf den fest verankerten Button „Save“ (oder oben rechts auf „Done“) tippen. (**1 Tipp**)
-5.  *Gesamtzahl der Tipps:* ca. 6 Tipps (für zwei Symptome) bis ca. 19 Interaktionen (bei vollständiger Parametereingabe).
-
-#### Natural Cycles (Quelle: Video 30)
-1.  Die Erfassung erfolgt auf einer einzigen, vertikal scrollbaren Seite.
-2.  Optionen wie Störfaktoren („Sick“, „Slept differently“, „Hangover“), Temperaturwerte, Blutungsstärke, Sex, Zervixschleim und 16 Emoji-Schaltflächen für Stimmungen anwählen.
-3.  Unten auf den Button „SAVE“ tippen. (**ca. 5–10 Tipps**)
-
----
-
-### 4. Vorausschau / Kalender betrachten
-*   **Flo (Quelle: Video 1, 4, 14, 15, 35, 36):** Die Wochenleiste oben zeigt den aktuellen Wochentag. Der Hauptkreis prognostiziert die verbleibenden Tage („Period in 12 days“). Eingetragene Periodentage sind rote Kreise mit weißem Haken; zukünftig prognostizierte Menstruationstage sind rote, gestrichelte Kreise. Blaue/violette Kreise markieren fruchtbare Tage; ein blau gestrichelter Kreis zeigt den prognostizierten Haupt-Eisprungtag an.
-*   **Clue (Quelle: Video 38, 41, 42, 43):** Rote Quadrate zeigen echte Periodentage; rot-weiß schraffiert umrandete Quadrate zeigen prognostizierte Periodentage. Ein hellblauer Hintergrundbalken markiert die fruchtbare Phase; ein dunkelblaues Quadrat mit weißem Kreis kennzeichnet den prognostizierten Eisprungtag. Kleine farbige Punkte/Striche in den Tagesfeldern zeigen an, welche Symptomgruppen an diesem Tag erfasst wurden.
-
----
-
-### 5. Auswertung / Verlauf abrufen
-*   **Flo (Quelle: Video 1, 14, 25, 36):** Bietet eine rein textuelle Statistik unter „My cycles“ („Previous cycle length: 29 days - NORMAL“). Historische Zyklen werden unter „Cycle history“ als farbige Punktketten gelistet. Das grafische Diagramm „Cycle trends“ (Liniendiagramm) ist für Gratis-Nutzer gesperrt.
-*   **Clue (Quelle: Video 20, 28):** Unter „Analysis“ zeigen Balkendiagramme die durchschnittliche Zykluslänge, Zyklusschwankungen (z. B. „Cycle variation 8 days - Atypical“) und den Blutungsverlauf. Der Bildschirm „Make sense of your hormones“ visualisiert die Phasen (Follikel-, Eisprung- und Lutealphase) als durchgehende Hormonkurven.
-*   **Natural Cycles (Quelle: Video 24, 30):** Der Reiter „GRAPH“ visualisiert eine kontinuierliche Basaltemperaturkurve über die Zyklustage, hinterlegt mit farbigen Phasenbändern (Rosa = Periode, Hellrot = Fruchtbar) und Symbolen für Eisprung und Geschlechtsverkehr.
-
----
-
-### 6. Ziel wechseln
-#### Flo (Quelle: Video 6, 11, 18)
-1.  Auf der Startseite oben links auf das Profil-Icon tippen. (**1 Tipp**)
-2.  Unter „Settings“ im Bereich „My goal“ oder „Your Flo experience“ die Ziel-Kachel wechseln (z. B. von „Get pregnant“ auf „Track pregnancy“). (**1 Tipp**)
-3.  *Bei Aktivierung des Schwangerschaftsmodus (Video 18):* Auf der Erklärseite auf den blauen Button „LOG PREGNANCY“ tippen (**1 Tipp**), im Bestätigungsfenster mit Konfetti-Grafik auf „ACTIVATE“ tippen (**1 Tipp**) und die darauffolgende Paywall schließen (**1 Tipp**).
-4.  *Gesamtzahl der Tipps:* 2 Tipps (einfacher Wechsel) bis ca. 6 Tipps (mit Schwangerschafts-Aktivierungs-Flow).
-
----
-
-### 7. Kündigen
-#### iOS / App Store (Quelle: Video 19)
-Abonnements, die über In-App-Käufe abgeschlossen wurden, müssen über das iOS-System gekündigt werden:
-1.  Auf dem iPhone den Apple App Store öffnen und oben rechts auf das Profil-Icon (Avatar) tippen. (**1 Tipp**)
-2.  Auf den Menüpunkt „Subscriptions“ (Abonnements) tippen. (**1 Tipp**)
-3.  Unter „ACTIVE“ den Eintrag „Flo“ auswählen. (**1 Tipp**)
-4.  Auf die rote Schaltfläche „Cancel Free Trial“ (Probeabo kündigen) tippen. (**1 Tipp**)
-5.  Im iOS-System-Pop-up „Confirm Cancellation“ auf „Confirm“ (Bestätigen) tippen. (**1 Tipp**)
-6.  *Gesamtzahl der Tipps:* 5 Tipps.
+### 8. Temperatur synchronisieren (Natural Cycles)
+1. Im Tutorial-Bildschirm auf den lila Button „Let's go!“ tippen (**1 Tipp**) (Video 53 [00:05]).
+2. Den Power-Knopf am physischen Bluetooth-Thermometer drücken und in der App auf „My thermometer is on“ tippen (**1 Tipp**) (Video 53 [00:06]).
+3. Warten, bis das Thermometer-Display aufblinkt, und in der App auf „My thermometer is ready“ tippen (**1 Tipp**) (Video 53 [00:16]).
+4. Das Thermometer unter die Zunge legen, den Mund schließen und nach dem Signalton (ca. 30 Sekunden Messdauer) in der App auf „I have measured“ tippen (**1 Tipp**) (Video 53 [00:24]).
+5. Nach automatischer Bluetooth-Datenübertragung (Thermometer-Display zeigt „APP“ und schaltet sich ab) in der App auf „My data is synced“ tippen (**1 Tipp**) (Video 53 [01:08]).
+6. Die Erklärung zur späteren Synchronisation („Snooze-Funktion“) mit „Got it!“ bestätigen (**1 Tipp**) (Video 53 [01:24]).
+* **Gesamtzahl der Tipps:** 6 Tipps auf dem Bildschirm.
 
 ---
 
 ## Weitere Bildschirme
 
-### 1. Konto registrieren (Zusatz-Flow nach dem Onboarding)
-*   **Flo (Quelle: Video 9, 11, 32):** Die Registrierung wird standardmäßig vom Onboarding getrennt und erst nachträglich im Profil unter „Settings“ über einen roten Banner „Register to save your data“ oder den Button „Create free account“ initiiert (**2 Tipps**). Es öffnet sich ein In-App-Browser der Domain `auth.flo.health` mit der Überschrift „Register an account“. Verfügbar sind die Optionen „Continue with Google“, „Continue with Apple“ oder die Eingabe einer E-Mail-Adresse mit anschließendem Bestätigungs-Link.
+### Einstieg / Fragebogen (Onboarding)
+* **Flo:** Beginnt mit einem dedizierten Datenschutz-Bildschirm („Privacy first“), auf dem Geschäftsbedingungen, Gesundheitsdatenverarbeitung und Tracking einzeln abgenickt werden müssen (Video 11 [01:09]). Es folgen die Eingabe des Geburtsjahres, die Auswahl mehrerer Hauptziele (z. B. Schwangerschaft planen, Zyklus verstehen), Wissens- und Einstellungsfragen, die Eingabe von Körpergröße, Gewicht und Schlafgewohnheiten sowie Lade-/Analysebildschirme (Fortschritt 5% bis 98%) (Video 1, 2, 3, 32). Einige Fragen können über einen „Skip“-Knopf oben rechts übersprungen werden (Video 1, 2). Zur Motivations-Steigerung muss das Flo-Logo gedrückt gehalten werden („Tap and hold to commit“) (Video 32 [00:23]). Am Ende des Fragebogens wird meist eine Paywall eingeblendet, die über ein „X“ geschlossen werden kann (Video 32 [00:34]).
+* **Clue:** Abfrage, ob die App für sich selbst genutzt wird, Geburtsjahr, Registrierungsoptionen (Google, E-Mail), Ziel-Auswahl (Mehrfachauswahl erlaubt) (Video 46 [01:14]). Bei Auswahl von „Follow my pregnancy“ wird direkt auf eine Einrichtungsseite für den Geburtstermin (manuell oder Berechnung via Periodenstart) weitergeleitet (Video 46 [03:31]).
 
-### 2. Erinnerungen-Bildschirm (Reminders)
-*   **Flo (Quelle: Video 5, 6, 36):** Erreichbar über Profil-Icon $\rightarrow$ „Reminders“ (**2 Tipps**). Strukturierte Kategorien:
-    *   *SECRET CHATS:* „Secret Chats push notifications“ (Kippschalter).
-    *   *CYCLE:* „Period in a couple of days“ (Kippschalter, anpassbarer Text, Uhrzeit standardmäßig 10:00 AM), „Period end“, „Period start“ (Uhrzeit 10:00 AM), „Ovulation“ (Uhrzeit 8:00 PM).
-    *   *MEDICATION AND CONTRACEPTION:* „Contraception“ sowie der Button „Add a pill reminder“.
-    *   *LIFESTYLE:* „Log weight“ (voreingestellt auf 09:00 AM), „Log sleep“, „Drink water“, „Log temperature“, „Step goal achieved“.
+### Periode und Beschwerden eintragen (Symptom-Kategorien)
+* **Flo:** Bietet eine feingliedrige Struktur aus runden Icons. Kategorien umfassen Menstruationsfluss, Sex und Sexualtrieb (inkl. geschützt/ungeschützt, Masturbation, Toys, Orgasmus, Libidostufe), Stimmung (z. B. gelassen, traurig, gereizt), Symptome (z. B. Krämpfe, Akne, Kopfschmerzen), Vaginalausfluss (cremig, eiweißartig, Schmierblutung), Verdauung, Tests, andere Parameter (Basaltemperatur, orale Verhütungsmittel, Pillenerinnerungen), körperliche Aktivität (Yoga, Fitness, Laufen), Wasser, Gewicht und freie Notizen. Über „More Parameters“ lässt sich die Auswahl konfigurieren (Video 10, 12, 35, 36).
+* **Clue:** Kategorien wie Blutung (Light, Medium, Heavy, Spotting), Schmerz (Cramps, Headache, Ovulation), Sex (Unprotected, Protected, Withdrawal), Gefühle (Happy, Sensitive, Sad), Zervixschleim (Egg white, Sticky, Creamy, Atypical), Verdauung, Haare (Good, Bad, Oily) sowie benutzerdefinierte Schlagwörter/Notizen (Tags wie „Heizkissen“, „Medikamente“) (Video 40, 51).
+* **Natural Cycles & Ovia:** Ovia erfasst Stimmung, Symptome, Zervixschleim, Gebärmutterhalsposition (Höhe, Festigkeit, Öffnung), BBT, Schlaf, Gewicht und Ernährung (Obst/Gemüse, Wasser) (Video 24). Natural Cycles erfasst Temperatur (inkl. Ausschlussgründen wie Krankheit, Kater), Blutung, Sex, Tests, Zervixschleim, Libido, Schmerzen, Gefühle (16 Emoji-Schaltflächen) und Notizen (Video 30).
 
-### 3. Health Assistant Chat (Interaktiver Assistent)
-*   **Flo (Quelle: Video 12, 17, 36):** Erreichbar über den Hauptreiter „Messages“ $\rightarrow$ Symbol für neuen Chat (**2 Tipps**). Die Übersicht „Start a new chat“ listet Themen mit Zeitdauer-Schätzungen (z. B. „Typically 3-4 min“): „Sex check-in“, „Cramps“, „Headaches“, „Acne“, „Mental health“. Im Chat führt ein simulierter Chatbot mit Multiple-Choice-Antworten (Radio-Buttons und „Send“-Knopf) durch medizinische Befragungen (z. B. PCOS-Selbsteinschätzung).
+### Vorausschau / Kalender
+* **Flo:** Zeigt eine wöchentliche Datumsleiste sowie ein vertikal scrollbares Monatsraster. Periodentage werden als rosa Kreise mit Tropfen- oder Häkchen-Symbol dargestellt, prognostizierte Periodentage als gestrichelte rosa Kreise. Blaue/violette Kreise markieren Tage mit hoher Schwangerschaftswahrscheinlichkeit; ein blauer gestrichelter Kreis zeigt den Eisprungtag (Video 1, 5, 35, 36).
+* **Clue:** Monatskalender mit quadratischen Feldern. Rote Quadrate kennzeichnen eingetragene Periodentage, hellblaue Quadrate das fruchtbare Fenster, ein dunkelblaues Quadrat mit weißem Kreis den vorhergesagten Eisprungtag. Schraffierte rot-weiße Umrandungen markieren prognostizierte zukünftige Periodentage (Video 38, 43, 51). Kleine farbige Punkte in den Kalender-Quadraten zeigen an, dass an diesen Tagen Symptome eingetragen wurden (Video 38, 40).
+* **Natural Cycles:** Monatsraster mit farbigen Punkten (Grün = unfruchtbar, Rot/Pink = fruchtbar, Tropfen = Periode, LH = Ovulationstest) (Video 30 [04:37]).
 
-### 4. Clue Connect (Teilen-Bildschirm)
-*   **Clue (Quelle: Video 29):** Erreichbar über „More Menu“ $\rightarrow$ „App preferences“ $\rightarrow$ „Clue Connect“ (**2 Tipps**). Ermöglicht das Teilen von Periodenphasen, fruchtbaren Tagen, Eisprung und PMS mit Partnern oder Freunden via App-zu-App-Verbindung. Der Nutzer muss per Checkbox zustimmen, bevor durch Tippen auf „Send invite“ ein 24 Stunden gültiger Einladungscode generiert wird (erfordert Clue Plus).
+### Auswertung / Verlauf
+* **Flo:** Rein textuelle Zyklushistorie („Current cycle: X days“, „Started May 20“) und Status-Kacheln („Cycle summary“) mit Bewertungen („ABNORMAL“, „NORMAL“). Diagramme zu Zyklusschwankungen („Cycle trends“) sind für Gratis-Nutzer gesperrt. Im Hamburger-Menü stehen Grafiken zu Zyklusdauer, Basaltemperatur, Gewicht, Wasser, Aktivität und Schlaf bereit (Video 1, 14, 25, 36).
+* **Clue:** Bereich „Analysis“ mit Zyklusstatistiken (Balkendiagramm zur Blutungsstärke, durchschnittliche Zykluslänge mit Kennzeichnungen wie „Typical“ / „Atypical“), grafischen Hormonkurven (Follikel-, Eisprung- und Lutealphase) und der chronologischen „Cycle history“ als Liste mit Symbolpunkten (Video 20, 28, 49, 52).
+* **Natural Cycles:** Der Reiter „GRAPH“ visualisiert eine kontinuierliche Basaltemperaturkurve über die Zyklustage mit farbig hinterlegten Phasen („Period“, „Fertile“) (Video 24, 30).
 
-### 5. Schwangerschaftsmodus
-*   **Flo (Quelle: Video 18, 25, 33):** Der Hauptbildschirm wechselt nach der Aktivierung zu einer Wochenanzeige (z. B. „28 weeks“) mit einer plastischen 3D-Fötenansicht. Die täglichen Einblicke passen sich dem Schwangerschaftsstadium an (z. B. „Your Pregnancy Today“, „Your baby's growth story“, „How to Manage Third-Trimester Symptoms“).
+### Ziel wechseln
+* **Flo:** In den Einstellungen unter „My Goal“ / „Your Flo experience“. Auswahl aus: Just track cycle, Get pregnant, Track pregnancy (wechselt die App in einen Schwangerschaftsmodus mit 3D-Fötenbild und Trimester-Infos), Track perimenopause. Der Wechsel zur Schwangerschaft wird empathisch mit Glückwünschen („Congratulations!“) und Konfetti-Animationen eingeleitet (Video 6, 11, 18, 25).
+* **Clue:** Über die Einstellungen („My Goal“) oder das Modus-Dropdown-Feld auf der Startseite (z. B. Wechsel zu „Clue Conceive“ für Kinderwunsch) (Video 41, 42).
+
+### Kündigen
+* **Ablauf unter iOS (Flo):** Abonnements können standardmäßig nicht direkt in der App, sondern nur in der iOS-Aboverwaltung gekündigt werden. Der Kündigungsweg umfasst 5 Tipps: App Store öffnen $\rightarrow$ Profil-Icon $\rightarrow$ „Subscriptions“ (Abonnements) $\rightarrow$ „Flo“ auswählen $\rightarrow$ rote Schaltfläche „Cancel Free Trial“ tippen $\rightarrow$ im System-Pop-up mit „Confirm“ bestätigen. Das System kommuniziert sofort die verbleibende Restlaufzeit und wandelt die Kündigungsschaltfläche in einen einfachen Reaktivierungs-Link um (Video 19 [00:16]).
 
 ---
 
 ## Einstieg und Bezahlseite
 
-### Onboarding-Fragebogen (Einstieg)
-*   **Wann:** Sofort nach dem ersten App-Start (Video 2, 3, 11, 32).
-*   **Stufen / Ablauf:**
-    1.  *Willkommen:* Marketing-Informationen und Auszeichnungen (Video 2, 3).
-    2.  *Datenschutz („Privacy first“):* Drei Checkboxen für AGB/Nutzungsbedingungen, Verarbeitung persönlicher Gesundheitsdaten und App-Tracking. Button „Accept all“ (Video 2, 3, 11).
-    3.  *Nutzungs-Kontext:* „Are you using Flo for yourself?“ (Yes / No, partner code) (Video 1, 2, 3, 11).
-    4.  *Herkunft:* „How did you find out about us?“ (Skip-Option oben rechts) (Video 2).
-    5.  *Geburtsjahr:* Scrollrad zur Altersauswahl zwecks Vorhersage-Präzision (Video 2, 3, 11).
-    6.  *Hauptziele:* „What are your goals? Choose as many as you'd like.“ (Get pregnant, Track pregnancy, Track period, Manage weight, Enhance sex life) (Video 2, 11).
-    7.  *Marketing/Nutzenversprechen:* „Flo is so much more than a period tracker“ und Social Proof („Over 2.2 billion cycles tracked“, „Over 7 million 5-star ratings“) (Video 2, 3).
-    8.  *Spezifische Themen:* „What can we help you do?“ (Sync sex life, PCOS/Endometriosis signs, Decode discharge) (Video 2, 3).
-    9.  *Feature-Vorschau („Well-being battery“):* Einführung in das Energie- und Batteriekonzept basierend auf Zyklusphasen, Schlaf und Hormonen (Video 2, 32).
-    10. *Einstellung & Wissen:* „How do you feel about your period?“ und „How would you rate your knowledge...?“ (Skip-Optionen vorhanden) (Video 1, 2).
-    11. *Körperwerte:* Eingabe von Körpergröße (Metric/Imperial-Umschalter direkt auf dem Screen) und Gewicht (Metric/Imperial-Umschalter) über ein Scrollrad (Video 1, 11, 32).
-    12. *Schlafverhalten (Batterie-Konzept):* Abfrage zu Schlafstunden („7-8 hours“) und Verbesserungszielen (Video 32).
-    13. *Interaktives Commitment (Engagement-Element):* Nutzer muss das pinke Flo-Logo gedrückt halten, um sich mental auf die Erreichung der Gesundheitsziele einzuschwören („Tap and hold on the Flo logo to commit“) (Video 32).
-    14. *Lade-/Analysebildschirme:* Prozentanzeigen während der Datenverarbeitung („Know your data is safe - ISO 27001 Certified“) (Video 1, 32).
-*   **Tipp-Anzahl Onboarding:** ca. 13 bis 25 Tipps/Gesten (je nach Anzahl genutzter Skip-Optionen) (Video 2, 3).
+Die Bezahlschranken greifen in den Apps zu unterschiedlichen Zeitpunkten und weisen länderspezifische Preisstrukturen sowie Rabattmodelle auf.
 
-### Bezahlseiten (Paywalls), Preise und Gratis-Grenzen
+### 1. Flo Period & Pregnancy Tracker
+* **Wann sie erscheint:** Direkt nach dem Onboarding-Fragebogen (Video 32), beim App-Start (Video 4, 15), beim Klick auf gesperrte Auswertungen (Schwangerschaftswahrscheinlichkeit, Diagramm-Trends – Video 14, 15, 25) oder gesperrte Artikel im Insights-Tab (Video 36).
+* **Preise (Standard & Angebote):**
+  * **Jahrestarif:** Standardmäßig $59.99/Jahr (ca. $5.00/Monat) (Video 4, 15, 32). Regionale Unterschiede und Rabatt-Promos sind sehr häufig (z. B. Summer Sale mit 87% Rabatt für 5.430 NGN/Jahr in Nigeria [Video 36]; 85% Rabatt für ₱370/Jahr auf den Philippinen [Video 25]; £29.49/Jahr im UK [Video 25]; Standard in Australien A$88.33/Jahr [Video 20]).
+  * **Monatstarif:** $14.99/Monat (Standard) (Video 15); ₱229/Monat (Philippinen, Video 25); £5.99/Monat (UK, Video 25); A$24.49/Monat (Australien, Video 20).
+  * **Familientarif (1–5 Mitglieder):** $79.99/Jahr (Video 4, 32).
+  * **In-App-Tarifstufen (iOS-Store):** Listet diverse Pakete von wöchentlich $0.99 bis monatlich $14.99 (Video 24 [06:05]).
+* **Testzeit:** Über einen Schieberegler („Enable free trial“) lässt sich eine kostenlose Testphase von 7 Tagen (Video 20) oder 30 Tagen (Video 36) aktivieren.
+* **Gratis-Grenze:** Das manuelle Loggen von Periode und Symptomen, die Kalenderübersicht sowie die geheimen Chats (Community) bleiben dauerhaft gratis nutzbar (Video 32, 36).
 
-#### 1. Flo Premium
-*   **Wann sie erscheint:** Direkt nach dem Onboarding (Video 32), beim ersten Öffnen der App (Video 4, 36) oder beim Klick auf gesperrte Kernfunktionen (wie die detaillierte Schwangerschaftschance in Video 15, Kurven-Trends in Video 25 oder gesperrte Artikel im „Insights“-Reiter in Video 36).
-*   **Testzeit:** Schalter „Not sure yet? Enable free trial“ aktiviert meist eine 7-tägige (Video 4, 32) oder 30-tägige (Video 36) kostenlose Testphase.
-*   **Preise und Währungsstufen laut Videos:**
-    *   *US-Dollar ($) (Video 4, 15, 24, 32):* Jahrestarif „Yearly Plan“: $59.99/Jahr ($5.00/Monat). „Flo Family Plan“ (1–5 Mitglieder): $79.99/Jahr ($6.67/Monat). Monatsabo: $14.99/Monat. In-App-Kauf-Optionen im iOS-Submenü reichen von $0.99/Woche bis $14.99/Monat (Video 24). Standard-Jahrespreis mündlich: $39.99/Jahr (Video 24).
-    *   *Australische Dollar (A$) (Video 20):* Jahrestarif: A$88.33/Jahr (A$8.83/Monat). Monatsabo: A$24.49/Monat.
-    *   *Britische Pfund (£) (Video 25):* Jahrestarif (Aktion „Save 58%“): £29.49/Jahr (£2.46/Monat). Monatsabo: £5.99/Monat.
-    *   *Philippinische Pesos (₱) (Video 18, 25):* Monatsabo: ₱99.00/Monat (Video 18) oder ₱229.00/Monat (Video 25). Exklusives Jahresangebot (Aktion „85% OFF“): ₱370.00/Jahr (entspricht ₱30.83/Monat; regulär ₱2,640).
-    *   *Nigerianische Naira (NGN) (Video 36):* Sonderangebot („Summer Sale 87% OFF“): 1 Jahr für 5.430,00 NGN; 1 Monat für 3.620,00 NGN. Standardtarif: 15.000,00 NGN/Jahr mit 30 Tagen Testphase; 1 Monat für 3.040,00 NGN.
-*   **Was gratis bleibt (Gratis-Grenze):** Das manuelle Erfassen von Perioden- und Symptomdaten im Kalender, die einfache Text-Zyklushistorie, die Wochenleiste auf der Startseite sowie die Teilnahme an anonymen Foren („Secret Chats“) (Video 25, 32, 36).
+### 2. Clue Period Tracker
+* **Wann sie erscheint:** Beim Versuch, Zyklusdaten mit Partnern zu teilen („Clue Connect“) (Video 29, 47) oder für erweiterte Analysen.
+* **Preise:** Jährlich $39.99/Jahr (Video 20) bzw. ₱499.00/Jahr (Philippinen, Video 29). Monatlich $9.99/Monat (Video 20) bzw. ₱49.00/Monat (Philippinen, Video 29).
+* **Testzeit:** 7 Tage kostenlose Testphase („7-day free trial“) (Video 29).
+* **Gratis-Grenze:** Die grundlegenden Funktionen zur Zyklusaufzeichnung und der Kalender bleiben kostenlos.
 
-#### 2. Clue Plus
-*   **Preise:** Philippinische Pesos: Jahrestarif ₱499.00/Jahr (₱41.58/Monat mit 7 Tagen Testphase); Monatsabo: ₱49.00/Monat (Video 29). US-Dollar: $39.99/Jahr oder $9.99/Monat (Video 20).
-*   **Gratis-Grenze:** Das Teilen von Zyklusdaten via „Clue Connect“ ist nur mit Clue Plus möglich und führt direkt zur Paywall (Video 29).
+### 3. Natural Cycles
+* **Wann sie erscheint:** Natural Cycles besitzt **keine Gratis-Version** (reine Paywall direkt nach dem App-Start bzw. der Abfrage des Thermometers) (Video 20, 30).
+* **Preise:** Nach einem Preis-Update im Frühling 2025 (Video 20 [20:01]) kostet das Abonnement **$149.99/Jahr** oder **$21.99/Monat**. Ältere Versionen (Video 24, 30) nannten noch $79.99/Jahr bzw. $9.99/Monat. Ein Basalthermometer kostet zusätzlich $19.99 (Video 20).
+* **Testzeit:** 14 Tage kostenlose Testphase (Video 24).
 
-#### 3. Natural Cycles (Kein Gratis-Tarif)
-*   **Preise:** US-Dollar: $149.99/Jahr (bzw. $79.99/Jahr in älterer Grafik) oder $21.99/Monat (bzw. $9.99/Monat) (Video 20, 24). Basalthermometer kostet $19.99 extra.
-*   **Testzeit:** 14 Tage kostenlos (mündliche Angabe in Video 24).
-
-#### 4. Stardust
-*   **Preise:** $49.99/Jahr oder $4.99/Woche (wird in Video 20 als Abofalle mit rechnerisch $259/Jahr kritisiert).
-*   **Testzeit:** 7 Tage.
-
-### Widersprüche bei der Registrierung:
-*   **Widerspruch 5 (Flo - Registrierungs-Paywall):** In Video 32 (01:00) landet der Ersteller beim Klick auf „Create free account“ im Profil auf einer Paywall und behauptet, ein Premium-Kauf sei für die Kontoerstellung zwingend erforderlich. Video 11 (03:22) und der alternative Einstieg in Video 32 (01:12 – über den roten Hinweis-Banner auf der Startseite) belegen jedoch, dass die Registrierung eines Basiskontos völlig kostenlos und ohne Premium-Zwang durchgeführt werden kann. Der Ersteller erlag einer verwirrenden Menüführung (UX-Falle).
+### Widersprüche bei Preisen und Registrierung
+* **Natural Cycles:** Die älteren Preisangaben von $79.99/Jahr (Video 24, 30) stehen im Widerspruch zum neueren Preis von $149.99/Jahr (Video 20). Da Video 20 das aktuellere Frühling-2025-Update berücksichtigt, gilt der höhere Preis als aktuell.
+* **Flo (Kontoerstellung):** In Video 32 [01:00] führt ein Klick auf „Konto erstellen“ im Profil direkt auf die Paywall, woraufhin der Sprecher behauptet, die Registrierung sei kostenpflichtig. Video 11 [03:22] und Video 32 [01:12] zeigen jedoch, dass über den roten Einstellungen-Banner („Register to save your data“) ein völlig kostenfreies Konto angelegt werden kann.
 
 ---
 
 ## Stärken und Beschwerden laut Videos
 
-### Stärken
-*   **Datenschutz als Alleinstellungsmerkmal:** Der „Anonymous Mode“ (Flo, Video 7, 20, 23, 26, 32) entkoppelt persönliche Identifikatoren (E-Mail, Name) komplett von sensiblen Gesundheitsdaten, was von medizinischen Reviewern ausdrücklich gelobt wird. Clue (Video 20) überzeugt durch den Firmensitz in Berlin (unterliegt direkt der DSGVO) und bietet granulare Deaktivierungsschalter für Analyse- und Werbedaten direkt in den Einstellungen.
-*   **Hervorragendes UI/UX-Design:** Eine saubere, einfache und inklusive Gestaltung (Video 26) mit karten- und iconbasierten Symptom-Kacheln sorgt für Barrierefreiheit. Kurze Klickpfade (z. B. 3 Tipps für Symptome in Video 13 oder der Kalender-Doppelklick zum Direkteinstieg in Video 38) erhöhen die Akzeptanz im Alltag.
-*   **Effiziente Kalender-Zusammenfassung:** Die Darstellung kleiner Indikatoren (Punkte oder Symbole wie Herzen/Tropfen) direkt im Kalendertag (Clue/Ovia, Video 38, 40, 43) bietet eine hervorragende Übersicht über erfasste Daten, ohne Tage einzeln öffnen zu müssen.
-*   **Flexibler Daten-Import/-Korrektur:** Clue ermöglicht das unkomplizierte Verschieben von Periodenzeiträumen über ein horizontales Datumsband, ohne dass andere historische Symptomaufzeichnungen gelöscht werden (Video 42).
+### 1. Flo Period & Pregnancy Tracker
+* **Stärken:**
+  * Äußerst hohe Genauigkeit bei der Periodenvorhersage für reguläre Zyklen (Video 33).
+  * Strukturierter, modularer und leicht bedienbarer Symptom-Tracker mit runden Icons (Video 35, 36).
+  * Große, unterstützende Community („Secret Chats“) zum anonymen Austausch über sensible Frauenthemen (Video 33, 36).
+  * Spielerischer, interaktiver Chatbot („Flo Health Assistant“), der sich nach Aktionen meldet, um Zyklusphasen wissenschaftlich zu erklären (Video 36).
+  * Visuell ansprechende Begleitung durch die Schwangerschaft (Bilder zur Fötusentwicklung) (Video 33).
+* **Beschwerden / Schwächen:**
+  * Extrem aggressive und penetrante Bezahlschranken (fast alle lehrreichen Inhalte, Berichte und detaillierten Analysen sind blockiert) (Video 20, 26, 36).
+  * Historischer Datenschutz-Skandal (FTC-Untersuchungen wegen unerlaubter Weitergabe sensibler Gesundheitsdaten an Facebook, Google etc. im Zeitraum 2016–2019) (Video 20 [13:41], Video 26).
+  * Starre Durchschnittsberechnung des Eisprungs (immer exakt an Zyklustag 14), was bei unregelmäßigen Zyklen zu fehlerhaften Vorhersagen führt und den Kinderwunsch erschwert (Video 20, 35).
+  * Verwirrend unübersichtliche Flut an unterschiedlichen Abo-Modellen im App Store (Video 24).
 
-### Beschwerden & Schwächen
-*   **Aggressive Bezahlschranken und Lock-Angebote:** Dauerhafte Pop-ups und irreführende Tarifstrukturen nerven Nutzer (Video 24, 36). Das Sperren von Kernfunktionen wie dem Fruchtbarkeitsfenster (Video 15) oder von einfachen Trend-Grafiken (Video 14, 25) hinter Paywalls sorgt für Frustration. Stardust wird für sein wöchentliches Abo-Modell ($4.99/Woche) scharf kritisiert (Video 20).
-*   **Ungenauer Vorhersage-Algorithmus:** Reine Kalender-Rechner, die den Eisprung starr am 14. Tag prognostizieren, versagen bei unregelmäßigen Zyklen komplett (Video 20, 35). Das führt zu einer hohen Enttäuschung bei Frauen mit Kinderwunsch, wenn die biologische Realität (z. B. realer Eisprung an Tag 19) nicht mit der starren App-Kalkulation übereinstimmt (Video 35).
-*   **Historische Datenschutz-Verstöße:** Die Aufdeckung illegaler Datenweitergaben sensibler Daten an Facebook und Google (Flo, 2016–2019, Video 20) oder das Hochladen lokaler Schlüssel auf eigene Server (Stardust, Video 20) belasten das Vertrauen nachhaltig; der Wiederaufbau von Vertrauen dauert lange (Video 26).
-*   **Mangelnde klinische Tiefe:** Reine Datenerfassungen ohne ausreichende medizinische Erklärungen (Kindara, Video 20) oder klinische Tiefe (Flo, Video 26) werden von Fachleuten kritisiert.
+### 2. Clue Period Tracker
+* **Stärken:**
+  * Sehr sauberer, übersichtlicher und minimalistischer Kalender mit intuitiver Farbtrennung (Rot für Periode, Blau für fruchtbares Fenster) (Video 42, 49).
+  * Hoher Datenschutz (Sitz in Berlin, direkt der DSGVO unterstellt, keine Datenweitergabe für Werbung, manuelle Opt-Out-Möglichkeit aller Analyse-Dienste in den Einstellungen) (Video 20).
+  * Flexibles Drag-and-Drop-Symptom-Menü (Kacheln lassen sich wie Smartphone-App-Icons frei anordnen, um Favoriten oben zu platzieren) (Video 45).
+  * Äußerst schneller Einstieg in die Tagesbearbeitung über einen Doppelklick im Kalender (Video 38, 51).
+  * Bulk-Editier-Modus (Sammel-Eingabe historischer Periodentage im Kalender) spart Klicks (Video 39).
+* **Beschwerden / Schwächen:**
+  * Teilweise *zu* einfach gehalten; es fehlen differenzierte Schmerz- und Krampfarten sowie detaillierte Einstufungen für den Zervixschleim (Video 49).
+  * Extrem langes Herunterscrollen in der Tages-Detailansicht nötig, um untere Kategorien zu erreichen (Video 51).
+  * Große, unaufgeräumte Werbebanner am oberen Rand der Startseite stören das minimalistische Design (Video 42).
+
+### 3. Natural Cycles
+* **Stärken:**
+  * Einzige von der FDA offiziell freigegebene Verhütungs-App; hohe medizinische Datensicherheit (Video 20, 54).
+  * Hervorragende interaktive Schritt-für-Schritt-Führung zur Koppelung und ersten Messung mit dem Bluetooth-Thermometer (Video 53).
+  * „Snooze-Funktion“ des Thermometers (morgens messen, weiterschlafen und Daten erst Stunden später bequem per Bluetooth-Knopf übertragen) (Video 53).
+* **Beschwerden / Schwächen:**
+  * Erfordert eiserne Disziplin (morgens immer zur exakt gleichen Uhrzeit noch vor dem Aufstehen messen; Schlafmangel, spätes Aufwachen, Krankheiten oder Alkohol verfälschen die Basaltemperatur) (Video 30, 54).
+  * Sehr lange „Lernphase“ des Algorithmus (benötigt ca. 3 Monate lang lückenlose Daten, bevor verlässliche Eisprungprognosen erstellt werden) (Video 54).
 
 ---
 
 ## Empfehlungen für unsere App
 
-1.  **Standardmäßiger Offline-First- und Anonym-Modus:** Um den massiven Datenschutzbedenken der Nutzerinnen zu begegnen, sollte unsere App standardmäßig komplett offline und ohne Registrierungszwang starten. Ein optionaler, anonymer Account-Modus (analog zu Flos „Anonymous Mode“) darf keine E-Mail-Adresse oder Namen verlangen, sondern trennt technische Geräte-IDs vollständig von den Gesundheitsdaten.
-2.  **Symptom-Erfassung in zwei Komplexitätsstufen:** Wir sollten die Symptomeingabe in ein simples Basis-Menü (Blutung, Schmerz, Stimmung) und ein erweitertes „Experten-Menü“ (NFP-Daten wie Zervixschleim, Muttermund-Konsistenz, LH-Testergebnisse, Basaltemperatur) unterteilen. Dies verhindert die visuelle Überlastung von Alltags-Nutzerinnen (Kritik an Ovia), hält die App aber für NFP-Anwenderinnen klinisch tief genug.
-3.  **Schnelle datumsübergreifende Massenbearbeitung im Kalender:** Nach dem Vorbild von Clue sollte ein separater „Bearbeitungs-Modus“ im Kalender existieren. Nutzerinnen können hier durch einfaches Antippen mehrerer Tage im Monatsraster eine Periode am Stück markieren, korrigieren oder löschen (Deselektieren), anstatt jeden Tag einzeln öffnen und speichern zu müssen.
-4.  **Integrierter Störfaktoren-Filter für Temperaturwerte:** Für eine präzise NFP-Auswertung (wie bei Natural Cycles) müssen Nutzerinnen die Möglichkeit haben, einzelne Temperaturmessungen direkt bei der Eingabe durch die Angabe von Störfaktoren (z. B. „Krankheit“, „Alkohol“, „unruhiger Schlaf“) zu neutralisieren, damit diese nicht in die Zyklusberechnung einfließen.
-5.  **Dynamischer, lernender Vorhersage-Algorithmus:** Unser Algorithmus darf nicht starr nach dem 14-Tage-Mittelwert rechnen. Er muss manuelle Eingaben von LH-Schnelltests und Basaltemperaturkurven priorisieren und bei unregelmäßigen Zyklen transparente Warnhinweise ausgeben, dass es sich nur um statistische Schätzungen handelt.
-6.  **Symptom-Punkte im Kalenderblatt:** Eingetragene Symptomgruppen (z. B. Schmerz, Sex, Medikation) sollten als winzige, farbige Punkte direkt unter der Datumszahl im Monatskalender visualisiert werden. Dies motiviert zur lückenlosen Dokumentation und sorgt für eine schnelle Jahresübersicht.
-7.  **Smarte, empathische Push-Benachrichtigungen:** Push-Nachrichten sollten einen nützlichen, antizipierenden Charakter besitzen (z. B. „Nimm es heute etwas leichter 🧘‍♀️, deine Lutealphase beginnt und du könntest Krämpfe spüren“), anstatt nur stumpf an die Dateneingabe zu erinnern.
-8.  **Keine Paywall-Sperre für das biologische Fruchtbarkeitsfenster:** Um Frustration und schlechte Bewertungen zu vermeiden, müssen das Eintragen der Periode, das Einsehen des prognostizierten Eisprungs im Kalender sowie einfache Statistiken dauerhaft kostenlos bleiben. Premium-Modelle sollten sich rein auf den PDF-Arztbericht, videobasierte Experten-Kurse oder Partner-Kopplungen beschränken.
+1.  **Hürdenfreier anonymer Einstieg:** Implementierung eines echten, lokalen „Anonymen Modus“ direkt beim ersten Start der App (ohne Registrierungspflicht). Sensible Gesundheitsdaten dürfen zu keinem Zeitpunkt ohne explizite, DSGVO-konforme Einwilligung mit Namen oder E-Mail-Adressen verknüpft werden.
+2.  **Schnell-Logging per Doppelklick & Bulk-Edit:** Übernahme des Clue-Musters: Ein Doppelklick auf einen Tag im Kalender öffnet sofort das Symptom-Menü. Für das Nachtragen vergangener Zyklen sollte ein Sammel-Auswahlmodus (Bulk-Edit) im Kalender integriert werden.
+3.  **Kollabierbare, personalisierbare Kacheln:** Um langes Scrollen im Symptom-Menü zu vermeiden, sollten Kategorien als einklappbare Akkordeons strukturiert werden. Nutzer müssen nicht benötigte Kategorien (wie „Pille“ bei natürlicher Verhütung oder „fruchtbares Fenster“ bei hormoneller Verhütung) komplett ausblenden und ihre Favoriten per Drag-and-Drop oben anordnen können.
+4.  **Dynamischer, transparenter NFP-Algorithmus:** Keine starren Berechnungen nach dem Durchschnitt (Tag 14). Die App sollte manuelle Daten (LH-Tests, Zervixschleim-Konsistenz, Basaltemperatur) einbeziehen und visuell kennzeichnen, ob ein fruchtbarer Tag nur statistisch geschätzt oder durch biologische Körpersignale verifiziert ist.
+5.  **Kombinierte Messwert-Visualisierung:** Im Statistikbereich sollte die Basaltemperaturkurve direkt über den farbig hinterlegten Fruchtbarkeitsphasen im Diagramm liegen, damit Anwenderinnen den Zusammenhang zwischen Temperaturanstieg und Eisprung visuell nachvollziehen können.
+6.  **„Snooze“-Bluetooth-Protokoll:** Falls Hardware-Anbindungen geplant sind, muss das Einlesen im Hintergrund oder per manuellem Abruf im Tagesverlauf möglich sein, um die morgendliche Schlafroutine der Nutzerinnen nicht durch eine sofortige App-Bedienung zu stören.
+7.  **Sprechende Push-Mitteilungen:** Erinnerungen sollten informativ, gesundheitsfördernd und empathisch formuliert sein (z. B. „Nimm es heute leicht 🧘‍♀️ – du könntest Regelschmerzen bemerken“), anstatt nur technische Aufforderungen („Trage Daten ein“) zu senden.
+8.  **Klare Abofreiheit der Kernfunktionen:** Die tagesaktuelle Zyklus-Prognose, das Symptom-Protokoll und der vollständige Kalender müssen dauerhaft kostenfrei bleiben. Premium-Schranken sollten nur für tiefe, optionale Zusatzleistungen (wie PDF-Arztberichte oder professionelle Videokurse) greifen.
 
 ---
 
-## Lücken (was kein Video zeigt)
+## Lücken
 
-*   **In-App-Kündigungsprozess:** Kein Video zeigt, wie ein Abonnement direkt innerhalb der Benutzeroberfläche der jeweiligen App gekündigt werden kann. Es wird ausschließlich der mechanische Weg über die iOS-Aboverwaltung (App Store) dokumentiert.
-*   **Interaktive Kalender-Legende:** Obwohl zahlreiche visuelle Symbole (Punkte, Haken, schraffierte Kreise, Tropfen) in den Kalendern von Flo, Clue und Natural Cycles existieren, zeigt kein Video das Aufrufen oder Vorhandensein einer In-App-Zeichenerklärung (Legende).
-*   **Konto-Registrierung im unmittelbaren Onboarding-Flow:** Bei Flo wird der Onboarding-Fragebogen zwar detailliert gezeigt, dieser bricht jedoch vor der eigentlichen Registrierung ab, oder die App wird im bereits eingerichteten Zustand gestartet. Der direkte Übergang vom letzten Fragebogensprung zur E-Mail-Registrierung und dem ersten Dashboard-Laden fehlt.
-*   **Der tatsächliche Menü-Wechsel des App-Ziels im Live-Betrieb:** Während die geänderten Ansichten (Schwangerschaftsmodus mit 3D-Fötus) und die Zielkacheln im Profil gezeigt werden, demonstriert kein Video den exakten, interaktiven Umschaltvorgang im Menü von Zyklustracking zu Kinderwunsch im laufenden Betrieb.
-*   **Symptomstärke-Skalierung im Alltag:** Die Videos zeigen bei der Symptomeingabe nur einfache An-/Abwahl-Toggles für Beschwerden (z. B. „Cramps“ ja/nein). Es wird nicht gezeigt, ob oder wie man die Intensität eines Symptoms auf einer feingliedrigen Skala (z. B. von 1 bis 5) erfassen kann.
+Die folgenden Aspekte des Auftrags werden in keinem der vorliegenden Videos visuell demonstriert oder im Detail erklärt:
+* **In-App-Kündigungsprozesse:** Kein Video zeigt den Kündigungsweg oder die Deaktivierung von Abonnements *direkt innerhalb* der Benutzeroberfläche einer der Apps (Kündigungen werden ausschließlich über die native iOS-Systemverwaltung im App Store gezeigt; Android-Kündigungen fehlen gänzlich).
+* **Zielwechsel bei Natural Cycles / Ovia:** Der genaue Klickpfad oder Fragebogen-Flow beim Wechsel des App-Ziels (z. B. von Verhütung zu Kinderwunsch) im laufenden Betrieb wird für diese beiden Apps nicht im Bild gezeigt.
+* **Erstellung des PDF-Arztberichts:** Es wird zwar erwähnt, dass ein „Report for a Doctor“ (PDF-Export) existiert, die Generierung, das visuelle Layout oder der Inhalt dieses Dokuments werden jedoch in keinem Video abgebildet.
+* **E-Mail-Registrierung mit realer Verifizierung:** Kein Video zeigt den vollständigen Registrierungsprozess über E-Mail, inklusive des Empfangs und der Bestätigung des Verifizierungslinks im Postfach.
+* **Mathematische Algorithmus-Details:** Die genaue Berechnungsformel oder die softwareseitige Logik hinter den Vorhersagen bei unregelmäßigen Zyklen wird in den Videos nicht offengelegt.
