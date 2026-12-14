@@ -763,5 +763,12 @@
     "koordination/entscheidungen/handfest.md"
   ],
   "aktualisiert": "2026-12-14",
-  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 4)"
+  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 4)",
+  "besitzer": {
+    "konto": "Konto 2",
+    "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 4)",
+    "sitzung": "session_017o49zAt49mvAUZNzm8Ebmg",
+    "zeit": "2026-12-14 22:40 Wien",
+    "wecker": "trig_011vFUrk9xrt651vszEQcJmp"
+  }
 }
