@@ -1,6 +1,10 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Konto 1 (14.12. ~21:20 Wien, Wecker)
+- Namensvorschläge Claude: `marke/namen-claude.md` (Favorit Verba; App-Store-Prüfung offen, itunes.apple.com hier gesperrt).
+- Astra-Namensauftrag eingereiht: `docs/qualitaet/gegenlesen/eingabe/name-wortlaut-auftrag.md`, Zeile `frage-name-wortlaut-1` in anfrage.txt (cznay1). Ergebnis später in docs/qualitaet/gegenlesen/frage-name-wortlaut-1*.md; dann gemeinsame Bewertung (bis 3 Runden).
+
 ## Teil 3 (session_017o49zAKyqsurxhzGjjjWyj) – Stand 14.12. ~18:05 Wien, zuerst lesen
 - Runde 1 erledigt: Plenarprotokoll mit den 5 Verbesserungen (`bilder-v4/`) und neuer Grundstil „Sprecherspur“ (`bilder-v5/`, in themes.js/build.js
   als `spur`, ★) blind geprüft → beide noch „KI-Standard“ (Sprecherspur nur knapp). Alles in `entwuerfe/bewertung-runde2.md`.
