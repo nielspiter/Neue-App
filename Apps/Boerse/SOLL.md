@@ -1,0 +1,64 @@
+# Soll-Konzept „Depotlupe“ (Projekt boerse) – Fassung 1, 14.12.2026
+
+Arbeitsname der App: **Depotlupe** („Mein Depot, klar erklärt“). Projekt-id: boerse. Konto 2, Zweig `claude/boerse-leitbild`.
+Grundlage: Branchenreport 4.12. (Reserve, „Börse & Geldanlage-Info“, US ~95 Mio. $, DE ~61.800 Bewertungen, Schnitt 4,62),
+`Apps/Boerse/LEITBILD.md`, koordination/SOLL.md (alle Nachträge 14.12.).
+
+## 1 Branchenführer und Leitbild
+- Branchenführer der Kategorie (Umsatz, Bewertungen DE/US): **TradingView** (Charts, Beobachtungslisten, Ideen-Gemeinschaft).
+- Leitbild für den Kernablauf (Depot verfolgen): **getquin** (DACH-Marktführer Depot-Tracker), daneben Parqet.
+- Die Nachzeichnung „So macht es der Marktführer“ zeigt je Bildschirm den getquin-Aufbau (Suche/Detail: TradingView). Sie wird nie gebaut.
+
+## 2 Eigener Nutzen (Apple 4.3) – klar eigene Nische
+Keine weitere Chart- oder Handels-App. Depotlupe ist ein **Depot-Begleiter für Einsteiger und Ältere im DACH-Raum**, der die
+**eigenen Unterlagen** versteht: Abrechnung, Depotauszug oder Dividendengutschrift fotografieren oder als PDF teilen →
+die App liest Wertpapier, Stückzahl, Kurs, Gebühren, Steuern und Ausschüttungen heraus und erklärt in einfachen Worten:
+1. **Kosten-Röntgen**: Was kostet mich mein Depot im Jahr in Euro (Ordergebühren, Depotgebühr, laufende Fondskosten)?
+2. **Freibetrag-Uhr**: Wie viel vom Sparer-Pauschbetrag (DE 1.000 €/2.000 €) ist verbraucht? (AT: KESt-Übersicht, CH: Hinweis Verrechnungssteuer.)
+3. **Ausschüttungs-Kalender** aus den echten Gutschriften, mit Monatsstreifen.
+4. **Klumpen-Blick**: Länder, Branchen, Anbieter und Einzelwerte, die zu viel Gewicht haben – als Feststellung, nie als Rat.
+5. **Wörterbuch** an jeder Zahl („TER“, „thesaurierend“, „Vorabpauschale“), 8 Sprachen.
+Getquin/Parqet setzen auf Bank-Anbindung, Gemeinschaft und Konto; TradingView auf Charts. Depotlupe: kein Konto, keine Bank-Anbindung,
+alles auf dem Gerät, Erfassung über das Papier/PDF, das der Nutzer ohnehin bekommt.
+
+## 3 Funktionen und Menüführung (Kern wie Leitbild, Aussehen eigen)
+Menüleiste unten (5): **Depot · Erfassen · Ausschüttungen · Wissen · Ich**.
+- Depot (Start): Gesamtwert laut letztem Stand + Datum des Stands, Freibetrag-Uhr, Kosten im Jahr, Positionsliste (Name, Stück, Wert, seit Kauf).
+- Erfassen: Kamera/PDF/Fotos → erkannte Zeilen prüfen (jede Zeile antippbar korrigieren) → speichern. Auch Handeingabe. 2–3 Tipps.
+- Position: Kaufhistorie, Einstand, Kosten, Ausschüttungen, „Was ist das?“ (Fonds/ETF/Aktie in einfachen Worten), ISIN.
+- Ausschüttungen: Kalender (12 Monatsstreifen), Liste der Gutschriften, Summe Jahr, Steuer einbehalten.
+- Auswertung (im Depot-Reiter, zweite Ebene): Streuung (Länder, Branchen, Anbieter), Kosten-Röntgen, Klumpen-Hinweise.
+- Wissen: kurze Erklärstücke zu Begriffen der eigenen Unterlagen; keine Kauf- oder Verkaufsempfehlung.
+- Ich: Land (DE/AT/CH), Freistellungsauftrag, Sprache (Wie das iPhone + 8), Export (CSV/PDF), Daten löschen, Abo, Hinweise.
+- Kurse: **Fassung 1 ohne laufende Kursdaten** (Werte aus dem letzten Dokument oder von Hand nachgetragen, Datum immer sichtbar).
+  Laufende Kurse sind ein späterer Baustein, sobald die Lizenz geklärt ist (Hürde, siehe §7).
+
+## 4 Daten
+- Alles auf dem Gerät (SwiftData/Dateien), kein Konto, keine Bank-Anbindung.
+- Texterkennung zuerst auf dem Gerät (Apple Vision). Nur wenn der Nutzer zustimmt, darf das Bild eines schwer lesbaren Dokuments zur
+  KI-Auswertung über den Proxy (Kernfunktion „Dokument verstehen“, im Datenblatt; Name/Adresse/IBAN werden vorher geschwärzt). Speichert nichts.
+
+## 5 Bezahlseite (ehrlich)
+Kostenlos: 1 Depot, bis 10 Positionen, Handeingabe, Wörterbuch. Plus (Jahr und Monat, kein Wochenabo): Dokument-Erfassung unbegrenzt,
+Kosten-Röntgen, Freibetrag-Uhr, Ausschüttungs-Kalender, Export. Preise nach Handbuch-Preisregel (Annahme: 2,99 €/Monat, 19,99 €/Jahr).
+
+## 6 Kein KI-Look (SOLL.md 18:15 B, feste Anforderung)
+- Höchstens 1 der verbotenen Muster; keine Fortschrittsringe, keine 2×2-Kacheln, kein „Guten Morgen“, keine Verläufe/Glas/Emoji/Funkel.
+- Zur Sache erfunden: Freibetrag-Uhr als **Zähluhr/Rollzählwerk** (nicht Ring), Kosten als **Beleg-Streifen**, Streuung als
+  **gestapelter Waagen-Balken**, Ausschüttungen als **12 Monatsstreifen**. Echte Beispielinhalte (z. B. „Vanguard FTSE All-World“, „Allianz“,
+  „iShares Core MSCI World“) statt Platzhalter. Tonfall: ruhig, sachlich, wie ein guter Bankberater ohne Verkaufsdruck.
+- Eigene Schrift-Rangordnung (≥ 3 Stufen), Festbreiten-Ziffern für Zahlen, bewusste Ungleichheit (Gesamtwert groß, Nebenwerte klein).
+- Blindprüfung „KI-Standard oder Agentur?“ durch Unter-Agent und Astra; Ähnlichkeit zu anderen Apps (Stilregister, besonders Kartenwert „Kursblatt“) ausschließen.
+
+## 7 Hürden (merken, nie anhalten; koordination/HUERDEN.md)
+1. Keine Anlageberatung (WpHG/KWG, BaFin): nur Darstellung eigener Daten und allgemeine Erklärungen; Hinweis im Erststart und im Impressum. Rechtsprüfung vor Veröffentlichung.
+2. Kursdaten-Lizenz für laufende Kurse (Geld/Vertrag) – Fassung 1 kommt ohne aus.
+3. Steuer-Angaben (Pauschbetrag, KESt): nur Übersicht, „keine Steuerberatung“.
+4. KI-Auswertung von Bank-Dokumenten: Schwärzen, Zustimmung, Datenblatt.
+
+## 8 Bildschirme für die Entwürfe
+1 Depot (Start) · 2 Erfassen (Dokument geprüft) · 3 Menüleiste · 4 Position · 5 Auswertung (Streuung & Kosten) · 6 Ausschüttungen · 7 Ich (Profil).
+
+## 9 Weiter
+Sprachen DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil. Webversion/iCloud-Abgleich: zweiter Schritt, falls der Branchenführer
+sie hat (siehe leitbild_info). Messlatte und Freigaberegel gelten; Einreichen erst nach Hürden und Ja des Inhabers.
