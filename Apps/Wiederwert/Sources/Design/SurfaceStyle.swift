@@ -162,7 +162,7 @@ struct SurfaceStyle: Equatable {
     static let priceTag = SurfaceStyle(
         background: SurfaceColor(light: 0xFFFFFF, dark: 0x0E0E0E),
         card: SurfaceColor(light: 0xFFFFFF, dark: 0x1A1A1A),
-        cardBorder: SurfaceColor(light: 0xF0F0F0, dark: 0x2C2C2C),
+        cardBorder: SurfaceColor(light: 0xF0F0F0, dark: 0x333333),  // dunkel 1,38:1 zur Karte (Test Ränder ≥ 1,3)
         accentTint: SurfaceColor(light: 0xFDE7EF, dark: 0x3A1222),
         accent: SurfaceColor(light: 0xD0104F, dark: 0xFF5C93),
         accentText: SurfaceColor(light: 0xC70F4E, dark: 0xFF7AA8),
