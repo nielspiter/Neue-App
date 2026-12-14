@@ -1,0 +1,2 @@
+"CFBundleDisplayName" = "Startbahn";
+"NSCameraUsageDescription" = "Startbahn usa la cámara para leer el código de barras de su tarjeta de embarque. La imagen no se guarda ni se envía.";

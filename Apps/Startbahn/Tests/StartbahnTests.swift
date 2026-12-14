@@ -1,0 +1,163 @@
+import XCTest
+@testable import Startbahn
+
+final class DistanceTests: XCTestCase {
+    func testKnownDistances() throws {
+        // Richtwerte (Großkreis): FRA–JFK ≈ 6.200 km, VIE–FRA ≈ 620 km, PMI–VIE ≈ 1.460 km.
+        XCTAssertEqual(try XCTUnwrap(Airports.distanceKm("FRA", "JFK")), 6200, accuracy: 40)
+        XCTAssertEqual(try XCTUnwrap(Airports.distanceKm("VIE", "FRA")), 621, accuracy: 10)
+        XCTAssertEqual(try XCTUnwrap(Airports.distanceKm("PMI", "VIE")), 1458, accuracy: 10)
+        XCTAssertNil(Airports.distanceKm("VIE", "XXX"))
+    }
+
+    func testFlightNumbers() {
+        XCTAssertEqual(FlightNumber.normalize("lh 0400"), "LH400")
+        XCTAssertEqual(FlightNumber.normalize("EW9581"), "EW9581")
+        XCTAssertEqual(FlightNumber.normalize("4Y 12"), "4Y12")
+        XCTAssertEqual(FlightNumber.normalize("LH400A"), "LH400A")
+        XCTAssertEqual(FlightNumber.normalize("hallo"), "")
+        XCTAssertEqual(FlightNumber.normalize("12345"), "")
+        XCTAssertEqual(FlightNumber.display("LH400"), "LH 400")
+    }
+}
+
+/// Sperrfehler „falsche Stufe“ (SOLL.md 3): jede Stufe und jede Ausnahme einzeln.
+final class Eu261Tests: XCTestCase {
+    let day = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 2))!
+
+    func input(_ from: String, _ to: String, _ airline: String = "OS", _ d: Eu261.Disruption = .delay,
+               late: Int? = 200, notice: Int? = nil, cause: Eu261.Cause = .airline) -> Eu261.Input {
+        Eu261.Input(from: from, to: to, airlineCode: airline, disruption: d, arrivalDelayMinutes: late,
+                    cancellationNoticeDays: notice, cause: cause, flightDate: day)
+    }
+
+    func testTiers() {
+        XCTAssertEqual(Eu261.tier(distanceKm: 1500, intraEU: false), 250)
+        XCTAssertEqual(Eu261.tier(distanceKm: 1501, intraEU: true), 400)
+        XCTAssertEqual(Eu261.tier(distanceKm: 3600, intraEU: true), 400)   // innerhalb der EU nie 600 (z. B. Kanaren)
+        XCTAssertEqual(Eu261.tier(distanceKm: 3500, intraEU: false), 400)
+        XCTAssertEqual(Eu261.tier(distanceKm: 3501, intraEU: false), 600)
+    }
+
+    func testShortDelayThreeHours() {
+        XCTAssertEqual(Eu261.evaluate(input("PMI", "VIE", "EW", late: 221)).verdict, .likely(amount: 250))
+        XCTAssertEqual(Eu261.evaluate(input("PMI", "VIE", "EW", late: 179)).verdict, .none)
+        XCTAssertEqual(Eu261.evaluate(input("PMI", "VIE", "EW", late: 180)).verdict, .likely(amount: 250))
+    }
+
+    func testMediumAndLong() {
+        XCTAssertEqual(Eu261.evaluate(input("VIE", "LIS", "TP", late: 200)).verdict, .likely(amount: 400))
+        XCTAssertEqual(Eu261.evaluate(input("FRA", "JFK", "LH", late: 300)).verdict, .likely(amount: 600))
+        // Über 3.500 km: 3 bis unter 4 h nur die Hälfte.
+        let half = Eu261.evaluate(input("FRA", "JFK", "LH", late: 200))
+        XCTAssertEqual(half.verdict, .likely(amount: 300))
+        XCTAssertTrue(half.reduced)
+    }
+
+    func testScope() {
+        // Abflug außerhalb, Airline nicht aus der EU: keine Anwendung.
+        XCTAssertEqual(Eu261.evaluate(input("JFK", "FRA", "UA", late: 300)).verdict, .none)
+        // Abflug außerhalb, EU-Airline, Ankunft in der EU: gilt.
+        XCTAssertEqual(Eu261.evaluate(input("JFK", "FRA", "LH", late: 300)).verdict, .likely(amount: 600))
+        // Abflug in der EU gilt für jede Airline.
+        XCTAssertEqual(Eu261.evaluate(input("FRA", "JFK", "UA", late: 300)).verdict, .likely(amount: 600))
+        // Ziel außerhalb und Airline außerhalb, Abflug außerhalb: nicht.
+        XCTAssertEqual(Eu261.evaluate(input("IST", "DXB", "TK", late: 300)).verdict, .none)
+    }
+
+    func testCancellation() {
+        XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 2)).verdict, .likely(amount: 250))
+        XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 14)).verdict, .none)
+        // Ersatzflug kommt ≤ 2 h später an (bis 1.500 km): Hälfte.
+        let r = Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: 90, notice: 3))
+        XCTAssertEqual(r.verdict, .likely(amount: 125))
+        XCTAssertTrue(r.reduced)
+    }
+
+    func testCauseAndDeniedBoarding() {
+        XCTAssertEqual(Eu261.evaluate(input("PMI", "VIE", "EW", late: 221, cause: .unknown)).verdict, .depends(amount: 250))
+        XCTAssertEqual(Eu261.evaluate(input("PMI", "VIE", "EW", late: 221, cause: .extraordinary)).verdict, .none)
+        XCTAssertEqual(Eu261.evaluate(input("VIE", "FRA", "OS", .deniedBoarding, late: nil, cause: .extraordinary)).verdict,
+                       .likely(amount: 250))
+    }
+
+    func testUnknownAirport() {
+        XCTAssertEqual(Eu261.evaluate(input("VIE", "XXX")).verdict, .unknown)
+    }
+
+    func testDeadlineEndOfThirdYear() {
+        let cal = Calendar(identifier: .gregorian)
+        let d = Eu261.deadline(for: day, calendar: cal)
+        let c = cal.dateComponents([.year, .month, .day], from: d)
+        XCTAssertEqual(c.year, 2029)
+        XCTAssertEqual(c.month, 12)
+        XCTAssertEqual(c.day, 31)
+    }
+}
+
+final class FlightTests: XCTestCase {
+    func testSampleSourceIsStableAndMarked() async throws {
+        let src = SampleFlightSource()
+        let a = try await src.search(number: "lh 400", day: .now)
+        XCTAssertEqual(a.first?.origin, "FRA")
+        XCTAssertEqual(a.first?.destination, "JFK")
+        XCTAssertEqual(a.first?.source, .sample)
+        let x1 = try await src.search(number: "AB1234", day: .now)
+        let x2 = try await src.search(number: "AB1234", day: .now)
+        XCTAssertEqual(x1.first?.origin, x2.first?.origin)
+        XCTAssertNotEqual(x1.first?.origin, x1.first?.destination)
+        let none = try await src.search(number: "x", day: .now)
+        XCTAssertTrue(none.isEmpty)
+    }
+
+    func testRightsFromFlight() {
+        let dep = Date(timeIntervalSince1970: 1_790_000_000)
+        let f = Flight(number: "EW9581", origin: "PMI", destination: "VIE", scheduledDeparture: dep,
+                       scheduledArrival: dep.addingTimeInterval(135 * 60))
+        f.actualArrival = f.scheduledArrival.addingTimeInterval(221 * 60)
+        f.cause = .airline
+        XCTAssertEqual(f.rightsInput.disruption, .delay)
+        XCTAssertEqual(f.rights.verdict, .likely(amount: 250))
+        f.status = .cancelled
+        f.actualArrival = nil
+        f.cancellationNoticeDays = 20
+        XCTAssertEqual(f.rights.verdict, .none)
+    }
+
+    func testFreeLimitAndConnection() {
+        XCTAssertTrue(Plan.canAdd(upcomingCount: 2, hasAccess: false))
+        XCTAssertFalse(Plan.canAdd(upcomingCount: 3, hasAccess: false))
+        XCTAssertTrue(Plan.canAdd(upcomingCount: 9, hasAccess: true))
+
+        let flights = DemoData.flights()
+        let a = flights[0], b = flights[1]
+        let c = Plan.connection(from: a, to: b)
+        XCTAssertEqual(c?.airport, "FRA")
+        XCTAssertEqual(c?.gapMinutes, 110)
+        XCTAssertEqual(c?.buffer, .good)
+        XCTAssertNil(Plan.connection(from: b, to: a))
+        XCTAssertTrue(flights.allSatisfy(\.isSample))
+    }
+
+    func testLogbookAndCSV() {
+        let flights = DemoData.flights()
+        let s = LogbookStats.make(flights)
+        XCTAssertEqual(s.flights, 2) // annullierter Flug zählt nicht, kommende nicht
+        XCTAssertTrue(s.airports.contains("PMI"))
+        XCTAssertGreaterThan(s.km, 3000)
+        let csv = LogbookStats.csv(flights)
+        XCTAssertTrue(csv.hasPrefix("date,flight,from,to"))
+        XCTAssertEqual(csv.split(separator: "\n").count, flights.count + 1)
+    }
+
+    func testReminderPlans() {
+        let flights = DemoData.flights()
+        let plans = ReminderPlanner.plans(flights: flights)
+        XCTAssertFalse(plans.isEmpty)
+        XCTAssertTrue(plans.allSatisfy { $0.date > .now })
+        XCTAssertTrue(plans.allSatisfy { $0.id.hasPrefix("flug.") })
+        // nichts für vergangene oder annullierte Flüge
+        let past = Set(flights.filter { !$0.isUpcoming() }.map(\.uuid.uuidString))
+        XCTAssertFalse(plans.contains { p in past.contains { p.id.hasSuffix($0) } })
+    }
+}

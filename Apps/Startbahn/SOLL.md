@@ -1,6 +1,6 @@
 # Soll-Konzept: Startbahn (Flug-Tracker mit Fluggastrechte-Prüfer)
 
-Stand: 14.12.2026 · Leitbild: Flighty (`LEITBILD.md`) · Code-Stand: Gerüst folgt · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
+Stand: 14.12.2026 · Leitbild: Flighty (`LEITBILD.md`) · Code-Stand: Gerüst mit Beispieldaten (ungeprüft kompiliert) · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
 ## 1. Anspruch
 Wer fliegt, sieht in Startbahn seine Flüge mit Zeiten, Gate und Zubringer-Flugzeug, bekommt Erinnerungen vor Abflug und weiß bei

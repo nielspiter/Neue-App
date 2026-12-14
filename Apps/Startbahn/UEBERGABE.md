@@ -1,4 +1,4 @@
-# Übergabe Flug-Tracker (Arbeitsname „Startbahn“) · Stand 14.12.2026 (Abend, Konto 2)
+# Übergabe Flug-Tracker (Arbeitsname „Startbahn“) · Stand 14.12.2026 18:10 Wien (Teil 2, Konto 2)
 
 Startauftrag `koordination/start/flugtracker.md` (cznay1). Projekt-id `flugtracker`, Projektseite …PY2xeB2Wor974HWYvf41ii#p-flugtracker.
 Zweig `claude/flugtracker-leitbild` (von `claude/project-thread-hebc7k`), Commits `[skip ci]`. Entscheidungen: `koordination/entscheidungen/flugtracker.md`.
@@ -15,20 +15,33 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 - Projektseite, Fragen `flugtracker-entwuerfe` (erledigt) und `flugtracker-flugdaten` (offen), Hürden, Stilregister, Video-Auftrag: alles auf cznay1.
 - Nachfolger-Chat: „1 App-Programmierung › Flug-Tracker (Teil 2)“, Wecker auf ihn umgestellt.
 
+## Stand 14.12.2026 18:10 Wien (Teil 2)
+- **App-Gerüst gebaut** (`Apps/Startbahn`, wie Paketlotse): project.yml, Recipe (Aufbau-Variante SOLL 10, Grundstil „Bordkarte“ in `Palette`),
+  Schriften Hepta Slab ExtraBold + Geist Regular/SemiBold/ExtraBold + Geist Mono Bold (OFL, feste Schnitte aus den variablen Dateien, `Resources/Fonts`),
+  App-Symbol (`icon_motif.py`), `Airports.swift` (61 Flughäfen mit Koordinaten/Zeitzone, 30 Airlines, Flugnummern),
+  `Eu261.swift` (Rechner: Geltung Art. 3, Stufen 250/400/600, 3-h-Regel, 50-%-Kürzung, 14-Tage-Regel, Grund, Frist DE),
+  `FlightData.swift` (Protokoll `FlightDataSource`, `SampleFlightSource`, Gratis-Grenze 3, Umsteige-Puffer, Logbuch + CSV), `Models.swift` (SwiftData `Flight`).
+- Bildschirme: Flüge (Klappziffer + Bordkarte + Zeitstreifen + Abflugtafel), Suche/Hinzufügen (Nummer, Tag, Treffer, von Hand), Detail, Rechte (Liste + Betrag/Stempel/
+  Warum/Frist/Schreiben kopieren), Logbuch (Zähler, „Einmal um die Erde“, CSV mit Plus), Ich (Sprache 8 + „Wie das iPhone“, Erinnerungen, Aussehen, Datenblatt).
+- Beispielflüge beim ersten Start, überall „BEISPIEL“ markiert. Erinnerungen (Check-in 24 h, 3 h) nur mit Plus.
+- Texte: 188 Schlüssel × 8 Sprachen aus `strings_gen.py`; `scripts/check_strings.py` grün. Tests: `Tests/StartbahnTests.swift` (Entfernung, alle EU-261-Stufen und Ausnahmen, Frist, Quelle, Logbuch, Erinnerungen).
+- **Nicht kompiliert** (kein Mac, CI-App-Bau pausiert durch scripts/aktive_apps.txt, Commits [skip ci]). Unter-Agent hat den Code auf Übersetzungsfehler gelesen. Erster echter Bau: Prüflauf (Schritt 5 unten).
+- Astra `frage-design-flugtracker-1`: Lauf 49339915189 wurde abgebrochen; Lauf 49337277988 läuft, 49342735267 wartet → Ergebnis-Datei abwarten, nicht parallel starten.
+
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Astra-Ergebnis lesen (`docs/qualitaet/gegenlesen/frage-design-flugtracker-1.md`), Runde 2 falls nötig, `abstimmung.md`.
-2. App-Gerüst bauen wie `Apps/Paketlotse` (Zweig claude/paket-leitbild): project.yml, Recipe, L10n mit Sprachauswahl (8 Sprachen),
-   Models (Flight, Airport-Tabelle mit Koordinaten), `FlightDataSource` (Protokoll; `SampleFlightSource` Beispieldaten), `Eu261.swift` (Rechner + Tests),
-   Bildschirme Start/Hinzufügen/Detail/Rechte/Logbuch/Ich, Schriften Hepta Slab + Geist (OFL), Tests.
-3. Entwurfs-Frage `fragen/flugtracker-entwuerfe.json` (vorab freigegeben, Status „erledigt“ nach Abstimmung).
-4. Video-Auftrag (docs/leitbild/videos/auftraege.md), Store-Texte 8 Sprachen, Prüflauf, TestFlight.
+1. Astra-Ergebnis lesen (`docs/qualitaet/gegenlesen/frage-design-flugtracker-1.md`), Runde 2 falls nötig, `abstimmung.md`; Änderungen in `Palette`/Bildschirme übernehmen.
+2. Marke (SOLL.md Nachtrag 19:40/19:50 auf cznay1): Name „Startbahn“ international prüfen (8 Sprachen, Marken, App Store), ≥ 8 Namen + ≥ 3 Symbole mit Astra, Abschnitt „Marke und Gestaltung“ in SOLL.md.
+3. STORE.md (8 Sprachen), Hilfe-/Datenschutzseite `docs/startbahn/` (Pfad wie andere Apps prüfen), screenshots.txt.
+4. Bordkarte scannen (Strichcode BCBP lesen, auf dem Gerät) als nächste Funktion; Live-Aktivität später.
+5. Prüflauf auf GitHub (eine App: Startbahn) – erst wenn die Steuerung/Inhaber die Pause in scripts/aktive_apps.txt für Startbahn freigibt oder per Mac-Bauer; dann TestFlight.
+6. Recherche-Mindestumfang (auftraege 19:30): ≥ 15 Videos, ≥ 40 Bewertungen nachholen (Video-Auftrag docs/leitbild/videos/auftraege.md).
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
 |---|---|
 | Leitbild + Soll | 14.12.2026 ✓ |
 | Entwürfe + Abstimmung | 15.12.2026 |
-| App-Gerüst mit Beispieldaten + EU-261-Rechner | 17.12.2026 |
+| App-Gerüst mit Beispieldaten + EU-261-Rechner | 14.12.2026 ✓ (ungeprüft gebaut) |
 | Testversion (TestFlight) | 21.12.2026 |
 | Flugdaten-Schnittstelle (nach Ja zu Kosten) | 08.01.2027 |
 | Einreichung App Store (nach Ja des Inhabers) | 20.01.2027 |
