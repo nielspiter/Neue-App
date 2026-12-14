@@ -311,7 +311,7 @@
 "cal.day.no" = "Nein bei";
 "cal.day.edit" = "Eintrag bearbeiten";
 "hist.report.short" = "PDF für die Ärztin";
-"hist.tally.title" = "Strichliste: Beschwerden rund um die Periode";
+"hist.tally.title" = "Beschwerden rund um die Periode";
 "hist.tally.open" = "aufgeklappt";
 "hist.tally.closed" = "zugeklappt";
 "hist.tally.before" = "In den %d Tagen vor Periodenbeginn";
@@ -320,6 +320,7 @@
 "hist.summary.none" = "Noch kein abgeschlossener Zyklus. Ein Zyklus ist abgeschlossen, sobald die nächste Periode beginnt.";
 "hist.summary.one" = "1 abgeschlossener Zyklus: %d Tage. Ab zwei Zyklen siehst du eine Spanne.";
 "hist.summary.line" = "Ø %1$d Tage · Spanne %2$d–%3$d Tage · %4$d abgeschlossene Zyklen";
+"hist.summary.range" = "Spanne %1$d–%2$d Tage · %3$d abgeschlossene Zyklen";
 "hist.summary.base" = "Der laufende Zyklus zählt erst mit, wenn er abgeschlossen ist.";
 "hist.summary.few" = "Noch wenige Zyklen: Der Schnitt wird mit jedem weiteren genauer.";
 "hist.row.a11y" = "Beginn %1$@, Zyklus %2$@, Periode %3$d Tage, Notiz %4$@";

@@ -311,7 +311,7 @@
 "cal.day.no" = "No en";
 "cal.day.edit" = "Editar registro";
 "hist.report.short" = "PDF para tu médica";
-"hist.tally.title" = "Recuento: síntomas en torno a la regla";
+"hist.tally.title" = "Síntomas en torno a la regla";
 "hist.tally.open" = "desplegado";
 "hist.tally.closed" = "plegado";
 "hist.tally.before" = "En los %d días antes de que empiece la regla";
@@ -320,6 +320,7 @@
 "hist.summary.none" = "Aún no hay ningún ciclo completo. Un ciclo se completa cuando empieza la siguiente regla.";
 "hist.summary.one" = "1 ciclo completo: %d días. A partir de dos ciclos verás un rango.";
 "hist.summary.line" = "Media %1$d días · rango %2$d–%3$d días · %4$d ciclos completos";
+"hist.summary.range" = "Rango %1$d–%2$d días · %3$d ciclos completos";
 "hist.summary.base" = "El ciclo actual solo cuenta cuando se completa.";
 "hist.summary.few" = "Aún hay pocos ciclos: la media será más precisa con cada uno.";
 "hist.row.a11y" = "Inicio %1$@, ciclo %2$@, regla %3$d días, nota %4$@";

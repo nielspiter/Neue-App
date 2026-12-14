@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf (Entwurfssatz 2, Verlauf-4 „Kontobuch-Tabelle“, Abstimmung Einbau Nr. 4): oben ein Satz mit Schnitt und
-/// Spanne nur aus abgeschlossenen Zyklen, darunter die Zyklen als Tabelle wie in einem Kontobuch (Beginn, Zyklus,
-/// Periode, Notiz) mit Summenzeile, darunter die aufklappbare Strichliste (Muster mit Abo). Der Bericht steht als
-/// Textknopf oben rechts und zeigt vor dem Teilen eine Vorschau mit Auswahl.
+/// Verlauf (Entwürfe v3, Verlauf-a, Abstimmung Einbau Nr. 4): oben eine Karte mit „Ø 28 Tage“ groß und leicht, Spanne
+/// nur aus abgeschlossenen Zyklen und kleinen Balken; darunter die Zyklen als Tabelle in einer Karte mit feinen Linien
+/// (Beginn, Zyklus, Periode, Notiz) und Durchschnittszeile, die aufklappbaren Beschwerden mit Punkten (Muster mit Abo)
+/// und der Bericht als eigene Zeile, der vor dem Teilen eine Vorschau mit Auswahl zeigt.
 struct HistoryView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \DayLog.day) private var logs: [DayLog]
@@ -22,7 +22,7 @@ struct HistoryView: View {
         let rows = CycleReport.rows(logs: values, limit: Self.shownCycles + 1)
         return NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                VStack(alignment: .leading, spacing: 16) {
                     header
                     if spans.isEmpty {
                         emptyBlock
@@ -31,106 +31,90 @@ struct HistoryView: View {
                         HistoryLedger(rows: rows)
                         if core.purchases.hasAccess { tallyBlock } else { patternsLocked }
                     }
+                    reportRow
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 16)
                 .padding(.top, PremiumMetrics.tight)
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .paperBackground()
+            .appBackground()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showReport) { ReportSheet(values: values) }
         }
     }
 
-    // MARK: Kopf mit Bericht-Knopf
+    // MARK: Kopf
 
     private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                title
-                Spacer(minLength: 8)
-                reportButton
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                title
-                reportButton
-            }
-        }
-        .padding(.bottom, 4)
-        .overlay(alignment: .bottom) { Rule(weight: 2) }
-    }
-
-    private var title: some View {
         Text(T("tab.history"))
             .font(Typo.title)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 4)
+            .padding(.bottom, 8)
     }
 
-    private var reportButton: some View {
+    /// Bericht als eigene Zeile (Vorschau vor dem Teilen).
+    private var reportRow: some View {
         Button { showReport = true } label: {
-            Text(verbatim: T("hist.report.short") + " ↗")
-                .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.pencil)
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+            MeRowLabel(title: T("hist.report"), value: "PDF", systemImage: "doc.text", iconColor: Palette.coralText)
         }
         .buttonStyle(.plain)
+        .cardStyle(padding: 16)
         .disabled(spans.isEmpty)
         .opacity(spans.isEmpty ? 0.45 : 1)
-        .accessibilityLabel(T("hist.report"))
     }
 
     private var emptyBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        Card(spacing: 10) {
             Text(T("hist.empty.title"))
-                .font(Typo.figure)
+                .font(Typo.sheetTitle)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("hist.empty.body"))
-                .font(Typo.lead)
-                .foregroundStyle(Palette.ink)
+                .font(Typo.body)
+                .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    // MARK: Strichliste (aufklappbar)
+    // MARK: Beschwerden (aufklappbar)
 
     private var tallyBlock: some View {
         let shown = Array(spans.suffix(Self.shownCycles))
-        return VStack(alignment: .leading, spacing: 0) {
+        return Card(padding: 0) {
             Button {
                 withAnimation(Motion.selectAnimation) { showTally.toggle() }
             } label: {
                 HStack(spacing: 8) {
                     Text(T("hist.tally.title"))
-                        .font(Typo.bodyStrong)
+                        .font(Typo.sheetTitle)
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(verbatim: showTally ? "▾" : "▸")
-                        .font(Typo.bodyStrong)
+                    Image(systemName: showTally ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 15, weight: .regular))
                         .foregroundStyle(Palette.mute)
                         .accessibilityHidden(true)
                 }
-                .frame(minHeight: 48)
+                .padding(.horizontal, Leicht.padding)
+                .padding(.vertical, 14)
+                .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .overlay(alignment: .top) { Rule(weight: 2) }
-            .overlay(alignment: .bottom) { Rule() }
             .accessibilityValue(showTally ? T("hist.tally.open") : T("hist.tally.closed"))
             if showTally {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                VStack(alignment: .leading, spacing: 20) {
                     HistoryTallyList(title: T("hist.tally.before", Self.daysBefore), empty: T("hist.tally.none"),
                               tally: SymptomTally.make(values: values, periods: shown, before: true, days: Self.daysBefore))
                     HistoryTallyList(title: T("hist.tally.during"), empty: T("hist.patterns.none"),
                               tally: SymptomTally.make(values: values, periods: shown, before: false, days: Self.daysBefore))
                 }
-                .padding(.top, PremiumMetrics.row)
+                .padding(.horizontal, Leicht.padding)
+                .padding(.bottom, Leicht.padding)
                 .transition(.opacity)
             }
         }
@@ -138,19 +122,10 @@ struct HistoryView: View {
 
     private var patternsLocked: some View {
         Button { core.isPaywallPresented = true } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("hist.tally.title")).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
-                Text(T("hist.patterns.locked")).font(Typo.note).foregroundStyle(Palette.mute)
-            }
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .overlay(alignment: .trailing) {
-                Text(verbatim: "›").font(Typo.bodyStrong).foregroundStyle(Palette.mute)
-            }
-            .overlay(alignment: .top) { Rule(weight: 2) }
-            .overlay(alignment: .bottom) { Rule() }
-            .contentShape(Rectangle())
+            MeRowLabel(title: T("hist.tally.title"), value: nil, detail: T("hist.patterns.locked"))
         }
         .buttonStyle(.plain)
+        .cardStyle(padding: 16)
     }
 }
 
@@ -163,11 +138,29 @@ struct HistorySummaryLine: View {
 
     var body: some View {
         let summary = CycleSummary.make(completed: rows.compactMap(\.cycleLength))
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(headline(summary))
-                .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+        let lengths = Array(rows.compactMap(\.cycleLength).reversed())
+        return Card(spacing: 8) {
+            if let summary {
+                HStack(alignment: .center, spacing: 12) {
+                    (Text(verbatim: "Ø ").font(Typo.emphasis).foregroundColor(Palette.mute)
+                     + Text(verbatim: "\(summary.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
+                     + Text(verbatim: " " + T("unit.days")).font(Typo.emphasis).foregroundColor(Palette.ink))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if lengths.count >= 2 { MiniBars(values: lengths) }
+                }
+                Text(summary.count == 1 ? T("hist.summary.one", summary.average)
+                                        : T("hist.summary.range", summary.shortest, summary.longest, summary.count))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(headline(summary))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let note = note(summary) {
                 Text(note)
                     .font(Typo.note)
@@ -207,24 +200,22 @@ struct HistoryLedger: View {
     private var stacked: Bool { typeSize >= .xxLarge }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HistoryDoubleRule()
+        Card(padding: 16) {
             if !stacked {
                 columnHeader
-                Rule()
+                Hairline()
             }
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 Group {
                     if stacked { stackedRow(row) } else { tableRow(row) }
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .overlay(alignment: .bottom) { Rule() }
+                .overlay(alignment: .bottom) { if index < rows.count - 1 || sumLine != nil { Hairline() } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("hist.row.a11y", row.start.dayMonth, cycleText(row), row.periodLength, noteText(row)))
             }
             if let sum = sumLine {
-                HistoryDoubleRule().padding(.top, 2)
                 sumRow(sum)
             }
         }
@@ -232,13 +223,17 @@ struct HistoryLedger: View {
 
     private var columnHeader: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Kicker(text: T("report.col.start"), color: Palette.ink).frame(width: startColumn, alignment: .leading)
-            Kicker(text: T("report.col.cycle"), color: Palette.ink).frame(width: cycleColumn, alignment: .leading)
-            Kicker(text: T("report.col.period"), color: Palette.ink).frame(width: periodColumn, alignment: .leading)
-            Kicker(text: T("entry.note"), color: Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
+            headerText(T("report.col.start")).frame(width: startColumn, alignment: .leading)
+            headerText(T("report.col.cycle")).frame(width: cycleColumn, alignment: .leading)
+            headerText(T("report.col.period")).frame(width: periodColumn, alignment: .leading)
+            headerText(T("entry.note")).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 8)
+        .padding(.bottom, 10)
         .accessibilityHidden(true)
+    }
+
+    private func headerText(_ s: String) -> some View {
+        Text(s).font(Typo.label).foregroundStyle(Palette.mute).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private func tableRow(_ row: CycleReport.Row) -> some View {
@@ -250,14 +245,14 @@ struct HistoryLedger: View {
                 .minimumScaleFactor(0.7)
                 .frame(width: startColumn, alignment: .leading)
             Text(cycleText(row))
-                .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.ink)
+                .font(Typo.body)
+                .foregroundStyle(row.cycleLength == nil ? Palette.mute : Palette.ink)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: cycleColumn, alignment: .leading)
             Text("\(row.periodLength)")
-                .font(Typo.bodyStrong)
+                .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
                 .frame(width: periodColumn, alignment: .leading)
@@ -272,7 +267,7 @@ struct HistoryLedger: View {
     private func stackedRow(_ row: CycleReport.Row) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(row.start.dayMonth + " · " + T("report.col.cycle") + " " + cycleText(row))
-                .font(Typo.bodyStrong)
+                .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("report.col.period") + " " + "\(row.periodLength)" + " · " + noteText(row))
@@ -294,22 +289,22 @@ struct HistoryLedger: View {
     private func sumRow(_ sum: (cycle: Int, period: Int)) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(verbatim: "Ø")
-                .font(Typo.figure)
-                .foregroundStyle(Palette.ink)
+                .font(Typo.bodyStrong)
+                .foregroundStyle(Palette.mute)
                 .frame(width: stacked ? nil : startColumn, alignment: .leading)
             Text("\(sum.cycle)")
-                .font(Typo.figure)
+                .font(Typo.bodyStrong)
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
                 .frame(width: stacked ? nil : cycleColumn, alignment: .leading)
             Text("\(sum.period)")
-                .font(Typo.figure)
+                .font(Typo.bodyStrong)
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
                 .frame(width: stacked ? nil : periodColumn, alignment: .leading)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 8)
+        .padding(.top, 12)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("hist.sum.a11y", sum.cycle, sum.period))
     }
@@ -328,20 +323,9 @@ struct HistoryLedger: View {
     }
 }
 
-/// Doppelte Linie wie unter dem Kopf und über der Summe im Kontobuch.
-struct HistoryDoubleRule: View {
-    var body: some View {
-        VStack(spacing: 2) {
-            Rule()
-            Rule()
-        }
-        .accessibilityHidden(true)
-    }
-}
+// MARK: Beschwerden mit Punkten
 
-// MARK: Strichliste
-
-/// Merkmale mit Strichen und ausdrücklicher Basis („in 4 von 6 Zyklen“) unter einer Überschrift mit dem Zeitfenster.
+/// Merkmale mit Punkten und ausdrücklicher Basis („in 4 von 6 Zyklen“) unter einer Überschrift mit dem Zeitfenster.
 struct HistoryTallyList: View {
     let title: String
     let empty: String
@@ -349,8 +333,12 @@ struct HistoryTallyList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Kicker(text: title).padding(.bottom, 6)
-            Rule(weight: 2)
+            Text(title)
+                .font(Typo.kicker)
+                .foregroundStyle(Palette.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 4)
             if tally.items.isEmpty || tally.base == 0 {
                 Text(empty)
                     .font(Typo.body)
@@ -373,17 +361,16 @@ struct HistoryTallyList: View {
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            TallyMarks(count: item.count)
             Text(countText)
                 .font(Typo.label)
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(Palette.mute)
                 .monospacedDigit()
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
+            DotMeter(count: item.count, total: tally.base)
         }
         .padding(.vertical, 6)
         .frame(minHeight: 44)
-        .overlay(alignment: .bottom) { Rule() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(item.symptom.title + ", " + countText)
     }
@@ -425,10 +412,10 @@ struct ReportSheet: View {
                         .foregroundStyle(Palette.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 16)
                 .padding(.vertical, PremiumMetrics.tight)
             }
-            .paperBackground()
+            .appBackground()
             .navigationTitle(T("hist.report"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
@@ -438,20 +425,19 @@ struct ReportSheet: View {
     // MARK: Auswahl
 
     private var choices: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Rule(weight: 2)
+        Card(padding: 16) {
             RuledRow(T("report.range")) {
                 FlowRows(spacing: 8) {
-                    TickBox(title: T("report.range.3"), isOn: !all) { all = false }
-                    TickBox(title: T("report.range.all"), isOn: all) {
+                    ChoiceChip(title: T("report.range.3"), isOn: !all) { all = false }
+                    ChoiceChip(title: T("report.range.all"), isOn: all) {
                         if core.purchases.hasAccess { all = true } else { core.isPaywallPresented = true }
                     }
                 }
             }
-            RuledRow(T("report.format")) {
+            RuledRow(T("report.format"), showsLine: false) {
                 FlowRows(spacing: 8) {
-                    TickBox(title: T("report.format.pdf"), isOn: !csv) { csv = false }
-                    TickBox(title: T("report.format.csv"), isOn: csv) { csv = true }
+                    ChoiceChip(title: T("report.format.pdf"), isOn: !csv) { csv = false }
+                    ChoiceChip(title: T("report.format.csv"), isOn: csv) { csv = true }
                 }
             }
         }
@@ -461,16 +447,15 @@ struct ReportSheet: View {
 
     private var preview: some View {
         let shown = rows
-        return VStack(alignment: .leading, spacing: 0) {
-            Kicker(text: T("report.preview")).padding(.bottom, 6)
-            Rule(weight: 2)
+        return Card(padding: 16) {
+            CardHeader(T("report.preview"))
             Text(csv ? T("report.preview.csv", rangeValues.count) : T("report.preview.pdf", shown.count))
                 .font(Typo.body)
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) { Rule() }
+                .overlay(alignment: .bottom) { Hairline() }
             ForEach(Array(shown.prefix(12).enumerated()), id: \.offset) { _, row in
                 RuledRow(yearDay(row.start)) {
                     Text(rowText(row))
@@ -504,12 +489,12 @@ struct ReportSheet: View {
             ShareLink(item: CycleReport.file(Data(CycleReport.csv(logs: rangeValues).utf8), name: T("report.file.csv"))) {
                 Text(T("report.share.csv"))
             }
-            .buttonStyle(BarButtonStyle(filled: true))
+            .buttonStyle(PillButtonStyle())
         } else {
             ShareLink(item: CycleReport.file(CycleReport.pdf(logs: values, limit: all ? nil : 3), name: T("report.file.pdf"))) {
                 Text(T("report.share.pdf"))
             }
-            .buttonStyle(BarButtonStyle(filled: true))
+            .buttonStyle(PillButtonStyle())
             .simultaneousGesture(TapGesture().onEnded { badges.evaluate("report", when: true) })
         }
     }

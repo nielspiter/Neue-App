@@ -311,7 +311,7 @@
 "cal.day.no" = "Non pour";
 "cal.day.edit" = "Modifier la saisie";
 "hist.report.short" = "PDF pour ta gynéco";
-"hist.tally.title" = "Comptage : symptômes autour des règles";
+"hist.tally.title" = "Symptômes autour des règles";
 "hist.tally.open" = "déplié";
 "hist.tally.closed" = "replié";
 "hist.tally.before" = "Dans les %d jours avant le début des règles";
@@ -320,6 +320,7 @@
 "hist.summary.none" = "Aucun cycle terminé pour l’instant. Un cycle est terminé dès que les règles suivantes commencent.";
 "hist.summary.one" = "1 cycle terminé : %d jours. À partir de deux cycles, tu verras un intervalle.";
 "hist.summary.line" = "Moy. %1$d jours · de %2$d à %3$d jours · %4$d cycles terminés";
+"hist.summary.range" = "De %1$d à %2$d jours · %3$d cycles terminés";
 "hist.summary.base" = "Le cycle en cours ne compte qu’une fois terminé.";
 "hist.summary.few" = "Encore peu de cycles : la moyenne s’affine à chaque nouveau cycle.";
 "hist.row.a11y" = "Début %1$@, cycle %2$@, règles %3$d jours, note %4$@";

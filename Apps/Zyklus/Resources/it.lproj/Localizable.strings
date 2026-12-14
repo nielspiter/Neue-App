@@ -311,7 +311,7 @@
 "cal.day.no" = "No per";
 "cal.day.edit" = "Modifica registrazione";
 "hist.report.short" = "PDF per la dottoressa";
-"hist.tally.title" = "Conteggio: sintomi intorno alle mestruazioni";
+"hist.tally.title" = "Sintomi intorno alle mestruazioni";
 "hist.tally.open" = "aperto";
 "hist.tally.closed" = "chiuso";
 "hist.tally.before" = "Nei %d giorni prima dell’inizio delle mestruazioni";
@@ -320,6 +320,7 @@
 "hist.summary.none" = "Ancora nessun ciclo completo. Un ciclo è completo quando iniziano le mestruazioni successive.";
 "hist.summary.one" = "1 ciclo completo: %d giorni. Da due cicli in poi vedrai un intervallo.";
 "hist.summary.line" = "Media %1$d giorni · intervallo %2$d–%3$d giorni · %4$d cicli completi";
+"hist.summary.range" = "Intervallo %1$d–%2$d giorni · %3$d cicli completi";
 "hist.summary.base" = "Il ciclo in corso conta solo quando è completo.";
 "hist.summary.few" = "Ancora pochi cicli: la media diventa più precisa con ogni ciclo.";
 "hist.row.a11y" = "Inizio %1$@, ciclo %2$@, mestruazioni %3$d giorni, nota %4$@";

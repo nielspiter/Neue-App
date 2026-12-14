@@ -50,8 +50,9 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen (Entwurfssatz 2, Eintragen-2 „Tagesformular zum Ankreuzen“): linierte Zeilen, Frage links, Kästchen rechts
-/// (mindestens 44 pt), Temperatur auf einer Skala, Tag vor/zurück im Kopf, breiter Streifen „Eintrag speichern · n Angaben“.
+/// Eintragen (Entwürfe v3, Eintragen-a): Tag mit runden Pfeilen vor/zurück, je Frage runde Auswahlfelder (44 pt),
+/// Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte, unten ein schwebender Knopf
+/// „Eintrag speichern · n Angaben“. Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein.
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -95,33 +96,32 @@ struct EntryView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    dayHeader
-                    Text(T("entry.tristate.hint"))
-                        .font(Typo.note)
-                        .foregroundStyle(Palette.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 10)
-                        .overlay(alignment: .bottom) { Rule() }
+                VStack(alignment: .leading, spacing: 28) {
+                    VStack(spacing: 12) {
+                        dayHeader
+                        Text(T("entry.tristate.hint"))
+                            .font(Typo.note)
+                            .foregroundStyle(Palette.mute)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                    }
                     flowRow
                     ForEach(groups) { g in
-                        groupRow(g)
-                        if g == .fertility { temperatureRow }
+                        if g == .fertility { fertilityCard } else { groupRow(g) }
                     }
                     if hasHiddenGroups {
                         Button { withAnimation(Motion.selectAnimation) { showMore = true } } label: {
-                            LineButtonLabel(title: "+ " + T("entry.more.pill"), color: Palette.stampText, chevron: false)
+                            LineButtonLabel(title: "+ " + T("entry.more.pill"), chevron: false)
                         }
                         .buttonStyle(.plain)
-                        .overlay(alignment: .bottom) { Rule() }
                     }
                     noteRow
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            .paperBackground()
+            .background(Palette.surface.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { saveBar }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -141,57 +141,38 @@ struct EntryView: View {
     // MARK: Kopf: Tag vor/zurück
 
     private var dayHeader: some View {
-        let prev = CycleMath.add(-1, to: selectedDay)
         let next = CycleMath.add(1, to: selectedDay)
-        return VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 8) {
-                Button { shiftDay(-1) } label: {
-                    Text(verbatim: "‹ " + shortDay(prev))
-                        .font(Typo.label)
-                        .foregroundStyle(Palette.mute)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("entry.prevDay"))
-                Spacer(minLength: 4)
-                Button { pickDay = true } label: {
-                    VStack(spacing: 0) {
-                        Text(selectedDay.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)))
+        return HStack(alignment: .center, spacing: 8) {
+            RoundIconButton(systemImage: "chevron.left", label: T("entry.prevDay"), fill: Palette.inset) { shiftDay(-1) }
+            Spacer(minLength: 4)
+            Button { pickDay = true } label: {
+                VStack(spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
                             .font(Typo.sheetTitle)
                             .foregroundStyle(Palette.ink)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                        Text(T("entry.changeDay"))
-                            .font(Typo.note)
+                            .minimumScaleFactor(0.6)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .regular))
                             .foregroundStyle(Palette.mute)
+                            .accessibilityHidden(true)
                     }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(selectedDay.longDay + ", " + T("entry.changeDay"))
-                Spacer(minLength: 4)
-                Button { shiftDay(1) } label: {
-                    Text(verbatim: shortDay(next) + " ›")
+                    Text(cycleDay.map { T("today.cycleDay", $0) } ?? T("entry.changeDay"))
                         .font(Typo.label)
                         .foregroundStyle(Palette.mute)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(selectedDay.longDay + (cycleDay.map { ", " + T("today.cycleDay", $0) } ?? "") + ", " + T("entry.changeDay"))
+            Spacer(minLength: 4)
+            RoundIconButton(systemImage: "chevron.right", label: T("entry.nextDay"), fill: Palette.inset) { shiftDay(1) }
                 .disabled(next > today)
                 .opacity(next > today ? 0.3 : 1)
-                .accessibilityLabel(T("entry.nextDay"))
-            }
-            if let cd = cycleDay {
-                TagStamp(text: T("today.cycleDay", cd), color: Palette.stampText, angle: -6)
-                    .padding(.bottom, 8)
-                    .accessibilityLabel(T("today.cycleDay", cd))
-            }
         }
-        .padding(.bottom, 8)
-        .overlay(alignment: .bottom) { Rule(weight: 3) }
+        .padding(.top, 8)
     }
 
     private func shortDay(_ d: Date) -> String {
@@ -205,51 +186,73 @@ struct EntryView: View {
         Haptics.tick()
     }
 
-    // MARK: Zeilen
+    // MARK: Fragen
+
+    /// Frage als Überschrift, darunter die Auswahlfelder.
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(Typo.sheetTitle)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     private var flowRow: some View {
-        RuledRow(T("group.flow")) {
-            FlowRows(spacing: 8) {
+        section(T("group.flow")) {
+            FlowRows(spacing: 10) {
+                noBox(.flow, title: T("entry.no.flow"))
                 ForEach(Flow.allCases) { f in
-                    TickBox(title: f.title, isOn: draft.flow == f, fill: Palette.stampText, onFill: Palette.onStamp) {
+                    ChoiceChip(title: f.title, isOn: draft.flow == f) {
                         draft.toggle(f)
                         Haptics.tick()
                     }
                 }
-                noBox(.flow, title: T("entry.no.flow"))
             }
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
     }
 
     private func groupRow(_ g: SymptomGroup) -> some View {
-        let tint: Color = g == .fertility ? Palette.pencil : Palette.ink
-        let onTint: Color = g == .fertility ? Palette.onStamp : Palette.paper
-        return RuledRow(g.title) {
-            FlowRows(spacing: 8) {
-                ForEach(g.symptoms) { s in
-                    TickBox(title: s.title, isOn: draft.symptoms.contains(s), fill: tint, onFill: onTint) {
-                        draft.toggle(s)
-                        Haptics.tick()
-                    }
-                }
-                if g.noneSymptom == nil {
-                    noBox(.group(g), title: T("entry.no.group"))
-                }
-            }
+        section(g.title) {
             if g == .fertility {
                 Text(T("entry.lh.note"))
                     .font(Typo.note)
                     .foregroundStyle(Palette.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            FlowRows(spacing: 10) {
+                if g.noneSymptom == nil {
+                    noBox(.group(g), title: T("entry.no.group"))
+                }
+                ForEach(g.symptoms) { s in
+                    ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s)) {
+                        draft.toggle(s)
+                        Haptics.tick()
+                    }
+                }
+            }
         }
         .accessibilityValue(answerText(draft.answer(.group(g))))
     }
 
-    /// Kästchen „nein“ einer Frage („keine Blutung“, „nichts davon“); angekreuzt grau gefüllt.
+    /// Kinderwunsch (LH-Test, Schwangerschaftstest) und Temperatur in einer eigenen hellen Karte.
+    private var fertilityCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            groupRow(.fertility)
+            Hairline()
+            temperatureRow
+        }
+        .padding(16)
+        .background(Palette.inset, in: RoundedRectangle(cornerRadius: Leicht.radius, style: .continuous))
+    }
+
+    /// Auswahlfeld „nein“ einer Frage („keine Blutung“, „nichts davon“).
     private func noBox(_ q: EntryQuestion, title: String) -> some View {
-        TickBox(title: title, isOn: draft.declined.contains(q), fill: Palette.mute, onFill: Palette.paper) {
+        ChoiceChip(title: title, isOn: draft.declined.contains(q)) {
             draft.toggleNo(q)
             Haptics.tick()
         }
@@ -264,29 +267,37 @@ struct EntryView: View {
     }
 
     private var temperatureRow: some View {
-        RuledRow(T("report.col.temp")) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                LineIcon(systemImage: "thermometer.medium")
+                Text(T("report.col.temp"))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 TextField(T("entry.temp.placeholder"), text: $draft.temperature)
                     .keyboardType(.decimalPad)
                     .font(Typo.figure)
                     .foregroundStyle(Palette.ink)
-                    .frame(minHeight: 44)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 130, minHeight: 44)
                 Text(verbatim: "°C").font(Typo.label).foregroundStyle(Palette.mute)
             }
-            TemperatureScale(value: draft.temperatureValue)
             if !draft.temperature.isEmpty, draft.temperatureValue == nil {
-                Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.stampText)
+                Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.coralText)
             }
         }
     }
 
     private var noteRow: some View {
-        RuledRow(T("entry.note")) {
+        section(T("entry.note")) {
             TextField(T("entry.note.placeholder"), text: $draft.note, axis: .vertical)
                 .lineLimit(2...5)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
+                .padding(14)
                 .frame(minHeight: 44)
+                .background(Palette.inset, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
     }
 
@@ -301,21 +312,19 @@ struct EntryView: View {
     private var saveBar: some View {
         Button(action: save) {
             HStack(spacing: 8) {
-                Text(T("entry.saveEntry"))
-                Spacer(minLength: 8)
-                Text(countText).foregroundStyle(Palette.paper.opacity(0.8))
+                Image(systemName: "checkmark")
+                    .font(.system(size: 16, weight: .regular))
+                    .accessibilityHidden(true)
+                Text(T("entry.saveEntry") + " · " + countText)
             }
-            .font(Typo.bodyStrong)
-            .foregroundStyle(Palette.paper)
-            .padding(.horizontal, 22)
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PillButtonStyle(kind: .coral))
         .disabled(saving || draft.count == 0)
-        .opacity(draft.count == 0 ? 0.6 : 1)
-        .background(Palette.ink.ignoresSafeArea(edges: .bottom))
         .accessibilityLabel(T("entry.saveEntry") + ", " + countText)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .background(Palette.surface.ignoresSafeArea(edges: .bottom))
     }
 
     private var dayPicker: some View {

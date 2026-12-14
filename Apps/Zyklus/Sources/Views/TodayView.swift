@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“ (Entwurfssatz 2, Heute-2 „Zyklus-Band mit Vorausschau in Worten“): geschriebene Vorausschau,
-/// Tagesstempel, Zyklusband, letzte Einträge, breite Leiste „Periode hat heute begonnen“ bzw. „Periode endet“.
-/// Alles geschätzt, nicht zur Verhütung.
+/// Startseite „Heute“ (Entwürfe v3, Heute-a): Datum, Titel und Zyklustag als Kapsel, eine Karte mit der geschriebenen
+/// Vorausschau (große, leichte Zahl) und dem Zyklus-Band, eine Karte „Letzte Einträge“, schwarzer Hauptknopf
+/// „Periode hat heute begonnen“ bzw. „Periode endet“. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -28,34 +28,38 @@ struct TodayView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                VStack(alignment: .leading, spacing: 16) {
                     header
+                        .padding(.horizontal, 4)
+                        .padding(.bottom, 8)
                     if settings.paused {
                         pausedBlock
                     } else if spans.isEmpty {
                         firstPeriodBlock
                     } else {
-                        forecastBlock
-                        ribbonBlock
+                        forecastCard
                     }
                     entriesBlock
                     notesBlock
                     EstimateNote()
+                        .padding(.horizontal, 4)
                     if !settings.paused, !spans.isEmpty {
                         if updatedNote {
                             Text(T("today.updated"))
                                 .font(Typo.label)
-                                .foregroundStyle(Palette.pencil)
+                                .foregroundStyle(Palette.coralText)
+                                .padding(.horizontal, 4)
                                 .transition(.opacity)
                         }
                         mainButton
+                            .padding(.top, 8)
                     }
                     if startUndo != nil { undoRow }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .paperBackground()
+            .appBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
         .onAppear {
@@ -65,56 +69,61 @@ struct TodayView: View {
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker(usualPeriod: settings.usualPeriod) }
     }
 
-    // MARK: Kopf mit Tagesstempel
+    // MARK: Kopf mit Zyklustag
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(today.formatted(.dateTime.weekday(.wide).locale(AppLanguageChoice.locale)))
-                    .font(Typo.label)
-                    .foregroundStyle(Palette.ink)
-                Text(today.formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale)))
-                    .font(Typo.bodyStrong)
-                    .foregroundStyle(Palette.ink)
-                Text(verbatim: "Zyklusbuch")
-                    .font(Typo.note)
+                Text(today.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
+                    .font(Typo.body)
                     .foregroundStyle(Palette.mute)
-                    .padding(.top, 2)
+                Text(T("tab.today"))
+                    .font(Typo.title)
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
             if !settings.paused, let day = forecast.cycleDay {
-                StampView(top: T("today.stamp"), number: "\(day)")
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("today.cycleDay", day))
+                Text(T("today.cycleDay", day))
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.coralText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Palette.coralTint, in: Capsule())
+                    .padding(.bottom, 4)
             }
         }
         .padding(.top, PremiumMetrics.tight)
     }
 
-    // MARK: Vorausschau in Worten
+    // MARK: Vorausschau in Worten mit Zyklus-Band
 
-    private var forecastBlock: some View {
+    private var forecastCard: some View {
         let f = forecast
-        return VStack(alignment: .leading, spacing: 10) {
-            Kicker(text: T("today.kicker"))
-            StampedText.make(headline(f))
-                .font(Typo.display)
-                .foregroundStyle(Palette.ink)
-                .lineLimit(4)
-                .minimumScaleFactor(0.5)
-            ForEach(Array(detailLines(f).enumerated()), id: \.offset) { _, line in
-                Text(line)
-                    .font(Typo.bodyStrong)
+        return Card(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                BigNumberText.make(headline(f), textFont: .system(.title2, design: .default, weight: .regular))
                     .foregroundStyle(Palette.ink)
+                    .lineLimit(4)
+                    .minimumScaleFactor(0.5)
+                ForEach(Array(detailLines(f).enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .font(Typo.emphasis)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(reasonLine(f))
+                    .font(Typo.label)
+                    .foregroundStyle(Palette.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(reasonLine(f))
-                .font(Typo.lead)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            ribbonBlock
+                .padding(.top, 14)
         }
-        .accessibilityElement(children: .combine)
     }
 
     private func headline(_ f: Forecast) -> String {
@@ -172,17 +181,13 @@ struct TodayView: View {
     private var ribbonBlock: some View {
         let f = forecast
         let model = ribbonModel(f)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Kicker(text: T("today.ribbon"), color: Palette.ink)
-                Spacer()
-                Kicker(text: T("today.ribbon.days", model.days))
-            }
+        return VStack(alignment: .leading, spacing: 12) {
             CycleRibbon(days: model.days, periodDays: model.periodDays, today: f.cycleDay, fertile: model.fertile,
                         ovulation: model.ovulation, nextPeriod: model.next, startLabel: model.startLabel,
                         ovulationLabel: model.ovulationLabel, endLabel: model.endLabel,
-                        todayLabel: T("tab.today").uppercased(with: AppLanguageChoice.locale))
-            FlowRows(spacing: 12) {
+                        todayLabel: T("tab.today").lowercased(with: AppLanguageChoice.locale),
+                        todayDateLabel: today.dayMonth)
+            FlowRows(spacing: 14) {
                 LegendItem(kind: .period, title: T("legend.measured"))
                 LegendItem(kind: .forecast, title: T("legend.forecast"))
                 if showFertile {
@@ -223,7 +228,7 @@ struct TodayView: View {
             if idx >= 1, idx <= days {
                 model.ovulation = idx
                 model.fertile = max(1, idx - CycleMath.fertileBefore)...min(days, idx + CycleMath.fertileAfter)
-                model.ovulationLabel = o.dayMonth
+                model.ovulationLabel = T("legend.fertile")
             }
         }
         return model
@@ -233,35 +238,57 @@ struct TodayView: View {
 
     private var entriesBlock: some View {
         let todayLog = logs.first { $0.day == today }
-        let earlier = logs.filter { $0.day < today && !$0.isEmpty }.suffix(2).reversed()
-        return VStack(alignment: .leading, spacing: 0) {
-            Kicker(text: T("today.entries")).padding(.bottom, 6)
-            Rule(weight: 2)
-            RuledRow(T("tab.today")) {
-                HStack(alignment: .center, spacing: 8) {
-                    Text(summary(todayLog) ?? T("tile.symptoms.none"))
-                        .font(Typo.body)
-                        .foregroundStyle(todayLog == nil ? Palette.mute : Palette.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Button(action: onAdd) {
-                        Text(verbatim: "+ " + T("entry.add"))
-                            .font(Typo.bodyStrong)
-                            .foregroundStyle(Palette.stampText)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+        let earlier = Array(logs.filter { $0.day < today && !$0.isEmpty }.suffix(2).reversed())
+        return Card {
+            CardHeader(T("today.entries")) {
+                Button(action: onAdd) {
+                    Text(verbatim: "+ " + T("entry.add"))
+                        .font(Typo.bodyStrong)
+                        .foregroundStyle(Palette.coralText)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
-            ForEach(Array(earlier), id: \.day) { log in
-                RuledRow(log.day.formatted(.dateTime.weekday(.abbreviated).day().locale(AppLanguageChoice.locale))) {
-                    Text(summary(log) ?? "")
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.mute)
-                        .frame(minHeight: 44, alignment: .leading)
-                }
+            Hairline().padding(.top, 6)
+            Button(action: onAdd) {
+                entryRow(T("tab.today"), text: summary(todayLog) ?? T("tile.symptoms.none"), muted: todayLog == nil, chevron: true)
+            }
+            .buttonStyle(.plain)
+            ForEach(earlier, id: \.day) { log in
+                Hairline()
+                entryRow(log.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)),
+                         text: summary(log) ?? "", muted: true, chevron: false)
             }
         }
+    }
+
+    /// Zeile „Heute ……… Kopfschmerz, gereizt ›“.
+    private func entryRow(_ label: String, text: String, muted: Bool, chevron: Bool) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(label).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                Text(text)
+                    .font(Typo.body)
+                    .foregroundStyle(muted ? Palette.mute : Palette.ink)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .multilineTextAlignment(.trailing)
+                if chevron { Chevron() }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label).font(Typo.body).foregroundStyle(Palette.ink)
+                Text(text)
+                    .font(Typo.body)
+                    .foregroundStyle(muted ? Palette.mute : Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     /// „Krämpfe · gereizt · 36,61 °C“
@@ -289,18 +316,18 @@ struct TodayView: View {
         let phaseText: String = (settings.paused ? nil : f.phase).map { phase in
             phase == .fertile && !showFertile ? CyclePhase.follicular.detail : phase.detail
         } ?? T("tile.phase.none")
-        return VStack(alignment: .leading, spacing: 0) {
-            Rule(weight: 2)
+        let conceive = settings.goal == .conceive && showFertile
+        return Card(padding: 16) {
             RuledRow(T("tile.phase")) {
                 Text(phaseText).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             }
-            if settings.goal == .conceive, showFertile {
+            if conceive {
                 RuledRow(T("tile.conceive")) {
                     Text(f.fertile.map { T("tile.conceive.window", $0.lowerBound.dayMonth, $0.upperBound.dayMonth) } ?? T("tile.phase.none"))
                         .font(Typo.body).foregroundStyle(Palette.ink)
                 }
             }
-            RuledRow(T("tile.reminder")) {
+            RuledRow(T("tile.reminder"), showsLine: false) {
                 Text(reminderText).font(Typo.body).foregroundStyle(Palette.ink)
             }
         }
@@ -312,15 +339,18 @@ struct TodayView: View {
         if let last = spans.last, forecast.periodDay != nil {
             if endedTick >= 0, Diary.endedFlag(last.start) {
                 // Ende eingetragen: kein Knopf mehr, nur die Bestätigung (ab morgen keine Fortführung).
-                Text(T("today.end"))
-                    .font(Typo.bodyStrong)
-                    .foregroundStyle(Palette.pencil)
-                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark").font(.system(size: 15, weight: .regular)).accessibilityHidden(true)
+                    Text(T("today.end"))
+                }
+                .font(Typo.bodyStrong)
+                .foregroundStyle(Palette.mute)
+                .frame(maxWidth: .infinity, minHeight: 56)
             } else {
                 Button { Diary.endPeriod(startedOn: last.start); endedTick += 1; Haptics.tap() } label: {
                     barLabel(T("today.end"))
                 }
-                .buttonStyle(BarButtonStyle())
+                .buttonStyle(PillButtonStyle())
             }
         } else {
             Button {
@@ -330,16 +360,18 @@ struct TodayView: View {
             } label: {
                 barLabel(T("today.start"))
             }
-            .buttonStyle(BarButtonStyle())
+            .buttonStyle(PillButtonStyle())
         }
     }
 
+    /// Knopftext mit feinem Tropfen davor.
     private func barLabel(_ title: String) -> some View {
-        HStack(spacing: 8) {
-            Text(title).multilineTextAlignment(.leading)
-            Spacer(minLength: 8)
+        HStack(spacing: 10) {
+            Image(systemName: "drop")
+                .font(.system(size: 17, weight: .light))
+                .accessibilityHidden(true)
+            Text(title)
         }
-        .padding(.vertical, 8)
     }
 
     /// „Periode hat heute begonnen“: eintragen und „Rückgängig“ für eine Weile anbieten.
@@ -368,14 +400,13 @@ struct TodayView: View {
             } label: {
                 Text(T("today.undo"))
                     .font(Typo.bodyStrong)
-                    .underline()
-                    .foregroundStyle(Palette.stampText)
+                    .foregroundStyle(Palette.coralText)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
-        .overlay(alignment: .top) { Rule() }
+        .cardStyle(padding: 16)
         .transition(.opacity)
     }
 
@@ -391,46 +422,39 @@ struct TodayView: View {
     // MARK: Erste Periode, Pause
 
     private var firstPeriodBlock: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            Kicker(text: T("today.kicker"))
+        Card(spacing: PremiumMetrics.row) {
             Text(T("today.first.title"))
-                .font(Typo.title)
+                .font(Typo.sheetTitle)
                 .foregroundStyle(Palette.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
+                .fixedSize(horizontal: false, vertical: true)
             Text(T("today.first.body"))
-                .font(Typo.lead)
-                .foregroundStyle(Palette.ink)
+                .font(Typo.body)
+                .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
             CycleRibbon(days: settings.usualCycle, periodDays: 0, today: nil, fertile: nil, ovulation: nil, nextPeriod: nil,
                         startLabel: "", ovulationLabel: nil, endLabel: nil, todayLabel: "")
-            Button { pickFirst = true } label: { barLabelPlain(T("today.first.button")) }
-                .buttonStyle(BarButtonStyle(filled: true))
+            Button { pickFirst = true } label: { Text(T("today.first.button")) }
+                .buttonStyle(PillButtonStyle())
             Button { startPeriodToday() } label: { barLabel(T("today.start")) }
-                .buttonStyle(BarButtonStyle())
+                .buttonStyle(PillButtonStyle(kind: .quiet))
         }
     }
 
-    private func barLabelPlain(_ title: String) -> some View {
-        Text(title).multilineTextAlignment(.leading).padding(.vertical, 8)
-    }
-
     private var pausedBlock: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+        Card(spacing: PremiumMetrics.row) {
             Text(T("paused.title"))
-                .font(Typo.title)
-                .foregroundStyle(Palette.stampText)
-                .lineLimit(3)
-                .minimumScaleFactor(0.5)
-            Text(T("paused.body"))
-                .font(Typo.lead)
+                .font(Typo.sheetTitle)
                 .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("paused.body"))
+                .font(Typo.body)
+                .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 settings.paused = false
                 settings.save()
-            } label: { barLabelPlain(T("paused.resume")) }
-                .buttonStyle(BarButtonStyle())
+            } label: { Text(T("paused.resume")) }
+                .buttonStyle(PillButtonStyle(kind: .quiet))
         }
     }
 }
@@ -448,11 +472,11 @@ struct FirstPeriodPicker: View {
                 Section {
                     DatePicker(T("first.start"), selection: $start, in: CycleMath.add(-90, to: .now)...Date.now, displayedComponents: .date)
                         .datePickerStyle(.graphical)
-                        .tint(Palette.stampText)
+                        .tint(Palette.coralText)
                 } footer: { Text(T("first.footer", usualPeriod)).font(Typo.note) }
             }
             .scrollContentBackground(.hidden)
-            .paperBackground()
+            .appBackground()
             .navigationTitle(T("today.first.button"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

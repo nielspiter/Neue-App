@@ -311,7 +311,7 @@
 "cal.day.no" = "Não em";
 "cal.day.edit" = "Editar registo";
 "hist.report.short" = "PDF para a médica";
-"hist.tally.title" = "Contagem: sintomas à volta da menstruação";
+"hist.tally.title" = "Sintomas à volta da menstruação";
 "hist.tally.open" = "aberto";
 "hist.tally.closed" = "fechado";
 "hist.tally.before" = "Nos %d dias antes do início da menstruação";
@@ -320,6 +320,7 @@
 "hist.summary.none" = "Ainda não há nenhum ciclo completo. Um ciclo fica completo quando começa a menstruação seguinte.";
 "hist.summary.one" = "1 ciclo completo: %d dias. A partir de dois ciclos vês um intervalo.";
 "hist.summary.line" = "Média %1$d dias · intervalo %2$d–%3$d dias · %4$d ciclos completos";
+"hist.summary.range" = "Intervalo %1$d–%2$d dias · %3$d ciclos completos";
 "hist.summary.base" = "O ciclo atual só conta quando estiver completo.";
 "hist.summary.few" = "Ainda há poucos ciclos: a média fica mais precisa a cada novo ciclo.";
 "hist.row.a11y" = "Início %1$@, ciclo %2$@, menstruação %3$d dias, nota %4$@";

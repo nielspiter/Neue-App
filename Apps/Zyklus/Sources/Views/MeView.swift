@@ -3,10 +3,9 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil „Ich“ (Entwurfssatz 2, Ich-3 „Gruppierte Liste wie in den iPhone-Einstellungen“, Abstimmung Einbau Nr. 5):
-/// Gruppen Ziel, Zyklus, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über – im Stil „Taschenkalender“
-/// (umrandete Gruppen mit Linien, keine Symbole, keine Schatten). „Sichern/Übertragen“ steht getrennt von „Alle Daten
-/// löschen“ (mit Rückfrage). Zyklus- und Periodenlänge als eigene Zeilen, jeweils mit „berechnet“ oder „selbst gesetzt“.
+/// Profil „Ich“ (Entwürfe v3, Ich-a, Abstimmung Einbau Nr. 5): Gruppen wie in den iPhone-Einstellungen als weiße
+/// Karten mit feinen Symbolen und Linien – Ziel, Zyklus, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über.
+/// „Sichern/Übertragen“ steht getrennt von „Alle Daten löschen“ (mit Rückfrage). Zyklus- und Periodenlänge als eigene Zeilen, jeweils mit „berechnet“ oder „selbst gesetzt“.
 /// Eigene Ansicht statt `CoreSettingsView`, weil dessen Datenschutz-Block von Fotos und KI spricht – Zyklusbuch
 /// überträgt nichts.
 struct MeView: View {
@@ -40,10 +39,10 @@ struct MeView: View {
                     accountGroup
                     aboutGroup
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 16)
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .paperBackground()
+            .appBackground()
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
             .sheet(isPresented: $showReport) { ReportSheet(values: logs.map(\.value)) }
@@ -74,6 +73,7 @@ struct MeView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 4)
             .padding(.top, PremiumMetrics.tight)
     }
 
@@ -90,14 +90,18 @@ struct MeView: View {
     private func goalRow(_ goal: CycleSettings.Goal, _ title: String) -> some View {
         let on = settings.goal == goal
         return Button { settings.goal = goal } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 14) {
+                LineIcon(systemImage: goal == .conceive ? "leaf" : "scope", color: Palette.mute)
                 Text(title)
-                    .font(on ? Typo.bodyStrong : Typo.body)
+                    .font(Typo.body)
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if on {
-                    Text(verbatim: "✓").font(Typo.bodyStrong).foregroundStyle(Palette.pencil).accessibilityHidden(true)
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Palette.coralText)
+                        .accessibilityHidden(true)
                 }
             }
             .frame(minHeight: 48)
@@ -118,17 +122,17 @@ struct MeView: View {
         let cycles = Array(CycleMath.cycleLengths(spans).suffix(CycleMath.maxCyclesForAverage)).count
         let periods = min(spans.filter { $0.start <= CycleMath.day(.now) }.count, CycleMath.maxCyclesForAverage)
         return MeGroup(T("me.cycle"), footer: (cycles > 0 || periods > 0) ? T("me.calc.note") : nil) {
-            lengthRow(T("me.cycle.value", f.cycleLength),
+            lengthRow(T("me.cycle.value", f.cycleLength), systemImage: "calendar",
                       source: cycles > 0 ? T("me.calc.cycles", cycles) : T("me.calc.own"),
                       value: cycles > 0 ? nil : $settings.usualCycle, range: 21...45)
             MeDivider()
-            lengthRow(T("me.period.value", f.periodLength),
+            lengthRow(T("me.period.value", f.periodLength), systemImage: "drop",
                       source: periods > 0 ? T("me.calc.periods", periods) : T("me.calc.own"),
                       value: periods > 0 ? nil : $settings.usualPeriod, range: 2...10)
             if settings.paused {
                 MeDivider()
                 Button { settings.paused = false } label: {
-                    LineButtonLabel(title: T("paused.resume"), color: Palette.stampText)
+                    LineButtonLabel(title: T("paused.resume"))
                 }
                 .buttonStyle(.plain)
             }
@@ -137,11 +141,13 @@ struct MeView: View {
 
     /// „Zyklus: 28 Tage“ mit Herkunft („berechnet aus 6 Zyklen“ oder „selbst gesetzt“). Nur selbst gesetzte Werte haben
     /// [−][+] (44 pt); berechnete kommen aus den Einträgen.
-    private func lengthRow(_ title: String, source: String, value: Binding<Int>?, range: ClosedRange<Int>) -> some View {
-        HStack(spacing: 8) {
+    private func lengthRow(_ title: String, systemImage: String, source: String, value: Binding<Int>?,
+                           range: ClosedRange<Int>) -> some View {
+        HStack(spacing: 14) {
+            LineIcon(systemImage: systemImage, color: Palette.mute)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(Typo.bodyStrong)
+                    .font(Typo.body)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(source)
@@ -162,12 +168,12 @@ struct MeView: View {
 
     private func stepButton(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(verbatim: symbol)
-                .font(Typo.bodyStrong)
+            Image(systemName: symbol == "+" ? "plus" : "minus")
+                .font(.system(size: 15, weight: .regular))
                 .foregroundStyle(Palette.ink)
                 .frame(width: 44, height: 44)
-                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.ink, lineWidth: 1.5))
-                .contentShape(Rectangle())
+                .background(Palette.inset, in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -180,7 +186,14 @@ struct MeView: View {
     @ViewBuilder private var displayGroup: some View {
         if FertileWindow.enabled {
             MeGroup(T("me.display"), footer: T("note.estimate")) {
-                Toggle(T("me.showFertile"), isOn: $settings.showFertile).toggleStyle(BoxToggleStyle())
+                Toggle(isOn: $settings.showFertile) {
+                    HStack(spacing: 14) {
+                        LineIcon(systemImage: "diamond", color: Palette.mute)
+                        Text(T("me.showFertile")).font(Typo.body).foregroundStyle(Palette.ink)
+                    }
+                }
+                .tint(Palette.coral)
+                .frame(minHeight: 48)
             }
         }
     }
@@ -189,19 +202,20 @@ struct MeView: View {
 
     private var reminderGroup: some View {
         MeGroup(T("me.reminders"), footer: T("me.reminders.footer")) {
-            Toggle(T("me.rem.period"), isOn: $plan.periodSoon).toggleStyle(BoxToggleStyle())
+            MeToggle(title: T("me.rem.period"), systemImage: "bell", isOn: $plan.periodSoon)
             if FertileWindow.enabled, settings.showFertile {
                 MeDivider()
-                Toggle(T("me.rem.fertile"), isOn: $plan.fertile).toggleStyle(BoxToggleStyle())
+                MeToggle(title: T("me.rem.fertile"), systemImage: "diamond", isOn: $plan.fertile)
             }
             MeDivider()
-            Toggle(T("me.rem.pill"), isOn: $plan.pill).toggleStyle(BoxToggleStyle())
+            MeToggle(title: T("me.rem.pill"), systemImage: "pills", isOn: $plan.pill)
             if plan.pill {
                 MeDivider()
                 timePicker(T("me.rem.pill.time"), hour: $plan.pillHour, minute: $plan.pillMinute)
                     .font(Typo.body)
-                    .tint(Palette.pencil)
-                    .frame(minHeight: 44)
+                    .foregroundStyle(Palette.ink)
+                    .tint(Palette.coralText)
+                    .frame(minHeight: 48)
             }
         }
     }
@@ -210,7 +224,7 @@ struct MeView: View {
 
     private var reportGroup: some View {
         MeGroup(T("me.report")) {
-            Button { showReport = true } label: { MeRowLabel(title: T("hist.report"), value: "PDF") }
+            Button { showReport = true } label: { MeRowLabel(title: T("hist.report"), value: "PDF", systemImage: "doc.text") }
                 .buttonStyle(.plain)
                 .disabled(logs.isEmpty)
                 .opacity(logs.isEmpty ? 0.45 : 1)
@@ -221,7 +235,8 @@ struct MeView: View {
 
     private var languageGroup: some View {
         MeGroup(T("me.language")) {
-            HStack(spacing: 8) {
+            HStack(spacing: 14) {
+                LineIcon(systemImage: "globe", color: Palette.mute)
                 Text(T("me.language"))
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
@@ -231,7 +246,7 @@ struct MeView: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .tint(Palette.ink)
+                .tint(Palette.mute)
             }
             .frame(minHeight: 48)
         }
@@ -243,7 +258,7 @@ struct MeView: View {
     private var dataGroup: some View {
         MeGroup(T("me.data"), footer: T("me.backup.note")) {
             ShareLink(item: CycleReport.file(Data(CycleReport.csv(logs: logs.map(\.value)).utf8), name: T("report.file.csv"))) {
-                MeRowLabel(title: T("me.backup"), value: "CSV")
+                MeRowLabel(title: T("me.backup"), value: "CSV", systemImage: "arrow.triangle.2.circlepath")
             }
             .buttonStyle(.plain)
             MeDivider()
@@ -258,7 +273,8 @@ struct MeView: View {
     private var deleteGroup: some View {
         MeGroup(nil, footer: T("me.delete.note")) {
             Button { confirmDelete = true } label: {
-                MeRowLabel(title: T("me.delete"), value: nil, color: Palette.stampText, chevron: false)
+                MeRowLabel(title: T("me.delete"), value: nil, systemImage: "trash", color: Palette.coralText,
+                           iconColor: Palette.coralText, chevron: false)
             }
             .buttonStyle(.plain)
         }
@@ -271,11 +287,11 @@ struct MeView: View {
             if core.purchases.hasAccess {
                 Text(T("me.premium.active"))
                     .font(Typo.bodyStrong)
-                    .foregroundStyle(Palette.pencil)
+                    .foregroundStyle(Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             } else {
                 Button { core.isPaywallPresented = true } label: {
-                    MeRowLabel(title: T("me.premium.get"), value: nil, color: Palette.stampText)
+                    MeRowLabel(title: T("me.premium.get"), value: nil, color: Palette.coralText)
                 }
                 .buttonStyle(.plain)
             }
@@ -297,12 +313,15 @@ struct MeView: View {
 
     private var aboutGroup: some View {
         MeGroup(T("me.about"), footer: T("disclaimer.long")) {
-            Text(T("me.privacy.short"))
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                LineIcon(systemImage: "lock", color: Palette.mute)
+                Text(T("me.privacy.short"))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 12)
             MeDivider()
             Button { openURL(core.config.legal.privacy) } label: { MeRowLabel(title: T("me.privacy.link"), value: nil) }
                 .buttonStyle(.plain)
@@ -339,8 +358,8 @@ struct MeView: View {
 
 // MARK: Bausteine der gruppierten Liste
 
-/// Eine Gruppe wie in den iPhone-Einstellungen, im Stil „Taschenkalender“: kleine Überzeile, Tintenrand mit 3-pt-Ecken
-/// (keine Fläche, kein Schatten), Zeilen durch Linien getrennt, Fußnote darunter.
+/// Eine Gruppe wie in den iPhone-Einstellungen: kleine Überschrift in normaler Schreibung, weiße Karte (Radius 20,
+/// sehr leichter Schatten), Zeilen durch feine Linien getrennt, Fußnote darunter.
 struct MeGroup<Content: View>: View {
     let title: String?
     let footer: String?
@@ -353,12 +372,17 @@ struct MeGroup<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let title { Kicker(text: title) }
+        VStack(alignment: .leading, spacing: 8) {
+            if let title {
+                Text(title)
+                    .font(Typo.kicker)
+                    .foregroundStyle(Palette.mute)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, 4)
+            }
             VStack(alignment: .leading, spacing: 0) { content }
-                .padding(.horizontal, 14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.ink, lineWidth: 1.5))
+                .padding(.horizontal, 16)
+                .cardStyle(padding: 0)
             if let footer {
                 Text(footer)
                     .font(Typo.note)
@@ -373,33 +397,27 @@ struct MeGroup<Content: View>: View {
 /// Trennlinie zwischen zwei Zeilen einer Gruppe.
 struct MeDivider: View {
     var body: some View {
-        Rule().opacity(0.35)
+        Hairline()
     }
 }
 
-/// Zeile „Titel ………… Wert ›“ (mindestens 48 pt hoch, ganze Zeile antippbar).
-struct MeRowLabel: View {
+/// Schalter-Zeile mit feinem Symbol und Korallen-Schalter (mindestens 48 pt hoch).
+struct MeToggle: View {
     let title: String
-    let value: String?
-    var color: Color = Palette.ink
-    var chevron: Bool = true
+    let systemImage: String
+    @Binding var isOn: Bool
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(title)
-                .font(Typo.body)
-                .foregroundStyle(color)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let value {
-                Text(verbatim: value).font(Typo.body).foregroundStyle(Palette.mute)
-            }
-            if chevron {
-                Text(verbatim: "›").font(Typo.bodyStrong).foregroundStyle(Palette.mute).accessibilityHidden(true)
+        Toggle(isOn: $isOn) {
+            HStack(spacing: 14) {
+                LineIcon(systemImage: systemImage, color: Palette.mute)
+                Text(title)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .contentShape(Rectangle())
+        .tint(Palette.coral)
+        .frame(minHeight: 48)
     }
 }

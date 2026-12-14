@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kalender (Entwurfssatz 2, Kalender-2 „Wochenzeilen mit durchgehenden Bändern“): Monatskopf mit Vor/Zurück und
-/// Wischen (Abstimmung Einbau Nr. 3), Kalenderwochen am Rand, Periode als Band (gefüllt = eingetragen, schraffiert = geschätzt), fruchtbar als Linie,
-/// Eisprung als Raute; darunter der gewählte Tag und „Was kommt“ (Pflicht-Verbesserung Nr. 6). Alles Geschätzte
-/// ist als „geschätzt“ beschriftet.
+/// Kalender (Entwürfe v3, Kalender-a): Monatskopf mit zwei runden Pfeilen und Wischen (Abstimmung Einbau Nr. 3), ein
+/// ruhiges Monatsraster ohne Linien, darunter durchgehende Bänder (gefüllt = eingetragen, gestreift = erwartet),
+/// fruchtbar als feine Linie, Eisprung als Raute; Legende, Karte für den gewählten Tag und „Was kommt“
+/// (Pflicht-Verbesserung Nr. 6). Alles Geschätzte ist als „geschätzt“ beschriftet.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \DayLog.day) private var logs: [DayLog]
@@ -13,7 +13,6 @@ struct CalendarView: View {
     @State private var editing = false
     @State private var editDays: Set<Date> = []
     @State private var selected: Date? = CycleMath.day(.now)
-    @ScaledMetric(relativeTo: .caption) private var weekColumn: CGFloat = 28
     @ScaledMetric(relativeTo: .title3) private var rowHeight: CGFloat = 64
     let onAdd: (Date) -> Void
 
@@ -25,7 +24,7 @@ struct CalendarView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                VStack(alignment: .leading, spacing: 20) {
                     monthHeader
                     weekGrid
                         .simultaneousGesture(swipe)
@@ -38,35 +37,36 @@ struct CalendarView: View {
                         EstimateNote()
                     }
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 16)
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .paperBackground()
+            .appBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
     // MARK: Kopf
 
-    /// Monatskopf: ‹ Monat › (Vor/Zurück, je 44 pt), darunter „Zurück zu heute“ und „Periodentage bearbeiten“.
+    /// Monatskopf: „Dezember 2026“ mit zwei runden Pfeilen (je 44 pt), darunter „Zurück zu heute“ und
+    /// „Periodentage bearbeiten“.
     private var monthHeader: some View {
         let cal = CycleMath.calendar
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .center, spacing: 8) {
-                arrowButton("‹", label: T("cal.prev")) { shift(-1) }
-                VStack(alignment: .leading, spacing: 0) {
-                    Kicker(text: "\(cal.component(.year, from: month))")
-                    Text(month.formatted(.dateTime.month(.wide).locale(AppLanguageChoice.locale)))
-                        .font(Typo.title)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(month.monthYear)
-                arrowButton("›", label: T("cal.next")) { shift(1) }
+            HStack(alignment: .center, spacing: 12) {
+                (Text(month.formatted(.dateTime.month(.wide).locale(AppLanguageChoice.locale)))
+                    .foregroundColor(Palette.ink)
+                 + Text(verbatim: " \(cal.component(.year, from: month))")
+                    .foregroundColor(Palette.mute))
+                    .font(Typo.title)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(month.monthYear)
+                    .accessibilityAddTraits(.isHeader)
+                RoundIconButton(systemImage: "chevron.left", label: T("cal.prev")) { shift(-1) }
+                RoundIconButton(systemImage: "chevron.right", label: T("cal.next")) { shift(1) }
             }
+            .padding(.horizontal, 4)
             HStack(alignment: .center, spacing: 12) {
                 if !cal.isDate(month, equalTo: today, toGranularity: .month) {
                     Button {
@@ -76,8 +76,8 @@ struct CalendarView: View {
                         }
                     } label: {
                         Text(T("cal.backToday"))
-                            .font(Typo.label)
-                            .foregroundStyle(Palette.stampText)
+                            .font(Typo.bodyStrong)
+                            .foregroundStyle(Palette.coralText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -88,8 +88,7 @@ struct CalendarView: View {
                     Button { startEdit() } label: {
                         Text(T("cal.edit"))
                             .font(Typo.label)
-                            .underline()
-                            .foregroundStyle(Palette.stampText)
+                            .foregroundStyle(Palette.coralText)
                             .multilineTextAlignment(.trailing)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
@@ -97,21 +96,9 @@ struct CalendarView: View {
                     .buttonStyle(.plain)
                 }
             }
+            .padding(.horizontal, 4)
         }
         .padding(.top, PremiumMetrics.tight)
-    }
-
-    private func arrowButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(verbatim: symbol)
-                .font(Typo.figure)
-                .foregroundStyle(Palette.ink)
-                .frame(width: 48, height: 48)
-                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.ink, lineWidth: 1.5))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 
     /// Waagrecht wischen: nach links = nächster Monat, nach rechts = voriger. Senkrechtes Scrollen bleibt frei.
@@ -159,17 +146,15 @@ struct CalendarView: View {
         let m = marks
         let symbols = weekdaySymbols
         let starts = weekStarts
-        return VStack(spacing: 0) {
+        return VStack(spacing: 4) {
             HStack(spacing: 0) {
-                Color.clear.frame(width: weekColumn, height: 1)
                 ForEach(0..<7, id: \.self) { i in
                     Text(symbols[i])
-                        .font(Typo.kicker)
+                        .font(Typo.label)
                         .foregroundStyle(Palette.mute)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .padding(.leading, 5)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                 }
             }
             .padding(.bottom, 4)
@@ -177,27 +162,16 @@ struct CalendarView: View {
             ForEach(starts, id: \.self) { monday in
                 weekRow(monday, m)
             }
-            Rule(weight: 2)
         }
     }
 
     private func weekRow(_ monday: Date, _ m: Marks) -> some View {
-        let iso = Calendar(identifier: .iso8601)
-        return HStack(spacing: 0) {
-            Text("\(iso.component(.weekOfYear, from: monday))")
-                .font(Typo.note)
-                .foregroundStyle(Palette.mute)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.top, 6)
-                .frame(width: weekColumn, height: rowHeight, alignment: .topLeading)
-                .accessibilityHidden(true)
+        HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { i in
-                dayCell(CycleMath.add(i, to: monday), m)
+                dayCell(CycleMath.add(i, to: monday), m, column: i)
             }
         }
         .frame(height: rowHeight)
-        .overlay(alignment: .top) { Rule() }
     }
 
     private var weekdaySymbols: [String] {
@@ -207,8 +181,15 @@ struct CalendarView: View {
         return Array(s[1...]) + [s[0]]
     }
 
-    private func dayCell(_ d: Date, _ m: Marks) -> some View {
+    private func dayCell(_ d: Date, _ m: Marks, column: Int) -> some View {
         let isPeriod = editing ? editDays.contains(d) : m.period.contains(d)
+        let prev = CycleMath.add(-1, to: d), next = CycleMath.add(1, to: d)
+        let periodBefore = column > 0 && (editing ? editDays.contains(prev) : m.period.contains(prev))
+        let periodAfter = column < 6 && (editing ? editDays.contains(next) : m.period.contains(next))
+        let forecastBefore = column > 0 && m.forecast.contains(prev)
+        let forecastAfter = column < 6 && m.forecast.contains(next)
+        let fertileBefore = column > 0 && m.fertile.contains(prev)
+        let fertileAfter = column < 6 && m.fertile.contains(next)
         let isFuture = d > today
         let inMonth = CycleMath.calendar.isDate(d, equalTo: month, toGranularity: .month)
         return Button {
@@ -224,6 +205,8 @@ struct CalendarView: View {
                     isPeriod: isPeriod,
                     isForecast: !editing && !isPeriod && m.forecast.contains(d),
                     isFertile: !editing && m.fertile.contains(d),
+                    joinsBefore: isPeriod ? periodBefore : (m.forecast.contains(d) ? forecastBefore : fertileBefore),
+                    joinsAfter: isPeriod ? periodAfter : (m.forecast.contains(d) ? forecastAfter : fertileAfter),
                     isOvulation: !editing && m.ovulation.contains(d),
                     hasEntry: !editing && m.entries.contains(d),
                     isToday: d == today,
@@ -247,7 +230,7 @@ struct CalendarView: View {
 
     private var legend: some View {
         let showFertile = settings.showFertile && FertileWindow.enabled
-        return FlowRows(spacing: 12) {
+        return FlowRows(spacing: 14) {
             LegendItem(kind: .period, title: T("legend.measured"))
             LegendItem(kind: .forecast, title: T("legend.forecast"))
             if showFertile {
@@ -257,21 +240,22 @@ struct CalendarView: View {
             LegendItem(kind: .entry, title: T("legend.entry"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
     }
 
     // MARK: Bearbeiten
 
     private var editBar: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+        Card(spacing: PremiumMetrics.row) {
             Text(T("cal.edit.hint"))
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: PremiumMetrics.row) {
                 Button { editing = false } label: { Text(T("common.cancel")) }
-                    .buttonStyle(BarButtonStyle())
+                    .buttonStyle(PillButtonStyle(kind: .quiet))
                 Button { saveEdit() } label: { Text(T("common.save")) }
-                    .buttonStyle(BarButtonStyle(filled: true))
+                    .buttonStyle(PillButtonStyle())
             }
         }
     }
@@ -289,17 +273,15 @@ struct CalendarView: View {
     private func dayBlock(_ d: Date) -> some View {
         let log = logs.first { $0.day == d }
         let hasLog = log.map { !$0.isEmpty } ?? false
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(d.longDay)
-                .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 6)
-            Rule(weight: 2)
-            if let cd = cycleDay(d) {
-                RuledRow(T("today.stamp")) { valueText("\(cd)") }
+        return Card {
+            CardHeader(d.longDay) {
+                if let cd = cycleDay(d) {
+                    Text(T("today.cycleDay", cd))
+                        .font(Typo.label)
+                        .foregroundStyle(Palette.mute)
+                }
             }
+            .padding(.bottom, 6)
             estimateRow(d)
             if let log, hasLog {
                 loggedRows(log)
@@ -308,13 +290,13 @@ struct CalendarView: View {
                     .font(Typo.body)
                     .foregroundStyle(Palette.mute)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .overlay(alignment: .bottom) { Rule() }
             }
             if d <= today {
                 Button { onAdd(d) } label: {
-                    LineButtonLabel(title: hasLog ? T("cal.day.edit") : "+ " + T("cal.day.add"), color: Palette.stampText, chevron: hasLog)
+                    LineButtonLabel(title: hasLog ? T("cal.day.edit") : "+ " + T("cal.day.add"), chevron: hasLog)
                 }
                 .buttonStyle(.plain)
+                .padding(.top, 4)
             }
         }
     }
@@ -416,8 +398,10 @@ struct CalendarView: View {
     private var upcoming: some View {
         let items = upcomingItems
         return VStack(alignment: .leading, spacing: 0) {
-            Kicker(text: T("cal.upcoming")).padding(.bottom, 6)
-            Rule(weight: 2)
+            CardHeader(T("cal.upcoming"))
+                .padding(.horizontal, 4)
+                .padding(.bottom, 8)
+            Hairline()
             if items.isEmpty {
                 Text(T("cal.upcoming.none"))
                     .font(Typo.body)
@@ -426,16 +410,22 @@ struct CalendarView: View {
                     .padding(.vertical, 10)
             }
             ForEach(items) { item in
-                HStack(alignment: .center, spacing: 10) {
-                    LegendItem(kind: item.kind, title: item.title)
+                HStack(alignment: .center, spacing: 12) {
+                    LegendSwatch(kind: item.kind)
+                    Text(item.title)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Text(item.when)
-                        .font(Typo.bodyStrong)
-                        .foregroundStyle(Palette.ink)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.mute)
                         .multilineTextAlignment(.trailing)
                 }
-                .frame(minHeight: 44)
-                .overlay(alignment: .bottom) { Rule() }
+                .padding(.horizontal, 4)
+                .padding(.vertical, 10)
+                .frame(minHeight: 48)
+                .overlay(alignment: .bottom) { Hairline() }
                 .accessibilityElement(children: .combine)
             }
         }
@@ -458,69 +448,93 @@ struct CalendarView: View {
     }
 }
 
-/// Ein Tag im Wochenraster: Ziffer oben links, Bänder unten (durchgehend, weil die Zellen ohne Abstand stehen).
+/// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), Eintrag als kleiner Punkt,
+/// Bänder unten (durchgehend, weil die Zellen ohne Abstand stehen; abgerundet am Anfang und Ende einer Folge).
 struct DayCell: View {
     let day: Int
     let isPeriod: Bool
     let isForecast: Bool
     let isFertile: Bool
+    var joinsBefore: Bool = false
+    var joinsAfter: Bool = false
     let isOvulation: Bool
     let hasEntry: Bool
     let isToday: Bool
     let isSelected: Bool
     let dimmed: Bool
+    private static let circle: CGFloat = 40
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            bands
-            HStack(spacing: 2) {
-                Text("\(day)")
-                    .font(Typo.calendarDay)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(isToday ? Palette.paper : Palette.ink)
-                    .padding(.horizontal, isToday ? 4 : 0)
-                    .background(isToday ? Palette.ink : Color.clear)
-                if hasEntry {
-                    Circle().fill(Palette.stampText).frame(width: 5, height: 5)
+        VStack(spacing: 2) {
+            Text("\(day)")
+                .font(Typo.calendarDay)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(isToday ? Palette.onInk : Palette.ink)
+                .frame(width: Self.circle, height: Self.circle)
+                .background {
+                    if isToday {
+                        Circle().fill(Palette.ink)
+                    } else if isSelected {
+                        Circle().fill(Palette.coralTint)
+                    }
                 }
-            }
-            .padding(.leading, 5)
-            .padding(.top, 5)
-            .opacity(dimmed ? 0.35 : 1)
-            if isOvulation {
-                Diamond()
-                    .fill(Palette.mustard)
-                    .overlay(Diamond().stroke(Palette.ink, lineWidth: 1))
-                    .frame(width: 12, height: 12)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, 6)
-                    .padding(.trailing, 5)
-            }
+                .overlay {
+                    if isSelected, !isToday { Circle().strokeBorder(Palette.coral, lineWidth: 1.5) }
+                }
+                .opacity(dimmed ? 0.4 : 1)
+            Circle()
+                .fill(hasEntry ? Palette.mute : Color.clear)
+                .frame(width: 5, height: 5)
+                .accessibilityHidden(true)
+            bands
+                .frame(height: 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .leading) { Rectangle().fill(Palette.ink).frame(width: 1) }
-        .overlay {
-            if isSelected { Rectangle().strokeBorder(Palette.ink, lineWidth: 2) }
-        }
         .contentShape(Rectangle())
     }
 
+    private var shape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: joinsBefore ? 0 : 5, bottomLeadingRadius: joinsBefore ? 0 : 5,
+                               bottomTrailingRadius: joinsAfter ? 0 : 5, topTrailingRadius: joinsAfter ? 0 : 5,
+                               style: .continuous)
+    }
+
     @ViewBuilder private var bands: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 0)
+        ZStack {
             if isPeriod {
-                Rectangle().fill(Palette.stamp).frame(height: 18)
+                shape.fill(Palette.coral)
+                    .frame(height: 8)
+                    .padding(.leading, joinsBefore ? 0 : 4)
+                    .padding(.trailing, joinsAfter ? 0 : 4)
             } else if isForecast {
-                Hatch(color: Palette.stamp)
-                    .frame(height: 18)
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.stamp).frame(height: 2) }
-                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.stamp).frame(height: 2) }
+                Stripes(color: Palette.coral, spacing: 4, lineWidth: 1.2)
+                    .clipShape(shape)
+                    .overlay(alignment: .top) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
+                    .overlay(alignment: .leading) {
+                        if !joinsBefore { Rectangle().fill(Palette.coral).frame(width: 1.2) }
+                    }
+                    .overlay(alignment: .trailing) {
+                        if !joinsAfter { Rectangle().fill(Palette.coral).frame(width: 1.2) }
+                    }
+                    .clipShape(shape)
+                    .frame(height: 10)
+                    .padding(.leading, joinsBefore ? 0 : 4)
+                    .padding(.trailing, joinsAfter ? 0 : 4)
             } else if isFertile {
-                Rectangle().fill(Palette.pencil).frame(height: 6).padding(.bottom, 6)
+                Rectangle().fill(Palette.coral)
+                    .frame(height: 2)
+                    .padding(.leading, joinsBefore ? 0 : 4)
+                    .padding(.trailing, joinsAfter ? 0 : 4)
             }
-            Color.clear.frame(height: 8)
+            if isOvulation {
+                Diamond()
+                    .fill(Palette.bg)
+                    .overlay(Diamond().stroke(Palette.coral, lineWidth: 1.4))
+                    .frame(width: 12, height: 12)
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
     }
 }

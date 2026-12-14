@@ -311,7 +311,7 @@
 "cal.day.no" = "Nie dla";
 "cal.day.edit" = "Edytuj wpis";
 "hist.report.short" = "PDF dla lekarza";
-"hist.tally.title" = "Zestawienie: dolegliwości wokół okresu";
+"hist.tally.title" = "Dolegliwości wokół okresu";
 "hist.tally.open" = "rozwinięte";
 "hist.tally.closed" = "zwinięte";
 "hist.tally.before" = "W ciągu %d dni przed początkiem okresu";
@@ -320,6 +320,7 @@
 "hist.summary.none" = "Brak zakończonego cyklu. Cykl kończy się, gdy zaczyna się kolejny okres.";
 "hist.summary.one" = "1 zakończony cykl: %d dni. Od dwóch cykli zobaczysz zakres.";
 "hist.summary.line" = "Śr. %1$d dni · zakres %2$d–%3$d dni · %4$d zakończonych cykli";
+"hist.summary.range" = "Zakres %1$d–%2$d dni · %3$d zakończonych cykli";
 "hist.summary.base" = "Bieżący cykl liczy się dopiero po zakończeniu.";
 "hist.summary.few" = "Na razie mało cykli: średnia będzie dokładniejsza z każdym kolejnym.";
 "hist.row.a11y" = "Początek %1$@, cykl %2$@, okres %3$d dni, notatka %4$@";

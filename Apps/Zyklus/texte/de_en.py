@@ -278,7 +278,7 @@ S = {
  "paywall.b.reportAll": ("Bericht über alle Zyklen", "Report across all cycles"),
  "paywall.free": ("Gratis bleibt: eintragen ohne Grenze, Kalender, Vorausschau, Erinnerungen, Bericht der letzten 3 Zyklen.", "Free forever: unlimited logging, calendar, forecast, reminders, report of the last 3 cycles."),
  "paywall.cancel": ("Jederzeit kündbar in den Einstellungen deines iPhones.", "Cancel any time in your iPhone settings."),
- # Stil Taschenkalender (Entwurfssatz 2)
+ # Stil Entwurfssatz 2 (Texte gelten weiter im Stil „Zyklusbuch hell“)
  "today.kicker": ("Vorausschau · geschätzt", "Forecast · estimated"),
  "today.stamp": ("Zyklustag", "Cycle day"),
  "today.window": ("ca. %1$@ – %2$@.", "About %1$@ – %2$@."),
@@ -334,7 +334,7 @@ S = {
  "cal.day.no": ("Nein bei", "No for"),
  "cal.day.edit": ("Eintrag bearbeiten", "Edit entry"),
  "hist.report.short": ("PDF für die Ärztin", "PDF for your doctor"),
- "hist.tally.title": ("Strichliste: Beschwerden rund um die Periode", "Tally: symptoms around your period"),
+ "hist.tally.title": ("Beschwerden rund um die Periode", "Symptoms around your period"),
  "hist.tally.open": ("aufgeklappt", "expanded"),
  "hist.tally.closed": ("zugeklappt", "collapsed"),
  "hist.tally.before": ("In den %d Tagen vor Periodenbeginn", "In the %d days before your period starts"),
@@ -343,6 +343,7 @@ S = {
  "hist.summary.none": ("Noch kein abgeschlossener Zyklus. Ein Zyklus ist abgeschlossen, sobald die nächste Periode beginnt.", "No completed cycle yet. A cycle is complete once the next period starts."),
  "hist.summary.one": ("1 abgeschlossener Zyklus: %d Tage. Ab zwei Zyklen siehst du eine Spanne.", "1 completed cycle: %d days. From two cycles on you'll see a range."),
  "hist.summary.line": ("Ø %1$d Tage · Spanne %2$d–%3$d Tage · %4$d abgeschlossene Zyklen", "Avg. %1$d days · range %2$d–%3$d days · %4$d completed cycles"),
+ "hist.summary.range": ("Spanne %1$d–%2$d Tage · %3$d abgeschlossene Zyklen", "Range %1$d–%2$d days · %3$d completed cycles"),
  "hist.summary.base": ("Der laufende Zyklus zählt erst mit, wenn er abgeschlossen ist.", "The current cycle only counts once it is complete."),
  "hist.summary.few": ("Noch wenige Zyklen: Der Schnitt wird mit jedem weiteren genauer.", "Only a few cycles so far: the average gets more accurate with each one."),
  "hist.row.a11y": ("Beginn %1$@, Zyklus %2$@, Periode %3$d Tage, Notiz %4$@", "Start %1$@, cycle %2$@, period %3$d days, note %4$@"),

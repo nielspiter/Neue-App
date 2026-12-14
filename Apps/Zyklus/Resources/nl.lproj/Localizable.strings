@@ -311,7 +311,7 @@
 "cal.day.no" = "Nee bij";
 "cal.day.edit" = "Invoer bewerken";
 "hist.report.short" = "PDF voor je arts";
-"hist.tally.title" = "Turflijst: klachten rond je menstruatie";
+"hist.tally.title" = "Klachten rond je menstruatie";
 "hist.tally.open" = "uitgeklapt";
 "hist.tally.closed" = "ingeklapt";
 "hist.tally.before" = "In de %d dagen voor het begin van je menstruatie";
@@ -320,6 +320,7 @@
 "hist.summary.none" = "Nog geen afgeronde cyclus. Een cyclus is af zodra de volgende menstruatie begint.";
 "hist.summary.one" = "1 afgeronde cyclus: %d dagen. Vanaf twee cycli zie je een spreiding.";
 "hist.summary.line" = "Gem. %1$d dagen · spreiding %2$d–%3$d dagen · %4$d afgeronde cycli";
+"hist.summary.range" = "Spreiding %1$d–%2$d dagen · %3$d afgeronde cycli";
 "hist.summary.base" = "De lopende cyclus telt pas mee als hij af is.";
 "hist.summary.few" = "Nog weinig cycli: het gemiddelde wordt met elke cyclus nauwkeuriger.";
 "hist.row.a11y" = "Begin %1$@, cyclus %2$@, menstruatie %3$d dagen, notitie %4$@";
