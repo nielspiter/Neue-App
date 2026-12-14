@@ -2,3 +2,9 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 15:30 Wien · Leitbild ist Home AI (HUBX, US 4,5 bei ca. 160.550 Bewertungen) statt AI Decor (junge App, Bewertungszahl unbelegt); Abgleich AI Decor, DecAI. Eigene Entscheidung des Chats nach Leitbild-Verfahren Schritt 1 (meiste Bewertungen) · Apps/Wohnidee/LEITBILD.md
+- 2026-12-14 15:30 Wien · Arbeitsname „Wohnidee“, Ordner Apps/Wohnidee, Proxy-ID `interior`, Abos Jahr 29,99 € / Monat 5,99 €, 3 Vorschläge gratis, kein Wochenabo (Vorschlag, Preis-Regel Handbuch Teil E gilt) · Apps/Wohnidee/APP.md
+- 2026-12-14 15:30 Wien · Fassung 1 ohne Bild-Umgestaltung (Text-Vorschläge, Farbpalette, Umsetzungsliste mit Preis, Fahrplan); Bild in Fassung 2 nur mit Ja des Inhabers zu laufenden Kosten und zentralem Bild-Ausgang im Proxy (Frage einrichten-bildki) · Apps/Wohnidee/SOLL.md Abschnitt 10
+- 2026-12-14 15:30 Wien · Aufbau-Variante: floating · bar · tiles · mittig · straightToScan · comparison · calm · none · stepper · filled · capsule, gradient · grouped · serif, bold (Abstand 9 von 15) · Apps/Wohnidee/APP.md
+- 2026-12-14 (Inhaber) · „jede App mehrsprachig“: DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil sofort · koordination/SOLL.md Nachträge 04:30/04:40
+- 2026-12-14 (Inhaber) · „dass an allen 20 Apps begonnen wird und dass dort die Aufgaben auch parallel abgearbeitet werden, ohne Unterbrechung“ · koordination/SOLL.md Nachtrag 03:50

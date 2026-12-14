@@ -1,0 +1,18 @@
+{
+ "id": "einrichten-bildki",
+ "projekt": "einrichten",
+ "art": "entscheidung",
+ "frage": "Die Vorbild-App zeigt nach dem Foto ein neues Bild Ihres Zimmers. Dafür braucht unsere App eine Bild-KI, die pro Bild etwa 4 bis 15 Cent kostet (bezahlt aus den Abos). Soll Wohnidee das bekommen?",
+ "warum": "Ohne Bild gibt es nur Vorschläge in Worten mit Farben und Einkaufsliste. Mit Bild ist die App so stark wie das Vorbild. Die erste Testversion kommt in jedem Fall ohne Bild.",
+ "optionen": [
+  "Ja, mit Bild ab der zweiten Fassung (höchstens 3 Gratis-Bilder, danach nur mit Abo)",
+  "Erst die Testversion ohne Bild ansehen, dann entscheiden",
+  "Nein, nur Vorschläge in Worten"
+ ],
+ "empfehlung": 0,
+ "anleitung": [],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "Apps/Wohnidee/SOLL.md Abschnitt 10",
+ "erstellt": "2026-12-14T14:30:00Z"
+}

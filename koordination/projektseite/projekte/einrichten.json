@@ -1,0 +1,561 @@
+{
+ "name": "Einrichten mit KI",
+ "zustaendig": "Konto 1",
+ "ampel": "gruen",
+ "fortschritt": 12,
+ "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
+ "leitbild_info": {
+  "apple_login": "unklar",
+  "icloud": "unklar",
+  "web": "nein (nur iPhone/iPad laut Vergleichsseite)",
+  "weitere_geraete": "iPad",
+  "quellen": [
+   "https://apps.apple.com/us/app/home-ai-ai-interior-design/id6464476667",
+   "https://homeplannerapp.com/blog/which-ai-interior-design-app-is-best"
+  ],
+  "folge": "Keine Webversion beim Leitbild: kein 2. Schritt Web/iCloud nötig.",
+  "stand": "2026-12-14"
+ },
+ "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
+ "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
+ "stand": "Leitbild (Home AI statt AI Decor als Führer), Soll, Steckbrief fertig; 7 Videos beim Video-Chat; Entwurfsseite als Nächstes.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Soll steht, noch nichts gebaut.",
+ "naechstes": "Entwurfsseite Platz 1–4, dann Bau mit Platz 1 (8 Sprachen, Sprachauswahl im Profil).",
+ "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "soll": "Home AI erforscht, Soll mit eigenem Nutzen",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Bau erster Stand",
+   "soll": "Werkzeuge, Kernablauf, Meine Räume, Fahrplan, 8 Sprachen",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "ein Prüflauf, Testversion auf Ihrem iPhone",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-22",
+   "schaetzung": true,
+   "niels": "Testen auf dem iPhone"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "soll": "Ihre Punkte umgesetzt",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-29",
+   "schaetzung": true,
+   "niels": "Rückmeldung"
+  },
+  {
+   "titel": "Bild der Umgestaltung (Fassung 2)",
+   "soll": "Vorher/Nachher-Bild wie beim Leitbild",
+   "ist": "",
+   "status": "wartet",
+   "datum": "2027-01-05",
+   "schaetzung": true,
+   "niels": "Ja zu den Kosten je Bild"
+  },
+  {
+   "titel": "App-Store-Texte und Bilder in 8 Sprachen",
+   "soll": "Texte, Bildschirmfotos, Datenschutz",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe nach Messlatte",
+   "soll": "Freigaberegel erfüllt",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-13",
+   "schaetzung": true,
+   "niels": "Ihr Ja"
+  },
+  {
+   "titel": "Einreichen bei Apple",
+   "soll": "Prüfung durch Apple",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": "Ihr Ja"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-22",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer berichtigt: Home AI (HUBX, US 4,5 bei ca. 160.550 Bewertungen) statt AI Decor; Abgleich AI Decor, DecAI.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (3 Tage gratis, Woche 4,99–14,99 $, Jahr 19,99/39,99 $) aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Keine Hilfe-Seiten von HUBX gefunden; Funktionen aus Store-Auszügen und Vergleichsseiten.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt: Ideen in Sekunden. Beklagt: Raum nicht wiederzuerkennen, Fenster ignoriert, Abbuchung trotz Testzeit, Wochenabo teuer.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Video-Links (Home AI, Vergleiche, DecAI, Remodel AI) an den Video-Chat.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/VIDEOS_AUFTRAG.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5.1,
+   "phase": "Leitbild",
+   "titel": "Video Home AI Review und Anleitung",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.2,
+   "phase": "Leitbild",
+   "titel": "Video Vergleich 6 Apps am echten Raum",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.3,
+   "phase": "Leitbild",
+   "titel": "Video 5 Werkzeuge im Test 2026",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.4,
+   "phase": "Leitbild",
+   "titel": "Video DecAI Review",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.5,
+   "phase": "Leitbild",
+   "titel": "Video Remodel AI im eigenen Haus",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.6,
+   "phase": "Leitbild",
+   "titel": "Video Home Design AI gegen Remodel AI",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.7,
+   "phase": "Leitbild",
+   "titel": "Video Überblick Einrichtungs-Apps 2026",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "beim Video-Chat beauftragt",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "Wartet auf die Auswertung des Video-Chats.",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "10 Funktionen mit Quelle (Innen, Stile, Raumtypen, Außen, Garten, Ersetzen, Farbe/Boden, Galerie, Vorher/Nachher, Bezahlschranke).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md mit Menü/Ablauf vorläufig (Videos bestätigen).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: alle Kernfunktionen übernommen, Bezahlschranke vor dem ersten Ergebnis und Wochenabo weggelassen; eigener Nutzen Raumtreue, Umsetzungsliste mit Preis, Budget-Regler, Fahrplan.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Variante: floating · bar · tiles · mittig · straightToScan · comparison · calm · none · stepper · filled · capsule, gradient · grouped · serif, bold (Abstand 9 von 15).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/APP.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.5
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.5
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.5
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "offen",
+   "datum": "2026-12-16",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.5
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App; Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21,
+   "stunden": 4
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "offen",
+   "datum": "2026-12-19",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 22.1,
+   "phase": "Bau",
+   "titel": "Fassung 2: Bild der Umgestaltung (Bild-Ausgang im Proxy als zentrale Aufgabe, Ihr Ja zu den Kosten je Bild)",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "Frage einrichten-bildki auf der Projektseite",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "2026-12-22",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "2026-12-22",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Home AI",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "beschreibung": "Branchenführer, 10 Funktionen mit Quelle, Preise, Bewertungen"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md",
+   "beschreibung": "Übernommen, weggelassen, eigene Zusätze; Stufen 1 und 2"
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+  },
+  {
+   "text": "Inhaber 14.12.: App-Programmierung auf die 20 erfolgversprechendsten Apps ausdehnen (Einrichten mit KI, Rang 17).",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 03:35"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild Home AI, Soll und Steckbrief fertig; 7 Videos beauftragt; Frage zu Bild-Kosten gestellt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "In die Liste der 20 Apps aufgenommen."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md"
+  },
+  {
+   "titel": "Steckbrief",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/APP.md"
+  }
+ ],
+ "quellen": [
+  "Apps/Wohnidee/LEITBILD.md",
+  "Apps/Wohnidee/SOLL.md",
+  "Apps/Wohnidee/APP.md",
+  "koordination/entscheidungen/einrichten.md"
+ ],
+ "aktualisiert": "2026-12-14T14:30:00Z",
+ "von": "1 App-Programmierung › Einrichten mit KI"
+}
