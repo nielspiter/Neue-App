@@ -101,8 +101,8 @@ enum Proto {
 enum ATVMessage {
     static let statusOK = 200
     static let statusBadSecret = 402
-    /// Ping, Tasten, Ein/Aus, Lautstärke, App-Start.
-    static let features = 1 | 2 | 32 | 64 | 512
+    /// Ping, Tasten, Texteingabe, Ein/Aus, Lautstärke, App-Start.
+    static let features = 1 | 2 | 4 | 32 | 64 | 512
 
     private static func outer(_ body: Data) -> Data { Proto.int(1, 2) + Proto.int(2, statusOK) + body }
 
@@ -147,12 +147,28 @@ enum ATVMessage {
         ("Play Store", "market://details?id=com.google.android.tvlauncher"),
     ]
 
-    enum Remote: Equatable { case configure, setActive, ping(UInt64), error, other }
+    /// Text in das gerade offene Eingabefeld des Fernsehers schreiben (RemoteImeBatchEdit, Feld 21).
+    /// Die Zähler meldet der Fernseher, sobald seine Bildschirmtastatur offen ist; der Text ersetzt den Feldinhalt.
+    static func imeText(_ text: String, ime: Int, field: Int) -> Data {
+        let end = max(0, text.utf16.count - 1)
+        let object = Proto.int(1, end) + Proto.int(2, end) + Proto.string(3, text)
+        let edit = Proto.int(1, 1) + Proto.bytes(2, object)
+        return Proto.bytes(21, Proto.int(1, ime) + Proto.int(2, field) + Proto.bytes(3, edit))
+    }
+
+    enum Remote: Equatable { case configure, setActive, ping(UInt64), ime(ime: Int, field: Int), error, other }
     static func remoteKind(_ d: Data) -> Remote {
         if Proto.message(in: d, 1) != nil { return .configure }
         if Proto.message(in: d, 2) != nil { return .setActive }
         if Proto.message(in: d, 3) != nil { return .error }
         if let p = Proto.message(in: d, 8) { return .ping(Proto.int(in: p, 1) ?? 0) }
+        if let e = Proto.message(in: d, 21) {
+            return .ime(ime: Int(Proto.int(in: e, 1) ?? 0), field: Int(Proto.int(in: e, 2) ?? 0))
+        }
+        // Tastatur am Fernseher geöffnet (RemoteImeKeyInject): Feldzähler steht im Textfeld-Status.
+        if let k = Proto.message(in: d, 20), let status = Proto.message(in: k, 2) {
+            return .ime(ime: -1, field: Int(Proto.int(in: status, 1) ?? 0))
+        }
         return .other
     }
 }
@@ -483,6 +499,15 @@ final class AndroidTVClient: TVClient {
     let device: TVDevice
     private var link: ATVLink?
     private var loop: Task<Void, Never>?
+    private let ime = IMEState()
+
+    /// Zähler der Bildschirmtastatur am Fernseher (kommen über die Empfangsschleife).
+    private final class IMEState: @unchecked Sendable {
+        private let lock = NSLock()
+        private var ime = 0, field = 0
+        func update(ime i: Int, field f: Int) { lock.lock(); if i >= 0 { ime = i }; field = f; lock.unlock() }
+        var value: (ime: Int, field: Int) { lock.lock(); defer { lock.unlock() }; return (ime, field) }
+    }
 
     init(device: TVDevice) { self.device = device }
 
@@ -498,16 +523,21 @@ final class AndroidTVClient: TVClient {
                 case .setActive: try await l.send(ATVMessage.remoteSetActive()); return
                 case let .ping(v): try await l.send(ATVMessage.pong(v))
                 case .error: throw TVError.denied
-                case .other: break
+                case .ime, .other: break
                 }
             }
         }
         link = l
-        // Pings beantworten, sonst trennt der Fernseher nach einigen Sekunden.
+        // Pings beantworten, sonst trennt der Fernseher nach einigen Sekunden; Tastatur-Zähler mitschreiben.
+        let ime = self.ime
         loop = Task.detached {
             while !Task.isCancelled {
                 guard let m = try? await l.receive() else { return }
-                if case let .ping(v) = ATVMessage.remoteKind(m) { try? await l.send(ATVMessage.pong(v)) }
+                switch ATVMessage.remoteKind(m) {
+                case let .ping(v): try? await l.send(ATVMessage.pong(v))
+                case let .ime(i, f): ime.update(ime: i, field: f)
+                default: break
+                }
             }
         }
     }
@@ -528,8 +558,16 @@ final class AndroidTVClient: TVClient {
         try await l.send(ATVMessage.appLink(url))
     }
 
-    /// Texteingabe läuft bei Google TV über die Bildschirmtastatur des Fernsehers (folgt).
-    func type(_ text: String) async throws { throw TVError.unsupportedKey }
+    /// Text in das Suchfeld am Fernseher (die Bildschirmtastatur dort muss offen sein).
+    func type(_ text: String) async throws {
+        if link == nil { try await connect() }
+        guard let l = link else { throw TVError.notReachable }
+        let c = ime.value
+        do { try await l.send(ATVMessage.imeText(text, ime: c.ime, field: c.field)) } catch {
+            disconnect()
+            throw TVError.notReachable
+        }
+    }
 
     func disconnect() {
         loop?.cancel(); loop = nil

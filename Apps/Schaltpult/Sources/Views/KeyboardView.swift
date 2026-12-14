@@ -24,6 +24,10 @@ struct KeyboardView: View {
                         .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
                     PultKey(T("kb.send"), lit: !text.isEmpty) { send() }.frame(width: 96)
                 }
+                if store.current?.brand == .androidTV {
+                    Text(T("kb.atvHint")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 if sent { Text(T("kb.sent")).font(StyleFont.text(15)).foregroundStyle(Palette.ok).frame(maxWidth: .infinity, alignment: .leading) }
                 if let e = store.lastError { Text(T(e.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.warn) }
                 FieldTitle(text: T("kb.pad"))

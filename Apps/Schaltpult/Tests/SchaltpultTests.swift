@@ -116,6 +116,14 @@ final class AndroidTVTests: XCTestCase {
         XCTAssertEqual(ATVMessage.remoteKind(Proto.bytes(40, Data())), .other)
     }
 
+    func testImeTextAndCounters() {
+        let m = ATVMessage.imeText("ab", ime: 3, field: 5)
+        XCTAssertEqual(hex(m), "aa0112080310051a0c08011208080110011a026162")
+        XCTAssertEqual(ATVMessage.remoteKind(m), .ime(ime: 3, field: 5))
+        XCTAssertEqual(ATVMessage.remoteKind(Proto.bytes(20, Proto.bytes(2, Proto.int(1, 9)))), .ime(ime: -1, field: 9))
+        XCTAssertEqual(ATVMessage.features & 4, 4, "Texteingabe angemeldet")
+    }
+
     func testPairingSecretChecksFirstByte() {
         let c = RSAPublic(modulus: Data([0xC1, 0x02]), exponent: Data([1, 0, 1]))
         let s = RSAPublic(modulus: Data([0xD3, 0x04]), exponent: Data([1, 0, 1]))

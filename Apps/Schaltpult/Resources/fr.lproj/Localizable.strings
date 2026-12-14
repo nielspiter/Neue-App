@@ -181,3 +181,4 @@
 "key.green" = "Vert";
 "key.yellow" = "Jaune";
 "key.blue" = "Bleu";
+"kb.atvHint" = "Google TV : ouvrez d’abord le champ de recherche sur le téléviseur, puis écrivez ici.";
