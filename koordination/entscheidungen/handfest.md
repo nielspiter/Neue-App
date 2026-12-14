@@ -3,6 +3,9 @@
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
 
+- 2026-12-14 15:20 Wien · Annahme (Grundregel „Alles auf Auto“): E-Rechnung-Werbung nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“/„GoBD“, Hinweis auf Steuerberater. Grund: kein rechtliches Versprechen ohne Prüfung; Inhaber kann ändern (Frage handfest-erechnung-werbung) · Bau-Chat Konto 1
+- 2026-12-14 15:20 Wien · Annahme: Preis 12,99 €/Monat, 134,99 €/Jahr, 7 Tage Test, 3 Dokumente gratis. Grund: unter Invoice Simple „Plus“ (14,99 $), Jahr ≈ 2 Monate gratis wie beim Leitbild (Frage handfest-preis) · Bau-Chat Konto 1
+- 2026-12-14 15:20 Wien · Annahme: Entwurfsseite neu nach SOLL.md 14:40/14:50/15:00 (Grunddesign wählen + 5 Varianten je Bildschirm); gebaut wird mit den Empfehlungen statt Platz 1 (Frage handfest-entwuerfe wird ersetzt) · Bau-Chat Konto 1
 - 2026-12-14 Wien · Sprachauswahl umgesetzt: Mehr → „Sprache“ (Wie das iPhone, DE, EN, FR, ES, IT, PT, NL, PL), sofort wirksam; Kern-Bildschirme und KI-Sprache folgen ab dem nächsten Start (App setzt die bevorzugte Sprache, Kern unverändert) · Bau-Chat Konto 1, Apps/Handfest/Sources/L10n.swift
 - 2026-12-14 Wien · Zweiter Schritt nach der ersten Testversion: Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Invoice Simple hat Webzugang und Konto-Abgleich) · Auftrag 04:15, Apps/Handfest/SOLL.md Abschnitt 0
 - 2026-12-14 Wien · Prüflauf der ersten Testversion ohne weiteres Ja gestartet (gedeckt durch docs/LEITBILD_VERFAHREN.md Schritt 6 und SOLL.md 02:40 „niemand wartet“); Handfest dafür auf dem App-Zweig in scripts/aktive_apps.txt ergänzt · Bau-Chat Konto 1
