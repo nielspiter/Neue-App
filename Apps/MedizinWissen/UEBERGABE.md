@@ -2,7 +2,7 @@
 
 Stand 14.12.2026 ~18:20 Wien (Teil 2 → Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 3)“, Wecker auf Teil 3 umgestellt). Hinweis: frühere Zeitangaben „~21:05“ waren zu spät angesetzt, Konto 2, Chat „1 App-Programmierung › Medizin-Wissen“.
 Zweig: claude/medizinwissen-leitbild (von claude/project-thread-hebc7k). Ordner Apps/MedizinWissen. Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
-Wecker „Wecker › Medizin-Wissen (stündlich)“ besteht (von der Steuerung angelegt) – keinen weiteren anlegen.
+Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oKped (auf Teil 3, session_017o49zCCJ32is6oSsSr3c45; alter trig_011gJ6… gelöscht) – keinen weiteren anlegen.
 
 ## Erledigt
 - Leitbild AMBOSS bestimmt (LEITBILD.md, Quellen mit Datum), Funktionsliste F1–F10.
