@@ -372,10 +372,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Texte in 8 Sprachen fertig und gegengelesen; Bildschirmfotos je Sprache offen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/jagdkarte-leitbild/Apps/JagdKarte/STORE.md",
    "stunden": 6
   },
   {
@@ -529,6 +529,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/jagdkarte-leitbild/Apps/JagdKarte/entwuerfe/v3/bilder",
    "beschreibung": "Vorschau je Stil; Auswahl in der Frage auf der Projektseite"
+  },
+  {
+   "titel": "App-Store-Texte (8 Sprachen)",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/jagdkarte-leitbild/Apps/JagdKarte/STORE.md",
+   "beschreibung": "Name, Untertitel, Werbetext, Beschreibung, Stichwörter; gegengelesen"
   }
  ],
  "festlegungen": [
