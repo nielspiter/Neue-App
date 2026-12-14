@@ -519,7 +519,7 @@
    "titel": "Abgestimmten Platz 1 je Bildschirm in die App übernehmen (zentrale Stil-Werte, andere Entwürfe austauschbar)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Teil 1: Plus-Menü als Daumen-Raster, Leer-Hinweise mit Absperrband-Kante statt zentrierter Schablone, Schrift auf Signal-Flächen kontrastgeprüft. Noch nicht kompiliert (GitHub ohne macOS-Rechner).",
+   "ergebnis": "Teil 1: Plus-Menü als Daumen-Raster, Leer-Hinweise mit Absperrband-Kante. Teil 2: Ansitz mit Wind und Büchsenlicht als große Zahlen, Sitz-Felder mit Ampel. Noch nicht kompiliert (GitHub ohne macOS-Rechner).",
    "link": "",
    "stunden": 6
   },
@@ -617,6 +617,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Ansitz-Bildschirm nach Platz 1 umgebaut (Wind und Büchsenlicht groß, Sitz-Ampel)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Plus-Menü und Leer-Hinweise im eigenen Stil umgebaut (Platz 1, kein KI-Look)."
   },
   {
@@ -656,6 +660,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T20:50:00Z",
+ "aktualisiert": "2026-12-14T21:15:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
